@@ -1,4 +1,4 @@
-import { PLAN_LIMITS, type GameRecord, type Job, type MatureTheme } from "@gen/spec";
+import { PLAN_LIMITS, type ApiHealth, type GameRecord, type Job, type MatureTheme, type ModelChoice } from "@gen/spec";
 import type { ApiContext, ServerDeps } from "./deps";
 import { HttpError, badRequest, conflict, notFound, refused } from "./errors";
 import { assertAccessCode, assertBudget, recordSpend, takeIpSlot } from "./guards";
@@ -11,7 +11,8 @@ import { LocalStorage } from "./storage/local";
 import { IMMUTABLE, type StoredGame, type StoredJob } from "./storage/types";
 import { ID_RE, hashToken, newEditToken, newId, tokenMatches } from "./util";
 import { confirmMature, matureFromIntake } from "./mature";
-import { parseAnswers, parseFlag, parseLimit, parseMature, parsePrompt, parseShots, parseText } from "./validate";
+import { effectiveModel, jobEnv } from "./models";
+import { parseAnswers, parseFlag, parseLimit, parseMature, parseModel, parsePrompt, parseShots, parseText } from "./validate";
 
 /** A running job that has not been updated for this long is treated as dead (worker timeout is 15 min). */
 const STALE_JOB_MS = 17 * 60_000;
@@ -66,18 +67,21 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
     const body = await readJson(request, LIMITS.json);
     assertAccessCode(config, body.accessCode ?? request.headers.get("x-access-code"));
     const prompt = parsePrompt(body.prompt, config.maxPromptChars);
+    // A known choice the server does not offer is ignored: the job runs on the default.
+    const model = effectiveModel(config, parseModel(body.model));
     await assertBudget(storage, config);
     const ip = clientIp(config, request, ctx?.clientIp);
     await takeIpSlot(storage, config, ip);
 
     const t0 = Date.now();
-    const intake = await pipeline.runIntake(prompt, intakeHost());
+    const intake = await pipeline.runIntake(prompt, intakeHost(model));
     await recordSpend(storage, intake.cost.usd);
     const now = Date.now();
     const job: StoredJob = {
       id: newId(),
       status: intake.ok ? "questions" : "failed",
       prompt,
+      ...(model ? { model } : {}),
       summary: intake.summary || undefined,
       questions: intake.ok ? intake.questions : undefined,
       stages: initialStages(intake.ok ? "done" : "failed", now - t0),
@@ -112,8 +116,8 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
    * Checks a creator's free text with the pipeline (content limits, mature themes). A refusal
    * is a 422 with the reason and changes nothing; the check's cost is charged either way.
    */
-  async function checkText(text: string): Promise<{ themes: MatureTheme[]; usd: number }> {
-    const r = await pipeline.checkNotes(text, intakeHost());
+  async function checkText(text: string, model: ModelChoice | undefined): Promise<{ themes: MatureTheme[]; usd: number }> {
+    const r = await pipeline.checkNotes(text, intakeHost(model));
     await recordSpend(storage, r.cost.usd);
     if (!r.ok) throw refused(r.refusal || "We can't add that to a game. Try asking for something else.");
     return { themes: r.mature ?? [], usd: r.cost.usd };
@@ -132,7 +136,7 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
     const notes = parseText(body.notes, PLAN_LIMITS.notesChars, "your note") || textQ.map((q) => answers[q]).find(Boolean) || "";
     for (const q of textQ) answers[q] = "";
     await assertBudget(storage, config);
-    const checked = notes ? await checkText(notes) : { themes: [], usd: 0 };
+    const checked = notes ? await checkText(notes, job.model) : { themes: [], usd: 0 };
 
     const editToken = newEditToken();
     const now = Date.now();
@@ -175,7 +179,7 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
       throw conflict(`The plan has been changed ${PLAN_LIMITS.rounds} times already. Build it, or start a new game with a new idea.`);
     }
     await assertBudget(storage, config);
-    const checked = changes ? await checkText(changes) : { themes: [], usd: 0 };
+    const checked = changes ? await checkText(changes, job.model) : { themes: [], usd: 0 };
     const themes = matureFromIntake([...(job.mature?.themes ?? []), ...checked.themes]).mature;
     const now = Date.now();
     const next: StoredJob = {
@@ -194,9 +198,9 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
   }
 
   /** The host for calls made inside an API request (intake, note checks): no assets, no progress. */
-  function intakeHost() {
+  function intakeHost(model: ModelChoice | undefined) {
     return {
-      env: config.env,
+      env: jobEnv(config, model),
       cdnBase: storage.libraryBase(),
       loadLibrary: () => storage.loadLibrary(),
       putAsset: () => Promise.reject(new Error("putAsset is not available during intake")),
@@ -291,8 +295,16 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
 
     if (resource === "health" && parts.length === 2) {
       allow("GET");
-      // `accessCode: true` tells the web app to ask for the code before a game is made.
-      return json(200, { ok: true, storage: storage.kind, pipeline: pipeline.name, ...(config.createAccessCode ? { accessCode: true } : {}) });
+      // `accessCode: true` tells the web app to ask for the code before a game is made;
+      // `models` lists the choices beside the default that this server can run.
+      const health: ApiHealth = {
+        ok: true,
+        storage: storage.kind,
+        pipeline: pipeline.name,
+        ...(config.createAccessCode ? { accessCode: true } : {}),
+        ...(config.models.length ? { models: [...config.models] } : {}),
+      };
+      return json(200, health);
     }
     if (resource === "files" && parts.length > 2) {
       allow("GET", "HEAD");

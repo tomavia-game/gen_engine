@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useId, useState } from "react";
 import type { Job, OnboardingQuestion } from "@gen/spec";
 import { CONFIRM_LABEL, asksForAge, creatorNotice } from "../../lib/mature";
+import { jobModel } from "../../lib/models";
 import { counter, defaultAnswers, isCardQuestion, kindOf, layoutSheet, manyFull, manyIds, noteLimit, toggleMany, type SheetSection } from "../../lib/sheet";
+import { ModelTag } from "../ModelTag";
 import styles from "./onboarding.module.css";
 
 export { defaultAnswers };
@@ -73,6 +75,7 @@ export function Onboarding({
           Change it
         </Link>
       </p>
+      <ModelTag model={jobModel(job)} tone="parchment" className={styles.modelTag} />
 
       <div className={styles.rule} aria-hidden="true">
         <span>✦</span>

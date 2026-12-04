@@ -77,6 +77,38 @@ describe("mock API", () => {
     expect(j.plan).toBeTruthy();
   });
 
+  it("offers SubQ Savant in health and honours it only when offered", async () => {
+    const health = (await call("GET", "/health")).body;
+    expect(health).toMatchObject({ ok: true, models: ["savant"] });
+    expect(health.accessCode).toBeUndefined();
+
+    const savant = (await call("POST", "/jobs", { prompt: "A tiny knight climbs a frozen mountain", model: "savant" })).body.job as Job;
+    expect(savant.model).toBe("savant");
+    expect(((await call("GET", `/jobs/${savant.id}`)).body.job as Job).model).toBe("savant");
+    const plain = (await call("POST", "/jobs", { prompt: "A tiny knight climbs a frozen mountain" })).body.job as Job;
+    expect(plain.model).toBeUndefined();
+
+    vi.stubEnv("MOCK_API_MODELS", "");
+    try {
+      expect((await call("GET", "/health")).body.models).toBeUndefined();
+      const dropped = (await call("POST", "/jobs", { prompt: "A tiny knight climbs a frozen mountain", model: "savant" })).body.job as Job;
+      expect(dropped.model).toBeUndefined();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("asks for an access code when MOCK_API_ACCESS_CODE is set", async () => {
+    vi.stubEnv("MOCK_API_ACCESS_CODE", "friends");
+    try {
+      expect((await call("GET", "/health")).body.accessCode).toBe(true);
+      expect((await call("POST", "/jobs", { prompt: "A tiny knight climbs a frozen mountain" })).status).toBe(401);
+      expect((await call("POST", "/jobs", { prompt: "A tiny knight climbs a frozen mountain", accessCode: "friends" })).status).toBe(200);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("refuses kindly at intake", async () => {
     const j = (await call("POST", "/jobs", { prompt: "please [refuse] this one" })).body.job as Job;
     expect(j.status).toBe("failed");

@@ -14,7 +14,15 @@ export const realClock: Clock = {
 
 export class Deadline {
   readonly start: number;
-  constructor(readonly clock: Clock, readonly totalMs: number) {
+  /**
+   * `callScale` stretches every call's own cap (not the deadline): the one seam through which a
+   * slower provider profile (providers/subq.ts) lengthens stage time caps. 1 for every default model.
+   */
+  constructor(
+    readonly clock: Clock,
+    readonly totalMs: number,
+    readonly callScale = 1,
+  ) {
     this.start = clock.now();
   }
   elapsed(): number {
@@ -29,6 +37,6 @@ export class Deadline {
   }
   /** Timeout for one call: its own cap, never past the deadline (minus a safety margin). */
   callTimeout(capMs: number, marginMs = 3000): number {
-    return Math.max(5000, Math.min(capMs, this.remaining() - marginMs));
+    return Math.max(5000, Math.min(capMs * this.callScale, this.remaining() - marginMs));
   }
 }

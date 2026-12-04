@@ -5,7 +5,8 @@
  * Anthropic rates are first-party list prices (cache read about 0.1x or less,
  * cache write 1.25x). OpenAI text rates are the owner's figures; their cached
  * input discount is not confirmed here, so cached tokens are charged at full
- * input price (conservative).
+ * input price (conservative). SubQ rates are the published list prices at the
+ * model's launch (2026-12-02); thinking tokens are billed as output.
  */
 export interface TextPrice {
   in: number;
@@ -21,6 +22,8 @@ export const TEXT_PRICES: Record<string, TextPrice> = {
   "openai:gpt-6-luna": { in: 0.1, out: 0.5, cachedIn: 0.1, cacheWrite: 0.1 },
   "openai:gpt-6.2-sol": { in: 2, out: 10, cachedIn: 2, cacheWrite: 2 },
   "openai:gpt-6.2-astra": { in: 8, out: 40, cachedIn: 8, cacheWrite: 8 },
+  "subq:subq-savant-1.4": { in: 0.1, out: 0.5, cachedIn: 0.01, cacheWrite: 0.1 },
+  "subq:subq-savant-latest": { in: 0.1, out: 0.5, cachedIn: 0.01, cacheWrite: 0.1 },
 };
 
 /** Unknown models are priced like the most expensive known model of their tier, so cost is never understated. */

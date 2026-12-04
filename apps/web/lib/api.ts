@@ -7,8 +7,9 @@
  * exponential backoff. Calls that are not safe to repeat (creating a job)
  * only retry when the server says it did not process the request.
  */
-import type { ApproveJobRequest, GameBundle, GameRecord, Job, Shot } from "@gen/spec";
+import type { ApiHealth, ApproveJobRequest, CreateJobRequest, GameBundle, GameRecord, Job, ModelChoice, Shot } from "@gen/spec";
 import { getAccessCode } from "./creator";
+import { offeredModels } from "./models";
 
 export class ApiError extends Error {
   readonly status: number;
@@ -135,18 +136,39 @@ export function createApiClient(opts: ApiClientOptions = {}) {
   const path = (p: string) => `${base}/api${p}`;
   const enc = encodeURIComponent;
 
+  // GET /api/health is read once per client and shared by every caller (the access code
+  // field and the model switch). A failed read is forgotten so a later call can try again.
+  let healthOnce: Promise<ApiHealth | null> | undefined;
+  function health(): Promise<ApiHealth | null> {
+    if (!healthOnce) {
+      healthOnce = request<ApiHealth>(path("/health"), json("GET"), "idempotent").catch(() => {
+        healthOnce = undefined;
+        return null;
+      });
+    }
+    return healthOnce;
+  }
+
   return {
-    /** Runs intake. The job comes back as `questions`, or `failed` with a player-facing `error` (refusals). */
-    async createJob(prompt: string, accessCode: string = getAccessCode()): Promise<Job> {
-      return (await request<{ job: Job }>(path("/jobs"), json("POST", accessCode ? { prompt, accessCode } : { prompt }), "unprocessed-only")).job;
+    /**
+     * Runs intake. The job comes back as `questions`, or `failed` with a player-facing `error` (refusals).
+     * `model` is sent only when it is not the default and the server offers it (GET /api/health), so a
+     * default job's body is exactly `{ prompt }` (plus the access code when there is one).
+     */
+    async createJob(prompt: string, accessCode: string = getAccessCode(), model: ModelChoice = "default"): Promise<Job> {
+      const body: CreateJobRequest = accessCode ? { prompt, accessCode } : { prompt };
+      if (model !== "default" && offeredModels(await health()).includes(model)) body.model = model;
+      return (await request<{ job: Job }>(path("/jobs"), json("POST", body), "unprocessed-only")).job;
     },
+    /** The server's health body, read once and shared; null when it cannot be read. */
+    health,
     /** Whether the site asks for an access code before it makes a game. False when the question cannot be answered. */
     async needsAccessCode(): Promise<boolean> {
-      try {
-        return (await request<{ accessCode?: boolean }>(path("/health"), json("GET"), "idempotent")).accessCode === true;
-      } catch {
-        return false;
-      }
+      return (await health())?.accessCode === true;
+    },
+    /** Model choices this server offers beside the default. Empty when only the default (or health cannot be read). */
+    async offeredModels(): Promise<ModelChoice[]> {
+      return offeredModels(await health());
     },
     /** `mature: true` is the creator's 18+ confirmation; the server honours it only when intake found mature themes. */
     async startJob(id: string, answers: Record<string, string>, mature = false, extra: { notes?: string; review?: boolean } = {}): Promise<Job> {

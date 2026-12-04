@@ -38,6 +38,17 @@ Settings > Secrets and variables > Actions > New repository secret:
 | `AWS_SECRET_ACCESS_KEY` | Its secret |
 | `ANTHROPIC_API_KEY` | Anthropic key for the pipeline |
 | `OPENAI_API_KEY` | OpenAI key (moderation, images) |
+| `SUBQ_API_KEY` | Optional. SubQ key; with it the site offers the "SubQ Savant" model choice. Absent: the choice is off and the deploy still succeeds |
+
+The keys reach the stack as `NoEcho` parameters:
+
+| Parameter | From | Effect |
+|---|---|---|
+| `AnthropicApiKey` | `ANTHROPIC_API_KEY` (required) | `ANTHROPIC_API_KEY` on both functions |
+| `OpenAIApiKey` | `OPENAI_API_KEY` (required) | `OPENAI_API_KEY` on both functions |
+| `SubqApiKey` | `SUBQ_API_KEY` (optional, default empty) | When non-empty, `SUBQ_API_KEY` on both functions and `GET /api/health` lists `models: ["savant"]`. When empty the variable is left off both functions (a condition with `AWS::NoValue`), not set to an empty string |
+
+How `deploy.sh` treats the SubQ key: set and non-empty, it is passed and Savant is on; `SUBQ_OFF=1` with no key passes an empty value, which clears a stored key and switches Savant off; unset or empty without `SUBQ_OFF`, the parameter is not passed and the stack keeps its current key (none on a first deploy, since the parameter's default is empty). The script prints which of the three happened, never the key. The deploy workflow sets `SUBQ_OFF=1` whenever the `SUBQ_API_KEY` secret is absent, so from CI Savant is on exactly when the secret exists: add the secret and deploy to switch it on, delete it and deploy to switch it off.
 
 Optional repository *variables* (not secrets) override stack parameters on the next deploy: `ALLOWED_ORIGIN` (for example `https://your-app.vercel.app`), `DAILY_SPEND_CAP_USD`, `MAX_JOBS_PER_IP_PER_DAY`, `PIPELINE_MODE` (`real`, `fake`, `auto`). Unset means "keep the current value".
 
@@ -78,7 +89,7 @@ The bucket, table, functions and roles get names starting with the stack name (`
 
 - **CI:** every push to `main` that touches `packages/**`, `infra/**` (except `outputs.json` and this file), `library/**` or the workflow runs `.github/workflows/deploy-aws.yml`. It can also be started by hand (Actions > deploy-aws > Run workflow). It prints the outputs as annotations and commits `infra/outputs.json` with `[skip ci]` when an output changed.
 - **From `v1`:** append a dated line to `infra/deploy-request` and push it to `v1`; `.github/workflows/deploy-request.yml` runs the same deploy job for the current `v1` commit. This is how every deploy so far has been made (`main` holds only the initial stub).
-- **Parameters from CI:** the workflow passes the two model keys and, from repository variables, `ALLOWED_ORIGIN`, `DAILY_SPEND_CAP_USD`, `MAX_JOBS_PER_IP_PER_DAY`, `PIPELINE_MODE` and `OPEN_WORLDS` (`0` switches open-world games off). Other parameters (model ids, image caps, `CREATE_ACCESS_CODE`, ...) keep their current stack value unless you add them to the workflow's `env:` or deploy by hand.
+- **Parameters from CI:** the workflow passes the two model keys, the optional SubQ key (or clears it when the secret is absent) and, from repository variables, `ALLOWED_ORIGIN`, `DAILY_SPEND_CAP_USD`, `MAX_JOBS_PER_IP_PER_DAY`, `PIPELINE_MODE` and `OPEN_WORLDS` (`0` switches open-world games off). Other parameters (model ids, image caps, `CREATE_ACCESS_CODE`, ...) keep their current stack value unless you add them to the workflow's `env:` or deploy by hand.
 - **By hand** (Linux x64, AWS CLI v2, `jq`, credentials in the environment):
 
   ```bash

@@ -1,6 +1,7 @@
 import type { GameBundle, JobCost, PipelineHost, ProgressUpdate, Shot, StageId } from "@gen/spec";
 import type { ServerDeps } from "../deps";
 import { recordSpend } from "../guards";
+import { jobEnv } from "../models";
 import { assetKey, draftKeys } from "../keys";
 import { IMMUTABLE, type StoredJob } from "../storage/types";
 import { sleep } from "../util";
@@ -44,7 +45,8 @@ export class JobHost implements PipelineHost {
     public job: StoredJob,
     private gameId: string,
   ) {
-    this.env = deps.config.env;
+    // From the stored job, so the worker Lambda runs the plan and build on the job's own choice.
+    this.env = jobEnv(deps.config, job.model);
     this.cdnBase = deps.storage.libraryBase();
     this.intakeCost = job.cost ?? ZERO_COST;
   }

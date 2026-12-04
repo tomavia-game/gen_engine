@@ -1,0 +1,4466 @@
+{
+ "prompt": "a dungeon crawler where you are a goblin accountant",
+ "images": false,
+ "env": {
+  "MODEL_PRESET": "savant"
+ },
+ "startedAt": "2026-12-03T23:21:38.194Z",
+ "intake": {
+  "ok": true,
+  "summary": "a dungeon crawler where you are a goblin accountant",
+  "questions": [
+   {
+    "id": "genre",
+    "text": "What kind of game should it be?",
+    "options": [
+     {
+      "id": "action_platformer",
+      "label": "Run, jump and fight",
+      "hint": "Bright stages, satisfying jumps and a boss at the top."
+     },
+     {
+      "id": "precision_platformer",
+      "label": "Tricky jumping challenge",
+      "hint": "Tight, tough jumps with instant retries and a summit to reach."
+     },
+     {
+      "id": "metroidvania_lite",
+      "label": "Explore a connected world",
+      "hint": "Find new powers that open paths you saw earlier."
+     },
+     {
+      "id": "run_and_gun",
+      "label": "Blast your way forward",
+      "hint": "Non-stop shooting through stages that end in huge bosses."
+     }
+    ],
+    "default": "action_platformer",
+    "kind": "one",
+    "group": "World",
+    "help": "Decides the kind of game: how it is laid out, the enemies and the bosses."
+   },
+   {
+    "id": "structure",
+    "text": "How should the world be laid out?",
+    "options": [
+     {
+      "id": "stages",
+      "label": "A journey of stages",
+      "hint": "One place after another, each with its own look and challenge."
+     },
+     {
+      "id": "connected",
+      "label": "One connected world",
+      "hint": "Places link together and new powers open old paths."
+     },
+     {
+      "id": "town_and_dungeons",
+      "label": "A town and dungeons",
+      "hint": "A home base with people to meet, and dangerous places nearby."
+     },
+     {
+      "id": "runs",
+      "label": "Short runs",
+      "hint": "A fresh run every time through chains of rooms."
+     },
+     {
+      "id": "arena",
+      "label": "One big arena",
+      "hint": "Hold out in one place as things get wilder."
+     },
+     {
+      "id": "bosses",
+      "label": "Just the bosses",
+      "hint": "Skip the walking: fight one big boss after another."
+     },
+     {
+      "id": "open_world",
+      "label": "A big open world",
+      "hint": "One seamless world to roam, with missions to take and a final goal."
+     }
+    ],
+    "default": "stages",
+    "kind": "one",
+    "group": "World",
+    "help": "Decides how the places connect and how many there are.",
+    "advanced": true
+   },
+   {
+    "id": "camera",
+    "text": "How should the camera follow you?",
+    "options": [
+     {
+      "id": "overhead",
+      "label": "From above",
+      "hint": "A raised view of you and the streets around: the widest view, easiest for driving and building."
+     },
+     {
+      "id": "chase",
+      "label": "Behind your shoulder",
+      "hint": "Third person, just behind you; turn the view with the mouse or right stick."
+     },
+     {
+      "id": "first",
+      "label": "Through your eyes",
+      "hint": "First person: look around with the mouse or right stick and aim where you look."
+     }
+    ],
+    "default": "chase",
+    "kind": "one",
+    "group": "World",
+    "help": "The camera the game starts in. Only used if you pick an open world.",
+    "advanced": true
+   },
+   {
+    "id": "size",
+    "text": "How big should the world be?",
+    "options": [
+     {
+      "id": "S",
+      "label": "Compact",
+      "hint": "A few close districts, quick to cross on foot."
+     },
+     {
+      "id": "M",
+      "label": "Roomy",
+      "hint": "Districts worth a ride between them."
+     },
+     {
+      "id": "L",
+      "label": "Sprawling",
+      "hint": "A big map with long rides and more to find off the road."
+     }
+    ],
+    "default": "M",
+    "kind": "one",
+    "group": "World",
+    "help": "How big the world is and how far apart its districts are. Only used if you pick an open world.",
+    "advanced": true
+   },
+   {
+    "id": "combat",
+    "text": "How do you want to fight?",
+    "options": [
+     {
+      "id": "close",
+      "label": "Up close",
+      "hint": "Swords, claws or a trusty lantern: strike, dodge, strike again."
+     },
+     {
+      "id": "ranged",
+      "label": "From a distance",
+      "hint": "Bows, spells or blasters: keep your distance and aim."
+     },
+     {
+      "id": "mixed",
+      "label": "A bit of both",
+      "hint": "A close-range main attack plus something to throw or shoot."
+     },
+     {
+      "id": "hands_free",
+      "label": "Automatic",
+      "hint": "Your attacks fire by themselves; you focus on moving and choosing upgrades."
+     }
+    ],
+    "default": "close",
+    "kind": "one",
+    "group": "Play",
+    "help": "Decides the weapons you get and how you aim them."
+   },
+   {
+    "id": "progression",
+    "text": "How should your hero grow stronger?",
+    "options": [
+     {
+      "id": "abilities",
+      "label": "New moves",
+      "hint": "Find boots, wings or tools that let you go new places."
+     },
+     {
+      "id": "gear",
+      "label": "Gear and a shop",
+      "hint": "Earn coins, buy better gear and supplies."
+     },
+     {
+      "id": "level_ups",
+      "label": "Level-up choices",
+      "hint": "Pick one of three power-ups whenever you level up."
+     },
+     {
+      "id": "collection",
+      "label": "Collect them all",
+      "hint": "Find hidden treasures that open the way forward."
+     },
+     {
+      "id": "story",
+      "label": "Through the story",
+      "hint": "You grow by helping people and making choices."
+     }
+    ],
+    "default": "abilities",
+    "kind": "one",
+    "group": "Play",
+    "help": "Decides what you earn as you go: new moves, gear, level-up choices or collectibles.",
+    "advanced": true
+   },
+   {
+    "id": "length",
+    "text": "How long should one playthrough be?",
+    "options": [
+     {
+      "id": "quick",
+      "label": "A quick game",
+      "hint": "About five to eight minutes: a coffee-break adventure."
+     },
+     {
+      "id": "standard",
+      "label": "An evening snack",
+      "hint": "About ten to fifteen minutes with a proper ending."
+     },
+     {
+      "id": "long",
+      "label": "Something to sink into",
+      "hint": "Twenty to thirty minutes with more places and secrets."
+     }
+    ],
+    "default": "standard",
+    "kind": "one",
+    "group": "Play",
+    "help": "Sets the play time, and with it the number of places and quests.",
+    "advanced": true
+   },
+   {
+    "id": "difficulty",
+    "text": "How challenging should it be?",
+    "options": [
+     {
+      "id": "relaxed",
+      "label": "Relaxed",
+      "hint": "Gentle enemies and lots of second chances."
+     },
+     {
+      "id": "standard",
+      "label": "Balanced",
+      "hint": "A fair challenge that most players can finish."
+     },
+     {
+      "id": "tough",
+      "label": "Bring it on",
+      "hint": "Hard fights and tricky jumps for practised hands."
+     }
+    ],
+    "default": "standard",
+    "kind": "one",
+    "group": "Play",
+    "help": "Sets how tough enemies are and how forgiving a defeat is.",
+    "advanced": true
+   },
+   {
+    "id": "narrative",
+    "text": "How much story do you want?",
+    "options": [
+     {
+      "id": "light",
+      "label": "Just the action",
+      "hint": "A line or two to set the scene, then straight to playing."
+     },
+     {
+      "id": "some",
+      "label": "A little story",
+      "hint": "A few characters, a goal worth caring about and a satisfying ending."
+     },
+     {
+      "id": "rich",
+      "label": "Story first",
+      "hint": "Memorable characters, side quests and a choice that changes the ending."
+     }
+    ],
+    "default": "some",
+    "kind": "one",
+    "group": "Story",
+    "help": "Decides how many characters, conversations and side quests there are.",
+    "advanced": true
+   },
+   {
+    "id": "tone",
+    "text": "What should it feel like?",
+    "options": [
+     {
+      "id": "heroic",
+      "label": "Bright and heroic",
+      "hint": "Sunny skies, brave music and a big adventure."
+     },
+     {
+      "id": "cozy",
+      "label": "Warm and cosy",
+      "hint": "Soft colours, gentle music and friendly faces."
+     },
+     {
+      "id": "playful",
+      "label": "Silly and playful",
+      "hint": "Bouncy music, bold colours and things that make you smile."
+     },
+     {
+      "id": "mysterious",
+      "label": "Mysterious",
+      "hint": "Fog, ruins and quiet places that hide secrets."
+     }
+    ],
+    "default": "heroic",
+    "kind": "one",
+    "group": "Story",
+    "help": "Sets the look, the music and the mood of the writing."
+   },
+   {
+    "id": "notes",
+    "text": "Anything else we should know?",
+    "options": [],
+    "default": "",
+    "kind": "text",
+    "max": 600,
+    "group": "Story",
+    "help": "A character, a place, a rule, a twist: we follow it where it fits the game."
+   },
+   {
+    "id": "features",
+    "text": "Which extra systems should the world have?",
+    "options": [
+     {
+      "id": "interiors",
+      "label": "Buildings to search",
+      "hint": "Ordinary buildings can be entered and searched for loot."
+     },
+     {
+      "id": "rooftops",
+      "label": "Rooftops to climb",
+      "hint": "Climb ladders and pipes to the rooftops, jump between roofs and ride zip lines."
+     },
+     {
+      "id": "secrets",
+      "label": "Hidden stashes",
+      "hint": "Hidden stashes and collectibles reward exploring off the roads."
+     },
+     {
+      "id": "bystanders",
+      "label": "People who talk back",
+      "hint": "People in the street can be spoken to and react to what the player does."
+     },
+     {
+      "id": "street_events",
+      "label": "Things that happen without a mission",
+      "hint": "Things happen without a mission: muggings, ambushes, people asking for help, supply crates, travelling traders."
+     },
+     {
+      "id": "companions",
+      "label": "Allies who follow you",
+      "hint": "Allies who follow the player and fight beside them."
+     },
+     {
+      "id": "stealth",
+      "label": "Sneaking",
+      "hint": "Sneak past guards, tail targets and stay out of sight."
+     },
+     {
+      "id": "side_jobs",
+      "label": "Side jobs for cash",
+      "hint": "Repeatable paid work: fares, deliveries, bounties."
+     },
+     {
+      "id": "property",
+      "label": "Property to buy",
+      "hint": "Buy places that become safehouses and pay income."
+     },
+     {
+      "id": "hunger",
+      "label": "Hunger and cooking",
+      "hint": "Hunger and food: hunt, cook and eat to stay strong."
+     },
+     {
+      "id": "farming",
+      "label": "Farming",
+      "hint": "Plant seeds and harvest crops."
+     },
+     {
+      "id": "animals",
+      "label": "Animals to hunt and tame",
+      "hint": "Wild animals to hunt and tame, pets and steeds."
+     },
+     {
+      "id": "fishing",
+      "label": "Fishing",
+      "hint": "Catch fish with a rod."
+     }
+    ],
+    "default": "interiors,secrets,bystanders,companions,animals",
+    "kind": "many",
+    "max": 13,
+    "group": "Systems",
+    "help": "Optional systems for the open world. Anything left unticked is left out. Only used if you pick an open world.",
+    "advanced": true
+   }
+  ],
+  "cost": {
+   "usd": 0,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "images": 0,
+   "notes": [
+    "Model preset \"savant\": every text stage ran on subq:subq-savant-1.4; images, moderation and screenshot checks stay on the usual models."
+   ]
+  }
+ },
+ "axes": {
+  "genre": "action_platformer",
+  "view": "side",
+  "combat": "close",
+  "choice": {
+   "view": "side",
+   "genre": "action_platformer",
+   "combat": "close",
+   "structure": "stages",
+   "progression": "abilities",
+   "narrative": "some",
+   "tone": "heroic",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": true,
+ "headline": {
+  "title": "Quill and Coin",
+  "view": "side",
+  "regions": 2,
+  "enemies": 6,
+  "bosses": 1,
+  "npcs": 2,
+  "quests": 1,
+  "dialogueNodes": 9,
+  "rules": 0,
+  "checklist": "4/9"
+ },
+ "timings": {
+  "brief": 35.4,
+  "brief_extras": 6.7,
+  "skeleton_fighters": 8.3,
+  "encounters": 14.9,
+  "skeleton_people": 15.7,
+  "skeleton_regions": 32.7,
+  "skeleton_logic": 39.6,
+  "skeleton": 39.6,
+  "tables": 9.6,
+  "rules": 12.2,
+  "narrative": 44.1,
+  "comprehension": 1.9,
+  "asset_match": 46.9,
+  "text_repair": 2.5,
+  "verify_static": 0.3,
+  "repair_skeleton": 159.6,
+  "verify_full": 27.7
+ },
+ "pipelineSeconds": 246,
+ "routing": {
+  "small": {
+   "provider": "subq",
+   "model": "subq-savant-1.4"
+  },
+  "mid": {
+   "provider": "subq",
+   "model": "subq-savant-1.4"
+  },
+  "top": {
+   "provider": "subq",
+   "model": "subq-savant-1.4"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": [
+   "Model preset \"savant\": every text stage ran on subq:subq-savant-1.4; images, moderation and screenshot checks stay on the usual models."
+  ]
+ },
+ "repair": {
+  "rounds": 2,
+  "degraded": [],
+  "compileRepairs": [
+   "text template: quests[0].stages[6].text: stage line from its objective"
+  ],
+  "ladder": {
+   "path": "last_resort",
+   "fullRuns": 17,
+   "seeds": [
+    9153,
+    24991,
+    48748,
+    135857,
+    135857,
+    135857,
+    135857,
+    135857
+   ],
+   "fixes": [
+    "seed+1: world seed 1234 -> 9153",
+    "counts: no change",
+    "simplify:inkwell_halls: region inkwell_halls: side_linear, 0 optional beats dropped, soft gates opened",
+    "seed+2: world seed 9153 -> 24991",
+    "simplify:inkwell_halls,the_coin_cellars: region inkwell_halls: side_linear, 0 optional beats dropped, soft gates opened; region the_coin_cellars: side_linear, 1 optional beats dropped, soft gates opened",
+    "seed+3: world seed 24991 -> 48748",
+    "trim: side quests cut: pells_receipts; 2 optional beats cut",
+    "open: 4 gates opened",
+    "softer: boss vault_warden_brass: toughness 1, attacks one tier softer, 2 phases; boss head_auditor_grumm: toughness 1, attacks one tier softer, 3 phases",
+    "bare:the_coin_cellars: region the_coin_cellars: 2 beats cut",
+    "spine: spine only: inkwell_halls -> the_grand_audit_chamber; regions cut: the_coin_cellars, the_stamp_foundry; main quest talk -> defeat"
+   ],
+   "codes": [
+    "balance.boss_window",
+    "balance.failed",
+    "checklist.fail",
+    "dialogue.unreachable_node",
+    "flag.never_set",
+    "flag.unused",
+    "inject.gate_open",
+    "inject.quest_stage",
+    "item.key_unused",
+    "item.unobtainable",
+    "playtest.lost",
+    "playtest.softlock",
+    "playtest.unreachable",
+    "text.quest_giver_vague"
+   ],
+   "runs": [
+    "first: 1.7s, playtests softlock, fail: playtest.unreachable Playtest (seed 1234): from region inkwell_halls at x 43.5, y 25.0 the bot cannot reach the next goal of \"balance_the_great_ledger stage 2: C | inject.gate_open Holding brass_key, the player still could not get through the key gate (brass_key) door vault_door in the_coin_cellars at region the_coin_ce | inject.quest_stage From the situation where it begins, stage 2 of balance_the_great_ledger (\"Collect 3 Stamped Receipts in Inkwell Halls\") did not complete: ca",
+    "seed+1+counts: 2.6s, playtests softlock, fail: playtest.unreachable Playtest (seed 9153): from region inkwell_halls at x 29.0, y 21.0 the bot cannot reach the next goal of \"balance_the_great_ledger stage 2: C | inject.quest_stage From the situation where it begins, stage 2 of balance_the_great_ledger (\"Collect 3 Stamped Receipts in Inkwell Halls\") did not complete: ca",
+    "simplify:inkwell_halls: 2.5s, playtests softlock, fail: playtest.unreachable Playtest (seed 9153): from region inkwell_halls at x 30.0, y 21.0 the bot cannot reach the next goal of \"balance_the_great_ledger stage 2: C | inject.quest_stage From the situation where it begins, stage 2 of balance_the_great_ledger (\"Collect 3 Stamped Receipts in Inkwell Halls\") did not complete: ca",
+    "seed+2: 1.5s, playtests softlock, fail: playtest.unreachable Playtest (seed 24991): from region inkwell_halls at x 45.7, y 30.0 the bot cannot reach the next goal of \"balance_the_great_ledger stage 2:  | inject.gate_open Holding brass_key, the player still could not get through the key gate (brass_key) door vault_door in the_coin_cellars at region the_coin_ce | inject.quest_stage From the situation where it begins, stage 2 of balance_the_great_ledger (\"Collect 3 Stamped Receipts in Inkwell Halls\") did not complete: ca",
+    "simplify:inkwell_halls,the_coin_cellars: 1s, playtests softlock, fail: playtest.unreachable Playtest (seed 24991): from region inkwell_halls at x 45.7, y 30.0 the bot cannot reach the next goal of \"balance_the_great_ledger stage 2:  | inject.quest_stage From the situation where it begins, stage 2 of balance_the_great_ledger (\"Collect 3 Stamped Receipts in Inkwell Halls\") did not complete: ca",
+    "seed+3: 0.8s, playtests softlock, fail: playtest.unreachable Playtest (seed 48748): from region the_coin_cellars at x 114.3, y 17.0 the bot cannot reach the next goal of \"balance_the_great_ledger stage | inject.quest_stage From the situation where it begins, stage 4 of balance_the_great_ledger (\"Find the Wax Seal in the Stamp Foundry\") did not complete: cannot ",
+    "model repair: 0.8s, playtests softlock, fail: playtest.unreachable Playtest (seed 48748): from region the_coin_cellars at x 115.3, y 16.0 the bot cannot reach the next goal of \"balance_the_great_ledger stage | inject.quest_stage From the situation where it begins, stage 4 of balance_the_great_ledger (\"Defeat Vault Warden Brass at Warden's Ring\") did not complete: can",
+    "trim: 0.7s, playtests softlock, fail: playtest.unreachable Playtest (seed 48748): from region the_coin_cellars at x 115.3, y 16.0 the bot cannot reach the next goal of \"balance_the_great_ledger stage | inject.quest_stage From the situation where it begins, stage 4 of balance_the_great_ledger (\"Defeat Vault Warden Brass at Warden's Ring\") did not complete: can",
+    "trim, seed 135857: 0.7s, playtests softlock, fail: playtest.unreachable Playtest (seed 135857): from region inkwell_halls at x 41.1, y 29.0 the bot cannot reach the next goal of \"balance_the_great_ledger stage 2:",
+    "open: 2.2s, playtests softlock, fail: playtest.softlock Playtest (seed 48748) made no progress at region the_coin_cellars (boss beat) at x 171.2, y 16.0 while working on \"balance_the_great_ledger  | inject.quest_stage From the situation where it begins, stage 5 of balance_the_great_ledger (\"Find the Wax Seal in the Stamp Foundry\") did not complete: time; t",
+    "open, seed 135857: 0.5s, playtests softlock, fail: playtest.unreachable Playtest (seed 135857): from region inkwell_halls at x 41.1, y 29.0 the bot cannot reach the next goal of \"balance_the_great_ledger stage 2:",
+    "softer: 3.4s, playtests softlock, fail: playtest.unreachable Playtest (seed 48748): from region the_stamp_foundry at x 25.1, y 28.0 the bot cannot reach the next goal of \"balance_the_great_ledger stage | inject.quest_stage From the situation where it begins, stage 5 of balance_the_great_ledger (\"Find the Wax Seal in the Stamp Foundry\") did not complete: time; t",
+    "softer, seed 135857: 0.6s, playtests softlock, fail: playtest.unreachable Playtest (seed 135857): from region inkwell_halls at x 41.1, y 29.0 the bot cannot reach the next goal of \"balance_the_great_ledger stage 2:",
+    "bare: 2.6s, playtests softlock, fail: playtest.unreachable Playtest (seed 48748): from region the_stamp_foundry at x 25.1, y 28.0 the bot cannot reach the next goal of \"balance_the_great_ledger stage | inject.quest_stage From the situation where it begins, stage 5 of balance_the_great_ledger (\"Find the Wax Seal in the Stamp Foundry\") did not complete: time; t",
+    "bare, seed 135857: 0.7s, playtests softlock, fail: playtest.unreachable Playtest (seed 135857): from region inkwell_halls at x 41.1, y 29.0 the bot cannot reach the next goal of \"balance_the_great_ledger stage 2:",
+    "spine: 2.1s, playtests lost/lost, fail: inject.quest_stage From the situation where it begins, stage 2 of balance_the_great_ledger (\"Defeat Head Auditor Grumm\") did not complete: time; the player end | balance.failed After auto-balance: The mid-skill bot lost (seed 48748) at region the_grand_audit_chamber (boss beat) at x 96.2, y 21.0: gave up on boss hea",
+    "spine, seed 135857: 3.3s, playtests won/won, pass: inject.quest_stage From the situation where it begins, stage 2 of balance_the_great_ledger (\"Defeat Head Auditor Grumm\") did not complete: time; the player end"
+   ],
+   "steps": [
+    "trim",
+    "open",
+    "softer",
+    "bare",
+    "spine"
+   ],
+   "cut": [
+    "side quests cut: pells_receipts",
+    "2 optional beats cut",
+    "4 gates opened",
+    "boss vault_warden_brass: toughness 1, attacks one tier softer, 2 phases",
+    "boss head_auditor_grumm: toughness 1, attacks one tier softer, 3 phases",
+    "region the_coin_cellars: 2 beats cut",
+    "spine only: inkwell_halls -> the_grand_audit_chamber; regions cut: the_coin_cellars, the_stamp_foundry; main quest talk -> defeat"
+   ],
+   "authoredRegions": 4
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 2,
+  "errors": [],
+  "warns": [
+   "dialogue.unreachable_node dialogues[0].nodes[2]",
+   "dialogue.unreachable_node dialogues[0].nodes[3]",
+   "dialogue.unreachable_node dialogues[0].nodes[4]",
+   "dialogue.unreachable_node dialogues[1].nodes[2]",
+   "dialogue.unreachable_node dialogues[1].nodes[3]",
+   "item.unobtainable items[1]",
+   "item.unobtainable items[2]",
+   "item.unobtainable items[3]",
+   "item.unobtainable items[7]",
+   "item.unobtainable items[8]",
+   "item.unobtainable items[9]",
+   "item.key_unused items[2]",
+   "checklist.fail brief.checklist[1]",
+   "checklist.fail brief.checklist[2]",
+   "checklist.fail brief.checklist[5]",
+   "checklist.fail brief.checklist[6]",
+   "text.quest_giver_vague dialogues[0]",
+   "inject.quest_stage quests[0].stages[1]"
+  ],
+  "checklist": [
+   {
+    "id": "c_has_ability_dash",
+    "pass": true,
+    "note": "dash is available"
+   },
+   {
+    "id": "c_min_regions_4",
+    "pass": false,
+    "note": "2 regions (need 4)"
+   },
+   {
+    "id": "c_uses_layout_side_vertical",
+    "pass": false,
+    "note": "0 side_vertical regions (need 1)"
+   },
+   {
+    "id": "c_boss_min_phases_head_auditor_grumm",
+    "pass": true,
+    "note": "3 phases (need 3)"
+   },
+   {
+    "id": "c_uses_weapon_kind_melee_swing",
+    "pass": true,
+    "note": "1 melee_swing weapon the player can use (need 1)"
+   },
+   {
+    "id": "c_has_choice_5",
+    "pass": false,
+    "note": "0 dialogue node with a choices (need 1)"
+   },
+   {
+    "id": "c_has_shop_6",
+    "pass": false,
+    "note": "0 shopkeepers (need 1)"
+   },
+   {
+    "id": "c_engaging_enemies",
+    "pass": true,
+    "note": "6 enemy types (need 3)"
+   },
+   {
+    "id": "inject",
+    "pass": false,
+    "note": "4/5 injection checks passed"
+   }
+  ]
+ },
+ "notes": [
+  "mission comprehension first: not run",
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 3 problems before, 3 lines rewritten by the model, 0 left after rewrite and templates",
+  "simplified to make it playable: side quests cut: pells_receipts; 2 optional beats cut; 4 gates opened; boss vault_warden_brass: toughness 1, attacks one tier softer, 2 phases; boss head_auditor_grumm: toughness 1, attacks one tier softer, 3 phases; region the_coin_cellars: 2 beats cut; spine only: inkwell_halls -> the_grand_audit_chamber; regions cut: the_coin_cellars, the_stamp_foundry; main quest talk -> defeat",
+  "text: 16 names of removed things (The Coin Cellars, Pell's Stall, The Vault Door, Warden's Ring, The Stamp Foundry, The Stamp Press); 12 lines naming them rewritten",
+  "visual check skipped: no screenshots"
+ ],
+ "text": {
+  "issuesBefore": [
+   "text.no_verb quests[0].stages[6].text",
+   "text.no_verb quests[1].title",
+   "text.wordy dialogues[0].nodes[0].text"
+  ],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Recover the Golden Ledger from Head Auditor Grumm: defeat Head Auditor Grumm in the Grand Audit Chamber, then reach the Great Ledger.",
+     "firstStep": "Talk to Chief Clerk Moss at Moss's Desk.",
+     "where": "Inkwell Halls",
+     "confusing": "Moss says to bring the receipts to \"the door past my desk,\" but also calls it \"the receipt door in the halls\" - it's unclear exactly where that door is."
+    }
+   }
+  ],
+  "rewritten": 3,
+  "fallback": false
+ },
+ "cost": {
+  "usd": 0.041,
+  "tokensIn": 224155,
+  "tokensOut": 66613,
+  "images": 0,
+  "notes": [
+   "Model preset \"savant\": every text stage ran on subq:subq-savant-1.4; images, moderation and screenshot checks stay on the usual models.",
+   "subq:subq-savant-1.4: narrative reply did not match the \"narrative\" schema (1 problems: $.dialogues[2].nodes[1].do: missing); asked again with them listed",
+   "comprehension: pass",
+   "verification: passed after last resort repair (17 full runs, seeds 9153/24991/48748/135857/135857/135857/135857/135857, ladder trim > open > softer > bare > spine)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Quill and Coin",
+   "tagline": "Swing your quill, stamp the receipts, and audit a monster-filled vault.",
+   "synopsis": "You are Nib, a small goblin accountant with a giant quill. Climb the Grand Audit Chamber, defeat Head Auditor Grumm, and balance the Great Ledger.",
+   "seed": 135857,
+   "view": "side",
+   "render": "2d",
+   "tone": "Bright and heroic, with a cosy dungeon-office charm: warm paper light, brass",
+   "minutes": 13,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Every few seconds you jump shelves, swing your quill and stomp monsters into stamped receipts. Every minute you bank those receipts to open a door or buy a potion, and each region ends with a bigger fight and a new move.",
+   "fantasy": "You get to be a small goblin accountant with a giant quill, auditing a monster-filled vault and balancing the Great Ledger.",
+   "twist": "Every monster you defeat is a debt settled, and the stamped receipts open the dungeon's doors.",
+   "checklist": [
+    {
+     "id": "c_has_ability_dash",
+     "text": "Dash carries you from the Inkwell Halls into the Coin Cellars.",
+     "check": "has_ability",
+     "ref": "dash",
+     "n": 0
+    },
+    {
+     "id": "c_min_regions_4",
+     "text": "Four regions, from the Inkwell Halls to the Grand Audit Chamber.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "id": "c_uses_layout_side_vertical",
+     "text": "The Coin Cellars is a vertical climb up the vault shaft.",
+     "check": "uses_layout",
+     "ref": "side_vertical",
+     "n": 0
+    },
+    {
+     "id": "c_boss_min_phases_head_auditor_grumm",
+     "text": "Head Auditor Grumm fights in three phases at the top of the tower.",
+     "check": "boss_min_phases",
+     "ref": "head_auditor_grumm",
+     "n": 3
+    },
+    {
+     "id": "c_uses_weapon_kind_melee_swing",
+     "text": "The Quill Blade is your main attack, with Ink Flick as backup.",
+     "check": "uses_weapon_kind",
+     "ref": "melee_swing",
+     "n": 0
+    },
+    {
+     "id": "c_has_choice_5",
+     "text": "Giving Grizzle the Wax Seal or keeping it changes the Stamp Foundry.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_has_shop_6",
+     "text": "Pell sells Health Potions and quill upgrades for Gold Coin.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "soft",
+   "health": "hearts",
+   "music": {
+    "title": "adventurous",
+    "explore": "cozy",
+    "combat": "playful",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Nib",
+   "look": {
+    "tags": "small green goblin clerk, round ears, ink-stained waistcoat, brass spectacles, giant white feather quill, tiny boots",
+    "asset": "chr_owl_scholar",
+    "hue": 95
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "wall_jump",
+    "stomp"
+   ],
+   "primary": "quill_blade",
+   "secondary": "ink_flick",
+   "special": "",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "quill_blade",
+    "name": "Quill Blade",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "giant white feather quill with a brass nib blade, ink droplets trailing the swing",
+     "asset": "wpn_spear"
+    },
+    "damage": 2,
+    "speed": 4,
+    "range": 2,
+    "knockback": 2,
+    "element": "none",
+    "count": 3,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": true
+   },
+   {
+    "id": "ink_flick",
+    "name": "Ink Flick",
+    "kind": "ranged_shot",
+    "look": {
+     "tags": "flicked blob of dark blue ink, small round splash, glossy droplets",
+     "asset": "wpn_bubble_gun",
+     "hue": -139
+    },
+    "damage": 1,
+    "speed": 3,
+    "range": 3,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "stamp_spear",
+    "name": "Stamp Spear",
+    "kind": "melee_thrust",
+    "look": {
+     "tags": "long wooden stamp handle tipped with a red rubber seal, narrow thrusting jab",
+     "asset": "wpn_spear",
+     "hue": -25
+    },
+    "damage": 3,
+    "speed": 3,
+    "range": 4,
+    "knockback": 2,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   }
+  ],
+  "enemies": [
+   {
+    "id": "ink_blot",
+    "name": "Ink Blot",
+    "archetype": "walker",
+    "look": {
+     "tags": "dripping dark ink puddle, two glossy white eyes, leaves a wet trail",
+     "asset": "enm_shadow_imp"
+    },
+    "toughness": 1,
+    "speed": 1,
+    "power": 1,
+    "aggression": 1,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "stamped_receipt",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "paper_wasp",
+    "name": "Paper Wasp",
+    "archetype": "flyer",
+    "look": {
+     "tags": "folded paper wings, tiny striped paper body, sharp paper stinger",
+     "asset": "enm_bee_soldier"
+    },
+    "toughness": 1,
+    "speed": 2,
+    "power": 1,
+    "aggression": 2,
+    "element": "none",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "stamped_receipt",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "coin_beetle",
+    "name": "Coin Beetle",
+    "archetype": "charger",
+    "look": {
+     "tags": "round beetle with a golden coin shell, clicking legs, glowing coin slot eye",
+     "asset": "enm_acorn_beetle",
+     "hue": 25
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 2,
+    "aggression": 2,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "stamped_receipt",
+      "chance": 0.6
+     },
+     {
+      "item": "gold_coin",
+      "chance": 0.3
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "stamp_slinger",
+    "name": "Stamp Slinger",
+    "archetype": "shooter",
+    "look": {
+     "tags": "clerk in a green visor, ink apron, flings red rubber stamp projectiles",
+     "asset": "enm_octopus_inker"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 2,
+    "aggression": 2,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "stamped_receipt",
+      "chance": 0.5
+     },
+     {
+      "item": "gold_coin",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "red_tape",
+    "name": "Red Tape",
+    "archetype": "shielded",
+    "look": {
+     "tags": "bandage-wrapped guard of red paper strips, thick front shield of taped forms",
+     "asset": "enm_shield_bot",
+     "hue": -20
+    },
+    "toughness": 3,
+    "speed": 1,
+    "power": 2,
+    "aggression": 2,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "stamped_receipt",
+      "chance": 0.6
+     },
+     {
+      "item": "gold_coin",
+      "chance": 0.3
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "seal_golem",
+    "name": "Seal Golem",
+    "archetype": "brute",
+    "look": {
+     "tags": "hulking wax giant, glossy red seal body, heavy fists, melted wax drips",
+     "asset": "enm_gummy_bear"
+    },
+    "toughness": 3,
+    "speed": 1,
+    "power": 3,
+    "aggression": 2,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "stamped_receipt",
+      "chance": 0.8
+     },
+     {
+      "item": "gold_coin",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "head_auditor_grumm",
+    "name": "Head Auditor Grumm",
+    "title": "Keeper of the Great Ledger",
+    "look": {
+     "tags": "towering goblin auditor, tall black hat, red ledger robe, giant stamp mallet, glowing quill pen",
+     "scale": 1.5,
+     "asset": "bos_witch_queen",
+     "hue": 10
+    },
+    "toughness": 1,
+    "movement": "patrol",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 67,
+      "attacks": [
+       {
+        "pattern": "fan",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "charge",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "I fan my quills wide. Stand in the gaps and keep moving!"
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "rain",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": "seal_golem"
+       },
+       {
+        "pattern": "slam",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Rain marks the floor where it falls. Step off the marks, and jump my slam!"
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "shield_phase",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": "seal_golem"
+       },
+       {
+        "pattern": "dash_combo",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "ring",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "My three Audit Seals block every hit. Break them all, then dash through my rings!"
+     }
+    ],
+    "intro": "You balanced every book but mine. Show me you can jump, dash and read my tells.",
+    "defeat": "My seal breaks. The Great Ledger is yours, and the vault is balanced at last.",
+    "drops": [
+     {
+      "item": "gold_coin",
+      "chance": 1
+     },
+     {
+      "item": "health_potion",
+      "chance": 1
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "chief_clerk_moss",
+    "name": "Chief Clerk Moss",
+    "role": "mentor",
+    "look": {
+     "tags": "old goblin clerk, stooped, grey-green skin, tiny round spectacles, high-collared coat with brass buttons, ink-stained fingers, holds a curled ledger",
+     "asset": "npc_scholar",
+     "hue": 90
+    },
+    "bible": {
+     "personality": "Patient and dry, but secretly fond of Nib. Worries about the missing Golden Ledger more than he admits and hates leaving the office.",
+     "voice": "Slow, careful sentences. Calls Nib 'my young ledger-keeper' and starts instructions with 'First things first'.",
+     "wants": "Get the Golden Ledger back from the vault without losing another clerk in the process."
+    },
+    "dialogue": "moss_talk",
+    "shop": [],
+    "region": "inkwell_halls",
+    "at": "mosss_desk"
+   },
+   {
+    "id": "pip",
+    "name": "Pip",
+    "role": "ally",
+    "look": {
+     "tags": "lantern moth, thumb-sized, soft cream wings, glowing amber abdomen, fuzzy antennae, tiny lantern-shaped pattern on the back",
+     "asset": "npc_librarian"
+    },
+    "bible": {
+     "personality": "Curious and fearless, with the attention span of a lamp flame. Stays close and lights up when enemies are near.",
+     "voice": "Speaks in short warm sentences and hums between them. Calls the player 'Nib' and everything else 'ooh'.",
+     "wants": "Follow Nib everywhere and find the brightest corners of the dungeon."
+    },
+    "dialogue": "pip_talk",
+    "shop": [],
+    "region": "inkwell_halls",
+    "at": "the_ink_well"
+   }
+  ],
+  "items": [
+   {
+    "id": "dash_boots",
+    "name": "Dash Boots",
+    "kind": "ability",
+    "look": {
+     "tags": "ink-blue leather boots with small brass wings at the heels, glowing soles, laces tied in a hurry",
+     "asset": "itm_winged_boots",
+     "hue": -164
+    },
+    "desc": "Grants dash.",
+    "ref": "dash",
+    "n": 0
+   },
+   {
+    "id": "spring_quill",
+    "name": "Spring Quill",
+    "kind": "ability",
+    "look": {
+     "tags": "a feather quill wrapped around a coiled brass spring, green ink glowing at the tip",
+     "asset": "itm_feather_quill",
+     "hue": 70
+    },
+    "desc": "Grants double jump.",
+    "ref": "double_jump",
+    "n": 0
+   },
+   {
+    "id": "brass_key",
+    "name": "Brass Key",
+    "kind": "key",
+    "look": {
+     "tags": "heavy brass key, coin-shaped bow, teeth worn smooth, hangs from a red ribbon",
+     "asset": "itm_gear_key"
+    },
+    "desc": "Heavy brass, warm from the vault.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "wax_seal",
+    "name": "Wax Seal",
+    "kind": "quest",
+    "look": {
+     "tags": "a disc of crimson wax with a raised crest, half-melted edges, pinned to a small brass frame",
+     "asset": "itm_royal_seal",
+     "hue": -26
+    },
+    "desc": "Opens the Audit Gate in the Grand Audit Chamber.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "gold_coin",
+    "name": "Gold Coin",
+    "kind": "currency",
+    "look": {
+     "tags": "small gold coin stamped with a goblin profile, warm shine, stacked in little piles",
+     "asset": "itm_gold_coin"
+    },
+    "desc": "Gold Coin.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "health_potion",
+    "name": "Health Potion",
+    "kind": "heal",
+    "look": {
+     "tags": "round glass bottle, pink tonic inside, cork stopper, paper label with a heart drawn in ink",
+     "asset": "itm_red_potion",
+     "hue": -30
+    },
+    "desc": "Restores health when picked up.",
+    "ref": "",
+    "n": 50
+   },
+   {
+    "id": "stamped_receipt",
+    "name": "Stamped Receipt",
+    "kind": "collectible",
+    "look": {
+     "tags": "curled paper slip with a big red stamp, ink still wet, edges slightly singed",
+     "asset": "itm_stamp"
+    },
+    "desc": "Counted in your HUD and opens receipt-locked doors. Each one is a debt settled.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "golden_ledger",
+    "name": "Golden Ledger",
+    "kind": "quest",
+    "look": {
+     "tags": "thick ledger bound in gold cloth, brass corners, a ribbon bookmark, faint light between the pages",
+     "asset": "itm_magic_tome",
+     "hue": 10
+    },
+    "desc": "The prize Moss sent you to recover. Balance it to finish the audit.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "ledger_page",
+    "name": "Ledger Page",
+    "kind": "upgrade",
+    "look": {
+     "tags": "single page of lined paper, red margin, stitching still attached, glows faintly when held",
+     "asset": "itm_torn_page"
+    },
+    "desc": "Upgrade. Thickens your binding so you take less damage. Buy it from Pell.",
+    "ref": "stout_binding",
+    "n": 0
+   },
+   {
+    "id": "brass_nib",
+    "name": "Brass Nib",
+    "kind": "upgrade",
+    "look": {
+     "tags": "a polished brass pen nib on a small wooden block, sharp point, ink shimmering on it",
+     "asset": "itm_feather_quill"
+    },
+    "desc": "Upgrade. Sharpens your quill so your attacks hit harder. Buy it from Pell.",
+    "ref": "sharp_quill",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "stout_binding",
+    "name": "Stout Binding",
+    "desc": "Your health goes up. You can take one more hit before resting.",
+    "stat": "max_hp",
+    "amount": 20,
+    "maxStacks": 2
+   },
+   {
+    "id": "sharp_quill",
+    "name": "Sharp Quill",
+    "desc": "Your attacks hit harder. Quill swings and ink shots do more damage.",
+    "stat": "damage",
+    "amount": 15,
+    "maxStacks": 3
+   },
+   {
+    "id": "quick_ink",
+    "name": "Quick Ink",
+    "desc": "You swing your quill faster, so attacks come out sooner.",
+    "stat": "attack_speed",
+    "amount": 10,
+    "maxStacks": 2
+   },
+   {
+    "id": "feather_light",
+    "name": "Feather Light",
+    "desc": "You run and jump a little quicker across the dungeon.",
+    "stat": "move_speed",
+    "amount": 8,
+    "maxStacks": 2
+   },
+   {
+    "id": "spring_soles",
+    "name": "Spring Soles",
+    "desc": "Your dash comes back sooner, so you can dodge more often.",
+    "stat": "dash_cooldown",
+    "amount": 15,
+    "maxStacks": 2
+   }
+  ],
+  "objects": [
+   {
+    "id": "halls_sign",
+    "type": "sign",
+    "name": "Moss's Notice",
+    "look": {
+     "tags": "small brass-framed sign on a desk, curled paper, ink handwriting, warm candlelight",
+     "asset": "obj_sign_wood"
+    },
+    "region": "inkwell_halls",
+    "at": "mosss_desk",
+    "item": "",
+    "flag": "",
+    "text": "East: Hall of Small Debts. Stomp Ink Blots to stamp receipts.",
+    "hidden": false
+   },
+   {
+    "id": "audit_seal_west",
+    "type": "pylon",
+    "name": "Audit Seal West",
+    "look": {
+     "tags": "floating wax seal, crimson stamp ring, glowing runes, chained to the floor",
+     "asset": "obj_pylon_wood"
+    },
+    "region": "the_grand_audit_chamber",
+    "at": "grumms_bench",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "audit_seal_center",
+    "type": "pylon",
+    "name": "Audit Seal Center",
+    "look": {
+     "tags": "floating wax seal, crimson stamp ring, glowing runes, chained to the floor",
+     "asset": "obj_pylon_wood"
+    },
+    "region": "the_grand_audit_chamber",
+    "at": "grumms_bench",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "audit_seal_east",
+    "type": "pylon",
+    "name": "Audit Seal East",
+    "look": {
+     "tags": "floating wax seal, crimson stamp ring, glowing runes, chained to the floor",
+     "asset": "obj_pylon_wood"
+    },
+    "region": "the_grand_audit_chamber",
+    "at": "grumms_bench",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "inkwell_halls",
+    "name": "Inkwell Halls",
+    "biome": "library",
+    "layout": "side_linear",
+    "size": "M",
+    "difficulty": 2,
+    "palette": "library_candle",
+    "lighting": "interior",
+    "weather": "dust",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "chief_clerk_moss"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "pip"
+     },
+     {
+      "beat": "treasure",
+      "ref": "dash_boots"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "ink_blot",
+      "weight": 3
+     },
+     {
+      "enemy": "paper_wasp",
+      "weight": 2
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "mosss_desk",
+      "name": "Moss's Desk",
+      "tags": "cluttered oak desk, tall paper stacks, brass inkwell, candle stub, goblin spectacles"
+     },
+     {
+      "id": "the_ink_well",
+      "name": "The Ink Well",
+      "tags": "round stone well of black ink, dripping quill crane, brass rim, stained floor"
+     },
+     {
+      "id": "hall_of_small_debts",
+      "name": "Hall of Small Debts",
+      "tags": "tall bookshelves, hanging paper receipts, ladders, warm lantern light, dust motes"
+     }
+    ],
+    "connections": [
+     {
+      "to": "the_grand_audit_chamber"
+     }
+    ],
+    "intro": "Inkwell Halls: Moss has your first audit. The Dash Boots are in the stacks."
+   },
+   {
+    "id": "the_grand_audit_chamber",
+    "name": "The Grand Audit Chamber",
+    "biome": "castle",
+    "layout": "side_arena",
+    "size": "S",
+    "difficulty": 8,
+    "palette": "royal_hall",
+    "lighting": "interior",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "waves",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "audit_gate"
+     },
+     {
+      "beat": "boss",
+      "ref": "head_auditor_grumm"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "red_tape",
+      "weight": 2.5
+     },
+     {
+      "enemy": "stamp_slinger",
+      "weight": 2
+     },
+     {
+      "enemy": "seal_golem",
+      "weight": 2
+     },
+     {
+      "enemy": "coin_beetle",
+      "weight": 1.5
+     }
+    ],
+    "boss": "head_auditor_grumm",
+    "landmarks": [
+     {
+      "id": "audit_gate",
+      "name": "Audit Gate",
+      "tags": "tall carved stone gate, brass seal emblem, candle braziers, ledger carvings"
+     },
+     {
+      "id": "the_great_ledger",
+      "name": "The Great Ledger",
+      "tags": "enormous open book on a stone plinth, golden pages, glowing ink"
+     },
+     {
+      "id": "grumms_bench",
+      "name": "Grumm's Bench",
+      "tags": "high judge's bench, towering desk, gavel, stacks of files, candlelight"
+     }
+    ],
+    "connections": [
+     {
+      "to": "inkwell_halls"
+     }
+    ],
+    "waves": {
+     "count": 7,
+     "seconds": 30
+    },
+    "intro": "The Grand Audit Chamber: Head Auditor Grumm guards the Great Ledger at the top."
+   }
+  ],
+  "start": "inkwell_halls",
+  "quests": [
+   {
+    "id": "balance_the_great_ledger",
+    "title": "Defeat Head Auditor Grumm",
+    "desc": "",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Talk to Chief Clerk Moss",
+      "objective": {
+       "type": "talk",
+       "ref": "chief_clerk_moss",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat Head Auditor Grumm",
+      "objective": {
+       "type": "defeat",
+       "ref": "head_auditor_grumm",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "moss_talk",
+    "starts": [
+     {
+      "node": "moss_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "moss_first",
+      "who": "chief_clerk_moss",
+      "text": "Defeat the Head Auditor Grumm in the Grand Audit Chamber. First things first: find 3 Stamped Receipts in the Inkwell Halls.",
+      "emote": "worried",
+      "next": "moss_first_b",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "moss_first_b",
+      "who": "chief_clerk_moss",
+      "text": "Your quill is a fine blade, and a good stomp settles most debts.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "moss_again",
+      "who": "chief_clerk_moss",
+      "text": "The Stamped Receipts are still in the Inkwell Halls. The Dash Boots wait at the end of the stacks.",
+      "emote": "neutral",
+      "next": "moss_again_b",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "moss_again_b",
+      "who": "chief_clerk_moss",
+      "text": "I would go myself, but my knees hate stairs.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "moss_after",
+      "who": "chief_clerk_moss",
+      "text": "The Great Ledger is balanced and the Golden Ledger is back on my desk. You did the whole audit, Nib. Take a rest; the candles can wait.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "pip_talk",
+    "starts": [
+     {
+      "node": "pip_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "pip_first",
+      "who": "pip",
+      "text": "Ooh, it is dark down there, but I glow. I will follow you and flutter when enemies are near.",
+      "emote": "happy",
+      "next": "pip_first_b",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "pip_first_b",
+      "who": "pip",
+      "text": "Paper Wasps swoop in waves. Stomp one and you bounce up to the high shelves.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "pip_again",
+      "who": "pip",
+      "text": "Head on to the Grand Audit Chamber next.",
+      "emote": "neutral",
+      "next": "pip_again_b",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "pip_again_b",
+      "who": "pip",
+      "text": "Ooh, dark corners. Stay close to me and I will light them.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [],
+  "behaviors": [],
+  "progression": {
+   "currency": "gold_coin",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "balance_the_great_ledger",
+   "n": 0,
+   "text": "You defeated the Head Auditor Grumm. You won!"
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "Head Auditor Grumm stamped you flat. When his shield goes up, smash the three Audit Seals first, then dash in and try again."
+  },
+  "text": {
+   "goal": "Defeat the Head Auditor Grumm in the Grand Audit Chamber.",
+   "intro": [
+    "Defeat the Head Auditor Grumm in the Grand Audit Chamber.",
+    "Talk to Chief Clerk Moss at Moss's Desk."
+   ],
+   "hints": []
+  }
+ },
+ "sections": {
+  "brief": {
+   "title": "Quill and Coin",
+   "tagline": "Swing your quill, stamp the receipts, and audit the dungeon's books.",
+   "tone": "Bright and heroic, with a cosy dungeon-office charm: warm paper light, brass inkwells and brave little fanfares.",
+   "minutes": 13,
+   "difficulty": "standard",
+   "fantasy": "You get to be a small goblin accountant with a giant quill, auditing a monster-filled vault and balancing the Great Ledger.",
+   "loop": "Every few seconds you jump shelves, swing your quill and stomp monsters into stamped receipts. Every minute you bank those receipts to open a door or buy a potion, and each region ends with a bigger fight and a new move.",
+   "twist": "Every monster you defeat is a debt settled, and the stamped receipts open the dungeon's doors.",
+   "twistMechanics": "Defeated enemies drop Stamped Receipts (collectible) and set flags that open flag-gated doors. The main quest uses collect and activate objectives, the shop takes Gold Coin, and the final boss ends in a shield_phase where you smash three Audit Seal pylons.",
+   "player": {
+    "name": "Nib",
+    "concept": "A young goblin accountant sent to audit a haunted vault and bring back the Great Ledger.",
+    "lookTags": "goblin, small, green skin, round ears, clerk's waistcoat, ink-stained cuffs, brass spectacles, giant feather quill",
+    "startAbilities": [
+     "wall_jump",
+     "stomp"
+    ],
+    "laterAbilities": [
+     "dash",
+     "double_jump",
+     "ground_pound"
+    ]
+   },
+   "weapons": [
+    {
+     "name": "Quill Blade",
+     "kind": "melee_swing",
+     "role": "primary"
+    },
+    {
+     "name": "Ink Flick",
+     "kind": "ranged_shot",
+     "role": "secondary"
+    },
+    {
+     "name": "Stamp Spear",
+     "kind": "melee_thrust",
+     "role": "found later"
+    }
+   ],
+   "items": [
+    {
+     "name": "Dash Boots",
+     "kind": "ability",
+     "purpose": "Grants dash."
+    },
+    {
+     "name": "Spring Quill",
+     "kind": "ability",
+     "purpose": "Grants double jump."
+    },
+    {
+     "name": "Brass Key",
+     "kind": "key",
+     "purpose": "Opens the vault door in the Coin Cellars."
+    },
+    {
+     "name": "Wax Seal",
+     "kind": "key",
+     "purpose": "Opens the Grand Audit Chamber."
+    },
+    {
+     "name": "Gold Coin",
+     "kind": "currency",
+     "purpose": "Buys potions and upgrades from Pell."
+    },
+    {
+     "name": "Health Potion",
+     "kind": "heal",
+     "purpose": "Restores health when picked up."
+    },
+    {
+     "name": "Stamped Receipt",
+     "kind": "collectible",
+     "purpose": "Counted in the HUD; opens receipt-locked doors."
+    },
+    {
+     "name": "Golden Ledger",
+     "kind": "quest",
+     "purpose": "The prize Moss sends you to recover."
+    }
+   ],
+   "cast": [
+    {
+     "name": "Chief Clerk Moss",
+     "role": "mentor",
+     "concept": "An old goblin clerk who wants the Golden Ledger back and gives Nib the audit.",
+     "region": "Inkwell Halls"
+    },
+    {
+     "name": "Pell the Peddler",
+     "role": "shopkeeper",
+     "concept": "Sells Health Potions and quill upgrades for Gold Coin, and gossips about what waits below.",
+     "region": "The Coin Cellars"
+    },
+    {
+     "name": "Grizzle",
+     "role": "rival",
+     "concept": "A smug rival accountant who wants the Wax Seal for himself and is secretly frightened of the dark.",
+     "region": "The Stamp Foundry"
+    },
+    {
+     "name": "Pip",
+     "role": "ally",
+     "concept": "A tame lantern moth who follows Nib, lights dark corners and flutters at nearby enemies.",
+     "region": "Inkwell Halls"
+    }
+   ],
+   "regions": [
+    {
+     "name": "Inkwell Halls",
+     "biome": "library",
+     "layout": "side_linear",
+     "difficulty": 2,
+     "purpose": "Learn to jump, swing and stomp; find the Dash Boots in the last stacks.",
+     "gateIn": "",
+     "landmarks": [
+      "Moss's Desk",
+      "The Ink Well",
+      "Hall of Small Debts"
+     ]
+    },
+    {
+     "name": "The Coin Cellars",
+     "biome": "dungeon",
+     "layout": "side_vertical",
+     "difficulty": 4,
+     "purpose": "Climb the vault shaft, beat the Vault Warden, take the Brass Key and the Spring Quill.",
+     "gateIn": "dash",
+     "landmarks": [
+      "Pell's Stall",
+      "The Vault Door",
+      "Warden's Ring"
+     ]
+    },
+    {
+     "name": "The Stamp Foundry",
+     "biome": "factory",
+     "layout": "side_linear",
+     "difficulty": 6,
+     "purpose": "Ride the stamping presses, dodge red tape, and settle Grizzle's offer for the Wax Seal.",
+     "gateIn": "double_jump",
+     "landmarks": [
+      "The Stamp Press",
+      "Grizzle's Booth",
+      "Seal Furnace"
+     ]
+    },
+    {
+     "name": "The Grand Audit Chamber",
+     "biome": "castle",
+     "layout": "side_arena",
+     "difficulty": 8,
+     "purpose": "Climb the audit tower and face Head Auditor Grumm in the final exam of everything you learned.",
+     "gateIn": "Wax Seal",
+     "landmarks": [
+      "Audit Gate",
+      "The Great Ledger",
+      "Grumm's Bench"
+     ]
+    }
+   ],
+   "enemies": [
+    {
+     "name": "Ink Blot",
+     "archetype": "walker",
+     "concept": "A dripping ink puddle that patrols the shelves and turns at every edge; easy to stomp.",
+     "region": "Inkwell Halls"
+    },
+    {
+     "name": "Paper Wasp",
+     "archetype": "flyer",
+     "concept": "A paper-winged wasp that drifts in waves, then swoops; stomp it to bounce to high ledges.",
+     "region": "Inkwell Halls"
+    },
+    {
+     "name": "Coin Beetle",
+     "archetype": "charger",
+     "concept": "A shelled beetle that winds up with a click, then rolls in a straight line; dash through it.",
+     "region": "The Coin Cellars"
+    },
+    {
+     "name": "Stamp Slinger",
+     "archetype": "shooter",
+     "concept": "A clerk in a visor that keeps its distance and fires red stamp projectiles after a visible wind-up.",
+     "region": "The Stamp Foundry"
+    },
+    {
+     "name": "Red Tape",
+     "archetype": "shielded",
+     "concept": "A bandage-wrapped guard that blocks hits from the front; jump behind it or stomp its head.",
+     "region": "The Stamp Foundry"
+    },
+    {
+     "name": "Seal Golem",
+     "archetype": "brute",
+     "concept": "A slow wax giant whose telegraphed fist slam sends a shockwave along the floor; jump it.",
+     "region": "The Grand Audit Chamber"
+    }
+   ],
+   "bosses": [
+    {
+     "name": "Vault Warden Brass",
+     "title": "Keeper of the Coin Cellars",
+     "concept": "A brass-clad vault keeper who guards the Brass Key and tests the dash you just earned.",
+     "phases": [
+      "Phase 1: charge, then sweep_melee when you are close.",
+      "Phase 2: slam shockwaves, then fan of coins."
+     ],
+     "region": "The Coin Cellars"
+    },
+    {
+     "name": "Head Auditor Grumm",
+     "title": "Keeper of the Great Ledger",
+     "concept": "A towering auditor who fights from his bench and tests jumping, dashing and reading tells.",
+     "phases": [
+      "Phase 1: fan, then charge across the floor.",
+      "Phase 2: rain, summon Seal Golems, then slam.",
+      "Phase 3: shield_phase behind three Audit Seals, then dash_combo and ring."
+     ],
+     "region": "The Grand Audit Chamber"
+    }
+   ],
+   "progression": "Nib starts with wall jump and stomp, earns dash in the Inkwell Halls, double jump in the Coin Cellars and ground pound in the Stamp Foundry. Dash and double jump gate the next region, the Wax Seal opens the final tower, and Gold Coin buys upgrades from Pell.",
+   "beats": [
+    "Moss sends Nib into the Inkwell Halls to recover the missing Golden Ledger.",
+    "In the Coin Cellars, Pell trades potions and rumours for Gold Coin.",
+    "Grizzle asks Nib for the Wax Seal at the Stamp Foundry.",
+    "Nib climbs the Grand Audit Chamber and faces Head Auditor Grumm.",
+    "Nib balances the Great Ledger and the vault lights up again."
+   ],
+   "choice": "At the Stamp Foundry, give Grizzle the Wax Seal or keep it. Giving it opens a shortcut and earns a Health Potion; keeping it earns extra Gold Coin and a grudge.",
+   "checklist": [
+    {
+     "text": "Dash carries you from the Inkwell Halls into the Coin Cellars.",
+     "check": "has_ability",
+     "ref": "dash",
+     "n": 0
+    },
+    {
+     "text": "Four regions, from the Inkwell Halls to the Grand Audit Chamber.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "text": "The Coin Cellars is a vertical climb up the vault shaft.",
+     "check": "uses_layout",
+     "ref": "side_vertical",
+     "n": 0
+    },
+    {
+     "text": "Head Auditor Grumm fights in three phases at the top of the tower.",
+     "check": "boss_min_phases",
+     "ref": "Head Auditor Grumm",
+     "n": 3
+    },
+    {
+     "text": "The Quill Blade is your main attack, with Ink Flick as backup.",
+     "check": "uses_weapon_kind",
+     "ref": "melee_swing",
+     "n": 0
+    },
+    {
+     "text": "Giving Grizzle the Wax Seal or keeping it changes the Stamp Foundry.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "text": "Pell sells Health Potions and quill upgrades for Gold Coin.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    }
+   ],
+   "designNotes": [
+    "Every monster you beat is a debt settled.",
+    "Dash through the Coin Beetle's roll, not into it.",
+    "Grizzle wants the Wax Seal. Decide carefully."
+   ],
+   "titleCard": "Painterly scene inside a vast candlelit library vault: a small green goblin clerk in an ink-stained waistcoat stands on a tilted stack of leather books, brass spectacles catching the light, both hands gripping an enormous white feather quill swept back like a sword. A glowing lantern moth flutters above one shoulder, moths' light pooling on open ledgers below. Behind the goblin, towering shelves curve into warm amber shadow, with a brass vault door and tumbling stamped receipts scattered midair. Low golden morning light from tall arched windows, soft haze, hero framed low and small against the high shelves, quill raised."
+  },
+  "skeleton": {
+   "player": {
+    "name": "Nib",
+    "lookTags": "small green goblin clerk, round ears, ink-stained waistcoat, brass spectacles, giant white feather quill, tiny boots",
+    "hp": 3,
+    "speed": 3,
+    "jump": 3,
+    "aim": "facing",
+    "abilities": [
+     "wall_jump",
+     "stomp"
+    ],
+    "primary": "quill_blade",
+    "secondary": "ink_flick",
+    "special": "",
+    "startItems": []
+   },
+   "weapons": [
+    {
+     "id": "quill_blade",
+     "name": "Quill Blade",
+     "kind": "melee_swing",
+     "damage": 2,
+     "speed": 4,
+     "range": 2,
+     "knockback": 2,
+     "element": "none",
+     "count": 3,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": true,
+     "lookTags": "giant white feather quill with a brass nib blade, ink droplets trailing the swing"
+    },
+    {
+     "id": "ink_flick",
+     "name": "Ink Flick",
+     "kind": "ranged_shot",
+     "damage": 1,
+     "speed": 3,
+     "range": 3,
+     "knockback": 1,
+     "element": "none",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "flicked blob of dark blue ink, small round splash, glossy droplets"
+    },
+    {
+     "id": "stamp_spear",
+     "name": "Stamp Spear",
+     "kind": "melee_thrust",
+     "damage": 3,
+     "speed": 3,
+     "range": 4,
+     "knockback": 2,
+     "element": "none",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "long wooden stamp handle tipped with a red rubber seal, narrow thrusting jab"
+    }
+   ],
+   "enemies": [
+    {
+     "id": "ink_blot",
+     "name": "Ink Blot",
+     "archetype": "walker",
+     "lookTags": "dripping dark ink puddle, two glossy white eyes, leaves a wet trail",
+     "toughness": 1,
+     "speed": 1,
+     "power": 1,
+     "aggression": 1,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "stamped_receipt",
+       "chance": 0.5
+      }
+     ]
+    },
+    {
+     "id": "paper_wasp",
+     "name": "Paper Wasp",
+     "archetype": "flyer",
+     "lookTags": "folded paper wings, tiny striped paper body, sharp paper stinger",
+     "toughness": 1,
+     "speed": 2,
+     "power": 1,
+     "aggression": 2,
+     "element": "none",
+     "flying": true,
+     "minion": "",
+     "drops": [
+      {
+       "item": "stamped_receipt",
+       "chance": 0.4
+      }
+     ]
+    },
+    {
+     "id": "coin_beetle",
+     "name": "Coin Beetle",
+     "archetype": "charger",
+     "lookTags": "round beetle with a golden coin shell, clicking legs, glowing coin slot eye",
+     "toughness": 2,
+     "speed": 2,
+     "power": 2,
+     "aggression": 2,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "stamped_receipt",
+       "chance": 0.6
+      },
+      {
+       "item": "gold_coin",
+       "chance": 0.3
+      }
+     ]
+    },
+    {
+     "id": "stamp_slinger",
+     "name": "Stamp Slinger",
+     "archetype": "shooter",
+     "lookTags": "clerk in a green visor, ink apron, flings red rubber stamp projectiles",
+     "toughness": 2,
+     "speed": 2,
+     "power": 2,
+     "aggression": 2,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "stamped_receipt",
+       "chance": 0.5
+      },
+      {
+       "item": "gold_coin",
+       "chance": 0.2
+      }
+     ]
+    },
+    {
+     "id": "red_tape",
+     "name": "Red Tape",
+     "archetype": "shielded",
+     "lookTags": "bandage-wrapped guard of red paper strips, thick front shield of taped forms",
+     "toughness": 3,
+     "speed": 1,
+     "power": 2,
+     "aggression": 2,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "stamped_receipt",
+       "chance": 0.6
+      },
+      {
+       "item": "gold_coin",
+       "chance": 0.3
+      }
+     ]
+    },
+    {
+     "id": "seal_golem",
+     "name": "Seal Golem",
+     "archetype": "brute",
+     "lookTags": "hulking wax giant, glossy red seal body, heavy fists, melted wax drips",
+     "toughness": 3,
+     "speed": 1,
+     "power": 3,
+     "aggression": 2,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "stamped_receipt",
+       "chance": 0.8
+      },
+      {
+       "item": "gold_coin",
+       "chance": 0.5
+      }
+     ]
+    }
+   ],
+   "bosses": [
+    {
+     "id": "vault_warden_brass",
+     "name": "Vault Warden Brass",
+     "title": "Keeper of the Coin Cellars",
+     "lookTags": "brass-clad vault keeper, round dial chest, coin-slot visor, heavy brass keys for fists",
+     "toughness": 2,
+     "movement": "stalk",
+     "flying": false,
+     "scale": 1.2
+    },
+    {
+     "id": "head_auditor_grumm",
+     "name": "Head Auditor Grumm",
+     "title": "Keeper of the Great Ledger",
+     "lookTags": "towering goblin auditor, tall black hat, red ledger robe, giant stamp mallet, glowing quill pen",
+     "toughness": 1,
+     "movement": "patrol",
+     "flying": false,
+     "scale": 1.5
+    }
+   ],
+   "npcs": [
+    {
+     "id": "chief_clerk_moss",
+     "name": "Chief Clerk Moss",
+     "role": "mentor",
+     "lookTags": "old goblin clerk, stooped, grey-green skin, tiny round spectacles, high-collared coat with brass buttons, ink-stained fingers, holds a curled ledger",
+     "personality": "Patient and dry, but secretly fond of Nib. Worries about the missing Golden Ledger more than he admits and hates leaving the office.",
+     "voice": "Slow, careful sentences. Calls Nib 'my young ledger-keeper' and starts instructions with 'First things first'.",
+     "wants": "Get the Golden Ledger back from the vault without losing another clerk in the process.",
+     "region": "inkwell_halls",
+     "at": "mosss_desk",
+     "shop": []
+    },
+    {
+     "id": "pell_the_peddler",
+     "name": "Pell the Peddler",
+     "role": "shopkeeper",
+     "lookTags": "goblin peddler, broad grin, patched brown coat, coin pouch on the belt, wooden cart crowded with bottles and quills",
+     "personality": "Cheerful, nosy and always halfway through a rumour. Sells honestly, but loves a good bit of gossip more than the coin.",
+     "voice": "Quick and bouncy. Calls the player 'little auditor' and prices things with a 'that one's a bargain, that one'.",
+     "wants": "Hear every secret in the vault and turn a tidy profit while doing it.",
+     "region": "the_coin_cellars",
+     "at": "pells_stall",
+     "shop": [
+      {
+       "item": "health_potion",
+       "price": 10
+      },
+      {
+       "item": "brass_nib",
+       "price": 25
+      },
+      {
+       "item": "ledger_page",
+       "price": 30
+      }
+     ]
+    },
+    {
+     "id": "grizzle",
+     "name": "Grizzle",
+     "role": "rival",
+     "lookTags": "goblin accountant, neat plum waistcoat, slicked black hair, gold-rimmed monocle, wax seal on a chain, polished shoes",
+     "personality": "Smug and competitive, one compliment away from being friendly. Frightened of the dark and covers it with bragging.",
+     "voice": "Smooth and showy, then a nervous squeak when the lamps flicker. Calls the player 'Nib, was it?' on purpose.",
+     "wants": "Get the Wax Seal for himself, so his name goes on the Ledger instead of Nib's.",
+     "region": "the_stamp_foundry",
+     "at": "grizzles_booth",
+     "shop": []
+    },
+    {
+     "id": "pip",
+     "name": "Pip",
+     "role": "ally",
+     "lookTags": "lantern moth, thumb-sized, soft cream wings, glowing amber abdomen, fuzzy antennae, tiny lantern-shaped pattern on the back",
+     "personality": "Curious and fearless, with the attention span of a lamp flame. Stays close and lights up when enemies are near.",
+     "voice": "Speaks in short warm sentences and hums between them. Calls the player 'Nib' and everything else 'ooh'.",
+     "wants": "Follow Nib everywhere and find the brightest corners of the dungeon.",
+     "region": "inkwell_halls",
+     "at": "the_ink_well",
+     "shop": []
+    }
+   ],
+   "items": [
+    {
+     "id": "dash_boots",
+     "name": "Dash Boots",
+     "kind": "ability",
+     "lookTags": "ink-blue leather boots with small brass wings at the heels, glowing soles, laces tied in a hurry",
+     "ref": "dash",
+     "n": 0
+    },
+    {
+     "id": "spring_quill",
+     "name": "Spring Quill",
+     "kind": "ability",
+     "lookTags": "a feather quill wrapped around a coiled brass spring, green ink glowing at the tip",
+     "ref": "double_jump",
+     "n": 0
+    },
+    {
+     "id": "brass_key",
+     "name": "Brass Key",
+     "kind": "key",
+     "lookTags": "heavy brass key, coin-shaped bow, teeth worn smooth, hangs from a red ribbon",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "wax_seal",
+     "name": "Wax Seal",
+     "kind": "quest",
+     "lookTags": "a disc of crimson wax with a raised crest, half-melted edges, pinned to a small brass frame",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "gold_coin",
+     "name": "Gold Coin",
+     "kind": "currency",
+     "lookTags": "small gold coin stamped with a goblin profile, warm shine, stacked in little piles",
+     "ref": "",
+     "n": 1
+    },
+    {
+     "id": "health_potion",
+     "name": "Health Potion",
+     "kind": "heal",
+     "lookTags": "round glass bottle, pink tonic inside, cork stopper, paper label with a heart drawn in ink",
+     "ref": "",
+     "n": 50
+    },
+    {
+     "id": "stamped_receipt",
+     "name": "Stamped Receipt",
+     "kind": "collectible",
+     "lookTags": "curled paper slip with a big red stamp, ink still wet, edges slightly singed",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "golden_ledger",
+     "name": "Golden Ledger",
+     "kind": "quest",
+     "lookTags": "thick ledger bound in gold cloth, brass corners, a ribbon bookmark, faint light between the pages",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "ledger_page",
+     "name": "Ledger Page",
+     "kind": "upgrade",
+     "lookTags": "single page of lined paper, red margin, stitching still attached, glows faintly when held",
+     "ref": "stout_binding",
+     "n": 0
+    },
+    {
+     "id": "brass_nib",
+     "name": "Brass Nib",
+     "kind": "upgrade",
+     "lookTags": "a polished brass pen nib on a small wooden block, sharp point, ink shimmering on it",
+     "ref": "sharp_quill",
+     "n": 0
+    }
+   ],
+   "upgrades": [
+    {
+     "id": "stout_binding",
+     "name": "Stout Binding",
+     "desc": "Your health goes up. You can take one more hit before resting.",
+     "stat": "max_hp",
+     "amount": 20,
+     "maxStacks": 2
+    },
+    {
+     "id": "sharp_quill",
+     "name": "Sharp Quill",
+     "desc": "Your attacks hit harder. Quill swings and ink shots do more damage.",
+     "stat": "damage",
+     "amount": 15,
+     "maxStacks": 3
+    },
+    {
+     "id": "quick_ink",
+     "name": "Quick Ink",
+     "desc": "You swing your quill faster, so attacks come out sooner.",
+     "stat": "attack_speed",
+     "amount": 10,
+     "maxStacks": 2
+    },
+    {
+     "id": "feather_light",
+     "name": "Feather Light",
+     "desc": "You run and jump a little quicker across the dungeon.",
+     "stat": "move_speed",
+     "amount": 8,
+     "maxStacks": 2
+    },
+    {
+     "id": "spring_soles",
+     "name": "Spring Soles",
+     "desc": "Your dash comes back sooner, so you can dodge more often.",
+     "stat": "dash_cooldown",
+     "amount": 15,
+     "maxStacks": 2
+    }
+   ],
+   "objects": [
+    {
+     "id": "halls_sign",
+     "type": "sign",
+     "name": "Moss's Notice",
+     "lookTags": "small brass-framed sign on a desk, curled paper, ink handwriting, warm candlelight",
+     "region": "inkwell_halls",
+     "at": "mosss_desk",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "East: Hall of Small Debts. Stomp Ink Blots to stamp receipts.",
+     "hidden": false
+    },
+    {
+     "id": "receipt_door",
+     "type": "door",
+     "name": "Receipt Door",
+     "lookTags": "tall wooden door plastered with stamped paper slips, brass handle, faint green glow",
+     "region": "inkwell_halls",
+     "at": "hall_of_small_debts",
+     "gate": {
+      "kind": "flag",
+      "ref": "receipts_filed",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "cellar_sign",
+     "type": "sign",
+     "name": "Pell's Price Board",
+     "lookTags": "chalkboard on a market stall, chalk numbers, hanging brass coins",
+     "region": "the_coin_cellars",
+     "at": "pells_stall",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "Pell sells Health Potions for Gold Coin. Up: the Vault Door.",
+     "hidden": false
+    },
+    {
+     "id": "vault_door",
+     "type": "door",
+     "name": "Vault Door",
+     "lookTags": "massive round brass vault door, coin-shaped rivets, spinning wheel handle",
+     "region": "the_coin_cellars",
+     "at": "the_vault_door",
+     "gate": {
+      "kind": "key",
+      "ref": "brass_key",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "foundry_sign",
+     "type": "sign",
+     "name": "Grizzle's Offer",
+     "lookTags": "pinned paper note on a booth, red wax stamp, smug ink flourish",
+     "region": "the_stamp_foundry",
+     "at": "grizzles_booth",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "Grizzle wants the Wax Seal. The Seal Furnace is above.",
+     "hidden": false
+    },
+    {
+     "id": "audit_gate_door",
+     "type": "door",
+     "name": "Audit Gate",
+     "lookTags": "towering archive gate, wax-sealed bars, carved ledger pages, golden light behind",
+     "region": "the_grand_audit_chamber",
+     "at": "audit_gate",
+     "gate": {
+      "kind": "key",
+      "ref": "wax_seal",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "audit_seal_west",
+     "type": "pylon",
+     "name": "Audit Seal West",
+     "lookTags": "floating wax seal, crimson stamp ring, glowing runes, chained to the floor",
+     "region": "the_grand_audit_chamber",
+     "at": "grumms_bench",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "audit_seal_center",
+     "type": "pylon",
+     "name": "Audit Seal Center",
+     "lookTags": "floating wax seal, crimson stamp ring, glowing runes, chained to the floor",
+     "region": "the_grand_audit_chamber",
+     "at": "grumms_bench",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "audit_seal_east",
+     "type": "pylon",
+     "name": "Audit Seal East",
+     "lookTags": "floating wax seal, crimson stamp ring, glowing runes, chained to the floor",
+     "region": "the_grand_audit_chamber",
+     "at": "grumms_bench",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "vault_chest",
+     "type": "chest",
+     "name": "Warden's Coin Chest",
+     "lookTags": "iron-banded chest full of brass coins, wax seal on the lid, warm glint",
+     "region": "the_coin_cellars",
+     "at": "wardens_ring",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "gold_coin",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    }
+   ],
+   "regions": [
+    {
+     "id": "inkwell_halls",
+     "name": "Inkwell Halls",
+     "biome": "library",
+     "layout": "side_linear",
+     "size": "M",
+     "difficulty": 2,
+     "lighting": "interior",
+     "weather": "dust",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "chief_clerk_moss"
+      },
+      {
+       "beat": "platforming",
+       "ref": ""
+      },
+      {
+       "beat": "gauntlet",
+       "ref": ""
+      },
+      {
+       "beat": "secret",
+       "ref": "stamped_receipt"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "pip"
+      },
+      {
+       "beat": "treasure",
+       "ref": "dash_boots"
+      },
+      {
+       "beat": "teach",
+       "ref": "dash"
+      },
+      {
+       "beat": "platforming",
+       "ref": ""
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "mosss_desk",
+       "name": "Moss's Desk",
+       "tags": "cluttered oak desk, tall paper stacks, brass inkwell, candle stub, goblin spectacles"
+      },
+      {
+       "id": "the_ink_well",
+       "name": "The Ink Well",
+       "tags": "round stone well of black ink, dripping quill crane, brass rim, stained floor"
+      },
+      {
+       "id": "hall_of_small_debts",
+       "name": "Hall of Small Debts",
+       "tags": "tall bookshelves, hanging paper receipts, ladders, warm lantern light, dust motes"
+      }
+     ],
+     "connections": [
+      {
+       "to": "the_coin_cellars",
+       "gate": {
+        "kind": "ability",
+        "ref": "dash",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Inkwell Halls: Moss has your first audit. The Dash Boots are in the stacks."
+    },
+    {
+     "id": "the_coin_cellars",
+     "name": "The Coin Cellars",
+     "biome": "dungeon",
+     "layout": "side_vertical",
+     "size": "M",
+     "difficulty": 4,
+     "lighting": "dark",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "shop",
+       "ref": "pell_the_peddler"
+      },
+      {
+       "beat": "vertical",
+       "ref": ""
+      },
+      {
+       "beat": "hazards",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "moving_platforms",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "brass_key"
+      },
+      {
+       "beat": "treasure",
+       "ref": "spring_quill"
+      },
+      {
+       "beat": "teach",
+       "ref": "double_jump"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "boss",
+       "ref": "vault_warden_brass"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "vault_warden_brass",
+     "landmarks": [
+      {
+       "id": "pells_stall",
+       "name": "Pell's Stall",
+       "tags": "market stall of crates, hanging potions, coin scales, striped awning, brass lantern"
+      },
+      {
+       "id": "the_vault_door",
+       "name": "The Vault Door",
+       "tags": "huge round brass vault door, spinning wheel lock, rivets, coin engraving"
+      },
+      {
+       "id": "wardens_ring",
+       "name": "Warden's Ring",
+       "tags": "circular stone arena, coin piles, brass pillars, glowing vault lamps"
+      }
+     ],
+     "connections": [
+      {
+       "to": "the_stamp_foundry",
+       "gate": {
+        "kind": "ability",
+        "ref": "double_jump",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "A dark vault shaft. Pell sells potions at the bottom."
+    },
+    {
+     "id": "the_stamp_foundry",
+     "name": "The Stamp Foundry",
+     "biome": "factory",
+     "layout": "side_linear",
+     "size": "M",
+     "difficulty": 6,
+     "lighting": "interior",
+     "weather": "embers",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "grizzle"
+      },
+      {
+       "beat": "moving_platforms",
+       "ref": ""
+      },
+      {
+       "beat": "hazards",
+       "ref": ""
+      },
+      {
+       "beat": "gauntlet",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "platforming",
+       "ref": ""
+      },
+      {
+       "beat": "ambush",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "wax_seal"
+      },
+      {
+       "beat": "landmark",
+       "ref": "seal_furnace"
+      },
+      {
+       "beat": "treasure",
+       "ref": "wax_seal"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "the_stamp_press",
+       "name": "The Stamp Press",
+       "tags": "giant iron stamping press, conveyor belts, red wax, steam pipes"
+      },
+      {
+       "id": "grizzles_booth",
+       "name": "Grizzle's Booth",
+       "tags": "small wooden booth, velvet rope, abacus, signboard, smug portrait"
+      },
+      {
+       "id": "seal_furnace",
+       "name": "Seal Furnace",
+       "tags": "roaring wax furnace, dripping red seal wax, moulds, iron grate"
+      }
+     ],
+     "connections": [
+      {
+       "to": "the_grand_audit_chamber",
+       "gate": {
+        "kind": "key",
+        "ref": "wax_seal",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "The Stamp Foundry: Grizzle wants the Wax Seal. Ride the presses to the furnace."
+    },
+    {
+     "id": "the_grand_audit_chamber",
+     "name": "The Grand Audit Chamber",
+     "biome": "castle",
+     "layout": "side_arena",
+     "size": "S",
+     "difficulty": 8,
+     "lighting": "interior",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "waves",
+       "ref": ""
+      },
+      {
+       "beat": "miniboss",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "audit_gate"
+      },
+      {
+       "beat": "boss",
+       "ref": "head_auditor_grumm"
+      }
+     ],
+     "boss": "head_auditor_grumm",
+     "landmarks": [
+      {
+       "id": "audit_gate",
+       "name": "Audit Gate",
+       "tags": "tall carved stone gate, brass seal emblem, candle braziers, ledger carvings"
+      },
+      {
+       "id": "the_great_ledger",
+       "name": "The Great Ledger",
+       "tags": "enormous open book on a stone plinth, golden pages, glowing ink"
+      },
+      {
+       "id": "grumms_bench",
+       "name": "Grumm's Bench",
+       "tags": "high judge's bench, towering desk, gavel, stacks of files, candlelight"
+      }
+     ],
+     "connections": [],
+     "intro": "The Grand Audit Chamber: Head Auditor Grumm guards the Great Ledger at the top."
+    }
+   ],
+   "start": "inkwell_halls",
+   "quests": [
+    {
+     "id": "balance_the_great_ledger",
+     "title": "Recover the Golden Ledger",
+     "desc": "Chief Clerk Moss needs the Golden Ledger back from the vault below.",
+     "main": true,
+     "auto": true,
+     "stages": [
+      {
+       "text": "Talk to Chief Clerk Moss at Moss's Desk",
+       "objective": {
+        "type": "talk",
+        "ref": "chief_clerk_moss",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "Stomp enemies to stamp receipts. The Receipt Door needs them."
+        }
+       ]
+      },
+      {
+       "text": "Collect 3 Stamped Receipts in Inkwell Halls",
+       "objective": {
+        "type": "collect",
+        "ref": "stamped_receipt",
+        "to": "",
+        "n": 3
+       },
+       "then": [
+        {
+         "do": "set_flag",
+         "ref": "receipts_filed",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "The Receipt Door is open. Head east to the Coin Cellars."
+        }
+       ]
+      },
+      {
+       "text": "Reach the Vault Door in the Coin Cellars",
+       "objective": {
+        "type": "reach",
+        "ref": "the_vault_door",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "Use the Brass Key on the Vault Door, then climb to the Warden's Ring."
+        }
+       ]
+      },
+      {
+       "text": "Defeat Vault Warden Brass at Warden's Ring",
+       "objective": {
+        "type": "defeat",
+        "ref": "vault_warden_brass",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "The Vault Warden is beaten. The way to the Stamp Foundry is open."
+        }
+       ]
+      },
+      {
+       "text": "Find the Wax Seal in the Stamp Foundry",
+       "objective": {
+        "type": "collect",
+        "ref": "wax_seal",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "The Wax Seal is yours. Take it to the Audit Gate."
+        }
+       ]
+      },
+      {
+       "text": "Reach the Audit Gate in the Grand Audit Chamber",
+       "objective": {
+        "type": "reach",
+        "ref": "audit_gate",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "open",
+         "ref": "audit_gate_door",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "The Audit Gate is open. Climb to Grumm's Bench."
+        }
+       ]
+      },
+      {
+       "text": "Defeat Head Auditor Grumm at Grumm's Bench",
+       "objective": {
+        "type": "defeat",
+        "ref": "head_auditor_grumm",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "banner",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "Grumm is defeated. Balance the Great Ledger."
+        }
+       ]
+      },
+      {
+       "text": "Balance the Great Ledger at the Great Ledger",
+       "objective": {
+        "type": "reach",
+        "ref": "the_great_ledger",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "banner",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "The Great Ledger is balanced. The vault shines again."
+        }
+       ]
+      }
+     ],
+     "rewards": [],
+     "next": ""
+    },
+    {
+     "id": "pells_receipts",
+     "title": "Settle Pell's Small Debts",
+     "desc": "Pell needs Stamped Receipts to clear his own ledger.",
+     "main": false,
+     "auto": true,
+     "stages": [
+      {
+       "text": "Find 5 Stamped Receipts in the dungeon",
+       "objective": {
+        "type": "collect",
+        "ref": "stamped_receipt",
+        "to": "",
+        "n": 5
+       },
+       "then": [
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "Pell has enough receipts. Return to Pell's Stall."
+        }
+       ]
+      },
+      {
+       "text": "Talk to Pell the Peddler at Pell's Stall",
+       "objective": {
+        "type": "talk",
+        "ref": "pell_the_peddler",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "Pell's ledger is clear. You can take more hits now."
+        }
+       ]
+      }
+     ],
+     "rewards": [],
+     "next": ""
+    }
+   ],
+   "rules": [
+    {
+     "id": "receipts_for_debts",
+     "on": "enemy_defeated",
+     "ref": "",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "give_item",
+       "ref": "stamped_receipt",
+       "n": 1,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": false
+    },
+    {
+     "id": "wax_seal_found",
+     "on": "item_collected",
+     "ref": "wax_seal",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "hint",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The Wax Seal opens the Audit Gate. Head to the Grand Audit Chamber."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "grizzle_given_seal",
+     "on": "flag_set",
+     "ref": "chose_give_seal",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "give_item",
+       "ref": "health_potion",
+       "n": 1,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Grizzle takes the Wax Seal and tosses you a Health Potion."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "grizzle_kept_waiting",
+     "on": "flag_set",
+     "ref": "chose_keep_seal",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "give_item",
+       "ref": "gold_coin",
+       "n": 3,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "You keep the Wax Seal. Grizzle storms off and drops 3 Gold Coin."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "grumm_seals_up",
+     "on": "boss_phase",
+     "ref": "head_auditor_grumm",
+     "n": 3,
+     "if": [],
+     "do": [
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Grumm hides behind his seals. Break the 3 Audit Seals."
+      },
+      {
+       "do": "set_music",
+       "ref": "epic",
+       "n": 0,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    }
+   ],
+   "progression": {
+    "currency": "gold_coin",
+    "xp": false,
+    "draft": []
+   },
+   "win": {
+    "kind": "quest",
+    "ref": "balance_the_great_ledger",
+    "n": 0
+   },
+   "lose": {
+    "death": "respawn",
+    "timeLimit": 0
+   }
+  },
+  "narrative": {
+   "dialogues": [
+    {
+     "id": "moss_talk",
+     "npc": "chief_clerk_moss",
+     "starts": [
+      {
+       "node": "moss_after",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "grumm_defeated",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "moss_again",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "moss_met",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "moss_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "moss_first",
+       "who": "chief_clerk_moss",
+       "text": "First things first: find 3 Stamped Receipts in the Inkwell Halls. Beat the Ink Blots and Paper Wasps, then bring the receipts to the door past my desk. Do not lose another clerk down there, my young ledger-keeper.",
+       "emote": "worried",
+       "next": "moss_first_b",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "moss_met",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "moss_first_b",
+       "who": "chief_clerk_moss",
+       "text": "The receipt door in the halls opens when you have them. Your quill is a fine blade, and a good stomp settles most debts.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "moss_again",
+       "who": "chief_clerk_moss",
+       "text": "The Stamped Receipts are still in the Inkwell Halls. Find 3, then go through the receipt door. The Dash Boots wait at the end of the stacks.",
+       "emote": "neutral",
+       "next": "moss_again_b",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "moss_again_b",
+       "who": "chief_clerk_moss",
+       "text": "After that, dash into the Coin Cellars for the Brass Key. I would go myself, but my knees hate stairs.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "moss_after",
+       "who": "chief_clerk_moss",
+       "text": "The Great Ledger is balanced and the Golden Ledger is back on my desk. You did the whole audit, Nib. Take a rest; the candles can wait.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "pell_talk",
+     "npc": "pell_the_peddler",
+     "starts": [
+      {
+       "node": "pell_again",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "pell_met",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "pell_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "pell_first",
+       "who": "pell_the_peddler",
+       "text": "Bargain, little auditor! I sell Health Potions, Brass Nibs and Ledger Pages. A Potion heals you; the Nib and the Page make you stronger. Pay in Gold Coin.",
+       "emote": "happy",
+       "next": "pell_first_b",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "pell_met",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "pell_first_b",
+       "who": "pell_the_peddler",
+       "text": "The vault chest up the shaft is full of Gold Coin. Climb the Coin Cellars and grab it, then come spend it.",
+       "emote": "smug",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "pell_again",
+       "who": "pell_the_peddler",
+       "text": "Still climbing the Coin Cellars? The Brass Key is up the vault shaft, past the moving platforms. Spend your Gold Coin here first.",
+       "emote": "neutral",
+       "next": "pell_again_b",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "pell_again_b",
+       "who": "pell_the_peddler",
+       "text": "Coin Beetles click before they roll. Dash through them, not into them, and you keep your teeth.",
+       "emote": "thinking",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "grizzle_talk",
+     "npc": "grizzle",
+     "starts": [
+      {
+       "node": "grizzle_again",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "grizzle_met",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "grizzle_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "grizzle_first",
+       "who": "grizzle",
+       "text": "Head on to the Grand Audit Chamber next. You need the Wax Seal to get through. I could take that Seal off your hands, Nib, was it?",
+       "emote": "smug",
+       "next": "grizzle_choice",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "grizzle_met",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "grizzle_choice",
+       "who": "grizzle",
+       "text": "So, what will it be? Hand me the Wax Seal and I will open a shortcut for you. Keep it and the dark down here is all yours.",
+       "emote": "worried",
+       "next": "grizzle_kept",
+       "choices": [
+        {
+         "text": "Give Grizzle the Wax Seal (he opens a shortcut and gives you a Health Potion)",
+         "next": "grizzle_gave",
+         "if": [],
+         "do": [
+          {
+           "do": "take_item",
+           "ref": "wax_seal",
+           "n": 1,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "give_item",
+           "ref": "health_potion",
+           "n": 1,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "set_flag",
+           "ref": "chose_give_seal",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        },
+        {
+         "text": "Keep the Wax Seal (you earn extra Gold Coin and Grizzle holds a grudge)",
+         "next": "grizzle_kept",
+         "if": [],
+         "do": [
+          {
+           "do": "give_item",
+           "ref": "gold_coin",
+           "n": 3,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "set_flag",
+           "ref": "chose_keep_seal",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "grizzle_gave",
+       "who": "grizzle",
+       "text": "A pleasure doing business. The shortcut is open, so you skip the presses. Take the Potion and do not tell anyone I was nice.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "grizzle_kept",
+       "who": "grizzle",
+       "text": "Fine, keep it. The Seal Furnace is past the Stamp Press, and the Grand Audit Chamber needs that Seal. Do not come crying to me when it is dark.",
+       "emote": "angry",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "grizzle_again",
+       "who": "grizzle",
+       "text": "The Wax Seal is at the Seal Furnace, past the Stamp Press. Take it to the Grand Audit Chamber if you dare.",
+       "emote": "smug",
+       "next": "grizzle_again_b",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "grizzle_again_b",
+       "who": "grizzle",
+       "text": "Red Tape blocks hits from the front. Jump behind it or stomp its head, and it folds like a receipt.",
+       "emote": "thinking",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "pip_talk",
+     "npc": "pip",
+     "starts": [
+      {
+       "node": "pip_again",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "pip_met",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "pip_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "pip_first",
+       "who": "pip",
+       "text": "Head on to the Coin Cellars next. Ooh, it is dark down there, but I glow. I will follow you and flutter when enemies are near.",
+       "emote": "happy",
+       "next": "pip_first_b",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "pip_met",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "pip_first_b",
+       "who": "pip",
+       "text": "Paper Wasps swoop in waves. Stomp one and you bounce up to the high shelves.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "pip_again",
+       "who": "pip",
+       "text": "The Coin Cellars are below the halls. Climb the vault shaft for the Brass Key, and keep your Gold Coin for Pell's Stall.",
+       "emote": "neutral",
+       "next": "pip_again_b",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "pip_again_b",
+       "who": "pip",
+       "text": "Ooh, dark corners. Stay close to me and I will light them.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    }
+   ]
+  },
+  "encounters": {
+   "bosses": [
+    {
+     "boss": "vault_warden_brass",
+     "intro": "Halt! The Brass Key stays in my vault. Show me the dash you just learned, auditor.",
+     "defeat": "My vault door opens. Take the Brass Key and the Spring Quill, and tell Pell I said hello.",
+     "drops": [
+      {
+       "item": "gold_coin",
+       "chance": 1
+      },
+      {
+       "item": "health_potion",
+       "chance": 1
+      }
+     ],
+     "phases": [
+      {
+       "untilHpPct": 50,
+       "bark": "I charge in a straight line. Step aside, then hit me from the side!",
+       "attacks": [
+        {
+         "pattern": "charge",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "sweep_melee",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 0,
+       "bark": "Coins fly in a fan! Stand in the gaps, and jump over my slam waves.",
+       "attacks": [
+        {
+         "pattern": "slam",
+         "power": 3,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "fan",
+         "power": 2,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "boss": "head_auditor_grumm",
+     "intro": "You balanced every book but mine. Show me you can jump, dash and read my tells.",
+     "defeat": "My seal breaks. The Great Ledger is yours, and the vault is balanced at last.",
+     "drops": [
+      {
+       "item": "gold_coin",
+       "chance": 1
+      },
+      {
+       "item": "health_potion",
+       "chance": 1
+      }
+     ],
+     "phases": [
+      {
+       "untilHpPct": 66,
+       "bark": "I fan my quills wide. Stand in the gaps and keep moving!",
+       "attacks": [
+        {
+         "pattern": "fan",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "charge",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 33,
+       "bark": "Rain marks the floor where it falls. Step off the marks, and jump my slam!",
+       "attacks": [
+        {
+         "pattern": "rain",
+         "power": 3,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "summon",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": "seal_golem"
+        },
+        {
+         "pattern": "slam",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 0,
+       "bark": "My three Audit Seals block every hit. Break them all, then dash through my rings!",
+       "attacks": [
+        {
+         "pattern": "shield_phase",
+         "power": 3,
+         "speed": 2,
+         "element": "none",
+         "minion": "seal_golem"
+        },
+        {
+         "pattern": "dash_combo",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "ring",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "regions": [
+    {
+     "region": "inkwell_halls",
+     "enemies": [
+      {
+       "enemy": "ink_blot",
+       "weight": 3
+      },
+      {
+       "enemy": "paper_wasp",
+       "weight": 2
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "the_coin_cellars",
+     "enemies": [
+      {
+       "enemy": "coin_beetle",
+       "weight": 3
+      },
+      {
+       "enemy": "ink_blot",
+       "weight": 2
+      },
+      {
+       "enemy": "paper_wasp",
+       "weight": 2
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "the_stamp_foundry",
+     "enemies": [
+      {
+       "enemy": "stamp_slinger",
+       "weight": 3
+      },
+      {
+       "enemy": "red_tape",
+       "weight": 2
+      },
+      {
+       "enemy": "coin_beetle",
+       "weight": 2
+      },
+      {
+       "enemy": "paper_wasp",
+       "weight": 1
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "the_grand_audit_chamber",
+     "enemies": [
+      {
+       "enemy": "red_tape",
+       "weight": 2.5
+      },
+      {
+       "enemy": "stamp_slinger",
+       "weight": 2
+      },
+      {
+       "enemy": "seal_golem",
+       "weight": 2
+      },
+      {
+       "enemy": "coin_beetle",
+       "weight": 1.5
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    }
+   ],
+   "behaviors": []
+  },
+  "tables": {
+   "goal": "Defeat Head Auditor Grumm in the Grand Audit Chamber, then reach the Great Ledger.",
+   "tagline": "Swing your quill, stamp the receipts, and audit a monster-filled vault.",
+   "synopsis": "You are Nib, a small goblin accountant with a giant quill. Work through the Inkwell Halls, the Coin Cellars and the Stamp Foundry, beating monsters into Stamped Receipts that open the vault's doors. Climb the Grand Audit Chamber, defeat Head Auditor Grumm, and balance the Great Ledger.",
+   "intro": [
+    "The Golden Ledger is missing, and Chief Clerk Moss needs it back from Head Auditor Grumm.",
+    "Start in Inkwell Halls. Talk to Chief Clerk Moss at Moss's Desk.",
+    "Every monster you beat drops a Stamped Receipt. Collect them to open locked doors."
+   ],
+   "items": [
+    {
+     "id": "dash_boots",
+     "desc": "Grants dash. Dive across gaps and through Coin Beetles in the Coin Cellars."
+    },
+    {
+     "id": "spring_quill",
+     "desc": "Grants double jump. Reach the high ledges of the Coin Cellars and the Stamp Foundry."
+    },
+    {
+     "id": "brass_key",
+     "desc": "Opens the vault door in the Coin Cellars. Heavy brass, warm from the vault."
+    },
+    {
+     "id": "wax_seal",
+     "desc": "Opens the Audit Gate in the Grand Audit Chamber. Grizzle wants this one badly."
+    },
+    {
+     "id": "gold_coin",
+     "desc": "Gold Coin. Spend it at Pell's Stall in the Coin Cellars for potions and quill upgrades."
+    },
+    {
+     "id": "health_potion",
+     "desc": "Restores health when picked up. Save one for Vault Warden Brass."
+    },
+    {
+     "id": "stamped_receipt",
+     "desc": "Counted in your HUD and opens receipt-locked doors. Each one is a debt settled."
+    },
+    {
+     "id": "golden_ledger",
+     "desc": "The prize Moss sent you to recover. Balance it to finish the audit."
+    },
+    {
+     "id": "ledger_page",
+     "desc": "Upgrade. Thickens your binding so you take less damage. Buy it from Pell."
+    },
+    {
+     "id": "brass_nib",
+     "desc": "Upgrade. Sharpens your quill so your attacks hit harder. Buy it from Pell."
+    }
+   ],
+   "winText": "You defeated Head Auditor Grumm and balanced the Great Ledger. The vault lights up again, and Moss has his Ledger back.",
+   "loseText": "Head Auditor Grumm stamped you flat. When his shield goes up, smash the three Audit Seals first, then dash in and try again.",
+   "look": {
+    "treatment": "painted",
+    "uiTheme": "parchment",
+    "sfxKit": "soft",
+    "health": "hearts",
+    "music": {
+     "title": "adventurous",
+     "explore": "cozy",
+     "combat": "playful",
+     "boss": "epic"
+    }
+   },
+   "regions": [
+    {
+     "region": "inkwell_halls",
+     "palette": "library_candle"
+    },
+    {
+     "region": "the_coin_cellars",
+     "palette": "deep_cave"
+    },
+    {
+     "region": "the_stamp_foundry",
+     "palette": "rust_works"
+    },
+    {
+     "region": "the_grand_audit_chamber",
+     "palette": "royal_hall"
+    }
+   ]
+  },
+  "textFixes": {
+   "quests{balance_the_great_ledger}.stages[6].text": "Balance The Great Ledger in the Grand Audit Chamber",
+   "quests{pells_receipts}.title": "Collect 5 Stamped Receipts for Pell",
+   "dialogues{moss_talk}.nodes{moss_first}.text": "First things first: find 3 Stamped Receipts in the Inkwell Halls. Beat the Ink Blots and Paper Wasps, then bring them to the door past my desk. Watch your step, my young ledger-keeper."
+  }
+ },
+ "slots": {
+  "resolved": 77,
+  "generated": 0
+ },
+ "seconds": 270,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.7,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": false,
+   "seconds": 24,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0,
+   "instructed": true,
+   "note": "Request was aborted."
+  },
+  {
+   "label": "brief",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 35.4,
+   "stop": "completed",
+   "tokensIn": 11925,
+   "tokensOut": 5691,
+   "cachedIn": 9600,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0032,
+   "instructed": true
+  },
+  {
+   "label": "brief_extras",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.7,
+   "stop": "completed",
+   "tokensIn": 12369,
+   "tokensOut": 1044,
+   "cachedIn": 9600,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0009,
+   "instructed": true
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.3,
+   "stop": "completed",
+   "tokensIn": 14434,
+   "tokensOut": 1676,
+   "cachedIn": 13184,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0011,
+   "instructed": true
+  },
+  {
+   "label": "encounters",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 14.9,
+   "stop": "completed",
+   "tokensIn": 7723,
+   "tokensOut": 2773,
+   "cachedIn": 3968,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0018,
+   "instructed": true
+  },
+  {
+   "label": "skeleton_people",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 15.7,
+   "stop": "completed",
+   "tokensIn": 13971,
+   "tokensOut": 2432,
+   "cachedIn": 10496,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0017,
+   "instructed": true
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 32.7,
+   "stop": "completed",
+   "tokensIn": 14091,
+   "tokensOut": 5613,
+   "cachedIn": 13184,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.003,
+   "instructed": true
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 39.6,
+   "stop": "completed",
+   "tokensIn": 14598,
+   "tokensOut": 6611,
+   "cachedIn": 13184,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0036,
+   "instructed": true
+  },
+  {
+   "label": "tables",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.6,
+   "stop": "completed",
+   "tokensIn": 10119,
+   "tokensOut": 1352,
+   "cachedIn": 4608,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0013,
+   "instructed": true
+  },
+  {
+   "label": "rules",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.2,
+   "stop": "completed",
+   "tokensIn": 13425,
+   "tokensOut": 1639,
+   "cachedIn": 8576,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0014,
+   "instructed": true
+  },
+  {
+   "label": "narrative",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 29.9,
+   "stop": "completed",
+   "tokensIn": 10522,
+   "tokensOut": 4499,
+   "cachedIn": 4992,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0029,
+   "instructed": true
+  },
+  {
+   "label": "narrative",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 14.1,
+   "stop": "completed",
+   "tokensIn": 10547,
+   "tokensOut": 2485,
+   "cachedIn": 9344,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0015,
+   "instructed": true
+  },
+  {
+   "label": "comprehension",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 1.9,
+   "stop": "completed",
+   "tokensIn": 547,
+   "tokensOut": 233,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0002,
+   "instructed": true
+  },
+  {
+   "label": "asset_match",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 46.9,
+   "stop": "completed",
+   "tokensIn": 8975,
+   "tokensOut": 7453,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0046,
+   "instructed": true
+  },
+  {
+   "label": "text_repair",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2.5,
+   "stop": "completed",
+   "tokensIn": 7352,
+   "tokensOut": 453,
+   "cachedIn": 6144,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0004,
+   "instructed": true
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 18.8,
+   "stop": "completed",
+   "tokensIn": 15780,
+   "tokensOut": 3131,
+   "cachedIn": 12672,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.002,
+   "instructed": true
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 36.3,
+   "stop": "completed",
+   "tokensIn": 14913,
+   "tokensOut": 5207,
+   "cachedIn": 12672,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.003,
+   "instructed": true
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 73.2,
+   "stop": "completed",
+   "tokensIn": 13504,
+   "tokensOut": 9492,
+   "cachedIn": 8320,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0053,
+   "instructed": true
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.4,
+   "stop": "completed",
+   "tokensIn": 14462,
+   "tokensOut": 1686,
+   "cachedIn": 12672,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0011,
+   "instructed": true
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 19.9,
+   "stop": "completed",
+   "tokensIn": 14898,
+   "tokensOut": 3143,
+   "cachedIn": 10624,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0021,
+   "instructed": true
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "subq:subq-savant-1.4": {
+   "calls": 20,
+   "tokensIn": 224155,
+   "tokensOut": 66613,
+   "cachedIn": 163840,
+   "cacheWrite": 0,
+   "usd": 0.0411,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "Model preset \"savant\": every text stage ran on subq:subq-savant-1.4; images, moderation and screenshot checks stay on the usual models.",
+  "Model preset \"savant\": every text stage ran on subq:subq-savant-1.4; images, moderation and screenshot checks stay on the usual models.",
+  "subq:subq-savant-1.4: narrative reply did not match the \"narrative\" schema (1 problems: $.dialogues[2].nodes[1].do: missing); asked again with them listed",
+  "comprehension: pass",
+  "verification: passed after last resort repair (17 full runs, seeds 9153/24991/48748/135857/135857/135857/135857/135857, ladder trim > open > softer > bare > spine)"
+ ],
+ "usd": 0.041,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 24009,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 24010,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 59403,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 59404,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 66131,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 99047,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 99047,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 99047,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 143216,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 143216,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 147663,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 147713,
+   "stage": "repair",
+   "status": "running",
+   "pct": 84,
+   "note": "Fixing 2 problems (round 1)"
+  },
+  {
+   "t": 220996,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 223284,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+1, counts)"
+  },
+  {
+   "t": 225897,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (simplify)"
+  },
+  {
+   "t": 228459,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+2)"
+  },
+  {
+   "t": 229997,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (simplify)"
+  },
+  {
+   "t": 230983,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+3)"
+  },
+  {
+   "t": 231792,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Reworking what the playtest found"
+  },
+  {
+   "t": 252983,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Leaving out optional extras"
+  },
+  {
+   "t": 254485,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Opening locked ways"
+  },
+  {
+   "t": 257291,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Softening the fights"
+  },
+  {
+   "t": 261288,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Clearing the stuck spots"
+  },
+  {
+   "t": 264605,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Keeping the main path only"
+  },
+  {
+   "t": 269995,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 270024,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 270024,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 270024,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}

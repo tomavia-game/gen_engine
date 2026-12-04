@@ -1,0 +1,4156 @@
+{
+ "prompt": "a hard precision platformer about a paper bird escaping a burning library",
+ "images": false,
+ "env": {
+  "MODEL_PRESET": "savant"
+ },
+ "startedAt": "2026-12-03T23:13:00.976Z",
+ "intake": {
+  "ok": true,
+  "summary": "A difficult precision platformer where a folded paper bird flees a burning library, hopping through collapsing shelves and ember-filled rooms toward open air.",
+  "questions": [
+   {
+    "id": "genre",
+    "text": "What kind of game should it be?",
+    "options": [
+     {
+      "id": "precision_platformer",
+      "label": "Tricky jumping challenge",
+      "hint": "Tight, tough jumps with instant retries and a summit to reach."
+     },
+     {
+      "id": "action_platformer",
+      "label": "Run, jump and fight",
+      "hint": "Bright stages, satisfying jumps and a boss at the top."
+     },
+     {
+      "id": "metroidvania_lite",
+      "label": "Explore a connected world",
+      "hint": "Find new powers that open paths you saw earlier."
+     },
+     {
+      "id": "run_and_gun",
+      "label": "Blast your way forward",
+      "hint": "Non-stop shooting through stages that end in huge bosses."
+     },
+     {
+      "id": "survivor_arena",
+      "label": "Survive the horde",
+      "hint": "Your weapons fire on their own; level up and outlast waves of enemies."
+     },
+     {
+      "id": "boss_rush",
+      "label": "Boss after boss",
+      "hint": "Nothing but big, handcrafted boss fights, one after another."
+     }
+    ],
+    "default": "precision_platformer",
+    "kind": "one",
+    "group": "World",
+    "help": "Decides the kind of game: how it is laid out, the enemies and the bosses.",
+    "advanced": true
+   },
+   {
+    "id": "structure",
+    "text": "How should the world be laid out?",
+    "options": [
+     {
+      "id": "stages",
+      "label": "A journey of stages",
+      "hint": "One place after another, each with its own look and challenge."
+     },
+     {
+      "id": "connected",
+      "label": "One connected world",
+      "hint": "Places link together and new powers open old paths."
+     },
+     {
+      "id": "town_and_dungeons",
+      "label": "A town and dungeons",
+      "hint": "A home base with people to meet, and dangerous places nearby."
+     },
+     {
+      "id": "runs",
+      "label": "Short runs",
+      "hint": "A fresh run every time through chains of rooms."
+     },
+     {
+      "id": "arena",
+      "label": "One big arena",
+      "hint": "Hold out in one place as things get wilder."
+     },
+     {
+      "id": "bosses",
+      "label": "Just the bosses",
+      "hint": "Skip the walking: fight one big boss after another."
+     },
+     {
+      "id": "open_world",
+      "label": "A big open world",
+      "hint": "One seamless world to roam, with missions to take and a final goal."
+     }
+    ],
+    "default": "stages",
+    "kind": "one",
+    "group": "World",
+    "help": "Decides how the places connect and how many there are.",
+    "advanced": true
+   },
+   {
+    "id": "camera",
+    "text": "How should the camera follow you?",
+    "options": [
+     {
+      "id": "overhead",
+      "label": "From above",
+      "hint": "A raised view of you and the streets around: the widest view, easiest for driving and building."
+     },
+     {
+      "id": "chase",
+      "label": "Behind your shoulder",
+      "hint": "Third person, just behind you; turn the view with the mouse or right stick."
+     },
+     {
+      "id": "first",
+      "label": "Through your eyes",
+      "hint": "First person: look around with the mouse or right stick and aim where you look."
+     }
+    ],
+    "default": "chase",
+    "kind": "one",
+    "group": "World",
+    "help": "The camera the game starts in. Only used if you pick an open world.",
+    "advanced": true
+   },
+   {
+    "id": "size",
+    "text": "How big should the world be?",
+    "options": [
+     {
+      "id": "S",
+      "label": "Compact",
+      "hint": "A few close districts, quick to cross on foot."
+     },
+     {
+      "id": "M",
+      "label": "Roomy",
+      "hint": "Districts worth a ride between them."
+     },
+     {
+      "id": "L",
+      "label": "Sprawling",
+      "hint": "A big map with long rides and more to find off the road."
+     }
+    ],
+    "default": "M",
+    "kind": "one",
+    "group": "World",
+    "help": "How big the world is and how far apart its districts are. Only used if you pick an open world.",
+    "advanced": true
+   },
+   {
+    "id": "combat",
+    "text": "Should the paper bird fight back, or is this pure jumping and dodging?",
+    "options": [
+     {
+      "id": "none",
+      "label": "Pure flight and dodging",
+      "hint": "No attacks: every room is about timing, footing and survival."
+     },
+     {
+      "id": "close",
+      "label": "Folded-wing strikes",
+      "hint": "Adds a short-range peck or wing slap against threats."
+     },
+     {
+      "id": "ranged",
+      "label": "Fling paper darts",
+      "hint": "Lets the bird hit hazards or enemies from a distance."
+     }
+    ],
+    "default": "close",
+    "kind": "one",
+    "group": "Play",
+    "help": "Decides the weapons you get and how you aim them."
+   },
+   {
+    "id": "progression",
+    "text": "How should your hero grow stronger?",
+    "options": [
+     {
+      "id": "collection",
+      "label": "Collect them all",
+      "hint": "Find hidden treasures that open the way forward."
+     },
+     {
+      "id": "abilities",
+      "label": "New moves",
+      "hint": "Find boots, wings or tools that let you go new places."
+     },
+     {
+      "id": "gear",
+      "label": "Gear and a shop",
+      "hint": "Earn coins, buy better gear and supplies."
+     },
+     {
+      "id": "level_ups",
+      "label": "Level-up choices",
+      "hint": "Pick one of three power-ups whenever you level up."
+     }
+    ],
+    "default": "collection",
+    "kind": "one",
+    "group": "Play",
+    "help": "Decides what you earn as you go: new moves, gear, level-up choices or collectibles."
+   },
+   {
+    "id": "length",
+    "text": "How long should one playthrough be?",
+    "options": [
+     {
+      "id": "quick",
+      "label": "A quick game",
+      "hint": "About five to eight minutes: a coffee-break adventure."
+     },
+     {
+      "id": "standard",
+      "label": "An evening snack",
+      "hint": "About ten to fifteen minutes with a proper ending."
+     },
+     {
+      "id": "long",
+      "label": "Something to sink into",
+      "hint": "Twenty to thirty minutes with more places and secrets."
+     }
+    ],
+    "default": "standard",
+    "kind": "one",
+    "group": "Play",
+    "help": "Sets the play time, and with it the number of places and quests.",
+    "advanced": true
+   },
+   {
+    "id": "difficulty",
+    "text": "How challenging should it be?",
+    "options": [
+     {
+      "id": "relaxed",
+      "label": "Relaxed",
+      "hint": "Gentle enemies and lots of second chances."
+     },
+     {
+      "id": "standard",
+      "label": "Balanced",
+      "hint": "A fair challenge that most players can finish."
+     },
+     {
+      "id": "tough",
+      "label": "Bring it on",
+      "hint": "Hard fights and tricky jumps for practised hands."
+     }
+    ],
+    "default": "tough",
+    "kind": "one",
+    "group": "Play",
+    "help": "Sets how tough enemies are and how forgiving a defeat is.",
+    "advanced": true
+   },
+   {
+    "id": "narrative",
+    "text": "How much story do you want?",
+    "options": [
+     {
+      "id": "light",
+      "label": "Just the action",
+      "hint": "A line or two to set the scene, then straight to playing."
+     },
+     {
+      "id": "some",
+      "label": "A little story",
+      "hint": "A few characters, a goal worth caring about and a satisfying ending."
+     },
+     {
+      "id": "rich",
+      "label": "Story first",
+      "hint": "Memorable characters, side quests and a choice that changes the ending."
+     }
+    ],
+    "default": "light",
+    "kind": "one",
+    "group": "Story",
+    "help": "Decides how many characters, conversations and side quests there are.",
+    "advanced": true
+   },
+   {
+    "id": "tone",
+    "text": "What should the burning library feel like as you escape?",
+    "options": [
+     {
+      "id": "intense",
+      "label": "Urgent and dangerous",
+      "hint": "Heat, crumbling floors and a constant push to keep moving."
+     },
+     {
+      "id": "spooky",
+      "label": "Haunted and smoky",
+      "hint": "Strange shadows, quiet ruined rooms and ember-lit dread."
+     },
+     {
+      "id": "bittersweet",
+      "label": "Sad but hopeful",
+      "hint": "A wistful flight through a place that is being lost."
+     }
+    ],
+    "default": "intense",
+    "kind": "one",
+    "group": "Story",
+    "help": "Sets the look, the music and the mood of the writing."
+   },
+   {
+    "id": "notes",
+    "text": "Anything else we should know?",
+    "options": [],
+    "default": "",
+    "kind": "text",
+    "max": 600,
+    "group": "Story",
+    "help": "A character, a place, a rule, a twist: we follow it where it fits the game."
+   },
+   {
+    "id": "features",
+    "text": "Which extra systems should the world have?",
+    "options": [
+     {
+      "id": "interiors",
+      "label": "Buildings to search",
+      "hint": "Ordinary buildings can be entered and searched for loot."
+     },
+     {
+      "id": "rooftops",
+      "label": "Rooftops to climb",
+      "hint": "Climb ladders and pipes to the rooftops, jump between roofs and ride zip lines."
+     },
+     {
+      "id": "secrets",
+      "label": "Hidden stashes",
+      "hint": "Hidden stashes and collectibles reward exploring off the roads."
+     },
+     {
+      "id": "bystanders",
+      "label": "People who talk back",
+      "hint": "People in the street can be spoken to and react to what the player does."
+     },
+     {
+      "id": "street_events",
+      "label": "Things that happen without a mission",
+      "hint": "Things happen without a mission: muggings, ambushes, people asking for help, supply crates, travelling traders."
+     },
+     {
+      "id": "companions",
+      "label": "Allies who follow you",
+      "hint": "Allies who follow the player and fight beside them."
+     },
+     {
+      "id": "stealth",
+      "label": "Sneaking",
+      "hint": "Sneak past guards, tail targets and stay out of sight."
+     },
+     {
+      "id": "side_jobs",
+      "label": "Side jobs for cash",
+      "hint": "Repeatable paid work: fares, deliveries, bounties."
+     },
+     {
+      "id": "property",
+      "label": "Property to buy",
+      "hint": "Buy places that become safehouses and pay income."
+     },
+     {
+      "id": "hunger",
+      "label": "Hunger and cooking",
+      "hint": "Hunger and food: hunt, cook and eat to stay strong."
+     },
+     {
+      "id": "farming",
+      "label": "Farming",
+      "hint": "Plant seeds and harvest crops."
+     },
+     {
+      "id": "animals",
+      "label": "Animals to hunt and tame",
+      "hint": "Wild animals to hunt and tame, pets and steeds."
+     },
+     {
+      "id": "fishing",
+      "label": "Fishing",
+      "hint": "Catch fish with a rod."
+     }
+    ],
+    "default": "interiors,secrets,bystanders,companions,animals",
+    "kind": "many",
+    "max": 13,
+    "group": "Systems",
+    "help": "Optional systems for the open world. Anything left unticked is left out. Only used if you pick an open world.",
+    "advanced": true
+   }
+  ],
+  "cost": {
+   "usd": 0.0008,
+   "tokensIn": 5269,
+   "tokensOut": 1563,
+   "images": 0,
+   "notes": [
+    "Model preset \"savant\": every text stage ran on subq:subq-savant-1.4; images, moderation and screenshot checks stay on the usual models."
+   ]
+  }
+ },
+ "axes": {
+  "genre": "precision_platformer",
+  "view": "side",
+  "combat": "close",
+  "choice": {
+   "view": "side",
+   "genre": "precision_platformer",
+   "combat": "close",
+   "structure": "stages",
+   "progression": "collection",
+   "narrative": "light",
+   "tone": "intense",
+   "length": "standard",
+   "difficulty": "tough"
+  }
+ },
+ "ok": true,
+ "headline": {
+  "title": "Ashwing",
+  "view": "side",
+  "regions": 4,
+  "enemies": 5,
+  "bosses": 1,
+  "npcs": 3,
+  "quests": 1,
+  "dialogueNodes": 8,
+  "rules": 5,
+  "checklist": "8/9"
+ },
+ "timings": {
+  "brief": 65.1,
+  "skeleton_people": 8,
+  "brief_extras": 9.3,
+  "skeleton_fighters": 10.6,
+  "encounters": 13.7,
+  "skeleton_regions": 23.9,
+  "skeleton_logic": 37.7,
+  "skeleton": 37.7,
+  "tables": 9.8,
+  "rules": 9.8,
+  "asset_match": 21,
+  "narrative": 52.3,
+  "comprehension": 1.6,
+  "verify_static": 0.3,
+  "verify_full": 23.1,
+  "repair_skeleton": 26.2
+ },
+ "pipelineSeconds": 196.6,
+ "routing": {
+  "small": {
+   "provider": "subq",
+   "model": "subq-savant-1.4"
+  },
+  "mid": {
+   "provider": "subq",
+   "model": "subq-savant-1.4"
+  },
+  "top": {
+   "provider": "subq",
+   "model": "subq-savant-1.4"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": [
+   "Model preset \"savant\": every text stage ran on subq:subq-savant-1.4; images, moderation and screenshot checks stay on the usual models."
+  ]
+ },
+ "repair": {
+  "rounds": 1,
+  "degraded": [],
+  "compileRepairs": [],
+  "ladder": {
+   "path": "simplified",
+   "fullRuns": 11,
+   "seeds": [
+    9153,
+    24991,
+    48748,
+    135857,
+    135857
+   ],
+   "fixes": [
+    "seed+1: world seed 1234 -> 9153",
+    "counts: no change",
+    "simplify:ember_stacks: region ember_stacks: side_linear, 0 optional beats dropped, soft gates opened",
+    "seed+2: world seed 9153 -> 24991",
+    "seed+3: world seed 24991 -> 48748",
+    "trim: side quests cut: nibs_wax_feather; 1 optional beats cut",
+    "open: 5 gates opened",
+    "layouts: region smoke_shafts: side_vertical -> side_linear"
+   ],
+   "codes": [
+    "balance.boss_window",
+    "balance.failed",
+    "checklist.fail",
+    "flag.unused",
+    "id.ambiguous",
+    "inject.boss_phase",
+    "inject.quest_stage",
+    "item.key_unused",
+    "playtest.lost",
+    "playtest.softlock",
+    "playtest.unreachable",
+    "progress.teach_order",
+    "rule.never_fires"
+   ],
+   "runs": [
+    "first: 3s, playtests softlock, fail: playtest.unreachable Playtest (seed 1234): from region ember_stacks at x 188.8, y 19.0 the bot cannot reach the next goal of \"escape_the_library stage 3: Talk to | inject.quest_stage From the situation where it begins, stage 3 of escape_the_library (\"Talk to Nib at Nib Desk\") did not complete: cannot reach smoke_shafts 0.",
+    "seed+1+counts: 1.7s, playtests softlock, fail: playtest.unreachable Playtest (seed 9153): from region ember_stacks at x 193.2, y 19.0 the bot cannot reach the next goal of \"escape_the_library stage 3: Talk to",
+    "simplify:ember_stacks: 1.4s, playtests softlock, fail: playtest.unreachable Playtest (seed 9153): from region ember_stacks at x 193.2, y 19.0 the bot cannot reach the next goal of \"escape_the_library stage 3: Talk to",
+    "seed+2: 1.5s, playtests softlock, fail: playtest.unreachable Playtest (seed 24991): from region ember_stacks at x 187.4, y 21.0 the bot cannot reach the next goal of \"escape_the_library stage 3: Talk t | inject.quest_stage From the situation where it begins, stage 3 of escape_the_library (\"Talk to Nib at Nib Desk\") did not complete: cannot reach smoke_shafts 0.",
+    "seed+3: 1.5s, playtests softlock, fail: playtest.unreachable Playtest (seed 48748): from region ember_stacks at x 213.8, y 20.0 the bot cannot reach the next goal of \"escape_the_library stage 3: Talk t | inject.quest_stage From the situation where it begins, stage 3 of escape_the_library (\"Talk to Nib at Nib Desk\") did not complete: time; the player ended at re",
+    "model repair: 1.3s, playtests softlock, fail: playtest.unreachable Playtest (seed 48748): from region ember_stacks at x 97.8, y 15.0 the bot cannot reach the next goal of \"escape_the_library stage 3: Reach t | inject.quest_stage From the situation where it begins, stage 3 of escape_the_library (\"Reach the Ink Cellar\") did not complete: time; the player ended at regio",
+    "trim: 1s, playtests softlock, fail: playtest.unreachable Playtest (seed 48748): from region ember_stacks at x 97.8, y 15.0 the bot cannot reach the next goal of \"escape_the_library stage 3: Reach t",
+    "trim, seed 135857: 1.4s, playtests softlock, fail: playtest.unreachable Playtest (seed 135857): from region ember_stacks at x 167.8, y 19.0 the bot cannot reach the next goal of \"escape_the_library stage 3: Reach | inject.boss_phase Started at phase 1, the fight with the_red_index was not won within 120s (time; boss at 34% health, phase 2) even with the player invulnerab | inject.boss_phase Started at phase 2, the fight with the_red_index was not won within 120s (time; boss at 24% health, phase 3) even with the player invulnerab",
+    "open: 4.8s, playtests lost/softlock, fail: playtest.softlock After auto-balance: Playtest (seed 48748) made no progress at region furnace_crown (gauntlet beat) at x 24.8, y 23.0 while working on \"escap | balance.failed Even with auto-balance ({\"glue_snare.damage\":1.25,\"cinder_moth.damage\":1.25,\"margin_mite.damage\":1.25,\"the_red_index.hp\":1.07,\"the_red_index",
+    "open, seed 135857: 2.3s, playtests softlock, fail: playtest.softlock Playtest (seed 135857) made no progress at region ink_cellar at x 31.6, y 28.0 while working on \"escape_the_library stage 4: Talk to Nib at  | inject.boss_phase Started at phase 1, the fight with the_red_index was not won within 120s (time; boss at 73% health, phase 1) even with the player invulnerab | inject.boss_phase Started at phase 2, the fight with the_red_index was not won within 120s (time; boss at 43% health, phase 2) even with the player invulnerab",
+    "layouts: 3.3s, playtests lost/won, pass"
+   ],
+   "steps": [
+    "trim",
+    "open",
+    "layouts"
+   ],
+   "cut": [
+    "side quests cut: nibs_wax_feather",
+    "1 optional beats cut",
+    "5 gates opened",
+    "region smoke_shafts: side_vertical -> side_linear"
+   ],
+   "authoredRegions": 4
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 2,
+  "errors": [],
+  "warns": [
+   "id.ambiguous regions",
+   "id.ambiguous regions",
+   "id.ambiguous regions",
+   "flag.unused objects[2].flag",
+   "flag.unused objects[4].flag",
+   "flag.unused objects[6].flag",
+   "flag.unused objects[8].flag",
+   "item.key_unused items[1]",
+   "progress.teach_order regions[2].beats[3]",
+   "checklist.fail brief.checklist[5]",
+   "playtest.lost regions[3].beats[1]",
+   "balance.boss_window bosses[0]"
+  ],
+  "checklist": [
+   {
+    "id": "c_has_ability_double_jump",
+    "pass": true,
+    "note": "double_jump is available"
+   },
+   {
+    "id": "c_min_regions_4",
+    "pass": true,
+    "note": "4 regions (need 4)"
+   },
+   {
+    "id": "c_boss_min_phases_the_red_index",
+    "pass": true,
+    "note": "3 phases (need 3)"
+   },
+   {
+    "id": "c_has_item_kind_collectible",
+    "pass": true,
+    "note": "1 collectible item (need 1)"
+   },
+   {
+    "id": "c_uses_archetype_turret",
+    "pass": true,
+    "note": "1 turret enemy (need 1)"
+   },
+   {
+    "id": "c_uses_layout_side_vertical",
+    "pass": false,
+    "note": "0 side_vertical regions (need 1)"
+   },
+   {
+    "id": "c_uses_weapon_kind_melee_swing",
+    "pass": true,
+    "note": "1 melee_swing weapon the player can use (need 1)"
+   },
+   {
+    "id": "c_engaging_enemies",
+    "pass": true,
+    "note": "5 enemy types (need 3)"
+   },
+   {
+    "id": "inject",
+    "pass": true,
+    "note": "8/8 injection checks passed"
+   }
+  ]
+ },
+ "notes": [
+  "mission comprehension first: not run",
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 0 problems before, 0 lines rewritten by the model, 0 left after rewrite and templates",
+  "simplified to make it playable: side quests cut: nibs_wax_feather; 1 optional beats cut; 5 gates opened; region smoke_shafts: side_vertical -> side_linear",
+  "visual check skipped: no screenshots"
+ ],
+ "text": {
+  "issuesBefore": [],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat the Red Index at the Furnace Crown, then reach the Escape Vent before the library burns down.",
+     "firstStep": "Find the Brass Bookmark in Ember Stacks.",
+     "where": "Ember Stacks",
+     "confusing": "Marrow says to head on to the Smoke Shafts next, but the quest log's first step is still finding the Brass Bookmark in Ember Stacks."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false
+ },
+ "cost": {
+  "usd": 0.0293,
+  "tokensIn": 157187,
+  "tokensOut": 45232,
+  "images": 0,
+  "notes": [
+   "Model preset \"savant\": every text stage ran on subq:subq-savant-1.4; images, moderation and screenshot checks stay on the usual models.",
+   "subq:subq-savant-1.4: narrative reply did not match the \"narrative\" schema (1 problems: $.dialogues[2].nodes[3].do: missing); asked again with them listed",
+   "comprehension: pass",
+   "verification: passed after simplified repair (11 full runs, seeds 9153/24991/48748/135857/135857, ladder trim > open > layouts)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Ashwing",
+   "tagline": "Dash, wall-jump and glide out of a burning library as a paper bird.",
+   "synopsis": "You are Ashwing, a folded paper bird who woke when the library caught fire. Dash, wall-jump and glide through the Ember Stacks, the Smoke Shafts and the Ink Cellar, cooling flame gates with hidden Paper Embers. Defeat the Red Index at the Furnace Crown and reach the Escape Vent before the last page burns.",
+   "seed": 48748,
+   "view": "side",
+   "render": "2d",
+   "tone": "Tense, smoky and urgent, with a bittersweet breath of rain at the end.",
+   "minutes": 12,
+   "difficulty": "tough"
+  },
+  "brief": {
+   "loop": "Dash, wall-jump and peck through collapsing shelves. Each hidden Paper Ember cools a flame gate and opens the next wing.",
+   "fantasy": "You are a paper bird come alive, darting through a collapsing library with fire at your tail.",
+   "twist": "The fire is a lock: each Paper Ember you collect dims one flame and opens one sealed page-door.",
+   "checklist": [
+    {
+     "id": "c_has_ability_double_jump",
+     "text": "You start with wall-jump, dash and glide, and the Wax Feather grants double jump.",
+     "check": "has_ability",
+     "ref": "double_jump",
+     "n": 1
+    },
+    {
+     "id": "c_min_regions_4",
+     "text": "Four regions carry you from Ember Stacks to the Furnace Crown.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "id": "c_boss_min_phases_the_red_index",
+     "text": "The Red Index fights in three phases of fire patterns.",
+     "check": "boss_min_phases",
+     "ref": "the_red_index",
+     "n": 3
+    },
+    {
+     "id": "c_has_item_kind_collectible",
+     "text": "Hidden Paper Embers are collectibles that cool flame gates.",
+     "check": "has_item_kind",
+     "ref": "collectible",
+     "n": 1
+    },
+    {
+     "id": "c_uses_archetype_turret",
+     "text": "Wick Sentinels fire slow sparks on a readable rhythm.",
+     "check": "uses_archetype",
+     "ref": "turret",
+     "n": 1
+    },
+    {
+     "id": "c_uses_layout_side_vertical",
+     "text": "The Smoke Shafts are a vertical wall-jump climb.",
+     "check": "uses_layout",
+     "ref": "side_vertical",
+     "n": 1
+    },
+    {
+     "id": "c_uses_weapon_kind_melee_swing",
+     "text": "The Folded Wing is a short-range melee swing.",
+     "check": "uses_weapon_kind",
+     "ref": "melee_swing",
+     "n": 1
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "crunchy",
+   "health": "hearts",
+   "music": {
+    "title": "tense",
+    "explore": "tense",
+    "combat": "frantic",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Ashwing",
+   "look": {
+    "tags": "Origami bird, cream paper wings with scorched edges, ink-dot eyes, ember-orange tail, small and nimble",
+    "asset": "chr_owl_scholar",
+    "hue": 15
+   },
+   "hp": 2,
+   "speed": 4,
+   "jump": 4,
+   "aim": "facing",
+   "abilities": [
+    "dash",
+    "wall_jump",
+    "glide"
+   ],
+   "primary": "folded_wing",
+   "secondary": "",
+   "special": "",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "folded_wing",
+    "name": "Folded Wing",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "A sharp folded paper wing with a burnt crease, swung like a small blade",
+     "asset": "wpn_flame_sword"
+    },
+    "damage": 3,
+    "speed": 3,
+    "range": 1,
+    "knockback": 1,
+    "element": "none",
+    "count": 2,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": true
+   }
+  ],
+  "enemies": [
+   {
+    "id": "cinder_moth",
+    "name": "Cinder Moth",
+    "archetype": "flyer",
+    "look": {
+     "tags": "Glowing moth with ash-grey wings and a bright ember body, drifting in slow arcs",
+     "asset": "enm_lantern_moth"
+    },
+    "toughness": 1,
+    "speed": 2,
+    "power": 1,
+    "aggression": 2,
+    "element": "fire",
+    "flying": true,
+    "minion": "",
+    "drops": [],
+    "behavior": ""
+   },
+   {
+    "id": "margin_mite",
+    "name": "Margin Mite",
+    "archetype": "swarm",
+    "look": {
+     "tags": "Tiny paper fleas with inky legs, scurrying in a nibbling flock",
+     "asset": "enm_m_shadow_imp"
+    },
+    "toughness": 1,
+    "speed": 3,
+    "power": 1,
+    "aggression": 2,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [],
+    "behavior": ""
+   },
+   {
+    "id": "glue_snare",
+    "name": "Glue Snare",
+    "archetype": "ambusher",
+    "look": {
+     "tags": "Sticky amber blob under a shelf ledge, bubbling and reaching out when disturbed",
+     "asset": "enm_cupcake_mimic",
+     "hue": 20
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 2,
+    "aggression": 2,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [],
+    "behavior": ""
+   },
+   {
+    "id": "wick_sentinel",
+    "name": "Wick Sentinel",
+    "archetype": "turret",
+    "look": {
+     "tags": "Candle stub on a brass bookend, dripping wax and spitting three slow sparks",
+     "asset": "enm_cinder_turret",
+     "hue": 15
+    },
+    "toughness": 2,
+    "speed": 1,
+    "power": 2,
+    "aggression": 2,
+    "element": "fire",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "inkdrop",
+      "chance": 0.25
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "page_hound",
+    "name": "Page Hound",
+    "archetype": "chaser",
+    "look": {
+     "tags": "Folded paper hound with sharp creases and a burning edge, running low and fast",
+     "asset": "enm_m_ash_hound"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "fire",
+    "flying": false,
+    "minion": "",
+    "drops": [],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "the_red_index",
+    "name": "The Red Index",
+    "title": "Keeper of the Last Page",
+    "look": {
+     "tags": "Towering burning catalogue with card-stack limbs, ember-lit pages and a red leather spine",
+     "scale": 1.5,
+     "asset": "bos_dragon"
+    },
+    "toughness": 1,
+    "movement": "hover",
+    "flying": true,
+    "phases": [
+     {
+      "untilHpPct": 66,
+      "attacks": [
+       {
+        "pattern": "spikes",
+        "power": 2,
+        "speed": 1,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "charge",
+        "power": 2,
+        "speed": 2,
+        "element": "fire",
+        "minion": ""
+       }
+      ],
+      "bark": "Spikes glow before they burst. Dash past my charge!"
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "ring",
+        "power": 2,
+        "speed": 2,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "laser_sweep",
+        "power": 2,
+        "speed": 3,
+        "element": "fire",
+        "minion": ""
+       }
+      ],
+      "bark": "My rings leave moving gaps. Weave through, then wall-jump my sweeping beam!"
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "wall",
+        "power": 3,
+        "speed": 3,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "rain",
+        "power": 3,
+        "speed": 3,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "enrage",
+        "power": 1,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "The wall's gap slides sideways. Slip through it, then shelter from the falling pages!"
+     }
+    ],
+    "intro": "I am the Red Index, keeper of the last page. You saved a few books. They still burn.",
+    "defeat": "My last page turns to ash. The vent is open. Go, before the rain finds you.",
+    "drops": [
+     {
+      "item": "inkdrop",
+      "chance": 1
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "marrow",
+    "name": "Marrow",
+    "role": "guide and ally",
+    "look": {
+     "tags": "Small grey margin mouse, ink-stained paws, torn paper apron, one ear folded, worried black eyes.",
+     "asset": "npc_scholar"
+    },
+    "bible": {
+     "personality": "Jumpy but loyal. Marrow knows every crawlspace in the stacks and keeps urging you on even while hiding behind a shelf.",
+     "voice": "Quick, breathless sentences. Calls you 'feathers' and repeats the next safe direction twice.",
+     "wants": "To get you and the last catalogue out of the burning library alive."
+    },
+    "dialogue": "marrow_talk",
+    "shop": [],
+    "region": "ember_stacks",
+    "at": "marrow_nook"
+   },
+   {
+    "id": "tallow",
+    "name": "Tallow",
+    "role": "animal companion",
+    "look": {
+     "tags": "Plump wick moth, cream wings dusted with soot, glowing amber antennae, tiny greedy eyes.",
+     "asset": "npc_cat_shopkeeper"
+    },
+    "bible": {
+     "personality": "Greedy and fearless around fire. Tallow follows Paper Embers and lights sealed stairs, but only after a nudge.",
+     "voice": "Chirpy and distracted. Speaks in short bursts between wingbeats, calling you 'paper-friend'.",
+     "wants": "Every Paper Ember it can smell, and a warm place to land."
+    },
+    "dialogue": "tallow_talk",
+    "shop": [],
+    "region": "smoke_shafts",
+    "at": "tallow_nest"
+   },
+   {
+    "id": "nib",
+    "name": "Nib",
+    "role": "quest giver",
+    "look": {
+     "tags": "Faded ink ghost, dripping quill hand, hollow eyes, long tattered ribbon of manuscript trailing behind.",
+     "asset": "npc_ghost_lady"
+    },
+    "bible": {
+     "personality": "Weary and nervous. Nib hides from the Red Index but still bargains fairly for anything that can be written with.",
+     "voice": "Slow, dry whispers. Calls you 'little page' and pauses before any mention of the Red Index.",
+     "wants": "Soot Thread to mend its fading body, and for the Red Index to stay far away."
+    },
+    "dialogue": "nib_talk",
+    "shop": [],
+    "region": "ink_cellar",
+    "at": "nib_desk"
+   }
+  ],
+  "items": [
+   {
+    "id": "paper_ember",
+    "name": "Paper Ember",
+    "kind": "collectible",
+    "look": {
+     "tags": "Tiny folded paper ember, orange glow between cream creases, curling scorched edges, warm speckles.",
+     "asset": "itm_folded_note"
+    },
+    "desc": "Cools one flame gate and opens a sealed page-door. The Furnace Crown door needs 3.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "brass_bookmark",
+    "name": "Brass Bookmark",
+    "kind": "key",
+    "look": {
+     "tags": "Long brass bookmark, tasselled top, engraved leaf pattern, warm polished shine.",
+     "asset": "itm_gear_key"
+    },
+    "desc": "Opens the gate from the Ember Stacks to the Smoke Shafts. Marrow saw it near the Front Desk.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "wax_feather",
+    "name": "Wax Feather",
+    "kind": "ability",
+    "look": {
+     "tags": "Pale wax feather, soft translucent barbs, a glowing tip that never melts.",
+     "asset": "itm_double_jump_feather"
+    },
+    "desc": "Grants double jump. Nib trades it for Soot Thread at the Nib Desk in the Ink Cellar.",
+    "ref": "double_jump",
+    "n": 0
+   },
+   {
+    "id": "inkdrop",
+    "name": "Inkdrop",
+    "kind": "heal",
+    "look": {
+     "tags": "Round black inkdrop, glossy skin, a faint blue sheen, held in a leaf cup.",
+     "asset": "itm_blue_potion"
+    },
+    "desc": "Restores one heart. Drink it when the smoke and the Red Index have worn you down.",
+    "ref": "",
+    "n": 34
+   },
+   {
+    "id": "soot_thread",
+    "name": "Soot Thread",
+    "kind": "quest",
+    "look": {
+     "tags": "Coil of dark sooty thread, frayed ends, faint grey shine, wound around a splinter.",
+     "asset": "itm_rope_coil"
+    },
+    "desc": "Quest item. Bring it to Nib at the Nib Desk in the Ink Cellar to get the Wax Feather.",
+    "ref": "",
+    "n": 0
+   }
+  ],
+  "upgrades": [],
+  "objects": [
+   {
+    "id": "marrow_lamp",
+    "type": "checkpoint",
+    "name": "Marrow's Lamp",
+    "look": {
+     "tags": "Small brass reading lamp with a warm flickering flame, perched on a stack of books.",
+     "asset": "obj_checkpoint_wood"
+    },
+    "region": "ember_stacks",
+    "at": "marrow_nook",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "first_ember_jet",
+    "type": "flame_jet",
+    "name": "Ember Jet",
+    "look": {
+     "tags": "A cracked brass pipe spitting short orange flames between two shelves.",
+     "asset": "obj_flame_jet_wood"
+    },
+    "region": "ember_stacks",
+    "at": "first_ember_nook",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "first_ember_pickup",
+    "type": "pickup",
+    "name": "Paper Ember",
+    "look": {
+     "tags": "A glowing ember wrapped in curled paper, shedding soft orange sparks.",
+     "asset": "obj_pickup_wood"
+    },
+    "region": "ember_stacks",
+    "at": "first_ember_nook",
+    "item": "paper_ember",
+    "flag": "first_ember_cooled",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "stacks_gate",
+    "type": "door",
+    "name": "Stacks Gate",
+    "look": {
+     "tags": "A tall iron-grilled door, warped by heat, with a brass keyhole shaped like a bookmark.",
+     "asset": "obj_door_wood"
+    },
+    "region": "ember_stacks",
+    "at": "",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "tallow_ember_pickup",
+    "type": "pickup",
+    "name": "Paper Ember",
+    "look": {
+     "tags": "A glowing ember wrapped in curled paper, nested in wax and moth wings.",
+     "asset": "obj_pickup_wood"
+    },
+    "region": "smoke_shafts",
+    "at": "tallow_nest",
+    "item": "paper_ember",
+    "flag": "shaft_ember_cooled",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "smoke_beam",
+    "type": "laser_gate",
+    "name": "Smoke Beam",
+    "look": {
+     "tags": "A thin red beam cutting across the shaft, humming between two scorched brackets.",
+     "asset": "obj_laser_gate_wood"
+    },
+    "region": "smoke_shafts",
+    "at": "smoke_shafts",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "nib_candle",
+    "type": "torch",
+    "name": "Nib's Candle",
+    "look": {
+     "tags": "A stub of black candle in a brass dish, unlit, with ink pooling around it.",
+     "asset": "obj_torch_wood"
+    },
+    "region": "ink_cellar",
+    "at": "nib_desk",
+    "item": "",
+    "flag": "nib_candle_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "sealed_door",
+    "type": "door",
+    "name": "Sealed Page Door",
+    "look": {
+     "tags": "A heavy door of pressed pages, its edges glowing orange where two ember slots sit empty.",
+     "asset": "obj_door_wood"
+    },
+    "region": "ink_cellar",
+    "at": "sealed_stacks",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "third_ember_pickup",
+    "type": "pickup",
+    "name": "Paper Ember",
+    "look": {
+     "tags": "A glowing ember wrapped in curled paper, tucked behind a shelf of sealed books.",
+     "asset": "obj_pickup_wood"
+    },
+    "region": "ink_cellar",
+    "at": "sealed_stacks",
+    "item": "paper_ember",
+    "flag": "cellar_ember_cooled",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "escape_hatch",
+    "type": "door",
+    "name": "Escape Hatch",
+    "look": {
+     "tags": "A round iron vent cover, glowing at the rim, with a rusted wheel handle.",
+     "asset": "obj_door_wood"
+    },
+    "region": "furnace_crown",
+    "at": "escape_vent",
+    "gate": {
+     "kind": "boss",
+     "ref": "the_red_index",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "ember_stacks",
+    "name": "Ember Stacks",
+    "biome": "library",
+    "layout": "side_linear",
+    "size": "S",
+    "difficulty": 3,
+    "palette": "library_candle",
+    "lighting": "interior",
+    "weather": "embers",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "teach",
+      "ref": "dash"
+     },
+     {
+      "beat": "platforming",
+      "ref": ""
+     },
+     {
+      "beat": "teach",
+      "ref": "wall_jump"
+     },
+     {
+      "beat": "secret",
+      "ref": "paper_ember"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "marrow_nook"
+     },
+     {
+      "beat": "npc",
+      "ref": "marrow"
+     },
+     {
+      "beat": "hazards",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "brass_bookmark"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "cinder_moth",
+      "weight": 3
+     },
+     {
+      "enemy": "margin_mite",
+      "weight": 2
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "front_desk",
+      "name": "Front Desk",
+      "tags": "Tall oak checkout desk, brass bell, scattered due-date cards, sparks on the counter"
+     },
+     {
+      "id": "marrow_nook",
+      "name": "Marrow Nook",
+      "tags": "Tiny gap behind a shelf, chewed paper nest, crumbs and a bent candle stub"
+     },
+     {
+      "id": "first_ember_nook",
+      "name": "First Ember Nook",
+      "tags": "Charred shelf alcove, glowing paper ember, curled ash and a small brass rail"
+     }
+    ],
+    "connections": [
+     {
+      "to": "smoke_shafts"
+     }
+    ],
+    "intro": "Ember Stacks: Marrow the mouse waits by the Front Desk."
+   },
+   {
+    "id": "smoke_shafts",
+    "name": "Smoke Shafts",
+    "biome": "library",
+    "layout": "side_linear",
+    "size": "M",
+    "difficulty": 5,
+    "palette": "ember_dusk",
+    "lighting": "interior",
+    "weather": "dust",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "vertical",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "tallow_nest"
+     },
+     {
+      "beat": "npc",
+      "ref": "tallow"
+     },
+     {
+      "beat": "platforming",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "hazards",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "paper_ember"
+     },
+     {
+      "beat": "secret",
+      "ref": "paper_ember"
+     },
+     {
+      "beat": "vertical",
+      "ref": ""
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "glue_snare",
+      "weight": 3
+     },
+     {
+      "enemy": "cinder_moth",
+      "weight": 2
+     },
+     {
+      "enemy": "margin_mite",
+      "weight": 1
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "smoke_shafts",
+      "name": "Smoke Shafts",
+      "tags": "Narrow chimney of bookshelves, drifting grey smoke, wall ledges and glowing embers"
+     },
+     {
+      "id": "tallow_nest",
+      "name": "Tallow Nest",
+      "tags": "Wax-stained shelf corner, wick moth cocoons, warm candle glow"
+     }
+    ],
+    "connections": [
+     {
+      "to": "ink_cellar"
+     }
+    ],
+    "intro": "Smoke Shafts: Tallow the moth lights the climb. Watch for Glue Snares."
+   },
+   {
+    "id": "ink_cellar",
+    "name": "Ink Cellar",
+    "biome": "library",
+    "layout": "side_linear",
+    "size": "M",
+    "difficulty": 6,
+    "palette": "deep_cave",
+    "lighting": "dark",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "nib_desk"
+     },
+     {
+      "beat": "npc",
+      "ref": "nib"
+     },
+     {
+      "beat": "teach",
+      "ref": "double_jump"
+     },
+     {
+      "beat": "platforming",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "soot_thread"
+     },
+     {
+      "beat": "hazards",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "sealed_stacks"
+     },
+     {
+      "beat": "treasure",
+      "ref": "inkdrop"
+     },
+     {
+      "beat": "secret",
+      "ref": "paper_ember"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "wick_sentinel",
+      "weight": 2
+     },
+     {
+      "enemy": "glue_snare",
+      "weight": 2
+     },
+     {
+      "enemy": "margin_mite",
+      "weight": 2
+     },
+     {
+      "enemy": "cinder_moth",
+      "weight": 1
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "ink_cellar",
+      "name": "Ink Cellar",
+      "tags": "Flooded stone basement, ink-black water, floating pages, dripping pipes"
+     },
+     {
+      "id": "nib_desk",
+      "name": "Nib Desk",
+      "tags": "Faded writing desk, inkwell, quill ghost-light, stacked ruined ledgers"
+     },
+     {
+      "id": "sealed_stacks",
+      "name": "Sealed Stacks",
+      "tags": "Iron-barred archive door, wax seals, scorched hinges, dim red glow behind"
+     }
+    ],
+    "connections": [
+     {
+      "to": "furnace_crown"
+     }
+    ],
+    "intro": "Ink Cellar: Nib the ink ghost trades the Wax Feather for Soot Thread."
+   },
+   {
+    "id": "furnace_crown",
+    "name": "Furnace Crown",
+    "biome": "library",
+    "layout": "side_arena",
+    "size": "S",
+    "difficulty": 8,
+    "palette": "lava_core",
+    "lighting": "interior",
+    "weather": "embers",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "gauntlet",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "miniboss",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "furnace_crown"
+     },
+     {
+      "beat": "boss",
+      "ref": "the_red_index"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "page_hound",
+      "weight": 3
+     },
+     {
+      "enemy": "wick_sentinel",
+      "weight": 2
+     },
+     {
+      "enemy": "cinder_moth",
+      "weight": 1
+     }
+    ],
+    "boss": "the_red_index",
+    "landmarks": [
+     {
+      "id": "furnace_crown",
+      "name": "Furnace Crown",
+      "tags": "Dome of burning shelves, molten iron vent, red-hot index cards swirling in updraft"
+     },
+     {
+      "id": "escape_vent",
+      "name": "Escape Vent",
+      "tags": "Rusted grate above, thin rain light through the slats, ash falling away below"
+     }
+    ],
+    "connections": [],
+    "intro": "Furnace Crown: The Red Index guards the last vent. Dash through its fire."
+   }
+  ],
+  "start": "ember_stacks",
+  "quests": [
+   {
+    "id": "escape_the_library",
+    "title": "Escape the Burning Library",
+    "desc": "The library is on fire. Get out through the Furnace Crown.",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Find the Brass Bookmark in Ember Stacks",
+      "objective": {
+       "type": "collect",
+       "ref": "brass_bookmark",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Find 2 Paper Embers for the Sealed Door",
+      "objective": {
+       "type": "collect",
+       "ref": "paper_ember",
+       "to": "",
+       "n": 2
+      },
+      "then": []
+     },
+     {
+      "text": "Reach the Ink Cellar",
+      "objective": {
+       "type": "reach",
+       "ref": "ink_cellar",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Talk to Nib at Nib Desk",
+      "objective": {
+       "type": "talk",
+       "ref": "nib",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Find 3 Paper Embers for the Furnace Gate",
+      "objective": {
+       "type": "collect",
+       "ref": "paper_ember",
+       "to": "",
+       "n": 3
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat the Red Index in Furnace Crown",
+      "objective": {
+       "type": "defeat",
+       "ref": "the_red_index",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Reach the Escape Vent in Furnace Crown",
+      "objective": {
+       "type": "reach",
+       "ref": "escape_vent",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "marrow_talk",
+    "starts": [
+     {
+      "node": "marrow_have_bookmark",
+      "if": [
+       {
+        "test": "has_item",
+        "ref": "brass_bookmark",
+        "op": "ge",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "node": "marrow_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "marrow_first",
+      "who": "marrow",
+      "text": "Head on to the Smoke Shafts next. You need the Brass Bookmark to get through. It is past the flame jet here in the Ember Stacks. Dash the gaps and wall-jump up, feathers.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "marrow_have_bookmark",
+      "who": "marrow",
+      "text": "You have the Brass Bookmark, so the door to the Smoke Shafts opens. Climb the shafts and watch for glue under the ledges. Go on, feathers, I am right behind you.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "tallow_talk",
+    "starts": [
+     {
+      "node": "tallow_have_ember",
+      "if": [
+       {
+        "test": "has_item",
+        "ref": "paper_ember",
+        "op": "ge",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "node": "tallow_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "tallow_first",
+      "who": "tallow",
+      "text": "Head on to the Ink Cellar next. You need the Paper Ember to get through. I smell one at Tallow Nest, up the shafts. Wall-jump and glide, paper-friend.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "tallow_have_ember",
+      "who": "tallow",
+      "text": "You carry a Paper Ember, so the Ink Cellar door will open. Cinder Moths drift in the shafts, so glide around them. Keep that ember close, paper-friend.",
+      "emote": "smug",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "nib_talk",
+    "starts": [
+     {
+      "node": "nib_trade_done",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "nib_traded",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "nib_trade",
+      "if": [
+       {
+        "test": "has_item",
+        "ref": "soot_thread",
+        "op": "ge",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "node": "nib_ask",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "escape_the_library",
+        "op": "active",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "nib_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "nib_first",
+      "who": "nib",
+      "text": "Little page, the Sealed Stacks door wants 3 Paper Embers. Find 3 Paper Embers in the Ember Stacks, then bring them here. The Red Index is awake above us, so step softly.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "nib_ask",
+      "who": "nib",
+      "text": "Find 3 Paper Embers in the Ember Stacks and bring them to Nib Desk. I hide here from the Red Index, and it has not found this cellar yet.",
+      "emote": "thinking",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "nib_trade",
+      "who": "nib",
+      "text": "You carry Soot Thread. I will trade you the Wax Feather for it. The Wax Feather lets you jump twice in the air, and that reaches the high stashes.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Hand over the Soot Thread (Nib gives you the Wax Feather)",
+        "next": "nib_trade_done",
+        "if": [],
+        "do": [
+         {
+          "do": "take_item",
+          "ref": "soot_thread",
+          "n": 1,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "give_item",
+          "ref": "wax_feather",
+          "n": 1,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "nib_traded",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "toast",
+          "ref": "",
+          "n": 0,
+          "at": "",
+          "text": "Nib takes the Soot Thread. You have the Wax Feather."
+         }
+        ]
+       },
+       {
+        "text": "Keep the Soot Thread for now (you leave with it)",
+        "next": "end",
+        "if": [],
+        "do": []
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "nib_trade_done",
+      "who": "nib",
+      "text": "The Wax Feather is yours, little page. Jump twice in the air to reach the high stashes in the Ink Cellar. Now go quietly. The Red Index listens.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "wake_in_the_stacks",
+    "on": "game_start",
+    "ref": "",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "hint",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Find Paper Embers to cool the flame gates. Dash and wall-jump to escape the fire."
+     },
+     {
+      "do": "set_music",
+      "ref": "tense",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "ember_found",
+    "on": "item_collected",
+    "ref": "paper_ember",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "add_var",
+      "ref": "ember_count",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Paper Ember found. One flame gate cools."
+     }
+    ],
+    "once": false
+   },
+   {
+    "id": "three_embers_open_the_stacks",
+    "on": "var_reached",
+    "ref": "ember_count",
+    "n": 3,
+    "if": [],
+    "do": [
+     {
+      "do": "open",
+      "ref": "sealed_door",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Three Paper Embers. The Sealed Stacks door is open."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "red_index_second_phase",
+    "on": "boss_phase",
+    "ref": "the_red_index",
+    "n": 2,
+    "if": [],
+    "do": [
+     {
+      "do": "set_music",
+      "ref": "frantic",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Red Index burns hotter. Its rings come faster."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "red_index_scattered",
+    "on": "boss_defeated",
+    "ref": "the_red_index",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "open",
+      "ref": "escape_hatch",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_weather",
+      "ref": "rain",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Red Index is scattered. Fly to the Escape Vent."
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "progression": {
+   "currency": "",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "escape_the_library",
+   "n": 0,
+   "text": "You defeated the Red Index and slipped out of the Escape Vent into the rain. The library burns behind you, but the last catalogue is safe."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "The Red Index's pages closed over you. Dash through the gap right after its spikes land, and keep a wall nearby to jump from in the ring phase."
+  },
+  "text": {
+   "goal": "Defeat the Red Index at the Furnace Crown, then reach the Escape Vent before the library burns down.",
+   "intro": [
+    "The library is on fire and the Red Index bars the way out. Defeat it at the Furnace Crown, then reach the Escape Vent.",
+    "Start in the Ember Stacks. Find the Brass Bookmark there to open the gate to the Smoke Shafts.",
+    "Hidden Paper Embers cool the flame gates. Each one you find opens a sealed page-door."
+   ],
+   "hints": []
+  }
+ },
+ "sections": {
+  "brief": {
+   "title": "Ashwing",
+   "tagline": "Race the flames out of a burning library as a folded paper bird.",
+   "tone": "Tense, smoky and urgent, with a bittersweet breath of rain at the end.",
+   "minutes": 12,
+   "difficulty": "tough",
+   "fantasy": "You are a paper bird come alive, darting through a collapsing library with fire at your tail.",
+   "loop": "Dash, wall-jump and peck through collapsing shelves. Each hidden Paper Ember cools a flame gate and opens the next wing.",
+   "twist": "The fire is a lock: each Paper Ember you collect dims one flame and opens one sealed page-door.",
+   "twistMechanics": "Paper Ember pickups set flags that disable flame_jet and laser_gate hazards and open flag-gated doors; the last door needs 3.",
+   "player": {
+    "name": "Ashwing",
+    "concept": "A folded paper bird that woke when the library caught fire.",
+    "lookTags": "Origami bird, cream paper wings with scorched edges, ink-dot eyes, ember-orange tail, small and nimble.",
+    "startAbilities": [
+     "wall_jump",
+     "dash",
+     "glide"
+    ],
+    "laterAbilities": [
+     "double_jump"
+    ]
+   },
+   "weapons": [
+    {
+     "name": "Folded Wing",
+     "kind": "melee_swing",
+     "role": "primary"
+    }
+   ],
+   "items": [
+    {
+     "name": "Paper Ember",
+     "kind": "collectible",
+     "purpose": "Hidden ember that cools one flame gate."
+    },
+    {
+     "name": "Brass Bookmark",
+     "kind": "key",
+     "purpose": "Opens the Sealed Stacks door."
+    },
+    {
+     "name": "Wax Feather",
+     "kind": "ability",
+     "purpose": "Grants double jump."
+    },
+    {
+     "name": "Inkdrop",
+     "kind": "heal",
+     "purpose": "Restores one heart."
+    },
+    {
+     "name": "Soot Thread",
+     "kind": "quest",
+     "purpose": "Nib trades it for the Wax Feather."
+    }
+   ],
+   "cast": [
+    {
+     "name": "Marrow",
+     "role": "guide and ally",
+     "concept": "A jumpy margin mouse who knows the crawlspaces and begs you to carry the last catalogue out.",
+     "region": "Ember Stacks"
+    },
+    {
+     "name": "Tallow",
+     "role": "animal companion",
+     "concept": "A greedy wick moth who follows Paper Embers and lights sealed stairs.",
+     "region": "Smoke Shafts"
+    },
+    {
+     "name": "Nib",
+     "role": "quest giver",
+     "concept": "A faded ink ghost who trades the Wax Feather for Soot Thread and fears the Red Index.",
+     "region": "Ink Cellar"
+    }
+   ],
+   "regions": [
+    {
+     "name": "Ember Stacks",
+     "biome": "library",
+     "layout": "side_linear",
+     "difficulty": 3,
+     "purpose": "Teaches dash and wall-jump between collapsing shelves; first Paper Ember nook.",
+     "gateIn": "",
+     "landmarks": [
+      "Front Desk",
+      "Marrow Nook",
+      "First Ember Nook"
+     ]
+    },
+    {
+     "name": "Smoke Shafts",
+     "biome": "library",
+     "layout": "side_vertical",
+     "difficulty": 5,
+     "purpose": "Climb on glide and wall-jump while Cinder Moths drift; Tallow Nest hides a Paper Ember.",
+     "gateIn": "Brass Bookmark",
+     "landmarks": [
+      "Smoke Shafts",
+      "Tallow Nest"
+     ]
+    },
+    {
+     "name": "Ink Cellar",
+     "biome": "library",
+     "layout": "side_hub",
+     "difficulty": 6,
+     "purpose": "Search flooded reading rooms for Soot Thread and the Wax Feather; double-jump reaches high stashes.",
+     "gateIn": "2 Paper Embers",
+     "landmarks": [
+      "Ink Cellar",
+      "Nib Desk",
+      "Sealed Stacks"
+     ]
+    },
+    {
+     "name": "Furnace Crown",
+     "biome": "library",
+     "layout": "side_arena",
+     "difficulty": 8,
+     "purpose": "Boss arena: dodge the Red Index's fire patterns and peck its index cards.",
+     "gateIn": "3 Paper Embers",
+     "landmarks": [
+      "Furnace Crown",
+      "Escape Vent"
+     ]
+    }
+   ],
+   "enemies": [
+    {
+     "name": "Cinder Moth",
+     "archetype": "flyer",
+     "concept": "A slow glowing moth that drifts in arcs; one peck drops it.",
+     "region": "Ember Stacks"
+    },
+    {
+     "name": "Margin Mite",
+     "archetype": "swarm",
+     "concept": "Tiny paper fleas that scurry in a flock and nip your wings.",
+     "region": "Ember Stacks"
+    },
+    {
+     "name": "Glue Snare",
+     "archetype": "ambusher",
+     "concept": "A sticky blob under ledges that lunges when you wall-jump past.",
+     "region": "Smoke Shafts"
+    },
+    {
+     "name": "Wick Sentinel",
+     "archetype": "turret",
+     "concept": "A candle turret that fires three slow sparks on a rhythm.",
+     "region": "Ink Cellar"
+    },
+    {
+     "name": "Page Hound",
+     "archetype": "chaser",
+     "concept": "A folded hound that chases you between boss attacks and never tires.",
+     "region": "Furnace Crown"
+    }
+   ],
+   "bosses": [
+    {
+     "name": "The Red Index",
+     "title": "Keeper of the Last Page",
+     "concept": "A burning catalogue that bars the vent and tests your dash timing.",
+     "phases": [
+      "spikes and charge: read the floor warnings, then dash through.",
+      "ring and laser_sweep: weave offset rings, then wall-jump the beam.",
+      "wall and rain with enrage: slip the moving gap and shelter."
+     ],
+     "region": "Furnace Crown"
+    }
+   ],
+   "progression": "Start with wall_jump, dash, glide; Embers cool gates, Brass Bookmark opens Smoke Shafts, Wax Feather grants double_jump.",
+   "beats": [
+    "A spark wakes you on the Front Desk. Marrow points to the vent.",
+    "You climb the Smoke Shafts with Tallow and gather hidden Paper Embers.",
+    "Nib trades the Wax Feather for Soot Thread in the Ink Cellar.",
+    "The Red Index burns the last stair, so you dash through its pages.",
+    "You slip out of the furnace vent into rain, singed but whole."
+   ],
+   "choice": "",
+   "checklist": [
+    {
+     "text": "You start with wall-jump, dash and glide, and the Wax Feather grants double jump.",
+     "check": "has_ability",
+     "ref": "double_jump",
+     "n": 1
+    },
+    {
+     "text": "Four regions carry you from Ember Stacks to the Furnace Crown.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "text": "The Red Index fights in three phases of fire patterns.",
+     "check": "boss_min_phases",
+     "ref": "The Red Index",
+     "n": 3
+    },
+    {
+     "text": "Hidden Paper Embers are collectibles that cool flame gates.",
+     "check": "has_item_kind",
+     "ref": "collectible",
+     "n": 1
+    },
+    {
+     "text": "Wick Sentinels fire slow sparks on a readable rhythm.",
+     "check": "uses_archetype",
+     "ref": "turret",
+     "n": 1
+    },
+    {
+     "text": "The Smoke Shafts are a vertical wall-jump climb.",
+     "check": "uses_layout",
+     "ref": "side_vertical",
+     "n": 1
+    },
+    {
+     "text": "The Folded Wing is a short-range melee swing.",
+     "check": "uses_weapon_kind",
+     "ref": "melee_swing",
+     "n": 1
+    }
+   ],
+   "designNotes": [
+    "Each Paper Ember you find cools one flame gate.",
+    "Wall-jump the Smoke Shafts while Cinder Moths drift.",
+    "The Red Index's last phase never stops moving."
+   ],
+   "titleCard": "A small origami bird of cream paper with scorched wing edges hangs mid-dash above a toppling library shelf, ember-orange tail streaming behind it. Below, a stairwell of burning books glows molten gold and crimson, sparks swirling upward in the smoke. Behind the bird a vast burning catalogue looms, its pages fanning open like a crown of flame. High in the upper corner, a tall arched window shows grey rain on the glass, cool blue light cutting one thin path through the heat toward the bird."
+  },
+  "skeleton": {
+   "player": {
+    "name": "Ashwing",
+    "lookTags": "Origami bird, cream paper wings with scorched edges, ink-dot eyes, ember-orange tail, small and nimble",
+    "hp": 2,
+    "speed": 4,
+    "jump": 4,
+    "aim": "facing",
+    "abilities": [
+     "dash",
+     "wall_jump",
+     "glide"
+    ],
+    "primary": "folded_wing",
+    "secondary": "",
+    "special": "",
+    "startItems": []
+   },
+   "weapons": [
+    {
+     "id": "folded_wing",
+     "name": "Folded Wing",
+     "kind": "melee_swing",
+     "damage": 3,
+     "speed": 3,
+     "range": 1,
+     "knockback": 1,
+     "element": "none",
+     "count": 2,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": true,
+     "lookTags": "A sharp folded paper wing with a burnt crease, swung like a small blade"
+    }
+   ],
+   "enemies": [
+    {
+     "id": "cinder_moth",
+     "name": "Cinder Moth",
+     "archetype": "flyer",
+     "lookTags": "Glowing moth with ash-grey wings and a bright ember body, drifting in slow arcs",
+     "toughness": 1,
+     "speed": 2,
+     "power": 1,
+     "aggression": 2,
+     "element": "fire",
+     "flying": true,
+     "minion": "",
+     "drops": []
+    },
+    {
+     "id": "margin_mite",
+     "name": "Margin Mite",
+     "archetype": "swarm",
+     "lookTags": "Tiny paper fleas with inky legs, scurrying in a nibbling flock",
+     "toughness": 1,
+     "speed": 3,
+     "power": 1,
+     "aggression": 2,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": []
+    },
+    {
+     "id": "glue_snare",
+     "name": "Glue Snare",
+     "archetype": "ambusher",
+     "lookTags": "Sticky amber blob under a shelf ledge, bubbling and reaching out when disturbed",
+     "toughness": 2,
+     "speed": 2,
+     "power": 2,
+     "aggression": 2,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": []
+    },
+    {
+     "id": "wick_sentinel",
+     "name": "Wick Sentinel",
+     "archetype": "turret",
+     "lookTags": "Candle stub on a brass bookend, dripping wax and spitting three slow sparks",
+     "toughness": 2,
+     "speed": 1,
+     "power": 2,
+     "aggression": 2,
+     "element": "fire",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "inkdrop",
+       "chance": 0.25
+      }
+     ]
+    },
+    {
+     "id": "page_hound",
+     "name": "Page Hound",
+     "archetype": "chaser",
+     "lookTags": "Folded paper hound with sharp creases and a burning edge, running low and fast",
+     "toughness": 2,
+     "speed": 3,
+     "power": 2,
+     "aggression": 3,
+     "element": "fire",
+     "flying": false,
+     "minion": "",
+     "drops": []
+    }
+   ],
+   "bosses": [
+    {
+     "id": "the_red_index",
+     "name": "The Red Index",
+     "title": "Keeper of the Last Page",
+     "lookTags": "Towering burning catalogue with card-stack limbs, ember-lit pages and a red leather spine",
+     "toughness": 1,
+     "movement": "hover",
+     "flying": true,
+     "scale": 1.5
+    }
+   ],
+   "npcs": [
+    {
+     "id": "marrow",
+     "name": "Marrow",
+     "role": "guide and ally",
+     "lookTags": "Small grey margin mouse, ink-stained paws, torn paper apron, one ear folded, worried black eyes.",
+     "personality": "Jumpy but loyal. Marrow knows every crawlspace in the stacks and keeps urging you on even while hiding behind a shelf.",
+     "voice": "Quick, breathless sentences. Calls you 'feathers' and repeats the next safe direction twice.",
+     "wants": "To get you and the last catalogue out of the burning library alive.",
+     "region": "ember_stacks",
+     "at": "marrow_nook",
+     "shop": []
+    },
+    {
+     "id": "tallow",
+     "name": "Tallow",
+     "role": "animal companion",
+     "lookTags": "Plump wick moth, cream wings dusted with soot, glowing amber antennae, tiny greedy eyes.",
+     "personality": "Greedy and fearless around fire. Tallow follows Paper Embers and lights sealed stairs, but only after a nudge.",
+     "voice": "Chirpy and distracted. Speaks in short bursts between wingbeats, calling you 'paper-friend'.",
+     "wants": "Every Paper Ember it can smell, and a warm place to land.",
+     "region": "smoke_shafts",
+     "at": "tallow_nest",
+     "shop": []
+    },
+    {
+     "id": "nib",
+     "name": "Nib",
+     "role": "quest giver",
+     "lookTags": "Faded ink ghost, dripping quill hand, hollow eyes, long tattered ribbon of manuscript trailing behind.",
+     "personality": "Weary and nervous. Nib hides from the Red Index but still bargains fairly for anything that can be written with.",
+     "voice": "Slow, dry whispers. Calls you 'little page' and pauses before any mention of the Red Index.",
+     "wants": "Soot Thread to mend its fading body, and for the Red Index to stay far away.",
+     "region": "ink_cellar",
+     "at": "nib_desk",
+     "shop": []
+    }
+   ],
+   "items": [
+    {
+     "id": "paper_ember",
+     "name": "Paper Ember",
+     "kind": "collectible",
+     "lookTags": "Tiny folded paper ember, orange glow between cream creases, curling scorched edges, warm speckles.",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "brass_bookmark",
+     "name": "Brass Bookmark",
+     "kind": "key",
+     "lookTags": "Long brass bookmark, tasselled top, engraved leaf pattern, warm polished shine.",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "wax_feather",
+     "name": "Wax Feather",
+     "kind": "ability",
+     "lookTags": "Pale wax feather, soft translucent barbs, a glowing tip that never melts.",
+     "ref": "double_jump",
+     "n": 0
+    },
+    {
+     "id": "inkdrop",
+     "name": "Inkdrop",
+     "kind": "heal",
+     "lookTags": "Round black inkdrop, glossy skin, a faint blue sheen, held in a leaf cup.",
+     "ref": "",
+     "n": 34
+    },
+    {
+     "id": "soot_thread",
+     "name": "Soot Thread",
+     "kind": "quest",
+     "lookTags": "Coil of dark sooty thread, frayed ends, faint grey shine, wound around a splinter.",
+     "ref": "",
+     "n": 0
+    }
+   ],
+   "upgrades": [],
+   "objects": [
+    {
+     "id": "marrow_lamp",
+     "type": "checkpoint",
+     "name": "Marrow's Lamp",
+     "lookTags": "Small brass reading lamp with a warm flickering flame, perched on a stack of books.",
+     "region": "ember_stacks",
+     "at": "marrow_nook",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "first_ember_jet",
+     "type": "flame_jet",
+     "name": "Ember Jet",
+     "lookTags": "A cracked brass pipe spitting short orange flames between two shelves.",
+     "region": "ember_stacks",
+     "at": "first_ember_nook",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "first_ember_pickup",
+     "type": "pickup",
+     "name": "Paper Ember",
+     "lookTags": "A glowing ember wrapped in curled paper, shedding soft orange sparks.",
+     "region": "ember_stacks",
+     "at": "first_ember_nook",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "paper_ember",
+     "flag": "first_ember_cooled",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "stacks_gate",
+     "type": "door",
+     "name": "Stacks Gate",
+     "lookTags": "A tall iron-grilled door, warped by heat, with a brass keyhole shaped like a bookmark.",
+     "region": "ember_stacks",
+     "at": "",
+     "gate": {
+      "kind": "key",
+      "ref": "brass_bookmark",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "tallow_ember_pickup",
+     "type": "pickup",
+     "name": "Paper Ember",
+     "lookTags": "A glowing ember wrapped in curled paper, nested in wax and moth wings.",
+     "region": "smoke_shafts",
+     "at": "tallow_nest",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "paper_ember",
+     "flag": "shaft_ember_cooled",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "smoke_beam",
+     "type": "laser_gate",
+     "name": "Smoke Beam",
+     "lookTags": "A thin red beam cutting across the shaft, humming between two scorched brackets.",
+     "region": "smoke_shafts",
+     "at": "smoke_shafts",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "nib_candle",
+     "type": "torch",
+     "name": "Nib's Candle",
+     "lookTags": "A stub of black candle in a brass dish, unlit, with ink pooling around it.",
+     "region": "ink_cellar",
+     "at": "nib_desk",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "nib_candle_lit",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "sealed_door",
+     "type": "door",
+     "name": "Sealed Page Door",
+     "lookTags": "A heavy door of pressed pages, its edges glowing orange where two ember slots sit empty.",
+     "region": "ink_cellar",
+     "at": "sealed_stacks",
+     "gate": {
+      "kind": "items",
+      "ref": "paper_ember",
+      "n": 2
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "third_ember_pickup",
+     "type": "pickup",
+     "name": "Paper Ember",
+     "lookTags": "A glowing ember wrapped in curled paper, tucked behind a shelf of sealed books.",
+     "region": "ink_cellar",
+     "at": "sealed_stacks",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "paper_ember",
+     "flag": "cellar_ember_cooled",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "escape_hatch",
+     "type": "door",
+     "name": "Escape Hatch",
+     "lookTags": "A round iron vent cover, glowing at the rim, with a rusted wheel handle.",
+     "region": "furnace_crown",
+     "at": "escape_vent",
+     "gate": {
+      "kind": "boss",
+      "ref": "the_red_index",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    }
+   ],
+   "regions": [
+    {
+     "id": "ember_stacks",
+     "name": "Ember Stacks",
+     "biome": "library",
+     "layout": "side_linear",
+     "size": "S",
+     "difficulty": 3,
+     "lighting": "interior",
+     "weather": "embers",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "teach",
+       "ref": "dash"
+      },
+      {
+       "beat": "platforming",
+       "ref": ""
+      },
+      {
+       "beat": "teach",
+       "ref": "wall_jump"
+      },
+      {
+       "beat": "secret",
+       "ref": "paper_ember"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "marrow_nook"
+      },
+      {
+       "beat": "npc",
+       "ref": "marrow"
+      },
+      {
+       "beat": "hazards",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "brass_bookmark"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "front_desk",
+       "name": "Front Desk",
+       "tags": "Tall oak checkout desk, brass bell, scattered due-date cards, sparks on the counter"
+      },
+      {
+       "id": "marrow_nook",
+       "name": "Marrow Nook",
+       "tags": "Tiny gap behind a shelf, chewed paper nest, crumbs and a bent candle stub"
+      },
+      {
+       "id": "first_ember_nook",
+       "name": "First Ember Nook",
+       "tags": "Charred shelf alcove, glowing paper ember, curled ash and a small brass rail"
+      }
+     ],
+     "connections": [
+      {
+       "to": "smoke_shafts",
+       "gate": {
+        "kind": "key",
+        "ref": "brass_bookmark",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Ember Stacks: Marrow the mouse waits by the Front Desk."
+    },
+    {
+     "id": "smoke_shafts",
+     "name": "Smoke Shafts",
+     "biome": "library",
+     "layout": "side_vertical",
+     "size": "M",
+     "difficulty": 5,
+     "lighting": "interior",
+     "weather": "dust",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "vertical",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "tallow_nest"
+      },
+      {
+       "beat": "npc",
+       "ref": "tallow"
+      },
+      {
+       "beat": "platforming",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "moving_platforms",
+       "ref": ""
+      },
+      {
+       "beat": "hazards",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "paper_ember"
+      },
+      {
+       "beat": "secret",
+       "ref": "paper_ember"
+      },
+      {
+       "beat": "vertical",
+       "ref": ""
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "smoke_shafts",
+       "name": "Smoke Shafts",
+       "tags": "Narrow chimney of bookshelves, drifting grey smoke, wall ledges and glowing embers"
+      },
+      {
+       "id": "tallow_nest",
+       "name": "Tallow Nest",
+       "tags": "Wax-stained shelf corner, wick moth cocoons, warm candle glow"
+      }
+     ],
+     "connections": [
+      {
+       "to": "ink_cellar",
+       "gate": {
+        "kind": "items",
+        "ref": "paper_ember",
+        "n": 2
+       }
+      }
+     ],
+     "intro": "Smoke Shafts: Tallow the moth lights the climb. Watch for Glue Snares."
+    },
+    {
+     "id": "ink_cellar",
+     "name": "Ink Cellar",
+     "biome": "library",
+     "layout": "side_linear",
+     "size": "M",
+     "difficulty": 6,
+     "lighting": "dark",
+     "weather": "fog",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "nib_desk"
+      },
+      {
+       "beat": "npc",
+       "ref": "nib"
+      },
+      {
+       "beat": "teach",
+       "ref": "double_jump"
+      },
+      {
+       "beat": "platforming",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "soot_thread"
+      },
+      {
+       "beat": "hazards",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "sealed_stacks"
+      },
+      {
+       "beat": "treasure",
+       "ref": "inkdrop"
+      },
+      {
+       "beat": "secret",
+       "ref": "paper_ember"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "ink_cellar",
+       "name": "Ink Cellar",
+       "tags": "Flooded stone basement, ink-black water, floating pages, dripping pipes"
+      },
+      {
+       "id": "nib_desk",
+       "name": "Nib Desk",
+       "tags": "Faded writing desk, inkwell, quill ghost-light, stacked ruined ledgers"
+      },
+      {
+       "id": "sealed_stacks",
+       "name": "Sealed Stacks",
+       "tags": "Iron-barred archive door, wax seals, scorched hinges, dim red glow behind"
+      }
+     ],
+     "connections": [
+      {
+       "to": "furnace_crown",
+       "gate": {
+        "kind": "items",
+        "ref": "paper_ember",
+        "n": 3
+       }
+      }
+     ],
+     "intro": "Ink Cellar: Nib the ink ghost trades the Wax Feather for Soot Thread."
+    },
+    {
+     "id": "furnace_crown",
+     "name": "Furnace Crown",
+     "biome": "library",
+     "layout": "side_arena",
+     "size": "S",
+     "difficulty": 8,
+     "lighting": "interior",
+     "weather": "embers",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "gauntlet",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "miniboss",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "furnace_crown"
+      },
+      {
+       "beat": "boss",
+       "ref": "the_red_index"
+      }
+     ],
+     "boss": "the_red_index",
+     "landmarks": [
+      {
+       "id": "furnace_crown",
+       "name": "Furnace Crown",
+       "tags": "Dome of burning shelves, molten iron vent, red-hot index cards swirling in updraft"
+      },
+      {
+       "id": "escape_vent",
+       "name": "Escape Vent",
+       "tags": "Rusted grate above, thin rain light through the slats, ash falling away below"
+      }
+     ],
+     "connections": [],
+     "intro": "Furnace Crown: The Red Index guards the last vent. Dash through its fire."
+    }
+   ],
+   "start": "ember_stacks",
+   "quests": [
+    {
+     "id": "escape_the_library",
+     "title": "Escape the Burning Library",
+     "desc": "The library is on fire. Get out through the Furnace Crown.",
+     "main": true,
+     "auto": true,
+     "stages": [
+      {
+       "text": "Find the Brass Bookmark in Ember Stacks",
+       "objective": {
+        "type": "collect",
+        "ref": "brass_bookmark",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Find 2 Paper Embers for the Sealed Door",
+       "objective": {
+        "type": "collect",
+        "ref": "paper_ember",
+        "to": "",
+        "n": 2
+       },
+       "then": []
+      },
+      {
+       "text": "Reach the Ink Cellar",
+       "objective": {
+        "type": "reach",
+        "ref": "ink_cellar",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Talk to Nib at Nib Desk",
+       "objective": {
+        "type": "talk",
+        "ref": "nib",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Find 3 Paper Embers for the Furnace Gate",
+       "objective": {
+        "type": "collect",
+        "ref": "paper_ember",
+        "to": "",
+        "n": 3
+       },
+       "then": []
+      },
+      {
+       "text": "Defeat the Red Index in Furnace Crown",
+       "objective": {
+        "type": "defeat",
+        "ref": "the_red_index",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Reach the Escape Vent in Furnace Crown",
+       "objective": {
+        "type": "reach",
+        "ref": "escape_vent",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      }
+     ],
+     "rewards": [],
+     "next": ""
+    },
+    {
+     "id": "nibs_wax_feather",
+     "title": "Trade Soot Thread to Nib",
+     "desc": "Nib will give you the Wax Feather for a Soot Thread.",
+     "main": false,
+     "auto": true,
+     "stages": [
+      {
+       "text": "Find the Soot Thread in Ink Cellar",
+       "objective": {
+        "type": "collect",
+        "ref": "soot_thread",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Bring the Soot Thread to Nib at Nib Desk",
+       "objective": {
+        "type": "deliver",
+        "ref": "soot_thread",
+        "to": "nib",
+        "n": 1
+       },
+       "then": []
+      }
+     ],
+     "rewards": [
+      {
+       "do": "give_item",
+       "ref": "wax_feather",
+       "n": 1,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Nib gives you the Wax Feather. You can double jump now."
+      }
+     ],
+     "next": ""
+    }
+   ],
+   "rules": [
+    {
+     "id": "wake_in_the_stacks",
+     "on": "game_start",
+     "ref": "",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "hint",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Find Paper Embers to cool the flame gates. Dash and wall-jump to escape the fire."
+      },
+      {
+       "do": "set_music",
+       "ref": "tense",
+       "n": 0,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "ember_found",
+     "on": "item_collected",
+     "ref": "paper_ember",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "add_var",
+       "ref": "ember_count",
+       "n": 1,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Paper Ember found. One flame gate cools."
+      }
+     ],
+     "once": false
+    },
+    {
+     "id": "three_embers_open_the_stacks",
+     "on": "var_reached",
+     "ref": "ember_count",
+     "n": 3,
+     "if": [],
+     "do": [
+      {
+       "do": "open",
+       "ref": "sealed_door",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Three Paper Embers. The Sealed Stacks door is open."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "red_index_second_phase",
+     "on": "boss_phase",
+     "ref": "the_red_index",
+     "n": 2,
+     "if": [],
+     "do": [
+      {
+       "do": "set_music",
+       "ref": "frantic",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The Red Index burns hotter. Its rings come faster."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "red_index_scattered",
+     "on": "boss_defeated",
+     "ref": "the_red_index",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "open",
+       "ref": "escape_hatch",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "set_weather",
+       "ref": "rain",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The Red Index is scattered. Fly to the Escape Vent."
+      }
+     ],
+     "once": true
+    }
+   ],
+   "progression": {
+    "currency": "",
+    "xp": false,
+    "draft": []
+   },
+   "win": {
+    "kind": "quest",
+    "ref": "escape_the_library",
+    "n": 0
+   },
+   "lose": {
+    "death": "respawn",
+    "timeLimit": 0
+   }
+  },
+  "narrative": {
+   "dialogues": [
+    {
+     "id": "marrow_talk",
+     "npc": "marrow",
+     "starts": [
+      {
+       "node": "marrow_have_bookmark",
+       "if": [
+        {
+         "test": "has_item",
+         "ref": "brass_bookmark",
+         "op": "ge",
+         "n": 1
+        }
+       ]
+      },
+      {
+       "node": "marrow_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "marrow_first",
+       "who": "marrow",
+       "text": "Head on to the Smoke Shafts next. You need the Brass Bookmark to get through. It is past the flame jet here in the Ember Stacks. Dash the gaps and wall-jump up, feathers.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "marrow_have_bookmark",
+       "who": "marrow",
+       "text": "You have the Brass Bookmark, so the door to the Smoke Shafts opens. Climb the shafts and watch for glue under the ledges. Go on, feathers, I am right behind you.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "tallow_talk",
+     "npc": "tallow",
+     "starts": [
+      {
+       "node": "tallow_have_ember",
+       "if": [
+        {
+         "test": "has_item",
+         "ref": "paper_ember",
+         "op": "ge",
+         "n": 1
+        }
+       ]
+      },
+      {
+       "node": "tallow_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "tallow_first",
+       "who": "tallow",
+       "text": "Head on to the Ink Cellar next. You need the Paper Ember to get through. I smell one at Tallow Nest, up the shafts. Wall-jump and glide, paper-friend.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "tallow_have_ember",
+       "who": "tallow",
+       "text": "You carry a Paper Ember, so the Ink Cellar door will open. Cinder Moths drift in the shafts, so glide around them. Keep that ember close, paper-friend.",
+       "emote": "smug",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "nib_talk",
+     "npc": "nib",
+     "starts": [
+      {
+       "node": "nib_trade_done",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "nib_traded",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "nib_trade",
+       "if": [
+        {
+         "test": "has_item",
+         "ref": "soot_thread",
+         "op": "ge",
+         "n": 1
+        }
+       ]
+      },
+      {
+       "node": "nib_ask",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "escape_the_library",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "nib_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "nib_first",
+       "who": "nib",
+       "text": "Little page, the Sealed Stacks door wants 3 Paper Embers. Find 3 Paper Embers in the Ember Stacks, then bring them here. The Red Index is awake above us, so step softly.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "nib_ask",
+       "who": "nib",
+       "text": "Find 3 Paper Embers in the Ember Stacks and bring them to Nib Desk. I hide here from the Red Index, and it has not found this cellar yet.",
+       "emote": "thinking",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "nib_trade",
+       "who": "nib",
+       "text": "You carry Soot Thread. I will trade you the Wax Feather for it. The Wax Feather lets you jump twice in the air, and that reaches the high stashes.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [
+        {
+         "text": "Hand over the Soot Thread (Nib gives you the Wax Feather)",
+         "next": "nib_trade_done",
+         "if": [],
+         "do": [
+          {
+           "do": "take_item",
+           "ref": "soot_thread",
+           "n": 1,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "give_item",
+           "ref": "wax_feather",
+           "n": 1,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "set_flag",
+           "ref": "nib_traded",
+           "n": 0,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "advance_quest",
+           "ref": "nibs_wax_feather",
+           "n": 0,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "toast",
+           "ref": "",
+           "n": 0,
+           "at": "",
+           "text": "Nib takes the Soot Thread. You have the Wax Feather."
+          }
+         ]
+        },
+        {
+         "text": "Keep the Soot Thread for now (you leave with it)",
+         "next": "end",
+         "if": [],
+         "do": []
+        }
+       ]
+      },
+      {
+       "id": "nib_trade_done",
+       "who": "nib",
+       "text": "The Wax Feather is yours, little page. Jump twice in the air to reach the high stashes in the Ink Cellar. Now go quietly. The Red Index listens.",
+       "emote": "sad",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    }
+   ]
+  },
+  "encounters": {
+   "bosses": [
+    {
+     "boss": "the_red_index",
+     "intro": "I am the Red Index, keeper of the last page. You saved a few books. They still burn.",
+     "defeat": "My last page turns to ash. The vent is open. Go, before the rain finds you.",
+     "drops": [
+      {
+       "item": "inkdrop",
+       "chance": 1
+      }
+     ],
+     "phases": [
+      {
+       "untilHpPct": 66,
+       "bark": "Spikes glow before they burst. Dash past my charge!",
+       "attacks": [
+        {
+         "pattern": "spikes",
+         "power": 2,
+         "speed": 1,
+         "element": "fire",
+         "minion": ""
+        },
+        {
+         "pattern": "charge",
+         "power": 2,
+         "speed": 2,
+         "element": "fire",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 33,
+       "bark": "My rings leave moving gaps. Weave through, then wall-jump my sweeping beam!",
+       "attacks": [
+        {
+         "pattern": "ring",
+         "power": 2,
+         "speed": 2,
+         "element": "fire",
+         "minion": ""
+        },
+        {
+         "pattern": "laser_sweep",
+         "power": 2,
+         "speed": 3,
+         "element": "fire",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 0,
+       "bark": "The wall's gap slides sideways. Slip through it, then shelter from the falling pages!",
+       "attacks": [
+        {
+         "pattern": "wall",
+         "power": 3,
+         "speed": 3,
+         "element": "fire",
+         "minion": ""
+        },
+        {
+         "pattern": "rain",
+         "power": 3,
+         "speed": 3,
+         "element": "fire",
+         "minion": ""
+        },
+        {
+         "pattern": "enrage",
+         "power": 1,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "regions": [
+    {
+     "region": "ember_stacks",
+     "enemies": [
+      {
+       "enemy": "cinder_moth",
+       "weight": 3
+      },
+      {
+       "enemy": "margin_mite",
+       "weight": 2
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "smoke_shafts",
+     "enemies": [
+      {
+       "enemy": "glue_snare",
+       "weight": 3
+      },
+      {
+       "enemy": "cinder_moth",
+       "weight": 2
+      },
+      {
+       "enemy": "margin_mite",
+       "weight": 1
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "ink_cellar",
+     "enemies": [
+      {
+       "enemy": "wick_sentinel",
+       "weight": 2
+      },
+      {
+       "enemy": "glue_snare",
+       "weight": 2
+      },
+      {
+       "enemy": "margin_mite",
+       "weight": 2
+      },
+      {
+       "enemy": "cinder_moth",
+       "weight": 1
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "furnace_crown",
+     "enemies": [
+      {
+       "enemy": "page_hound",
+       "weight": 3
+      },
+      {
+       "enemy": "wick_sentinel",
+       "weight": 2
+      },
+      {
+       "enemy": "cinder_moth",
+       "weight": 1
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    }
+   ],
+   "behaviors": []
+  },
+  "tables": {
+   "goal": "Defeat the Red Index at the Furnace Crown, then reach the Escape Vent before the library burns down.",
+   "tagline": "Dash, wall-jump and glide out of a burning library as a paper bird.",
+   "synopsis": "You are Ashwing, a folded paper bird who woke when the library caught fire. Dash, wall-jump and glide through the Ember Stacks, the Smoke Shafts and the Ink Cellar, cooling flame gates with hidden Paper Embers. Defeat the Red Index at the Furnace Crown and reach the Escape Vent before the last page burns.",
+   "intro": [
+    "The library is on fire and the Red Index bars the way out. Defeat it at the Furnace Crown, then reach the Escape Vent.",
+    "Start in the Ember Stacks. Find the Brass Bookmark there to open the gate to the Smoke Shafts.",
+    "Hidden Paper Embers cool the flame gates. Each one you find opens a sealed page-door."
+   ],
+   "items": [
+    {
+     "id": "paper_ember",
+     "desc": "Cools one flame gate and opens a sealed page-door. The Furnace Crown door needs 3."
+    },
+    {
+     "id": "brass_bookmark",
+     "desc": "Opens the gate from the Ember Stacks to the Smoke Shafts. Marrow saw it near the Front Desk."
+    },
+    {
+     "id": "wax_feather",
+     "desc": "Grants double jump. Nib trades it for Soot Thread at the Nib Desk in the Ink Cellar."
+    },
+    {
+     "id": "inkdrop",
+     "desc": "Restores one heart. Drink it when the smoke and the Red Index have worn you down."
+    },
+    {
+     "id": "soot_thread",
+     "desc": "Quest item. Bring it to Nib at the Nib Desk in the Ink Cellar to get the Wax Feather."
+    }
+   ],
+   "winText": "You defeated the Red Index and slipped out of the Escape Vent into the rain. The library burns behind you, but the last catalogue is safe.",
+   "loseText": "The Red Index's pages closed over you. Dash through the gap right after its spikes land, and keep a wall nearby to jump from in the ring phase.",
+   "look": {
+    "treatment": "painted",
+    "uiTheme": "parchment",
+    "sfxKit": "crunchy",
+    "health": "hearts",
+    "music": {
+     "title": "tense",
+     "explore": "tense",
+     "combat": "frantic",
+     "boss": "epic"
+    }
+   },
+   "regions": [
+    {
+     "region": "ember_stacks",
+     "palette": "library_candle"
+    },
+    {
+     "region": "smoke_shafts",
+     "palette": "ember_dusk"
+    },
+    {
+     "region": "ink_cellar",
+     "palette": "deep_cave"
+    },
+    {
+     "region": "furnace_crown",
+     "palette": "lava_core"
+    }
+   ]
+  }
+ },
+ "slots": {
+  "resolved": 67,
+  "generated": 0
+ },
+ "seconds": 209.9,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.7,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13.3,
+   "stop": "completed",
+   "tokensIn": 5269,
+   "tokensOut": 1563,
+   "cachedIn": 5248,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0008,
+   "instructed": true
+  },
+  {
+   "label": "brief",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 65.1,
+   "stop": "completed",
+   "tokensIn": 11714,
+   "tokensOut": 10126,
+   "cachedIn": 8064,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0055,
+   "instructed": true
+  },
+  {
+   "label": "skeleton_people",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8,
+   "stop": "completed",
+   "tokensIn": 13045,
+   "tokensOut": 902,
+   "cachedIn": 12288,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0006,
+   "instructed": true
+  },
+  {
+   "label": "brief_extras",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.3,
+   "stop": "completed",
+   "tokensIn": 11668,
+   "tokensOut": 1254,
+   "cachedIn": 8064,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0011,
+   "instructed": true
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.6,
+   "stop": "completed",
+   "tokensIn": 13508,
+   "tokensOut": 1644,
+   "cachedIn": 12288,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0011,
+   "instructed": true
+  },
+  {
+   "label": "encounters",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13.7,
+   "stop": "completed",
+   "tokensIn": 7022,
+   "tokensOut": 1914,
+   "cachedIn": 3968,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0013,
+   "instructed": true
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 23.9,
+   "stop": "completed",
+   "tokensIn": 13165,
+   "tokensOut": 3398,
+   "cachedIn": 8960,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0022,
+   "instructed": true
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 37.7,
+   "stop": "completed",
+   "tokensIn": 13672,
+   "tokensOut": 5577,
+   "cachedIn": 12288,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.003,
+   "instructed": true
+  },
+  {
+   "label": "tables",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.8,
+   "stop": "completed",
+   "tokensIn": 9033,
+   "tokensOut": 1509,
+   "cachedIn": 256,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0016,
+   "instructed": true
+  },
+  {
+   "label": "rules",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.8,
+   "stop": "completed",
+   "tokensIn": 12432,
+   "tokensOut": 1543,
+   "cachedIn": 8576,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0012,
+   "instructed": true
+  },
+  {
+   "label": "asset_match",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 21,
+   "stop": "completed",
+   "tokensIn": 5573,
+   "tokensOut": 3535,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0023,
+   "instructed": true
+  },
+  {
+   "label": "narrative",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 32.5,
+   "stop": "completed",
+   "tokensIn": 9455,
+   "tokensOut": 5676,
+   "cachedIn": 256,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0038,
+   "instructed": true
+  },
+  {
+   "label": "narrative",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 19.8,
+   "stop": "completed",
+   "tokensIn": 9480,
+   "tokensOut": 3774,
+   "cachedIn": 8320,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0021,
+   "instructed": true
+  },
+  {
+   "label": "comprehension",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 1.6,
+   "stop": "completed",
+   "tokensIn": 521,
+   "tokensOut": 250,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0002,
+   "instructed": true
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.4,
+   "stop": "completed",
+   "tokensIn": 13098,
+   "tokensOut": 1625,
+   "cachedIn": 11648,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0011,
+   "instructed": true
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 15.9,
+   "stop": "completed",
+   "tokensIn": 13801,
+   "tokensOut": 2505,
+   "cachedIn": 5120,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0022,
+   "instructed": true
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "subq:subq-savant-1.4": {
+   "calls": 16,
+   "tokensIn": 162456,
+   "tokensOut": 46795,
+   "cachedIn": 105344,
+   "cacheWrite": 0,
+   "usd": 0.0301,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "Model preset \"savant\": every text stage ran on subq:subq-savant-1.4; images, moderation and screenshot checks stay on the usual models.",
+  "Model preset \"savant\": every text stage ran on subq:subq-savant-1.4; images, moderation and screenshot checks stay on the usual models.",
+  "subq:subq-savant-1.4: narrative reply did not match the \"narrative\" schema (1 problems: $.dialogues[2].nodes[3].do: missing); asked again with them listed",
+  "comprehension: pass",
+  "verification: passed after simplified repair (11 full runs, seeds 9153/24991/48748/135857/135857, ladder trim > open > layouts)"
+ ],
+ "usd": 0.0302,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 13303,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 13304,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 78385,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 78387,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 87656,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 116062,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 116062,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 116062,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 168422,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 168422,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 170028,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 170086,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 173414,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+1, counts)"
+  },
+  {
+   "t": 175132,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (simplify)"
+  },
+  {
+   "t": 176570,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+2)"
+  },
+  {
+   "t": 178093,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+3)"
+  },
+  {
+   "t": 179606,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Reworking what the playtest found"
+  },
+  {
+   "t": 196998,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Leaving out optional extras"
+  },
+  {
+   "t": 199419,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Opening locked ways"
+  },
+  {
+   "t": 206503,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Simplifying the levels"
+  },
+  {
+   "t": 209815,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 209927,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 209927,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 209927,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}

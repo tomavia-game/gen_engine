@@ -15,6 +15,8 @@ import { playtestsAvailable } from "../adapters/verify";
 import { characterBriefing, openingFacts } from "../text/briefing";
 import { budgetOf } from "../util/budget";
 import { storyForDialogue } from "../prompts/story";
+import { elementsOn } from "../elements/switch";
+import { encountersElements } from "../elements/prompt";
 
 export interface Fill {
   narrative: NarrativeOut | null;
@@ -47,10 +49,12 @@ export function startEarlyFill(run: Run, brief: BriefOut, plan: string): { encou
   const b = JSON.stringify(brief);
   const view = run.axes.view;
   const open = !!run.open;
+  // Gameplay elements (docs/ELEMENTS.md): a shortlist in the context part; nothing at all when off.
+  const elements = elementsOn(run.host.env) ? encountersElements(run.axes, brief) : "";
   return {
     encounters: optional(run, "encounters", () =>
       run.models.json<EncountersOut>({
-        role: "mid", label: "encounters", system: encountersSystem(view, open), user: encountersUser(b, plan),
+        role: "mid", label: "encounters", system: encountersSystem(view, open), ...(elements ? { context: elements } : {}), user: encountersUser(b, plan),
         schema: encountersSchema(open).json, schemaName: "encounters", effort: "low", maxTokens: 12000, timeoutMs: fillTimeout(run),
       }),
     ),
@@ -86,7 +90,7 @@ export async function stageNarrative(run: Run, brief: BriefOut, preview: GameSpe
   return optional(run, "narrative", () =>
     run.models.json<NarrativeOut>({
       role: "mid", label: "narrative", system: narrativeSystem(run.axes.view, !!run.open), user: narrativeUser(JSON.stringify(brief), digest(preview), characterBriefing(preview)),
-      schema: narrativeSchema().json, schemaName: "narrative", effort: "low", maxTokens: 20000, timeoutMs: Math.min(fillTimeout(run), NARRATIVE_CAP_MS),
+      schema: narrativeSchema().json, schemaName: "narrative", effort: "low", maxTokens: 20000, timeoutMs: Math.min(fillTimeout(run), NARRATIVE_CAP_MS * run.deadline.callScale),
     }),
   );
 }
@@ -120,7 +124,7 @@ async function openNarrative(run: Run, brief: BriefOut, preview: GameSpec): Prom
     return optional(run, label, () =>
       run.models.json<NarrativeOut>({
         role: "mid", label, system: narrativeSystem(run.axes.view, true), user: [narrativeUser(JSON.stringify(brief), digest(preview), mine), story, only].filter(Boolean).join("\n\n"),
-        schema: narrativeSchema(true).json, schemaName: "narrative", effort: "low", maxTokens: 24000, timeoutMs: Math.min(fillTimeout(run), budgetOf(run).narrativeMs),
+        schema: narrativeSchema(true).json, schemaName: "narrative", effort: "low", maxTokens: 24000, timeoutMs: Math.min(fillTimeout(run), budgetOf(run).narrativeMs * run.deadline.callScale),
       }),
     ).then((out) => (out && groups.length > 1 ? keepOwn(out, ids) : out));
   }));

@@ -2,7 +2,10 @@
  * Run the whole pipeline for one prompt with a local host.
  *
  *   NODE_USE_ENV_PROXY=1 pnpm --filter @gen/pipeline gen "a game about being a lighthouse keeper's cat"
- *     [--no-images] [--out DIR] [--seed N] [--answer question=option ...] [--deadline MS] [--mature] [--open] [--static]
+ *     [--no-images] [--out DIR] [--seed N] [--answer question=option ...] [--deadline MS] [--mature] [--open] [--static] [--savant]
+ *
+ * --savant runs every text stage on SubQ Savant (MODEL_PRESET=savant), as the site's
+ * switch does.
  *
  * --mature stands for the creator ticking the 18+ box: it takes effect only when
  * intake found mature themes, as on the server.
@@ -24,7 +27,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, "../../..");
 
 function parseArgs(argv: string[]) {
-  const out = { prompt: "", noImages: false, outDir: "", seed: 0, answers: {} as Record<string, string>, deadline: 0, mature: false, staticOnly: false, open: false };
+  const out = { prompt: "", noImages: false, outDir: "", seed: 0, answers: {} as Record<string, string>, deadline: 0, mature: false, staticOnly: false, open: false, savant: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]!;
     if (a === "--no-images") out.noImages = true;
@@ -33,6 +36,7 @@ function parseArgs(argv: string[]) {
     else if (a === "--static") out.staticOnly = true;
     // Generate open worlds before the engine enables them (PIPELINE_OPEN_WORLD=1).
     else if (a === "--open") out.open = true;
+    else if (a === "--savant") out.savant = true;
     else if (a === "--out") out.outDir = argv[++i]!;
     else if (a === "--seed") out.seed = Number(argv[++i]);
     else if (a === "--deadline") out.deadline = Number(argv[++i]);
@@ -47,7 +51,7 @@ function parseArgs(argv: string[]) {
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (!args.prompt) {
-    console.error('usage: gen.ts "<prompt>" [--no-images] [--out DIR] [--seed N] [--answer q=opt] [--mature] [--open] [--static]');
+    console.error('usage: gen.ts "<prompt>" [--no-images] [--out DIR] [--seed N] [--answer q=opt] [--mature] [--open] [--static] [--savant]');
     process.exit(2);
   }
   const outDir = path.resolve(args.outDir || path.join(repo, "packages/pipeline/out", slug(args.prompt).slice(0, 40)));
@@ -58,6 +62,7 @@ async function main() {
   if (args.noImages) env.PIPELINE_NO_IMAGES = "1";
   if (args.deadline) env.PIPELINE_DEADLINE_MS = String(args.deadline);
   if (args.open) env.PIPELINE_OPEN_WORLD = "1";
+  if (args.savant) env.MODEL_PRESET = "savant";
 
   const host: PipelineHost = {
     env,

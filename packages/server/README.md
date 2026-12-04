@@ -12,6 +12,7 @@ The HTTP API, the job runner and storage. `handleApi(request)` is a framework-ag
 |---|---|
 | `handler.ts` | Routes: `GET /api/health`, `POST /api/jobs`, `GET /api/jobs/:id`, `POST /api/jobs/:id/start` (alias `/answers`), `POST /api/jobs/:id/approve`, `POST /api/jobs/:id/shots`, `GET /api/games`, `GET /api/games/:id`, `POST /api/games/:id/publish`, and `GET /api/files/<key>` with local storage |
 | `config.ts` | Every setting, read from the environment once |
+| `models.ts` | The job's model choice: which choice a new job really gets, and the `PipelineHost.env` for it |
 | `guards.ts` | Access code, daily spend cap, per-IP daily limit |
 | `mature.ts` | Mature themes on jobs: stored unconfirmed at intake, confirmed (with the time) at start only when themes exist |
 | `jobs/host.ts` | `JobHost`, the `PipelineHost` for one job: progress, cost, per-game assets, screenshot hand-off |
@@ -32,6 +33,12 @@ The design sheet (docs/FLESHOUT.md, O1) is the job's `questions`, written by int
 
 With `review: true` the worker runs `runPlan` (phase `plan`), stores `job.plan` and the opaque plan state, and the job waits in status `review`. `POST /api/jobs/:id/approve` needs the edit token returned by start. Without `changes` it builds the plan (`PipelineInput.plan = { state }`). With `changes` (at most `PLAN_LIMITS.changesChars`, checked with `checkNotes` like the note, at most `PLAN_LIMITS.rounds` revisions, then `409`) the worker revises the plan and the job comes back to `review` with `planRound` one higher. A change the plan phase refuses, or a revision that fails, keeps the plan shown and sets `planNote`; it does not use up a round. If the very first plan cannot be written, the game is built without one. A job in `review` is never reported stale. The spend cap applies to start and approve; the fake pipeline has stand-ins for both (`fakeRunPlan`, `fakeCheckNotes`: "refuse" in a note or change is refused by the check, "veto" in a change by the plan phase).
 
+## Model choice
+
+`CreateJobRequest.model` picks the text models of a game (`MODEL_CHOICES` in `@gen/spec`: `default` or `savant`, SubQ Savant). The server offers `savant` only when it holds a SubQ key (`SUBQ_API_KEY` non-empty, read once into `config.models`), and then `GET /api/health` reports `models: ["savant"]`; without a key the field is absent.
+
+`POST /api/jobs` validates `model`: absent or `null` is the default, anything that is not one of `MODEL_CHOICES` is a `400`. A known choice the server does not offer is ignored and the job runs on the default. `job.model` is stored, and returned on every read, only when the job really runs on Savant; `"default"` is never stored. The choice is fixed at creation: `jobEnv` in `models.ts` derives each phase's `PipelineHost.env` from the stored job, adding `MODEL_PRESET: "savant"` for a Savant job and passing the server's environment unchanged for any other. Intake, the note and change-request checks (`intakeHost`), and the plan and build (`JobHost`, also in the worker Lambda, which loads the job from storage) all use it. Savant jobs count against the per-IP limit and the daily spend cap like any other. The fixture pipeline shows the preset it was given (`(preset savant)` in the intake summary, the plan's stage note and the build's reveal note), so the web flow can be walked without model calls (`PIPELINE=fake SUBQ_API_KEY=x`).
+
 ## Configuration
 
 | Variable | Default | Meaning |
@@ -48,6 +55,7 @@ With `review: true` the worker runs `runPlan` (phase `plan`), stores `job.plan` 
 | `DATA_DIR`, `LIBRARY_DIR`, `PUBLIC_BASE_URL`, `PORT` | `.data/`, `library/`, `http://localhost:<PORT>`, 3000 | Local storage |
 | `AWS_REGION`, `TABLE_NAME`, `BUCKET_NAME`, `CDN_BASE`, `WORKER_FUNCTION_NAME` | `us-east-2` | AWS storage and launcher (set by the stack) |
 | `FAKE_PIPELINE_STEP_MS` | | Step delay of the fixture pipeline |
+| `SUBQ_API_KEY` | unset | When set and not blank, the server offers the `savant` model choice (see below). Under the build workspace's proxy the placeholder `proxy-injected` is enough; the same rule holds with `PIPELINE=fake` |
 
 The whole environment is also passed to the pipeline as `PipelineHost.env` (model ids, keys, caps; see [docs/PIPELINE.md](../../docs/PIPELINE.md)).
 

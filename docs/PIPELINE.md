@@ -60,6 +60,10 @@ The pipeline reads its configuration from `host.env`. On AWS these are Lambda en
 | `OPENAI_API_KEY` | none | Moderation, images and the stand-in text models. |
 | `MODEL_SMALL`, `MODEL_MID`, `MODEL_TOP` | `anthropic:claude-haiku-5-5`, `anthropic:claude-sonnet-5-5`, `anthropic:claude-opus-5-5` | `"<provider>:<model id>"` per role. |
 | (stand-ins) | `openai:gpt-6-luna`, `openai:gpt-6.2-sol`, `openai:gpt-6.2-astra` | Used per tier when no Claude credential is present. |
+| `MODEL_PRESET` | unset | `savant` puts all three text roles on SubQ Savant whatever `MODEL_*` say; screenshot checks stay on each tier's usual model, moderation and images on OpenAI. A job's `model: "savant"` (`ModelChoice` in `@gen/spec`) sets it; `gen.ts --savant` too. |
+| `MODEL_SAVANT` | `subq:subq-savant-1.4` | The model the preset uses (`subq:subq-savant-latest` also exists). |
+| `SUBQ_API_KEY` | none | SubQ's key. In the build workspace the proxy injects it into requests to `api.subq.ai` and the client sends the placeholder `proxy-injected`. |
+| `SUBQ_BASE_URL` | `https://api.subq.ai/v1` | SubQ's OpenAI-compatible endpoint. |
 | `MODEL_IMAGE`, `MODEL_IMAGE_FAST` | `gpt-image-2.6-sunburst`, `gpt-image-2.6-flare` | Image models. |
 | `MAX_IMAGES_PER_GAME` | 4 in code, 6 on the stack | Image cap per game (title card included), clamped to 0..12. |
 | `MAX_USD_PER_GAME` | 1.5 in code, 4 on the stack | No new image is started if the game's metered spend plus $0.06 would exceed this. It does not stop text stages. |
@@ -69,6 +73,15 @@ The pipeline reads its configuration from `host.env`. On AWS these are Lambda en
 | `PIPELINE_MAX_TOKENS` | unset | Test hook: `"narrative:300,tables:200"` caps a stage's output tokens to exercise truncation handling. |
 
 The server adds its own guards before the pipeline runs: a per-IP daily job limit and a global daily spend cap (see [OPERATIONS.md](OPERATIONS.md)).
+
+**Provider specifics.** Claude runs through the Messages API with streaming, adaptive thinking at the stage's effort, strict `output_config.format` and server-side refusal fallbacks (`providers/anthropic.ts`). OpenAI runs through the Responses API with strict `json_schema`; a schema strict mode rejects steps down to enums as strings, then to instructed JSON (`providers/router.ts`). **SubQ** speaks the Responses API, so it is the OpenAI client on SubQ's base URL (`providers/subq.ts`), with a provider profile, `SUBQ_PROFILE`, that is the only place Savant differs from the default path:
+
+- *Effort.* Thinking cannot be turned off (`effort: "none"` is a 400) and does not shorten with lower effort: every call thinks for 2,000 to 10,000 tokens at 120 to 170 tokens a second. Each tier keeps the effort its stage asks for, with `high` lowered to `medium`.
+- *Output allowance.* Thinking tokens count as output, so a call gets its stage's `maxTokens` plus 12,000 (at most 48,000). A reply that reaches the allowance comes back with status `completed`, so the client treats a full allowance as cut off.
+- *JSON.* Savant is asked for instructed JSON (the schema in the user turn), never strict `json_schema`: strict decoding sometimes padded a reply with whitespace until the allowance ran out, and SubQ accepts schemas strict mode would reject, so it guarantees nothing either. Every reply is validated (`validate` in `schema/builder.ts`); one that does not match is asked for once more with the problems listed (only while the deadline allows a retry; otherwise, or when the second reply fails or is worse, the first reply stands and compile repairs it), and the cost notes say so.
+- *Concurrency.* The SubQ account allows about seven requests open at once per model and answers the eighth with an immediate 429 ("Concurrent requests limit exceeded"). A job keeps at most six Savant calls open and queues the rest (`Semaphore` in `providers/limit.ts`); that 429, which then means other jobs on the same account, waits 2, 4, 8 and 16 s (while the deadline allows retries) before the ordinary single retry. Two Savant jobs at once on one account will queue on each other.
+- *Errors.* An empty, cut-off or non-JSON reply gets the model layer's one retry (`retryable` on the error, `util/retry.ts`); 429 and 5xx get it as for every provider, after `retry-after` when SubQ sends one. A short plain-text reply that declines is a `RefusalError`, never retried. A timed-out call is not retried (as for OpenAI). Inline images are a 400, which is why screenshot checks never go to SubQ.
+- *Time.* Through one seam: `timeProfile(env)` in `providers/router.ts` gives the run's pace, and `Deadline`'s `callScale` (`util/clock.ts`) multiplies every call cap (`callTimeout`, and the narrative's two fixed caps). Savant doubles the caps and stretches the overall deadline by 1.8 (regional 306 s, open worlds 648 s; with the ladder's 90 s of grace and a late content review an open world ends by about 800 s, inside the worker Lambda's 900 s). Intake's call cap doubles to 24 s inside its unchanged 40 s, because intake answers within the API's 30 s request.
 
 ## Open worlds
 
@@ -171,7 +184,7 @@ The ladder's record (`debug.repair.ladder`: path, one line per full run, steps, 
 
 ## The deadline
 
-`Deadline` (`util/clock.ts`) tracks the overall budget: 170 s for regional games and 360 s for open worlds. Every per-call cap, the verification reserve, the repair and ladder budgets and the review floor live in `util/budget.ts` (`REGIONAL_BUDGET`, `OPEN_BUDGET`, `budgetOf(run)`); an open world keeps 120 s for verification, gives the ladder 90 s of grace and 12 attempts, and `@gen/verify` plays it within `OPEN_BUDGET_MS` (110 s) with the caps in `OPEN_CAPS` (`dynamic/open/playtest.ts`). The worker Lambda has 900 s, `STALE_JOB_MS` is 17 minutes and `MaxUsdPerGame` is 4. Every model call gets a timeout derived from what is left; the provider-level single retry is allowed only with at least 25 s left; required stages get one more attempt only with 120 s (brief) or 80 s (skeleton) left, except that a top-model brief that fails or passes 65 s (it gets no provider retry) is written by the `mid` model if 70 s remain. When behind, optional work is skipped rather than overrunning: the second repair round, custom sprites, playtests and balance, and the visual check (which needs 25 s left and waits at most 45 s for screenshots). Skips are recorded as `pipeline.note` issues in the report.
+`Deadline` (`util/clock.ts`) tracks the overall budget: 170 s for regional games and 360 s for open worlds (both times 1.8, and every call cap times 2, when the text models are SubQ Savant; see "Provider specifics" above). Every per-call cap, the verification reserve, the repair and ladder budgets and the review floor live in `util/budget.ts` (`REGIONAL_BUDGET`, `OPEN_BUDGET`, `budgetOf(run)`); an open world keeps 120 s for verification, gives the ladder 90 s of grace and 12 attempts, and `@gen/verify` plays it within `OPEN_BUDGET_MS` (110 s) with the caps in `OPEN_CAPS` (`dynamic/open/playtest.ts`). The worker Lambda has 900 s, `STALE_JOB_MS` is 17 minutes and `MaxUsdPerGame` is 4. Every model call gets a timeout derived from what is left; the provider-level single retry is allowed only with at least 25 s left; required stages get one more attempt only with 120 s (brief) or 80 s (skeleton) left, except that a top-model brief that fails or passes 65 s (it gets no provider retry) is written by the `mid` model if 70 s remain. When behind, optional work is skipped rather than overrunning: the second repair round, custom sprites, playtests and balance, and the visual check (which needs 25 s left and waits at most 45 s for screenshots). Skips are recorded as `pipeline.note` issues in the report.
 
 ## Cost accounting
 
@@ -200,8 +213,10 @@ These runs predate two parts of the live path: they ran before the bot playtest,
 
 ```bash
 pnpm --filter @gen/pipeline gen "a heist where a raccoon sneaks into a mansion" --no-images
-#   options: --out DIR  --seed N  --answer <question id>=<option id>  --deadline MS  --mature
+#   options: --out DIR  --seed N  --answer <question id>=<option id>  --deadline MS  --mature  --savant
 ```
+
+`--savant` runs every text stage on SubQ Savant (`MODEL_PRESET=savant`). For a batch on Savant, put `@env MODEL_PRESET=savant` at the top of a smoke request file and run `NODE_USE_ENV_PROXY=1 pnpm --filter @gen/pipeline exec tsx scripts/smoke.ts <request file> <results dir> 1` (the Savant results are in `smoke-results/savant-a/`).
 
 `--mature` stands for the creator ticking the 18+ box; it takes effect only when intake finds mature themes.
 
@@ -223,3 +238,12 @@ Other scripts in `packages/pipeline/scripts/` (run with `pnpm --filter @gen/pipe
 6. Read a game's text as a first-time player: dump it with `scripts/text-dump.ts` and check that every conversation gives the player something to act on.
 7. Run a smoke batch with the same prompts before and after the change, and compare `smoke-results/` (time, cost, repair rounds, verify warnings, checklist score). Include at least one side-view and one top-view prompt, one with images, and one that should be refused.
 8. Read a generated game, not just the numbers: play the example bundle in the web app or the runtime harness.
+
+## Gameplay elements
+
+Elements are small pieces of gameplay written offline by SubQ Savant, proven by the engine and committed as data ([ELEMENTS.md](ELEMENTS.md)). One kind exists: behaviour elements, enemy behaviours no archetype covers (`BEHAVIOR_ELEMENTS` in `@gen/design`).
+
+- **Switch.** On with `PIPELINE_ELEMENTS=1`, or by default under `MODEL_PRESET=savant`; `PIPELINE_ELEMENTS=0` turns them off everywhere (`src/elements/switch.ts`). Off, every prompt, schema and compiled spec is byte-identical to the pipeline before elements (`src/elements/identity.test.ts`).
+- **Encounters.** When on, the encounters request gets a `context` part: one stable instruction and up to six elements that suit the game's view, enemy archetypes, genre and tags (`src/elements/prompt.ts`). The model uses one by writing a `behaviors` entry with the element's id, the enemy's id and empty `states`, at most two per game. The system prompt and the schema are unchanged.
+- **Compile.** With `Authoring.elements` set (by `build()` in `stages/repair.ts`), such an entry becomes the element's proven states on that enemy (`src/compile/elements.ts`): ids made unique per enemy, the minion placeholder filled from the game, and the entry dropped with a repair note when the id is unknown, the view or archetype was not proven, or no minion can be found.
+- **Generating more.** `scripts/elements.ts generate` (Savant, in batches, every candidate proven) and `scripts/elements.ts write` (dedupe, the reviewer's drops, the library and its ledger). Run by hand; never in tests or at request time.

@@ -1,7 +1,7 @@
 import type { JsonSchema } from "../schema/builder";
 
 export type Role = "small" | "mid" | "top";
-export type ProviderId = "anthropic" | "openai";
+export type ProviderId = "anthropic" | "openai" | "subq";
 export type Effort = "low" | "medium" | "high";
 
 export interface ModelRef {

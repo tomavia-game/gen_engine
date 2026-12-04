@@ -31,6 +31,9 @@
 .source q {
   color: var(--sepia-700);
 }
+.modelTag {
+  margin-top: 12px;
+}
 .change {
   color: var(--seal-600);
   font-weight: 600;

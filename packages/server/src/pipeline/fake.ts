@@ -110,7 +110,7 @@ function fakeSheet(prompt: string): OnboardingQuestion[] {
   ];
 }
 
-export const fakeRunIntake: RunIntake = async (prompt) => {
+export const fakeRunIntake: RunIntake = async (prompt, host) => {
   if (/\brefuse\b/i.test(prompt)) {
     return { ok: false, refusal: "That idea is not something we can make. Try a different one.", summary: "", questions: [], state: null, cost: cost(0.0005) };
   }
@@ -118,12 +118,22 @@ export const fakeRunIntake: RunIntake = async (prompt) => {
   const out: IntakeOutput = {
     ok: true,
     ...(mature.length ? { mature } : {}),
-    summary: `A short adventure about ${prompt.trim().slice(0, 80)}`,
+    summary: `A short adventure about ${prompt.trim().slice(0, 80)}${presetNote(host.env)}`,
     questions: fakeSheet(prompt),
     state: { fake: true, ...(mature.length ? { mature } : {}) },
     cost: cost(0.001),
   };
   return out;
+};
+
+/**
+ * The model preset the host handed this phase (PipelineHost.env.MODEL_PRESET), or undefined.
+ * The fake shows it in its stage notes so the choice can be seen without model calls.
+ */
+export const fakePresetOf = (env: Record<string, string | undefined>): string | undefined => env.MODEL_PRESET?.trim() || undefined;
+const presetNote = (env: Record<string, string | undefined>) => {
+  const p = fakePresetOf(env);
+  return p ? ` (preset ${p})` : "";
 };
 
 const themesIn = (text: string): MatureTheme[] => FAKE_THEMES.filter(([, re]) => re.test(text)).map(([t]) => t);
@@ -177,7 +187,7 @@ export const fakeRunPlan: RunPlan = async (input, host) => {
     return { ok: false, refusal: "We can't change the game that way. Try a different change.", plan: earlier, state: input.plan?.state ?? { plan: earlier }, cost: cost(0.003) };
   }
   const plan = fakePlan(input);
-  await host.progress({ stage: "brief", status: "done", pct: 15, note: "Plan ready", reveal: { title: plan.title }, cost: cost(0.01) });
+  await host.progress({ stage: "brief", status: "done", pct: 15, note: `Plan ready${presetNote(host.env)}`, reveal: { title: plan.title }, cost: cost(0.01) });
   return { ok: true, plan, state: { fake: "plan", plan, changes }, cost: cost(0.01) };
 };
 
@@ -193,7 +203,7 @@ export const fakeRunPipeline: RunPipeline = async (input, host) => {
 
   let usd = 0;
   const stages: { id: StageId; pct: number; reveal?: Parameters<typeof host.progress>[0]["reveal"] }[] = [
-    { id: "brief", pct: 20, reveal: { title: spec.meta.title, tagline: spec.meta.tagline, notes: ["Fake pipeline: fixture game."] } },
+    { id: "brief", pct: 20, reveal: { title: spec.meta.title, tagline: spec.meta.tagline, notes: [`Fake pipeline: fixture game${presetNote(host.env)}.`] } },
     { id: "skeleton", pct: 40, reveal: { regions: spec.regions.map((r) => r.name) } },
     { id: "fill", pct: 60 },
     { id: "assets", pct: 75 },

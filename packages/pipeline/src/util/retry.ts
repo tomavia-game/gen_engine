@@ -44,6 +44,8 @@ export function statusOf(err: unknown): number | undefined {
 export function isRetryable(err: unknown): boolean {
   if (err instanceof RefusalError || err instanceof SchemaRejectedError) return false;
   if (err instanceof TimeoutError) return true;
+  // A provider marks a reply it could not use (cut off, not JSON) when another try is worth it (providers/subq.ts).
+  if ((err as { retryable?: unknown })?.retryable === true) return true;
   const s = statusOf(err);
   if (s !== undefined) return s === 408 || s === 409 || s === 429 || s >= 500;
   const name = (err as Error)?.name ?? "";

@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Job, Reveal } from "@gen/spec";
+import { jobModel } from "../../lib/models";
 import { displayPct, headline, newReveals, timing } from "../../lib/progress";
+import { ModelTag } from "../ModelTag";
 import { Dial } from "./Dial";
 import { StageLedger } from "./StageLedger";
 import { TitleCardFrame } from "./TitleCardFrame";
@@ -75,6 +77,7 @@ export function Progress({ job, reveal, startedAt, pollError }: { job: Job; reve
         <p className={styles.tagline} key={reveal.tagline ?? job.summary}>
           {reveal.tagline ?? job.summary ?? job.prompt}
         </p>
+        <ModelTag model={jobModel(job)} tone="ink" />
       </header>
 
       <div className={styles.stage}>

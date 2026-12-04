@@ -16,7 +16,7 @@ import { AssetJob } from "./assets/resolve";
 import { compile } from "./compile/compile";
 import { decompile } from "./compile/decompile";
 import { CostMeter } from "./providers/cost";
-import { createModels } from "./providers/router";
+import { createModels, timeProfile } from "./providers/router";
 import type { Models } from "./providers/types";
 import { idPlan, stageBrief, stageBriefExtras, stageSkeleton } from "./stages/design";
 import { openFamilyOf, openWorldsEnabled, regionalFallback, stageBriefOpen, stageOpenParts } from "./stages/open";
@@ -122,7 +122,9 @@ export async function prepareRun(input: PipelineInput, host: PipelineHost, deps:
   }
   if (family) axes = { ...axes, view: "top" };
   const budget = budgetOf(family ? { open: family } : {});
-  const deadline = new Deadline(clock, deps.deadlineMs ?? (Number(host.env.PIPELINE_DEADLINE_MS) || budget.deadlineMs));
+  // A slower text model's profile stretches the budget's deadline and every call cap (providers/subq.ts); 1 and 1 otherwise.
+  const pace = timeProfile(host.env);
+  const deadline = new Deadline(clock, deps.deadlineMs ?? (Number(host.env.PIPELINE_DEADLINE_MS) || Math.round(budget.deadlineMs * pace.deadlineScale)), pace.callScale);
   const baseModels = deps.models ?? createModels({ env: host.env, meter, clock, canRetry: () => deadline.has(25_000), log });
   // Mature content (M1, prompts/mature.ts): the one hook that adds the confirmed-18+ or tone-down block to every writing stage.
   const policy = policyFor(input, state);

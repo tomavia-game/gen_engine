@@ -89,6 +89,16 @@ NODE_USE_ENV_PROXY=1 pnpm --filter @gen/pipeline gen "a lighthouse keeper's cat 
 
 Output goes to `packages/pipeline/out/<slug>/` (bundle, report, per-call cost and timings).
 
+### SubQ Savant, a second set of text models
+
+With `SUBQ_API_KEY` set the site shows a switch, "Write it with SubQ Savant", and a job made with it runs every text stage on SubQ's `subq-savant-1.4`, a small low-cost model (images and moderation stay on OpenAI). Measured on 2026-12-03: a game costs $0.03 to $0.09 of text and takes two to five times as long; see [docs/STATUS.md](docs/STATUS.md) for the runs and what is weak. From the command line:
+
+```bash
+NODE_USE_ENV_PROXY=1 pnpm --filter @gen/pipeline gen "a top-down dungeon crawler about a knight clearing a haunted crypt" --savant --no-images
+```
+
+Savant jobs also draw on a library of enemy behaviours that Savant wrote and the engine proved ([docs/ELEMENTS.md](docs/ELEMENTS.md)).
+
 ### Run just the API
 
 ```bash

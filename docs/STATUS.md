@@ -132,7 +132,42 @@ Test spend of the round: about $50 of the $100 allowed (six smoke runs with Clau
 - **Saves** are per browser; there are no accounts.
 - **Dialogue falls back to one template line per character** when the narrative call fails; the call is now cut at 50 seconds so its retry fits, but the fallback itself is plain.
 
+## Gameplay elements (2026-12-03; design in docs/ELEMENTS.md)
+
+A library of enemy behaviours written by SubQ Savant, proven in the sim and reviewed by hand, offered to the encounters stage when elements are on (`PIPELINE_ELEMENTS=1`, or by default under `MODEL_PRESET=savant`; `PIPELINE_ELEMENTS=0` turns them off and leaves every request and spec byte-identical, which `identity.test.ts` proves).
+
+- **Ledger** (`packages/design/src/elements/behaviors.ledger.json`, runs r1 to r3): 48 asked, 37 returned (two batches came back as invalid JSON, one candidate malformed), 35 structurally valid, 33 passed the sim proof (the two rejected were unkillable: the bot killed them in none of three seeds), 33 kept after dedupe, **16 kept after review**, 0 hand-edited. Savant cost $0.074 for the kept runs (plus $0.005 on a trial run excluded because it predated the rule against `say` in loops). The review dropped near-duplicates of each other or of plain archetypes, and elements that read light in ways the proof barely reached.
+- **Does Savant pick them?** With the first wording of the instruction, the first whole game (`gen --savant`) used none. With the instruction saying plainly that it replaces the advice to leave behaviours empty, the encounters stage replayed with `elements.ts pick` picked two library elements in 11 of 12 answers (one stored game and the two regional fixture briefs, twice each, two runs), always by exact id with empty states and always on an enemy whose archetype the element lists; compile dropped none. Of those 12 games, 10 verified with playtests and 2 (the first run, whose answers were not saved) failed with one error each; the same element picks on the same game verified in other answers and in a deterministic recheck, so the cause was likely elsewhere in that answer, but it was not recorded. A second whole game (`out/savant/g2`, a crypt crawler) used `final_fuse` and `overreach_warden`; the pipeline shipped it on static checks because playtests were skipped for time, and a full verify later found a softlock on a jump to a chest that is the same with the behaviours removed (a level geometry problem, not the elements).
+- **In a whole game on the merged code** (2026-12-03, `gen --savant`, a top-down crypt crawler, 267 s, $0.037, all three regions, won by the bot): Savant gave two enemies library behaviours by exact id (`lantern_stalker` on an ambusher, `peeking_guard` on a shielded knight). The first run of the ladder cut them, because its trim step cut every custom behaviour; the game's real fault was a locked way the bot could not get through. The trim step now keeps proven library behaviours when elements are on and a new `plain` step cuts them one step later if the game still fails (`trimFixKeeping`, `plainFix` in `stages/fixes.ts`). Replayed through that ladder, the same authored game passes with both behaviours kept and both playtests won.
+- **Weak spots:** the two whole games the elements work itself ran (`out/savant/g1`, `g2`) were made before the Savant provider profile existed, so they were slow to no purpose, fell back to defaults for several stages and skipped playtests; treat the crypt run above and `smoke-results/savant-a` as the measure of whole games. Only one kind (behaviours) exists. The proof arena is a flat fixture level: it shows an element is fair and beatable, not that it suits every layout. One summary is slightly off (`final_fuse` says its sparks speed up; they are steady) and was left as the model wrote it.
+
 ## Weak, broken or unverified
+
+### SubQ Savant (measured 2026-12-03)
+
+`MODEL_PRESET=savant` runs every text stage on SubQ's `subq-savant-1.4` (docs/PIPELINE.md, "Provider specifics"). Six prompts, one at a time, images off, `packages/pipeline/smoke-results/savant-a/`:
+
+| Prompt | Kind | Finished | Seconds | Dollars | Degraded to code defaults | Verify | Missions kept |
+|---|---|---|---|---|---|---|---|
+| a game about being a lighthouse keeper's cat | top | yes | 264 | 0.040 | none | passed after code repairs (2 runs), all 4 regions, checklist 9/9 | |
+| a hard precision platformer about a paper bird escaping a burning library | side | yes | 210 | 0.030 | none | simplified (11 runs), all 4 regions, checklist 8/9 | |
+| a side-scrolling platformer about a fox who collects lanterns ... owl king | side | **no** | 307 | 0.038 | none | failed after the whole ladder (23 runs, `playtest.unreachable`) | |
+| a dungeon crawler where you are a goblin accountant | side (should be top) | yes | 270 | 0.041 | **intake** timed out at 24 s, so the prompt's words chose the axes | last resort, spine of 2 of 4 regions, checklist 4/9 | |
+| make a crime city open world | open city | yes | 630 | 0.088 | none | simplified (5 runs), 6 districts | 10 of 10 story missions and the finale (one stage simplified) |
+| a survival game in a haunted forest, open world | open survival | yes | 771 | 0.091 | asset matching (offline picks); text repair and static repair skipped as behind schedule | simplified (5 runs), 6 districts; comprehension check failed (first step, place) | 8 of 10 story missions and the finale |
+
+Five of six finished, for $0.03 to $0.09 a game (Claude: $0.30 to $1.60), in 210 to 310 s for a regional game (Claude: about 120 s) and 630 to 770 s for an open world (Claude: 105 to 190 s). All text, including intake, cost $0.58 across ten whole games during the work.
+
+Why the first run failed and what changed: Savant thinks for 2,000 to 10,000 tokens on every call whatever effort it is asked for, at 110 to 170 tokens a second, so the real brief took 45 to 95 s (strict schema, medium effort: 57 s and 60 s; low: 46 s, 76 s and 107 s; minimal: 45 s, 81 s, 94 s) against 65 s for the top attempt and 50 s for the mid one. Strict `json_schema` also padded one brief in ten with whitespace until the allowance ran out (107 s, no JSON), and SubQ reports such a reply as `completed`. Now (`SUBQ_PROFILE`): instructed JSON validated against the schema, the allowance plus 12,000 tokens, call caps doubled and the deadline times 1.8, at most six calls open at once (SubQ allows about seven per account and answers the next with a 429). The brief then finished first time in all ten whole games (35 to 100 s, median about 64 s).
+
+Weak on Savant:
+
+- **Slow.** The critical path is brief, story bible (open worlds: 90 to 180 s, 17,000 to 21,000 output tokens), skeleton and missions, narrative (50 to 160 s). Open worlds reach verification at 440 to 600 s, so the haunted forest skipped text repair and the static repair round, and its comprehension check failed. An open world can end at about 800 s with the ladder's grace, inside the worker Lambda's 900 s but with little room.
+- **Intake** takes 8 to 25 s and is capped at 24 s (it answers inside the API's 30 s request); about one call in ten misses, and the game is then made from the prompt's words (the goblin dungeon crawler became a side-view platformer). Lowering effort does not help (minimal: 13 to 23 s).
+- **Schema slips.** Replies usually match, but a dialogue node's `do`, a mission stage's `to` or `call` are often left out; five of the six games paid 20 to 50 s for one corrected reply. Asset matching sometimes times out at 60 s and falls back to offline picks (harmless).
+- **Mission text.** Savant's mission comprehension answers were poor (1 to 6 of 11 missions understood before repair in three open worlds), so text repair rewrites more; this may be the judge as much as the writer, since Savant plays both.
+- **Regional playability** matches what Claude games show on the same prompts: the paper bird and the fox platformer reach the simplified or last-resort rungs with Claude too (`reliability-a` to `-c`, `flesh-b`); the fox failure here is a layout the ladder could not make the bot finish.
+- Not measured: the plan-review path, mature prompts, games with images, two Savant jobs at once (they would queue on the account's concurrency limit).
 
 ### Regional games: generation reliability (fixed and merged on 2026-12-01; keep measuring)
 

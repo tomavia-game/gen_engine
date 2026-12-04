@@ -22,7 +22,7 @@ Prompt to verified game bundle. Model stages write flat authoring sections; code
 | `src/authoring/` | Authoring schemas, design axes and answer handling |
 | `src/compile/` | `compile`, `decompile`, defaults, id and reference repair, lock-and-key solver, pruning |
 | `src/assets/` | Offline resolver, model matching, title card and custom sprites |
-| `src/providers/` | Anthropic and OpenAI clients, router, prices, cost meter |
+| `src/providers/` | Anthropic, OpenAI and SubQ clients (`subq.ts` holds `SUBQ_PROFILE`, how Savant is called), router, prices, cost meter |
 | `src/testing/` | Fake models and a virtual clock for tests |
 | open worlds | `src/authoring/open.ts` (sections), `src/compile/open/` (compile, closure, decompile), `src/stages/open.ts` (stages and the enable switch), `src/stages/open-repair.ts` (repair mapping), `src/text/open.ts` (objective lines); see [docs/PIPELINE.md](../../docs/PIPELINE.md#open-worlds) |
 | `examples/` | Generated bundles (with Claude) and resolved fixture bundles |
@@ -34,6 +34,7 @@ Prompt to verified game bundle. Model stages write flat authoring sections; code
 pnpm --filter @gen/pipeline typecheck
 pnpm vitest run packages/pipeline            # offline: fake models on a virtual clock
 pnpm --filter @gen/pipeline gen "a raccoon heist in a mansion" --no-images   # one real generation, output in out/<slug>/
+pnpm --filter @gen/pipeline gen "a raccoon heist in a mansion" --no-images --savant   # the same with every text stage on SubQ Savant
 pnpm --filter @gen/pipeline gen "an open world crime city" --no-images --open --static   # an open world before the engine plays them, stopped after static checks
 pnpm --filter @gen/pipeline exec tsx scripts/smoke-report.ts smoke-results
 pnpm --filter @gen/pipeline skills                # regenerate src/skills/bundle.gen.ts after editing skills/*/SKILL.md
@@ -49,6 +50,7 @@ Stages, routing, environment variables, deadline, cost and measured numbers: [do
 - Model repair replies are merged into sections by id (`mergeSection`); a reply that leaves entries out keeps them.
 
 - Without `ANTHROPIC_API_KEY`, every text stage runs on OpenAI stand-in models (the build workspace has no Anthropic key). The Claude path is exercised by the `pipeline-smoke` workflow.
+- `MODEL_PRESET=savant` (or `--savant`) runs every text stage on SubQ Savant. Its differences (instructed JSON with validation, room for thinking in the output allowance, call caps doubled and the deadline stretched by 1.8) live only in `SUBQ_PROFILE` and `Deadline.callScale`; never add `if savant` to a stage. Results: `smoke-results/savant-a/`, summary in docs/STATUS.md.
 - The `gen` script sets `NODE_USE_ENV_PROXY=1`; other scripts that call providers need it set in this workspace.
 - Keep every authoring schema under about 60 nodes, or strict decoding rejects it and the call falls back to instructed JSON.
 - Never put numbers for balance in prompts or schemas; models write tiers.
