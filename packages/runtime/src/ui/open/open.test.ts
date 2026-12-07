@@ -14,7 +14,7 @@ import { activeMission, moneyText, raceText, rewardParts, stepText, timerText } 
 import { inventoryCells, recipeGroups, recipeRow } from "./crafting";
 import { clockText, handleOpenEvents, lastMoney, nightWarning, wantedAdvice } from "./status";
 import { OpenHud } from "./OpenHud";
-import { FailedCard, OfferCard } from "./MissionCards";
+import { AbandonMission, FailedCard, OfferCard } from "./MissionCards";
 import { PlayHud } from "../play/PlayHud";
 import { agoText } from "./Title";
 import { parseTokens, plainText } from "../tokens";
@@ -339,5 +339,21 @@ describe("open-world HUD markup", () => {
     for (const t of ["Mission failed", "The Witness", "Ines Larkspur was killed.", "Retry", "Abandon"]) expect(failed).toContain(t);
     const noRetry = state(city, { mode: "failed", open: openView({ failed: { quest: "x", title: "X", why: "Gone.", canRetry: false } }) });
     expect(render(ctx(city, noRetry), createElement(FailedCard, { active: true }))).not.toContain("Retry");
+  });
+
+  it("shows a timed mission's limit and what fails it before Accept (#6)", () => {
+    const offer = { quest: "m1_wheels", kind: "story" as const, title: "Hot Van", giver: "Rook", desc: "Steal the van.", first: "Steal the Courier Van at Pier Four.", reward: 50, currency: "chits", extras: [] };
+    const timed = state(city, { mode: "offer", open: openView({ offer: { ...offer, timeLimit: 45, timeText: "Timed: 45 seconds, from when you step outside.", fails: ["Do not wreck the Courier Van", "Do not get knocked out"] } }) });
+    const html = render(ctx(city, timed), createElement(OfferCard, { active: true }));
+    for (const t of ["Time", "Timed: 45 seconds, from when you step outside.", "Fails if", "Do not wreck the Courier Van. Do not get knocked out."]) expect(html).toContain(t);
+    const plain = render(ctx(city, state(city, { mode: "offer", open: openView({ offer }) })), createElement(OfferCard, { active: true }));
+    expect(plain).not.toContain("Timed");
+    expect(plain).not.toContain("Fails if");
+  });
+
+  it("offers Abandon for a running mission in What now? (#1)", () => {
+    const running = state(city, { mode: "playing", open: openView(), quests: [quest(city, "m1_wheels", { kind: "story" })] });
+    expect(render(ctx(city, running), createElement(AbandonMission, { onDone: () => {} }))).toContain("Abandon");
+    expect(render(ctx(city, state(city, { mode: "playing", open: openView() })), createElement(AbandonMission, { onDone: () => {} }))).toBe("");
   });
 });

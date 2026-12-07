@@ -14,6 +14,7 @@ import { ObjectivesSummary } from "./Summary";
 import { ControlsReference } from "./Pause";
 import { HelpGlyph } from "../HelpGlyph";
 import { TodoList } from "../open/flesh/ClarityHud";
+import { AbandonMission } from "../open/MissionCards";
 
 export function HelpPanel({ onClose }: { onClose(): void }): ReactElement {
   const { sound } = useHud();
@@ -42,6 +43,7 @@ export function HelpPanel({ onClose }: { onClose(): void }): ReactElement {
         <button type="button" className="gx-btn" data-gx-autofocus="" {...{ [NAV_ATTR]: "" }} onClick={close}>
           <Icon name="play" /> Back to the game
         </button>
+        <AbandonMission onDone={close} />
       </div>
     </div>
   );
