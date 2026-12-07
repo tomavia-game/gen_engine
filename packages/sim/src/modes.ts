@@ -13,6 +13,8 @@ import { advanceDialogue, chooseDialogue } from "./logic/dialogue";
 import { buyItem, closeShop } from "./logic/shop";
 import { openDraft, pickUpgrade } from "./logic/progression";
 import { unsealAll } from "./rooms";
+import type { HitOpts } from "./combat/damage";
+import { deathLine } from "./guide/death";
 
 const ANY = Button.Jump | Button.Attack | Button.Interact;
 const TRANSITION = 0.5;
@@ -92,7 +94,7 @@ export function handleModes(g: Game): void {
     case "dead":
       d.deadT += DT;
       if (g.spec.lose.death === "permadeath") {
-        if (d.deadT >= 1.5) endGame(g, "lost", g.spec.lose.text);
+        if (d.deadT >= 1.5) endGame(g, "lost", s.deathText || g.spec.lose.text);
       } else if (ui?.type === "respawn" || (d.deadT >= 1 && anyPress(g))) {
         consumePresses(g);
         respawn(g);
@@ -187,10 +189,12 @@ export function openSign(g: Game, name: string, text: string): void {
 
 /* -------------------------------------------------------- death, end */
 
-export function playerDie(g: Game): void {
+/** The player falls; `cause` is the hit that did it, for the death line (guide/death.ts). */
+export function playerDie(g: Game, cause: HitOpts | null = null): void {
   const p = g.player;
   if (!p.alive) return;
   const s = g.d.state;
+  s.deathText = deathLine(g, cause);
   p.alive = false;
   p.hp = 0;
   p.vx = p.vy = 0;
@@ -240,6 +244,7 @@ export function respawn(g: Game): void {
     }
   }
   s.mode = "playing";
+  delete s.deathText;
   s.music = g.spec.look.music.explore;
   g.emit({ t: "respawn", x: p.x, y: p.y });
   g.emit({ t: "ambience", lighting: s.lighting, weather: s.weather, music: s.music });

@@ -375,6 +375,12 @@ export interface SimState {
   guide: GuideView | null;
   /** Present only in open-world games (spec.open). */
   open?: OpenView;
+  /**
+   * While the player is down (mode "dead", and the "lost" screen after a permadeath fall): what
+   * knocked them down, where, and what to try next, written by the engine. The model's lose text
+   * only for a fall to the boss it names or in that boss's region. Absent otherwise.
+   */
+  deathText?: string;
 }
 
 /* --------------------------------------------------------- open world views */
