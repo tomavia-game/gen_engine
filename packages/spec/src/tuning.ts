@@ -380,6 +380,14 @@ export const WANTED = {
   spawnEvery: 1.2,
   /** Law members walking a beat around the player at zero stars (they witness crimes). */
   patrols: 2,
+  /**
+   * The level rises at most one star per crime and per `riseGap` seconds, so every star between is
+   * visited and shows its rank before the next. Heat beyond the next star waits, and raises the level
+   * one more star per `riseGap` only while the law still sees the player; escaping clears it.
+   */
+  riseGap: 4,
+  /** Seconds between two pursuit cars joining a chase: they arrive one by one, each announced by its siren. */
+  carEvery: 4,
 } as const;
 
 /** Factions and reputation (S3). */
@@ -501,6 +509,12 @@ export const OPEN_FAIR = {
    * re-checking sim/src/open/core/view.test.ts and life.test.ts (docs/STATUS.md).
    */
   view: { foot: 28, drive: 66 },
+  /**
+   * Pursuers (WANTED) appear at least this much further out than `view`: the far corner of the overhead
+   * camera on a phone held sideways (31 tiles on foot, 76 driving, measured above). The chase and
+   * first-person cameras draw nothing beyond `view` at all (CAMERA.fadeBand).
+   */
+  hostileEdge: { foot: 4, drive: 10 },
   /** A vehicle ram is announced (headlights, horn, a telegraph line) at least this long before it accelerates at the player. */
   ramTell: 0.6,
   /** No hostile spawns within this many tiles of a safehouse, bed or home. */

@@ -189,7 +189,8 @@ export const crimeSystem: OpenSystem = {
 function pursuerMarkers(g: Game, out: MapMarker[]): void {
   const law = lawFaction(g);
   for (const e of g.d.state.entities as Entity[]) {
-    if (e.kind !== "enemy" || !e.alive || !e.ai.owPur) continue;
+    // Pursuit cars too: the map shows a chase coming before it arrives.
+    if ((e.kind !== "enemy" && e.kind !== "vehicle") || !e.alive || e.gone || !e.ai.owPur) continue;
     out.push({ id: `pursuer:${e.id}`, icon: "enforcer", area: g.area.id, x: Math.round(e.x * 10) / 10, y: Math.round(e.y * 10) / 10, label: law?.name ?? "", entity: e.id, pin: false });
   }
 }

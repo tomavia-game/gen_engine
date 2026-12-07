@@ -1,7 +1,8 @@
 /**
  * Who answers the wanted level. Each star level calls the law faction's rank for that
  * level (the highest rank at or below it): foot units up to WANTED.foot[stars], one every
- * WANTED.spawnEvery seconds, WANTED.spawnMin..spawnMax tiles away, never on screen, never
+ * WANTED.spawnEvery seconds, WANTED.spawnMin..spawnMax tiles away and past the far corner
+ * of every camera (OPEN_FAIR.hostileEdge beyond the view), never on screen, never
  * in a safe place, never during the respawn grace, never ahead of a running player. Pursuers are ordinary enemies of the
  * rank's archetype (so every shot is telegraphed and speed-capped by the usual helpers)
  * tagged `owPur` and drawn Flag.Pursuing; they stay active beyond the room range (the
@@ -12,13 +13,15 @@
  * are neutral, and they are the eyes that see crimes.
  *
  * Pursuit cars (WANTED.cars[stars]) are kept by crime/vehicles.ts through
- * `registerPursuitCars`, on the same cadence (with want 0 at zero stars, to retire them).
+ * `registerPursuitCars`, on the same cadence (with want 0 at zero stars, to retire them),
+ * one new car per WANTED.carEvery at most, so they arrive one by one with their sirens.
+ * Pursuers on foot and in cars show on the map while the level lasts.
  */
-import { AMBIENT, Flag, OPEN, WANTED, type Faction } from "@gen/spec";
+import { AMBIENT, Flag, OPEN, OPEN_FAIR, WANTED, type Faction } from "@gen/spec";
 import { setFlag, type Entity } from "../../entity";
 import type { Game } from "../../game";
 import { spawnEnemy } from "../../spawn";
-import { inSafeZone, onScreen, reach, ringPoint, room, scaleToDistrict, spawnOk, walkable } from "../core";
+import { inSafeZone, isDriving, onScreen, reach, ringPoint, room, scaleToDistrict, spawnOk, viewRadius, walkable } from "../core";
 import { crime } from "./data";
 import { classify, lawFaction } from "./factions";
 import { inGrace } from "./wanted";
@@ -58,11 +61,25 @@ export const isPatrol = (e: Entity) => !!e.ai.owPat;
  */
 export function pursuitSpawnOk(g: Game, x: number, y: number): boolean {
   const p = g.player;
-  if ((x - p.x) ** 2 + (y - p.y) ** 2 < reach(g, WANTED.spawnMin) ** 2) return false;
+  const d2 = (x - p.x) ** 2 + (y - p.y) ** 2;
+  if (d2 < reach(g, WANTED.spawnMin) ** 2) return false;
+  // Past the far corner of every camera, not just the view radius: a wide phone sees a little further.
+  if (d2 <= hostileClear(g) ** 2) return false;
   // Never ahead of a player who is running: the law comes from behind and the sides, so fleeing works.
   const v2 = p.vx * p.vx + p.vy * p.vy;
   if (v2 > 1 && (x - p.x) * p.vx + (y - p.y) * p.vy > 0) return false;
   return !onScreen(g, x, y) && !inGrace(g) && !inSafeZone(g, x, y);
+}
+
+/** How far out a pursuer may first appear: what the player sees (OPEN_FAIR.view) plus OPEN_FAIR.hostileEdge. */
+export function hostileClear(g: Game): number {
+  return viewRadius(g) + (isDriving(g) ? OPEN_FAIR.hostileEdge.drive : OPEN_FAIR.hostileEdge.foot);
+}
+
+/** The spawn ring for pursuers: WANTED.spawnMin..spawnMax (through `reach`), moved out past `hostileClear`. */
+export function pursuitRing(g: Game): { min: number; max: number } {
+  const min = Math.max(reach(g, WANTED.spawnMin), hostileClear(g) + 1);
+  return { min, max: Math.max(reach(g, WANTED.spawnMax), min + (WANTED.spawnMax - WANTED.spawnMin) / 2) };
 }
 
 function spawnLaw(g: Game, enemy: string, min: number, max: number, ok: (x: number, y: number) => boolean): Entity | null {
@@ -124,6 +141,7 @@ export function tickPursuit(g: Game): void {
     }
   }
   if (!p.alive || g.d.state.mode !== "playing") return;
+  if (c.carT > 0) c.carT -= g.dt;
   c.spawnT -= g.dt;
   if (c.spawnT > 0) return;
   c.spawnT = WANTED.spawnEvery;
@@ -134,7 +152,8 @@ export function tickPursuit(g: Game): void {
   if (c.stars > 0) {
     if (!rank) return;
     if (foot >= WANTED.foot[c.stars]!) return;
-    const e = spawnLaw(g, rank.enemy, reach(g, WANTED.spawnMin), reach(g, WANTED.spawnMax), (x, y) => pursuitSpawnOk(g, x, y));
+    const ring = pursuitRing(g);
+    const e = spawnLaw(g, rank.enemy, ring.min, ring.max, (x, y) => pursuitSpawnOk(g, x, y));
     if (!e) return;
     e.ai.owFac = law.id;
     e.ai.owPur = true;

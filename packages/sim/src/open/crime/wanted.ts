@@ -7,7 +7,10 @@
  * is reported whatever the witness sees by then: they saw the car go, and nobody can
  * drive out of sight before WANTED.reportDelay). A theft of a vehicle the law already
  * watches (`reportKnownCrime`, a mission's marked steal target) is known at once. One star
- * per 1.0 heat, up to open.wanted.max. While a law member sees the player the search
+ * per 1.0 heat, up to open.wanted.max, but the level rises at most one star per crime and
+ * per WANTED.riseGap seconds: heat beyond the next star waits and raises it one more star
+ * per riseGap only while the law sees the player (a jump from two stars to five in one
+ * second, with no chance to see three and four, was the bug this prevents). While a law member sees the player the search
  * centre follows them and the escape timer resets; out of sight and outside the search
  * circle (WANTED.searchRadius[stars] around where they were last seen) it counts to
  * WANTED.escape[stars] and drops one star. Heat below one star cools by WANTED.cool per
@@ -92,6 +95,7 @@ export function setStars(g: Game, n: number, frac = 0): void {
     // A rise always comes from what the law saw or was told: the search starts where the player is.
     c.lastX = g.player.x;
     c.lastY = g.player.y;
+    c.riseAt = g.d.playTime;
   }
   if (to === 0) {
     c.seen = false;
@@ -120,6 +124,18 @@ export function clearWanted(g: Game): void {
   setStars(g, 0);
 }
 
+/**
+ * Raise the level by one star when the heat has reached the next one and the last rise was at least
+ * WANTED.riseGap ago. The heat beyond stays (it is what the law already knows) for the next rise.
+ */
+function riseOne(g: Game, c: CrimeData): void {
+  if (Math.min(maxStars(g), Math.floor(c.heat)) <= c.stars) return;
+  if (c.stars > 0 && g.d.playTime - c.riseAt < WANTED.riseGap) return;
+  const heat = c.heat;
+  setStars(g, c.stars + 1);
+  c.heat = Math.max(c.heat, heat);
+}
+
 /** Heat from a crime the law knows about now. */
 function addHeat(g: Game, kind: CrimeKind, x: number, y: number): void {
   const c = crime(g);
@@ -127,10 +143,9 @@ function addHeat(g: Game, kind: CrimeKind, x: number, y: number): void {
   if (add <= 0) return;
   const cap = maxStars(g) + 0.99;
   c.heat = Math.min(cap, c.heat + add);
-  const want = Math.min(maxStars(g), Math.floor(c.heat));
   g.emit({ t: "crime", crime: kind, x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100 });
   g.signal("crime", kind, 0);
-  if (want > c.stars) setStars(g, want, c.heat - want);
+  riseOne(g, c);
   // Seen in the act: the search centre is here, the escape starts over.
   c.lastX = g.player.x;
   c.lastY = g.player.y;
@@ -215,6 +230,8 @@ export function tickWanted(g: Game): void {
     c.lastX = p.x;
     c.lastY = p.y;
     c.escapeT = 0;
+    // Heat the law already has, beyond this star: the next star, a riseGap after the last.
+    riseOne(g, c);
     return;
   }
   // Inside an interior the pursuers wait outside: the escape counts as if outside the circle.
