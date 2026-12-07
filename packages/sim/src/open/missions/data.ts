@@ -55,6 +55,8 @@ export interface MissionData {
   declined: string[];
   /** Places (`at` missions) the player is standing at, so walking past opens the card once. */
   near: string[];
+  /** Entity id of a vehicle just delivered by a steal or drive stage, moved off any door once the player is out (0 none). */
+  park?: number;
 }
 
 export function missions(g: Game): MissionData {

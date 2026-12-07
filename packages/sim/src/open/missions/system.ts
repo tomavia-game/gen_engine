@@ -11,6 +11,7 @@ import { missions, questDef, stageDef, stageOf } from "./data";
 import { failTexts, missionVehicle } from "./fails";
 import { signalObjective } from "./objectives";
 import { acceptOffer, declineOffer, offerMarkers, offerView, onDialogueEnded, onInteract, tickOffers } from "./offers";
+import { tickPark } from "./park";
 import { abandonMission, beginRecord, failStage, reloadStages, retryStage, tickStages } from "./stages";
 
 export const missionSystem: OpenSystem = {
@@ -43,6 +44,7 @@ export const missionSystem: OpenSystem = {
     if (g.d.state.mode !== "playing") return;
     tickOffers(g);
     tickStages(g);
+    tickPark(g);
   },
 
   ui(g: Game, cmd: UiCommand) {
