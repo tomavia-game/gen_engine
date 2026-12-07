@@ -109,6 +109,7 @@ export const SETTLED_ELSEWHERE: Readonly<Record<string, string>> = {
   "open.explore_climb": "compile/open/flesh/settle.ts (the player starts able to climb)",
   "open.dialogue_promise": "dialogue paths: the narrative (regular mapping)",
   "life.event_unfit": "compile/open/flesh/settle.ts (only kinds the engine can run; events off without kinds)",
+  "open.craft_repeated": "a warning; stages/consistency.ts drops the repeated craft",
 };
 
 /** How many acts a missions section is written in (0: one section without acts). */
