@@ -83,6 +83,8 @@ export interface OpenRunResult {
   deaths: number;
   /** Retries of failed mission stages. */
   retries: number;
+  /** Stages failed on purpose and retried (OpenBotOptions.drill). */
+  drills?: number;
   /** Seconds spent driving. */
   drove: number;
   stuck?: OpenStuck;

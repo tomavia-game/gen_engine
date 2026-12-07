@@ -46,6 +46,16 @@ export interface OpenBotOptions {
   driveOver?: number;
   /** Boss fights lost before the run gives up as lost (default 2, as for the regional bot: balance is a finding, not a grind). */
   maxBossDeaths?: number;
+  /**
+   * Drill Retry (default false): fail every timed or failable stage of the bot's mission once, on purpose, once it
+   * is under way, then press Retry and play it to the end. A drilled failure does not use up `maxRetries`.
+   */
+  drill?: boolean;
+}
+
+/** A stage a person can fail: a clock, a fail condition, or an escort (issue #1: these must survive Retry). */
+export function failable(st: { timer?: number; fail?: readonly unknown[]; objective: { type: string } }): boolean {
+  return (st.timer ?? 0) > 0 || (st.fail?.length ?? 0) > 0 || st.objective.type === "escort";
 }
 
 /** A boss fight as the open-world bot met it in a mission run. */
@@ -79,7 +89,13 @@ export class OpenBot {
   goal: Goal = { kind: "stuck", why: "start", note: "" };
   label = "";
   retries = 0;
+  /** Stages failed on purpose and retried (opts.drill). */
+  drills = 0;
   drove = 0;
+  /** Drill state: stages already drilled, the stage being watched (since when, its longest clock seen), a drilled failure pending. */
+  private readonly drilled = new Set<number>();
+  private drillAt = { stage: -1, t: 0, left: -1 };
+  private drilling = false;
   /** Goals that failed recently, by key, with the tick. */
   readonly failed = new Map<string, number>();
   /** Answer for the offer card: accept this quest's offer (others are declined). */
@@ -144,7 +160,7 @@ export class OpenBot {
   failNote = "";
 
   constructor(readonly real: Sim, readonly spec: GameSpec, opts: OpenBotOptions) {
-    this.opts = { seed: opts.seed, softlockSeconds: opts.softlockSeconds ?? 60, maxRetries: opts.maxRetries ?? 1, debug: opts.debug ?? false, driveOver: opts.driveOver ?? 48, maxBossDeaths: opts.maxBossDeaths ?? 2 };
+    this.opts = { seed: opts.seed, softlockSeconds: opts.softlockSeconds ?? 60, maxRetries: opts.maxRetries ?? 1, debug: opts.debug ?? false, driveOver: opts.driveOver ?? 48, maxBossDeaths: opts.maxBossDeaths ?? 2, drill: opts.drill ?? false };
     // A tap on drainEvents so this loop sees what the body processes. No forward-model trials run
     // (maxTrials and maxDodges 0), so every event seen is committed.
     const self = this;
@@ -386,6 +402,7 @@ export class OpenBot {
           break;
         }
         const before = this.tick;
+        if (this.opts.drill && this.state.mode === "playing") this.drill();
         const why = this.decideAndStep();
         if (why) {
           outcome = why.startsWith("failed:") ? "failed" : "softlock";
@@ -404,6 +421,7 @@ export class OpenBot {
       outcome, seconds: round1((this.tick - t0) / 60), cpuMs: Math.round((c1.user + c1.system) / 1000),
       deaths: this.state.stats.deaths - deaths0, retries: this.retries, drove: round1(this.drove), log: this.log,
     };
+    if (this.drills) res.drills = this.drills;
     if (stuck) res.stuck = stuck;
     if (error) res.error = error;
     return res;
@@ -441,6 +459,15 @@ export class OpenBot {
       case "failed": {
         const f = st.open?.failed;
         this.say(`mission failed: ${f?.why ?? "?"}`);
+        if (f?.canRetry && this.drilling) {
+          // The drill's own failure: Retry, as a person would, without using up a real retry.
+          this.drilling = false;
+          this.drills++;
+          this.step({ ...NO_INPUT, ui: { type: "retry" } });
+          this.onRetry();
+          this.progress();
+          return null;
+        }
         if (f?.canRetry && this.retries < this.opts.maxRetries) {
           this.retries++;
           this.step({ ...NO_INPUT, ui: { type: "retry" } });
@@ -478,6 +505,31 @@ export class OpenBot {
         this.body.decideAndStep();
         return null;
     }
+  }
+
+  /**
+   * Drill Retry (opts.drill): once a timed stage's clock is running (its begin actions have run where they belong,
+   * which for a mission taken indoors is outside), or a few seconds into another failable stage, fail it on purpose.
+   * The failed card's Retry follows; the run must still finish the mission.
+   */
+  private drill(): void {
+    if (this.drilling || !this.quest) return;
+    const qv = this.state.quests.find((q) => q.id === this.quest && q.state === "active");
+    const st = qv ? this.spec.quests.find((q) => q.id === this.quest)?.stages[qv.stage] : undefined;
+    if (!qv || !st || !failable(st) || this.drilled.has(qv.stage)) return;
+    if (this.drillAt.stage !== qv.stage) {
+      this.drillAt = { stage: qv.stage, t: this.tick, left: -1 };
+      return;
+    }
+    const left = qv.timeLeft ?? -1;
+    this.drillAt.left = Math.max(this.drillAt.left, left);
+    const due = (st.timer ?? 0) > 0 ? left >= 0 && left < this.drillAt.left - 2 : this.tick - this.drillAt.t > 3 * 60;
+    if (!due) return;
+    this.drilled.add(qv.stage);
+    this.drilling = true;
+    this.say(`drill: failing stage ${qv.stage + 1} on purpose`);
+    this.real.inject({ failQuest: this.quest });
+    if (this.state.mode !== "failed") this.drilling = false;
   }
 
   /** After a retry: forget routes and failures, so the stage is tried by another way. */
