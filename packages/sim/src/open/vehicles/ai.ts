@@ -191,7 +191,11 @@ function followInput(g: Game, v: Entity, pts: Pt[], f: Follow, share: number, st
     const p = pts[f.pi]!;
     const d = Math.sqrt((p.x - v.x) ** 2 + (p.y - v.y) ** 2);
     const last = f.pi === pts.length - 1;
-    if (d < (last ? 1.5 : reach)) {
+    // A sharp corner is reached only near it: skipped from a speed-scaled distance, the slow-down for
+    // the bend never happens and a fast car cuts the corner into the buildings on its inside.
+    const n = pts[f.pi + 1];
+    const sharp = !!n && f.pi > 0 && Math.abs(angDiff(Math.atan2(n.y - p.y, n.x - p.x), Math.atan2(p.y - pts[f.pi - 1]!.y, p.x - pts[f.pi - 1]!.x))) > 0.6;
+    if (d < (last ? 1.5 : sharp ? 2.2 : reach)) {
       f.pi++;
       continue;
     }
@@ -209,16 +213,18 @@ function followInput(g: Game, v: Entity, pts: Pt[], f: Follow, share: number, st
   const dy = p.y - v.y;
   const d = Math.sqrt(dx * dx + dy * dy);
   let mag = Math.max(CRAWL, share);
-  // Bends: slow toward the corner speed when the next leg turns sharply.
+  let slow = false;
+  // Bends: slow toward the corner speed when the next leg turns sharply, braking rather than coasting
+  // (a car coasting from top speed is still fast at the corner and runs wide into whatever is beyond it).
   const q = pts[f.pi + 1];
   if (q) {
     const a1 = Math.atan2(dy, dx);
     const a2 = Math.atan2(q.y - p.y, q.x - p.x);
     const bend = Math.abs(angDiff(a2, a1));
-    if (bend > 0.6 && d < 4 + spd * 0.6) mag = Math.min(mag, Math.max(CRAWL, Math.max(0.3, 1 - bend / 2.4) * share));
+    if (bend > 0.6 && d < 4 + spd * 0.6) (mag = Math.min(mag, Math.max(CRAWL, Math.max(0.3, 1 - bend / 2.4) * share))), (slow = true);
   } else if (stop) mag = Math.min(mag, Math.max(0.15, d / 8));
   void st;
-  return { x: dx, y: dy, mag, brake: false };
+  return { x: dx, y: dy, mag, brake: false, ...(slow ? { stop: true } : {}) };
 }
 
 /* ------------------------------------------------------------------ traffic */
