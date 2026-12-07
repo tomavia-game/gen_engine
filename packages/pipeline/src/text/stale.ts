@@ -11,7 +11,7 @@
  */
 import { bossInSentence, type GameSpec, type Issue } from "@gen/spec";
 import { finalBoss } from "../stages/fixes";
-import { goneNames, namesPhrase, staleNameIssues, stepsGivenBy } from "@gen/verify";
+import { goneNames, namesPhrase, staleNameIssues, stepsGivenBy, unkeptOpenings } from "@gen/verify";
 import { clip } from "../util/text";
 import { getText, limits, setText } from "./keys";
 import { SMALL_TALK, directionLine, enforcePlainText, goalTemplate, itemEffect, questTitleTemplate, shopLine, stepLine, stepPhrase, storyTemplate } from "./templates";
@@ -122,6 +122,28 @@ export function refreshText(spec: Spec, authored: Spec, opts: { restructured?: b
       if (!spec.text.intro.length) spec.text.intro = [goalTemplate(spec), firstStep(spec)].filter(Boolean);
     }
   }
+  rewrites.push(...dropUnkeptPromises(spec));
   rewrites.push(...enforcePlainText(spec).rewrites);
   return { gone, rewrites, left: staleNameIssues(spec, gone) };
+}
+
+/**
+ * Issue #22: a mission description or act intro saying a district opens when the shipped game seals nothing
+ * there (the model never gated it, or a repair rung opened the way) loses that sentence; a line left empty is
+ * rebuilt from the final game (the mission's first step, the act's template). Mutates `spec`; the rewrites made.
+ */
+export function dropUnkeptPromises(spec: Spec): string[] {
+  const out: string[] = [];
+  const max = limits(spec);
+  for (const u of unkeptOpenings(spec)) {
+    let next = u.kept;
+    if (!next) {
+      const m = u.path.match(/^quests\[(\d+)\]\.desc$/);
+      const o = m ? spec.quests[Number(m[1])]?.stages[0]?.objective : undefined;
+      next = o ? `${stepPhrase(spec, o)}.` : fallback(spec, u.path);
+    }
+    next = clip(next, max.get(u.path) ?? 240);
+    if (next && next !== u.text && setText(spec, u.path, next)) out.push(`${u.path}: dropped the promise that ${u.districts.join(", ")} opens (no gate seals it)`);
+  }
+  return out;
 }

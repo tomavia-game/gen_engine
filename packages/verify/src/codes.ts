@@ -185,6 +185,7 @@ export const CODES = {
   "open.drop_tool": { severity: "error", desc: "A natural block drops a tool or weapon, which skips the crafting ladder and its tool gates." },
   "open.count_unmet": { severity: "error", desc: "A collect, deliver or gather count is more than the world can ever supply." },
   "open.choice_unset": { severity: "error", desc: "A choice objective's flag is set by no dialogue choice, so the player is never asked." },
+  "open.gate_promise": { severity: "warn", desc: "A mission description or act intro says a district opens, but no gated connection seals it (open/openings.ts)." },
   "text.limit": { severity: "error", desc: "Text breaks one of the four content limits (CONTENT_LIMITS)." },
   /* Story (M1, docs/FLESHOUT.md; open/story.ts) */
   "open.story_act": { severity: "error", desc: "A mission's act is outside open.story.acts, an act has no story mission, or the finale or a story mission sits outside the act order." },
