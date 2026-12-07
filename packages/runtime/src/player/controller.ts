@@ -76,7 +76,7 @@ export class PlayerController {
 
   constructor(private host: HTMLElement, private props: GamePlayerProps, private cb: PlayerCallbacks) {
     this.seed = props.seed ?? props.spec.meta.seed;
-    this.cameraMode = initialCamera(props.spec, loadCameraPref());
+    this.cameraMode = initialCamera(props.spec, loadCameraPref(props.spec, props.gameId));
     this.canvas = this.newCanvas();
   }
 
@@ -89,7 +89,7 @@ export class PlayerController {
     modes: () => cameraModes(),
     set: (mode) => {
       this.cameraMode = mode;
-      saveCameraPref(mode);
+      saveCameraPref(mode, this.spec, this.props.gameId);
       this.applyCamera();
     },
   };

@@ -50,7 +50,8 @@ try {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.stack || e.message));
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-  await page.addInitScript(() => { try { localStorage.setItem("gx.camera", "overhead"); } catch {} });
+  // The camera choice is remembered per game (player/camera.ts): answer every game's key.
+  await page.addInitScript(() => { const g = Storage.prototype.getItem; Storage.prototype.getItem = function (k) { return String(k).startsWith("gx.camera:") ? "overhead" : g.call(this, k); }; });
   await page.goto(`http://localhost:${port}/player.html?bundle=../open3d/${bundle}&seed=${seed}&renderer=3d&quality=high${fakeart ? "&fakeart=1" : ""}`);
 
   const ctl = (fn, a) => page.evaluate(fn, a);
