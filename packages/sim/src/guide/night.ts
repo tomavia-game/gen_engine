@@ -1,25 +1,28 @@
 /**
  * The guide when night is pressing (open worlds with dangerous nights; open/core/night.ts).
- * From the dusk warning until morning, a step that leads away from shelter waits behind
- * one that keeps the player alive:
+ * From the dusk warning until the player has got to shelter, a step that leads away from
+ * shelter waits behind one that keeps the player alive:
  *
- * - out of shelter: "Go back to Fennick's Clearing before dark." (or "It is night. Go back
- *   to ...") to the nearest shelter, home when it is about as near, with a carried light
- *   offered as the other way ("Or place a Torch where you stand and stay in its light.");
- *   with no shelter at all but a light in the pack, "Place a Torch here ...";
- * - at shelter: "Sleep in the bed until morning." when a bed is near and sleeping is
- *   allowed now, else "Stay in the light until morning.".
+ * - not yet at shelter: "Go back to Fennick's Clearing before dark." (or "It is night. Go
+ *   back to ...") to the nearest shelter, home when it is about as near, with a carried
+ *   light offered as the other way ("Or place a Torch where you stand and stay in its
+ *   light."); with no shelter at all but a light in the pack, "Place a Torch here ...";
+ * - at shelter with a bed near and sleeping allowed now: "Sleep in the bed until morning."
+ *   (sleeping skips the night);
+ * - otherwise, and once the player has been at shelter this evening (`shelteredTonight`),
+ *   the step stands: a player who goes out into the dark after all is told the way, not
+ *   sent back again and again, and a night (minutes long) never holds the story up.
  *
- * The mission step is kept as the first `after` line, so the player sees what waits for
- * the morning. A step whose target is itself sheltered (build the bed at home) is left
- * alone, and so is everything inside a building and in games without dangerous nights.
+ * The mission step is kept as the first `after` line, so the player sees what waits. A step
+ * whose target is itself sheltered (build the bed at home) is left alone, and so is
+ * everything inside a building and in games without dangerous nights.
  */
 import type { GuideView, ObjectiveTarget } from "@gen/spec";
 import type { Entity } from "../entity";
 import type { Game } from "../game";
 import { core } from "../open/core/data";
 import { dayLength, sleepBlocker } from "../open/core/clock";
-import { carriedLight, nearestShelter, nightPressing, secondsToNight, sheltered } from "../open/core/night";
+import { atShelter, carriedLight, nearestShelter, nightPressing, secondsToNight, sheltered, shelteredTonight } from "../open/core/night";
 
 /** A bed or safehouse this close to a sheltered player is offered for the night. */
 const BED_NEAR = 16;
@@ -36,7 +39,7 @@ export function nightGuide(g: Game, step: GuideView | null): GuideView | null {
   const night = core(g).phase === "night";
   const after = step?.instruction ? [step.instruction] : [];
   const light = carriedLight(g);
-  if (!sheltered(g, p.x, p.y)) {
+  if (!shelteredTonight(g) && !atShelter(g, p.x, p.y)) {
     const s = nearestShelter(g, p.x, p.y);
     if (!s) {
       if (!light) return null;
@@ -56,21 +59,16 @@ export function nightGuide(g: Game, step: GuideView | null): GuideView | null {
     if (light) view.how = `Or place ${indefinite(light.name)} where you stand and stay in its light.`;
     return view;
   }
-  // Sheltered, and the step would take the player out into the dark.
+  // At shelter: a bed near it skips the night. Otherwise the step stands.
+  if (!sheltered(g, p.x, p.y)) return null;
   const bed = (g.spec.open?.clock.sleep ?? true) && !sleepBlocker(g) ? nearBed(g) : null;
-  if (bed) {
-    return {
-      instruction: "Sleep in the bed until morning.",
-      reason: "Sleeping skips the night and saves your game.",
-      target: { area: g.area.id, x: bed.x, y: bed.y, label: "the bed", entity: bed.id },
-      how: "Walk up to the bed and press {interact}.",
-      after,
-    };
-  }
+  if (!bed) return null;
   return {
-    instruction: "Stay in the light until morning.",
-    reason: night ? "The dark is dangerous: shelter and light keep you safe." : `Night falls in about ${untilNight(g)}, and the dark is dangerous.`,
-    target: null, after,
+    instruction: "Sleep in the bed until morning.",
+    reason: "Sleeping skips the night and saves your game.",
+    target: { area: g.area.id, x: bed.x, y: bed.y, label: "the bed", entity: bed.id },
+    how: "Walk up to the bed and press {interact}.",
+    after,
   };
 }
 

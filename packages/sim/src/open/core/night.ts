@@ -9,11 +9,15 @@
  *   CLOCK.walkDetour longer than the straight line, plus CLOCK.homeSlack, would still end
  *   before night; never later than CLOCK.duskWarning and never earlier than CLOCK.warnMax
  *   seconds before night.
- * - From the warning until morning the guide puts getting to shelter (and then sleeping or
- *   staying in the light) before the mission step whenever that step leads away from
- *   shelter (guide/night.ts).
+ * - From the warning until the player reaches shelter (`atShelter`: before night the one the
+ *   guide names, not a lamp passed on the way; at night any), the guide puts getting there
+ *   before the mission step whenever that step leads away from shelter; at shelter with a
+ *   bed near it offers sleep, which skips the night (guide/night.ts). Once reached, the
+ *   evening is marked (`safeNight`, by tickClock) and the step stands again: the player who
+ *   then goes out into the dark is not sent back over and over.
  *
- * Read-only over the game; the warning's day is the core's `warned`.
+ * Read-only over the game; the warning's day is the core's `warned`, the evening reached
+ * its `safeNight`.
  */
 import { CLOCK, OPEN_FAIR, TOP, placeInSentence } from "@gen/spec";
 import type { Entity } from "../../entity";
@@ -126,6 +130,29 @@ export function nightPressing(g: Game): boolean {
   const c = core(g);
   if (c.phase === "night") return true;
   return c.warned === c.day && c.hour < CLOCK.night;
+}
+
+/** The evening a night belongs to, by its day: after midnight, the day before. */
+export function eveningOf(g: Game): number {
+  const c = core(g);
+  return c.hour < CLOCK.dawn ? c.day - 1 : c.day;
+}
+
+/**
+ * Has the player got to shelter for the night at (x, y)? Before night, the shelter the guide
+ * sends them to (a street lamp on the way home is not the end of the trip); at night, anywhere
+ * sheltered.
+ */
+export function atShelter(g: Game, x: number, y: number): boolean {
+  if (!sheltered(g, x, y)) return false;
+  if (core(g).phase === "night") return true;
+  const s = nearestShelter(g, x, y);
+  return !s || s.d <= OPEN_FAIR.safeRadius;
+}
+
+/** The player reached shelter this evening (from the warning on): the guide leaves the step alone. */
+export function shelteredTonight(g: Game): boolean {
+  return core(g).safeNight === eveningOf(g);
 }
 
 /** A light block the player carries (survival): its item id and name, for "place a torch". */

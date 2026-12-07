@@ -15,7 +15,7 @@ import { Team, type Entity } from "../../entity";
 import type { Game } from "../../game";
 import { setCheckpoint } from "../../modes";
 import { core, phaseOf, type CoreData } from "./data";
-import { carriedLight, dangerousNights, nearestShelter, secondsToNight, sheltered, warnLead } from "./night";
+import { atShelter, carriedLight, dangerousNights, eveningOf, nearestShelter, nightPressing, secondsToNight, sheltered, warnLead } from "./night";
 import { emitSave } from "./save";
 
 const tierIdx = (n: number) => Math.max(0, Math.min(4, Math.round(n) - 1));
@@ -103,12 +103,16 @@ const WARN_CHECK = 15;
 
 /**
  * Per playing tick: advance with play time and warn before a dangerous night, early enough
- * to walk back to shelter from where the player is (night.ts, `warnLead`).
+ * to walk back to shelter from where the player is (night.ts, `warnLead`), and mark the
+ * evening once the player has got to shelter (`safeNight`).
  */
 export function tickClock(g: Game): void {
   const c = core(g);
   advanceClock(g, g.dt * rate(g));
-  if (!dangerousNights(g) || c.warned === c.day) return;
+  if (!dangerousNights(g)) return;
+  // Got to shelter after the warning (or at night): the guide stops sending the player back tonight.
+  if (g.d.state.tick % WARN_CHECK === 0 && nightPressing(g) && c.safeNight !== eveningOf(g) && atShelter(g, g.player.x, g.player.y)) c.safeNight = eveningOf(g);
+  if (c.warned === c.day) return;
   const left = secondsToNight(g, rate(g));
   if (left <= 0 || left > CLOCK.warnMax) return;
   // The walk home is measured every few ticks (not every one); the floor is exact.

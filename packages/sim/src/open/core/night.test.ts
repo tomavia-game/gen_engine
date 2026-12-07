@@ -1,7 +1,9 @@
 /**
  * Getting home before dark (issue: the dusk warning came too late to get home, and the guide kept
  * pointing away): far from shelter the warning comes early enough to walk back, it says where to
- * go, and from then until morning the guide puts getting to shelter before a step that leads away.
+ * go, and from then until the player gets there the guide puts getting to shelter before a step that
+ * leads away; a lamp passed on the way is not the end of the trip, and once there the player is not
+ * sent back again that night (a bot following the guide went back and forth at a lamp's edge).
  */
 import { describe, expect, it } from "vitest";
 import { CLOCK, NO_INPUT, type GuideView } from "@gen/spec";
@@ -10,7 +12,8 @@ import { run } from "../../testing";
 import { nightGuide } from "../../guide/night";
 import { dayLength } from "./clock";
 import { core } from "./data";
-import { nearestShelter, secondsToNight, sheltered, walkSpeed } from "./night";
+import { eveningOf, nearestShelter, secondsToNight, sheltered, shelteredTonight, walkSpeed } from "./night";
+import { OPEN_FAIR } from "@gen/spec";
 import { openGame, openSpec, place } from "./test-helpers";
 
 /** The survival reference on the test world: home (Fennick's Clearing) at (34.5, 34.5), a straight road east of it. */
@@ -94,16 +97,37 @@ describe("the guide at dusk and at night", () => {
     expect(v.after).toEqual([away.instruction]);
     const athome: GuideView = { instruction: "Place the bed inside your shelter.", reason: "", target: { area: g.area.id, x: 35, y: 35, label: "Fennick's Clearing" } };
     expect(nightGuide(g, athome)).toBeNull();
-    // At home at night, with the step out in the dark: stay in the light.
+    // At home at night with no bed in reach: the step stands (a night is minutes long; it never holds the story up).
     place(g, 34.5, 34.5);
     g.inject({ hour: CLOCK.night + 1 });
-    expect(nightGuide(g, away)?.instruction).toBe("Stay in the light until morning.");
-    // Out in the dark at night, a light in the pack: go back, or place it.
+    expect(nightGuide(g, away)).toBeNull();
+    // Out in the dark at night without having got home, a light in the pack: go back, or place it.
     place(g, 92, 34.5);
     g.state.player.inventory.torch_item = 2;
     const dark = nightGuide(g, away)!;
     expect(dark.instruction).toBe("It is night. Go back to Fennick's Clearing.");
     expect(dark.how).toBe("Or place a Torch where you stand and stay in its light.");
+    // Once home tonight, going out again after all is the player's choice: not sent back over and over.
+    place(g, 34.5, 34.5);
+    run(g, 16);
+    expect(shelteredTonight(g)).toBe(true);
+    expect(core(g).safeNight).toBe(eveningOf(g));
+    place(g, 92, 34.5);
+    expect(nightGuide(g, away)).toBeNull();
+  });
+
+  it("a lamp passed on the way home before dark is not the end of the trip", () => {
+    const g = vale(92);
+    untilWarning(g);
+    // A sheltered spot (a light) well away from home, between it and the player.
+    let x = 40;
+    while (x < 92 && !(sheltered(g, x, 34.5) && nearestShelter(g, x, 34.5)!.d > OPEN_FAIR.safeRadius)) x += 0.5;
+    expect(x, "a lit spot on the road home").toBeLessThan(92);
+    place(g, x, 34.5);
+    run(g, 16);
+    expect(shelteredTonight(g)).toBe(false);
+    const away: GuideView = { instruction: "Mine 3 Iron Ore in the Ashfields.", reason: "", target: { area: g.area.id, x: 140, y: 34.5, label: "iron ore" } };
+    expect(nightGuide(g, away)?.instruction).toBe("Go back to Fennick's Clearing before dark.");
   });
 
   it("a game whose nights are harmless never changes the guide", () => {
