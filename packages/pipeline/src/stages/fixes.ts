@@ -5,12 +5,13 @@
  */
 import { parseSpec, type GameSpec, type Issue, type VerifyReport } from "@gen/spec";
 import { buildWorld } from "@gen/worldgen";
+import { smoothDifficulty } from "@gen/verify";
 import { pruneDangling } from "../compile/prune";
 
 export type IssueClass = "nav" | "count" | "boss" | "other";
 
 /** Geometry and navigation: usually a fault of one generated world. */
-const NAV = new Set(["playtest.unreachable", "playtest.softlock", "playtest.timeout", "playtest.bot_error", "inject.gate_open", "inject.gate_leaks", "world.build_failed", "verify.stage_failed"]);
+const NAV = new Set(["playtest.unreachable", "playtest.softlock", "playtest.timeout", "playtest.bot_error", "inject.gate_open", "inject.gate_leaks", "world.build_failed", "verify.stage_failed", "playtest.push_stuck"]);
 /** Something the route needs is missing or too scarce. */
 const COUNT = /^(playtest\.objective_stuck|inject\.quest_stage|progress\.|item\.|quest\.|win\.|.*count)/;
 /** A fight the mid-skill bot cannot win in time. */
@@ -406,7 +407,9 @@ export function spineFix(single: boolean): Fix {
           for (const c of n.choices) (c.if = []), (c.do = c.do.filter((a) => !plot.has(a.do)));
         }
       }
-      const changes = [`${single ? "single region" : "spine only"}: ${s.regions.map((r) => r.id).join(" -> ")}${cut.length ? `; regions cut: ${cut.join(", ")}` : ""}; main quest ${stages.map((x) => x.objective.type).join(" -> ") || "survive"}`];
+      // The regions between were the ramp: the final region must not now stand a cliff above the start (#19).
+      const retiered = smoothDifficulty(s).map((c) => `${c.id} difficulty ${c.from} -> ${c.to}`);
+      const changes = [`${single ? "single region" : "spine only"}: ${s.regions.map((r) => r.id).join(" -> ")}${cut.length ? `; regions cut: ${cut.join(", ")}` : ""}; main quest ${stages.map((x) => x.objective.type).join(" -> ") || "survive"}${retiered.length ? `; re-tiered: ${retiered.join(", ")}` : ""}`];
       let out = finish(s);
       for (const f of [bossFix(), countFix]) out = f.apply(out).spec;
       return { spec: out, changes };

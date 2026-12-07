@@ -15,6 +15,7 @@ import { abilitiesAt } from "../plan";
 import { connector, keyNook, type ChunkCtx } from "./chunks";
 import { FILLERS, SIDE_CHUNKS, pickChunk } from "./table";
 import { decorateSide, finishSide, landmarkSetPiece } from "./finish";
+import { fillSideEnemies } from "./fill";
 import { SideKit } from "./kit";
 import { Lin } from "./lin";
 import { abilityObstacle } from "./obstacles";
@@ -202,6 +203,8 @@ function buildLinearOnce(ctx: LayoutCtx, scale: number, fillerCut: number, attem
   const w = Math.min(L.x, MAX_W);
   b.crop(w);
   for (const x of [0, w - 1]) for (let y = 0; y < b.h; y++) if (b.get(x, y) === Tile.Empty && !(x === w - 1 && forward.length) && !(x === 0 && backs.length)) b.set(x, y, Tile.Solid);
+  // A long stage with almost nobody in it plays as an empty walk: top up to the enemy floor.
+  fillSideEnemies(kit, w);
   finishSide(kit);
   decorateSide(kit);
   return { area: b.finish(), w: fullW };

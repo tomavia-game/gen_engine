@@ -187,6 +187,18 @@ describe("world stage: count logic on controlled specs", () => {
     });
   }
 
+  it("a region with an enemy mix and almost nobody in it is a warning (#19)", () => {
+    const s = staticCheck(FIXTURES.top_lanternfox!).spec;
+    const world = buildWorld(s, s.meta.seed);
+    const road = world.areas.marsh_road!;
+    road.spawns = road.spawns.filter((x) => x.kind !== "enemy").concat(road.spawns.filter((x) => x.kind === "enemy").slice(0, 1));
+    const r = checkWorldCounts(s, world, { fix: false });
+    note(r.issues);
+    const sparse = codes(r.issues, "world.sparse_region");
+    expect(sparse.map((i) => [i.path, i.severity]), describeIssues(r.issues)).toEqual([[`regions[${s.regions.findIndex((x) => x.id === "marsh_road")}]`, "warn"]]);
+    expect(sparse[0]!.message).toMatch(/marsh_road holds 1 enemy in \d+ walkable tiles/);
+  });
+
   it("covers every world code", () => {
     const missing = Object.keys(CODES).filter((k) => k.startsWith("world.") && !seen.has(k));
     expect(missing).toEqual([]);
