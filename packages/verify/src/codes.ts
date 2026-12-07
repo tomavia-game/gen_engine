@@ -55,6 +55,7 @@ export const CODES = {
   "win.survive_time": { severity: "error", desc: "A survive win with a time that is not sensible." },
   "lose.time_limit": { severity: "error", desc: "The time limit conflicts with the win condition or game length." },
   "lose.permadeath_long": { severity: "warn", desc: "Permadeath in a long game." },
+  "fair.wave_outrange": { severity: "warn", desc: "Wave 1 fields a ranged enemy that attacks from beyond the starting weapon's reach." },
 
   /* quests */
   "quest.never_started": { severity: "error", desc: "A non-auto quest that nothing starts." },
@@ -67,6 +68,8 @@ export const CODES = {
   "quest.clear_no_enemies": { severity: "error", desc: "A clear objective names a region with no enemies." },
   "quest.choice_flag_unset": { severity: "error", desc: "A choice objective names a flag no dialogue choice sets." },
   "quest.survive_time": { severity: "warn", desc: "A survive objective with a time that is not sensible." },
+  "quest.survive_waves": { severity: "warn", desc: "Survive stages ask for more waves than the game's regions run." },
+  "quest.defend_unthreatened": { severity: "error", desc: "A defend stage whose target nothing can attack, so it cannot be lost." },
   "quest.stage_unreachable": { severity: "error", desc: "A quest stage can never be completed." },
 
   /* dialogue */
@@ -114,6 +117,7 @@ export const CODES = {
   "text.region_intro": { severity: "warn", desc: "A region banner does not start with the region's name." },
   "text.wordy": { severity: "warn", desc: "Text read during play is over its soft length limit." },
   "text.small_talk": { severity: "warn", desc: "A bark or bystander line gives an instruction; small talk is never where a step is told." },
+  "text.wave_count": { severity: "warn", desc: "Text states a number of waves (or a wave's number) the game does not have." },
   "text.stale_name": { severity: "error", desc: "Text names a region, boss, NPC, item or landmark the game no longer has (repair removed or renamed it)." },
 
   /* playtests (dynamic) */
@@ -132,6 +136,7 @@ export const CODES = {
   "playtest.bot_error": { severity: "error", desc: "The bot or the simulation threw during a playtest." },
   "playtest.region_hard": { severity: "warn", desc: "A region costs a mid-skill player deaths or more health than is sensible." },
   "playtest.region_trivial": { severity: "info", desc: "A region with enemies costs a mid-skill player almost nothing." },
+  "playtest.permadeath_harsh": { severity: "warn", desc: "Permadeath where the mid-skill bot fell or came close to falling." },
   "inject.boss_phase": { severity: "error", desc: "Starting a boss fight at a phase, the fight could not be won or the phases did not advance." },
   "inject.gate_open": { severity: "error", desc: "With its requirement held, a gate did not let the player through." },
   "inject.gate_leaks": { severity: "error", desc: "Without its requirement, a gate let the player through." },

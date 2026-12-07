@@ -10,6 +10,7 @@ import { Bot, type PlaytestRun } from "./bot";
 import type { PlanHints } from "./brain";
 import { dyn, issue, timed, placePath, playCap, worldFor } from "./shared";
 import { openPlaytestStage } from "./open/stage";
+import { permadeathIssues } from "./permadeath";
 
 export interface PlayOptions {
   seed: number;
@@ -112,6 +113,7 @@ export const playtestStage: VerifyStage = {
       ctx.report.playtests.push(run.result);
       ctx.report.issues.push(...runIssues(spec, world, run, { balanceLater: !ctx.options.noBalance }));
     }
+    if (d.main) ctx.report.issues.push(...permadeathIssues(spec, d.main.run));
     if (d.main?.run.result.outcome === "won") ctx.report.issues.push(...regionIssues(spec, d.main.run));
     });
   },

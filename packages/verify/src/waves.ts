@@ -1,0 +1,148 @@
+/**
+ * Wave games and defend stages (issues #9, #12).
+ *
+ * - Survive stages in a game with waves count waves cleared in the stage (the sim, logic/
+ *   quests.ts): their targets must fit the waves the regions run.
+ * - Every wave number in the game's text agrees with the spec's wave counts. With one wave
+ *   count in the game a wrong number is corrected in code; otherwise it is reported.
+ * - A defend stage needs something that can attack its target, and a target that can be
+ *   attacked (a pylon), or the stage cannot be lost.
+ */
+import type { GameSpec } from "@gen/spec";
+import type { Ctx } from "./context";
+import { collectText } from "./text";
+
+const WORDS: Record<string, number> = {
+  one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12,
+  thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20,
+};
+const NUM = `(\\d+|${Object.keys(WORDS).join("|")})`;
+/** "9 waves", "all ten waves" (a count) and "wave 10" (a wave's number). */
+const COUNT_RE = new RegExp(`\\b${NUM}\\s+waves\\b`, "gi");
+const NUMBER_RE = new RegExp(`\\bwave\\s+${NUM}\\b`, "gi");
+
+const value = (s: string): number => WORDS[s.toLowerCase()] ?? Number(s);
+
+/** Regions that run waves, as the sim counts them (a waves setting and enemies to fill them). */
+export function waveRegionsOf(spec: GameSpec) {
+  return spec.regions.filter((r) => !!r.waves && r.enemies.length > 0);
+}
+
+/** Wave counts the text may state: each region's count, their total, and every survive target and running total. */
+function validCounts(spec: GameSpec): Set<number> {
+  const regions = waveRegionsOf(spec);
+  const ok = new Set<number>(regions.map((r) => r.waves!.count));
+  ok.add(regions.reduce((n, r) => n + r.waves!.count, 0));
+  for (const q of spec.quests) {
+    let run = 0;
+    for (const s of q.stages) {
+      if (s.objective.type !== "survive") continue;
+      ok.add(s.objective.n);
+      run += s.objective.n;
+      ok.add(run);
+    }
+  }
+  return ok;
+}
+
+interface WaveMention { path: string; text: string; start: number; end: number; said: number; kind: "count" | "number"; raw: string }
+
+function mentions(spec: GameSpec): WaveMention[] {
+  const out: WaveMention[] = [];
+  for (const s of collectText(spec)) {
+    if (!s.text) continue;
+    for (const [re, kind] of [[COUNT_RE, "count"], [NUMBER_RE, "number"]] as const) {
+      for (const m of s.text.matchAll(re)) {
+        const digits = m[1]!;
+        const start = m.index! + m[0].indexOf(digits);
+        out.push({ path: s.path, text: s.text, start, end: start + digits.length, said: value(digits), kind, raw: digits });
+      }
+    }
+  }
+  return out;
+}
+
+/** Is this mention wrong for the spec? A count must be one the spec has; a wave's number must exist. */
+function wrong(m: WaveMention, counts: Set<number>, most: number): boolean {
+  return m.kind === "count" ? !counts.has(m.said) : m.said < 1 || m.said > most;
+}
+
+/** Fix pass: with a single wave count in the game, wrong wave numbers in text are set to it. */
+export function fixWaveText(ctx: Ctx): void {
+  const spec = ctx.spec;
+  const regions = waveRegionsOf(spec);
+  if (!regions.length) return;
+  const counts = new Set(regions.map((r) => r.waves!.count));
+  if (counts.size !== 1) return;
+  const count = [...counts][0]!;
+  const valid = validCounts(spec);
+  const byPath = new Map<string, WaveMention[]>();
+  for (const m of mentions(spec)) if (wrong(m, valid, count)) byPath.set(m.path, [...(byPath.get(m.path) ?? []), m]);
+  for (const [path, list] of byPath) {
+    let text = list[0]!.text;
+    for (const m of [...list].sort((a, z) => z.start - a.start)) text = text.slice(0, m.start) + (/^\d+$/.test(m.raw) ? String(count) : wordFor(count, m.raw)) + text.slice(m.end);
+    if (!setAt(spec, path, text)) continue;
+    ctx.fixed("text.wave_count", path, `Text said ${list.map((m) => `"${m.raw}"`).join(" and ")} about the waves, but the game has ${count}; corrected to ${count}.`,
+      `Write wave counts from the regions' waves settings.`, "info");
+  }
+}
+
+function wordFor(n: number, like: string): string {
+  const w = Object.keys(WORDS).find((k) => WORDS[k] === n) ?? String(n);
+  return like[0] === like[0]!.toUpperCase() ? w[0]!.toUpperCase() + w.slice(1) : w;
+}
+
+/** Set a string at a spec path such as `quests[0].stages[1].text`. */
+function setAt(root: unknown, path: string, text: string): boolean {
+  const keys = path.match(/[^.[\]]+/g) ?? [];
+  let cur = root as Record<string, unknown>;
+  for (let i = 0; i < keys.length - 1; i++) {
+    const next = cur?.[keys[i]!];
+    if (!next || typeof next !== "object") return false;
+    cur = next as Record<string, unknown>;
+  }
+  const last = keys[keys.length - 1];
+  if (last === undefined || typeof cur[last] !== "string") return false;
+  cur[last] = text;
+  return true;
+}
+
+/** Check pass: survive targets fit the waves, wave numbers in text agree, defend stages can be attacked. */
+export function checkWaves(ctx: Ctx): void {
+  const spec = ctx.spec;
+  const regions = waveRegionsOf(spec);
+  const pool = regions.reduce((n, r) => n + r.waves!.count, 0);
+  if (regions.length && !spec.open) {
+    spec.quests.forEach((q, qi) => {
+      let run = 0;
+      q.stages.forEach((s, si) => {
+        if (s.objective.type !== "survive") return;
+        run += s.objective.n;
+        if (run > pool) {
+          ctx.add("quest.survive_waves", `quests[${qi}].stages[${si}].objective.n`,
+            `Quest ${q.id}'s survive stages ask for ${run} waves by stage ${si + 1}, but the game has ${pool}. Each survive stage counts the waves cleared during it.`,
+            `Lower n so the survive stages of the quest add up to at most ${pool}.`);
+        }
+      });
+    });
+    const valid = validCounts(spec);
+    const most = Math.max(...regions.map((r) => r.waves!.count), pool);
+    for (const m of mentions(spec)) {
+      if (!wrong(m, valid, most)) continue;
+      ctx.add("text.wave_count", m.path, `This text says "${m.text.slice(Math.max(0, m.start - 12), m.end + 6).trim()}", but the game's wave counts are ${[...new Set(regions.map((r) => r.waves!.count))].join(" and ")}.`,
+        `Use the wave count of the region the text is about.`);
+    }
+  }
+  spec.quests.forEach((q, qi) => q.stages.forEach((s, si) => {
+    if (s.objective.type !== "defend" || spec.open) return;
+    const path = `quests[${qi}].stages[${si}].objective`;
+    const target = spec.objects.find((x) => x.id === s.objective.ref);
+    if (!spec.enemies.length) {
+      ctx.add("quest.defend_unthreatened", `${path}.ref`, `Quest ${q.id} asks to defend ${s.objective.ref}, but the game has no enemies to attack it, so the stage cannot be lost.`,
+        `Add enemies to the region of ${s.objective.ref}, or use another objective.`);
+    } else if (target && target.type !== "pylon") {
+      ctx.add("quest.defend_unthreatened", `${path}.ref`, `Quest ${q.id} asks to defend ${target.id}, a ${target.type}, which enemies cannot damage, so the stage cannot be lost.`,
+        `Make ${target.id} a pylon.`, "warn");
+    }
+  }));
+}

@@ -48,6 +48,8 @@ export interface Ctx {
   flagsSet: Set<string>;
   /** Open worlds: each block's kind, the item it drops and the first region it is in (for objectives naming a block). */
   blocks?: Map<string, { kind: string; drop: string; region: string }>;
+  /** Regional games with waves: a survive objective's n is waves to clear, not seconds (compile/waves.ts). */
+  waves?: boolean;
 }
 
 export const newTables = (): Tables => ({
@@ -394,7 +396,7 @@ export function normObjective(o: unknown, ctx: Ctx): Objective | null {
   }
   if (type === "build") to = ctx.t.landmark.resolve(x.to);
   let n = Math.round(num(x.n, 1));
-  if (type === "survive") n = clamp(n > 1 ? n : 60, 5, 3600);
+  if (type === "survive") n = ctx.waves ? clamp(n, 1, 99) : clamp(n > 1 ? n : 60, 5, 3600);
   else if (type === "defend") n = clamp(n > 1 ? n : 30, 5, 600);
   else if (type === "escape") n = clamp(n, 1, 5);
   else if (type === "race") n = clamp(n > 1 ? n : 5, 2, 12);

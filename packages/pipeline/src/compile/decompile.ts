@@ -26,6 +26,8 @@ export function decompile(spec: GameSpec): {
     ...defaultAxes(spec.meta.view, { genre, combat: "mixed", difficulty: spec.meta.difficulty, ...(open ? { structure: "open_world" } : {}) }),
     ...(open?.family === "both" ? { secondaryGenre: "survival_sandbox" as const } : {}),
     tone: spec.meta.tone,
+    // A game with permadeath had it chosen by its creator; compile keeps it only then (deathRule).
+    ...(spec.lose.death === "permadeath" ? { permadeath: true } : {}),
   };
   const brief: BriefOut = {
     title: spec.meta.title, tagline: spec.meta.tagline, tone: spec.meta.tone, minutes: spec.meta.minutes, difficulty: spec.meta.difficulty,

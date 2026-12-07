@@ -8,6 +8,7 @@ import {
   difficultyHpMul, t5, type GameSpec,
 } from "@gen/spec";
 import type { Ctx } from "./context";
+import { outranges, startReach, standoff, waveRoster } from "@gen/sim/logic/roster";
 
 /** Patterns that never threaten the player on their own. */
 export const PASSIVE_PATTERNS = new Set(["enrage", "shield_phase"]);
@@ -132,6 +133,8 @@ export function checkFairness(ctx: Ctx): void {
   BOSS_TELL_TIME.forEach((t, i) => { if (t < FAIR.minTell) ctx.add("fair.tell_floor", "tuning.BOSS_TELL_TIME", `Boss tell for speed tier ${i + 1} is ${t}s, under the ${FAIR.minTell}s floor.`, "Raise the tuning table."); });
   ENEMY_TELL_TIME.forEach((t, i) => { if (t < FAIR.minTell) ctx.add("fair.tell_floor", "tuning.ENEMY_TELL_TIME", `Enemy tell for aggression tier ${i + 1} is ${t}s, under the ${FAIR.minTell}s floor.`, "Raise the tuning table."); });
 
+  checkWaveOne(ctx);
+
   if (spec.lose.death === "permadeath" && spec.meta.minutes > PERMADEATH_MINUTES) {
     ctx.add("lose.permadeath_long", "lose.death", `Permadeath in a ${spec.meta.minutes}-minute game makes one mistake cost the whole run.`,
       `Use death: "respawn", or shorten the game to ${PERMADEATH_MINUTES} minutes or less.`);
@@ -150,4 +153,24 @@ export function mustDefeat(spec: GameSpec): string[] {
     if (s.objective.type === "defeat" || s.objective.type === "clear") out.push(`${s.objective.type} ${s.objective.ref} for quest ${q.id}`);
   }
   return out;
+}
+
+/**
+ * Wave 1 must be answerable with the starting weapon: the sim's roster (sim logic/roster.ts)
+ * keeps ranged enemies that stand off farther than the primary weapon reaches out of wave 1
+ * of a multi-wave region whenever the mix has anything else. Reported when it has nothing else.
+ */
+export function checkWaveOne(ctx: Ctx): void {
+  const spec = ctx.spec;
+  if (spec.open) return;
+  const reach = startReach(spec);
+  spec.regions.forEach((r, ri) => {
+    if (!r.waves || r.waves.count < 2 || !r.enemies.length) return;
+    for (const e of waveRoster(spec, r, 1)) {
+      if (!outranges(spec, e)) continue;
+      ctx.add("fair.wave_outrange", `regions[${ri}].enemies`,
+        `Wave 1 in ${r.id} can only field ${e.id}, a ${e.archetype} that attacks from about ${Math.round(standoff(e))} tiles, beyond the ${Math.round(reach * 10) / 10}-tile reach of the starting weapon ${spec.player.primary || "(none)"}.`,
+        `Add a weaker close-range enemy to ${r.id}'s mix, or give the player a ranged primary weapon with more range.`);
+    }
+  });
 }
