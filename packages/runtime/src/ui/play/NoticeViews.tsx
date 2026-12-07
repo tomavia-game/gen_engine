@@ -50,7 +50,9 @@ export function Banners(): ReactElement {
   const quest = notices.visible("quest")[0];
   const action = major ? actionForTopic(major.about) : null;
   let card: ReactElement | null = null;
-  if (major?.kind === "briefing") card = <Briefing key={major.id} id={major.id} />;
+  // An open world's act banner is drawn by the story layer (open/flesh/StoryHud.tsx), in its own place.
+  if (major?.kind === "act") card = null;
+  else if (major?.kind === "briefing") card = <Briefing key={major.id} id={major.id} />;
   else if (major?.kind === "objective") card = <ObjectiveCard key={major.id} n={major} />;
   else if (major) {
     card = (
@@ -105,7 +107,7 @@ export function Toasts(): ReactElement | null {
 
 export function HintView(): ReactElement | null {
   const { notices } = useHud();
-  const h = notices.visible("hint")[0];
+  const h = notices.laneHeld("hint") ? undefined : notices.visible("hint")[0];
   if (!h) return null;
   // Text that names its controls inline needs no leading glyph.
   const action = hasTokens(h.title) ? null : actionForTopic(h.about);

@@ -74,10 +74,11 @@ export function useClarityStyles(): void {
 /* ------------------------------------------------------------- the lesson */
 
 export function ClarityHud({ quiet }: { quiet: boolean }): ReactElement | null {
-  const { state } = useHud();
+  const { state, notices } = useHud();
   useClarityStyles();
   const l = state.open?.tutorial;
-  if (quiet || !l || state.mode !== "playing") return null;
+  // #29: one overlay teaches at a time; the lesson waits for the goal card, the act banner and a hint.
+  if (quiet || !l || state.mode !== "playing" || notices.teachingBusy) return null;
   return (
     <div className="gx-chip gx-cl-lesson" role="status" aria-live="polite" key={l.about}>
       <span className="gx-cl-k">Tip {l.step}/{l.of}</span>

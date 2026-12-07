@@ -156,7 +156,8 @@ export function openBindingLabel(action: OpenAction, kind: Kind): string[] {
       case "accelerate": return ["W"];
       case "brake": return ["S"];
       case "steer": return ["A D"];
-      case "handbrake": return ["Space"];
+      // The same keys, in the same order, as Dash: a tip may name either ("Hold {dash} to drift").
+      case "handbrake": return ["Shift", "Space"];
       case "horn": return ["G"];
       case "exit": return ["E"];
       case "camera": return lookLabels ? ["Mouse", "Z X"] : ["Z X"];

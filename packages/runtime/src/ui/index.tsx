@@ -188,7 +188,7 @@ export function Hud(props: HudProps): ReactElement {
   const sound = useCallback((name: string) => soundRef.current?.(name), []);
   useInsertionEffect(() => injectStyles(), []);
 
-  const notices = useMemo(() => new Notices(() => performance.now()), []);
+  const notices = useMemo(() => Object.assign(new Notices(() => performance.now()), { cardsHoldHints: !!spec.open }), []);
   const rootRef = useRef<HTMLDivElement>(null);
   const registry = useMemo(() => new NavRegistry(), []);
   useStore(store, (ev) => {

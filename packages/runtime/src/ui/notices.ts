@@ -12,6 +12,12 @@
  * lane, so they queue one after another instead of stacking in the middle of
  * the screen. The lane is held while a dialogue, shop or level-up panel covers
  * play: a card that arrives during a conversation waits until it closes.
+ *
+ * Open worlds (#29) add one rule for a calm first minute: one teaching or
+ * announcement overlay at a time, most important first. The act banner is a card
+ * in the major lane (kind "act"), so it queues behind the goal card, and the hint
+ * lane is held while a card is up (`cardsHoldHints`); the opening lesson waits for
+ * both (`teachingBusy`).
  */
 import { ABILITIES, type GameSpec, type SimEvent, type SimState } from "@gen/spec";
 
@@ -32,8 +38,8 @@ export interface NoticeInput {
   n?: number;
   /** Item id whose icon to show. */
   item?: string;
-  /** Card layout: an objective change or the opening briefing. Plain banners leave it unset. */
-  kind?: "objective" | "briefing";
+  /** Card layout: an objective change, the opening briefing or an open world's act banner. Plain banners leave it unset. */
+  kind?: "objective" | "briefing" | "act";
   /** Quest the card is about. */
   quest?: string;
   /** Display time override in ms. */
@@ -86,7 +92,10 @@ export class Notices {
   private seq = 0;
   private fns = new Set<() => void>();
   private pausedAt: number | null = null;
-  private heldAt: number | null = null;
+  /** Lane to the time it was held (major: behind a panel; hint: behind a card in an open world). */
+  private holds: Partial<Record<Lane, number>> = {};
+  /** Open worlds: hints wait while a card is up, so only one overlay teaches at a time. */
+  cardsHoldHints = false;
   private lastMode: SimState["mode"] | null = null;
   private briefedAt = -Infinity;
   /** Bumped on every change; React reads it as the snapshot. */
@@ -131,6 +140,43 @@ export class Notices {
     n.shownAt = t;
     n.until = t + this.duration(lane, n);
     this.shown[lane].push(n);
+    if (lane === "major") this.syncHintHold();
+  }
+
+  /** Hold or release a lane: new notices queue, visible ones stop their clocks, and all resume on release. */
+  private hold(lane: Lane, held: boolean): void {
+    const t = this.now();
+    const at = this.holds[lane];
+    if (held && at === undefined) {
+      this.holds[lane] = t;
+    } else if (!held && at !== undefined) {
+      const d = t - at;
+      delete this.holds[lane];
+      for (const n of this.shown[lane]) {
+        n.until += d;
+        n.shownAt += d;
+      }
+      this.promote(lane);
+      this.changed();
+    }
+  }
+
+  /** In an open world the hint lane waits while a card is up. */
+  private syncHintHold(): void {
+    if (this.cardsHoldHints) this.hold("hint", this.shown.major.length > 0);
+  }
+
+  /** Whether a lane is waiting (the HUD hides a held lane's visible notice). */
+  laneHeld(lane: Lane): boolean {
+    return this.isHeld(lane);
+  }
+
+  /**
+   * #29: something that teaches or announces is on screen (a card, the act banner, a hint),
+   * so the opening lesson waits its turn.
+   */
+  get teachingBusy(): boolean {
+    return (this.shown.major.length > 0 && !this.isHeld("major")) || (this.shown.hint.length > 0 && !this.isHeld("hint"));
   }
 
   push(lane: Lane, input: NoticeInput): void {
@@ -177,6 +223,7 @@ export class Notices {
       if (i >= 0) {
         this.shown[lane].splice(i, 1);
         this.promote(lane);
+        if (lane === "major") this.syncHintHold();
         this.changed();
         return;
       }
@@ -197,7 +244,7 @@ export class Notices {
   }
 
   private isHeld(lane: Lane): boolean {
-    return lane === "major" && this.heldAt !== null;
+    return this.holds[lane] !== undefined;
   }
 
   /**
@@ -205,23 +252,11 @@ export class Notices {
    * cards queue, a visible card's clock stops, and everything resumes when released.
    */
   setHeld(held: boolean): void {
-    const t = this.now();
-    if (held && this.heldAt === null) {
-      this.heldAt = t;
-    } else if (!held && this.heldAt !== null) {
-      const d = t - this.heldAt;
-      this.heldAt = null;
-      for (const n of this.shown.major) {
-        n.until += d;
-        n.shownAt += d;
-      }
-      this.promote("major");
-      this.changed();
-    }
+    this.hold("major", held);
   }
 
   get held(): boolean {
-    return this.heldAt !== null;
+    return this.isHeld("major");
   }
 
   /** Expire and promote. Returns true if anything changed. */
@@ -236,6 +271,7 @@ export class Notices {
       if (this.shown[lane].length !== before) dirty = true;
       if (this.promote(lane)) dirty = true;
     }
+    if (dirty) this.syncHintHold();
     if (dirty) this.changed();
     return dirty;
   }
@@ -266,6 +302,7 @@ export class Notices {
       this.shown[lane] = [];
       this.queued[lane] = [];
     }
+    delete this.holds.hint;
     this.briefedAt = -Infinity;
     this.changed();
   }
