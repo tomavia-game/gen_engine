@@ -35,6 +35,10 @@ export interface CrimeData {
   escapeT: number;
   /** Seconds until the next pursuer may spawn. */
   spawnT: number;
+  /** Seconds until another pursuit car may join the chase (WANTED.carEvery). */
+  carT: number;
+  /** Play time of the last rise of the level (WANTED.riseGap). */
+  riseAt: number;
   witnesses: Witness[];
   /** Respawn count of the core last seen (a change clears the wanted level). */
   respawns: number;
@@ -68,7 +72,7 @@ export function freshCrime(g: Game): CrimeData {
   for (const f of g.spec.factions ?? []) rep[f.id] = startRep(f);
   const cur = g.spec.progression.currency;
   return {
-    v: CRIME_VERSION, heat: 0, stars: 0, lastX: 0, lastY: 0, seen: false, escapeT: 0, spawnT: 0, witnesses: [],
+    v: CRIME_VERSION, heat: 0, stars: 0, lastX: 0, lastY: 0, seen: false, escapeT: 0, spawnT: 0, carT: 0, riseAt: -1e9, witnesses: [],
     respawns: 0, rep, wheel: [], cur: 0, mags: {}, reload: {}, loaded: [], emptyT: 0, inGarage: false,
     money: cur ? g.d.state.player.inventory[cur] ?? 0 : 0,
   };

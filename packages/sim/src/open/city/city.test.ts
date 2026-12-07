@@ -13,7 +13,7 @@ import { openShop } from "../../logic/shop";
 import { input, run } from "../../testing";
 import { core, hostileSpawnOk } from "../core";
 import { inputs, live, openGame, openSpec, place, plain, quest } from "../core/test-helpers";
-import { giveMoney, money, setStars, stars } from "../crime";
+import { crime, giveMoney, money, setStars, stars } from "../crime";
 import { put } from "../crime/test-helpers";
 import { city } from "./data";
 import { sellOffers } from "./sell";
@@ -238,6 +238,42 @@ describe("busted", () => {
     const ev = run(g, 2);
     expect(ev.some((e) => e.t === "busted")).toBe(true);
     expect(g.state.mode).toBe("playing");
+  });
+
+  /** One star with a shooter on the beat (the fixture's lowest rank only uses a baton) at `dx` from the player, pursuing. */
+  function shooterAt(dx: number): { g: Game; cop: Entity } {
+    const g = cityGame();
+    wanted(g, 1).gone = true;
+    g.compact();
+    crime(g).spawnT = 1e9;
+    const cop = put(g, "watch_gunner", g.player.x + dx, g.player.y);
+    cop.ai.owPur = true;
+    return { g, cop };
+  }
+
+  it("at low stars a pursuer who sees a player on foot walks up to arrest them before anyone shoots", () => {
+    const { g, cop } = shooterAt(8);
+    let ev: SimEvent[] = [];
+    let tells = 0;
+    for (let i = 0; i < 60 * 12 && !ev.some((e) => e.t === "busted"); i++) {
+      ev = ev.concat(run(g, 1));
+      if (cop.telegraphs.length) tells++;
+      if (!ev.some((e) => e.t === "busted")) expect(g.player.hp).toBe(g.player.maxHp);
+    }
+    expect(ev.some((e) => e.t === "busted")).toBe(true);
+    expect(tells).toBe(0);
+  });
+
+  it("a player who fights back is fought: the law shoots again", () => {
+    const { g, cop } = shooterAt(8);
+    let tells = 0;
+    for (let i = 0; i < 60 * 6; i++) {
+      // As if the player swung at someone every frame.
+      city(g).foughtAt = g.d.playTime;
+      run(g, 1);
+      if (cop.telegraphs.length) tells++;
+    }
+    expect(tells).toBeGreaterThan(0);
   });
 
   it("above PROPERTY.bustMaxStars the law does not arrest", () => {

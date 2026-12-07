@@ -9,6 +9,11 @@
  *   top speed, choosing turns at nodes by g.rand(), stopping for obstacles in a ray
  *   AMBIENT.ray tiles ahead, honking after AMBIENT.honkAfter seconds and overtaking a
  *   still obstacle (a parked car) after AMBIENT.passAfter when the other lane is free.
+ *   Blocked for AMBIENT.giveUp (a gridlock, a car parked across a busy lane, a dead end)
+ *   it gives up: an ambient car off screen is marked `gaveUp` for the ambient pass to
+ *   replace, any other turns round in a few forward and reverse moves (AMBIENT.turnMax at
+ *   most) and drives back the way it came. It never chooses a dead end while it has a
+ *   choice, and turns round at once at the end of one.
  * - pursue: chase an entity, straight at it when it is near and in sight, otherwise
  *   along the road graph; keep VEHICLE.pursueGap behind unless ramming. A ram is a
  *   telegraph (a line toward the target, a horn) of at least OPEN_FAIR.ramTell during
@@ -40,7 +45,11 @@ type Pt = { x: number; y: number };
 
 export type Orders =
   | { m: "park" }
-  | { m: "traffic"; e: number; from: number; next: number; pass: number }
+  | {
+      m: "traffic"; e: number; from: number; next: number; pass: number;
+      /** Turning round (seconds left of AMBIENT.turnMax), its phase (1 forward, -1 reverse) and seconds in it. */
+      turn?: number; tph?: number; tpt?: number;
+    }
   | { m: "pursue"; tgt: number; ram: boolean; pts: Pt[]; pi: number; replan: number; rs: "chase" | "tell" | "ram" | "cool"; rt: number }
   | { m: "route"; tx: number; ty: number; share: number; pts: Pt[]; pi: number; done: boolean }
   | { m: "flee"; from: number; pts: Pt[]; pi: number; replan: number };
@@ -182,7 +191,11 @@ function followInput(g: Game, v: Entity, pts: Pt[], f: Follow, share: number, st
     const p = pts[f.pi]!;
     const d = Math.sqrt((p.x - v.x) ** 2 + (p.y - v.y) ** 2);
     const last = f.pi === pts.length - 1;
-    if (d < (last ? 1.5 : reach)) {
+    // A sharp corner is reached only near it: skipped from a speed-scaled distance, the slow-down for
+    // the bend never happens and a fast car cuts the corner into the buildings on its inside.
+    const n = pts[f.pi + 1];
+    const sharp = !!n && f.pi > 0 && Math.abs(angDiff(Math.atan2(n.y - p.y, n.x - p.x), Math.atan2(p.y - pts[f.pi - 1]!.y, p.x - pts[f.pi - 1]!.x))) > 0.6;
+    if (d < (last ? 1.5 : sharp ? 2.2 : reach)) {
       f.pi++;
       continue;
     }
@@ -200,16 +213,44 @@ function followInput(g: Game, v: Entity, pts: Pt[], f: Follow, share: number, st
   const dy = p.y - v.y;
   const d = Math.sqrt(dx * dx + dy * dy);
   let mag = Math.max(CRAWL, share);
-  // Bends: slow toward the corner speed when the next leg turns sharply.
+  let slow = false;
+  // Bends: slow toward the corner speed when the next leg turns sharply, braking rather than coasting
+  // (a car coasting from top speed is still fast at the corner and runs wide into whatever is beyond it).
   const q = pts[f.pi + 1];
   if (q) {
     const a1 = Math.atan2(dy, dx);
     const a2 = Math.atan2(q.y - p.y, q.x - p.x);
     const bend = Math.abs(angDiff(a2, a1));
-    if (bend > 0.6 && d < 4 + spd * 0.6) mag = Math.min(mag, Math.max(CRAWL, Math.max(0.3, 1 - bend / 2.4) * share));
+    if (bend > 0.6 && d < 4 + spd * 0.6) (mag = Math.min(mag, Math.max(CRAWL, Math.max(0.3, 1 - bend / 2.4) * share))), (slow = true);
   } else if (stop) mag = Math.min(mag, Math.max(0.15, d / 8));
   void st;
-  return { x: dx, y: dy, mag, brake: false };
+  const aim = rejoin(v, pts, f.pi, spd);
+  return { x: aim ? aim.x - v.x : dx, y: aim ? aim.y - v.y : dy, mag, brake: false, ...(slow ? { stop: true } : {}) };
+}
+
+/** Off its leg by more than this (tiles), a route follower steers back onto the leg instead of straight at the point. */
+const OFF_LEG = 1.5;
+
+/**
+ * Knocked off its leg (run wide at a corner, backed off a wall), a car heading straight for the next
+ * point cuts across whatever lies between, such as the corner of a building on the inside of the turn,
+ * and wedges its nose there. Aim instead a little ahead of the nearest point of the leg, back onto the road.
+ */
+export function rejoin(v: Entity, pts: Pt[], pi: number, spd: number): Pt | null {
+  const a = pi > 0 ? pts[pi - 1] : undefined;
+  const b = pts[pi];
+  if (!a || !b) return null;
+  const lx = b.x - a.x;
+  const ly = b.y - a.y;
+  const len = Math.sqrt(lx * lx + ly * ly);
+  if (len < 2) return null;
+  const ux = lx / len;
+  const uy = ly / len;
+  const rx = v.x - a.x;
+  const ry = v.y - a.y;
+  if (Math.abs(rx * uy - ry * ux) <= OFF_LEG) return null;
+  const s = Math.min(len, Math.max(0, rx * ux + ry * uy) + Math.max(2, spd * 0.3));
+  return { x: a.x + ux * s, y: a.y + uy * s };
 }
 
 /* ------------------------------------------------------------------ traffic */
@@ -229,6 +270,9 @@ function trafficInput(g: Game, v: Entity, c: Extract<Orders, { m: "traffic" }>):
   let t = (v.x - from.x) * dir.x + (v.y - from.y) * dir.y;
   // Choose the next edge in good time (seeded), and switch onto it at the junction.
   if (c.next < 0 || !net.edges[c.next]) c.next = chooseNext(g, net, e, to, kinds);
+  // A dead end ahead (no other way on): turn round before reaching it rather than wait at its wall.
+  if (!c.turn && c.next === c.e && e.len - t < 4 + st.size) startTurn(net, v, c);
+  if (c.turn) return turnInput(g, v, c);
   const off = laneOffset(e);
   if (t >= e.len - off - 0.6) {
     const nx = net.edges[c.next]!;
@@ -260,7 +304,13 @@ function trafficInput(g: Game, v: Entity, c: Extract<Orders, { m: "traffic" }>):
   const turn = d1.x * d2.x + d1.y * d2.y;
   if (turn < 0.7 && cur.len - t < 9) mag *= 0.55;
   // Obstacles ahead.
-  const ob = obstacleAhead(g, v, AMBIENT.ray);
+  let ob = obstacleAhead(g, v, AMBIENT.ray);
+  if (ob && !ob.id) {
+    // A wall straight ahead of a car still swinging into its lane (out of a turn, or turned round) is not
+    // where it is going: look along the way it steers, or it would wait for ever at a kerb it is turning from.
+    const ang = Math.atan2(aim.y - v.y, aim.x - v.x);
+    if (Math.abs(angDiff(ang, v.dir)) > 0.15) ob = obstacleAhead(g, v, AMBIENT.ray, false, ang);
+  }
   let stop = false;
   if (ob && c.pass > 0 && ob.still && !ob.walker) {
     // Going round a parked car: crawl past it in the other lane, slowly enough that a scrape is only a nudge.
@@ -280,15 +330,93 @@ function trafficInput(g: Game, v: Entity, c: Extract<Orders, { m: "traffic" }>):
       }
       // A still obstacle that is not a person: go round it in the other lane when it is clear.
       if (v.ai.blockT >= AMBIENT.passAfter && ob.still && !ob.walker && c.pass <= 0 && laneClear(g, v, cur, c.from, t)) c.pass = 4;
+      else if (v.ai.blockT >= AMBIENT.giveUp) {
+        // Waited long enough: an ambient car out of sight is replaced (the ambient pass removes it);
+        // anything else turns round and goes back the way it came.
+        if (v.ai.amb === "traffic" && !onScreen(g, v.x, v.y)) v.ai.gaveUp = true;
+        else startTurn(net, v, c);
+        v.ai.blockT = 0;
+      }
     }
-  } else v.ai.blockT = 0;
+  } else {
+    v.ai.blockT = 0;
+    // On its way again: it counts toward the traffic cap like any other car.
+    if (v.ai.gaveUp) v.ai.gaveUp = false;
+  }
   if ((v.ai.hornT ?? 0) > 0) v.ai.hornT -= g.dt;
   void st;
   return { x: aim.x - v.x, y: aim.y - v.y, mag, brake: false, stop };
 }
 
+/** Head back along the current edge: the lane on the other side, reached by turning round. */
+function startTurn(net: RoadNet, v: Entity, c: Extract<Orders, { m: "traffic" }>): void {
+  const e = net.edges[c.e];
+  if (!e) return;
+  c.from = otherEnd(e, c.from);
+  c.next = -1;
+  c.pass = 0;
+  c.turn = AMBIENT.turnMax;
+  c.tph = 1;
+  c.tpt = 0;
+  v.ai.blockT = 0;
+}
+
+/** Turned within this angle (radians) of the new lane's direction: the turn is done. */
+const TURNED = 0.3;
+
+/**
+ * Turning round: forward with the wheels on full lock until something is close ahead (or a
+ * moment passes), then reverse with them the other way until something is close behind, as
+ * often as the road's width needs, toward the left (across the oncoming lane). Out of time,
+ * an ambient car is marked to be replaced and any car is handed to the stuck watch.
+ */
+function turnInput(g: Game, v: Entity, c: Extract<Orders, { m: "traffic" }>): DriveInput {
+  const net = roadNet(g)!;
+  const e = net.edges[c.e]!;
+  const d = edgeDir(e, c.from);
+  const want = Math.atan2(d.y, d.x);
+  const delta = angDiff(want, v.dir);
+  c.turn = (c.turn ?? 0) - g.dt;
+  c.tpt = (c.tpt ?? 0) + g.dt;
+  if (Math.abs(delta) < TURNED || c.turn <= 0) {
+    if (c.turn <= 0) {
+      if (v.ai.amb === "traffic") v.ai.gaveUp = true;
+      // The stuck watch puts it back on a road (on screen too: it has been stuck long enough).
+      v.ai.stk = Math.max(v.ai.stk ?? 0, VEHICLE.stuckReset * 2);
+    }
+    c.turn = 0;
+    c.tph = 0;
+    c.tpt = 0;
+    v.ai.blockT = 0;
+    return NO_DRIVE;
+  }
+  // y grows down: a negative angle turns left. Nearly straight back, turn left; otherwise the short way.
+  const s = Math.abs(delta) > 2.6 ? -1 : Math.sign(delta) || -1;
+  const spd = forwardSpeed(v);
+  if (c.tph === 1) {
+    const ob = obstacleAhead(g, v, 1.2);
+    if ((ob && ob.d < 0.6) || c.tpt > 2.2) (c.tph = -1), (c.tpt = 0);
+  } else {
+    const ob = obstacleAhead(g, v, 1.2, true);
+    if ((ob && ob.d < 0.6) || c.tpt > 1.6) (c.tph = 1), (c.tpt = 0);
+  }
+  if (c.tph === 1) {
+    const a = v.dir + s * 1.4;
+    return { x: Math.cos(a), y: Math.sin(a), mag: spd < -0.3 ? 0.2 : 0.45, brake: false };
+  }
+  // Reverse: the stick well behind, so the nose keeps swinging the same way (drive.ts turns the rear toward the stick).
+  const a = v.dir - s * (Math.PI - 0.7);
+  return { x: Math.cos(a), y: Math.sin(a), mag: 0.5, brake: false };
+}
+
+/** A node where a vehicle of these kinds can only turn back. */
+function deadEnd(net: RoadNet, node: number, via: number, kinds: readonly string[]): boolean {
+  for (const ei of net.adj[node]!) if (ei !== via && kinds.includes(net.edges[ei]!.kind)) return false;
+  return true;
+}
+
 function chooseNext(g: Game, net: RoadNet, e: NetEdge, node: number, kinds: readonly string[]): number {
-  const opts: NetEdge[] = [];
+  let opts: NetEdge[] = [];
   const din = edgeDir(e, otherEnd(e, node));
   for (const ei of net.adj[node]!) {
     if (ei === e.i) continue;
@@ -297,6 +425,9 @@ function chooseNext(g: Game, net: RoadNet, e: NetEdge, node: number, kinds: read
     opts.push(x);
   }
   if (!opts.length) return e.i;
+  // Not into a dead end while there is a way on.
+  const through = opts.filter((x) => !deadEnd(net, otherEnd(x, node), x.i, kinds));
+  if (through.length) opts = through;
   // Straight on is a little more likely than turning.
   let total = 0;
   const w = opts.map((x) => {
@@ -339,11 +470,11 @@ export interface Obstacle {
   id: number;
 }
 
-/** The nearest thing in a ray `len` tiles ahead of the vehicle's nose, within its width. */
-export function obstacleAhead(g: Game, v: Entity, len: number): Obstacle | null {
+/** The nearest thing in a ray `len` tiles ahead of the vehicle's nose (behind its tail with `back`; along `ang` instead of the heading when given), within its width. */
+export function obstacleAhead(g: Game, v: Entity, len: number, back = false, ang = v.dir): Obstacle | null {
   const st = statsOf(g, v);
-  const hx = Math.cos(v.dir);
-  const hy = Math.sin(v.dir);
+  const hx = back ? -Math.cos(ang) : Math.cos(ang);
+  const hy = back ? -Math.sin(ang) : Math.sin(ang);
   const half = st.size / 2;
   const reach = half + len;
   let best: Obstacle | null = null;
@@ -549,7 +680,7 @@ export function resetToRoad(g: Game, v: Entity): boolean {
     v.dir = Math.atan2(d.y, d.x);
     v.ai.spd = 0;
     const c = orders(v);
-    if (c.m === "traffic") (c.e = e.i), (c.from = n), (c.next = -1), (c.pass = 0);
+    if (c.m === "traffic") (c.e = e.i), (c.from = n), (c.next = -1), (c.pass = 0), (c.turn = 0), (v.ai.blockT = 0);
     else if (c.m === "pursue" || c.m === "flee") c.replan = 0;
     else if (c.m === "route") {
       const r = roadNet(g)!;

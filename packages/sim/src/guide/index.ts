@@ -19,6 +19,7 @@ import { HOW_GUIDES, OBJECTIVE_GUIDES } from "./registry";
 import { trackedQuest } from "../open/tutorial/data";
 import { bossName, enemyCount, itemCount, itemOne, landmarkName, npcName } from "./names";
 import { sentence } from "./words";
+import { nightGuide } from "./night";
 
 /** Recompute at least this often (ticks) while playing, so slow changes (walking past a landmark) show. */
 const REFRESH_TICKS = 30;
@@ -346,7 +347,9 @@ export function recomputeGuide(g: Game): void {
     v.instruction = r.text;
     if (!sameTarget(v.target, r.target)) v.target = r.target;
   }
-  const next = computeGuide(c);
+  const step = computeGuide(c);
+  // Night falling away from shelter: getting back comes before the step (open worlds with dangerous nights).
+  const next = (g.spec.open && nightGuide(g, step)) || step;
   const cur = s.guide;
   if (!next) s.guide = null;
   else if (!cur || cur.instruction !== next.instruction || cur.reason !== next.reason || !sameTarget(cur.target, next.target) || !sameExtras(cur, next)) s.guide = next;

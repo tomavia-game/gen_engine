@@ -245,8 +245,16 @@ export const CLOCK = {
   day: 7,
   dusk: 18,
   night: 20,
-  /** Seconds of warning before night falls when nights are dangerous. */
+  /** Seconds of warning before night falls when nights are dangerous (the least; far from shelter it comes earlier). */
   duskWarning: 30,
+  /**
+   * Far from shelter the warning comes early enough to walk back: the straight line to the nearest
+   * shelter times `walkDetour` (roads and walls make the way longer), at walking speed, plus `homeSlack`
+   * seconds to spare; never more than `warnMax` seconds before night.
+   */
+  walkDetour: 1.4,
+  homeSlack: 20,
+  warnMax: 90,
   /** Real seconds a sleep takes, whatever the hours skipped. */
   sleepSeconds: 3,
   /** Max live night-only enemies by spec.open.clock.nights, indexed 0..5. */
@@ -348,6 +356,14 @@ export const AMBIENT = {
   ray: 4,
   honkAfter: 2,
   passAfter: 4,
+  /**
+   * A traffic car blocked this many seconds gives up waiting (a gridlock, a dead end, a car parked in a
+   * lane with oncoming traffic): off screen an ambient car is replaced, on screen it turns round, taking at
+   * most `turnMax` seconds before the stuck watch puts it back on a road. A car that gave up never counts
+   * toward the district's traffic cap.
+   */
+  giveUp: 8,
+  turnMax: 12,
   /** No new car within this distance of another vehicle. */
   carGap: 8,
   /** Pedestrians: walking and running speeds, health, seconds of fleeing, dodge speed and how soon an oncoming vehicle makes them dodge (seconds to impact). */
@@ -388,6 +404,14 @@ export const WANTED = {
   spawnEvery: 1.2,
   /** Law members walking a beat around the player at zero stars (they witness crimes). */
   patrols: 2,
+  /**
+   * The level rises at most one star per crime and per `riseGap` seconds, so every star between is
+   * visited and shows its rank before the next. Heat beyond the next star waits, and raises the level
+   * one more star per `riseGap` only while the law still sees the player; escaping clears it.
+   */
+  riseGap: 4,
+  /** Seconds between two pursuit cars joining a chase: they arrive one by one, each announced by its siren. */
+  carEvery: 4,
 } as const;
 
 /** Factions and reputation (S3). */
@@ -509,6 +533,12 @@ export const OPEN_FAIR = {
    * re-checking sim/src/open/core/view.test.ts and life.test.ts (docs/STATUS.md).
    */
   view: { foot: 28, drive: 66 },
+  /**
+   * Pursuers (WANTED) appear at least this much further out than `view`: the far corner of the overhead
+   * camera on a phone held sideways (31 tiles on foot, 76 driving, measured above). The chase and
+   * first-person cameras draw nothing beyond `view` at all (CAMERA.fadeBand).
+   */
+  hostileEdge: { foot: 4, drive: 10 },
   /** A vehicle ram is announced (headlights, horn, a telegraph line) at least this long before it accelerates at the player. */
   ramTell: 0.6,
   /** No hostile spawns within this many tiles of a safehouse, bed or home. */

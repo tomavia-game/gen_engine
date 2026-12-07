@@ -12,6 +12,10 @@
  * fails, the wanted level clears and the player wakes at the nearest station or respawn
  * point with the core's respawn grace (it goes through the core's own respawn). Above
  * bustMaxStars, or in a vehicle, nothing changes: the law fights as before.
+ *
+ * Arrest first: while an arrest is possible and the player has not attacked anyone for
+ * PROPERTY.bustSeconds, law pursuers who see the player hold their fire and walk up to make
+ * the arrest (crime/factions.ts asks `arrestFirst`). The first attack ends that: they fight.
  */
 import { ECONOMY, PROPERTY } from "@gen/spec";
 import type { Entity } from "../../entity";
@@ -22,7 +26,7 @@ import { core, openArea, respawnPoints, worldPoint } from "../core";
 import { clearWanted, factionOf, lawFaction, lawMembers, money, stars, takeMoney, currency } from "../crime";
 import { isDriving } from "../vehicles";
 import { dropArmor } from "./armor";
-import { city } from "./data";
+import { city, usesCity } from "./data";
 import { endJob } from "./jobs";
 
 const scratch: Entity[] = [];
@@ -32,6 +36,12 @@ export function bustable(g: Game): boolean {
   if (!g.spec.open?.wanted || !lawFaction(g) || !g.player.alive || g.d.state.mode !== "playing") return false;
   const s = stars(g);
   return s >= 1 && s <= PROPERTY.bustMaxStars && !isDriving(g);
+}
+
+/** Should the law walk up to arrest the player rather than attack (on foot, 1 to bustMaxStars, not fighting)? */
+export function arrestFirst(g: Game): boolean {
+  if (!usesCity(g) || !bustable(g)) return false;
+  return g.d.playTime - (city(g).foughtAt ?? -1e9) >= PROPERTY.bustSeconds;
 }
 
 /** The nearest enforcer within bustRange, or null. */
@@ -56,6 +66,7 @@ export function bustInsteadOfDeath(g: Game, dmg: number, o: HitOpts): number {
 /** World hook part: an enforcer at a player who stopped fighting makes the arrest. */
 export function watchSurrender(g: Game, attacked: boolean): void {
   const d = city(g);
+  if (attacked) d.foughtAt = g.d.playTime;
   if (!bustable(g) || attacked || !enforcerAtHand(g)) {
     d.surrender = 0;
     return;

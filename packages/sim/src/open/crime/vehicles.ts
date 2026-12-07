@@ -5,7 +5,8 @@
  *   thrown out, is also an assault).
  * - Pursuit cars: from two stars (WANTED.cars[stars]) the law's rank vehicle comes with
  *   a crew of two of the rank's enemy, siren on, spawned on a road WANTED.spawnMin..
- *   spawnMax away off screen and never ahead of a moving player, driving the vehicle
+ *   spawnMax away off screen (past every camera's far corner, `pursuitRing`), one per
+ *   WANTED.carEvery, never ahead of a moving player, driving the vehicle
  *   system's pursuit AI (rams are telegraphed there, OPEN_FAIR.ramTell). Stopped close
  *   to the player the crew gets out and pursues on foot. When the level clears, the cars
  *   switch their sirens off, join traffic and leave once out of sight.
@@ -23,7 +24,7 @@ import {
 } from "../vehicles";
 import { crime } from "./data";
 import { classify, factionOf, lawFaction } from "./factions";
-import { pursuitSpawnOk, registerPursuitCars } from "./pursuit";
+import { pursuitRing, pursuitSpawnOk, registerPursuitCars } from "./pursuit";
 import { reportCrime, reportKnownCrime } from "./wanted";
 import { registerGarageVehicles, useGarage } from "./economy";
 
@@ -77,16 +78,18 @@ export function pursuitCars(g: Game, _law: Faction, rank: Faction["ranks"][numbe
     const crew = (v.ai.crew as string[] | undefined) ?? [];
     if (crew.length && d2 < UNLOAD_RANGE * UNLOAD_RANGE && speedOf(v) < UNLOAD_SPEED) for (const e of unloadCrew(g, v)) tagLaw(g, e);
   }
-  if (!rank?.vehicle || n >= want || room(g) <= CREW + 1) return;
+  if (!rank?.vehicle || n >= want || room(g) <= CREW + 1 || crime(g).carT > 0) return;
   const st = vehicleStats(g.spec, rank.vehicle);
   if (!st) return;
-  const pt = roadSpawnPoint(g, reach(g, WANTED.spawnMin), reach(g, WANTED.spawnMax), st.impl.roads, st.size);
+  const ring = pursuitRing(g);
+  const pt = roadSpawnPoint(g, ring.min, ring.max, st.impl.roads, st.size);
   if (!pt || !pursuitSpawnOk(g, pt.x, pt.y)) return;
   const crewList: string[] = [];
   for (let i = 0; i < CREW; i++) crewList.push(`enemy:${rank.enemy}`);
   const v = spawnVehicle(g, rank.vehicle, pt.x, pt.y, { dir: pt.dir, crew: crewList, driven: true });
   if (!v) return;
   v.ai.owPur = true;
+  crime(g).carT = WANTED.carEvery;
   setFlag(v, Flag.Pursuing, true);
   if (st.siren) {
     setFlag(v, Flag.Siren, true);
