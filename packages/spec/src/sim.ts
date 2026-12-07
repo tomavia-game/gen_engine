@@ -483,6 +483,15 @@ export interface MissionOfferView {
   currency: string;
   /** Other rewards in plain words ("Wrench's respect", "Iron Pick recipe"). */
   extras: string[];
+  /**
+   * Seconds the first timed step allows, measured from where the player will start it (absent: no step is
+   * timed). The clock does not run inside the giver's building; it starts once the player is outside.
+   */
+  timeLimit?: number;
+  /** Engine-written: which step is timed and when its clock starts ("Step 1 is timed: 45 seconds, from when you step outside."). */
+  timeText?: string;
+  /** Engine-written: what fails the mission besides the time, in plain words ("Do not wreck the Cargo Van"). */
+  fails?: string[];
 }
 
 export interface OpenView {
@@ -929,6 +938,8 @@ export interface Injection {
   act?: number;
   /** Skip the opening tutorial (bots that do not need it set this). */
   noTutorial?: boolean;
+  /** Fail the running stage of this mission now, as a fail condition would (playtests drill Retry with it). */
+  failQuest?: string;
 }
 
 export interface Sim {

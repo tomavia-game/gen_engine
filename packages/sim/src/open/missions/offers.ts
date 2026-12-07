@@ -29,9 +29,12 @@ import { conditionsHold } from "../../logic";
 import { owData } from "../systems";
 import { startQuest } from "../../logic/quests";
 import { actAllows } from "../story/acts";
-import { missions, questDef } from "./data";
-import { landmarkPoint } from "./places";
-import { missionPay } from "./stages";
+import { missions, questDef, type StageData } from "./data";
+import { missionDeps } from "./deps";
+import { failTexts, MISSION_FAILS_IMPL } from "./fails";
+import { destination, landmarkPoint } from "./places";
+import { missionTotal, stageTimer } from "./stages";
+import { worldPoint } from "../core";
 
 /** Walk this far from a giver and their offer can open again. */
 const AWAY = 12;
@@ -75,7 +78,7 @@ export function openOffer(g: Game, quest: string): void {
   const m = missions(g);
   m.offer = quest;
   g.d.state.mode = "offer";
-  g.emit({ t: "mission", quest, state: "offered", title: qd.title, text: offerFirst(g, qd), reward: missionPay(g, quest) });
+  g.emit({ t: "mission", quest, state: "offered", title: qd.title, text: offerFirst(g, qd), reward: missionTotal(g, quest) });
 }
 
 export function acceptOffer(g: Game): void {
@@ -104,7 +107,7 @@ export function startMission(g: Game, quest: string): void {
   if (q.state !== "inactive") return;
   missions(g).active = quest;
   startQuest(g, quest);
-  g.emit({ t: "mission", quest, state: "started", title: qd.title, text: stageInstruction(g, q).text || qd.stages[0]!.text, reward: missionPay(g, quest) });
+  g.emit({ t: "mission", quest, state: "started", title: qd.title, text: stageInstruction(g, q).text || qd.stages[0]!.text, reward: missionTotal(g, quest) });
 }
 
 function resetQuest(q: QuestData): void {
@@ -250,15 +253,61 @@ export function offerExtras(g: Game, qd: Quest): string[] {
   return out;
 }
 
+/** "45 seconds", "1 minute 5 seconds". */
+function duration(n: number): string {
+  const t = Math.max(1, Math.round(n));
+  const m = Math.floor(t / 60);
+  const sec = t % 60;
+  const part = (k: number, w: string) => `${k} ${w}${k === 1 ? "" : "s"}`;
+  return m ? (sec ? `${part(m, "minute")} ${part(sec, "second")}` : part(m, "minute")) : part(sec, "second");
+}
+
+/**
+ * The first timed step of a mission and its clock, as the stage would set it: measured from the door of the
+ * building the player stands in (the clock starts once they are outside), or from where the step before it ends.
+ */
+export function offerTiming(g: Game, qd: Quest): { step: number; limit: number } | null {
+  const i = qd.stages.findIndex((st) => (st.timer ?? 0) > 0);
+  if (i < 0) return null;
+  const st = qd.stages[i]!;
+  const p = g.player;
+  let from = worldPoint(g, g.area.id, p.x, p.y);
+  const prev = i > 0 ? destination(g, qd.stages[i - 1]!.objective) : null;
+  if (prev) from = worldPoint(g, prev.area, prev.x, prev.y) ?? from;
+  const preview: StageData = {
+    quest: qd.id, stage: i, start: { area: g.area.id, x: p.x, y: p.y, vehicle: missionDeps().vehicle(g)?.ref ?? "" },
+    t: 0, limit: -1, respawns: 0, pending: false, spawnArea: "", live: 0, c: {}, inv: {}, gates: [], escort: null, outT: 0,
+  };
+  return { step: i, limit: Math.round(stageTimer(g, preview, st, from ?? undefined)) };
+}
+
+/** What fails the mission, every step together, in plain words; the clock is said apart (offerTiming). */
+export function offerFails(g: Game, qd: Quest): string[] {
+  const clock = MISSION_FAILS_IMPL.time_out!.text(g, { kind: "time_out", ref: "", n: 0 }, qd.stages[0]!);
+  const out: string[] = [];
+  for (const st of qd.stages) for (const t of failTexts(g, st)) if (t !== clock && !out.includes(t)) out.push(t);
+  return out;
+}
+
 export function offerView(g: Game): MissionOfferView | null {
   const m = missions(g);
   const qd = m.offer ? questDef(g, m.offer) : undefined;
   if (!qd?.mission || g.d.state.mode !== "offer") return null;
   const giver = qd.mission.giver ? npcName(knowledge(g), qd.mission.giver) : "";
-  return {
+  const view: MissionOfferView = {
     quest: qd.id, kind: qd.mission.kind, title: qd.title, giver, desc: qd.desc, first: offerFirst(g, qd),
-    reward: missionPay(g, qd.id), currency: g.spec.progression.currency, extras: offerExtras(g, qd),
+    reward: missionTotal(g, qd.id), currency: g.spec.progression.currency, extras: offerExtras(g, qd),
   };
+  const time = offerTiming(g, qd);
+  if (time) {
+    view.timeLimit = time.limit;
+    const step = qd.stages.length > 1 ? `Step ${time.step + 1} is timed` : "Timed";
+    const outside = time.step === 0 && !g.area.open ? ", from when you step outside" : "";
+    view.timeText = `${step}: ${duration(time.limit)}${outside}.`;
+  }
+  const fails = offerFails(g, qd);
+  if (fails.length) view.fails = fails;
+  return view;
 }
 
 /**
