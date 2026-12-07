@@ -5,7 +5,7 @@
  */
 import type { Entity } from "../../entity";
 import type { Game } from "../../game";
-import { driveTo, orders, park, playerVehicle, removeVehicle, vehicleStats, wrecking } from "../vehicles";
+import { driveTo, dropDyn, orders, park, playerVehicle, removeVehicle, vdata, vehicleStats, wrecking } from "../vehicles";
 import { setMissionDeps } from "./deps";
 
 export function connectVehicles(): void {
@@ -37,4 +37,17 @@ export function connectVehicles(): void {
 export function removeSpawned(g: Game, e: Entity): void {
   if (e.kind === "vehicle") removeVehicle(g, e);
   else g.remove(e);
+}
+
+/**
+ * Forget the vehicles a stage spawned that are stored, not live: the player failed or gave up the stage in another
+ * area (inside a building), so its runner or van sits in the vehicle system's records of the open area with the
+ * stage's tag, and would come back beside the one a retry makes (issue #1). `stage` -1: every stage of the quest.
+ */
+export function dropStoredSpawns(g: Game, quest: string, stage: number): void {
+  for (const rec of [...vdata(g).dyn]) {
+    if (rec.live || rec.ai?.owMission !== quest) continue;
+    if (stage >= 0 && rec.ai.owStage !== stage) continue;
+    dropDyn(g, rec.id);
+  }
 }

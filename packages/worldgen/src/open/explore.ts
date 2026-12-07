@@ -24,6 +24,7 @@ import { buildRoom, roomTemplate } from "./explore-rooms";
 import { buildingMap, placeRoofs, shuffle } from "./explore-roofs";
 import { S, dist, type OpenGen } from "./gen";
 import type { Lot } from "./lots";
+import { doorTrigger } from "./pois";
 import { reachFrom } from "./reach";
 
 export interface ExploreResult {
@@ -95,9 +96,9 @@ export function addExplore(g: OpenGen, area: Area, lots: Lot[], sx: number, sy: 
       area.tiles[di] = Tile.Empty;
       area.mat[di] = 0;
       if (area.floor) area.floor[di] = area.floor[fi]!;
-      const e = { id: `to_${id}`, rect: { x: l.door.x, y: l.door.y, w: 1, h: 1 }, toArea: id, toAnchor: "from:open" };
-      area.exits.push(e);
       const front = { x: l.front.x + 0.5, y: l.front.y + 0.5 };
+      const e = { id: `to_${id}`, rect: doorTrigger(l.door, front), toArea: id, toAnchor: "from:open" };
+      area.exits.push(e);
       area.anchors[`door:${key}`] = front;
       area.anchors[`to:${id}`] = { ...front };
       b.door = front;

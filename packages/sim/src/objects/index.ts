@@ -1053,6 +1053,27 @@ function updatePickup(g: Game, e: Entity): void {
 /* --------------------------------------------------------------- interact */
 
 /** Choose what the player could use now (Flag.Interactable) and use it on a buffered Interact. */
+/**
+ * Open worlds (#16): what the player is sent to wins the E press, then people, then
+ * objects, with signs last. Weights on the squared distance, so something much nearer
+ * still wins: a sign beside a giver no longer takes the press meant for the giver.
+ * Regional games keep the plain nearest-first choice.
+ */
+function openPull(e: Entity, goal: number): number {
+  if (e.id === goal) return 0.25;
+  if (e.kind === "npc") return 0.5;
+  return e.variant === "sign" ? 3 : 1;
+}
+
+/** The entity the guide or an active quest's target points at in this area, -1 for none. */
+function goalEntity(g: Game): number {
+  const s = g.d.state;
+  const t = s.guide?.target;
+  if (t?.entity !== undefined && t.area === g.area.id) return t.entity;
+  for (const v of s.quests) if (v.state === "active" && v.target?.entity !== undefined && v.target.area === g.area.id) return v.target.entity;
+  return -1;
+}
+
 export function interactPass(g: Game): void {
   const p = g.player;
   const P = g.d.pl;
@@ -1063,6 +1084,7 @@ export function interactPass(g: Game): void {
   // open world's prompt stack orders its own choices).
   const wanted = g.spec.open ? -1 : g.d.state.guide?.target?.entity ?? -1;
   const list = g.d.state.entities as Entity[];
+  const goal = g.spec.open ? goalEntity(g) : -1;
   for (let i = 0; i < list.length; i++) {
     const e = list[i]!;
     if (e.flags & Flag.Interactable) e.flags &= ~Flag.Interactable;
@@ -1081,6 +1103,7 @@ export function interactPass(g: Game): void {
     // F1: with a chase or first-person camera, what is in front wins over what is nearer beside or behind.
     if (look !== undefined) d *= 1 + 2 * (1 - (d > 1e-6 ? ((e.x - p.x) * Math.cos(look) + (e.y - p.y) * Math.sin(look)) / Math.sqrt(d) : 1));
     if (e.kind === "npc" && e.id === wanted) d = -1;
+    if (g.spec.open) d *= openPull(e, goal);
     if (d < bd) {
       bd = d;
       best = e;

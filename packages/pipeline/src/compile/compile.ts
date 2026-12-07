@@ -30,7 +30,7 @@ import { districtFor, ensureHome, openBlock, openLayout, placeFor } from "./open
 import { closeMissions, missionMeta, missionQuests, openOrphanGates, openStageText, settleChoices, settleMissionItems, settleRecipeInputs, settleStages, stageExtras } from "./open/missions";
 import { carryShopHeals, closeSandbox, closeSurvival, tierPrice } from "./open/closure";
 import { settleAmmo } from "./open/ammo";
-import { fixSeals, raiseSupply } from "./open/seals";
+import { fixSeals, raiseSupply, sealPromised } from "./open/seals";
 import { buildBarks, buildStory, registerEndings } from "./open/story";
 import { arr, bool, clamp, clip, hash, int, num, slug, str, tier, titleCase, uniq, uniqueSlug } from "../util/text";
 import { defaultLook, defaultPhases, paletteFor } from "./defaults";
@@ -741,6 +741,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     const open = openBlock(c, ctx, { vehicles, factions }, home);
     closeMissions(quests, ctx, { spec: { npcs, regions, items, enemies, bosses, objects, start, player, vehicles, dialogues }, home, startVehicle: open.startVehicle,
       ...(blocks.length ? { drops: new Set(blocks.filter((b) => b.abundance > 0).flatMap((b) => b.drops.map((d) => d.item))), crafted: new Set(recipes.map((r) => r.item)) } : {}) }, fix);
+    // A district the story says a mission opens is sealed behind the flag that mission sets (issue #22).
+    sealPromised(regions, start, quests, npcs, fix);
     // World-shape issues V1 reports (seal kinds, one crossing per seal, no rep gate at home), repaired in code.
     fixSeals(regions, start, items, quests, fix);
     // What the main chain must have can be had: put down what nothing gives, price what only shops sell low.

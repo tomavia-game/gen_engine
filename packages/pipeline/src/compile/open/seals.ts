@@ -13,9 +13,11 @@
  * - open.seal_leak: ungated connections that bypass a seal are removed when the
  *   map stays connected without them.
  * - open.supply_short: abundance is raised on the blocks that supply a short item.
+ * - open.gate_promise: a story mission that says it opens a district, and sets a flag nothing reads, seals
+ *   that district behind the flag (sealPromised), when nothing that comes before it needs the district.
  */
-import { supplyEstimate } from "@gen/verify";
-import type { GameSpec, Gate, Item, Quest, Region } from "@gen/spec";
+import { openingDistricts, sealedDistricts, supplyEstimate } from "@gen/verify";
+import type { GameSpec, Gate, Item, Npc, Quest, Region } from "@gen/spec";
 import { regionOrder } from "../solver";
 
 const SEAL_KINDS = new Set<Gate["kind"]>(["key", "flag", "quest", "boss", "rep", "tool", "vehicle"]);
@@ -112,5 +114,76 @@ export function raiseSupply(spec: GameSpec, fix: (m: string) => void): void {
       if (changed) fix(`open world: ${r.item} supply short (${r.supply} for ${r.demand}); abundance raised on ${r.blocks.join(", ")}`);
     }
     if (!changed) return;
+  }
+}
+
+/**
+ * Issue #22: the story says a mission opens a district ("She is safe, and the gate to Slag Yards opens"), the
+ * mission sets a flag for it, and yet no connection reads that flag, so the district is open from the start
+ * and the promise means nothing. The district is sealed behind that flag, on its connection from the
+ * neighbour nearest the start, when nothing that can come before the mission (a mission that does not require
+ * it, the mission itself included) needs the district, the district is not the start, and the world stays
+ * connected through that one crossing. A promise that cannot be kept so is dropped from the text after the
+ * repair ladder (text/stale.ts), as is one whose gate a later rung opens.
+ */
+export function sealPromised(regions: Region[], start: string, quests: Quest[], npcs: readonly Pick<Npc, "id" | "region">[], fix: (m: string) => void): void {
+  const district = new Set(regions.filter((r) => r.layout === "top_open").map((r) => r.id));
+  const byId = new Map(regions.map((r) => [r.id, r]));
+  const read = new Set(regions.flatMap((r) => r.connections.flatMap((c) => (c.gate?.kind === "flag" ? [c.gate.ref] : []))));
+  const sealed = sealedDistricts({ regions });
+  const regionOf = (id: string): string => {
+    if (!id) return "";
+    if (byId.has(id)) return id;
+    const lm = regions.find((r) => r.landmarks.some((l) => l.id === id));
+    if (lm) return lm.id;
+    return npcs.find((n) => n.id === id)?.region ?? "";
+  };
+  const needs = (q: Quest, d: string): boolean => {
+    const m = q.mission!;
+    if (regionOf(m.giver) === d || regionOf(m.at) === d) return true;
+    return q.stages.some((st) => [st.objective.ref, st.objective.to, ...(st.begin ?? []).map((a) => a.at)].some((x) => regionOf(x) === d));
+  };
+  const requires = new Map(quests.map((q) => [q.id, (q.mission?.requires ?? []).filter((g) => g.kind === "quest").map((g) => g.ref)]));
+  const after = (id: string, of: string, seen = new Set<string>()): boolean => {
+    for (const r of requires.get(id) ?? []) {
+      if (r === of) return true;
+      if (seen.has(r)) continue;
+      seen.add(r);
+      if (after(r, of, seen)) return true;
+    }
+    return false;
+  };
+  // Every region reachable from the start when d is entered only from `from`.
+  const connectedVia = (d: string, from: string): boolean => {
+    const seen = new Set([start]);
+    const queue = [start];
+    while (queue.length) {
+      const r = queue.shift()!;
+      for (const c of byId.get(r)?.connections ?? []) {
+        if (c.to === d && r !== from && district.has(r)) continue;
+        if (r === d && district.has(c.to) && c.to !== from) continue;
+        if (!seen.has(c.to)) (seen.add(c.to), queue.push(c.to));
+      }
+    }
+    return regions.every((r) => seen.has(r.id));
+  };
+  const order = regionOrder({ regions, start });
+  for (const q of quests) {
+    if (q.mission?.kind !== "story") continue;
+    for (const a of q.rewards) {
+      if (a.do !== "set_flag" || !a.ref || read.has(a.ref)) continue;
+      for (const d of openingDistricts({ regions }, q.desc)) {
+        if (!district.has(d) || d === start || sealed.has(d)) continue;
+        if (quests.some((m) => m.mission && !after(m.id, q.id) && needs(m, d))) continue;
+        const from = order.find((id) => id !== d && district.has(id) && byId.get(id)!.connections.some((c) => c.to === d));
+        if (!from || !connectedVia(d, from)) continue;
+        const c = byId.get(from)!.connections.find((x) => x.to === d)!;
+        c.gate = { kind: "flag", ref: a.ref, n: 1 };
+        read.add(a.ref);
+        sealed.add(d);
+        fix(`open world: mission ${q.id} says it opens ${d} and sets flag ${a.ref}, which no gate read; the way from ${from} into ${d} is now gated by it`);
+        break;
+      }
+    }
   }
 }
