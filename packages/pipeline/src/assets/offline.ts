@@ -12,7 +12,7 @@
 import type { Asset, AssetManifest, GameSpec, ResolvedAssets } from "@gen/spec";
 import { searchLibrary } from "@gen/assets/search";
 import { openNeeds, refineForOpenWorld, refineWorldNeeds, strictPool, type OpenNeed } from "./open";
-import { entitySlots, worldSlotNeeds, type SlotNeed } from "./slots";
+import { entitySlots, themeArtBiome, worldSlotNeeds, type SlotNeed } from "./slots";
 import { figureOf, fitsFigure, isCastSlot } from "./figure";
 
 export interface Candidate {
@@ -35,11 +35,22 @@ export function rank(manifest: AssetManifest, need: SlotNeed | OpenNeed, k = 8):
     if (withRole.length) pool = withRole;
   }
   if (need.world && need.biome) {
-    const inBiome = pool.filter((a) => a.biomes.includes(need.biome!));
+    // The theme's art set first (a neon game's city is the modern downtown), then the biome's own.
+    const inArt = need.artBiome ? pool.filter((a) => a.biomes.includes(need.artBiome!)) : [];
+    const inBiome = inArt.length ? inArt : pool.filter((a) => a.biomes.includes(need.biome!));
     if (inBiome.length) pool = inBiome;
+  }
+  // Generic furniture stands in every room of a biome (a noodle bar, a flat, a clinic): pieces made for one
+  // kind of place (a hospital bed, a shop counter, station lockers) stay out of it (issue #27).
+  if (need.world && need.role === "furniture") {
+    const neutral = pool.filter((a) => !a.roles.some((r) => PLACE_FURNITURE.has(r)));
+    if (neutral.length) pool = neutral;
   }
   return rankPool(pool, need, k);
 }
+
+/** Roles of furniture that belongs to one kind of place. */
+const PLACE_FURNITURE = new Set(["clinic", "station", "office", "shop", "counter", "kitchen", "bed", "lockers"]);
 
 /** Text relevance plus role and biome suitability over a prepared pool, best first. */
 function rankPool(pool: Asset[], need: SlotNeed, k: number): Candidate[] {
@@ -172,7 +183,11 @@ export function allNeeds(spec: GameSpec): { needs: SlotNeed[]; worldError?: stri
   const keys = new Set(entity.map((n) => n.key));
   const first = [...entity, ...open.filter((n) => !keys.has(n.key))];
   for (const n of open) keys.add(n.key);
-  return { needs: [...first, ...refineWorldNeeds(world.needs.filter((n) => !keys.has(n.key)))], ...(world.error ? { worldError: world.error } : {}) };
+  const all = [...first, ...refineWorldNeeds(world.needs.filter((n) => !keys.has(n.key)))].map((n) => {
+    const art = n.world && n.biome ? themeArtBiome(spec, n.biome) : undefined;
+    return art ? { ...n, artBiome: art } : n;
+  });
+  return { needs: all, ...(world.error ? { worldError: world.error } : {}) };
 }
 
 /** Collect the manifest entries a set of slots references. */

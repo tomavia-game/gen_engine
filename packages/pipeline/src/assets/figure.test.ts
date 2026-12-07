@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { FIXTURES, OPEN_FIXTURES } from "@gen/spec/fixtures";
 import type { AssetManifest, GameSpec } from "@gen/spec";
 import { figureOf, fitsFigure } from "./figure";
-import { resolveNeeds } from "./offline";
+import { allNeeds, resolveNeeds } from "./offline";
 import { heroLine } from "./resolve";
 import { entitySlots } from "./slots";
 
@@ -17,6 +17,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../.
 const manifest = JSON.parse(readFileSync(path.join(root, "library/manifest.json"), "utf8")) as AssetManifest;
 const byId = new Map(manifest.assets.map((a) => [a.id, a]));
 const side = FIXTURES.side_emberwake!;
+const top = FIXTURES.top_lanternfox!;
 
 /** The hero of a copy of the side fixture with these look tags, resolved offline. */
 function hero(tags: string) {
@@ -92,5 +93,28 @@ describe("named characters are told apart", () => {
     expect(new Set(slots.map((s) => `${s.asset}|${s.hue ?? 0}`)).size).toBe(3);
     // Portraits follow their character, hue included.
     expect(picks.get("portrait:twin_1")!.slot).toEqual({ asset: slots[1]!.asset, ...(slots[1]!.hue ? { hue: slots[1]!.hue } : {}) });
+  });
+});
+
+describe("props and streets fit the place", () => {
+  it("generic furniture leaves out pieces made for one kind of place (no hospital bed in a noodle bar)", () => {
+    const need = { key: "prop:downtown:furniture", kind: "prop" as const, text: "downtown furniture", biome: "downtown", role: "furniture", prefer: ["furniture"], world: true, genPriority: 0 };
+    const pick = resolveNeeds(manifest, [need]).get(need.key)!;
+    const ids = [pick.slot.asset, ...(pick.slot.alts ?? [])];
+    expect(ids).not.toContain("prop_hospital_bed");
+    expect(ids).not.toContain("prop_shop_counter");
+    expect(ids.length).toBeGreaterThan(1);
+  });
+
+  it("a neon or sci-fi regional game draws its city from the modern downtown set; an old-town game keeps the old town", () => {
+    const city = (title: string, tone: string): GameSpec => ({ ...top, meta: { ...top.meta, title, tone }, regions: top.regions.map((r) => ({ ...r, biome: "city" as const })) });
+    const neon = allNeeds(city("Neon Bulwark", "neon sci-fi siege")).needs.filter((n) => n.world && n.biome === "city");
+    expect(neon.length).toBeGreaterThan(0);
+    expect(neon.every((n) => n.artBiome === "downtown")).toBe(true);
+    const r = resolveNeeds(manifest, neon);
+    const ground = neon.find((n) => n.key.startsWith("terrain:city:"))!;
+    expect(byId.get(r.get(ground.key)!.slot.asset)!.biomes).toContain("downtown");
+    const old = allNeeds(city("Lantern Lanes", "cosy gaslit mystery")).needs.filter((n) => n.world && n.biome === "city");
+    expect(old.some((n) => n.artBiome)).toBe(false);
   });
 });
