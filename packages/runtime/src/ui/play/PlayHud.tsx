@@ -7,6 +7,7 @@ import { Counters, Health, XpBar } from "./Status";
 import { AbilitySlots, BossBar, InteractPrompt, QuestTracker, WaveAndTimer } from "./Widgets";
 import { Banners, Bark, HintView, Toasts } from "./NoticeViews";
 import { Waypoint } from "./Waypoint";
+import { WaveMarkers } from "./WaveMarkers";
 import { HelpGlyph } from "../HelpGlyph";
 import { OpenHud } from "../open";
 
@@ -39,6 +40,7 @@ export function PlayHud({ quiet, onPause }: { quiet?: boolean; onPause(): void }
   return (
     <>
       {!quiet && !transition ? <Waypoint /> : null}
+      {!quiet && !transition ? <WaveMarkers /> : null}
       {state.open ? <OpenHud quiet={!!quiet || transition} /> : null}
       <div className="gx-tl">
         <Health />

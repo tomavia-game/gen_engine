@@ -29,6 +29,7 @@ import { NavProvider, NavRegistry } from "./nav";
 import { PlayHud } from "./play/PlayHud";
 import { TouchControls } from "./TouchControls";
 import { IntroScreen, TitleScreen } from "./screens/TitleIntro";
+import { modalStack } from "./screens/modal";
 import { DialogueScreen } from "./screens/Dialogue";
 import { DeadScreen, EndScreen, LevelUpScreen, ShopScreen } from "./screens/Menus";
 import { PauseMenu, loadVolume } from "./screens/Pause";
@@ -291,7 +292,8 @@ export function Hud(props: HudProps): ReactElement {
       screen = <><PlayHud quiet onPause={onPauseToggle} /><LevelUpScreen active={active} onPause={openPause} /></>;
       break;
     case "dead":
-      screen = <DeadScreen active={active} />;
+      // #30: one modal at a time; the pause menu replaces a full-screen card (screens/modal.ts).
+      screen = modalStack(state.mode, paused, help).includes("dead") ? <DeadScreen active={active} /> : null;
       break;
     case "menu":
     case "offer":
@@ -301,7 +303,7 @@ export function Hud(props: HudProps): ReactElement {
       break;
     case "won":
     case "lost":
-      screen = <EndScreen active={active} onRestart={onRestart} />;
+      screen = modalStack(state.mode, paused, help).includes("end") ? <EndScreen active={active} onRestart={onRestart} /> : null;
       break;
   }
 

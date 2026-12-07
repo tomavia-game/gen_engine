@@ -10,6 +10,25 @@ export function goalText(spec: GameSpec): string {
   return (spec.text.goal || "").trim() || (spec.meta.synopsis || "").trim() || (spec.meta.tagline || "").trim();
 }
 
+const sameWords = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+
+/**
+ * #30: the lines the intro pager pages through: the spec's intro without blank lines, repeats,
+ * or the goal sentence the title screen and the goal card already show.
+ */
+export function introLines(spec: GameSpec): string[] {
+  const goal = sameWords(goalText(spec));
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const line of spec.text.intro) {
+    const k = sameWords(line);
+    if (!k || k === goal || seen.has(k)) continue;
+    seen.add(k);
+    out.push(line.trim());
+  }
+  return out;
+}
+
 /** The line a quest shows: the engine's instruction, or the stage title when there is none. */
 export function questLine(q: QuestView): string {
   return (q.instruction || "").trim() || q.text;
