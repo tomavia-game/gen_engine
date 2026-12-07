@@ -45,6 +45,20 @@ const cases: Case[] = [
     mutate: (s) => { delete s.open!.explore; quest(s, "m1_wheels").stages[0]!.objective = { type: "discover", ref: "secret", n: 2, to: "" } as never; },
     want: [{ code: "open.explore_discover", path: "quests[0].stages[0].objective.ref" }],
   },
+  /* ------------------------------------------------- text the final missions keep (promises.ts) */
+  {
+    name: "a mission that says to stay unseen with nothing failing when seen", fixture: S,
+    mutate: (s) => { quest(s, "m3c_file").stages[1]!.fail = []; },
+    want: [{ code: "text.condition_unkept", severity: "warn", message: /nothing fails when the player is seen/ }],
+  },
+  {
+    name: "a mission text that names a tool its stages no longer ask for, and a tool made twice", fixture: V,
+    mutate: (s) => { quest(s, "q1_first_light").stages[4]!.objective.ref = "stone_pick"; },
+    want: [
+      { code: "text.stray_item", path: "quests[0].stages[4].text", severity: "warn", message: /the stage does not ask for/ },
+      { code: "open.craft_repeated", severity: "warn", message: /make Stone Pick again/ },
+    ],
+  },
   /* ------------------------------------------------------------ settings */
   {
     name: "districts without open settings", fixture: V,

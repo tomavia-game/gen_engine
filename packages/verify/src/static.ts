@@ -16,6 +16,7 @@ import { checkWaves, fixWaveText } from "./waves";
 import { checkQuests } from "./quests";
 import { checkRules } from "./rules";
 import { checkPlainTextRules, checkTextRules } from "./text";
+import { checkPromises } from "./promises";
 import { checkProgress } from "./progress";
 import { checkWinLose } from "./winlose";
 import { evaluateChecklist } from "./checklist";
@@ -55,6 +56,7 @@ export const CHECK_PASSES: Pass[] = [
   { name: "progress", run: checkProgress },
   { name: "open_progress", run: checkOpenProgress },
   { name: "checklist", run: checklistIssues },
+  { name: "promises", run: checkPromises },
   // Last, so its warnings on stage text never stand in for a progress finding on the same stage.
   { name: "plain_text", run: checkPlainTextRules },
 ];

@@ -100,6 +100,12 @@ export interface PipelineOutput {
   cost: JobCost;
   /** Title card URL, used as the share thumbnail. */
   thumbUrl?: string;
+  /**
+   * What the build changed from the game as written to make it playable, in plain words for the
+   * creator (content the prompt asked for that was cut, places and missions cut, missions made
+   * simpler). Absent or empty when nothing was.
+   */
+  changes?: string[];
 }
 
 export type RunIntake = (prompt: string, host: PipelineHost) => Promise<IntakeOutput>;

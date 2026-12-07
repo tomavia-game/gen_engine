@@ -112,6 +112,7 @@ export const SETTLED_ELSEWHERE: Readonly<Record<string, string>> = {
   "open.dialogue_promise": "dialogue paths: the narrative (regular mapping)",
   "open.ammo_split": "compile/open/ammo.ts (ammo items naming one gun are merged into the one the player can get)",
   "life.event_unfit": "compile/open/flesh/settle.ts (only kinds the engine can run; events off without kinds)",
+  "open.craft_repeated": "a warning; stages/consistency.ts drops the repeated craft",
 };
 
 /** How many acts a missions section is written in (0: one section without acts). */

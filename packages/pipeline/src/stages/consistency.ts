@@ -11,6 +11,8 @@
  *   use one single-use object several times becomes one stage for each of its twins (`activateTwins`).
  * - a mission stage whose target is not a person but whose text names a companion or a giver
  *   gets its text rebuilt from the objective (`strangerInStage`), also in code.
+ * - a story mission asking the player to make a one-off tool an earlier one already had them
+ *   make loses that stage (`dropRepeatedCrafts`), also in code.
  * - `open.dialogue_promise` (a giver's line promising a step, place or item none of their
  *   missions has; the open-world ladder leaves these behind when it cuts or simplifies a
  *   mission) goes to the text repair with the line and the reason. The helper's own rewrite
@@ -24,7 +26,7 @@
  * game that ships, keeping a code fix only when static verification finds nothing new.
  */
 import { inPlace, placeInSentence, type GameSpec, type Issue, type VerifyReport } from "@gen/spec";
-import { activateTwins, applyFix, consistencyFindings, fixFor, moneyHandOvers, splitToolMaterial, type ConsistencyFinding } from "@gen/verify";
+import { activateTwins, applyFix, consistencyFindings, fixFor, moneyHandOvers, repeatedCrafts, splitToolMaterial, type ConsistencyFinding } from "@gen/verify";
 import type { Fix } from "./fixes";
 import { blocking } from "./fixes";
 import { applyTextFixes } from "../text/keys";
@@ -77,7 +79,38 @@ export function codeConsistency(spec: GameSpec): { spec: GameSpec; changes: stri
   const t = activateTwins(h.spec);
   const a = fixAll(t.spec, (f) => CODE_FIXED.has(f.code));
   const b = strangerInStage(a.spec);
-  return { spec: b.spec, changes: [...m.changes, ...h.changes, ...t.changes, ...a.changes, ...b.changes] };
+  // The same pick made in two story missions: the second time is dropped (the tool ladder asks for each tier once).
+  const r = dropRepeatedCrafts(b.spec);
+  return { spec: r.spec, changes: [...m.changes, ...h.changes, ...t.changes, ...a.changes, ...b.changes, ...r.changes] };
+}
+
+/**
+ * A story mission that asks the player to make a one-off tool, weapon, armour or station an
+ * earlier story mission already had them make (`repeatedCrafts`): the player keeps the first
+ * one, so the stage asks for nothing new, and a tracker that says "Make the Stone Pick" twice
+ * reads as a mistake. The stage is dropped when the mission has others; what it hands out when
+ * done moves to the stage before it (or after it, for a first stage). A mission whose only
+ * stage it is keeps it.
+ */
+export function dropRepeatedCrafts(spec: GameSpec): { spec: GameSpec; changes: string[] } {
+  const found = repeatedCrafts(spec).filter((r) => (spec.quests[r.quest]?.stages.length ?? 0) > 1);
+  if (!found.length) return { spec, changes: [] };
+  const out = structuredClone(spec);
+  const changes: string[] = [];
+  // Highest stage first, so the indices of the rest hold; one stage per mission per pass.
+  const done = new Set<number>();
+  for (const r of [...found].sort((x, y) => y.quest - x.quest || y.stage - x.stage)) {
+    const q = out.quests[r.quest]!;
+    if (done.has(r.quest) || q.stages.length < 2) continue;
+    const st = q.stages[r.stage]!;
+    if ((st.begin ?? []).some((a) => a.do !== "call")) continue;
+    const to = q.stages[r.stage === 0 ? 1 : r.stage - 1]!;
+    to.then = [...to.then, ...st.then];
+    q.stages.splice(r.stage, 1);
+    done.add(r.quest);
+    changes.push(`quests[${r.quest}].stages[${r.stage}]: making ${r.item} again dropped (mission ${r.first} already had it made)`);
+  }
+  return { spec: out, changes };
 }
 
 /**

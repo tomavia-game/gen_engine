@@ -194,6 +194,32 @@ describe("taming", () => {
     expect(wd(g).tame).toHaveLength(0);
   });
 
+  it("a tamed mount left behind goes home, says so, and is there when the player comes back", () => {
+    const { g, cx, cy } = wildArena({ items: { wheat: 2 } });
+    const pony = addAnimal(g, "wild_pony", cx + 2.5, cy + 0.5);
+    const events: SimEvent[] = [];
+    expect(feed(g, pony)).toBe("tamed");
+    events.push(...run(g, 2));
+    expect(events.some((e) => e.t === "toast" && /goes back to/.test(e.text))).toBe(true);
+    const rec = vdata(g).dyn.find((r) => r.ref === "pony")!;
+    expect(rec.key).toBe("steed:wild_pony");
+    const area = g.world.areas.open!;
+    const home = area.anchors[g.spec.open!.home]!;
+    // Walk off to the far side of the world: the mount is stored out of range, then stabled at home.
+    const fx = rec.x < area.w / 2 ? area.w - 12 : 12;
+    const fy = rec.y < area.h / 2 ? area.h - 12 : 12;
+    place(g, fx + 0.5, fy + 0.5);
+    run(g, 30 * 4);
+    expect(rec.live).toBe(false);
+    expect(Math.hypot(rec.x - home.x, rec.y - home.y)).toBeLessThan(14);
+    // Back home: the mount is there to ride.
+    place(g, home.x + 0.5, home.y + 0.5);
+    run(g, 30 * 2);
+    const v = g.state.entities.find((e) => e.kind === "vehicle" && e.ref === "pony");
+    expect(v).toBeDefined();
+    expect(Math.hypot(v!.x - home.x, v!.y - home.y)).toBeLessThan(14);
+  });
+
   it("without its food the animal says what it wants; at tameMax no more are kept", () => {
     const { g, cx, cy } = wildArena({ items: {} });
     const fox = addAnimal(g, "fox", cx + 1.5, cy + 0.5);

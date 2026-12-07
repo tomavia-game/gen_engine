@@ -4,15 +4,21 @@
 import type { ChecklistItem, GameSpec, VerifyReport } from "@gen/spec";
 import { forEachActionList } from "./view";
 import { usedEnemies } from "./structure";
+import { scatteredItems, staticSupply } from "./supply";
 
 export type ChecklistResult = VerifyReport["checklist"][number];
 
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
 
-/** Abilities the player has at start or can gain. */
+/**
+ * Abilities the player has at start or can gain. An ability item counts only when something
+ * gives it (a chest, a drop, a shop, an action): an item defined but never placed grants nothing,
+ * which is what a cut region leaves behind.
+ */
 export function obtainableAbilities(spec: GameSpec): Set<string> {
   const out = new Set<string>(spec.player.abilities);
-  for (const it of spec.items) if (it.kind === "ability" && it.ref) out.add(it.ref);
+  const scattered = scatteredItems(spec);
+  for (const it of spec.items) if (it.kind === "ability" && it.ref && staticSupply(spec, it.id, scattered).sources > 0) out.add(it.ref);
   forEachActionList(spec, (arr) => arr.forEach((a) => { if (a.do === "grant_ability") out.add(a.ref); }));
   return out;
 }

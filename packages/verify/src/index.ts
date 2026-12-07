@@ -18,7 +18,13 @@ export {
   checkText, collectText, plainTextIssues, targetOf, itemPlace, recipientOf, stepsGivenBy, winNames, mentions, startsWithVerb, isFiller,
   TIC, OBJECTIVE_VERBS, PLAIN_LIMITS, namedEntities, goneNames, namesPhrase, readableText, staleNameIssues, type NamedEntity, type TextString, type Target, type QuestStep, type PlainIssue, type PlainCode,
 } from "./text";
-export { evaluateChecklist, evaluateItem, type ChecklistResult } from "./checklist";
+export { evaluateChecklist, evaluateItem, obtainableAbilities, type ChecklistResult } from "./checklist";
+export { staticSupply, scatteredItems, type Supply } from "./supply";
+export {
+  checkPromises, unkeptNames, unkeptAbilities, unsourcedItems, unkeptPromiseHits, unkeptConditions, keepsCondition, strayItems, repeatedCrafts,
+  itemsNamed, stageRefs, questRefs, oneOff, consumed, hasSource, abilityPhrase, sets as setsCondition, CONDITIONS,
+  type Condition, type ConditionHit, type StrayHit, type RepeatedCraft,
+} from "./promises";
 export { refSites, type RefSite, type RefKind } from "./refs";
 export { buildModel, type Model } from "./solver/model";
 export { search, trace, type SearchResult, type Union } from "./solver/search";
