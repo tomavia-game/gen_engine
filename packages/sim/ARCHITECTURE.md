@@ -74,7 +74,7 @@ Events are pushed with `g.emit` and returned by `drainEvents()`.
 | Enemies | `ai/kernel.ts`, `ai/registry.ts`, `ai/helpers.ts`, `ai/archetypes/*.ts` |
 | Bosses | `boss/machine.ts`, `boss/registry.ts`, `boss/helpers.ts`, `boss/movement.ts`, `boss/patterns/*.ts` |
 | World | `objects/index.ts` (every OBJECT_TYPES id), `logic/gates.ts`, `logic/items.ts` |
-| Logic | `logic/index.ts` (rules: triggers, conditions, actions; logicTick), `logic/quests.ts`, `logic/dialogue.ts`, `logic/shop.ts`, `logic/progression.ts`, `logic/waves.ts`, `logic/behaviors.ts`, `modes.ts`, `inject.ts` |
+| Logic | `logic/index.ts` (rules: triggers, conditions, actions; logicTick), `logic/quests.ts`, `logic/dialogue.ts`, `logic/shop.ts`, `logic/progression.ts`, `logic/waves.ts` (with `logic/roster.ts`: which enemies each wave may field), `logic/defend.ts` (defend stages draw attackers; the timer runs only under attack), `logic/behaviors.ts`, `modes.ts`, `inject.ts` |
 | Wayfinding | `guide/index.ts` (refresh, quest instructions, the guide, no-progress hint), `guide/plan.ts` (the planner), `guide/places.ts` (liveness, routes, exits, door flood), `guide/knowledge.ts` (static index), `guide/names.ts`, `guide/words.ts`, `guide/hints.ts` |
 | Open world | `open/systems.ts` (seam), `open/impls.ts`, `open/register.ts`, `open/core/*` (S1: streaming, districts, clock, ambient, map, respawn, saves); other systems in `open/<system>/` |
 | Testing | `testing.ts` (`@gen/sim/testing`): `asciiWorld`, `asciiArea`, `run`, `until`, `tap`, `input`, `stateHash` |
