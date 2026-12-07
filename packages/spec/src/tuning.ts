@@ -115,6 +115,22 @@ export const difficultyHpMul = (d: number) => 0.8 + 0.12 * (clampD(d) - 1);
 export const difficultyDamageMul = (d: number) => 0.85 + 0.07 * (clampD(d) - 1);
 const clampD = (d: number) => Math.max(1, Math.min(10, d));
 
+/**
+ * Regional games (no `open`): the difficulty ramp between regions and the
+ * fewest enemies a combat region holds. Verify re-tiers a region that climbs
+ * more than `maxStep` above the hardest region before it on the way in, and
+ * the generator tops up open-field stages (top_overworld, side_linear) that
+ * hold fewer enemies than these floors.
+ */
+export const RAMP = {
+  /** Most a region's difficulty (1..10) may exceed the hardest region the player must cross to reach it. */
+  maxStep: 3,
+  /** Top view: fewest enemies (ambushes included) per 1,000 walkable tiles of a region with an enemy mix. */
+  topPer1000: 1,
+  /** Side view: at least one enemy per this many columns (rows, for a tall stage) of a region with an enemy mix. */
+  sideTilesPerEnemy: 60,
+} as const;
+
 /** Multiplier applied by the game's overall difficulty setting. */
 export const DIFFICULTY_SETTING = {
   relaxed: { enemyHp: 0.8, enemyDamage: 0.6, playerHp: 1.25 },

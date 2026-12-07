@@ -346,6 +346,12 @@ const cases: Case[] = [
     want: [{ code: "progress.teach_order", path: "regions[0].beats[6]" }, { code: "progress.difficulty_curve", path: "regions[2].difficulty" }],
   },
   {
+    name: "difficulty cliff between regions (re-tiered by code)", fixture: E,
+    mutate: (s) => { s.regions[1]!.difficulty = 9; },
+    want: [{ code: "progress.difficulty_step", fixed: true, path: "regions[1].difficulty" }],
+    after: (out) => expect(out.regions[1]!.difficulty).toBe(5),
+  },
+  {
     name: "items gate needing more copies than the spec provides", fixture: E,
     mutate: (s) => {
       s.items[1]!.kind = "quest";

@@ -6,10 +6,11 @@
 import type { BuiltWorld, GameSpec, Issue } from "@gen/spec";
 import { createSim } from "@gen/sim";
 import type { VerifyStage } from "../pipeline";
-import { Bot, type PlaytestRun } from "./bot";
+import { Bot, type PlaytestRun, type Wallet } from "./bot";
 import type { PlanHints } from "./brain";
 import { dyn, issue, timed, placePath, playCap, worldFor } from "./shared";
 import { openPlaytestStage } from "./open/stage";
+import { carelessPushes } from "./careless";
 
 export interface PlayOptions {
   seed: number;
@@ -94,6 +95,48 @@ export function regionIssues(spec: GameSpec, run: PlaytestRun): Issue[] {
   return out;
 }
 
+/**
+ * Shop prices against what the mid-skill bot actually held (#18): each shop's
+ * cheapest item must be affordable before the first boss fight after the shop
+ * is first reached (or by the end of the run when no boss follows), with the
+ * currency at its peak by then (enemy drops, pickups, rewards). The static
+ * check (world.shop_unaffordable) only compares prices with finite currency.
+ *
+ * With `fix`, a cheapest price above what was held is lowered to it (fixed,
+ * warning): prices never change the built world, so the bot's run still holds.
+ * When nothing at all was held, no price can fix it and the warning stands.
+ */
+export function shopIssues(spec: GameSpec, wallet: Wallet, opts: { fix: boolean }): Issue[] {
+  const out: Issue[] = [];
+  const cur = wallet.currency;
+  if (!cur || spec.open) return out;
+  spec.npcs.forEach((n, ni) => {
+    if (!n.shop.length) return;
+    const met = wallet.marks.findIndex((m) => m.kind === "region" && m.id === n.region);
+    if (met < 0) return;
+    const boss = wallet.marks.slice(met + 1).find((m) => m.kind === "boss");
+    const held = boss ? boss.peak : wallet.peak;
+    let si = 0;
+    n.shop.forEach((e, k) => { if (e.price < n.shop[si]!.price) si = k; });
+    const e = n.shop[si]!;
+    if (e.price <= held) return;
+    const by = boss ? `before the fight with ${boss.id}` : "in the whole playthrough";
+    const said = `${n.id}'s cheapest item, ${e.item}, costs ${e.price} ${cur}, but the mid-skill bot never held more than ${held} ${cur} ${by}, so a player reaching ${n.region} cannot buy anything there in time.`;
+    if (opts.fix && held >= 1) {
+      const old = e.price;
+      e.price = held;
+      const i = issue("playtest.shop_unaffordable", `npcs[${ni}].shop[${si}].price`, `${said} Lowered the price from ${old} to ${held}.`,
+        `If ${old} mattered, give enemies in ${n.region} and the regions after it a ${cur} drop or put ${cur} on the way, and restore it.`);
+      i.fixed = true;
+      out.push(i);
+    } else {
+      out.push(issue("playtest.shop_unaffordable", `npcs[${ni}].shop[${si}].price`, said,
+        `Give enemies on the way a ${cur} drop or put ${cur} in chests before ${boss?.id ?? "the end"}, or lower ${e.item}'s price.`));
+    }
+  });
+  return out;
+}
+
 export const playtestStage: VerifyStage = {
   name: "playtest",
   kind: "dynamic",
@@ -112,7 +155,15 @@ export const playtestStage: VerifyStage = {
       ctx.report.playtests.push(run.result);
       ctx.report.issues.push(...runIssues(spec, world, run, { balanceLater: !ctx.options.noBalance }));
     }
-    if (d.main?.run.result.outcome === "won") ctx.report.issues.push(...regionIssues(spec, d.main.run));
+    if (d.main?.run.result.outcome === "won") {
+      ctx.report.issues.push(...regionIssues(spec, d.main.run));
+      const fixed = structuredClone(spec);
+      const shops = shopIssues(fixed, d.main.bot.wallet, { fix: true });
+      if (shops.some((i) => i.fixed)) ctx.spec = fixed;
+      ctx.report.issues.push(...shops);
+    }
+    // Push-block puzzles must survive a careless player, not only the bot's planned pushes.
+    ctx.report.issues.push(...carelessPushes(spec, worldFor(ctx, seeds[0]!), seeds[0]!).issues);
     });
   },
 };

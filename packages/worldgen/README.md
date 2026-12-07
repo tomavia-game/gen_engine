@@ -17,6 +17,8 @@ Seeded level generators. `buildWorld(spec, seed)` turns each spec region into on
 
 Layout code: `src/side/` (chunk tables per beat, linear, vertical, hub, arena) and `src/top/` (rooms, dungeon, overworld, arena, chambers, town, decor).
 
+Two passes hold across layouts. `src/density.ts`: a region with an enemy mix gets at least `RAMP.topPer1000` enemies per 1,000 walkable tiles (top view) or one per `RAMP.sideTilesPerEnemy` tiles of stage (side view); `top_overworld` and `side_linear` top up to it along the route (`top/fill.ts`, `side/fill.ts`), away from calm places and arrivals. `src/top/push.ts`: in a top-view area with a pressure plate, a push block that no sequence of pushes brings onto a plate is moved to the nearest cell of its room from which one does (`settlePushBlocks`, run by `buildWorld`).
+
 ## Commands
 
 ```bash

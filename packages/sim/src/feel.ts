@@ -104,4 +104,14 @@ export const FEEL = {
   bossTransitionTime: 1.2,
   bossBaseRecovery: 1.0,
   bossWakeRange: 11,
+  /**
+   * Push blocks: seconds of walking into a block before it slides. Long enough
+   * that brushing past one does not shove it; a deliberate push is a held step.
+   */
+  pushHold: 0.35,
+  /**
+   * Top view: a block that can no longer reach any pressure plate slides back
+   * to its start cell once the player is at least this many tiles away.
+   */
+  pushResetDistance: 2,
 } as const;

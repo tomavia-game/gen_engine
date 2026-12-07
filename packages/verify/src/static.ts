@@ -19,6 +19,7 @@ import { checkProgress } from "./progress";
 import { checkWinLose } from "./winlose";
 import { evaluateChecklist } from "./checklist";
 import { checkContentLimits, checkOpen, checkOpenProgress } from "./open";
+import { fixDifficultySteps } from "./ramp";
 
 export interface Pass {
   name: string;
@@ -32,6 +33,7 @@ export const FIX_PASSES: Pass[] = [
   { name: "structure", run: fixStructure },
   { name: "dialogue", run: fixDialogue },
   { name: "bosses", run: fixBossPhases },
+  { name: "ramp", run: fixDifficultySteps },
   { name: "cleanup", run: cleanupEmpty },
 ];
 

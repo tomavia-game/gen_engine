@@ -10,6 +10,34 @@ import type { Task } from "./types";
 
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
 
+/**
+ * Breadth-first search over block cells: a push moves the block one cell when
+ * the cell ahead is free and the cell behind (where the player stands) is
+ * free. Returns the first target cell reached and the search tree, or -1.
+ */
+export function pushSearch(w: number, bx: number, by: number, free: (x: number, y: number) => boolean, targets: Set<number>): { found: number; prev: Map<number, { from: number; dir: number }> } {
+  const start = by * w + bx;
+  const prev = new Map<number, { from: number; dir: number }>([[start, { from: -1, dir: -1 }]]);
+  if (targets.has(start)) return { found: start, prev };
+  const queue = [start];
+  for (let i = 0; i < queue.length; i++) {
+    const c = queue[i]!;
+    const cx = c % w;
+    const cy = (c - cx) / w;
+    for (let d = 0; d < 4; d++) {
+      const [dx, dy] = DIRS[d]!;
+      const nx = cx + dx;
+      const ny = cy + dy;
+      const n = ny * w + nx;
+      if (prev.has(n) || !free(nx, ny) || !free(cx - dx, cy - dy)) continue;
+      prev.set(n, { from: c, dir: d });
+      if (targets.has(n)) return { found: n, prev };
+      queue.push(n);
+    }
+  }
+  return { found: -1, prev };
+}
+
 export function pushStep(bot: Bot, task: Extract<Task, { kind: "push" }>): boolean {
   const st = bot.sim.state;
   const blockE = st.entities.find((e) => e.variant === "push_block" && Math.hypot(e.x - task.block.x, e.y - task.block.y) < 30);
@@ -27,29 +55,8 @@ export function pushStep(bot: Bot, task: Extract<Task, { kind: "push" }>): boole
     const t = grid.at(x, y);
     return t === Tile.Empty || t === Tile.OneWay || t === Tile.Ladder;
   };
-  // BFS over block cells.
+  const { found, prev } = pushSearch(w, bx, by, free, new Set([py * w + px]));
   const start = by * w + bx;
-  const prev = new Map<number, { from: number; dir: number }>([[start, { from: -1, dir: -1 }]]);
-  const queue = [start];
-  let found = -1;
-  while (queue.length && found < 0) {
-    const c = queue.shift()!;
-    const cx = c % w;
-    const cy = (c - cx) / w;
-    for (let d = 0; d < 4; d++) {
-      const [dx, dy] = DIRS[d]!;
-      const nx = cx + dx;
-      const ny = cy + dy;
-      const n = ny * w + nx;
-      if (prev.has(n) || !free(nx, ny) || !free(cx - dx, cy - dy)) continue;
-      prev.set(n, { from: c, dir: d });
-      if (nx === px && ny === py) {
-        found = n;
-        break;
-      }
-      queue.push(n);
-    }
-  }
   if (found < 0) return false;
   let first = found;
   while (prev.get(first)!.from !== start) first = prev.get(first)!.from;

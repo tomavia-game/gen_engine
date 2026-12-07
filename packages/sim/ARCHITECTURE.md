@@ -531,7 +531,13 @@ returns `HIT_L|HIT_R|HIT_U|HIT_D`. What blocks depends on the entity's `mask`
 - Low: blocks walking, not flyers or projectiles.
 
 Doors, breakable objects, push blocks and ladder objects write into
-`g.grid.tiles`; `restore()` re-applies these after a load. Moving and falling
+`g.grid.tiles`; `restore()` re-applies these after a load. A push block
+slides after `FEEL.pushHold` seconds of walking into it. In the top view a
+block that no sequence of pushes can bring onto a pressure plate any more
+(shoved into a corner) slides back to its start cell once the player is
+`FEEL.pushResetDistance` tiles away, and a block left off a plate is back at
+its start when the player re-enters the area; worldgen places every block
+where it can reach a plate (`worldgen/src/top/push.ts`). Moving and falling
 platforms are one-way-from-above solids in `g.platforms`; riders carry
 `groundRef`.
 

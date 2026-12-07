@@ -256,9 +256,13 @@ export function buildTopDungeon(ctx: LayoutCtx): Area {
       if (rng.chance(0.5)) {
         kit.object("switch", p.x, p.y, { flag: r.nook.flag });
       } else {
-        // A plate with a block to push onto it.
-        kit.object("pressure_plate", p.x, p.y, { flag: r.nook.flag });
-        const q = kit.freeNear(centre(r.rect).x + 2, centre(r.rect).y + 1, [p]);
+        // A plate with a block to push onto it. The plate needs a side a block
+        // can come in from (two floor cells in a line: the block's and the
+        // player's behind it); the block's cell is then checked for a way to
+        // the plate when the area is finished (settlePushBlocks).
+        const pp = plateSpot(kit, r.rect, p);
+        kit.object("pressure_plate", pp.x, pp.y, { flag: r.nook.flag });
+        const q = kit.freeNear(centre(r.rect).x + 2, centre(r.rect).y + 1, [pp]);
         kit.object("push_block", q.x, q.y);
       }
     }
@@ -275,6 +279,25 @@ export function buildTopDungeon(ctx: LayoutCtx): Area {
   decorateTop(kit);
   void landmarkTop;
   return b.finish();
+}
+
+/**
+ * The cell nearest `p` inside the room that a block can be pushed onto: some
+ * side has two clear floor cells in a line, for the block and for the player
+ * behind it. Falls back to `p`.
+ */
+function plateSpot(kit: TopKit, r: Rect, p: { x: number; y: number }): { x: number; y: number } {
+  const clear = (x: number, y: number) => kit.isFloor(x, y) && !kit.b.spawns.some((s) => Math.floor(s.x) === x && Math.floor(s.y) === y);
+  const fed = (x: number, y: number) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => clear(x + dx!, y + dy!) && clear(x + 2 * dx!, y + 2 * dy!));
+  for (let d = 0; d < Math.max(r.w, r.h); d++)
+    for (let dy = -d; dy <= d; dy++)
+      for (let dx = -d; dx <= d; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== d) continue;
+        const x = p.x + dx, y = p.y + dy;
+        if (x <= r.x || y <= r.y || x >= r.x + r.w - 1 || y >= r.y + r.h - 1) continue;
+        if (clear(x, y) && fed(x, y)) return { x, y };
+      }
+  return p;
 }
 
 function isKeyOrAbility(spec: LayoutCtx["spec"], ref: string): boolean {

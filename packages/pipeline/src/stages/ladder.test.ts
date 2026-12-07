@@ -47,6 +47,16 @@ describe("simplification ladder", () => {
     });
   }
 
+  it("cutting the middle regions re-tiers the survivors: no cliff from the start to the final region (#19)", () => {
+    // Emberwake runs 2, 5, 7; with the middle cut the summit would stand 5 above the pinewood.
+    const s = clone(side);
+    expect(s.regions.map((r) => r.difficulty)).toEqual([2, 5, 7]);
+    const out = spineFix(false).apply(s);
+    expect(out.spec.regions.map((r) => [r.id, r.difficulty])).toEqual([["pinewood", 2], ["summit", 5]]);
+    expect(out.changes[0]).toMatch(/re-tiered: summit difficulty 7 -> 5/);
+    expect(errors(out.spec)).toEqual([]);
+  });
+
   it("trim keeps the main quest and cuts side quests and optional beats", () => {
     const out = trimFix.apply(side).spec;
     expect(out.quests.every((q) => q.main || q.id === out.win.ref)).toBe(true);

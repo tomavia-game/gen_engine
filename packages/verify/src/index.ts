@@ -23,6 +23,7 @@ export { refSites, type RefSite, type RefKind } from "./refs";
 export { buildModel, type Model } from "./solver/model";
 export { search, trace, type SearchResult, type Union } from "./solver/search";
 export type { ProgressNotes } from "./progress";
+export { smoothDifficulty, sparseAreas, type DifficultyChange, type SparseArea } from "./ramp";
 export {
   checkOpen, checkOpenProgress, checkContentLimits, contentLimitHits, supplyEstimate, missionPlan, missionPlanFrom, planFor, storyMoney,
   consistencyFindings, fixFor, applyFix, splitToolMaterial, moneyHandOvers, activateTwins,
