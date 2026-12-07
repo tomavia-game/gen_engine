@@ -19,6 +19,7 @@ import { clamp, slug } from "../util/text";
 import { timed, type Run } from "../stages/context";
 import { entitySlots, type SlotNeed } from "./slots";
 import { allNeeds, referencedAssets, resolveNeeds, type Candidate } from "./offline";
+import { figureOf, fitsFigure, isCastSlot } from "./figure";
 
 export const STYLE_BIBLE =
   "Hand-painted storybook 2D game art: soft gouache and watercolor texture, clean readable silhouette, thin dark warm-brown ink outline of even weight, gentle three-tone shading with light from the upper left, rich slightly muted colors. No text, no watermark, no ground shadow, no scenery.";
@@ -39,6 +40,8 @@ export class AssetJob {
   private picks = new Map<string, Pick>();
   private generated = new Map<string, { slot: Slot; asset: Asset }>();
   private early?: Promise<void>;
+  /** The library character the title card was told to draw as the hero (titleHeroFor). */
+  private titleHero?: Asset;
   titleCard?: Promise<string | undefined>;
   imagesUsed = 0;
 
@@ -70,14 +73,19 @@ export class AssetJob {
       return;
     }
     this.imagesUsed++;
-    const prompt = [
-      `Title card illustration for a 2D video game, wide cinematic composition. ${brief.titleCard || `${brief.fantasy} Set in ${brief.regions?.[brief.regions.length - 1]?.name ?? "its world"}: ${brief.regions?.[brief.regions.length - 1]?.purpose ?? ""} ${brief.twist}`}`,
-      `The hero: ${brief.player?.lookTags ?? ""}.`,
-      `Mood: ${brief.tone}.`,
-      "Hand-painted storybook style: soft gouache and watercolor texture, thin warm-brown ink linework, gentle light from the upper left, rich slightly muted colors, strong focal point, clear negative space in the upper third.",
-      "Absolutely no text, letters, logos, signatures or watermarks anywhere in the image.",
-    ].join(" ");
     this.titleCard = timed(this.run, "titlecard", async () => {
+      // The title card draws the hero the game will show: the library character the hero's look tags pick
+      // (held for the hero slot below), described as the library describes it (issue #7).
+      await this.loadLibrary();
+      const hero = this.titleHeroFor(brief.player?.lookTags ?? "");
+      const prompt = [
+        `Title card illustration for a 2D video game, wide cinematic composition. ${brief.titleCard || `${brief.fantasy} Set in ${brief.regions?.[brief.regions.length - 1]?.name ?? "its world"}: ${brief.regions?.[brief.regions.length - 1]?.purpose ?? ""} ${brief.twist}`}`,
+        `The hero: ${brief.player?.lookTags ?? ""}.`,
+        ...(hero ? [`Draw the hero as this character: ${heroLine(hero)}`] : []),
+        `Mood: ${brief.tone}.`,
+        "Hand-painted storybook style: soft gouache and watercolor texture, thin warm-brown ink linework, gentle light from the upper left, rich slightly muted colors, strong focal point, clear negative space in the upper third.",
+        "Absolutely no text, letters, logos, signatures or watermarks anywhere in the image.",
+      ].join(" ");
       try {
         const img = await this.run.models.image({ label: "titlecard", prompt, size: "1536x1024", quality: "medium", transparent: false, format: "jpeg", compression: 85, timeoutMs: this.run.deadline.callTimeout(90_000, 15_000) });
         const url = await this.run.host.putAsset(this.run.gameId, "titlecard.jpg", img.bytes, "image/jpeg");
@@ -90,6 +98,19 @@ export class AssetJob {
         return undefined;
       }
     });
+  }
+
+  /**
+   * The library hero for the title card: the offline pick for the hero's look tags, when it is a good one.
+   * Remembered so the hero slot keeps it (the title card and the game show one character).
+   */
+  private titleHeroFor(tags: string): Asset | undefined {
+    if (!tags.trim() || !this.manifest.assets.length) return undefined;
+    const need: SlotNeed = { key: "player", kind: "character", text: tags, prefer: ["hero"], world: false, genPriority: 100 };
+    const pick = resolveNeeds(this.manifest, [need]).get("player");
+    if (!pick?.slot.asset || pick.poor) return undefined;
+    this.titleHero = pick.candidates.find((c) => c.asset.id === pick.slot.asset)?.asset;
+    return this.titleHero;
   }
 
   /** Match entity slots and generate the priority sprites from the preview spec, in the background. */
@@ -110,7 +131,8 @@ export class AssetJob {
     const needs = entitySlots(spec).filter((n) => !this.picks.has(n.key));
     const offline = resolveNeeds(this.manifest, needs);
     for (const [k, p] of offline) this.picks.set(k, { slot: p.slot, fit: p.slot.asset ? (p.poor ? "poor" : "ok") : "none", candidates: p.candidates });
-    const ask = needs.filter((n) => !n.world && !n.sameAs && (this.picks.get(n.key)?.candidates.length ?? 0) > 1);
+    const pinned = this.pinTitleHero(needs);
+    const ask = needs.filter((n) => !n.world && !n.sameAs && n.key !== pinned && (this.picks.get(n.key)?.candidates.length ?? 0) > 1);
     if (!ask.length || !this.run.deadline.has(35_000)) {
       if (ask.length) this.run.notes.push("asset matching used offline search only: behind schedule");
       return;
@@ -138,6 +160,9 @@ export class AssetJob {
       this.run.notes.push("asset matching model failed; offline search picks used");
       return;
     }
+    // The model chooses among the shortlist, but never a character of another species or sex than its tags
+    // say, nor an asset another named character already has (figure.ts; issues #7 and #27).
+    const castAssets = (except: string) => new Set(needs.filter((x) => isCastSlot(x.key) && x.kind === "character" && x.key !== except).map((x) => this.picks.get(x.key)?.slot.asset).filter(Boolean));
     for (const n of ask) {
       const cur = this.picks.get(n.key)!;
       const mp = modelPicks.find((p) => p.slot === n.key);
@@ -147,12 +172,33 @@ export class AssetJob {
         if (mp.asset === "" || mp.fit === "poor") cur.fit = "poor";
         continue;
       }
+      if (isCastSlot(n.key) && chosen.asset.id !== cur.slot.asset) {
+        const fig = figureOf(n.text);
+        if (!fitsFigure(chosen.asset, fig) || (n.kind === "character" && castAssets(n.key).has(chosen.asset.id))) continue;
+      }
       const hue = clamp(Math.round(mp.hue || 0), -180, 180);
       const alts = cur.candidates.filter((c) => c !== chosen).slice(0, 3).map((c) => c.asset.id);
       this.picks.set(n.key, { slot: { asset: chosen.asset.id, ...(alts.length ? { alts } : {}), ...(hue ? { hue } : {}) }, fit: mp.fit as Pick["fit"], candidates: cur.candidates });
     }
     // Portraits follow their character.
     for (const n of needs) if (n.sameAs && this.picks.get(n.sameAs)) this.picks.set(n.key, { ...this.picks.get(n.sameAs)!, slot: { asset: this.picks.get(n.sameAs)!.slot.asset, ...(this.picks.get(n.sameAs)!.slot.hue ? { hue: this.picks.get(n.sameAs)!.slot.hue } : {}) } });
+  }
+
+  /**
+   * The hero shows the character the title card drew, while that character still fits the hero's look tags
+   * (they can change between the brief and the spec). Returns the pinned slot key, or "".
+   */
+  private pinTitleHero(needs: SlotNeed[]): string {
+    const n = needs.find((x) => x.key === "player");
+    const hero = this.titleHero;
+    const cur = n && this.picks.get(n.key);
+    if (!n || !hero || !cur || !fitsFigure(hero, figureOf(n.text))) return "";
+    if (needs.some((x) => x.key !== n.key && isCastSlot(x.key) && x.kind === "character" && this.picks.get(x.key)?.slot.asset === hero.id)) return "";
+    if (cur.slot.asset !== hero.id) {
+      const alts = [cur.slot.asset, ...(cur.slot.alts ?? [])].filter((id) => id && id !== hero.id).slice(0, 3);
+      this.picks.set(n.key, { slot: { asset: hero.id, ...(alts.length ? { alts } : {}) }, fit: "ok", candidates: cur.candidates });
+    } else if (cur.fit === "poor") cur.fit = "ok";
+    return n.key;
   }
 
   private async generateSprites(spec: GameSpec): Promise<void> {
@@ -235,6 +281,13 @@ export class AssetJob {
     resolved.slots[key] = { ...s, asset: next!, alts: [...rest, s.asset] };
     return true;
   }
+}
+
+/** How the title card describes a library hero: its description without the catalogue prefix, and its tags. */
+export function heroLine(a: Asset): string {
+  const desc = a.desc.replace(/^[^:]{0,24}:\s*/, "").trim();
+  const tags = a.tags.filter((t) => !["hero", "player", "chibi", "character", "humanoid", "npc"].includes(t)).slice(0, 10).join(", ");
+  return `${desc}${desc && !/[.!?]$/.test(desc) ? "." : ""} (${tags}).`;
 }
 
 function titleAsset(url: string): Asset {

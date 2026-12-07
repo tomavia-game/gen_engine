@@ -43,6 +43,8 @@ export async function visualCheck(run: Run, bundle: GameBundle): Promise<VisualR
     `Regions: ${spec.regions.map((r) => `${r.id} (palette ${r.palette}, lighting ${r.lighting})`).join("; ")}.`,
     `Palettes you may use: ${PALETTE_IDS.join(", ")}.`,
     `Slot keys with alternates: ${Object.entries(bundle.assets.slots).filter(([, s]) => s.alts?.length).map(([k]) => k).slice(0, 40).join(", ") || "none"}.`,
+    // The hero must be what the prompt asked for (issue #7): a cat hero drawn as a person is a wrong match.
+    `The hero (slot key player) should look like: ${spec.player.look.tags}. If the player character in the shots is another kind of creature or person than that (a person instead of a cat, a woman instead of a man), count it under cohesive and suggest rematch for player.`,
   ].join("\n");
   let verdict: VisualOut;
   try {

@@ -13,6 +13,7 @@ import type { Asset, AssetManifest, GameSpec, ResolvedAssets } from "@gen/spec";
 import { searchLibrary } from "@gen/assets/search";
 import { openNeeds, refineForOpenWorld, refineWorldNeeds, strictPool, type OpenNeed } from "./open";
 import { entitySlots, worldSlotNeeds, type SlotNeed } from "./slots";
+import { figureOf, fitsFigure, isCastSlot } from "./figure";
 
 export interface Candidate {
   asset: Asset;
@@ -64,42 +65,72 @@ export interface OfflinePick {
   poor: boolean;
 }
 
+/** Hue turns that tell apart two named characters the library can only draw with one asset. */
+const CAST_HUES = [0, 120, -120, 60, -60, 180];
+
 /**
  * Resolve every need in order. Grouped slots (enemies, NPCs, items) prefer an
  * asset not yet used in their group if it scores within 75% of the best.
+ *
+ * The cast (the hero, named characters and bosses, figure.ts) is held to what its look
+ * tags say it is: a candidate of another species or the other sex never wins while one
+ * that fits exists anywhere in the pool, and a slot nothing fits counts as poor (a custom
+ * sprite is made for priority slots). The hero and the named characters share one group in
+ * which nobody takes an asset someone else has while a fitting one is free; when the library
+ * has run out, a reused asset is told apart by a hue turn.
  */
 export function resolveNeeds(manifest: AssetManifest, needs: SlotNeed[]): Map<string, OfflinePick> {
   const picks = new Map<string, OfflinePick>();
   const used = new Map<string, Set<string>>();
+  const reused = new Map<string, number>();
   const ordered = [...needs].sort((a, b) => b.genPriority - a.genPriority);
   for (const need of ordered) {
     if (need.sameAs) continue;
-    const cands = rank(manifest, need, need.world ? 12 : 8);
+    let cands = rank(manifest, need, need.world ? 12 : 8);
     if (!cands.length) {
       picks.set(need.key, { slot: { asset: "" }, candidates: [], poor: true });
       continue;
     }
+    const cast = isCastSlot(need.key);
+    const fig = cast ? figureOf(need.text) : {};
+    let misfit = false;
+    let deep: Candidate[] = [];
+    if (fig.species || fig.sex) {
+      // Look through the whole pool: the cat that fits may rank below a grey-haired druid on text alone.
+      deep = rank(manifest, need, Number.MAX_SAFE_INTEGER).filter((c) => fitsFigure(c.asset, fig));
+      if (deep.length) cands = [...cands.filter((c) => fitsFigure(c.asset, fig)), ...deep].filter((c, i, all) => all.findIndex((x) => x.asset.id === c.asset.id) === i).slice(0, Math.max(cands.length, 4));
+      else misfit = true;
+    }
     let chosen = cands[0]!;
-    if (need.group) {
-      const u = (used.get(need.group) ?? used.set(need.group, new Set()).get(need.group))!;
-      const fresh = cands.find((c) => !u.has(c.asset.id) && c.score >= cands[0]!.score * 0.75);
+    let hue = 0;
+    const group = cast && need.kind === "character" ? "cast" : need.group;
+    if (group) {
+      const u = (used.get(group) ?? used.set(group, new Set()).get(group))!;
+      const fresh = cands.find((c) => !u.has(c.asset.id) && c.score >= cands[0]!.score * (group === "cast" ? 0.5 : 0.75))
+        ?? (group === "cast" ? (deep.length ? deep : rank(manifest, need, Number.MAX_SAFE_INTEGER)).find((c) => !u.has(c.asset.id) && c.text > 0) : undefined);
       if (fresh) chosen = fresh;
+      else if (group === "cast") {
+        const n = (reused.get(chosen.asset.id) ?? 0) + 1;
+        reused.set(chosen.asset.id, n);
+        hue = CAST_HUES[n % CAST_HUES.length]!;
+      }
+      if (group === "cast" && !cands.includes(chosen)) cands = [chosen, ...cands];
       u.add(chosen.asset.id);
     }
     // World slots vary among every equally suitable asset; entities keep a few runners-up for rematches.
     const alts = (need.world ? cands.filter((c) => c !== chosen) : cands.filter((c) => c !== chosen).slice(0, 3)).map((c) => c.asset.id);
     const paint = (need as OpenNeed).paint;
-    const hue = paint !== undefined ? paintShift(chosen.asset, paint) : 0;
+    if (paint !== undefined) hue = paintShift(chosen.asset, paint);
     picks.set(need.key, {
       slot: { asset: chosen.asset.id, ...(alts.length ? { alts } : {}), ...(hue ? { hue } : {}) },
       candidates: cands,
-      poor: chosen.text < POOR_TEXT_SCORE || (!!need.prefer[0] && !chosen.asset.roles.includes(need.prefer[0]) && need.kind !== "item"),
+      poor: misfit || chosen.text < POOR_TEXT_SCORE || (!!need.prefer[0] && !chosen.asset.roles.includes(need.prefer[0]) && need.kind !== "item"),
     });
   }
   for (const need of needs) {
     if (!need.sameAs) continue;
     const src = picks.get(need.sameAs);
-    if (src) picks.set(need.key, { slot: { asset: src.slot.asset }, candidates: src.candidates, poor: src.poor });
+    if (src) picks.set(need.key, { slot: { asset: src.slot.asset, ...(src.slot.hue ? { hue: src.slot.hue } : {}) }, candidates: src.candidates, poor: src.poor });
   }
   return picks;
 }
