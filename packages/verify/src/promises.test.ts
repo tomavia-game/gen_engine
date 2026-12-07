@@ -1,0 +1,80 @@
+import { describe, expect, it } from "vitest";
+import { parseSpec, type GameSpec } from "@gen/spec";
+import { OPEN_FIXTURES } from "@gen/spec/fixtures";
+import { evaluateItem } from "./checklist";
+import { repeatedCrafts, strayItems, unkeptAbilities, unkeptConditions, unkeptPromiseHits } from "./promises";
+import { createStaticCheck } from "./static";
+import { fixture } from "./testkit";
+
+const city = (): GameSpec => parseSpec(OPEN_FIXTURES.open_saltmarrow!);
+const vale = (): GameSpec => parseSpec(OPEN_FIXTURES.open_sundered_vale!);
+const quest = (s: GameSpec, id: string) => s.quests.find((q) => q.id === id)!;
+
+describe("promises the final game keeps", () => {
+  it("every reference game keeps every promise its text makes", () => {
+    for (const s of [fixture("side_emberwake"), fixture("top_lanternfox"), city(), vale()]) {
+      expect(unkeptPromiseHits(s)).toEqual([]);
+      expect(unkeptConditions(s)).toEqual([]);
+      expect(strayItems(s)).toEqual([]);
+      expect(repeatedCrafts(s)).toEqual([]);
+    }
+  });
+
+  it("an ability whose item is never placed is not available, and text promising it is found (#3)", () => {
+    const s = fixture("side_emberwake");
+    s.meta.tagline = "Earn the air dash with the Ember Boots and relight the beacon.";
+    s.regions[0]!.beats = s.regions[0]!.beats.filter((b) => !(b.beat === "treasure" && b.ref === "ember_boots"));
+    expect(unkeptAbilities(s)).toEqual(["dash"]);
+    expect(evaluateItem(s, { id: "c_dash", text: "", check: "has_ability", ref: "dash", n: 0 }).pass).toBe(false);
+    const hits = unkeptPromiseHits(s);
+    expect(hits.find((h) => h.path === "meta.tagline")?.names.sort()).toEqual(["Ember Boots", "dash"]);
+    // The boots' own description is read only by whoever holds them.
+    expect(hits.some((h) => /^items\[\d+\]\.desc$/.test(h.path) && s.items[Number(/\d+/.exec(h.path)![0])]!.id === "ember_boots")).toBe(false);
+    const issues = createStaticCheck()(s).issues.filter((i) => i.code === "text.promise_unkept");
+    expect(issues.some((i) => i.path === "meta.tagline" && i.severity === "warn")).toBe(true);
+  });
+
+  it("stealth and time limits in mission text need the stage to keep them (#21)", () => {
+    const s = city();
+    const file = quest(s, "m3c_file");
+    expect(unkeptConditions(s)).toEqual([]);
+    file.stages[1]!.fail = [];
+    const hits = unkeptConditions(s).filter((h) => h.what === "stealth");
+    expect(hits.map((h) => h.stage).sort()).toEqual([-1, 1]);
+    const w = quest(s, "m4_witness");
+    w.stages[1]!.text = "Lead Ines to Gull Hall without being seen";
+    expect(unkeptConditions(s).some((h) => h.quest === s.quests.indexOf(w) && h.stage === 1)).toBe(true);
+    // A taught skill is not a condition ("Rook teaches you to sneak").
+    w.desc = "Rook teaches you to sneak past the Watch.";
+    expect(unkeptConditions(s).some((h) => h.quest === s.quests.indexOf(w) && h.stage === -1)).toBe(false);
+    w.stages[1]!.text = "Get Ines to Gull Hall before time runs out";
+    expect(unkeptConditions(s).some((h) => h.quest === s.quests.indexOf(w) && h.what === "timer")).toBe(true);
+    w.stages[1]!.timer = 2;
+    expect(unkeptConditions(s).some((h) => h.quest === s.quests.indexOf(w) && h.what === "timer")).toBe(false);
+  });
+
+  it("a catch the stage puts on the ground is not fishing (#26)", () => {
+    const s = vale();
+    const q = quest(s, "q2b_hearth");
+    q.stages.unshift({ text: "Catch 2 Raw Trout at the river", objective: { type: "collect", ref: "raw_trout", to: "", n: 2 }, then: [] });
+    expect(unkeptConditions(s)).toEqual([]);
+    q.stages[0]!.begin = [{ do: "spawn_item", ref: "raw_trout", n: 2, at: "fennicks_clearing", text: "" }];
+    expect(unkeptConditions(s).map((h) => [h.stage, h.what])).toEqual([[0, "fishing"]]);
+  });
+
+  it("a mission's text names only what its stages ask for, and a one-off tool is made once (#25)", () => {
+    const s = vale();
+    const q1 = quest(s, "q1_first_light");
+    q1.stages[4]!.objective.ref = "stone_pick";
+    const stray = strayItems(s);
+    expect(stray.map((h) => [h.path, h.items])).toEqual([
+      ["quests[0].desc", ["wood_pick"]],
+      ["quests[0].stages[4].text", ["wood_pick"]],
+    ]);
+    const rep = repeatedCrafts(s);
+    expect(rep).toEqual([{ quest: s.quests.indexOf(quest(s, "q3_stone")), stage: 1, item: "stone_pick", first: "q1_first_light" }]);
+    const issues = createStaticCheck()(s).issues;
+    expect(issues.filter((i) => i.code === "open.craft_repeated").map((i) => i.severity)).toEqual(["warn"]);
+    expect(issues.filter((i) => i.code === "text.stray_item").length).toBe(2);
+  });
+});
