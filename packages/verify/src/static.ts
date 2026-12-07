@@ -12,6 +12,7 @@ import { checkRefs, fixRefs } from "./refs";
 import { checkStructure, fixStructure } from "./structure";
 import { checkDialogue, fixDialogue } from "./dialogue";
 import { checkFairness, fixBossPhases } from "./fairness";
+import { checkWaves, fixWaveText } from "./waves";
 import { checkQuests } from "./quests";
 import { checkRules } from "./rules";
 import { checkPlainTextRules, checkTextRules } from "./text";
@@ -34,6 +35,7 @@ export const FIX_PASSES: Pass[] = [
   { name: "dialogue", run: fixDialogue },
   { name: "bosses", run: fixBossPhases },
   { name: "ramp", run: fixDifficultySteps },
+  { name: "wave_text", run: fixWaveText },
   { name: "cleanup", run: cleanupEmpty },
 ];
 
@@ -45,6 +47,7 @@ export const CHECK_PASSES: Pass[] = [
   { name: "limits", run: checkContentLimits },
   { name: "dialogue", run: checkDialogue },
   { name: "quests", run: checkQuests },
+  { name: "waves", run: checkWaves },
   { name: "rules", run: checkRules },
   { name: "open", run: checkOpen },
   { name: "fairness", run: checkFairness },

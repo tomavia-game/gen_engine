@@ -10,6 +10,7 @@ import { forEachActionList } from "./view";
 import { objectiveTargets } from "./solver/search";
 import { staticSupply, scatteredItems } from "./supply";
 import { buildModel } from "./solver/model";
+import { waveRegionsOf } from "./waves";
 
 /** Object types an activate objective can use. */
 export const ACTIVATABLE = new Set(["switch", "pressure_plate", "torch", "altar", "pylon", "checkpoint", "campfire", "chest", "sign", "portal", "push_block", "breakable", "door"]);
@@ -134,6 +135,8 @@ export function checkQuests(ctx: Ctx): void {
         }
         break;
       case "survive": {
+        // With waves, n counts waves, not seconds (checked in waves.ts).
+        if (!spec.open && waveRegionsOf(spec).length) break;
         const limit = spec.lose.timeLimit;
         if (o.n < SURVIVE_MIN || o.n > SURVIVE_MAX) {
           ctx.add("quest.survive_time", `${path}.n`, `Quest ${q.id} asks to survive ${o.n} seconds; keep it between ${SURVIVE_MIN} and ${SURVIVE_MAX}.`, `Pick a time that fits the pacing, e.g. 60.`);

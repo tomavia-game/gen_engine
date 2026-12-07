@@ -34,6 +34,7 @@ import { fixSeals, raiseSupply } from "./open/seals";
 import { buildBarks, buildStory, registerEndings } from "./open/story";
 import { arr, bool, clamp, clip, hash, int, num, slug, str, tier, titleCase, uniq, uniqueSlug } from "../util/text";
 import { defaultLook, defaultPhases, paletteFor } from "./defaults";
+import { fitSurviveStages } from "./waves";
 import { newTables, normActions, normConds, normGate, normObjective, normTrigger, resolveRef, type Ctx } from "./logic";
 import { pruneDangling } from "./prune";
 import { elementUse } from "./elements";
@@ -507,6 +508,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   /* ---------------------------------------------------------------- quests */
 
   const winText = clip(tab.winText || "", 240);
+  // With waves, survive stages count waves (fitted to the regions' wave counts after the waves fix-ups below).
+  ctx.waves = !oc && regions.some((r) => r.waves || r.beats.some((b) => b.beat === "waves"));
   const quests: Quest[] = [];
   rawQuests.forEach((q, i) => {
     const stages = list(q.stages)
@@ -717,6 +720,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
       r.beats.splice(at >= 0 ? at : r.beats.length, 0, { beat: "waves", ref: "" });
     }
   }
+  if (ctx.waves) fitSurviveStages(regions, quests, fix);
 
   /* ------------------------------------------------------------ open world */
 
@@ -1019,7 +1023,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     // Open-world tables appear only when they have entries (a survival game has no vehicles).
     ...(ow ? { ...nonEmpty({ vehicles: ow.vehicles, factions: ow.factions, peds: ow.peds, blocks: ow.blocks, recipes: ow.recipes, creatures: ow.creatures, jobs: ow.jobs, properties: ow.properties }), open: ow.open } : {}),
     win: { kind: winKind, ref: winRef, n: winN, text: winText || clip(`${title}: complete.`, 240) },
-    lose: { death: !oc && o(sk.lose).death === "permadeath" ? "permadeath" : "respawn", timeLimit: clamp(num(o(sk.lose).timeLimit, 0), 0, 7200), text: clip(tab.loseText || "Not this time.", 240) },
+    lose: { death: deathRule(a.axes, !!oc, o(sk.lose).death, fix), timeLimit: clamp(num(o(sk.lose).timeLimit, 0), 0, 7200), text: clip(tab.loseText || "Not this time.", 240) },
     text: {
       goal: clip(tab.goal, 200),
       intro: arr(tab.intro).map((x) => clip(x, 200)).filter(Boolean).slice(0, 4),
@@ -1036,6 +1040,20 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
 }
 
 /* =================================================================== helpers */
+
+/**
+ * Permadeath only when the skeleton asks for it and the creator chose a game of runs: the
+ * "Short runs" structure on the design sheet or the roguelite genre (or a published game that
+ * already had it, Axes.permadeath). A genre recipe that defaults to it (the survivor arena) or
+ * the model asking for it alone is not enough: a first-time player who falls in wave 1
+ * should not lose the whole run (issue #10). Open worlds always respawn.
+ */
+export function deathRule(axes: Authoring["axes"], open: boolean, asked: unknown, fix: (msg: string) => void): GameSpec["lose"]["death"] {
+  if (open) return "respawn";
+  const chosen = !!axes.permadeath || axes.structure === "runs" || axes.genre === "roguelite_chambers" || axes.secondaryGenre === "roguelite_chambers";
+  if (asked === "permadeath" && !chosen) fix("lose: permadeath was not the creator's choice; the player respawns at checkpoints");
+  return asked === "permadeath" && chosen ? "permadeath" : "respawn";
+}
 
 /** Largest count a quest objective or items gate may require of one non-repeatable item. */
 export const MAX_REQUIRED_COPIES = 6;

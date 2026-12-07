@@ -12,6 +12,7 @@ import { HIT_D, moveBody, supported } from "../world/collide";
 import { archetypeFor } from "./registry";
 import { clearTells, friction, sense } from "./helpers";
 import { runBehavior } from "../logic/behaviors";
+import { approach } from "./kit";
 import { kill } from "../combat/damage";
 
 /**
@@ -52,8 +53,22 @@ export function updateEnemy(g: Game, e: Entity): void {
     return;
   }
   if (enemyGate && g.spec.open && enemyGate(g, e)) return enemyPhysics(g, e, false);
+  if (e.ai.hunt && hunt(g, e)) return enemyPhysics(g, e, false);
   if (!(e.beh && !e.beh.off && runBehavior(g, e))) archetypeFor(g, e.arch).update(e, g);
   enemyPhysics(g, e, false);
+}
+
+/**
+ * A hunting enemy (a ranged wave enemy, logic/waves.ts joinWave) walks toward the player
+ * while it is idle and the player is out of its own attack range or out of sight; in range,
+ * its archetype takes over. This brings it into the fight without stretching its reach.
+ */
+function hunt(g: Game, e: Entity): boolean {
+  if ((e.ai.st && e.ai.st !== "idle") || e.telegraphs.length) return false;
+  if (e.ai.see && e.ai.pdist <= e.ai.aggro * 0.85) return false;
+  approach(e, g, g.player.x, g.player.y, e.ai.speed * 0.8);
+  e.facing = e.ai.pdx >= 0 ? 1 : -1;
+  return true;
 }
 
 /** Gravity (side walkers) and swept tile collision. Chill slows self-driven motion only. */

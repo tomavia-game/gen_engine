@@ -683,6 +683,37 @@ const cases: Case[] = [
     want: [{ code: "text.small_talk", path: "npcs[0].barks[0].text" }, { code: "text.filler_line", path: "npcs[0].barks[1].text" }],
   },
 
+  /* ----------------------------------------------------------------- waves */
+  {
+    name: "wave game: survive past the waves, defend a switch, a wave 1 of shooters", fixture: L,
+    mutate: (s) => {
+      const r = s.regions[1]!;
+      r.waves = { count: 3, seconds: 30 };
+      r.beats.push({ beat: "waves", ref: "" });
+      r.enemies = [{ enemy: "paper_wraith", weight: 1 }];
+      s.objects.push(make.object({ id: "lamp_switch", type: "switch", name: "Lamp Switch", region: "marsh_road", flag: "lamp_on" }));
+      s.quests.push(make.quest({ id: "hold", title: "Hold the road", auto: true, stages: [
+        { text: "Survive 3 waves", objective: { type: "survive", ref: "", to: "", n: 3 }, then: [] },
+        { text: "Survive 2 more waves", objective: { type: "survive", ref: "", to: "", n: 2 }, then: [] },
+        { text: "Protect the Lamp Switch", objective: { type: "defend", ref: "lamp_switch", n: 30 }, then: [] },
+      ] }));
+    },
+    want: [
+      { code: "quest.survive_waves", path: "quests[1].stages[1].objective.n" },
+      { code: "quest.defend_unthreatened", path: "quests[1].stages[2].objective.ref", severity: "warn" },
+      { code: "fair.wave_outrange", path: "regions[1].enemies" },
+    ],
+  },
+  {
+    name: "wrong wave number in dialogue is corrected", fixture: L,
+    mutate: (s) => {
+      s.regions[1]!.waves = { count: 4, seconds: 30 };
+      s.regions[1]!.beats.push({ beat: "waves", ref: "" });
+      s.dialogues[0]!.nodes[0]!.text = "Hold the road through all 6 waves.";
+    },
+    want: [{ code: "text.wave_count", fixed: true, path: "dialogues[0].nodes[0].text" }],
+    after: (s) => expect(s.dialogues[0]!.nodes[0]!.text).toBe("Hold the road through all 4 waves."),
+  },
   /* ------------------------------------------------------------- checklist */
   {
     name: "unmet checklist requirement", fixture: E,

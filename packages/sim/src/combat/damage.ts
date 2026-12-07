@@ -155,7 +155,7 @@ export function hurtPlayer(g: Game, amount: number, o: HitOpts): boolean {
     g.emit({ t: "flash", color: "#d23c3c" });
     if (!o.noStatus) ELEMENT_IMPLS[o.element]?.apply(g, e, dmg, o);
   }
-  if (e.hp <= 0) playerDie(g);
+  if (e.hp <= 0) playerDie(g, o);
   return true;
 }
 
