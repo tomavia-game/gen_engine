@@ -22,6 +22,7 @@ import { idPlan, stageBrief, stageBriefExtras, stageSkeleton } from "./stages/de
 import { openFamilyOf, openWorldsEnabled, regionalFallback, stageBriefOpen, stageOpenParts } from "./stages/open";
 import { stageNarrative, stageRules, stageTables, startEarlyFill } from "./stages/fill";
 import { intake } from "./stages/intake";
+import { unsupportedNote } from "./stages/unsupported";
 import { build, verifyAndRepair, type RepairResult } from "./stages/repair";
 import { runVerify } from "./adapters/verify";
 import { visualCheck, type VisualResult } from "./stages/visual";
@@ -110,8 +111,15 @@ export async function prepareRun(input: PipelineInput, host: PipelineHost, deps:
   // The creator's own note goes through the design choices (the preferences block quotes it once); what a
   // plan review added on top of it (change requests) travels in `creatorNotes` below.
   const applied = applyAnswers(state, planned?.answers ?? input.answers ?? {}, input.notes);
-  const preferences = applied.preferences;
+  let preferences = applied.preferences;
   let axes = applied.axes;
+  // The prompt asked for a kind of game the engine cannot make (stages/unsupported.ts): the creator was told on
+  // the sheet and picked the closest; the report says so, and the brief builds that game without promising the rest.
+  const unsupportedNotes: string[] = [];
+  if (state.unsupported) {
+    unsupportedNotes.push(unsupportedNote(state.unsupported, axes.genre));
+    preferences = [...preferences, `The prompt asks for ${state.unsupported.asked}, which this engine cannot make (there is no ${state.unsupported.missing}). Make the kind of game chosen above, and never promise the missing part in the game's text.`];
+  }
   // Open worlds (docs/OPENWORLD.md): a family from the axes, top view, unless open worlds are not switched on yet.
   let family = openFamilyOf(axes);
   const openNotes: string[] = [];
@@ -137,7 +145,7 @@ export async function prepareRun(input: PipelineInput, host: PipelineHost, deps:
     host, models, meter, clock, deadline, log, axes, preferences,
     textMode: host.env.PIPELINE_TEXT_PASS === "measure" ? "measure" : "fix",
     prompt: input.prompt, gameId: input.gameId, seed: input.seed,
-    timings: {}, notes: [...openNotes],
+    timings: {}, notes: [...unsupportedNotes, ...openNotes],
     ...(family ? { open: family } : {}),
     ...(notes ? { creatorNotes: notes } : {}),
     async progress(stage, status, pct, extra = {}) {

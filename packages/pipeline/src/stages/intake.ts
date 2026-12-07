@@ -23,6 +23,7 @@ import { RefusalError } from "../util/retry";
 import { clip } from "../util/text";
 import { scrubText } from "../protected";
 import { ALWAYS_REFUSE, normaliseThemes, themesFromKeywords, themesFromModeration } from "../prompts/mature";
+import { applyUnsupported, unsupportedRequest } from "./unsupported";
 const REFUSAL = "That idea isn't something we can make into a game here. How about a different adventure, maybe one with a hero, a strange place and a mystery to solve?";
 
 /** Cap on one intake model call; with the retry (deadline.has(12 s)) the two attempts stay under about 27 s. */
@@ -74,20 +75,28 @@ export async function intake(prompt: string, host: PipelineHost, deps: IntakeDep
   // A guessed open world is not an asked-for one: the default stays regional unless the prompt asks (axes.ts).
   const read = modelFailed ? choiceFromPrompt(prompt, choiceFromIntake(out)) : openOnlyWhenAsked(prompt, out, choiceFromIntake(out));
   const known = read.known;
-  const choice = engagingDefaults(read.choice, known, prompt);
+  // A kind of game the engine cannot make (tower defense, match-3, cards...) is said so on the sheet, with the
+  // closest games it can make as the genre question, before anything is spent (stages/unsupported.ts).
+  const unsupported = unsupportedRequest(prompt);
+  const engaging = engagingDefaults(read.choice, known, prompt);
+  const choice = unsupported && !unsupported.closest.includes(engaging.genre) ? { ...engaging, genre: unsupported.closest[0]! } : engaging;
   const axes = axesFromChoice(choice, out);
   // The design sheet: every question that applies, the least certain ones up front (docs/FLESHOUT.md, O1).
-  const { questions, questionAxis } = sheetFromIntake(out, known, choice, deps.sheet);
+  let { questions, questionAxis } = sheetFromIntake(out, known, choice, deps.sheet);
   // Questions and the summary are shown to the player: no protected names there either.
   const scrub = (s: string) => scrubText(s);
   for (const q of questions) {
     q.text = scrub(q.text);
     for (const o of q.options) (o.label = scrub(o.label)), o.hint && (o.hint = scrub(o.hint));
   }
-  const summary = scrub(clip(out.summary || prompt, 200));
+  let summary = scrub(clip(out.summary || prompt, 200));
+  if (unsupported) {
+    ({ questions, summary } = applyUnsupported(unsupported, choice, summary, questions));
+    questionAxis = { ...questionAxis, genre: "genre" };
+  }
   const mature = detectThemes(prompt, out.mature, mod?.flagged ? mod.categories : []);
   // The themes ride in the opaque state too, so the run knows them (prompts/mature.ts policyFor).
-  const state: IntakeState & { mature?: MatureTheme[] } = { v: 3, axes, choice, known, summary, questions, questionAxis, ...(mature.length ? { mature } : {}) };
+  const state: IntakeState & { mature?: MatureTheme[] } = { v: 3, axes, choice, known, summary, questions, questionAxis, ...(mature.length ? { mature } : {}), ...(unsupported ? { unsupported } : {}) };
   await host.progress({ stage: "intake", status: "done", pct: 5, cost }).catch(() => {});
   return { ok: true, summary, questions, state, cost, ...(mature.length ? { mature } : {}) };
 }
