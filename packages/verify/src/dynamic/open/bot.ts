@@ -920,7 +920,7 @@ export class OpenBot {
       }
       case "hunt":
       case "boss": {
-        const f = this.body.combat.update(null, { boss: g.kind === "boss" ? g.ref : undefined, huntRefs: g.kind === "hunt" ? g.refs : undefined, engageR: 14 });
+        const f = this.body.combat.update(null, { boss: g.kind === "boss" ? g.ref : undefined, huntRefs: g.kind === "hunt" ? g.refs : undefined, provoke: true, engageR: 14 });
         if (f.engaged && this.driving()) {
           this.driver.getOut();
           return null;
