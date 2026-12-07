@@ -108,6 +108,7 @@ export const SETTLED_ELSEWHERE: Readonly<Record<string, string>> = {
   "open.explore_ref": "compile/open/flesh/settle.ts (collectible, loot, notes, entered_building)",
   "open.explore_climb": "compile/open/flesh/settle.ts (the player starts able to climb)",
   "open.dialogue_promise": "dialogue paths: the narrative (regular mapping)",
+  "open.gate_promise": "compile/open/seals.ts (sealPromised gates the district) and text/stale.ts (dropUnkeptPromises drops the sentence)",
   "life.event_unfit": "compile/open/flesh/settle.ts (only kinds the engine can run; events off without kinds)",
 };
 
