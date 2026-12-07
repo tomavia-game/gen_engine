@@ -138,6 +138,12 @@ function arrive(g: Game, areaId: string, anchor: string): void {
   loadArea(g, areaId, anchor, pos);
   g.d.exitGuard = true;
   const p = g.player;
+  // #28: a fall sends the player back to where they came into this area (or a campfire touched
+  // since), not to a campfire areas back. A boss arena keeps the checkpoint outside it. Open
+  // worlds respawn by their own rules (open/core/respawn.ts).
+  if (!g.spec.open && g.area.rooms.find((r) => r.id === g.roomOf(p.x, g.side ? p.y - 0.01 : p.y))?.beat !== "boss") {
+    g.d.checkpoint = { area: areaId, x: p.x, y: p.y };
+  }
   g.d.pl.swing = null;
   g.d.pl.dashT = 0;
   p.invulnT = Math.max(p.invulnT, 0.5);
@@ -212,10 +218,9 @@ export function respawn(g: Game): void {
   const cp = d.checkpoint;
   resetBoss(g);
   unsealAll(g);
-  if (cp.area !== g.area.id) {
-    loadArea(g, cp.area, "", { x: cp.x, y: cp.y });
-    d.exitGuard = true;
-  }
+  if (cp.area !== g.area.id) loadArea(g, cp.area, "", { x: cp.x, y: cp.y });
+  // The checkpoint may be an arrival point beside the way in: never walk straight back out.
+  d.exitGuard = true;
   const p = g.player;
   p.x = cp.x;
   p.y = cp.y;

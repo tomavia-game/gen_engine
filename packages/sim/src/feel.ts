@@ -68,6 +68,8 @@ export const FEEL = {
   activeRangeY: 12,
   /** Range of the interact prompt in tiles. */
   interactRange: 1.4,
+  /** Top view (#28): how far, in tiles, the player steps aside to slide past a corner it only clips. */
+  cornerSlide: 0.4,
   pickupRange: 0.9,
   magnetRange: 5,
   /** Ranged charge weapon: seconds to full charge. */
