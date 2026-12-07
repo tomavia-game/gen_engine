@@ -12,17 +12,32 @@ export function goalText(spec: GameSpec): string {
 
 const sameWords = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
+const STOP = new Set(["the", "and", "then", "than", "with", "from", "into", "onto", "for", "you", "your", "our", "its", "his", "her", "their", "this", "that", "back", "all"]);
+/** The words that carry meaning: no short words, no glue words. */
+const contentWords = (t: string) => new Set(sameWords(t).split(" ").filter((w) => w.length > 2 && !STOP.has(w)));
+
+/** True when `line` says most of what the goal says: at least 70% of the goal's content words. */
+function restatesGoal(goal: Set<string>, line: string): boolean {
+  if (goal.size < 3) return false;
+  let shared = 0;
+  for (const w of contentWords(line)) if (goal.has(w)) shared++;
+  return shared >= 0.7 * goal.size;
+}
+
 /**
  * #30: the lines the intro pager pages through: the spec's intro without blank lines, repeats,
- * or the goal sentence the title screen and the goal card already show.
+ * or the goal sentence the title screen and the goal card already show (said again in other
+ * words counts: a line that carries most of the goal's words is the goal).
  */
 export function introLines(spec: GameSpec): string[] {
-  const goal = sameWords(goalText(spec));
+  const goalLine = goalText(spec);
+  const goal = sameWords(goalLine);
+  const goalWords = contentWords(goalLine);
   const seen = new Set<string>();
   const out: string[] = [];
   for (const line of spec.text.intro) {
     const k = sameWords(line);
-    if (!k || k === goal || seen.has(k)) continue;
+    if (!k || k === goal || seen.has(k) || restatesGoal(goalWords, line)) continue;
     seen.add(k);
     out.push(line.trim());
   }

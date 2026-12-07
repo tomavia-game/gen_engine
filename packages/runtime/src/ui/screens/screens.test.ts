@@ -30,6 +30,21 @@ describe("intro pager (#30)", () => {
       },
     };
     expect(introLines(spec)).toEqual(["The valley sleeps.", "Start at the mill."]);
+    // The goal said again in other words (a generated game's first intro line) is dropped too;
+    // a setting line that shares a few of its names stays.
+    const restated: GameSpec = {
+      ...top,
+      text: {
+        ...top.text,
+        goal: "Defeat Chief Varg in Bandit Hideout, then reach the Village Square in Brightvale Village.",
+        intro: [
+          "Defeat Chief Varg in Bandit Hideout and bring the peace back to Brightvale Village.",
+          "Varg holds the Bandit Hideout east of Brightvale Village.",
+          "Start at the Village Square.",
+        ],
+      },
+    };
+    expect(introLines(restated)).toEqual(["Varg holds the Bandit Hideout east of Brightvale Village.", "Start at the Village Square."]);
     const lines = introLines(top);
     expect(new Set(lines.map((l) => l.toLowerCase())).size).toBe(lines.length);
   });
