@@ -18,6 +18,7 @@ import { buildTopArena } from "./top/arena";
 import { buildTopChambers } from "./top/chambers";
 import { buildTopTown } from "./top/town";
 import { buildOpenWorld } from "./open";
+import { settlePushBlocks } from "./top/push";
 import { buildTopInterior } from "./open/interior";
 
 export const GENERATORS: Record<string, LayoutFn> = {
@@ -47,6 +48,8 @@ export function buildWorld(spec: GameSpec, seed: number = spec.meta.seed): Built
     const info = { ...areaInfo(spec, plan), layout };
     const rng = new Rng(hashSeed(seed >>> 0, "region", region.id));
     const area = GENERATORS[layout]!({ spec, world, plan, rng, info });
+    // Every push block can reach a plate from where it starts (the sim returns stuck blocks there).
+    settlePushBlocks(area, spec);
     ensureAnchors(area, plan.incoming, plan.from, region.id === world.ordered[0]!.region.id);
     areas[region.id] = area;
   }
@@ -70,6 +73,7 @@ function buildOpen(spec: GameSpec, seed: number): BuiltWorld {
     const info = { ...areaInfo(spec, plan), layout };
     const rng = new Rng(hashSeed(seed >>> 0, "region", region.id));
     const area = GENERATORS[layout]!({ spec, world, plan, rng, info });
+    settlePushBlocks(area, spec);
     ensureAnchors(area, plan.incoming, plan.from, false);
     let joined = false;
     for (const e of area.exits) {

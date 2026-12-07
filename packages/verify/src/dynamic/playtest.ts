@@ -10,6 +10,7 @@ import { Bot, type PlaytestRun } from "./bot";
 import type { PlanHints } from "./brain";
 import { dyn, issue, timed, placePath, playCap, worldFor } from "./shared";
 import { openPlaytestStage } from "./open/stage";
+import { carelessPushes } from "./careless";
 
 export interface PlayOptions {
   seed: number;
@@ -113,6 +114,8 @@ export const playtestStage: VerifyStage = {
       ctx.report.issues.push(...runIssues(spec, world, run, { balanceLater: !ctx.options.noBalance }));
     }
     if (d.main?.run.result.outcome === "won") ctx.report.issues.push(...regionIssues(spec, d.main.run));
+    // Push-block puzzles must survive a careless player, not only the bot's planned pushes.
+    ctx.report.issues.push(...carelessPushes(spec, worldFor(ctx, seeds[0]!), seeds[0]!).issues);
     });
   },
 };

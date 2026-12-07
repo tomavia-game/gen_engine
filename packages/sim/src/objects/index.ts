@@ -257,12 +257,23 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
   push_block: {
     init(g, e) {
       const o = e.obj!;
-      o.cx = Math.floor(e.x);
-      o.cy = Math.floor(g.side ? e.y - 0.5 : e.y);
+      o.sx ??= Math.floor(e.x);
+      o.sy ??= Math.floor(g.side ? e.y - 0.5 : e.y);
+      o.cx = o.sx;
+      o.cy = o.sy;
       if (o.px !== undefined) {
-        o.cx = o.px;
-        o.cy = o.py;
+        // Top view: a block left anywhere but on a plate is back at its start
+        // when the player returns, so a block shoved into a corner never
+        // blocks the puzzle for good (regional games have no saves to fall back on).
+        if (g.side || plateAt(g, o.px, o.py)) {
+          o.cx = o.px;
+          o.cy = o.py;
+        } else {
+          persist(g, e, "px", o.sx);
+          persist(g, e, "py", o.sy);
+        }
       }
+      o.stuck = false;
       e.w = e.h = 1;
       placeBlock(g, e);
       g.grid.set(o.cx, o.cy, Tile.Solid);
@@ -281,10 +292,12 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
           persist(g, e, "px", o.cx);
           persist(g, e, "py", o.cy);
           if (g.side && !g.grid.blocked(o.cx, o.cy + 1, 0) && g.grid.at(o.cx, o.cy + 1) !== Tile.OneWay) moveBlock(g, e, 0, 1);
+          else if (!g.side) o.stuck = blockStuck(g, e);
         }
         return;
       }
       const p = g.player;
+      if (o.stuck && resetBlock(g, e)) return;
       const mx = g.input.moveX;
       const my = g.side ? 0 : g.input.moveY;
       let dx = 0;
@@ -293,7 +306,7 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
       else if (Math.abs(my) > 0.5) dy = Math.sign(my);
       const touching = (dx !== 0 || dy !== 0) && pushingInto(g, p, o.cx, o.cy, dx, dy);
       o.pushT = touching ? (o.pushT ?? 0) + g.dt : 0;
-      if (o.pushT >= 0.22) {
+      if (o.pushT >= FEEL.pushHold) {
         o.pushT = 0;
         const nx = o.cx + dx;
         const ny = o.cy + dy;
@@ -721,6 +734,72 @@ function moveBlock(g: Game, e: Entity, dx: number, dy: number): void {
   o.slide = 0.2;
   g.grid.set(o.cx, o.cy, Tile.Solid);
   evt(g, e, "use");
+}
+
+/** Top view: a pressure plate covers cell (cx, cy). */
+function plateAt(g: Game, cx: number, cy: number): boolean {
+  for (const sp of g.area.spawns) {
+    if (sp.kind !== "object" || Math.floor(sp.x) !== cx || Math.floor(sp.y) !== cy) continue;
+    const type = sp.objectType ?? g.spec.objects.find((o) => o.id === sp.ref)?.type ?? sp.ref;
+    if (type === "pressure_plate") return true;
+  }
+  return false;
+}
+
+/**
+ * Top view: the block rests off every plate, the area has a plate, and no
+ * sequence of pushes brings the block onto one (a push needs the cell ahead
+ * free and the cell behind standable, as for the player). Such a block can
+ * never help again where it stands, so it goes back to its start cell.
+ */
+function blockStuck(g: Game, e: Entity): boolean {
+  const o = e.obj!;
+  const plates = new Set<number>();
+  const w = g.area.w;
+  for (const x of g.d.state.entities as Entity[]) if (x.alive && x.variant === "pressure_plate") plates.add(Math.floor(x.y) * w + Math.floor(x.x));
+  if (!plates.size) return false;
+  const start = o.cy * w + o.cx;
+  if (plates.has(start)) return false;
+  const free = (x: number, y: number) => (x === o.cx && y === o.cy) || (!g.grid.blocked(x, y, 0) && g.grid.at(x, y) !== Tile.Pit && !blockAt(g, x, y, e));
+  const seen = new Set<number>([start]);
+  const queue = [start];
+  for (let i = 0; i < queue.length; i++) {
+    const c = queue[i]!;
+    const cx = c % w;
+    const cy = (c - cx) / w;
+    for (const [dx, dy] of PUSH_DIRS) {
+      const n = (cy + dy) * w + cx + dx;
+      if (seen.has(n) || !free(cx + dx, cy + dy) || !free(cx - dx, cy - dy)) continue;
+      if (plates.has(n)) return false;
+      seen.add(n);
+      queue.push(n);
+    }
+  }
+  return true;
+}
+
+const PUSH_DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
+
+/** Slide a stuck block back to its start cell once the player has stepped away and the cell is clear. */
+function resetBlock(g: Game, e: Entity): boolean {
+  const o = e.obj!;
+  const p = g.player;
+  const far = FEEL.pushResetDistance;
+  if (p.alive && Math.hypot(p.x - e.x, p.y - e.y) < far) return false;
+  if (Math.abs(p.x - (o.sx + 0.5)) < 1 && Math.abs(p.y - (o.sy + 0.5)) < 1) return false;
+  if (g.grid.blocked(o.sx, o.sy, 0) || blockAt(g, o.sx, o.sy, e)) return false;
+  g.grid.set(o.cx, o.cy, g.area.tiles[o.cy * g.area.w + o.cx]!);
+  o.cx = o.sx;
+  o.cy = o.sy;
+  o.stuck = false;
+  o.pushT = 0;
+  g.grid.set(o.cx, o.cy, Tile.Solid);
+  placeBlock(g, e);
+  persist(g, e, "px", o.cx);
+  persist(g, e, "py", o.cy);
+  evt(g, e, "use");
+  g.emit({ t: "toast", text: "The block was stuck, so it slid back to where it started." });
+  return true;
 }
 
 function blockAt(g: Game, cx: number, cy: number, self: Entity): boolean {
