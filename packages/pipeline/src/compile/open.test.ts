@@ -294,6 +294,36 @@ describe("open-world compile fills what the design says code owns", () => {
     expect(repairs.some((r) => /sealed from several/.test(r))).toBe(true);
   });
 
+  it("pays a mission once: a give_money beside the mission's own reward is dropped (#15)", () => {
+    const a = city();
+    const m1 = a.open!.missions!.missions.find((m) => m.id === "m1_wheels")!;
+    m1.rewards = [...m1.rewards, { do: "give_money", ref: "", n: 1 }];
+    const { spec, repairs } = compile(a);
+    const q = spec.quests.find((x) => x.id === "m1_wheels")!;
+    expect(q.mission!.reward).toBeGreaterThan(0);
+    expect(q.rewards.some((r) => r.do === "give_money")).toBe(false);
+    expect(repairs.some((r) => /m1_wheels: its give_money reward dropped/.test(r))).toBe(true);
+  });
+
+  it("seals a district a story mission says it opens, behind the flag it sets that nothing read (#22)", () => {
+    // Neon Heat: the mission sets the flag and says "the gate to Slag Yards opens", but no connection was gated.
+    const a = city();
+    a.skeleton!.regions!.find((r) => r.id === "harbor_row")!.connections.find((c) => c.to === "cinder_yards")!.gate = { kind: "none", ref: "", n: 0 };
+    const m4 = a.open!.missions!.missions.find((m) => m.id === "m4_witness")!;
+    m4.desc = "Walk Ines Larkspur from her house in Palm Heights to Gull Hall in Harbor Row. She is safe, and the gate to the Cinder Yards opens.";
+    const { spec, repairs } = compile(a);
+    const conn = spec.regions.find((r) => r.id === "harbor_row")!.connections.find((c) => c.to === "cinder_yards")!;
+    expect(conn.gate).toMatchObject({ kind: "flag", ref: "bridge_down" });
+    expect(repairs.some((r) => /m4_witness says it opens cinder_yards/.test(r))).toBe(true);
+    // A district the mission itself needs cannot be sealed behind it: the promise is left for the text pass to drop.
+    const b = city();
+    const m1 = b.open!.missions!.missions.find((m) => m.id === "m1_wheels")!;
+    m1.desc = "Steal the courier van at Pier Four. You open Harbor Row.";
+    m1.rewards = [...m1.rewards, { do: "set_flag", ref: "harbor_open", n: 0 }];
+    const out = compile(b).spec;
+    expect(out.regions.find((r) => r.id === "old_quarter")!.connections.find((c) => c.to === "harbor_row")!.gate).toBeUndefined();
+  });
+
   it("creates destroy targets a mission names when the objects part did not write them", () => {
     const a = city();
     a.skeleton!.objects = a.skeleton!.objects!.filter((o) => !o.id.startsWith("relay_box"));

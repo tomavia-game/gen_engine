@@ -186,6 +186,16 @@ export function closeMissions(quests: Quest[], ctx: Ctx, w: World, fix: (m: stri
     fix(`mission ${q.id}: no giver or place; offered by ${q.mission!.giver || q.mission!.at}`);
   }
 
+  // One payout: a mission's money is its own reward tier, paid when it passes and shown on the offer card. A
+  // give_money among its rewards paid it a second time that the card never showed (issue #15). A fine (a negative
+  // give_money) stays.
+  for (const q of missions) {
+    if (!(q.mission!.reward > 0)) continue;
+    const n = q.rewards.length;
+    q.rewards = q.rewards.filter((a) => a.do !== "give_money" || a.n < 0);
+    if (q.rewards.length < n) fix(`mission ${q.id}: its give_money reward dropped; the mission's own reward pays it`);
+  }
+
   // A first stage that asks to talk to the mission's own giver repeats the conversation the player just had to
   // accept the offer: dropped when the mission has other stages and the talk carries no actions of its own,
   // unless the giver has something new to say once the mission runs (a conversation that waits on it, such
