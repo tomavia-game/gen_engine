@@ -132,6 +132,7 @@ export const CODES = {
   "playtest.bot_error": { severity: "error", desc: "The bot or the simulation threw during a playtest." },
   "playtest.region_hard": { severity: "warn", desc: "A region costs a mid-skill player deaths or more health than is sensible." },
   "playtest.region_trivial": { severity: "info", desc: "A region with enemies costs a mid-skill player almost nothing." },
+  "playtest.shop_unaffordable": { severity: "warn", desc: "A shop's cheapest item costs more than the mid-skill bot held before the first boss fight after reaching the shop (the price is lowered to what it held when it held any: fixed)." },
   "playtest.push_stuck": { severity: "error", desc: "Careless seeded pushes left a push block where it can never reach a pressure plate, and it did not return to its start." },
   "inject.boss_phase": { severity: "error", desc: "Starting a boss fight at a phase, the fight could not be won or the phases did not advance." },
   "inject.gate_open": { severity: "error", desc: "With its requirement held, a gate did not let the player through." },
