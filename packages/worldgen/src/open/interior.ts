@@ -21,6 +21,9 @@ import { roomBeat } from "../top/beats";
 import { TopKit } from "../top/kit";
 import { buildTopDungeon } from "../top/dungeon";
 
+/** An interactive object stands more than this many tiles (grid distance, either axis) from every person at its place. */
+export const GIVER_GAP = 2;
+
 const SIZES: Record<string, [number, number]> = {
   shop: [16, 12], armory: [18, 12], safehouse: [14, 10], home: [14, 10], garage: [20, 14], hangout: [18, 13],
   clinic: [16, 12], station: [18, 12], workshop: [16, 12], tower: [14, 14], lair: [16, 14],
@@ -61,13 +64,15 @@ export function buildPoiInterior(o: PoiInteriorOpts): Area {
   const k = o.poi.kind;
   let staff = { x: mx + 0.5, y: 3.5 };
   if (k === "shop" || k === "armory" || k === "clinic" || k === "station" || k === "hangout" || k === "workshop") {
-    // A counter across the room with a gap at its end; staff stand behind it.
+    // A counter across the room with a gap at each end. The people of the place stand on the
+    // customer side, in front of it on the line from the door: behind it they were out of
+    // talking range from where the player walks in.
     const cy = 4;
     for (let x = 3; x < W - 4; x++) {
       b.set(x, cy, Tile.Low);
       if ((x & 1) === 1) b.decoKey(slot.prop(biome, "furniture"), x + 0.5, cy + 0.6, "mid", { scale: 0.8 });
     }
-    staff = { x: mx + 0.5, y: cy - 1.5 };
+    staff = { x: mx + 0.5, y: cy + 1.5 };
     // Racks or shelves along the back wall.
     for (let x = 2; x < W - 2; x += 3) b.decoKey(slot.prop(biome, k === "armory" ? "wall" : k === "hangout" ? "furniture" : "container"), x + 0.5, 1.6, "back");
     for (let x = 2; x < W - 2; x += 4) b.decoKey(slot.prop(biome, "light"), x + 0.5, 1.2, "back", { light: { r: 4, color: "#ffd9a0" } });
@@ -84,7 +89,11 @@ export function buildPoiInterior(o: PoiInteriorOpts): Area {
     b.decoKey(slot.prop(biome, "light"), 2.5, 1.4, "back", { light: { r: 4, color: "#ffd9a0" } });
   }
   const spots: { x: number; y: number }[] = [];
-  const freeSpot = (x: number, y: number) => {
+  // Interactive objects stay more than GIVER_GAP tiles from every person, so pressing E by a person
+  // talks to them rather than reading the sign beside them.
+  const people: { x: number; y: number }[] = [];
+  const clear = (cx: number, cy: number) => people.every((s) => Math.max(Math.abs(Math.floor(s.x) - cx), Math.abs(Math.floor(s.y) - cy)) > GIVER_GAP);
+  const freeSpot = (x: number, y: number, away = false): { x: number; y: number } => {
     for (let r = 0; r < W; r++)
       for (let dy = -r; dy <= r; dy++)
         for (let dx = -r; dx <= r; dx++) {
@@ -92,15 +101,20 @@ export function buildPoiInterior(o: PoiInteriorOpts): Area {
           const cx = Math.floor(x) + dx, cy = Math.floor(y) + dy;
           if (cx < 1 || cy < 1 || cx >= W - 1 || cy >= H - 1) continue;
           if (b.get(cx, cy) !== Tile.Empty || keep.has(cy * W + cx) || spots.some((s) => Math.floor(s.x) === cx && Math.floor(s.y) === cy)) continue;
+          if (away && !clear(cx, cy)) continue;
           const p = { x: cx + 0.5, y: cy + 0.5 };
           spots.push(p);
           return p;
         }
-    return { x: mx + 0.5, y: 2.5 };
+    return away ? freeSpot(x, y) : { x: mx + 0.5, y: 2.5 };
   };
-  npcs.forEach((n, i) => { const p = freeSpot(staff.x + i * 2, staff.y); b.spawn("npc", n.id, p.x, p.y); });
+  npcs.forEach((n, i) => {
+    const p = freeSpot(staff.x + i * 2, staff.y);
+    people.push(p);
+    b.spawn("npc", n.id, p.x, p.y);
+  });
   objs.forEach((x, i) => {
-    const p = freeSpot(staff.x + (i + 1) * 2, staff.y + 2);
+    const p = freeSpot(staff.x + (i + 1) * 3, staff.y, true);
     const props = objectProps(x);
     b.spawn("object", x.id, p.x, p.y, props ? { props } : {});
   });

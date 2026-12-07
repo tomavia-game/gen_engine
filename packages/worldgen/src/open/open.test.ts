@@ -25,8 +25,8 @@ function worldHash(json: string): string {
  * prints the new value); an accidental one, or a platform difference, fails here.
  */
 const GOLDEN: Record<string, Record<number, string>> = {
-  open_saltmarrow: { 1: "bf72c874", 7307: "de5475b6" },
-  open_sundered_vale: { 1: "67f920fe", 4242: "a64daeaf" },
+  open_saltmarrow: { 1: "f67ef261", 7307: "de2e649c" },
+  open_sundered_vale: { 1: "d58ad117", 4242: "6226739e" },
 };
 
 describe.each(fixtures)("%s", (name, spec) => {

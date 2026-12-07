@@ -84,7 +84,8 @@ describe.each(Object.entries(OPEN_FIXTURES) as [string, GameSpec][])("%s with ex
       expect(exit, room.id).toBeDefined();
       const front = open.anchors[`door:${key}`]!;
       expect(reach[at(open, front.x, front.y)], `${room.id} door`).toBe(1);
-      expect(open.tiles[exit.rect.y * open.w + exit.rect.x]).toBe(Tile.Empty);
+      // The trigger reaches past the door cell (#16); its centre is the door cell.
+      expect(open.tiles[at(open, exit.rect.x + exit.rect.w / 2, exit.rect.y + exit.rect.h / 2)]).toBe(Tile.Empty);
       const b = o.buildings.find((x) => x.interior === room.id)!;
       expect(b.door).toEqual(front);
       expect(b.poi ?? "").toBe("");
