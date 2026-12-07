@@ -229,8 +229,16 @@ export const CLOCK = {
   day: 7,
   dusk: 18,
   night: 20,
-  /** Seconds of warning before night falls when nights are dangerous. */
+  /** Seconds of warning before night falls when nights are dangerous (the least; far from shelter it comes earlier). */
   duskWarning: 30,
+  /**
+   * Far from shelter the warning comes early enough to walk back: the straight line to the nearest
+   * shelter times `walkDetour` (roads and walls make the way longer), at walking speed, plus `homeSlack`
+   * seconds to spare; never more than `warnMax` seconds before night.
+   */
+  walkDetour: 1.4,
+  homeSlack: 20,
+  warnMax: 90,
   /** Real seconds a sleep takes, whatever the hours skipped. */
   sleepSeconds: 3,
   /** Max live night-only enemies by spec.open.clock.nights, indexed 0..5. */

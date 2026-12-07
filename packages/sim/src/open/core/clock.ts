@@ -4,7 +4,8 @@
  * The hour advances with play time at 24 hours per CLOCK.dayLength[tier] seconds. Phase
  * changes emit a `clock` event, fire `night_began` / `day_began`, and set the lighting of
  * the open area (interiors keep their own). Every whole hour fires `time_of_day`. Before a
- * dangerous night a warning hint shows CLOCK.duskWarning seconds ahead.
+ * dangerous night a warning hint shows at least CLOCK.duskWarning seconds ahead, earlier
+ * when the player is far from shelter (night.ts), and says where to go.
  *
  * Sleeping (bed or safehouse) enters mode "sleep": the clock runs to CLOCK.wake over
  * CLOCK.sleepSeconds, then the player is healed, the respawn point set and a save emitted.
@@ -14,6 +15,7 @@ import { Team, type Entity } from "../../entity";
 import type { Game } from "../../game";
 import { setCheckpoint } from "../../modes";
 import { core, phaseOf, type CoreData } from "./data";
+import { carriedLight, dangerousNights, nearestShelter, secondsToNight, sheltered, warnLead } from "./night";
 import { emitSave } from "./save";
 
 const tierIdx = (n: number) => Math.max(0, Math.min(4, Math.round(n) - 1));
@@ -96,24 +98,40 @@ export function applyLighting(g: Game): void {
   g.emit({ t: "ambience", lighting: s.lighting, weather: s.weather, music: s.music });
 }
 
-/** Per playing tick: advance with play time and warn before a dangerous night. */
+/** Ticks between checks of the walk to shelter while the dusk warning may be due. */
+const WARN_CHECK = 15;
+
+/**
+ * Per playing tick: advance with play time and warn before a dangerous night, early enough
+ * to walk back to shelter from where the player is (night.ts, `warnLead`).
+ */
 export function tickClock(g: Game): void {
   const c = core(g);
   advanceClock(g, g.dt * rate(g));
-  const nights = g.spec.open?.clock.nights ?? 0;
-  if (nights > 0 && c.warned !== c.day) {
-    const warnAt = CLOCK.night - CLOCK.duskWarning * rate(g);
-    if (c.hour >= warnAt && c.hour < CLOCK.night) {
-      c.warned = c.day;
-      g.emit({ t: "hint", about: "night", text: nightWarning(g) });
-    }
-  }
+  if (!dangerousNights(g) || c.warned === c.day) return;
+  const left = secondsToNight(g, rate(g));
+  if (left <= 0 || left > CLOCK.warnMax) return;
+  // The walk home is measured every few ticks (not every one); the floor is exact.
+  if (left > CLOCK.duskWarning && g.d.state.tick % WARN_CHECK !== 0) return;
+  if (left > CLOCK.duskWarning && (!g.area.open || left > warnLead(g))) return;
+  c.warned = c.day;
+  g.emit({ t: "hint", about: "night", text: nightWarning(g, left) });
 }
 
-function nightWarning(g: Game): string {
+/** "Night falls in about 50 seconds." and what to do, from where the player stands. */
+export function nightWarning(g: Game, left: number): string {
   const sleep = g.spec.open?.clock.sleep ?? true;
-  return sleep ? "Night is coming. Stay in the light, or sleep in a bed until morning." : "Night is coming. Stay in the light until morning.";
+  const soon = `Night falls in about ${Math.max(10, Math.round(left / 10) * 10)} seconds.`;
+  const p = g.player;
+  const s = g.area.open && !sheltered(g, p.x, p.y) ? nearestShelter(g, p.x, p.y) : null;
+  if (s) {
+    const light = carriedLight(g);
+    return `${soon} Go back to ${s.label} now${light ? `, or place ${indefiniteName(light.name)} and stay in its light` : ""}.`;
+  }
+  return sleep ? `${soon} Stay in the light, or sleep in a bed until morning.` : `${soon} Stay in the light until morning.`;
 }
+
+const indefiniteName = (name: string) => `${/^[aeiou]/i.test(name) ? "an" : "a"} ${name}`;
 
 /* ------------------------------------------------------------------ sleep */
 
