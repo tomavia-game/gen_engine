@@ -255,6 +255,16 @@ const cases: Case[] = [
     ],
   },
 
+  /* ------------------------------------------------- promised openings (#22) */
+  {
+    name: "a mission says a district opens but no gate seals it", fixture: S,
+    mutate: (s) => {
+      delete region(s, "harbor_row").connections.find((c) => c.to === "cinder_yards")!.gate;
+      quest(s, "m4_witness").desc = "Walk Ines to Gull Hall in Harbor Row. She is safe, and the gate to the Cinder Yards opens.";
+    },
+    want: [{ code: "open.gate_promise", path: /^quests\[\d+\]\.desc$/, severity: "warn", message: /Cinder Yards opens/ }],
+  },
+
   /* ------------------------------------------------- consistency (K1 clarity) */
   {
     name: "the giver promises a step no mission has", fixture: V,
