@@ -23,6 +23,7 @@ import { giveItem, takeItem } from "../logic/items";
 import { startTell } from "../ai/helpers";
 import { interactNpc } from "../logic/dialogue";
 import { deliveryWanted, tryDeliver } from "../logic/quests";
+import { defendFalls } from "../logic/defend";
 import { openSign, requestTransition, setCheckpoint, openCampfire } from "../modes";
 import { setFlagValue } from "../logic";
 import { outsideDoor } from "../rooms";
@@ -625,6 +626,8 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
         if (!x.alive || x.team !== Team.Hostile || x.dmg <= 0 || x.kind === "object") continue;
         if (overlap(g, x, e, 0)) {
           o.hurtT = g.d.playTime + 0.6;
+          // The target of an active defend stage does not break: the stage starts again (logic/defend.ts).
+          if (e.hp <= x.dmg && defendFalls(g, e)) break;
           damage(g, e, x.dmg, { source: x.id, element: "none", kb: 0, dirX: 0, dirY: 0 });
           break;
         }

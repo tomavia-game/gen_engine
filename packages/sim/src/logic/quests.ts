@@ -13,6 +13,8 @@ import { runActions } from "./index";
 import { takeItem } from "./items";
 import { stageInstruction } from "../guide";
 import { openSignal, openStage } from "../open/systems";
+import { waveRegions, wavesRemain } from "./waves";
+import { tickDefend } from "./defend";
 
 export interface ObjectiveImpl {
   /** Counter value captured when the stage begins (progress counts from it). */
@@ -23,8 +25,14 @@ export interface ObjectiveImpl {
   goal?(g: Game, o: Objective): number;
 }
 
-function regionHasWaves(g: Game, region: string): boolean {
-  return !!g.spec.regions.find((r) => r.id === region)?.waves;
+/** Was the same object already an activate target in an earlier stage of this quest? */
+function repeatedActivate(g: Game, q: QuestData, ref: string): boolean {
+  const qd = def(g, q.id);
+  for (let i = 0; i < q.stage; i++) {
+    const o = qd?.stages[i]?.objective;
+    if (o?.type === "activate" && o.ref === ref) return true;
+  }
+  return false;
 }
 
 function regionCleared(g: Game, region: string): boolean {
@@ -60,13 +68,26 @@ export const OBJECTIVE_IMPLS: Record<string, ObjectiveImpl> = {
   // What is held, plus what was gained and used up on the spot (armour, a heart, a blueprint: GameData.gained).
   collect: { progress: (g, o) => (g.d.state.player.inventory[o.ref] ?? 0) + (g.d.gained?.[o.ref] ?? 0) },
   talk: { progress: (g, o) => (g.d.talked.includes(o.ref) ? 1 : 0), goal: () => 1 },
-  deliver: { progress: (g, o) => g.d.delivered[`${o.ref}>${o.to}`] ?? 0 },
-  activate: { progress: (g, o) => g.d.used[o.ref] ?? 0 },
+  // Each deliver stage counts its own hand-ins (tryDeliver), so a second "bring one more" needs a second item.
+  deliver: { progress: (_g, _o, q) => q.got?.[q.stage] ?? 0 },
+  // Uses so far; a stage that repeats an earlier stage's object ("pull the lever again") counts from its start.
+  activate: {
+    base: (g, o) => g.d.used[o.ref] ?? 0,
+    progress: (g, o, q) => (g.d.used[o.ref] ?? 0) - (repeatedActivate(g, q, o.ref) ? q.base : 0),
+  },
+  // In a game with waves, n is the number of waves to clear in this stage, never seconds: time
+  // spent before the waves start counts for nothing. Once no wave is left anywhere there is
+  // nothing more to survive, so the stage cannot hold the quest forever.
   survive: {
     base: (g) => g.d.wavesCleared,
-    progress: (g, o, q) => (regionHasWaves(g, g.area.regionId) && g.d.wave ? g.d.wavesCleared - q.base : Math.floor(q.timer)),
+    progress: (g, o, q) => {
+      if (!waveRegions(g.spec).length) return Math.floor(q.timer);
+      const cleared = g.d.wavesCleared - q.base;
+      return wavesRemain(g) ? cleared : Math.max(cleared, o.n);
+    },
   },
   choice: { progress: (g, o) => (g.d.state.flags[o.ref] ? 1 : 0), goal: () => 1 },
+  // Seconds the target held while under attack (logic/defend.ts); standing by it with nothing attacking counts for nothing.
   defend: {
     progress: (_g, _o, q) => Math.floor(q.timer),
   },
@@ -112,6 +133,8 @@ export function startQuest(g: Game, id: string): void {
   if (!q || !qd || q.state !== "inactive") return;
   q.state = "active";
   q.stage = 0;
+  // A fresh run of the quest (a repeatable mission comes back here) owes every hand-in again.
+  delete q.got;
   beginStage(g, q);
   g.emit({ t: "quest", quest: id, state: "started", text: stageInstruction(g, q).text || qd.title });
   g.signal("quest_started", id, 0);
@@ -178,10 +201,7 @@ export function tickQuestTimers(g: Game): void {
     const o = objectiveOf(g, q);
     if (!o) continue;
     if (o.type === "survive") q.timer += g.dt;
-    else if (o.type === "defend") {
-      const t = (g.d.state.entities as Entity[]).find((e) => e.kind === "object" && (e.ref === o.ref || e.uid === o.ref));
-      if (t && t.alive) q.timer += g.dt;
-    }
+    else if (o.type === "defend") tickDefend(g, q, o);
   }
 }
 
@@ -190,7 +210,11 @@ export function questSignal(g: Game, type: string, ref: string, n: number): void
   updateQuests(g);
 }
 
-/** Does an active quest want an item delivered to `to` (that the player holds now, unless `held` is false)? */
+/**
+ * Does an active quest want an item delivered to `to` (that the player holds now, unless
+ * `held` is false)? The current stage and later deliver stages of the quest count, each for
+ * its own n, so a player may hand over now what a later stage will ask for.
+ */
 export function deliveryWanted(g: Game, to: string, held = true): boolean {
   for (const q of g.d.quests) {
     if (q.state !== "active") continue;
@@ -198,13 +222,13 @@ export function deliveryWanted(g: Game, to: string, held = true): boolean {
     for (let i = q.stage; i < qd.stages.length; i++) {
       const o = qd.stages[i]!.objective;
       if (o.type !== "deliver" || o.to !== to) continue;
-      if ((g.d.delivered[`${o.ref}>${to}`] ?? 0) < o.n && (!held || (g.d.state.player.inventory[o.ref] ?? 0) > 0)) return true;
+      if ((q.got?.[i] ?? 0) < o.n && (!held || (g.d.state.player.inventory[o.ref] ?? 0) > 0)) return true;
     }
   }
   return false;
 }
 
-/** Hand quest items to an NPC or altar when an active quest wants them delivered there. */
+/** Hand quest items to an NPC or altar when an active quest wants them delivered there, stage by stage. */
 export function tryDeliver(g: Game, to: string): void {
   for (const q of g.d.quests) {
     if (q.state !== "active") continue;
@@ -212,11 +236,12 @@ export function tryDeliver(g: Game, to: string): void {
     for (let i = q.stage; i < qd.stages.length; i++) {
       const o = qd.stages[i]!.objective;
       if (o.type !== "deliver" || o.to !== to) continue;
-      const key = `${o.ref}>${to}`;
-      const need = o.n - (g.d.delivered[key] ?? 0);
+      const need = o.n - (q.got?.[i] ?? 0);
       if (need <= 0) continue;
       const got = takeItem(g, o.ref, need);
       if (got > 0) {
+        (q.got ??= {})[i] = (q.got[i] ?? 0) + got;
+        const key = `${o.ref}>${to}`;
         g.d.delivered[key] = (g.d.delivered[key] ?? 0) + got;
         g.emit({ t: "toast", text: `Delivered ${g.spec.items.find((x) => x.id === o.ref)?.name ?? o.ref}.` });
       }

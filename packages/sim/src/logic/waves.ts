@@ -4,14 +4,34 @@
  * A wave ends when its enemies are dead; the next one arrives after a short
  * break, or when the wave's time runs out, whichever is first.
  */
+import type { GameSpec, Region } from "@gen/spec";
 import type { Entity } from "../entity";
 import type { Game } from "../game";
 import { memory } from "../area";
 import { spawnEnemy } from "../spawn";
 import { findSpot } from "./index";
+import { RANGED_ARCHETYPES, waveAllows, waveRoster } from "./roster";
 
 const BREAK = 3;
 const FIRST = 1.5;
+/** Region lightings dark enough that a wave enemy carries its own small light, so it can be seen. */
+const DIM = new Set(["night", "dark", "eerie"]);
+const WAVE_LIGHT = 1.5;
+
+/** Regions that run waves: a waves setting and enemies to fill them (updateWaves skips the rest). */
+export function waveRegions(spec: GameSpec): Region[] {
+  return spec.regions.filter((r) => !!r.waves && r.enemies.length > 0);
+}
+
+/** Is a wave running now, or does an area of a wave region still have its waves to come? */
+export function wavesRemain(g: Game): boolean {
+  if (g.d.wave) return true;
+  const regions = new Set(waveRegions(g.spec).map((r) => r.id));
+  for (const id in g.world.areas) {
+    if (regions.has(g.world.areas[id]!.regionId) && !g.d.areas[id]?.objs.waves?.done) return true;
+  }
+  return false;
+}
 
 export function updateWaves(g: Game): void {
   const region = g.spec.regions.find((r) => r.id === g.area.regionId);
@@ -54,25 +74,47 @@ export function updateWaves(g: Game): void {
   view.nextIn = Math.max(0, w.t);
 }
 
+/**
+ * A wave enemy comes for the player wherever it is. Close fighters do it through a long aggro
+ * range; ranged enemies (whose attack reach follows their aggro range) keep their own and hunt
+ * instead (ai/kernel.ts), so they never fire from beyond what the player can answer. In a dark
+ * region each carries a small light.
+ */
+export function joinWave(g: Game, e: Entity): void {
+  if (RANGED_ARCHETYPES.has(e.arch)) {
+    if (e.arch !== "turret") e.ai.hunt = true;
+  } else e.ai.aggro = Math.max(e.ai.aggro, 30);
+  if (DIM.has(g.d.state.lighting)) e.light = Math.max(e.light ?? 0, WAVE_LIGHT);
+}
+
 function startWave(g: Game, w: NonNullable<Game["d"]["wave"]>, mix: { enemy: string; weight: number }[], difficulty: number): void {
   w.n++;
   w.active = true;
   w.t = w.seconds;
   // World convention: the generator lists each wave's enemies as dormant spawns with uid prefix "w<n>_".
   const listed = g.area.spawns.filter((sp) => sp.dormant && sp.kind === "enemy" && sp.uid.startsWith(`w${w.n}_`));
+  const region = g.spec.regions.find((r) => r.id === w.region);
+  const roster = region ? waveRoster(g.spec, region, w.n) : [];
   if (listed.length) {
-    for (const sp of listed) {
-      const e: Entity | null = spawnEnemy(g, sp.ref, sp.x, sp.y, true);
-      if (!e) continue;
+    listed.forEach((sp, i) => {
+      // An enemy too tough (or, in wave 1, too far-reaching) for this wave gives way to one the wave allows.
+      const def = g.spec.enemies.find((x) => x.id === sp.ref);
+      const ref = region && def && roster.length && !waveAllows(g.spec, region, w.n, def) ? roster[(w.n + i) % roster.length]!.id : sp.ref;
+      const e: Entity | null = spawnEnemy(g, ref, sp.x, sp.y, true);
+      if (!e) return;
       e.uid = sp.uid;
       e.room = g.roomOf(e.x, g.side ? e.y - 0.1 : e.y);
-      e.ai.aggro = Math.max(e.ai.aggro, 30);
+      joinWave(g, e);
       w.spawned.push(e.id);
-    }
+    });
     g.emit({ t: "wave", n: w.n, of: w.of, state: "start" });
     return;
   }
   const count = Math.min(12, 2 + w.n + Math.floor(difficulty / 3));
+  // Only what this wave allows (logic/roster.ts).
+  const allowed = new Set(roster.map((e) => e.id));
+  const pool = allowed.size ? mix.filter((m) => allowed.has(m.enemy)) : mix;
+  if (pool.length) mix = pool;
   const total = mix.reduce((a, m) => a + m.weight, 0);
   // Otherwise enemies appear at the generator's "wave_spawn:<i>" anchors, else at dormant enemy spots.
   const anchors = Object.entries(g.area.anchors).filter(([k]) => k.startsWith("wave_spawn:")).map(([, v]) => v);
@@ -95,7 +137,7 @@ function startWave(g: Game, w: NonNullable<Game["d"]["wave"]>, mix: { enemy: str
     const e: Entity | null = spawnEnemy(g, ref, pt.x, pt.y, true);
     if (e) {
       e.room = g.roomOf(e.x, g.side ? e.y - 0.1 : e.y);
-      e.ai.aggro = Math.max(e.ai.aggro, 30);
+      joinWave(g, e);
       w.spawned.push(e.id);
     }
   }

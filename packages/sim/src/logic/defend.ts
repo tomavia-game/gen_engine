@@ -1,0 +1,125 @@
+/**
+ * Defend stages: protect an object for n seconds while enemies come at it.
+ *
+ * - Time counts only while the target is under attack: a live hostile enemy is within
+ *   DEFEND.threat tiles of it. Standing by it with nothing around counts for nothing.
+ * - While the player guards the target (within DEFEND.guard tiles) and nothing threatens it,
+ *   attackers from the region's enemy mix arrive around it after a short break (waves
+ *   running in the same place bring their own). They come for the player beside it, and
+ *   hostile bodies touching a pylon wear it down (objects/index.ts).
+ * - If the target would fall, the stage is lost and starts again: the target is restored, its
+ *   timer goes back to zero and the toast says what to do (defendFalls, called by the pylon).
+ */
+import type { Objective } from "@gen/spec";
+import type { QuestData } from "../data";
+import type { Entity } from "../entity";
+import { Team } from "../entity";
+import type { Game } from "../game";
+import { spawnEnemy, regionDifficulty } from "../spawn";
+import { findSpot } from "./index";
+import { joinWave } from "./waves";
+import { waveRoster } from "./roster";
+import { capitalize, definite } from "../guide/words";
+
+export const DEFEND = {
+  /** An enemy this close to the target (tiles) is attacking it. */
+  threat: 10,
+  /** The player this close to the target is guarding it, and attackers come. */
+  guard: 12,
+  /** Seconds before the first attackers, and between one group's end and the next. */
+  first: 1.5,
+  gap: 3,
+  /** Attackers per group, at most. */
+  most: 6,
+  /** Seconds the restored target cannot be hurt after the stage starts again. */
+  grace: 2,
+} as const;
+
+/** The live target entity of a defend objective in the loaded area, if any. */
+export function defendTarget(g: Game, o: Objective): Entity | undefined {
+  return (g.d.state.entities as Entity[]).find((e) => e.kind === "object" && (e.ref === o.ref || e.uid === o.ref));
+}
+
+/** Is a live hostile enemy close enough to the target to be attacking it? */
+export function underAttack(g: Game, t: Entity): boolean {
+  const r2 = DEFEND.threat * DEFEND.threat;
+  for (const e of g.d.state.entities as Entity[]) {
+    if (!e.alive || e.team !== Team.Hostile || (e.kind !== "enemy" && e.kind !== "boss")) continue;
+    if ((e.x - t.x) ** 2 + (e.y - t.y) ** 2 <= r2) return true;
+  }
+  return false;
+}
+
+/** Per playing tick for an active defend stage. */
+export function tickDefend(g: Game, q: QuestData, o: Objective): void {
+  const t = defendTarget(g, o);
+  if (!t || !t.alive) return;
+  if (underAttack(g, t)) {
+    q.timer += g.dt;
+    q.assault = DEFEND.gap;
+    return;
+  }
+  // Nothing in the spec can attack: there is nothing to hold out against (verify reports the stage).
+  if (!g.spec.enemies.length) {
+    q.timer += g.dt;
+    return;
+  }
+  const p = g.player;
+  if (!p.alive || (p.x - t.x) ** 2 + (p.y - t.y) ** 2 > DEFEND.guard * DEFEND.guard) return;
+  // A wave running here is the attack; its enemies count once they reach the target.
+  if (g.d.wave?.active && g.d.wave.region === g.area.regionId) return;
+  q.assault = (q.assault ?? DEFEND.first) - g.dt;
+  if (q.assault > 0) return;
+  q.assault = DEFEND.gap;
+  sendAttackers(g, t);
+}
+
+/** A group of attackers from the region mix (the weakest enemy in the spec when the region has none), around the target. */
+function sendAttackers(g: Game, t: Entity): void {
+  const region = g.spec.regions.find((r) => r.id === g.area.regionId);
+  // The roster a first wave would allow: the region's easier enemies, nothing that outranges the player.
+  const pool = region ? waveRoster(g.spec, region, 1).map((e) => e.id) : [];
+  if (!pool.length) {
+    const weakest = [...g.spec.enemies].sort((a, z) => a.toughness - z.toughness)[0];
+    if (weakest) pool.push(weakest.id);
+  }
+  if (!pool.length) return;
+  const n = Math.min(DEFEND.most, 2 + Math.floor(regionDifficulty(g) / 3));
+  for (let i = 0; i < n; i++) {
+    const ref = pool[Math.floor(g.rand() * pool.length)]!;
+    const def = g.spec.enemies.find((e) => e.id === ref);
+    const at = findSpot(g, t.x, t.y, 5, 9, def?.flying);
+    const e = spawnEnemy(g, ref, at.x, at.y, true);
+    if (!e) continue;
+    e.room = g.roomOf(e.x, g.side ? e.y - 0.1 : e.y);
+    joinWave(g, e);
+  }
+}
+
+/**
+ * The target of an active defend stage is about to fall. The stage is lost and starts again:
+ * the target is whole, the time held goes back to zero, attackers on top of it are pushed off.
+ * Returns false when no active defend stage protects this object (it breaks as usual).
+ */
+export function defendFalls(g: Game, t: Entity): boolean {
+  let lost = false;
+  for (const q of g.d.quests) {
+    if (q.state !== "active") continue;
+    const o = g.spec.quests.find((x) => x.id === q.id)?.stages[q.stage]?.objective;
+    if (o?.type !== "defend" || !(t.ref === o.ref || t.uid === o.ref)) continue;
+    q.timer = 0;
+    q.progress = 0;
+    lost = true;
+  }
+  if (!lost) return false;
+  t.hp = t.maxHp;
+  if (t.obj) t.obj.hurtT = g.d.playTime + DEFEND.grace;
+  for (const e of g.d.state.entities as Entity[]) {
+    if (e.kind !== "enemy" || !e.alive || Math.abs(e.x - t.x) > 3 || Math.abs(e.y - t.y) > 3) continue;
+    e.x += e.x < t.x ? -3 : 3;
+  }
+  const name = capitalize(definite(g.spec.objects.find((x) => x.id === t.ref)?.name || "target"));
+  g.emit({ t: "toast", text: `${name} fell. Defend it again: keep enemies off it until the time is up.` });
+  g.d.guideDirty = true;
+  return true;
+}
