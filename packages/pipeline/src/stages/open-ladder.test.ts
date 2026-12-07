@@ -255,3 +255,28 @@ describe("static stage stripping", () => {
     expect(s.quests[qi]!.stages.at(-1)!.objective.type).toBe("defeat");
   });
 });
+
+describe("a changed mission's text follows its stages", () => {
+  it("a stealth stage softened by the ladder no longer says to stay unseen, in its line or the description (#21)", () => {
+    const s = city();
+    const r = openStep(s, report([], [stuck(s, "m3c_file", 1)]), new Map());
+    expect(r.kind).toBe("soften");
+    const q = r.spec.quests.find((x) => x.id === "m3c_file")!;
+    expect(q.stages[1]!.fail).toEqual([]);
+    expect(q.stages[1]!.text).not.toMatch(/seen/i);
+    expect(q.desc).not.toMatch(/seen/i);
+  });
+
+  it("a catch the bot could not fish is put down where the mission is given, and its line says find (#26)", () => {
+    const s = parseSpec(OPEN_FIXTURES.open_sundered_vale!);
+    const q = s.quests.find((x) => x.id === "q2b_hearth")!;
+    q.stages.unshift({ text: "Catch 2 Raw Trout at the river", objective: { type: "collect", ref: "raw_trout", to: "", n: 2 }, then: [] });
+    const r = openStep(s, report([], [stuck(s, "q2b_hearth", 0)]), new Map([["q2b_hearth", 1]]));
+    expect(r.kind).toBe("simplify");
+    expect(r.changes.join(" ")).toMatch(/raw_trout is only caught or grown; the stage puts 2 down at/);
+    const st = r.spec.quests.find((x) => x.id === "q2b_hearth")!.stages[0]!;
+    expect(st.objective).toMatchObject({ type: "collect", ref: "raw_trout", n: 2 });
+    expect(st.begin).toContainEqual(expect.objectContaining({ do: "spawn_item", ref: "raw_trout", n: 2 }));
+    expect(st.text).toMatch(/^Find 2 Raw Trout/);
+  });
+});
