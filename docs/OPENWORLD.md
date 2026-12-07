@@ -223,7 +223,7 @@ Each system lists its data in the spec, its rules in the sim, what it shows (sta
 - **Rules.** With `open.arsenal`, picking up a weapon item adds it to the wheel (at most `ARSENAL.maxWeapons`) instead of replacing the primary; the primary button fires the current wheel weapon; secondary and special keep their slots (for example a melee and a thrown bomb). `Next` and `Prev` cycle; the HUD wheel sends `select_weapon`. A weapon with `ammo` has a magazine (`ARSENAL.mag[mag]`) refilled from the reserve on `Reload` or when empty (`ARSENAL.reload[speed]` seconds); ammo pickups add `ARSENAL.pickup[n]` rounds. An empty gun falls back to the melee secondary so the player is never weaponless. `ranged_auto` fires `ARSENAL.autoRate[speed]` shots per second while held.
 - **State and events.** `state.open.arsenal`; `weapon` event (switch, reload, reloaded, empty, pickup).
 - **Tuning.** `ARSENAL`.
-- **Fairness.** Shops always stock ammo for every gun they sell; enemies with guns drop matching ammo with some chance; missions that need a gun give one (compile checks).
+- **Fairness.** Shops always stock ammo for every gun they sell; enemies with guns drop matching ammo with some chance; missions that need a gun give one (compile checks). Each gun has one ammo item: compile merges ammo items that name the same gun into the one the player can buy (`compile/open/ammo.ts`), and a gun a mission hands out whose rounds nothing else gives comes with them. Verify fails `open.ammo_split` (two ammo items for one gun) and `open.ammo_unsourced` (a gun the player can get whose ammo nothing gives, or only a later mission gives).
 
 ### Economy and shops (S3)
 
@@ -348,7 +348,7 @@ Encounters, tables, narrative and rules stages are unchanged; rules may use the 
 - Timers only on route objectives (race, drive, reach, deliver, steal, escort, chase); `time_out` fail added when a timer is set.
 - Begin actions that objectives need: `spawn_vehicle` for chase and steal targets, `give_vehicle` for races when the player owns no fast vehicle.
 - The law faction's ranks from its members sorted by toughness when missing; `open.wanted.faction` set to the first law faction.
-- Shop prices from tiers (`ECONOMY.price`); ammo for every sold gun.
+- Shop prices from tiers (`ECONOMY.price`); ammo for every sold gun; one ammo item per gun, and a source for the ammo of every gun the player can get (`compile/open/ammo.ts`).
 - Survival closure: a station block and its recipe for every station a recipe names; a tool item for every tool gate tier; seal blocks for every tool gate; abundance raised where V1's supply estimate is short.
 - View fixes: open-world vocabulary in a side-view game is remapped or dropped as today.
 

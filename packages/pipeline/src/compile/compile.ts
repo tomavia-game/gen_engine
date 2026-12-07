@@ -29,6 +29,7 @@ import { buildBlocks, buildFactions, buildPeds, buildRecipes, buildVehicles, ope
 import { districtFor, ensureHome, openBlock, openLayout, placeFor } from "./open/world";
 import { closeMissions, missionMeta, missionQuests, openOrphanGates, openStageText, settleChoices, settleMissionItems, settleRecipeInputs, settleStages, stageExtras } from "./open/missions";
 import { carryShopHeals, closeSandbox, closeSurvival, tierPrice } from "./open/closure";
+import { settleAmmo } from "./open/ammo";
 import { fixSeals, raiseSupply } from "./open/seals";
 import { buildBarks, buildStory, registerEndings } from "./open/story";
 import { arr, bool, clamp, clip, hash, int, num, slug, str, tier, titleCase, uniq, uniqueSlug } from "../util/text";
@@ -1027,6 +1028,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   };
   // What needs the whole spec: new mission objectives, event kinds, purchases, acts (open/flesh/settle.ts).
   if (ow) settleFlesh(spec as unknown as GameSpec, oc, fix);
+  // One ammo item per gun, and every gun the player can hold can be loaded (open/ammo.ts).
+  if (ow) settleAmmo(spec as unknown as GameSpec, fix);
   pruneDangling(spec as unknown as GameSpec, fix);
   if (ow) raiseSupply(spec as unknown as GameSpec, fix);
   return { spec: parseSpec(spec), repairs: ctx.repairs };

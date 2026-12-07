@@ -55,11 +55,19 @@ export function closeSandbox(oc: OpenCtx, ctx: Ctx, s: Spec, fix: (m: string) =>
   // Guns and their ammo.
   for (const g of list(oc.sandbox.guns)) {
     const w = s.weapons.find((x) => x.id === t.weapon.resolve(g.weapon));
-    const ammo = t.item.resolve(g.ammo);
-    if (!w || !ammo || w.kind === "none" || w.kind.startsWith("melee")) continue;
+    if (!w) continue;
+    // An ammo item already written for this gun wins over the sandbox's name for it (one the shops sell first):
+    // the gun must load what the player can buy (issue #4).
+    const named = t.item.resolve(g.ammo);
+    const own = s.items.filter((i) => i.kind === "ammo" && i.ref === w.id);
+    const sold = (id: string) => s.npcs.some((n) => n.shop.some((x) => x.item === id));
+    const ammo = own.find((i) => i.id === named && sold(i.id))?.id ?? own.find((i) => sold(i.id))?.id ?? own.find((i) => i.id === named)?.id ?? own[0]?.id ?? named;
+    if (!ammo || w.kind === "none" || w.kind.startsWith("melee")) continue;
+    const it = itemById.get(ammo)!;
+    // A loose name match on a gun or its pickup item is not ammo: never turn a weapon into its own rounds.
+    if (it.kind === "weapon") continue;
     w.ammo = ammo;
     w.mag = int(g.mag, 2, 1, 5);
-    const it = itemById.get(ammo)!;
     if (it.kind !== "ammo") (it.kind = "ammo"), (it.n = it.n >= 1 && it.n <= 5 ? it.n : 2);
     if (!it.ref) it.ref = w.id;
   }

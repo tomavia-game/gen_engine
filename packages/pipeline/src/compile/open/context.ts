@@ -105,6 +105,10 @@ export function registerOpen(oc: OpenCtx, ctx: Ctx, rawItems: Rec[]): void {
   }
   for (const g of list(oc.sandbox.guns)) {
     const ammo = str(g.ammo);
+    // A gun whose ammo the people part already wrote (an ammo item naming that weapon) loads that item: a
+    // second one minted from the sandbox's name would split the gun from the ammo its shop sells (issue #4).
+    const w = t.weapon.resolve(g.weapon);
+    if (w && rawItems.some((x) => str(x.kind) === "ammo" && t.weapon.resolve(x.ref) === w)) continue;
     if (ammo) add({ id: slug(ammo), name: titleish(ammo), kind: "ammo", lookTags: `${titleish(ammo).toLowerCase()} box`, ref: g.weapon, n: 2 });
   }
   for (const r of oc.raw.recipes) for (const x of list(r.inputs)) {

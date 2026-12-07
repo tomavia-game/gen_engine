@@ -75,6 +75,8 @@ export const CODE_TARGETS: [RegExp, OpenTarget[]][] = [
   [/^open\.(mission_place|mission_cycle|finale|mission_locked|giver_unreachable|stage_invalid|timer_not_route|fail_invalid)$/, [{ stage: "missions", key: "missions" }]],
   [/^open\.(recipe_input|station_invalid|tool_uncraftable|supply_short)$/, [{ stage: "crafting", key: "blocks" }, { stage: "crafting", key: "recipes" }, { stage: "crafting", key: "tools" }]],
   [/^open\.(unaffordable|plan_unsourced)$/, [{ stage: "missions", key: "missions" }]],
+  // A gun's ammo (verify/src/open/arsenal.ts): compile merges split ammo and sources it (compile/open/ammo.ts).
+  [/^open\.ammo_unsourced$/, [{ stage: "sandbox", key: "guns" }, { stage: "missions", key: "missions" }]],
   // Fleshing out (docs/FLESHOUT.md): acts, calls and tails are written with the missions, and a discover stage
   // is a mission stage. Endings and the exploration settings are settled in compile, not by a section.
   [/^open\.(story_act|story_act_order|story_ref|story_tail|explore_discover)$/, [{ stage: "missions", key: "missions" }]],
@@ -108,6 +110,7 @@ export const SETTLED_ELSEWHERE: Readonly<Record<string, string>> = {
   "open.explore_ref": "compile/open/flesh/settle.ts (collectible, loot, notes, entered_building)",
   "open.explore_climb": "compile/open/flesh/settle.ts (the player starts able to climb)",
   "open.dialogue_promise": "dialogue paths: the narrative (regular mapping)",
+  "open.ammo_split": "compile/open/ammo.ts (ammo items naming one gun are merged into the one the player can get)",
   "life.event_unfit": "compile/open/flesh/settle.ts (only kinds the engine can run; events off without kinds)",
 };
 
