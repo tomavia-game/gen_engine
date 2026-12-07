@@ -319,7 +319,7 @@ export function checkPromises(ctx: Ctx): void {
     ctx.add("text.condition_unkept", h.path, `"${h.text.slice(0, 120)}" ${why}.`, "Rewrite the line from what the stage asks, or give the stage the condition.");
   }
   for (const h of strayItems(spec)) {
-    ctx.add("text.stray_item", h.path, `"${h.text.slice(0, 120)}" names ${h.items.map((i) => nameOf(spec, i)).join(", ")}, which ${h.stage < 0 ? "none of the mission's stages" : "the stage"} asks for.`,
+    ctx.add("text.stray_item", h.path, `"${h.text.slice(0, 120)}" names ${h.items.map((i) => nameOf(spec, i)).join(", ")}, which ${h.stage < 0 ? "none of the mission's stages asks for" : "the stage does not ask for"}.`,
       "Name what the stages ask for, or rewrite the line from them.");
   }
   for (const r of repeatedCrafts(spec)) {

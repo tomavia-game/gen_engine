@@ -23,6 +23,14 @@ const L: FixtureName = "top_lanternfox";
 const cases: Case[] = [
   /* ------------------------------------------------------------ references */
   {
+    name: "text promising an ability whose item is never placed", fixture: E,
+    mutate: (s) => {
+      s.meta.tagline = "Earn the air dash with the Ember Boots and relight the beacon.";
+      s.regions[0]!.beats = s.regions[0]!.beats.filter((b) => !(b.beat === "treasure" && b.ref === "ember_boots"));
+    },
+    want: [{ code: "text.promise_unkept", path: "meta.tagline", severity: "warn" }],
+  },
+  {
     name: "dangling enemy drop is dropped", fixture: L,
     mutate: (s) => { s.enemies[0]!.drops.push({ item: "ghost_coin", chance: 0.5 }); },
     want: [{ code: "ref.missing", fixed: true, path: "enemies[0].drops[1].item" }],
@@ -715,6 +723,8 @@ describe("mutation suite", () => {
     const exempt = new Set(["fair.tell_floor", "vocab.disabled", "verify.playtests_skipped", "verify.stage_failed", "text.protected_name",
       // Raised by the pipeline after structural repair (it compares the final game with the authored one).
       "text.stale_name",
+      // Open worlds only (mission conditions and items): exercised by open/mutations.test.ts.
+      "text.condition_unkept", "text.stray_item",
       ...Object.keys(CODES).filter((k) => k.startsWith("world.") || k.startsWith("playtest.") || k.startsWith("inject.") || k.startsWith("balance.")),
       // Open-world codes (L1's life.* and C1's city.* among them) and the content limits are exercised by open/mutations.test.ts on the open fixtures.
       ...Object.keys(CODES).filter((k) => k.startsWith("open.") || k.startsWith("life.") || k.startsWith("city.") || k === "text.limit"),
