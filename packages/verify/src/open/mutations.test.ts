@@ -232,6 +232,19 @@ const cases: Case[] = [
     want: [{ code: "open.plan_unsourced", message: /flag tower_open/ }],
   },
 
+  /* ---------------------------------------------------- arsenal (open/arsenal.ts) */
+  {
+    name: "the pistol loads one ammo item while the armory sells another", fixture: S,
+    mutate: (s) => {
+      s.items.push({ id: "darts", name: "Darts", kind: "ammo", look: { tags: "darts" }, desc: "", ref: "pistol", n: 2 });
+      s.weapons.find((w) => w.id === "pistol")!.ammo = "darts";
+    },
+    want: [
+      { code: "open.ammo_split", message: /Pistol Rounds \(pistol_ammo\) is ammo for Pistol, but Pistol loads Darts/ },
+      { code: "open.ammo_unsourced", path: /^weapons\[\d+\]\.ammo$/, message: /nothing gives its ammo darts/ },
+    ],
+  },
+
   /* ---------------------------------------------------- economy and wanted */
   {
     name: "the crate is sold for more than the story pays", fixture: S,
