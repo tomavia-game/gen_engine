@@ -44,6 +44,8 @@ export async function visualCheck(run: Run, bundle: GameBundle): Promise<VisualR
     `Palettes you may use: ${PALETTE_IDS.join(", ")}.`,
     `Slot keys with alternates: ${Object.entries(bundle.assets.slots).filter(([, s]) => s.alts?.length).map(([k]) => k).slice(0, 40).join(", ") || "none"}.`,
     // The hero must be what the prompt asked for (issue #7): a cat hero drawn as a person is a wrong match.
+    // Streets, buildings and rooms fit the game's setting (issue #27): old-town cobbles in a neon game, a hospital bed in a bar.
+    `Setting: ${spec.meta.tagline} (${spec.meta.tone}). If streets, buildings or furniture belong to another era or kind of place than that, count it under cohesive and suggest rematch for the prop or terrain slot that looks wrong.`,
     `The hero (slot key player) should look like: ${spec.player.look.tags}. If the player character in the shots is another kind of creature or person than that (a person instead of a cat, a woman instead of a man), count it under cohesive and suggest rematch for player.`,
   ].join("\n");
   let verdict: VisualOut;

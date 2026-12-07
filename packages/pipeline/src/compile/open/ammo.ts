@@ -70,6 +70,12 @@ function mergeSplitAmmo(spec: GameSpec, fix: Fix): void {
     const keep = mine.find((i) => sold(i.id)) ?? mine.find((i) => handed(i.id)) ?? mine.find((i) => i.id === w.ammo) ?? mine[0]!;
     const drop = new Set(mine.filter((i) => i !== keep).map((i) => i.id));
     for (const site of refSites(spec)) if (site.kind === "item" && drop.has(site.value)) site.set(keep.id);
+    // Item ids of the fleshed-out tables that refSites does not list (finds, animals' drops, a job's parcel).
+    const to = (id: string) => (drop.has(id) ? keep.id : id);
+    const ex = spec.open?.explore;
+    if (ex) ex.loot = [...new Set(ex.loot.map(to))];
+    for (const c of spec.creatures ?? []) for (const d of c.drops) d.item = to(d.item);
+    for (const j of spec.jobs ?? []) if (j.item) j.item = to(j.item);
     // A shop that now lists the kept ammo twice keeps the first entry.
     for (const n of spec.npcs) n.shop = n.shop.filter((x, i) => n.shop.findIndex((y) => y.item === x.item) === i);
     spec.items = spec.items.filter((i) => !drop.has(i.id));
