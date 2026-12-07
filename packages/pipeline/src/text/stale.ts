@@ -11,9 +11,10 @@
  */
 import { bossInSentence, type GameSpec, type Issue } from "@gen/spec";
 import { finalBoss } from "../stages/fixes";
-import { goneNames, namesPhrase, staleNameIssues, stepsGivenBy } from "@gen/verify";
+import { abilityPhrase, goneNames, hasSource, namesPhrase, obtainableAbilities, staleNameIssues, stepsGivenBy, unkeptNames } from "@gen/verify";
 import { clip } from "../util/text";
 import { getText, limits, setText } from "./keys";
+import { finalText, questSummary } from "./final";
 import { SMALL_TALK, directionLine, enforcePlainText, goalTemplate, itemEffect, questTitleTemplate, shopLine, stepLine, stepPhrase, storyTemplate } from "./templates";
 
 type Spec = GameSpec;
@@ -45,6 +46,10 @@ function fallback(spec: Spec, path: string): string {
   if (path === "lose.text") return "You fell. Try again from the last checkpoint.";
   if ((m = path.match(/^text\.intro\[(\d+)\]$/))) return Number(m[1]) === 0 ? goalTemplate(spec) : Number(m[1]) === 1 ? firstStep(spec) : "";
   if ((m = path.match(/^quests\[(\d+)\]\.title$/))) return questTitleTemplate(spec, Number(m[1]));
+  if ((m = path.match(/^quests\[(\d+)\]\.desc$/))) {
+    const q = spec.quests[Number(m[1])];
+    return q ? questSummary(spec, q) : "";
+  }
   if ((m = path.match(/^quests\[(\d+)\]\.stages\[(\d+)\]\.text$/))) {
     const o = spec.quests[Number(m[1])]?.stages[Number(m[2])]?.objective;
     return o ? stepPhrase(spec, o) : "";
@@ -74,9 +79,31 @@ function fallback(spec: Spec, path: string): string {
   return "";
 }
 
+/**
+ * Names the final game no longer backs although the authored one did: items something gave
+ * before and nothing gives now (a cut region's chest), and abilities the player could gain
+ * before and cannot now (the item that grants it is never placed). The entities still exist,
+ * so `goneNames` misses them, but a line promising one sends the player after nothing.
+ */
+export function lostNames(authored: Spec, spec: Spec): string[] {
+  const out = new Set<string>();
+  for (const it of spec.items) {
+    if (it.name.trim().length < 4 || !authored.items.some((x) => x.id === it.id)) continue;
+    if (hasSource(authored, it.id) && !hasSource(spec, it.id)) out.add(it.name);
+  }
+  const now = obtainableAbilities(spec);
+  for (const a of obtainableAbilities(authored)) if (!now.has(a) && abilityPhrase(a).length >= 4) out.add(abilityPhrase(a));
+  return [...out];
+}
+
+/** Description paths of items named in `names` (read only while holding the item). */
+const own = (spec: Spec, names: readonly string[]) => new Set(spec.items.map((it, k) => (names.includes(it.name) ? `items[${k}].desc` : "")).filter(Boolean));
+
 export interface StaleResult {
   /** Names of removed things that text mentioned before the rewrite. */
   gone: string[];
+  /** Names of things that still exist but that the player can no longer get (see `lostNames`, `unkeptNames`). */
+  unkept: string[];
   rewrites: string[];
   /** Lines that still name a removed thing (should be none). */
   left: Issue[];
@@ -89,6 +116,8 @@ export interface StaleResult {
  */
 export function refreshText(spec: Spec, authored: Spec, opts: { restructured?: boolean } = {}): StaleResult {
   const gone = goneNames(authored, spec);
+  const unkept = [...new Set([...lostNames(authored, spec), ...unkeptNames(spec)])].filter((n) => !gone.includes(n));
+  const stale = [...gone, ...unkept];
   const rewrites: string[] = [];
   // The main quest was rebuilt (the ladder's spine): the opening and the ending describe the old one, even
   // where every name in them still exists. They are rebuilt from the final game.
@@ -99,22 +128,26 @@ export function refreshText(spec: Spec, authored: Spec, opts: { restructured?: b
     if (win) spec.win.text = clip(win, limits(spec).get("win.text") ?? 240);
     rewrites.push("text.goal, text.intro, win.text: rebuilt for the simplified main quest");
   }
-  if (gone.length) {
+  if (stale.length) {
     const max = limits(spec);
     const emptyIntro: number[] = [];
-    for (const i of staleNameIssues(spec, gone)) {
+    // An unsourced item's own description is read only by someone holding it: it may name what it grants.
+    const skip = own(spec, unkept);
+    for (const i of staleNameIssues(spec, stale)) {
       const cur = getText(spec, i.path) ?? "";
-      let next = dropStale(cur, gone);
+      const names = skip.has(i.path) ? gone : stale;
+      if (!names.some((n) => namesPhrase(cur, n))) continue;
+      let next = dropStale(cur, names);
       if (!next) next = fallback(spec, i.path);
       // A template that reuses authored text (an item's description) may still name a removed thing.
-      if (gone.some((n) => namesPhrase(next, n))) next = dropStale(next, gone);
+      if (names.some((n) => namesPhrase(next, n))) next = dropStale(next, names);
       const m = i.path.match(/^text\.intro\[(\d+)\]$/);
       if (!next && m) {
         emptyIntro.push(Number(m[1]));
         continue;
       }
       next = clip(next, max.get(i.path) ?? 240);
-      if (next !== cur && setText(spec, i.path, next)) rewrites.push(`${i.path}: dropped ${gone.filter((n) => namesPhrase(cur, n)).join(", ")}`);
+      if (next !== cur && setText(spec, i.path, next)) rewrites.push(`${i.path}: dropped ${names.filter((n) => namesPhrase(cur, n)).join(", ")}`);
     }
     if (emptyIntro.length) {
       spec.text.intro = spec.text.intro.filter((_, k) => !emptyIntro.includes(k));
@@ -122,6 +155,13 @@ export function refreshText(spec: Spec, authored: Spec, opts: { restructured?: b
       if (!spec.text.intro.length) spec.text.intro = [goalTemplate(spec), firstStep(spec)].filter(Boolean);
     }
   }
+  // Mission text, quoted counts and asks against the final stages (text/final.ts).
+  rewrites.push(...finalText(spec, authored));
   rewrites.push(...enforcePlainText(spec).rewrites);
-  return { gone, rewrites, left: staleNameIssues(spec, gone) };
+  // A line still naming something unkept is a warning: the game is sound, the line is only wrong.
+  const left = [
+    ...staleNameIssues(spec, gone),
+    ...staleNameIssues(spec, unkept).filter((i) => !own(spec, unkept).has(i.path)).map((i): Issue => ({ ...i, code: "text.promise_unkept", severity: "warn" })),
+  ];
+  return { gone, unkept, rewrites, left };
 }

@@ -221,6 +221,11 @@ export interface Job {
   /** Player-facing reason when status is "failed" (including safety refusals). */
   error?: string;
   cost?: JobCost;
+  /**
+   * Once done: what the build changed from the plan to make the game playable, in plain words
+   * (PipelineOutput.changes). Absent when nothing was.
+   */
+  changes?: string[];
   /** Set by intake when the prompt has mature themes; `confirmed` is set by start. */
   mature?: MatureInfo;
   createdAt: number;

@@ -251,7 +251,7 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
   const cost = meter.total();
   await run.progress("publish", "done", 100, { note: "Ready" });
 
-  const output: PipelineOutput = { bundle, report: rr.report, cost, ...(thumbUrl ? { thumbUrl } : {}) };
+  const output: PipelineOutput = { bundle, report: rr.report, cost, ...(thumbUrl ? { thumbUrl } : {}), ...(rr.changes.length ? { changes: rr.changes } : {}) };
   return {
     output,
     debug: {
