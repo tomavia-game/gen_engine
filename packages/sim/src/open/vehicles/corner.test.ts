@@ -1,11 +1,14 @@
 /**
  * Route driving brakes for a sharp corner instead of coasting into it, and reaches the corner's point before
  * turning: a fast car running wide into the buildings (or a quay's water) on the far side of a turn got
- * wedged there until the stuck watch put it back on the road, beside whoever was following it.
+ * wedged there until the stuck watch put it back on the road, beside whoever was following it; and once
+ * off its leg it steers back onto the leg rather than straight at the point, across a building's corner.
  */
 import { describe, expect, it } from "vitest";
 import { NO_INPUT } from "@gen/spec";
+import type { Entity } from "../../entity";
 import { arrived, driveTo, forwardSpeed, spawnVehicle } from "./index";
+import { rejoin } from "./ai";
 import { ROAD_Y, cityVehicleSpec, vehicleGame } from "./testkit";
 
 describe("route driving at a sharp corner", () => {
@@ -30,5 +33,19 @@ describe("route driving at a sharp corner", () => {
     expect(atCorner, "slowed for the corner").toBeLessThan(fastest * 0.6);
     expect(hits, "never ran into a wall").toBe(0);
     expect(arrived(v)).toBe(true);
+  });
+
+  it("off its leg, aims back onto the leg a little ahead instead of straight at the point", () => {
+    const pts = [{ x: 0, y: 0 }, { x: 0, y: 20 }];
+    const at = (x: number, y: number) => ({ x, y }) as Entity;
+    // On the leg (within a lane of it): no correction.
+    expect(rejoin(at(1, 5), pts, 1, 0)).toBeNull();
+    // Three tiles off: the aim is on the leg, ahead of the car, not at the far point.
+    const aim = rejoin(at(3, 5), pts, 1, 10)!;
+    expect(aim.x).toBeCloseTo(0);
+    expect(aim.y).toBeGreaterThan(5);
+    expect(aim.y).toBeLessThan(20);
+    // The first point has no leg before it.
+    expect(rejoin(at(3, 5), pts, 0, 10)).toBeNull();
   });
 });

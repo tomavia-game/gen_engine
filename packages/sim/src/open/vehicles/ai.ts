@@ -224,7 +224,33 @@ function followInput(g: Game, v: Entity, pts: Pt[], f: Follow, share: number, st
     if (bend > 0.6 && d < 4 + spd * 0.6) (mag = Math.min(mag, Math.max(CRAWL, Math.max(0.3, 1 - bend / 2.4) * share))), (slow = true);
   } else if (stop) mag = Math.min(mag, Math.max(0.15, d / 8));
   void st;
-  return { x: dx, y: dy, mag, brake: false, ...(slow ? { stop: true } : {}) };
+  const aim = rejoin(v, pts, f.pi, spd);
+  return { x: aim ? aim.x - v.x : dx, y: aim ? aim.y - v.y : dy, mag, brake: false, ...(slow ? { stop: true } : {}) };
+}
+
+/** Off its leg by more than this (tiles), a route follower steers back onto the leg instead of straight at the point. */
+const OFF_LEG = 1.5;
+
+/**
+ * Knocked off its leg (run wide at a corner, backed off a wall), a car heading straight for the next
+ * point cuts across whatever lies between, such as the corner of a building on the inside of the turn,
+ * and wedges its nose there. Aim instead a little ahead of the nearest point of the leg, back onto the road.
+ */
+export function rejoin(v: Entity, pts: Pt[], pi: number, spd: number): Pt | null {
+  const a = pi > 0 ? pts[pi - 1] : undefined;
+  const b = pts[pi];
+  if (!a || !b) return null;
+  const lx = b.x - a.x;
+  const ly = b.y - a.y;
+  const len = Math.sqrt(lx * lx + ly * ly);
+  if (len < 2) return null;
+  const ux = lx / len;
+  const uy = ly / len;
+  const rx = v.x - a.x;
+  const ry = v.y - a.y;
+  if (Math.abs(rx * uy - ry * ux) <= OFF_LEG) return null;
+  const s = Math.min(len, Math.max(0, rx * ux + ry * uy) + Math.max(2, spd * 0.3));
+  return { x: a.x + ux * s, y: a.y + uy * s };
 }
 
 /* ------------------------------------------------------------------ traffic */
