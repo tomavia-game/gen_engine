@@ -142,7 +142,7 @@ function finishEnter(g: Game, v: Entity): void {
   g.hint(
     "drive",
     st.impl.handbrake
-      ? "Steer with {move}: push where you want to go. Hold {dash} to brake hard and drift. {interact} gets you out."
+      ? "Steer with {move}: push where you want to go. Hold {handbrake} to brake hard and drift. {interact} gets you out."
       : "Steer with {move}: push where you want to go. Hold {dash} to gallop. {interact} gets you off.",
   );
 }

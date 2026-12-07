@@ -25,8 +25,6 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
   const [bundle, setBundle] = useState<GameBundle>();
   const [loadError, setLoadError] = useState<string>();
   const [attempt, setAttempt] = useState(0);
-  const [runKey, setRunKey] = useState(0);
-  const [ended, setEnded] = useState<"won" | "lost" | null>(null);
   const [toast, setToast] = useState<string>();
   const [publishOpen, setPublishOpen] = useState(false);
   const [stageEmpty, setStageEmpty] = useState(false);
@@ -69,7 +67,7 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
     setStageEmpty(false);
     const t = setTimeout(() => setStageEmpty(!stageRef.current?.querySelector("canvas")), 2500);
     return () => clearTimeout(t);
-  }, [bundle, runKey, showNotice]);
+  }, [bundle, showNotice]);
 
   const flash = useCallback((msg: string) => {
     setToast(msg);
@@ -125,14 +123,12 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
       <div ref={stageRef} className={styles.stage}>
         {bundle && !showNotice ? (
           <Player
-            key={runKey}
             spec={bundle.spec}
             assets={bundle.assets}
             balance={bundle.balance}
             gameId={game.id}
             version={game.published ? String(game.version) : "draft"}
             className={styles.player}
-            onEnd={(result) => setEnded(result)}
           />
         ) : null}
       </div>
@@ -229,30 +225,8 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
         </div>
       ) : null}
 
-      {ended ? (
-        <div className={styles.endCard} role="dialog" aria-modal="false" aria-labelledby="end-h">
-          <div className={`parchment ruled ${styles.endInner}`}>
-            <h2 id="end-h">{ended === "won" ? "The tale is told" : "Not this time"}</h2>
-            <p>{ended === "won" ? `You finished ${game.title}. Send it to someone who'd like it.` : "Every hero gets another go."}</p>
-            <div className={styles.endActions}>
-              <button
-                type="button"
-                className="btn btn-seal"
-                onClick={() => {
-                  setEnded(null);
-                  setRunKey((k) => k + 1);
-                }}
-              >
-                Play again
-              </button>
-              <button type="button" className="btn btn-sepia" onClick={() => void share()}>
-                Share
-              </button>
-            </div>
-          </div>
-        </div>
-      ) : null}
-
+      {/* The game's own end card (won or lost, with Play again) is the only one: a second card here
+          outlived a restart from the game's card and covered live play (#30). Share stays in the bar. */}
       {isCreator && editToken ? (
         <PublishDialog
           open={publishOpen}

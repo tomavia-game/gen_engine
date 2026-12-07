@@ -2,7 +2,7 @@
  * Words and numbers for the open-world status widgets (clock, wanted level, vehicle),
  * and the notices open-world events turn into. Pure.
  */
-import { CLOCK, type ClockView, type GameSpec, type SimEvent, type WantedView } from "@gen/spec";
+import { CLOCK, STORY, type ClockView, type GameSpec, type SimEvent, type WantedView } from "@gen/spec";
 import type { Notices } from "../notices";
 import { humanize } from "../notices";
 import { moneyText } from "./missions";
@@ -116,6 +116,15 @@ export function handleOpenEvents(notices: Notices, events: readonly SimEvent[], 
           });
         }
         break;
+      // #29: the act banner is a card, so it waits for the goal card and never shares the screen with it.
+      case "act": {
+        const of = spec.open.story?.acts.length ?? 0;
+        notices.push("major", {
+          key: `act:${e.n}`, replace: true, kind: "act", title: e.title || `Act ${e.n}`,
+          sub: of ? `Act ${e.n} of ${of}` : `Act ${e.n}`, body: e.text || undefined, ms: STORY.actBanner * 1000,
+        });
+        break;
+      }
       // G2: busted is a big moment; the sim's toast says what it cost, this says what happened.
       case "busted":
         notices.push("major", {

@@ -1,11 +1,11 @@
 /** Title card and the opening lines. */
-import { useEffect, useRef, useState, type ReactElement } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactElement } from "react";
 import { useHud } from "../context";
 import { resolveAssetId, resolveSlot } from "../assets";
 import { useNavHandler } from "../nav";
 import { ConfirmPrompt, Glyph } from "../Glyph";
 import { TitleArt } from "./TitleArt";
-import { goalText } from "../objectives";
+import { goalText, introLines } from "../objectives";
 import { UI_ATTR } from "../../input/dom";
 
 export function TitleBackdrop({ dim }: { dim?: boolean }): ReactElement {
@@ -55,7 +55,7 @@ export function TitleScreen({ active }: { active: boolean }): ReactElement {
 
 export function IntroScreen({ active }: { active: boolean }): ReactElement {
   const { spec, send, sound } = useHud();
-  const lines = spec.text.intro;
+  const lines = useMemo(() => introLines(spec), [spec]);
   const [i, setI] = useState(0);
   const done = useRef(false);
   const finish = () => {

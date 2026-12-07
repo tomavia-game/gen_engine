@@ -530,8 +530,12 @@ export const CAMERA = {
   fov: { overhead: 38, chase: 55, first: 72 },
   /** Eye height above the ground in tiles (first person), and the same in a vehicle seat. */
   eye: { foot: 1.05, drive: 0.95 },
-  /** Chase camera: distance behind and height above the player, on foot and driving. */
-  chase: { back: 4.2, up: 2.1, backDrive: 7.5, upDrive: 3.2 },
+  /**
+   * Chase camera: distance behind and height above the player, on foot and driving. On foot
+   * the hero stays a small figure low in the frame (under a fifth of the view's height,
+   * render3d/open/rig.test.ts), so the street ahead reads (#29).
+   */
+  chase: { back: 6.2, up: 2.8, backDrive: 7.5, upDrive: 3.2 },
   /** Pitch limits in degrees (negative looks down). */
   pitch: { min: -70, max: 70, chaseMin: -35, chaseMax: 40 },
   /** Radians per pixel of mouse movement (and of a touch drag), and per second of full stick or key deflection. */

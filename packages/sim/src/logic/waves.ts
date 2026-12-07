@@ -51,6 +51,7 @@ export function updateWaves(g: Game): void {
   view.n = w.n;
   view.of = w.of;
   view.remaining = w.spawned.length;
+  view.ids = w.active ? w.spawned.slice() : [];
   view.nextIn = Math.max(0, w.t);
 }
 

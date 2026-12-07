@@ -362,7 +362,11 @@ export interface SimState {
   camera: { x: number; y: number; bounds: { x: number; y: number; w: number; h: number } | null };
   flags: Record<string, boolean>;
   vars: Record<string, number>;
-  wave: { n: number; of: number; remaining: number; nextIn: number } | null;
+  /**
+   * Timed waves of the current region. `ids` (optional, additive) are the entity ids of the
+   * wave's enemies still alive, so the HUD can mark the last few on screen or at its edge.
+   */
+  wave: { n: number; of: number; remaining: number; nextIn: number; ids?: number[] } | null;
   lighting: string;
   weather: string;
   music: string;

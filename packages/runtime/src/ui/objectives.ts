@@ -10,6 +10,40 @@ export function goalText(spec: GameSpec): string {
   return (spec.text.goal || "").trim() || (spec.meta.synopsis || "").trim() || (spec.meta.tagline || "").trim();
 }
 
+const sameWords = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+
+const STOP = new Set(["the", "and", "then", "than", "with", "from", "into", "onto", "for", "you", "your", "our", "its", "his", "her", "their", "this", "that", "back", "all"]);
+/** The words that carry meaning: no short words, no glue words. */
+const contentWords = (t: string) => new Set(sameWords(t).split(" ").filter((w) => w.length > 2 && !STOP.has(w)));
+
+/** True when `line` says most of what the goal says: at least 70% of the goal's content words. */
+function restatesGoal(goal: Set<string>, line: string): boolean {
+  if (goal.size < 3) return false;
+  let shared = 0;
+  for (const w of contentWords(line)) if (goal.has(w)) shared++;
+  return shared >= 0.7 * goal.size;
+}
+
+/**
+ * #30: the lines the intro pager pages through: the spec's intro without blank lines, repeats,
+ * or the goal sentence the title screen and the goal card already show (said again in other
+ * words counts: a line that carries most of the goal's words is the goal).
+ */
+export function introLines(spec: GameSpec): string[] {
+  const goalLine = goalText(spec);
+  const goal = sameWords(goalLine);
+  const goalWords = contentWords(goalLine);
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const line of spec.text.intro) {
+    const k = sameWords(line);
+    if (!k || k === goal || seen.has(k) || restatesGoal(goalWords, line)) continue;
+    seen.add(k);
+    out.push(line.trim());
+  }
+  return out;
+}
+
 /** The line a quest shows: the engine's instruction, or the stage title when there is none. */
 export function questLine(q: QuestView): string {
   return (q.instruction || "").trim() || q.text;
