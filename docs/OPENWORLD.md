@@ -194,7 +194,7 @@ Each system lists its data in the spec, its rules in the sim, what it shows (sta
 ### Traffic and pedestrians (S2)
 
 - **Data.** District `traffic` and `peds` tiers; `peds[]` looks with regions; vehicles' `traffic` commonness.
-- **Rules.** Traffic spawns on road edges in the ring around the player up to `AMBIENT.cars[traffic]`, follows the road graph at `VEHICLE.trafficSpeed` of its top speed in the right-hand lane offset, picks turns at nodes by a seeded choice, stops for obstacles ahead (a ray of 4 tiles), honks after 2 seconds blocked, and despawns beyond `AMBIENT.despawn` out of sight. Pedestrians (`ped` entities) wander sidewalks and paths between nodes, flee from violence within `AMBIENT.fleeRadius`, and act as witnesses for crimes. Neither is ever needed for progress; both never spawn on screen.
+- **Rules.** Traffic spawns on road edges in the ring around the player up to `AMBIENT.cars[traffic]`, follows the road graph at `VEHICLE.trafficSpeed` of its top speed in the right-hand lane offset, picks turns at nodes by a seeded choice, stops for obstacles ahead (a ray of 4 tiles), honks after 2 seconds blocked, gives up after `AMBIENT.giveUp` seconds (turns round in view, is replaced out of sight, and stops counting toward the cap), avoids dead ends, and despawns beyond `AMBIENT.despawn` out of sight. Pedestrians (`ped` entities) wander sidewalks and paths between nodes, flee from violence within `AMBIENT.fleeRadius`, and act as witnesses for crimes. Neither is ever needed for progress; both never spawn on screen.
 - **Tuning.** `AMBIENT`.
 
 ### Life: bystanders, barks, companions, street events (L1)

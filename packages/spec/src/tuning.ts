@@ -332,6 +332,14 @@ export const AMBIENT = {
   ray: 4,
   honkAfter: 2,
   passAfter: 4,
+  /**
+   * A traffic car blocked this many seconds gives up waiting (a gridlock, a dead end, a car parked in a
+   * lane with oncoming traffic): off screen an ambient car is replaced, on screen it turns round, taking at
+   * most `turnMax` seconds before the stuck watch puts it back on a road. A car that gave up never counts
+   * toward the district's traffic cap.
+   */
+  giveUp: 8,
+  turnMax: 12,
   /** No new car within this distance of another vehicle. */
   carGap: 8,
   /** Pedestrians: walking and running speeds, health, seconds of fleeing, dodge speed and how soon an oncoming vehicle makes them dodge (seconds to impact). */

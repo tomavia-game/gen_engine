@@ -249,6 +249,11 @@ must have some too). Cars follow the right-hand lane (`laneOffset`) at
 `VEHICLE.trafficSpeed`, choose turns by `g.rand()`, slow for corners, stop for
 anything in a ray `AMBIENT.ray` ahead, honk after `honkAfter` seconds, and overtake a
 still non-walker (a parked car) after `passAfter` when the other lane is clear.
+Blocked for `giveUp` seconds (a gridlock, a car parked across a busy lane), an ambient
+car out of sight is marked `gaveUp` and replaced at the next pass (it no longer counts
+toward the cap); a car in sight turns round in forward and reverse moves (`turnMax`
+at most, then the stuck watch resets it). Turns never pick a dead end while there is
+another way, and a car at the end of one turns round at once.
 Pedestrians walk sidewalks (`sidewalkOffset`), run from shots, hits, deaths,
 explosions and crashes within `fleeRadius`, and sidestep a vehicle that would reach
 them within `dodgeWarn` seconds.
