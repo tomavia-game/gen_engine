@@ -505,6 +505,36 @@ describe("tail", () => {
     expect(Math.hypot(ines.x - from.x, ines.y - from.y)).toBeGreaterThan(12);
   });
 
+  it("the target walks round a car parked on a corner of its route and goes on", () => {
+    const g = game(tailSpec("pier_four"));
+    const ines = startTail(g);
+    const trail: { x: number; y: number }[] = [];
+    const shadow = (ticks: number) => {
+      for (let i = 0; i < ticks && g.d.quests[0]!.state === "active" && !g.state.open!.failed; i++) {
+        trail.push({ x: ines.x, y: ines.y });
+        while (trail.length > 1 && Math.hypot(trail[1]!.x - ines.x, trail[1]!.y - ines.y) >= 10) trail.shift();
+        if (Math.hypot(trail[0]!.x - ines.x, trail[0]!.y - ines.y) >= 10) place(g, trail[0]!.x, trail[0]!.y);
+        run(g, 1);
+      }
+    };
+    shadow(60 * 2);
+    // A sedan standing on the next corner of the route (from a real run: the target circled it for a minute,
+    // aiming at a point under the car and sidestepping back and forth).
+    const rec = story(g).tail!;
+    const i = rec.path.findIndex((q, k) => k >= rec.pi && k < rec.path.length - 1 && Math.hypot(q.x - ines.x, q.y - ines.y) > 5);
+    expect(i).toBeGreaterThanOrEqual(0);
+    const corner = rec.path[i]!;
+    const prev = i > rec.pi ? rec.path[i - 1]! : { x: ines.x, y: ines.y };
+    const k = Math.hypot(corner.x - prev.x, corner.y - prev.y) || 1;
+    const ux = (corner.x - prev.x) / k;
+    const uy = (corner.y - prev.y) / k;
+    // As in that run: half a tile short of the corner and a little to one side, covering the point.
+    spawnVehicle(g, "sedan", corner.x - ux * 0.5 - uy * 0.7, corner.y - uy * 0.5 + ux * 0.7);
+    shadow(60 * 20);
+    expect(g.state.open!.failed).toBeFalsy();
+    expect(story(g).tail?.done || story(g).tail!.pi > i).toBeTruthy();
+  });
+
   it("a car tail: the car pulls out along its route, notices a car behind it but not one ahead, and a retry puts the player's car back", () => {
     const g = game(bare((s) => {
       s.quests = [quest({

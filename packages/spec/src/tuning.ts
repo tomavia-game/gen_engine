@@ -730,6 +730,8 @@ export const STORY = {
   /** Tail objective: the target starts moving when the player comes this close (tiles; the drive value when it drives). */
   tailStart: 24,
   tailStartDrive: 40,
+  /** Tail objective by car: a car behind the target counts as on its tail only while it moves the target's way faster than this (tiles a second). */
+  tailFollow: 1,
 } as const;
 
 /** V1 survival depth (sim). */
