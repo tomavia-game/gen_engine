@@ -164,10 +164,20 @@ export class RoadMap {
     if (!best) return null;
     void direct;
     const mid = best.path.map((i) => ({ ...this.nodes[i]! }));
-    // Joined an edge part-way and the road then runs back along it: skip the node behind.
-    const behind = (v: Vec2, a: Vec2, b: Vec2) => (a.x - v.x) * (b.x - a.x) + (a.y - v.y) * (b.y - a.y) < 0;
-    if (best.sVia && mid.length > 1 && behind(best.sVia, mid[0]!, mid[1]!)) mid.shift();
-    if (best.gVia && mid.length > 1 && behind(best.gVia, mid[mid.length - 1]!, mid[mid.length - 2]!)) mid.pop();
+    // Joined an edge part-way and the road then runs back along it: skip the node behind. Only clearly back:
+    // a road that turns a right angle at the node (a node a hundredth of a tile off square) is not behind, and
+    // dropping its node sent the route straight through the block on the inside of the corner.
+    const behind = (v: Vec2, a: Vec2, b: Vec2) => {
+      const l1 = Math.hypot(a.x - v.x, a.y - v.y);
+      const l2 = Math.hypot(b.x - a.x, b.y - a.y);
+      return l1 > 1e-6 && l2 > 1e-6 && ((a.x - v.x) * (b.x - a.x) + (a.y - v.y) * (b.y - a.y)) / (l1 * l2) < -0.5;
+    };
+    // With one node between the two joins (start and goal on the same street, or on two streets that meet there),
+    // what comes after it is the goal's join: a node beyond both is a trip to the corner and back.
+    const start = { x: ax, y: ay };
+    const goal = { x: bx, y: by };
+    if (best.sVia && mid.length && behind(best.sVia, mid[0]!, mid[1] ?? best.gVia ?? goal)) mid.shift();
+    if (best.gVia && mid.length && behind(best.gVia, mid[mid.length - 1]!, mid[mid.length - 2] ?? best.sVia ?? start)) mid.pop();
     const points: Vec2[] = [{ x: ax, y: ay }, ...(best.sVia ? [best.sVia] : []), ...mid, ...(best.gVia ? [best.gVia] : []), { x: bx, y: by }];
     const pts = unbacktrack(simplify(points));
     return { points: pts, length: polyLength(pts) };
@@ -180,7 +190,7 @@ export class RoadMap {
    */
   private access(x: number, y: number, i: number, offRoad: number, mover: Mover): { cost: number; via?: Vec2 } {
     const n = this.nodes[i]!;
-    let best: { cost: number; via?: Vec2 } = { cost: Math.hypot(n.x - x, n.y - y) * offRoad * this.blockedMul(x, y, n.x, n.y) };
+    let best: { cost: number; via?: Vec2 } = { cost: Math.hypot(n.x - x, n.y - y) * offRoad * this.blockedMul(x, y, n.x, n.y, mover) };
     for (const a of this.adj[i]!) {
       if (!usable(a.kind, mover)) continue;
       const m = this.nodes[a.to]!;
@@ -191,7 +201,7 @@ export class RoadMap {
       const t = ((x - n.x) * dx + (y - n.y) * dy) / l2;
       if (t <= 0 || t >= 1) continue;
       const q = { x: n.x + dx * t, y: n.y + dy * t };
-      const cost = Math.hypot(q.x - x, q.y - y) * offRoad * this.blockedMul(x, y, q.x, q.y) + Math.sqrt(l2) * t * edgeCost(a, mover);
+      const cost = Math.hypot(q.x - x, q.y - y) * offRoad * this.blockedMul(x, y, q.x, q.y, mover) + Math.sqrt(l2) * t * edgeCost(a, mover);
       if (cost < best.cost) best = { cost, via: q };
     }
     return best;
@@ -200,20 +210,25 @@ export class RoadMap {
   /**
    * The access leg between a node and an off-road point: a straight line through
    * walls or water is a detour on foot (a fenced yard entered from its far side), so
-   * it costs several times its length.
+   * it costs several times its length. Water in the way of a car is priced like a road edge that runs through
+   * water: a car cannot cross it, and the way round can be far (a canal between two dead-end roads where a bridge
+   * is not open yet sent the car into the bank, four times eight tiles being cheaper than the drive round).
    */
-  private blockedMul(ax: number, ay: number, bx: number, by: number): number {
+  private blockedMul(ax: number, ay: number, bx: number, by: number, mover: Mover): number {
     const a = this.area;
     const d = Math.hypot(bx - ax, by - ay);
     const n = Math.ceil(d / 0.5);
     let blocked = 0;
+    let water = 0;
     for (let i = 1; i < n; i++) {
       const x = Math.floor(ax + ((bx - ax) * i) / n);
       const y = Math.floor(ay + ((by - ay) * i) / n);
       const t = x < 0 || y < 0 || x >= a.w || y >= a.h ? Tile.Solid : a.tiles[y * a.w + x]!;
       if (t === Tile.Solid || t === Tile.Water || t === Tile.Low || t === Tile.Pit) blocked++;
+      if (t === Tile.Water) water++;
     }
     // A few blocked cells are usually the target's own tile or a lamp post.
+    if (mover === "car" && water > 2) return 25;
     return blocked > 2 ? 4 : 1;
   }
 
