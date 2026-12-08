@@ -11,6 +11,7 @@
 import { AMBIENT, OPEN_FAIR, Tile, slot, type Spawn, type Vehicle } from "@gen/spec";
 import { objectProps } from "../hosts";
 import { S, dist, ring, type District, type OpenGen, type Site } from "./gen";
+import { GIVER_GAP } from "./interior";
 
 const HALF_PI = Math.PI / 2;
 
@@ -41,6 +42,7 @@ export function placeSpawns(g: OpenGen, reach: Uint8Array): void {
   const siteOf = new Map(g.sites.map((s) => [s.id, s]));
 
   // NPCs at their landmarks (inside, when the landmark has an interior).
+  const people: { x: number; y: number }[] = [];
   for (const n of spec.npcs) {
     const d = g.byId.get(n.region);
     if (!d) continue;
@@ -48,8 +50,17 @@ export function placeSpawns(g: OpenGen, reach: Uint8Array): void {
     if (site?.interior) continue;
     const at = site ? site.door : { x: d.cx + 2, y: d.cy + 2 };
     const p = near(at.x + 1, at.y, 1, offRoad) ?? near(at.x, at.y);
-    if (p) b.spawn("npc", n.id, p.x, p.y);
+    if (p) {
+      people.push(p);
+      b.spawn("npc", n.id, p.x, p.y);
+    }
   }
+  // An object beside a person would take the E press meant for them: keep it more than GIVER_GAP tiles away when there is room.
+  const away = (i: number) => {
+    const x = i % N, y = (i - x) / N;
+    return people.every((s) => Math.max(Math.abs(Math.floor(s.x) - x), Math.abs(Math.floor(s.y) - y)) > GIVER_GAP);
+  };
+  const awayOffRoad = (i: number) => offRoad(i) && away(i);
   // Authored objects.
   for (const o of spec.objects) {
     const d = g.byId.get(o.region);
@@ -57,7 +68,10 @@ export function placeSpawns(g: OpenGen, reach: Uint8Array): void {
     const site = o.at ? siteOf.get(o.at) : undefined;
     if (site?.interior) continue;
     const at = site ? (o.type === "garage" ? site.door : { x: site.x, y: site.y }) : { x: d.cx - 2, y: d.cy + 3 };
-    const p = o.type === "garage" ? near(at.x, at.y, 1) : near(at.x, at.y, site ? 1 : 0, offRoad) ?? near(at.x, at.y);
+    const p =
+      o.type === "garage"
+        ? near(at.x, at.y, 1, away) ?? near(at.x, at.y, 1)
+        : near(at.x, at.y, site ? 1 : 0, awayOffRoad) ?? near(at.x, at.y, site ? 1 : 0, offRoad) ?? near(at.x, at.y);
     if (!p) continue;
     const props = objectProps(o);
     b.spawn("object", o.id, p.x, p.y, props ? { props } : {});

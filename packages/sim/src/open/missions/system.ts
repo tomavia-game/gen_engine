@@ -11,7 +11,8 @@ import { missions, questDef, stageDef, stageOf } from "./data";
 import { failTexts, missionVehicle } from "./fails";
 import { signalObjective } from "./objectives";
 import { acceptOffer, declineOffer, offerMarkers, offerView, onDialogueEnded, onInteract, tickOffers } from "./offers";
-import { abandonMission, beginRecord, reloadStages, retryStage, tickStages } from "./stages";
+import { tickPark } from "./park";
+import { abandonMission, beginRecord, failStage, reloadStages, retryStage, tickStages } from "./stages";
 
 export const missionSystem: OpenSystem = {
   id: "missions",
@@ -43,6 +44,7 @@ export const missionSystem: OpenSystem = {
     if (g.d.state.mode !== "playing") return;
     tickOffers(g);
     tickStages(g);
+    tickPark(g);
   },
 
   ui(g: Game, cmd: UiCommand) {
@@ -97,6 +99,7 @@ export const missionSystem: OpenSystem = {
   },
 
   inject(g: Game, inj: Injection) {
+    if (inj.failQuest && stageOf(g, inj.failQuest) && g.d.state.mode === "playing") failStage(g, inj.failQuest, "The step was failed on purpose.");
     if (!inj.quests) return;
     for (const id in inj.quests) {
       const q = g.d.quests.find((x) => x.id === id);

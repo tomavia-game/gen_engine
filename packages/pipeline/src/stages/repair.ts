@@ -14,6 +14,8 @@ import { runVerify } from "../adapters/verify";
 import { PipelineError } from "../errors";
 import { bareRegionsFix, blocking, bossFix, classify, countFix, layoutFix, openFix, plainFix, regionFix, regionOf, seedFix, spineFix, trimFix, trimFixKeeping, verdict, weaponFix, type Fix } from "./fixes";
 import { refreshText } from "../text/stale";
+import { creatorChanges } from "./changes";
+import { dedupeShops, tidyAfterCut } from "./tidy";
 import { CODES, type IssueCode } from "@gen/verify";
 import { SKELETON_PARTS, encountersSchema, narrativeSchema, skeletonSchema, tablesSchema } from "../authoring/schemas";
 import { compile } from "../compile/compile";
@@ -173,6 +175,8 @@ export interface RepairResult {
   degraded: string[];
   compileRepairs: string[];
   ladder: Omit<Ladder, "codes"> & { codes: string[] };
+  /** What the build changed from the game as written, in plain words for the creator (stages/changes.ts). */
+  changes: string[];
 }
 
 /**
@@ -369,6 +373,11 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
       if (!final && !run.deadline.has(1)) continue;
       const r = step.fix.apply(cur);
       if (!r.changes.length) continue;
+      // What a cut leaves behind (a shop row twice, a side quest counting chests that went, an altar for nothing),
+      // and what the prompt asked for that the step took (stages/tidy.ts), settled before the step is played.
+      const tidy = tidyAfterCut(cur, r.spec);
+      r.spec = tidy.spec;
+      r.changes.push(...tidy.changes);
       // A step can leave static errors behind (a rule waiting for a cut boss phase or a cut choice): remove what they point at.
       const clean = await cleanStatic(run, r.spec);
       cur = clean.spec;
@@ -697,10 +706,15 @@ export function choiceFix(paths: string[]): Fix {
 
 function finishResult(run: Run, v: { spec: GameSpec; report: VerifyReport }, sections: Sections, rounds: number, degraded: string[], built: Built, ladder: Ladder, authored: GameSpec): RepairResult {
   const report = v.report;
+  // A shop row written twice sells nothing new (shops do not shape the world, so this is safe after the playtests).
+  for (const c of dedupeShops(v.spec)) ladder.fixes.push(`tidy: ${c}`);
   // Text written for the authored game must match the game that ships.
   const fresh = refreshText(v.spec, authored, { restructured: ladder.steps.includes("spine") || ladder.steps.includes("single") });
   const staleLines = fresh.rewrites.filter((r) => /: dropped |^text\.intro: /.test(r)).length;
   if (fresh.gone.length) run.notes.push(`text: ${fresh.gone.length} names of removed things (${fresh.gone.slice(0, 6).join(", ")}); ${staleLines} lines naming them rewritten`);
+  if (fresh.unkept.length) run.notes.push(`text: ${fresh.unkept.length} things the player cannot get any more (${fresh.unkept.slice(0, 6).join(", ")}) are no longer promised`);
+  const changes = creatorChanges(authored, v.spec);
+  if (changes.length) run.notes.push(...changes.map((c) => `changed: ${c}`));
   for (const r of fresh.rewrites) report.issues.push({ code: "text.rewrite", severity: "info", path: "", message: r, fixed: true });
   report.issues.push(...fresh.left);
   for (const i of report.issues) if (i.severity === "error" && i.code === "checklist.fail") i.severity = "warn";
@@ -712,7 +726,7 @@ function finishResult(run: Run, v: { spec: GameSpec; report: VerifyReport }, sec
   for (const f of ladder.fixes) report.issues.push({ code: "repair.code", severity: "info", path: "", message: f, fixed: true });
   if (built.renamed) report.issues.push({ code: "names.protected", severity: "info", path: "", message: `${built.renamed} protected names renamed`, fixed: true });
   void run;
-  return { spec: v.spec, report, sections, rounds, degraded, compileRepairs: built.repairs, ladder: { ...ladder, codes: [...ladder.codes].sort() } };
+  return { spec: v.spec, report, sections, rounds, degraded, compileRepairs: built.repairs, ladder: { ...ladder, codes: [...ladder.codes].sort() }, changes };
 }
 
 async function repairRound(run: Run, sections: Sections, spec: GameSpec, allErrors: Issue[]): Promise<Sections | null> {

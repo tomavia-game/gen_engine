@@ -30,6 +30,7 @@ import type { StageContext, VerifyStage } from "../pipeline";
 import { countWorld, type CountResult, type ReachCache, type Shortfall } from "./count";
 import { dyn, issue, planHints, timed, worldFor } from "./shared";
 import { runStatic } from "../static";
+import { sparseAreas } from "../ramp";
 
 /** A shortfall is fixed by lowering the count only when at least this share of the need exists at that point. */
 export const LOWER_MIN_SHARE = 0.5;
@@ -174,6 +175,12 @@ export function checkWorldCounts(spec: GameSpec, world: BuiltWorld, opts: { fix:
           `Lower the price to ${peak} or less, or give an enemy a ${cur} drop.`));
       }
     }));
+  }
+  // Combat regions that are nearly empty for their size (#19).
+  for (const sp of sparseAreas(spec, world)) {
+    issues.push(issue("world.sparse_region", `regions[${sp.region}]`,
+      `${tag}${sp.id} holds ${sp.enemies} ${sp.enemies === 1 ? "enemy" : "enemies"} in ${sp.size} ${sp.view === "side" ? "tiles of stage" : "walkable tiles"}; a region with an enemy mix should hold at least ${sp.need}.`,
+      `Add a combat_room, ambush or gauntlet beat to ${sp.id}, or make it smaller.`));
   }
   return { issues, counts, ms: { check: checkMs, count: countMs } };
 }

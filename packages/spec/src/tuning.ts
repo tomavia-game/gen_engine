@@ -115,6 +115,22 @@ export const difficultyHpMul = (d: number) => 0.8 + 0.12 * (clampD(d) - 1);
 export const difficultyDamageMul = (d: number) => 0.85 + 0.07 * (clampD(d) - 1);
 const clampD = (d: number) => Math.max(1, Math.min(10, d));
 
+/**
+ * Regional games (no `open`): the difficulty ramp between regions and the
+ * fewest enemies a combat region holds. Verify re-tiers a region that climbs
+ * more than `maxStep` above the hardest region before it on the way in, and
+ * the generator tops up open-field stages (top_overworld, side_linear) that
+ * hold fewer enemies than these floors.
+ */
+export const RAMP = {
+  /** Most a region's difficulty (1..10) may exceed the hardest region the player must cross to reach it. */
+  maxStep: 3,
+  /** Top view: fewest enemies (ambushes included) per 1,000 walkable tiles of a region with an enemy mix. */
+  topPer1000: 1,
+  /** Side view: at least one enemy per this many columns (rows, for a tall stage) of a region with an enemy mix. */
+  sideTilesPerEnemy: 60,
+} as const;
+
 /** Multiplier applied by the game's overall difficulty setting. */
 export const DIFFICULTY_SETTING = {
   relaxed: { enemyHp: 0.8, enemyDamage: 0.6, playerHp: 1.25 },
@@ -229,8 +245,16 @@ export const CLOCK = {
   day: 7,
   dusk: 18,
   night: 20,
-  /** Seconds of warning before night falls when nights are dangerous. */
+  /** Seconds of warning before night falls when nights are dangerous (the least; far from shelter it comes earlier). */
   duskWarning: 30,
+  /**
+   * Far from shelter the warning comes early enough to walk back: the straight line to the nearest
+   * shelter times `walkDetour` (roads and walls make the way longer), at walking speed, plus `homeSlack`
+   * seconds to spare; never more than `warnMax` seconds before night.
+   */
+  walkDetour: 1.4,
+  homeSlack: 20,
+  warnMax: 90,
   /** Real seconds a sleep takes, whatever the hours skipped. */
   sleepSeconds: 3,
   /** Max live night-only enemies by spec.open.clock.nights, indexed 0..5. */
@@ -332,6 +356,14 @@ export const AMBIENT = {
   ray: 4,
   honkAfter: 2,
   passAfter: 4,
+  /**
+   * A traffic car blocked this many seconds gives up waiting (a gridlock, a dead end, a car parked in a
+   * lane with oncoming traffic): off screen an ambient car is replaced, on screen it turns round, taking at
+   * most `turnMax` seconds before the stuck watch puts it back on a road. A car that gave up never counts
+   * toward the district's traffic cap.
+   */
+  giveUp: 8,
+  turnMax: 12,
   /** No new car within this distance of another vehicle. */
   carGap: 8,
   /** Pedestrians: walking and running speeds, health, seconds of fleeing, dodge speed and how soon an oncoming vehicle makes them dodge (seconds to impact). */
@@ -372,6 +404,14 @@ export const WANTED = {
   spawnEvery: 1.2,
   /** Law members walking a beat around the player at zero stars (they witness crimes). */
   patrols: 2,
+  /**
+   * The level rises at most one star per crime and per `riseGap` seconds, so every star between is
+   * visited and shows its rank before the next. Heat beyond the next star waits, and raises the level
+   * one more star per `riseGap` only while the law still sees the player; escaping clears it.
+   */
+  riseGap: 4,
+  /** Seconds between two pursuit cars joining a chase: they arrive one by one, each announced by its siren. */
+  carEvery: 4,
 } as const;
 
 /** Factions and reputation (S3). */
@@ -493,6 +533,12 @@ export const OPEN_FAIR = {
    * re-checking sim/src/open/core/view.test.ts and life.test.ts (docs/STATUS.md).
    */
   view: { foot: 28, drive: 66 },
+  /**
+   * Pursuers (WANTED) appear at least this much further out than `view`: the far corner of the overhead
+   * camera on a phone held sideways (31 tiles on foot, 76 driving, measured above). The chase and
+   * first-person cameras draw nothing beyond `view` at all (CAMERA.fadeBand).
+   */
+  hostileEdge: { foot: 4, drive: 10 },
   /** A vehicle ram is announced (headlights, horn, a telegraph line) at least this long before it accelerates at the player. */
   ramTell: 0.6,
   /** No hostile spawns within this many tiles of a safehouse, bed or home. */
@@ -514,8 +560,12 @@ export const CAMERA = {
   fov: { overhead: 38, chase: 55, first: 72 },
   /** Eye height above the ground in tiles (first person), and the same in a vehicle seat. */
   eye: { foot: 1.05, drive: 0.95 },
-  /** Chase camera: distance behind and height above the player, on foot and driving. */
-  chase: { back: 4.2, up: 2.1, backDrive: 7.5, upDrive: 3.2 },
+  /**
+   * Chase camera: distance behind and height above the player, on foot and driving. On foot
+   * the hero stays a small figure low in the frame (under a fifth of the view's height,
+   * render3d/open/rig.test.ts), so the street ahead reads (#29).
+   */
+  chase: { back: 6.2, up: 2.8, backDrive: 7.5, upDrive: 3.2 },
   /** Pitch limits in degrees (negative looks down). */
   pitch: { min: -70, max: 70, chaseMin: -35, chaseMax: 40 },
   /** Radians per pixel of mouse movement (and of a touch drag), and per second of full stick or key deflection. */
@@ -680,6 +730,8 @@ export const STORY = {
   /** Tail objective: the target starts moving when the player comes this close (tiles; the drive value when it drives). */
   tailStart: 24,
   tailStartDrive: 40,
+  /** Tail objective by car: a car behind the target counts as on its tail only while it moves the target's way faster than this (tiles a second). */
+  tailFollow: 1,
 } as const;
 
 /** V1 survival depth (sim). */

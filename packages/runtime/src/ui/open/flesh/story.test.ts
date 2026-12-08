@@ -6,6 +6,7 @@ import type { OpenView, SimState, UiCommand } from "@gen/spec";
 import { HudContext, type HudCtx } from "../../context";
 import { Notices } from "../../notices";
 import { StoryCall, StoryHud, StoryStealth, noticeLabel, tailLabel } from "./StoryHud";
+import { handleOpenEvents } from "../status";
 
 const spec = OPEN_FIXTURES.open_saltmarrow!;
 
@@ -33,10 +34,14 @@ describe("story HUD", () => {
     expect(render(hud({ call: { from: "rook_tamsin", name: "Rook Tamsin", text: "Meet me.", t: 3 } }), true)).toBe("");
   });
 
-  it("shows the act banner while it counts down, and a small chip on the map or pause screen", () => {
+  it("shows the act banner while its card has its turn, and a small chip on the map or pause screen", () => {
     const act = { n: 2, of: 3, title: "The Tower", intro: "Take the fight to the Syndicate.", banner: 4 };
-    const html = render(hud({ act }));
-    expect(html).toContain("Act 2 of 3");
+    const c = hud({ act });
+    // #29: the act event becomes a card in the notice queue (ui/open/status.ts).
+    handleOpenEvents(c.notices, [{ t: "act", n: 2, title: act.title, text: act.intro }], spec, 0);
+    const html = render(c);
+    expect(html).toContain("gx-ow-actbanner");
+    expect(html).toContain("Act 2 of");
     expect(html).toContain("The Tower");
     expect(html).toContain("Take the fight to the Syndicate.");
     expect(render(hud({ act: { ...act, banner: 0 } }))).toBe("");

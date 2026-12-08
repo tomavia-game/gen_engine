@@ -351,35 +351,6 @@
   cursor: pointer;
 }
 
-/* -------------------------------------------------------------- end card */
-
-.endCard {
-  position: absolute;
-  inset: 0;
-  z-index: 15;
-  display: grid;
-  place-items: center;
-  padding: 24px;
-  background: rgba(8, 13, 25, 0.55);
-  animation: fade-in 0.4s both;
-}
-.endInner {
-  display: grid;
-  gap: 12px;
-  max-width: 420px;
-  padding: 32px;
-  text-align: center;
-  justify-items: center;
-}
-.endInner h2 {
-  font-size: 2rem;
-}
-.endActions {
-  display: flex;
-  gap: 10px;
-  margin-top: 6px;
-}
-
 /* ----------------------------------------------------------------- dialog */
 
 .dialog {

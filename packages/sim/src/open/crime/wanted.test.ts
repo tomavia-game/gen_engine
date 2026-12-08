@@ -41,8 +41,59 @@ describe("heat and stars", () => {
     reportCrime(g, "theft", g.player.x, g.player.y);
     expect(crime(g).heat).toBeCloseTo(WANTED.heat.theft * WANTED.heatMul[4]!, 5);
     for (let i = 0; i < 6; i++) reportCrime(g, "law", g.player.x, g.player.y);
+    // One star at a time: the second comes WANTED.riseGap later (the officer still sees the player).
+    expect(crime(g).stars).toBe(1);
+    // (Play time stands still in the hit-stop of the officer's blows: allow a second more.)
+    run(g, Math.round(WANTED.riseGap * 60) + 60);
+    expect(crime(g).stars).toBe(2);
+    run(g, Math.round(WANTED.riseGap * 60) * 2);
     expect(crime(g).stars).toBe(2);
     expect(g.state.open!.wanted!.max).toBe(2);
+  });
+
+  it("never skips a star: two crimes within a second raise the level by one star at most", () => {
+    const g = city((s) => {
+      s.open!.wanted.heat = 5;
+    });
+    onRoad(g, 60.5);
+    g.inject({ godMode: true });
+    put(g, "watch_officer", 66.5);
+    run(g, 2);
+    g.inject({ wanted: 2 });
+    run(g, Math.round(WANTED.riseGap * 60) + 10);
+    // Knock out an officer and take a car in view: far more heat than one star's worth.
+    reportCrime(g, "law", g.player.x, g.player.y);
+    run(g, 30);
+    reportCrime(g, "theft", g.player.x, g.player.y);
+    reportCrime(g, "assault", g.player.x, g.player.y);
+    run(g, 30);
+    expect(crime(g).heat).toBeGreaterThan(4);
+    expect(crime(g).stars).toBe(3);
+    // While the law still sees the player the rest comes a star at a time, each one shown.
+    const levels: number[] = [];
+    for (let t = 0; t < 60 * WANTED.riseGap * 3; t++) {
+      for (const e of run(g, 1)) if (e.t === "wanted") levels.push(e.level);
+    }
+    expect(levels).toEqual([4, 5]);
+  });
+
+  it("heat beyond the next star waits while the law cannot see the player, and escaping clears it", () => {
+    const g = city((s) => {
+      s.open!.wanted.heat = 5;
+    });
+    onRoad(g, 60.5);
+    const cop = put(g, "watch_officer", 66.5);
+    run(g, 2);
+    reportCrime(g, "law", g.player.x, g.player.y);
+    reportCrime(g, "law", g.player.x, g.player.y);
+    expect(crime(g).stars).toBe(1);
+    g.remove(cop);
+    run(g, Math.round(WANTED.riseGap * 60) * 2);
+    expect(crime(g).stars).toBe(1);
+    onRoad(g, 60.5 + WANTED.searchRadius[1]! + 5);
+    run(g, Math.round(WANTED.escape[1]! * 60) + 5);
+    expect(crime(g).stars).toBe(0);
+    expect(crime(g).heat).toBeLessThan(1);
   });
 
   it("nobody sees it: no heat (the law member is beyond WANTED.sight)", () => {

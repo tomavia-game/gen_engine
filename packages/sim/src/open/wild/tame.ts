@@ -5,7 +5,8 @@
  * - a pet follows the player, jumps back beside them when left behind, and bites hostile
  *   enemies near the player (Creature.bite, flag Ally; the player never hits it);
  * - a steed becomes the player's mount: its `vehicle` (kind mount), owned, parked where
- *   it stood;
+ *   it stood. A mount the player leaves behind (out of range, so stored) goes back home
+ *   (`open.home`), and the toast says so: a tamed mount is never lost where it was tamed;
  * - a herd animal stays near where it was tamed and gives its `gives` item once a day.
  * Pets and herd animals are kept (WildData.tame), at most CREATURES.tameMax, and come back
  * as entities near the player (pets) or where they were left (herd) whenever the player is
@@ -18,7 +19,10 @@ import type { Game } from "../../game";
 import { definite } from "../../guide/words";
 import { giveItem, takeItem } from "../../logic/items";
 import { core, reach, walkable } from "../core";
-import { spawnVehicle } from "../vehicles/api";
+import { freeBox, placePoint, spawnVehicle } from "../vehicles/api";
+import { vdata } from "../vehicles/data";
+import { adopt } from "../vehicles/dyn";
+import { vehicleStats } from "../vehicles/stats";
 import { creatureDef, indexCreatures, say, wd, type TameRecord } from "./data";
 import { graze, makeCreature, markTame, steer } from "./creatures";
 
@@ -77,8 +81,11 @@ export function tameIt(g: Game, e: Entity, c: Creature): void {
   if (c.kind === "steed") {
     const v = c.vehicle ? spawnVehicle(g, c.vehicle, e.x, e.y, { keep: true, owned: true, dir: e.dir }) : null;
     g.remove(e);
-    if (v) g.emit({ t: "toast", text: `${capitalize(definite(c.name))} is yours to ride. Get on with {interact}.` });
-    else g.warnOnce(`steed:${c.id}`, `steed ${c.id} has no vehicle "${c.vehicle}"`);
+    if (v) {
+      adopt(g, v, { key: `${STEED_KEY}${c.id}` });
+      const home = homeName(g);
+      g.emit({ t: "toast", text: `${capitalize(definite(c.name))} is yours to ride. Get on with {interact}.${home ? ` If you leave it, it goes back to ${home}.` : ""}` });
+    } else g.warnOnce(`steed:${c.id}`, `steed ${c.id} has no vehicle "${c.vehicle}"`);
   } else {
     const rec: TameRecord = { uid: `tame:${++d.tameN}`, ref: c.id, x: e.x, y: e.y, hx: e.x, hy: e.y, gave: 0 };
     d.tame.push(rec);
@@ -95,6 +102,42 @@ export function tameIt(g: Game, e: Entity, c: Creature): void {
   }
   g.emit({ t: "tame", creature: c.id, name: c.name });
   g.signal("tamed", c.id, 1);
+}
+
+/* -------------------------------------------------------------- steeds */
+
+/** The dynamic-vehicle key of a tamed steed's mount ("steed:<creature id>"). */
+export const STEED_KEY = "steed:";
+/** A stabled mount within this many tiles of home stays where it is. */
+const STABLE_NEAR = 6;
+
+function homeName(g: Game): string {
+  const id = g.spec.open?.home ?? "";
+  for (const r of g.spec.regions) for (const l of r.landmarks) if (l.id === id) return l.name;
+  return "";
+}
+
+/**
+ * World hook: a tamed mount the player left behind goes home. Its record is stored (not live)
+ * once the player is out of range; then it is parked on a free spot beside `open.home`, where
+ * it comes back into the world when the player does. Nothing moves while the player can see it.
+ */
+export function stableSteeds(g: Game): void {
+  const home = g.spec.open?.home;
+  if (!home) return;
+  const d = vdata(g);
+  let pt: { area: string; x: number; y: number } | null | undefined;
+  for (const rec of d.dyn) {
+    if (rec.live || !rec.key.startsWith(STEED_KEY)) continue;
+    pt ??= placePoint(g, home);
+    // Moved only while the player is in the open world, where a free spot by home can be found.
+    if (!pt || g.area.id !== pt.area) return;
+    if (rec.area !== pt.area || (rec.x - pt.x) ** 2 + (rec.y - pt.y) ** 2 <= STABLE_NEAR ** 2) continue;
+    const st = vehicleStats(g.spec, rec.ref);
+    const spot = st ? freeBox(g, g.area, st, pt.x, pt.y, 12) : null;
+    rec.x = spot?.x ?? pt.x;
+    rec.y = spot?.y ?? pt.y;
+  }
 }
 
 /* ------------------------------------------------------------ tame life */

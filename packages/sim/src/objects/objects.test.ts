@@ -5,6 +5,7 @@ import type { Game } from "../game";
 import { hurtPlayer } from "../combat/damage";
 import { GATE_IMPLS, gateOpen } from "../logic/gates";
 import { giveItem } from "../logic/items";
+import { loadArea } from "../area";
 import { asciiWorld, run, until } from "../testing";
 import { bareSpec, game, world } from "../test-utils";
 
@@ -85,6 +86,59 @@ describe("object types", () => {
     expect(b.obj!.cx).toBeGreaterThanOrEqual(9);
     expect(g.grid.at(b.obj!.cx, 3)).toBe(Tile.Solid);
     expect(g.grid.at(8, 3)).toBe(Tile.Empty);
+  });
+
+  it("brushing a push block does not move it: a push is a held step", () => {
+    const g = topWith([obj("b", "push_block", 6.5, 3.5)]);
+    until(g, () => g.player.x + g.player.w / 2 > 5.95, 200, { moveX: 1 });
+    run(g, 12, { moveX: 1 });
+    run(g, 30);
+    expect(find(g, "push_block").obj!.cx).toBe(6);
+  });
+
+  it("a push block shoved where it can never reach a plate slides back to its start once the player steps away (#2)", () => {
+    const g = topWith([obj("pl", "pressure_plate", 12.5, 1.5, { flag: "plate" }), obj("b", "push_block", 25.5, 3.5)]);
+    // Push it against the east wall: nothing can stand east of it, so it can never come back west.
+    until(g, () => find(g, "push_block").obj!.cx === 28, 1200, { moveX: 1 });
+    run(g, 20);
+    const b = find(g, "push_block");
+    expect(b.obj!.stuck).toBe(true);
+    expect(g.grid.at(28, 3)).toBe(Tile.Solid);
+    const ev = run(g, 90, { moveX: -1 });
+    expect(b.obj!.cx).toBe(25);
+    expect(b.obj!.cy).toBe(3);
+    expect(g.grid.at(28, 3)).toBe(Tile.Empty);
+    expect(g.grid.at(25, 3)).toBe(Tile.Solid);
+    expect(ev.some((e) => e.t === "toast" && /slid back/.test(e.text))).toBe(true);
+  });
+
+  it("a block that can still reach a plate stays where it was pushed", () => {
+    const g = topWith([obj("pl", "pressure_plate", 12.5, 1.5, { flag: "plate" }), obj("b", "push_block", 8.5, 3.5)]);
+    until(g, () => find(g, "push_block").obj!.cx === 10, 600, { moveX: 1 });
+    run(g, 90, { moveX: -1 });
+    const b = find(g, "push_block");
+    expect(b.obj!.stuck).toBe(false);
+    expect(b.obj!.cx).toBe(10);
+  });
+
+  it("on re-entering the area a block left off a plate is back at its start; one on a plate stays", () => {
+    const g = topWith([obj("pl", "pressure_plate", 10.5, 3.5, { flag: "plate" }), obj("b", "push_block", 7.5, 3.5)]);
+    until(g, () => find(g, "push_block").obj!.cx === 8, 600, { moveX: 1 });
+    run(g, 20);
+    loadArea(g, g.area.id, "", { x: 2.5, y: 1.5 });
+    run(g, 2);
+    expect(find(g, "push_block").obj!.cx).toBe(7);
+    expect(g.grid.at(7, 3)).toBe(Tile.Solid);
+    expect(g.grid.at(8, 3)).toBe(Tile.Empty);
+    // Now push it onto the plate and come back: it stays there, holding the plate down.
+    until(g, () => g.player.y > 3.4, 200, { moveY: 1 });
+    until(g, () => find(g, "push_block").obj!.cx === 10, 1200, { moveX: 1 });
+    run(g, 20);
+    expect(g.state.flags.plate).toBe(true);
+    loadArea(g, g.area.id, "", { x: 2.5, y: 1.5 });
+    run(g, 2);
+    expect(find(g, "push_block").obj!.cx).toBe(10);
+    expect(g.state.flags.plate).toBe(true);
   });
 
   it("breakable breaks when hit and drops its item", () => {

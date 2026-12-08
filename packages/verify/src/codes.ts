@@ -47,6 +47,7 @@ export const CODES = {
   "progress.search_truncated": { severity: "info", desc: "The state search hit its cap; results are partial." },
   "progress.teach_order": { severity: "warn", desc: "A teach beat comes before the player can have the ability." },
   "progress.difficulty_curve": { severity: "warn", desc: "Difficulty drops sharply along the critical path." },
+  "progress.difficulty_step": { severity: "warn", desc: "A region was more than RAMP.maxStep harder than the hardest region before it on the way in; its difficulty was lowered to that step (fixed)." },
   "item.unobtainable": { severity: "warn", desc: "An item that nothing gives the player." },
   "item.key_unused": { severity: "warn", desc: "A key that no gate uses." },
   "win.unreachable": { severity: "error", desc: "The win condition can never be met." },
@@ -55,6 +56,7 @@ export const CODES = {
   "win.survive_time": { severity: "error", desc: "A survive win with a time that is not sensible." },
   "lose.time_limit": { severity: "error", desc: "The time limit conflicts with the win condition or game length." },
   "lose.permadeath_long": { severity: "warn", desc: "Permadeath in a long game." },
+  "fair.wave_outrange": { severity: "warn", desc: "Wave 1 fields a ranged enemy that attacks from beyond the starting weapon's reach." },
 
   /* quests */
   "quest.never_started": { severity: "error", desc: "A non-auto quest that nothing starts." },
@@ -67,6 +69,8 @@ export const CODES = {
   "quest.clear_no_enemies": { severity: "error", desc: "A clear objective names a region with no enemies." },
   "quest.choice_flag_unset": { severity: "error", desc: "A choice objective names a flag no dialogue choice sets." },
   "quest.survive_time": { severity: "warn", desc: "A survive objective with a time that is not sensible." },
+  "quest.survive_waves": { severity: "warn", desc: "Survive stages ask for more waves than the game's regions run." },
+  "quest.defend_unthreatened": { severity: "error", desc: "A defend stage whose target nothing can attack, so it cannot be lost." },
   "quest.stage_unreachable": { severity: "error", desc: "A quest stage can never be completed." },
 
   /* dialogue */
@@ -114,7 +118,12 @@ export const CODES = {
   "text.region_intro": { severity: "warn", desc: "A region banner does not start with the region's name." },
   "text.wordy": { severity: "warn", desc: "Text read during play is over its soft length limit." },
   "text.small_talk": { severity: "warn", desc: "A bark or bystander line gives an instruction; small talk is never where a step is told." },
+  "text.wave_count": { severity: "warn", desc: "Text states a number of waves (or a wave's number) the game does not have." },
   "text.stale_name": { severity: "error", desc: "Text names a region, boss, NPC, item or landmark the game no longer has (repair removed or renamed it)." },
+  "text.promise_unkept": { severity: "warn", desc: "Text promises an ability, key, quest item or upgrade the player can never get." },
+  "text.condition_unkept": { severity: "warn", desc: "Mission text sets a condition (stay unseen, a time limit, fishing) its stage does not keep." },
+  "text.stray_item": { severity: "warn", desc: "A mission's description or stage line names a tool or other thing to get that none of its stages asks for." },
+  "open.craft_repeated": { severity: "warn", desc: "Two story missions ask the player to make the same one-off tool, weapon, armour or station." },
 
   /* playtests (dynamic) */
   /* item counts: spec-level and in the built world */
@@ -123,6 +132,7 @@ export const CODES = {
   "world.count_fragile": { severity: "warn", desc: "A count is met only if the player holds a delivery back or picks one particular dialogue choice." },
   "world.count_lowered": { severity: "warn", desc: "A count was a little above what the built world provides and was lowered to match (fixed)." },
   "world.shop_unaffordable": { severity: "warn", desc: "A shop price is above all the finite currency the player can ever hold." },
+  "world.sparse_region": { severity: "warn", desc: "A region with an enemy mix holds fewer enemies than the floor for its size (RAMP): it plays as an empty walk." },
   "world.check": { severity: "warn", desc: "The world generator's own reachability check flagged a spawn, anchor or exit." },
   "playtest.softlock": { severity: "error", desc: "The bot made no progress for a long time; the location and objective are named." },
   "playtest.unreachable": { severity: "error", desc: "A place the route needs cannot be reached with real jumps and the abilities held." },
@@ -132,6 +142,9 @@ export const CODES = {
   "playtest.bot_error": { severity: "error", desc: "The bot or the simulation threw during a playtest." },
   "playtest.region_hard": { severity: "warn", desc: "A region costs a mid-skill player deaths or more health than is sensible." },
   "playtest.region_trivial": { severity: "info", desc: "A region with enemies costs a mid-skill player almost nothing." },
+  "playtest.shop_unaffordable": { severity: "warn", desc: "A shop's cheapest item costs more than the mid-skill bot held before the first boss fight after reaching the shop (the price is lowered to what it held when it held any: fixed)." },
+  "playtest.push_stuck": { severity: "error", desc: "Careless seeded pushes left a push block where it can never reach a pressure plate, and it did not return to its start." },
+  "playtest.permadeath_harsh": { severity: "warn", desc: "Permadeath where the mid-skill bot fell or came close to falling." },
   "inject.boss_phase": { severity: "error", desc: "Starting a boss fight at a phase, the fight could not be won or the phases did not advance." },
   "inject.gate_open": { severity: "error", desc: "With its requirement held, a gate did not let the player through." },
   "inject.gate_leaks": { severity: "error", desc: "Without its requirement, a gate let the player through." },
@@ -169,6 +182,8 @@ export const CODES = {
   "open.tool_uncraftable": { severity: "error", desc: "A tool gate's tier is not reached by the tool ladder: no tool of that kind and tier can be made from what lower tiers mine." },
   "open.supply_short": { severity: "warn", desc: "Estimated natural supply of an item (abundance x free tiles x density) is below three times what recipes and objectives need." },
   "open.unaffordable": { severity: "error", desc: "A purchase the main chain needs costs more than the story rewards before it pay." },
+  "open.ammo_split": { severity: "error", desc: "Two ammo items name the same gun; the gun loads only one, so the other never loads it." },
+  "open.ammo_unsourced": { severity: "error", desc: "A gun the player can get loads ammo that nothing gives, or that only missions after the one handing out the gun give." },
   "open.plan_unsourced": { severity: "error", desc: "A mission start the plan injects holds a flag or gate key that nothing a player does before it provides." },
   "wild.ref": { severity: "error", desc: "V1 survival depth: a creature, seed, crop or tame objective names something that does not exist or does not fit (a steed without a mount, a seed of a non-crop block)." },
   "wild.food": { severity: "error", desc: "V1 survival depth: hunger is on with no obtainable food, or an animal a tame objective needs is tamed with food nothing gives." },
@@ -185,6 +200,7 @@ export const CODES = {
   "open.drop_tool": { severity: "error", desc: "A natural block drops a tool or weapon, which skips the crafting ladder and its tool gates." },
   "open.count_unmet": { severity: "error", desc: "A collect, deliver or gather count is more than the world can ever supply." },
   "open.choice_unset": { severity: "error", desc: "A choice objective's flag is set by no dialogue choice, so the player is never asked." },
+  "open.gate_promise": { severity: "warn", desc: "A mission description or act intro says a district opens, but no gated connection seals it (open/openings.ts)." },
   "text.limit": { severity: "error", desc: "Text breaks one of the four content limits (CONTENT_LIMITS)." },
   /* Story (M1, docs/FLESHOUT.md; open/story.ts) */
   "open.story_act": { severity: "error", desc: "A mission's act is outside open.story.acts, an act has no story mission, or the finale or a story mission sits outside the act order." },

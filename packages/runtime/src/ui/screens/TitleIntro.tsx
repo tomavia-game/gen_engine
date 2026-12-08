@@ -1,11 +1,11 @@
 /** Title card and the opening lines. */
-import { useEffect, useRef, useState, type ReactElement } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactElement } from "react";
 import { useHud } from "../context";
 import { resolveAssetId, resolveSlot } from "../assets";
 import { useNavHandler } from "../nav";
 import { ConfirmPrompt, Glyph } from "../Glyph";
 import { TitleArt } from "./TitleArt";
-import { goalText } from "../objectives";
+import { goalText, introLines } from "../objectives";
 import { UI_ATTR } from "../../input/dom";
 
 export function TitleBackdrop({ dim }: { dim?: boolean }): ReactElement {
@@ -18,6 +18,9 @@ export function TitleBackdrop({ dim }: { dim?: boolean }): ReactElement {
   }
   return <TitleArt spec={spec} className="gx-title-art" />;
 }
+
+/** Said on the title screen of a game with permadeath. */
+export const PERMADEATH_NOTE = "One life: if you fall, the run ends and starts over from the beginning.";
 
 export function TitleScreen({ active }: { active: boolean }): ReactElement {
   const { spec, send, sound } = useHud();
@@ -45,6 +48,8 @@ export function TitleScreen({ active }: { active: boolean }): ReactElement {
         ) : null}
         {/* The synopsis is the goal's fallback; show it only when it is not already standing in for it. */}
         {spec.meta.synopsis && goal !== spec.meta.synopsis.trim() ? <p className="gx-title-syn">{spec.meta.synopsis}</p> : null}
+        {/* Permadeath is the creator's choice; the player hears it before starting. */}
+        {spec.lose.death === "permadeath" ? <p className="gx-title-syn" data-gx-permadeath="">{PERMADEATH_NOTE}</p> : null}
         <button type="button" className="gx-prompt" data-gx-autofocus onClick={(e) => { e.stopPropagation(); start(); }}>
           <span><ConfirmPrompt text="to begin" /></span>
         </button>
@@ -55,7 +60,7 @@ export function TitleScreen({ active }: { active: boolean }): ReactElement {
 
 export function IntroScreen({ active }: { active: boolean }): ReactElement {
   const { spec, send, sound } = useHud();
-  const lines = spec.text.intro;
+  const lines = useMemo(() => introLines(spec), [spec]);
   const [i, setI] = useState(0);
   const done = useRef(false);
   const finish = () => {

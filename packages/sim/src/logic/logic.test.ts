@@ -104,9 +104,12 @@ describe("rules: triggers", () => {
     const live = () => (g.state.entities as Entity[]).filter((e) => e.kind === "enemy" && e.alive);
     expect(live().map((e) => e.ref).sort()).toEqual(["marsh_slime", "marsh_slime"]);
     expect(live().some((e) => Math.abs(e.x - 24.5) < 3 && Math.abs(e.y - 3.5) < 3)).toBe(true);
+    // The view names the wave's living enemies, so the HUD can mark the last few (#30).
+    expect([...(g.state.wave?.ids ?? [])].sort()).toEqual(live().map((e) => e.id).sort());
     for (const e of live()) kill(g, e, g.player.id);
     run(g, 240);
     expect(live().map((e) => e.ref)).toEqual(["ink_moth"]);
+    expect(g.state.wave?.ids).toEqual(live().map((e) => e.id));
   });
 
   it("enter_region, enter_landmark, boss_phase, boss_defeated and wave_cleared fire", () => {

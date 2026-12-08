@@ -248,7 +248,7 @@ export class Combat {
     return sim.solidAt(x + 0.3, y) || sim.solidAt(x - 0.3, y) || sim.solidAt(x, y + 0.25) || sim.solidAt(x, y - 0.25);
   }
 
-  update(_routeTo: { x: number; y: number } | null, opts: { boss?: string; huntRefs?: string[]; holdGround?: boolean; engageR?: number; within?: { x: number; y: number; w: number; h: number } } = {}): CombatOut {
+  update(_routeTo: { x: number; y: number } | null, opts: { boss?: string; huntRefs?: string[]; provoke?: boolean; holdGround?: boolean; engageR?: number; within?: { x: number; y: number; w: number; h: number } } = {}): CombatOut {
     const bot = this.bot;
     const sk = bot.skill;
     const st = bot.sim.state;
@@ -307,7 +307,7 @@ export class Combat {
     for (const e of st.entities) {
       // Shield pylons are raised by the boss (they have no spec entry); a spec's own pylon is scenery or a defend target.
       const pylon = e.kind === "object" && e.variant === "pylon" && e.hp > 0 && bossShielded && !bot.spec.objects.some((o) => o.id === e.ref);
-      if (!pylon && ((e.kind !== "enemy" && e.kind !== "boss") || e.hp <= 0 || e.anim === "dead" || (e.flags & Flag.Hidden) || !(e.flags & Flag.Hostile))) continue;
+      if (!pylon && ((e.kind !== "enemy" && e.kind !== "boss") || e.hp <= 0 || e.anim === "dead" || (e.flags & Flag.Hidden) || !(e.flags & Flag.Hostile || (opts.provoke && e.flags & Flag.Neutral && opts.huntRefs?.includes(e.ref))))) continue;
       if (e.kind === "enemy" && (this.ignored.get(e.id) ?? -1) > t && !opts.huntRefs?.includes(e.ref)) continue;
       // Sealed in a room: only its own foes matter (and can be reached).
       const w = opts.within;

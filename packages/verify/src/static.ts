@@ -12,13 +12,16 @@ import { checkRefs, fixRefs } from "./refs";
 import { checkStructure, fixStructure } from "./structure";
 import { checkDialogue, fixDialogue } from "./dialogue";
 import { checkFairness, fixBossPhases } from "./fairness";
+import { checkWaves, fixWaveText } from "./waves";
 import { checkQuests } from "./quests";
 import { checkRules } from "./rules";
 import { checkPlainTextRules, checkTextRules } from "./text";
+import { checkPromises } from "./promises";
 import { checkProgress } from "./progress";
 import { checkWinLose } from "./winlose";
 import { evaluateChecklist } from "./checklist";
 import { checkContentLimits, checkOpen, checkOpenProgress } from "./open";
+import { fixDifficultySteps } from "./ramp";
 
 export interface Pass {
   name: string;
@@ -32,6 +35,8 @@ export const FIX_PASSES: Pass[] = [
   { name: "structure", run: fixStructure },
   { name: "dialogue", run: fixDialogue },
   { name: "bosses", run: fixBossPhases },
+  { name: "ramp", run: fixDifficultySteps },
+  { name: "wave_text", run: fixWaveText },
   { name: "cleanup", run: cleanupEmpty },
 ];
 
@@ -43,6 +48,7 @@ export const CHECK_PASSES: Pass[] = [
   { name: "limits", run: checkContentLimits },
   { name: "dialogue", run: checkDialogue },
   { name: "quests", run: checkQuests },
+  { name: "waves", run: checkWaves },
   { name: "rules", run: checkRules },
   { name: "open", run: checkOpen },
   { name: "fairness", run: checkFairness },
@@ -50,6 +56,7 @@ export const CHECK_PASSES: Pass[] = [
   { name: "progress", run: checkProgress },
   { name: "open_progress", run: checkOpenProgress },
   { name: "checklist", run: checklistIssues },
+  { name: "promises", run: checkPromises },
   // Last, so its warnings on stage text never stand in for a progress finding on the same stage.
   { name: "plain_text", run: checkPlainTextRules },
 ];

@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
 import { CAMERA, CAMERA_MODES, type CameraMode } from "@gen/spec";
-import { CameraRig, boom, chasePose, firstPose, forward, lookHeading, pitchLimits } from "./rig";
+import { CameraRig, REST_PITCH, boom, chasePose, firstPose, forward, lookHeading, pitchLimits } from "./rig";
 import { yawFor } from "./orbitCam";
 import { lookHeading as inputLookHeading } from "../../input/camera";
 import { projectPoint } from "../project";
@@ -42,6 +42,26 @@ describe("rig math", () => {
     const d = chasePose({ x: 10, y: 10, h: 0, yaw, pitch: 0, driving: true, speed: 20 });
     expect(10 - d.pos[0]).toBeGreaterThan(CAMERA.chase.backDrive);
     expect(d.pivot[2]).toBeCloseTo(10, 6);
+  });
+
+  it("on foot the chase camera keeps the hero a small figure (#29)", () => {
+    // The hero's card is about 1.2 tiles tall (measured in the shell's screenshots).
+    const HERO = 1.2;
+    for (const yaw of [0, 1.1, 2.6, 4.4]) {
+      const p = chasePose({ x: 20, y: 20, h: 0, yaw, pitch: REST_PITCH.chase, driving: false, speed: 0 });
+      const cam = new THREE.PerspectiveCamera(CAMERA.fov.chase, 16 / 9, 0.1, 500);
+      cam.position.set(...p.pos);
+      cam.lookAt(...p.at);
+      cam.updateMatrixWorld();
+      const top = new THREE.Vector3(20, HERO, 20).project(cam);
+      const foot = new THREE.Vector3(20, 0, 20).project(cam);
+      const share = (top.y - foot.y) / 2;
+      expect(share).toBeGreaterThan(0.08);
+      expect(share).toBeLessThan(0.2);
+      // Low in the frame: the street ahead fills the top.
+      expect(top.y).toBeLessThan(0.1);
+      expect(foot.y).toBeGreaterThan(-1);
+    }
   });
 
   it("the boom stops short of a wall and is free in the open", () => {

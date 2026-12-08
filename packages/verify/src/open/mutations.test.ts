@@ -45,6 +45,20 @@ const cases: Case[] = [
     mutate: (s) => { delete s.open!.explore; quest(s, "m1_wheels").stages[0]!.objective = { type: "discover", ref: "secret", n: 2, to: "" } as never; },
     want: [{ code: "open.explore_discover", path: "quests[0].stages[0].objective.ref" }],
   },
+  /* ------------------------------------------------- text the final missions keep (promises.ts) */
+  {
+    name: "a mission that says to stay unseen with nothing failing when seen", fixture: S,
+    mutate: (s) => { quest(s, "m3c_file").stages[1]!.fail = []; },
+    want: [{ code: "text.condition_unkept", severity: "warn", message: /nothing fails when the player is seen/ }],
+  },
+  {
+    name: "a mission text that names a tool its stages no longer ask for, and a tool made twice", fixture: V,
+    mutate: (s) => { quest(s, "q1_first_light").stages[4]!.objective.ref = "stone_pick"; },
+    want: [
+      { code: "text.stray_item", path: "quests[0].stages[4].text", severity: "warn", message: /the stage does not ask for/ },
+      { code: "open.craft_repeated", severity: "warn", message: /make Stone Pick again/ },
+    ],
+  },
   /* ------------------------------------------------------------ settings */
   {
     name: "districts without open settings", fixture: V,
@@ -232,6 +246,19 @@ const cases: Case[] = [
     want: [{ code: "open.plan_unsourced", message: /flag tower_open/ }],
   },
 
+  /* ---------------------------------------------------- arsenal (open/arsenal.ts) */
+  {
+    name: "the pistol loads one ammo item while the armory sells another", fixture: S,
+    mutate: (s) => {
+      s.items.push({ id: "darts", name: "Darts", kind: "ammo", look: { tags: "darts" }, desc: "", ref: "pistol", n: 2 });
+      s.weapons.find((w) => w.id === "pistol")!.ammo = "darts";
+    },
+    want: [
+      { code: "open.ammo_split", message: /Pistol Rounds \(pistol_ammo\) is ammo for Pistol, but Pistol loads Darts/ },
+      { code: "open.ammo_unsourced", path: /^weapons\[\d+\]\.ammo$/, message: /nothing gives its ammo darts/ },
+    ],
+  },
+
   /* ---------------------------------------------------- economy and wanted */
   {
     name: "the crate is sold for more than the story pays", fixture: S,
@@ -253,6 +280,16 @@ const cases: Case[] = [
       { code: "open.wanted_ranks", path: "open.wanted.faction" },
       { code: "open.stage_invalid", path: "quests[1].stages[1].objective", message: /no wanted system/ },
     ],
+  },
+
+  /* ------------------------------------------------- promised openings (#22) */
+  {
+    name: "a mission says a district opens but no gate seals it", fixture: S,
+    mutate: (s) => {
+      delete region(s, "harbor_row").connections.find((c) => c.to === "cinder_yards")!.gate;
+      quest(s, "m4_witness").desc = "Walk Ines to Gull Hall in Harbor Row. She is safe, and the gate to the Cinder Yards opens.";
+    },
+    want: [{ code: "open.gate_promise", path: /^quests\[\d+\]\.desc$/, severity: "warn", message: /Cinder Yards opens/ }],
   },
 
   /* ------------------------------------------------- consistency (K1 clarity) */

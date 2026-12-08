@@ -163,6 +163,19 @@ function post(e: Entity): { x: number; y: number } {
   return { x: e.ai.owHx as number, y: e.ai.owHy as number };
 }
 
+/**
+ * Whether law pursuers who see the player walk up to arrest them instead of attacking (the city
+ * system registers its rule: on foot, at the low stars that arrest, not fighting back). Without
+ * an arrest to make, the law fights.
+ */
+let arrestFirstRule: ((g: Game) => boolean) | null = null;
+export function registerArrestFirst(fn: ((g: Game) => boolean) | null): void {
+  arrestFirstRule = fn;
+}
+
+/** An arresting officer stops this close to the player (inside PROPERTY.bustRange). */
+const ARREST_STOP = 1.4;
+
 /** Members stray at most this far from their post while neutral, and walk at this share of their speed. */
 const POST_RANGE = 6;
 const CALM_SPEED = 0.45;
@@ -184,7 +197,21 @@ export function enemyGate(g: Game, e: Entity): boolean {
   }
   if (e.ai.owPur && !e.telegraphs.length) {
     const c = crime(g);
-    if (c.stars <= 0 || sees(g, e, g.player.x, g.player.y)) return false;
+    if (c.stars <= 0) return false;
+    const p = g.player;
+    if (sees(g, e, p.x, p.y)) {
+      // Low stars and a player who is not fighting: walk up and make the arrest, no shots.
+      if (!arrestFirstRule?.(g) || factionOf(g, e) !== g.spec.open?.wanted.faction) return false;
+      if ((e.x - p.x) ** 2 + (e.y - p.y) ** 2 > ARREST_STOP * ARREST_STOP) {
+        steer(e, g, p.x, p.y, e.ai.speed);
+        setAnim(e, "move");
+      } else {
+        e.vx = 0;
+        e.vy = 0;
+        setAnim(e, "idle");
+      }
+      return true;
+    }
     if ((e.x - c.lastX) ** 2 + (e.y - c.lastY) ** 2 > SEARCH_ARRIVE * SEARCH_ARRIVE) {
       steer(e, g, c.lastX, c.lastY, e.ai.speed);
       setAnim(e, "move");

@@ -13,6 +13,7 @@ import { stageOf, type StageData } from "./data";
 import { missionDeps, vehicleSpeed } from "./deps";
 import { tickEscort } from "./escort";
 import { destination, destroyVehicles, landmarkPoint, objectsBroken, tagged } from "./places";
+import { markDelivered } from "./park";
 import { tickRace } from "./race";
 import { gathered } from "../survival/api";
 
@@ -110,14 +111,20 @@ export function tickObjective(g: Game, s: StageData, o: Objective): void {
       const v = deps.vehicle(g);
       if (v?.ref === o.ref) s.c.got = 1;
       const dest = destination(g, o);
-      if (s.c.got && v?.ref === o.ref && dest && dest.area === g.area.id && near(p.x, p.y, dest.x, dest.y, MISSION.arriveRadius * 2)) s.c.delivered = 1;
+      if (s.c.got && v?.ref === o.ref && dest && dest.area === g.area.id && near(p.x, p.y, dest.x, dest.y, MISSION.arriveRadius * 2)) {
+        s.c.delivered = 1;
+        markDelivered(g);
+      }
       break;
     }
     case "drive": {
       const v = deps.vehicle(g);
       const dest = destination(g, o);
       const kindOk = !!v && (!o.ref || v.kind === o.ref || v.ref === o.ref);
-      if (kindOk && dest && dest.area === g.area.id && near(p.x, p.y, dest.x, dest.y, MISSION.arriveRadius * 2)) s.c.arrived = 1;
+      if (kindOk && dest && dest.area === g.area.id && near(p.x, p.y, dest.x, dest.y, MISSION.arriveRadius * 2)) {
+        s.c.arrived = 1;
+        markDelivered(g);
+      }
       break;
     }
     default:

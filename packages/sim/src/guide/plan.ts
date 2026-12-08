@@ -16,6 +16,7 @@ import type { QuestData } from "../data";
 import { Team, type Entity } from "../entity";
 import { COND_IMPLS } from "../logic";
 import { gateOpen, type GateSpec } from "../logic/gates";
+import { waveRegions } from "../logic/waves";
 import type { Act, Placement } from "./knowledge";
 import { abilityNoun, bossName, flagOpens, enemyCount, enemyName, itemCount, itemOne, itemPlural, landmarkName, npcName, questName } from "./names";
 import { districtSpot, doorPhrase, type Ctx } from "./places";
@@ -707,11 +708,19 @@ export class Planner {
       case "reach":
         return k.regions.has(o.ref) ? this.reachRegion(o.ref) : this.reachLandmark(o.ref);
       case "survive": {
-        const r = this.g.spec.regions.find((x) => !!x.waves);
-        const here = this.g.spec.regions.find((x) => x.id === c.region)?.waves;
-        if (here || !r) return { text: here ? sentence(`Survive ${o.n} ${o.n === 1 ? "wave" : "waves"}${progressOf(progress, o.n)}`) : sentence(`Survive for ${o.n} ${o.n === 1 ? "second" : "seconds"}`), reason: "", spot: null };
+        // In a game with waves, survive counts waves cleared (logic/quests.ts), and the waves start in the wave room.
+        const waves = waveRegions(this.g.spec);
+        if (!waves.length) return { text: sentence(`Survive for ${o.n} ${o.n === 1 ? "second" : "seconds"}`), reason: "", spot: null };
+        const what = `Survive ${o.n} ${o.n === 1 ? "wave" : "waves"}`;
+        const here = waves.find((x) => x.id === c.region);
+        if (here) {
+          const at = this.g.d.wave ? undefined : this.g.area.anchors.waves;
+          const spot = at ? { area: c.area, x: at.x, y: at.y, label: here.layout.endsWith("arena") ? "the arena" : "the wave room" } : null;
+          return { text: sentence(`${what} ${inPlace(k.regionName(here.id))}${progressOf(progress, o.n)}`), reason: "", spot };
+        }
+        const r = waves.find((x) => this.waveAreasLeft(x.id)) ?? waves[0]!;
         const plan = this.reachRegion(r.id);
-        if (plan) plan.text = sentence(`Survive ${o.n} ${o.n === 1 ? "wave" : "waves"} ${inPlace(k.regionName(r.id))}`);
+        if (plan) plan.text = sentence(`${what} ${inPlace(k.regionName(r.id))}${progressOf(progress, o.n)}`);
         return plan;
       }
       case "choice":
@@ -720,7 +729,8 @@ export class Planner {
         const p = c.nearest(this.alive(o.ref, "object"));
         if (!p) return null;
         const name = definite(k.objectName(p));
-        return this.go({ text: sentence(`Protect ${name} ${c.where(p.area, c.pos(p))} for ${o.n} ${o.n === 1 ? "second" : "seconds"}`), reason: "", spot: this.spot(p, name) });
+        // Time counts only while enemies attack it (logic/defend.ts), so the count shows once it has begun.
+        return this.go({ text: sentence(`Protect ${name} ${c.where(p.area, c.pos(p))} for ${o.n} ${o.n === 1 ? "second" : "seconds"}${progress > 0 ? progressOf(progress, o.n) : ""}`), reason: "", spot: this.spot(p, name) });
       }
       case "clear": {
         const foes = k.regions.get(o.ref)?.enemies.map((e) => e.enemy) ?? [];
@@ -744,6 +754,12 @@ export class Planner {
       default:
         return OBJECTIVE_GUIDES[o.type]?.describe(this, o, q) ?? null;
     }
+  }
+
+  /** Does an area of this region still have its waves to come? */
+  private waveAreasLeft(region: string): boolean {
+    for (const id in this.g.world.areas) if (this.g.world.areas[id]!.regionId === region && !this.g.d.areas[id]?.objs.waves?.done) return true;
+    return false;
   }
 
   /** "Collect 5 Ember Shards in the Pinewood (2 of 5)." and where more come from when none lie around. */

@@ -13,6 +13,8 @@ import { advanceDialogue, chooseDialogue } from "./logic/dialogue";
 import { buyItem, closeShop } from "./logic/shop";
 import { openDraft, pickUpgrade } from "./logic/progression";
 import { unsealAll } from "./rooms";
+import type { HitOpts } from "./combat/damage";
+import { deathLine } from "./guide/death";
 
 const ANY = Button.Jump | Button.Attack | Button.Interact;
 const TRANSITION = 0.5;
@@ -92,7 +94,7 @@ export function handleModes(g: Game): void {
     case "dead":
       d.deadT += DT;
       if (g.spec.lose.death === "permadeath") {
-        if (d.deadT >= 1.5) endGame(g, "lost", g.spec.lose.text);
+        if (d.deadT >= 1.5) endGame(g, "lost", s.deathText || g.spec.lose.text);
       } else if (ui?.type === "respawn" || (d.deadT >= 1 && anyPress(g))) {
         consumePresses(g);
         respawn(g);
@@ -138,6 +140,12 @@ function arrive(g: Game, areaId: string, anchor: string): void {
   loadArea(g, areaId, anchor, pos);
   g.d.exitGuard = true;
   const p = g.player;
+  // #28: a fall sends the player back to where they came into this area (or a campfire touched
+  // since), not to a campfire areas back. A boss arena keeps the checkpoint outside it. Open
+  // worlds respawn by their own rules (open/core/respawn.ts).
+  if (!g.spec.open && g.area.rooms.find((r) => r.id === g.roomOf(p.x, g.side ? p.y - 0.01 : p.y))?.beat !== "boss") {
+    g.d.checkpoint = { area: areaId, x: p.x, y: p.y };
+  }
   g.d.pl.swing = null;
   g.d.pl.dashT = 0;
   p.invulnT = Math.max(p.invulnT, 0.5);
@@ -187,10 +195,12 @@ export function openSign(g: Game, name: string, text: string): void {
 
 /* -------------------------------------------------------- death, end */
 
-export function playerDie(g: Game): void {
+/** The player falls; `cause` is the hit that did it, for the death line (guide/death.ts). */
+export function playerDie(g: Game, cause: HitOpts | null = null): void {
   const p = g.player;
   if (!p.alive) return;
   const s = g.d.state;
+  s.deathText = deathLine(g, cause);
   p.alive = false;
   p.hp = 0;
   p.vx = p.vy = 0;
@@ -212,10 +222,9 @@ export function respawn(g: Game): void {
   const cp = d.checkpoint;
   resetBoss(g);
   unsealAll(g);
-  if (cp.area !== g.area.id) {
-    loadArea(g, cp.area, "", { x: cp.x, y: cp.y });
-    d.exitGuard = true;
-  }
+  if (cp.area !== g.area.id) loadArea(g, cp.area, "", { x: cp.x, y: cp.y });
+  // The checkpoint may be an arrival point beside the way in: never walk straight back out.
+  d.exitGuard = true;
   const p = g.player;
   p.x = cp.x;
   p.y = cp.y;
@@ -240,6 +249,7 @@ export function respawn(g: Game): void {
     }
   }
   s.mode = "playing";
+  delete s.deathText;
   s.music = g.spec.look.music.explore;
   g.emit({ t: "respawn", x: p.x, y: p.y });
   g.emit({ t: "ambience", lighting: s.lighting, weather: s.weather, music: s.music });

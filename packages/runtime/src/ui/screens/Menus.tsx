@@ -10,6 +10,7 @@ import { humanize } from "../notices";
 import { TICK_HZ } from "@gen/spec";
 import { TitleBackdrop } from "./TitleIntro";
 import { SellList, ShopTabs, type ShopTab } from "../open/flesh/CitySell";
+import { deathScreenText } from "../deathText";
 
 const navAttr = { [NAV_ATTR]: "" };
 
@@ -154,7 +155,7 @@ export function DeadScreen({ active }: { active: boolean }): ReactElement {
   return (
     <div className="gx-screen gx-dead" ref={ref} role="dialog" aria-label="You fell">
       <h2 className="gx-dead-title gx-display">You fell</h2>
-      {spec.lose.text ? <p className="gx-dead-sub">{spec.lose.text}</p> : null}
+      {deathScreenText(spec, state) ? <p className="gx-dead-sub">{deathScreenText(spec, state)}</p> : null}
       <button type="button" className="gx-btn" {...navAttr} onClick={respawn} style={{ minWidth: "12em" }}>
         <Icon name="restart" /> Try again
       </button>

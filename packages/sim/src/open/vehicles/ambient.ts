@@ -4,7 +4,8 @@
  * AMBIENT.despawn that are off screen, then add up to AMBIENT.tries new ones in the
  * ring AMBIENT.ringMin..ringMax, never on screen (`spawnOk`), never past the entity
  * budget (`room`), up to AMBIENT.cars / AMBIENT.peds of the tier of the district
- * the player is in. Cars spawn in the right-hand lane of a road edge, boats on water
+ * the player is in. Cars that gave up waiting in a jam (`ai.gaveUp`) are removed once off
+ * screen and do not count toward the cap. Cars spawn in the right-hand lane of a road edge, boats on water
  * lanes, pedestrians on sidewalks; each spawn point's own district must have traffic
  * (or pedestrians) too.
  */
@@ -41,11 +42,14 @@ export function tickAmbientLife(g: Game): void {
     if (!amb || e.gone) continue;
     if (e.kind === "vehicle" && e.id === d.drive) continue;
     const far = (e.x - p.x) ** 2 + (e.y - p.y) ** 2 > D2;
-    if (far && !onScreen(g, e.x, e.y) && !isPinned(e)) {
+    // A car that gave up waiting (ai.ts, AMBIENT.giveUp) is replaced as soon as nobody sees it go,
+    // and never holds a place under the cap: stalled cars must not keep moving ones from coming.
+    const gaveUp = amb === "traffic" && !!e.ai.gaveUp;
+    if ((far || gaveUp) && !onScreen(g, e.x, e.y) && !isPinned(e)) {
       g.remove(e);
       continue;
     }
-    if (amb === "traffic") cars++;
+    if (amb === "traffic" && !gaveUp) cars++;
     else if (amb === "ped") peds++;
   }
   if (!p.alive || g.d.state.mode !== "playing") return;

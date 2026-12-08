@@ -362,7 +362,11 @@ export interface SimState {
   camera: { x: number; y: number; bounds: { x: number; y: number; w: number; h: number } | null };
   flags: Record<string, boolean>;
   vars: Record<string, number>;
-  wave: { n: number; of: number; remaining: number; nextIn: number } | null;
+  /**
+   * Timed waves of the current region. `ids` (optional, additive) are the entity ids of the
+   * wave's enemies still alive, so the HUD can mark the last few on screen or at its edge.
+   */
+  wave: { n: number; of: number; remaining: number; nextIn: number; ids?: number[] } | null;
   lighting: string;
   weather: string;
   music: string;
@@ -375,6 +379,12 @@ export interface SimState {
   guide: GuideView | null;
   /** Present only in open-world games (spec.open). */
   open?: OpenView;
+  /**
+   * While the player is down (mode "dead", and the "lost" screen after a permadeath fall): what
+   * knocked them down, where, and what to try next, written by the engine. The model's lose text
+   * only for a fall to the boss it names or in that boss's region. Absent otherwise.
+   */
+  deathText?: string;
 }
 
 /* --------------------------------------------------------- open world views */
@@ -483,6 +493,15 @@ export interface MissionOfferView {
   currency: string;
   /** Other rewards in plain words ("Wrench's respect", "Iron Pick recipe"). */
   extras: string[];
+  /**
+   * Seconds the first timed step allows, measured from where the player will start it (absent: no step is
+   * timed). The clock does not run inside the giver's building; it starts once the player is outside.
+   */
+  timeLimit?: number;
+  /** Engine-written: which step is timed and when its clock starts ("Step 1 is timed: 45 seconds, from when you step outside."). */
+  timeText?: string;
+  /** Engine-written: what fails the mission besides the time, in plain words ("Do not wreck the Cargo Van"). */
+  fails?: string[];
 }
 
 export interface OpenView {
@@ -929,6 +948,8 @@ export interface Injection {
   act?: number;
   /** Skip the opening tutorial (bots that do not need it set this). */
   noTutorial?: boolean;
+  /** Fail the running stage of this mission now, as a fail condition would (playtests drill Retry with it). */
+  failQuest?: string;
 }
 
 export interface Sim {

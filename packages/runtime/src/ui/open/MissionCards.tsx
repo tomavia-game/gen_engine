@@ -1,7 +1,7 @@
 /**
- * Mission cards over a frozen world: the offer (what, where, the first step and the
- * reward, before the player commits), the failure (why, with Retry and Abandon) and
- * the sleep screen.
+ * Mission cards over a frozen world: the offer (what, where, the first step, the time
+ * limit, what fails it and the reward, before the player commits), the failure (why,
+ * with Retry and Abandon), Abandon in "What now?" and the sleep screen.
  */
 import { useRef, type ReactElement } from "react";
 import { useHud } from "../context";
@@ -9,7 +9,7 @@ import { useMenu, NAV_ATTR } from "../nav";
 import { Glyph } from "../Glyph";
 import { UI_ATTR } from "../../input/dom";
 import { MarkerBadge, OwIcon } from "./icons";
-import { KIND_LABEL, rewardParts } from "./missions";
+import { KIND_LABEL, activeMission, rewardParts } from "./missions";
 import { clockText } from "./status";
 import { ItemIcon } from "../play/Status";
 
@@ -40,6 +40,12 @@ export function OfferCard({ active }: { active: boolean }): ReactElement | null 
         {offer.desc ? <p className="gx-ow-desc">{offer.desc}</p> : null}
         {offer.first ? (
           <div className="gx-brief-first gx-ow-first"><b>First</b><span>{offer.first}</span></div>
+        ) : null}
+        {offer.timeText ? (
+          <div className="gx-ow-reward gx-ow-timed"><b>Time</b><span>{offer.timeText}</span></div>
+        ) : null}
+        {offer.fails?.length ? (
+          <div className="gx-ow-reward gx-ow-rules"><b>Fails if</b><span>{offer.fails.join(". ")}.</span></div>
         ) : null}
         {rewards.length ? (
           <div className="gx-ow-reward">
@@ -89,6 +95,22 @@ export function FailedCard({ active }: { active: boolean }): ReactElement | null
         </div>
       </div>
     </div>
+  );
+}
+
+/**
+ * Abandon in "What now?": a running mission can always be given up, not only from the failed card, so a stage
+ * that cannot be finished never keeps the player (issue #1). It goes back on the map from its first step.
+ */
+export function AbandonMission({ onDone }: { onDone(): void }): ReactElement | null {
+  const { state, send, sound } = useHud();
+  const m = state.open && state.mode === "playing" ? activeMission(state) : null;
+  if (!m) return null;
+  return (
+    <button type="button" className="gx-btn gx-ow-choice gx-ow-abandon" {...navAttr} onClick={() => { sound("ui_back"); send({ type: "abandon" }); onDone(); }}>
+      <span className="gx-ow-choice-t"><OwIcon name="minus" />Abandon {m.title || "this mission"}</span>
+      <span className="gx-ow-choice-d">Give up for now. You can take it again from its marker on the map.</span>
+    </button>
   );
 }
 

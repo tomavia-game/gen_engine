@@ -1,0 +1,95 @@
+/**
+ * What the death screen says (issue #5): the engine writes it from what actually happened,
+ * like every other instruction the player reads. One sentence says what knocked the player
+ * down and where; a second says what to try next.
+ *
+ * The model's lose text names the final threat ("The Overseer Prime broke through to the
+ * Core"), so it is used only where it is true: for a fall in the region of the boss it names
+ * (or of the final boss, when it names none), or to that boss itself.
+ */
+import { districtAt, Tile, type GameSpec } from "@gen/spec";
+import type { Entity } from "../entity";
+import type { Game } from "../game";
+import type { HitOpts } from "../combat/damage";
+import { capitalize, indefinite, inPlace, proper } from "./words";
+
+/** The death line for a fall dealt by `o` (null when the cause is unknown). */
+export function deathLine(g: Game, o: HitOpts | null): string {
+  const src = o && o.source ? g.get(o.source) : undefined;
+  // Hits pass their attacker as the source; a projectile or zone that is its own source points back to its owner.
+  const owner = src?.kind === "projectile" ? src.proj?.owner : src?.kind === "zone" ? (src.ai.source as number | undefined) : undefined;
+  const killer = owner ? g.get(owner) ?? src : src;
+  if (loseTextFits(g, killer)) return g.spec.lose.text;
+  const where = regionHere(g);
+  const at = where ? ` ${inPlace(where)}` : "";
+  const { what, tip } = cause(g, o, killer);
+  return `${capitalize(what)}${at}. ${tip}`;
+}
+
+function cause(g: Game, o: HitOpts | null, k: Entity | undefined): { what: string; tip: string } {
+  const p = g.player;
+  const kind = o?.kind;
+  if (k?.kind === "boss") {
+    const name = proper(g.spec.bosses.find((b) => b.id === k.ref)?.name || "the boss");
+    return { what: `${name} knocked you down`, tip: `Watch for its warning before each attack, dodge it, then hit ${name} while it recovers.` };
+  }
+  if (k?.kind === "enemy") {
+    const name = indefinite(g.spec.enemies.find((e) => e.id === k.ref)?.name || "an enemy");
+    if (kind === "shot") return { what: `${name} shot you down`, tip: "Watch for its aim line, step aside before it fires, then close in and strike." };
+    if (kind === "area") return { what: `${name} caught you in a blast`, tip: "Step out of the marked ground before it goes off." };
+    return { what: `${name} knocked you down`, tip: "Keep out of its reach and strike between its attacks. Fight one enemy at a time where you can." };
+  }
+  if (k?.kind === "vehicle") {
+    const name = indefinite(g.spec.vehicles?.find((v) => v.id === k.ref)?.name || "vehicle");
+    return { what: `${name} ran you down`, tip: "Keep to the pavement and watch the road before you cross." };
+  }
+  if (k?.kind === "creature") {
+    const name = indefinite(g.spec.creatures?.find((c) => c.id === k.ref)?.name || "wild animal");
+    return { what: `${name} knocked you down`, tip: "Keep your distance from wild animals, or fight them with full health." };
+  }
+  if (k?.kind === "ped") return { what: "A passer-by knocked you down", tip: "Leave people alone, or be ready to fight back." };
+  if (k?.kind === "object") {
+    const name = indefinite(g.spec.objects.find((x) => x.id === k.ref)?.name || (k.variant || "trap").replace(/_/g, " "));
+    return { what: `${name} knocked you down`, tip: "Watch its rhythm and pass while it is off." };
+  }
+  if (kind === "hazard") {
+    const pit = !g.side && g.grid.atf(p.x, p.y) === Tile.Pit;
+    if (pit || (g.side && p.y > g.grid.h)) return { what: "You fell", tip: "Look before you jump, and land on solid ground." };
+    if (g.spec.open) return { what: "The fall knocked you down", tip: "Climb down where it is low instead of jumping." };
+    return { what: "The spikes knocked you down", tip: "Go around the spikes, or dash over them." };
+  }
+  if (kind === "status") {
+    const what = p.burnT > 0 ? "The flames burned you down" : p.poisonT > 0 ? "The poison wore you down" : "Your wounds wore you down";
+    return { what, tip: "Heal before you go on, and keep away from what hurt you." };
+  }
+  return { what: "You went down", tip: "Heal up before the next fight and try again." };
+}
+
+/** The lose text, when the fall is in the region of the boss it names (or to that boss). */
+function loseTextFits(g: Game, k: Entity | undefined): boolean {
+  const text = g.spec.lose.text?.trim();
+  if (!text) return false;
+  const lower = text.toLowerCase();
+  const named = g.spec.bosses.filter((b) => b.name && lower.includes(b.name.toLowerCase())).map((b) => b.id);
+  const finals = named.length ? named : finalBoss(g.spec);
+  if (!finals.length) return false;
+  if (k?.kind === "boss" && finals.includes(k.ref)) return true;
+  const here = regionIdHere(g);
+  return g.spec.regions.some((r) => r.id === here && !!r.boss && finals.includes(r.boss));
+}
+
+/** The boss the game ends with: the win's boss, else the boss of the last region that has one. */
+function finalBoss(spec: GameSpec): string[] {
+  if (spec.win.kind === "boss" && spec.win.ref) return [spec.win.ref];
+  const last = [...spec.regions].reverse().find((r) => !!r.boss);
+  return last?.boss ? [last.boss] : [];
+}
+
+function regionIdHere(g: Game): string {
+  return g.area.open ? districtAt(g.area, g.player.x, g.player.y) : g.area.regionId;
+}
+
+function regionHere(g: Game): string {
+  const id = regionIdHere(g);
+  return g.spec.regions.find((r) => r.id === id)?.name ?? "";
+}

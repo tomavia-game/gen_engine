@@ -56,6 +56,11 @@ export interface Axes {
    * the result in code (difficulty, minutes, camera, size) instead of the brief's reading.
    */
   decided?: SheetId[];
+  /**
+   * Keep permadeath: set by decompile for a game that already has it (its creator chose it).
+   * New games get permadeath only from the "Short runs" structure or a roguelite genre (compile deathRule).
+   */
+  permadeath?: boolean;
 }
 
 /**
@@ -75,6 +80,8 @@ export interface IntakeState {
   questionAxis: Record<string, SheetId>;
   /** v:3: axes the prompt settles. */
   known?: Partial<AxisChoice>;
+  /** A kind of game the prompt asked for that the engine cannot make (stages/unsupported.ts); absent otherwise. */
+  unsupported?: { asked: string; missing: string; closest: string[] };
 }
 
 export const AXIS_IDS = ONBOARDING_AXES.map((a) => a.id);

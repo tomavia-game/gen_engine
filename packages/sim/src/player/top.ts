@@ -4,7 +4,7 @@ import type { Game } from "../game";
 import { setAnim } from "../entity";
 import { FEEL } from "../feel";
 import { approach, sign } from "../math";
-import { moveBody } from "../world/collide";
+import { HIT_D, HIT_L, HIT_R, HIT_U, moveBody, slideCorner } from "../world/collide";
 import { emitMove, hazardCheck, trackSafeSpot } from "./common";
 import { faceLook } from "../combat/aim";
 
@@ -70,6 +70,13 @@ export function updateTopPlayer(g: Game): void {
   e.vx = approach(e.vx, tx, (fx ? accel : decel) * dt);
   e.vy = approach(e.vy, ty, (fy ? accel : decel) * dt);
   e.hits = moveBody(g.grid, null, e, e.vx * dt, e.vy * dt, 0);
+  // #28: pushing straight into a corner the body only clips slides around it. Regional games
+  // only: the open world's movement (and its recorded replays) stays as it was.
+  if (!g.spec.open && e.hits) {
+    const step = speed * dt;
+    if (mx !== 0 && my === 0 && e.hits & (HIT_L | HIT_R)) slideCorner(g.grid, e, "x", sign(mx), FEEL.cornerSlide, step);
+    else if (my !== 0 && mx === 0 && e.hits & (HIT_U | HIT_D)) slideCorner(g.grid, e, "y", sign(my), FEEL.cornerSlide, step);
+  }
 
   if (Math.abs(mx) > 0.1) e.facing = sign(mx);
   if (mx !== 0 || my !== 0) e.dir = Math.atan2(my, mx);

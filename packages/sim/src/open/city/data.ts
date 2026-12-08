@@ -68,6 +68,8 @@ export interface CityData {
   surrender: number;
   /** An arrest to carry out at the start of the next step (decided mid-tick). */
   bust: boolean;
+  /** Play time of the player's last attack (the law tries an arrest before it shoots only after PROPERTY.bustSeconds without one). Absent in older saves. */
+  foughtAt?: number;
   /** Core respawn count last seen (a respawn ends the job and the worn armour). */
   respawns: number;
   /** Job entities left behind when a run ended, removed once out of sight. */

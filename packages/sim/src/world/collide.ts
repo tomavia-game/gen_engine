@@ -138,6 +138,49 @@ function colBlocked(g: Grid, e: Entity, x: number): boolean {
   return false;
 }
 
+/**
+ * Top view (#28): a body pushing straight along one axis into a tile corner it only clips by
+ * up to `cc` steps aside, at most `step` this tick, so it slides past instead of snagging (a
+ * tree line, a crate, a fence end). Only when the side step leaves the body clear and the way
+ * ahead open. `axis` is the blocked axis, `dir` its sign. Returns true when it stepped.
+ */
+export function slideCorner(g: Grid, e: Entity, axis: "x" | "y", dir: number, cc: number, step: number): boolean {
+  if (g.side || cc <= 0 || step <= 0 || dir === 0) return false;
+  const PROBE = 0.05;
+  const hw = e.w / 2, hh = e.h / 2;
+  // Cells just ahead, across the body's width on the other axis: which of them block.
+  const ahead = axis === "x" ? Math.floor(dir > 0 ? e.x + hw + PROBE : e.x - hw - PROBE) : Math.floor(dir > 0 ? e.y + hh + PROBE : e.y - hh - PROBE);
+  const lo = axis === "x" ? e.y - hh : e.x - hw;
+  const hi = axis === "x" ? e.y + hh : e.x + hw;
+  let first = Infinity, last = -Infinity;
+  for (let k = Math.floor(lo + EPS); k <= Math.floor(hi - EPS); k++) {
+    if (blocks(axis === "x" ? g.at(ahead, k) : g.at(k, ahead), e.mask)) {
+      first = Math.min(first, k);
+      last = Math.max(last, k);
+    }
+  }
+  if (first === Infinity) return false;
+  // Shift so the body passes beside the blocking cells: before the first or after the last.
+  const shifts = [first - hi - EPS, last + 1 - lo + EPS].filter((d) => Math.abs(d) <= cc).sort((a, b) => Math.abs(a) - Math.abs(b));
+  for (const d of shifts) {
+    const ox = e.x, oy = e.y;
+    if (axis === "x") e.y += d;
+    else e.x += d;
+    const clear = !overlapsSolid(g, e);
+    if (axis === "x") e.x += dir * PROBE;
+    else e.y += dir * PROBE;
+    const open = clear && !overlapsSolid(g, e);
+    e.x = ox;
+    e.y = oy;
+    if (!open) continue;
+    const m = Math.sign(d) * Math.min(Math.abs(d), step);
+    if (axis === "x") e.y += m;
+    else e.x += m;
+    return true;
+  }
+  return false;
+}
+
 /** True when the entity's box overlaps any blocking tile. */
 export function overlapsSolid(g: Grid, e: Entity): boolean {
   return colBlocked(g, e, e.x);

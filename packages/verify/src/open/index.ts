@@ -8,7 +8,8 @@
  *   and the wanted system's ranks. Games without `open` only get the outside check.
  * - `checkContentLimits` (every game): the four content limits in all text.
  * - `checkOpenProgress` (after progress.ts): missions never offered, purchases the
- *   story cannot pay for, and the mission plan for V2 (ctx.notes "open").
+ *   story cannot pay for, guns that can never be loaded (arsenal.ts), and the mission
+ *   plan for V2 (ctx.notes "open").
  */
 import type { Ctx } from "../context";
 import type { ProgressNotes } from "../progress";
@@ -20,6 +21,7 @@ import { checkStory } from "./story";
 import { checkSurvival } from "./survival";
 import { checkWild } from "./wild";
 import { checkConsistency } from "./consistency";
+import { checkOpenings } from "./openings";
 import { supplyEstimate } from "./supply";
 import { checkPlanSources } from "./sources";
 import { checkEconomy } from "./economy";
@@ -28,11 +30,13 @@ import { planFor, type MissionPlan } from "./plan";
 import { isDistrict } from "./model";
 import { checkExplore } from "./explore";
 import { checkLife } from "./life";
+import { checkArsenal, checkArsenalPlan } from "./arsenal";
 
 export { checkContentLimits, contentLimitHits, type LimitHit } from "./limits";
 export { supplyEstimate, naturalSupply, supplyDemand, districtFreeTiles, SUPPLY_FACTOR, type SupplyRow } from "./supply";
 export { missionPlan, missionPlanFrom, planFor, storyMoney, PLAN_HOUR, type MissionPlan, type MissionStart } from "./plan";
 export { ladderItems } from "./survival";
+export { openingDistricts, sealedDistricts, dropUnkeptOpenings, unkeptOpenings, type UnkeptOpening } from "./openings";
 export { consistencyFindings, fixFor, applyFix, splitToolMaterial, moneyHandOvers, activateTwins, type ConsistencyFinding, type SpecFix } from "./consistency";
 
 export interface OpenNotes {
@@ -52,6 +56,7 @@ export function checkOpen(ctx: Ctx): void {
   checkExplore(ctx);
   checkLife(ctx);
   checkConsistency(ctx);
+  checkOpenings(ctx);
   for (const row of supplyEstimate(spec)) {
     if (!row.short) continue;
     const bi = (spec.blocks ?? []).findIndex((b) => b.id === row.blocks[0]);
@@ -133,6 +138,7 @@ export function checkOpenProgress(ctx: Ctx): void {
   const notes = ctx.notes.get("progress") as ProgressNotes | undefined;
   if (!spec.open || !notes?.model.open) return;
   const { model, result } = notes;
+  checkArsenal(ctx, model);
   const u = result.union;
   const ex = new Explainer(model, u);
   const severity = (qi: number) => (spec.quests[qi]!.main || spec.quests[qi]!.mission?.kind === "story" || spec.quests[qi]!.mission?.kind === "finale" ? "error" : "warn");
@@ -161,4 +167,5 @@ export function checkOpenProgress(ctx: Ctx): void {
   checkEconomy(ctx, model, plan);
   checkCityPlan(ctx, plan);
   checkPlanSources(ctx, spec, plan);
+  checkArsenalPlan(ctx, model, plan);
 }

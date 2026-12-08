@@ -122,6 +122,25 @@ export function resolveIntent(intent: OpenIntent, state: SimState, spec: GameSpe
  * The shell's one call per sim tick. See the module comment; `ctx.renderer` may be
  * null before the renderer exists (the frame is then not rotated and has no cursor).
  */
+/**
+ * #17: walking through a door changes the camera (an interior's rig is north-up, the street's
+ * keeps its own turn, chase and first person face the other way), so the key that walked the
+ * player out can point straight back in. Movement held through an area change is ignored until
+ * it is let go; the next press moves by the new camera. Per input source, so two players do not
+ * share it.
+ */
+const doorHolds = new WeakMap<InputSource, { area: string; hold: boolean }>();
+
+function heldThroughDoor(input: InputSource, area: string, moving: boolean): boolean {
+  let h = doorHolds.get(input);
+  if (!h) doorHolds.set(input, (h = { area, hold: false }));
+  if (area !== h.area) {
+    h.area = area;
+    h.hold = moving;
+  } else if (!moving) h.hold = false;
+  return h.hold;
+}
+
 export function readFrame(input: InputSource, ctx: FrameContext): InputFrame {
   const { spec, state, renderer } = ctx;
   if (!spec.open) return input.read(ctx.aimFrom);
@@ -173,6 +192,9 @@ export function readFrame(input: InputSource, ctx: FrameContext): InputFrame {
     const v = driveVector(intent, { heading: ve.dir, speed: vehicle.speed, maxSpeed: vehicle.maxSpeed });
     frame.moveX = v.x;
     frame.moveY = v.y;
+  } else if (heldThroughDoor(input, state.areaId, frame.moveX !== 0 || frame.moveY !== 0)) {
+    frame.moveX = 0;
+    frame.moveY = 0;
   } else {
     const m = rotateByYaw(frame.moveX, frame.moveY, yaw);
     frame.moveX = m.x;

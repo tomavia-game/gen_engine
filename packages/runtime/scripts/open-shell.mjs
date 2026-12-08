@@ -71,8 +71,9 @@ try {
     Node.prototype.appendChild = function (n) { if (n.tagName === "CANVAS") window.__ins.push("app " + new Error().stack.split("\n").slice(2, 5).join(" | ")); return ac.call(this, n); };
     Element.prototype.remove = function () { if (this.tagName === "CANVAS") window.__ins.push("rm " + new Error().stack.split("\n").slice(2, 4).join(" | ")); return rm.call(this); };
   });
-  // The camera choice is the remembered one a player makes in the pause menu (player/camera.ts).
-  if (camera) await page.addInitScript((m) => { try { localStorage.setItem("gx.camera", m); } catch {} }, camera);
+  // The camera choice is the remembered one a player makes in the pause menu, kept per game
+  // (player/camera.ts): answer every game's key with the mode asked for.
+  if (camera) await page.addInitScript((m) => { const g = Storage.prototype.getItem; Storage.prototype.getItem = function (k) { return String(k).startsWith("gx.camera:") ? m : g.call(this, k); }; }, camera);
   const q = `bundle=../open3d/${game}&seed=${seed}&renderer=${renderer}${quality ? `&quality=${quality}` : ""}`;
   await page.goto(`http://localhost:${port}/player.html?${q}`);
 

@@ -26,6 +26,11 @@ export interface CoreData {
   phase: "dawn" | "day" | "dusk" | "night";
   /** Day whose dusk warning has been shown. */
   warned: number;
+  /**
+   * Evening (by its day) on which the player reached shelter after the dusk warning (night.ts,
+   * `eveningOf`): from then until morning the guide no longer sends them back. Absent in older saves.
+   */
+  safeNight?: number;
   /** District (spec region id) the player was last seen in; "" before the first check. */
   district: string;
   /** Explored chunks of the open area, base64 bitset (same as state.open.explored). */

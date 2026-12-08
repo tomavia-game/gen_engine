@@ -23,6 +23,14 @@ const L: FixtureName = "top_lanternfox";
 const cases: Case[] = [
   /* ------------------------------------------------------------ references */
   {
+    name: "text promising an ability whose item is never placed", fixture: E,
+    mutate: (s) => {
+      s.meta.tagline = "Earn the air dash with the Ember Boots and relight the beacon.";
+      s.regions[0]!.beats = s.regions[0]!.beats.filter((b) => !(b.beat === "treasure" && b.ref === "ember_boots"));
+    },
+    want: [{ code: "text.promise_unkept", path: "meta.tagline", severity: "warn" }],
+  },
+  {
     name: "dangling enemy drop is dropped", fixture: L,
     mutate: (s) => { s.enemies[0]!.drops.push({ item: "ghost_coin", chance: 0.5 }); },
     want: [{ code: "ref.missing", fixed: true, path: "enemies[0].drops[1].item" }],
@@ -344,6 +352,12 @@ const cases: Case[] = [
     name: "teach beat before its ability; difficulty drop", fixture: E,
     mutate: (s) => { const b = s.regions[0]!.beats; [b[6], b[7]] = [b[7]!, b[6]!]; s.regions[2]!.difficulty = 1; },
     want: [{ code: "progress.teach_order", path: "regions[0].beats[6]" }, { code: "progress.difficulty_curve", path: "regions[2].difficulty" }],
+  },
+  {
+    name: "difficulty cliff between regions (re-tiered by code)", fixture: E,
+    mutate: (s) => { s.regions[1]!.difficulty = 9; },
+    want: [{ code: "progress.difficulty_step", fixed: true, path: "regions[1].difficulty" }],
+    after: (out) => expect(out.regions[1]!.difficulty).toBe(5),
   },
   {
     name: "items gate needing more copies than the spec provides", fixture: E,
@@ -677,6 +691,37 @@ const cases: Case[] = [
     want: [{ code: "text.small_talk", path: "npcs[0].barks[0].text" }, { code: "text.filler_line", path: "npcs[0].barks[1].text" }],
   },
 
+  /* ----------------------------------------------------------------- waves */
+  {
+    name: "wave game: survive past the waves, defend a switch, a wave 1 of shooters", fixture: L,
+    mutate: (s) => {
+      const r = s.regions[1]!;
+      r.waves = { count: 3, seconds: 30 };
+      r.beats.push({ beat: "waves", ref: "" });
+      r.enemies = [{ enemy: "paper_wraith", weight: 1 }];
+      s.objects.push(make.object({ id: "lamp_switch", type: "switch", name: "Lamp Switch", region: "marsh_road", flag: "lamp_on" }));
+      s.quests.push(make.quest({ id: "hold", title: "Hold the road", auto: true, stages: [
+        { text: "Survive 3 waves", objective: { type: "survive", ref: "", to: "", n: 3 }, then: [] },
+        { text: "Survive 2 more waves", objective: { type: "survive", ref: "", to: "", n: 2 }, then: [] },
+        { text: "Protect the Lamp Switch", objective: { type: "defend", ref: "lamp_switch", n: 30 }, then: [] },
+      ] }));
+    },
+    want: [
+      { code: "quest.survive_waves", path: "quests[1].stages[1].objective.n" },
+      { code: "quest.defend_unthreatened", path: "quests[1].stages[2].objective.ref", severity: "warn" },
+      { code: "fair.wave_outrange", path: "regions[1].enemies" },
+    ],
+  },
+  {
+    name: "wrong wave number in dialogue is corrected", fixture: L,
+    mutate: (s) => {
+      s.regions[1]!.waves = { count: 4, seconds: 30 };
+      s.regions[1]!.beats.push({ beat: "waves", ref: "" });
+      s.dialogues[0]!.nodes[0]!.text = "Hold the road through all 6 waves.";
+    },
+    want: [{ code: "text.wave_count", fixed: true, path: "dialogues[0].nodes[0].text" }],
+    after: (s) => expect(s.dialogues[0]!.nodes[0]!.text).toBe("Hold the road through all 4 waves."),
+  },
   /* ------------------------------------------------------------- checklist */
   {
     name: "unmet checklist requirement", fixture: E,
@@ -715,6 +760,8 @@ describe("mutation suite", () => {
     const exempt = new Set(["fair.tell_floor", "vocab.disabled", "verify.playtests_skipped", "verify.stage_failed", "text.protected_name",
       // Raised by the pipeline after structural repair (it compares the final game with the authored one).
       "text.stale_name",
+      // Open worlds only (mission conditions and items): exercised by open/mutations.test.ts.
+      "text.condition_unkept", "text.stray_item",
       ...Object.keys(CODES).filter((k) => k.startsWith("world.") || k.startsWith("playtest.") || k.startsWith("inject.") || k.startsWith("balance.")),
       // Open-world codes (L1's life.* and C1's city.* among them) and the content limits are exercised by open/mutations.test.ts on the open fixtures.
       ...Object.keys(CODES).filter((k) => k.startsWith("open.") || k.startsWith("life.") || k.startsWith("city.") || k === "text.limit"),

@@ -14,7 +14,7 @@ import { hasWild, indexCreatures, migrateWild, wcache, wd, wildSpec } from "./da
 import { tickFishing } from "./fishing";
 import { doPrompt, promptHere } from "./interact";
 import { eat, injectNeeds, tickNeeds } from "./needs";
-import { streamTame, updateTame } from "./tame";
+import { stableSteeds, streamTame, updateTame } from "./tame";
 
 const views = new WeakMap<Game, NeedsView>();
 
@@ -45,6 +45,7 @@ export const wildSystem: OpenSystem = {
     tickNeeds(g);
     tickSpawner(g);
     streamTame(g);
+    stableSteeds(g);
     tickHunting(g);
     tickCrops(g);
     tickFishing(g);

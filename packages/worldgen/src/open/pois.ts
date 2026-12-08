@@ -334,7 +334,7 @@ export function wireSites(g: OpenGen, doors: SpecialDoor[], interiorOf: Map<stri
     const intId = interiorOf.get(s.id);
     if (intId && s.entrance) {
       s.interior = intId;
-      b.exit(intId, { x: s.entrance.x, y: s.entrance.y, w: 1, h: 1 });
+      b.exit(intId, doorTrigger(s.entrance, s.door));
       b.exits[b.exits.length - 1]!.toAnchor = "from:open";
       b.anchor(`door:${s.id}`, s.door.x, s.door.y);
       b.anchor(`to:${intId}`, s.door.x, s.door.y);
@@ -349,7 +349,7 @@ export function wireSites(g: OpenGen, doors: SpecialDoor[], interiorOf: Map<stri
     if (!s?.entrance) continue;
     const toAnchor = `from:${sd.d.id}`;
     // Like every layout: a key gate lives on the door object, other gates on the exit too.
-    const e = b.exit(sd.region.id, { x: s.entrance.x, y: s.entrance.y, w: 1, h: 1 }, sd.gate && sd.gate.kind !== "key" ? { ...sd.gate } : undefined);
+    const e = b.exit(sd.region.id, doorTrigger(s.entrance, s.door), sd.gate && sd.gate.kind !== "key" ? { ...sd.gate } : undefined);
     e.toAnchor = toAnchor;
     if (sd.gate) {
       const o = b.object("door", s.entrance.x + 0.5, s.entrance.y + 0.5, { w: 1, h: 1, gate: { ...sd.gate } });
@@ -362,6 +362,23 @@ export function wireSites(g: OpenGen, doors: SpecialDoor[], interiorOf: Map<stri
     const d = g.start;
     b.anchor("start", d.cx + 0.5, d.cy + 0.5);
   }
+}
+
+/** How far the door trigger reaches out of the entrance cell, in tiles: less than a body's half-depth past the wall face plus the gap to the arrival point. */
+const DOOR_REACH = 0.4;
+
+/**
+ * The exit rectangle of a building's door. The entrance is one cell in the facade; a
+ * trigger of just that cell needed the player's body lined up within a few hundredths of
+ * a tile. The trigger reaches DOOR_REACH out toward the street and half a cell to each
+ * side, so walking into the facade at the door goes in, while the arrival point in
+ * front of it (`front`: a site's `door`, one cell out) stays outside the trigger.
+ */
+export function doorTrigger(e: { x: number; y: number }, front: { x: number; y: number }): { x: number; y: number; w: number; h: number } {
+  const dx = front.x - (e.x + 0.5), dy = front.y - (e.y + 0.5);
+  if (Math.abs(dx) < 0.25 && Math.abs(dy) < 0.25) return { x: e.x, y: e.y, w: 1, h: 1 };
+  if (Math.abs(dy) >= Math.abs(dx)) return { x: e.x - 0.5, y: dy > 0 ? e.y : e.y - DOOR_REACH, w: 2, h: 1 + DOOR_REACH };
+  return { x: dx > 0 ? e.x : e.x - DOOR_REACH, y: e.y - 0.5, w: 1 + DOOR_REACH, h: 2 };
 }
 
 export { isCrossingLandmark };

@@ -10,3 +10,4 @@ export { checkOpenWorld, unlockedDistricts, type OpenCheckReport, type SupplyCou
 export { renderOpenPpm } from "./open/preview";
 export { planWorld, type WorldPlan, type RegionPlan } from "./plan";
 export { jumper, canJump, SAFE } from "./physics";
+export { enemyFloor, type EnemyFloor } from "./density";

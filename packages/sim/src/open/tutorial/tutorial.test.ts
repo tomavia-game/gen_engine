@@ -80,7 +80,8 @@ describe("opening lessons", () => {
     const t = tutorial(g);
     expect(t.done).toEqual(expect.arrayContaining(["move", "look", "interact", "map", "drive"]));
     expect(shown(g)).toBe("");
-    run(g, 60, { moveX: 1 });
+    // A short step: a building's door is three tiles east of the start, and walking into it enters it.
+    run(g, 20, { moveX: 1 });
     expect(g.player.x).toBeGreaterThan(x0);
   });
 

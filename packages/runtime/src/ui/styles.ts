@@ -376,6 +376,7 @@ const guidance = css`
 /* waypoint */
 .gx-wp{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;transition:opacity .2s ease;z-index:0;--gx-wp:#ffd23f}
 .gx-wp[data-mode="none"]{visibility:hidden}
+.gx-wm{--gx-wp:#ff5a4a;font-size:.72em}
 .gx-wp-pin,.gx-wp-arrow{position:absolute;display:none}
 .gx-wp[data-mode="on"] .gx-wp-pin{display:block}
 .gx-wp[data-mode="edge"] .gx-wp-arrow{display:block}

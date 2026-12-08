@@ -13,7 +13,8 @@
  *   (tailStartDrive when it drives), so a tail starts in sight, wherever the stage was
  *   taken and on every retry.
  * - Closer than STORY.tail.near (nearDrive when it drives, and then only from behind
- *   its car, not when meeting it head on; sneaking shrinks the walking distance by
+ *   its car, not when meeting it head on, and only from a car moving its way faster than
+ *   STORY.tailFollow, not one it drove past at the kerb; sneaking shrinks the walking distance by
  *   STORY.sneakSight) fills the target's notice over STORY.noticeFill; full fails the
  *   stage as spotted. Further than `far` (farDrive) for STORY.tail.lostSeconds fails it
  *   as lost. The target arriving completes the stage.
@@ -149,6 +150,13 @@ function driveShare(g: Game, ref: string): number {
 
 const nameOf = (g: Game, ref: string) => npcName(knowledge(g), ref);
 
+/** The player's speed (their vehicle's, at the wheel) along the unit heading (hx, hy), tiles a second. */
+function followSpeed(g: Game, hx: number, hy: number): number {
+  const pv = missionDeps().vehicle(g);
+  const e = (pv ? g.get(pv.id) : undefined) ?? g.player;
+  return e.vx * hx + e.vy * hy;
+}
+
 /** Per playing tick, after the mission system: move the target, measure the gap, fail or finish. */
 export function tickTail(g: Game): void {
   const t = activeTail(g);
@@ -212,7 +220,10 @@ export function tickTail(g: Game): void {
   const hx = v ? (sp > 0.5 ? v.vx / sp : Math.cos(v.dir)) : 0;
   const hy = v ? (sp > 0.5 ? v.vy / sp : Math.sin(v.dir)) : 0;
   const ahead = !!v && v.alive && hx * (p.x - v.x) + hy * (p.y - v.y) > 0;
-  if (rec.go && dist < band.near && !ahead) rec.notice = Math.min(1, rec.notice + g.dt / STORY.noticeFill);
+  // A car is on its tail only while it moves the target's way: one the target met head on and drove past
+  // (the player pulled in to let it by) is a car at the kerb, not a follower, until it turns and comes after it.
+  const following = !v || followSpeed(g, hx, hy) > STORY.tailFollow;
+  if (rec.go && dist < band.near && !ahead && following) rec.notice = Math.min(1, rec.notice + g.dt / STORY.noticeFill);
   else rec.notice = Math.max(0, rec.notice - g.dt / STORY.noticeDrain);
   if (rec.go && dist > band.far) rec.lostT += g.dt;
   else rec.lostT = 0;
@@ -259,7 +270,11 @@ const DODGE = 0.8;
 function walk(g: Game, npc: Entity, rec: TailData): void {
   while (rec.pi < rec.path.length) {
     const pt = rec.path[rec.pi]!;
-    if (Math.hypot(pt.x - npc.x, pt.y - npc.y) > 1.2 || rec.pi === rec.path.length - 1) break;
+    if (rec.pi === rec.path.length - 1) break;
+    const d = Math.hypot(pt.x - npc.x, pt.y - npc.y);
+    // A car parked on the corner covers the point itself: beside the car is as near as anyone gets.
+    const cover = d > 1.2 ? coveredBy(g, npc, pt) : 0;
+    if (d > 1.2 && !(cover && d < cover + 1.5)) break;
     rec.pi++;
   }
   const pt = rec.path[Math.min(rec.pi, rec.path.length - 1)];
@@ -268,7 +283,8 @@ function walk(g: Game, npc: Entity, rec: TailData): void {
     return;
   }
   const speed = walkSpeed(g);
-  steer(npc, g, pt.x, pt.y, speed);
+  const round = roundVehicle(g, npc, pt.x, pt.y);
+  steer(npc, g, round?.x ?? pt.x, round?.y ?? pt.y, speed);
   // Something the grid does not hold (a parked car) blocks the way: step aside, to one side and then the
   // other on the next stall, as a person walks round a car rather than into it.
   if (!rec.dodge && (rec.stall ?? 0) > STALL) {
@@ -291,6 +307,62 @@ function walk(g: Game, npc: Entity, rec: TailData): void {
   moveBody(g.grid, null, npc, npc.vx * g.dt, npc.vy * g.dt);
   if (Math.abs(npc.vx) > 0.1) npc.facing = npc.vx > 0 ? 1 : -1;
   if (npc.vx || npc.vy) npc.dir = Math.atan2(npc.vy, npc.vx);
+}
+
+/** How far ahead (tiles) a walking target looks for a vehicle standing in its way. */
+const ROUND_LOOK = 3;
+
+/** Vehicles near (x, y) within `r` tiles. */
+function vehiclesNear(g: Game, x: number, y: number, r: number): Entity[] {
+  return g.spatial.query(x - r, y - r, x + r, y + r, g.q3).filter((o) => o.kind === "vehicle" && o.alive && !o.gone);
+}
+
+/** The reach (tiles from the point) of a vehicle standing on route point `pt` that the walker cannot step onto, 0 if none. */
+function coveredBy(g: Game, npc: Entity, pt: { x: number; y: number }): number {
+  const nr = Math.max(npc.w, npc.h) / 2;
+  for (const o of vehiclesNear(g, pt.x, pt.y, 3)) {
+    const or = Math.max(o.w, o.h) / 2 + nr;
+    if (Math.hypot(o.x - pt.x, o.y - pt.y) < or) return or;
+  }
+  return 0;
+}
+
+/**
+ * A vehicle standing across the straight way to (tx, ty) within ROUND_LOOK tiles (a car parked on the
+ * kerb or across the corner): the point beside it to walk to first, on the side of the line the car leaves
+ * free, or the other side when that one is a wall. The grid path the target steers by does not hold cars,
+ * so without this it walks into the car, is pushed back and sidesteps for ever.
+ */
+function roundVehicle(g: Game, npc: Entity, tx: number, ty: number): { x: number; y: number } | null {
+  const dx = tx - npc.x;
+  const dy = ty - npc.y;
+  const d = Math.hypot(dx, dy);
+  if (d < 0.05) return null;
+  const ux = dx / d;
+  const uy = dy / d;
+  const nr = Math.max(npc.w, npc.h) / 2;
+  const look = Math.min(d + 1, ROUND_LOOK);
+  let best: { o: Entity; side: number; r: number; along: number } | null = null;
+  for (const o of vehiclesNear(g, npc.x, npc.y, look + 2)) {
+    const rx = o.x - npc.x;
+    const ry = o.y - npc.y;
+    const r = Math.max(o.w, o.h) / 2;
+    const along = rx * ux + ry * uy;
+    if (along <= 0 || along > look + r) continue;
+    const side = -rx * uy + ry * ux;
+    if (Math.abs(side) >= r + nr + 0.1) continue;
+    if (!best || along < best.along || (along === best.along && o.id < best.o.id)) best = { o, side, r, along };
+  }
+  if (!best) return null;
+  const clear = best.r + nr + 0.45;
+  // `side` is the car's offset along the normal (-uy, ux): pass it on the other side of its centre first.
+  const first = best.side >= 0 ? -1 : 1;
+  for (const s of [first, -first]) {
+    const x = best.o.x - uy * s * clear + ux * 0.2;
+    const y = best.o.y + ux * s * clear + uy * 0.2;
+    if (!g.grid.blocked(Math.floor(x), Math.floor(y), npc.mask)) return { x, y };
+  }
+  return null;
 }
 
 /** The stage is over (passed, abandoned): the NPC stays where it is, unpinned and visible. */

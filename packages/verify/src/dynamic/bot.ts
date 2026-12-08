@@ -76,6 +76,13 @@ export interface Fight {
   firstLeftPct?: number;
 }
 
+/** Currency over a run (shop prices are checked against it, see playtest.ts `shopIssues`). */
+export interface Wallet {
+  currency: string;
+  peak: number;
+  marks: { kind: "region" | "boss"; id: string; peak: number }[];
+}
+
 export class Bot {
   readonly know: WorldKnowledge;
   readonly skill: Skill;
@@ -100,6 +107,8 @@ export class Bot {
   /** Situations recorded when each quest stage began and each boss fight first started. */
   readonly stageStarts: { quest: string; stage: number; at: Injection; seconds: number }[] = [];
   readonly bossStarts: { ref: string; at: Injection; seconds: number }[] = [];
+  /** The game's currency: the most held so far, and that peak at each first region entry and first boss fight, in order. */
+  readonly wallet: Wallet = { currency: "", peak: 0, marks: [] };
   private pendingStages: { quest: string; stage: number }[] = [];
   /** A task that overrides the brain (state injection tests, balance fights). */
   forced: Task | null = null;
@@ -140,6 +149,7 @@ export class Bot {
       trace: opts.trace ?? false, maxTrials: opts.maxTrials ?? 6000, hints: opts.hints, debug: opts.debug ?? false, maxBossAttempts: opts.maxBossAttempts ?? 6, maxDodges: opts.maxDodges ?? 1500, fearless: opts.fearless ?? false, gunner: opts.gunner ?? false,
     };
     this.know = new WorldKnowledge(spec, sim.world);
+    this.wallet.currency = spec.progression.currency || spec.items.find((i) => i.kind === "currency")?.id || "";
     this.skill = SKILLS[this.opts.skill];
     this.rng = new BotRng(opts.seed * 7919 + this.opts.skill.length);
     this.side = spec.meta.view === "side";
@@ -325,7 +335,10 @@ export class Bot {
         case "boss":
           if (e.state === "intro") {
             this.dirty = true;
-            if (!this.bossStarts.some((b) => b.ref === e.ref)) this.bossStarts.push({ ref: e.ref, at: this.snapshot(), seconds: this.tick / 60 });
+            if (!this.bossStarts.some((b) => b.ref === e.ref)) {
+              this.bossStarts.push({ ref: e.ref, at: this.snapshot(), seconds: this.tick / 60 });
+              this.wallet.marks.push({ kind: "boss", id: e.ref, peak: this.wallet.peak });
+            }
             const f = (this.fights[e.ref] ??= { start: this.tick, hp0: 0, dmg0: 0, attempts: 0, won: false, seconds: 0, hpLostPct: 0 });
             f.start = this.tick;
             f.dmg0 = this.sim.state.stats.damageTaken;
@@ -408,9 +421,12 @@ export class Bot {
     const st = this.sim.state;
     const region = this.know.regionOf(st.areaId);
     const r = (this.regions[region] ??= { seconds: 0, damage: 0, deaths: 0, maxHp: st.player.maxHp, entered: 0 });
+    const w = this.wallet;
+    if (w.currency) w.peak = Math.max(w.peak, st.player.inventory[w.currency] ?? 0);
     if (!this.regionsVisited.includes(region)) {
       this.regionsVisited.push(region);
       r.entered++;
+      w.marks.push({ kind: "region", id: region, peak: w.peak });
     }
     const dt = st.tick - this.lastAcc.tick;
     if (st.mode === "playing" || st.mode === "dead" || st.mode === "transition") r.seconds += dt / 60;

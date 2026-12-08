@@ -17,6 +17,7 @@ import { exitGateFor } from "../side/linear";
 import { DASH_PIT } from "../check/top";
 import { roomBeat, terrainFirst } from "./beats";
 import { decorateTop } from "./decor";
+import { fillTopEnemies } from "./fill";
 import { TopKit, type Rect } from "./kit";
 
 interface Site {
@@ -260,6 +261,8 @@ export function buildTopOverworld(ctx: LayoutCtx): Area {
     kit.zone({ ...rect, beat: s.beats[0]!.beat.beat, mood: fight ? "tense" : s.beats.some((m) => ["rest", "npc", "shop", "intro", "landmark"].includes(m.beat.beat)) ? "calm" : "tense" });
   }
   b.waypoint(end.x + 1.5, end.y + 2.5);
+  // A big field with a handful of foes plays as an empty walk: top up to the enemy floor.
+  fillTopEnemies(kit);
   decorateTop(kit);
   return b.finish();
 }

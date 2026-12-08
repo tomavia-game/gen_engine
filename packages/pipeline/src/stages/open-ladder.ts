@@ -22,6 +22,8 @@ import type { GameSpec, Issue, PlaytestResult, Quest, QuestStage, VerifyReport }
 import { parseSpec } from "@gen/spec";
 import { pruneDangling } from "../compile/prune";
 import { breakToolCycles } from "../compile/open/closure";
+import { obtainable } from "../compile/open/flesh/settle";
+import { reconcileQuests } from "../text/final";
 import { blocking } from "./fixes";
 import { plainFinale, quietWorld } from "./open-optional";
 
@@ -128,10 +130,32 @@ function soften(st: QuestStage): string | null {
   return "no timer and no fail conditions";
 }
 
+/** Is the item only caught (a fish) or grown (a crop), so the bot may find no shore or garden for it? */
+function caughtOnly(spec: GameSpec, item: string): boolean {
+  const fish = (spec.creatures ?? []).some((c) => c.kind === "fish" && c.drops.some((d) => d.item === item));
+  const crop = (spec.blocks ?? []).some((b) => b.kind === "crop" && b.drops.some((d) => d.item === item));
+  return (fish || crop) && !obtainable(spec, true).has(item);
+}
+
+/** Where a mission's things are put down: its giver's spot, else its place, else home. */
+function missionPlace(spec: GameSpec, q: Quest): string {
+  const giver = spec.npcs.find((n) => n.id === q.mission?.giver);
+  return giver?.at || q.mission?.at || spec.open?.home || "";
+}
+
 /** Step 3: a simpler objective that keeps the stage's fantasy, or null when there is none. A boss is softened only after a lost fight. */
 function simplify(spec: GameSpec, q: Quest, k: number, lost = true): string | null {
   const st = q.stages[k]!;
   const o = st.objective;
+  // A catch or a crop the bot could not get: the stage puts it down where the mission is given (its line then says
+  // to find it there, and the creator is told). Fishing still works for a player who prefers it.
+  if ((o.type === "collect" || o.type === "deliver") && caughtOnly(spec, o.ref) && !(st.begin ?? []).some((a) => a.do === "spawn_item" && a.ref === o.ref)) {
+    const at = missionPlace(spec, q);
+    if (at && inOpen(spec, at)) {
+      st.begin = [...(st.begin ?? []), { do: "spawn_item", ref: o.ref, n: Math.max(1, o.n), at, text: "" }];
+      return `${o.ref} is only caught or grown; the stage puts ${Math.max(1, o.n)} down at ${at}`;
+    }
+  }
   switch (o.type) {
     case "chase":
     case "race":
@@ -366,6 +390,8 @@ export function openStep(spec: GameSpec, report: VerifyReport, tried: Map<string
     } else tried.set(q.id, level + 1);
   }
   if (!changes.length) return { spec, changes, kind: "none" };
+  // The text of a changed mission follows its stages (a stealth escort softened says nothing of being seen).
+  reconcileQuests(s, spec);
   return { spec: finish(s), changes, kind };
 }
 

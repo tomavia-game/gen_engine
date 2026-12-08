@@ -6,8 +6,9 @@
  *   a tamable animal whose food can be had, `job` a side job, `buy` a place to buy the story can
  *   pay for, `tail` someone on the streets and a district landmark (and only with stealth), and a
  *   `discover` count is what the world holds;
- * - the bot cannot grow crops and fishes only where it can walk to a shore, so a story mission
- *   never needs only a crop or a fish;
+ * - the bot cannot grow crops, so a story mission never needs only a crop; it needs a catch only
+ *   when the bot holds or can make a rod (it fishes from a shore it can walk to; when it finds
+ *   none, the open-world ladder puts the catch down for the stage);
  * - the player can sneak before any stage that fails when they are seen, and can climb when roofs
  *   can be climbed;
  * - street event kinds the engine would reject are dropped (events stay on only with kinds);
@@ -227,11 +228,17 @@ export function settleStages(spec: GameSpec, oc: OpenCtx | null, fix: Fix): void
   const cropFish = new Set<string>();
   for (const b of spec.blocks ?? []) if (b.kind === "crop") for (const d of b.drops) cropFish.add(d.item);
   for (const c of creatures) if (c.kind === "fish") for (const d of c.drops) cropFish.add(d.item);
+  // A catch the bot can fish for (it holds or can make a rod) stays a catch: a fishing stage uses fishing. If the bot
+  // finds no shore, the open-world ladder puts the catch down then (stages/open-ladder.ts) and the creator is told.
+  const rod = spec.items.find((i) => i.kind === "tool" && i.ref === "rod");
+  const fished = new Set<string>();
+  if (rod && botHas.has(rod.id)) for (const c of creatures) if (c.kind === "fish") for (const d of c.drops) fished.add(d.item);
   for (const q of spec.quests.filter(main)) {
     for (const st of q.stages) {
       const o = st.objective;
       // Also an item counted on from an animal that was not built after all (settleMissionItems ran before the animals).
       if (!["gather", "collect", "deliver"].includes(o.type) || !o.ref || botHas.has(o.ref) || (!cropFish.has(o.ref) && has.has(o.ref))) continue;
+      if (o.type !== "gather" && fished.has(o.ref)) continue;
       if (o.type === "gather") {
         const plant = (spec.blocks ?? []).find((b) => b.kind === "plant" && b.abundance > 0 && b.drops.length < 3) ?? (spec.blocks ?? []).find((b) => b.kind !== "crop" && b.abundance > 0 && b.drops.length < 3);
         if (plant) {

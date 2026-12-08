@@ -16,12 +16,12 @@ import { ACTION_IMPLS, runActions } from "../../logic";
 import { giveItem } from "../../logic/items";
 import { OBJECTIVE_IMPLS } from "../../logic/quests";
 import { requestTransition } from "../../modes";
-import { core, emitSave, openArea, pin, unpin } from "../core";
+import { core, emitSave, openArea, pin, unpin, worldPoint } from "../core";
 import { openInject } from "../systems";
 import { missions, questDef, stageDef, stageOf, type StageData } from "./data";
 import { missionDeps, tierOf, vehicleSpeed } from "./deps";
 import { beginEscort, endEscort } from "./escort";
-import { removeSpawned } from "./connect";
+import { dropStoredSpawns, removeSpawned } from "./connect";
 import { flee, orders } from "../vehicles";
 import { checkFails, deathFails, missionVehicle } from "./fails";
 import { initCounters, respawnedSince, tickObjective } from "./objectives";
@@ -63,10 +63,19 @@ export function beginRecord(g: Game, q: QuestData, retry = false): StageData | u
   return s;
 }
 
-/** Run a stage's begin actions and set-up, once the player is in the area they belong to. */
+/**
+ * Run a stage's begin actions and set-up, once the player is in the area they belong to.
+ *
+ * The begin actions' own area wins: a retry waits for the area the stage began in only when the begin
+ * actions name no place (they spawn by the player). Waiting for both (the start area on a retry, the begin
+ * area once there) sent a stage accepted inside a giver's building with an outdoor begin action back and
+ * forth between the two for ever, and it could never be finished (issue #1).
+ */
 export function runBegin(g: Game, s: StageData, st: QuestStage): void {
-  const want = s.c.retry && s.start.area !== g.area.id ? s.start.area : beginArea(g, st.begin);
-  if (want && want !== g.area.id) {
+  const want = beginArea(g, st.begin) || (s.c.retry ? s.start.area : "");
+  // A retry taking the player back to where the stage began: what the begin actions make waits for the
+  // area to settle (a vehicle made in the area being left would come back from storage without its tag).
+  if ((want && want !== g.area.id) || g.d.state.mode === "transition") {
     s.pending = true;
     return;
   }
@@ -87,8 +96,30 @@ export function runBegin(g: Game, s: StageData, st: QuestStage): void {
   live += claimFoes(g, s, o);
   s.spawnArea = g.area.id;
   s.live = live;
-  s.limit = st.timer ? stageTimer(g, s, st) : -1;
+  if (!st.timer) s.limit = -1;
+  else if (s.c.clock) s.limit = stageTimer(g, s, st);
+  else armClock(g, s, st);
   g.d.guideDirty = true;
+}
+
+/**
+ * Whether a timed stage's clock may run where the player is: outdoors, or in the area its target is in.
+ * Inside the giver's building (or any other the stage does not lead into) it waits, so walking round the
+ * counter and out of the door costs nothing (issue #6).
+ */
+function clockReady(g: Game, st: QuestStage): boolean {
+  // A retry moving the player back to where the stage began: the clock starts there, not at the failure.
+  if (g.d.state.mode === "transition") return false;
+  if (g.area.open) return true;
+  return destination(g, st.objective)?.area === g.area.id;
+}
+
+/** Start a timed stage's clock here, or hold it at its full length (measured from the building's door) until the player is out. */
+function armClock(g: Game, s: StageData, st: QuestStage): void {
+  if (clockReady(g, st)) {
+    s.c.clock = 1;
+    s.limit = s.t + stageTimer(g, s, st);
+  } else s.limit = s.t + stageTimer(g, s, st, worldPoint(g, g.area.id, g.player.x, g.player.y) ?? undefined);
 }
 
 /** Everything made since entity id `first` belongs to the stage: tagged, kept live, counted. */
@@ -145,12 +176,15 @@ function claimFoes(g: Game, s: StageData, o: Objective): number {
   return 0;
 }
 
-/** Seconds on a stage's clock: the road route to its target at the speed of the fastest vehicle the stage gives or the player has. */
-export function stageTimer(g: Game, s: StageData, st: QuestStage): number {
+/**
+ * Seconds on a stage's clock: the road route to its target at the speed of the fastest vehicle the stage gives or
+ * the player has, from the player or from a given point of the open map (the door of the building they are in).
+ */
+export function stageTimer(g: Game, s: StageData, st: QuestStage, at?: { x: number; y: number }): number {
   const o = st.objective;
   const p = g.player;
   const a = openArea(g);
-  const from = { x: p.x, y: p.y };
+  const from = at ? { x: at.x, y: at.y } : { x: p.x, y: p.y };
   let len = 0;
   if (o.type === "race" && s.gates.length) len = pathLength([from, ...s.gates]);
   else if (o.type === "destroy") {
@@ -195,6 +229,11 @@ export function tickStages(g: Game): void {
     if (s.pending) runBegin(g, s, st);
     if (s.pending) continue;
     s.t += g.dt;
+    // A held clock (the player is still inside) keeps its full length; it starts once they are out.
+    if (s.limit > 0 && !s.c.clock) {
+      if (clockReady(g, st)) armClock(g, s, st);
+      else s.limit += g.dt;
+    }
     tickObjective(g, s, st.objective);
     if (g.area.id === s.spawnArea) s.live = tagged(g, s.quest).filter((e) => e.ai.owStage === s!.stage).length;
     const why = checkFails(g, st, s) || (deathFails(st, s) && respawnedSince(g, s) ? "You were knocked out." : "");
@@ -263,6 +302,7 @@ export function retryStage(g: Game): void {
   if (!q || !qd || q.state !== "active") return;
   const old = m.stages[f.quest];
   for (const e of tagged(g, f.quest)) if (e.ai.owStage === q.stage) removeSpawned(g, e);
+  dropStoredSpawns(g, f.quest, q.stage);
   const start = old?.start;
   if (start) {
     if (start.area === g.area.id) {
@@ -302,6 +342,7 @@ export function abandonMission(g: Game): void {
   const qd = questDef(g, quest);
   if (!q || !qd) return;
   for (const e of tagged(g, quest)) removeSpawned(g, e);
+  dropStoredSpawns(g, quest, -1);
   const st = qd.stages[q.stage];
   if (st?.objective.type === "escort") endEscort(g, st.objective);
   delete m.stages[quest];
@@ -329,6 +370,22 @@ export function abandonMission(g: Game): void {
 export function missionPay(g: Game, quest: string): number {
   const tierN = questDef(g, quest)?.mission?.reward ?? 0;
   return g.spec.progression.currency ? ECONOMY.reward[Math.max(0, Math.min(5, tierN))] ?? 0 : 0;
+}
+
+/**
+ * Everything in money a mission gives when it is done: its own pay plus any give_money among the quest's
+ * rewards (a published game may carry both; both are paid, so the card and the passed line show the sum,
+ * issue #15). Compile drops such a give_money from new games.
+ */
+export function missionTotal(g: Game, quest: string): number {
+  let n = missionPay(g, quest);
+  if (!g.spec.progression.currency) return n;
+  for (const a of questDef(g, quest)?.rewards ?? []) {
+    if (a.do !== "give_money") continue;
+    const t = Math.max(-5, Math.min(5, Math.round(a.n)));
+    n += Math.sign(t) * (ECONOMY.reward[Math.abs(t)] ?? 0);
+  }
+  return Math.max(0, n);
 }
 
 function passMission(g: Game, quest: string): void {
@@ -364,7 +421,8 @@ function passMission(g: Game, quest: string): void {
   delete m.stages[quest];
   m.passed[quest] = (m.passed[quest] ?? 0) + 1;
   const curName = g.spec.items.find((i) => i.id === cur)?.name ?? "";
-  g.emit({ t: "mission", quest, state: "passed", title: qd.title, text: pay > 0 && curName ? `Mission passed. You earned ${pay} ${curName}.` : "Mission passed.", reward: pay });
+  const total = missionTotal(g, quest);
+  g.emit({ t: "mission", quest, state: "passed", title: qd.title, text: total > 0 && curName ? `Mission passed. You earned ${total} ${curName}.` : "Mission passed.", reward: total });
   emitSave(g);
   g.d.guideDirty = true;
 }

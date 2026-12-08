@@ -102,6 +102,13 @@ export interface QuestData {
   timer: number;
   /** Counter value when the stage began (defeat objectives count kills after it). */
   base: number;
+  /**
+   * Items handed in toward each deliver stage of this run of the quest, by stage index. Two
+   * stages that each ask for one Strongbox for Marta need two hand-ins (absent in older saves).
+   */
+  got?: Record<number, number>;
+  /** defend: seconds until the next attackers come at the target while nothing threatens it. */
+  assault?: number;
 }
 
 export interface GameData {
