@@ -47,20 +47,18 @@ export function tailGoal(bot: OpenBot, o: Objective): Goal | null {
     // Brake in time: the faster the bot closes in, the further out it starts holding back.
     const mine = st.open?.vehicle ? st.entities.find((x) => x.id === st.open!.vehicle!.entity) : undefined;
     const closing = mine ? Math.max(0, Math.hypot(mine.vx, mine.vy) - Math.hypot(e.vx ?? 0, e.vy ?? 0)) : 0;
-    // The car close by and backing into the bot, or manoeuvring at a near standstill (out of a dead end,
-    // turning at the place): drive off a little way rather than sit where it will see or shove the bot.
+    // The car close by and coming this way, stopped facing the bot, backing into it, or manoeuvring at a near
+    // standstill (out of a dead end, turning at the place).
     const tsp = Math.hypot(e.vx ?? 0, e.vy ?? 0);
     const reversing = Math.cos(e.dir) * (e.vx ?? 0) + Math.sin(e.dir) * (e.vy ?? 0) < 0;
     if (d < near + 2 && (tsp < 1.5 || coming)) {
       const k = Math.max(0.001, d);
-      // Driving at the bot (forward or in reverse): pull to the side of its line and let it by, staying in
-      // touch. At a standstill: drive off a little way.
-      if (tsp >= 1.5 && !reversing) {
-        let sx = -(e.vy ?? 0) / tsp;
-        let sy = (e.vx ?? 0) / tsp;
-        if (sx * (me.x - e.x) + sy * (me.y - e.y) < 0) (sx = -sx), (sy = -sy);
-        return { kind: "go", area: st.areaId, x: me.x + sx * 4, y: me.y + sy * 4, r: 1.5, why: `${why}: pull aside`, drive: true };
-      }
+      // In front of its nose (it drives at the bot, or stopped there to give way): stop and let it by. The
+      // car brakes for a car in its way and then pulls round it; one that moves keeps it braking, and backing
+      // up the street ahead of it only leads it on. A car the bot waits beside does not take it for a tail.
+      const front = Math.cos(e.dir) * (me.x - e.x) + Math.sin(e.dir) * (me.y - e.y) > 0;
+      if (front && !reversing) return { kind: "go", area: st.areaId, x: me.x, y: me.y, r: 3, why: `${why}: let it by`, drive: true, brake: true };
+      // Backing into the bot, or manoeuvring beside it: drive off a little way.
       return { kind: "go", area: st.areaId, x: me.x + ((me.x - e.x) / k) * 12, y: me.y + ((me.y - e.y) / k) * 12, r: 2, why: `${why}: back off`, drive: true };
     }
     return { kind: "go", area: st.areaId, x: e.x, y: e.y, r: Math.min(far - 4, near + 5 + closing * 0.8), why, drive: true, brake: true };

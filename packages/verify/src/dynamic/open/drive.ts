@@ -68,6 +68,7 @@ export class Driver {
 
   onRetry(): void {
     this.route = null;
+    this.kturn = null;
     this.reverses = 0;
     this.noDriveUntil = -1;
     this.escapeGoal = null;
@@ -196,7 +197,9 @@ export class Driver {
     this.lastPos = { x: v.x, y: v.y, t, sp };
     // Stuck: barely moved, or slow and not speeding up. A heavy van turning a corner covers little ground
     // in a second while still rolling: that is not stuck (reversing it then is what wedges it).
-    const stuck = moved < 0.5 || (moved < 1.5 && sp < 1 && !gaining);
+    // Pulling away from a standstill (just out of a turn round) covers little ground in its first second but
+    // gains speed: not stuck either.
+    const stuck = !gaining && (moved < 0.5 || (moved < 1.5 && sp < 1));
     if (stuck && t >= this.reverseUntil) {
       if (bot.opts.debug) bot.say(`no headway at ${v.x.toFixed(1)},${v.y.toFixed(1)} dir ${v.dir.toFixed(2)} speed ${Math.hypot(v.vx, v.vy).toFixed(1)} route ${JSON.stringify(this.route?.points.slice(0, 4).map((q) => [Math.round(q.x), Math.round(q.y)]))} reverses ${this.reverses}`);
       this.reverses++;
@@ -222,9 +225,20 @@ export class Driver {
     const t = bot.tick;
     const route = this.routeFor(v, x, y);
     if (!route) return "walk";
-    if (this.headway(v, !!o.stay) === "out") return "out";
     const speed = Math.hypot(v.vx, v.vy);
     const at = project(route.points, v.x, v.y).at;
+    // Turning round in the road: its own manoeuvre, with its own idea of headway (it rocks on purpose).
+    // The way on: a point well along the route, so a wiggle at the start of it (back to the road's middle from
+    // a junction's corner) does not read as the way being behind.
+    const wayOn = along(route.points, at + 10);
+    if (this.kturn) {
+      const k = this.turnRound(v);
+      if (k) {
+        this.coast();
+        return k;
+      }
+    }
+    if (this.headway(v, !!o.stay) === "out") return "out";
     // The look-ahead cuts corners; where the cut runs over water or a wall (a pond on the inside of a bend),
     // aim nearer along the route instead, or the vehicle noses into the bank and wedges there.
     const hover = bot.spec.vehicles?.find((d) => d.id === v.ref)?.kind === "hover";
@@ -237,7 +251,23 @@ export class Driver {
     let dx = look.x - v.x;
     let dy = look.y - v.y;
     let mag = 1;
-    if (t < this.reverseUntil) {
+    // The way on is behind it and the trip is not a short back-up: turn round in the road rather than reverse
+    // along it (a person three-point-turns; a van backing the length of a street behind a car it follows loses it).
+    const back = angle(Math.atan2(wayOn.y - v.y, wayOn.x - v.x) - v.dir);
+    if (t >= this.reverseUntil && t - this.kturnEnd > 120 && speed < 3 && route.length - at > 10 && Math.abs(back) > UTURN && this.canTurnRound(v)) {
+      // The heading to turn to is fixed now: the route is re-planned as the vehicle swings, and chasing a point
+      // that moves with it turns it in circles.
+      this.kturn = { id: v.id, h: Math.atan2(wayOn.y - v.y, wayOn.x - v.x), s: Math.sign(back) || 1, ph: 1, t0: t, until: t + 10 * 60 };
+      const k = this.turnRound(v);
+      if (k) {
+        this.coast();
+        return k;
+      }
+    }
+    // Wedged while backing toward a point behind it (its tail against a building's corner): reversing again
+    // only pushes the tail harder into it. Pull forward and round instead, the start of a turn.
+    if (t < this.reverseUntil && Math.abs(angle(Math.atan2(dy, dx) - v.dir)) > UTURN) this.turnUntil = Math.max(this.turnUntil, this.reverseUntil + 60);
+    if (t < this.reverseUntil && t >= this.turnUntil) {
       // Reverse: point the stick behind the heading, turning away from the look-ahead.
       const hx = Math.cos(v.dir);
       const hy = Math.sin(v.dir);
@@ -262,6 +292,66 @@ export class Driver {
     }
     const n = Math.hypot(dx, dy) || 1;
     return { ...NO_INPUT, moveX: (dx / n) * mag, moveY: (dy / n) * mag };
+  }
+
+  /** A turn round in the road under way: the vehicle, the heading it turns to, the side it swings its nose to, forward (1) or back (-1), since when, until when. */
+  private kturn: { id: number; h: number; s: number; ph: 1 | -1; t0: number; until: number } | null = null;
+  /** When the last turn round ended: ordinary steering gets two seconds before another starts. */
+  private kturnEnd = -1e9;
+
+  /**
+   * Cars, vans and carts turn round in the road. A bike's ordinary U-turn fits any road (rocking one back and forth
+   * left a scooter stalled where the ordinary turn got it away), mounts turn on the spot and boats have water all round.
+   */
+  private canTurnRound(v: EntityView): boolean {
+    const kind = this.bot.spec.vehicles?.find((d) => d.id === v.ref)?.kind;
+    return kind === "car" || kind === "fast_car" || kind === "heavy" || kind === "cart";
+  }
+
+  /**
+   * One tick of turning round to the heading the turn started for: forward on full lock until a wall is close ahead, back on the
+   * opposite lock until one is close behind (the nose keeps swinging the same way), as often as the road's
+   * width needs. Null once it faces the way on (or after ten seconds): ordinary steering takes over.
+   */
+  private turnRound(v: EntityView): InputFrame | null {
+    const k = this.kturn!;
+    const t = this.bot.tick;
+    const diff = angle(k.h - v.dir);
+    if (Math.abs(diff) < 0.45 || t > k.until || k.id !== v.id) {
+      this.kturn = null;
+      this.kturnEnd = t;
+      // It ends facing the way on, all but stopped: the next headway check measures the pull away from here.
+      this.lastPos = { x: v.x, y: v.y, t, sp: 0 };
+      return null;
+    }
+    const sp = Math.hypot(v.vx, v.vy);
+    const fwd = v.vx * Math.cos(v.dir) + v.vy * Math.sin(v.dir);
+    const inPhase = t - k.t0;
+    const stalled = inPhase > 30 && sp < 0.2;
+    if (k.ph === 1 && (inPhase > 132 || stalled || (inPhase > 12 && this.wallNear(v, 1)))) (k.ph = -1), (k.t0 = t);
+    else if (k.ph === -1 && (inPhase > 96 || stalled || (inPhase > 12 && this.wallNear(v, -1)))) (k.ph = 1), (k.t0 = t);
+    // Forward: the stick well to the side it turns to. Back: the stick behind and to the other side (the tail
+    // swings toward the stick, so the nose goes on round the same way). Gently while still rolling the other way.
+    const a = k.ph === 1 ? v.dir + k.s * 1.4 : v.dir - k.s * (Math.PI - 0.7);
+    const mag = k.ph === 1 ? (fwd < -0.3 ? 0.2 : 0.55) : fwd > 0.3 ? 0.2 : 0.55;
+    return { ...NO_INPUT, moveX: Math.cos(a) * mag, moveY: Math.sin(a) * mag };
+  }
+
+  /** A tile that stops the vehicle within a short distance of its nose (`dir` 1) or tail (-1). */
+  private wallNear(v: EntityView, dir: 1 | -1): boolean {
+    const a = this.bot.area();
+    const half = Math.max(v.w, v.h) / 2;
+    const hx = Math.cos(v.dir) * dir;
+    const hy = Math.sin(v.dir) * dir;
+    for (const d of [half + 0.3, half + 0.8]) {
+      for (const s of [-half * 0.8, 0, half * 0.8]) {
+        const x = Math.floor(v.x + hx * d - hy * s);
+        const y = Math.floor(v.y + hy * d + hx * s);
+        const tile = x < 0 || y < 0 || x >= a.w || y >= a.h ? Tile.Solid : a.tiles[y * a.w + x]!;
+        if (tile === Tile.Solid || tile === Tile.Pit || tile === Tile.Low || tile === Tile.Water) return true;
+      }
+    }
+    return false;
   }
 
   /** Is the straight run from the vehicle to p clear of tiles that stop it (for its width)? */
@@ -556,10 +646,13 @@ export class Driver {
  * target behind the vehicle would be reached backwards at reverse speed. Turn instead:
  * point the stick square to the heading, on the side of the target, until it is ahead.
  */
+/** A wanted direction further than this from the heading is behind the vehicle: the stick there reverses. */
+const UTURN = (115 * Math.PI) / 180;
+
 function uTurn(dir: number, dx: number, dy: number): [number, number] {
   const want = Math.atan2(dy, dx);
   const diff = angle(want - dir);
-  if (Math.abs(diff) < (115 * Math.PI) / 180) return [dx, dy];
+  if (Math.abs(diff) < UTURN) return [dx, dy];
   const a = dir + Math.sign(diff || 1) * (Math.PI / 2);
   return [Math.cos(a), Math.sin(a)];
 }
