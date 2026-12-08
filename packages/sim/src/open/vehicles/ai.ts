@@ -40,6 +40,7 @@ import {
   edgeDir, lanePoint, laneOffset, nearestEdge, nearestNode, otherEnd, roadNet, routePoints, type EdgeKind, type NetEdge, type RoadNet,
 } from "./roads";
 import { onImpact } from "./collide";
+import { playerVehicle } from "./player";
 
 type Pt = { x: number; y: number };
 
@@ -155,7 +156,7 @@ export function updateAiVehicle(g: Game, v: Entity): void {
         inp = pursueInput(g, v, c);
         break;
       case "route":
-        inp = followInput(g, v, c.pts, c, c.share, true);
+        inp = giveWay(g, v, followInput(g, v, c.pts, c, c.share, true));
         if (c.pi >= c.pts.length) c.done = true;
         break;
       case "flee":
@@ -226,6 +227,85 @@ function followInput(g: Game, v: Entity, pts: Pt[], f: Follow, share: number, st
   void st;
   const aim = rejoin(v, pts, f.pi, spd);
   return { x: aim ? aim.x - v.x : dx, y: aim ? aim.y - v.y : dy, mag, brake: false, ...(slow ? { stop: true } : {}) };
+}
+
+/** A route driver keeps this far (tiles, nose to body) from the player in front of it. */
+const GIVE_WAY_GAP = 1;
+
+/**
+ * A route driver (a tail target, a fleeing chase target) gives way to the player: it brakes for the
+ * player's car, or the player on foot, close in front of it rather than driving into them and shoving
+ * them down the street (only pursuers ram, and they announce it first: OPEN_FAIR.ramTell), and once the
+ * player has stood in its way for AMBIENT.passAfter it steers round them on whichever side has room,
+ * as traffic overtakes a parked car. Meeting a tail target head on in a street is then a car pulling
+ * round the player, not a shoving match.
+ */
+function giveWay(g: Game, v: Entity, inp: DriveInput): DriveInput {
+  const o = playerVehicle(g) ?? g.player;
+  if (inp.mag < CRAWL || !o.alive || o === v) {
+    v.ai.gwT = 0;
+    v.ai.gwP = 0;
+    return inp;
+  }
+  const st = statsOf(g, v);
+  const fwd = forwardSpeed(v);
+  const spd = Math.abs(fwd);
+  const half = st.size / 2;
+  const or = Math.max(o.w, o.h) / 2;
+  // Going round them: along the heading it had when it pulled out, until it is level with them.
+  if ((v.ai.gwP ?? 0) > 0) {
+    v.ai.gwP -= g.dt;
+    const hx = Math.cos(v.ai.gwH as number);
+    const hy = Math.sin(v.ai.gwH as number);
+    if ((o.x - v.x) * hx + (o.y - v.y) * hy > 0) return passInput(v, o, hx, hy, v.ai.gwS as number, or + half + 0.6, inp);
+    v.ai.gwP = 0;
+  }
+  // Along the way it is going: the heading when rolling forward, else the way the stick points.
+  const ang = spd > 0.5 && fwd > 0 ? v.dir : Math.atan2(inp.y, inp.x);
+  const hx = Math.cos(ang);
+  const hy = Math.sin(ang);
+  const rx = o.x - v.x;
+  const ry = o.y - v.y;
+  const along = rx * hx + ry * hy;
+  const side = -rx * hy + ry * hx;
+  const look = GIVE_WAY_GAP + 1.5 + spd * 0.5;
+  const gap = along - or - half;
+  if (along <= 0 || gap > look || Math.abs(side) > half * 0.9 + or) {
+    v.ai.gwT = 0;
+    return inp;
+  }
+  const still = Math.sqrt(o.vx * o.vx + o.vy * o.vy) < 0.5;
+  v.ai.gwT = spd < 0.6 && still ? (v.ai.gwT ?? 0) + g.dt : 0;
+  if ((v.ai.gwT ?? 0) >= AMBIENT.passAfter) {
+    // Round them on the side of its line they leave free (its right when they stand square in the middle).
+    const clear = or + half + 0.6;
+    const first = side > 0.05 ? -1 : 1;
+    for (const s of [first, -first]) {
+      if (boxBlocked(g, st, o.x - hy * s * clear, o.y + hx * s * clear, st.size * 0.8)) continue;
+      v.ai.gwT = 0;
+      v.ai.gwP = PASS_SECONDS;
+      v.ai.gwH = ang;
+      v.ai.gwS = s;
+      return passInput(v, o, hx, hy, s, clear, inp);
+    }
+  }
+  const k = Math.max(0, gap - GIVE_WAY_GAP) / look;
+  return k * inp.mag < CRAWL ? { ...inp, mag: 0, stop: true } : { ...inp, mag: inp.mag * k, stop: true };
+}
+
+/** Seconds a route driver spends at most going round the player before it takes up its route again. */
+const PASS_SECONDS = 4;
+
+/**
+ * Crawl toward the point beside the player (`s`: which side of the line (hx, hy), `clear` tiles out): level with
+ * them until it is out that far, then a little beyond, so its front corner does not clip them as it pulls out.
+ */
+function passInput(v: Entity, o: Entity, hx: number, hy: number, s: number, clear: number, inp: DriveInput): DriveInput {
+  const out = (-(v.x - o.x) * hy + (v.y - o.y) * hx) * s;
+  const ahead = out > clear - 0.3 ? 1.5 : 0;
+  const x = o.x - hy * s * clear + hx * ahead;
+  const y = o.y + hx * s * clear + hy * ahead;
+  return { x: x - v.x, y: y - v.y, mag: Math.min(inp.mag, Math.max(CRAWL, 0.35)), brake: false };
 }
 
 /** Off its leg by more than this (tiles), a route follower steers back onto the leg instead of straight at the point. */
