@@ -313,7 +313,11 @@ export class OpenNav {
       } else this.stuckN = 0;
     }
     for (const [c, at] of this.avoid) if (t - at > 900) this.avoid.delete(c);
-    while (this.idx < this.path.length - 1 && Math.hypot(this.path[this.idx]!.x - p.x, this.path[this.idx]!.y - p.y) < 0.4) this.idx++;
+    // A waypoint is reached near its centre, or anywhere in its cell: a walker held off the centre (the edge of a
+    // doorway's trigger runs through the cell, and stepping off it bends every move sideways) would otherwise
+    // pace beside a waypoint it already stands on.
+    const reached = (q: { x: number; y: number }) => Math.hypot(q.x - p.x, q.y - p.y) < 0.4 || (Math.floor(q.x) === Math.floor(p.x) && Math.floor(q.y) === Math.floor(p.y));
+    while (this.idx < this.path.length - 1 && reached(this.path[this.idx]!)) this.idx++;
     let k = this.idx;
     for (let j = Math.min(this.path.length - 1, this.idx + 10); j > this.idx; j--) {
       if (this.clear(p, this.path[j]!)) {

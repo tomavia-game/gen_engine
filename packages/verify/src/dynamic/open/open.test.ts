@@ -169,6 +169,32 @@ describe("window navigation", () => {
     // A goal that is the doorway itself (a place to walk into) keeps it open, as before.
     expect(walk(false).onDoor).toBe(true);
   });
+
+  it("does not pace beside a waypoint it stands on at the edge of a doorway's trigger", () => {
+    // From a real run (city, seed 1, a tail on foot): the walker stood just above a shop door whose trigger
+    // reaches half a tile into the street. The path's first waypoint was the centre of the walker's own cell,
+    // inside the trigger's margin, so every step toward it was bent sideways off the doorway and it paced left
+    // and right for ten seconds while the person it followed walked away.
+    const rows = Array.from({ length: 18 }, (_, y) => {
+      if (y === 0 || y === 17) return "################";
+      if (y === 6) return "#.###.##.......#";
+      if (y > 6) return "#.######.......#";
+      return "#..............#";
+    });
+    const a = area(rows);
+    a.exits = [{ id: "to_shop", rect: { x: 4.5, y: 5.6, w: 2, h: 1.4 }, toArea: "shop", toAnchor: "" }];
+    const me = { x: 5.62, y: 5.05 };
+    const host = { sim: { ...simFor(a), state: { entities: [] } } as unknown as Sim, tick: 0, me: () => me, hasAbility: () => false, canFight: () => false };
+    const nav = new OpenNav(host, a);
+    for (let t = 0; t < 600; t++) {
+      host.tick = t;
+      const r = nav.drive(11.8, 15.8, 1);
+      if (r.kind !== "move") break;
+      me.x += r.input.moveX * 0.06;
+      me.y += r.input.moveY * 0.06;
+    }
+    expect(Math.hypot(me.x - 11.8, me.y - 15.8)).toBeLessThan(1.5);
+  });
 });
 
 describe("plans and reports", () => {
