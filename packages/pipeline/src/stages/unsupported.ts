@@ -4,9 +4,10 @@
  * A tower defense prompt used to become an arena shooter without a word: intake mapped it onto
  * the nearest axes and the brief dropped what the vocabulary could not build. Now intake reads the
  * prompt against this short list first. On a hit the design sheet says so before anything is
- * spent: the headline names what cannot be made and the closest game that can, the genre question
- * comes first and offers only the closest genres, and the run records the substitution as a note
- * in the job's report. The prompts of every other game are unchanged.
+ * spent: a notice (IntakeOutput.notice, stored as Job.notice and shown above the sheet's
+ * questions) names what cannot be made and the closest game that can, the genre question comes
+ * first and offers only the closest genres, and the run records the substitution as a note in the
+ * job's report. The prompts of every other game are unchanged.
  */
 import { axisById } from "@gen/design";
 import type { OnboardingQuestion } from "@gen/spec";
@@ -87,10 +88,10 @@ export function unsupportedNotice(u: Unsupported, genre: string): string {
 }
 
 /**
- * The intake result for an unsupported request: the genre guess moved to the closest genre, the summary
- * led by the notice, and the genre question first, asking which of the closest games to make.
+ * The intake result for an unsupported request: the genre guess moved to the closest genre, the notice
+ * the design sheet leads with, and the genre question first, asking which of the closest games to make.
  */
-export function applyUnsupported(u: Unsupported, choice: AxisChoice, summary: string, questions: OnboardingQuestion[]): { choice: AxisChoice; summary: string; questions: OnboardingQuestion[] } {
+export function applyUnsupported(u: Unsupported, choice: AxisChoice, questions: OnboardingQuestion[]): { choice: AxisChoice; notice: string; questions: OnboardingQuestion[] } {
   const genre = u.closest.includes(choice.genre) ? choice.genre : u.closest[0]!;
   const options = u.closest.map((id) => genreOption(id)).filter((o) => !!o).map((o) => ({ id: o!.id, label: o!.label, hint: o!.desc }));
   const old = questions.find((q) => q.id === "genre");
@@ -102,7 +103,7 @@ export function applyUnsupported(u: Unsupported, choice: AxisChoice, summary: st
   delete ask.advanced;
   return {
     choice: { ...choice, genre },
-    summary: clip(`${unsupportedNotice(u, genre)} ${summary}`, 400),
+    notice: clip(unsupportedNotice(u, genre), 400),
     questions: [ask, ...questions.filter((q) => q.id !== "genre")],
   };
 }

@@ -89,16 +89,17 @@ export async function intake(prompt: string, host: PipelineHost, deps: IntakeDep
     q.text = scrub(q.text);
     for (const o of q.options) (o.label = scrub(o.label)), o.hint && (o.hint = scrub(o.hint));
   }
-  let summary = scrub(clip(out.summary || prompt, 200));
+  const summary = scrub(clip(out.summary || prompt, 200));
+  let notice = "";
   if (unsupported) {
-    ({ questions, summary } = applyUnsupported(unsupported, choice, summary, questions));
+    ({ questions, notice } = applyUnsupported(unsupported, choice, questions));
     questionAxis = { ...questionAxis, genre: "genre" };
   }
   const mature = detectThemes(prompt, out.mature, mod?.flagged ? mod.categories : []);
   // The themes ride in the opaque state too, so the run knows them (prompts/mature.ts policyFor).
   const state: IntakeState & { mature?: MatureTheme[] } = { v: 3, axes, choice, known, summary, questions, questionAxis, ...(mature.length ? { mature } : {}), ...(unsupported ? { unsupported } : {}) };
   await host.progress({ stage: "intake", status: "done", pct: 5, cost }).catch(() => {});
-  return { ok: true, summary, questions, state, cost, ...(mature.length ? { mature } : {}) };
+  return { ok: true, summary, questions, state, cost, ...(mature.length ? { mature } : {}), ...(notice ? { notice } : {}) };
 }
 
 /** The model's themes, plus obvious keywords and moderation flags as a backup; in MATURE_THEMES order. */

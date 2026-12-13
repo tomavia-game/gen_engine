@@ -17,6 +17,11 @@ export interface SheetSection {
 }
 
 export interface SheetLayout {
+  /**
+   * The question that answers the sheet's notice (Job.notice, #8): when the idea asks for a kind of game
+   * that cannot be made yet, the genre question offering the closest games sits right under the notice.
+   */
+  lead?: OnboardingQuestion;
   upFront: SheetSection[];
   advanced: SheetSection[];
   /** The free-text question, if the sheet has one. */
@@ -37,10 +42,15 @@ function sections(qs: OnboardingQuestion[]): SheetSection[] {
   return groups.map((group) => ({ group, questions: qs.filter((q) => (q.group ?? "") === group) }));
 }
 
-export function layoutSheet(questions: readonly OnboardingQuestion[]): SheetLayout {
-  const choices = questions.filter((q) => kindOf(q) !== "text");
+/** The question the notice leads into: the genre choice, when the job carries a notice. */
+export const NOTICE_QUESTION = "genre";
+
+export function layoutSheet(questions: readonly OnboardingQuestion[], opts: { notice?: string } = {}): SheetLayout {
+  const lead = opts.notice?.trim() ? questions.find((q) => q.id === NOTICE_QUESTION && kindOf(q) !== "text") : undefined;
+  const choices = questions.filter((q) => kindOf(q) !== "text" && q !== lead);
   const note = questions.find((q) => kindOf(q) === "text");
   return {
+    ...(lead ? { lead } : {}),
     upFront: sections(choices.filter((q) => !q.advanced)),
     advanced: sections(choices.filter((q) => q.advanced)),
     ...(note ? { note } : {}),

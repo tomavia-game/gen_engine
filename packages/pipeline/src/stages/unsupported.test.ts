@@ -60,7 +60,8 @@ describe("intake: an unsupported genre is told to the creator before the build",
   it("leads the sheet with the notice and offers the closest games as the first question", async () => {
     const r = await runIntake(PROMPT, "twin_stick_shooter");
     expect(r.ok).toBe(true);
-    expect(r.summary).toMatch(/^We can't make tower defense yet: there is no placing and upgrading towers along a path\. The closest we can make is "/);
+    expect(r.notice).toMatch(/^We can't make tower defense yet: there is no placing and upgrading towers along a path\. The closest we can make is "/);
+    expect(r.summary).not.toMatch(/We can't make/);
     const q = r.questions[0]!;
     expect(q.id).toBe("genre");
     expect(q.text).toMatch(/We can't make tower defense yet/);
@@ -82,6 +83,7 @@ describe("intake: an unsupported genre is told to the creator before the build",
   it("a supported prompt gets no notice and no state flag", async () => {
     const r = await runIntake("a fox courier in a haunted marsh");
     expect(r.summary).not.toMatch(/We can't make/);
+    expect(r.notice).toBeUndefined();
     expect((r.state as IntakeState).unsupported).toBeUndefined();
   });
 

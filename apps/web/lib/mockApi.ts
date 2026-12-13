@@ -38,6 +38,8 @@ interface MockJob {
   editToken: string;
   createdAt: number;
   summary: string;
+  /** #8: a kind of game the engine cannot make yet (mock: "tower defense" in the prompt). */
+  notice?: string;
   questions: OnboardingQuestion[];
   refused?: string;
   answers?: Record<string, string>;
@@ -187,6 +189,7 @@ function intake(prompt: string): MockJob {
     questions: questionsFor(spec.meta.view),
     failAtVerify: /\[fail\]/i.test(prompt),
     repair: /\[repair\]/i.test(prompt),
+    ...(/tower[\s-]*defen[cs]e/i.test(prompt) ? { notice: 'We can\'t make tower defense yet: there is no placing and upgrading towers along a path. The closest we can make is "Survivor arena". Pick it below or change your idea.' } : {}),
   };
   const themes = MOCK_THEMES.filter(([, re]) => re.test(prompt)).map(([t]) => t);
   if (themes.length) job.mature = { themes, confirmed: false };
@@ -365,6 +368,7 @@ export function computeJob(m: MockJob, now: number, games: Map<string, MockGame>
     id: m.id,
     prompt: m.prompt,
     summary: m.summary,
+    ...(m.notice ? { notice: m.notice } : {}),
     editToken: m.editToken,
     createdAt: m.createdAt,
     updatedAt: now,
@@ -481,6 +485,8 @@ export function computeJob(m: MockJob, now: number, games: Map<string, MockGame>
     pct: Math.min(status === "done" ? 100 : 99, pct),
     reveal,
     gameId: status === "done" ? m.gameId : undefined,
+    // "[repair]" builds show what the repair cut, as a real job's `changes` does (#3).
+    ...(status === "done" && m.repair ? { changes: ["A place was cut to make the game playable: the second region.", "Cut to make the game playable: a side quest the bots could not finish."] } : {}),
     draftBundleUrl: needsShots ? `/api/mock-cdn/bundles/${m.fixture}.json` : undefined,
     cost: { usd: Number((0.02 * Math.min(t, 20)).toFixed(3)), tokensIn: Math.round(t * 4200), tokensOut: Math.round(t * 900), images: t >= T.reveals.card ? 1 : 0 },
   };

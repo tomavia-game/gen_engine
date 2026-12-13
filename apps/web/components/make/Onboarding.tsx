@@ -40,7 +40,7 @@ export function Onboarding({
   const [adult, setAdult] = useState(false);
   const [review, setReview] = useState(true);
   const [notes, setNotes] = useState("");
-  const layout = layoutSheet(job.questions ?? []);
+  const layout = layoutSheet(job.questions ?? [], { notice: job.notice });
   const asks = asksForAge(job);
   const disabled = busy !== null;
   const noteId = useId();
@@ -76,6 +76,17 @@ export function Onboarding({
         </Link>
       </p>
       <ModelTag model={jobModel(job)} tone="parchment" className={styles.modelTag} />
+
+      {job.notice ? (
+        <div className={styles.notice} role="note" data-testid="unsupported-notice">
+          <p className={styles.noticeText}>{job.notice}</p>
+          {layout.lead ? (
+            <div className={styles.questions}>
+              <Question q={layout.lead} n={++n} value={answers[layout.lead.id]} disabled={disabled} onChange={(v) => set(layout.lead!.id, v)} />
+            </div>
+          ) : null}
+        </div>
+      ) : null}
 
       <div className={styles.rule} aria-hidden="true">
         <span>✦</span>
