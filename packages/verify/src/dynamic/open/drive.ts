@@ -471,9 +471,10 @@ export class Driver {
 
   /**
    * Lose the wanted level: head away from the search centre and the pursuers until
-   * outside the circle (the sim drops stars while unseen there).
+   * outside the circle (the sim drops stars while unseen there). With `outrun`, only that: no garage and no
+   * building to wait in (the escape probe's proof that the chase itself can be fled).
    */
-  escape(): void {
+  escape(outrun = false): void {
     const bot = this.bot;
     const w = bot.state.open?.wanted;
     if (!w || w.level <= 0) {
@@ -485,7 +486,7 @@ export class Driver {
     const t = bot.tick;
     if (this.escapeSince < 0) this.escapeSince = t;
     // A garage clears the stars for a price: use it when near, or once outrunning them has failed for a while.
-    const gar = this.garage();
+    const gar = outrun ? null : this.garage();
     if (gar) {
       const d = Math.hypot(gar.x - p.x, gar.y - p.y);
       if (d < 60 || t - this.escapeSince > 25 * 60) {
@@ -513,7 +514,7 @@ export class Driver {
     // A building near enough to slip into: hide there rather than outrun a pursuit that keeps closing in
     // from every side (pursuers come from all round the player, so a long chase at three or four stars
     // is often seen again before the circle is left).
-    const hide = this.hideout();
+    const hide = outrun ? null : this.hideout();
     if (hide) {
       if (this.hideGoal !== hide.id) bot.say(`hide in ${hide.to} (door at ${hide.x.toFixed(0)},${hide.y.toFixed(0)})`);
       this.hideGoal = hide.id;

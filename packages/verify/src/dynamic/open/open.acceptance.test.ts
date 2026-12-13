@@ -26,6 +26,8 @@ interface Row {
   cpuMs: number;
   runs: { quest: string; kind: string; outcome: string; seconds: number; drills: number; note: string }[];
   ladder: { outcome: string; at: Record<string, number> } | null;
+  escapes: { stars: number; outcome: string; note: string }[];
+  traffic: { cars: number; moving: number; share: number };
 }
 
 async function accept(fixture: string, seeds: number[], drill = false): Promise<Row[]> {
@@ -44,6 +46,10 @@ describe.runIf(process.env.GEN_OPEN_ACCEPTANCE === "1")("open-world acceptance",
       // Each fixture and seed within the CPU the design allots to all of a game's open playtests.
       expect(r.cpuMs, `${r.fixture} seed ${r.seed}`).toBeLessThan(70_000);
     }
+    // Issue #14: the bot loses three and five stars from the first story mission's start on every seed.
+    // Issue #31: the city's traffic keeps moving around the bot through all its missions.
+    for (const r of city!) expect(r.traffic.share, `seed ${r.seed} ${JSON.stringify(r.traffic)}`).toBeGreaterThanOrEqual(0.5);
+    for (const r of city!) expect(r.escapes.map((e) => `${e.stars} ${e.outcome} ${e.note}`.trim()), `seed ${r.seed}`).toEqual(["3 done", "5 done"]);
     for (const r of vale!) {
       expect(r.ladder?.outcome, `seed ${r.seed}`).toBe("done");
       expect(Math.max(...Object.values(r.ladder!.at))).toBeLessThan(1800);

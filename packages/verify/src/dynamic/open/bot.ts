@@ -663,7 +663,7 @@ export class OpenBot {
       return null;
     }
     if (g.kind === "escape") {
-      this.driver.escape();
+      this.driver.escape(!!g.outrun);
       return null;
     }
     // Build mode is only for placing; leave it otherwise (weapons and mining swings need it off).
