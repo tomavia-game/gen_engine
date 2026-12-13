@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { parseSpec, type GameSpec } from "@gen/spec";
-import { OPEN_FIXTURES } from "@gen/spec/fixtures";
+import { FIXTURES, OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { evaluateItem } from "./checklist";
-import { repeatedCrafts, strayItems, unkeptAbilities, unkeptConditions, unkeptPromiseHits } from "./promises";
+import { quotedCountHits, repeatedCrafts, strayItems, unkeptAbilities, unkeptConditions, unkeptPromiseHits } from "./promises";
 import { createStaticCheck } from "./static";
 import { fixture } from "./testkit";
 
@@ -78,3 +78,20 @@ describe("promises the final game keeps", () => {
     expect(issues.filter((i) => i.code === "text.stray_item").length).toBe(2);
   });
 });
+
+describe("counts quoted in text (#20)", () => {
+  it("the reference games quote no count their objectives do not ask", () => {
+    for (const [name, raw] of Object.entries(FIXTURES)) expect(quotedCountHits(parseSpec(raw)), name).toEqual([]);
+  });
+
+  it("finds a wrong count of an item or a foe, and leaves prices, money and two-size counts alone", () => {
+    const s = fixture("side_emberwake");
+    s.dialogues[0]!.nodes[0]!.text = "Bring me 7 Ember Shards. Then defeat 2 Frost Mites. It costs 40 coins.";
+    const hits = quotedCountHits(s);
+    expect(hits.map((h) => [h.name, h.said, h.asked])).toEqual([["Ember Shard", 7, 5]]);
+    // Asked in two sizes: no single count to hold the text to.
+    s.quests.push({ ...s.quests.find((q) => q.id === "old_flames")!, id: "more_flames", stages: [{ text: "Gather ember shards", objective: { type: "collect", ref: "ember_shard", n: 9, to: "" }, then: [] } as never] });
+    expect(quotedCountHits(s).filter((h) => h.path.startsWith("dialogues"))).toEqual([]);
+  });
+});
+

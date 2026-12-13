@@ -122,6 +122,7 @@ export const CODES = {
   "text.stale_name": { severity: "error", desc: "Text names a region, boss, NPC, item or landmark the game no longer has (repair removed or renamed it)." },
   "text.promise_unkept": { severity: "warn", desc: "Text promises an ability, key, quest item or upgrade the player can never get." },
   "text.condition_unkept": { severity: "warn", desc: "Mission text sets a condition (stay unseen, a time limit, fishing) its stage does not keep." },
+  "text.count_mismatch": { severity: "warn", desc: "Text quotes a number of an item or foe (\"bring me 10 Sparks\") that is not the count the game asks of it." },
   "text.stray_item": { severity: "warn", desc: "A mission's description or stage line names a tool or other thing to get that none of its stages asks for." },
   "open.craft_repeated": { severity: "warn", desc: "Two story missions ask the player to make the same one-off tool, weapon, armour or station." },
 

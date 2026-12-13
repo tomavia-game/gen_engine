@@ -14,7 +14,9 @@
  *   or other thing to make or get that none of its stages is about ("craft a Wooden Pick" on a
  *   mission whose stage makes the Stone Pick);
  * - `open.craft_repeated`: two story missions each ask the player to make the same one-off tool,
- *   weapon, armour or station.
+ *   weapon, armour or station;
+ * - `text.count_mismatch`: a line quotes a number of an item or foe ("bring me 10 Sparks") that is not
+ *   the count the game asks of it.
  *
  * All are warnings: the pipeline rewrites what they find from the final stages
  * (`@gen/pipeline` text/final.ts), so a shipped game never carries them.
@@ -304,6 +306,53 @@ export function repeatedCrafts(spec: Spec): RepeatedCraft[] {
   return out;
 }
 
+/* ------------------------------------------------------------ quoted counts */
+
+const COUNTED = new Set(["collect", "deliver", "gather", "craft", "build", "defeat", "destroy", "tame"]);
+const escRe = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** The counts the game asks of an item or a foe: one quest's stages, or every stage and items gate. */
+export function askedCounts(spec: Spec, id: string, quest?: Quest): number[] {
+  const out = new Set<number>();
+  for (const q of quest ? [quest] : spec.quests) for (const st of q.stages) if (COUNTED.has(st.objective.type) && st.objective.ref === id) out.add(Math.max(1, st.objective.n));
+  if (!quest) for (const g of [...spec.regions.flatMap((r) => r.connections.map((c) => c.gate)), ...spec.objects.map((o) => o.gate)]) if (g && g.kind === "items" && g.ref === id) out.add(g.n);
+  return [...out];
+}
+
+export interface CountHit { path: string; text: string; name: string; said: number; asked: number }
+
+/**
+ * A number quoted before an item or foe ("bring me 10 Sparks") that is not the one count the game asks of it (a
+ * quest's description: that quest's own count). The same reading as the pipeline's final text pass
+ * (`fixQuotedCounts`), which rewrites what this finds: money is left alone, and so is a thing asked in two sizes.
+ */
+export function quotedCountHits(spec: Spec): CountHit[] {
+  const out: CountHit[] = [];
+  const things = [
+    ...spec.items.filter((i) => i.kind !== "currency" && i.id !== spec.progression.currency).map((i) => ({ id: i.id, name: i.name })),
+    ...spec.enemies.map((e) => ({ id: e.id, name: e.name })),
+  ].filter((x) => x.name.trim().length >= 3);
+  const paths: { path: string; text: string; quest?: Quest }[] = [];
+  spec.dialogues.forEach((d, di) => d.nodes.forEach((n, ni) => paths.push({ path: `dialogues[${di}].nodes[${ni}].text`, text: n.text })));
+  spec.quests.forEach((q, qi) => paths.push({ path: `quests[${qi}].desc`, text: q.desc, quest: q }));
+  spec.text.intro.forEach((t, i) => paths.push({ path: `text.intro[${i}]`, text: t }));
+  for (const p of paths) {
+    if (!/\d/.test(p.text)) continue;
+    for (const t of things) {
+      const own = askedCounts(spec, t.id, p.quest);
+      const all = p.quest && !own.length ? askedCounts(spec, t.id) : own;
+      if (all.length !== 1) continue;
+      const asked = all[0]!;
+      const re = new RegExp(`\\b(\\d+)\\s+(?:more\\s+)?(?:the\\s+)?${escRe(t.name.replace(/^the\s+/i, ""))}(?:e?s)?\\b`, "gi");
+      for (const m of p.text.matchAll(re)) {
+        const said = Number(m[1]);
+        if (said !== asked && said <= 999) out.push({ path: p.path, text: p.text, name: t.name, said, asked });
+      }
+    }
+  }
+  return out;
+}
+
 /* ------------------------------------------------------------- the check */
 
 const nameOf = (spec: Spec, id: string) => spec.items.find((i) => i.id === id)?.name ?? id;
@@ -321,6 +370,10 @@ export function checkPromises(ctx: Ctx): void {
   for (const h of strayItems(spec)) {
     ctx.add("text.stray_item", h.path, `"${h.text.slice(0, 120)}" names ${h.items.map((i) => nameOf(spec, i)).join(", ")}, which ${h.stage < 0 ? "none of the mission's stages asks for" : "the stage does not ask for"}.`,
       "Name what the stages ask for, or rewrite the line from them.");
+  }
+  for (const h of quotedCountHits(spec)) {
+    ctx.add("text.count_mismatch", h.path, `"${h.text.slice(0, 120)}" asks for ${h.said} ${h.name}, but the game asks for ${h.asked}.`,
+      `Say ${h.asked}, or change the objective's count.`);
   }
   for (const r of repeatedCrafts(spec)) {
     const q = spec.quests[r.quest]!;

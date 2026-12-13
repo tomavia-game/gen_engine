@@ -21,6 +21,17 @@ const E: FixtureName = "side_emberwake";
 const L: FixtureName = "top_lanternfox";
 
 const cases: Case[] = [
+  {
+    name: "dialogue and a quest description that quote a count the quest does not ask", fixture: E,
+    mutate: (s) => {
+      s.dialogues[0]!.nodes[0]!.text = "Bring me 7 Ember Shards from the ice, little one.";
+      s.quests.find((q) => q.id === "old_flames")!.desc = "Tamsin would like 3 ember shards back.";
+    },
+    want: [
+      { code: "text.count_mismatch", path: "dialogues[0].nodes[0].text", severity: "warn", message: /asks for 7 Ember Shard, but the game asks for 5/ },
+      { code: "text.count_mismatch", path: /^quests\[\d+\]\.desc$/, severity: "warn" },
+    ],
+  },
   /* ------------------------------------------------------------ references */
   {
     name: "text promising an ability whose item is never placed", fixture: E,
