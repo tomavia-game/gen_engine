@@ -93,3 +93,16 @@ function regionHere(g: Game): string {
   const id = regionIdHere(g);
   return g.spec.regions.find((r) => r.id === id)?.name ?? "";
 }
+
+/**
+ * What the end card says when the time limit runs out (#5). The model's lose text is about the final
+ * threat as often as about time ("Chief Varg knocked you down"), so it is used only when it names no
+ * boss or enemy; otherwise the engine says what happened and what to try.
+ */
+export function timeUpLine(g: Game): string {
+  const text = g.spec.lose.text?.trim() ?? "";
+  const lower = text.toLowerCase();
+  const names = [...g.spec.bosses.map((b) => b.name), ...g.spec.enemies.map((e) => e.name)].filter((n) => n && n.trim().length > 2);
+  if (text && !names.some((n) => lower.includes(n.toLowerCase()))) return text;
+  return "Time ran out. Follow the marker straight to the next step and leave side paths for later.";
+}
