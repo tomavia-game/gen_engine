@@ -815,9 +815,10 @@ and no spec id ever reaches a sentence.
   (`Planner.within`): money a mission asks for is not said to come from that
   mission's pay. The innermost reason wins. A step's own words (a fight, a
   survive, a foe-drop source) are written before the way is checked, so a
-  detour keeps its own text, reason and how line; a how line is shown only
-  when it fits the step's words (`howFits` in `guide/how.ts`: a fight never
-  gets the mining line). For a defeat step `hunt()` points at a foe the player
+  detour keeps its own text, reason and how line, with the stage itself in
+  `after`; a how line is shown only when it fits the step's words (`howFits`
+  in `guide/how.ts`: a fight never gets the mining line), and the escort's how
+  line names the person escorted. For a defeat step `hunt()` points at a foe the player
   can reach now (the nearest live foe with no shut way between, then the
   nearest placed one in reach, then the nearest at all) and works back through
   a seal only when every foe is shut away. In a game with waves a survive step
