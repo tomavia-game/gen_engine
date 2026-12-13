@@ -18,6 +18,12 @@ The browser player. `GamePlayer` takes a spec, resolved assets and balance multi
 | `src/input/` | Keyboard and mouse, gamepad, touch stick, bindings |
 | `src/audio/` | Sound effects (four kits, event mapping) and a generative music engine (twelve moods); no audio files |
 
+Regional drawing details that keep what is seen and what the sim does in step:
+
+- **Natural walls** (`render2d/terrain/walls.ts`, `naturalWallMask`): in an outdoor top-view area every solid cell is drawn as wall mass (planted, or shaded near a set piece) except a set piece's own footprint, so a tree-line cell next to a landmark or bridge never reads as grass the hero stops against.
+- **No false loot** (`readsAsLoot` in `render2d/decorPlan.ts`, also used by `render3d/decor.ts`): container decor on walkable ground in a regional top-view area is left out, since it would look like a breakable that never breaks.
+- **Room pieces** (`assets/slots.ts`, `slotEntry`): a `prop:<biome>:<category>:<place>` slot a bundle does not resolve draws its category's slot, so games built before room pieces look as they did.
+
 ## Commands
 
 ```bash
@@ -41,7 +47,11 @@ A first-time player must always see the goal, the next step and which way to go.
 - **Tracker** (`ui/play/Widgets.tsx`): each active quest's `instruction` (stage title only as a fallback), main quest first, with a progress bar for counts. When the guide differs from the main stage, a highlighted **Next** line shows it with its reason.
 - **Waypoint** (`ui/play/Waypoint.tsx`, geometry in `ui/waypoint.ts`): follows the guide's target, else the main quest's, through `HudProps.project`. A bobbing marker over an on-screen target; an edge arrow with label and rough distance for an off-screen one, slid clear of HUD widgets; faded near the player. Skipped without `project`. The shell (`player/controller.ts`) projects through whichever renderer is active.
 - **Goal**: `spec.text.goal` (falling back to the synopsis) on the title screen, on the briefing card shown when play starts ("Your goal" and "First"), in the pause menu and in **What now?** (`ui/screens/Help.tsx`: H or Tab, the left stick click on a pad (Back held in open worlds), the ? button), which pauses the game and lists the goal, next step, every objective and the controls for the device.
-- **Cards** (`ui/notices.ts`): banners, objective changes and the briefing share one lane, so they queue rather than stack; the lane is held while a dialogue, shop or level-up panel is open.
+- **Cards** (`ui/notices.ts`): banners, objective changes and the briefing share one lane, so they queue rather than stack; the lane is held while a dialogue, shop or level-up panel is open. In open worlds the act banner is a card in that lane too, so it waits for the goal card; the hint lane is held while a card is up (`cardsHoldHints`); and the opening lesson waits until no card or hint is on screen (`teachingBusy`): one overlay teaches at a time.
+- **One modal at a time** (`ui/screens/modal.ts`, `modalStack`): each mode shows at most one card of its own (title, intro, dialogue, shop, level-up, "You fell", the end card, an open world's screens) and the pause menu or **What now?** sits on top; over a full-screen death or end card only the pause menu shows. The play page mounts no end card of its own.
+- **Title and intro** (`ui/screens/TitleIntro.tsx`): a permadeath game says so on the title screen (`PERMADEATH_NOTE`). The intro pager pages through `introLines(spec)` (`ui/objectives.ts`): the intro without blank lines, repeats, or a line that restates the goal (one carrying at least 70% of the goal's content words), since the title and the goal card already show it.
+- **Death screen** (`ui/deathText.ts`): under "You fell" the sim's death line (`SimState.deathText`: what knocked the player down, where, and what to try), else the game's lose text for older builds.
+- **Last foes** (`ui/play/WaveMarkers.tsx`): when `WAVE_MARK` or fewer enemies of a wave (`state.wave.ids`), or of a room the player is shut in (`SimState.sealFoes`), are left, each gets a pin on screen or an edge arrow off it, drawn like the waypoint.
 - **Tokens** (`ui/tokens.ts`, `ui/TokenText.tsx`): `{jump}`, `{interact}` and the other control tokens become the key, pad button or touch button for the device in use, and change with it. Unknown tokens show as plain words.
 
 The HUD dev page (`node packages/runtime/dev-ui/build.mjs`, then open `packages/runtime/dev-ui/index.html`) has a scenario for each: `guide`, `marker`, `briefing`, `help`, `objective`, `dlgquest`, `hints`. `node packages/runtime/dev-ui/flows.cjs` drives them with keyboard, a fake gamepad and touch; `dev-ui/shoot.cjs` takes screenshots.
@@ -55,7 +65,7 @@ Games with `spec.open` (docs/OPENWORLD.md) get an extra layer, all in `src/ui/op
 | Mission panel | `OpenHud.tsx` | Replaces the tracker: one active mission with its kind, title, step, the engine instruction, a timer (red under 15 s), race checkpoints or counts, its fail conditions, and the guide's **Next** line when something is in the way. With no mission, the next step and a pointer to the map. |
 | Minimap cluster | `OpenHud.tsx`, `Minimap.tsx` | Circular minimap (turns with `HudProps.view().yaw`, zooms out with speed), the district, the route chip (target and distance, the same straight-line distance as the on-screen marker), wanted stars with the escape fill and what to do, clock with the dusk warning, money with a rising +n, Map / Items or Crafting / Build / Weapons buttons. Bottom-left; top-left on touch. |
 | Gauges | `OpenHud.tsx` | Vehicle (speed, condition), current weapon (magazine, spare, reload ring; tap for the wheel), the build bar (block hotbar, and the reason when the ghost is red). |
-| Offer, failed, sleep | `MissionCards.tsx` | Mode `offer`: kind, giver, description, the first step and where, the reward, Accept / Not now. Mode `failed`: why, Retry (from the step's start) and Abandon, each explained. Mode `sleep`. |
+| Offer, failed, sleep | `MissionCards.tsx` | Mode `offer`: kind, giver, description, the first step and where, the reward, the time limit (`timeText`: which step is timed and for how long, "from when you step outside" when the card is shown indoors) and what fails it, Accept / Not now. **What now?** offers Abandon for a running mission (`AbandonMission`), not only the failed card. Mode `failed`: why, Retry (from the step's start) and Abandon, each explained. Mode `sleep`. |
 | Map | `MapScreen.tsx` | Menu `map`: drag, wheel or pinch to zoom, click or tap to set a waypoint; a list of the next step, missions on offer (with kind and district) and places found, which centres the map on focus and sets the waypoint on choose; legend; fog over unexplored chunks. |
 | Items and crafting | `BagScreen.tsx` | Menus `inventory` and `craft`: item grid with counts and a Place button for blocks; recipes by station (by hand, stations in reach, the rest), ready first, with "You need 2 more Stone" or "Needs a Furnace nearby", Make 1 / Make 5. |
 | Weapon wheel | `WeaponWheel.tsx` | Menu `weapons`. |
@@ -106,7 +116,7 @@ The shell calls `readFrame` (`src/input/camera.ts`) once per sim tick instead of
 | Accelerate | W | RT (or push the stick) | Push the steering stick |
 | Brake, reverse | S | LT | Brake button (hold) |
 | Steer | A, D | Left stick | Steering stick (point where to go) |
-| Handbrake | Space | B | Drift button |
+| Handbrake | Shift, Space (the same keys as Dash, so a tip may name either) | B | Drift button |
 | Horn | G | Right stick click | Horn button |
 | Turn the 3D camera | Z, X | Right stick (when it does not aim) | |
 | Pause | Esc, P | Start | Pause |
