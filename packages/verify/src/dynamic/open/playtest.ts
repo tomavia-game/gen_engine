@@ -14,7 +14,7 @@
  * Every run is independent (its own sim from an injection), so runs can be spread
  * over workers; here they run in order within a wall-clock budget.
  */
-import { Tile, type Area, type BuiltWorld, type GameSpec, type Injection, type Issue, type PlaytestResult, type Sim } from "@gen/spec";
+import { Flag, type BuiltWorld, type GameSpec, type Issue, type PlaytestResult, type Sim } from "@gen/spec";
 import { createSim } from "@gen/sim";
 import type { MissionPlan, MissionStart } from "../../open/plan";
 import { missionPlan } from "../../open/plan";
@@ -25,6 +25,7 @@ import type { BossBalance } from "../balance";
 import { missionDirector, quiet } from "./director";
 import { LADDER_CAP, ladderHeld, ladderIssues, ladderTools, type LadderRun } from "./ladder";
 import type { OpenRunResult } from "./types";
+import { escapeIssues, escapeProbes, type EscapeRun } from "./escape";
 
 /** Simulated-second caps per run (docs/OPENWORLD.md). */
 /** Story and side missions have three to five stages in generated games, so their caps allow a fifth stage's play. */
@@ -43,6 +44,42 @@ export interface MissionRun extends OpenRunResult {
   kind: MissionStart["kind"];
   order: number;
   seed: number;
+  /** Ambient traffic seen in the open area (`trafficSample`): driven cars near the player, and how many of them moved. */
+  traffic?: TrafficCount;
+}
+
+/** Driven cars counted near the player once a second, and how many of them were moving (issue #31). */
+export interface TrafficCount {
+  cars: number;
+  moving: number;
+}
+
+/** Cars within this many tiles of the player are counted: about what the player sees on foot, a little more. */
+const TRAFFIC_NEAR = 40;
+
+/**
+ * Once a simulated second in the open area: count the cars someone drives (traffic, gangs; not the player's own, not
+ * pursuers, not parked ones) near the player, and the ones moving. A street of cars that stand for minutes behind
+ * one another is what issue #31 saw; the report's share makes it visible on every generated city.
+ */
+export function trafficSampler(sim: Sim): { sample: () => void; count: TrafficCount } {
+  const count: TrafficCount = { cars: 0, moving: 0 };
+  let last = -Infinity;
+  const sample = () => {
+    const st = sim.state;
+    if (st.tick - last < 60 || !st.open || st.mode !== "playing") return;
+    const p = st.entities.find((e) => e.kind === "player");
+    if (!p || !st.areaId.startsWith("open")) return;
+    last = st.tick;
+    const mine = st.open.vehicle?.entity;
+    for (const e of st.entities) {
+      if (e.kind !== "vehicle" || e.id === mine || !(e.flags & Flag.Driving) || e.flags & (Flag.Owned | Flag.Pursuing) || e.hp <= 0) continue;
+      if (Math.hypot(e.x - p.x, e.y - p.y) > TRAFFIC_NEAR) continue;
+      count.cars++;
+      if (Math.hypot(e.vx, e.vy) > 0.5) count.moving++;
+    }
+  };
+  return { sample, count };
 }
 
 /**
@@ -58,42 +95,8 @@ export function missionCap(spec: GameSpec, start: MissionStart): number {
   return Math.min(Math.max(base, OPEN_CAPS.finale), base + 60 * Math.max(0, work - 2) + (work >= 2 ? 60 : 0));
 }
 
-/** A free walkable tile next to a point (not the point's own cell), for placing the bot beside a giver. */
-export function besidePoint(area: Area, x: number, y: number): { x: number; y: number } {
-  const free = (cx: number, cy: number) => cx >= 0 && cy >= 0 && cx < area.w && cy < area.h && area.tiles[cy * area.w + cx] === Tile.Empty;
-  const x0 = Math.floor(x);
-  const y0 = Math.floor(y);
-  for (let r = 1; r <= 4; r++) {
-    // Prefer straight neighbours (south first: doors face the street), then diagonals.
-    for (const [dx, dy] of [[0, r], [0, -r], [r, 0], [-r, 0], [r, r], [-r, r], [r, -r], [-r, -r]] as const) {
-      if (free(x0 + dx, y0 + dy)) return { x: x0 + dx + 0.5, y: y0 + dy + 0.5 };
-    }
-  }
-  return { x, y };
-}
-
-/** Where a mission's start is placed: beside its giver, or on its place. */
-export function startPlacement(spec: GameSpec, world: BuiltWorld, start: MissionStart): { area: string; pos: { x: number; y: number } } | null {
-  for (const [id, a] of Object.entries(world.areas)) {
-    if (start.giver) {
-      const s = a.spawns.find((sp) => sp.kind === "npc" && sp.ref === start.giver);
-      if (s) return { area: id, pos: besidePoint(a, s.x, s.y) };
-    }
-  }
-  if (start.at) {
-    for (const [id, a] of Object.entries(world.areas)) {
-      const p = a.anchors[start.at] ?? a.anchors[`door:${start.at}`];
-      if (p) return { area: id, pos: besidePoint(a, p.x, p.y + 2) };
-    }
-  }
-  void spec;
-  return null;
-}
-
-/** The plan's injection for a mission start (a copy: the run adds where to stand). */
-export function startInjection(_spec: GameSpec, start: MissionStart): Injection {
-  return { ...start.injection, items: { ...(start.injection.items ?? {}) } };
-}
+export { besidePoint, startInjection, startPlacement } from "./start";
+import { startInjection, startPlacement } from "./start";
 
 export interface MissionRunOptions extends Partial<OpenBotOptions> {
   /** Override the cap (simulated seconds). */
@@ -126,16 +129,17 @@ export function playMission(spec: GameSpec, world: BuiltWorld, seed: number, sta
   // until the wanted level is gone, as the director's escape goal intends: the offer comes back.
   bot.accept = (q) => q === start.quest && !((sim.state.open?.wanted?.level ?? 0) > 0 && quiet(spec, q));
   const cap = o.cap ?? missionCap(spec, start);
+  const traffic = trafficSampler(sim);
   const done = () => sim.state.quests.find((q) => q.id === start.quest)?.state === "done";
   // Played on from where the last mission ended: the walk to this one's start is not its time.
   const notTaken = () => sim.state.quests.find((q) => q.id === start.quest)?.state === "inactive";
-  const res = place ? bot.run(done, cap, from ? notTaken : undefined) : {
+  const res = place ? bot.run(() => (traffic.sample(), done()), cap, from ? notTaken : undefined) : {
     outcome: "softlock" as const, seconds: 0, cpuMs: 0, deaths: 0, retries: 0, drove: 0, log: [],
     stuck: { area: "", x: 0, y: 0, district: "", objective: `${start.quest}: take the mission`, note: `neither the giver ${start.giver || "-"} nor the place ${start.at || "-"} is in the built world` },
   };
   // Finishing the finale wins the game; that is the mission passing.
   const outcome = res.outcome === "won" && done() ? "done" : res.outcome;
-  return { bot, sim, run: { ...res, outcome, quest: start.quest, kind: start.kind, order: start.order, seed, chained: !!from, ...(bot.bossStarts.length ? { bossStarts: bot.bossStarts } : {}) } };
+  return { bot, sim, run: { ...res, outcome, quest: start.quest, kind: start.kind, order: start.order, seed, chained: !!from, ...(bot.bossStarts.length ? { bossStarts: bot.bossStarts } : {}), ...(traffic.count.cars ? { traffic: traffic.count } : {}) } };
 }
 
 /**
@@ -194,6 +198,8 @@ export interface OpenPlaytestOptions {
   chain?: boolean;
   /** VerifyOptions.finaleFromHome: a chained finale stuck on the way is played again from its planned start. */
   finaleFromHome?: boolean;
+  /** Run the escape probes on the first seed of a game with a wanted level (default true; escape.ts). */
+  escape?: boolean;
 }
 
 export interface OpenPlaytestReport {
@@ -201,6 +207,10 @@ export interface OpenPlaytestReport {
   /** Missions on the plan not played for lack of time. */
   skipped: string[];
   ladder?: LadderRun;
+  /** Ambient traffic over every mission run (issue #31): driven cars counted near the player and the share moving. */
+  traffic: TrafficCount & { share: number };
+  /** Escape probes (issue #14): three and five stars lost from the first story mission's start, first seed only. */
+  escapes: EscapeRun[];
   /** Auto-balance multipliers (empty when no boss was met or none needed changing). */
   balance: Record<string, number>;
   bosses: BossBalance[];
@@ -228,7 +238,7 @@ export function openPlaytests(spec: GameSpec, worldFor: (seed: number) => BuiltW
   const t0 = performance.now();
   const plan = o.plan ?? missionPlan(spec);
   const budget = o.budgetMs ?? Infinity;
-  const out: OpenPlaytestReport = { runs: [], skipped: [], balance: { ...(o.withBalance ?? {}) }, bosses: [], cpuMs: 0, simSeconds: 0, wallMs: 0 };
+  const out: OpenPlaytestReport = { runs: [], skipped: [], escapes: [], traffic: { cars: 0, moving: 0, share: 1 }, balance: { ...(o.withBalance ?? {}) }, bosses: [], cpuMs: 0, simSeconds: 0, wallMs: 0 };
   let balanced = !!o.withBalance || o.balance === false;
   const order = runOrder(plan);
   const seeds = o.seeds.length ? o.seeds : [spec.meta.seed];
@@ -299,6 +309,9 @@ export function openPlaytests(spec: GameSpec, worldFor: (seed: number) => BuiltW
         }
       }
     }
+    // The law can be shaken off (issue #14): cheap runs (a second or two), on the first seed only.
+    if (o.escape !== false && seed === seeds[0] && plan.won) out.escapes = escapeProbes(spec, world, seed, plan, out.balance);
+    for (const e of out.escapes) if (e.seed === seed) out.cpuMs += e.cpuMs;
     // A ladder with no mission run (nothing on the plan) is not a ladder result: the missions say why. Nor is a
     // chain that was cut short without failing: story missions skipped for lack of time (reported static-only)
     // or a plan with no winning path (its static errors say why). Only a chain that played every story mission
@@ -316,6 +329,11 @@ export function openPlaytests(spec: GameSpec, worldFor: (seed: number) => BuiltW
       };
     }
   }
+  for (const r of out.runs) {
+    out.traffic.cars += r.traffic?.cars ?? 0;
+    out.traffic.moving += r.traffic?.moving ?? 0;
+  }
+  out.traffic.share = out.traffic.cars ? Math.round((out.traffic.moving / out.traffic.cars) * 100) / 100 : 1;
   out.wallMs = Math.round(performance.now() - t0);
   return out;
 }
@@ -376,6 +394,19 @@ export function missionIssues(spec: GameSpec, run: MissionRun): Issue[] {
   }
 }
 
+/** Fewer driven cars than this in a report's samples say nothing about the traffic (a survival game, a short run). */
+export const TRAFFIC_MIN_SAMPLES = 200;
+/** Below this share of driven cars moving, the streets look parked (issue #31 saw almost none moving). */
+export const TRAFFIC_MIN_SHARE = 0.5;
+
+/** A city whose traffic stands still around the player: a warning with the share the runs saw. */
+export function trafficIssues(t: OpenPlaytestReport["traffic"] | undefined): Issue[] {
+  if (!t || t.cars < TRAFFIC_MIN_SAMPLES || t.share >= TRAFFIC_MIN_SHARE) return [];
+  return [issue("playtest.open_traffic_stalled", "open",
+    `Only ${Math.round(t.share * 100)}% of the driven cars near the player were moving over the mission runs (${t.moving} of ${t.cars} counted once a second): the streets look parked.`,
+    "This is an engine fault (traffic that never gives up waiting), not a spec problem; report it. Fewer cars (a lower district traffic tier) makes it rarer.", "warn")];
+}
+
 /** Issues for the whole open playtest: failed runs, skipped missions, the ladder. */
 export function openIssues(spec: GameSpec, rep: OpenPlaytestReport): Issue[] {
   const out: Issue[] = [];
@@ -384,6 +415,8 @@ export function openIssues(spec: GameSpec, rep: OpenPlaytestReport): Issue[] {
     out.push(issue("playtest.open_static_only", "", `Not played for lack of time (checked statically only): ${rep.skipped.join(", ")}.`));
   }
   if (rep.ladder) out.push(...ladderIssues(spec, rep.ladder));
+  out.push(...escapeIssues(rep.escapes ?? []));
+  out.push(...trafficIssues(rep.traffic));
   for (const r of rep.runs) {
     if (!r.restarted) continue;
     const title = spec.quests.find((q) => q.id === r.quest)?.title ?? r.quest;

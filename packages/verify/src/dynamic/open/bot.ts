@@ -663,7 +663,7 @@ export class OpenBot {
       return null;
     }
     if (g.kind === "escape") {
-      this.driver.escape();
+      this.driver.escape(!!g.outrun);
       return null;
     }
     // Build mode is only for placing; leave it otherwise (weapons and mining swings need it off).
@@ -764,7 +764,7 @@ export class OpenBot {
         // Interact goes to whatever is nearest: a parked vehicle, or another person or object (the prompt
         // shows on it, not on the target), would take the press. Step to the far side of the target first.
         if (d < reach && e && !this.driving()) {
-          const other = g.kind === "board" ? this.closerPerson(e) : this.closerVehicle(e, d) ?? (e.flags & Flag.Interactable ? null : this.state.entities.find((v) => v.id !== e.id && v.flags & Flag.Interactable) ?? null);
+          const other = g.kind === "board" ? this.closerPerson(e) ?? this.nearerVehicle(e) : this.closerVehicle(e, d) ?? (e.flags & Flag.Interactable ? null : this.state.entities.find((v) => v.id !== e.id && v.flags & Flag.Interactable) ?? null);
           if (other) {
             const key = goalKey(g);
             if (this.sideFor.key !== key) this.sideFor = { key, t: st.tick };
@@ -1394,6 +1394,21 @@ export class OpenBot {
       } else if (v.flags & Flag.Interactable) dv = Math.hypot(v.x - p.x, v.y - p.y) - Math.max(v.w, v.h) / 2;
       else continue;
       if (dv < 2 && dv <= dt + 0.05) return v;
+    }
+    return null;
+  }
+
+  /**
+   * Another vehicle whose body is nearer than this one's: the sim gives Interact to the nearest vehicle edge, so
+   * getting in from here would take that one (the van the player came in, parked beside the cab to board).
+   */
+  private nearerVehicle(v: EntityView): EntityView | null {
+    const p = this.me();
+    const edge = (u: EntityView) => Math.hypot(Math.max(0, Math.abs(p.x - u.x) - u.w / 2), Math.max(0, Math.abs(p.y - u.y) - u.h / 2));
+    const dv = edge(v);
+    for (const u of this.state.entities) {
+      if (u.id === v.id || u.kind !== "vehicle" || u.hp <= 0) continue;
+      if (edge(u) <= dv + 0.05 && edge(u) < 2) return u;
     }
     return null;
   }

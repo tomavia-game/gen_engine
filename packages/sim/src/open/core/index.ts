@@ -8,7 +8,7 @@ export {
   type SpawnFactory,
 } from "./stream";
 export {
-  hostileSpawnOk, spawnOk, onScreen, viewRadius, reach, isDriving, walkable, ringPoint, inSafeZone, inLight, isDark, respawnGrace, registerSpawnVeto, type SpawnVeto,
+  hostileSpawnOk, hostileClear, spawnOk, onScreen, viewRadius, reach, isDriving, walkable, ringPoint, inSafeZone, inLight, isDark, respawnGrace, registerSpawnVeto, type SpawnVeto,
 } from "./safety";
 export { currentRegion, districtCleared } from "./district";
 export { advanceClock, setHour, sleepBlocker, startSleep, rememberRest, dayLength, sunAt } from "./clock";

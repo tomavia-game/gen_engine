@@ -17,11 +17,11 @@
  * one new car per WANTED.carEvery at most, so they arrive one by one with their sirens.
  * Pursuers on foot and in cars show on the map while the level lasts.
  */
-import { AMBIENT, Flag, OPEN, OPEN_FAIR, WANTED, type Faction } from "@gen/spec";
+import { AMBIENT, Flag, OPEN, WANTED, type Faction } from "@gen/spec";
 import { setFlag, type Entity } from "../../entity";
 import type { Game } from "../../game";
 import { spawnEnemy } from "../../spawn";
-import { inSafeZone, isDriving, onScreen, reach, ringPoint, room, scaleToDistrict, spawnOk, viewRadius, walkable } from "../core";
+import { hostileClear, inSafeZone, onScreen, reach, ringPoint, room, scaleToDistrict, spawnOk, walkable } from "../core";
 import { crime } from "./data";
 import { classify, lawFaction } from "./factions";
 import { inGrace } from "./wanted";
@@ -69,11 +69,6 @@ export function pursuitSpawnOk(g: Game, x: number, y: number): boolean {
   const v2 = p.vx * p.vx + p.vy * p.vy;
   if (v2 > 1 && (x - p.x) * p.vx + (y - p.y) * p.vy > 0) return false;
   return !onScreen(g, x, y) && !inGrace(g) && !inSafeZone(g, x, y);
-}
-
-/** How far out a pursuer may first appear: what the player sees (OPEN_FAIR.view) plus OPEN_FAIR.hostileEdge. */
-export function hostileClear(g: Game): number {
-  return viewRadius(g) + (isDriving(g) ? OPEN_FAIR.hostileEdge.drive : OPEN_FAIR.hostileEdge.foot);
 }
 
 /** The spawn ring for pursuers: WANTED.spawnMin..spawnMax (through `reach`), moved out past `hostileClear`. */

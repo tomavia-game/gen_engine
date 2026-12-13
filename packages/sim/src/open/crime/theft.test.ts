@@ -5,11 +5,11 @@
  * Delivering the stolen car to a garage pays the reward and charges no garage fee.
  */
 import { describe, expect, it } from "vitest";
-import { ECONOMY, NO_INPUT, WANTED, type GameSpec } from "@gen/spec";
+import { ECONOMY, Flag, NO_INPUT, WANTED, type GameSpec } from "@gen/spec";
 import type { Entity } from "../../entity";
 import { run } from "../../testing";
 import { live, openGame, openSpec, place, quest } from "../core/test-helpers";
-import { enterVehicle, spawnVehicle } from "../vehicles";
+import { enterVehicle, exitVehicle, spawnVehicle } from "../vehicles";
 import { ROAD_Y, cityVehicleSpec, vehicleGame } from "../vehicles/testkit";
 import { crime } from "./data";
 import { garagePrice } from "./economy";
@@ -93,6 +93,51 @@ describe("stealing a vehicle", () => {
     const ev = run(g, Math.round(WANTED.reportDelay * 60) + 5);
     expect(ev.find((e) => e.t === "crime")).toMatchObject({ crime: "theft" });
     expect(crime(g).stars).toBe(1);
+  });
+
+  it("getting back into a car the player already took is not a second theft (a stop on a pier added a star each time)", () => {
+    const g = vehicleGame(cityVehicleSpec());
+    crime(g).spawnT = 1e9;
+    const v = spawnVehicle(g, "hatchback", 60, ROAD_Y + 1, { dir: 0 })!;
+    g.player.x = 60;
+    g.player.y = ROAD_Y - 0.6;
+    g.newEntity("ped", "office_worker", 66.5, ROAD_Y, 0.6, 0.6);
+    g.step(NO_INPUT);
+    expect(enterVehicle(g, v, true)).toBe(true);
+    let ev = run(g, Math.round(WANTED.reportDelay * 60) + 5);
+    expect(ev.filter((e) => e.t === "crime" && e.crime === "theft")).toHaveLength(1);
+    const stars = crime(g).stars;
+    expect(stars).toBe(1);
+    for (let k = 0; k < 3; k++) {
+      expect(exitVehicle(g, true)).toBe(true);
+      run(g, 30);
+      expect(enterVehicle(g, v, true)).toBe(true);
+      ev = run(g, Math.round(WANTED.reportDelay * 60) + 5);
+      expect(ev.filter((e) => e.t === "crime")).toEqual([]);
+    }
+    expect(crime(g).stars).toBe(stars);
+  });
+
+  it("a pursuit car the player takes stops being one of the chase (no siren, not counted, not marked as a pursuer)", () => {
+    const g = vehicleGame(cityVehicleSpec());
+    g.player.x = 120;
+    g.player.y = ROAD_Y - 0.6;
+    g.inject({ wanted: 3 });
+    crime(g).spawnT = 0;
+    let car: Entity | undefined;
+    for (let i = 0; i < 60 * 40 && !car; i++) {
+      g.step(NO_INPUT);
+      crime(g).escapeT = 0;
+      car = live(g).find((e) => e.kind === "vehicle" && e.ai.owPur && e.alive);
+    }
+    expect(car, "a pursuit car joined the chase").toBeTruthy();
+    expect(car!.flags & Flag.Pursuing).toBeTruthy();
+    car!.x = g.player.x + 1.6;
+    car!.y = ROAD_Y + 1;
+    car!.vx = car!.vy = 0;
+    expect(enterVehicle(g, car!, true)).toBe(true);
+    expect(car!.ai.owPur).toBe(false);
+    expect(car!.flags & (Flag.Pursuing | Flag.Siren)).toBe(0);
   });
 
   it("delivering a damaged, wanted car to the garage finishes the mission: the reward is paid and no garage fee is taken", () => {

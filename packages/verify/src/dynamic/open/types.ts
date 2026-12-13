@@ -24,7 +24,8 @@ export type Goal =
   /** Chase a moving target (a vehicle or a runner): drive after it, ram it, shoot it. */
   | { kind: "chase"; area: string; entity: number; x: number; y: number; why: string }
   /** Lose the pursuit: get out of sight and out of the search circle. */
-  | { kind: "escape"; why: string }
+  /** outrun: no garage and no building to wait in, only the chase itself (the escape probe, escape.ts). */
+  | { kind: "escape"; why: string; outrun?: boolean }
   /** Push a block onto a pressure plate (a puzzle in a special region): the regional push solver plays it. */
   | { kind: "push"; area: string; plate: { x: number; y: number }; block: { x: number; y: number }; why: string }
   /** Mine the block on this tile (stand next to it and swing). */
