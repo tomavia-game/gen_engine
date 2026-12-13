@@ -177,10 +177,14 @@ describe("kernel", () => {
     expect(g.d.sealed).toContain("r2");
     expect(door.obj!.open).toBe(false);
     expect(g.grid.at(8, 2)).toBe(Tile.Solid);
+    // #30: the foes keeping the player shut in are on the state, for the HUD's markers.
+    const rat = (g.state.entities as Entity[]).find((x) => x.kind === "enemy")!;
+    expect(g.state.sealFoes).toEqual([rat.id]);
     for (const e of g.state.entities as Entity[]) if (e.kind === "enemy") e.hp = 0, g.remove(e);
     run(g, 3);
     expect(g.d.sealed).not.toContain("r2");
     expect(door.obj!.open).toBe(true);
+    expect(g.state.sealFoes).toBeUndefined();
   });
 
   it("a room's foe that left the room does not keep it sealed", () => {
