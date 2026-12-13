@@ -134,7 +134,7 @@ How another system plugs in:
 | World spawns of a new kind | `registerSpawnKind("vehicle", (g, sp) => Entity \| null)`: the core streams them like any spawn (in within `OPEN.activeRadius`, out beyond `OPEN.despawnRadius`, never twice, never after `gone`). |
 | Keep an entity live | `pin(e, owner)` / `unpin(e)` / `isPinned(e)` (stored in `e.ai.owPin`, so saved). `ensureLive(g, uid, owner)` brings a world spawn in now at any distance and pins it; `liveSpawn(g, uid)` finds it. |
 | Your own entities | Traffic, pursuers, mission spawns: yours to create and remove; the core never removes them (it removes only streamed spawns and its ambient enemies). Keep under the cap with `room(g)` (slots left below `SPAWN_CAP` = `OPEN.maxEntities - OPEN.streamReserve`). At the cap, nearer world spawns replace the furthest streamed or ambient-core entities. |
-| Fair spawn points | `ringPoint(g, min, max)` (seeded), `walkable(g, x, y, flying)`, then `hostileSpawnOk(g, x, y)` for anything hostile (distance, on screen (`onScreen`: within `OPEN_FAIR.view`, a radius of 28 tiles on foot and 66 while driving, what the 3D orbit camera shows), safe circles and districts, `OPEN_FAIR.safeRadius` of safehouses, homes, clinics and beds, respawn grace, light after dark, registered vetoes) or `spawnOk` for harmless things (off screen). `registerSpawnVeto(fn)` adds a rule (S4: placed lights and beds). Every spawn ring, despawn distance and streaming radius goes through `reach(g, r)`, which adds `view.drive - view.foot` while the player drives, so a ring that is off screen on foot stays off screen at speed (`core/view.test.ts`). |
+| Fair spawn points | `ringPoint(g, min, max)` (seeded), `walkable(g, x, y, flying)`, then `hostileSpawnOk(g, x, y)` for anything hostile (distance, within `hostileClear(g)` (the view radius plus `OPEN_FAIR.hostileEdge`, past every camera's view), on screen (`onScreen`: within `OPEN_FAIR.view`, a radius of 28 tiles on foot and 66 while driving, what the 3D orbit camera shows), safe circles and districts, `OPEN_FAIR.safeRadius` of safehouses, homes, clinics and beds, respawn grace, light after dark, registered vetoes) or `spawnOk` for harmless things (off screen). `registerSpawnVeto(fn)` adds a rule (S4: placed lights and beds). Every spawn ring, despawn distance and streaming radius goes through `reach(g, r)`, which adds `view.drive - view.foot` while the player drives, so a ring that is off screen on foot stays off screen at speed (`core/view.test.ts`). |
 | District | `currentRegion(g)` (district under the player, or the area's region elsewhere), `difficultyAt(g, x, y)`, `scaleToDistrict(g, e)` for enemies you spawn (stats by the district's difficulty). `reach`, `clear` and `in_region` already read districts; `enter_region` fires on every district change. |
 | Clock | `core(g).hour`, `.day`, `.phase`; `advanceClock(g, hours)` (fires hour and phase signals), `setHour`, `sleepBlocker`, `startSleep`, `dayLength`. |
 | Respawn | `core(g).respawns` (count) and `core(g).respawnAt` (play time): compare with your own last-seen count in your `world` hook to react (S3: clear wanted; S5: fail a timed or escort stage). `respawnGrace(g)` is the seconds of grace left. |
@@ -210,7 +210,10 @@ at least as near is offered: a `VEHICLE.enterTime` lock, then driving. The promp
 marks only what the press goes to (`prompt` in `system.ts`): with a car and a person
 both in reach, `Flag.Interactable` is on the nearer one alone, so the prompt never
 promises a talk and opens a car door. Vehicles the player does not own need the
-`hotwire` ability; a crew is thrown out (`unloadCrew`) and listeners hear `theft`.
+`hotwire` ability; a crew is thrown out (`unloadCrew`) and listeners hear `theft`,
+once per vehicle (`ai.taken`: getting back into a car already taken is no new
+theft). A pursuit car the player takes leaves the chase (`owPur` cleared, no
+siren or `Pursuing` flag).
 Getting out picks the left door, the right, behind, ahead, then the nearest
 standable tile (`exitSpot`), so nobody is trapped; a boat far from shore refuses
 unless it burns (then the rider lands on the nearest shore). Death, an area change,
@@ -238,7 +241,16 @@ not speed up, then has `ramWindow` seconds to hit, then `ramCooldown`. Stuck dri
 reverse after `stuckReverse` seconds and are reset to the nearest road node after
 `stuckReset` (off screen; twice that on screen). On a route, only a new nearest
 approach to the next point counts as headway: a car that reverses off a kerb and
-drives back into it moves all the time and is still stuck.
+drives back into it moves all the time and is still stuck. Route drivers (a tail
+target, a fleeing car) count a sharp corner's point reached only near it and brake
+for it rather than running wide; off their leg by more than a lane they aim a
+little ahead of the nearest point of the leg; and they keep a tile's gap behind
+the player's car or the player on foot in their way and, after
+`AMBIENT.passAfter` with the player standing still, pull out level and pass on
+the side with room (`giveway.test.ts`, `corner.test.ts`). Pursuers still ram
+after their telegraph. `kerbSpot` parks a given vehicle on the nearest lane long
+enough to park on, facing along it (a pier's spur is passed over for the street
+it leaves from), else facing the nearest lane.
 
 **Traffic and pedestrians** (`ambient.ts`, `peds.ts`). Every `AMBIENT.every` ticks,
 ambient entities beyond `AMBIENT.despawn` and off screen go; then up to
@@ -358,9 +370,23 @@ dialogue must end first, declined givers and the places the player stands at.
   opens once per visit, and the visit is counted per mission (`near` holds
   `place:quest`, set only when the offer opens): a mission that becomes
   available while the player already stands on its place, because the one before
-  it ended there, is offered on the spot.
+  it ended there, is offered on the spot. The card's reward is `missionTotal`
+  (the mission's tier pay plus any `give_money` among its rewards, which a
+  published game may still carry; both are paid, so the card and the passed line
+  show the sum). `offerTiming` gives the first timed step and the clock that step
+  will arm, measured from where the step before it ends (its destination, else
+  the guide's target for it) or from the door of the building the player stands
+  in; `offerFails` lists what fails any step in plain words, the clock apart.
+  `cards.test.ts` holds every mission of both reference games to its card.
 - **Stages** (`stages.ts`): begin actions run when the player is in the area
-  their landmarks belong to (else they wait, `pending`); every entity they create
+  their landmarks belong to (else they wait, `pending`; on a retry whose begin
+  actions name no place, the area the stage began in), and never during an area
+  transition. The begin actions' own area wins over the retry's start area, so a
+  stage accepted inside a giver's building with an outdoor begin action no longer
+  sends the player back and forth (`runBegin`). A timed stage's clock runs only
+  outdoors or in the area its target is in (`clockReady`); inside the giver's
+  building it holds at its full length, measured from the building's door, until
+  the player is out (`armClock`); every entity they create
   (except NPCs) is tagged `e.ai.owMission` / `owStage` and pinned. If the player
   leaves that area and comes back the tagged spawns are recreated. A defeat stage
   also takes over the enemies of its kind that an earlier stage of the mission
@@ -388,11 +414,17 @@ dialogue must end first, declined givers and the places the player stands at.
   timed or escort stage. Failing sets mode `failed`, `state.open.failed`, emits
   `mission` failed and signals `mission_failed`. `retry` removes the stage's
   tagged entities, puts the player back where the stage began (area transition
-  if needed, and the vehicle they were in through `Injection.vehicle`), resets
-  the counters and runs the begin actions again. `abandon` removes the quest's
+  if needed, and the vehicle they were in through `Injection.vehicle`; at the
+  wheel the vehicle is moved back too), forgets the stage's vehicles stored out of
+  sight (`dropStoredSpawns` in `connect.ts`: failed inside a building, the
+  stage's van would otherwise come back beside the one the retry makes), resets the counters and runs the begin actions again.
+  `Injection.failQuest` fails the named quest's stage at once (the bot's retry
+  drill). `abandon` removes the quest's
   tagged entities and puts the mission back on the map from its first stage.
   Completion pays `ECONOMY.reward[tier]` in the currency, applies `rep` through
-  S3's `add_rep` when it exists, emits `mission` passed and `save`.
+  S3's `add_rep` when it exists, emits `mission` passed and `save`. A vehicle
+  the player delivered in (`markDelivered`) that stands by a door once they get
+  out is moved to the kerb, clear of every door of the area (`park.ts`).
 - **Objectives** (`objectives.ts`, `escort.ts`, `race.ts`): progress from
   counters in the stage record. gather counts the survival system's gathered
   items during the stage;
@@ -552,7 +584,9 @@ Numbers from `tuning.ts` are used as is (`SIDE`, `TOP`, tier tables, `FAIR`).
 Everything else lives in `feel.ts` (`FEEL`): buffers, combo window, lunge,
 arcs, hit-stop and shake amounts, spawn grace, stagger, perfect block window.
 `g.hitstop(ticks)`, `g.shake(tiles)`, `g.slowMo(scale, seconds)` emit the
-matching events. Shake amounts are tiles of maximum camera displacement.
+matching events. In the top view (regional games only) a body pushing straight
+into a corner it only clips, by up to `FEEL.cornerSlide`, slides round it
+instead of snagging (`world/collide.ts`). Shake amounts are tiles of maximum camera displacement.
 
 ## Fairness (enforced in code)
 
@@ -712,8 +746,37 @@ phase 1 when the fight starts.
   for it: walking up to it then counts once (the key is kept). The how line
   of an `activate` step follows the object's type: a press beside most, "Walk
   onto it" for a checkpoint or a plate, "Walk up to it" for a gated door,
-  blows for a breakable or a pylon.
-- Dialogue: first `starts` entry whose conditions hold; node `do` runs on
+  blows for a breakable or a pylon. A repeated `activate` stage on the same
+  object counts from its own start.
+- `deliver` counts the hand-ins of its own stage (`QuestData.got`, by stage
+  index), so two "bring one Strongbox to Marta" stages need two items.
+- `survive` in a game with waves counts waves cleared during the stage, never
+  seconds; once no wave is left anywhere it is met, so it cannot hold a quest.
+  `defend` time counts only while a hostile enemy is near the target; guarding
+  it draws attackers from the region's mix, and a pylon that would fall is
+  restored and the stage restarted with a toast that says what to do
+  (`logic/defend.ts`). Wave rosters (`logic/roster.ts`) ramp the toughness
+  ceiling from the mix's lowest tier in wave 1 to its highest in the last;
+  wave 1 has no brute and no ranged enemy that outranges the starting weapon
+  while the mix has anything else. Ranged wave enemies hunt the player
+  (`ai/kernel.ts`), and in night, dark and eerie regions wave enemies carry a
+  small light. While the player is shut in a sealed room or an arena lock
+  (not a boss fight), `SimState.sealFoes` lists the foes keeping them there
+  (`rooms.ts`), for the HUD's last-foes markers.
+- Death and time-up text (`guide/death.ts`): a fall sets `SimState.deathText`
+  (`deathLine`: what knocked the player down, where, and what to try; the
+  game's lose text only for a fall in the region of the boss it names, or of
+  the final boss when it names none, or to that boss), cleared on respawn. A
+  run lost to `lose.timeLimit` ends with `timeUpLine`: the lose text when it
+  names no boss or enemy, else "Time ran out" and what to do.
+- Checkpoints: arriving in a regional area sets the checkpoint there (not in a
+  boss arena), so a fall comes back in the same area; a respawn always sets the
+  exit guard.
+- Dialogue: Interact talks to a person in reach from any side, no facing
+  needed; with two in reach, to the one the next step is about, else the
+  nearer. In open worlds Interact prefers the guide's target, then people,
+  then objects, and signs last, weighting distance so something much nearer
+  still wins (`objects/index.ts`). First `starts` entry whose conditions hold; node `do` runs on
   entering a node; choices carry `enabled`. Jump, Attack or Interact also
   advance a node without choices. An NPC with a shop opens it after its dialogue.
 - Title: any button or `{type:"start"}` moves to intro (if `text.intro` has
@@ -750,8 +813,17 @@ and no spec id ever reaches a sentence.
   visiting set stops cycles. The quest whose stage is being planned is never a
   source for what that stage needs, and neither is a mission that waits on it
   (`Planner.within`): money a mission asks for is not said to come from that
-  mission's pay. The innermost reason wins. When a shut way cannot
-  be opened the step is dropped and the next source is tried; with nothing at
+  mission's pay. The innermost reason wins. A step's own words (a fight, a
+  survive, a foe-drop source) are written before the way is checked, so a
+  detour keeps its own text, reason and how line, with the stage itself in
+  `after`; a how line is shown only when it fits the step's words (`howFits`
+  in `guide/how.ts`: a fight never gets the mining line), and the escort's how
+  line names the person escorted. For a defeat step `hunt()` points at a foe the player
+  can reach now (the nearest live foe with no shut way between, then the
+  nearest placed one in reach, then the nearest at all) and works back through
+  a seal only when every foe is shut away. In a game with waves a survive step
+  names the wave region and points at the wave room until a wave runs. When a
+  shut way cannot be opened the step is dropped and the next source is tried; with nothing at
   all the guide falls back to the stage's own instruction.
 - **Refresh** (`guide/index.ts`): `refreshGuide` runs at the end of every step.
   Per tick it only moves entity targets and counts the no-progress timer. It
@@ -760,6 +832,12 @@ and no spec id ever reaches a sentence.
   followed entity gone) or every 30 ticks. `guideDirty`, `guideT`, `nag`,
   `hintQ` and `hintT` live in GameData, so a loaded save continues exactly.
   The guide is null on the title and intro screens and after the end.
+- **Night** (`guide/night.ts`, open worlds with dangerous nights): from the
+  dusk warning (`open/core/night.ts`: early enough to walk to the nearest
+  shelter, at most `CLOCK.warnMax` ahead) until the player reaches the shelter
+  it names (that shelter, not a lamp on the way), the guide sends them there
+  before the mission step, then offers a bed near it; once there the evening is
+  marked (`safeNight`) and the step stands for the rest of the night.
 - **Targets** are always in the current area: the spot when it is here, else
   the first exit of the shortest open route (any route when none is open),
   labelled "the way to <region>".

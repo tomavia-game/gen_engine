@@ -46,7 +46,8 @@ export class OpenNav {
   private sig = "";
   private failT = -1;
   private roadUntil = -1;
-  private progress: { route: Route | null; at: number } = { route: null, at: 0 };
+  /** How far along the road route the walker is (`at`), and the last subgoal aimed at along it (`sub`, at `sub.at`). */
+  private progress: { route: Route | null; at: number; sub?: { x: number; y: number; at: number } } = { route: null, at: 0 };
   private roadGoal = { x: 0, y: 0 };
   lastNote = "";
   /** Last local goal (for logs). */
@@ -163,14 +164,25 @@ export class OpenNav {
     // and back down a parallel road) passes close to the walker twice, and projecting onto whichever leg is nearer
     // flips the aim between them, so the walker paces between two subgoals.
     // A fresh route starts where the walker stands.
-    const prev = this.progress.route === route ? this.progress.at : 0;
+    let prev = this.progress.route === route ? this.progress.at : 0;
+    // Standing at the last subgoal is progress to it, wherever the walker came from: a route that leaves by a
+    // junction behind a wall and comes back along the far side of it (a cliff beside the road) is cut short by
+    // a walker who goes round the wall's end, and nearest-leg projection within the next stretch never sees it
+    // pass the junction, so the aim stayed on the subgoal it already stood at (survival reference, seed 10).
+    const last = this.progress.sub;
+    if (this.progress.route === route && last && Math.hypot(last.x - p.x, last.y - p.y) < 3) prev = Math.max(prev, last.at);
     const at = Math.max(prev, project(route.points, p.x, p.y, prev + 12).at);
     this.progress = { route, at };
     for (let ahead = LOOKAHEAD; ahead >= 6; ahead -= 4) {
       const q = along(route.points, at + ahead);
-      if (win.inside(q.x, q.y, 3)) return { ...q, final: false };
+      if (win.inside(q.x, q.y, 3)) {
+        this.progress.sub = { x: q.x, y: q.y, at: at + ahead };
+        return { ...q, final: false };
+      }
     }
-    return { ...along(route.points, at + 6), final: false };
+    const q = along(route.points, at + 6);
+    this.progress.sub = { x: q.x, y: q.y, at: at + 6 };
+    return { ...q, final: false };
   }
 
   private plan(x: number, y: number, r: number): string {

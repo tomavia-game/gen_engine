@@ -193,12 +193,32 @@ export class AssetJob {
     const hero = this.titleHero;
     const cur = n && this.picks.get(n.key);
     if (!n || !hero || !cur || !fitsFigure(hero, figureOf(n.text))) return "";
-    if (needs.some((x) => x.key !== n.key && isCastSlot(x.key) && x.kind === "character" && this.picks.get(x.key)?.slot.asset === hero.id)) return "";
+    const holder = needs.find((x) => x.key !== n.key && isCastSlot(x.key) && x.kind === "character" && this.picks.get(x.key)?.slot.asset === hero.id);
+    if (holder && !this.handOver(holder, needs, hero.id, n.key)) return "";
     if (cur.slot.asset !== hero.id) {
       const alts = [cur.slot.asset, ...(cur.slot.alts ?? [])].filter((id) => id && id !== hero.id).slice(0, 3);
       this.picks.set(n.key, { slot: { asset: hero.id, ...(alts.length ? { alts } : {}) }, fit: "ok", candidates: cur.candidates });
+      // The hero's portrait follows now: the model pass that would also do it can be skipped when time is short.
+      for (const p of needs) if (p.sameAs === n.key) this.picks.set(p.key, { ...this.picks.get(n.key)!, slot: { asset: hero.id } });
     } else if (cur.fit === "poor") cur.fit = "ok";
     return n.key;
+  }
+
+  /**
+   * Another named character got the title card's hero: it takes its next candidate that still fits its own look
+   * and no other character has (the hero's own pick is free: the hero is moving off it), and its portrait follows.
+   * False when it has none (the hero then stays as picked).
+   */
+  private handOver(holder: SlotNeed, needs: SlotNeed[], heroId: string, heroKey: string): boolean {
+    const cur = this.picks.get(holder.key)!;
+    const taken = new Set(needs.filter((x) => x.key !== holder.key && x.key !== heroKey && isCastSlot(x.key) && x.kind === "character").map((x) => this.picks.get(x.key)?.slot.asset));
+    const fig = figureOf(holder.text);
+    const next = cur.candidates.find((c) => c.asset.id !== heroId && !taken.has(c.asset.id) && fitsFigure(c.asset, fig));
+    if (!next) return false;
+    const alts = cur.candidates.filter((c) => c !== next && c.asset.id !== heroId).slice(0, 3).map((c) => c.asset.id);
+    this.picks.set(holder.key, { slot: { asset: next.asset.id, ...(alts.length ? { alts } : {}) }, fit: cur.fit === "good" ? "ok" : cur.fit, candidates: cur.candidates });
+    for (const p of needs) if (p.sameAs === holder.key) this.picks.set(p.key, { ...this.picks.get(holder.key)!, slot: { asset: next.asset.id } });
+    return true;
   }
 
   private async generateSprites(spec: GameSpec): Promise<void> {

@@ -21,6 +21,7 @@ import { completeStage, questSignal, startQuest, syncQuestViews, tickQuestTimers
 import { startDialogue } from "./dialogue";
 import { updateWaves } from "./waves";
 import { pumpHints } from "../guide/hints";
+import { timeUpLine } from "../guide/death";
 
 export type Trigger = keyof typeof TRIGGERS;
 
@@ -434,7 +435,7 @@ function checkWinLose(g: Game): void {
   const limit = g.spec.lose.timeLimit;
   if (limit > 0) {
     s.timeLeft = Math.max(0, limit - g.d.playTime);
-    if (s.timeLeft <= 0) endGame(g, "lost", g.spec.lose.text);
+    if (s.timeLeft <= 0) endGame(g, "lost", timeUpLine(g));
   }
 }
 

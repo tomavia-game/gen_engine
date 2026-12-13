@@ -11,8 +11,11 @@
  *   use one single-use object several times becomes one stage for each of its twins (`activateTwins`).
  * - a mission stage whose target is not a person but whose text names a companion or a giver
  *   gets its text rebuilt from the objective (`strangerInStage`), also in code.
- * - a story mission asking the player to make a one-off tool an earlier one already had them
- *   make loses that stage (`dropRepeatedCrafts`), also in code.
+ * - the tool tiers come in story order: a story mission that skips a tier to make a tool a later
+ *   one makes too makes the tier it skipped (`walkToolTiers`); a story mission asking the player
+ *   to make a one-off tool an earlier one already had them make loses that stage
+ *   (`dropRepeatedCrafts`); either way the description stops asking for what the stages do not
+ *   make. Also in code.
  * - `open.dialogue_promise` (a giver's line promising a step, place or item none of their
  *   missions has; the open-world ladder leaves these behind when it cuts or simplifies a
  *   mission) goes to the text repair with the line and the reason. The helper's own rewrite
@@ -25,12 +28,13 @@
  * the code fixes; and after the ladder `settleConsistency` runs everything once more on the
  * game that ships, keeping a code fix only when static verification finds nothing new.
  */
-import { inPlace, placeInSentence, type GameSpec, type Issue, type VerifyReport } from "@gen/spec";
-import { activateTwins, applyFix, consistencyFindings, fixFor, moneyHandOvers, repeatedCrafts, splitToolMaterial, type ConsistencyFinding } from "@gen/verify";
+import { inPlace, placeInSentence, plural, type GameSpec, type Issue, type VerifyReport } from "@gen/spec";
+import { activateTwins, applyFix, consistencyFindings, fixFor, itemsNamed, moneyHandOvers, repeatedCrafts, splitToolMaterial, storyOrder, type ConsistencyFinding } from "@gen/verify";
 import type { Fix } from "./fixes";
 import { blocking } from "./fixes";
 import { applyTextFixes } from "../text/keys";
 import { stepPhrase } from "../text/templates";
+import { questSummary } from "../text/final";
 import { clip } from "../util/text";
 
 /** Codes fixed in code, without a model. */
@@ -79,9 +83,124 @@ export function codeConsistency(spec: GameSpec): { spec: GameSpec; changes: stri
   const t = activateTwins(h.spec);
   const a = fixAll(t.spec, (f) => CODE_FIXED.has(f.code));
   const b = strangerInStage(a.spec);
-  // The same pick made in two story missions: the second time is dropped (the tool ladder asks for each tier once).
-  const r = dropRepeatedCrafts(b.spec);
-  return { spec: r.spec, changes: [...m.changes, ...h.changes, ...t.changes, ...a.changes, ...b.changes, ...r.changes] };
+  // The tool ladder walked in order: a story mission that skips a tier to ask for a tool a later one asks for too
+  // makes the tier it skipped (the Wooden Pick, then the Stone Pick), and a tool asked twice is dropped the second time.
+  const w = walkToolTiers(b.spec);
+  const r = dropRepeatedCrafts(w.spec);
+  return { spec: r.spec, changes: [...m.changes, ...h.changes, ...t.changes, ...a.changes, ...b.changes, ...w.changes, ...r.changes] };
+}
+
+/** Words for making a thing: a sentence with one of them and a tool's name asks the player to make that tool. */
+const MAKING = /\b(?:craft|crafts|crafting|make|makes|making|forge|forges|forging|carve|carves|build|builds|smelt|smelts|whittle|whittles)\b/i;
+
+/**
+ * A mission description that asks the player to make one of `items` (which its stages no longer
+ * do) loses those sentences, and a summary of its final stages leads what is left. A sentence
+ * that names the item without asking to make it ("the Stone Pick breaks the seal") stays.
+ * Null when nothing changes.
+ */
+export function descWithoutMaking(spec: GameSpec, q: GameSpec["quests"][number], items: ReadonlySet<string>): string | null {
+  const sentences = q.desc.split(/(?<=[.!?])\s+/).filter((x) => x.trim());
+  const kept = sentences.filter((x) => !(MAKING.test(x) && itemsNamed(spec, x, new Set(spec.items.map((i) => i.kind))).some((it) => items.has(it.id))));
+  if (kept.length === sentences.length) return null;
+  const rest = kept.join(" ").trim();
+  const lead = questSummary(spec, q, Math.max(60, 200 - rest.length - 1));
+  return clip(rest ? `${lead} ${rest}` : lead, 200);
+}
+
+/**
+ * The tool ladder walked in story order (survival-loop: three tool tiers that are also keys,
+ * asked for one at a time). A story mission's craft stage that asks for a tool of a higher
+ * tier than the next one up from what the story has given so far, when a later story mission
+ * asks for that same tool, makes the tier it skipped: the earlier mission keeps the lower tier
+ * and the later one the higher. This is the Fogbound Isle case (issue #25): "craft a Wooden
+ * Pick" with a last stage making the Stone Pick, and the Stone Pick asked again three missions
+ * on. The skipped tier must be a tool of that kind with a recipe that no story mission asks
+ * for yet. The stage line is rebuilt from the objective, and a description that asked to make
+ * the higher tier loses that sentence. A mission that makes two tiers of one kind (the Wooden
+ * Pick, then the Stone Pick) leaves the second to the later story mission that asks for it
+ * again: one tier per story mission, so the next tool waits for the next mission.
+ */
+export function walkToolTiers(spec: GameSpec): { spec: GameSpec; changes: string[] } {
+  const tools = spec.items.filter((i) => i.kind === "tool");
+  if (!tools.length) return { spec, changes: [] };
+  const toolOf = (id: string) => tools.find((t) => t.id === id);
+  const tierOf = (id: string) => Math.max(1, toolOf(id)?.n || 1);
+  const order = storyOrder(spec);
+  // Where each tool is asked for: story positions of the craft stages that make it.
+  const asked = new Map<string, number[]>();
+  order.forEach((qi, pos) => {
+    for (const st of spec.quests[qi]!.stages) if (st.objective.type === "craft" && toolOf(st.objective.ref)) asked.set(st.objective.ref, [...(asked.get(st.objective.ref) ?? []), pos]);
+  });
+  const crafted = (id: string) => (spec.recipes ?? []).some((r) => r.item === id);
+  let out: GameSpec | undefined;
+  const changes: string[] = [];
+  const have = new Map<string, number>();
+  const got = (id: string) => {
+    const t = toolOf(id);
+    if (t) have.set(t.ref, Math.max(have.get(t.ref) ?? 0, tierOf(id)));
+  };
+  for (const it of spec.player.items) got(it.item);
+  order.forEach((qi, pos) => {
+    const q = (out ?? spec).quests[qi]!;
+    const retargeted = new Set<string>();
+    // Tool kinds this mission already made a tier of, and stages to drop (a second tier of one kind).
+    const madeHere = new Set<string>();
+    const drop: number[] = [];
+    q.stages.forEach((st, si) => {
+      const o = st.objective;
+      const t = o.type === "craft" ? toolOf(o.ref) : undefined;
+      if (t) {
+        const h = have.get(t.ref) ?? 0;
+        const n = tierOf(t.id);
+        const later = (asked.get(t.id) ?? []).some((p) => p > pos);
+        // One tier per story mission: a second tier of a kind a later mission asks for again is left to it.
+        if (madeHere.has(t.ref) && later && n > h && q.stages.length - drop.length > 1 && !(st.begin ?? []).some((a) => a.do !== "call")) {
+          drop.push(si);
+          asked.set(t.id, (asked.get(t.id) ?? []).filter((p) => p !== pos));
+          retargeted.add(t.id);
+          changes.push(`quests[${qi}].stages[${si}]: making the ${t.name} left to the later story mission that asks for it: one tool tier per mission`);
+          return;
+        }
+        madeHere.add(t.ref);
+        const lower = n > h + 1 && later
+          ? tools.filter((x) => x.ref === t.ref && tierOf(x.id) > h && tierOf(x.id) < n && crafted(x.id) && !asked.has(x.id)).sort((x, y) => tierOf(x.id) - tierOf(y.id))[0]
+          : undefined;
+        if (lower) {
+          out ??= structuredClone(spec);
+          const os = out.quests[qi]!.stages[si]!;
+          os.objective = { ...os.objective, ref: lower.id, n: 1 };
+          os.text = clip(stepPhrase(out, os.objective), 80);
+          asked.set(lower.id, [pos]);
+          asked.set(t.id, (asked.get(t.id) ?? []).filter((p) => p !== pos));
+          retargeted.add(t.id);
+          changes.push(`quests[${qi}].stages[${si}]: makes the ${lower.name} (tier ${tierOf(lower.id)}) instead of the ${t.name}, which a later story mission asks for: the tool tiers come in order`);
+          got(lower.id);
+        } else got(t.id);
+      }
+      for (const a of [...(st.begin ?? []), ...st.then]) if (a.do === "give_item") got(a.ref);
+    });
+    for (const a of q.rewards) if (a.do === "give_item") got(a.ref);
+    if (drop.length) {
+      out ??= structuredClone(spec);
+      const oq = out.quests[qi]!;
+      for (const si of [...drop].reverse()) {
+        const st = oq.stages[si]!;
+        const to = oq.stages[si === 0 ? 1 : si - 1]!;
+        to.then = [...to.then, ...st.then];
+        oq.stages.splice(si, 1);
+      }
+    }
+    if (out && retargeted.size) {
+      const oq = out.quests[qi]!;
+      const desc = descWithoutMaking(out, oq, retargeted);
+      if (desc && desc !== oq.desc) {
+        changes.push(`quests[${qi}].desc: no longer asks to make ${[...retargeted].map((id) => toolOf(id)!.name).join(", ")}`);
+        oq.desc = desc;
+      }
+    }
+  });
+  return { spec: out ?? spec, changes };
 }
 
 /**
@@ -109,6 +228,14 @@ export function dropRepeatedCrafts(spec: GameSpec): { spec: GameSpec; changes: s
     q.stages.splice(r.stage, 1);
     done.add(r.quest);
     changes.push(`quests[${r.quest}].stages[${r.stage}]: making ${r.item} again dropped (mission ${r.first} already had it made)`);
+    // Its description must not still ask the player to make it ("craft a Furnace and the Stone Pick").
+    if (!q.stages.some((x) => x.objective.type === "craft" && x.objective.ref === r.item)) {
+      const desc = descWithoutMaking(out, q, new Set([r.item]));
+      if (desc && desc !== q.desc) {
+        changes.push(`quests[${r.quest}].desc: no longer asks to make ${out.items.find((i) => i.id === r.item)?.name ?? r.item}`);
+        q.desc = desc;
+      }
+    }
   }
   return { spec: out, changes };
 }
@@ -125,7 +252,7 @@ function stageLine(spec: GameSpec, st: GameSpec["quests"][number]["stages"][numb
   const foe = spec.enemies.find((e) => e.id === o.ref)?.name;
   if (!lm || !r || !foe) return stepPhrase(spec, o);
   const n = Math.max(1, o.n || 1);
-  const many = /s$/i.test(foe) ? foe : `${foe}s`;
+  const many = plural(foe);
   return `Defeat ${n > 1 ? `${n} ${many}` : `the ${foe}`} at ${placeInSentence(lm.name)} ${inPlace(r.name)}`;
 }
 

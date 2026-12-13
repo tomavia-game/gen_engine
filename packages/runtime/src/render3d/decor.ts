@@ -8,6 +8,7 @@ import { hex, mix } from "../assets/color";
 import { hashStr } from "../assets/hash";
 import { objectArt, propArt } from "../assets/placeholders";
 import { categoryOf } from "../render2d/decor";
+import { readsAsLoot } from "../render2d/decorPlan";
 import type { CardCollector } from "./billboard";
 import type { BlobLayer } from "./blobs";
 import { col, type Ctx3, type StaticLight } from "./context";
@@ -20,6 +21,8 @@ export function buildDecor(ctx: Ctx3, cards: CardCollector, glows: CardCollector
   const white = new THREE.Color(1, 1, 1);
   for (const d of ctx.area.decor) {
     const cat = categoryOf(d.key);
+    // A crate or pot on walkable ground would look like a breakable that never breaks (#18).
+    if (readsAsLoot(ctx.area, d, cat)) continue;
     const objType = d.key.startsWith("objtype:") ? d.key.split(":")[1]! : "";
     const v = objType
       ? ctx.lib.visual(d.key, `ph:obj:${objType}:${ctx.area.biome}`, () => objectArt(objType, ctx.look, hex(ctx.palette.accent)), d.x, d.y)

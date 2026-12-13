@@ -17,7 +17,7 @@ function findRoom(g: Game, id: string): Room | undefined {
   return id ? g.area.rooms.find((r) => r.id === id) : undefined;
 }
 
-export function hostilesIn(g: Game, roomId: string): number {
+export function hostilesIn(g: Game, roomId: string, ids?: number[]): number {
   // Only the room's foes still inside it count: one that wandered or fled out
   // through a doorway before the room sealed is beyond reach of a player shut
   // in, and would keep the room sealed for good.
@@ -27,6 +27,7 @@ export function hostilesIn(g: Game, roomId: string): number {
     if (!e.alive || e.team !== Team.Hostile || (e.kind !== "enemy" && e.kind !== "boss") || e.room !== roomId) continue;
     if (r && (e.x < r.x - 1 || e.x > r.x + r.w + 1 || e.y < r.y - 1 || e.y > r.y + r.h + 1)) continue;
     n++;
+    ids?.push(e.id);
   }
   return n;
 }
@@ -157,6 +158,12 @@ export function updateRooms(g: Game): void {
       break;
     }
   }
+  // #30: the foes keeping the player shut in, for the HUD's markers on the last few.
+  if (room && d.sealed.includes(room.id) && !d.bossId) {
+    const ids: number[] = [];
+    hostilesIn(g, room.id, ids);
+    s.sealFoes = ids;
+  } else if (s.sealFoes) delete s.sealFoes;
   // Keep the player inside a sealed room or a boss arena.
   let clampRect = null as null | { x: number; y: number; w: number; h: number };
   const boss = d.bossId ? g.get(d.bossId) : undefined;

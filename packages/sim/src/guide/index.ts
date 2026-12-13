@@ -14,7 +14,7 @@ import type { Game } from "../game";
 import { Knowledge } from "./knowledge";
 import { Ctx } from "./places";
 import { Planner, type Plan, type Spot } from "./plan";
-import { verbKey } from "./how";
+import { howFits, keyForText } from "./how";
 import { HOW_GUIDES, OBJECTIVE_GUIDES } from "./registry";
 import { trackedQuest } from "../open/tutorial/data";
 import { bossName, enemyCount, itemCount, itemOne, landmarkName, npcName } from "./names";
@@ -233,27 +233,39 @@ export function openFront(g: Game, finale: string): string {
   return cur;
 }
 
+/** The HOW_GUIDES key each view's `how` line was written from (for tests and debugging). */
+const HOW_KEYS = new WeakMap<GuideView, string>();
+
+/** The key the guide's `how` line came from ("step:fight", "gate:tool", an objective type), or "". */
+export function howKeyOf(view: GuideView | null | undefined): string {
+  return view ? HOW_KEYS.get(view) ?? "" : "";
+}
+
 /**
  * Open worlds: fill `how`, `progress` and `after` for the step. `how` is the plan's own
- * line, else the objective's when the step is the stage itself. `progress` is the plan's
- * count, else the stage's. `after` is what follows: the stage itself after a detour, the
- * next stage after a stage, or the mission's first step after going to its giver.
+ * line, else the objective's when the step is the stage itself, else the line its words
+ * name. Each must fit the step's words (guide/how.ts `howFits`): a detour on the way to a
+ * fight shows how to do the detour, and a fight never shows how to mine. `progress` is the
+ * plan's count, else the stage's. `after` is what follows: the stage itself after a
+ * detour, the next stage after a stage, or the mission's first step after going to its giver.
  */
 function openExtras(c: Ctx, view: GuideView, plan: Plan, goal: { o: Objective; q: QuestData | null } | null, front: string): void {
   const g = c.g;
   const stageItself = !!goal?.q && !plan.reason;
-  let how = plan.how ?? "";
-  if (!how && stageItself) {
-    const fn = HOW_GUIDES[goal!.o.type];
-    if (fn) how = fn({ g, o: goal!.o, name: plan.spot?.label ?? "", driving: !!g.d.state.open?.vehicle });
-  }
+  const at = (key: string, o?: Objective) => {
+    const fn = HOW_GUIDES[key];
+    return fn ? fn({ g, ...(o ? { o } : {}), name: plan.spot?.label ?? "", driving: !!g.d.state.open?.vehicle }) : "";
+  };
+  let how = "";
+  let key = "";
+  if (plan.how && howFits(plan.howKey ?? "", plan.text)) (how = plan.how), (key = plan.howKey ?? "");
+  if (!how && stageItself && howFits(goal!.o.type, plan.text)) (how = at(goal!.o.type, goal!.o)), (key = goal!.o.type);
   // G2: a step another system wrote (a roof route, a crop, a hunt) is known by its first words.
   if (!how) {
-    const key = verbKey(plan.text);
-    const fn = key ? HOW_GUIDES[key] : undefined;
-    if (fn) how = fn({ g, ...(goal ? { o: goal.o } : {}), name: plan.spot?.label ?? "", driving: !!g.d.state.open?.vehicle });
+    const k = keyForText(plan.text);
+    if (k) (how = at(k, goal?.o)), (key = k);
   }
-  if (!how) how = doorHow(c, plan);
+  if (!how) (how = doorHow(c, plan)), (key = how ? "door" : "");
   // G2: what fails the stage that changes how to do it (stay hidden): `fail:<kind>` lines.
   const fails = goal?.q ? g.spec.quests.find((x) => x.id === goal.q!.id)?.stages[goal.q.stage]?.fail : undefined;
   for (const f of fails ?? []) {
@@ -261,7 +273,10 @@ function openExtras(c: Ctx, view: GuideView, plan: Plan, goal: { o: Objective; q
     const line = fn ? fn({ g, o: goal!.o, name: "", driving: !!g.d.state.open?.vehicle }) : "";
     if (line && !how.includes(line)) how = how ? `${how} ${line}` : line;
   }
-  if (how) view.how = how;
+  if (how) {
+    view.how = how;
+    HOW_KEYS.set(view, key);
+  }
   let progress = plan.progress;
   if (!progress && stageItself) {
     const qv = g.d.state.quests.find((x) => x.id === goal!.q!.id);

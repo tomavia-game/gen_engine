@@ -111,3 +111,41 @@ export function inPlace(regionName: string): string {
   if (AT_WORDS.test(base)) return `at ${name}`;
   return `in ${name}`;
 }
+
+/* Plurals shared by the sim's guide and the pipeline's text templates, so both say "Raw Fish", not "Raw Fishs". */
+const PREPOSITIONS = [" of ", " for ", " from ", " to ", " in ", " with ", " on ", " at ", " under "];
+
+const IRREGULAR: Record<string, string> = {
+  man: "men", woman: "women", child: "children", mouse: "mice", tooth: "teeth", foot: "feet", goose: "geese",
+  person: "people", leaf: "leaves", knife: "knives", wolf: "wolves", loaf: "loaves", thief: "thieves", elf: "elves",
+  dwarf: "dwarves", half: "halves", life: "lives", wife: "wives", ox: "oxen", die: "dice", cactus: "cacti",
+};
+const INVARIANT = new Set(["fish", "sheep", "deer", "moose", "series", "species", "gold", "silver", "money", "dust", "ore", "glass", "ash", "salt", "sand", "honey", "wool", "silk", "bread", "meat", "tea", "ink", "wax"]);
+
+function pluralWord(word: string): string {
+  const lower = word.toLowerCase();
+  const keep = (s: string) => (word[0] === word[0]!.toUpperCase() ? s[0]!.toUpperCase() + s.slice(1) : s);
+  if (IRREGULAR[lower]) return keep(IRREGULAR[lower]!);
+  for (const [one, many] of Object.entries(IRREGULAR)) if (lower.endsWith(one) && lower.length > one.length + 2) return word.slice(0, word.length - one.length) + many;
+  if (INVARIANT.has(lower)) return word;
+  if (/ss$/i.test(word)) return `${word}es`;
+  if (/[^aeiou]s$/i.test(word) || /[aeiou]{2}s$/i.test(word)) return word; // already plural: "Boots", "Embers"
+  if (/(ch|sh|x|z)$/i.test(word)) return `${word}es`;
+  if (/[^aeiou]y$/i.test(word)) return `${word.slice(0, -1)}ies`;
+  if (/[^aeiou]o$/i.test(word) && /(potato|tomato|hero|echo)$/i.test(word)) return `${word}es`;
+  return `${word}s`;
+}
+
+/** "Lost Page" -> "Lost Pages", "Letter for Fen" -> "Letters for Fen", "Berry" -> "Berries". */
+export function plural(name: string): string {
+  let cut = -1;
+  for (const p of PREPOSITIONS) {
+    const i = name.indexOf(p);
+    if (i > 0 && (cut < 0 || i < cut)) cut = i;
+  }
+  const head = cut > 0 ? name.slice(0, cut) : name;
+  const tail = cut > 0 ? name.slice(cut) : "";
+  const m = /^(.*?)([A-Za-z]+)([^A-Za-z]*)$/.exec(head);
+  if (!m) return name;
+  return `${m[1]}${pluralWord(m[2]!)}${m[3]}${tail}`;
+}

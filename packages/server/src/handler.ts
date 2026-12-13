@@ -83,6 +83,7 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
       prompt,
       ...(model ? { model } : {}),
       summary: intake.summary || undefined,
+      ...(intake.ok && intake.notice ? { notice: intake.notice } : {}),
       questions: intake.ok ? intake.questions : undefined,
       stages: initialStages(intake.ok ? "done" : "failed", now - t0),
       pct: intake.ok ? 5 : 0,

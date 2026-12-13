@@ -6,8 +6,8 @@ Prompt to verified game bundle. Model stages write flat authoring sections; code
 
 `@gen/pipeline` (`src/index.ts`):
 
-- `runIntake(prompt, host)`: moderation plus the small model; safety verdict, mature themes, design axes, and the design sheet's questions (state `v: 3`). `applyAnswers(state, answers, notes)` / `designChoices` in `authoring/axes.ts` turn the answers into typed choices. Camera, size, length and difficulty are then applied in compile, and `prompts/preferences.ts` renders the binding preferences block.
-- `runPipeline(input, host)`: everything after the answers. `runPipelineDetailed` also returns timings, per-call cost, routing and the authoring sections.
+- `runIntake(prompt, host)`: moderation plus the small model; safety verdict, mature themes, design axes, and the design sheet's questions (state `v: 3`); for a kind of game the engine cannot make yet (`stages/unsupported.ts`) a `notice` naming the closest game it can. `applyAnswers(state, answers, notes)` / `designChoices` in `authoring/axes.ts` turn the answers into typed choices. Camera, size, length and difficulty are then applied in compile, and `prompts/preferences.ts` renders the binding preferences block.
+- `runPipeline(input, host)`: everything after the answers. `PipelineOutput.changes` lists, in plain words, what the build cut or simplified to make the game playable (`stages/changes.ts`). `runPipelineDetailed` also returns timings, per-call cost, routing and the authoring sections.
 - `compile`, `decompile`: authoring sections to and from the canonical spec.
 - `renameProtected`: replaces names of existing games, characters and franchises in game text.
 - `createModels`, `resolveRouting`, `CostMeter`: the model router and cost meter.
@@ -15,16 +15,16 @@ Prompt to verified game bundle. Model stages write flat authoring sections; code
 
 | Folder | Holds |
 |---|---|
-| `src/stages/` | intake, design (brief, skeleton), fill (encounters, tables, narrative, rules), repair, content review for mature games (`review.ts`), visual check |
+| `src/stages/` | intake (and `unsupported.ts`), design (brief, skeleton), fill (encounters, tables, narrative, rules), repair, the tidy pass after a ladder cut (`tidy.ts`), the creator's list of changes (`changes.ts`), the open-world consistency pass (`consistency.ts`), content review for mature games (`review.ts`), visual check |
 | `src/prompts/` | System prompts per stage, vocabulary rendering, which skills each stage loads (`skills.ts`), mature-content text and the hook that applies it (`mature.ts`, see docs/PIPELINE.md "Mature content") |
 | `src/skills/` | The bundled writing skills (`bundle.gen.ts`, generated from `skills/<name>/SKILL.md` at the repo root) and the loader |
-| `src/text/` | The text pass: comprehension check, text repair, stable text keys, templates, writer briefings |
+| `src/text/` | The text pass: comprehension check, text repair, stable text keys, templates, writer briefings; after repair, stale and unkept names (`stale.ts`) and mission text, counts and asks matched to the final stages (`final.ts`) |
 | `src/authoring/` | Authoring schemas, design axes and answer handling |
-| `src/compile/` | `compile`, `decompile`, defaults, id and reference repair, lock-and-key solver, pruning |
+| `src/compile/` | `compile`, `decompile`, defaults, id and reference repair (`ids.ts`: loose names matched by stems, never across materials), lock-and-key solver, pruning, survive stages fitted to waves (`waves.ts`) |
 | `src/assets/` | Offline resolver, model matching, title card and custom sprites |
 | `src/providers/` | Anthropic, OpenAI and SubQ clients (`subq.ts` holds `SUBQ_PROFILE`, how Savant is called), router, prices, cost meter |
 | `src/testing/` | Fake models and a virtual clock for tests |
-| open worlds | `src/authoring/open.ts` (sections), `src/compile/open/` (compile, closure, decompile), `src/stages/open.ts` (stages and the enable switch), `src/stages/open-repair.ts` (repair mapping), `src/text/open.ts` (objective lines); see [docs/PIPELINE.md](../../docs/PIPELINE.md#open-worlds) |
+| open worlds | `src/authoring/open.ts` (sections), `src/compile/open/` (compile, closure, decompile, one ammo item per gun in `ammo.ts`, seals and promised districts in `seals.ts`), `src/stages/open.ts` (stages and the enable switch), `src/stages/open-repair.ts` (repair mapping), `src/text/open.ts` (objective lines); see [docs/PIPELINE.md](../../docs/PIPELINE.md#open-worlds) |
 | `examples/` | Generated bundles (with Claude) and resolved fixture bundles |
 | `smoke-results/` | Results of the CI smoke runs |
 

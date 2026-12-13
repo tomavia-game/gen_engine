@@ -3,11 +3,12 @@
  * fields only the region's easiest enemies, so the low-skill bot clears it without falling.
  */
 import { describe, expect, it } from "vitest";
-import type { GameSpec } from "@gen/spec";
+import { Flag, type GameSpec } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { buildWorld } from "@gen/worldgen";
 import { createSim } from "@gen/sim";
 import { waveRoster } from "@gen/sim/logic/roster";
+import { DEFEND } from "@gen/sim/logic/defend";
 import { Bot } from "./bot";
 import { staticCheck } from "../static";
 
@@ -46,15 +47,25 @@ describe("wave 1 of a nine-wave arena", () => {
 });
 
 describe("a defend stage against the bot (#9)", () => {
-  it("is held while attackers come at the pylon, and the low-skill bot holds it", () => {
+  it("is held while attackers come at the pylon (its seconds all under attack), and the low-skill bot holds it", () => {
     for (const seed of [1, 2]) {
       const base = arena(1);
       base.objects = [{ id: "road_pylon", type: "pylon", name: "Road Pylon", region: "marsh_road", at: "", item: "", flag: "", text: "", hidden: false }];
       base.quests[0]!.stages = [{ text: "Protect the Road Pylon", objective: { type: "defend", ref: "road_pylon", to: "", n: 20 }, then: [] }];
       const spec = staticCheck(base).spec;
       const sim = createSim({ spec, world: buildWorld(spec, seed), seed });
+      // The stage's clock runs only while hostiles are at the pylon (DEFEND.threat): count the seconds they were.
+      let threatened = 0;
+      const step = sim.step.bind(sim);
+      sim.step = (input) => {
+        step(input);
+        const p = sim.state.entities.find((e) => e.ref === "road_pylon");
+        if (p && sim.state.entities.some((e) => e.kind === "enemy" && e.hp > 0 && e.flags & Flag.Hostile && Math.hypot(e.x - p.x, e.y - p.y) <= DEFEND.threat)) threatened += 1 / 60;
+      };
       const r = new Bot(sim, spec, { seed, skill: "low", maxSeconds: 240 }).run().result;
       expect(`${seed}: ${r.outcome} ${r.kills > 0}`).toBe(`${seed}: won true`);
+      // Held for its 20 seconds under attack, not by standing beside it with nothing coming.
+      expect(threatened, `seed ${seed}`).toBeGreaterThanOrEqual(20 - 0.5);
     }
   });
 });

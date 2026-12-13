@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bossInSentence, personInSentence, placeInSentence } from "./words";
+import { bossInSentence, personInSentence, placeInSentence, plural } from "./words";
 
 describe("names inside sentences", () => {
   it("gives descriptive boss titles an article and leaves personal names alone", () => {
@@ -56,5 +56,16 @@ describe("names inside sentences", () => {
   it("only lowers a leading The for people", () => {
     expect(personInSentence("The Miller")).toBe("the Miller");
     expect(personInSentence("Old Bram")).toBe("Old Bram");
+  });
+});
+
+describe("plural", () => {
+  it("keeps invariant nouns and handles irregular and -y nouns", () => {
+    expect(plural("Raw Fish")).toBe("Raw Fish");
+    expect(plural("Grey Wolf")).toBe("Grey Wolves");
+    expect(plural("Berry")).toBe("Berries");
+    expect(plural("Letter for Fen")).toBe("Letters for Fen");
+    expect(plural("Ember Boots")).toBe("Ember Boots");
+    expect(plural("Torch")).toBe("Torches");
   });
 });

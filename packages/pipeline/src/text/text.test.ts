@@ -110,3 +110,11 @@ describe("comprehension", () => {
     expect(bad).toMatchObject({ pass: false, goal: false, step: false });
   });
 });
+
+describe("step phrases use the engine's plurals", () => {
+  it("says 2 Raw Fish, not 2 Raw Fishs", () => {
+    const spec = structuredClone(Object.values(FIXTURES)[0] as GameSpec);
+    spec.items.push({ ...structuredClone(spec.items[0]!), id: "raw_fish", name: "Raw Fish" });
+    expect(stepPhrase(spec, { type: "collect", ref: "raw_fish", n: 2 } as never)).toMatch(/^Find 2 Raw Fish\b(?!s)/);
+  });
+});

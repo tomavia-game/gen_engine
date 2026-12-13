@@ -33,7 +33,7 @@ Models never write this shape directly. They fill flat authoring sections that `
 | `behaviors` | Custom behaviours: small state machines layered over an enemy's archetype (see below). |
 | `progression` | Currency item, whether XP and level-up drafts are on, and the upgrade ids offered. |
 | `win` | `quest` (main quest chain done), `boss` (ref defeated), `flag` (ref set) or `survive` (n seconds), with closing text. |
-| `lose` | `respawn` or `permadeath`, an optional time limit, and text. |
+| `lose` | `respawn` or `permadeath`, an optional time limit, and text. Compile keeps `permadeath` only when the creator chose a game of runs (the "Short runs" structure or the roguelite genre); open worlds always respawn. The text is used on the end card only where it is true: the death screen shows the engine's own line (`SimState.deathText`: what knocked the player down, where, and a tip), and a run lost to the time limit says time ran out unless the lose text names no boss or enemy. |
 | `text` | Up to four intro lines and tutorial hints keyed by what they teach. |
 
 ## Conventions
@@ -55,7 +55,7 @@ A condition is `{test, ref, op, n}`; an action is `{do, ref, n, at, text}`; a ga
 
 **Look references.** Every visible thing has a `LookRef`: `tags` (the model's description, used to search the library), plus `asset`, `hue`, `tint` and `scale`, which the asset stage fills in.
 
-**Slot keys.** Art is requested by slot key, never by asset id, so generators and the runtime do not need to know the library. Keys are built by the `slot` helpers in `packages/spec/src/slots.ts`: `player`, `enemy:<id>`, `boss:<id>`, `npc:<id>`, `item:<id>`, `weapon:<id>`, `proj:<owner id>`, `object:<id>`, `objtype:<type>:<biome>`, `prop:<biome>:<category>`, `landmark:<id>`, `terrain:<biome>:<ground|wall|floor|path|platform>`, `cap:<biome>`, `backdrop:<biome>:<far|mid|near>`, `portrait:<id>`, `titlecard`. Decor categories are listed in `DECOR_CATEGORIES`.
+**Slot keys.** Art is requested by slot key, never by asset id, so generators and the runtime do not need to know the library. Keys are built by the `slot` helpers in `packages/spec/src/slots.ts`: `player`, `enemy:<id>`, `boss:<id>`, `npc:<id>`, `item:<id>`, `weapon:<id>`, `proj:<owner id>`, `object:<id>`, `objtype:<type>:<biome>`, `prop:<biome>:<category>` (and `prop:<biome>:<category>:<place>` for a room piece of one kind of interior, such as a clinic's bed or a shop's counter; a bundle without that slot draws `prop:<biome>:<category>`), `landmark:<id>`, `terrain:<biome>:<ground|wall|floor|path|platform>`, `cap:<biome>`, `backdrop:<biome>:<far|mid|near>`, `portrait:<id>`, `titlecard`. Decor categories are listed in `DECOR_CATEGORIES`.
 
 **Text.** Player-facing, short and plain; length limits are in the schema. No markup, no emoji, and never the name of an existing game, character or franchise.
 
@@ -100,6 +100,8 @@ The descriptions in `vocab.ts` are the authoritative statement of what each id d
 - **View compatibility.** An id whose `views` exclude the game's view is remapped by `compile()` (for example a side-only beat in a top-down game) and flagged by verify.
 - **Jumps fit the player.** Worldgen sizes side-view gaps and ledges from `sideEnvelope(player, abilities at that point)` and keeps required jumps within about 80% of it.
 - **Lock and key.** A key or ability is always placed before the gate that needs it; verify's progression solver proves the win is reachable without dead ends.
+- **Waves.** In a game whose regions run waves, a `survive` objective counts waves cleared in its stage, never seconds; compile fits each quest's survive stages to the waves the regions hold (`compile/waves.ts`). Wave 1 fields only the region mix's lowest toughness tier, with no brute and no ranged enemy that outranges the starting weapon, and the ceiling rises to the mix's highest tier in the last wave (`sim/src/logic/roster.ts`).
+- **A difficulty ramp** (regional games). No region is more than `RAMP.maxStep` harder than the hardest region the player must cross to reach it (verify lowers it, `progress.difficulty_step`). The open-field layouts (`top_overworld`, `side_linear`) top a region with an enemy mix up to the `RAMP` floor of enemies for its size; verify warns about any other region below it (`world.sparse_region`).
 - **Fair attacks.** Every enemy and boss attack is telegraphed for at least `FAIR.minTell` (0.4 s); bosses recover at least `FAIR.minRecovery` between attacks and keep at most `FAIR.maxMinions` minions; enemy projectiles are capped relative to the player's speed.
 
 ## Adding a mechanic end to end
@@ -120,3 +122,16 @@ Take a new enemy archetype, `burrower`, as the example. Other kinds of id follow
 ## Open worlds
 
 A game with `open` set is an open world: its `top_open` regions are districts of one seamless map, quests with `mission` are offered by givers on the map, and the tables `vehicles`, `factions`, `peds`, `blocks` and `recipes` drive the city and survival systems. Fields added to existing schemas for this (`Region.district`, enemy mix `when`, `Landmark.poi` and `interior`, `QuestStage.begin`, `timer` and `fail`, `Weapon.ammo` and `mag`, `Enemy.faction`, `Npc.faction`, `Look.gore`, `meta.mature` and `themes`) are optional, so every other game is unchanged; `openTables(spec)` reads the new tables with empty defaults. The vocabulary for all of it starts disabled. Design, systems and the work plan: [OPENWORLD.md](OPENWORLD.md). Examples: `fixtures/open_saltmarrow.ts` and `fixtures/open_sundered_vale.ts`.
+
+## Additive contract changes since the 2026-12-07 playthrough study
+
+The fixes for the 31 issues of that study (GitHub #1 to #31) changed `@gen/spec` only by adding optional fields, exports and tuning keys. `GameSpec` itself (`spec.ts`) and the vocabulary did not change, so every published game loads and plays as before.
+
+| Where | Added |
+|---|---|
+| `api.ts` | `Job.notice` (intake's notice that the prompt asked for a kind of game the engine cannot make yet), `Job.changes` (what the build cut or simplified, in plain words) |
+| `pipeline.ts` | `IntakeOutput.notice`, `PipelineOutput.changes` |
+| `sim.ts` | `SimState.wave.ids` (the living wave enemies), `SimState.sealFoes` (the foes keeping the player shut in a sealed room), `SimState.deathText` (the engine's death line), `MissionOfferView.timeLimit`, `timeText` and `fails` (the offer card's clock and fail conditions), `Injection.failQuest` (fail a running mission stage, for the Retry drill) |
+| `slots.ts` | `slot.prop(biome, category, place?)`: the optional `place` gives `prop:<biome>:<category>:<place>` |
+| `words.ts` | `plural(name)`: the plural shared by the sim's guide and the pipeline's templates ("2 Raw Fish", "3 Grey Wolves", "Letters for Fen") |
+| `tuning.ts` | `RAMP` (regional difficulty ramp and enemy floors); `CLOCK.walkDetour`, `homeSlack`, `warnMax` (the dusk warning comes early enough to walk home); `AMBIENT.giveUp`, `turnMax` (traffic gives up on a jam); `WANTED.riseGap`, `carEvery` (one star and one pursuit car at a time); `OPEN_FAIR.hostileEdge` (anything hostile, pursuers included, first appears past the far corner of every camera); `STORY.tailFollow` (a car counts as tailing only while it follows). `CAMERA.chase` changed value (the chase camera on foot sits farther back and higher) |

@@ -5,7 +5,7 @@
  *
  * Deterministic: the same spec always gets the same rewrites.
  */
-import { bossInSentence, inPlace, placeInSentence, type GameSpec } from "@gen/spec";
+import { bossInSentence, inPlace, placeInSentence, plural, type GameSpec } from "@gen/spec";
 import { PLAIN_LIMITS, TIC, isFiller, plainTextIssues, recipientOf, startsWithVerb, stepsGivenBy, targetOf, type PlainIssue, type QuestStep } from "@gen/verify";
 import { clip } from "../util/text";
 import { getText, limits, setText } from "./keys";
@@ -22,7 +22,7 @@ const at = (spec: Spec, place: string, self = "") =>
   !place || place.toLowerCase().replace(/^the /, "") === self.toLowerCase().replace(/^the /, "") ? "" : isLandmarkName(spec, place) ? ` at ${the(place)}` : ` ${inPlace(place)}`;
 const startsWithArticle = (s: string) => /^(the|a|an)\s/i.test(s) || /'s\b/.test(s) || /^\d/.test(s);
 const the = (name: string) => (startsWithArticle(name) ? mid(name) : `the ${name}`);
-const many = (n: number, name: string) => `${n} ${/s$/i.test(name) ? name : `${name}s`}`;
+const many = (n: number, name: string) => `${n} ${plural(name)}`;
 const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 const upperFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 

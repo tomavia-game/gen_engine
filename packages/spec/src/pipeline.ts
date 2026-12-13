@@ -56,6 +56,12 @@ export interface IntakeOutput {
   cost: JobCost;
   /** Mature themes found in the prompt; the host stores them on the job (confirmed: false). */
   mature?: import("./vocab").MatureTheme[];
+  /**
+   * Player-facing: the prompt asks for a kind of game the engine cannot make yet (tower defense,
+   * match-3, cards...), and the closest game it can. The host stores it on the job (Job.notice) and
+   * the design sheet shows it above the questions, before anything is built. Absent otherwise.
+   */
+  notice?: string;
 }
 
 export interface PipelineInput {

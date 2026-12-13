@@ -200,8 +200,12 @@ export function stageTimer(g: Game, s: StageData, st: QuestStage, at?: { x: numb
     }
   } else {
     const dest = destination(g, o);
-    const t = dest ?? stageInstruction(g, g.d.quests.find((x) => x.id === s.quest)!).target;
-    if (t) len = roadDistance(a, from, t);
+    // The guide's target for this stage (the offer card previews a stage the quest is not on yet).
+    const q = g.d.quests.find((x) => x.id === s.quest);
+    const t = dest ?? stageInstruction(g, q && q.stage === s.stage && q.state === "active" ? q : { id: s.quest, state: "active", stage: s.stage, progress: 0, timer: 0, base: 0 }).target;
+    // A target inside a building is reached at its door on the open map.
+    const goal = t ? (t.area ? worldPoint(g, t.area, t.x, t.y) : null) ?? t : null;
+    if (goal) len = roadDistance(a, from, goal);
   }
   return missionTimer(Math.max(1, len), expectedSpeed(g, s, st), st.timer ?? 0);
 }

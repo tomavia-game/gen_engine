@@ -1,6 +1,6 @@
 /**
- * #30: the last few enemies of a wave get a marker, so the player never hunts the screen for
- * the one that is left: a small pin over each when it is on screen, an arrow at the edge
+ * #30: the last few enemies of a wave, or of a room the player is shut in until they are beaten,
+ * get a marker, so the player never hunts the screen for the one that is left: a small pin over each when it is on screen, an arrow at the edge
  * pointing at it when it is not. Drawn like the objective waypoint (Waypoint.tsx): its own
  * animation frame loop, projecting through `ctx.project`, writing styles directly.
  */
@@ -12,12 +12,20 @@ import { placeWaypoint } from "../waypoint";
 /** Wave enemies left at or below this many each get a marker. */
 export const WAVE_MARK = 3;
 
-/** The wave enemies to mark now: the living ones when WAVE_MARK or fewer remain, else none. */
-export function waveStragglers(s: Pick<SimState, "wave" | "entities" | "mode">): EntityView[] {
+/**
+ * The foes to mark now: the living ones of a wave when WAVE_MARK or fewer remain, or of a room the
+ * player is shut in until its foes are beaten (SimState.sealFoes), else none.
+ */
+export function waveStragglers(s: Pick<SimState, "wave" | "entities" | "mode" | "sealFoes">): EntityView[] {
+  if (s.mode !== "playing") return [];
   const w = s.wave;
-  if (s.mode !== "playing" || !w?.ids?.length || w.remaining <= 0 || w.remaining > WAVE_MARK) return [];
-  const ids = new Set(w.ids);
-  return s.entities.filter((e) => ids.has(e.id) && e.hp > 0).slice(0, WAVE_MARK);
+  const pick = (list: readonly number[]) => {
+    const ids = new Set(list);
+    return s.entities.filter((e) => ids.has(e.id) && e.hp > 0).slice(0, WAVE_MARK);
+  };
+  if (w?.ids?.length && w.remaining > 0 && w.remaining <= WAVE_MARK) return pick(w.ids);
+  if (s.sealFoes?.length && s.sealFoes.length <= WAVE_MARK) return pick(s.sealFoes);
+  return [];
 }
 
 export function WaveMarkers(): ReactElement | null {

@@ -21,7 +21,7 @@ export {
 export { evaluateChecklist, evaluateItem, obtainableAbilities, type ChecklistResult } from "./checklist";
 export { staticSupply, scatteredItems, type Supply } from "./supply";
 export {
-  checkPromises, unkeptNames, unkeptAbilities, unsourcedItems, unkeptPromiseHits, unkeptConditions, keepsCondition, strayItems, repeatedCrafts,
+  checkPromises, unkeptNames, unkeptAbilities, unsourcedItems, unkeptPromiseHits, unkeptConditions, keepsCondition, strayItems, repeatedCrafts, storyOrder, nameForms,
   itemsNamed, stageRefs, questRefs, oneOff, consumed, hasSource, abilityPhrase, sets as setsCondition, CONDITIONS,
   type Condition, type ConditionHit, type StrayHit, type RepeatedCraft,
 } from "./promises";

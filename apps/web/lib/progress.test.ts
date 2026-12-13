@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { StageStatus } from "@gen/spec";
-import { displayPct, formatClock, isRefusal, mergeReveal, newReveals, nextPollDelay, screenFor, stageRows, timing } from "./progress";
+import { buildChanges, CHANGES_SHOWN, displayPct, formatClock, isRefusal, mergeReveal, newReveals, nextPollDelay, opensGameItself, screenFor, stageRows, timing } from "./progress";
 
 const st = (id: StageStatus["id"], status: StageStatus["status"]): StageStatus => ({ id, label: id, status });
 
@@ -98,5 +98,27 @@ describe("reveals", () => {
   it("never loses something already shown", () => {
     const merged = mergeReveal({ title: "A", notes: ["1", "2"], cast: ["x"] }, { notes: ["1"], cast: ["x", "y"], tagline: "t" });
     expect(merged).toEqual({ title: "A", tagline: "t", titleCardUrl: undefined, notes: ["1", "2"], cast: ["x", "y"], regions: undefined });
+  });
+});
+
+describe("what the build changed (#3)", () => {
+  const cut = ["Cut to make the game playable: Pip earns the double jump from the Wind Ribbon.", "A place was cut to make the game playable: Harbor Town."];
+  it("lists the changes once the game is done, and nothing while it runs", () => {
+    expect(buildChanges({ status: "done", changes: cut })).toEqual(cut);
+    expect(buildChanges({ status: "running", changes: cut })).toEqual([]);
+    expect(buildChanges({ status: "done" })).toEqual([]);
+    expect(buildChanges({ status: "done", changes: ["  ", cut[0]!, cut[0]!] })).toEqual([cut[0]]);
+  });
+  it("sums up a long list in one last line", () => {
+    const many = Array.from({ length: CHANGES_SHOWN + 3 }, (_, i) => `Change ${i + 1}.`);
+    const shown = buildChanges({ status: "done", changes: many });
+    expect(shown).toHaveLength(CHANGES_SHOWN + 1);
+    expect(shown.at(-1)).toBe("And 3 more changes like these.");
+  });
+  it("opens the game by itself only when nothing was cut, so the creator reads what changed", () => {
+    expect(opensGameItself({ status: "done", gameId: "g1" })).toBe(true);
+    expect(opensGameItself({ status: "done", gameId: "g1", changes: [] })).toBe(true);
+    expect(opensGameItself({ status: "done", gameId: "g1", changes: cut })).toBe(false);
+    expect(opensGameItself({ status: "running", gameId: "g1" })).toBe(false);
   });
 });

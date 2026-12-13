@@ -160,3 +160,30 @@ export function mergeReveal(prev: Reveal | undefined, next: Reveal): Reveal {
     notes: pickList(prev.notes, next.notes),
   };
 }
+
+/* ------------------------------------------------------------ what the build changed */
+
+/** At most this many change lines are shown; the rest are summed up in one more line. */
+export const CHANGES_SHOWN = 8;
+
+/**
+ * What the build changed from the game as planned to make it playable (`Job.changes`: content the
+ * prompt asked for that was cut, places and missions cut, missions made simpler), ready to list for
+ * the creator once the game is done. Empty while the job runs and when nothing was changed.
+ */
+export function buildChanges(job: Pick<Job, "status" | "changes">): string[] {
+  if (job.status !== "done") return [];
+  const lines = [...new Set((job.changes ?? []).map((c) => c.trim()).filter(Boolean))];
+  if (lines.length <= CHANGES_SHOWN) return lines;
+  const more = lines.length - CHANGES_SHOWN;
+  return [...lines.slice(0, CHANGES_SHOWN), `And ${more} more change${more === 1 ? "" : "s"} like these.`];
+}
+
+/**
+ * A finished job opens its game by itself only when the build kept everything: when it had to cut or
+ * simplify something, the creator stays on this screen to read what changed and opens the game with
+ * the Play button.
+ */
+export function opensGameItself(job: Pick<Job, "status" | "gameId" | "changes">): boolean {
+  return job.status === "done" && !!job.gameId && buildChanges(job).length === 0;
+}

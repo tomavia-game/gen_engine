@@ -14,7 +14,9 @@
  *   or other thing to make or get that none of its stages is about ("craft a Wooden Pick" on a
  *   mission whose stage makes the Stone Pick);
  * - `open.craft_repeated`: two story missions each ask the player to make the same one-off tool,
- *   weapon, armour or station.
+ *   weapon, armour or station;
+ * - `text.count_mismatch`: a line quotes a number of an item or foe ("bring me 10 Sparks") that is not
+ *   the count the game asks of it.
  *
  * All are warnings: the pipeline rewrites what they find from the final stages
  * (`@gen/pipeline` text/final.ts), so a shipped game never carries them.
@@ -214,6 +216,21 @@ export function questRefs(spec: Spec, q: Quest): Set<string> {
 
 const plural = (name: string) => (/s$/i.test(name) ? name : /(x|z|ch|sh)$/i.test(name) ? `${name}es` : `${name}s`);
 
+/** A material said two ways: a text's "Wooden Pick" names the item called "Wood Pick", and the other way round. */
+const MATERIAL_FORMS: Record<string, string> = { wood: "wooden", wooden: "wood", gold: "golden", golden: "gold" };
+
+/** The ways a text can name an item: its name, the plural, and its material said the other way ("Wooden Pick" for "Wood Pick"). */
+export function nameForms(name: string): string[] {
+  const out = [name, plural(name)];
+  const m = /^(\S+)(\s.+)$/.exec(name.trim());
+  const other = m ? MATERIAL_FORMS[m[1]!.toLowerCase()] : undefined;
+  if (m && other) {
+    const alt = `${/^[A-Z]/.test(m[1]!) ? other.charAt(0).toUpperCase() + other.slice(1) : other}${m[2]}`;
+    out.push(alt, plural(alt));
+  }
+  return out;
+}
+
 /**
  * Items of `kinds` a text names, longest names first, each match taken out of the text before
  * shorter names are tried ("Stone Pick" is not also "Stone").
@@ -223,12 +240,14 @@ export function itemsNamed(spec: Spec, text: string, kinds: ReadonlySet<Item["ki
   const out: Item[] = [];
   const all = [...spec.items].filter((it) => it.name.trim().length >= 3).sort((a, b) => b.name.length - a.name.length);
   for (const it of all) {
-    const forms = [it.name, plural(it.name)];
+    const forms = nameForms(it.name);
     const hit = forms.find((f) => namesPhrase(rest, f));
     if (!hit) continue;
     if (kinds.has(it.kind)) out.push(it);
-    const esc = it.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    rest = rest.replace(new RegExp(`${esc}(?:e?s)?`, "gi"), " ");
+    for (const f of forms.filter((x, i) => i % 2 === 0)) {
+      const esc = f.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      rest = rest.replace(new RegExp(`${esc}(?:e?s)?`, "gi"), " ");
+    }
   }
   return out;
 }
@@ -286,13 +305,32 @@ export interface RepeatedCraft {
   first: string;
 }
 
-/** Story missions (and the finale) that ask the player to make a one-off thing an earlier one already asked for. */
+/**
+ * The story missions and the finale (quest indices) in the order the player plays them: after
+ * every mission they require, ties in list order. Missions a cycle leaves out come last.
+ */
+export function storyOrder(spec: Spec): number[] {
+  const story = spec.quests.map((q, i) => ({ q, i })).filter(({ q }) => q.mission?.kind === "story" || q.mission?.kind === "finale");
+  const ids = new Set(story.map(({ q }) => q.id));
+  const out: number[] = [];
+  const placed = new Set<string>();
+  for (let round = 0; round < story.length && out.length < story.length; round++) {
+    for (const { q, i } of story) {
+      if (placed.has(q.id)) continue;
+      const needs = (q.mission?.requires ?? []).filter((r) => r.kind === "quest" && r.ref && ids.has(r.ref)).map((r) => r.ref!);
+      if (needs.every((r) => placed.has(r))) (placed.add(q.id), out.push(i));
+    }
+  }
+  for (const { q, i } of story) if (!placed.has(q.id)) out.push(i);
+  return out;
+}
+
+/** Story missions (and the finale) that ask the player to make a one-off thing an earlier one already asked for, in story order. */
 export function repeatedCrafts(spec: Spec): RepeatedCraft[] {
   const out: RepeatedCraft[] = [];
   const made = new Map<string, string>();
-  spec.quests.forEach((q, qi) => {
-    const k = q.mission?.kind;
-    if (k !== "story" && k !== "finale") return;
+  for (const qi of storyOrder(spec)) {
+    const q = spec.quests[qi]!;
     q.stages.forEach((st, si) => {
       const o = st.objective;
       if (o.type !== "craft" || o.n > 1 || !oneOff(spec, o.ref) || consumed(spec, o.ref)) return;
@@ -300,7 +338,54 @@ export function repeatedCrafts(spec: Spec): RepeatedCraft[] {
       if (first && first !== q.id) out.push({ quest: qi, stage: si, item: o.ref, first });
       else made.set(o.ref, q.id);
     });
-  });
+  }
+  return out;
+}
+
+/* ------------------------------------------------------------ quoted counts */
+
+const COUNTED = new Set(["collect", "deliver", "gather", "craft", "build", "defeat", "destroy", "tame"]);
+const escRe = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** The counts the game asks of an item or a foe: one quest's stages, or every stage and items gate. */
+export function askedCounts(spec: Spec, id: string, quest?: Quest): number[] {
+  const out = new Set<number>();
+  for (const q of quest ? [quest] : spec.quests) for (const st of q.stages) if (COUNTED.has(st.objective.type) && st.objective.ref === id) out.add(Math.max(1, st.objective.n));
+  if (!quest) for (const g of [...spec.regions.flatMap((r) => r.connections.map((c) => c.gate)), ...spec.objects.map((o) => o.gate)]) if (g && g.kind === "items" && g.ref === id) out.add(g.n);
+  return [...out];
+}
+
+export interface CountHit { path: string; text: string; name: string; said: number; asked: number }
+
+/**
+ * A number quoted before an item or foe ("bring me 10 Sparks") that is not the one count the game asks of it (a
+ * quest's description: that quest's own count). The same reading as the pipeline's final text pass
+ * (`fixQuotedCounts`), which rewrites what this finds: money is left alone, and so is a thing asked in two sizes.
+ */
+export function quotedCountHits(spec: Spec): CountHit[] {
+  const out: CountHit[] = [];
+  const things = [
+    ...spec.items.filter((i) => i.kind !== "currency" && i.id !== spec.progression.currency).map((i) => ({ id: i.id, name: i.name })),
+    ...spec.enemies.map((e) => ({ id: e.id, name: e.name })),
+  ].filter((x) => x.name.trim().length >= 3);
+  const paths: { path: string; text: string; quest?: Quest }[] = [];
+  spec.dialogues.forEach((d, di) => d.nodes.forEach((n, ni) => paths.push({ path: `dialogues[${di}].nodes[${ni}].text`, text: n.text })));
+  spec.quests.forEach((q, qi) => paths.push({ path: `quests[${qi}].desc`, text: q.desc, quest: q }));
+  spec.text.intro.forEach((t, i) => paths.push({ path: `text.intro[${i}]`, text: t }));
+  for (const p of paths) {
+    if (!/\d/.test(p.text)) continue;
+    for (const t of things) {
+      const own = askedCounts(spec, t.id, p.quest);
+      const all = p.quest && !own.length ? askedCounts(spec, t.id) : own;
+      if (all.length !== 1) continue;
+      const asked = all[0]!;
+      const re = new RegExp(`\\b(\\d+)\\s+(?:more\\s+)?(?:the\\s+)?${escRe(t.name.replace(/^the\s+/i, ""))}(?:e?s)?\\b`, "gi");
+      for (const m of p.text.matchAll(re)) {
+        const said = Number(m[1]);
+        if (said !== asked && said <= 999) out.push({ path: p.path, text: p.text, name: t.name, said, asked });
+      }
+    }
+  }
   return out;
 }
 
@@ -321,6 +406,10 @@ export function checkPromises(ctx: Ctx): void {
   for (const h of strayItems(spec)) {
     ctx.add("text.stray_item", h.path, `"${h.text.slice(0, 120)}" names ${h.items.map((i) => nameOf(spec, i)).join(", ")}, which ${h.stage < 0 ? "none of the mission's stages asks for" : "the stage does not ask for"}.`,
       "Name what the stages ask for, or rewrite the line from them.");
+  }
+  for (const h of quotedCountHits(spec)) {
+    ctx.add("text.count_mismatch", h.path, `"${h.text.slice(0, 120)}" asks for ${h.said} ${h.name}, but the game asks for ${h.asked}.`,
+      `Say ${h.asked}, or change the objective's count.`);
   }
   for (const r of repeatedCrafts(spec)) {
     const q = spec.quests[r.quest]!;

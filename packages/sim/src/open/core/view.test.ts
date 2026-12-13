@@ -9,7 +9,7 @@ import type { Entity } from "../../entity";
 import type { Game } from "../../game";
 import { ROAD_Y, cityVehicleSpec, hold, rideAt, vehicleGame } from "../vehicles/testkit";
 import { openSpec } from "./test-helpers";
-import { isDriving, viewRadius } from "./safety";
+import { hostileClear, hostileSpawnOk, isDriving, viewRadius } from "./safety";
 
 const KINDS = new Set(["enemy", "npc", "vehicle", "ped", "object"]);
 
@@ -61,4 +61,28 @@ describe("nothing appears in view", () => {
     expect(w.bad).toEqual([]);
     expect(w.appeared.foot).toBeGreaterThan(5);
   });
+
+  it("nothing hostile may appear inside any camera: past the overhead camera's far corner, on foot and driving (issue #14)", () => {
+    const g = vehicleGame(cityVehicleSpec(), { ambient: 0 });
+    g.inject({ hour: 12 });
+    g.player.x = 120;
+    g.player.y = ROAD_Y;
+    const check = () => {
+      // The overhead camera on a phone held sideways sees OPEN_FAIR.hostileEdge past the view radius.
+      const clear = hostileClear(g);
+      expect(clear).toBe(viewRadius(g) + (isDriving(g) ? OPEN_FAIR.hostileEdge.drive : OPEN_FAIR.hostileEdge.foot));
+      const p = g.player;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [0.6, 0.8]] as const) {
+        expect(hostileSpawnOk(g, p.x + dx * (viewRadius(g) + 1), p.y + dy * (viewRadius(g) + 1))).toBe(false);
+        expect(hostileSpawnOk(g, p.x + dx * (clear - 0.25), p.y + dy * (clear - 0.25))).toBe(false);
+      }
+      // Beyond it a spawn is fair again (somewhere round the player: safe places and the map's edge aside).
+      expect([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => hostileSpawnOk(g, p.x + dx! * (clear + 1), p.y + dy! * (clear + 1)))).toBe(true);
+    };
+    check();
+    rideAt(g, "street_racer", 120, ROAD_Y + 1, 0);
+    expect(isDriving(g)).toBe(true);
+    check();
+  });
 });
+

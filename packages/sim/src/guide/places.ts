@@ -118,18 +118,21 @@ export class Ctx {
   }
 
   /** The placement closest to the player: same area by distance, then by number of exits away. */
+  /** How far a placement is, as `nearest` ranks them: straight distance in this area, else 1000 per exit on the way. */
+  distance(p: Placement): number {
+    if (p.area === this.area) {
+      const q = this.pos(p);
+      return Math.hypot(q.x - this.px, q.y - this.py);
+    }
+    const r = this.route(this.area, p.area);
+    return r ? 1000 * r.length : 1e6;
+  }
+
   nearest(list: readonly Placement[]): Placement | undefined {
     let best: Placement | undefined;
     let bd = Infinity;
     for (const p of list) {
-      let d: number;
-      if (p.area === this.area) {
-        const q = this.pos(p);
-        d = Math.hypot(q.x - this.px, q.y - this.py);
-      } else {
-        const r = this.route(this.area, p.area);
-        d = r ? 1000 * r.length : 1e6;
-      }
+      const d = this.distance(p);
       if (d < bd) {
         bd = d;
         best = p;

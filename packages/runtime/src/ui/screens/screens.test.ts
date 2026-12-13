@@ -107,4 +107,11 @@ describe("the last enemies of a wave (#30)", () => {
     expect(waveStragglers({ ...wave([10]), mode: "dialogue" })).toEqual([]);
     expect(waveStragglers({ ...wave([]), wave: null })).toEqual([]);
   });
+
+  it("marks the last foes of a room the player is shut in, too", () => {
+    const shut = (ids: number[]) => ({ ...wave([]), wave: null, sealFoes: ids });
+    expect(waveStragglers(shut([10, 11, 12, 13]))).toEqual([]);
+    expect(waveStragglers(shut([12])).map((e) => e.id)).toEqual([12]);
+    expect(waveStragglers(shut([11, 13])).map((e) => e.id)).toEqual([11, 13]);
+  });
 });

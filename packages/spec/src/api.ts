@@ -193,6 +193,11 @@ export interface Job {
   model?: ModelChoice;
   /** One-line restatement of the idea from intake. */
   summary?: string;
+  /**
+   * From intake (IntakeOutput.notice): what the prompt asked for that cannot be made yet and the closest
+   * game that can, shown on the design sheet before the build starts. Absent for most jobs.
+   */
+  notice?: string;
   questions?: OnboardingQuestion[];
   answers?: Record<string, string>;
   /** The creator's free-text note from the design sheet. */

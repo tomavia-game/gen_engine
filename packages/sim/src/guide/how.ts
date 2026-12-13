@@ -93,7 +93,11 @@ const OBJECTIVES: Record<string, HowGuide> = {
       : `Run them down and ${guns(g) ? "shoot them with {attack}" : "hit them with {attack}"} until they fall.`;
   },
   race: ({ driving, g }) => (driving ? "Drive through each checkpoint in order. The next one is marked on the minimap." : `Press {interact} beside a vehicle to ${getIn(g)}, then drive through each checkpoint in order.`),
-  escort: ({ name }) => `${name ? `${name} follows` : "They follow"} you on foot and rides with you in a vehicle. Do not get too far ahead.`,
+  // The person escorted, from the objective: the step's own name is where they are going.
+  escort: ({ g, o, name }) => {
+    const who = o ? g.spec.npcs.find((n) => n.id === o.ref)?.name ?? "" : name;
+    return `${who ? `${who} follows` : "They follow"} you on foot and rides with you in a vehicle. Do not get too far ahead.`;
+  },
   steal: ({ driving, g }) => (driving ? "Drive it with {move} to the marker. Avoid crashing it." : `Walk up to it and press {interact} to ${getIn(g)}.`),
   destroy: ({ g }) => `${attackWords(g)} until it breaks. Ram vehicles to wreck them.`,
   gather: () => "Stand next to it and hit it with {attack}. What it drops goes into your bag.",
@@ -164,4 +168,74 @@ export function verbKey(text: string): string {
 /** For tests and callers outside the planner. */
 export function howLine(key: string, h: HowCtx): string {
   return HOW_GUIDES[key]?.(h) ?? "";
+}
+
+/**
+ * What a step asks the player to do, so a `how` line is never shown with a step it does not
+ * fit (a mining line under "Defeat 2 Tusk Boars"). Keys and the engine's own step words
+ * (their first words are fixed: the planner and the describers write them) map to one
+ * action each; a key or a line that maps to none fits anything.
+ */
+export type StepAction = "fight" | "mine" | "craft" | "place" | "talk" | "reach" | "pickup" | "open" | "break" | "buy" | "vehicle" | "deliver";
+
+const KEY_ACTION: Record<string, StepAction> = {
+  "step:fight": "fight", defeat: "fight", clear: "fight", "gate:boss": "fight", "gate:clear": "fight",
+  "step:mine": "mine", gather: "mine",
+  "step:craft": "craft", craft: "craft",
+  "step:station": "place", "step:place": "place", build: "place",
+  "step:talk": "talk", talk: "talk",
+  "step:reach": "reach", reach: "reach",
+  "step:pickup": "pickup", collect: "pickup",
+  "step:open": "open",
+  "step:break": "break", "gate:tool": "break", destroy: "break",
+  "step:buy": "buy",
+  "step:enter_vehicle": "vehicle", drive: "vehicle", steal: "vehicle", race: "vehicle",
+  deliver: "deliver",
+};
+
+const TEXT_ACTION: readonly (readonly [RegExp, StepAction])[] = [
+  [/^(Defeat|Take down)\b/, "fight"],
+  [/^(Mine|Chop|Dig|Gather)\b/, "mine"],
+  [/^Pick (?!up\b)/, "mine"],
+  [/^Make\b/, "craft"],
+  [/^Place\b(?!.*\bon\b)/, "place"],
+  [/^Talk to\b/, "talk"],
+  [/^(Reach|Go to)\b/, "reach"],
+  [/^(Pick up|Collect)\b/, "pickup"],
+  [/^Open\b/, "open"],
+  [/^(Break|Smash)\b/, "break"],
+  [/^Buy\b/, "buy"],
+  [/^(Get in|Get on|Get back in|Drive|Steal|Race)\b/, "vehicle"],
+  [/^Bring\b/, "deliver"],
+];
+
+/** The action a `how` key is about, or "" for one that is not tied to a single action. */
+export function actionOfKey(key: string): StepAction | "" {
+  return KEY_ACTION[key] ?? "";
+}
+
+/** The action a step's line asks for, read from its first words, or "" when they say none of these. */
+export function actionOfText(text: string): StepAction | "" {
+  for (const [re, a] of TEXT_ACTION) if (re.test(text)) return a;
+  return "";
+}
+
+/** Does a `how` key fit a step's line? Only a clash of two known actions is a misfit. */
+export function howFits(key: string, text: string): boolean {
+  const a = actionOfKey(key);
+  const b = actionOfText(text);
+  return !a || !b || a === b;
+}
+
+const ACTION_KEY: Record<StepAction, string> = {
+  fight: "step:fight", mine: "step:mine", craft: "step:craft", place: "step:place", talk: "step:talk", reach: "step:reach",
+  pickup: "step:pickup", open: "step:open", break: "step:break", buy: "step:buy", vehicle: "step:enter_vehicle", deliver: "deliver",
+};
+
+/** The `how` key for a step known only by its words: a system's own step (verbKey), else the action its first words name. */
+export function keyForText(text: string): string {
+  const v = verbKey(text);
+  if (v) return v;
+  const a = actionOfText(text);
+  return a ? ACTION_KEY[a] : "";
 }

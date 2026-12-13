@@ -12,6 +12,7 @@ import { dyn, issue, timed, placePath, playCap, worldFor } from "./shared";
 import { openPlaytestStage } from "./open/stage";
 import { carelessPushes } from "./careless";
 import { permadeathIssues } from "./permadeath";
+import { OPENING_SECONDS, openingIssues } from "./opening";
 
 export interface PlayOptions {
   seed: number;
@@ -105,7 +106,9 @@ export function regionIssues(spec: GameSpec, run: PlaytestRun): Issue[] {
  *
  * With `fix`, a cheapest price above what was held is lowered to it (fixed,
  * warning): prices never change the built world, so the bot's run still holds.
- * When nothing at all was held, no price can fix it and the warning stands.
+ * When nothing at all was held, no price can fix it: the player starts with a
+ * purse of that price instead (spec.player.items, fixed, warning). More money
+ * at the start only widens what the player can do, so the run still holds.
  */
 export function shopIssues(spec: GameSpec, wallet: Wallet, opts: { fix: boolean }): Issue[] {
   const out: Issue[] = [];
@@ -128,6 +131,18 @@ export function shopIssues(spec: GameSpec, wallet: Wallet, opts: { fix: boolean 
       e.price = held;
       const i = issue("playtest.shop_unaffordable", `npcs[${ni}].shop[${si}].price`, `${said} Lowered the price from ${old} to ${held}.`,
         `If ${old} mattered, give enemies in ${n.region} and the regions after it a ${cur} drop or put ${cur} on the way, and restore it.`);
+      i.fixed = true;
+      out.push(i);
+    } else if (opts.fix) {
+      // Nothing was held: a start purse that covers the cheapest item (one purse, the largest any shop needs).
+      const start = spec.player.items.find((it) => it.item === cur);
+      const had = start?.n ?? 0;
+      if (had < e.price) {
+        if (start) start.n = e.price;
+        else spec.player.items.push({ item: cur, n: e.price });
+      }
+      const i = issue("playtest.shop_unaffordable", `npcs[${ni}].shop[${si}].price`, `${said} The player now starts with ${Math.max(had, e.price)} ${cur}.`,
+        `Give enemies on the way a ${cur} drop or put ${cur} in chests before ${boss?.id ?? "the end"}, then remove the start purse.`);
       i.fixed = true;
       out.push(i);
     } else {
@@ -164,6 +179,10 @@ export const playtestStage: VerifyStage = {
       if (shops.some((i) => i.fixed)) ctx.spec = fixed;
       ctx.report.issues.push(...shops);
     }
+    // The first minutes as a newcomer plays them (opening.ts): a fall outside a boss fight is a difficulty cliff.
+    const first = seeds[0]!;
+    const opening = playthrough(spec, worldFor(ctx, first), { seed: first, skill: "low", maxSeconds: OPENING_SECONDS, hints: d.hints, maxBossAttempts: 1 }).run;
+    ctx.report.issues.push(...openingIssues(spec, opening));
     // Push-block puzzles must survive a careless player, not only the bot's planned pushes.
     ctx.report.issues.push(...carelessPushes(spec, worldFor(ctx, seeds[0]!), seeds[0]!).issues);
     });

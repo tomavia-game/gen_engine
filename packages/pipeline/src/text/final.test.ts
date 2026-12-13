@@ -59,7 +59,7 @@ describe("text from the final stages", () => {
     q1.stages[4]!.objective.ref = "stone_pick";
     // The consistency pass drops the second "make the Stone Pick" (stages/consistency.ts).
     const d = dropRepeatedCrafts(authored);
-    expect(d.changes).toEqual([expect.stringMatching(/stone_pick again dropped \(mission q1_first_light/)]);
+    expect(d.changes).toEqual([expect.stringMatching(/stone_pick again dropped \(mission q1_first_light/), "quests[3].desc: no longer asks to make Stone Pick"]);
     const s = d.spec;
     expect(quest(s, "q3_stone").stages.map((st) => st.objective.ref)).toEqual(["stone", "furnace_item", "furnace"]);
     reconcileQuests(s, authored);

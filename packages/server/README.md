@@ -16,7 +16,7 @@ The HTTP API, the job runner and storage. `handleApi(request)` is a framework-ag
 | `guards.ts` | Access code, daily spend cap, per-IP daily limit |
 | `mature.ts` | Mature themes on jobs: stored unconfirmed at intake, confirmed (with the time) at start only when themes exist |
 | `jobs/host.ts` | `JobHost`, the `PipelineHost` for one job: progress, cost, per-game assets, screenshot hand-off |
-| `jobs/run.ts` | `runJob`: runs the plan phase (stops in `review`) or the pipeline, writes the draft bundle and game record; never throws |
+| `jobs/run.ts` | `runJob`: runs the plan phase (stops in `review`) or the pipeline, writes the draft bundle and game record, and stores the pipeline's list of what the build cut or simplified as `job.changes` when it has one; never throws |
 | `jobs/launcher.ts` | In-process launcher (local) or async Lambda invoke (AWS) |
 | `pipeline/` | The only import of `@gen/pipeline`, plus the fixture pipeline |
 | `storage/` | `LocalStorage` (files under `.data/`) and `AwsStorage` (DynamoDB single table and S3) |
@@ -26,6 +26,8 @@ The HTTP API, the job runner and storage. `handleApi(request)` is a framework-ag
 Intake's mature themes are stored as `job.mature = { themes, confirmed: false }`. `POST /api/jobs/:id/start` takes `mature: true` (the creator's 18+ checkbox): it is honoured only when the job has themes, and then the job records `confirmed: true` and `confirmedAt`, and the pipeline gets `PipelineInput.mature`. On a job without themes it is ignored; a value that is not a boolean is a 400. No birth date or other personal detail is collected. The game record carries `mature` and `themes` when the game was made with the confirmation, for the play page's content notice and the gallery's Mature tag; published mature games are listed like any other. The fake pipeline reports themes for a few obvious words (gun, police, crime, drugs, gore, swearing).
 
 ## Design sheet and plan review
+
+`POST /api/jobs` stores intake's notice (`IntakeOutput.notice`, for an idea the engine cannot make yet, such as tower defense) as `job.notice`, so the design sheet shows it before anything is built.
 
 The design sheet (docs/FLESHOUT.md, O1) is the job's `questions`, written by intake: each has a `kind` (`one`, `many`, `text`), a `group`, a one-line `help` and, for the ones under "More options", `advanced`. `parseAnswers` validates by kind: one takes an option id, many takes option ids joined with commas (each an option, at most `max`, stored in option order; `""` means none), text takes trimmed text of at most `max` characters. Missing answers take the default.
 

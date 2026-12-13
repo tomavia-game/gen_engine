@@ -272,7 +272,10 @@ export function offerTiming(g: Game, qd: Quest): { step: number; limit: number }
   const st = qd.stages[i]!;
   const p = g.player;
   let from = worldPoint(g, g.area.id, p.x, p.y);
-  const prev = i > 0 ? destination(g, qd.stages[i - 1]!.objective) : null;
+  // Where the step before it ends: its destination, else where the guide sends the player for it (a person to
+  // talk to, a place to reach). The timed step's clock is measured from there, as the stage will measure it.
+  const before: QuestData = { id: qd.id, state: "active", stage: i - 1, progress: 0, timer: 0, base: 0 };
+  const prev = i > 0 ? destination(g, qd.stages[i - 1]!.objective) ?? stageInstruction(g, before).target : null;
   if (prev) from = worldPoint(g, prev.area, prev.x, prev.y) ?? from;
   const preview: StageData = {
     quest: qd.id, stage: i, start: { area: g.area.id, x: p.x, y: p.y, vehicle: missionDeps().vehicle(g)?.ref ?? "" },

@@ -71,4 +71,22 @@ describe("death line", () => {
     const end = ev.find((e) => e.t === "end");
     expect(end && end.t === "end" ? end.text : "").toMatch(/^A Mill Rat knocked you down on the Marsh Road\./);
   });
+
+  it("a time-limit loss says time ran out instead of naming the boss (#5)", () => {
+    const timed = (text: string) => {
+      const spec = bareSpec("top", (s) => {
+        s.lose = { death: "respawn", timeLimit: 1, text };
+      });
+      const g = game(spec, asciiWorld({ view: "top", id: "marsh_road", region: "marsh_road", map: OPEN_TOP }));
+      const ev = run(g, 120);
+      const end = ev.find((e) => e.t === "end");
+      return { mode: g.state.mode, text: end && end.t === "end" ? end.text : "" };
+    };
+    const named = timed(BOSS_LOSE);
+    expect(named.mode).toBe("lost");
+    expect(named.text).toMatch(/^Time ran out\./);
+    expect(named.text).not.toContain("Unread");
+    // Lose text about the clock itself is kept.
+    expect(timed("The tide came in before you rang the bell. Run straight for the Bell Tower.").text).toBe("The tide came in before you rang the bell. Run straight for the Bell Tower.");
+  });
 });

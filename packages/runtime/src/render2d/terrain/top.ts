@@ -12,6 +12,7 @@ import { makeCanvas } from "../../assets/procedural";
 import { T, tileAt, type SceneCtx, type ViewRect } from "../context";
 import { flat, roundLoop, rowRuns, toShapes, traceLoops } from "./contours";
 import { surfaceFill } from "./surfaces";
+import { naturalWallMask } from "./walls";
 import type { TerrainLight } from "./side";
 import type { PlaceholderArt } from "../../assets/placeholders";
 
@@ -375,20 +376,11 @@ function emptyArt(): PlaceholderArt {
 function buildNaturalWalls(ctx: SceneCtx, ground: Container, sorted: Container[]): Sprite[] {
   const { area, look, palette } = ctx;
   const w = area.w, h = area.h;
-  const w0 = area.w, h0 = area.h;
-  // Cells covered by buildings and set pieces stay unplanted, so a house is not buried in trees.
-  const reserved = new Uint8Array(w0 * h0);
-  for (const d of area.decor) {
-    if (!(d.key.startsWith("landmark:") || d.key.startsWith("objtype:") || /:structure$/.test(d.key))) continue;
-    const rw = d.key.startsWith("objtype:") ? 1 : 2.6 * (d.scale || 1), rh = d.key.startsWith("objtype:") ? 2 : 4.5 * (d.scale || 1);
-    for (let y = Math.floor(d.y - rh); y <= Math.floor(d.y + 0.5); y++)
-      for (let x = Math.floor(d.x - rw); x <= Math.floor(d.x + rw); x++) if (x >= 0 && y >= 0 && x < w0 && y < h0) reserved[y * w0 + x] = 1;
-  }
-  // Under a building the ground is just ground: the structure is the boundary there.
-  const solid = (x: number, y: number) => {
-    const t = tileAt(area, x, y);
-    return t === Tile.Solid && !(x >= 0 && y >= 0 && x < w0 && y < h0 && reserved[y * w0 + x]);
-  };
+  // A set piece's own solid ground is just ground: the structure is the boundary there. Every other
+  // solid cell is wall mass, unplanted near a set piece so a house is not buried in trees (walls.ts, #28).
+  const mask = naturalWallMask(area);
+  // Beyond the map edge counts as wall, as tileAt says.
+  const solid = (x: number, y: number) => (x < 0 || y < 0 || x >= w || y >= h ? tileAt(area, x, y) === Tile.Solid : mask.mass[y * w + x] === 1);
   // Distance (in cells) from open ground, capped.
   const dist = new Int16Array(w * h).fill(99);
   const queue: number[] = [];
@@ -461,7 +453,7 @@ function buildNaturalWalls(ctx: SceneCtx, ground: Container, sorted: Container[]
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
       const d = dist[y * w + x]!;
-      if (d === 99) continue;
+      if (d === 99 || mask.bare[y * w + x]) continue;
       // Edge band: a plant in most cells; further in, sparser and only trees.
       const step = d <= 1 ? 1 : 2;
       if (x % step || y % step) continue;
