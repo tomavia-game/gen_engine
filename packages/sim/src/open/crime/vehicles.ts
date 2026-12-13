@@ -186,6 +186,15 @@ export function wireVehicles(): void {
         if (reportKnownCrime(g, "theft", v.x, v.y, 1)) delete v.ai.owAlarm;
       } else reportCrime(g, "theft", v.x, v.y);
       if (driven) reportCrime(g, "assault", v.x, v.y);
+      // A pursuit car the player takes is theirs now: no longer counted, marked or wailing as one of the chase.
+      if (v.ai.owPur) {
+        v.ai.owPur = false;
+        setFlag(v, Flag.Pursuing, false);
+        if (v.flags & Flag.Siren) {
+          setFlag(v, Flag.Siren, false);
+          g.emit({ t: "vehicle", id: v.id, ref: v.ref, state: "siren_off", x: Math.round(v.x * 100) / 100, y: Math.round(v.y * 100) / 100 });
+        }
+      }
     },
   });
 }

@@ -11,7 +11,7 @@ import { vdata } from "./data";
 import { boxBlocked } from "./drive";
 import { adopt, createDyn, liveDyn } from "./dyn";
 import { makeVehicle, type VehicleOptions } from "./entity";
-import { netOf, nearestEdge, lanePoint, edgeDir } from "./roads";
+import { netOf, nearestEdge, lanePoint, edgeDir, type NetEdge, type RoadNet } from "./roads";
 import { vehicleStats, type VehStats } from "./stats";
 import { removeVehicle } from "./collide";
 
@@ -195,8 +195,9 @@ export function kerbSpot(g: Game, a: Area, st: VehStats, x: number, y: number, t
 
 function kerbNear(g: Game, a: Area, st: VehStats, x: number, y: number, taken: { x: number; y: number }[], laneR: number, boxR: number): { x: number; y: number; dir: number } | null {
   const net = netOf(a);
-  const ep = laneR > 0 ? nearestEdge(net, x, y, laneR, st.impl.roads) : null;
-  if (ep) {
+  // The nearest lanes first: the nearest one can be a stub too short to park on (a pier's spur), so a van given
+  // at the end of a pier waits on the street the pier leaves from, facing along it, not on the pier.
+  for (const ep of laneR > 0 ? edgesNear(net, x, y, laneR, st.impl.roads) : []) {
     const e = ep.edge;
     const kerb = Math.max(0.5, e.w / 2 - st.size / 2 - 0.1);
     for (let k = 0; k <= 12; k++) {
@@ -213,5 +214,22 @@ function kerbNear(g: Game, a: Area, st: VehStats, x: number, y: number, taken: {
     }
   }
   const f = freeBox(g, a, st, x, y, boxR, taken);
-  return f ? { ...f, dir: 0 } : null;
+  if (!f) return null;
+  // Off the lanes: face the nearest lane, so the way out is ahead and not a reverse along a pier.
+  const to = nearestEdge(net, f.x, f.y, Math.max(laneR, boxR, 8), st.impl.roads);
+  return { ...f, dir: to && to.d > 0.5 ? Math.atan2(to.y - f.y, to.x - f.x) : 0 };
+}
+
+/** Lane points of the allowed kinds within `maxD`, one per edge, nearest first (at most `most`). */
+function edgesNear(net: RoadNet, x: number, y: number, maxD: number, kinds: readonly string[], most = 6): { edge: NetEdge; t: number; d: number }[] {
+  const out: { edge: NetEdge; t: number; d: number }[] = [];
+  for (const e of net.edges) {
+    if (!kinds.includes(e.kind)) continue;
+    const p = net.nodes[e.a]!;
+    const t = Math.max(0, Math.min(e.len, (x - p.x) * e.dx + (y - p.y) * e.dy));
+    const d = Math.sqrt((p.x + e.dx * t - x) ** 2 + (p.y + e.dy * t - y) ** 2);
+    if (d <= maxD) out.push({ edge: e, t, d });
+  }
+  out.sort((u, v) => u.d - v.d || u.edge.i - v.edge.i);
+  return out.slice(0, most);
 }
