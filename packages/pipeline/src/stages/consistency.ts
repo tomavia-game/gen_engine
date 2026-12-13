@@ -28,7 +28,7 @@
  * the code fixes; and after the ladder `settleConsistency` runs everything once more on the
  * game that ships, keeping a code fix only when static verification finds nothing new.
  */
-import { inPlace, placeInSentence, type GameSpec, type Issue, type VerifyReport } from "@gen/spec";
+import { inPlace, placeInSentence, plural, type GameSpec, type Issue, type VerifyReport } from "@gen/spec";
 import { activateTwins, applyFix, consistencyFindings, fixFor, itemsNamed, moneyHandOvers, repeatedCrafts, splitToolMaterial, storyOrder, type ConsistencyFinding } from "@gen/verify";
 import type { Fix } from "./fixes";
 import { blocking } from "./fixes";
@@ -252,7 +252,7 @@ function stageLine(spec: GameSpec, st: GameSpec["quests"][number]["stages"][numb
   const foe = spec.enemies.find((e) => e.id === o.ref)?.name;
   if (!lm || !r || !foe) return stepPhrase(spec, o);
   const n = Math.max(1, o.n || 1);
-  const many = /s$/i.test(foe) ? foe : `${foe}s`;
+  const many = plural(foe);
   return `Defeat ${n > 1 ? `${n} ${many}` : `the ${foe}`} at ${placeInSentence(lm.name)} ${inPlace(r.name)}`;
 }
 
