@@ -214,6 +214,21 @@ export function questRefs(spec: Spec, q: Quest): Set<string> {
 
 const plural = (name: string) => (/s$/i.test(name) ? name : /(x|z|ch|sh)$/i.test(name) ? `${name}es` : `${name}s`);
 
+/** A material said two ways: a text's "Wooden Pick" names the item called "Wood Pick", and the other way round. */
+const MATERIAL_FORMS: Record<string, string> = { wood: "wooden", wooden: "wood", gold: "golden", golden: "gold" };
+
+/** The ways a text can name an item: its name, the plural, and its material said the other way ("Wooden Pick" for "Wood Pick"). */
+export function nameForms(name: string): string[] {
+  const out = [name, plural(name)];
+  const m = /^(\S+)(\s.+)$/.exec(name.trim());
+  const other = m ? MATERIAL_FORMS[m[1]!.toLowerCase()] : undefined;
+  if (m && other) {
+    const alt = `${/^[A-Z]/.test(m[1]!) ? other.charAt(0).toUpperCase() + other.slice(1) : other}${m[2]}`;
+    out.push(alt, plural(alt));
+  }
+  return out;
+}
+
 /**
  * Items of `kinds` a text names, longest names first, each match taken out of the text before
  * shorter names are tried ("Stone Pick" is not also "Stone").
@@ -223,12 +238,14 @@ export function itemsNamed(spec: Spec, text: string, kinds: ReadonlySet<Item["ki
   const out: Item[] = [];
   const all = [...spec.items].filter((it) => it.name.trim().length >= 3).sort((a, b) => b.name.length - a.name.length);
   for (const it of all) {
-    const forms = [it.name, plural(it.name)];
+    const forms = nameForms(it.name);
     const hit = forms.find((f) => namesPhrase(rest, f));
     if (!hit) continue;
     if (kinds.has(it.kind)) out.push(it);
-    const esc = it.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    rest = rest.replace(new RegExp(`${esc}(?:e?s)?`, "gi"), " ");
+    for (const f of forms.filter((x, i) => i % 2 === 0)) {
+      const esc = f.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      rest = rest.replace(new RegExp(`${esc}(?:e?s)?`, "gi"), " ");
+    }
   }
   return out;
 }
@@ -286,13 +303,32 @@ export interface RepeatedCraft {
   first: string;
 }
 
-/** Story missions (and the finale) that ask the player to make a one-off thing an earlier one already asked for. */
+/**
+ * The story missions and the finale (quest indices) in the order the player plays them: after
+ * every mission they require, ties in list order. Missions a cycle leaves out come last.
+ */
+export function storyOrder(spec: Spec): number[] {
+  const story = spec.quests.map((q, i) => ({ q, i })).filter(({ q }) => q.mission?.kind === "story" || q.mission?.kind === "finale");
+  const ids = new Set(story.map(({ q }) => q.id));
+  const out: number[] = [];
+  const placed = new Set<string>();
+  for (let round = 0; round < story.length && out.length < story.length; round++) {
+    for (const { q, i } of story) {
+      if (placed.has(q.id)) continue;
+      const needs = (q.mission?.requires ?? []).filter((r) => r.kind === "quest" && r.ref && ids.has(r.ref)).map((r) => r.ref!);
+      if (needs.every((r) => placed.has(r))) (placed.add(q.id), out.push(i));
+    }
+  }
+  for (const { q, i } of story) if (!placed.has(q.id)) out.push(i);
+  return out;
+}
+
+/** Story missions (and the finale) that ask the player to make a one-off thing an earlier one already asked for, in story order. */
 export function repeatedCrafts(spec: Spec): RepeatedCraft[] {
   const out: RepeatedCraft[] = [];
   const made = new Map<string, string>();
-  spec.quests.forEach((q, qi) => {
-    const k = q.mission?.kind;
-    if (k !== "story" && k !== "finale") return;
+  for (const qi of storyOrder(spec)) {
+    const q = spec.quests[qi]!;
     q.stages.forEach((st, si) => {
       const o = st.objective;
       if (o.type !== "craft" || o.n > 1 || !oneOff(spec, o.ref) || consumed(spec, o.ref)) return;
@@ -300,7 +336,7 @@ export function repeatedCrafts(spec: Spec): RepeatedCraft[] {
       if (first && first !== q.id) out.push({ quest: qi, stage: si, item: o.ref, first });
       else made.set(o.ref, q.id);
     });
-  });
+  }
   return out;
 }
 

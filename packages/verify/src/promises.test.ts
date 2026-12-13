@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { parseSpec, type GameSpec } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { evaluateItem } from "./checklist";
-import { repeatedCrafts, strayItems, unkeptAbilities, unkeptConditions, unkeptPromiseHits } from "./promises";
+import { itemsNamed, nameForms, repeatedCrafts, storyOrder, strayItems, unkeptAbilities, unkeptConditions, unkeptPromiseHits } from "./promises";
 import { createStaticCheck } from "./static";
-import { fixture } from "./testkit";
+import { fixture, fogboundExcerpt } from "./testkit";
 
 const city = (): GameSpec => parseSpec(OPEN_FIXTURES.open_saltmarrow!);
 const vale = (): GameSpec => parseSpec(OPEN_FIXTURES.open_sundered_vale!);
@@ -76,5 +76,31 @@ describe("promises the final game keeps", () => {
     const issues = createStaticCheck()(s).issues;
     expect(issues.filter((i) => i.code === "open.craft_repeated").map((i) => i.severity)).toEqual(["warn"]);
     expect(issues.filter((i) => i.code === "text.stray_item").length).toBe(2);
+  });
+
+  it("Fogbound Isle (#25): the description's Wooden Pick is no stage's ref, and the Stone Pick is asked twice", () => {
+    const s = fogboundExcerpt();
+    const qi = (id: string) => s.quests.findIndex((q) => q.id === id);
+    // "Wooden Pick" in text names the item called "Wood Pick".
+    expect(nameForms("Wood Pick")).toContain("Wooden Pick");
+    expect(itemsNamed(s, "craft a workbench and a Wooden Pick").map((i) => i.id)).toEqual(["wood_pick"]);
+    // Text check: an item a mission's description names is the ref of one of its stages.
+    expect(strayItems(s).filter((h) => h.stage === -1).map((h) => [h.quest, h.items])).toEqual([[qi("a_pick_of_driftwood"), ["wood_pick"]]]);
+    // Static check: one-off craft targets are unique across the story missions.
+    expect(repeatedCrafts(s)).toEqual([{ quest: qi("stone_from_fernwood"), stage: 3, item: "stone_pick", first: "a_pick_of_driftwood" }]);
+    const issues = createStaticCheck()(s).issues;
+    expect(issues.some((i) => i.code === "open.craft_repeated" && i.path === `quests[${qi("stone_from_fernwood")}].stages[3].objective`)).toBe(true);
+    expect(issues.some((i) => i.code === "text.stray_item" && i.path === `quests[${qi("a_pick_of_driftwood")}].desc`)).toBe(true);
+  });
+
+  it("repeated crafts are read in story order, not list order", () => {
+    const s = vale();
+    expect(storyOrder(s).map((i) => s.quests[i]!.id)).toEqual(s.quests.filter((q) => q.mission?.kind === "story" || q.mission?.kind === "finale").map((q) => q.id));
+    // The stone mission listed first still comes after the first pick in the story.
+    const q1 = quest(s, "q1_first_light");
+    q1.stages[4]!.objective.ref = "stone_pick";
+    const q3 = quest(s, "q3_stone");
+    s.quests = [q3, ...s.quests.filter((q) => q !== q3)];
+    expect(repeatedCrafts(s)).toEqual([{ quest: 0, stage: 1, item: "stone_pick", first: "q1_first_light" }]);
   });
 });
