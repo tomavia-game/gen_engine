@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Tile, type Area, type Asset, type Decor } from "@gen/spec";
-import { planDecor } from "./decorPlan";
+import { planDecor, readsAsLoot } from "./decorPlan";
 
 const asset = (id: string, roles: string[], tiles = 1.5): Asset => ({
   id, kind: "prop", name: id, tags: [], desc: "", biomes: [], file: `${id}.webp`, w: 10, h: 10, frames: {}, tiles,
@@ -50,5 +50,18 @@ describe("planDecor", () => {
     expect(stats.droppedPath).toBe(1);
     expect(stats.droppedSolid).toBe(1);
     expect(picks.map((p) => p.d.key)).toEqual(["prop:village:structure"]);
+  });
+
+  it("does not draw scenery crates and pots on walkable ground, where they would look like loot (#18)", () => {
+    const decor = [D("prop:village:container", 6.5, 6.5), D("prop:village:container", 9.5, 12.9), { ...D("prop:village:container", 14.5, 4.5), layer: "back" as const }];
+    const a = area(decor, { solidRow: 12 });
+    const { picks, stats } = planDecor(a, cat, pool, { naturalWalls: false });
+    expect(stats.droppedLoot).toBe(1);
+    // The one on the wall row and the one against the back wall stay.
+    expect(picks.map((p) => [p.d.x, p.d.y])).toEqual(expect.arrayContaining([[9.5, 12.9], [14.5, 4.5]]));
+    expect(picks.some((p) => p.d.x === 6.5)).toBe(false);
+    // Side view keeps its containers: they are background there.
+    expect(readsAsLoot({ ...a, view: "side" }, decor[0]!, "container")).toBe(false);
+    expect(readsAsLoot(a, D("prop:village:rock", 6.5, 6.5), "rock")).toBe(false);
   });
 });

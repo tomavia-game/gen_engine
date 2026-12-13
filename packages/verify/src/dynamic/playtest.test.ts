@@ -40,12 +40,22 @@ describe("shop prices against what the player held (#18)", () => {
     expect(shopIssues(spec, wallet([{ kind: "region", id: "marsh_road", peak: 0 }], 0), { fix: true })).toEqual([]);
   });
 
-  it("warns without a fix when nothing at all was held", () => {
+  it("gives the player a start purse when nothing at all was held, and only warns without fix", () => {
+    const empty = () => wallet([{ kind: "region", id: "lowmarsh", peak: 0 }, { kind: "boss", id: "the_unread", peak: 0 }], 0);
     const spec = fixture("top_lanternfox");
-    const issues = shopIssues(spec, wallet([{ kind: "region", id: "lowmarsh", peak: 0 }, { kind: "boss", id: "the_unread", peak: 0 }], 0), { fix: true });
+    const before = spec.player.items.find((i) => i.item === "glim")?.n ?? 0;
+    expect(before).toBeLessThan(5);
+    const issues = shopIssues(spec, empty(), { fix: true });
     expect(issues).toHaveLength(1);
-    expect(issues[0]!.fixed).toBeUndefined();
+    expect(issues[0]!.fixed).toBe(true);
+    expect(issues[0]!.message).toMatch(/now starts with 5 glim/);
+    // The price stays; the purse covers the cheapest item at the first visit.
     expect(spec.npcs.find((n) => n.id === "baker_fen")!.shop[0]!.price).toBe(5);
+    expect(spec.player.items.find((i) => i.item === "glim")?.n).toBe(5);
+    const plain = fixture("top_lanternfox");
+    const warned = shopIssues(plain, empty(), { fix: false });
+    expect(warned[0]!.fixed).toBeUndefined();
+    expect(plain.player.items.find((i) => i.item === "glim")?.n ?? 0).toBe(before);
   });
 
   it("a real playthrough records the currency held at each region and boss fight", () => {
