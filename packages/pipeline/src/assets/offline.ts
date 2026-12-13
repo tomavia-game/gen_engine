@@ -42,15 +42,41 @@ export function rank(manifest: AssetManifest, need: SlotNeed | OpenNeed, k = 8):
   }
   // Generic furniture stands in every room of a biome (a noodle bar, a flat, a clinic): pieces made for one
   // kind of place (a hospital bed, a shop counter, station lockers) stay out of it (issue #27).
-  if (need.world && need.role === "furniture") {
+  if (need.world && need.role === "furniture" && !need.place) {
     const neutral = pool.filter((a) => !a.roles.some((r) => PLACE_FURNITURE.has(r)));
     if (neutral.length) pool = neutral;
   }
+  // A room piece (#27): furniture of that kind of room (a clinic's bed, a station's lockers), never another
+  // room's; without one in the biome, the biome's plain furniture. Its alternates are drawn too, so only
+  // pieces that fit the room go in the pool.
+  if (need.world && need.place) pool = placePool(pool, need.place);
   return rankPool(pool, need, k);
 }
 
 /** Roles of furniture that belongs to one kind of place. */
 const PLACE_FURNITURE = new Set(["clinic", "station", "office", "shop", "counter", "kitchen", "bed", "lockers"]);
+
+/** Roles and tags that make a piece belong to a kind of room. */
+const PLACE_WORDS: Record<string, string[]> = {
+  shop: ["shop", "counter", "market"],
+  clinic: ["clinic", "hospital", "bed", "cot", "bunk", "bedroll"],
+  station: ["station", "lockers", "office", "desk"],
+  home: ["sofa", "television", "fridge", "kitchen", "bed", "rocking", "chair", "table"],
+  hangout: ["cafe", "tavern", "bar", "table", "stool", "cushions"],
+  workshop: ["workbench", "anvil", "forge", "tool", "desk"],
+};
+
+/** The pieces of a biome's furniture that fit a kind of room, else its plain furniture. */
+export function placePool(pool: Asset[], place: string): Asset[] {
+  const words = new Set(PLACE_WORDS[place] ?? [place]);
+  const own = (a: Asset) => a.roles.some((r) => words.has(r)) || a.tags.some((t) => words.has(t));
+  // Never a piece made for another kind of room (a hospital bed in a home: its "clinic" is not a home word).
+  const fits = pool.filter((a) => a.roles.every((r) => !PLACE_FURNITURE.has(r) || words.has(r)));
+  const matching = fits.filter(own);
+  if (matching.length) return matching;
+  const neutral = fits.filter((a) => !a.roles.some((r) => PLACE_FURNITURE.has(r)));
+  return neutral.length ? neutral : fits.length ? fits : pool;
+}
 
 /** Text relevance plus role and biome suitability over a prepared pool, best first. */
 function rankPool(pool: Asset[], need: SlotNeed, k: number): Candidate[] {

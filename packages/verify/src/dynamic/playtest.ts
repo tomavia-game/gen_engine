@@ -105,7 +105,9 @@ export function regionIssues(spec: GameSpec, run: PlaytestRun): Issue[] {
  *
  * With `fix`, a cheapest price above what was held is lowered to it (fixed,
  * warning): prices never change the built world, so the bot's run still holds.
- * When nothing at all was held, no price can fix it and the warning stands.
+ * When nothing at all was held, no price can fix it: the player starts with a
+ * purse of that price instead (spec.player.items, fixed, warning). More money
+ * at the start only widens what the player can do, so the run still holds.
  */
 export function shopIssues(spec: GameSpec, wallet: Wallet, opts: { fix: boolean }): Issue[] {
   const out: Issue[] = [];
@@ -128,6 +130,18 @@ export function shopIssues(spec: GameSpec, wallet: Wallet, opts: { fix: boolean 
       e.price = held;
       const i = issue("playtest.shop_unaffordable", `npcs[${ni}].shop[${si}].price`, `${said} Lowered the price from ${old} to ${held}.`,
         `If ${old} mattered, give enemies in ${n.region} and the regions after it a ${cur} drop or put ${cur} on the way, and restore it.`);
+      i.fixed = true;
+      out.push(i);
+    } else if (opts.fix) {
+      // Nothing was held: a start purse that covers the cheapest item (one purse, the largest any shop needs).
+      const start = spec.player.items.find((it) => it.item === cur);
+      const had = start?.n ?? 0;
+      if (had < e.price) {
+        if (start) start.n = e.price;
+        else spec.player.items.push({ item: cur, n: e.price });
+      }
+      const i = issue("playtest.shop_unaffordable", `npcs[${ni}].shop[${si}].price`, `${said} The player now starts with ${Math.max(had, e.price)} ${cur}.`,
+        `Give enemies on the way a ${cur} drop or put ${cur} in chests before ${boss?.id ?? "the end"}, then remove the start purse.`);
       i.fixed = true;
       out.push(i);
     } else {

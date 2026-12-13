@@ -38,7 +38,12 @@ export const slot = {
   object: (id: string) => `object:${id}`,
   /** Generic look for an object type in a biome: doors, chests, switches. */
   objectType: (type: string, biome: string) => `objtype:${type}:${biome}`,
-  prop: (biome: string, category: DecorCategory) => `prop:${biome}:${category}`,
+  /**
+   * `place` (optional, additive): the kind of room a piece belongs to (an interior's point-of-interest
+   * kind: shop, clinic, station, home, hangout, workshop), so a clinic gets a bed and a shop a counter
+   * (#27). `prop:<biome>:<category>:<place>`; a bundle without that slot draws `prop:<biome>:<category>`.
+   */
+  prop: (biome: string, category: DecorCategory, place?: string) => (place ? `prop:${biome}:${category}:${place}` : `prop:${biome}:${category}`),
   landmark: (id: string) => `landmark:${id}`,
   /**
    * Side view: fill texture for solid ground. Top view: wall texture. Open worlds add

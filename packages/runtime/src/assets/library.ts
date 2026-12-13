@@ -9,7 +9,7 @@
  */
 import { Assets, Rectangle, Texture, type Renderer } from "pixi.js";
 import type { AnimName, Asset, ResolvedAssets } from "@gen/spec";
-import { MAX_ALTS, assetUrl, chooseSlot, slotPool, usesAlts, type SlotChoice } from "./slots";
+import { MAX_ALTS, assetUrl, chooseSlot, slotEntry, slotPool, usesAlts, type SlotChoice } from "./slots";
 import { hex } from "./color";
 import { bakeRecolor } from "./recolor";
 import type { PlaceholderArt } from "./placeholders";
@@ -92,7 +92,7 @@ export class AssetLibrary {
   }
 
   has(key: string): boolean {
-    return !!this.resolved.slots[key];
+    return !!slotEntry(this.resolved, key);
   }
 
   choose(key: string, hx?: number, hy?: number): SlotChoice | null {
@@ -107,7 +107,7 @@ export class AssetLibrary {
   async preload(keys: Iterable<string>): Promise<void> {
     const jobs: Promise<unknown>[] = [];
     for (const key of keys) {
-      const s = this.resolved.slots[key];
+      const s = slotEntry(this.resolved, key);
       if (!s) continue;
       for (const id of [s.asset, ...(usesAlts(key) ? (s.alts ?? []).slice(0, MAX_ALTS) : [])]) {
         const asset = this.resolved.assets[id];
@@ -299,7 +299,7 @@ export class AssetLibrary {
   private urlsFor(keys: Iterable<string>): Set<string> {
     const out = new Set<string>();
     for (const key of keys) {
-      const s = this.resolved.slots[key];
+      const s = slotEntry(this.resolved, key);
       if (!s) continue;
       for (const id of [s.asset, ...(usesAlts(key) ? (s.alts ?? []).slice(0, MAX_ALTS) : [])]) {
         const url = this.urlFor({ id, asset: this.resolved.assets[id], url: id === s.asset ? s.url : undefined, hue: 0, scale: 1 });

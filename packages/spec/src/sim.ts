@@ -367,6 +367,12 @@ export interface SimState {
    * wave's enemies still alive, so the HUD can mark the last few on screen or at its edge.
    */
   wave: { n: number; of: number; remaining: number; nextIn: number; ids?: number[] } | null;
+  /**
+   * #30: while the player is shut in a room until its foes are beaten (a sealed room or arena
+   * lock), the entity ids of the foes still keeping it shut, so the HUD can mark the last few.
+   * Absent otherwise (optional, additive).
+   */
+  sealFoes?: number[];
   lighting: string;
   weather: string;
   music: string;

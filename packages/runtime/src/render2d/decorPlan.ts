@@ -9,6 +9,9 @@
  *   inside solid mass is dropped there rather than doubled.
  * - No repeats: the same distinctive asset (a maypole, a hay cart) is never
  *   drawn twice within several tiles; common foliage may repeat more closely.
+ * - No false loot (#18): in top view a crate, barrel or pot drawn on walkable
+ *   ground looks like the breakables that really break, but decor never does;
+ *   those are not drawn, so a container in the play space is a real object.
  *
  * Pure function of the area and the slot pools, so it is testable without
  * rendering.
@@ -25,6 +28,7 @@ export interface DecorPick {
 export interface DecorPlanStats {
   input: number;
   drawn: number;
+  droppedLoot: number;
   droppedSolid: number;
   droppedPath: number;
   droppedDensity: number;
@@ -34,6 +38,20 @@ export interface DecorPlanStats {
 const CELL = 6;
 const CAP_TALL = 2;
 const CAP_FILLER = 3;
+
+/**
+ * Top view: decor that would read as something to smash open (a crate, barrel or pot standing on
+ * walkable ground) while it is only scenery. Walls, hedges and water keep their containers: nobody
+ * reaches those to try.
+ */
+export function readsAsLoot(area: Pick<Area, "view" | "w" | "h" | "tiles" | "open">, d: Pick<Decor, "x" | "y" | "layer">, cat: string): boolean {
+  // The open world's streets are drawn by their own renderers and keep their dressing.
+  if (area.view !== "top" || area.open || cat !== "container" || d.layer === "far" || d.layer === "back") return false;
+  const x = Math.floor(d.x), y = Math.floor(d.y - 0.01);
+  if (x < 0 || y < 0 || x >= area.w || y >= area.h) return false;
+  const t = area.tiles[y * area.w + x];
+  return t === Tile.Empty || t === Tile.Hazard;
+}
 
 export function priorityOf(key: string, cat: string): number {
   if (key.startsWith("landmark:") || key.startsWith("objtype:") || cat === "structure") return 0;
@@ -69,7 +87,7 @@ export function planDecor(
     for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (isPath(x + dx, y + dy)) return true;
     return false;
   };
-  const stats: DecorPlanStats = { input: area.decor.length, drawn: 0, droppedSolid: 0, droppedPath: 0, droppedDensity: 0, droppedRepeat: 0 };
+  const stats: DecorPlanStats = { input: area.decor.length, drawn: 0, droppedLoot: 0, droppedSolid: 0, droppedPath: 0, droppedDensity: 0, droppedRepeat: 0 };
   const ranked = area.decor
     .map((d, i) => {
       const cat = categoryOf(d.key);
@@ -83,6 +101,10 @@ export function planDecor(
     const { d, cat, pr } = r;
     const cx = Math.floor(d.x), cy = Math.floor(d.y - 0.01);
     const filler = pr >= 2;
+    if (readsAsLoot(area, d, cat)) {
+      stats.droppedLoot++;
+      continue;
+    }
     if (top && filler && d.layer !== "far") {
       if (opts.naturalWalls && tileAt(cx, cy) === Tile.Solid && cat !== "light") {
         stats.droppedSolid++;
