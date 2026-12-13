@@ -497,3 +497,31 @@
     font-size: 2.7rem;
   }
 }
+
+/* What the build changed to make the game playable (Job.changes), shown once it is done. */
+.changes {
+  margin-top: 6px;
+  padding: 16px 20px 14px;
+  border-radius: 10px;
+  color: var(--sepia-900);
+  max-width: 68ch;
+  animation: fade-in 0.6s var(--ease-out) both;
+}
+.changesTitle {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+.changesLead {
+  margin: 0 0 8px;
+  font-size: 0.95rem;
+}
+.changesList {
+  margin: 0;
+  padding-left: 1.2em;
+  display: grid;
+  gap: 4px;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
