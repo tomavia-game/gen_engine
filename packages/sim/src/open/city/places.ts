@@ -52,28 +52,34 @@ export function reachableDistricts(g: Game): Set<string> {
   if (a && g.area === a) seen.add(districtAt(a, g.player.x, g.player.y));
   if (!seen.size && g.spec.open) for (const r of g.spec.regions) if (r.layout === "top_open") { seen.add(r.id); break; }
   const queue = [...seen];
-  const adj = new Map<string, { to: string; ok: boolean }[]>();
-  const add = (from: string, to: string, ok: boolean) => {
-    const l = adj.get(from) ?? [];
-    l.push({ to, ok });
-    adj.set(from, l);
-  };
+  // One crossing per pair of districts, closed while any side's declaration of it is closed: a connection is often
+  // listed on both regions with the gate on only one of them (Harbor Row's bridge, listed plainly on the far side),
+  // and the world builds one gated crossing for the pair.
+  const pairs = new Map<string, boolean>();
+  const key = (u: string, v: string) => (u < v ? `${u}\n${v}` : `${v}\n${u}`);
   for (const r of g.spec.regions) {
     if (!open.has(r.id)) continue;
     for (const c of r.connections) {
-      if (!open.has(c.to)) continue;
+      if (!open.has(c.to) || c.to === r.id) continue;
       const gate = c.gate ? { kind: c.gate.kind, ref: c.gate.ref ?? "", n: c.gate.n ?? 1 } : null;
       const ok = !gate || (gate.kind !== "tool" && gate.kind !== "vehicle" && gateOpen(g, gate));
-      add(r.id, c.to, ok);
-      add(c.to, r.id, ok);
+      const k = key(r.id, c.to);
+      pairs.set(k, (pairs.get(k) ?? true) && ok);
     }
+  }
+  const adj = new Map<string, string[]>();
+  for (const [k, ok] of pairs) {
+    if (!ok) continue;
+    const [u, v] = k.split("\n") as [string, string];
+    adj.set(u, [...(adj.get(u) ?? []), v]);
+    adj.set(v, [...(adj.get(v) ?? []), u]);
   }
   while (queue.length) {
     const r = queue.shift()!;
-    for (const e of adj.get(r) ?? []) {
-      if (seen.has(e.to) || !e.ok) continue;
-      seen.add(e.to);
-      queue.push(e.to);
+    for (const to of adj.get(r) ?? []) {
+      if (seen.has(to)) continue;
+      seen.add(to);
+      queue.push(to);
     }
   }
   return seen;
