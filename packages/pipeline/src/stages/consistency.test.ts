@@ -7,8 +7,10 @@
 import { describe, expect, it } from "vitest";
 import { parseSpec, type GameSpec, type Issue, type VerifyReport } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
-import { consistencyFindings } from "@gen/verify";
-import { codeConsistency, consistencyFix, promiseFallback, promiseLines, settleConsistency, strangerInStage } from "./consistency";
+import { consistencyFindings, repeatedCrafts, storyOrder, strayItems } from "@gen/verify";
+import { fogboundExcerpt } from "@gen/verify/testkit";
+import { codeConsistency, consistencyFix, dropRepeatedCrafts, promiseFallback, promiseLines, settleConsistency, strangerInStage, walkToolTiers } from "./consistency";
+import { finalText } from "../text/final";
 import { keyForPath } from "../text/keys";
 import { promiseFallbackFixes, withPromiseCandidates } from "../text/pass";
 
@@ -94,6 +96,73 @@ describe("code fixes", () => {
   it("changes nothing in a game without problems, or without an open world", () => {
     expect(codeConsistency(city()).changes).toEqual([]);
     expect(consistencyFix.apply(vale()).changes).toEqual([]);
+  });
+});
+
+describe("the tool ladder in story order (#25)", () => {
+  /** The tools each story mission makes, in story order, as [mission, tool, tier]. */
+  const toolCrafts = (s: GameSpec) => storyOrder(s).flatMap((qi) => s.quests[qi]!.stages
+    .filter((st) => st.objective.type === "craft" && s.items.find((i) => i.id === st.objective.ref)?.kind === "tool")
+    .map((st) => [s.quests[qi]!.id, st.objective.ref, s.items.find((i) => i.id === st.objective.ref)!.n] as const));
+
+  it("Fogbound Isle: the first mission makes the Wood Pick it promises, the stone mission the Stone Pick, each once", () => {
+    const authored = fogboundExcerpt();
+    const { spec: s, changes } = codeConsistency(authored);
+    expect(changes).toContainEqual(expect.stringMatching(/makes the Wood Pick \(tier 1\) instead of the Stone Pick/));
+    const first = quest(s, "a_pick_of_driftwood");
+    expect(first.stages.map((st) => st.objective.ref)).toEqual(["oak_log", "workbench_item", "wood_pick"]);
+    expect(first.stages[2]!.text).toBe("Make the Wood Pick at the Workbench");
+    // The description already asked for the Wooden Pick: it stays as written.
+    expect(first.desc).toBe(authored.quests.find((q) => q.id === "a_pick_of_driftwood")!.desc);
+    const stone = quest(s, "stone_from_fernwood");
+    expect(stone.stages.map((st) => st.objective.ref)).toEqual(["stone", "stone_beetle", "furnace_item", "stone_pick"]);
+    // Tiers walked in order, each tool asked for once.
+    const crafts = toolCrafts(s);
+    const tools = crafts.map((c) => c[1]);
+    expect(new Set(tools).size).toBe(tools.length);
+    const picks = crafts.filter((c) => s.items.find((i) => i.id === c[1])!.ref === "pick").map((c) => c[2]);
+    expect(picks).toEqual([...picks].sort((a, b) => a - b));
+    expect(picks.slice(0, 2)).toEqual([1, 2]);
+    expect(repeatedCrafts(s)).toEqual([]);
+    // Text and stages agree once the final text pass has run.
+    finalText(s, authored);
+    expect(strayItems(s)).toEqual([]);
+    // Idempotent: a second pass changes nothing.
+    expect(walkToolTiers(s).changes).toEqual([]);
+  });
+
+  it("one tier per story mission: a first mission making the Wood Pick and then the Stone Pick leaves the Stone Pick to the stone mission", () => {
+    const authored = fogboundExcerpt();
+    const first = quest(authored, "a_pick_of_driftwood");
+    first.stages.splice(2, 0, { text: "Make the Wood Pick", objective: { type: "craft", ref: "wood_pick", to: "", n: 1 }, then: [] });
+    const { spec: s, changes } = codeConsistency(authored);
+    expect(changes).toContainEqual(expect.stringMatching(/making the Stone Pick left to the later story mission/));
+    expect(quest(s, "a_pick_of_driftwood").stages.map((st) => st.objective.ref)).toEqual(["oak_log", "workbench_item", "wood_pick"]);
+    expect(quest(s, "stone_from_fernwood").stages.map((st) => st.objective.ref)).toEqual(["stone", "stone_beetle", "furnace_item", "stone_pick"]);
+    expect(repeatedCrafts(s)).toEqual([]);
+    expect(walkToolTiers(s).changes).toEqual([]);
+  });
+
+  it("a mission that asks for a skipped tier no later mission asks for keeps it", () => {
+    const s = fogboundExcerpt();
+    const stone = quest(s, "stone_from_fernwood");
+    stone.stages = stone.stages.filter((st) => st.objective.ref !== "stone_pick");
+    expect(walkToolTiers(s).changes).toEqual([]);
+  });
+
+  it("with no lower tier to make, the repeat is dropped and the later description stops asking for it", () => {
+    const s = fogboundExcerpt();
+    // The player starts with the Wood Pick: the first mission's Stone Pick is the next tier, so the stone mission repeats it.
+    s.player.items = [...s.player.items, { item: "wood_pick", n: 1 }];
+    const { spec, changes } = codeConsistency(s);
+    expect(changes.some((c) => /instead of/.test(c))).toBe(false);
+    const stone = quest(spec, "stone_from_fernwood");
+    expect(stone.stages.map((st) => st.objective.ref)).toEqual(["stone", "stone_beetle", "furnace_item"]);
+    expect(stone.desc).not.toMatch(/craft a Furnace and the Stone Pick/);
+    expect(stone.desc).toMatch(/^Gather 6 Stones/);
+    // Saying what the pick does is not asking to make it: that sentence stays.
+    expect(stone.desc).toMatch(/The Stone Pick breaks the Ironroot Seal\.$/);
+    expect(dropRepeatedCrafts(spec).changes).toEqual([]);
   });
 });
 

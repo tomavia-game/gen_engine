@@ -287,7 +287,7 @@ describe("open-world compile fills what the design says code owns", () => {
     const items = a.skeleton!.items as { id: string; name: string; kind: string }[];
     const picks = items.filter((i) => i.id === "stone_pick" || i.id === "iron_pick");
     const rest = items.filter((i) => !picks.includes(i) && i.id !== "stone");
-    a.skeleton!.items = [...picks, ...rest] as typeof a.skeleton.items;
+    a.skeleton!.items = [...picks, ...rest] as NonNullable<typeof a.skeleton>["items"];
     items.find((i) => i.id === "wood_pick")!.name = "Wood Pick";
     a.open!.crafting!.materials = [{ id: "stone", name: "Stone", lookTags: "grey stone" }];
     const ms = a.open!.missions!.missions;
