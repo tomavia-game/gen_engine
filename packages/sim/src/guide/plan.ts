@@ -296,24 +296,30 @@ export class Planner {
     const c = this.c;
     let best: Placement | undefined;
     let bestEnt: { id: number; x: number; y: number; ref: string } | undefined;
-    let bd = Infinity;
+    // The nearest foe the player can get to now. In an open world one across a shut district crossing (a thug in
+    // a sealed district) is not the one to send them after while another, live or not yet streamed in, is in reach.
+    const near: { d: number; id: number; x: number; y: number; ref: string }[] = [];
     if (!region || region === c.region) {
       for (const e of this.g.d.state.entities as Entity[]) {
         if (e.kind !== "enemy" || !e.alive || e.gone || e.team !== Team.Hostile) continue;
         if (refs.length && !refs.includes(e.ref)) continue;
-        const d = Math.hypot(e.x - c.px, e.y - c.py);
-        if (d < bd) {
-          bd = d;
-          bestEnt = { id: e.id, x: e.x, y: this.g.side ? e.y - e.h / 2 : e.y, ref: e.ref };
-        }
+        near.push({ d: Math.hypot(e.x - c.px, e.y - c.py), id: e.id, x: e.x, y: this.g.side ? e.y - e.h / 2 : e.y, ref: e.ref });
       }
+      near.sort((a, b) => a.d - b.d || a.id - b.id);
     }
-    if (!bestEnt) {
-      if (!refs.length) return null;
+    const reach = (x: { x: number; y: number }, area = c.area) => this.reachableNow({ area, x: x.x, y: x.y, label: "" });
+    const live = near.find((x) => reach(x));
+    if (live) bestEnt = live;
+    else {
       const list: Placement[] = [];
-      for (const r of refs) for (const p of this.alive(r, "enemy")) if (!region || c.regionOfPlacement(p) === region) list.push(p);
-      best = c.nearest(list);
-      if (!best) return null;
+      if (refs.length) for (const r of refs) for (const p of this.alive(r, "enemy")) if (!region || c.regionOfPlacement(p) === region) list.push(p);
+      best = c.nearest(list.filter((p) => reach(c.pos(p), p.area)));
+      // Nothing in reach: the nearest live foe, else the nearest placed one (the guide then names the crossing).
+      if (!best) {
+        if (near[0]) bestEnt = near[0];
+        else best = c.nearest(list);
+      }
+      if (!best && !bestEnt) return null;
     }
     const ref = bestEnt?.ref ?? best!.spawn.ref;
     const area = bestEnt ? c.area : best!.area;
@@ -325,6 +331,12 @@ export class Planner {
     else if (refs.length > 1) text = `Defeat every enemy ${region ? inPlace(this.k.regionName(region)) : where}`;
     else text = `Defeat ${enemyCount(this.k, ref, Math.max(1, n))} ${where}`;
     return this.go(this.withHow({ text: sentence(text + purpose), reason: "", spot }, "step:fight", label));
+  }
+
+  /** No route guide (a shut district crossing of an open world) stands between the player and this spot. */
+  reachableNow(s: Spot): boolean {
+    for (const route of ROUTE_GUIDES) if (route(this, s) !== undefined) return false;
+    return true;
   }
 
   /** Use the nearest usable object with this id or type. */
