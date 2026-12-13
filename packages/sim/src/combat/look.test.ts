@@ -20,10 +20,11 @@ import { aimDir } from "./aim";
  * proved the look code changes nothing when the key is absent; recorded again when the other
  * docs/FLESHOUT.md systems (tutorial, stealth, life and the rest) joined the open-world state, and
  * for the city when the prompt began to show only what the Interact press goes to (a car and a person
- * both in reach: one of them is flagged, not both).
+ * both in reach: one of them is flagged, not both), and again for the city when hostile spawns moved out past
+ * every camera's view (core/safety.ts hostileClear: an ambient enemy no longer appears 30 to 32 tiles away).
  * A change here means the open-world simulation changed: record it again on purpose.
  */
-const GOLDEN: Record<string, number> = { open_saltmarrow: 1068367089, open_sundered_vale: 2945781852 };
+const GOLDEN: Record<string, number> = { open_saltmarrow: 862917739, open_sundered_vale: 2945781852 };
 
 function replay(id: string, frame: (t: number) => InputFrame, ticks = 900): Game {
   const g = openGame(openSpec(id, true), {}, 3);

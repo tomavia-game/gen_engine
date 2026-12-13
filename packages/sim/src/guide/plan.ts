@@ -301,20 +301,18 @@ export class Planner {
    */
   hunt(refs: string[], n: number, region = "", purpose = "", say?: (where: string) => string): Plan | null {
     const c = this.c;
-    let best: Placement | undefined;
-    let bestEnt: { id: number; x: number; y: number; ref: string } | undefined;
-    let bd = Infinity;
+    // The foes near the player, nearest first. In an open world one across a shut district crossing (a thug in
+    // a sealed district) is not the one to send them after while another, live or not yet streamed in, is in reach.
+    const near: { d: number; id: number; x: number; y: number; ref: string }[] = [];
     if (!region || region === c.region) {
       for (const e of this.g.d.state.entities as Entity[]) {
         if (e.kind !== "enemy" || !e.alive || e.gone || e.team !== Team.Hostile) continue;
         if (refs.length && !refs.includes(e.ref)) continue;
-        const d = Math.hypot(e.x - c.px, e.y - c.py);
-        if (d < bd) {
-          bd = d;
-          bestEnt = { id: e.id, x: e.x, y: this.g.side ? e.y - e.h / 2 : e.y, ref: e.ref };
-        }
+        near.push({ d: Math.hypot(e.x - c.px, e.y - c.py), id: e.id, x: e.x, y: this.g.side ? e.y - e.h / 2 : e.y, ref: e.ref });
       }
+      near.sort((a, b) => a.d - b.d || a.id - b.id);
     }
+    const reach = (x: { x: number; y: number }, area = c.area) => this.reachableNow({ area, x: x.x, y: x.y, label: "" });
     const step = (area: string, spot: Spot, ref: string): Plan => {
       const where = c.where(area, spot);
       let text: string;
@@ -324,29 +322,31 @@ export class Planner {
       else text = `Defeat ${enemyCount(this.k, ref, Math.max(1, n))} ${where}`;
       return this.withHow({ text: sentence(text + purpose), reason: "", spot }, "step:fight", spot.label);
     };
-    // Candidates: the nearest live foe, then the nearest placement and the nearest in each other region.
+    const liveStep = (e: { id: number; x: number; y: number; ref: string }) => () =>
+      step(c.area, { area: c.area, x: e.x, y: e.y, entity: e.id, label: indefinite(enemyName(this.k, e.ref)) }, e.ref);
+    const placedStep = (p: Placement) => () => step(p.area, this.spot(p, indefinite(enemyName(this.k, p.spawn.ref))), p.spawn.ref);
+    // Candidates, best first: the nearest live foe in reach now; else the nearest placed one in reach, then the
+    // nearest live foe at all; then (guiding) the nearest placement in each region, at most four.
     const cands: (() => Plan)[] = [];
-    if (bestEnt) {
-      const e = bestEnt;
-      const label = indefinite(enemyName(this.k, e.ref));
-      cands.push(() => step(c.area, { area: c.area, x: e.x, y: e.y, entity: e.id, label }, e.ref));
-    }
-    if (refs.length && (!bestEnt || this.guiding)) {
-      const list: Placement[] = [];
-      for (const r of refs) for (const p of this.alive(r, "enemy")) if (!region || c.regionOfPlacement(p) === region) list.push(p);
-      best = c.nearest(list);
-      if (best) {
-        // One placement per region (the nearest there), at most four, keeps the cost of the check bounded.
-        const order = [best];
-        const seen = new Set([c.regionOfPlacement(best)]);
-        if (this.guiding) for (const p of [...list].sort((x, y) => c.distance(x) - c.distance(y))) {
-          const r = c.regionOfPlacement(p);
-          if (seen.has(r) || order.length >= 4) continue;
-          seen.add(r);
-          order.push(p);
-        }
-        for (const p of order) cands.push(() => step(p.area, this.spot(p, indefinite(enemyName(this.k, p.spawn.ref))), p.spawn.ref));
+    const live = near.find((x) => reach(x));
+    if (live) cands.push(liveStep(live));
+    const list: Placement[] = [];
+    if (refs.length && (!live || this.guiding)) for (const r of refs) for (const p of this.alive(r, "enemy")) if (!region || c.regionOfPlacement(p) === region) list.push(p);
+    const inReach = live ? undefined : c.nearest(list.filter((p) => reach(c.pos(p), p.area)));
+    if (inReach) cands.push(placedStep(inReach));
+    if (!live && near[0]) cands.push(liveStep(near[0]));
+    const best = c.nearest(list);
+    if (best) {
+      // One placement per region (the nearest there), at most four, keeps the cost of the check bounded.
+      const order = [best];
+      const seen = new Set([c.regionOfPlacement(best)]);
+      if (this.guiding) for (const p of [...list].sort((x, y) => c.distance(x) - c.distance(y))) {
+        const r = c.regionOfPlacement(p);
+        if (seen.has(r) || order.length >= 4) continue;
+        seen.add(r);
+        order.push(p);
       }
+      for (const p of order) if (p !== inReach) cands.push(placedStep(p));
     }
     // Guiding: a foe the player can walk to now beats a nearer one past a shut crossing (the seal of the
     // next district): the fight is the step, not breaking a seal for it. Only when every foe is shut away
@@ -359,6 +359,12 @@ export class Planner {
       if (first === undefined) first = plan;
     }
     return first ?? null;
+  }
+
+  /** No route guide (a shut district crossing of an open world) stands between the player and this spot. */
+  reachableNow(s: Spot): boolean {
+    for (const route of ROUTE_GUIDES) if (route(this, s) !== undefined) return false;
+    return true;
   }
 
   /** Use the nearest usable object with this id or type. */

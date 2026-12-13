@@ -1,6 +1,6 @@
 /**
  * Spawn fairness for every open-world spawner (docs/OPENWORLD.md, Clock "Fairness").
- * Nothing hostile appears on screen, within OPEN_FAIR.minSpawnDistance of the player,
+ * Nothing hostile appears on screen (in any camera: `hostileClear`), within OPEN_FAIR.minSpawnDistance of the player,
  * in a safe circle or a safe district, within OPEN_FAIR.safeRadius of a safehouse,
  * home, clinic or bed, or anywhere for OPEN_FAIR.respawnGrace after a respawn; at night
  * nothing hostile appears in a lit radius. Ambient spawners (S1 enemies, S2 traffic,
@@ -38,6 +38,15 @@ export function viewRadius(g: Game): number {
  */
 export function reach(g: Game, r: number): number {
   return isDriving(g) ? r + (OPEN_FAIR.view.drive - OPEN_FAIR.view.foot) : r;
+}
+
+/**
+ * How far out anything hostile may first appear: what the player sees (OPEN_FAIR.view) plus OPEN_FAIR.hostileEdge,
+ * the far corner of the overhead camera on a phone held sideways. The chase and first-person cameras draw nothing
+ * beyond `view`, so outside this radius a spawn is out of sight in all three cameras.
+ */
+export function hostileClear(g: Game): number {
+  return viewRadius(g) + (isDriving(g) ? OPEN_FAIR.hostileEdge.drive : OPEN_FAIR.hostileEdge.foot);
 }
 
 /** Within what the player can see (OPEN_FAIR.view: a radius, larger while driving). */
@@ -139,8 +148,10 @@ export function isDark(g: Game): boolean {
  */
 export function hostileSpawnOk(g: Game, x: number, y: number): boolean {
   const p = g.player;
-  if ((x - p.x) ** 2 + (y - p.y) ** 2 < OPEN_FAIR.minSpawnDistance ** 2) return false;
-  if (onScreen(g, x, y)) return false;
+  const d2 = (x - p.x) ** 2 + (y - p.y) ** 2;
+  if (d2 < OPEN_FAIR.minSpawnDistance ** 2) return false;
+  // Past every camera's view, not only the view radius: a wide phone's overhead corner sees a little further.
+  if (d2 <= hostileClear(g) ** 2 || onScreen(g, x, y)) return false;
   if (respawnGrace(g) > 0) return false;
   if (inSafeZone(g, x, y)) return false;
   if (isDark(g) && inLight(g, x, y)) return false;

@@ -101,7 +101,10 @@ export function enterVehicle(g: Game, v: Entity, instant = false): boolean {
   const driven = v.ai.drv === "ai";
   if (!(v.flags & Flag.Owned)) {
     if (driven || (v.ai.crew as string[] | undefined)?.length) unloadCrew(g, v);
-    notify("theft", g, v, driven);
+    // Taking it is the crime; getting back into a car the player already took (out to clear the way, back
+    // after a stop) is not a second theft, or every stop would add a star.
+    if (!v.ai.taken || driven) notify("theft", g, v, driven);
+    v.ai.taken = true;
   } else if ((v.ai.crew as string[] | undefined)?.length) unloadCrew(g, v);
   v.ai.drv = "";
   park(v);

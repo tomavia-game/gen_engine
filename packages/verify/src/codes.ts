@@ -122,6 +122,7 @@ export const CODES = {
   "text.stale_name": { severity: "error", desc: "Text names a region, boss, NPC, item or landmark the game no longer has (repair removed or renamed it)." },
   "text.promise_unkept": { severity: "warn", desc: "Text promises an ability, key, quest item or upgrade the player can never get." },
   "text.condition_unkept": { severity: "warn", desc: "Mission text sets a condition (stay unseen, a time limit, fishing) its stage does not keep." },
+  "text.count_mismatch": { severity: "warn", desc: "Text quotes a number of an item or foe (\"bring me 10 Sparks\") that is not the count the game asks of it." },
   "text.stray_item": { severity: "warn", desc: "A mission's description or stage line names a tool or other thing to get that none of its stages asks for." },
   "open.craft_repeated": { severity: "warn", desc: "Two story missions ask the player to make the same one-off tool, weapon, armour or station." },
 
@@ -227,6 +228,9 @@ export const CODES = {
   "playtest.open_mission_lost": { severity: "error", desc: "The bot lost a mission's boss fight twice (open worlds are not auto-balanced), or the game reached its lose state." },
   "playtest.open_ladder": { severity: "error", desc: "The survival ladder run from a fresh start did not craft every tool tier within its cap." },
   "playtest.open_bot_error": { severity: "error", desc: "The open-world bot or the simulation threw during a playtest." },
+  "playtest.opening_hard": { severity: "warn", desc: "In the first minutes the low-skill bot fell outside a boss region: a difficulty step a first-time player meets before learning anything (dynamic/opening.ts)." },
+  "playtest.open_traffic_stalled": { severity: "warn", desc: "Over the open-world mission runs fewer than half of the driven cars near the player were moving (issue #31): traffic stands still." },
+  "playtest.open_escape_failed": { severity: "warn", desc: "The bot could not lose three or five wanted stars from the first story mission's start (issue #14): a chase the player may not get out of." },
   "playtest.open_finale_home": { severity: "info", desc: "The finale was played from its planned start at home after getting stuck on the way from the previous mission's end (the repair ladder's last rung)." },
   "playtest.open_static_only": { severity: "info", desc: "Missions not played for lack of time; they were checked statically only." },
 
