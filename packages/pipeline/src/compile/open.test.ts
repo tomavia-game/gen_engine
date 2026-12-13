@@ -278,6 +278,32 @@ describe("open-world compile fills what the design says code owns", () => {
     expect(spec.quests[3]!.stages[1]!.objective).toEqual({ type: "gather", ref: "iron_ore", to: "", n: 6 });
   });
 
+  it("names the issue wrote resolve to the tier they name: Wooden Pick is the Wood Pick, stone is the stone (#25)", () => {
+    // The Fogbound Isle case: the picks the gates need written first among the items, the first pick named
+    // "Wood Pick", the stone written as a material "Stone", the first mission asking for a "Wooden Pick" and the
+    // later one gathering "stone". "Wooden Pick" and "Stone Pick" tied on word overlap and the first id won, and
+    // "stone" was taken for the Stone Pick: the first mission made the Stone Pick, and "Gather 4 Stone Picks".
+    const a = survival();
+    const items = a.skeleton!.items as { id: string; name: string; kind: string }[];
+    const picks = items.filter((i) => i.id === "stone_pick" || i.id === "iron_pick");
+    const rest = items.filter((i) => !picks.includes(i) && i.id !== "stone");
+    a.skeleton!.items = [...picks, ...rest] as typeof a.skeleton.items;
+    items.find((i) => i.id === "wood_pick")!.name = "Wood Pick";
+    a.open!.crafting!.materials = [{ id: "stone", name: "Stone", lookTags: "grey stone" }];
+    const ms = a.open!.missions!.missions;
+    ms[0]!.stages[4]!.ref = "Wooden Pick";
+    Object.assign(ms[3]!.stages[0]!, { ref: "stone", n: 4 });
+    const { spec } = compile(a);
+    expect(spec.items.find((i) => i.id === "wood_pick")?.name).toBe("Wood Pick");
+    expect(spec.items.some((i) => i.id === "stone" && i.kind === "material")).toBe(true);
+    expect(spec.quests[0]!.stages[4]!.objective).toEqual({ type: "craft", ref: "wood_pick", to: "", n: 1 });
+    expect(spec.quests[3]!.stages[0]!.objective).toEqual({ type: "gather", ref: "stone", to: "", n: 4 });
+    expect(spec.quests[3]!.stages[1]!.objective.ref).toBe("stone_pick");
+    // Recipes and drops made of stone use the stone, not a pick.
+    expect(spec.blocks!.find((b) => b.id === "stone_rock")!.drops[0]!.item).toBe("stone");
+    expect(spec.recipes!.find((r) => r.item === "stone_pick")!.inputs.map((i) => i.item)).toContain("stone");
+  });
+
   it("repairs world-shape issues in code: seal kinds, rep gates at home, one crossing per seal", () => {
     const a = city();
     const regs = a.skeleton!.regions!;
