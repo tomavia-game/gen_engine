@@ -6,8 +6,10 @@
 import { describe, expect, it } from "vitest";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { staticCheck } from "@gen/verify";
+import type { GameSpec } from "@gen/spec";
 import { compile, type Authoring } from "../compile";
 import { decompile } from "../decompile";
+import { settleAmmo } from "./ammo";
 
 const fromFixture = (): Authoring => {
   const spec = OPEN_FIXTURES.open_saltmarrow!;
@@ -61,5 +63,47 @@ describe("compile: one ammo item per gun", () => {
     const q = spec.quests.find((x) => x.rewards.some((r) => r.ref === "pistol_item"))!;
     expect(q.rewards.some((r) => r.do === "give_item" && r.ref === "pistol_ammo")).toBe(true);
     expect(staticCheck(spec).issues.filter((i) => ARSENAL_CODES.includes(i.code))).toEqual([]);
+  });
+});
+
+/**
+ * Neon Heat's shipped arsenal exactly, on the city reference game: the Dart Pistol loads Darts (nothing gives
+ * them) while the armory sells the Dart Pack for it, and the Foam Blaster loads Foam Canisters beside a Foam
+ * Tank. Hot Van hands out the pistol. (The verify side of the same shape: verify/src/open/arsenal.test.ts.)
+ */
+function neonHeatArsenal(): GameSpec {
+  const s = structuredClone(OPEN_FIXTURES.open_saltmarrow!);
+  s.weapons.push(
+    { id: "dart_pistol", name: "Dart Pistol", kind: "ranged_shot", look: { tags: "foam dart pistol" }, damage: 1, speed: 3, range: 3, ammo: "darts", mag: 2 } as GameSpec["weapons"][number],
+    { id: "foam_blaster", name: "Foam Blaster", kind: "ranged_shot", look: { tags: "chunky foam blaster" }, damage: 1, speed: 2, range: 3, ammo: "foam_canisters", mag: 2 } as GameSpec["weapons"][number],
+  );
+  const item = (id: string, name: string, kind: "weapon" | "ammo", ref: string, desc = "", n?: number) =>
+    ({ id, name, kind, look: { tags: name.toLowerCase() }, desc, ref, ...(n ? { n } : {}) }) as GameSpec["items"][number];
+  s.items.push(
+    item("dart_pistol_item", "Dart Pistol", "weapon", "dart_pistol", "Adds the Dart Pistol to your weapon wheel."),
+    item("foam_blaster_item", "Foam Blaster", "weapon", "foam_blaster", "Adds the Foam Blaster to your weapon wheel."),
+    item("darts", "Darts", "ammo", "dart_pistol", "", 2),
+    item("dart_ammo", "Dart Pack", "ammo", "dart_pistol", "Dart Pack. Refills your Dart Pistol. Buy it at Hex's Armory.", 3),
+    item("foam_canisters", "Foam Canisters", "ammo", "foam_blaster", "", 2),
+    item("foam_tank", "Foam Tank", "ammo", "foam_blaster", "Refills your Foam Blaster.", 3),
+  );
+  s.npcs.find((n) => n.id === "dix_halloran")!.shop = [{ item: "dart_ammo", price: 20 }];
+  s.quests.find((q) => q.id === "m1_wheels")!.rewards = [{ do: "give_item", ref: "dart_pistol_item", n: 1, at: "", text: "" }, { do: "give_money", ref: "", n: 1, at: "", text: "" }];
+  s.quests.find((q) => q.id === "m3_runner")!.rewards.push({ do: "give_item", ref: "foam_blaster_item", n: 1, at: "", text: "" });
+  return s;
+}
+
+describe("settling the shipped Neon Heat arsenal (#4)", () => {
+  it("leaves one ammo item per gun, the one the armory sells for the pistol, and every gun can be loaded", () => {
+    const s = neonHeatArsenal();
+    expect(staticCheck(structuredClone(s)).issues.filter((i) => ARSENAL_CODES.includes(i.code)).length).toBeGreaterThan(0);
+    const fixes: string[] = [];
+    settleAmmo(s, (m) => fixes.push(m));
+    for (const gun of ["dart_pistol", "foam_blaster"]) expect(s.items.filter((i) => i.kind === "ammo" && i.ref === gun)).toHaveLength(1);
+    expect(s.weapons.find((w) => w.id === "dart_pistol")!.ammo).toBe("dart_ammo");
+    expect(s.items.some((i) => i.id === "darts")).toBe(false);
+    const foam = s.weapons.find((w) => w.id === "foam_blaster")!.ammo!;
+    expect(s.items.find((i) => i.id === foam)?.kind).toBe("ammo");
+    expect(staticCheck(s).issues.filter((i) => ARSENAL_CODES.includes(i.code))).toEqual([]);
   });
 });
