@@ -28,9 +28,10 @@ const cases: Case[] = [
       s.quests.find((q) => q.id === "old_flames")!.desc = "Tamsin would like 3 ember shards back.";
     },
     want: [
-      { code: "text.count_mismatch", path: "dialogues[0].nodes[0].text", severity: "warn", message: /asks for 7 Ember Shard, but the game asks for 5/ },
+      { code: "text.count_mismatch", path: "dialogues[0].nodes[0].text", severity: "warn" },
       { code: "text.count_mismatch", path: /^quests\[\d+\]\.desc$/, severity: "warn" },
     ],
+    after: (_s, issues) => expect(issues.find((i) => i.code === "text.count_mismatch")?.message).toMatch(/asks for 7 Ember Shard, but the game asks for 5/),
   },
   /* ------------------------------------------------------------ references */
   {
