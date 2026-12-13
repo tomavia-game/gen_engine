@@ -13,7 +13,7 @@ import { OpenBot } from "./bot";
 import { startInjection, startPlacement } from "./start";
 import type { OpenRunResult } from "./types";
 
-/** Simulated seconds an escape may take: the slowest star-by-star escape the tuning allows, with room to drive. */
+/** Simulated seconds an escape may take: about three times five stars lost by waiting indoors (about 95 s on the city). */
 export const ESCAPE_CAP = 300;
 
 export interface EscapeRun extends OpenRunResult {
