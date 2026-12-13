@@ -12,6 +12,7 @@ import { dyn, issue, timed, placePath, playCap, worldFor } from "./shared";
 import { openPlaytestStage } from "./open/stage";
 import { carelessPushes } from "./careless";
 import { permadeathIssues } from "./permadeath";
+import { OPENING_SECONDS, openingIssues } from "./opening";
 
 export interface PlayOptions {
   seed: number;
@@ -164,6 +165,10 @@ export const playtestStage: VerifyStage = {
       if (shops.some((i) => i.fixed)) ctx.spec = fixed;
       ctx.report.issues.push(...shops);
     }
+    // The first minutes as a newcomer plays them (opening.ts): a fall outside a boss fight is a difficulty cliff.
+    const first = seeds[0]!;
+    const opening = playthrough(spec, worldFor(ctx, first), { seed: first, skill: "low", maxSeconds: OPENING_SECONDS, hints: d.hints, maxBossAttempts: 1 }).run;
+    ctx.report.issues.push(...openingIssues(spec, opening));
     // Push-block puzzles must survive a careless player, not only the bot's planned pushes.
     ctx.report.issues.push(...carelessPushes(spec, worldFor(ctx, seeds[0]!), seeds[0]!).issues);
     });
