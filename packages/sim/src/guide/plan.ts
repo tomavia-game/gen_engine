@@ -37,6 +37,8 @@ export interface Plan {
   spot: Spot | null;
   /** Open worlds: how to do this step (control tokens), when the step knows it. */
   how?: string;
+  /** The HOW_GUIDES key `how` was written from, so the guide can check it fits the step's text (guide/how.ts). */
+  howKey?: string;
   /** Open worlds: a live count for this step (2 of 5), when it has one. */
   progress?: { n: number; of: number };
 }
@@ -85,7 +87,7 @@ export class Planner {
 
   /** Attach a `how` line to a plan before it goes through `go` (a blocker found there has its own). */
   withHow(plan: Plan, key: string, name = "", extra: Partial<HowCtx> = {}): Plan {
-    if (this.g.spec.open && plan.how === undefined) plan.how = this.howFor(key, name, extra);
+    if (this.g.spec.open && plan.how === undefined) (plan.how = this.howFor(key, name, extra)), (plan.howKey = key);
     return plan;
   }
 
@@ -241,7 +243,7 @@ export class Planner {
   /** What opens a gate. `what` names the shut thing: "the way to the Frozen Stair", "the Summit Gate". */
   need(gate: GateSpec, what: string): Plan | null {
     const plan = this.needInner(gate, what);
-    if (plan && this.g.spec.open && !plan.how) plan.how = this.howFor(`gate:${gate.kind}`, what, { gate });
+    if (plan && this.g.spec.open && !plan.how) (plan.how = this.howFor(`gate:${gate.kind}`, what, { gate })), (plan.howKey = `gate:${gate.kind}`);
     return plan;
   }
 
@@ -291,8 +293,13 @@ export class Planner {
     return this.go(this.withHow({ text: sentence(`Defeat ${name} ${this.c.where(p.area, this.c.pos(p))}${purpose}`), reason: "", spot: this.spot(p, name) }, "step:fight", name));
   }
 
-  /** Defeat n enemies of these kinds (any hostile when `refs` is empty), the nearest first. */
-  hunt(refs: string[], n: number, region = "", purpose = ""): Plan | null {
+  /**
+   * Defeat n enemies of these kinds (any hostile when `refs` is empty), the nearest first.
+   * `say` words the step from where the foe is ("Defeat 2 Tusk Boars in Fernwood"); it is
+   * applied before the way there is checked, so a detour found on the way (a seal to break,
+   * the tool for it) keeps its own words, reason and how line rather than the fight's.
+   */
+  hunt(refs: string[], n: number, region = "", purpose = "", say?: (where: string) => string): Plan | null {
     const c = this.c;
     let best: Placement | undefined;
     let bestEnt: { id: number; x: number; y: number; ref: string } | undefined;
@@ -308,23 +315,50 @@ export class Planner {
         }
       }
     }
-    if (!bestEnt) {
-      if (!refs.length) return null;
+    const step = (area: string, spot: Spot, ref: string): Plan => {
+      const where = c.where(area, spot);
+      let text: string;
+      if (say) text = say(where);
+      else if (!refs.length) text = `Defeat the enemies ${where === c.where(c.area, { x: c.px, y: c.py }) ? "here" : where}`;
+      else if (refs.length > 1) text = `Defeat every enemy ${region ? inPlace(this.k.regionName(region)) : where}`;
+      else text = `Defeat ${enemyCount(this.k, ref, Math.max(1, n))} ${where}`;
+      return this.withHow({ text: sentence(text + purpose), reason: "", spot }, "step:fight", spot.label);
+    };
+    // Candidates: the nearest live foe, then the nearest placement and the nearest in each other region.
+    const cands: (() => Plan)[] = [];
+    if (bestEnt) {
+      const e = bestEnt;
+      const label = indefinite(enemyName(this.k, e.ref));
+      cands.push(() => step(c.area, { area: c.area, x: e.x, y: e.y, entity: e.id, label }, e.ref));
+    }
+    if (refs.length && (!bestEnt || this.guiding)) {
       const list: Placement[] = [];
       for (const r of refs) for (const p of this.alive(r, "enemy")) if (!region || c.regionOfPlacement(p) === region) list.push(p);
       best = c.nearest(list);
-      if (!best) return null;
+      if (best) {
+        // One placement per region (the nearest there), at most four, keeps the cost of the check bounded.
+        const order = [best];
+        const seen = new Set([c.regionOfPlacement(best)]);
+        if (this.guiding) for (const p of [...list].sort((x, y) => c.distance(x) - c.distance(y))) {
+          const r = c.regionOfPlacement(p);
+          if (seen.has(r) || order.length >= 4) continue;
+          seen.add(r);
+          order.push(p);
+        }
+        for (const p of order) cands.push(() => step(p.area, this.spot(p, indefinite(enemyName(this.k, p.spawn.ref))), p.spawn.ref));
+      }
     }
-    const ref = bestEnt?.ref ?? best!.spawn.ref;
-    const area = bestEnt ? c.area : best!.area;
-    const label = indefinite(enemyName(this.k, ref));
-    const spot: Spot = bestEnt ? { area, x: bestEnt.x, y: bestEnt.y, entity: bestEnt.id, label } : this.spot(best!, label);
-    const where = c.where(area, spot);
-    let text: string;
-    if (!refs.length) text = `Defeat the enemies ${where === c.where(c.area, { x: c.px, y: c.py }) ? "here" : where}`;
-    else if (refs.length > 1) text = `Defeat every enemy ${region ? inPlace(this.k.regionName(region)) : where}`;
-    else text = `Defeat ${enemyCount(this.k, ref, Math.max(1, n))} ${where}`;
-    return this.go(this.withHow({ text: sentence(text + purpose), reason: "", spot }, "step:fight", label));
+    // Guiding: a foe the player can walk to now beats a nearer one past a shut crossing (the seal of the
+    // next district): the fight is the step, not breaking a seal for it. Only when every foe is shut away
+    // is the way to the nearest worked back through, and then that detour keeps its own words.
+    let first: Plan | null | undefined;
+    for (const make of cands) {
+      const own = make();
+      const plan = this.go(own);
+      if (plan === own || !this.guiding) return plan;
+      if (first === undefined) first = plan;
+    }
+    return first ?? null;
   }
 
   /** Use the nearest usable object with this id or type. */
@@ -353,13 +387,14 @@ export class Planner {
     return this.go(this.withHow({ text: sentence(`${verb} ${what} ${this.c.where(p.area, this.c.pos(p))}`), reason: "", spot: this.spot(p, label) }, key, label));
   }
 
-  reachRegion(region: string): Plan | null {
+  /** Go to a region. `say` replaces "Reach <name>" for the step itself (a detour on the way keeps its own words). */
+  reachRegion(region: string, say = ""): Plan | null {
     const c = this.c;
     const district = districtSpot(this.g, region, c.px, c.py);
     if (district) {
       if (c.region === region && c.area === district.area) return null;
       const name = placeInSentence(this.k.regionName(region));
-      return this.go(this.withHow({ text: sentence(`Reach ${name}`), reason: "", spot: { ...district, label: name } }, "step:reach", name));
+      return this.go(this.withHow({ text: say || sentence(`Reach ${name}`), reason: "", spot: { ...district, label: name } }, "step:reach", name));
     }
     const areas = this.k.regionAreas.get(region) ?? [];
     if (!areas.length) return null;
@@ -378,7 +413,7 @@ export class Planner {
     const at = c.arrival(best, r?.[r.length - 1]);
     const raw = this.k.regionName(region);
     const name = this.g.spec.open ? placeInSentence(raw) : raw.replace(/^The /, "the ");
-    return this.go({ text: sentence(`Reach ${name}`), reason: "", spot: { area: best, x: at.x, y: at.y, label: name } });
+    return this.go({ text: say || sentence(`Reach ${name}`), reason: "", spot: { area: best, x: at.x, y: at.y, label: name } });
   }
 
   reachLandmark(id: string): Plan | null {
@@ -497,15 +532,13 @@ export class Planner {
     }
     const foes = (k.drops.get(item) ?? []).filter((d) => d.enemy);
     if (foes.length) {
-      const plan = this.hunt(foes.map((d) => d.enemy!), 1);
-      if (plan) {
-        const sure = foes.every((d) => d.chance >= 1);
-        const enemy = foes.length === 1 ? enemyName(k, foes[0]!.enemy!) : "";
-        plan.text = enemy
-          ? sentence(sure ? `Defeat ${indefinite(enemy)} ${c.where(plan.spot!.area, plan.spot!)} to get ${one}` : `Defeat ${plural(enemy)} ${c.where(plan.spot!.area, plan.spot!)}: they can drop ${itemPlural(k, item)}`)
-          : sentence(`Defeat enemies ${c.where(plan.spot!.area, plan.spot!)}: some of them drop ${itemPlural(k, item)}`);
-        return plan;
-      }
+      const sure = foes.every((d) => d.chance >= 1);
+      const enemy = foes.length === 1 ? enemyName(k, foes[0]!.enemy!) : "";
+      const say = (where: string) => (enemy
+        ? (sure ? `Defeat ${indefinite(enemy)} ${where} to get ${one}` : `Defeat ${plural(enemy)} ${where}: they can drop ${itemPlural(k, item)}`)
+        : `Defeat enemies ${where}: some of them drop ${itemPlural(k, item)}`);
+      const plan = this.hunt(foes.map((d) => d.enemy!), 1, "", "", say);
+      if (plan) return plan;
     }
     for (const act of acts) {
       if (act.home.type !== "rule") continue;
@@ -696,9 +729,8 @@ export class Planner {
       }
       case "defeat": {
         if (k.bosses.has(o.ref)) return this.fight(o.ref);
-        const plan = this.hunt([o.ref], o.n);
-        if (plan && o.n > 1) plan.text = sentence(`Defeat ${enemyCount(k, o.ref, o.n)} ${c.where(plan.spot!.area, plan.spot!)}${progressOf(progress, o.n)}`);
-        return plan;
+        // The count words the step itself; a detour on the way (a seal, the tool to break it) keeps its own words and how line.
+        return this.hunt([o.ref], o.n, "", "", o.n > 1 ? (where) => `Defeat ${enemyCount(k, o.ref, o.n)} ${where}${progressOf(progress, o.n)}` : undefined);
       }
       case "activate": {
         const plan = this.useObject(o.ref, o.n);
@@ -719,9 +751,7 @@ export class Planner {
           return { text: sentence(`${what} ${inPlace(k.regionName(here.id))}${progressOf(progress, o.n)}`), reason: "", spot };
         }
         const r = waves.find((x) => this.waveAreasLeft(x.id)) ?? waves[0]!;
-        const plan = this.reachRegion(r.id);
-        if (plan) plan.text = sentence(`${what} ${inPlace(k.regionName(r.id))}${progressOf(progress, o.n)}`);
-        return plan;
+        return this.reachRegion(r.id, sentence(`${what} ${inPlace(k.regionName(r.id))}${progressOf(progress, o.n)}`));
       }
       case "choice":
         return this.setFlag(o.ref);
@@ -737,18 +767,14 @@ export class Planner {
         let left = 0;
         if (c.region === o.ref) for (const e of this.g.d.state.entities as Entity[]) if (e.kind === "enemy" && e.alive && !e.gone && e.team === Team.Hostile) left++;
         const text = `Defeat every enemy ${inPlace(k.regionName(o.ref))}${left ? ` (${left} left)` : ""}`;
-        const plan = this.hunt(foes, 0, o.ref);
-        if (plan) {
-          plan.text = sentence(text);
-          return plan;
-        }
+        const plan = this.hunt(foes, 0, o.ref, "", () => text);
+        if (plan) return plan;
         // A region is clear only once its boss is down too. With the others gone the boss is the
         // step, said by name: "every enemy" with nobody left to point at tells the player nothing.
         const boss = k.regions.get(o.ref)?.boss;
         const last = boss ? this.fight(boss) : null;
         if (last) return last;
-        const way = c.region !== o.ref ? this.reachRegion(o.ref) : null;
-        if (way) way.text = sentence(text);
+        const way = c.region !== o.ref ? this.reachRegion(o.ref, sentence(text)) : null;
         return way ?? { text: sentence(text), reason: "", spot: null };
       }
       default:
