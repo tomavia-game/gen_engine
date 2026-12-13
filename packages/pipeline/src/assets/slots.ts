@@ -27,6 +27,8 @@ export interface SlotNeed {
   sameAs?: string;
   /** World slots: the biome whose art suits the game's theme better than `biome`'s own (themeArtBiome). */
   artBiome?: string;
+  /** Room pieces (`prop:<biome>:furniture:<place>`, #27): the kind of room the piece belongs to. */
+  place?: string;
 }
 
 /** Words of a modern, neon or science-fiction game: its streets are the modern city's, not the old town's. */
@@ -113,6 +115,16 @@ export function entitySlots(spec: GameSpec): SlotNeed[] {
 }
 
 /** World slots from the generated world, with the query each resolves by. */
+/** Search words for a room piece by its place (the interior's point-of-interest kind). */
+export const PLACE_TEXT: Record<string, string> = {
+  shop: "shop counter market stall",
+  clinic: "hospital bed clinic cot",
+  station: "station lockers office desk",
+  home: "home sofa television fridge kitchen bed chair",
+  hangout: "cafe tavern bar table stool cushions",
+  workshop: "workshop workbench tools anvil forge",
+};
+
 export function worldSlotNeeds(spec: GameSpec): { needs: SlotNeed[]; error?: string } {
   let keys: string[];
   try {
@@ -136,9 +148,13 @@ export function worldSlotNeeds(spec: GameSpec): { needs: SlotNeed[]; error?: str
       case "backdrop":
         w({ kind: "backdrop", text: `${a} ${b} backdrop`, biome: a, role: b });
         break;
-      case "prop":
-        w({ kind: "prop", text: `${a} ${b}`, biome: a, role: b });
+      case "prop": {
+        // A room piece names its place (#27): a clinic's bed, a shop's counter. offline.ts keeps it to that kind of room.
+        const place = key.split(":")[3];
+        if (place) w({ kind: "prop", text: `${PLACE_TEXT[place] ?? place} ${a} ${b}`, biome: a, role: b, place });
+        else w({ kind: "prop", text: `${a} ${b}`, biome: a, role: b });
         break;
+      }
       case "objtype":
         w({ kind: "prop", text: a.replace(/_/g, " "), biome: b, role: a });
         break;

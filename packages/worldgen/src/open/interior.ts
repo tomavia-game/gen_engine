@@ -4,7 +4,10 @@
  *
  * - `buildPoiInterior`: the room behind a landmark with `interior: true`,
  *   furnished by its point-of-interest kind (a shop counter, armory racks, a
- *   safehouse bed, a garage bay). The NPCs and objects of that landmark stand
+ *   safehouse bed, a garage bay). Pieces that say what the room is (a clinic's
+ *   beds, a station's lockers, a bar's tables) use room-piece slots
+ *   (`slot.prop(biome, "furniture", place)`, #27), so the art matches the sign
+ *   over the door. The NPCs and objects of that landmark stand
  *   inside. Anchor `from:open` is the arrival just inside the door; the exit in
  *   the bottom wall leads back to `door:<poi>` in the open area.
  * - `buildTopInterior`: the `top_interior` layout for spec regions. Calm regions
@@ -68,17 +71,29 @@ export function buildPoiInterior(o: PoiInteriorOpts): Area {
     // customer side, in front of it on the line from the door: behind it they were out of
     // talking range from where the player walks in.
     const cy = 4;
+    // A shop's counter is a shop counter; the other counters are the biome's plain furniture.
+    const counter = k === "shop" ? slot.prop(biome, "furniture", "shop") : slot.prop(biome, "furniture");
     for (let x = 3; x < W - 4; x++) {
       b.set(x, cy, Tile.Low);
-      if ((x & 1) === 1) b.decoKey(slot.prop(biome, "furniture"), x + 0.5, cy + 0.6, "mid", { scale: 0.8 });
+      if ((x & 1) === 1) b.decoKey(counter, x + 0.5, cy + 0.6, "mid", { scale: 0.8 });
     }
     staff = { x: mx + 0.5, y: cy + 1.5 };
-    // Racks or shelves along the back wall.
-    for (let x = 2; x < W - 2; x += 3) b.decoKey(slot.prop(biome, k === "armory" ? "wall" : k === "hangout" ? "furniture" : "container"), x + 0.5, 1.6, "back");
+    // Racks, shelves, lockers or workbenches along the back wall.
+    const back = k === "armory" ? slot.prop(biome, "wall") : k === "station" || k === "workshop" ? slot.prop(biome, "furniture", k) : k === "hangout" ? slot.prop(biome, "furniture") : slot.prop(biome, "container");
+    for (let x = 2; x < W - 2; x += 3) b.decoKey(back, x + 0.5, 1.6, "back");
     for (let x = 2; x < W - 2; x += 4) b.decoKey(slot.prop(biome, "light"), x + 0.5, 1.2, "back", { light: { r: 4, color: "#ffd9a0" } });
+    // What the room is for, in front of the counter along the side walls: a clinic's beds, a bar's tables.
+    if (k === "clinic" || k === "hangout") {
+      const piece = slot.prop(biome, "furniture", k);
+      for (const y of [cy + 2.6, cy + 5.2]) {
+        if (y > H - 4) continue;
+        b.decoKey(piece, 2.5, y, "mid");
+        b.decoKey(piece, W - 2.5, y, "mid", { flip: true });
+      }
+    }
   } else if (k === "safehouse" || k === "home") {
-    b.decoKey(slot.prop(biome, "furniture"), 3, 2.6, "mid", { scale: 1.2 });
-    b.decoKey(slot.prop(biome, "furniture"), W - 4, 2.6, "mid");
+    b.decoKey(slot.prop(biome, "furniture", "home"), 3, 2.6, "mid", { scale: 1.2 });
+    b.decoKey(slot.prop(biome, "furniture", "home"), W - 4, 2.6, "mid");
     b.decoKey(slot.prop(biome, "light"), W - 3, 1.4, "back", { light: { r: 5, color: "#ffcf8a" } });
     staff = { x: 3.5, y: 3.5 };
   } else if (k === "garage") {

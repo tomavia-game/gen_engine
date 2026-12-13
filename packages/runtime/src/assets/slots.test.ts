@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Asset, ResolvedAssets } from "@gen/spec";
-import { assetUrl, chooseSlot } from "./slots";
+import { assetUrl, chooseSlot, slotEntry, slotPool } from "./slots";
 
 const asset = (id: string): Asset => ({
   id, kind: "prop", name: id, tags: [], desc: "", biomes: [], file: `props/${id}.webp`, w: 10, h: 10, frames: {}, tiles: 1,
@@ -43,5 +43,16 @@ describe("chooseSlot", () => {
     expect(c.scale).toBe(1.5);
     expect(assetUrl(resolved.base, c)).toBe("https://cdn.example/gen/slime.webp");
     expect(assetUrl(resolved.base, chooseSlot(resolved, "prop:forest:tall")!)).toBe("https://cdn.example/lib/props/oak.webp");
+  });
+});
+
+describe("room pieces (#27)", () => {
+  it("a room piece the bundle does not resolve draws its category's slot", () => {
+    const resolved = { base: "", assets: {}, slots: { "prop:city:furniture": { asset: "table", alts: ["chair"] }, "prop:city:furniture:clinic": { asset: "bed" } } } as never;
+    expect(slotEntry(resolved, "prop:city:furniture:clinic")?.asset).toBe("bed");
+    expect(slotEntry(resolved, "prop:city:furniture:home")?.asset).toBe("table");
+    expect(slotPool(resolved, "prop:city:furniture:home")).toEqual(["table", "chair"]);
+    expect(slotEntry(resolved, "prop:city:light")).toBeUndefined();
+    expect(slotEntry(resolved, "npc:a:b:c")).toBeUndefined();
   });
 });

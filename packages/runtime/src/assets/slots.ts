@@ -21,16 +21,27 @@ export const MAX_ALTS = 4;
 /** Only scenery placed at positions varies between alternates; terrain, caps, backdrops and entities use the primary. */
 export const usesAlts = (key: string): boolean => key.startsWith("prop:") || key.startsWith("landmark:");
 
+/**
+ * The resolved entry for a slot key. A room piece (`prop:<biome>:<category>:<place>`, #27) that the
+ * bundle does not resolve (a game built before room pieces existed) draws its category's slot.
+ */
+export function slotEntry(resolved: ResolvedAssets, key: string): ResolvedAssets["slots"][string] | undefined {
+  const s = resolved.slots[key];
+  if (s || !key.startsWith("prop:")) return s;
+  const parts = key.split(":");
+  return parts.length > 3 ? resolved.slots[parts.slice(0, 3).join(":")] : undefined;
+}
+
 /** Asset ids a slot may draw: the primary plus the alternates in use. */
 export function slotPool(resolved: ResolvedAssets, key: string): string[] {
-  const s = resolved.slots[key];
+  const s = slotEntry(resolved, key);
   if (!s) return [];
   return [s.asset, ...(usesAlts(key) ? (s.alts ?? []).slice(0, MAX_ALTS) : [])];
 }
 
 /** `force` picks a specific member of the slot's pool (callers that apply their own rules, like no-repeat spacing). */
 export function chooseSlot(resolved: ResolvedAssets, key: string, hx?: number, hy?: number, force?: string): SlotChoice | null {
-  const s = resolved.slots[key];
+  const s = slotEntry(resolved, key);
   if (!s) return null;
   let id = s.asset;
   const pool = slotPool(resolved, key);
