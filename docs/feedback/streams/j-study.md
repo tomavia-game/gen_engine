@@ -238,3 +238,18 @@ The lead's machine made eight games through the site's pages on the Milestone 1 
 Decisions and rulings (lead, 13:23): no other machine makes games; the seven held-back concepts and sky-shepherd are made after 00:00 UTC on the Milestone 2 build as round C (config changes proposed by 21:00 UTC). The scripts' "another machine" wording is changed to "another day". Play shares, 60 minutes each with `play-round.sh`: J ringside-couriers and drowned-archive; C cannery-row; G clockwork-mouse; D pumpkin-watch; I ice-shelf. An old draft stays a draft through saves and revisions (so #168 is about the word "published" only).
 
 Round B issues: `docs/study/2026-12-14-b/issues-b.json`: #169 (K), #170 (L), #171 (F), #172 (L) filed at 13:35. On this machine: the written inspection and the bots on the six games (`study-runs/b/`, reports copied to `data/<slug>/`), and the two real-player runs.
+
+### Round B: the study's bots on the six games (13:55 UTC)
+
+`botplay.ts` with the shipped balance, play seed and seeds 1 and 2, three skills; `inspect.ts`. Reports in `docs/study/2026-12-14-b/data/<slug>/botplay.md` and `inspect.md`.
+
+| Game | Play seed | All seeds | Compared with round A |
+|---|---|---|---|
+| The Drowned Archive | 2 of 3 won: low lost at the Ink Warden (5:33, 4 deaths), mid 4:13 with 2 deaths, high 3:19 | 7 of 9; 14 deaths, 12 of them in the Deep Vault | round A: won in 1:12 with no boss met. Now a real game of three to six minutes with a boss; the low bot gives up after 2 boss attempts |
+| Straw Sentinel | 3 of 3 won in 2:29 to 2:44, 0 deaths, 16 to 72 damage | 9 of 9, 0 deaths | round A: 0:48. Now the waves are played (75 to 116 kills); standard plays easy for the bots |
+| Tick Tock Climb (tough) | 0 of 3: every skill lost to the Brass Owl after 2 attempts, 5:38 to 6:59 | 0 of 9 (seeds 1 and 2 build other worlds and stop on jumps; not the shipped world) | round A: one flat arena won in 37 s. Now three regions with a climb, and tough is tough (the build's practised player needed 4 tries; the bot here stops at 2) |
+| Rain Ring Courier | story 10 of 10 in one chain, side 2 of 3, 1 death; every stage seen | | round A: 7 stages passed the tick they began; now none in the story |
+| Fog and Rye | story 10 of 10 in one chain, side 3 of 3, 0 deaths; the finale's second stage not seen active (1 of 2) | | round A: 8 such stages; now 1, in the finale |
+| Last Light Ice | story 10 of 10 in one chain, side 3 of 3, 0 deaths; stage 3 of the_frozen_wreck not seen | | round A: failed to build |
+
+To look at in the real player: the finale of Fog and Rye (its last stage), the_frozen_wreck's stage 3, whether Tick Tock Climb can be won by a person at all, Straw Sentinel's difficulty.
