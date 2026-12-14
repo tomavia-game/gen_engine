@@ -17,12 +17,12 @@ import { sealFinale, settleFinale } from "../compile/open/seals";
 import { lightPylons } from "../compile/prune";
 import { bareRegionsFix, easeFix, blocking, bossFix, classify, countFix, finalBoss, layoutFix, openFix, plainFix, regionFix, regionOf, seedFix, spineFix, trimFix, trimFixKeeping, verdict, weaponFix, type Fix } from "./fixes";
 import { refreshText } from "../text/stale";
-import { coreFailureReason, coreLost, coreOf, hasCore, STORY_LOSS, storyFailureReason } from "./core";
+import { coreFailureReason, coreLost, coreOf, hasCore, LOCKS_GONE, STORY_LOSS, storyFailureReason } from "./core";
 import { creatorChanges } from "./changes";
 import { paceShort } from "./pace";
 import { namedRenames, type NameChange } from "./changes-lost";
 import { dedupeShops, tidyAfterCut } from "./tidy";
-import { openRegionsFix } from "./locks";
+import { leakingDoorOf, leakingDoorsToOpen, openLeakingDoorsFix, openRegionsFix } from "./locks";
 import { CODES, winDisagrees, type IssueCode } from "@gen/verify";
 import { staticSupply } from "@gen/verify/supply";
 import { SKELETON_PARTS, encountersSchema, narrativeSchema, skeletonSchema, tablesSchema } from "../authoring/schemas";
@@ -179,6 +179,14 @@ async function verifyFull(run: Run, spec: GameSpec, log: Ladder, after: string, 
   const r = await timed(run, "verify_full", () => runVerify(spec, withCalibration(human ? { ...options, human } : options, cal)));
   for (const i of r.report.issues) if (i.severity !== "info") log.codes.add(i.code);
   const errs = blocking(r.report);
+  // Seeds on which the doors were tested (the inject stage ran), and which doors leaked there (locks.ts).
+  if (r.report.checklist.some((c) => c.id === "inject")) {
+    (log.played ??= new Set()).add(spec.meta.seed);
+    for (const i of errs) {
+      const door = i.code === "inject.gate_leaks" ? leakingDoorOf(i.message) : undefined;
+      if (door) { const m = (log.leaks ??= new Map()); m.set(door, (m.get(door) ?? new Set()).add(spec.meta.seed)); }
+    }
+  }
   log.runs.push(`${after}: ${Math.round((run.clock.now() - t0) / 100) / 10}s, playtests ${r.report.playtests.map((p) => p.outcome).join("/") || "none"}, ${verdict(r.report).pass ? "pass" : "fail"}${errs.length ? `: ${errs.slice(0, 3).map((i) => `${i.code} ${i.message.slice(0, 140)}`).join(" | ")}` : ""}`);
   return r;
 }
@@ -199,6 +207,9 @@ export interface Ladder {
   cut: string[];
   /** Regions the game had as authored (to compare with what ships). */
   authoredRegions: number;
+  /** World seeds on which full runs tested the doors, and per door the seeds on which inject.gate_leaks named it (locks.ts). */
+  played?: Set<number>;
+  leaks?: Map<string, Set<number>>;
 }
 
 export interface RepairResult {
@@ -417,7 +428,11 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
     const coreRefused: string[] = [];
     // Places of the last refused rung that lost the story (the reason names what it would have shipped).
     let storyPlaces: number | null = null;
+    // A key door the world lets the player round on every seed tried (and the only lock on its way) is opened
+    // first, before anything is cut (locks.ts leakingDoorsToOpen).
+    const leaking = leakingDoorsToOpen(ladder.leaks ?? new Map(), ladder.played ?? new Set());
     const steps: { fix: Fix; seeds: number; note: string }[] = [
+      ...(leaking.length ? [{ fix: openLeakingDoorsFix(leaking), seeds: 2, note: "Opening a door the level lets you walk round" }] : []),
       { fix: elements ? trimFixKeeping(isLibraryBehavior, core) : hasCore(core) ? trimFixKeeping(undefined, core) : trimFix, seeds: 2, note: "Leaving out optional extras" },
       ...(stuckHere.length ? [{ fix: openRegionsFix(stuckHere), seeds: 2, note: "Opening the locked ways where the test player got stuck" }] : []),
       { fix: openFix, seeds: 2, note: "Opening locked ways" },
@@ -452,7 +467,8 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
       // A step can leave static errors behind (a rule waiting for a cut boss phase or a cut choice): remove what they point at.
       const clean = await cleanStatic(run, r.spec);
       // A rung whose result lost the core is not played and not built on: the bot winning it would ship another game.
-      const lost = coreLost(core, clean.spec);
+      // Opening a door that leaked on every seed may leave no lock (locks.ts): that one core line is let pass.
+      const lost = coreLost(core, clean.spec).filter((l) => !(step.fix.name.startsWith("open_leak") && l === LOCKS_GONE));
       if (lost.length) {
         coreRefused.push(`${step.fix.name.split(":")[0]}: ${lost.join("; ")}`);
         if (lost.some((l) => STORY_LOSS.test(l))) storyPlaces = clean.spec.regions.length;

@@ -159,10 +159,13 @@ const NOUN: Record<string, string> = {
 const list = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 export const beatNouns = (kinds: string[]): string => list(kinds.map((k) => NOUN[k] ?? k.replace(/_/g, " ")));
 
+/** The core line for a game whose locks are all gone (locks.ts lets a leaking door's opening pass it). */
+export const LOCKS_GONE = "no locked door is left for its keys";
+
 /** What of the core a spec has lost, one plain line each (empty: the core is kept). */
 export function coreLost(core: Core, spec: GameSpec): string[] {
   const out: string[] = [];
-  if (core.locks && keyGates(spec) === 0) out.push("no locked door is left for its keys");
+  if (core.locks && keyGates(spec) === 0) out.push(LOCKS_GONE);
   if (core.story) {
     const st = core.story;
     const q = winQuest(spec);
