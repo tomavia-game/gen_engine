@@ -32,7 +32,7 @@ export interface StageTime {
   /** Seconds the stage clock gave (its longest reading) and used, 0 when the stage has no clock. */
   timer: number;
   used: number;
-  /** Distinct guide texts shown during the stage (what a person reads), at most a few. */
+  /** Distinct guide texts shown during the stage (what a person reads), at most a few: instruction, reason and how line joined by newlines. */
   texts: string[];
 }
 
@@ -107,7 +107,7 @@ export class PaceLog {
     }
     if ((st.tick & 15) === 0 && st.guide && c.texts.length < MAX_TEXTS) {
       const g = st.guide;
-      const text = `${g.instruction} ${g.reason ?? ""} ${g.how ?? ""}`.replace(/\s+/g, " ").trim();
+      const text = [g.instruction, g.reason ?? "", g.how ?? ""].join("\n");
       if (text && !c.texts.includes(text)) c.texts.push(text);
     }
     const h = st.open?.needs?.hunger;

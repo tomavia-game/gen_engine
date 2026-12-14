@@ -40,6 +40,12 @@ export function guideGoal(bot: OpenBot): Goal | null {
         const mine = st.open?.vehicle?.entity === e.id;
         if (mine) break;
         if (/^(Wreck|Destroy|Smash|Stop|Catch|Ram)/i.test(g.instruction)) return { kind: "smash", area: st.areaId, entity: e.id, x: e.x, y: e.y, why };
+        // Any vehicle will do and this one keeps wedging on the way: take another, as a person would.
+        const qv = st.quests.find((x) => x.id === bot.quest && x.state === "active");
+        const obj = qv ? bot.spec.quests.find((x) => x.id === bot.quest)?.stages[qv.stage]?.objective : undefined;
+        const any = !obj || ((obj.type === "drive" || obj.type === "reach" || obj.type === "race") && obj.ref !== e.ref);
+        const other = any ? bot.driver.insteadOf(e.id) : null;
+        if (other) return { kind: "board", area: st.areaId, entity: other.id, x: other.x, y: other.y, why: `${why} (another ride: this one keeps getting stuck)` };
         return { kind: "board", area: st.areaId, entity: e.id, x: e.x, y: e.y, why };
       }
       case "object": {

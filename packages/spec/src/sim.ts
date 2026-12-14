@@ -797,7 +797,8 @@ export interface SaveGame {
 /** Things that happened this tick. Renderers, audio and UI react to these. */
 export type SimEvent =
   | { t: "hit"; target: number; source: number; dmg: number; x: number; y: number; crit: boolean; element: string; killed: boolean }
-  | { t: "player_hurt"; dmg: number; x: number; y: number }
+  /** `src` (optional, added for verify's damage split): the entity that dealt the hit (a projectile's shooter), 0 for the world (hazards, falls, status ticks with no owner). */
+  | { t: "player_hurt"; dmg: number; x: number; y: number; src?: number }
   | { t: "blocked"; target: number; x: number; y: number }
   | { t: "death"; id: number; kind: EntityKind; ref: string; x: number; y: number }
   | { t: "spawn"; id: number; kind: EntityKind; ref: string; x: number; y: number }

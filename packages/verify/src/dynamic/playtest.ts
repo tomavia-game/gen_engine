@@ -13,6 +13,7 @@ import { openPlaytestStage } from "./open/stage";
 import { carelessPushes } from "./careless";
 import { permadeathIssues } from "./permadeath";
 import { OPENING_SECONDS, openingIssues } from "./opening";
+import { keepOf } from "./keep";
 
 export interface PlayOptions {
   seed: number;
@@ -25,11 +26,13 @@ export interface PlayOptions {
   maxBossAttempts?: number;
   /** A person at the controls (human/human.ts). */
   human?: import("./human/human").Human;
+  /** Wall-clock end of the run (BotOptions.deadline); absent, bounded by simulated time only. */
+  deadline?: number;
 }
 
 export function playthrough(spec: GameSpec, world: BuiltWorld, o: PlayOptions): { bot: Bot; run: PlaytestRun } {
   const sim = createSim({ spec, world, seed: o.seed, balance: o.balance });
-  const bot = new Bot(sim, spec, { seed: o.seed, skill: o.skill ?? "mid", maxSeconds: playCap(spec, o.maxSeconds), hints: o.hints, trace: o.trace, maxBossAttempts: o.maxBossAttempts ?? 2, human: o.human });
+  const bot = new Bot(sim, spec, { seed: o.seed, skill: o.skill ?? "mid", maxSeconds: playCap(spec, o.maxSeconds), hints: o.hints, trace: o.trace, maxBossAttempts: o.maxBossAttempts ?? 2, human: o.human, ...(o.deadline !== undefined ? { deadline: o.deadline } : {}) });
   return { bot, run: bot.run() };
 }
 
@@ -165,9 +168,13 @@ export const playtestStage: VerifyStage = {
     const d = dyn(ctx);
     const spec = ctx.spec;
     const seeds = ctx.options.seeds?.length ? ctx.options.seeds : [spec.meta.seed];
+    // A revision keeping a stored balance (keep.ts): the game is played with it from the start, and it is where
+    // balance and the human stage start from.
+    const keep = keepOf(ctx);
+    if (keep) ctx.report.balance = { ...keep.start };
     for (const seed of seeds) {
       const world = worldFor(ctx, seed);
-      const { bot, run } = playthrough(spec, world, { seed, maxSeconds: ctx.options.maxSeconds, hints: d.hints });
+      const { bot, run } = playthrough(spec, world, { seed, maxSeconds: ctx.options.maxSeconds, hints: d.hints, ...(keep ? { balance: { ...keep.start } } : {}) });
       d.runs.push(run);
       d.main ??= { bot, run, seed };
       ctx.report.playtests.push(run.result);

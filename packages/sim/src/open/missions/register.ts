@@ -1,6 +1,7 @@
 /**
  * Registers missions: the OpenSystem, the ten objective types, the fail conditions, the
- * `mission_failed` trigger, the `fail_quest` action, the `race_gate` object, and the
+ * `mission_failed` trigger, the `fail_quest` action, the `race_gate` object, fair placement of
+ * `spawn_enemy` foes on the open map (spawns.ts), and the
  * guide's describers and targeters for the new objectives (with the open-world guide:
  * district crossings, tool, rep and vehicle gates, mining and crafting as item sources).
  */
@@ -19,6 +20,7 @@ import { registerMissionGuides } from "./describe";
 import { MISSION_FAILS_IMPL } from "./fails";
 import { MISSION_OBJECTIVES } from "./objectives";
 import { RACE_GATE } from "./race";
+import { registerFairSpawns } from "./spawns";
 import { failStage } from "./stages";
 import { missionSystem } from "./system";
 
@@ -38,5 +40,6 @@ Object.assign(ACTION_IMPLS, {
   },
 });
 connectVehicles();
+registerFairSpawns();
 registerOpenGuide();
 registerMissionGuides();

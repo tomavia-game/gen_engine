@@ -9,8 +9,8 @@ import type { InputSource } from "../../contracts";
 import {
   chunkPixels, chunksOfCells, decodeExplored, encodeExplored, isExplored, mapView, markerPoint, nearestNode, paletteFor, roadPath, routeGoal, routeTo,
 } from "./geo";
-import { MARKER_STYLES, markerStyle } from "./markers";
-import { activeMission, moneyText, raceText, rewardParts, stepText, timerText } from "./missions";
+import { MARKER_STYLES, markerName, markerStyle } from "./markers";
+import { activeMission, lawName, moneyText, raceText, rewardParts, stepText, timerText } from "./missions";
 import { inventoryCells, recipeGroups, recipeRow } from "./crafting";
 import { clockText, handleOpenEvents, lastMoney, nightWarning, wantedAdvice } from "./status";
 import { OpenHud } from "./OpenHud";
@@ -165,6 +165,21 @@ describe("markers", () => {
       expect(markerStyle(k).name.length).toBeGreaterThan(2);
     }
     expect(markerStyle("something new")).toBe(MARKER_STYLES.custom);
+  });
+
+  it("names the game's own law faction, never \"the police\", where the legend speaks of the law (#103)", () => {
+    const spec = structuredClone(OPEN_FIXTURES.open_saltmarrow!);
+    const law = spec.factions!.find((f) => f.id === spec.open!.wanted.faction)!;
+    law.name = "Spire Security";
+    const name = lawName(spec);
+    expect(name).toBe("Spire Security");
+    expect(markerName("enforcer", name)).toBe("Spire Security chasing you");
+    expect(markerName("garage", name)).toBe("Garage (repair, lose Spire Security)");
+    expect(markerName("station", name)).toBe("Spire Security station");
+    for (const k of Object.keys(MARKER_STYLES)) expect(markerName(k, name), k).not.toMatch(/police/i);
+    // A game with no law faction keeps the plain words.
+    expect(markerName("enforcer", "")).toBe("Police chasing you");
+    expect(markerName("shop", name)).toBe("Shop");
   });
 });
 

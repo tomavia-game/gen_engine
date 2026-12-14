@@ -40,7 +40,7 @@ export interface PipelineImpl {
  * (same spec and assets unless verification's code fixes changed the spec; new balance and
  * human report). Not ok: nothing may be published.
  */
-export type Reverify = (bundle: GameBundle, env: Record<string, string | undefined>) => Promise<{ ok: boolean; bundle?: GameBundle; notes: string[]; /** Not ok: the blocking verification issue codes, most frequent first. */ codes?: string[]; /** Ok, and the stored spec had to be repaired by the engine's own code fixes first: what they changed, in plain lines. The bundle then holds the repaired spec. */ repaired?: string[] }>;
+export type Reverify = (bundle: GameBundle, env: Record<string, string | undefined>, /** The host's play data, so the check reads the calibration a build reads (code review 5, h11). */ play?: { playData?(): Promise<{ lessons?: unknown; calibration?: unknown; index?: unknown } | null> }) => Promise<{ ok: boolean; bundle?: GameBundle; notes: string[]; /** Not ok: the blocking verification issue codes, most frequent first. */ codes?: string[]; /** Ok, and the stored spec had to be repaired by the engine's own code fixes first: what they changed, in plain lines. The bundle then holds the repaired spec. */ repaired?: string[] }>;
 
 export type BuildReference = (bundle: GameBundle, env: Record<string, string | undefined>) => Promise<ReferenceCard>;
 

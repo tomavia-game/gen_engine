@@ -149,6 +149,36 @@ export const FAIR = {
   minGapBodies: 2.2,
   /** Max live minions a boss may have. */
   maxMinions: 4,
+  /**
+   * Side view, a boss that stands on the ground and is tall for the player: when 0.9 of its height is more
+   * than `sideBodyTall` of the player's own jump height, its body harms only within `sideBodyClear` of that
+   * jump height above its feet. So a jump from the floor clears any body charge, however large the boss is
+   * drawn and whatever abilities the player has (a boss drawn at twice the size was 4.7 tiles of harm against
+   * a 3.6-tile jump: the Bit Bounce boss, which no floor jump could clear). Smaller bosses are untouched.
+   */
+  sideBodyTall: 0.8,
+  sideBodyClear: 0.5,
+  /**
+   * The same boss, across: its body harms only within a width that a running floor jump crosses while the
+   * feet are above the `sideBodyClear` band, with this share of the jump to spare. Without it a player with
+   * no dash or double jump could never get past a boss drawn at twice the size (3.8 tiles of harm against
+   * 3 tiles crossed at the lowest speed tier) and was pinned in any corner it walked them into.
+   */
+  sideBodyCross: 0.8,
+  /**
+   * Side view, a fan of shots against a player with neither a dash nor a double jump (no invulnerability, no
+   * second jump to get above it): the fan leaves one gap the player's height plus this much tall where its
+   * shots cross the player's spot, centred on where a full jump from there puts the body. The side-view wall
+   * leaves the same margin. Seven shots ten degrees apart left gaps shorter than the player inside about
+   * 11 tiles, so a single jump could not get through.
+   */
+  sideFanGap: 0.7,
+  /**
+   * Side view, a tall grounded boss (the `sideBodyTall` floor applies) that walks at the player: it stops this
+   * far (tiles) beyond the reach of its own body-centred strikes (sweep_melee, shield_phase), so a player it
+   * walks into a corner is out of reach when the warning starts and need not cross over it in the warning.
+   */
+  sideStalkClear: 0.4,
 } as const;
 
 /** Enemy stat multiplier for region difficulty 1..10. */
@@ -246,11 +276,86 @@ export const HUMAN_PASS: Record<Difficulty, HumanPass> = {
   tough: { tries: [1, 5], seconds: [30, 130], winShare: 0.66, trivialHpLost: 35, firstTry: [0, 0.4], firstLoss: 105, regionFalls: 2 },
 };
 
+/**
+ * Steering a boss fight whose damage comes largely from what fights beside the boss (study issue #52): its summons
+ * (balance key `<boss>.minions`, a multiplier on the damage they deal) and the other enemies of its arena (their own
+ * `<enemy>.damage`, only when no other region uses them). The boss's own multipliers cannot reach those, and
+ * shrinking the boss to make up for them leaves a fight decided by the adds.
+ */
+export const HUMAN_ADDS = {
+  /** Share of the damage taken (0 to 1) dealt by summons and arena enemies above which those are steered first. */
+  share: 0.35,
+  /** Share of a fight's time (0 to 1) the boss spends behind a shield its minions hold above which those are weakened before the boss shrinks. */
+  shieldShare: 0.25,
+  /** Lowest multiplier on the adds' damage. */
+  floor: 0.25,
+  /** While the adds can still be softened, one steering round cuts the boss's health by at most this factor. */
+  hpStep: 0.8,
+} as const;
+
+/**
+ * How far steering may move a boss's own multipliers (`<boss>.hp`, `<boss>.damage`), in the regional human stage and
+ * the open-world pass alike. The lower ends are the floors: a boss steered to one (or its adds to HUMAN_ADDS.floor) is
+ * "at its floor" (human.boss_floor; human.boss_floor_hard when the fight still leans hard there). One number each:
+ * the clamp and the floor test read the same value.
+ */
+export const HUMAN_STEER = {
+  hp: [0.15, 6],
+  damage: [0.1, 4],
+} as const;
+
+/**
+ * Shop prices against what the difficulty's profile has earned (study issue #86; verify human/shops.ts). Shares of
+ * the currency the profile's whole playthrough held or took in, never raw prices: prices are the spec's own.
+ *
+ * - `need`: a good the way needs (a key, a weapon or ability a gate asks for) should cost at most this share of
+ *   what the profile has in hand when it first needs it; above it the price is lowered to it. Relaxed leaves a
+ *   newcomer change for a heal; tough asks only that it can be paid.
+ * - `named`: a good the brief names (the prompt's own purchase) should cost at most this share of all the currency
+ *   the profile took in before the next boss after it first reached the shop (or by the end of the run).
+ * - `rich`: the profile ending a won game having taken in more than this many times the price of everything every
+ *   shop sells together is a game whose money buys nothing worth having (a warning; prices are not raised).
+ */
+export const HUMAN_SHOP: Record<Difficulty, { need: number; named: number; rich: number }> = {
+  relaxed: { need: 0.7, named: 0.6, rich: 10 },
+  standard: { need: 0.85, named: 0.8, rich: 10 },
+  tough: { need: 1, named: 1, rich: 10 },
+};
+
+/**
+ * Waves as the difficulty's profile meets them (study issue #116; verify human/waves.ts), judged on the late waves
+ * (the last third of those its whole playthrough met in a region):
+ * - `clear`: share of a wave's own time the profile should spend clearing it;
+ * - `hpLost`: health lost per wave, percent of max health.
+ * Under both lower ends the waves are thin for the difficulty (`human.waves_thin`); over the health end, or with
+ * more falls in the waves than HUMAN_PASS.regionFalls, they are too hard (`human.waves_hard`, the wave enemies'
+ * damage eased once).
+ */
+export const HUMAN_WAVES: Record<Difficulty, { clear: [number, number]; hpLost: [number, number] }> = {
+  relaxed: { clear: [0.2, 0.9], hpLost: [2, 30] },
+  standard: { clear: [0.35, 0.95], hpLost: [5, 40] },
+  tough: { clear: [0.5, 1], hpLost: [10, 55] },
+};
+
 /** Bot seeds per measured fight, and the wall-clock budget of the human stage (ms). */
 export const HUMAN_SEEDS = 3;
 export const HUMAN_BUDGET_MS = 12_000;
 /** Simulated seconds of boss fighting the human stage may spend measuring and steering, all bosses of a game together. */
 export const HUMAN_FIGHT_SECONDS = 3000;
+/**
+ * Simulated seconds one boss's measuring and steering may cost at most, whatever is left of HUMAN_FIGHT_SECONDS. A
+ * fight that steering cannot settle (adds, shields, long attempts) would otherwise take the whole game's share; the
+ * reference games' bosses settle in under 900.
+ */
+export const HUMAN_BOSS_SECONDS = 1200;
+/**
+ * The purse grows with the bosses met: a game's purse is max(HUMAN_FIGHT_SECONDS, bosses x HUMAN_BOSS_SECONDS), never
+ * more than this. Games with one or two bosses keep HUMAN_FIGHT_SECONDS exactly; three get 3,600 and four or more
+ * 4,800 (each of four bosses its full share). At the 5 to 10 ms of wall clock a simulated second of fighting costs on
+ * the build machine, the cap is 25 to 50 s of fighting for the largest game, which only a boss rush reaches (code
+ * review 5; the boss rush in docs/feedback/streams/g-difficulty.md, "Budget, clock and calibration").
+ */
+export const HUMAN_FIGHT_CAP = 4800;
 
 /**
  * The human pass for open worlds (verify dynamic/open/human.ts): a person's pace from the bot's recorded runs,
@@ -258,12 +363,19 @@ export const HUMAN_FIGHT_SECONDS = 3000;
  */
 export const HUMAN_OPEN = {
   /**
-   * Wall-clock budget of the pass for one verify call (ms). Measured on the two reference games in plain Node:
-   * an attempt at a boss costs 0.7 to 1.5 s (about 2 ms a tick, a third of it the forward model's save and load),
-   * a judged boss 3 to 12 s, a steering round 2 to 5 s, a replayed mission 1 to 4 s. With 15 s the survival game's
-   * boss was judged but rarely steered; what does not fit is reported as unproven.
+   * Simulated seconds of boss fighting the pass may spend, all bosses of a game together (measuring and steering);
+   * what it measures depends on this, never on the clock. An open-world attempt costs about 25 ms of wall clock per
+   * simulated second (2 ms a tick), so this is about 20 to 30 s of wall clock at most.
    */
-  budgetMs: 20_000,
+  fightSeconds: 1000,
+  /** A mission is replayed with a person only when the estimate says a person finishes it within this (simulated seconds). */
+  replaySeconds: 180,
+  /**
+   * Nominal wall-clock cost of the pass (ms; VerifyOptions.human.budgetMs overrides it). The clock only aborts, at
+   * `abortFactor` times this: a boss it cuts is human.boss_unmeasured, anything else human.unproven.
+   */
+  budgetMs: 25_000,
+  abortFactor: 8,
   /** Simulated seconds one attempt at a boss may last. */
   fightCap: 180,
   /** Seconds between the bot's attack presses while fighting when its run pressed too few times to measure (fewer than `minPresses`). */
@@ -274,26 +386,9 @@ export const HUMAN_OPEN = {
   /** A wrong first turn costs the way out and back; only on stages with at least this much travel (seconds). */
   wrongWayLegs: 2,
   minTravelForWrongWay: 5,
-  /** Over this many times its budget, the pass reports human.over_budget (one attempt cannot be cut short). */
-  overBudget: 1.25,
-  /** Share of the pass's budget the boss fights may take (the rest is for the replay of one mission). */
-  bossShare: 0.8,
-  /** Least wall-clock time given to one boss, and needed to start the replay (ms). */
-  minBossMs: 1500,
-  minReplayMs: 2500,
   steer: {
-    rounds: 3,
-    /** Seeds per steering round (the first measurement uses HUMAN_SEEDS). */
-    seeds: 2,
-    /** Damage multiplier factor per round for a boss that is too hard or too easy for the profile. */
-    hardDamage: 0.7,
-    trivialDamage: 1.3,
-    /** Health is steered toward this point of the profile's seconds window (0 = its short end). */
-    secondsAt: 0.35,
-    /** Per round health changes by at most these factors; multipliers stay within these bounds (as steerBoss). */
-    hpStep: [0.5, 2],
-    hp: [0.15, 6],
-    damage: [0.1, 4],
+    /** Steering rounds per boss (the regional steering, human/stage.ts steerHumanBoss). */
+    rounds: 4,
   },
 } as const;
 
@@ -759,6 +854,14 @@ export const MISSION = {
   arriveRadius: 3,
   /** Race checkpoints are spaced along the road route between these distances. */
   raceSpacing: [18, 40],
+  /**
+   * Shortest road route of a race, in tiles, by the mission's reward tier 1..5 (issue #110: a race between two
+   * places of one district was over in six seconds). A shorter route from start to finish is lengthened through
+   * places of the same districts, then by laps back to the start (sim open/missions/race.ts).
+   */
+  raceMinRoute: [240, 320, 400, 480, 560],
+  /** At most this many places a race is routed through on its way to the finish. */
+  raceWaypoints: 4,
   /** A chased target escapes beyond this distance. */
   chaseEscape: 70,
   /** A chased target waits where it was spawned until the player comes this close, then runs (below chaseEscape, so the chase starts in reach). */
@@ -768,6 +871,15 @@ export const MISSION = {
    * (on foot: of the fastest common car in traffic), so it can be caught.
    */
   chaseShare: 0.85,
+  /**
+   * In a chase every ram of the target by the player's vehicle (closing at `chaseRamSpeed` tiles per second or
+   * more, at most one every `chaseRamGap` seconds) takes 1/`chaseRams` of its health, whatever its toughness and
+   * whatever the player drives: at chaseShare the closing speed from behind stays under VEHICLE.crashSpeed, so
+   * crash damage alone would never wreck it (sim open/missions/ram.ts).
+   */
+  chaseRams: 5,
+  chaseRamSpeed: 1.5,
+  chaseRamGap: 0.6,
   /** Seconds out of the mission vehicle before left_vehicle fails. */
   leaveGrace: 8,
   /** Escorts follow at this distance and wait when the player is further than `escortWait`. */
@@ -801,6 +913,12 @@ export const OPEN_FAIR = {
    * first-person cameras draw nothing beyond `view` at all (CAMERA.fadeBand).
    */
   hostileEdge: { foot: 4, drive: 10 },
+  /**
+   * Mission foes (a stage's `spawn_enemy`) sent to a place within sight of the player appear at the walkable
+   * spot nearest that place that is past every camera's view (sim open/missions/spawns.ts), searched at most
+   * this many tiles past that edge; with no such spot they stand by the place as before.
+   */
+  missionSpawnReach: 24,
   /** A vehicle ram is announced (headlights, horn, a telegraph line) at least this long before it accelerates at the player. */
   ramTell: 0.6,
   /** No hostile spawns within this many tiles of a safehouse, bed or home. */

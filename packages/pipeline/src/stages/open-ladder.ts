@@ -20,16 +20,18 @@
  */
 import type { GameSpec, Issue, PlaytestResult, Quest, QuestStage, VerifyReport } from "@gen/spec";
 import { settleFinale } from "../compile/open/seals";
-import { moveFirstDone } from "../compile/open/sense";
 import { finaleRegion } from "@gen/verify";
 import { parseSpec } from "@gen/spec";
 import { pruneDangling } from "../compile/prune";
 import { breakToolCycles } from "../compile/open/closure";
 import { alignToolLadder, minedLine, neededTools, toolLadder } from "../compile/open/tiers";
+import { chaseStartPlace, fairChasePlace } from "../compile/open/missions";
+import { dropStage, stageRemoved } from "../compile/open/stagedrop";
 import { obtainable } from "../compile/open/flesh/settle";
 import { reconcileQuests } from "../text/final";
 import { blocking } from "./fixes";
 import { plainFinale, quietWorld } from "./open-optional";
+import { dropUnreachableEndings } from "../compile/open/endings";
 
 const clone = (s: GameSpec): GameSpec => JSON.parse(JSON.stringify(s));
 
@@ -77,11 +79,19 @@ export interface MissionFault {
 /** Words of a stuck report that say the bot could not get somewhere (explain.ts and bot.ts in @gen/verify). */
 const ROUTE = /no headway|no walkable path|cannot reach|no open way|exit toward|unreachable/;
 
+/**
+ * A boss fight lost: by the bot (playtest.open_mission_lost), or by the difficulty's human profile even after its
+ * balance (human.boss_hard). Both are softened the same way. NOT here: human.boss_unmeasured, a boss the wall
+ * clock cut before it could be fought. It is a warning and never leads to a repair, or what ships would depend on
+ * how loaded the machine was (code review 5).
+ */
+const BOSS_LOST = new Set(["playtest.open_mission_lost", "human.boss_hard"]);
+
 /** Missions the open playtest issues blame (codes playtest.open_mission_*; a lost boss fight names its mission in the message). */
 export function missionFaults(spec: GameSpec, report: VerifyReport): MissionFault[] {
   const out: MissionFault[] = [];
   for (const i of blocking(report).concat(report.issues.filter((x) => x.severity === "warn" && x.code.startsWith("playtest.open_mission")))) {
-    if (!i.code.startsWith("playtest.open_mission")) continue;
+    if (!i.code.startsWith("playtest.open_mission") && !BOSS_LOST.has(i.code)) continue;
     let quest = "";
     let stage = -1;
     let boss = "";
@@ -93,6 +103,8 @@ export function missionFaults(spec: GameSpec, report: VerifyReport): MissionFaul
     const b = /^bosses\[(\d+)\]/.exec(i.path);
     if (b) boss = spec.bosses[Number(b[1])]?.id ?? "";
     if (!quest) quest = /\(([a-z0-9_]+), (?:story|side|activity|finale), seed/.exec(i.message)?.[1] ?? "";
+    // A human.* boss issue names only the boss: its mission is the one that has it defeated.
+    if (!quest && boss) quest = spec.quests.find((q) => q.mission && q.stages.some((x) => x.objective.type === "defeat" && x.objective.ref === boss))?.id ?? "";
     if (stage < 0 && quest) {
       const q = spec.quests.find((x) => x.id === quest);
       const sm = new RegExp(`${quest} stage (\\d+)`).exec(i.message);
@@ -125,12 +137,14 @@ const finish = (s: GameSpec, plain = false): GameSpec => {
 /**
  * What a cut story mission leaves behind that the static checks reject (open.story_act, life.ref: both were
  * left by the sure path on both reference games, so that last resort could not pass): an act with no story
- * mission goes and the acts after it move up, and a companion who waited for a cut mission can be asked along
- * from the start.
+ * mission goes and the acts after it move up, a companion who waited for a cut mission can be asked along
+ * from the start, and an ending whose choice a cut mission held is dropped.
  */
 function healCuts(s: GameSpec): void {
   const life = s.open?.life;
   for (const c of life?.companions ?? []) if (c.after && !s.quests.some((q) => q.id === c.after)) c.after = "";
+  // An ending whose choice was in a cut mission can no longer show (open.ending_unreachable, issue #40).
+  dropUnreachableEndings(s);
   const acts = s.open?.story?.acts;
   if (!acts?.length) return;
   const main = (q: Quest) => q.mission?.kind === "story" || q.mission?.kind === "finale";
@@ -159,6 +173,38 @@ function soften(st: QuestStage): string | null {
   delete st.timer;
   st.fail = [];
   return "no timer and no fail conditions";
+}
+
+/**
+ * Step 1 for a chase that failed: the chase as written, made fair. The target starts a district away from where
+ * the chase ends and from where the mission is taken (compile's rule, for a stage the model placed), and a
+ * player whose own ride is slower than the target is handed the fastest vehicle anyone may drive (no siren) at
+ * the mission's place. Only then softened, and only then a drive: the creator asked for a chase.
+ */
+function fairChase(spec: GameSpec, q: Quest, k: number): string | null {
+  const st = q.stages[k]!;
+  const o = st.objective;
+  if (o.type !== "chase") return null;
+  const done: string[] = [];
+  const begin = st.begin ?? [];
+  const sp = begin.find((a) => (a.do === "spawn_vehicle" || a.do === "spawn_enemy") && a.ref === o.ref);
+  const home = spec.open?.home ?? "";
+  if (sp && !fairChasePlace(spec, home, q, sp.at, o.to)) {
+    const at = chaseStartPlace(spec, home, q, o.to);
+    if (at) {
+      sp.at = at;
+      done.push(`the target starts at ${at}`);
+    }
+  }
+  const target = spec.vehicles?.find((v) => v.id === o.ref);
+  const own = spec.vehicles?.find((v) => v.id === spec.open?.startVehicle);
+  const fastest = [...(spec.vehicles ?? [])].filter((v) => !v.siren && v.kind !== "boat" && v.id !== o.ref).sort((a, b) => b.speed - a.speed)[0];
+  const at = missionPlace(spec, q);
+  if (target && fastest && (!own || own.speed < target.speed) && fastest.speed > (own?.speed ?? 0) && !begin.some((a) => a.do === "give_vehicle") && at && inOpen(spec, at)) {
+    st.begin = [...(st.begin ?? []), { do: "give_vehicle", ref: fastest.id, n: 0, at, text: "" }];
+    done.push(`the stage gives ${fastest.id} at ${at}`);
+  }
+  return done.length ? `chase made fair: ${done.join("; ")}` : null;
 }
 
 /** Is the item only caught (a fish) or grown (a crop), so the bot may find no shore or garden for it? */
@@ -251,6 +297,7 @@ function simplify(spec: GameSpec, q: Quest, k: number, lost = true): string | nu
       if (q.stages.length > 1) {
         keepWayOpeners(spec, st.then ?? [], q.stages[k === 0 ? 1 : k - 1]!);
         q.stages.splice(k, 1);
+        stageRemoved(spec.rules, q.id, k, "before");
         return "escape stage dropped";
       }
       break;
@@ -286,6 +333,7 @@ function simplify(spec: GameSpec, q: Quest, k: number, lost = true): string | nu
   if (q.stages.length > 1 && DROPPABLE.has(o.type) && !(PRODUCES.has(o.type) && usedLater(spec, o.ref))) {
     keepWayOpeners(spec, st.then ?? [], q.stages[k === 0 ? 1 : k - 1]!);
     q.stages.splice(k, 1);
+    stageRemoved(spec.rules, q.id, k, "before");
     return `${o.type} stage dropped`;
   }
   return null;
@@ -323,19 +371,26 @@ const DROPPABLE = new Set(["escape", "build", "gather", "craft", "reach", "drive
 
 /**
  * Stages the open playtest saw pass in the moment they began (`playtest.open_stage_unplayed`: a talk with the
- * giver the player just took the mission from, a place the mission was already at) are dropped. What the stage
- * did goes with the stage it passed with: its begin and completion actions ran when the stage before it ended,
- * so they move to that stage's completion (for a first stage, which passed on taking the mission, its begin
- * actions go to the new first stage's begin and its completion actions to that stage's completion). A mission
- * keeps at least one stage. Paths index the spec the report was made for, which `s` still is: stages are
- * dropped from the last up, so earlier paths stay right.
+ * giver the player just took the mission from, a place the mission was already at) are dropped with
+ * `dropStage` (compile/open/stagedrop.ts): what the stage did happens when it happened before. Its begin
+ * actions ran as it began, which is when the stage after it begins: they become that stage's begin actions,
+ * so what they spawn is owned by a stage that is active when it appears (code review 5, e10; moved to the
+ * stage before's completion they spawned things no stage owned). Its completion actions go to the stage
+ * before (for a first stage, to the new first stage's begin). Rules on the quest's stage numbers follow (e9).
+ *
+ * A mission whose only stage passed at once (code review 5, e2) keeps its place in the chain and its rewards:
+ * the stage becomes a talk with its giver (as `settleHeldCollects` does in compile), which asks for a
+ * conversation after the mission began, so it is played. Cutting the mission instead would cost the story a
+ * mission, which the ladder does only as a later rung. A mission with no giver, or whose only stage is
+ * already that talk, is left as it is and named in the returned changes. Paths index the spec the report
+ * was made for, which `s` still is: stages are dropped from the last up, so earlier paths stay right.
  */
 export function dropUnplayed(s: GameSpec, report: VerifyReport): string[] {
   const out: string[] = [];
   const hits: { qi: number; k: number }[] = [];
   for (const i of report.issues) {
-    // Only while the code is an error. As a warning (Milestone 1) such a stage ships as it is: dropping it as a
-    // rider of another repair changed missions nobody asked to change (a stored game's finale ended up plain).
+    // Only while the code is an error. As a warning such a stage ships as it is: dropping it as a rider of
+    // another repair changed missions nobody asked to change (a stored game's finale ended up plain).
     if (i.code !== "playtest.open_stage_unplayed" || i.severity !== "error") continue;
     const m = /^quests\[(\d+)\]\.stages\[(\d+)\]/.exec(i.path);
     if (m && !hits.some((h) => h.qi === Number(m[1]) && h.k === Number(m[2]))) hits.push({ qi: Number(m[1]), k: Number(m[2]) });
@@ -343,21 +398,26 @@ export function dropUnplayed(s: GameSpec, report: VerifyReport): string[] {
   hits.sort((a, b) => a.qi - b.qi || b.k - a.k);
   for (const { qi, k } of hits) {
     const q = s.quests[qi];
-    if (!q?.mission || q.stages.length < 2 || !q.stages[k]) continue;
-    const st = q.stages[k]!;
-    if (k > 0) {
-      const prev = q.stages[k - 1]!;
-      prev.then = [...(prev.then ?? []), ...(st.begin ?? []), ...(st.then ?? [])];
-    } else {
-      const next = q.stages[1]!;
-      // A first stage passed as the mission was taken: what it began and what it did when done both happen as the
-      // new first stage begins (not when that stage ends: code review 5, e1).
-      if ((st.begin ?? []).length) next.begin = [...(st.begin ?? []), ...(next.begin ?? [])];
-      // Its completion actions: what is safe twice to the new first stage's begin, the rest stays once-only in its then.
-      moveFirstDone(st.then ?? [], next, q.stages.slice(1));
+    const st = q?.stages[k];
+    if (!q?.mission || !st) continue;
+    const what = `${st.objective.type}${st.objective.ref ? ` ${st.objective.ref}` : ""}`;
+    if (q.stages.length < 2) {
+      const giver = s.npcs.find((n) => n.id === q.mission!.giver);
+      if (!giver || (st.objective.type === "talk" && st.objective.ref === giver.id)) {
+        out.push(`mission ${q.id}: its only stage, ${what}, passed in the moment it began; left as it is (no other stage to give the mission)`);
+        continue;
+      }
+      st.objective = { type: "talk", ref: giver.id, to: "", n: 1 };
+      st.text = `Talk to ${giver.name}`.slice(0, 80);
+      delete st.timer;
+      delete st.fail;
+      out.push(`mission ${q.id}: its only stage, ${what}, passed in the moment it began; it is a talk with ${giver.id}`);
+      continue;
     }
-    q.stages.splice(k, 1);
-    out.push(`mission ${q.id} stage ${k + 1}: ${st.objective.type}${st.objective.ref ? ` ${st.objective.ref}` : ""} passed in the moment it began; dropped`);
+    // One line per stage for the creator's list of changes; what went with the stage, and the rules renumbered, ride in it.
+    const notes: string[] = [];
+    dropStage(q, k, { rules: s.rules, fix: (m) => notes.push(m.replace(`mission ${q.id}: `, "")) });
+    out.push(`mission ${q.id} stage ${k + 1}: ${what} passed in the moment it began; dropped${notes.length ? ` (${notes.join("; ")})` : ""}`);
   }
   return out;
 }
@@ -416,13 +476,19 @@ export function openStep(spec: GameSpec, report: VerifyReport, tried: Map<string
     const k = f.stage >= 0 && f.stage < q.stages.length ? f.stage : Math.max(0, q.stages.findIndex((x) => x.timer || (x.fail ?? []).length));
     const st = q.stages[k];
     let done = "";
-    // Escalate: soften, then simplify (twice at most), then cut what may be cut.
-    if (level <= 0 && st) {
+    // Escalate: soften, then simplify (twice at most), then cut what may be cut. A chase is first made fair as
+    // written (fairChase), one rung before the others.
+    const chase = st?.objective.type === "chase" ? 1 : 0;
+    if (chase && level <= 0 && st) {
+      const r = fairChase(s, q, k);
+      if (r) (done = `mission ${q.id} stage ${k + 1}: ${r}`), set("soften");
+    }
+    if (!done && level <= chase && st) {
       const r = soften(st);
       if (r) (done = `mission ${q.id} stage ${k + 1}: ${r}`), set("soften");
     }
-    if (!done && level <= 2 && st) {
-      const r = simplify(s, q, k, f.code === "playtest.open_mission_lost");
+    if (!done && level <= 2 + chase && st) {
+      const r = simplify(s, q, k, BOSS_LOST.has(f.code));
       if (r) (done = `mission ${q.id} stage ${k + 1}: ${r}`), set(st.objective.type === "defeat" ? "boss" : "simplify");
     }
     if (!done && (kindM === "side" || kindM === "activity")) {
@@ -473,9 +539,9 @@ export function openStep(spec: GameSpec, report: VerifyReport, tried: Map<string
   return { spec: finish(s), changes, kind };
 }
 
-/** Issues saying a playtest got stuck on the world's shape (a seed may help). */
+/** Issues saying a playtest got stuck on the world's shape, or the world lost the islands the brief chose (a seed may help). */
 export function stuckOnWorld(report: VerifyReport): boolean {
-  return blocking(report).some((i: Issue) => /^playtest\.open_mission_(stuck|timeout)$/.test(i.code));
+  return blocking(report).some((i: Issue) => /^(playtest\.open_mission_(stuck|timeout)|open\.islands_joined)$/.test(i.code));
 }
 
 /* ------------------------------------------------- gated ways and the sure path */
@@ -640,6 +706,7 @@ export function stripStatic(s: GameSpec, report: VerifyReport): string[] {
     if (q.mission.kind === "finale" && si === q.stages.length - 1 && q.stages[si]!.objective.type === "defeat") continue;
     const o = q.stages[si]!.objective;
     q.stages.splice(si, 1);
+    changes.push(...stageRemoved(s.rules, q.id, si, "before"));
     changes.push(`mission ${q.id} stage ${si + 1} (${o.type} ${o.ref}) dropped: it could not be played as written`);
   }
   for (const [ri, ii] of [...new Map(inputs.map((x) => [x.join(), x])).values()].sort(desc)) {
@@ -676,7 +743,7 @@ export function surePath(spec: GameSpec, report: VerifyReport): OpenStep {
   // A boss fight the bot lost (after auto-balance) is softened one tier, as the boss rung does: the sure path
   // is often reached with no time left for the per-mission rungs.
   for (const f of missionFaults(s, report)) {
-    if (f.code !== "playtest.open_mission_lost") continue;
+    if (!BOSS_LOST.has(f.code)) continue;
     const ob = s.quests.find((q) => q.id === f.quest)?.stages[f.stage]?.objective;
     const ref = f.boss || (ob?.type === "defeat" ? ob.ref : "");
     const b = s.bosses.find((x) => x.id === ref);

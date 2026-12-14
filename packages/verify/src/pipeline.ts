@@ -12,6 +12,7 @@ import type { Ctx, StaticOptions } from "./context";
 import { runStatic } from "./static";
 import { evaluateChecklist } from "./checklist";
 import { DYNAMIC_STAGES } from "./dynamic";
+import { finishKeep } from "./dynamic/keep";
 
 export interface StageContext {
   /** The spec as given to verify. Never mutated. */
@@ -24,6 +25,8 @@ export interface StageContext {
   static?: Ctx;
   /** Names of the stages that have run, in order. */
   readonly ran: string[];
+  /** performance.now() when this verification started: a caller's clock (HumanOptions.clockMs) counts from here. */
+  readonly startedAt?: number;
 }
 
 export interface VerifyStage {
@@ -74,7 +77,7 @@ export function createVerify(opts: CreateVerifyOptions = {}): Verify {
   return async (spec, options = {}) => {
     const t0 = performance.now();
     const report: VerifyReport = { ok: false, issues: [], playtests: [], balance: {}, checklist: [], ms: 0 };
-    const ctx: StageContext = { input: spec, spec, options, report, ran: [] };
+    const ctx: StageContext = { input: spec, spec, options, report, ran: [], startedAt: t0 };
     const stages = opts.stages ?? defaultStages(opts.static);
     for (const stage of stages) {
       if (stage.kind === "dynamic" && options.staticOnly) continue;
@@ -82,6 +85,15 @@ export function createVerify(opts: CreateVerifyOptions = {}): Verify {
       try {
         await stage.run(ctx);
         ctx.ran.push(stage.name);
+        // Conditions the caller says the stored game already had are carried as warnings (VerifyOptions.known).
+        if (options.known?.length) {
+          const known = new Set(options.known);
+          for (const i of report.issues) {
+            if (i.severity !== "error" || !known.has(`${i.code}|${i.path}`)) continue;
+            i.severity = "warn";
+            i.hint = `${i.hint ? `${i.hint} ` : ""}The published game already had this; it is listed, not repaired.`;
+          }
+        }
       } catch (err) {
         report.issues.push({
           code: "verify.stage_failed", severity: "error", path: "",
@@ -97,6 +109,8 @@ export function createVerify(opts: CreateVerifyOptions = {}): Verify {
         message: "No playtest stage ran, so ok reflects static checks only.",
       });
     }
+    // A revision that keeps a stored balance says, per key, what was kept and what was tuned again and why.
+    if (options.keep && dynamicRan) finishKeep(ctx, report);
     // Contract: ok needs no errors and a winning playtest. Until playtests exist (or when skipped), static issues decide.
     report.ok = !hasErrors(report.issues) && (report.playtests.length === 0 || report.playtests.some((p) => p.outcome === "won"));
     report.ms = performance.now() - t0;

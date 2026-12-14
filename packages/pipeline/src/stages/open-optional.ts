@@ -20,6 +20,7 @@ import type { Action, GameSpec, Quest, QuestStage, VerifyReport } from "@gen/spe
 import { parseSpec } from "@gen/spec";
 import { pruneDangling } from "../compile/prune";
 import { blocking } from "./fixes";
+import { stageRemoved } from "../compile/open/stagedrop";
 
 type Tok = string | number;
 type Obj = Record<string, unknown>;
@@ -257,6 +258,7 @@ function dropStages(s: GameSpec, list: { q: Quest; st: QuestStage; why: string }
     const keep = q.stages[k === 0 ? 1 : k - 1]!;
     keep.then = [...(keep.then ?? []), ...(st.then ?? []).filter((a) => a.do === "set_flag" || a.do === "give_item")];
     q.stages.splice(k, 1);
+    changes.push(...stageRemoved(s.rules, q.id, k, "before"));
     changes.push(`mission ${q.id} stage ${k + 1} (${st.objective.type} ${st.objective.ref}) dropped (${why})`);
   }
   if (cutQuests.size) s.quests = s.quests.filter((q) => !cutQuests.has(q.id));

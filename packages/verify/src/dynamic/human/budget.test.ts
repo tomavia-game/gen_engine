@@ -37,6 +37,20 @@ describe("a chain of attempts the budget cut is not judged", () => {
     expect(b.verdict).toBe("hard");
   });
 
+  it("too hard on the seeds played but not if the cut seed had won: unproven, not hard (code review 5, M1)", () => {
+    // One seed won at once, one lost every try, the third was cut before its first attempt. On the two played the
+    // share is 1 of 2, under the window; had the third won, 2 of 3 is inside it. Not proven too hard.
+    const none: HumanFight = { ref: "b", won: false, tries: 0, attempts: [], human: new Human(HUMAN.average, 1), cut: "purse" };
+    const b = judgeBoss("b", [chain([win()]), chain([loss(), loss(), loss(), loss()]), none], pass, 4);
+    expect(b.judged).toBe(2);
+    expect(b.verdict).toBe("unproven");
+    // The same two complete chains and a third complete loss: hard.
+    expect(judgeBoss("b", [chain([win()]), chain([loss(), loss(), loss(), loss()]), chain([loss(), loss(), loss(), loss()])], pass, 4).verdict).toBe("hard");
+    // A cut seed counted as a win at its next try still leaves the usual try past the window: hard.
+    const late = judgeBoss("b", [chain([loss(), loss(), loss(), loss()]), chain([loss(), loss(), loss(), loss()]), chain([loss(), loss(), loss()], "purse")], pass, 4);
+    expect(late.verdict).toBe("hard");
+  });
+
   it("with no complete chain the boss is unproven, never hard", () => {
     const b = judgeBoss("b", [chain([loss()], "purse"), chain([loss()], "purse"), chain([loss()], "clock")], pass, 4);
     expect(b.verdict).toBe("unproven");
@@ -77,7 +91,7 @@ describe("what the creator is told", () => {
   });
 
   it("says one try, not one tries", () => {
-    expect(humanLine(spec, "standard", HUMAN.average, [{ ...ok, verdict: "hard", tries: 2 }], 0, "hard")).toMatch(/in 1 try\b/);
+    expect(humanLine(spec, "standard", HUMAN.average, [{ ...ok, verdict: "hard", tries: 2, wonShare: 0.33 }], 0, "hard")).toMatch(/in 1 try\b/);
   });
 
   it("says finished only after a won playthrough", () => {

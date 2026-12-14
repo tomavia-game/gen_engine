@@ -18,9 +18,12 @@ import { setMissionDeps, vehicleSpeed } from "./deps";
 import { chaseShare } from "./objectives";
 import { survivalData } from "../survival/api";
 import { landmarkPoint } from "./places";
+import { raceMinRoute, raceRouteOf } from "./race";
+import { pathLength, roadPath } from "./roads";
 import { sharedName } from "./describe";
 import { offerFirst } from "./offers";
-import { spawnVehicle } from "../vehicles";
+import { spawnVehicle, vdata } from "../vehicles";
+import { ramChased } from "./ram";
 import { setStealthProbe } from "../story/stealth";
 
 /* ------------------------------------------------------------- fakes */
@@ -364,7 +367,7 @@ describe("chase", () => {
     expect(qstate(g, "m").state).toBe("active");
   });
 
-  it("a chased vehicle waits until the player comes within chaseStart, then runs for its destination", () => {
+  it("a chased vehicle waits until the player comes within chaseStart in a vehicle, then runs for its destination", () => {
     const g = game(CITY, [mission("m", [{ text: "x", objective: { type: "chase", ref: "runner_car", to: "lighthouse_point" }, begin: [{ do: "spawn_vehicle", ref: "runner_car", n: 1, at: "glass_plaza", text: "syndicate_driver" }], fail: [{ kind: "target_escapes", ref: "runner_car" }] }])]);
     const plaza = lm(g, "glass_plaza");
     start(g, "m", { x: plaza.x - MISSION.chaseEscape - 20, y: plaza.y });
@@ -374,6 +377,15 @@ describe("chase", () => {
     run(g, 120);
     expect(Math.hypot(car.x - x0, car.y - y0)).toBeLessThan(1);
     expect(g.state.open!.failed).toBeFalsy();
+    // On foot beside it, it still waits (the player is looking for a ride), and walking off does not lose it.
+    place(g, car.x - 6, car.y);
+    run(g, 120);
+    expect(missions(g).stages.m!.c.go ?? 0).toBe(0);
+    expect(Math.hypot(car.x - x0, car.y - y0)).toBeLessThan(1);
+    place(g, car.x - MISSION.chaseEscape - 20, car.y);
+    run(g, 5);
+    expect(g.state.open!.failed).toBeFalsy();
+    driving = { id: -1, ref: "sedan", kind: "car" };
     place(g, car.x - MISSION.chaseStart + 5, car.y);
     run(g, 120);
     expect(missions(g).stages.m!.c.go).toBe(1);
@@ -382,6 +394,69 @@ describe("chase", () => {
     const share = (car.ai.c as { share: number }).share;
     expect(share).toBeCloseTo(chaseShare(g, "runner_car"));
     expect(share * vehicleSpeed(g.spec, "runner_car")).toBeLessThan(vehicleSpeed(g.spec, "sedan"));
+  });
+});
+
+describe("chase targets that run (round A, ringside-couriers-04)", () => {
+  const crewless = () => mission("m", [{ text: "x", objective: { type: "chase", ref: "runner_car", to: "lighthouse_point" }, begin: [{ do: "spawn_vehicle", ref: "runner_car", n: 1, at: "glass_plaza", text: "" }], fail: [{ kind: "target_escapes", ref: "runner_car" }] }]);
+
+  it("a chase target spawned with no driver named is driven all the same once the chase begins", () => {
+    const g = game(CITY, [crewless()]);
+    const plaza = lm(g, "glass_plaza");
+    start(g, "m", { x: plaza.x - MISSION.chaseEscape - 20, y: plaza.y });
+    const car = vehicles(g, "runner_car")[0]!;
+    const x0 = car.x;
+    const y0 = car.y;
+    driving = { id: -1, ref: "sedan", kind: "car" };
+    place(g, car.x - MISSION.chaseStart + 5, car.y);
+    run(g, 180);
+    expect(missions(g).stages.m!.c.go).toBe(1);
+    expect(car.ai.drv).toBe("ai");
+    expect(Math.hypot(car.x - x0, car.y - y0)).toBeGreaterThan(5);
+  });
+
+  it("hurting a waiting target starts the chase, on foot too", () => {
+    const g = game(CITY, [crewless()]);
+    const plaza = lm(g, "glass_plaza");
+    start(g, "m", { x: plaza.x - MISSION.chaseEscape - 20, y: plaza.y });
+    const car = vehicles(g, "runner_car")[0]!;
+    place(g, car.x - 4, car.y);
+    run(g, 30);
+    expect(missions(g).stages.m!.c.go ?? 0).toBe(0);
+    car.hp -= 5;
+    run(g, 2);
+    expect(missions(g).stages.m!.c.go).toBe(1);
+  });
+
+  it("every ram by the player's vehicle takes 1/chaseRams of the target's health, whatever either drives; a scrape does not", () => {
+    const g = game(CITY, [crewless()]);
+    const plaza = lm(g, "glass_plaza");
+    start(g, "m", { x: plaza.x - MISSION.chaseEscape - 20, y: plaza.y });
+    const car = vehicles(g, "runner_car")[0]!;
+    // The slowest thing in town against the runner: rams count all the same.
+    const mine = spawnVehicle(g, "scooter", car.x - 30, car.y)!;
+    vdata(g).drive = mine.id;
+    const s = missions(g).stages.m!;
+    s.c.go = 1;
+    const hp0 = car.hp;
+    const reach = (Math.max(mine.w, mine.h) + Math.max(car.w, car.h)) / 2;
+    const ram = (closing: number) => {
+      // The tick before contact: closing in; the tick of contact: bounced apart (missions tick after collisions).
+      Object.assign(mine, { x: car.x - reach - 1, y: car.y, vx: closing + 1, vy: 0 });
+      Object.assign(car, { vx: 1, vy: 0 });
+      ramChased(g, s, [car]);
+      Object.assign(mine, { x: car.x - reach, vx: -1 });
+      ramChased(g, s, [car]);
+      g.d.state.tick += Math.ceil(MISSION.chaseRamGap * 60);
+    };
+    ram(MISSION.chaseRamSpeed / 2);
+    expect(car.hp).toBe(hp0);
+    ram(MISSION.chaseRamSpeed + 1);
+    expect(car.hp).toBe(hp0 - Math.ceil(car.maxHp / MISSION.chaseRams));
+    for (let i = 1; i < MISSION.chaseRams; i++) ram(MISSION.chaseRamSpeed + 1);
+    expect(car.hp).toBeLessThanOrEqual(0);
+    run(g, 2);
+    expect(qstate(g, "m").state).toBe("done");
   });
 });
 
@@ -509,6 +584,27 @@ describe("race", () => {
     expect(races.map((e) => (e as Extract<SimEvent, { t: "race" }>).i)).toEqual([1, 2, 3]);
     run(g, 1);
     expect(qstate(g, "m").state).toBe("done");
+  });
+
+  // Issue #110: the shortest road between two places of one district made races of six seconds.
+  it("the route is at least the tier's minimum along the roads, through other places or by laps, the same every time", () => {
+    const g = game(CITY, [race()]);
+    const a = g.world.areas.open!;
+    const o = { type: "race" as const, ref: "race_line", to: "lighthouse_point", n: 3 };
+    const direct = pathLength(roadPath(a, lm(g, "race_line"), lm(g, "lighthouse_point")));
+    for (const tier of [1, 3, 5]) {
+      const min = raceMinRoute(tier);
+      expect(direct, "the start and finish are nearer than the minimum").toBeLessThan(min);
+      const route = raceRouteOf(g, o, lm(g, "race_line"), tier);
+      expect(pathLength(route), `tier ${tier}`).toBeGreaterThanOrEqual(min);
+      expect(raceRouteOf(g, o, lm(g, "race_line"), tier)).toEqual(route);
+      const fin = route[route.length - 1]!;
+      expect(Math.hypot(fin.x - lm(g, "lighthouse_point").x, fin.y - lm(g, "lighthouse_point").y)).toBeLessThan(1);
+    }
+    // The clock follows the roads from gate to gate: at the race's fastest it takes a while.
+    const startAt = lm(g, "race_line");
+    start(g, "m", { x: startAt.x, y: startAt.y + 12 });
+    expect(missions(g).stages.m!.limit).toBeGreaterThan(raceMinRoute(2) / 25);
   });
 
   it("time runs out; retry restarts the clock from the start line", () => {

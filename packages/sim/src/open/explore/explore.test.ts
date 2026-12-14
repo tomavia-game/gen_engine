@@ -234,6 +234,25 @@ describe("the discover objective and saves", () => {
     expect(g.d.quests.find((q) => q.id === "hunt")?.state).toBe("done");
   });
 
+  // Issue #128: a hunt for the collectible counted any stash.
+  it("a discover of the collectible counts only the collectible and guides to it", () => {
+    const { g, b } = exploreGame([], (s) => {
+      s.quests.push(quest({ id: "hunt", title: "Gull hunt", main: true, stages: [{ text: "Find a Brass Gull", objective: { type: "discover", ref: "collectible", n: 1 } }] }));
+      s.rules.push(rule({ id: "start", on: "game_start", do: [{ do: "start_quest", ref: "hunt" }] }));
+    });
+    run(g, 2);
+    expect(g.state.guide?.instruction ?? "").toMatch(/^Pick up /);
+    put(g, b.x0 + 24.5, b.y0 + 17.4);
+    press(g, Button.Interact, 0, 0, 5);
+    expect(ed(g).found).toContain("stash_ground");
+    run(g, 5);
+    expect(g.d.quests.find((q) => q.id === "hunt")?.stage, "a stash is not the collectible").toBe(0);
+    put(g, b.x0 + 27.5, b.y0 + 21.2);
+    run(g, 40, frame(0, 1));
+    run(g, 5);
+    expect(g.d.quests.find((q) => q.id === "hunt")?.state).toBe("done");
+  });
+
   it("guides up the ladder, across the roofs and down the zip line to a find on a roof", () => {
     const { g, b } = exploreGame(["climb", "vault"], (s) => {
       s.quests.push(quest({ id: "hunt", title: "Treasure hunt", main: true, stages: [{ text: "Find hidden things", objective: { type: "discover", ref: "secret", n: 4 } }] }));

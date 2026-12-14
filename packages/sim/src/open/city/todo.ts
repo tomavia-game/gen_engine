@@ -37,7 +37,7 @@ export const cityTodo: TodoSource = (g: Game, here) => {
       const pay = payFor(job, 0);
       jobs.push({
         id: `job:${job.id}`, kind: "job", title: job.name,
-        text: `Start ${job.name} at ${at.name} ${c.where(a.id, at)}. The first one pays ${pay} ${cur}.`,
+        text: `Start ${job.name}${at.name.toLowerCase() === job.name.toLowerCase() ? "" : ` at ${at.name}`} ${c.where(a.id, at)}. The first one pays ${pay} ${cur}.`,
         area: a.id, x: at.x, y: at.y, dist: todoDist(here, a.id, at.x, at.y),
       });
     }

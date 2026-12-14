@@ -36,7 +36,7 @@ const SCHEMA: Record<OpenStage, (plan: FleshPlan | null) => JsonSchema> = {
   wild: (plan) => (plan ? wildSchema(plan).json : { type: "object", properties: {} }),
 };
 
-const BRIEF_OPEN_SETTINGS = ["family", "size", "home", "goal", "dayLength", "startHour", "nights", "law", "maxStars", "heat", "arsenal", "startVehicle", "deathCost", "map"];
+const BRIEF_OPEN_SETTINGS = ["family", "size", "home", "goal", "dayLength", "startHour", "nights", "law", "maxStars", "heat", "arsenal", "startVehicle", "deathCost", "map", "layout"];
 
 /** Spec paths in the open-world tables and fields, and the section each lives in. */
 const PATH_TARGETS: [RegExp, OpenTarget[]][] = [
@@ -51,7 +51,7 @@ const PATH_TARGETS: [RegExp, OpenTarget[]][] = [
   [/^win/, [{ stage: "missions", key: "missions" }]],
   [/^regions\[\d+\]\.district/, [{ stage: "briefOpen", key: "districts" }]],
   [/^regions\[\d+\]\.landmarks\[\d+\]\.(poi|interior)/, [{ stage: "briefOpen", key: "places" }]],
-  [/^open\.(home|startVehicle|wanted|clock|size|map|arsenal|deathCost)/, BRIEF_OPEN_SETTINGS.map((key) => ({ stage: "briefOpen" as const, key }))],
+  [/^open\.(home|startVehicle|wanted|clock|size|map|arsenal|deathCost|layout)/, BRIEF_OPEN_SETTINGS.map((key) => ({ stage: "briefOpen" as const, key }))],
   // Fleshed-out tables (docs/FLESHOUT.md). Companions are the streets section's (the wild's in a survival game).
   [/^creatures/, [{ stage: "wild", key: "creatures" }]],
   [/^jobs/, [{ stage: "streets", key: "jobs" }]],
@@ -103,11 +103,17 @@ export const SETTLED_ELSEWHERE: Readonly<Record<string, string>> = {
   "open.finale_open": "compile/open/seals.ts (sealFinale shuts the way in) and stages/repair.ts (gateFix, before any model round)",
   "open.key_opens_nothing": "compile/open/seals.ts (sealFinale: the key gates the finale's region or becomes a plain item) and stages/repair.ts (gateFix)",
   "open.win_not_finale": "compile.ts (an open world's win is its finale) and stages/repair.ts (winFix, before any model round)",
+  "open.islands_joined": "the world generator's (worldgen/src/open/islands.ts), not the spec's: the open ladder tries another world seed (stuckOnWorld)",
   "open.district_not_open": "a warning; no section change",
   "open.special_unanchored": "a warning; no section change",
   "open.seal_kind": "region connections: the skeleton's regions part (regular mapping) and compile/open/seals.ts",
   "open.seal_leak": "region connections: the skeleton's regions part (regular mapping)",
   "open.seal_multiple": "region connections: the skeleton's regions part (regular mapping)",
+  "city.job_unnamed": "compile/open/flesh/jobref.ts (resolveJobRefs names the job the mission's words point at)",
+  "open.companion_early": "compile/open/flesh/cast.ts (settleCompanionTiming moves the join to the first mission that meets them)",
+  "open.faction_shared_member": "compile/open/flesh/cast.ts (settleFactionMembers keeps a shared kind with the hostile faction)",
+  "open.key_early": "compile/open/keysource.ts (settleKeySources shuts an object holding a story key until the mission that gives it; shops and drops stop offering it)",
+  "open.ending_unreachable": "compile/open/endings.ts (settleEndingChoices puts the choice an ending reads into a story mission before the end)",
   "open.story_ending": "compile/open/story.ts (endings, the last unconditional, set_ending)",
   "open.story_no_sneak": "compile/open/flesh/settle.ts (the player starts able to sneak)",
   "open.explore_ref": "compile/open/flesh/settle.ts (collectible, loot, notes, entered_building)",

@@ -37,6 +37,9 @@ import { PaceLog } from "./pace";
 
 /** A person knows a place once they have been within this many tiles of it (cells of the area this wide). */
 const PLACE_CELL = 16;
+/** Seconds the goal must have been out of reach behind a shut door before the bot goes after a foe that holds the room. */
+const SEALED_WAIT = 5;
+
 /** Forward-model dodge plans per run (boss fights only), a wall-clock bound. */
 const MAX_DODGES = 250;
 
@@ -190,7 +193,7 @@ export class OpenBot {
       // Sneak is held under every decision the body makes, while the stage and the watchers make it matter.
       step: (i) => {
         real.step(self.quest && sneakNow(spec, real.state, self.quest) ? { ...i, buttons: i.buttons | Button.Sneak } : i);
-        self.stageWatch?.observe(real.state);
+        if (!self.inTrial) self.stageWatch?.observe(real.state); // a trial is rolled back: what it saw did not happen
       },
       drainEvents() {
         const ev = real.drainEvents();
@@ -585,18 +588,11 @@ export class OpenBot {
     const text = g ? `${g.instruction} ${g.reason ?? ""} ${g.how ?? ""}`.trim() : "";
     if (text && text !== this.guideText) {
       this.guideText = text;
-      // Counters and distances tick in the text ("Place 3 more planks"): a person reads an instruction once,
-      // and a glance does for one they have read before.
-      const gist = text.replace(/\d+(\.\d+)?/g, "#");
-      if (!this.readTexts.has(gist)) {
-        this.readTexts.add(gist);
-        // Under pressure (at the wheel, against a clock, keeping something in sight) it is read on the move.
-        if (this.humanSituation().danger) h.tally.readSeconds += h.readFor(text);
-        else h.pause(h.readFor(text));
-      }
+      // A new instruction, its reason and (the first time) its how line; under pressure it is read on the move
+      // (Human.filter pays what is owed off while moving).
+      h.pause(h.readGuide(g!.instruction, g!.reason ?? "", g!.how ?? ""));
     }
   }
-  private readonly readTexts = new Set<string>();
   /**
    * The moment as the person's hands see it (Bot.situation). Under pressure they do not stop to read or look
    * around, and a pause owed is not taken until it is over: following something they must keep in sight (a tail,
@@ -853,6 +849,13 @@ export class OpenBot {
       if (hidden && !st.entities.some((e) => near(e) && !(e.flags & Flag.Hidden)) && Math.hypot(hidden.x - me.x, hidden.y - me.y) > 1.5) {
         return this.travel(hidden.x, hidden.y, 1.5, `draw out a hidden ${hidden.ref} sealing the room`, true);
       }
+      // The way on is shut and a foe that holds the room is in sight but keeps to its corner (stream K M2 merge,
+      // acceptance city seed 5: a tower guard left in a nook of the fight room kept its doors shut while the bot
+      // pressed on toward the boss behind them): go to it, as a person would.
+      const seen = st.entities.filter((e) => near(e) && !(e.flags & Flag.Hidden)).sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y))[0];
+      if (seen && this.unreachableSince >= 0 && this.tick - this.unreachableSince > SEALED_WAIT * 60 && Math.hypot(seen.x - me.x, seen.y - me.y) > 1.5) {
+        return this.travel(seen.x, seen.y, 1.5, `clear the ${seen.ref} sealing the room`, true);
+      }
     }
     if (g.kind === "craft") return this.doCraft(g);
     if (g.kind === "chase" && g.area === st.areaId) return this.chaser.step(g.entity, g.why);
@@ -957,7 +960,13 @@ export class OpenBot {
         // A person far from the one they must talk to drives there, whether or not that person is streamed in yet.
         // (The bot walks up on foot: with the human's slower starts, a giver who streams in and out at the edge of
         // the view flipped the goal between "board" and "walk" faster than the car could pull away.)
-        const out = this.travel(x, y, Math.max(0.9, reach - 0.6), g.why, !this.human || d < this.opts.driveOver);
+        // The bot rides to a far person the way it rides to a far place (issue #85): a person streaming in and out
+        // at the edge of the world flips the guide's goal between this talk and a plain go, which rides; walking
+        // every talk made the bot get down and back up every second, 65 tiles out. Mounted and farther than
+        // driveOver, it stays up; nearer, it walks the rest as before (riding up to the person changed where the
+        // car is left, and a chained chase that needs it then failed).
+        const feet = this.human ? d < this.opts.driveOver : !(this.driving() && d >= this.opts.driveOver);
+        const out = this.travel(x, y, Math.max(0.9, reach - 0.6), g.why, feet);
         nav.beside = false;
         return out;
       }

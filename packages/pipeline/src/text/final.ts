@@ -6,8 +6,9 @@
  * that ships and rewrites what no longer holds, in code:
  *
  * - a stage line whose stage changed (same line, different objective, fail conditions or timer),
- *   that sets a condition the stage does not keep, or that names a thing to make or get the
- *   stage is not about, is rebuilt from its objective (the engine's own phrasing);
+ *   that sets a condition the stage does not keep, that names a thing to make or get the stage
+ *   is not about, or that names a place the stage does not send the player to (issue #76), is
+ *   rebuilt from its objective (the engine's own phrasing);
  * - a mission description loses the clause or sentence that sets an unkept condition, names a
  *   stray item or names what a cut stage was about; if anything was taken out, a summary of the
  *   final stages leads it, and an emptied one is that summary;
@@ -19,7 +20,7 @@
  * own output changes nothing.
  */
 import { splitSentences, type GameSpec, type Quest, type QuestStage } from "@gen/spec";
-import { CONDITIONS, itemsNamed, setsCondition, strayItems, unkeptConditions, namesPhrase } from "@gen/verify";
+import { CONDITIONS, itemsNamed, setsCondition, strayItems, strayPlaces, unkeptConditions, namesPhrase } from "@gen/verify";
 import { clip } from "../util/text";
 import { stepPhrase } from "./templates";
 
@@ -86,6 +87,8 @@ export function reconcileQuests(spec: Spec, authored?: Spec): string[] {
   const changes: string[] = [];
   const condHits = unkeptConditions(spec);
   const strayHits = strayItems(spec);
+  // A stage line naming a place the stage does not send the player to (issue #76).
+  const placeHits = strayPlaces(spec);
   spec.quests.forEach((q, qi) => {
     const before = authored?.quests.find((x) => x.id === q.id);
     // Stage lines.
@@ -95,11 +98,12 @@ export function reconcileQuests(spec: Spec, authored?: Spec): string[] {
       const moved = !!was && stageKey(was) !== stageKey(st);
       const cond = condHits.filter((h) => h.quest === qi && h.stage === si);
       const stray = strayHits.some((h) => h.quest === qi && h.stage === si);
+      const place = placeHits.some((h) => h.quest === qi && h.stage === si);
       if (moved) changed = true;
-      if (!moved && !cond.length && !stray) return;
+      if (!moved && !cond.length && !stray && !place) return;
       const line = clip(stepPhrase(spec, st.objective), STAGE_MAX);
       if (!line || line === st.text) return;
-      const why = moved ? "its stage changed" : cond.length ? `its stage has no ${cond.map((c) => c.what).join(" or ")}` : "it named something the stage does not ask for";
+      const why = moved ? "its stage changed" : cond.length ? `its stage has no ${cond.map((c) => c.what).join(" or ")}` : stray ? "it named something the stage does not ask for" : "it named a place the stage does not send the player to";
       changes.push(`quests[${qi}].stages[${si}].text: "${st.text}" -> "${line}" (${why})`);
       st.text = line;
     });
