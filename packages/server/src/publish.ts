@@ -95,6 +95,8 @@ export async function publishVersion(deps: { storage: Storage }, input: PublishI
     const version = (cur?.version ?? 0) + 1;
     const mature = input.mature ? { mature: true as const, themes: meta.themes?.length ? meta.themes : input.mature.themes } : cur?.mature ? { mature: true as const, themes: cur.themes ?? [] } : {};
     const next: StoredGame = {
+      // Server-only fields other features keep on the record (a revision count, for one) survive every publish.
+      ...(cur ?? {}),
       id: gameId,
       title: meta.title,
       tagline: meta.tagline,

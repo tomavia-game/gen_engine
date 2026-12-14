@@ -71,7 +71,7 @@ const ANIM_NPC_M: AnimName[] = ["idle", "walk", "walk", "cast", "cast", "hurt"];
 const ANIM_ENEMY: AnimName[] = ["idle", "walk", "walk", "tell", "attack", "hurt"];
 const ANIM_BOSS: AnimName[] = ["idle", "tell", "attack", "hurt"];
 
-function modernCharacterJob(c: CharacterDef, npc: boolean): Job {
+export function modernCharacterJob(c: CharacterDef, npc: boolean): Job {
   return {
     id: c.id, group: "modern", slice: false, type: "poses", model: SUN, size: "1536x1024", quality: "medium", cols: 3, rows: 2,
     prompt: posePrompt({ subject: `${c.subject}, plain clothes with no logos or lettering`, cols: 3, rows: 2, poses: npc ? NPC_POSES_M : HERO_POSES, scale: ADULT }),
@@ -128,12 +128,12 @@ function modernBossJobs(): Job[] {
 
 /* ------------------------------------------------------------------- items */
 
-interface RowBase extends Omit<Entry, "id" | "name" | "desc" | "tags"> {
+export interface RowBase extends Omit<Entry, "id" | "name" | "desc" | "tags"> {
   tagWords: string[];
   descOf: (d: string) => string;
 }
 
-function rowEntry(uid: Uid, prefix: string, row: Row, base: RowBase): Entry {
+export function rowEntry(uid: Uid, prefix: string, row: Row, base: RowBase): Entry {
   const { name, desc } = splitEntry(row[0]);
   const extra = roles(row[1]);
   const { roles: baseRoles, tagWords, descOf, ...rest } = base;
@@ -145,7 +145,7 @@ function rowEntry(uid: Uid, prefix: string, row: Row, base: RowBase): Entry {
   };
 }
 
-function iconJob(uid: Uid, id: string, rows: Row[], cols: number): Job {
+export function iconJob(uid: Uid, id: string, rows: Row[], cols: number): Job {
   const r = Math.ceil(rows.length / cols);
   return {
     id, group: "ow_items", slice: false, type: "sheet", model: FLARE, size: "1024x1024", quality: "medium", cols, rows: r,
@@ -158,7 +158,7 @@ function iconJob(uid: Uid, id: string, rows: Row[], cols: number): Job {
   };
 }
 
-function heldJob(uid: Uid, id: string, rows: Row[], vertical: boolean, what: string, cols = rows.length): Job {
+export function heldJob(uid: Uid, id: string, rows: Row[], vertical: boolean, what: string, cols = rows.length): Job {
   const nrows = Math.ceil(rows.length / cols);
   return {
     id, group: "ow_items", slice: false, type: "sheet", model: SUN, size: "1536x1024", quality: "medium", cols, rows: nrows,
@@ -212,7 +212,7 @@ function itemJobsOw(uid: Uid): Job[] {
 
 /* ------------------------------------------------------------------ blocks */
 
-function textureJob(id: string, group: string, entry: Entry, subject: string, view: "top" | "front"): Job {
+export function textureJob(id: string, group: string, entry: Entry, subject: string, view: "top" | "front"): Job {
   return {
     id, group, slice: false, type: "texture", model: FLARE, size: "1024x1024", quality: "medium", cols: 1, rows: 1,
     prompt: view === "front"
@@ -222,14 +222,14 @@ function textureJob(id: string, group: string, entry: Entry, subject: string, vi
   };
 }
 
-interface PropBase {
+export interface PropBase {
   roles: string[];
   tiles: (r: Row) => number;
   biomes?: string[];
   tagWords: string[];
 }
 
-function propSheet(uid: Uid, id: string, group: string, rows: Row[], cols: number, nrows: number, size: ImageSize, what: string, base: PropBase, extra?: string): Job {
+export function propSheet(uid: Uid, id: string, group: string, rows: Row[], cols: number, nrows: number, size: ImageSize, what: string, base: PropBase, extra?: string): Job {
   return {
     id, group, slice: false, type: "sheet", model: SUN, size, quality: "medium", cols, rows: nrows,
     prompt: sheetPrompt({ what, cols, rows: nrows, items: rows.map((x) => splitEntry(x[0]).desc), extra: extra ?? "No lettering, no logos." }),
@@ -288,7 +288,7 @@ function propJobsOw(uid: Uid): Job[] {
 
 /* ---------------------------------------------------------------- textures */
 
-function texEntry(id: string, name: string, part: string, subject: string, biomes: string[], extra: string[], view: string): Entry {
+export function texEntry(id: string, name: string, part: string, subject: string, biomes: string[], extra: string[], view: string): Entry {
   return {
     id, kind: "texture", name: title(name), desc: `Seamless ${part} texture${biomes.length === 1 ? ` for ${biomes[0]}` : ""}: ${subject}.`,
     tags: makeTags([[...words(name)], [part, "texture", "seamless", "street"], biomes, extra, colorsIn(subject), words(subject).slice(0, 4), [view]]),

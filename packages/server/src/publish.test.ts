@@ -55,7 +55,10 @@ describe("publishVersion", () => {
     const first = await publishVersion(deps, { gameId: id, bundle: bundleOf(1), reason: "created", create, thumbUrl: "t1", mature: { themes: ["violence"] }, reference: card() });
     expect(first.game).toMatchObject({ mature: true, themes: ["violence"] });
     expect(first.reference!.mature).toBe(true);
+    // A field another feature keeps on the record survives the publish.
+    await deps.storage.putGame({ ...first.game, revisions: { used: 2 } } as never);
     const second = await publishVersion(deps, { gameId: id, bundle: bundleOf(2), reason: "revised", create: { jobId: "other", editTokenHash: "other" } });
+    expect((second.game as unknown as { revisions: unknown }).revisions).toEqual({ used: 2 });
     expect(second.game).toMatchObject({ version: 2, title: "Version 2", thumbUrl: "t1", jobId: "job1", editTokenHash: "h", mature: true, themes: ["violence"], publishedAt: first.game.publishedAt, createdAt: first.game.createdAt });
     expect(second.game.history!.map((h) => [h.version, h.reason])).toEqual([[1, "created"], [2, "revised"]]);
     // v1 is untouched; v2 is the new bundle.
