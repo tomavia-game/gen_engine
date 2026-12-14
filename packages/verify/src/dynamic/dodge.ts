@@ -58,6 +58,7 @@ export function planDodge(bot: Bot, fight: CombatOut): boolean {
   const dealt0 = st.stats.damageDealt;
   let best: Plan | null = null;
   let bs = Infinity;
+  const scored: { p: Plan; score: number }[] = [];
   let stay = Infinity;
   bot.dodges++;
   const saved = bot.sim.save();
@@ -83,6 +84,7 @@ export function planDodge(bot: Bot, fight: CombatOut): boolean {
       return false;
     }, false, saved);
     if (p.mx === 0 && p.my === 0 && !p.jump && p.dash < 0) stay = score;
+    scored.push({ p, score });
     if (score < bs) {
       bs = score;
       best = p;
@@ -91,6 +93,13 @@ export function planDodge(bot: Bot, fight: CombatOut): boolean {
   if (!best || (bs >= stay - 0.5 && stay < 5)) return false;
   // A human sometimes sees the danger and still does not get out of it.
   if (bot.rng.next() < sk.slip) return false;
+  const human = bot.human;
+  if (human && human.rng.next() > human.dodgeSkill(bot.combat.familiar)) {
+    // A person who does not know this attack yet moves, but not always the best way: one of the
+    // other plausible plans (never one that plainly dies when a better one was on offer).
+    const others = scored.filter((x) => x.p !== best && x.score < 1e5).sort((a, b) => a.score - b.score).slice(0, 4);
+    if (others.length) best = others[Math.floor(human.rng.next() * others.length)]!.p;
+  }
   // Play the first part of the best plan for real; the bot decides again after.
   for (let k = 0; k < KEEP; k++) {
     if (bot.state.mode !== "playing") break;
