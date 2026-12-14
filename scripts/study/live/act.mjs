@@ -1482,6 +1482,13 @@ export class Player {
       await h.waitTicks(15);
       const n = await h.S();
       h.log({ kind: n?.o?.vehicle ? "dismount-failed" : "dismount", at: [+x.toFixed(1), +y.toFixed(1)], dist: +d.toFixed(1), step: s.guide?.text ?? "", tick: s.tick });
+      // Once off for this target, walk the rest: never fetch a ride for it again. Without this a stall
+      // dismount 14.6 tiles from Granny Wren was followed by a ride fetch (the route left was over
+      // RIDE_OVER) and 76 mount/dismount pairs in Woolwind's live3 run.
+      if (!n?.o?.vehicle) {
+        this.noRideFor = `${Math.round(tgt.x / 4)}:${Math.round(tgt.y / 4)}`;
+        this.fetchRide = null;
+      }
       return;
     }
     // Route-following with proportional steering and slowing before turns (live/travel.mjs steerPlan).

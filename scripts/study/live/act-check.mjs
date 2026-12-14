@@ -194,6 +194,23 @@ for (const [hurt, want] of [[true, "touching it hurt"], [false, "touching it did
   check(!a.stalled("s", 11.6, 100) && a.stalled("s", 11.5, 200) && dismountNow({ dist: 11.5, feet: true, stalled: true }), "12 tiles off and not getting closer for 3 s (the road ends short): get off");
 }
 
+// After getting off for a target, no ride is fetched for the same target again (Woolwind live3: a stall
+// dismount 14.6 tiles from Granny Wren, then 76 ride-fetch/ride-on/dismount rounds at Wren's Cottage).
+{
+  const { h } = fakeH();
+  const logs = [];
+  h.log = (x) => logs.push(x);
+  const P = new Player(h);
+  const tgt = { area: "open", x: 245.5, y: 210.7 };
+  const goat = { id: 5, kind: "vehicle", vk: "mount", ref: "bramble", d: 3, flags: 1 << 17, hp: 100, x: 246, y: 226 };
+  const st = { ...base, area: "open", x: 245.5, y: 225.3, tick: 100, rides: [goat], guide: { text: "Talk to Granny Wren in Wren's Cottage in Meadowfold.", how: "Walk up to Granny Wren and press {interact}." } };
+  P.noRideFor = `${Math.round(tgt.x / 4)}:${Math.round(tgt.y / 4)}`;
+  const acted = await P.maybeRide(st, tgt);
+  check(!acted && !logs.some((x) => x.kind === "ride-fetch"), "after a dismount for Granny Wren, no ride is fetched for her again");
+  const src = readFileSync(new URL("./act.mjs", import.meta.url), "utf8");
+  check(/kind: n\?\.o\?\.vehicle \? "dismount-failed" : "dismount"[\s\S]{0,600}this\.noRideFor = `\$\{Math\.round\(tgt\.x \/ 4\)\}:\$\{Math\.round\(tgt\.y \/ 4\)\}`/.test(src), "the dismount sets the same target key maybeRide checks");
+}
+
 // The report of a run over several saved states sums their sim time and lists each; a stop from outside
 // is not called a crash.
 {
