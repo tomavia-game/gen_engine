@@ -1,17 +1,20 @@
 /** Street events (L1): the five kinds, fairness, the scheduler, and that they stay optional. */
 import { describe, expect, it } from "vitest";
-import { Button, LIFE, NO_INPUT, type InputFrame, type SimEvent, type WorldEvent } from "@gen/spec";
+import { Button, LIFE, NO_INPUT, districtAt, type InputFrame, type SimEvent, type WorldEvent } from "@gen/spec";
 
 type WorldEventKind = WorldEvent;
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import type { Entity } from "../../entity";
 import type { Game } from "../../game";
 import { hostileSpawnOk, inSafeZone, onScreen } from "../core";
-import { inputs } from "../core/test-helpers";
+import { walkable } from "../core";
+import { inputs, openGame } from "../core/test-helpers";
+import { reachableDistricts } from "../city/places";
+import { clearAmbient } from "../vehicles/testkit";
 import { giveMoney, money } from "../crime/economy";
 import { life } from "./data";
 import { EVENTS, busyStage, eventEvery } from "./events";
-import { traderPrice } from "./events/trader";
+import { traderItem, traderPrice } from "./events/trader";
 import { ROAD_Y, act, entities, lifeGame, lifeSpec, secs, stand, step } from "./testkit";
 
 const X = 100;
@@ -254,5 +257,52 @@ describe("fairness and determinism over a long run", () => {
     expect(worldEvents(ea).length).toBeGreaterThan(0);
     expect(JSON.stringify(eb)).toBe(JSON.stringify(ea));
     expect(b.save()).toBe(a.save());
+  });
+});
+
+describe("street events stay where the player can go (issue #151)", () => {
+  it("with a district sealed, no event picks a spot inside it", () => {
+    // Harbor Row's bridge into the Cinder Yards waits on a flag no one has set.
+    const spec = lifeSpec({ events: 0, eventKinds: KINDS });
+    const g = openGame(spec, { camps: 0 }, 1);
+    clearAmbient(g);
+    const a = g.area;
+    const sealed = "cinder_yards";
+    expect(reachableDistricts(g).has(sealed)).toBe(false);
+    // A spot in an open district within an event's reach of the sealed one.
+    let at: { x: number; y: number } | null = null;
+    const ok = reachableDistricts(g);
+    for (let y = 1; y < a.h - 1 && !at; y += 2) {
+      for (let x = 1; x < a.w - 1 && !at; x += 2) {
+        if (!ok.has(districtAt(a, x, y)) || !walkable(g, x + 0.5, y + 0.5)) continue;
+        const r = LIFE.eventMin + 6;
+        if (districtAt(a, Math.min(a.w - 1, x + r), y) === sealed || districtAt(a, Math.max(0, x - r), y) === sealed || districtAt(a, x, Math.min(a.h - 1, y + r)) === sealed || districtAt(a, x, Math.max(0, y - r)) === sealed) at = { x: x + 0.5, y: y + 0.5 };
+      }
+    }
+    expect(at).not.toBeNull();
+    stand(g, at!.x, at!.y);
+    giveMoney(g, 200);
+    let started = 0;
+    for (let i = 0; i < 40; i++) {
+      g.inject({ worldEvent: "trader" });
+      g.drainEvents();
+      const rec = life(g).evt;
+      if (!rec) continue;
+      started++;
+      expect(districtAt(a, rec.x, rec.y)).not.toBe(sealed);
+      expect(ok.has(districtAt(a, rec.x, rec.y))).toBe(true);
+    }
+    expect(started).toBeGreaterThan(10);
+  });
+
+  it("the trader's card puts an article before a single thing they sell", () => {
+    const spec = lifeSpec({ events: 0, eventKinds: ["trader"] }, (s) => {
+      s.items.find((i) => i.id === traderItem(s))!.name = "Revolver";
+    });
+    const g = lifeGame(spec, 1, true);
+    stand(g, X, ROAD_Y, 0);
+    giveMoney(g, 200);
+    const { ev } = start(g, "trader");
+    expect(worldEvents(ev)[0]!.text).toMatch(/, selling a Revolver that no shop sells\. Go and buy one before they move on\.$/);
   });
 });

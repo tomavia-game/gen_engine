@@ -935,6 +935,15 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Rule:** a tutorial tip shown during a step names what that step is about.
 - **Round C:** (to be replayed)
 
+### #151: Street events send the player into a district that is still locked: a trader "in the Tar Yards" in act 2
+- **Seen in:** cannery-row, round A; severity minor; area sim
+- **Symptom:** in Fog and Rye's act 2, before the Tar Yards opened: "A trader has stopped to the southwest, in the Tar Yards selling Revolver, which no shop sells."
+- **Root cause (stream K):** `eventPoint` (`packages/sim/src/open/life/events/kit.ts`) chose a spot by distance, sight, walkability and safe places only; it never asked which districts the player can enter now, though the city code already had that answer (`reachableDistricts` in `packages/sim/src/open/city/places.ts`, used by side jobs). The trader's line put the item's name in without an article. Not caught because street events are not part of any bot run and no test sealed a district near one.
+- **Fix:** branch `openworld-k-m3-missions` (stream K, round B): `eventPoint` skips spots outside `reachableDistricts`; the trader's line reads "..., selling a Revolver that no shop sells. Go and buy one before they move on." Not done: the trader still sells the same item when the player already holds one (its item is fixed per game by `traderItem`).
+- **Check:** `packages/sim/src/open/life/events.test.ts`, describe "street events stay where the player can go (issue #151)": "with a district sealed, no event picks a spot inside it" (on the old code a trader lands in the Cinder Yards behind Salt Marrow's shut bridge) and "the trader's card puts an article before a single thing they sell".
+- **Rule:** anything the world offers the player unasked (events, jobs) happens only in districts the player can reach now.
+- **Round C:** (to be replayed)
+
 ## worldgen
 
 ### #44: Floating sky islands, rope bridges and wind roads come out as one continuous ground with dirt paths
