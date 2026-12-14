@@ -24,6 +24,22 @@ export function waveRegions(spec: GameSpec): Region[] {
 }
 
 /** Is a wave running now, or does an area of a wave region still have its waves to come? */
+/**
+ * Waves still to come that the player can have reached: the wave running now, or an area with
+ * waves the player has entered and not finished. A survive stage is met once these have run
+ * (logic/quests.ts): waves only in places the player has never been, such as a region whose door
+ * opens when this very stage is done, cannot hold the stage forever (the twin-stick study game).
+ */
+export function reachedWavesRemain(g: Game): boolean {
+  if (g.d.wave) return true;
+  const regions = new Set(waveRegions(g.spec).map((r) => r.id));
+  for (const id in g.world.areas) {
+    const mem = g.d.areas[id];
+    if (regions.has(g.world.areas[id]!.regionId) && mem?.visited && !mem.objs.waves?.done) return true;
+  }
+  return false;
+}
+
 export function wavesRemain(g: Game): boolean {
   if (g.d.wave) return true;
   const regions = new Set(waveRegions(g.spec).map((r) => r.id));
