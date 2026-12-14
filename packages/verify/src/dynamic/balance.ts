@@ -251,12 +251,13 @@ export const balanceStage: VerifyStage = {
 };
 
 /** Play to the end from a recorded situation (the balanced re-check from the first boss). */
-export function playFrom(spec: GameSpec, world: BuiltWorld, seed: number, balance: Record<string, number>, hints: PlanHints, at: Injection, maxSeconds?: number): PlaytestRun {
+export function playFrom(spec: GameSpec, world: BuiltWorld, seed: number, balance: Record<string, number>, hints: PlanHints, at: Injection, maxSeconds?: number, deadline?: number): PlaytestRun & { clockCut?: boolean } {
   const sim = createSim({ spec, world, seed, balance, autostart: true });
   sim.inject(at);
   sim.drainEvents();
-  const bot = new Bot(sim, spec, { seed, hints, maxSeconds: maxSeconds ?? 1200, maxBossAttempts: 3 });
-  const run = bot.run();
+  const bot = new Bot(sim, spec, { seed, hints, maxSeconds: maxSeconds ?? 1200, maxBossAttempts: 3, ...(deadline !== undefined ? { deadline } : {}) });
+  const run: PlaytestRun & { clockCut?: boolean } = bot.run();
+  if (bot.clockCut) run.clockCut = true;
   // Not a whole playthrough: readers of report.playtests must be able to tell (PlaytestResult.from).
   run.result.from = "boss";
   return run;

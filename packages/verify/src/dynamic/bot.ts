@@ -58,6 +58,12 @@ export interface BotOptions {
    * trial's). For measurements that need more than the run's totals, such as who dealt the damage (human/split.ts).
    */
   onEvents?: (events: readonly SimEvent[]) => void;
+  /**
+   * Wall-clock end (performance.now()) of `run()`: past it the run stops as a "timeout" and `clockCut` is set. A
+   * safety for callers with a deadline (the human stage); what it cuts is reported as not played, never judged.
+   * Absent: the run is bounded by simulated time only, as before.
+   */
+  deadline?: number;
 }
 
 export interface PlaytestRun {
@@ -138,7 +144,9 @@ export class Bot {
   readonly brain: Brain;
   readonly combat: Combat;
   readonly side: boolean;
-  readonly opts: Required<Omit<BotOptions, "hints" | "human" | "onEvents">> & { hints?: PlanHints };
+  readonly opts: Required<Omit<BotOptions, "hints" | "human" | "onEvents" | "deadline">> & { hints?: PlanHints; deadline?: number };
+  /** `run()` stopped at `BotOptions.deadline` (wall clock), not on its own terms. */
+  clockCut = false;
   readonly human: Human | null;
   private dangerT = -99;
   private danger = false;
@@ -215,6 +223,7 @@ export class Bot {
     this.opts = {
       seed: opts.seed, skill: opts.skill ?? "mid", maxSeconds: opts.maxSeconds ?? 1800, softlockSeconds: opts.softlockSeconds ?? 90,
       trace: opts.trace ?? false, maxTrials: opts.maxTrials ?? 6000, hints: opts.hints, debug: opts.debug ?? false, maxBossAttempts: opts.maxBossAttempts ?? 6, maxDodges: opts.maxDodges ?? 1500, fearless: opts.fearless ?? false, gunner: opts.gunner ?? false,
+      ...(opts.deadline !== undefined ? { deadline: opts.deadline } : {}),
     };
     this.know = new WorldKnowledge(spec, sim.world);
     this.wallet.currency = spec.progression.currency || spec.items.find((i) => i.kind === "currency")?.id || "";
@@ -645,6 +654,12 @@ export class Bot {
         if (st.tick / 60 >= this.opts.maxSeconds) {
           outcome = "timeout";
           stuck = this.stuckInfo("time limit reached");
+          break;
+        }
+        if (this.opts.deadline !== undefined && st.tick % 60 === 0 && performance.now() > this.opts.deadline) {
+          outcome = "timeout";
+          this.clockCut = true;
+          stuck = this.stuckInfo("the verification clock ran out");
           break;
         }
         if ((this.tick - this.progressT) / 60 > this.opts.softlockSeconds) {

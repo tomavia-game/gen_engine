@@ -155,7 +155,7 @@ export function steerHumanBoss(
   // measurement to be called too hard, and the full measurement of a hopeless fight is the costliest one.
   let before: HumanBossResult | undefined;
   const probe = measure(hp, dmg, true, adds);
-  if (probe[0] && !probe[0].won && probe[0].attempts[0]!.bossLeftPct > 30) {
+  if (probe[0] && !probe[0].won && (probe[0].attempts[0]?.bossLeftPct ?? 0) > 30) {
     before = judgeBoss(ref, probe, pass, limit);
     const s = step(probe, "hard");
     hp = clamp(hp * s.hpMul, HUMAN_STEER.hp[0], HUMAN_STEER.hp[1]);

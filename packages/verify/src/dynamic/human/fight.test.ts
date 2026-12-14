@@ -54,8 +54,10 @@ describe("a person against the Bit Bounce boss", () => {
     expect(f.tries).toBe(HUMAN.newcomer.bossTries);
     expect(f.attempts).toHaveLength(HUMAN.newcomer.bossTries);
     expect(fight(HUMAN.newcomer, 1000, shipped, { tries: 2 }).tries).toBe(2);
-    // A deadline already past still lets the first attempt run.
-    expect(fight(HUMAN.newcomer, 1000, shipped, { deadline: -1 }).tries).toBe(1);
+    // A deadline already past starts no attempt, a seed's first included (code review 5, e13): the chain is cut, not lost.
+    const late = fight(HUMAN.newcomer, 1000, shipped, { deadline: -1 });
+    expect(late.tries).toBe(0);
+    expect(late.cut).toBe("clock");
   });
 
   it("stops at the first win", () => {

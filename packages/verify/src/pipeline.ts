@@ -24,6 +24,8 @@ export interface StageContext {
   static?: Ctx;
   /** Names of the stages that have run, in order. */
   readonly ran: string[];
+  /** performance.now() when this verification started: a caller's clock (HumanOptions.clockMs) counts from here. */
+  readonly startedAt?: number;
 }
 
 export interface VerifyStage {
@@ -74,7 +76,7 @@ export function createVerify(opts: CreateVerifyOptions = {}): Verify {
   return async (spec, options = {}) => {
     const t0 = performance.now();
     const report: VerifyReport = { ok: false, issues: [], playtests: [], balance: {}, checklist: [], ms: 0 };
-    const ctx: StageContext = { input: spec, spec, options, report, ran: [] };
+    const ctx: StageContext = { input: spec, spec, options, report, ran: [], startedAt: t0 };
     const stages = opts.stages ?? defaultStages(opts.static);
     for (const stage of stages) {
       if (stage.kind === "dynamic" && options.staticOnly) continue;

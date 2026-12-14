@@ -116,7 +116,8 @@ export function humanFight(spec: GameSpec, world: BuiltWorld, ref: string, start
   let cut: HumanFight["cut"];
   for (let i = 0; i < tries; i++) {
     // Cut by the clock or by the simulated-time purse: the chain is incomplete and must not be judged as lost.
-    if (i > 0 && o.deadline !== undefined && performance.now() > o.deadline) {
+    // A seed's first attempt included (code review 5, e13): a chain with no attempt is cut, never judged.
+    if (o.deadline !== undefined && performance.now() > o.deadline) {
       cut = "clock";
       break;
     }

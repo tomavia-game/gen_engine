@@ -186,7 +186,9 @@ export const humanStage: VerifyStage = {
       // The budget that decides what is measured is simulated time (the same on any machine); the clock is a
       // safety far beyond it, and whatever it cuts is reported.
       // The caller may give less (the time left on a job's deadline): never more than that.
-      const hardEnd = t0 + Math.min(budget * OUTER_LIMIT, ctx.options.human?.clockMs ?? Infinity);
+      // The caller's clock counts from the start of verification, not of this stage (code review 5, e13): the time
+      // the playtests and balance took is already spent from what the caller gave.
+      const hardEnd = Math.min(t0 + budget * OUTER_LIMIT, (ctx.startedAt ?? t0) + (ctx.options.human?.clockMs ?? Infinity));
       let unmeasured = false;
       /** Bosses the clock cut before or during their test fights: the creator's line names them. */
       const untested: string[] = [];
@@ -235,7 +237,7 @@ export const humanStage: VerifyStage = {
           unproven = true;
           unmeasured = true;
           untested.push(s.ref);
-          issues.push(issue("human.boss_unmeasured", `bosses[${bi}]`, `The clock ran out before ${s.ref} could be fought as the ${profile.id} profile (the stage's outer limit of ${Math.round((hardEnd - t0) / 1000)} s).`, `Verify again; if it repeats, lower ${s.ref}'s toughness so its fights are shorter.`));
+          issues.push(issue("human.boss_unmeasured", `bosses[${bi}]`, `The clock ran out before ${s.ref} could be fought as the ${profile.id} profile (the stage's outer limit, ${Math.max(0, Math.round((hardEnd - t0) / 1000))} s from its start).`, `Verify again; if it repeats, lower ${s.ref}'s toughness so its fights are shorter.`));
           return;
         }
         // Each boss gets its share of the simulated fighting time that is left.
@@ -254,7 +256,7 @@ export const humanStage: VerifyStage = {
           unproven = true;
           unmeasured = true;
           untested.push(s.ref);
-          issues.push(issue("human.boss_unmeasured", `bosses[${bi}]`, `The clock ran out while ${s.ref} was being fought as the ${profile.id} profile (the stage's outer limit of ${Math.round((hardEnd - t0) / 1000)} s).`, `Verify again; if it repeats, lower ${s.ref}'s toughness so its fights are shorter.`));
+          issues.push(issue("human.boss_unmeasured", `bosses[${bi}]`, `The clock ran out while ${s.ref} was being fought as the ${profile.id} profile (the stage's outer limit, ${Math.max(0, Math.round((hardEnd - t0) / 1000))} s from its start).`, `Verify again; if it repeats, lower ${s.ref}'s toughness so its fights are shorter.`));
           return;
         }
         // Said plainly on the report: the fight as written was beyond this player and was made easier.
@@ -310,13 +312,27 @@ export const humanStage: VerifyStage = {
       // where it cannot (a tough game can be beyond it), the person's own playthrough below is the proof.
       let ended = !changed && !lostAtBoss;
       let midNote = "";
+      /** The clock left no time to confirm with the mid bot that the game still ends: reported, never judged. */
+      let unconfirmed = false;
       if (!ended && starts[0] && !unmeasured && !issues.some((i) => i.code === "human.boss_hard")) {
-        // After a main run that lost, the confirmation is a whole playthrough (one full winning run by the mid bot).
-        const again = lostAtBoss ? playthrough(spec, world, { seed: main.seed, balance, hints: d.hints, maxSeconds: ctx.options.maxSeconds }).run : playFrom(spec, world, main.seed, balance, d.hints, starts[0].at, ctx.options.maxSeconds);
-        ctx.report.playtests.push(again.result);
-        ended = again.result.outcome === "won";
-        midNote = again.result.outcome;
-        if (ended) hollow(again.result.bossFights);
+        // Clock-gated like the playthrough below: started only when the main run's own cost fits, and stopped at the end.
+        if (performance.now() + main.run.ms > hardEnd) unconfirmed = true;
+        else {
+          // After a main run that lost, the confirmation is a whole playthrough (one full winning run by the mid bot).
+          const p = lostAtBoss ? playthrough(spec, world, { seed: main.seed, balance, hints: d.hints, maxSeconds: ctx.options.maxSeconds, deadline: hardEnd }) : undefined;
+          const again = p ? { ...p.run, clockCut: p.bot.clockCut } : playFrom(spec, world, main.seed, balance, d.hints, starts[0].at, ctx.options.maxSeconds, hardEnd);
+          if (again.clockCut) unconfirmed = true;
+          else {
+            ctx.report.playtests.push(again.result);
+            ended = again.result.outcome === "won";
+            midNote = again.result.outcome;
+            if (ended) hollow(again.result.bossFights);
+          }
+        }
+        if (unconfirmed) {
+          unproven = true;
+          issues.push(issue("human.unproven", "", `No time was left to confirm with the mid-skill bot that the game still ends with the numbers found for the ${profile.id} profile.`));
+        }
       }
       ctx.report.balance = balance;
 
@@ -342,95 +358,103 @@ export const humanStage: VerifyStage = {
           issues.push(issue("human.unproven", "", `No time was left to play the whole game as the ${profile.id} profile (about ${Math.round(cost)} ms needed, ${Math.max(0, Math.round(hardEnd - performance.now()))} ms left); the fights were measured, the regions and shop prices were not checked for this player.`));
         } else {
           const human = new Human(profile, main.seed);
-          const { bot, run } = playthrough(spec, world, { seed: main.seed, skill: TEMPER[profile.id], balance, hints: d.hints, maxSeconds: cap, maxBossAttempts: profile.bossTries, human });
-          d.person = { bot, run };
-          const r = run.result;
-          r.profile = profile.id;
-          ctx.report.playtests.push(r);
-          if (r.outcome === "won") {
-            ended = true;
-            minutes = r1(r.seconds / 60);
-            hollow(r.bossFights);
-          } else {
-            // Not a finished game: the report must not say it was, and nothing should be borrowed from it as proven.
+          const { bot, run } = playthrough(spec, world, { seed: main.seed, skill: TEMPER[profile.id], balance, hints: d.hints, maxSeconds: cap, maxBossAttempts: profile.bossTries, human, deadline: hardEnd });
+          if (bot.clockCut) {
+            // The estimate was wrong and the clock stopped the playthrough: nothing of it is judged.
             unproven = true;
-            const lost = Object.entries(r.bossFights).find(([, f]) => !f.won);
-            const name = (ref: string) => spec.bosses.find((b) => b.id === ref)?.name ?? ref;
-            unfinished = r.outcome === "lost" && lost ? `gave up on ${name(lost[0])} after ${tries(Math.max(1, lost[1].attempts - 1))} when playing the whole game` : r.outcome === "lost" ? "lost the game when playing it through" : "did not get to the end when playing it through";
-          }
-          for (const [id, g] of Object.entries(run.regions)) {
-            const ri = spec.regions.findIndex((x) => x.id === id);
-            const reg = spec.regions[ri];
-            if (!reg || reg.boss) continue;
-            const verdict: HumanVerdict = g.deaths > pass.regionFalls ? "hard" : "ok";
-            regions.push({ id, falls: g.deaths, verdict });
-            if (verdict === "hard") {
-              // Ease the region's enemies for the person, as the balance stage does for the mid bot.
-              const mul = r2(clamp(1 / (1 + g.deaths - pass.regionFalls), 0.4, 0.85));
-              // One easing per enemy per run: the strongest any of its regions asks for, never the product, and
-              // not below the balance stage's own floor.
-              const eased: string[] = [];
-              for (const e of reg.enemies) {
-                const k = `${e.enemy}.damage`;
-                const was = entering[k] ?? 1;
-                const next = r2(Math.min(was, Math.max(REGION_FLOOR, was * mul)));
-                balance[k] = Math.min(balance[k] ?? 1, next);
-                eased.push(`${e.enemy} x${balance[k]}`);
-              }
-              easedNote = eased.join(", ");
-              issues.push(issue("human.region_hard", `regions[${ri}]`, `${id} cost the ${profile.id} profile ${g.deaths} falls in one playthrough (the limit for ${LABEL[difficulty]} game is ${pass.regionFalls}); its enemies' damage is now ${easedNote} (not played again with it).`,
-                `Lower ${id}'s difficulty or thin its enemy mix.`));
-            }
-          }
-          // Waves (waves.ts): judged on the late waves of each waves region, eased like a region when too hard.
-          const judged = judgeWaves(bot.waves, difficulty);
-          const wavesEased: Record<string, Record<string, number>> = {};
-          for (const w of judged) {
-            if (w.verdict !== "hard") continue;
-            const ease = easeWaves(spec, w, difficulty, entering, REGION_FLOOR);
-            for (const [k, v] of Object.entries(ease)) balance[k] = Math.min(balance[k] ?? 1, v);
-            wavesEased[w.region] = Object.fromEntries(Object.keys(ease).map((k) => [k, balance[k]!]));
-            wavesHard = true;
-          }
-          issues.push(...waveIssues(spec, judged, difficulty, profile.id, wavesEased));
-          const ss = [...bot.stageStarts].sort((a, b) => a.seconds - b.seconds);
-          ss.forEach((s, i) => {
-            stages[`${s.quest}:${s.stage}`] = r1((ss[i + 1]?.seconds ?? r.seconds) - s.seconds);
-          });
-          tightJumps = bot.tightJumps.length;
-          for (const j of bot.tightJumps) {
-            const at = placePath(spec, world, j.area, j.x, j.y);
-            issues.push(issue("human.jump_tight", at.path, `A jump the way needs in ${at.where} was missed again and again by the ${profile.id} profile: it only lands with near-perfect timing.`,
-              "Lower the ledge or narrow the gap there, or move the ability that makes it easy earlier."));
-          }
-          // Shop prices against what this person earned (shops.ts): goods the way needs after any playthrough, the
-          // rest after a won one; then the cheapest-item check of the playtest stage with this person's wallet.
-          const fixed = structuredClone(spec);
-          const prices = shopPriceIssues(fixed, bot.wallet, { difficulty, who: profile.id, fix: true, won: r.outcome === "won" });
-          const shops = r.outcome === "won" ? shopIssues(fixed, bot.wallet, { fix: true }) : [];
-          if (prices.some((i) => i.fixed) || shops.some((i) => i.fixed)) ctx.spec = fixed;
-          issues.push(...prices, ...shops.map((i) => ({ ...i, message: i.message.replace("the mid-skill bot", `the ${profile.id} profile`) })));
-          if (r.outcome === "won") {
-            const stated = spec.meta.minutes * profile.timeFactor;
-            if (minutes > stated) issues.push(issue("human.over_budget", "meta.minutes", `The ${profile.id} profile needed ${minutes} minutes; the game says ${spec.meta.minutes} (a person may take up to ${r1(stated)}).`, "Shorten the way or raise meta.minutes."));
-          } else if (r.outcome === "lost" && spec.lose.timeLimit > 0 && r.seconds >= spec.lose.timeLimit - 1) {
-            issues.push(issue("human.timer_tight", "lose.timeLimit", `The game's time limit of ${spec.lose.timeLimit}s ran out on the ${profile.id} profile (the mid-skill bot needed ${Math.round(main.run.result.seconds)}s).`, "Raise the time limit or shorten the way."));
-          } else if (r.outcome === "lost") {
-            const st = r.stuck;
-            const boss = Object.entries(r.bossFights).find(([, f]) => !f.won);
-            const bi = boss ? spec.bosses.findIndex((b) => b.id === boss[0]) : -1;
-            // The fights said it could be won; a playthrough that lost it anyway is worth a warning, not a rebuild.
-            issues.push(issue("human.stuck", bi >= 0 ? `bosses[${bi}]` : "", `Playing the whole game, the ${profile.id} profile gave up${boss ? ` on ${boss[0]} after ${boss[1].attempts - 1} tries` : ""}${st ? ` (${st.note})` : ""}.`));
+            skipped = true;
+            issues.push(issue("human.unproven", "", `The clock stopped the whole playthrough as the ${profile.id} profile after ${Math.round(run.result.seconds)} s of play; the fights were measured, the regions and shop prices were not checked for this player.`));
           } else {
-            const st = r.stuck;
-            const at = st ? placePath(spec, world, st.area, st.x, st.y) : { path: "", where: "" };
-            issues.push(issue("human.stuck", at.path, `Playing the whole game, the ${profile.id} profile did not finish (${r.outcome}${st ? ` at ${at.where} on "${st.objective}": ${st.note}` : ""}); the mid-skill bot did.`));
+            d.person = { bot, run };
+            const r = run.result;
+            r.profile = profile.id;
+            ctx.report.playtests.push(r);
+            if (r.outcome === "won") {
+              ended = true;
+              minutes = r1(r.seconds / 60);
+              hollow(r.bossFights);
+            } else {
+              // Not a finished game: the report must not say it was, and nothing should be borrowed from it as proven.
+              unproven = true;
+              const lost = Object.entries(r.bossFights).find(([, f]) => !f.won);
+              const name = (ref: string) => spec.bosses.find((b) => b.id === ref)?.name ?? ref;
+              unfinished = r.outcome === "lost" && lost ? `gave up on ${name(lost[0])} after ${tries(Math.max(1, lost[1].attempts - 1))} when playing the whole game` : r.outcome === "lost" ? "lost the game when playing it through" : "did not get to the end when playing it through";
+            }
+            for (const [id, g] of Object.entries(run.regions)) {
+              const ri = spec.regions.findIndex((x) => x.id === id);
+              const reg = spec.regions[ri];
+              if (!reg || reg.boss) continue;
+              const verdict: HumanVerdict = g.deaths > pass.regionFalls ? "hard" : "ok";
+              regions.push({ id, falls: g.deaths, verdict });
+              if (verdict === "hard") {
+                // Ease the region's enemies for the person, as the balance stage does for the mid bot.
+                const mul = r2(clamp(1 / (1 + g.deaths - pass.regionFalls), 0.4, 0.85));
+                // One easing per enemy per run: the strongest any of its regions asks for, never the product, and
+                // not below the balance stage's own floor.
+                const eased: string[] = [];
+                for (const e of reg.enemies) {
+                  const k = `${e.enemy}.damage`;
+                  const was = entering[k] ?? 1;
+                  const next = r2(Math.min(was, Math.max(REGION_FLOOR, was * mul)));
+                  balance[k] = Math.min(balance[k] ?? 1, next);
+                  eased.push(`${e.enemy} x${balance[k]}`);
+                }
+                easedNote = eased.join(", ");
+                issues.push(issue("human.region_hard", `regions[${ri}]`, `${id} cost the ${profile.id} profile ${g.deaths} falls in one playthrough (the limit for ${LABEL[difficulty]} game is ${pass.regionFalls}); its enemies' damage is now ${easedNote} (not played again with it).`,
+                  `Lower ${id}'s difficulty or thin its enemy mix.`));
+              }
+            }
+            // Waves (waves.ts): judged on the late waves of each waves region, eased like a region when too hard.
+            const judged = judgeWaves(bot.waves, difficulty);
+            const wavesEased: Record<string, Record<string, number>> = {};
+            for (const w of judged) {
+              if (w.verdict !== "hard") continue;
+              const ease = easeWaves(spec, w, difficulty, entering, REGION_FLOOR);
+              for (const [k, v] of Object.entries(ease)) balance[k] = Math.min(balance[k] ?? 1, v);
+              wavesEased[w.region] = Object.fromEntries(Object.keys(ease).map((k) => [k, balance[k]!]));
+              wavesHard = true;
+            }
+            issues.push(...waveIssues(spec, judged, difficulty, profile.id, wavesEased));
+            const ss = [...bot.stageStarts].sort((a, b) => a.seconds - b.seconds);
+            ss.forEach((s, i) => {
+              stages[`${s.quest}:${s.stage}`] = r1((ss[i + 1]?.seconds ?? r.seconds) - s.seconds);
+            });
+            tightJumps = bot.tightJumps.length;
+            for (const j of bot.tightJumps) {
+              const at = placePath(spec, world, j.area, j.x, j.y);
+              issues.push(issue("human.jump_tight", at.path, `A jump the way needs in ${at.where} was missed again and again by the ${profile.id} profile: it only lands with near-perfect timing.`,
+                "Lower the ledge or narrow the gap there, or move the ability that makes it easy earlier."));
+            }
+            // Shop prices against what this person earned (shops.ts): goods the way needs after any playthrough, the
+            // rest after a won one; then the cheapest-item check of the playtest stage with this person's wallet.
+            const fixed = structuredClone(spec);
+            const prices = shopPriceIssues(fixed, bot.wallet, { difficulty, who: profile.id, fix: true, won: r.outcome === "won" });
+            const shops = r.outcome === "won" ? shopIssues(fixed, bot.wallet, { fix: true }) : [];
+            if (prices.some((i) => i.fixed) || shops.some((i) => i.fixed)) ctx.spec = fixed;
+            issues.push(...prices, ...shops.map((i) => ({ ...i, message: i.message.replace("the mid-skill bot", `the ${profile.id} profile`) })));
+            if (r.outcome === "won") {
+              const stated = spec.meta.minutes * profile.timeFactor;
+              if (minutes > stated) issues.push(issue("human.over_budget", "meta.minutes", `The ${profile.id} profile needed ${minutes} minutes; the game says ${spec.meta.minutes} (a person may take up to ${r1(stated)}).`, "Shorten the way or raise meta.minutes."));
+            } else if (r.outcome === "lost" && spec.lose.timeLimit > 0 && r.seconds >= spec.lose.timeLimit - 1) {
+              issues.push(issue("human.timer_tight", "lose.timeLimit", `The game's time limit of ${spec.lose.timeLimit}s ran out on the ${profile.id} profile (the mid-skill bot needed ${Math.round(main.run.result.seconds)}s).`, "Raise the time limit or shorten the way."));
+            } else if (r.outcome === "lost") {
+              const st = r.stuck;
+              const boss = Object.entries(r.bossFights).find(([, f]) => !f.won);
+              const bi = boss ? spec.bosses.findIndex((b) => b.id === boss[0]) : -1;
+              // The fights said it could be won; a playthrough that lost it anyway is worth a warning, not a rebuild.
+              issues.push(issue("human.stuck", bi >= 0 ? `bosses[${bi}]` : "", `Playing the whole game, the ${profile.id} profile gave up${boss ? ` on ${boss[0]} after ${boss[1].attempts - 1} tries` : ""}${st ? ` (${st.note})` : ""}.`));
+            } else {
+              const st = r.stuck;
+              const at = st ? placePath(spec, world, st.area, st.x, st.y) : { path: "", where: "" };
+              issues.push(issue("human.stuck", at.path, `Playing the whole game, the ${profile.id} profile did not finish (${r.outcome}${st ? ` at ${at.where} on "${st.objective}": ${st.note}` : ""}); the mid-skill bot did.`));
+            }
+            ctx.report.balance = balance;
           }
-          ctx.report.balance = balance;
         }
       }
 
-      if (!ended && !unmeasured && !issues.some((i) => i.code === "human.boss_hard")) {
+      // The mid bot's confirmation did not run for want of time: unproven (said above), not a game that does not end.
+      if (!ended && !unmeasured && !unconfirmed && !issues.some((i) => i.code === "human.boss_hard")) {
         issues.push(issue("balance.failed", "", `With the multipliers found for the ${profile.id} profile (${JSON.stringify(balance)}) neither the mid-skill bot (${midNote || "not run"}) nor the ${profile.id} profile finished the game.`, "Lower the bosses' toughness or attack power, or give the player a heal before the fight."));
       }
       const worst = (xs: HumanVerdict[]): HumanVerdict => (xs.includes("hard") ? "hard" : unproven ? "unproven" : xs.includes("trivial") ? "trivial" : "ok");
