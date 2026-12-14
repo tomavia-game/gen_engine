@@ -439,7 +439,8 @@ export class Vehicles3 {
       const dark = sfx.charred && !burnt?.frames;
       // Painted wreck art is rust more than soot: darker while the fire is fresh, lighter as it cools.
       const painted = burnt?.frames && (burnt.source === "own" || burnt.source === "class") ? (stage === "burning" ? 0.5 : 0.5 + 0.35 * Math.min(1, c.wreckAge / 20)) : 1;
-      const k2 = dark ? 0.23 : painted < 1 ? painted : 1 + hurt * 1.1;
+      // Dented and smoking dull the body's own picture toward soot (wreckPlan.ts `soot`); a hit still flashes over it.
+      const k2 = dark ? 0.23 : painted < 1 ? painted : (1 - sfx.soot * 0.6) * (1 + hurt * 1.1);
       const card: DynCard = { x: c.x, y: c.y, z: base + bob - (crumple?.sink ?? 0), w: ww, h: hh, uv: f.uv, ax: f.ax, ay: f.ay, flip: pick.flip, r: k2, g: k2 * (dark ? 0.9 : 1), b: k2 * (dark ? 0.9 : 1), lean: crumple ? crumple.lean * (pick.flip ? -1 : 1) : 0 };
       this.cards.add(f.tex, card);
       c.last = { tex: f.tex, card };
@@ -474,7 +475,7 @@ export class Vehicles3 {
       u.uSirenA.value = sirenA;
       u.uSirenB.value = sirenB;
       u.uFlash.value = hurt * 0.5;
-      (c.mat as THREE.MeshLambertMaterial).color.set(sfx.charred ? 0x2e2826 : 0xffffff);
+      (c.mat as THREE.MeshLambertMaterial).color.set(sfx.charred ? 0x2e2826 : sfx.soot > 0 ? new THREE.Color(0xffffff).multiplyScalar(1 - sfx.soot * 0.6).getHex() : 0xffffff);
     }
     // Contact shadow, longer along the vehicle.
     const r = Math.max(L, W) * 0.55;

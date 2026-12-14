@@ -67,6 +67,12 @@ export interface StageFx {
   sparks: number;
   /** Radius of the flickering fire light, tiles (0: none). */
   light: number;
+  /**
+   * 0..1: how far the body's own picture is dulled toward soot before it burns. Smoke alone did not
+   * read at low quality in the chase camera (the state flow measured dented at 0.74 times the scene's
+   * own movement), so damage also shows on the body itself.
+   */
+  soot: number;
   /** The body draws charred (baked or tinted) and crumpled. */
   charred: boolean;
   crumpled: boolean;
@@ -76,7 +82,7 @@ export interface StageFx {
   scorch: number;
 }
 
-const NONE: StageFx = { smoke: 0, smokeColor: 0, smokeSize: 0, smokeRise: 0, smokeLife: 0, smokeAlpha: 0, flames: 0, flameSize: 0, sparks: 0, light: 0, charred: false, crumpled: false, lamps: true, scorch: 0 };
+const NONE: StageFx = { smoke: 0, smokeColor: 0, smokeSize: 0, smokeRise: 0, smokeLife: 0, smokeAlpha: 0, flames: 0, flameSize: 0, sparks: 0, light: 0, soot: 0, charred: false, crumpled: false, lamps: true, scorch: 0 };
 
 /**
  * The effects of a stage. `depth` is `stageDepth` (more smoke as hp falls), `age` the seconds a
@@ -84,14 +90,16 @@ const NONE: StageFx = { smoke: 0, smokeColor: 0, smokeSize: 0, smokeRise: 0, smo
  */
 export function stageFx(stage: VehStage, depth: number, age: number, quality: "low" | "high", hpFrac = 1): StageFx {
   const q = quality === "low" ? 0.5 : 1;
+  // The warning stages keep most of their smoke at low quality: they are few particles and must still read.
+  const qWarn = quality === "low" ? 0.8 : 1;
   switch (stage) {
     case "intact":
       return NONE;
     case "dented":
-      return { ...NONE, smoke: (6 + depth * 5) * q, smokeColor: smokeTint(hpFrac), smokeSize: 0.6 + depth * 0.35, smokeRise: 0.9, smokeLife: 1.8 + depth * 0.4, smokeAlpha: 0.75 + depth * 0.15 };
+      return { ...NONE, soot: 0.22 + depth * 0.12, smoke: (8 + depth * 5) * qWarn, smokeColor: smokeTint(hpFrac), smokeSize: 0.7 + depth * 0.35, smokeRise: 0.9, smokeLife: 1.8 + depth * 0.4, smokeAlpha: 0.75 + depth * 0.15 };
     case "smoking":
       // Dark smoke, sparks and at most a small flicker: large flames mean the blast is coming, so only `burning` has them.
-      return { ...NONE, smoke: (9 + depth * 5) * q, smokeColor: SMOKE_DARK, smokeSize: 0.95 + depth * 0.25, smokeRise: 1.2, smokeLife: 2.2, smokeAlpha: 0.85, flames: (2 + depth * 2) * q, flameSize: 0.22 + depth * 0.06, sparks: 1.2 * q, scorch: 0 };
+      return { ...NONE, soot: 0.45 + depth * 0.15, smoke: (12 + depth * 5) * qWarn, smokeColor: SMOKE_DARK, smokeSize: 1.05 + depth * 0.25, smokeRise: 1.2, smokeLife: 2.2, smokeAlpha: 0.85, flames: (2 + depth * 2) * q, flameSize: 0.22 + depth * 0.06, sparks: 1.2 * q, scorch: 0 };
     case "burning":
       return { ...NONE, smoke: 20 * q, smokeColor: SMOKE_DARK, smokeSize: 1.2, smokeRise: 1.5, smokeLife: 2.8, smokeAlpha: 1, flames: 45 * q, flameSize: 1.5, sparks: 1.6 * q, light: 6.5, charred: true, lamps: false, scorch: 0.6 };
     case "wreck": {
