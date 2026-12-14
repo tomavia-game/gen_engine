@@ -209,6 +209,16 @@ export function closeMissions(quests: Quest[], ctx: Ctx, w: World, fix: (m: stri
     q.stages.shift();
     fix(`mission ${q.id}: its first stage asked to talk to its own giver ${q.mission!.giver}, whose offer starts it; dropped`);
   }
+  // Likewise a first stage that asks to reach the place the mission is taken at (its giver's spot, or its own
+  // place): the player is there when it begins, so it passes at once and is never played (round A, "Two Crews").
+  for (const q of missions) {
+    const st = q.stages[0];
+    const at = q.mission!.at || w.spec.npcs.find((n) => n.id === q.mission!.giver)?.at || "";
+    if (!st || q.stages.length < 2 || !at || st.objective.type !== "reach" || st.objective.ref !== at) continue;
+    if ((st.then ?? []).length || (st.begin ?? []).length) continue;
+    q.stages.shift();
+    fix(`mission ${q.id}: its first stage asked to reach ${at}, where the mission is taken; dropped`);
+  }
 
   // A stage that repeats the one before it is never played (mergeRepeats): the two become one.
   const bossIds = new Set(w.spec.bosses.map((b) => b.id));
