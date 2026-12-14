@@ -972,9 +972,10 @@ export class OpenBot {
         // the view flipped the goal between "board" and "walk" faster than the car could pull away.)
         // The bot rides to a far person the way it rides to a far place (issue #85): a person streaming in and out
         // at the edge of the world flips the guide's goal between this talk and a plain go, which rides; walking
-        // every talk made the bot get down and back up every second, 65 tiles out. Mounted, it stays up until the
-        // driver's own dismount distance; on foot, it walks when the person is near.
-        const feet = this.human ? d < this.opts.driveOver : !this.driving() && d < this.opts.driveOver;
+        // every talk made the bot get down and back up every second, 65 tiles out. Mounted and farther than
+        // driveOver, it stays up; nearer, it walks the rest as before (riding up to the person changed where the
+        // car is left, and a chained chase that needs it then failed).
+        const feet = this.human ? d < this.opts.driveOver : !(this.driving() && d >= this.opts.driveOver);
         const out = this.travel(x, y, Math.max(0.9, reach - 0.6), g.why, feet);
         nav.beside = false;
         return out;
