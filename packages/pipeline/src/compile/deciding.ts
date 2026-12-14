@@ -11,7 +11,7 @@
  *
  * Regional games only; open worlds have their own endings (`set_ending`).
  */
-import type { Action, GameSpec } from "@gen/spec";
+import { parseSpec, type Action, type GameSpec } from "@gen/spec";
 import { idleChoices, LABEL_SPOILER, type StageChoice } from "@gen/verify";
 import { clip } from "../util/text";
 
@@ -141,4 +141,18 @@ export function decideChoices(spec: GameSpec, fix: (msg: string) => void = () =>
     fix(line);
   }
   return changes;
+}
+
+/**
+ * The deciding-choice repair as a pure function for a stored game (the republish path, stream F's
+ * reverify): no models, no host, deterministic. The same spec object comes back when nothing
+ * changes; `changes` holds only the creator's plain sentence ("The final choice now decides the
+ * ending: …"), one per mended choice.
+ */
+export function mendDecidingChoices(spec: GameSpec): { spec: GameSpec; changes: string[] } {
+  if (spec.open) return { spec, changes: [] };
+  const s: GameSpec = JSON.parse(JSON.stringify(spec));
+  const all = decideChoices(s);
+  if (!all.length) return { spec, changes: [] };
+  return { spec: parseSpec(s), changes: all.filter((line) => line.startsWith(DECIDING_LINE)) };
 }
