@@ -197,6 +197,22 @@ fared: { sessions: 0, confidence: "none", epoch: 1, version: 1, kind: "side", di
 index.json: { sessions: 0, games: [] }      calibration.json: { sessions: 0, baseline: "profile", steps: [], pace: {} ... }
 ```
 
+### Evidence after Milestone 1 went live and for Milestone 2 (2026-12-14)
+
+| What | Where it ran | Result |
+|---|---|---|
+| The browser flow against the live site (`--base https://gen-engine-ten.vercel.app --game z3kzksdssb3vbgi4 --shots`), 12:58 UTC, Milestone 1 code (`main` a93d2e8e) | the live site, an existing published game, no game made, no model call | 41 PASS, 0 FAIL. Health says telemetry on; the notice sits on no title-screen button at 1280, 1366 and 390 px; batches name game and version and are marked `auto`; only contract fields, no cookie; nothing sent after the pause-menu switch, on a later visit, with Do Not Track or Global Privacy Control; a batch with an extra field gets 400. |
+| The first export on `main` (run 49295975961, 13:21 UTC), Milestone 1 code | GitHub Actions against the live table | Read 23 batches (0 skipped), 3 new sessions, 0 game files, 2 games still under the floor, 0 drafts, 0 unknown, 0 dropped. Commit 5a3f79c2 changes `telemetry/state.json` only. Correct: all stored play was scripted and no game had three automated sessions. |
+| The long-form browser flow with the export (`--full`), 12:16 UTC, on 7ca71c70 (the Milestone 2 telemetry code before the last merges) | own site, fixture pipeline | 80 PASS, 0 FAIL. The export read 15 batches, 3 new sessions, wrote the game file, `index.json`, `lessons.json`, `LESSONS.md`, `calibration.json`, `state.json`; no session id in any file; a second export wrote nothing. |
+| `pnpm typecheck` and the whole suite, 13:14 UTC, on a5149034 (`main` a93d2e8e merged) | build machine | Typecheck clean. 453 files passed, 2 skipped; 5,859 tests passed, 7 skipped, 14 todo, 0 failed. |
+| `packages/telemetry` and the server's telemetry tests, typecheck of both, on faab7687 (the Milestone 2 tip) | build machine | 22 files, 200 passed, 1 skipped; typechecks clean. The whole suite and the browser flows were not rerun on faab7687; it differs from a5149034 in three telemetry files (the per-game automated line), one comment and the integration branch's merges. |
+
+Three earlier long-form runs failed with a page that reloaded in a loop. The cause was a dev cache left by a killed `next dev`, not the telemetry code; the script's own-site mode now clears it as `scripts/flows.sh` does.
+
+Not proved yet: the Milestone 2 code on the live site (it is not deployed); the outbox's "Apply private state" step in a real workflow run; a game file, lesson or calibration number made from people's play (no person's session is stored yet); the per-game automated line on live data. The live table cannot be read from a build session (the AWS credentials there are not valid), so what the store holds is known only through an export run's annotations and the files it commits.
+
+Known limit, recorded with the lead: `auto` is a label the client sets. A scripted play that hides `navigator.webdriver` is stored as a person; it is then bounded only by the two sessions per sender per game per day and by the people floors.
+
 ### Log
 
 - 2026-12-14: contract, package skeleton, empty files and this design pushed.
@@ -205,3 +221,4 @@ index.json: { sessions: 0, games: [] }      calibration.json: { sessions: 0, bas
 - 2026-12-14: the `telemetry-export` workflow ran from this branch against the live table (run 49238047968): install, credentials, the query and the no-commit path work; it read 0 batches because the route is not deployed yet. An earlier run on a commit without the script also ended green, so the workflow now fails when the export does not report what it read.
 - 2026-12-14: design review 1 (rulings 3, 4, 7, 11, 22, 27) taken on: two workers are building the closed-set rule for everything a client sends, automated sessions kept apart, content epochs, the private live copy read through `PipelineHost.playData`, the daily random salt and the per-sender-per-game cap.
 - 2026-12-14: Milestone 1 hand-in 6c7d0965 merged by the lead. Follow-ups: 4b9181e0 (two recorded plays per sender per game per day, people floors) and the fixes for code review 3 (invented sessions, grid shapes, prototype ids, storage errors, per-game caps, the lower global cap).
+- 2026-12-14: Milestone 1 live (`main` a93d2e8e). Live-site flow passed (41 steps); the first export on `main` committed the cursor only (5a3f79c2). Milestone 2 tip faab7687 handed in: missions section, reading time, the outbox, the guard under `telguard`, a counts-only line per game for automated play. Deploy order for it: the API with or before the site.
