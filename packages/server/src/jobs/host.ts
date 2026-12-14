@@ -27,6 +27,15 @@ export async function writeDraft(deps: ServerDeps, gameId: string, bundle: GameB
 }
 
 /**
+ * How much longer requestShots waits, given how long ago it asked: shotsWaitMs for any sign of the
+ * client, and once the client has said it started rendering, up to shotsSlowWaitMs (never less than
+ * the short wait). Zero or less ends the wait. Pure, so the rule is tested without a clock.
+ */
+export function shotsWaitLeft(config: { shotsWaitMs: number; shotsSlowWaitMs: number }, started: boolean, elapsedMs: number): number {
+  return (started ? Math.max(config.shotsWaitMs, config.shotsSlowWaitMs) : config.shotsWaitMs) - elapsedMs;
+}
+
+/**
  * PipelineHost for one job. Holds the job in memory and is its only writer
  * while the pipeline runs, so writes are plain puts serialised through a queue.
  *
@@ -150,7 +159,7 @@ export class JobHost implements PipelineHost {
       // Any answer ends the wait, including an empty list (the client could not render).
       if (shots) break;
       started ||= await storage.getShotsStarted(this.job.id);
-      const left = asked + (started ? Math.max(config.shotsWaitMs, config.shotsSlowWaitMs) : config.shotsWaitMs) - Date.now();
+      const left = shotsWaitLeft(config, started, Date.now() - asked);
       if (left <= 0) break;
       await sleep(Math.min(config.shotsPollMs, left));
     }

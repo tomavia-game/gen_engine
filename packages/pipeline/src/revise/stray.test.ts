@@ -80,10 +80,19 @@ describe("what a repair changed is named", () => {
 });
 
 describe("the judge of a boss bias", () => {
-  it("is @gen/verify's checkBossFight (stream G), not the local stand-in", async () => {
+  it("is @gen/verify's checkBossFight (stream G) and nothing else: same verdict on the Bit Bounce fixture", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { parseSpec } = await import("@gen/spec");
     const verify = await import("@gen/verify");
     const confirm = await import("./confirm");
-    expect(typeof verify.checkBossFight).toBe("function");
-    expect(confirm.checkBossFight).toBe(verify.checkBossFight);
+    const fx = JSON.parse(readFileSync(new URL("../../../verify/src/dynamic/human/fixtures/bitbounce.v1.json", import.meta.url), "utf8")) as { spec: unknown; balance: Record<string, number> };
+    const spec = parseSpec(fx.spec);
+    const boss = spec.bosses.find((x) => x.id === spec.win.ref) ?? spec.bosses[spec.bosses.length - 1]!;
+    const mine = await confirm.checkBossFight(spec, boss.id, fx.balance);
+    const theirs = await verify.checkBossFight(spec, boss.id, fx.balance);
+    expect(mine.measured).toBe(true);
+    expect(mine).toEqual(theirs);
+    // No second judge is left in the module.
+    expect(Object.keys(confirm)).not.toContain("localCheck");
   });
 });

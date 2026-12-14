@@ -3,6 +3,7 @@
  * a sign of the client, up to SHOTS_SLOW_WAIT_MS from the request once the client has posted
  * /shots/started. Small configured numbers stand in for 25 s and 90 s.
  */
+import { shotsWaitLeft } from "./jobs/host";
 import { describe, expect, it } from "vitest";
 import { SHOTS_LIMITS, type Job } from "@gen/spec";
 import { loadConfig } from "./config";
@@ -63,6 +64,17 @@ describe("screenshot wait", () => {
     // The mark is cleared with the shots.
     expect(await deps.storage.getShotsStarted(job.id)).toBe(false);
     expect(await deps.storage.getShots(job.id)).toBeNull();
+  });
+
+  it("the wait rule itself, with no clock: the short wait without the mark, the long one with it", () => {
+    const cfg = { shotsWaitMs: 20, shotsSlowWaitMs: 300 };
+    expect(shotsWaitLeft(cfg, false, 0)).toBe(20);
+    expect(shotsWaitLeft(cfg, false, 20)).toBe(0);
+    expect(shotsWaitLeft(cfg, false, 150)).toBeLessThan(0);
+    expect(shotsWaitLeft(cfg, true, 150)).toBe(150);
+    expect(shotsWaitLeft(cfg, true, 300)).toBe(0);
+    // A slow wait configured shorter than the short one never cuts the short one.
+    expect(shotsWaitLeft({ shotsWaitMs: 500, shotsSlowWaitMs: 100 }, true, 200)).toBe(300);
   });
 
   it("with the mark gives up at SHOTS_SLOW_WAIT_MS and clears the mark", async () => {

@@ -181,7 +181,7 @@ describe("a boss bias is judged for the game's own players", () => {
   const wolf = { revise_skeleton_fighters: () => ({ enemies: [{ id: "frost_wolf", name: "Frost Wolf", archetype: "charger", lookTags: "grey wolf with frosted fur", toughness: 2, speed: 3, power: 2, aggression: 3, element: "ice", flying: false, minion: "", drops: [] }] }) };
   const emberBoss = ember.bosses.find((x) => x.id === ember.win.ref) ?? ember.bosses[ember.bosses.length - 1]!;
   const harderAndWolf = triageOut({ areas: ["enemies", "balance"], adds: true, balance: [{ target: "boss", ref: emberBoss.id, direction: "harder", amount: "a_little" }] });
-  const judge = (verdict: "ok" | "hard"): CheckBossFight => (spec) => ({ measured: true, pass: verdict === "ok", difficulty: spec.meta.difficulty, profile: "average", result: { tries: verdict === "ok" ? 2 : 9, wonShare: verdict === "ok" ? 1 : 0, firstTryShare: 0, seconds: 40, hpLostPct: 50, verdict } });
+  const judge = (verdict: "ok" | "hard"): CheckBossFight => (spec) => ({ measured: true, pass: verdict === "ok", difficulty: spec.meta.difficulty, profile: "average", result: { ref: emberBoss.id, tries: verdict === "ok" ? 2 : 9, wonShare: verdict === "ok" ? 1 : 0, firstTryShare: 0, seconds: 40, hpLostPct: 50, verdict } });
 
   it("the rebuild path: a harder boss the game's players cannot beat is refused, and nothing ships", async () => {
     const s = reviseSetup(settle(ember), "Add a frost wolf enemy and make the boss harder", harderAndWolf, wolf as Record<string, EditAnswer>);
