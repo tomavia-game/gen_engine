@@ -6,7 +6,8 @@ import { FlagTableView, ResultsTable, SampleCard, TallyTableView } from "../../.
 import styles from "../../../../components/evals/evals.module.css";
 import { ALL_SUITE_IDS, loadEvals, loadRun, suiteInfo } from "../../../../lib/evals/data";
 import { bestPerColumn, latestRuns, reportedMetrics, unrankedRuns } from "../../../../lib/evals/rank";
-import { blockEntries, chartPicks, flagTables, hasScopes, humanize, itemOrder, itemScope, scopeBlocks, scopeHeading, scopeItemCount, scopeName, shownRep, tallyTables } from "../../../../lib/evals/suite";
+import { FLAG_LABELS, TALLY_LABELS } from "../../../../lib/evals/labels";
+import { blockEntries, chartPicks, coverageSentence, flagTables, itemCoverage, hasScopes, humanize, itemOrder, itemScope, scopeBlocks, scopeHeading, scopeItemCount, scopeName, shownRep, tallyTables } from "../../../../lib/evals/suite";
 
 type Props = { params: Promise<{ suite: string }> };
 
@@ -34,6 +35,9 @@ export default async function SuitePage({ params }: Props) {
   const metrics = suite ? reportedMetrics(suite, latest) : [];
   const best = bestPerColumn(metrics, latest);
   const unranked = new Map(suite ? unrankedRuns(index, suite).map((u) => [u.entry.subject.id, u.reasons] as const) : []);
+  // Said where the items are listed: which of them the ranked runs really cover (from the runs).
+  const rankedRuns = runs.filter((r) => !unranked.has(r.subject.id));
+  const covers = suite ? coverageSentence(itemCoverage(suite.items, rankedRuns, allRuns.filter((e) => !rankedRuns.some((r) => r.id === e.id)).map(loadRun))) : null;
   const picks = chartPicks(metrics);
   const flags = flagTables(runs);
   const tallies = tallyTables(runs);
@@ -80,6 +84,7 @@ export default async function SuitePage({ params }: Props) {
         {suite?.items.length ? (
           <p className={styles.lede}>
             <strong>{suite.items.length} items:</strong> {suite.items.map((i) => i.label).join("; ")}.
+            {covers ? <> {covers}</> : null}
           </p>
         ) : null}
       </header>
@@ -149,13 +154,15 @@ export default async function SuitePage({ params }: Props) {
               <h2 id="counts">Outcomes and counts</h2>
               {flags.map((t) => (
                 <div key={`f-${t.name}`} className={styles.section} style={{ marginTop: 0 }}>
-                  <h3>{humanize(t.name)}, per item and repetition</h3>
+                  <h3>{FLAG_LABELS[t.name]!.label}, per item and repetition</h3>
+                  <p className={styles.muted}>{FLAG_LABELS[t.name]!.about}</p>
                   <FlagTableView table={t} subjects={subjects} itemLabel={itemLabel} />
                 </div>
               ))}
               {tallies.map((t) => (
                 <div key={`t-${t.name}`} className={styles.section} style={{ marginTop: 0 }}>
-                  <h3>{humanize(t.name)}, summed over every item and repetition</h3>
+                  <h3>{TALLY_LABELS[t.name]!.label}, summed over every item and repetition</h3>
+                  <p className={styles.muted}>{TALLY_LABELS[t.name]!.about}</p>
                   <TallyTableView table={t} subjects={subjects} />
                 </div>
               ))}
