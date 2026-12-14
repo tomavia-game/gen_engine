@@ -1,0 +1,146 @@
+{
+ "job": "fb_poi_modern_1",
+ "group": "fb_poi_modern",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_brick_row_house",
+   "kind": "prop",
+   "name": "Brick Row House",
+   "tags": [
+    "brick",
+    "row",
+    "house",
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "safehouse",
+    "home",
+    "red",
+    "green",
+    "narrow",
+    "terraced"
+   ],
+   "desc": "A narrow terraced red brick house with steps up to a green front door and a basement stair behind railings.",
+   "biomes": [
+    "city",
+    "downtown"
+   ],
+   "file": "prop/prop_poi_brick_row_house.webp",
+   "w": 278,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 278,
+      "h": 512,
+      "px": 139,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.808,
+   "colors": [
+    "#b85739",
+    "#a87758",
+    "#e4aa78",
+    "#684837",
+    "#382a26"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "safehouse",
+    "home"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_modern_1#0",
+    "batch": "fb_poi_modern"
+   }
+  },
+  {
+   "id": "prop_poi_warehouse_loft",
+   "kind": "prop",
+   "name": "Warehouse Loft",
+   "tags": [
+    "warehouse",
+    "loft",
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "safehouse",
+    "home",
+    "industrial",
+    "converted",
+    "brick",
+    "steel"
+   ],
+   "desc": "A converted brick warehouse loft with a steel door, tall factory windows and an outside iron stair.",
+   "biomes": [
+    "harbor",
+    "factory",
+    "downtown"
+   ],
+   "file": "prop/prop_poi_warehouse_loft.webp",
+   "w": 458,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 458,
+      "h": 512,
+      "px": 229,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 18,
+   "hueShare": 0.768,
+   "colors": [
+    "#c76846",
+    "#675a57",
+    "#383637",
+    "#874838",
+    "#b88968"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "safehouse",
+    "home",
+    "industrial"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_modern_1#0",
+    "batch": "fb_poi_modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:01:54.023Z"
+}

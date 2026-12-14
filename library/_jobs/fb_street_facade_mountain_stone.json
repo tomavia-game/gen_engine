@@ -1,0 +1,75 @@
+{
+ "job": "fb_street_facade_mountain_stone",
+ "group": "fb_street",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_fb_facade_mountain_stone",
+   "kind": "texture",
+   "name": "Mountain Stone Facade",
+   "tags": [
+    "mountain",
+    "stone",
+    "facade",
+    "texture",
+    "seamless",
+    "street",
+    "wall",
+    "building",
+    "storey",
+    "rustic",
+    "grey",
+    "rough",
+    "front view"
+   ],
+   "desc": "Seamless facade texture for mountain: a rough grey stone mountain hut wall: one storey with one small deep-set window with a wooden frame and a stone ledge along the bottom.",
+   "biomes": [
+    "mountain"
+   ],
+   "file": "texture/mountain/tex_fb_facade_mountain_stone.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 31,
+   "hueShare": 0.043,
+   "colors": [
+    "#7a7776",
+    "#9a938a",
+    "#595958",
+    "#b6aca2",
+    "#785738"
+   ],
+   "roles": [
+    "facade",
+    "terrain",
+    "wall",
+    "building",
+    "storey",
+    "stone",
+    "mountain",
+    "rustic"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_street_facade_mountain_stone#1",
+    "batch": "fb_street"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-14T07:41:02.210Z"
+}

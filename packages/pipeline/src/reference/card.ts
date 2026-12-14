@@ -12,7 +12,7 @@ import { BEHAVIOR_ELEMENTS, PALETTE_IDS, findProtectedNames } from "@gen/design"
 import {
   ABILITIES, BIOMES, REFERENCE_CARD_VERSION, fleshTables, openTables,
   type Asset, type GameBundle, type GameSpec, type ReferenceArt, type ReferenceBoss, type ReferenceCard, type ReferenceEnemy,
-  type ReferenceOpen, type ReferenceRegion, type ReferenceRole, type ReferenceSprite, type ReferenceWorldArt, type VerifyReport,
+  type ReferenceOpen, type ReferenceRegion, type ReferenceRole, type ReferenceSprite, type ReferenceTaken, type ReferenceWorldArt, type VerifyReport,
 } from "@gen/spec";
 import { cleanAxes, inferAxes } from "./axes";
 import { conceptLine, keywordsOf, MAX_KEYWORDS, withoutNames } from "./keywords";
@@ -61,6 +61,41 @@ export function properNames(spec: GameSpec): string[] {
     spec.meta.title, spec.player.name, ...spec.npcs.map((n) => n.name), ...spec.bosses.flatMap((b) => [b.name, b.title]),
     ...spec.regions.flatMap((r) => [r.name, ...r.landmarks.map((l) => l.name)]), ...factions.map((f) => f.name),
   ].filter((s): s is string => !!s && s.trim().length >= 4);
+}
+
+/** Most names kept per list of `taken`: enough for any game the pipeline writes, bounded for a hostile one. */
+const TAKEN_PER_LIST = 16;
+
+/** A name as `taken` stores it: one line, letters, digits and the punctuation names use, at most 60 characters. */
+export function takenName(s: unknown): string {
+  return String(s ?? "").normalize("NFKC").replace(/[^\p{L}\p{N} '\-.&]+/gu, " ").replace(/\s+/g, " ").trim().slice(0, 60).trim();
+}
+
+function takenList(xs: unknown[]): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const x of xs) {
+    const n = takenName(x);
+    if (n.length < 2 || seen.has(n.toLowerCase())) continue;
+    seen.add(n.toLowerCase());
+    out.push(n);
+    if (out.length >= TAKEN_PER_LIST) break;
+  }
+  return out;
+}
+
+/**
+ * The names a later game must not reuse (ReferenceCard.taken, ruling 21): the hero, the title,
+ * regions then named landmarks, named NPCs and bosses, quest titles. The one place a card holds names.
+ */
+export function takenOf(spec: GameSpec): ReferenceTaken {
+  return {
+    hero: takenName(spec.player.name),
+    title: takenName(spec.meta.title),
+    places: takenList([...spec.regions.map((r) => r.name), ...spec.regions.flatMap((r) => r.landmarks.map((l) => l.name))]),
+    cast: takenList([...spec.npcs.map((n) => n.name), ...spec.bosses.map((b) => b.name)]),
+    quests: takenList(spec.quests.map((q) => q.title)),
+  };
 }
 
 const norm = (s: string) => s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
@@ -326,12 +361,21 @@ function openOf(spec: GameSpec, verified: boolean): ReferenceOpen {
 
 /* --------------------------------------------------------------- outcome */
 
-function outcomeOf(report: VerifyReport | undefined, repair: CardInput["repair"]): ReferenceCard["outcome"] {
+/** The human profile's finding, name-free: verdict, difficulty and minutes only (no region or boss ids, no line). */
+function humanOf(human: GameBundle["human"]): ReferenceCard["outcome"]["human"] {
+  if (!human || typeof human.verdict !== "string" || !/^[a-z]{1,16}$/.test(human.verdict)) return undefined;
+  const difficulty = typeof human.difficulty === "string" && /^[a-z]{1,16}$/.test(human.difficulty) ? human.difficulty : "";
+  const minutes = typeof human.minutes === "number" && Number.isFinite(human.minutes) ? Math.round(human.minutes * 10) / 10 : undefined;
+  return { verdict: human.verdict, difficulty, ...(minutes !== undefined ? { minutes } : {}) };
+}
+
+function outcomeOf(report: VerifyReport | undefined, repair: CardInput["repair"], human?: GameBundle["human"]): ReferenceCard["outcome"] {
   const tests = report?.playtests ?? [];
   const verified = !!report?.ok && tests.some((p) => p.outcome === "won");
   const counts = new Map<string, number>();
   for (const i of report?.issues ?? []) if (i.severity === "warn" && !i.fixed && /^[a-z0-9_.]+$/.test(i.code)) counts.set(i.code, (counts.get(i.code) ?? 0) + 1);
   const openCodes = [...counts.entries()].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).map(([c]) => c).slice(0, 12);
+  const h = humanOf(human);
   const mid = tests.filter((p) => p.skill === "mid").sort((a, b) =>
     Number(b.outcome === "won") - Number(a.outcome === "won") || a.deaths - b.deaths || a.seconds - b.seconds || a.seed - b.seed)[0];
   return {
@@ -340,6 +384,7 @@ function outcomeOf(report: VerifyReport | undefined, repair: CardInput["repair"]
     ...(repair?.ladder ? { ladder: { path: /^[a-z0-9_-]{1,40}$/.test(repair.ladder.path) ? repair.ladder.path : "other", cut: repair.ladder.cut, simplified: repair.ladder.simplified } } : {}),
     openCodes,
     ...(mid ? { playtest: { seconds: Math.round(mid.seconds), deaths: mid.deaths, skill: mid.skill } } : {}),
+    ...(h ? { human: h } : {}),
   };
 }
 
@@ -365,7 +410,7 @@ export function buildReferenceCard(input: CardInput): ReferenceCard {
   const family = spec.open?.family ?? "";
   const raw = input.prompt ? keywordsOf(input.prompt) : fallbackKeywords(spec, axes, names);
   const keywords = withoutNames(raw, allNames).slice(0, MAX_KEYWORDS);
-  const outcome = outcomeOf(report, input.repair);
+  const outcome = outcomeOf(report, input.repair, bundle.human);
   const used = usedArt(spec, bundle.assets, names);
   const look = spec.look;
   return {
@@ -374,6 +419,7 @@ export function buildReferenceCard(input: CardInput): ReferenceCard {
     version: 0,
     at: 0,
     mature: input.mature ?? !!spec.meta.mature,
+    taken: takenOf(spec),
     what: {
       kind, view: spec.meta.view, render: spec.meta.render ?? "2d", family, axes, keywords,
       concept: conceptLine({ kind, view: spec.meta.view, family, axes, keywords }),
@@ -391,8 +437,11 @@ export function buildReferenceCard(input: CardInput): ReferenceCard {
   };
 }
 
-/** Every string in a card with its path (`used.art[2].look`), for the no-story-text tests. */
-export function cardStrings(card: ReferenceCard): { path: string; value: string }[] {
+/**
+ * Every string in a card with its path (`used.art[2].look`), for the no-story-text tests.
+ * `taken` (the game's own names, kept only to be avoided) is left out unless `withTaken`.
+ */
+export function cardStrings(card: ReferenceCard, opts: { withTaken?: boolean } = {}): { path: string; value: string }[] {
   const out: { path: string; value: string }[] = [];
   const walk = (v: unknown, path: string) => {
     if (typeof v === "string") out.push({ path, value: v });
@@ -403,6 +452,7 @@ export function cardStrings(card: ReferenceCard): { path: string; value: string 
       walk(x, path ? `${path}.${k}` : k);
     }
   };
-  walk(card, "");
+  const { taken: _taken, ...rest } = card;
+  walk(opts.withTaken ? card : rest, "");
   return out;
 }

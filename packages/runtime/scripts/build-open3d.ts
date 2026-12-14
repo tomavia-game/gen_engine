@@ -18,7 +18,8 @@ import { openWorldFor } from "./open-world";
 import { fleshVariant } from "../dev/flesh";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const manifest = JSON.parse(readFileSync(join(root, "../../library/manifest.json"), "utf8")) as AssetManifest;
+// GEN_MANIFEST: resolve against another manifest (the library before a round of new art), for before and after frames.
+const manifest = JSON.parse(readFileSync(process.env.GEN_MANIFEST ?? join(root, "../../library/manifest.json"), "utf8")) as AssetManifest;
 const out = join(root, "dev/dist/open3d");
 mkdirSync(out, { recursive: true });
 

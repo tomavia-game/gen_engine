@@ -1,0 +1,124 @@
+{
+ "job": "fb_enm_snow_wolf",
+ "group": "fb_foes_snow",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_fb_snow_wolf",
+   "kind": "enemy",
+   "name": "Snow Wolf",
+   "tags": [
+    "snow",
+    "wolf",
+    "enemy",
+    "chaser",
+    "charger",
+    "quadruped",
+    "animal",
+    "canine",
+    "ice",
+    "blue",
+    "white",
+    "pale",
+    "large",
+    "frost"
+   ],
+   "desc": "A snow enemy, a large white snow wolf with frost-crusted fur, pale blue eyes and icicles in its thick ruff; suits the chaser, charger archetypes.",
+   "biomes": [
+    "snow",
+    "mountain"
+   ],
+   "file": "enemy/enm_fb_snow_wolf.webp",
+   "w": 1567,
+   "h": 587,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 28,
+      "w": 392,
+      "h": 268,
+      "px": 192,
+      "py": 268
+     }
+    ],
+    "walk": [
+     {
+      "x": 394,
+      "y": 31,
+      "w": 399,
+      "h": 265,
+      "px": 182,
+      "py": 265
+     },
+     {
+      "x": 795,
+      "y": 35,
+      "w": 405,
+      "h": 261,
+      "px": 196,
+      "py": 261
+     }
+    ],
+    "tell": [
+     {
+      "x": 1202,
+      "y": 0,
+      "w": 365,
+      "h": 296,
+      "px": 185,
+      "py": 296
+     }
+    ],
+    "attack": [
+     {
+      "x": 0,
+      "y": 326,
+      "w": 488,
+      "h": 261,
+      "px": 126,
+      "py": 261
+     }
+    ],
+    "hurt": [
+     {
+      "x": 490,
+      "y": 298,
+      "w": 360,
+      "h": 289,
+      "px": 153,
+      "py": 289
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 20,
+   "hueShare": 0.079,
+   "colors": [
+    "#d6ccc5",
+    "#878998",
+    "#a8a4aa",
+    "#e9e7e5",
+    "#473b36"
+   ],
+   "roles": [
+    "quadruped",
+    "animal",
+    "wolf",
+    "canine",
+    "ice",
+    "snow",
+    "chaser",
+    "charger"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enm_snow_wolf#0",
+    "batch": "fb_foes_snow"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:17:11.132Z"
+}

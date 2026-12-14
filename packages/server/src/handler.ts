@@ -334,7 +334,7 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
       };
       await storage.putJob(job);
       game = { ...fresh, revisingJobId: job.id };
-      if (!(await storage.putGameIf(game, fresh.version))) {
+      if (!(await storage.putGameIf(game, fresh))) {
         // A publish landed between the reads; the job still runs, only activeJobId waits for the next write.
         game = (await storage.getGame(fresh.id)) ?? fresh;
       }

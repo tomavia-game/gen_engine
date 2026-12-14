@@ -1,0 +1,122 @@
+{
+ "job": "fb_folk_kobold_steward",
+ "group": "fb_folk_regional",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_kobold_steward",
+   "kind": "character",
+   "name": "Kobold Steward",
+   "tags": [
+    "kobold",
+    "steward",
+    "npc",
+    "villager",
+    "castle",
+    "library",
+    "lizard",
+    "humanoid",
+    "red",
+    "gold",
+    "brass",
+    "crimson",
+    "slim",
+    "scaled",
+    "chibi"
+   ],
+   "desc": "NPC: a slim red-scaled kobold lizard in a crimson steward coat with a brass jaw plate, gold pince-nez and a heavy key ring.",
+   "biomes": [
+    "castle",
+    "dungeon",
+    "village",
+    "city",
+    "library"
+   ],
+   "file": "character/npc_kobold_steward.webp",
+   "w": 1588,
+   "h": 324,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 4,
+      "w": 247,
+      "h": 320,
+      "px": 134,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 249,
+      "y": 8,
+      "w": 258,
+      "h": 316,
+      "px": 147,
+      "py": 316
+     },
+     {
+      "x": 509,
+      "y": 8,
+      "w": 257,
+      "h": 316,
+      "px": 144,
+      "py": 316
+     }
+    ],
+    "jump": [
+     {
+      "x": 768,
+      "y": 17,
+      "w": 257,
+      "h": 307,
+      "px": 129,
+      "py": 307
+     }
+    ],
+    "cast": [
+     {
+      "x": 1027,
+      "y": 0,
+      "w": 293,
+      "h": 324,
+      "px": 127,
+      "py": 324
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1322,
+      "y": 7,
+      "w": 266,
+      "h": 317,
+      "px": 129,
+      "py": 317
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 14,
+   "hueShare": 0.952,
+   "colors": [
+    "#973828",
+    "#c5573a",
+    "#68271b",
+    "#37170c",
+    "#eab776"
+   ],
+   "roles": [
+    "npc",
+    "humanoid"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_kobold_steward#1",
+    "batch": "fb_folk_regional"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:51:45.602Z"
+}

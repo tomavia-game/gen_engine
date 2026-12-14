@@ -1,0 +1,145 @@
+{
+ "job": "fb_poi_snow_4",
+ "group": "fb_poi_snow",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_snowy_radio_mast",
+   "kind": "prop",
+   "name": "Snowy Radio Mast",
+   "tags": [
+    "snowy",
+    "radio",
+    "mast",
+    "poi",
+    "structure",
+    "building",
+    "snow",
+    "tower",
+    "tall",
+    "steel",
+    "ice"
+   ],
+   "desc": "A tall steel radio mast with ice on its struts beside a small snowy hut.",
+   "biomes": [
+    "snow",
+    "mountain"
+   ],
+   "file": "prop/prop_poi_snowy_radio_mast.webp",
+   "w": 363,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 363,
+      "h": 512,
+      "px": 182,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 16,
+   "hueShare": 0.38,
+   "colors": [
+    "#f6e7db",
+    "#888688",
+    "#c8c7d4",
+    "#686569",
+    "#473a37"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "snow",
+    "tower",
+    "radio"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_snow_4#0",
+    "batch": "fb_poi_snow"
+   }
+  },
+  {
+   "id": "prop_poi_snowed_in_cabin",
+   "kind": "prop",
+   "name": "Snowed-In Cabin",
+   "tags": [
+    "snowed",
+    "cabin",
+    "poi",
+    "structure",
+    "building",
+    "snow",
+    "home",
+    "safehouse",
+    "log",
+    "smoking",
+    "chimney"
+   ],
+   "desc": "A small snowed-in log cabin with a smoking chimney and stacked firewood.",
+   "biomes": [
+    "snow",
+    "mountain"
+   ],
+   "file": "prop/prop_poi_snowed_in_cabin.webp",
+   "w": 411,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 411,
+      "h": 512,
+      "px": 206,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.65,
+   "colors": [
+    "#f8e7d8",
+    "#583727",
+    "#a76938",
+    "#b7b8cb",
+    "#c88548"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "snow",
+    "home",
+    "safehouse"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_snow_4#0",
+    "batch": "fb_poi_snow"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:05:54.464Z"
+}

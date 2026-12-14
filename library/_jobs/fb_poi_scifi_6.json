@@ -1,0 +1,144 @@
+{
+ "job": "fb_poi_scifi_6",
+ "group": "fb_poi_scifi",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_trade_kiosk",
+   "kind": "prop",
+   "name": "Trade Kiosk",
+   "tags": [
+    "trade",
+    "kiosk",
+    "poi",
+    "structure",
+    "building",
+    "scifi",
+    "shop",
+    "glowing",
+    "vending",
+    "display",
+    "stacked"
+   ],
+   "desc": "A small vending kiosk with a glowing display and stacked crates.",
+   "biomes": [
+    "space_station",
+    "alien"
+   ],
+   "file": "prop/prop_poi_trade_kiosk.webp",
+   "w": 433,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 433,
+      "h": 512,
+      "px": 217,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 20,
+   "hueShare": 0.639,
+   "colors": [
+    "#e76a1c",
+    "#dbb9a5",
+    "#f2d9c6",
+    "#866659",
+    "#9c8476"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#9fd8ff"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "scifi",
+    "shop",
+    "kiosk"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_scifi_6#1",
+    "batch": "fb_poi_scifi"
+   }
+  },
+  {
+   "id": "prop_poi_armoury_module",
+   "kind": "prop",
+   "name": "Armoury Module",
+   "tags": [
+    "armoury",
+    "module",
+    "poi",
+    "structure",
+    "building",
+    "scifi",
+    "armory",
+    "grey",
+    "locker",
+    "doors",
+    "shield"
+   ],
+   "desc": "A grey module with locker doors and a shield emblem.",
+   "biomes": [
+    "space_station",
+    "lab"
+   ],
+   "file": "prop/prop_poi_armoury_module.webp",
+   "w": 492,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 492,
+      "h": 512,
+      "px": 246,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 18,
+   "hueShare": 0.24,
+   "colors": [
+    "#948b8a",
+    "#574848",
+    "#75696a",
+    "#d7baa8",
+    "#3a2825"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "scifi",
+    "armory"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_scifi_6#1",
+    "batch": "fb_poi_scifi"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:37:41.236Z"
+}

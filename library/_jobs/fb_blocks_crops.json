@@ -1,0 +1,370 @@
+{
+ "job": "fb_blocks_crops",
+ "group": "fb_blocks",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_turnip_crop",
+   "kind": "prop",
+   "name": "Turnip Crop",
+   "tags": [
+    "turnip",
+    "crop",
+    "plant",
+    "block",
+    "farming",
+    "vegetables",
+    "root",
+    "green",
+    "purple",
+    "white",
+    "row",
+    "turnips"
+   ],
+   "desc": "A row of turnips with purple and white tops and leafy green stems; a grown crop block.",
+   "biomes": [],
+   "file": "prop/prop_turnip_crop.webp",
+   "w": 471,
+   "h": 396,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 471,
+      "h": 396,
+      "px": 236,
+      "py": 396
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 75,
+   "hueShare": 0.583,
+   "colors": [
+    "#587728",
+    "#789736",
+    "#a8b645",
+    "#374818",
+    "#976739"
+   ],
+   "roles": [
+    "block",
+    "plant",
+    "crop",
+    "turnip",
+    "vegetables",
+    "root"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_blocks_crops#0",
+    "batch": "fb_blocks"
+   }
+  },
+  {
+   "id": "prop_kale_crop",
+   "kind": "prop",
+   "name": "Kale Crop",
+   "tags": [
+    "kale",
+    "crop",
+    "plant",
+    "block",
+    "farming",
+    "greens",
+    "vegetables",
+    "cold",
+    "green",
+    "blue",
+    "dark",
+    "clump",
+    "curly"
+   ],
+   "desc": "A clump of curly dark blue-green kale leaves; a grown crop block.",
+   "biomes": [],
+   "file": "prop/prop_kale_crop.webp",
+   "w": 483,
+   "h": 402,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 483,
+      "h": 402,
+      "px": 242,
+      "py": 402
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 155,
+   "hueShare": 0.402,
+   "colors": [
+    "#375649",
+    "#273728",
+    "#577859",
+    "#779669",
+    "#674629"
+   ],
+   "roles": [
+    "block",
+    "plant",
+    "crop",
+    "kale",
+    "greens",
+    "vegetables",
+    "cold"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_blocks_crops#0",
+    "batch": "fb_blocks"
+   }
+  },
+  {
+   "id": "prop_bean_crop",
+   "kind": "prop",
+   "name": "Bean Crop",
+   "tags": [
+    "bean",
+    "crop",
+    "plant",
+    "block",
+    "farming",
+    "beans",
+    "vegetables",
+    "tall",
+    "green",
+    "climbing",
+    "vines"
+   ],
+   "desc": "Green climbing bean vines with long pods on three thin wooden poles; a grown crop block.",
+   "biomes": [],
+   "file": "prop/prop_bean_crop.webp",
+   "w": 446,
+   "h": 434,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 446,
+      "h": 434,
+      "px": 223,
+      "py": 434
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 67,
+   "hueShare": 0.729,
+   "colors": [
+    "#698627",
+    "#98a835",
+    "#585717",
+    "#38370b",
+    "#976838"
+   ],
+   "roles": [
+    "block",
+    "plant",
+    "crop",
+    "beans",
+    "vegetables",
+    "tall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_blocks_crops#0",
+    "batch": "fb_blocks"
+   }
+  },
+  {
+   "id": "prop_rice_crop",
+   "kind": "prop",
+   "name": "Rice Crop",
+   "tags": [
+    "rice",
+    "crop",
+    "plant",
+    "block",
+    "farming",
+    "grain",
+    "paddy",
+    "water",
+    "green",
+    "plants",
+    "drooping"
+   ],
+   "desc": "Green rice plants with drooping grain ears standing in a shallow puddle; a grown crop block.",
+   "biomes": [],
+   "file": "prop/prop_rice_crop.webp",
+   "w": 448,
+   "h": 412,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 412,
+      "px": 224,
+      "py": 412
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 42,
+   "hueShare": 0.596,
+   "colors": [
+    "#768829",
+    "#584813",
+    "#966927",
+    "#98a636",
+    "#c79947"
+   ],
+   "roles": [
+    "block",
+    "plant",
+    "crop",
+    "rice",
+    "grain",
+    "paddy",
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_blocks_crops#0",
+    "batch": "fb_blocks"
+   }
+  },
+  {
+   "id": "prop_melon_crop",
+   "kind": "prop",
+   "name": "Melon Crop",
+   "tags": [
+    "melon",
+    "crop",
+    "plant",
+    "block",
+    "farming",
+    "fruit",
+    "vine",
+    "green",
+    "striped",
+    "lying"
+   ],
+   "desc": "A big striped green melon lying among broad vine leaves; a grown crop block.",
+   "biomes": [],
+   "file": "prop/prop_melon_crop.webp",
+   "w": 500,
+   "h": 393,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 500,
+      "h": 393,
+      "px": 250,
+      "py": 393
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 75,
+   "hueShare": 0.72,
+   "colors": [
+    "#58772a",
+    "#799437",
+    "#395825",
+    "#a7b548",
+    "#46380d"
+   ],
+   "roles": [
+    "block",
+    "plant",
+    "crop",
+    "melon",
+    "fruit",
+    "vine"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_blocks_crops#0",
+    "batch": "fb_blocks"
+   }
+  },
+  {
+   "id": "prop_herb_crop",
+   "kind": "prop",
+   "name": "Herb Crop",
+   "tags": [
+    "herb",
+    "crop",
+    "plant",
+    "block",
+    "farming",
+    "herbs",
+    "medicine",
+    "flowers",
+    "green",
+    "purple",
+    "white",
+    "bushy",
+    "clump",
+    "mixed"
+   ],
+   "desc": "A small bushy clump of mixed green herbs with tiny white and purple flowers; a grown crop block.",
+   "biomes": [],
+   "file": "prop/prop_herb_crop.webp",
+   "w": 445,
+   "h": 426,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 445,
+      "h": 426,
+      "px": 223,
+      "py": 426
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 73,
+   "hueShare": 0.693,
+   "colors": [
+    "#394717",
+    "#576826",
+    "#879837",
+    "#976738",
+    "#a8b647"
+   ],
+   "roles": [
+    "block",
+    "plant",
+    "crop",
+    "herbs",
+    "medicine",
+    "flowers"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_blocks_crops#0",
+    "batch": "fb_blocks"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:32:47.884Z"
+}

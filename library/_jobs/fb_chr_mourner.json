@@ -1,0 +1,119 @@
+{
+ "job": "fb_chr_mourner",
+ "group": "fb_folk_haunted",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_mourner",
+   "kind": "character",
+   "name": "Mourner",
+   "tags": [
+    "mourner",
+    "npc",
+    "adult",
+    "woman",
+    "haunted",
+    "pedestrian",
+    "graveyard",
+    "church",
+    "spooky",
+    "black",
+    "long",
+    "mourning",
+    "dress",
+    "character"
+   ],
+   "desc": "NPC and passer-by of a haunted open world: an adult woman in a long black mourning dress and a veiled hat holding a bouquet of dried flowers.",
+   "biomes": [
+    "haunted",
+    "swamp",
+    "crypt"
+   ],
+   "file": "character/chr_fb_mourner.webp",
+   "w": 1017,
+   "h": 323,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 3,
+      "w": 126,
+      "h": 320,
+      "px": 60,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 128,
+      "y": 5,
+      "w": 187,
+      "h": 318,
+      "px": 87,
+      "py": 318
+     },
+     {
+      "x": 317,
+      "y": 5,
+      "w": 186,
+      "h": 318,
+      "px": 92,
+      "py": 318
+     }
+    ],
+    "cast": [
+     {
+      "x": 505,
+      "y": 0,
+      "w": 165,
+      "h": 323,
+      "px": 70,
+      "py": 323
+     },
+     {
+      "x": 672,
+      "y": 0,
+      "w": 155,
+      "h": 323,
+      "px": 79,
+      "py": 323
+     }
+    ],
+    "hurt": [
+     {
+      "x": 829,
+      "y": 2,
+      "w": 188,
+      "h": 321,
+      "px": 95,
+      "py": 321
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 17,
+   "hueShare": 0.834,
+   "colors": [
+    "#473a35",
+    "#281c19",
+    "#e7b58a",
+    "#796b64",
+    "#875838"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "haunted"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_mourner#0",
+    "batch": "fb_folk_haunted"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:15:15.655Z"
+}

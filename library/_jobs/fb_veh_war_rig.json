@@ -1,0 +1,119 @@
+{
+ "job": "fb_veh_war_rig",
+ "group": "fb_vehicles",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_fb_war_rig",
+   "kind": "vehicle",
+   "name": "War Rig",
+   "tags": [
+    "war",
+    "rig",
+    "vehicle",
+    "heavy",
+    "wasteland",
+    "armoured",
+    "truck",
+    "raider",
+    "rusty",
+    "welded",
+    "directional"
+   ],
+   "desc": "Vehicle: heavy armoured wasteland truck with rusty welded plates, a spiked front ram, barred windows and huge tyres. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_war_rig.webp",
+   "w": 1843,
+   "h": 312,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 210,
+      "h": 312,
+      "px": 105,
+      "py": 312
+     },
+     {
+      "x": 212,
+      "y": 0,
+      "w": 309,
+      "h": 312,
+      "px": 155,
+      "py": 312
+     },
+     {
+      "x": 523,
+      "y": 57,
+      "w": 378,
+      "h": 255,
+      "px": 189,
+      "py": 255
+     },
+     {
+      "x": 903,
+      "y": 31,
+      "w": 320,
+      "h": 281,
+      "px": 160,
+      "py": 281
+     },
+     {
+      "x": 1225,
+      "y": 38,
+      "w": 232,
+      "h": 274,
+      "px": 116,
+      "py": 274
+     }
+    ],
+    "top": [
+     {
+      "x": 1459,
+      "y": 82,
+      "w": 384,
+      "h": 230,
+      "px": 192,
+      "py": 115
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 210,
+      "h": 312,
+      "px": 105,
+      "py": 312
+     }
+    ]
+   },
+   "tiles": 2.8,
+   "facing": "none",
+   "hue": 22,
+   "hueShare": 0.904,
+   "colors": [
+    "#483429",
+    "#775847",
+    "#261c17",
+    "#977759",
+    "#e8c9a7"
+   ],
+   "roles": [
+    "heavy",
+    "vehicle",
+    "wasteland",
+    "raider"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_war_rig#1",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-14T07:23:59.128Z"
+}

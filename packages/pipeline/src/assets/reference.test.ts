@@ -2,7 +2,7 @@
  * Proven art and reused sprites from a reference pack (assets/reference.ts), against a small
  * hand-made manifest and, for "no pack changes nothing", the real library and the asset stage.
  */
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14,7 +14,7 @@ import { Deadline } from "../util/clock";
 import { FakeModels, VirtualClock, fakeHost } from "../testing/fake";
 import { samplePack, spriteAsset } from "../reference/fixture";
 import type { SlotNeed } from "./slots";
-import { ART_LOOK_MIN, ReferenceUse, lookOverlap, type PickLike } from "./reference";
+import { ART_LOOK_MIN, ReferenceUse, SPRITE_COPY_MAX_BYTES, fetchSprite, lookOverlap, type PickLike } from "./reference";
 import { AssetJob } from "./resolve";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../..");
@@ -164,22 +164,49 @@ async function resolve(game: GameSpec, references: ReferencePack | null | undefi
   return { ...out, images: models.images, imagesUsed: assets.imagesUsed, counts: assets.reference.counts(out.resolved) };
 }
 
+/** PNG bytes as a source game's CDN would serve them. */
+const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3, 4]);
+const served = (over: { type?: string | null; status?: number; bytes?: Uint8Array; length?: number } = {}) =>
+  vi.fn(async (url: string | URL | Request) => {
+    if (!String(url).startsWith("https://cdn.example/games/g1/")) throw new Error("offline");
+    const headers = new Headers();
+    if (over.type !== null) headers.set("content-type", over.type ?? "image/png");
+    if (over.length) headers.set("content-length", String(over.length));
+    return new Response((over.bytes ?? PNG) as BodyInit, { status: over.status ?? 200, headers });
+  });
+
 describe("sprite reuse", () => {
   const empty: AssetManifest = { version: 1, style: "", generatedAt: "", assets: [] };
   const hero = { ...side, player: { ...side.player, look: { tags: "brave fox knight with a red scarf" } } };
+  afterEach(() => void vi.unstubAllGlobals());
 
-  it("fills the slot from the close game's sprite: no image call, the budget goes to the next slot", async () => {
+  it("fills the slot with a copy of the close game's sprite: no image call, the budget goes to the next slot", async () => {
     const plain = await resolve(hero, null, { manifest: empty, maxImages: 1 });
     expect(plain.images).toEqual(["sprite:player"]);
+    const fetch = served();
+    vi.stubGlobal("fetch", fetch);
     const reused = await resolve(hero, samplePack(), { manifest: empty, maxImages: 1 });
+    expect(fetch).toHaveBeenCalledWith("https://cdn.example/games/g1/player.png", expect.anything());
     expect(reused.images).not.toContain("sprite:player");
     expect(reused.images).toHaveLength(1);
     const slot = reused.resolved.slots.player!;
-    expect(slot).toEqual({ asset: "ref:g1:0", url: "https://cdn.example/games/g1/player.png" });
+    // The bytes were stored under THIS game ("g"), never pointed at the source game's URL.
+    expect(slot).toEqual({ asset: "ref:g1:0", url: "https://cdn.example/games/g/player.png" });
     expect(reused.resolved.slots["portrait:player"]).toEqual(slot);
     expect(reused.resolved.assets["ref:g1:0"]).toMatchObject({ id: "ref:g1:0", file: slot.url });
     expect(reused.spec.player.look.asset).toBe("ref:g1:0");
     expect(reused.counts).toMatchObject({ sprites: 1, games: ["g1"] });
+  });
+
+  it("is not reused when its bytes cannot be copied: the slot gets a new image instead", async () => {
+    for (const fetch of [served({ status: 404 }), served({ type: "text/html" }), vi.fn(async () => Promise.reject(new Error("offline")))]) {
+      vi.stubGlobal("fetch", fetch);
+      const r = await resolve(hero, samplePack(), { manifest: empty, maxImages: 1 });
+      expect(fetch).toHaveBeenCalled();
+      expect(r.images).toEqual(["sprite:player"]);
+      expect(r.resolved.slots.player!.asset).toBe("gen:player");
+      expect(r.counts.sprites).toBe(0);
+    }
   });
 
   it("is not used when the look only half matches (sprites need a closer match than library art)", async () => {
@@ -205,4 +232,23 @@ describe("no pack leaves the asset stage unchanged", () => {
       expect(absent.counts).toEqual({ art: 0, sprites: 0, world: 0, games: [] });
     });
   }
+});
+
+describe("copying a sprite's bytes", () => {
+  const url = "https://cdn.example/games/g1/player.png";
+  it("keeps the reply's content type, or falls back by extension", async () => {
+    expect(await fetchSprite(url, served())).toMatchObject({ type: "image/png", ext: "png", bytes: PNG });
+    expect(await fetchSprite(url, served({ type: "image/webp" }))).toMatchObject({ type: "image/webp", ext: "webp" });
+    expect(await fetchSprite(url, served({ type: null }))).toMatchObject({ type: "image/png", ext: "png" });
+  });
+  it("refuses relative and file URLs without fetching, failures, non-images and large files", async () => {
+    const fetch = served();
+    for (const u of ["assets/player.png", "file:///tmp/player.png", ""]) expect(await fetchSprite(u, fetch)).toHaveProperty("reason");
+    expect(fetch).not.toHaveBeenCalled();
+    expect(await fetchSprite(url, served({ status: 500 }))).toHaveProperty("reason");
+    expect(await fetchSprite(url, served({ type: "application/json" }))).toHaveProperty("reason");
+    expect(await fetchSprite(url, served({ length: SPRITE_COPY_MAX_BYTES + 1 }))).toHaveProperty("reason");
+    expect(await fetchSprite(url, served({ type: null, bytes: new Uint8Array(SPRITE_COPY_MAX_BYTES + 1) }))).toHaveProperty("reason");
+    expect(await fetchSprite("https://cdn.example/elsewhere.png", served())).toHaveProperty("reason");
+  });
 });

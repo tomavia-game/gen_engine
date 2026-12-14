@@ -1,0 +1,120 @@
+{
+ "job": "fb_enm_chainmail_brute",
+ "group": "fb_foes_medieval",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_fb_chainmail_brute",
+   "kind": "enemy",
+   "name": "Chainmail Brute",
+   "tags": [
+    "chainmail",
+    "brute",
+    "enemy",
+    "medieval",
+    "charger",
+    "soldier",
+    "mercenary",
+    "armoured",
+    "huge",
+    "adult",
+    "heavy"
+   ],
+   "desc": "A medieval enemy, a huge adult mercenary in heavy chainmail and a bucket helmet swinging a spiked mace; suits the brute, charger archetypes.",
+   "biomes": [
+    "castle",
+    "village"
+   ],
+   "file": "enemy/enm_fb_chainmail_brute.webp",
+   "w": 1694,
+   "h": 328,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 8,
+      "w": 249,
+      "h": 320,
+      "px": 83,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 251,
+      "y": 16,
+      "w": 272,
+      "h": 312,
+      "px": 103,
+      "py": 312
+     },
+     {
+      "x": 525,
+      "y": 15,
+      "w": 278,
+      "h": 313,
+      "px": 120,
+      "py": 313
+     }
+    ],
+    "tell": [
+     {
+      "x": 805,
+      "y": 0,
+      "w": 241,
+      "h": 328,
+      "px": 125,
+      "py": 328
+     }
+    ],
+    "attack": [
+     {
+      "x": 1048,
+      "y": 42,
+      "w": 374,
+      "h": 286,
+      "px": 143,
+      "py": 286
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1424,
+      "y": 29,
+      "w": 270,
+      "h": 299,
+      "px": 98,
+      "py": 299
+     }
+    ]
+   },
+   "tiles": 1.8,
+   "facing": "right",
+   "hue": 22,
+   "hueShare": 0.918,
+   "colors": [
+    "#583a28",
+    "#392518",
+    "#795339",
+    "#a67958",
+    "#a5553c"
+   ],
+   "roles": [
+    "humanoid",
+    "soldier",
+    "mercenary",
+    "armoured",
+    "medieval",
+    "brute",
+    "charger"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enm_chainmail_brute#0",
+    "batch": "fb_foes_medieval"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:16:31.069Z"
+}

@@ -1,0 +1,119 @@
+{
+ "job": "fb_veh_tractor",
+ "group": "fb_vehicles",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_fb_tractor",
+   "kind": "vehicle",
+   "name": "Farm Tractor",
+   "tags": [
+    "farm",
+    "tractor",
+    "vehicle",
+    "heavy",
+    "rural",
+    "civilian",
+    "green",
+    "paint",
+    "huge",
+    "ridged",
+    "directional"
+   ],
+   "desc": "Vehicle: farm tractor with green paint, huge ridged rear wheels, small front wheels, an open seat under a little canopy and a tall exhaust stack. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_tractor.webp",
+   "w": 2041,
+   "h": 384,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 269,
+      "h": 384,
+      "px": 135,
+      "py": 384
+     },
+     {
+      "x": 271,
+      "y": 7,
+      "w": 356,
+      "h": 377,
+      "px": 178,
+      "py": 377
+     },
+     {
+      "x": 629,
+      "y": 42,
+      "w": 367,
+      "h": 342,
+      "px": 184,
+      "py": 342
+     },
+     {
+      "x": 998,
+      "y": 24,
+      "w": 355,
+      "h": 360,
+      "px": 178,
+      "py": 360
+     },
+     {
+      "x": 1355,
+      "y": 18,
+      "w": 302,
+      "h": 366,
+      "px": 151,
+      "py": 366
+     }
+    ],
+    "top": [
+     {
+      "x": 1659,
+      "y": 98,
+      "w": 382,
+      "h": 286,
+      "px": 191,
+      "py": 143
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 269,
+      "h": 384,
+      "px": 135,
+      "py": 384
+     }
+    ]
+   },
+   "tiles": 2.8,
+   "facing": "none",
+   "hue": 29,
+   "hueShare": 0.566,
+   "colors": [
+    "#574639",
+    "#372b24",
+    "#889449",
+    "#697536",
+    "#1b130b"
+   ],
+   "roles": [
+    "heavy",
+    "vehicle",
+    "rural",
+    "civilian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_tractor#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-14T07:21:23.846Z"
+}

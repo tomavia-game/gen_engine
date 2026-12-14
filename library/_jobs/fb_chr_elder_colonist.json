@@ -1,0 +1,120 @@
+{
+ "job": "fb_chr_elder_colonist",
+ "group": "fb_folk_scifi",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_elder_colonist",
+   "kind": "character",
+   "name": "Elder Colonist",
+   "tags": [
+    "elder",
+    "colonist",
+    "npc",
+    "adult",
+    "woman",
+    "scifi",
+    "pedestrian",
+    "colony",
+    "future",
+    "silver",
+    "copper",
+    "elderly",
+    "hair",
+    "bun",
+    "character"
+   ],
+   "desc": "NPC and passer-by of a scifi open world: an elderly woman colonist with silver hair in a bun, a long cream coat with copper buttons and a walking cane with a small light.",
+   "biomes": [
+    "space_station",
+    "lab",
+    "alien"
+   ],
+   "file": "character/chr_fb_elder_colonist.webp",
+   "w": 1106,
+   "h": 332,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 12,
+      "w": 154,
+      "h": 320,
+      "px": 68,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 156,
+      "y": 17,
+      "w": 205,
+      "h": 315,
+      "px": 105,
+      "py": 315
+     },
+     {
+      "x": 363,
+      "y": 13,
+      "w": 193,
+      "h": 319,
+      "px": 95,
+      "py": 319
+     }
+    ],
+    "cast": [
+     {
+      "x": 558,
+      "y": 3,
+      "w": 178,
+      "h": 329,
+      "px": 62,
+      "py": 329
+     },
+     {
+      "x": 738,
+      "y": 0,
+      "w": 164,
+      "h": 332,
+      "px": 62,
+      "py": 332
+     }
+    ],
+    "hurt": [
+     {
+      "x": 904,
+      "y": 5,
+      "w": 202,
+      "h": 327,
+      "px": 83,
+      "py": 327
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.99,
+   "colors": [
+    "#dcb488",
+    "#583725",
+    "#b68a68",
+    "#765839",
+    "#e59969"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "scifi"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_elder_colonist#0",
+    "batch": "fb_folk_scifi"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:47:01.802Z"
+}

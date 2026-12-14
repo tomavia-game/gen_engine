@@ -1,0 +1,142 @@
+{
+ "job": "fb_poi_modern_8",
+ "group": "fb_poi_modern",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_market_stall_row",
+   "kind": "prop",
+   "name": "Market Stall Row",
+   "tags": [
+    "market",
+    "stall",
+    "row",
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "shop",
+    "covered",
+    "stalls",
+    "coloured"
+   ],
+   "desc": "A row of three covered market stalls with coloured canvas tops and crates of produce.",
+   "biomes": [
+    "city",
+    "harbor"
+   ],
+   "file": "prop/prop_poi_market_stall_row.webp",
+   "w": 512,
+   "h": 344,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 344,
+      "px": 256,
+      "py": 344
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.809,
+   "colors": [
+    "#381906",
+    "#f8d499",
+    "#683715",
+    "#b66b28",
+    "#e76a44"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "shop",
+    "market"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_modern_8#0",
+    "batch": "fb_poi_modern"
+   }
+  },
+  {
+   "id": "prop_poi_taxi_rank",
+   "kind": "prop",
+   "name": "Taxi Rank",
+   "tags": [
+    "taxi",
+    "rank",
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "job",
+    "yellow",
+    "covered",
+    "stand",
+    "shelter",
+    "bench"
+   ],
+   "desc": "A covered taxi stand shelter with a bench and a yellow striped kerb bay.",
+   "biomes": [
+    "downtown",
+    "city"
+   ],
+   "file": "prop/prop_poi_taxi_rank.webp",
+   "w": 512,
+   "h": 379,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 379,
+      "px": 256,
+      "py": 379
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.76,
+   "colors": [
+    "#b76927",
+    "#869a79",
+    "#381a07",
+    "#874719",
+    "#d58738"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "job",
+    "taxi"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_modern_8#0",
+    "batch": "fb_poi_modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:02:51.096Z"
+}

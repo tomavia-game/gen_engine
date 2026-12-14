@@ -152,9 +152,68 @@ describe("POST /api/games/:id/controls", () => {
     // v1 stays as it was.
     expect("controls" in (await bundleOf(handler, pub.game.specUrl)).spec).toBe(false);
 
+    // The same controls again: no new version.
+    const same = (await body<{ game: GameRecord }>(await save(handler, game.id, { editToken: token, controls }))).game;
+    expect(same.version).toBe(2);
+    expect(same.specUrl).toBe(g2.specUrl);
+
     const g3 = (await body<{ game: GameRecord }>(await save(handler, game.id, { editToken: token, controls: {} }))).game;
     expect(g3.version).toBe(3);
     expect(await bundleOf(handler, g3.specUrl)).toEqual(v1);
+  });
+
+  it("publishes nothing when the game has no controls and none are sent, and waits for a running revision", async () => {
+    const { handler, deps } = makeTestServer({ SHOTS_WAIT_MS: "30" });
+    const storage = deps.storage;
+    const { game, token } = await makeGame(handler, { answers: { view: "side" } });
+    const none = (await body<{ game: GameRecord }>(await save(handler, game.id, { editToken: token, controls: {} }))).game;
+    expect(none.version).toBe(game.version);
+    // Defaults spelled out are no change either.
+    const spelled = (await body<{ game: GameRecord }>(await save(handler, game.id, { editToken: token, controls: { keyboard: { jump: ["Space"] } } }))).game;
+    expect(spelled.version).toBe(game.version);
+
+    const stored = (await storage.getGame(game.id))!;
+    await storage.putGame({ ...stored, revisingJobId: "job-being-revised" });
+    const busy = await save(handler, game.id, { editToken: token, controls: { keyboard: { jump: ["KeyZ"] } } });
+    expect(busy.status).toBe(409);
+    expect((await body<{ error: string }>(busy)).error).toMatch(/being revised/);
+    expect((await storage.getGame(game.id))!.version).toBe(game.version);
+  });
+
+  it("an old private draft stays private, and a save that started from an older version is refused", async () => {
+    const { handler, deps } = makeTestServer({ SHOTS_WAIT_MS: "30" });
+    const { game, token } = await makeGame(handler, { answers: { view: "side" } });
+    const stored = (await deps.storage.getGame(game.id))!;
+    // A game made before automatic publishing: version 0, not listed.
+    await deps.storage.putGame({ ...stored, published: false, version: 0 });
+    const res = await save(handler, game.id, { editToken: token, controls: { keyboard: { jump: ["KeyZ"] } } });
+    expect(res.status).toBe(200);
+    const g = (await body<{ game: GameRecord }>(res)).game;
+    expect(g).toMatchObject({ published: false, version: 0 });
+    expect((await bundleOf(handler, g.specUrl)).spec.controls).toEqual({ keyboard: { jump: ["KeyZ"] } });
+
+    // Two writers: the record moved on after this save read it.
+    const now = (await deps.storage.getGame(game.id))!;
+    const { saveGameControls } = await import("./save");
+    await deps.storage.putGame({ ...now, version: 3 });
+    await expect(saveGameControls(deps, now, { keyboard: { jump: ["KeyX"] } })).rejects.toMatchObject({ status: 409, message: expect.stringMatching(/changed while you were saving/) });
+    expect((await deps.storage.getGame(game.id))!.version).toBe(3);
+  });
+
+  it("stops at the daily cap with a plain message, and unchanged saves do not count", async () => {
+    const { handler, deps } = makeTestServer({ SHOTS_WAIT_MS: "30" });
+    const { game, token } = await makeGame(handler, { answers: { view: "side" } });
+    const { CONTROLS_SAVES_PER_DAY } = await import("./save");
+    const keys = ["KeyZ", "KeyX"];
+    for (let i = 0; i < CONTROLS_SAVES_PER_DAY; i++) {
+      expect((await save(handler, game.id, { editToken: token, controls: { keyboard: { jump: [keys[i % 2]!] } } })).status).toBe(200);
+      // The same again changes nothing and is not counted.
+      expect((await save(handler, game.id, { editToken: token, controls: { keyboard: { jump: [keys[i % 2]!] } } })).status).toBe(200);
+    }
+    const over = await save(handler, game.id, { editToken: token, controls: { keyboard: { jump: ["KeyC"] } } });
+    expect(over.status).toBe(429);
+    expect((await body<{ error: string }>(over)).error).toMatch(/again tomorrow/);
+    expect((await deps.storage.getGame(game.id))!.version).toBe(game.version + CONTROLS_SAVES_PER_DAY);
   });
 
   it("parseControls returns the sparse set or undefined", () => {

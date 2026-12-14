@@ -1,0 +1,106 @@
+{
+ "job": "fb_bos_scrap_queen",
+ "group": "fb_bosses_open",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_fb_scrap_queen",
+   "kind": "boss",
+   "name": "Scrap Queen",
+   "tags": [
+    "scrap",
+    "queen",
+    "boss",
+    "wasteland",
+    "woman",
+    "raider",
+    "aimed burst",
+    "bomb lob",
+    "summon",
+    "tall",
+    "adult"
+   ],
+   "desc": "A wasteland boss, a tall adult woman raider queen in a horned scrap-metal helmet and a long coat of riveted rusty plates holding a harpoon launcher; suits aimed_burst, bomb_lob, summon attack patterns.",
+   "biomes": [
+    "desert",
+    "ruins",
+    "volcano",
+    "factory"
+   ],
+   "file": "boss/bos_fb_scrap_queen.webp",
+   "w": 1712,
+   "h": 977,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 447,
+      "h": 494,
+      "px": 166,
+      "py": 494
+     }
+    ],
+    "tell": [
+     {
+      "x": 449,
+      "y": 15,
+      "w": 525,
+      "h": 479,
+      "px": 281,
+      "py": 479
+     }
+    ],
+    "attack": [
+     {
+      "x": 976,
+      "y": 25,
+      "w": 736,
+      "h": 469,
+      "px": 274,
+      "py": 469
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 496,
+      "w": 537,
+      "h": 481,
+      "px": 275,
+      "py": 481
+     }
+    ]
+   },
+   "tiles": 3.2,
+   "facing": "right",
+   "hue": 20,
+   "hueShare": 0.977,
+   "colors": [
+    "#583728",
+    "#361c14",
+    "#87563a",
+    "#87391a",
+    "#b86639"
+   ],
+   "roles": [
+    "boss",
+    "humanoid",
+    "raider",
+    "queen",
+    "scrap",
+    "wasteland",
+    "aimed_burst",
+    "bomb_lob",
+    "summon"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_bos_scrap_queen#0",
+    "batch": "fb_bosses_open"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:19:35.809Z"
+}

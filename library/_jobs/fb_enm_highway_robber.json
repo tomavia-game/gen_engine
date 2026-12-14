@@ -1,0 +1,122 @@
+{
+ "job": "fb_enm_highway_robber",
+ "group": "fb_foes_medieval",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_fb_highway_robber",
+   "kind": "enemy",
+   "name": "Highway Robber",
+   "tags": [
+    "highway",
+    "robber",
+    "enemy",
+    "medieval",
+    "chaser",
+    "charger",
+    "bandit",
+    "outlaw",
+    "criminal",
+    "green",
+    "brown",
+    "dark",
+    "adult"
+   ],
+   "desc": "A medieval enemy, an adult highway robber in a dark green hood and a brown leather jerkin swinging a short wooden club; suits the chaser, charger archetypes.",
+   "biomes": [
+    "castle",
+    "village"
+   ],
+   "file": "enemy/enm_fb_highway_robber.webp",
+   "w": 1341,
+   "h": 313,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 9,
+      "w": 149,
+      "h": 304,
+      "px": 84,
+      "py": 304
+     }
+    ],
+    "walk": [
+     {
+      "x": 151,
+      "y": 13,
+      "w": 179,
+      "h": 300,
+      "px": 95,
+      "py": 300
+     },
+     {
+      "x": 332,
+      "y": 17,
+      "w": 190,
+      "h": 296,
+      "px": 104,
+      "py": 296
+     }
+    ],
+    "tell": [
+     {
+      "x": 524,
+      "y": 0,
+      "w": 246,
+      "h": 313,
+      "px": 107,
+      "py": 313
+     }
+    ],
+    "attack": [
+     {
+      "x": 772,
+      "y": 34,
+      "w": 328,
+      "h": 279,
+      "px": 110,
+      "py": 279
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1102,
+      "y": 26,
+      "w": 239,
+      "h": 287,
+      "px": 136,
+      "py": 287
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 28,
+   "hueShare": 0.727,
+   "colors": [
+    "#785637",
+    "#573b25",
+    "#27180d",
+    "#e5b587",
+    "#d69868"
+   ],
+   "roles": [
+    "humanoid",
+    "bandit",
+    "outlaw",
+    "criminal",
+    "medieval",
+    "chaser",
+    "charger"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enm_highway_robber#0",
+    "batch": "fb_foes_medieval"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:47:01.837Z"
+}

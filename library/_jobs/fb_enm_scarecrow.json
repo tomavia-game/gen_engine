@@ -1,0 +1,122 @@
+{
+ "job": "fb_enm_scarecrow",
+ "group": "fb_foes_haunted",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_fb_scarecrow",
+   "kind": "enemy",
+   "name": "Scarecrow",
+   "tags": [
+    "scarecrow",
+    "enemy",
+    "haunted",
+    "chaser",
+    "ambusher",
+    "construct",
+    "straw",
+    "farm",
+    "tall",
+    "ragged",
+    "burlap",
+    "sack"
+   ],
+   "desc": "A haunted enemy, a tall ragged scarecrow with a burlap sack face with stitched eyes, a straw-stuffed coat and a rusty sickle; suits the chaser, ambusher archetypes.",
+   "biomes": [
+    "haunted",
+    "swamp",
+    "crypt"
+   ],
+   "file": "enemy/enm_fb_scarecrow.webp",
+   "w": 1304,
+   "h": 309,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 5,
+      "w": 159,
+      "h": 304,
+      "px": 56,
+      "py": 304
+     }
+    ],
+    "walk": [
+     {
+      "x": 161,
+      "y": 7,
+      "w": 177,
+      "h": 302,
+      "px": 80,
+      "py": 302
+     },
+     {
+      "x": 340,
+      "y": 13,
+      "w": 196,
+      "h": 296,
+      "px": 93,
+      "py": 296
+     }
+    ],
+    "tell": [
+     {
+      "x": 538,
+      "y": 0,
+      "w": 229,
+      "h": 309,
+      "px": 83,
+      "py": 309
+     }
+    ],
+    "attack": [
+     {
+      "x": 769,
+      "y": 25,
+      "w": 315,
+      "h": 284,
+      "px": 110,
+      "py": 284
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1086,
+      "y": 9,
+      "w": 218,
+      "h": 300,
+      "px": 141,
+      "py": 300
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 32,
+   "hueShare": 0.999,
+   "colors": [
+    "#674728",
+    "#472b17",
+    "#876838",
+    "#d8b578",
+    "#b88747"
+   ],
+   "roles": [
+    "construct",
+    "humanoid",
+    "straw",
+    "farm",
+    "haunted",
+    "chaser",
+    "ambusher"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enm_scarecrow#0",
+    "batch": "fb_foes_haunted"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:18:07.619Z"
+}

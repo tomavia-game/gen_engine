@@ -1,0 +1,120 @@
+{
+ "job": "fb_chr_herbalist",
+ "group": "fb_folk_haunted",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_herbalist",
+   "kind": "character",
+   "name": "Herbalist",
+   "tags": [
+    "herbalist",
+    "npc",
+    "adult",
+    "woman",
+    "haunted",
+    "pedestrian",
+    "herbs",
+    "village",
+    "spooky",
+    "green",
+    "older",
+    "hooded",
+    "moss",
+    "character"
+   ],
+   "desc": "NPC and passer-by of a haunted open world: an older woman herbalist with a hooded moss-green shawl, a basket of dried herbs and a string of garlic.",
+   "biomes": [
+    "haunted",
+    "swamp",
+    "crypt"
+   ],
+   "file": "character/chr_fb_herbalist.webp",
+   "w": 1115,
+   "h": 325,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 5,
+      "w": 145,
+      "h": 320,
+      "px": 82,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 147,
+      "y": 12,
+      "w": 197,
+      "h": 313,
+      "px": 98,
+      "py": 313
+     },
+     {
+      "x": 346,
+      "y": 12,
+      "w": 199,
+      "h": 313,
+      "px": 101,
+      "py": 313
+     }
+    ],
+    "cast": [
+     {
+      "x": 547,
+      "y": 4,
+      "w": 193,
+      "h": 321,
+      "px": 82,
+      "py": 321
+     },
+     {
+      "x": 742,
+      "y": 0,
+      "w": 180,
+      "h": 325,
+      "px": 84,
+      "py": 325
+     }
+    ],
+    "hurt": [
+     {
+      "x": 924,
+      "y": 4,
+      "w": 191,
+      "h": 321,
+      "px": 92,
+      "py": 321
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.956,
+   "colors": [
+    "#97492a",
+    "#68371a",
+    "#c49769",
+    "#897535",
+    "#e5ab76"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "haunted",
+    "merchant"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_herbalist#0",
+    "batch": "fb_folk_haunted"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:15:02.973Z"
+}

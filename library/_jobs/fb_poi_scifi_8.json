@@ -1,0 +1,147 @@
+{
+ "job": "fb_poi_scifi_8",
+ "group": "fb_poi_scifi",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_mission_terminal",
+   "kind": "prop",
+   "name": "Mission Terminal",
+   "tags": [
+    "mission",
+    "terminal",
+    "poi",
+    "structure",
+    "building",
+    "scifi",
+    "job",
+    "glowing",
+    "kiosk",
+    "screen",
+    "showing"
+   ],
+   "desc": "A terminal kiosk with a glowing screen showing only map shapes.",
+   "biomes": [
+    "space_station",
+    "lab",
+    "alien"
+   ],
+   "file": "prop/prop_poi_mission_terminal.webp",
+   "w": 378,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 378,
+      "h": 512,
+      "px": 189,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 3,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.675,
+   "colors": [
+    "#786857",
+    "#f5d5a9",
+    "#f39857",
+    "#d5a97a",
+    "#4a4439"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#9fd8ff"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "scifi",
+    "job",
+    "terminal"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_scifi_8#0",
+    "batch": "fb_poi_scifi"
+   }
+  },
+  {
+   "id": "prop_poi_survey_camp",
+   "kind": "prop",
+   "name": "Survey Camp",
+   "tags": [
+    "survey",
+    "camp",
+    "poi",
+    "structure",
+    "building",
+    "scifi",
+    "inflatable",
+    "tent",
+    "parked",
+    "drone"
+   ],
+   "desc": "An inflatable survey tent with a parked drone and a lamp mast.",
+   "biomes": [
+    "alien"
+   ],
+   "file": "prop/alien/prop_poi_survey_camp.webp",
+   "w": 512,
+   "h": 479,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 479,
+      "px": 256,
+      "py": 479
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.842,
+   "colors": [
+    "#e6b888",
+    "#897768",
+    "#e98637",
+    "#f6d4a8",
+    "#4a4439"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#9fd8ff"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "scifi",
+    "camp"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_scifi_8#0",
+    "batch": "fb_poi_scifi"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:07:13.444Z"
+}

@@ -1,0 +1,113 @@
+{
+ "job": "fb_boss_frost_giant",
+ "group": "fb_bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_frost_giant",
+   "kind": "boss",
+   "name": "Frost Giant",
+   "tags": [
+    "frost",
+    "giant",
+    "guardian",
+    "golem",
+    "frozen",
+    "boss",
+    "ice",
+    "construct",
+    "humanoid",
+    "blue",
+    "white",
+    "glowing",
+    "towering",
+    "armour",
+    "slam"
+   ],
+   "desc": "A ice boss, a towering ice giant in armour of frozen blue plates, glowing white eyes and huge frozen hammer fists; suits slam, sweep_melee, charge attack patterns.",
+   "biomes": [
+    "snow",
+    "mountain",
+    "cave",
+    "crystal_cave",
+    "dungeon"
+   ],
+   "file": "boss/bos_frost_giant.webp",
+   "w": 1852,
+   "h": 967,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 2,
+      "w": 548,
+      "h": 482,
+      "px": 297,
+      "py": 482
+     }
+    ],
+    "tell": [
+     {
+      "x": 550,
+      "y": 0,
+      "w": 571,
+      "h": 484,
+      "px": 324,
+      "py": 484
+     }
+    ],
+    "attack": [
+     {
+      "x": 1123,
+      "y": 21,
+      "w": 729,
+      "h": 463,
+      "px": 308,
+      "py": 463
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 486,
+      "w": 598,
+      "h": 481,
+      "px": 355,
+      "py": 481
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 212,
+   "hueShare": 0.502,
+   "colors": [
+    "#495976",
+    "#6887a8",
+    "#87a9c6",
+    "#382927",
+    "#e5d7c9"
+   ],
+   "light": {
+    "r": 2,
+    "color": "#a0d8ff"
+   },
+   "roles": [
+    "boss",
+    "construct",
+    "humanoid",
+    "giant",
+    "slam",
+    "sweep_melee",
+    "charge"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_boss_frost_giant#0",
+    "batch": "fb_bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:25:54.733Z"
+}

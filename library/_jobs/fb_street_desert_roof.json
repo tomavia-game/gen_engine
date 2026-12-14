@@ -1,0 +1,65 @@
+{
+ "job": "fb_street_desert_roof",
+ "group": "fb_street",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_fb_desert_roof",
+   "kind": "texture",
+   "name": "Desert Roof",
+   "tags": [
+    "desert",
+    "roof",
+    "texture",
+    "seamless",
+    "street",
+    "sun",
+    "bleached",
+    "wooden",
+    "top view"
+   ],
+   "desc": "Seamless roof texture for desert: sun-bleached wooden roof shingles in uneven rows.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "texture/desert/tex_fb_desert_roof.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 32,
+   "hueShare": 1,
+   "colors": [
+    "#d8b488",
+    "#b89977",
+    "#977859",
+    "#745d46",
+    "#ecd2a9"
+   ],
+   "roles": [
+    "roof",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_street_desert_roof#0",
+    "batch": "fb_street"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-14T07:08:48.626Z"
+}

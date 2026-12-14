@@ -25,11 +25,15 @@ export const BACKUP_SUFFIX = ":backup";
 export const SAVED_TOAST = "Saved";
 
 /**
- * A stable hash of the spec JSON: two FNV-1a 32-bit lanes with different seeds,
+ * A stable hash of the spec JSON (without `controls`): two FNV-1a 32-bit lanes with different seeds,
  * as 16 hex characters. Not cryptographic; it only has to tell games apart.
  */
 export function specHash(spec: GameSpec): string {
-  const s = JSON.stringify(spec);
+  // Controls are left out: the simulation never reads them, so a version of a game that
+  // differs only in its bindings is the same game to a save. A spec without controls
+  // hashes exactly as it always did.
+  const { controls: _controls, ...game } = spec;
+  const s = JSON.stringify(game);
   let a = 0x811c9dc5, b = 0x01000193 ^ 0x5bd1e995;
   for (let i = 0; i < s.length; i++) {
     const c = s.charCodeAt(i);

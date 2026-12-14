@@ -1,0 +1,143 @@
+{
+ "job": "fb_poi_wasteland_2",
+ "group": "fb_poi_wasteland",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_fuel_depot",
+   "kind": "prop",
+   "name": "Fuel Depot",
+   "tags": [
+    "fuel",
+    "depot",
+    "poi",
+    "structure",
+    "building",
+    "wasteland",
+    "garage",
+    "rusty",
+    "tanks",
+    "hand",
+    "pump"
+   ],
+   "desc": "Rusty fuel tanks with a hand pump and stacked barrels.",
+   "biomes": [
+    "desert",
+    "ruins",
+    "factory"
+   ],
+   "file": "prop/prop_poi_fuel_depot.webp",
+   "w": 462,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 462,
+      "h": 512,
+      "px": 231,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.938,
+   "colors": [
+    "#371a0a",
+    "#673927",
+    "#b85636",
+    "#e9b777",
+    "#d97646"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "wasteland",
+    "garage",
+    "fuel"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_wasteland_2#0",
+    "batch": "fb_poi_wasteland"
+   }
+  },
+  {
+   "id": "prop_poi_scrap_trader",
+   "kind": "prop",
+   "name": "Scrap Trader",
+   "tags": [
+    "scrap",
+    "trader",
+    "poi",
+    "structure",
+    "building",
+    "wasteland",
+    "shop",
+    "stall",
+    "built",
+    "shipping",
+    "container",
+    "goods"
+   ],
+   "desc": "A stall built from a shipping container with goods hung on chains.",
+   "biomes": [
+    "desert",
+    "ruins"
+   ],
+   "file": "prop/prop_poi_scrap_trader.webp",
+   "w": 485,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 485,
+      "h": 512,
+      "px": 243,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.673,
+   "colors": [
+    "#382818",
+    "#3a4647",
+    "#e8b679",
+    "#667a75",
+    "#774a28"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "wasteland",
+    "shop",
+    "trader"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_wasteland_2#0",
+    "batch": "fb_poi_wasteland"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:07:21.398Z"
+}
