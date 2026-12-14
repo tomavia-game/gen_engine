@@ -180,6 +180,26 @@ describe("POST /api/games/:id/controls", () => {
     expect((await storage.getGame(game.id))!.version).toBe(game.version);
   });
 
+  it("an old private draft stays private, and a save that started from an older version is refused", async () => {
+    const { handler, deps } = makeTestServer({ SHOTS_WAIT_MS: "30" });
+    const { game, token } = await makeGame(handler, { answers: { view: "side" } });
+    const stored = (await deps.storage.getGame(game.id))!;
+    // A game made before automatic publishing: version 0, not listed.
+    await deps.storage.putGame({ ...stored, published: false, version: 0 });
+    const res = await save(handler, game.id, { editToken: token, controls: { keyboard: { jump: ["KeyZ"] } } });
+    expect(res.status).toBe(200);
+    const g = (await body<{ game: GameRecord }>(res)).game;
+    expect(g).toMatchObject({ published: false, version: 0 });
+    expect((await bundleOf(handler, g.specUrl)).spec.controls).toEqual({ keyboard: { jump: ["KeyZ"] } });
+
+    // Two writers: the record moved on after this save read it.
+    const now = (await deps.storage.getGame(game.id))!;
+    const { saveGameControls } = await import("./save");
+    await deps.storage.putGame({ ...now, version: 3 });
+    await expect(saveGameControls(deps, now, { keyboard: { jump: ["KeyX"] } })).rejects.toMatchObject({ status: 409 });
+    expect((await deps.storage.getGame(game.id))!.version).toBe(3);
+  });
+
   it("parseControls returns the sparse set or undefined", () => {
     expect(parseControls(undefined, "side")).toBeUndefined();
     expect(parseControls({}, "side")).toBeUndefined();
