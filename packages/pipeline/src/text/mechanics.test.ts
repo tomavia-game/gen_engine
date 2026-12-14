@@ -5,12 +5,12 @@
  * study branch) each fail at least one detector before and none after.
  */
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { parseSpec, type GameSpec } from "@gen/spec";
 import { FIXTURES, OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { mechanicPromiseHits } from "@gen/verify";
 import { refreshText } from "./stale";
-import { shippedWorld } from "./mechanics";
+import { MECHANIC_REPAIR, shippedWorld } from "./mechanics";
 
 const study = (slug: string): GameSpec => parseSpec(JSON.parse(readFileSync(new URL(`../testing/study/${slug}.spec.json`, import.meta.url), "utf8")));
 const hits = (s: GameSpec) => mechanicPromiseHits(s, shippedWorld(s));
@@ -24,6 +24,21 @@ function pass(slug: string) {
 }
 
 describe("the text pass keeps mechanic promises (#50)", () => {
+  // The repair is off in the pipeline until its precision is measured; these tests exercise it switched on.
+  beforeAll(() => { MECHANIC_REPAIR.on = true; });
+  afterAll(() => { MECHANIC_REPAIR.on = false; });
+
+  it("is off by default: the shipped text is left alone and the hits stay warnings", () => {
+    MECHANIC_REPAIR.on = false;
+    try {
+      const { before, after } = pass("cannery-row");
+      expect(before.length).toBeGreaterThan(0);
+      expect(after.length).toBe(before.length);
+    } finally {
+      MECHANIC_REPAIR.on = true;
+    }
+  });
+
   it.each(["ringside-couriers", "cannery-row", "sky-shepherd", "hotel-heron", "drowned-archive", "pumpkin-watch"])("%s: detectors hit before, none after", (slug) => {
     const { before, after, res } = pass(slug);
     expect(before.length).toBeGreaterThan(0);

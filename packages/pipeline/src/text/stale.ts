@@ -15,7 +15,7 @@ import { abilityPhrase, goneNames, hasSource, namesPhrase, obtainableAbilities, 
 import { clip } from "../util/text";
 import { getText, limits, setText } from "./keys";
 import { finalText, questSummary } from "./final";
-import { keepMechanicPromises, mechanicLeft, shippedWorld } from "./mechanics";
+import { keepMechanicPromises, MECHANIC_REPAIR, mechanicLeft, shippedWorld } from "./mechanics";
 import { SMALL_TALK, bossSay, directionLine, enforcePlainText, goalTemplate, itemEffect, questTitleTemplate, shopLine, stepLine, stepPhrase, storyTemplate } from "./templates";
 
 type Spec = GameSpec;
@@ -186,7 +186,9 @@ export function refreshText(spec: Spec, authored: Spec, opts: { restructured?: b
   rewrites.push(...finalText(spec, authored));
   // #50: promises about mechanics (who gives what, who is fought, what can be lost, what an item does), made true or dropped.
   const world = shippedWorld(spec);
-  rewrites.push(...keepMechanicPromises(spec, fallback, world));
+  // Off until each detector's precision is measured (the lead's review of c864fda6): a false hit
+  // deleted true instructions. Until then the hits are reported as warnings and the text is left alone.
+  if (MECHANIC_REPAIR.on) rewrites.push(...keepMechanicPromises(spec, fallback, world));
   rewrites.push(...dropUnkeptPromises(spec));
   rewrites.push(...enforcePlainText(spec).rewrites);
   // A line still naming something unkept is a warning: the game is sound, the line is only wrong.

@@ -71,6 +71,13 @@ function applyOne(sentence: string, h: MechanicHit, others: string[]): string | 
  * Apply every mechanic hit to `spec`. `fallback(path)`: the caller's rebuild of a line left empty
  * (stale.ts `fallback`). Mutates `spec`; returns the rewrites made, one line each.
  */
+/**
+ * Whether the text pass rewrites or drops what the mechanic detectors flag. Off: the detectors
+ * only warn. It goes on per detector once that detector has no false hit in the measured file
+ * (docs/feedback/streams/d-controls-promises.md); the tests of the repair switch it on themselves.
+ */
+export const MECHANIC_REPAIR = { on: false };
+
 export function keepMechanicPromises(spec: Spec, fallback: (spec: Spec, path: string) => string, world: BuiltWorld | undefined = shippedWorld(spec)): string[] {
   const out: string[] = [];
   const max = limits(spec);
