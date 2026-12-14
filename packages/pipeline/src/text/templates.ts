@@ -6,6 +6,7 @@
  * Deterministic: the same spec always gets the same rewrites.
  */
 import { bossInSentence, bossIsPerson, firstSentence, inPlace, placeInSentence, plural, splitSentences, type GameSpec } from "@gen/spec";
+import { itemRead } from "@gen/verify/uses";
 import { CROSSING, DODGE_CONTEXT, PLAIN_LIMITS, TIC, bannerSentences, maskNames, namedEntities, doubleToasts, foeDirections, isFiller, isFoe, selfNamedSentences, sentencesNamingUnknownPlaces, plainTextIssues, recipientOf, startsWithVerb, stepsGivenBy, targetOf, type PlainIssue, type QuestStep } from "@gen/verify";
 import { clip } from "../util/text";
 import { getText, limits, setText } from "./keys";
@@ -124,6 +125,8 @@ export function itemEffect(spec: Spec, itemId: string): string {
   const first = firstSentence(it.desc);
   if (first && first.length <= 70 && !isFiller(first)) return lowerFirst(first.replace(/[.!?]+$/, ""));
   if (it.kind === "ability" && it.ref) return `lets you ${it.ref.replace(/_/g, " ")}`;
+  // Money only where something spends it; otherwise it is a count (compile/currency.ts makes it a collectible).
+  if (it.kind === "currency" && !itemRead(spec, it.id)) return KIND_EFFECT.collectible!;
   return KIND_EFFECT[it.kind] ?? "is useful";
 }
 

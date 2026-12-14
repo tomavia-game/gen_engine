@@ -42,6 +42,7 @@ import { fitSurviveStages } from "./waves";
 import { newTables, normActions, normConds, normGate, normObjective, normTrigger, resolveRef, type Ctx } from "./logic";
 import { lightPylons, pruneDangling } from "./prune";
 import { dropSpentAdvances } from "./spent";
+import { settleUnspentCurrency } from "./currency";
 import { dropDoubleTakes } from "./handovers";
 import { buildAccusation } from "./accusation";
 import { calmPeace } from "../stages/calm";
@@ -1137,6 +1138,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   // Two items never share a name in singular and plural (issue #111).
   if (ow) settleItemNames(spec as unknown as GameSpec, fix);
   pruneDangling(spec as unknown as GameSpec, fix);
+  // A currency nothing spends is a collectible, not money (round B, Straw Sentinel).
+  if (!ow) settleUnspentCurrency(spec as unknown as GameSpec, fix);
   // A conversation's advance_quest on the stage that talking to that person already passes (#35).
   dropSpentAdvances(spec as unknown as GameSpec, fix);
   // Regional games: a conversation does not take an item a deliver stage hands to the same person (round B hotel).
