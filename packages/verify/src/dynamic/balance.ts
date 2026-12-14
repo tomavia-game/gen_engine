@@ -6,7 +6,7 @@
  * game again with them to confirm. Nothing here is hard-coded per game: run it
  * again after the enemy and boss behaviours change and it finds new numbers.
  */
-import type { BuiltWorld, GameSpec, Injection, Issue } from "@gen/spec";
+import { HUMAN_STEER, type BuiltWorld, type GameSpec, type Injection, type Issue } from "@gen/spec";
 import { createSim } from "@gen/sim";
 import type { VerifyStage } from "../pipeline";
 import { Bot, type PlaytestRun } from "./bot";
@@ -129,8 +129,8 @@ export function steerBoss(ref: string, base: Record<string, number>, attempt: (h
     const hpMul = clamp(Math.sqrt(midT / T) ** 1.4, 0.5, 2);
     const T2 = T * hpMul;
     const dmgMul = clamp((midL / (rate * T2)) ** 0.7, 0.5, 2);
-    hp = clamp(hp * hpMul, 0.15, 6);
-    dmg = clamp(dmg * dmgMul, 0.1, 4);
+    hp = clamp(hp * hpMul, HUMAN_STEER.hp[0], HUMAN_STEER.hp[1]);
+    dmg = clamp(dmg * dmgMul, HUMAN_STEER.damage[0], HUMAN_STEER.damage[1]);
     m = measure();
     const ms = miss(m, t);
     if (ms < best.miss) best = { hp, dmg, m, miss: ms };

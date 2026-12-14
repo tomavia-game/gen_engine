@@ -102,7 +102,9 @@ export function humanFight(spec: GameSpec, world: BuiltWorld, ref: string, start
       cut = "clock";
       break;
     }
-    if (i > 0 && o.purse && o.purse.seconds <= 0) {
+    // No attempt starts on an empty purse, a seed's first included: the purse is a limit, not a hint (the one
+    // attempt that crosses it is the only overshoot).
+    if (o.purse && o.purse.seconds <= 0) {
       cut = "purse";
       break;
     }

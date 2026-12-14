@@ -11,6 +11,7 @@ import { dynForDebug } from "../src/dynamic/shared";
 
 const args = process.argv.slice(2).filter((a) => !a.startsWith("--"));
 const off = process.argv.includes("--off");
+const fight = Number(process.argv.find((a) => a.startsWith("--fight="))?.split("=")[1] ?? 0);
 const only = process.argv.find((a) => a.startsWith("--difficulty="))?.split("=")[1] as Difficulty | undefined;
 const bit = () => parseSpec(JSON.parse(readFileSync(new URL("../src/dynamic/human/fixtures/bitbounce.v1.json", import.meta.url), "utf8")).spec);
 const games: [string, GameSpec][] = args.length
@@ -23,7 +24,7 @@ for (const [name, base] of games) {
     const spec = structuredClone(base);
     spec.meta.difficulty = difficulty;
     const t = performance.now();
-    const { report } = await verify(spec, { human: { off } });
+    const { report } = await verify(spec, { human: { off, ...(fight ? { fightSeconds: fight } : {}) } });
     const ms = Math.round(performance.now() - t);
     const h = report.human;
     const stage = dynForDebug()?.stageMs ?? {};
