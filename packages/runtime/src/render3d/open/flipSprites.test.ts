@@ -4,7 +4,8 @@ import type { AssetLibrary } from "../../assets/library";
 import { makeShared } from "../billboard";
 import type { Frame3, TexBridge } from "../textures";
 import { FxArt3 } from "./fxArt";
-import { FLIP_VERT, QUAD_GLSL, type FlipLayer } from "./flipSprites";
+import { FIRE_NEAR_FADE, FLIP_VERT, QUAD_GLSL, flipNearFade, type FlipLayer } from "./flipSprites";
+import { NEAR_FADE } from "../particles";
 
 /**
  * The painted flame and smoke sprites as the GPU gets them (review of fb72baa9: a mirrored flame
@@ -109,5 +110,18 @@ describe("painted flame and smoke sprites (flipSprites.ts)", () => {
         expect(Math.min(...xs)).toBeCloseTo(-Math.max(...xs), 6);
       }
     }
+  });
+
+  it("fades flames and smoke at the lens (first person inside a burning vehicle), flames over a shorter band", () => {
+    for (const k of ["fire", "smoke"] as const) {
+      expect(flipNearFade(k, 0.1)).toBe(0);
+      expect(flipNearFade(k, 5)).toBe(1);
+    }
+    // A flame a step from the camera shows whole; one at the seat does not show.
+    expect(flipNearFade("fire", FIRE_NEAR_FADE.to)).toBe(1);
+    expect(flipNearFade("fire", 0.3)).toBe(0);
+    expect(flipNearFade("fire", 1)).toBeGreaterThan(flipNearFade("smoke", 1));
+    // The shader carries both bands.
+    for (const f of [FIRE_NEAR_FADE, NEAR_FADE]) expect(FLIP_VERT).toContain(`smoothstep(${f.from}`);
   });
 });

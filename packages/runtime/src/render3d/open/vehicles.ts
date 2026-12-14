@@ -34,7 +34,7 @@ import type { BlastVehicle } from "../fx";
 import type { Decals3 } from "./decals";
 import { crumpleOf } from "../../assets/derive";
 import { rng } from "../../assets/hash";
-import { bakeAhead, burntHold, emitOnTime, flamePlan, fullFxSet, mountDown, stageDepth, stageFx, stageOf, vehicleStage, wreckArt, type SlotLayout, type StageFx, type VehStage, type WreckSource } from "./wreckPlan";
+import { INSIDE_FX, bakeAhead, burntHold, emitOnTime, farFlames, flamePlan, fullFxSet, insideFlames, mountDown, stageDepth, stageFx, stageOf, vehicleStage, wreckArt, type SlotLayout, type StageFx, type VehStage, type WreckSource } from "./wreckPlan";
 import type { DynCard } from "./crowd";
 import { OWN_PULSE_S, ownMarked } from "./feedback";
 import { MOTION, dirView, isJump, limitTurn, prevAngle, prevPose, ticksSince, viewAngle, type DirView } from "./smooth";
@@ -136,7 +136,8 @@ export class Vehicles3 {
   /** Scatter of smoke and flames (the renderer's own stream; only the sim must be deterministic). */
   private rnd = rng(4242);
   /** Vehicles with damage effects this frame, emitted after the pass so the nearest get the full show. */
-  private fxq: { c: Car; fx: StageFx; d: number }[] = [];
+  /** `inside`: the player's own vehicle with the camera in it (first person), drawn thinner (wreckPlan.insideFlames). */
+  private fxq: { c: Car; fx: StageFx; d: number; inside?: boolean }[] = [];
   /** The camera's focus (the player), for choosing which vehicles get full fire and smoke. */
   focus = { x: 0, y: 0 };
   /** Light pool requests are capped: the nearest few vehicles get real lights. */
@@ -406,7 +407,8 @@ export class Vehicles3 {
     if (stage !== c.stage) {
       if (stage === "burning") {
         // The body chars in a burst of flame, which also hides the swap to the charred picture.
-        for (let i = 0; i < (env.quality === "high" ? 10 : 5); i++) env.fx.flame(c.x + (i / 10 - 0.5) * L * 0.7, c.y, 0.4, 0.9);
+        // Not round the camera of a first person sitting in it: the glow's flash is the cue there.
+        if (!(isPlayer && this.hideOwn)) for (let i = 0; i < (env.quality === "high" ? 10 : 5); i++) env.fx.flame(c.x + (i / 10 - 0.5) * L * 0.7, c.y, 0.4, 0.9);
         env.fx.glow(c.x, c.y, 0.8, 0xffb060, Math.max(L, W) * 0.7, 0.3, 0.9);
       }
       if (stage === "wreck") c.wreckAge = 0;
@@ -423,7 +425,7 @@ export class Vehicles3 {
     if (mountDown(c.kind, e) || (isPlayer && this.hideOwn) || (f0 && Math.hypot(c.x - f0.x, c.y - f0.y) > f0.outer)) {
       if (c.mesh) c.mesh.visible = false;
       // Fire and smoke still show from inside the car and from the fade band's edge.
-      if (sfx.smoke > 0 || sfx.flames > 0) this.fxq.push({ c, fx: sfx, d: Math.hypot(c.x - this.focus.x, c.y - this.focus.y) });
+      if (sfx.smoke > 0 || sfx.flames > 0) this.fxq.push({ c, fx: sfx, d: Math.hypot(c.x - this.focus.x, c.y - this.focus.y), inside: isPlayer && this.hideOwn });
       return;
     }
     if (c.mesh) c.mesh.visible = true;
@@ -583,7 +585,7 @@ export class Vehicles3 {
     if (!this.fxq.length) return;
     const env = this.env, fx = env.fx;
     const full = fullFxSet(this.fxq.map((q) => ({ id: q.c.id, d: q.d })));
-    for (const { c, fx: s } of this.fxq) {
+    for (const { c, fx: s, inside } of this.fxq) {
       const k = full.has(c.id) ? 1 : 0.25;
       const [L, W] = vehicleSize(c.kind);
       const base = c.kind === "boat" ? env.stand(c.x, c.y) : env.ground(c.x, c.y);
@@ -602,14 +604,17 @@ export class Vehicles3 {
       // procedural ones stay on top as embers. Without the art the procedural flames are the fire.
       const painted = s.flames > 0 && !!fx.art?.has("fire");
       if (painted) {
-        for (const f of flamePlan(c.stage, stageDepth(c.stage, c.hpFrac), c.wreckAge, L, env.quality, c.id)) {
-          fx.art!.flame(c.x + hx * L * f.along - hy * W * f.side, c.y + hy * L * f.along + hx * W * f.side, base + top * (c.stage === "smoking" ? 0.75 : 0.35), f.h, f.phase, k);
+        // Beyond the nearest few: fewer flames, never see-through ones (wreckPlan.farFlames).
+        const plan = flamePlan(c.stage, stageDepth(c.stage, c.hpFrac), c.wreckAge, L, env.quality, c.id);
+        for (const f of inside ? insideFlames(plan) : k === 1 ? plan : farFlames(plan)) {
+          fx.art!.flame(c.x + hx * L * f.along - hy * W * f.side, c.y + hy * L * f.along + hx * W * f.side, base + top * (c.stage === "smoking" ? 0.75 : 0.35), f.h, f.phase);
         }
       }
-      const fl = emitOnTime(c.acc.flame, s.flames * k * (painted ? 0.25 : 1), dt);
+      const fl = emitOnTime(c.acc.flame, s.flames * k * (painted ? 0.25 : 1) * (inside ? INSIDE_FX.flames : 1), dt);
       c.acc.flame = fl.acc;
       for (let i = 0; i < fl.n; i++) {
-        const t = whole ? this.rnd() - 0.5 : 0.1 + this.rnd() * 0.2;
+        // Inside, the flames rise from the bonnet ahead of the seat, never round the camera.
+        const t = inside ? 0.3 + this.rnd() * 0.15 : whole ? this.rnd() - 0.5 : 0.1 + this.rnd() * 0.2;
         const w = (this.rnd() - 0.5) * W * (whole ? 0.6 : 0.3);
         fx.flame(c.x + hx * L * t * 0.8 - hy * w, c.y + hy * L * t * 0.8 + hx * w, top * (whole ? 0.45 : 0.7) + (painted ? top * 0.5 : 0), s.flameSize * (painted ? 0.4 : 1));
       }
@@ -617,7 +622,7 @@ export class Vehicles3 {
       c.acc.spark = sp.acc;
       for (let i = 0; i < sp.n; i++) fx.sparks(ex, ey, top * 0.6, 0xffb050, 4, 3.5);
       // A burning body glows: a flickering halo over it, so the fire reads by day and from far off.
-      if (s.flames >= 10 * (env.quality === "low" ? 0.5 : 1)) env.glows.add(c.x, base + top * 0.8, c.y, Math.max(L, W) * 1.5, 0xff7a28, (0.32 + 0.12 * Math.sin(this.time * 13 + c.phase * 7)) * k);
+      if (s.flames >= 10 * (env.quality === "low" ? 0.5 : 1)) env.glows.add(c.x, base + top * 0.8, c.y, Math.max(L, W) * 1.5, 0xff7a28, (0.32 + 0.12 * Math.sin(this.time * 13 + c.phase * 7)) * k * (inside ? INSIDE_FX.glow : 1));
       if (s.light > 0 && k === 1) env.lights.add({ x: c.x, y: c.y, h: base + 1.4, r: s.light, color: 0xff8a30, i: 1.6, prio: 6, flicker: 1 });
     }
   }

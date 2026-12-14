@@ -28,7 +28,7 @@ import { vehiclePaint, vehicleTrim } from "./looks";
 import type { VehInfo, VehSink } from "./vehfx";
 import { FULL_FX_VEHICLES, GONE_FADE_S, WRECK_SHRINK, burns, emitOnTime, fullFxSet, mountDown, vehLook, wreckArt2d, type BodyMode, type TopLayout, type VehLook, type Wreck2Source } from "./wreck2d";
 import { MOTION, isJump, limitTurn, prevAngle, prevPose, ticksSince } from "../../render3d/open/smooth";
-import { bakeAhead, flamePlan, stageDepth } from "../../render3d/open/wreckPlan";
+import { bakeAhead, farFlames, flamePlan, stageDepth } from "../../render3d/open/wreckPlan";
 
 /** Pixels per tile of the fallback vehicle canvases. */
 const PX = 56;
@@ -98,6 +98,8 @@ export class VehicleLayer {
   private cands: { id: number; d: number }[] = [];
   private full = new Set<number>();
   private quality: "low" | "high";
+  /** Open sky between islands (assets/skyFloor.ts skyTest), set by the open-world layer: no ground there to cast a shadow on. */
+  sky: ((x: number, y: number) => boolean) | null = null;
 
   /** `fx`: where smoke, flames and scorch marks go (vehfx.ts); without it the stages draw no effects. */
   constructor(private spec: GameSpec, private lib: AssetLibrary, private tex: SharedTextures, private layer: Container, private fx: VehSink | null = null, quality: "low" | "high" = "high") {
@@ -149,6 +151,7 @@ export class VehicleLayer {
       g.root.zIndex = y * T + 1;
       g.body.rotation = g.upright ? 0 : d;
       g.shadow.rotation = g.upright ? 0 : d;
+      g.shadow.visible = !this.sky?.(x, y);
       const visible = x > cam.left - 4 && x < cam.left + cam.viewW + 4 && y > cam.top - 4 && y < cam.top + cam.viewH + 4;
       // A mount the sim took down is gone, not a burnt animal (wreckPlan.mountDown).
       g.root.visible = visible && !mountDown(g.kind, e);
@@ -394,8 +397,10 @@ export class VehicleLayer {
     // ones would rise; a few procedural ones stay on top as embers (wreckPlan.flamePlan, as in 3D).
     let painted = false;
     if (s.flames > 0 && out.flameArt) {
-      for (const f of flamePlan(g.look!.stage, depth, g.wreckAge, g.len, this.quality, g.id)) {
-        painted = out.flameArt(x + fx * g.len * f.along - fy * g.wid * f.side, y + fy * g.len * f.along + fx * g.wid * f.side + g.wid * 0.15, f.h * 0.85, f.phase, k) || painted;
+      // Beyond the nearest few: fewer flames, never see-through ones (wreckPlan.farFlames).
+      const plan = flamePlan(g.look!.stage, depth, g.wreckAge, g.len, this.quality, g.id);
+      for (const f of k === 1 ? plan : farFlames(plan)) {
+        painted = out.flameArt(x + fx * g.len * f.along - fy * g.wid * f.side, y + fy * g.len * f.along + fx * g.wid * f.side + g.wid * 0.15, f.h * 0.85, f.phase, 1) || painted;
         if (!painted) break;
       }
     }

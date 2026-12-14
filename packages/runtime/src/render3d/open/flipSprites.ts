@@ -5,10 +5,22 @@
  * layer is bright-blended (mostly additive, a little cover so a flame keeps its body by day); the
  * smoke layer is alpha-blended, tinted by multiply, and fades at the lens like the particles'
  * smoke (particles.ts NEAR_FADE), so a first-person camera beside a fire does not look through grey.
+ * The fire layer fades at the lens too, over a shorter band (FIRE_NEAR_FADE): a first-person camera
+ * inside a burning vehicle is not filled with flame, while a flame a step away still shows whole.
  */
 import * as THREE from "three";
 import type { SharedUniforms } from "../billboard";
 import { NEAR_FADE } from "../particles";
+
+/** View depth (tiles) where a painted flame starts to show and where it is fully drawn. */
+export const FIRE_NEAR_FADE = { from: 0.35, to: 1.3 } as const;
+
+/** The near-camera alpha factor of a sprite of a layer at view depth `depth` (the shader's `vNear`, mirrored here so the rule is tested). */
+export function flipNearFade(kind: "fire" | "smoke", depth: number): number {
+  const f = kind === "fire" ? FIRE_NEAR_FADE : NEAR_FADE;
+  const t = Math.min(1, Math.max(0, (depth - f.from) / (f.to - f.from)));
+  return t * t * (3 - 2 * t);
+}
 
 const glf = (n: number) => (Number.isInteger(n) ? `${n}.0` : `${n}`);
 
@@ -48,7 +60,7 @@ void main() {
   vec3 wp = aPos.xyz + r * q.x + vec3(0.0, q.y, 0.0);
   vec4 mvPosition = viewMatrix * vec4(wp, 1.0);
   gl_Position = projectionMatrix * mvPosition;
-  vNear = uSmoke > 0.5 ? smoothstep(${glf(NEAR_FADE.from)}, ${glf(NEAR_FADE.to)}, -mvPosition.z) : 1.0;
+  vNear = uSmoke > 0.5 ? smoothstep(${glf(NEAR_FADE.from)}, ${glf(NEAR_FADE.to)}, -mvPosition.z) : smoothstep(${glf(FIRE_NEAR_FADE.from)}, ${glf(FIRE_NEAR_FADE.to)}, -mvPosition.z);
   vUv = vec2(aUv.x + ${QUAD_GLSL.ux} * aUv.z, aUv.y + ${QUAD_GLSL.vy} * aUv.w);
   vCol = aCol;
   #include <fog_vertex>
