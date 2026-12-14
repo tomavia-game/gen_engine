@@ -1,0 +1,123 @@
+{
+ "job": "fb_enemy_posse_deputy",
+ "group": "fb_enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_posse_deputy",
+   "kind": "enemy",
+   "name": "Posse Deputy",
+   "tags": [
+    "posse",
+    "deputy",
+    "lawman",
+    "sheriff",
+    "western",
+    "enemy",
+    "desert",
+    "shooter",
+    "chaser",
+    "humanoid",
+    "red",
+    "brown",
+    "adult",
+    "man",
+    "frontier"
+   ],
+   "desc": "A desert enemy, an adult man frontier deputy in a brown hat, a tan vest with a tin star and a red neckerchief, aiming a revolver; suits the shooter, chaser archetypes.",
+   "biomes": [
+    "desert",
+    "ruins",
+    "temple",
+    "village",
+    "mountain"
+   ],
+   "file": "enemy/enm_posse_deputy.webp",
+   "w": 1532,
+   "h": 259,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 230,
+      "h": 259,
+      "px": 71,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 232,
+      "y": 7,
+      "w": 249,
+      "h": 252,
+      "px": 76,
+      "py": 252
+     },
+     {
+      "x": 483,
+      "y": 11,
+      "w": 250,
+      "h": 248,
+      "px": 87,
+      "py": 248
+     }
+    ],
+    "tell": [
+     {
+      "x": 735,
+      "y": 7,
+      "w": 232,
+      "h": 252,
+      "px": 85,
+      "py": 252
+     }
+    ],
+    "attack": [
+     {
+      "x": 969,
+      "y": 24,
+      "w": 301,
+      "h": 235,
+      "px": 89,
+      "py": 235
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1272,
+      "y": 2,
+      "w": 260,
+      "h": 257,
+      "px": 142,
+      "py": 257
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.997,
+   "colors": [
+    "#472716",
+    "#784527",
+    "#a66738",
+    "#e8a56a",
+    "#eac795"
+   ],
+   "roles": [
+    "humanoid",
+    "shooter",
+    "chaser"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_posse_deputy#0",
+    "batch": "fb_enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T09:52:55.363Z"
+}

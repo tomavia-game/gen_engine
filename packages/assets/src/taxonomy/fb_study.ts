@@ -8,6 +8,8 @@
  */
 import type { CharacterDef } from "./characters";
 import { heldSheet } from "./fb_regional";
+import type { AnimalDef } from "./flesh";
+import { animalSheet, iconSheet } from "./jobs_flesh";
 import type { HeldRow } from "./fb_regional_data";
 import type { Job } from "./jobs";
 import { modernCharacterJob, propSheet, type Uid } from "./jobs_ow";
@@ -71,6 +73,63 @@ const PERIOD_CAST: [CharacterDef, boolean][] = [
   [{ id: "chr_fb_yard_watchman", name: "Yard Watchman", subject: "an old adult man night watchman of the 1930s in a long dark coat and a peaked cap, carrying a lit oil lantern and a ring of keys", themes: ["period", "1930s", "noir", "watchman", "guard", "harbor"], roles: ["humanoid", "npc", "civilian", "period"] }, true],
 ];
 
+/** Round B of the study: adult-proportioned people its city, hotel, frontier and racing games name. `true` = NPC poses. */
+const ROUND_B_CAST: [CharacterDef, boolean][] = [
+  [{ id: "chr_fb_noblewoman", name: "Lady in an Evening Gown", subject: "an elegant adult woman in her fifties with grey hair pinned up, a long dark blue evening gown, a pearl necklace and a fur stole", themes: ["hotel", "manor", "lady", "noble", "guest", "mystery"], roles: ["humanoid", "npc", "civilian", "period"] }, true],
+  [{ id: "chr_fb_retired_colonel", name: "Retired Colonel", subject: "a stout adult man in his sixties with a white walrus moustache, a tweed jacket, a monocle and a walking stick", themes: ["hotel", "manor", "colonel", "guest", "mystery"], roles: ["humanoid", "npc", "civilian", "period"] }, true],
+  [{ id: "chr_fb_bookkeeper", name: "Bookkeeper", subject: "a thin adult man bookkeeper in a grey waistcoat with sleeve garters, round glasses and a green eyeshade, holding a ledger under one arm", themes: ["city", "fixer", "accountant", "clerk", "debt", "collector", "noir"], roles: ["humanoid", "npc", "civilian", "period"] }, true],
+  [{ id: "chr_fb_police_sergeant", name: "Police Sergeant", subject: "a broad adult man police sergeant in a dark blue uniform with a peaked cap and sergeant stripes, hands behind his back", themes: ["city", "police", "law", "officer", "captain", "chief"], roles: ["humanoid", "npc", "law", "police", "modern"] }, true],
+  [{ id: "chr_fb_security_chief", name: "Security Chief", subject: "a stern adult woman security chief in a dark grey uniform with an orange shoulder stripe, a headset and a tablet in one hand", themes: ["scifi", "station", "security", "chief", "corporate", "guard"], roles: ["humanoid", "npc", "scifi"] }, true],
+  [{ id: "chr_fb_rail_boss", name: "Rail Boss", subject: "a heavy adult man railway boss of the old west in a black frock coat, a gold watch chain, a bowler hat and a stern scowl", themes: ["frontier", "western", "railroad", "boss", "tycoon"], roles: ["humanoid", "npc", "frontier"] }, true],
+  [{ id: "chr_fb_rival_driver", name: "Rival Driver", subject: "a cocky adult man racing driver in a red and white racing jacket and jeans, a helmet under one arm", themes: ["racing", "driver", "racer", "rival", "street"], roles: ["humanoid", "npc", "civilian", "modern"] }, true],
+  [{ id: "chr_fb_race_mechanic", name: "Race Mechanic", subject: "an adult woman race mechanic with short dark hair in oil-stained blue overalls, a wrench in one hand and a rag in her pocket", themes: ["racing", "mechanic", "garage", "driver"], roles: ["humanoid", "npc", "civilian", "modern", "merchant"] }, true],
+  [{ id: "chr_fb_ferry_mechanic", name: "Ferry Mechanic", subject: "an adult woman ferry mechanic in a yellow rain jacket over grey overalls, a tool belt and a heavy pipe wrench held ready", themes: ["harbor", "port", "mechanic", "survivor", "outbreak", "ferry"], roles: ["humanoid", "hero", "modern", "melee"] }, false],
+  [{ id: "chr_fb_frontier_drifter", name: "Frontier Drifter", subject: "a lean adult man drifter of the old west in a dusty brown hat, a faded poncho and worn boots, a revolver held low", themes: ["frontier", "western", "drifter", "outlaw", "gunslinger"], roles: ["humanoid", "hero", "frontier", "ranged"] }, false],
+];
+
+/** Item icons the study's games named and the library drew as something else. First role = the item kind. */
+const ROUND_B_ICONS: Row[] = [
+  ["account ledger: a thick red leather account ledger with brass corners and a ribbon marker", "quest,ledger,book,accounts"],
+  ["crate of bottles: an open wooden crate packed with brown glass bottles in straw", "quest,crate,bottles,liquor,cargo"],
+  ["brass knuckles: a set of plain brass knuckles", "weapon,knuckles,brass,melee"],
+  ["hand bell: a small brass hand bell with a turned wooden handle", "ability,bell,brass"],
+  ["wind chime: a bamboo wind chime with five hanging tubes and a small feather", "collectible,chime,wind,bamboo"],
+  ["mug of cocoa: a steaming white mug of hot cocoa with a marshmallow", "heal,cocoa,mug,drink"],
+  ["hip flask: a dented silver hip flask with a screw cap", "collectible,flask,silver"],
+  ["vehicle key token: a chunky ignition key on a round orange tag", "key,vehicle,ignition,bike"],
+  ["spiral shell: a tall pointed spiral sea shell striped cream and orange", "ability,shell,spiral,sea"],
+  ["conch shell: a large pink conch shell with a flared lip", "ability,shell,conch,sea"],
+  ["nautilus shell: a round striped nautilus shell with a pearly opening", "ability,shell,nautilus,sea"],
+  ["soup ladle: a long steel soup ladle with a wooden handle", "weapon,ladle,kitchen,utensil"],
+  ["wire whisk: a steel balloon whisk with a red handle", "ability,whisk,kitchen,utensil"],
+  ["rolling pin: a wooden rolling pin dusted with flour", "upgrade,rolling,pin,kitchen,utensil"],
+  ["pearl necklace: a long string of white pearls with a gold clasp", "quest,necklace,pearls,jewel"],
+  ["lantern oil: a small brass can of lantern oil with a thin spout", "consumable,oil,lantern,fuel"],
+];
+
+const ROUND_B_ANIMALS: AnimalDef[] = [
+  { name: "lamb", subject: "a small fluffy white lamb with a pink nose", kinds: ["herd", "pet"], roles: ["mammal", "sheep", "lamb", "young"], biomes: ["farm", "meadow", "mountain", "sky_islands", "village"], tiles: 0.5 },
+  { name: "quail", subject: "a plump brown quail with a small curled head plume", kinds: ["prey"], roles: ["bird", "quail", "ground"], biomes: ["meadow", "mountain", "sky_islands", "desert", "farm"], tiles: 0.4 },
+  { name: "pine marten", subject: "a slim brown pine marten with a cream throat and a bushy tail", kinds: ["prey", "pet"], roles: ["mammal", "marten", "weasel", "stoat"], biomes: ["forest", "mountain", "sky_islands", "snow", "autumn_woods"], tiles: 0.5 },
+  { name: "fennec fox", subject: "a small sandy fennec fox with very large ears", kinds: ["pet", "prey"], roles: ["mammal", "fox", "fennec", "canine"], biomes: ["desert", "ruins"], tiles: 0.5 },
+  { name: "hermit crab", subject: "a small orange hermit crab in a spiral shell", kinds: ["prey", "pet"], roles: ["crab", "hermit", "shell"], biomes: ["beach", "underwater", "cave"], tiles: 0.4 },
+  { name: "jackal", subject: "a lean sandy-grey jackal with big pointed ears", kinds: ["prey"], roles: ["mammal", "jackal", "canine"], biomes: ["desert", "ruins", "mountain"], tiles: 0.7 },
+];
+
+/** Set pieces for a desert oasis and for a port city under siege. */
+const OASIS: Row[] = [
+  ["date palm: a tall date palm with a rough trunk and hanging clusters of brown dates", "tall,tree,block,palm,date,oasis"],
+  ["clay oven: a round mud-brick bread oven with a small fire glowing inside", "station,block,oven,clay,cooking"],
+  ["mud-brick wall: a short section of sun-baked mud-brick wall with a rounded top", "structure,wall,mud,brick"],
+  ["stone well: a round desert well of pale stone with a wooden beam, a rope and a clay jar", "structure,station,well,water"],
+];
+const SIEGE: Row[] = [
+  ["sandbag barricade: a low curved wall of stacked sandbags with a plank across the top", "structure,barricade,sandbags,outbreak"],
+  ["boarded doorway: a doorway nailed shut with crossed wooden planks and a chain", "structure,barricade,boarded,outbreak"],
+  ["supply stack: a stack of taped cardboard boxes, a water drum and a first aid case", "container,supplies,outbreak"],
+  ["oil drum fire: a rusty oil drum with a fire burning inside it, glowing", "light,drum,fire,outbreak"],
+];
+
 export function fbStudyJobs(uid: Uid): Job[] {
   const jobs: Job[] = [];
   const sheet = (id: string, rows: Row[], cols: number, nrows: number, what: string, roles: string[], biomes: string[], tiles: (r: Row) => number, tagWords: string[]) =>
@@ -87,5 +146,14 @@ export function fbStudyJobs(uid: Uid): Job[] {
     const job = modernCharacterJob({ ...c, id: uid(c.id) }, npc);
     jobs.push({ ...job, id: `fb_study_${c.id.replace("chr_fb_", "")}`, group: "fb_study_cast" });
   }
+  // Round B of the study, appended after everything above.
+  for (const [c, npc] of ROUND_B_CAST) {
+    const job = modernCharacterJob({ ...c, id: uid(c.id) }, npc);
+    jobs.push({ ...job, id: `fb_roundb_${c.id.replace("chr_fb_", "")}`, group: "fb_roundb_cast" });
+  }
+  jobs.push({ ...iconSheet(uid, "fb_roundb_icons", ROUND_B_ICONS, 4), group: "fb_roundb_items" });
+  jobs.push({ ...animalSheet(uid, { id: "fb_roundb_animals", what: "small animals", animals: ROUND_B_ANIMALS }), group: "fb_roundb_animals" });
+  jobs.push({ ...propSheet(uid, "fb_roundb_oasis", "fb_roundb_props", OASIS, 2, 2, "1536x1024", "pieces of a desert oasis camp", { roles: [], biomes: ["desert", "beach"], tiles: tall, tagWords: ["desert", "oasis", "camp"] }, "Each stands on the ground, drawn complete. No lettering, no logos.") });
+  jobs.push({ ...propSheet(uid, "fb_roundb_siege", "fb_roundb_props", SIEGE, 2, 2, "1536x1024", "street barricades and supplies", { roles: ["modern"], biomes: ["downtown", "harbor", "city", "suburbs"], tiles: tall, tagWords: ["barricade", "siege", "street", "survival"] }, "Each stands on the ground, drawn complete. No lettering, no logos.") });
   return jobs;
 }

@@ -1,0 +1,111 @@
+{
+ "job": "fb_boss_brass_owl",
+ "group": "fb_bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_brass_owl",
+   "kind": "boss",
+   "name": "Brass Clockwork Owl",
+   "tags": [
+    "brass",
+    "clockwork",
+    "owl",
+    "mechanical",
+    "gear",
+    "bird",
+    "boss",
+    "factory",
+    "construct",
+    "robot",
+    "flying",
+    "giant",
+    "huge",
+    "riveted",
+    "fan"
+   ],
+   "desc": "A factory boss, a huge mechanical owl of riveted brass plates with round glass lens eyes, gear-edged wings and a wind-up key in its back; suits fan, dash_combo, rain attack patterns.",
+   "biomes": [
+    "factory",
+    "castle",
+    "dungeon",
+    "village",
+    "city",
+    "library"
+   ],
+   "file": "boss/bos_brass_owl.webp",
+   "w": 1962,
+   "h": 987,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 3,
+      "w": 550,
+      "h": 487,
+      "px": 308,
+      "py": 487
+     }
+    ],
+    "tell": [
+     {
+      "x": 552,
+      "y": 0,
+      "w": 649,
+      "h": 490,
+      "px": 353,
+      "py": 490
+     }
+    ],
+    "attack": [
+     {
+      "x": 1203,
+      "y": 1,
+      "w": 759,
+      "h": 489,
+      "px": 270,
+      "py": 489
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 492,
+      "w": 616,
+      "h": 495,
+      "px": 310,
+      "py": 495
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 21,
+   "hueShare": 0.995,
+   "colors": [
+    "#684537",
+    "#452c25",
+    "#c98648",
+    "#974938",
+    "#e8a559"
+   ],
+   "roles": [
+    "boss",
+    "construct",
+    "robot",
+    "flying",
+    "giant",
+    "fan",
+    "dash_combo",
+    "rain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_boss_brass_owl#0",
+    "batch": "fb_bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T09:51:42.030Z"
+}

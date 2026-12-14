@@ -1,0 +1,123 @@
+{
+ "job": "fb_enemy_looter_brawler",
+ "group": "fb_enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_looter_brawler",
+   "kind": "enemy",
+   "name": "Looter Brawler",
+   "tags": [
+    "looter",
+    "brawler",
+    "scavenger",
+    "thug",
+    "outbreak",
+    "enemy",
+    "city",
+    "walker",
+    "chaser",
+    "guard",
+    "humanoid",
+    "adult",
+    "man",
+    "hooded",
+    "raincoat"
+   ],
+   "desc": "A city enemy, an adult man looter in a hooded raincoat with a scarf over his face and a backpack, swinging a wooden plank; suits the walker, chaser, guard archetypes.",
+   "biomes": [
+    "city",
+    "harbor",
+    "downtown",
+    "suburbs"
+   ],
+   "file": "enemy/enm_looter_brawler.webp",
+   "w": 1402,
+   "h": 271,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 12,
+      "w": 225,
+      "h": 259,
+      "px": 105,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 227,
+      "y": 15,
+      "w": 224,
+      "h": 256,
+      "px": 101,
+      "py": 256
+     },
+     {
+      "x": 453,
+      "y": 20,
+      "w": 231,
+      "h": 251,
+      "px": 109,
+      "py": 251
+     }
+    ],
+    "tell": [
+     {
+      "x": 686,
+      "y": 0,
+      "w": 231,
+      "h": 271,
+      "px": 112,
+      "py": 271
+     }
+    ],
+    "attack": [
+     {
+      "x": 919,
+      "y": 26,
+      "w": 271,
+      "h": 245,
+      "px": 92,
+      "py": 245
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1192,
+      "y": 23,
+      "w": 210,
+      "h": 248,
+      "px": 110,
+      "py": 248
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 28,
+   "hueShare": 0.975,
+   "colors": [
+    "#382519",
+    "#c78829",
+    "#674936",
+    "#e4a33a",
+    "#88571c"
+   ],
+   "roles": [
+    "humanoid",
+    "walker",
+    "chaser",
+    "guard"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_looter_brawler#0",
+    "batch": "fb_enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T09:52:47.724Z"
+}

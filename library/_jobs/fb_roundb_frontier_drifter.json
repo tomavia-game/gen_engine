@@ -1,0 +1,126 @@
+{
+ "job": "fb_roundb_frontier_drifter",
+ "group": "fb_roundb_cast",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_frontier_drifter",
+   "kind": "character",
+   "name": "Frontier Drifter",
+   "tags": [
+    "frontier",
+    "drifter",
+    "hero",
+    "modern",
+    "adult",
+    "western",
+    "outlaw",
+    "gunslinger",
+    "humanoid",
+    "ranged",
+    "brown",
+    "lean",
+    "man",
+    "old",
+    "west"
+   ],
+   "desc": "Playable hero: a lean adult man drifter of the old west in a dusty brown hat, a faded poncho and worn boots, a revolver held low.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city",
+    "desert",
+    "farm"
+   ],
+   "file": "character/chr_fb_frontier_drifter.webp",
+   "w": 1240,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 128,
+      "h": 320,
+      "px": 66,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 130,
+      "y": 1,
+      "w": 188,
+      "h": 319,
+      "px": 98,
+      "py": 319
+     },
+     {
+      "x": 320,
+      "y": 5,
+      "w": 197,
+      "h": 315,
+      "px": 104,
+      "py": 315
+     }
+    ],
+    "jump": [
+     {
+      "x": 519,
+      "y": 78,
+      "w": 201,
+      "h": 242,
+      "px": 107,
+      "py": 242
+     }
+    ],
+    "attack": [
+     {
+      "x": 722,
+      "y": 24,
+      "w": 296,
+      "h": 296,
+      "px": 116,
+      "py": 296
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1020,
+      "y": 15,
+      "w": 220,
+      "h": 305,
+      "px": 138,
+      "py": 305
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.993,
+   "colors": [
+    "#694836",
+    "#482817",
+    "#986846",
+    "#b78658",
+    "#e9ac74"
+   ],
+   "roles": [
+    "hero",
+    "humanoid",
+    "hero",
+    "frontier",
+    "ranged"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_roundb_frontier_drifter#0",
+    "batch": "fb_roundb_cast"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T09:54:04.015Z"
+}

@@ -1,0 +1,122 @@
+{
+ "job": "fb_enemy_riot_squad_officer",
+ "group": "fb_enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_riot_squad_officer",
+   "kind": "enemy",
+   "name": "Riot Squad Officer",
+   "tags": [
+    "riot",
+    "squad",
+    "officer",
+    "police",
+    "period",
+    "noir",
+    "enemy",
+    "city",
+    "shielded",
+    "guard",
+    "brute",
+    "humanoid",
+    "blue",
+    "dark",
+    "adult"
+   ],
+   "desc": "A city enemy, an adult man police officer of the 1930s in a long dark blue greatcoat and a domed steel helmet, holding a round wooden shield and a truncheon; suits the shielded, guard, brute archetypes.",
+   "biomes": [
+    "city",
+    "harbor",
+    "downtown"
+   ],
+   "file": "enemy/enm_riot_squad_officer.webp",
+   "w": 1463,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 196,
+      "h": 320,
+      "px": 92,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 198,
+      "y": 8,
+      "w": 210,
+      "h": 312,
+      "px": 101,
+      "py": 312
+     },
+     {
+      "x": 410,
+      "y": 11,
+      "w": 210,
+      "h": 309,
+      "px": 97,
+      "py": 309
+     }
+    ],
+    "tell": [
+     {
+      "x": 622,
+      "y": 12,
+      "w": 260,
+      "h": 308,
+      "px": 106,
+      "py": 308
+     }
+    ],
+    "attack": [
+     {
+      "x": 884,
+      "y": 12,
+      "w": 332,
+      "h": 308,
+      "px": 112,
+      "py": 308
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1218,
+      "y": 14,
+      "w": 245,
+      "h": 306,
+      "px": 85,
+      "py": 306
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "right",
+   "hue": 19,
+   "hueShare": 0.453,
+   "colors": [
+    "#4b434a",
+    "#362928",
+    "#875639",
+    "#655c63",
+    "#643c29"
+   ],
+   "roles": [
+    "humanoid",
+    "shielded",
+    "guard",
+    "brute"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_riot_squad_officer#0",
+    "batch": "fb_enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T09:52:59.392Z"
+}

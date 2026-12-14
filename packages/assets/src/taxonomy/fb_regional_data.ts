@@ -33,6 +33,16 @@ export const FB_BOSSES = [
   "goblin_auditor | Goblin Auditor | a towering goblin auditor in a red ledger robe and a tall black hat, holding a giant stamp mallet and a glowing quill pen | castle,library,city,village,ledger,clerk,stamp,quill | humanoid,caster,giant | slam,charge,summon",
   "lizard_treasurer | Lizard Treasurer | a tall green lizard treasurer in a black suit with a monocle, a heavy ledger book, a ring of keys and a long tail | castle,library,city,kobold,steward,ledger,monocle | humanoid,giant | sweep_melee,aimed_burst,summon",
   "season_spirit | Season Spirit | a giant floating masked spirit in a robe of petals, flames, leaves and snow, ringed by four season masks | sky,temple,meadow,season,masks,wheel | spirit,flying,giant | ring,charge,wall",
+  // Round B of the study (docs/feedback/streams/i-art.md): bosses its fifteen games name and the library could not draw.
+  "harvest_stag | Harvest Moon Stag | a giant pale silver stag with wide glowing golden antlers hung with sheaves of wheat, standing in side view | farm,autumn_woods,haunted,meadow,stag,deer,moon,harvest,antlers | animal,quadruped,beast,giant | charge,ring,summon",
+  "brass_owl | Brass Clockwork Owl | a huge mechanical owl of riveted brass plates with round glass lens eyes, gear-edged wings and a wind-up key in its back | factory,castle,library,clockwork,brass,owl,mechanical,gear,bird | construct,robot,flying,giant | fan,dash_combo,rain",
+  "ink_warden | Ink Warden | a tall hooded spirit made of flowing black ink with a pale blank paper mask and long dripping sleeves, holding a huge feather quill | library,ruins,underwater,shadow,ink,warden,archivist,spirit,quill | spirit,flying,giant | fan,wall,teleport_strike",
+  "dough_golem | Dough Golem | a huge lumpy golem of pale rising bread dough dusted with flour, with raisin eyes and two wooden rolling pins for fists | village,castle,candyland,kitchen,dough,bread,golem,food,baker | construct,blob,giant | slam,leap,summon",
+  "kettle_hydra | Kettle Hydra | a three-headed hydra whose heads are whistling copper kettles on long jointed steaming spout necks, rising from one big black iron stove pot | village,castle,factory,kitchen,kettle,hydra,steam,copper | construct,beast,giant | aimed_burst,sweep_melee,rain",
+  "grand_souffle | Grand Souffle | a towering golden baked pudding monster puffing up out of a white fluted dish, with a swirl of cream for a crown, two cherry eyes and curls of steam | village,castle,candyland,kitchen,souffle,dessert,cake,pudding,food | blob,construct,giant | ring,slam,enrage",
+  "paper_dragon | Paper Dragon | a long folded origami dragon of red and gold paper with sharp creased wings and a tail of paper chains | library,castle,temple,paper,origami,dragon,folded | construct,flying,giant | spiral,fan,dash_combo",
+  "infected_brute | Bloated Brute | a towering adult man in torn grey dock overalls with pale grey-green skin, blank white eyes and one huge swollen arm, lumbering | city,harbor,downtown,zombie,infected,undead,outbreak,brute | humanoid,undead,giant | charge,slam,summon",
+  "iron_sheriff | Iron Sheriff | a tall adult man frontier sheriff with a grey handlebar moustache, a long black coat, a silver star badge and a long rifle | desert,village,sheriff,lawman,western,frontier,posse | humanoid,giant | aimed_burst,charge,summon",
 ];
 
 /** Enemies: id | name | subject | themes and search words | archetypes | body roles. */
@@ -80,6 +90,18 @@ export const FB_ENEMIES = [
   "clockwork_owlet | Clockwork Owlet | a small brass clockwork owlet with round glass eyes, riveted wing plates and a wind-up key in its back | factory,castle,library,clockwork,brass,owl,owlet,gear | flyer,swarm,orbiter | construct,robot,bird,flying",
   "bookcase_golem | Bookcase Golem | a lumbering golem built of stacked wooden bookcases with spilling books for shoulders and two glowing blue eyes between the shelves | library,ruins,castle,bookcase,books,golem,wood | brute,guard,walker | construct,giant",
   "straw_crow_scarecrow | Wicked Scarecrow | a ragged hostile scarecrow with a torn sack face, glowing orange eyes, a black hat and long twig fingers | farm,autumn_woods,haunted,scarecrow,straw,harvest | walker,ambusher,guard | construct,humanoid",
+  // Round B of the study: the hostile kinds its games name.
+  "field_rat | Field Rat | a scruffy brown field rat with a pink tail, sharp front teeth and a stolen ear of corn | farm,autumn_woods,meadow,village,rat,rodent,harvest,vermin | chaser,swarm,walker | animal",
+  "paper_crane | Paper Crane | a folded white origami crane with sharp creased wings and a red ink dot for an eye | library,castle,temple,paper,origami,crane,bird,folded | flyer,swarm,chaser | construct,bird,flying",
+  "snipping_scissors | Snipping Scissors | a pair of big steel tailor scissors with black loop handles that walks on its two blade points, snapping open and shut | library,castle,village,paper,scissors,blades,trap | chaser,ambusher,walker | construct",
+  "spiny_urchin | Spiny Urchin | a round purple sea urchin with long sharp black spines and two small eyes peering out | beach,underwater,cave,sea,urchin,spines,tide | walker,guard,turret | animal",
+  "desert_jackal | Desert Jackal | a lean sandy-grey jackal with big pointed ears, a black-tipped tail and bared teeth | desert,ruins,mountain,jackal,canine,night,dunes | chaser,charger,ambusher | animal,quadruped",
+  "thistle_hopper | Thistle Hopper | a small round creature made of a purple thistle flower head with spiky green leaves for legs and two bright eyes | meadow,mountain,sky_islands,forest,thistle,plant,hopper,spiky | hopper,chaser,swarm | plant",
+  "infected_walker | Infected Walker | a shambling adult man in a torn rain jacket with pale grey-green skin, blank white eyes and arms reaching forward | city,harbor,downtown,suburbs,zombie,infected,undead,outbreak | walker,chaser,swarm | humanoid,undead",
+  "infected_runner | Infected Runner | a gaunt adult woman in a torn hospital gown with pale grey-green skin, blank white eyes and matted hair, sprinting bent forward | city,harbor,downtown,suburbs,zombie,infected,undead,outbreak | chaser,charger,ambusher | humanoid,undead",
+  "looter_brawler | Looter Brawler | an adult man looter in a hooded raincoat with a scarf over his face and a backpack, swinging a wooden plank | city,harbor,downtown,suburbs,looter,scavenger,thug,outbreak | walker,chaser,guard | humanoid",
+  "posse_deputy | Posse Deputy | an adult man frontier deputy in a brown hat, a tan vest with a tin star and a red neckerchief, aiming a revolver | desert,village,mountain,deputy,lawman,sheriff,posse,western | shooter,chaser | humanoid",
+  "riot_squad_officer | Riot Squad Officer | an adult man police officer of the 1930s in a long dark blue greatcoat and a domed steel helmet, holding a round wooden shield and a truncheon | city,harbor,downtown,police,riot,period,noir,officer | shielded,guard,brute | humanoid",
 ];
 
 /** Named characters: id | name | subject | themes and search words | roles. Heroes are marked by `hero` in the roles. */
@@ -118,6 +140,15 @@ export const FB_FOLK = [
   "npc_inspector | Police Inspector | a stern middle-aged man police inspector in a long grey overcoat and a bowler hat with a neat moustache and a small notebook | city,castle,village,inspector,detective,police,mystery,hotel | humanoid,guard",
   "npc_hotel_porter | Hotel Porter | a tall thin man hotel porter in a red uniform jacket with gold buttons and a round pillbox cap, carrying a ring of keys | city,castle,village,hotel,porter,bellhop,servant | humanoid",
   "npc_talking_goat | Talking Goat | a shaggy white goat with curled horns, a wise bearded face and a blue woven scarf, standing on four legs | mountain,sky_islands,meadow,farm,goat,herd,sky | animal,quadruped",
+  // Round B of the study: heroes and townsfolk its games name.
+  "chr_hermit_crab_knight | Hermit Crab Knight | a small orange hermit crab knight in a spiral sea shell with a tiny steel helmet, holding a short needle sword in one claw | beach,underwater,cave,sea,crab,hermit,knight,shell,tide | hero,animal,melee",
+  "chr_line_cook | Tiny Line Cook | a tiny cheerful cook in a white jacket and a tall white hat with a red neckerchief, holding a big steel ladle and a pot lid as a shield | village,castle,candyland,kitchen,cook,chef,ladle,food | hero,humanoid,melee",
+  "chr_origami_fox | Origami Fox | a small fox folded from bright orange paper with white creased cheeks, a sharp folded tail and black ink-dot eyes | library,castle,temple,paper,origami,fox,folded | hero,animal,melee",
+  "chr_clockwork_mouse | Clockwork Mouse | a small brass clockwork mouse with round rivets, big copper ears, a spring tail and a wind-up key in its back | factory,castle,library,clockwork,brass,mouse,mechanical,gear | hero,robot,animal,melee",
+  "npc_starfish_villager | Starfish Villager | a cheerful orange starfish villager with a tiny blue scarf standing on two of its arms | beach,underwater,cave,sea,starfish,tide,villager | animal",
+  "npc_shrimp_shopkeeper | Shrimp Shopkeeper | a pink shrimp shopkeeper with long whiskers, round spectacles and a kelp-green apron behind a little shell counter | beach,underwater,cave,sea,shrimp,prawn,tide,shop | animal,merchant",
+  "npc_scribe | Young Scribe | a thin young man scribe in a long grey robe with ink-stained fingers, a leather book satchel and a quill behind one ear | library,ruins,castle,village,scribe,scholar,monk,archive | humanoid",
+  "npc_scribe_woman | Scribe Woman | a woman scribe with a long dark braid in a blue-grey robe and a brown apron, holding a rolled scroll and an ink pot | library,ruins,castle,village,scribe,scholar,archive | humanoid",
 ];
 
 /**

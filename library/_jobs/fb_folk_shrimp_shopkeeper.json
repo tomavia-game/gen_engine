@@ -1,0 +1,124 @@
+{
+ "job": "fb_folk_shrimp_shopkeeper",
+ "group": "fb_folk_regional",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_shrimp_shopkeeper",
+   "kind": "character",
+   "name": "Shrimp Shopkeeper",
+   "tags": [
+    "shrimp",
+    "shopkeeper",
+    "npc",
+    "villager",
+    "beach",
+    "underwater",
+    "cave",
+    "sea",
+    "prawn",
+    "tide",
+    "shop",
+    "animal",
+    "merchant",
+    "green",
+    "pink"
+   ],
+   "desc": "NPC: a pink shrimp shopkeeper with long whiskers, round spectacles and a kelp-green apron behind a little shell counter.",
+   "biomes": [
+    "beach",
+    "underwater",
+    "cave",
+    "crystal_cave",
+    "mountain",
+    "dungeon"
+   ],
+   "file": "character/npc_shrimp_shopkeeper.webp",
+   "w": 1946,
+   "h": 330,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 10,
+      "w": 323,
+      "h": 320,
+      "px": 176,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 325,
+      "y": 7,
+      "w": 325,
+      "h": 323,
+      "px": 184,
+      "py": 323
+     },
+     {
+      "x": 652,
+      "y": 10,
+      "w": 322,
+      "h": 320,
+      "px": 186,
+      "py": 320
+     }
+    ],
+    "jump": [
+     {
+      "x": 976,
+      "y": 8,
+      "w": 318,
+      "h": 322,
+      "px": 206,
+      "py": 322
+     }
+    ],
+    "cast": [
+     {
+      "x": 1296,
+      "y": 10,
+      "w": 323,
+      "h": 320,
+      "px": 180,
+      "py": 320
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1621,
+      "y": 0,
+      "w": 325,
+      "h": 330,
+      "px": 175,
+      "py": 330
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.817,
+   "colors": [
+    "#eb8765",
+    "#eac798",
+    "#585829",
+    "#49270b",
+    "#d6684b"
+   ],
+   "roles": [
+    "npc",
+    "animal",
+    "merchant"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_shrimp_shopkeeper#0",
+    "batch": "fb_folk_regional"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T09:53:21.075Z"
+}

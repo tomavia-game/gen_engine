@@ -1,0 +1,124 @@
+{
+ "job": "fb_folk_hermit_crab_knight",
+ "group": "fb_folk_regional",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_hermit_crab_knight",
+   "kind": "character",
+   "name": "Hermit Crab Knight",
+   "tags": [
+    "hermit",
+    "crab",
+    "knight",
+    "hero",
+    "player",
+    "beach",
+    "underwater",
+    "cave",
+    "sea",
+    "shell",
+    "tide",
+    "animal",
+    "melee",
+    "orange",
+    "spiral"
+   ],
+   "desc": "Playable hero: a small orange hermit crab knight in a spiral sea shell with a tiny steel helmet, holding a short needle sword in one claw.",
+   "biomes": [
+    "beach",
+    "underwater",
+    "cave",
+    "crystal_cave",
+    "mountain",
+    "dungeon"
+   ],
+   "file": "character/chr_hermit_crab_knight.webp",
+   "w": 1983,
+   "h": 624,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 386,
+      "h": 320,
+      "px": 184,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 388,
+      "y": 0,
+      "w": 385,
+      "h": 320,
+      "px": 192,
+      "py": 320
+     },
+     {
+      "x": 775,
+      "y": 5,
+      "w": 383,
+      "h": 315,
+      "px": 181,
+      "py": 315
+     }
+    ],
+    "jump": [
+     {
+      "x": 1160,
+      "y": 20,
+      "w": 377,
+      "h": 300,
+      "px": 175,
+      "py": 300
+     }
+    ],
+    "attack": [
+     {
+      "x": 1539,
+      "y": 17,
+      "w": 444,
+      "h": 303,
+      "px": 168,
+      "py": 303
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 322,
+      "w": 391,
+      "h": 302,
+      "px": 221,
+      "py": 302
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.956,
+   "colors": [
+    "#4a2715",
+    "#e6844c",
+    "#e9c698",
+    "#a64a3b",
+    "#c79868"
+   ],
+   "roles": [
+    "hero",
+    "animal",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_hermit_crab_knight#0",
+    "batch": "fb_folk_regional"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T09:53:02.169Z"
+}

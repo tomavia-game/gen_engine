@@ -270,4 +270,12 @@ export const RIDES: string[] = [
   "vintage_taxi | Vintage Taxi | 1930s taxi cab with a tall boxy body, running boards, round headlamps, yellow paint with a black roof and a small roof lamp | car | period,vintage,taxi,civilian,noir",
   "vintage_motorcycle | Vintage Motorcycle | 1930s motorcycle with a teardrop black fuel tank, a sprung leather saddle, a big round headlamp and leather saddlebags, no rider | bike | period,vintage,noir",
   "cabin_launch | Cabin Launch | 1930s wooden harbour launch with a varnished brown hull, a small white cabin with round portholes and a brass lamp on the bow | boat | period,vintage,harbor,water,launch,noir",
+  // Round B of the study: a street-racing game, a highway patrol, a station's security, a port city's ferry.
+  "rally_car | Rally Car | compact rally car with wide wheel arches, a roof scoop, a rear wing, mud flaps and a white body with one blue stripe, no lettering | fast_car | modern,racing,fast,rally",
+  "hot_rod | Hot Rod | open-engine hot rod with a chopped black body painted with orange flames, big rear wheels and chrome exhaust pipes | fast_car | modern,racing,fast,retro",
+  "street_racer | Street Racer | low tuned street racing coupe with a wide body kit, a tall rear wing, a bonnet vent and bright lime green paint, no lettering | fast_car | modern,racing,fast,tuned",
+  "supercar | Supercar | wedge-shaped mid-engine supercar with sharp air intakes, a low glass canopy and bright yellow paint | fast_car | modern,racing,fast,exotic",
+  "highway_patrol_car | Highway Patrol Car | low fast police pursuit coupe painted black and white with a slim red and blue light bar on the roof and a push bumper, no lettering | fast_car | modern,police,law,siren,pursuit",
+  "security_hover_cruiser | Security Hover Cruiser | armoured hover patrol car with no wheels, a dark navy and white body, a red and blue light bar and glowing cyan lift pads underneath, no lettering | hover | scifi,future,police,law,siren",
+  "harbour_ferry | Harbour Ferry | small flat car ferry boat with a white wheelhouse at one side, a red hull, a ramp at the bow and a single funnel | boat | modern,harbor,water,ferry",
 ];

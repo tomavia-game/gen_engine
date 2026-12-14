@@ -1,0 +1,128 @@
+{
+ "job": "fb_enemy_infected_walker",
+ "group": "fb_enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_infected_walker",
+   "kind": "enemy",
+   "name": "Infected Walker",
+   "tags": [
+    "infected",
+    "walker",
+    "zombie",
+    "outbreak",
+    "enemy",
+    "city",
+    "chaser",
+    "swarm",
+    "humanoid",
+    "undead",
+    "green",
+    "white",
+    "grey",
+    "pale",
+    "shambling"
+   ],
+   "desc": "A city enemy, a shambling adult man in a torn rain jacket with pale grey-green skin, blank white eyes and arms reaching forward; suits the walker, chaser, swarm archetypes.",
+   "biomes": [
+    "city",
+    "harbor",
+    "downtown",
+    "suburbs",
+    "crypt",
+    "haunted",
+    "dungeon",
+    "ruins"
+   ],
+   "file": "enemy/enm_infected_walker.webp",
+   "w": 1129,
+   "h": 230,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 7,
+      "w": 156,
+      "h": 223,
+      "px": 55,
+      "py": 223
+     }
+    ],
+    "walk": [
+     {
+      "x": 158,
+      "y": 7,
+      "w": 164,
+      "h": 223,
+      "px": 58,
+      "py": 223
+     },
+     {
+      "x": 324,
+      "y": 10,
+      "w": 190,
+      "h": 220,
+      "px": 79,
+      "py": 220
+     }
+    ],
+    "tell": [
+     {
+      "x": 516,
+      "y": 0,
+      "w": 176,
+      "h": 230,
+      "px": 64,
+      "py": 230
+     }
+    ],
+    "attack": [
+     {
+      "x": 694,
+      "y": 14,
+      "w": 240,
+      "h": 216,
+      "px": 90,
+      "py": 216
+     }
+    ],
+    "hurt": [
+     {
+      "x": 936,
+      "y": 7,
+      "w": 193,
+      "h": 223,
+      "px": 76,
+      "py": 223
+     }
+    ]
+   },
+   "tiles": 0.7,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.941,
+   "colors": [
+    "#382418",
+    "#594538",
+    "#ca9537",
+    "#98672a",
+    "#b9a47a"
+   ],
+   "roles": [
+    "humanoid",
+    "undead",
+    "walker",
+    "chaser",
+    "swarm"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_infected_walker#0",
+    "batch": "fb_enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T09:52:43.482Z"
+}

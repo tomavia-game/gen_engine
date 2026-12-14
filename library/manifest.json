@@ -1,7 +1,7 @@
 {
  "version": 1,
  "style": "Hand-painted storybook 2D game art: soft gouache and watercolor texture, clean readable silhouette, thin dark warm-brown ink outline of even weight, gentle three-tone shading with light from the upper left, rich slightly muted colors. No text, no watermark, no ground shadow, no scenery.",
- "generatedAt": "2026-12-14T09:32:48.641Z",
+ "generatedAt": "2026-12-14T09:54:16.519Z",
  "assets": [
   {
    "id": "chr_alien_kid",
@@ -995,6 +995,122 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "chr_chef#0",
     "batch": "heroes"
+   }
+  },
+  {
+   "id": "chr_clockwork_mouse",
+   "kind": "character",
+   "name": "Clockwork Mouse",
+   "tags": [
+    "clockwork",
+    "mouse",
+    "hero",
+    "player",
+    "factory",
+    "castle",
+    "library",
+    "brass",
+    "mechanical",
+    "gear",
+    "robot",
+    "animal",
+    "melee",
+    "copper",
+    "round"
+   ],
+   "desc": "Playable hero: a small brass clockwork mouse with round rivets, big copper ears, a spring tail and a wind-up key in its back.",
+   "biomes": [
+    "factory",
+    "castle",
+    "dungeon",
+    "village",
+    "city",
+    "library"
+   ],
+   "file": "character/chr_clockwork_mouse.webp",
+   "w": 1701,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 263,
+      "h": 320,
+      "px": 133,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 265,
+      "y": 3,
+      "w": 269,
+      "h": 317,
+      "px": 133,
+      "py": 317
+     },
+     {
+      "x": 536,
+      "y": 3,
+      "w": 265,
+      "h": 317,
+      "px": 126,
+      "py": 317
+     }
+    ],
+    "jump": [
+     {
+      "x": 803,
+      "y": 24,
+      "w": 265,
+      "h": 296,
+      "px": 119,
+      "py": 296
+     }
+    ],
+    "attack": [
+     {
+      "x": 1070,
+      "y": 24,
+      "w": 356,
+      "h": 296,
+      "px": 124,
+      "py": 296
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1428,
+      "y": 17,
+      "w": 273,
+      "h": 303,
+      "px": 156,
+      "py": 303
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.942,
+   "colors": [
+    "#371a08",
+    "#885628",
+    "#b87828",
+    "#d57949",
+    "#663b19"
+   ],
+   "roles": [
+    "hero",
+    "robot",
+    "animal",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_clockwork_mouse#0",
+    "batch": "fb_folk_regional"
    }
   },
   {
@@ -2099,6 +2215,119 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "fb_chr_bog_fisher#0",
     "batch": "fb_folk_haunted"
+   }
+  },
+  {
+   "id": "chr_fb_bookkeeper",
+   "kind": "character",
+   "name": "Bookkeeper",
+   "tags": [
+    "bookkeeper",
+    "npc",
+    "modern",
+    "adult",
+    "city",
+    "fixer",
+    "accountant",
+    "clerk",
+    "debt",
+    "collector",
+    "noir",
+    "humanoid",
+    "civilian",
+    "period",
+    "green"
+   ],
+   "desc": "NPC: a thin adult man bookkeeper in a grey waistcoat with sleeve garters, round glasses and a green eyeshade, holding a ledger under one arm.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_fb_bookkeeper.webp",
+   "w": 908,
+   "h": 329,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 9,
+      "w": 104,
+      "h": 320,
+      "px": 54,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 106,
+      "y": 18,
+      "w": 169,
+      "h": 311,
+      "px": 83,
+      "py": 311
+     },
+     {
+      "x": 277,
+      "y": 16,
+      "w": 171,
+      "h": 313,
+      "px": 85,
+      "py": 313
+     }
+    ],
+    "cast": [
+     {
+      "x": 450,
+      "y": 8,
+      "w": 159,
+      "h": 321,
+      "px": 58,
+      "py": 321
+     },
+     {
+      "x": 611,
+      "y": 0,
+      "w": 151,
+      "h": 329,
+      "px": 58,
+      "py": 329
+     }
+    ],
+    "hurt": [
+     {
+      "x": 764,
+      "y": 21,
+      "w": 144,
+      "h": 308,
+      "px": 74,
+      "py": 308
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 22,
+   "hueShare": 0.966,
+   "colors": [
+    "#785944",
+    "#563a2a",
+    "#e5a679",
+    "#3a2417",
+    "#e4c9a8"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "npc",
+    "civilian",
+    "period"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_roundb_bookkeeper#0",
+    "batch": "fb_roundb_cast"
    }
   },
   {
@@ -3647,6 +3876,121 @@
    }
   },
   {
+   "id": "chr_fb_ferry_mechanic",
+   "kind": "character",
+   "name": "Ferry Mechanic",
+   "tags": [
+    "ferry",
+    "mechanic",
+    "hero",
+    "modern",
+    "adult",
+    "harbor",
+    "port",
+    "survivor",
+    "outbreak",
+    "humanoid",
+    "melee",
+    "yellow",
+    "grey",
+    "woman",
+    "rain"
+   ],
+   "desc": "Playable hero: an adult woman ferry mechanic in a yellow rain jacket over grey overalls, a tool belt and a heavy pipe wrench held ready.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_fb_ferry_mechanic.webp",
+   "w": 1314,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 140,
+      "h": 320,
+      "px": 52,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 142,
+      "y": 14,
+      "w": 195,
+      "h": 306,
+      "px": 101,
+      "py": 306
+     },
+     {
+      "x": 339,
+      "y": 15,
+      "w": 198,
+      "h": 305,
+      "px": 100,
+      "py": 305
+     }
+    ],
+    "jump": [
+     {
+      "x": 539,
+      "y": 85,
+      "w": 202,
+      "h": 235,
+      "px": 85,
+      "py": 235
+     }
+    ],
+    "attack": [
+     {
+      "x": 743,
+      "y": 55,
+      "w": 331,
+      "h": 265,
+      "px": 133,
+      "py": 265
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1076,
+      "y": 41,
+      "w": 238,
+      "h": 279,
+      "px": 125,
+      "py": 279
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 31,
+   "hueShare": 0.986,
+   "colors": [
+    "#796855",
+    "#e7a627",
+    "#56493a",
+    "#472a14",
+    "#c88718"
+   ],
+   "roles": [
+    "hero",
+    "humanoid",
+    "hero",
+    "modern",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_roundb_ferry_mechanic#0",
+    "batch": "fb_roundb_cast"
+   }
+  },
+  {
    "id": "chr_fb_ferryman",
    "kind": "character",
    "name": "Ferryman",
@@ -3866,6 +4210,123 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "fb_chr_flat_cap_docker#0",
     "batch": "fb_folk_period"
+   }
+  },
+  {
+   "id": "chr_fb_frontier_drifter",
+   "kind": "character",
+   "name": "Frontier Drifter",
+   "tags": [
+    "frontier",
+    "drifter",
+    "hero",
+    "modern",
+    "adult",
+    "western",
+    "outlaw",
+    "gunslinger",
+    "humanoid",
+    "ranged",
+    "brown",
+    "lean",
+    "man",
+    "old",
+    "west"
+   ],
+   "desc": "Playable hero: a lean adult man drifter of the old west in a dusty brown hat, a faded poncho and worn boots, a revolver held low.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city",
+    "desert",
+    "farm"
+   ],
+   "file": "character/chr_fb_frontier_drifter.webp",
+   "w": 1240,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 128,
+      "h": 320,
+      "px": 66,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 130,
+      "y": 1,
+      "w": 188,
+      "h": 319,
+      "px": 98,
+      "py": 319
+     },
+     {
+      "x": 320,
+      "y": 5,
+      "w": 197,
+      "h": 315,
+      "px": 104,
+      "py": 315
+     }
+    ],
+    "jump": [
+     {
+      "x": 519,
+      "y": 78,
+      "w": 201,
+      "h": 242,
+      "px": 107,
+      "py": 242
+     }
+    ],
+    "attack": [
+     {
+      "x": 722,
+      "y": 24,
+      "w": 296,
+      "h": 296,
+      "px": 116,
+      "py": 296
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1020,
+      "y": 15,
+      "w": 220,
+      "h": 305,
+      "px": 138,
+      "py": 305
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.993,
+   "colors": [
+    "#694836",
+    "#482817",
+    "#986846",
+    "#b78658",
+    "#e9ac74"
+   ],
+   "roles": [
+    "hero",
+    "humanoid",
+    "hero",
+    "frontier",
+    "ranged"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_roundb_frontier_drifter#0",
+    "batch": "fb_roundb_cast"
    }
   },
   {
@@ -5747,6 +6208,119 @@
    }
   },
   {
+   "id": "chr_fb_noblewoman",
+   "kind": "character",
+   "name": "Lady in an Evening Gown",
+   "tags": [
+    "lady",
+    "evening",
+    "gown",
+    "npc",
+    "modern",
+    "adult",
+    "hotel",
+    "manor",
+    "noble",
+    "guest",
+    "mystery",
+    "humanoid",
+    "civilian",
+    "period",
+    "blue"
+   ],
+   "desc": "NPC: an elegant adult woman in her fifties with grey hair pinned up, a long dark blue evening gown, a pearl necklace and a fur stole.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_fb_noblewoman.webp",
+   "w": 832,
+   "h": 321,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 95,
+      "h": 320,
+      "px": 48,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 97,
+      "y": 9,
+      "w": 159,
+      "h": 312,
+      "px": 77,
+      "py": 312
+     },
+     {
+      "x": 258,
+      "y": 8,
+      "w": 167,
+      "h": 313,
+      "px": 82,
+      "py": 313
+     }
+    ],
+    "cast": [
+     {
+      "x": 427,
+      "y": 1,
+      "w": 142,
+      "h": 320,
+      "px": 47,
+      "py": 320
+     },
+     {
+      "x": 571,
+      "y": 0,
+      "w": 129,
+      "h": 321,
+      "px": 47,
+      "py": 321
+     }
+    ],
+    "hurt": [
+     {
+      "x": 702,
+      "y": 9,
+      "w": 130,
+      "h": 312,
+      "px": 70,
+      "py": 312
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.447,
+   "colors": [
+    "#464659",
+    "#ebb787",
+    "#2c2a37",
+    "#da9767",
+    "#a67b56"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "npc",
+    "civilian",
+    "period"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_roundb_noblewoman#0",
+    "batch": "fb_roundb_cast"
+   }
+  },
+  {
    "id": "chr_fb_offduty_pilot",
    "kind": "character",
    "name": "Off-Duty Pilot",
@@ -6524,6 +7098,120 @@
    }
   },
   {
+   "id": "chr_fb_police_sergeant",
+   "kind": "character",
+   "name": "Police Sergeant",
+   "tags": [
+    "police",
+    "sergeant",
+    "npc",
+    "modern",
+    "adult",
+    "city",
+    "law",
+    "officer",
+    "captain",
+    "chief",
+    "humanoid",
+    "blue",
+    "dark",
+    "broad",
+    "man"
+   ],
+   "desc": "NPC: a broad adult man police sergeant in a dark blue uniform with a peaked cap and sergeant stripes, hands behind his back.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_fb_police_sergeant.webp",
+   "w": 1052,
+   "h": 326,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 6,
+      "w": 124,
+      "h": 320,
+      "px": 64,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 126,
+      "y": 8,
+      "w": 189,
+      "h": 318,
+      "px": 90,
+      "py": 318
+     },
+     {
+      "x": 317,
+      "y": 10,
+      "w": 181,
+      "h": 316,
+      "px": 85,
+      "py": 316
+     }
+    ],
+    "cast": [
+     {
+      "x": 500,
+      "y": 3,
+      "w": 191,
+      "h": 323,
+      "px": 66,
+      "py": 323
+     },
+     {
+      "x": 693,
+      "y": 0,
+      "w": 175,
+      "h": 326,
+      "px": 69,
+      "py": 326
+     }
+    ],
+    "hurt": [
+     {
+      "x": 870,
+      "y": 9,
+      "w": 182,
+      "h": 317,
+      "px": 98,
+      "py": 317
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.327,
+   "colors": [
+    "#494a55",
+    "#666567",
+    "#37261a",
+    "#e5b887",
+    "#684527"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "npc",
+    "law",
+    "police",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_roundb_police_sergeant#0",
+    "batch": "fb_roundb_cast"
+   }
+  },
+  {
    "id": "chr_fb_prospector",
    "kind": "character",
    "name": "Old Prospector",
@@ -6631,6 +7319,234 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "fb_chr_prospector#0",
     "batch": "fb_folk_frontier"
+   }
+  },
+  {
+   "id": "chr_fb_race_mechanic",
+   "kind": "character",
+   "name": "Race Mechanic",
+   "tags": [
+    "race",
+    "mechanic",
+    "npc",
+    "modern",
+    "adult",
+    "racing",
+    "garage",
+    "driver",
+    "humanoid",
+    "civilian",
+    "merchant",
+    "blue",
+    "dark",
+    "woman",
+    "short"
+   ],
+   "desc": "NPC: an adult woman race mechanic with short dark hair in oil-stained blue overalls, a wrench in one hand and a rag in her pocket.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_fb_race_mechanic.webp",
+   "w": 923,
+   "h": 330,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 10,
+      "w": 98,
+      "h": 320,
+      "px": 51,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 100,
+      "y": 15,
+      "w": 193,
+      "h": 315,
+      "px": 101,
+      "py": 315
+     },
+     {
+      "x": 295,
+      "y": 15,
+      "w": 188,
+      "h": 315,
+      "px": 95,
+      "py": 315
+     }
+    ],
+    "cast": [
+     {
+      "x": 485,
+      "y": 12,
+      "w": 148,
+      "h": 318,
+      "px": 52,
+      "py": 318
+     },
+     {
+      "x": 635,
+      "y": 0,
+      "w": 140,
+      "h": 330,
+      "px": 50,
+      "py": 330
+     }
+    ],
+    "hurt": [
+     {
+      "x": 777,
+      "y": 17,
+      "w": 146,
+      "h": 313,
+      "px": 73,
+      "py": 313
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.645,
+   "colors": [
+    "#392518",
+    "#585559",
+    "#573a26",
+    "#e6a767",
+    "#3a3b45"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "npc",
+    "civilian",
+    "modern",
+    "merchant"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_roundb_race_mechanic#0",
+    "batch": "fb_roundb_cast"
+   }
+  },
+  {
+   "id": "chr_fb_rail_boss",
+   "kind": "character",
+   "name": "Rail Boss",
+   "tags": [
+    "rail",
+    "boss",
+    "npc",
+    "modern",
+    "adult",
+    "frontier",
+    "western",
+    "railroad",
+    "tycoon",
+    "humanoid",
+    "gold",
+    "black",
+    "heavy",
+    "man",
+    "railway"
+   ],
+   "desc": "NPC: a heavy adult man railway boss of the old west in a black frock coat, a gold watch chain, a bowler hat and a stern scowl.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city",
+    "desert",
+    "farm"
+   ],
+   "file": "character/chr_fb_rail_boss.webp",
+   "w": 1154,
+   "h": 323,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 3,
+      "w": 142,
+      "h": 320,
+      "px": 70,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 144,
+      "y": 2,
+      "w": 206,
+      "h": 321,
+      "px": 100,
+      "py": 321
+     },
+     {
+      "x": 352,
+      "y": 0,
+      "w": 205,
+      "h": 323,
+      "px": 95,
+      "py": 323
+     }
+    ],
+    "cast": [
+     {
+      "x": 559,
+      "y": 3,
+      "w": 201,
+      "h": 320,
+      "px": 70,
+      "py": 320
+     },
+     {
+      "x": 762,
+      "y": 3,
+      "w": 180,
+      "h": 320,
+      "px": 73,
+      "py": 320
+     }
+    ],
+    "hurt": [
+     {
+      "x": 944,
+      "y": 4,
+      "w": 210,
+      "h": 319,
+      "px": 124,
+      "py": 319
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 22,
+   "hueShare": 0.871,
+   "colors": [
+    "#46352b",
+    "#271c15",
+    "#654a39",
+    "#f4b886",
+    "#e69a67"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "npc",
+    "frontier"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_roundb_rail_boss#0",
+    "batch": "fb_roundb_cast"
    }
   },
   {
@@ -6855,6 +7771,232 @@
    }
   },
   {
+   "id": "chr_fb_retired_colonel",
+   "kind": "character",
+   "name": "Retired Colonel",
+   "tags": [
+    "retired",
+    "colonel",
+    "npc",
+    "modern",
+    "adult",
+    "hotel",
+    "manor",
+    "guest",
+    "mystery",
+    "humanoid",
+    "civilian",
+    "period",
+    "white",
+    "stout",
+    "man"
+   ],
+   "desc": "NPC: a stout adult man in his sixties with a white walrus moustache, a tweed jacket, a monocle and a walking stick.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_fb_retired_colonel.webp",
+   "w": 1208,
+   "h": 326,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 6,
+      "w": 174,
+      "h": 320,
+      "px": 74,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 176,
+      "y": 9,
+      "w": 212,
+      "h": 317,
+      "px": 113,
+      "py": 317
+     },
+     {
+      "x": 390,
+      "y": 7,
+      "w": 201,
+      "h": 319,
+      "px": 93,
+      "py": 319
+     }
+    ],
+    "cast": [
+     {
+      "x": 593,
+      "y": 1,
+      "w": 213,
+      "h": 325,
+      "px": 78,
+      "py": 325
+     },
+     {
+      "x": 808,
+      "y": 0,
+      "w": 199,
+      "h": 326,
+      "px": 82,
+      "py": 326
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1009,
+      "y": 16,
+      "w": 199,
+      "h": 310,
+      "px": 117,
+      "py": 310
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 30,
+   "hueShare": 0.981,
+   "colors": [
+    "#886734",
+    "#674926",
+    "#462a16",
+    "#ecaa75",
+    "#994623"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "npc",
+    "civilian",
+    "period"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_roundb_retired_colonel#0",
+    "batch": "fb_roundb_cast"
+   }
+  },
+  {
+   "id": "chr_fb_rival_driver",
+   "kind": "character",
+   "name": "Rival Driver",
+   "tags": [
+    "rival",
+    "driver",
+    "npc",
+    "modern",
+    "adult",
+    "racing",
+    "racer",
+    "street",
+    "humanoid",
+    "civilian",
+    "red",
+    "white",
+    "cocky",
+    "man",
+    "character"
+   ],
+   "desc": "NPC: a cocky adult man racing driver in a red and white racing jacket and jeans, a helmet under one arm.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_fb_rival_driver.webp",
+   "w": 1032,
+   "h": 327,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 7,
+      "w": 128,
+      "h": 320,
+      "px": 70,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 130,
+      "y": 12,
+      "w": 183,
+      "h": 315,
+      "px": 92,
+      "py": 315
+     },
+     {
+      "x": 315,
+      "y": 11,
+      "w": 183,
+      "h": 316,
+      "px": 92,
+      "py": 316
+     }
+    ],
+    "cast": [
+     {
+      "x": 500,
+      "y": 0,
+      "w": 186,
+      "h": 327,
+      "px": 74,
+      "py": 327
+     },
+     {
+      "x": 688,
+      "y": 0,
+      "w": 175,
+      "h": 327,
+      "px": 74,
+      "py": 327
+     }
+    ],
+    "hurt": [
+     {
+      "x": 865,
+      "y": 6,
+      "w": 167,
+      "h": 321,
+      "px": 87,
+      "py": 321
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.734,
+   "colors": [
+    "#67381a",
+    "#474749",
+    "#686a75",
+    "#b74829",
+    "#382519"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "npc",
+    "civilian",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_roundb_rival_driver#0",
+    "batch": "fb_roundb_cast"
+   }
+  },
+  {
    "id": "chr_fb_saloon_keeper",
    "kind": "character",
    "name": "Saloon Keeper",
@@ -7071,6 +8213,118 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "fb_chr_scrap_trader#1",
     "batch": "fb_folk_wasteland"
+   }
+  },
+  {
+   "id": "chr_fb_security_chief",
+   "kind": "character",
+   "name": "Security Chief",
+   "tags": [
+    "security",
+    "chief",
+    "npc",
+    "modern",
+    "adult",
+    "scifi",
+    "station",
+    "corporate",
+    "guard",
+    "humanoid",
+    "orange",
+    "grey",
+    "dark",
+    "stern",
+    "woman"
+   ],
+   "desc": "NPC: a stern adult woman security chief in a dark grey uniform with an orange shoulder stripe, a headset and a tablet in one hand.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_fb_security_chief.webp",
+   "w": 963,
+   "h": 331,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 11,
+      "w": 119,
+      "h": 320,
+      "px": 52,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 121,
+      "y": 12,
+      "w": 181,
+      "h": 319,
+      "px": 90,
+      "py": 319
+     },
+     {
+      "x": 304,
+      "y": 12,
+      "w": 184,
+      "h": 319,
+      "px": 88,
+      "py": 319
+     }
+    ],
+    "cast": [
+     {
+      "x": 490,
+      "y": 7,
+      "w": 154,
+      "h": 324,
+      "px": 59,
+      "py": 324
+     },
+     {
+      "x": 646,
+      "y": 0,
+      "w": 160,
+      "h": 331,
+      "px": 86,
+      "py": 331
+     }
+    ],
+    "hurt": [
+     {
+      "x": 808,
+      "y": 13,
+      "w": 155,
+      "h": 318,
+      "px": 78,
+      "py": 318
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 21,
+   "hueShare": 0.916,
+   "colors": [
+    "#483a35",
+    "#66554b",
+    "#2b1c14",
+    "#e6b38a",
+    "#d6966b"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "npc",
+    "scifi"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_roundb_security_chief#0",
+    "batch": "fb_roundb_cast"
    }
   },
   {
@@ -8964,6 +10218,121 @@
    }
   },
   {
+   "id": "chr_hermit_crab_knight",
+   "kind": "character",
+   "name": "Hermit Crab Knight",
+   "tags": [
+    "hermit",
+    "crab",
+    "knight",
+    "hero",
+    "player",
+    "beach",
+    "underwater",
+    "cave",
+    "sea",
+    "shell",
+    "tide",
+    "animal",
+    "melee",
+    "orange",
+    "spiral"
+   ],
+   "desc": "Playable hero: a small orange hermit crab knight in a spiral sea shell with a tiny steel helmet, holding a short needle sword in one claw.",
+   "biomes": [
+    "beach",
+    "underwater",
+    "cave",
+    "crystal_cave",
+    "mountain",
+    "dungeon"
+   ],
+   "file": "character/chr_hermit_crab_knight.webp",
+   "w": 1983,
+   "h": 624,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 386,
+      "h": 320,
+      "px": 184,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 388,
+      "y": 0,
+      "w": 385,
+      "h": 320,
+      "px": 192,
+      "py": 320
+     },
+     {
+      "x": 775,
+      "y": 5,
+      "w": 383,
+      "h": 315,
+      "px": 181,
+      "py": 315
+     }
+    ],
+    "jump": [
+     {
+      "x": 1160,
+      "y": 20,
+      "w": 377,
+      "h": 300,
+      "px": 175,
+      "py": 300
+     }
+    ],
+    "attack": [
+     {
+      "x": 1539,
+      "y": 17,
+      "w": 444,
+      "h": 303,
+      "px": 168,
+      "py": 303
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 322,
+      "w": 391,
+      "h": 302,
+      "px": 221,
+      "py": 302
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.956,
+   "colors": [
+    "#4a2715",
+    "#e6844c",
+    "#e9c698",
+    "#a64a3b",
+    "#c79868"
+   ],
+   "roles": [
+    "hero",
+    "animal",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_hermit_crab_knight#0",
+    "batch": "fb_folk_regional"
+   }
+  },
+  {
    "id": "chr_jungle_explorer",
    "kind": "character",
    "name": "Jungle Explorer",
@@ -9179,6 +10548,120 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "chr_knight_pim#0",
     "batch": "heroes"
+   }
+  },
+  {
+   "id": "chr_line_cook",
+   "kind": "character",
+   "name": "Tiny Line Cook",
+   "tags": [
+    "tiny",
+    "line",
+    "cook",
+    "hero",
+    "player",
+    "village",
+    "castle",
+    "candyland",
+    "kitchen",
+    "chef",
+    "ladle",
+    "food",
+    "humanoid",
+    "melee",
+    "red"
+   ],
+   "desc": "Playable hero: a tiny cheerful cook in a white jacket and a tall white hat with a red neckerchief, holding a big steel ladle and a pot lid as a shield.",
+   "biomes": [
+    "village",
+    "castle",
+    "dungeon",
+    "city",
+    "candyland"
+   ],
+   "file": "character/chr_line_cook.webp",
+   "w": 1404,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 204,
+      "h": 320,
+      "px": 121,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 206,
+      "y": 2,
+      "w": 201,
+      "h": 318,
+      "px": 122,
+      "py": 318
+     },
+     {
+      "x": 409,
+      "y": 3,
+      "w": 205,
+      "h": 317,
+      "px": 122,
+      "py": 317
+     }
+    ],
+    "jump": [
+     {
+      "x": 616,
+      "y": 24,
+      "w": 219,
+      "h": 296,
+      "px": 118,
+      "py": 296
+     }
+    ],
+    "attack": [
+     {
+      "x": 837,
+      "y": 14,
+      "w": 307,
+      "h": 306,
+      "px": 89,
+      "py": 306
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1146,
+      "y": 14,
+      "w": 258,
+      "h": 306,
+      "px": 152,
+      "py": 306
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 22,
+   "hueShare": 0.839,
+   "colors": [
+    "#f7e3c9",
+    "#391608",
+    "#e8c6a9",
+    "#774836",
+    "#c8a898"
+   ],
+   "roles": [
+    "hero",
+    "humanoid",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_line_cook#0",
+    "batch": "fb_folk_regional"
    }
   },
   {
@@ -11959,6 +13442,121 @@
    "source": {
     "model": "gpt-image-2.6-sunburst",
     "sheet": "fb_folk_origami_bird#0",
+    "batch": "fb_folk_regional"
+   }
+  },
+  {
+   "id": "chr_origami_fox",
+   "kind": "character",
+   "name": "Origami Fox",
+   "tags": [
+    "origami",
+    "fox",
+    "hero",
+    "player",
+    "library",
+    "castle",
+    "temple",
+    "paper",
+    "folded",
+    "animal",
+    "melee",
+    "orange",
+    "white",
+    "black",
+    "bright"
+   ],
+   "desc": "Playable hero: a small fox folded from bright orange paper with white creased cheeks, a sharp folded tail and black ink-dot eyes.",
+   "biomes": [
+    "library",
+    "castle",
+    "dungeon",
+    "village",
+    "city",
+    "temple"
+   ],
+   "file": "character/chr_origami_fox.webp",
+   "w": 1788,
+   "h": 321,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 288,
+      "h": 320,
+      "px": 139,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 290,
+      "y": 0,
+      "w": 287,
+      "h": 321,
+      "px": 144,
+      "py": 321
+     },
+     {
+      "x": 579,
+      "y": 0,
+      "w": 288,
+      "h": 321,
+      "px": 149,
+      "py": 321
+     }
+    ],
+    "jump": [
+     {
+      "x": 869,
+      "y": 4,
+      "w": 281,
+      "h": 317,
+      "px": 146,
+      "py": 317
+     }
+    ],
+    "attack": [
+     {
+      "x": 1152,
+      "y": 9,
+      "w": 359,
+      "h": 312,
+      "px": 133,
+      "py": 312
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1513,
+      "y": 4,
+      "w": 275,
+      "h": 317,
+      "px": 125,
+      "py": 317
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 20,
+   "hueShare": 0.985,
+   "colors": [
+    "#f77824",
+    "#38180a",
+    "#f9d9b6",
+    "#d95416",
+    "#973814"
+   ],
+   "roles": [
+    "hero",
+    "animal",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_origami_fox#1",
     "batch": "fb_folk_regional"
    }
   },
@@ -21312,6 +22910,234 @@
    }
   },
   {
+   "id": "npc_scribe",
+   "kind": "character",
+   "name": "Young Scribe",
+   "tags": [
+    "young",
+    "scribe",
+    "npc",
+    "villager",
+    "library",
+    "ruins",
+    "castle",
+    "village",
+    "scholar",
+    "monk",
+    "archive",
+    "humanoid",
+    "grey",
+    "thin",
+    "man"
+   ],
+   "desc": "NPC: a thin young man scribe in a long grey robe with ink-stained fingers, a leather book satchel and a quill behind one ear.",
+   "biomes": [
+    "library",
+    "ruins",
+    "castle",
+    "dungeon",
+    "village",
+    "city"
+   ],
+   "file": "character/npc_scribe.webp",
+   "w": 1059,
+   "h": 321,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 139,
+      "h": 320,
+      "px": 75,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 141,
+      "y": 6,
+      "w": 170,
+      "h": 315,
+      "px": 84,
+      "py": 315
+     },
+     {
+      "x": 313,
+      "y": 4,
+      "w": 169,
+      "h": 317,
+      "px": 79,
+      "py": 317
+     }
+    ],
+    "jump": [
+     {
+      "x": 484,
+      "y": 23,
+      "w": 175,
+      "h": 298,
+      "px": 69,
+      "py": 298
+     }
+    ],
+    "cast": [
+     {
+      "x": 661,
+      "y": 0,
+      "w": 184,
+      "h": 321,
+      "px": 82,
+      "py": 321
+     }
+    ],
+    "hurt": [
+     {
+      "x": 847,
+      "y": 6,
+      "w": 212,
+      "h": 315,
+      "px": 132,
+      "py": 315
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 28,
+   "hueShare": 0.917,
+   "colors": [
+    "#382616",
+    "#593a23",
+    "#846c55",
+    "#f2bc86",
+    "#975637"
+   ],
+   "roles": [
+    "npc",
+    "humanoid"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_scribe#0",
+    "batch": "fb_folk_regional"
+   }
+  },
+  {
+   "id": "npc_scribe_woman",
+   "kind": "character",
+   "name": "Scribe Woman",
+   "tags": [
+    "scribe",
+    "woman",
+    "npc",
+    "villager",
+    "library",
+    "ruins",
+    "castle",
+    "village",
+    "scholar",
+    "archive",
+    "humanoid",
+    "blue",
+    "grey",
+    "brown",
+    "dark"
+   ],
+   "desc": "NPC: a woman scribe with a long dark braid in a blue-grey robe and a brown apron, holding a rolled scroll and an ink pot.",
+   "biomes": [
+    "library",
+    "ruins",
+    "castle",
+    "dungeon",
+    "village",
+    "city"
+   ],
+   "file": "character/npc_scribe_woman.webp",
+   "w": 1143,
+   "h": 325,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 5,
+      "w": 158,
+      "h": 320,
+      "px": 84,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 160,
+      "y": 6,
+      "w": 189,
+      "h": 319,
+      "px": 98,
+      "py": 319
+     },
+     {
+      "x": 351,
+      "y": 6,
+      "w": 178,
+      "h": 319,
+      "px": 91,
+      "py": 319
+     }
+    ],
+    "jump": [
+     {
+      "x": 531,
+      "y": 26,
+      "w": 201,
+      "h": 299,
+      "px": 114,
+      "py": 299
+     }
+    ],
+    "cast": [
+     {
+      "x": 734,
+      "y": 0,
+      "w": 196,
+      "h": 325,
+      "px": 93,
+      "py": 325
+     }
+    ],
+    "hurt": [
+     {
+      "x": 932,
+      "y": 10,
+      "w": 211,
+      "h": 315,
+      "px": 119,
+      "py": 315
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 22,
+   "hueShare": 0.762,
+   "colors": [
+    "#37231a",
+    "#6a6567",
+    "#f6c99a",
+    "#543c35",
+    "#965b37"
+   ],
+   "roles": [
+    "npc",
+    "humanoid"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_scribe_woman#0",
+    "batch": "fb_folk_regional"
+   }
+  },
+  {
    "id": "npc_seagull",
    "kind": "character",
    "name": "Seagull",
@@ -21523,6 +23349,121 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "npc_sheep_farmer#0",
     "batch": "npcs"
+   }
+  },
+  {
+   "id": "npc_shrimp_shopkeeper",
+   "kind": "character",
+   "name": "Shrimp Shopkeeper",
+   "tags": [
+    "shrimp",
+    "shopkeeper",
+    "npc",
+    "villager",
+    "beach",
+    "underwater",
+    "cave",
+    "sea",
+    "prawn",
+    "tide",
+    "shop",
+    "animal",
+    "merchant",
+    "green",
+    "pink"
+   ],
+   "desc": "NPC: a pink shrimp shopkeeper with long whiskers, round spectacles and a kelp-green apron behind a little shell counter.",
+   "biomes": [
+    "beach",
+    "underwater",
+    "cave",
+    "crystal_cave",
+    "mountain",
+    "dungeon"
+   ],
+   "file": "character/npc_shrimp_shopkeeper.webp",
+   "w": 1946,
+   "h": 330,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 10,
+      "w": 323,
+      "h": 320,
+      "px": 176,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 325,
+      "y": 7,
+      "w": 325,
+      "h": 323,
+      "px": 184,
+      "py": 323
+     },
+     {
+      "x": 652,
+      "y": 10,
+      "w": 322,
+      "h": 320,
+      "px": 186,
+      "py": 320
+     }
+    ],
+    "jump": [
+     {
+      "x": 976,
+      "y": 8,
+      "w": 318,
+      "h": 322,
+      "px": 206,
+      "py": 322
+     }
+    ],
+    "cast": [
+     {
+      "x": 1296,
+      "y": 10,
+      "w": 323,
+      "h": 320,
+      "px": 180,
+      "py": 320
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1621,
+      "y": 0,
+      "w": 325,
+      "h": 330,
+      "px": 175,
+      "py": 330
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.817,
+   "colors": [
+    "#eb8765",
+    "#eac798",
+    "#585829",
+    "#49270b",
+    "#d6684b"
+   ],
+   "roles": [
+    "npc",
+    "animal",
+    "merchant"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_shrimp_shopkeeper#0",
+    "batch": "fb_folk_regional"
    }
   },
   {
@@ -21967,6 +23908,120 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "npc_squirrel_courier#0",
     "batch": "npcs"
+   }
+  },
+  {
+   "id": "npc_starfish_villager",
+   "kind": "character",
+   "name": "Starfish Villager",
+   "tags": [
+    "starfish",
+    "villager",
+    "npc",
+    "beach",
+    "underwater",
+    "cave",
+    "sea",
+    "tide",
+    "animal",
+    "orange",
+    "blue",
+    "cheerful",
+    "tiny",
+    "chibi",
+    "character"
+   ],
+   "desc": "NPC: a cheerful orange starfish villager with a tiny blue scarf standing on two of its arms.",
+   "biomes": [
+    "beach",
+    "underwater",
+    "cave",
+    "crystal_cave",
+    "mountain",
+    "dungeon"
+   ],
+   "file": "character/npc_starfish_villager.webp",
+   "w": 1461,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 218,
+      "h": 320,
+      "px": 126,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 220,
+      "y": 3,
+      "w": 224,
+      "h": 317,
+      "px": 124,
+      "py": 317
+     },
+     {
+      "x": 446,
+      "y": 4,
+      "w": 230,
+      "h": 316,
+      "px": 122,
+      "py": 316
+     }
+    ],
+    "jump": [
+     {
+      "x": 678,
+      "y": 31,
+      "w": 258,
+      "h": 289,
+      "px": 125,
+      "py": 289
+     }
+    ],
+    "cast": [
+     {
+      "x": 938,
+      "y": 1,
+      "w": 264,
+      "h": 319,
+      "px": 131,
+      "py": 319
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1204,
+      "y": 7,
+      "w": 257,
+      "h": 313,
+      "px": 177,
+      "py": 313
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.91,
+   "colors": [
+    "#fa9847",
+    "#56260c",
+    "#c9562a",
+    "#e97735",
+    "#fbb466"
+   ],
+   "roles": [
+    "npc",
+    "animal"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_starfish_villager#0",
+    "batch": "fb_folk_regional"
    }
   },
   {
@@ -28122,6 +30177,121 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "enm_desert_bandit#0",
     "batch": "enemies"
+   }
+  },
+  {
+   "id": "enm_desert_jackal",
+   "kind": "enemy",
+   "name": "Desert Jackal",
+   "tags": [
+    "desert",
+    "jackal",
+    "canine",
+    "night",
+    "dunes",
+    "enemy",
+    "chaser",
+    "charger",
+    "ambusher",
+    "animal",
+    "quadruped",
+    "black",
+    "grey",
+    "lean",
+    "sandy"
+   ],
+   "desc": "A desert enemy, a lean sandy-grey jackal with big pointed ears, a black-tipped tail and bared teeth; suits the chaser, charger, ambusher archetypes.",
+   "biomes": [
+    "desert",
+    "ruins",
+    "temple",
+    "mountain"
+   ],
+   "file": "enemy/enm_desert_jackal.webp",
+   "w": 1699,
+   "h": 259,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 280,
+      "h": 259,
+      "px": 112,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 282,
+      "y": 2,
+      "w": 282,
+      "h": 257,
+      "px": 85,
+      "py": 257
+     },
+     {
+      "x": 566,
+      "y": 5,
+      "w": 286,
+      "h": 254,
+      "px": 141,
+      "py": 254
+     }
+    ],
+    "tell": [
+     {
+      "x": 854,
+      "y": 7,
+      "w": 257,
+      "h": 252,
+      "px": 130,
+      "py": 252
+     }
+    ],
+    "attack": [
+     {
+      "x": 1113,
+      "y": 15,
+      "w": 327,
+      "h": 244,
+      "px": 102,
+      "py": 244
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1442,
+      "y": 12,
+      "w": 257,
+      "h": 247,
+      "px": 156,
+      "py": 247
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.985,
+   "colors": [
+    "#3a2416",
+    "#a95637",
+    "#886549",
+    "#e7c797",
+    "#a88765"
+   ],
+   "roles": [
+    "animal",
+    "quadruped",
+    "chaser",
+    "charger",
+    "ambusher"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_desert_jackal#0",
+    "batch": "fb_enemies"
    }
   },
   {
@@ -34305,6 +36475,120 @@
    }
   },
   {
+   "id": "enm_field_rat",
+   "kind": "enemy",
+   "name": "Field Rat",
+   "tags": [
+    "field",
+    "rat",
+    "rodent",
+    "harvest",
+    "vermin",
+    "enemy",
+    "farm",
+    "chaser",
+    "swarm",
+    "walker",
+    "animal",
+    "pink",
+    "brown",
+    "scruffy",
+    "monster"
+   ],
+   "desc": "A farm enemy, a scruffy brown field rat with a pink tail, sharp front teeth and a stolen ear of corn; suits the chaser, swarm, walker archetypes.",
+   "biomes": [
+    "farm",
+    "autumn_woods",
+    "meadow",
+    "village"
+   ],
+   "file": "enemy/enm_field_rat.webp",
+   "w": 1560,
+   "h": 239,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 16,
+      "w": 248,
+      "h": 223,
+      "px": 103,
+      "py": 223
+     }
+    ],
+    "walk": [
+     {
+      "x": 250,
+      "y": 18,
+      "w": 265,
+      "h": 221,
+      "px": 123,
+      "py": 221
+     },
+     {
+      "x": 517,
+      "y": 16,
+      "w": 258,
+      "h": 223,
+      "px": 125,
+      "py": 223
+     }
+    ],
+    "tell": [
+     {
+      "x": 777,
+      "y": 8,
+      "w": 233,
+      "h": 231,
+      "px": 106,
+      "py": 231
+     }
+    ],
+    "attack": [
+     {
+      "x": 1012,
+      "y": 19,
+      "w": 314,
+      "h": 220,
+      "px": 120,
+      "py": 220
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1328,
+      "y": 0,
+      "w": 232,
+      "h": 239,
+      "px": 113,
+      "py": 239
+     }
+    ]
+   },
+   "tiles": 0.7,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.958,
+   "colors": [
+    "#885937",
+    "#472915",
+    "#a87648",
+    "#d6aa76",
+    "#cb8468"
+   ],
+   "roles": [
+    "animal",
+    "chaser",
+    "swarm",
+    "walker"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_field_rat#0",
+    "batch": "fb_enemies"
+   }
+  },
+  {
    "id": "enm_fire_imp",
    "kind": "enemy",
    "name": "Fire Imp",
@@ -37411,6 +39695,244 @@
    }
   },
   {
+   "id": "enm_infected_runner",
+   "kind": "enemy",
+   "name": "Infected Runner",
+   "tags": [
+    "infected",
+    "runner",
+    "zombie",
+    "outbreak",
+    "enemy",
+    "city",
+    "chaser",
+    "charger",
+    "ambusher",
+    "humanoid",
+    "undead",
+    "green",
+    "white",
+    "grey",
+    "pale"
+   ],
+   "desc": "A city enemy, a gaunt adult woman in a torn hospital gown with pale grey-green skin, blank white eyes and matted hair, sprinting bent forward; suits the chaser, charger, ambusher archetypes.",
+   "biomes": [
+    "city",
+    "harbor",
+    "downtown",
+    "suburbs",
+    "crypt",
+    "haunted",
+    "dungeon",
+    "ruins"
+   ],
+   "file": "enemy/enm_infected_runner.webp",
+   "w": 1405,
+   "h": 289,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 30,
+      "w": 194,
+      "h": 259,
+      "px": 60,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 196,
+      "y": 34,
+      "w": 228,
+      "h": 255,
+      "px": 67,
+      "py": 255
+     },
+     {
+      "x": 426,
+      "y": 36,
+      "w": 235,
+      "h": 253,
+      "px": 109,
+      "py": 253
+     }
+    ],
+    "tell": [
+     {
+      "x": 663,
+      "y": 0,
+      "w": 221,
+      "h": 289,
+      "px": 86,
+      "py": 289
+     }
+    ],
+    "attack": [
+     {
+      "x": 886,
+      "y": 34,
+      "w": 311,
+      "h": 255,
+      "px": 89,
+      "py": 255
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1199,
+      "y": 25,
+      "w": 206,
+      "h": 264,
+      "px": 129,
+      "py": 264
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 28,
+   "hueShare": 0.757,
+   "colors": [
+    "#392518",
+    "#775639",
+    "#887658",
+    "#a89977",
+    "#c9b489"
+   ],
+   "roles": [
+    "humanoid",
+    "undead",
+    "chaser",
+    "charger",
+    "ambusher"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_infected_runner#0",
+    "batch": "fb_enemies"
+   }
+  },
+  {
+   "id": "enm_infected_walker",
+   "kind": "enemy",
+   "name": "Infected Walker",
+   "tags": [
+    "infected",
+    "walker",
+    "zombie",
+    "outbreak",
+    "enemy",
+    "city",
+    "chaser",
+    "swarm",
+    "humanoid",
+    "undead",
+    "green",
+    "white",
+    "grey",
+    "pale",
+    "shambling"
+   ],
+   "desc": "A city enemy, a shambling adult man in a torn rain jacket with pale grey-green skin, blank white eyes and arms reaching forward; suits the walker, chaser, swarm archetypes.",
+   "biomes": [
+    "city",
+    "harbor",
+    "downtown",
+    "suburbs",
+    "crypt",
+    "haunted",
+    "dungeon",
+    "ruins"
+   ],
+   "file": "enemy/enm_infected_walker.webp",
+   "w": 1129,
+   "h": 230,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 7,
+      "w": 156,
+      "h": 223,
+      "px": 55,
+      "py": 223
+     }
+    ],
+    "walk": [
+     {
+      "x": 158,
+      "y": 7,
+      "w": 164,
+      "h": 223,
+      "px": 58,
+      "py": 223
+     },
+     {
+      "x": 324,
+      "y": 10,
+      "w": 190,
+      "h": 220,
+      "px": 79,
+      "py": 220
+     }
+    ],
+    "tell": [
+     {
+      "x": 516,
+      "y": 0,
+      "w": 176,
+      "h": 230,
+      "px": 64,
+      "py": 230
+     }
+    ],
+    "attack": [
+     {
+      "x": 694,
+      "y": 14,
+      "w": 240,
+      "h": 216,
+      "px": 90,
+      "py": 216
+     }
+    ],
+    "hurt": [
+     {
+      "x": 936,
+      "y": 7,
+      "w": 193,
+      "h": 223,
+      "px": 76,
+      "py": 223
+     }
+    ]
+   },
+   "tiles": 0.7,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.941,
+   "colors": [
+    "#382418",
+    "#594538",
+    "#ca9537",
+    "#98672a",
+    "#b9a47a"
+   ],
+   "roles": [
+    "humanoid",
+    "undead",
+    "walker",
+    "chaser",
+    "swarm"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_infected_walker#0",
+    "batch": "fb_enemies"
+   }
+  },
+  {
    "id": "enm_ink_blob",
    "kind": "enemy",
    "name": "Ink Blob",
@@ -39523,6 +42045,120 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "enm_lollipop_wizard#0",
     "batch": "enemies"
+   }
+  },
+  {
+   "id": "enm_looter_brawler",
+   "kind": "enemy",
+   "name": "Looter Brawler",
+   "tags": [
+    "looter",
+    "brawler",
+    "scavenger",
+    "thug",
+    "outbreak",
+    "enemy",
+    "city",
+    "walker",
+    "chaser",
+    "guard",
+    "humanoid",
+    "adult",
+    "man",
+    "hooded",
+    "raincoat"
+   ],
+   "desc": "A city enemy, an adult man looter in a hooded raincoat with a scarf over his face and a backpack, swinging a wooden plank; suits the walker, chaser, guard archetypes.",
+   "biomes": [
+    "city",
+    "harbor",
+    "downtown",
+    "suburbs"
+   ],
+   "file": "enemy/enm_looter_brawler.webp",
+   "w": 1402,
+   "h": 271,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 12,
+      "w": 225,
+      "h": 259,
+      "px": 105,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 227,
+      "y": 15,
+      "w": 224,
+      "h": 256,
+      "px": 101,
+      "py": 256
+     },
+     {
+      "x": 453,
+      "y": 20,
+      "w": 231,
+      "h": 251,
+      "px": 109,
+      "py": 251
+     }
+    ],
+    "tell": [
+     {
+      "x": 686,
+      "y": 0,
+      "w": 231,
+      "h": 271,
+      "px": 112,
+      "py": 271
+     }
+    ],
+    "attack": [
+     {
+      "x": 919,
+      "y": 26,
+      "w": 271,
+      "h": 245,
+      "px": 92,
+      "py": 245
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1192,
+      "y": 23,
+      "w": 210,
+      "h": 248,
+      "px": 110,
+      "py": 248
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 28,
+   "hueShare": 0.975,
+   "colors": [
+    "#382519",
+    "#c78829",
+    "#674936",
+    "#e4a33a",
+    "#88571c"
+   ],
+   "roles": [
+    "humanoid",
+    "walker",
+    "chaser",
+    "guard"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_looter_brawler#0",
+    "batch": "fb_enemies"
    }
   },
   {
@@ -42666,6 +45302,124 @@
    }
   },
   {
+   "id": "enm_paper_crane",
+   "kind": "enemy",
+   "name": "Paper Crane",
+   "tags": [
+    "paper",
+    "crane",
+    "origami",
+    "bird",
+    "folded",
+    "enemy",
+    "library",
+    "flyer",
+    "swarm",
+    "chaser",
+    "construct",
+    "flying",
+    "red",
+    "white",
+    "sharp"
+   ],
+   "desc": "A library enemy, a folded white origami crane with sharp creased wings and a red ink dot for an eye; suits the flyer, swarm, chaser archetypes.",
+   "biomes": [
+    "library",
+    "castle",
+    "dungeon",
+    "village",
+    "city",
+    "temple"
+   ],
+   "file": "enemy/enm_paper_crane.webp",
+   "w": 1420,
+   "h": 223,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 201,
+      "h": 223,
+      "px": 86,
+      "py": 223
+     }
+    ],
+    "walk": [
+     {
+      "x": 203,
+      "y": 44,
+      "w": 264,
+      "h": 179,
+      "px": 115,
+      "py": 179
+     },
+     {
+      "x": 469,
+      "y": 34,
+      "w": 213,
+      "h": 189,
+      "px": 112,
+      "py": 189
+     }
+    ],
+    "tell": [
+     {
+      "x": 684,
+      "y": 8,
+      "w": 240,
+      "h": 215,
+      "px": 106,
+      "py": 215
+     }
+    ],
+    "attack": [
+     {
+      "x": 926,
+      "y": 70,
+      "w": 263,
+      "h": 153,
+      "px": 146,
+      "py": 153
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1191,
+      "y": 14,
+      "w": 229,
+      "h": 209,
+      "px": 128,
+      "py": 209
+     }
+    ]
+   },
+   "tiles": 0.7,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.896,
+   "colors": [
+    "#f3d7ba",
+    "#45291a",
+    "#d8b59a",
+    "#b99787",
+    "#a84836"
+   ],
+   "roles": [
+    "construct",
+    "bird",
+    "flying",
+    "flyer",
+    "swarm",
+    "chaser"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_paper_crane#0",
+    "batch": "fb_enemies"
+   }
+  },
+  {
    "id": "enm_parrot_bomber",
    "kind": "enemy",
    "name": "Parrot Bomber",
@@ -43093,6 +45847,120 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "enm_poison_toad#0",
     "batch": "enemies"
+   }
+  },
+  {
+   "id": "enm_posse_deputy",
+   "kind": "enemy",
+   "name": "Posse Deputy",
+   "tags": [
+    "posse",
+    "deputy",
+    "lawman",
+    "sheriff",
+    "western",
+    "enemy",
+    "desert",
+    "shooter",
+    "chaser",
+    "humanoid",
+    "red",
+    "brown",
+    "adult",
+    "man",
+    "frontier"
+   ],
+   "desc": "A desert enemy, an adult man frontier deputy in a brown hat, a tan vest with a tin star and a red neckerchief, aiming a revolver; suits the shooter, chaser archetypes.",
+   "biomes": [
+    "desert",
+    "ruins",
+    "temple",
+    "village",
+    "mountain"
+   ],
+   "file": "enemy/enm_posse_deputy.webp",
+   "w": 1532,
+   "h": 259,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 230,
+      "h": 259,
+      "px": 71,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 232,
+      "y": 7,
+      "w": 249,
+      "h": 252,
+      "px": 76,
+      "py": 252
+     },
+     {
+      "x": 483,
+      "y": 11,
+      "w": 250,
+      "h": 248,
+      "px": 87,
+      "py": 248
+     }
+    ],
+    "tell": [
+     {
+      "x": 735,
+      "y": 7,
+      "w": 232,
+      "h": 252,
+      "px": 85,
+      "py": 252
+     }
+    ],
+    "attack": [
+     {
+      "x": 969,
+      "y": 24,
+      "w": 301,
+      "h": 235,
+      "px": 89,
+      "py": 235
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1272,
+      "y": 2,
+      "w": 260,
+      "h": 257,
+      "px": 142,
+      "py": 257
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.997,
+   "colors": [
+    "#472716",
+    "#784527",
+    "#a66738",
+    "#e8a56a",
+    "#eac795"
+   ],
+   "roles": [
+    "humanoid",
+    "shooter",
+    "chaser"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_posse_deputy#0",
+    "batch": "fb_enemies"
    }
   },
   {
@@ -43627,6 +46495,119 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "enm_rime_boar#0",
     "batch": "enemies"
+   }
+  },
+  {
+   "id": "enm_riot_squad_officer",
+   "kind": "enemy",
+   "name": "Riot Squad Officer",
+   "tags": [
+    "riot",
+    "squad",
+    "officer",
+    "police",
+    "period",
+    "noir",
+    "enemy",
+    "city",
+    "shielded",
+    "guard",
+    "brute",
+    "humanoid",
+    "blue",
+    "dark",
+    "adult"
+   ],
+   "desc": "A city enemy, an adult man police officer of the 1930s in a long dark blue greatcoat and a domed steel helmet, holding a round wooden shield and a truncheon; suits the shielded, guard, brute archetypes.",
+   "biomes": [
+    "city",
+    "harbor",
+    "downtown"
+   ],
+   "file": "enemy/enm_riot_squad_officer.webp",
+   "w": 1463,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 196,
+      "h": 320,
+      "px": 92,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 198,
+      "y": 8,
+      "w": 210,
+      "h": 312,
+      "px": 101,
+      "py": 312
+     },
+     {
+      "x": 410,
+      "y": 11,
+      "w": 210,
+      "h": 309,
+      "px": 97,
+      "py": 309
+     }
+    ],
+    "tell": [
+     {
+      "x": 622,
+      "y": 12,
+      "w": 260,
+      "h": 308,
+      "px": 106,
+      "py": 308
+     }
+    ],
+    "attack": [
+     {
+      "x": 884,
+      "y": 12,
+      "w": 332,
+      "h": 308,
+      "px": 112,
+      "py": 308
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1218,
+      "y": 14,
+      "w": 245,
+      "h": 306,
+      "px": 85,
+      "py": 306
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "right",
+   "hue": 19,
+   "hueShare": 0.453,
+   "colors": [
+    "#4b434a",
+    "#362928",
+    "#875639",
+    "#655c63",
+    "#643c29"
+   ],
+   "roles": [
+    "humanoid",
+    "shielded",
+    "guard",
+    "brute"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_riot_squad_officer#0",
+    "batch": "fb_enemies"
    }
   },
   {
@@ -46269,6 +49250,121 @@
    }
   },
   {
+   "id": "enm_snipping_scissors",
+   "kind": "enemy",
+   "name": "Snipping Scissors",
+   "tags": [
+    "snipping",
+    "scissors",
+    "paper",
+    "blades",
+    "trap",
+    "enemy",
+    "library",
+    "chaser",
+    "ambusher",
+    "walker",
+    "construct",
+    "black",
+    "pair",
+    "steel",
+    "tailor"
+   ],
+   "desc": "A library enemy, a pair of big steel tailor scissors with black loop handles that walks on its two blade points, snapping open and shut; suits the chaser, ambusher, walker archetypes.",
+   "biomes": [
+    "library",
+    "castle",
+    "dungeon",
+    "village",
+    "city"
+   ],
+   "file": "enemy/enm_snipping_scissors.webp",
+   "w": 1278,
+   "h": 259,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 198,
+      "h": 259,
+      "px": 109,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 200,
+      "y": 6,
+      "w": 192,
+      "h": 253,
+      "px": 117,
+      "py": 253
+     },
+     {
+      "x": 394,
+      "y": 7,
+      "w": 196,
+      "h": 252,
+      "px": 114,
+      "py": 252
+     }
+    ],
+    "tell": [
+     {
+      "x": 592,
+      "y": 6,
+      "w": 228,
+      "h": 253,
+      "px": 141,
+      "py": 253
+     }
+    ],
+    "attack": [
+     {
+      "x": 822,
+      "y": 8,
+      "w": 218,
+      "h": 251,
+      "px": 107,
+      "py": 251
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1042,
+      "y": 16,
+      "w": 236,
+      "h": 243,
+      "px": 128,
+      "py": 243
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 19,
+   "hueShare": 0.7,
+   "colors": [
+    "#281509",
+    "#45352b",
+    "#675549",
+    "#8a4438",
+    "#b9a796"
+   ],
+   "roles": [
+    "construct",
+    "chaser",
+    "ambusher",
+    "walker"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_snipping_scissors#0",
+    "batch": "fb_enemies"
+   }
+  },
+  {
    "id": "enm_snow_bat",
    "kind": "enemy",
    "name": "Snow Bat",
@@ -46807,6 +49903,122 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "enm_spider_bot#0",
     "batch": "enemies"
+   }
+  },
+  {
+   "id": "enm_spiny_urchin",
+   "kind": "enemy",
+   "name": "Spiny Urchin",
+   "tags": [
+    "spiny",
+    "urchin",
+    "spines",
+    "tide",
+    "enemy",
+    "beach",
+    "walker",
+    "guard",
+    "turret",
+    "animal",
+    "purple",
+    "black",
+    "round",
+    "sea",
+    "long"
+   ],
+   "desc": "A beach enemy, a round purple sea urchin with long sharp black spines and two small eyes peering out; suits the walker, guard, turret archetypes.",
+   "biomes": [
+    "beach",
+    "underwater",
+    "cave",
+    "crystal_cave",
+    "mountain",
+    "dungeon"
+   ],
+   "file": "enemy/enm_spiny_urchin.webp",
+   "w": 1762,
+   "h": 259,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 288,
+      "h": 259,
+      "px": 142,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 290,
+      "y": 2,
+      "w": 288,
+      "h": 257,
+      "px": 133,
+      "py": 257
+     },
+     {
+      "x": 580,
+      "y": 1,
+      "w": 288,
+      "h": 258,
+      "px": 145,
+      "py": 258
+     }
+    ],
+    "tell": [
+     {
+      "x": 870,
+      "y": 11,
+      "w": 286,
+      "h": 248,
+      "px": 140,
+      "py": 248
+     }
+    ],
+    "attack": [
+     {
+      "x": 1158,
+      "y": 11,
+      "w": 337,
+      "h": 248,
+      "px": 126,
+      "py": 248
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1497,
+      "y": 8,
+      "w": 265,
+      "h": 251,
+      "px": 130,
+      "py": 251
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 328,
+   "hueShare": 0.668,
+   "colors": [
+    "#29140b",
+    "#784866",
+    "#472937",
+    "#a46b89",
+    "#fae4ca"
+   ],
+   "roles": [
+    "animal",
+    "walker",
+    "guard",
+    "turret"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_spiny_urchin#0",
+    "batch": "fb_enemies"
    }
   },
   {
@@ -47719,6 +50931,122 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "enm_swamp_witchling#0",
     "batch": "enemies"
+   }
+  },
+  {
+   "id": "enm_thistle_hopper",
+   "kind": "enemy",
+   "name": "Thistle Hopper",
+   "tags": [
+    "thistle",
+    "hopper",
+    "plant",
+    "spiky",
+    "enemy",
+    "meadow",
+    "chaser",
+    "swarm",
+    "green",
+    "purple",
+    "round",
+    "creature",
+    "flower",
+    "monster"
+   ],
+   "desc": "A meadow enemy, a small round creature made of a purple thistle flower head with spiky green leaves for legs and two bright eyes; suits the hopper, chaser, swarm archetypes.",
+   "biomes": [
+    "meadow",
+    "mountain",
+    "sky_islands",
+    "forest",
+    "autumn_woods",
+    "farm",
+    "village"
+   ],
+   "file": "enemy/enm_thistle_hopper.webp",
+   "w": 1606,
+   "h": 237,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 14,
+      "w": 257,
+      "h": 223,
+      "px": 110,
+      "py": 223
+     }
+    ],
+    "walk": [
+     {
+      "x": 259,
+      "y": 13,
+      "w": 257,
+      "h": 224,
+      "px": 80,
+      "py": 224
+     },
+     {
+      "x": 518,
+      "y": 14,
+      "w": 251,
+      "h": 223,
+      "px": 117,
+      "py": 223
+     }
+    ],
+    "tell": [
+     {
+      "x": 771,
+      "y": 0,
+      "w": 233,
+      "h": 237,
+      "px": 102,
+      "py": 237
+     }
+    ],
+    "attack": [
+     {
+      "x": 1006,
+      "y": 21,
+      "w": 328,
+      "h": 216,
+      "px": 115,
+      "py": 216
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1336,
+      "y": 8,
+      "w": 270,
+      "h": 229,
+      "px": 141,
+      "py": 229
+     }
+    ]
+   },
+   "tiles": 0.7,
+   "facing": "right",
+   "hue": 335,
+   "hueShare": 0.446,
+   "colors": [
+    "#36270b",
+    "#555925",
+    "#a74975",
+    "#76365b",
+    "#ea869a"
+   ],
+   "roles": [
+    "plant",
+    "hopper",
+    "chaser",
+    "swarm"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_thistle_hopper#0",
+    "batch": "fb_enemies"
    }
   },
   {
@@ -49336,6 +52664,108 @@
    }
   },
   {
+   "id": "bos_brass_owl",
+   "kind": "boss",
+   "name": "Brass Clockwork Owl",
+   "tags": [
+    "brass",
+    "clockwork",
+    "owl",
+    "mechanical",
+    "gear",
+    "bird",
+    "boss",
+    "factory",
+    "construct",
+    "robot",
+    "flying",
+    "giant",
+    "huge",
+    "riveted",
+    "fan"
+   ],
+   "desc": "A factory boss, a huge mechanical owl of riveted brass plates with round glass lens eyes, gear-edged wings and a wind-up key in its back; suits fan, dash_combo, rain attack patterns.",
+   "biomes": [
+    "factory",
+    "castle",
+    "dungeon",
+    "village",
+    "city",
+    "library"
+   ],
+   "file": "boss/bos_brass_owl.webp",
+   "w": 1962,
+   "h": 987,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 3,
+      "w": 550,
+      "h": 487,
+      "px": 308,
+      "py": 487
+     }
+    ],
+    "tell": [
+     {
+      "x": 552,
+      "y": 0,
+      "w": 649,
+      "h": 490,
+      "px": 353,
+      "py": 490
+     }
+    ],
+    "attack": [
+     {
+      "x": 1203,
+      "y": 1,
+      "w": 759,
+      "h": 489,
+      "px": 270,
+      "py": 489
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 492,
+      "w": 616,
+      "h": 495,
+      "px": 310,
+      "py": 495
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 21,
+   "hueShare": 0.995,
+   "colors": [
+    "#684537",
+    "#452c25",
+    "#c98648",
+    "#974938",
+    "#e8a559"
+   ],
+   "roles": [
+    "boss",
+    "construct",
+    "robot",
+    "flying",
+    "giant",
+    "fan",
+    "dash_combo",
+    "rain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_boss_brass_owl#0",
+    "batch": "fb_bosses"
+   }
+  },
+  {
    "id": "bos_candy_king",
    "kind": "boss",
    "name": "Candy King",
@@ -50196,6 +53626,106 @@
    "source": {
     "model": "gpt-image-2.6-sunburst",
     "sheet": "fb_boss_diving_automaton#0",
+    "batch": "fb_bosses"
+   }
+  },
+  {
+   "id": "bos_dough_golem",
+   "kind": "boss",
+   "name": "Dough Golem",
+   "tags": [
+    "dough",
+    "golem",
+    "kitchen",
+    "bread",
+    "food",
+    "baker",
+    "boss",
+    "village",
+    "construct",
+    "blob",
+    "giant",
+    "pale",
+    "huge",
+    "lumpy",
+    "slam"
+   ],
+   "desc": "A village boss, a huge lumpy golem of pale rising bread dough dusted with flour, with raisin eyes and two wooden rolling pins for fists; suits slam, leap, summon attack patterns.",
+   "biomes": [
+    "village",
+    "castle",
+    "dungeon",
+    "city",
+    "candyland"
+   ],
+   "file": "boss/bos_dough_golem.webp",
+   "w": 1968,
+   "h": 976,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 2,
+      "w": 613,
+      "h": 487,
+      "px": 239,
+      "py": 487
+     }
+    ],
+    "tell": [
+     {
+      "x": 615,
+      "y": 0,
+      "w": 569,
+      "h": 489,
+      "px": 298,
+      "py": 489
+     }
+    ],
+    "attack": [
+     {
+      "x": 1186,
+      "y": 10,
+      "w": 782,
+      "h": 479,
+      "px": 297,
+      "py": 479
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 491,
+      "w": 532,
+      "h": 485,
+      "px": 204,
+      "py": 485
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.91,
+   "colors": [
+    "#e7b987",
+    "#cb936a",
+    "#b85746",
+    "#f7e5d8",
+    "#67372a"
+   ],
+   "roles": [
+    "boss",
+    "construct",
+    "blob",
+    "giant",
+    "slam",
+    "leap",
+    "summon"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_boss_dough_golem#0",
     "batch": "fb_bosses"
    }
   },
@@ -53212,6 +56742,210 @@
    }
   },
   {
+   "id": "bos_grand_souffle",
+   "kind": "boss",
+   "name": "Grand Souffle",
+   "tags": [
+    "grand",
+    "souffle",
+    "kitchen",
+    "dessert",
+    "cake",
+    "pudding",
+    "food",
+    "boss",
+    "village",
+    "blob",
+    "construct",
+    "giant",
+    "gold",
+    "white",
+    "towering"
+   ],
+   "desc": "A village boss, a towering golden baked pudding monster puffing up out of a white fluted dish, with a swirl of cream for a crown, two cherry eyes and curls of steam; suits ring, slam, enrage attack patterns.",
+   "biomes": [
+    "village",
+    "castle",
+    "dungeon",
+    "city",
+    "candyland"
+   ],
+   "file": "boss/bos_grand_souffle.webp",
+   "w": 1870,
+   "h": 953,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 2,
+      "w": 557,
+      "h": 472,
+      "px": 259,
+      "py": 472
+     }
+    ],
+    "tell": [
+     {
+      "x": 559,
+      "y": 1,
+      "w": 574,
+      "h": 473,
+      "px": 231,
+      "py": 473
+     }
+    ],
+    "attack": [
+     {
+      "x": 1135,
+      "y": 0,
+      "w": 735,
+      "h": 474,
+      "px": 222,
+      "py": 474
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 476,
+      "w": 584,
+      "h": 477,
+      "px": 299,
+      "py": 477
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 28,
+   "hueShare": 0.955,
+   "colors": [
+    "#fbb639",
+    "#f7dbb6",
+    "#a84919",
+    "#d88628",
+    "#c8a588"
+   ],
+   "roles": [
+    "boss",
+    "blob",
+    "construct",
+    "giant",
+    "ring",
+    "slam",
+    "enrage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_boss_grand_souffle#0",
+    "batch": "fb_bosses"
+   }
+  },
+  {
+   "id": "bos_harvest_stag",
+   "kind": "boss",
+   "name": "Harvest Moon Stag",
+   "tags": [
+    "harvest",
+    "moon",
+    "stag",
+    "deer",
+    "antlers",
+    "boss",
+    "farm",
+    "animal",
+    "quadruped",
+    "beast",
+    "giant",
+    "gold",
+    "silver",
+    "pale",
+    "glowing"
+   ],
+   "desc": "A farm boss, a giant pale silver stag with wide glowing golden antlers hung with sheaves of wheat, standing in side view; suits charge, ring, summon attack patterns.",
+   "biomes": [
+    "farm",
+    "autumn_woods",
+    "haunted",
+    "meadow"
+   ],
+   "file": "boss/bos_harvest_stag.webp",
+   "w": 1699,
+   "h": 987,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 517,
+      "h": 498,
+      "px": 232,
+      "py": 498
+     }
+    ],
+    "tell": [
+     {
+      "x": 519,
+      "y": 4,
+      "w": 467,
+      "h": 494,
+      "px": 160,
+      "py": 494
+     }
+    ],
+    "attack": [
+     {
+      "x": 988,
+      "y": 75,
+      "w": 711,
+      "h": 423,
+      "px": 334,
+      "py": 423
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 500,
+      "w": 502,
+      "h": 487,
+      "px": 241,
+      "py": 487
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.981,
+   "colors": [
+    "#e6c7a9",
+    "#a68979",
+    "#573828",
+    "#c7a58a",
+    "#85695a"
+   ],
+   "light": {
+    "r": 2,
+    "color": "#a0d8ff"
+   },
+   "roles": [
+    "boss",
+    "animal",
+    "quadruped",
+    "beast",
+    "giant",
+    "charge",
+    "ring",
+    "summon"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_boss_harvest_stag#0",
+    "batch": "fb_bosses"
+   }
+  },
+  {
    "id": "bos_haunted_mansion",
    "kind": "boss",
    "name": "Haunted Wardrobe",
@@ -53402,6 +57136,308 @@
    "source": {
     "model": "gpt-image-2.6-sunburst",
     "sheet": "fb_boss_ice_queen#0",
+    "batch": "fb_bosses"
+   }
+  },
+  {
+   "id": "bos_infected_brute",
+   "kind": "boss",
+   "name": "Bloated Brute",
+   "tags": [
+    "bloated",
+    "brute",
+    "zombie",
+    "infected",
+    "outbreak",
+    "boss",
+    "city",
+    "humanoid",
+    "undead",
+    "giant",
+    "green",
+    "white",
+    "grey",
+    "pale",
+    "towering"
+   ],
+   "desc": "A city boss, a towering adult man in torn grey dock overalls with pale grey-green skin, blank white eyes and one huge swollen arm, lumbering; suits charge, slam, summon attack patterns.",
+   "biomes": [
+    "city",
+    "harbor",
+    "downtown",
+    "crypt",
+    "haunted",
+    "dungeon",
+    "ruins"
+   ],
+   "file": "boss/bos_infected_brute.webp",
+   "w": 1716,
+   "h": 1005,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 370,
+      "h": 505,
+      "px": 201,
+      "py": 505
+     }
+    ],
+    "tell": [
+     {
+      "x": 372,
+      "y": 16,
+      "w": 588,
+      "h": 489,
+      "px": 361,
+      "py": 489
+     }
+    ],
+    "attack": [
+     {
+      "x": 962,
+      "y": 53,
+      "w": 754,
+      "h": 452,
+      "px": 300,
+      "py": 452
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 507,
+      "w": 552,
+      "h": 498,
+      "px": 312,
+      "py": 498
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.707,
+   "colors": [
+    "#786765",
+    "#574947",
+    "#271a17",
+    "#b5977b",
+    "#d6b798"
+   ],
+   "roles": [
+    "boss",
+    "humanoid",
+    "undead",
+    "giant",
+    "charge",
+    "slam",
+    "summon"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_boss_infected_brute#0",
+    "batch": "fb_bosses"
+   }
+  },
+  {
+   "id": "bos_ink_warden",
+   "kind": "boss",
+   "name": "Ink Warden",
+   "tags": [
+    "ink",
+    "warden",
+    "archivist",
+    "spirit",
+    "quill",
+    "boss",
+    "library",
+    "flying",
+    "giant",
+    "black",
+    "pale",
+    "tall",
+    "hooded",
+    "flowing",
+    "fan"
+   ],
+   "desc": "A library boss, a tall hooded spirit made of flowing black ink with a pale blank paper mask and long dripping sleeves, holding a huge feather quill; suits fan, wall, teleport_strike attack patterns.",
+   "biomes": [
+    "library",
+    "ruins",
+    "underwater",
+    "haunted",
+    "castle",
+    "dungeon",
+    "temple"
+   ],
+   "file": "boss/bos_ink_warden.webp",
+   "w": 1451,
+   "h": 998,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 4,
+      "w": 591,
+      "h": 500,
+      "px": 257,
+      "py": 500
+     }
+    ],
+    "tell": [
+     {
+      "x": 593,
+      "y": 0,
+      "w": 601,
+      "h": 504,
+      "px": 287,
+      "py": 504
+     }
+    ],
+    "attack": [
+     {
+      "x": 0,
+      "y": 522,
+      "w": 873,
+      "h": 476,
+      "px": 279,
+      "py": 476
+     }
+    ],
+    "hurt": [
+     {
+      "x": 875,
+      "y": 506,
+      "w": 576,
+      "h": 492,
+      "px": 246,
+      "py": 492
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 15,
+   "hueShare": 0.611,
+   "colors": [
+    "#362728",
+    "#594447",
+    "#e3bb97",
+    "#863b39",
+    "#976847"
+   ],
+   "roles": [
+    "boss",
+    "spirit",
+    "flying",
+    "giant",
+    "fan",
+    "wall",
+    "teleport_strike"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_boss_ink_warden#0",
+    "batch": "fb_bosses"
+   }
+  },
+  {
+   "id": "bos_iron_sheriff",
+   "kind": "boss",
+   "name": "Iron Sheriff",
+   "tags": [
+    "iron",
+    "sheriff",
+    "lawman",
+    "western",
+    "frontier",
+    "posse",
+    "boss",
+    "desert",
+    "humanoid",
+    "giant",
+    "black",
+    "grey",
+    "silver",
+    "tall",
+    "adult"
+   ],
+   "desc": "A desert boss, a tall adult man frontier sheriff with a grey handlebar moustache, a long black coat, a silver star badge and a long rifle; suits aimed_burst, charge, summon attack patterns.",
+   "biomes": [
+    "desert",
+    "ruins",
+    "temple",
+    "village"
+   ],
+   "file": "boss/bos_iron_sheriff.webp",
+   "w": 2014,
+   "h": 503,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 360,
+      "h": 503,
+      "px": 180,
+      "py": 503
+     }
+    ],
+    "tell": [
+     {
+      "x": 362,
+      "y": 19,
+      "w": 458,
+      "h": 484,
+      "px": 261,
+      "py": 484
+     }
+    ],
+    "attack": [
+     {
+      "x": 822,
+      "y": 37,
+      "w": 689,
+      "h": 466,
+      "px": 265,
+      "py": 466
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1513,
+      "y": 25,
+      "w": 501,
+      "h": 478,
+      "px": 220,
+      "py": 478
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 18,
+   "hueShare": 0.829,
+   "colors": [
+    "#382a25",
+    "#58433a",
+    "#87553b",
+    "#d99569",
+    "#a77856"
+   ],
+   "roles": [
+    "boss",
+    "humanoid",
+    "giant",
+    "aimed_burst",
+    "charge",
+    "summon"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_boss_iron_sheriff#0",
     "batch": "fb_bosses"
    }
   },
@@ -53700,6 +57736,106 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "bos_jungle_ape#0",
     "batch": "bosses"
+   }
+  },
+  {
+   "id": "bos_kettle_hydra",
+   "kind": "boss",
+   "name": "Kettle Hydra",
+   "tags": [
+    "kettle",
+    "hydra",
+    "kitchen",
+    "steam",
+    "copper",
+    "boss",
+    "village",
+    "construct",
+    "beast",
+    "giant",
+    "black",
+    "headed",
+    "whose",
+    "heads",
+    "aimed burst"
+   ],
+   "desc": "A village boss, a three-headed hydra whose heads are whistling copper kettles on long jointed steaming spout necks, rising from one big black iron stove pot; suits aimed_burst, sweep_melee, rain attack patterns.",
+   "biomes": [
+    "village",
+    "castle",
+    "dungeon",
+    "city",
+    "factory"
+   ],
+   "file": "boss/bos_kettle_hydra.webp",
+   "w": 1675,
+   "h": 981,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 483,
+      "h": 493,
+      "px": 237,
+      "py": 493
+     }
+    ],
+    "tell": [
+     {
+      "x": 485,
+      "y": 0,
+      "w": 547,
+      "h": 494,
+      "px": 251,
+      "py": 494
+     }
+    ],
+    "attack": [
+     {
+      "x": 1034,
+      "y": 31,
+      "w": 641,
+      "h": 463,
+      "px": 264,
+      "py": 463
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 496,
+      "w": 564,
+      "h": 485,
+      "px": 238,
+      "py": 485
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 16,
+   "hueShare": 0.867,
+   "colors": [
+    "#483835",
+    "#271a18",
+    "#775648",
+    "#987666",
+    "#d8b9a7"
+   ],
+   "roles": [
+    "boss",
+    "construct",
+    "beast",
+    "giant",
+    "aimed_burst",
+    "sweep_melee",
+    "rain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_boss_kettle_hydra#0",
+    "batch": "fb_bosses"
    }
   },
   {
@@ -55384,6 +59520,107 @@
    "source": {
     "model": "gpt-image-2.6-sunburst",
     "sheet": "fb_boss_owl_king#1",
+    "batch": "fb_bosses"
+   }
+  },
+  {
+   "id": "bos_paper_dragon",
+   "kind": "boss",
+   "name": "Paper Dragon",
+   "tags": [
+    "paper",
+    "dragon",
+    "origami",
+    "folded",
+    "boss",
+    "library",
+    "construct",
+    "flying",
+    "giant",
+    "red",
+    "gold",
+    "long",
+    "spiral",
+    "fan",
+    "dash combo"
+   ],
+   "desc": "A library boss, a long folded origami dragon of red and gold paper with sharp creased wings and a tail of paper chains; suits spiral, fan, dash_combo attack patterns.",
+   "biomes": [
+    "library",
+    "castle",
+    "dungeon",
+    "village",
+    "city",
+    "temple"
+   ],
+   "file": "boss/bos_paper_dragon.webp",
+   "w": 1395,
+   "h": 953,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 13,
+      "w": 672,
+      "h": 470,
+      "px": 355,
+      "py": 470
+     }
+    ],
+    "tell": [
+     {
+      "x": 674,
+      "y": 0,
+      "w": 650,
+      "h": 483,
+      "px": 294,
+      "py": 483
+     }
+    ],
+    "attack": [
+     {
+      "x": 0,
+      "y": 499,
+      "w": 785,
+      "h": 454,
+      "px": 321,
+      "py": 454
+     }
+    ],
+    "hurt": [
+     {
+      "x": 787,
+      "y": 485,
+      "w": 608,
+      "h": 468,
+      "px": 306,
+      "py": 468
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 11,
+   "hueShare": 0.899,
+   "colors": [
+    "#b9453a",
+    "#872b25",
+    "#582717",
+    "#eaa657",
+    "#c67938"
+   ],
+   "roles": [
+    "boss",
+    "construct",
+    "flying",
+    "giant",
+    "spiral",
+    "fan",
+    "dash_combo"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_boss_paper_dragon#0",
     "batch": "fb_bosses"
    }
   },
@@ -68579,6 +72816,74 @@
    }
   },
   {
+   "id": "prop_boarded_doorway",
+   "kind": "prop",
+   "name": "Boarded Doorway",
+   "tags": [
+    "boarded",
+    "doorway",
+    "barricade",
+    "siege",
+    "street",
+    "survival",
+    "structure",
+    "outbreak",
+    "nailed",
+    "shut",
+    "crossed",
+    "wooden"
+   ],
+   "desc": "A doorway nailed shut with crossed wooden planks and a chain.",
+   "biomes": [
+    "downtown",
+    "harbor",
+    "city",
+    "suburbs"
+   ],
+   "file": "prop/prop_boarded_doorway.webp",
+   "w": 459,
+   "h": 461,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 459,
+      "h": 461,
+      "px": 230,
+      "py": 461
+     }
+    ]
+   },
+   "tiles": 2.4,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.815,
+   "colors": [
+    "#a8673a",
+    "#c69b75",
+    "#393529",
+    "#281409",
+    "#68654a"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "modern",
+    "structure",
+    "barricade",
+    "boarded",
+    "outbreak"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_roundb_siege#0",
+    "batch": "fb_roundb_props"
+   }
+  },
+  {
    "id": "prop_cabbage_crop",
    "kind": "prop",
    "name": "Cabbage Crop",
@@ -76526,6 +80831,77 @@
    }
   },
   {
+   "id": "prop_clay_oven",
+   "kind": "prop",
+   "name": "Clay Oven",
+   "tags": [
+    "clay",
+    "oven",
+    "desert",
+    "oasis",
+    "camp",
+    "station",
+    "block",
+    "cooking",
+    "glowing",
+    "round",
+    "mud",
+    "brick",
+    "bread"
+   ],
+   "desc": "A round mud-brick bread oven with a small fire glowing inside.",
+   "biomes": [
+    "desert",
+    "beach"
+   ],
+   "file": "prop/prop_clay_oven.webp",
+   "w": 512,
+   "h": 379,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 379,
+      "px": 256,
+      "py": 379
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.99,
+   "colors": [
+    "#f4b669",
+    "#b76839",
+    "#d58949",
+    "#683717",
+    "#fbd28a"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "station",
+    "block",
+    "oven",
+    "clay",
+    "cooking"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_roundb_oasis#0",
+    "batch": "fb_roundb_props"
+   }
+  },
+  {
    "id": "prop_clinic",
    "kind": "prop",
    "name": "Clinic",
@@ -80828,6 +85204,68 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "fb_blocks_not_trees#2",
     "batch": "fb_blocks"
+   }
+  },
+  {
+   "id": "prop_date_palm",
+   "kind": "prop",
+   "name": "Date Palm",
+   "tags": [
+    "date",
+    "palm",
+    "desert",
+    "oasis",
+    "camp",
+    "tall",
+    "tree",
+    "block",
+    "brown",
+    "rough",
+    "trunk"
+   ],
+   "desc": "A tall date palm with a rough trunk and hanging clusters of brown dates.",
+   "biomes": [
+    "desert",
+    "beach"
+   ],
+   "file": "prop/prop_date_palm.webp",
+   "w": 512,
+   "h": 494,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 494,
+      "px": 256,
+      "py": 494
+     }
+    ]
+   },
+   "tiles": 2.4,
+   "facing": "front",
+   "hue": 55,
+   "hueShare": 0.592,
+   "colors": [
+    "#494717",
+    "#596737",
+    "#784825",
+    "#898628",
+    "#b87537"
+   ],
+   "roles": [
+    "tall",
+    "tree",
+    "block",
+    "palm",
+    "date",
+    "oasis"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_roundb_oasis#0",
+    "batch": "fb_roundb_props"
    }
   },
   {
@@ -109464,6 +113902,70 @@
    }
   },
   {
+   "id": "prop_mud_brick_wall",
+   "kind": "prop",
+   "name": "Mud-Brick Wall",
+   "tags": [
+    "mud",
+    "brick",
+    "wall",
+    "desert",
+    "oasis",
+    "camp",
+    "structure",
+    "short",
+    "section",
+    "sun",
+    "baked"
+   ],
+   "desc": "A short section of sun-baked mud-brick wall with a rounded top.",
+   "biomes": [
+    "desert",
+    "beach"
+   ],
+   "file": "prop/prop_mud_brick_wall.webp",
+   "w": 512,
+   "h": 295,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 295,
+      "px": 256,
+      "py": 295
+     }
+    ]
+   },
+   "tiles": 2.4,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.974,
+   "colors": [
+    "#d68849",
+    "#eaa965",
+    "#a96538",
+    "#f9c986",
+    "#784725"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "structure",
+    "wall",
+    "mud",
+    "brick"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_roundb_oasis#0",
+    "batch": "fb_roundb_props"
+   }
+  },
+  {
    "id": "prop_mushroom_cluster",
    "kind": "prop",
    "name": "Mushroom Cluster",
@@ -109650,6 +114152,74 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "ow_furniture_modern#0",
     "batch": "ow_props"
+   }
+  },
+  {
+   "id": "prop_oil_drum_fire",
+   "kind": "prop",
+   "name": "Oil Drum Fire",
+   "tags": [
+    "oil",
+    "drum",
+    "fire",
+    "barricade",
+    "siege",
+    "street",
+    "survival",
+    "light",
+    "outbreak",
+    "glowing",
+    "rusty",
+    "burning"
+   ],
+   "desc": "A rusty oil drum with a fire burning inside it, glowing.",
+   "biomes": [
+    "downtown",
+    "harbor",
+    "city",
+    "suburbs"
+   ],
+   "file": "prop/prop_oil_drum_fire.webp",
+   "w": 310,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 310,
+      "h": 512,
+      "px": 155,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.922,
+   "colors": [
+    "#774627",
+    "#786548",
+    "#582a16",
+    "#a65929",
+    "#260c03"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "roles": [
+    "modern",
+    "light",
+    "drum",
+    "fire",
+    "outbreak"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_roundb_siege#0",
+    "batch": "fb_roundb_props"
    }
   },
   {
@@ -124869,6 +129439,74 @@
    }
   },
   {
+   "id": "prop_sandbag_barricade",
+   "kind": "prop",
+   "name": "Sandbag Barricade",
+   "tags": [
+    "sandbag",
+    "barricade",
+    "siege",
+    "street",
+    "survival",
+    "structure",
+    "sandbags",
+    "outbreak",
+    "low",
+    "curved",
+    "wall",
+    "stacked"
+   ],
+   "desc": "A low curved wall of stacked sandbags with a plank across the top.",
+   "biomes": [
+    "downtown",
+    "harbor",
+    "city",
+    "suburbs"
+   ],
+   "file": "prop/prop_sandbag_barricade.webp",
+   "w": 512,
+   "h": 205,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 205,
+      "px": 256,
+      "py": 205
+     }
+    ]
+   },
+   "tiles": 2.4,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.956,
+   "colors": [
+    "#d9aa75",
+    "#a77649",
+    "#875a36",
+    "#250c02",
+    "#482815"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "modern",
+    "structure",
+    "barricade",
+    "sandbags",
+    "outbreak"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_roundb_siege#0",
+    "batch": "fb_roundb_props"
+   }
+  },
+  {
    "id": "prop_sawhorse",
    "kind": "prop",
    "name": "Sawhorse",
@@ -133079,6 +137717,69 @@
    }
   },
   {
+   "id": "prop_stone_well_2",
+   "kind": "prop",
+   "name": "Stone Well",
+   "tags": [
+    "stone",
+    "well",
+    "desert",
+    "oasis",
+    "camp",
+    "structure",
+    "station",
+    "water",
+    "pale",
+    "round"
+   ],
+   "desc": "A round desert well of pale stone with a wooden beam, a rope and a clay jar.",
+   "biomes": [
+    "desert",
+    "beach"
+   ],
+   "file": "prop/prop_stone_well_2.webp",
+   "w": 512,
+   "h": 383,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 383,
+      "px": 256,
+      "py": 383
+     }
+    ]
+   },
+   "tiles": 2.4,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.942,
+   "colors": [
+    "#f6c688",
+    "#e5a969",
+    "#975829",
+    "#c68a57",
+    "#673919"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "structure",
+    "station",
+    "well",
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_roundb_oasis#0",
+    "batch": "fb_roundb_props"
+   }
+  },
+  {
    "id": "prop_storage_crate",
    "kind": "prop",
    "name": "Storage Crate",
@@ -135214,6 +139915,70 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "fb_blocks_stations#2",
     "batch": "fb_blocks"
+   }
+  },
+  {
+   "id": "prop_supply_stack",
+   "kind": "prop",
+   "name": "Supply Stack",
+   "tags": [
+    "supply",
+    "stack",
+    "barricade",
+    "siege",
+    "street",
+    "survival",
+    "container",
+    "supplies",
+    "outbreak",
+    "taped",
+    "cardboard",
+    "boxes",
+    "water"
+   ],
+   "desc": "A stack of taped cardboard boxes, a water drum and a first aid case.",
+   "biomes": [
+    "downtown",
+    "harbor",
+    "city",
+    "suburbs"
+   ],
+   "file": "prop/prop_supply_stack.webp",
+   "w": 512,
+   "h": 382,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 382,
+      "px": 256,
+      "py": 382
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.723,
+   "colors": [
+    "#c98546",
+    "#c75536",
+    "#374a57",
+    "#597885",
+    "#e9b677"
+   ],
+   "roles": [
+    "modern",
+    "container",
+    "supplies",
+    "outbreak"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_roundb_siege#0",
+    "batch": "fb_roundb_props"
    }
   },
   {
@@ -145361,6 +150126,66 @@
    }
   },
   {
+   "id": "itm_account_ledger",
+   "kind": "item",
+   "name": "Account Ledger",
+   "tags": [
+    "account",
+    "ledger",
+    "item",
+    "icon",
+    "quest",
+    "book",
+    "accounts",
+    "red",
+    "brass",
+    "thick",
+    "leather",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A thick red leather account ledger with brass corners and a ribbon marker, an item icon for a quest item.",
+   "biomes": [],
+   "file": "item/itm_account_ledger.webp",
+   "w": 192,
+   "h": 170,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 170,
+      "px": 96,
+      "py": 85
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 20,
+   "hueShare": 0.97,
+   "colors": [
+    "#c64828",
+    "#371608",
+    "#772815",
+    "#f6d6a7",
+    "#a4784b"
+   ],
+   "roles": [
+    "quest",
+    "item",
+    "ledger",
+    "book",
+    "accounts"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_roundb_icons#0",
+    "batch": "fb_roundb_items"
+   }
+  },
+  {
    "id": "itm_acorn_coin",
    "kind": "item",
    "name": "Acorn Coin",
@@ -146962,6 +151787,63 @@
     "model": "gpt-image-2.6-flare",
     "sheet": "flesh_icons_note_collect#0",
     "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_brass_knuckles",
+   "kind": "item",
+   "name": "Brass Knuckles",
+   "tags": [
+    "brass",
+    "knuckles",
+    "item",
+    "icon",
+    "weapon",
+    "melee",
+    "set",
+    "plain",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A set of plain brass knuckles, an item icon for a weapon item.",
+   "biomes": [],
+   "file": "item/itm_brass_knuckles.webp",
+   "w": 192,
+   "h": 124,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 124,
+      "px": 96,
+      "py": 62
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 37,
+   "hueShare": 0.92,
+   "colors": [
+    "#774906",
+    "#c78918",
+    "#482804",
+    "#1a0900",
+    "#daa338"
+   ],
+   "roles": [
+    "weapon",
+    "item",
+    "knuckles",
+    "brass",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_roundb_icons#0",
+    "batch": "fb_roundb_items"
    }
   },
   {
@@ -148766,6 +153648,64 @@
    }
   },
   {
+   "id": "itm_conch_shell",
+   "kind": "item",
+   "name": "Conch Shell",
+   "tags": [
+    "conch",
+    "shell",
+    "item",
+    "icon",
+    "ability",
+    "sea",
+    "pink",
+    "large",
+    "flared",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A large pink conch shell with a flared lip, an item icon for a ability item.",
+   "biomes": [],
+   "file": "item/itm_conch_shell.webp",
+   "w": 192,
+   "h": 187,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 187,
+      "px": 96,
+      "py": 94
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 18,
+   "hueShare": 0.959,
+   "colors": [
+    "#f5b996",
+    "#e99669",
+    "#f9d6b8",
+    "#c86749",
+    "#a64938"
+   ],
+   "roles": [
+    "ability",
+    "item",
+    "shell",
+    "conch",
+    "sea"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_roundb_icons#0",
+    "batch": "fb_roundb_items"
+   }
+  },
+  {
    "id": "itm_cookie",
    "kind": "item",
    "name": "Cookie",
@@ -149039,6 +153979,67 @@
     "model": "gpt-image-2.6-flare",
     "sheet": "flesh_icons_seed_armour#0",
     "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_crate_of_bottles",
+   "kind": "item",
+   "name": "Crate Of Bottles",
+   "tags": [
+    "crate",
+    "bottles",
+    "item",
+    "icon",
+    "quest",
+    "liquor",
+    "cargo",
+    "brown",
+    "open",
+    "wooden",
+    "packed",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "An open wooden crate packed with brown glass bottles in straw, an item icon for a quest item.",
+   "biomes": [],
+   "file": "item/itm_crate_of_bottles.webp",
+   "w": 186,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 186,
+      "h": 192,
+      "px": 93,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 27,
+   "hueShare": 0.952,
+   "colors": [
+    "#8a5427",
+    "#381707",
+    "#b67a44",
+    "#673917",
+    "#d59958"
+   ],
+   "roles": [
+    "quest",
+    "item",
+    "crate",
+    "bottles",
+    "liquor",
+    "cargo"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_roundb_icons#0",
+    "batch": "fb_roundb_items"
    }
   },
   {
@@ -153061,6 +158062,62 @@
    }
   },
   {
+   "id": "itm_hand_bell",
+   "kind": "item",
+   "name": "Hand Bell",
+   "tags": [
+    "hand",
+    "bell",
+    "item",
+    "icon",
+    "ability",
+    "brass",
+    "turned",
+    "wooden",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A small brass hand bell with a turned wooden handle, an item icon for a ability item.",
+   "biomes": [],
+   "file": "item/itm_hand_bell.webp",
+   "w": 100,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 100,
+      "h": 192,
+      "px": 50,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 32,
+   "hueShare": 0.917,
+   "colors": [
+    "#774807",
+    "#482604",
+    "#986717",
+    "#1a0800",
+    "#b98637"
+   ],
+   "roles": [
+    "ability",
+    "item",
+    "bell",
+    "brass"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_roundb_icons#0",
+    "batch": "fb_roundb_items"
+   }
+  },
+  {
    "id": "itm_health_pack",
    "kind": "item",
    "name": "Health Pack",
@@ -153279,6 +158336,62 @@
     "model": "gpt-image-2.6-flare",
     "sheet": "flesh_icons_note_collect#0",
     "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_hip_flask",
+   "kind": "item",
+   "name": "Hip Flask",
+   "tags": [
+    "hip",
+    "flask",
+    "item",
+    "icon",
+    "collectible",
+    "silver",
+    "dented",
+    "screw",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A dented silver hip flask with a screw cap, an item icon for a collectible item.",
+   "biomes": [],
+   "file": "item/itm_hip_flask.webp",
+   "w": 140,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 140,
+      "h": 192,
+      "px": 70,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 28,
+   "hueShare": 0.503,
+   "colors": [
+    "#978778",
+    "#b7a898",
+    "#685648",
+    "#473629",
+    "#150b06"
+   ],
+   "roles": [
+    "collectible",
+    "item",
+    "flask",
+    "silver"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_roundb_icons#0",
+    "batch": "fb_roundb_items"
    }
   },
   {
@@ -154702,6 +159815,64 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "items_06#0",
     "batch": "items"
+   }
+  },
+  {
+   "id": "itm_lantern_oil",
+   "kind": "item",
+   "name": "Lantern Oil",
+   "tags": [
+    "lantern",
+    "oil",
+    "item",
+    "icon",
+    "consumable",
+    "fuel",
+    "brass",
+    "can",
+    "thin",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A small brass can of lantern oil with a thin spout, an item icon for a consumable item.",
+   "biomes": [],
+   "file": "item/itm_lantern_oil.webp",
+   "w": 132,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 132,
+      "h": 192,
+      "px": 66,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 37,
+   "hueShare": 0.944,
+   "colors": [
+    "#694616",
+    "#896626",
+    "#291603",
+    "#a98538",
+    "#d7a956"
+   ],
+   "roles": [
+    "consumable",
+    "item",
+    "oil",
+    "lantern",
+    "fuel"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_roundb_icons#0",
+    "batch": "fb_roundb_items"
    }
   },
   {
@@ -156690,6 +161861,64 @@
    }
   },
   {
+   "id": "itm_mug_of_cocoa",
+   "kind": "item",
+   "name": "Mug Of Cocoa",
+   "tags": [
+    "mug",
+    "cocoa",
+    "item",
+    "icon",
+    "heal",
+    "drink",
+    "white",
+    "steaming",
+    "hot",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A steaming white mug of hot cocoa with a marshmallow, an item icon for a heal item.",
+   "biomes": [],
+   "file": "item/itm_mug_of_cocoa.webp",
+   "w": 149,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 149,
+      "h": 192,
+      "px": 75,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 28,
+   "hueShare": 0.762,
+   "colors": [
+    "#e7c9a8",
+    "#c9a787",
+    "#a78669",
+    "#f6e9d7",
+    "#27150b"
+   ],
+   "roles": [
+    "heal",
+    "item",
+    "cocoa",
+    "mug",
+    "drink"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_roundb_icons#0",
+    "batch": "fb_roundb_items"
+   }
+  },
+  {
    "id": "itm_multishot_token",
    "kind": "item",
    "name": "Multishot Token",
@@ -157061,6 +162290,64 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "items_14#1",
     "batch": "items"
+   }
+  },
+  {
+   "id": "itm_nautilus_shell",
+   "kind": "item",
+   "name": "Nautilus Shell",
+   "tags": [
+    "nautilus",
+    "shell",
+    "item",
+    "icon",
+    "ability",
+    "sea",
+    "round",
+    "striped",
+    "pearly",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A round striped nautilus shell with a pearly opening, an item icon for a ability item.",
+   "biomes": [],
+   "file": "item/itm_nautilus_shell.webp",
+   "w": 192,
+   "h": 182,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 182,
+      "px": 96,
+      "py": 91
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 28,
+   "hueShare": 0.876,
+   "colors": [
+    "#f9e5c8",
+    "#c85709",
+    "#f3ca98",
+    "#381505",
+    "#973a04"
+   ],
+   "roles": [
+    "ability",
+    "item",
+    "shell",
+    "nautilus",
+    "sea"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_roundb_icons#0",
+    "batch": "fb_roundb_items"
    }
   },
   {
@@ -157607,6 +162894,66 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "items_07#0",
     "batch": "items"
+   }
+  },
+  {
+   "id": "itm_pearl_necklace",
+   "kind": "item",
+   "name": "Pearl Necklace",
+   "tags": [
+    "pearl",
+    "necklace",
+    "item",
+    "icon",
+    "quest",
+    "pearls",
+    "jewel",
+    "gold",
+    "white",
+    "long",
+    "string",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A long string of white pearls with a gold clasp, an item icon for a quest item.",
+   "biomes": [],
+   "file": "item/itm_pearl_necklace.webp",
+   "w": 192,
+   "h": 185,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 185,
+      "px": 96,
+      "py": 93
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 32,
+   "hueShare": 0.803,
+   "colors": [
+    "#d6b998",
+    "#fcfbf9",
+    "#b69978",
+    "#8b7356",
+    "#ead3b9"
+   ],
+   "roles": [
+    "quest",
+    "item",
+    "necklace",
+    "pearls",
+    "jewel"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_roundb_icons#0",
+    "batch": "fb_roundb_items"
    }
   },
   {
@@ -159813,6 +165160,66 @@
    }
   },
   {
+   "id": "itm_rolling_pin",
+   "kind": "item",
+   "name": "Rolling Pin",
+   "tags": [
+    "rolling",
+    "pin",
+    "item",
+    "icon",
+    "upgrade",
+    "kitchen",
+    "utensil",
+    "wooden",
+    "dusted",
+    "flour",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A wooden rolling pin dusted with flour, an item icon for a upgrade item.",
+   "biomes": [],
+   "file": "item/itm_rolling_pin.webp",
+   "w": 192,
+   "h": 165,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 165,
+      "px": 96,
+      "py": 83
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 29,
+   "hueShare": 0.915,
+   "colors": [
+    "#794418",
+    "#b87837",
+    "#d69a56",
+    "#190801",
+    "#e7c8a7"
+   ],
+   "roles": [
+    "upgrade",
+    "item",
+    "rolling",
+    "pin",
+    "kitchen",
+    "utensil"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_roundb_icons#0",
+    "batch": "fb_roundb_items"
+   }
+  },
+  {
    "id": "itm_rope",
    "kind": "item",
    "name": "Rope",
@@ -161810,6 +167217,65 @@
    }
   },
   {
+   "id": "itm_soup_ladle",
+   "kind": "item",
+   "name": "Soup Ladle",
+   "tags": [
+    "soup",
+    "ladle",
+    "item",
+    "icon",
+    "weapon",
+    "kitchen",
+    "utensil",
+    "long",
+    "steel",
+    "wooden",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A long steel soup ladle with a wooden handle, an item icon for a weapon item.",
+   "biomes": [],
+   "file": "item/itm_soup_ladle.webp",
+   "w": 184,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 184,
+      "h": 192,
+      "px": 92,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.33,
+   "colors": [
+    "#595956",
+    "#9a5627",
+    "#572807",
+    "#8a837a",
+    "#a8a9a5"
+   ],
+   "roles": [
+    "weapon",
+    "item",
+    "ladle",
+    "kitchen",
+    "utensil"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_roundb_icons#0",
+    "batch": "fb_roundb_items"
+   }
+  },
+  {
    "id": "itm_spear",
    "kind": "item",
    "name": "Spear",
@@ -161912,6 +167378,64 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "items_02#0",
     "batch": "items"
+   }
+  },
+  {
+   "id": "itm_spiral_shell",
+   "kind": "item",
+   "name": "Spiral Shell",
+   "tags": [
+    "spiral",
+    "shell",
+    "item",
+    "icon",
+    "ability",
+    "sea",
+    "orange",
+    "tall",
+    "pointed",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A tall pointed spiral sea shell striped cream and orange, an item icon for a ability item.",
+   "biomes": [],
+   "file": "item/itm_spiral_shell.webp",
+   "w": 84,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 84,
+      "h": 192,
+      "px": 42,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 28,
+   "hueShare": 0.944,
+   "colors": [
+    "#f7d6a8",
+    "#e8ba86",
+    "#381808",
+    "#e87718",
+    "#c89867"
+   ],
+   "roles": [
+    "ability",
+    "item",
+    "shell",
+    "spiral",
+    "sea"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_roundb_icons#0",
+    "batch": "fb_roundb_items"
    }
   },
   {
@@ -164510,6 +170034,65 @@
    }
   },
   {
+   "id": "itm_vehicle_key_token",
+   "kind": "item",
+   "name": "Vehicle Key Token",
+   "tags": [
+    "vehicle",
+    "key",
+    "token",
+    "item",
+    "icon",
+    "ignition",
+    "bike",
+    "orange",
+    "chunky",
+    "round",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A chunky ignition key on a round orange tag, an item icon for a key item.",
+   "biomes": [],
+   "file": "item/itm_vehicle_key_token.webp",
+   "w": 173,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 173,
+      "h": 192,
+      "px": 87,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 28,
+   "hueShare": 0.902,
+   "colors": [
+    "#d85a15",
+    "#c89648",
+    "#281606",
+    "#a87935",
+    "#573509"
+   ],
+   "roles": [
+    "key",
+    "item",
+    "vehicle",
+    "ignition",
+    "bike"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_roundb_icons#0",
+    "batch": "fb_roundb_items"
+   }
+  },
+  {
    "id": "itm_velvet_purse",
    "kind": "item",
    "name": "Velvet Purse",
@@ -165081,6 +170664,63 @@
    }
   },
   {
+   "id": "itm_wind_chime",
+   "kind": "item",
+   "name": "Wind Chime",
+   "tags": [
+    "wind",
+    "chime",
+    "item",
+    "icon",
+    "collectible",
+    "bamboo",
+    "hanging",
+    "tubes",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A bamboo wind chime with five hanging tubes and a small feather, an item icon for a collectible item.",
+   "biomes": [],
+   "file": "item/itm_wind_chime.webp",
+   "w": 88,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 88,
+      "h": 192,
+      "px": 44,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 34,
+   "hueShare": 0.979,
+   "colors": [
+    "#472706",
+    "#784709",
+    "#d99528",
+    "#b97717",
+    "#eab558"
+   ],
+   "roles": [
+    "collectible",
+    "item",
+    "chime",
+    "wind",
+    "bamboo"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_roundb_icons#0",
+    "batch": "fb_roundb_items"
+   }
+  },
+  {
    "id": "itm_winged_boots",
    "kind": "item",
    "name": "Winged Boots",
@@ -165132,6 +170772,66 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "items_01#0",
     "batch": "items"
+   }
+  },
+  {
+   "id": "itm_wire_whisk",
+   "kind": "item",
+   "name": "Wire Whisk",
+   "tags": [
+    "wire",
+    "whisk",
+    "item",
+    "icon",
+    "ability",
+    "kitchen",
+    "utensil",
+    "red",
+    "steel",
+    "balloon",
+    "handle",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A steel balloon whisk with a red handle, an item icon for a ability item.",
+   "biomes": [],
+   "file": "item/itm_wire_whisk.webp",
+   "w": 191,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 191,
+      "h": 192,
+      "px": 96,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 5,
+   "hueShare": 0.24,
+   "colors": [
+    "#38332c",
+    "#79746a",
+    "#58544b",
+    "#99948a",
+    "#b72817"
+   ],
+   "roles": [
+    "ability",
+    "item",
+    "whisk",
+    "kitchen",
+    "utensil"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_roundb_icons#0",
+    "batch": "fb_roundb_items"
    }
   },
   {
@@ -202801,6 +208501,117 @@
    "dirs": 5
   },
   {
+   "id": "veh_fb_harbour_ferry",
+   "kind": "vehicle",
+   "name": "Harbour Ferry",
+   "tags": [
+    "harbour",
+    "ferry",
+    "vehicle",
+    "boat",
+    "modern",
+    "harbor",
+    "water",
+    "red",
+    "white",
+    "flat",
+    "car",
+    "wheelhouse",
+    "directional"
+   ],
+   "desc": "Vehicle: small flat car ferry boat with a white wheelhouse at one side, a red hull, a ramp at the bow and a single funnel. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_harbour_ferry.webp",
+   "w": 1775,
+   "h": 309,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 219,
+      "h": 309,
+      "px": 110,
+      "py": 309
+     },
+     {
+      "x": 221,
+      "y": 6,
+      "w": 282,
+      "h": 303,
+      "px": 141,
+      "py": 303
+     },
+     {
+      "x": 505,
+      "y": 98,
+      "w": 381,
+      "h": 211,
+      "px": 191,
+      "py": 211
+     },
+     {
+      "x": 888,
+      "y": 22,
+      "w": 288,
+      "h": 287,
+      "px": 144,
+      "py": 287
+     },
+     {
+      "x": 1178,
+      "y": 20,
+      "w": 211,
+      "h": 289,
+      "px": 106,
+      "py": 289
+     }
+    ],
+    "top": [
+     {
+      "x": 1391,
+      "y": 76,
+      "w": 384,
+      "h": 233,
+      "px": 192,
+      "py": 117
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 219,
+      "h": 309,
+      "px": 110,
+      "py": 309
+     }
+    ]
+   },
+   "tiles": 2.6,
+   "facing": "none",
+   "hue": 19,
+   "hueShare": 0.843,
+   "colors": [
+    "#a99586",
+    "#b74936",
+    "#957b68",
+    "#672c25",
+    "#f5d9b7"
+   ],
+   "roles": [
+    "boat",
+    "vehicle",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_harbour_ferry#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  },
+  {
    "id": "veh_fb_hay_cart",
    "kind": "vehicle",
    "name": "Hay Cart",
@@ -202911,6 +208722,234 @@
    "source": {
     "model": "gpt-image-2.6-sunburst",
     "sheet": "fb_veh_hay_cart#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  },
+  {
+   "id": "veh_fb_highway_patrol_car",
+   "kind": "vehicle",
+   "name": "Highway Patrol Car",
+   "tags": [
+    "highway",
+    "patrol",
+    "car",
+    "vehicle",
+    "fast car",
+    "modern",
+    "police",
+    "law",
+    "siren",
+    "pursuit",
+    "red",
+    "blue",
+    "white",
+    "black",
+    "low"
+   ],
+   "desc": "Vehicle: low fast police pursuit coupe painted black and white with a slim red and blue light bar on the roof and a push bumper, no lettering. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_highway_patrol_car.webp",
+   "w": 1719,
+   "h": 269,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 189,
+      "h": 269,
+      "px": 95,
+      "py": 269
+     },
+     {
+      "x": 191,
+      "y": 28,
+      "w": 287,
+      "h": 241,
+      "px": 144,
+      "py": 241
+     },
+     {
+      "x": 480,
+      "y": 104,
+      "w": 376,
+      "h": 165,
+      "px": 188,
+      "py": 165
+     },
+     {
+      "x": 858,
+      "y": 69,
+      "w": 283,
+      "h": 200,
+      "px": 142,
+      "py": 200
+     },
+     {
+      "x": 1143,
+      "y": 22,
+      "w": 190,
+      "h": 247,
+      "px": 95,
+      "py": 247
+     }
+    ],
+    "top": [
+     {
+      "x": 1335,
+      "y": 72,
+      "w": 384,
+      "h": 197,
+      "px": 192,
+      "py": 99
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 189,
+      "h": 269,
+      "px": 95,
+      "py": 269
+     }
+    ]
+   },
+   "tiles": 1.9,
+   "facing": "none",
+   "hue": 21,
+   "hueShare": 0.464,
+   "colors": [
+    "#352b27",
+    "#564a48",
+    "#f4dbc4",
+    "#d5b59a",
+    "#78645a"
+   ],
+   "roles": [
+    "fast_car",
+    "vehicle",
+    "modern",
+    "police",
+    "law",
+    "siren"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_highway_patrol_car#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  },
+  {
+   "id": "veh_fb_hot_rod",
+   "kind": "vehicle",
+   "name": "Hot Rod",
+   "tags": [
+    "hot",
+    "rod",
+    "vehicle",
+    "fast car",
+    "modern",
+    "racing",
+    "fast",
+    "retro",
+    "orange",
+    "black",
+    "open",
+    "engine",
+    "chopped",
+    "directional"
+   ],
+   "desc": "Vehicle: open-engine hot rod with a chopped black body painted with orange flames, big rear wheels and chrome exhaust pipes. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_hot_rod.webp",
+   "w": 1927,
+   "h": 311,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 227,
+      "h": 311,
+      "px": 114,
+      "py": 311
+     },
+     {
+      "x": 229,
+      "y": 9,
+      "w": 344,
+      "h": 302,
+      "px": 172,
+      "py": 302
+     },
+     {
+      "x": 575,
+      "y": 82,
+      "w": 384,
+      "h": 229,
+      "px": 192,
+      "py": 229
+     },
+     {
+      "x": 961,
+      "y": 34,
+      "w": 335,
+      "h": 277,
+      "px": 168,
+      "py": 277
+     },
+     {
+      "x": 1298,
+      "y": 28,
+      "w": 251,
+      "h": 283,
+      "px": 126,
+      "py": 283
+     }
+    ],
+    "top": [
+     {
+      "x": 1551,
+      "y": 53,
+      "w": 376,
+      "h": 258,
+      "px": 188,
+      "py": 129
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 227,
+      "h": 311,
+      "px": 114,
+      "py": 311
+     }
+    ]
+   },
+   "tiles": 1.9,
+   "facing": "none",
+   "hue": 22,
+   "hueShare": 0.754,
+   "colors": [
+    "#463529",
+    "#685549",
+    "#27160b",
+    "#967a65",
+    "#b8a698"
+   ],
+   "roles": [
+    "fast_car",
+    "vehicle",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_hot_rod#0",
     "batch": "fb_vehicles"
    },
    "dirs": 5
@@ -203806,6 +209845,118 @@
    "source": {
     "model": "gpt-image-2.6-sunburst",
     "sheet": "fb_veh_racing_hover_bike#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  },
+  {
+   "id": "veh_fb_rally_car",
+   "kind": "vehicle",
+   "name": "Rally Car",
+   "tags": [
+    "rally",
+    "car",
+    "vehicle",
+    "fast car",
+    "modern",
+    "racing",
+    "fast",
+    "blue",
+    "white",
+    "compact",
+    "wide",
+    "wheel",
+    "arches",
+    "directional"
+   ],
+   "desc": "Vehicle: compact rally car with wide wheel arches, a roof scoop, a rear wing, mud flaps and a white body with one blue stripe, no lettering. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_rally_car.webp",
+   "w": 1809,
+   "h": 306,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 7,
+      "w": 227,
+      "h": 299,
+      "px": 114,
+      "py": 299
+     },
+     {
+      "x": 229,
+      "y": 0,
+      "w": 305,
+      "h": 306,
+      "px": 153,
+      "py": 306
+     },
+     {
+      "x": 536,
+      "y": 66,
+      "w": 340,
+      "h": 240,
+      "px": 170,
+      "py": 240
+     },
+     {
+      "x": 878,
+      "y": 29,
+      "w": 303,
+      "h": 277,
+      "px": 152,
+      "py": 277
+     },
+     {
+      "x": 1183,
+      "y": 27,
+      "w": 240,
+      "h": 279,
+      "px": 120,
+      "py": 279
+     }
+    ],
+    "top": [
+     {
+      "x": 1425,
+      "y": 75,
+      "w": 384,
+      "h": 231,
+      "px": 192,
+      "py": 116
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 7,
+      "w": 227,
+      "h": 299,
+      "px": 114,
+      "py": 299
+     }
+    ]
+   },
+   "tiles": 1.9,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0.578,
+   "colors": [
+    "#f7e4ca",
+    "#d6b799",
+    "#362b26",
+    "#495966",
+    "#486aa8"
+   ],
+   "roles": [
+    "fast_car",
+    "vehicle",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_rally_car#0",
     "batch": "fb_vehicles"
    },
    "dirs": 5
@@ -204715,6 +210866,122 @@
    "dirs": 5
   },
   {
+   "id": "veh_fb_security_hover_cruiser",
+   "kind": "vehicle",
+   "name": "Security Hover Cruiser",
+   "tags": [
+    "security",
+    "hover",
+    "cruiser",
+    "vehicle",
+    "scifi",
+    "future",
+    "police",
+    "law",
+    "siren",
+    "red",
+    "cyan",
+    "blue",
+    "white",
+    "dark",
+    "glowing"
+   ],
+   "desc": "Vehicle: armoured hover patrol car with no wheels, a dark navy and white body, a red and blue light bar and glowing cyan lift pads underneath, no lettering. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_security_hover_cruiser.webp",
+   "w": 1899,
+   "h": 292,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 246,
+      "h": 292,
+      "px": 123,
+      "py": 292
+     },
+     {
+      "x": 248,
+      "y": 17,
+      "w": 318,
+      "h": 275,
+      "px": 159,
+      "py": 275
+     },
+     {
+      "x": 568,
+      "y": 69,
+      "w": 376,
+      "h": 223,
+      "px": 188,
+      "py": 223
+     },
+     {
+      "x": 946,
+      "y": 46,
+      "w": 319,
+      "h": 246,
+      "px": 160,
+      "py": 246
+     },
+     {
+      "x": 1267,
+      "y": 35,
+      "w": 245,
+      "h": 257,
+      "px": 123,
+      "py": 257
+     }
+    ],
+    "top": [
+     {
+      "x": 1514,
+      "y": 60,
+      "w": 385,
+      "h": 232,
+      "px": 193,
+      "py": 116
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 246,
+      "h": 292,
+      "px": 123,
+      "py": 292
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "none",
+   "hue": 14,
+   "hueShare": 0.118,
+   "colors": [
+    "#3a3945",
+    "#585667",
+    "#e5d5c8",
+    "#251c1a",
+    "#c7b5a9"
+   ],
+   "roles": [
+    "hover",
+    "vehicle",
+    "scifi",
+    "police",
+    "law",
+    "siren"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_security_hover_cruiser#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  },
+  {
    "id": "veh_fb_shaggy_pony",
    "kind": "vehicle",
    "name": "Shaggy Pony",
@@ -205054,6 +211321,229 @@
    "source": {
     "model": "gpt-image-2.6-sunburst",
     "sheet": "fb_veh_stagecoach#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  },
+  {
+   "id": "veh_fb_street_racer",
+   "kind": "vehicle",
+   "name": "Street Racer",
+   "tags": [
+    "street",
+    "racer",
+    "vehicle",
+    "fast car",
+    "modern",
+    "racing",
+    "fast",
+    "tuned",
+    "green",
+    "low",
+    "coupe",
+    "wide",
+    "directional"
+   ],
+   "desc": "Vehicle: low tuned street racing coupe with a wide body kit, a tall rear wing, a bonnet vent and bright lime green paint, no lettering. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_street_racer.webp",
+   "w": 1857,
+   "h": 282,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 205,
+      "h": 282,
+      "px": 103,
+      "py": 282
+     },
+     {
+      "x": 207,
+      "y": 6,
+      "w": 326,
+      "h": 276,
+      "px": 163,
+      "py": 276
+     },
+     {
+      "x": 535,
+      "y": 117,
+      "w": 376,
+      "h": 165,
+      "px": 188,
+      "py": 165
+     },
+     {
+      "x": 913,
+      "y": 48,
+      "w": 326,
+      "h": 234,
+      "px": 163,
+      "py": 234
+     },
+     {
+      "x": 1241,
+      "y": 22,
+      "w": 231,
+      "h": 260,
+      "px": 116,
+      "py": 260
+     }
+    ],
+    "top": [
+     {
+      "x": 1474,
+      "y": 86,
+      "w": 383,
+      "h": 196,
+      "px": 192,
+      "py": 98
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 205,
+      "h": 282,
+      "px": 103,
+      "py": 282
+     }
+    ]
+   },
+   "tiles": 1.9,
+   "facing": "none",
+   "hue": 70,
+   "hueShare": 0.646,
+   "colors": [
+    "#b6cb35",
+    "#698819",
+    "#89a625",
+    "#444c58",
+    "#362918"
+   ],
+   "roles": [
+    "fast_car",
+    "vehicle",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_street_racer#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  },
+  {
+   "id": "veh_fb_supercar",
+   "kind": "vehicle",
+   "name": "Supercar",
+   "tags": [
+    "supercar",
+    "vehicle",
+    "fast car",
+    "modern",
+    "racing",
+    "fast",
+    "exotic",
+    "yellow",
+    "wedge",
+    "mid",
+    "engine",
+    "sharp",
+    "air",
+    "directional"
+   ],
+   "desc": "Vehicle: wedge-shaped mid-engine supercar with sharp air intakes, a low glass canopy and bright yellow paint. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_supercar.webp",
+   "w": 1830,
+   "h": 258,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 228,
+      "h": 258,
+      "px": 114,
+      "py": 258
+     },
+     {
+      "x": 230,
+      "y": 22,
+      "w": 307,
+      "h": 236,
+      "px": 154,
+      "py": 236
+     },
+     {
+      "x": 539,
+      "y": 115,
+      "w": 384,
+      "h": 143,
+      "px": 192,
+      "py": 143
+     },
+     {
+      "x": 925,
+      "y": 51,
+      "w": 293,
+      "h": 207,
+      "px": 147,
+      "py": 207
+     },
+     {
+      "x": 1220,
+      "y": 23,
+      "w": 230,
+      "h": 235,
+      "px": 115,
+      "py": 235
+     }
+    ],
+    "top": [
+     {
+      "x": 1452,
+      "y": 47,
+      "w": 378,
+      "h": 211,
+      "px": 189,
+      "py": 106
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 228,
+      "h": 258,
+      "px": 114,
+      "py": 258
+     }
+    ]
+   },
+   "tiles": 1.9,
+   "facing": "none",
+   "hue": 38,
+   "hueShare": 0.749,
+   "colors": [
+    "#fcc927",
+    "#e79905",
+    "#382419",
+    "#58443a",
+    "#fbd857"
+   ],
+   "roles": [
+    "fast_car",
+    "vehicle",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_supercar#0",
     "batch": "fb_vehicles"
    },
    "dirs": 5
@@ -211676,6 +218166,70 @@
    }
   },
   {
+   "id": "crt_fennec_fox",
+   "kind": "creature",
+   "name": "Fennec Fox",
+   "tags": [
+    "fennec",
+    "fox",
+    "animal",
+    "creature",
+    "pet",
+    "prey",
+    "mammal",
+    "canine",
+    "sandy",
+    "large",
+    "ears"
+   ],
+   "desc": "Animal (pet, prey): a small sandy fennec fox with very large ears, side view facing right.",
+   "biomes": [
+    "desert",
+    "ruins"
+   ],
+   "file": "creature/crt_fennec_fox.webp",
+   "w": 384,
+   "h": 367,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 367,
+      "px": 192,
+      "py": 367
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 30,
+   "hueShare": 0.995,
+   "colors": [
+    "#f7c887",
+    "#e9a65a",
+    "#66381a",
+    "#f9dcb5",
+    "#885836"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "pet",
+    "prey",
+    "mammal",
+    "fox",
+    "fennec",
+    "canine"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_roundb_animals#0",
+    "batch": "fb_roundb_animals"
+   }
+  },
+  {
    "id": "crt_fire_salamander",
    "kind": "creature",
    "name": "Fire Salamander",
@@ -212510,6 +219064,68 @@
    }
   },
   {
+   "id": "crt_hermit_crab",
+   "kind": "creature",
+   "name": "Hermit Crab",
+   "tags": [
+    "hermit",
+    "crab",
+    "animal",
+    "creature",
+    "prey",
+    "pet",
+    "shell",
+    "orange",
+    "spiral"
+   ],
+   "desc": "Animal (prey, pet): a small orange hermit crab in a spiral shell, side view facing right.",
+   "biomes": [
+    "beach",
+    "underwater",
+    "cave"
+   ],
+   "file": "creature/crt_hermit_crab.webp",
+   "w": 384,
+   "h": 284,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 284,
+      "px": 192,
+      "py": 284
+     }
+    ]
+   },
+   "tiles": 0.4,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.998,
+   "colors": [
+    "#e8a668",
+    "#f58737",
+    "#c85826",
+    "#f6ca96",
+    "#58250c"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "prey",
+    "pet",
+    "crab",
+    "hermit",
+    "shell"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_roundb_animals#0",
+    "batch": "fb_roundb_animals"
+   }
+  },
+  {
    "id": "crt_heron",
    "kind": "creature",
    "name": "Heron",
@@ -212788,6 +219404,68 @@
    }
   },
   {
+   "id": "crt_jackal",
+   "kind": "creature",
+   "name": "Jackal",
+   "tags": [
+    "jackal",
+    "animal",
+    "creature",
+    "prey",
+    "mammal",
+    "canine",
+    "grey",
+    "lean",
+    "sandy",
+    "pointed"
+   ],
+   "desc": "Animal (prey): a lean sandy-grey jackal with big pointed ears, side view facing right.",
+   "biomes": [
+    "desert",
+    "ruins",
+    "mountain"
+   ],
+   "file": "creature/crt_jackal.webp",
+   "w": 384,
+   "h": 319,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 319,
+      "px": 192,
+      "py": 319
+     }
+    ]
+   },
+   "tiles": 0.7,
+   "facing": "right",
+   "hue": 29,
+   "hueShare": 0.999,
+   "colors": [
+    "#e7ab66",
+    "#b98757",
+    "#5a3319",
+    "#f5c687",
+    "#886649"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "prey",
+    "mammal",
+    "jackal",
+    "canine"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_roundb_animals#0",
+    "batch": "fb_roundb_animals"
+   }
+  },
+  {
    "id": "crt_jackrabbit",
    "kind": "creature",
    "name": "Jackrabbit",
@@ -212857,6 +219535,74 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "fb_animals_frontier#0",
     "batch": "fb_animals"
+   }
+  },
+  {
+   "id": "crt_lamb",
+   "kind": "creature",
+   "name": "Lamb",
+   "tags": [
+    "lamb",
+    "animal",
+    "creature",
+    "herd",
+    "pet",
+    "mammal",
+    "sheep",
+    "young",
+    "pink",
+    "white",
+    "fluffy",
+    "nose"
+   ],
+   "desc": "Animal (herd, pet): a small fluffy white lamb with a pink nose, side view facing right.",
+   "biomes": [
+    "farm",
+    "meadow",
+    "mountain",
+    "sky_islands",
+    "village"
+   ],
+   "file": "creature/crt_lamb.webp",
+   "w": 384,
+   "h": 370,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 370,
+      "px": 192,
+      "py": 370
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 30,
+   "hueShare": 0.944,
+   "colors": [
+    "#f8dbb6",
+    "#e5bc94",
+    "#c79a76",
+    "#5b331a",
+    "#875639"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "herd",
+    "pet",
+    "mammal",
+    "sheep",
+    "lamb",
+    "young"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_roundb_animals#0",
+    "batch": "fb_roundb_animals"
    }
   },
   {
@@ -214032,6 +220778,74 @@
    }
   },
   {
+   "id": "crt_pine_marten",
+   "kind": "creature",
+   "name": "Pine Marten",
+   "tags": [
+    "pine",
+    "marten",
+    "animal",
+    "creature",
+    "prey",
+    "pet",
+    "mammal",
+    "weasel",
+    "stoat",
+    "brown",
+    "slim",
+    "cream"
+   ],
+   "desc": "Animal (prey, pet): a slim brown pine marten with a cream throat and a bushy tail, side view facing right.",
+   "biomes": [
+    "forest",
+    "mountain",
+    "sky_islands",
+    "snow",
+    "autumn_woods"
+   ],
+   "file": "creature/crt_pine_marten.webp",
+   "w": 384,
+   "h": 271,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 271,
+      "px": 192,
+      "py": 271
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.999,
+   "colors": [
+    "#a76738",
+    "#784629",
+    "#492715",
+    "#e9b977",
+    "#f9d497"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "prey",
+    "pet",
+    "mammal",
+    "marten",
+    "weasel",
+    "stoat"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_roundb_animals#0",
+    "batch": "fb_roundb_animals"
+   }
+  },
+  {
    "id": "crt_pony",
    "kind": "creature",
    "name": "Pony",
@@ -214396,6 +221210,70 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "fb_animals_dogs#0",
     "batch": "fb_animals"
+   }
+  },
+  {
+   "id": "crt_quail",
+   "kind": "creature",
+   "name": "Quail",
+   "tags": [
+    "quail",
+    "animal",
+    "creature",
+    "prey",
+    "bird",
+    "ground",
+    "brown",
+    "plump",
+    "curled",
+    "head"
+   ],
+   "desc": "Animal (prey): a plump brown quail with a small curled head plume, side view facing right.",
+   "biomes": [
+    "meadow",
+    "mountain",
+    "sky_islands",
+    "desert",
+    "farm"
+   ],
+   "file": "creature/crt_quail.webp",
+   "w": 384,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 384,
+      "px": 192,
+      "py": 384
+     }
+    ]
+   },
+   "tiles": 0.4,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.948,
+   "colors": [
+    "#a86638",
+    "#492815",
+    "#684737",
+    "#c89767",
+    "#fbe7c7"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "prey",
+    "bird",
+    "quail",
+    "ground"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_roundb_animals#0",
+    "batch": "fb_roundb_animals"
    }
   },
   {

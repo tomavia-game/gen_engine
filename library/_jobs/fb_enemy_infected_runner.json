@@ -1,0 +1,128 @@
+{
+ "job": "fb_enemy_infected_runner",
+ "group": "fb_enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_infected_runner",
+   "kind": "enemy",
+   "name": "Infected Runner",
+   "tags": [
+    "infected",
+    "runner",
+    "zombie",
+    "outbreak",
+    "enemy",
+    "city",
+    "chaser",
+    "charger",
+    "ambusher",
+    "humanoid",
+    "undead",
+    "green",
+    "white",
+    "grey",
+    "pale"
+   ],
+   "desc": "A city enemy, a gaunt adult woman in a torn hospital gown with pale grey-green skin, blank white eyes and matted hair, sprinting bent forward; suits the chaser, charger, ambusher archetypes.",
+   "biomes": [
+    "city",
+    "harbor",
+    "downtown",
+    "suburbs",
+    "crypt",
+    "haunted",
+    "dungeon",
+    "ruins"
+   ],
+   "file": "enemy/enm_infected_runner.webp",
+   "w": 1405,
+   "h": 289,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 30,
+      "w": 194,
+      "h": 259,
+      "px": 60,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 196,
+      "y": 34,
+      "w": 228,
+      "h": 255,
+      "px": 67,
+      "py": 255
+     },
+     {
+      "x": 426,
+      "y": 36,
+      "w": 235,
+      "h": 253,
+      "px": 109,
+      "py": 253
+     }
+    ],
+    "tell": [
+     {
+      "x": 663,
+      "y": 0,
+      "w": 221,
+      "h": 289,
+      "px": 86,
+      "py": 289
+     }
+    ],
+    "attack": [
+     {
+      "x": 886,
+      "y": 34,
+      "w": 311,
+      "h": 255,
+      "px": 89,
+      "py": 255
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1199,
+      "y": 25,
+      "w": 206,
+      "h": 264,
+      "px": 129,
+      "py": 264
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 28,
+   "hueShare": 0.757,
+   "colors": [
+    "#392518",
+    "#775639",
+    "#887658",
+    "#a89977",
+    "#c9b489"
+   ],
+   "roles": [
+    "humanoid",
+    "undead",
+    "chaser",
+    "charger",
+    "ambusher"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_infected_runner#0",
+    "batch": "fb_enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T09:52:46.031Z"
+}

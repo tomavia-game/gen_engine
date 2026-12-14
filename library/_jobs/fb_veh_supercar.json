@@ -1,0 +1,121 @@
+{
+ "job": "fb_veh_supercar",
+ "group": "fb_vehicles",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_fb_supercar",
+   "kind": "vehicle",
+   "name": "Supercar",
+   "tags": [
+    "supercar",
+    "vehicle",
+    "fast car",
+    "modern",
+    "racing",
+    "fast",
+    "exotic",
+    "yellow",
+    "wedge",
+    "mid",
+    "engine",
+    "sharp",
+    "air",
+    "directional"
+   ],
+   "desc": "Vehicle: wedge-shaped mid-engine supercar with sharp air intakes, a low glass canopy and bright yellow paint. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_supercar.webp",
+   "w": 1830,
+   "h": 258,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 228,
+      "h": 258,
+      "px": 114,
+      "py": 258
+     },
+     {
+      "x": 230,
+      "y": 22,
+      "w": 307,
+      "h": 236,
+      "px": 154,
+      "py": 236
+     },
+     {
+      "x": 539,
+      "y": 115,
+      "w": 384,
+      "h": 143,
+      "px": 192,
+      "py": 143
+     },
+     {
+      "x": 925,
+      "y": 51,
+      "w": 293,
+      "h": 207,
+      "px": 147,
+      "py": 207
+     },
+     {
+      "x": 1220,
+      "y": 23,
+      "w": 230,
+      "h": 235,
+      "px": 115,
+      "py": 235
+     }
+    ],
+    "top": [
+     {
+      "x": 1452,
+      "y": 47,
+      "w": 378,
+      "h": 211,
+      "px": 189,
+      "py": 106
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 228,
+      "h": 258,
+      "px": 114,
+      "py": 258
+     }
+    ]
+   },
+   "tiles": 1.9,
+   "facing": "none",
+   "hue": 38,
+   "hueShare": 0.749,
+   "colors": [
+    "#fcc927",
+    "#e79905",
+    "#382419",
+    "#58443a",
+    "#fbd857"
+   ],
+   "roles": [
+    "fast_car",
+    "vehicle",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_supercar#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-14T09:51:02.737Z"
+}

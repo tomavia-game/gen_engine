@@ -1,0 +1,113 @@
+{
+ "job": "fb_boss_harvest_stag",
+ "group": "fb_bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_harvest_stag",
+   "kind": "boss",
+   "name": "Harvest Moon Stag",
+   "tags": [
+    "harvest",
+    "moon",
+    "stag",
+    "deer",
+    "antlers",
+    "boss",
+    "farm",
+    "animal",
+    "quadruped",
+    "beast",
+    "giant",
+    "gold",
+    "silver",
+    "pale",
+    "glowing"
+   ],
+   "desc": "A farm boss, a giant pale silver stag with wide glowing golden antlers hung with sheaves of wheat, standing in side view; suits charge, ring, summon attack patterns.",
+   "biomes": [
+    "farm",
+    "autumn_woods",
+    "haunted",
+    "meadow"
+   ],
+   "file": "boss/bos_harvest_stag.webp",
+   "w": 1699,
+   "h": 987,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 517,
+      "h": 498,
+      "px": 232,
+      "py": 498
+     }
+    ],
+    "tell": [
+     {
+      "x": 519,
+      "y": 4,
+      "w": 467,
+      "h": 494,
+      "px": 160,
+      "py": 494
+     }
+    ],
+    "attack": [
+     {
+      "x": 988,
+      "y": 75,
+      "w": 711,
+      "h": 423,
+      "px": 334,
+      "py": 423
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 500,
+      "w": 502,
+      "h": 487,
+      "px": 241,
+      "py": 487
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.981,
+   "colors": [
+    "#e6c7a9",
+    "#a68979",
+    "#573828",
+    "#c7a58a",
+    "#85695a"
+   ],
+   "light": {
+    "r": 2,
+    "color": "#a0d8ff"
+   },
+   "roles": [
+    "boss",
+    "animal",
+    "quadruped",
+    "beast",
+    "giant",
+    "charge",
+    "ring",
+    "summon"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_boss_harvest_stag#0",
+    "batch": "fb_bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T09:51:39.124Z"
+}

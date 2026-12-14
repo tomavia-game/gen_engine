@@ -1,0 +1,123 @@
+{
+ "job": "fb_folk_scribe",
+ "group": "fb_folk_regional",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_scribe",
+   "kind": "character",
+   "name": "Young Scribe",
+   "tags": [
+    "young",
+    "scribe",
+    "npc",
+    "villager",
+    "library",
+    "ruins",
+    "castle",
+    "village",
+    "scholar",
+    "monk",
+    "archive",
+    "humanoid",
+    "grey",
+    "thin",
+    "man"
+   ],
+   "desc": "NPC: a thin young man scribe in a long grey robe with ink-stained fingers, a leather book satchel and a quill behind one ear.",
+   "biomes": [
+    "library",
+    "ruins",
+    "castle",
+    "dungeon",
+    "village",
+    "city"
+   ],
+   "file": "character/npc_scribe.webp",
+   "w": 1059,
+   "h": 321,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 139,
+      "h": 320,
+      "px": 75,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 141,
+      "y": 6,
+      "w": 170,
+      "h": 315,
+      "px": 84,
+      "py": 315
+     },
+     {
+      "x": 313,
+      "y": 4,
+      "w": 169,
+      "h": 317,
+      "px": 79,
+      "py": 317
+     }
+    ],
+    "jump": [
+     {
+      "x": 484,
+      "y": 23,
+      "w": 175,
+      "h": 298,
+      "px": 69,
+      "py": 298
+     }
+    ],
+    "cast": [
+     {
+      "x": 661,
+      "y": 0,
+      "w": 184,
+      "h": 321,
+      "px": 82,
+      "py": 321
+     }
+    ],
+    "hurt": [
+     {
+      "x": 847,
+      "y": 6,
+      "w": 212,
+      "h": 315,
+      "px": 132,
+      "py": 315
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 28,
+   "hueShare": 0.917,
+   "colors": [
+    "#382616",
+    "#593a23",
+    "#846c55",
+    "#f2bc86",
+    "#975637"
+   ],
+   "roles": [
+    "npc",
+    "humanoid"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_scribe#0",
+    "batch": "fb_folk_regional"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T09:53:25.572Z"
+}

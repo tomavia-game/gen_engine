@@ -1,0 +1,123 @@
+{
+ "job": "fb_folk_scribe_woman",
+ "group": "fb_folk_regional",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_scribe_woman",
+   "kind": "character",
+   "name": "Scribe Woman",
+   "tags": [
+    "scribe",
+    "woman",
+    "npc",
+    "villager",
+    "library",
+    "ruins",
+    "castle",
+    "village",
+    "scholar",
+    "archive",
+    "humanoid",
+    "blue",
+    "grey",
+    "brown",
+    "dark"
+   ],
+   "desc": "NPC: a woman scribe with a long dark braid in a blue-grey robe and a brown apron, holding a rolled scroll and an ink pot.",
+   "biomes": [
+    "library",
+    "ruins",
+    "castle",
+    "dungeon",
+    "village",
+    "city"
+   ],
+   "file": "character/npc_scribe_woman.webp",
+   "w": 1143,
+   "h": 325,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 5,
+      "w": 158,
+      "h": 320,
+      "px": 84,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 160,
+      "y": 6,
+      "w": 189,
+      "h": 319,
+      "px": 98,
+      "py": 319
+     },
+     {
+      "x": 351,
+      "y": 6,
+      "w": 178,
+      "h": 319,
+      "px": 91,
+      "py": 319
+     }
+    ],
+    "jump": [
+     {
+      "x": 531,
+      "y": 26,
+      "w": 201,
+      "h": 299,
+      "px": 114,
+      "py": 299
+     }
+    ],
+    "cast": [
+     {
+      "x": 734,
+      "y": 0,
+      "w": 196,
+      "h": 325,
+      "px": 93,
+      "py": 325
+     }
+    ],
+    "hurt": [
+     {
+      "x": 932,
+      "y": 10,
+      "w": 211,
+      "h": 315,
+      "px": 119,
+      "py": 315
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 22,
+   "hueShare": 0.762,
+   "colors": [
+    "#37231a",
+    "#6a6567",
+    "#f6c99a",
+    "#543c35",
+    "#965b37"
+   ],
+   "roles": [
+    "npc",
+    "humanoid"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_scribe_woman#0",
+    "batch": "fb_folk_regional"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T09:53:26.903Z"
+}

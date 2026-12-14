@@ -1,0 +1,123 @@
+{
+ "job": "fb_folk_line_cook",
+ "group": "fb_folk_regional",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_line_cook",
+   "kind": "character",
+   "name": "Tiny Line Cook",
+   "tags": [
+    "tiny",
+    "line",
+    "cook",
+    "hero",
+    "player",
+    "village",
+    "castle",
+    "candyland",
+    "kitchen",
+    "chef",
+    "ladle",
+    "food",
+    "humanoid",
+    "melee",
+    "red"
+   ],
+   "desc": "Playable hero: a tiny cheerful cook in a white jacket and a tall white hat with a red neckerchief, holding a big steel ladle and a pot lid as a shield.",
+   "biomes": [
+    "village",
+    "castle",
+    "dungeon",
+    "city",
+    "candyland"
+   ],
+   "file": "character/chr_line_cook.webp",
+   "w": 1404,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 204,
+      "h": 320,
+      "px": 121,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 206,
+      "y": 2,
+      "w": 201,
+      "h": 318,
+      "px": 122,
+      "py": 318
+     },
+     {
+      "x": 409,
+      "y": 3,
+      "w": 205,
+      "h": 317,
+      "px": 122,
+      "py": 317
+     }
+    ],
+    "jump": [
+     {
+      "x": 616,
+      "y": 24,
+      "w": 219,
+      "h": 296,
+      "px": 118,
+      "py": 296
+     }
+    ],
+    "attack": [
+     {
+      "x": 837,
+      "y": 14,
+      "w": 307,
+      "h": 306,
+      "px": 89,
+      "py": 306
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1146,
+      "y": 14,
+      "w": 258,
+      "h": 306,
+      "px": 152,
+      "py": 306
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 22,
+   "hueShare": 0.839,
+   "colors": [
+    "#f7e3c9",
+    "#391608",
+    "#e8c6a9",
+    "#774836",
+    "#c8a898"
+   ],
+   "roles": [
+    "hero",
+    "humanoid",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_line_cook#0",
+    "batch": "fb_folk_regional"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T09:53:04.354Z"
+}
