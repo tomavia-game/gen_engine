@@ -223,7 +223,7 @@ export const humanStage: VerifyStage = {
       // 1. Fights: each boss the main run met, then each boss the game requires that it never met (study issue #54),
       // fought from an injected situation (unmet.ts) and balanced like the others.
       /** Bosses the win names that a main run lost at an earlier boss never reached (checked against the confirming run). */
-      const unreached: { ref: string; bi: number }[] = [];
+      const unreached: { ref: string; bi: number; note: Issue }[] = [];
       const starts = [...main.bot.bossStarts].sort((a, b) => a.seconds - b.seconds);
       const fightList: { ref: string; at: Injection; seconds: number; injected?: boolean }[] = [...starts];
       for (const { ref, need } of requiredBosses(spec)) {
@@ -232,16 +232,17 @@ export const humanStage: VerifyStage = {
         const at = injectedStart(spec, world, main.bot.stageStarts, ref);
         const why = need === "win" ? "the win condition names it" : need === "quest" ? "a main quest's stage asks for it" : "a boss gate waits on it";
         const what = won ? "the game was won without fighting it" : "the playthrough never reached it";
-        issues.push(issue("human.boss_unmet", `bosses[${bi}]`,
-          `${ref} is required (${why}) but the main playthrough never met it: ${what}. ${at ? `It was fought from an injected situation instead (in its area, with what the run held at its latest stage start${won ? "" : " there"}).` : "It has no place in the built world, so it was not fought."}`,
+        const note = issue("human.boss_unmet", `bosses[${bi}]`,
+          `${ref} is required (${why}) but the main playthrough never met it: ${what}. ${at ? `It was fought from an injected situation instead (in its area, with what the run held at its latest stage start${won ? "" : " there"} and what beating the bosses before it gives).` : "It has no place in the built world, so it was not fought."}`,
           need === "win" && won
             ? `Make sure nothing finishes the main quest before ${ref} is beaten (a talk's advance_quest, an item, a rule), or end the game at that fight.`
             : `Put ${ref} on the way the main quest leads, or drop the stage or gate that names it.`,
           // A won run that skipped the boss the win names has a hollow win: an error. A run lost at an earlier boss
           // never got this far, which says nothing of this boss: a warning, and the run that confirms the eased
           // numbers below must meet it (unreached), or the error comes back.
-          need === "win" && (won || !lostAtBoss) ? "error" : "warn"));
-        if (need === "win" && !won && lostAtBoss) unreached.push({ ref, bi });
+          need === "win" && (won || !lostAtBoss) ? "error" : "warn");
+        issues.push(note);
+        if (need === "win" && !won && lostAtBoss) unreached.push({ ref, bi, note });
         if (at) fightList.push({ ref, ...at, injected: true });
       }
       // The purse of simulated fighting time grows with the bosses to fight (code review 5): four bosses sharing the
@@ -347,8 +348,13 @@ export const humanStage: VerifyStage = {
       });
 
       /** A won confirming run that never fought a boss the win names: the hollow win of study issue #54 after all. */
-      const hollow = (fights: Record<string, unknown>) => {
+      const hollow = (fights: Record<string, { won: boolean } | undefined>) => {
         for (const u of unreached.splice(0)) {
+          if (fights[u.ref]?.won) {
+            // The confirming run met and beat it: the warning only said the lost run never got that far (review 5, M2).
+            issues.splice(issues.indexOf(u.note), 1);
+            continue;
+          }
           if (fights[u.ref]) continue;
           issues.push(issue("human.boss_unmet", `bosses[${u.bi}]`, `${u.ref} is required (the win condition names it) but the run that confirmed the new numbers won the game without fighting it.`,
             `Make sure nothing finishes the main quest before ${u.ref} is beaten (a talk's advance_quest, an item, a rule), or end the game at that fight.`, "error"));
