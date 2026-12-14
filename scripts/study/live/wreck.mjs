@@ -3,7 +3,8 @@
 // rams it (backing off and ramming again) until it burns; then reverses to a safe distance and watches it
 // explode and lie as a wreck. A screenshot at every change of the target's stage, a burst of frames
 // around the blast, then the same for the next camera. Writes <out>/wreck-<camera>-NN-<state>.png and
-// <out>/wreck.md.
+// <out>/wreck.md. Each shot has a `-closeup.png`: 320x240 screen pixels around the target, scaled 2x.
+// Cars are preferred over bikes and scooters, as the target and as the vehicle rammed with.
 //
 // Stages follow @gen/spec destruction.ts (`damageStage`): intact, dented (<= 60% hp), smoking (<= 30%),
 // burning (0 hp or Flag.Wrecking), wreck (Flag.Wrecked); "gone" when the entity leaves the state (what a
@@ -14,7 +15,7 @@
 //   rams by play) for when ramming from full health is too slow under software rendering.
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { roadRoute } from "./nav.mjs";
+import { roadRoute, project } from "./nav.mjs";
 
 const FLAG = { Driving: 1 << 13, Wrecking: 1 << 18, Wrecked: 1 << 23 };
 const STAGE = { dented: 0.6, smoking: 0.3 };
@@ -40,11 +41,15 @@ function look([id]) {
   const mine = s.open?.vehicle?.entity ?? -1;
   const ve = s.entities.find((e) => e.id === mine);
   const v = (e) => e && { id: e.id, ref: e.ref, x: +e.x.toFixed(2), y: +e.y.toFixed(2), dir: +e.dir.toFixed(3), hp: e.hp, maxHp: e.maxHp, flags: e.flags, vx: +e.vx.toFixed(2), vy: +e.vy.toFixed(2), tel: e.telegraphs?.length ?? 0 };
+  const kindOf = (ref) => c.spec.vehicles?.find((x) => x.id === ref)?.kind ?? "";
   const near = s.entities.filter((e) => e.kind === "vehicle" && e.id !== mine && e.hp > 0 && !(e.flags & (1 << 23)) && Math.hypot(e.x - pe.x, e.y - pe.y) < 40)
-    .map((e) => ({ ...v(e), d: +Math.hypot(e.x - pe.x, e.y - pe.y).toFixed(1) })).sort((a, b) => a.d - b.d);
+    .map((e) => ({ ...v(e), vk: kindOf(e.ref), d: +Math.hypot(e.x - pe.x, e.y - pe.y).toFixed(1) }))
+    .filter((e) => e.vk !== "boat")
+    // A car first (bigger on screen, and what the acceptance row is about), nearest first within each.
+    .sort((a, b) => (/car/.test(b.vk) ? 1 : 0) - (/car/.test(a.vk) ? 1 : 0) || a.d - b.d);
   return {
     tick: s.tick, mode: s.mode, cam: c.view?.().mode ?? "", x: pe?.x, y: pe?.y, driving: !!s.open?.vehicle, speed: s.open?.vehicle?.speed ?? 0,
-    car: v(ve), target: id >= 0 ? v(s.entities.find((e) => e.id === id)) ?? null : null, near: near.slice(0, 8), wanted: s.open?.wanted?.level ?? 0,
+    car: ve ? { ...v(ve), vk: kindOf(ve.ref) } : null, target: id >= 0 ? v(s.entities.find((e) => e.id === id)) ?? null : null, near: near.slice(0, 8), wanted: s.open?.wanted?.level ?? 0,
   };
 }
 
@@ -63,11 +68,32 @@ export async function wreckScenario(h, player, { cameras, startHp, out }) {
   const snap = async (cam, state, t, note = "") => {
     const name = `wreck-${cam}-${String(++n).padStart(2, "0")}-${state}.png`;
     await page.screenshot({ path: join(out, name), timeout: 180000 }).catch(() => {});
+    // A close-up: 320x240 screen pixels around the target, shown at twice the size.
+    if (t?.target) await closeup(t.target, join(out, name.replace(/\.png$/, "-closeup.png")));
     const row = { shot: name, cam, state, sim: +(t?.tick / 60).toFixed(2), target: t?.target ?? null, note };
     rows.push(row);
     h.log({ kind: "wreck", ...row });
     h.say(`${name} ${note}`);
   };
+
+  async function closeup(tg, file) {
+    try {
+      const p = await page.evaluate(project, [tg.x, tg.y]);
+      if (!p) return;
+      const vw = page.viewportSize();
+      const x = Math.max(0, Math.min(vw.width - 320, Math.round(p.x - 160))), y = Math.max(0, Math.min(vw.height - 240, Math.round(p.y - 120)));
+      const buf = await page.screenshot({ clip: { x, y, width: 320, height: 240 }, timeout: 120000 });
+      // Scaled 2x in a plain page of the same browser (no image library needed).
+      const zoom = await page.context().newPage();
+      await zoom.setViewportSize({ width: 640, height: 480 });
+      await zoom.setContent(`<body style="margin:0"><img style="width:640px;height:480px;display:block" src="data:image/png;base64,${buf.toString("base64")}"></body>`);
+      await zoom.waitForTimeout(100);
+      await zoom.screenshot({ path: file });
+      await zoom.close();
+    } catch (e) {
+      h.log({ kind: "closeup-failed", why: e.message.slice(0, 200) });
+    }
+  }
 
   // 1. A car of our own: walk to the nearest parked one and get in (E, as the how line says).
   async function getCar() {
