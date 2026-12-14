@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { districtAt, parseSpec, type GameSpec, type Issue, type PlaytestResult, type VerifyReport } from "@gen/spec";
-import { OPEN_FIXTURES } from "@gen/spec/fixtures";
+import { FIXTURES, OPEN_FIXTURES } from "@gen/spec/fixtures";
+import { settleFinale } from "../compile/open/seals";
+const REGIONAL = FIXTURES.top_lanternfox!;
 import { buildWorld, checkOpenWorld } from "@gen/worldgen";
 import { finaleHome, finaleStuckOnWay, missionFaults, openStep, openVerdict, openWayStep, stripStatic, surePath } from "./open-ladder";
 import { choiceFix, gateFix, pylonFix, settleCounts, unplayedFix, winFix } from "./repair";
@@ -320,6 +322,24 @@ describe("gates that gate", () => {
     expect(wayIn(gateFix.apply(s).spec).map((c) => c.gate)).toEqual([{ kind: "quest", ref: pre, n: 1 }]);
     const sound = city();
     expect(gateFix.apply(sound).spec).toBe(sound);
+  });
+});
+
+describe("what any rung leaves has the finale rules settled (code review 5, e3)", () => {
+  // The plain finale, a cut of optional content and the static clean-ups do not go through open-ladder's finish;
+  // repair.ts settles the finale rules on every spec the open ladder verifies with this same function.
+  it("settleFinale seals an ungated finale region, makes the win the finale, says what it did, and is idempotent", () => {
+    const s = city();
+    for (const r of s.regions) for (const c of r.connections) if (c.to === "nightjar_tower") delete c.gate;
+    s.win = { ...s.win, kind: "flag", ref: "some_lever_on" };
+    const changes = settleFinale(s);
+    expect(changes.some((c) => /nightjar_tower, where the story ends, was open from the start/.test(c))).toBe(true);
+    expect(changes.some((c) => /^win: /.test(c))).toBe(true);
+    const errors = staticCheck(parseSpec(s)).issues.filter((i) => i.severity === "error" && /^open\.(finale_open|key_opens_nothing|win_not_finale)$/.test(i.code));
+    expect(errors).toEqual([]);
+    expect(settleFinale(s)).toEqual([]);
+    // A game without an open world is not touched.
+    expect(settleFinale(parseSpec(JSON.parse(JSON.stringify(REGIONAL)))) ).toEqual([]);
   });
 });
 
