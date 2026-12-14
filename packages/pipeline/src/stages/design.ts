@@ -17,6 +17,7 @@ import { slug, uniqueSlug } from "../util/text";
 import { timed, type Run } from "./context";
 import { budgetOf } from "../util/budget";
 import { notesBlock } from "../prompts/story";
+import { referenceBlock, withReferenceBlock } from "../reference/block";
 
 /** A user message with the creator's notes (PipelineInput.notes) after it, as binding wishes. */
 export function withNotes(user: string, notes: string | undefined): string {
@@ -98,7 +99,8 @@ async function part(run: Run, brief: BriefOut, plan: string, which: SkeletonPart
   const keys: readonly string[] = (run.open ? OPEN_SKELETON_PARTS : SKELETON_PARTS)[which];
   return timed(run, `skeleton_${which}`, () =>
     run.models.json<Partial<SkeletonOut>>({
-      role: "mid", label: `skeleton_${which}`, system: skeletonSystem(run.axes.view, !!run.open), context: designContext(run),
+      // Proven set-ups from close published games (reference/block.ts) follow the pattern cards; nothing when there are none.
+      role: "mid", label: `skeleton_${which}`, system: skeletonSystem(run.axes.view, !!run.open), context: withReferenceBlock(designContext(run), referenceBlock(run.references, "skeleton")),
       user: skeletonUser(run.prompt, run.axes, JSON.stringify(brief), plan, which, !!run.open),
       schema: pick(skeletonSchema(run.axes.view, !!run.open).json, [...keys]), schemaName: `skeleton_${which}`,
       effort: "low", maxTokens: 24000, timeoutMs: writeTimeout(run, budgetOf(run).skeletonPartMs),

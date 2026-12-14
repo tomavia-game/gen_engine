@@ -109,7 +109,7 @@ export async function runJob(jobId: string, deps: ServerDeps): Promise<void> {
       gameId,
       bundle: out.bundle,
       reason: "created",
-      create: { jobId, editTokenHash: job.editTokenHash },
+      create: { jobId, editTokenHash: job.editTokenHash, ...(job.model ? { model: job.model } : {}) },
       thumbUrl: out.thumbUrl ?? host.job.reveal.titleCardUrl ?? "",
       // Content notice and gallery tag: set only for a game made with the creator's 18+ confirmation.
       ...(isConfirmedMature(job.mature) ? { mature: { themes: job.mature!.themes } } : {}),

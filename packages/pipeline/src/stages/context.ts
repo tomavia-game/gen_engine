@@ -1,4 +1,4 @@
-import type { GameSpec, OpenFamily, PipelineHost, Reveal, StageId, StageStatus } from "@gen/spec";
+import type { GameSpec, OpenFamily, PipelineHost, ReferencePack, Reveal, StageId, StageStatus } from "@gen/spec";
 import type { Axes } from "../authoring/axes";
 import type { OpenSections } from "../authoring/open";
 import type { StoryOut } from "../authoring/story";
@@ -43,6 +43,12 @@ export interface Run {
   creatorNotes?: string;
   /** The story bible of an open world (stages/story.ts), once written; later stages write from it. */
   story?: StoryOut | null;
+  /**
+   * What published games close to this one offer (docs/feedback/streams/f-gallery.md): proven art for
+   * the asset stage and proven set-ups for the writing stages. Null or absent when nothing is close
+   * enough; then no prompt byte, asset pick or output field changes.
+   */
+  references?: ReferencePack | null;
   log: (line: string) => void;
   /** Wall-clock ms per stage, for the dev script and reports. */
   timings: Record<string, number>;

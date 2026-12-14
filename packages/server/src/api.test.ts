@@ -70,7 +70,7 @@ describe("full flow", () => {
     expect(g0.game).toMatchObject({ id: gameId, published: true, version: 1, title: "The Last Lantern Route", view: "top" });
     expect(g0.game.thumbUrl).toMatch(/\/api\/files\/games\/.+\/a\/[0-9a-f]{10}-titlecard\.png$/);
     expect(Object.keys(g0.game).sort()).toEqual(
-      ["assetsUrl", "createdAt", "id", "published", "render", "specUrl", "synopsis", "tagline", "thumbUrl", "title", "version", "view"],
+      ["assetsUrl", "contentVersion", "createdAt", "id", "published", "render", "specUrl", "synopsis", "tagline", "thumbUrl", "title", "version", "view"],
     );
     const thumb = await handler(req("GET", pathOf(g0.game.thumbUrl)));
     expect(thumb.headers.get("content-type")).toBe("image/png");
@@ -90,8 +90,8 @@ describe("full flow", () => {
     const again = await body<{ game: GameRecord }>(
       await handler(req("POST", `/api/games/${gameId}/publish`, {}, { "x-edit-token": token })),
     );
-    expect(again.game.version).toBe(2);
-    // v1 stays where it was.
+    // An already published game is returned as it is.
+    expect(again.game.version).toBe(1);
     expect((await handler(req("GET", pathOf(g0.game.specUrl)))).status).toBe(200);
   });
 

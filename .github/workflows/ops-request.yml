@@ -3,10 +3,15 @@ name: ops-request
 # Maintenance on the live data, requested by changing infra/ops-request.json on v1.
 # There is no admin API yet; this is how a game is removed from the live table and bucket.
 #
-#   { "note": "why", "deleteGames": ["<game id>", ...] }
+#   { "note": "why", "deleteGames": ["<game id>", ...], "publishDrafts": "dry-run" }
 #
 # Each deleted game loses its table record (so it leaves the gallery and its link stops
 # working) and every object under games/<id>/ in the bucket.
+#
+# "publishDrafts" (optional; absent = nothing happens) handles the private drafts made before
+# every finished game was published automatically: "dry-run" lists them, "apply" publishes
+# them all into the gallery, and a list of game ids publishes only those
+# (packages/server/scripts/publish-drafts.ts; docs/OPERATIONS.md, "Old drafts").
 on:
   push:
     branches: [v1, main]
@@ -43,8 +48,43 @@ jobs:
             fi
             title="$(aws dynamodb get-item --table-name "$TABLE" --key "{\"pk\":{\"S\":\"game#$id\"},\"sk\":{\"S\":\"game\"}}" --query 'Item.doc.S' --output text 2>/dev/null | jq -r '.title // "unknown"' 2>/dev/null || echo "not found")"
             aws dynamodb delete-item --table-name "$TABLE" --key "{\"pk\":{\"S\":\"game#$id\"},\"sk\":{\"S\":\"game\"}}"
+            # Its reference card goes too, so a removed game is never a reference for a later one.
+            aws dynamodb delete-item --table-name "$TABLE" --key "{\"pk\":{\"S\":\"refs\"},\"sk\":{\"S\":\"$id\"}}"
             removed="$(aws s3 rm "s3://$BUCKET/games/$id/" --recursive | wc -l)"
             echo "::notice title=Deleted game::$id ($title): table record removed, $removed objects removed"
           done
           left="$(aws dynamodb query --table-name "$TABLE" --index-name gsi1 --key-condition-expression 'gsi1pk = :p' --expression-attribute-values '{":p":{"S":"published"}}' --select COUNT --query Count --output text)"
           echo "::notice title=Gallery::$left published games remain"
+
+      - name: Old drafts requested?
+        id: drafts
+        run: |
+          set -euo pipefail
+          mode="$(jq -r 'if (.publishDrafts | type) == "array" then "only" else (.publishDrafts // "") end' infra/ops-request.json)"
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          echo "only=$(jq -r 'if (.publishDrafts | type) == "array" then (.publishDrafts | join(",")) else "" end' infra/ops-request.json)" >> "$GITHUB_OUTPUT"
+
+      - uses: pnpm/action-setup@v4
+        if: steps.drafts.outputs.mode != ''
+
+      - uses: actions/setup-node@v4
+        if: steps.drafts.outputs.mode != ''
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: List or publish the old drafts
+        if: steps.drafts.outputs.mode != ''
+        env:
+          MODE: ${{ steps.drafts.outputs.mode }}
+          ONLY: ${{ steps.drafts.outputs.only }}
+        run: |
+          set -euo pipefail
+          if ! [[ "$MODE" =~ ^(dry-run|apply|only)$ ]]; then echo "::error title=Bad publishDrafts::use \"dry-run\", \"apply\" or a list of game ids"; exit 1; fi
+          if [[ "$MODE" == "only" ]] && ! [[ "$ONLY" =~ ^[a-z0-9,]+$ ]]; then echo "::error title=Bad game ids::$ONLY"; exit 1; fi
+          pnpm install --frozen-lockfile
+          export STORAGE=aws AWS_REGION="$(jq -r .region infra/outputs.json)" TABLE_NAME="$(jq -r .table infra/outputs.json)" BUCKET_NAME="$(jq -r .bucket infra/outputs.json)" CDN_BASE="$(jq -r .cdnBase infra/outputs.json)"
+          ARGS=()
+          if [[ "$MODE" != "dry-run" ]]; then ARGS+=(--apply); fi
+          if [[ "$MODE" == "only" ]]; then ARGS+=(--only "$ONLY"); fi
+          pnpm --filter @gen/server exec tsx scripts/publish-drafts.ts "${ARGS[@]}"
