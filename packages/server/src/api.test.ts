@@ -61,8 +61,11 @@ describe("full flow", () => {
     // Only the creator (holding the token) sees it on the job.
     const mine = await body<{ job: Job }>(await handler(req("GET", `/api/jobs/${j0.id}`, undefined, { "x-edit-token": token })));
     expect(mine.job.editToken).toBe(token);
-    const wrong = await body<{ job: Job }>(await handler(req("GET", `/api/jobs/${j0.id}?editToken=nope`)));
+    const wrong = await body<{ job: Job }>(await handler(req("GET", `/api/jobs/${j0.id}`, undefined, { "x-edit-token": "nope" })));
     expect(wrong.job.editToken).toBeUndefined();
+    // A token in the query string is ignored, even the right one: it must never travel in a URL.
+    const inUrl = await body<{ job: Job }>(await handler(req("GET", `/api/jobs/${j0.id}?editToken=${encodeURIComponent(token)}`)));
+    expect(inUrl.job.editToken).toBeUndefined();
 
     const gameId = done.gameId!;
     const g0 = await body<{ game: GameRecord }>(await handler(req("GET", `/api/games/${gameId}`)));

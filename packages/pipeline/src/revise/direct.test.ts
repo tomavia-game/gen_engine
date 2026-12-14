@@ -203,6 +203,26 @@ describe("a boss bias is judged for the game's own players", () => {
     expect(b.human).toEqual(r.output.report!.human);
   });
 
+  // The bias loops stop at the job's deadline (code review 5, finding 5): a try that there is no time for is not started.
+  for (const [name, tri, edits] of [
+    ["direct", triageOut({ areas: ["balance"], balance: [{ target: "boss", ref: emberBoss.id, direction: "harder", amount: "a_lot" }] }), {}],
+    ["rebuild", triageOut({ areas: ["enemies", "balance"], adds: true, balance: [{ target: "boss", ref: emberBoss.id, direction: "harder", amount: "a_lot" }] }), wolf],
+  ] as const) {
+    it(`${name} path: out of time while checking a harder boss ends unproven with a plain reason, nothing ships`, async () => {
+      const s = reviseSetup(settle(ember), "Make the boss harder", tri, edits as Record<string, EditAnswer>);
+      // The first judged fight takes longer than the whole job has: the second try must not start.
+      const slow: CheckBossFight = async (spec) => {
+        await s.clock.sleep(3_600_000);
+        return (await judge("hard")(spec, emberBoss.id, {}));
+      };
+      const r = await runRevisionDetailed(s.input, s.h.host, { models: s.models, meter: s.meter, clock: s.clock, check: slow });
+      expect(r.output.outcome).toBe("unproven");
+      expect(r.output.reason).toMatch(/ran out of time checking the new difficulty/);
+      expect(r.output.bundle).toBeUndefined();
+      expect(r.debug.balance.confirm!.filter((l) => /: hard/.test(l)).length).toBe(1);
+    });
+  }
+
   it("Bit Bounce: \"make the boss harder\" never ships a boss the standard profile cannot beat", async () => {
     const s = reviseSetup(bit, "Make the boss a lot harder", triageOut({ areas: ["balance"], balance: [{ target: "boss", ref: boss.id, direction: "harder", amount: "a_lot" }] }), {}, { balance: fx.balance });
     const r = await runRevisionDetailed(s.input, s.h.host, { models: s.models, meter: s.meter, clock: s.clock });
