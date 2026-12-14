@@ -148,3 +148,4 @@ Milestones: **M1** P0 + P2 (report) + P3, pushed. **M2** P4 + P5 + C's states, c
 ### Log
 
 - 2026-12-14 06:50 UTC: read the protocol, the code and Heat Run's live bundle; design, contract for C and the slot contract with the art brief for I written here.
+- 2026-12-14 06:55 UTC: pushed the design and the spec contract at `74c6653`; told the lead, C (the destruction contract) and I (the slot contract and art brief). Started four workers on local branches: `visuals-research` (P1), `visuals-coverage` (P2), `visuals-open3d` (P3), `visuals-plan` (P5). P4 (the 2D renderers) starts when P3's bake in `assets/derive.ts` exists.
