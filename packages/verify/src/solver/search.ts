@@ -884,6 +884,8 @@ export class Engine {
     for (const i of m.rulesOn.get("enter_landmark") ?? []) {
       const r = m.rules[i]!;
       const l = m.landmarkAt.get(r.ref);
+      // A landmark whose rules can end the game is a step the player chooses (a branch below), not one taken on the way.
+      if (this.endingLandmarks().has(r.ref)) continue;
       if (l && !s.used.has(`lm:${r.ref}`) && this.at(P, l.region, l.pos)) {
         return (x) => { x.used.add(`lm:${r.ref}`); return this.fire(x, { on: "enter_landmark", ref: r.ref, region: l.region }); };
       }
@@ -954,6 +956,14 @@ export class Engine {
       }
     }
 
+    // Stepping onto a landmark whose rules end the game (an accusation at a table, a verdict at an altar) is the
+    // player's choice: the sim fires the rule whenever they walk there, so they can first finish the quest (#36
+    // follow-up, the detective case). Taken eagerly it ended every order of play before the win quest could finish.
+    for (const id of this.endingLandmarks()) {
+      const l = m.landmarkAt.get(id);
+      if (l && this.at(P, l.region, l.pos)) out.push({ label: `step onto landmark ${id}`, run: (x) => this.fire(x, { on: "enter_landmark", ref: id, region: l.region }) });
+    }
+
     const active = this.activeStages(s);
     for (const o of m.objects) {
       const ob = o.value;
@@ -998,6 +1008,21 @@ export class Engine {
       }
     }
     return out;
+  }
+
+  private endingCache?: Set<string>;
+  /** Landmarks with an enter_landmark rule whose actions end the game, directly or through a flag a flag_set rule reads. */
+  endingLandmarks(): Set<string> {
+    if (this.endingCache) return this.endingCache;
+    const rules = this.m.rules;
+    const ends = (i: number, seen: Set<number>): boolean => {
+      if (seen.has(i)) return false;
+      seen.add(i);
+      return rules[i]!.do.some((a) => a.do === "win" || a.do === "lose"
+        || (a.do === "set_flag" && rules.some((r, j) => r.on === "flag_set" && r.ref === a.ref && ends(j, seen))));
+    };
+    this.endingCache = new Set((this.m.rulesOn.get("enter_landmark") ?? []).filter((i) => ends(i, new Set())).map((i) => rules[i]!.ref));
+    return this.endingCache;
   }
 
   talk(s: S, npcId: string): S[] {

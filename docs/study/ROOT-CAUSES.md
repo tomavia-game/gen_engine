@@ -182,6 +182,14 @@ Group entries under the area headings below, in issue order. An issue that stays
 - **Check:** `packages/verify/src/dynamic/nav-top.test.ts` ("hotel-heron, world seed 2: the mid bot crosses the Cold Cellar's spike room without a death"; softlocked with five deaths on the old code).
 - **Round C:**
 
+### Detective case (stream D, Hotel Heron re-made): the ladder cut a talk-and-search game to two rooms
+- **Seen in:** stream D's real-model run of round A's Hotel Heron prompt (no issue number); severity blocker; area verify
+- **Symptom:** A no-combat detective game with five rooms, seven people and an accusation shipped as two rooms, two people, its talk stages turned into reach stages and no accusation, after the regional ladder ran trim > open > layouts > bare > spine (11 full runs).
+- **Root cause:** The accusation was written as rules: entering the Long Table landmark with the clues sets `chose_doctor_rook`, and a `flag_set` rule wins (another loses). The solver (`packages/verify/src/solver/search.ts`, `eager`) took every `enter_landmark` rule on the way, as soon as the landmark was in reach; the clues were obtainable before the main quest's second stage, so the game ended by the win action in the very first state of the search and no order of play ever finished the win quest. Verify reported `win.unreachable` and `quest.stage_unreachable` (talk to Madame Calloway), which no rung could fix, while the bots won both playthroughs. The candidates named (story doors, items behind them, the bot's choice) were not involved.
+- **Fix:** A landmark whose `enter_landmark` rules end the game (a `win` or `lose`, directly or through a flag a `flag_set` rule turns into one) is a branch the player chooses, not an eager step; the early walk to the table is still reported as `win.bypass` (warning). Commit on `l-w2`.
+- **Check:** `packages/verify/src/solver/landmark-ending.test.ts` (fails on the old solver with `win.unreachable`). Replay: `scripts/replay.ts --ladder --wide detective.json` now passes on the first run with 5 of 5 regions and all 7 people.
+- **Round C:**
+
 ## sim
 
 ### #37: [L] Searching rooms before being asked softlocks: an early clue makes a find stage impossible
