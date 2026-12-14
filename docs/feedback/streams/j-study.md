@@ -139,3 +139,19 @@ Limits measured: all eight jobs were accepted from this machine (the eighth was 
 `scripts/study/make-web.mjs` drives the site's own pages (home form with the access code and the model switch, the design sheet, the plan review, the progress screen) and keeps the same files as `make.mjs` plus a screenshot of every page. Walked end to end twice against a local site with the fixture pipeline (an open world with one plan change; a side-view game).
 
 Limit found: the progress screen renders the draft off screen and uploads three screenshots for the build's visual check; the server waits `SHOTS_WAIT_MS` (25 s) for them. In headless Chromium with software WebGL the player needs 35.6 s to produce them for the 2D reference game (`player-check.mjs --engine real`, `onShots: 3 shots in 35634ms`), and more for a 3D open world, so no upload arrived in either local run and the check was skipped exactly as it is through the API. A real browser with a GPU does this in a few seconds. So ruling 19 is met in form (the games are made through the pages) but the visual check still will not run for the study's games unless the live stack waits longer (about 90 s would cover 2D and probably 3D) or the screenshots come from a machine with a GPU. Asked of the lead; until then each game's doc says whether its screenshots were uploaded (`state.json` `shots`).
+
+### Round A: what the written study found (part 1: spec, text, pictures, bot play; before the real-player pass)
+
+| Slug | Title | Issues | Blocker | Major | Minor | Polish | The worst of it |
+|---|---|---|---|---|---|---|---|
+| `ringside-couriers` | Rain Courier | 24 | 0 | 4 | 14 | 6 | Stages pass themselves; the ending choice can never be offered; the Spire is open from the start (win in 130 s); the chases were cut |
+| `cannery-row` | Fog and Rye | 18 | 0 | 4 | 9 | 5 | Stages pass themselves; a mission points at the player's own warehouse; police and gangsters drawn swapped; "tough" plays gentle |
+| `ice-shelf` | (failed build) | 5 | 1 | 2 | 2 | 0 | No game after 583 s and $2.12; no reason kept |
+| `sky-shepherd` | Woolwind | 18 | 1 | 5 | 10 | 2 | The finale does not win, a boss fight follows in a "no fighting" game; no islands; goats drawn as horses |
+| `clockwork-mouse` | Tick Tock Climb | 14 | 1 | 3 | 6 | 4 | A climb through rooms shipped as one flat boss arena |
+| `drowned-archive` | The Drowned Archive | 9 | 1 | 2 | 5 | 1 | One talk passes two stages: won in 76 s without meeting a boss; every lock removed without a word |
+| `pumpkin-watch` | Straw Sentinel | 10 | 1 | 3 | 5 | 1 | One wave and the boss, won in 47 s before the first level-up; nothing to defend |
+| `hotel-heron` | Pearls in the Snow | 17 | 2 | 4 | 9 | 2 | Any accusation wins; searching rooms early softlocks |
+| | **Total (before dedup)** | **115** | **7** | **27** | **60** | **21** | |
+
+Every game the bots "won" has at least one way it is not the game that was asked for, and five of seven can be finished without their main content. The bots pass because a stage that completes itself is a pass.
