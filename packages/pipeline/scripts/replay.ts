@@ -116,7 +116,7 @@ for (const f of files) {
     const t = Date.now();
     const v = await runVerify(s, {});
     const vd = verdict(v.report);
-    console.log(`  seed ${seed}: ${vd.pass ? "PASS" : "FAIL"} in ${Date.now() - t} ms; playtests ${v.report.playtests.map((p) => `${p.skill}:${p.outcome}@${p.seconds}s${p.stuck ? ` stuck ${p.stuck.area}(${p.stuck.x},${p.stuck.y}) on ${p.stuck.objective}: ${p.stuck.note}` : ""}`).join(" | ")}`);
+    console.log(`  seed ${seed}: ${vd.pass ? "PASS" : "FAIL"} in ${Date.now() - t} ms; playtests ${v.report.playtests.map((p) => `${p.skill}:${p.outcome}@${p.seconds}s${p.stuck ? ` stuck ${p.stuck.area}(${p.stuck.x},${p.stuck.y}) on ${p.stuck.objective}: ${p.stuck.note}` : ""}`).join(" | ")}; inject skipped ${injectSkipped(v.report)}`);
     for (const i of blocking(v.report)) console.log(`    ${i.code} ${i.path}: ${i.message.slice(0, 400)}`);
   }
 }
@@ -124,4 +124,13 @@ if (summary.length) {
   console.log("\n== summary");
   // unkept: checklist entries of the request the shipped game does not meet; fights: what a game that promised no fighting still has.
   for (const s of summary) console.log(`${s.path.padEnd(12)} ${s.seconds.toFixed(1).padStart(6)} s  kept regions ${s.kept ? "yes" : "no "}  changes ${s.changes}  unkept ${s.unkept}  fights ${s.fights}  [${s.steps.join(" > ")}]  ${s.file}`);
+}
+
+/** "K/N": injection checks the wall-clock budget left unrun, of all it would have run (the inject checklist note). */
+function injectSkipped(report: { checklist: { id: string; note?: string }[] }): string {
+  const note = report.checklist.find((c) => c.id === "inject")?.note ?? "";
+  const m = /(\d+) of (\d+) injection checks were not run/.exec(note);
+  if (m) return `${m[1]}/${m[2]}`;
+  const ran = /\d+\/(\d+) injection checks passed/.exec(note);
+  return ran ? `0/${ran[1]}` : "-";
 }
