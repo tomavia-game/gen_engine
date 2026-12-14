@@ -149,3 +149,63 @@ export async function checkStateImage(pose: Uint8Array, baseFile: Uint8Array): P
     return { ...out, rejected: `another body: solidity ${f2(p.solidity)} against the base's ${f2(base.solidity)}, outline ${f2(p.outline)} against ${f2(base.outline)} (limbs or parts the sprite does not have)` };
   return out;
 }
+
+/*
+ * The checks a generated BASE sprite passes before the judge of kind sees it (visuals/judge.ts). There is no base
+ * to compare a new sprite with, so only what holds for any sprite: not empty, a transparent background (the same
+ * border rule as a state image), and one figure where the slot is one body. A crate fills its box, so the
+ * clear-in-box share and the silhouette ratios are not used here.
+ */
+
+/** A second separate figure at least this share of the largest one's area makes "more than one figure". */
+export const MAX_SECOND_FIGURE = 0.35;
+/** The side the one-figure count is measured at (the picture is scaled down first: a speck of paint is not a figure). */
+const COUNT_SIDE = 128;
+
+/** Areas of the 4-connected opaque regions of a raster, largest first. */
+function figureAreas(r: Raster): number[] {
+  const seen = new Uint8Array(r.w * r.h);
+  const on = (i: number) => r.data[i * 4 + 3]! > OPAQUE;
+  const areas: number[] = [];
+  const stack: number[] = [];
+  for (let s = 0; s < r.w * r.h; s++) {
+    if (seen[s] || !on(s)) continue;
+    let area = 0;
+    seen[s] = 1;
+    stack.push(s);
+    while (stack.length) {
+      const i = stack.pop()!;
+      area++;
+      const x = i % r.w, y = (i - x) / r.w;
+      for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]] as const) {
+        if (nx < 0 || ny < 0 || nx >= r.w || ny >= r.h) continue;
+        const j = ny * r.w + nx;
+        if (!seen[j] && on(j)) (seen[j] = 1, stack.push(j));
+      }
+    }
+    areas.push(area);
+  }
+  return areas.sort((a, b) => b - a);
+}
+
+/**
+ * Check a generated base sprite (the model's raw answer). `oneBody`: the slot is one figure (a person, an enemy,
+ * a boss, an animal), so a second separate figure of comparable size rejects it; items, weapons and swarms may
+ * show several pieces.
+ */
+export async function checkBaseSprite(image: Uint8Array, opts: { oneBody: boolean }): Promise<{ rejected?: string }> {
+  const { decode, trim, resize } = await import("@gen/assets/raster");
+  const raw = await decode(image);
+  let opaque = 0;
+  for (let i = 3; i < raw.data.length; i += 4) if (raw.data[i]! > OPAQUE) opaque++;
+  if (opaque < MIN_OPAQUE_SHARE * raw.w * raw.h) return { rejected: `empty: ${f2((100 * opaque) / (raw.w * raw.h))}% of the picture is opaque` };
+  const border = clearBorder(raw);
+  if (border < MIN_CLEAR_BORDER) return { rejected: `the background is not transparent: ${Math.round(border * 100)}% of the border is clear` };
+  if (opts.oneBody) {
+    const t = trim(raw);
+    const s = COUNT_SIDE / Math.max(t.w, t.h);
+    const areas = figureAreas(s < 1 ? await resize(t, Math.max(1, Math.round(t.w * s)), Math.max(1, Math.round(t.h * s))) : t);
+    if (areas.length > 1 && areas[1]! >= MAX_SECOND_FIGURE * areas[0]!) return { rejected: `more than one figure: a second separate shape ${Math.round((100 * areas[1]!) / areas[0]!)}% the size of the first` };
+  }
+  return {};
+}

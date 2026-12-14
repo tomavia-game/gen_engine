@@ -5,8 +5,10 @@
  *   and role with alternates, entities by look tags and suitability roles.
  * - The small model then chooses among each entity slot's shortlist in one
  *   call and sets hue rotations; the offline picks stand if it fails or time is short.
- * - Custom sprites are generated last, only where the library match is poor,
- *   for the hero, then bosses, then signature enemies, within the image cap.
+ * - Custom sprites are generated last, where the visual plan's classifier finds the pick wrong, poor or
+ *   missing, in the one order of onscreen.ts (the hero and bosses, then wrong kind, poor, unresolved, each by
+ *   how much the thing is on screen), within the image cap. Each image passes the mechanical checks and the
+ *   judge of kind (visuals/judge.ts) before it is used; the job keeps a record of every queued slot (`outcomes`).
  * - The title card is generated separately, starting right after the brief.
  *
  * Started early from the preview spec (after the skeleton) so generation
@@ -23,7 +25,10 @@ import { figureOf, fitsFigure, isCastSlot } from "./figure";
 import { fitsKind, kindOf } from "./kind";
 import { resolveStateSlots } from "./states";
 import { ReferenceUse } from "./reference";
-import { spriteQueue } from "./spend";
+import { spendQueue } from "./spend";
+import type { SpriteOutcome } from "../visuals/base";
+import { JUDGE_HOLD_USD, judgeSprite, oneBody } from "../visuals/judge";
+import { checkBaseSprite } from "../visuals/imageCheck";
 import { cardHeroMismatch } from "./cardhero";
 import { imageHoldUsd, type ImageCallKind } from "../providers/cost";
 
@@ -92,6 +97,8 @@ export class AssetJob {
   imagesUsed = 0;
   /** Releases of the meter holds of images taken and not yet settled, by kind (`takeImage`, `settleImage`). */
   private holds = new Map<ImageKind, (() => void)[]>();
+  /** What became of each slot queued for a sprite (the visual plan's record: visuals/base.ts `SpriteOutcome`). */
+  private outcomes = new Map<string, SpriteOutcome>();
   /** What came from published games close to this one (run.references): `reference.counts(resolved)`. */
   readonly reference = new ReferenceUse();
 
@@ -110,6 +117,20 @@ export class AssetJob {
   private canGenerate(kind: ImageKind = "sprite"): boolean {
     if (this.run.host.env.PIPELINE_NO_IMAGES === "1") return false;
     return this.imagesUsed < this.maxImages() && this.run.meter.committed + imageHold(kind) <= this.maxUsd();
+  }
+
+  /** Why `takeImage` refused: the switch, the count cap or the dollar cap. */
+  noImageOutcome(kind: ImageKind = "sprite"): SpriteOutcome {
+    if (this.run.host.env.PIPELINE_NO_IMAGES === "1") return { outcome: "images_off", why: "images are switched off for this job" };
+    if (this.imagesUsed >= this.maxImages()) return { outcome: "allowance", why: `the game's image allowance (${this.maxImages()}) went to slots ranked above it` };
+    if (this.run.meter.committed + imageHold(kind) > this.maxUsd()) return { outcome: "dollar_cap", why: "the game's spend cap left no room for its image" };
+    return { outcome: "not_asked", why: "no image was asked for" };
+  }
+
+  /** Record what became of a slot queued for a sprite (the visual plan reads it: `planView().outcomes`). A made sprite's record is never overwritten. */
+  note(key: string, o: SpriteOutcome): void {
+    if (this.outcomes.get(key)?.outcome === "generated") return;
+    this.outcomes.set(key, o);
   }
 
   loadLibrary(): Promise<void> {
@@ -320,20 +341,24 @@ export class AssetJob {
 
   private async generateSprites(spec: GameSpec): Promise<void> {
     await this.reference.reuseSprites(this.run.references, spec, this.picks, this.generated, { gameId: this.run.gameId, host: this.run.host, log: this.run.log });
-    if (!this.run.deadline.has(60_000)) {
-      this.run.notes.push("custom sprites skipped: behind schedule");
-      return;
-    }
-    // Most central first, poor or the wrong kind of thing (spend.ts, issue #61). The picker's verdict
-    // (`wrong_kind`, #56) is read first there.
-    const needs = spriteQueue(spec, entitySlots(spec).filter((n) => !this.generated.has(n.key)), (k) => {
+    // The one order (onscreen.ts through spend.ts): the hero and bosses, then wrong kind, poor, unresolved, each by
+    // how much the thing is on screen. The picker's verdict (`wrong_kind`, #56) is read first there.
+    const queue = spendQueue(spec, entitySlots(spec).filter((n) => !this.generated.has(n.key)), (k) => {
       const p = this.picks.get(k);
       return p && { asset: p.slot.asset, fit: p.fit };
     }, this.manifest);
+    if (!this.run.deadline.has(60_000)) {
+      this.run.notes.push("custom sprites skipped: behind schedule");
+      for (const q of queue) this.note(q.need.key, { outcome: "deadline", why: "custom sprites were skipped: behind schedule" });
+      return;
+    }
     const batch: SlotNeed[] = [];
-    for (const n of needs) {
-      if (!this.takeImage()) break;
-      batch.push(n);
+    for (const q of queue) {
+      if (!this.takeImage()) {
+        this.note(q.need.key, this.noImageOutcome());
+        continue;
+      }
+      batch.push(q.need);
     }
     await Promise.all(batch.map((n) => this.generateOne(n, spec)));
   }
@@ -349,19 +374,33 @@ export class AssetJob {
         this.run.models.image({ label: `sprite:${n.key}`, fast: n.kind === "enemy", prompt, ...IMAGE_CALLS.sprite, transparent: true, format: "png", timeoutMs: this.run.deadline.callTimeout(70_000, 20_000) }).finally(settle),
       );
       const id = `gen:${n.key}`;
+      // Before use: the mechanical checks, then the judge of kind (visuals/judge.ts). A failed image is dropped once,
+      // never asked for again; the library pick stays and its cost stays booked.
+      const check = await checkBaseSprite(img.bytes, { oneBody: oneBody(n) });
+      if (check.rejected) return this.reject(n.key, check.rejected);
       // Loaded on demand: sprite processing needs sharp, which searching never does.
       const { processSprite } = await import("@gen/assets/process");
       const processed = await processSprite(img.bytes, { kind: n.kind, id, name: n.text.slice(0, 60), tags: n.text.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).slice(0, 12), roles: n.prefer });
+      const verdict = await judgeSprite(this.run, spec, n, processed.file, () => this.run.meter.committed + JUDGE_HOLD_USD <= this.maxUsd());
+      if (!verdict.ok) return this.reject(n.key, verdict.rejected);
       const ext = processed.file[0] === 0x89 ? "png" : "webp";
       const url = await this.run.host.putAsset(this.run.gameId, `${slug(n.key)}.${ext}`, processed.file, ext === "png" ? "image/png" : "image/webp");
       const asset = { ...processed.asset, id, file: url };
       this.generated.set(n.key, { slot: { asset: id, url }, asset });
       this.spriteFiles.set(n.key, processed.file);
+      this.note(n.key, verdict.judged === "passed" ? { outcome: "generated", why: "made and judged the right kind", judged: "passed" } : { outcome: "generated", why: `made; not judged: ${verdict.why}`, judged: "not_judged" });
+      if (verdict.judged === "not_judged") this.run.log(`[sprite ${n.key}] kept on the mechanical checks, not judged: ${verdict.why}`);
     } catch (err) {
       this.run.log(`[sprite ${n.key}] failed: ${String((err as Error).message).slice(0, 200)}`);
+      this.note(n.key, { outcome: "failed", why: "its image failed or was refused" });
     } finally {
       settle();
     }
+  }
+
+  private reject(key: string, why: string): void {
+    this.run.log(`[sprite ${key}] ${why}`);
+    this.note(key, { outcome: "rejected", why });
   }
 
   /** Resolve every slot of the final spec. Waits for the early pass and the title card. */
@@ -423,8 +462,8 @@ export class AssetJob {
    */
 
   /** Each slot's fit as matching left it, the generated sprites and their files. */
-  planView(): { fits: ReadonlyMap<string, PickFit>; generated: ReadonlyMap<string, { slot: Slot; asset: Asset }>; files: ReadonlyMap<string, Uint8Array>; manifest: AssetManifest; canGenerate: boolean; slots: ReadonlyMap<string, Slot> } {
-    return { fits: new Map([...this.picks].map(([k, p]) => [k, p.fit])), generated: this.generated, files: this.spriteFiles, manifest: this.manifest, canGenerate: this.canGenerate("sprite"), slots: new Map([...this.picks].map(([k, p]) => [k, p.slot])) };
+  planView(): { fits: ReadonlyMap<string, PickFit>; generated: ReadonlyMap<string, { slot: Slot; asset: Asset }>; files: ReadonlyMap<string, Uint8Array>; manifest: AssetManifest; canGenerate: boolean; slots: ReadonlyMap<string, Slot>; outcomes: ReadonlyMap<string, SpriteOutcome> } {
+    return { fits: new Map([...this.picks].map(([k, p]) => [k, p.fit])), generated: this.generated, files: this.spriteFiles, manifest: this.manifest, canGenerate: this.canGenerate("sprite"), slots: new Map([...this.picks].map(([k, p]) => [k, p.slot])), outcomes: this.outcomes };
   }
 
   /** The early pass (matching and sprites from the preview spec), for work that follows its sprites. */

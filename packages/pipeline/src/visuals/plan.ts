@@ -101,7 +101,7 @@ export function planVisuals(spec: GameSpec, assets: ResolvedAssets, manifest: As
   };
   if (opts.base) {
     const b = opts.base;
-    out.base = { matched: b.matched, poor: b.poor, wrong_kind: b.wrong_kind ?? 0, generated: b.generated, reused: b.reused, none: b.none, items: b.items };
+    out.base = { matched: b.matched, poor: b.poor, wrong_kind: b.wrong_kind ?? 0, generated: b.generated, reused: b.reused, none: b.none, items: b.items, ...(b.judged ? { judged: b.judged } : {}) };
   }
   if (opts.stateImages) out.stateImages = opts.stateImages;
   if (opts.base || opts.stateImages) {
