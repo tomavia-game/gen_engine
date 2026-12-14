@@ -120,12 +120,13 @@ export function revisionPreexisting(out: Pick<RevisionOutput, "preexisting" | "r
  *   published                       never
  *   failed (a fault, superseded)    always
  *   preexisting                     always: a fault the game had before the edit costs no edit
+ *   uncounted                       always: the engine could not make the request as asked (RevisionOutput.uncounted)
  *   unproven, unchanged             never (REVISION_COUNTED in @gen/spec)
  *   refused, unsupported            only when no edit work was done before it (`worked` false)
  */
-export function refundable(outcome: RevisionOutcome, o: { worked?: boolean; preexisting?: boolean } = {}): boolean {
+export function refundable(outcome: RevisionOutcome, o: { worked?: boolean; preexisting?: boolean; uncounted?: boolean } = {}): boolean {
   if (outcome === "published") return false;
-  if (outcome === "failed" || o.preexisting) return true;
+  if (outcome === "failed" || o.preexisting || o.uncounted) return true;
   if (revisionCounts(outcome)) return false;
   return !o.worked;
 }

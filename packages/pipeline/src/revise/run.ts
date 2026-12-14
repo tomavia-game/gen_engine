@@ -46,6 +46,7 @@ import { checkBossFight, confirmBalance, fits, type BossCheck, type CheckBossFig
 import { COULD_NOT_FINISH, NO_FIT, OUT_OF_TIME, TOO_HARD, isDirect, reviseDirect } from "./direct";
 import { carryOver, pinText } from "./pin";
 import { editSections, type EditResult } from "./edit";
+import { carriedPaths, tellsTruth } from "./truth";
 import { namedIds, namedThings, triage, type Triage } from "./triage";
 
 export interface RevisionDeps extends RunDeps {
@@ -301,11 +302,16 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
     await run.progress("assets", "running", 90, { note: "Finding art for anything new" });
     const art = await reviseAssets(run, input.bundle, d.spec);
     await run.progress("assets", "done", 95);
-    const after = parseSpec(art.spec);
-    if (limitHits(after).length) return done({ outcome: "refused", reason: LIMITS_AFTER, suggestions: [] }, { ladder: "direct" });
-    const changes = capLines([...diffSpecs(before, after, { bossFeel: bossFeel(d.bias, d.carried) }), ...(tri.balance.length ? proofLines(after, d.report, d.checks) : []), ...retunedLines(after, d.retuned), ...also, ...reviewLine()]);
+    const edited = parseSpec(art.spec);
+    if (limitHits(edited).length) return done({ outcome: "refused", reason: LIMITS_AFTER, suggestions: [] }, { ladder: "direct" });
+    // The truth gate (truth.ts): counts carried, and nothing published that tells the creator something false.
+    const truth = await tellsTruth(before, edited);
+    if (truth.stop) return done({ ...truth.stop, outcome: "unsupported" }, { ladder: "direct" });
+    const after = truth.spec;
+    const fixedByTruth = carriedPaths(edited, after);
+    const changes = capLines([...diffSpecs(before, after, { bossFeel: bossFeel(d.bias, d.carried) }), ...truth.lines, ...(tri.balance.length ? proofLines(after, d.report, d.checks) : []), ...retunedLines(after, d.retuned), ...also, ...reviewLine()]);
     if (!changes.length) return done({ outcome: "unchanged", reason: "Your game already works that way, so nothing was changed.", suggestions: [...SUGGEST.unchanged] }, { ladder: "direct" });
-    const outside = confineCheck(before, after, areas).outside.filter((o) => !reviewPaths.has(o.path));
+    const outside = confineCheck(before, after, areas).outside.filter((o) => !reviewPaths.has(o.path) && !fixedByTruth.has(o.path));
     if (outside.length) {
       debug.outside = outside.slice(0, 20);
       return done({ outcome: "unproven", reason: OUTSIDE, suggestions: [...SUGGEST.smaller] }, { ladder: "direct" });
@@ -480,7 +486,12 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   /* ---------------------------------------------------------- what changed */
   const feel = { bossFeel: bossFeel(bias, carried) };
   if (limitHits(after).length) return done({ outcome: "refused", reason: LIMITS_AFTER, suggestions: [] }, { ladder: rr.ladder.path });
-  const changes = capLines([...diffSpecs(before, after, feel), ...reviewLine()]);
+  // The truth gate (truth.ts), after the stray text went back: counts carried, nothing false published.
+  const truth = await tellsTruth(before, after);
+  if (truth.stop) return done({ ...truth.stop, outcome: "unsupported" }, { ladder: rr.ladder.path });
+  const fixedByTruth = carriedPaths(after, truth.spec);
+  Object.assign(after, truth.spec);
+  const changes = capLines([...diffSpecs(before, after, feel), ...truth.lines, ...reviewLine()]);
   if (!changes.length) return done({ outcome: "unchanged", reason: "Your game already works that way, so nothing was changed.", suggestions: [...SUGGEST.unchanged] }, { ladder: rr.ladder.path });
   // A defect the published game already had is repaired by verification's own code fix, and that fix is not the
   // creator's edit gone astray: a game whose last fight could be had before the story (open.finale_open) gets its
@@ -495,7 +506,7 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
     [["quest.activate_invalid"], /^objects\{[^}]+\}\.type$/],
   ];
   const engineFix = (path: string) => ENGINE_FIXES.some(([codes, re]) => codes.some((c) => had.has(c)) && re.test(path));
-  const outside = confineCheck(before, after, areas).outside.filter((o) => !engineFix(o.path) && !reviewPaths.has(o.path));
+  const outside = confineCheck(before, after, areas).outside.filter((o) => !engineFix(o.path) && !reviewPaths.has(o.path) && !fixedByTruth.has(o.path));
   if (outside.length) {
     debug.outside = outside.slice(0, 20);
     // What strayed is the repair ladder's own work on the rebuilt game (a stage it dropped, a mission it made simpler):

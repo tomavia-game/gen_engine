@@ -172,7 +172,7 @@ describe("revise a game", () => {
   // Code review 5, finding 1: a refusal that comes after the rewrite and the playtest ("latelimit") uses one; an ending caused by a fault the game already had ("oldfault") never does.
   for (const [word, outcome, counts] of [
     ["impossible", "unsupported", false], ["unproven", "unproven", true], ["nothing", "unchanged", true], ["explode", "failed", false],
-    ["latelimit", "refused", true], ["oldfault", "unsupported", false],
+    ["latelimit", "refused", true], ["oldfault", "unsupported", false], ["untrue", "unsupported", false],
   ] as const) {
     it(`"${word}" ends ${outcome}, leaves the game untouched and ${counts ? "uses" : "uses no"} edit`, async () => {
       const { handler, deps } = makeTestServer({ SHOTS_WAIT_MS: "0" });
@@ -198,6 +198,8 @@ describe("revise a game", () => {
         expect(j.revision!.suggestions).toEqual(["Ask for a smaller change."]);
       }
       if (word === "impossible") expect(j.revision!.suggestions!.length).toBeGreaterThan(0);
+      // An edit that would make the game promise what it does not do is turned away in the finding's own words and gives the edit back.
+      if (word === "untrue") expect(j.error).toBe("This game has no way for the pumpkins to be smashed, so it cannot be lost that way. Nothing was changed.");
       // Every revision job leaves an operator's record, as build jobs do: which edit, how it ended, and what the
       // pipeline recorded (the paths that strayed, for one). It is stored with the jobs, never in public files.
       const kept = JSON.parse((await deps.storage.getBuildRecord(j.id))!) as { gameId: string; revision: { n: number; outcome: string; counted: boolean }; pipeline?: { revision?: { outside?: unknown[] } } };
@@ -700,6 +702,8 @@ describe("what counts (REVISION_COUNTED and refundable)", () => {
     for (const outcome of ["refused", "unsupported"] as const) {
       expect(refundable(outcome, { worked: true })).toBe(false);
       expect(refundable(outcome, { worked: true, preexisting: true })).toBe(true);
+      // A request this engine could not make as asked (revise/truth.ts) never costs one either.
+      expect(refundable(outcome, { worked: true, uncounted: true })).toBe(true);
     }
     expect(refundable("failed", { worked: true })).toBe(true);
     expect(refundable("unproven", { worked: true, preexisting: true })).toBe(true);
