@@ -355,6 +355,14 @@ From `docs/study/2026-12-14-b/data/<slug>/job.json` (`visuals`), games made on t
 
 Spend after this: ledger $69.23; round total **$27.96 of $50**. Library: 3,201 assets, 3,210 locked files.
 
+### The reviewer's other findings on the Milestone 2 hand-in (m2-gallery-art.md), fixed by a worker and read by me
+
+- **A2 (major), a stray word set a game's setting.** My tie rule let "neon" or "future" make a present-day city science fiction. Now "neon", "future", "space" and "planet" are hints: one point instead of three, never enough to name a setting or break a tie. A place in orbit by its name (`onStation`) names science fiction outright, so Rain Courier ("a neon ring station") is still science fiction. Checked over all 162 stored specs before and after: no result changed. Tests in `setting.test.ts`.
+- **A3 (minor), `onStation` false positives.** The pattern now needs a place in orbit by its name (space, orbital, ring or asteroid station, habitat, colony, port or dock; a spaceport; aboard a starship; a generation ship or space elevator). "Lone Star station", "orbital strike", "ring road station", "moon base", "mars bar" no longer match. A table test of 10 phrases that must match and 14 that must not.
+- **A4 (minor), `wholeWindows` merged neighbouring windows.** Pieces of glass now join only when they are close, of like colour, and what lies between them is not plain wall. Two sash windows with a brick pier stay two; a pane, its frame and shutters are not one block. Compared on the library's facades: 24 masks unchanged, twin windows on three facades now separate. Still wrong, from the colour rule itself: shutters the rule takes for glass are still lit, and sills on some facades light as strips; stream B also reports no glass found on four dark facades.
+- **The same entity needs everywhere.** `visuals/base.ts` (stream B's) and `assets/reference.ts` (stream F's) now read `entityNeeds`, as the job does; `identity.test.ts` did not move. B and F told.
+- Open, noticed by the worker: round B's "Rain Ring Courier" is on a station by its words but its six street districts outvote science fiction, so its streets draw the station kit while its people stay the modern cast.
+
 ### Round B in the real player: Last Light Ice (ice-shelf), art notes
 
 Run: `docs/study/2026-12-14-b/data/ice-shelf/live/` (33 screenshots, 216 sim seconds, first-person camera throughout, stalled at "Make 4 Planks" on Wreck Shore; one district, one interior and one character seen; the chase and overhead cameras, animals, crafting panels and vehicles were never on screen). Read by a Fable sub-agent with every screenshot; I checked its findings against the game's stored picks.
