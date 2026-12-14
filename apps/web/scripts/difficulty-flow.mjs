@@ -3,7 +3,7 @@
 // running with the fixture pipeline:
 //   1. the design sheet has the difficulty question, with its default read from the prompt's words;
 //   2. the three levels are offered with plain help;
-//   3. the progress screen shows what the playtests found, in one plain sentence;
+//   3. the finished job says what the playtests found, in one plain sentence ("How it plays");
 //   4. the play page shows the chosen difficulty;
 //   5. the gallery card shows it too.
 //
@@ -88,14 +88,16 @@ if (onSheet) {
     return text.slice(0, 120);
   });
 
-  const made = await step("the progress screen says what the playtests found, in one plain sentence", async () => {
+  const made = await step("the finished job says what the playtests found, in one plain sentence", async () => {
     await page.locator(`input[name="difficulty"][value="${CHOSEN}"]`).check();
     const review = page.locator('input[name="review"]');
     if ((await review.count()) && (await review.isChecked())) await review.uncheck();
     await page.getByRole("button", { name: /Generate/ }).click();
-    const line = page.getByTestId("playtest-line");
-    await line.waitFor({ timeout: 240_000 });
-    const text = ((await line.textContent()) ?? "").trim();
+    // The creator's notes on a finished job (lib/notes.ts): the "How it plays" section, on the progress
+    // screen and again on the play page the job opens.
+    const note = page.getByTestId("build-playtest").first();
+    await note.waitFor({ timeout: 240_000 });
+    const text = ((await note.locator("li, p").last().textContent()) ?? "").trim();
     expect(/^Playtested for a (relaxed|balanced|tough) game/.test(text), `the line reads "${text}"`);
     expect(text.includes("relaxed"), `the line is not about the chosen difficulty: "${text}"`);
     expect(text.length < 200 && text.endsWith("."), `not one plain sentence: "${text}"`);

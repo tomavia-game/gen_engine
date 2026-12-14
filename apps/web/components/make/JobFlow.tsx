@@ -7,7 +7,7 @@ import type { Job } from "@gen/spec";
 import { api, ApiError } from "../../lib/api";
 import { getJobEntry, rememberGame, saveJobEntry, setActiveJob, type JobEntry } from "../../lib/creator";
 import { jobModel } from "../../lib/models";
-import { isRefusal, opensGameItself, redirectDelay, screenFor } from "../../lib/progress";
+import { isRefusal, opensGameItself, screenFor } from "../../lib/progress";
 import { carryAnswers, startRequest } from "../../lib/sheet";
 import { Failure } from "./Failure";
 import { Onboarding, type StartChoice } from "./Onboarding";
@@ -47,7 +47,7 @@ export function JobFlow({ id }: { id: string }) {
   const status = job?.status;
   const gameId = job?.gameId;
   const opens = !!job && opensGameItself(job);
-  const delay = job ? redirectDelay(job, REDIRECT_MS) : REDIRECT_MS;
+  const delay = REDIRECT_MS;
   useEffect(() => {
     if (status === "running" || status === "needs_shots" || status === "questions" || status === "review") setActiveJob(id);
     if (status === "failed") setActiveJob(null);
@@ -174,7 +174,7 @@ export function JobFlow({ id }: { id: string }) {
       {job.status === "done" && job.gameId ? (
         <div className={styles.ready} role="status">
           <span className={styles.readyText}>
-            <strong>{reveal.title ?? "Your game"}</strong> is ready.
+            <strong>{reveal.title ?? "Your game"}</strong> is ready and in the gallery. Anyone with the link can play it.
           </span>
           <Link href={`/g/${encodeURIComponent(job.gameId)}`} className="btn btn-seal">
             Play now <span className="arrow" aria-hidden="true">→</span>

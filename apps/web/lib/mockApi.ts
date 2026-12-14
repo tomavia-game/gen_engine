@@ -9,7 +9,10 @@
  * Also serves a tiny fake CDN under /api/mock-cdn/ for bundles and title cards.
  *
  * Prompt hooks for testing: "[refuse]" makes intake refuse, "[fail]" makes the
- * playtest fail, "[repair]" adds a repair round. Obvious words for mature themes
+ * playtest fail, "[repair]" adds a repair round, "[reuse]" reports what the game reused from
+ * similar published games (`job.reuse`), and "[draft]" leaves the finished game as an old
+ * unpublished draft (version 0), as games made before automatic publishing are. Every other
+ * finished game is published at once (version 1, listed), as the server does. Obvious words for mature themes
  * (guns, police, crime, drugs, gore, swearing) are reported as `job.mature`, and
  * starting with `mature: true` makes a game marked mature.
  *
@@ -57,6 +60,10 @@ interface MockJob {
   shots?: Shot[];
   failAtVerify: boolean;
   repair: boolean;
+  /** "[reuse]": the job reports what it reused from similar published games. */
+  reuse: boolean;
+  /** "[draft]": the game stays an unpublished draft, like one made before automatic publishing. */
+  draft: boolean;
   gameId?: string;
   mature?: MatureInfo;
   notes?: string;
@@ -184,6 +191,7 @@ function seed(): MockDb {
 }
 
 function makeRecord(id: string, spec: GameSpec, fixture: FixtureKey, art: string, title: string, tagline: string, published: boolean, createdAt: number, mature?: MatureInfo, difficulty: Difficulty = spec.meta.difficulty): GameRecord {
+  // As the server: a published game has version 1 or more; an old draft has version 0.
   return {
     ...(mature?.confirmed ? { mature: true, themes: mature.themes } : {}),
     difficulty,
@@ -193,7 +201,7 @@ function makeRecord(id: string, spec: GameSpec, fixture: FixtureKey, art: string
     synopsis: spec.meta.synopsis,
     view: spec.meta.view,
     render: spec.meta.render,
-    version: 1,
+    version: published ? 1 : 0,
     specUrl: `/api/mock-cdn/bundles/${fixture}.json`,
     assetsUrl: `/api/mock-cdn/bundles/${fixture}.json`,
     thumbUrl: `/api/mock-cdn/art/${art}.svg`,
@@ -210,7 +218,7 @@ function intake(prompt: string): MockJob {
   const fixture: FixtureKey = TOP_WORDS.test(prompt) ? "top_lanternfox" : "side_emberwake";
   const spec = FIXTURES[fixture];
   const arts = fixture === "top_lanternfox" ? ["lantern", "tide", "orchard"] : ["ember", "moth", "saltglass"];
-  const idea = prompt.trim().replace(/\s+/g, " ").replace(/\[(refuse|fail|repair)\]/gi, "").trim().replace(/[.!?]+$/, "");
+  const idea = prompt.trim().replace(/\s+/g, " ").replace(/\[(refuse|fail|repair|reuse|draft)\]/gi, "").trim().replace(/[.!?]+$/, "");
   const lower = idea.charAt(0).toLowerCase() + idea.slice(1);
   const kind = spec.meta.view === "side" ? "A side-on action platformer" : "A top-down adventure";
   const job: MockJob = {
@@ -224,6 +232,8 @@ function intake(prompt: string): MockJob {
     questions: questionsFor(spec.meta.view, prompt),
     failAtVerify: /\[fail\]/i.test(prompt),
     repair: /\[repair\]/i.test(prompt),
+    reuse: /\[reuse\]/i.test(prompt),
+    draft: /\[draft\]/i.test(prompt),
     ...(/tower[\s-]*defen[cs]e/i.test(prompt) ? { notice: 'We can\'t make tower defense yet: there is no placing and upgrading towers along a path. The closest we can make is "Survivor arena". Pick it below or change your idea.' } : {}),
   };
   const themes = MOCK_THEMES.filter(([, re]) => re.test(prompt)).map(([t]) => t);
@@ -527,7 +537,8 @@ export function computeJob(m: MockJob, now: number, games: Map<string, MockGame>
       const spec = FIXTURES[m.fixture];
       // As the pipeline: the sheet's controls fitted to the kind of game made.
       const controls = m.controls ? fitControls(controlKind(spec), m.controls) : {};
-      const record = makeRecord(m.gameId, spec, m.fixture, m.art, reveal.title ?? spec.meta.title, reveal.tagline ?? spec.meta.tagline, false, now, m.mature, chosenDifficulty(m));
+      // Every finished game is published when its job finishes, unless the "[draft]" hook asks for an old-style draft.
+      const record = makeRecord(m.gameId, spec, m.fixture, m.art, reveal.title ?? spec.meta.title, reveal.tagline ?? spec.meta.tagline, !m.draft, now, m.mature, chosenDifficulty(m));
       games.set(m.gameId, {
         fixture: m.fixture,
         editToken: m.editToken,
@@ -553,6 +564,8 @@ export function computeJob(m: MockJob, now: number, games: Map<string, MockGame>
     ...(status === "done" ? { playtest: { difficulty: chosenDifficulty(m), line: mockPlaytestLine(chosenDifficulty(m), FIXTURES[m.fixture].bosses.at(-1)?.name) } } : {}),
     // "[repair]" builds show what the repair cut, as a real job's `changes` does (#3).
     ...(status === "done" && m.repair ? { changes: ["A place was cut to make the game playable: the second region.", "Cut to make the game playable: a side quest the bots could not finish."] } : {}),
+    // "[reuse]" builds say what they reused from similar published games, as a real job's `reuse` does.
+    ...(status === "done" && m.reuse ? { reuse: { lines: MOCK_REUSE, games: 2, art: 5, sprites: 1, combinations: 1 } } : {}),
     draftBundleUrl: needsShots ? `/api/mock-cdn/bundles/${m.fixture}.json` : undefined,
     cost: { usd: Number((0.02 * Math.min(t, 20)).toFixed(3)), tokensIn: Math.round(t * 4200), tokensOut: Math.round(t * 900), images: t >= T.reveals.card ? 1 : 0 },
   };
@@ -562,6 +575,12 @@ function chosenDifficulty(m: MockJob): Difficulty {
   const a = m.answers?.difficulty;
   return DIFFICULTIES.find((d) => d === a) ?? FIXTURES[m.fixture].meta.difficulty;
 }
+
+const MOCK_REUSE = [
+  "Used art that worked in 2 similar games for 5 characters.",
+  "Reused 1 sprite made for a similar game instead of drawing a new one.",
+  "Started from an enemy mix that bots finished in a similar game.",
+];
 
 /* ----------------------------------------------------------------- routes */
 
@@ -701,10 +720,11 @@ export async function handleMockApi(req: Request): Promise<Response> {
       return json({ game: token && token === g.editToken ? { ...g.record, revisions: revisionInfo(g) } : g.record });
     }
     if (parts[2] === "revise" && method === "POST") return revise(g, await body<{ editToken: string; prompt: string }>(req), now, games);
+    // Kept for drafts made before automatic publishing; a finished game is already published.
     if (parts[2] === "publish" && method === "POST") {
       const { editToken } = await body<{ editToken: string }>(req);
       if (editToken !== g.editToken) return json({ error: "Only the game's creator can publish it." }, 403);
-      g.record = { ...g.record, published: true };
+      if (!g.record.published) g.record = { ...g.record, published: true, version: g.record.version + 1 };
       return json({ game: g.record });
     }
     if (parts[2] === "controls" && method === "POST") {

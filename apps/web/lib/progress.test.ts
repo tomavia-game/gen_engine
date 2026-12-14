@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { StageStatus } from "@gen/spec";
-import { buildChanges, CHANGES_SHOWN, displayPct, formatClock, isRefusal, mergeReveal, newReveals, nextPollDelay, opensGameItself, playtestLine, redirectDelay, screenFor, stageRows, timing } from "./progress";
+import { buildChanges, CHANGES_SHOWN, displayPct, formatClock, isRefusal, mergeReveal, newReveals, nextPollDelay, opensGameItself, REUSE_SHOWN, reuseLines, screenFor, stageRows, timing } from "./progress";
 
 const st = (id: StageStatus["id"], status: StageStatus["status"]): StageStatus => ({ id, label: id, status });
 
@@ -123,16 +123,24 @@ describe("what the build changed (#3)", () => {
   });
 });
 
-describe("the playtest line", () => {
-  it("is shown as written once the job has one, and hidden otherwise", () => {
-    const line = "Playtested for a balanced game: our average player beat Metastable on try 2.";
-    expect(playtestLine({ playtest: { difficulty: "standard", line } })).toBe(line);
-    expect(playtestLine({})).toBeUndefined();
-    expect(playtestLine({ playtest: { difficulty: "standard", line: " " } })).toBeUndefined();
+describe("reuseLines", () => {
+  const reuse = (lines: string[]) => ({ lines, games: 2, art: 5, sprites: 1, combinations: 1 });
+  const said = ["Used art that worked in 2 similar games for 5 characters.", "Reused 1 sprite made for a similar game."];
+  it("lists what the finished game reused, in plain words", () => {
+    expect(reuseLines({ status: "done", reuse: reuse(said) })).toEqual(said);
   });
-
-  it("gives the creator time to read it before the game opens", () => {
-    expect(redirectDelay({}, 1800)).toBe(1800);
-    expect(redirectDelay({ playtest: { difficulty: "tough", line: "Playtested for a tough game." } }, 1800)).toBeGreaterThan(1800);
+  it("shows nothing while the job runs or when nothing was reused", () => {
+    expect(reuseLines({ status: "running", reuse: reuse(said) })).toEqual([]);
+    expect(reuseLines({ status: "done" })).toEqual([]);
+    expect(reuseLines({ status: "done", reuse: reuse([]) })).toEqual([]);
+    expect(reuseLines({ status: "done", reuse: reuse(["  ", ""]) })).toEqual([]);
+  });
+  it("drops repeats and keeps the list short", () => {
+    expect(reuseLines({ status: "done", reuse: reuse([said[0]!, ` ${said[0]!} `]) })).toEqual([said[0]]);
+    const many = Array.from({ length: REUSE_SHOWN + 4 }, (_, i) => `Line ${i + 1}.`);
+    expect(reuseLines({ status: "done", reuse: reuse(many) })).toHaveLength(REUSE_SHOWN);
+  });
+  it("does not keep the creator on the progress screen: the play page shows the same lines", () => {
+    expect(opensGameItself({ status: "done", gameId: "g1", reuse: reuse(said) } as Parameters<typeof opensGameItself>[0])).toBe(true);
   });
 });
