@@ -140,14 +140,20 @@ export async function wreckScenario(h, player, { cameras, startHp, out, also2d }
 
   /** Walk to the nearest parked vehicle (cars first) and get in with the game's interact key. */
   async function getCar() {
-    for (let tries = 0; tries < 40; tries++) {
+    // Bounded by sim time, not tries: under software rendering a walk slice is a few ticks of game time.
+    const t0 = (await L()).tick;
+    let pick = null;
+    while (((await L()).tick - t0) / 60 < 90 && h.left() > 60000) {
       const s = await L();
       if (s.driving) return true;
-      const car = s.near.find((v) => !(v.flags & FLAG.Driving)) ?? s.near[0];
+      const free = s.near.filter((v) => !(v.flags & FLAG.Driving));
+      // A car within 25 tiles if there is one (the near list puts cars first), else the nearest of any kind.
+      const car = (pick && free.find((v) => v.id === pick)) ?? free.find((v) => /car/.test(v.vk) && v.d < 25) ?? [...free].sort((a, b) => a.d - b.d)[0];
       if (!car) {
         await player.wander(await h.S());
         continue;
       }
+      pick = car.id;
       if (car.d > 2.2) await player.walk(await h.S(), { area: "open", x: car.x, y: car.y });
       else {
         await keys.release();
@@ -155,7 +161,9 @@ export async function wreckScenario(h, player, { cameras, startHp, out, also2d }
         await h.waitTicks(20);
       }
     }
-    return (await L()).driving;
+    const ok = (await L()).driving;
+    h.log({ kind: "wreck-getcar", ok, picked: pick, sim: ((await L()).tick - t0) / 60 });
+    return ok;
   }
 
   /** One slice of driving: toward p (W, steering A/D), or straight back (S). */
