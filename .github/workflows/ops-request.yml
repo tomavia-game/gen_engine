@@ -48,6 +48,8 @@ jobs:
             fi
             title="$(aws dynamodb get-item --table-name "$TABLE" --key "{\"pk\":{\"S\":\"game#$id\"},\"sk\":{\"S\":\"game\"}}" --query 'Item.doc.S' --output text 2>/dev/null | jq -r '.title // "unknown"' 2>/dev/null || echo "not found")"
             aws dynamodb delete-item --table-name "$TABLE" --key "{\"pk\":{\"S\":\"game#$id\"},\"sk\":{\"S\":\"game\"}}"
+            # Its reference card goes too, so a removed game is never a reference for a later one.
+            aws dynamodb delete-item --table-name "$TABLE" --key "{\"pk\":{\"S\":\"refs\"},\"sk\":{\"S\":\"$id\"}}"
             removed="$(aws s3 rm "s3://$BUCKET/games/$id/" --recursive | wc -l)"
             echo "::notice title=Deleted game::$id ($title): table record removed, $removed objects removed"
           done

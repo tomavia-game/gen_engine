@@ -90,8 +90,8 @@ describe("full flow", () => {
     const again = await body<{ game: GameRecord }>(
       await handler(req("POST", `/api/games/${gameId}/publish`, {}, { "x-edit-token": token })),
     );
-    expect(again.game.version).toBe(2);
-    // v1 stays where it was.
+    // An already published game is returned as it is.
+    expect(again.game.version).toBe(1);
     expect((await handler(req("GET", pathOf(g0.game.specUrl)))).status).toBe(200);
   });
 

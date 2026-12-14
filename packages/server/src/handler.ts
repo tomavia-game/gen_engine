@@ -251,6 +251,8 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
     if (!tokenMatches(token, game.editTokenHash)) throw new HttpError(403, "forbidden", "That edit token does not match this game.");
 
     // Games finished since automatic publishing are already out; this route remains for drafts made before it.
+    // Asked again for a published game it changes nothing: new versions come from a revision or a controls save.
+    if (game.published) return json(200, { game: publicGame(game) });
     const bytes = await storage.getFile(game.draftKey);
     if (!bytes) throw notFound("That game's files are missing.");
     const bundle = JSON.parse(new TextDecoder().decode(bytes)) as GameBundle;
