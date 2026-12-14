@@ -231,6 +231,25 @@ export function collect(raw: GameRaw, m: Measured): ItemOutcome {
   }
   if (typeof raw.axes?.genre === "string") flags.genre = raw.axes.genre;
 
+  // References: what the run was given and what the pipeline says it reused (refs.ts, output.reuse).
+  if (raw.references) {
+    flags.references = raw.references.mode;
+    metrics.refsLibrary = raw.references.library;
+    metrics.referencesOffered = raw.references.offered;
+    // A failed game returns no reuse note: it reports nothing here rather than a 0 that would read as "reused nothing".
+    const r = raw.references.reuse;
+    if (raw.ok) {
+      metrics.reuseGames = r?.games ?? 0;
+      metrics.reusedArt = r?.art ?? 0;
+      metrics.reusedSprites = r?.sprites ?? 0;
+      metrics.setupsOffered = r?.combinations ?? 0;
+    }
+  }
+  if (raw.human) {
+    metrics.humanOk = raw.human.verdict === "ok" ? 1 : 0;
+    flags.humanVerdict = raw.human.verdict;
+  }
+
   const changes = notes.filter((n) => /^(changed|simplified to make it playable|changed to make every mission playable): /.test(n));
   const head = raw.ok && raw.spec
     ? `${raw.spec.meta.title} (${raw.spec.meta.view}${raw.spec.open ? `, open ${raw.spec.open.family}` : ""}): ${raw.spec.regions.length}/${regionsAuthored ?? raw.spec.regions.length} regions, ${raw.spec.quests.length} quests, ${raw.spec.enemies.length} enemies, ${raw.spec.npcs.length} people, path ${path}`
