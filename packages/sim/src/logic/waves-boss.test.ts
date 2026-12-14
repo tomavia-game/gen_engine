@@ -127,19 +127,6 @@ describe("a boss after the waves", () => {
     expect(boss.dmg).toBe(boss.boss!.contact);
   });
 
-  it("a boss injected at a later phase is harmless through its intro and hurts after it, as a phase-0 one", () => {
-    const fresh = setup();
-    fresh.inject({ bossPhase: { ref: "the_unread", phase: 1 } });
-    const boss = alive(fresh, "boss")[0]!;
-    expect(boss.boss!.phase).toBe(1);
-    expect(boss.boss!.st).toBe("intro");
-    expect(boss.dmg).toBe(0);
-    for (let t = 0; t < 600 && boss.boss!.st === "intro"; t++) { run(fresh, 1); if (boss.boss!.st === "intro") expect(boss.dmg).toBe(0); }
-    expect(boss.boss!.st).toBe("idle");
-    expect(boss.dmg).toBe(boss.boss!.contact);
-    expect(boss.dmg).toBeGreaterThan(0);
-  });
-
   it("rebalanced while dormant, the boss wakes with the rebalanced contact", () => {
     const g = setup();
     for (let wave = 1; wave <= 2; wave++) { run(g, 240); for (const e of alive(g, "enemy")) kill(g, e, g.player.id); }

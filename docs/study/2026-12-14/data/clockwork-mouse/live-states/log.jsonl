@@ -1,0 +1,148 @@
+{"wall":1828,"kind":"console-warning","text":"[.WebGL-0x8d4010cde00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels","tick":0}
+{"wall":2864,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":2864,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":2864,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":2864,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":2865,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":2866,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":2866,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":2866,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":2873,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":2873,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":2874,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":2874,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":2874,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":2874,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":2874,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":2874,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":2874,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":2874,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":4842,"kind":"console-warning","text":"[.WebGL-0x8d4010cde00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels","tick":0}
+{"wall":4844,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":4844,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":4844,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":4844,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":4844,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":4845,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":4845,"kind":"console-warning","text":"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio","tick":0}
+{"wall":5155,"kind":"console-warning","text":"[.WebGL-0x8d4010cde00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels","tick":0}
+{"wall":5562,"kind":"console-warning","text":"[.WebGL-0x8d4010cde00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)","tick":10}
+{"wall":7717,"kind":"beat","beat":"page","note":"A game in the workshop · gen_engine","shot":"001-page.png","tick":10,"sim":0.2,"mode":"title","area":"clock_face","pos":[3.5,24],"hp":"54/54","fps":8.7,"renderer":"2d","guide":null,"stage":""}
+{"wall":8694,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/08anapf63_vwk.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":10}
+{"wall":13693,"kind":"beat","beat":"title","note":"TICK TOCK CLIMB | Wall jump and dash up a giant clock, then defeat the Brass Owl. | YOUR GOAL | Defeat the Brass Owl in Clock Face. | You are Whisk, a small clockwork mouse in a red scarf. | Press | Enter | to begin","shot":"002-title.png","tick":125,"sim":2.1,"mode":"title","area":"clock_face","pos":[3.5,24],"hp":"54/54","fps":3.4,"renderer":"2d","guide":null,"stage":""}
+{"wall":18184,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/08anapf63_vwk.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":175}
+{"wall":18686,"kind":"beat","beat":"briefing","note":"the Brass Owl | 110 m | 0 | DEFEAT BRASS OWL | Defeat the Brass Owl in Clock Face. | H | Use | WASD | to run and | Space | to jump. Hold | Space | to jump higher. | YOUR GOAL | Defeat the Brass Owl in Clock Face. | FIRST | Defeat the Brass Owl in Clock Face. | Enter | close · | H | what now?","shot":"003-briefing.png","tick":175,"sim":2.9,"mode":"playing","area":"clock_face","pos":[3.5,24],"hp":"54/54","fps":2.4,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in Clock Face.","how":"","why":"","target":{"area":"clock_face","x":111.5,"y":21.4,"label":"the Brass Owl","entity":9}},"stage":"climb_the_clock#0 0/1"}
+{"wall":23923,"kind":"beat","beat":"first_play","note":"Defeat the Brass Owl in Clock Face.","shot":"004-first_play.png","tick":245,"sim":4.1,"mode":"playing","area":"clock_face","pos":[3.5,24],"hp":"54/54","fps":2.7,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in Clock Face.","how":"","why":"","target":{"area":"clock_face","x":111.5,"y":21.4,"label":"the Brass Owl","entity":9}},"stage":"climb_the_clock#0 0/1"}
+{"wall":24567,"kind":"state","file":"/home/user/gen_engine/study-runs/a/clockwork-mouse/states/start.json","shape":"study","label":"the start of play, past the title and intro","quest":"","stage":0,"loaded":{"seed":1257617179,"tick":2,"area":"clock_face"}}
+{"wall":24568,"kind":"injected","what":"start from state /home/user/gen_engine/study-runs/a/clockwork-mouse/states/start.json: loaded \"the start of play, past the title and intro\" (play, tick 2, clock_face)","tick":285}
+{"wall":27631,"kind":"beat","beat":"state_start","note":"loaded \"the start of play, past the title and intro\" (play, tick 2, clock_face)","shot":"005-state_start.png","tick":27,"sim":0.5,"mode":"playing","area":"clock_face","pos":[3.5,24],"hp":"54/54","fps":3.2,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in Clock Face.","how":"","why":"","target":{"area":"clock_face","x":111.5,"y":21.4,"label":"the Brass Owl","entity":9}},"stage":"climb_the_clock#0 0/1"}
+{"wall":28430,"kind":"event","tick":1,"t":"object","id":7,"ref":"clock_face_door_o5","type":"door","state":"open","x":81.5,"y":22.5}
+{"wall":28430,"kind":"event","tick":1,"t":"object","id":8,"ref":"clock_face_door_o6","type":"door","state":"close","x":121.5,"y":22.5}
+{"wall":28430,"kind":"event","tick":141,"t":"dialogue","state":"open","id":"intro"}
+{"wall":28434,"kind":"event","tick":146,"t":"quest","quest":"climb_the_clock","state":"started","text":"Defeat the Brass Owl in Clock Face."}
+{"wall":28434,"kind":"event","tick":146,"t":"banner","text":"Clock Face","sub":"Clock Face: The Brass Owl guards the clock."}
+{"wall":28434,"kind":"event","tick":146,"t":"hint","about":"move","text":"Use {move} to run and {jump} to jump. Hold {jump} to jump higher."}
+{"wall":30679,"kind":"beat","beat":"quest_started","note":"climb_the_clock: Defeat the Brass Owl in Clock Face.","shot":"006-quest_started.png","tick":62,"sim":1,"mode":"playing","area":"clock_face","pos":[3.5,24],"hp":"54/54","fps":3.1,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in Clock Face.","how":"","why":"","target":{"area":"clock_face","x":111.5,"y":21.4,"label":"the Brass Owl","entity":9}},"stage":"climb_the_clock#0 0/1"}
+{"wall":33544,"kind":"event","tick":122,"t":"checkpoint","x":9,"y":23}
+{"wall":33544,"kind":"event","tick":122,"t":"object","id":2,"ref":"face_rest","type":"checkpoint","state":"on","x":9,"y":22.5}
+{"wall":48668,"kind":"event","tick":302,"t":"hint","about":"wall_jump","text":"Jump into a wall to slide down it, then press {jump} to kick off it."}
+{"wall":48668,"kind":"event","tick":325,"t":"hint","about":"attack","text":"Press {attack} to throw the Cog Toss. It comes back to you."}
+{"wall":53200,"kind":"event","tick":379,"t":"hint","about":"interact","text":"Press {interact} to open the chest."}
+{"wall":67231,"kind":"event","tick":565,"t":"checkpoint","x":69.5,"y":24}
+{"wall":67231,"kind":"event","tick":565,"t":"object","id":6,"ref":"clock_face_checkpoint_o4","type":"checkpoint","state":"on","x":69.5,"y":23.5}
+{"wall":72045,"kind":"event","tick":645,"t":"boss","ref":"brass_owl","state":"intro","phase":1,"bark":"I am the Brass Owl, Keeper of the Twelfth Hour. Stay off my ground when I charge in a line. Jump over me!"}
+{"wall":72045,"kind":"event","tick":645,"t":"banner","text":"Brass Owl","sub":"Keeper of the Twelfth Hour"}
+{"wall":72045,"kind":"event","tick":660,"t":"object","id":7,"ref":"clock_face_door_o5","type":"door","state":"close","x":81.5,"y":22.5}
+{"wall":74801,"kind":"beat","beat":"boss_brass_owl","note":"I am the Brass Owl, Keeper of the Twelfth Hour. Stay off my ground when I charge in a line. Jump over me!","shot":"007-boss_brass_owl.png","tick":672,"sim":11.2,"mode":"playing","area":"clock_face","pos":[84.4,24],"hp":"54/54","fps":2.7,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in Clock Face.","how":"","why":"","target":{"area":"clock_face","x":111.5,"y":21.4,"label":"the Brass Owl","entity":9}},"stage":"climb_the_clock#0 0/1"}
+{"wall":77591,"kind":"event","tick":679,"t":"hint","about":"stomp","text":"Land on an enemy's head to hurt it and bounce off."}
+{"wall":85309,"kind":"event","tick":847,"t":"player_hurt","dmg":2,"x":108.0444444444449,"y":23.25}
+{"wall":95227,"kind":"event","tick":961,"t":"player_hurt","dmg":3,"x":109.73730158730213,"y":23.25}
+{"wall":102763,"kind":"event","tick":1027,"t":"player_hurt","dmg":3,"x":107.08452380952427,"y":20.39}
+{"wall":106086,"kind":"event","tick":1112,"t":"player_hurt","dmg":3,"x":109.78849206349263,"y":23.25}
+{"wall":106086,"kind":"event","tick":1132,"t":"boss","ref":"brass_owl","state":"phase","phase":2,"bark":"Then my shield falls and you can hit me!"}
+{"wall":108596,"kind":"beat","beat":"boss_phase","note":"brass_owl phase 2: Then my shield falls and you can hit me!","shot":"008-boss_phase.png","tick":1147,"sim":19.1,"mode":"playing","area":"clock_face","pos":[110,24],"hp":"43/54","fps":3,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in Clock Face.","how":"","why":"","target":{"area":"clock_face","x":108,"y":20.843095024201066,"label":"the Brass Owl","entity":9}},"stage":"climb_the_clock#0 0/1"}
+{"wall":113122,"kind":"event","tick":1196,"t":"player_hurt","dmg":3,"x":108.96904761904817,"y":23.25}
+{"wall":116134,"kind":"beat","beat":"what_now","note":"the Brass Owl | 0 | DEFEAT BRASS OWL | Defeat the Brass Owl in Clock Face. | H | BRASS OWL | Keeper of the Twelfth Hour | WHAT NOW? | H | or | Esc | back to the game | YOUR GOAL | Defeat the Brass Owl in Clock Face. | NEXT | Defeat the Brass Owl in Clock Face. | KEYBOARD AND MOUSE | Move | WASD | Arrows | Jump | Space | Cog Toss | J | LMB | Interact | E | Pause | Esc | BACK TO THE GAME","shot":"009-what_now.png","tick":1242,"sim":20.7,"mode":"playing","area":"clock_face","pos":[108.4,24],"hp":"40/54","fps":2.7,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in Clock Face.","how":"","why":"","target":{"area":"clock_face","x":108,"y":20.798239678554964,"label":"the Brass Owl","entity":9}},"stage":"climb_the_clock#0 0/1"}
+{"wall":118107,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/08anapf63_vwk.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":1257}
+{"wall":121010,"kind":"event","tick":1262,"t":"player_hurt","dmg":3,"x":108.35952380952435,"y":23.25}
+{"wall":125499,"kind":"event","tick":1328,"t":"player_hurt","dmg":3,"x":106.96666666666714,"y":22.95625}
+{"wall":134988,"kind":"event","tick":1449,"t":"player_hurt","dmg":3,"x":110.97301587301645,"y":21.45625}
+{"wall":143556,"kind":"event","tick":1551,"t":"player_hurt","dmg":3,"x":106.69682539682586,"y":22.15}
+{"wall":153998,"kind":"event","tick":1685,"t":"player_hurt","dmg":2,"x":106.51666666666665,"y":23.25}
+{"wall":153998,"kind":"gave-up-foe","foe":"brass_owl","id":9,"d":2.9,"tick":1742}
+{"wall":158036,"kind":"event","tick":1785,"t":"player_hurt","dmg":3,"x":110.77500000000019,"y":19.957499999999996}
+{"wall":164296,"kind":"beat","beat":"periodic","note":"Defeat the Brass Owl in Clock Face.","shot":"010-periodic.png","tick":1857,"sim":30.9,"mode":"playing","area":"clock_face","pos":[106.3,24],"hp":"23/54","fps":3.1,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in Clock Face.","how":"","why":"","target":{"area":"clock_face","x":108.33197235410313,"y":19.195143704426684,"label":"the Brass Owl","entity":9}},"stage":"climb_the_clock#0 0/1"}
+{"wall":164986,"kind":"event","tick":1875,"t":"player_hurt","dmg":2,"x":106.35,"y":23.25}
+{"wall":175212,"kind":"event","tick":1960,"t":"player_hurt","dmg":3,"x":108.6928571428572,"y":22.40625}
+{"wall":180436,"kind":"event","tick":2036,"t":"player_hurt","dmg":2,"x":106.35,"y":23.25}
+{"wall":183220,"kind":"event","tick":2124,"t":"player_hurt","dmg":2,"x":108.55555555555563,"y":23.25}
+{"wall":191890,"kind":"event","tick":2207,"t":"player_hurt","dmg":2,"x":108.94603174603179,"y":23.25}
+{"wall":196586,"kind":"event","tick":2273,"t":"player_hurt","dmg":2,"x":110.90555555555567,"y":23.25}
+{"wall":202288,"kind":"event","tick":2342,"t":"player_hurt","dmg":2,"x":107.70555555555556,"y":23.25}
+{"wall":207438,"kind":"event","tick":2407,"t":"player_hurt","dmg":3,"x":105.94166666666665,"y":20.875}
+{"wall":214038,"kind":"event","tick":2505,"t":"player_hurt","dmg":3,"x":102.63769841269827,"y":18.6534375}
+{"wall":221491,"kind":"event","tick":2643,"t":"player_hurt","dmg":2,"x":111.67500000000015,"y":23.25}
+{"wall":221492,"kind":"player","tick":2643,"t":"death","id":1,"ref":"player","x":111.67500000000015,"y":23.25}
+{"wall":222769,"kind":"beat","beat":"death","note":"The Brass Owl knocked you off the Clock Face.","shot":"011-death.png","tick":2667,"sim":44.5,"mode":"dead","area":"clock_face","pos":[111.7,24],"hp":"0/54","fps":2.9,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in Clock Face.","how":"","why":"","target":{"area":"clock_face","x":105.22100003537071,"y":18.81474903291246,"label":"the Brass Owl","entity":9}},"stage":"climb_the_clock#0 0/1"}
+{"wall":226328,"kind":"event","tick":2708,"t":"object","id":7,"ref":"clock_face_door_o5","type":"door","state":"open","x":81.5,"y":22.5}
+{"wall":226328,"kind":"event","tick":2708,"t":"respawn","x":69.5,"y":24}
+{"wall":232752,"kind":"event","tick":2821,"t":"boss","ref":"brass_owl","state":"intro","phase":1,"bark":"I am the Brass Owl, Keeper of the Twelfth Hour. Stay off my ground when I charge in a line. Jump over me!"}
+{"wall":232752,"kind":"event","tick":2821,"t":"banner","text":"Brass Owl","sub":"Keeper of the Twelfth Hour"}
+{"wall":232752,"kind":"event","tick":2836,"t":"object","id":7,"ref":"clock_face_door_o5","type":"door","state":"close","x":81.5,"y":22.5}
+{"wall":253039,"kind":"event","tick":3148,"t":"player_hurt","dmg":3,"x":103.55555555555546,"y":19.9}
+{"wall":273114,"kind":"event","tick":3465,"t":"object","id":7,"ref":"clock_face_door_o5","type":"door","state":"open","x":81.5,"y":22.5}
+{"wall":275907,"kind":"event","tick":3497,"t":"hint","about":"locked","text":"This door opens once the Brass Owl is defeated."}
+{"wall":275907,"kind":"event","tick":3520,"t":"object","id":7,"ref":"clock_face_door_o5","type":"door","state":"close","x":81.5,"y":22.5}
+{"wall":278269,"kind":"event","tick":3553,"t":"player_hurt","dmg":3,"x":112.73333333333306,"y":23.25}
+{"wall":283909,"kind":"beat","beat":"pause_menu","note":"the Brass Owl | 0 | DEFEAT BRASS OWL | Defeat the Brass Owl in Clock Face. | H | This door opens once the Brass Owl is defeated. | BRASS OWL | Keeper of the Twelfth Hour | PAUSED | Esc | resume | YOUR GOAL | Defeat the Brass Owl in Clock Face. | NEXT | Defeat the Brass Owl in Clock Face. | RESUME | RESTART | MUSIC | 80 | EFFECTS | 80 | KEYBOARD AND MOUSE | Move | WASD | Arrows | Jump | Space | Cog Toss | J | LMB | Interact | E | Pause | Esc","shot":"012-pause_menu.png","tick":3617,"sim":60.3,"mode":"playing","area":"clock_face","pos":[107,21.3],"hp":"48/54","fps":3.6,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in Clock Face.","how":"","why":"","target":{"area":"clock_face","x":111,"y":22.2312868852934,"label":"the Brass Owl","entity":9}},"stage":"climb_the_clock#0 0/1"}
+{"wall":291249,"kind":"beat","beat":"periodic","note":"Defeat the Brass Owl in Clock Face.","shot":"013-periodic.png","tick":3692,"sim":61.5,"mode":"playing","area":"clock_face","pos":[109.1,24],"hp":"45/54","fps":2.9,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in Clock Face.","how":"","why":"","target":{"area":"clock_face","x":111,"y":21.64969052094363,"label":"the Brass Owl","entity":9}},"stage":"climb_the_clock#0 0/1"}
+{"wall":291507,"kind":"event","tick":3662,"t":"player_hurt","dmg":3,"x":109.25833333333291,"y":23.25}
+{"wall":292274,"kind":"state","file":"/home/user/gen_engine/study-runs/a/clockwork-mouse/states/boss-brass_owl.json","shape":"study","label":"brass_owl appears","quest":"","stage":0,"loaded":{"seed":1257617179,"tick":969,"area":"clock_face"}}
+{"wall":292274,"kind":"injected","what":"start from state /home/user/gen_engine/study-runs/a/clockwork-mouse/states/boss-brass_owl.json: loaded \"brass_owl appears\" (play, tick 969, clock_face)","tick":3737}
+{"wall":295661,"kind":"beat","beat":"state_boss-brass_owl","note":"loaded \"brass_owl appears\" (play, tick 969, clock_face)","shot":"014-state_boss-brass_owl.png","tick":994,"sim":16.6,"mode":"playing","area":"clock_face","pos":[80.6,24],"hp":"54/54","fps":3.7,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in Clock Face.","how":"","why":"","target":{"area":"clock_face","x":111.5,"y":21.4,"label":"the Brass Owl","entity":9}},"stage":"climb_the_clock#0 0/1"}
+{"wall":296194,"kind":"event","tick":976,"t":"hint","about":"stomp","text":"Land on an enemy's head to hurt it and bounce off."}
+{"wall":299407,"kind":"event","tick":1052,"t":"object","id":7,"ref":"clock_face_door_o5","type":"door","state":"close","x":81.5,"y":22.5}
+{"wall":314427,"kind":"event","tick":1265,"t":"player_hurt","dmg":3,"x":106.69444444444485,"y":22.810000000000002}
+{"wall":333237,"kind":"event","tick":1517,"t":"player_hurt","dmg":3,"x":112.05436507936568,"y":21.25}
+{"wall":343962,"kind":"event","tick":1722,"t":"player_hurt","dmg":3,"x":101.75555555555539,"y":20.25}
+{"wall":356433,"kind":"event","tick":1901,"t":"player_hurt","dmg":3,"x":97.84444444444452,"y":19.675}
+{"wall":359088,"kind":"event","tick":1983,"t":"player_hurt","dmg":3,"x":101.47063492063515,"y":20.25}
+{"wall":369348,"kind":"event","tick":2116,"t":"player_hurt","dmg":2,"x":97.09444444444449,"y":19.95625}
+{"wall":381346,"kind":"event","tick":2308,"t":"player_hurt","dmg":3,"x":82.35,"y":22.15}
+{"wall":386255,"kind":"event","tick":2403,"t":"object","id":7,"ref":"clock_face_door_o5","type":"door","state":"open","x":81.5,"y":22.5}
+{"wall":391175,"kind":"event","tick":2510,"t":"player_hurt","dmg":3,"x":83.7888888888889,"y":23.25}
+{"wall":396925,"kind":"event","tick":2576,"t":"player_hurt","dmg":3,"x":81.06666666666666,"y":23.25}
+{"wall":400968,"kind":"event","tick":2642,"t":"player_hurt","dmg":3,"x":82.60952380952388,"y":23.25}
+{"wall":404538,"kind":"event","tick":2708,"t":"player_hurt","dmg":3,"x":83.61666666666676,"y":23.25}
+{"wall":404538,"kind":"event","tick":2724,"t":"object","id":7,"ref":"clock_face_door_o5","type":"door","state":"close","x":81.5,"y":22.5}
+{"wall":408147,"kind":"event","tick":2756,"t":"object","id":7,"ref":"clock_face_door_o5","type":"door","state":"open","x":81.5,"y":22.5}
+{"wall":408147,"kind":"event","tick":2774,"t":"player_hurt","dmg":3,"x":80.32222222222222,"y":23.25}
+{"wall":413789,"kind":"beat","beat":"periodic","note":"Defeat the Brass Owl in Clock Face.","shot":"015-periodic.png","tick":2834,"sim":47.2,"mode":"playing","area":"clock_face","pos":[86,24],"hp":"19/54","fps":3,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in Clock Face.","how":"","why":"","target":{"area":"clock_face","x":82,"y":22.599999999999998,"label":"the Brass Owl","entity":9}},"stage":"climb_the_clock#0 0/1"}
+{"wall":422380,"kind":"event","tick":2937,"t":"player_hurt","dmg":3,"x":83.73888888888898,"y":23.25}
+{"wall":425616,"kind":"event","tick":3003,"t":"player_hurt","dmg":3,"x":80.35,"y":23.25}
+{"wall":431138,"kind":"event","tick":3069,"t":"player_hurt","dmg":3,"x":81.93888888888891,"y":23.25}
+{"wall":438005,"kind":"event","tick":3193,"t":"player_hurt","dmg":3,"x":83.74285714285725,"y":23.25}
+{"wall":441547,"kind":"event","tick":3259,"t":"player_hurt","dmg":3,"x":80.32222222222222,"y":23.25}
+{"wall":448802,"kind":"event","tick":3366,"t":"player_hurt","dmg":3,"x":83.78055555555567,"y":23.25}
+{"wall":457959,"kind":"beat","beat":"stuck_1","note":"Defeat the Brass Owl in Clock Face. | 3.4 tiles from the marker","shot":"016-stuck_1.png","tick":3469,"sim":57.8,"mode":"dead","area":"clock_face","pos":[85.6,24],"hp":"0/54","fps":2.6,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in Clock Face.","how":"","why":"","target":{"area":"clock_face","x":82.1,"y":23.25,"label":"the Brass Owl","entity":9}},"stage":"climb_the_clock#0 0/1"}
+{"wall":457959,"kind":"stuck","area":"clock_face","pos":[85.3,24],"guide":"Defeat the Brass Owl in Clock Face.","how":"","why":"","target":{"area":"clock_face","x":82.09444444444443,"y":22.6870987654321,"label":"the Brass Owl","entity":9},"dist":3.4,"quests":["climb_the_clock#0 Defeat the Brass Owl in Clock Face. (0/1)"],"noRoute":false,"tried":["follow the guide marker"],"episode":1,"sim":57.7,"vehicle":"","recent":[{"tick":3049,"pos":[83.77,24],"keys":"KeyD","foe":"","to":[82,22.6],"next":null},{"tick":3089,"pos":[81.29,24],"keys":"KeyA","foe":"","to":[82,22.6],"next":null},{"tick":3144,"pos":[85.27,24],"keys":"KeyD","foe":"","to":[82,22.6],"next":null},{"tick":3204,"pos":[83.96,23.74],"keys":"KeyA","foe":"","to":[82,22.6],"next":null},{"tick":3259,"pos":[80.32,24],"keys":"KeyA","foe":"","to":[82,22.6],"next":null},{"tick":3314,"pos":[85.91,24],"keys":"KeyD","foe":"","to":[82,22.6],"next":null},{"tick":3369,"pos":[83.78,24],"keys":"KeyA","foe":"","to":[82,22.6],"next":null},{"tick":3414,"pos":[80.32,24],"keys":"KeyA","foe":"","to":[82,22.6],"next":null}],"shot":"016-stuck_1.png","tick":3464}
+{"wall":466772,"kind":"event","tick":3448,"t":"object","id":7,"ref":"clock_face_door_o5","type":"door","state":"close","x":81.5,"y":22.5}
+{"wall":466772,"kind":"event","tick":3464,"t":"object","id":7,"ref":"clock_face_door_o5","type":"door","state":"open","x":81.5,"y":22.5}
+{"wall":466772,"kind":"event","tick":3466,"t":"player_hurt","dmg":2,"x":85.56666666666683,"y":23.25}
+{"wall":466772,"kind":"player","tick":3466,"t":"death","id":1,"ref":"player","x":85.56666666666683,"y":23.25}
+{"wall":466772,"kind":"event","tick":3500,"t":"respawn","x":69.5,"y":24}
+{"wall":469711,"kind":"beat","beat":"respawn","note":"respawned at 69.5,24.0 (was at 80.3,24.0)","shot":"017-respawn.png","tick":3634,"sim":60.6,"mode":"playing","area":"clock_face","pos":[61.3,24],"hp":"54/54","fps":2.9,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in Clock Face.","how":"","why":"","target":{"area":"clock_face","x":111.5,"y":21.4,"label":"the Brass Owl","entity":9}},"stage":"climb_the_clock#0 0/1"}
+{"wall":472118,"kind":"unstuck","after":["jump","back off","re-path"],"tick":3709}
+{"wall":480621,"kind":"event","tick":3802,"t":"boss","ref":"brass_owl","state":"intro","phase":1,"bark":"I am the Brass Owl, Keeper of the Twelfth Hour. Stay off my ground when I charge in a line. Jump over me!"}
+{"wall":480621,"kind":"event","tick":3802,"t":"banner","text":"Brass Owl","sub":"Keeper of the Twelfth Hour"}
+{"wall":480621,"kind":"event","tick":3820,"t":"object","id":7,"ref":"clock_face_door_o5","type":"door","state":"close","x":81.5,"y":22.5}
+{"wall":492205,"kind":"event","tick":4012,"t":"player_hurt","dmg":2,"x":106.99444444444487,"y":23.25}
+{"wall":500381,"kind":"event","tick":4108,"t":"player_hurt","dmg":3,"x":109.73730158730213,"y":23.25}
+{"wall":504709,"kind":"event","tick":4172,"t":"boss","ref":"brass_owl","state":"phase","phase":2,"bark":"Then my shield falls and you can hit me!"}
+{"wall":504709,"kind":"event","tick":4198,"t":"player_hurt","dmg":3,"x":107.04444444444492,"y":23.25}
+{"wall":505658,"kind":"beat","beat":"boss_phase","note":"brass_owl phase 2: Then my shield falls and you can hit me!","shot":"018-boss_phase.png","tick":4204,"sim":70.1,"mode":"playing","area":"clock_face","pos":[107,24],"hp":"46/54","fps":3.1,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in Clock Face.","how":"","why":"","target":{"area":"clock_face","x":108,"y":20.81180038207234,"label":"the Brass Owl","entity":9}},"stage":"climb_the_clock#0 0/1"}
+{"wall":519929,"kind":"event","tick":4365,"t":"player_hurt","dmg":2,"x":106.85555555555602,"y":23.25}
+{"wall":528138,"kind":"event","tick":4500,"t":"player_hurt","dmg":2,"x":112.05793650793714,"y":21.675}
+{"wall":537957,"kind":"beat","beat":"periodic","note":"Defeat the Brass Owl in Clock Face.","shot":"019-periodic.png","tick":4659,"sim":77.7,"mode":"playing","area":"clock_face","pos":[108,24],"hp":"39/54","fps":3.3,"renderer":"2d","guide":{"text":"Defeat the Brass Owl in Clock Face.","how":"","why":"","target":{"area":"clock_face","x":109.1241142321263,"y":20.224795487837326,"label":"the Brass Owl","entity":9}},"stage":"climb_the_clock#0 0/1"}
+{"wall":538554,"kind":"event","tick":4613,"t":"player_hurt","dmg":3,"x":106.54444444444445,"y":22.15}
+{"wall":538554,"kind":"event","tick":4691,"t":"player_hurt","dmg":2,"x":107.9650793650794,"y":23.25}
