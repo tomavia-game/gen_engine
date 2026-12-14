@@ -215,7 +215,11 @@ export interface HumanOptions {
    * deadline). The stage never judges by the clock: what it cuts is reported as unproven. Default: the outer limit.
    */
   clockMs?: number;
-  /** Simulated seconds of boss fighting the stage may spend on steering, all bosses together (default HUMAN_FIGHT_SECONDS). */
+  /**
+   * Simulated seconds of boss fighting the stage may spend on steering, all bosses together. Default: grows with the
+   * bosses fought, max(HUMAN_FIGHT_SECONDS, bosses x HUMAN_BOSS_SECONDS) capped at HUMAN_FIGHT_CAP. A value given
+   * here is used as it is.
+   */
   fightSeconds?: number;
   /**
    * Open worlds: `false` skips the human pass after the mission playtests (the mid-skill bot then balances the

@@ -339,6 +339,14 @@ export const HUMAN_FIGHT_SECONDS = 3000;
  * reference games' bosses settle in under 900.
  */
 export const HUMAN_BOSS_SECONDS = 1200;
+/**
+ * The purse grows with the bosses met: a game's purse is max(HUMAN_FIGHT_SECONDS, bosses x HUMAN_BOSS_SECONDS), never
+ * more than this. Games with one or two bosses keep HUMAN_FIGHT_SECONDS exactly; three get 3,600 and four or more
+ * 4,800 (each of four bosses its full share). At the 5 to 10 ms of wall clock a simulated second of fighting costs on
+ * the build machine, the cap is 25 to 50 s of fighting for the largest game, which only a boss rush reaches (code
+ * review 5; the boss rush in docs/feedback/streams/g-difficulty.md, "Budget, clock and calibration").
+ */
+export const HUMAN_FIGHT_CAP = 4800;
 
 /**
  * The human pass for open worlds (verify dynamic/open/human.ts): a person's pace from the bot's recorded runs,

@@ -18,7 +18,7 @@
  * afford. The result is `report.human`.
  */
 import {
-  HUMAN, HUMAN_BOSS_SECONDS, HUMAN_BUDGET_MS, HUMAN_FIGHT_SECONDS, HUMAN_PASS, HUMAN_SEEDS, PROFILE_FOR, type BuiltWorld, type Difficulty, type GameSpec, type HumanBossResult, type HumanPass,
+  HUMAN, HUMAN_BOSS_SECONDS, HUMAN_STEER, HUMAN_BUDGET_MS, HUMAN_FIGHT_CAP, HUMAN_FIGHT_SECONDS, HUMAN_PASS, HUMAN_SEEDS, PROFILE_FOR, type BuiltWorld, type Difficulty, type GameSpec, type HumanBossResult, type HumanPass,
   type HumanProfile, type HumanRegionResult, type HumanReport, type HumanVerdict, type Injection, type Issue,
 } from "@gen/spec";
 import type { VerifyStage } from "../../pipeline";
@@ -101,6 +101,9 @@ export function applyBoss(balance: Record<string, number>, spec: GameSpec, ref: 
   else balance[`${ref}.damage`] = out.damage;
   return JSON.stringify(balance) !== before;
 }
+
+/** The default purse of simulated boss fighting for a game with `bosses` fights to measure (HUMAN_FIGHT_CAP). */
+export const humanPurse = (bosses: number): number => Math.min(HUMAN_FIGHT_CAP, Math.max(HUMAN_FIGHT_SECONDS, bosses * HUMAN_BOSS_SECONDS));
 
 /** Enemy damage multipliers are not eased below this (the balance stage's own floor for regions). */
 const REGION_FLOOR = 0.35;
@@ -187,7 +190,6 @@ export const humanStage: VerifyStage = {
       let unmeasured = false;
       /** Bosses the clock cut before or during their test fights: the creator's line names them. */
       const untested: string[] = [];
-      let fightSeconds = ctx.options.human?.fightSeconds ?? HUMAN_FIGHT_SECONDS;
       const seeds = ctx.options.human?.seeds ?? HUMAN_SEEDS;
       const world = worldFor(ctx, main.seed);
       const balance: Record<string, number> = { ...ctx.report.balance };
@@ -200,6 +202,8 @@ export const humanStage: VerifyStage = {
 
       // 1. Fights: each boss the main run met, then each boss the game requires that it never met (study issue #54),
       // fought from an injected situation (unmet.ts) and balanced like the others.
+      /** Bosses the win names that a main run lost at an earlier boss never reached (checked against the confirming run). */
+      const unreached: { ref: string; bi: number }[] = [];
       const starts = [...main.bot.bossStarts].sort((a, b) => a.seconds - b.seconds);
       const fightList: { ref: string; at: Injection; seconds: number; injected?: boolean }[] = [...starts];
       for (const { ref, need } of requiredBosses(spec)) {
@@ -213,9 +217,16 @@ export const humanStage: VerifyStage = {
           need === "win" && won
             ? `Make sure nothing finishes the main quest before ${ref} is beaten (a talk's advance_quest, an item, a rule), or end the game at that fight.`
             : `Put ${ref} on the way the main quest leads, or drop the stage or gate that names it.`,
-          need === "win" ? "error" : "warn"));
+          // A won run that skipped the boss the win names has a hollow win: an error. A run lost at an earlier boss
+          // never got this far, which says nothing of this boss: a warning, and the run that confirms the eased
+          // numbers below must meet it (unreached), or the error comes back.
+          need === "win" && (won || !lostAtBoss) ? "error" : "warn"));
+        if (need === "win" && !won && lostAtBoss) unreached.push({ ref, bi });
         if (at) fightList.push({ ref, ...at, injected: true });
       }
+      // The purse of simulated fighting time grows with the bosses to fight (code review 5): four bosses sharing the
+      // one-boss purse stopped steering after two measurements, well above the multipliers' floor.
+      let fightSeconds = ctx.options.human?.fightSeconds ?? humanPurse(fightList.length);
       fightList.forEach((s, k) => {
         const bi = spec.bosses.findIndex((b) => b.id === s.ref);
         if (bi < 0) return;
@@ -268,19 +279,33 @@ export const humanStage: VerifyStage = {
         const floor = bossFloorIssue(spec, s.ref, out, bi, pass, difficulty);
         if (floor) issues.push(floor);
         const b = out.result;
+        // "even at" only when the search got to the end of what it could try. A search the purse ended says where it
+        // stopped: the numbers measured are the ones the boss would ship with, so a hard result there is still the
+        // ladder's to answer (it softens the boss), but no one may read it as "multipliers cannot ease this".
+        const at = out.purseCut
+          ? `at health x${out.hp} and damage x${out.damage}, where the budget of simulated fighting time (${Math.round(share)} s for this boss) ended the search; ${b.verdict === "hard" ? `easier numbers (down to health x${HUMAN_STEER.hp[0]}, damage x${HUMAN_STEER.damage[0]})` : "harder numbers"} were not tried`
+          : `even at health x${out.hp} and damage x${out.damage}`;
         if (b.verdict === "hard") {
           issues.push(issue("human.boss_hard", `bosses[${bi}]`,
-            `${s.ref} is too hard for ${LABEL[difficulty]} game: over ${seeds} seeds the ${profile.id} profile won ${Math.round(b.wonShare * 100)}% of the time within ${triesToMeasure(profile, pass)} tries (usual winning try ${b.tries}; the target is try ${pass.tries[0]} to ${pass.tries[1]}), even at health x${out.hp} and damage x${out.damage}.`,
+            `${s.ref} is too hard for ${LABEL[difficulty]} game: over ${seeds} seeds the ${profile.id} profile won ${Math.round(b.wonShare * 100)}% of the time within ${triesToMeasure(profile, pass)} tries (usual winning try ${b.tries}; the target is try ${pass.tries[0]} to ${pass.tries[1]}), ${at}.`,
             `Lower ${s.ref}'s toughness or its attacks' power and speed, give its phases fewer attacks, or put a heal before the fight.`));
         } else if (b.verdict === "trivial") {
           issues.push(issue("human.boss_trivial", `bosses[${bi}]`,
-            `${s.ref} is too easy for ${LABEL[difficulty]} game: the ${profile.id} profile usually won at try ${b.tries} (the target is try ${pass.tries[0]} to ${pass.tries[1]}; ${Math.round(b.firstTryShare * 100)}% of seeds at the first try) losing ${b.hpLostPct}% of its health, even at health x${out.hp} and damage x${out.damage}.`,
+            `${s.ref} is too easy for ${LABEL[difficulty]} game: the ${profile.id} profile usually won at try ${b.tries} (the target is try ${pass.tries[0]} to ${pass.tries[1]}; ${Math.round(b.firstTryShare * 100)}% of seeds at the first try) losing ${b.hpLostPct}% of its health, ${at}.`,
             `Raise ${s.ref}'s toughness or its attacks' power, or add an attack to a phase.`));
         }
         // Short of the difficulty's range with nothing left to ease: not an "ok" fight on the report either.
         if (floor?.code === "human.boss_floor_hard") b.verdict = "hard";
       });
 
+      /** A won confirming run that never fought a boss the win names: the hollow win of study issue #54 after all. */
+      const hollow = (fights: Record<string, unknown>) => {
+        for (const u of unreached.splice(0)) {
+          if (fights[u.ref]) continue;
+          issues.push(issue("human.boss_unmet", `bosses[${u.bi}]`, `${u.ref} is required (the win condition names it) but the run that confirmed the new numbers won the game without fighting it.`,
+            `Make sure nothing finishes the main quest before ${u.ref} is beaten (a talk's advance_quest, an item, a rule), or end the game at that fight.`, "error"));
+        }
+      };
       // The game must still end with the person's numbers: the mid bot replays from the first boss, and
       // where it cannot (a tough game can be beyond it), the person's own playthrough below is the proof.
       let ended = !changed && !lostAtBoss;
@@ -291,6 +316,7 @@ export const humanStage: VerifyStage = {
         ctx.report.playtests.push(again.result);
         ended = again.result.outcome === "won";
         midNote = again.result.outcome;
+        if (ended) hollow(again.result.bossFights);
       }
       ctx.report.balance = balance;
 
@@ -324,6 +350,7 @@ export const humanStage: VerifyStage = {
           if (r.outcome === "won") {
             ended = true;
             minutes = r1(r.seconds / 60);
+            hollow(r.bossFights);
           } else {
             // Not a finished game: the report must not say it was, and nothing should be borrowed from it as proven.
             unproven = true;
