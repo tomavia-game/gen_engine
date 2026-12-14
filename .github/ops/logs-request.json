@@ -1,9 +1,9 @@
 {
-  "note": "2026-12-14 the build record of round B's hotel room-chain game, which the regional ladder stopped (the game as it failed, for stream L)",
+  "note": "2026-12-14 the build record of a finished round B job that began after the permission fix (what the reference check loaded and decided), and its worker lines",
   "group": "worker",
-  "pattern": "8spgc25rcdqj69pp",
-  "minutes": 40,
+  "pattern": "iwgprd7tzkm4bisy",
+  "minutes": 45,
   "context": false,
-  "limit": 20,
-  "record": "8spgc25rcdqj69pp"
+  "limit": 60,
+  "record": "iwgprd7tzkm4bisy"
 }
