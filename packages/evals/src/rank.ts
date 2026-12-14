@@ -102,12 +102,23 @@ export function setReason(e: RankEntry, reference: Ranking<RankEntry>["reference
 }
 
 /**
- * The item set a metric is ranked on: the `itemsKey` of the newest eligible run that reports the metric (the
- * reference run of step 2 when it does). Undefined: an unknown set, as in files written before `itemsKey`.
+ * The item set a metric is ranked on: the set most of the eligible runs report it on; between equally
+ * common sets the larger one (a number over more items says more), then the newest run's. The newest run
+ * alone must not decide: a line-up that shipped only one of two games would otherwise set the reference
+ * and push the line-up that shipped both out of the ranking. Undefined: an unknown set, as in files
+ * written before `itemsKey`.
  */
 function referenceItems(eligible: RankEntry[], id: string): string | undefined {
-  const newest = [...eligible].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id))[0];
-  return newest?.summary[id]!.itemsKey;
+  const sets = new Map<string | undefined, { runs: number; items: number; newest: string }>();
+  for (const e of eligible) {
+    const stat = e.summary[id]!;
+    const cur = sets.get(stat.itemsKey) ?? { runs: 0, items: stat.items ?? 0, newest: "" };
+    cur.runs++;
+    const stamp = `${e.date}|${e.id}`;
+    if (stamp > cur.newest) cur.newest = stamp;
+    sets.set(stat.itemsKey, cur);
+  }
+  return [...sets.entries()].sort((a, b) => b[1].runs - a[1].runs || b[1].items - a[1].items || b[1].newest.localeCompare(a[1].newest))[0]?.[0];
 }
 
 /** True when two spreads across repetitions overlap (touching ends count as overlapping). */

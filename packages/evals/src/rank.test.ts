@@ -128,3 +128,18 @@ describe("item sets, estimated prices and subjects never ranked", () => {
     expect(placeOf(entries, metric, "c")).toEqual({ reason: "it wrote these labels" });
   });
 });
+
+describe("the item set a metric is ranked on", () => {
+  const on = (mean: number, itemsKey: string, items: number): Stat => ({ ...st(mean), items, itemsKey });
+  it("is the set most runs share, not the newest run's", () => {
+    const r = rankMetric([run("a", on(1, "both", 2)), run("b", on(2, "both", 2)), run("newest", on(0, "one", 1))], lower);
+    expect(ids(r.ranked)).toEqual(["a", "b"]);
+    expect(r.unranked.map((u) => [u.entry.id, u.reason])).toEqual([["newest", UNRANKED.items]]);
+  });
+  it("is the larger set when two sets are equally common, so a run over more items is the one ranked", () => {
+    // A line-up that shipped both games against a newer one that shipped only one of them.
+    const r = rankMetric([run("both-games", on(6, "both", 2)), run("one-game", on(8, "one", 1))], lower);
+    expect(ids(r.ranked)).toEqual(["both-games"]);
+    expect(r.unranked.map((u) => u.entry.id)).toEqual(["one-game"]);
+  });
+});

@@ -381,7 +381,7 @@
     {
      "id": "edit.sizeRatio",
      "label": "Size against the base",
-     "about": "The figure's box in the picture over the base sprite's box, as a linear scale (square root of the areas' ratio); an edit passes between 1 and 6 (below 1 the game would draw it smaller than the base; the ranked pictures sit at 2.7 to 3.5).",
+     "about": "The figure's box in the picture over the base sprite's box, as a linear scale (square root of the areas' ratio); an edit passes between 1 and 10 (below 1 the game would draw it smaller than the base; the ranked pictures sit at 2.7 to 3.5).",
      "unit": "ratio",
      "better": "none",
      "kind": "measured",
