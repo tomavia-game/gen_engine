@@ -1,9 +1,4 @@
 {
-  "note": "2026-12-14 the build record of the study job rev-drowned-1",
-  "group": "worker",
-  "pattern": "6a6fxbasc2ubq3mk",
-  "minutes": 90,
-  "context": false,
-  "limit": 20,
-  "record": "6a6fxbasc2ubq3mk"
+  "note": "2026-12-14 nothing asked for: the first revision jobs have been read",
+  "skip": true
 }
