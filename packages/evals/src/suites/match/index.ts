@@ -65,7 +65,7 @@ export const suite: Suite = {
     "Two repetitions per game by default; agreement is a share over 16 to 45 labelled slots per game.",
   ],
   concurrency: () => 2,
-  async run(ctx, item) {
+  async run(ctx, item, rep) {
     const game = matchGames().find((g) => g.id === item.id)!;
     const spec = game.spec;
     const gold = loadGold(item.id);
@@ -98,13 +98,13 @@ export const suite: Suite = {
     const score = (picks: RawPick[], slots: typeof baseline) => scoreMatch({ asked, picks, slots, baseline, byId, gold });
     const base = score([], baseline).baselineAgreement;
     const common = { slots: asked.length, modelSeconds, dollars: Math.round(usd * 1e6) / 1e6, ...(base === undefined ? {} : { baselineAgreement: r4(base) }) };
-    if (seen.req) await ctx.saveRaw(`${item.id}.request.txt`, seen.req.user);
+    if (seen.req) await ctx.saveRaw(`${item.id}-${rep}.request.txt`, seen.req.user);
     if (!seen.req) return { ok: false, usd, metrics: { ...common, validIds: 0, schemaValid: 0 }, error: `the asset job did not ask the model: ${run.notes.join("; ") || "no slot had a choice"}` };
     if (seen.error || seen.reply === undefined) {
       // The job kept its offline picks: for this suite that is the model failing, not the harness.
       return { ok: false, usd, metrics: { ...common, validIds: 0, schemaValid: 0 }, flags: { fallback: "offline picks" }, error: `model failed, offline picks used: ${seen.error ?? "no reply"}` };
     }
-    await ctx.saveRaw(`${item.id}.reply.json`, JSON.stringify(seen.reply, null, 1));
+    await ctx.saveRaw(`${item.id}-${rep}.reply.json`, JSON.stringify(seen.reply, null, 1));
     const check = replyCheck(meter, LABEL, seen.reply, assetMatchSchema().json);
     const picks: RawPick[] = ((seen.reply as { picks?: RawPick[] }).picks ?? []).filter((p) => p && typeof p.slot === "string").map((p) => ({ slot: p.slot, asset: String(p.asset ?? "") }));
     const s = score(picks, resolved.slots);
