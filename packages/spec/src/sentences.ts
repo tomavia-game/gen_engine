@@ -80,13 +80,20 @@ export function endsCutOff(text: string): boolean {
   if (!t) return false;
   if (/[!?]["”’')]*$/.test(t)) return false;
   const w = lastWord(t.replace(/[.,;:–—-]+$/, ""));
-  // A finished sentence may end on a particle ("The cold closes in.", "Carry on."); a cut line has no full stop.
-  if (/\.["”’')]*$/.test(t) && PARTICLES.has(w)) return false;
+  // A line that ends on a full stop is a finished sentence unless the word before it cannot end one
+  // in ordinary speech: "Thank you, Captain.", "Yes, sir.", "I think so.", "The answer is no.",
+  // "The cold closes in." are whole; "...at the Room of Mr." and "...against a." are not.
+  if (/\.["”’')]*$/.test(t)) return NEVER_LAST.has(w);
   return DANGLING.has(w);
 }
 
-/** Prepositions that also end phrasal verbs ("close in", "carry on", "stand by"). */
-const PARTICLES = new Set(["in", "on", "over", "by", "about", "around", "along", "before", "after", "behind", "below", "above", "inside", "outside", "past", "near", "across", "through", "under", "within", "without", "beyond"]);
+/** Words that never end a sentence: articles, prepositions that are not particles, "and/or/but", abbreviated titles. */
+const NEVER_LAST = new Set([
+  "a", "an", "the", "and", "or", "but", "nor", "of", "to", "at", "from", "with", "into", "onto", "upon", "toward", "towards", "against",
+  "between", "than", "whose", "my", "your", "their", "our", "its",
+  "mr", "mrs", "ms", "dr", "st", "prof", "capt", "sgt", "lt", "col", "gen",
+]);
+
 
 /** Drop trailing dangling words and punctuation: "small kindnesses against a" -> "small kindnesses". */
 function trimDangling(s: string): string {

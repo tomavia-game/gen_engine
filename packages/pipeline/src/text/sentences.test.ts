@@ -137,3 +137,12 @@ describe("review fixes (d10)", () => {
     expect(dropStale("Talk to Ode at the Post Office. He has three letters.", gone)).toBe("Talk to Ode at the Post Office. He has three letters.");
   });
 });
+
+describe("text.cut_off never buys a model call by itself (code review B5)", () => {
+  it("paidIssues drops cut_off and keeps the rest", async () => {
+    const { paidIssues } = await import("./pass");
+    const issue = (code: string) => ({ code, path: "text.goal", message: "", hint: "" }) as Parameters<typeof paidIssues>[0][number];
+    expect(paidIssues([issue("text.cut_off")])).toEqual([]);
+    expect(paidIssues([issue("text.cut_off"), issue("text.goal_vague")]).map((i) => i.code)).toEqual(["text.goal_vague"]);
+  });
+});

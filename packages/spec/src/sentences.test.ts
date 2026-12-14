@@ -90,3 +90,12 @@ describe("clipText keeps a fair share (code review B4)", () => {
   });
 });
 
+describe("endsCutOff on finished sentences (code review B5)", () => {
+  it("a full stop after a form of address, no, not, so or can is a whole sentence", () => {
+    for (const t of ["Thank you, Captain.", "Yes, sir.", "I think so.", "The answer is no.", "I can.", "Do not.", "Thank you, my lady."]) expect(endsCutOff(t), t).toBe(false);
+  });
+  it("the #93 cuts and a title before the full stop are still cut off", () => {
+    for (const t of ["small kindnesses against a", "works to be the only one who", "...breaking into the Governor's spire to restore the", "Find the Ledger Page at the Room of Mr.", "He went to the."]) expect(endsCutOff(t), t).toBe(true);
+  });
+});
+
