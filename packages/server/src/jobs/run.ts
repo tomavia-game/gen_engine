@@ -1,8 +1,9 @@
 import type { PipelineInput } from "@gen/spec";
 import type { ServerDeps } from "../deps";
-import type { StoredGame, StoredJob } from "../storage/types";
+import type { StoredJob } from "../storage/types";
+import { publishVersion } from "../publish";
 import { isConfirmedMature } from "../mature";
-import { JobHost, writeDraft } from "./host";
+import { JobHost } from "./host";
 
 export const FAILED_MESSAGE = "Something went wrong while making your game. Please try again with the same idea or a new one.";
 export const REVISE_FAILED = "We couldn't change the plan this time. You can build it as it is, or ask for the change again.";
@@ -95,36 +96,24 @@ export async function runJob(jobId: string, deps: ServerDeps): Promise<void> {
     }
     const out = await pipeline.runPipeline({ ...input, ...(host.job.planState !== undefined ? { plan: { state: host.job.planState } } : {}) }, host);
     await host.setPipelineCost(out.cost);
-    const keys = await writeDraft(deps, gameId, out.bundle);
-    const meta = out.bundle.spec.meta;
-    const game: StoredGame = {
-      id: gameId,
-      title: meta.title,
-      tagline: meta.tagline,
-      synopsis: meta.synopsis,
-      view: meta.view,
-      render: meta.render,
-      version: 0,
-      specUrl: storage.publicUrl(keys.bundle),
-      assetsUrl: storage.publicUrl(keys.assets),
+    // Every finished game is published: the gallery lists it and its reference card is stored (publish.ts).
+    await publishVersion(deps, {
+      gameId,
+      bundle: out.bundle,
+      reason: "created",
+      create: { jobId, editTokenHash: job.editTokenHash },
       thumbUrl: out.thumbUrl ?? host.job.reveal.titleCardUrl ?? "",
-      published: false,
-      createdAt: Date.now(),
       // Content notice and gallery tag: set only for a game made with the creator's 18+ confirmation.
-      ...(isConfirmedMature(job.mature) ? { mature: true, themes: meta.themes?.length ? meta.themes : job.mature!.themes } : {}),
-      ...(out.bundle.spec.open ? { open: true } : {}),
-      editTokenHash: job.editTokenHash,
-      jobId,
-      draftKey: keys.bundle,
-      draftAssetsKey: keys.assets,
-    };
-    await storage.putGame(game);
+      ...(isConfirmedMature(job.mature) ? { mature: { themes: job.mature!.themes } } : {}),
+      ...(out.reference ? { reference: out.reference } : {}),
+    });
     await host.update((j) => {
       j.status = "done";
       j.gameId = gameId;
       j.pct = 100;
       j.cost = host.totalCost;
       if (out.changes?.length) j.changes = out.changes;
+      if (out.reuse?.lines.length) j.reuse = out.reuse;
       delete j.draftBundleUrl;
       for (const s of j.stages) {
         if (s.status === "pending") s.status = "skipped";
