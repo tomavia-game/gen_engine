@@ -2,7 +2,7 @@
  * Words and numbers for the open-world status widgets (clock, wanted level, vehicle),
  * and the notices open-world events turn into. Pure.
  */
-import { CLOCK, STORY, type ClockView, type GameSpec, type SimEvent, type WantedView } from "@gen/spec";
+import { CLOCK, FACTION, STORY, type ClockView, type GameSpec, type SimEvent, type SimState, type WantedView } from "@gen/spec";
 import type { Notices } from "../notices";
 import { humanize } from "../notices";
 import { moneyText } from "./missions";
@@ -51,14 +51,53 @@ export interface MoneyFx {
 const moneyFx = new WeakMap<Notices, MoneyFx>();
 export const lastMoney = (n: Notices): MoneyFx | undefined => moneyFx.get(n);
 
+type Attitude = "hostile" | "neutral" | "friendly";
+/** A faction's attitude from its reputation, as the sim reads it (FACTION in tuning.ts). */
+export const attitudeOf = (rep: number): Attitude =>
+  rep < FACTION.hostileBelow ? "hostile" : rep > FACTION.friendlyAbove ? "friendly" : "neutral";
+
+/** The last attitude the HUD saw per faction, so a card shows only when it changes. */
+const attitudes = new WeakMap<Notices, Map<string, Attitude>>();
+
+/** "the Dock Crew", "Fen's Boys": a faction's name inside a sentence. */
+function definiteName(name: string): string {
+  if (/^the\s/i.test(name)) return `the${name.slice(3)}`;
+  if (/'s?\b/.test(name)) return name;
+  return `the ${name}`;
+}
+
+/**
+ * The card for a faction whose attitude to the player changed. Only gangs and guilds
+ * fight or keep the peace by reputation (the law follows the wanted level, a crew never
+ * fights, raiders always do), so only they get one.
+ */
+export function attitudeCard(spec: GameSpec, factionId: string, attitude: Attitude): { title: string; tone?: "good" } | null {
+  const f = spec.factions?.find((x) => x.id === factionId);
+  if (!f || (f.kind !== "gang" && f.kind !== "guild")) return null;
+  const who = definiteName(f.name);
+  const head = `${who[0]!.toUpperCase()}${who.slice(1)} ${looksPlural(f.name) ? "are" : "is"} now ${attitude}.`;
+  const means = attitude === "hostile" ? "They attack you on sight."
+    : attitude === "friendly" ? "They will not attack you."
+    : "They leave you alone unless you attack them.";
+  return { title: `${head} ${means}`, ...(attitude === "friendly" ? { tone: "good" as const } : {}) };
+}
+
+/** A name that reads as plural ("Brass Gulls") takes "are". */
+function looksPlural(name: string): boolean {
+  const last = name.trim().split(/\s+/).pop() ?? "";
+  return /[^s]s$/i.test(last) && !/(ness|ss|us|is)$/i.test(last);
+}
+
 /**
  * Open-world events as notices, in the lanes the HUD already has. Mission start is
  * covered by the quest event's "New objective" card and a failure by the failed
  * screen, so neither adds a notice here; a save's "Saved" toast comes from the shell
  * once the write succeeded.
  */
-export function handleOpenEvents(notices: Notices, events: readonly SimEvent[], spec: GameSpec, now: number): void {
+export function handleOpenEvents(notices: Notices, events: readonly SimEvent[], spec: GameSpec, now: number, state?: SimState): void {
   if (!spec.open) return;
+  let seen = attitudes.get(notices);
+  if (!seen) attitudes.set(notices, (seen = new Map()));
   for (const e of events) {
     switch (e.t) {
       case "mission":
@@ -74,6 +113,15 @@ export function handleOpenEvents(notices: Notices, events: readonly SimEvent[], 
           notices.push("minor", { title: `${e.title || "Mission"} abandoned. Take it again at its marker.` });
         }
         break;
+      // A faction turned hostile, neutral or friendly: say who and what it means.
+      case "rep": {
+        const before = seen.get(e.faction) ?? spec.factions?.find((f) => f.id === e.faction)?.attitude ?? "neutral";
+        seen.set(e.faction, e.attitude);
+        if (before === e.attitude) break;
+        const card = attitudeCard(spec, e.faction, e.attitude);
+        if (card) notices.push("minor", { key: `rep:${e.faction}`, replace: true, ...card, ms: 4600 });
+        break;
+      }
       case "discover":
         notices.push("minor", { key: `discover:${e.poi}`, title: `Discovered ${e.name}`, tone: "good" });
         break;
@@ -136,4 +184,6 @@ export function handleOpenEvents(notices: Notices, events: readonly SimEvent[], 
         break;
     }
   }
+  // Keep step with the state (a loaded save starts where it left off, not at the spec's attitudes).
+  for (const [id, rep] of Object.entries(state?.open?.rep ?? {})) seen.set(id, attitudeOf(rep));
 }

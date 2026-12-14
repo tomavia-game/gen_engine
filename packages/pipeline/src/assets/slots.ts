@@ -194,6 +194,7 @@ export function entitySlots(spec: GameSpec): SlotNeed[] {
     // Spec objects are drawn with their type's generic look when they have none of their own.
     if (biome) out.push({ key: slot.objectType(o.type, biome), kind: "prop", text: o.type.replace(/_/g, " "), biome, role: o.type, prefer: [o.type], world: true, genPriority: 0 });
   }
+  followBoss(spec, out);
   return dedupe(out);
 }
 
@@ -220,6 +221,24 @@ function cast(name: string | undefined, sex: "f" | "m" | undefined): Pick<SlotNe
   const titles = name ? titleWords(name) : "";
   return { ...(titles ? { name: titles } : {}), ...(sex ? { about: sex === "f" ? "she" : "he" } : {}) };
 }
+
+/**
+ * One character, one look (issue #62): a named character who is also a boss (the same id, or the same name) is
+ * drawn with the boss's asset, the more prominent slot and the one that may be generated. The NPC slot follows
+ * it like a portrait follows its character; finish() draws it at person scale (`personScale`).
+ */
+function followBoss(spec: GameSpec, out: SlotNeed[]): void {
+  const norm = (s: string) => s.toLowerCase().replace(/[^a-z]+/g, " ").trim();
+  for (const n of spec.npcs) {
+    const b = spec.bosses.find((x) => x.id === n.id || norm(x.name) === norm(n.name));
+    const need = b && out.find((x) => x.key === slot.npc(n.id));
+    if (need) need.sameAs = slot.boss(b.id);
+  }
+}
+
+/** The slot scale that draws a boss's asset (`tiles` tall) at a named character's height. */
+export const personScale = (tiles: number): number => (tiles > PERSON_TILES ? Math.round((PERSON_TILES / tiles) * 100) / 100 : 1);
+const PERSON_TILES = 1.5;
 
 /** World slots from the generated world, with the query each resolves by. */
 /** Search words for a room piece by its place (the interior's point-of-interest kind). */

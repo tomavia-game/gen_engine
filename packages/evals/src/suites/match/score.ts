@@ -67,12 +67,47 @@ export function eraMismatch(asset: Asset, gold: Pick<Gold, "eras" | "biomes">): 
   return asset.biomes.length > 0 && !asset.biomes.some((b) => gold.biomes.includes(b));
 }
 
-/** Share of gold-labelled slots whose resolved asset is acceptable; undefined when no slot is labelled. */
-/** `gold` may be any labeller's sets (or their intersection): only `slots[key].ok` is read. */
+/**
+ * Share of gold-labelled slots whose resolved asset is acceptable; undefined when no slot is labelled.
+ * `gold` may be any labeller's sets (or their intersection): only `slots[key].ok` is read. Pass only
+ * the slots whose label is still valid (`goldCoverage(...).fresh`).
+ */
 export function agreement(slots: ResolvedAssets["slots"], gold: Pick<Gold, "slots">, asked: AskedLite[]): number | undefined {
   const labelled = asked.filter((a) => (gold.slots[a.key]?.ok.length ?? 0) > 0);
   if (!labelled.length) return undefined;
   return labelled.filter((a) => gold.slots[a.key]!.ok.includes(slots[a.key]?.asset ?? "")).length / labelled.length;
+}
+
+/** The asked slots split by whether the gold set still holds a valid label for them. */
+export interface GoldCoverage<T> {
+  /** Asked slots with a valid label, in asking order: the only ones agreement is scored over. */
+  fresh: T[];
+  /** Keys of asked slots with no valid label: new slots, and slots whose shortlist changed since labelling. */
+  stale: string[];
+  /** fresh over asked (1 when nothing is asked). */
+  coverage: number;
+}
+
+const sameIds = (a: readonly string[], b: readonly string[]) => {
+  const x = new Set(a), y = new Set(b);
+  return x.size === y.size && [...x].every((id) => y.has(id));
+};
+
+/**
+ * A gold label is valid for a slot only while the job still asks about that slot and its current
+ * shortlist is the same set of ids the label was made against (the recorded `shortlist`; order alone
+ * does not change which ids are acceptable). A label with no recorded shortlist cannot be checked
+ * and counts as stale. Labelled slots the job no longer asks are ignored.
+ */
+export function goldCoverage<T extends Pick<AskedLite, "key" | "candidates">>(gold: Pick<Gold, "slots">, asked: T[]): GoldCoverage<T> {
+  const fresh: T[] = [];
+  const stale: string[] = [];
+  for (const a of asked) {
+    const g = gold.slots[a.key];
+    if (g?.shortlist && sameIds(g.shortlist, a.candidates)) fresh.push(a);
+    else stale.push(a.key);
+  }
+  return { fresh, stale, coverage: asked.length ? fresh.length / asked.length : 1 };
 }
 
 /** Named characters (the hero, NPCs) that share their sprite with another named character. */
@@ -85,6 +120,12 @@ export function duplicateSprites(slots: ResolvedAssets["slots"], asked: AskedLit
 
 export interface MatchScore {
   validIds: number;
+  /** Asked slots with a valid gold label (agreement is scored over these only). */
+  goldSlots: number;
+  /** Asked slots without one: new, or their shortlist changed since labelling. */
+  staleSlots: number;
+  /** goldSlots over asked slots. */
+  goldCoverage: number;
   goldAgreement?: number;
   baselineAgreement?: number;
   tagOverlap: number;
@@ -119,10 +160,15 @@ export function scoreMatch(input: {
     return !!asset && eraMismatch(asset, gold);
   }).length;
   const dup = duplicateSprites(slots, asked);
-  const ga = agreement(slots, gold, asked);
-  const ba = agreement(baseline, gold, asked);
+  // Agreement only over slots whose label still answers today's question; everything else covers every asked slot.
+  const cov = goldCoverage(gold, asked);
+  const ga = agreement(slots, gold, cov.fresh);
+  const ba = agreement(baseline, gold, cov.fresh);
   return {
     validIds: asked.length ? valid / asked.length : 0,
+    goldSlots: cov.fresh.length,
+    staleSlots: cov.stale.length,
+    goldCoverage: cov.coverage,
     ...(ga === undefined ? {} : { goldAgreement: ga }),
     ...(ba === undefined ? {} : { baselineAgreement: ba }),
     tagOverlap: tagScores.length ? tagScores.reduce((s, x) => s + x, 0) / tagScores.length : 0,

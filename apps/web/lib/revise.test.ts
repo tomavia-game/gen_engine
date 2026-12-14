@@ -4,11 +4,19 @@ import { ApiError } from "./api";
 import { clearRunningRevision, getRunningRevision, saveRunningRevision } from "./creator";
 import {
   charCount,
+  creatorAreaShown,
+  FORM_CLOSED_CODES,
   doneTitle,
   editsLeft,
   editsLeftText,
   editsTag,
+  freshStartText,
   historyNewestFirst,
+  historyOutcomeText,
+  notCountedLine,
+  USED_ONE,
+  USES_ONE_EDIT,
+  unchangedLine,
   notifyHelp,
   postErrorMessage,
   promptProblem,
@@ -63,7 +71,7 @@ describe("revise panel: how a revision ends", () => {
 
   it("published: the changes and the version", () => {
     const n = revisionNotice(job({ status: "done", revision: { gameId: "g", n: 1, outcome: "published", version: 2, changes: ["The boss is easier.", "The boss is easier.", " "] } }));
-    expect(n).toEqual({ published: true, title: "Your edit is done.", changes: ["The boss is easier."], suggestions: [], unchanged: false, version: 2 });
+    expect(n).toEqual({ published: true, title: "Your edit is done.", changes: ["The boss is easier."], suggestions: [], unchanged: false, counted: true, version: 2 });
     // A done job with no outcome is published (the contract's only done outcome).
     expect(revisionOutcome(job({ status: "done", revision: { gameId: "g", n: 1 } }))).toBe("published");
   });
@@ -78,6 +86,42 @@ describe("revise panel: how a revision ends", () => {
       expect(revisionNotice(job({ status: "failed", revision: { gameId: "g", n: 1, outcome } }))?.reason).toBeTruthy();
     }
     expect(revisionOutcome(job({ status: "failed", revision: { gameId: "g", n: 1 } }))).toBe("failed");
+  });
+
+  it("says whether it used one of the edits (design-review-1 ruling 17)", () => {
+    expect(USED_ONE).toBe("That used one of your edits. Your game is unchanged.");
+
+    for (const outcome of ["unproven", "unchanged"] as const) {
+      expect(revisionNotice(job({ status: "failed", revision: { gameId: "g", n: 1, outcome } }))).toMatchObject({ counted: true, countLine: USED_ONE });
+    }
+    for (const outcome of ["failed", "unsupported", "refused"] as const) {
+      expect(revisionNotice(job({ status: "failed", revision: { gameId: "g", n: 1, outcome } }))?.counted).toBe(false);
+    }
+    // "Your game is unchanged." is said once: the server's reason loses it, the count line carries it.
+    const u = revisionNotice(job({ status: "failed", error: "We couldn't make that change and keep the game playable. Your game is unchanged.", revision: { gameId: "g", n: 1, outcome: "unproven" } }))!;
+    expect(u.reason).toBe("We couldn't make that change and keep the game playable.");
+    expect(unchangedLine(u)).toBe(USED_ONE);
+    const f = revisionNotice(job({ status: "failed", error: "The engine can't make that change yet. Your game is unchanged.", revision: { gameId: "g", n: 1, outcome: "unsupported" } }))!;
+    expect(`${f.reason} ${unchangedLine(f)}`).toBe("The engine can't make that change yet. Your game is unchanged. That edit was not counted: we could not do that kind of change.");
+    // The lead's wording, one reason per way an edit is not counted.
+    const end = (outcome: "unsupported" | "refused" | "failed", superseded = false) =>
+      notCountedLine({ revision: { gameId: "g", n: 1, outcome, ...(superseded ? { superseded: true } : {}) } }, outcome);
+    expect(end("unsupported")).toBe("That edit was not counted: we could not do that kind of change.");
+    expect(end("refused")).toBe("That edit was not counted: it was turned away by the content rules.");
+    expect(end("failed")).toBe("That edit was not counted: something went wrong on our side.");
+    expect(end("failed", true)).toBe("That edit was not counted: the game was changed somewhere else meanwhile.");
+  });
+});
+
+describe("revise panel: what is said before sending", () => {
+  it("says an edit is used, from the shared limit", () => {
+    expect(USES_ONE_EDIT).toBe(`This uses one of your ${REVISION_LIMITS.perGame} edits.`);
+    expect(USES_ONE_EDIT).toBe("This uses one of your 3 edits.");
+  });
+
+  it("warns about saved progress only for open worlds, which keep saves", () => {
+    expect(freshStartText(true)).toMatch(/saved progress in this game starts over with the new version/);
+    expect(freshStartText(false)).not.toMatch(/save|progress|starts over/i);
   });
 });
 
@@ -105,7 +149,14 @@ describe("revise panel: title and notification", () => {
 });
 
 describe("revise panel: history", () => {
-  it("lists published edits newest first with a plain time", () => {
+  it("says how each counted edit ended; an entry without an outcome was published", () => {
+    expect(historyOutcomeText({ version: 3 })).toBe("Made version 3.");
+    expect(historyOutcomeText({ version: 3, outcome: "published" })).toBe("Made version 3.");
+    expect(historyOutcomeText({ version: 2, outcome: "unproven" })).toMatch(/^Not made: .*Your game is unchanged\.$/);
+    expect(historyOutcomeText({ version: 2, outcome: "unchanged" })).toMatch(/^Nothing changed/);
+  });
+
+  it("lists counted edits newest first with a plain time", () => {
     const h = historyNewestFirst({
       history: [
         { n: 1, at: 1, prompt: "a", version: 2, changes: [] },
@@ -164,5 +215,15 @@ describe("creator store: the running revision", () => {
     expect(() => clearRunningRevision("g")).not.toThrow();
     vi.stubGlobal("localStorage", { getItem: () => JSON.stringify({ g: { jobId: 4 } }), setItem: () => {}, removeItem: () => {} });
     expect(getRunningRevision("g")).toBeUndefined();
+  });
+});
+
+describe("creator area: shown only when the server offers editing", () => {
+  it("needs the edit token and the server's revisions (absent when REVISIONS=0)", () => {
+    const info = { used: 0, limit: 3, history: [] };
+    expect(creatorAreaShown("tok", info)).toBe(true);
+    expect(creatorAreaShown("tok", undefined)).toBe(false);
+    expect(creatorAreaShown(undefined, info)).toBe(false);
+    expect(FORM_CLOSED_CODES).toEqual(["revision_broken", "revisions_off"]);
   });
 });

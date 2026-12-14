@@ -417,7 +417,7 @@ export class Renderer3D implements Renderer {
           break;
         case "move_fx":
           if (ev.fx === "land" || ev.fx === "ground_pound") this.entities.onLand(ev.id);
-          else if (ev.fx === "jump" || ev.fx === "double_jump" || ev.fx === "bounce") this.entities.onJump(ev.id);
+          else if (ev.fx === "jump" || ev.fx === "double_jump" || ev.fx === "wall_jump" || ev.fx === "bounce") this.entities.onJump(ev.id);
           break;
         case "death":
           this.entities.onDeath(ev.id);

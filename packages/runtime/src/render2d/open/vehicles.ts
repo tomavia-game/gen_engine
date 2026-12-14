@@ -3,18 +3,30 @@
  * drawn facing right) rotated by the heading, or until the art exists a clean
  * top-down shape in the vehicle's paint (car, van, bike, boat, mount, hover
  * craft). A contact shadow, interpolation between ticks, headlights and tail lights
- * after dark, a flashing light bar while the siren is on, and a burning look while
- * wrecking. Drawn in the entity layer, sorted by y with everyone else.
+ * after dark, a flashing light bar while the siren is on. Drawn in the entity layer,
+ * sorted by y with everyone else.
+ *
+ * Damage (docs/feedback/streams/b-visuals.md, Design 2 and 3; wreck2d.ts): the paint dulls and
+ * light grey wisps rise from the engine end when dented, dark smoke and sparks when smoking; on the
+ * fuse the body chars in place with large flames, dark smoke and a flickering light; the husk is
+ * the charred, slightly shrunken body (the vehicle's own `#wreck` top frame, else the class wreck's
+ * `top` frame, else its own top frame charred by assets/derive.ts) in the same heading, its smoke
+ * dying away, no lamps. A husk the sim takes away fades out. Effects spawn on time, and only the
+ * nearest FULL_FX_VEHICLES get their full fire and smoke.
  */
 import { Container, Sprite, Texture } from "pixi.js";
 import { Flag, VEHICLE, type EntityView, type GameSpec } from "@gen/spec";
-import { css, darken, lighten, mix } from "../../assets/color";
+import { css, darken, lighten } from "../../assets/color";
+import { CharCache } from "../../assets/derive";
+import { rng } from "../../assets/hash";
 import type { AssetLibrary } from "../../assets/library";
 import { makeCanvas } from "../../assets/procedural";
 import { T, type SharedTextures } from "../context";
 import type { Camera } from "../camera";
 import type { LightLayer } from "../lighting";
 import { vehiclePaint, vehicleTrim } from "./looks";
+import type { VehInfo, VehSink } from "./vehfx";
+import { FULL_FX_VEHICLES, GONE_FADE_S, WRECK_SHRINK, emitOnTime, fullFxSet, vehLook, wreckArt2d, type BodyMode, type TopLayout, type VehLook, type Wreck2Source } from "./wreck2d";
 import { MOTION, isJump, limitTurn, prevAngle, prevPose, ticksSince } from "../../render3d/open/smooth";
 
 /** Pixels per tile of the fallback vehicle canvases. */
@@ -33,9 +45,27 @@ interface Gfx {
   tick: number;
   key: string;
   seen: boolean;
-  burn: number;
-  /** Drawn upright from the wreck art (three-quarter view), not rotated. */
+  /** Drawn upright from a single-view wreck picture (a vehicle with no top art at all), not rotated. */
   upright: boolean;
+  id: number;
+  ref: string;
+  kind: string;
+  /** Last drawn place and heading, for effects and the blast (vehfx.ts). */
+  x: number;
+  y: number;
+  d: number;
+  speed: number;
+  len: number;
+  wid: number;
+  look: VehLook | null;
+  mode: BodyMode;
+  /** Seconds since it became a husk. */
+  wreckAge: number;
+  /** The char bake (or wreck art) drew; false: the body is only tinted dark. */
+  baked: boolean;
+  /** Fading out after the sim took the husk away (seconds left), or -1. */
+  fade: number;
+  acc: { smoke: number; flame: number; spark: number };
   /** The heading drawn last frame; undefined snaps (a new vehicle, a teleport). */
   hd?: number;
 }
@@ -48,19 +78,33 @@ export interface VehicleArt {
   placeholder: boolean;
 }
 
+const rnd = rng(311);
+/** The husk's smoke in 2D (the 3D smoke is darker, against the sky). */
+const WRECK_SMOKE_2D = 0x8a8682;
+
+/** Share of the stage's rates a vehicle outside the nearest FULL_FX_VEHICLES still emits. */
+const TRICKLE = 0.25;
+
 export class VehicleLayer {
   private gfx = new Map<number, Gfx>();
   private time = 0;
   private kinds = new Map<string, { kind: string; tags: string; siren: boolean }>();
+  private chars = new CharCache<Texture>((c) => Texture.from(c), (t) => t.destroy(true));
+  private cands: { id: number; d: number }[] = [];
+  private full = new Set<number>();
+  private quality: "low" | "high";
 
-  constructor(private spec: GameSpec, private lib: AssetLibrary, private tex: SharedTextures, private layer: Container) {
+  /** `fx`: where smoke, flames and scorch marks go (vehfx.ts); without it the stages draw no effects. */
+  constructor(private spec: GameSpec, private lib: AssetLibrary, private tex: SharedTextures, private layer: Container, private fx: VehSink | null = null, quality: "low" | "high" = "high") {
     for (const v of spec.vehicles ?? []) this.kinds.set(v.id, { kind: v.kind, tags: v.look.tags, siren: v.siren });
+    this.quality = quality;
   }
 
   /** Sync vehicle entities; `night` 0..1 turns lights on. Returns nothing; adds lights to `lights`. */
   sync(entities: readonly EntityView[], tick: number, alpha: number, dt: number, night: number, cam: Camera, lights: LightLayer): void {
     this.time += dt;
     for (const g of this.gfx.values()) g.seen = false;
+    this.cands.length = 0;
     for (const e of entities) {
       if (e.kind !== "vehicle") continue;
       let g = this.gfx.get(e.id);
@@ -82,7 +126,8 @@ export class VehicleLayer {
         g.cd = e.dir;
         g.tick = tick;
       }
-      const key = this.artKey(e);
+      this.stage(g, e, dt);
+      const key = this.artKey(e, g.mode);
       if (key !== g.key) this.applyArt(g, e);
       const x = g.px + (g.cx - g.px) * alpha;
       const y = g.py + (g.cy - g.py) * alpha;
@@ -94,14 +139,55 @@ export class VehicleLayer {
       g.shadow.rotation = g.upright ? 0 : d;
       const visible = x > cam.left - 4 && x < cam.left + cam.viewW + 4 && y > cam.top - 4 && y < cam.top + cam.viewH + 4;
       g.root.visible = visible;
+      this.track(g, x, y, d, e);
       if (!visible) continue;
+      const sfx = g.look!.fx;
+      if (sfx.smoke > 0 || sfx.flames > 0 || sfx.sparks > 0) this.cands.push({ id: e.id, d: Math.hypot(x - (cam.left + cam.viewW / 2), y - (cam.top + cam.viewH / 2)) });
       this.effects(g, e, x, y, d, night, cam, lights, dt);
     }
+    this.full = fullFxSet(this.cands, FULL_FX_VEHICLES);
     for (const [id, g] of this.gfx) {
       if (g.seen) continue;
+      // A husk the sim took away fades out instead of popping; anything else leaves at once.
+      if (g.mode === "wreck" && g.fade < 0) g.fade = GONE_FADE_S;
+      if (g.fade > 0) {
+        g.fade -= dt;
+        g.root.alpha = Math.max(0, g.fade / GONE_FADE_S);
+        if (g.fade > 0) continue;
+      }
       g.root.destroy({ children: true });
       this.gfx.delete(id);
     }
+  }
+
+  /** The stage and look of a vehicle this frame (wreck2d.vehLook); a husk seen for the first time gets its scorch mark. */
+  private stage(g: Gfx, e: EntityView, dt: number): void {
+    const was = g.look?.stage;
+    g.wreckAge = was === "wreck" ? g.wreckAge + dt : 0;
+    g.look = vehLook(e, g.wreckAge, this.quality, g.baked);
+    g.mode = g.look.mode;
+    if (g.look.stage === "wreck" && was === undefined) this.fx?.scorch(e.x, e.y, Math.max(g.len, 1.2) * 0.6);
+  }
+
+  private track(g: Gfx, x: number, y: number, d: number, e: EntityView): void {
+    g.x = x;
+    g.y = y;
+    g.d = d;
+    g.speed = Math.hypot(e.vx, e.vy);
+  }
+
+  /** The layer's record of a vehicle for vehfx.ts: by id, else the burning one nearest (x, y) within a tile and a half. */
+  info(id: number | undefined, x?: number, y?: number): VehInfo | null {
+    let g = id !== undefined ? this.gfx.get(id) : undefined;
+    if (!g && x !== undefined && y !== undefined) {
+      let bd = 2.25;
+      for (const c of this.gfx.values()) {
+        if (c.look?.stage !== "burning") continue;
+        const dd = (c.x - x) ** 2 + (c.y - y) ** 2;
+        if (dd < bd) (bd = dd), (g = c);
+      }
+    }
+    return g ? { x: g.x, y: g.y, dir: g.d, len: g.len, wid: g.wid, speed: g.speed } : null;
   }
 
   private make(e: EntityView): Gfx {
@@ -114,52 +200,106 @@ export class VehicleLayer {
     body.anchor.set(0.5);
     root.addChild(shadow, body);
     this.layer.addChild(root);
-    const g: Gfx = { root, body, shadow, px: e.x, py: e.y, pd: e.dir, cx: e.x, cy: e.y, cd: e.dir, tick: -1, key: "", seen: true, burn: 0, upright: false };
+    const kind = this.kinds.get(e.ref)?.kind ?? "car";
+    const g: Gfx = {
+      root, body, shadow, px: e.x, py: e.y, pd: e.dir, cx: e.x, cy: e.y, cd: e.dir, tick: -1, key: "", seen: true, upright: false,
+      id: e.id, ref: e.ref, kind, x: e.x, y: e.y, d: e.dir, speed: 0, len: 1.9, wid: 1, look: null, mode: "paint", wreckAge: 0, baked: true, fade: -1,
+      acc: { smoke: 0, flame: 0, spark: 0 },
+    };
+    this.stage(g, e, 0);
     this.applyArt(g, e);
     return g;
   }
 
-  private artKey(e: EntityView): string {
-    // Rider shown on bikes and mounts while someone drives; the library frame may load later.
-    const wreck = e.hp <= 0 && e.maxHp > 0 ? (this.wreck(e.ref) ? "w" : "b") : "";
-    return `${e.ref}|${e.flags & Flag.Driving ? 1 : 0}|${wreck}|${this.lib.has(`vehicle:${e.ref}`) ? this.lib.visual(`vehicle:${e.ref}`, "", () => emptyArt()).placeholder : "x"}`;
+  /** What a slot resolves to for a top-down view (wreck2d.wreckArt2d's probe). */
+  private layout(key: string): TopLayout {
+    if (!this.lib.has(key)) return null;
+    const a = this.lib.pool(key)[0];
+    if (!a) return null;
+    return a.frames.top?.length ? "top" : "single";
   }
 
-  /** The burnt-out frame for a vehicle's size class (front three-quarter view, bottom pivot), or null. */
-  private wreck(ref: string): { tex: Texture; ax: number; ay: number } | null {
+  /** The burnt body's art choice; the key's load state is part of the art key so it redraws when it loads. */
+  private wreckPick(ref: string): { source: Wreck2Source; key?: string; loaded: boolean } {
     const kind = this.kinds.get(ref)?.kind ?? "car";
-    const cls = kind === "heavy" || kind === "cart" ? "heavy" : kind === "bike" ? "bike" : "car";
-    const key = `vehicle:_wreck_${cls}`;
-    if (!this.lib.has(key)) return null;
-    const v = this.lib.visual(key, `ph:wreck:${cls}`, () => emptyArt());
+    const own = this.lib.has(`vehicle:${ref}`) ? this.lib.pool(`vehicle:${ref}`)[0] : undefined;
+    const pick = wreckArt2d(ref, kind, !!own?.frames.top?.length, (k) => this.layout(k));
+    const loaded = pick.key ? !this.lib.visual(pick.key, `ph:wreck:${pick.key}`, () => emptyArt()).placeholder : true;
+    return { ...pick, loaded };
+  }
+
+  private artKey(e: EntityView, mode: BodyMode): string {
+    // Rider shown on bikes and mounts while someone drives; the library frame may load later.
+    const w = mode === "wreck" ? this.wreckPick(e.ref) : null;
+    const wk = w ? `${w.source}:${w.loaded ? 1 : 0}` : "";
+    return `${e.ref}|${e.flags & Flag.Driving ? 1 : 0}|${mode}|${wk}|${this.lib.has(`vehicle:${e.ref}`) ? this.lib.visual(`vehicle:${e.ref}`, "", () => emptyArt()).placeholder : "x"}`;
+  }
+
+  /** A single three-quarter wreck picture (bottom pivot), for a vehicle with no top art at all. */
+  private single(key: string): { tex: Texture; ax: number; ay: number } | null {
+    const v = this.lib.visual(key, `ph:wreck:${key}`, () => emptyArt());
     if (v.placeholder) return null;
     return v.frames.wreck?.[0] ?? v.frames.idle?.[0] ?? null;
   }
 
+  /** A charred bake of a texture (the whole frame), cached per asset and frame; null when it cannot be baked. */
+  private charred(id: string, t: Texture): Texture | null {
+    const img = t.source?.resource as (CanvasImageSource & { width: number; height: number }) | undefined;
+    if (!img || !img.width) return null;
+    const f = t.frame;
+    return this.chars.get(id, img, { x: f.x, y: f.y, w: f.width, h: f.height });
+  }
+
   private applyArt(g: Gfx, e: EntityView): void {
-    g.key = this.artKey(e);
+    g.key = this.artKey(e, g.mode);
     const info = this.kinds.get(e.ref);
     const size = VEHICLE.kind[(info?.kind ?? "car") as keyof typeof VEHICLE.kind] ?? VEHICLE.kind.car;
-    const wreck = e.hp <= 0 && e.maxHp > 0 ? this.wreck(e.ref) : null;
-    g.upright = !!wreck;
-    if (wreck) {
-      g.body.texture = wreck.tex;
-      g.body.anchor.set(wreck.ax, wreck.ay);
-      const k = (size.w * T) / wreck.tex.width;
-      g.body.scale.set(k);
-      g.body.position.set(0, size.h * 0.5 * T);
-      g.shadow.scale.set(((size.w + 0.3) * T) / 128, ((size.h + 0.4) * T) / 128);
-      g.shadow.position.set(0, size.h * 0.35 * T);
-      return;
-    }
+    const driven = (e.flags & Flag.Driving) !== 0;
+    g.upright = false;
+    g.baked = true;
     g.body.anchor.set(0.5);
     g.body.position.set(0, 0);
-    const art = this.art(e.ref, (e.flags & Flag.Driving) !== 0);
+    let art = this.art(e.ref, driven);
+    let shrink = 1;
+    if (g.mode === "wreck") {
+      shrink = WRECK_SHRINK;
+      const w = this.wreckPick(e.ref);
+      const single = w.source === "single" && w.key ? this.single(w.key) : null;
+      if (single) {
+        // No top art of its own: the one view stands upright, as the regional top view draws props.
+        g.upright = true;
+        g.body.texture = single.tex;
+        g.body.anchor.set(single.ax, single.ay);
+        g.body.scale.set((size.w * T) / single.tex.width);
+        g.body.position.set(0, size.h * 0.5 * T);
+        g.shadow.scale.set(((size.w + 0.3) * T) / 128, ((size.h + 0.4) * T) / 128);
+        g.shadow.position.set(0, size.h * 0.35 * T);
+        g.len = size.w;
+        g.wid = size.h;
+        return;
+      }
+      const top = (w.source === "own" || w.source === "class") && w.key ? this.lib.visual(w.key, `ph:wreck:${w.key}`, () => emptyArt()) : null;
+      const f = top && !top.placeholder ? top.frames.top?.[0] : undefined;
+      if (f) art = { tex: f.tex, len: size.w, wid: size.w * (f.tex.height / f.tex.width), placeholder: false };
+      else art = this.charredArt(e.ref, art);
+    } else if (g.mode === "charred") {
+      art = this.charredArt(e.ref, art);
+    }
+    if (g.mode !== "paint" && art.placeholder) g.baked = false;
     g.body.texture = art.tex;
-    const k = (art.len * T) / art.tex.width;
-    g.body.scale.set(k, (art.wid * T) / art.tex.height);
-    g.shadow.scale.set(((art.len + 0.3) * T) / 128, ((art.wid + 0.25) * T) / 128);
+    g.body.scale.set((art.len * T * shrink) / art.tex.width, (art.wid * T * shrink) / art.tex.height);
+    g.shadow.scale.set(((art.len * shrink + 0.3) * T) / 128, ((art.wid * shrink + 0.25) * T) / 128);
     g.shadow.position.set(0.12 * T, 0.18 * T);
+    g.len = art.len;
+    g.wid = art.wid;
+  }
+
+  /** The vehicle's own art (top frame or drawn stand-in) charred; `placeholder` marks a failed bake (tinted instead). */
+  private charredArt(ref: string, art: VehicleArt): VehicleArt {
+    const v = this.lib.has(`vehicle:${ref}`) ? this.lib.visual(`vehicle:${ref}`, `ph:veh:${ref}`, () => emptyArt()) : null;
+    const id = art.placeholder ? `ow-veh:${ref}` : (v?.id ?? ref);
+    const t = this.charred(id, art.tex);
+    return t ? { ...art, tex: t, placeholder: false } : { ...art, placeholder: true };
   }
 
   /** The library's top frame, or a drawn fallback, with its size in tiles. */
@@ -178,15 +318,12 @@ export class VehicleLayer {
     const info = this.kinds.get(e.ref);
     const size = VEHICLE.kind[(info?.kind ?? "car") as keyof typeof VEHICLE.kind] ?? VEHICLE.kind.car;
     const fx = Math.cos(d), fy = Math.sin(d);
-    const wrecking = (e.flags & Flag.Wrecking) !== 0;
-    g.burn = wrecking ? Math.min(1, g.burn + dt) : Math.max(0, g.burn - dt);
-    g.body.tint = wrecking && !g.upright ? mix(0xffffff, 0x3a2a26, 0.65) : 0xffffff;
-    if (wrecking) {
-      const f = 0.75 + 0.25 * Math.sin(this.time * 23 + e.id);
-      lights.add(cam, x, y, 2.6 * f, 0xff7a2a, 0.9, 1, 1);
-    }
+    const look = g.look!;
+    const sfx = look.fx;
+    g.body.tint = look.tint;
+    this.damage(g, x, y, fx, fy, dt, cam, lights);
     const engines = info?.kind !== "mount" && info?.kind !== "cart";
-    if (night > 0.05 && engines && !wrecking && (e.flags & Flag.Driving || e.flags & Flag.Owned)) {
+    if (night > 0.05 && engines && sfx.lamps && (e.flags & Flag.Driving || e.flags & Flag.Owned)) {
       const half = size.w / 2;
       // Headlights: a bright pair at the nose and a wide pool ahead.
       lights.add(cam, x + fx * (half + 0.3), y + fy * (half + 0.3), 1.6, 0xfff2cc, night, 0, 0.8);
@@ -194,10 +331,46 @@ export class VehicleLayer {
       lights.add(cam, x + fx * (half + 1.6), y + fy * (half + 1.6), 2.4, 0xfff2cc, night, 0, 0.3);
       lights.add(cam, x - fx * (half + 0.1), y - fy * (half + 0.1), 0.9, 0xff3a2a, 0.8 * night, 0, 1);
     }
-    if (e.flags & Flag.Siren) {
+    if (e.flags & Flag.Siren && sfx.lamps) {
       const on = Math.floor(this.time * 6) % 2 === 0;
       lights.add(cam, x - fy * 0.3, y + fx * 0.3, 2.2, on ? 0xff3040 : 0x3060ff, 0.95, 0, 1.2);
     }
+  }
+
+  /**
+   * The stage's smoke, flames, sparks and fire light, on time (wreck2d.emitOnTime). The smoke
+   * starts at the engine end (the front) until the whole body burns; vehicles outside the nearest
+   * few get a trickle. Smoke drifts up the screen, as rising smoke reads from overhead.
+   */
+  private damage(g: Gfx, x: number, y: number, fx: number, fy: number, dt: number, cam: Camera, lights: LightLayer): void {
+    const s = g.look!.fx;
+    const out = this.fx;
+    if (s.light > 0) {
+      const f = 0.8 + 0.2 * Math.sin(this.time * 23 + g.root.x) * Math.sin(this.time * 7.3);
+      lights.add(cam, x, y, Math.min(4.5, s.light * 0.6) * f, 0xff7a2a, 0.9, 1, 1);
+    }
+    if (!out) return;
+    const k = this.full.has(g.id) ? 1 : TRICKLE;
+    const half = g.len * 0.5;
+    const burning = s.flames > 20;
+    // Seen from overhead the husk's thin smoke lies over dark asphalt: a lighter grey keeps it readable.
+    const color = g.look!.stage === "wreck" ? WRECK_SMOKE_2D : s.smokeColor;
+    const sm = emitOnTime(g.acc.smoke, s.smoke * k, dt);
+    g.acc.smoke = sm.acc;
+    for (let i = 0; i < sm.n; i++) {
+      const along = burning ? (rnd() - 0.5) * g.len * 0.8 : half * 0.6;
+      out.puff(x + fx * along, y + fy * along, color, s.smokeSize * 0.8, s.smokeSize * 1.9, s.smokeLife, s.smokeAlpha, (rnd() - 0.5) * 0.4, -s.smokeRise);
+    }
+    const fl = emitOnTime(g.acc.flame, s.flames * k, dt);
+    g.acc.flame = fl.acc;
+    for (let i = 0; i < fl.n; i++) {
+      const along = burning ? (rnd() - 0.5) * g.len * 0.85 : half * 0.6;
+      const side = (rnd() - 0.5) * g.wid * (burning ? 0.8 : 0.4);
+      out.flame(x + fx * along - fy * side, y + fy * along + fx * side, s.flameSize * (burning ? 0.55 : 0.9));
+    }
+    const sp = emitOnTime(g.acc.spark, s.sparks * k, dt);
+    g.acc.spark = sp.acc;
+    for (let i = 0; i < sp.n; i++) out.sparks(x + fx * half * 0.6, y + fy * half * 0.6, 0xffb050, 3, 4);
   }
 
   /** Where a vehicle was drawn last frame (tiles, radians), or null. */
@@ -213,6 +386,7 @@ export class VehicleLayer {
   clear(): void {
     for (const g of this.gfx.values()) if (!g.root.destroyed) g.root.destroy({ children: true });
     this.gfx.clear();
+    this.chars.clear();
   }
 }
 

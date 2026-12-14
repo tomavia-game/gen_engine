@@ -30,11 +30,15 @@ OPENAI_API_KEY=proxy-injected NODE_USE_ENV_PROXY=1 pnpm --filter @gen/evals exec
 pnpm --filter @gen/evals exec tsx scripts/gold-second.ts --agreement   # recompute agreement.json only
 ```
 
-When the library or the resolver's rules change, the match tests fail until the gold set follows:
+A gold label is valid for a slot only while the job still asks about that slot and offers the same set of shortlist ids it was labelled against (the recorded `shortlist`). When the library or the resolver's rules change:
 
-1. `pnpm --filter @gen/evals exec tsx scripts/gold-diff.ts --json /tmp/gold-diff.json` lists, per game, the slots the job no longer asks, the new ones and those whose shortlist changed (every gold slot records the `shortlist` it was labelled against), with the candidates marked new.
-2. Relabel the added and changed slots in `gold/<game>.json` by the same rule (re-judge the whole shortlist, 0 to 5 ids, a reason each), drop the removed ones, update each slot's `shortlist`, `relabelled` and `library`; leave unchanged slots alone.
-3. Rerun the second labeller on those slots only: `gold-second.ts --slots /tmp/gold-diff.json` (it rewrites `agreement.json`); rerun it without `--slots` when the model changes.
+- CI does not break. Runs score every gold agreement column only over slots with a valid label, report `goldSlots`, `staleSlots` and `goldCoverage`, flag the item (`stale`) and say in the run's notes how many slots were left out; validity, shared sprites, wrong era, time and cost still cover every slot. The tests check the gold files against themselves (ids from the recorded shortlist, the second labeller answering the same slots, `agreement.json` recomputed from the files), and one test warns per stale game without failing. A ranked run is where a stale gold set is refused (`scripts/ranked.sh`).
+- A ranked run needs a fresh gold set: `scripts/ranked.sh` runs `gold-diff.ts --strict` first and skips `match` while any slot is stale (`EVALS_ALLOW_STALE=1` runs it anyway; its agreement columns then cover fewer slots than older runs, so compare them only at equal `goldCoverage`).
+- To relabel:
+
+   1. `pnpm --filter @gen/evals exec tsx scripts/gold-diff.ts --json /tmp/gold-diff.json` lists, per game, the slots the job no longer asks, the new ones and those whose shortlist changed (every gold slot records the `shortlist` it was labelled against), with the candidates marked new; its last line is the verdict (fresh, or N of M slots stale).
+   2. Relabel the added and changed slots in `gold/<game>.json` by the same rule (re-judge the whole shortlist, 0 to 5 ids, a reason each), drop the removed ones, update each slot's `shortlist`, `relabelled` and `library`; leave unchanged slots alone.
+   3. Rerun the second labeller on those slots only: `gold-second.ts --slots /tmp/gold-diff.json` (it rewrites `agreement.json`); rerun it without `--slots` when the model changes.
 
 ## image-gen
 

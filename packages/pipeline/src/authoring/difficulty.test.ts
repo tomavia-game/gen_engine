@@ -48,7 +48,7 @@ describe("the difficulty question is always on the sheet", () => {
       const d = difficultyOf(r)!;
       expect(d, c.name).toBeTruthy();
       expect(r.questions.filter((q) => q.id === "difficulty")).toHaveLength(1);
-      expect(d).toMatchObject({ kind: "one", group: "Play", default: c.want, help: "We playtest the game with a player of this level before you get it." });
+      expect(d).toMatchObject({ kind: "one", group: "Play", default: c.want, help: "Sets how forgiving fights and timers are. The game is playtested at this level before you get it." });
       expect(d.advanced).toBeUndefined();
       expect(d.options.map((o) => [o.id, o.label])).toEqual(SHEET_OPTIONS);
       for (const o of d.options) expect(o.hint).toMatch(/^For /);

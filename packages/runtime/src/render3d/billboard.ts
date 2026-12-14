@@ -122,7 +122,8 @@ const BB_BEGIN = /* glsl */ `
   mat4 bm = modelMatrix;
 #endif
 #ifdef USE_INSTANCING
-  vec2 shear = vec2(0.0);
+  // Instanced cards are scaled quads that never use their z column: its x carries a lean (crowd.ts DynCard.lean).
+  vec2 shear = vec2(instanceMatrix[2].x, 0.0);
 #else
   vec2 shear = uShearU;
 #endif

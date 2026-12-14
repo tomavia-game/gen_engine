@@ -3,6 +3,7 @@
  * a sign of the client, up to SHOTS_SLOW_WAIT_MS from the request once the client has posted
  * /shots/started. Small configured numbers stand in for 25 s and 90 s.
  */
+import { shotsWaitLeft } from "./jobs/host";
 import { describe, expect, it } from "vitest";
 import { SHOTS_LIMITS, type Job } from "@gen/spec";
 import { loadConfig } from "./config";
@@ -65,14 +66,28 @@ describe("screenshot wait", () => {
     expect(await deps.storage.getShots(job.id)).toBeNull();
   });
 
+  it("the wait rule itself, with no clock: the short wait without the mark, the long one with it", () => {
+    const cfg = { shotsWaitMs: 20, shotsSlowWaitMs: 300 };
+    expect(shotsWaitLeft(cfg, false, 0)).toBe(20);
+    expect(shotsWaitLeft(cfg, false, 20)).toBe(0);
+    expect(shotsWaitLeft(cfg, false, 150)).toBeLessThan(0);
+    expect(shotsWaitLeft(cfg, true, 150)).toBe(150);
+    expect(shotsWaitLeft(cfg, true, 300)).toBe(0);
+    // A slow wait configured shorter than the short one never cuts the short one.
+    expect(shotsWaitLeft({ shotsWaitMs: 500, shotsSlowWaitMs: 100 }, true, 200)).toBe(300);
+  });
+
   it("with the mark gives up at SHOTS_SLOW_WAIT_MS and clears the mark", async () => {
-    const { handler, deps } = makeTestServer({ SHOTS_WAIT_MS: "20", SHOTS_SLOW_WAIT_MS: "300" });
+    // Wide windows so a loaded machine cannot blur them: the mark must arrive within the first second (or the
+    // POST below is a 409), and then the job ends three seconds after the request. Without the mark it would end
+    // at most one second after `t0`; with it, at least two. Nothing here depends on a few milliseconds.
+    const { handler, deps } = makeTestServer({ SHOTS_WAIT_MS: "1000", SHOTS_SLOW_WAIT_MS: "3000" });
     const job = await startJob(handler);
     await pollJob(handler, job.id, (j) => j.status === "needs_shots");
     const t0 = Date.now();
     expect((await handler(req("POST", `/api/jobs/${job.id}/shots/started`))).status).toBe(200);
     const done = await pollJob(handler, job.id, finished);
-    expect(Date.now() - t0).toBeGreaterThanOrEqual(150);
+    expect(Date.now() - t0).toBeGreaterThanOrEqual(1500);
     expect(done.status).toBe("done");
     expect(verifyNote(done)).toBe("Visual check skipped");
     expect(await deps.storage.getShotsStarted(job.id)).toBe(false);

@@ -15,9 +15,12 @@
  * fallback misses a shortlist the resolver's rules reshuffled among old ids only (two slots on the
  * 2026-12-14 change, found by running the old commit), which is why gold files now record shortlists.
  *
- *   pnpm --filter @gen/evals exec tsx scripts/gold-diff.ts [game id ...] [--since <rev>] [--json <file>] [--brief]
+ *   pnpm --filter @gen/evals exec tsx scripts/gold-diff.ts [game id ...] [--since <rev>] [--json <file>] [--brief] [--strict]
  *
  * --json writes { game: { removed, added, changed, unchanged } } (slot keys) for scripts/gold-second.ts --slots.
+ * The last line is a one-line verdict: fresh, or how many asked slots are stale (added or changed: the
+ * slots a run leaves out of gold agreement). --strict exits 1 when any slot is stale, so
+ * scripts/ranked.sh can refuse to rank the match suite on a stale gold set.
  */
 import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
@@ -38,6 +41,7 @@ const opt = (k: string) => {
 const since = opt("--since") ?? "33e8640";
 const jsonOut = opt("--json");
 const brief = args.includes("--brief");
+const strict = args.includes("--strict");
 const only = args.filter((a, i) => !a.startsWith("--") && !["--since", "--json"].includes(args[i - 1] ?? ""));
 const m = libraryManifest();
 let prev: Set<string> | undefined;
@@ -62,3 +66,11 @@ for (const g of matchGames().filter((x) => !only.length || only.includes(x.id)))
   if (d.unchanged.length) console.log(`= unchanged: ${d.unchanged.join(", ")}`);
 }
 if (jsonOut) writeFileSync(jsonOut, JSON.stringify(all, null, 1) + "\n");
+const diffs = Object.values(all);
+const asked = diffs.reduce((n, d) => n + d.added.length + d.changed.length + d.unchanged.length, 0);
+const stale = diffs.reduce((n, d) => n + d.added.length + d.changed.length, 0);
+const removed = diffs.reduce((n, d) => n + d.removed.length, 0);
+console.log(stale
+  ? `\nverdict: ${stale} of ${asked} slots stale: relabel before a ranked run (README, "The match gold set")`
+  : `\nverdict: fresh: all ${asked} asked slots keep a valid label${removed ? ` (${removed} labelled slots no longer asked can be dropped)` : ""}`);
+if (strict && stale) process.exitCode = 1;

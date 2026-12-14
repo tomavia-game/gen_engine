@@ -44,3 +44,20 @@ describe("interactBubble", () => {
     warn.mockRestore();
   });
 });
+
+describe("interactTarget for vehicles (#90)", () => {
+  // The prompt uses the guide's verb: in a car, on an animal, a bike or a cart (VEHICLE_WORDS).
+  const prompt = (kind: string) => {
+    const spec = structuredClone(OPEN_FIXTURES.open_saltmarrow!);
+    spec.vehicles = [{ ...spec.vehicles![0]!, id: "ride", name: "Bramble", kind: kind as "car" }];
+    const v = { id: 7, kind: "vehicle", ref: "ride", flags: Flag.Interactable } as unknown as EntityView;
+    return interactTarget({ entities: [v] } as unknown as Parameters<typeof interactTarget>[0], spec)?.phrase;
+  };
+  it("says Get in for a car and a boat, Get on for a mount, a bike and a cart", () => {
+    expect(prompt("car")).toBe("Get in the Bramble");
+    expect(prompt("boat")).toBe("Get in the Bramble");
+    expect(prompt("mount")).toBe("Get on the Bramble");
+    expect(prompt("bike")).toBe("Get on the Bramble");
+    expect(prompt("cart")).toBe("Get on the Bramble");
+  });
+});

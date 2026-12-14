@@ -128,6 +128,14 @@ export function parseLimit(raw: string | null): number {
   return n;
 }
 
+/** `before` on GET /api/games: a time in ms; the page holds games first published before it. Absent: the newest. */
+export function parseBefore(raw: string | null): number | undefined {
+  if (raw === null || raw === "") return undefined;
+  const n = Number(raw);
+  if (!Number.isInteger(n) || n < 1 || n > 1e14) throw badRequest("before must be a time in milliseconds.");
+  return n;
+}
+
 /** `prompt` on POST /api/games/:id/revise: the creator's change, cleaned like any creator text, 3 to REVISION_LIMITS.promptChars characters. */
 export function parseRevisionPrompt(value: unknown): string {
   if (value !== undefined && value !== null && typeof value !== "string") throw badRequest("Please describe the change you want.");

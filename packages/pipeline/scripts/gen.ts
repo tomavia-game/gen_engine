@@ -10,7 +10,7 @@
  * --mature stands for the creator ticking the 18+ box: it takes effect only when
  * intake found mature themes, as on the server.
  *
- * Writes intake.json, bundle.json, report.json, debug.json (timings, cost per
+ * Writes intake.json, bundle.json, report.json, visuals.json, debug.json (timings, cost per
  * call, authoring sections) and generated images to the output folder
  * (default packages/pipeline/out/<slug>). Uses OpenAI stand-ins unless
  * ANTHROPIC_API_KEY is set.
@@ -124,6 +124,8 @@ async function main() {
   const total = Date.now() - t0;
   await writeFile(path.join(outDir, "bundle.json"), JSON.stringify(output.bundle, null, 2));
   await writeFile(path.join(outDir, "report.json"), JSON.stringify(output.report, null, 2));
+  // The visual plan's report (states, base art, state images): what the job stores as Job.visuals.
+  if (output.visuals) await writeFile(path.join(outDir, "visuals.json"), JSON.stringify(output.visuals, null, 2));
   // What a server does at publish: the card joins the library, so the next run can use it.
   if (output.reference) {
     const card: ReferenceCard = { ...output.reference, gameId: output.reference.gameId || gameId, version: 1, at: Date.now() };

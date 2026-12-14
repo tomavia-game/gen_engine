@@ -12,6 +12,7 @@
  *   4. the human report (stream G): the one verification just produced, or the previous one when nothing
  *      that decides a fight was changed
  *   5. the job's notes go into the report
+ *   6. the visual plan (stream B): base sprites for wrong-kind picks before the visual check, then its report
  *   6. the reuse note and the game's own reference card (stream F)
  *
  * State slots (stream B) are added inside asset resolution (AssetJob.finish), which both
@@ -26,6 +27,8 @@ import { withEmbedding } from "./reference/embed";
 import { reuseNote } from "./reference/reuse";
 import type { Run } from "./stages/context";
 import { visualCheck, type VisualResult } from "./stages/visual";
+import { actOnPlan, planReport } from "./visuals/act";
+import type { ReadyImages } from "./visuals/stateImages";
 
 export interface FinishInput {
   run: Run;
@@ -43,6 +46,8 @@ export interface FinishInput {
   visual?: boolean;
   /** The asset job of a new game, for what it took from published games (the reuse note). */
   assetJob?: AssetJob;
+  /** Stream B: images the visual plan started early (run.ts, `startStateImages`); absent for a revision. */
+  stateImages?: ReadyImages;
   /** What the reference card is told beyond the bundle (reference/card.ts). */
   card?: Omit<Parameters<typeof buildReferenceCard>[0], "bundle" | "report">;
   /** Called once the bundle is final and before the card is written (run.ts reports "Ready" here). */
@@ -54,6 +59,8 @@ export interface Finished {
   visual?: VisualResult;
   reference?: PipelineOutput["reference"];
   reuse?: PipelineOutput["reuse"];
+  /** Stream B: the visual plan's report on the finished bundle (needs `assetJob`). */
+  visuals?: PipelineOutput["visuals"];
 }
 
 /** Step 3. The controls a finished game carries: the sheet's, or the ones saved on the version being revised. */
@@ -71,6 +78,10 @@ export async function finishGame(i: FinishInput): Promise<Finished> {
   const { run, report } = i;
   const bundle: GameBundle = { spec: i.assets.spec, assets: i.assets.resolved, balance: report.balance ?? {} };
 
+  // The visual plan acts before the visual check: base sprites for central slots whose pick is the wrong kind
+  // of thing, then (only with PIPELINE_STATE_IMAGES=1) images for states that earned one (visuals/act.ts).
+  const planActs = i.assetJob ? await actOnPlan(run, i.assetJob, bundle, i.stateImages) : undefined;
+
   let visual: VisualResult | undefined;
   if (i.visual) {
     visual = await visualCheck(run, bundle);
@@ -79,6 +90,16 @@ export async function finishGame(i: FinishInput): Promise<Finished> {
   // Once, on the final spec (after repair and the visual check, so nothing recompiles them away).
   bundle.spec = finishControls(bundle.spec, i.controls, i.previous);
   Object.assign(bundle, finishHuman(report, i.previous, i.keepHuman));
+
+  // Step 6 (stream B). The visual plan's report, no model call: which states the mechanics reach and how each is
+  // drawn, and how well the base art fits, on the bundle that ships. A reachable state with no visual is an issue
+  // in the report (visual.state_uncovered). A revision recomputes it here; it is never carried over.
+  let visuals: PipelineOutput["visuals"];
+  if (i.assetJob && planActs) {
+    const plan = planReport(run, i.assetJob, bundle, planActs, report.issues);
+    visuals = plan.visuals;
+    report.issues = plan.issues;
+  }
 
   if (visual?.skipped) run.notes.push(`visual check skipped: ${visual.skipped}`);
   for (const n of run.notes) report.issues.push({ code: "pipeline.note", severity: "info", path: "", message: n });
@@ -97,5 +118,5 @@ export async function finishGame(i: FinishInput): Promise<Finished> {
   } catch (err) {
     run.log(`[references] card failed: ${String((err as Error).message).slice(0, 160)}`);
   }
-  return { bundle, ...(visual ? { visual } : {}), ...(reference ? { reference } : {}), ...(reuse ? { reuse } : {}) };
+  return { bundle, ...(visual ? { visual } : {}), ...(reference ? { reference } : {}), ...(reuse ? { reuse } : {}), ...(visuals ? { visuals } : {}) };
 }

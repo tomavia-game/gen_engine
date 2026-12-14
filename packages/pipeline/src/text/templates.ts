@@ -230,6 +230,18 @@ export function dropSmallTalk(spec: Spec): string[] {
   return out;
 }
 
+/**
+ * A stage line that is exactly the engine's own instruction for its objective (stepPhrase). Trimming it
+ * to the stage limit would cut it inside the sentence ("...reaches Lighthouse Point in"), and the final
+ * pass below writes the same template again when a line does not start with a verb, so a second build
+ * would trim what the first wrote: such a line is left whole, which keeps enforcePlainText idempotent.
+ */
+function isOwnTemplate(spec: Spec, path: string, text: string): boolean {
+  const m = path.match(/^quests\[(\d+)\]\.stages\[(\d+)\]\.text$/);
+  const o = m ? spec.quests[Number(m[1])]?.stages[Number(m[2])]?.objective : undefined;
+  return !!o && text === stepPhrase(spec, o);
+}
+
 export interface Enforced {
   rewrites: string[];
 }
@@ -319,7 +331,7 @@ export function enforcePlainText(spec: Spec): Enforced {
       const useful = step ? stepLine(spec, step) : (o?.shop.length ? shopLine(spec, o.id) : "") || (o ? directionLine(spec, o.id) : "");
       if (useful) set(i.path, useful, "filler line replaced with a useful one");
     } else if (i.code === "text.filler_line" && /^text\.intro\[\d+\]$/.test(i.path)) set(i.path, cleanTics(cur), "ellipses removed");
-    else if (i.code === "text.wordy" && !/^text\.goal$|^quests\[\d+\]\.title$/.test(i.path)) {
+    else if (i.code === "text.wordy" && !/^text\.goal$|^quests\[\d+\]\.title$/.test(i.path) && !isOwnTemplate(spec, i.path, cur)) {
       const call = /(begin|then|rewards|do)\[\d+\]\.text$/.test(i.path) && /^call$/.test(actionAt(spec, i.path)?.do ?? "");
       const lim = SMALL_TALK.test(i.path) ? PLAIN_LIMITS.bark : /^open\.story\.endings/.test(i.path) ? PLAIN_LIMITS.ending : call ? PLAIN_LIMITS.call
         : /^dialogues/.test(i.path) ? PLAIN_LIMITS.dialogue : /^text\.intro/.test(i.path) ? PLAIN_LIMITS.intro : /stages\[\d+\]\.text$/.test(i.path) ? PLAIN_LIMITS.stage : PLAIN_LIMITS.feedback;

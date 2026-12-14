@@ -14,7 +14,8 @@ import type { QuestData } from "../../data";
 import type { Entity } from "../../entity";
 import type { Plan, Planner, Spot } from "../../guide/plan";
 import { OBJECTIVE_GUIDES } from "../../guide/registry";
-import { progressOf, sentence } from "../../guide/words";
+import { rideWords } from "../../guide/ride";
+import { capitalize, progressOf, sentence } from "../../guide/words";
 import { openArea } from "../core";
 import { currency, money } from "../crime";
 import { city, jobDef, jobsOf } from "./data";
@@ -50,7 +51,7 @@ function jobStartSpot(p: Planner, job: SideJob): { spot: Spot | null; text: stri
     const name = vehicleName(g, job.vehicle);
     if (jobOffer(g)?.id === job.id) return { spot: null, text: `Start ${job.name}` };
     const spot = best ? { area: g.area.id, x: best.x, y: best.y, entity: best.id, label: `the ${name}` } : null;
-    return { spot, text: `Get in ${article(name)} to start ${job.name}` };
+    return { spot, text: `${capitalize(rideWords(g, job.vehicle).getIn)} ${article(name)} to start ${job.name}` };
   }
   return { spot: null, text: `Start ${job.name}` };
 }
@@ -103,7 +104,7 @@ function describeBuy(p: Planner, o: Objective): Plan | null {
       const jspot = { area: a.id, x: jp.x, y: jp.y, label: jp.name };
       return p.go({ text: sentence(`Earn ${short} more ${cur} with ${job.name} at ${jp.name} ${p.c.where(a.id, jp)}`), reason, spot: jspot });
     }
-    return { text: sentence(`Earn ${short} more ${cur}: get in ${article(vehicleName(g, job.vehicle))} and start ${job.name}`), reason, spot: null };
+    return { text: sentence(`Earn ${short} more ${cur}: ${rideWords(g, job.vehicle).getIn} ${article(vehicleName(g, job.vehicle))} and start ${job.name}`), reason, spot: null };
   }
   return { text: sentence(`Earn ${short} more ${cur} from missions, then buy ${prop.name} ${at}`), reason, spot: null };
 }

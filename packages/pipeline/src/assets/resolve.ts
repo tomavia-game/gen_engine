@@ -17,11 +17,14 @@ import { assetMatchSchema, type AssetMatchOut, type BriefOut } from "../authorin
 import { ASSET_MATCH_SYSTEM } from "../prompts/stages";
 import { clamp, slug } from "../util/text";
 import { timed, type Run } from "../stages/context";
-import { entitySlots, type SlotNeed } from "./slots";
+import { entitySlots, personScale, type SlotNeed } from "./slots";
 import { allNeeds, judgePick, referencedAssets, resolveNeeds, type Candidate, type OfflinePick } from "./offline";
 import { figureOf, fitsFigure, isCastSlot } from "./figure";
 import { fitsKind, kindOf } from "./kind";
+import { resolveStateSlots } from "./states";
 import { ReferenceUse } from "./reference";
+import { spriteQueue } from "./spend";
+import { cardHeroMismatch } from "./cardhero";
 
 export const STYLE_BIBLE =
   "Hand-painted storybook 2D game art: soft gouache and watercolor texture, clean readable silhouette, thin dark warm-brown ink outline of even weight, gentle three-tone shading with light from the upper left, rich slightly muted colors. No text, no watermark, no ground shadow, no scenery.";
@@ -59,6 +62,8 @@ export class AssetJob {
   private manifestLoaded?: Promise<void>;
   private picks = new Map<string, Pick>();
   private generated = new Map<string, { slot: Slot; asset: Asset }>();
+  /** The processed file of each generated sprite, for the visual plan's state images (an edit of the sprite). */
+  private spriteFiles = new Map<string, Uint8Array>();
   private early?: Promise<void>;
   /** The library character the title card was told to draw as the hero (titleHeroFor). */
   private titleHero?: Asset;
@@ -131,7 +136,10 @@ export class AssetJob {
     const need: SlotNeed = { key: "player", kind: "character", text: tags, prefer: ["hero"], world: false, genPriority: 100 };
     const pick = resolveNeeds(this.manifest, [need]).get("player");
     if (!pick?.slot.asset || pick.poor) return undefined;
-    this.titleHero = pick.candidates.find((c) => c.asset.id === pick.slot.asset)?.asset;
+    const hero = pick.candidates.find((c) => c.asset.id === pick.slot.asset)?.asset;
+    // Only a pick of the right kind that names what the hero is (cardhero.ts, #63); else the card follows the look tags alone.
+    if (!hero || cardHeroMismatch(tags, hero)) return undefined;
+    this.titleHero = hero;
     return this.titleHero;
   }
 
@@ -238,6 +246,8 @@ export class AssetJob {
     const hero = this.titleHero;
     const cur = n && this.picks.get(n.key);
     if (!n || !hero || !cur || !fitsFigure(hero, figureOf(n.text))) return "";
+    // Never pin a character that is the wrong kind for the spec's tags, nor vouch for a pick matching judged poor (#63).
+    if (cardHeroMismatch(n.text, hero) || (cur.slot.asset === hero.id && cur.fit === "poor")) return "";
     const holder = needs.find((x) => x.key !== n.key && isCastSlot(x.key) && x.kind === "character" && this.picks.get(x.key)?.slot.asset === hero.id);
     if (holder && !this.handOver(holder, needs, hero.id, n.key)) return "";
     if (cur.slot.asset !== hero.id) {
@@ -245,7 +255,7 @@ export class AssetJob {
       this.picks.set(n.key, { slot: { asset: hero.id, ...(alts.length ? { alts } : {}) }, fit: "ok", candidates: cur.candidates });
       // The hero's portrait follows now: the model pass that would also do it can be skipped when time is short.
       for (const p of needs) if (p.sameAs === n.key) this.picks.set(p.key, { ...this.picks.get(n.key)!, slot: { asset: hero.id } });
-    } else if (cur.fit === "poor") cur.fit = "ok"; // the title card drew it from the hero's look; a wrong kind stays flagged
+    }
     return n.key;
   }
 
@@ -272,10 +282,12 @@ export class AssetJob {
       this.run.notes.push("custom sprites skipped: behind schedule");
       return;
     }
-    const needs = entitySlots(spec)
-      .filter((n) => n.genPriority > 0 && !this.generated.has(n.key))
-      .filter((n) => needsSprite(this.picks.get(n.key)?.fit))
-      .sort((a, b) => b.genPriority - a.genPriority);
+    // Most central first, poor or the wrong kind of thing (spend.ts, issue #61). A pick this resolver flagged
+    // `wrong_kind` (#56) counts at least as poor there, so it is never dropped from the queue.
+    const needs = spriteQueue(spec, entitySlots(spec).filter((n) => !this.generated.has(n.key)), (k) => {
+      const p = this.picks.get(k);
+      return p && { asset: p.slot.asset, fit: p.fit === "wrong_kind" ? "poor" : p.fit };
+    }, this.manifest);
     const batch: SlotNeed[] = [];
     for (const n of needs) {
       if (!this.canGenerate()) break;
@@ -300,6 +312,7 @@ export class AssetJob {
       const url = await this.run.host.putAsset(this.run.gameId, `${slug(n.key)}.${ext}`, processed.file, ext === "png" ? "image/png" : "image/webp");
       const asset = { ...processed.asset, id, file: url };
       this.generated.set(n.key, { slot: { asset: id, url }, asset });
+      this.spriteFiles.set(n.key, processed.file);
     } catch (err) {
       this.run.log(`[sprite ${n.key}] failed: ${String((err as Error).message).slice(0, 200)}`);
     }
@@ -327,14 +340,69 @@ export class AssetJob {
       const p = this.picks.get(n.key);
       if (p?.slot.asset) slots[n.key] = p.slot;
     }
+    this.followBoss(needs, slots);
     const tc = this.generated.get("titlecard");
     if (tc && titleUrl) {
       slots.titlecard = tc.slot;
       extra.push(tc.asset);
     }
+    // State visuals (stream B): fx:* and the directional class wrecks, offline, after every other slot.
+    resolveStateSlots(spec, this.manifest, slots);
     const resolved: ResolvedAssets = { base: this.run.host.cdnBase, slots, assets: referencedAssets(this.manifest, slots, extra) };
     if (worldError) this.run.notes.push(`world slots unavailable: buildWorld failed (${worldError})`);
     return { resolved, spec: applyToSpec(spec, resolved), ...(worldError ? { worldError } : {}) };
+  }
+
+  /**
+   * A named character who is also a boss shows the boss's final asset, generated or not, at person scale, and
+   * its portrait follows (issue #62; slots.ts `followBoss`). Slots a revision kept (`keep`) stay as they were.
+   */
+  private followBoss(needs: SlotNeed[], slots: ResolvedAssets["slots"]): void {
+    const kept = (k: string) => (p => !!p && p.fit === "good" && !p.candidates.length)(this.picks.get(k));
+    for (const n of needs) {
+      const src = n.sameAs?.startsWith("boss:") ? slots[n.sameAs] : undefined;
+      if (!src?.asset || kept(n.key)) continue;
+      const tiles = (this.generated.get(n.sameAs!)?.asset ?? this.manifest.assets.find((a) => a.id === src.asset))?.tiles ?? 1;
+      const look = { asset: src.asset, ...(src.url ? { url: src.url } : {}), ...(src.hue ? { hue: src.hue } : {}) };
+      const scale = personScale(tiles);
+      slots[n.key] = { ...look, ...(scale !== 1 ? { scale } : {}) };
+      for (const p of needs) if (p.sameAs === n.key && !kept(p.key)) slots[p.key] = look;
+    }
+  }
+
+  /*
+   * The visual plan's view of this job (packages/pipeline/src/visuals/act.ts): what each slot's pick was
+   * judged, which sprites were made, and a way to make more within the same caps. Read-only on the
+   * matching and generation above.
+   */
+
+  /** Each slot's fit as matching left it, the generated sprites and their files. */
+  planView(): { fits: ReadonlyMap<string, Exclude<PickFit, "wrong_kind">>; generated: ReadonlyMap<string, { slot: Slot; asset: Asset }>; files: ReadonlyMap<string, Uint8Array>; manifest: AssetManifest; canGenerate: boolean; slots: ReadonlyMap<string, Slot> } {
+    return { fits: new Map([...this.picks].map(([k, p]) => [k, p.fit === "wrong_kind" ? "poor" : p.fit])), generated: this.generated, files: this.spriteFiles, manifest: this.manifest, canGenerate: this.canGenerate(), slots: new Map([...this.picks].map(([k, p]) => [k, p.slot])) };
+  }
+
+  /** The early pass (matching and sprites from the preview spec), for work that follows its sprites. */
+  earlyPass(): Promise<void> {
+    return this.early ?? Promise.resolve();
+  }
+
+  /** Take one image from the game's allowance (count cap, spend cap, image switch); false when none is left. */
+  takeImage(): boolean {
+    if (!this.canGenerate()) return false;
+    this.imagesUsed++;
+    return true;
+  }
+
+  /** Make a custom sprite for each need (images already taken with `takeImage`), as the early pass does; returns the ones made. */
+  async generateNow(spec: GameSpec, needs: SlotNeed[]): Promise<Map<string, { slot: Slot; asset: Asset; file: Uint8Array }>> {
+    await Promise.all(needs.map((n) => this.generateOne(n, spec)));
+    const out = new Map<string, { slot: Slot; asset: Asset; file: Uint8Array }>();
+    for (const n of needs) {
+      const g = this.generated.get(n.key);
+      const f = this.spriteFiles.get(n.key);
+      if (g && f) out.set(n.key, { ...g, file: f });
+    }
+    return out;
   }
 
   /** Visual-check fix: use the next alternate for a slot. */

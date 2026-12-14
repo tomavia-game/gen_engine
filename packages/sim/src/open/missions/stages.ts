@@ -27,6 +27,7 @@ import { checkFails, deathFails, missionVehicle } from "./fails";
 import { initCounters, respawnedSince, tickObjective } from "./objectives";
 import { beginOf, destroyObjects, destination, landmarkPoint, tagged } from "./places";
 import { beginRace } from "./race";
+import { markSince } from "./acts";
 import { markWatched } from "./alarm";
 import { pathLength, roadDistance } from "./roads";
 
@@ -58,6 +59,7 @@ export function beginRecord(g: Game, q: QuestData, retry = false): StageData | u
   m.stages[q.id] = s;
   if (questDef(g, q.id)?.mission && !m.active) m.active = q.id;
   initCounters(g, s, st.objective);
+  markSince(g, s);
   if (retry) s.c.retry = 1;
   runBegin(g, s, st);
   return s;
