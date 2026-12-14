@@ -11,6 +11,13 @@
  * Stops for the rest of the session after three failures in a row (a network error or a
  * status that is not 2xx), and at once on 404 or 410 (no such route) or 429 (the server
  * asked us to slow down). Nothing here is awaited by the caller.
+ *
+ * An older server: the site and the API deploy separately, and the API's schema is strict, so a
+ * server one release behind answers 400 to a batch that carries a field it does not know yet
+ * (docs/TELEMETRY.md, "Release order"). A 400 to a batch that has such a field is therefore not
+ * counted as a failure: the same batch is sent once more without the newer optional fields, and
+ * if that is accepted every later batch of the session (beacons too) goes without them. One extra
+ * request, once per session, only against an older server; nothing is asked of the server first.
  */
 import { TELEMETRY_LIMITS, type TelemetryBatch } from "@gen/spec";
 
@@ -30,6 +37,22 @@ export interface Transport {
 
 export const MAX_FAILURES = 3;
 
+/**
+ * The batch without the optional fields added to the contract after its first release (today:
+ * `read` on `stage_done`), or null when it carries none. Every such field must be optional in
+ * `@gen/spec`, and a new one is added here in the release that adds it there.
+ */
+export function withoutNewerFields(batch: TelemetryBatch): TelemetryBatch | null {
+  let changed = false;
+  const ev = batch.ev.map((e) => {
+    if (e.e !== "stage_done" || e.read === undefined) return e;
+    changed = true;
+    const { read: _read, ...rest } = e;
+    return rest;
+  });
+  return changed ? { ...batch, ev } : null;
+}
+
 function browserEnv(): TransportEnv {
   const g = globalThis as { fetch?: FetchLike; navigator?: TransportEnv["navigator"] };
   return { fetch: typeof g.fetch === "function" ? g.fetch.bind(globalThis) : null, navigator: g.navigator ?? null };
@@ -38,6 +61,8 @@ function browserEnv(): TransportEnv {
 export function createTransport(env: TransportEnv = browserEnv()): Transport {
   let failures = 0;
   let stopped = false;
+  /** The server refused a newer field and took the batch without it: send the older form from now on. */
+  let older = false;
 
   const fail = () => {
     if (++failures >= MAX_FAILURES) stopped = true;
@@ -48,12 +73,19 @@ export function createTransport(env: TransportEnv = browserEnv()): Transport {
     else fail();
   };
 
-  const post = (endpoint: string, body: string) => {
+  const post = (endpoint: string, body: string, olderForm: TelemetryBatch | null) => {
     const f = env.fetch;
     if (!f) return fail();
+    const request = (text: string) => f(endpoint, { method: "POST", body: text, keepalive: true, headers: { "content-type": "application/json" }, credentials: "omit" });
     try {
-      f(endpoint, { method: "POST", body, keepalive: true, headers: { "content-type": "application/json" }, credentials: "omit" })
-        .then((r) => answered(r.status, r.ok), fail);
+      request(body).then((r) => {
+        if (r.status !== 400 || !olderForm || stopped) return answered(r.status, r.ok);
+        // Refused with a newer field in it: once more without, and remember what the server takes.
+        return request(JSON.stringify(olderForm)).then((again) => {
+          if (again.ok) older = true;
+          answered(again.status, again.ok);
+        });
+      }).catch(fail);
     } catch {
       fail();
     }
@@ -66,7 +98,13 @@ export function createTransport(env: TransportEnv = browserEnv()): Transport {
     send(endpoint, batch, hiding) {
       if (stopped) return;
       let body: string;
+      let olderForm: TelemetryBatch | null = null;
       try {
+        olderForm = withoutNewerFields(batch);
+        if (older && olderForm) {
+          batch = olderForm;
+          olderForm = null;
+        }
         body = JSON.stringify(batch);
       } catch {
         return;
@@ -84,7 +122,7 @@ export function createTransport(env: TransportEnv = browserEnv()): Transport {
         // The browser refused to queue it (too much in flight): try keepalive fetch, which also outlives the page.
         if (queued) return;
       }
-      post(endpoint, body);
+      post(endpoint, body, olderForm);
     },
   };
 }
