@@ -21,7 +21,7 @@ import {
   HUMAN, HUMAN_BUDGET_MS, HUMAN_FIGHT_SECONDS, HUMAN_PASS, HUMAN_SEEDS, PROFILE_FOR, type BuiltWorld, type Difficulty, type GameSpec, type HumanBossResult, type HumanPass,
   type HumanProfile, type HumanRegionResult, type HumanReport, type HumanVerdict, type Injection, type Issue,
 } from "@gen/spec";
-import { hasErrors, type VerifyStage } from "../../pipeline";
+import type { VerifyStage } from "../../pipeline";
 import { playFrom } from "../balance";
 import type { PlanHints } from "../brain";
 import { playthrough, shopIssues } from "../playtest";
@@ -31,6 +31,8 @@ import { humanOn } from "./on";
 import { TEMPER, humanFight, type HumanFight } from "./fight";
 import { Human } from "./human";
 
+// (Not imported from ../../pipeline: a value import from there would make this file part of an import cycle.)
+const hasErrors = (issues: readonly Issue[]) => issues.some((i) => i.severity === "error" && !i.fixed);
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const r1 = (v: number) => Math.round(v * 10) / 10;
 const r2 = (v: number) => Math.round(v * 100) / 100;
