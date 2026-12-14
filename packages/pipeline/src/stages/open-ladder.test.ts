@@ -330,6 +330,41 @@ describe("static stage stripping", () => {
   });
 });
 
+describe("static stripping keeps the tool ladder (issue #34)", () => {
+  const unwinnable = (message: string): Issue => ({ code: "win.unreachable", severity: "error", path: "win", message });
+  const rockTiers = (s: GameSpec) => Object.fromEntries((s.blocks ?? []).filter((b) => b.kind === "rock" || b.kind === "ore").map((b) => [b.id, b.tier]));
+
+  it("an unreachable win the tool ladder does not cause leaves every tier alone (the ice-shelf case)", () => {
+    // The ice-shelf finale carried a win action before its boss stage: unreachable, and nothing to do with tools.
+    // The old rung hand-mined every natural block of the game (and the win stayed unreachable).
+    const s = parseSpec(OPEN_FIXTURES.open_sundered_vale!);
+    const before = rockTiers(s);
+    const changes = stripStatic(s, report([], [unwinnable("stage 5 of q6_finale (defeat hollow_king) is never completed ← its target is reachable, but not while this stage is active")]));
+    expect(changes).toEqual([]);
+    expect(rockTiers(s)).toEqual(before);
+  });
+
+  it("a ladder that does not meet is mended one tier at a time before anything is mined by hand", () => {
+    // The tier 2 pick made from iron, which grows only past the tier 2 seal and needs tier 2 to mine.
+    const s = parseSpec(OPEN_FIXTURES.open_sundered_vale!);
+    s.recipes!.find((r) => r.item === "stone_pick")!.inputs = [{ item: "iron_ingot", n: 2 }, { item: "plank", n: 2 }];
+    const changes = stripStatic(s, report([], [unwinnable("stage 3 of q3_stone (craft stone_pick) is never completed")]));
+    expect(changes).toEqual([
+      "block iron_rock also grows in stonebarrow: the Stone Pick needs its iron_ore, which grew only past the seal it opens (win.unreachable)",
+      "block iron_rock is mined one tier lower (tier 2 -> 1): win.unreachable",
+    ]);
+    // Every other tier stays: stone and coal at 1, sunstone at 3; the old rung set all four to 0.
+    expect(rockTiers(s)).toEqual({ stone_rock: 1, coal_rock: 1, iron_rock: 1, sunstone_rock: 3 });
+  });
+
+  it("a block the message names goes down one tier, not to hand", () => {
+    const s = parseSpec(OPEN_FIXTURES.open_sundered_vale!);
+    const changes = stripStatic(s, report([], [unwinnable("recipe r_sunkey needs 3 × sunstone ← block sunstone_rock needs a pick of tier 3 (circular)")]));
+    expect(changes).toEqual(["block sunstone_rock is mined one tier lower (tier 3 -> 2): win.unreachable"]);
+    expect(rockTiers(s).sunstone_rock).toBe(2);
+  });
+});
+
 describe("a changed mission's text follows its stages", () => {
   it("a stealth stage softened by the ladder no longer says to stay unseen, in its line or the description (#21)", () => {
     const s = city();

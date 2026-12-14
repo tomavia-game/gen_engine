@@ -148,8 +148,10 @@ describe("terrain by kind", () => {
     const g = vehicleGame(cityVehicleSpec());
     // The street west of the lake runs north to south at x = 162.
     const v = rideAt(g, "test_hover", 162, LAKE.y + 12, 0);
-    hold(g, 2.5, 1, 0);
-    expect(g.grid.atf(v.x, v.y)).toBe(Tile.Water);
+    // On the water at some point on the way (not at a fixed time: how fast it gets there is the handling's business).
+    let wet = false;
+    hold(g, 2.5, 1, 0, 0, () => (wet ||= g.grid.atf(v.x, v.y) === Tile.Water));
+    expect(wet).toBe(true);
     hold(g, 3, 1, 0);
     expect(v.x).toBeGreaterThan(LAKE.x + LAKE.w);
   });

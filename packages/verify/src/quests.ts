@@ -158,7 +158,8 @@ export function checkQuests(ctx: Ctx): void {
         }
         if (o.type === "deliver" && o.to && ix.objects.has(o.to) && !ix.npcs.has(o.to)) {
           const t = ix.objects.get(o.to)!;
-          if (t.type !== "altar" && !ACTIVATABLE.has(t.type)) {
+          // Only people and altars take items in the sim (tryDeliver); a door or a switch never finishes the stage.
+          if (t.type !== "altar") {
             ctx.add("quest.activate_invalid", `${path}.to`, `Quest ${q.id} delivers to ${o.to}, a ${t.type}, which cannot receive items.`, `Deliver to an NPC or an altar.`, sev(q.main));
           }
         }

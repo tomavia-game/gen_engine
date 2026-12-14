@@ -34,7 +34,8 @@ import {
  * fixture output, simulated progress.
  *
  * Test hooks (in the prompt): "refuse" makes intake refuse, "explode" makes
- * the pipeline (and the plan) throw, and a few obvious words (gun, police, crime,
+ * the pipeline (and the plan) throw, "unplayable" makes the build fail as the ladder's verdict
+ * with a detail (the record the server keeps, jobs/record.ts), and a few obvious words (gun, police, crime,
  * drugs, gore, swearing) are reported as mature themes. In a design-sheet note or a
  * plan change request, "refuse" makes checkNotes refuse it; a change request with
  * "veto" passes the check and is refused by runPlan, which keeps the earlier plan. A started job with a confirmed
@@ -230,7 +231,7 @@ export const fakeRunPlan: RunPlan = async (input, host) => {
   const step = Number(host.env.FAKE_PIPELINE_STEP_MS ?? 400);
   const changes = input.planChanges ?? [];
   const last = changes[changes.length - 1];
-  await host.progress({ stage: "brief", status: "running", pct: 8, note: changes.length ? "Changing the plan" : "Writing the plan" });
+  await host.progress({ stage: "brief", status: "running", pct: 8, note: changes.length ? "Revising the plan with your change" : "Writing the plan" });
   await sleep(step);
   if (/\bexplode\b/i.test(input.prompt)) throw new Error("fake plan exploded on purpose");
   if (last && /\bveto\b/i.test(last)) {
@@ -255,6 +256,19 @@ export const fakeRunPipeline: RunPipeline = async (input, host) => {
   if (/\bexplode\b/i.test(input.prompt)) {
     await host.progress({ stage: "brief", status: "running", pct: 5 });
     throw new Error("fake pipeline exploded on purpose");
+  }
+  if (/\bunplayable\b/i.test(input.prompt)) {
+    // As the real ladder's verdict (stages/repair.ts): a PipelineError whose detail carries the run's record.
+    await host.progress({ stage: "verify", status: "running", pct: 80, note: "Playing the game" });
+    throw Object.assign(new Error("We couldn't make that game playable this time."), {
+      name: "PipelineError",
+      detail: {
+        notes: ["simplified to make it playable: side quests cut"],
+        issues: ["playtest.softlock regions[1]: the bot could not reach the exit"],
+        ladder: { path: "failed", steps: ["trim", "open"], runs: ["first: playtest.softlock"] },
+        sections: { brief: { title: spec.meta.title } },
+      },
+    });
   }
 
   let usd = 0;
@@ -295,7 +309,9 @@ export const fakeRunPipeline: RunPipeline = async (input, host) => {
   const report: VerifyReport = { ok: true, issues, playtests: [], balance: {}, checklist: [], ms: 1, human };
   const reference = fakeCard(spec, !!spec.meta.mature);
   const reuse = fakeReuse(reference, (await host.loadReferences?.()) ?? []);
-  const out: PipelineOutput = { bundle, report, cost: cost(usd), thumbUrl, reference, ...(reuse ? { reuse } : {}) };
+  // A small build record, as the real pipeline's (run.ts buildRecordOf): what the server keeps for operators.
+  const record = { notes: ["fake pipeline: fixture game"], report, repair: { rounds: 0 }, sections: { brief: { title: spec.meta.title } } };
+  const out: PipelineOutput = { bundle, report, cost: cost(usd), thumbUrl, reference, ...(reuse ? { reuse } : {}), record };
   return out;
 };
 

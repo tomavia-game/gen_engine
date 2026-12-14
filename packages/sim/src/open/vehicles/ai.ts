@@ -34,7 +34,7 @@ import { endTell, startTell, tellReady } from "../../ai/helpers";
 import { onScreen } from "../core";
 import { MASK } from "../../world/grid";
 import { boxBlocked, steer, integrate, NO_DRIVE, type DriveInput } from "./drive";
-import { forwardSpeed, statsOf } from "./entity";
+import { damageTop, forwardSpeed, statsOf } from "./entity";
 import { horn } from "./events";
 import {
   edgeDir, lanePoint, laneOffset, nearestEdge, nearestNode, otherEnd, roadNet, routePoints, type EdgeKind, type NetEdge, type RoadNet,
@@ -141,7 +141,7 @@ export function updateAiVehicle(g: Game, v: Entity): void {
   if (v.armedT > 0) v.armedT -= g.dt;
   // A parked vehicle at rest stays put: steering with no input and moving by zero change
   // nothing, so skip them (most live vehicles in a city are parked).
-  if (v.ai.drv !== "ai" && (v.ai.wreckT ?? -1) < 0 && v.vx === 0 && v.vy === 0 && !v.ai.spd) {
+  if (v.ai.drv !== "ai" && (v.ai.wreckT ?? -1) < 0 && v.vx === 0 && v.vy === 0 && !v.ai.spd && !v.ai.spin) {
     v.hits = 0;
     v.anim = "idle";
     return;
@@ -166,7 +166,8 @@ export function updateAiVehicle(g: Game, v: Entity): void {
         inp = NO_DRIVE;
     }
     inp = unstick(g, v, inp);
-  } else if (v.ai.wreckT >= 0) topMul = 0.6;
+  } else if (v.ai.wreckT >= 0) topMul = VEHICLE.burningTop;
+  if (topMul === 1) topMul = damageTop(v);
   steer(g, v, inp, topMul);
   const impact = integrate(g, v);
   if (impact > 0) onImpact(g, v, null, impact);
@@ -478,7 +479,11 @@ function turnInput(g: Game, v: Entity, c: Extract<Orders, { m: "traffic" }>): Dr
     if ((ob && ob.d < 0.6) || c.tpt > 2.2) (c.tph = -1), (c.tpt = 0);
   } else {
     const ob = obstacleAhead(g, v, 1.2, true);
-    if ((ob && ob.d < 0.6) || c.tpt > 1.6) (c.tph = 1), (c.tpt = 0);
+    // Backing off the far edge of the road onto the pavement also ends the reverse (a car that pulls
+    // away harder after the stop reaches that edge sooner than the time limit).
+    const ep = c.tpt > 0.3 ? nearestEdge(net, v.x, v.y, 8) : null;
+    const off = !!ep && ep.d > ep.edge.w / 2 + 0.8;
+    if ((ob && ob.d < 0.6) || c.tpt > 1.6 || off) (c.tph = 1), (c.tpt = 0);
   }
   if (c.tph === 1) {
     const a = v.dir + s * 1.4;

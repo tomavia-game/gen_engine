@@ -40,7 +40,7 @@ export interface PipelineImpl {
  * (same spec and assets unless verification's code fixes changed the spec; new balance and
  * human report). Not ok: nothing may be published.
  */
-export type Reverify = (bundle: GameBundle, env: Record<string, string | undefined>) => Promise<{ ok: boolean; bundle?: GameBundle; notes: string[] }>;
+export type Reverify = (bundle: GameBundle, env: Record<string, string | undefined>) => Promise<{ ok: boolean; bundle?: GameBundle; notes: string[]; /** Not ok: the blocking verification issue codes, most frequent first. */ codes?: string[] }>;
 
 export type BuildReference = (bundle: GameBundle, env: Record<string, string | undefined>) => Promise<ReferenceCard>;
 

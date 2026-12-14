@@ -114,11 +114,22 @@ describe.skipIf(!haveAggregator)("stream H's aggregator output, read by the huma
     quests: [{ id: "q_go", main: true, stages: [{ k: "reach", medianS: 60 }, { k: "reach", medianS: 90 }] }],
     boss: { ref: "boss_one", winP: 0.3, medianWinS: 70, patience: 6 },
   });
-  // Built inside the tests: a skipped describe still runs its body.
+  // Built inside the tests: a skipped describe still runs its body. Each session is a different person's
+  // (`newSender` on its first batch, as the route stores it): the aggregator uses a game only from
+  // TELEMETRY_LIMITS.minPeopleForConfidence people, so sessions with no person behind them calibrate nothing.
   const accs = () => [1, 2, 3, 4].map((n) => {
     const a = tel!.newGameAcc(game(n).id);
-    for (const b of testing!.synthSessions(game(n), 40, 500 + n)) tel!.foldBatch(a, b);
+    for (const b of testing!.synthSessions(game(n), 40, 500 + n)) tel!.foldBatch(a, b, { newSender: b.seq === 0 });
     return a;
+  });
+
+  it("sessions with no person counted behind them calibrate nothing (the people floor)", () => {
+    const unowned = [1, 2, 3, 4].map((n) => {
+      const a = tel!.newGameAcc(game(n).id);
+      for (const b of testing!.synthSessions(game(n), 40, 500 + n)) tel!.foldBatch(a, b);
+      return a;
+    });
+    expect(fromTelemetry(tel!.buildCalibration(unowned, {}, NOW), "standard")).toBeUndefined();
   });
 
   it("moves the average profile the right way: slower to learn a boss people win late", () => {

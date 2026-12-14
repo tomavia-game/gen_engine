@@ -15,6 +15,7 @@ import { COUNTER_TTL_SECONDS, ID_RE, dayKey, hashToken, newEditToken, newId, tok
 import { takeRevisionLock } from "./revise/lock";
 import { confirmMature, matureFromIntake } from "./mature";
 import { effectiveModel, jobEnv } from "./models";
+import { createTelemetryRoute } from "./telemetry";
 import { parseAnswers, parseFlag, parseLimit, parseMature, parseModel, parsePrompt, parseRevisionPrompt, parseShots, parseText, parseControls, parseStartControls } from "./validate";
 import { saveGameControls } from "./controls/save";
 
@@ -67,6 +68,7 @@ function checkId(id: string): string {
 
 export function createApiHandler(deps: ServerDeps): ApiHandler {
   const { config, storage, pipeline, launcher } = deps;
+  const postTelemetry = createTelemetryRoute(deps);
 
   async function loadJob(id: string): Promise<StoredJob> {
     const job = await storage.getJob(checkId(id));
@@ -425,13 +427,15 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
     if (resource === "health" && parts.length === 2) {
       allow("GET");
       // `accessCode: true` tells the web app to ask for the code before a game is made;
-      // `models` lists the choices beside the default that this server can run.
+      // `models` lists the choices beside the default that this server can run;
+      // `telemetry: true` tells the player to record play and show the notice.
       const health: ApiHealth = {
         ok: true,
         storage: storage.kind,
         pipeline: pipeline.name,
         ...(config.createAccessCode ? { accessCode: true } : {}),
         ...(config.models.length ? { models: [...config.models] } : {}),
+        ...(config.telemetry ? { telemetry: true } : {}),
       };
       return json(200, health);
     }
@@ -452,6 +456,7 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
       "games/:id": ["GET", () => getGame(id, request, url)],
       "games/:id/revise": ["POST", () => reviseGame(id, request, url, ctx)],
       "games/:id/publish": ["POST", () => publishGame(id, request, url)],
+      "telemetry/": ["POST", () => postTelemetry(request, ctx)],
       "games/:id/controls": ["POST", () => saveControls(id, request, url)],
     };
     if (parts.length > 5) throw notFound();

@@ -17,7 +17,8 @@ name: ops-request
 # them all into the gallery and needs "publishDraftsCount": the number the dry run printed, and a list of game ids publishes only those
 # (packages/server/scripts/publish-drafts.ts; docs/OPERATIONS.md, "Old drafts").
 #
-# "republish" (optional): a list of game ids to verify again on the current build and, when
+# "republish" (optional): a list of game ids (or "all" for a check of every published game,
+# which never publishes) to verify again on the current build and, when
 # proved, publish as their next version; "republishApply": true does it, otherwise it is a
 # dry run (packages/server/scripts/republish.ts; docs/OPERATIONS.md, "Republishing a game").
 on:
@@ -123,6 +124,7 @@ jobs:
         run: |
           set -euo pipefail
           if ! [[ "$IDS" =~ ^[a-z0-9,]+$ ]]; then echo "::error title=Bad game ids::$IDS"; exit 1; fi
+          if [[ "$IDS" == "all" && "$APPLY" == "true" ]]; then echo "::error title=Republish::all is a check only"; exit 1; fi
           export STORAGE=aws PIPELINE=real AWS_REGION="$(jq -r .region infra/outputs.json)" TABLE_NAME="$(jq -r .table infra/outputs.json)" BUCKET_NAME="$(jq -r .bucket infra/outputs.json)" CDN_BASE="$(jq -r .cdnBase infra/outputs.json)"
           ARGS=("$IDS")
           if [[ "$APPLY" == "true" ]]; then ARGS+=(--apply); fi

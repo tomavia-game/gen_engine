@@ -27,16 +27,19 @@ import type { OpenSections } from "../authoring/open";
 import { openContext, registerOpen, type OpenCtx } from "./open/context";
 import { buildBlocks, buildFactions, buildPeds, buildRecipes, buildVehicles, openItemFields } from "./open/tables";
 import { districtFor, ensureHome, openBlock, openLayout, placeFor } from "./open/world";
-import { closeMissions, missionMeta, missionQuests, openOrphanGates, openStageText, settleChoices, settleMissionItems, settleRecipeInputs, settleStages, stageExtras } from "./open/missions";
+import { closeMissions, finaleOnlyWins, missionMeta, missionQuests, openOrphanGates, openStageText, settleChoices, settleMissionItems, settleRecipeInputs, settleStages, stageExtras } from "./open/missions";
 import { carryShopHeals, closeSandbox, closeSurvival, tierPrice } from "./open/closure";
 import { settleAmmo } from "./open/ammo";
 import { fixSeals, raiseSupply, sealFinale, sealPromised } from "./open/seals";
+import { alignToolLadder } from "./open/tiers";
 import { buildBarks, buildStory, registerEndings } from "./open/story";
 import { arr, bool, clamp, clip, hash, int, num, slug, str, tier, titleCase, uniq, uniqueSlug } from "../util/text";
 import { defaultLook, defaultPhases, paletteFor } from "./defaults";
 import { fitSurviveStages } from "./waves";
 import { newTables, normActions, normConds, normGate, normObjective, normTrigger, resolveRef, type Ctx } from "./logic";
 import { pruneDangling } from "./prune";
+import { dropSpentAdvances } from "./spent";
+import { decideChoices } from "./deciding";
 import { elementUse } from "./elements";
 import { animalGives, buildFlesh } from "./open/flesh/build";
 import { settleFlesh } from "./open/flesh/settle";
@@ -750,6 +753,9 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     settleMissionItems({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks }, home, fix, animalGives(c, ctx, items, true));
     settleChoices({ quests, npcs, dialogues } as Parameters<typeof settleChoices>[0], fix);
     settleStages({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks, factions, vehicles, dialogues, open } as Parameters<typeof settleStages>[0], fix);
+    // The survival tool ladder meets rung by rung once the seals are final: each needed tool can be made from what
+    // the tier below mines in the districts open by then (issue #34; the closure only broke the first rung).
+    if (blocks.length) for (const m of alignToolLadder({ items, npcs, quests, player, start, regions, blocks, recipes, rules, objects })) fix(m);
     // Gates nothing opens: the opener goes to the mission before the first one that needs the way, or the gate goes.
     openOrphanGates({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks, dialogues, rules } as Parameters<typeof openOrphanGates>[0], fix);
     // The place the story ends in is shut until the story opens it; a key opens something or is a plain item.
@@ -833,6 +839,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
       fix(`main quest ${mainQuest.id} never asked for the final boss ${finalBoss}; added a stage`);
     }
   }
+  // After the boss stage: a win action before the finale's last stage would skip it.
+  if (openFinale) finaleOnlyWins(quests, fix);
 
   // Quests must be startable: auto, chained, or started by an action somewhere.
   const started = new Set<string>();
@@ -1049,6 +1057,10 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   // One ammo item per gun, and every gun the player can hold can be loaded (open/ammo.ts).
   if (ow) settleAmmo(spec as unknown as GameSpec, fix);
   pruneDangling(spec as unknown as GameSpec, fix);
+  // A conversation's advance_quest on the stage that talking to that person already passes (#35).
+  dropSpentAdvances(spec as unknown as GameSpec, fix);
+  // Regional games: a final choice whose options were meant to matter but all win gets a lose on its wrong options (#36).
+  if (!ow) decideChoices(spec as unknown as GameSpec, fix);
   if (ow) raiseSupply(spec as unknown as GameSpec, fix);
   return { spec: parseSpec(spec), repairs: ctx.repairs };
 }

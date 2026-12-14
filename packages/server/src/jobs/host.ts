@@ -1,4 +1,4 @@
-import type { GameBundle, JobCost, PipelineHost, ProgressUpdate, Shot, StageId } from "@gen/spec";
+import type { GameBundle, JobCost, PipelineHost, ProgressUpdate, ReferenceCard, Shot, StageId } from "@gen/spec";
 import type { ServerDeps } from "../deps";
 import { recordSpend } from "../guards";
 import { jobEnv } from "../models";
@@ -6,6 +6,7 @@ import { assetKey, draftKeys } from "../keys";
 import { IMMUTABLE, type StoredJob } from "../storage/types";
 import { sleep } from "../util";
 import { loadReferenceCards } from "../references";
+import { readPlayData } from "../playData";
 
 export const ZERO_COST: JobCost = { usd: 0, tokensIn: 0, tokensOut: 0, images: 0 };
 
@@ -68,14 +69,25 @@ export class JobHost implements PipelineHost {
     return this.deps.storage.loadLibrary();
   }
 
-  /** The reference cards of published games; a storage failure gives a run without references. */
-  async loadReferences() {
-    try {
-      return await loadReferenceCards(this.deps, this.env);
-    } catch (err) {
+  private references?: Promise<ReferenceCard[]>;
+
+  /**
+   * The reference cards of published games, loaded once per job (the names list and the reference
+   * check both ask); a storage failure gives a run without references.
+   */
+  loadReferences(): Promise<ReferenceCard[]> {
+    return (this.references ??= loadReferenceCards(this.deps, this.env).catch((err) => {
       console.error(`[gen/server] job ${this.job.id}: reference cards failed to load`, err);
       return [];
-    }
+    }));
+  }
+
+  /**
+   * The live play data (playData.ts): the export's private copy, at most ten minutes stale;
+   * null on any failure. Whether the pipeline uses it is its own switch (PIPELINE_TELEMETRY=0).
+   */
+  playData() {
+    return readPlayData(this.deps.storage);
   }
 
   async putAsset(gameId: string, name: string, bytes: Uint8Array, contentType: string): Promise<string> {

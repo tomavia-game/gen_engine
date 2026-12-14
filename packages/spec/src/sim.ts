@@ -163,6 +163,8 @@ export const Flag = {
   Sneaking: 1 << 21,
   /** X1: on a rooftop or ledge above the street (EntityView.level says which). */
   Raised: 1 << 22,
+  /** Vehicle: a burnt wreck left by the blast (destruction.ts): solid, never entered or driven again. */
+  Wrecked: 1 << 23,
 } as const;
 
 /**
@@ -797,7 +799,8 @@ export type SimEvent =
   | { t: "attack"; id: number; weapon: string; kind: string; x: number; y: number; dir: number; combo: number }
   | { t: "shoot"; id: number; variant: string; x: number; y: number; dir: number }
   | { t: "tell"; id: number; pattern: string; x: number; y: number }
-  | { t: "explosion"; x: number; y: number; r: number; element: string }
+  /** `source`: the entity that blew up (a vehicle), when there is one. `chain`: another blast set it off. */
+  | { t: "explosion"; x: number; y: number; r: number; element: string; source?: number; chain?: boolean }
   | { t: "pickup"; item: string; n: number; x: number; y: number }
   | { t: "object"; id: number; ref: string; type: string; state: "open" | "close" | "on" | "off" | "break" | "use"; x: number; y: number }
   | { t: "checkpoint"; x: number; y: number }
@@ -828,7 +831,10 @@ export type SimEvent =
   /** S2 */
   | { t: "vehicle"; id: number; ref: string; state: "enter" | "exit" | "wreck" | "horn" | "siren_on" | "siren_off" | "skid"; x: number; y: number }
   /** S2: a vehicle hit something; speed in tiles per second at impact. */
-  | { t: "crash"; id: number; x: number; y: number; speed: number }
+  /** `other`: the entity hit (0 or absent for a wall). `nx, ny`: unit direction from the vehicle toward what it hit. `dmg`: hit points lost. */
+  | { t: "crash"; id: number; x: number; y: number; speed: number; other?: number; nx?: number; ny?: number; dmg?: number }
+  /** A vehicle entered a new damage stage (destruction.ts): dented, smoking, burning, wreck, or gone. */
+  | ({ t: "destruct" } & import("./destruction").DestructEvent)
   /** S3 */
   | { t: "wanted"; level: number; from: number }
   /** S3: a crime the law saw. */

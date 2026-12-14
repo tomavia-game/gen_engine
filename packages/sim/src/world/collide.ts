@@ -181,6 +181,31 @@ export function slideCorner(g: Grid, e: Entity, axis: "x" | "y", dir: number, cc
   return false;
 }
 
+/**
+ * Side view: a body pressed into a wall (direction `dir`) whose feet are at most `up` tiles below
+ * the top of that wall steps up onto it, so a jump that lands a few pixels short of a ledge, or a
+ * dash that clips its lip, still makes it. Only when the body fits above the ledge. Returns true
+ * when it stepped (the feet are then on the ledge top, just past its edge).
+ */
+export function snapOntoLedge(g: Grid, e: Entity, dir: number, up: number): boolean {
+  if (!g.side || up <= 0 || dir === 0) return false;
+  const row = Math.floor(e.y - EPS);
+  const below = e.y - row;
+  if (below <= EPS || below > up) return false;
+  const PROBE = 0.05;
+  const c = Math.floor(dir > 0 ? e.x + e.w / 2 + PROBE : e.x - e.w / 2 - PROBE);
+  if (!blocks(g.at(c, row), e.mask)) return false;
+  const ox = e.x, oy = e.y;
+  e.y = row;
+  e.x += dir * PROBE;
+  if (overlapsSolid(g, e)) {
+    e.x = ox;
+    e.y = oy;
+    return false;
+  }
+  return true;
+}
+
 /** True when the entity's box overlaps any blocking tile. */
 export function overlapsSolid(g: Grid, e: Entity): boolean {
   return colBlocked(g, e, e.x);
@@ -241,8 +266,8 @@ export function supported(g: Grid, plats: readonly Entity[] | null, e: Entity): 
 }
 
 /** Side view: wall contact on the given side (-1 or 1) along the middle of the body. */
-export function touchingWall(g: Grid, e: Entity, side: number): boolean {
-  const x = side > 0 ? e.x + e.w / 2 + 0.06 : e.x - e.w / 2 - 0.06;
+export function touchingWall(g: Grid, e: Entity, side: number, reach = 0.06): boolean {
+  const x = side > 0 ? e.x + e.w / 2 + reach : e.x - e.w / 2 - reach;
   const c = Math.floor(x);
   const r0 = Math.floor(e.y - e.h * 0.85);
   const r1 = Math.floor(e.y - e.h * 0.2);

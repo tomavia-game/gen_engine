@@ -29,6 +29,8 @@ export interface OpenScene {
   /** Per frame, after entities sync: edits, vehicles, clock lighting. */
   frame(state: SimState, alpha: number, dt: number, cam: Camera, lights: LightLayer): void;
   breakAt(x: number, y: number): void;
+  /** Where a vehicle was drawn last frame, in tiles and radians (motion checks; scripts/motion-check.mjs). */
+  vehiclePose(id: number): { x: number; y: number; dir: number } | null;
   destroy(): void;
   readonly stats: ChunkStats & { props: number; vehicles: number };
 }
@@ -87,6 +89,7 @@ export function buildOpenScene(ctx: SceneCtx, world: Pick<BuiltWorld, "blocks">,
       zoom += (want - zoom) * Math.min(1, dt * 1.5);
       cam.setZoom(Math.round(zoom * 200) / 200);
     },
+    vehiclePose: (id) => vehicles.pose(id),
     breakAt() {
       // Breakable cells of open worlds change through edits, which rebuild their chunk.
     },

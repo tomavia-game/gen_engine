@@ -109,7 +109,8 @@ Whole games are measured per line-up, not per single model: that is the unit the
 | 2026-12-14 | the same three suites on Haiku, Sonnet and Opus 5.5 (Actions run 49234464404) | 2.84 |
 | 2026-12-14 | whole games on the OpenAI line-up: one side-view proof (0.60) and all five prompts once (4.90) | 5.50 |
 | 2026-12-14 | second gold labeller, `gpt-6.2-astra`, six calls | 0.90 |
-| **Total so far** (the result files record $14.26 of it; W5's Savant runs are added when it reports) | | **15.47** |
+| 2026-12-14 | Savant fix: probes and three local whole games (0.12), one smoke run (0.04) | 0.16 |
+| **Total so far** (the result files record $14.26 of it; the references measurement is charged to stream F) | | **15.63** |
 
 ### Log
 
@@ -129,7 +130,16 @@ Whole games are measured per line-up, not per single model: that is the unit the
 - It reproduces in the workspace with the same prompt (`gen --savant`): intake aborted at 24 s, the brief aborted at 130 s and its fallback at 100 s. So it is neither the Lambda nor the key.
 - Cause: Savant's speed. One call alone, nothing else on the account from this machine: 5,570 output tokens (3,392 thinking) in 102 s, 55 tokens a second. The profile in `providers/subq.ts` was tuned on 2026-12-03 at 120 to 170. Intake needs about 3,800 output tokens and a brief 6,000 to 14,000, so neither fits its cap. With four calls open each ran at 45 to 55 tokens a second.
 - The worker's log had no line about the provider (the lead read it). Fixed in `4bf57eb`: every failed model call writes one line, `[models] call failed: provider=... model=... role=... stage=... ms=... error=timeout|HTTP 429|...`, never the prompt, the reply or a key.
-- In progress: `SUBQ_CALL_SCALE` and `SUBQ_DEADLINE_SCALE` (an operator's restatement of Savant's pace, read only when a role is on SubQ) and a local run at four times the caps to see whether a regional game finishes.
+- A fixed multiple was not enough: with `SUBQ_CALL_SCALE=4` the brief still timed out at 260 s.
+- The fix (commits `2dcc684`, `0b03a91`, `e39fe3c`, `5cd077b`, `9ed649c`, `0d77a22`, `4f33a95`, on top of `4bf57eb` and `6ee61b9`; design in docs/PIPELINE.md "Provider specifics", measurements in docs/STATUS.md):
+  - SubQ streams the reply but not the thinking (113 s of silence, then text). A Savant call therefore has two phases: while it thinks, its own cap applies, stretched by the pace measured in the job; once text arrives it is cut only after 30 s of silence or at the run's deadline.
+  - The job measures its pace (output tokens over seconds of its last calls) and stretches caps and the deadline by tuned over measured, from 1 to 4, up to the worker's 900 s wall less the ladder's grace. The stretch never shrinks once measured (calls in one job ran at 48 to 140 tokens a second).
+  - Open calls per job follow the pace: 6, 4, 3, 2. `SUBQ_MAX_OPEN` caps it lower; `SUBQ_CALL_SCALE` and `SUBQ_DEADLINE_SCALE` still win when set; `PIPELINE_WALL_MS` restates the wall.
+  - Before the brief the job projects what fits. An open world that cannot fit is made as a regional game, with a progress note and a line in `Job.changes`; if not even a regional game fits, the job stops at once with a plain message.
+  - Intake's fallback (used when the intake model gives no answer, on any provider) now reads the view and named kinds of game from the prompt's words, and the sheet says the choices came from the words.
+- Proof: locally the failed prompt finished in 703 s for $0.04, top view, verified with playtests; an open-world prompt was decided regional ("open world would need ~1300 s, 794 s left") and finished in 720 s, verified. In `pipeline-smoke` (run 49243285209, the repository's SubQ secret): the failed prompt, 624.6 s, $0.035, 4 of 4 regions, checklist 8/8, verified with two playtests (`packages/pipeline/smoke-results/savant-b/`). 916 tests in pipeline, server, web and evals pass on the merged tree, the identity test unchanged.
+- Weak: a regional Savant game takes 10.5 to 12 minutes against a 15-minute wall, so a slower day fails early by design; no open world on Savant at this pace; two Savant jobs at once, the plan-review path and the Lambda path are untested; the narrative call failed in the smoke run (206 s) and code defaults were used.
+- Handed to the lead as its own series for a deploy; the live game for row 8.2 follows the deploy.
 
 ### After the design review (docs/feedback/reviews/design-review-1.md, items 12, 20, 23, 24, 33)
 
@@ -159,5 +169,5 @@ Whole games are measured per line-up, not per single model: that is the unit the
 | 1.3 | production build on the real results, then `scripts/heavy.sh --browser node apps/web/scripts/evals-check.mjs --base <url> --out <dir>` | 21 of 21 steps pass at 1280x800 and 390x844; not on the live site yet | `apps/web/app/(site)/evals`, `apps/web/scripts/evals-check.mjs` |
 | 1.4 | the overview's leaderboards | cost, visual complexity, speed in generation, speed in combination, bugs, validity, judged quality, each a number per model with its n and its spread; every category has data; nothing is ranked until the three-repetition runs (the page says why) | `/evals` |
 | 1.5 | every metric has an `about` sentence shown on `/evals/method`; two blind Fable judges scored the 45 image outputs | judged columns marked on the site; packets, key and answers in `evals/judged/`; `vector` not judged yet | `packages/evals/src/judge` |
-| 8.2 | one live Savant job | failed at the brief; cause above | this section |
+| 8.2 | one live Savant job (failed at the brief); after the fix, the same prompt locally and in `pipeline-smoke` | both finish verified (703 s and 625 s); the live game after the deploy is still owed | "The live SubQ switch" above, `packages/pipeline/smoke-results/savant-b/` |
 | 8.3 | web typecheck and tests | the create form's switch chooses the writer; the play page and the gallery card name a Savant game's writer from `GameRecord.model`; no browser flow for the tag yet; a third (OpenAI) choice is not built | `apps/web/components/GameCard.tsx`, `play/PlayClient.tsx` |

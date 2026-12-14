@@ -1,5 +1,10 @@
+# KEEP THIS FILE FREE OF RUN LINES WHEN IT IS HANDED IN OR MERGED. A push to the evals stream's branch that
+# changes this file starts the lines below with the repository's paid model keys. The file travels with every
+# merge, so run lines left in it can start the same runs again wherever the workflow is allowed to run. Add
+# lines on the evals branch, push, and comment them out again in the commit that records the results.
+#
 # Requests for the evals workflow (.github/workflows/evals.yml). Pushing a change to this file on
-# main or a claude/dazzling-turing-xmvez6* branch runs every line below that is not a comment, one at
+# claude/dazzling-turing-xmvez6-evals runs every line below that is not a comment, one at
 # a time, with the repository's model keys (Claude included), and commits the result files to evals/.
 #
 # One run per line:
@@ -14,13 +19,5 @@
 # vector claude-opus-5-5
 # games claude --items side,top
 
-# 2026-12-14, run 1: the three text suites on the three Claude models (default repetitions).
-vector claude-haiku-5-5
-vector claude-sonnet-5-5
-vector claude-opus-5-5
-match claude-haiku-5-5
-match claude-sonnet-5-5
-match claude-opus-5-5
-elements claude-haiku-5-5
-elements claude-sonnet-5-5
-elements claude-opus-5-5
+# 2026-12-14, run 1 (done, results in evals/runs): vector, match and elements on claude-haiku-5-5,
+# claude-sonnet-5-5 and claude-opus-5-5 at the default repetitions.

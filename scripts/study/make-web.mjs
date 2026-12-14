@@ -4,16 +4,32 @@
 //
 //   scripts/heavy.sh --browser node scripts/study/make-web.mjs <config.json> [--out DIR] [--site URL] [--budget 25]
 //
-// The config is make.mjs's: { slug, prompt, answers?, mature?, notes?, review?, changes?, model? }.
+// The config is make.mjs's: { slug, prompt, answers?, mature?, notes?, review?, changes?, model? },
+// and for round B also:
+//   controls?: { preset?: "wasd" | "arrows" | "left_handed",      keyboard layout (sheet preset)
+//                gamepadPreset?: "pad_standard" | "pad_swapped",   controller layout
+//                rebind?: { "<actionId>": "KeyK" | { key: "KeyK", slot?: 0 } },  keyboard, applied
+//                         after the preset: click the action's slot, press the key, as a person does
+//                         ("Mouse0" / "Mouse2" press that mouse button instead)
+//                touch?: { stick?: "left" | "right", size?: "small" | "medium" | "large" } }
+//   revisions?: ["edit prompt", ...]   1 to 3, applied later by revise.mjs, not here
+// `answers.difficulty` (relaxed | standard | tough) is found wherever the sheet puts it (up front,
+// under "More options", or under another question id whose legend is about difficulty).
 // Unlike the API script, `review` follows the page's default (on) unless the config says false.
 // Writes into DIR (default study-runs/<slug>): the same files as make.mjs (state.json, intake.json,
 // plan-N.json, timeline.jsonl, job.json, game.json, bundle.json, assets.json, the title card,
-// secret.json with the edit token: never commit it) plus web/NN-<step>.png, a screenshot of every
-// page of the flow, and web/log.jsonl (console errors, failed requests, whether the screenshots
-// for the visual check were uploaded in time).
+// secret.json with the edit token and the creator's localStorage entries: never commit it), a copy
+// of the config (config.json, which revise.mjs reads), web/NN-<step>.png, a screenshot of every
+// page of the flow (the controls section, the play page's title screen), and web/log.jsonl
+// (console errors, failed requests, whether the screenshots for the visual check were uploaded in
+// time). state.json also records the controls section's summary, status and issues, the body the
+// page sent to /start (no access code), whether the game is published and its version, and the
+// creator panels the play page shows.
 //
 // One POST /api/jobs spends one of the site's eight games per IP per day. The script refuses to
 // run when DIR/state.json already has a job: finish that one with `make.mjs --resume`.
+// Exit codes: 0 done, 1 failed, 2 usage or refused to run, 3 no Savant switch, 4 the site said 429
+// (this IP's games for today are spent), 5 the site said 503 (the day's budget is spent).
 // The browser says what it is: the user agent ends with "gen-study-harness" (and the automation
 // header of the telemetry stream is sent by play-live.mjs once that exists).
 import { createRequire } from "node:module";
@@ -44,9 +60,10 @@ if (existsSync(stateFile) && JSON.parse(await readFile(stateFile, "utf8")).jobId
   process.exit(2);
 }
 await mkdir(join(out, "web"), { recursive: true });
+await writeFile(join(out, "config.json"), JSON.stringify(cfg, null, 2));
 const log = (m) => console.log(`[${new Date().toISOString().slice(11, 19)}] ${cfg.slug}: ${m}`);
 const webLog = (o) => writeFile(join(out, "web/log.jsonl"), JSON.stringify({ t: Date.now(), ...o }) + "\n", { flag: "a" });
-const state = { slug: cfg.slug, site, via: "web", startedAt: Date.now() };
+const state = { slug: cfg.slug, site, via: "web", model: cfg.model ?? "default", startedAt: Date.now() };
 const save = () => writeFile(stateFile, JSON.stringify(state, null, 2));
 const t0 = Date.now();
 const left = () => budgetMs - (Date.now() - t0);
@@ -70,9 +87,29 @@ page.on("requestfailed", (r) => webLog({ kind: "requestfailed", url: r.url().sli
 let job = null;
 let lastSig = "";
 const shots = { asked: 0, uploaded: 0, status: [] };
+// What the page sends to /start: the answers, the controls, the flags. Never the access code
+// (intake carries it; this body should not, but it is dropped here whatever the page sends).
+page.on("request", (req) => {
+  if (req.method() === "POST" && /\/api\/jobs\/?$/.test(req.url())) {
+    // Intake: only which model the page asked for (the body also holds the access code).
+    try { state.modelSent = JSON.parse(req.postData() ?? "{}").model ?? "default"; } catch { /* not JSON */ }
+    return;
+  }
+  if (req.method() !== "POST" || !/\/api\/jobs\/[^/]+\/start$/.test(req.url())) return;
+  let body;
+  try { body = JSON.parse(req.postData() ?? "{}"); } catch { body = { raw: "(not JSON)" }; }
+  delete body.accessCode;
+  delete body.editToken;
+  state.startBody = body;
+  state.controlsSent = body.controls ?? null;
+});
 page.on("response", async (res) => {
   const url = res.url();
   if (!/\/api\/jobs/.test(url)) return;
+  if (res.request().method() === "POST" && /\/api\/jobs\/?$/.test(url)) {
+    state.intakeStatus = res.status();
+    if (!res.ok()) { try { state.intakeError = (await res.json()).error ?? null; } catch { /* not JSON */ } }
+  }
   if (/\/shots\/started$/.test(url)) {
     // The "I have loaded the draft" mark that stretches the server's wait (docs/ARCHITECTURE.md, Screenshots).
     shots.started = { status: res.status(), afterAskMs: shots.askedAt ? Date.now() - shots.askedAt : null };
@@ -117,12 +154,87 @@ const snap = async (name) => {
   }
   return f;
 };
+// The design sheet's Controls section (apps/web/components/make/ControlsSection.tsx), used as a
+// person does: open it, pick layouts, click a key's slot and press the new key, set touch options.
+// What the section then says is recorded (state.controls); anything it does not offer goes to
+// notOffered (declared with the answers below) and is not fatal.
+async function applyControls(want) {
+  const rec = { asked: want, steps: [] };
+  state.controls = rec;
+  const sec = page.locator('[data-testid="controls-section"]');
+  if (!(await sec.count())) { notOffered.push("controls: the sheet has no controls section"); return; }
+  await sec.evaluate((d) => (d.open = true));
+  rec.kind = await sec.getAttribute("data-kind");
+  const text = async (id) => ((await page.locator(`[data-testid="${id}"]`).count()) ? (await page.locator(`[data-testid="${id}"]`).first().innerText()).trim() : null);
+  const tab = async (id) => {
+    const t = page.locator(`[data-testid="controls-tab-${id}"]`);
+    if (!(await t.count())) { notOffered.push(`controls: no ${id} tab`); return false; }
+    await t.click();
+    return true;
+  };
+  const pick = async (testid, what) => {
+    const r = page.locator(`[data-testid="${testid}"]`);
+    if (!(await r.count())) { notOffered.push(`controls: ${what} is not offered`); return; }
+    if (await r.isDisabled()) { notOffered.push(`controls: ${what} is disabled`); return; }
+    await r.check({ force: true });
+    rec.steps.push({ did: what, status: await text("controls-status") });
+  };
+  if (want.preset && (await tab("keyboard"))) await pick(`controls-preset-${want.preset}`, `keyboard layout ${want.preset}`);
+  if (want.gamepadPreset && (await tab("gamepad"))) {
+    await pick(`controls-preset-${want.gamepadPreset}`, `controller layout ${want.gamepadPreset}`);
+    await sec.screenshot({ path: join(out, "web", `${String(++n).padStart(2, "0")}-controls-pad.png`) }).catch(() => {});
+  }
+  if (want.rebind && Object.keys(want.rebind).length && (await tab("keyboard"))) {
+    for (const [action, v] of Object.entries(want.rebind)) {
+      const { key, slot = 0 } = typeof v === "string" ? { key: v } : v;
+      const row = page.locator(`[data-testid="controls-row-${action}"]`);
+      if (!(await row.count())) { notOffered.push(`controls: no "${action}" row for a ${rec.kind} game`); continue; }
+      const btn = page.locator(`[data-testid="controls-slot-${action}-${slot}"]`);
+      if (!(await btn.count())) { notOffered.push(`controls: "${action}" cannot be changed on the keyboard (no slot ${slot})`); continue; }
+      const before = (await btn.innerText()).trim();
+      await btn.scrollIntoViewIfNeeded();
+      await btn.click();
+      const m = /^Mouse([0-2])$/.exec(key);
+      if (m) {
+        // Press the mouse button somewhere neutral in the section: a click on the capturing slot cancels.
+        const box = await page.locator('[data-testid="controls-status"]').boundingBox();
+        await page.mouse.click(box.x + 5, box.y + 5, { button: ["left", "middle", "right"][Number(m[1])] });
+      } else await page.keyboard.press(key);
+      await page.waitForTimeout(150);
+      const after = (await btn.innerText().catch(() => "")).trim();
+      rec.steps.push({ did: `rebind ${action}[${slot}] to ${key}`, before, after, status: await text("controls-status") });
+    }
+  }
+  if (want.touch && (await tab("touch"))) {
+    if (want.touch.stick) await pick(`controls-stick-${want.touch.stick}`, `touch stick ${want.touch.stick}`);
+    if (want.touch.size) await pick(`controls-size-${want.touch.size}`, `touch size ${want.touch.size}`);
+    await sec.screenshot({ path: join(out, "web", `${String(++n).padStart(2, "0")}-controls-touch.png`) }).catch(() => {});
+  }
+  await tab("keyboard");
+  rec.summary = await text("controls-summary");
+  rec.status = await text("controls-status");
+  rec.issues = await text("controls-issues");
+  await sec.screenshot({ path: join(out, "web", `${String(++n).padStart(2, "0")}-controls.png`) }).catch(() => {});
+  log(`controls: ${rec.summary ?? "(no summary)"}${rec.issues ? `; ISSUES: ${rec.issues.replace(/\s+/g, " ")}` : ""}`);
+  // The page will not start with controls it calls broken; a person would put them back, so do that.
+  if (rec.issues) {
+    await page.locator('[data-testid="controls-reset"]').click();
+    rec.resetBecauseOfIssues = true;
+    rec.summaryAfterReset = await text("controls-summary");
+  }
+}
+
 const finish = async (code) => {
   state.finishedAt = Date.now();
   state.shots = shots;
   if (job) Object.assign(state, { status: job.status, gameId: job.gameId, cost: job.cost, changes: job.changes, error: job.error, stages: job.stages });
+  // The model the job ran on, as the server recorded it (absent means the default models).
+  if (job) state.jobModel = job.model ?? "default";
   state.buildMs = state.finishedAt - (state.buildStartedAt ?? state.startedAt);
   await save();
+  // Leave the page the way a closing tab does, so the player's telemetry batches are sent.
+  await page.goto("about:blank").catch(() => {});
+  await page.waitForTimeout(1000);
   await browser.close();
   process.exit(code);
 };
@@ -130,9 +242,27 @@ const finish = async (code) => {
 // 1. The home page: the prompt, the access code, the model switch.
 await page.goto(site + "/", { waitUntil: "domcontentloaded", timeout: 60_000 });
 await page.locator("textarea").first().waitFor({ timeout: 30_000 });
-await page.locator("textarea").first().fill(cfg.prompt);
+// A fill before React hydrates stays in the box but never reaches the form's state (seen on a cold
+// dev server: the text shows, the counter says 0/600 and Begin says the idea is too short). So fill
+// until the box keeps the text and, where the page shows a "n/max" counter, the counter counts it.
+const fillKept = async (loc, value, counted) => {
+  for (let i = 0; i < 20; i++) {
+    await loc.fill("");
+    await loc.fill(value);
+    await page.waitForTimeout(500);
+    if ((await loc.inputValue()) !== value) continue;
+    if (!counted) return true;
+    const n = await page.evaluate((max) => {
+      const m = new RegExp(`(\\d+)\\s*/\\s*${max}\\b`).exec(document.body.innerText);
+      return m ? Number(m[1]) : null;
+    }, await loc.getAttribute("maxlength"));
+    if (n === null || n > 0) return true;
+  }
+  return false;
+};
+if (!(await fillKept(page.locator("textarea").first(), cfg.prompt, true))) log("warning: the prompt box did not keep the prompt");
 const code = page.locator('input[name="accessCode"]');
-if (await code.count()) await code.fill(accessCode);
+if (await code.count()) await fillKept(code, accessCode);
 const sw = page.locator('button[role="switch"]');
 state.modelOffered = (await sw.count()) > 0;
 if (cfg.model === "savant") {
@@ -143,13 +273,17 @@ await snap("home");
 const tIntake = Date.now();
 await page.locator('button[type="submit"]').first().click();
 try {
-  await page.waitForURL(/\/make\/[a-z0-9]+/i, { timeout: 60_000 });
+  // On to the design sheet, or stop as soon as intake answered with an error (429, 503, 422...).
+  for (let t = Date.now(); !/\/make\/[a-z0-9]+/i.test(page.url()); await page.waitForTimeout(250)) {
+    if (state.intakeStatus >= 400 || Date.now() - t > 60_000) throw new Error("no job");
+  }
 } catch {
+  await page.waitForTimeout(500);
   const alert = (await page.locator('p[role="alert"]').count()) ? await page.locator('p[role="alert"]').first().textContent() : null;
-  state.error = alert || "the home page did not move on to the design sheet";
-  log(`intake did not start a job: ${state.error}`);
+  state.error = state.intakeError || alert || "the home page did not move on to the design sheet";
+  log(`intake did not start a job (HTTP ${state.intakeStatus ?? "?"}): ${state.error}`);
   await snap("home-error");
-  await finish(1);
+  await finish(state.intakeStatus === 429 ? 4 : state.intakeStatus === 503 ? 5 : 1);
 }
 state.jobId = page.url().match(/\/make\/([a-z0-9]+)/i)[1];
 state.intakeMs = Date.now() - tIntake;
@@ -170,8 +304,26 @@ if (await more.count()) await more.evaluate((d) => (d.open = true));
 state.notice = (await page.locator('[data-testid="unsupported-notice"]').count()) ? await page.locator('[data-testid="unsupported-notice"]').innerText() : null;
 await snap("sheet-as-offered");
 const notOffered = [];
-for (const [id, v] of Object.entries(cfg.answers ?? {})) {
-  const inputs = page.locator(`fieldset input[name="${id}"]`);
+// The sheet's own questions (each a fieldset with data-kind); the controls section has radio groups of its own.
+const SHEET_Q = "form fieldset[data-kind]";
+// Difficulty is always on the sheet once stream G ships; its id has been `difficulty` throughout,
+// but a question whose legend is about difficulty is taken under whatever id it has.
+const difficultyId = async () => {
+  if (await page.locator(`${SHEET_Q} input[name="difficulty"]`).count()) return "difficulty";
+  return page.evaluate((sel) => {
+    for (const fs of document.querySelectorAll(sel)) {
+      if (/difficult|challenge|how hard|how tough/i.test(fs.querySelector("legend")?.textContent ?? "")) return fs.querySelector("input")?.name ?? null;
+    }
+    return null;
+  }, SHEET_Q);
+};
+for (let [id, v] of Object.entries(cfg.answers ?? {})) {
+  if (id === "difficulty") {
+    const real = await difficultyId();
+    if (real && real !== id) { state.difficultyQuestionId = real; id = real; }
+    state.difficultyOffered = !!real;
+  }
+  const inputs = page.locator(`${SHEET_Q} input[name="${id}"]`);
   if (!(await inputs.count())) { notOffered.push(`no question "${id}"`); continue; }
   const type = await inputs.first().getAttribute("type");
   if (type === "radio") {
@@ -206,11 +358,13 @@ if (cfg.mature) {
 const reviewBox = page.locator('input[name="review"]');
 const review = cfg.review !== false;
 if (await reviewBox.count()) await (review ? reviewBox.check({ force: true }) : reviewBox.uncheck({ force: true }));
+// The controls section, after the answers: the kind of game (and so its actions) follows them.
+if (cfg.controls) await applyControls(cfg.controls);
 if (notOffered.length) { log(`answers the sheet does not offer:\n  ${notOffered.join("\n  ")}`); state.answersNotOffered = notOffered; }
 // What the form now holds is what gets sent.
 state.answers = await page.evaluate(() => {
   const o = {};
-  for (const el of document.querySelectorAll("fieldset input")) {
+  for (const el of document.querySelectorAll("form fieldset[data-kind] input")) {
     if (el.type === "radio" && el.checked) o[el.name] = el.value;
     if (el.type === "checkbox") o[el.name] = [o[el.name], el.checked ? el.value : ""].filter(Boolean).join(",");
   }
@@ -282,5 +436,63 @@ if (job?.status === "done" && job.gameId) {
     }
     log(`bundle saved; play at ${site}/g/${job.gameId}`);
   }
+  await playPage(job.gameId).catch((e) => { state.play = { ...(state.play ?? {}), error: String(e?.message ?? e).slice(0, 300) }; log(`play page: ${state.play.error}`); });
+  await keepStorage(job.gameId);
 }
 await finish(job?.status === "done" ? 0 : 1);
+
+// 5. "Play now", as a person clicks it: the play page's title screen, whether the game was published
+// (milestone 1 publishes every finished game), and which creator panels the page offers.
+async function playPage(gameId) {
+  const play = (state.play = {});
+  const link = page.getByRole("link", { name: /Play now/ });
+  play.playNowShown = (await link.count()) > 0;
+  if (play.playNowShown) await link.first().click();
+  else await page.goto(`${site}/g/${gameId}`, { waitUntil: "domcontentloaded" });
+  await page.waitForURL(/\/g\//, { timeout: 60_000 });
+  const t = Date.now();
+  // The regional title (.gx-title) and the open-world title share the class; software WebGL is slow.
+  play.titleShown = await page.locator(".gx-title").first().waitFor({ timeout: 180_000 }).then(() => true, () => false);
+  play.titleMs = Date.now() - t;
+  await page.waitForTimeout(1000);
+  await snap("play-title");
+  const has = async (id) => (await page.locator(`[data-testid="${id}"]`).count()) > 0;
+  play.creator = {
+    reviseButton: await has("creator-button"),
+    controlsSave: await has("controls-open"),
+    inGallery: await has("in-gallery"),
+    galleryNote: await has("gallery-note"),
+    contentNotice: await has("content-notice"),
+    privateTag: (await page.locator("text=Private").count()) > 0,
+  };
+  if (play.creator.reviseButton) play.reviseLabel = await page.locator('[data-testid="creator-button"]').getAttribute("aria-label");
+  const r = await ctx.request.get(`${site}/api/games/${gameId}`);
+  if (r.ok()) {
+    const g = (await r.json()).game;
+    play.published = g.published ?? null;
+    play.version = g.version ?? null;
+    state.published = play.published;
+    state.version = play.version;
+  }
+  log(`play page: title ${play.titleShown ? `in ${Math.round(play.titleMs / 1000)} s` : "NOT shown"}; published ${play.published} v${play.version}; creator panels ${Object.entries(play.creator).filter(([, v]) => v).map(([k]) => k).join(", ") || "none"}`);
+}
+
+// The creator's localStorage entries for this game (lib/creator.ts: the job entry and the game's
+// edit token), so revise.mjs can open the play page later as the same creator. secret.json only.
+async function keepStorage(gameId) {
+  const ls = await page.evaluate(({ jobId, gameId }) => {
+    const get = (k) => { try { return JSON.parse(localStorage.getItem(k) || "{}"); } catch { return {}; } };
+    const jobs = get("gen.jobs.v1");
+    const games = get("gen.games.v1");
+    return {
+      "gen.jobs.v1": jobs[jobId] ? { [jobId]: jobs[jobId] } : {},
+      "gen.games.v1": games[gameId] ? { [gameId]: games[gameId] } : {},
+    };
+  }, { jobId: state.jobId, gameId }).catch(() => null);
+  if (!ls) return;
+  const file = join(out, "secret.json");
+  const secret = existsSync(file) ? JSON.parse(await readFile(file, "utf8")) : {};
+  secret.localStorage = ls;
+  secret.editToken ||= ls["gen.games.v1"][gameId] || ls["gen.jobs.v1"][state.jobId]?.editToken;
+  await writeFile(file, JSON.stringify(secret));
+}

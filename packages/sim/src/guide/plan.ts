@@ -16,6 +16,7 @@ import type { QuestData } from "../data";
 import { Team, type Entity } from "../entity";
 import { COND_IMPLS } from "../logic";
 import { gateOpen, type GateSpec } from "../logic/gates";
+import { handedInLater } from "../logic/quests";
 import { waveRegions } from "../logic/waves";
 import type { Act, Placement } from "./knowledge";
 import { abilityNoun, bossName, flagOpens, enemyCount, enemyName, itemCount, itemOne, itemPlural, landmarkName, npcName, questName } from "./names";
@@ -311,6 +312,22 @@ export class Planner {
         near.push({ d: Math.hypot(e.x - c.px, e.y - c.py), id: e.id, x: e.x, y: this.g.side ? e.y - e.h / 2 : e.y, ref: e.ref });
       }
       near.sort((a, b) => a.d - b.d || a.id - b.id);
+    }
+    // A door that stays shut until the enemies by it are down (a `clear` gate), held shut by enemies none of
+    // whom is one of those asked for: the step is to defeat them, and the reason says the door opens then.
+    // Without it the guide pointed through the wall at a foe in the next room and the player (and the bot: a
+    // stored game softlocked there) could not tell why the door was shut.
+    if (refs.length && this.guiding) {
+      const all = this.g.d.state.entities as Entity[];
+      for (const d of all) {
+        const gate = d.obj?.gate as GateSpec | null | undefined;
+        if (d.kind !== "object" || !d.alive || !gate || gate.kind !== "clear" || d.obj?.open || gateOpen(this.g, gate, d)) continue;
+        const droom = this.g.roomOf(d.x, this.g.side ? d.y - 0.1 : d.y);
+        const holders = all.filter((e) => e.alive && e.team === Team.Hostile && (e.kind === "enemy" || e.kind === "boss") && (droom ? e.room === droom : Math.abs(e.x - d.x) < 12 && Math.abs(e.y - d.y) < 9));
+        if (!holders.length || holders.some((e) => refs.includes(e.ref))) continue;
+        const fix = this.need(gate, "The door");
+        if (fix) return fix;
+      }
     }
     const reach = (x: { x: number; y: number }, area = c.area) => this.reachableNow({ area, x: x.x, y: x.y, label: "" });
     const step = (area: string, spot: Spot, ref: string): Plan => {
@@ -729,8 +746,10 @@ export class Planner {
         return this.useObject(o.to, 1, `Place ${what} on`);
       }
       case "collect": {
-        // Copies already gained and used up on the spot (armour worn, GameData.gained) count toward the stage.
-        if (this.guiding || o.n === 1) return this.acquire(o.ref, Math.max(1, o.n - (this.g.d.gained?.[o.ref] ?? 0)));
+        // Copies already gained and used up on the spot (armour worn, GameData.gained) and copies already
+        // handed in for a later deliver stage of this quest count toward the stage, so they are not asked for again.
+        const had = (this.g.d.gained?.[o.ref] ?? 0) + (q ? handedInLater(this.g, q, o.ref) : 0);
+        if (this.guiding || o.n === 1) return this.acquire(o.ref, Math.max(1, o.n - had));
         return this.collectMany(o, progress);
       }
       case "defeat": {
