@@ -11,6 +11,8 @@
 //   scripts/heavy.sh --browser node packages/runtime/scripts/wreck-strip.mjs [--out DIR] [--cameras overhead,chase,first]
 //     [--light day,night,lamp] [--veh street_sedan] [--tag before|after] [--no-strip]
 //   --out DIR   strips and numbers (default docs/feedback/streams/b-visuals/strip)
+//   camera "2d": the 2D fallback renderer (dev/strip.ts r2d=1); its silhouettes are the frame against the ground
+//   before the car was spawned, so the husk's also holds its scorch mark (the share check is weaker there)
 //
 // Checks (PASS or FAIL lines; exit 1 when any fails), per camera and light:
 //   sequence    every adjacent pair of frames differs, in the body mask (mean colour difference) or in the
@@ -108,7 +110,8 @@ try {
     for (const cam of cameras) {
       const tc = Date.now();
       const key = `${cam}_${light}`;
-      await page.goto(`http://localhost:${port}/strip.html?bundle=dist/wreck/heat_run_strip.json&camera=${cam}&quality=low&veh=${veh}&hour=${HOURS[light]}&spot=${SPOT[light]}`);
+      const r2d = cam === "2d";
+      await page.goto(`http://localhost:${port}/strip.html?bundle=dist/wreck/heat_run_strip.json&camera=${r2d ? "overhead" : cam}&quality=low&veh=${veh}&hour=${HOURS[light]}&spot=${r2d ? "any" : SPOT[light]}${r2d ? "&r2d=1" : ""}`);
       await page.waitForFunction(() => window.__ready || window.__error, null, { timeout: 600000 });
       const err = await E(() => window.__error);
       if (err) throw new Error(err);
@@ -131,7 +134,11 @@ try {
       };
       const F = {};
       F.whole = await two(30);
-      const pairWhole = await E(() => window.__strip.pair());
+      // The car's silhouette: the same instant drawn with and without the vehicle layer (3D); in 2D the frame
+      // against the canvas before the car was spawned (the world frozen since), which also counts scorch and smoke.
+      const ground2d = r2d ? await E(() => window.__strip.ground()) : null;
+      const pairOf = async (img) => (r2d ? { with: img, without: ground2d } : await E(() => window.__strip.pair()));
+      const pairWhole = await pairOf(F.whole[0]);
       const ev = {};
       ev.dented = await E(() => window.__strip.hit("dented"));
       await E(() => window.__strip.run(120));
@@ -151,11 +158,20 @@ try {
       // The husk 1.5 s after the blast, then 60 s after it (sim ticks; the renderer drawn every 4).
       const gone1 = await E(() => window.__strip.advance(90, 1));
       F.husk = await two(30);
-      const pairHusk = await E(() => window.__strip.pair());
-      const gone2 = await E(() => window.__strip.advance(3600 - 90 - 62, 4));
+      const pairHusk = await pairOf(F.husk[0]);
+      // 30 s after: measured (not in the strip), the husk smouldering after its fresh fire; then 60 s.
+      // Frozen captures do not advance the sim: the blast frame and the 3 after it, then 90, 1707 and 1800 ticks.
+      const gone15 = await E(() => window.__strip.advance(1800 - 93, 4));
+      F.husk30 = await two(30);
+      const pairHusk30 = await pairOf(F.husk30[0]);
+      const gone30 = await E(() => window.__strip.advance(1800, 4));
+      const gone2 = [...gone15.map((e) => ({ ...e })), ...gone30.map((e) => ({ ...e, s: e.s + (1800 - 93) / 60 }))];
       F.minute = await two(30);
-      const pairMinute = await E(() => window.__strip.pair());
+      const pairMinute = await pairOf(F.minute[0]);
       const info1 = await E(() => window.__strip.info());
+      // The sim takes a husk away (destruct "gone") after VEHICLE.wreckLinger out of sight, or wreckLingerMax anyway.
+      const goneEv = gone2.find((e) => e.stage === "gone");
+      const goneAt = goneEv ? Math.round(1.5 + goneEv.s) : null;
 
       // Masks and regions inside the tile.
       const C = (im) => crop(im, tile);
@@ -191,17 +207,19 @@ try {
       const cWhole = contrastIn(C(pairWhole.with), body, ring(body));
       const cHusk = contrastIn(C(pairHusk.with), huskMask, ring(huskMask));
       const minuteMask = clipMask(diffMask(C(pairMinute.with), C(pairMinute.without), MASK_THR), tile.w, bb);
+      const husk30Mask = clipMask(diffMask(C(pairHusk30.with), C(pairHusk30.without), MASK_THR), tile.w, bb);
+      const cHusk30 = husk30Mask.some((v) => v) ? contrastIn(C(pairHusk30.with), husk30Mask, ring(husk30Mask)) : null;
       const cMinute = minuteMask.some((v) => v) ? contrastIn(C(pairMinute.with), minuteMask, ring(minuteMask)) : null;
       // Smoke: the column above the car against the same pixels with no smoke (the whole car's frame).
       const smoke = (k) => lumaQuantileDiff(C(F[k][0]), C(F.whole[0]), above);
       const readability = {
-        wholeBody: cWhole, huskBody: cHusk, minuteBody: cMinute,
-        smokeDented: smoke("dented"), smokeSmoking: smoke("smoking"), smokeBurning: smoke("burning"), smokeHusk: smoke("husk"), smokeMinute: smoke("minute"),
+        wholeBody: cWhole, huskBody: cHusk, husk30Body: cHusk30, minuteBody: cMinute,
+        smokeDented: smoke("dented"), smokeSmoking: smoke("smoking"), smokeBurning: smoke("burning"), smokeHusk: smoke("husk"), smokeHusk30: smoke("husk30"), smokeMinute: smoke("minute"),
         noiseAbove: { whole: +f1(lumaQuantileDiff(C(F.whole[0]), C(F.whole[1]), above).mean), smoking: +f1(lumaQuantileDiff(C(F.smoking[0]), C(F.smoking[1]), above).mean) },
       };
-      console.log(`   ${key} readability: whole body ${JSON.stringify(cWhole)}; husk body ${JSON.stringify(cHusk)}; minute ${JSON.stringify(cMinute)}; smoke smoking ${JSON.stringify(readability.smokeSmoking)}, burning ${JSON.stringify(readability.smokeBurning)}, husk ${JSON.stringify(readability.smokeHusk)}, minute ${JSON.stringify(readability.smokeMinute)}; noise above ${JSON.stringify(readability.noiseAbove)}`);
+      console.log(`   ${key} readability: whole body ${JSON.stringify(cWhole)}; husk body ${JSON.stringify(cHusk)}; husk 30 s ${JSON.stringify(cHusk30)} smoke ${JSON.stringify(readability.smokeHusk30)}; minute ${JSON.stringify(cMinute)}; smoke smoking ${JSON.stringify(readability.smokeSmoking)}, burning ${JSON.stringify(readability.smokeBurning)}, husk ${JSON.stringify(readability.smokeHusk)}, minute ${JSON.stringify(readability.smokeMinute)}; noise above ${JSON.stringify(readability.noiseAbove)}`);
       numbers.runs[key] = {
-        info0, info1, tile, events: { dented: ev.dented.map((e) => e.stage), smoking: ev.smoking.map((e) => e.stage), burning: ev.burning.map((e) => e.stage), afterBlast: [...gone1, ...gone2] },
+        info0, info1, tile, events: { dented: ev.dented.map((e) => e.stage), smoking: ev.smoking.map((e) => e.stage), burning: ev.burning.map((e) => e.stage), afterBlast: [...gone1, ...gone2.map((e) => ({ ...e, s: +(e.s + 1.5).toFixed(2) }))], huskGoneAt: goneAt },
         blast: { frame: blast.frame, tick: blast.tick, lum: lum.map((v) => +f1(v)), kept: pick, burning: +f1(burnL) }, seq, husk: { diff: +f1(hb), share: +share.toFixed(2), axisDelta: +f1(dAx) }, readability,
         seconds: Math.round((Date.now() - tc) / 1000),
       };
@@ -211,7 +229,7 @@ try {
         const TW = 200, TH = Math.round((tile.h * TW) / tile.w), CAP = 34, HEAD = 24;
         const caps = [
           ["1 whole", "spawned in the sim"], ["2 dented", "hit to 50% hp"], ["3 smoking", "hit to 20% hp"], ["4 burning", "hit to 0: the fuse"],
-          ["5 blast", `sim event frame +${pick}`], ["6 husk", "1.5 s after"], ["7 husk", "60 s after (sim)"],
+          ["5 blast", `sim event frame +${pick}`], ["6 husk", "1.5 s after"], goneAt === null ? ["7 husk", "60 s after (sim)"] : ["7 60 s after", `sim took husk at ${goneAt} s`],
         ];
         const tiles = await Promise.all(order.map(async (k) => {
           const c = C(F[k][0]);
@@ -219,7 +237,7 @@ try {
         }));
         const total = TW * order.length + 4 * (order.length - 1);
         const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
-        const title = `Heat Run, ${veh} (car), ${cam} camera, ${light === "day" ? "day 13:00" : light === "night" ? "night 01:00, away from lamps" : "night 01:00, under a street lamp"}; real sim and 3D renderer, painted fire and smoke; ${commit}${tag === "after" ? "" : ` (${tag})`}`;
+        const title = `Heat Run, ${veh} (car), ${r2d ? "2D fallback renderer" : `${cam} camera`}, ${light === "day" ? "day 13:00" : r2d ? "night 01:00" : light === "night" ? "night 01:00, away from lamps" : "night 01:00, under a street lamp"}; real sim and ${r2d ? "2D" : "3D"} renderer, painted fire and smoke; ${commit}${tag === "after" ? "" : ` (${tag})`}`;
         const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${total}" height="${HEAD + TH + CAP}"><rect width="100%" height="100%" fill="#111"/>
 <text x="6" y="16" font-family="DejaVu Sans" font-size="12" fill="#ddd">${esc(title)}</text>
 ${caps.map(([a, b], i) => `<text x="${i * (TW + 4) + 6}" y="${HEAD + TH + 14}" font-family="DejaVu Sans" font-size="13" font-weight="bold" fill="#fff">${esc(a)}</text><text x="${i * (TW + 4) + 6}" y="${HEAD + TH + 29}" font-family="DejaVu Sans" font-size="11" fill="#bbb">${esc(b)}</text>`).join("\n")}

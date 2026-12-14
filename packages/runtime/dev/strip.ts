@@ -109,16 +109,28 @@ async function main(): Promise<void> {
     }
   }
   if (!at) throw new Error(`no ${spot} spot near the player`);
-  // The player stands d0 from the car on clear ground (moved there when the spot is not d0 away).
-  if (Math.abs(Math.hypot(at.x - pe.x, at.y - pe.y) - d0) > 0.5) {
-    for (let k = 0; k < 16; k++) {
-      const a = (k * Math.PI) / 8;
-      const p = { x: at.x + Math.cos(a) * d0, y: at.y + Math.sin(a) * d0 };
-      if (clear(p.x, p.y, 1)) {
-        sim.inject({ pos: p });
-        break;
-      }
-    }
+  // The player stands d0 from the car on clear ground, on the side from which the fewest tall cards (trees,
+  // lamps, props) stand between the camera (about 4 tiles behind the player) and the car or over the car,
+  // so nothing hides the smoke column; ties go to the player's own side.
+  const tall: { x: number; y: number }[] = [];
+  for (const c of (open as unknown as { chunks: Map<number, { cards: Map<unknown, { x: number; y: number; h: number }[]> }> }).chunks.values())
+    for (const list of c.cards.values()) for (const k of list) if (k.h > 1.2) tall.push({ x: k.x, y: k.y });
+  const segD = (px: number, py: number, ax: number, ay: number, bx: number, by: number) => {
+    const vx = bx - ax, vy = by - ay, t = Math.max(0, Math.min(1, ((px - ax) * vx + (py - ay) * vy) / Math.max(1e-6, vx * vx + vy * vy)));
+    return Math.hypot(px - ax - vx * t, py - ay - vy * t);
+  };
+  let bestP: { x: number; y: number } | null = null, bestS = Infinity;
+  for (let k = 0; k < 16; k++) {
+    const a = (k * Math.PI) / 8;
+    const p = { x: at.x + Math.cos(a) * d0, y: at.y + Math.sin(a) * d0 };
+    if (!clear(p.x, p.y, 1)) continue;
+    const cam = { x: p.x - Math.cos(a + Math.PI) * 4, y: p.y - Math.sin(a + Math.PI) * 4 };
+    const block = tall.filter((t) => segD(t.x, t.y, cam.x, cam.y, at!.x, at!.y) < 2.2 || Math.hypot(t.x - at!.x, t.y - at!.y) < 2.5).length;
+    const sc = block * 10 + Math.hypot(p.x - pe.x, p.y - pe.y) * 0.01;
+    if (sc < bestS) (bestS = sc), (bestP = p);
+  }
+  if (bestP && Math.hypot(bestP.x - pe.x, bestP.y - pe.y) > 0.3) {
+    sim.inject({ pos: bestP });
     for (let i = 0; i < 20; i++) frame();
     stream();
     pe = player();
@@ -185,22 +197,24 @@ async function main(): Promise<void> {
       frozen = true;
       return null;
     }) as never,
-    /** The sim advanced `steps` ticks (1/60 s each), the renderer drawn every `every` of them with their time and events. */
+    /** The sim advanced `steps` ticks (1/60 s each), the renderer drawn every `every` of them with their time and events; this car's destruct events on the way, with the seconds into the advance. */
     advance: ((steps: number, every: number) => {
       frozen = false;
       let ev: SimEvent[] = [];
+      const got: { stage: string; s: number }[] = [];
       for (let i = 1; i <= steps; i++) {
         sim.step(NO_INPUT);
         const e = sim.drainEvents();
         seen.push(...e);
         ev.push(...e);
+        for (const x of e) if (mine(x)) got.push({ stage: (x as { stage: string }).stage, s: +(i / 60).toFixed(2) });
         if (i % every === 0 || i === steps) {
           r.frame(state(), ev, 1, every / 60);
           ev = [];
         }
       }
       frozen = true;
-      return seen.filter(mine).map((e) => (e as { stage: string }).stage);
+      return got;
     }) as never,
     run: ((n: number) => {
       for (let i = 0; i < n; i++) frame();
@@ -335,18 +349,20 @@ async function main2d(spec: GameSpec, world: BuiltWorld, canvas: HTMLCanvasEleme
     advance: ((steps: number, every: number) => {
       frozen = false;
       let ev: SimEvent[] = [];
+      const got: { stage: string; s: number }[] = [];
       for (let i = 1; i <= steps; i++) {
         sim.step(NO_INPUT);
         const e = sim.drainEvents();
         seen.push(...e);
         ev.push(...e);
+        for (const x of e) if (mine(x)) got.push({ stage: (x as { stage: string }).stage, s: +(i / 60).toFixed(2) });
         if (i % every === 0 || i === steps) {
           r.frame(state(), ev, 1, every / 60);
           ev = [];
         }
       }
       frozen = true;
-      return seen.filter(mine).map((e) => (e as { stage: string }).stage);
+      return got;
     }) as never,
     run: ((n: number) => {
       for (let i = 0; i < n; i++) frame();
