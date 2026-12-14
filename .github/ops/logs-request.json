@@ -1,8 +1,9 @@
 {
-  "note": "2026-12-14 every ERROR line of the API function since the Milestone 1 deploy (looking for faults only the live stack shows)",
-  "group": "api",
-  "pattern": "ERROR",
-  "minutes": 30,
+  "note": "2026-12-14 the build record of round B's drowned-archive (what the ladder changed and why)",
+  "group": "worker",
+  "pattern": "zaydchy23zt958qy",
+  "minutes": 90,
   "context": false,
-  "limit": 300
+  "limit": 20,
+  "record": "zaydchy23zt958qy"
 }

@@ -1,0 +1,16 @@
+{
+  "id": "ecdsffnywgtx937j",
+  "title": "The Drowned Archive",
+  "tagline": "Swing, dodge and push bookcases through a flooded archive to defeat the Ink Warden.",
+  "synopsis": "You are Wren, a young town librarian who knows the shelves above ground but never the drowned floors below. Rescue the three lost scribes, Pell, Ivo and Dara, and use the coins you earn at Tolly's Lamp Shop to buy light and swim gear. Then swim into the Deep Vault and defeat the Ink Warden.",
+  "view": "top",
+  "render": "2d",
+  "version": 1,
+  "specUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/ecdsffnywgtx937j/v1/bundle.json",
+  "assetsUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/ecdsffnywgtx937j/v1/assets.json",
+  "thumbUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/ecdsffnywgtx937j/a/f1528f73a6-titlecard.jpg",
+  "published": true,
+  "createdAt": 1797254310735,
+  "difficulty": "standard",
+  "contentVersion": 1
+}

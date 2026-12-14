@@ -1,0 +1,124 @@
+{
+  "plan": {
+    "title": "Rain Ring Courier",
+    "pitch": "Ride hover-bikes across a rainy ring station, smuggle medicine, and storm the Governor's Spire. You are Nix, a hover-bike courier on the rainy Halo Ring station, and you smuggle Med Cases to the Night Clinic in Lantern Row after Warden Kessler shut off the station's medicine.",
+    "loop": "Take a job, grab or steal a ride, dodge patrols and deliver Med Cases; each delivery earns Credits, crew trust and relit streets.",
+    "view": "open",
+    "camera": "chase",
+    "places": [
+      {
+        "name": "Lantern Row",
+        "about": "Home streets: learn riding, stealing a bike and losing one star of security."
+      },
+      {
+        "name": "Kettle Docks",
+        "about": "Rust Crew turf: cargo haulers, brawls and the first two-star escape."
+      },
+      {
+        "name": "Hush Gardens",
+        "about": "Quiet streets for sneaking and tailing; Tide Crew hides here."
+      },
+      {
+        "name": "Glass Mile",
+        "about": "Security's home: heavy patrols, rooftop snipers and the finale's hover-bike chase to the Spire Gate."
+      },
+      {
+        "name": "Coil Yards",
+        "about": "Sealed pump district: destroy the Valve Locks under a timer, then escape."
+      },
+      {
+        "name": "Governor's Spire",
+        "about": "Climb past Spire Sentries with your crew companion, beat Warden Kessler, switch the medicine on."
+      }
+    ],
+    "cast": [
+      {
+        "name": "Nix",
+        "role": "You",
+        "about": "Nix wants to switch the station's medicine back on so the Night Clinic can save people the way it once saved her."
+      },
+      {
+        "name": "Doc Juno",
+        "role": "main quest giver, acts 1 and 3",
+        "about": "Juno wants Med Cases brought to the Night Clinic so her patients get better."
+      },
+      {
+        "name": "Captain Rook",
+        "role": "Rust Crew leader, giver and possible companion",
+        "about": "Rook wants the Rust Crew to run Kettle Docks without security in their way."
+      },
+      {
+        "name": "Sela Marr",
+        "role": "Tide Crew leader, act 2 giver and possible companion",
+        "about": "Sela wants the fastest rider on the ring in her crew, and a way into the Governor's Spire."
+      },
+      {
+        "name": "Dex",
+        "role": "shopkeeper",
+        "about": "Dex wants Credits, and wants Nix alive to keep spending them."
+      },
+      {
+        "name": "Warden Kessler",
+        "role": "rival and final boss",
+        "about": "Kessler wants every district dark, quiet and doing what the Governor says."
+      },
+      {
+        "name": "Tally",
+        "role": "clinic nurse",
+        "about": "Tally wants the Night Clinic's shelves full and its sign lit again."
+      },
+      {
+        "name": "Wick",
+        "role": "informant",
+        "about": "Wick wants Credits and a safe way off Glass Mile."
+      },
+      {
+        "name": "Pell",
+        "role": "witness, can be lost or saved",
+        "about": "Pell wants to tell the ring where the medicine pumps are, and live to see it."
+      },
+      {
+        "name": "Ivo",
+        "role": "boss's lieutenant",
+        "about": "Ivo wants to catch Nix and win Kessler's praise."
+      }
+    ],
+    "story": [
+      {
+        "title": "Empty Shelves",
+        "about": "The Night Clinic in Lantern Row is out of medicine, so you start running Med Cases for Doc Juno. Missions: First Run, Hauler at Pier Nine, Lights On."
+      },
+      {
+        "title": "Wet Streets",
+        "about": "Kessler burned the Night Clinic's sign, so you go to the Tide Crew in Hush Gardens to find out where the medicine is kept. Missions: Garden Shadows, Data Car Chase, Juno's Old Badge, Witness Run."
+      },
+      {
+        "title": "Lockdown",
+        "about": "The ring is on lockdown, so you break the Valve Locks in Coil Yards and get the Spire Keycard to reach the Medicine Switch. Missions: Valve Locks, Pick Your Crew."
+      },
+      {
+        "title": "Lockdown Run",
+        "about": "With your crew companion, you chase the Lockdown Skimmer on hover-bikes across Glass Mile to the Spire Gate, open it with the Spire Keycard, climb past the Spire Sentries, beat Warden Kessler and switch on the Medicine Switch."
+      }
+    ],
+    "systems": [
+      "Cars and bikes to steal and drive",
+      "Police and a wanted level",
+      "Gangs that hold their own turf",
+      "Guns, ammo and money to spend",
+      "Buildings you can go into and search",
+      "Rooftops to climb, with ladders, jumps and zip lines",
+      "Hidden stashes, a collectible to hunt down and notes to read",
+      "People in the street who talk back",
+      "Things that happen in the street without a mission",
+      "Allies who follow you and fight beside you",
+      "Sneaking past guards and tailing targets",
+      "Side jobs for cash: fares, deliveries and bounties",
+      "Places to buy that become safehouses and pay income",
+      "Body armour that soaks up hits",
+      "A story in 3 acts with 2 endings"
+    ],
+    "minutes": 40
+  },
+  "planRound": 1
+}

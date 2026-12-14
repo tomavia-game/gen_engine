@@ -1,0 +1,203 @@
+{
+  "slug": "sky-shepherd",
+  "site": "https://gen-engine-ten.vercel.app",
+  "via": "web",
+  "model": "default",
+  "startedAt": 1797253388657,
+  "modelOffered": true,
+  "modelSent": "default",
+  "intakeStatus": 201,
+  "jobId": "3iewbndbdvx5cdpv",
+  "intakeMs": 4701,
+  "notice": null,
+  "difficultyOffered": true,
+  "matureAsked": false,
+  "controls": {
+    "asked": {
+      "gamepadPreset": "pad_swapped"
+    },
+    "steps": [
+      {
+        "did": "controller layout pad_swapped",
+        "status": "Swapped face buttons: A and B change places, and X and Y."
+      }
+    ],
+    "kind": "open",
+    "summary": "Swapped face buttons",
+    "status": "Swapped face buttons: A and B change places, and X and Y.",
+    "issues": null
+  },
+  "answersNotOffered": [
+    "no question \"structure\""
+  ],
+  "answers": {
+    "camera": "chase",
+    "length": "standard",
+    "difficulty": "relaxed",
+    "genre": "open_adventure",
+    "size": "L",
+    "combat": "none",
+    "progression": "collection",
+    "narrative": "some",
+    "tone": "cozy",
+    "features": "interiors,secrets,bystanders,companions,animals"
+  },
+  "buildStartedAt": 1797253401538,
+  "startBody": {
+    "answers": {
+      "genre": "open_adventure",
+      "camera": "chase",
+      "size": "L",
+      "combat": "none",
+      "progression": "collection",
+      "length": "standard",
+      "difficulty": "relaxed",
+      "narrative": "some",
+      "tone": "cozy",
+      "features": "interiors,secrets,bystanders,companions,animals"
+    },
+    "review": true,
+    "controls": {
+      "gamepad": {
+        "jump": [
+          "A"
+        ],
+        "attack": [
+          "Y",
+          "RT"
+        ],
+        "special": [
+          "X"
+        ],
+        "dash": [
+          "A"
+        ],
+        "interact": [
+          "B"
+        ],
+        "option": [
+          "Y"
+        ],
+        "option2": [
+          "X"
+        ],
+        "exit": [
+          "B"
+        ],
+        "handbrake": [
+          "A"
+        ],
+        "place": [
+          "Y",
+          "RT"
+        ]
+      }
+    }
+  },
+  "controlsSent": {
+    "gamepad": {
+      "jump": [
+        "A"
+      ],
+      "attack": [
+        "Y",
+        "RT"
+      ],
+      "special": [
+        "X"
+      ],
+      "dash": [
+        "A"
+      ],
+      "interact": [
+        "B"
+      ],
+      "option": [
+        "Y"
+      ],
+      "option2": [
+        "X"
+      ],
+      "exit": [
+        "B"
+      ],
+      "handbrake": [
+        "A"
+      ],
+      "place": [
+        "Y",
+        "RT"
+      ]
+    }
+  },
+  "changesSent": 1,
+  "finishedAt": 1797253970305,
+  "shots": {
+    "asked": 0,
+    "uploaded": 0,
+    "status": []
+  },
+  "status": "failed",
+  "gameId": "kjcc5w8r3ght9x6g",
+  "cost": {
+    "usd": 2.1319,
+    "tokensIn": 577586,
+    "tokensOut": 52674,
+    "images": 3
+  },
+  "error": "Something went wrong while making your game. Please try again with the same idea or a new one.",
+  "stages": [
+    {
+      "id": "intake",
+      "label": "Reading your idea",
+      "status": "done",
+      "ms": 4119
+    },
+    {
+      "id": "brief",
+      "label": "Designing the game",
+      "status": "done",
+      "note": "Building the plan you approved",
+      "ms": 39
+    },
+    {
+      "id": "skeleton",
+      "label": "Planning the world",
+      "status": "done",
+      "note": "Building the world",
+      "ms": 28967
+    },
+    {
+      "id": "fill",
+      "label": "Writing, casting and painting",
+      "status": "done",
+      "note": "Checking the game's text",
+      "ms": 48515
+    },
+    {
+      "id": "assets",
+      "label": "Choosing the art",
+      "status": "failed",
+      "note": "Finding art"
+    },
+    {
+      "id": "verify",
+      "label": "Playtesting",
+      "status": "failed",
+      "note": "Playing the game"
+    },
+    {
+      "id": "repair",
+      "label": "Fixing what the playtest found",
+      "status": "failed",
+      "note": "Simplifying a mission the playtest could not finish"
+    },
+    {
+      "id": "publish",
+      "label": "Packaging",
+      "status": "pending"
+    }
+  ],
+  "jobModel": "default",
+  "buildMs": 568767
+}
