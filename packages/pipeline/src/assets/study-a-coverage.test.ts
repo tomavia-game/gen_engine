@@ -104,3 +104,32 @@ describe("round B: a wild district with named places has walls and roofs of its 
     }
   });
 });
+
+describe("#195, #194: gathering blocks of a cold place are cold-place things", () => {
+  // Last Light Ice, round B in the real player: the Frost Moss block was the Tall Pale Grass (warm grass tufts all
+  // over an ice shelf, one filling the first-person view) and the Driftwood Pile a grove of bare dead trees. The
+  // cause was missing art: the library's only plant blocks were grass, a berry bush and crops.
+  const needs = allNeeds(parseSpec(JSON.parse(readFileSync(path.join(root, "docs/study/2026-12-14-b/bundles/ice-shelf.json"), "utf8")).spec)).needs;
+
+  it("Frost Moss is moss, Driftwood Pile a pile of driftwood, Snow Berry a snowy shrub", () => {
+    const now = resolveNeeds(manifest, needs);
+    expect(now.get("block:frost_moss")!.slot.asset).toBe("prop_frost_moss");
+    expect(now.get("block:driftwood_pile")!.slot.asset).toBe("prop_driftwood_pile");
+    expect(now.get("block:snow_berry")!.slot.asset).toBe("prop_snowy_berry_shrub");
+  });
+
+  it("on the library as it was, the moss was grass and the pile a dead tree", () => {
+    const old: AssetManifest = { ...manifest, assets: manifest.assets.filter((a) => a.source.batch !== "fb_blocks_cold") };
+    const then = resolveNeeds(old, needs);
+    expect(then.get("block:frost_moss")!.slot.asset).toBe("prop_tall_pale_grass");
+    expect(then.get("block:driftwood_pile")!.slot.asset).toBe("prop_bare_dead_tree");
+  });
+
+  it("no warm-country fixture or study game takes the cold blocks", () => {
+    const cold = new Set(manifest.assets.filter((a) => a.source.batch === "fb_blocks_cold").map((a) => a.id));
+    for (const slug of ["sky-shepherd", "pumpkin-watch"]) {
+      const picks = resolveNeeds(manifest, allNeeds(parseSpec(JSON.parse(readFileSync(path.join(root, "docs/study/2026-12-14/data", slug, "bundle.json"), "utf8")).spec)).needs);
+      for (const [key, p] of picks) if (key.startsWith("block:")) expect(cold.has(p.slot.asset), `${slug} ${key} = ${p.slot.asset}`).toBe(false);
+    }
+  });
+});

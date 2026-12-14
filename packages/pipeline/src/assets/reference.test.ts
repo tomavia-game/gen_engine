@@ -81,6 +81,18 @@ describe("proven art choices", () => {
     expect(p.candidates.map((c) => c.asset.id)).toEqual(["lib_rat", "lib_golem"]);
   });
 
+  it("goes behind the slot's own pick, wherever that sits in the shortlist (the matcher takes one further down to avoid a repeat)", () => {
+    const picks = new Map<string, PickLike>([[enemyNeed.key, { slot: { asset: "lib_rat" }, fit: "ok", candidates: [cand("lib_old_man"), cand("lib_rat"), cand("lib_old_woman")] }]]);
+    prefer(samplePack(), [enemyNeed], picks);
+    const p = picks.get(enemyNeed.key)!;
+    expect(p.slot).toEqual({ asset: "lib_rat" });
+    expect(p.candidates.map((c) => c.asset.id)).toEqual(["lib_old_man", "lib_rat", "lib_golem", "lib_old_woman"]);
+    // Already in the shortlist further down: moved up behind the pick, not listed twice.
+    const again = new Map<string, PickLike>([[enemyNeed.key, { slot: { asset: "lib_rat" }, fit: "ok", candidates: [cand("lib_old_man"), cand("lib_rat"), cand("lib_old_woman"), cand("lib_golem")] }]]);
+    prefer(samplePack(), [enemyNeed], again);
+    expect(again.get(enemyNeed.key)!.candidates.map((c) => c.asset.id)).toEqual(["lib_old_man", "lib_rat", "lib_golem", "lib_old_woman"]);
+  });
+
   it("leaves the shortlist alone when the good pick is the proven asset itself", () => {
     const picks = picksWith(enemyNeed.key, "lib_golem", "ok");
     prefer(samplePack(), [enemyNeed], picks);

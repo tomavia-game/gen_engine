@@ -1,0 +1,398 @@
+{
+ "job": "fb_blocks_cold",
+ "group": "fb_blocks_cold",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_frost_moss",
+   "kind": "prop",
+   "name": "Frost Moss",
+   "tags": [
+    "frost",
+    "moss",
+    "block",
+    "harvest",
+    "cold",
+    "snow",
+    "plant",
+    "tundra",
+    "green",
+    "white",
+    "grey",
+    "pale",
+    "low",
+    "round",
+    "cushion"
+   ],
+   "desc": "A low round cushion of pale grey-green moss dusted with white frost.",
+   "biomes": [
+    "snow",
+    "mountain"
+   ],
+   "file": "prop/prop_frost_moss.webp",
+   "w": 423,
+   "h": 243,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 423,
+      "h": 243,
+      "px": 212,
+      "py": 243
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 55,
+   "hueShare": 0.309,
+   "colors": [
+    "#a7a8a7",
+    "#c9c8c6",
+    "#484728",
+    "#e8e3da",
+    "#676747"
+   ],
+   "roles": [
+    "block",
+    "plant",
+    "moss",
+    "frost",
+    "tundra"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_blocks_cold#0",
+    "batch": "fb_blocks_cold"
+   }
+  },
+  {
+   "id": "prop_lichen_tuft",
+   "kind": "prop",
+   "name": "Lichen Tuft",
+   "tags": [
+    "lichen",
+    "tuft",
+    "block",
+    "harvest",
+    "cold",
+    "snow",
+    "plant",
+    "tundra",
+    "stone",
+    "orange",
+    "green",
+    "grey",
+    "pale",
+    "flat",
+    "covered"
+   ],
+   "desc": "A small flat grey stone covered in pale green and orange lichen with a rim of snow.",
+   "biomes": [
+    "snow",
+    "mountain"
+   ],
+   "file": "prop/prop_lichen_tuft.webp",
+   "w": 483,
+   "h": 236,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 483,
+      "h": 236,
+      "px": 242,
+      "py": 236
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.32,
+   "colors": [
+    "#c9c5c8",
+    "#ebe6e3",
+    "#b9b598",
+    "#696667",
+    "#898678"
+   ],
+   "roles": [
+    "block",
+    "plant",
+    "lichen",
+    "tundra",
+    "stone"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_blocks_cold#0",
+    "batch": "fb_blocks_cold"
+   }
+  },
+  {
+   "id": "prop_arctic_willow",
+   "kind": "prop",
+   "name": "Arctic Willow",
+   "tags": [
+    "arctic",
+    "willow",
+    "block",
+    "harvest",
+    "cold",
+    "snow",
+    "plant",
+    "bush",
+    "tundra",
+    "green",
+    "white",
+    "grey",
+    "low",
+    "creeping",
+    "shrub"
+   ],
+   "desc": "A low creeping shrub with tiny grey-green leaves frosted white, hugging the snow.",
+   "biomes": [
+    "snow",
+    "mountain"
+   ],
+   "file": "prop/prop_arctic_willow.webp",
+   "w": 512,
+   "h": 227,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 227,
+      "px": 256,
+      "py": 227
+     }
+    ]
+   },
+   "tiles": 0.8,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.314,
+   "colors": [
+    "#767868",
+    "#493627",
+    "#a7a7a8",
+    "#685747",
+    "#c9c6c6"
+   ],
+   "roles": [
+    "block",
+    "plant",
+    "bush",
+    "willow",
+    "tundra"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_blocks_cold#0",
+    "batch": "fb_blocks_cold"
+   }
+  },
+  {
+   "id": "prop_snowy_berry_shrub",
+   "kind": "prop",
+   "name": "Snowy Berry Shrub",
+   "tags": [
+    "snowy",
+    "berry",
+    "shrub",
+    "block",
+    "harvest",
+    "cold",
+    "snow",
+    "plant",
+    "bush",
+    "berries",
+    "food",
+    "red",
+    "dark",
+    "low"
+   ],
+   "desc": "A low dark shrub with small red berries and caps of snow on its twigs.",
+   "biomes": [
+    "snow",
+    "mountain"
+   ],
+   "file": "prop/prop_snowy_berry_shrub.webp",
+   "w": 421,
+   "h": 276,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 421,
+      "h": 276,
+      "px": 211,
+      "py": 276
+     }
+    ]
+   },
+   "tiles": 0.8,
+   "facing": "front",
+   "hue": 14,
+   "hueShare": 0.607,
+   "colors": [
+    "#664738",
+    "#b8b4ba",
+    "#47271a",
+    "#989aa5",
+    "#866857"
+   ],
+   "roles": [
+    "block",
+    "plant",
+    "bush",
+    "berries",
+    "food"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_blocks_cold#0",
+    "batch": "fb_blocks_cold"
+   }
+  },
+  {
+   "id": "prop_driftwood_pile",
+   "kind": "prop",
+   "name": "Driftwood Pile",
+   "tags": [
+    "driftwood",
+    "pile",
+    "block",
+    "harvest",
+    "cold",
+    "snow",
+    "tree",
+    "log",
+    "wood",
+    "grey",
+    "pale",
+    "low",
+    "stack",
+    "bleached"
+   ],
+   "desc": "A low stack of pale grey bleached driftwood logs and branches half covered in snow.",
+   "biomes": [
+    "snow",
+    "beach",
+    "mountain"
+   ],
+   "file": "prop/prop_driftwood_pile.webp",
+   "w": 498,
+   "h": 220,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 498,
+      "h": 220,
+      "px": 249,
+      "py": 220
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.276,
+   "colors": [
+    "#c7b8a8",
+    "#877669",
+    "#a79788",
+    "#dad5d6",
+    "#685b56"
+   ],
+   "roles": [
+    "block",
+    "tree",
+    "driftwood",
+    "log",
+    "wood",
+    "pile"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_blocks_cold#0",
+    "batch": "fb_blocks_cold"
+   }
+  },
+  {
+   "id": "prop_wreck_timbers",
+   "kind": "prop",
+   "name": "Wreck Timbers",
+   "tags": [
+    "wreck",
+    "timbers",
+    "block",
+    "harvest",
+    "cold",
+    "snow",
+    "tree",
+    "timber",
+    "wood",
+    "ship",
+    "dark",
+    "broken",
+    "snapped"
+   ],
+   "desc": "Broken dark ship timbers and a snapped mast stump sticking out of ice, with a rusty iron band.",
+   "biomes": [
+    "snow",
+    "beach"
+   ],
+   "file": "prop/prop_wreck_timbers.webp",
+   "w": 512,
+   "h": 387,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 387,
+      "px": 256,
+      "py": 387
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.386,
+   "colors": [
+    "#574948",
+    "#d8d6d8",
+    "#98a8b5",
+    "#472818",
+    "#a89787"
+   ],
+   "roles": [
+    "block",
+    "tree",
+    "wreck",
+    "timber",
+    "wood",
+    "ship"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_blocks_cold#0",
+    "batch": "fb_blocks_cold"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T20:34:49.651Z"
+}

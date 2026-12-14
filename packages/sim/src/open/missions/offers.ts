@@ -17,7 +17,7 @@
  * - While another mission runs, a giver with work says so ("Rook has work for you once
  *   Hot Cargo is done.") instead of saying nothing.
  */
-import { MISSION, districtAt, placeInSentence, type MapMarker, type MissionOfferView, type Quest } from "@gen/spec";
+import { MISSION, placeInSentence, type MapMarker, type MissionOfferView, type Quest } from "@gen/spec";
 import type { QuestData } from "../../data";
 import type { Entity } from "../../entity";
 import type { Game } from "../../game";
@@ -34,8 +34,7 @@ import { missionDeps } from "./deps";
 import { failTexts, MISSION_FAILS_IMPL } from "./fails";
 import { destination, landmarkPoint } from "./places";
 import { missionTotal, stageTimer } from "./stages";
-import { currentRegion, worldPoint } from "../core";
-import { hasCompanion } from "../life/companions";
+import { worldPoint } from "../core";
 
 /** Walk this far from a giver and their offer can open again. */
 const AWAY = 12;
@@ -65,33 +64,11 @@ export function available(g: Game, qd: Quest): boolean {
   return !missions(g).active && offerable(g, qd);
 }
 
-/** The district a landmark is in (an interior's own district), "" when unknown. */
-function landmarkDistrict(g: Game, id: string): string {
-  const pt = id ? landmarkPoint(g, id) : null;
-  const a = pt ? g.world.areas[pt.area] : undefined;
-  if (!pt || !a) return "";
-  return a.open ? districtAt(a, pt.x, pt.y) : a.regionId;
-}
-
-/**
- * Is a mission's giver at his post: the person, where he lives, or the mission's own place? Only a companion can be
- * anywhere else: following the player he offered his missions wherever he walked (issue #150: a Pier Row bounty
- * offered in the Tar Yards). His missions are offered in his own district or the district of the mission's place.
- */
-export function giverAtPost(g: Game, qd: Quest): boolean {
-  const giver = qd.mission?.giver;
-  if (!giver || !hasCompanion(g, giver)) return true;
-  const here = currentRegion(g);
-  const home = g.spec.npcs.find((n) => n.id === giver)?.region ?? "";
-  if (!home || here === home) return true;
-  return !!qd.mission!.at && landmarkDistrict(g, qd.mission!.at) === here;
-}
-
 /** The missions a giver (an NPC id) or a place (a landmark id) offers now, story first. */
 export function offersAt(g: Game, who: string): Quest[] {
   const order = { story: 0, finale: 1, side: 2, activity: 3 } as const;
   return g.spec.quests
-    .filter((qd) => qd.mission && (qd.mission.giver === who || (!qd.mission.giver && qd.mission.at === who)) && available(g, qd) && giverAtPost(g, qd))
+    .filter((qd) => qd.mission && (qd.mission.giver === who || (!qd.mission.giver && qd.mission.at === who)) && available(g, qd))
     .sort((a, b) => order[a.mission!.kind] - order[b.mission!.kind]);
 }
 
@@ -170,29 +147,13 @@ export function onInteract(g: Game, npc: string): void {
     if (def.shop.length && !def.dialogue) return;
   }
   const list = offersAt(g, npc);
-  if (!list.length) {
-    awayWord(g, npc);
-    return;
-  }
+  if (!list.length) return;
   const key = def.dialogue ? openingKey(g, def.dialogue) : "";
   const h = heardData(g);
   if (key && !h.heard.includes(key)) {
     h.heard.push(key);
     m.waiting = { npc, dialogue: def.dialogue };
   } else openOffer(g, list[0]!.id);
-}
-
-/** A companion with work for the player, away from his post, says where he gives it. */
-function awayWord(g: Game, npc: string): void {
-  const own = g.spec.quests.filter((qd) => qd.mission?.giver === npc && available(g, qd) && !giverAtPost(g, qd));
-  if (!own.length) return;
-  const home = g.spec.npcs.find((n) => n.id === npc)?.region ?? "";
-  const name = g.spec.regions.find((r) => r.id === home)?.name ?? "";
-  if (!name) return;
-  const place = placeInSentence(name);
-  const where = /^(on|at|in) /.test(place) ? place : `in ${place}`;
-  const who = npcName(knowledge(g), npc);
-  g.emit({ t: "toast", text: `${who} has work for you ${where}. Talk to ${who} there to take it.` });
 }
 
 /** A giver with work while another mission runs says so. */
@@ -377,8 +338,7 @@ export function offerMarkers(g: Game, out: MapMarker[]): void {
     seen.add(who);
     let pt: { area: string; x: number; y: number; entity?: number } | null = null;
     if (ms.giver) {
-      // A companion away from his post: the marker stays at his place, where the mission is offered (#150).
-      const e = giverAtPost(g, qd) ? (g.d.state.entities as Entity[]).find((x) => x.kind === "npc" && x.ref === ms.giver && !x.gone) : undefined;
+      const e = (g.d.state.entities as Entity[]).find((x) => x.kind === "npc" && x.ref === ms.giver && !x.gone);
       if (e) pt = { area: g.area.id, x: e.x, y: e.y, entity: e.id };
       else {
         for (const aid in g.world.areas) {

@@ -1878,7 +1878,9 @@
     "usablePerImage": 1,
     "generationSeconds": 9.57,
     "usdPerUsable": 0.04769,
-    "secondsPerUsable": 9.57
+    "secondsPerUsable": 9.57,
+    "sizeRatio": 3.2316,
+    "keptBase": 1
    },
    "flags": {
     "kind": "edit",
@@ -1944,7 +1946,9 @@
     "usablePerImage": 1,
     "generationSeconds": 7.6,
     "usdPerUsable": 0.04769,
-    "secondsPerUsable": 7.6
+    "secondsPerUsable": 7.6,
+    "sizeRatio": 3.1057,
+    "keptBase": 1
    },
    "flags": {
     "kind": "edit",
@@ -2010,7 +2014,9 @@
     "usablePerImage": 1,
     "generationSeconds": 7.27,
     "usdPerUsable": 0.04769,
-    "secondsPerUsable": 7.27
+    "secondsPerUsable": 7.27,
+    "sizeRatio": 3.158,
+    "keptBase": 1
    },
    "flags": {
     "kind": "edit",
@@ -2077,7 +2083,9 @@
     "usablePerImage": 1,
     "generationSeconds": 7.63,
     "usdPerUsable": 0.047695,
-    "secondsPerUsable": 7.63
+    "secondsPerUsable": 7.63,
+    "sizeRatio": 2.9364,
+    "keptBase": 1
    },
    "flags": {
     "kind": "edit",
@@ -2143,7 +2151,9 @@
     "usablePerImage": 1,
     "generationSeconds": 7.88,
     "usdPerUsable": 0.047695,
-    "secondsPerUsable": 7.88
+    "secondsPerUsable": 7.88,
+    "sizeRatio": 3.1867,
+    "keptBase": 1
    },
    "flags": {
     "kind": "edit",
@@ -2210,7 +2220,9 @@
     "usablePerImage": 1,
     "generationSeconds": 8.94,
     "usdPerUsable": 0.047695,
-    "secondsPerUsable": 8.94
+    "secondsPerUsable": 8.94,
+    "sizeRatio": 3.0479,
+    "keptBase": 1
    },
    "flags": {
     "kind": "edit",
@@ -2276,7 +2288,9 @@
     "usablePerImage": 1,
     "generationSeconds": 8.46,
     "usdPerUsable": 0.04809,
-    "secondsPerUsable": 8.46
+    "secondsPerUsable": 8.46,
+    "sizeRatio": 3.0458,
+    "keptBase": 1
    },
    "flags": {
     "kind": "edit",
@@ -2343,7 +2357,9 @@
     "usablePerImage": 1,
     "generationSeconds": 8.59,
     "usdPerUsable": 0.04809,
-    "secondsPerUsable": 8.59
+    "secondsPerUsable": 8.59,
+    "sizeRatio": 3.1689,
+    "keptBase": 1
    },
    "flags": {
     "kind": "edit",
@@ -2410,7 +2426,9 @@
     "usablePerImage": 1,
     "generationSeconds": 10.75,
     "usdPerUsable": 0.04809,
-    "secondsPerUsable": 10.75
+    "secondsPerUsable": 10.75,
+    "sizeRatio": 3.1393,
+    "keptBase": 1
    },
    "flags": {
     "kind": "edit",
@@ -2475,7 +2493,9 @@
     "checksPassed": 0,
     "editsPassed": 0,
     "usablePerImage": 0,
-    "generationSeconds": 8.94
+    "generationSeconds": 8.94,
+    "sizeRatio": 2.9705,
+    "keptBase": 0
    },
    "flags": {
     "kind": "edit",
@@ -2548,7 +2568,9 @@
     "usablePerImage": 1,
     "generationSeconds": 9.75,
     "usdPerUsable": 0.048095,
-    "secondsPerUsable": 9.75
+    "secondsPerUsable": 9.75,
+    "sizeRatio": 2.8293,
+    "keptBase": 1
    },
    "flags": {
     "kind": "edit",
@@ -2614,7 +2636,9 @@
     "usablePerImage": 1,
     "generationSeconds": 8.09,
     "usdPerUsable": 0.048095,
-    "secondsPerUsable": 8.09
+    "secondsPerUsable": 8.09,
+    "sizeRatio": 2.974,
+    "keptBase": 1
    },
    "flags": {
     "kind": "edit",
@@ -2680,7 +2704,9 @@
     "usablePerImage": 1,
     "generationSeconds": 7.34,
     "usdPerUsable": 0.04781,
-    "secondsPerUsable": 7.34
+    "secondsPerUsable": 7.34,
+    "sizeRatio": 3.295,
+    "keptBase": 1
    },
    "flags": {
     "kind": "edit",
@@ -2747,7 +2773,9 @@
     "usablePerImage": 1,
     "generationSeconds": 7.25,
     "usdPerUsable": 0.04781,
-    "secondsPerUsable": 7.25
+    "secondsPerUsable": 7.25,
+    "sizeRatio": 3.2637,
+    "keptBase": 1
    },
    "flags": {
     "kind": "edit",
@@ -2814,7 +2842,9 @@
     "usablePerImage": 1,
     "generationSeconds": 8.77,
     "usdPerUsable": 0.04781,
-    "secondsPerUsable": 8.77
+    "secondsPerUsable": 8.77,
+    "sizeRatio": 3.4572,
+    "keptBase": 1
    },
    "flags": {
     "kind": "edit",
@@ -2881,7 +2911,9 @@
     "usablePerImage": 1,
     "generationSeconds": 9.24,
     "usdPerUsable": 0.047815,
-    "secondsPerUsable": 9.24
+    "secondsPerUsable": 9.24,
+    "sizeRatio": 2.7364,
+    "keptBase": 1
    },
    "flags": {
     "kind": "edit",
@@ -2948,7 +2980,9 @@
     "usablePerImage": 1,
     "generationSeconds": 7.83,
     "usdPerUsable": 0.047815,
-    "secondsPerUsable": 7.83
+    "secondsPerUsable": 7.83,
+    "sizeRatio": 2.7345,
+    "keptBase": 1
    },
    "flags": {
     "kind": "edit",
@@ -3014,7 +3048,9 @@
     "usablePerImage": 1,
     "generationSeconds": 9.09,
     "usdPerUsable": 0.047815,
-    "secondsPerUsable": 9.09
+    "secondsPerUsable": 9.09,
+    "sizeRatio": 2.8651,
+    "keptBase": 1
    },
    "flags": {
     "kind": "edit",
@@ -3059,67 +3095,48 @@
  ],
  "summary": {
   "backgroundClean": {
-   "mean": 0.99711,
-   "min": 0.9883,
+   "mean": 0.997879,
+   "min": 0.9924,
    "max": 1,
-   "n": 42,
+   "n": 24,
    "reps": 3,
-   "repMin": 0.996664,
-   "repMax": 0.997436
+   "repMin": 0.9974,
+   "repMax": 0.9987,
+   "items": 8,
+   "itemsKey": "bdc3897f1040"
   },
   "backgroundOk": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 45,
+   "n": 27,
    "reps": 3,
    "repMin": 1,
-   "repMax": 1
-  },
-  "baseHistogramDistance": {
-   "mean": 0.231478,
-   "min": 0.1628,
-   "max": 0.3565,
-   "n": 18,
-   "reps": 3,
-   "repMin": 0.197817,
-   "repMax": 0.26465
-  },
-  "basePaletteDistance": {
-   "mean": 0.125494,
-   "min": 0.0686,
-   "max": 0.2419,
-   "n": 18,
-   "reps": 3,
-   "repMin": 0.111483,
-   "repMax": 0.142017
+   "repMax": 1,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "boundsOk": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 45,
+   "n": 27,
    "reps": 3,
    "repMin": 1,
-   "repMax": 1
-  },
-  "changedShare": {
-   "mean": 0.771956,
-   "min": 0.5609,
-   "max": 0.9361,
-   "n": 18,
-   "reps": 3,
-   "repMin": 0.724933,
-   "repMax": 0.812983
+   "repMax": 1,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "checksPassed": {
-   "mean": 0.977778,
-   "min": 0,
+   "mean": 1,
+   "min": 1,
    "max": 1,
-   "n": 45,
+   "n": 27,
    "reps": 3,
-   "repMin": 0.933333,
-   "repMax": 1
+   "repMin": 1,
+   "repMax": 1,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "colors": {
    "mean": 1649.742544,
@@ -3128,7 +3145,9 @@
    "n": 27,
    "reps": 3,
    "repMin": 1561.096456,
-   "repMax": 1826.506178
+   "repMax": 1826.506178,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "complexity": {
    "mean": 0.618656,
@@ -3137,7 +3156,9 @@
    "n": 27,
    "reps": 3,
    "repMin": 0.613233,
-   "repMax": 0.628278
+   "repMax": 0.628278,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "edgeDensity": {
    "mean": 0.249607,
@@ -3146,16 +3167,196 @@
    "n": 27,
    "reps": 3,
    "repMin": 0.241244,
-   "repMax": 0.263144
+   "repMax": 0.263144,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
-  "editsPassed": {
+  "edit.baseHistogramDistance": {
+   "mean": 0.231478,
+   "min": 0.1628,
+   "max": 0.3565,
+   "n": 18,
+   "reps": 3,
+   "repMin": 0.197817,
+   "repMax": 0.26465,
+   "items": 6,
+   "itemsKey": "3fcab63b457d"
+  },
+  "edit.basePaletteDistance": {
+   "mean": 0.125494,
+   "min": 0.0686,
+   "max": 0.2419,
+   "n": 18,
+   "reps": 3,
+   "repMin": 0.111483,
+   "repMax": 0.142017,
+   "items": 6,
+   "itemsKey": "3fcab63b457d"
+  },
+  "edit.changedShare": {
+   "mean": 0.771956,
+   "min": 0.5609,
+   "max": 0.9361,
+   "n": 18,
+   "reps": 3,
+   "repMin": 0.724933,
+   "repMax": 0.812983,
+   "items": 6,
+   "itemsKey": "3fcab63b457d"
+  },
+  "edit.footOffset": {
+   "mean": 0.114522,
+   "min": 0.0124,
+   "max": 0.2749,
+   "n": 18,
+   "reps": 3,
+   "repMin": 0.058767,
+   "repMax": 0.149483,
+   "items": 6,
+   "itemsKey": "3fcab63b457d"
+  },
+  "edit.generationSeconds": {
+   "mean": 8.499444,
+   "min": 7.25,
+   "max": 10.75,
+   "n": 18,
+   "reps": 3,
+   "repMin": 8.15,
+   "repMax": 8.818333,
+   "items": 6,
+   "itemsKey": "3fcab63b457d"
+  },
+  "edit.heightRatio": {
+   "mean": 1.004772,
+   "min": 0.848,
+   "max": 1.3906,
+   "n": 18,
+   "reps": 3,
+   "repMin": 0.9922,
+   "repMax": 1.024717,
+   "items": 6,
+   "itemsKey": "3fcab63b457d"
+  },
+  "edit.judged.faithfulness": {
+   "mean": 3.527778,
+   "min": 2,
+   "max": 5,
+   "n": 18,
+   "reps": 3,
+   "repMin": 3.25,
+   "repMax": 3.666667,
+   "items": 6,
+   "itemsKey": "3fcab63b457d"
+  },
+  "edit.judged.readability": {
+   "mean": 4.388889,
+   "min": 3,
+   "max": 5,
+   "n": 18,
+   "reps": 3,
+   "repMin": 4.166667,
+   "repMax": 4.666667,
+   "items": 6,
+   "itemsKey": "3fcab63b457d"
+  },
+  "edit.judged.style": {
+   "mean": 4.833333,
+   "min": 4,
+   "max": 5,
+   "n": 18,
+   "reps": 3,
+   "repMin": 4.75,
+   "repMax": 4.916667,
+   "items": 6,
+   "itemsKey": "3fcab63b457d"
+  },
+  "edit.judgedSameCharacter": {
+   "mean": 0.666667,
+   "min": 0,
+   "max": 1,
+   "n": 18,
+   "reps": 3,
+   "repMin": 0.666667,
+   "repMax": 0.666667,
+   "items": 6,
+   "itemsKey": "3fcab63b457d"
+  },
+  "edit.keptBase": {
    "mean": 0.944444,
    "min": 0,
    "max": 1,
    "n": 18,
    "reps": 3,
    "repMin": 0.833333,
-   "repMax": 1
+   "repMax": 1,
+   "items": 6,
+   "itemsKey": "3fcab63b457d"
+  },
+  "edit.limbGain": {
+   "mean": 1.833333,
+   "min": 0,
+   "max": 5,
+   "n": 18,
+   "reps": 3,
+   "repMin": 1.5,
+   "repMax": 2,
+   "items": 6,
+   "itemsKey": "3fcab63b457d"
+  },
+  "edit.seconds": {
+   "mean": 8.761111,
+   "min": 7.47,
+   "max": 11.05,
+   "n": 18,
+   "reps": 3,
+   "repMin": 8.41,
+   "repMax": 9.073333,
+   "items": 6,
+   "itemsKey": "3fcab63b457d"
+  },
+  "edit.sizeRatio": {
+   "mean": 3.063667,
+   "min": 2.7345,
+   "max": 3.4572,
+   "n": 18,
+   "reps": 3,
+   "repMin": 3.03595,
+   "repMax": 3.106917,
+   "items": 6,
+   "itemsKey": "3fcab63b457d"
+  },
+  "edit.solidityRatio": {
+   "mean": 0.958467,
+   "min": 0.8428,
+   "max": 1.0786,
+   "n": 18,
+   "reps": 3,
+   "repMin": 0.953917,
+   "repMax": 0.963167,
+   "items": 6,
+   "itemsKey": "3fcab63b457d"
+  },
+  "edit.usable": {
+   "mean": 0.666667,
+   "min": 0,
+   "max": 1,
+   "n": 18,
+   "reps": 3,
+   "repMin": 0.666667,
+   "repMax": 0.666667,
+   "items": 6,
+   "itemsKey": "3fcab63b457d"
+  },
+  "edit.usd": {
+   "mean": 0.047868,
+   "min": 0.04769,
+   "max": 0.0481,
+   "n": 18,
+   "reps": 3,
+   "repMin": 0.047868,
+   "repMax": 0.047868,
+   "items": 6,
+   "itemsKey": "3fcab63b457d"
   },
   "entropy": {
    "mean": 7.187741,
@@ -3164,16 +3365,9 @@
    "n": 27,
    "reps": 3,
    "repMin": 7.157633,
-   "repMax": 7.230656
-  },
-  "footOffset": {
-   "mean": 0.114522,
-   "min": 0.0124,
-   "max": 0.2749,
-   "n": 18,
-   "reps": 3,
-   "repMin": 0.058767,
-   "repMax": 0.149483
+   "repMax": 7.230656,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "footSpread": {
    "mean": 0.06455,
@@ -3182,7 +3376,9 @@
    "n": 12,
    "reps": 3,
    "repMin": 0.056725,
-   "repMax": 0.0743
+   "repMax": 0.0743,
+   "items": 4,
+   "itemsKey": "4fbb8e59153b"
   },
   "frameConsistency": {
    "mean": 0.90365,
@@ -3191,7 +3387,9 @@
    "n": 12,
    "reps": 3,
    "repMin": 0.89615,
-   "repMax": 0.9123
+   "repMax": 0.9123,
+   "items": 4,
+   "itemsKey": "4fbb8e59153b"
   },
   "framePaletteDistance": {
    "mean": 0.082375,
@@ -3200,7 +3398,9 @@
    "n": 12,
    "reps": 3,
    "repMin": 0.08075,
-   "repMax": 0.084975
+   "repMax": 0.084975,
+   "items": 4,
+   "itemsKey": "4fbb8e59153b"
   },
   "frames": {
    "mean": 6.444444,
@@ -3209,7 +3409,9 @@
    "n": 27,
    "reps": 3,
    "repMin": 6.444444,
-   "repMax": 6.444444
+   "repMax": 6.444444,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "framesOk": {
    "mean": 1,
@@ -3218,25 +3420,20 @@
    "n": 27,
    "reps": 3,
    "repMin": 1,
-   "repMax": 1
+   "repMax": 1,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "generationSeconds": {
-   "mean": 8.426889,
+   "mean": 8.378519,
    "min": 5.89,
    "max": 12.11,
-   "n": 45,
+   "n": 27,
    "reps": 3,
-   "repMin": 8.352667,
-   "repMax": 8.523333
-  },
-  "heightRatio": {
-   "mean": 1.004772,
-   "min": 0.848,
-   "max": 1.3906,
-   "n": 18,
-   "reps": 3,
-   "repMin": 0.9922,
-   "repMax": 1.024717
+   "repMin": 8.128889,
+   "repMax": 8.518889,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "heightSpread": {
    "mean": 0.142117,
@@ -3245,52 +3442,53 @@
    "n": 12,
    "reps": 3,
    "repMin": 0.12495,
-   "repMax": 0.1565
+   "repMax": 0.1565,
+   "items": 4,
+   "itemsKey": "4fbb8e59153b"
   },
   "judged.faithfulness": {
-   "mean": 3.8,
-   "min": 2,
+   "mean": 3.981481,
+   "min": 3,
    "max": 5,
-   "n": 45,
+   "n": 27,
    "reps": 3,
-   "repMin": 3.7,
-   "repMax": 3.9
+   "repMin": 3.722222,
+   "repMax": 4.333333,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "judged.readability": {
-   "mean": 4.422222,
+   "mean": 4.444444,
    "min": 3,
    "max": 5,
-   "n": 45,
+   "n": 27,
    "reps": 3,
-   "repMin": 4.3,
-   "repMax": 4.566667
+   "repMin": 4.277778,
+   "repMax": 4.555556,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "judged.style": {
-   "mean": 4.166667,
+   "mean": 3.722222,
    "min": 3,
-   "max": 5,
-   "n": 45,
+   "max": 4,
+   "n": 27,
    "reps": 3,
-   "repMin": 4.133333,
-   "repMax": 4.2
-  },
-  "limbGain": {
-   "mean": 1.833333,
-   "min": 0,
-   "max": 5,
-   "n": 18,
-   "reps": 3,
-   "repMin": 1.5,
-   "repMax": 2
+   "repMin": 3.722222,
+   "repMax": 3.722222,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "ok": {
-   "mean": 0.977778,
-   "min": 0,
+   "mean": 1,
+   "min": 1,
    "max": 1,
-   "n": 45,
+   "n": 27,
    "reps": 3,
-   "repMin": 0.933333,
-   "repMax": 1
+   "repMin": 1,
+   "repMax": 1,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "paletteDistance": {
    "mean": 0.303437,
@@ -3299,7 +3497,9 @@
    "n": 27,
    "reps": 3,
    "repMin": 0.294467,
-   "repMax": 0.315167
+   "repMax": 0.315167,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "seam": {
    "mean": 0.904683,
@@ -3308,7 +3508,9 @@
    "n": 6,
    "reps": 3,
    "repMin": 0.88795,
-   "repMax": 0.9207
+   "repMax": 0.9207,
+   "items": 2,
+   "itemsKey": "814f1ac309bd"
   },
   "seamOk": {
    "mean": 1,
@@ -3317,84 +3519,92 @@
    "n": 6,
    "reps": 3,
    "repMin": 1,
-   "repMax": 1
+   "repMax": 1,
+   "items": 2,
+   "itemsKey": "814f1ac309bd"
   },
   "seconds": {
-   "mean": 9.332444,
+   "mean": 9.713333,
    "min": 6.43,
    "max": 12.93,
-   "n": 45,
+   "n": 27,
    "reps": 3,
-   "repMin": 9.244667,
-   "repMax": 9.482
+   "repMin": 9.402222,
+   "repMax": 9.936667,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "secondsPerUsable": {
-   "mean": 1.985393,
+   "mean": 1.300115,
    "min": 0.48125,
-   "max": 10.75,
-   "n": 45,
+   "max": 7.61,
+   "n": 27,
    "reps": 3,
-   "repMin": 1.957656,
-   "repMax": 2.029365
+   "repMin": 1.261379,
+   "repMax": 1.321897,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "sliceOk": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 45,
+   "n": 27,
    "reps": 3,
    "repMin": 1,
-   "repMax": 1
-  },
-  "solidityRatio": {
-   "mean": 0.958467,
-   "min": 0.8428,
-   "max": 1.0786,
-   "n": 18,
-   "reps": 3,
-   "repMin": 0.953917,
-   "repMax": 0.963167
+   "repMax": 1,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "spritesFound": {
-   "mean": 4.266667,
+   "mean": 6.444444,
    "min": 1,
    "max": 16,
-   "n": 45,
+   "n": 27,
    "reps": 3,
-   "repMin": 4.266667,
-   "repMax": 4.266667
+   "repMin": 6.444444,
+   "repMax": 6.444444,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "usablePerImage": {
-   "mean": 4.244444,
-   "min": 0,
+   "mean": 6.444444,
+   "min": 1,
    "max": 16,
-   "n": 45,
+   "n": 27,
    "reps": 3,
-   "repMin": 4.2,
-   "repMax": 4.266667
+   "repMin": 6.444444,
+   "repMax": 6.444444,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "usd": {
-   "mean": 0.043757,
+   "mean": 0.041016,
    "min": 0.03485,
-   "max": 0.0481,
-   "n": 45,
+   "max": 0.04515,
+   "n": 27,
    "reps": 3,
-   "repMin": 0.043757,
-   "repMax": 0.043757
+   "repMin": 0.041016,
+   "repMax": 0.041016,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "usdPerUsable": {
-   "mean": 0.010309,
+   "mean": 0.006364,
    "min": 0.002822,
-   "max": 0.0481,
-   "n": 45,
+   "max": 0.04417,
+   "n": 27,
    "reps": 3,
-   "repMin": 0.010255,
-   "repMax": 0.010418
+   "repMin": 0.006364,
+   "repMax": 0.006364,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   }
  },
  "notes": [
   "1 of 45 items did not finish; they count as failures in \"ok\" and report no other metric unless the suite wrote one.",
-  "Judged columns: 2 blind judges per item at most, scores 1 to 5 on a written rubric; see each item for every score."
+  "Judged columns: 2 blind judges per item at most, scores 1 to 5 on a written rubric; see each item for every score.",
+  "On 2026-12-14 the edit items were measured again from their stored pictures with no model call: the size check (sizeRatio) and the measured-checks column (keptBase) were added to 18 edit items; every other number was reproduced exactly. The summary was recomputed with the sheets and edits in separate blocks."
  ],
  "limits": [
   "One image per brief, three repetitions per model by default: three pictures per brief still let a single unlucky or lucky picture move a model's numbers, which the spread across repetitions shows.",

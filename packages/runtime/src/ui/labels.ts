@@ -71,12 +71,9 @@ export function interactTarget(state: SimState, spec: GameSpec): InteractLabel |
  * (Flag.Interactable), except things the player built themselves (a placed bed, storage
  * box, torch or station: objects whose ref is a block id). Over those a "!" reads as a
  * new job or a warning; the HUD's interact prompt ("Use bed") already says what the key does.
- * In an open world a person carries it only while they have a mission to offer now (Flag.Offering, set by the
- * sim): there the "!" is the job marker the tutorial explains, and anyone can be talked to (issue #156).
  */
-export function interactBubble(e: Pick<EntityView, "flags" | "kind" | "ref">, spec: Pick<GameSpec, "blocks" | "open">): boolean {
+export function interactBubble(e: Pick<EntityView, "flags" | "kind" | "ref">, spec: Pick<GameSpec, "blocks">): boolean {
   if ((e.flags & Flag.Interactable) === 0 || e.kind === "player") return false;
-  if (spec.open && e.kind === "npc" && (e.flags & Flag.Offering) === 0) return false;
   if (e.kind === "object" && !!spec.blocks?.some((b) => b.id === e.ref)) return false;
   return true;
 }

@@ -27,8 +27,9 @@ async function run(breakLibrary: boolean, prompt = "knight climbs a frozen mount
     const end = await pollJob(t.handler, job.id, (j) => j.status === "done" || j.status === "failed");
     let raw: string | null = null;
     for (let i = 0; i < 50 && !raw; i++) (raw = await t.deps.storage.getBuildRecord(job.id)) || (await new Promise((r) => setTimeout(r, 10)));
-    const line = logs.filter((l) => l.includes(`job ${job.id} references`));
-    return { ...t, end, record: JSON.parse(raw!) as StoredBuildRecord, raw: raw!, line };
+    const line = logs.filter((l) => l.includes(`job ${job.id} references (`));
+    const upkeep = logs.filter((l) => l.includes(`job ${job.id} references upkeep`));
+    return { ...t, end, record: JSON.parse(raw!) as StoredBuildRecord, raw: raw!, line, upkeep };
   } finally {
     console.error = orig.error;
     console.log = orig.log;
@@ -91,6 +92,9 @@ describe("a reference library that cannot be read", () => {
     expect(second.end.status).toBe("done");
     expect(second.record.library).toEqual({ published: 1, stored: 1, cards: 1, written: 0, missing: 0, upgraded: 1 });
     expect(second.line[0]).toMatch(/handed over 1, written 0, missing 0, brought up to date 1; check: /);
+    // And its own line with the job's id, which a plan's invocation (no build record) also writes.
+    expect(second.upkeep).toEqual([`[gen/server] job ${second.end.id} references upkeep: 1 older card brought up to date`]);
+    expect(first.upkeep).toEqual([]);
     expect((await server.deps.storage.getReference(first.end.gameId!))!.what.subject).toBe("request");
   });
 
@@ -109,3 +113,56 @@ describe("a reference library that cannot be read", () => {
     expect((await storage.getReference(first.end.gameId!))?.gameId).toBe(first.end.gameId);
   });
 });
+
+describe("a job never ends under its own load of the library (review of the tip, item 2)", () => {
+  it("a build that fails while the load is still running waits for the load and the upkeep it starts before the record is written", async () => {
+    const { deps } = makeTestServer();
+    const { JobHost } = await import("./jobs/host");
+    const { publishVersion } = await import("./publish");
+    const { FIXTURES } = await import("@gen/spec/fixtures");
+    const bundle = { spec: Object.values(FIXTURES)[0]!, assets: { base: "", slots: {}, assets: [] }, balance: {} } as unknown as import("@gen/spec").GameBundle;
+    // One published game whose card has no label, so the load starts an upkeep.
+    const { reference } = await publishVersion(deps, { gameId: "held000000000001", bundle, reason: "created", create: { jobId: "j", editTokenHash: "h" }, reference: await deps.pipeline.buildReference!(bundle, {}) });
+    const { subject: _s, ...what } = reference!.what;
+    await deps.storage.putReference({ ...reference!, what });
+    // The load is held on a gate, as a slow listing would hold it.
+    let open!: () => void;
+    const gate = new Promise<void>((r) => (open = r));
+    const list = deps.storage.listReferences.bind(deps.storage);
+    deps.storage.listReferences = async () => (await gate, list());
+    const host = new JobHost(deps, { id: "job1", stages: [], reveal: {}, cost: undefined } as unknown as import("./storage/types").StoredJob, "g");
+    const orig = console.log;
+    console.log = () => {};
+    try {
+      // The pipeline asked for the cards and then failed at once; the job runner now waits before it writes the record.
+      void host.loadReferences().catch(() => undefined);
+      let waited = false;
+      const done = host.upkeepDone().then(() => (waited = true));
+      await new Promise((r) => setTimeout(r, 30));
+      expect(waited).toBe(false);
+      expect(host.library).toBeUndefined();
+      open();
+      await done;
+      // Both are over: the load told what it found, and the upkeep it started has rewritten the card.
+      expect(host.library).toEqual({ published: 1, stored: 1, cards: 1, written: 0, missing: 0, upgraded: 1 });
+      expect((await deps.storage.getReference("held000000000001"))!.what.subject).toBe("request");
+    } finally {
+      console.log = orig;
+    }
+  });
+
+  it("gives up at its limit, and a load that failed is not waited for twice", async () => {
+    const { deps } = makeTestServer();
+    const { JobHost } = await import("./jobs/host");
+    deps.storage.listReferences = () => new Promise(() => {});
+    const host = new JobHost(deps, { id: "job2", stages: [], reveal: {}, cost: undefined } as unknown as import("./storage/types").StoredJob, "g");
+    void host.loadReferences().catch(() => undefined);
+    const t0 = Date.now();
+    await host.upkeepDone(40);
+    expect(Date.now() - t0).toBeLessThan(2000);
+    // A host whose pipeline never asked for the library has nothing to wait for.
+    const idle = new JobHost(deps, { id: "job3", stages: [], reveal: {}, cost: undefined } as unknown as import("./storage/types").StoredJob, "g");
+    await idle.upkeepDone();
+  });
+});
+

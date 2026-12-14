@@ -27,15 +27,12 @@ export function skillGoal(bot: OpenBot, quest: string, o: Objective): Goal | nul
   const qv = st.quests.find((q) => q.id === quest);
   const left = qv ? Math.max(1, qv.goal - qv.progress) : Math.max(1, o.n);
   const s = bot.survival;
-  // A collect stage still short: by its own count, which in a mission may be copies gained since the stage
-  // began rather than copies held (sim open/missions/fresh.ts). Then it wants that many more than are held.
-  const short = o.type === "collect" && (qv ? qv.progress < qv.goal : !!s && s.have(o.ref) < Math.max(1, o.n));
   // X1: discover stages, and any step while up on a roof or on the way up to one (explore.ts).
   const ex = exploreGoal(bot, o);
   if (ex) return ex;
   // Blocks, stations and building exist only in the open world: from inside a building or a special region
   // (the stage began there), go back outside first.
-  if (s && (o.type === "gather" || o.type === "craft" || o.type === "build" || short)) {
+  if (s && (o.type === "gather" || o.type === "craft" || o.type === "build" || (o.type === "collect" && s.have(o.ref) < Math.max(1, o.n)))) {
     const out = bot.wayOut();
     if (out) return { kind: "go", area: st.areaId, x: out.x, y: out.y, r: 0, why: `back outside to ${o.type} ${o.ref}`, exit: true };
   }
@@ -104,10 +101,9 @@ export function skillGoal(bot: OpenBot, quest: string, o: Objective): Goal | nul
     case "tame":
       return tameGoal(bot, o);
     case "collect": {
-      if (!s || !short) return null;
+      if (!s || s.have(o.ref) >= Math.max(1, o.n)) return null;
       const made = s.recipeFor(o.ref) || [...s.blocks.values()].some((b) => b.drops?.some((d) => d.item === o.ref)) || (bot.spec.creatures ?? []).some((c) => c.kind !== "fish" && c.drops.some((d) => d.item === o.ref)) || fishable(bot, o.ref);
-      const want = qv ? s.have(o.ref) + left : Math.max(1, o.n);
-      return made ? s.need(o.ref, want, `have ${want} ${o.ref}`) : null;
+      return made ? s.need(o.ref, Math.max(1, o.n), `have ${o.n} ${o.ref}`) : null;
     }
     // C1 side jobs: start the job when the sim offers it here; while it runs the guide points at each fare,
     // door or target (the director keeps the bot at the wheel for a driving job).

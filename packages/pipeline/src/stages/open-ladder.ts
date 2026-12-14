@@ -25,7 +25,7 @@ import { parseSpec } from "@gen/spec";
 import { pruneDangling } from "../compile/prune";
 import { breakToolCycles } from "../compile/open/closure";
 import { alignToolLadder, minedLine, neededTools, toolLadder } from "../compile/open/tiers";
-import { chaseStartPlace, districtsOpenFor, fairChasePlace } from "../compile/open/missions";
+import { chaseStartPlace, fairChasePlace } from "../compile/open/missions";
 import { dropStage, stageRemoved } from "../compile/open/stagedrop";
 import { obtainable } from "../compile/open/flesh/settle";
 import { settleSources } from "../compile/open/sources";
@@ -195,9 +195,8 @@ function fairChase(spec: GameSpec, q: Quest, k: number): string | null {
   const begin = st.begin ?? [];
   const sp = begin.find((a) => (a.do === "spawn_vehicle" || a.do === "spawn_enemy") && a.ref === o.ref);
   const home = spec.open?.home ?? "";
-  const open = districtsOpenFor(spec, home, q, spec.quests);
-  if (sp && !fairChasePlace(spec, home, q, sp.at, o.to, open)) {
-    const at = chaseStartPlace(spec, home, q, o.to, open);
+  if (sp && !fairChasePlace(spec, home, q, sp.at, o.to)) {
+    const at = chaseStartPlace(spec, home, q, o.to);
     if (at) {
       sp.at = at;
       done.push(`the target starts at ${at}`);

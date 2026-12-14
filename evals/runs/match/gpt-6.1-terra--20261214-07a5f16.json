@@ -302,91 +302,166 @@
    "mean": 0.77535,
    "min": 0.5122,
    "max": 0.907,
-   "n": 12
+   "n": 12,
+   "reps": 2,
+   "repMin": 0.77535,
+   "repMax": 0.77535,
+   "items": 6,
+   "itemsKey": "8de44a436c19"
   },
   "changed": {
    "mean": 10.583333,
    "min": 4,
    "max": 24,
-   "n": 12
+   "n": 12,
+   "reps": 2,
+   "repMin": 10.5,
+   "repMax": 10.666667,
+   "items": 6,
+   "itemsKey": "8de44a436c19"
   },
   "dollars": {
    "mean": 0.001249,
    "min": 0.00044,
    "max": 0.002063,
-   "n": 12
+   "n": 12,
+   "reps": 2,
+   "repMin": 0.001089,
+   "repMax": 0.00141,
+   "items": 6,
+   "itemsKey": "8de44a436c19"
   },
   "duplicateSprites": {
    "mean": 0,
    "min": 0,
    "max": 0,
-   "n": 12
+   "n": 12,
+   "reps": 2,
+   "repMin": 0,
+   "repMax": 0,
+   "items": 6,
+   "itemsKey": "8de44a436c19"
   },
   "eraMismatch": {
    "mean": 0.666667,
    "min": 0,
    "max": 2,
-   "n": 12
+   "n": 12,
+   "reps": 2,
+   "repMin": 0.666667,
+   "repMax": 0.666667,
+   "items": 6,
+   "itemsKey": "8de44a436c19"
   },
   "goldAgreement": {
    "mean": 0.944325,
    "min": 0.8537,
    "max": 1,
-   "n": 12
+   "n": 12,
+   "reps": 2,
+   "repMin": 0.9423,
+   "repMax": 0.94635,
+   "items": 6,
+   "itemsKey": "8de44a436c19"
   },
   "mismatches": {
    "mean": 0.666667,
    "min": 0,
    "max": 2,
-   "n": 12
+   "n": 12,
+   "reps": 2,
+   "repMin": 0.666667,
+   "repMax": 0.666667,
+   "items": 6,
+   "itemsKey": "8de44a436c19"
   },
   "modelSeconds": {
    "mean": 10.935917,
    "min": 5.941,
    "max": 15.802,
-   "n": 12
+   "n": 12,
+   "reps": 2,
+   "repMin": 10.685167,
+   "repMax": 11.186667,
+   "items": 6,
+   "itemsKey": "8de44a436c19"
   },
   "ok": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 12
+   "n": 12,
+   "reps": 2,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 6,
+   "itemsKey": "8de44a436c19"
   },
   "schemaValid": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 12
+   "n": 12,
+   "reps": 2,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 6,
+   "itemsKey": "8de44a436c19"
   },
   "seconds": {
    "mean": 11.914167,
    "min": 6.73,
    "max": 16.64,
-   "n": 12
+   "n": 12,
+   "reps": 2,
+   "repMin": 11.801667,
+   "repMax": 12.026667,
+   "items": 6,
+   "itemsKey": "8de44a436c19"
   },
   "slots": {
    "mean": 35.5,
    "min": 18,
    "max": 52,
-   "n": 12
+   "n": 12,
+   "reps": 2,
+   "repMin": 35.5,
+   "repMax": 35.5,
+   "items": 6,
+   "itemsKey": "8de44a436c19"
   },
   "tagOverlap": {
    "mean": 0.16645,
    "min": 0.0968,
    "max": 0.2488,
-   "n": 12
+   "n": 12,
+   "reps": 2,
+   "repMin": 0.16595,
+   "repMax": 0.16695,
+   "items": 6,
+   "itemsKey": "8de44a436c19"
   },
   "usd": {
    "mean": 0.001249,
    "min": 0.00044,
    "max": 0.00206,
-   "n": 12
+   "n": 12,
+   "reps": 2,
+   "repMin": 0.001088,
+   "repMax": 0.00141,
+   "items": 6,
+   "itemsKey": "8de44a436c19"
   },
   "validIds": {
    "mean": 0.836642,
    "min": 0.6667,
    "max": 0.9444,
-   "n": 12
+   "n": 12,
+   "reps": 2,
+   "repMin": 0.829767,
+   "repMax": 0.843517,
+   "items": 6,
+   "itemsKey": "8de44a436c19"
   }
  },
  "notes": [

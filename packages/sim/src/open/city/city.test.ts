@@ -314,49 +314,6 @@ describe("busted", () => {
   });
 });
 
-describe("busted during a mission (issue #147)", () => {
-  const getaway = (stages: Record<string, unknown>[]) => (s: Parameters<NonNullable<Parameters<typeof cityGame>[0]>>[0]) => {
-    s.quests.push(quest({ id: "getaway", title: "Getaway", desc: "Lose the watch.", main: false, stages, mission: { kind: "side", giver: "rook_tamsin", reward: 1 } }));
-  };
-  // As in Rain Courier: an escape with no faction named, passed by the wanted level alone.
-  const lose = { text: "Lose the watch", objective: { type: "escape", n: 1 }, begin: [{ do: "add_wanted", n: 1 }] };
-  const drive = { text: "Drive to the gazebo", objective: { type: "drive", to: "palm_gazebo" } };
-
-  function arrestIn(g: Game): SimEvent[] {
-    giveMoney(g, 1000);
-    place(g, door(g, "rooks_garage").x, door(g, "rooks_garage").y + 3);
-    run(g, 2);
-    setStars(g, 1);
-    g.inject({ quests: { getaway: 0 } });
-    run(g, 2);
-    expect(stars(g)).toBeGreaterThanOrEqual(1);
-    put(g, "watch_officer", g.player.x + 1, g.player.y);
-    let ev: SimEvent[] = [];
-    for (let i = 0; i < 600 && !ev.some((e) => e.t === "busted"); i++) ev = ev.concat(run(g, 1));
-    return ev.concat(run(g, 2));
-  }
-
-  it("an arrest during an escape stage fails it with a plain reason and offers the retry; it never passes", () => {
-    const g = cityGame(getaway([lose, drive]));
-    const ev = arrestIn(g);
-    expect(ev.some((e) => e.t === "busted")).toBe(true);
-    expect(toasts(ev).some((t) => /lost the/i.test(t))).toBe(false);
-    expect(g.state.quests.find((q) => q.id === "getaway")).toMatchObject({ state: "active", stage: 0 });
-    expect(g.state.mode).toBe("failed");
-    expect(g.state.open!.failed).toMatchObject({ quest: "getaway", why: "You were arrested.", canRetry: true });
-    ui(g, { type: "retry" });
-    expect(g.state.mode).toBe("playing");
-    expect(g.state.quests.find((q) => q.id === "getaway")).toMatchObject({ state: "active", stage: 0 });
-  });
-
-  it("an arrest in a stage of a mission with no wanted part does not fail it", () => {
-    const g = cityGame(getaway([drive]));
-    arrestIn(g);
-    expect(g.state.mode).toBe("playing");
-    expect(g.state.open!.failed).toBeNull();
-  });
-});
-
 describe("an open world without jobs, property or armour", () => {
   it("never creates city data, views or arrests", () => {
     const g = openGame(openSpec("open_saltmarrow", false, plain), { camps: 2 }, 2);
