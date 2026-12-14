@@ -65,7 +65,27 @@
    "samples": [
     "/eval-samples/vector/gpt-6-luna/crop_stage-1.webp"
    ],
-   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><g stroke=\"#23405a\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M18 99 Q28 92 42 95 Q57 87 71 94 Q88 89 110 99 L106 109 Q65 114 22 108Z\" fill=\"#2f6b4f\"/><path d=\"M22 101 Q44 97 61 101 Q84 96 107 102\" fill=\"none\" stroke=\"#5f9f7a\" stroke-width=\"2\"/><path d=\"M36 96 Q37 72 32 48\" fill=\"none\" stroke=\"#2f6b4f\"/><path d=\"M51 95 Q50 69 55 38\" fill=\"none\" stroke=\"#2f6b4f\"/><path d=\"M65 95 Q65 66 64 31\" fill=\"none\" stroke=\"#2f6b4f\"/><path d=\"M79 95 Q81 69 75 42\" fill=\"none\" stroke=\"#2f6b4f\"/><path d=\"M93 96 Q91 …"
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><g stroke=\"#23405a\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M18 99 Q28 92 42 95 Q57 87 71 94 Q88 89 110 99 L106 109 Q65 114 22 108Z\" fill=\"#2f6b4f\"/><path d=\"M22 101 Q44 97 61 101 Q84 96 107 102\" fill=\"none\" stroke=\"#5f9f7a\" stroke-width=\"2\"/><path d=\"M36 96 Q37 72 32 48\" fill=\"none\" stroke=\"#2f6b4f\"/><path d=\"M51 95 Q50 69 55 38\" fill=\"none\" stroke=\"#2f6b4f\"/><path d=\"M65 95 Q65 66 64 31\" fill=\"none\" stroke=\"#2f6b4f\"/><path d=\"M79 95 Q81 69 75 42\" fill=\"none\" stroke=\"#2f6b4f\"/><path d=\"M93 96 Q91 …",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "crop_stage",
@@ -97,7 +117,27 @@
    "samples": [
     "/eval-samples/vector/gpt-6-luna/crop_stage-2.webp"
    ],
-   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><g stroke=\"#23405a\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M18 104 Q36 96 64 99 Q94 96 110 104 L105 113 Q64 120 23 113 Z\" fill=\"#23405a\" stroke-width=\"2\"/><path d=\"M22 104 Q42 98 64 101 Q88 98 106 104 Q84 111 64 110 Q41 111 22 104Z\" fill=\"#2f6b4f\" stroke-width=\"1.5\"/><path d=\"M39 103 Q42 76 42 49 M53 103 Q50 69 54 37 M65 103 Q66 72 64 45 M77 103 Q79 68 77 34 M91 103 Q87 77 89 50\" fill=\"none\" stroke=\"#2f6b4f\" stroke-width=\"3.5\"/><path d=\"M39 84 Q29 77 26 70 Q38 72 42 80 M52 79 Q43 70 42 62 Q52 66 54 75 M66 85 Q76 77 …"
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><g stroke=\"#23405a\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M18 104 Q36 96 64 99 Q94 96 110 104 L105 113 Q64 120 23 113 Z\" fill=\"#23405a\" stroke-width=\"2\"/><path d=\"M22 104 Q42 98 64 101 Q88 98 106 104 Q84 111 64 110 Q41 111 22 104Z\" fill=\"#2f6b4f\" stroke-width=\"1.5\"/><path d=\"M39 103 Q42 76 42 49 M53 103 Q50 69 54 37 M65 103 Q66 72 64 45 M77 103 Q79 68 77 34 M91 103 Q87 77 89 50\" fill=\"none\" stroke=\"#2f6b4f\" stroke-width=\"3.5\"/><path d=\"M39 84 Q29 77 26 70 Q38 72 42 80 M52 79 Q43 70 42 62 Q52 66 54 75 M66 85 Q76 77 …",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      5
+     ],
+     "mean": 4.5,
+     "n": 2,
+     "spread": 1
+    },
+    "readability": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "crop_stage",
@@ -129,7 +169,27 @@
    "samples": [
     "/eval-samples/vector/gpt-6-luna/crop_stage-3.webp"
    ],
-   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><path d=\"M24 99 Q64 88 104 99 L98 108 Q64 114 30 108Z\" fill=\"#23405a\"/><path d=\"M30 99 Q64 92 98 99 L94 104 Q64 109 34 104Z\" fill=\"#2f6b4f\"/><path d=\"M42 99 Q39 77 40 54\" fill=\"none\" stroke=\"#23405a\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M42 99 Q39 77 40 54\" fill=\"none\" stroke=\"#5f9f7a\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><path d=\"M54 98 Q51 72 54 43\" fill=\"none\" stroke=\"#23405a\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M54 98 Q51 72 54 43\" fill=\"none\" stroke=\"#5f9f7a\" stroke-width=\"2.5\" stroke-linecap=\"r…"
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><path d=\"M24 99 Q64 88 104 99 L98 108 Q64 114 30 108Z\" fill=\"#23405a\"/><path d=\"M30 99 Q64 92 98 99 L94 104 Q64 109 34 104Z\" fill=\"#2f6b4f\"/><path d=\"M42 99 Q39 77 40 54\" fill=\"none\" stroke=\"#23405a\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M42 99 Q39 77 40 54\" fill=\"none\" stroke=\"#5f9f7a\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><path d=\"M54 98 Q51 72 54 43\" fill=\"none\" stroke=\"#23405a\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M54 98 Q51 72 54 43\" fill=\"none\" stroke=\"#5f9f7a\" stroke-width=\"2.5\" stroke-linecap=\"r…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      3,
+      4
+     ],
+     "mean": 3.5,
+     "n": 2,
+     "spread": 1
+    },
+    "readability": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "held_tool",
@@ -161,7 +221,27 @@
    "samples": [
     "/eval-samples/vector/gpt-6-luna/held_tool-1.webp"
    ],
-   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\">\n  <g stroke=\"#3b2640\" stroke-linejoin=\"round\" stroke-linecap=\"round\">\n    <path d=\"M119 128 81 90 68 101 99 128Z\" fill=\"#5c2f1f\" stroke-width=\"4\"/>\n    <path d=\"m78 87 7-7 24 25-8 8Z\" fill=\"#a05a32\" stroke-width=\"3\"/>\n    <path d=\"M72 80 45 53\" fill=\"none\" stroke=\"#5c2f1f\" stroke-width=\"13\"/>\n    <path d=\"M72 80 45 53\" fill=\"none\" stroke=\"#a05a32\" stroke-width=\"7\"/>\n    <path d=\"m47 56-10-17-22-16 6-10 25 7 16 17 13-5 16 4-8 14-17 6-7 13Z\" fill=\"#c98f5a\" stroke-width=\"4\"/>\n    <path d=\"m16 23 6-10 25 7 16 17-10 8-15-15Z\" fill=\"#a05…"
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\">\n  <g stroke=\"#3b2640\" stroke-linejoin=\"round\" stroke-linecap=\"round\">\n    <path d=\"M119 128 81 90 68 101 99 128Z\" fill=\"#5c2f1f\" stroke-width=\"4\"/>\n    <path d=\"m78 87 7-7 24 25-8 8Z\" fill=\"#a05a32\" stroke-width=\"3\"/>\n    <path d=\"M72 80 45 53\" fill=\"none\" stroke=\"#5c2f1f\" stroke-width=\"13\"/>\n    <path d=\"M72 80 45 53\" fill=\"none\" stroke=\"#a05a32\" stroke-width=\"7\"/>\n    <path d=\"m47 56-10-17-22-16 6-10 25 7 16 17 13-5 16 4-8 14-17 6-7 13Z\" fill=\"#c98f5a\" stroke-width=\"4\"/>\n    <path d=\"m16 23 6-10 25 7 16 17-10 8-15-15Z\" fill=\"#a05…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      2,
+      2
+     ],
+     "mean": 2,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      2,
+      2
+     ],
+     "mean": 2,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "held_tool",
@@ -193,7 +273,27 @@
    "samples": [
     "/eval-samples/vector/gpt-6-luna/held_tool-2.webp"
    ],
-   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\">\n  <g stroke=\"#3b2640\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <!-- wooden handle, angled into the foreground -->\n    <path d=\"M113 128 105 120 58 64 67 57 119 111 128 119 128 128Z\" fill=\"#5c2f1f\" stroke-width=\"4\"/>\n    <path d=\"m109 124-8-9-38-46 3-3 42 45 9 8\" fill=\"none\" stroke=\"#a05a32\" stroke-width=\"4\"/>\n    <!-- stone head pointing up-left -->\n    <path d=\"M22 27 37 13 53 17 64 27 69 40 63 51 53 61 39 62 29 54 19 51 11 42 15 32Z\" fill=\"#c98f5a\" stroke-width=\"4\"/>\n    <path d=\"m22 27 15-14 16 4 11 10-14 2-10 10-14-3…"
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\">\n  <g stroke=\"#3b2640\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <!-- wooden handle, angled into the foreground -->\n    <path d=\"M113 128 105 120 58 64 67 57 119 111 128 119 128 128Z\" fill=\"#5c2f1f\" stroke-width=\"4\"/>\n    <path d=\"m109 124-8-9-38-46 3-3 42 45 9 8\" fill=\"none\" stroke=\"#a05a32\" stroke-width=\"4\"/>\n    <!-- stone head pointing up-left -->\n    <path d=\"M22 27 37 13 53 17 64 27 69 40 63 51 53 61 39 62 29 54 19 51 11 42 15 32Z\" fill=\"#c98f5a\" stroke-width=\"4\"/>\n    <path d=\"m22 27 15-14 16 4 11 10-14 2-10 10-14-3…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      2,
+      2
+     ],
+     "mean": 2,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "held_tool",
@@ -225,7 +325,27 @@
    "samples": [
     "/eval-samples/vector/gpt-6-luna/held_tool-3.webp"
    ],
-   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><path d=\"M128 98 112 83 91 69 79 75 93 91 105 106 116 124 128 128Z\" fill=\"#5c2f1f\"/><path d=\"m127 105-16-13-17-14-7 7 14 14 13 20 8 9 6-3Z\" fill=\"#a05a32\"/><path d=\"m98 69-8-7-6 5-18-18-7 7 18 19-5 8 8 7 9-7Z\" fill=\"#5c2f1f\"/><path d=\"m88 66-7-7 5-8-13-13-9-18-15-8-23 3-7 9 13 11 16 4 17 17 8 17 8 7Z\" fill=\"#3b2640\"/><path d=\"m78 62-7-8-16-16-15-4-11-9 15-2 13 7 10 17 14 12Z\" fill=\"#5c2f1f\"/><path d=\"m43 26 13 3 10 15-9 6-12-13-14-3Z\" fill=\"#a05a32\"/><path d=\"m28 25 9-10 16-2 13 7-10 9-13-4-12 5Z\" fill=\"#5c2f1f\"/><path d=\"m21 29 7-1…"
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><path d=\"M128 98 112 83 91 69 79 75 93 91 105 106 116 124 128 128Z\" fill=\"#5c2f1f\"/><path d=\"m127 105-16-13-17-14-7 7 14 14 13 20 8 9 6-3Z\" fill=\"#a05a32\"/><path d=\"m98 69-8-7-6 5-18-18-7 7 18 19-5 8 8 7 9-7Z\" fill=\"#5c2f1f\"/><path d=\"m88 66-7-7 5-8-13-13-9-18-15-8-23 3-7 9 13 11 16 4 17 17 8 17 8 7Z\" fill=\"#3b2640\"/><path d=\"m78 62-7-8-16-16-15-4-11-9 15-2 13 7 10 17 14 12Z\" fill=\"#5c2f1f\"/><path d=\"m43 26 13 3 10 15-9 6-12-13-14-3Z\" fill=\"#a05a32\"/><path d=\"m28 25 9-10 16-2 13 7-10 9-13-4-12 5Z\" fill=\"#5c2f1f\"/><path d=\"m21 29 7-1…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      2,
+      2
+     ],
+     "mean": 2,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      2,
+      2
+     ],
+     "mean": 2,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "placed_bed",
@@ -257,7 +377,27 @@
    "samples": [
     "/eval-samples/vector/gpt-6-luna/placed_bed-1.webp"
    ],
-   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\">\n  <g stroke=\"#4a2a4f\" stroke-linejoin=\"round\" stroke-linecap=\"round\">\n    <path d=\"M27 91l25 8v11l-25-9zM93 72l14 16v10L93 82z\" fill=\"#5e3724\" stroke-width=\"2\"/>\n    <path d=\"M23 32l55-16 29 75-55 18z\" fill=\"#5e3724\" stroke-width=\"3\"/>\n    <path d=\"M30 35l46-13 24 64-46 14z\" fill=\"#d99a6c\" stroke-width=\"2\"/>\n    <path d=\"M37 46l41-12 18 48-40 12z\" fill=\"#ffc46b\" stroke-width=\"2\"/>\n    <path d=\"M39 49l9-3 3 8-9 3zM57 44l9-3 3 8-9 3zM75 39l8-2 3 8-8 3zM46 67l9-3 3 8-9 3zM64 62l9-3 3 8-9 3zM82 57l8-3 3 8-8 3zM53 84l9-3 3 8-9 3zM71 79l…"
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\">\n  <g stroke=\"#4a2a4f\" stroke-linejoin=\"round\" stroke-linecap=\"round\">\n    <path d=\"M27 91l25 8v11l-25-9zM93 72l14 16v10L93 82z\" fill=\"#5e3724\" stroke-width=\"2\"/>\n    <path d=\"M23 32l55-16 29 75-55 18z\" fill=\"#5e3724\" stroke-width=\"3\"/>\n    <path d=\"M30 35l46-13 24 64-46 14z\" fill=\"#d99a6c\" stroke-width=\"2\"/>\n    <path d=\"M37 46l41-12 18 48-40 12z\" fill=\"#ffc46b\" stroke-width=\"2\"/>\n    <path d=\"M39 49l9-3 3 8-9 3zM57 44l9-3 3 8-9 3zM75 39l8-2 3 8-8 3zM46 67l9-3 3 8-9 3zM64 62l9-3 3 8-9 3zM82 57l8-3 3 8-8 3zM53 84l9-3 3 8-9 3zM71 79l…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      2,
+      2
+     ],
+     "mean": 2,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "placed_bed",
@@ -289,7 +429,27 @@
    "samples": [
     "/eval-samples/vector/gpt-6-luna/placed_bed-2.webp"
    ],
-   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\">\n  <g stroke=\"#4a2a4f\" stroke-linejoin=\"round\">\n    <path d=\"M27 27 77 16 109 84 58 102Z\" fill=\"#5e3724\" stroke-width=\"3\"/>\n    <path d=\"m58 102 51-18v8l-51 19z\" fill=\"#5e3724\" stroke-width=\"2.5\"/>\n    <path d=\"m109 84-32-68v8l32 68z\" fill=\"#a8663f\" stroke-width=\"2.5\"/>\n    <path d=\"M27 27 77 16 109 84 58 102Z\" fill=\"#a8663f\" stroke-width=\"2.5\"/>\n    <path d=\"m33 31 41-9 27 57-42 14z\" fill=\"#d99a6c\" stroke-width=\"1.8\"/>\n    <path d=\"m36 34 38-9 8 17-38 10z\" fill=\"#ffc46b\" stroke-width=\"1.5\"/>\n    <path d=\"m44 56 39-10 7 15-39 11z\" f…"
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\">\n  <g stroke=\"#4a2a4f\" stroke-linejoin=\"round\">\n    <path d=\"M27 27 77 16 109 84 58 102Z\" fill=\"#5e3724\" stroke-width=\"3\"/>\n    <path d=\"m58 102 51-18v8l-51 19z\" fill=\"#5e3724\" stroke-width=\"2.5\"/>\n    <path d=\"m109 84-32-68v8l32 68z\" fill=\"#a8663f\" stroke-width=\"2.5\"/>\n    <path d=\"M27 27 77 16 109 84 58 102Z\" fill=\"#a8663f\" stroke-width=\"2.5\"/>\n    <path d=\"m33 31 41-9 27 57-42 14z\" fill=\"#d99a6c\" stroke-width=\"1.8\"/>\n    <path d=\"m36 34 38-9 8 17-38 10z\" fill=\"#ffc46b\" stroke-width=\"1.5\"/>\n    <path d=\"m44 56 39-10 7 15-39 11z\" f…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      2,
+      3
+     ],
+     "mean": 2.5,
+     "n": 2,
+     "spread": 1
+    },
+    "readability": {
+     "scores": [
+      2,
+      2
+     ],
+     "mean": 2,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "placed_bed",
@@ -321,7 +481,27 @@
    "samples": [
     "/eval-samples/vector/gpt-6-luna/placed_bed-3.webp"
    ],
-   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\">\n  <g stroke=\"#4a2a4f\" stroke-linejoin=\"round\" stroke-linecap=\"round\">\n    <!-- feet and bed frame sides -->\n    <path d=\"M29 72 38 75 37 91 29 88Z\" fill=\"#5e3724\" stroke-width=\"2.5\"/>\n    <path d=\"M94 96 103 99 102 112 94 109Z\" fill=\"#5e3724\" stroke-width=\"2.5\"/>\n    <path d=\"M24 25 96 51 103 101 31 75Z\" fill=\"#a8663f\" stroke-width=\"3\"/>\n    <path d=\"M31 75 103 101 102 110 30 84Z\" fill=\"#5e3724\" stroke-width=\"2.5\"/>\n    <path d=\"M96 51 103 101 102 110 95 59Z\" fill=\"#5e3724\" stroke-width=\"2.5\"/>\n    <!-- headboard -->\n    <path d=\"M…"
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\">\n  <g stroke=\"#4a2a4f\" stroke-linejoin=\"round\" stroke-linecap=\"round\">\n    <!-- feet and bed frame sides -->\n    <path d=\"M29 72 38 75 37 91 29 88Z\" fill=\"#5e3724\" stroke-width=\"2.5\"/>\n    <path d=\"M94 96 103 99 102 112 94 109Z\" fill=\"#5e3724\" stroke-width=\"2.5\"/>\n    <path d=\"M24 25 96 51 103 101 31 75Z\" fill=\"#a8663f\" stroke-width=\"3\"/>\n    <path d=\"M31 75 103 101 102 110 30 84Z\" fill=\"#5e3724\" stroke-width=\"2.5\"/>\n    <path d=\"M96 51 103 101 102 110 95 59Z\" fill=\"#5e3724\" stroke-width=\"2.5\"/>\n    <!-- headboard -->\n    <path d=\"M…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      2,
+      2
+     ],
+     "mean": 2,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "padlock_beacon",
@@ -353,7 +533,27 @@
    "samples": [
     "/eval-samples/vector/gpt-6-luna/padlock_beacon-1.webp"
    ],
-   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\">\n  <defs>\n    <radialGradient id=\"aura\" cx=\"50%\" cy=\"50%\" r=\"50%\">\n      <stop offset=\"0\" stop-color=\"#ffb347\" stop-opacity=\"0.16\"/>\n      <stop offset=\"0.72\" stop-color=\"#ffb347\" stop-opacity=\"0.08\"/>\n      <stop offset=\"1\" stop-color=\"#ffb347\" stop-opacity=\"0\"/>\n    </radialGradient>\n    <linearGradient id=\"door\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n      <stop offset=\"0\" stop-color=\"#202c55\"/>\n      <stop offset=\"1\" stop-color=\"#141c3a\"/>\n    </linearGradient>\n    <linearGradient id=\"gold\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n      <stop offset=…"
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\">\n  <defs>\n    <radialGradient id=\"aura\" cx=\"50%\" cy=\"50%\" r=\"50%\">\n      <stop offset=\"0\" stop-color=\"#ffb347\" stop-opacity=\"0.16\"/>\n      <stop offset=\"0.72\" stop-color=\"#ffb347\" stop-opacity=\"0.08\"/>\n      <stop offset=\"1\" stop-color=\"#ffb347\" stop-opacity=\"0\"/>\n    </radialGradient>\n    <linearGradient id=\"door\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n      <stop offset=\"0\" stop-color=\"#202c55\"/>\n      <stop offset=\"1\" stop-color=\"#141c3a\"/>\n    </linearGradient>\n    <linearGradient id=\"gold\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n      <stop offset=…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "padlock_beacon",
@@ -385,7 +585,27 @@
    "samples": [
     "/eval-samples/vector/gpt-6-luna/padlock_beacon-2.webp"
    ],
-   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\">\n  <defs>\n    <radialGradient id=\"halo\" cx=\"50%\" cy=\"50%\" r=\"50%\">\n      <stop offset=\"0\" stop-color=\"#ffcf7a\" stop-opacity=\"0.25\"/>\n      <stop offset=\"0.72\" stop-color=\"#ffb347\" stop-opacity=\"0.12\"/>\n      <stop offset=\"1\" stop-color=\"#ffb347\" stop-opacity=\"0\"/>\n    </radialGradient>\n    <linearGradient id=\"door\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\">\n      <stop offset=\"0\" stop-color=\"#141c3a\"/>\n      <stop offset=\"0.5\" stop-color=\"#202c55\"/>\n      <stop offset=\"1\" stop-color=\"#141c3a\"/>\n    </linearGradient>\n  </defs>\n  <ellipse cx=\"64\" c…"
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\">\n  <defs>\n    <radialGradient id=\"halo\" cx=\"50%\" cy=\"50%\" r=\"50%\">\n      <stop offset=\"0\" stop-color=\"#ffcf7a\" stop-opacity=\"0.25\"/>\n      <stop offset=\"0.72\" stop-color=\"#ffb347\" stop-opacity=\"0.12\"/>\n      <stop offset=\"1\" stop-color=\"#ffb347\" stop-opacity=\"0\"/>\n    </radialGradient>\n    <linearGradient id=\"door\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\">\n      <stop offset=\"0\" stop-color=\"#141c3a\"/>\n      <stop offset=\"0.5\" stop-color=\"#202c55\"/>\n      <stop offset=\"1\" stop-color=\"#141c3a\"/>\n    </linearGradient>\n  </defs>\n  <ellipse cx=\"64\" c…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      3,
+      2
+     ],
+     "mean": 2.5,
+     "n": 2,
+     "spread": 1
+    },
+    "readability": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "padlock_beacon",
@@ -417,7 +637,27 @@
    "samples": [
     "/eval-samples/vector/gpt-6-luna/padlock_beacon-3.webp"
    ],
-   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><defs><radialGradient id=\"glow\"><stop offset=\"0\" stop-color=\"#ffcf7a\" stop-opacity=\".55\"/><stop offset=\"1\" stop-color=\"#ffb347\" stop-opacity=\"0\"/></radialGradient><linearGradient id=\"metal\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#2f3f72\"/><stop offset=\"1\" stop-color=\"#141c3a\"/></linearGradient></defs><circle cx=\"64\" cy=\"55\" r=\"47\" fill=\"url(#glow)\"/><circle cx=\"64\" cy=\"55\" r=\"37\" fill=\"none\" stroke=\"#ffb347\" stroke-width=\"2\" opacity=\".55\"/><circle cx=\"64\" cy=\"55\" r=\"31\" fill=\"none\" stroke=\"#ffcf7a\" stroke-width=\"1.…"
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><defs><radialGradient id=\"glow\"><stop offset=\"0\" stop-color=\"#ffcf7a\" stop-opacity=\".55\"/><stop offset=\"1\" stop-color=\"#ffb347\" stop-opacity=\"0\"/></radialGradient><linearGradient id=\"metal\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#2f3f72\"/><stop offset=\"1\" stop-color=\"#141c3a\"/></linearGradient></defs><circle cx=\"64\" cy=\"55\" r=\"47\" fill=\"url(#glow)\"/><circle cx=\"64\" cy=\"55\" r=\"37\" fill=\"none\" stroke=\"#ffb347\" stroke-width=\"2\" opacity=\".55\"/><circle cx=\"64\" cy=\"55\" r=\"31\" fill=\"none\" stroke=\"#ffcf7a\" stroke-width=\"1.…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "wreck_marker",
@@ -449,7 +689,27 @@
    "samples": [
     "/eval-samples/vector/gpt-6-luna/wreck_marker-1.webp"
    ],
-   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\">\n  <g>\n    <path d=\"M39 39 31 34 28 43 31 52 28 61 31 73 28 85 32 99 36 108 48 114 64 116 80 113 91 107 96 96 93 84 97 72 94 59 97 48 92 38 86 34 77 39 67 33 57 38 48 32Z\" fill=\"#150f0b\" stroke=\"#2a1e17\" stroke-width=\"3\"/>\n    <path d=\"M40 43 47 39 56 44 65 37 74 43 83 38 89 44 86 53 92 60 87 68 91 77 86 85 90 96 82 105 66 109 49 107 38 101 35 91 40 82 35 72 40 62 35 52Z\" fill=\"#433124\" stroke=\"#5f4632\" stroke-width=\"2\"/>\n    <path d=\"M43 53 52 48 62 51 71 47 83 52 80 63 71 67 59 64 48 68 40 63Z\" fill=\"#2a1e17\" stroke=\"#150f0b\" stro…"
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\">\n  <g>\n    <path d=\"M39 39 31 34 28 43 31 52 28 61 31 73 28 85 32 99 36 108 48 114 64 116 80 113 91 107 96 96 93 84 97 72 94 59 97 48 92 38 86 34 77 39 67 33 57 38 48 32Z\" fill=\"#150f0b\" stroke=\"#2a1e17\" stroke-width=\"3\"/>\n    <path d=\"M40 43 47 39 56 44 65 37 74 43 83 38 89 44 86 53 92 60 87 68 91 77 86 85 90 96 82 105 66 109 49 107 38 101 35 91 40 82 35 72 40 62 35 52Z\" fill=\"#433124\" stroke=\"#5f4632\" stroke-width=\"2\"/>\n    <path d=\"M43 53 52 48 62 51 71 47 83 52 80 63 71 67 59 64 48 68 40 63Z\" fill=\"#2a1e17\" stroke=\"#150f0b\" stro…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      3
+     ],
+     "mean": 3.5,
+     "n": 2,
+     "spread": 1
+    },
+    "readability": {
+     "scores": [
+      3,
+      2
+     ],
+     "mean": 2.5,
+     "n": 2,
+     "spread": 1
+    }
+   }
   },
   {
    "item": "wreck_marker",
@@ -481,7 +741,27 @@
    "samples": [
     "/eval-samples/vector/gpt-6-luna/wreck_marker-2.webp"
    ],
-   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\">\n  <g fill=\"none\" stroke=\"#5f4632\" stroke-width=\"5\" stroke-linecap=\"round\" opacity=\"0.8\">\n    <path d=\"M52 37c-7-8 2-11-2-17-3-4-1-7 2-10\"/>\n    <path d=\"M69 34c5-7-2-10 3-15 3-3 2-6 0-9\"/>\n  </g>\n  <g fill=\"#150f0b\" stroke=\"#150f0b\" stroke-width=\"3\" stroke-linejoin=\"round\">\n    <path d=\"M39 51l-5-8 4-8 8 3 5-7 8 5 7-6 7 7 9-2 3 8-5 9 5 8v39l-5 11-9 4-13 1-13-3-7-8-3-12V62z\"/>\n    <rect x=\"31\" y=\"57\" width=\"10\" height=\"18\" rx=\"4\"/>\n    <rect x=\"87\" y=\"57\" width=\"10\" height=\"18\" rx=\"4\"/>\n    <rect x=\"32\" y=\"84\" width=\"10\" height=\"16\"…"
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\">\n  <g fill=\"none\" stroke=\"#5f4632\" stroke-width=\"5\" stroke-linecap=\"round\" opacity=\"0.8\">\n    <path d=\"M52 37c-7-8 2-11-2-17-3-4-1-7 2-10\"/>\n    <path d=\"M69 34c5-7-2-10 3-15 3-3 2-6 0-9\"/>\n  </g>\n  <g fill=\"#150f0b\" stroke=\"#150f0b\" stroke-width=\"3\" stroke-linejoin=\"round\">\n    <path d=\"M39 51l-5-8 4-8 8 3 5-7 8 5 7-6 7 7 9-2 3 8-5 9 5 8v39l-5 11-9 4-13 1-13-3-7-8-3-12V62z\"/>\n    <rect x=\"31\" y=\"57\" width=\"10\" height=\"18\" rx=\"4\"/>\n    <rect x=\"87\" y=\"57\" width=\"10\" height=\"18\" rx=\"4\"/>\n    <rect x=\"32\" y=\"84\" width=\"10\" height=\"16\"…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      2,
+      2
+     ],
+     "mean": 2,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "wreck_marker",
@@ -513,7 +793,27 @@
    "samples": [
     "/eval-samples/vector/gpt-6-luna/wreck_marker-3.webp"
    ],
-   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><g stroke=\"#150f0b\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M44 39 31 43 28 56 31 68 27 83 31 101 42 111 86 111 97 101 101 83 97 68 100 56 97 43 84 39Z\" fill=\"#2a1e17\" stroke-width=\"4\"/><path d=\"M44 41 35 45 33 57 37 65 32 83 36 98 45 105 83 105 92 98 96 83 91 65 95 57 92 45 83 41Z\" fill=\"#433124\" stroke-width=\"2.5\"/><path d=\"m42 43-8 10 7 6-6 8 7 4-7 8 6 5-4 12 10 9 9-7 7 5 8-7 8 5 8-9-4-12 6-7-6-7 5-8-8-6-5-11-13 3-7-4-8 5Z\" fill=\"#5f4632\" stroke-width=\"2.5\"/><path d=\"m40 50 10 4-3 8 9 4-7 7 9 5-5 10 10 5 7-8 9 3 5…"
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><g stroke=\"#150f0b\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M44 39 31 43 28 56 31 68 27 83 31 101 42 111 86 111 97 101 101 83 97 68 100 56 97 43 84 39Z\" fill=\"#2a1e17\" stroke-width=\"4\"/><path d=\"M44 41 35 45 33 57 37 65 32 83 36 98 45 105 83 105 92 98 96 83 91 65 95 57 92 45 83 41Z\" fill=\"#433124\" stroke-width=\"2.5\"/><path d=\"m42 43-8 10 7 6-6 8 7 4-7 8 6 5-4 12 10 9 9-7 7 5 8-7 8 5 8-9-4-12 6-7-6-7 5-8-8-6-5-11-13 3-7-4-8 5Z\" fill=\"#5f4632\" stroke-width=\"2.5\"/><path d=\"m40 50 10 4-3 8 9 4-7 7 9 5-5 10 10 5 7-8 9 3 5…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      3,
+      2
+     ],
+     "mean": 2.5,
+     "n": 2,
+     "spread": 1
+    },
+    "readability": {
+     "scores": [
+      2,
+      2
+     ],
+     "mean": 2,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "minimap_icon",
@@ -545,7 +845,27 @@
    "samples": [
     "/eval-samples/vector/gpt-6-luna/minimap_icon-1.webp"
    ],
-   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><circle cx=\"64\" cy=\"64\" r=\"55\" fill=\"#0c071c\" stroke=\"#22f0ff\" stroke-width=\"5\"/><circle cx=\"64\" cy=\"64\" r=\"48\" fill=\"#150c30\"/><path d=\"M49 52V44a15 15 0 0 1 30 0v8\" fill=\"none\" stroke=\"#030208\" stroke-width=\"9\" stroke-linecap=\"round\"/><path d=\"M49 52V44a15 15 0 0 1 30 0v8\" fill=\"none\" stroke=\"#ff3df0\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M43 49h42l-4 43a5 5 0 0 1-5 5H52a5 5 0 0 1-5-5z\" fill=\"#22f0ff\" stroke=\"#030208\" stroke-width=\"5\" stroke-linejoin=\"round\"/><path d=\"M56 61v10m16-10v10\" fill=\"none\" stroke=\"#1f1245\" st…"
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><circle cx=\"64\" cy=\"64\" r=\"55\" fill=\"#0c071c\" stroke=\"#22f0ff\" stroke-width=\"5\"/><circle cx=\"64\" cy=\"64\" r=\"48\" fill=\"#150c30\"/><path d=\"M49 52V44a15 15 0 0 1 30 0v8\" fill=\"none\" stroke=\"#030208\" stroke-width=\"9\" stroke-linecap=\"round\"/><path d=\"M49 52V44a15 15 0 0 1 30 0v8\" fill=\"none\" stroke=\"#ff3df0\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M43 49h42l-4 43a5 5 0 0 1-5 5H52a5 5 0 0 1-5-5z\" fill=\"#22f0ff\" stroke=\"#030208\" stroke-width=\"5\" stroke-linejoin=\"round\"/><path d=\"M56 61v10m16-10v10\" fill=\"none\" stroke=\"#1f1245\" st…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "minimap_icon",
@@ -577,7 +897,27 @@
    "samples": [
     "/eval-samples/vector/gpt-6-luna/minimap_icon-2.webp"
    ],
-   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><circle cx=\"64\" cy=\"64\" r=\"57\" fill=\"#0c071c\" stroke=\"#22f0ff\" stroke-width=\"6\"/><circle cx=\"64\" cy=\"64\" r=\"48\" fill=\"#150c30\"/><path d=\"M42 50h44l5 43H37z\" fill=\"#ff3df0\" stroke=\"#030208\" stroke-width=\"5\" stroke-linejoin=\"round\"/><path d=\"M51 52V43a13 13 0 0 1 26 0v9\" fill=\"none\" stroke=\"#22f0ff\" stroke-width=\"7\" stroke-linecap=\"round\"/></svg>"
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><circle cx=\"64\" cy=\"64\" r=\"57\" fill=\"#0c071c\" stroke=\"#22f0ff\" stroke-width=\"6\"/><circle cx=\"64\" cy=\"64\" r=\"48\" fill=\"#150c30\"/><path d=\"M42 50h44l5 43H37z\" fill=\"#ff3df0\" stroke=\"#030208\" stroke-width=\"5\" stroke-linejoin=\"round\"/><path d=\"M51 52V43a13 13 0 0 1 26 0v9\" fill=\"none\" stroke=\"#22f0ff\" stroke-width=\"7\" stroke-linecap=\"round\"/></svg>",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "minimap_icon",
@@ -609,7 +949,27 @@
    "samples": [
     "/eval-samples/vector/gpt-6-luna/minimap_icon-3.webp"
    ],
-   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><circle cx=\"64\" cy=\"64\" r=\"57\" fill=\"#0c071c\" stroke=\"#22f0ff\" stroke-width=\"5\"/><circle cx=\"64\" cy=\"64\" r=\"48\" fill=\"#150c30\"/><path d=\"M43 53h42l-4 42H47z\" fill=\"#1f1245\" stroke=\"#22f0ff\" stroke-width=\"4\" stroke-linejoin=\"round\"/><path d=\"M52 54v-7a12 12 0 0 1 24 0v7\" fill=\"none\" stroke=\"#ff3df0\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M55 69v12m18-12v12\" stroke=\"#ff3df0\" stroke-width=\"4\" stroke-linecap=\"round\"/><circle cx=\"64\" cy=\"64\" r=\"57\" fill=\"none\" stroke=\"#030208\" stroke-width=\"2\"/></svg>"
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><circle cx=\"64\" cy=\"64\" r=\"57\" fill=\"#0c071c\" stroke=\"#22f0ff\" stroke-width=\"5\"/><circle cx=\"64\" cy=\"64\" r=\"48\" fill=\"#150c30\"/><path d=\"M43 53h42l-4 42H47z\" fill=\"#1f1245\" stroke=\"#22f0ff\" stroke-width=\"4\" stroke-linejoin=\"round\"/><path d=\"M52 54v-7a12 12 0 0 1 24 0v7\" fill=\"none\" stroke=\"#ff3df0\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M55 69v12m18-12v12\" stroke=\"#ff3df0\" stroke-width=\"4\" stroke-linecap=\"round\"/><circle cx=\"64\" cy=\"64\" r=\"57\" fill=\"none\" stroke=\"#030208\" stroke-width=\"2\"/></svg>",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "hud_emblem",
@@ -641,7 +1001,27 @@
    "samples": [
     "/eval-samples/vector/gpt-6-luna/hud_emblem-1.webp"
    ],
-   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\">\n  <path d=\"M64 11 103 25v32c0 27-16 47-39 60C41 104 25 84 25 57V25z\" fill=\"#120f16\"/>\n  <path d=\"M64 16 98 28v29c0 23-13 41-34 53C43 98 30 80 30 57V28z\" fill=\"#4f454e\" stroke=\"#241f27\" stroke-width=\"2\"/>\n  <path d=\"M64 22 92 32v25c0 20-11 35-28 46C47 92 36 77 36 57V32z\" fill=\"#3a323b\" stroke=\"#ffc978\" stroke-width=\"2\"/>\n  <path d=\"M64 43c-5-9-20-7-20 5 0 10 12 19 20 26 8-7 20-16 20-26 0-12-15-14-20-5z\" fill=\"#e23b4a\" stroke=\"#120f16\" stroke-width=\"3\" stroke-linejoin=\"round\"/>\n  <path d=\"M51 48c1-4 5-6 9-4\" fill=\"none\" stroke=\"#ffc9…"
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\">\n  <path d=\"M64 11 103 25v32c0 27-16 47-39 60C41 104 25 84 25 57V25z\" fill=\"#120f16\"/>\n  <path d=\"M64 16 98 28v29c0 23-13 41-34 53C43 98 30 80 30 57V28z\" fill=\"#4f454e\" stroke=\"#241f27\" stroke-width=\"2\"/>\n  <path d=\"M64 22 92 32v25c0 20-11 35-28 46C47 92 36 77 36 57V32z\" fill=\"#3a323b\" stroke=\"#ffc978\" stroke-width=\"2\"/>\n  <path d=\"M64 43c-5-9-20-7-20 5 0 10 12 19 20 26 8-7 20-16 20-26 0-12-15-14-20-5z\" fill=\"#e23b4a\" stroke=\"#120f16\" stroke-width=\"3\" stroke-linejoin=\"round\"/>\n  <path d=\"M51 48c1-4 5-6 9-4\" fill=\"none\" stroke=\"#ffc9…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "hud_emblem",
@@ -673,7 +1053,27 @@
    "samples": [
     "/eval-samples/vector/gpt-6-luna/hud_emblem-2.webp"
    ],
-   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><path d=\"M64 10 108 27v32c0 29-18 48-44 62C38 107 20 88 20 59V27z\" fill=\"#120f16\" stroke=\"#120f16\" stroke-width=\"4\" stroke-linejoin=\"round\"/><path d=\"M64 15 103 30v29c0 25-15 42-39 54C40 101 25 84 25 59V30z\" fill=\"#3a323b\" stroke=\"#ffc978\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><path d=\"M64 21 97 34v25c0 21-12 36-33 47C43 95 31 80 31 59V34z\" fill=\"#241f27\" stroke=\"#4f454e\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M64 83S39 68 39 51c0-8 5-13 12-13 6 0 10 4 13 9 3-5 7-9 13-9 7 0 12 5 12 13 0 17-25 32-25 32z\" fill=\"#e23b…"
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><path d=\"M64 10 108 27v32c0 29-18 48-44 62C38 107 20 88 20 59V27z\" fill=\"#120f16\" stroke=\"#120f16\" stroke-width=\"4\" stroke-linejoin=\"round\"/><path d=\"M64 15 103 30v29c0 25-15 42-39 54C40 101 25 84 25 59V30z\" fill=\"#3a323b\" stroke=\"#ffc978\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><path d=\"M64 21 97 34v25c0 21-12 36-33 47C43 95 31 80 31 59V34z\" fill=\"#241f27\" stroke=\"#4f454e\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M64 83S39 68 39 51c0-8 5-13 12-13 6 0 10 4 13 9 3-5 7-9 13-9 7 0 12 5 12 13 0 17-25 32-25 32z\" fill=\"#e23b…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "hud_emblem",
@@ -705,7 +1105,27 @@
    "samples": [
     "/eval-samples/vector/gpt-6-luna/hud_emblem-3.webp"
    ],
-   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><path d=\"M64 12 103 24v34c0 26-16 44-39 59C41 102 25 84 25 58V24Z\" fill=\"#120f16\"/><path d=\"M64 17 98 27v31c0 23-14 39-34 52C44 97 30 81 30 58V27Z\" fill=\"#ffc978\"/><path d=\"M64 22 93 31v27c0 20-12 34-29 46C47 92 35 78 35 58V31Z\" fill=\"#3a323b\"/><path d=\"M64 28 88 35v23c0 16-9 28-24 38C49 86 40 74 40 58V35Z\" fill=\"#241f27\"/><path d=\"M64 78S44 66 44 53c0-7 5-12 12-12 4 0 7 2 8 6 2-4 5-6 9-6 7 0 12 5 12 12 0 13-21 25-21 25Z\" fill=\"#e23b4a\" stroke=\"#120f16\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M53 50c1-3 3-4 6-4\" fill=\"non…"
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><path d=\"M64 12 103 24v34c0 26-16 44-39 59C41 102 25 84 25 58V24Z\" fill=\"#120f16\"/><path d=\"M64 17 98 27v31c0 23-14 39-34 52C44 97 30 81 30 58V27Z\" fill=\"#ffc978\"/><path d=\"M64 22 93 31v27c0 20-12 34-29 46C47 92 35 78 35 58V31Z\" fill=\"#3a323b\"/><path d=\"M64 28 88 35v23c0 16-9 28-24 38C49 86 40 74 40 58V35Z\" fill=\"#241f27\"/><path d=\"M64 78S44 66 44 53c0-7 5-12 12-12 4 0 7 2 8 6 2-4 5-6 9-6 7 0 12 5 12 12 0 13-21 25-21 25Z\" fill=\"#e23b4a\" stroke=\"#120f16\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M53 50c1-3 3-4 6-4\" fill=\"non…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "simple_tree",
@@ -737,7 +1157,27 @@
    "samples": [
     "/eval-samples/vector/gpt-6-luna/simple_tree-1.webp"
    ],
-   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><path d=\"M54 79h20v34H54z\" fill=\"#0f3028\"/><path d=\"M57 82h14v29H57z\" fill=\"#165a35\"/><circle cx=\"64\" cy=\"58\" r=\"43\" fill=\"#0f3028\"/><circle cx=\"64\" cy=\"56\" r=\"39\" fill=\"#165a35\"/><circle cx=\"47\" cy=\"43\" r=\"17\" fill=\"#2f8a4f\"/><circle cx=\"77\" cy=\"42\" r=\"18\" fill=\"#2f8a4f\"/><circle cx=\"44\" cy=\"68\" r=\"18\" fill=\"#2f8a4f\"/><circle cx=\"78\" cy=\"69\" r=\"18\" fill=\"#2f8a4f\"/><circle cx=\"63\" cy=\"73\" r=\"20\" fill=\"#2f8a4f\"/><circle cx=\"57\" cy=\"38\" r=\"11\" fill=\"#5fae6a\"/><circle cx=\"77\" cy=\"54\" r=\"12\" fill=\"#5fae6a\"/><circle cx=\"48\" cy=\"62\" r=\"10…"
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><path d=\"M54 79h20v34H54z\" fill=\"#0f3028\"/><path d=\"M57 82h14v29H57z\" fill=\"#165a35\"/><circle cx=\"64\" cy=\"58\" r=\"43\" fill=\"#0f3028\"/><circle cx=\"64\" cy=\"56\" r=\"39\" fill=\"#165a35\"/><circle cx=\"47\" cy=\"43\" r=\"17\" fill=\"#2f8a4f\"/><circle cx=\"77\" cy=\"42\" r=\"18\" fill=\"#2f8a4f\"/><circle cx=\"44\" cy=\"68\" r=\"18\" fill=\"#2f8a4f\"/><circle cx=\"78\" cy=\"69\" r=\"18\" fill=\"#2f8a4f\"/><circle cx=\"63\" cy=\"73\" r=\"20\" fill=\"#2f8a4f\"/><circle cx=\"57\" cy=\"38\" r=\"11\" fill=\"#5fae6a\"/><circle cx=\"77\" cy=\"54\" r=\"12\" fill=\"#5fae6a\"/><circle cx=\"48\" cy=\"62\" r=\"10…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      5,
+      4
+     ],
+     "mean": 4.5,
+     "n": 2,
+     "spread": 1
+    }
+   }
   },
   {
    "item": "simple_tree",
@@ -769,7 +1209,27 @@
    "samples": [
     "/eval-samples/vector/gpt-6-luna/simple_tree-2.webp"
    ],
-   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\">\n  <path d=\"M56 68h16v43H56z\" fill=\"#0f3028\"/>\n  <path d=\"M59 71h10v37H59z\" fill=\"#165a35\"/>\n  <path d=\"M64 77v25\" stroke=\"#2f8a4f\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n  <path d=\"M63 9c8-1 14 4 17 10 8-3 17 2 19 10 9 1 15 9 14 17 7 6 8 16 3 23 4 8 1 17-6 22 0 9-7 16-16 17-5 8-15 10-23 6-8 5-18 3-23-4-9 1-17-5-18-14-8-4-12-13-8-22-6-7-5-17 1-23-3-9 2-18 10-21 2-9 11-14 20-12 3-6 8-9 10-9z\" fill=\"#0f3028\"/>\n  <path d=\"M63 14c7-1 12 4 14 10 7-3 14 1 16 8 8 0 13 7 11 14 6 5 7 13 3 19 4 7 1 15-5 19 0 8-6 14-14 14-5 7-13 8-20 4-7 5-…"
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\">\n  <path d=\"M56 68h16v43H56z\" fill=\"#0f3028\"/>\n  <path d=\"M59 71h10v37H59z\" fill=\"#165a35\"/>\n  <path d=\"M64 77v25\" stroke=\"#2f8a4f\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n  <path d=\"M63 9c8-1 14 4 17 10 8-3 17 2 19 10 9 1 15 9 14 17 7 6 8 16 3 23 4 8 1 17-6 22 0 9-7 16-16 17-5 8-15 10-23 6-8 5-18 3-23-4-9 1-17-5-18-14-8-4-12-13-8-22-6-7-5-17 1-23-3-9 2-18 10-21 2-9 11-14 20-12 3-6 8-9 10-9z\" fill=\"#0f3028\"/>\n  <path d=\"M63 14c7-1 12 4 14 10 7-3 14 1 16 8 8 0 13 7 11 14 6 5 7 13 3 19 4 7 1 15-5 19 0 8-6 14-14 14-5 7-13 8-20 4-7 5-…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "simple_tree",
@@ -801,7 +1261,27 @@
    "samples": [
     "/eval-samples/vector/gpt-6-luna/simple_tree-3.webp"
    ],
-   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><path d=\"M51 77h26v35c0 4-3 7-7 7H58c-4 0-7-3-7-7z\" fill=\"#0f3028\"/><path d=\"M55 79h18v31H55z\" fill=\"#165a35\"/><ellipse cx=\"64\" cy=\"66\" rx=\"43\" ry=\"39\" fill=\"#0f3028\"/><circle cx=\"64\" cy=\"61\" r=\"36\" fill=\"#165a35\"/><circle cx=\"48\" cy=\"51\" r=\"19\" fill=\"#2f8a4f\"/><circle cx=\"77\" cy=\"47\" r=\"20\" fill=\"#2f8a4f\"/><circle cx=\"81\" cy=\"70\" r=\"20\" fill=\"#2f8a4f\"/><circle cx=\"52\" cy=\"76\" r=\"20\" fill=\"#2f8a4f\"/><circle cx=\"64\" cy=\"59\" r=\"21\" fill=\"#5fae6a\"/><circle cx=\"48\" cy=\"49\" r=\"10\" fill=\"#5fae6a\"/><circle cx=\"77\" cy=\"44\" r=\"11\" fill=\"#5fa…"
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><path d=\"M51 77h26v35c0 4-3 7-7 7H58c-4 0-7-3-7-7z\" fill=\"#0f3028\"/><path d=\"M55 79h18v31H55z\" fill=\"#165a35\"/><ellipse cx=\"64\" cy=\"66\" rx=\"43\" ry=\"39\" fill=\"#0f3028\"/><circle cx=\"64\" cy=\"61\" r=\"36\" fill=\"#165a35\"/><circle cx=\"48\" cy=\"51\" r=\"19\" fill=\"#2f8a4f\"/><circle cx=\"77\" cy=\"47\" r=\"20\" fill=\"#2f8a4f\"/><circle cx=\"81\" cy=\"70\" r=\"20\" fill=\"#2f8a4f\"/><circle cx=\"52\" cy=\"76\" r=\"20\" fill=\"#2f8a4f\"/><circle cx=\"64\" cy=\"59\" r=\"21\" fill=\"#5fae6a\"/><circle cx=\"48\" cy=\"49\" r=\"10\" fill=\"#5fae6a\"/><circle cx=\"77\" cy=\"44\" r=\"11\" fill=\"#5fa…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   }
   }
  ],
  "summary": {
@@ -885,6 +1365,24 @@
    "reps": 3,
    "repMin": 0.99745,
    "repMax": 1
+  },
+  "judged.faithfulness": {
+   "mean": 3.458333,
+   "min": 2,
+   "max": 5,
+   "n": 24,
+   "reps": 3,
+   "repMin": 3.375,
+   "repMax": 3.5625
+  },
+  "judged.readability": {
+   "mean": 3.166667,
+   "min": 2,
+   "max": 5,
+   "n": 24,
+   "reps": 3,
+   "repMin": 3,
+   "repMax": 3.375
   },
   "nonEmpty": {
    "mean": 1,
@@ -1004,7 +1502,9 @@
    "repMax": 1
   }
  },
- "notes": [],
+ "notes": [
+  "Judged columns: 2 blind judges per item at most, scores 1 to 5 on a written rubric; see each item for every score."
+ ],
  "limits": [
   "Eight briefs with three repetitions each by default: a small sample of one kind of drawing.",
   "Validity, size and complexity are measured in code; complexity counts detail, not whether the drawing is good. How well it reads and fits the brief are judged columns.",

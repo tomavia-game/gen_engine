@@ -65,7 +65,27 @@
    "samples": [
     "/eval-samples/vector/claude-sonnet-5-5/crop_stage-1.webp"
    ],
-   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><defs><linearGradient id=\"s\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#5f9f7a\"/><stop offset=\"1\" stop-color=\"#2f6b4f\"/></linearGradient></defs><g fill=\"none\" stroke=\"#2f6b4f\" stroke-width=\"4\" stroke-linecap=\"round\"><path d=\"M64 108 C64 80 64 60 64 34\"/><path d=\"M54 108 C50 86 44 70 40 50\"/><path d=\"M74 108 C78 86 84 70 88 50\"/><path d=\"M44 110 C36 94 28 84 22 70\"/><path d=\"M84 110 C92 94 100 84 106 70\"/></g><g fill=\"#9cc6b0\" stroke=\"#23405a\" stroke-width=\"2\"><ellipse cx=\"64\" cy=\"26\" rx=\"6\" ry=\"14\"/><ellipse cx=\"40\" c…"
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><defs><linearGradient id=\"s\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#5f9f7a\"/><stop offset=\"1\" stop-color=\"#2f6b4f\"/></linearGradient></defs><g fill=\"none\" stroke=\"#2f6b4f\" stroke-width=\"4\" stroke-linecap=\"round\"><path d=\"M64 108 C64 80 64 60 64 34\"/><path d=\"M54 108 C50 86 44 70 40 50\"/><path d=\"M74 108 C78 86 84 70 88 50\"/><path d=\"M44 110 C36 94 28 84 22 70\"/><path d=\"M84 110 C92 94 100 84 106 70\"/></g><g fill=\"#9cc6b0\" stroke=\"#23405a\" stroke-width=\"2\"><ellipse cx=\"64\" cy=\"26\" rx=\"6\" ry=\"14\"/><ellipse cx=\"40\" c…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "crop_stage",
@@ -97,7 +117,27 @@
    "samples": [
     "/eval-samples/vector/claude-sonnet-5-5/crop_stage-2.webp"
    ],
-   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><defs><linearGradient id=\"s\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#5f9f7a\"/><stop offset=\"1\" stop-color=\"#23405a\"/></linearGradient></defs><g fill=\"none\" stroke=\"#2f6b4f\" stroke-width=\"4\" stroke-linecap=\"round\"><path d=\"M64 108 C64 80 64 60 64 32\"/><path d=\"M52 108 C50 85 42 70 38 48\"/><path d=\"M76 108 C78 85 86 70 90 48\"/><path d=\"M40 110 C34 95 26 85 20 68\"/><path d=\"M88 110 C94 95 102 85 108 68\"/></g><g fill=\"#9cc6b0\" stroke=\"#2f6b4f\" stroke-width=\"2\"><ellipse cx=\"64\" cy=\"24\" rx=\"7\" ry=\"14\"/><ellipse cx=\"38\" c…"
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><defs><linearGradient id=\"s\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#5f9f7a\"/><stop offset=\"1\" stop-color=\"#23405a\"/></linearGradient></defs><g fill=\"none\" stroke=\"#2f6b4f\" stroke-width=\"4\" stroke-linecap=\"round\"><path d=\"M64 108 C64 80 64 60 64 32\"/><path d=\"M52 108 C50 85 42 70 38 48\"/><path d=\"M76 108 C78 85 86 70 90 48\"/><path d=\"M40 110 C34 95 26 85 20 68\"/><path d=\"M88 110 C94 95 102 85 108 68\"/></g><g fill=\"#9cc6b0\" stroke=\"#2f6b4f\" stroke-width=\"2\"><ellipse cx=\"64\" cy=\"24\" rx=\"7\" ry=\"14\"/><ellipse cx=\"38\" c…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "crop_stage",
@@ -129,7 +169,27 @@
    "samples": [
     "/eval-samples/vector/claude-sonnet-5-5/crop_stage-3.webp"
    ],
-   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><defs><linearGradient id=\"s\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#5f9f7a\"/><stop offset=\"1\" stop-color=\"#23405a\"/></linearGradient></defs><g fill=\"none\" stroke=\"#2f6b4f\" stroke-width=\"4\" stroke-linecap=\"round\"><path d=\"M64 108 C64 80 64 60 64 34\"/><path d=\"M52 108 C50 85 44 70 38 50\"/><path d=\"M76 108 C78 85 84 70 90 50\"/><path d=\"M40 108 C34 92 28 82 22 70\"/><path d=\"M88 108 C94 92 100 82 106 70\"/></g><g fill=\"#9cc6b0\" stroke=\"#2f6b4f\" stroke-width=\"2\"><ellipse cx=\"64\" cy=\"26\" rx=\"6\" ry=\"14\"/><ellipse cx=\"37\" c…"
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><defs><linearGradient id=\"s\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#5f9f7a\"/><stop offset=\"1\" stop-color=\"#23405a\"/></linearGradient></defs><g fill=\"none\" stroke=\"#2f6b4f\" stroke-width=\"4\" stroke-linecap=\"round\"><path d=\"M64 108 C64 80 64 60 64 34\"/><path d=\"M52 108 C50 85 44 70 38 50\"/><path d=\"M76 108 C78 85 84 70 90 50\"/><path d=\"M40 108 C34 92 28 82 22 70\"/><path d=\"M88 108 C94 92 100 82 106 70\"/></g><g fill=\"#9cc6b0\" stroke=\"#2f6b4f\" stroke-width=\"2\"><ellipse cx=\"64\" cy=\"26\" rx=\"6\" ry=\"14\"/><ellipse cx=\"37\" c…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      3,
+      4
+     ],
+     "mean": 3.5,
+     "n": 2,
+     "spread": 1
+    },
+    "readability": {
+     "scores": [
+      3,
+      4
+     ],
+     "mean": 3.5,
+     "n": 2,
+     "spread": 1
+    }
+   }
   },
   {
    "item": "held_tool",
@@ -161,7 +221,27 @@
    "samples": [
     "/eval-samples/vector/claude-sonnet-5-5/held_tool-1.webp"
    ],
-   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><defs><linearGradient id=\"h\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\"><stop offset=\"0\" stop-color=\"#c98f5a\"/><stop offset=\"1\" stop-color=\"#a05a32\"/></linearGradient></defs><polygon points=\"108,128 128,128 128,106 56,38 46,48\" fill=\"#5c2f1f\" stroke=\"#3b2640\" stroke-width=\"3\" stroke-linejoin=\"round\"/><polygon points=\"112,124 124,124 124,110 56,44 50,50\" fill=\"url(#h)\"/><line x1=\"58\" y1=\"50\" x2=\"118\" y2=\"112\" stroke=\"#5c2f1f\" stroke-width=\"2\" opacity=\"0.6\"/><path d=\"M14 52 Q30 14 78 18 Q86 20 84 26 Q52 26 38 62 Q34 70 28 66 Q10 60 14 52 Z\" fill=\"#c…"
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><defs><linearGradient id=\"h\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\"><stop offset=\"0\" stop-color=\"#c98f5a\"/><stop offset=\"1\" stop-color=\"#a05a32\"/></linearGradient></defs><polygon points=\"108,128 128,128 128,106 56,38 46,48\" fill=\"#5c2f1f\" stroke=\"#3b2640\" stroke-width=\"3\" stroke-linejoin=\"round\"/><polygon points=\"112,124 124,124 124,110 56,44 50,50\" fill=\"url(#h)\"/><line x1=\"58\" y1=\"50\" x2=\"118\" y2=\"112\" stroke=\"#5c2f1f\" stroke-width=\"2\" opacity=\"0.6\"/><path d=\"M14 52 Q30 14 78 18 Q86 20 84 26 Q52 26 38 62 Q34 70 28 66 Q10 60 14 52 Z\" fill=\"#c…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "held_tool",
@@ -193,7 +273,27 @@
    "samples": [
     "/eval-samples/vector/claude-sonnet-5-5/held_tool-2.webp"
    ],
-   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><defs><linearGradient id=\"w\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\"><stop offset=\"0\" stop-color=\"#c98f5a\"/><stop offset=\"1\" stop-color=\"#a05a32\"/></linearGradient></defs><g stroke-linejoin=\"round\" stroke-linecap=\"round\"><polygon points=\"52,34 60,26 120,100 112,112 100,118\" fill=\"#3b2640\" opacity=\"0.0\"/><path d=\"M56 36 L108 108\" stroke=\"#3b2640\" stroke-width=\"17\" fill=\"none\"/><path d=\"M56 36 L108 108\" stroke=\"url(#w)\" stroke-width=\"11\" fill=\"none\"/><path d=\"M58 40 L106 106\" stroke=\"#ffcf7a\" stroke-width=\"2\" fill=\"none\" opacity=\"0.6\"/><path d=\"M…"
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><defs><linearGradient id=\"w\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\"><stop offset=\"0\" stop-color=\"#c98f5a\"/><stop offset=\"1\" stop-color=\"#a05a32\"/></linearGradient></defs><g stroke-linejoin=\"round\" stroke-linecap=\"round\"><polygon points=\"52,34 60,26 120,100 112,112 100,118\" fill=\"#3b2640\" opacity=\"0.0\"/><path d=\"M56 36 L108 108\" stroke=\"#3b2640\" stroke-width=\"17\" fill=\"none\"/><path d=\"M56 36 L108 108\" stroke=\"url(#w)\" stroke-width=\"11\" fill=\"none\"/><path d=\"M58 40 L106 106\" stroke=\"#ffcf7a\" stroke-width=\"2\" fill=\"none\" opacity=\"0.6\"/><path d=\"M…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "held_tool",
@@ -225,7 +325,27 @@
    "samples": [
     "/eval-samples/vector/claude-sonnet-5-5/held_tool-3.webp"
    ],
-   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><defs><linearGradient id=\"h\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\"><stop offset=\"0\" stop-color=\"#c98f5a\"/><stop offset=\"1\" stop-color=\"#a05a32\"/></linearGradient></defs><polygon points=\"108,128 128,108 128,128\" fill=\"#5c2f1f\"/><polygon points=\"112,124 124,112 56,44 44,56\" fill=\"url(#h)\" stroke=\"#5c2f1f\" stroke-width=\"3\" stroke-linejoin=\"round\"/><line x1=\"52\" y1=\"54\" x2=\"114\" y2=\"116\" stroke=\"#ffcf7a\" stroke-width=\"2\" opacity=\"0.6\"/><path d=\"M18 52 Q30 20 70 18 L76 28 Q46 30 34 58 Z\" fill=\"#a05a32\" stroke=\"#3b2640\" stroke-width=\"3\" stroke-line…"
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><defs><linearGradient id=\"h\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\"><stop offset=\"0\" stop-color=\"#c98f5a\"/><stop offset=\"1\" stop-color=\"#a05a32\"/></linearGradient></defs><polygon points=\"108,128 128,108 128,128\" fill=\"#5c2f1f\"/><polygon points=\"112,124 124,112 56,44 44,56\" fill=\"url(#h)\" stroke=\"#5c2f1f\" stroke-width=\"3\" stroke-linejoin=\"round\"/><line x1=\"52\" y1=\"54\" x2=\"114\" y2=\"116\" stroke=\"#ffcf7a\" stroke-width=\"2\" opacity=\"0.6\"/><path d=\"M18 52 Q30 20 70 18 L76 28 Q46 30 34 58 Z\" fill=\"#a05a32\" stroke=\"#3b2640\" stroke-width=\"3\" stroke-line…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      5
+     ],
+     "mean": 4.5,
+     "n": 2,
+     "spread": 1
+    },
+    "readability": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "placed_bed",
@@ -257,7 +377,27 @@
    "samples": [
     "/eval-samples/vector/claude-sonnet-5-5/placed_bed-1.webp"
    ],
-   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><ellipse cx=\"64\" cy=\"108\" rx=\"50\" ry=\"10\" fill=\"#4a2a4f\" opacity=\"0.35\"/><polygon points=\"24,36 84,18 112,36 112,98 52,114 24,98\" fill=\"#5e3724\"/><polygon points=\"24,36 84,18 112,36 52,54\" fill=\"#a8663f\" stroke=\"#5e3724\" stroke-width=\"3\" stroke-linejoin=\"round\"/><polygon points=\"24,36 52,54 52,114 24,98\" fill=\"#a8663f\" stroke=\"#5e3724\" stroke-width=\"3\" stroke-linejoin=\"round\"/><polygon points=\"52,54 112,36 112,98 52,114\" fill=\"#d99a6c\" stroke=\"#5e3724\" stroke-width=\"3\" stroke-linejoin=\"round\"/><polygon points=\"34,38 82,25 102,38 54,…"
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><ellipse cx=\"64\" cy=\"108\" rx=\"50\" ry=\"10\" fill=\"#4a2a4f\" opacity=\"0.35\"/><polygon points=\"24,36 84,18 112,36 112,98 52,114 24,98\" fill=\"#5e3724\"/><polygon points=\"24,36 84,18 112,36 52,54\" fill=\"#a8663f\" stroke=\"#5e3724\" stroke-width=\"3\" stroke-linejoin=\"round\"/><polygon points=\"24,36 52,54 52,114 24,98\" fill=\"#a8663f\" stroke=\"#5e3724\" stroke-width=\"3\" stroke-linejoin=\"round\"/><polygon points=\"52,54 112,36 112,98 52,114\" fill=\"#d99a6c\" stroke=\"#5e3724\" stroke-width=\"3\" stroke-linejoin=\"round\"/><polygon points=\"34,38 82,25 102,38 54,…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      1,
+      2
+     ],
+     "mean": 1.5,
+     "n": 2,
+     "spread": 1
+    },
+    "readability": {
+     "scores": [
+      1,
+      2
+     ],
+     "mean": 1.5,
+     "n": 2,
+     "spread": 1
+    }
+   }
   },
   {
    "item": "placed_bed",
@@ -289,7 +429,27 @@
    "samples": [
     "/eval-samples/vector/claude-sonnet-5-5/placed_bed-2.webp"
    ],
-   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><ellipse cx=\"64\" cy=\"108\" rx=\"50\" ry=\"10\" fill=\"#4a2a4f\" opacity=\"0.4\"/><polygon points=\"24,40 84,22 112,40 112,96 52,112 24,96\" fill=\"#5e3724\"/><polygon points=\"24,40 84,22 112,40 52,58\" fill=\"#a8663f\" stroke=\"#5e3724\" stroke-width=\"2\"/><polygon points=\"24,40 52,58 52,112 24,96\" fill=\"#a8663f\" stroke=\"#5e3724\" stroke-width=\"2\"/><polygon points=\"52,58 112,40 112,96 52,112\" fill=\"#5e3724\" stroke=\"#4a2a4f\" stroke-width=\"2\"/><polygon points=\"30,41 84,27 104,41 52,54\" fill=\"#fff17a\"/><polygon points=\"56,64 106,46 106,90 56,106\" fill=\"#4…"
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><ellipse cx=\"64\" cy=\"108\" rx=\"50\" ry=\"10\" fill=\"#4a2a4f\" opacity=\"0.4\"/><polygon points=\"24,40 84,22 112,40 112,96 52,112 24,96\" fill=\"#5e3724\"/><polygon points=\"24,40 84,22 112,40 52,58\" fill=\"#a8663f\" stroke=\"#5e3724\" stroke-width=\"2\"/><polygon points=\"24,40 52,58 52,112 24,96\" fill=\"#a8663f\" stroke=\"#5e3724\" stroke-width=\"2\"/><polygon points=\"52,58 112,40 112,96 52,112\" fill=\"#5e3724\" stroke=\"#4a2a4f\" stroke-width=\"2\"/><polygon points=\"30,41 84,27 104,41 52,54\" fill=\"#fff17a\"/><polygon points=\"56,64 106,46 106,90 56,106\" fill=\"#4…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      1,
+      2
+     ],
+     "mean": 1.5,
+     "n": 2,
+     "spread": 1
+    },
+    "readability": {
+     "scores": [
+      1,
+      2
+     ],
+     "mean": 1.5,
+     "n": 2,
+     "spread": 1
+    }
+   }
   },
   {
    "item": "placed_bed",
@@ -321,7 +481,27 @@
    "samples": [
     "/eval-samples/vector/claude-sonnet-5-5/placed_bed-3.webp"
    ],
-   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><ellipse cx=\"64\" cy=\"108\" rx=\"50\" ry=\"10\" fill=\"#4a2a4f\" opacity=\"0.35\"/><polygon points=\"18,40 84,16 114,32 114,96 84,112 18,92\" fill=\"#5e3724\"/><polygon points=\"18,40 84,16 114,32 48,58\" fill=\"#a8663f\" stroke=\"#5e3724\" stroke-width=\"2\"/><polygon points=\"18,40 48,58 48,112 18,92\" fill=\"#a8663f\" stroke=\"#5e3724\" stroke-width=\"2\"/><polygon points=\"48,58 114,32 114,96 48,112\" fill=\"#5e3724\"/><polygon points=\"48,58 114,32 114,90 48,106\" fill=\"#4a2a4f\" opacity=\"0.0\"/><polygon points=\"24,42 48,62 48,100 24,88\" fill=\"#fff17a\" opacity=\"0\"/…"
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><ellipse cx=\"64\" cy=\"108\" rx=\"50\" ry=\"10\" fill=\"#4a2a4f\" opacity=\"0.35\"/><polygon points=\"18,40 84,16 114,32 114,96 84,112 18,92\" fill=\"#5e3724\"/><polygon points=\"18,40 84,16 114,32 48,58\" fill=\"#a8663f\" stroke=\"#5e3724\" stroke-width=\"2\"/><polygon points=\"18,40 48,58 48,112 18,92\" fill=\"#a8663f\" stroke=\"#5e3724\" stroke-width=\"2\"/><polygon points=\"48,58 114,32 114,96 48,112\" fill=\"#5e3724\"/><polygon points=\"48,58 114,32 114,90 48,106\" fill=\"#4a2a4f\" opacity=\"0.0\"/><polygon points=\"24,42 48,62 48,100 24,88\" fill=\"#fff17a\" opacity=\"0\"/…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      1,
+      2
+     ],
+     "mean": 1.5,
+     "n": 2,
+     "spread": 1
+    },
+    "readability": {
+     "scores": [
+      1,
+      2
+     ],
+     "mean": 1.5,
+     "n": 2,
+     "spread": 1
+    }
+   }
   },
   {
    "item": "padlock_beacon",
@@ -353,7 +533,27 @@
    "samples": [
     "/eval-samples/vector/claude-sonnet-5-5/padlock_beacon-1.webp"
    ],
-   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><defs><radialGradient id=\"g\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\"55%\" stop-color=\"#ffb347\" stop-opacity=\"0.5\"/><stop offset=\"100%\" stop-color=\"#ffb347\" stop-opacity=\"0\"/></radialGradient></defs><circle cx=\"64\" cy=\"62\" r=\"60\" fill=\"url(#g)\"/><circle cx=\"64\" cy=\"62\" r=\"46\" fill=\"#141c3a\" stroke=\"#ffcf7a\" stroke-width=\"4\"/><circle cx=\"64\" cy=\"62\" r=\"38\" fill=\"#202c55\" stroke=\"#ffb347\" stroke-width=\"2\" opacity=\"0.8\"/><path d=\"M48 60V46a16 16 0 0 1 32 0V60\" fill=\"none\" stroke=\"#ffcf7a\" stroke-width=\"7\" stroke-linecap=\"round\"/><rect x…"
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><defs><radialGradient id=\"g\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\"55%\" stop-color=\"#ffb347\" stop-opacity=\"0.5\"/><stop offset=\"100%\" stop-color=\"#ffb347\" stop-opacity=\"0\"/></radialGradient></defs><circle cx=\"64\" cy=\"62\" r=\"60\" fill=\"url(#g)\"/><circle cx=\"64\" cy=\"62\" r=\"46\" fill=\"#141c3a\" stroke=\"#ffcf7a\" stroke-width=\"4\"/><circle cx=\"64\" cy=\"62\" r=\"38\" fill=\"#202c55\" stroke=\"#ffb347\" stroke-width=\"2\" opacity=\"0.8\"/><path d=\"M48 60V46a16 16 0 0 1 32 0V60\" fill=\"none\" stroke=\"#ffcf7a\" stroke-width=\"7\" stroke-linecap=\"round\"/><rect x…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "padlock_beacon",
@@ -385,7 +585,27 @@
    "samples": [
     "/eval-samples/vector/claude-sonnet-5-5/padlock_beacon-2.webp"
    ],
-   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><defs><radialGradient id=\"g\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\"0.55\" stop-color=\"#ffb347\" stop-opacity=\"0.5\"/><stop offset=\"0.8\" stop-color=\"#ffcf7a\" stop-opacity=\"0.25\"/><stop offset=\"1\" stop-color=\"#ffb347\" stop-opacity=\"0\"/></radialGradient></defs><circle cx=\"64\" cy=\"62\" r=\"60\" fill=\"url(#g)\"/><circle cx=\"64\" cy=\"62\" r=\"46\" fill=\"#141c3a\" stroke=\"#ffcf7a\" stroke-width=\"4\"/><circle cx=\"64\" cy=\"62\" r=\"39\" fill=\"#202c55\"/><path d=\"M48 62V50a16 16 0 0 1 32 0V62\" fill=\"none\" stroke=\"#ffcf7a\" stroke-width=\"8\" stroke-linecap=\"roun…"
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><defs><radialGradient id=\"g\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\"0.55\" stop-color=\"#ffb347\" stop-opacity=\"0.5\"/><stop offset=\"0.8\" stop-color=\"#ffcf7a\" stop-opacity=\"0.25\"/><stop offset=\"1\" stop-color=\"#ffb347\" stop-opacity=\"0\"/></radialGradient></defs><circle cx=\"64\" cy=\"62\" r=\"60\" fill=\"url(#g)\"/><circle cx=\"64\" cy=\"62\" r=\"46\" fill=\"#141c3a\" stroke=\"#ffcf7a\" stroke-width=\"4\"/><circle cx=\"64\" cy=\"62\" r=\"39\" fill=\"#202c55\"/><path d=\"M48 62V50a16 16 0 0 1 32 0V62\" fill=\"none\" stroke=\"#ffcf7a\" stroke-width=\"8\" stroke-linecap=\"roun…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "padlock_beacon",
@@ -417,7 +637,27 @@
    "samples": [
     "/eval-samples/vector/claude-sonnet-5-5/padlock_beacon-3.webp"
    ],
-   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><defs><radialGradient id=\"g\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\"0.6\" stop-color=\"#ffb347\" stop-opacity=\"0.5\"/><stop offset=\"1\" stop-color=\"#ffb347\" stop-opacity=\"0\"/></radialGradient></defs><circle cx=\"64\" cy=\"62\" r=\"60\" fill=\"url(#g)\"/><circle cx=\"64\" cy=\"62\" r=\"46\" fill=\"#141c3a\" stroke=\"#ffcf7a\" stroke-width=\"4\"/><circle cx=\"64\" cy=\"62\" r=\"38\" fill=\"#202c55\" stroke=\"#ffb347\" stroke-width=\"2\" opacity=\"0.8\"/><path d=\"M49 58V46a15 15 0 0 1 30 0V58\" fill=\"none\" stroke=\"#ffcf7a\" stroke-width=\"7\" stroke-linecap=\"round\"/><rect x=\"4…"
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><defs><radialGradient id=\"g\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\"0.6\" stop-color=\"#ffb347\" stop-opacity=\"0.5\"/><stop offset=\"1\" stop-color=\"#ffb347\" stop-opacity=\"0\"/></radialGradient></defs><circle cx=\"64\" cy=\"62\" r=\"60\" fill=\"url(#g)\"/><circle cx=\"64\" cy=\"62\" r=\"46\" fill=\"#141c3a\" stroke=\"#ffcf7a\" stroke-width=\"4\"/><circle cx=\"64\" cy=\"62\" r=\"38\" fill=\"#202c55\" stroke=\"#ffb347\" stroke-width=\"2\" opacity=\"0.8\"/><path d=\"M49 58V46a15 15 0 0 1 30 0V58\" fill=\"none\" stroke=\"#ffcf7a\" stroke-width=\"7\" stroke-linecap=\"round\"/><rect x=\"4…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "wreck_marker",
@@ -449,7 +689,27 @@
    "samples": [
     "/eval-samples/vector/claude-sonnet-5-5/wreck_marker-1.webp"
    ],
-   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><defs><radialGradient id=\"s\"><stop offset=\"0\" stop-color=\"#5f4632\" stop-opacity=\"0.8\"/><stop offset=\"1\" stop-color=\"#433124\" stop-opacity=\"0\"/></radialGradient></defs><ellipse cx=\"64\" cy=\"72\" rx=\"34\" ry=\"46\" fill=\"#150f0b\" opacity=\"0.35\"/><rect x=\"38\" y=\"34\" width=\"52\" height=\"88\" rx=\"12\" fill=\"#2a1e17\" stroke=\"#150f0b\" stroke-width=\"4\"/><rect x=\"28\" y=\"46\" width=\"10\" height=\"18\" rx=\"3\" fill=\"#150f0b\"/><rect x=\"90\" y=\"46\" width=\"10\" height=\"18\" rx=\"3\" fill=\"#150f0b\"/><rect x=\"28\" y=\"92\" width=\"10\" height=\"18\" rx=\"3\" fill=\"#150f0b\"/>…"
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><defs><radialGradient id=\"s\"><stop offset=\"0\" stop-color=\"#5f4632\" stop-opacity=\"0.8\"/><stop offset=\"1\" stop-color=\"#433124\" stop-opacity=\"0\"/></radialGradient></defs><ellipse cx=\"64\" cy=\"72\" rx=\"34\" ry=\"46\" fill=\"#150f0b\" opacity=\"0.35\"/><rect x=\"38\" y=\"34\" width=\"52\" height=\"88\" rx=\"12\" fill=\"#2a1e17\" stroke=\"#150f0b\" stroke-width=\"4\"/><rect x=\"28\" y=\"46\" width=\"10\" height=\"18\" rx=\"3\" fill=\"#150f0b\"/><rect x=\"90\" y=\"46\" width=\"10\" height=\"18\" rx=\"3\" fill=\"#150f0b\"/><rect x=\"28\" y=\"92\" width=\"10\" height=\"18\" rx=\"3\" fill=\"#150f0b\"/>…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "wreck_marker",
@@ -481,7 +741,27 @@
    "samples": [
     "/eval-samples/vector/claude-sonnet-5-5/wreck_marker-2.webp"
    ],
-   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><rect x=\"38\" y=\"34\" width=\"52\" height=\"84\" rx=\"12\" fill=\"#2a1e17\" stroke=\"#150f0b\" stroke-width=\"4\"/><rect x=\"28\" y=\"46\" width=\"12\" height=\"18\" rx=\"3\" fill=\"#150f0b\"/><rect x=\"88\" y=\"46\" width=\"12\" height=\"18\" rx=\"3\" fill=\"#150f0b\"/><rect x=\"28\" y=\"92\" width=\"12\" height=\"18\" rx=\"3\" fill=\"#150f0b\"/><rect x=\"88\" y=\"92\" width=\"12\" height=\"18\" rx=\"3\" fill=\"#150f0b\"/><rect x=\"46\" y=\"66\" width=\"36\" height=\"30\" rx=\"6\" fill=\"#150f0b\"/><polygon points=\"42,50 52,42 60,52 68,40 78,52 86,44 88,56 40,58\" fill=\"#5f4632\" stroke=\"#150f0b\" stroke-wi…"
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><rect x=\"38\" y=\"34\" width=\"52\" height=\"84\" rx=\"12\" fill=\"#2a1e17\" stroke=\"#150f0b\" stroke-width=\"4\"/><rect x=\"28\" y=\"46\" width=\"12\" height=\"18\" rx=\"3\" fill=\"#150f0b\"/><rect x=\"88\" y=\"46\" width=\"12\" height=\"18\" rx=\"3\" fill=\"#150f0b\"/><rect x=\"28\" y=\"92\" width=\"12\" height=\"18\" rx=\"3\" fill=\"#150f0b\"/><rect x=\"88\" y=\"92\" width=\"12\" height=\"18\" rx=\"3\" fill=\"#150f0b\"/><rect x=\"46\" y=\"66\" width=\"36\" height=\"30\" rx=\"6\" fill=\"#150f0b\"/><polygon points=\"42,50 52,42 60,52 68,40 78,52 86,44 88,56 40,58\" fill=\"#5f4632\" stroke=\"#150f0b\" stroke-wi…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "wreck_marker",
@@ -513,7 +793,27 @@
    "samples": [
     "/eval-samples/vector/claude-sonnet-5-5/wreck_marker-3.webp"
    ],
-   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><defs><radialGradient id=\"s\"><stop offset=\"0\" stop-color=\"#5f4632\" stop-opacity=\"0.8\"/><stop offset=\"1\" stop-color=\"#433124\" stop-opacity=\"0\"/></radialGradient></defs><ellipse cx=\"64\" cy=\"100\" rx=\"34\" ry=\"8\" fill=\"#150f0b\" opacity=\"0.4\"/><rect x=\"40\" y=\"34\" width=\"48\" height=\"70\" rx=\"10\" fill=\"#2a1e17\" stroke=\"#150f0b\" stroke-width=\"4\"/><rect x=\"34\" y=\"46\" width=\"8\" height=\"16\" rx=\"2\" fill=\"#150f0b\"/><rect x=\"86\" y=\"46\" width=\"8\" height=\"16\" rx=\"2\" fill=\"#150f0b\"/><rect x=\"34\" y=\"82\" width=\"8\" height=\"16\" rx=\"2\" fill=\"#150f0b\"/><rec…"
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><defs><radialGradient id=\"s\"><stop offset=\"0\" stop-color=\"#5f4632\" stop-opacity=\"0.8\"/><stop offset=\"1\" stop-color=\"#433124\" stop-opacity=\"0\"/></radialGradient></defs><ellipse cx=\"64\" cy=\"100\" rx=\"34\" ry=\"8\" fill=\"#150f0b\" opacity=\"0.4\"/><rect x=\"40\" y=\"34\" width=\"48\" height=\"70\" rx=\"10\" fill=\"#2a1e17\" stroke=\"#150f0b\" stroke-width=\"4\"/><rect x=\"34\" y=\"46\" width=\"8\" height=\"16\" rx=\"2\" fill=\"#150f0b\"/><rect x=\"86\" y=\"46\" width=\"8\" height=\"16\" rx=\"2\" fill=\"#150f0b\"/><rect x=\"34\" y=\"82\" width=\"8\" height=\"16\" rx=\"2\" fill=\"#150f0b\"/><rec…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "minimap_icon",
@@ -545,7 +845,27 @@
    "samples": [
     "/eval-samples/vector/claude-sonnet-5-5/minimap_icon-1.webp"
    ],
-   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><defs><radialGradient id=\"g\" cx=\"50%\" cy=\"40%\" r=\"60%\"><stop offset=\"0\" stop-color=\"#1f1245\"/><stop offset=\"1\" stop-color=\"#0c071c\"/></radialGradient></defs><circle cx=\"64\" cy=\"64\" r=\"60\" fill=\"url(#g)\" stroke=\"#22f0ff\" stroke-width=\"6\"/><circle cx=\"64\" cy=\"64\" r=\"50\" fill=\"none\" stroke=\"#030208\" stroke-width=\"2\"/><path d=\"M40 50H88L94 98H34Z\" fill=\"#ff3df0\" stroke=\"#030208\" stroke-width=\"4\" stroke-linejoin=\"round\"/><path d=\"M52 56V44A12 12 0 0 1 76 44V56\" fill=\"none\" stroke=\"#22f0ff\" stroke-width=\"7\" stroke-linecap=\"round\"/><circle…"
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><defs><radialGradient id=\"g\" cx=\"50%\" cy=\"40%\" r=\"60%\"><stop offset=\"0\" stop-color=\"#1f1245\"/><stop offset=\"1\" stop-color=\"#0c071c\"/></radialGradient></defs><circle cx=\"64\" cy=\"64\" r=\"60\" fill=\"url(#g)\" stroke=\"#22f0ff\" stroke-width=\"6\"/><circle cx=\"64\" cy=\"64\" r=\"50\" fill=\"none\" stroke=\"#030208\" stroke-width=\"2\"/><path d=\"M40 50H88L94 98H34Z\" fill=\"#ff3df0\" stroke=\"#030208\" stroke-width=\"4\" stroke-linejoin=\"round\"/><path d=\"M52 56V44A12 12 0 0 1 76 44V56\" fill=\"none\" stroke=\"#22f0ff\" stroke-width=\"7\" stroke-linecap=\"round\"/><circle…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "minimap_icon",
@@ -577,7 +897,27 @@
    "samples": [
     "/eval-samples/vector/claude-sonnet-5-5/minimap_icon-2.webp"
    ],
-   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><defs><radialGradient id=\"g\" cx=\"50%\" cy=\"40%\" r=\"60%\"><stop offset=\"0\" stop-color=\"#1f1245\"/><stop offset=\"1\" stop-color=\"#0c071c\"/></radialGradient></defs><circle cx=\"64\" cy=\"64\" r=\"60\" fill=\"url(#g)\" stroke=\"#22f0ff\" stroke-width=\"6\"/><circle cx=\"64\" cy=\"64\" r=\"51\" fill=\"none\" stroke=\"#030208\" stroke-width=\"2\"/><path d=\"M38 50H90L95 98H33Z\" fill=\"#ff3df0\" stroke=\"#030208\" stroke-width=\"4\" stroke-linejoin=\"round\"/><path d=\"M50 56V44A14 14 0 0 1 78 44V56\" fill=\"none\" stroke=\"#22f0ff\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d…"
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><defs><radialGradient id=\"g\" cx=\"50%\" cy=\"40%\" r=\"60%\"><stop offset=\"0\" stop-color=\"#1f1245\"/><stop offset=\"1\" stop-color=\"#0c071c\"/></radialGradient></defs><circle cx=\"64\" cy=\"64\" r=\"60\" fill=\"url(#g)\" stroke=\"#22f0ff\" stroke-width=\"6\"/><circle cx=\"64\" cy=\"64\" r=\"51\" fill=\"none\" stroke=\"#030208\" stroke-width=\"2\"/><path d=\"M38 50H90L95 98H33Z\" fill=\"#ff3df0\" stroke=\"#030208\" stroke-width=\"4\" stroke-linejoin=\"round\"/><path d=\"M50 56V44A14 14 0 0 1 78 44V56\" fill=\"none\" stroke=\"#22f0ff\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      5,
+      4
+     ],
+     "mean": 4.5,
+     "n": 2,
+     "spread": 1
+    }
+   }
   },
   {
    "item": "minimap_icon",
@@ -609,7 +949,27 @@
    "samples": [
     "/eval-samples/vector/claude-sonnet-5-5/minimap_icon-3.webp"
    ],
-   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><defs><radialGradient id=\"g\" cx=\"50%\" cy=\"40%\" r=\"60%\"><stop offset=\"0\" stop-color=\"#1f1245\"/><stop offset=\"1\" stop-color=\"#0c071c\"/></radialGradient></defs><circle cx=\"64\" cy=\"64\" r=\"60\" fill=\"url(#g)\" stroke=\"#22f0ff\" stroke-width=\"6\"/><circle cx=\"64\" cy=\"64\" r=\"50\" fill=\"none\" stroke=\"#ff3df0\" stroke-width=\"2\" opacity=\"0.6\"/><path d=\"M40 50 L88 50 L94 100 L34 100 Z\" fill=\"#22f0ff\" stroke=\"#030208\" stroke-width=\"4\" stroke-linejoin=\"round\"/><path d=\"M50 58 V42 A14 14 0 0 1 78 42 V58\" fill=\"none\" stroke=\"#ff3df0\" stroke-width=\"7\" st…"
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><defs><radialGradient id=\"g\" cx=\"50%\" cy=\"40%\" r=\"60%\"><stop offset=\"0\" stop-color=\"#1f1245\"/><stop offset=\"1\" stop-color=\"#0c071c\"/></radialGradient></defs><circle cx=\"64\" cy=\"64\" r=\"60\" fill=\"url(#g)\" stroke=\"#22f0ff\" stroke-width=\"6\"/><circle cx=\"64\" cy=\"64\" r=\"50\" fill=\"none\" stroke=\"#ff3df0\" stroke-width=\"2\" opacity=\"0.6\"/><path d=\"M40 50 L88 50 L94 100 L34 100 Z\" fill=\"#22f0ff\" stroke=\"#030208\" stroke-width=\"4\" stroke-linejoin=\"round\"/><path d=\"M50 58 V42 A14 14 0 0 1 78 42 V58\" fill=\"none\" stroke=\"#ff3df0\" stroke-width=\"7\" st…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "hud_emblem",
@@ -641,7 +1001,27 @@
    "samples": [
     "/eval-samples/vector/claude-sonnet-5-5/hud_emblem-1.webp"
    ],
-   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#4f454e\"/><stop offset=\"1\" stop-color=\"#241f27\"/></linearGradient></defs><path d=\"M64 8 L112 22 L112 62 Q112 98 64 120 Q16 98 16 62 L16 22 Z\" fill=\"#120f16\"/><path d=\"M64 14 L106 26 L106 62 Q106 93 64 113 Q22 93 22 62 L22 26 Z\" fill=\"url(#g)\" stroke=\"#ffc978\" stroke-width=\"3\"/><path d=\"M64 100 Q30 76 30 56 Q30 40 46 40 Q58 40 64 50 Q70 40 82 40 Q98 40 98 56 Q98 76 64 100 Z\" fill=\"#e23b4a\" stroke=\"#120f16\" stroke-width=\"4\" stroke-linejoin=\"round\"/><…"
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#4f454e\"/><stop offset=\"1\" stop-color=\"#241f27\"/></linearGradient></defs><path d=\"M64 8 L112 22 L112 62 Q112 98 64 120 Q16 98 16 62 L16 22 Z\" fill=\"#120f16\"/><path d=\"M64 14 L106 26 L106 62 Q106 93 64 113 Q22 93 22 62 L22 26 Z\" fill=\"url(#g)\" stroke=\"#ffc978\" stroke-width=\"3\"/><path d=\"M64 100 Q30 76 30 56 Q30 40 46 40 Q58 40 64 50 Q70 40 82 40 Q98 40 98 56 Q98 76 64 100 Z\" fill=\"#e23b4a\" stroke=\"#120f16\" stroke-width=\"4\" stroke-linejoin=\"round\"/><…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "hud_emblem",
@@ -673,7 +1053,27 @@
    "samples": [
     "/eval-samples/vector/claude-sonnet-5-5/hud_emblem-2.webp"
    ],
-   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#4f454e\"/><stop offset=\"1\" stop-color=\"#241f27\"/></linearGradient></defs><path d=\"M64 8 L112 22 V62 C112 92 90 111 64 122 C38 111 16 92 16 62 V22 Z\" fill=\"#120f16\"/><path d=\"M64 14 L106 26 V62 C106 88 87 105 64 115 C41 105 22 88 22 62 V26 Z\" fill=\"url(#g)\" stroke=\"#ffc978\" stroke-width=\"3\"/><path d=\"M64 100 C44 88 34 76 34 62 C34 50 44 44 52 44 C58 44 62 47 64 52 C66 47 70 44 76 44 C84 44 94 50 94 62 C94 76 84 88 64 100 Z\" fill=\"#e23b4a\" stroke=\"#1…"
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#4f454e\"/><stop offset=\"1\" stop-color=\"#241f27\"/></linearGradient></defs><path d=\"M64 8 L112 22 V62 C112 92 90 111 64 122 C38 111 16 92 16 62 V22 Z\" fill=\"#120f16\"/><path d=\"M64 14 L106 26 V62 C106 88 87 105 64 115 C41 105 22 88 22 62 V26 Z\" fill=\"url(#g)\" stroke=\"#ffc978\" stroke-width=\"3\"/><path d=\"M64 100 C44 88 34 76 34 62 C34 50 44 44 52 44 C58 44 62 47 64 52 C66 47 70 44 76 44 C84 44 94 50 94 62 C94 76 84 88 64 100 Z\" fill=\"#e23b4a\" stroke=\"#1…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "hud_emblem",
@@ -705,7 +1105,27 @@
    "samples": [
     "/eval-samples/vector/claude-sonnet-5-5/hud_emblem-3.webp"
    ],
-   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#4f454e\"/><stop offset=\"1\" stop-color=\"#241f27\"/></linearGradient></defs><path d=\"M64 8 L112 22 V62 C112 92 90 112 64 122 C38 112 16 92 16 62 V22 Z\" fill=\"#120f16\"/><path d=\"M64 14 L106 26 V62 C106 88 87 106 64 115 C41 106 22 88 22 62 V26 Z\" fill=\"url(#g)\" stroke=\"#ffc978\" stroke-width=\"3\"/><path d=\"M64 30 L100 40 V62 C100 84 84 99 64 108 C44 99 28 84 28 62 V40 Z\" fill=\"#3a323b\" opacity=\"0.6\"/><path d=\"M64 90 C46 76 38 66 38 55 C38 46 44 41 51 41 C…"
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#4f454e\"/><stop offset=\"1\" stop-color=\"#241f27\"/></linearGradient></defs><path d=\"M64 8 L112 22 V62 C112 92 90 112 64 122 C38 112 16 92 16 62 V22 Z\" fill=\"#120f16\"/><path d=\"M64 14 L106 26 V62 C106 88 87 106 64 115 C41 106 22 88 22 62 V26 Z\" fill=\"url(#g)\" stroke=\"#ffc978\" stroke-width=\"3\"/><path d=\"M64 30 L100 40 V62 C100 84 84 99 64 108 C44 99 28 84 28 62 V40 Z\" fill=\"#3a323b\" opacity=\"0.6\"/><path d=\"M64 90 C46 76 38 66 38 55 C38 46 44 41 51 41 C…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "simple_tree",
@@ -737,7 +1157,27 @@
    "samples": [
     "/eval-samples/vector/claude-sonnet-5-5/simple_tree-1.webp"
    ],
-   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><ellipse cx=\"64\" cy=\"112\" rx=\"34\" ry=\"9\" fill=\"#0f3028\" opacity=\"0.35\"/><rect x=\"55\" y=\"82\" width=\"18\" height=\"30\" rx=\"3\" fill=\"#0f3028\"/><circle cx=\"64\" cy=\"56\" r=\"46\" fill=\"#165a35\" stroke=\"#0f3028\" stroke-width=\"4\"/><circle cx=\"60\" cy=\"52\" r=\"36\" fill=\"#2f8a4f\"/><circle cx=\"52\" cy=\"42\" r=\"20\" fill=\"#5fae6a\"/><circle cx=\"82\" cy=\"68\" r=\"9\" fill=\"#165a35\" opacity=\"0.6\"/><circle cx=\"40\" cy=\"66\" r=\"6\" fill=\"#165a35\" opacity=\"0.5\"/><circle cx=\"78\" cy=\"36\" r=\"4\" fill=\"#f6ff9a\" opacity=\"0.8\"/><circle cx=\"88\" cy=\"54\" r=\"3\" fill=\"#ff5c8a\"/…"
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><ellipse cx=\"64\" cy=\"112\" rx=\"34\" ry=\"9\" fill=\"#0f3028\" opacity=\"0.35\"/><rect x=\"55\" y=\"82\" width=\"18\" height=\"30\" rx=\"3\" fill=\"#0f3028\"/><circle cx=\"64\" cy=\"56\" r=\"46\" fill=\"#165a35\" stroke=\"#0f3028\" stroke-width=\"4\"/><circle cx=\"60\" cy=\"52\" r=\"36\" fill=\"#2f8a4f\"/><circle cx=\"52\" cy=\"42\" r=\"20\" fill=\"#5fae6a\"/><circle cx=\"82\" cy=\"68\" r=\"9\" fill=\"#165a35\" opacity=\"0.6\"/><circle cx=\"40\" cy=\"66\" r=\"6\" fill=\"#165a35\" opacity=\"0.5\"/><circle cx=\"78\" cy=\"36\" r=\"4\" fill=\"#f6ff9a\" opacity=\"0.8\"/><circle cx=\"88\" cy=\"54\" r=\"3\" fill=\"#ff5c8a\"/…",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      3
+     ],
+     "mean": 3.5,
+     "n": 2,
+     "spread": 1
+    },
+    "readability": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "simple_tree",
@@ -769,7 +1209,27 @@
    "samples": [
     "/eval-samples/vector/claude-sonnet-5-5/simple_tree-2.webp"
    ],
-   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><ellipse cx=\"64\" cy=\"112\" rx=\"34\" ry=\"9\" fill=\"#0f3028\" opacity=\"0.35\"/><rect x=\"56\" y=\"84\" width=\"16\" height=\"28\" rx=\"3\" fill=\"#0f3028\"/><circle cx=\"64\" cy=\"56\" r=\"46\" fill=\"#165a35\" stroke=\"#0f3028\" stroke-width=\"4\"/><circle cx=\"60\" cy=\"52\" r=\"36\" fill=\"#2f8a4f\"/><circle cx=\"50\" cy=\"40\" r=\"18\" fill=\"#5fae6a\"/><circle cx=\"82\" cy=\"62\" r=\"8\" fill=\"#165a35\" opacity=\"0.6\"/><circle cx=\"44\" cy=\"68\" r=\"6\" fill=\"#165a35\" opacity=\"0.6\"/><circle cx=\"78\" cy=\"36\" r=\"4\" fill=\"#ff5c8a\"/><circle cx=\"90\" cy=\"52\" r=\"3\" fill=\"#f6ff9a\"/></svg>"
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><ellipse cx=\"64\" cy=\"112\" rx=\"34\" ry=\"9\" fill=\"#0f3028\" opacity=\"0.35\"/><rect x=\"56\" y=\"84\" width=\"16\" height=\"28\" rx=\"3\" fill=\"#0f3028\"/><circle cx=\"64\" cy=\"56\" r=\"46\" fill=\"#165a35\" stroke=\"#0f3028\" stroke-width=\"4\"/><circle cx=\"60\" cy=\"52\" r=\"36\" fill=\"#2f8a4f\"/><circle cx=\"50\" cy=\"40\" r=\"18\" fill=\"#5fae6a\"/><circle cx=\"82\" cy=\"62\" r=\"8\" fill=\"#165a35\" opacity=\"0.6\"/><circle cx=\"44\" cy=\"68\" r=\"6\" fill=\"#165a35\" opacity=\"0.6\"/><circle cx=\"78\" cy=\"36\" r=\"4\" fill=\"#ff5c8a\"/><circle cx=\"90\" cy=\"52\" r=\"3\" fill=\"#f6ff9a\"/></svg>",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      3
+     ],
+     "mean": 3.5,
+     "n": 2,
+     "spread": 1
+    },
+    "readability": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "simple_tree",
@@ -801,7 +1261,27 @@
    "samples": [
     "/eval-samples/vector/claude-sonnet-5-5/simple_tree-3.webp"
    ],
-   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><ellipse cx=\"64\" cy=\"112\" rx=\"34\" ry=\"9\" fill=\"#0f3028\" opacity=\"0.35\"/><rect x=\"55\" y=\"84\" width=\"18\" height=\"28\" rx=\"3\" fill=\"#0f3028\"/><circle cx=\"64\" cy=\"58\" r=\"44\" fill=\"#165a35\" stroke=\"#0f3028\" stroke-width=\"4\"/><circle cx=\"60\" cy=\"54\" r=\"34\" fill=\"#2f8a4f\"/><circle cx=\"50\" cy=\"44\" r=\"18\" fill=\"#5fae6a\"/><circle cx=\"80\" cy=\"68\" r=\"7\" fill=\"#165a35\" opacity=\"0.6\"/><circle cx=\"44\" cy=\"70\" r=\"5\" fill=\"#165a35\" opacity=\"0.6\"/><circle cx=\"78\" cy=\"42\" r=\"4\" fill=\"#ff5c8a\"/><circle cx=\"66\" cy=\"72\" r=\"3\" fill=\"#f6ff9a\"/></svg>"
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><ellipse cx=\"64\" cy=\"112\" rx=\"34\" ry=\"9\" fill=\"#0f3028\" opacity=\"0.35\"/><rect x=\"55\" y=\"84\" width=\"18\" height=\"28\" rx=\"3\" fill=\"#0f3028\"/><circle cx=\"64\" cy=\"58\" r=\"44\" fill=\"#165a35\" stroke=\"#0f3028\" stroke-width=\"4\"/><circle cx=\"60\" cy=\"54\" r=\"34\" fill=\"#2f8a4f\"/><circle cx=\"50\" cy=\"44\" r=\"18\" fill=\"#5fae6a\"/><circle cx=\"80\" cy=\"68\" r=\"7\" fill=\"#165a35\" opacity=\"0.6\"/><circle cx=\"44\" cy=\"70\" r=\"5\" fill=\"#165a35\" opacity=\"0.6\"/><circle cx=\"78\" cy=\"42\" r=\"4\" fill=\"#ff5c8a\"/><circle cx=\"66\" cy=\"72\" r=\"3\" fill=\"#f6ff9a\"/></svg>",
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      3
+     ],
+     "mean": 3.5,
+     "n": 2,
+     "spread": 1
+    },
+    "readability": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   }
   }
  ],
  "summary": {
@@ -885,6 +1365,24 @@
    "reps": 3,
    "repMin": 0.996663,
    "repMax": 1
+  },
+  "judged.faithfulness": {
+   "mean": 3.791667,
+   "min": 1.5,
+   "max": 5,
+   "n": 24,
+   "reps": 3,
+   "repMin": 3.75,
+   "repMax": 3.875
+  },
+  "judged.readability": {
+   "mean": 3.8125,
+   "min": 1.5,
+   "max": 5,
+   "n": 24,
+   "reps": 3,
+   "repMin": 3.75,
+   "repMax": 3.9375
   },
   "nonEmpty": {
    "mean": 1,
@@ -1004,7 +1502,9 @@
    "repMax": 1
   }
  },
- "notes": [],
+ "notes": [
+  "Judged columns: 2 blind judges per item at most, scores 1 to 5 on a written rubric; see each item for every score."
+ ],
  "limits": [
   "Eight briefs with three repetitions each by default: a small sample of one kind of drawing.",
   "Validity, size and complexity are measured in code; complexity counts detail, not whether the drawing is good. How well it reads and fits the brief are judged columns.",

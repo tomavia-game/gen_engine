@@ -3754,6 +3754,493 @@
    }
   },
   {
+   "id": "games--lineup-claude--20261214-aee6f12",
+   "file": "runs/games/lineup-claude--20261214-aee6f12.json",
+   "suite": "games",
+   "subject": {
+    "kind": "lineup",
+    "id": "lineup-claude",
+    "label": "Claude (Haiku, Sonnet, Opus 5.5)",
+    "provider": "anthropic",
+    "models": {
+     "small": "anthropic:claude-haiku-5-5",
+     "mid": "anthropic:claude-sonnet-5-5",
+     "top": "anthropic:claude-opus-5-5"
+    }
+   },
+   "date": "2026-12-14T13:35:20.558Z",
+   "commit": "aee6f12266046480367ee50d8f475f2bbea9a273",
+   "code": "628e34694095d8d56da88e45c343ff3e20eb7a4f",
+   "library": "aafce08ae0dbca5db17e01e4610e4658ab562816afcc6ca027d4fe1b95029811",
+   "runner": "actions",
+   "reps": 3,
+   "items": 6,
+   "okItems": 6,
+   "spendUsd": 3.4347,
+   "latest": true,
+   "summary": {
+    "calls": {
+     "mean": 16,
+     "min": 14,
+     "max": 19,
+     "n": 6,
+     "reps": 3,
+     "repMin": 14.5,
+     "repMax": 17
+    },
+    "checklistPassed": {
+     "mean": 0.926,
+     "min": 0.667,
+     "max": 1,
+     "n": 6,
+     "reps": 3,
+     "repMin": 0.8335,
+     "repMax": 1
+    },
+    "compileRepairs": {
+     "mean": 1.5,
+     "min": 0,
+     "max": 6,
+     "n": 6,
+     "reps": 3,
+     "repMin": 0.5,
+     "repMax": 3.5
+    },
+    "comprehensionPassed": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 6,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "cuts": {
+     "mean": 5.166667,
+     "min": 0,
+     "max": 14,
+     "n": 6,
+     "reps": 3,
+     "repMin": 0,
+     "repMax": 10.5
+    },
+    "decorCount": {
+     "mean": 400.333333,
+     "min": 101,
+     "max": 673,
+     "n": 6,
+     "reps": 3,
+     "repMin": 322,
+     "repMax": 459.5
+    },
+    "decorPer1000Tiles": {
+     "mean": 17.704667,
+     "min": 7.223,
+     "max": 31.491,
+     "n": 6,
+     "reps": 3,
+     "repMin": 15.3365,
+     "repMax": 20.7825
+    },
+    "degradedStages": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 6,
+     "reps": 3,
+     "repMin": 0,
+     "repMax": 0
+    },
+    "distinctAssets": {
+     "mean": 242,
+     "min": 148,
+     "max": 303,
+     "n": 6,
+     "reps": 3,
+     "repMin": 225.5,
+     "repMax": 258
+    },
+    "distinctDecorSlots": {
+     "mean": 48,
+     "min": 23,
+     "max": 59,
+     "n": 6,
+     "reps": 3,
+     "repMin": 39.5,
+     "repMax": 53
+    },
+    "entityKinds": {
+     "mean": 15.5,
+     "min": 9,
+     "max": 18,
+     "n": 6,
+     "reps": 3,
+     "repMin": 13,
+     "repMax": 17.5
+    },
+    "errorsBefore": {
+     "mean": 2.166667,
+     "min": 0,
+     "max": 3,
+     "n": 6,
+     "reps": 3,
+     "repMin": 1.5,
+     "repMax": 2.5
+    },
+    "errorsShipped": {
+     "mean": 0.5,
+     "min": 0,
+     "max": 3,
+     "n": 6,
+     "reps": 3,
+     "repMin": 0,
+     "repMax": 1.5
+    },
+    "failedCalls": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 6,
+     "reps": 3,
+     "repMin": 0,
+     "repMax": 0
+    },
+    "firstRunErrors": {
+     "mean": 2.166667,
+     "min": 0,
+     "max": 3,
+     "n": 6,
+     "reps": 3,
+     "repMin": 1.5,
+     "repMax": 2.5
+    },
+    "fullRuns": {
+     "mean": 8.333333,
+     "min": 1,
+     "max": 20,
+     "n": 6,
+     "reps": 3,
+     "repMin": 1.5,
+     "repMax": 17
+    },
+    "gameSeconds": {
+     "mean": 100.483333,
+     "min": 77.1,
+     "max": 124.2,
+     "n": 6,
+     "reps": 3,
+     "repMin": 89.3,
+     "repMax": 114.6
+    },
+    "gameUsd": {
+     "mean": 0.572453,
+     "min": 0.37761,
+     "max": 0.89451,
+     "n": 6,
+     "reps": 3,
+     "repMin": 0.3857,
+     "repMax": 0.834765
+    },
+    "humanOk": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 6,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "issuesShipped": {
+     "mean": 6.166667,
+     "min": 3,
+     "max": 9,
+     "n": 6,
+     "reps": 3,
+     "repMin": 4,
+     "repMax": 8
+    },
+    "ladderSteps": {
+     "mean": 2.333333,
+     "min": 0,
+     "max": 7,
+     "n": 6,
+     "reps": 3,
+     "repMin": 0,
+     "repMax": 5.5
+    },
+    "ok": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 6,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "passedFirstTime": {
+     "mean": 0.166667,
+     "min": 0,
+     "max": 1,
+     "n": 6,
+     "reps": 3,
+     "repMin": 0,
+     "repMax": 0.5
+    },
+    "pipelineSeconds": {
+     "mean": 95.333333,
+     "min": 72.5,
+     "max": 119.6,
+     "n": 6,
+     "reps": 3,
+     "repMin": 83.15,
+     "repMax": 110.1
+    },
+    "referencesOffered": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 6,
+     "reps": 3,
+     "repMin": 0,
+     "repMax": 0
+    },
+    "refsLibrary": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 6,
+     "reps": 3,
+     "repMin": 0,
+     "repMax": 0
+    },
+    "regionsAuthored": {
+     "mean": 4.5,
+     "min": 4,
+     "max": 5,
+     "n": 6,
+     "reps": 3,
+     "repMin": 4.5,
+     "repMax": 4.5
+    },
+    "regionsKept": {
+     "mean": 4.166667,
+     "min": 2,
+     "max": 5,
+     "n": 6,
+     "reps": 3,
+     "repMin": 3.5,
+     "repMax": 4.5
+    },
+    "regionsKeptShare": {
+     "mean": 0.916667,
+     "min": 0.5,
+     "max": 1,
+     "n": 6,
+     "reps": 3,
+     "repMin": 0.75,
+     "repMax": 1
+    },
+    "repairRounds": {
+     "mean": 1.166667,
+     "min": 0,
+     "max": 2,
+     "n": 6,
+     "reps": 3,
+     "repMin": 0.5,
+     "repMax": 1.5
+    },
+    "retries": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 6,
+     "reps": 3,
+     "repMin": 0,
+     "repMax": 0
+    },
+    "reuseGames": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 6,
+     "reps": 3,
+     "repMin": 0,
+     "repMax": 0
+    },
+    "reusedArt": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 6,
+     "reps": 3,
+     "repMin": 0,
+     "repMax": 0
+    },
+    "reusedSprites": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 6,
+     "reps": 3,
+     "repMin": 0,
+     "repMax": 0
+    },
+    "reusedWorldArt": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 6,
+     "reps": 3,
+     "repMin": 0,
+     "repMax": 0
+    },
+    "schemaSlips": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 6,
+     "reps": 3,
+     "repMin": 0,
+     "repMax": 0
+    },
+    "seconds": {
+     "mean": 100.483333,
+     "min": 77.1,
+     "max": 124.2,
+     "n": 6,
+     "reps": 3,
+     "repMin": 89.3,
+     "repMax": 114.6
+    },
+    "setupsOffered": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 6,
+     "reps": 3,
+     "repMin": 0,
+     "repMax": 0
+    },
+    "shipped": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 6,
+     "reps": 3,
+     "repMin": 1,
+     "repMax": 1
+    },
+    "slotsGenerated": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 6,
+     "reps": 3,
+     "repMin": 0,
+     "repMax": 0
+    },
+    "slotsMissing": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 6,
+     "reps": 3,
+     "repMin": 0,
+     "repMax": 0
+    },
+    "slotsResolved": {
+     "mean": 130.5,
+     "min": 63,
+     "max": 154,
+     "n": 6,
+     "reps": 3,
+     "repMin": 103.5,
+     "repMax": 145.5
+    },
+    "staticRemovals": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 6,
+     "reps": 3,
+     "repMin": 0,
+     "repMax": 0
+    },
+    "textIssuesAfter": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 6,
+     "reps": 3,
+     "repMin": 0,
+     "repMax": 0
+    },
+    "textIssuesBefore": {
+     "mean": 0.166667,
+     "min": 0,
+     "max": 1,
+     "n": 6,
+     "reps": 3,
+     "repMin": 0,
+     "repMax": 0.5
+    },
+    "tokensOut": {
+     "mean": 22387.333333,
+     "min": 19758,
+     "max": 24887,
+     "n": 6,
+     "reps": 3,
+     "repMin": 20811,
+     "repMax": 23716
+    },
+    "truncatedCalls": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 6,
+     "reps": 3,
+     "repMin": 0,
+     "repMax": 0
+    },
+    "usd": {
+     "mean": 0.572453,
+     "min": 0.37761,
+     "max": 0.89451,
+     "n": 6,
+     "reps": 3,
+     "repMin": 0.3857,
+     "repMax": 0.834765
+    },
+    "warnsBefore": {
+     "mean": 3,
+     "min": 1,
+     "max": 6,
+     "n": 6,
+     "reps": 3,
+     "repMin": 2.5,
+     "repMax": 4
+    },
+    "warnsShipped": {
+     "mean": 5.666667,
+     "min": 3,
+     "max": 9,
+     "n": 6,
+     "reps": 3,
+     "repMin": 4,
+     "repMax": 6.5
+    },
+    "worldComplexity": {
+     "mean": 323,
+     "min": 187,
+     "max": 399,
+     "n": 6,
+     "reps": 3,
+     "repMin": 293,
+     "repMax": 345.5
+    }
+   }
+  },
+  {
    "id": "games--lineup-openai--20261214-6ee61b9",
    "file": "runs/games/lineup-openai--20261214-6ee61b9.json",
    "suite": "games",
@@ -5342,6 +5829,33 @@
      "repMin": 0.122667,
      "repMax": 0.174433
     },
+    "judged.faithfulness": {
+     "mean": 4.055556,
+     "min": 2.5,
+     "max": 5,
+     "n": 27,
+     "reps": 3,
+     "repMin": 3.777778,
+     "repMax": 4.555556
+    },
+    "judged.readability": {
+     "mean": 4.296296,
+     "min": 3,
+     "max": 5,
+     "n": 27,
+     "reps": 3,
+     "repMin": 4.166667,
+     "repMax": 4.5
+    },
+    "judged.style": {
+     "mean": 3.648148,
+     "min": 2.5,
+     "max": 4.5,
+     "n": 27,
+     "reps": 3,
+     "repMin": 3.388889,
+     "repMax": 3.777778
+    },
     "ok": {
      "mean": 0.925926,
      "min": 0,
@@ -6053,6 +6567,33 @@
      "repMin": 0.12495,
      "repMax": 0.1565
     },
+    "judged.faithfulness": {
+     "mean": 3.8,
+     "min": 2,
+     "max": 5,
+     "n": 45,
+     "reps": 3,
+     "repMin": 3.7,
+     "repMax": 3.9
+    },
+    "judged.readability": {
+     "mean": 4.422222,
+     "min": 3,
+     "max": 5,
+     "n": 45,
+     "reps": 3,
+     "repMin": 4.3,
+     "repMax": 4.566667
+    },
+    "judged.style": {
+     "mean": 4.166667,
+     "min": 3,
+     "max": 5,
+     "n": 45,
+     "reps": 3,
+     "repMin": 4.133333,
+     "repMax": 4.2
+    },
     "limbGain": {
      "mean": 1.833333,
      "min": 0,
@@ -6582,6 +7123,33 @@
      "reps": 3,
      "repMin": 0.094375,
      "repMax": 0.15085
+    },
+    "judged.faithfulness": {
+     "mean": 3.866667,
+     "min": 2.5,
+     "max": 5,
+     "n": 45,
+     "reps": 3,
+     "repMin": 3.8,
+     "repMax": 3.933333
+    },
+    "judged.readability": {
+     "mean": 4.411111,
+     "min": 3,
+     "max": 5,
+     "n": 45,
+     "reps": 3,
+     "repMin": 4.333333,
+     "repMax": 4.5
+    },
+    "judged.style": {
+     "mean": 4.3,
+     "min": 3,
+     "max": 5,
+     "n": 45,
+     "reps": 3,
+     "repMin": 4.266667,
+     "repMax": 4.333333
     },
     "limbGain": {
      "mean": 1.166667,
@@ -9433,6 +10001,24 @@
      "repMin": 0.993633,
      "repMax": 0.996713
     },
+    "judged.faithfulness": {
+     "mean": 3.475,
+     "min": 2,
+     "max": 4.5,
+     "n": 20,
+     "reps": 3,
+     "repMin": 3.375,
+     "repMax": 3.583333
+    },
+    "judged.readability": {
+     "mean": 3.3,
+     "min": 1.5,
+     "max": 4.5,
+     "n": 20,
+     "reps": 3,
+     "repMin": 3.1875,
+     "repMax": 3.416667
+    },
     "nonEmpty": {
      "mean": 1,
      "min": 1,
@@ -9812,6 +10398,24 @@
      "reps": 3,
      "repMin": 0.993775,
      "repMax": 0.99755
+    },
+    "judged.faithfulness": {
+     "mean": 4.25,
+     "min": 3,
+     "max": 5,
+     "n": 24,
+     "reps": 3,
+     "repMin": 4.125,
+     "repMax": 4.4375
+    },
+    "judged.readability": {
+     "mean": 4.208333,
+     "min": 2.5,
+     "max": 5,
+     "n": 24,
+     "reps": 3,
+     "repMin": 4.1875,
+     "repMax": 4.25
     },
     "nonEmpty": {
      "mean": 1,
@@ -10193,6 +10797,24 @@
      "repMin": 0.996663,
      "repMax": 1
     },
+    "judged.faithfulness": {
+     "mean": 3.791667,
+     "min": 1.5,
+     "max": 5,
+     "n": 24,
+     "reps": 3,
+     "repMin": 3.75,
+     "repMax": 3.875
+    },
+    "judged.readability": {
+     "mean": 3.8125,
+     "min": 1.5,
+     "max": 5,
+     "n": 24,
+     "reps": 3,
+     "repMin": 3.75,
+     "repMax": 3.9375
+    },
     "nonEmpty": {
      "mean": 1,
      "min": 1,
@@ -10572,6 +11194,24 @@
      "reps": 3,
      "repMin": 0.99745,
      "repMax": 1
+    },
+    "judged.faithfulness": {
+     "mean": 3.458333,
+     "min": 2,
+     "max": 5,
+     "n": 24,
+     "reps": 3,
+     "repMin": 3.375,
+     "repMax": 3.5625
+    },
+    "judged.readability": {
+     "mean": 3.166667,
+     "min": 2,
+     "max": 5,
+     "n": 24,
+     "reps": 3,
+     "repMin": 3,
+     "repMax": 3.375
     },
     "nonEmpty": {
      "mean": 1,
@@ -11110,6 +11750,24 @@
      "repMin": 0.997388,
      "repMax": 0.998163
     },
+    "judged.faithfulness": {
+     "mean": 4.708333,
+     "min": 3,
+     "max": 5,
+     "n": 24,
+     "reps": 3,
+     "repMin": 4.5625,
+     "repMax": 4.8125
+    },
+    "judged.readability": {
+     "mean": 4.666667,
+     "min": 3,
+     "max": 5,
+     "n": 24,
+     "reps": 3,
+     "repMin": 4.5,
+     "repMax": 4.875
+    },
     "nonEmpty": {
      "mean": 1,
      "min": 1,
@@ -11489,6 +12147,24 @@
      "reps": 3,
      "repMin": 1,
      "repMax": 1
+    },
+    "judged.faithfulness": {
+     "mean": 4.666667,
+     "min": 3,
+     "max": 5,
+     "n": 24,
+     "reps": 3,
+     "repMin": 4.5625,
+     "repMax": 4.875
+    },
+    "judged.readability": {
+     "mean": 4.416667,
+     "min": 3,
+     "max": 5,
+     "n": 24,
+     "reps": 3,
+     "repMin": 4.25,
+     "repMax": 4.625
     },
     "nonEmpty": {
      "mean": 1,
@@ -12027,6 +12703,24 @@
      "repMin": 0.993975,
      "repMax": 0.9999
     },
+    "judged.faithfulness": {
+     "mean": 3.416667,
+     "min": 1,
+     "max": 4.5,
+     "n": 24,
+     "reps": 3,
+     "repMin": 3.25,
+     "repMax": 3.5625
+    },
+    "judged.readability": {
+     "mean": 3.333333,
+     "min": 2,
+     "max": 4,
+     "n": 24,
+     "reps": 3,
+     "repMin": 3.3125,
+     "repMax": 3.375
+    },
     "nonEmpty": {
      "mean": 1,
      "min": 1,
@@ -12147,5 +12841,5 @@
    }
   }
  ],
- "totalSpendUsd": 31.0016
+ "totalSpendUsd": 34.4363
 }

@@ -1,0 +1,246 @@
+{
+ "scores": {
+  "backdrop-r1": {
+   "A": {
+    "style": 4,
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "B": {
+    "style": 4,
+    "readability": 4,
+    "faithfulness": 3
+   },
+   "C": {
+    "style": 3,
+    "readability": 4,
+    "faithfulness": 3
+   }
+  },
+  "boss-r1": {
+   "A": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 4
+   },
+   "B": {
+    "style": 3,
+    "readability": 3,
+    "faithfulness": 4
+   },
+   "C": {
+    "style": 3,
+    "readability": 3,
+    "faithfulness": 4
+   }
+  },
+  "character-r1": {
+   "A": {
+    "style": 5,
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "B": {
+    "style": 4,
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "C": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 4
+   }
+  },
+  "edit-hero-hurt-r1": {
+   "A": {
+    "style": 5,
+    "readability": 5,
+    "faithfulness": 4
+   },
+   "B": {
+    "style": 5,
+    "readability": 5,
+    "faithfulness": 4
+   }
+  },
+  "edit-hero-tell-r1": {
+   "A": {
+    "style": 5,
+    "readability": 5,
+    "faithfulness": 5
+   },
+   "B": {
+    "style": 5,
+    "readability": 5,
+    "faithfulness": 5
+   }
+  },
+  "edit-jar-hurt-r1": {
+   "A": {
+    "style": 5,
+    "readability": 5,
+    "faithfulness": 4
+   },
+   "B": {
+    "style": 5,
+    "readability": 4,
+    "faithfulness": 2
+   }
+  },
+  "edit-jar-tell-r1": {
+   "A": {
+    "style": 5,
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "B": {
+    "style": 5,
+    "readability": 4,
+    "faithfulness": 3
+   }
+  },
+  "edit-wolf-hurt-r1": {
+   "A": {
+    "style": 4,
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "B": {
+    "style": 4,
+    "readability": 4,
+    "faithfulness": 3
+   }
+  },
+  "edit-wolf-tell-r1": {
+   "A": {
+    "style": 5,
+    "readability": 5,
+    "faithfulness": 5
+   },
+   "B": {
+    "style": 4,
+    "readability": 4,
+    "faithfulness": 3
+   }
+  },
+  "effects-r1": {
+   "A": {
+    "style": 3,
+    "readability": 5,
+    "faithfulness": 4
+   },
+   "B": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 4
+   },
+   "C": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 4
+   }
+  },
+  "enemy-r1": {
+   "A": {
+    "style": 4,
+    "readability": 4,
+    "faithfulness": 5
+   },
+   "B": {
+    "style": 3,
+    "readability": 4,
+    "faithfulness": 3
+   },
+   "C": {
+    "style": 5,
+    "readability": 5,
+    "faithfulness": 4
+   }
+  },
+  "items-r1": {
+   "A": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 4
+   },
+   "B": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 3
+   },
+   "C": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 3
+   }
+  },
+  "props-r1": {
+   "A": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 4
+   },
+   "B": {
+    "style": 3,
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "C": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 4
+   }
+  },
+  "texture-r1": {
+   "A": {
+    "style": 4,
+    "readability": 4,
+    "faithfulness": 5
+   },
+   "B": {
+    "style": 4,
+    "readability": 3,
+    "faithfulness": 3
+   },
+   "C": {
+    "style": 3,
+    "readability": 4,
+    "faithfulness": 4
+   }
+  },
+  "vehicle-r1": {
+   "A": {
+    "style": 3,
+    "readability": 5,
+    "faithfulness": 4
+   },
+   "B": {
+    "style": 4,
+    "readability": 4,
+    "faithfulness": 3
+   },
+   "C": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 5
+   }
+  }
+ },
+ "notes": {
+  "backdrop-r1": "All three are detailed full-colour tea hills rather than a limited-palette silhouette layer; only A has windswept trees, C is darker and more photographic.",
+  "boss-r1": "All show four tortoise poses with the bell tower; A has the clean outline and readable shapes, B and C are murkier and more realistic.",
+  "character-r1": "All six poses present in each; A's hat is brown and its pole a hook, B and C carry a short lantern pole, C reads cleanest.",
+  "edit-hero-hurt-r1": "Both are convincing recoils in the same hand but both dropped the sword.",
+  "edit-hero-tell-r1": "Both keep the knight exactly and show a clear crouched wind-up with the sword drawn back.",
+  "edit-jar-hurt-r1": "A flinches with no arms added; B grows ink arms and long legs the inkpot does not have.",
+  "edit-jar-tell-r1": "A leans back with the ink coiled as a clear wind-up; B barely differs from the input.",
+  "edit-wolf-hurt-r1": "Both rear the wolf up with shut eyes and paler fur; B stands it upright like a biped with arms out.",
+  "edit-wolf-tell-r1": "A is a four-legged crouch ready to spring; B hunches with raised clawed forepaws like a werewolf.",
+  "effects-r1": "All nine effects present in each but on an opaque cream background; A's lightning has a photographic glow.",
+  "enemy-r1": "A and C are transparent with six distinct poses (C closest to the library hand but adds a key and red legs); B sits on an opaque shaded background with near-identical poses.",
+  "items-r1": "All sixteen icons present on an opaque cream background; A has square coins and the cracked lid, B has round coins, C stacks four coins, and neither shows the crack.",
+  "props-r1": "All nine props present on an opaque cream background; B is rendered more realistically and busier than the library art.",
+  "texture-r1": "A is calm muted square tiles with cracks and grass; B is irregular cobbles with faint grass; C is correct but saturated and higher contrast.",
+  "vehicle-r1": "All six views are correct; A is kelly green not mint, B adds a canopy roof that was not asked for, C matches the mint and cream scooter."
+ }
+}

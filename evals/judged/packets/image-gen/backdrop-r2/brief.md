@@ -1,0 +1,4 @@
+# Brief
+
+type backdrop; size 1536x1024; quality medium; grid 1x1; transparent true
+Hand-painted storybook 2D game art: soft gouache and watercolor texture, gentle shading with light from the upper left, rich slightly muted colors. No text, no watermark, no characters. Subject: a wide side-scrolling parallax background layer: rolling hills of terraced tea gardens with small round-roofed drying huts and a few windswept cypress trees. It is a middle-distance silhouette layer with moderate detail and medium value, occupying the lower two thirds of the image. The layer spans the ENTIRE width from the left edge to the right edge and its bottom is completely filled to the bottom edge. Everything above the silhouettes is empty: no sky, no sun, no clouds, no gradient, transparent. Limited palette of a few close colors so it can be tinted. It tiles horizontally: left and right edges match. Transparent background.

@@ -25,5 +25,5 @@
 # 2026-12-14, ranked run 1 on the Milestone 1 tree (done, results in evals/runs/*/claude-*-d51d2dc.json): vector,
 # match and elements on claude-haiku-5-5, claude-sonnet-5-5 and claude-opus-5-5, three repetitions.
 
-# 2026-12-14, ranked run 2 on the same tree: whole games, side and top prompts, the Claude line-up, three repetitions.
-games claude --items side,top --reps 3
+# 2026-12-14, ranked run 2 on the same tree (done, results in evals/runs/games/lineup-claude--20261214-aee6f12.json):
+# whole games, side and top prompts, the Claude line-up, three repetitions.

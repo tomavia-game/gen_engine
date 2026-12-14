@@ -75,7 +75,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.5-flare/character-r1.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      5,
+      4
+     ],
+     "mean": 4.5,
+     "n": 2,
+     "spread": 1
+    },
+    "readability": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "character",
@@ -115,7 +144,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.5-flare/character-r2.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "character",
@@ -155,7 +213,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.5-flare/character-r3.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      5
+     ],
+     "mean": 4.5,
+     "n": 2,
+     "spread": 1
+    },
+    "readability": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "enemy",
@@ -192,6 +279,35 @@
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.5-flare/enemy-r1.webp"
    ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      2,
+      3
+     ],
+     "mean": 2.5,
+     "n": 2,
+     "spread": 1
+    },
+    "readability": {
+     "scores": [
+      3,
+      4
+     ],
+     "mean": 3.5,
+     "n": 2,
+     "spread": 1
+    },
+    "style": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    }
+   },
    "error": "library checks failed: count 1/6; touching #0"
   },
   {
@@ -232,7 +348,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.5-flare/enemy-r2.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      4,
+      5
+     ],
+     "mean": 4.5,
+     "n": 2,
+     "spread": 1
+    },
+    "style": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "enemy",
@@ -272,7 +417,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.5-flare/enemy-r3.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "boss",
@@ -312,7 +486,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.5-flare/boss-r1.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      2,
+      3
+     ],
+     "mean": 2.5,
+     "n": 2,
+     "spread": 1
+    }
+   }
   },
   {
    "item": "boss",
@@ -349,6 +552,35 @@
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.5-flare/boss-r2.webp"
    ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      3,
+      4
+     ],
+     "mean": 3.5,
+     "n": 2,
+     "spread": 1
+    },
+    "style": {
+     "scores": [
+      2,
+      3
+     ],
+     "mean": 2.5,
+     "n": 2,
+     "spread": 1
+    }
+   },
    "error": "library checks failed: count 3/4; touching #0"
   },
   {
@@ -389,7 +621,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.5-flare/boss-r3.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      3
+     ],
+     "mean": 3.5,
+     "n": 2,
+     "spread": 1
+    },
+    "readability": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "vehicle",
@@ -429,7 +690,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.5-flare/vehicle-r1.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      3,
+      4
+     ],
+     "mean": 3.5,
+     "n": 2,
+     "spread": 1
+    }
+   }
   },
   {
    "item": "vehicle",
@@ -469,7 +759,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.5-flare/vehicle-r2.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      5
+     ],
+     "mean": 4.5,
+     "n": 2,
+     "spread": 1
+    },
+    "readability": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "vehicle",
@@ -509,7 +828,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.5-flare/vehicle-r3.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      4,
+      5
+     ],
+     "mean": 4.5,
+     "n": 2,
+     "spread": 1
+    },
+    "style": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "props",
@@ -545,7 +893,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.5-flare/props-r1.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      3,
+      4
+     ],
+     "mean": 3.5,
+     "n": 2,
+     "spread": 1
+    },
+    "readability": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "props",
@@ -581,7 +958,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.5-flare/props-r2.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      4,
+      5
+     ],
+     "mean": 4.5,
+     "n": 2,
+     "spread": 1
+    },
+    "style": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "props",
@@ -617,7 +1023,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.5-flare/props-r3.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "texture",
@@ -654,7 +1089,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.5-flare/texture-r1.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "texture",
@@ -691,7 +1155,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.5-flare/texture-r2.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      5,
+      4
+     ],
+     "mean": 4.5,
+     "n": 2,
+     "spread": 1
+    },
+    "readability": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      4,
+      5
+     ],
+     "mean": 4.5,
+     "n": 2,
+     "spread": 1
+    }
+   }
   },
   {
    "item": "texture",
@@ -728,7 +1221,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.5-flare/texture-r3.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "effects",
@@ -764,7 +1286,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.5-flare/effects-r1.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      4,
+      5
+     ],
+     "mean": 4.5,
+     "n": 2,
+     "spread": 1
+    },
+    "style": {
+     "scores": [
+      4,
+      3
+     ],
+     "mean": 3.5,
+     "n": 2,
+     "spread": 1
+    }
+   }
   },
   {
    "item": "effects",
@@ -800,7 +1351,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.5-flare/effects-r2.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "effects",
@@ -836,7 +1416,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.5-flare/effects-r3.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "items",
@@ -872,7 +1481,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.5-flare/items-r1.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "items",
@@ -908,7 +1546,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.5-flare/items-r2.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "items",
@@ -944,7 +1611,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.5-flare/items-r3.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "backdrop",
@@ -982,7 +1678,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.5-flare/backdrop-r1.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "backdrop",
@@ -1020,7 +1745,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.5-flare/backdrop-r2.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "backdrop",
@@ -1058,7 +1812,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.5-flare/backdrop-r3.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   }
   }
  ],
  "summary": {
@@ -1197,6 +1980,33 @@
    "repMin": 0.122667,
    "repMax": 0.174433
   },
+  "judged.faithfulness": {
+   "mean": 4.055556,
+   "min": 2.5,
+   "max": 5,
+   "n": 27,
+   "reps": 3,
+   "repMin": 3.777778,
+   "repMax": 4.555556
+  },
+  "judged.readability": {
+   "mean": 4.296296,
+   "min": 3,
+   "max": 5,
+   "n": 27,
+   "reps": 3,
+   "repMin": 4.166667,
+   "repMax": 4.5
+  },
+  "judged.style": {
+   "mean": 3.648148,
+   "min": 2.5,
+   "max": 4.5,
+   "n": 27,
+   "reps": 3,
+   "repMin": 3.388889,
+   "repMax": 3.777778
+  },
   "ok": {
    "mean": 0.925926,
    "min": 0,
@@ -1299,7 +2109,8 @@
  },
  "notes": [
   "A model in this run has no list price in the pipeline's table; its dollars are an estimate at the rates of a priced model of the same tier (image models: the library's image model).",
-  "2 of 27 items did not finish; they count as failures in \"ok\" and report no other metric unless the suite wrote one."
+  "2 of 27 items did not finish; they count as failures in \"ok\" and report no other metric unless the suite wrote one.",
+  "Judged columns: 2 blind judges per item at most, scores 1 to 5 on a written rubric; see each item for every score."
  ],
  "limits": [
   "One image per brief, three repetitions per model by default: three pictures per brief still let a single unlucky or lucky picture move a model's numbers, which the spread across repetitions shows.",
