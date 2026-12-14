@@ -236,7 +236,7 @@ What round 1's losses led to (each was a real fault, found only by looking): a m
 
 **4.1 f. In the real player** (headless Chromium, the 3D open-world renderer through the dev harness, `packages/runtime/scripts/build-open3d.ts --spec` with `GEN_MANIFEST` for the old library, then `shots-open3d.mjs`): seven stored games (a fantasy kingdom, a frontier valley, a frozen island, a pirate archipelago, a desert border town, a crime city, a haunted forest), two places each, the same frame built against the library before and after: 28 frames, none with a renderer error. Pairs side by side in `i-art/frames/` (before on the left). They show thatched roofs, stone and adobe facades with one window per storey, a general store's front on its wall, a jungle temple ruin, townsfolk of the setting. They also show what art cannot fix: a village's dirt road drawn with white lane dashes, and a point of interest without a door drawn as a bare grey slab (both reported to the lead).
 
-**Tests.** `packages/assets` and `packages/pipeline/src/assets`: 84 pass, among them `setting.test.ts`, `setting.stored.test.ts`, and the updated `open.test.ts` and `flesh.test.ts`. The whole suite: see the log entry at hand-in.
+**Tests.** `packages/assets` and `packages/pipeline/src/assets`: 84 pass, among them `setting.test.ts`, `setting.stored.test.ts`, and the updated `open.test.ts` and `flesh.test.ts`. The whole suite on this branch after merging the integration branch (08:20 UTC): 286 files, 3,582 tests pass, 2 skipped; `pnpm typecheck` passes for every package. The open-world acceptance run was not run: this stream changed no sim, generator or bot code.
 
 ### Weak, and not done
 
