@@ -6,7 +6,7 @@
 import { describe, expect, it } from "vitest";
 import { FIXTURES, OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { Button, CONTROL_DEFAULTS, controlIssues, mergeControls, resolveControls, type ControlsSpec } from "@gen/spec";
-import { capGroups, controlRows, focusAfterEdit, playerLayer, presetEdit, rebind, setTouch, tabFor, unbind, unbindAll, usedActions } from "./controlsEdit";
+import { capGroups, controlRows, focusAfterEdit, playerLayer, presetEdit, rebind, setTouch, tabFor, unbind, unbindAll, undoEdit, undoFor, usedActions } from "./controlsEdit";
 import { memoryControls } from "../../dev-ui/controlsMock";
 
 const ids = (groups: ReturnType<typeof controlRows>) => groups.flatMap((g) => g.rows.map((r) => r.id));
@@ -263,5 +263,47 @@ describe("caps and the inputs under them", () => {
     const both = unbindAll("open", undefined, undefined, "keyboard", "dash", ["ShiftLeft", "ShiftRight"]);
     expect(resolveControls("open", both.player).keyboard.dash).toEqual(["Space"]);
     expect(both.message).toBe("Removed Shift from Dash or sprint. Dash or sprint is now Space.");
+  });
+});
+
+describe("undo of the last change", () => {
+  it("a rebind with a swap is undone whole: both actions are back", () => {
+    const c = memoryControls("side");
+    const before = c.player();
+    const e = rebind(c.kind, c.game(), before, "keyboard", "jump", 0, "KeyE");
+    expect(c.set(e.player)).toEqual([]);
+    const u = undoFor(c.kind, c.game(), before, e)!;
+    expect(u).toEqual({ player: {} });
+    const back = undoEdit(c.kind, c.game(), u);
+    expect(back.issues).toEqual([]);
+    expect(back.message).toBe("Undone. Your controls are as they were before that change.");
+    expect(c.set(back.player)).toEqual([]);
+    expect(c.resolved().keyboard.jump).toEqual(["Space"]);
+    expect(c.resolved().keyboard.interact).toEqual(["KeyE"]);
+  });
+
+  it("restores only the one change, on top of earlier ones and of the game's own controls", () => {
+    const c = memoryControls("side", { game: { keyboard: { jump: ["KeyN"] } } });
+    expect(c.set(rebind(c.kind, c.game(), c.player(), "keyboard", "attack", 0, "KeyZ").player)).toEqual([]);
+    const before = c.player();
+    const removed = unbindAll(c.kind, c.game(), before, "keyboard", "attack", ["Mouse0"]);
+    expect(c.set(removed.player)).toEqual([]);
+    expect(c.resolved().keyboard.attack).toEqual(["KeyZ"]);
+    expect(c.set(undoEdit(c.kind, c.game(), undoFor(c.kind, c.game(), before, removed)!).player)).toEqual([]);
+    expect(c.resolved().keyboard.attack).toEqual(["KeyZ", "Mouse0"]);
+    expect(c.resolved().keyboard.jump).toEqual(["KeyN"]);
+  });
+
+  it("a preset is undone; an edit that changed nothing or was refused offers no undo", () => {
+    const c = memoryControls("open");
+    const before = c.player();
+    const p = presetEdit(c.kind, c.game(), before, "left_handed");
+    expect(c.set(p.player)).toEqual([]);
+    expect(undoFor(c.kind, c.game(), before, p)).toEqual({ player: {} });
+    const same = presetEdit(c.kind, c.game(), {}, "wasd");
+    expect(undoFor(c.kind, c.game(), {}, same)).toBeNull();
+    const bad = rebind("side", null, {}, "keyboard", "move_up", 0, "Mouse0");
+    expect(bad.issues.length).toBeGreaterThan(0);
+    expect(undoFor("side", null, {}, bad)).toBeNull();
   });
 });
