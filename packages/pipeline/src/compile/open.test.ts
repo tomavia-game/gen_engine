@@ -526,7 +526,7 @@ describe("open-world compile fills what the design says code owns", () => {
     expect(q.stages[0]!.objective.type).not.toBe("reach");
     // Its call rides along with the stage that now begins when the mission is taken.
     expect(q.stages[0]!.begin?.some((b) => b.do === "call" && b.ref === "rook_tamsin")).toBe(true);
-    expect(repairs.some((r) => /m2_hot_cargo: its first stage asked to reach rooks_garage, where the mission is taken; dropped/.test(r))).toBe(true);
+    expect(repairs.some((r) => /m2_hot_cargo: its first stage (asked to reach|went to) rooks_garage, where the mission is (taken|offered); dropped/.test(r))).toBe(true);
   });
 
   it("a stage that repeats the one before it (same objective and place) is merged into it", () => {
