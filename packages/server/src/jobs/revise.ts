@@ -17,7 +17,6 @@ import type { BuildRecord } from "@gen/spec";
 import { failureDetail, saveBuildRecord } from "./record";
 import {
   REVISION_LIMITS,
-  capChangeLines,
   type GameBundle,
   type JobFailure,
   type JobRevision,
@@ -51,8 +50,11 @@ export const REVISION_REASONS: Record<Exclude<RevisionOutcome, "published">, str
   failed: REVISION_FAILED,
 };
 
-/** The pipeline caps already; capping again never drops a line without saying how many (capChangeLines). */
-const capChanges = (lines: string[]) => capChangeLines(lines);
+/**
+ * The pipeline caps the list once (capChangeLines): lines that say what was not done are never folded, so the list
+ * may pass REVISION_LIMITS.changeLines. Kept as it is, up to the hard safety bound; never re-capped here.
+ */
+const capChanges = (lines: string[]) => lines.slice(0, REVISION_LIMITS.changeLinesMax).map((l) => l.slice(0, REVISION_LIMITS.changeChars));
 
 /**
  * Appends the history entry of a revision job, once: the entry carries the job id (server-only,

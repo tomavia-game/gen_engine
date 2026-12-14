@@ -8,7 +8,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { capChangeLines, parseSpec, REVISION_LIMITS, type GameSpec } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { diffSpecs } from "./diff";
-import { changesOf, coverLines, silentPaths } from "./cover";
+import { changesOf, coverLines, coverParts, silentPaths } from "./cover";
 
 const DATA = new URL("../../../../docs/study/2026-12-14-b/data/", import.meta.url).pathname;
 interface Stored { spec: GameSpec; balance: Record<string, number> }
@@ -89,5 +89,111 @@ describe("the cap says how many changes it left out (#203)", () => {
     expect(capped[max - 1]).toBe("And 4 more changes.");
     expect(capChangeLines(capped)).toEqual(capped);
     expect(capChangeLines(["x".repeat(400)])[0]!.length).toBeLessThanOrEqual(REVISION_LIMITS.changeChars);
+  });
+});
+
+describe("the cap keeps every line that says what was not done, first, and folds only ordinary lines (review B2)", () => {
+  it("12 ordinary lines and one of each kind that is never folded", () => {
+    const always = [
+      "Brass Owl already has that name, so nothing was renamed.",
+      "This game has no setting for how far enemies see you.",
+      "Only the difficulty was changed: adding, removing or reworking things can't be done in this game yet.",
+      "Changed the number of waves from 8 to 9 in the Pumpkin Patch.",
+      "Our playtest also re-balanced Brass Owl, so the game can still be finished.",
+      "The Brass Owl: damage higher.",
+      "The map was laid out again.",
+      "Settled a fault the stored game had: the last district is locked until the story opens it.",
+    ];
+    const ordinary = Array.from({ length: 12 }, (_, i) => `Ordinary change ${String.fromCharCode(65 + i)}.`);
+    const out = capChangeLines(ordinary, { always });
+    expect(out.slice(0, always.length)).toEqual(always);
+    // Eight always lines fill the limit: one slot is still kept, for the fold, which counts ordinary lines only.
+    expect(out.slice(always.length)).toEqual(["And 12 more changes."]);
+    const few = capChangeLines(ordinary, { always: always.slice(0, 3) });
+    expect(few.length).toBe(REVISION_LIMITS.changeLines);
+    expect(few.slice(0, 3)).toEqual(always.slice(0, 3));
+    expect(few.slice(3, -1)).toEqual(ordinary.slice(0, REVISION_LIMITS.changeLines - 4));
+    expect(few[few.length - 1]).toBe(`And ${12 - (REVISION_LIMITS.changeLines - 4)} more changes.`);
+    // More always lines than the limit: all kept, and the server's bound is above them.
+    const many = Array.from({ length: 10 }, (_, i) => `Not done ${i}.`);
+    expect(capChangeLines([], { always: many })).toEqual(many);
+    expect(REVISION_LIMITS.changeLinesMax).toBeGreaterThan(REVISION_LIMITS.changeLines);
+  });
+
+  it("the cover lines for balance that moved are in the never-folded class", () => {
+    const a = load("clockwork-mouse", "bundle-v2.json");
+    const b = load("clockwork-mouse", "bundle-v3.json");
+    const p = coverParts(a.spec, b.spec, diffSpecs(a.spec, b.spec), { balanceBefore: a.balance, balanceAfter: b.balance });
+    expect(p.balance).toEqual(["The Brass Owl: damage higher."]);
+    expect(p.other).toEqual([]);
+  });
+});
+
+describe("rules, behaviours, win and lose, timers and waves are covered only by a line about them (review M4)", () => {
+  const base = FIXTURES.side_emberwake!;
+  const decoys = (before: GameSpec, after: GameSpec) => [...diffSpecs(before, after), "Added a quest: \"Something Else\".", "The Gear Works changed.", "Added 2 places: Nowhere and Elsewhere."];
+  const check = (before: GameSpec, after: GameSpec, want: RegExp) => {
+    const lines = decoys(before, after);
+    expect(silentPaths(before, after, lines).length).toBeGreaterThan(0);
+    const extra = coverLines(before, after, lines);
+    expect(extra.join(" | ")).toMatch(want);
+    expect(silentPaths(before, after, [...lines, ...extra])).toEqual([]);
+    return extra;
+  };
+
+  it("an added rule", () => {
+    const after = structuredClone(base) as GameSpec;
+    after.rules.push({ id: "late_banner", on: "wave_cleared", ref: "", n: 9, if: [], do: [{ do: "banner", ref: "", n: 0, at: "", text: "The last wave is coming." }], once: true } as never);
+    check(base, after, /^A rule that fires after wave 9: added\.$/);
+  });
+
+  it("a removed rule", () => {
+    const after = structuredClone(base) as GameSpec;
+    const gone = after.rules.pop()!;
+    expect(gone).toBeTruthy();
+    check(base, after, /A rule that fires .*: removed\./);
+  });
+
+  it("a changed behaviour, named by the enemy that has it", () => {
+    const before = structuredClone(base) as GameSpec;
+    const e = before.enemies[0]!;
+    (e as unknown as { behavior: string }).behavior = "pace";
+    before.behaviors = [{ id: "pace", states: [{ id: "walk", enter: [], tick: [], every: 1, transitions: [] }] }] as never;
+    const after = structuredClone(before) as GameSpec;
+    (after.behaviors[0]!.states[0] as { every: number }).every = 2;
+    check(before, after, new RegExp(`${e.name}: behaves differently\\.`));
+  });
+
+  it("a changed lose condition", () => {
+    const after = structuredClone(base) as GameSpec;
+    after.lose.death = base.lose.death === "permadeath" ? "respawn" : "permadeath";
+    // diff.ts says this one itself ("Dying now ..."); without that line the generic one is written.
+    const lines = ["Added a quest: \"Something Else\".", "The game changed."];
+    expect(silentPaths(base, after, lines)).toEqual(["lose.death"]);
+    expect(coverLines(base, after, lines)).toEqual(["The game: how you lose changed."]);
+    expect(silentPaths(base, after, diffSpecs(base, after))).toEqual([]);
+  });
+
+  it("a changed timer gets its own line, apart from the steps that changed with it", () => {
+    const after = structuredClone(base) as GameSpec;
+    const q = after.quests[0]!;
+    (q.stages[0] as { timer?: number }).timer = 3;
+    (q.stages[0]!.objective as { n: number }).n += 1;
+    const extra = coverLines(base, after, decoys(base, after));
+    expect(extra.filter((l) => /less time/.test(l))).toEqual([`"${q.title}": less time.`]);
+    expect(silentPaths(base, after, [...decoys(base, after), ...extra])).toEqual([]);
+  });
+
+  it("a wave count that moved gets its own line, though a quest's steps mention waves (Straw Sentinel v2)", () => {
+    const a = load("pumpkin-watch", "bundle.json");
+    const b = load("pumpkin-watch", "bundle-v2.json");
+    expect(coverLines(a.spec, b.spec, diffSpecs(a.spec, b.spec))).toEqual(["Pumpkin Patch: more waves."]);
+  });
+
+  it("a changed time limit gets its own line", () => {
+    const after = structuredClone(base) as GameSpec;
+    after.lose.timeLimit = (base.lose.timeLimit || 600) * 2;
+    const lines = ["Added a quest: \"Something Else\".", "The game changed."];
+    expect(coverLines(base, after, lines)).toEqual(["The game: more time to finish."]);
   });
 });

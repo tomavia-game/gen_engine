@@ -41,25 +41,38 @@ export const REVISION_LIMITS = {
   attemptsPerDay: 8,
   /** Lines of "what changed" kept per history entry, and their length. */
   changeLines: 8,
+  /** Hard safety bound on a stored list: the pipeline's list may pass `changeLines` with lines that are never folded (capChangeLines). */
+  changeLinesMax: 16,
   changeChars: 200,
 } as const;
 
 /**
- * Lines of "what changed" as the history keeps them: duplicates dropped, each clipped to `changeChars`, and at
- * most `changeLines`. When there are more, the last kept line says how many were left out ("And 3 more
- * changes.") instead of dropping them without a word (study 2026-12-14-b, issue #203). Applying it twice
- * gives the same list, so the pipeline and the server can both cap.
+ * Lines of "what changed" as the history keeps them (study 2026-12-14-b, issue #203 and the review of round C, B2).
+ * Two classes of line:
+ * - `always`: what was not done, what the game lacks, the truth gate's corrections, re-balances and balance that
+ *   moved, a map laid out again, settles. They come first and are never folded, even past `changeLines`.
+ * - the ordinary lines (`lines`): fill what is left of `changeLines`; when they do not fit, the last slot says how
+ *   many were left out ("And 3 more changes."), counting ordinary lines only.
+ * Duplicates are dropped and each line is clipped to `changeChars`. The server and the web keep such a list as it
+ * is, up to `changeLinesMax`.
  */
-export function capChangeLines(lines: readonly string[], max: number = REVISION_LIMITS.changeLines, chars: number = REVISION_LIMITS.changeChars): string[] {
+export function capChangeLines(lines: readonly string[], o: { always?: readonly string[]; max?: number; chars?: number } = {}): string[] {
+  const max = o.max ?? REVISION_LIMITS.changeLines;
+  const chars = o.chars ?? REVISION_LIMITS.changeChars;
   const seen = new Set<string>();
-  const clipped = lines
+  const clean = (xs: readonly string[]) => xs
     .map((l) => l.trim())
     .map((l) => (l.length <= chars ? l : `${l.slice(0, chars - 1).replace(/[\s,;:]+\S*$/, "")}…`))
     .filter((l) => l && !seen.has(l) && (seen.add(l), true));
-  if (clipped.length <= max) return clipped;
-  const more = clipped.length - (max - 1);
-  return [...clipped.slice(0, max - 1), `And ${more} more ${more === 1 ? "change" : "changes"}.`];
+  const always = clean(o.always ?? []);
+  const ordinary = clean(lines);
+  const room = max - always.length;
+  if (ordinary.length <= Math.max(0, room)) return [...always, ...ordinary];
+  const kept = Math.max(0, room - 1);
+  const more = ordinary.length - kept;
+  return [...always, ...ordinary.slice(0, kept), `And ${more} more ${more === 1 ? "change" : "changes"}.`];
 }
+
 
 /**
  * What a request touches. One request usually touches several.
