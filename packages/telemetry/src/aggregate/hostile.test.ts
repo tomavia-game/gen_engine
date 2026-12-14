@@ -415,6 +415,24 @@ describe("one sender cannot move a game's summary alone (people floors)", () => 
     expect(pending.has(id)).toBe(false);
   });
 
+  it("auto is what the client says, so it never raises a person count: 100 auto sessions marked newSender give people 0 and reach no index row, lesson, calibration or G block", async () => {
+    const robots = synthSessions({ ...honest("autoonly001"), auto: true }, 100, 160);
+    // Belt and braces: even rows that claim newSender on every auto session add nobody.
+    const rows = rowsOf([...honestGames.flatMap((g) => g.batches), ...robots]).map((r) => ({ ...r, newSender: (r.batch as TelemetryBatch).seq === 0 }));
+    const { fs } = await exportRows(rows);
+    const sum = GameSummary.parse(JSON.parse(fs.files.get(`${DIR}/games/autoonly001.json`)!));
+    expect(sum.automated!.sessions).toBe(100);
+    expect(sum.fared).toMatchObject({ sessions: 0, people: 0, confidence: "none" });
+    expect((sum.acc as GameAcc).auto!["1"]!.people).toBe(0);
+    for (const f of ["index.json", "lessons.json", "calibration.json", "LESSONS.md"]) expect(fs.files.get(`${DIR}/${f}`)!, f).not.toContain("autoonly001");
+    const cal = Calibration.parse(JSON.parse(fs.files.get(`${DIR}/calibration.json`)!));
+    expect(cal.games).toBe(3);
+    // The G blocks are those of the three people's games alone.
+    const plain = await exportRows(rowsOf(honestGames.flatMap((g) => g.batches)).map((r) => ({ ...r, newSender: (r.batch as TelemetryBatch).seq === 0 })));
+    const calPlain = Calibration.parse(JSON.parse(plain.fs.files.get(`${DIR}/calibration.json`)!));
+    for (const k of ["pace", "paceByDifficulty", "bossesByDifficulty", "fallsByDifficulty", "steps", "bosses"] as const) expect(cal[k], k).toEqual(calPlain[k]);
+  });
+
   it("the lead's case (3 real plays from 3 senders, plus the 2 sessions a hostile sender can store in a day): the file keeps the real plays' median stage time and quit stage, and the game is not used across games (4 people, under 5)", async () => {
     const id = "leadcase001";
     const shape = (medianS: number, quitAt: number): SynthGame => {
