@@ -498,7 +498,7 @@ export class Vehicles3 {
       const painted = burnt?.frames && (burnt.source === "own" || burnt.source === "class") ? (stage === "burning" ? 0.5 : 0.5 + 0.35 * Math.min(1, c.wreckAge / 20)) : 1;
       // Dented and smoking dull the body's own picture toward soot (wreckPlan.ts `soot`); a hit still flashes over it.
       // A husk keeps a floor of light by night (wreckPlan.huskTint): lit by the scene, it would sink into the dark street.
-      const lift = stage === "wreck" ? huskTint(this.night) : 1;
+      const lift = stage === "wreck" ? huskTint(this.night, c.wreckAge) : 1;
       const k2 = (dark ? 0.23 : painted < 1 ? painted : (1 - sfx.soot * 0.6) * (1 + hurt * 1.1)) * lift;
       const card: DynCard = { x: c.x, y: c.y, z: base + bob - (crumple?.sink ?? 0), w: ww, h: hh, uv: f.uv, ax: f.ax, ay: f.ay, flip: pick.flip, r: k2, g: k2 * (dark ? 0.9 : 1), b: k2 * (dark ? 0.9 : 1), lean: crumple ? crumple.lean * (pick.flip ? -1 : 1) : 0 };
       this.cards.add(f.tex, card);
@@ -534,7 +534,7 @@ export class Vehicles3 {
       u.uSirenA.value = sirenA;
       u.uSirenB.value = sirenB;
       u.uFlash.value = hurt * 0.5;
-      (c.mat as THREE.MeshLambertMaterial).color.set(sfx.charred ? new THREE.Color(0x2e2826).multiplyScalar(stage === "wreck" ? huskTint(this.night) : 1).getHex() : sfx.soot > 0 ? new THREE.Color(0xffffff).multiplyScalar(1 - sfx.soot * 0.6).getHex() : 0xffffff);
+      (c.mat as THREE.MeshLambertMaterial).color.set(sfx.charred ? new THREE.Color(0x2e2826).multiplyScalar(stage === "wreck" ? huskTint(this.night, c.wreckAge) : 1).getHex() : sfx.soot > 0 ? new THREE.Color(0xffffff).multiplyScalar(1 - sfx.soot * 0.6).getHex() : 0xffffff);
     }
     // Contact shadow, longer along the vehicle.
     const r = Math.max(L, W) * 0.55;

@@ -182,8 +182,11 @@ export const NIGHT_READ = {
   /** Over a burning car the smoke is lit from below: this share of the way to `fireLit` at full night. */
   fireLit: 0xd07a40,
   fireShare: 0.35,
-  /** The husk's body tint at full night: cards are lit by the scene, so a charred body would sink into the dark street. */
-  huskLift: 3.5,
+  /**
+   * The husk's body tint at full night once its fresh embers are out (it rises over their 4 s): cards are lit by
+   * the scene, so a charred body would sink into the dark street (overhead it matched the scorch under it).
+   */
+  huskLift: 5,
 } as const;
 
 /** The smoke colour by night (`night` 0 at day to 1): lighter toward the floor, warm over a fire. Identity by day. */
@@ -197,9 +200,9 @@ export function nightSmoke(color: number, night: number, fire: boolean): number 
   return (ch(16) << 16) | (ch(8) << 8) | ch(0);
 }
 
-/** The tint factor of a burnt body (burning or husk) at `night`: 1 by day, NIGHT_READ.huskLift at full night. */
-export function huskTint(night: number): number {
-  return 1 + (NIGHT_READ.huskLift - 1) * Math.max(0, Math.min(1, night));
+/** The tint factor of a husk `age` seconds old at `night`: 1 by day, rising to NIGHT_READ.huskLift at full night as its fresh embers die (4 s). */
+export function huskTint(night: number, age = 4): number {
+  return 1 + (NIGHT_READ.huskLift - 1) * Math.max(0, Math.min(1, night)) * Math.max(0, Math.min(1, age / 4));
 }
 
 /** Where a burnt body's picture comes from, best first (Design 3). */

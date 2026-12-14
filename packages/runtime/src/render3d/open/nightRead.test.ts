@@ -26,6 +26,10 @@ describe("night readability of smoke and husks", () => {
     expect(huskTint(1)).toBe(NIGHT_READ.huskLift);
     expect(huskTint(2)).toBe(NIGHT_READ.huskLift);
     expect(huskTint(0.5)).toBeCloseTo((1 + NIGHT_READ.huskLift) / 2, 6);
+    // A fresh husk is lit by its own embers: the lift rises over their 4 s.
+    expect(huskTint(1, 0)).toBe(1);
+    expect(huskTint(1, 2)).toBeCloseTo((1 + NIGHT_READ.huskLift) / 2, 6);
+    expect(huskTint(1, 30)).toBe(NIGHT_READ.huskLift);
   });
 });
 
