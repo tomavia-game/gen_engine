@@ -321,8 +321,8 @@ async function mainSteps(g) {
         summary: c && typeof c.controlsSummary === "function" ? c.controlsSummary()?.kind ?? null : null, saves: !!c?.saves && typeof c.saves === "object",
       };
     });
-    step(G, "0 [data-gen-player].__genPlayer has state, controls, controlsSummary() and saves",
-      handle.elements === 1 && handle.has && handle.state && handle.controls && handle.summary === kind && handle.saves, JSON.stringify(handle));
+    step(G, "0 [data-gen-player].__genPlayer has state, controls, controlsSummary() and (open worlds) saves",
+      handle.elements === 1 && handle.has && handle.state && handle.controls && handle.summary === kind && (kind !== "open" || handle.saves), JSON.stringify(handle)); // only open worlds have a browser save
 
     // 1. The default key works.
     let r = await d.tryKey(g.oldKey);
