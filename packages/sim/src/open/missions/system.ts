@@ -3,7 +3,8 @@
  * conditions, retry and abandon, rewards, and the mission views in state.open and the
  * quest views. See packages/sim/ARCHITECTURE.md, "Missions".
  */
-import type { Injection, UiCommand } from "@gen/spec";
+import { Flag, type Injection, type MapMarker, type UiCommand } from "@gen/spec";
+import type { Entity } from "../../entity";
 import type { Game } from "../../game";
 import { syncQuestViews } from "../../logic/quests";
 import type { OpenSystem } from "../systems";
@@ -101,6 +102,7 @@ export const missionSystem: OpenSystem = {
       }
     }
     offerMarkers(g, v.markers);
+    markOffering(g, v.markers);
     raceMarkers(g, v.markers);
   },
 
@@ -115,6 +117,23 @@ export const missionSystem: OpenSystem = {
     syncQuestViews(g);
   },
 };
+
+const OFFER_KINDS = new Set(["story", "finale", "side", "activity"]);
+
+/**
+ * Flag.Offering on exactly the people a mission marker stands on now (offerMarkers: a giver with a mission
+ * available now), so the "!" over a person means a job (issue #156: it hung over a companion with no missions
+ * and over a giver whose next mission was still locked, because it followed Flag.Interactable).
+ */
+function markOffering(g: Game, markers: readonly MapMarker[]): void {
+  const on = new Set<number>();
+  for (const m of markers) if (m.entity !== undefined && OFFER_KINDS.has(m.icon) && m.id.startsWith("mission:")) on.add(m.entity);
+  for (const e of g.d.state.entities as Entity[]) {
+    if (e.kind !== "npc") continue;
+    if (on.has(e.id)) e.flags |= Flag.Offering;
+    else e.flags &= ~Flag.Offering;
+  }
+}
 
 /** The race's checkpoints on the map: the next one pinned. */
 function raceMarkers(g: Game, out: NonNullable<Game["d"]["state"]["open"]>["markers"]): void {

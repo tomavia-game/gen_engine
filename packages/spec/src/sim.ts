@@ -165,6 +165,11 @@ export const Flag = {
   Raised: 1 << 22,
   /** Vehicle: a burnt wreck left by the blast (destruction.ts): solid, never entered or driven again. */
   Wrecked: 1 << 23,
+  /**
+   * Open world: a person with a mission to offer now (the job marker). Renderers draw the "!" over a person of
+   * an open world only with this flag (issue #156); elsewhere the "!" still follows Interactable.
+   */
+  Offering: 1 << 24,
 } as const;
 
 /**

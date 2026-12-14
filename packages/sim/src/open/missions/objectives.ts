@@ -48,7 +48,8 @@ export const MISSION_OBJECTIVES: Record<string, ObjectiveImpl> = {
     // One tick has to pass: the stage's begin actions may just have raised the wanted level.
     progress: (g, o, q) => {
       const s = stageOf(g, q.id);
-      return (s?.t ?? 0) > 0 && escaped(g, o, !!s?.c.since) ? 1 : 0;
+      // An arrest clears the stars; it is not an escape (arrest.ts fails the stage).
+      return (s?.t ?? 0) > 0 && !s?.c.arrested && escaped(g, o, !!s?.c.since) ? 1 : 0;
     },
     goal: () => 1,
   },
@@ -114,7 +115,9 @@ export function tickObjective(g: Game, s: StageData, o: Objective): void {
       // (and on every retry). A target spawned beside the place the mission is taken does not drive
       // off while the player is still on foot looking for a vehicle (round A: ringside-couriers-04).
       // A chased walker (no vehicle) runs once the player is within chaseStart, on foot or not.
-      if (!s.c.go && alive.some((e) => ((e.kind !== "vehicle" || !!deps.vehicle(g)) && near(e.x, e.y, p.x, p.y, MISSION.chaseStart)) || e.hp < e.maxHp)) s.c.go = 1;
+      // Hurt, it runs only with the player within chaseEscape: a scrape from traffic or the law far off would
+      // otherwise start the chase, arm "got away" and fail it before the player ever saw the target (review m1).
+      if (!s.c.go && alive.some((e) => ((e.kind !== "vehicle" || !!deps.vehicle(g)) && near(e.x, e.y, p.x, p.y, MISSION.chaseStart)) || (e.hp < e.maxHp && near(e.x, e.y, p.x, p.y, MISSION.chaseEscape)))) s.c.go = 1;
       if (s.c.go) ramChased(g, s, alive);
       const dest = destination(g, o);
       for (const e of alive) {
