@@ -1,8 +1,9 @@
 {
-  "note": "2026-12-14 every worker line of the invocation that built a round B job after the permission fix (what the reference check logged)",
+  "note": "2026-12-14 the build record of round B's drowned-archive (what the ladder changed and why)",
   "group": "worker",
-  "pattern": "iwgprd7tzkm4bisy",
-  "minutes": 50,
-  "context": true,
-  "limit": 400
+  "pattern": "zaydchy23zt958qy",
+  "minutes": 90,
+  "context": false,
+  "limit": 20,
+  "record": "zaydchy23zt958qy"
 }
