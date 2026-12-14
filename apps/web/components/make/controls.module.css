@@ -192,3 +192,6 @@
 .issues ul {
   padding-left: 18px;
 }
+.reset {
+  min-height: 44px;
+}

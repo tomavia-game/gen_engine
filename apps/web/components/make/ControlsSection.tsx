@@ -329,7 +329,7 @@ export function ControlsSection({
       ) : null}
       <button
         type="button"
-        className="btn btn-quiet"
+        className={`btn btn-quiet ${styles.reset}`}
         disabled={disabled}
         data-testid="controls-reset"
         onClick={() => {

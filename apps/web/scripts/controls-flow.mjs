@@ -11,6 +11,8 @@
 //      not restarted; a second save without a change publishes nothing;
 //   f. a fresh browser gets the creator's saved controls (bundle, key, hint) and no creator tools;
 //   g. an open world shows its Driving rows with their keys on the sheet and in Pause, Controls;
+//   i. on that open world, a player with a save reloads after the creator saved new controls: Continue
+//      is still offered and loads the save, and the new keys are in force;
 //   h. screenshots of the sheet section, the in-game Controls screen and the fresh browser's hint.
 // No model call: the site must run the fixture pipeline (PIPELINE=fake).
 //
@@ -269,13 +271,17 @@ async function rise(page, code) {
   await page.keyboard.down(code);
   await page.waitForFunction(() => window.__jump.y0 - window.__jump.minY > 0.5 || window.__jump.tick - window.__jump.t0 > 30, null, { timeout: 120_000 });
   await page.keyboard.up(code);
+  await page.evaluate(() => {
+    window.__jump.on = false;
+    window.__jump.upAt = document.querySelector("[data-gen-player]").__genPlayer.state.tick;
+  });
   // Let the jump finish and the player land before the next one.
   await page.waitForFunction(
     () => {
       const j = window.__jump;
       const s = document.querySelector("[data-gen-player]").__genPlayer.state;
       const p = s.entities.find((e) => e.id === s.player.entity);
-      return s.tick > j.tick + 10 && Math.abs(p.vy) < 1e-3;
+      return s.tick > j.upAt + 10 && Math.abs(p.vy) < 1e-3;
     },
     null,
     { timeout: 120_000 },
@@ -351,6 +357,7 @@ try {
 
   // g (first half, so the open world builds while the side-view steps run): the sheet's Driving rows.
   let openJob = "";
+  let openGame = "";
   const openSheet = await check("g1. open world: the sheet's Controls section shows the Driving rows with their keys", async () => {
     openJob = await sheetFor(page, "An open world city with cars, gangs and police");
     await page.click("[data-testid=controls-section] > summary");
@@ -501,19 +508,24 @@ try {
     for (const h of hints) assert(/\bZ\b/.test(h) && !/Space/.test(h), `hint "${h}"`);
     await openPause(page);
     const jump = await pauseListKeys(page, "Jump");
-    const attack = await pauseListKeys(page, "Attack");
     assert(jump && /\bZ\b/.test(jump) && !/Space/.test(jump), `pause list Jump "${jump}"`);
-    assert(attack && /\bX\b/.test(attack), `pause list Attack "${attack}"`);
+    // The attack row is named after the weapon; find it by its key.
+    const xRow = await page.evaluate(() =>
+      [...document.querySelectorAll(".gx-pause .gx-controls .gx-ctrl-row")]
+        .map((r) => `${r.firstElementChild?.textContent?.trim()}: ${[...r.querySelectorAll(".gx-glyph")].map((g) => g.getAttribute("aria-label") ?? g.textContent ?? "").join(" | ")}`)
+        .find((t) => /(^|[\s:|])X($|[\s|])/.test(t.split(": ")[1] ?? "")) ?? null,
+    );
+    assert(xRow, "no row of the pause list shows X");
     await shot(page, "game-pause-list");
-    return `pause list Jump "${jump}", Attack "${attack}"; ${hints.length ? `hints ${JSON.stringify(hints)}` : "no jump hint on screen"}`;
+    return `pause list Jump "${jump}", "${xRow}"; ${hints.length ? `hints ${JSON.stringify(hints)}` : "no jump hint on screen"}`;
   });
 
   // d. Rebind in the pause menu, reload, still there.
   await check("d1. Pause, Controls: change Jump to C", async () => {
     const line = await rebindInMenu(page, "jump", "KeyC");
     assert(/Jump is now C/.test(line), `status "${line}"`);
-    const caps = await page.textContent('[data-gx-ctl-row="jump"]');
-    assert(/\bC\b/.test(caps ?? ""), `row "${caps}"`);
+    const caps = await page.locator('[data-gx-ctl-row="jump"] .gx-ctl-cap').allTextContents();
+    assert(same(caps.map((c) => c.trim()), ["C"]), `Jump row caps ${JSON.stringify(caps)}`);
     await shot(page, "game-controls-screen");
     await closePause(page);
     return `"${line}"`;
@@ -612,8 +624,11 @@ try {
     await check("g2. open world: Pause, Controls shows the Driving rows with their keys", async () => {
       const job = await openDone;
       if (job instanceof Error) throw job;
-      const id = job.gameId;
-      await page.goto(`${base}/g/${encodeURIComponent(id)}`, { waitUntil: "domcontentloaded" });
+      openGame = job.gameId;
+      const id = openGame;
+      // Back to the build's page, as the creator would: it remembers the game's edit token and opens the game.
+      await page.goto(`${base}/make/${encodeURIComponent(openJob)}`, { waitUntil: "domcontentloaded" });
+      await untilPlayPage(page);
       await enterPlay(page);
       await openPause(page);
       await page.click("[data-gx-controls-open]");
@@ -629,6 +644,77 @@ try {
       await page.locator('[data-gx-ctl-group="driving"]').scrollIntoViewIfNeeded().catch(() => {});
       await shot(page, "game-open-driving");
       return `${id}: ${seen.join(", ")}`;
+    });
+  }
+
+  // i. A player with a save; the creator saves new controls; the player reloads and still has Continue.
+  if (!openGame) skip("i1. open world: a player's save survives the creator saving new controls (Continue, new keys)", "no open-world game");
+  else {
+    await check("i1. open world: a player's save survives the creator saving new controls (Continue, new keys)", async () => {
+      const other = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
+      const p3 = await other.newPage();
+      try {
+        await p3.goto(`${base}/g/${encodeURIComponent(openGame)}`, { waitUntil: "domcontentloaded" });
+        await enterPlay(p3);
+        // Walk a little so the save holds a state of its own.
+        await p3.keyboard.down("KeyD");
+        const t = (await playerState(p3)).tick;
+        await p3.waitForFunction((t0) => document.querySelector("[data-gen-player]").__genPlayer.state.tick > t0 + 20, t, { timeout: 120_000 });
+        await p3.keyboard.up("KeyD");
+        // The game saves at safehouses, beds, mission ends and every two minutes of play (about twenty minutes under
+        // software WebGL); the flow hands the runtime's save writer the sim's own save event instead of waiting.
+        const saved = await p3.evaluate(() => {
+          const c = document.querySelector("[data-gen-player]").__genPlayer;
+          const events = [{ t: "save", label: "Controls flow" }];
+          c.saves.handle(events);
+          const s = c.state;
+          const p = s.entities.find((e) => e.id === s.player.entity);
+          return { tick: s.tick, x: p.x, y: p.y, wrote: events.some((e) => e.t === "toast"), keys: Object.keys(localStorage).filter((k) => k.startsWith("gen:save:")) };
+        });
+        assert(saved.wrote && saved.keys.length, `no save written: ${JSON.stringify(saved)}`);
+        current = page;
+        // The creator: Jump from G to N in Pause, Controls, then save for everyone.
+        const v0 = (await gameRecord(openGame)).version;
+        if (!(await page.locator("[data-gx-ctl]").count())) {
+          await openPause(page);
+          await page.click("[data-gx-controls-open]");
+          await page.waitForSelector("[data-gx-ctl]");
+        }
+        await page.click('[data-gx-ctl-change="jump"]');
+        await page.waitForSelector('[data-gx-ctl-capture="jump"]');
+        await page.keyboard.press("KeyN");
+        await page.waitForSelector("[data-gx-ctl]:not([data-gx-ctl-capture])");
+        const line = (await page.textContent("[data-gx-ctl-status]"))?.trim();
+        assert(/Jump is now N/.test(line ?? ""), `status "${line}"`);
+        await page.click("[data-gx-ctl-save]");
+        await page.waitForSelector('[data-gx-ctl-saved="ok"]', { timeout: 60_000 });
+        const g1 = await gameRecord(openGame);
+        assert(g1.version === v0 + 1, `version ${v0} -> ${g1.version}`);
+        current = p3;
+        // The player comes back.
+        await p3.reload({ waitUntil: "domcontentloaded" });
+        await p3.waitForFunction(() => document.querySelector("[data-gen-player]")?.__genPlayer?.state, null, { timeout: 180_000 });
+        const cont = p3.getByRole("button", { name: /Continue/ });
+        await cont.first().waitFor({ timeout: 120_000 });
+        await cont.first().click();
+        await p3.waitForFunction((t0) => {
+          const s = document.querySelector("[data-gen-player]")?.__genPlayer?.state;
+          return s && s.tick >= t0 && s.mode !== "title";
+        }, saved.tick, { timeout: 120_000 });
+        const after = await p3.evaluate(() => {
+          const c = document.querySelector("[data-gen-player]").__genPlayer;
+          const s = c.state;
+          const p = s.entities.find((e) => e.id === s.player.entity);
+          return { tick: s.tick, x: p.x, y: p.y, jump: c.controls?.resolved().keyboard.jump, version: document.querySelector("[data-version]")?.getAttribute("data-version") };
+        });
+        assert(Math.abs(after.x - saved.x) < 1 && Math.abs(after.y - saved.y) < 1, `position ${saved.x},${saved.y} -> ${after.x},${after.y}`);
+        assert(Number(after.version) === g1.version, `the page plays version ${after.version}, the record is ${g1.version}`);
+        assert(Array.isArray(after.jump) && after.jump.includes("KeyN") && !after.jump.includes("KeyG"), `Jump in force ${JSON.stringify(after.jump)}`);
+        return `save at tick ${saved.tick}; version ${v0} -> ${g1.version}; Continue loaded tick ${after.tick} at ${after.x.toFixed(1)},${after.y.toFixed(1)}; Jump in force ${JSON.stringify(after.jump)}`;
+      } finally {
+        current = page;
+        await other.close();
+      }
     });
   }
 
