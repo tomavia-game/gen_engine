@@ -868,6 +868,15 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Rule:** the step the guide sends the player to do holds the key the guide's how line names; a person's or companion's own acts come after it, and a prompt never shows a key that does something else.
 - **Round C:** (to be replayed)
 
+### #154: A key press meant for the last dialogue restarted the game from the end card: the first win was lost
+- **Seen in:** hotel-heron, round A; severity minor; area runtime
+- **Symptom:** in Pearls in the Snow's real-player pass the page was back on the title screen within one poll of the win (2.5 s wall, the page at about 3 frames a second); the end card was never captured.
+- **Root cause (stream C):** `EndScreen` (`packages/runtime/src/ui/screens/Menus.tsx`) gated "Play again" only by `useMenu`'s `guardMs: 800`, measured in wall time from the card's mount with `performance.now()` at the moment the handler ran. On a slow page 800 ms is two or three frames, so the card can be gone before it is seen; a key pressed before the guard ended but handled late (a page busy for a third of a second per frame) passed, because the press's own time was never read; and every menu confirm key counts, including Interact and Attack, which the script (and a player) presses to read through a conversation: the study script's `dialogue()` presses E, waits 500 ms and presses Enter, and the conversation's last node arrived in the win's tick. The log records no keys, so which press it was is inferred; each of those paths is closed. No test covered the end card's input; nothing plays the end of a game in a browser.
+- **Fix:** branch `c-study-c` (stream C), "Refs #154": `EndGate` in `packages/runtime/src/ui/screens/endGate.ts` (pure): nothing for 1.5 s and until the card has been drawn 10 times; a key counts only when its keydown's timestamp is after the guard ended, never an auto-repeat; a pad or touch confirm counts after the guard. `EndScreen` reads it through a new `canConfirm` option of `useMenu` (`packages/runtime/src/ui/nav.tsx`), with a capture-phase keydown listener that hands the gate the key being dispatched. A mouse click on the button is unchanged. The regional and open-world end screens are the same component.
+- **Check:** `packages/runtime/src/ui/screens/endGate.test.ts` > "end card gate (#154)" (a press 900 ms after the card, which the old 800 ms guard took, is refused; a key down before the guard and handled late is refused; a slow page waits for frames).
+- **Rule:** a screen whose confirm throws away progress takes only a press made after the screen was seen: judged by the press's own time and by frames drawn, not by wall time at handling.
+- **Round C:** (to be replayed)
+
 ### #157: The weapon card says "No ammo needed" for the Fire Bottle, a counted throwable
 - **Seen in:** cannery-row, round A; severity polish; area runtime
 - **Symptom:** the weapon card read "FIRE BOTTLE No ammo needed" while the HUD showed a count of 3 nearby.

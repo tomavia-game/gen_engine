@@ -1,5 +1,5 @@
 /** Shop, level-up draft, death, results. */
-import { useRef, useState, type ReactElement } from "react";
+import { useEffect, useRef, useState, type ReactElement } from "react";
 import { useHud } from "../context";
 import { useMenu, NAV_ATTR } from "../nav";
 import { Glyph } from "../Glyph";
@@ -11,6 +11,7 @@ import { TICK_HZ } from "@gen/spec";
 import { TitleBackdrop } from "./TitleIntro";
 import { SellList, ShopTabs, type ShopTab } from "../open/flesh/CitySell";
 import { deathScreenText } from "../deathText";
+import { EndGate, type ConfirmKey } from "./endGate";
 
 const navAttr = { [NAV_ATTR]: "" };
 
@@ -166,11 +167,45 @@ export function DeadScreen({ active }: { active: boolean }): ReactElement {
 
 /* ---------------------------------------------------------------- won/lost */
 
+/**
+ * The end card's gate (#154): counts the frames the card is drawn and remembers the keydown
+ * being dispatched, so a confirm from the input layer can be traced to its key and its time.
+ * The capture listener runs before the input layer's own (window, bubble) listener, which
+ * emits the confirm in the same dispatch; the key is forgotten once that dispatch is over.
+ */
+function useEndGate(): () => boolean {
+  const gate = useRef(new EndGate());
+  const key = useRef<ConfirmKey | null>(null);
+  useEffect(() => {
+    gate.current.open(performance.now());
+    let raf = 0;
+    const tick = () => {
+      gate.current.frame();
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    const onKey = (e: KeyboardEvent) => {
+      const k: ConfirmKey = { code: e.code, at: e.timeStamp, repeat: e.repeat };
+      key.current = k;
+      setTimeout(() => {
+        if (key.current === k) key.current = null;
+      }, 0);
+    };
+    window.addEventListener("keydown", onKey, { capture: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("keydown", onKey, { capture: true });
+    };
+  }, []);
+  return () => gate.current.allows(performance.now(), key.current);
+}
+
 export function EndScreen({ active, onRestart }: { active: boolean; onRestart(): void }): ReactElement {
   const { spec, state, notices, sound } = useHud();
   const ref = useRef<HTMLDivElement>(null);
   const won = state.mode === "won";
-  useMenu(ref, { active, guardMs: 800 });
+  const canConfirm = useEndGate();
+  useMenu(ref, { active, canConfirm });
   const text = notices.endText || (won ? spec.win.text : spec.lose.text);
   const s = state.stats;
   const stats: [string, string | number][] = [
