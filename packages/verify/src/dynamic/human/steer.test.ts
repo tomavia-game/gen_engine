@@ -109,3 +109,20 @@ describe("tries in which the boss was never fought (B1 follow-up: the scarecrow 
     expect([out.hp, out.damage]).toEqual([1, 1]);
   });
 });
+
+describe("a search the clock leaves (integration review, A4)", () => {
+  it("is aborted, never too hard, and ships the next easier step", () => {
+    const purse = { seconds: 1e6 };
+    const o = { rounds: 5, deadline: Infinity, purse, stopWhenSame: true };
+    let calls = 0;
+    const measure = (_hp: number, _dmg: number, probe = false): HumanFight[] => {
+      if (!probe && ++calls === 1) o.deadline = 0;
+      return Array.from({ length: probe ? 1 : 3 }, () => chain([lost(20), lost(20), lost(20), lost(20)]));
+    };
+    const out = steerHumanBoss("b", {}, measure, HUMAN_PASS.standard, 4, o);
+    expect(out.aborted).toBe(true);
+    expect(out.result.verdict).not.toBe("hard");
+    expect(out.untested).toBe(true);
+    expect(out.damage).toBeLessThan(1);
+  });
+});

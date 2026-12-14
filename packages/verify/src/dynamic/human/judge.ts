@@ -274,7 +274,13 @@ export function steerHumanBoss(
   // Tries in which the boss was never fought (it slept, or waited behind waves past the attempt's cap) are no guide
   // for a step: the search stops, and the result says how many seeds were left unknown.
   if (fights.some((f) => f.cut === "idle")) why = "idle";
-  while (!why && best.miss > 0 && !aborted && performance.now() < o.deadline) {
+  while (!why && best.miss > 0 && !aborted) {
+    // The clock's outer limit ends the search as an abort, never as an answer (integration review, A4): a search left
+    // on the deadline must not read as one that finished, or a clock-made "too hard" fails a sound game.
+    if (performance.now() >= o.deadline) {
+      aborted = true;
+      break;
+    }
     if (rounds >= maxRounds && !grow()) {
       why = "rounds";
       break;
