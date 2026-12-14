@@ -113,7 +113,7 @@ export function defendFalls(g: Game, t: Entity): boolean {
   }
   if (!lost) return false;
   // Rules may make the fall final (a defend game's lose rule, issue #69); without one the stage starts again.
-  g.signal("object_destroyed", t.ref, 0);
+  if (!g.spec.open) g.signal("object_destroyed", t.ref, 0);
   if (g.d.state.mode === "lost" || g.d.state.mode === "won") return true;
   t.hp = t.maxHp;
   if (t.obj) t.obj.hurtT = g.d.playTime + DEFEND.grace;

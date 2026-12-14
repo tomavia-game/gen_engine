@@ -935,7 +935,10 @@ export function objectBroken(g: Game, e: Entity, _killer: number): void {
   evt(g, e, "break");
   if (o.item) spawnPickup(g, o.item, e.x, e.y - (g.side ? 0.3 : 0), 1);
   g.remove(e);
-  g.signal("object_destroyed", e.ref, 0);
+  // Regional games only: in an open world the extra signal (a quest pass in the tick an object breaks) shifted
+  // how published worlds play (round B's ringside couriers, mission valve_locks); missions there read a
+  // broken object by polling (open/missions/fails.ts).
+  if (!g.spec.open) g.signal("object_destroyed", e.ref, 0);
 }
 
 /** Force a door or object open or closed (rule actions). */
