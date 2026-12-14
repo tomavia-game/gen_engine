@@ -1,5 +1,5 @@
 /**
- * A key door the world lets the player round on every seed tried is opened (locks.ts leakingDoorsToOpen), even
+ * A key door the world lets the player round on most seeds tried (two or more, and two thirds of those whose door checks ran) is opened (locks.ts leakingDoorsToOpen), even
  * when locks are core; a key door the bot is merely stuck at is not. Fake verifier on Emberwake, whose Summit Gate
  * (key) and the frozen_stair -> summit connection repeat the Beacon Key lock.
  */

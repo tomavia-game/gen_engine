@@ -122,7 +122,7 @@ export function deadLocks(spec: Spec, before?: Spec): { spec: Spec; changes: str
  * Leaking key doors (stream A's clock tower, rep 3). A door the generated world lets the player get round is the
  * generator's fault, and when it is the only lock on the way, failing the whole job for it is worse than opening
  * it. The one place that decides: a door named by `inject.gate_leaks` may be opened, even when locks are core, only
- * when more than one world seed was played and the door leaked on (nearly) every one of them. A lock the bot is merely stuck
+ * when door checks ran on two or more world seeds and the door leaked on two or more of them and on at least two thirds of them (not strictly every one: a run that softlocks early never reaches the door). A lock the bot is merely stuck
  * at (no leak) is never opened here: the core's lock rule still refuses that.
  */
 export function leakingDoorsToOpen(leaks: ReadonlyMap<string, ReadonlySet<number>>, played: ReadonlySet<number>): string[] {
@@ -150,7 +150,7 @@ export function openLeakingDoorsFix(doors: string[]): Fix {
         if (!doors.includes(o.id) || !o.gate) continue;
         const g = o.gate;
         delete o.gate;
-        changes.push(`door ${o.id}: the world let the player round it on every seed tried; its ${g.kind} gate (${g.ref}) opened`);
+        changes.push(`door ${o.id}: the world let the player round it on most seeds tried (at least two, and two thirds of those whose door checks ran); its ${g.kind} gate (${g.ref}) opened`);
         // The same lock on the way out of its region goes too, so no key is left for nothing.
         for (const c of s.regions.find((r) => r.id === o.region)?.connections ?? []) {
           if (c.gate && c.gate.ref === g.ref && ["key", "items"].includes(c.gate.kind)) (delete c.gate, changes.push(`the way from ${o.region} to ${c.to}: the same ${g.ref} lock opened`));
