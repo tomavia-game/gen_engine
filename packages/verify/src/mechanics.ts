@@ -462,7 +462,8 @@ function killHits(spec: Spec): MechanicHit[] {
       }
       if (!hit) continue;
       const verb = hit[1]!.toLowerCase();
-      const certain = new RegExp(`^(?:${KILL_SURE})$`).test(verb) && playerAct(sent, hit.index, true);
+      // An open world's faction member can be attacked (reputation, docs/OPENWORLD.md): whether a fight with them is real is a judgement.
+      const certain = new RegExp(`^(?:${KILL_SURE})$`).test(verb) && playerAct(sent, hit.index, true) && !(spec.open && n.faction);
       // The cut stops before what the fight was for ("and kill Lou Gatto | to take the Cannery Key").
       const clause = new RegExp(`,?\\s*(?:and|then)\\s+${esc(hit[0])}[^,.;]*?(?=\\s+(?:to|so|for)\\s|[,.;]|$)`, "i").exec(sent)?.[0];
       out.push({ kind: "kill", certain, path: s.path, text: s.text, sentence: sent, claim: hit[0], why: `asks to ${hit[0].trim().replace(/^\w+/, (w) => w.toLowerCase())}, but ${n.name} is never fought: no boss or enemy is ${n.name}`, ...(clause ? { clause } : {}) });

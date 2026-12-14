@@ -88,10 +88,14 @@ describe("the text pass keeps mechanic promises (#50), every detector switched o
     expect(rc.items.find((i) => i.id === "dart_pistol")!.desc).toMatch(/Doc Ilsa gives it to you/);
   });
 
-  it("cuts the false clause and keeps the rest: Lou Gatto, the sneak skill; leaves the uncertain buy and climb", () => {
+  it("cuts the false clause and keeps the rest: the sneak skill, Lou Gatto once he is no faction's; leaves the uncertain buy and climb", () => {
     const was = study("cannery-row");
     const cr = pass("cannery-row").s;
-    expect(cr.quests[10]!.desc).toBe("Climb the Smokestack Ladder in the Tar Yards to take the Cannery Key. The key opens the Krall Cannery.");
+    // Lou Gatto belongs to a faction of an open world: a fight with him may be real, so the line stays.
+    expect(cr.quests[10]!.desc).toBe(was.quests[10]!.desc);
+    const lone = study("cannery-row");
+    delete lone.npcs.find((n) => n.id === "lou_gatto")!.faction;
+    expect(passOn(lone).s.quests[10]!.desc).toBe("Climb the Smokestack Ladder in the Tar Yards to take the Cannery Key. The key opens the Krall Cannery.");
     expect(cr.quests[8]!.desc).not.toMatch(/sneak skill/);
     expect(cr.quests[8]!.desc).toMatch(/^Sneak past the Yard Watchmen/);
     // The Drum Machine Gun is also sold: "buy" may be true, so the mission text stays.
@@ -158,7 +162,7 @@ describe("the review's sentences through the repair (findings 1, 2, 5, 9, 10; co
   });
 
   it("a: the only instruction in a text is never removed, even when a certain hit is in it", () => {
-    const s = salt((x) => { marrowNode(x).text = "Kill Vesper Kade in the Penthouse."; });
+    const s = salt((x) => { marrowNode(x).text = "Kill Vesper Kade in the Penthouse."; delete x.npcs.find((n: Raw) => n.id === "vesper_kade").faction; });
     expect(hits(s).filter((h) => h.certain).map((h) => h.kind)).toEqual(["kill"]);
     const { actions } = repairMechanicPromises(s, fallback, undefined, ALL);
     expect(s.dialogues.find((d) => d.id === "marrow_talk")!.nodes[0]!.text).toBe("Kill Vesper Kade in the Penthouse.");

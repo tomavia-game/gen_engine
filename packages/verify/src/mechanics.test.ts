@@ -58,9 +58,13 @@ describe("text.promise_unkept: mechanics (#50)", () => {
     expect(of(study("cannery-row"), "source").map((h) => [h.sentence, h.certain])).toEqual([["Maggie gives it to you.", false]]);
   });
 
-  it("kill: \"kill Lou Gatto\" for a character nobody fights (cannery-row-04)", () => {
+  it("kill: \"kill Lou Gatto\" for a character nobody fights (cannery-row-04): a warning, since Lou belongs to a faction of an open world", () => {
     const h = of(study("cannery-row"), "kill");
-    expect(h.map((x) => [x.path, x.clause?.trim(), x.certain])).toEqual([["quests[10].desc", "and kill Lou Gatto", true]]);
+    expect(h.map((x) => [x.path, x.clause?.trim(), x.certain])).toEqual([["quests[10].desc", "and kill Lou Gatto", false]]);
+    // Without the faction, nothing in the game can fight him: certain.
+    const s = study("cannery-row");
+    delete s.npcs.find((n) => n.id === "lou_gatto")!.faction;
+    expect(of(s, "kill").map((x) => x.certain)).toEqual([true]);
   });
 
   it("ability: \"You get the sneak skill\" when the player starts with it (certain); \"you learn to climb\" with nothing to climb (a warning: the lesson is real) (cannery-row-12, sky-shepherd-12)", () => {
@@ -177,9 +181,13 @@ describe("the review's sentences (findings 1 to 10): true lines are not promises
       x.quests[1].desc = "Bring the crate to Rook. They will kill Rook if we wait.";
     });
     expect(of(s, "kill")).toEqual([]);
-    const plain = salt((x) => { x.quests[4].desc = "Kill Vesper Kade in the penthouse."; });
+    // Vesper Kade belongs to the Nightjar: in an open world a faction member can be attacked, so the fight is a warning.
+    const member = salt((x) => { x.quests[4].desc = "Kill Vesper Kade in the penthouse."; });
+    expect(of(member, "kill").map((h) => [h.sentence, h.certain])).toEqual([["Kill Vesper Kade in the penthouse.", false]]);
+    const plain = salt((x) => { x.quests[4].desc = "Kill Vesper Kade in the penthouse."; delete x.npcs.find((n: Raw) => n.id === "vesper_kade").faction; });
     expect(of(plain, "kill").map((h) => [h.sentence, h.certain])).toEqual([["Kill Vesper Kade in the penthouse.", true]]);
     const unmasked = salt((x) => {
+      delete x.npcs.find((n: Raw) => n.id === "vesper_kade").faction;
       x.quests[4].desc = "Kill Vesper Kade in the penthouse.";
       x.bosses[0].intro = "Vesper Kade drops the act: she is Madame Orrin.";
     });
