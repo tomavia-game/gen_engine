@@ -37,14 +37,29 @@ const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, dev
 const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
 
+// Types the prompt and submits it. On a cold dev server the form can be clicked before the page's script has
+// started, which reloads the page instead of making a job; so it tries again until the design sheet opens.
+async function submitPrompt() {
+  for (let attempt = 0; attempt < 6; attempt++) {
+    await page.waitForLoadState("networkidle", { timeout: 30_000 }).catch(() => undefined);
+    await page.locator("textarea").first().fill(prompt);
+    await page.locator('button[type="submit"]').first().click().catch(() => undefined);
+    try {
+      await page.waitForURL(/\/make\//, { timeout: 15_000 });
+      return;
+    } catch {
+      if (!new URL(page.url()).pathname.startsWith("/make")) await page.goto(`${base}/`, { waitUntil: "domcontentloaded" });
+    }
+  }
+  throw new Error("the prompt was never accepted: the design sheet did not open");
+}
+
 try {
   await page.goto(`${base}/`, { waitUntil: "domcontentloaded" });
   const homeText = await page.locator("body").innerText();
   step("home page does not name publishing as a step", !/publish/i.test(homeText));
 
-  await page.locator("textarea").first().fill(prompt);
-  await page.locator('button[type="submit"]').first().click();
-  await page.waitForURL(/\/make\//, { timeout: 60_000 });
+  await submitPrompt();
   step("prompt accepted, design sheet open", true, page.url());
 
   // Build straight away: untick "Show me the plan first", then Generate.
@@ -104,9 +119,7 @@ try {
   const health = await page.evaluate(async () => (await fetch("/api/health")).json()).catch(() => ({}));
   if (health?.pipeline === "fake" && health?.storage) {
     await page.goto(`${base}/`, { waitUntil: "domcontentloaded" });
-    await page.locator("textarea").first().fill(prompt);
-    await page.locator('button[type="submit"]').first().click();
-    await page.waitForURL(/\/make\//, { timeout: 60_000 });
+    await submitPrompt();
     const review2 = page.locator('input[name="review"]');
     await review2.waitFor({ timeout: 60_000 });
     if (await review2.isChecked()) await review2.uncheck();
