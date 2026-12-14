@@ -260,3 +260,7 @@ To look at in the real player: the finale of Fog and Rye (its last stage), the_f
 - **G, Tick Tock Climb** (`3aa6214f` on -difficulty; copied to `data/clockwork-mouse/live/`): 286 sim s in 60 min (0.08 sim s per wall s), Brass Owl never met. Deaths: 57.7 s Tick Beetle in Clock Base; 166.4 s Clock Base with no death text; 227.2 s spikes in the Gear Works after being put back on safe ground 11 times at 73,17 between 215 and 229 s, health 49 to 4: the put-back spot seems to sit in or by the spikes (new, for C and L). G's scripted Bit Bounce fight with every tall-boss floor: 0 of 99; by the sim's own source the boss body deals 62 to 83% of the damage.
 
 A container restart at about 14:50 UTC stopped this session for five hours; the four workers and both browser runs (Bit Bounce fight log, Heat Run wreck from 0.35) were restarted from the beginning at 19:41.
+
+### Wording rule (lead, 20:44 UTC)
+
+A finding that is not on the game's play seed is said as "on two other worlds of this spec" (or "on seed N, not the shipped world") in every summary, never as if on the shipped game: a fault on the world people get is a blocker, one on a world nobody gets is a robustness note. (Occasion: Tick Tock Climb v2's Gear Blade, which stops every bot on seeds 1 and 2 only, was summarised to the lead without the qualifier.)
