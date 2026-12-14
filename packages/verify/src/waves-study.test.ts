@@ -22,3 +22,15 @@ describe("quest.boss_before_waves (#68)", () => {
     expect(codes(s, "quest.boss_before_waves")).toEqual(["quests[0].stages[3].objective"]);
   });
 });
+
+describe("survive stage lines name their own n (#108)", () => {
+  it("corrects 'Survive 9 waves' on a stage of 1 to the stage's n, in code", () => {
+    const s = pumpkinWatch();
+    expect(s.quests[0]!.stages[2]!.text).toBe("Survive 9 waves in the Pumpkin Field");
+    const ctx = runStatic(s);
+    expect(ctx.spec.quests[0]!.stages[2]!.text).toBe("Survive 1 wave in the Pumpkin Field");
+    expect(ctx.spec.quests[0]!.stages[1]!.text).toBe("Survive 5 waves in the Pumpkin Field");
+    const issue = ctx.issues.find((i) => i.code === "text.wave_count" && i.path === "quests[0].stages[2].text");
+    expect(issue?.fixed).toBe(true);
+  });
+});

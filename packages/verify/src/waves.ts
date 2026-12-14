@@ -67,11 +67,38 @@ function wrong(m: WaveMention, counts: Set<number>, most: number): boolean {
   return m.kind === "count" ? !counts.has(m.said) : m.said < 1 || m.said > most;
 }
 
-/** Fix pass: with a single wave count in the game, wrong wave numbers in text are set to it. */
+/** A survive stage's line in a wave game must name its own n (issue #108): "Survive 9 waves" on a stage of 4 is wrong. */
+function stageCountMentions(spec: GameSpec): { path: string; n: number; list: WaveMention[] }[] {
+  if (!waveRegionsOf(spec).length || spec.open) return [];
+  const out: { path: string; n: number; list: WaveMention[] }[] = [];
+  spec.quests.forEach((q, qi) => q.stages.forEach((st, si) => {
+    if (st.objective.type !== "survive") return;
+    const path = `quests[${qi}].stages[${si}].text`;
+    const list = [...st.text.matchAll(COUNT_RE)].map((m) => {
+      const digits = m[1]!;
+      const start = m.index! + m[0].indexOf(digits);
+      return { path, text: st.text, start, end: m.index! + m[0].length, said: value(digits), kind: "count" as const, raw: digits };
+    }).filter((m) => m.said !== st.objective.n);
+    if (list.length) out.push({ path, n: st.objective.n, list });
+  }));
+  return out;
+}
+
+/** Fix pass: wrong wave counts in survive stage lines become the stage's n; with a single wave count in the game, other wrong wave numbers in text are set to it. */
 export function fixWaveText(ctx: Ctx): void {
   const spec = ctx.spec;
   const regions = waveRegionsOf(spec);
   if (!regions.length) return;
+  for (const { path, n, list } of stageCountMentions(spec)) {
+    let text = list[0]!.text;
+    for (const m of [...list].sort((a, z) => z.start - a.start)) {
+      const num = /^\d+$/.test(m.raw) ? String(n) : wordFor(n, m.raw);
+      text = text.slice(0, m.start) + `${num} ${n === 1 ? "wave" : "waves"}` + text.slice(m.end);
+    }
+    if (!setAt(spec, path, text)) continue;
+    ctx.fixed("text.wave_count", path, `The stage line said ${list.map((m) => `"${m.raw} waves"`).join(" and ")}, but the stage asks for ${n}; corrected to "${text}".`,
+      `Each survive stage counts its own waves: name the stage's n.`, "info");
+  }
   const counts = new Set(regions.map((r) => r.waves!.count));
   if (counts.size !== 1) return;
   const count = [...counts][0]!;
@@ -125,6 +152,10 @@ export function checkWaves(ctx: Ctx): void {
         }
       });
     });
+    for (const { path, n, list } of stageCountMentions(spec)) {
+      ctx.add("text.wave_count", path, `This survive stage asks for ${n} ${n === 1 ? "wave" : "waves"}, but its line says ${list.map((m) => `"${m.raw} waves"`).join(" and ")}.`,
+        `Name the stage's own count: each survive stage counts the waves cleared during it.`);
+    }
     const valid = validCounts(spec);
     const most = Math.max(...regions.map((r) => r.waves!.count), pool);
     for (const m of mentions(spec)) {

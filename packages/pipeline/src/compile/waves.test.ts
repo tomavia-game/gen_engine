@@ -82,3 +82,18 @@ describe("compile: permadeath only when the creator chose it", () => {
     expect(compile(fromFixture(s)).spec.lose.death).toBe("permadeath");
   });
 });
+
+describe("survive stages add up to the waves (#108)", () => {
+  it("gives the main quest's last survive stage the waves left over (pumpkin-watch: 9 waves, stages 5 and 1)", () => {
+    const q = quest([5, 1]);
+    const fixes: string[] = [];
+    fitSurviveStages([region(9)], [q], (m) => fixes.push(m));
+    expect(q.stages.map((s) => s.objective.n)).toEqual([5, 4]);
+    expect(fixes.at(-1)).toContain("the last now asks for 4");
+  });
+  it("leaves a side quest's survive stages short of the total", () => {
+    const q = { ...quest([2]), main: false };
+    fitSurviveStages([region(9)], [q], () => {});
+    expect(q.stages[0]!.objective.n).toBe(2);
+  });
+});
