@@ -38,8 +38,16 @@ export const MetricDef = z.object({
   unit: z.enum(["usd", "seconds", "share", "count", "score", "bytes", "ratio"]),
   /** Which direction wins a leaderboard. "none": shown, never ranked. */
   better: z.enum(["lower", "higher", "none"]),
-  /** "measured": computed in code from the output. "judged": scored by blind judges. */
-  kind: z.enum(["measured", "judged"]),
+  /**
+   * "measured": computed in code from the output. "judged": scored by blind judges. "labelled": the
+   * arithmetic is code, but the reference it is scored against was written by models.
+   */
+  kind: z.enum(["measured", "judged", "labelled"]),
+  /** The block of items this column belongs to (image-gen: "sheets" or "edits"); absent: the whole suite. */
+  scope: z.string().optional(),
+  /** Subject ids never ranked or highlighted on this metric, with the reason in plain words. */
+  notRankedFor: z.array(z.string()).optional(),
+  notRankedWhy: z.string().optional(),
   /** The overview leaderboard this metric is the suite's entry for, if any. */
   category: z.enum(CATEGORIES).optional(),
   /**
@@ -109,6 +117,9 @@ export const Stat = z.object({
   reps: z.number().optional(),
   repMin: z.number().optional(),
   repMax: z.number().optional(),
+  /** How many distinct items stand behind the number, and a short hash of their sorted ids. */
+  items: z.number().optional(),
+  itemsKey: z.string().optional(),
 });
 export type Stat = z.infer<typeof Stat>;
 
