@@ -1,0 +1,101 @@
+
+### a_boss_rush_against_the_four_seasons.json (side, side_hub side_arena side_arena side_arena side_arena, seed 1234, stored ok true)
+  seed 1234: PASS in 31030 ms; playtests mid:won@267.1s | mid:won@427.5s
+
+### a_cosy_story_adventure_about_a_mole_who_runs_a_t.json (top, top_town top_dungeon top_overworld top_dungeon top_dungeon, seed 1234, stored ok true)
+  seed 1234: PASS in 2411 ms; playtests mid:won@182.6s | mid:won@182.6s
+
+### a_fox_courier_delivers_the_last_letters_through.json (top, top_town top_overworld top_dungeon, seed 1234, stored ok true)
+  seed 1234: PASS in 6713 ms; playtests mid:lost@196s stuck drowned_belfry(9,23.1) on last_post stage 6: Face Corvin, Keeper of Unsent Mail: defeat corvin: gave up on boss corvin after 2 failed attempts | mid:won@105.6s
+
+### a_game_about_being_a_lighthouse_keepers_cat.json (side, side_linear side_linear side_hub side_vertical, seed 1234, stored ok true)
+  seed 1234: FAIL in 1252 ms; playtests mid:softlock@256.8s stuck tidepool_shore(120.4,24) on light_the_way_home stage 2: Light the three shore lanterns: activate shore_lantern_1: no progress for 90s
+    playtest.softlock regions[1]: Playtest (seed 1234) made no progress at region tidepool_shore at x 120.4, y 24.0 while working on "light_the_way_home stage 2: Light the three shore lanterns: activate shore_lantern_1": no progress for 90s.
+    inject.gate_open regions[2]: Holding glowfly_grotto_short_0, the player still could not get through the flag gate (glowfly_grotto_short_0) door glowfly_grotto_door_o1 in glowfly_grotto at region glowfly_grotto at x 21.5, y 39.0.
+    inject.quest_stage quests[0].stages[1]: From the situation where it begins, stage 2 of light_the_way_home ("Light the three shore lanterns") did not complete: time; the player ended at region tidepool_shore at x 120.4, y 24.0.
+
+### a_peaceful_game_about_tending_a_moonlit_garden_w.json (top, top_town top_overworld top_overworld top_overworld top_overworld, seed 9153, stored ok true)
+  seed 9153: PASS in 1270 ms; playtests mid:won@103.9s | mid:won@103.9s
+
+### an_open_world_crime_city_where_you_start_as_a_ge.json (top, top_open top_open top_open top_open top_dungeon, seed 9153, stored ok true)
+  seed 9153: FAIL in 18180 ms; playtests mid:won@9.5s | mid:won@32.8s | mid:won@17.4s | mid:won@46.4s | mid:won@68.7s | mid:won@53.2s | mid:won@41.3s | mid:won@148.3s
+    open.ammo_split items[4]: Pistol Ammo (pistol_ammo) is ammo for Pistol, but Pistol loads Pistol (pistol): Pistol Ammo sits in the bag and never loads it.
+    open.ammo_split items[5]: SMG Magazine (smg_ammo) is ammo for Submachine Gun, but Submachine Gun loads SMG Magazines (smg_magazines): SMG Magazine sits in the bag and never loads it.
+
+### an_open_world_fantasy_kingdom_where_you_ride_a_h.json (top, top_open top_open top_open top_open top_arena, seed 9153, stored ok true)
+  seed 9153: PASS in 11135 ms; playtests mid:won@10.8s | mid:won@34.1s | mid:won@18.5s | mid:won@25.4s | mid:won@12.9s | mid:won@43.6s | mid:won@99.4s | mid:won@14.7s | mid:won@173.7s
+
+### make_gta.json (top, top_open top_open top_open top_open top_dungeon, seed 24991, stored ok false)
+  seed 24991: FAIL in 13743 ms; playtests mid:won@2.1s | mid:won@21.8s | mid:won@19.5s | mid:won@48.9s | mid:won@154.8s | mid:won@38.7s | mid:won@100.2s | mid:won@93.9s | mid:won@202.8s stuck precinct_tower(24.6,2.3) on the_man_who_owns_the_badge stage 1 (Clear the Tower Guards in Precinct Tower): guide: Defeat every enemy in the Precinct Tower (4 left).: gave up on boss detective_kroll; lost to boss detective_kroll 2 times, at best leaving it at 35% health
+    open.ammo_split items[11]: SMG Magazine (smg_ammo) is ammo for Submachine Gun, but Submachine Gun loads SMG Rounds (smg_rounds): SMG Magazine sits in the bag and never loads it.
+
+### make_minecraft.json (side, side_linear side_arena, seed 48748, stored ok true)
+  seed 48748: PASS in 1615 ms; playtests mid:won@152.9s | mid:won@152.9s
+
+### a_neon_city_where_you_are_a_courier_who_climbs_r.json (top, top_open top_open top_open top_open top_dungeon, seed 24991, stored ok false)
+  seed 24991: FAIL in 10041 ms; playtests mid:softlock@61.6s stuck halcyon_spire(21.5,24.5) on first_drop stage 3 (Bring the Creds to Sal at Sal's Gear): guide: Bring 1 Creds to Sal in Sal's Gear in Neon Row. Go back outside.: cannot reach the goal: guide: Bring 1 Creds to Sal in Sal's Gear in Neon Row. Go back outside.: no walkable path from 21.5,24.5 toward 9.0,42.5 in halcyon_spire | mid:won@29.3s | mid:won@16.5s | mid:won@27.8s | mid:won@36.7s | mid:won@17.5s | mid:won@44s | mid:won@105s | mid:won@67.5s | mid:won@26.2s | mid:timeout@435.6s stuck halcyon_spire(26,36.7) on top_of_the_spire stage 1 (Clear the Halcyon Spire of Riot Cops): guide: Defeat every enemy at the Halcyon Spire (9 left).: time cap of 420s reached
+    playtest.open_mission_stuck quests[0].stages[2]: Mission "First Drop" (first_drop, story, seed 24991) is stuck at Halcyon Spire (halcyon_spire at x 21.5, y 24.5) on first_drop stage 3 (Bring the Creds to Sal at Sal's Gear): guide: Bring 1 Creds to Sal in Sal's Gear in Neon Row. Go back outside.: cannot reach the goal: guide: Bring 1 Creds to Sal in Sal's Gear in Neon Row. Go back outside.: no walkable path from 21.5,24.5 toward 9.0,42.5 in halcy
+    playtest.open_mission_timeout quests[13].stages[0]: Mission "Top of the Spire" (top_of_the_spire, finale, seed 24991) was not finished within 435.6s of play; the bot was at Halcyon Spire (halcyon_spire at x 26, y 36.7), working on top_of_the_spire stage 1 (Clear the Halcyon Spire of Riot Cops): guide: Defeat every enemy at the Halcyon Spire (9 left).: time cap of 420s reached.
+
+### a_side_scrolling_platformer_about_a_fox_who_coll.json (side, side_linear side_linear side_linear side_arena, seed 48748, stored ok true)
+  seed 48748: PASS in 6835 ms; playtests mid:won@371.8s | mid:won@395.2s
+
+### a_survival_game_on_a_frozen_island_where_you_hun.json (top, top_open top_open top_open top_open top_arena, seed 24991, stored ok false)
+  seed 24991: FAIL in 38790 ms; playtests mid:won@16.6s | mid:won@67.3s | mid:won@28.1s | mid:won@34.2s | mid:won@30.9s | mid:softlock@315.9s stuck open(239.4,149.7) on stone_under_tusks stage 2 (Defeat 2 Tusk Walruses at Ridge Quarry): find tusk_walrus where they live: no progress for 60s; last route problem: find tusk_walrus where they live: no headway for 20s at 230.1,173.1; the target is in Grey Ridge; the way from Hushpine Woods is blocked | mid:won@72.3s | mid:timeout@375.8s stuck open(141.8,76.6) on pip_in_the_ice stage 2 (Defeat 4 Hollow Thralls at Expedition Camp): guide: It is night. Go back to Cabin Clearing.: time cap of 300s reached | mid:won@225s | mid:won@360.4s | mid:won@198.5s
+    playtest.open_mission_stuck quests[6].stages[1]: Mission "Stone Under Tusks" (stone_under_tusks, story, seed 24991) is stuck at Hushpine Woods (open at x 239.4, y 149.7) on stone_under_tusks stage 2 (Defeat 2 Tusk Walruses at Ridge Quarry): find tusk_walrus where they live: no progress for 60s; last route problem: find tusk_walrus where they live: no headway for 20s at 230.1,173.1; the target is in Grey Ridge; the way from Hushpine Woods is bloc
+    playtest.open_mission_timeout quests[9].stages[1]: Mission "Free Pip at Expedition Camp" (pip_in_the_ice, story, seed 24991) was not finished within 375.8s of play; the bot was at Wreck Hollow (open at x 141.8, y 76.6), working on pip_in_the_ice stage 2 (Defeat 4 Hollow Thralls at Expedition Camp): guide: It is night. Go back to Cabin Clearing.: time cap of 300s reached.
+
+### make_gta.json (top, top_open top_open top_open top_open top_dungeon, seed 9153, stored ok false)
+  seed 9153: PASS in 21107 ms; playtests mid:won@14.1s | mid:won@64.3s | mid:won@17.7s | mid:won@179.2s | mid:won@33.2s | mid:won@61.3s | mid:won@74.3s | mid:won@33.8s | mid:won@266.3s
+
+### make_minecraft.json (top, top_open top_open top_open top_open top_open top_arena, seed 9153, stored ok true)
+  seed 9153: PASS in 16270 ms; playtests mid:won@7.1s | mid:won@12.5s | mid:won@24.4s | mid:won@104.8s | mid:won@47.5s | mid:won@10.6s | mid:won@23.8s | mid:won@185.1s | mid:won@44.5s | mid:won@77.6s | mid:won@211.4s
+
+### a_frontier_valley_where_you_are_a_bounty_hunter.json (top, top_open top_open top_open top_open top_dungeon, seed 9153, stored ok true)
+  seed 9153: FAIL in 12727 ms; playtests mid:won@6.9s | mid:won@41.5s | mid:won@46.6s | mid:won@46.8s | mid:won@51.2s | mid:timeout@300.9s stuck open(96.1,113.4) on road_to_the_gulch stage 3 (Escort Ada Flint to Gulch Lookout): guide: Take Ada Flint to Gulch Lookout in Copper Gulch.: time cap of 300s reached | mid:won@17.3s | mid:won@31.3s | mid:won@9.9s | mid:won@591.9s
+    open.ammo_split items[11]: Rifle Cartridges (rifle_cartridges) is ammo for Long Rifle, but Long Rifle loads Rifle Shells (rifle_shells): Rifle Cartridges sits in the bag and never loads it.
+    playtest.open_mission_timeout quests[6].stages[2]: Mission "Road to the Gulch" (road_to_the_gulch, story, seed 9153) was not finished within 300.9s of play; the bot was at Copper Gulch (open at x 96.1, y 113.4), working on road_to_the_gulch stage 3 (Escort Ada Flint to Gulch Lookout): guide: Take Ada Flint to Gulch Lookout in Copper Gulch.: time cap of 300s reached.
+
+### a_neon_city_where_you_are_a_courier_who_climbs_r.json (top, top_open top_open top_open top_open top_dungeon, seed 9153, stored ok true)
+  seed 9153: PASS in 18363 ms; playtests mid:won@13.7s | mid:won@17.3s | mid:won@16s | mid:won@35.6s | mid:won@44.7s | mid:won@25.9s | mid:won@101.2s | mid:won@91.9s | mid:won@46.6s | mid:won@176.5s
+
+### a_rainy_harbour_city_where_you_are_a_smuggler_wi.json (top, top_overworld top_overworld top_dungeon top_dungeon, seed 48748, stored ok true)
+  seed 48748: PASS in 11230 ms; playtests mid:won@269.6s | mid:won@295s
+
+### a_survival_game_on_a_frozen_island_where_you_hun.json (top, top_open top_open top_open top_open top_arena, seed 24991, stored ok false)
+  seed 24991: PASS in 15616 ms; playtests mid:won@20.2s | mid:won@19.6s | mid:won@28.9s | mid:won@105.9s | mid:won@162.5s | mid:won@132.6s | mid:won@238.9s
+
+### make_gta.json (top, top_open top_open top_open top_open top_open top_dungeon, seed 9153, stored ok true)
+  seed 9153: FAIL in 8550 ms; playtests mid:won@28.1s | mid:won@89.3s | mid:won@24.2s | mid:won@10.2s | mid:won@14.2s | mid:won@10.4s | mid:won@56.6s | mid:won@32.5s | mid:won@129.3s | mid:softlock@89.9s stuck precinct_spire(32.5,22.7) on the_captains_roof stage 3 (Defeat the Spire Guards on the Evidence Floor): guide: Defeat 4 Spire Guards at the Precinct Spire (0 of 4).: cannot reach the goal: guide: Defeat 4 Spire Guards at the Precinct Spire (0 of 4).: no walkable path from 32.5,22.7 toward 59.5,20.5 in precinct_spire
+    playtest.open_mission_stuck quests[12].stages[2]: Mission "The Captain's Roof" (the_captains_roof, finale, seed 9153) is stuck at Precinct Spire (precinct_spire at x 32.5, y 22.7) on the_captains_roof stage 3 (Defeat the Spire Guards on the Evidence Floor): guide: Defeat 4 Spire Guards at the Precinct Spire (0 of 4).: cannot reach the goal: guide: Defeat 4 Spire Guards at the Precinct Spire (0 of 4).: no walkable path from 32.5,22.7 toward 59.5,2
+
+### make_minecraft.json (top, top_open top_open top_open top_open top_arena, seed 9153, stored ok false)
+  seed 9153: PASS in 52217 ms; playtests mid:won@15.7s | mid:won@84.5s | mid:won@80.1s | mid:won@76.8s | mid:won@47.1s | mid:won@74.2s | mid:won@159.5s | mid:won@72s | mid:won@250.4s | mid:won@81.4s
+
+### a_rainy_harbour_city_where_you_are_a_smuggler_wi.json (top, top_open top_open top_open top_open top_dungeon, seed 9153, stored ok true)
+  seed 9153: PASS in 15106 ms; playtests mid:won@30.4s | mid:won@37.5s | mid:won@77.2s | mid:won@44.8s | mid:won@7.1s | mid:won@46.6s | mid:won@115.1s | mid:won@20.7s | mid:won@110s | mid:won@196.5s
+
+### a_survival_game_on_a_frozen_island_where_you_hun.json (top, top_open top_open top_open top_open top_open top_arena, seed 9153, stored ok true)
+  seed 9153: PASS in 27767 ms; playtests mid:won@12.8s | mid:won@97.6s | mid:won@34.6s | mid:won@12.1s | mid:won@169.5s | mid:won@99.5s | mid:won@88.4s | mid:won@283.3s | mid:won@102.6s | mid:won@201.8s
+
+### make_minecraft.json (top, top_open top_open top_open top_open top_open top_arena, seed 9153, stored ok true)
+  seed 9153: FAIL in 25660 ms; playtests mid:won@7.9s | mid:won@57.8s | mid:won@15.4s | mid:won@20.8s | mid:won@126.1s | mid:won@128.5s | mid:softlock@78.5s stuck gloom_den(24.5,48.5) on bring_nell_home stage 2 (Defeat 3 Ember Toads in Cinder Flats): Defeat 3 Ember Toads.: no progress for 60s | mid:won@231.9s
+    playtest.open_mission_stuck quests[8].stages[1]: Mission "Bring Nell Home" (bring_nell_home, story, seed 9153) is stuck at Gloom Den (gloom_den at x 24.5, y 48.5) on bring_nell_home stage 2 (Defeat 3 Ember Toads in Cinder Flats): Defeat 3 Ember Toads.: no progress for 60s.
+
+### a_survival_game_on_a_frozen_island_where_you_hun.json (top, top_open top_open top_open top_open top_arena, seed 9153, stored ok true)
+  seed 9153: PASS in 14554 ms; playtests mid:won@3.9s | mid:won@20.2s | mid:won@14.7s | mid:won@39.7s | mid:won@72s | mid:won@64.9s | mid:won@124.7s | mid:won@86.1s | mid:won@102.2s | mid:won@275.6s
+
+### make_gta.json (top, top_open top_open top_open top_open top_dungeon, seed 9153, stored ok true)
+  seed 9153: FAIL in 9140 ms; playtests mid:won@8s | mid:won@14s | mid:won@34.6s | mid:won@11.7s | mid:won@55.7s | mid:won@20.1s | mid:won@127.9s | mid:won@108.8s | mid:won@42.1s | mid:won@122.7s
+    open.ammo_split items[5]: SMG Magazine (smg_ammo) is ammo for Submachine Gun, but Submachine Gun loads SMG Rounds (smg_rounds): SMG Magazine sits in the bag and never loads it.
+
+### make_minecraft.json (top, top_open top_open top_open top_open top_open top_arena, seed 9153, stored ok true)
+  seed 9153: PASS in 21618 ms; playtests mid:won@11.1s | mid:won@80.6s | mid:won@46.5s | mid:won@76.1s | mid:won@34.8s | mid:won@22.4s | mid:won@56.4s | mid:won@70.1s | mid:won@188.2s | mid:won@127.7s
+
+### make_gta.json (top, top_open top_open top_open top_open top_dungeon, seed 1234, stored ok true)
+  seed 1234: FAIL in 23541 ms; playtests mid:won@32.5s | mid:won@45.1s | mid:won@6.6s | mid:won@46.6s | mid:won@137.3s | mid:softlock@64.2s stuck open(170.3,99.9) on the_ledger stage 1 (Drive to Central Station in Glass Mile): guide: Drive to the Central Station in the Glass Mile.: cannot reach the goal: guide: Drive to the Central Station in the Glass Mile.: no headway for 20s at 170.3,99.9; the target is in Glass Mile; the way from Rust Yards is blocked | mid:won@62.3s | mid:won@47.6s | mid:won@79.1s | mid:won@147.6s | mid:won@211.4s
+    open.ammo_split items[9]: SMG Magazine (smg_ammo) is ammo for Submachine Gun, but Submachine Gun loads SMG Rounds (smg_rounds): SMG Magazine sits in the bag and never loads it.
+    playtest.open_mission_stuck quests[6].stages[0]: Mission "Who Gets the Ledger" (the_ledger, story, seed 1234) is stuck at Rust Yards (open at x 170.3, y 99.9) on the_ledger stage 1 (Drive to Central Station in Glass Mile): guide: Drive to the Central Station in the Glass Mile.: cannot reach the goal: guide: Drive to the Central Station in the Glass Mile.: no headway for 20s at 170.3,99.9; the target is in Glass Mile; the way from Rust Yards is b
+
+### make_minecraft.json (top, top_open top_open top_open top_open top_open top_arena, seed 1234, stored ok true)
+  seed 1234: PASS in 25890 ms; playtests mid:won@6.3s | mid:won@25.3s | mid:won@93.9s | mid:won@18.4s | mid:won@86.4s | mid:won@52.8s | mid:won@278.4s | mid:won@92.7s | mid:won@131.3s | mid:won@165.7s | mid:won@84.4s
