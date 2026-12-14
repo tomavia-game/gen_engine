@@ -16,11 +16,14 @@
  *      picture or several things where the slot is one body.
  *
  * One call per generated image, run as each image arrives (images stay concurrent). Its cost is metered like any
- * call and held against the dollar cap while it runs (`JUDGE_HOLD_USD`).
+ * call; `JUDGE_HOLD_USD` is held with the picture's from the moment the image is taken (resolve.ts `takeHold`), so
+ * the dollar cap never leaves a made picture without room for its judge.
  *
- * When the judge cannot run (no room under the dollar cap, too little time, the call failed, or its answer does not
- * fit the schema) the image is KEPT if the mechanical checks passed (imageCheck.ts `checkBaseSprite`) and the
- * record says "not judged". Why keep it: the slot only reaches the image model because the plan already found its
+ * A picture is judged when the judge can run. When it cannot (too little time, the call failed or timed out, or its
+ * answer does not fit the schema; no room under the cap only for a caller that did not hold its cost) the image is
+ * KEPT if the mechanical checks passed (imageCheck.ts `checkBaseSprite`) and the record says "not judged" with the
+ * reason class (`JudgeSkip`; `unjudgedLine` reports them per job). Why keep it: the slot only reaches the image
+ * model because the plan already found its
  * library pick wrong, poor or missing, so dropping a paid image for want of a second opinion leaves a known-bad
  * pick in place and wastes the money; the image model was asked for exactly the slot's look, and the mechanical
  * checks have already refused an empty picture, an opaque backdrop and two figures for one.
@@ -103,16 +106,23 @@ export function judgeLook(spec: GameSpec, need: SlotNeed, look: SpriteLook): str
   return undefined;
 }
 
-export type JudgeVerdict = { ok: true; judged: "passed" } | { ok: true; judged: "not_judged"; why: string } | { ok: false; rejected: string };
+/** Why the judge could not run on a picture, by class, for the operator's end-of-job line (`unjudgedLine`). */
+export type JudgeSkip = "error" | "timeout" | "schema" | "no_budget" | "no_time";
 
-/** Judge one generated sprite (the processed file). `room` says whether the dollar cap has room for the call. */
-export async function judgeSprite(run: Run, spec: GameSpec, need: SlotNeed, file: Uint8Array, room: () => boolean): Promise<JudgeVerdict> {
-  if (!room()) return { ok: true, judged: "not_judged", why: "the dollar cap left no room for the judge's call" };
-  if (!run.deadline.has(15_000)) return { ok: true, judged: "not_judged", why: "too little time left for the judge's call" };
+export type JudgeVerdict = { ok: true; judged: "passed" } | { ok: true; judged: "not_judged"; why: string; cause: JudgeSkip } | { ok: false; rejected: string };
+
+/**
+ * Judge one generated sprite (the processed file). `room` says whether the dollar cap has room for the call;
+ * with `held` the caller already holds the judge's cost (AssetJob.takeImage holds it with the picture's), so the
+ * call is not held twice.
+ */
+export async function judgeSprite(run: Run, spec: GameSpec, need: SlotNeed, file: Uint8Array, room: () => boolean, opts: { held?: boolean } = {}): Promise<JudgeVerdict> {
+  if (!opts.held && !room()) return { ok: true, judged: "not_judged", why: "the dollar cap left no room for the judge's call", cause: "no_budget" };
+  if (!run.deadline.has(15_000)) return { ok: true, judged: "not_judged", why: "too little time left for the judge's call", cause: "no_time" };
   const { imageType } = await import("./stateImages");
   const mediaType = imageType(file);
-  if (!mediaType) return { ok: true, judged: "not_judged", why: "the sprite file is no image the judge can read" };
-  const release = run.meter.reserve(JUDGE_HOLD_USD);
+  if (!mediaType) return { ok: true, judged: "not_judged", why: "the sprite file is no image the judge can read", cause: "error" };
+  const release = opts.held ? () => {} : run.meter.reserve(JUDGE_HOLD_USD);
   let look: SpriteLook;
   try {
     look = await run.models.vision<SpriteLook>({
@@ -121,11 +131,26 @@ export async function judgeSprite(run: Run, spec: GameSpec, need: SlotNeed, file
       effort: "low", maxTokens: 400, timeoutMs: run.deadline.callTimeout(20_000), noRetry: true,
     });
   } catch (err) {
-    return { ok: true, judged: "not_judged", why: `the judge's call failed (${String((err as Error).message).slice(0, 80)})` };
+    const timeout = err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError" || /timed out/i.test(err.message));
+    return { ok: true, judged: "not_judged", why: `the judge's call failed (${String((err as Error).message).slice(0, 80)})`, cause: timeout ? "timeout" : "error" };
   } finally {
     release();
   }
-  if (validate(look, spriteLookSchema().json).length) return { ok: true, judged: "not_judged", why: "the judge's answer did not fit its vocabulary" };
+  if (validate(look, spriteLookSchema().json).length) return { ok: true, judged: "not_judged", why: "the judge's answer did not fit its vocabulary", cause: "schema" };
   const why = judgeLook(spec, need, look);
   return why ? { ok: false, rejected: `rejected by the judge of kind: ${why}` } : { ok: true, judged: "passed" };
+}
+
+const SKIP_WORDS: Record<JudgeSkip, string> = { error: "error", timeout: "timeout", schema: "schema", no_budget: "no budget", no_time: "no time" };
+
+/**
+ * The operator's line when a job kept pictures the judge could not run on: the count and each reason class once,
+ * with its count. Undefined when every made picture was judged. An outage of the vision model shows as a run of
+ * these lines in the worker's log.
+ */
+export function unjudgedLine(causes: readonly JudgeSkip[]): string | undefined {
+  if (!causes.length) return undefined;
+  const n = new Map<JudgeSkip, number>();
+  for (const c of causes) n.set(c, (n.get(c) ?? 0) + 1);
+  return `[judge] ${causes.length} generated ${causes.length === 1 ? "picture" : "pictures"} kept on the measured checks alone, not judged: ${[...n].map(([c, k]) => `${SKIP_WORDS[c]} ${k}`).join(", ")}`;
 }

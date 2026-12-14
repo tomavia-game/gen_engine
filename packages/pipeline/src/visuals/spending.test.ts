@@ -17,7 +17,7 @@ import type { ImageRequest } from "../providers/types";
 import { Deadline } from "../util/clock";
 import { FakeModels, VirtualClock, fakeHost, fakePng } from "../testing/fake";
 import { libraryManifest } from "../testing/stateArt";
-import { AssetJob, imageHold } from "../assets/resolve";
+import { AssetJob, imageHold, takeHold } from "../assets/resolve";
 import { entitySlots } from "../assets/slots";
 import { actOnPlan, planReport, startStateImages } from "./act";
 import { editImage, imageType, type EarnedImage } from "./stateImages";
@@ -59,9 +59,12 @@ describe("the dollar cap holds for images in flight (f6)", () => {
     let taken = 0;
     while (job.takeImage()) taken++;
     // Before: every take saw $0 spent and the count cap (12) was the only limit.
-    expect(taken).toBe(Math.floor(0.13 / imageHold("sprite")));
-    expect(meter.reserved).toBeCloseTo(taken * imageHold("sprite"), 6);
+    // A sprite's take holds the picture and its judge (m2 item 2d); each part is released when it settles.
+    expect(taken).toBe(Math.floor(0.13 / takeHold("sprite")));
+    expect(meter.reserved).toBeCloseTo(taken * takeHold("sprite"), 6);
     for (let i = 0; i < taken; i++) job.settleImage();
+    expect(meter.reserved).toBeCloseTo(taken * (takeHold("sprite") - imageHold("sprite")), 9);
+    for (let i = 0; i < taken; i++) job.settleJudge();
     expect(meter.reserved).toBe(0);
   });
 

@@ -1,6 +1,7 @@
 /**
- * Stream B: the plan decides which base sprites are generated, and every generated image passes the judge of kind
- * before it is used (assets/onscreen.ts, assets/spend.ts, visuals/judge.ts, visuals/act.ts).
+ * Stream B: the plan decides which base sprites are generated, and each generated image is judged when the judge
+ * can run (a picture that could not be judged is kept on the measured checks alone and marked so) before it is
+ * used (assets/onscreen.ts, assets/spend.ts, visuals/judge.ts, visuals/act.ts).
  *
  *   ordering     one rule, from the plan's classes and how much each thing is on screen; the live 1930s harbour
  *                case (a held revolver drawn by a ray gun, a named woman drawn by a scribe) is made before a third
@@ -24,16 +25,17 @@ import type { ImageRequest, VisionRequest } from "../providers/types";
 import { Deadline } from "../util/clock";
 import { FakeModels, VirtualClock, fakeHost, fakePng } from "../testing/fake";
 import { libraryManifest } from "../testing/stateArt";
-import { AssetJob } from "../assets/resolve";
+import { AssetJob, imageHold, takeHold } from "../assets/resolve";
+import { TimeoutError } from "../util/retry";
 import { entitySlots, type SlotNeed } from "../assets/slots";
 import { resolveAssetsOffline } from "../assets/offline";
 import { ineligible, onScreen, SPEND_FLOOR } from "../assets/onscreen";
 import { spendQueue, spriteQueue } from "../assets/spend";
 import { kindContext, wrongKind } from "./kind";
 import { baseCoverage, baseNeeds } from "./base";
-import { judgeLook, judgeSprite, seenAsset, type SpriteLook } from "./judge";
+import { JUDGE_HOLD_USD, judgeLook, judgeSprite, seenAsset, unjudgedLine, type JudgeSkip, type SpriteLook } from "./judge";
 import { kindOf } from "../assets/kind";
-import { actOnPlan, planReport, startStateImages } from "./act";
+import { actOnPlan, planReport, startStateImages, warnUnjudged } from "./act";
 import { checkBaseSprite } from "./imageCheck";
 
 type Fit = "good" | "ok" | "poor" | "wrong_kind" | "none";
@@ -337,6 +339,59 @@ describe("the asset stage with the judge", () => {
     const verdict = await judgeSprite(s.run, odd, need(odd, staffKey), fakePng(64, 64), () => false);
     expect(verdict).toMatchObject({ ok: true, judged: "not_judged" });
     expect(s.vision).toHaveLength(0);
+  });
+
+  it("a picture the judge could not run on names its reason class; the operator's line names each class once", async () => {
+    const causes: JudgeSkip[] = [];
+    const cases: [JudgeSkip, Parameters<typeof setup>[2], (() => boolean) | undefined][] = [
+      ["error", { vision: () => Promise.reject(new Error("vision model down")) }, undefined],
+      ["timeout", { vision: () => Promise.reject(new TimeoutError("judge", 20000)) }, undefined],
+      ["schema", { vision: async () => ({ figures: "lots" }) }, undefined],
+      ["no_budget", { vision: honest(odd) }, () => false],
+    ];
+    for (const [cause, opts, room] of cases) {
+      const s = setup(odd, { MAX_USD_PER_GAME: "5" }, opts);
+      const v = await judgeSprite(s.run, odd, need(odd, staffKey), fakePng(64, 64), room ?? (() => true));
+      expect(v, cause).toMatchObject({ ok: true, judged: "not_judged", cause });
+      causes.push((v as { cause: JudgeSkip }).cause);
+    }
+    const late = setup(odd, { MAX_USD_PER_GAME: "5" }, { vision: honest(odd) });
+    late.run.deadline = new Deadline(late.run.clock, 10_000);
+    const v = await judgeSprite(late.run, odd, need(odd, staffKey), fakePng(64, 64), () => true);
+    expect(v).toMatchObject({ judged: "not_judged", cause: "no_time" });
+    causes.push("no_time");
+    const line = unjudgedLine(causes)!;
+    expect(line).toBe("[judge] 5 generated pictures kept on the measured checks alone, not judged: error 1, timeout 1, schema 1, no budget 1, no time 1");
+    for (const w of ["error", "timeout", "schema", "no budget", "no time"]) expect(line.split(w).length - 1, w).toBe(1);
+    expect(unjudgedLine([])).toBeUndefined();
+  });
+
+  it("a job that kept unjudged pictures warns once with the count and the class, in the log and the notes, and marks the rows", async () => {
+    const { run, job, report } = await play(odd, { MAX_IMAGES_PER_GAME: "12", MAX_USD_PER_GAME: "5" });
+    const n = report.visuals.base!.judged!.notJudged;
+    expect(n).toBeGreaterThan(0);
+    const warned: string[] = [];
+    const line = warnUnjudged(run, job, (l) => warned.push(l));
+    expect(warned).toEqual([line]);
+    expect(line).toMatch(/^\[judge\] \d+ generated pictures? kept on the measured checks alone, not judged: error \d+$/);
+    expect(run.notes).toContain(line);
+    expect(report.visuals.base!.made!.find((r) => r.slot === staffKey)!.checked).toBe(false);
+  });
+
+  it("the cap holds the judge with the sprite: room for one sprite and its judge makes and judges it; room for the sprite alone starts nothing", async () => {
+    const one = setup(odd, { MAX_IMAGES_PER_GAME: "12", MAX_USD_PER_GAME: String(takeHold("sprite") + 0.0001) }, { vision: honest(odd) });
+    expect(one.job.takeImage()).toBe(true);
+    expect(one.meter.reserved).toBeCloseTo(imageHold("sprite") + JUDGE_HOLD_USD, 9);
+    expect(one.job.takeImage()).toBe(false);
+    await one.job.generateNow(odd, [need(odd, staffKey)]);
+    expect(one.vision).toHaveLength(1);
+    expect(one.job.planView().outcomes.get(staffKey)).toMatchObject({ outcome: "generated", judged: "passed" });
+    expect(one.meter.reserved).toBe(0);
+
+    const tight = setup(odd, { MAX_IMAGES_PER_GAME: "12", MAX_USD_PER_GAME: String(imageHold("sprite") + JUDGE_HOLD_USD / 2) }, { vision: honest(odd) });
+    expect(tight.job.takeImage()).toBe(false);
+    expect(tight.job.noImageOutcome().outcome).toBe("dollar_cap");
+    expect(tight.requests).toHaveLength(0);
   });
 
   it("the mechanical checks: empty, opaque backdrop, two figures for one body", async () => {
