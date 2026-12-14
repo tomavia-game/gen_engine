@@ -1,0 +1,230 @@
+{
+ "rule": "after: the floor line under the player is at least 0.12 of the view height above the bottom edge",
+ "shots": [
+  {
+   "shot": "before_clockwork_desktop.webp",
+   "room": "clockwork",
+   "size": "1280x720",
+   "fix": false,
+   "started": true,
+   "boss": "Brass Owl",
+   "bounds": {
+    "x": 80,
+    "y": 10,
+    "w": 42,
+    "h": 14
+   },
+   "feet": [
+    111.5,
+    24
+   ],
+   "floorRow": 24,
+   "floorY": 704.6,
+   "cssH": 720,
+   "ppt": 49.23076923076923,
+   "viewH": 14.625,
+   "grounded": true,
+   "clearPx": 15.4,
+   "needPx": 86.4,
+   "clearTiles": 0.31,
+   "pass": null
+  },
+  {
+   "shot": "after_clockwork_desktop.webp",
+   "room": "clockwork",
+   "size": "1280x720",
+   "fix": true,
+   "started": true,
+   "boss": "Brass Owl",
+   "bounds": {
+    "x": 80,
+    "y": 10,
+    "w": 42,
+    "h": 14
+   },
+   "feet": [
+    111.5,
+    24
+   ],
+   "floorRow": 24,
+   "floorY": 633.6,
+   "cssH": 720,
+   "ppt": 49.23076923076923,
+   "viewH": 14.625,
+   "grounded": true,
+   "clearPx": 86.4,
+   "needPx": 86.4,
+   "clearTiles": 1.75,
+   "pass": true
+  },
+  {
+   "shot": "before_clockwork_phone.webp",
+   "room": "clockwork",
+   "size": "844x390",
+   "fix": false,
+   "started": true,
+   "boss": "Brass Owl",
+   "bounds": {
+    "x": 80,
+    "y": 10,
+    "w": 42,
+    "h": 14
+   },
+   "feet": [
+    111.5,
+    24
+   ],
+   "floorRow": 24,
+   "floorY": 390,
+   "cssH": 390,
+   "ppt": 29.421778084286917,
+   "viewH": 13.255487104917176,
+   "grounded": true,
+   "clearPx": 0,
+   "needPx": 46.8,
+   "clearTiles": 0,
+   "pass": null
+  },
+  {
+   "shot": "after_clockwork_phone.webp",
+   "room": "clockwork",
+   "size": "844x390",
+   "fix": true,
+   "started": true,
+   "boss": "Brass Owl",
+   "bounds": {
+    "x": 80,
+    "y": 10,
+    "w": 42,
+    "h": 14
+   },
+   "feet": [
+    111.5,
+    24
+   ],
+   "floorRow": 24,
+   "floorY": 343.2,
+   "cssH": 390,
+   "ppt": 29.421778084286917,
+   "viewH": 13.255487104917176,
+   "grounded": true,
+   "clearPx": 46.8,
+   "needPx": 46.8,
+   "clearTiles": 1.59,
+   "pass": true
+  },
+  {
+   "shot": "before_emberwake_desktop.webp",
+   "room": "emberwake",
+   "size": "1280x720",
+   "fix": false,
+   "started": true,
+   "boss": "The Rime Warden",
+   "bounds": {
+    "x": 19,
+    "y": 10,
+    "w": 34,
+    "h": 14
+   },
+   "feet": [
+    42.5,
+    22
+   ],
+   "floorRow": 22,
+   "floorY": 606.2,
+   "cssH": 720,
+   "ppt": 49.23076923076923,
+   "viewH": 14.625,
+   "grounded": true,
+   "clearPx": 113.8,
+   "needPx": 86.4,
+   "clearTiles": 2.31,
+   "pass": null
+  },
+  {
+   "shot": "after_emberwake_desktop.webp",
+   "room": "emberwake",
+   "size": "1280x720",
+   "fix": true,
+   "started": true,
+   "boss": "The Rime Warden",
+   "bounds": {
+    "x": 19,
+    "y": 10,
+    "w": 34,
+    "h": 14
+   },
+   "feet": [
+    42.5,
+    22
+   ],
+   "floorRow": 22,
+   "floorY": 535.1,
+   "cssH": 720,
+   "ppt": 49.23076923076923,
+   "viewH": 14.625,
+   "grounded": true,
+   "clearPx": 184.9,
+   "needPx": 86.4,
+   "clearTiles": 3.75,
+   "pass": true
+  },
+  {
+   "shot": "before_emberwake_phone.webp",
+   "room": "emberwake",
+   "size": "844x390",
+   "fix": false,
+   "started": true,
+   "boss": "The Rime Warden",
+   "bounds": {
+    "x": 19,
+    "y": 10,
+    "w": 34,
+    "h": 14
+   },
+   "feet": [
+    42.5,
+    22
+   ],
+   "floorRow": 22,
+   "floorY": 331.2,
+   "cssH": 390,
+   "ppt": 29.421778084286917,
+   "viewH": 13.255487104917176,
+   "grounded": true,
+   "clearPx": 58.8,
+   "needPx": 46.8,
+   "clearTiles": 2,
+   "pass": null
+  },
+  {
+   "shot": "after_emberwake_phone.webp",
+   "room": "emberwake",
+   "size": "844x390",
+   "fix": true,
+   "started": true,
+   "boss": "The Rime Warden",
+   "bounds": {
+    "x": 19,
+    "y": 10,
+    "w": 34,
+    "h": 14
+   },
+   "feet": [
+    42.5,
+    22
+   ],
+   "floorRow": 22,
+   "floorY": 284.4,
+   "cssH": 390,
+   "ppt": 29.421778084286917,
+   "viewH": 13.255487104917176,
+   "grounded": true,
+   "clearPx": 105.6,
+   "needPx": 46.8,
+   "clearTiles": 3.59,
+   "pass": true
+  }
+ ],
+ "pass": true
+}

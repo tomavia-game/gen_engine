@@ -46,7 +46,7 @@ Parameters:
     Description: OpenAI image model for quick images.
   MaxImagesPerGame:
     Type: Number
-    Default: 6
+    Default: 8
     MinValue: 0
   MaxUsdPerGame:
     Type: Number

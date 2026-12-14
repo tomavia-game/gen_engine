@@ -393,6 +393,7 @@ export class Renderer2D implements Renderer {
     const pp = this.entities.pos(playerId, alpha) ?? { x: state.camera.x, y: state.camera.y };
     const target = pe ? pp : { x: state.camera.x, y: state.camera.y };
     const bounds = state.camera.bounds ?? { x: 0, y: 0, w: area.w, h: area.h };
+    this.cam.limit = { x: 0, y: 0, w: area.w, h: area.h };
     if (this.needSnap) {
       this.cam.snap(target.x, target.y - (area.view === "side" ? this.cam.viewH * 0.22 : 0.4), bounds);
       this.needSnap = false;

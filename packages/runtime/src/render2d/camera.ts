@@ -12,6 +12,19 @@ export interface CamBounds {
   h: number;
 }
 
+/**
+ * Side view, a room short enough that the camera is pinned (a boss arena, a locked room): the
+ * view may reach this fraction of its height below the room's bounds, so the floor the player
+ * and the boss stand on sits that far above the bottom edge instead of on it (a room's bounds
+ * end at its floor line). What shows below is the ground under the floor (the area's own tiles).
+ */
+export const FLOOR_MARGIN = 0.12;
+/** Rooms up to this many view heights tall count as short (pinned or nearly). Taller ones scroll as before. */
+export const SHORT_ROOM = 1.25;
+
+/** Dev switch (harness `floorfix=0`): off clamps as before the floor margin, for before and after shots. */
+export const FLOOR_FIX = { on: true };
+
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
 export class Camera {
@@ -35,6 +48,13 @@ export class Camera {
   private slide: { fromX: number; fromY: number; t: number; dur: number } | null = null;
   private time = 0;
   private snapped = false;
+  /**
+   * Bottom HUD band in CSS pixels (touch buttons, a bottom bar): kept clear of a short side-view
+   * room's floor on top of FLOOR_MARGIN. 0 when the HUD keeps the bottom free.
+   */
+  hudBottom = 0;
+  /** The whole area (tiles): the view never reaches past its bottom to clear a floor. Null: no limit. */
+  limit: CamBounds | null = null;
   /** Open world: above 1 shows more of the world (pulled back while driving fast). */
   zoom = 1;
   private cssW = 960;
@@ -131,11 +151,27 @@ export class Camera {
     this.rot = noise1(t, 3) * s * 0.035;
   }
 
-  clamp(x: number, y: number, b: CamBounds | null): { x: number; y: number } {
-    if (!b) return { x, y };
+  /**
+   * Side view: how far below a room's bounds the view may reach so its floor clears the bottom
+   * edge and the HUD band (tiles). 0 in top view, for rooms taller than SHORT_ROOM views (they
+   * scroll as before) and for bounds that already end at the area's bottom (the whole area).
+   */
+  floorPad(b: CamBounds): number {
+    if (this.view !== "side" || b.h > this.viewH * SHORT_ROOM || !FLOOR_FIX.on) return 0;
+    const want = this.viewH * FLOOR_MARGIN + Math.max(0, this.hudBottom) / this.ppt;
+    const room = this.limit ? this.limit.y + this.limit.h - (b.y + b.h) : want;
+    return Math.max(0, Math.min(want, room));
+  }
+
+  clamp(x: number, y: number, b0: CamBounds | null): { x: number; y: number } {
+    if (!b0) return { x, y };
+    const pad = this.floorPad(b0);
+    const b = pad > 0 ? { x: b0.x, y: b0.y, w: b0.w, h: b0.h + pad } : b0;
     const hw = this.viewW / 2, hh = this.viewH / 2;
     const cx = b.w <= this.viewW ? b.x + b.w / 2 : Math.max(b.x + hw, Math.min(b.x + b.w - hw, x));
-    const cy = b.h <= this.viewH ? b.y + b.h / 2 : Math.max(b.y + hh, Math.min(b.y + b.h - hh, y));
+    let cy = b.h <= this.viewH ? b.y + b.h / 2 : Math.max(b.y + hh, Math.min(b.y + b.h - hh, y));
+    // A short room centred with its floor margin never shows more below the area than it did before.
+    if (pad > 0 && b.h <= this.viewH && this.limit) cy = Math.max(b0.y + b0.h / 2, Math.min(cy, this.limit.y + this.limit.h - hh));
     return { x: cx, y: cy };
   }
 

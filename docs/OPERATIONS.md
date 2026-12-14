@@ -56,7 +56,7 @@ Vercel holds no secrets. Its only project variable is `NEXT_PUBLIC_SITE_URL` (us
 | Games one client IP may start per UTC day | `MaxJobsPerIpPerDay` | 8 | API, per-IP counter (429 when exceeded) |
 | Revision requests one client IP may send per UTC day, across every game | `MaxRevisionsPerIpPerDay` | 12 | API, per-IP counter `revip#<ip>#<day>` (429 when exceeded) |
 | Global model spend per UTC day | `DailySpendCapUsd` | $50 | API refuses new jobs and starts with 503 once reached; running jobs finish |
-| Images per game (title card included) | `MaxImagesPerGame` | 6 | pipeline |
+| Images per game (title card included) | `MaxImagesPerGame` | 8 (passed on every deploy by `deploy-aws.yml`; the code's default is the same, `DEFAULT_MAX_IMAGES`) | pipeline |
 | Spend per game before new images stop | `MaxUsdPerGame` | $4 | pipeline (images only; text stages still run) |
 | Prompt length | `MaxPromptChars` | 600 | API |
 | Revisions of one game | none (`REVISION_LIMITS` in `@gen/spec`) | 3 edit prompts (every prompt that starts a revision job and ends published, unproven or unchanged, or refused or unsupported after the rewrite or the playtests ran; faults, requests turned away before any paid work and endings caused by a fault the game already had are not counted), 8 requests per game per UTC day, 400 characters | API (`409 revision_limit`, `429`); a revision job counts toward the daily spend cap like a new game (503 when reached) but takes no per-IP slot and needs no access code (the edit token stands for the creator) |

@@ -1,0 +1,103 @@
+{
+ "game": "ice_shelf",
+ "rule": "before: cards within 1.8 tiles of the eye cover at least 0.3 of the view (the fault); after: under 0.1 of the view and of its top third; overhead and chase within the noise",
+ "tuft": {
+  "key": "prop:mountain:tall",
+  "x": 152.5,
+  "y": 151.9,
+  "eye": [
+   152.5,
+   152.23000000000002
+  ],
+  "tried": [
+   "prop:mountain:tall@104.3,153.1:0.27",
+   "prop:mountain:tall@98.4,154.7:0.46",
+   "prop:mountain:tall@153.5,148.9:0.49",
+   "prop:mountain:tall@151.5,149.9:0.45",
+   "prop:mountain:tall@146.5,152.9:0.27",
+   "prop:mountain:tall@156.8,148.7:0.42",
+   "prop:mountain:tall@156.5,148.9:0.56",
+   "prop:mountain:tall@149.5,152.9:0.23",
+   "prop:mountain:tall@145.5,154.9:0.16",
+   "prop:mountain:tall@152.5,151.9:0.58",
+   "prop:snow:bush@103.5,48.7:0.15",
+   "prop:snow:bush@100.7,50.1:0.44",
+   "prop:snow:bush@105.1,45.6:0.23",
+   "prop:snow:bush@100.5,46.6:0.37",
+   "prop:snow:bush@102.5,44.8:0.12",
+   "prop:snow:bush@101.3,45.2:0.39"
+  ]
+ },
+ "shots": [
+  {
+   "check": "tuft",
+   "colour": [
+    77,
+    54,
+    37
+   ],
+   "coverBefore": 0.383,
+   "coverAfter": 0.001,
+   "coverTopBefore": 0.396,
+   "coverTopAfter": 0.001,
+   "colourShareBefore": 0.581,
+   "colourShareAfter": 0.399,
+   "pass": true
+  }
+ ],
+ "walk": [
+  {
+   "frame": "walk_1.webp",
+   "at": [
+    144.55,
+    93.21
+   ],
+   "nearCover": 0.174
+  },
+  {
+   "frame": "walk_2.webp",
+   "at": [
+    144.55,
+    92.71
+   ],
+   "nearCover": 0.222
+  },
+  {
+   "frame": "walk_3.webp",
+   "at": [
+    144.55,
+    92.21
+   ],
+   "nearCover": 0.15
+  },
+  {
+   "frame": "walk_4.webp",
+   "at": [
+    144.55,
+    91.71
+   ],
+   "nearCover": 0.015
+  }
+ ],
+ "cameras": [
+  {
+   "camera": "overhead",
+   "noise": 0,
+   "diff": 0,
+   "bar": 2,
+   "pass": true
+  },
+  {
+   "camera": "chase",
+   "noise": 0,
+   "diff": 0,
+   "bar": 2,
+   "pass": true
+  }
+ ],
+ "walkField": {
+  "cards": 2,
+  "along": "north, 0.5 tiles per frame"
+ },
+ "pass": true
+}

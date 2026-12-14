@@ -21,6 +21,7 @@ import { DRAWN_FX, VISUAL_STATES, drawnFx, isOpenWorld, slot } from "@gen/spec";
 import { CODES, visualIssuePath } from "@gen/verify";
 import { isDirectionalWreck } from "../assets/states";
 import { reachableStates, type VisualNeed } from "./reach";
+import { stateSubjectName } from "./names";
 
 export type Coverage = VisualCoverage["items"][number];
 
@@ -93,7 +94,11 @@ export function planVisuals(spec: GameSpec, assets: ResolvedAssets, manifest: As
   const rows = new Map((opts.table ?? VISUAL_STATES).map((r) => [r.id, r]));
   const byId = new Map(manifest.assets.map((a) => [a.id, a]));
   const drawn = new Set<string>(drawnFx(isOpenWorld(spec)));
-  const items = reachableStates(spec).map((n) => classify(n, assets, byId, rows, drawn));
+  const items = reachableStates(spec).map((n) => {
+    const c = classify(n, assets, byId, rows, drawn);
+    const name = stateSubjectName(spec, c.state, c.subject);
+    return name ? { ...c, name } : c;
+  });
   const count = (how: Coverage["how"]) => items.filter((i) => i.how === how).length;
   const out: VisualCoverage = {
     reachable: items.length, matched: count("matched"), derived: count("derived"), generated: count("generated"), missing: count("missing"),
@@ -101,7 +106,7 @@ export function planVisuals(spec: GameSpec, assets: ResolvedAssets, manifest: As
   };
   if (opts.base) {
     const b = opts.base;
-    out.base = { matched: b.matched, poor: b.poor, wrong_kind: b.wrong_kind ?? 0, generated: b.generated, reused: b.reused, none: b.none, items: b.items };
+    out.base = { matched: b.matched, poor: b.poor, wrong_kind: b.wrong_kind ?? 0, generated: b.generated, reused: b.reused, none: b.none, items: b.items, ...(b.judged ? { judged: b.judged } : {}), ...(b.made ? { made: b.made } : {}) };
   }
   if (opts.stateImages) out.stateImages = opts.stateImages;
   if (opts.base || opts.stateImages) {
