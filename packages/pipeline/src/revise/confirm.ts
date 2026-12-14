@@ -1,0 +1,60 @@
+/**
+ * The confirming playtest of a balance bias (balance.ts): the game is played once more
+ * with the multipliers it would ship with, and the bias stands only when the bot still
+ * wins. No auto-balance runs here: that would steer the fight back into its window and
+ * undo the bias.
+ *
+ * - Regional games: the static stage (for the solver's plan hints) and one full mid-skill
+ *   playthrough on the game's seed with the biased multipliers.
+ * - Open worlds: the story missions and the finale played in order from the plan, with
+ *   the multipliers (`withBalance`, no balancing, no side missions or escape probes).
+ */
+import type { GameSpec } from "@gen/spec";
+import { createVerify, staticStage, type StageContext, type VerifyStage } from "@gen/verify";
+import { dyn, worldFor } from "@gen/verify/dynamic/shared";
+import { playthrough } from "@gen/verify/dynamic/playtest";
+import { openPlaytests } from "@gen/verify/dynamic/open/playtest";
+import type { OpenNotes } from "@gen/verify";
+import { textFinder } from "../adapters/verify";
+
+export interface Confirmation {
+  won: boolean;
+  /** One line for the run's notes. */
+  note: string;
+}
+
+const RESULT = new WeakMap<StageContext, Confirmation>();
+
+const confirmStage = (balance: Record<string, number>): VerifyStage => ({
+  name: "confirm_balance",
+  kind: "dynamic",
+  run(ctx) {
+    const spec = ctx.spec;
+    const seed = spec.meta.seed;
+    if (spec.open) {
+      const plan = (ctx.static?.notes.get("open") as OpenNotes | undefined)?.plan;
+      if (plan && !plan.won) return void RESULT.set(ctx, { won: false, note: "no winning plan" });
+      const rep = openPlaytests(spec, (s) => worldFor(ctx, s), { seeds: [seed], ...(plan ? { plan } : {}), withBalance: balance, extras: false, escape: false, ladder: false });
+      const main = rep.runs.filter((r) => r.kind === "story" || r.kind === "finale");
+      const failed = main.filter((r) => r.outcome !== "done" && r.outcome !== "won");
+      RESULT.set(ctx, { won: main.length > 0 && !failed.length, note: `${main.length - failed.length}/${main.length} story missions done${failed.length ? ` (failed: ${failed.map((r) => `${r.quest} ${r.outcome}`).join(", ")})` : ""}` });
+      return;
+    }
+    const d = dyn(ctx);
+    const { run } = playthrough(spec, worldFor(ctx, seed), { seed, balance, hints: d.hints });
+    RESULT.set(ctx, { won: run.result.outcome === "won", note: `playthrough ${run.result.outcome} in ${Math.round(run.result.seconds)}s` });
+  },
+});
+
+/** Play the game once with these multipliers; true when the bot wins. */
+export async function confirmBalance(spec: GameSpec, balance: Record<string, number>): Promise<Confirmation> {
+  let ctxSeen: StageContext | undefined;
+  const stage = confirmStage(balance);
+  const spy: VerifyStage = { ...stage, run: (ctx) => ((ctxSeen = ctx), stage.run(ctx)) };
+  const verify = createVerify({ stages: [staticStage({ textFinder }), spy] });
+  const r = await verify(spec, {});
+  const res = ctxSeen && RESULT.get(ctxSeen);
+  if (res) return res;
+  const err = r.report.issues.find((i) => i.code === "verify.stage_failed");
+  return { won: false, note: err ? err.message.slice(0, 160) : "the confirming playtest did not run" };
+}

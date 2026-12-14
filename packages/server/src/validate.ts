@@ -1,7 +1,4 @@
-import {
-  CONTROL_ACTIONS, ControlsSpec, MODEL_CHOICES, controlIssues, controlKindOfAnswers, controlsEmpty, sparseControls,
-  type ControlKind, type ModelChoice, type OnboardingQuestion, type Shot,
-} from "@gen/spec";
+import { MODEL_CHOICES, REVISION_LIMITS, type ModelChoice, type OnboardingQuestion, type Shot, CONTROL_ACTIONS, ControlsSpec, controlIssues, controlKindOfAnswers, controlsEmpty, sparseControls, type ControlKind } from "@gen/spec";
 import { badRequest } from "./errors";
 
 export const SHOT_LIMITS = {
@@ -129,6 +126,14 @@ export function parseLimit(raw: string | null): number {
   const n = Number(raw);
   if (!Number.isInteger(n) || n < 1 || n > 50) throw badRequest("limit must be an integer from 1 to 50.");
   return n;
+}
+
+/** `prompt` on POST /api/games/:id/revise: the creator's change, cleaned like any creator text, 3 to REVISION_LIMITS.promptChars characters. */
+export function parseRevisionPrompt(value: unknown): string {
+  if (value !== undefined && value !== null && typeof value !== "string") throw badRequest("Please describe the change you want.");
+  const prompt = parseText(value, REVISION_LIMITS.promptChars, "your change");
+  if (prompt.length < 3) throw badRequest("Please describe the change you want in a few words.");
+  return prompt;
 }
 
 /** Largest `controls` value accepted, as JSON text: the whole action table rebound three times over fits well inside it. */

@@ -40,6 +40,7 @@ pnpm --filter @gen/pipeline exec tsx scripts/smoke-report.ts smoke-results
 pnpm --filter @gen/pipeline skills                # regenerate src/skills/bundle.gen.ts after editing skills/*/SKILL.md
 pnpm --filter @gen/pipeline exec tsx scripts/text-dump.ts smoke-results/<run>   # every game's text as a readable file
 pnpm --filter @gen/pipeline exec tsx scripts/replay.ts smoke-results/<run> [--seeds 1,2] [--ladder]   # replay verification (or the code repair ladder) on stored specs, no model calls
+pnpm --filter @gen/pipeline exec tsx scripts/revise-roundtrip.ts [smoke-results/<run>] [--pin] [--paths]   # a no-op revision of each stored game: decompile, build, what differs and what the creator would be told
 ```
 
 Stages, routing, environment variables, deadline, cost and measured numbers: [docs/PIPELINE.md](../../docs/PIPELINE.md).

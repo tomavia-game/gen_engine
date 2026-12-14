@@ -2,6 +2,7 @@ import { FIXTURES } from "@gen/spec/fixtures";
 import {
   PLAN_LIMITS,
   PROFILE_FOR,
+  parseSpec,
   controlKind,
   controlsEmpty,
   fitControls,
@@ -22,6 +23,7 @@ import {
   type RunIntake,
   type RunPipeline,
   type RunPlan,
+  type RunRevision,
   type StageId,
   type VerifyReport,
 } from "@gen/spec";
@@ -39,6 +41,10 @@ import {
  * `mature` marks the fixture spec mature; the sheet's `controls` are fitted to the fixture's
  * kind and written to its spec. Step delay comes from
  * host.env.FAKE_PIPELINE_STEP_MS.
+ *
+ * A revision request (fakeRunRevision) with "impossible" is unsupported, "unproven" cannot
+ * be proved, "nothing" changes nothing and "explode" throws; any other request publishes the
+ * game with " (edit <n>)" on its tagline. Refusal is checkNotes' job ("refuse"), before the job.
  */
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -289,6 +295,49 @@ export const fakeRunPipeline: RunPipeline = async (input, host) => {
   const reuse = fakeReuse(reference, (await host.loadReferences?.()) ?? []);
   const out: PipelineOutput = { bundle, report, cost: cost(usd), thumbUrl, reference, ...(reuse ? { reuse } : {}) };
   return out;
+};
+
+/**
+ * The fixture revision: simulated progress on the revision stages and a visible change
+ * (the tagline gets " (edit <n>)"), so the revise flow can be exercised without model calls.
+ */
+export const fakeRunRevision: RunRevision = async (input, host) => {
+  const step = Number(host.env.FAKE_PIPELINE_STEP_MS ?? 400);
+  const p = input.prompt;
+  await host.progress({ stage: "intake", status: "running", pct: 5 });
+  await sleep(step);
+  if (/\bexplode\b/i.test(p)) throw new Error("fake revision exploded on purpose");
+  if (/\bimpossible\b/i.test(p)) {
+    await host.progress({ stage: "intake", status: "done", pct: 15, cost: cost(0.001) });
+    return {
+      outcome: "unsupported", areas: [], changes: [], cost: cost(0.001),
+      reason: "This engine can't make that kind of change. Your game is unchanged.",
+      suggestions: ["Ask for easier or harder fights.", "Ask to rename a character or rewrite a line."],
+    };
+  }
+  await host.progress({ stage: "intake", status: "done", pct: 15, cost: cost(0.001) });
+  if (/\bnothing\b/i.test(p)) return { outcome: "unchanged", areas: ["text"], changes: [], cost: cost(0.001) };
+
+  let usd = 0.001;
+  for (const [stage, pct] of [["fill", 45], ["assets", 60], ["verify", 85]] as const) {
+    await host.progress({ stage, status: "running", pct: pct - 10 });
+    await sleep(step);
+    usd += 0.01;
+    await host.progress({ stage, status: "done", pct, cost: cost(usd) });
+  }
+  if (/\bunproven\b/i.test(p)) {
+    // No reason on purpose: the server's default for "unproven" is what the creator sees.
+    return { outcome: "unproven", areas: ["text"], changes: [], cost: cost(usd), suggestions: ["Ask for a smaller change."] };
+  }
+  const marker = ` (edit ${input.n})`;
+  const old = input.bundle.spec;
+  const spec = parseSpec(JSON.parse(JSON.stringify({ ...old, meta: { ...old.meta, tagline: old.meta.tagline.slice(0, 120 - marker.length) + marker } })));
+  const bundle: GameBundle = { ...input.bundle, spec };
+  const report: VerifyReport = { ok: true, issues: [], playtests: [], balance: {}, checklist: [], ms: 1 };
+  return {
+    outcome: "published", areas: ["text"], bundle, report, cost: cost(usd),
+    changes: [`Changed the game as you asked: "${p.slice(0, 120)}".`, `The tagline now ends with "${marker.trim()}".`],
+  };
 };
 
 /**
