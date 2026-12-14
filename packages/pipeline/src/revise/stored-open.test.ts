@@ -42,7 +42,10 @@ describe("a stored open world with faults from before the edit", () => {
   it("an addition, which would rebuild it, ends in an outcome that is not counted", async () => {
     const s = reviseSetup(spec, "Add a new kind of animal", triageOut({ areas: ["enemies"], adds: true }), {});
     const r = await runRevisionDetailed(s.input, s.h.host, { models: s.models, meter: s.meter, clock: s.clock });
-    expect(r.output.outcome).toBe("unsupported");
+    // Since the keep list (keep.ts) this game rebuilds as itself and is no longer turned away at the gate; the fake
+    // model answered with no change, so nothing was made. Whatever the ending, only a published edit is counted.
+    expect(r.output.outcome).toBe("unchanged");
+    expect(r.output.uncounted).toBe(true);
     expect(revisionCounts(r.output.outcome)).toBe(false);
     expect(r.output.bundle).toBeUndefined();
   }, 400_000);
