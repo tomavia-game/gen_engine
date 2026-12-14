@@ -631,6 +631,21 @@ aim, `auto` already locks, and the chase and first-person cameras use
 into a corner it only clips, by up to `FEEL.cornerSlide`, slides round it
 instead of snagging (`world/collide.ts`). Shake amounts are tiles of maximum camera displacement.
 
+Movement forgiveness, side view (`player/side.ts`, numbers in `SIDE`): coyote time and the jump
+buffer; apex hang (lower gravity near the top while jump is held) and a heavier fall; a ceiling
+corner the head clips by up to `cornerCorrection` is slid round; a dash that clips a ledge's lip by up
+to `dashLedgeSnap` pops onto it (`snapOntoLedge`); the same step-up for a fall a few pixels short of a
+ledge (`ledgeSnap`) is implemented but set to 0 until the verify bot drops through one-way platforms to
+reach a boss below it; a wall jump fires up to `wallJumpReach` off the wall. None
+of these change `sideEnvelope`: they only add reach on top of what the generator assumes. Top view
+(`player/top.ts`, `TOP`): dodge cooldown `TOP.dashCooldown`; in regional games a hit's knockback keeps
+its speed for `TOP.knockbackHold` so it carries the player about a body width clear.
+
+Parity tests (`src/parity/`) drive the controllers with scripted input and hold each measured
+behaviour to a range in `parity/reference.ts`, taken from
+`docs/feedback/research/mechanics-reference.md`; behaviours that would change `sideEnvelope`, shorten
+the dodge or move what the bots plan with are `it.todo`s that state the measured value.
+
 ## Fairness (enforced in code)
 
 - `startTell` (`ai/helpers.ts`) raises every telegraph to `FAIR.minTell`, and

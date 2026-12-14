@@ -51,6 +51,20 @@ export const SIDE = {
   groundPoundSpeed: 30,
   /** Pixels-of-forgiveness, in tiles: nudge around a corner the head clips. */
   cornerCorrection: 0.25,
+  /**
+   * Dashing into a wall whose top is at most this far above the feet pops up onto it (research 5.4
+   * #12, Celeste's dash corner correction). Only adds reach; the worldgen arc model ignores it.
+   */
+  dashLedgeSnap: 0.25,
+  /**
+   * The same step-up for a fall that lands a few pixels short of a ledge while pressing toward it.
+   * Off (0): with it on (0.15-0.25) the guide-following bot ends up on a one-way platform over the
+   * side_emberwake (seed 2) boss and never drops down (a bot weakness, verify/src/dynamic). Turn on
+   * once the bot drops through to reach a boss below it.
+   */
+  ledgeSnap: 0,
+  /** A wall jump is allowed with the wall this far (tiles) off the body (Celeste: 3/8 of a body width). */
+  wallJumpReach: 0.2,
   climbSpeed: 4.5,
   /** Seconds of invulnerability after being hurt. */
   hurtInvuln: 1.0,
@@ -68,9 +82,16 @@ export const TOP = {
   decelTime: 0.06,
   dashSpeed: 20,
   dashTime: 0.2,
-  dashCooldown: 0.7,
+  /** Seconds from the start of one dodge roll to the next (research 6.3 #4: 0.2-0.6 s; the side dash has the same). Was 0.7, hard-coded in the sim. */
+  dashCooldown: 0.55,
   sprintMul: 1.45,
   hurtInvuln: 0.8,
+  /**
+   * Regional games: seconds a hit's knockback keeps its full speed before the normal stop, so a
+   * contact hit carries the player about one to two body widths clear of what hit them (research
+   * 6.3 #6). Inside FEEL.playerHurtLock, so it never outlasts the loss of control.
+   */
+  knockbackHold: 0.1,
 } as const;
 
 /* ----------------------------------------------------------------- combat */
