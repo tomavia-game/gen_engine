@@ -3,7 +3,7 @@
  * topics, and the protected-names hook.
  */
 import { unknownPlaces } from "./places";
-import { bossIsPerson, endsCutOff, splitSentences, type GameSpec, type Issue, type LookRef } from "@gen/spec";
+import { bossIsPerson, endsCutOff, plural, splitSentences, type GameSpec, type Issue, type LookRef } from "@gen/spec";
 import type { Ctx, TextFinder } from "./context";
 import { BASIC_MECHANICS } from "./refs";
 import { forEachActionList } from "./view";
@@ -401,7 +401,7 @@ export const PLAIN_LIMITS = { dialogue: 200, intro: 160, stage: 70, questTitle: 
 
 export type PlainCode =
   | "text.goal_missing" | "text.goal_vague" | "text.quest_giver_vague" | "text.shop_vague" | "text.filler_line"
-  | "text.no_verb" | "text.region_intro" | "text.wordy" | "text.small_talk" | "text.cut_off" | "text.no_such_move" | "text.sign_repeats_banner" | "text.double_toast" | "text.self_named" | "text.foe_directions" | "text.unknown_place";
+  | "text.no_verb" | "text.region_intro" | "text.wordy" | "text.small_talk" | "text.cut_off" | "text.no_such_move" | "text.sign_repeats_banner" | "text.double_toast" | "text.self_named" | "text.foe_directions" | "text.unknown_place" | "text.xp_promise";
 
 export interface PlainIssue {
   code: PlainCode;
@@ -538,6 +538,17 @@ export function plainTextIssues(spec: Spec): PlainIssue[] {
   spec.dialogues.forEach((d, di) => d.nodes.forEach((n, ni) => nowhere(`dialogues[${di}].nodes[${ni}].text`, n.text)));
   spec.objects.forEach((o, i) => { if (o.type === "sign" && o.text) nowhere(`objects[${i}].text`, o.text); });
 
+  // Experience comes only from defeating enemies (sim logic/progression.ts): no item gives it (round B, Straw Sentinel).
+  spec.items.forEach((it, i) => {
+    if (it.desc && XP_PROMISE.test(it.desc)) add("text.xp_promise", `items[${i}].desc`, `${it.name}'s text "${it.desc}" says picking it up gives experience or a level-up; experience comes only from defeating enemies.`, "Say what the item really does (its kind), or nothing about levels.");
+  });
+  const told = (path: string, text: string) => {
+    if (xpPromiseSentences(spec, text).length) add("text.xp_promise", path, `"${text}" says collecting an item levels the player up; experience comes only from defeating enemies.`, "Say that defeating enemies levels the player up, or leave levels out.");
+  };
+  told("meta.synopsis", spec.meta.synopsis ?? "");
+  told("meta.tagline", spec.meta.tagline ?? "");
+  spec.text.intro.forEach((l, i) => told(`text.intro[${i}]`, l));
+
   // One event, one toast: a rule on a stage's completion that toasts while the stage's own `then` toasts too.
   for (const d of doubleToasts(spec)) add("text.double_toast", d.path, `"${d.text}" shows in the same moment as the stage's own "${d.stageText}".`, "Keep one toast for the event: drop this one or the stage's.");
 
@@ -582,6 +593,16 @@ export function isFoe(spec: Spec, npcId: string): boolean {
   if ((spec.factions ?? []).some((x) => x.id === f && x.rivals.some((r) => friendly.has(r)))) return true;
   const foeFactions = [...bossPeople, ...spec.npcs.filter((n) => n.id === rival)].map((n) => n.faction ?? "").filter(Boolean);
   return foeFactions.includes(f);
+}
+
+/** Words that tie something to experience or levelling up. */
+export const XP_PROMISE = /\b(level(?:s|ing)? up|level[- ]?ups?|level bar|xp bar|experience|xp)\b/i;
+const PICKS = /\b(collect(?:s|ing|ed)?|pick(?:s|ing)? up|gather(?:s|ing)?|scoop(?:s|ing)? up|grab(?:s|bing)?)\b/i;
+
+/** Sentences that tie picking up one of the game's items to experience or levelling up. */
+export function xpPromiseSentences(spec: Spec, text: string): string[] {
+  const names = spec.items.map((i) => i.name).filter((n) => n.trim().length >= 3);
+  return splitSentences(text).filter((s) => XP_PROMISE.test(s) && PICKS.test(s) && names.some((n) => namesPhrase(s, n) || namesPhrase(s, plural(n))));
 }
 
 /** Rule toasts that fire on the same stage completion as a toast in that stage's `then` (`quest_stage` is 1-based). */

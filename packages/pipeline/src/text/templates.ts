@@ -6,7 +6,8 @@
  * Deterministic: the same spec always gets the same rewrites.
  */
 import { bossInSentence, bossIsPerson, firstSentence, inPlace, placeInSentence, plural, splitSentences, type GameSpec } from "@gen/spec";
-import { CROSSING, DODGE_CONTEXT, PLAIN_LIMITS, TIC, bannerSentences, maskNames, namedEntities, doubleToasts, foeDirections, isFiller, isFoe, selfNamedSentences, sentencesNamingUnknownPlaces, plainTextIssues, recipientOf, startsWithVerb, stepsGivenBy, targetOf, type PlainIssue, type QuestStep } from "@gen/verify";
+import { itemRead } from "@gen/verify/uses";
+import { CROSSING, DODGE_CONTEXT, PLAIN_LIMITS, TIC, bannerSentences, maskNames, namedEntities, doubleToasts, foeDirections, xpPromiseSentences, XP_PROMISE, isFiller, isFoe, selfNamedSentences, sentencesNamingUnknownPlaces, plainTextIssues, recipientOf, startsWithVerb, stepsGivenBy, targetOf, type PlainIssue, type QuestStep } from "@gen/verify";
 import { clip } from "../util/text";
 import { getText, limits, setText } from "./keys";
 import { openStepPhrase } from "./open";
@@ -124,7 +125,16 @@ export function itemEffect(spec: Spec, itemId: string): string {
   const first = firstSentence(it.desc);
   if (first && first.length <= 70 && !isFiller(first)) return lowerFirst(first.replace(/[.!?]+$/, ""));
   if (it.kind === "ability" && it.ref) return `lets you ${it.ref.replace(/_/g, " ")}`;
+  // Money only where something spends it; otherwise it is a count (compile/currency.ts makes it a collectible).
+  if (it.kind === "currency" && !itemRead(spec, it.id)) return KIND_EFFECT.collectible!;
   return KIND_EFFECT[it.kind] ?? "is useful";
+}
+
+/** An item's text from what it does (its kind and where it comes from), for a model text that promised more. */
+export function honestItemText(spec: Spec, it: Spec["items"][number]): string {
+  const effect = it.kind === "currency" && !itemRead(spec, it.id) ? KIND_EFFECT.collectible! : it.kind === "ability" && it.ref ? `lets you ${it.ref.replace(/_/g, " ")}` : KIND_EFFECT[it.kind] ?? "is something to carry";
+  const dropped = spec.enemies.some((e) => e.drops.some((d) => d.item === it.id)) || spec.bosses.some((b) => b.drops.some((d) => d.item === it.id));
+  return `${upperFirst(`${the(it.name)} ${effect}`)}.${dropped ? " Enemies drop it." : ""}`;
 }
 
 /** A shopkeeper's line: what is sold, by name, and what the first thing does. */
@@ -467,6 +477,27 @@ export function enforcePlainText(spec: Spec): Enforced {
   if (emptiedIntro.length) {
     spec.text.intro = spec.text.intro.filter((_, k) => !emptiedIntro.includes(k));
     rewrites.push(`text.intro: ${emptiedIntro.length} lines naming places the game does not have dropped`);
+  }
+  // Experience comes only from kills (round B, Straw Sentinel): an item's text says what the item does; a sentence of
+  // the synopsis, tagline or intro tying a pickup to levelling up goes, or the warning stands.
+  for (const i of plainTextIssues(spec)) {
+    if (i.code !== "text.xp_promise") continue;
+    const cur = getText(spec, i.path) ?? "";
+    const im = /^items\[(\d+)\]\.desc$/.exec(i.path);
+    if (im) {
+      const it = spec.items[Number(im[1])];
+      if (it) set(i.path, honestItemText(spec, it), "item text says what the item does (no item gives experience)");
+      continue;
+    }
+    const gone = new Set(xpPromiseSentences(spec, cur));
+    // A last clause carrying the promise goes on its own ("…in the Pumpkin Patch, moving and collecting Harvest Seeds to level up.").
+    const lastClause = (x: string) => {
+      const k = x.lastIndexOf(", ");
+      const head = k > 0 ? x.slice(0, k) : "";
+      return head && !XP_PROMISE.test(head) ? `${head}.` : "";
+    };
+    const rest = splitSentences(cur).map((x) => (gone.has(x) ? lastClause(x) : x)).filter(Boolean).join(" ");
+    if (rest) set(i.path, rest, "sentence tying a pickup to levelling up dropped");
   }
   // One event, one toast (#120): the rule's toast gives way to the stage's own, which sits with the step it reports.
   const doubled = new Set(doubleToasts(spec).map((d) => d.path));

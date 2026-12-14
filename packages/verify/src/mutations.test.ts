@@ -863,6 +863,18 @@ const cases: Case[] = [
     want: [{ code: "text.unknown_place", path: "regions[0].intro" }],
   },
 
+  {
+    name: "a currency nothing spends whose text promises a level-up (round B, Straw Sentinel)", fixture: L,
+    mutate: (s) => {
+      for (const n of s.npcs) n.shop = [];
+      s.items.find((i) => i.id === "glim")!.desc = "Collect them to fill your level bar and pick an upgrade.";
+    },
+    want: [
+      { code: "item.no_use", path: /^items\[\d+\]$/ },
+      { code: "text.xp_promise", path: /^items\[\d+\]\.desc$/ },
+    ],
+  },
+
   /* ----------------------------------------------------------------- waves */
   {
     name: "wave game: survive past the waves, defend a switch, a wave 1 of shooters", fixture: L,
