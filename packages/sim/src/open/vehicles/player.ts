@@ -264,7 +264,7 @@ function drivePlayer(g: Game, v: Entity): void {
   const locked = p.stunT > 0;
   const mx = locked ? 0 : inp.moveX;
   const my = locked ? 0 : inp.moveY;
-  steer(g, v, { x: mx, y: my, mag: Math.min(1, Math.sqrt(mx * mx + my * my)), brake: g.held(Button.Dash) }, wrecking(v) ? 0.6 : 1);
+  steer(g, v, { x: mx, y: my, mag: Math.min(1, Math.sqrt(mx * mx + my * my)), brake: g.held(Button.Dash), roll: true }, wrecking(v) ? 0.6 : 1);
   const impact = integrate(g, v);
   if (impact > 0) onImpact(g, v, null, impact);
   if (g.pressed(Button.Jump)) {

@@ -5,7 +5,7 @@
 export { VEHICLE_KINDS_IMPL, kindImpl, type VehicleKindImpl } from "./kinds";
 export { vehicleStats, vehicleDef, type VehStats } from "./stats";
 export { makeVehicle, isVehicle, statsOf, forwardSpeed, speedOf, wrecking, type VehicleOptions } from "./entity";
-export { steer, integrate, moveVehicle, boxBlocked, turnRateAt, NO_DRIVE, type DriveInput } from "./drive";
+export { steer, integrate, moveVehicle, boxBlocked, turnRateAt, thrustAt, NO_DRIVE, type DriveInput } from "./drive";
 export { spawnVehicle, giveVehicle, spawnAt, placePoint, kerbSpot, freeBox, type SpawnVehicleOptions } from "./api";
 export { park, joinTraffic, pursue, driveTo, flee, arrived, orders, obstacleAhead, resetToRoad, type Orders } from "./ai";
 export { damageVehicle, wreck, removeVehicle } from "./collide";

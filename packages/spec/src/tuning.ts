@@ -337,6 +337,47 @@ export const VEHICLE = {
   stuckReset: 5,
   /** Pursuers keep this far behind the player unless ramming. */
   pursueGap: 5,
+  /* ---- Handling feel (stream C driving; asserted in packages/sim/src/parity/driving.test.ts). ---- */
+  /**
+   * Front-loaded thrust: forward acceleration is `acc * thrustPeak * max(thrustFloor, 1 - share^thrustExp)`
+   * with share = speed / top, so half the top speed comes early and the last tenth takes a while; each kind
+   * still reaches about nine tenths of its top speed in its `accel` seconds.
+   */
+  thrustPeak: 1.6,
+  thrustExp: 2,
+  thrustFloor: 0.2,
+  /**
+   * Rolling with the stick let go (the player's vehicle): engine braking and drag of `acc * coast * rollDrag *
+   * (rollFloor + (1 - rollFloor) * share)`, strong at speed and gentle near a stop, so a car rolls on for
+   * seconds. Easing the stick off while still pushing it (and every AI driver) keeps the full `coast`.
+   */
+  rollDrag: 0.9,
+  rollFloor: 0.3,
+  /**
+   * Yaw rate falls above `turnPeakShare` of top speed to `turnAtTop` of the peak at `turnFallEnd` of top
+   * speed and beyond; the handbrake skips that fall-off (and turns `handbrakeYaw` times faster).
+   */
+  turnPeakShare: 0.25,
+  turnFallEnd: 1,
+  turnAtTop: 0.55,
+  handbrakeYaw: 1.3,
+  /**
+   * Glancing wall hits: under `glanceAngle` degrees between the velocity and the wall the heading swings
+   * `glanceAlign` of the way along the wall each tick of contact and the speed along the wall loses only
+   * `glanceFriction` times the speed into it (scraping); only the speed into the wall counts toward crash
+   * damage. Steeper hits stop and bounce as before.
+   */
+  glanceAngle: 40,
+  glanceAlign: 0.5,
+  glanceFriction: 0.2,
+  /**
+   * Off-centre vehicle hits spin the struck vehicle: angular impulse = contact lever (along its drawn length and
+   * width) times the impulse over its moment of inertia, times `spinGain`, capped at `spinMax` rad/s, decaying
+   * by `spinDamp` of itself per second (total turn about the start rate / spinDamp).
+   */
+  spinGain: 1.2,
+  spinMax: 12,
+  spinDamp: 6,
 } as const;
 
 /** Ambient life (S2). Indexed 0..5 by a district's traffic or peds tier. */
