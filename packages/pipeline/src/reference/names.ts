@@ -12,6 +12,7 @@
  * somewhat alike does harm, avoiding its hero's name does none. Scoring is the offline score
  * (axes and keywords, no embedding call) so the list is ready before the brief is written.
  */
+import { errorName } from "./check";
 import { referenceMode } from "./mode";
 import type { PipelineHost, ReferenceCard } from "@gen/spec";
 import { queryOf } from "./query";
@@ -149,7 +150,7 @@ export async function loadTakenNames(input: {
     if (names.length) log(`[names] ${names.length} names taken by close published games`);
     return names;
   } catch (err) {
-    log(`[names] could not load cards: ${String((err as Error)?.message ?? err).slice(0, 160)}`);
+    log(`[names] could not load cards: ${errorName(err)}`);
     return [];
   } finally {
     if (timer) clearTimeout(timer);

@@ -258,6 +258,18 @@ Cards: `relaxed_games_still_have_texture`, `town_with_a_heartbeat`, `errand_with
 Low pressure with constant small goals, and neighbours whose conversations make the place feel inhabited. It informs relaxed texture and town cards.
 Cards: `relaxed_games_still_have_texture`, `town_with_a_heartbeat`
 
+### Phoenix Wright: Ace Attorney
+Testimony is a statement the player can hold an item against: present the right evidence at the right line and the witness breaks. The satisfaction is the player connecting two things they already hold, and the game only confirms it. Its lesson for us is that a clue should change what a person says.
+Cards: `show_the_clue`
+
+### Return of the Obra Dinn
+Every deduction is the player's own: the game supplies scenes and clues, and checks a guess only when enough of it is right. Its lesson is that the final decision should be the player's, made from what they found, with wrong answers that cost something.
+Cards: `show_the_clue`
+
+### L.A. Noire
+Interviews turn on catching a lie with evidence the player found at the scene, and a confrontation without proof goes badly. It shows how questioning becomes play when the suspect's answer depends on what the player brings.
+Cards: `show_the_clue`
+
 ## Stealth and puzzle
 
 ### Mark of the Ninja

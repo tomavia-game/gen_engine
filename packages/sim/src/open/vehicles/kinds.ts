@@ -3,7 +3,8 @@
  * follows, and the switches of its handling model. The numbers (speed, size, mass,
  * slide, turn, pivot, coast) are in VEHICLE.kind in tuning.ts.
  */
-import { Tile } from "@gen/spec";
+import { Tile, type Area } from "@gen/spec";
+import { skyAt } from "../../world/sky";
 
 export interface VehicleKindImpl {
   /** True when the vehicle may not occupy a tile of this kind. */
@@ -20,6 +21,12 @@ export interface VehicleKindImpl {
   throws: boolean;
   /** Ambient traffic may use it. */
   traffic: boolean;
+  /**
+   * Water only, so open sky (an airy islands channel, Water for collision, world/sky.ts) holds it up
+   * no better than a wall: boats. Checked by the collider with the tile's position (blocks() sees
+   * only the tile kind).
+   */
+  floats?: boolean;
 }
 
 const solidish = (t: number) => t === Tile.Solid || t === Tile.Breakable;
@@ -40,13 +47,18 @@ export const VEHICLE_KINDS_IMPL: Record<string, VehicleKindImpl> = {
   },
   cart: { blocks: wheels, roads: ["street", "avenue", "path"], rams: true, reverses: true, handbrake: true, throws: false, traffic: true },
   /** Water only. */
-  boat: { blocks: (t) => t !== Tile.Water, roads: ["water"], rams: true, reverses: true, handbrake: true, throws: false, traffic: true },
+  boat: { blocks: (t) => t !== Tile.Water, roads: ["water"], rams: true, reverses: true, handbrake: true, throws: false, traffic: true, floats: true },
   /** Land and water alike; walls, fences and hazards still stop it. */
   hover: {
     blocks: (t) => solidish(t) || t === Tile.Low || t === Tile.Hazard,
     roads: ["street", "avenue", "path", "water"], rams: true, reverses: true, handbrake: true, throws: false, traffic: false,
   },
 };
+
+/** May a vehicle of this kind occupy tile (tx, ty) of area `a`, whose tile kind is `t`? */
+export function kindBlocksAt(impl: VehicleKindImpl, t: number, a: Area, tx: number, ty: number): boolean {
+  return impl.blocks(t) || (!!impl.floats && skyAt(a, tx, ty));
+}
 
 export function kindImpl(kind: string): VehicleKindImpl {
   return VEHICLE_KINDS_IMPL[kind] ?? VEHICLE_KINDS_IMPL.car!;

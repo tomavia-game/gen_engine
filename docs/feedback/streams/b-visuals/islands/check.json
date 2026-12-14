@@ -1,0 +1,22 @@
+{
+ "game": "sky_probe",
+ "rule": "channel mean colour vs the water render's, and the bridge deck vs the channel, each over max(6, 3 x noise floor)",
+ "shots": [],
+ "check": {
+  "samples": {
+   "sky": 16,
+   "deck": 11
+  },
+  "skyMean": "152,154,140",
+  "waterMean": "79,100,103",
+  "deckMean": "36,34,37",
+  "deckMeanWater": "38,36,37",
+  "noise": 17.53,
+  "bar": 52.59,
+  "channelVsWater": 97.82,
+  "deckVsChannel": 196.27,
+  "waterBlueExcess": 13.6,
+  "skyBlueExcess": -12.3,
+  "pass": true
+ }
+}

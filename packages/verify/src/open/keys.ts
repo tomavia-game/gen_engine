@@ -3,7 +3,7 @@
  * Key, which "Top of the Smokestack" hands out near the end, also lay in a strongbox of the Tar
  * Yards Depot, open two missions earlier).
  *
- * `storyKeys` lists each item a gate asks for (a key or items gate on a connection or an object)
+ * `earlyKeys` lists each item a key gate asks for (on a connection or an object; an items gate counts and has several sources)
  * that a story mission hands out (give_item or spawn_item in its stages or rewards). An object
  * holding that item is an early source unless it is shut until that mission (or a later one)
  * is done; so is a shop that sells it or an enemy that drops it.
@@ -36,7 +36,8 @@ export interface EarlyKey {
 
 export function earlyKeys(spec: GameSpec): EarlyKey[] {
   const gated = new Set<string>();
-  const add = (g: { kind: string; ref?: string } | undefined) => { if (g && (g.kind === "key" || g.kind === "items") && g.ref) gated.add(g.ref); };
+  // Keys only: an `items` gate asks for a count and is meant to have several sources (code review of Milestone 2, M3).
+  const add = (g: { kind: string; ref?: string } | undefined) => { if (g && g.kind === "key" && g.ref) gated.add(g.ref); };
   for (const r of spec.regions) for (const c of r.connections) add(c.gate);
   for (const ob of spec.objects) add(ob.gate);
   const out: EarlyKey[] = [];
@@ -44,10 +45,15 @@ export function earlyKeys(spec: GameSpec): EarlyKey[] {
     const giver = spec.quests.find((q) => story(q) && hands(q).some((a) => a.ref === item));
     if (!giver) continue;
     const later = fromMission(spec, giver.id);
+    // A holder inside a district this key opens the way into is found after the key was used, not before.
+    const behind = new Set(spec.regions.flatMap((r) => r.connections.filter((c) => c.gate?.kind === "key" && c.gate.ref === item).map((c) => c.to)));
     const objects: number[] = [];
     spec.objects.forEach((ob, i) => {
-      if (ob.item !== item) return;
-      if (ob.gate?.kind === "quest" && later.has(ob.gate.ref)) return;
+      if (ob.item !== item || behind.has(ob.region)) return;
+      // An object that is shut at all is not an open early source: a quest gate on that mission or a later one is
+      // the settled form, and a holder behind a flag, a key or a tool has its own lock to answer for (compile's
+      // settleKeySources leaves those alone, so reporting them would be an error nothing repairs).
+      if (ob.gate && !(ob.gate.kind === "quest" && !later.has(ob.gate.ref))) return;
       objects.push(i);
     });
     const shops = spec.npcs.filter((n) => n.shop.some((s) => s.item === item)).map((n) => n.id);

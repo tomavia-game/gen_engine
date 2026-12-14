@@ -12,6 +12,8 @@
  *
  *   bundle=<path under dev/, e.g. dist/open3d/open_saltmarrow.json>   veh=<vehicle id>
  *   camera=overhead|chase|first   quality=low|high   hour=<0..24>   dist=<tiles in front>
+ *   inside=1   the vehicle stands where the player is and is the player's own (`open.vehicle`), facing
+ *              the camera's way: first person sits inside it (the renderer hides the own vehicle)
  * The page exposes window.__wreck = { stage(name), run(frames), perf(frames), info() }, and for the
  * open3d rest (feedback.ts): vflags(bits) on the vehicle (Flag.Owned), pflags(bits) on the player
  * (statuses, Flag.Sneaking), drive(frames) moves the vehicle along its heading with a skid event
@@ -21,6 +23,9 @@
 import { Flag, NO_INPUT, type BuiltWorld, type EntityView, type GameSpec, type ResolvedAssets, type SimEvent, type SimState } from "@gen/spec";
 import { Renderer3D } from "../src/render3d";
 import { resolveBuildWorld, resolveCreateSim } from "../src/player/deps";
+import { CHAR_BUDGET_MS, charCanvas, type CharStats } from "../src/assets/derive";
+
+type THREE_Mesh = { material: { visible: boolean }; geometry: { getAttribute(n: string): unknown } };
 
 type Stage = "intact" | "dented" | "smoking" | "burning" | "blast" | "wreck";
 
@@ -50,6 +55,8 @@ declare global {
       snap?(width: number): string;
       freeze?(on: boolean): void;
       pair?(box: { x: number; y: number; w: number; h: number }): { w: number; h: number; with: string; without: string };
+      bake?(): Record<string, unknown>;
+      fireCover?(n: number, gap: number, thr: number): { flat: number[][]; mirrored: number[][]; flames: number; mirroredFlames: number };
     };
   }
 }
@@ -91,8 +98,9 @@ async function main(): Promise<void> {
     for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) if (sim.solidAt(x + i * 1.1, y + j * 1.1)) return false;
     return true;
   };
+  const inside = q.get("inside") === "1";
   let at = { x: pe.x + d0, y: pe.y };
-  search: for (const rad of [d0, d0 + 1, d0 + 2, d0 + 3.5, d0 + 5]) {
+  if (!inside) search: for (const rad of [d0, d0 + 1, d0 + 2, d0 + 3.5, d0 + 5]) {
     for (let k = 0; k < 16; k++) {
       const a = (k * Math.PI) / 8;
       const c = { x: pe.x + Math.cos(a) * rad, y: pe.y + Math.sin(a) * rad };
@@ -104,7 +112,8 @@ async function main(): Promise<void> {
   }
   // Turn the camera so the vehicle is ahead (chase, first person) or to the right of the player (overhead).
   const dx = at.x - pe.x, dy = at.y - pe.y;
-  const want = over ? Math.atan2(dy, dx) : Math.atan2(dx, -dy);
+  const want = inside ? r.open!.cam.yaw : over ? Math.atan2(dy, dx) : Math.atan2(dx, -dy);
+  if (inside) at = { x: pe.x, y: pe.y };
   r.turnCameraBy(Math.atan2(Math.sin(want - r.open!.cam.yaw), Math.cos(want - r.open!.cam.yaw)));
   for (let i = 0; i < 20; i++) {
     sim.step(NO_INPUT);
@@ -112,7 +121,7 @@ async function main(): Promise<void> {
   }
   const yaw = r.open!.cam.yaw;
   const fwd = { x: Math.sin(yaw), y: -Math.cos(yaw) };
-  let heading = Math.atan2(fwd.y, fwd.x) + Math.PI / 2 + num("turn", 0.5);
+  let heading = inside ? Math.atan2(fwd.y, fwd.x) : Math.atan2(fwd.y, fwd.x) + Math.PI / 2 + num("turn", 0.5);
   let hidden = false;
   const old = q.get("old") === "1";
 
@@ -125,7 +134,7 @@ async function main(): Promise<void> {
     if ((stage === "blast" && old) || !def || hidden) return null;
     const dead = stage === "blast" || stage === "wreck";
     const hp = stage === "intact" ? 100 : stage === "dented" ? 50 : stage === "smoking" ? 20 : 0;
-    const flags = (stage === "burning" ? Flag.Wrecking : dead ? Flag.Wrecked : 0) | vflags;
+    const flags = (stage === "burning" ? Flag.Wrecking : dead ? Flag.Wrecked : 0) | vflags | (inside && !dead ? Flag.Driving : 0);
     return {
       id: FAKE, kind: "vehicle", ref: def.id, x: at.x, y: at.y, z: 0, vx: 0, vy: 0, w: 2, h: 1, facing: 1, dir: heading,
       anim: dead ? "dead" : "idle", animT: 0, hp, maxHp, flags, hurtT: -1, scale: 1, telegraphs: [], variant: "", light: 0,
@@ -143,6 +152,8 @@ async function main(): Promise<void> {
       s = { ...s, open: { ...s.open, edits: { rev: ed.rev + 1000 + placed.length, cells: [...ed.cells, ...placed] } } };
     }
     const f = fake();
+    if (inside && f && s.open && f.flags & Flag.Driving)
+      s = { ...s, open: { ...s.open, vehicle: { entity: FAKE, ref: def.id, name: def.id, kind: def.kind, hp: f.hp, maxHp, speed: 0, maxSpeed: 10, owned: true, weapon: "" } } };
     return f ? { ...s, tick: s.tick + extra, entities: [...s.entities, f] } : { ...s, tick: s.tick + extra };
   };
   const frame = () => {
@@ -287,6 +298,63 @@ async function main(): Promise<void> {
       return { w: box.w, h: box.h, with: b64(a), without: b64(b) };
     },
     debug: () => veh.debug(FAKE),
+    // Review 5 f8: the charred bake's cost. `syncMs`: the whole sheet baked at once, as it was done on
+    // the frame a vehicle first burnt (median of three); `stats`: the bake as the renderer now does it,
+    // queued at smoking and spread over frames (the longest slice one frame paid, its total, frames).
+    bake() {
+      const c = (veh as unknown as { cars: Map<number, { frames: { tex: { image: CanvasImageSource & { width: number; height: number } } }[] | null }> }).cars.get(FAKE);
+      const img = c?.frames?.[0]?.tex.image;
+      const stats = (r as unknown as { tex: { charStats: CharStats } }).tex.charStats;
+      if (!img) return { sheet: null, stats: { ...stats }, budgetMs: CHAR_BUDGET_MS };
+      const ts: number[] = [];
+      for (let i = 0; i < 3; i++) {
+        const t0 = performance.now();
+        charCanvas(img, { seed: 1 });
+        ts.push(performance.now() - t0);
+      }
+      ts.sort((a, b) => a - b);
+      return { sheet: `${img.width}x${img.height}`, syncMs: +ts[1]!.toFixed(2), stats: { ...stats, maxPumpMs: +stats.maxPumpMs.toFixed(2), lastBakeMs: +stats.lastBakeMs.toFixed(2) }, budgetMs: CHAR_BUDGET_MS };
+    },
+    // The painted flames' coverage (scripts/state-flow.mjs "painted fire mirror"): at n instants, `gap`
+    // frames apart, the same instant (dt 0) drawn with the fire flipbook layer and without it, once with
+    // every flame unmirrored and once with the normal mirroring; the pixels the layer changed by more
+    // than `thr` (sum of RGB) on the whole canvas, and the light it added (sum of RGB differences / 255:
+    // flames are bright-blended and overlap, so a lost flame shows in the light more than in the pixel
+    // count). Each instant gives [pixels, light]. A mirrored flame must add what an unmirrored one does.
+    fireCover(n: number, gap: number, thr: number) {
+      const fa = (r.open as unknown as { fxArt: { mirror: boolean; fire: { mesh: THREE_Mesh; count: number } } }).fxArt;
+      const mat = fa.fire.mesh.material;
+      const all = { x: 0, y: 0, w: canvas.width, h: canvas.height };
+      const cover = (): number[] => {
+        r.frame(state(), [], 1, 0);
+        const a = copy(all);
+        mat.visible = false;
+        r.frame(state(), [], 1, 0);
+        const b = copy(all);
+        mat.visible = true;
+        let c = 0, e = 0;
+        for (let i = 0; i < a.length; i += 4) {
+          const d = Math.abs(a[i]! - b[i]!) + Math.abs(a[i + 1]! - b[i + 1]!) + Math.abs(a[i + 2]! - b[i + 2]!);
+          if (d > thr) c++;
+          e += d;
+        }
+        return [c, Math.round(e / 255)];
+      };
+      const flat: number[][] = [], mirrored: number[][] = [];
+      let flames = 0, mirroredFlames = 0;
+      for (let k = 0; k < n; k++) {
+        for (let i = 0; i < gap; i++) frame();
+        fa.mirror = false;
+        flat.push(cover());
+        fa.mirror = true;
+        mirrored.push(cover());
+        flames = fa.fire.count;
+        const w = (fa.fire.mesh.geometry.getAttribute("aPos") as unknown as { getW(i: number): number });
+        mirroredFlames = 0;
+        for (let i = 0; i < flames; i++) if (w.getW(i) < 0) mirroredFlames++;
+      }
+      return { flat, mirrored, flames, mirroredFlames };
+    },
     yaw: () => r.open!.cam.yaw,
     // One frame, then the whole canvas as a WebP data URL `width` pixels wide (quality 0.7).
     snap(width: number) {

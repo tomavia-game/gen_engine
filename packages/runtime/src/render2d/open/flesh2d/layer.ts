@@ -14,6 +14,7 @@ import type { SimEvent, SimState } from "@gen/spec";
 import { T, type SceneCtx } from "../../context";
 import { wrapBubble } from "../../../render3d/open/flesh/lifeText";
 import { COL, fleshEvent, type FleshFx } from "./events";
+import { skyTest } from "../../../assets/skyFloor";
 import { MAX_CONES, cropLook, emptyPlan, fanPoints, planFlesh, type BadgeKind } from "./plan";
 
 const GROUND_Z = -1e7 + 2;
@@ -86,8 +87,11 @@ export class FleshLayer {
   private bobberAt: { x: number; y: number } | null = null;
   private readonly pts: number[] = [];
   private t = 0;
+  /** Open sky between islands: no fishing line or splash over it. */
+  private readonly sky: ((x: number, y: number) => boolean) | null;
 
   constructor(private readonly ctx: SceneCtx, private readonly layer: Container, overlay: Container) {
+    this.sky = skyTest(ctx.area);
     this.ground.zIndex = GROUND_Z;
     this.ground.sortableChildren = false;
     layer.addChild(this.ground);
@@ -109,13 +113,13 @@ export class FleshLayer {
   frame(state: SimState, events: readonly SimEvent[], dt: number, fx: FleshFx | null): void {
     this.t += dt;
     if (fx) {
-      const w = { state, spec: this.ctx.spec, water: this.ctx.look.water, bobber: this.bobberAt };
+      const w = { state, spec: this.ctx.spec, water: this.ctx.look.water, bobber: this.bobberAt, sky: this.sky };
       for (const ev of events) {
         fleshEvent(fx, ev, w);
         if (ev.t === "block") this.onBlock(ev);
       }
     }
-    planFlesh(state, this.plan);
+    planFlesh(state, this.plan, this.sky);
     this.drawBubbles(dt);
     this.drawBadges();
     this.drawCones();

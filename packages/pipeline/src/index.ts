@@ -29,9 +29,12 @@ import { buildReferenceCard } from "./reference/card";
 import { withEmbedding } from "./reference/embed";
 
 /** The reference card of a stored bundle (a game published before cards existed): axes and keywords inferred from the spec. */
-export async function buildReference(bundle: GameBundle, env: Record<string, string | undefined>): Promise<ReferenceCard> {
-  return withEmbedding(buildReferenceCard({ bundle }), env);
+export async function buildReference(bundle: GameBundle, env: Record<string, string | undefined>, previous?: ReferenceCard): Promise<ReferenceCard> {
+  const card = buildReferenceCard({ bundle, ...(previous ? { previous } : {}) });
+  // A kept `what` keeps its embedding: no call is made for it.
+  return card.what.embedding ? card : withEmbedding(card, env);
 }
 export { buildReferenceCard, referenceCheck, buildPack, queryOf, similarity, closest, REFERENCE_TUNING } from "./reference/index";
 export { rebalanceBundle, reverify, RebalanceError, BIAS_PREFIX, type ReverifyResult, sameBalance, sameHuman, type RebalanceOptions, type RebalanceResult, type RebalanceCode } from "./rebalance";
 export { verifyKeeping } from "./keep";
+export { mendDecidingChoices } from "./compile/deciding";

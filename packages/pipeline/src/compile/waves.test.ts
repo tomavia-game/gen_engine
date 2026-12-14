@@ -103,6 +103,18 @@ describe("survive stages add up to the waves (#108)", () => {
     // 4 waves at the bench: 2 then 2, never 5 that the bench cannot run.
     expect(q.stages.map((s) => s.objective.n)).toEqual([2, 2]);
   });
+  it("a stage played in the castle never asks for more than the castle's waves (village 9, castle 2)", () => {
+    const village = { ...region(9), id: "village", name: "Village" };
+    const castle = { ...region(2), id: "castle", name: "Castle" };
+    const q = quest([9]);
+    q.stages[0]!.text = "Survive 9 waves in the Castle";
+    const fixes: string[] = [];
+    fitSurviveStages([village, castle], [q], (m) => fixes.push(m));
+    // The castle runs 2 waves; the sim meets the stage once every reached wave has run, so 2 is what it asks.
+    expect(q.stages[0]!.objective.n).toBe(2);
+    expect(fixes.some((f) => /castle has 2 left/.test(f))).toBe(true);
+  });
+
   it("a last stage with no region named counts in the first wave region no earlier stage used", () => {
     const bench = { ...region(4), id: "seedling_bench", name: "Seedling Bench" };
     const cellar = { ...region(3), id: "root_cellar", name: "Root Cellar" };

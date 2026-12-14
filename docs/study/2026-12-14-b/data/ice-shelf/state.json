@@ -1,0 +1,167 @@
+{
+  "slug": "ice-shelf",
+  "site": "https://gen-engine-ten.vercel.app",
+  "via": "web",
+  "model": "default",
+  "startedAt": 1797253414591,
+  "modelOffered": true,
+  "modelSent": "default",
+  "intakeStatus": 201,
+  "jobId": "ddw7mumvp6f99e34",
+  "intakeMs": 4939,
+  "notice": null,
+  "difficultyOffered": true,
+  "matureAsked": false,
+  "controls": {
+    "asked": {
+      "preset": "wasd"
+    },
+    "steps": [
+      {
+        "did": "keyboard layout wasd",
+        "status": ""
+      }
+    ],
+    "kind": "open",
+    "summary": "The usual controls",
+    "status": "",
+    "issues": null
+  },
+  "answersNotOffered": [
+    "no question \"structure\""
+  ],
+  "answers": {
+    "camera": "first",
+    "length": "standard",
+    "difficulty": "standard",
+    "tone": "intense",
+    "genre": "survival_sandbox",
+    "size": "M",
+    "combat": "mixed",
+    "narrative": "some",
+    "features": "secrets,hunger,animals,fishing"
+  },
+  "buildStartedAt": 1797253426890,
+  "startBody": {
+    "answers": {
+      "genre": "survival_sandbox",
+      "camera": "first",
+      "size": "M",
+      "combat": "mixed",
+      "length": "standard",
+      "difficulty": "standard",
+      "narrative": "some",
+      "tone": "intense",
+      "features": "secrets,hunger,animals,fishing"
+    },
+    "review": true
+  },
+  "controlsSent": null,
+  "changesSent": 1,
+  "changesShown": "What we changed to make it playable\n\nThe game differs from what you asked for in these ways:\n\n\"Crack the Ice Wall\" was made simpler to be playable: Gather 4 Scrap Metal from Wreck Scrap; Make the Salvage Pick at the Workbench; Reach the Ice Wall Gate in Crevasse Hills; Defeat 3 Tusk Chargers at the Ice Wall Gate.\n\"Into Coil Cave\" was made simpler to be playable: Talk to Gus at the Ice Wall Gate; Defeat 2 Snow Lurkers on the path to Coil Cave; Reach Coil Cave in Crevasse Hills; Talk to Mika in Coil Cave; Defeat 2 Ice Stalkers in Coil Cave.\n\"Forge a New Coil\" was made simpler to be playable: Escort Mika to Camp Clearing; Mine 6 Copper Ore in Crevasse Hills; Mine 4 Iron Ore in Crevasse Hills; Make the Mast Coil at the Scrap Furnace; Talk to Mika at Camp Clearing.\nThe way to \"Mast Ridge\" no longer needs the Mast Coil: it was opened to make the game playable.\nThe way to \"Storm Peak\" no longer waits for a switch or a choice: it was opened to make the game playable.",
+  "play": {
+    "playNowShown": true,
+    "titleShown": true,
+    "titleMs": 2925,
+    "creator": {
+      "reviseButton": true,
+      "controlsSave": true,
+      "inGallery": true,
+      "galleryNote": true,
+      "contentNotice": false,
+      "privateTag": false
+    },
+    "reviseLabel": "Edit game, 3 of 3 edits left",
+    "published": true,
+    "version": 1
+  },
+  "published": true,
+  "version": 1,
+  "finishedAt": 1797253791956,
+  "shots": {
+    "asked": 1,
+    "uploaded": 1,
+    "status": [
+      200
+    ],
+    "askedAt": 1797253729642,
+    "started": {
+      "status": 200,
+      "afterAskMs": 712
+    }
+  },
+  "status": "done",
+  "gameId": "aga5muf6ksydf9gb",
+  "cost": {
+    "usd": 1.423,
+    "tokensIn": 688962,
+    "tokensOut": 69771,
+    "images": 2
+  },
+  "changes": [
+    "\"Crack the Ice Wall\" was made simpler to be playable: Gather 4 Scrap Metal from Wreck Scrap; Make the Salvage Pick at the Workbench; Reach the Ice Wall Gate in Crevasse Hills; Defeat 3 Tusk Chargers at the Ice Wall Gate.",
+    "\"Into Coil Cave\" was made simpler to be playable: Talk to Gus at the Ice Wall Gate; Defeat 2 Snow Lurkers on the path to Coil Cave; Reach Coil Cave in Crevasse Hills; Talk to Mika in Coil Cave; Defeat 2 Ice Stalkers in Coil Cave.",
+    "\"Forge a New Coil\" was made simpler to be playable: Escort Mika to Camp Clearing; Mine 6 Copper Ore in Crevasse Hills; Mine 4 Iron Ore in Crevasse Hills; Make the Mast Coil at the Scrap Furnace; Talk to Mika at Camp Clearing.",
+    "The way to \"Mast Ridge\" no longer needs the Mast Coil: it was opened to make the game playable.",
+    "The way to \"Storm Peak\" no longer waits for a switch or a choice: it was opened to make the game playable."
+  ],
+  "stages": [
+    {
+      "id": "intake",
+      "label": "Reading your idea",
+      "status": "done",
+      "ms": 4252
+    },
+    {
+      "id": "brief",
+      "label": "Designing the game",
+      "status": "done",
+      "note": "Building the plan you approved",
+      "ms": 38
+    },
+    {
+      "id": "skeleton",
+      "label": "Planning the world",
+      "status": "done",
+      "note": "Building the world",
+      "ms": 28948
+    },
+    {
+      "id": "fill",
+      "label": "Writing, casting and painting",
+      "status": "done",
+      "note": "Checking the game's text",
+      "ms": 53907
+    },
+    {
+      "id": "assets",
+      "label": "Choosing the art",
+      "status": "done",
+      "note": "Finding art",
+      "ms": 128544
+    },
+    {
+      "id": "verify",
+      "label": "Playtesting",
+      "status": "done",
+      "note": "Playing the game",
+      "ms": 64558
+    },
+    {
+      "id": "repair",
+      "label": "Fixing what the playtest found",
+      "status": "done",
+      "note": "Playtested",
+      "ms": 63992
+    },
+    {
+      "id": "publish",
+      "label": "Packaging",
+      "status": "done",
+      "note": "Ready",
+      "ms": 41226
+    }
+  ],
+  "jobModel": "default",
+  "buildMs": 365066
+}

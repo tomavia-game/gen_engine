@@ -5,7 +5,7 @@
  * Only true lines: each one is written from a count of what this run actually used.
  * Undefined when there was no pack (nothing was close enough, so nothing was used).
  */
-import type { ReferencePack, ReuseNote } from "@gen/spec";
+import { libraryUnreadReuse, type ReferencePack, type ReuseNote } from "@gen/spec";
 
 export interface ReuseCounts {
   /** Characters and objects drawn with library art a close game had proven. */
@@ -21,6 +21,11 @@ export interface ReuseCounts {
 }
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+/** The note of a job whose library could not be read: one true line, no counts (ReuseNote.library). */
+export function unreadNote(): ReuseNote {
+  return libraryUnreadReuse();
+}
 
 export function reuseNote(pack: ReferencePack | null | undefined, used: ReuseCounts): ReuseNote | undefined {
   if (!pack || !pack.sources.length) return undefined;

@@ -46,7 +46,7 @@ Parameters:
     Description: OpenAI image model for quick images.
   MaxImagesPerGame:
     Type: Number
-    Default: 6
+    Default: 8
     MinValue: 0
   MaxUsdPerGame:
     Type: Number
@@ -404,7 +404,11 @@ Resources:
                   - dynamodb:UpdateItem
                   - dynamodb:Query
                   - dynamodb:DeleteItem
-                Resource: !GetAtt Table.Arn
+                # The index too: the worker lists the published games when it loads the reference cards
+                # (packages/server/src/references.ts). Without it every live job ran without references.
+                Resource:
+                  - !GetAtt Table.Arn
+                  - !Sub "${Table.Arn}/index/gsi1"
               # Drafts and per-game assets; lib/* write is for adding generated assets to the library.
               - Sid: Objects
                 Effect: Allow

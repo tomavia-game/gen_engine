@@ -18,7 +18,7 @@ function plan(prev: unknown, next: unknown): { ok: boolean; out: Record<string, 
   }
 }
 
-const NOTHING = { delete: "", drafts: "", only: "", expect: "", republish: "", republishApply: "false" };
+const NOTHING = { delete: "", drafts: "", only: "", expect: "", republish: "", republishApply: "false", republishMark: "false" };
 
 describe("the ops request plan", () => {
   it("does nothing when the request did not change, whatever was left in it", () => {
@@ -53,6 +53,11 @@ describe("the ops request plan", () => {
   it("checks every published game on request, and never republishes them all", () => {
     expect(plan({}, { republish: "all" }).out).toMatchObject({ republish: "all", republishApply: "false" });
     expect(plan({}, { republish: "all", republishApply: true }).ok).toBe(false);
+  });
+
+  it("a check may be asked to record its verdicts, never together with apply", () => {
+    expect(plan({ republish: "all" }, { republish: "all", republishMark: true }).out).toMatchObject({ republish: "all", republishMark: "true", republishApply: "false" });
+    expect(plan({}, { republish: ["bbbbbbbb1"], republishApply: true, republishMark: true }).ok).toBe(false);
   });
 
   it("refuses a malformed request without printing anything to act on", () => {

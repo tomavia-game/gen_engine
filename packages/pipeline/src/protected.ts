@@ -10,7 +10,7 @@ import { hash } from "./util/text";
 /** Keys whose string values are player-facing or feed image prompts. Ids and refs are never touched. */
 const TEXT_KEYS = new Set([
   "title", "tagline", "synopsis", "tone", "name", "text", "desc", "intro", "defeat", "bark", "role", "personality",
-  "voice", "wants", "tags", "loop", "fantasy", "twist",
+  "voice", "wants", "tags", "loop", "fantasy", "twist", "goal",
 ]);
 
 const ON = ["br", "c", "d", "f", "g", "h", "k", "l", "m", "n", "p", "r", "s", "t", "th", "v", "w", "z", "st", "gr", "pl", "tr"];

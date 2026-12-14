@@ -1,0 +1,24 @@
+{
+  "order": 8,
+  "round_a": true,
+  "slug": "hotel-heron",
+  "kind": "Round A's prompt and answers again. edge of the engine: a detective mystery with no fighting, endings by choice",
+  "prompt": "A detective mystery with no fighting at all. I am an inspector snowed in at a seaside hotel where the owner's pearl necklace has vanished. Walk the hotel from above, question six guests, search their rooms for clues, catch people in lies by showing them what I found, and at the end accuse one of them in the dining room. The ending depends on whether I accuse the right guest.",
+  "answers": {
+    "view": "top",
+    "combat": "none",
+    "narrative": "rich",
+    "progression": "story",
+    "length": "standard",
+    "difficulty": "relaxed",
+    "tone": "mysterious"
+  },
+  "review": true,
+  "controls": {
+    "preset": "wasd"
+  },
+  "revisions": [
+    "Accusing the wrong guest must give a different, losing ending.",
+    "Rename the inspector to Inspector Odile Marsh."
+  ]
+}

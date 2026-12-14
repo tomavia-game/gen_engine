@@ -1,4 +1,4 @@
-import type { GameSpec, Lesson, OpenFamily, PipelineHost, ReferencePack, Reveal, StageId, StageStatus } from "@gen/spec";
+import type { GameSpec, Lesson, MatureTheme, OpenFamily, PipelineHost, ReferenceCheckSummary, ReferencePack, Reveal, StageId, StageStatus } from "@gen/spec";
 import type { Axes } from "../authoring/axes";
 import type { OpenSections } from "../authoring/open";
 import type { StoryOut } from "../authoring/story";
@@ -55,11 +55,15 @@ export interface Run {
    * enough; then no prompt byte, asset pick or output field changes.
    */
   references?: ReferencePack | null;
+  /** What the reference check did (unset for a host that keeps no library): goes to the notes and the build record. */
+  referenceCheck?: ReferenceCheckSummary;
   /**
    * Names published games close to this one already took (reference/names.ts, ruling 21), loaded
    * by prepareRun before the brief. Empty or absent: no stage request changes by a byte.
    */
   takenNames?: string[];
+  /** Mature themes the creator (18 or older) confirmed; absent otherwise. The text pass keeps confirmed strong language (#95). */
+  themes?: MatureTheme[];
   log: (line: string) => void;
   /** Wall-clock ms per stage, for the dev script and reports. */
   timings: Record<string, number>;

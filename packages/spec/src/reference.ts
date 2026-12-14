@@ -141,8 +141,20 @@ export interface ReferenceCard {
     family: string;
     /** Onboarding axis id to option id (genre, combat, structure, progression, narrative, tone, length, difficulty...). */
     axes: Record<string, string>;
-    /** Lowercase content words of the creator's request, proper nouns and protected names removed. */
+    /**
+     * Lowercase content words of the game's subject, proper nouns and protected names removed: of the
+     * creator's request when the card's builder had it, else of what the game says it is about (`subject`).
+     */
     keywords: string[];
+    /**
+     * Where `keywords` came from. "request": the creator's request (a card written by the job that made
+     * the game; also every card written before this field existed that is not look-derived). "text":
+     * the game's own fantasy line, tagline and synopsis, which the models wrote from the request (a card
+     * built from a bundle alone: the back-fill, a republish of a game with no request-derived card).
+     * "look": look tags, biomes and tone, for a game whose text gave too few words; such a card does not
+     * pass the subject gate.
+     */
+    subject?: "request" | "text" | "look";
     /** One line assembled by code from the axes and keywords; what the embedding is made from. */
     concept: string;
     /** Embedding of `concept`; absent when the call failed (similarity then uses keywords and axes). */
@@ -259,6 +271,81 @@ export interface ReuseNote {
   art: number;
   sprites: number;
   combinations: number;
+  /**
+   * Set when the library of published games could not be read for this job (a storage fault), so
+   * nothing was checked. A library that was only slow to answer is not told to the creator. Distinct from "nothing was close enough", which has no
+   * note at all. `lines` then says so in plain words and every count is 0.
+   */
+  library?: "unreadable";
+}
+
+/**
+ * What the reference check did for one job, for an operator: kept in the build record
+ * (BuildRecord.references), written as one note line (referenceCheckNote) and logged once by the
+ * host. Every job of a host that keeps a library has one, whatever the outcome of the check, so
+ * "read and nothing was close enough" can be told from "never read". Holds ids and numbers only.
+ */
+export interface ReferenceCheckSummary {
+  /** PIPELINE_REFERENCES as the run read it. */
+  mode: "off" | "art" | "all";
+  /**
+   * - "off": the switch is off, the library was not read.
+   * - "unread": the library could not be read (`why`); a fault, and the creator is told (ReuseNote.library).
+   * - "late": the library did not answer in the time the run waits for it. Not a failure of the library
+   *   (a cold start, cards being written for older games): on the record and in the log, never told to the creator.
+   * - "empty": read, and it holds no card.
+   * - "none_close": read and compared; no card reached the bar.
+   * - "used": a pack was built from `sources`.
+   */
+  state: "off" | "unread" | "late" | "empty" | "none_close" | "used";
+  /** For "unread": an error's class name. Never an error's message. */
+  why?: string;
+  /** Cards the host returned. */
+  cards: number;
+  /** Cards of the same kind and view that the mature rule admits: the ones scored. */
+  compared: number;
+  /** The best-scoring compared card, whether or not it reached the bar. */
+  closest?: { gameId: string; score: number };
+  /** The score a card must reach to be used (REFERENCE_TUNING.useAt). */
+  bar: number;
+  /** Whether the query was compared by embedding (false: axes and keywords only). */
+  embedded?: boolean;
+  /** The games a pack was built from, closest first. */
+  sources?: { gameId: string; score: number }[];
+  /** Set when the game is finished: what it actually took (ReuseNote's counts, and world slots). */
+  took?: { art: number; world: number; sprites: number; setups: number };
+}
+
+/** The summary as one line of the run's notes. Starts with "references:" in every state. */
+export function referenceCheckNote(s: ReferenceCheckSummary): string {
+  if (s.state === "unread") return libraryUnreadNote(s.why ?? "error");
+  if (s.state === "late") return `references: mode ${s.mode}; the library did not answer in time; the game was made without references`;
+  const head = `references: mode ${s.mode}`;
+  if (s.state === "off") return `${head}; the library was not read`;
+  const two = (n: number) => n.toFixed(2);
+  const read = `${head}; ${s.cards} ${s.cards === 1 ? "card" : "cards"} read, ${s.compared} compared`;
+  if (s.state === "empty") return `${read}; the library is empty`;
+  const near = s.closest ? `; closest ${s.closest.gameId} ${two(s.closest.score)} (bar ${two(s.bar)}${s.embedded === false ? ", no embedding" : ""})` : "";
+  if (s.state === "none_close") return `${read}${near}; nothing was close enough`;
+  const from = (s.sources ?? []).map((x) => `${x.gameId} ${two(x.score)}`).join(", ");
+  const took = s.took ? `; took art ${s.took.art}, world ${s.took.world}, sprites ${s.took.sprites}, set-ups ${s.took.setups}` : "";
+  return `${read}${near}; close enough: ${from}${took}`;
+}
+
+/** What the creator reads when the library could not be read. */
+export const LIBRARY_UNREAD_LINE = "The library of published games could not be read, so nothing from earlier games was used.";
+
+/** The reuse note of a job whose library could not be read: one true line, no counts. */
+export function libraryUnreadReuse(): ReuseNote {
+  return { lines: [LIBRARY_UNREAD_LINE], games: 0, art: 0, sprites: 0, combinations: 0, library: "unreadable" };
+}
+
+/**
+ * The line a run's notes (and so its report and build record) carry for an unread library.
+ * `why` is an error's class name, never an error's message.
+ */
+export function libraryUnreadNote(why: string): string {
+  return `references: the library of published games could not be read (${why}); the game was made without references`;
 }
 
 /** The fields of a card that are allowed to hold free text (for the no-story-text tests). `taken` is exempt as a whole (see the header). */

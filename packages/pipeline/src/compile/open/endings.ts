@@ -21,6 +21,7 @@
 import type { Dialogue, GameSpec, Npc, Quest } from "@gen/spec";
 import { finaleRegion, unreachableEndings } from "@gen/verify";
 import { clip, slug } from "../../util/text";
+import { stagesSplit } from "./stagedrop";
 
 type Shape = Pick<GameSpec, "quests" | "npcs" | "dialogues" | "rules" | "regions" | "objects" | "enemies" | "bosses"> & { open?: GameSpec["open"] };
 
@@ -81,6 +82,11 @@ export function settleEndingChoices(s: Shape, fix: (m: string) => void = () => {
       const home = homeMission(s, owner);
       if (!home) continue;
       const q = home.quest;
+      const lastTalk = q.stages.map((st, i) => (st.objective.type === "talk" && st.objective.ref === owner.id ? i : -1)).filter((i) => i >= 0).pop();
+      const finaleLast = home.finale ? q.stages.length - 1 : q.stages.length;
+      // A full mission with no talk to that person: no stage of the story is overwritten for the choice. The ending
+      // stays unreachable and the ladder drops it with a line the creator sees (dropUnreachableEndings).
+      if (!(lastTalk !== undefined && lastTalk < finaleLast) && q.stages.length >= MAX_STAGES) continue;
       // One flag every option sets: the mission's stage waits on it whichever the player picks.
       let decided = slug(`${node.id}_decided`, "choice_decided");
       for (let i = 2; flags.has(decided); i++) decided = `${slug(node.id, "choice")}_decided_${i}`;
@@ -91,16 +97,15 @@ export function settleEndingChoices(s: Shape, fix: (m: string) => void = () => {
         if (closed !== c.text) (say(`dialogue ${d.id}: the option "${c.text}" was cut inside its bracket; it reads "${closed}"`), (c.text = closed));
       }
       const stage = { text: clip(`Tell ${owner.name} your choice`, 80), objective: { type: "choice" as const, ref: decided, to: "", n: 1 }, then: [] };
-      const lastTalk = q.stages.map((st, i) => (st.objective.type === "talk" && st.objective.ref === owner.id ? i : -1)).filter((i) => i >= 0).pop();
-      const finaleLast = home.finale ? q.stages.length - 1 : q.stages.length;
       if (lastTalk !== undefined && lastTalk < finaleLast) {
         const st = q.stages[lastTalk]!;
         st.objective = stage.objective;
         st.text = stage.text;
-      } else if (q.stages.length < MAX_STAGES) {
-        q.stages.splice(finaleLast, 0, stage);
       } else {
-        q.stages[finaleLast - 1] = { ...q.stages[finaleLast - 1]!, objective: stage.objective, text: stage.text };
+        // A stage put in before stage `finaleLast`: rules on that stage and later ones move up by one (a rule on the
+        // stage before it still fires when that stage completes, which is when the choice stage begins).
+        if (finaleLast < q.stages.length) for (const m of stagesSplit(s.rules, q.id, finaleLast, 2)) say(m);
+        q.stages.splice(finaleLast, 0, stage);
       }
       // The person opens on the choice while the mission runs; nothing else leads into it.
       for (const n of d.nodes) if (n !== node && !n.choices.length && n.next === node.id) n.next = "end";
@@ -122,6 +127,7 @@ export function dropUnreachableEndings(s: GameSpec): string[] {
   if (!story?.endings.length) return [];
   const gone = new Set(unreachableEndings(s).map((r) => r.ending).filter((id) => story.endings.find((e) => e.id === id)?.if.length));
   if (!gone.size) return [];
+  const titles = new Map(story.endings.map((e) => [e.id, e.title || e.id]));
   story.endings = story.endings.filter((e) => !gone.has(e.id));
   const strip = (acts: { do: string; ref: string }[]) => {
     for (let i = acts.length - 1; i >= 0; i--) if (acts[i]!.do === "set_ending" && gone.has(acts[i]!.ref)) acts.splice(i, 1);
@@ -129,5 +135,6 @@ export function dropUnreachableEndings(s: GameSpec): string[] {
   for (const q of s.quests) (strip(q.rewards), q.stages.forEach((st) => (strip(st.then), strip(st.begin ?? []))));
   for (const d of s.dialogues) for (const n of d.nodes) (strip(n.do), n.choices.forEach((c) => strip(c.do)));
   for (const r of s.rules) strip(r.do);
-  return [...gone].map((id) => `ending ${id}: its choice was in a mission that was cut; dropped`);
+  // One plain line per ending for the creator's list of changes (the ladder carries it there).
+  return [...gone].map((id) => `The ending "${titles.get(id) ?? id}" was left out: the mission that put its choice to the player was cut to make the game playable.`);
 }

@@ -61,6 +61,9 @@ const SPECIES: Record<string, string[]> = {
   plant: ["plant", "tree", "treant", "sapling", "stump"],
 };
 
+/** The species this file knows (the generated-sprite judge describes images in them: visuals/judge.ts). Each key is one of its own words. */
+export const SPECIES_KINDS: readonly string[] = Object.keys(SPECIES);
+
 /** Words that make a character a person. */
 const PEOPLE = new Set([
   "person", "human", "girl", "boy", "man", "woman", "men", "women", "kid", "child", "teen", "teenager", "lady", "guy", "gentleman",

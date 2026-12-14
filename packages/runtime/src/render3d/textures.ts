@@ -11,7 +11,7 @@ import type { Texture as PixiTexture } from "pixi.js";
 import type { AnimName } from "@gen/spec";
 import type { AssetLibrary, Visual, VisualFrame } from "../assets/library";
 import { recolorCanvas } from "../assets/recolor";
-import { CharCache } from "../assets/derive";
+import { CharCache, type CharStats } from "../assets/derive";
 import { glowCanvas, makeCanvas, particleCanvas, type ParticleShape } from "../assets/procedural";
 
 /** A frame as three needs it: the texture plus its UV rect and pivot. */
@@ -43,6 +43,11 @@ export class TexBridge {
     return t;
   }, (t) => t.dispose());
   gen = 0;
+  /**
+   * Moves whenever this bridge disposes textures it handed out (an area change's sweep, destroy):
+   * a layer holding frames from before (a burnt body's) must drop them and ask again.
+   */
+  epoch = 0;
 
   constructor(private lib: AssetLibrary, private anisotropy: number) {}
 
@@ -129,16 +134,32 @@ export class TexBridge {
   }
 
   /**
-   * The same frames on a charred copy of their sheet, baked on first need and cached by asset and
-   * source texture (a hue-shifted look bakes its own); null when the image cannot be read.
-   * Frame rectangles and pivots are unchanged, so the hulk keeps the vehicle's exact size and heading.
+   * The same frames on a charred copy of their sheet, cached by asset and source texture (a
+   * hue-shifted look bakes its own); null when the image cannot be read, undefined while the bake
+   * waits for `pumpChars` (it is queued by this call). Frame rectangles and pivots are unchanged,
+   * so the hulk keeps the vehicle's exact size and heading.
    */
-  charred(frames: readonly Frame3[], assetId: string): Frame3[] | null {
+  charred(frames: readonly Frame3[], assetId: string): Frame3[] | null | undefined {
     const f0 = frames[0];
     const img = f0?.tex.image as (CanvasImageSource & { width: number; height: number }) | null | undefined;
     if (!f0 || !img || typeof img.width !== "number") return null;
-    const t = this.chars.get(`${assetId}#${f0.tex.id}`, img);
-    return t ? frames.map((f) => ({ ...f, tex: t })) : null;
+    const t = this.chars.want(`${assetId}#${f0.tex.id}`, img);
+    return t ? frames.map((f) => ({ ...f, tex: t })) : t;
+  }
+
+  /** Bake queued charred sheets for a few milliseconds (once a frame, off the draw of any vehicle). */
+  pumpChars(budgetMs?: number): number {
+    return this.chars.pump(budgetMs);
+  }
+
+  /** Moves when a charred bake finishes: a vehicle waiting on one looks again. */
+  get charVersion(): number {
+    return this.chars.version;
+  }
+
+  /** Bake timings (assets/derive.ts CharStats), for the harness. */
+  get charStats(): Readonly<CharStats> {
+    return this.chars.stats;
   }
 
   /** Whole-image texture of a slot for tiling surfaces, or null when not loaded. */
@@ -174,6 +195,7 @@ export class TexBridge {
     }
     // Charred bakes are cheap to redo; an area change lets them all go.
     this.chars.clear();
+    this.epoch++;
   }
 
   get count(): number {
@@ -201,6 +223,7 @@ export class TexBridge {
     this.bySource.clear();
     this.recolored.clear();
     this.canvases.clear();
+    this.epoch++;
   }
 }
 

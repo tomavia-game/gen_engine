@@ -31,14 +31,19 @@ describe("planVisuals", () => {
     const city = OPEN_FIXTURES.open_saltmarrow!;
     const c = planVisuals(city, resolved(city, stateArtManifest), stateArtManifest);
     const car = (city.vehicles ?? []).find((v) => v.kind === "car")!;
-    expect(c.items.find((i) => i.state === "vehicle.wreck" && i.subject === car.id)).toEqual({ state: "vehicle.wreck", subject: car.id, how: "matched", slot: "vehicle:_wreck_car" });
+    expect(c.items.find((i) => i.state === "vehicle.wreck" && i.subject === car.id)).toEqual({ state: "vehicle.wreck", subject: car.id, how: "matched", slot: "vehicle:_wreck_car", name: car.name });
     expect(c.items.find((i) => i.state === "world.explosion")).toMatchObject({ how: "matched", slot: "fx:explosion" });
-    // Smoke has art in this manifest but no renderer draws it: the stand-in draws the state, and the plan says so.
-    expect(c.items.find((i) => i.state === "vehicle.smoking" && i.subject === car.id)).toMatchObject({ how: "derived" });
-    // A bundle that carries an effect slot nobody draws (made before the rule) is not matched by it either.
+    // Both open-world renderers draw the painted smoke (DRAWN_FX.open): the smoking stage is matched by it.
+    expect(c.items.find((i) => i.state === "vehicle.smoking" && i.subject === car.id)).toMatchObject({ how: "matched", slot: "fx:smoke" });
+    // A bundle made before the smoke had a slot draws the stand-in, and the plan says so.
     const old = resolved(city, stateArtManifest);
-    old.slots["fx:smoke"] = { asset: "fx_smoke_seq" };
+    delete old.slots["fx:smoke"];
     expect(planVisuals(city, old, stateArtManifest).items.find((i) => i.state === "vehicle.smoking" && i.subject === car.id)).toMatchObject({ how: "derived" });
+    // The same slot in a regional game is drawn by nobody: the stand-in (DRAWN_FX.regional is empty).
+    const side = FIXTURES.side_emberwake!;
+    const rs = resolved(side, stateArtManifest);
+    rs.slots["fx:smoke"] = { asset: "fx_smoke_seq" };
+    for (const i of planVisuals(side, rs, stateArtManifest).items) expect(i.how === "matched" && i.slot === "fx:smoke").toBe(false);
     expect(c.matched).toBeGreaterThan(0);
     expect(c.missing).toBe(0);
   });
@@ -91,7 +96,7 @@ describe("planVisuals", () => {
     const c = planVisuals(side, r, legacyManifest);
     expect(c.missing).toBeGreaterThan(0);
     const hurt = c.items.find((i) => i.state === "enemy.hurt" && i.subject === enemy.id)!;
-    expect(hurt).toEqual({ state: "enemy.hurt", subject: enemy.id, how: "missing", slot: `enemy:${enemy.id}` });
+    expect(hurt).toEqual({ state: "enemy.hurt", subject: enemy.id, how: "missing", slot: `enemy:${enemy.id}`, name: enemy.name });
     // Statuses drawn as a tint on "every enemy" are not tied to this one's art.
     expect(c.items.filter((i) => i.how === "missing").every((i) => i.subject === enemy.id)).toBe(true);
     // The static check (no art to see) reports nothing on the real table; the plan adds the issue.
@@ -135,7 +140,65 @@ describe("planVisuals", () => {
       // An explosion's painted art is drawn only by the open-world renderers (DRAWN_FX): in a regional game it is the stand-in.
       const open = !!spec.open;
       for (const i of c.items.filter((x) => x.state === "vehicle.wreck" || x.state === "vehicle.explode" || x.state === "world.explosion")) expect(i.how, `${name} ${i.state} ${i.subject}`).toBe(open ? "matched" : "derived");
-      for (const i of c.items.filter((x) => x.state === "vehicle.smoking" || x.state === "vehicle.burning" || x.state === "block.mined" || x.state === "object.broken")) expect(i.how === "matched" && (i.slot ?? "").startsWith("fx:"), `${name} ${i.state} ${i.subject}`).toBe(false);
+      // Painted smoke and fire are drawn in open worlds only (DRAWN_FX.open); breakables' and blocks' effects by nobody.
+      for (const i of c.items.filter((x) => x.state === "vehicle.smoking" || x.state === "vehicle.burning")) expect(i.how === "matched" && (i.slot ?? "").startsWith("fx:"), `${name} ${i.state} ${i.subject}`).toBe(open);
+      for (const i of c.items.filter((x) => x.state === "block.mined" || x.state === "object.broken")) expect(i.how === "matched" && (i.slot ?? "").startsWith("fx:"), `${name} ${i.state} ${i.subject}`).toBe(false);
+    }
+  });
+});
+
+/**
+ * Stream B review item d. From 28376569 to 72d050d0 the asset stage wrote an `fx:<name>` slot for every effect a
+ * reached state names, in every kind of game, whenever the library had art for it (fire and smoke art came in
+ * 5ef9184b, before that range), and the plan counted any such slot as matched. A stored report is a record and is
+ * not rewritten; anything that recomputes the report (finishGame's `planReport`, `scripts/visual-plan.ts --bundle`)
+ * calls `planVisuals`, which answers for today's renderers (DRAWN_FX).
+ */
+describe("a bundle made before DRAWN_FX, recomputed today", () => {
+  /** What the asset stage of that range resolved: every effect the reached states name, drawn or not. */
+  function oldResolved(spec: GameSpec): ResolvedAssets {
+    const r = resolveAssetsOffline(spec, stateArtManifest, "");
+    resolveStateSlots(spec, stateArtManifest, r.slots);
+    r.slots["fx:fire"] = { asset: "fx_fire_loop" };
+    r.slots["fx:smoke"] = { asset: "fx_smoke_seq" };
+    return r;
+  }
+  const fireOrSmoke = (how: string, slot?: string) => how === "matched" && (slot === "fx:fire" || slot === "fx:smoke");
+
+  it("an open world with the slots: painted fire and smoke are matched, as both open-world renderers now draw them", () => {
+    const city = OPEN_FIXTURES.open_saltmarrow!;
+    const car = (city.vehicles ?? []).find((v) => v.kind === "car")!;
+    const items = planVisuals(city, oldResolved(city), stateArtManifest).items;
+    expect(items.find((i) => i.state === "vehicle.burning" && i.subject === car.id)).toMatchObject({ how: "matched", slot: "fx:fire" });
+    expect(items.find((i) => i.state === "vehicle.smoking" && i.subject === car.id)).toMatchObject({ how: "matched", slot: "fx:smoke" });
+  });
+
+  it("an open world without the slots: the same states are derived (the stand-in is drawn)", () => {
+    const city = OPEN_FIXTURES.open_saltmarrow!;
+    const r = oldResolved(city);
+    delete r.slots["fx:fire"];
+    delete r.slots["fx:smoke"];
+    const items = planVisuals(city, r, stateArtManifest).items.filter((i) => i.state === "vehicle.burning" || i.state === "vehicle.smoking");
+    expect(items.length).toBeGreaterThan(0);
+    for (const i of items) expect(fireOrSmoke(i.how, i.slot), `${i.state} ${i.subject}`).toBe(false);
+  });
+
+  it("a regional game with the slots: no regional renderer draws them, so nothing is matched by them", () => {
+    const regional = Object.entries(FIXTURES).filter(([, spec]) => !spec.open);
+    expect(regional.length).toBeGreaterThan(0);
+    for (const [name, spec] of regional) {
+      const items = planVisuals(spec, oldResolved(spec), stateArtManifest).items;
+      for (const i of items) expect(fireOrSmoke(i.how, i.slot), `${name} ${i.state} ${i.subject}`).toBe(false);
+    }
+  });
+
+  it("today's asset stage writes the fire and smoke slots for an open world only", () => {
+    const city = OPEN_FIXTURES.open_saltmarrow!;
+    expect(resolved(city, stateArtManifest).slots).toMatchObject({ "fx:fire": { asset: "fx_fire_loop" }, "fx:smoke": { asset: "fx_smoke_seq" } });
+    for (const spec of Object.values(FIXTURES).filter((x) => !x.open)) {
+      const r = resolved(spec, stateArtManifest);
+      expect(r.slots["fx:fire"]).toBeUndefined();
+      expect(r.slots["fx:smoke"]).toBeUndefined();
     }
   });
 });

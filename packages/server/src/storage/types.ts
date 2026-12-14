@@ -1,4 +1,4 @@
-import type { AssetManifest, GameRecord, Job, ReferenceCard, RevisionEntry, Shot, ControlsSpec, TelemetryBatch } from "@gen/spec";
+import type { AssetManifest, GameCheck, GameRecord, Job, ReferenceCard, RevisionEntry, Shot, ControlsSpec, TelemetryBatch } from "@gen/spec";
 import { newId } from "../util";
 
 /** A job as stored: the public Job minus the edit token, plus server-only fields. */
@@ -39,6 +39,8 @@ export interface StoredGame extends Omit<GameRecord, "revisions"> {
   draftKey: string;
   draftAssetsKey: string;
   publishedAt?: number;
+  /** The last check of this version on a newer build (republish.ts with `mark`); dropped by the next publish. */
+  check?: GameCheck;
   /**
    * The record's write counter: every write of the record adds one, and every write is
    * conditional on the counter the writer read (Storage.putGameIf). Set by the storage
@@ -201,6 +203,12 @@ export interface Storage {
 
   /** The reference card of a published game (one per game: the newest version's). */
   putReference(card: ReferenceCard): Promise<void>;
+  /**
+   * Write `card` only if the stored card is still exactly `expected` (the card as it was read).
+   * False when it is not: a publish wrote a newer card meanwhile, and a publish never loses to
+   * upkeep. The one caller is the library's upkeep (references.ts).
+   */
+  putReferenceIf(card: ReferenceCard, expected: ReferenceCard): Promise<boolean>;
   getReference(gameId: string): Promise<ReferenceCard | null>;
   /** Every stored reference card, in no particular order. */
   listReferences(): Promise<ReferenceCard[]>;

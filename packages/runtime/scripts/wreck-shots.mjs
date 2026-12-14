@@ -9,10 +9,12 @@
 //                        its library base is pointed at the repo's library unless --cdn)
 //                        default: the open_saltmarrow fixture (built by build-open3d.ts if missing)
 //   --art <git ref>      also inject stream I's state art from that ref (wreck classes with five views,
-//                        fx:explosion, fx:debris_metal, fx:scorch) into the bundle; shot names get "_art"
+//                        fx:explosion, fx:fire, fx:smoke, fx:debris_metal, fx:scorch) into the bundle; shot names get "_art"
+//   --stages smoking,burning,fresh,wreck   only these shots (the others still play, unshot)
 //   --cameras overhead,chase,first   --veh <vehicle id>   --quality low|high   --out DIR   --name <tag>
 //   --perf-only          skip the shots; print the cost at low quality with a vehicle burning
 //   --old                the blast as the sim made it before the husks (the vehicle removed at the blast)
+//   --inside             the vehicle is the player's own, at the player (first person sits inside it); shot names get "_inside"
 import { createRequire } from "node:module";
 import { existsSync, readFileSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -33,9 +35,12 @@ const arg = (name, def) => {
 const out = arg("out", join(repo, "docs/feedback/streams/b-visuals/open3d"));
 const cameras = arg("cameras", "overhead,chase,first").split(",");
 const quality = arg("quality", "high");
-const port = Number(arg("port", "5191"));
+let port = Number(arg("port", "5191")); // 0: any free port
 const artRef = arg("art", "");
 const perfOnly = process.argv.includes("--perf-only");
+const inside = process.argv.includes("--inside");
+const only = arg("stages", "") ? new Set(arg("stages").split(",")) : null;
+const want = (s) => !only || only.has(s);
 
 // The bundle: written to dev/dist/wreck/<name>.json so the page can fetch it.
 const dist = join(root, "dev/dist/wreck");
@@ -61,7 +66,7 @@ function injectArt(b, ref) {
   const want = {
     "vehicle:_wreck_car": "veh_wreck_car_dirs", "vehicle:_wreck_heavy": "veh_wreck_truck_dirs", "vehicle:_wreck_bike": "veh_wreck_bike_dirs",
     "vehicle:_wreck_boat": "veh_wreck_boat_dirs", "vehicle:_wreck_cart": "veh_wreck_cart_dirs", "vehicle:_wreck_hover": "veh_wreck_hover_dirs",
-    "fx:explosion": "fx_explosion_seq", "fx:debris_metal": "fx_debris_metal", "fx:scorch": "fx_scorch",
+    "fx:explosion": "fx_explosion_seq", "fx:fire": "fx_fire_loop", "fx:smoke": "fx_smoke_seq", "fx:debris_metal": "fx_debris_metal", "fx:scorch": "fx_scorch",
   };
   for (const [slot, id] of Object.entries(want)) {
     const a = byId.get(id);
@@ -88,6 +93,7 @@ await build({
 });
 
 const server = await serve(port);
+port = server.address().port;
 const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
 const W = 960, H = 540;
 const report = { bundle: name, quality, shots: {}, perf: {} };
@@ -124,26 +130,29 @@ try {
     await mkdir(out, { recursive: true });
     for (const cam of cameras) {
       const t0 = Date.now();
-      await open(`camera=${cam}&quality=${quality}${arg("veh", "") ? `&veh=${arg("veh")}` : ""}${process.argv.includes("--old") ? "&old=1" : ""}`);
+      await open(`camera=${cam}&quality=${quality}${arg("veh", "") ? `&veh=${arg("veh")}` : ""}${process.argv.includes("--old") ? "&old=1" : ""}${inside ? "&inside=1" : ""}`);
       crop = cam === "overhead" ? { x: (W - 640) / 2, y: (H - 360) / 2, width: 640, height: 360 } : null;
       const info = await page.evaluate(() => window.__wreck.info());
-      const tag = `${name}_${cam}`;
+      const tag = `${name}_${cam}${inside ? "_inside" : ""}`;
       const files = [];
       // Each stage runs long enough for its smoke and flames to build up (about 1.5 s of play).
       for (const s of ["intact", "dented", "smoking", "burning"]) {
         await stage(s);
         await run(s === "intact" ? 4 : 90);
-        files.push(await shot(join(out, `${tag}_${s}.webp`)));
+        if (want(s)) files.push(await shot(join(out, `${tag}_${s}.webp`)));
       }
       await stage("blast");
       await run(5); // about 80 ms
-      files.push(await shot(join(out, `${tag}_blast080.webp`)));
+      if (want("blast")) files.push(await shot(join(out, `${tag}_blast080.webp`)));
       await run(13); // about 300 ms
-      files.push(await shot(join(out, `${tag}_blast300.webp`)));
+      if (want("blast")) files.push(await shot(join(out, `${tag}_blast300.webp`)));
       await run(60);
       await stage("wreck");
-      await run(150);
-      files.push(await shot(join(out, `${tag}_wreck.webp`)));
+      await run(20);
+      // A fresh wreck: its embers still burn (they die out over about four seconds of the husk).
+      if (want("fresh")) files.push(await shot(join(out, `${tag}_wreck_fresh.webp`)));
+      await run(130);
+      if (want("wreck")) files.push(await shot(join(out, `${tag}_wreck.webp`)));
       console.log("  after the wreck:", JSON.stringify(await page.evaluate(() => window.__wreck.info().scorch)));
       report.shots[cam] = { info, files: files.map((f) => f.replace(repo + "/", "")) };
       console.log(`${cam}: ${files.length} shots in ${Math.round((Date.now() - t0) / 1000)} s, ${JSON.stringify(info)}`);

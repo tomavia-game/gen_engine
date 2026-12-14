@@ -164,6 +164,15 @@ const cases: Case[] = [
     want: [{ code: "open.seal_kind", path: "regions[0].connections[2].gate.ref", message: /boat or hover/ }],
   },
   {
+    name: "a boat crossing over open sky", fixture: S,
+    mutate: (s) => {
+      s.open!.layout = "islands";
+      region(s, "palm_heights").biome = "sky_islands";
+      region(s, "old_quarter").connections[2]!.gate = { kind: "vehicle", ref: "boat", n: 1 };
+    },
+    want: [{ code: "open.sky_boat", path: "regions[0].connections[2].gate.ref", message: /open sky/ }],
+  },
+  {
     name: "a back door into a sealed district", fixture: V,
     mutate: (s) => { region(s, "greenhollow").connections.push({ to: "deepdelve" }); },
     want: [{ code: "open.seal_leak", path: "regions[0].connections[2]", message: /deepdelve is sealed/ }],

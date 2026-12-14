@@ -1,6 +1,9 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import type { Job } from "@gen/spec";
-import { cleanLines, jobNotes, NOTE_GROUP_CAP, NOTE_SOURCES, NOTE_TOTAL_CAP, type NoteSource } from "./notes";
+import { VISUAL_STATE_WORDS, type Job, type VisualBaseItem, type VisualBaseOutcome, type VisualCoverage } from "@gen/spec";
+import { cleanLines, jobNotes, NOTE_GROUP_CAP, NOTE_SOURCES, NOTE_TOTAL_CAP, stateExamples, visualLines, type NoteSource } from "./notes";
 
 function job(extra: Partial<Job> & Record<string, unknown> = {}): Job {
   return { id: "j1", status: "done", prompt: "p", stages: [], pct: 100, reveal: {}, createdAt: 0, updatedAt: 0, ...extra } as Job;
@@ -22,10 +25,20 @@ describe("jobNotes", () => {
     expect(jobNotes(job({ changes: [], reuse: { lines: [" ", ""], games: 0, art: 0, sprites: 0, combinations: 0 } }))).toEqual([]);
   });
 
+  it("a job whose library could not be read says so under its own heading, never as something it was built on (review of Milestone 2, G2)", () => {
+    const line = "The library of published games could not be read, so nothing from earlier games was used.";
+    const groups = jobNotes(job({ reuse: { lines: [line], games: 0, art: 0, sprites: 0, combinations: 0, library: "unreadable" } }));
+    expect(groups.map((g) => g.id)).toEqual(["library"]);
+    expect(groups[0]).toMatchObject({ heading: "Earlier games were not checked", lines: [line] });
+    expect(groups[0]!.lead).toBeUndefined();
+    expect(JSON.stringify(groups)).not.toMatch(/Built on games like it|played well/);
+  });
+
   it("gives every group, in the fixed order, for a job with every field", () => {
     const groups = jobNotes(job(everything));
     expect(groups.map((g) => g.id)).toEqual(["changes", "revision", "reuse", "playtest", "visuals", "model"]);
-    expect(groups.map((g) => g.id)).toEqual(NOTE_SOURCES.map((s) => s.id));
+    // "library" stands in for "reuse" on a job whose library could not be read: never both.
+    expect(groups.map((g) => g.id)).toEqual(NOTE_SOURCES.map((s) => s.id).filter((id) => id !== "library"));
     expect(groups[0]).toMatchObject({ heading: "What we changed to make it playable", tone: "changed", lines: everything.changes });
     expect(groups[2]).toMatchObject({ heading: "Built on games like it", tone: "info" });
     expect(groups[3]!.lines).toEqual([everything.playtest.line]);
@@ -84,5 +97,115 @@ describe("jobNotes", () => {
 
   it("ignores announced fields that are not in the expected shape", () => {
     expect(jobNotes(job({ playtest: { difficulty: "standard", line: "  " }, visuals: { reachable: 0, matched: 0, derived: 0, generated: 0, missing: 0, items: [] } }))).toEqual([]);
+  });
+});
+
+/* ------------------------------------------------------------- "How it looks" */
+
+const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
+const readJson = <T>(p: string): T => JSON.parse(readFileSync(path.join(repo, p), "utf8")) as T;
+/** Records the plan made from two reference games (packages/pipeline/src/visuals/samples.test.ts keeps them in step). */
+const sample = (name: string) => readJson<VisualCoverage>(`packages/pipeline/src/visuals/samples/coverage.${name}.json`);
+/** Records of real jobs on the live site (round B study), made before names and outcomes were recorded. */
+const live = (game: string) => readJson<{ visuals: VisualCoverage }>(`docs/study/2026-12-14-b/data/${game}/job.json`).visuals;
+
+function coverage(extra: Partial<VisualCoverage> = {}): VisualCoverage {
+  return { reachable: 10, matched: 6, derived: 4, generated: 0, missing: 0, items: [], ...extra };
+}
+function baseOf(items: VisualBaseItem[], extra: Partial<VisualCoverage["base"]> = {}): VisualCoverage["base"] {
+  const n = (h: string) => items.filter((i) => i.how === h).length;
+  return { matched: 5, poor: n("poor"), wrong_kind: n("wrong_kind"), generated: 0, reused: 0, none: n("none"), items, ...extra };
+}
+
+describe("visualLines", () => {
+  it("names examples from this game's own states: a game with no vehicles never hears of a car", () => {
+    for (const v of [sample("side_emberwake"), live("clockwork-mouse"), live("drowned-archive"), live("pumpkin-watch")]) {
+      expect(v.items.some((i) => i.state.startsWith("vehicle."))).toBe(false);
+      const text = visualLines(v).join(" ");
+      expect(text).not.toMatch(/\bcars?\b|vehicle/);
+    }
+  });
+
+  it("gives an example only when its state is in the record, by the game's name when the record has one", () => {
+    const side = sample("side_emberwake");
+    const ex = stateExamples(side.items);
+    expect(ex.length).toBeGreaterThan(0);
+    expect(ex.length).toBeLessThanOrEqual(3);
+    // The plan's rows come most seen first: the first enemy state is the first example, named.
+    const first = side.items.find((i) => i.state.startsWith("enemy."))!;
+    expect(first.name).toBeTruthy();
+    expect(ex[0]).toBe(VISUAL_STATE_WORDS[first.state]!.named.replace("{name}", first.name!));
+    expect(visualLines(side)[0]).toContain(`such as ${ex[0]}`);
+    // A city game's vehicles are in its record, and its examples may name them; a record with only enemy states gives only enemy words.
+    expect(stateExamples(live("cannery-row").items)).toContain("a dented vehicle");
+    const only = coverage({ items: [{ state: "enemy.hurt", subject: "imp", how: "derived" }, { state: "enemy.dead", subject: "imp", how: "derived" }] });
+    expect(stateExamples(only.items)).toEqual(["a hurt enemy"]);
+    // A state with no plain words, or only the hero's and resting states: no example rather than a wrong one.
+    expect(stateExamples([{ state: "enemy.levitating", subject: "x", how: "derived" }, { state: "player.hurt", subject: "player", how: "matched" }, { state: "object.closed", subject: "c", how: "derived" }])).toEqual([]);
+  });
+
+  it("says what was made new, what keeps a poor library picture and why, from a real plan record", () => {
+    const lines = visualLines(sample("side_emberwake"));
+    expect(lines).toEqual([
+      expect.stringMatching(/^Checked \d+ things this game can show, such as .+: \d+ use painted art, \d+ are drawn by the engine\.$/),
+      "Made 1 new picture for this game: the hero.",
+      "2 things still use a library picture that does not fit them well: Snow Bat and Icicle Imp.",
+      "Some keep it because this game's number of new pictures went to the things you see most; some because a new picture was drawn but showed the wrong thing, so it was thrown away.",
+      "1 thing has no picture, so the engine draws a plain shape: Frost Mite.",
+      "2 of the things it can show have no picture yet.",
+    ]);
+    expect(lines.join(" ")).not.toMatch(/slot|wrong_kind|judge|allowance|outcome/);
+  });
+
+  it("gives each outcome its own reason in plain words", () => {
+    const want: Record<VisualBaseOutcome, RegExp | undefined> = {
+      not_eligible: /never drawn new/,
+      allowance: /number of new pictures went to the things you see most/,
+      dollar_cap: /spending limit/,
+      deadline: /ran out of time/,
+      failed: /drawing a new picture failed/,
+      rejected: /showed the wrong thing/,
+      images_off: /switched off/,
+      not_asked: undefined,
+    };
+    for (const [outcome, re] of Object.entries(want) as [VisualBaseOutcome, RegExp | undefined][]) {
+      const lines = visualLines(coverage({ base: baseOf([{ slot: "enemy:imp", how: "poor", look: "imp", outcome, name: "Ash Imp" }]) }));
+      expect(lines[1]).toBe("1 thing still uses a library picture that does not fit it well: Ash Imp.");
+      if (re) expect(lines[2], outcome).toMatch(new RegExp(`^It keeps the library picture because .*${re.source}`));
+      else expect(lines, outcome).toHaveLength(2);
+    }
+    // A shared reason, and a majority.
+    const rows = (o: VisualBaseOutcome[]) => o.map((outcome, i): VisualBaseItem => ({ slot: `item:i${i}`, how: "poor", look: "x", outcome, name: `Thing ${i}` }));
+    expect(visualLines(coverage({ base: baseOf(rows(["allowance", "allowance"])) }))[2]).toMatch(/^They keep the library picture because/);
+    expect(visualLines(coverage({ base: baseOf(rows(["allowance", "allowance", "failed"])) }))[2]).toMatch(/^Most keep it because this game's number/);
+    expect(visualLines(coverage({ base: baseOf(rows(["allowance", "allowance", "failed"])) }))[1]).toBe("3 things still use a library picture that does not fit them well: Thing 0, Thing 1 and Thing 2.");
+  });
+
+  it("says nothing of a count that is zero", () => {
+    expect(visualLines(coverage({ base: baseOf([]) }))).toHaveLength(1);
+    const made = visualLines(coverage({ madeNewArt: 2, base: baseOf([], { generated: 2, made: [{ slot: "player", how: "generated", look: "x", name: "Wren" }, { slot: "boss:warden", how: "generated", look: "x", name: "Ink Warden" }] }) }));
+    expect(made).toEqual([expect.stringMatching(/^Checked/), "Made 2 new pictures for this game: the hero and Ink Warden."]);
+  });
+
+  it("keeps the old safe line for a record with no base art and no rows", () => {
+    expect(visualLines(coverage())).toEqual(["Checked 10 things this game can show: 6 use painted art, 4 are drawn by the engine."]);
+    expect(visualLines(coverage({ generated: 2 }))[1]).toBe("Made 2 new pictures for this game.");
+  });
+
+  it("renders the live site's records within the group's cap", () => {
+    for (const g of ["cannery-row", "clockwork-mouse", "drowned-archive", "ice-shelf", "pumpkin-watch", "ringside-couriers"]) {
+      const lines = visualLines(live(g));
+      expect(lines.length, g).toBeGreaterThan(1);
+      expect(lines.length, g).toBeLessThanOrEqual(NOTE_GROUP_CAP);
+    }
+    expect(visualLines(live("drowned-archive"))).toEqual([
+      "Checked 49 things this game can show, such as a hurt enemy, a boss winding up an attack and an explosion: 30 use painted art, 19 are drawn by the engine.",
+      "Made 2 new pictures for this game.",
+      "2 things still use a library picture that does not fit them well: Ink Blot and Steel Quill.",
+    ]);
+    // Six of everything still fits the cap.
+    const many = (how: VisualBaseItem["how"], k: string) => Array.from({ length: 6 }, (_, i): VisualBaseItem => ({ slot: `${k}:t${i}`, how, look: "x", outcome: "failed" }));
+    const full = coverage({ missing: 3, madeNewArt: 4, base: baseOf([...many("poor", "item"), ...many("none", "enemy")], { generated: 4 }) });
+    expect(visualLines(full).length).toBeLessThanOrEqual(NOTE_GROUP_CAP);
   });
 });

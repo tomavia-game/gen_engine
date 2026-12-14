@@ -11,7 +11,7 @@
  *
  * Regional games only; open worlds have their own endings (`set_ending`).
  */
-import type { Action, GameSpec } from "@gen/spec";
+import { parseSpec, type Action, type GameSpec } from "@gen/spec";
 import { idleChoices, LABEL_SPOILER, type StageChoice } from "@gen/verify";
 import { clip } from "../util/text";
 
@@ -44,6 +44,8 @@ export function decide(spec: GameSpec, c: StageChoice): Decision | null {
   const nodeText = (id: string) => d.nodes.find((n) => n.id === id)?.text ?? "";
   const losing = options.filter((o) => o.loses).map((o) => o.index);
   if (losing.length > 0 && losing.length < options.length) return { choice: c, wrong: losing, why: `option ${losing.map((i) => i + 1).join(", ")} already loses` };
+  const byItem = rightByItemRule(spec, c);
+  if (byItem !== undefined) return { choice: c, wrong: options.map((o) => o.index).filter((i) => i !== byItem), why: `only option ${byItem + 1} asks for the item the winning rule on "${c.flag}" checks` };
   const right = rightByWin(spec, c);
   if (right === undefined) return null;
   const worded = (o: (typeof options)[number]) => o.outcomeFlags.some((f) => BAD.test(f.replace(/_/g, " "))) || BAD.test(nodeText(o.next));
@@ -52,6 +54,28 @@ export function decide(spec: GameSpec, c: StageChoice): Decision | null {
   const wrong = options.map((o) => o.index).filter((i) => i !== right);
   const support = options.filter((o) => wrong.includes(o.index) && worded(o)).length;
   return { choice: c, wrong, why: `only option ${right + 1} names who the win text names${support ? `; ${support} wrong option(s) also read as the bad ending` : ""}` };
+}
+
+/**
+ * The shape a model writes when it hangs the ending on a rule: a rule on the choice flag wins only
+ * with item X, a sibling rule on the same flag without X does not lose, and exactly one option asks
+ * for X in its own condition. That option is the right one (the smoke detective: "Accuse Valli" needs
+ * the Pearl Clasp; the other accusations only showed a banner and the game went on).
+ */
+function rightByItemRule(spec: GameSpec, c: StageChoice): number | undefined {
+  const onFlag = spec.rules.filter((r) => r.on === "flag_set" && r.ref === c.flag);
+  const needs = (conds: GameSpec["rules"][number]["if"], item: string) => conds.some((x) => x.test === "has_item" && x.ref === item && (x.op === "ge" || x.op === "gt" || x.op === "is") && (x.op !== "gt" || x.n >= 0));
+  for (const win of onFlag.filter((r) => r.do.some((a) => a.do === "win"))) {
+    const item = win.if.find((x) => x.test === "has_item" && (x.op === "ge" || x.op === "gt"))?.ref;
+    if (!item) continue;
+    const sibling = onFlag.some((r) => r !== win && !r.do.some((a) => a.do === "lose" || a.do === "win") && !needs(r.if, item));
+    if (!sibling) continue;
+    const d = spec.dialogues[c.dialogueIndex]!;
+    const node = d.nodes[c.nodeIndex]!;
+    const asking = c.options.filter((o) => o.finishes && needs(node.choices[o.index]?.if ?? [], item));
+    if (asking.length === 1) return asking[0]!.index;
+  }
+  return undefined;
 }
 
 /** The one option whose chosen name appears in the win's own text, if exactly one does. */
@@ -117,4 +141,18 @@ export function decideChoices(spec: GameSpec, fix: (msg: string) => void = () =>
     fix(line);
   }
   return changes;
+}
+
+/**
+ * The deciding-choice repair as a pure function for a stored game (the republish path, stream F's
+ * reverify): no models, no host, deterministic. The same spec object comes back when nothing
+ * changes; `changes` holds only the creator's plain sentence ("The final choice now decides the
+ * ending: …"), one per mended choice.
+ */
+export function mendDecidingChoices(spec: GameSpec): { spec: GameSpec; changes: string[] } {
+  if (spec.open) return { spec, changes: [] };
+  const s: GameSpec = JSON.parse(JSON.stringify(spec));
+  const all = decideChoices(s);
+  if (!all.length) return { spec, changes: [] };
+  return { spec: parseSpec(s), changes: all.filter((line) => line.startsWith(DECIDING_LINE)) };
 }

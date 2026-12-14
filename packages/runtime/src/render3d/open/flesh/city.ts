@@ -8,12 +8,15 @@
  * - A sign over every place for sale ("For sale", its name and price; "Owned" once
  *   bought) and every job place (the job's name). Signs are camera-facing cards high
  *   over the door, so they read from the street and from the overhead camera alike.
+ * - Signs are kept whole on screen (./labelFit.ts): one near the screen edge is moved
+ *   inward instead of being cut, one whose door is off screen or behind the camera is hidden.
  * - A bobbing marker over the running job's target (the fare, the door, the criminal),
  *   following it when it moves, with a ring on the ground under it.
  */
 import * as THREE from "three";
 import type { SimState } from "@gen/spec";
 import type { OpenExtra, OpenExtraCtx } from "../extras";
+import { fitWorldLabels, movedBy, type WorldLabel } from "./labelFit";
 import { screenSize, withinFar } from "./view3";
 
 /** Sign and marker heights over the ground: high for the overhead camera, at about two and a half tiles from the street (D2). */
@@ -27,6 +30,9 @@ interface Sign {
   sprite: THREE.Sprite;
   tex: THREE.CanvasTexture;
   text: string;
+  /** Unfitted card size for the current camera (the fit scales from it each frame). */
+  sx: number;
+  sy: number;
 }
 
 function signCanvas(kicker: string, title: string, accent: string): HTMLCanvasElement {
@@ -97,7 +103,7 @@ export function cityExtra(ctx: OpenExtraCtx): OpenExtra | null {
     sprite.position.set(x, ctx.ground(x, y) + SIGN_H.overhead, y);
     sprite.renderOrder = 5;
     root.add(sprite);
-    const s = { key, sprite, tex, text: `${kicker}|${title}`, x, y };
+    const s = { key, sprite, tex, text: `${kicker}|${title}`, x, y, sx: 4.8, sy: 1.5 };
     signs.push(s);
     return s;
   };
@@ -146,7 +152,9 @@ export function cityExtra(ctx: OpenExtraCtx): OpenExtra | null {
       // From the street a sign hangs over the door at a readable height and size; from above it stands higher.
       for (const s of signs) {
         s.sprite.position.y = ctx.ground(s.x, s.y) + (horizon ? SIGN_H.horizon : SIGN_H.overhead);
-        s.sprite.scale.set(horizon ? 3.2 : 4.8, horizon ? 1.0 : 1.5, 1);
+        s.sx = horizon ? 3.2 : 4.8;
+        s.sy = horizon ? 1.0 : 1.5;
+        s.sprite.scale.set(s.sx, s.sy, 1);
       }
     }
     for (const pv of o?.properties ?? []) {
@@ -172,10 +180,30 @@ export function cityExtra(ctx: OpenExtraCtx): OpenExtra | null {
     }
   };
 
+  // After the camera moved: every sign whole inside the view, nearest first when two meet at an edge.
+  const fitSigns = () => {
+    const cam = ctx.view().camera;
+    const c = cam.position;
+    const labels: (WorldLabel & { d: number; sign: Sign })[] = signs.map((s) => {
+      const p = s.sprite.position;
+      return { sign: s, sprite: s.sprite, pos: [p.x, p.y, p.z] as const, sx: s.sx, sy: s.sy, cx: 0.5, cy: 0, d: (p.x - c.x) ** 2 + (p.y - c.y) ** 2 + (p.z - c.z) ** 2 };
+    });
+    labels.sort((a, b) => a.d - b.d);
+    const fits = fitWorldLabels(cam, labels);
+    // A sign the fit moved no longer sits where its depth says: tested against the world it is cut
+    // by the building it now overlaps, so it is drawn over it, whole, like a marker.
+    fits.forEach((f, i) => {
+      labels[i]!.sign.sprite.material.depthTest = !(f.visible && movedBy(f));
+    });
+  };
+
   return {
     prepare(state, _events, _alpha, dt) {
       t += dt;
       update(state);
+    },
+    finish() {
+      fitSigns();
     },
     dispose() {
       ctx.group.remove(root);

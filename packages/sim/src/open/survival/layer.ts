@@ -74,6 +74,7 @@ export function setCell(g: Game, cell: number, tile: number, block: number): voi
     d.edits.push(cell, tile, block);
   }
   g.grid.tiles[cell] = tile;
+  g.grid.touch();
   d.rev++;
   noteCell(g, k, cell, block);
   if (d.edits.length / 3 > BLOCKS.maxEdits) growBack(g);
@@ -128,6 +129,7 @@ function setCellQuiet(g: Game, cell: number, tile: number, block: number): void 
   const off = k.editAt.get(cell);
   if (off !== undefined) removeTriple(d.edits, k, off);
   g.grid.tiles[cell] = tile;
+  g.grid.touch();
   d.rev++;
   noteCell(g, k, cell, block);
 }
@@ -165,6 +167,7 @@ export function applyEdits(g: Game, k: SurvivalCache): void {
     const cell = d.edits[i]!;
     k.editAt.set(cell, i);
     g.grid.tiles[cell] = d.edits[i + 1]!;
+    g.grid.touch();
     const wb = block[cell] ?? 0;
     if (t.defs[wb]?.light) k.lights.delete(cell);
     if (t.defs[wb]?.object === "bed") k.beds.delete(cell);

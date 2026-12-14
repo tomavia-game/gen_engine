@@ -7,6 +7,20 @@ import { card, type PatternCard } from "./card";
 export const STORY_CARDS: readonly PatternCard[] = [
   /* ---------------------------------------------------------------- quests */
   card({
+    id: "show_the_clue",
+    title: "Catch a lie by showing what you found",
+    learnedFrom: ["Phoenix Wright: Ace Attorney", "Return of the Obra Dinn", "L.A. Noire"],
+    genres: ["story_adventure"],
+    tags: ["dialogue", "npcs", "choices", "consequences", "story"],
+    view: "any",
+    principle:
+      "A mystery is satisfying when the player catches someone out with their own find: a suspect says one thing, the player finds proof of another, and showing it changes what the suspect says. The click comes from the player connecting the two, not from a toast announcing it.",
+    apply:
+      "For each suspect: an opening line that states their claim plainly ('I stayed in all night.'); a clue item (`quest` kind) whose description says what it proves and who to show it to ('Shows Holt went out to the boathouse. Show it to Captain Holt.'); in that suspect's conversation, a start whose condition is `has_item` the clue and a `flag` the suspect is caught that is not yet set, leading to a node where they admit the lie and say what really happened, which runs `set_flag` caught. Read the caught flags where they matter: a `choice` stage for the accusation, a `flag` gate on the door the confession opens, or a rule that starts the next lead.",
+    avoid:
+      "Clues that are only handed over with a `deliver` stage and a toast while the suspect's lines never change, and clue text that says 'show it to' someone who has nothing to say about it.",
+  }),
+  card({
     id: "errand_with_a_story",
     title: "Errands that reveal people",
     learnedFrom: ["The Legend of Zelda: Link's Awakening", "Stardew Valley", "A Short Hike"],
