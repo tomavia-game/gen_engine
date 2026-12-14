@@ -38,6 +38,8 @@ interface Active {
 export interface RevisionState {
   /** Count and history; an empty count until the first answer. */
   info: RevisionInfo;
+  /** The game is an open world (it keeps saves, which a new version starts over). */
+  open: boolean;
   /** The first answer with the token has arrived (or failed). */
   loaded: boolean;
   /** The revision that is running now: its last polled job (absent until the first poll) and the request. */
@@ -262,6 +264,7 @@ export function useRevision(opts: {
 
   return {
     info: revisionInfoOrEmpty(info),
+    open: !!game.open,
     loaded,
     ...(active ? { running: { job, prompt: active.prompt || job?.prompt || "" } } : {}),
     ...(ended ? { ended } : {}),

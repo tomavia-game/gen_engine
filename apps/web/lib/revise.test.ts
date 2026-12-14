@@ -8,7 +8,13 @@ import {
   editsLeft,
   editsLeftText,
   editsTag,
+  freshStartText,
   historyNewestFirst,
+  historyOutcomeText,
+  NOT_USED,
+  USED_ONE,
+  USES_ONE_EDIT,
+  unchangedLine,
   notifyHelp,
   postErrorMessage,
   promptProblem,
@@ -63,7 +69,7 @@ describe("revise panel: how a revision ends", () => {
 
   it("published: the changes and the version", () => {
     const n = revisionNotice(job({ status: "done", revision: { gameId: "g", n: 1, outcome: "published", version: 2, changes: ["The boss is easier.", "The boss is easier.", " "] } }));
-    expect(n).toEqual({ published: true, title: "Your edit is done.", changes: ["The boss is easier."], suggestions: [], unchanged: false, version: 2 });
+    expect(n).toEqual({ published: true, title: "Your edit is done.", changes: ["The boss is easier."], suggestions: [], unchanged: false, counted: true, version: 2 });
     // A done job with no outcome is published (the contract's only done outcome).
     expect(revisionOutcome(job({ status: "done", revision: { gameId: "g", n: 1 } }))).toBe("published");
   });
@@ -78,6 +84,35 @@ describe("revise panel: how a revision ends", () => {
       expect(revisionNotice(job({ status: "failed", revision: { gameId: "g", n: 1, outcome } }))?.reason).toBeTruthy();
     }
     expect(revisionOutcome(job({ status: "failed", revision: { gameId: "g", n: 1 } }))).toBe("failed");
+  });
+
+  it("says whether it used one of the edits (design-review-1 ruling 17)", () => {
+    expect(USED_ONE).toBe("That used one of your edits. Your game is unchanged.");
+    expect(NOT_USED).toBe("That did not use one of your edits.");
+    for (const outcome of ["unproven", "unchanged"] as const) {
+      expect(revisionNotice(job({ status: "failed", revision: { gameId: "g", n: 1, outcome } }))).toMatchObject({ counted: true, countLine: USED_ONE });
+    }
+    for (const outcome of ["failed", "unsupported", "refused"] as const) {
+      expect(revisionNotice(job({ status: "failed", revision: { gameId: "g", n: 1, outcome } }))).toMatchObject({ counted: false, countLine: NOT_USED });
+    }
+    // "Your game is unchanged." is said once: the server's reason loses it, the count line carries it.
+    const u = revisionNotice(job({ status: "failed", error: "We couldn't make that change and keep the game playable. Your game is unchanged.", revision: { gameId: "g", n: 1, outcome: "unproven" } }))!;
+    expect(u.reason).toBe("We couldn't make that change and keep the game playable.");
+    expect(unchangedLine(u)).toBe(USED_ONE);
+    const f = revisionNotice(job({ status: "failed", error: "The engine can't make that change yet. Your game is unchanged.", revision: { gameId: "g", n: 1, outcome: "unsupported" } }))!;
+    expect(`${f.reason} ${unchangedLine(f)}`).toBe("The engine can't make that change yet. Your game is unchanged. That did not use one of your edits.");
+  });
+});
+
+describe("revise panel: what is said before sending", () => {
+  it("says an edit is used, from the shared limit", () => {
+    expect(USES_ONE_EDIT).toBe(`This uses one of your ${REVISION_LIMITS.perGame} edits.`);
+    expect(USES_ONE_EDIT).toBe("This uses one of your 3 edits.");
+  });
+
+  it("warns about saved progress only for open worlds, which keep saves", () => {
+    expect(freshStartText(true)).toMatch(/saved progress in this game starts over with the new version/);
+    expect(freshStartText(false)).not.toMatch(/save|progress|starts over/i);
   });
 });
 
@@ -105,7 +140,14 @@ describe("revise panel: title and notification", () => {
 });
 
 describe("revise panel: history", () => {
-  it("lists published edits newest first with a plain time", () => {
+  it("says how each counted edit ended; an entry without an outcome was published", () => {
+    expect(historyOutcomeText({ version: 3 })).toBe("Made version 3.");
+    expect(historyOutcomeText({ version: 3, outcome: "published" })).toBe("Made version 3.");
+    expect(historyOutcomeText({ version: 2, outcome: "unproven" })).toMatch(/^Not made: .*Your game is unchanged\.$/);
+    expect(historyOutcomeText({ version: 2, outcome: "unchanged" })).toMatch(/^Nothing changed/);
+  });
+
+  it("lists counted edits newest first with a plain time", () => {
     const h = historyNewestFirst({
       history: [
         { n: 1, at: 1, prompt: "a", version: 2, changes: [] },

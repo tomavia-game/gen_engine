@@ -1,8 +1,8 @@
 {
-  "note": "task 8: why the live Savant job 9tzbaahgv9v6s92j failed with no tokens (stream A)",
+  "note": "2026-12-14 how often the visual check ran or was skipped on live jobs in the last day (feedback round, screenshot wait)",
   "group": "worker",
-  "pattern": "9tzbaahgv9v6s92j",
-  "minutes": 90,
-  "context": true,
-  "limit": 400
+  "pattern": "visual",
+  "minutes": 1440,
+  "context": false,
+  "limit": 300
 }

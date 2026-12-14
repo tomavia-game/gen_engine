@@ -9,7 +9,10 @@
  * Also serves a tiny fake CDN under /api/mock-cdn/ for bundles and title cards.
  *
  * Prompt hooks for testing: "[refuse]" makes intake refuse, "[fail]" makes the
- * playtest fail, "[repair]" adds a repair round. Obvious words for mature themes
+ * playtest fail, "[repair]" adds a repair round, "[reuse]" reports what the game reused from
+ * similar published games (`job.reuse`), and "[draft]" leaves the finished game as an old
+ * unpublished draft (version 0), as games made before automatic publishing are. Every other
+ * finished game is published at once (version 1, listed), as the server does. Obvious words for mature themes
  * (guns, police, crime, drugs, gore, swearing) are reported as `job.mature`, and
  * starting with `mature: true` makes a game marked mature.
  *
@@ -28,11 +31,12 @@
  * speed 1; MOCK_API_REVISE_SECONDS changes it). Request hooks, as the fixture pipeline's:
  * "refuse" -> 422 at once; "impossible" -> unsupported with suggestions; "unproven";
  * "nothing" -> unchanged; "explode" -> failed; anything else publishes the next version (a history entry, `used` + 1). At most
- * REVISION_LIMITS.perGame published revisions (409 `revision_limit`), one running at a time
+ * REVISION_LIMITS.perGame counted edits (409 `revision_limit`; published, unproven and unchanged
+ * count, failed and unsupported do not, as on the server), one running at a time
  * (409 `revision_running`), REVISION_LIMITS.attemptsPerDay requests a day (429). GET /games/:id
  * returns `revisions` only with the edit token in `x-edit-token`.
  */
-import { PLAN_LIMITS, REVISION_LIMITS, type ApiHealth, type GameBundle, type GamePlan, type GameRecord, type Job, type MatureInfo, type ModelChoice, type MatureTheme, type OnboardingQuestion, type Reveal, type Shot, type RevisionEntry, type RevisionInfo, type StageId, type StageStatus, controlIssues, controlKind, fitControls, sparseControls, controlsEmpty, type ControlsSpec } from "@gen/spec";
+import { PLAN_LIMITS, REVISION_LIMITS, revisionCounts, type ApiHealth, type GameBundle, type GamePlan, type GameRecord, type Job, type MatureInfo, type ModelChoice, type MatureTheme, type OnboardingQuestion, type Reveal, type Shot, type RevisionEntry, type RevisionInfo, type StageId, type StageStatus, controlIssues, controlKind, fitControls, sparseControls, controlsEmpty, type ControlsSpec } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
 import type { GameSpec } from "@gen/spec";
 import { titleCardSvg } from "./mockArt";
@@ -57,6 +61,10 @@ interface MockJob {
   shots?: Shot[];
   failAtVerify: boolean;
   repair: boolean;
+  /** "[reuse]": the job reports what it reused from similar published games. */
+  reuse: boolean;
+  /** "[draft]": the game stays an unpublished draft, like one made before automatic publishing. */
+  draft: boolean;
   gameId?: string;
   mature?: MatureInfo;
   notes?: string;
@@ -77,7 +85,7 @@ interface MockGame {
   editToken: string;
   title: string;
   tagline: string;
-  /** Published revisions, oldest first; the running one; requests made (for the daily cap). */
+  /** Counted edits, oldest first; the running one; requests made (for the daily cap). */
   history?: RevisionEntry[];
   activeRevision?: string;
   attempts?: number[];
@@ -97,6 +105,8 @@ interface MockRevision {
   settled?: boolean;
   version?: number;
   changes?: string[];
+  /** It took one of the game's edits when it ended (revisionCounts, and no other edit counted first). */
+  counted?: boolean;
 }
 
 interface MockDb {
@@ -184,6 +194,7 @@ function seed(): MockDb {
 }
 
 function makeRecord(id: string, spec: GameSpec, fixture: FixtureKey, art: string, title: string, tagline: string, published: boolean, createdAt: number, mature?: MatureInfo): GameRecord {
+  // As the server: a published game has version 1 or more; an old draft has version 0.
   return {
     ...(mature?.confirmed ? { mature: true, themes: mature.themes } : {}),
     id,
@@ -192,7 +203,7 @@ function makeRecord(id: string, spec: GameSpec, fixture: FixtureKey, art: string
     synopsis: spec.meta.synopsis,
     view: spec.meta.view,
     render: spec.meta.render,
-    version: 1,
+    version: published ? 1 : 0,
     specUrl: `/api/mock-cdn/bundles/${fixture}.json`,
     assetsUrl: `/api/mock-cdn/bundles/${fixture}.json`,
     thumbUrl: `/api/mock-cdn/art/${art}.svg`,
@@ -209,7 +220,7 @@ function intake(prompt: string): MockJob {
   const fixture: FixtureKey = TOP_WORDS.test(prompt) ? "top_lanternfox" : "side_emberwake";
   const spec = FIXTURES[fixture];
   const arts = fixture === "top_lanternfox" ? ["lantern", "tide", "orchard"] : ["ember", "moth", "saltglass"];
-  const idea = prompt.trim().replace(/\s+/g, " ").replace(/\[(refuse|fail|repair)\]/gi, "").trim().replace(/[.!?]+$/, "");
+  const idea = prompt.trim().replace(/\s+/g, " ").replace(/\[(refuse|fail|repair|reuse|draft)\]/gi, "").trim().replace(/[.!?]+$/, "");
   const lower = idea.charAt(0).toLowerCase() + idea.slice(1);
   const kind = spec.meta.view === "side" ? "A side-on action platformer" : "A top-down adventure";
   const job: MockJob = {
@@ -223,6 +234,8 @@ function intake(prompt: string): MockJob {
     questions: questionsFor(spec.meta.view),
     failAtVerify: /\[fail\]/i.test(prompt),
     repair: /\[repair\]/i.test(prompt),
+    reuse: /\[reuse\]/i.test(prompt),
+    draft: /\[draft\]/i.test(prompt),
     ...(/tower[\s-]*defen[cs]e/i.test(prompt) ? { notice: 'We can\'t make tower defense yet: there is no placing and upgrading towers along a path. The closest we can make is "Survivor arena". Pick it below or change your idea.' } : {}),
   };
   const themes = MOCK_THEMES.filter(([, re]) => re.test(prompt)).map(([t]) => t);
@@ -500,7 +513,8 @@ export function computeJob(m: MockJob, now: number, games: Map<string, MockGame>
       const spec = FIXTURES[m.fixture];
       // As the pipeline: the sheet's controls fitted to the kind of game made.
       const controls = m.controls ? fitControls(controlKind(spec), m.controls) : {};
-      const record = makeRecord(m.gameId, spec, m.fixture, m.art, reveal.title ?? spec.meta.title, reveal.tagline ?? spec.meta.tagline, false, now, m.mature);
+      // Every finished game is published when its job finishes, unless the "[draft]" hook asks for an old-style draft.
+      const record = makeRecord(m.gameId, spec, m.fixture, m.art, reveal.title ?? spec.meta.title, reveal.tagline ?? spec.meta.tagline, !m.draft, now, m.mature);
       games.set(m.gameId, {
         fixture: m.fixture,
         editToken: m.editToken,
@@ -524,10 +538,18 @@ export function computeJob(m: MockJob, now: number, games: Map<string, MockGame>
     gameId: status === "done" ? m.gameId : undefined,
     // "[repair]" builds show what the repair cut, as a real job's `changes` does (#3).
     ...(status === "done" && m.repair ? { changes: ["A place was cut to make the game playable: the second region.", "Cut to make the game playable: a side quest the bots could not finish."] } : {}),
+    // "[reuse]" builds say what they reused from similar published games, as a real job's `reuse` does.
+    ...(status === "done" && m.reuse ? { reuse: { lines: MOCK_REUSE, games: 2, art: 5, sprites: 1, combinations: 1 } } : {}),
     draftBundleUrl: needsShots ? `/api/mock-cdn/bundles/${m.fixture}.json` : undefined,
     cost: { usd: Number((0.02 * Math.min(t, 20)).toFixed(3)), tokensIn: Math.round(t * 4200), tokensOut: Math.round(t * 900), images: t >= T.reveals.card ? 1 : 0 },
   };
 }
+
+const MOCK_REUSE = [
+  "Used art that worked in 2 similar games for 5 characters.",
+  "Reused 1 sprite made for a similar game instead of drawing a new one.",
+  "Started from an enemy mix that bots finished in a similar game.",
+];
 
 /* ----------------------------------------------------------------- routes */
 
@@ -667,10 +689,11 @@ export async function handleMockApi(req: Request): Promise<Response> {
       return json({ game: token && token === g.editToken ? { ...g.record, revisions: revisionInfo(g) } : g.record });
     }
     if (parts[2] === "revise" && method === "POST") return revise(g, await body<{ editToken: string; prompt: string }>(req), now, games);
+    // Kept for drafts made before automatic publishing; a finished game is already published.
     if (parts[2] === "publish" && method === "POST") {
       const { editToken } = await body<{ editToken: string }>(req);
       if (editToken !== g.editToken) return json({ error: "Only the game's creator can publish it." }, 403);
-      g.record = { ...g.record, published: true };
+      if (!g.record.published) g.record = { ...g.record, published: true, version: g.record.version + 1 };
       return json({ game: g.record });
     }
     if (parts[2] === "controls" && method === "POST") {
@@ -742,16 +765,27 @@ export function computeRevision(r: MockRevision, now: number, games: Map<string,
   if (!ended) {
     return { ...base, status: "running", pct: Math.min(99, Math.round(frac * 100)), revision: { gameId: r.gameId, n: r.n } };
   }
+  const reasons: Record<Exclude<MockRevision["ends"], "published">, string> = {
+    unsupported: "We can't make that change: the engine has no way to do it in this kind of game. Your game is unchanged.",
+    unchanged: "The game already works that way, so nothing was changed.",
+    unproven: "Our playtest bots could not finish the changed game, so we kept the version you have.",
+    failed: "Something went wrong on our side while making the edit. Your game is unchanged; please try again.",
+  };
   if (!r.settled && g) {
     r.settled = true;
     if (g.activeRevision === r.id) delete g.activeRevision;
-    // As the server: publish only when no other revision got there first.
-    if (r.ends === "published" && (g.history?.length ?? 0) === r.n - 1) {
-      const version = g.record.version + 1;
-      r.version = version;
-      r.changes = mockChanges(r.prompt);
-      g.record = { ...g.record, version, specUrl: `/api/mock-cdn/bundles/${g.fixture}.json?v=${version}` };
-      g.history = [...(g.history ?? []), { n: r.n, at: now, prompt: r.prompt, version, changes: r.changes }];
+    // As the server: count (and publish) only when no other edit was counted first.
+    if (revisionCounts(r.ends) && (g.history?.length ?? 0) === r.n - 1) {
+      r.counted = true;
+      if (r.ends === "published") {
+        const version = g.record.version + 1;
+        r.version = version;
+        r.changes = mockChanges(r.prompt);
+        g.record = { ...g.record, version, specUrl: `/api/mock-cdn/bundles/${g.fixture}.json?v=${version}` };
+        g.history = [...(g.history ?? []), { n: r.n, at: now, prompt: r.prompt, version, changes: r.changes }];
+      } else {
+        g.history = [...(g.history ?? []), { n: r.n, at: now, prompt: r.prompt, version: g.record.version, changes: [], areas: ["text"], outcome: r.ends, reason: reasons[r.ends as "unproven" | "unchanged"] }];
+      }
     }
   }
   if (r.ends === "published" && r.version !== undefined) {
@@ -762,26 +796,20 @@ export function computeRevision(r: MockRevision, now: number, games: Map<string,
       ...base,
       status: "failed",
       pct: 15,
-      error: "We can't make that change: the engine has no way to do it in this kind of game. This did not use one of your edits.",
+      error: reasons.unsupported,
       revision: { gameId: r.gameId, n: r.n, outcome: "unsupported", suggestions: ["Make the enemies in one place harder or easier", "Rename a character or a place", "Change what a character says"] },
     };
   }
-  if (r.ends === "unchanged") {
-    return { ...base, status: "failed", pct: 55, error: "The game already works that way, so nothing was changed. This did not use one of your edits.", revision: { gameId: r.gameId, n: r.n, outcome: "unchanged" } };
-  }
   if (r.ends === "failed") {
-    return { ...base, status: "failed", pct: 88, error: "Something went wrong on our side while making the edit. Your game is unchanged; please try again.", revision: { gameId: r.gameId, n: r.n, outcome: "failed" } };
+    return { ...base, status: "failed", pct: 88, error: reasons.failed, revision: { gameId: r.gameId, n: r.n, outcome: "failed" } };
   }
-  return {
-    ...base,
-    status: "failed",
-    pct: 88,
-    error:
-      r.ends === "unproven"
-        ? "Our playtest bots could not finish the changed game, so we kept the version you have. This did not use one of your edits."
-        : "Another edit of this game was published first, so this one was dropped. This did not use one of your edits.",
-    revision: { gameId: r.gameId, n: r.n, outcome: r.ends === "unproven" ? "unproven" : "failed", ...(r.ends === "unproven" ? { suggestions: ["Ask for a smaller change", "Change one place at a time"] } : {}) },
-  };
+  if (!r.counted) {
+    return { ...base, status: "failed", pct: 88, error: "Your game was changed somewhere else while this edit ran, so this edit was dropped and did not use one of your edits. Your game is unchanged.", revision: { gameId: r.gameId, n: r.n, outcome: "failed" } };
+  }
+  if (r.ends === "unchanged") {
+    return { ...base, status: "failed", pct: 55, error: reasons.unchanged, revision: { gameId: r.gameId, n: r.n, outcome: "unchanged" } };
+  }
+  return { ...base, status: "failed", pct: 88, error: reasons.unproven, revision: { gameId: r.gameId, n: r.n, outcome: "unproven", suggestions: ["Ask for a smaller change", "Change one place at a time"] } };
 }
 
 function revise(g: MockGame, req: Partial<{ editToken: string; prompt: string }>, now: number, games: Map<string, MockGame>): Response {

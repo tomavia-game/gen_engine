@@ -25,7 +25,7 @@ prompt
   │                  state injection, auto-balance
   ├─ repair          code first; then at most two Sonnet rounds; then degrade
   ├─ visual check    the creator's browser renders three screenshots; Haiku judges them
-  └─ 6 publish       code: immutable bundle on the CDN, share link
+  └─ 6 publish       code: immutable bundle on the CDN, share link, listed in the gallery
                                 │
 GameBundle { spec, assets, balance }
                                 │
@@ -119,7 +119,7 @@ packages/runtime   browser player: PixiJS renderer, three.js renderers, React HU
 packages/assets    art library tooling: generation, slicing, quality checks, manifest
 packages/pipeline  model stages, prompts, authoring schemas, compile, repair, asset resolution
 packages/server    HTTP API handler, job runner, storage adapters (local, AWS), Lambda entry points
-apps/web           Next.js app (Vercel): create, progress, play, publish, gallery
+apps/web           Next.js app (Vercel): create, progress, play, gallery
 infra/             CloudFormation stack, deploy script, deploy request file, stack outputs
 library/           the generated art (WebP) plus manifest.json and the spend ledger
 skills/            agent skills (SKILL.md): writing rules for game text and open-world design rules, loaded by pipeline stages and by coding agents
