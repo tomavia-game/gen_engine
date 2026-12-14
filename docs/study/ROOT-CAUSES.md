@@ -278,6 +278,14 @@ Group entries under the area headings below, in issue order. An issue that stays
 - **Check:** `packages/verify/src/dynamic/open/sweep.test.ts` (the stored finale: softlock at 57 s before, done now), `packages/sim/src/guide/guide.test.ts` ("a door held shut by enemies that are not the ones asked for").
 - **Round C:**
 
+### (no issue number: real-model detective runs) The solver calls a won game unwinnable when a rule's win ends it
+- **Seen in:** two detective games written by real models on stream L's branch, 2026-12-14 (the default Claude models' smoke run, and stream D's run); area verify
+- **Symptom:** The first full run failed on `win.unreachable` / `quest.stage_unreachable` while the bot's playtests won, and the ladder cut both games to the spine (places, people and the accusation lost).
+- **Root cause:** Two gaps in the progression solver (`packages/verify/src/solver/search.ts`) against the sim. (1) A `win` action set `won = 2` ("won by an action before the condition held") before the event's own quest stage was completed: the sim updates quests on an event before its rules run (`signal` in `packages/sim/src/logic/index.ts`), so the altar's flag completed the `choice` stage and the quest was done when the rule won. (2) The closure fired `enter_landmark` rules eagerly the moment a landmark was reachable; the Long Table's rules win or lose, and the sim fires them once on the first approach, so walking up early is the player's choice, not a forced step: the solver's only state was an early win by action. No check reported a won playtest against an unwinnable solver verdict.
+- **Fix:** this commit: the solver completes every met stage before deciding a `win`, and an `enter_landmark` whose rules can end the game (directly or through a flag a `flag_set` rule ends it on) is a branch instead of an eager step. New info issue `verify.solver_disagrees` when a playtest won and `win.unreachable` stands.
+- **Check:** `packages/verify/src/solver/ending-rules.test.ts` (both first-run specs, in `src/solver/fixtures/`: the win quest is reached and no unreachable error). Ladder replay: the Pearl case passes on its first code rung (all 6 regions kept), Stream D's passes `first`.
+- **Round C:**
+
 ## sim
 
 ### #37: [L] Searching rooms before being asked softlocks: an early clue makes a find stage impossible

@@ -419,7 +419,9 @@ export class Engine {
         if (a.text && this.m.ix.enemies.has(a.text)) s.spawned.add(a.text);
         return [s];
       case "unlock_recipe": if (this.o?.recipes.has(a.ref)) s.recipes.add(a.ref); return [s];
-      case "win": s.won = this.winCondition(s) ? 1 : 2; return [s];
+      // In the sim an event updates the quests before its rules run (logic/index.ts signal), so a
+      // stage the event met (the accusation's flag, the table reached) is done before the rule's win.
+      case "win": return this.settleStages(s).map((x) => { x.won = this.winCondition(x) ? 1 : 2; return x; });
       case "lose": s.lost = true; return [s];
       default: void region; return [s];
     }
@@ -447,6 +449,31 @@ export class Engine {
       });
     }
     return states;
+  }
+
+  /** Complete every active stage the state already meets, as the sim's quest update does. */
+  private settleStages(s: S, depth = 0): S[] {
+    if (depth > 16 || this.terminal(s)) return [s];
+    const P = this.positions(s);
+    for (const { q, o } of this.activeStages(s)) if (this.stateMet(o, s, P)) return this.completeStage(s, q).flatMap((x) => this.settleStages(x, depth + 1));
+    return [s];
+  }
+
+  /**
+   * Landmarks whose rules can end the game (a win or lose, directly or through a flag a flag_set
+   * rule reads). Their enter_landmark fires once, on the first approach, so when the player gets
+   * there is a choice: a branch, not an eager step that walks in the moment it is reachable.
+   */
+  private endingLandmarks: Set<string> | null = null;
+  private endsGame(ref: string): boolean {
+    if (!this.endingLandmarks) {
+      const ends = (acts: Action[]) => acts.some((a) => a.do === "win" || a.do === "lose");
+      const endingFlags = new Set(this.m.spec.rules.filter((r) => r.on === "flag_set" && ends(r.do)).map((r) => r.ref));
+      this.endingLandmarks = new Set(this.m.spec.rules
+        .filter((r) => r.on === "enter_landmark" && (ends(r.do) || r.do.some((a) => a.do === "set_flag" && endingFlags.has(a.ref))))
+        .map((r) => r.ref));
+    }
+    return this.endingLandmarks.has(ref);
   }
 
   dialogue(s: S, id: string, opened?: Map<string, number>): S[] {
@@ -884,7 +911,7 @@ export class Engine {
     for (const i of m.rulesOn.get("enter_landmark") ?? []) {
       const r = m.rules[i]!;
       const l = m.landmarkAt.get(r.ref);
-      if (l && !s.used.has(`lm:${r.ref}`) && this.at(P, l.region, l.pos)) {
+      if (l && !s.used.has(`lm:${r.ref}`) && !this.endsGame(r.ref) && this.at(P, l.region, l.pos)) {
         return (x) => { x.used.add(`lm:${r.ref}`); return this.fire(x, { on: "enter_landmark", ref: r.ref, region: l.region }); };
       }
     }
@@ -952,6 +979,15 @@ export class Engine {
           }
         }
       }
+    }
+
+    // A landmark whose rules end the game: when to walk up to it is the player's choice (endsGame).
+    for (const i of m.rulesOn.get("enter_landmark") ?? []) {
+      const r = m.rules[i]!;
+      const l = m.landmarkAt.get(r.ref);
+      if (!l || s.used.has(`lm:${r.ref}`) || !this.endsGame(r.ref) || !this.at(P, l.region, l.pos)) continue;
+      if (out.some((b) => b.label === `enter landmark ${r.ref}`)) continue;
+      out.push({ label: `enter landmark ${r.ref}`, run: (x) => { x.used.add(`lm:${r.ref}`); return this.fire(x, { on: "enter_landmark", ref: r.ref, region: l.region }); } });
     }
 
     const active = this.activeStages(s);

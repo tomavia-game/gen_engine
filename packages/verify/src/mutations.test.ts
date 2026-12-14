@@ -873,7 +873,7 @@ describe("mutation suite", () => {
   it("exercises every issue code except those that need engine-side changes", () => {
     // Not reachable from a spec alone: tuning tables, disabled vocabulary, pipeline stages and the external finder.
     // World-stage codes are exercised in dynamic/world.test.ts.
-    const exempt = new Set(["fair.tell_floor", "vocab.disabled", "verify.playtests_skipped", "verify.stage_failed", "text.protected_name",
+    const exempt = new Set(["fair.tell_floor", "vocab.disabled", "verify.playtests_skipped", "verify.stage_failed", "verify.solver_disagrees", "text.protected_name",
       // Raised by the pipeline after structural repair (it compares the final game with the authored one).
       "text.stale_name",
       // Raised by the pipeline from the bots' measured play time against meta.minutes (stages/pace.ts).
