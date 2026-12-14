@@ -5,7 +5,8 @@ import { Player, escapeFrom } from "./act.mjs";
 import { routeTop } from "./nav.mjs";
 import { pickRide, steerPlan, needsFeet, dismountNow, Approach } from "./travel.mjs";
 import { writeReport } from "./report.mjs";
-import { survivalStep, craftsFor, pickRecipe, placeCells, needAction, carriedLight, PLACE_REACH } from "./survive.mjs";
+import { survivalStep, craftsFor, pickRecipe, placeCells, needAction, carriedLight, approachPoint, PLACE_REACH } from "./survive.mjs";
+import { footSteer, footSteerOld, turnMs } from "./travel.mjs";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -266,6 +267,38 @@ for (const [hurt, want] of [[true, "touching it hurt"], [false, "touching it did
   check(needAction({ hunger: 0.3, warmth: 1, foods: 1 }) === "eat" && needAction({ hunger: 0.3, warmth: 1, foods: 0 }) === null, "eat when the Food bar is red and there is food; nothing to eat, nothing to do");
   check(needAction({ hunger: 1, warmth: 0.2 }) === "warm" && needAction({ hunger: 1, warmth: 0.5, warming: true }) === "warm" && needAction({ hunger: 1, warmth: 0.5 }) === null, "warm up below a third, and keep at it until warm enough");
   check(carriedLight(items, [{ id: "torch", kind: "light", item: "torch_item", name: "Torch" }], { torch_item: 2 })?.item === "torch_item", "a torch in the bag is a light to place");
+}
+
+// Walking to a placed Workbench (Last Light Ice's live run circled it for a minute and a half).
+{
+  // 3x3 around the Workbench at 107,63: only the bench itself solid.
+  const open = [false, false, false, false, true, false, false, false, false];
+  const ap = approachPoint(open, { x: 107.5, y: 63.5 }, { x: 106, y: 61.8 });
+  check(ap && Math.hypot(ap.x - 107.5, ap.y - 63.5) <= 1.5 && !(ap.x === 107.5 && ap.y === 63.5), "a marker on a solid cell is walked to the free cell beside it");
+  check(approachPoint([false, false, false, false, false, false, false, false, false], { x: 5.5, y: 5.5 }, { x: 1, y: 1 }) === null, "a marker on a free cell needs no stand-in");
+  const keep = approachPoint(open, { x: 107.5, y: 63.5 }, { x: 110, y: 66 }, { x: 106.5, y: 63.5 });
+  check(keep?.x === 106.5 && keep?.y === 63.5, "the side chosen before is kept while it is free (no swinging between sides)");
+  // Corner (106,62) is cut off when the cells above and left of the bench are solid.
+  const cut = [false, true, false, true, true, false, false, false, false];
+  const c2 = approachPoint(cut, { x: 107.5, y: 63.5 }, { x: 105.6, y: 61.6 });
+  check(c2 && !(c2.x === 106.5 && c2.y === 62.5), "a corner cut off by the two cells beside it is not used");
+  // Facing north (yaw 0), the bench is behind and to the right: turn first, no forward key.
+  const me = { x: 106, y: 61.8, yaw: 0 };
+  const st = footSteer(me, { x: 107.5, y: 63.5 });
+  check(!st.forward && st.turn > 0 && st.turnKey === "KeyX", "chase/first person: a way behind is a turn first, no forward");
+  check(footSteerOld(me, { x: 109, y: 60 }).keys.includes("KeyW") && footSteerOld(me, { x: 109, y: 60 }).keys.includes("KeyX"), "(the old steering held forward and a turn together)");
+  const ahead = footSteer({ x: 0, y: 0, yaw: 0 }, { x: 0.3, y: -5 });
+  check(ahead.forward && Math.abs(ahead.turn) < 0.1, "a way nearly straight ahead: forward with at most a small timed turn");
+  check(Math.abs(turnMs(1.1) - 500) < 1, "a turn of 1.1 rad is a 0.5 s tap at 2.2 rad/s");
+}
+
+// The report says how far play got inside a quest (stages passed, step k of n), not only quests done.
+{
+  const dir = mkdtempSync(join(tmpdir(), "act-check-"));
+  writeReport({ url: "u", gameId: "g", beats: [{ beat: "quest_started" }, { beat: "quest_advanced" }], findings: [], errors: [], failedRequests: [], stuck: [], injected: [], deaths: [], dom: new Map(), renderers: [], counts: {}, mode: "guide", camera: "c", size: "1x1", startedAt: "t",
+    lastSnap: { tick: 600, quests: [{ id: "scrap_and_driftwood", state: "active", stage: 1, steps: 3, progress: 0, goal: 3, instruction: "Mine 3 Scrap Metal on Wreck Shore." }] } }, dir);
+  const md = readFileSync(join(dir, "report.md"), "utf8");
+  check(/Quest stages passed: 1; open: scrap_and_driftwood at step 2 of 3 \(0\/3: Mine 3 Scrap Metal/.test(md), "the report gives stages passed and step 2 of 3");
 }
 
 console.log(bad ? `${bad} check(s) failed` : "all checks passed");

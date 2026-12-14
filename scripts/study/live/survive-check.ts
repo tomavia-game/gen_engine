@@ -8,6 +8,17 @@
 //
 //   node_modules/.bin/tsx scripts/study/live/survive-check.ts <bundle.json> [--fresh | --state FILE[,FILE...]]
 //        [--until QUEST[,QUEST...]] [--limit SEC] [--old] [--verbose] [--setup JSON --fed-warm]
+//        [--place ITEM@X,Y] [--at X,Y] [--guide-past REGEX] [--camera first [--yaw RAD]] [--old-walk]
+//
+// --camera first walks as the live player does with a chase or first-person view: the view turns at
+// TURN_RATE while Z or X is held and W walks along it (travel.mjs footSteer). --old-walk walks as before the
+// fix: forward and turn held together (footSteerOld), straight at a marker on a solid cell, crafting only
+// within 1.6 tiles of a station's marker, and keys held through screenshots.
+// --shots SEC: a screenshot every SEC sim seconds, as the live run takes beats; each lasts --shot-ticks sim
+// ticks (default 90: the live run's 49 shots took 72 sim s and 3.6 wall min), during which a view turns by the
+// page's clock, about 3 times faster than the sim's (TURN_RATE x 3 per sim second). The fixed player lets go
+// of the keys for a shot and then looks again; --old-walk keeps holding what it held and then acts on where
+// the player stood before the shot (the old play loop's look).
 //
 // --setup JSON is an Injection applied after the start (test setup only, e.g. low needs, night and food in
 // the bag: '{"needs":{"hunger":0.2,"warmth":0.2},"hour":23,"items":{"seal_meat":2,"torch_item":2}}'), and
@@ -25,7 +36,11 @@ import { Button, type InputFrame, type UiCommand } from "../../../packages/spec/
 import { recipeGroups } from "../../../packages/runtime/src/ui/open/crafting.ts";
 import { routeTop, roadRoute, axisKeys } from "./nav.mjs";
 import { Walker } from "./walker.mjs";
-import { survivalStep, craftWith, placeWith, needAction, carriedLight, nearestLight, lightItems, PLACE_NEAR, WARM_ENOUGH, NEED_LOW } from "./survive.mjs";
+import { survivalStep, craftWith, placeWith, needAction, carriedLight, nearestLight, lightItems, approachPoint, solidAround, PLACE_NEAR, WARM_ENOUGH, NEED_LOW, STATION_REACH, AT_SIDE } from "./survive.mjs";
+import { footSteer, footSteerOld, routeLength, TURN_RATE, RUN_OVER } from "./travel.mjs";
+
+/** The live run at --play-size 640x360 played 0.68 sim seconds per wall second (its report). */
+const SIM_PER_WALL = 0.68;
 
 const argv = process.argv.slice(2);
 const bundle = argv.find((a) => !a.startsWith("--") && /\.json$/.test(a));
@@ -43,6 +58,30 @@ const until = opt("until").split(",").filter(Boolean);
 const limit = Number(opt("limit", "600"));
 const setup = opt("setup") ? JSON.parse(opt("setup")) : null;
 const fedWarm = argv.includes("--fed-warm");
+// --place ITEM@X,Y[;ITEM@X,Y]: blocks placed before play (through build mode, as a player would), e.g. the
+// Workbench Last Light Ice's live run put at 107,63. --guide-past REGEX: pass once the guide has shown a step
+// matching it and then moved on (e.g. "Salvage Pick" crafted).
+const prePlace = opt("place").split(";").filter(Boolean).map((t) => {
+  const [item, at] = t.split("@");
+  const [x, y] = at!.split(",").map(Number);
+  return { item: item!, x: x!, y: y! };
+});
+// --at X,Y: then put the player here (where the live run was stuck).
+const firstPerson = opt("camera") === "first";
+const oldWalk = argv.includes("--old-walk");
+let yaw = Number(opt("yaw", "0"));
+const shotsEvery = Number(opt("shots", "0"));
+// --pace TICKS: sim ticks between two looks at the screen beyond the slice itself (the live run's trace:
+// 45 to 260 ticks apart; default 0, a perfect loop).
+const pace = Number(opt("pace", "0"));
+const shotTicks = Number(opt("shot-ticks", "90"));
+// The old play loop acted on the look it took before a beat's screenshot: where the player stood then.
+let stale: { x: number; y: number } | null = null;
+let held = { moveX: 0, moveY: 0, turn: 0, buttons: 0 };
+let lastShot = -1;
+let shotCount = 0;
+const at = opt("at") ? opt("at").split(",").map(Number) : null;
+const guidePast = opt("guide-past") ? new RegExp(opt("guide-past")) : null;
 const b = JSON.parse(readFileSync(bundle, "utf8"));
 const spec = b.spec ?? b;
 const seed = spec.meta.seed;
@@ -185,9 +224,64 @@ async function tend(): Promise<boolean> {
 async function walkTo(t: { area: string; x: number; y: number }): Promise<void> {
   const p = P();
   const st = await walker.next({ x: p.x, y: p.y, tick: sim.state.tick }, t, sim.state.areaId);
+  if (firstPerson) {
+    // The view (yaw: forward is (sin yaw, -cos yaw)) turns while Z or X is held, by the page's clock: at
+    // the live run's pace TURN_RATE / SIM_PER_WALL per sim second. W walks along it; the look heading goes to
+    // the sim as the input layer sends it (lookHeading = yaw - pi/2). After its slice a decision's keys stay
+    // down for --pace more ticks (the loop reading the screen) unless it let go of them.
+    const me = { x: p.x, y: p.y, yaw };
+    const left = routeLength({ x: p.x, y: p.y }, walker.route);
+    const look = () => yaw - Math.PI / 2;
+    const rate = TURN_RATE / SIM_PER_WALL / 60;
+    if (oldWalk) {
+      const fs = footSteerOld(me, st.q);
+      const turn = fs.keys.includes("KeyX") ? 1 : fs.keys.includes("KeyZ") ? -1 : 0, fwd = fs.keys.includes("KeyW");
+      const buttons = left > RUN_OVER && fwd ? Button.Dash : 0;
+      for (let i = 0; i < 10 + pace; i++) {
+        yaw += turn * rate;
+        step({ moveX: fwd ? Math.sin(yaw) : 0, moveY: fwd ? -Math.cos(yaw) : 0, look: look(), buttons });
+      }
+      held = { moveX: fwd ? 1 : 0, moveY: 0, turn, buttons };
+      return;
+    }
+    const fs = footSteer(me, st.q);
+    if (fs.turn) {
+      // A timed tap: the page turns |turn| radians whatever the sim does meanwhile.
+      const n = Math.max(1, Math.round(Math.abs(fs.turn) / rate));
+      for (let i = 0; i < n; i++) {
+        yaw += fs.turn / n;
+        step({ look: look() });
+      }
+    }
+    held = { moveX: 0, moveY: 0, turn: 0, buttons: 0 };
+    if (!fs.forward) return;
+    const buttons = left > Math.max(RUN_OVER, 6) ? Button.Dash : 0;
+    const keep = left >= 6;
+    for (let i = 0; i < 10 + (keep ? pace : 0); i++) step({ moveX: Math.sin(yaw), moveY: -Math.cos(yaw), look: look(), buttons });
+    if (!keep) step({ look: look() }, pace);
+    held = keep ? { moveX: 1, moveY: 0, turn: 0, buttons } : held;
+    return;
+  }
   const k = axisKeys(st.dx, st.dy);
   const mx = (k.includes("KeyD") ? 1 : 0) - (k.includes("KeyA") ? 1 : 0), my = (k.includes("KeyS") ? 1 : 0) - (k.includes("KeyW") ? 1 : 0);
   step({ moveX: mx, moveY: my }, 10);
+  held = { moveX: mx, moveY: my, turn: 0, buttons: 0 };
+}
+
+/** A screenshot's pause (--shots): the old player's keys stay down through it, the fixed player's do not. */
+function shotPause(): void {
+  shotCount++;
+  if (oldWalk) stale = { x: P().x, y: P().y };
+  if (!oldWalk || (!held.moveX && !held.moveY && !held.turn)) {
+    step({ ...(firstPerson ? { look: yaw - Math.PI / 2 } : {}) }, shotTicks);
+    return;
+  }
+  for (let i = 0; i < shotTicks; i++) {
+    if (firstPerson) {
+      yaw += (held.turn * TURN_RATE) / SIM_PER_WALL / 60;
+      step({ moveX: held.moveX ? Math.sin(yaw) : 0, moveY: held.moveX ? -Math.cos(yaw) : 0, look: yaw - Math.PI / 2, buttons: held.buttons });
+    } else step({ moveX: held.moveX, moveY: held.moveY, buttons: held.buttons });
+  }
 }
 
 /**
@@ -206,6 +300,7 @@ const attackAt = (x: number, y: number, ticks = 8) => {
 };
 
 let oldTries = 0;
+let apPrev: { key: string; ap: { x: number; y: number } | null } | null = null;
 /** One look at the screen and what a person does about it. */
 async function act(): Promise<void> {
   const s = sim.state;
@@ -234,7 +329,9 @@ async function act(): Promise<void> {
       return step({}, 20);
   }
   if (!s.open) return step({}, 10);
-  const p = P();
+  const live = P();
+  const p = stale ? { ...live, x: stale.x, y: stale.y } : live;
+  stale = null;
   // Fight what is close and hostile (the live player's rule: within 2.4 tiles).
   const foe = s.entities.filter((e) => (e.kind === "enemy" || e.kind === "boss") && e.hp > 0)
     .map((e) => ({ e, d: Math.hypot(e.x - p.x, e.y - p.y) })).sort((a, z) => a.d - z.d)[0];
@@ -244,7 +341,18 @@ async function act(): Promise<void> {
   const tgt = g?.t && g.t.area === s.areaId ? g.t : null;
   const d = tgt ? Math.hypot(tgt.x - p.x, tgt.y - p.y) : Infinity;
   const sv = old ? null : survivalStep(g, spec.items);
-  if (sv?.verb === "craft" && (!tgt || d < 1.6)) {
+  // A marker on a solid cell: stand on the free cell beside it (act.mjs approachFor), unless --old-walk.
+  let ap: { x: number; y: number } | null = null;
+  if (tgt && !oldWalk) {
+    // The page's own lookup (survive.mjs solidAround), through the same document stand-in nav.mjs uses.
+    const solid = solidAround([tgt.x, tgt.y]) as boolean[] | null;
+    const key = `${Math.floor(tgt.x)},${Math.floor(tgt.y)}`;
+    ap = approachPoint(solid, tgt, p, apPrev?.key === key ? apPrev.ap : null);
+    apPrev = { key, ap };
+  }
+  const atSide = !!ap && Math.hypot(ap.x - p.x, ap.y - p.y) < AT_SIDE && d < 2;
+  if (verbose && tgt) console.log(`    act at ${p.x.toFixed(2)},${p.y.toFixed(2)} marker ${tgt.x},${tgt.y} d ${d.toFixed(2)} side ${ap ? `${ap.x},${ap.y}` : "-"} atSide ${atSide} around ${JSON.stringify(solidAround([tgt.x, tgt.y]))} ents ${JSON.stringify(sim.state.entities.filter((e) => Math.abs(e.x - tgt.x) < 2 && Math.abs(e.y - tgt.y) < 2.5).map((e) => [e.kind, e.ref, +e.x.toFixed(1), +e.y.toFixed(1), e.w, e.h]))}`);
+  if (sv?.verb === "craft" && (!tgt || d < (oldWalk ? 1.6 : Math.max(1.6, STATION_REACH)) || atSide)) {
     await craftWith(craftIO, sv);
     return step({}, 6);
   }
@@ -277,12 +385,12 @@ async function act(): Promise<void> {
     const l = d || 1;
     return step({ moveX: (tgt.x - p.x) / l, moveY: (tgt.y - p.y) / l }, 10);
   }
-  if (tgt && d < 1.5) {
+  if (tgt && (d < 1.5 || atSide)) {
     if (/\{attack\}/.test(g!.how) && !/\{interact\}/.test(g!.how)) return attackAt(tgt.x, tgt.y);
     step({ aimX: tgt.x - p.x, aimY: tgt.y - p.y, buttons: Button.Interact }, 4);
     return step({}, 8);
   }
-  if (tgt) return walkTo(tgt);
+  if (tgt) return walkTo(ap ? { ...tgt, x: ap.x, y: ap.y } : tgt);
   // No marker (survive, wait for morning): stand and look.
   return step({}, 20);
 }
@@ -297,6 +405,21 @@ for (const file of states) {
     sim.inject(setup);
     step({}, 2);
   }
+  for (const pp of prePlace) {
+    ui({ type: "build", item: pp.item });
+    cursor = { x: pp.x + 0.5, y: pp.y + 0.5 };
+    step({}, 2);
+    const okHere = sim.state.open?.build?.ok;
+    step({ buttons: Button.Attack }, 4);
+    ui({ type: "build", item: "" });
+    cursor = undefined;
+    console.log(`  placed ${pp.item} at ${pp.x},${pp.y}: ${okHere ? "yes" : `no (${sim.state.open?.build?.why ?? ""})`}`);
+  }
+  if (at) {
+    sim.inject({ pos: { x: at[0]!, y: at[1]! } });
+    step({}, 2);
+  }
+  let sawGuide = !!guidePast?.test(guide()?.text ?? "");
   walker = new Walker(async (a: unknown[]) => routeTop(a as never), async (a: unknown[]) => roadRoute(a as never), (r: Record<string, unknown>) => verbose && log(r));
   lights.length = 0;
   warming = false;
@@ -310,6 +433,10 @@ for (const file of states) {
   let ok = false;
   while ((sim.state.tick - t0) / 60 < limit) {
     await act();
+    if (shotsEvery && sim.state.mode === "playing" && (lastShot < 0 || (sim.state.tick - lastShot) / 60 >= shotsEvery)) {
+      lastShot = sim.state.tick;
+      shotPause();
+    }
     if (verbose && sim.state.tick % 120 < 12) console.log(`  [${(sim.state.tick / 60).toFixed(1)}s] ${sim.state.mode} ${sim.state.areaId} ${P()?.x.toFixed(1)},${P()?.y.toFixed(1)} target ${JSON.stringify(guide()?.t ?? null)} solid ${guide()?.t ? sim.solidAt(guide()!.t!.x, guide()!.t!.y) : "-"} inv ${JSON.stringify(sim.state.player.inventory)} hits ${counts.hit ?? 0}`);
     const g = guide()?.text ?? "";
     if (g !== lastGuide) {
@@ -317,6 +444,13 @@ for (const file of states) {
       console.log(`  [${(sim.state.tick / 60).toFixed(1)}s] guide: ${g}`);
     }
     const nd = sim.state.open?.needs;
+    if (guidePast) {
+      if (guidePast.test(guide()?.text ?? "")) sawGuide = true;
+      else if (sawGuide) {
+        ok = true;
+        break;
+      }
+    }
     const mustEat = (setup?.needs?.hunger ?? 1) < NEED_LOW;
     if (fedWarm && (!mustEat || (counts.eat ?? 0) > 0) && nd && (nd.hunger ?? 1) >= NEED_LOW && (nd.warmth ?? 1) >= NEED_LOW && !warming) {
       ok = true;
@@ -332,7 +466,7 @@ for (const file of states) {
   const crafts = logs.filter((l) => l.kind === "craft").length, places = logs.filter((l) => l.kind === "place").length;
   const nd = sim.state.open?.needs;
   const needsNow = nd ? ` (food ${(nd.hunger ?? 1).toFixed(2)}, warmth ${(nd.warmth ?? 1).toFixed(2)})` : "";
-  if (ok) console.log(`pass  ${name}: ${fedWarm ? "fed and warm" : until.join(", ")}${needsNow} after ${sec} sim s (${crafts} crafting visits, ${places} build visits, events ${JSON.stringify(counts)})`);
+  if (ok) console.log(`pass  ${name}: ${fedWarm ? "fed and warm" : guidePast ? `past "${guidePast.source}"` : until.join(", ")}${needsNow} after ${sec} sim s (${crafts} crafting visits, ${places} build visits, events ${JSON.stringify(counts)})`);
   else {
     failed++;
     const q = sim.state.quests.filter((x) => x.state === "active").map((x) => `${x.id}#${x.stage} ${x.progress}/${x.goal}`).join(", ");

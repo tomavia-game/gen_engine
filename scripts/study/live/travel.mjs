@@ -129,3 +129,41 @@ export class Approach {
     return tick - this.since > 180;
   }
 }
+
+/** Chase and first-person cameras turn at this rate while Z or X is held (CAMERA.look.key in @gen/spec), rad/s. */
+export const TURN_RATE = 2.2;
+/** Turn in place (no forward key) while the way is more than this far off the view's forward, radians. */
+export const TURN_FIRST = 0.6;
+
+/** Signed angle from the view's forward (sin yaw, -cos yaw) to point p, positive toward the right (X). */
+export function viewAngle(me, p) {
+  const bx = p.x - me.x, by = p.y - me.y;
+  const fx = Math.sin(me.yaw), fy = -Math.cos(me.yaw);
+  return Math.atan2(fx * by - fy * bx, fx * bx + fy * by);
+}
+
+/**
+ * On foot with the chase or first-person camera: turn toward the way first, walk once roughly facing it.
+ * The view turns by the page's own clock while Z or X is down, and a scripted loop spends wall seconds
+ * between two looks at the screen, so a turn key held across them turns the view by several radians, and
+ * forward held with it walks circles: Last Light Ice's live run circled its own Workbench 2 tiles away for a
+ * minute and a half and drifted off as far as 53 tiles. So a turn is a timed tap (`turn` radians, then let
+ * go), and forward is held only when the way is within TURN_FIRST of straight ahead.
+ * Returns { ang, turn, turnKey, forward }.
+ */
+export function footSteer(me, p) {
+  const ang = viewAngle(me, p);
+  const turn = Math.abs(ang) > 0.15 ? ang * 0.85 : 0;
+  return { ang, turn, turnKey: ang > 0 ? "KeyX" : "KeyZ", forward: Math.abs(ang) <= TURN_FIRST };
+}
+
+/** Wall milliseconds to hold a turn key for `rad` radians. */
+export const turnMs = (rad) => Math.max(40, Math.min(900, (Math.abs(rad) / TURN_RATE) * 1000));
+
+/** The steering before footSteer (kept for the checks): forward unless the way is behind, turning at the same time. */
+export function footSteerOld(me, p) {
+  const ang = viewAngle(me, p);
+  const keys = Math.abs(ang) > 1.6 ? [] : ["KeyW"];
+  if (Math.abs(ang) > 0.25) keys.push(ang > 0 ? "KeyX" : "KeyZ");
+  return { keys, ang, turnOnly: false };
+}

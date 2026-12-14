@@ -259,3 +259,56 @@ export function nearestLight(lights, x, y, max = 30) {
   }
   return best;
 }
+
+/** Standing within this many tiles of the free cell beside a marker counts as being at the marker. */
+export const AT_SIDE = 1.0;
+
+/** Within this many tiles of a station's marker its recipes can be made (BLOCKS.stationReach 3, with margin). */
+export const STATION_REACH = 2.4;
+
+/**
+ * Where to stand for a marker on a solid cell (a placed Workbench, a furnace, a block to use): the free cell
+ * beside it nearest the player, as its centre. `solid` is a 3x3 grid of flags around the marker's cell, row
+ * by row from its top-left. Null when the marker's cell is not solid or nothing beside it is free. `prefer`
+ * (the cell chosen before) is kept while it is still free, so the player does not swing between two sides.
+ */
+export function approachPoint(solid, tgt, from, prefer = null) {
+  if (!solid?.[4]) return null;
+  const cx = Math.floor(tgt.x), cy = Math.floor(tgt.y);
+  if (prefer) {
+    const i = (Math.floor(prefer.y) - cy + 1) * 3 + (Math.floor(prefer.x) - cx + 1);
+    if (i >= 0 && i < 9 && i !== 4 && Math.abs(Math.floor(prefer.x) - cx) <= 1 && Math.abs(Math.floor(prefer.y) - cy) <= 1 && !solid[i]) return prefer;
+  }
+  let best = null, bd = Infinity;
+  for (let i = 0; i < 9; i++) {
+    if (i === 4 || solid[i]) continue;
+    const x = cx + (i % 3) - 1 + 0.5, y = cy + Math.floor(i / 3) - 1 + 0.5;
+    // Straight sides first: a corner cell can be cut off by the two cells beside it.
+    const diag = i % 2 === 0;
+    if (diag && solid[i % 3 === 0 ? i + 1 : i - 1] && solid[i < 4 ? i + 3 : i - 3]) continue;
+    const d = Math.hypot(x - from.x, y - from.y) + (diag ? 0.3 : 0);
+    if (d < bd) (bd = d), (best = { x, y });
+  }
+  return best;
+}
+
+/**
+ * In the page (or against a sim in Node): the 3x3 "cannot stand here" flags around (x, y), for approachPoint,
+ * by the same rule as nav.mjs routeTop (solid, breakable, pit, low and, without swim, water tiles; anything
+ * the sim calls solid).
+ */
+export function solidAround([x, y]) {
+  const c = document.querySelector("[data-gen-player]")?.__genPlayer;
+  const sim = c?.sim;
+  const s = c?.state;
+  const area = c?.builtWorld?.areas?.[s?.areaId];
+  if (!sim?.solidAt || !area) return null;
+  const swim = (s.player.abilities || []).includes("swim");
+  const out = [];
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+    const tx = Math.floor(x) + dx, ty = Math.floor(y) + dy;
+    const t = area.tiles && tx >= 0 && ty >= 0 && tx < area.w && ty < area.h ? area.tiles[ty * area.w + tx] : 1;
+    out.push(t === 1 || t === 7 || t === 6 || t === 8 || (t === 5 && !swim) || !!sim.solidAt(tx + 0.5, ty + 0.5));
+  }
+  return out;
+}
