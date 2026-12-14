@@ -55,6 +55,13 @@ export function itemCount(k: Knowledge, id: string, n: number): string {
   return count(n, name);
 }
 
+/** n more of an item than the player holds: "3 more Pelts", "20 more Glim", "one more Pelt". */
+export function itemMore(k: Knowledge, id: string, n: number): string {
+  const name = itemName(k, id);
+  if (isMass(k, id)) return `${n} more ${name}`;
+  return n === 1 ? `one more ${name}` : `${n} more ${plural(name)}`;
+}
+
 /** Bare plural or mass form: "Ember Shards", "Glim". */
 export function itemPlural(k: Knowledge, id: string): string {
   return isMass(k, id) ? itemName(k, id) : plural(itemName(k, id));

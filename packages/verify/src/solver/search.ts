@@ -23,6 +23,7 @@
  */
 import type { Action, Cond, Gate, Objective, Recipe } from "@gen/spec";
 import { INF, type Model } from "./model";
+import { freshFrom } from "@gen/sim/open/missions/fresh";
 import { GIVING_OBJECTS } from "../supply";
 import { S } from "./state";
 import { repPoints, rewardMoney, type OpenModel } from "../open/model";
@@ -509,7 +510,7 @@ export class Engine {
   /* ------------------------------------------------------- objectives */
 
   /** Objectives satisfied by the state itself (not by an action at a place). */
-  stateMet(o: Objective, s: S, P: Map<string, number>, q?: string): boolean {
+  stateMet(o: Objective, s: S, P: Map<string, number>, q = ""): boolean {
     switch (o.type) {
       case "reach": {
         if (s.regions.has(o.ref)) return true;
@@ -519,7 +520,11 @@ export class Engine {
       case "defeat":
         if (this.m.ix.bosses.has(o.ref)) return s.bosses.has(o.ref);
         return this.canDamage(s) && this.enemies(s, P).has(o.ref);
-      case "collect": return s.count(o.ref) + (q ? this.handedLater(s, q, o.ref) : 0) >= o.n;
+      // A mission's collect of something spent counts copies gained after it began (sim open/missions/fresh.ts):
+      // when the world supplies them, what is held does not do; the source must be in reach (it never runs out).
+      case "collect":
+        if (q && this.o && this.freshWorld(q, s)) return s.count(o.ref) >= INF / 2;
+        return s.count(o.ref) + (q ? this.handedLater(s, q, o.ref) : 0) >= o.n;
       // Handed in before the stage came round: the sim's quest update passes it at once.
       case "deliver":
         if (q && this.handed(s, q, s.quests.get(q)!) >= o.n) return true;
@@ -533,6 +538,12 @@ export class Engine {
       case "defend": return this.objectReady(s, P, o.ref);
       default: return !!this.o && this.openMet(o, s, P);
     }
+  }
+
+  /** Does quest `q`'s current stage ask for fresh copies the world (not its own begin actions) supplies? */
+  private freshWorld(q: string, s: S): boolean {
+    const k = s.quests.get(q);
+    return k !== undefined && freshFrom(this.m.spec, q, k) === "world";
   }
 
   /* ------------------------------------------------------- open world */

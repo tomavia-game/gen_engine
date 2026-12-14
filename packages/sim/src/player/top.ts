@@ -7,6 +7,7 @@ import { approach, sign } from "../math";
 import { HIT_D, HIT_L, HIT_R, HIT_U, moveBody, slideCorner } from "../world/collide";
 import { emitMove, hazardCheck, trackSafeSpot } from "./common";
 import { faceLook } from "../combat/aim";
+import { skyAt } from "../world/sky";
 
 export function updateTopPlayer(g: Game): void {
   const e = g.player;
@@ -26,7 +27,13 @@ export function updateTopPlayer(g: Game): void {
 
   const wasWater = P.inWater;
   P.inWater = g.grid.atf(e.x, e.y) === Tile.Water;
-  if (P.inWater !== wasWater) emitMove(g, "splash");
+  // Open sky over an islands channel is Water for collision but makes no splash (world/sky.ts): the
+  // water tile is this one when stepping in, the one the last move came from when stepping out.
+  if (P.inWater !== wasWater) {
+    const wx = P.inWater ? e.x : e.x - e.vx * dt;
+    const wy = P.inWater ? e.y : e.y - e.vy * dt;
+    if (!skyAt(g.area, Math.floor(wx), Math.floor(wy))) emitMove(g, "splash");
+  }
 
   let speed = g.moveSpeed * (e.chillT > 0 ? FEEL.playerChillMul : 1) * (P.blockT >= 0 ? FEEL.blockMoveMul : 1) * (P.inWater ? 0.6 : 1);
 

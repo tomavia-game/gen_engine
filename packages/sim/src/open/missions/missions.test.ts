@@ -5,7 +5,7 @@
  * level (S3) are faked through `setMissionDeps` and two stand-in actions.
  */
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { Button, ECONOMY, Flag, MISSION, STORY, type Action, type GameSpec, type SimEvent } from "@gen/spec";
+import { Button, ECONOMY, Flag, MISSION, STORY, districtAt, type Action, type GameSpec, type SimEvent } from "@gen/spec";
 import type { Entity } from "../../entity";
 import type { Game } from "../../game";
 import { ACTION_IMPLS } from "../../logic";
@@ -19,7 +19,9 @@ import { chaseShare } from "./objectives";
 import { survivalData } from "../survival/api";
 import { landmarkPoint } from "./places";
 import { raceMinRoute, raceRouteOf } from "./race";
-import { pathLength, roadPath } from "./roads";
+import { pathLength, roadPath, roadSearches } from "./roads";
+import { reachableDistricts } from "../city/places";
+import { createHash } from "node:crypto";
 import { sharedName } from "./describe";
 import { offerFirst } from "./offers";
 import { spawnVehicle, vdata } from "../vehicles";
@@ -356,6 +358,23 @@ describe("chase", () => {
     expect(g.state.mode).toBe("playing");
   });
 
+  it("a waiting target hurt by something else while the player is far off does not set off or fail the chase (review m1)", () => {
+    const g = game(CITY, [chase()]);
+    const plaza = lm(g, "glass_plaza");
+    start(g, "m", { x: plaza.x - MISSION.chaseEscape - 10, y: plaza.y });
+    run(g, 5);
+    const e = live(g).find((x) => x.ref === "syndicate_driver" && x.ai.owMission === "m")!;
+    // Traffic, the law or an ambient foe scrapes it far from the player.
+    e.hp = Math.max(1, e.hp - 1);
+    run(g, 5);
+    expect(missions(g).stages.m!.c.go ?? 0).toBe(0);
+    expect(g.state.open!.failed).toBeFalsy();
+    // Hurt with the player in reach, it runs.
+    place(g, plaza.x - MISSION.chaseStart - 6, plaza.y);
+    run(g, 2);
+    expect(missions(g).stages.m!.c.go).toBe(1);
+  });
+
   it("taken just inside chaseEscape of a waiting target, stepping back does not fail the chase (armed only from chaseStart)", () => {
     const g = game(CITY, [chase()]);
     const plaza = lm(g, "glass_plaza");
@@ -605,6 +624,48 @@ describe("race", () => {
     const startAt = lm(g, "race_line");
     start(g, "m", { x: startAt.x, y: startAt.y + 12 });
     expect(missions(g).stages.m!.limit).toBeGreaterThan(raceMinRoute(2) / 25);
+  });
+
+  // Review m3: the route kept to districts the player can reach, built with few road searches, the same as before.
+  it("builds the same routes as before from a handful of road searches", () => {
+    const g = game(CITY, [race()]);
+    const o = { type: "race" as const, ref: "race_line", to: "lighthouse_point", n: 3 };
+    const h = createHash("sha256");
+    let most = 0;
+    for (const t of [1, 2, 3, 4, 5]) {
+      const before = roadSearches();
+      h.update(JSON.stringify(raceRouteOf(g, o, lm(g, "race_line"), t)));
+      most = Math.max(most, roadSearches() - before);
+    }
+    // Recorded from the routes as built before the searches were shared (one Dijkstra per leg per place).
+    expect(h.digest("hex").slice(0, 16)).toBe("bb2b8bcc1eb048f5");
+    // Every pair of places as a tier-5 race: two searches a round, one per leg kept, one back for the laps.
+    const pois = g.world.areas.open!.open!.pois;
+    for (const s of pois) for (const e of pois) {
+      if (s === e) continue;
+      const before = roadSearches();
+      raceRouteOf(g, { type: "race", ref: s.id, to: e.id, n: 3 }, { x: s.x, y: s.y }, 5);
+      most = Math.max(most, roadSearches() - before);
+    }
+    expect(most).toBeLessThanOrEqual(3 * MISSION.raceWaypoints + 3);
+  });
+
+  it("never routes a race through a district the player cannot reach yet", () => {
+    const g = game(CITY, [race()], (s) => {
+      for (const r of s.regions) for (const c of r.connections) if (c.to === "harbor_row") c.gate = { kind: "flag", ref: "harbor_shut", n: 1 };
+    });
+    const a = g.world.areas.open!;
+    const ok = reachableDistricts(g);
+    expect(ok.has("harbor_row")).toBe(false);
+    const pois = a.open!.pois.filter((p) => ok.has(p.district));
+    let races = 0;
+    for (const s of pois) for (const e of pois) {
+      if (s === e) continue;
+      const route = raceRouteOf(g, { type: "race", ref: s.id, to: e.id, n: 3 }, { x: s.x, y: s.y }, 3);
+      races++;
+      for (const p of route) expect(districtAt(a, p.x, p.y), `${s.id} to ${e.id}`).not.toBe("harbor_row");
+    }
+    expect(races).toBeGreaterThan(10);
   });
 
   it("time runs out; retry restarts the clock from the start line", () => {

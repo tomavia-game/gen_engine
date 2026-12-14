@@ -27,6 +27,8 @@ export {
 } from "./text";
 export { evaluateChecklist, evaluateItem, obtainableAbilities, type ChecklistResult } from "./checklist";
 export { staticSupply, scatteredItems, type Supply } from "./supply";
+// The sim's rule for a mission's collect of something spent (copies gained since the stage began), for compile.
+export { freshCollect, freshFrom } from "@gen/sim/open/missions/fresh";
 export { fightsIn, promisesPeace, playerWeaponIds, HARMLESS_WEAPONS, FIGHT_BEATS, FIGHTING_ROLES, type Fight } from "./peace";
 export {
   checkPromises, unkeptNames, unkeptAbilities, unsourcedItems, unkeptPromiseHits, unkeptConditions, keepsCondition, strayItems, repeatedCrafts, storyOrder, nameForms,

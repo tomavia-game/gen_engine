@@ -331,6 +331,12 @@ function emptyChests(f: Facts, q: Quest, fix: Fix): void {
 
 /* ------------------------------------------------------------------ drops */
 
+/** Does this person's dialogue have a node with choices? */
+function offersChoice(s: GameSpec, npc: string): boolean {
+  const id = s.npcs.find((n) => n.id === npc)?.dialogue;
+  return !!s.dialogues.find((d) => d.id === id)?.nodes.some((n) => n.choices.length > 0);
+}
+
 /** Why stage `si` of `q` is already met when it begins, or "". */
 function metBecause(f: Facts, q: Quest, si: number): string {
   const s = f.spec;
@@ -342,7 +348,9 @@ function metBecause(f: Facts, q: Quest, si: number): string {
       if (endsAt(f, q, si - 1).has(o.ref)) return si === 0 ? `the mission is taken at ${o.ref}` : `the stage before ends at ${o.ref}`;
       return "";
     case "talk":
-      if (prev?.objective.type === "deliver" && prev.objective.to === o.ref && s.npcs.some((n) => n.id === o.ref)) return `handing ${prev.objective.ref} to ${o.ref} in the stage before was that conversation`;
+      // Not when the person's dialogue offers a choice: that talk is where the player chooses (an ending's choice
+      // is met by it, verify's open.ending_unreachable), and the hand-over does not ask it (Milestone 2 review, M1).
+      if (prev?.objective.type === "deliver" && prev.objective.to === o.ref && s.npcs.some((n) => n.id === o.ref) && !offersChoice(s, o.ref)) return `handing ${prev.objective.ref} to ${o.ref} in the stage before was that conversation`;
       return "";
     case "collect": {
       const n = surelyHeld(f, q, si, o.ref);

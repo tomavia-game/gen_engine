@@ -3,7 +3,7 @@
  * generated worlds, timed in plain Node (vitest's transform slows the bots several
  * fold; open.acceptance.test.ts runs this in a child process).
  *
- *   tsx scripts/open-acceptance.ts <fixture> [seed,seed,...] [drill] [islands]
+ *   tsx scripts/open-acceptance.ts <fixture> [seed,seed,...] [drill] [islands]   (the last three in any order)
  *
  * With `islands`, the fixture is built with `open.layout = "islands"` (every district its own island,
  * joined by bridges): a probe of the islands layout, not part of the acceptance run.
@@ -21,11 +21,15 @@ import { buildWorld } from "@gen/worldgen";
 import { missionPlan } from "../src/open/plan";
 import { openPlaytests } from "../src/dynamic/open/playtest";
 
-const [name = "open_saltmarrow", seedArg, mode] = process.argv.slice(2);
-const drill = mode === "drill";
+// The words after the fixture come in any order: a seed list (digits and commas), "drill", "islands".
+const [name = "open_saltmarrow", ...rest] = process.argv.slice(2);
+const seedArg = rest.find((a) => /^\d+(,\d+)*$/.test(a));
+const drill = rest.includes("drill");
+const islands = rest.includes("islands");
+const unknown = rest.filter((a) => a !== seedArg && a !== "drill" && a !== "islands");
+if (unknown.length) throw new Error(`open-acceptance: unknown argument ${unknown.join(" ")} (seeds as 1,2,3; "drill"; "islands")`);
 const raw = OPEN_FIXTURES[name];
 if (!raw) throw new Error(`unknown open fixture ${name}`);
-const islands = process.argv.slice(2).includes("islands");
 const spec = parseSpec(islands ? { ...raw, open: { ...raw.open!, layout: "islands" } } : raw);
 const seeds = seedArg ? seedArg.split(",").map(Number) : [spec.meta.seed];
 const plan = missionPlan(spec);

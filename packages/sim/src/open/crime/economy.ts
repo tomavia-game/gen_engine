@@ -16,6 +16,7 @@ import type { ObjectImpl } from "../../objects";
 import { spawnPickup } from "../../spawn";
 import { takeItem } from "../../logic/items";
 import { poiKind, type PoiKindImpl } from "../core";
+import { openSignal } from "../systems";
 import { crime } from "./data";
 import { clearWanted, hasWanted, stars } from "./wanted";
 
@@ -35,6 +36,8 @@ export function giveMoney(g: Game, amount: number): void {
   if (n < 0) return void takeMoney(g, -n);
   const inv = g.d.state.player.inventory;
   inv[cur] = (inv[cur] ?? 0) + n;
+  // Pay, takings and income count toward a mission stage that asks for money gained since it began.
+  openSignal(g, "gained", cur, n);
   announce(g, n);
 }
 

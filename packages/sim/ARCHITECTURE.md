@@ -490,6 +490,12 @@ dialogue must end first, declined givers and the places the player stands at.
   `reach` holds only while the player is in the district or at the landmark
   (`atLandmark` in `logic/index.ts`, the test that marks a landmark seen). An
   escape from the law named as a faction also needs the stars under the bound.
+  A `collect` of something spent or used up counts copies gained since the
+  stage began (`c.fresh`, `c.got`; the `gained` signal from `giveItem` and
+  `giveMoney`) when the stage puts down enough or the world renews the item
+  (`fresh.ts`, `freshFrom`, read from the spec alone); otherwise what is held.
+  A `deliver` takes only hand-ins made during the stage (`lastTaking` in
+  `logic/quests.ts`), and an escort arrives only with the player there too.
   Regional quests, quests without `mission` and records saved without the mark
   keep `g.d.talked` and `g.d.landmarksSeen`. The full table is in
   docs/OPENWORLD.md, "What counts in a mission stage".
@@ -910,7 +916,12 @@ and no spec id ever reaches a sentence.
   line names the person escorted. For a defeat step `hunt()` points at a foe the player
   can reach now (the nearest live foe with no shut way between, then the
   nearest placed one in reach, then the nearest at all) and works back through
-  a seal only when every foe is shut away. In a game with waves a survive step
+  a seal only when every foe is shut away. When none of the foes asked for can
+  be walked to now (`canWalk`, `world/reach.ts`: a bounded flood over the live
+  grid, where shut doors are solid, cached per grid and redone only when a tile
+  changes or the player leaves what it reached), a `clear` door held shut by
+  other foes is the step ("Defeat the enemies here", the reason says the door
+  opens then). In a game with waves a survive step
   names the wave region and points at the wave room until a wave runs. When a
   shut way cannot be opened the step is dropped and the next source is tried; with nothing at
   all the guide falls back to the stage's own instruction.
