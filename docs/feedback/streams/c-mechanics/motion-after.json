@@ -1,0 +1,901 @@
+{
+ "note": "Virtual time: the shell frame function is called with exact 1000/Hz ms timestamps; see packages/runtime/scripts/motion-check.mjs",
+ "games": {
+  "heat_run": {
+   "game": "heat_run",
+   "seed": 2100714861,
+   "vehicle": "street_sedan",
+   "label": "after",
+   "size": "960x540",
+   "virtualTime": true,
+   "views": {
+    "chase": {
+     "view": "chase",
+     "frames": 975,
+     "crashes": 4,
+     "crashPhases": [
+      "turn",
+      "slalom"
+     ],
+     "drawn": true,
+     "jumps": {
+      "turn": {
+       "perSec": 0.7741935483870981,
+       "maxDeg": 45.000000000000014,
+       "count": 2
+      },
+      "slalom": {
+       "perSec": 0,
+       "maxDeg": 0,
+       "count": 0
+      }
+     },
+     "spriteViews": 6,
+     "simHeadingMaxStepDeg": 30.586456528166032,
+     "drawnHeadingMaxStepDeg": 22.96431769799297,
+     "position": {
+      "rms": 6.1887443842421804e-15,
+      "travel": 0.2666666666660448,
+      "rel": 2.3207791440962293e-14
+     },
+     "cameraPosition": {
+      "rms": 7.88913209497216e-15,
+      "travel": 0.26666666666604255,
+      "rel": 2.958424535621484e-14
+     },
+     "camera": {
+      "lagMeanDeg": 11.501543473920313,
+      "lagMaxDeg": 44.7593484326302,
+      "overshootDeg": 0,
+      "yawD2RmsDeg": 0.39795172991362493
+     },
+     "delay": {
+      "throttle": {
+       "sim": 0,
+       "drawn": 0,
+       "camera": 0
+      },
+      "steer": {
+       "sim": 0,
+       "drawn": 0,
+       "camera": 1
+      }
+     },
+     "rates": {
+      "50": {
+       "dup": 0,
+       "skip": 0,
+       "frames": 49,
+       "steps": {
+        "1": 40,
+        "2": 10
+       },
+       "position": {
+        "rms": 4.586533637279209e-15,
+        "travel": 0.3199999999999988,
+        "rel": 1.4332917616497583e-14
+       },
+       "cameraPosition": {
+        "rms": 4.586533637279209e-15,
+        "travel": 0.3199999999999988,
+        "rel": 1.4332917616497583e-14
+       }
+      },
+      "60": {
+       "dup": 0,
+       "skip": 0,
+       "frames": 59,
+       "steps": {
+        "1": 60
+       },
+       "position": {
+        "rms": 6.2586759190143594e-15,
+        "travel": 0.2666666666660447,
+        "rel": 2.3470034696358587e-14
+       },
+       "cameraPosition": {
+        "rms": 6.2586759190143594e-15,
+        "travel": 0.2666666666660447,
+        "rel": 2.3470034696358587e-14
+       }
+      },
+      "144": {
+       "dup": 0,
+       "skip": 0,
+       "frames": 143,
+       "steps": {
+        "0": 84,
+        "1": 60
+       },
+       "position": {
+        "rms": 8.432590861629687e-16,
+        "travel": 0.11111111111193855,
+        "rel": 7.5893317754102e-15
+       },
+       "cameraPosition": {
+        "rms": 8.432590861629687e-16,
+        "travel": 0.11111111111193855,
+        "rel": 7.5893317754102e-15
+       }
+      }
+     },
+     "errors": [],
+     "seconds": 42
+    },
+    "first": {
+     "view": "first",
+     "frames": 975,
+     "crashes": 6,
+     "crashPhases": [
+      "accel",
+      "turn",
+      "slalom",
+      "brake"
+     ],
+     "drawn": false,
+     "jumps": null,
+     "spriteViews": null,
+     "simHeadingMaxStepDeg": 21.358337844474736,
+     "drawnHeadingMaxStepDeg": 10.940887034473894,
+     "position": {
+      "rms": 6.1887443842421804e-15,
+      "travel": 0.2666666666660448,
+      "rel": 2.3207791440962293e-14
+     },
+     "cameraPosition": {
+      "rms": 6.1887443842421804e-15,
+      "travel": 0.2666666666660448,
+      "rel": 2.3207791440962293e-14
+     },
+     "camera": {
+      "lagMeanDeg": 3.7432555745256857,
+      "lagMaxDeg": 6.019622734110098,
+      "overshootDeg": 0,
+      "yawD2RmsDeg": 0.3257719586334915
+     },
+     "delay": {
+      "throttle": {
+       "sim": 0,
+       "drawn": 0,
+       "camera": 0
+      },
+      "steer": {
+       "sim": 0,
+       "drawn": 0,
+       "camera": 0
+      }
+     },
+     "rates": {
+      "50": {
+       "dup": 0,
+       "skip": 0,
+       "frames": 49,
+       "steps": {
+        "1": 40,
+        "2": 10
+       },
+       "position": {
+        "rms": 4.586533637279209e-15,
+        "travel": 0.3199999999999988,
+        "rel": 1.4332917616497583e-14
+       },
+       "cameraPosition": {
+        "rms": 4.586533637279209e-15,
+        "travel": 0.3199999999999988,
+        "rel": 1.4332917616497583e-14
+       }
+      },
+      "60": {
+       "dup": 0,
+       "skip": 0,
+       "frames": 59,
+       "steps": {
+        "1": 60
+       },
+       "position": {
+        "rms": 6.2586759190143594e-15,
+        "travel": 0.2666666666660447,
+        "rel": 2.3470034696358587e-14
+       },
+       "cameraPosition": {
+        "rms": 6.2586759190143594e-15,
+        "travel": 0.2666666666660447,
+        "rel": 2.3470034696358587e-14
+       }
+      },
+      "144": {
+       "dup": 0,
+       "skip": 0,
+       "frames": 143,
+       "steps": {
+        "0": 84,
+        "1": 60
+       },
+       "position": {
+        "rms": 8.432590861629687e-16,
+        "travel": 0.11111111111193855,
+        "rel": 7.5893317754102e-15
+       },
+       "cameraPosition": {
+        "rms": 8.432590861629687e-16,
+        "travel": 0.11111111111193855,
+        "rel": 7.5893317754102e-15
+       }
+      }
+     },
+     "errors": [],
+     "seconds": 36
+    },
+    "overhead": {
+     "view": "overhead",
+     "frames": 975,
+     "crashes": 3,
+     "crashPhases": [
+      "turn",
+      "slalom"
+     ],
+     "drawn": true,
+     "jumps": {
+      "turn": {
+       "perSec": 1.161290322580647,
+       "maxDeg": 45.000000000000014,
+       "count": 3
+      },
+      "slalom": {
+       "perSec": 0,
+       "maxDeg": 0,
+       "count": 0
+      }
+     },
+     "spriteViews": 6,
+     "simHeadingMaxStepDeg": 30.586456528166032,
+     "drawnHeadingMaxStepDeg": 22.96431769799297,
+     "position": {
+      "rms": 6.1887443842421804e-15,
+      "travel": 0.2666666666660448,
+      "rel": 2.3207791440962293e-14
+     },
+     "cameraPosition": {
+      "rms": 0.00014356567480745206,
+      "travel": 0.26993138627999,
+      "rel": 0.0005318598803420977
+     },
+     "camera": {
+      "lagMeanDeg": 30.609001564776126,
+      "lagMaxDeg": 88.42421963049732,
+      "overshootDeg": 0,
+      "yawD2RmsDeg": 0.1962343677225828
+     },
+     "delay": {
+      "throttle": {
+       "sim": 0,
+       "drawn": 0,
+       "camera": 0
+      },
+      "steer": {
+       "sim": 0,
+       "drawn": 0,
+       "camera": 2
+      }
+     },
+     "rates": {
+      "50": {
+       "dup": 0,
+       "skip": 0,
+       "frames": 49,
+       "steps": {
+        "1": 40,
+        "2": 10
+       },
+       "position": {
+        "rms": 4.586533637279209e-15,
+        "travel": 0.3199999999999988,
+        "rel": 1.4332917616497583e-14
+       },
+       "cameraPosition": {
+        "rms": 0.00020277507477470757,
+        "travel": 0.3238220434122674,
+        "rel": 0.0006261929318892866
+       }
+      },
+      "60": {
+       "dup": 0,
+       "skip": 0,
+       "frames": 59,
+       "steps": {
+        "1": 60
+       },
+       "position": {
+        "rms": 6.2586759190143594e-15,
+        "travel": 0.2666666666660447,
+        "rel": 2.3470034696358587e-14
+       },
+       "cameraPosition": {
+        "rms": 0.0001438243846858182,
+        "travel": 0.26993669864193454,
+        "rel": 0.0005328078227577283
+       }
+      },
+      "144": {
+       "dup": 0,
+       "skip": 0,
+       "frames": 143,
+       "steps": {
+        "0": 84,
+        "1": 60
+       },
+       "position": {
+        "rms": 8.432590861629687e-16,
+        "travel": 0.11111111111193855,
+        "rel": 7.5893317754102e-15
+       },
+       "cameraPosition": {
+        "rms": 0.000025603982828712602,
+        "travel": 0.11253512500404589,
+        "rel": 0.00022751992169371191
+       }
+      }
+     },
+     "errors": [],
+     "seconds": 39
+    },
+    "2d": {
+     "view": "2d",
+     "frames": 855,
+     "crashes": 5,
+     "crashPhases": [
+      "turn",
+      "settle",
+      "brake"
+     ],
+     "drawn": true,
+     "jumps": {
+      "turn": {
+       "perSec": 1.3740458015267194,
+       "maxDeg": 23.17647998768447,
+       "count": 3
+      },
+      "slalom": {
+       "perSec": 0,
+       "maxDeg": 0.9015167473587083,
+       "count": 0
+      }
+     },
+     "spriteViews": 0,
+     "simHeadingMaxStepDeg": 30.788039870365996,
+     "drawnHeadingMaxStepDeg": 23.17647998768447,
+     "position": {
+      "rms": 6.1887443842421804e-15,
+      "travel": 0.2666666666660448,
+      "rel": 2.3207791440962293e-14
+     },
+     "cameraPosition": {
+      "rms": 0.00002337886237926728,
+      "travel": 0.26656898085788816,
+      "rel": 0.00008770286139080411
+     },
+     "camera": null,
+     "delay": {
+      "throttle": {
+       "sim": 0,
+       "drawn": 0,
+       "camera": 6
+      },
+      "steer": {
+       "sim": 0,
+       "drawn": 0,
+       "camera": null
+      }
+     },
+     "rates": {
+      "50": {
+       "dup": 0,
+       "skip": 0,
+       "frames": 49,
+       "steps": {
+        "1": 40,
+        "2": 10
+       },
+       "position": {
+        "rms": 4.586533637279209e-15,
+        "travel": 0.3199999999999988,
+        "rel": 1.4332917616497583e-14
+       },
+       "cameraPosition": {
+        "rms": 0.000032829931738013255,
+        "travel": 0.3198815919423885,
+        "rel": 0.00010263151292533898
+       }
+      },
+      "60": {
+       "dup": 0,
+       "skip": 0,
+       "frames": 59,
+       "steps": {
+        "1": 60
+       },
+       "position": {
+        "rms": 6.2586759190143594e-15,
+        "travel": 0.2666666666660447,
+        "rel": 2.3470034696358587e-14
+       },
+       "cameraPosition": {
+        "rms": 0.00002336890132344169,
+        "travel": 0.2665692038411872,
+        "rel": 0.00008766542041129433
+       }
+      },
+      "144": {
+       "dup": 0,
+       "skip": 0,
+       "frames": 143,
+       "steps": {
+        "0": 84,
+        "1": 60
+       },
+       "position": {
+        "rms": 8.432590861629687e-16,
+        "travel": 0.11111111111193855,
+        "rel": 7.5893317754102e-15
+       },
+       "cameraPosition": {
+        "rms": 0.000004584139419095632,
+        "travel": 0.1110609537676127,
+        "rel": 0.000041275887371610586
+       }
+      }
+     },
+     "errors": [],
+     "seconds": 18
+    }
+   }
+  },
+  "open_saltmarrow": {
+   "game": "open_saltmarrow",
+   "seed": 7307,
+   "vehicle": "hatchback",
+   "label": "after",
+   "size": "960x540",
+   "virtualTime": true,
+   "views": {
+    "chase": {
+     "view": "chase",
+     "frames": 955,
+     "crashes": 6,
+     "crashPhases": [
+      "turn",
+      "slalom"
+     ],
+     "drawn": true,
+     "jumps": {
+      "turn": {
+       "perSec": 1.1214953271028048,
+       "maxDeg": 45,
+       "count": 2
+      },
+      "slalom": {
+       "perSec": 0.6282722513089017,
+       "maxDeg": 45,
+       "count": 2
+      }
+     },
+     "spriteViews": 6,
+     "simHeadingMaxStepDeg": 30.704348249026353,
+     "drawnHeadingMaxStepDeg": 23.0543322539494,
+     "position": {
+      "rms": 0,
+      "travel": 0.21666666666616408,
+      "rel": 0
+     },
+     "cameraPosition": {
+      "rms": 0,
+      "travel": 0.21666666666616408,
+      "rel": 0
+     },
+     "camera": {
+      "lagMeanDeg": 12.04762227931278,
+      "lagMaxDeg": 44.93489770648608,
+      "overshootDeg": 0,
+      "yawD2RmsDeg": 0.4660783949693988
+     },
+     "delay": {
+      "throttle": {
+       "sim": 0,
+       "drawn": 0,
+       "camera": 0
+      },
+      "steer": {
+       "sim": 0,
+       "drawn": 0,
+       "camera": 1
+      }
+     },
+     "rates": {
+      "50": {
+       "dup": 0,
+       "skip": 0,
+       "frames": 49,
+       "steps": {
+        "1": 40,
+        "2": 10
+       },
+       "position": {
+        "rms": 6.32210032593583e-15,
+        "travel": 0.2600000000000023,
+        "rel": 2.4315770484368363e-14
+       },
+       "cameraPosition": {
+        "rms": 6.32210032593583e-15,
+        "travel": 0.2600000000000023,
+        "rel": 2.4315770484368363e-14
+       }
+      },
+      "60": {
+       "dup": 0,
+       "skip": 0,
+       "frames": 59,
+       "steps": {
+        "1": 60
+       },
+       "position": {
+        "rms": 0.000003495654868795681,
+        "travel": 0.21666666894446665,
+        "rel": 0.000016133791532520605
+       },
+       "cameraPosition": {
+        "rms": 0.0000034956554788650577,
+        "travel": 0.21666666997802195,
+        "rel": 0.000016133794271263075
+       }
+      },
+      "144": {
+       "dup": 0,
+       "skip": 0,
+       "frames": 143,
+       "steps": {
+        "0": 84,
+        "1": 60
+       },
+       "position": {
+        "rms": 5.8422703247134535e-15,
+        "travel": 0.09027777777845118,
+        "rel": 6.471437898095861e-14
+       },
+       "cameraPosition": {
+        "rms": 5.8422703247134535e-15,
+        "travel": 0.09027777777845118,
+        "rel": 6.471437898095861e-14
+       }
+      }
+     },
+     "errors": [],
+     "seconds": 29
+    },
+    "first": {
+     "view": "first",
+     "frames": 955,
+     "crashes": 6,
+     "crashPhases": [
+      "turn",
+      "slalom"
+     ],
+     "drawn": false,
+     "jumps": null,
+     "spriteViews": null,
+     "simHeadingMaxStepDeg": 30.704348249026353,
+     "drawnHeadingMaxStepDeg": 23.0543322539494,
+     "position": {
+      "rms": 0,
+      "travel": 0.21666666666616408,
+      "rel": 0
+     },
+     "cameraPosition": {
+      "rms": 0,
+      "travel": 0.21666666666616408,
+      "rel": 0
+     },
+     "camera": {
+      "lagMeanDeg": 4.174837054512559,
+      "lagMaxDeg": 29.58718281407301,
+      "overshootDeg": 0,
+      "yawD2RmsDeg": 0.8699548998972473
+     },
+     "delay": {
+      "throttle": {
+       "sim": 0,
+       "drawn": 0,
+       "camera": 0
+      },
+      "steer": {
+       "sim": 0,
+       "drawn": 0,
+       "camera": 0
+      }
+     },
+     "rates": {
+      "50": {
+       "dup": 0,
+       "skip": 0,
+       "frames": 49,
+       "steps": {
+        "1": 40,
+        "2": 10
+       },
+       "position": {
+        "rms": 6.32210032593583e-15,
+        "travel": 0.2600000000000023,
+        "rel": 2.4315770484368363e-14
+       },
+       "cameraPosition": {
+        "rms": 6.32210032593583e-15,
+        "travel": 0.2600000000000023,
+        "rel": 2.4315770484368363e-14
+       }
+      },
+      "60": {
+       "dup": 0,
+       "skip": 0,
+       "frames": 59,
+       "steps": {
+        "1": 60
+       },
+       "position": {
+        "rms": 0.000003495654868795681,
+        "travel": 0.21666666894446665,
+        "rel": 0.000016133791532520605
+       },
+       "cameraPosition": {
+        "rms": 0.000003495654868795681,
+        "travel": 0.21666666894446665,
+        "rel": 0.000016133791532520605
+       }
+      },
+      "144": {
+       "dup": 0,
+       "skip": 0,
+       "frames": 143,
+       "steps": {
+        "0": 84,
+        "1": 60
+       },
+       "position": {
+        "rms": 5.8422703247134535e-15,
+        "travel": 0.09027777777845118,
+        "rel": 6.471437898095861e-14
+       },
+       "cameraPosition": {
+        "rms": 5.8422703247134535e-15,
+        "travel": 0.09027777777845118,
+        "rel": 6.471437898095861e-14
+       }
+      }
+     },
+     "errors": [],
+     "seconds": 30
+    },
+    "overhead": {
+     "view": "overhead",
+     "frames": 955,
+     "crashes": 4,
+     "crashPhases": [
+      "turn",
+      "slalom"
+     ],
+     "drawn": true,
+     "jumps": {
+      "turn": {
+       "perSec": 1.8897637795275615,
+       "maxDeg": 45.000000000000014,
+       "count": 4
+      },
+      "slalom": {
+       "perSec": 1.3953488372093055,
+       "maxDeg": 45.000000000000014,
+       "count": 5
+      }
+     },
+     "spriteViews": 6,
+     "simHeadingMaxStepDeg": 30.704348249026353,
+     "drawnHeadingMaxStepDeg": 23.0543322539494,
+     "position": {
+      "rms": 0,
+      "travel": 0.21666666666616408,
+      "rel": 0
+     },
+     "cameraPosition": {
+      "rms": 0.00011664083130779954,
+      "travel": 0.21931912794260486,
+      "rel": 0.0005318315479456223
+     },
+     "camera": {
+      "lagMeanDeg": 36.54685729450159,
+      "lagMaxDeg": 109.92595527901877,
+      "overshootDeg": 0,
+      "yawD2RmsDeg": 0.23622281071685705
+     },
+     "delay": {
+      "throttle": {
+       "sim": 0,
+       "drawn": 0,
+       "camera": 0
+      },
+      "steer": {
+       "sim": 0,
+       "drawn": 0,
+       "camera": 2
+      }
+     },
+     "rates": {
+      "50": {
+       "dup": 0,
+       "skip": 0,
+       "frames": 49,
+       "steps": {
+        "1": 40,
+        "2": 10
+       },
+       "position": {
+        "rms": 6.32210032593583e-15,
+        "travel": 0.2600000000000023,
+        "rel": 2.4315770484368363e-14
+       },
+       "cameraPosition": {
+        "rms": 0.00016475474825428305,
+        "travel": 0.2631054102724688,
+        "rel": 0.0006261929318886487
+       }
+      },
+      "60": {
+       "dup": 0,
+       "skip": 0,
+       "frames": 59,
+       "steps": {
+        "1": 60
+       },
+       "position": {
+        "rms": 0,
+        "travel": 0.21666666666616408,
+        "rel": 0
+       },
+       "cameraPosition": {
+        "rms": 0.0001166834188734358,
+        "travel": 0.2193199718063538,
+        "rel": 0.0005320236817122161
+       }
+      },
+      "144": {
+       "dup": 0,
+       "skip": 0,
+       "frames": 143,
+       "steps": {
+        "0": 84,
+        "1": 60
+       },
+       "position": {
+        "rms": 5.8422703247134535e-15,
+        "travel": 0.09027777777845118,
+        "rel": 6.471437898095861e-14
+       },
+       "cameraPosition": {
+        "rms": 0.000020803235410459508,
+        "travel": 0.09143478903387983,
+        "rel": 0.00022751991479688516
+       }
+      }
+     },
+     "errors": [],
+     "seconds": 30
+    },
+    "2d": {
+     "view": "2d",
+     "frames": 955,
+     "crashes": 6,
+     "crashPhases": [
+      "turn",
+      "settle",
+      "slalom"
+     ],
+     "drawn": true,
+     "jumps": {
+      "turn": {
+       "perSec": 2.2900763358778655,
+       "maxDeg": 23.0543322539494,
+       "count": 5
+      },
+      "slalom": {
+       "perSec": 0.31413612565445087,
+       "maxDeg": 14.978527081317509,
+       "count": 1
+      }
+     },
+     "spriteViews": 0,
+     "simHeadingMaxStepDeg": 30.704348249026353,
+     "drawnHeadingMaxStepDeg": 23.0543322539494,
+     "position": {
+      "rms": 0,
+      "travel": 0.21666666666616408,
+      "rel": 0
+     },
+     "cameraPosition": {
+      "rms": 0.000018152588950084992,
+      "travel": 0.2166056201696876,
+      "rel": 0.00008380479202646893
+     },
+     "camera": null,
+     "delay": {
+      "throttle": {
+       "sim": 0,
+       "drawn": 0,
+       "camera": 6
+      },
+      "steer": {
+       "sim": 0,
+       "drawn": 0,
+       "camera": null
+      }
+     },
+     "rates": {
+      "50": {
+       "dup": 0,
+       "skip": 0,
+       "frames": 49,
+       "steps": {
+        "1": 40,
+        "2": 10
+       },
+       "position": {
+        "rms": 6.32210032593583e-15,
+        "travel": 0.2600000000000023,
+        "rel": 2.4315770484368363e-14
+       },
+       "cameraPosition": {
+        "rms": 0.000025556670450813195,
+        "travel": 0.25992393481820014,
+        "rel": 0.00009832365175869018
+       }
+      },
+      "60": {
+       "dup": 0,
+       "skip": 0,
+       "frames": 59,
+       "steps": {
+        "1": 60
+       },
+       "position": {
+        "rms": 0,
+        "travel": 0.21666666666616408,
+        "rel": 0
+       },
+       "cameraPosition": {
+        "rms": 0.00001815279743457429,
+        "travel": 0.2166056173369902,
+        "rel": 0.000083805755629747
+       }
+      },
+      "144": {
+       "dup": 0,
+       "skip": 0,
+       "frames": 143,
+       "steps": {
+        "0": 84,
+        "1": 60
+       },
+       "position": {
+        "rms": 5.8422703247134535e-15,
+        "travel": 0.09027777777845118,
+        "rel": 6.471437898095861e-14
+       },
+       "cameraPosition": {
+        "rms": 0.000003579327098138664,
+        "travel": 0.09024462226189181,
+        "rel": 0.00003966249742562366
+       }
+      }
+     },
+     "errors": [],
+     "seconds": 18
+    }
+   }
+  }
+ }
+}

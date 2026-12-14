@@ -17,5 +17,5 @@ Measured with `packages/runtime/scripts/motion-check.mjs` in virtual time (exact
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | chase | 1.83 | 1.95 | 45 | 0.0e+0 (0) | 0 | 0/0 of 59, jitter 0 | 0/0 of 143, jitter 0 | 10/10 of 49, jitter 0.84 | 59.35 / 141.22 | 0 | 0.28 | 0/0/0 | 0/0/2 | 4 (turn, slalom, brake) |
 | first | not drawn | not drawn | - | 0.0e+0 (0) | 0 | 0/0 of 59, jitter 0 | 0/0 of 143, jitter 0 | 10/10 of 49, jitter 0.84 | 59.35 / 141.22 | 0 | 0.28 | 0/0/0 | 0/0/2 | 4 (turn, slalom) |
-| overhead | 2.29 | 2.14 | 45 | 0.0e+0 (0) | 0 | 0/0 of 59, jitter 0 | 0/0 of 143, jitter 0 | 10/10 of 49, jitter 0.84 | 59.34 / 147.05 | 13.68 | 0.42 | 0/0/0 | 0/0/2 | 4 (turn, slalom) |
+| overhead | 2.29 | 2.14 | 45 | 0.0e+0 (0) | 0 | 0/0 of 59, jitter 0 | 0/0 of 143, jitter 0 | 10/10 of 49, jitter 0.84 | 59.34 / 147.05 | 0 | 0.42 | 0/0/0 | 0/0/2 | 4 (turn, slalom) |
 | 2d | 2.29 | 0.28 | 23.05 | 0.0e+0 (0) | 0 | 0/0 of 59, jitter 0 | 0/0 of 143, jitter 0 | 10/10 of 49, jitter 0.84 | - | - | - | 0/0/6 | 0/0/- | 6 (turn, settle, slalom, brake) |

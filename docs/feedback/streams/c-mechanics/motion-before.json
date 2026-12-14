@@ -710,7 +710,7 @@
      "camera": {
       "lagMeanDeg": 59.34437475973158,
       "lagMaxDeg": 147.04573737475428,
-      "overshootDeg": 13.680411957853519,
+      "overshootDeg": 0,
       "yawD2RmsDeg": 0.42175358003277746
      },
      "delay": {

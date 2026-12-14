@@ -1,0 +1,21 @@
+{
+ "note": "Each strip is 12 consecutive 60 Hz frames (virtual time) across the third switch of a scripted slalom in Heat Run (street_sedan), 6 frames before the switch and 6 after; numbered left to right, top to bottom. before = commit 17dbede (the round branch plus the measuring hook only); after = branch c-motion. Which of A and B is before was drawn at random per camera.",
+ "cameras": {
+  "chase": {
+   "before": "A",
+   "after": "B"
+  },
+  "first": {
+   "before": "A",
+   "after": "B"
+  },
+  "overhead": {
+   "before": "A",
+   "after": "B"
+  },
+  "2d": {
+   "before": "B",
+   "after": "A"
+  }
+ }
+}

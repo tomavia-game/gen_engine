@@ -65,7 +65,14 @@ export function cameraFollow(turn, settle, moving) {
   const steady = turn.slice(Math.floor(turn.length / 6));
   const err = steady.map((f) => wrap(f.cyaw - f.sd));
   const sign = Math.sign(mean(err) || 1);
-  const over = settle.map((f) => -sign * wrap(f.cyaw - f.sd));
+  // Overshoot: the camera past the heading after the turn, while the car runs straight (a wall
+  // deflection that turns the car again ends the window: lagging that is not overshoot).
+  const calm = [];
+  for (let i = 0; i < settle.length; i++) {
+    if (i > 0 && Math.abs(wrap(settle[i].sd - settle[i - 1].sd)) > 0.3 / DEG) break;
+    calm.push(settle[i]);
+  }
+  const over = calm.map((f) => -sign * wrap(f.cyaw - f.sd));
   const d2 = [];
   for (let i = 2; i < moving.length; i++) d2.push(wrap(moving[i].cyaw - moving[i - 1].cyaw) - wrap(moving[i - 1].cyaw - moving[i - 2].cyaw));
   return {

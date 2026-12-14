@@ -96,7 +96,7 @@ const PLAN = [
   { phase: "brake", frames: 150, keys: ["KeyS"], until: "stopped" },
   { phase: "rest", frames: 30, keys: [] },
 ];
-/** The strip: 12 frames across the third slalom switch. */
+/** The strip: 12 frames across the third slalom switch (6 before it, 6 after). */
 const STRIP_AT = { phase: "slalom", segment: 2, from: 24, n: 12 };
 
 try {
@@ -200,11 +200,20 @@ try {
         return ev;
       };
       // GL drawing is skipped unless a frame is captured; nothing it does changes a pose.
-      const gl = kind === "2d" ? r.r : r;
-      M.draw = (on) => {
-        if (on) delete gl.render;
-        else gl.render = () => {};
-      };
+      // 3D: the renderer's own render(). 2D: Pixi's render of the stage only (chunk textures are
+      // baked with the same call to other targets and must still be drawn).
+      if (kind === "2d") {
+        const pixi = r.r;
+        const render0 = pixi.render.bind(pixi);
+        let on = true;
+        pixi.render = (x, ...rest) => (on || x !== r.stage ? render0(x, ...rest) : undefined);
+        M.draw = (v) => (on = v);
+      } else {
+        M.draw = (on) => {
+          if (on) delete r.render;
+          else r.render = () => {};
+        };
+      }
       M.draw(false);
       const cards = r.open?.vehicles?.cards;
       if (cards) {
@@ -289,9 +298,11 @@ try {
       M.seg = seg;
       let last = null;
       for (let i = 0; i < n; i++) {
-        const c = cap && i >= cap.from && i < cap.from + cap.n;
+        // A capture started in one call carries on into the next (it spans the switch).
+        if (cap && i === cap.from) M.capLeft = cap.n;
+        const c = M.capLeft > 0;
         last = M.frame(ms, c);
-        if (c) M.snap(cap.n);
+        if (c) M.snap(cap?.n ?? 12), M.capLeft--;
       }
       return last;
     }, [n, ms, phase, seg, capture ?? null]);
