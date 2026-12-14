@@ -80,6 +80,16 @@ The integration branch goes to `main` only when all of these hold on the commit 
 
 After the push: the deploy run's annotations, `/api/health` on the live site, the site deploy, then the live checks of the acceptance rows that can only be seen there.
 
+## To tidy when the round closes
+
+Things added only so the round could work on branches. The lead removes or reports each before the final deploy.
+
+- Workflow triggers that name the round's branches: `ci.yml` (`branches-ignore` for the stream branches), `pipeline-smoke.yml`, `logs-request.yml` and `telemetry-export.yml` (the `claude/dazzling-turing-xmvez6*` entries). After the round they should name `main` only.
+- Remote branches of the round (the integration branch, eleven stream branches, two probe branches that cannot be deleted from a session): listed for the owner in the final report.
+- The preview deployments of the site made to prove the deploy path.
+- `study-runs/` and other local harness output (git-ignored) on the machines of the round; nothing to do in the repo.
+- Owner decisions the final report must state: old private drafts stay private (a back-fill is available, not run); how the three edits are counted; live limits unchanged; games of round B made from more than one machine of the round.
+
 ## Status
 
 As of 2026-12-14 08:00 UTC. "Merged" means on the integration branch with the checks named in the integration log; nothing of this round is on `main` yet except the redeploy for the SubQ key.
