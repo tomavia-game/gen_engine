@@ -4,7 +4,8 @@ import { VISUAL_STATES, type AssetManifest, type GameSpec, type ResolvedAssets }
 import { artBranchManifest, legacyManifest, stateArtManifest } from "../testing/stateArt";
 import { resolveAssetsOffline } from "../assets/offline";
 import { resolveStateSlots } from "../assets/states";
-import { planVisuals, reconcileVisualIssues, stateImageCandidates } from "./plan";
+import { planVisuals, reconcileVisualIssues } from "./plan";
+import { visualStateIssues } from "@gen/verify";
 
 /** What the asset stage resolves offline, with the state slots post-processed as AssetJob.finish does. */
 function resolved(spec: GameSpec, manifest: AssetManifest): ResolvedAssets {
@@ -62,13 +63,63 @@ describe("planVisuals", () => {
     expect(issues.map((i) => i.path)).toEqual(["visuals.world.explosion.*"]);
   });
 
-  it("lists state images only when switched on, and never calls a model", () => {
+  it("does not count a sprite made for this game as having poses it lacks", () => {
+    const side = FIXTURES.side_emberwake!;
+    const r = resolved(side, legacyManifest);
+    const lib = new Map(legacyManifest.assets.map((a) => [a.id, a]));
+    const hero = lib.get(r.slots.player!.asset)!;
+    // What AssetJob.generateOne makes: one still image, an idle frame only.
+    r.slots.player = { asset: "gen:player", url: "u" };
+    r.assets["gen:player"] = { ...hero, id: "gen:player", frames: { idle: hero.frames.idle! } };
+    const c = planVisuals(side, r, legacyManifest);
+    expect(c.items.find((i) => i.state === "player.hurt")).toMatchObject({ how: "derived" });
+    // With a made hurt frame in the asset it is generated.
+    r.assets["gen:player"] = { ...r.assets["gen:player"]!, frames: { idle: hero.frames.idle!, hurt: hero.frames.idle! } };
+    expect(planVisuals(side, r, legacyManifest).items.find((i) => i.state === "player.hurt")).toMatchObject({ how: "generated", slot: "player" });
+  });
+
+  it("finds a state missing on the real table when the thing's own art is unresolved, and the report gets the issue", () => {
+    const side = FIXTURES.side_emberwake!;
+    const r = resolved(side, legacyManifest);
+    const enemy = side.enemies[0]!;
+    delete r.slots[`enemy:${enemy.id}`];
+    const c = planVisuals(side, r, legacyManifest);
+    expect(c.missing).toBeGreaterThan(0);
+    const hurt = c.items.find((i) => i.state === "enemy.hurt" && i.subject === enemy.id)!;
+    expect(hurt).toEqual({ state: "enemy.hurt", subject: enemy.id, how: "missing", slot: `enemy:${enemy.id}` });
+    // Statuses drawn as a tint on "every enemy" are not tied to this one's art.
+    expect(c.items.filter((i) => i.how === "missing").every((i) => i.subject === enemy.id)).toBe(true);
+    // The static check (no art to see) reports nothing on the real table; the plan adds the issue.
+    expect(visualStateIssues(side)).toEqual([]);
+    const issues = reconcileVisualIssues([], c);
+    const mine = issues.find((i) => i.path === `visuals.enemy.hurt.${enemy.id}`)!;
+    expect(mine.code).toBe("visual.state_uncovered");
+    expect(mine.message).toMatch(/is unresolved/);
+  });
+
+  it("finds an unresolved vehicle's wreck missing in an open world", () => {
     const city = OPEN_FIXTURES.open_saltmarrow!;
-    const c = planVisuals(city, resolved(city, legacyManifest), legacyManifest);
-    expect(stateImageCandidates(city, c, {}, 4)).toEqual([]);
-    const on = stateImageCandidates(city, c, { PIPELINE_STATE_IMAGES: "1" }, 4);
-    expect(on.length).toBe(4);
-    for (const n of on) expect(n.slots.some((s) => s.includes("#"))).toBe(true);
+    const r = resolved(city, legacyManifest);
+    const car = (city.vehicles ?? []).find((v) => v.kind === "car")!;
+    delete r.slots[`vehicle:${car.id}`];
+    const c = planVisuals(city, r, legacyManifest);
+    // The legacy single-view class wreck does not cover it, and the charred stand-in has nothing to char.
+    expect(c.items.find((i) => i.state === "vehicle.wreck" && i.subject === car.id)?.how).toBe("missing");
+    expect(c.items.find((i) => i.state === "vehicle.burning" && i.subject === car.id)?.how).toBe("missing");
+    // Smoke drawn in code needs no art.
+    expect(c.items.find((i) => i.state === "vehicle.smoking" && i.subject === car.id)?.how).toBe("derived");
+  });
+
+  it("answers whether new art is needed from the base part and the state images", () => {
+    const side = FIXTURES.side_emberwake!;
+    const r = resolved(side, legacyManifest);
+    const c = planVisuals(side, r, legacyManifest, {
+      base: { matched: 10, poor: 2, wrong_kind: 1, generated: 1, reused: 0, none: 1, items: [] },
+      stateImages: [{ state: "player.hurt", subject: "player", slot: "player", how: "made", frame: "gen:player hurt" }, { state: "boss.tell", subject: "b", slot: "boss:b", how: "budget" }],
+    });
+    expect(c.needsNewArt).toBe(2 + 1 + 1 + 1);
+    expect(c.madeNewArt).toBe(1 + 1);
+    expect(c.base?.wrong_kind).toBe(1);
   });
 
   const art = artBranchManifest();

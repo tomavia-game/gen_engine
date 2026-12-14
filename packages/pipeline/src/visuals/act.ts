@@ -1,0 +1,94 @@
+/**
+ * Acting on the visual plan, inside a pipeline run (two call sites in run.ts: `actOnPlan` right after the asset
+ * stage finishes, `planReport` after the visual check).
+ *
+ * With PIPELINE_STATE_IMAGES=1 the plan spends what is left of the game's image allowance, in this order:
+ *   1. base sprites for the most prominent slots that are `wrong_kind`, `poor` or unresolved and that one image
+ *      can stand for (base.ts `generatable`: not vehicles): the hero, the final boss, other bosses, named
+ *      characters, signature enemies, animals and people; never items, weapons or projectiles (icons the
+ *      library covers well enough, and the allowance is small). The early pass already made sprites for the
+ *      hero, bosses and three signature enemies the picker judged poor; this catches the slots it judged a fit
+ *      that are the wrong kind of thing, and the named characters it never considers.
+ *   2. the state images the rule in stateImages.ts earns.
+ * Without the switch nothing here calls a model: the plan only reports what it would make (`how: "off"`), so
+ * the default path's images, prompts and spec are unchanged.
+ */
+import type { AssetManifest, GameBundle, ResolvedAssets, VisualCoverage, VisualStateImage } from "@gen/spec";
+import type { AssetJob } from "../assets/resolve";
+import { applyToSpec } from "../assets/resolve";
+import { entitySlots } from "../assets/slots";
+import type { Run } from "../stages/context";
+import { baseCoverage, generatable, type BaseInput, type BaseResult } from "./base";
+import { planVisuals, reconcileVisualIssues } from "./plan";
+import { earnedStateImages, makeStateImages } from "./stateImages";
+import type { Issue } from "@gen/spec";
+
+/** The least prominence (base.ts) a slot needs for the plan to spend an image on it: people, animals and everything above. */
+export const SPEND_FLOOR = 20;
+
+export const stateImagesOn = (env: Record<string, string | undefined>) => env.PIPELINE_STATE_IMAGES === "1";
+
+/** The manifest the plan classes a bundle against: the library, plus the bundle's own entries (generated sprites). */
+const manifestOf = (lib: AssetManifest, r: ResolvedAssets): AssetManifest => ({ ...lib, assets: [...lib.assets, ...Object.values(r.assets).filter((a) => a.id.startsWith("gen:") || a.id.startsWith("ref:"))] });
+
+/** What the job knows about images it did not make. */
+function baseInput(run: Run, job: AssetJob): BaseInput {
+  const v = job.planView();
+  const failed = new Set(run.meter.calls.filter((c) => c.kind === "image" && c.label.startsWith("sprite:") && !c.ok).map((c) => c.label.slice("sprite:".length)));
+  const noImageWhy = run.host.env.PIPELINE_NO_IMAGES === "1" ? "images are switched off for this job"
+    : run.notes.some((n) => n.startsWith("custom sprites skipped")) ? "custom sprites were skipped: behind schedule"
+    : !v.canGenerate ? "the game's image allowance was used up (count or spend cap)"
+    : "the asset stage did not ask for one";
+  return { fits: v.fits, failed, noImageWhy };
+}
+
+export interface PlanActs {
+  stateImages: VisualStateImage[];
+  /** Base slots the plan made sprites for. */
+  spent: string[];
+}
+
+/** Spend the allowance on wrong-kind and poor base slots, then on earned state images (only with the switch on). */
+export async function actOnPlan(run: Run, job: AssetJob, bundle: GameBundle): Promise<PlanActs> {
+  const on = stateImagesOn(run.host.env);
+  const view = job.planView();
+  const lib = view.manifest;
+  const spent: string[] = [];
+  if (on && run.deadline.has(60_000)) {
+    const base = baseCoverage(bundle.spec, bundle.assets, manifestOf(lib, bundle.assets), baseInput(run, job));
+    const want = base.all.filter((x) => (x.how === "wrong_kind" || x.how === "poor" || x.how === "none") && generatable(x.need) && x.prominence >= SPEND_FLOOR);
+    const go = [];
+    for (const x of want) {
+      if (!job.takeImage()) break;
+      go.push(x.need);
+    }
+    if (go.length) {
+      run.log(`[visuals] making base sprites for ${go.map((n) => n.key).join(", ")}`);
+      const made = await job.generateNow(bundle.spec, go);
+      // Portraits follow their character, as in AssetJob.finish.
+      const portraits = entitySlots(bundle.spec).filter((n) => n.sameAs);
+      for (const [key, g] of made) {
+        bundle.assets.slots[key] = g.slot;
+        bundle.assets.assets[g.asset.id] = g.asset;
+        for (const p of portraits) if (p.sameAs === key) bundle.assets.slots[p.key] = { asset: g.slot.asset, url: g.slot.url };
+        spent.push(key);
+      }
+      if (made.size) bundle.spec = applyToSpec(bundle.spec, bundle.assets);
+    }
+  }
+  const prelim = planVisuals(bundle.spec, bundle.assets, manifestOf(lib, bundle.assets));
+  const files = job.planView().files;
+  const prominence = (s: string) => (s === "player" ? 100 : s.startsWith("boss:") ? 80 : s.startsWith("enemy:") ? 50 : 0);
+  const earned = earnedStateImages(bundle.spec, prelim, bundle.assets, lib, prominence);
+  const stateImages = await makeStateImages(run, bundle.spec, bundle.assets, earned, { takeImage: () => job.takeImage(), files }, on);
+  if (earned.length) run.log(`[visuals] state images ${on ? "" : "(off) "}${stateImages.map((s) => `${s.state} ${s.subject}: ${s.how}`).join(", ")}`);
+  return { stateImages, spent };
+}
+
+/** The plan's report on the bundle that ships (after the visual check's rematches), with the issues reconciled. */
+export function planReport(run: Run, job: AssetJob, bundle: GameBundle, acts: PlanActs, issues: Issue[]): { visuals: VisualCoverage; issues: Issue[] } {
+  const manifest = manifestOf(job.planView().manifest, bundle.assets);
+  const base: BaseResult = baseCoverage(bundle.spec, bundle.assets, manifest, baseInput(run, job));
+  const visuals = planVisuals(bundle.spec, bundle.assets, manifest, { env: run.host.env, base, stateImages: acts.stateImages });
+  return { visuals, issues: reconcileVisualIssues(issues, visuals) };
+}
