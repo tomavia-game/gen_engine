@@ -270,7 +270,7 @@ export function axesFromChoice(choice: AxisChoice, o: Partial<IntakeOut>): Axes 
     difficulty,
     tone: clip(o.toneWords || axisById("tone").options.find((x) => x.id === choice.tone)?.label || "", 80),
     tags: [...new Set([...(o.tags ?? []).map((t) => slug(t)), ...(implies.tags ?? [])])].slice(0, 14),
-    references: (o.references ?? []).slice(0, 4).map((r) => ({ name: clip(r.name, 60), feel: clip(r.feel, 240) })),
+    references: (o.references ?? []).slice(0, 4).map((r) => ({ name: clip(r.name, 60), feel: clip(r.feel, 240, { longest: true }) })),
     implies,
   };
 }
@@ -340,7 +340,7 @@ function build(axis: OnboardingAxis, written: IntakeOut["questions"][number] | u
   const seen = new Set<string>();
   let options: OnboardingQuestion["options"] = mine
     .filter((x) => !seen.has(slug(x.option, "")) && seen.add(slug(x.option, "")))
-    .map((x) => ({ id: slug(x.option, ""), label: clip(x.label, 40), ...(x.hint ? { hint: clip(x.hint, 100) } : {}) }))
+    .map((x) => ({ id: slug(x.option, ""), label: clip(x.label, 40), ...(x.hint ? { hint: clip(x.hint, 100, { longest: true }) } : {}) }))
     .filter((x) => x.label)
     .slice(0, 4);
   let text = clip(written?.text ?? "", 140);
@@ -448,7 +448,7 @@ export function designChoices(state: IntakeState, answers: Record<string, string
   if (!asksStructure && choice.structure === "open_world" && !isOpenGenre(choice.genre) && isOpenGenre(state.choice.genre)) {
     choice.structure = axisById("structure").fallback;
   }
-  const note = clip((notes ?? text).replace(/\s+/g, " ").trim(), PLAN_LIMITS.notesChars);
+  const note = clip((notes ?? text).replace(/\s+/g, " ").trim(), PLAN_LIMITS.notesChars, { longest: true });
   const base = state.axes;
   const axes = axesFromChoice(choice, { toneWords: base.tone, secondaryGenre: base.secondaryGenre, tags: base.tags, references: base.references });
   // Camera, size and systems mean something only in an open world; a creator who switched to a regional genre drops them.

@@ -1,6 +1,6 @@
 # Round A issues (2026-12-14)
 
-112 GitHub issues from eight jobs: 90 from the written pass (115 per-game findings), #124 and #125 to #145 from the real-player pass so far; tracking issue [#123](https://github.com/tomavia-game/gen_engine/issues/123). Label `study-2026-12-14`; each also carries `stream:<owner>`, `area:<package>` and `severity:<level>`. The source of this table is `issues-a.json` (filed with `scripts/study/file-issues.mjs`); comments added to existing issues from the real-player pass are in `issues-a-additions.json`. Stream R is the runtime (HUD, renderers, cards): its owner is the lead's to name.
+112 GitHub issues from eight jobs: 90 from the written pass (115 per-game findings), #124 and #125 to #145 from the real-player pass so far; tracking issue [#123](https://github.com/tomavia-game/gen_engine/issues/123). Label `study-2026-12-14`; each also carries `stream:<owner>`, `area:<package>` and `severity:<level>`. The source of this table is `issues-a.json` (filed with `scripts/study/file-issues.mjs`); comments added to existing issues from the real-player pass are in `issues-a-additions.json`. The nine runtime issues first labelled `stream:R` were routed by the lead at 11:23 UTC: #126, #140, #141 to D; #132, #142, #143 to B; #133 to L; #134 to C; #144 to K (the R section below keeps them together; `issues-a.json` has the owner).
 
 | Owner | Blocker | Major | Minor | Polish | Total |
 |---|---|---|---|---|---|
