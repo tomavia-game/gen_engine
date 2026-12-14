@@ -42,6 +42,7 @@ import { newTables, normActions, normConds, normGate, normObjective, normTrigger
 import { lightPylons, pruneDangling } from "./prune";
 import { dropSpentAdvances } from "./spent";
 import { dropDoubleTakes } from "./handovers";
+import { buildAccusation } from "./accusation";
 import { calmPeace } from "../stages/calm";
 import { promisesPeace } from "@gen/verify/peace";
 import { fillEmptyChests } from "./chests";
@@ -1140,6 +1141,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   // A region banner that opens with the region's name, which the HUD already shows above it (#145).
   stripBannerNames(spec as unknown as GameSpec, fix);
   // Regional games: a final choice whose options were meant to matter but all win gets a lose on its wrong options (#36).
+  // Regional games: a final choice no conversation offers is offered by the person where the choice is (round B hotel).
+  if (!ow) buildAccusation(spec as unknown as GameSpec, fix);
   if (!ow) decideChoices(spec as unknown as GameSpec, fix);
   if (ow) raiseSupply(spec as unknown as GameSpec, fix);
   return { spec: parseSpec(spec), repairs: ctx.repairs };

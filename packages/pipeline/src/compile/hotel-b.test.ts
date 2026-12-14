@@ -22,3 +22,18 @@ describe("round B's detective hotel", () => {
     expect(errors(r.spec).filter((i) => i.code === "progress.softlock").map((i) => i.message)).toEqual([]);
   });
 });
+
+describe("round B's detective hotel: the accusation", () => {
+  it("the final choice is offered in the Dining Room, the right name passes it and wrong names lose", () => {
+    const r = compile(authored());
+    const q = r.spec.quests.find((x) => x.id === "find_pearls")!;
+    expect(q.stages[q.stages.length - 1]!.objective).toMatchObject({ type: "choice", ref: "accusation_made" });
+    const ada = r.spec.dialogues.find((d) => d.id === "ada_finch_talk")!;
+    const node = ada.nodes.find((n) => n.choices.some((c) => c.do.some((a) => a.do === "set_flag" && a.ref === "accusation_made")))!;
+    expect(node).toBeDefined();
+    const right = node.choices.filter((c) => c.do.some((a) => a.ref === "accusation_made"));
+    expect(right.map((c) => c.text)).toEqual(["Name Vera Lind"]);
+    expect(node.choices.filter((c) => c.do.some((a) => a.do === "lose")).length).toBe(node.choices.length - 1);
+    expect(errors(r.spec).map((i) => i.code)).toEqual([]);
+  });
+});
