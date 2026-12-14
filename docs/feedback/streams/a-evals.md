@@ -45,4 +45,65 @@ A measured comparison of text and image models on the jobs this engine gives the
 
 ## Notes and log
 
-(The lead of this stream writes here: design, decisions with reasons, measurements, spend, what is left.)
+### Design (2026-12-14, written before any code)
+
+**Shape.** One new package, `packages/evals` (imports `@gen/spec`, `@gen/design`, `@gen/assets`, `@gen/pipeline`, `@gen/verify`; nothing imports it except its own scripts and, for types only, `apps/web`). It never changes another package's code: every suite calls the code path the product uses (the library's image runner and checks, the pipeline's asset job, encounters request and `runPipelineDetailed`) through exports that exist today. No `@gen/spec` change is needed for deliverables 1 to 6.
+
+**One command.** `pnpm --filter @gen/evals run <suite> --model <id> [--reps N] [--items a,b] [--dry]` writes one result file `evals/runs/<suite>/<subject>--<date>-<commit7>.json` and rebuilds `evals/index.json`. `--dry` uses a fake model and costs nothing (this is what the tests run). Suites: `image-gen`, `vector`, `match`, `elements`, `games`. For `games` the subject is a line-up (`--lineup claude|openai|openai-next|savant|<small>,<mid>,<top>`), because a whole game is written by three roles.
+
+**The record** (`packages/evals/src/record.ts`, validated with zod on write and on read):
+
+- `EvalRun`: `schema` (1), `id`, `suite`, `subject` (`kind: "text" | "image" | "lineup"`, `id`, `label`, `provider`, `models` per role), `commit`, `date`, `runner` (`workspace` or `actions`), `inputs` (the item ids, a hash of every prompt and brief sent, seeds), `reps`, `spendUsd`, `seconds`, `items[]`, `summary`, `notes[]`, `limits[]`.
+- `EvalItem`: `item`, `rep`, `ok`, `seconds`, `usd`, `metrics` (a flat map of numbers), `flags` (a flat map of strings, e.g. the verify path), `sample` (a path the site can serve), `judged` (per criterion: every judge's score, the mean, the number of judges, their spread), `error`.
+- `summary[metric]`: `mean`, `min`, `max`, `n` (how many repetitions stand behind the number). The site never shows a number without its `n`.
+- Open by construction: a later stream's column (revision success, human-model playtests, reuse, state-visual coverage) is one more key in `metrics` and one more entry in the metric catalogue (`src/catalogue.ts`: id, label, unit, which direction is better, `measured` or `judged`, the leaderboard category it counts toward). Nothing else changes.
+- `evals/index.json`: the list of runs (id, suite, subject, date, commit, reps, spend) plus, per suite and subject, the newest run's summary. The site reads only the index and the run files.
+
+**Determinism.** Inputs are fixed files in `packages/evals/src/suites/<suite>/` (briefs, gold sets, prompts, seeds). Everything measured in code is a pure function of the model's output, so a second run differs only where the model does; with `--dry` two runs are byte-identical apart from `date`, which a test checks.
+
+**Suites.**
+
+| Suite | Subjects | Items | Reps | Code path | Measures (all in code) |
+|---|---|---|---|---|---|
+| `image-gen` | image models: `gpt-image-2.6-sunburst`, `2.6-flare`, `2.5-sunburst`, `2.5-flare`, `gpt-image-2` | 9 briefs, one per library category (character sheet, enemy sheet, boss sheet, vehicle as a directional set, prop sheet, texture, effect sheet, item icons, backdrop) | 1 (2 on the three sheet briefs) | `@gen/assets`: the same prompts (`style.ts`), client and `processJobImage` the library runner uses, written to a scratch folder, never to `library/` | dollars and seconds per image and per usable asset; passes the library's checks (slice count, bounds, clean background, seams for textures); edge density, colour count and entropy at game scale; frame-to-frame consistency within a sheet (size spread, palette distance, foot line); distance to the library's palette for that category |
+| `vector` | every text model | 8 briefs for art the engine draws in code (a crop growth stage, a held tool, a placed bed, a padlock beacon, a wreck marker, a minimap icon, a HUD emblem, a simple tree), answered as one SVG in a fixed box | 2 | the pipeline's router (`createModels`) with one JSON schema `{ svg }` | parses, only allowed elements, renders (sharp) inside its box, element count, path commands, colours used and distance to the brief's palette, bytes, edge density and entropy of the render, seconds, dollars |
+| `match` | every text model | 6 fixed games (the four fixtures and two stored generated specs), each with a hand-labelled gold set of acceptable asset ids per entity slot | 2 | the pipeline's asset job (`assets/resolve.ts`) with the model under test in the small role, images off | valid ids and roles, agreement with the gold set (top pick in the accepted set), tag overlap between the pick and the entity's look, one sprite for two characters, era or place mismatches (biome tags against the game's), seconds ("speed in combination"), dollars |
+| `elements` | every text model | 4 encounters briefs (two fixtures, two stored games), elements on | 2 | the request `scripts/elements.ts pick` replays (`encountersSystem`, `encountersElements`, compile, `runVerify`) | picks that are valid ids, picks on a listed archetype, picks compile kept, games the bots then proved, seconds, dollars |
+| `games` | line-ups: `claude` (Haiku, Sonnet, Opus 5.5), `openai` (gpt-6-luna, gpt-6.2-sol, gpt-6.2-astra), `openai-next` (gpt-6-luna, gpt-6.1-terra, gpt-6.3-astra), `savant` | 5 prompts: side view, top view, open city, open survival, one that needs a new area | 1 | `runIntake` and `runPipelineDetailed` with a host like the smoke script's, images off | finished, seconds, dollars, verify path (first time, code repairs, simplified, spine, failed), issues by code and severity before repair, what the ladder cut, text issues before and after, schema slips and corrective retries (from the cost notes), stages degraded to defaults, slots matched, generated or missing, and the built world's distinct assets and decor density |
+
+Whole games are measured per line-up, not per single model: that is the unit the pipeline runs, and a single-model open world on a top model would cost more than the suite is worth. Each model's page shows the line-ups it took part in and says so. If money is left, single-model line-ups (all roles on one mid model) run on the two regional prompts.
+
+**Judged scores.** Only three criteria, only for `image-gen` and `vector`: style fit with the painted storybook family (image only), readability at game size, faithfulness to the brief. `evals judge pack` writes anonymised packets (shuffled, model names removed, a contact sheet at game scale next to library references) and the rubric; two Fable sub-agents per packet score 1 to 5 blind; `evals judge merge` writes every score, the mean, the count and the spread into the run files. The site marks these columns "judged".
+
+**Claude runs.** `.github/workflows/evals.yml`, modelled on `pipeline-smoke`: a push that changes `evals/request` on a branch of this round runs the listed `suite model` lines with the repository's Anthropic secret and commits the result files back. Planned Actions use: one run for `vector`, `match`, `elements` on Haiku, Sonnet and Opus (about ten minutes) and one for `games` on the Claude line-up (about twenty).
+
+**The site.** `apps/web/app/(site)/evals/`: `/evals` (one leaderboard per category: cost, visual complexity, speed in generation, speed in combination, bugs, validity, judged quality), `/evals/[suite]`, `/evals/models/[id]`, `/evals/method`. Server components read `evals/index.json` and the run files from the repository at build time (the way `next.config.ts` reads `infra/outputs.json`); charts are inline SVG drawn in code, no chart library. Sample images are WebP files at most 512 px wide in `apps/web/public/evals/`. "Evals" joins the header.
+
+**The SubQ switch and a third choice.** The live check waits for the lead's word that the secret is set and deployed. The optional OpenAI choice (deliverable 7) comes last and only if cheap: `MODEL_CHOICES` gains `"openai"`, `jobEnv` sets the three `MODEL_*` roles, and `GameRecord.model` is agreed with stream F before anything is pushed.
+
+**Order and workers** (Opus, one git worktree each, at most four at a time):
+
+1. Lead: package skeleton, the record, the catalogue, the runner and `--dry`, the index builder. Everything else builds on this, so it lands first.
+2. In parallel: W1 `image-gen` and the image metrics; W2 `vector`, `match` (with the gold sets) and `elements`; W3 `games` and the Actions workflow; W4 the site against dry-run data.
+3. Lead: review and merge, then the paid runs (cheapest first), the Claude runs in Actions, the judges, the headless-browser check at desktop and phone width, the method page's limits, the full suite, hand-in.
+
+**Contract touches.** None for deliverables 1 to 6. `apps/web/components/SiteHeader.tsx` gains one link. Root `evals/` is new. Deliverable 7 would touch `packages/spec/src/api.ts` (one enum value, one optional field) and is announced first.
+
+**Planned spend** (share $70): image-gen about $8, vector $3, match $4, elements $3, games: Claude $7, OpenAI $9, OpenAI-next $10, Savant $1; development and reruns $10; live Savant check $1. About $56, the rest is reserve.
+
+### Decisions
+
+- 2026-12-14: results live in `evals/` at the root, samples in `apps/web/public/evals/` (the web app can only serve files under its own `public/`).
+- 2026-12-14: prices come from the pipeline's table; a model with no list price there is priced at its tier's fallback and its dollars are marked "estimated" in the record and on the site.
+- 2026-12-14: gold sets for `match` are labelled by an agent reading the library's descriptions and contact sheets, not by a person; the method page says so.
+
+### Spend
+
+| Date | What | Dollars |
+|---|---|---|
+| 2026-12-14 | model list calls (free) | 0.00 |
+| **Total** | | **0.00** |
+
+### Log
+
+- 2026-12-14: design written and pushed.
