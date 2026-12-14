@@ -326,7 +326,7 @@ export const OBJECTIVES = v({
   /** M1 missions. */
   tail: { desc: "Follow NPC ref (on foot, or in the vehicle this stage's begin actions give them) to landmark to without being noticed and without losing them: stay behind, not too close and not too far.", views: ["top"] },
   /** X1 exploration. */
-  discover: { desc: "Find n places: ref = a point of interest kind (tower, ruin, cave), 'secret' for hidden stashes, or empty for any place not yet on the map.", views: ["top"] },
+  discover: { desc: "Find n places: ref = a point of interest kind (tower, ruin, cave), 'secret' for hidden stashes, 'collectible' for the game's collectible only, or empty for any place not yet on the map.", views: ["top"] },
   /** V1 survival depth. */
   tame: { desc: "Tame n of creature ref by feeding it the food it likes.", views: ["top"] },
   /** C1 city depth. */

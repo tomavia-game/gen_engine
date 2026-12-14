@@ -11,7 +11,7 @@ import type { QuestData } from "../../data";
 import { memory } from "../../area";
 import { enteredRegion } from "../../modes";
 import { COND_IMPLS } from "../../logic";
-import { OBJECTIVE_IMPLS, type ObjectiveImpl } from "../../logic/quests";
+import { OBJECTIVE_IMPLS, clearSpares, type ObjectiveImpl } from "../../logic/quests";
 import { cache, core } from "./data";
 import { syncGone } from "./stream";
 
@@ -69,13 +69,18 @@ function openAreaOf(g: Game, region: string): Area | undefined {
 
 /**
  * A district is cleared once the player has been there and every enemy and boss the
- * world placed in it is defeated. Ambient spawns do not count: they never end.
+ * world placed in it is defeated. Ambient spawns do not count: they never end. Bosses
+ * in `spare` (a mission's later stage fights them: clearSpares) do not count either.
  */
-export function districtCleared(g: Game, region: string): boolean | undefined {
+export function districtCleared(g: Game, region: string, spare: readonly string[] = []): boolean | undefined {
   const a = openAreaOf(g, region);
   if (!a) return undefined;
   if (!g.d.regionsSeen.includes(region)) return false;
-  const uids = hostileUids(a, region);
+  let uids = hostileUids(a, region);
+  if (spare.length) {
+    const skip = new Set(a.spawns.filter((sp) => sp.kind === "boss" && spare.includes(sp.ref)).map((sp) => sp.uid));
+    if (skip.size) uids = uids.filter((u) => !skip.has(u));
+  }
   if (!uids.length) return true;
   let set: Set<string>;
   if (a.id === g.area.id) {
@@ -106,7 +111,7 @@ export function registerDistrictLogic(): void {
       ...clear,
       owDistrict: true,
       progress: (g: Game, o: Objective, q: QuestData) => {
-        const r = g.spec.open ? districtCleared(g, o.ref) : undefined;
+        const r = g.spec.open ? districtCleared(g, o.ref, clearSpares(g, q)) : undefined;
         return r === undefined ? clear.progress(g, o, q) : r ? 1 : 0;
       },
     };

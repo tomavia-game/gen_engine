@@ -40,6 +40,9 @@ export { ladderItems } from "./survival";
 export { openingDistricts, sealedDistricts, dropUnkeptOpenings, unkeptOpenings, type UnkeptOpening } from "./openings";
 export { finaleSeal, finaleRegion, idleKeys, type FinaleSeal } from "./finale";
 export { winDisagrees } from "./missions";
+export { strayPlaces, type PlaceHit } from "./stageplace";
+export { earlyKeys, fromMission, type EarlyKey } from "./keys";
+export { unreachableEndings, metChoiceNodes, choiceSetters, talkReaches, type EndingReach, type ChoiceSite } from "./endings";
 export { consistencyFindings, fixFor, applyFix, splitToolMaterial, moneyHandOvers, activateTwins, type ConsistencyFinding, type SpecFix } from "./consistency";
 
 export interface OpenNotes {

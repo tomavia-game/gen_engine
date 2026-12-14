@@ -112,4 +112,36 @@ export const storyCases: StoryCase[] = [
     },
     want: [{ code: "open.story_no_sneak", path: "quests[6].stages[0].fail[0]", severity: "warn" }],
   },
+  {
+    // Issue #40 (Woolwind): the choice that picks the ending opens only once the finale is won.
+    name: "story: an ending's choice offered only after the finale", fixture: S,
+    mutate: (s) => {
+      const d = s.dialogues.find((x) => x.id === "marrow_talk")!;
+      d.starts[0]!.if = [{ test: "quest", ref: "m6_finale", op: "done", n: 0 }];
+    },
+    want: [
+      { code: "open.ending_unreachable", path: "open.story.endings[0].if", message: /ledger_gulls/ },
+      { code: "open.ending_unreachable", path: "open.story.endings[1].if", message: /ledger_press/ },
+    ],
+  },
+  {
+    // Issue #40 (Fog and Rye): the choice sits only in a mission's offer conversation.
+    name: "story: an ending's choice only in an offer conversation", fixture: S,
+    mutate: (s) => {
+      const d = s.dialogues.find((x) => x.id === "marrow_talk")!;
+      d.starts[0]!.if = [{ test: "quest", ref: "m5_relays", op: "done", n: 0 }, { test: "quest", ref: "m5b_ledger", op: "inactive", n: 0 }];
+    },
+    want: [{ code: "open.ending_unreachable", path: "open.story.endings[0].if" }],
+  },
+  {
+    name: "story: an ending's choice a choice stage waits on is met", fixture: S,
+    mutate: (s) => {
+      const d = s.dialogues.find((x) => x.id === "marrow_talk")!;
+      d.starts[0]!.if = [{ test: "quest", ref: "m6_finale", op: "inactive", n: 0 }, { test: "flag", ref: "ledger_gulls", op: "not", n: 0 }];
+      for (const c of d.nodes.find((n) => n.id === "deal")!.choices) c.do.push({ do: "set_flag", ref: "ledger_decided", n: 0, at: "", text: "" });
+      quest(s, "m5b_ledger").stages[0]!.objective = { type: "choice", ref: "ledger_decided", to: "", n: 1 };
+    },
+    want: [],
+    after: (_s, issues) => { if (issues.some((i) => i.code === "open.ending_unreachable")) throw new Error("ending reported unreachable"); },
+  },
 ];

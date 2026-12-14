@@ -879,7 +879,7 @@ describe("mutation suite", () => {
       // Raised by the pipeline from the bots' measured play time against meta.minutes (stages/pace.ts).
       "pace.short",
       // Open worlds only (mission conditions and items): exercised by open/mutations.test.ts.
-      "text.condition_unkept", "text.stray_item",
+      "text.condition_unkept", "text.stray_item", "text.stray_place",
       // Statically it fires only for a row without a stand-in (visuals/reach.test.ts, fake table): a spec carries no art.
       // On the real table it fires in the pipeline, which sees the resolved art: a state whose stand-in is drawn from
       // the thing's own sprite is missing when that sprite is unresolved (packages/pipeline/src/visuals/plan.test.ts, act.test.ts).

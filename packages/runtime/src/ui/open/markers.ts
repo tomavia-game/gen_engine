@@ -97,5 +97,18 @@ export function markerStyle(icon: string): MarkerStyle {
   return MARKER_STYLES[icon] ?? MARKER_STYLES.custom!;
 }
 
+/**
+ * What the legend and the place list call a marker. Where the wording speaks of the law, a game with a
+ * law faction (`lawName`: "Harbor Watch", "Spire Security") gets that name rather than "the police" (#103).
+ */
+export function markerName(icon: string, law: string): string {
+  if (law) {
+    if (icon === "enforcer") return `${law} chasing you`;
+    if (icon === "station") return `${law} station`;
+    if (icon === "garage") return `Garage (repair, lose ${law})`;
+  }
+  return markerStyle(icon).name;
+}
+
 /** Marker icons that stand for a mission the player can take. */
 export const MISSION_ICONS: ReadonlySet<string> = new Set(["story", "side", "activity", "finale"]);

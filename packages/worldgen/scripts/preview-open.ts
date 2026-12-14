@@ -1,7 +1,9 @@
 /**
  * Render open-world fixtures (or a bundle) to PNG maps and print the world check.
  *
- *   pnpm --filter @gen/worldgen exec tsx scripts/preview-open.ts [open_saltmarrow|open_sundered_vale|all|path/to/bundle.json] [seeds, e.g. 1,2,3] [outDir] [scale]
+ *   pnpm --filter @gen/worldgen exec tsx scripts/preview-open.ts [open_saltmarrow|open_sundered_vale|all|path/to/bundle.json] [seeds, e.g. 1,2,3] [outDir] [scale] [islands]
+ *
+ * A fifth argument `islands` builds each spec with `open.layout = "islands"`.
  *
  * Writes <outDir>/<spec>_s<seed>.png for the open area and <spec>_s<seed>_<area>.png
  * for interiors and special regions (needs ImageMagick `convert`).
@@ -15,7 +17,7 @@ import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { buildWorld, checkWorld, renderPpm } from "../src/index";
 import { renderOpenPpm } from "../src/open/preview";
 
-const [which = "all", seedArg = "", outArg, scaleArg] = process.argv.slice(2);
+const [which = "all", seedArg = "", outArg, scaleArg, layoutArg] = process.argv.slice(2);
 const out = outArg ?? join(tmpdir(), "worldgen-open");
 const scale = Number(scaleArg ?? 3);
 mkdirSync(out, { recursive: true });
@@ -26,6 +28,7 @@ else if (which.endsWith(".json")) {
   const raw = JSON.parse(readFileSync(which, "utf8"));
   specs.push([basename(dirname(which)), parseSpec(raw.spec ?? raw)]);
 } else specs.push([which, OPEN_FIXTURES[which]!]);
+if (layoutArg === "islands") for (const s of specs) { s[1] = structuredClone(s[1]); s[1].open!.layout = "islands"; s[0] += "_islands"; }
 
 const png = (base: string, ppm: Buffer) => {
   writeFileSync(`${base}.ppm`, ppm);

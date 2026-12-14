@@ -131,7 +131,8 @@ describe("quiet world and plain finale", () => {
   it("openStep cuts one failing story mission on its own, quiets the world before a second cut, and makes a failing finale plain instead of giving up", () => {
     const s = busyCity();
     const stuckAt = (sp: GameSpec, id: string): Issue => err("playtest.open_mission_timeout", `quests[${qi(sp, id)}].stages[0]`, `(${id}, story, seed 1)`);
-    const tried = new Map<string, number>([["m3_runner", 3], ["m4_witness", 3]]);
+    // Past every rung of its own (a chase has one more: made fair first, open-ladder.ts fairChase).
+    const tried = new Map<string, number>([["m3_runner", 4], ["m4_witness", 3]]);
     // One hard mission does not cost the game its street events and companions.
     const a = openStep(s, report([stuckAt(s, "m3_runner")]), tried);
     expect(a.kind).toBe("cut_story");

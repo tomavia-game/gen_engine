@@ -87,6 +87,19 @@ describe("property", () => {
     expect(run(g, 30).some((e) => e.t === "property")).toBe(false);
   });
 
+  // Issue #76: "Earn 400 more dollars with Night Fares at Night Fares in Fishtown".
+  it("the way to earn a price names a job named for its place once", () => {
+    const g = cityGame((s) => {
+      s.jobs = (s.jobs ?? []).map((j) => (j.at === "cab_rank" ? { ...j, name: "Gull Cabs" } : j));
+      s.quests = [quest({ id: "m", title: "A Place Of Your Own", desc: "Buy the Quay Loft.", main: true, stages: [{ text: "Buy the Quay Loft", objective: { type: "buy", ref: "quay_loft" } }], mission: { kind: "side", giver: "rook_tamsin", reward: 1 } })];
+    });
+    g.inject({ quests: { m: 0 } });
+    run(g, 2);
+    const text = g.state.guide?.instruction ?? "";
+    expect(text).toMatch(/^Earn \d+ more \w+ with Gull Cabs in /);
+    expect(text).not.toMatch(/Gull Cabs at Gull Cabs/);
+  });
+
   it("a buy objective completes on buying, and give_property owns it without paying", () => {
     const g = cityGame((s) => {
       s.quests = [quest({ id: "m", title: "A Place Of Your Own", desc: "Buy the Quay Loft.", main: true, stages: [{ text: "Buy the Quay Loft", objective: { type: "buy", ref: "quay_loft" } }], mission: { kind: "side", giver: "rook_tamsin", reward: 1 } })];

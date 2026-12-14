@@ -50,6 +50,7 @@ export const briefOpenSchema = () =>
     startVehicle: S.str("Name of the vehicle (from vehicles below) parked at home at the start, or \"\"."),
     deathCost: S.int("Money lost on falling, tier 0-5."),
     map: S.en(["explore", "full"], "explore: the map reveals as the player travels; full: known from the start."),
+    layout: S.en(["land", "islands"], "land: the districts share one ground (most games); islands: each district is its own island and every way between two is a bridge."),
     vehicles: S.arr(S.obj({ name: S.str(), kind: S.en(openAvailable(VEHICLE_KINDS, "top")) }), "3-8 vehicles (none in survival): each kind with a job."),
     factions: S.arr(S.obj({ name: S.str(), kind: S.en(openAvailable(FACTION_KINDS, "top")) }), "The law and 1-2 gangs in a city; raiders or a guild elsewhere; none in survival."),
     materials: S.arr(S.obj({ name: S.str(), kind: S.en(openAvailable(BLOCK_KINDS, "top")) }), "Survival only: the natural blocks of the ladder (trees, plants, rock, ores by tier, seals), else empty."),

@@ -51,7 +51,12 @@ export function tickAmbient(g: Game): void {
   const here = g.spec.regions.find((r) => r.id === districtAt(a, p.x, p.y));
   const dayCap = OPEN.ambientEnemies[Math.max(0, Math.min(10, here?.difficulty ?? 0))] ?? 0;
   const nightCap = night ? CLOCK.nightCap[Math.max(0, Math.min(5, g.spec.open?.clock.nights ?? 0))] ?? 0 : 0;
-  if (nDay >= dayCap && nNight >= nightCap) return;
+  // Kinds a running stage asks the player to defeat come first, and one more of them may come when the caps
+  // are full of others and none of them is around: a "Defeat 3 Rock Snappers" stage whose foes live only in
+  // this mix must not wait on the draw (a stored game's hunt took five minutes of standing in their district).
+  const hunt = huntedKinds(g);
+  const missing = hunt.size > 0 && !(g.d.state.entities as Entity[]).some((e) => e.alive && !e.gone && hunt.has(e.ref) && (e.x - p.x) ** 2 + (e.y - p.y) ** 2 <= D2);
+  if (nDay >= dayCap && nNight >= nightCap && !missing) return;
 
   for (let i = 0; i < OPEN.ambientTries; i++) {
     if (room(g) <= 0) return;
@@ -64,8 +69,10 @@ export function tickAmbient(g: Game): void {
       const w = m.when ?? "any";
       return w === "night" ? wantNight : (w === "any" || (w === "day" && !night)) && wantDay;
     });
-    if (!pool.length) continue;
-    const pick = weighted(g, pool);
+    const wanted = hunt.size ? region.enemies.filter((m) => hunt.has(m.enemy) && ((m.when ?? "any") === "any" || ((m.when === "night") === night))) : [];
+    if (!pool.length && !(missing && wanted.length)) continue;
+    const first = wanted.filter((m) => missing || pool.includes(m));
+    const pick = weighted(g, first.length ? first : pool);
     const def = g.spec.enemies.find((x) => x.id === pick.enemy);
     if (!def) continue;
     if (!walkable(g, pt.x, pt.y, def.flying) || !hostileSpawnOk(g, pt.x, pt.y)) continue;
@@ -77,6 +84,17 @@ export function tickAmbient(g: Game): void {
     if (kind === "night") nNight++;
     else nDay++;
   }
+}
+
+/** Enemy kinds (not bosses) that the current stage of an active quest asks the player to defeat. */
+function huntedKinds(g: Game): Set<string> {
+  const out = new Set<string>();
+  for (const q of g.d.quests) {
+    if (q.state !== "active") continue;
+    const o = g.spec.quests.find((x) => x.id === q.id)?.stages[q.stage]?.objective;
+    if (o?.type === "defeat" && o.ref && g.spec.enemies.some((e) => e.id === o.ref)) out.add(o.ref);
+  }
+  return out;
 }
 
 function weighted<T extends { weight: number }>(g: Game, list: T[]): T {

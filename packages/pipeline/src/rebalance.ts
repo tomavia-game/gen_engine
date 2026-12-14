@@ -27,7 +27,7 @@ import { parseSpec, type Difficulty, type GameBundle, type GameSpec, type HumanO
 import { runVerify } from "./adapters/verify";
 import { blocking, verdict } from "./stages/fixes";
 import { openVerdict } from "./stages/open-ladder";
-import { gateFix, pylonFix, winFix } from "./stages/repair";
+import { gateFix, pylonFix, settleByCode, SOURCE_CODES, sourceFix, winFix } from "./stages/repair";
 import { diffSpecs } from "./revise/diff";
 
 export interface RebalanceOptions {
@@ -35,6 +35,8 @@ export interface RebalanceOptions {
   difficulty?: Difficulty;
   /** Ship verify's fixed spec when its code-first fixes changed the stored one (default: refuse). */
   acceptSpecFixes?: boolean;
+  /** Conditions the stored game already had (`code|path`), carried as warnings (VerifyOptions.known). */
+  known?: string[];
   /** Passed to the human stage (calibration from real play, budgets). */
   human?: HumanOptions;
 }
@@ -62,7 +64,7 @@ export class RebalanceError extends Error {
 export async function rebalanceBundle(bundle: GameBundle, options: RebalanceOptions = {}): Promise<RebalanceResult> {
   const raw: GameSpec = options.difficulty && bundle.spec.meta.difficulty !== options.difficulty ? { ...bundle.spec, meta: { ...bundle.spec.meta, difficulty: options.difficulty } } : bundle.spec;
   const input = parseSpec(raw);
-  const { spec: verified, report } = await runVerify(input, options.human ? { human: options.human } : {});
+  const { spec: verified, report } = await runVerify(input, { ...(options.human ? { human: options.human } : {}), ...(options.known?.length ? { known: options.known } : {}) });
 
   const specFixed = JSON.stringify(verified) !== JSON.stringify(input);
   if (specFixed && !options.acceptSpecFixes) {
@@ -128,6 +130,15 @@ export interface ReverifyResult {
 }
 
 /**
+ * Static checks added after games were published (an ending whose choice is never offered, a companion who joins
+ * before the story meets them, an enemy kind two factions list, a story key reachable early, a job stage that names
+ * no job). `reverify` repairs them forward with the compile settle that owns each (STORED_FIXES); this list is only
+ * for what that settle could not repair: errors for a game being made, conditions it already had for a published
+ * one. The content limits and every other error still refuse.
+ */
+const KNOWN_IN_STORED: ReadonlySet<string> = new Set(["open.ending_unreachable", "open.companion_early", "open.faction_shared_member", "open.key_early", "city.job_unnamed"]);
+
+/**
  * The republish action's verification (stream F's server seam `PipelineImpl.reverify`): re-balance a stored
  * bundle on the current build with rebalanceBundle. Never throws for a game that would not ship or a boss
  * that is too hard: those come back as ok:false with the reason. `env` is the host's environment; the
@@ -135,14 +146,39 @@ export interface ReverifyResult {
  */
 export async function reverify(bundle: GameBundle, env: Record<string, string | undefined>): Promise<ReverifyResult> {
   void env;
+  // A stored spec today's code fixes itself is run on with the fixed spec: proven then, it passes "after a code repair".
+  // An open world first gets the model-free static repair of its gates and its win (stages/repair.ts), which
+  // verification reports as errors and does not apply by itself.
+  const gated = gateFix.apply(bundle.spec);
+  // Order as the open-world repair applies them: the gates, the win, then an activate stage that points at a pylon.
+  const base = pylonFix.apply(winFix.apply(gated.spec).spec).spec;
+  // Then, for what the newer open-world checks find in the game as stored, the compile settle that owns each, in
+  // the fixed order of STORED_FIXES (stages/repair.ts): endings, companions, factions, keys, jobs, then sources
+  // (an item a mission stage asks for that nothing gives). Only what a check reports is touched.
+  let forward = base;
+  if (base.open) {
+    const codes = new Set(blocking((await runVerify(base, { staticOnly: true })).report).map((i) => i.code));
+    forward = settleByCode(base, codes).spec;
+    if ([...codes].some((c) => SOURCE_CODES.has(c))) forward = sourceFix.apply(forward).spec;
+  }
+  const first = await reverifyOne(bundle, forward);
+  if (first.ok || forward === base) return first;
+  // The game brought forward did not pass where the game as stored may (a settle moves who stands where, and the
+  // playtest meets a different world): the stored game is played with what the settles would have repaired carried
+  // as known conditions, and the creator is told the repair was not kept.
+  const kept = await reverifyOne(bundle, base);
+  if (!kept.ok) return first;
+  kept.notes.push(`The code repairs of the newer checks were not kept: with them the playtest failed (${(first.codes ?? []).join(", ")}).`);
+  return kept;
+}
+
+async function reverifyOne(bundle: GameBundle, stored: GameSpec): Promise<ReverifyResult> {
   try {
-    // A stored spec today's code fixes itself is run on with the fixed spec: proven then, it passes "after a code repair".
-    // An open world first gets the model-free static repair of its gates and its win (stages/repair.ts), which
-    // verification reports as errors and does not apply by itself.
-    const gated = gateFix.apply(bundle.spec);
-    // Order as the open-world repair applies them: the gates, the win, then an activate stage that points at a pylon.
-    const stored = pylonFix.apply(winFix.apply(gated.spec).spec).spec;
-    const out = await rebalanceBundle(stored === bundle.spec ? bundle : { ...bundle, spec: stored }, { acceptSpecFixes: true });
+    // A stored game is never refused for a condition it already had: what the newer checks still find in the game
+    // (one no fix could settle, or the game as stored when the repaired one failed) is carried as known, so the
+    // playtests run and decide.
+    const known = stored.open ? blocking((await runVerify(stored, { staticOnly: true })).report).filter((i) => KNOWN_IN_STORED.has(i.code)) : [];
+    const out = await rebalanceBundle(stored === bundle.spec ? bundle : { ...bundle, spec: stored }, { acceptSpecFixes: true, known: known.map((i) => `${i.code}|${i.path}`) });
     const repaired = out.bundle.spec === bundle.spec ? [] : repairLines(bundle.spec, out.bundle.spec, out.report);
     const notes: string[] = [];
     if (out.bundle.human) notes.push(out.bundle.human.line);
@@ -150,6 +186,7 @@ export async function reverify(bundle: GameBundle, env: Record<string, string | 
       const h = out.bundle.human?.bosses.find((b) => b.ref === ref);
       notes.push(`${ref}: before ${multipliers(bundle.balance, ref)}, after ${multipliers(out.bundle.balance, ref)}${h ? ` (${out.bundle.human!.profile} player: ${h.verdict}, usually won at try ${h.tries})` : ""}`);
     }
+    if (known.length) notes.push(`Known conditions of this game as published, listed and not repaired: ${[...new Set(known.map((i) => i.code))].join(", ")}.`);
     if (!out.changed) notes.push("The balance came out the same as before.");
     return { ok: true, bundle: out.bundle, notes, ...(repaired.length ? { repaired } : {}) };
   } catch (err) {
