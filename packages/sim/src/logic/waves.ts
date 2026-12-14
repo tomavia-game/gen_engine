@@ -90,7 +90,12 @@ export function updateWaves(g: Game): void {
         d.wave = null;
         s.wave = null;
         // A boss that comes after the last wave (a dormant boss spawn, #68) arrives now; its intro plays as it wakes.
-        for (const sp of g.area.spawns) if (sp.dormant && sp.kind === "boss" && !mem.gone.includes(sp.uid)) spawnFrom(g, sp, true);
+        for (const sp of g.area.spawns) {
+          if (!sp.dormant || sp.kind !== "boss" || mem.gone.includes(sp.uid) || mem.woke?.includes(sp.uid)) continue;
+          // Never a second one: a held boss already in play (woken some other way) stays the only one.
+          if ((g.d.state.entities as Entity[]).some((e) => e.alive && e.uid === sp.uid)) continue;
+          spawnFrom(g, sp, true);
+        }
         return;
       }
       w.active = false;
