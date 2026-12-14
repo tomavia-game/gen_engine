@@ -73,4 +73,22 @@ describe("a rematch asked for by the visual check is judged first", () => {
     // Another character's portrait is left alone.
     expect(b.assets.slots["portrait:mara"]).toEqual(stored().assets.slots["portrait:mara"]);
   });
+
+  it("a rematch never gives a character the picture another character shows", () => {
+    const withIvo = (pell: string) => {
+      const b = stored();
+      b.assets.slots["npc:pell"] = { ...b.assets.slots["npc:pell"]!, asset: pell };
+      b.assets.slots["npc:ivo"] = { asset: "chr_chef", alts: ["npc_scribe", "npc_monk", "npc_scholar"] };
+      return b;
+    };
+    // Control: with the scribe free, Ivo's best alternate is the scribe.
+    const free = withIvo("npc_librarian");
+    expect(judgedRematch(free, "npc:ivo", library).swapped).toBe(true);
+    expect(free.assets.slots["npc:ivo"]!.asset).toBe("npc_scribe");
+    // Pell shows the scribe: Ivo takes another alternate, never the scribe.
+    const b = withIvo("npc_scribe");
+    judgedRematch(b, "npc:ivo", library);
+    expect(b.assets.slots["npc:ivo"]!.asset).not.toBe("npc_scribe");
+    expect(b.assets.slots["npc:pell"]!.asset).toBe("npc_scribe");
+  });
 });

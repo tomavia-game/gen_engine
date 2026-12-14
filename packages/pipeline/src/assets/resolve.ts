@@ -312,7 +312,7 @@ export class AssetJob {
     // kind than the look names while the offline pick is of it (kind.ts); an asset scoring far below the offline pick
     // (an alien blob at 1.3 for a thistle puff whose offline pick scored 11.2). Its "ok" never clears an offline
     // poor or wrong-kind flag: the fit of what is drawn is judged again from the look.
-    const castAssets = (except: string) => new Set(needs.filter((x) => isCastSlot(x.key) && x.kind === "character" && x.key !== except).map((x) => this.picks.get(x.key)?.slot.asset).filter(Boolean));
+    const taken = (except: string) => castAssets(needs, (k) => this.picks.get(k)?.slot.asset, except);
     for (const n of ask) {
       const cur = this.picks.get(n.key)!;
       const mp = modelPicks.find((p) => p.slot === n.key);
@@ -333,7 +333,7 @@ export class AssetJob {
         if (head && offline && namesIt(offline.asset, head) && !namesIt(chosen.asset, head)) continue;
         if (isCastSlot(n.key)) {
           const fig = figureOf(n.text);
-          if (!fitsFigure(chosen.asset, fig) || (n.kind === "character" && castAssets(n.key).has(chosen.asset.id))) continue;
+          if (!fitsFigure(chosen.asset, fig) || (n.kind === "character" && taken(n.key).has(chosen.asset.id))) continue;
         }
       }
       const judged = judgePick(n, chosen);
@@ -565,6 +565,15 @@ export class AssetJob {
     resolved.slots[key] = { ...s, asset: next!, alts: [...rest, s.asset] };
     return true;
   }
+}
+
+/**
+ * The assets the other cast members hold (the hero and named characters drawn as characters, `isCastSlot`), so
+ * no two characters end with one picture: the model's pick (above) and a visual-check rematch (visuals/rematch.ts)
+ * both skip them. `except` is the slot being chosen for.
+ */
+export function castAssets(needs: readonly SlotNeed[], assetOf: (key: string) => string | undefined, except: string): Set<string> {
+  return new Set(needs.filter((x) => isCastSlot(x.key) && x.kind === "character" && x.key !== except).map((x) => assetOf(x.key)).filter((a): a is string => !!a));
 }
 
 /** How the title card describes a library hero: its description without the catalogue prefix, and its tags. */
