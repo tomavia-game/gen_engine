@@ -25,10 +25,18 @@
  *
  * Pure and deterministic. The detectors are narrow on purpose: they must stay quiet on the fixtures
  * and on the stored smoke results unless the line really is false.
+ *
+ * Every hit says whether it is `certain`. A hit is certain only when the grammar leaves no other
+ * reading: the item or ability is the object of the give or learn verb and the player receives it;
+ * the player (an order, or "you") is the subject of a kill; a name is matched as written and never
+ * inside a longer place or landmark name; the clause is not negated and the sentence is not a
+ * question; and the spec, not one built world, shows the line false. Everything else is a warning
+ * only. The pipeline's repair acts on certain hits alone, and only for the detectors switched on
+ * there after their hits were judged (docs/feedback/streams/d-controls-mechanic-hits.md).
  */
 import { splitSentences, type BuiltWorld, type GameSpec, type Item } from "@gen/spec";
-import { itemsNamed, nameForms } from "./promises";
-import { namesPhrase, readableText } from "./text";
+import { nameForms } from "./promises";
+import { namesPhrase, readableText, startsWithVerb } from "./text";
 import { forEachActionList } from "./view";
 import { openEnemies } from "./open/presence";
 
@@ -45,6 +53,13 @@ export interface MechanicHit {
   sentence: string;
   /** What is false, in plain words (for the report). */
   why: string;
+  /**
+   * Whether the sentence can only be read as the false promise (see the header). A repair may act
+   * on a certain hit; any other is a warning a person checks.
+   */
+  certain: boolean;
+  /** The words that make the promise ("kill Lou Gatto", "You get the sneak skill"), for the report. */
+  claim?: string;
   /** The sentence that replaces it when the spec knows the truth; absent: the sentence is dropped. */
   replace?: string;
   /** For a goal or quest description: a clause that can be cut and keep the rest of the sentence. */
@@ -183,12 +198,100 @@ export function sourceLine(spec: Spec, item: string): string {
   return "";
 }
 
+
+/* ----------------------------------------------------------- grammar */
+
+/** Words that turn a clause into its opposite: "You can't buy the Moon Key", "Do not let the Ravens kill Rook". */
+const NEG = /\b(?:not|never|no one|nobody|nothing|cannot|without|no longer)\b|n['’]t\b/i;
+/** Words a clause may start with before the player's own verb: "Now", "you must", "I need you to". */
+const LEAD_WORDS = new Set(["now", "then", "so", "first", "next", "finally", "just", "quickly", "please", "go", "come", "you", "you'll", "must", "need", "needs", "have", "has", "to", "should", "can", "will", "i", "we", "want", "help", "me", "us", "try", "time", "also", "still", "and", "get", "got", "gotta", "let's", "lets"]);
+const CONDITIONAL = /^(?:if|when|once|after|before|while|until|as soon as)\b[^,]*,\s*/i;
+
+/** Where the clause holding position `at` starts: after the last comma, semicolon, colon or dash, or after "and", "then", "but", "or". */
+function clauseStart(sent: string, at: number): number {
+  const head = sent.slice(0, at);
+  let start = 0;
+  for (const m of head.matchAll(/[,;:—–]|\b(?:and|then|but|or)\b/gi)) start = m.index! + m[0].length;
+  return start;
+}
+
+/** The words of the clause before `at` ("Do not let the Ravens" before "kill Rook"). */
+const before = (sent: string, at: number) => sent.slice(clauseStart(sent, at), at).trim();
+
+/** Whether the clause before `at` denies what follows. */
+const negatedAt = (sent: string, at: number) => NEG.test(before(sent, at));
+
+const isQuestion = (sent: string) => /\?["”’')\]]*\s*$/.test(sent.trim());
+
+/**
+ * Whether the verb at `at` is the player's: an order, or "you" as its subject. The clause before
+ * it holds only lead words ("Now", "you must", "I need you to"); "They will kill Rook", "Do not let
+ * the Ravens kill Rook" and "Vera and Rook beat" are someone else's. `strict`: the clause also opens
+ * the sentence, or the sentence itself is an order ("Climb the ladder and kill Lou Gatto"), so that
+ * "Lou's men chase you and kill Rook" (the clause after "and" has the men as its subject) is not.
+ */
+function playerAct(sent: string, at: number, strict: boolean): boolean {
+  const lead = before(sent, at).toLowerCase().replace(/[’]/g, "'").split(/\s+/).filter(Boolean);
+  if (!lead.every((w) => LEAD_WORDS.has(w.replace(/[,.!]+$/, "")))) return false;
+  if (negatedAt(sent, at)) return false;
+  if (!strict) return true;
+  const start = clauseStart(sent, at);
+  // The clause opens the sentence, or follows a condition ("If you get spotted, sprint for the gate").
+  if (sent.slice(0, start).replace(/[,;:—–\s]/g, "") === "") return true;
+  const body = sent.replace(CONDITIONAL, "");
+  if (body.length < sent.length && start <= sent.length - body.length) return true;
+  // A later clause of an order ("Climb the ladder and kill Lou Gatto").
+  return startsWithVerb(body, true) || /^(?:you|now|then|first|next|so)\b/i.test(body);
+}
+
+/** A name matched as written ("Crow", not "crow"), with an optional leading "The". */
+function namedAsWritten(text: string, name: string): RegExpExecArray | null {
+  const n = name.trim().replace(/^the\s+/i, "");
+  if (!n) return null;
+  return new RegExp(`(?<![A-Za-z'’])(?:[Tt]he\\s+)?${esc(n)}(?:e?s)?(?![A-Za-z])`).exec(text);
+}
+
+/** Every name in the game that is not `kind`'s own table: places, people, bosses, items, objects, factions, vehicles, animals. */
+function allNames(spec: Spec): string[] {
+  return [
+    ...spec.regions.flatMap((r) => [r.name, ...r.landmarks.map((l) => l.name)]),
+    ...spec.npcs.map((n) => n.name), ...spec.bosses.map((b) => b.name), ...spec.items.map((i) => i.name),
+    ...spec.objects.map((o) => o.name), ...(spec.factions ?? []).map((f) => f.name), ...(spec.vehicles ?? []).map((v) => v.name),
+    ...(spec.creatures ?? []).map((c) => c.name), ...(spec.jobs ?? []).map((j) => j.name), ...(spec.properties ?? []).map((p) => p.name),
+  ].filter((n) => n && n.trim().length >= 3);
+}
+
+/** The sentence with every longer name that contains `name` blanked ("Crow Hill" when looking for "Crow"). */
+function maskLonger(sent: string, name: string, names: readonly string[]): string {
+  let out = sent;
+  const longer = names.filter((l) => l.trim().length > name.trim().length && namesPhrase(l, name)).sort((a, b) => b.length - a.length);
+  for (const l of longer) out = out.replace(new RegExp(`(?:the\\s+)?${esc(l.trim().replace(/^the\s+/i, ""))}`, "gi"), "□");
+  return out;
+}
+
+/** The item named right at the start of `rest` (after articles and counts), longest name first. */
+function itemAtStart(spec: Spec, rest: string): { item: Item; end: number } | undefined {
+  const lead = /^\s*(?:(?:the|a|an|my|your|our|this|these|that|those|some|one|two|three|four|five|\d+|old|spare|little|last|own)\s+)*/i.exec(rest)![0].length;
+  const tail = rest.slice(lead);
+  let best: { item: Item; end: number } | undefined;
+  for (const it of spec.items) {
+    if (it.name.trim().length < 3) continue;
+    for (const f of nameForms(it.name)) {
+      const m = new RegExp(`^(?:the\\s+)?${esc(f.replace(/^the\s+/i, ""))}(?:e?s)?(?![A-Za-z])`, "i").exec(tail);
+      if (m && (!best || lead + m[0].length > best.end)) best = { item: it, end: lead + m[0].length };
+    }
+  }
+  return best;
+}
+
 /* ----------------------------------------------------------- detectors */
 
-const ALL_KINDS: ReadonlySet<Item["kind"]> = new Set(["ability", "key", "quest", "upgrade", "weapon", "armor", "tool", "heal", "consumable", "ammo", "food", "material", "collectible", "note", "vehicle", "blueprint", "block", "seed", "currency"] as Item["kind"][]);
-
-/** Lines a character says that hand something over. */
-const GIFT = /\b(?:take (?:this|these)|here,? (?:take|have)|have (?:this|these)|(?:i|i'll|i will|i'd|i can|i'm going to|i am going to|then i|and i) give you|this is for you|here(?:'s| is) (?:a|an|the|your|my|some))\b/i;
+/**
+ * A character handing something over: the verb, then the item as its object ("Take this Book Shield",
+ * "I'll give you a Dart Pistol", "Here's your Cork Vest"). "Take this road north", "Here's the plan"
+ * and "Do you have these Shells yet?" are not hand-overs: their object is no item, or no one gives.
+ */
+const GIFT = /(?:^|[,;:—–]\s*|\b(?:now|then|so|here|and)\s*,?\s+)(?:take|have)\s+(?=(?:this|these|my)\b)|\bhere,?\s+(?:take|have)\s+|\b(?:i|i'll|i will|i'd|i can|i'm going to|i am going to|we|we'll|we will)\s+(?:give|hand)\s+you\s+|\bhere(?:'s|’s| is| are)\s+(?=(?:a|an|your|my|some|the)\b)/gi;
 
 /** Everything a character gives: their dialogue, the missions they give, stages about talking to them, rules on their conversation. */
 export function givenBy(spec: Spec, npc: string): Set<string> {
@@ -220,15 +323,23 @@ function giftHits(spec: Spec): MechanicHit[] {
     if (q) for (const a of [...q.rewards, ...q.stages.flatMap((st) => [...st.then, ...(st.begin ?? [])])]) if (a.do === "give_item" || a.do === "spawn_item" || a.do === "give_vehicle") given.add(a.ref);
     const name = spec.npcs.find((n) => n.id === who)?.name ?? who;
     for (const sent of splitSentences(s.text)) {
-      const m = GIFT.exec(sent);
-      if (!m) continue;
-      // Only what follows the words that hand it over ("Bring me 5 Shells and I will give you a Heart Charm": the charm).
-      const items = itemsNamed(spec, sent.slice(m.index), ALL_KINDS).filter((it) => it.kind !== "currency" && it.id !== spec.progression.currency);
-      const bad = items.filter((it) => !given.has(it.id));
-      if (!bad.length || bad.length < items.length) continue;
-      const it = bad[0]!;
-      const line = sourceLine(spec, it.id);
-      out.push({ kind: "gift", path: s.path, text: s.text, sentence: sent, why: `${name} hands over ${it.name}, but nothing of ${name}'s gives it${line ? ` (${line.replace(/\.$/, "").replace(/^./, (c) => c.toLowerCase())})` : ""}` });
+      if (isQuestion(sent)) continue;
+      for (const m of sent.matchAll(GIFT)) {
+        const at = m.index! + m[0].length;
+        if (negatedAt(sent, m.index! + m[0].search(/\S/))) continue;
+        // The object of the hand-over is an item, named right after the verb.
+        const obj = itemAtStart(spec, sent.slice(at));
+        if (!obj || obj.item.kind === "currency" || obj.item.id === spec.progression.currency) continue;
+        if (given.has(obj.item.id)) continue;
+        const it = obj.item;
+        const line = sourceLine(spec, it.id);
+        // Certain only when the sentence is the hand-over and nothing else ("Take this Book Shield."): anything after
+        // the item ("so you can swim there") is something the player may need.
+        const rest = sent.slice(at + obj.end).trim();
+        const whole = sent.slice(0, m.index!).replace(/^(?:now|then|so|here|and|oh|look)\W*/i, "").trim() === "" && /^(?:now|too|as well)?\s*[.!]*["”’]?$/i.test(rest);
+        out.push({ kind: "gift", certain: whole, path: s.path, text: s.text, sentence: sent, claim: sent, why: `${name} hands over ${it.name}, but nothing of ${name}'s gives it${line ? ` (${line.replace(/\.$/, "").replace(/^./, (c) => c.toLowerCase())})` : ""}` });
+        break;
+      }
     }
   }
   return out;
@@ -240,14 +351,27 @@ const ACQUIRE = /\b(?:(?:buy|find|get|take|grab|collect|earn|win|loot)s? (?:it|t
 /** A sentence cut where it stops being about where the thing comes from: "Find them all, or trade them to Gabby Gull". */
 const clauses = (sent: string) => sent.split(/,|;|\s(?:or|and then|then|after|when|if|once|so|before|until|unless)\s|\sto (?!you\b)|\sfor (?!\d)/i).map((c) => c.trim()).filter(Boolean);
 
+/** Whether `name` is who does the giving in `part`: "<name> gives / sells / drops / hands", "from <name>", "a gift from <name>". */
+function agentOf(part: string, name: string): boolean {
+  const n = esc(name.trim().replace(/^the\s+/i, ""));
+  return new RegExp(`(?:^|\\b)(?:the\\s+)?${n}(?:['’]s)?\\s+(?:gives?|gave|sells?|sold|drops?|dropped|hands?|handed|pays?|paid|rewards?)\\b|\\bfrom\\s+(?:the\\s+)?${n}\\b`, "i").test(part);
+}
+
 function sourceHits(spec: Spec): MechanicHit[] {
   const out: MechanicHit[] = [];
   spec.items.forEach((it, ii) => {
     if (!it.desc.trim() || it.kind === "currency" || it.id === spec.progression.currency) return;
     const src = sourcesOf(spec, it.id);
     if (!src.length) return; // unobtainable: item.unobtainable and the older promise check say so
-    const start = src.some((s) => s.kind === "start");
-    const unknownPlace = src.some((s) => s.kind === "world" || s.kind === "craft" || s.kind === "reward" && !s.where.length);
+    const hard = src.filter((s) => !s.soft);
+    const start = hard.some((s) => s.kind === "start");
+    // Held from the start and had nowhere else: a later hand-over is false.
+    const startOnly = hard.length > 0 && hard.every((s) => s.kind === "start");
+    // A source with no recorded place (the world's loot, a recipe, a reward with no giver, an animal or an open
+    // world's enemy that roams any district) leaves where it is had unknown: no place is called wrong.
+    const unknownPlace = hard.some((s) => s.kind === "world" || s.kind === "craft" || (s.kind === "reward" || s.kind === "drop") && !s.where.length);
+    // A reward with no giver may be handed over by anyone the mission is about: no person is called wrong for certain.
+    const unknownWho = hard.some((s) => s.kind === "world" || s.kind === "craft" || s.kind === "reward");
     const whoOk = new Set(src.map((s) => s.who).filter(Boolean));
     // A faction is a source through its members and the characters who belong to it.
     const factionOk = new Set((spec.factions ?? []).filter((f) => f.members.some((m) => whoOk.has(m)) || spec.npcs.some((n) => whoOk.has(n.id) && n.faction === f.id)).map((f) => f.id));
@@ -263,20 +387,31 @@ function sourceHits(spec: Spec): MechanicHit[] {
     for (const s of src) if (s.where.length && !s.where.some(landmark) && !s.who) for (const r of spec.regions) if (s.where.includes(r.id)) for (const l of r.landmarks) placesOk.add(l.id);
     const path = `items[${ii}].desc`;
     for (const sent of splitSentences(it.desc)) {
-      const part = clauses(sent).find((c) => ACQUIRE.test(c));
+      if (isQuestion(sent)) continue;
+      const part = clauses(sent).find((c) => ACQUIRE.test(c) && !NEG.test(c));
       if (!part) continue;
       const replace = sourceLine(spec, it.id) || undefined;
-      // Something the player starts with is not handed over later ("Doc Ilsa gives it to you after your first story mission").
-      if (start && (/\b(?:gives|gave|a gift)\b[^.]*\bafter\b|\bafter your first\b/i.test(sent) || (/\b(?:gives (?:it|them)|gave (?:it|them)|a gift from)\b/i.test(sent) && people(spec, sent).length > 0))) {
-        out.push({ kind: "source", path, text: it.desc, sentence: sent, why: `says ${it.name} is given later, but the player starts with it`, replace: "You start with it." });
+      // Something the player starts with, and has from nowhere else, is not handed over later ("Doc Ilsa gives it to you after your first story mission").
+      const giverNamed = people(spec, sent).filter((n) => !whoOk.has(n.id));
+      if (startOnly && (/\b(?:gives|gave|a gift)\b[^.]*\bafter\b|\bafter your first\b/i.test(sent) || (/\b(?:gives (?:it|them)|gave (?:it|them)|a gift from)\b/i.test(sent) && giverNamed.length > 0))) {
+        out.push({ kind: "source", certain: true, path, text: it.desc, sentence: sent, claim: part, why: `says ${it.name} is given later, but the player starts with it`, replace: "You start with it." });
         continue;
       }
-      const wrongWho = [
+      // Held from the start and also handed over by the one named ("Maggie gives it to you"): true, but it reads
+      // as if the player had to wait for it. A warning only; the sentence stays.
+      const realGiver = people(spec, sent).filter((n) => whoOk.has(n.id));
+      // "Gus gives them out after each job" is a supply that tops up what the player starts with: no hit.
+      if (start && !startOnly && realGiver.length && /\b(?:gives?|gave|hands?|a gift from)\b/i.test(part) && !/\b(?:each|every|again|more|out)\b/i.test(sent)) {
+        out.push({ kind: "source", certain: false, path, text: it.desc, sentence: sent, claim: part, why: `says ${realGiver[0]!.name} gives ${it.name}, which is true, but the player already starts with it` });
+        continue;
+      }
+      const wrongPeople = [
         ...people(spec, part).filter((n) => !whoOk.has(n.id)).map((n) => n.name),
         ...names(spec, part, spec.bosses).filter((b) => !whoOk.has(b.id)).map((b) => b.name),
         ...names(spec, part, spec.enemies).filter((e) => !whoOk.has(e.id)).map((e) => e.name),
-        ...names(spec, part, spec.factions ?? []).filter((f) => !factionOk.has(f.id)).map((f) => f.name),
       ];
+      const wrongFactions = names(spec, part, spec.factions ?? []).filter((f) => !factionOk.has(f.id)).map((f) => f.name);
+      const wrongWho = [...wrongPeople, ...wrongFactions];
       const places = [...spec.regions.map((r) => ({ id: r.id, name: r.name })), ...spec.regions.flatMap((r) => r.landmarks.map((l) => ({ id: l.id, name: l.name })))];
       // A place is checked only when every source has a known place, and only names no person in the sentence already covers.
       // A name shared by a region and its landmark ("Lantern Graves", "Lantern Grave") is right when either is.
@@ -287,28 +422,50 @@ function sourceHits(spec: Spec): MechanicHit[] {
       if (!wrongWho.length && !wrongWhere.length && !noChest) continue;
       const said = [...wrongWho, ...wrongWhere].map((n) => `"${n}"`).join(", ") || "a chest";
       const truth = start ? "the player starts with it" : replace ? replace.replace(/\.$/, "").replace(/^./, (c) => c.toLowerCase()) : "it does not come from there";
-      out.push({ kind: "source", path, text: it.desc, sentence: sent, why: `names ${said} as where ${it.name} comes from, but ${truth}`, ...(start ? { replace: "You start with it." } : replace ? { replace } : {}) });
+      // Certain: a person, boss or enemy is named as the one who gives, sells or drops it ("Ivo gives it to you",
+      // "Take it from the Archive Golem"), every source has a known giver, and the spec has one true line to put instead.
+      const certain = !start && !unknownWho && !!replace && wrongPeople.length > 0 && !wrongWhere.length && wrongPeople.every((n) => agentOf(part, n));
+      out.push({ kind: "source", certain, path, text: it.desc, sentence: sent, claim: part, why: `names ${said} as where ${it.name} comes from, but ${truth}`, ...(start ? { replace: "You start with it." } : replace ? { replace } : {}) });
     }
   });
   return out;
 }
 
+/** Verbs of a fight to the end. "beat", "fight" and "shoot" are also races, spars and warnings: never certain. */
+const KILL_SURE = "kill|defeat|slay|murder|take down|take out|finish off|gun down";
+const KILL_MAYBE = "beat|fight|shoot";
+
+/** People a boss may be: a boss whose name, title, lines or look name them ("Vesper Kade" unmasked as Madame Orrin). */
+function bossForms(spec: Spec): string {
+  return spec.bosses.map((b) => [b.name, b.title, b.intro, b.defeat, b.look?.tags ?? "", ...b.phases.map((p) => p.bark)].join(" ")).join(" ");
+}
+
 function killHits(spec: Spec): MechanicHit[] {
   const out: MechanicHit[] = [];
-  // Characters the engine never fights: NPCs with no boss or enemy of the same name.
+  // Characters the engine never fights: NPCs with no boss or enemy of the same name, and no boss that is them under another name.
   const fought = [...spec.bosses.map((b) => b.name), ...spec.enemies.map((e) => e.name)];
-  const people = spec.npcs.filter((n) => n.name.trim().length >= 3 && !fought.some((f) => namesPhrase(f, n.name) || namesPhrase(n.name, f)));
-  if (!people.length) return out;
+  const bossText = bossForms(spec);
+  const first = (n: string) => { const w = n.trim().split(/\s+/); return w.length > 1 && w[0]!.length >= 4 && !TITLES.has(w[0]!.toLowerCase()) ? w[0]! : ""; };
+  const targets = spec.npcs.filter((n) => n.name.trim().length >= 3 && !fought.some((f) => namesPhrase(f, n.name) || namesPhrase(n.name, f))
+    && !namesPhrase(bossText, n.name) && !(first(n.name) && new RegExp(`\\b${esc(first(n.name))}\\b`).test(bossText)));
+  if (!targets.length) return out;
   const paths = readableText(spec).filter((s) => /^(?:quests\[\d+\]\.(?:desc|stages\[\d+\]\.text)|text\.(?:goal|intro\[\d+\])|meta\.(?:tagline|synopsis)|dialogues\[\d+\]\.nodes\[\d+\]\.text)$/.test(s.path));
   for (const s of paths) for (const sent of splitSentences(s.text)) {
-    for (const n of people) {
-      // "beat Brix's Dock Bruisers" is a fight with Brix's men, not with Brix.
-      const re = new RegExp(`\\b(?:kill|defeat|beat|slay|take down|take out|finish off|shoot|murder|fight|gun down)\\s+(?:the\\s+)?${esc(n.name)}\\b(?!['’]s?\\b)`, "i");
-      const m = re.exec(sent);
-      if (!m) continue;
+    if (isQuestion(sent)) continue;
+    for (const n of targets) {
+      // The person is the object, as written ("kill Lou Gatto"); "beat Brix's Dock Bruisers" is a fight with Brix's men; "beat Vera to the pier" is a race.
+      const re = new RegExp(`\\b(${KILL_SURE}|${KILL_MAYBE})\\s+(?:the\\s+)?${esc(n.name.trim().replace(/^the\s+/i, ""))}(?![A-Za-z])(?!['’]s?\\b)`, "gi");
+      let hit: RegExpExecArray | null = null;
+      for (const m of sent.matchAll(re)) {
+        if (/^beat$/i.test(m[1]!) && /^\s+(?:to|at|in)\b/i.test(sent.slice(m.index! + m[0].length))) continue;
+        if (playerAct(sent, m.index!, false)) { hit = m as RegExpExecArray; break; }
+      }
+      if (!hit) continue;
+      const verb = hit[1]!.toLowerCase();
+      const certain = new RegExp(`^(?:${KILL_SURE})$`).test(verb) && playerAct(sent, hit.index, true);
       // The cut stops before what the fight was for ("and kill Lou Gatto | to take the Cannery Key").
-      const clause = new RegExp(`,?\\s*(?:and|then)\\s+${esc(m[0])}[^,.;]*?(?=\\s+(?:to|so|for)\\s|[,.;]|$)`, "i").exec(sent)?.[0];
-      out.push({ kind: "kill", path: s.path, text: s.text, sentence: sent, why: `asks to ${m[0].trim().replace(/^\w+/, (w) => w.toLowerCase())}, but ${n.name} is never fought: no boss or enemy is ${n.name}`, ...(clause ? { clause } : {}) });
+      const clause = new RegExp(`,?\\s*(?:and|then)\\s+${esc(hit[0])}[^,.;]*?(?=\\s+(?:to|so|for)\\s|[,.;]|$)`, "i").exec(sent)?.[0];
+      out.push({ kind: "kill", certain, path: s.path, text: s.text, sentence: sent, claim: hit[0], why: `asks to ${hit[0].trim().replace(/^\w+/, (w) => w.toLowerCase())}, but ${n.name} is never fought: no boss or enemy is ${n.name}`, ...(clause ? { clause } : {}) });
       break;
     }
   }
@@ -324,7 +481,15 @@ function unusedAbility(spec: Spec, a: string): boolean {
   return false;
 }
 
-const LEARN = /\b(?:you (?:get|gain|learn|earn|unlock|receive|pick up)|(?:teach(?:es)?|show(?:s)?) you(?: how)?(?: to)?|learn(?:s)? (?:how )?to|you can now)\b/i;
+/**
+ * A lesson with the ability as its object and the player as who learns it: "You get the sneak skill",
+ * "teaches you to sneak", "you learn to climb". "When you get to the docks, climb" and "If you get
+ * spotted, sprint" have another object ("to the docks", "spotted"): the ability is a later order.
+ */
+const LEARN_SURE = "you(?:'ll|’ll| will)?\\s+(?:get|gain|learn|earn|unlock|receive|pick up)|(?:teach(?:es)?|show(?:s)?)\\s+you(?:\\s+how)?(?:\\s+to)?|you(?:'ll|’ll| will)?\\s+learn\\s+(?:how\\s+)?to";
+const LEARN_MAYBE = "you can now|(?:^|[,;:]\\s*)learn\\s+(?:how\\s+)?to";
+const LEARN_OBJECT = "(?:(?:the|a|an|your|new|how\\s+to)\\s+)*";
+const SKILL_WORD = "(?:\\s+(?:skill|ability|move|power|trick|technique))?";
 
 function abilityHits(spec: Spec): MechanicHit[] {
   const out: MechanicHit[] = [];
@@ -333,18 +498,22 @@ function abilityHits(spec: Spec): MechanicHit[] {
   for (const s of readableText(spec)) {
     if (/^items\[\d+\]\.desc$/.test(s.path) || /^upgrades\[/.test(s.path)) continue;
     for (const sent of splitSentences(s.text)) {
-      const m = LEARN.exec(sent);
-      if (!m) continue;
-      const after = sent.slice(m.index);
+      if (isQuestion(sent)) continue;
       for (const a of abilities) {
-        const word = a.replace(/_/g, " ");
-        if (!new RegExp(`^.{0,${m[0].length + 24}}\\b${esc(word)}(?:s|ing)?\\b`, "i").test(after)) continue;
-        // The item that grants it named in the same breath is a gift of the item, not a lesson ("You get the Quiet Boots").
         const start = (spec.player.abilities as readonly string[]).includes(a);
         if (!start && !unusedAbility(spec, a)) continue;
+        const word = a.replace(/_/g, " ");
+        const obj = `${LEARN_OBJECT}${esc(word)}(?:s|ing)?(?![A-Za-z])${SKILL_WORD}`;
+        const sure = new RegExp(`\\b(?:${LEARN_SURE})\\s+${obj}`, "i").exec(sent);
+        const maybe = sure ? null : new RegExp(`(?:\\b|^)(?:${LEARN_MAYBE})\\s+${obj}`, "i").exec(sent);
+        const m = sure ?? maybe;
+        if (!m || negatedAt(sent, m.index + m[0].search(/\S/))) continue;
+        // "If you learn to sprint" is a condition, not a lesson.
+        if (/\b(?:if|unless|whether)\s*$/i.test(before(sent, m.index + m[0].search(/\S/)))) continue;
         const cut = /,?\s*and you (?:get|gain|learn|earn|unlock|receive)\b[^.;]*|,?\s*and (?:you )?learn(?:s)? (?:how )?to\b[^.;]*/i.exec(sent);
         const clause = cut && cut.index > 0 ? cut[0] : undefined;
-        out.push({ kind: "ability", path: s.path, text: s.text, sentence: sent, why: start ? `the player starts with ${word}` : `nothing in the game needs ${word}`, ...(clause ? { clause } : {}) });
+        // Certain: the player holds it from the start and the line says outright that they get it now.
+        out.push({ kind: "ability", certain: !!sure && start, path: s.path, text: s.text, sentence: sent, claim: m[0].trim(), why: start ? `the player starts with ${word}` : `nothing in the game needs ${word}`, ...(clause ? { clause } : {}) });
         break;
       }
     }
@@ -354,6 +523,7 @@ function abilityHits(spec: Spec): MechanicHit[] {
 
 /** Words that guard something or lose it (never an order to break it: "Smash the 3 Gloom Pylons" is an attack). */
 const LOSS = /\b(?:went dark|goes dark|go dark|go out|goes out|went out|fell|falls|smashed|destroyed|burn(?:ed|t|s)? down|keep\b[^.]{0,40}\b(?:safe|lit|alive)|guard|guards|guarding|protect|protects|protecting|defend|defends|defending)\b/i;
+const GUARD_ORDER = /^(?:guard|protect|defend|keep)\b/i;
 
 /** Objects the game says can be lost or must be guarded, which no defend stage names. */
 function undefended(spec: Spec): { id: string; name: string }[] {
@@ -376,11 +546,17 @@ function guardHits(spec: Spec): MechanicHit[] {
   const forms = [...new Set(objs.flatMap((o) => [o.name, o.name.replace(/^(?:north|south|east|west|left|right|first|second|third|upper|lower|old|new)\s+/i, "")]))].filter((n) => n.split(/\s+/).length >= 1 && n.length >= 4);
   const paths = readableText(spec).filter((s) => /^(?:lose\.text|text\.goal|text\.intro\[\d+\]|meta\.tagline|meta\.synopsis|rules\[\d+\]\.do\[\d+\]\.text|dialogues\[\d+\]\.nodes\[\d+\]\.text|objects\[\d+\]\.text|quests\[\d+\]\.(?:desc|rewards\[\d+\]\.text))$/.test(s.path));
   for (const s of paths) for (const sent of splitSentences(s.text)) {
-    if (!LOSS.test(sent) || /^(?:smash|destroy|break|hit|wreck)\b/i.test(sent)) continue;
+    const loss = LOSS.exec(sent);
+    if (!loss || /^(?:smash|destroy|break|hit|wreck)\b/i.test(sent) || isQuestion(sent)) continue;
+    if (negatedAt(sent, loss.index)) continue;
     const hit = forms.find((f) => nameForms(f).some((x) => namesPhrase(sent, x)));
     if (!hit) continue;
     const clause = /,?\s*and (?:keep|guard|protect|defend)\b[^.;]*/i.exec(sent)?.[0];
-    out.push({ kind: "guard", path: s.path, text: s.text, sentence: sent, why: `says the ${hit} can be lost or must be guarded, but no defend stage names them: nothing attacks them and the game cannot be lost by them`, ...(clause && s.path !== "lose.text" ? { clause } : {}) });
+    // Certain: an order to guard them ("Guard the 3 Lantern Pumpkins", "and keep the Lantern Pumpkins safe"), or the
+    // lose text blaming their loss: the engine never attacks them and never ends a run on them.
+    const order = [...sent.matchAll(/\b(?:guard|protect|defend|keep)\b/gi)].some((m) => GUARD_ORDER.test(sent.slice(m.index!)) && playerAct(sent, m.index!, true) && nameForms(hit).some((x) => namesPhrase(sent.slice(m.index!, m.index! + 60), x)));
+    const certain = order || s.path === "lose.text";
+    out.push({ kind: "guard", certain, path: s.path, text: s.text, sentence: sent, claim: clause?.trim() ?? sent, why: `says the ${hit} can be lost or must be guarded, but no defend stage names them: nothing attacks them and the game cannot be lost by them`, ...(clause && s.path !== "lose.text" ? { clause } : {}) });
   }
   return out;
 }
@@ -441,17 +617,22 @@ function enemyHits(spec: Spec, world?: BuiltWorld): MechanicHit[] {
   // Things also named by a person, a boss or an item are not read as the enemy ("the Night Porter" the NPC).
   const others = [...spec.npcs.map((n) => n.name), ...spec.bosses.map((b) => b.name), ...spec.items.map((i) => i.name)];
   const kinds = spec.enemies.filter((e) => e.name.trim().length >= 4 && !others.some((o) => namesPhrase(o, e.name)));
+  const every = allNames(spec);
   for (const s of readableText(spec)) {
     if (/^(?:enemies|bosses)\[/.test(s.path) || /^upgrades\[|^items\[\d+\]\.desc$/.test(s.path)) continue;
     const region = regionOfLine(spec, s.path);
     for (const sent of splitSentences(s.text)) {
       for (const e of kinds) {
-        if (!nameForms(e.name).some((f) => namesPhrase(sent, f))) continue;
-        const nowhere = !present.has(e.id) || (anywhere && !anywhere.has(e.id) && !spec.open);
+        // As written and on its own: "Crow" is not "the crow flies" nor "Crow Hill"; "Wolf" is not the "Wolf Den".
+        const masked = maskLonger(sent, e.name, every);
+        if (!nameForms(e.name).some((f) => namedAsWritten(masked, f))) continue;
+        const nowhere = !present.has(e.id);
+        const unplaced = !!(anywhere && !anywhere.has(e.id));
         const notHere = !!(placed && region && !placed.get(region)?.has(e.id));
-        if (!nowhere && !notHere) continue;
-        const where = notHere && !nowhere ? ` in ${regionName(spec, region)}` : "";
-        out.push({ kind: "enemy", path: s.path, text: s.text, sentence: sent, why: `names ${e.name}, but no ${e.name} appears${where || " anywhere in the game"}` });
+        if (!nowhere && !unplaced && !notHere) continue;
+        const where = notHere && !nowhere && !unplaced ? ` in ${regionName(spec, region)}` : "";
+        // Certain only when the spec itself never places the kind; what one built world holds is the generator's.
+        out.push({ kind: "enemy", certain: nowhere, path: s.path, text: s.text, sentence: sent, claim: e.name, why: `names ${e.name}, but no ${e.name} appears${where || " anywhere in the game"}` });
         break;
       }
     }
@@ -461,29 +642,33 @@ function enemyHits(spec: Spec, world?: BuiltWorld): MechanicHit[] {
 
 const XP_CLAIM = /\b(?:fills?|gives?|grants?|adds?|earns?|raises?|boosts?|tops? up)\b[^.]{0,30}\b(?:level bar|experience|xp|exp bar)\b|\blevel bar\b/i;
 const XP_USE = /\bto level up\b|\blevels? you up\b/i;
+/** Experience the engine does grant: for kills (sim logic/progression.ts), raised by an xp_gain upgrade. */
+const XP_FROM_KILLS = /\b(?:kills?|defeat(?:ed|ing|s)?|enem(?:y|ies)|foes?|monsters?|slay|slain)\b/i;
 /** "Cook it": the item itself is cooked (a campfire's own "cook food on it" is a station, not a claim). */
 const COOK = /\bcook (?:it|them|this|these)\b/i;
 
 function effectHits(spec: Spec): MechanicHit[] {
   const out: MechanicHit[] = [];
   const cooked = new Set((spec.recipes ?? []).flatMap((r) => [r.item, ...r.inputs.map((i) => i.item)]));
+  const xpUpgrade = (it: Item) => it.kind === "upgrade" && spec.upgrades.some((u) => u.id === it.ref && u.stat === "xp_gain");
   spec.items.forEach((it, ii) => {
     for (const sent of splitSentences(it.desc)) {
+      if (NEG.test(sent)) continue;
       // The engine grants experience for kills only (sim logic/progression.ts); no item fills the level bar.
-      if (XP_CLAIM.test(sent)) out.push({ kind: "effect", path: `items[${ii}].desc`, text: it.desc, sentence: sent, why: `says ${it.name} gives experience, but experience comes only from defeating enemies` });
-      else if (COOK.test(sent) && !cooked.has(it.id)) out.push({ kind: "effect", path: `items[${ii}].desc`, text: it.desc, sentence: sent, why: `says ${it.name} can be cooked, but no recipe cooks it` });
+      if (XP_CLAIM.test(sent) && !xpUpgrade(it) && !XP_FROM_KILLS.test(sent)) out.push({ kind: "effect", certain: true, path: `items[${ii}].desc`, text: it.desc, sentence: sent, claim: sent, why: `says ${it.name} gives experience, but experience comes only from defeating enemies` });
+      else if (COOK.test(sent) && !cooked.has(it.id)) out.push({ kind: "effect", certain: true, path: `items[${ii}].desc`, text: it.desc, sentence: sent, claim: sent, why: `says ${it.name} can be cooked, but no recipe cooks it` });
     }
   });
   // Other lines telling the player to gather an item to level up.
-  const xpItems = spec.items.filter((i) => i.name.trim().length >= 3);
+  const xpItems = spec.items.filter((i) => i.name.trim().length >= 3 && !xpUpgrade(i));
   for (const s of readableText(spec)) {
     if (/^items\[\d+\]\.desc$|^upgrades\[/.test(s.path)) continue;
     for (const sent of splitSentences(s.text)) {
-      if (!XP_USE.test(sent)) continue;
+      if (!XP_USE.test(sent) || NEG.test(sent)) continue;
       const it = xpItems.find((x) => nameForms(x.name).some((f) => namesPhrase(sent, f)));
       if (!it) continue;
       const clause = new RegExp(`,?\\s*and (?:grab|collect|gather|pick up|get)\\b[^.;]*${esc(it.name)}[^.;]*to level up`, "i").exec(sent)?.[0];
-      out.push({ kind: "effect", path: s.path, text: s.text, sentence: sent, why: `says ${it.name} levels you up, but experience comes only from defeating enemies`, ...(clause ? { clause } : {}) });
+      out.push({ kind: "effect", certain: false, path: s.path, text: s.text, sentence: sent, claim: clause?.trim() ?? sent, why: `says ${it.name} levels you up, but experience comes only from defeating enemies`, ...(clause ? { clause } : {}) });
     }
   }
   return out;
@@ -502,14 +687,25 @@ function buyHits(spec: Spec): MechanicHit[] {
     const q = qm ? spec.quests[Number(qm[1])] : undefined;
     const own = (/^items\[(\d+)\]\.desc$/.exec(s.path) ?? [])[1];
     for (const sent of splitSentences(s.text)) {
-      if (!BUY.test(sent) || props.some((p) => namesPhrase(sent, p))) continue;
-      let it: Item | undefined = itemsNamed(spec, sent, ALL_KINDS).filter((x) => things.includes(x)).find((x) => new RegExp(`\\b(?:buy|bought|purchase)\\b[^.]{0,30}${esc(x.name)}`, "i").test(sent));
-      if (!it && own !== undefined && /\b(?:buy|bought|purchase)\s+(?:it|them|more|one)\b/i.test(sent)) it = spec.items[Number(own)];
+      if (!BUY.test(sent) || isQuestion(sent) || props.some((p) => namesPhrase(sent, p))) continue;
+      let it: Item | undefined;
+      let at = -1;
+      for (const m of sent.matchAll(/\b(?:buy|bought|purchase)\b/gi)) {
+        // The thing bought is the verb's object ("buy the Drum Machine Gun"), never an item later in the sentence.
+        const obj = itemAtStart(spec, sent.slice(m.index! + m[0].length));
+        const pron = own !== undefined && /^\s+(?:it|them|more|one)\b/i.test(sent.slice(m.index! + m[0].length));
+        const found = obj && things.includes(obj.item) ? obj.item : pron ? spec.items[Number(own)] : undefined;
+        if (found) { it = found; at = m.index!; break; }
+      }
       if (!it || it.kind === "currency") continue;
+      // "You can't buy the Moon Key; take it from the Warden" says the truth.
+      if (negatedAt(sent, at)) continue;
       const freeHere = !!q && !q.stages.some((st) => st.objective.type === "buy") && [...q.rewards, ...q.stages.flatMap((st) => [...st.then, ...(st.begin ?? [])])].some((a) => a.do === "give_item" && a.ref === it!.id);
       if (sold.has(it.id) && !freeHere) continue;
       const replace = own !== undefined ? sourceLine(spec, it.id) || undefined : undefined;
-      out.push({ kind: "buy", path: s.path, text: s.text, sentence: sent, why: freeHere ? `says to buy ${it.name}, but this ${spec.open ? "mission" : "quest"} gives it for free` : `says to buy ${it.name}, but nobody sells it`, ...(replace ? { replace } : {}) });
+      // Certain: the player is told to buy (or can buy) something no one sells at all.
+      const certain = !sold.has(it.id) && playerAct(sent, at, true);
+      out.push({ kind: "buy", certain, path: s.path, text: s.text, sentence: sent, claim: sent.slice(at).replace(/[,.;!].*$/, ""), why: freeHere ? `says to buy ${it.name}, but this ${spec.open ? "mission" : "quest"} gives it for free${sold.has(it.id) ? " (it is also sold)" : ""}` : `says to buy ${it.name}, but nobody sells it`, ...(replace ? { replace } : {}) });
     }
   }
   return out;
@@ -532,9 +728,9 @@ export function mechanicPromiseHits(spec: Spec, world?: BuiltWorld): MechanicHit
 
 /** The message and hint of a hit, as a text.promise_unkept issue reads. */
 export function mechanicMessage(h: MechanicHit): { message: string; hint: string } {
+  const fix = h.replace ? `Rewrite it as "${h.replace}".` : h.clause ? `Cut "${h.clause.trim()}" from the sentence.` : "Drop the sentence, or make the game do what it says.";
   return {
     message: `"${h.sentence.slice(0, 120)}" ${h.why}.`,
-    hint: h.replace ? `Rewrite it as "${h.replace}".` : h.clause ? `Cut "${h.clause.trim()}" from the sentence.` : "Drop the sentence, or make the game do what it says.",
+    hint: h.certain ? fix : `Check it: the line may mean something else. If it is false: ${fix.charAt(0).toLowerCase()}${fix.slice(1)}`,
   };
 }
-
