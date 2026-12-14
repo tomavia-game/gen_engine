@@ -317,8 +317,8 @@ export class AssetJob {
    */
 
   /** Each slot's fit as matching left it, the generated sprites and their files. */
-  planView(): { fits: ReadonlyMap<string, Pick["fit"]>; generated: ReadonlyMap<string, { slot: Slot; asset: Asset }>; files: ReadonlyMap<string, Uint8Array>; manifest: AssetManifest; canGenerate: boolean } {
-    return { fits: new Map([...this.picks].map(([k, p]) => [k, p.fit])), generated: this.generated, files: this.spriteFiles, manifest: this.manifest, canGenerate: this.canGenerate() };
+  planView(): { fits: ReadonlyMap<string, Pick["fit"]>; generated: ReadonlyMap<string, { slot: Slot; asset: Asset }>; files: ReadonlyMap<string, Uint8Array>; manifest: AssetManifest; canGenerate: boolean; slots: ReadonlyMap<string, Slot> } {
+    return { fits: new Map([...this.picks].map(([k, p]) => [k, p.fit])), generated: this.generated, files: this.spriteFiles, manifest: this.manifest, canGenerate: this.canGenerate(), slots: new Map([...this.picks].map(([k, p]) => [k, p.slot])) };
   }
 
   /** The early pass (matching and sprites from the preview spec), for work that follows its sprites. */

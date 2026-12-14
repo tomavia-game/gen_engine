@@ -25,13 +25,20 @@ const odd: GameSpec = {
   bosses: side.bosses.map((b) => ({ ...b, look: { tags: "vormuldrax ploonquist" } })),
 };
 
-async function stage(env: Record<string, string>) {
+async function stage(env: Record<string, string>, refuse = "") {
   const clock = new VirtualClock();
   const meter = new CostMeter();
   const models = new FakeModels(odd, clock, meter);
   const requests: ImageRequest[] = [];
   const image = models.image.bind(models);
-  models.image = async (req) => (requests.push(req), image(req));
+  models.image = async (req) => {
+    requests.push(req);
+    if (req.label === refuse) {
+      meter.record({ label: req.label, model: "gpt-image-2.6-sunburst", kind: "image", usage: { tokensIn: 0, tokensOut: 0, cachedIn: 0, cacheWrite: 0, images: 0 }, ms: 1, ok: false, note: "rejected by the safety system" });
+      throw new Error("400 Your request was rejected by the safety system");
+    }
+    return image(req);
+  };
   const { host, stored } = fakeHost({ manifest: libraryManifest, env });
   const run = {
     host, models, meter, clock, deadline: new Deadline(clock, 600_000), prompt: "a test game", gameId: "g", seed: 7,
@@ -94,6 +101,12 @@ describe("acting on the visual plan", () => {
     // The final boss gets its hurt and wind-up poses in one atlas.
     const boss = side.bosses[side.bosses.length - 1]!;
     if (made.some((s) => s.subject === boss.id)) expect(Object.keys(bundle.assets.assets[`gen:boss:${boss.id}`]!.frames).sort()).toEqual(expect.arrayContaining(["idle", "hurt"]));
+  });
+
+  it("never asks again for a sprite the provider refused", async () => {
+    const { requests, report } = await stage({ PIPELINE_STATE_IMAGES: "1", MAX_IMAGES_PER_GAME: "10", MAX_USD_PER_GAME: "5" }, "sprite:player");
+    expect(requests.filter((r) => r.label === "sprite:player")).toHaveLength(1);
+    expect(report.visuals.base!.items.find((i) => i.slot === "player")?.why).toMatch(/failed or was refused/);
   });
 
   it("switched on with no room: reports the budget, makes nothing", async () => {
