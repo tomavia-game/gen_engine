@@ -16,7 +16,9 @@ import { AssetJob } from "./assets/resolve";
 import { compile } from "./compile/compile";
 import { decompile } from "./compile/decompile";
 import { CostMeter } from "./providers/cost";
-import { createModels, timeProfile } from "./providers/router";
+import { createModels, paceProfile, timeProfile } from "./providers/router";
+import { openCallsFor, Pace } from "./providers/pace";
+import { decide, measurePace, paceLine, projectSeconds, SLOW_FAIL, SLOW_OPEN_CHANGE, SLOW_OPEN_PROGRESS, wallMs, WALL_MARGIN_MS } from "./stages/pace-plan";
 import type { Models } from "./providers/types";
 import { idPlan, stageBrief, stageBriefExtras, stageSkeleton } from "./stages/design";
 import { openFamilyOf, openWorldsEnabled, regionalFallback, stageBriefOpen, stageOpenParts } from "./stages/open";
@@ -87,6 +89,14 @@ export interface Prepared {
   meter: CostMeter;
   deadline: Deadline;
   policy: ReturnType<typeof policyFor>;
+  /** A slow text model's measured pace (SubQ runs only; providers/pace.ts). */
+  pace?: Pace;
+  /** Lines for the job's changes decided before the build (a slow model's open world made regional). */
+  changes: string[];
+  /** When the job started (clock ms), for the wall. */
+  startedAt: number;
+  /** Where the pace lines go (SubQ runs): the run's log, else console.info. */
+  paceLog?: (line: string) => void;
 }
 
 /**
@@ -97,6 +107,7 @@ export async function prepareRun(input: PipelineInput, host: PipelineHost, deps:
   const clock = deps.clock ?? realClock;
   const meter = deps.meter ?? new CostMeter();
   const log = deps.log ?? (() => {});
+  const jobStart = clock.now();
 
   const planned = planStateOf(input);
   let state: IntakeState;
@@ -129,11 +140,57 @@ export async function prepareRun(input: PipelineInput, host: PipelineHost, deps:
     family = "";
   }
   if (family) axes = { ...axes, view: "top" };
-  const budget = budgetOf(family ? { open: family } : {});
   // A slower text model's profile stretches the budget's deadline and every call cap (providers/subq.ts); 1 and 1 otherwise.
-  const pace = timeProfile(host.env);
-  const deadline = new Deadline(clock, deps.deadlineMs ?? (Number(host.env.PIPELINE_DEADLINE_MS) || Math.round(budget.deadlineMs * pace.deadlineScale)), pace.callScale);
-  const baseModels = deps.models ?? createModels({ env: host.env, meter, clock, canRetry: () => deadline.has(25_000), log });
+  const scales = timeProfile(host.env);
+  // SubQ runs also measure the model's pace as they go (providers/pace.ts): what is left of the caps and
+  // the deadline stretches with it, up to the worker's wall. Every other run has no pace and no stretch.
+  const ps = paceProfile(host.env);
+  const pace = ps ? new Pace({ tunedTokS: ps.tunedTokS, assumedTokS: ps.assumedTokS, maxFactor: ps.maxFactor }) : undefined;
+  pace?.seed(state.pace);
+  const wall = wallMs(host.env);
+  const explicitMs = deps.deadlineMs ?? (Number(host.env.PIPELINE_DEADLINE_MS) || undefined);
+  const makeDeadline = (fam: string) => {
+    const budget = budgetOf(fam ? { open: fam } : {});
+    const base = explicitMs ?? Math.round(budget.deadlineMs * scales.deadlineScale);
+    if (!pace || !ps) return new Deadline(clock, base, scales.callScale);
+    // The stretched deadline leaves room before the wall for the ladder's grace and the review's floor.
+    const maxTotalMs = wall - budget.ladderGraceMs - budget.reviewFloorMs - 30_000 - (clock.now() - jobStart);
+    return new Deadline(clock, base, scales.callScale, {
+      call: () => (ps.fixedCall ? 1 : pace.factor()),
+      deadline: () => (ps.fixedDeadline || explicitMs !== undefined ? 1 : pace.factor()),
+      maxTotalMs,
+    });
+  };
+  let deadline = makeDeadline(family);
+  const baseModels = deps.models ?? createModels({ env: host.env, meter, clock, canRetry: () => deadline.has(25_000), log, ...(pace ? { pace, runLeftMs: () => deadline.remaining() } : {}) });
+  const changes: string[] = [];
+  // The pace lines reach the Lambda's log even though the server passes no log (SubQ runs only).
+  const paceLog = deps.log ?? ((line: string) => console.info(line));
+  if (state.fromWords) openNotes.push("intake: the model gave no answer in time, so the design choices started from the prompt's plain words");
+  if (pace && ps && planned && !state.slowRegional) {
+    // A reviewed plan is built as approved: the decision was taken when the plan was written.
+    paceLog(`[models] subq pace=${Math.round(pace.tokS())} tok/s${pace.known() ? "" : " (assumed)"} scale=${pace.factor().toFixed(1)} open=${openCalls(pace, ps)} plan=${family ? "open" : "regional"} (as planned)`);
+  } else if (pace && ps) {
+    // Decide before the expensive part (stages/pace-plan.ts): nothing measured yet and an open world asked
+    // for, so one small call measures the pace first (intake's call usually times out while thinking).
+    if (family && !pace.known() && !state.slowRegional) await measurePace(baseModels);
+    const asked = family ? "open" : "regional";
+    const d = state.slowRegional && family ? { ...decide("regional", pace, clock.now() - jobStart, wall), plan: "regional" as const } : decide(asked, pace, clock.now() - jobStart, wall);
+    paceLog(paceLine(d, pace, openCalls(pace, ps), asked, pace.known()));
+    if (d.plan === "fail") {
+      await host.progress({ stage: "brief", status: "failed", pct: 100, note: "Out of time", cost: meter.total() }).catch(() => {});
+      throw new PipelineError(SLOW_FAIL);
+    }
+    if (asked === "open" && d.plan === "regional") {
+      openNotes.push(`open world (${family}) requested but the text model ran at ${Math.round(d.tokS)} output tokens a second, so an open world would need about ${Math.round(d.openS)} s of the ${Math.round(d.leftS)} s left before the ${Math.round(wall / 1000)} s wall; made a regional top-view adventure`);
+      changes.push(SLOW_OPEN_CHANGE);
+      state = { ...state, slowRegional: true };
+      axes = regionalFallback(axes);
+      family = "";
+      deadline = makeDeadline(family);
+      await host.progress({ stage: "brief", status: "running", pct: 6, note: SLOW_OPEN_PROGRESS, cost: meter.total() }).catch(() => {});
+    }
+  }
   // Mature content (M1, prompts/mature.ts): the one hook that adds the confirmed-18+ or tone-down block to every writing stage.
   const policy = policyFor(input, state);
   if (policy.mature) axes = { ...axes, mature: true };
@@ -158,11 +215,31 @@ export async function prepareRun(input: PipelineInput, host: PipelineHost, deps:
       }
     },
   };
-  return { run, state, models, meter, deadline, policy };
+  return { run, state, models, meter, deadline, policy, changes, startedAt: jobStart, ...(pace ? { pace, paceLog } : {}) };
+}
+
+function openCalls(pace: Pace, ps: NonNullable<ReturnType<typeof paceProfile>>): number {
+  return openCallsFor(pace.factor(), ps.maxConcurrent, ps.maxOpen);
+}
+
+/**
+ * After the brief, on a slow model: if even what is left of a regional game cannot finish before the
+ * wall, stop now with the plain message rather than at the wall. An open world goes on (it was planned
+ * to fit; the deadline is capped and the ladder cuts what does not).
+ */
+async function checkAfterBrief(run: Run, pace: Pace | undefined, jobStartMs: number, say: (line: string) => void = run.log): Promise<void> {
+  if (!pace) return;
+  const leftS = (wallMs(run.host.env) - WALL_MARGIN_MS - (run.clock.now() - jobStartMs)) / 1000;
+  const needS = projectSeconds(run.open ? "open" : "regional", pace.tokS(), ["brief"]);
+  const stop = pace.known() && !run.open && needS > leftS;
+  say(`[models] subq pace=${Math.round(pace.tokS())} tok/s${pace.known() ? "" : " (assumed)"} after the brief: scale=${pace.factor().toFixed(1)} deadline=${Math.round(run.deadline.totalMs / 1000)} s, ${run.open ? "open world" : "regional"} needs ~${Math.round(needS)} s more, ${Math.round(leftS)} s left${stop ? "; stopping" : ""}`);
+  if (!stop) return;
+  await run.progress("brief", "failed", 100, { note: "Out of time" });
+  throw new PipelineError(SLOW_FAIL);
 }
 
 export async function runPipelineDetailed(input: PipelineInput, host: PipelineHost, deps: RunDeps = {}): Promise<{ output: PipelineOutput; debug: PipelineDebug }> {
-  const { run, models, meter, deadline, policy } = await prepareRun(input, host, deps);
+  const { run, models, meter, deadline, policy, pace, changes: upFront, startedAt, paceLog } = await prepareRun(input, host, deps);
   const planned = planStateOf(input);
   const axes = run.axes;
 
@@ -179,6 +256,7 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
     notes: [brief.twist, brief.fantasy].filter(Boolean).map((n) => clip(n, 90)),
   };
   await run.progress("brief", "done", 20, { reveal });
+  await checkAfterBrief(run, pace, startedAt, paceLog);
   // Checklist, loading-screen notes and the title-card scene arrive while the skeleton is written.
   const extras = stageBriefExtras(run, brief).then(async (x) => {
     Object.assign(brief, x);
@@ -259,7 +337,7 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
   const cost = meter.total();
   await run.progress("publish", "done", 100, { note: "Ready" });
 
-  const output: PipelineOutput = { bundle, report: rr.report, cost, ...(thumbUrl ? { thumbUrl } : {}), ...(rr.changes.length ? { changes: rr.changes } : {}) };
+  const output: PipelineOutput = { bundle, report: rr.report, cost, ...(thumbUrl ? { thumbUrl } : {}), ...(upFront.length || rr.changes.length ? { changes: [...upFront, ...rr.changes] } : {}) };
   return {
     output,
     debug: {
