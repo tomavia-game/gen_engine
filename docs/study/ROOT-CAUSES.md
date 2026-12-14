@@ -101,8 +101,8 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Seen in:** cannery-row, ringside-couriers, round A; severity major; area pipeline
 - **Symptom:** a destroy mission's targets stood in the player's own warehouse; a stage asked for "3 Relay Mast As" (copies of one mast).
 - **Root cause (commit message):** `ensureTargets` (`packages/pipeline/src/compile/open/missions.ts`) put targets nobody wrote in the first district after the start (the player's own warehouse in cannery-row) and, for a ref naming one of a lettered family (`relay_box_a` beside `_b` and `_c`), made copies of A instead of counting the family.
-- **Fix:** `31c2077e` (`-openworld` only): targets go to the mission's place (the stage's destination, a place its line names, its begin actions, the other stages, the giver); breakables already standing there that the stage names are used when they form a family; a lettered ref asks for its family.
-- **Check:** `packages/pipeline/src/compile/open.test.ts` ("destroy targets nobody wrote stand where the mission is, not in a fallback district (#46)", "breakables standing at the mission's place that the stage names are its targets; only the shortfall is added (#46)", "a destroy stage naming one of a lettered family counts the family and copies none (#46)"). The stream does not say they fail on the old code.
+- **Fix:** `31c2077`. A lettered ref becomes its family stem; new targets go where the mission is (`missionPlace`: the stage's place, a landmark its line names, its begin actions, the other stages, the giver); breakables the stage names that already stand there become the targets.
+- **Check:** `packages/pipeline/src/compile/open.test.ts`, three tests ending "(#46)". All three fail on the round's base code (run against commit `35da3d6`).
 - **Rule:** a target compile adds stands where the mission is, and a lettered ref means its family, never copies of one member.
 - **Round C:** (to be replayed)
 
@@ -236,8 +236,8 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Seen in:** ringside-couriers, round A; severity minor; area pipeline
 - **Symptom:** Word from the Tower, offered by Tock at the Signal Tower, opened with a timed "Drive to the Signal Tower" the player met by accepting.
 - **Root cause (commit message):** the model wrote a first drive to the giver's own place, and nothing in open-world compile dropped a first stage the player meets by accepting the mission.
-- **Fix:** `04024933` (`-openworld` only): `dropRouteToGiver` (`compile/open/sense.ts`) drops a first drive or reach whose destination is the giver's landmark (or district, for a reach) or the mission's own place, before `closeMissions`; its world begin actions move on; two identical talk or reach stages it leaves side by side become one.
-- **Check:** `packages/pipeline/src/compile/open.test.ts`, "a first stage that goes where the mission is offered is dropped (#78)". The stream does not say it fails on the old code.
+- **Fix:** `4a4f4ac` (`dropRouteToGiver` in `compile/open/sense.ts`) and `10cfcfa`, `ee68769` (the same for a first reach; a call the dropped stage made rides along with the new first stage).
+- **Check:** `packages/pipeline/src/compile/open.test.ts`, "a first stage that goes where the mission is offered is dropped (#78)" and "a first stage that reaches the place the mission is taken at is dropped (the player is there)". Both fail on base code.
 - **Rule:** a mission does not open by going where it is offered.
 - **Round C:** (to be replayed)
 
@@ -245,8 +245,8 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Seen in:** ringside-couriers, round A; severity minor; area pipeline
 - **Symptom:** Rain Courier's story bought the Drip Loft (the home) at a second landmark of the same name 33 tiles away.
 - **Root cause (commit message):** `placeFor` in `compile/open/flesh/build.ts` refused the home as a place to buy and made a new landmark, and the id dedupe added `_2`.
-- **Fix:** `cb74679b` (`-openworld` only): a place to buy that is the home now uses it (the home keeps its poi), a landmark of the same name already in the district is that place, and `settlePlaceNames` (`compile/open/names.ts`) tells any two landmarks, regions or places to buy of one name apart.
-- **Check:** `packages/pipeline/src/compile/open.test.ts`, "a place to buy that is the home is bought at the home's door; two places never share a name (#79)". The stream does not say it fails on the old code.
+- **Fix:** `2e2eae3`. A place to buy that is the home is the home; a same-named landmark in the district is reused; `settlePlaceNames` renames what is left.
+- **Check:** `packages/pipeline/src/compile/open.test.ts`, "a place to buy that is the home is bought at the home's door; two places never share a name (#79)". Fails on base code.
 - **Rule:** one place, one name.
 - **Round C:** (to be replayed)
 
@@ -254,8 +254,8 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Seen in:** sky-shepherd, round A; severity minor; area pipeline
 - **Symptom:** "Find 3 Wool Tufts" in a game paid in Wool Tufts passed in its first tick.
 - **Root cause (commit message):** the sim's collect counts what is held, and the model asked for the currency (or a starting item held in plenty) as a collect stage.
-- **Fix:** `7caa382d` (`-openworld` only): `settleHeldCollects` (`compile/open/sense.ts`) drops a mission's collect of the currency, or of a starting item the player holds enough of and can never use up, with the currency it put down; a lone such stage becomes a talk with the giver. A count of something the player may have used up stays (a per-stage gain needs a sim counter). A reward the mission's own stage already handed over is not given again.
-- **Check:** `packages/pipeline/src/compile/open.test.ts`, "a collect stage of the currency, or of a starting item never lost, is dropped; a reward a stage gave is not given twice (#83)". The stream does not say it fails on the old code.
+- **Fix:** `7caa382` (`settleHeldCollects`): such a stage is dropped; a mission left with nothing becomes a talk with its giver; a reward a stage already gave is not given twice. Not done: a collect counted from when the stage begins for items the player may have used up (a sim rule; with the stage rule of #39 such a stage is at least reported as unplayed and dropped by the ladder).
+- **Check:** `packages/pipeline/src/compile/open.test.ts`, "a collect stage of the currency, or of a starting item never lost, is dropped; a reward a stage gave is not given twice (#83)". Fails on base code.
 - **Rule:** a collect stage met before it begins is dropped.
 - **Round C:** (to be replayed)
 
@@ -263,8 +263,8 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Seen in:** sky-shepherd, round A; severity minor; area pipeline
 - **Symptom:** the finale's "Ring the 3 Calm Bells" counted three presses of `calm_bell_a`; the other two bells were never needed.
 - **Root cause (commit message):** the model wrote `activate calm_bell_a x3` on a switch, which the sim counts as three uses of one bell.
-- **Fix:** `089b1b46` (`-openworld` only): `splitSiblingActivates` (`compile/open/sense.ts`) makes one stage per sibling of the same type in the same district, each line naming its bell.
-- **Check:** `packages/pipeline/src/compile/open.test.ts`, "an activate stage asking for n uses of one of a lettered family asks for each sibling once (#84)". The stream does not say it fails on the old code.
+- **Fix:** `089b1b4` (`splitSiblingActivates`): one stage per lettered sibling, in order.
+- **Check:** `packages/pipeline/src/compile/open.test.ts`, "an activate stage asking for n uses of one of a lettered family asks for each sibling once (#84)". Fails on base code.
 - **Rule:** an activate of one of a lettered family asks for each sibling once.
 - **Round C:** (to be replayed)
 
@@ -353,8 +353,8 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Seen in:** ringside-couriers, round A; severity polish; area pipeline
 - **Symptom:** Rain Courier's shop sold "Static Grenade" (the weapon) and "Static Grenades" (its ammo); two shipped games also carried one collectible twice ("Rain Charm" and "Rain Charms").
 - **Root cause (commit message):** models write a weapon's ammo, and sometimes one item, under the weapon's or the item's name in singular and plural, and nothing in open-world compile told them apart.
-- **Fix:** `8631d093` (`-openworld` only): `settleItemNames` (`packages/pipeline/src/compile/open/names.ts`) merges items of one kind and ref whose names differ only by a plural ending, pointing every reference (and the explore tables) at the first, and gives a weapon's ammo named like the weapon a name of its own ("Static Grenade Pack", "Shotgun Rounds").
-- **Check:** `packages/pipeline/src/compile/open/ammo.test.ts`, "compile: one name, one item" ("ammo named like its weapon gets a name of its own; one item written twice in singular and plural is one"). The stream does not say it fails on the old code.
+- **Fix:** `8631d09` (`settleItemNames`): items of one kind whose names differ only by a plural ending are merged; ammo named like its weapon is renamed.
+- **Check:** `packages/pipeline/src/compile/open/ammo.test.ts`, "ammo named like its weapon gets a name of its own; one item written twice in singular and plural is one". Fails on base code.
 - **Rule:** two items never share a name in singular and plural.
 - **Round C:** (to be replayed)
 
@@ -447,8 +447,8 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Seen in:** ringside-couriers, cannery-row, sky-shepherd (#39), ringside-couriers (#71), round A; severity major (#39), minor (#71); area sim
 - **Symptom:** in three games whole missions finished on accept, stealth stages never happened and a crew choice that decides the ending was never offered (#39); "Escape the Spire Security" passed 0.1 s after it began with 3 wanted stars still on (#71).
 - **Root cause (stream K's design, "as read in the code"):** `OBJECTIVE_IMPLS.talk` reads `g.d.talked` and `reach` reads `g.d.landmarksSeen` (both whole-game memory; the district wrapper in `open/core/district.ts` does the same), and `beginStage` evaluates progress at once: right for a regional quest, wrong for missions that revisit givers and places. `escaped()` with a faction ref is only "not seen this tick", so an escape passes with stars on. Not caught: the bot counts a stage that passes by itself as passed; no check for a stage with zero playing ticks.
-- **Fix:** in progress (stream K worker A; no commit on a pushed branch at collection). Planned: in an open-world mission a stage asks for its action after it begins (talk: a conversation started after the stage began; reach: the player is there while the stage is active; escape: wanted level below the stage's bound and, with a faction named, not seen by it, never in the tick the stage begins); regional quests keep today's rule; verify reports `playtest.open_stage_unplayed` (error) for any story stage that had no playing tick, so the ladder drops it; compile drops a first stage that only talks to the mission's own giver.
-- **Check:** none named yet.
+- **Fix:** `56153c0` (`packages/sim/src/open/missions/acts.ts`: in a quest with `mission` in an open world, a talk counts a conversation during the stage and a reach holds while the player is there; a save from before the rule keeps the old rule for the stage in progress), `47e96ef` and `39747f7` (verify: `playtest.open_stage_unplayed`, error, for a story stage that passed in the moment it began; the acceptance run checks none did on both reference games), `389dcf6`, `10cfcfa`, `ee68769` (compile merges a stage that repeats the one before and drops a first stage that goes where the mission is taken; the ladder drops an unplayed stage and keeps its actions). Regional quests are unchanged. The table of what counts per objective kind is in `docs/OPENWORLD.md`, Missions. For #71: `56153c0`. In a mission, an escape from the law (the wanted system's faction, or a faction of kind law) also needs the stars under the stage's bound, and never passes in the tick it begins; an escape from a gang stays "out of its sight", as its line says.
+- **Check:** `packages/sim/src/open/missions/acts.test.ts` (nine tests; the six for talk, two talks in a row, an old save, reach of a place seen, standing there at the start and the law escape fail on the old code); `packages/verify/src/dynamic/open/unplayed.test.ts`; `packages/verify/src/dynamic/open/open.acceptance.test.ts` (no unplayed stage on either reference game, seeds 1 to 5); `packages/pipeline/src/compile/open.test.ts` "a stage that repeats the one before it (same objective and place) is merged into it" (fails on base code). On the shipped bundles: two_crews_one_route's talks and smoke_at_the_depot's talk with Tommy are now played; the stages that still cannot be acts are reported by name. For #71: `packages/sim/src/open/missions/acts.test.ts`, the law-escape test (fails on the old code).
 - **Rule:** (stream K's design) a mission stage asks for its act after it begins, and a story stage with no playing tick is a build error, not something the sim papers over.
 - **Round C:** (to be replayed)
 
