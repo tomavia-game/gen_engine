@@ -10,6 +10,7 @@ import { SAVANT_COPY } from "../../lib/models";
 import { Emblem } from "../Emblem";
 import { Glyph } from "../Glyph";
 import { Player } from "../player/Player";
+import { useCreatorArea } from "./creator/CreatorArea";
 import { PublishDialog } from "./PublishDialog";
 import { useFullscreen, useIdle, usePlayLock, usePortraitHint } from "./hooks";
 import styles from "./play.module.css";
@@ -52,6 +53,7 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
     if (access !== "ok") return;
     let alive = true;
     setLoadError(undefined);
+    setBundle(undefined); // a new version (specUrl) shows the curtain while it loads
     api
       .getBundle(game.specUrl)
       .then((b) => alive && setBundle(b))
@@ -94,6 +96,8 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
   }
 
   const isCreator = Boolean(editToken);
+  // The creator's drawer (Revise, later Controls), its bar button and its banner; nothing for anyone else.
+  const creator = useCreatorArea({ game, editToken, onNewVersion: setGame });
 
   if (access === "private") {
     return (
@@ -116,13 +120,14 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
   }
 
   return (
-    <div ref={rootRef} className={styles.root} data-idle={idle || undefined} data-fs={fs.active || undefined} data-bar={barOpen ? "open" : undefined}>
+    <div ref={rootRef} className={styles.root} data-version={game.version} data-idle={idle || undefined} data-fs={fs.active || undefined} data-bar={barOpen ? "open" : undefined}>
       {/* eslint-disable-next-line @next/next/no-img-element -- decorative backdrop from the CDN */}
       <img src={game.thumbUrl} alt="" className={styles.backdrop} aria-hidden="true" />
 
       <div ref={stageRef} className={styles.stage}>
         {bundle && !showNotice ? (
           <Player
+            key={`${game.id}:${game.version}`}
             spec={bundle.spec}
             assets={bundle.assets}
             balance={bundle.balance}
@@ -197,6 +202,7 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
               <span>Publish</span>
             </button>
           ) : null}
+          {creator.button}
           <button type="button" className={`btn ${styles.tool}`} onClick={() => void share()} aria-label="Share this game">
             <Glyph name="share" size={19} />
             <span className={styles.toolText}>Share</span>
@@ -240,6 +246,8 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
           }}
         />
       ) : null}
+
+      {creator.overlay}
 
       {toast ? (
         <div className="toast" role="status">
