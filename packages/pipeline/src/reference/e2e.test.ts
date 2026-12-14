@@ -52,10 +52,10 @@ describe("the reference library, end to end", () => {
     first = await make(FIXTURES.side_emberwake!, "first", []);
     expect(first.output.reuse).toBeUndefined();
     expect(contextOf(first.models)).not.toContain("Proven in similar games");
-    // The fake pipeline runs no human check; the first game passed it, as the stored bundle's report would say.
-    expect(first.output.reference!.outcome.human).toBeUndefined();
+    // The human stage of verify is code, not a model, so it runs under the fake model layer too:
+    // the card says the first game passed it, which is what lets a later game be shown its set-ups.
+    expect(first.output.reference!.outcome.human).toMatchObject({ verdict: "ok", difficulty: "standard" });
     card = { ...first.output.reference!, gameId: "first", version: 1, at: 1 };
-    card = { ...card, outcome: { ...card.outcome, human: { verdict: "ok", difficulty: "standard", minutes: 12 } } };
     expect(card.what).toMatchObject({ kind: "regional", view: "side" });
     expect(card.used.sprites.length).toBeGreaterThan(0);
     expect(card.made.enemies.length).toBeGreaterThan(0);

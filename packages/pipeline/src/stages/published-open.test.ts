@@ -37,7 +37,7 @@ describe("a stored open world whose final place stood open, verified again as a 
     expect(staticCheck(before).issues.some((i) => i.code === "open.finale_open")).toBe(true);
     const d = decompile(before);
     const run = {
-      host: {} as Run["host"], models: noModels, meter: new CostMeter(), clock: realClock, deadline: new Deadline(realClock, 100_000),
+      host: { env: {} } as unknown as Run["host"], models: noModels, meter: new CostMeter(), clock: realClock, deadline: new Deadline(realClock, 100_000),
       prompt: "", gameId: "published-open", seed: before.meta.seed, axes: d.axes, preferences: [], log: () => {}, timings: {}, notes: [] as string[],
       progress: async () => {}, open: before.open!.family,
     } satisfies Run;
