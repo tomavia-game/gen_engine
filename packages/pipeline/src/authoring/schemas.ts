@@ -199,7 +199,7 @@ export const skeletonSchema = (view: View, open = false) =>
       next: S.str("quest id started when this completes, or \"\""),
     })),
     rules: S.arr(S.obj({
-      id: S.str(), on: S.en(vocabFor(TRIGGERS, undefined, open)), ref: S.str(), n: S.num(),
+      id: S.str(), on: S.en(vocabFor(TRIGGERS, undefined, open).filter((k) => TRIGGERS[k]!.prompt !== false)), ref: S.str(), n: S.num(),
       if: S.arr(cond(open)), do: S.arr(action(open)), once: S.bool(),
     })),
     progression: S.obj({

@@ -235,14 +235,21 @@ const GUARD_RE = /\b(guard|guards|guarding|defend|defends|defending|protect|prot
  * something, the game has pylons (the objects enemies can wear down), and no defend stage names one, so nothing
  * attacks them and nothing can be lost.
  */
+export function unguarded(spec: GameSpec): { said: string; pylons: GameSpec["objects"] } | null {
+  const pylons = spec.objects.filter((o) => o.type === "pylon");
+  if (!pylons.length) return null;
+  const said = [spec.text.goal, spec.meta.tagline, spec.brief.twist, spec.brief.loop].find((t) => t && GUARD_RE.test(t));
+  if (!said) return null;
+  const defended = new Set(spec.quests.flatMap((q) => q.stages).filter((s) => s.objective.type === "defend").map((s) => s.objective.ref));
+  if (pylons.some((p) => defended.has(p.id))) return null;
+  return { said, pylons };
+}
+
 function checkGuarded(ctx: Ctx): void {
   const spec = ctx.spec;
-  const pylons = spec.objects.filter((o) => o.type === "pylon");
-  if (!pylons.length) return;
-  const said = [spec.text.goal, spec.meta.tagline, spec.brief.twist, spec.brief.loop].find((t) => t && GUARD_RE.test(t));
-  if (!said) return;
-  const defended = new Set(spec.quests.flatMap((q) => q.stages).filter((s) => s.objective.type === "defend").map((s) => s.objective.ref));
-  if (pylons.some((p) => defended.has(p.id))) return;
+  const u = unguarded(spec);
+  if (!u) return;
+  const { said, pylons } = u;
   const i = spec.objects.indexOf(pylons[0]!);
   ctx.add("quest.unguarded", `objects[${i}]`,
     `The game says "${said.slice(0, 120)}", but no defend stage names ${pylons.map((p) => p.id).join(", ")}: nothing attacks them and the game cannot be lost by letting them fall.`,

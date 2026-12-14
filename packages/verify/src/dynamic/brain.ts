@@ -4,7 +4,7 @@
  * items, switches, bosses), recursively. The static solver's winning path
  * supplies the decisions a quest state cannot: which dialogue choices to take.
  */
-import { Flag, type Action, type GameSpec, type Objective, type SimState } from "@gen/spec";
+import { Flag, type Action, type Cond, type GameSpec, type Objective, type SimState } from "@gen/spec";
 import { buildModel, type Model } from "../solver/model";
 import type { GateRef, Placement, WorldKnowledge } from "./knowledge";
 import type { Task } from "./types";
@@ -49,6 +49,8 @@ export class Brain {
   readonly model: Model;
   /** Item the bot is currently trying to buy, for the shop mode. */
   wantBuy = "";
+  /** The shop good the last plan (next()) went to a shop for, earning its price first or buying it (the wallet's `want` marks). */
+  shopNeed: { item: string; npc: string; price: number } | null = null;
   private visiting = new Set<string>();
 
   constructor(readonly spec: GameSpec, readonly host: BrainHost, readonly hints: PlanHints) {
@@ -115,6 +117,7 @@ export class Brain {
     const obj = this.objective();
     if (!obj) return { task: { kind: "stuck", why: "no objective", note: "No active main quest stage and no actionable win condition." }, label: "none" };
     this.visiting.clear();
+    this.shopNeed = null;
     const t = this.forObjective(obj.o, 0);
     return { task: t, label: obj.label };
   }
@@ -229,6 +232,11 @@ export class Brain {
     for (const s of this.model.flagSources.get(flag) ?? []) {
       const h = s.home;
       if (h.type === "dialogue") {
+        // The conversation must open on a start that leads there and offer the option that does it: meet what
+        // those ask first (a flag another talk sets, an item to fetch), as the solver's own plan does.
+        const need = dialogueNeed(this.spec, h.dialogue, h.node, h.choice, (c) => this.condHolds(c));
+        const pre = need ? this.meet(need, depth + 1, why) : null;
+        if (pre) return pre;
         const npc = this.model.ix.dialogueOwners.get(h.dialogue)?.[0];
         if (npc) return this.talkTo(npc, why, depth + 1);
       }
@@ -241,6 +249,40 @@ export class Brain {
       }
     }
     return stuck(why, `Nothing the bot can reach sets flag ${flag}.`);
+  }
+
+  /** Make hidden object `id` appear: talk through the conversation whose node or option reveals it. */
+  private reveal(id: string, depth: number, why: string): Task | null {
+    for (const d of this.spec.dialogues) {
+      for (const n of d.nodes) {
+        const at = n.do.some((a) => a.do === "reveal" && a.ref === id) ? -1 : n.choices.findIndex((c) => c.do.some((a) => a.do === "reveal" && a.ref === id));
+        if (at === -1 && !n.do.some((a) => a.do === "reveal" && a.ref === id)) continue;
+        const need = dialogueNeed(this.spec, d.id, n.id, at >= 0 ? at : undefined, (c) => this.condHolds(c));
+        const pre = need ? this.meet(need, depth + 1, why) : null;
+        if (pre) return pre;
+        const npc = this.model.ix.dialogueOwners.get(d.id)?.[0];
+        if (npc) return this.talkTo(npc, why, depth + 1);
+      }
+    }
+    return null;
+  }
+
+  private condHolds(c: Cond): boolean {
+    switch (c.test) {
+      case "flag": return c.op === "not" ? !this.st.flags[c.ref] : !!this.st.flags[c.ref];
+      case "has_item": {
+        const have = this.st.player.inventory[c.ref] ?? 0;
+        switch (c.op) { case "lt": return have < c.n; case "le": return have <= c.n; case "gt": return have > c.n; case "eq": return have === c.n; case "ne": return have !== c.n; default: return have >= c.n; }
+      }
+      default: return true;
+    }
+  }
+
+  /** A task that makes an unmet dialogue condition hold, when the bot knows how (a flag to set, an item to fetch). */
+  private meet(c: Cond, depth: number, why: string): Task | null {
+    if (c.test === "flag" && c.op !== "not") return this.setFlag(c.ref, depth, why);
+    if (c.test === "has_item" && ["ge", "gt", "eq"].includes(c.op)) return this.acquire(c.ref, Math.max(1, c.op === "gt" ? c.n + 1 : c.n), depth, why);
+    return null;
   }
 
   /** Get `n` of an item: chests and pickups first, then dialogue, shops, bosses and drops. */
@@ -264,6 +306,17 @@ export class Brain {
         if (gate && !this.gateOpen(gate)) return this.forGate(gate, depth + 1, `${why}: open the chest with ${item}`);
         return this.ensure({ kind: "use", area: pl.area, ref: pl.spawn.ref, x: pl.spawn.x, y: pl.spawn.y, why: `${why}: open the chest with ${item}` }, depth);
       }
+      // A hidden pickup (a clue a conversation reveals): once it shows, walk to it; before, earn its reveal.
+      for (const [area, a] of Object.entries(know.world.areas)) {
+        for (const sp of a.spawns) {
+          // Not checked against `consumed`: a spot still hidden looks used up to the body, which saw nothing there.
+          if (sp.kind !== "object" || sp.props?.item !== item || !sp.props?.hidden) continue;
+          const shown = this.st.areaId === area && this.st.entities.some((e) => e.kind === "pickup" && e.ref === item && Math.abs(e.x - sp.x) < 1 && Math.abs(e.y - sp.y) < 1);
+          if (shown) return this.ensure({ kind: "go", area, x: sp.x, y: sp.y, r: 0.4, why: `${why}: pick up ${item}` }, depth);
+          const task = this.reveal(sp.ref, depth + 1, `${why}: reveal ${item}`);
+          if (task) return task;
+        }
+      }
       for (const s of this.model.itemSources.get(item) ?? []) {
         if (s.type === "action" && s.home.type === "dialogue") {
           const npc = this.model.ix.dialogueOwners.get(s.home.dialogue)?.[0];
@@ -272,6 +325,7 @@ export class Brain {
         if (s.type === "shop") {
           const price = s.price;
           const cur = this.spec.progression.currency;
+          this.shopNeed ??= { item, npc: s.npc, price };
           if (cur && !this.has(cur, price)) return this.acquire(cur, price, depth + 1, `${why}: earn ${price} ${cur}`);
           this.wantBuy = item;
           const pl2 = this.nearest(know.placements(s.npc, "npc"));
@@ -337,6 +391,14 @@ export class Brain {
           const sub = this.forGate(need, depth + 1, t.why);
           // A requirement that leads back here is a navigation misreading: try the task itself.
           if (sub.kind !== "stuck" || !/Circular/.test(sub.note)) return sub;
+          // Or a door that needs the very thing being fetched: another way shut by something
+          // else (a dark passage the lantern opens) is the way, as the guide says (guide/plan.ts go).
+          const alt = this.host.know.route(this.st.areaId, t.area);
+          const other = alt?.find((e) => e.gate && !this.gateOpen(e.gate) && !(e.gate.kind === need.kind && e.gate.ref === need.ref));
+          if (other?.gate) {
+            const via = this.forGate({ kind: other.gate.kind, ref: other.gate.ref, n: other.gate.n }, depth + 1, `${t.why}: open the way to ${t.area}`);
+            if (via.kind !== "stuck") return via;
+          }
         } finally {
           this.visiting.delete(key);
         }
@@ -438,3 +500,35 @@ function stuck(why: string, note: string): Task {
 }
 
 export const spotTaskKey = (p: Placement): string => (p.spawn.kind === "pickup" ? `go:${p.area}:${Math.round(p.spawn.x)},${Math.round(p.spawn.y)}` : `use:${p.area}:${p.spawn.ref}`);
+
+/**
+ * The first unmet condition on the way to a dialogue node (and option): the first start, in order, from which the
+ * node can be reached, then the option leading there. Used by the brain so a "choice" or flag target in a
+ * conversation that opens only after other talks or clues (a detective's accusation) is prepared first.
+ */
+export function dialogueNeed(spec: GameSpec, dialogueId: string, nodeId: string, choice: number | undefined, holds: (c: Cond) => boolean): Cond | null {
+  const d = spec.dialogues.find((x) => x.id === dialogueId);
+  if (!d) return null;
+  const byId = new Map(d.nodes.map((n) => [n.id, n] as const));
+  const reach = (from: string): Set<string> => {
+    const seen = new Set<string>();
+    const work = [from];
+    while (work.length) {
+      const id = work.pop()!;
+      if (!id || id === "end" || seen.has(id)) continue;
+      seen.add(id);
+      const n = byId.get(id);
+      if (n) work.push(n.next, ...n.choices.map((c) => c.next));
+    }
+    return seen;
+  };
+  const start = d.starts.find((st) => reach(st.node).has(nodeId));
+  const conds: Cond[] = [...(start?.if ?? [])];
+  const node = byId.get(nodeId);
+  if (choice !== undefined && node?.choices[choice]) conds.push(...node.choices[choice]!.if);
+  else if (start) {
+    const via = [...reach(start.node)].map((id) => byId.get(id)!).flatMap((n) => n.choices).find((c) => c.next === nodeId);
+    if (via) conds.push(...via.if);
+  }
+  return conds.find((c) => !holds(c)) ?? null;
+}

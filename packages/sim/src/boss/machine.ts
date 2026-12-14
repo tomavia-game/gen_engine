@@ -5,6 +5,8 @@
  * - Phases end at their `untilHpPct`; a phase change is invulnerable, cancels
  *   the current attack and the boss's projectiles, and has its own hit-stop.
  *   During the intro and a phase change the boss's body does no contact damage.
+ * - With FEEL.bossBodyInAttackOnly the body hurts only while a `body` pattern strikes (registry.ts); in every
+ *   other state it is harmless and passable (updateBoss enforces it after each tick).
  * - After every attack the boss recovers for at least FAIR.minRecovery.
  * - Every attack telegraphs through the pattern helpers (FAIR.minTell).
  * - Minions are capped at FAIR.maxMinions (boss/helpers spawnMinion).
@@ -24,10 +26,13 @@ import { clearTells, sense } from "../ai/helpers";
 import { enemyPhysics } from "../ai/kernel";
 import { patternFor } from "./registry";
 import { BOSS_MOVES } from "./movement";
-import { atkDamage, bossDef } from "./helpers";
+import { atkDamage, bossDef, restContact } from "./helpers";
 import { kill } from "../combat/damage";
 import { memory } from "../area";
 import { pct } from "../stats";
+
+/** A boss's collider (w, h) in tiles for its look.scale. */
+export const bossSize = (side: boolean, scale: number): [number, number] => [(side ? 2 : 1.8) * scale, (side ? 2.6 : 1.4) * scale];
 
 export function spawnBoss(g: Game, ref: string, x: number, y: number): Entity | null {
   const def = g.spec.bosses.find((b) => b.id === ref);
@@ -36,7 +41,8 @@ export function spawnBoss(g: Game, ref: string, x: number, y: number): Entity | 
     return null;
   }
   const sc = def.look.scale ?? 1;
-  const e = g.newEntity("boss", ref, x, y, (g.side ? 2 : 1.8) * sc, (g.side ? 2.6 : 1.4) * sc);
+  const [bw, bh] = bossSize(g.side, sc);
+  const e = g.newEntity("boss", ref, x, y, bw, bh);
   e.team = Team.Hostile;
   e.hp = e.maxHp = bossMaxHp(g.spec, def, regionDifficulty(g), g.balance);
   e.scale = sc;
@@ -108,7 +114,8 @@ export function startFight(g: Game, e: Entity): void {
     b.arena = { x: Math.max(0, Math.min(g.area.w - w, e.x - w / 2)), y: Math.max(0, Math.min(g.area.h - h, e.y - h / 2)), w, h };
   }
   const s = g.d.state;
-  s.boss = { ref: e.ref, name: def.name, title: def.title, hp: e.hp, maxHp: e.maxHp, phase: 1, phases: def.phases.length };
+  // A boss that kept its damage across a fall (#125) wakes in the phase it was in.
+  s.boss = { ref: e.ref, name: def.name, title: def.title, hp: e.hp, maxHp: e.maxHp, phase: b.phase + 1, phases: def.phases.length };
   s.music = g.spec.look.music.boss;
   g.emit({ t: "ambience", lighting: s.lighting, weather: s.weather, music: s.music });
   g.emit({ t: "boss", ref: e.ref, state: "intro", phase: 1, bark: def.intro });
@@ -137,7 +144,7 @@ function endAttack(g: Game, e: Entity): void {
   }
   b.atk = -1;
   clearTells(e);
-  e.dmg = b.contact;
+  e.dmg = restContact(e);
 }
 
 function chooseAttack(g: Game, e: Entity): boolean {
@@ -190,7 +197,7 @@ export function updateBoss(g: Game, e: Entity): void {
         b.st = "idle";
         b.invuln = false;
         b.rec = 0.6;
-        e.dmg = b.contact;
+        e.dmg = restContact(e);
       }
       break;
     case "transition":
@@ -203,7 +210,7 @@ export function updateBoss(g: Game, e: Entity): void {
         b.st = "idle";
         b.invuln = false;
         b.rec = 0.5;
-        if (FEEL.bossCalm) e.dmg = b.contact;
+        if (FEEL.bossCalm) e.dmg = restContact(e);
       }
       break;
     case "idle":
@@ -222,6 +229,9 @@ export function updateBoss(g: Game, e: Entity): void {
       break;
     }
   }
+  // A boss's body is not an attack: outside a body pattern's strike it shows no tell, so it does not hurt,
+  // whatever a pattern or movement left in e.dmg this tick. contactDamage runs after every entity has moved.
+  if (FEEL.bossBodyInAttackOnly && !bodyAttacking(g, e)) e.dmg = 0;
   setFlag(e, Flag.Invulnerable, b.invuln);
   setFlag(e, Flag.Enraged, b.enraged);
   enemyPhysics(g, e, false);
@@ -231,6 +241,14 @@ export function updateBoss(g: Game, e: Entity): void {
   }
   const s = g.d.state;
   if (s.boss && g.d.bossId === e.id) s.boss.hp = Math.max(0, Math.ceil(e.hp));
+}
+
+/** Is the boss inside an attack whose body is the damage (registry `body`)? The pattern itself times the strike. */
+function bodyAttacking(g: Game, e: Entity): boolean {
+  const b = e.boss!;
+  if (b.st !== "attack" || b.atk < 0) return false;
+  const atk = attacks(g, e)[b.atk];
+  return !!atk && !!patternFor(atk.pattern).body;
 }
 
 /** Called by the damage pipeline after hp changed. Returns true when the boss should die. */
@@ -298,11 +316,19 @@ export function bossDefeated(g: Game, e: Entity): void {
   g.signal("boss_defeated", e.ref, 0);
 }
 
-/** Player died mid-fight: put the boss back to sleep at full health. */
+/**
+ * Player died mid-fight: put the boss back to sleep at full health, for a clean retry. #125: when the boss's
+ * area is still running its waves (a survivor arena), the waves are not restarted by a fall, so the boss keeps
+ * the damage done (and its phase) too; resetting the boss alone made it one fight per life against waves
+ * that kept climbing.
+ */
 export function resetBoss(g: Game): void {
   const e = g.d.bossId ? g.get(g.d.bossId) : undefined;
   if (!e || !e.boss || !e.alive) return;
   const b = e.boss;
+  const keep = !!g.d.wave && g.d.wave.region === g.area.regionId;
+  const hp = e.hp;
+  const phase = b.phase;
   endAttack(g, e);
   clearBossShots(g, e);
   for (const id of b.minions as number[]) {
@@ -324,6 +350,10 @@ export function resetBoss(g: Game): void {
   e.x = b.homeX;
   e.y = b.homeY;
   e.vx = e.vy = 0;
+  if (keep) {
+    e.hp = hp;
+    b.phase = phase;
+  }
   g.d.bossId = 0;
   g.d.state.boss = null;
   g.d.state.music = g.spec.look.music.explore;

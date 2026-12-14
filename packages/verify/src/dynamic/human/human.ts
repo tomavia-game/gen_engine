@@ -33,6 +33,12 @@ const HISTORY = 32;
 export const START_SHARE = 0.5;
 /** How much knowing a fight from earlier attempts (Human.edge) closes of the gap to perfect: openings used, reaction time, choice of a way out; and how much it takes off the time between hits and off the lateness of movement (a person who knows what comes moves before they must). */
 export const EDGE = { uptime: 0.6, reaction: 0.3, dodge: 0.5, pressGap: 0.3, moveLatency: 0.6 } as const;
+/**
+ * Reading and looking around owed. At most `max` seconds can be owed: a person who must keep moving reads as they
+ * go, and what they could not stop for is not read later in one block. While a fight or other pressure keeps them
+ * moving, debt is paid off on the move at `overlap` seconds per second (glancing at the text between steps).
+ */
+export const OWED = { max: 3, overlap: 0.5 } as const;
 
 export interface HumanTally {
   /** Presses that were the wrong button or did not happen. */
@@ -55,6 +61,11 @@ export interface Moment {
   danger: boolean;
   /** On the ground (side view) or always true (top view): pauses only start here. */
   steady: boolean;
+  /**
+   * Work, not a fight: no hostile is near, so attack presses are mining, chopping, building or smashing. A person
+   * swings at a rock as fast as they like; only the timing error and wrong presses apply, not the fight's press rate.
+   */
+  work?: boolean;
 }
 
 export class Human {
@@ -85,9 +96,16 @@ export class Human {
   private idle = 0;
   private lastOut: InputFrame = NO_INPUT;
 
-  constructor(readonly profile: HumanProfile, seed: number, opts: { minutesPlayed?: number } = {}) {
+  /**
+   * Fights without planning (human/plain.ts): dodges by stepping out of a warning the shortest way it can see, never
+   * by trying inputs on a copy of the game. Off by default; with it off nothing about this person changes.
+   */
+  readonly plain: boolean;
+
+  constructor(readonly profile: HumanProfile, seed: number, opts: { minutesPlayed?: number; plain?: boolean } = {}) {
     this.rng = new BotRng(seed * 104729 + profile.id.length * 31);
     this.played = Math.round((opts.minutesPlayed ?? 0) * 3600);
+    this.plain = opts.plain ?? false;
   }
 
   /* ------------------------------------------------------------------ head */
@@ -127,6 +145,15 @@ export class Human {
     return 1 - Math.exp(-n / Math.max(0.5, this.profile.learnExposures / 2));
   }
 
+  /** Ways out of a foe's attacks this person has seen work (dodge.ts): instinct covers the rest. */
+  private readonly dodges = new Set<string>();
+  knowsDodge(foe: string, kind: string): boolean {
+    return this.dodges.has(`${foe}:${kind}`);
+  }
+  learnDodge(foe: string, kind: string): void {
+    this.dodges.add(`${foe}:${kind}`);
+  }
+
   /** Chance a warning known this well is acted on, and the seconds until the person starts to. */
   noticeChance(f: number): number {
     const [a, b] = this.profile.notice;
@@ -145,6 +172,15 @@ export class Human {
     return (base + (1 - base) * EDGE.dodge * this.edge) / this.stress;
   }
 
+  /**
+   * Chance a person runs the wrong way from a warning known this well (0..1): the profile's wrong-press rate, from
+   * its first-use value for a new warning to its learned value for a familiar one, worse under stress (plain.ts).
+   */
+  wrongWayChance(f: number): number {
+    const [first, learned] = this.profile.wrongPress;
+    return (first + (learned - first) * f) * this.stress;
+  }
+
   /** Seconds to notice and read a text of this many words. */
   readFor(text: string): number {
     const words = text.trim() ? text.trim().split(/\s+/).length : 0;
@@ -152,7 +188,10 @@ export class Human {
     return this.profile.readOrient + words / this.profile.readWordsPerSecond;
   }
 
-  /** Stop and read (or look) for some seconds from the next safe moment. */
+  /**
+   * Stop and read (or look) for some seconds from the next safe moment. While pressure keeps the person moving,
+   * at most OWED.max is carried (filter): older debt is dropped, as a person who could not stop read on the move.
+   */
   pause(seconds: number, kind: "read" | "look" = "read"): void {
     if (seconds <= 0) return;
     this.pending += seconds;
@@ -160,6 +199,26 @@ export class Human {
     else this.tally.lookSeconds += seconds;
   }
   private pending = 0;
+
+  /**
+   * Seconds to read a guide line: the instruction and its reason when they are new (the same text with only its
+   * counts changed is not read again), the "how" line in full only the first time that exact text is seen.
+   */
+  readGuide(instruction: string, reason = "", how = ""): number {
+    let secs = 0;
+    for (const part of [instruction, reason]) {
+      const gist = part.replace(/\d+(\.\d+)?/g, "#").trim();
+      if (!gist || this.read.has(gist)) continue;
+      this.read.add(gist);
+      secs += this.readFor(part);
+    }
+    if (how.trim() && !this.read.has(`how:${how}`)) {
+      this.read.add(`how:${how}`);
+      secs += this.readFor(how) - (secs > 0 ? this.profile.readOrient : 0);
+    }
+    return Math.max(0, secs);
+  }
+  private readonly read = new Set<string>();
 
   /** The person is in a place they have not seen: they may set off the wrong way, and they look around as they go. */
   newPlace(): void {
@@ -224,10 +283,11 @@ export class Human {
 
     // Reading and looking around: stand still, once it is safe to.
     if (this.lookDebt > 1.2) {
-      this.pending += this.lookDebt;
-      this.tally.lookSeconds += this.lookDebt;
+      this.pause(this.lookDebt, "look");
       this.lookDebt = 0;
     }
+    // Under pressure the person reads on the move, glancing between steps; no more than OWED.max is left for later.
+    if (now.danger && this.pending > 0) this.pending = Math.max(0, Math.min(OWED.max, this.pending) - TICK * OWED.overlap);
     if (this.pending > 0 && !now.danger && now.steady && t >= this.pauseUntil) {
       this.pauseUntil = t + Math.round(this.pending * 60);
       this.pending = 0;
@@ -290,7 +350,7 @@ export class Human {
     let extra = 0;
     for (const b of ACTIONS) {
       if (!(pressed & b)) continue;
-      if (b & ATTACKS) {
+      if (b & ATTACKS && !now.work) {
         const gap = Math.round(p.pressGap * (1 - EDGE.pressGap * this.edge) * (0.8 + 0.4 * this.rng.next()) * 60);
         if (t - this.lastAttack < gap || this.rng.next() > p.attackUptime + (1 - p.attackUptime) * EDGE.uptime * this.edge) {
           this.masked |= b;

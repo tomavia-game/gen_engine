@@ -60,7 +60,7 @@ const PLACE_NOUNS = new Set([
   "bridge", "gate", "wall", "throne", "nest", "hive", "lair", "den", "pier", "wharf", "causeway", "frontier", "expanse",
   "room", "chamber", "atrium", "cellar", "attic", "basement", "courtyard", "corridor", "tunnel", "passage", "archive", "armory",
   "face", "belfry", "loft", "gallery", "hangar", "platform", "dome", "office", "lobby", "kitchen", "parlor", "parlour", "ballroom",
-  "boathouse", "steeple", "clocktower", "works", "floor", "deck", "hold",
+  "boathouse", "steeple", "clocktower", "works", "floor", "deck",
 ]);
 
 /** First words that make a place name proper: "Mount Kessel", "Port Avalon", "New Harrow". */
@@ -100,8 +100,19 @@ export function bossInSentence(name: string, hint: { person?: boolean } = {}): s
 /** A boss who is also one of the game's characters (same id or same name) is a person: "Defeat Victor Krall". */
 export function bossIsPerson(boss: { id: string; name: string }, npcs: readonly { id: string; name: string }[]): boolean {
   const name = boss.name.trim().toLowerCase();
-  return npcs.some((n) => n.id === boss.id || n.name.trim().toLowerCase() === name);
+  if (!npcs.some((n) => n.id === boss.id || n.name.trim().toLowerCase() === name)) return false;
+  // A descriptive title stays a title even when a character carries it: "the Hollow King", "the Ink Warden".
+  // A personal name ("Victor Krall") or a title before a name ("Madame Orrin") is a person.
+  const w = words(boss.name.trim());
+  return !(w.length >= 2 && !startsWithThe(boss.name.trim()) && TITLE_WORDS.has(last(boss.name)) && !HONORIFICS.has(first(boss.name)));
 }
+
+/** Last words that make a boss's name a title ("Hollow King", "Ink Warden"), not a personal name. */
+const TITLE_WORDS = new Set([
+  "king", "queen", "warden", "keeper", "mother", "father", "lord", "lady", "master", "mistress", "knight", "witch", "wizard", "prince",
+  "princess", "emperor", "empress", "baron", "duke", "matriarch", "patriarch", "tyrant", "beast", "guardian", "sentinel", "watcher",
+  "shepherd", "hermit", "golem", "dragon", "owl", "ram", "stag", "hound", "wolf", "serpent", "spider", "heart", "giant", "chief", "boss",
+]);
 
 /**
  * A region's or district's name inside a sentence. Plural and descriptive
@@ -164,12 +175,18 @@ function pluralWord(word: string): string {
 
 /**
  * "Lost Page" -> "Lost Pages", "Letter for Fen" -> "Letters for Fen", "Berry" -> "Berries".
- * A trailing label ("Relay Mast A", "Pump 2", "Gate IV") names one of a set: the plural is
- * the set's noun ("Relay Masts"), never "Relay Mast As".
+ * A trailing label ("Relay Mast A", "Pump 2") names one of a set only when the game has its
+ * siblings (Relay Mast A, B and C): the caller passes the names it knows, and the plural is then
+ * the set's noun ("Relay Masts"). A lone labelled name is pluralised as written: "Plan Bs",
+ * "Vitamin Cs" (never "Plans" or "Vitamins", which name something else).
  */
-export function plural(name: string): string {
+export function plural(name: string, siblings: readonly string[] = []): string {
   const label = /^(.*[A-Za-z]{2,})\s+(?:[A-Z]|\d+|[IVX]{1,4})$/.exec(name.trim());
-  if (label && !/\s(of|for|from|to|in|with|on|at|under)\s/.test(` ${label[1]} `)) return plural(label[1]!);
+  if (label && !/\s(of|for|from|to|in|with|on|at|under)\s/.test(` ${label[1]} `)) {
+    const base = label[1]!;
+    const set = siblings.some((x) => x.trim() !== name.trim() && new RegExp(`^${base.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s+(?:[A-Z]|\\d+|[IVX]{1,4})$`).test(x.trim()));
+    if (set) return plural(base);
+  }
   let cut = -1;
   for (const p of PREPOSITIONS) {
     const i = name.indexOf(p);

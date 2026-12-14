@@ -67,4 +67,17 @@ describe("lines that wrap rather than cut (#141, #140)", () => {
     // It must come after the plain touch rule to win at the same weight of selector or more.
     expect(FLESH_CSS.indexOf(":has(.gx-bc .gx-boss)")).toBeGreaterThan(FLESH_CSS.indexOf('.gx-ow[data-kind="touch"] .gx-fl-top{top:calc(var(--gx-et) + .4em)'));
   });
+
+  it("a tall or narrow window gives the columns fixed shares that cannot meet (review A1)", () => {
+    const m = /@container \(max-aspect-ratio:3\/2\)\{([^@]*?\.gx-quests\{[^}]*\})\s*\}/.exec(HUD_CSS);
+    expect(m).toBeTruthy();
+    const block = m![1]!;
+    // Status ends at 22cqw from the left edge of the view (its own left offset taken off its width), the centre
+    // column runs from 40cqw - 17cqw = 23cqw to 57cqw, the tracker is at most 28cqw.
+    expect(block).toContain(".gx-tl{max-width:calc(22cqw - var(--gx-el))}");
+    expect(block).toContain(".gx-tc{left:40cqw;width:min(30em,34cqw)}");
+    expect(block).toContain(".gx-quests{max-width:min(21em,28cqw);min-width:min(13em,28cqw)}");
+    // The rule comes after the one it replaces, or it would lose to it.
+    expect(HUD_CSS.indexOf("@container (max-aspect-ratio:3/2)")).toBeGreaterThan(HUD_CSS.indexOf(".gx-tc{width:min(30em,44cqw,112cqw - 51em)}"));
+  });
 });

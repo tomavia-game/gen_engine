@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parseSpec, type GameSpec } from "@gen/spec";
-import { OPEN_FIXTURES } from "@gen/spec/fixtures";
-import { enforcePlainText, stepPhrase } from "./templates";
+import { FIXTURES, OPEN_FIXTURES } from "@gen/spec/fixtures";
+import { enforcePlainText, questTitleTemplate, stepPhrase } from "./templates";
 
 const vale = (): GameSpec => parseSpec(OPEN_FIXTURES.open_sundered_vale!);
 const city = (): GameSpec => parseSpec(OPEN_FIXTURES.open_saltmarrow!);
@@ -45,6 +45,17 @@ describe("stage lines after the text pass", () => {
     st.text = "The stone pick awaits";
     enforcePlainText(s);
     expect(st.text).toBe(stepPhrase(s, st.objective));
+  });
+});
+
+describe("a regional game's quest title that opens with an open-world verb", () => {
+  it("\"Race Day\" gets the template title, as before the engine's verb list existed", () => {
+    const s = parseSpec(FIXTURES.top_lanternfox!);
+    const want = questTitleTemplate(s, 0);
+    s.quests[0]!.title = "Race Day";
+    enforcePlainText(s);
+    expect(s.quests[0]!.title).toBe(want);
+    expect(s.quests[0]!.title).not.toBe("Race Day");
   });
 });
 

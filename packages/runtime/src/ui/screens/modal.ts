@@ -1,6 +1,6 @@
 /**
  * #30: one modal card on screen at a time. Each game mode has at most one card of its own
- * (the title, the intro pager, a dialogue, the shop, the level-up pick, "You fell", the end
+ * (the title, the intro pager, a dialogue, the shop, the level-up pick, the down card, the end
  * card, an open world's screens), and the pause menu or "What now?" sits on top of it. An end
  * or death card is the whole screen, so while the game is paused over one, only the pause
  * menu shows; a new run starts on the title, where no end card can survive. Pure.

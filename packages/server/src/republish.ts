@@ -12,6 +12,7 @@ import type { GameBundle, ReferenceCard } from "@gen/spec";
 import type { ServerDeps } from "./deps";
 import { updateGame } from "./games";
 import { versionKeys } from "./keys";
+import { readPlayData } from "./playData";
 import { PublishError, publishVersion } from "./publish";
 
 export interface RepublishOutcome {
@@ -111,7 +112,8 @@ export async function republishGames(deps: Pick<ServerDeps, "storage" | "pipelin
       }
       const before = new TextDecoder().decode(bytes);
       const t0 = Date.now();
-      const res = await pipeline.reverify(JSON.parse(before) as GameBundle, opts.env ?? {});
+      // The play data a build reads (playData.ts), so the check verifies with the same calibration.
+      const res = await pipeline.reverify(JSON.parse(before) as GameBundle, opts.env ?? {}, { playData: () => readPlayData(storage) });
       // A game that passes only with conditions it already had (pipeline rebalance.ts: the newer checks' findings
       // carried as known, or their code repairs not kept) passes, but the list must say so in its headline, not
       // only in a note: those notes come first, are never cut, and are kept apart as `conditions`.

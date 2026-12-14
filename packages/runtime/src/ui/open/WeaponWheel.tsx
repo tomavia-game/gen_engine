@@ -9,6 +9,7 @@ import { useMenu, NAV_ATTR } from "../nav";
 import { Glyph } from "../Glyph";
 import { UI_ATTR } from "../../input/dom";
 import { WeaponIcon } from "./common";
+import { ammoLine, ammoWords } from "./ammo";
 
 const navAttr = { [NAV_ATTR]: "" };
 
@@ -26,8 +27,8 @@ export function WeaponWheel({ active }: { active: boolean }): ReactElement | nul
   const n = a.weapons.length;
   const fid = a.weapons[focus] ?? a.weapons[a.current] ?? "";
   const fw = spec.weapons.find((w) => w.id === fid);
-  const fmag = fid === a.weapons[a.current] ? a.mag : -2;
-  const reserve = a.reserve[fid];
+  // #157: rounds for a gun, how many are left for a counted throwable, nothing for the rest.
+  const line = ammoLine(spec, a, state.player.inventory, fid);
   const pick = (id: string) => {
     sound("ui_select");
     send({ type: "select_weapon", weapon: id });
@@ -44,7 +45,7 @@ export function WeaponWheel({ active }: { active: boolean }): ReactElement | nul
             <button key={id} type="button" className={`gx-btn gx-ow-wslot${i === a.current ? " is-cur" : ""}`} {...navAttr}
               {...(i === a.current ? { "data-gx-autofocus": "" } : {})}
               style={{ left: `${50 + Math.cos(ang) * 38}%`, top: `${50 + Math.sin(ang) * 38}%` }}
-              aria-label={`${w?.name ?? id}${a.reserve[id] !== undefined ? `, ${a.reserve[id]} spare rounds` : ""}`}
+              aria-label={[w?.name ?? id, ammoWords(ammoLine(spec, a, state.player.inventory, id))].filter(Boolean).join(", ")}
               onFocus={() => setFocus(i)} onClick={() => pick(id)}>
               <WeaponIcon id={id} />
               <span className="gx-ow-wname">{w?.name ?? id}</span>
@@ -53,8 +54,8 @@ export function WeaponWheel({ active }: { active: boolean }): ReactElement | nul
         })}
         <div className="gx-ow-wheel-mid">
           <b className="gx-display">{fw?.name ?? fid}</b>
-          {fmag >= 0 ? <span>{fmag} loaded · {reserve ?? 0} spare</span>
-            : reserve !== undefined ? <span>{reserve} spare rounds</span> : <span>No ammo needed</span>}
+          {line?.kind === "rounds" && line.mag >= 0 ? <span>{line.mag} loaded · {line.reserve} spare</span>
+            : line ? <span>{ammoWords(line)}</span> : null}
           <small><Glyph action="confirm" /> choose · <Glyph action="back" /> close</small>
         </div>
       </div>

@@ -9,7 +9,7 @@ import { setAnim } from "../../entity";
 import type { BossPatternModule } from "../registry";
 import { halt, strike, tellReady } from "../../ai/helpers";
 import { mainTell, setHidden, spotFree } from "../../ai/kit";
-import { atkDamage } from "../helpers";
+import { atkDamage, restContact } from "../helpers";
 import { arenaFloor, arenaOf, bcy, endAll, pcy, tellMany } from "../kit";
 import type { Entity } from "../../entity";
 import type { Game } from "../../game";
@@ -49,7 +49,7 @@ export const teleport_strike: BossPatternModule = {
   start(b, atk, g) {
     halt(b, g);
     b.boss!.pat = { st: "out", t: VANISH, n: 0, vol: atk.power >= 4 ? 2 : 1 };
-    setHidden(b, true, b.boss!.contact);
+    setHidden(b, true, restContact(b));
     g.emit({ t: "move_fx", fx: "dash", id: b.id, x: b.x, y: b.y });
     void atk;
   },
@@ -82,7 +82,7 @@ export const teleport_strike: BossPatternModule = {
       strike(b, g, "circle", b.x, bcy(g, b), strikeR(b), 0, 0, atkDamage(g, b, atk));
       g.emit({ t: "attack", id: b.id, weapon: b.ref, kind: "teleport_strike", x: b.x, y: bcy(g, b), dir: 0, combo: 0 });
       setAnim(b, "attack");
-      b.dmg = b.boss!.contact;
+      b.dmg = restContact(b);
       p.n++;
       if (p.n >= p.vol) return true;
       p.st = "gap";
@@ -93,11 +93,11 @@ export const teleport_strike: BossPatternModule = {
     if (p.t <= 0) {
       p.st = "out";
       p.t = VANISH;
-      setHidden(b, true, b.boss!.contact);
+      setHidden(b, true, restContact(b));
     }
     return false;
   },
   end(b) {
-    setHidden(b, false, b.boss!.contact);
+    setHidden(b, false, restContact(b));
   },
 };

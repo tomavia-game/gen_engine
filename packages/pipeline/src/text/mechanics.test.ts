@@ -9,7 +9,7 @@ import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { parseSpec, type GameSpec } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
-import { mechanicPromiseHits, readableText, type MechanicKind } from "@gen/verify";
+import { mechanicPromiseHits, readableText, type MechanicHit, type MechanicKind } from "@gen/verify";
 import { fallback, refreshText } from "./stale";
 import { MECHANIC_KINDS, MECHANIC_REPAIR, loseLead, repairMechanicPromises, shippedWorld } from "./mechanics";
 
@@ -46,7 +46,12 @@ describe("the repair is off until a detector is switched on", () => {
       // The same pass with the hits of every detector repaired changes text; off, only the other passes run.
       MECHANIC_REPAIR.kinds = ALL;
       try { refreshText(plain, structuredClone(s)); } finally { MECHANIC_REPAIR.kinds = new Set(); }
-      expect(hits(off).length, slug).toBe(hits(s).length);
+      // Off, this file's repair removes no hit. The one kind another pass now mends is a pickup said to give
+      // experience (`text.xp_promise` in templates.ts, stream L's): an `effect` hit may go that way and no other may.
+      const key = (h: MechanicHit) => `${h.kind}|${h.path}|${h.sentence}`;
+      const left = new Set(hits(off).map(key));
+      expect(hits(s).filter((h) => !left.has(key(h))).map((h) => h.kind).filter((k) => k !== "effect"), slug).toEqual([]);
+      expect(hits(off).length, slug).toBeLessThanOrEqual(hits(s).length);
       expect(texts(off), slug).not.toEqual(texts(plain));
     }
   });

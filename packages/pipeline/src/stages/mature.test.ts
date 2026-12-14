@@ -330,6 +330,31 @@ describe("a confirmed mature run end to end (fake models)", () => {
     expect(output.bundle.spec.meta.themes).toEqual(["guns", "crime"]);
   });
 
+  it("confirmed strong language survives the text pass in the line that had it (#95)", async () => {
+    // A long line the text pass shortens to whole sentences: the swear word sat in the sentence it cut.
+    const spec = structuredClone(FIXTURES.side_emberwake!);
+    const d = spec.dialogues.find((x) => x.nodes.some((n) => n.who !== "player"))!;
+    const node = d.nodes.find((n) => n.who !== "player")!;
+    const first = node.text.replace(/\s+$/, "");
+    node.text = `${first} The path up the mountain is long and the wind there never stops blowing at all. Nobody has come down from the top in weeks. Damn this cold, it bites to the bone.`;
+    const clock = new VirtualClock();
+    const meter = new CostMeter();
+    const models = new FakeModels(spec, clock, meter, { answers: { intake: () => fakeIntake("side", { mature: ["language"] }) } });
+    const h = fakeHost();
+    const go = async (mature: boolean) => {
+      const i = await intake("a grim climb, with swearing", h.host, { models, meter, clock });
+      return runPipelineDetailed({ jobId: "j", gameId: "g", prompt: "a grim climb, with swearing", answers: {}, intake: i.state, seed: 7, mature }, h.host, { models, meter, clock, stopAfter: "static" });
+    };
+    const line = (s: GameSpec) => s.dialogues.find((x) => x.id === d.id)!.nodes.find((n) => n.id === node.id)!.text;
+    const confirmed = line((await go(true)).output.bundle.spec);
+    expect(confirmed).toMatch(/Damn this cold/);
+    expect(confirmed.length).toBeLessThanOrEqual(200);
+    // Without confirmation nothing is put back.
+    const plain = line((await go(false)).output.bundle.spec);
+    expect(node.text.length).toBeGreaterThan(200);
+    expect(plain).not.toMatch(/Damn/);
+  });
+
   it("without confirmation the game is made, toned down and unmarked", async () => {
     const { output, models, systems } = await run(false);
     expect(systems.brief).toContain(TONE_DOWN_BLOCK);

@@ -6,7 +6,8 @@
  * Deterministic: the same spec always gets the same rewrites.
  */
 import { bossInSentence, bossIsPerson, firstSentence, inPlace, placeInSentence, plural, splitSentences, type GameSpec } from "@gen/spec";
-import { CROSSING, DODGE_CONTEXT, PLAIN_LIMITS, TIC, bannerSentences, maskNames, namedEntities, doubleToasts, isFiller, plainTextIssues, recipientOf, stageLineFits, stepsGivenBy, targetOf, type PlainIssue, type QuestStep } from "@gen/verify";
+import { itemRead } from "@gen/verify/uses";
+import { CROSSING, DODGE_CONTEXT, PLAIN_LIMITS, TIC, bannerSentences, maskNames, namedEntities, doubleToasts, foeDirections, xpPromiseSentences, XP_PROMISE, isFiller, isFoe, selfNamedSentences, sentencesNamingUnknownPlaces, plainTextIssues, recipientOf, stageLineFits, startsWithVerb, stepsGivenBy, targetOf, type PlainIssue, type QuestStep } from "@gen/verify";
 import { clip } from "../util/text";
 import { getText, limits, setText } from "./keys";
 import { openStepPhrase } from "./open";
@@ -22,7 +23,9 @@ const at = (spec: Spec, place: string, self = "") =>
   !place || place.toLowerCase().replace(/^the /, "") === self.toLowerCase().replace(/^the /, "") ? "" : isLandmarkName(spec, place) ? ` at ${the(place)}` : ` ${inPlace(place)}`;
 const startsWithArticle = (s: string) => /^(the|a|an)\s/i.test(s) || /'s\b/.test(s) || /^\d/.test(s);
 const the = (name: string) => (startsWithArticle(name) ? mid(name) : `the ${name}`);
-const many = (n: number, name: string) => `${n} ${plural(name)}`;
+/** "3 Lost Pages"; a lettered name pluralises by its noun only when the game has its siblings ("3 Relay Masts"). */
+const many = (n: number, name: string, spec?: Spec) => `${n} ${plural(name, spec ? thingNames(spec) : [])}`;
+const thingNames = (spec: Spec) => [...spec.items.map((i) => i.name), ...spec.enemies.map((e) => e.name), ...spec.objects.map((o) => o.name ?? "")];
 /** A boss's name in a sentence: "the Brass Owl", but "Victor Krall" when the boss is also a character. */
 export const bossSay = (spec: Spec, b: { id: string; name: string }) => bossInSentence(b.name, { person: bossIsPerson(b, spec.npcs) });
 const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
@@ -35,14 +38,14 @@ export function stepPhrase(spec: Spec, o: Objective): string {
   switch (o.type) {
     case "talk": return t.name ? `Talk to ${mid(t.name)}${at(spec, t.place, t.name)}` : "Talk to the townsfolk";
     case "reach": return t.name ? (t.kind === "landmark" ? `Reach ${the(t.name)}${at(spec, t.place, t.name)}` : `Reach ${placeInSentence(t.name)}`) : "Reach the exit";
-    case "collect": return t.name ? `Find ${n > 1 ? `${many(n, t.name)}` : the(t.name)}${at(spec, t.place, t.name)}` : "Find the lost items";
+    case "collect": return t.name ? `Find ${n > 1 ? `${many(n, t.name, spec)}` : the(t.name)}${at(spec, t.place, t.name)}` : "Find the lost items";
     case "deliver": {
       const r = recipientOf(spec, o);
-      return t.name ? `Bring ${n > 1 ? `${many(n, t.name)}` : the(t.name)}${r.name ? ` to ${mid(r.name)}` : ""}${at(spec, r.place, r.name || t.name)}` : "Deliver the package";
+      return t.name ? `Bring ${n > 1 ? `${many(n, t.name, spec)}` : the(t.name)}${r.name ? ` to ${mid(r.name)}` : ""}${at(spec, r.place, r.name || t.name)}` : "Deliver the package";
     }
     case "defeat":
       if (t.kind === "boss") return `Defeat ${bossSay(spec, { id: t.id, name: t.name })}${at(spec, t.place, t.name)}`;
-      return t.name ? `Defeat ${n > 1 ? `${many(n, t.name)}` : the(t.name)}${at(spec, t.place, t.name)}` : "Defeat the enemies";
+      return t.name ? `Defeat ${n > 1 ? `${many(n, t.name, spec)}` : the(t.name)}${at(spec, t.place, t.name)}` : "Defeat the enemies";
     // The count of an activate objective counts uses of objects sharing a tag; the named object is still one thing.
     case "activate": return t.name ? `Use ${the(t.name)}${at(spec, t.place, t.name)}` : "Use the switches";
     case "defend": return t.name ? `Defend ${the(t.name)}${at(spec, t.place, t.name)}` : "Defend your post";
@@ -122,7 +125,16 @@ export function itemEffect(spec: Spec, itemId: string): string {
   const first = firstSentence(it.desc);
   if (first && first.length <= 70 && !isFiller(first)) return lowerFirst(first.replace(/[.!?]+$/, ""));
   if (it.kind === "ability" && it.ref) return `lets you ${it.ref.replace(/_/g, " ")}`;
+  // Money only where something spends it; otherwise it is a count (compile/currency.ts makes it a collectible).
+  if (it.kind === "currency" && !itemRead(spec, it.id)) return KIND_EFFECT.collectible!;
   return KIND_EFFECT[it.kind] ?? "is useful";
+}
+
+/** An item's text from what it does (its kind and where it comes from), for a model text that promised more. */
+export function honestItemText(spec: Spec, it: Spec["items"][number]): string {
+  const effect = it.kind === "currency" && !itemRead(spec, it.id) ? KIND_EFFECT.collectible! : it.kind === "ability" && it.ref ? `lets you ${it.ref.replace(/_/g, " ")}` : KIND_EFFECT[it.kind] ?? "is something to carry";
+  const dropped = spec.enemies.some((e) => e.drops.some((d) => d.item === it.id)) || spec.bosses.some((b) => b.drops.some((d) => d.item === it.id));
+  return `${upperFirst(`${the(it.name)} ${effect}`)}.${dropped ? " Enemies drop it." : ""}`;
 }
 
 /** A shopkeeper's line: what is sold, by name, and what the first thing does. */
@@ -137,9 +149,25 @@ export function shopLine(spec: Spec, npcId: string): string {
   return clip(`I sell ${list}.${eff ? ` ${upperFirst(sold[0]!.name)}: ${eff}.` : ""}${cur ? ` Pay in ${cur.name}.` : ""}`, PLAIN_LIMITS.dialogue);
 }
 
-/** A bystander's useful line: the way on from where they stand. */
+/**
+ * What a foe says instead of directions (#70), in the first person: a boss in person names
+ * where they wait ("I wait at the Governor's Spire. Come and try."); anyone else warns.
+ */
+export function foeLine(spec: Spec, npcId: string): string {
+  const npc = spec.npcs.find((n) => n.id === npcId);
+  if (!npc) return "";
+  const boss = spec.bosses.find((b) => bossIsPerson(b, [npc]));
+  const lair = boss && spec.regions.find((r) => r.boss === boss.id);
+  if (lair) return `I wait ${inPlace(lair.name)}. Come and try.`;
+  if (boss) return "Come and find me. I will be ready.";
+  const faction = (spec.factions ?? []).find((f) => f.id === npc.faction);
+  return faction ? `${upperFirst(placeInSentence(faction.name))} will stop you. Turn back while you can.` : "You are in my way. Turn back while you can.";
+}
+
+/** A bystander's useful line: the way on from where they stand. A foe never gives directions: it threatens (`foeLine`). */
 export function directionLine(spec: Spec, npcId: string): string {
   const npc = spec.npcs.find((n) => n.id === npcId);
+  if (npc && isFoe(spec, npc.id)) return foeLine(spec, npc.id);
   const i = spec.regions.findIndex((r) => r.id === npc?.region);
   const here = spec.regions[i];
   const next = spec.regions[i + 1];
@@ -210,9 +238,25 @@ function instructionNode(spec: Spec, di: number, st?: QuestStep): number {
   return spoken >= 0 ? spoken : from;
 }
 
-/** Put an instruction at the front of a line, keeping the rest when it still fits. */
+/** The verb and the words after it, lower-cased: "find the torn glove". */
+const gist = (s: string) => s.toLowerCase().replace(/[^a-z0-9' ]+/g, " ").replace(/\s+/g, " ").trim();
+/** A sentence that gives the same instruction (same verb, same thing) as `instruction`, perhaps with another place. */
+function sameAsk(sentence: string, instruction: string): boolean {
+  const ask = gist(instruction).split(" ");
+  const verb = ask[0];
+  const thing = ask.slice(1).join(" ").split(/ (?:at|in|on|to|from) /)[0]!;
+  const said = gist(sentence);
+  return !!verb && !!thing && new RegExp(`\\b${verb} ${thing.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`).test(said);
+}
+
+/**
+ * Put an instruction at the front of a line, keeping the rest when it still fits. A sentence of
+ * the rest that already gives the same ask ("Inspector, find the Torn Glove in the Guest Wing")
+ * gives way, so the line does not say it twice (#70).
+ */
 function lead(instruction: string, rest: string, max: number): string {
-  const keep = rest && !isFiller(rest) ? cleanTics(rest) : "";
+  const kept = rest && !isFiller(rest) ? splitSentences(cleanTics(rest)).filter((x) => !sameAsk(x, instruction)).join(" ") : "";
+  const keep = kept;
   const both = keep ? `${instruction} ${keep}` : instruction;
   return both.length <= max ? both : trimToSentences(both, max).length >= instruction.length ? trimToSentences(both, max) : clip(instruction, max);
 }
@@ -392,6 +436,68 @@ export function enforcePlainText(spec: Spec): Enforced {
         if (setText(spec, `regions[${ri}].intro`, r.name)) rewrites.push(`regions[${ri}].intro: name only, the sign says the rest`);
       }
     }
+  }
+  // Who says what (#70): a line that sends the player to its own speaker, or a foe's directions, loses those sentences.
+  for (const i of plainTextIssues(spec)) {
+    if (i.code !== "text.self_named" && i.code !== "text.foe_directions") continue;
+    const m = /^dialogues\[(\d+)\]\.nodes\[(\d+)\]\.text$/.exec(i.path);
+    if (!m) continue;
+    const d = spec.dialogues[Number(m[1])]!;
+    const node = d.nodes[Number(m[2])]!;
+    const speaker = spec.npcs.find((x) => x.id === node.who) ?? owner(Number(m[1]));
+    if (!speaker) continue;
+    const cur = node.text;
+    const bad = new Set([...selfNamedSentences(cur, speaker.name), ...(isFoe(spec, speaker.id) ? foeDirections(cur) : [])]);
+    // "<Name> waits here. Be ready." was the engine's own template: its "Be ready" goes with it.
+    const all = splitSentences(cur);
+    const rest = all.filter((x, k) => !bad.has(x) && !(k > 0 && bad.has(all[k - 1]!) && /^be ready\b/i.test(x))).join(" ");
+    const threat = isFoe(spec, speaker.id) ? foeLine(spec, speaker.id) : "";
+    const next = threat && !rest.includes(threat) ? `${threat}${rest ? ` ${rest}` : ""}` : rest;
+    if (next) set(i.path, next, "speaker no longer sends the player to themselves or gives a foe's directions");
+  }
+  // Places the game does not have (#120): the sentence naming one goes; a line left empty gets a useful one.
+  const emptiedIntro: number[] = [];
+  for (const i of plainTextIssues(spec)) {
+    if (i.code !== "text.unknown_place") continue;
+    const cur = getText(spec, i.path) ?? "";
+    const gone = new Set(sentencesNamingUnknownPlaces(spec, cur));
+    const rest = splitSentences(cur).filter((x) => !gone.has(x)).join(" ");
+    let m: RegExpMatchArray | null;
+    if (rest) set(i.path, rest, "sentence naming a place the game does not have dropped");
+    else if ((m = i.path.match(/^regions\[(\d+)\]\.intro$/))) set(i.path, spec.regions[Number(m[1])]!.name, "banner names a place the game does not have: name only");
+    else if ((m = i.path.match(/^text\.intro\[(\d+)\]$/))) emptiedIntro.push(Number(m[1]));
+    else if ((m = i.path.match(/^dialogues\[(\d+)\]\.nodes\[\d+\]\.text$/))) {
+      const di = Number(m[1]);
+      const o = owner(di);
+      const step = stepsGivenBy(spec, spec.dialogues[di]!.id)[0];
+      const useful = step ? stepLine(spec, step) : (o?.shop.length ? shopLine(spec, o.id) : "") || (o ? directionLine(spec, o.id) : "");
+      if (useful) set(i.path, useful, "line naming a place the game does not have replaced");
+    }
+  }
+  if (emptiedIntro.length) {
+    spec.text.intro = spec.text.intro.filter((_, k) => !emptiedIntro.includes(k));
+    rewrites.push(`text.intro: ${emptiedIntro.length} lines naming places the game does not have dropped`);
+  }
+  // Experience comes only from kills (round B, Straw Sentinel): an item's text says what the item does; a sentence of
+  // the synopsis, tagline or intro tying a pickup to levelling up goes, or the warning stands.
+  for (const i of plainTextIssues(spec)) {
+    if (i.code !== "text.xp_promise") continue;
+    const cur = getText(spec, i.path) ?? "";
+    const im = /^items\[(\d+)\]\.desc$/.exec(i.path);
+    if (im) {
+      const it = spec.items[Number(im[1])];
+      if (it) set(i.path, honestItemText(spec, it), "item text says what the item does (no item gives experience)");
+      continue;
+    }
+    const gone = new Set(xpPromiseSentences(spec, cur));
+    // A last clause carrying the promise goes on its own ("…in the Pumpkin Patch, moving and collecting Harvest Seeds to level up.").
+    const lastClause = (x: string) => {
+      const k = x.lastIndexOf(", ");
+      const head = k > 0 ? x.slice(0, k) : "";
+      return head && !XP_PROMISE.test(head) ? `${head}.` : "";
+    };
+    const rest = splitSentences(cur).map((x) => (gone.has(x) ? lastClause(x) : x)).filter(Boolean).join(" ");
+    if (rest) set(i.path, rest, "sentence tying a pickup to levelling up dropped");
   }
   // One event, one toast (#120): the rule's toast gives way to the stage's own, which sits with the step it reports.
   const doubled = new Set(doubleToasts(spec).map((d) => d.path));

@@ -33,6 +33,10 @@ export const SESSION_CAPS = {
   replaysPerStage: 3,
   /** Highest boss attempt number kept. */
   bossAttempts: 30,
+  /** Revisits of one area, mission or boss kept per session. */
+  againPerPlace: 12,
+  /** Things remembered about one session (first reaches, finishes, attempts, counters): its state stays a few kB. */
+  keys: 600,
 } as const;
 
 /** Grid samples one batch may add beyond its `played` seconds (the recorder samples once a simulated second). */
@@ -52,7 +56,10 @@ interface Seen {
   seqs: Set<number>;
   /** "r:<q>#<i>", "d:<q>#<i>", "b:<ref>#<n>", "bw:<ref>", "a:<what>:<id>#<n>", "qd:<q>", "begin", "end". */
   once: Set<string>;
-  /** Running totals: the SESSION_CAPS kinds, replays per stage ("rr:<q>#<i>", "rd:<q>#<i>"), "grid", "played", "resumes". */
+  /**
+   * Running totals: the SESSION_CAPS kinds, replays per stage ("rr:<q>#<i>", "rd:<q>#<i>"), "grid", "played", "resumes";
+   * mission states per mission ("mo:<q>", "ms:<q>", abandons kept "mab:<q>") and per stage ("mf:", "mr:", "ma:" + "<q>#<i>").
+   */
   n: Map<string, number>;
 }
 
@@ -135,13 +142,41 @@ export class SessionGuard {
     x.seqs.add(batch.seq);
     if (at > x.at) x.at = at;
     const s = x;
-    const once = (k: string) => (s.once.has(k) ? false : (s.once.add(k), true));
+    // One session's memory is bounded: past SESSION_CAPS.keys remembered things, nothing new is
+    // remembered and so nothing new is admitted (a real three-hour play stays far below it).
+    const room = () => s.once.size + s.n.size < SESSION_CAPS.keys;
+    const once = (k: string) => (s.once.has(k) || !room() ? false : (s.once.add(k), true));
     const get = (k: string) => s.n.get(k) ?? 0;
     const upTo = (k: string, max: number) => {
       const n = get(k);
-      if (n >= max) return false;
+      if (n >= max || (n === 0 && !s.n.has(k) && !room())) return false;
       s.n.set(k, n + 1);
       return true;
+    };
+    /**
+     * Mission events, per session: a stage is tried at most 1 + replaysPerStage times (its first
+     * start and the replays the guard keeps), so it fails or is given up at most that often and
+     * retried at most replaysPerStage times; a mission is passed once, and offered and started
+     * once plus once after each abandon kept (it goes back on the map and can be taken again).
+     * Checked before the session's mission total, so a dropped event uses none of it.
+     */
+    const missionOk = (e: Extract<TelemetryEvent, { e: "mission" }>): boolean => {
+      const tries = 1 + SESSION_CAPS.replaysPerStage;
+      const at = `${e.q}#${e.i ?? "-"}`;
+      switch (e.s) {
+        case "passed":
+          return once(`mp:${e.q}`);
+        case "offered": case "started":
+          return upTo(`m${e.s[0]}:${e.q}`, 1 + get(`mab:${e.q}`));
+        case "failed":
+          return upTo(`mf:${at}`, tries);
+        case "retry":
+          return upTo(`mr:${at}`, SESSION_CAPS.replaysPerStage);
+        case "abandoned":
+          if (!upTo(`ma:${at}`, tries)) return false;
+          s.n.set(`mab:${e.q}`, get(`mab:${e.q}`) + 1);
+          return true;
+      }
     };
     const keep = (e: TelemetryEvent): boolean => {
       switch (e.e) {
@@ -149,10 +184,14 @@ export class SessionGuard {
           return once("begin");
         case "end":
           return once("end");
+        // The first start and the first finish of a stage the guard admits for a session are its
+        // reach and its finish, whatever their `n` (relabelled 1 below): a stage finished only
+        // after failing it (n > 1) is still that session's finish, and a reach whose batch was lost
+        // is taken from the next start. Later ones are replays.
         case "stage":
-          return e.n <= 1 ? once(`r:${e.q}#${e.i}`) : upTo(`rr:${e.q}#${e.i}`, SESSION_CAPS.replaysPerStage);
+          return once(`r:${e.q}#${e.i}`) || (e.n > 1 && upTo(`rr:${e.q}#${e.i}`, SESSION_CAPS.replaysPerStage));
         case "stage_done":
-          return e.n <= 1 ? once(`d:${e.q}#${e.i}`) : upTo(`rd:${e.q}#${e.i}`, SESSION_CAPS.replaysPerStage);
+          return once(`d:${e.q}#${e.i}`) || (e.n > 1 && upTo(`rd:${e.q}#${e.i}`, SESSION_CAPS.replaysPerStage));
         case "quest_done":
           return once(`qd:${e.q}`);
         case "boss":
@@ -161,7 +200,8 @@ export class SessionGuard {
           if (e.r === "won" && !once(`bw:${e.ref}`)) return false;
           return once(`b:${e.ref}#${e.n}`);
         case "again":
-          return once(`a:${e.what}:${e.id}#${e.n}`);
+          // Counted per place, not per visit number: one remembered thing however often it is revisited.
+          return upTo(`a:${e.what}:${e.id}`, SESSION_CAPS.againPerPlace);
         case "fall":
           return upTo("falls", SESSION_CAPS.falls);
         case "stuck":
@@ -169,7 +209,7 @@ export class SessionGuard {
         case "help":
           return upTo("help", SESSION_CAPS.help);
         case "mission":
-          return upTo("mission", SESSION_CAPS.mission);
+          return missionOk(e) && upTo("mission", SESSION_CAPS.mission);
         case "restart":
           return upTo("restarts", SESSION_CAPS.restarts);
         case "quit":
@@ -179,7 +219,14 @@ export class SessionGuard {
           return upTo("resumes", get("quits"));
       }
     };
-    const ev = batch.ev.filter(keep);
+    const ev: TelemetryEvent[] = [];
+    for (const e of batch.ev) {
+      if ((e.e === "stage" || e.e === "stage_done") && e.n > 1) {
+        // Decided before `keep` adds the key: is this the session's first of the stage?
+        const first = !s.once.has(`${e.e === "stage" ? "r" : "d"}:${e.q}#${e.i}`);
+        if (keep(e)) ev.push(first ? { ...e, n: 1 } : e);
+      } else if (keep(e)) ev.push(e);
+    }
     this.dropped += batch.ev.length - ev.length;
 
     const max = TELEMETRY_LIMITS.maxSessionSeconds;

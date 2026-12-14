@@ -54,7 +54,10 @@ describe("notices", () => {
   it("shows a busted banner and the result of a street event", () => {
     const n = new Notices(() => 0);
     handleOpenEvents(n, [{ t: "busted", cost: 40 }, { t: "world_event", kind: "mugging", state: "done", text: "You stopped the thief.", x: 0, y: 0 }], spec, 0);
-    expect(n.visible("major").map((x) => x.title)).toContain("Busted");
+    // #134: the arrest card says what happened and what it cost.
+    const card = n.visible("major").find((x) => x.key === "busted");
+    expect(card?.title).toBe("You were arrested");
+    expect(card?.body).toMatch(/^It cost you 40 \S+\./);
     const minor = n.visible("minor").find((x) => x.title === "You stopped the thief.");
     expect(minor?.sub).toBe("Street event done");
     handleOpenEvents(n, [{ t: "world_event", kind: "mugging", state: "start", text: "A thief.", x: 0, y: 0 }], spec, 0);

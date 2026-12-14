@@ -53,4 +53,25 @@ describe("a game said to be lost on something nothing can end it on", () => {
     // The promise itself, in other words.
     expect(say("Game over if the Garden Pumpkins fall.")).toEqual(["Game over if the Garden Pumpkins fall."]);
   });
+
+  it("keeps a true line about a mission's defend stage in an open world: the mission can be lost there", () => {
+    const s = parseSpec(OPEN_FIXTURES.open_saltmarrow!);
+    const q = s.quests.find((x) => x.mission)!;
+    const region = s.regions[0]!;
+    s.objects.push({ ...structuredClone(s.objects[0]!), id: "depot_gate", type: "pylon", name: "Depot", region: region.id } as never);
+    q.stages[0]!.objective = { type: "defend", ref: "depot_gate", to: "", n: 60 };
+    q.stages[0]!.fail = [{ kind: s.quests.flatMap((x) => x.stages).flatMap((st) => st.fail ?? [])[0]?.kind ?? "timeout", ref: "", n: 0 }] as never;
+    for (const line of ["If the Depot falls, the mission is lost.", "If the Depot falls, you lose.", "Hold the Depot or the job is over."]) {
+      const c = structuredClone(s);
+      c.quests.find((x) => x.id === q.id)!.desc = line;
+      expect(lost(parseSpec(c)), line).toEqual([]);
+    }
+  });
+
+  it("does not read a mission or a stage said to be lost as the game, even about an undefended thing", () => {
+    const s = bundle("pumpkin-watch", "bundle-v3");
+    s.text.intro[2] = "If all the pumpkins are smashed, the mission is lost.";
+    s.quests[1]!.desc = "Defend the Garden Pumpkins.";
+    expect(lost(s)).toEqual([]);
+  });
 });

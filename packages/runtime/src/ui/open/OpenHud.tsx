@@ -22,6 +22,7 @@ import { PHASE_LABEL, clockText, lastMoney, nightWarning, placeLabel, speedFill,
 import { injectOpenStyles } from "./styles";
 import { ItemIcon } from "../play/Status";
 import { WeaponIcon, useMenuActions } from "./common";
+import { ammoLine, ammoWords } from "./ammo";
 import { touchLayout } from "../../input/touch";
 import { FleshHud } from "./flesh";
 import { StepExtras } from "./flesh/ClarityHud";
@@ -272,19 +273,21 @@ function Arsenal(): ReactElement | null {
   const id = a.weapons[a.current] ?? a.weapons[0]!;
   const w = spec.weapons.find((x) => x.id === id);
   const reloading = a.reload < 1;
-  const reserve = a.reserve[id] ?? 0;
-  const empty = a.mag === 0 && reserve === 0;
+  // #157: a gun shows rounds, a counted throwable how many are left, anything else nothing.
+  const line = ammoLine(spec, a, state.player.inventory, id);
+  const empty = line?.kind === "rounds" ? line.mag === 0 && line.reserve === 0 : line?.kind === "left" ? line.n === 0 : false;
+  const said = ammoWords(line);
   return (
     <button type="button" className={`gx-chip gx-ow-gun${empty ? " is-empty" : ""}`} {...uiAttr} onClick={() => act("wheel")}
-      aria-label={`${w?.name ?? id}${a.mag >= 0 ? `, ${a.mag} in the magazine, ${reserve} spare` : ""}. Open the weapon wheel.`}>
+      aria-label={`${w?.name ?? id}${said ? `, ${said}` : ""}. Open the weapon wheel.`}>
       <span className="gx-ow-gun-ring" style={{ ["--p" as string]: String(reloading ? a.reload : 1) }}><WeaponIcon id={id} /></span>
       <span className="gx-ow-gun-body">
         <span className="gx-ow-gun-name">{w?.name ?? id}</span>
-        {a.mag >= 0 ? (
+        {line?.kind === "rounds" ? (
           <span className="gx-ow-ammo">
-            {reloading ? <em>Reloading</em> : <><b>{a.mag}</b><small>/{a.magMax}</small><i>{reserve}</i></>}
+            {reloading ? <em>Reloading</em> : <><b>{line.mag}</b><small>/{line.magMax}</small><i>{line.reserve}</i></>}
           </span>
-        ) : <span className="gx-ow-ammo"><small>No ammo needed</small></span>}
+        ) : line?.kind === "left" ? <span className="gx-ow-ammo"><small>{line.text}</small></span> : null}
       </span>
       {a.weapons.length > 1 ? <span className="gx-ow-gun-key"><OpenKey action="wheel" /></span> : null}
     </button>

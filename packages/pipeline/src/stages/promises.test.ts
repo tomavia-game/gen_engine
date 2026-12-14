@@ -310,8 +310,9 @@ describe("no fighting, the request's core and the change list", () => {
   it("the core of a game that promised no fighting holds nothing peace removes, so no rung is refused for lost fights", () => {
     const authored = peaceful();
     const repaired = peaceFix(false).apply(authored).spec;
-    // The old way: the core read from the game as written refuses the peace-repaired game itself.
-    expect(coreLost(coreOf(authored, axes), repaired).join("; ")).toMatch(/fight|waves/);
+    // Read from the game as written, the core of a game that promised no fighting holds no fight beats either
+    // (core.ts, round B's hotel), so it does not refuse the peace-repaired game.
+    expect(coreOf(authored, axes).beats.filter((b) => FIGHT_BEATS.has(b))).toEqual([]);
     // The fix: the core is read from the peace-repaired written game.
     const core = coreOf(peaceBase(authored), axes);
     expect(core.beats.filter((b) => FIGHT_BEATS.has(b))).toEqual([]);
@@ -354,8 +355,14 @@ describe("no fighting through the regional ladder (dungeon_crawler)", () => {
   }
   const blamesFights = /fights?\b[^.]*(cut|playable)|lost its fights|no fights are left|fights?[^.]*unplayable/i;
 
-  it("the written game's core has the road's fight, and only peace takes it out", () => {
-    expect(coreOf(crawler(), axes).regions["marsh_road"]).toEqual(["combat_room"]);
+  it("the written game's core has the road's fight, and only the peace promise takes it out", () => {
+    // Without the promise the road's fight is the genre's core there.
+    const fighting = crawler();
+    fighting.brief.checklist = fighting.brief.checklist.filter((c) => c.check !== "uses_weapon_kind");
+    expect(coreOf(fighting, axes).regions["marsh_road"]).toEqual(["combat_room"]);
+    // With it, the core has no fight: `coreOf` leaves fights out of a peaceful game's core itself (stream L's
+    // story-core work, merged here), and the ladder's base is the game after peace (`peaceBase`), which agrees.
+    expect(coreOf(crawler(), axes).regions["marsh_road"]).toBeUndefined();
     expect(coreOf(peaceBase(crawler()), axes).regions["marsh_road"]).toBeUndefined();
   });
 

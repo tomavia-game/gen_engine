@@ -60,7 +60,7 @@ function placeHere(g: Game): string {
 function nightFoes(g: Game): string {
   const ids = new Set<string>();
   for (const r of g.spec.regions) for (const e of r.enemies ?? []) if ((e as { when?: string }).when === "night") ids.add(e.enemy);
-  const names = [...ids].map((id) => g.spec.enemies.find((x) => x.id === id)?.name).filter((x): x is string => !!x).slice(0, 2).map(plural);
+  const names = [...ids].map((id) => g.spec.enemies.find((x) => x.id === id)?.name).filter((x): x is string => !!x).slice(0, 2).map((n) => plural(n));
   return names.join(" and ");
 }
 
@@ -77,11 +77,19 @@ export function tickNotes(g: Game, t: TutorialData): void {
   const c = core(g);
   if (c.respawns !== t.respawns) {
     t.respawns = c.respawns;
-    const cause = t.cause && t.cause !== "-" ? `${capitalize(t.cause)} took you down. ` : "You went down. ";
     const at = placeHere(g);
-    const lost = t.money - money;
-    const cost = lost > 0 && cur ? ` You lost ${itemCount(knowledge(g), cur, lost)}.` : "";
-    g.emit({ t: "toast", text: `${cause}You woke up${at ? ` at ${at}` : ""}.${cost}` });
+    const arrest = c.arrested;
+    if (arrest) {
+      // #134: an arrest is reported once, as an arrest, with what it cost and where.
+      delete c.arrested;
+      const cost = arrest.cost > 0 && cur ? ` It cost you ${itemCount(knowledge(g), cur, arrest.cost)}.` : "";
+      g.emit({ t: "toast", text: `You were arrested.${cost} You kept your weapons and were let go${at ? ` at ${at}` : ""}.` });
+    } else {
+      const cause = t.cause && t.cause !== "-" ? `${capitalize(t.cause)} took you down. ` : "You went down. ";
+      const lost = t.money - money;
+      const cost = lost > 0 && cur ? ` You lost ${itemCount(knowledge(g), cur, lost)}.` : "";
+      g.emit({ t: "toast", text: `${cause}You woke up${at ? ` at ${at}` : ""}.${cost}` });
+    }
     t.cause = "";
   }
   t.money = money;
@@ -106,7 +114,8 @@ export function tickNotes(g: Game, t: TutorialData): void {
     const law = lawName(g);
     if (t.wanted === 0 && w > 0 && t.shown !== "wanted") {
       g.emit({ t: "toast", text: `${capitalize(law)} are after you. Get out of their sight and leave the search circle on the minimap.` });
-    } else if (w === 0 && t.wanted > 0) {
+    } else if (w === 0 && t.wanted > 0 && g.d.playTime - c.respawnAt > 1) {
+      // A knockout or an arrest clears the stars; the respawn's own line said what happened (#134).
       g.emit({ t: "toast", text: `You lost ${law}.` });
     }
     t.wanted = w;

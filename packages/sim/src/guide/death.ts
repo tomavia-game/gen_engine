@@ -15,18 +15,29 @@ import { capitalize, indefinite, inPlace, proper } from "./words";
 
 /** The death line for a fall dealt by `o` (null when the cause is unknown). */
 export function deathLine(g: Game, o: HitOpts | null): string {
+  return deathCard(g, o).line;
+}
+
+/**
+ * The down card (#134): its heading and its line, from one cause. The heading is "You fell"
+ * only for a real fall (a pit, off the bottom of a side view, a drop in an open world) and
+ * "Knocked down" for everything else (spikes, a foe, a blast, burning), so a death to
+ * spikes in a mystery or to a boss is never called a fall.
+ */
+export function deathCard(g: Game, o: HitOpts | null): { title: string; line: string } {
   const src = o && o.source ? g.get(o.source) : undefined;
   // Hits pass their attacker as the source; a projectile or zone that is its own source points back to its owner.
   const owner = src?.kind === "projectile" ? src.proj?.owner : src?.kind === "zone" ? (src.ai.source as number | undefined) : undefined;
   const killer = owner ? g.get(owner) ?? src : src;
-  if (loseTextFits(g, killer)) return g.spec.lose.text;
+  const { what, tip, fell } = cause(g, o, killer);
+  const title = fell ? "You fell" : "Knocked down";
+  if (loseTextFits(g, killer)) return { title, line: g.spec.lose.text };
   const where = regionHere(g);
   const at = where ? ` ${inPlace(where)}` : "";
-  const { what, tip } = cause(g, o, killer);
-  return `${capitalize(what)}${at}. ${tip}`;
+  return { title, line: `${capitalize(what)}${at}. ${tip}` };
 }
 
-function cause(g: Game, o: HitOpts | null, k: Entity | undefined): { what: string; tip: string } {
+function cause(g: Game, o: HitOpts | null, k: Entity | undefined): { what: string; tip: string; fell?: boolean } {
   const p = g.player;
   const kind = o?.kind;
   if (k?.kind === "boss") {
@@ -54,8 +65,8 @@ function cause(g: Game, o: HitOpts | null, k: Entity | undefined): { what: strin
   }
   if (kind === "hazard") {
     const pit = !g.side && g.grid.atf(p.x, p.y) === Tile.Pit;
-    if (pit || (g.side && p.y > g.grid.h)) return { what: "You fell", tip: "Look before you jump, and land on solid ground." };
-    if (g.spec.open) return { what: "The fall knocked you down", tip: "Climb down where it is low instead of jumping." };
+    if (pit || (g.side && p.y > g.grid.h)) return { what: "You fell", tip: "Look before you jump, and land on solid ground.", fell: true };
+    if (g.spec.open) return { what: "The fall knocked you down", tip: "Climb down where it is low instead of jumping.", fell: true };
     return { what: "The spikes knocked you down", tip: "Go around the spikes, or dash over them." };
   }
   if (kind === "status") {

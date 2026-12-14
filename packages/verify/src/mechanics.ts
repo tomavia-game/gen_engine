@@ -514,7 +514,7 @@ function abilityHits(spec: Spec): MechanicHit[] {
         const cut = /,?\s*and you (?:get|gain|learn|earn|unlock|receive)\b[^.;]*|,?\s*and (?:you )?learn(?:s)? (?:how )?to\b[^.;]*/i.exec(sent);
         const clause = cut && cut.index > 0 ? cut[0] : undefined;
         // Certain: the player holds it from the start and the line says outright that they get it now.
-        out.push({ kind: "ability", certain: !!sure && start, path: s.path, text: s.text, sentence: sent, claim: m[0].trim(), why: start ? `the player starts with ${word}` : `nothing in the game needs ${word}`, ...(clause ? { clause } : {}) });
+        out.push({ kind: "ability", certain: !!sure && start, path: s.path, text: s.text, sentence: sent, claim: m[0].trim(), why: start ? `promises ${word}, but the player starts with it` : `teaches ${word}, but nothing in the game needs it`, ...(clause ? { clause } : {}) });
         break;
       }
     }
@@ -563,7 +563,7 @@ function guardHits(spec: Spec): MechanicHit[] {
 }
 
 /** Words that end the game, as a sentence about a thing's loss would say it. */
-const GAME_LOST = /\b(?:you (?:will |would |'ll )?lose\b|you have lost\b|(?:the )?(?:game|night|day|run|town|village|harvest|field|battle|war|fight|mission) is (?:lost|over)\b|game over\b|it is all over\b|all is lost\b)/i;
+const GAME_LOST = /\b(?:you (?:will |would |'ll )?lose\b|you have lost\b|(?:the )?(?:game|night|day|run|town|village|harvest|field|battle|war) is (?:lost|over)\b|game over\b|it is all over\b|all is lost\b)/i;
 
 /**
  * A line that says the game is lost when a guarded thing falls, in a game where nothing can end on it
@@ -577,7 +577,11 @@ function lostGameHits(spec: Spec): MechanicHit[] {
   const out: MechanicHit[] = [];
   if (spec.rules.some((r) => r.do.some((a) => a.do === "lose"))) return out;
   const defended = new Set(spec.quests.flatMap((q) => q.stages).filter((s) => s.objective.type === "defend").map((s) => s.objective.ref));
-  const things = spec.objects.filter((o) => (o.type === "pylon" || defended.has(o.id)) && o.name.trim().length >= 3);
+  // A mission's defend stage can truly be lost: the stage fails (its own fail conditions, or the mission's) and
+  // "If the Depot falls, the mission is lost" is then true. Only a thing no mission and no fail condition is about
+  // is read here, and only a claim that the GAME is lost (review of the tip, item 2: E's gate refuses on certain hits).
+  const missionOwned = new Set(spec.quests.flatMap((q) => q.stages.filter((st) => st.objective.type === "defend" && (!!q.mission || (st.fail?.length ?? 0) > 0)).map((st) => st.objective.ref)));
+  const things = spec.objects.filter((o) => (o.type === "pylon" || defended.has(o.id)) && !missionOwned.has(o.id) && o.name.trim().length >= 3);
   if (!things.length) return out;
   // "Garden Pumpkin 1" is one of "the pumpkins": the name, the name without its number, and its last word when
   // no other object, enemy, boss or character carries that word (an item may: an item is not smashed).
@@ -597,6 +601,8 @@ function lostGameHits(spec: Spec): MechanicHit[] {
   for (const s of readableText(spec)) for (const sent of splitSentences(s.text)) {
     const lost = GAME_LOST.exec(sent);
     if (!lost || isQuestion(sent) || negatedAt(sent, lost.index)) continue;
+    // A mission, job or stage said to be lost or failed is not the game.
+    if (/\b(?:mission|job|stage|task|contract|quest|round|step)\b[^.]{0,20}\b(?:lost|failed|fails|over)\b|\byou (?:will )?lose the (?:mission|job|stage|contract|round)\b/i.test(sent)) continue;
     const bare = noPlaces(sent);
     const hit = named.find((f) => nameForms(f).some((x) => namesPhrase(bare, x)));
     if (!hit) continue;

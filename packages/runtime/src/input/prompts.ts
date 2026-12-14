@@ -11,7 +11,11 @@
  *             a stash to search, the core's interact target, the wild prompt, the first
  *             nearby act. A claim that loses it moves down to an option.
  *   jump      the explore prompt's climb, jump across, zip line, drop or vault.
- *   option    the next thing on the list (T on a keyboard, X on a pad).
+ *   option    the next thing on the list (T on a keyboard, X on a pad). The city's offers
+ *             (buy the place here, start or stop a job) come first: the guide's how line for
+ *             them names {option} (packages/sim/src/open/city/how.ts), so a person's or a
+ *             companion's own acts, which stand beside the player all the time, never take
+ *             that key from the step the guide is sending the player to do (#153).
  *   option2   the one after (U, Y).
  *   (none)    anything further is a button only (mouse and touch).
  *
@@ -146,30 +150,34 @@ export function promptStack(state: SimState, spec: GameSpec, opts: StackOptions 
     out.push({ id: `explore:${ex!.prompt}`, source: "explore", label: ep.text, control: "jump", bit: Button.Jump });
   }
 
-  // 5. City: buy the place here, start the job offered here, stop the job running.
+  // 5. City: buy the place here, start the job offered here, stop the job running. These go
+  // ahead of the displaced claims and the nearby acts (#153): the guide says "press {option}"
+  // for them, and a companion is always in reach, so after it they would lose T and U.
+  const city: PromptEntry[] = [];
   const here = o.properties?.find((p) => p.here);
   const money = o.money ?? 0;
   const cur = spec.items.find((i) => i.id === spec.progression.currency)?.name.toLowerCase() ?? "money";
   if (here && !here.owned) {
     const gives = [here.safehouse ? "a safehouse: rest, heal and save here" : "", here.income ? `earns ${here.income} ${cur} a day` : ""].filter(Boolean).join("; ");
     if (money >= here.price) {
-      options.push({ id: `city:buy:${here.id}`, source: "city", label: `Buy ${here.name} for ${here.price} ${cur}`, ...(gives ? { detail: `It becomes ${gives}.` } : {}), control: null, cmd: { type: "buy_property", property: here.id } });
+      city.push({ id: `city:buy:${here.id}`, source: "city", label: `Buy ${here.name} for ${here.price} ${cur}`, ...(gives ? { detail: `It becomes ${gives}.` } : {}), control: null, cmd: { type: "buy_property", property: here.id } });
     } else {
       out.push({ id: `city:short:${here.id}`, source: "city", label: `${here.name} is for sale: ${here.price} ${cur}`, detail: `You need ${here.price - money} more ${cur}. Missions and side jobs pay.`, control: null, info: true });
     }
   }
   const job = o.job;
   if (job?.state === "offer") {
-    options.push({
+    city.push({
       id: `city:start:${job.job}`, source: "city", label: `Start ${job.name}`,
       detail: [job.instruction, job.pay ? `Pays ${job.pay} ${cur} for the first, more for each after.` : ""].filter(Boolean).join(" "),
       control: null, cmd: { type: "job", job: job.job },
     });
   } else if (job) {
-    options.push({ id: `city:stop:${job.job}`, source: "city", label: `Stop ${job.name}`, control: null, cmd: { type: "job", job: job.job } });
+    city.push({ id: `city:stop:${job.job}`, source: "city", label: `Stop ${job.name}`, control: null, cmd: { type: "job", job: job.job } });
   }
 
-  // Options in order; the first two get T and U (X and Y on a pad).
+  // Options in order, the city's first; the first two get T and U (X and Y on a pad).
+  options.unshift(...city);
   options.forEach((e, i) => out.push({ ...e, control: i === 0 ? "option" : i === 1 ? "option2" : null }));
 
   // Walking through a door needs no button, but the prompt says so.
