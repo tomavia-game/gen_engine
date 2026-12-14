@@ -12,7 +12,8 @@
 import type { BuiltWorld, GameSpec, Sim } from "@gen/spec";
 import { createSim } from "@gen/sim";
 import { buildModel, INF } from "../solver/model";
-import { search, type Node } from "../solver/search";
+import { Engine, search, type Node } from "../solver/search";
+import type { S } from "../solver/state";
 import { DEFAULT_MAX_STATES, softlockNode } from "../progress";
 import { Bot } from "./bot";
 import { WorldKnowledge } from "./knowledge";
@@ -53,11 +54,17 @@ export function replaySoftlock(spec: GameSpec, world: BuiltWorld, seed: number, 
   // What the solver's closure picked up is handed over here and its pickups taken out of the world.
   const grant = new Grant(sim, know, spec);
   grant.apply(path[0]!.s.items, new Map());
+  const engine = new Engine(buildModel(spec));
   for (let i = 1; i < path.length; i++) {
     const node = path[i]!;
     const m = /^talk to (\w+)$/.exec(node.label);
     if (!m) return fail(`cannot play "${node.label}" in the sim`, steps, secs());
     const npc = m[1]!;
+    // Only the talk is played here. Anything the solver's closure did on the way after it (a landmark
+    // walked onto whose rule takes an item, a rule that fires) the bot may never do, so a path whose
+    // closure took something from the bag cannot be played: the claim stands.
+    const took = closureTook(engine, path[i - 1]!.s, node.s, npc);
+    if (took) return fail(`after "${node.label}" the solver's path loses ${took} on the way, which the sim is not made to do`, steps, secs());
     // A conversation with a choice is a branch of the solver's; the bot's pick may differ, so it is not this path.
     const dlg = spec.npcs.find((x) => x.id === npc)?.dialogue;
     if (spec.dialogues.some((d) => d.id === dlg && d.nodes.some((n) => n.choices.length))) return fail(`${npc}'s conversation has choices`, steps, secs());
@@ -82,6 +89,26 @@ export function replaySoftlock(spec: GameSpec, world: BuiltWorld, seed: number, 
   const r = bot.runUntil(done, STAGE_SECONDS);
   const what = target ? `stage ${target.stage + 1} of ${target.quest}` : "the win";
   return { driven: true, completed: r.ok, steps, seconds: secs(), note: r.ok ? `${what} completed` : `${what} not completed: ${r.reason}` };
+}
+
+/**
+ * An item the solver's state after a step holds less of than the talk alone leaves (so an event the
+ * closure took on the way consumed it), or "". The talk may branch (conversation variants): only when
+ * every variant leaves more than the path holds is the loss the closure's.
+ */
+function closureTook(engine: Engine, before: S, after: S, npc: string): string {
+  const variants = engine.talk(before.clone(), npc);
+  let first = "";
+  for (const v of variants) {
+    let lost = "";
+    for (const [item, n] of v.items) {
+      if (n >= INF / 2) continue;
+      if (after.count(item) < n) { lost = item; break; }
+    }
+    if (!lost) return "";
+    first ||= lost;
+  }
+  return first;
 }
 
 /** The solver's path from the start to the state progress.softlock reports, or null. */
