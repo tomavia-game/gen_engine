@@ -1,6 +1,6 @@
 # Round B issues
 
-20 GitHub issues; tracking issue [#180](https://github.com/tomavia-game/gen_engine/issues/180). Label `study-2026-12-14`; each also carries `stream:<owner>`, `area:<package>` and `severity:<level>`. Source: `issues-b.json` (filed with `scripts/study/file-issues.mjs`); comments added to existing issues from the real-player passes: `issues-b-additions.json` (71). What to check for each after a deploy: `CHECK-AFTER-DEPLOY.md`.
+23 GitHub issues; tracking issue [#180](https://github.com/tomavia-game/gen_engine/issues/180). Label `study-2026-12-14`; each also carries `stream:<owner>`, `area:<package>` and `severity:<level>`. Source: `issues-b.json` (filed with `scripts/study/file-issues.mjs`); comments added to existing issues from the real-player passes: `issues-b-additions.json` (91). What to check for each after a deploy: `CHECK-AFTER-DEPLOY.md`.
 
 | Owner | Blocker | Major | Minor | Polish | Total |
 |---|---|---|---|---|---|
@@ -8,9 +8,9 @@
 | E | 0 | 3 | 0 | 0 | 3 |
 | F | 0 | 1 | 1 | 0 | 2 |
 | I | 0 | 3 | 0 | 0 | 3 |
-| K | 1 | 0 | 3 | 0 | 4 |
+| K | 1 | 1 | 5 | 0 | 7 |
 | L | 1 | 0 | 5 | 1 | 7 |
-| **All** | 2 | 7 | 10 | 1 | 20 |
+| **All** | 2 | 8 | 12 | 1 | 23 |
 
 ## Stream D
 
@@ -31,15 +31,15 @@
 | Issue | Severity | Area | What | Per-game ids |
 |---|---|---|---|---|
 | [#171](https://github.com/tomavia-game/gen_engine/issues/171) | major | server | Round B: an open world that cannot be proven still tells the creator only "Something went wrong" | sky-shepherd-b-02 |
-| [#185](https://github.com/tomavia-game/gen_engine/issues/185) | minor | server | Round B: the visual check is skipped without a word: the page's screenshots arrive 0.2 s after the job finishes and are refused with 409 | cannery-row-b-02 |
+| [#185](https://github.com/tomavia-game/gen_engine/issues/185) | minor | server | Round B: the visual check is skipped without a word: the page's screenshots arrive 0.2 s after the job finishes and are refused with 409 | cannery-row-b-02, i, c, e, -, s, h, l, f, b,  , (, r, a, n, ) |
 
 ## Stream I
 
 | Issue | Severity | Area | What | Per-game ids |
 |---|---|---|---|---|
-| [#176](https://github.com/tomavia-game/gen_engine/issues/176) | major | pipeline | The hero pick does not fit the game: the archive's scribe-rescuer is drawn as a cook (chr_chef) | drowned-archive-b-lead-1, drowned-archive-b-06 |
+| [#176](https://github.com/tomavia-game/gen_engine/issues/176) | major | pipeline | The hero pick does not fit the game: the archive's scribe-rescuer is drawn as a cook (chr_chef) | drowned-archive-b-lead-1, drowned-archive-b-06, i, c, e, -, s, h, l, f, b |
 | [#177](https://github.com/tomavia-game/gen_engine/issues/177) | major | assets | Library pictures were replaced under their old file names: stored games cut the new sheet with their old frame lists | drowned-archive-b-lead-2, sky-shepherd-b-lead-2 |
-| [#179](https://github.com/tomavia-game/gen_engine/issues/179) | major | pipeline | The live asset job matched the bare slot list while every audit used the refined needs: a revolver drawn as a ray gun | cannery-row-b-lead-4, ringside-couriers-b-lead-4 |
+| [#179](https://github.com/tomavia-game/gen_engine/issues/179) | major | pipeline | The live asset job matched the bare slot list while every audit used the refined needs: a revolver drawn as a ray gun | cannery-row-b-lead-4, ringside-couriers-b-lead-4, i, c, e, -, s, h, l, f, b |
 
 ## Stream K
 
@@ -49,6 +49,9 @@
 | [#182](https://github.com/tomavia-game/gen_engine/issues/182) | minor | sim | Round B: off their own Rain Skimmer, the guide sends the player 25 m back to "the Rain Skimmer at Nix's Loft", and taking that one is a theft | ringside-couriers-b-01 |
 | [#183](https://github.com/tomavia-game/gen_engine/issues/183) | minor | sim | Round B: a giver with two activities only ever offers the first: Parcel Run can never be taken while Dex has the Koi Charm Hunt | ringside-couriers-b-02 |
 | [#184](https://github.com/tomavia-game/gen_engine/issues/184) | minor | sim | Round B: the first mission's Liquor Truck is parked on the tavern's doorway: walking to it takes the player inside, 56 s for 4 tiles | cannery-row-b-01 |
+| [#196](https://github.com/tomavia-game/gen_engine/issues/196) | major | pipeline | Round B: the arctic survival game's tool ladder has no first rung: the Salvage Pick that opens the Ice Wall is made from driftwood in 14 s, and the Iron Pick is never named | ice-shelf-b-01 |
+| [#197](https://github.com/tomavia-game/gen_engine/issues/197) | minor | pipeline | Round B: the Peak Path portal at the Radio Mast leads into the sealed Storm Peak arena with no gate; the finale's guide walks the player 68 tiles to the other entrance | ice-shelf-b-02 |
+| [#198](https://github.com/tomavia-game/gen_engine/issues/198) | minor | pipeline | Round B: "Survive the first night at Camp Clearing" is a 40-second timer passed at noon, and the text promises nights that grow longer and colder | ice-shelf-b-03 |
 
 ## Stream L
 

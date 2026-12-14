@@ -430,101 +430,121 @@
   {
     "number": 34,
     "seen_add": "ice-shelf-b (fixed, new gap)",
-    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): the fix holds for the build. The same prompt and answers built on the first try on Milestone 1 in 365 s for $1.42 (round A: failed after 583 s, $2.12). Pick tiers 1, 2 and 3 are all on the blocks, the mast mission and all ten story missions ship, the bot plays the story in one chain with no death. New gap, filed as study key b-14: the ladder that compiled has no tier-1 tool, and the tier-2 Salvage Pick that opens the Ice Wall is made from 3 Planks + 2 Plant Fibre (`r_wood_pick`), so the act-2 seal is open 14 s into the game; `alignToolLadder` is satisfied by reachability alone."
+    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): the fix holds for the build. The same prompt and answers built on the first try on Milestone 1 in 365 s for $1.42 (round A: failed after 583 s, $2.12). Pick tiers 1, 2 and 3 are all on the blocks, the mast mission and all ten story missions ship, the bot plays the story in one chain with no death. New gap, filed as study key b-14: the ladder that compiled has no tier-1 tool, and the tier-2 Salvage Pick that opens the Ice Wall is made from 3 Planks + 2 Plant Fibre (`r_wood_pick`), so the act-2 seal is open 14 s into the game; `alignToolLadder` is satisfied by reachability alone.",
+    "posted": true
   },
   {
     "number": 39,
     "seen_add": "ice-shelf-b",
-    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): still. Into Coil Cave stage 1 \"Talk to Gus\" passes 0.2 s after Gus gives the mission; Stalker Watch's \"Talk to Sela\" passes 0.1 s after the stalkers die beside her."
+    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): still. Into Coil Cave stage 1 \"Talk to Gus\" passes 0.2 s after Gus gives the mission; Stalker Watch's \"Talk to Sela\" passes 0.1 s after the stalkers die beside her.",
+    "posted": true
   },
   {
     "number": 48,
     "seen_add": "ice-shelf-b",
-    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): still for missions. The three \"made simpler\" lines are exactly the shipped stage lists and say nothing of what went. Into Coil Cave lost an escape stage (Mika still says \"Now the serious part: Escape the pursuit, then come find me at my map marker\", the engine's phrase for an escape stage). New: both \"opened\" ways are still shut for the player. Mast Ridge's crossing now has a quest gate on Forge a New Coil (built as a solid door), Storm Peak's exit a quest gate on Raise the Mast; the only real opening is an ungated portal into Storm Peak (study key b-15)."
+    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): still for missions. The three \"made simpler\" lines are exactly the shipped stage lists and say nothing of what went. Into Coil Cave lost an escape stage (Mika still says \"Now the serious part: Escape the pursuit, then come find me at my map marker\", the engine's phrase for an escape stage). New: both \"opened\" ways are still shut for the player. Mast Ridge's crossing now has a quest gate on Forge a New Coil (built as a solid door), Storm Peak's exit a quest gate on Raise the Mast; the only real opening is an ungated portal into Storm Peak (study key b-15).",
+    "posted": true
   },
   {
     "number": 49,
     "seen_add": "ice-shelf-b",
-    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): `playtest.open_stage_unplayed` on The Frozen Wreck stage 3 (\"Collect 2 Seal Meat\", met the tick it begins) shipped as a warning; `dropUnplayed` acts only on the error form."
+    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): `playtest.open_stage_unplayed` on The Frozen Wreck stage 3 (\"Collect 2 Seal Meat\", met the tick it begins) shipped as a warning; `dropUnplayed` acts only on the error form.",
+    "posted": true
   },
   {
     "number": 50,
     "seen_add": "ice-shelf-b",
-    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): still. \"Pip then follows you\" (Pip is an NPC who never follows; the tame stage picks a Musk Ox); \"Each night gets longer and colder\" (intro and the designer's notebook; nights are fixed, study key b-16); a Coil Crate at Coil Cave holds a Mast Coil while the story says Brann took the parts and a new coil must be forged; Brann's \"You beat me at the mast\" with no fight with Brann; \"cook Seal Meat at camp\" with no cooking step; the Mast Coil is never fitted to the mast; the defeat line says \"Light the Beacon\" and nothing lights one."
+    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): still. \"Pip then follows you\" (Pip is an NPC who never follows; the tame stage picks a Musk Ox); \"Each night gets longer and colder\" (intro and the designer's notebook; nights are fixed, study key b-16); a Coil Crate at Coil Cave holds a Mast Coil while the story says Brann took the parts and a new coil must be forged; Brann's \"You beat me at the mast\" with no fight with Brann; \"cook Seal Meat at camp\" with no cooking step; the Mast Coil is never fitted to the mast; the defeat line says \"Light the Beacon\" and nothing lights one.",
+    "posted": true
   },
   {
     "number": 57,
     "seen_add": "ice-shelf-b",
-    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): Pip, \"small white arctic fox\", is drawn as the Origami Fox (an orange paper fox with a sword) while `crt_arctic_fox` is in the library and used for the arctic fox creature; the Tusk Charger, \"huge brown walrus with long ivory tusks\", is the Rime Boar; the Wild Reindeer mount is the Grey Horse (`veh_grey_horse`, flagged `wrong_kind` by the build's own audit) while the reindeer creature is `crt_reindeer`. Image: `docs/study/2026-12-14-b/img/ice-shelf-02-cast-picks.webp`."
+    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): Pip, \"small white arctic fox\", is drawn as the Origami Fox (an orange paper fox with a sword) while `crt_arctic_fox` is in the library and used for the arctic fox creature; the Tusk Charger, \"huge brown walrus with long ivory tusks\", is the Rime Boar; the Wild Reindeer mount is the Grey Horse (`veh_grey_horse`, flagged `wrong_kind` by the build's own audit) while the reindeer creature is `crt_reindeer`. Image: `docs/study/2026-12-14-b/img/ice-shelf-02-cast-picks.webp`.",
+    "posted": true
   },
   {
     "number": 61,
     "seen_add": "ice-shelf-b",
-    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): with `43b344bd` live, the one sprite went to the boss (a good generated Night Bear) while the hero stayed the Space Cadet that the job's own audit marks `wrong_kind` (\"a space or alien figure in a game with no space in it\") and the audit's reason line says the hero is first in priority (`job.visuals.base`: needsNewArt 11, madeNewArt 1). See #176, #179."
+    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): with `43b344bd` live, the one sprite went to the boss (a good generated Night Bear) while the hero stayed the Space Cadet that the job's own audit marks `wrong_kind` (\"a space or alien figure in a game with no space in it\") and the audit's reason line says the hero is first in priority (`job.visuals.base`: needsNewArt 11, madeNewArt 1). See #176, #179.",
+    "posted": true
   },
   {
     "number": 72,
     "seen_add": "ice-shelf-b",
-    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): still. Mika (Into Coil Cave active): \"Escape the pursuit, then come find me at my map marker\" and \"Once we are safe, I will ask you to Take Mika to Camp Clearing\", for an escape stage the ladder dropped; Mika (Forge a New Coil active): \"Defeat 2 Ice Stalkers in the Drift Fields. Current step: Take Mika to Camp Clearing...\" for no such stage."
+    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): still. Mika (Into Coil Cave active): \"Escape the pursuit, then come find me at my map marker\" and \"Once we are safe, I will ask you to Take Mika to Camp Clearing\", for an escape stage the ladder dropped; Mika (Forge a New Coil active): \"Defeat 2 Ice Stalkers in the Drift Fields. Current step: Take Mika to Camp Clearing...\" for no such stage.",
+    "posted": true
   },
   {
     "number": 74,
     "seen_add": "ice-shelf-b",
-    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): still. Forge a New Coil stage 5, after Mika is escorted to Camp Clearing: \"Talk to Mika at Coil Cave in the Crevasse Hills\" (`botplay.md` 174 s; the stage text says Camp Clearing)."
+    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): still. Forge a New Coil stage 5, after Mika is escorted to Camp Clearing: \"Talk to Mika at Coil Cave in the Crevasse Hills\" (`botplay.md` 174 s; the stage text says Camp Clearing).",
+    "posted": true
   },
   {
     "number": 75,
     "seen_add": "ice-shelf-b",
-    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): still, three times. Stalker Watch: 3 Ice Stalkers spawn at the Fishing Holes where Sela gives the job and die at 1.1, 1.3 and 1.4 s, so the activity is done in 1.5 s; Holes in the Ice: 2 stalkers in 1 s; Into Coil Cave stage 5: 2 stalkers at Coil Cave, on the player, in 1.1 s."
+    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): still, three times. Stalker Watch: 3 Ice Stalkers spawn at the Fishing Holes where Sela gives the job and die at 1.1, 1.3 and 1.4 s, so the activity is done in 1.5 s; Holes in the Ice: 2 stalkers in 1 s; Into Coil Cave stage 5: 2 stalkers at Coil Cave, on the player, in 1.1 s.",
+    "posted": true
   },
   {
     "number": 76,
     "seen_add": "ice-shelf-b",
-    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): still. Holes in the Ice's description \"find 3 Seal Meat at Tomas's Sled Shop\" (spawned at the Fishing Holes); Brann \"Find 2 Seal Meat at Tomas's Sled Shop\" (spawned at the Frozen Wreck); Radio Voice \"defeat 3 Ice Spitters at Storm Peak\" (the stage is on Mast Ridge); Sela \"Pip is at the Frozen Wreck\" (Pip stands at the Fishing Holes); the journal page text says Drift Fields for a Wreck Shore hunt."
+    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): still. Holes in the Ice's description \"find 3 Seal Meat at Tomas's Sled Shop\" (spawned at the Fishing Holes); Brann \"Find 2 Seal Meat at Tomas's Sled Shop\" (spawned at the Frozen Wreck); Radio Voice \"defeat 3 Ice Spitters at Storm Peak\" (the stage is on Mast Ridge); Sela \"Pip is at the Frozen Wreck\" (Pip stands at the Fishing Holes); the journal page text says Drift Fields for a Wreck Shore hunt.",
+    "posted": true
   },
   {
     "number": 82,
     "seen_add": "ice-shelf-b",
-    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): same shape. A Friend for Fish (\"feed fish to Pip the fox... Pip then follows you\"): the stage is \"Tame an animal\" with an empty ref and the engine picks \"Tame a Musk Ox in the Drift Fields: feed it Snow Berries 2 times\". The creature that fits exists: `arctic_fox`, kind pet, food Raw Arctic Char, in the Drift Fields. Pip is an NPC and never follows."
+    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): same shape. A Friend for Fish (\"feed fish to Pip the fox... Pip then follows you\"): the stage is \"Tame an animal\" with an empty ref and the engine picks \"Tame a Musk Ox in the Drift Fields: feed it Snow Berries 2 times\". The creature that fits exists: `arctic_fox`, kind pet, food Raw Arctic Char, in the Drift Fields. Pip is an NPC and never follows.",
+    "posted": true
   },
   {
     "number": 83,
     "seen_add": "ice-shelf-b",
-    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): the same with an item the story hands out. The Frozen Wreck stage 3 \"Collect 2 Seal Meat near the Frozen Wreck\" is met the tick it begins: the player still holds the 3 Seal Meat collected for Holes in the Ice (its last stage is a talk that takes nothing) plus more from hunting, 7 at stage 2 (`states/the_frozen_wreck-2.json`); the 2 spawned at the wreck are never needed."
+    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): the same with an item the story hands out. The Frozen Wreck stage 3 \"Collect 2 Seal Meat near the Frozen Wreck\" is met the tick it begins: the player still holds the 3 Seal Meat collected for Holes in the Ice (its last stage is a talk that takes nothing) plus more from hunting, 7 at stage 2 (`states/the_frozen_wreck-2.json`); the 2 spawned at the wreck are never needed.",
+    "posted": true
   },
   {
     "number": 102,
     "seen_add": "ice-shelf-b",
-    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): still. \"I am alone\" became a cast of eight: a shopkeeper and guide, an ice fisher, an informant, a mechanic, a rival, a fox, and Radio Voice, the voice on the radio, standing at the mast as a Goblin Merchant; a monster bear boss ends it."
+    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): still. \"I am alone\" became a cast of eight: a shopkeeper and guide, an ice fisher, an informant, a mechanic, a rival, a fox, and Radio Voice, the voice on the radio, standing at the mast as a Goblin Merchant; a monster bear boss ends it.",
+    "posted": true
   },
   {
     "number": 115,
     "seen_add": "ice-shelf-b",
-    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): three false alarms. `world.shop_unaffordable` x9: \"the player never holds more than 0 credits\" while the bot holds 220 credits by mission 4 and 961 in act 3 (mission rewards pay credits); `text.no_verb` on \"Tame an animal\" again; `world.check` seal \"mast_ridge reachable with its gates closed at 111,194\" while the crossing's door at x 113, y 194 to 197 is solid in the sim and neither a flood over the sim's walls nor the bot gets through before Forge a New Coil."
+    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): three false alarms. `world.shop_unaffordable` x9: \"the player never holds more than 0 credits\" while the bot holds 220 credits by mission 4 and 961 in act 3 (mission rewards pay credits); `text.no_verb` on \"Tame an animal\" again; `world.check` seal \"mast_ridge reachable with its gates closed at 111,194\" while the crossing's door at x 113, y 194 to 197 is solid in the sim and neither a flood over the sim's walls nor the bot gets through before Forge a New Coil.",
+    "posted": true
   },
   {
     "number": 117,
     "seen_add": "ice-shelf-b",
-    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): still. `meta.minutes: 30` for `length: standard` (\"about ten to fifteen minutes\"); the bot's story chain is 14.3 simulated minutes."
+    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): still. `meta.minutes: 30` for `length: standard` (\"about ten to fifteen minutes\"); the bot's story chain is 14.3 simulated minutes.",
+    "posted": true
   },
   {
     "number": 138,
     "seen_add": "ice-shelf-b",
-    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): same shape. Tomas Hale's `scrap_active`, `walls_offer`, `walls_active` and `holes_offer` are unreachable (verify `dialogue.unreachable_node`): during his first three missions he repeats his first line (\"Gather 4 Driftwoods on Wreck Shore, then 2 more for a Workbench...\")."
+    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): same shape. Tomas Hale's `scrap_active`, `walls_offer`, `walls_active` and `holes_offer` are unreachable (verify `dialogue.unreachable_node`): during his first three missions he repeats his first line (\"Gather 4 Driftwoods on Wreck Shore, then 2 more for a Workbench...\").",
+    "posted": true
   },
   {
     "number": 176,
     "seen_add": "ice-shelf-b",
-    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): the hero, \"woman in red parka with fur hood, goggles, orange gloves, holding an ice axe\", is drawn in play as the Space Cadet (`chr_space_cadet`, an astronaut with a ray gun; inspect: poor match, the library has `chr_snow_scout` at 15.1 against 1.7), with the Little Viking as her portrait and a red-parka researcher on the title card: three looks for one person. The build's audit marked the sprite `wrong_kind`. Image: `docs/study/2026-12-14-b/img/ice-shelf-01-hero-three-looks.webp`."
+    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): the hero, \"woman in red parka with fur hood, goggles, orange gloves, holding an ice axe\", is drawn in play as the Space Cadet (`chr_space_cadet`, an astronaut with a ray gun; inspect: poor match, the library has `chr_snow_scout` at 15.1 against 1.7), with the Little Viking as her portrait and a red-parka researcher on the title card: three looks for one person. The build's audit marked the sprite `wrong_kind`. Image: `docs/study/2026-12-14-b/img/ice-shelf-01-hero-three-looks.webp`.",
+    "posted": true
   },
   {
     "number": 179,
     "seen_add": "ice-shelf-b",
-    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): likely the same split. The audit (`job.visuals.base`) marks the hero `wrong_kind`, and the reindeer mount too, but the live asset job kept the Space Cadet and spent its one sprite on the boss."
+    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): likely the same split. The audit (`job.visuals.base`) marks the hero `wrong_kind`, and the reindeer mount too, but the live asset job kept the Space Cadet and spent its one sprite on the boss.",
+    "posted": true
   },
   {
     "number": 185,
     "seen_add": "ice-shelf-b (ran)",
-    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): the visual check ran here. `needs_shots` at 13:08:49, upload started 0.7 s later and finished 35.5 s after the ask, status 200; the job was done 5 s later. The done page reports 73 things checked, 26 painted, 47 drawn by the engine."
+    "comment": "Round B, `ice-shelf` (Last Light Ice, game `aga5muf6ksydf9gb`, round A's prompt again; doc `docs/study/2026-12-14-b/ice-shelf.md`): the visual check ran here. `needs_shots` at 13:08:49, upload started 0.7 s later and finished 35.5 s after the ask, status 200; the job was done 5 s later. The done page reports 73 things checked, 26 painted, 47 drawn by the engine.",
+    "posted": true
   }
 ]
