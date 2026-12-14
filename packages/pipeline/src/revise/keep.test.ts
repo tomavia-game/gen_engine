@@ -101,3 +101,22 @@ describe("values of the stored game kept through a rebuild", () => {
     expect(b.recipes.map((r) => r.id)).toEqual(["r_wall", "r_wall_2", "r_door"]);
   });
 });
+
+describe("the generator version of a stored game through a section edit (stream L's meta.gen)", () => {
+  // Straw Sentinel version 3: a regional game with a defend stage on an object, stored with no meta.gen. Compile
+  // gives such a game the current generator version; the stored game was proven with the first.
+  const v3 = parseSpec((JSON.parse(readFileSync(path.join(__dirname, "../../../../docs/study/2026-12-14-b/data/pumpkin-watch/bundle-v3.json"), "utf8")) as { spec: unknown }).spec);
+
+  it("the unedited rebuild would move it; the keep list holds it as stored, and the gate passes", async () => {
+    expect((v3.meta as { gen?: number }).gen).toBeUndefined();
+    const run = { seed: v3.meta.seed, axes: decompile(v3).axes };
+    const rebuilt = build(run, sectionsOf(v3)).spec;
+    expect((rebuilt.meta as { gen?: number }).gen).toBeGreaterThan(1);
+    const gate = await rebuildGate(run, v3, sectionsOf(v3));
+    expect(gate.ok).toBe(true);
+    expect(gate.keep!.some((k) => k.path === "meta.gen" && k.stored === undefined)).toBe(true);
+    // Every build of the run then gives the stored version back: the levels stay as they were proven.
+    const again = build(run, { ...sectionsOf(v3), keep: gate.keep! }).spec;
+    expect((again.meta as { gen?: number }).gen).toBeUndefined();
+  }, 120_000);
+});

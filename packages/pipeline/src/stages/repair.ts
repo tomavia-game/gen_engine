@@ -82,10 +82,12 @@ export function build(run: Pick<Run, "seed" | "axes"> & Partial<Pick<Run, "textM
   const elements = !!run.host && elementsOn(run.host.env);
   const { spec, repairs } = compile({ seed: run.seed, axes: run.axes, brief: s.brief, skeleton: s.skeleton, narrative: s.narrative, encounters: s.encounters, tables: s.tables, open: s.open, ...(elements ? { elements } : {}) });
   applyTextFixes(spec, s.textFixes);
-  if (s.keep?.length) applyKeep(spec, s.keep);
   const textRewrites = (opts.enforce ?? run.textMode !== "measure") ? enforcePlainText(spec).rewrites : [];
   const parsed = parseSpec(spec);
   const r = renameProtected(parsed);
+  // A revision's keep list (revise/keep.ts), last: the stored game's values stand against everything a build writes,
+  // the text pass included, wherever the build still gives what the unedited rebuild gave. A new game has no list.
+  if (s.keep?.length) applyKeep(r.spec, s.keep);
   return { spec: r.spec, repairs: [...repairs, ...textRewrites.map((t) => `text template: ${t}`)], renamed: r.renamed.length, names: namedRenames(parsed, r.spec, r.renamed) };
 }
 
