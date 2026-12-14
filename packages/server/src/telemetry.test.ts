@@ -589,6 +589,44 @@ describe("POST /api/telemetry integrity (begin and end, per-game caps)", () => {
     );
   });
 
+  it("spends no per-game counter on a batch its own sender or session refused: one address cannot blank a game (code review 5, finding 3)", async () => {
+    const { handler, deps } = await setup();
+    const day = dayKey();
+    const counter = (k: string) => deps.storage.getCounter(`telg#${GAME}#${day}#${k}`);
+    const A = "198.51.100.40";
+    // 1,000 first batches with fresh session ids from one address: its own two are counted, nothing more.
+    for (let n = 1; n <= 1_000; n++) expect((await handler(post(sampleTelemetryBatch({ s: sid(n) }), { "x-forwarded-for": A }))).status).toBe(204);
+    expect(await counter("h")).toBe(2);
+    expect(await counter("b")).toBe(2);
+    expect(await deps.storage.getCounter(`telall#${day}`)).toBe(2);
+    // Later batches of the dropped sessions and of sessions that never began spend nothing either.
+    for (const n of [3, 500, 5_000]) expect((await handler(post(sampleTelemetryBatch({ s: sid(n), seq: 1 }), { "x-forwarded-for": A }))).status).toBe(204);
+    expect(await counter("b")).toBe(2);
+    // A repeated first batch and a repeated seq of an accepted session move no per-game counter.
+    expect((await handler(post(sampleTelemetryBatch({ s: sid(1), seq: 1 }), { "x-forwarded-for": A }))).status).toBe(204);
+    expect(await counter("b")).toBe(3);
+    for (let i = 0; i < 5; i++) {
+      expect((await handler(post(sampleTelemetryBatch({ s: sid(1) }), { "x-forwarded-for": A }))).status).toBe(204);
+      expect((await handler(post(sampleTelemetryBatch({ s: sid(1), seq: 1 }), { "x-forwarded-for": A }))).status).toBe(204);
+    }
+    expect(await counter("h")).toBe(2);
+    expect(await counter("b")).toBe(3);
+    expect(await deps.storage.getCounter(`telall#${day}`)).toBe(3);
+    // Another address still starts sessions of that game.
+    expect((await handler(post(sampleTelemetryBatch({ s: sid(2_001) }), { "x-forwarded-for": "198.51.100.41" }))).status).toBe(204);
+    expect(await counter("h")).toBe(3);
+    const stored = (await deps.storage.listTelemetry(day, null, 2_000)).map((t) => `${t.batch.s}:${t.batch.seq}`).sort();
+    expect(stored).toEqual([`${sid(1)}:0`, `${sid(1)}:1`, `${sid(2)}:0`, `${sid(2_001)}:0`].sort());
+  }, 120_000);
+
+  it("leaves no session mark for a first batch the per-game cap dropped, so its later batches are not stored", async () => {
+    const { handler, deps } = await setup({ TELEMETRY_MAX_SESSIONS_PER_GAME_PER_DAY: "1" });
+    expect((await handler(post(sampleTelemetryBatch({ s: sid(1) }), { "x-forwarded-for": "198.51.100.42" }))).status).toBe(204);
+    expect((await handler(post(sampleTelemetryBatch({ s: sid(2) }), { "x-forwarded-for": "198.51.100.43" }))).status).toBe(204);
+    expect((await handler(post(sampleTelemetryBatch({ s: sid(2), seq: 1 }), { "x-forwarded-for": "198.51.100.43" }))).status).toBe(204);
+    expect((await deps.storage.listTelemetry(dayKey(), null, 10)).map((t) => `${t.batch.s}:${t.batch.seq}`)).toEqual([`${sid(1)}:0`]);
+  });
+
   it("lowers the global daily cap to 20,000 stored batches and sets the per-game defaults", () => {
     const c = loadConfig({});
     expect(c.telemetryMaxPerDay).toBe(20_000);
