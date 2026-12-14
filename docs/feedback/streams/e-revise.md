@@ -258,6 +258,7 @@ What round 2 shows: balance, text and look edits now cost one to two cents and 1
 - The visual check for revisions; a human judge for open worlds; G's calibration for the confirming playtest; B's `planVisuals` in `finishGame`; smaller structural rewrite calls; an addition that names a place may also change that place.
 - Apply the engine's model-free repairs for faults a stored game already has on a direct edit too (K's `dropUnplayed`), named in the change list, if the lead wants it.
 - Done after Milestone 1 (see the log): an edit that changes only what is shown is proved by the static checks and the published version's playtests (`playsTheSame`), and the regional confirming replay gets a second run on the same world. Still open: an open-world edit with a per-boss bias is confirmed by one replay with the mid-skill bot (an open world's seed builds its world, so there is no second run); an open-world fight judge would replace it.
+- The path that rebuilds a game (things added or removed) still ships fresh auto-balance numbers for every boss and does not list which changed. The direct path keeps stored numbers (`keepStoredBosses` in `revise/direct.ts`); the same rule, or at least the "also re-balanced" line, belongs on the rebuild path.
 - The real-model round on the live site with Claude after the deploy (design review 1, ruling 36).
 - ~~The per-address cap's stack parameter~~ Done (`revise-w7`): `MaxRevisionsPerIpPerDay` (default 12) in `infra/stack.yaml`, `infra/deploy.sh` and `deploy-aws.yml`, as `MaxJobsPerIpPerDay`.
 
