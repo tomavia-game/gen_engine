@@ -10,6 +10,7 @@
  * the same prompts and schemas; their quests are written as missions by
  * stages/open.ts, so the logic part writes only objects, win and lose.
  */
+import { lessonsBlock } from "../lessons";
 import { BRIEF_EXTRA_KEYS, OPEN_SKELETON_PARTS, SKELETON_PARTS, briefSchema, skeletonSchema, type BriefOut, type SkeletonOut } from "../authoring/schemas";
 import { briefExtrasUser, briefSystem, briefUser, designKnowledge, skeletonSystem, skeletonUser, type SkeletonPart } from "../prompts/stages";
 import { pick } from "../schema/builder";
@@ -17,7 +18,9 @@ import { slug, uniqueSlug } from "../util/text";
 import { timed, type Run } from "./context";
 import { budgetOf } from "../util/budget";
 import { notesBlock } from "../prompts/story";
-import { referenceBlock, withReferenceBlock } from "../reference/block";
+import { withReferenceBlock } from "../reference/block";
+import { briefCollisions, renameLine } from "../reference/names";
+import { storedContext } from "../context/stored";
 
 /** A user message with the creator's notes (PipelineInput.notes) after it, as binding wishes. */
 export function withNotes(user: string, notes: string | undefined): string {
@@ -29,21 +32,51 @@ export function withNotes(user: string, notes: string | undefined): string {
 
 export function designContext(run: Run): string {
   const genres = [run.axes.genre, run.axes.secondaryGenre].filter(Boolean);
-  return designKnowledge(run.open ? "top" : run.axes.view, genres, run.axes.tags, 6);
+  const knowledge = designKnowledge(run.open ? "top" : run.axes.view, genres, run.axes.tags, 6);
+  // Findings from real play that bear on this kind of game, from the run's play data; "" without it (lessons.ts).
+  const lessons = lessonsBlock({ view: run.axes.view, ...(run.open ? { open: run.open } : {}), difficulty: run.axes.difficulty }, run.lessons ?? [], run.host.env);
+  return lessons ? `${knowledge}\n\n${lessons}` : knowledge;
 }
 
-/** The core brief: everything the skeleton needs. Checklist, notes and title card follow in stageBriefExtras. */
+/**
+ * Time left on the deadline below which a brief that used a taken name is kept rather than asked
+ * again: about the second call (20 to 40 s) plus what a regional run needs after the brief. In a
+ * regional run (170 s) that holds when the first brief was quick; an open world (360 s) always has it.
+ */
+const RENAME_RESERVE_MS = 120_000;
+
+/**
+ * The core brief: everything the skeleton needs. Checklist, notes and title card follow in stageBriefExtras.
+ * Names published games close to this one took (run.takenNames) are in its context; when the brief still
+ * uses one for the hero or the title, it is asked once more with the collision named, if time allows.
+ */
 export async function stageBrief(run: Run, role: "top" | "mid" = "top"): Promise<BriefOut> {
   const full = briefSchema(run.axes.view, !!run.open).json;
   const coreKeys = Object.keys(full.properties ?? {}).filter((k) => !(BRIEF_EXTRA_KEYS as readonly string[]).includes(k));
-  const core = await timed(run, "brief", () =>
+  const user = withNotes(briefUser(run.prompt, run.axes, run.preferences), run.creatorNotes);
+  const call = (extra?: string) => timed(run, "brief", () =>
     run.models.json<BriefOut>({
-      role, label: role === "top" ? "brief" : "brief_mid", system: briefSystem(run.axes.view, !!run.open), context: designContext(run),
-      user: withNotes(briefUser(run.prompt, run.axes, run.preferences), run.creatorNotes), schema: pick(full, coreKeys), schemaName: "brief",
+      // Stored context (context/stored.ts: names already taken) follows the pattern cards; nothing when there is none.
+      role, label: role === "top" ? "brief" : "brief_mid", system: briefSystem(run.axes.view, !!run.open), context: withReferenceBlock(designContext(run), storedContext(run, "brief")),
+      user: extra ? `${user}\n\n${extra}` : user, schema: pick(full, coreKeys), schemaName: "brief",
       // The top model's brief usually takes 20 to 40 s; past 65 s the faster mid model takes over (see run.ts).
       effort: "medium", maxTokens: 16000, timeoutMs: run.deadline.callTimeout(role === "top" ? 65_000 : 50_000), noRetry: role === "top",
     }),
   );
+  let core = await call();
+  const found = briefCollisions(core, run.takenNames);
+  if (found.length) {
+    run.log(`[names] brief used taken names: ${found.map((c) => `${c.what} ${c.name}`).join(", ")}`);
+    if (run.deadline.has(RENAME_RESERVE_MS)) {
+      try {
+        const again = await call(renameLine(found));
+        // The second answer is kept unless it is worse (more taken names than the first).
+        if (briefCollisions(again, run.takenNames).length <= found.length) core = again;
+      } catch (err) {
+        run.log(`[names] second brief failed, keeping the first: ${String((err as Error).message).slice(0, 160)}`);
+      }
+    }
+  }
   return { ...core, checklist: [], designNotes: [], titleCard: "" };
 }
 
@@ -99,8 +132,8 @@ async function part(run: Run, brief: BriefOut, plan: string, which: SkeletonPart
   const keys: readonly string[] = (run.open ? OPEN_SKELETON_PARTS : SKELETON_PARTS)[which];
   return timed(run, `skeleton_${which}`, () =>
     run.models.json<Partial<SkeletonOut>>({
-      // Proven set-ups from close published games (reference/block.ts) follow the pattern cards; nothing when there are none.
-      role: "mid", label: `skeleton_${which}`, system: skeletonSystem(run.axes.view, !!run.open), context: withReferenceBlock(designContext(run), referenceBlock(run.references, "skeleton")),
+      // Stored context (context/stored.ts: proven set-ups from close published games) follows the pattern cards; nothing when there is none.
+      role: "mid", label: `skeleton_${which}`, system: skeletonSystem(run.axes.view, !!run.open), context: withReferenceBlock(designContext(run), storedContext(run, "skeleton")),
       user: skeletonUser(run.prompt, run.axes, JSON.stringify(brief), plan, which, !!run.open),
       schema: pick(skeletonSchema(run.axes.view, !!run.open).json, [...keys]), schemaName: `skeleton_${which}`,
       effort: "low", maxTokens: 24000, timeoutMs: writeTimeout(run, budgetOf(run).skeletonPartMs),

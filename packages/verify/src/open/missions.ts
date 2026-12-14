@@ -38,6 +38,7 @@ export function checkMissions(ctx: Ctx): void {
   } else if (finales.length === 1 && !finales[0]!.q.main) {
     ctx.add("open.finale", `quests[${finales[0]!.i}].main`, `The finale ${finales[0]!.q.id} is not on the main chain.`, `Set main: true on ${finales[0]!.q.id}.`, "warn");
   }
+  if (finales.length === 1) checkWinIsFinale(ctx, finales[0]!.q);
 
   const enemies = usedEnemies(spec);
   const hotwire = canHotwire(spec);
@@ -209,4 +210,45 @@ function checkFails(ctx: Ctx, q: Quest, st: QuestStage, p: string, si: number, s
       default: break;
     }
   });
+}
+
+/**
+ * Why an open world's win condition does not agree with its finale, or "" when it does. They agree when
+ * finishing the finale is what wins: the win is the finale quest itself, or the boss the finale's last
+ * stage defeats, or a flag only the finale's last stage or rewards set. Anything else either leaves the
+ * player in a finished story that never ends (a boss the finale does not fight) or lets the game be won
+ * around the story (a flag a lever sets, a boss in an open place).
+ */
+export function winDisagrees(spec: GameSpec, finale: Quest): string {
+  const w = spec.win;
+  const last = finale.stages[finale.stages.length - 1];
+  switch (w.kind) {
+    case "quest":
+      if (w.ref && w.ref !== finale.id) return `the win is quest ${w.ref}, not the finale ${finale.id}`;
+      return "";
+    case "boss":
+      if (last?.objective.type === "defeat" && last.objective.ref === w.ref) return "";
+      return `the win is defeating boss ${w.ref}, which is not the last stage of the finale ${finale.id}`;
+    case "flag": {
+      let elsewhere = false;
+      let inFinale = false;
+      const own = new Set<unknown>([finale.rewards, last?.then]);
+      forEachActionList(spec, (arr) => {
+        if (!arr.some((a) => a.do === "set_flag" && a.ref === w.ref)) return;
+        if (own.has(arr)) inFinale = true;
+        else elsewhere = true;
+      });
+      if (inFinale && !elsewhere) return "";
+      return elsewhere ? `the win is flag ${w.ref}, which is set outside the finale ${finale.id}` : `the win is flag ${w.ref}, which the finale ${finale.id} does not set when it ends`;
+    }
+    default:
+      return `the win is surviving ${w.n} seconds, whatever happens to the finale ${finale.id}`;
+  }
+}
+
+function checkWinIsFinale(ctx: Ctx, finale: Quest): void {
+  const why = winDisagrees(ctx.spec, finale);
+  if (!why) return;
+  ctx.add("open.win_not_finale", "win", `Finishing the last mission "${finale.title}" must win the game and nothing else may, but ${why}.`,
+    `Set win to { kind: "quest", ref: "${finale.id}" }; if a boss ends the story, make defeating it the finale's last stage.`);
 }

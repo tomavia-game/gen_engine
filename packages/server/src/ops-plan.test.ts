@@ -1,0 +1,65 @@
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { describe, expect, it } from "vitest";
+
+/** Runs infra/ops-plan.mjs on two versions of the request file, as the ops-request workflow does. */
+function plan(prev: unknown, next: unknown): { ok: boolean; out: Record<string, string>; text: string } {
+  const dir = mkdtempSync(join(tmpdir(), "ops-plan-"));
+  writeFileSync(join(dir, "prev.json"), JSON.stringify(prev));
+  writeFileSync(join(dir, "next.json"), JSON.stringify(next));
+  const script = resolve(__dirname, "../../../infra/ops-plan.mjs");
+  try {
+    const text = execFileSync("node", [script, join(dir, "prev.json"), join(dir, "next.json")], { encoding: "utf8" });
+    return { ok: true, text, out: Object.fromEntries(text.trim().split("\n").map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)])) };
+  } catch (err) {
+    return { ok: false, text: String((err as { stdout?: string }).stdout ?? ""), out: {} };
+  }
+}
+
+const NOTHING = { delete: "", drafts: "", only: "", expect: "", republish: "", republishApply: "false" };
+
+describe("the ops request plan", () => {
+  it("does nothing when the request did not change, whatever was left in it", () => {
+    const left = { note: "x", deleteGames: ["aaaaaaaa1"], publishDrafts: "apply", publishDraftsCount: 3, republish: ["bbbbbbbb1"], republishApply: true };
+    expect(plan(left, left).out).toEqual(NOTHING);
+    // Only the note changed: still nothing.
+    expect(plan(left, { ...left, note: "y" }).out).toEqual(NOTHING);
+  });
+
+  it("deletes only the games newly listed", () => {
+    expect(plan({ deleteGames: ["aaaaaaaa1"] }, { deleteGames: ["aaaaaaaa1", "cccccccc1"] }).out).toMatchObject({ delete: "cccccccc1" });
+    expect(plan({}, { deleteGames: ["aaaaaaaa1", "cccccccc1"] }).out.delete).toBe("aaaaaaaa1,cccccccc1");
+  });
+
+  it("lists or publishes old drafts only when asked in this push, and every draft only with the dry run's count", () => {
+    expect(plan({}, { publishDrafts: "dry-run" }).out).toMatchObject({ drafts: "dry-run" });
+    expect(plan({ publishDrafts: "dry-run" }, { publishDrafts: "apply", publishDraftsCount: 7 }).out).toMatchObject({ drafts: "apply", expect: "7" });
+    const noCount = plan({ publishDrafts: "dry-run" }, { publishDrafts: "apply" });
+    expect(noCount.ok).toBe(false);
+    expect(noCount.text).toContain("::error");
+    expect(plan({}, { publishDrafts: ["dddddddd1", "eeeeeeee1"] }).out).toMatchObject({ drafts: "only", only: "dddddddd1,eeeeeeee1" });
+    // A leftover apply runs again only if its count line changes.
+    expect(plan({ publishDrafts: "apply", publishDraftsCount: 7 }, { publishDrafts: "apply", publishDraftsCount: 7, deleteGames: ["aaaaaaaa1"] }).out).toMatchObject({ drafts: "", delete: "aaaaaaaa1" });
+  });
+
+  it("republishes only when the list or the apply flag changed", () => {
+    expect(plan({}, { republish: ["bbbbbbbb1"] }).out).toMatchObject({ republish: "bbbbbbbb1", republishApply: "false" });
+    expect(plan({ republish: ["bbbbbbbb1"] }, { republish: ["bbbbbbbb1"], republishApply: true }).out).toMatchObject({ republish: "bbbbbbbb1", republishApply: "true" });
+    expect(plan({ republish: ["bbbbbbbb1"], republishApply: true }, { republish: ["bbbbbbbb1"], republishApply: true, note: "later" }).out.republish).toBe("");
+  });
+
+  it("checks every published game on request, and never republishes them all", () => {
+    expect(plan({}, { republish: "all" }).out).toMatchObject({ republish: "all", republishApply: "false" });
+    expect(plan({}, { republish: "all", republishApply: true }).ok).toBe(false);
+  });
+
+  it("refuses a malformed request without printing anything to act on", () => {
+    for (const bad of [{ deleteGames: ["../etc"] }, { republish: "everything" }, { publishDrafts: "yes" }, { publishDrafts: ["x; rm -rf"] }, { republish: ["bbbbbbbb1"], republishApply: "true" }]) {
+      const r = plan({}, bad);
+      expect(r.ok).toBe(false);
+      expect(r.text).not.toMatch(/^(delete|drafts|republish)=/m);
+    }
+  });
+});

@@ -7,12 +7,14 @@
  * finished game goes to the gallery), a revision, a creator's saved controls, a re-balance.
  *
  * Version numbers are unique under concurrency. The record is the lock: a version is
- * claimed with a conditional write on the record's current version, and only the claimant
+ * claimed with a write that is conditional on the record's write counter (nobody wrote the
+ * record since this publish read it), and only the claimant
  * writes `games/<id>/v<n>/`, so an immutable version file is never written twice. The
  * claim points at the content-addressed draft copy (already stored, immutable), so the
  * record is playable at every instant; a second write then moves it to the versioned URLs.
  */
 import type { GameBundle, MatureTheme, ModelChoice, ReferenceCard } from "@gen/spec";
+import { updateGame } from "./games";
 import { draftKeys, versionKeys } from "./keys";
 import { IMMUTABLE, type Storage, type StoredGame } from "./storage/types";
 
@@ -123,7 +125,7 @@ export async function publishVersion(deps: { storage: Storage }, input: PublishI
         ...(bundle.spec.open ? { open: true } : {}),
         draftKey: draft.bundle, draftAssetsKey: draft.assets, updatedAt: now,
       };
-      if (await storage.putGameIf(kept, cur.version)) return { game: kept, version: cur.version, draft: true };
+      if (await storage.putGameIf(kept, cur)) return { game: kept, version: cur.version, draft: true };
       continue;
     }
     const version = (cur?.version ?? 0) + 1;
@@ -156,7 +158,7 @@ export async function publishVersion(deps: { storage: Storage }, input: PublishI
       updatedAt: now,
       history: [...(cur?.history ?? []), { version, at: now, reason: input.reason }].slice(-PUBLISH_HISTORY),
     };
-    if (await storage.putGameIf(next, cur ? cur.version : null)) claimed = next;
+    if (await storage.putGameIf(next, cur)) claimed = next;
   }
   if (!claimed) throw new PublishError("contended", `Could not publish game ${gameId}: other versions kept being published at the same time.`);
 
@@ -164,9 +166,11 @@ export async function publishVersion(deps: { storage: Storage }, input: PublishI
   const keys = versionKeys(gameId, claimed.version);
   await storage.putFile(keys.bundle, bundleBytes, JSON_OPTS);
   await storage.putFile(keys.assets, assetsBytes, JSON_OPTS);
-  const settled: StoredGame = { ...claimed, specUrl: storage.publicUrl(keys.bundle), assetsUrl: storage.publicUrl(keys.assets) };
-  // Lost only when a newer version was claimed meanwhile; that record stands and v<n>/ is still there.
-  const current = (await storage.putGameIf(settled, claimed.version)) ? settled : ((await storage.getGame(gameId)) ?? settled);
+  // Move the record to the versioned URLs. Another writer may have touched the record since the claim (a
+  // revision count, a newer version): the URLs are set on the newest record, and only while it is still this version.
+  const urls = { specUrl: storage.publicUrl(keys.bundle), assetsUrl: storage.publicUrl(keys.assets) };
+  const settled: StoredGame = { ...claimed, ...urls };
+  const current = (await updateGame(deps, gameId, (g) => (g.version === claimed!.version ? { ...g, ...urls } : null))) ?? settled;
 
   const reference = await storeReference(storage, input, settled);
   return { game: current, version: settled.version, ...(reference ? { reference } : {}) };

@@ -17,5 +17,8 @@ tmp/
 .claude/worktrees/
 .data/
 
+# The telemetry export's local store of games under the privacy floor (never committed).
+telemetry/pending/
+
 # Study harness output (bundles, screenshots, edit tokens)
 study-runs/

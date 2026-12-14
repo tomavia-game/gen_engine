@@ -37,14 +37,63 @@ const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, dev
 const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
 
+// Types the prompt and submits it. On a cold dev server the form can be clicked before the page's script has
+// started, which reloads the page instead of making a job; so it tries again until the design sheet opens.
+async function submitPrompt() {
+  for (let attempt = 0; attempt < 6; attempt++) {
+    await page.waitForLoadState("networkidle", { timeout: 30_000 }).catch(() => undefined);
+    await page.locator("textarea").first().fill(prompt);
+    await page.locator('button[type="submit"]').first().click().catch(() => undefined);
+    try {
+      await page.waitForURL(/\/make\//, { timeout: 15_000 });
+      return;
+    } catch {
+      if (!new URL(page.url()).pathname.startsWith("/make")) await page.goto(`${base}/`, { waitUntil: "domcontentloaded" });
+    }
+  }
+  throw new Error("the prompt was never accepted: the design sheet did not open");
+}
+
+// A person on a slow connection: the form is on screen before its script has loaded. What they type must not be
+// lost and a press on Begin must not reload the page. The page's scripts are held back for a few seconds here.
+async function slowScriptCheck() {
+  const slow = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
+  const typed = "A clockmaker's apprentice winds the town back to life";
+  let release;
+  const held = new Promise((r) => (release = r));
+  let navigations = 0;
+  slow.on("framenavigated", (f) => { if (f === slow.mainFrame()) navigations++; });
+  await slow.route(/\/_next\/.*\.js(\?.*)?$/, async (route) => { await held; await route.continue().catch(() => undefined); });
+  try {
+    await slow.goto(`${base}/`, { waitUntil: "commit" });
+    const field = slow.locator("textarea").first();
+    await field.waitFor({ timeout: 30_000 });
+    await field.fill(typed);
+    const button = slow.locator('button[type="submit"]').first();
+    step("before the page's script runs, Begin cannot be pressed", await button.isDisabled());
+    const opacity = await button.evaluate((b) => getComputedStyle(b).opacity);
+    step("and it looks as it always does", opacity === "1", `opacity ${opacity}`);
+    await button.evaluate((b) => b.click());
+    await slow.waitForTimeout(1500);
+    const before = navigations;
+    step("pressing it anyway does not reload the page", new URL(slow.url()).search === "" && before === 1, `${slow.url()} after ${before} load`);
+    release();
+    await slow.waitForFunction(() => !document.querySelector('button[type="submit"]')?.disabled, undefined, { timeout: 60_000 });
+    step("when the script has loaded, what was typed is still there", (await field.inputValue()) === typed, await field.inputValue());
+    step("and Begin can be pressed", !(await button.isDisabled()));
+  } finally {
+    release();
+    await slow.close();
+  }
+}
+
 try {
+  await slowScriptCheck();
   await page.goto(`${base}/`, { waitUntil: "domcontentloaded" });
   const homeText = await page.locator("body").innerText();
   step("home page does not name publishing as a step", !/publish/i.test(homeText));
 
-  await page.locator("textarea").first().fill(prompt);
-  await page.locator('button[type="submit"]').first().click();
-  await page.waitForURL(/\/make\//, { timeout: 60_000 });
+  await submitPrompt();
   step("prompt accepted, design sheet open", true, page.url());
 
   // Build straight away: untick "Show me the plan first", then Generate.
@@ -98,6 +147,34 @@ try {
   step("gallery copy does not mention publishing", !/publish/i.test(galleryText));
   await page.waitForTimeout(800);
   await page.screenshot({ path: join(out, "gallery.png") });
+
+  // The reference library: with the server's fixture pipeline, a second game of the same kind is told what it
+  // built on from the first (docs/REFERENCES.md). Skipped against the mock API and a real pipeline.
+  const health = await page.evaluate(async () => (await fetch("/api/health")).json()).catch(() => ({}));
+  if (health?.pipeline === "fake" && health?.storage) {
+    await page.goto(`${base}/`, { waitUntil: "domcontentloaded" });
+    await submitPrompt();
+    const review2 = page.locator('input[name="review"]');
+    await review2.waitFor({ timeout: 60_000 });
+    if (await review2.isChecked()) await review2.uncheck();
+    await page.getByRole("button", { name: /^Generate/ }).click();
+    const playNow2 = page.getByRole("link", { name: /Play now/ });
+    await Promise.race([page.waitForURL(/\/g\//, { timeout: 300_000 }), playNow2.waitFor({ timeout: 300_000 })]);
+    if (!/\/g\//.test(page.url())) {
+      await page.screenshot({ path: join(out, "progress-second.png"), fullPage: true });
+      await playNow2.click();
+      await page.waitForURL(/\/g\//, { timeout: 30_000 });
+    }
+    const secondId = decodeURIComponent(page.url().split("/g/")[1].split(/[?#]/)[0]);
+    step("a second game of the same kind was made", secondId !== gameId, secondId);
+    const reuse2 = page.getByTestId("build-reuse");
+    await reuse2.waitFor({ timeout: 30_000 }).catch(() => undefined);
+    const reuse2Text = (await reuse2.count()) ? (await reuse2.innerText()).replace(/\s+/g, " ") : "";
+    step("the second game's creator is told what it built on", /Built on games like it/.test(reuse2Text) && /published games? like this one/.test(reuse2Text), reuse2Text || "no reuse lines");
+    step("and that the story is new", /story, names and dialogue are new/i.test(reuse2Text));
+    await page.waitForTimeout(800);
+    await page.screenshot({ path: join(out, "play-second.png") });
+  } else console.log("info  second-game reuse step skipped (not the server's fixture pipeline)");
 } catch (err) {
   step("flow", false, err instanceof Error ? err.message : String(err));
   await page.screenshot({ path: join(out, "failure.png") }).catch(() => undefined);

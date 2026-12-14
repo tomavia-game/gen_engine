@@ -3,6 +3,7 @@ import { REFERENCE_CARD_VERSION, type GameBundle, type ReferenceCard } from "@ge
 import { FIXTURES } from "@gen/spec/fixtures";
 import { makeTestServer } from "./testing";
 import { PublishError, publishVersion } from "./publish";
+import { updateGame } from "./games";
 import { AwsStorage } from "./storage/aws";
 import type { StoredGame } from "./storage/types";
 
@@ -171,30 +172,115 @@ describe("publishVersion", () => {
   });
 });
 
+describe("one conditional write path for the game record", () => {
+  it("a writer holding an older copy at the same version never wins: the edit count cannot roll back", async () => {
+    const { deps } = makeTestServer();
+    const id = "gamej00000000001";
+    await publishVersion(deps, { gameId: id, bundle: bundleOf(1), reason: "created", create });
+    // Writer A reads the record. Writer B then records a revision: the version does not change.
+    const oldCopy = (await deps.storage.getGame(id))!;
+    const b = await updateGame(deps, id, (g) => ({ ...g, revisions: { used: 1, history: [] } }) as StoredGame);
+    expect(b!.version).toBe(oldCopy.version);
+    // A writes back what it read, with one field changed. Conditioned on the version alone this would win and erase B's count.
+    expect(await deps.storage.putGameIf({ ...oldCopy, revisingJobId: "job-a" } as StoredGame, oldCopy)).toBe(false);
+    const after = (await deps.storage.getGame(id)) as StoredGame & { revisions?: { used: number }; revisingJobId?: string };
+    expect(after.revisions).toEqual({ used: 1, history: [] });
+    expect(after.revisingJobId).toBeUndefined();
+    // Through updateGame the same change is applied to the newest record, and both survive.
+    const merged = (await updateGame(deps, id, (g) => ({ ...g, revisingJobId: "job-a" }) as StoredGame)) as typeof after;
+    expect(merged).toMatchObject({ revisions: { used: 1 }, revisingJobId: "job-a" });
+  });
+
+  it("a publish that read the record before another writer's change does not carry the old fields forward", async () => {
+    const { deps } = makeTestServer();
+    const id = "gamek00000000001";
+    await publishVersion(deps, { gameId: id, bundle: bundleOf(1), reason: "created", create });
+    // The storage hands the publish its first read, then another writer changes the count before the publish writes.
+    let reads = 0;
+    const racing = Object.assign(Object.create(deps.storage), {
+      getGame: async (gid: string) => {
+        const g = await deps.storage.getGame(gid);
+        if (++reads === 1) await updateGame(deps, id, (x) => ({ ...x, revisions: { used: 2, history: [] } }) as StoredGame);
+        return g;
+      },
+    });
+    const out = await publishVersion({ storage: racing }, { gameId: id, bundle: bundleOf(2), reason: "controls" });
+    expect(out.version).toBe(2);
+    expect(((await deps.storage.getGame(id)) as StoredGame & { revisions?: unknown }).revisions).toEqual({ used: 2, history: [] });
+  });
+
+  it("the step that moves a version to its own URLs keeps what another writer set meanwhile", async () => {
+    const { deps } = makeTestServer();
+    const id = "gamel00000000001";
+    await publishVersion(deps, { gameId: id, bundle: bundleOf(1), reason: "created", create });
+    // Another writer marks a running revision right after the version is claimed, before the URLs are settled.
+    let done = false;
+    const racing = Object.assign(Object.create(deps.storage), {
+      putFile: async (key: string, bytes: Uint8Array, opts: { contentType: string }) => {
+        if (!done && key.endsWith("/v2/bundle.json")) {
+          done = true;
+          await updateGame(deps, id, (g) => ({ ...g, revisingJobId: "job-x" }) as StoredGame);
+        }
+        return deps.storage.putFile(key, bytes, opts);
+      },
+    });
+    const out = await publishVersion({ storage: racing }, { gameId: id, bundle: bundleOf(2), reason: "rebalanced" });
+    const game = (await deps.storage.getGame(id)) as StoredGame & { revisingJobId?: string };
+    expect(game).toMatchObject({ version: 2, revisingJobId: "job-x", specUrl: `http://test.local/api/files/games/${id}/v2/bundle.json` });
+    expect(out.game.specUrl).toBe(game.specUrl);
+  });
+
+  it("every write raises the counter by one", async () => {
+    const { deps } = makeTestServer();
+    const id = "gamem00000000001";
+    const a = await publishVersion(deps, { gameId: id, bundle: bundleOf(1), reason: "created", create });
+    // A publish is two writes: the claim and the move to the versioned URLs.
+    expect(a.game.rev).toBe(2);
+    const b = await updateGame(deps, id, (g) => ({ ...g, thumbUrl: "t" }));
+    expect(b!.rev).toBe(3);
+    expect((await deps.storage.getGame(id))!.rev).toBe(3);
+  });
+});
+
 describe("AwsStorage.putGameIf", () => {
   const game = { id: "g1", version: 2, published: true, publishedAt: 5, createdAt: 1 } as StoredGame;
   function storage(send: (cmd: { input: Record<string, unknown> }) => unknown) {
     return new AwsStorage({ region: "us-east-2", tableName: "t", bucketName: "b", cdnBase: "https://cdn", clients: { ddb: { send } as never, s3: { send: async () => ({}) } as never } });
   }
 
-  it("writes with a condition on the stored version and carries the version attribute", async () => {
+  it("writes with a condition on the write counter the writer read, and stores the next counter", async () => {
     const seen: Record<string, unknown>[] = [];
     const s = storage(async (cmd) => void seen.push(cmd.input));
-    expect(await s.putGameIf(game, 1)).toBe(true);
-    expect(seen[0]).toMatchObject({ ConditionExpression: "attribute_exists(pk) AND (ver = :v OR attribute_not_exists(ver))", ExpressionAttributeValues: { ":v": 1 }, Item: { pk: "game#g1", ver: 2, gsi1pk: "published" } });
-    expect(await s.putGameIf(game, null)).toBe(true);
-    expect(seen[1]).toMatchObject({ ConditionExpression: "attribute_not_exists(pk)" });
+    const next = { ...game };
+    expect(await s.putGameIf(next, { ...game, rev: 4 })).toBe(true);
+    expect(seen[0]).toMatchObject({ ConditionExpression: "#r = :r", ExpressionAttributeValues: { ":r": 4 }, Item: { pk: "game#g1", ver: 2, rev: 5, gsi1pk: "published" } });
+    expect(JSON.parse((seen[0]!.Item as { doc: string }).doc).rev).toBe(5);
+    expect(next.rev).toBe(5);
+    // A record from before the counter existed: the write requires that it still has none.
+    expect(await s.putGameIf({ ...game }, { ...game })).toBe(true);
+    expect(seen[1]).toMatchObject({ ConditionExpression: "attribute_exists(pk) AND attribute_not_exists(#r)", Item: { rev: 1 } });
+    expect(await s.putGameIf({ ...game }, null)).toBe(true);
+    expect(seen[2]).toMatchObject({ ConditionExpression: "attribute_not_exists(pk)", Item: { rev: 1 } });
+  });
+
+  it("reads the game consistently", async () => {
+    const seen: Record<string, unknown>[] = [];
+    const s = storage(async (cmd) => (seen.push(cmd.input), { Item: { doc: JSON.stringify(game) } }));
+    await s.getGame("g1");
+    expect(seen[0]).toMatchObject({ ConsistentRead: true });
   });
 
   it("returns false when the condition fails and rethrows anything else", async () => {
     const lost = storage(async () => {
       throw Object.assign(new Error("x"), { name: "ConditionalCheckFailedException" });
     });
-    expect(await lost.putGameIf(game, 1)).toBe(false);
+    const mine = { ...game };
+    expect(await lost.putGameIf(mine, { ...game, rev: 1 })).toBe(false);
+    expect(mine.rev).toBeUndefined();
     const broken = storage(async () => {
       throw new Error("throttled");
     });
-    await expect(broken.putGameIf(game, 1)).rejects.toThrow("throttled");
+    await expect(broken.putGameIf({ ...game }, { ...game, rev: 1 })).rejects.toThrow("throttled");
   });
 
   it("reads every reference card across pages", async () => {

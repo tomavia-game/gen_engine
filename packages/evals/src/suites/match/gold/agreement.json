@@ -1,0 +1,60 @@
+{
+ "first": "agent, from library descriptions",
+ "second": "openai:gpt-6.2-astra, from library descriptions",
+ "about": {
+  "overlap": "Share of slots where the two labellers' acceptable sets share at least one id, or are both empty.",
+  "jaccard": "Mean over slots of shared ids over all ids either labeller accepted (1 when both accepted none).",
+  "kappa": "Cohen's kappa on every accept or reject decision, one per candidate on each slot's shortlist: 1 is full agreement, 0 is what chance would give."
+ },
+ "games": {
+  "side_emberwake": {
+   "slots": 18,
+   "overlap": 1,
+   "jaccard": 0.764,
+   "kappa": 0.74,
+   "decisions": 141
+  },
+  "top_lanternfox": {
+   "slots": 27,
+   "overlap": 0.741,
+   "jaccard": 0.648,
+   "kappa": 0.589,
+   "decisions": 213
+  },
+  "open_saltmarrow": {
+   "slots": 52,
+   "overlap": 0.962,
+   "jaccard": 0.939,
+   "kappa": 0.924,
+   "decisions": 416
+  },
+  "open_sundered_vale": {
+   "slots": 52,
+   "overlap": 0.923,
+   "jaccard": 0.78,
+   "kappa": 0.743,
+   "decisions": 413
+  },
+  "stored_mole_shop": {
+   "slots": 20,
+   "overlap": 0.75,
+   "jaccard": 0.7,
+   "kappa": 0.673,
+   "decisions": 154
+  },
+  "stored_open_city": {
+   "slots": 44,
+   "overlap": 0.932,
+   "jaccard": 0.786,
+   "kappa": 0.785,
+   "decisions": 352
+  }
+ },
+ "overall": {
+  "slots": 213,
+  "overlap": 0.901,
+  "jaccard": 0.795,
+  "kappa": 0.765,
+  "decisions": 1689
+ }
+}
