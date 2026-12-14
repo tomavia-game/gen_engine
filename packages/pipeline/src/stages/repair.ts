@@ -17,7 +17,9 @@ import { bareRegionsFix, blocking, bossFix, classify, countFix, finalBoss, layou
 import { refreshText } from "../text/stale";
 import { coreFailureReason, coreLost, coreOf, hasCore } from "./core";
 import { creatorChanges } from "./changes";
+import { paceShort } from "./pace";
 import { dedupeShops, tidyAfterCut } from "./tidy";
+import { openRegionsFix } from "./locks";
 import { CODES, type IssueCode } from "@gen/verify";
 import { SKELETON_PARTS, encountersSchema, narrativeSchema, skeletonSchema, tablesSchema } from "../authoring/schemas";
 import { compile } from "../compile/compile";
@@ -354,6 +356,8 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
   // Rung 3: the simplification ladder, played even when late (the guarantee outranks the deadline, within a grace period).
   if (!verdict(v.report).pass) {
     const stuck = [...new Set(blocking(v.report).map((i) => regionOf(spec, i)).filter((x): x is string => !!x))];
+    // Where the bots gave up, as well as the regions the issues name: the narrow open acts there first (#67).
+    const stuckHere = [...new Set([...stuck, ...v.report.playtests.map((p) => p.stuck?.area ?? "").filter((a) => spec.regions.some((r) => r.id === a))])];
     // With gameplay elements on, proven library behaviours survive the first cut and go one step later (docs/ELEMENTS.md).
     // Off, the steps are exactly what they were.
     const elements = elementsOn(run.host.env);
@@ -362,6 +366,7 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
     const coreRefused: string[] = [];
     const steps: { fix: Fix; seeds: number; note: string }[] = [
       { fix: elements ? trimFixKeeping(isLibraryBehavior, core) : hasCore(core) ? trimFixKeeping(undefined, core) : trimFix, seeds: 2, note: "Leaving out optional extras" },
+      ...(stuckHere.length ? [{ fix: openRegionsFix(stuckHere), seeds: 2, note: "Opening the locked ways where the test player got stuck" }] : []),
       { fix: openFix, seeds: 2, note: "Opening locked ways" },
       ...(elements ? [{ fix: plainFix, seeds: 1, note: "Giving enemies their plain behaviour" }] : []),
       { fix: layoutFix, seeds: 2, note: "Simplifying the levels" },
@@ -797,6 +802,9 @@ function finishResult(run: Run, v: { spec: GameSpec; report: VerifyReport }, sec
   if (fresh.gone.length) run.notes.push(`text: ${fresh.gone.length} names of removed things (${fresh.gone.slice(0, 6).join(", ")}); ${staleLines} lines naming them rewritten`);
   if (fresh.unkept.length) run.notes.push(`text: ${fresh.unkept.length} things the player cannot get any more (${fresh.unkept.slice(0, 6).join(", ")}) are no longer promised`);
   const changes = creatorChanges(authored, v.spec);
+  // A game well under the length asked is said, not shipped silently (#94).
+  const pace = paceShort(v.spec, report.playtests);
+  if (pace) (report.issues.push(pace.issue), changes.push(pace.line));
   if (changes.length) run.notes.push(...changes.map((c) => `changed: ${c}`));
   for (const r of fresh.rewrites) report.issues.push({ code: "text.rewrite", severity: "info", path: "", message: r, fixed: true });
   report.issues.push(...fresh.left);

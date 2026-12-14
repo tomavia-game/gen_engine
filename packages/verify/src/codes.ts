@@ -75,6 +75,8 @@ export const CODES = {
   "item.wave_and_chest": { severity: "warn", desc: "An item a wave_cleared rule gives is also in a treasure beat or chest, so the wave's reward can be had at once (issue #109)." },
   "quest.unguarded": { severity: "warn", desc: "The game's goal says to guard or defend something and pylons exist, but no defend stage names one: nothing can be lost (issue #69)." },
   "quest.defend_unthreatened": { severity: "error", desc: "A defend stage whose target nothing can attack, so it cannot be lost." },
+  "pace.short": { severity: "warn", desc: "The mid bot's play time, scaled for a person (PACE), is well under the length the game asks for (meta.minutes)." },
+  "object.story_door_ungated": { severity: "warn", desc: "A door a rule, stage or conversation opens has no gate, so the player opens it by hand before the story does." },
   "quest.action_spent": { severity: "warn", desc: "A conversation's advance_quest on a quest whose talk stage names that person: talking passes the stage, so the engine ignores the action." },
   "quest.stage_unreachable": { severity: "error", desc: "A quest stage can never be completed." },
 

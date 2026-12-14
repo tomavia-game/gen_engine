@@ -536,6 +536,16 @@ const cases: Case[] = [
     want: [{ code: "object.chest_empty", severity: "error", path: /^objects\[\d+\]\.item$/ }],
   },
   {
+    // #66: a door a rule opens on a story beat has no gate, so the player opens it by hand first.
+    name: "a door the story opens has no gate", fixture: L,
+    mutate: (s) => {
+      const door = s.objects.find((o) => o.id === "mill_door")!;
+      delete (door as { gate?: unknown }).gate;
+      s.rules.push({ id: "mill_opens", on: "quest_stage", ref: s.quests[0]!.id, n: 1, if: [], do: [make.action({ do: "open", ref: "mill_door" })], once: true } as (typeof s.rules)[number]);
+    },
+    want: [{ code: "object.story_door_ungated", severity: "warn" }],
+  },
+  {
     name: "main stage behind a gate nothing opens", fixture: E,
     mutate: (s) => {
       // A quest item: the generator never scatters those, so the spec's count is exact.
@@ -852,6 +862,8 @@ describe("mutation suite", () => {
     const exempt = new Set(["fair.tell_floor", "vocab.disabled", "verify.playtests_skipped", "verify.stage_failed", "text.protected_name",
       // Raised by the pipeline after structural repair (it compares the final game with the authored one).
       "text.stale_name",
+      // Raised by the pipeline from the bots' measured play time against meta.minutes (stages/pace.ts).
+      "pace.short",
       // Open worlds only (mission conditions and items): exercised by open/mutations.test.ts.
       "text.condition_unkept", "text.stray_item",
       ...Object.keys(CODES).filter((k) => k.startsWith("world.") || k.startsWith("playtest.") || k.startsWith("inject.") || k.startsWith("balance.")),
