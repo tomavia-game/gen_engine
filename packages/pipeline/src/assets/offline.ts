@@ -167,7 +167,9 @@ export function resolveNeeds(manifest: AssetManifest, needs: SlotNeed[]): Map<st
       slot: { asset: chosen.asset.id, ...(alts.length ? { alts } : {}), ...(hue ? { hue } : {}) },
       candidates: cands,
       // A hero drawn for the look serves a named character as well as an NPC sheet does.
-      poor: misfit || chosen.text < POOR_TEXT_SCORE || (!!need.prefer[0] && !chosen.asset.roles.includes(need.prefer[0]) && need.kind !== "item" && !(need.key.startsWith("npc:") && chosen.asset.roles.includes("hero"))),
+      poor: misfit || chosen.text < POOR_TEXT_SCORE || (!!need.prefer[0] && !chosen.asset.roles.includes(need.prefer[0]) && need.kind !== "item" && !(need.key.startsWith("npc:") && chosen.asset.roles.includes("hero"))
+        // A boss whose look says what it is (a man in a white suit) and whose art is that is a match, whichever attack roles the art carries.
+        && !(need.key.startsWith("boss:") && !!(fig.species || fig.sex) && !misfit && fitsFigure(chosen.asset, fig))),
     });
   }
   for (const need of needs) {
