@@ -124,7 +124,7 @@ try {
     if (before) await context.addInitScript(before);
     await page.goto(`${base}/g/${gameId}`, { waitUntil: "domcontentloaded" });
     await page.waitForSelector("[data-gen-player] canvas", { timeout: 180_000 });
-    const notice = await page.evaluate(() => document.body.innerText.includes("anonymous play data"));
+    const notice = await page.evaluate(() => /anonymous play data/i.test(document.body.innerText));
     await page.locator("[data-gen-player]").click({ position: { x: 320, y: 200 } }).catch(() => {});
     const mode = () => page.evaluate(() => document.querySelector("[data-gen-player]")?.__genPlayer?.state?.mode ?? "none");
     // Through the title and intro screens.
@@ -185,7 +185,7 @@ try {
     await sleep(1500);
     await context.close();
     log(`[${label}] ${JSON.stringify(state)} posts=${posts.length} frame median ${med.toFixed(2)} ms p90 ${p90.toFixed(2)} ms (${gaps.length} frames)`);
-    return { med, p90, posts: posts.length, frames: gaps.length, state };
+    return { med, p90, posts: posts.length, frames: gaps.length, state, notice };
   }
 
   const before0 = batches().length;
@@ -210,6 +210,7 @@ try {
           : undefined,
     });
     if (s === 1) frames.on = r;
+    if (s === 1) check(r.notice, "the play page says that anonymous play data is recorded while the game is on screen");
     check(batches().length > n0, `visit ${s} stored telemetry (${batches().length - n0} batches)`);
   }
   const stored = batches();
