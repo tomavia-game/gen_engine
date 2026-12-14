@@ -462,11 +462,12 @@ export class VehFxLayer implements VehSink {
       const fr = smoke[seqFrame(smoke.length, p.t, p.life)]!;
       p.s.texture = fr.tex;
       p.s.anchor.set(fr.ax, fr.ay);
-      const sz = (p.size + (p.size1 - p.size) * u) * 1.2;
+      const sz = p.size + (p.size1 - p.size) * u;
       const sc = (sz * T) / Math.max(1, fr.tex.width);
       p.s.scale.set(Math.sign(p.s.scale.x || 1) * sc, sc);
       p.s.position.set(p.x * T, p.y * T);
-      p.s.alpha = p.alpha * Math.min(1, u * 8) * (u < 0.5 ? 1 : 1 - (u - 0.5) * 2);
+      // The painted puff is denser than the procedural one, and puffs pile up seen from above.
+      p.s.alpha = 0.5 * p.alpha * Math.min(1, u * 8) * (u < 0.5 ? 1 : 1 - (u - 0.5) * 2);
       p.s.visible = true;
     }
   }

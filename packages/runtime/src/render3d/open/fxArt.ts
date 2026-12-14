@@ -71,7 +71,7 @@ interface Puff {
 export const SMOKE_ART_CAP = { low: 96, high: 220 } as const;
 
 /** The painted puff is denser than the procedural one: it draws at this share of the stage's alpha. */
-const SMOKE_ART_ALPHA = 0.75;
+const SMOKE_ART_ALPHA = 0.6;
 
 /** Fewest frames a slot needs to count as a flipbook (a single painted burst is not one). */
 const MIN_FLIP = 4;
