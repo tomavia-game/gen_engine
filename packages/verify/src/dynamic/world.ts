@@ -24,7 +24,7 @@
  * It also reconciles the layers: a static count warning about an item the
  * generator scatters is downgraded to info when the built world holds enough.
  */
-import { ECONOMY, type BuiltWorld, type GameSpec, type Issue, type Spawn } from "@gen/spec";
+import { ECONOMY, PROPERTY, type BuiltWorld, type GameSpec, type Issue, type Spawn } from "@gen/spec";
 import { checkWorld, islandsJoined, type CheckIssue } from "@gen/worldgen";
 import type { StageContext, VerifyStage } from "../pipeline";
 import { countWorld, type CountResult, type ReachCache, type Shortfall } from "./count";
@@ -32,6 +32,7 @@ import { dyn, issue, planHints, timed, worldFor } from "./shared";
 import { runStatic } from "../static";
 import { sparseAreas } from "../ramp";
 import { mechanicMessage, worldEnemyHits } from "../mechanics";
+import { forEachActionList } from "../view";
 
 /** A shortfall is fixed by lowering the count only when at least this share of the need exists at that point. */
 export const LOWER_MIN_SHARE = 0.5;
@@ -198,24 +199,48 @@ export function checkWorldCounts(spec: GameSpec, world: BuiltWorld, opts: { fix:
 }
 
 /**
- * #115: the currency of an open world as the spec pays it. The world walk follows regional quest
- * order and pickups; an open world pays mostly through missions offered by givers, which it does not
- * play. Finite: every give or spawn of it in any action list (stage, reward, dialogue, rule), mission
- * reward tiers (ECONOMY.reward, paid in the game's currency) and what the world places. Renewable: a
- * tame herd animal that gives it (with food something gives), an animal that drops it, a side job
- * (pays per run) or a property with income.
+ * #115: the currency of an open world as the spec pays it, counting only what the player can hold before
+ * a shop matters. The world walk follows regional quest order and pickups; an open world pays mostly
+ * through missions offered by givers, which it does not play.
+ *
+ * Finite: every give or spawn of it in any action list (stage, reward, dialogue, rule), mission reward
+ * tiers (ECONOMY.reward, paid in the game's currency) and what the world places, less what the finale
+ * pays: that comes after the last purchase that could matter.
+ * Renewable, each only when the player can reach it without first paying more than the finite sum: a
+ * tame herd animal that gives it (its food had for free or for a price within reach), an animal that
+ * drops it, a side job (its vehicle and item had for free or within reach), a property with income (its
+ * price within reach).
  */
 export function openCurrency(spec: GameSpec, cur: string, counts: CountResult): { finite: number; renewable: boolean } {
-  const gives = (item: string) => counts.specFinite.has(item) || counts.placed.has(item) || counts.renewable.has(item)
-    || (spec.blocks ?? []).some((b) => b.drops.some((d) => d.item === item)) || (spec.recipes ?? []).some((r) => r.item === item)
-    || (spec.creatures ?? []).some((c) => c.drops.some((d) => d.item === item)) || spec.npcs.some((n) => n.shop.some((e) => e.item === item));
-  const creatures = spec.creatures ?? [];
-  const renewable = creatures.some((c) => c.kind === "herd" && c.gives === cur && !!c.food && gives(c.food))
-    || creatures.some((c) => c.drops.some((d) => d.item === cur))
-    || (spec.jobs ?? []).length > 0
-    || (spec.properties ?? []).some((p) => p.income > 0);
+  const finale = (q: GameSpec["quests"][number]) => q.mission?.kind === "finale" || (spec.win.kind === "quest" && spec.win.ref === q.id);
   let finite = (counts.specFinite.get(cur) ?? 0) + total(counts.placed.get(cur));
-  for (const q of spec.quests) if (q.mission && q.mission.reward > 0) finite += ECONOMY.reward[Math.min(5, q.mission.reward)] ?? 0;
+  for (const q of spec.quests) {
+    if (finale(q)) {
+      for (const a of [...q.rewards, ...q.stages.flatMap((st) => [...st.then, ...(st.begin ?? [])])]) if ((a.do === "give_item" || a.do === "spawn_item") && a.ref === cur) finite -= Math.max(1, a.n);
+      continue;
+    }
+    if (q.mission && q.mission.reward > 0) finite += ECONOMY.reward[Math.min(5, q.mission.reward)] ?? 0;
+  }
+  finite = Math.max(0, finite);
+  // Had without paying: given, placed, renewable, mined, crafted or dropped by an animal.
+  const free = (item: string) => counts.specFinite.has(item) || counts.placed.has(item) || counts.renewable.has(item)
+    || (spec.blocks ?? []).some((b) => b.drops.some((d) => d.item === item)) || (spec.recipes ?? []).some((r) => r.item === item)
+    || (spec.creatures ?? []).some((c) => c.drops.some((d) => d.item === item));
+  const within = (item: string) => free(item) || spec.npcs.some((n) => n.shop.some((e) => e.item === item && e.price <= finite));
+  const propertyPrice = (p: NonNullable<GameSpec["properties"]>[number]) => PROPERTY.price[Math.max(0, Math.min(4, p.price - 1))] ?? Infinity;
+  const vehicleWithin = (v: string) => {
+    if (!v) return true;
+    let given = false;
+    forEachActionList(spec, (arr) => { for (const a of arr) if ((a.do === "give_vehicle" || a.do === "spawn_vehicle") && a.ref === v) given = true; });
+    return given || spec.open?.startVehicle === v || (spec.vehicles ?? []).some((x) => x.id === v && x.traffic > 0)
+      || (spec.properties ?? []).some((p) => p.vehicle === v && propertyPrice(p) <= finite)
+      || spec.items.some((it) => it.kind === "vehicle" && it.ref === v && within(it.id));
+  };
+  const creatures = spec.creatures ?? [];
+  const renewable = creatures.some((c) => c.kind === "herd" && c.gives === cur && !!c.food && within(c.food))
+    || creatures.some((c) => c.drops.some((d) => d.item === cur))
+    || (spec.jobs ?? []).some((j) => vehicleWithin(j.vehicle) && (!j.item || within(j.item)))
+    || (spec.properties ?? []).some((p) => p.income > 0 && propertyPrice(p) <= finite);
   return { finite, renewable };
 }
 
