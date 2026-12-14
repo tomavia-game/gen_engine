@@ -196,3 +196,20 @@ describe("escape in a mission stage", () => {
     expect(qstate(g, "m").state).toBe("done");
   });
 });
+
+describe("escort in a mission stage", () => {
+  it("someone who already stands at the destination is reached when the player gets there too, not when the stage begins", () => {
+    // Ines's own place is Larkspur House: an escort there passed at once (Milestone 2, "Escort Tam Ashby to Mags' Bar").
+    const g = game([mission("m", [{ text: "x", objective: { type: "escort", ref: "ines_larkspur", to: "larkspur_house" } }])]);
+    far(g);
+    run(g, 2);
+    start(g, "m");
+    run(g, 30);
+    expect(qstate(g, "m").state).toBe("active");
+    const ines = live(g).find((e) => e.kind === "npc" && e.ref === "ines_larkspur");
+    expect(ines).toBeDefined();
+    place(g, ines!.x + 1, ines!.y);
+    run(g, 5);
+    expect(qstate(g, "m").state).toBe("done");
+  });
+});
