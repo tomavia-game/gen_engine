@@ -84,6 +84,9 @@ export function areasOfPath(path: string): RevisionArea[] | "any" {
   // The waves of a place are part of that place as much as of what fights there ("make it nine waves" was read as
   // a change to the place, and refused for touching the enemies).
   if (/^regions\{[^}]+\}\.waves(\.|$)/.test(path)) out.add("places");
+  // So is the list of who fights in a place: a mission added at a depot puts its guards there (the replay of "add a
+  // mission where I burn the stash at their depot" was refused for it). New kinds of enemy stay under "enemies".
+  if (/^regions\{[^}]+\}\.enemies(\[|\.|$)/.test(path)) out.add("places");
   return out.size ? [...out] : ["places"];
 }
 
