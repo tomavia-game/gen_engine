@@ -1,7 +1,7 @@
 {
  "job": "fb_folk_scribe",
  "group": "fb_folk_regional",
- "attempt": 0,
+ "attempt": 1,
  "problems": [],
  "assets": [
   {
@@ -23,9 +23,9 @@
     "humanoid",
     "grey",
     "thin",
-    "man"
+    "tall"
    ],
-   "desc": "NPC: a thin young man scribe in a long grey robe with ink-stained fingers, a leather book satchel and a quill behind one ear.",
+   "desc": "NPC: a thin tall adult man scribe with cropped fair hair and a short beard in a long grey robe with ink-stained fingers, a leather book satchel and a quill behind one ear.",
    "biomes": [
     "library",
     "ruins",
@@ -35,78 +35,78 @@
     "city"
    ],
    "file": "character/npc_scribe.webp",
-   "w": 1059,
-   "h": 321,
+   "w": 1111,
+   "h": 327,
    "frames": {
     "idle": [
      {
       "x": 0,
-      "y": 1,
-      "w": 139,
+      "y": 7,
+      "w": 142,
       "h": 320,
-      "px": 75,
+      "px": 80,
       "py": 320
      }
     ],
     "walk": [
      {
-      "x": 141,
-      "y": 6,
-      "w": 170,
-      "h": 315,
-      "px": 84,
-      "py": 315
+      "x": 144,
+      "y": 11,
+      "w": 193,
+      "h": 316,
+      "px": 94,
+      "py": 316
      },
      {
-      "x": 313,
-      "y": 4,
-      "w": 169,
-      "h": 317,
-      "px": 79,
-      "py": 317
+      "x": 339,
+      "y": 16,
+      "w": 181,
+      "h": 311,
+      "px": 88,
+      "py": 311
      }
     ],
     "jump": [
      {
-      "x": 484,
-      "y": 23,
-      "w": 175,
-      "h": 298,
-      "px": 69,
-      "py": 298
+      "x": 522,
+      "y": 22,
+      "w": 178,
+      "h": 305,
+      "px": 76,
+      "py": 305
      }
     ],
     "cast": [
      {
-      "x": 661,
+      "x": 702,
       "y": 0,
-      "w": 184,
-      "h": 321,
-      "px": 82,
-      "py": 321
+      "w": 200,
+      "h": 327,
+      "px": 87,
+      "py": 327
      }
     ],
     "hurt": [
      {
-      "x": 847,
-      "y": 6,
-      "w": 212,
-      "h": 315,
-      "px": 132,
-      "py": 315
+      "x": 904,
+      "y": 5,
+      "w": 207,
+      "h": 322,
+      "px": 122,
+      "py": 322
      }
     ]
    },
    "tiles": 1.5,
    "facing": "right",
    "hue": 28,
-   "hueShare": 0.917,
+   "hueShare": 0.918,
    "colors": [
-    "#382616",
-    "#593a23",
-    "#846c55",
-    "#f2bc86",
-    "#975637"
+    "#472a17",
+    "#e7b686",
+    "#774926",
+    "#7a6654",
+    "#996636"
    ],
    "roles": [
     "npc",
@@ -114,10 +114,10 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_folk_scribe#0",
+    "sheet": "fb_folk_scribe#1",
     "batch": "fb_folk_regional"
    }
   }
  ],
- "finishedAt": "2026-12-14T09:53:25.572Z"
+ "finishedAt": "2026-12-14T09:59:16.054Z"
 }

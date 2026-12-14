@@ -1,7 +1,7 @@
 {
  "job": "fb_roundb_security_chief",
  "group": "fb_roundb_cast",
- "attempt": 0,
+ "attempt": 1,
  "problems": [],
  "assets": [
   {
@@ -25,7 +25,7 @@
     "stern",
     "woman"
    ],
-   "desc": "NPC: a stern adult woman security chief in a dark grey uniform with an orange shoulder stripe, a headset and a tablet in one hand.",
+   "desc": "NPC: a stern adult woman security chief in a dark grey uniform with an orange shoulder stripe, a headset and a tablet held in her far hand in every pose.",
    "biomes": [
     "downtown",
     "suburbs",
@@ -33,76 +33,76 @@
     "city"
    ],
    "file": "character/chr_fb_security_chief.webp",
-   "w": 963,
-   "h": 331,
+   "w": 923,
+   "h": 338,
    "frames": {
     "idle": [
      {
       "x": 0,
-      "y": 11,
-      "w": 119,
+      "y": 18,
+      "w": 125,
       "h": 320,
-      "px": 52,
+      "px": 53,
       "py": 320
      }
     ],
     "walk": [
      {
-      "x": 121,
-      "y": 12,
-      "w": 181,
-      "h": 319,
-      "px": 90,
-      "py": 319
+      "x": 127,
+      "y": 22,
+      "w": 174,
+      "h": 316,
+      "px": 88,
+      "py": 316
      },
      {
-      "x": 304,
-      "y": 12,
-      "w": 184,
-      "h": 319,
-      "px": 88,
-      "py": 319
+      "x": 303,
+      "y": 23,
+      "w": 187,
+      "h": 315,
+      "px": 92,
+      "py": 315
      }
     ],
     "cast": [
      {
-      "x": 490,
-      "y": 7,
-      "w": 154,
+      "x": 492,
+      "y": 14,
+      "w": 133,
       "h": 324,
-      "px": 59,
+      "px": 54,
       "py": 324
      },
      {
-      "x": 646,
+      "x": 627,
       "y": 0,
-      "w": 160,
-      "h": 331,
-      "px": 86,
-      "py": 331
+      "w": 146,
+      "h": 338,
+      "px": 68,
+      "py": 338
      }
     ],
     "hurt": [
      {
-      "x": 808,
-      "y": 13,
-      "w": 155,
-      "h": 318,
-      "px": 78,
-      "py": 318
+      "x": 775,
+      "y": 22,
+      "w": 148,
+      "h": 316,
+      "px": 79,
+      "py": 316
      }
     ]
    },
    "tiles": 1.6,
    "facing": "right",
-   "hue": 21,
-   "hueShare": 0.916,
+   "hue": 24,
+   "hueShare": 0.9,
    "colors": [
-    "#483a35",
-    "#66554b",
-    "#2b1c14",
-    "#e6b38a",
-    "#d6966b"
+    "#463a35",
+    "#675749",
+    "#2b1b14",
+    "#ebb579",
+    "#b77748"
    ],
    "roles": [
     "npc",
@@ -112,10 +112,10 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_roundb_security_chief#0",
+    "sheet": "fb_roundb_security_chief#1",
     "batch": "fb_roundb_cast"
    }
   }
  ],
- "finishedAt": "2026-12-14T09:53:44.673Z"
+ "finishedAt": "2026-12-14T09:59:25.127Z"
 }

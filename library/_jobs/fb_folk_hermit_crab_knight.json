@@ -1,7 +1,7 @@
 {
  "job": "fb_folk_hermit_crab_knight",
  "group": "fb_folk_regional",
- "attempt": 0,
+ "attempt": 2,
  "problems": [],
  "assets": [
   {
@@ -22,10 +22,10 @@
     "tide",
     "animal",
     "melee",
-    "orange",
-    "spiral"
+    "red",
+    "blue"
    ],
-   "desc": "Playable hero: a small orange hermit crab knight in a spiral sea shell with a tiny steel helmet, holding a short needle sword in one claw.",
+   "desc": "Playable hero: a small red-brown hermit crab knight, a real crab with two eye stalks, two big pincer claws and six thin jointed legs, carrying a blue spiral sea shell on its back and a tiny steel helmet, holding a thin sword in one pincer.",
    "biomes": [
     "beach",
     "underwater",
@@ -35,78 +35,78 @@
     "dungeon"
    ],
    "file": "character/chr_hermit_crab_knight.webp",
-   "w": 1983,
-   "h": 624,
+   "w": 1697,
+   "h": 657,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 386,
+      "w": 425,
       "h": 320,
-      "px": 184,
+      "px": 176,
       "py": 320
      }
     ],
     "walk": [
      {
-      "x": 388,
-      "y": 0,
-      "w": 385,
-      "h": 320,
-      "px": 192,
-      "py": 320
+      "x": 427,
+      "y": 1,
+      "w": 423,
+      "h": 319,
+      "px": 156,
+      "py": 319
      },
      {
-      "x": 775,
-      "y": 5,
-      "w": 383,
-      "h": 315,
-      "px": 181,
-      "py": 315
+      "x": 852,
+      "y": 0,
+      "w": 425,
+      "h": 320,
+      "px": 171,
+      "py": 320
      }
     ],
     "jump": [
      {
-      "x": 1160,
-      "y": 20,
-      "w": 377,
-      "h": 300,
-      "px": 175,
-      "py": 300
+      "x": 1279,
+      "y": 0,
+      "w": 418,
+      "h": 320,
+      "px": 162,
+      "py": 320
      }
     ],
     "attack": [
      {
-      "x": 1539,
-      "y": 17,
-      "w": 444,
-      "h": 303,
-      "px": 168,
-      "py": 303
+      "x": 0,
+      "y": 343,
+      "w": 531,
+      "h": 314,
+      "px": 159,
+      "py": 314
      }
     ],
     "hurt": [
      {
-      "x": 0,
+      "x": 533,
       "y": 322,
-      "w": 391,
-      "h": 302,
-      "px": 221,
-      "py": 302
+      "w": 418,
+      "h": 335,
+      "px": 187,
+      "py": 335
      }
     ]
    },
    "tiles": 1.2,
    "facing": "right",
-   "hue": 24,
-   "hueShare": 0.956,
+   "hue": 21,
+   "hueShare": 0.665,
    "colors": [
-    "#4a2715",
-    "#e6844c",
-    "#e9c698",
-    "#a64a3b",
-    "#c79868"
+    "#381809",
+    "#da7548",
+    "#b75839",
+    "#894534",
+    "#495766"
    ],
    "roles": [
     "hero",
@@ -115,10 +115,10 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_folk_hermit_crab_knight#0",
+    "sheet": "fb_folk_hermit_crab_knight#2",
     "batch": "fb_folk_regional"
    }
   }
  ],
- "finishedAt": "2026-12-14T09:53:02.169Z"
+ "finishedAt": "2026-12-14T09:59:27.878Z"
 }

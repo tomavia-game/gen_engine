@@ -1,7 +1,7 @@
 {
  "job": "fb_veh_supercar",
  "group": "fb_vehicles",
- "attempt": 0,
+ "attempt": 1,
  "problems": [],
  "assets": [
   {
@@ -17,92 +17,93 @@
     "fast",
     "exotic",
     "yellow",
+    "low",
     "wedge",
-    "mid",
-    "engine",
-    "sharp",
-    "air",
+    "sports",
+    "car",
+    "invented",
+    "make",
     "directional"
    ],
-   "desc": "Vehicle: wedge-shaped mid-engine supercar with sharp air intakes, a low glass canopy and bright yellow paint. Directional sprite set: five angled views and a top view.",
+   "desc": "Vehicle: low wedge-shaped sports car of an invented make with plain round headlights, a plain strip tail light, a smooth flat rear deck, one oval side intake and bright yellow paint. Directional sprite set: five angled views and a top view.",
    "biomes": [],
    "file": "vehicle/veh_fb_supercar.webp",
-   "w": 1830,
-   "h": 258,
+   "w": 1822,
+   "h": 253,
    "frames": {
     "dir": [
      {
       "x": 0,
       "y": 0,
-      "w": 228,
-      "h": 258,
-      "px": 114,
-      "py": 258
+      "w": 218,
+      "h": 253,
+      "px": 109,
+      "py": 253
      },
      {
-      "x": 230,
-      "y": 22,
-      "w": 307,
-      "h": 236,
-      "px": 154,
-      "py": 236
+      "x": 220,
+      "y": 14,
+      "w": 303,
+      "h": 239,
+      "px": 152,
+      "py": 239
      },
      {
-      "x": 539,
-      "y": 115,
-      "w": 384,
-      "h": 143,
+      "x": 525,
+      "y": 89,
+      "w": 383,
+      "h": 164,
       "px": 192,
-      "py": 143
+      "py": 164
      },
      {
-      "x": 925,
-      "y": 51,
-      "w": 293,
-      "h": 207,
-      "px": 147,
-      "py": 207
+      "x": 910,
+      "y": 40,
+      "w": 306,
+      "h": 213,
+      "px": 153,
+      "py": 213
      },
      {
-      "x": 1220,
-      "y": 23,
-      "w": 230,
-      "h": 235,
-      "px": 115,
-      "py": 235
+      "x": 1218,
+      "y": 9,
+      "w": 221,
+      "h": 244,
+      "px": 111,
+      "py": 244
      }
     ],
     "top": [
      {
-      "x": 1452,
-      "y": 47,
-      "w": 378,
-      "h": 211,
-      "px": 189,
-      "py": 106
+      "x": 1441,
+      "y": 50,
+      "w": 381,
+      "h": 203,
+      "px": 191,
+      "py": 102
      }
     ],
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 228,
-      "h": 258,
-      "px": 114,
-      "py": 258
+      "w": 218,
+      "h": 253,
+      "px": 109,
+      "py": 253
      }
     ]
    },
    "tiles": 1.9,
    "facing": "none",
-   "hue": 38,
-   "hueShare": 0.749,
+   "hue": 40,
+   "hueShare": 0.796,
    "colors": [
-    "#fcc927",
-    "#e79905",
-    "#382419",
-    "#58443a",
-    "#fbd857"
+    "#fcc726",
+    "#da9505",
+    "#463628",
+    "#545c65",
+    "#7b8388"
    ],
    "roles": [
     "fast_car",
@@ -111,11 +112,11 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_veh_supercar#0",
+    "sheet": "fb_veh_supercar#1",
     "batch": "fb_vehicles"
    },
    "dirs": 5
   }
  ],
- "finishedAt": "2026-12-14T09:51:02.737Z"
+ "finishedAt": "2026-12-14T09:58:50.785Z"
 }

@@ -267,6 +267,14 @@ Stream J's playthrough study of eight freshly generated games found wrong pictur
 
 **The audit with the stricter picker** (`i-art/audit-after-study-fixes.txt`; library 3,114): poor entity matches 316, of 16,909 slots. That is 14 more than at the Milestone 1 hand-in (302) although the art improved, because the verdict is now honest: a pick of the wrong kind counts as poor where a shared word used to make it a match (68 such flags over the stored games). Bosses 10 of 133, enemies 63 of 734, projectiles 1 of 485, vehicles 10 of 304. On the study's own games every case named in the nine issues is now either the right kind of picture or returned flagged.
 
+### Study round B: kinds the fifteen games ask for (made before the round, 09:35 to 10:01 UTC)
+
+Checked J's round B configs against the manifest and drew what was missing: 9 bosses (among them a harvest stag, an infected brute, an iron sheriff), 11 enemies (infected walker and runner, looter, posse deputy, a 1930s riot squad officer, a desert jackal, field rat, spiny urchin), 8 regional heroes and folk (hermit crab knight, line cook, origami fox, clockwork mouse, two scribes, shrimp shopkeeper, starfish villager), 10 adult cast for open worlds (police sergeant, security chief, rival driver, race mechanic, rail boss, noblewoman, retired colonel, bookkeeper, ferry mechanic, frontier drifter), 7 vehicles (race cars, a ferry), 16 item icons, 6 animals (a pine marten among them) and 8 props (oasis and barricade pieces). Library: 3,189 assets, 166 MB.
+
+Review (two Fable sub-agents, every asset): 57 clean passes of 75, no drops. 14 redrawn with the fault named in the subject text: the two infected enemies had red stains and a red drip bag (now plain grey-green skin, clean clothes, nothing red); the stag was a wolf with antlers; the jackal was an upright bandit; the supercar was a close likeness of a real make (now an invented wedge with round lights); the hermit crab knight and the young scribe each resembled an existing game or film character (now a real crab with claws and eye stalks, and a bearded adult); the drifter had a glow and a film gunslinger's poncho (now a green duster, clean edge); the shrimp shopkeeper carried its counter while walking; looter, deputy, cook, scribe woman and security chief for adult build or pose. I looked at every redo. Still weak: the scribe woman and the line cook are in the squat house style and read as young next to the tall adult cast; the stag boss's hurt pose is close to its wind-up; the origami fox carries a steel sword.
+
+Resolver: the riot squad officer, the deputy and the looter got the roles the picker reads (`police`, `law`, `criminal`). Four study-A tests that asserted "the library cannot draw this" (bike icon, marten, stag) now assert the right art is picked, and the stag cases also run against a library without the stag so the report path stays tested. `packages/assets` and `packages/pipeline/src/assets`: 137 tests pass. `packages/evals/src/suites/match` fails three tests because stream A's gold set is tied to the earlier shortlists (A told).
+
 ### Weak, and not done
 
 - **Three thrown weapons keep a painted hand** (coin, gear, acorn): their redo was declined by the image provider and not requested again.
@@ -292,7 +300,8 @@ Stream J's playthrough study of eight freshly generated games found wrong pictur
 | 07:36 to 08:02 | Redos from review: all facades, about 80 other pictures, five more facades | 118 | 4.33 | 64.21 |
 | **Milestone 1 total** | 655 assets kept | **605** | **22.94 of 60** | 64.21 |
 | 08:26 to 08:57 | Study round A's gaps: period city, goats, scarecrow, crows, hotel, clock interior (65 assets) | 55 | 2.05 | 66.26 |
-| **Round total so far** | 720 assets kept | **660** | **24.99 of 60** | 66.26 |
+| 09:35 to 10:01 | Study round B's kinds (75 assets), then redos of 14 of them from review (one sent to the wrong job by mistake and its old picture restored) | 68 | 2.55 | 68.81 |
+| **Round total so far** | 795 assets kept | **728** | **27.54 of 60** | 68.81 |
 
 Five requests returned no usable image. Two redo requests were declined by the provider (see "Weak, and not done"); nothing was reworded and sent again. Sub-agents (workers, reviewers, judges) ran on the session's own models and are not in this figure.
 

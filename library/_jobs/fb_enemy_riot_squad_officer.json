@@ -21,9 +21,9 @@
     "guard",
     "brute",
     "humanoid",
+    "law",
     "blue",
-    "dark",
-    "adult"
+    "dark"
    ],
    "desc": "A city enemy, an adult man police officer of the 1930s in a long dark blue greatcoat and a domed steel helmet, holding a round wooden shield and a truncheon; suits the shielded, guard, brute archetypes.",
    "biomes": [
@@ -107,6 +107,11 @@
    ],
    "roles": [
     "humanoid",
+    "police",
+    "law",
+    "officer",
+    "noir",
+    "period",
     "shielded",
     "guard",
     "brute"
@@ -118,5 +123,5 @@
    }
   }
  ],
- "finishedAt": "2026-12-14T09:52:59.392Z"
+ "finishedAt": "2026-12-14T09:59:29.399Z"
 }

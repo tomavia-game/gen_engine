@@ -1,7 +1,7 @@
 {
  "job": "fb_boss_harvest_stag",
  "group": "fb_bosses",
- "attempt": 0,
+ "attempt": 1,
  "problems": [],
  "assets": [
   {
@@ -25,7 +25,7 @@
     "pale",
     "glowing"
    ],
-   "desc": "A farm boss, a giant pale silver stag with wide glowing golden antlers hung with sheaves of wheat, standing in side view; suits charge, ring, summon attack patterns.",
+   "desc": "A farm boss, a giant pale silver stag, a male deer with a long gentle deer muzzle and no fangs, slender legs with hooves and a short deer tail, with wide glowing golden antlers hung with sheaves of wheat, standing in side view; suits charge, ring, summon attack patterns.",
    "biomes": [
     "farm",
     "autumn_woods",
@@ -33,60 +33,60 @@
     "meadow"
    ],
    "file": "boss/bos_harvest_stag.webp",
-   "w": 1699,
-   "h": 987,
+   "w": 1623,
+   "h": 995,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 517,
-      "h": 498,
-      "px": 232,
-      "py": 498
+      "w": 453,
+      "h": 502,
+      "px": 179,
+      "py": 502
      }
     ],
     "tell": [
      {
-      "x": 519,
-      "y": 4,
-      "w": 467,
-      "h": 494,
-      "px": 160,
-      "py": 494
+      "x": 455,
+      "y": 3,
+      "w": 441,
+      "h": 499,
+      "px": 123,
+      "py": 499
      }
     ],
     "attack": [
      {
-      "x": 988,
-      "y": 75,
-      "w": 711,
-      "h": 423,
-      "px": 334,
-      "py": 423
+      "x": 898,
+      "y": 59,
+      "w": 725,
+      "h": 443,
+      "px": 366,
+      "py": 443
      }
     ],
     "hurt": [
      {
       "x": 0,
-      "y": 500,
-      "w": 502,
-      "h": 487,
-      "px": 241,
-      "py": 487
+      "y": 504,
+      "w": 461,
+      "h": 491,
+      "px": 184,
+      "py": 491
      }
     ]
    },
    "tiles": 4,
    "facing": "right",
-   "hue": 26,
-   "hueShare": 0.981,
+   "hue": 24,
+   "hueShare": 0.891,
    "colors": [
-    "#e6c7a9",
-    "#a68979",
-    "#573828",
-    "#c7a58a",
-    "#85695a"
+    "#e5c6aa",
+    "#a78b85",
+    "#c7a898",
+    "#583529",
+    "#885627"
    ],
    "light": {
     "r": 2,
@@ -104,10 +104,10 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_boss_harvest_stag#0",
+    "sheet": "fb_boss_harvest_stag#1",
     "batch": "fb_bosses"
    }
   }
  ],
- "finishedAt": "2026-12-14T09:51:39.124Z"
+ "finishedAt": "2026-12-14T09:58:54.808Z"
 }

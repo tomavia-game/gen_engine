@@ -25,6 +25,8 @@ import { entitySlots } from "./slots";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../..");
 const manifest = JSON.parse(readFileSync(path.join(root, "library/manifest.json"), "utf8")) as AssetManifest;
 const byId = new Map(manifest.assets.map((a) => [a.id, a]));
+/** The library as it was before the stag boss was drawn: what a missing kind looks like to the picker. */
+const noStag: AssetManifest = { ...manifest, assets: manifest.assets.filter((a) => a.id !== "bos_harvest_stag") };
 
 const studySpec = (slug: string): GameSpec => parseSpec(JSON.parse(readFileSync(path.join(root, "docs/study/2026-12-14/data", slug, "bundle.json"), "utf8")).spec);
 const cache = new Map<string, Map<string, OfflinePick>>();
@@ -112,8 +114,9 @@ describe("#55: what the look names outweighs archetype roles and one shared word
   it("Rain Courier's item icons are the things they name (ringside-couriers-17)", () => {
     // Finding: the Dart Pistol item was a golden sword.
     expect(asset("ringside-couriers", "item:dart_pistol").roles).toContain("gun");
-    // Finding: the Comet Bike item was a crystal shard. No bike icon exists: flagged.
-    expect(pick("ringside-couriers", "item:comet_bike").kindMismatch).toMatch(/bike/);
+    // Finding: the Comet Bike item was a crystal shard. The library has a vehicle token icon now, and it is drawn by it.
+    expect(words(asset("ringside-couriers", "item:comet_bike"))).toMatch(/vehicle/);
+    expect(asset("ringside-couriers", "item:comet_bike").id).not.toMatch(/crystal|shard/);
   });
 
   it("Woolwind's storm clouds are clouds, never a wolf or a bird (sky-shepherd-16)", () => {
@@ -122,8 +125,9 @@ describe("#55: what the look names outweighs archetype roles and one shared word
     const clouds = ["storm_wisp", "hail_cloud", "spark_puff"].map((id) => pick("sky-shepherd", `enemy:${id}`));
     for (const c of clouds) expect(words(byId.get(c.slot.asset)!)).toMatch(/cloud/);
     expect(new Set(clouds.map((c) => `${c.slot.asset}:${c.slot.hue ?? 0}`)).size).toBe(3);
-    // Finding: the Pine Marten creature was a bear cub. No marten exists: flagged, never a silent "ok".
-    expect(pick("sky-shepherd", "creature:pine_marten").kindMismatch).toMatch(/weasel/);
+    // Finding: the Pine Marten creature was a bear cub. The library has a marten now.
+    expect(words(asset("sky-shepherd", "creature:pine_marten"))).toMatch(/marten/);
+    expect(pick("sky-shepherd", "creature:pine_marten").kindMismatch).toBeUndefined();
     // Finding: the Cliff Quail was a hover ray: a quail is a bird.
     expect(fitsFigure(asset("sky-shepherd", "creature:cliff_quail"), { species: "bird" })).toBe(true);
   });
@@ -218,17 +222,19 @@ describe("#87: vehicles keep their kind; law vehicles get police art", () => {
       expect(byId.get(pick("sky-shepherd", `vehicle:${id}`).slot.asset)!.roles, id).toContain("goat");
       expect(pick("sky-shepherd", `vehicle:${id}`).kindMismatch, id).toBeUndefined();
     }
-    // What the library still cannot draw is reported: a stag boss.
-    expect(pick("pumpkin-watch", "boss:harvest_moon_stag").kindMismatch).toMatch(/deer/);
+    // The stag boss has a stag now; on a library without it, it is reported, not silently something else.
+    expect(asset("pumpkin-watch", "boss:harvest_moon_stag").id).toBe("bos_harvest_stag");
+    expect(pick("pumpkin-watch", "boss:harvest_moon_stag").kindMismatch).toBeUndefined();
+    expect(resolveNeeds(noStag, allNeeds(studySpec("pumpkin-watch")).needs).get("boss:harvest_moon_stag")!.kindMismatch).toMatch(/deer/);
   });
 });
 
 /** The asset stage of one game with a stubbed matching model: `answer` gives its picks. */
-function job(spec: GameSpec, answer: () => unknown) {
+function job(spec: GameSpec, answer: () => unknown, lib: AssetManifest = manifest) {
   const clock = new VirtualClock();
   const meter = new CostMeter();
   const models = new FakeModels(spec, clock, meter, { answers: { asset_match: answer } });
-  const { host } = fakeHost({ manifest });
+  const { host } = fakeHost({ manifest: lib });
   const run = {
     host, models, meter, clock, deadline: new Deadline(clock, 600_000), prompt: "a test game", gameId: "g", seed: 7,
     axes: {}, preferences: [], timings: {}, notes: [], log: () => {}, progress: async () => {},
@@ -262,11 +268,11 @@ describe("#56: the matching model cannot overrule the look", () => {
 
   it("the model's \"ok\" keeps a wrong-kind slot flagged, so its sprite is still made (pumpkin-watch, cannery-row-06)", async () => {
     // Finding: the model rated the molten golem "ok" for a boss in a white suit, which cleared the poor flag, and the
-    // boss was not regenerated with an image left in the allowance. Here: the stag boss the library cannot draw.
+    // boss was not regenerated with an image left in the allowance. Here: the stag boss on a library with no stag.
     const spec = studySpec("pumpkin-watch");
-    const flagged = pick("pumpkin-watch", "boss:harvest_moon_stag");
+    const flagged = resolveNeeds(noStag, allNeeds(spec).needs).get("boss:harvest_moon_stag")!;
     expect(flagged.kindMismatch).toBeTruthy();
-    const { assets, models } = job(spec, () => ({ picks: [{ slot: "boss:harvest_moon_stag", asset: flagged.slot.asset, fit: "good", hue: 0 }, { slot: "player", asset: pick("pumpkin-watch", "player").slot.asset, fit: "ok", hue: 0 }] }));
+    const { assets, models } = job(spec, () => ({ picks: [{ slot: "boss:harvest_moon_stag", asset: flagged.slot.asset, fit: "good", hue: 0 }, { slot: "player", asset: pick("pumpkin-watch", "player").slot.asset, fit: "ok", hue: 0 }] }), noStag);
     assets.startEarly(spec);
     await assets.finish(spec);
     expect(models.images).toContain("sprite:boss:harvest_moon_stag");

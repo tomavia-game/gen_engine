@@ -1,7 +1,7 @@
 {
  "job": "fb_enemy_desert_jackal",
  "group": "fb_enemies",
- "attempt": 0,
+ "attempt": 1,
  "problems": [],
  "assets": [
   {
@@ -25,7 +25,7 @@
     "lean",
     "sandy"
    ],
-   "desc": "A desert enemy, a lean sandy-grey jackal with big pointed ears, a black-tipped tail and bared teeth; suits the chaser, charger, ambusher archetypes.",
+   "desc": "A desert enemy, a lean sandy-grey jackal, a wild animal on all four legs with no clothes and no weapon, with big pointed ears, a black-tipped tail and bared teeth; suits the chaser, charger, ambusher archetypes.",
    "biomes": [
     "desert",
     "ruins",
@@ -33,78 +33,78 @@
     "mountain"
    ],
    "file": "enemy/enm_desert_jackal.webp",
-   "w": 1699,
-   "h": 259,
+   "w": 1933,
+   "h": 263,
    "frames": {
     "idle": [
      {
       "x": 0,
-      "y": 0,
-      "w": 280,
+      "y": 4,
+      "w": 315,
       "h": 259,
-      "px": 112,
+      "px": 143,
       "py": 259
      }
     ],
     "walk": [
      {
-      "x": 282,
-      "y": 2,
-      "w": 282,
-      "h": 257,
-      "px": 85,
-      "py": 257
+      "x": 317,
+      "y": 5,
+      "w": 319,
+      "h": 258,
+      "px": 128,
+      "py": 258
      },
      {
-      "x": 566,
-      "y": 5,
-      "w": 286,
-      "h": 254,
-      "px": 141,
-      "py": 254
+      "x": 638,
+      "y": 13,
+      "w": 327,
+      "h": 250,
+      "px": 186,
+      "py": 250
      }
     ],
     "tell": [
      {
-      "x": 854,
-      "y": 7,
-      "w": 257,
-      "h": 252,
-      "px": 130,
-      "py": 252
+      "x": 967,
+      "y": 60,
+      "w": 329,
+      "h": 203,
+      "px": 176,
+      "py": 203
      }
     ],
     "attack": [
      {
-      "x": 1113,
-      "y": 15,
-      "w": 327,
-      "h": 244,
-      "px": 102,
-      "py": 244
+      "x": 1298,
+      "y": 5,
+      "w": 342,
+      "h": 258,
+      "px": 46,
+      "py": 258
      }
     ],
     "hurt": [
      {
-      "x": 1442,
-      "y": 12,
-      "w": 257,
-      "h": 247,
-      "px": 156,
-      "py": 247
+      "x": 1642,
+      "y": 0,
+      "w": 291,
+      "h": 263,
+      "px": 129,
+      "py": 263
      }
     ]
    },
    "tiles": 1.1,
    "facing": "right",
-   "hue": 25,
-   "hueShare": 0.985,
+   "hue": 27,
+   "hueShare": 0.979,
    "colors": [
-    "#3a2416",
-    "#a95637",
-    "#886549",
-    "#e7c797",
-    "#a88765"
+    "#a6856a",
+    "#d5aa76",
+    "#351a0d",
+    "#896446",
+    "#48352a"
    ],
    "roles": [
     "animal",
@@ -115,10 +115,10 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_enemy_desert_jackal#0",
+    "sheet": "fb_enemy_desert_jackal#1",
     "batch": "fb_enemies"
    }
   }
  ],
- "finishedAt": "2026-12-14T09:52:37.723Z"
+ "finishedAt": "2026-12-14T09:58:42.267Z"
 }

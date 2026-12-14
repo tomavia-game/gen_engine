@@ -1,7 +1,7 @@
 {
  "job": "fb_enemy_posse_deputy",
  "group": "fb_enemies",
- "attempt": 0,
+ "attempt": 1,
  "problems": [],
  "assets": [
   {
@@ -19,13 +19,13 @@
     "shooter",
     "chaser",
     "humanoid",
+    "law",
+    "gun",
     "red",
     "brown",
-    "adult",
-    "man",
-    "frontier"
+    "adult"
    ],
-   "desc": "A desert enemy, an adult man frontier deputy in a brown hat, a tan vest with a tin star and a red neckerchief, aiming a revolver; suits the shooter, chaser archetypes.",
+   "desc": "A desert enemy, an adult man frontier deputy in a brown hat, a tan vest with a tin star and a red neckerchief, holding a revolver low at his side, raising it at full arm's length to attack; suits the shooter, chaser archetypes.",
    "biomes": [
     "desert",
     "ruins",
@@ -34,90 +34,93 @@
     "mountain"
    ],
    "file": "enemy/enm_posse_deputy.webp",
-   "w": 1532,
-   "h": 259,
+   "w": 1084,
+   "h": 260,
    "frames": {
     "idle": [
      {
       "x": 0,
-      "y": 0,
-      "w": 230,
+      "y": 1,
+      "w": 139,
       "h": 259,
-      "px": 71,
+      "px": 62,
       "py": 259
      }
     ],
     "walk": [
      {
-      "x": 232,
-      "y": 7,
-      "w": 249,
-      "h": 252,
-      "px": 76,
-      "py": 252
+      "x": 141,
+      "y": 5,
+      "w": 155,
+      "h": 255,
+      "px": 75,
+      "py": 255
      },
      {
-      "x": 483,
-      "y": 11,
-      "w": 250,
-      "h": 248,
-      "px": 87,
-      "py": 248
+      "x": 298,
+      "y": 6,
+      "w": 149,
+      "h": 254,
+      "px": 75,
+      "py": 254
      }
     ],
     "tell": [
      {
-      "x": 735,
-      "y": 7,
-      "w": 232,
-      "h": 252,
-      "px": 85,
-      "py": 252
+      "x": 449,
+      "y": 0,
+      "w": 188,
+      "h": 260,
+      "px": 77,
+      "py": 260
      }
     ],
     "attack": [
      {
-      "x": 969,
-      "y": 24,
-      "w": 301,
-      "h": 235,
-      "px": 89,
-      "py": 235
+      "x": 639,
+      "y": 6,
+      "w": 240,
+      "h": 254,
+      "px": 86,
+      "py": 254
      }
     ],
     "hurt": [
      {
-      "x": 1272,
-      "y": 2,
-      "w": 260,
+      "x": 881,
+      "y": 3,
+      "w": 203,
       "h": 257,
-      "px": 142,
+      "px": 128,
       "py": 257
      }
     ]
    },
    "tiles": 1.1,
    "facing": "right",
-   "hue": 24,
-   "hueShare": 0.997,
+   "hue": 23,
+   "hueShare": 0.939,
    "colors": [
-    "#472716",
-    "#784527",
-    "#a66738",
-    "#e8a56a",
-    "#eac795"
+    "#37190b",
+    "#67351c",
+    "#b87638",
+    "#96562b",
+    "#f2ab76"
    ],
    "roles": [
     "humanoid",
+    "law",
+    "gun",
+    "western",
     "shooter",
     "chaser"
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_enemy_posse_deputy#0",
+    "sheet": "fb_enemy_posse_deputy#1",
     "batch": "fb_enemies"
    }
   }
  ],
- "finishedAt": "2026-12-14T09:52:55.363Z"
+ "finishedAt": "2026-12-14T09:59:05.157Z"
 }

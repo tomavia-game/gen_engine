@@ -274,7 +274,7 @@ export const RIDES: string[] = [
   "rally_car | Rally Car | compact rally car with wide wheel arches, a roof scoop, a rear wing, mud flaps and a white body with one blue stripe, no lettering | fast_car | modern,racing,fast,rally",
   "hot_rod | Hot Rod | open-engine hot rod with a chopped black body painted with orange flames, big rear wheels and chrome exhaust pipes | fast_car | modern,racing,fast,retro",
   "street_racer | Street Racer | low tuned street racing coupe with a wide body kit, a tall rear wing, a bonnet vent and bright lime green paint, no lettering | fast_car | modern,racing,fast,tuned",
-  "supercar | Supercar | wedge-shaped mid-engine supercar with sharp air intakes, a low glass canopy and bright yellow paint | fast_car | modern,racing,fast,exotic",
+  "supercar | Supercar | low wedge-shaped sports car of an invented make with plain round headlights, a plain strip tail light, a smooth flat rear deck, one oval side intake and bright yellow paint | fast_car | modern,racing,fast,exotic",
   "highway_patrol_car | Highway Patrol Car | low fast police pursuit coupe painted black and white with a slim red and blue light bar on the roof and a push bumper, no lettering | fast_car | modern,police,law,siren,pursuit",
   "security_hover_cruiser | Security Hover Cruiser | armoured hover patrol car with no wheels, a dark navy and white body, a red and blue light bar and glowing cyan lift pads underneath, no lettering | hover | scifi,future,police,law,siren",
   "harbour_ferry | Harbour Ferry | small flat car ferry boat with a white wheelhouse at one side, a red hull, a ramp at the bow and a single funnel | boat | modern,harbor,water,ferry",

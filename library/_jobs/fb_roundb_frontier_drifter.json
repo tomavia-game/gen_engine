@@ -1,7 +1,7 @@
 {
  "job": "fb_roundb_frontier_drifter",
  "group": "fb_roundb_cast",
- "attempt": 0,
+ "attempt": 1,
  "problems": [],
  "assets": [
   {
@@ -19,13 +19,13 @@
     "gunslinger",
     "humanoid",
     "ranged",
-    "brown",
+    "green",
+    "grey",
+    "dark",
     "lean",
-    "man",
-    "old",
-    "west"
+    "man"
    ],
-   "desc": "Playable hero: a lean adult man drifter of the old west in a dusty brown hat, a faded poncho and worn boots, a revolver held low.",
+   "desc": "Playable hero: a lean adult man drifter of the old west in a dusty grey flat-brimmed hat, a long dark green duster coat and worn boots, a revolver held low.",
    "biomes": [
     "downtown",
     "suburbs",
@@ -35,78 +35,78 @@
     "farm"
    ],
    "file": "character/chr_fb_frontier_drifter.webp",
-   "w": 1240,
+   "w": 1242,
    "h": 320,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 128,
+      "w": 115,
       "h": 320,
-      "px": 66,
+      "px": 55,
       "py": 320
      }
     ],
     "walk": [
      {
-      "x": 130,
-      "y": 1,
-      "w": 188,
-      "h": 319,
-      "px": 98,
-      "py": 319
+      "x": 117,
+      "y": 11,
+      "w": 196,
+      "h": 309,
+      "px": 101,
+      "py": 309
      },
      {
-      "x": 320,
-      "y": 5,
-      "w": 197,
-      "h": 315,
-      "px": 104,
-      "py": 315
+      "x": 315,
+      "y": 8,
+      "w": 190,
+      "h": 312,
+      "px": 98,
+      "py": 312
      }
     ],
     "jump": [
      {
-      "x": 519,
-      "y": 78,
-      "w": 201,
-      "h": 242,
-      "px": 107,
-      "py": 242
+      "x": 507,
+      "y": 80,
+      "w": 206,
+      "h": 240,
+      "px": 91,
+      "py": 240
      }
     ],
     "attack": [
      {
-      "x": 722,
-      "y": 24,
-      "w": 296,
-      "h": 296,
-      "px": 116,
-      "py": 296
+      "x": 715,
+      "y": 34,
+      "w": 323,
+      "h": 286,
+      "px": 121,
+      "py": 286
      }
     ],
     "hurt": [
      {
-      "x": 1020,
-      "y": 15,
-      "w": 220,
-      "h": 305,
-      "px": 138,
-      "py": 305
+      "x": 1040,
+      "y": 24,
+      "w": 202,
+      "h": 296,
+      "px": 109,
+      "py": 296
      }
     ]
    },
    "tiles": 1.6,
    "facing": "right",
-   "hue": 24,
-   "hueShare": 0.993,
+   "hue": 35,
+   "hueShare": 0.86,
    "colors": [
-    "#694836",
-    "#482817",
-    "#986846",
-    "#b78658",
-    "#e9ac74"
+    "#665939",
+    "#473926",
+    "#26190c",
+    "#877657",
+    "#d59968"
    ],
    "roles": [
     "hero",
@@ -117,10 +117,10 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_roundb_frontier_drifter#0",
+    "sheet": "fb_roundb_frontier_drifter#1",
     "batch": "fb_roundb_cast"
    }
   }
  ],
- "finishedAt": "2026-12-14T09:54:04.015Z"
+ "finishedAt": "2026-12-14T10:00:11.923Z"
 }
