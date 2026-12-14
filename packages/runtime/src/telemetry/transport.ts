@@ -2,7 +2,9 @@
  * Sends telemetry batches, fire and forget.
  *
  * While the page is hiding or closing, `navigator.sendBeacon` (the browser delivers it after
- * unload); otherwise `fetch` with `keepalive`. No cookies (`credentials: "omit"`), no retry
+ * unload); otherwise `fetch` with `keepalive` and `credentials: "omit"`. A beacon is a
+ * same-origin request and the browser attaches the site's cookies to it like to any other; the
+ * site sets none for players, and the server never reads a cookie on this route. No retry
  * queue: a lost batch is acceptable, a retry storm is not. The endpoint is same-origin
  * (`/api/telemetry` through the site's rewrite), so neither needs a CORS preflight.
  *

@@ -1,0 +1,4078 @@
+{
+ "prompt": "A detective mystery with no fighting at all. I am an inspector snowed in at a seaside hotel where the owner's pearl necklace has vanished. Walk the hotel from above, question six guests, search their rooms for clues, catch people in lies by showing them what I found, and at the end accuse one of them in the dining room. The ending depends on whether I accuse the right guest.",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-14T09:12:11.985Z",
+ "intake": {
+  "ok": true,
+  "summary": "A snowbound detective explores a seaside hotel from above, questions six guests, searches rooms for clues, exposes lies with evidence, and accuses the culprit at the end, with the ending depending on",
+  "questions": [
+   {
+    "id": "view",
+    "text": "How should we look at the world?",
+    "options": [
+     {
+      "id": "side",
+      "label": "From the side",
+      "hint": "Run and jump across platforms, like a storybook seen edge-on."
+     },
+     {
+      "id": "top",
+      "label": "From above",
+      "hint": "Roam in every direction through towns, fields and dungeons."
+     }
+    ],
+    "default": "top",
+    "kind": "one",
+    "group": "World",
+    "help": "Side view means jumping across stages; top view means roaming in every direction.",
+    "advanced": true
+   },
+   {
+    "id": "genre",
+    "text": "What kind of game should it be?",
+    "options": [
+     {
+      "id": "story_adventure",
+      "label": "A story with choices",
+      "hint": "Meet characters, help them, and make a choice the ending remembers."
+     },
+     {
+      "id": "action_platformer",
+      "label": "Run, jump and fight",
+      "hint": "Bright stages, satisfying jumps and a boss at the top."
+     },
+     {
+      "id": "precision_platformer",
+      "label": "Tricky jumping challenge",
+      "hint": "Tight, tough jumps with instant retries and a summit to reach."
+     },
+     {
+      "id": "metroidvania_lite",
+      "label": "Explore a connected world",
+      "hint": "Find new powers that open paths you saw earlier."
+     },
+     {
+      "id": "run_and_gun",
+      "label": "Blast your way forward",
+      "hint": "Non-stop shooting through stages that end in huge bosses."
+     },
+     {
+      "id": "top_down_adventure",
+      "label": "Classic adventure",
+      "hint": "A village, the wilds beyond and a dungeon with a monster at the bottom."
+     }
+    ],
+    "default": "story_adventure",
+    "kind": "one",
+    "group": "World",
+    "help": "Decides the kind of game: how it is laid out, the enemies and the bosses.",
+    "advanced": true
+   },
+   {
+    "id": "structure",
+    "text": "How should the world be laid out?",
+    "options": [
+     {
+      "id": "stages",
+      "label": "A journey of stages",
+      "hint": "One place after another, each with its own look and challenge."
+     },
+     {
+      "id": "connected",
+      "label": "One connected world",
+      "hint": "Places link together and new powers open old paths."
+     },
+     {
+      "id": "town_and_dungeons",
+      "label": "A town and dungeons",
+      "hint": "A home base with people to meet, and dangerous places nearby."
+     },
+     {
+      "id": "runs",
+      "label": "Short runs",
+      "hint": "A fresh run every time through chains of rooms."
+     },
+     {
+      "id": "arena",
+      "label": "One big arena",
+      "hint": "Hold out in one place as things get wilder."
+     },
+     {
+      "id": "bosses",
+      "label": "Just the bosses",
+      "hint": "Skip the walking: fight one big boss after another."
+     },
+     {
+      "id": "open_world",
+      "label": "A big open world",
+      "hint": "One seamless world to roam, with missions to take and a final goal."
+     }
+    ],
+    "default": "connected",
+    "kind": "one",
+    "group": "World",
+    "help": "Decides how the places connect and how many there are.",
+    "advanced": true
+   },
+   {
+    "id": "camera",
+    "text": "How should the camera follow you?",
+    "options": [
+     {
+      "id": "overhead",
+      "label": "From above",
+      "hint": "A raised view of you and the streets around: the widest view, easiest for driving and building."
+     },
+     {
+      "id": "chase",
+      "label": "Behind your shoulder",
+      "hint": "Third person, just behind you; turn the view with the mouse or right stick."
+     },
+     {
+      "id": "first",
+      "label": "Through your eyes",
+      "hint": "First person: look around with the mouse or right stick and aim where you look."
+     }
+    ],
+    "default": "chase",
+    "kind": "one",
+    "group": "World",
+    "help": "The camera the game starts in. Only used if you pick an open world.",
+    "advanced": true
+   },
+   {
+    "id": "size",
+    "text": "How big should the world be?",
+    "options": [
+     {
+      "id": "S",
+      "label": "Compact",
+      "hint": "A few close districts, quick to cross on foot."
+     },
+     {
+      "id": "M",
+      "label": "Roomy",
+      "hint": "Districts worth a ride between them."
+     },
+     {
+      "id": "L",
+      "label": "Sprawling",
+      "hint": "A big map with long rides and more to find off the road."
+     }
+    ],
+    "default": "M",
+    "kind": "one",
+    "group": "World",
+    "help": "How big the world is and how far apart its districts are. Only used if you pick an open world.",
+    "advanced": true
+   },
+   {
+    "id": "progression",
+    "text": "How should your hero grow stronger?",
+    "options": [
+     {
+      "id": "abilities",
+      "label": "New moves",
+      "hint": "Find boots, wings or tools that let you go new places."
+     },
+     {
+      "id": "gear",
+      "label": "Gear and a shop",
+      "hint": "Earn coins, buy better gear and supplies."
+     },
+     {
+      "id": "level_ups",
+      "label": "Level-up choices",
+      "hint": "Pick one of three power-ups whenever you level up."
+     },
+     {
+      "id": "collection",
+      "label": "Collect them all",
+      "hint": "Find hidden treasures that open the way forward."
+     },
+     {
+      "id": "story",
+      "label": "Through the story",
+      "hint": "You grow by helping people and making choices."
+     }
+    ],
+    "default": "story",
+    "kind": "one",
+    "group": "Play",
+    "help": "Decides what you earn as you go: new moves, gear, level-up choices or collectibles.",
+    "advanced": true
+   },
+   {
+    "id": "length",
+    "text": "How long should one playthrough be?",
+    "options": [
+     {
+      "id": "quick",
+      "label": "A quick game",
+      "hint": "About five to eight minutes: a coffee-break adventure."
+     },
+     {
+      "id": "standard",
+      "label": "An evening snack",
+      "hint": "About ten to fifteen minutes with a proper ending."
+     },
+     {
+      "id": "long",
+      "label": "Something to sink into",
+      "hint": "Twenty to thirty minutes with more places and secrets."
+     }
+    ],
+    "default": "standard",
+    "kind": "one",
+    "group": "Play",
+    "help": "Sets the play time, and with it the number of places and quests.",
+    "advanced": true
+   },
+   {
+    "id": "narrative",
+    "text": "How much story do you want?",
+    "options": [
+     {
+      "id": "light",
+      "label": "Just the action",
+      "hint": "A line or two to set the scene, then straight to playing."
+     },
+     {
+      "id": "some",
+      "label": "A little story",
+      "hint": "A few characters, a goal worth caring about and a satisfying ending."
+     },
+     {
+      "id": "rich",
+      "label": "Story first",
+      "hint": "Memorable characters, side quests and a choice that changes the ending."
+     }
+    ],
+    "default": "rich",
+    "kind": "one",
+    "group": "Story",
+    "help": "Decides how many characters, conversations and side quests there are.",
+    "advanced": true
+   },
+   {
+    "id": "tone",
+    "text": "What should it feel like?",
+    "options": [
+     {
+      "id": "heroic",
+      "label": "Bright and heroic",
+      "hint": "Sunny skies, brave music and a big adventure."
+     },
+     {
+      "id": "cozy",
+      "label": "Warm and cosy",
+      "hint": "Soft colours, gentle music and friendly faces."
+     },
+     {
+      "id": "playful",
+      "label": "Silly and playful",
+      "hint": "Bouncy music, bold colours and things that make you smile."
+     },
+     {
+      "id": "mysterious",
+      "label": "Mysterious",
+      "hint": "Fog, ruins and quiet places that hide secrets."
+     },
+     {
+      "id": "spooky",
+      "label": "Spooky",
+      "hint": "Lanterns in the dark, creaking crypts and things that go bump."
+     },
+     {
+      "id": "intense",
+      "label": "Tense and intense",
+      "hint": "Danger everywhere, pounding music and fights that test you."
+     },
+     {
+      "id": "bittersweet",
+      "label": "Bittersweet",
+      "hint": "A quiet, wistful journey with a hopeful ending."
+     },
+     {
+      "id": "retro_scifi",
+      "label": "Neon sci-fi",
+      "hint": "Glowing cities, space stations and synth music."
+     }
+    ],
+    "default": "mysterious",
+    "kind": "one",
+    "group": "Story",
+    "help": "Sets the look, the music and the mood of the writing.",
+    "advanced": true
+   },
+   {
+    "id": "notes",
+    "text": "Anything else we should know?",
+    "options": [],
+    "default": "",
+    "kind": "text",
+    "max": 600,
+    "group": "Story",
+    "help": "A character, a place, a rule, a twist: we follow it where it fits the game."
+   },
+   {
+    "id": "features",
+    "text": "Which extra systems should the world have?",
+    "options": [
+     {
+      "id": "interiors",
+      "label": "Buildings to search",
+      "hint": "Ordinary buildings can be entered and searched for loot."
+     },
+     {
+      "id": "rooftops",
+      "label": "Rooftops to climb",
+      "hint": "Climb ladders and pipes to the rooftops, jump between roofs and ride zip lines."
+     },
+     {
+      "id": "secrets",
+      "label": "Hidden stashes",
+      "hint": "Hidden stashes and collectibles reward exploring off the roads."
+     },
+     {
+      "id": "bystanders",
+      "label": "People who talk back",
+      "hint": "People in the street can be spoken to and react to what the player does."
+     },
+     {
+      "id": "street_events",
+      "label": "Things that happen without a mission",
+      "hint": "Things happen without a mission: muggings, ambushes, people asking for help, supply crates, travelling traders."
+     },
+     {
+      "id": "companions",
+      "label": "Allies who follow you",
+      "hint": "Allies who follow the player and fight beside them."
+     },
+     {
+      "id": "stealth",
+      "label": "Sneaking",
+      "hint": "Sneak past guards, tail targets and stay out of sight."
+     },
+     {
+      "id": "side_jobs",
+      "label": "Side jobs for cash",
+      "hint": "Repeatable paid work: fares, deliveries, bounties."
+     },
+     {
+      "id": "property",
+      "label": "Property to buy",
+      "hint": "Buy places that become safehouses and pay income."
+     },
+     {
+      "id": "hunger",
+      "label": "Hunger and cooking",
+      "hint": "Hunger and food: hunt, cook and eat to stay strong."
+     },
+     {
+      "id": "farming",
+      "label": "Farming",
+      "hint": "Plant seeds and harvest crops."
+     },
+     {
+      "id": "animals",
+      "label": "Animals to hunt and tame",
+      "hint": "Wild animals to hunt and tame, pets and steeds."
+     },
+     {
+      "id": "fishing",
+      "label": "Fishing",
+      "hint": "Catch fish with a rod."
+     }
+    ],
+    "default": "interiors,secrets,bystanders,companions,animals",
+    "kind": "many",
+    "max": 13,
+    "group": "Systems",
+    "help": "Optional systems for the open world. Anything left unticked is left out. Only used if you pick an open world.",
+    "advanced": true
+   }
+  ],
+  "cost": {
+   "usd": 0.0013,
+   "tokensIn": 9182,
+   "tokensOut": 402,
+   "images": 0
+  },
+  "mature": [
+   "police"
+  ]
+ },
+ "axes": {
+  "genre": "story_adventure",
+  "view": "top",
+  "combat": "none",
+  "choice": {
+   "view": "top",
+   "genre": "story_adventure",
+   "combat": "none",
+   "structure": "connected",
+   "progression": "story",
+   "narrative": "rich",
+   "tone": "mysterious",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": true,
+ "headline": {
+  "title": "The Pearl Snowfall",
+  "view": "top",
+  "regions": 2,
+  "enemies": 4,
+  "bosses": 0,
+  "npcs": 2,
+  "quests": 1,
+  "dialogueNodes": 8,
+  "rules": 0,
+  "checklist": "4/8"
+ },
+ "answers": {
+  "combat": "none",
+  "difficulty": "relaxed"
+ },
+ "timings": {
+  "brief": 40.9,
+  "encounters": 2.3,
+  "brief_extras": 4.8,
+  "skeleton_fighters": 5.4,
+  "skeleton_regions": 12.5,
+  "skeleton_people": 13.6,
+  "skeleton_logic": 13.8,
+  "skeleton": 13.8,
+  "asset_match": 3.6,
+  "tables": 5.1,
+  "rules": 5.3,
+  "narrative": 15.3,
+  "comprehension": 6.7,
+  "text_repair": 3.8,
+  "verify_static": 0.6,
+  "repair_skeleton": 40.9,
+  "repair_narrative": 15.4,
+  "verify_full": 9.5
+ },
+ "pipelineSeconds": 122.7,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 2,
+  "degraded": [
+   "2 key gates no longer consume their key",
+   "gate on frost_lobby -> guest_wing removed"
+  ],
+  "compileRepairs": [
+   "text template: dialogues[0].nodes[0].text: quest-giver names the step's target and place"
+  ],
+  "ladder": {
+   "path": "last_resort",
+   "fullRuns": 11,
+   "seeds": [
+    88343,
+    88343,
+    88343,
+    88343
+   ],
+   "fixes": [
+    "counts: no change",
+    "trim: side quests cut: lantern_errand; 2 optional beats cut; storm_lantern: a second chest with it removed from snowy_terrace; wet_glove: a second chest with it removed from snowy_terrace; torn_train_ticket: a second chest with it removed from guest_wing; pearl_clasp: a second chest with it removed from ice_cellar",
+    "open: 5 gates opened; 1 lock and puzzle beats cut",
+    "layouts: region snowy_terrace: top_overworld -> top_dungeon",
+    "bare:frost_lobby,guest_wing,snowy_terrace,ice_cellar,dining_room: region snowy_terrace: 1 beats cut; region ice_cellar: 1 beats cut",
+    "promise: spine breaks \"Question at least six guests plus the hotel owner.\"",
+    "promise: spine breaks \"Catch lies by delivering a clue to the guest it disproves.\"",
+    "promise: spine breaks \"The Dining Room accusation is a choice whose answer changes the ending.\"",
+    "promise: spine breaks \"Earn the Storm Lantern to search the dark Ice Cellar.\"",
+    "promise: spine breaks \"The hotel has five connected areas to search.\"",
+    "spine: spine only: frost_lobby -> dining_room; regions cut: guest_wing, snowy_terrace, ice_cellar; main quest talk -> reach; storm_lantern (light), which the prompt asked for, kept: now in a chest in frost_lobby"
+   ],
+   "codes": [
+    "balance.failed",
+    "checklist.fail",
+    "dialogue.unreachable_node",
+    "enemy.unused",
+    "flag.unused",
+    "item.key_unused",
+    "item.unobtainable",
+    "playtest.lost",
+    "progress.teach_order",
+    "quest.stage_unreachable",
+    "ref.npc_elsewhere",
+    "region.layout_beats",
+    "rule.never_fires",
+    "text.promise_unkept",
+    "text.quest_giver_vague",
+    "win.bypass",
+    "win.unreachable"
+   ],
+   "runs": [
+    "first: 3.2s, playtests won/won, fail: win.unreachable The win condition (quest find_the_thief) can never be met: stage 2 of find_the_thief (talk madame_calloway) is never completed ← its target  | quest.stage_unreachable Stage 2 of quest find_the_thief can never be completed: stage 2 of find_the_thief (talk madame_calloway) is never completed ← its target is ",
+    "counts: 1.6s, playtests won/won, fail: win.unreachable The win condition (quest find_the_thief) can never be met: stage 2 of find_the_thief (talk madame_calloway) is never completed ← its target  | quest.stage_unreachable Stage 2 of quest find_the_thief can never be completed: stage 2 of find_the_thief (talk madame_calloway) is never completed ← its target is ",
+    "trim: 1.6s, playtests won/won, fail: win.unreachable The win condition (quest find_the_thief) can never be met: stage 2 of find_the_thief (talk madame_calloway) is never completed ← its target  | quest.stage_unreachable Stage 2 of quest find_the_thief can never be completed: stage 2 of find_the_thief (talk madame_calloway) is never completed ← its target is ",
+    "trim, seed 88343: 1s, playtests lost/lost, fail: win.unreachable The win condition (quest find_the_thief) can never be met: stage 2 of find_the_thief (talk madame_calloway) is never completed ← its target  | quest.stage_unreachable Stage 2 of quest find_the_thief can never be completed: stage 2 of find_the_thief (talk madame_calloway) is never completed ← its target is  | balance.failed After auto-balance: The mid-skill bot lost (seed 88343) at : .",
+    "open: 0.4s, playtests won, fail: win.unreachable The win condition (quest find_the_thief) can never be met: stage 2 of find_the_thief (talk madame_calloway) is never completed ← its target  | quest.stage_unreachable Stage 2 of quest find_the_thief can never be completed: stage 2 of find_the_thief (talk madame_calloway) is never completed ← its target is ",
+    "open, seed 88343: 0.5s, playtests lost/lost, fail: win.unreachable The win condition (quest find_the_thief) can never be met: stage 2 of find_the_thief (talk madame_calloway) is never completed ← its target  | quest.stage_unreachable Stage 2 of quest find_the_thief can never be completed: stage 2 of find_the_thief (talk madame_calloway) is never completed ← its target is  | balance.failed After auto-balance: The mid-skill bot lost (seed 88343) at : .",
+    "layouts: 0.2s, playtests won, fail: win.unreachable The win condition (quest find_the_thief) can never be met: stage 2 of find_the_thief (talk madame_calloway) is never completed ← its target  | quest.stage_unreachable Stage 2 of quest find_the_thief can never be completed: stage 2 of find_the_thief (talk madame_calloway) is never completed ← its target is ",
+    "layouts, seed 88343: 0.4s, playtests lost/lost, fail: win.unreachable The win condition (quest find_the_thief) can never be met: stage 2 of find_the_thief (talk madame_calloway) is never completed ← its target  | quest.stage_unreachable Stage 2 of quest find_the_thief can never be completed: stage 2 of find_the_thief (talk madame_calloway) is never completed ← its target is  | balance.failed After auto-balance: The mid-skill bot lost (seed 88343) at : .",
+    "bare: 0.2s, playtests won, fail: win.unreachable The win condition (quest find_the_thief) can never be met: stage 2 of find_the_thief (talk madame_calloway) is never completed ← its target  | quest.stage_unreachable Stage 2 of quest find_the_thief can never be completed: stage 2 of find_the_thief (talk madame_calloway) is never completed ← its target is ",
+    "bare, seed 88343: 0.3s, playtests lost/lost, fail: win.unreachable The win condition (quest find_the_thief) can never be met: stage 2 of find_the_thief (talk madame_calloway) is never completed ← its target  | quest.stage_unreachable Stage 2 of quest find_the_thief can never be completed: stage 2 of find_the_thief (talk madame_calloway) is never completed ← its target is  | balance.failed After auto-balance: The mid-skill bot lost (seed 88343) at : .",
+    "spine: 0.1s, playtests won, pass"
+   ],
+   "steps": [
+    "trim",
+    "open",
+    "layouts",
+    "bare",
+    "spine"
+   ],
+   "cut": [
+    "side quests cut: lantern_errand",
+    "2 optional beats cut",
+    "storm_lantern: a second chest with it removed from snowy_terrace",
+    "wet_glove: a second chest with it removed from snowy_terrace",
+    "torn_train_ticket: a second chest with it removed from guest_wing",
+    "pearl_clasp: a second chest with it removed from ice_cellar",
+    "5 gates opened",
+    "1 lock and puzzle beats cut",
+    "region snowy_terrace: top_overworld -> top_dungeon",
+    "region snowy_terrace: 1 beats cut",
+    "region ice_cellar: 1 beats cut",
+    "spine only: frost_lobby -> dining_room; regions cut: guest_wing, snowy_terrace, ice_cellar; main quest talk -> reach",
+    "storm_lantern (light), which the prompt asked for, kept: now in a chest in frost_lobby"
+   ],
+   "authoredRegions": 5
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 1,
+  "errors": [
+   "checklist.fail brief.checklist[1]: Brief requirement \"Question at least six guests plus the hotel owner.\" is not met: 2 NPCs (need 7).",
+   "checklist.fail brief.checklist[3]: Brief requirement \"Catch lies by delivering a clue to the guest it disproves.\" is not met: 0 deliver objectives (need 1).",
+   "checklist.fail brief.checklist[4]: Brief requirement \"The Dining Room accusation is a choice whose answer changes the ending.\" is not met: 0 dialogue node with a choices (need 1).",
+   "checklist.fail brief.checklist[6]: Brief requirement \"The hotel has five connected areas to search.\" is not met: 2 regions (need 5)."
+  ],
+  "warns": [
+   "ref.npc_elsewhere regions[1].beats[2].ref",
+   "enemy.unused enemies[0]",
+   "enemy.unused enemies[1]",
+   "enemy.unused enemies[2]",
+   "enemy.unused enemies[3]",
+   "dialogue.unreachable_node dialogues[0].nodes[3]",
+   "dialogue.unreachable_node dialogues[0].nodes[4]",
+   "dialogue.unreachable_node dialogues[1].nodes[2]",
+   "flag.unused objects[2].flag",
+   "item.unobtainable items[2]",
+   "item.unobtainable items[3]",
+   "item.unobtainable items[4]",
+   "item.unobtainable items[5]",
+   "item.key_unused items[0]",
+   "text.promise_unkept dialogues[0].nodes[0].text",
+   "text.promise_unkept dialogues[1].nodes[2].text",
+   "degraded (fixed) ",
+   "degraded (fixed) "
+  ],
+  "checklist": [
+   {
+    "id": "c_uses_weapon_kind_none",
+    "pass": true,
+    "note": "nothing in the game is a fight"
+   },
+   {
+    "id": "c_min_npcs_7",
+    "pass": false,
+    "note": "2 NPCs (need 7)"
+   },
+   {
+    "id": "c_has_item_kind_quest",
+    "pass": true,
+    "note": "4 quest items (need 1)"
+   },
+   {
+    "id": "c_has_objective_deliver",
+    "pass": false,
+    "note": "0 deliver objectives (need 1)"
+   },
+   {
+    "id": "c_has_choice_4",
+    "pass": false,
+    "note": "0 dialogue node with a choices (need 1)"
+   },
+   {
+    "id": "c_has_ability_light",
+    "pass": true,
+    "note": "light is available"
+   },
+   {
+    "id": "c_min_regions_5",
+    "pass": false,
+    "note": "2 regions (need 5)"
+   },
+   {
+    "id": "inject",
+    "pass": true,
+    "note": "2/2 injection checks passed"
+   }
+  ]
+ },
+ "notes": [
+  "mission comprehension first: not run",
+  "comprehension: first FAIL (goal ok, first step ok, place no); after_repair pass (goal ok, first step ok, place ok)",
+  "text checks: 1 problems before, 9 lines rewritten by the model, 0 left after rewrite and templates",
+  "simplified to make it playable: side quests cut: lantern_errand; 2 optional beats cut; storm_lantern: a second chest with it removed from snowy_terrace; wet_glove: a second chest with it removed from snowy_terrace; torn_train_ticket: a second chest with it removed from guest_wing; pearl_clasp: a second chest with it removed from ice_cellar; 5 gates opened; 1 lock and puzzle beats cut; region snowy_terrace: top_overworld -> top_dungeon; region snowy_terrace: 1 beats cut; region ice_cellar: 1 beats cut; spine only: frost_lobby -> dining_room; regions cut: guest_wing, snowy_terrace, ice_cellar; main quest talk -> reach; storm_lantern (light), which the prompt asked for, kept: now in a chest in frost_lobby",
+  "text: 20 names of removed things (Guest Wing, Room Seven, Linen Closet, Snowy Terrace, Frozen Pier, Old Boathouse); 12 lines naming them rewritten",
+  "text: 5 things the player cannot get any more (Wet Glove, Torn Train Ticket, Pearl Clasp, Medicine Bottle, Coin) are no longer promised",
+  "changed: You asked for \"Question at least six guests plus the hotel owner\"; the game has two people to meet, because the playtest could not finish the game with it.",
+  "changed: You asked for \"Catch lies by delivering a clue to the guest it disproves\"; no quest asks you to deliver something, because the playtest could not finish the game with it.",
+  "changed: You asked for \"The Dining Room accusation is a choice whose answer changes the ending\"; no conversation in the game offers a choice.",
+  "changed: You asked for \"The hotel has five connected areas to search\"; the game has two places: Frost Lobby and Dining Room, because the playtest could not finish the game with it.",
+  "changed: Places were cut to make the game playable: Guest Wing, Snowy Terrace and Ice Cellar.",
+  "changed: A quest was cut to make the game playable: \"Find the Storm Lantern\".",
+  "visual check skipped: no screenshots"
+ ],
+ "text": {
+  "issuesBefore": [
+   "text.no_verb quests[0].title"
+  ],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": false,
+    "goal": true,
+    "step": true,
+    "place": false,
+    "answer": {
+     "goal": "Reach the Long Table in the Dining Room and accuse the pearl thief.",
+     "firstStep": "Talk to Madame Calloway",
+     "where": "Frost Lobby",
+     "confusing": "The screens disagree on where to find Madame Calloway and the Brass Room Key: the opening lines say to talk to her at the Front Desk, while the quest log and her dialogue say Frost Lobby. Also, the Dining Room is the goal, but Madame says it only opens after three caught lies, and the screens don't explain how to catch them."
+    }
+   },
+   {
+    "label": "after_repair",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Catch 3 lies to open the Dining Room, then reach the Long Table there and accuse the pearl thief.",
+     "firstStep": "Talk to Madame Calloway.",
+     "where": "Front Desk",
+     "confusing": "The screens say to find the Brass Room Key both in Frost Lobby and at the Front Desk, and they never explain how to get the clues that prove a guest's lie."
+    }
+   }
+  ],
+  "rewritten": 9,
+  "fallback": false
+ },
+ "cost": {
+  "usd": 1.0819,
+  "tokensIn": 312304,
+  "tokensOut": 29371,
+  "images": 0,
+  "notes": [
+   "comprehension: pass (first look fail)",
+   "verification: passed after last resort repair (11 full runs, seeds 88343/88343/88343/88343, ladder trim > open > layouts > bare > spine)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "The Pearl Snowfall",
+   "tagline": "Question six snowbound hotel guests, catch their lies, and accuse the pearl thief.",
+   "synopsis": "You are Inspector Vale, stuck in a seaside hotel by a blizzard on your night off. Search rooms and the grounds for clues, then show each clue to the guest it disproves to catch their lies. Each caught lie opens a new place, until you reach the Long Table and name who took the pearls.",
+   "seed": 1234,
+   "view": "top",
+   "render": "2d",
+   "tone": "Cold, quiet and suspenseful, with wintry sea wind and a sly, gentle wit.",
+   "minutes": 15,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Search rooms and the grounds for clues, then show a clue to the guest it disproves. Each caught lie unlocks a new place or secret.",
+   "fantasy": "You are the sharp, calm inspector who sees through every lie in a snowed-in seaside hotel.",
+   "twist": "You never fight; you win arguments by delivering the right clue to the right guest, and the ending depends on your accusation.",
+   "checklist": [
+    {
+     "id": "c_uses_weapon_kind_none",
+     "text": "No fighting: the player has no weapon and wins by accusation, never by combat.",
+     "check": "uses_weapon_kind",
+     "ref": "none",
+     "n": 0
+    },
+    {
+     "id": "c_min_npcs_7",
+     "text": "Question at least six guests plus the hotel owner.",
+     "check": "min_npcs",
+     "ref": "",
+     "n": 7
+    },
+    {
+     "id": "c_has_item_kind_quest",
+     "text": "Clues are quest items you search for and show to guests.",
+     "check": "has_item_kind",
+     "ref": "quest",
+     "n": 0
+    },
+    {
+     "id": "c_has_objective_deliver",
+     "text": "Catch lies by delivering a clue to the guest it disproves.",
+     "check": "has_objective",
+     "ref": "deliver",
+     "n": 1
+    },
+    {
+     "id": "c_has_choice_4",
+     "text": "The Dining Room accusation is a choice whose answer changes the ending.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_light",
+     "text": "Earn the Storm Lantern to search the dark Ice Cellar.",
+     "check": "has_ability",
+     "ref": "light",
+     "n": 0
+    },
+    {
+     "id": "c_min_regions_5",
+     "text": "The hotel has five connected areas to search.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 5
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "spooky",
+   "sfxKit": "eerie",
+   "health": "hearts",
+   "music": {
+    "title": "mysterious",
+    "explore": "mysterious",
+    "combat": "tense",
+    "boss": "tense"
+   }
+  },
+  "player": {
+   "name": "Inspector Vale",
+   "look": {
+    "tags": "Tall woman, long grey wool coat, red scarf, dark bob hair, notebook in hand, snow on shoulders",
+    "asset": "chr_m_detective"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "dash",
+    "sprint"
+   ],
+   "primary": "no_weapon",
+   "secondary": "",
+   "special": "",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "no_weapon",
+    "name": "No Weapon",
+    "kind": "none",
+    "look": {
+     "tags": "empty hands, notebook held close"
+    },
+    "damage": 1,
+    "speed": 3,
+    "range": 1,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   }
+  ],
+  "enemies": [
+   {
+    "id": "night_porter",
+    "name": "Night Porter",
+    "archetype": "guard",
+    "look": {
+     "tags": "Stern tall man, navy porter uniform, brass buttons, peaked cap, holds a glowing oil lamp",
+     "asset": "enm_castle_guard"
+    },
+    "toughness": 3,
+    "speed": 3,
+    "power": 1,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "coin",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "snow_gull",
+    "name": "Snow Gull",
+    "archetype": "flyer",
+    "look": {
+     "tags": "Plump white seagull, grey wings, orange beak, frosty feathers, grumpy eyes",
+     "asset": "enm_harbor_gull"
+    },
+    "toughness": 1,
+    "speed": 3,
+    "power": 1,
+    "aggression": 3,
+    "element": "none",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "hot_cocoa",
+      "chance": 0.2
+     },
+     {
+      "item": "coin",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "ice_crab",
+    "name": "Ice Crab",
+    "archetype": "walker",
+    "look": {
+     "tags": "Pale blue crab, frosted shell, big pale claws, glittering ice crystals on its back",
+     "asset": "enm_barnacle_crab",
+     "hue": -10
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 1,
+    "aggression": 2,
+    "element": "ice",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "hot_cocoa",
+      "chance": 0.25
+     },
+     {
+      "item": "coin",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "cellar_rats",
+    "name": "Cellar Rats",
+    "archetype": "swarm",
+    "look": {
+     "tags": "Small flock of grey rats, pink tails, tiny red eyes, dusty fur",
+     "asset": "enm_dungeon_rat"
+    },
+    "toughness": 1,
+    "speed": 4,
+    "power": 1,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [],
+    "behavior": ""
+   }
+  ],
+  "bosses": [],
+  "npcs": [
+   {
+    "id": "madame_calloway",
+    "name": "Madame Calloway",
+    "role": "quest giver",
+    "look": {
+     "tags": "Elderly hotel owner, tall silver updo, plum velvet gown, black gloves, cane with brass tip",
+     "asset": "npc_queen"
+    },
+    "bible": {
+     "personality": "Proud and brisk. Hides money worries behind a stiff smile.",
+     "voice": "Formal, clipped sentences. Calls the player 'Inspector'. Never admits she is worried.",
+     "wants": "Get her pearl necklace back before the guests leave and the hotel closes."
+    },
+    "dialogue": "madame_calloway_talk",
+    "shop": [],
+    "region": "frost_lobby",
+    "at": "front_desk"
+   },
+   {
+    "id": "agatha_pell",
+    "name": "Agatha Pell",
+    "role": "suspect",
+    "look": {
+     "tags": "Elderly widow, lavender shawl, round glasses, knitting bag, white curled hair",
+     "asset": "chr_fb_market_woman"
+    },
+    "bible": {
+     "personality": "Sharp-eyed and gossipy. Warms up to kind people and trades hints for kindness.",
+     "voice": "Soft, sly asides. Calls the player 'dear'. Ends hints with a small smile.",
+     "wants": "Be treated kindly and have her good manners noticed."
+    },
+    "dialogue": "agatha_pell_talk",
+    "shop": [
+     {
+      "item": "hot_cocoa",
+      "price": 0
+     }
+    ],
+    "region": "frost_lobby",
+    "at": "fireside_lounge"
+   }
+  ],
+  "items": [
+   {
+    "id": "brass_room_key",
+    "name": "Brass Room Key",
+    "kind": "key",
+    "look": {
+     "tags": "Small brass key, round head, red tag",
+     "asset": "itm_gear_key"
+    },
+    "desc": "Find it in Frost Lobby. Flavour: it is cold and heavy in your hand.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "storm_lantern",
+    "name": "Storm Lantern",
+    "kind": "ability",
+    "look": {
+     "tags": "Dented black lantern, warm yellow glow, wire handle",
+     "asset": "itm_lantern_charm"
+    },
+    "desc": "",
+    "ref": "light",
+    "n": 0
+   },
+   {
+    "id": "wet_glove",
+    "name": "Wet Glove",
+    "kind": "quest",
+    "look": {
+     "tags": "Dark brown leather glove, soaked, snow clinging",
+     "asset": "itm_leather"
+    },
+    "desc": "Shows someone went outside after the storm began.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "torn_train_ticket",
+    "name": "Torn Train Ticket",
+    "kind": "quest",
+    "look": {
+     "tags": "Ripped cream paper ticket, blue print, torn edge",
+     "asset": "itm_torn_page"
+    },
+    "desc": "Proves a guest planned to leave tonight.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "pearl_clasp",
+    "name": "Pearl Clasp",
+    "kind": "quest",
+    "look": {
+     "tags": "Tiny broken silver clasp, pearl-shaped catch",
+     "asset": "itm_pearl"
+    },
+    "desc": "A broken clasp from the pearl necklace.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "medicine_bottle",
+    "name": "Medicine Bottle",
+    "kind": "quest",
+    "look": {
+     "tags": "Small brown glass bottle, cork stopper, white label",
+     "asset": "itm_message_bottle"
+    },
+    "desc": "Doctor Rook's empty bottle, rattling with something small. Show it to a guest who denies the cellar.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "lie_caught",
+    "name": "Lie Caught",
+    "kind": "collectible",
+    "look": {
+     "tags": "Small gold magnifying glass icon, shining",
+     "asset": "itm_gold_star"
+    },
+    "desc": "Counts the lies you expose. Collect 3 Lie Caught to open the Dining Room.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "hot_cocoa",
+    "name": "Hot Cocoa",
+    "kind": "heal",
+    "look": {
+     "tags": "Steaming white mug, brown cocoa, whipped cream",
+     "asset": "itm_tea_cup"
+    },
+    "desc": "Restores a heart after a fall on the ice.",
+    "ref": "",
+    "n": 34
+   },
+   {
+    "id": "coin",
+    "name": "Coin",
+    "kind": "currency",
+    "look": {
+     "tags": "small shiny gold coin",
+     "asset": "itm_gold_coin"
+    },
+    "desc": "Spend it at the Front Desk on small goods. Flavour: an old coin with a sea captain on it.",
+    "ref": "",
+    "n": 1
+   }
+  ],
+  "upgrades": [],
+  "objects": [
+   {
+    "id": "brass_key_pickup",
+    "type": "pickup",
+    "name": "Brass Room Key",
+    "look": {
+     "tags": "small brass key on a red ribbon, resting on a wooden desk",
+     "asset": "obj_pickup_wood"
+    },
+    "region": "frost_lobby",
+    "at": "front_desk",
+    "item": "brass_room_key",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "lobby_sign",
+    "type": "sign",
+    "name": "Lobby Sign",
+    "look": {
+     "tags": "wooden signpost with painted white arrow, frosted edges",
+     "asset": "obj_sign_wood"
+    },
+    "region": "frost_lobby",
+    "at": "fireside_lounge",
+    "item": "",
+    "flag": "",
+    "text": "Show clues to guests to catch their lies.",
+    "hidden": false
+   },
+   {
+    "id": "candelabra",
+    "type": "torch",
+    "name": "Candelabra",
+    "look": {
+     "tags": "tall silver candelabra with four unlit white candles",
+     "asset": "obj_torch_wood"
+    },
+    "region": "dining_room",
+    "at": "long_table",
+    "item": "",
+    "flag": "candelabra_lit",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "frost_lobby",
+    "name": "Frost Lobby",
+    "biome": "castle",
+    "layout": "top_town",
+    "size": "S",
+    "difficulty": 1,
+    "palette": "misty_morning",
+    "lighting": "interior",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "storm_lantern"
+     },
+     {
+      "beat": "npc",
+      "ref": "madame_calloway"
+     },
+     {
+      "beat": "landmark",
+      "ref": "front_desk"
+     },
+     {
+      "beat": "npc",
+      "ref": "agatha_pell"
+     },
+     {
+      "beat": "landmark",
+      "ref": "fireside_lounge"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "lie_caught"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "front_desk",
+      "name": "Front Desk",
+      "tags": "Polished oak counter, brass bell, rows of key hooks, green desk lamp"
+     },
+     {
+      "id": "fireside_lounge",
+      "name": "Fireside Lounge",
+      "tags": "Stone fireplace, red armchairs, tartan rugs, frosted windows"
+     }
+    ],
+    "connections": [
+     {
+      "to": "dining_room"
+     }
+    ],
+    "intro": "Frost Lobby: Madame Calloway wants her pearls found. Talk to her first."
+   },
+   {
+    "id": "dining_room",
+    "name": "Dining Room",
+    "biome": "castle",
+    "layout": "top_town",
+    "size": "S",
+    "difficulty": 4,
+    "palette": "royal_hall",
+    "lighting": "dark",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "grand_window"
+     },
+     {
+      "beat": "npc",
+      "ref": "madame_calloway"
+     },
+     {
+      "beat": "landmark",
+      "ref": "long_table"
+     }
+    ],
+    "enemies": [],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "long_table",
+      "name": "Long Table",
+      "tags": "Very long white-clothed table, silver plates, six chairs, empty candle holders"
+     },
+     {
+      "id": "grand_window",
+      "name": "Grand Window",
+      "tags": "Tall arched window, heavy red curtains, snow swirling outside"
+     }
+    ],
+    "connections": [
+     {
+      "to": "frost_lobby"
+     }
+    ],
+    "intro": "Dining Room: Light 4 candelabras, then accuse the thief at the Long Table."
+   }
+  ],
+  "start": "frost_lobby",
+  "quests": [
+   {
+    "id": "find_the_thief",
+    "title": "Reach Dining Room",
+    "desc": "",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Talk to Madame Calloway",
+      "objective": {
+       "type": "talk",
+       "ref": "madame_calloway",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Reach Dining Room",
+      "objective": {
+       "type": "reach",
+       "ref": "dining_room",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "madame_calloway_talk",
+    "starts": [
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "madame_calloway",
+      "text": "Inspector, my pearls are stolen. Do be quick.",
+      "emote": "worried",
+      "next": "p1",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "p1",
+      "who": "player",
+      "text": "I will question every guest and find the thief.",
+      "emote": "neutral",
+      "next": "m2",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "m2",
+      "who": "madame_calloway",
+      "text": "Show a guest the clue that proves their lie, and you catch it. Catch 3 lies to open the Dining Room. I am perfectly calm.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "madame_calloway",
+      "text": "Catch 3 lies to open the Dining Room.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after",
+      "who": "madame_calloway",
+      "text": "The Dining Room is open, Inspector. Go to the Long Table and accuse the thief. Do not keep me waiting.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "agatha_pell_talk",
+    "starts": [
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "agatha_pell",
+      "text": "I sell Hot Cocoa, dear. It heals you after a fall on the ice. Be kind to me and I may share a hint.",
+      "emote": "happy",
+      "next": "c",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "c",
+      "who": "agatha_pell",
+      "text": "A small smile.",
+      "emote": "smug",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "agatha_pell",
+      "text": "Hot Cocoa heals you, dear.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [],
+  "behaviors": [],
+  "progression": {
+   "currency": "coin",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "find_the_thief",
+   "n": 0,
+   "text": "You did it: reach the Dining Room."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "The thief slipped away before you named them. Bring each clue to the guest it disproves, and collect 3 Lie Caught before you go to the Dining Room."
+  },
+  "text": {
+   "goal": "Reach the Dining Room.",
+   "intro": [
+    "Reach the Dining Room.",
+    "Talk to Madame Calloway at the Front Desk."
+   ],
+   "hints": []
+  }
+ },
+ "sections": {
+  "brief": {
+   "title": "The Pearl Snowfall",
+   "tagline": "Question six snowbound hotel guests, catch their lies, and accuse the pearl thief.",
+   "tone": "Cold, quiet and suspenseful, with wintry sea wind and a sly, gentle wit.",
+   "minutes": 15,
+   "difficulty": "standard",
+   "fantasy": "You are the sharp, calm inspector who sees through every lie in a snowed-in seaside hotel.",
+   "loop": "Search rooms and the grounds for clues, then show a clue to the guest it disproves. Each caught lie unlocks a new place or secret.",
+   "twist": "You never fight; you win arguments by delivering the right clue to the right guest, and the ending depends on your accusation.",
+   "twistMechanics": "Clues are quest items; deliver objectives to each guest set lie flags; flag gates open rooms; the dining room accusation is a dialogue choice setting flags read by win rules.",
+   "player": {
+    "name": "Inspector Vale",
+    "concept": "A patient, quick-eyed inspector stuck at the hotel by a blizzard on her night off.",
+    "lookTags": "Tall woman, long grey wool coat, red scarf, dark bob hair, notebook in hand, snow on shoulders",
+    "startAbilities": [
+     "dash",
+     "sprint"
+    ],
+    "laterAbilities": [
+     "light"
+    ]
+   },
+   "weapons": [
+    {
+     "name": "No Weapon",
+     "kind": "none",
+     "role": "primary"
+    }
+   ],
+   "items": [
+    {
+     "name": "Brass Room Key",
+     "kind": "key",
+     "purpose": "Opens the Guest Wing doors."
+    },
+    {
+     "name": "Storm Lantern",
+     "kind": "ability",
+     "purpose": "Grants light to search the dark Ice Cellar."
+    },
+    {
+     "name": "Wet Glove",
+     "kind": "quest",
+     "purpose": "Shows someone went outside after the storm began."
+    },
+    {
+     "name": "Torn Train Ticket",
+     "kind": "quest",
+     "purpose": "Proves a guest planned to leave tonight."
+    },
+    {
+     "name": "Pearl Clasp",
+     "kind": "quest",
+     "purpose": "Broken clasp from the necklace, found in the Ice Cellar."
+    },
+    {
+     "name": "Medicine Bottle",
+     "kind": "quest",
+     "purpose": "Doctor Rook's empty bottle, rattling with something small."
+    },
+    {
+     "name": "Lie Caught",
+     "kind": "collectible",
+     "purpose": "Counts lies you exposed; 3 open the Dining Room."
+    },
+    {
+     "name": "Hot Cocoa",
+     "kind": "heal",
+     "purpose": "Restores a heart after a fall on the ice."
+    }
+   ],
+   "cast": [
+    {
+     "name": "Madame Calloway",
+     "role": "quest giver",
+     "concept": "Proud hotel owner who lost her pearls; secretly in debt and afraid the hotel will close.",
+     "region": "Frost Lobby"
+    },
+    {
+     "name": "Colonel Brisk",
+     "role": "suspect",
+     "concept": "Loud old soldier who lies about his walk outside to hide a gambling habit.",
+     "region": "Guest Wing"
+    },
+    {
+     "name": "Odette Lune",
+     "role": "suspect",
+     "concept": "Tired singer with a torn train ticket; she planned to run from a bad contract.",
+     "region": "Guest Wing"
+    },
+    {
+     "name": "Doctor Rook",
+     "role": "culprit",
+     "concept": "Polite doctor who stole the pearls to pay old debts and hid them in a medicine bottle.",
+     "region": "Ice Cellar"
+    },
+    {
+     "name": "Agatha Pell",
+     "role": "suspect",
+     "concept": "Sharp-eyed widow who knows every guest's secret and trades hints for kindness.",
+     "region": "Frost Lobby"
+    },
+    {
+     "name": "Teddy Marsh",
+     "role": "suspect",
+     "concept": "Nervous young clerk who borrowed the Storm Lantern and hid it in the Boathouse.",
+     "region": "Snowy Terrace"
+    },
+    {
+     "name": "Vasco Bellamy",
+     "role": "suspect",
+     "concept": "Stage magician who owns a fake pearl necklace and looks guilty on purpose for fun.",
+     "region": "Guest Wing"
+    }
+   ],
+   "regions": [
+    {
+     "name": "Frost Lobby",
+     "biome": "castle",
+     "layout": "top_town",
+     "difficulty": 1,
+     "purpose": "Meet Madame Calloway and the guests; learn to question people and get the Brass Room Key.",
+     "gateIn": "",
+     "landmarks": [
+      "Front Desk",
+      "Fireside Lounge"
+     ]
+    },
+    {
+     "name": "Guest Wing",
+     "biome": "castle",
+     "layout": "top_dungeon",
+     "difficulty": 3,
+     "purpose": "Search rooms while slipping past the Night Porter; catch your first lie with the Torn Train Ticket.",
+     "gateIn": "Brass Room Key",
+     "landmarks": [
+      "Room Seven",
+      "Linen Closet"
+     ]
+    },
+    {
+     "name": "Snowy Terrace",
+     "biome": "beach",
+     "layout": "top_overworld",
+     "difficulty": 4,
+     "purpose": "Cross icy paths and gulls to the frozen pier; find the Storm Lantern and the Wet Glove.",
+     "gateIn": "",
+     "landmarks": [
+      "Frozen Pier",
+      "Old Boathouse"
+     ]
+    },
+    {
+     "name": "Ice Cellar",
+     "biome": "cave",
+     "layout": "top_dungeon",
+     "difficulty": 5,
+     "purpose": "Explore in the dark with your lantern; light torches and find the Pearl Clasp.",
+     "gateIn": "light",
+     "landmarks": [
+      "Wine Racks",
+      "Cold Safe"
+     ]
+    },
+    {
+     "name": "Dining Room",
+     "biome": "castle",
+     "layout": "top_town",
+     "difficulty": 4,
+     "purpose": "Light 4 candelabras in the blackout, gather the guests, then accuse one of them.",
+     "gateIn": "3 Lie Caught",
+     "landmarks": [
+      "Long Table",
+      "Grand Window"
+     ]
+    }
+   ],
+   "enemies": [
+    {
+     "name": "Night Porter",
+     "archetype": "guard",
+     "concept": "Stern porter with a lamp; step into his post and he marches you out of the room.",
+     "region": "Guest Wing"
+    },
+    {
+     "name": "Snow Gull",
+     "archetype": "flyer",
+     "concept": "Grumpy gull that swoops at you on the Snowy Terrace; dash to dodge it.",
+     "region": "Snowy Terrace"
+    },
+    {
+     "name": "Ice Crab",
+     "archetype": "walker",
+     "concept": "Pale crab scuttling back and forth on cellar paths; time your steps around it.",
+     "region": "Ice Cellar"
+    },
+    {
+     "name": "Cellar Rats",
+     "archetype": "swarm",
+     "concept": "Small flock of rats that rush through dark corners; keep your lantern moving.",
+     "region": "Ice Cellar"
+    }
+   ],
+   "bosses": [],
+   "progression": "You grow through story: each clue shown to a liar adds a Lie Caught, opening rooms, the cellar and finally the Dining Room.",
+   "beats": [
+    "Madame Calloway's pearls vanish as the blizzard traps everyone inside.",
+    "Odette's Torn Train Ticket reveals she planned to flee, but not with pearls.",
+    "Teddy confesses he hid the Storm Lantern in the Old Boathouse.",
+    "In the Ice Cellar you find the Pearl Clasp beside Doctor Rook's footprints.",
+    "The lights fail at dinner; you light the candelabras and name the thief."
+   ],
+   "choice": "At the Long Table you accuse one of six guests; accusing Doctor Rook returns the pearls, others leave the thief free.",
+   "checklist": [
+    {
+     "text": "No fighting: the player has no weapon and wins by accusation, never by combat.",
+     "check": "uses_weapon_kind",
+     "ref": "none",
+     "n": 0
+    },
+    {
+     "text": "Question at least six guests plus the hotel owner.",
+     "check": "min_npcs",
+     "ref": "",
+     "n": 7
+    },
+    {
+     "text": "Clues are quest items you search for and show to guests.",
+     "check": "has_item_kind",
+     "ref": "quest",
+     "n": 0
+    },
+    {
+     "text": "Catch lies by delivering a clue to the guest it disproves.",
+     "check": "has_objective",
+     "ref": "deliver",
+     "n": 0
+    },
+    {
+     "text": "The Dining Room accusation is a choice whose answer changes the ending.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "text": "Earn the Storm Lantern to search the dark Ice Cellar.",
+     "check": "has_ability",
+     "ref": "light",
+     "n": 0
+    },
+    {
+     "text": "The hotel has five connected areas to search.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 5
+    }
+   ],
+   "designNotes": [
+    "Show the right clue to the right guest to catch a lie",
+    "Every lie you catch opens a new door in the hotel",
+    "Accuse the wrong guest and the pearls stay lost"
+   ],
+   "titleCard": "Inspector Vale in a grey coat and red scarf stands at a frosted grand window of a candlelit seaside hotel dining room, snow swirling over a dark sea outside, six shadowy guests around a long table, one pearl glinting on the floor in cold blue light."
+  },
+  "skeleton": {
+   "player": {
+    "name": "Inspector Vale",
+    "lookTags": "Tall woman, long grey wool coat, red scarf, dark bob hair, notebook in hand, snow on shoulders",
+    "hp": 3,
+    "speed": 3,
+    "jump": 3,
+    "aim": "facing",
+    "abilities": [
+     "dash",
+     "sprint"
+    ],
+    "primary": "no_weapon",
+    "secondary": "",
+    "special": "",
+    "startItems": []
+   },
+   "weapons": [
+    {
+     "id": "no_weapon",
+     "name": "No Weapon",
+     "kind": "none",
+     "damage": 1,
+     "speed": 3,
+     "range": 1,
+     "knockback": 1,
+     "element": "none",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "empty hands, notebook held close"
+    }
+   ],
+   "enemies": [
+    {
+     "id": "night_porter",
+     "name": "Night Porter",
+     "archetype": "guard",
+     "lookTags": "Stern tall man, navy porter uniform, brass buttons, peaked cap, holds a glowing oil lamp",
+     "toughness": 3,
+     "speed": 3,
+     "power": 1,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "coin",
+       "chance": 0.5
+      }
+     ]
+    },
+    {
+     "id": "snow_gull",
+     "name": "Snow Gull",
+     "archetype": "flyer",
+     "lookTags": "Plump white seagull, grey wings, orange beak, frosty feathers, grumpy eyes",
+     "toughness": 1,
+     "speed": 3,
+     "power": 1,
+     "aggression": 3,
+     "element": "none",
+     "flying": true,
+     "minion": "",
+     "drops": [
+      {
+       "item": "hot_cocoa",
+       "chance": 0.2
+      },
+      {
+       "item": "coin",
+       "chance": 0.5
+      }
+     ]
+    },
+    {
+     "id": "ice_crab",
+     "name": "Ice Crab",
+     "archetype": "walker",
+     "lookTags": "Pale blue crab, frosted shell, big pale claws, glittering ice crystals on its back",
+     "toughness": 2,
+     "speed": 2,
+     "power": 1,
+     "aggression": 2,
+     "element": "ice",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "hot_cocoa",
+       "chance": 0.25
+      },
+      {
+       "item": "coin",
+       "chance": 0.5
+      }
+     ]
+    },
+    {
+     "id": "cellar_rats",
+     "name": "Cellar Rats",
+     "archetype": "swarm",
+     "lookTags": "Small flock of grey rats, pink tails, tiny red eyes, dusty fur",
+     "toughness": 1,
+     "speed": 4,
+     "power": 1,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": []
+    }
+   ],
+   "bosses": [],
+   "npcs": [
+    {
+     "id": "madame_calloway",
+     "name": "Madame Calloway",
+     "role": "quest giver",
+     "lookTags": "Elderly hotel owner, tall silver updo, plum velvet gown, black gloves, cane with brass tip",
+     "personality": "Proud and brisk. Hides money worries behind a stiff smile.",
+     "voice": "Formal, clipped sentences. Calls the player 'Inspector'. Never admits she is worried.",
+     "wants": "Get her pearl necklace back before the guests leave and the hotel closes.",
+     "region": "frost_lobby",
+     "at": "front_desk",
+     "shop": []
+    },
+    {
+     "id": "agatha_pell",
+     "name": "Agatha Pell",
+     "role": "suspect",
+     "lookTags": "Elderly widow, lavender shawl, round glasses, knitting bag, white curled hair",
+     "personality": "Sharp-eyed and gossipy. Warms up to kind people and trades hints for kindness.",
+     "voice": "Soft, sly asides. Calls the player 'dear'. Ends hints with a small smile.",
+     "wants": "Be treated kindly and have her good manners noticed.",
+     "region": "frost_lobby",
+     "at": "fireside_lounge",
+     "shop": [
+      {
+       "item": "hot_cocoa",
+       "price": 0
+      }
+     ]
+    },
+    {
+     "id": "colonel_brisk",
+     "name": "Colonel Brisk",
+     "role": "suspect",
+     "lookTags": "Stout old man, big white moustache, green military coat, brass buttons, walking stick",
+     "personality": "Loud and proud. Lies to hide a gambling habit.",
+     "voice": "Booming short barks. Calls the player 'young lady'. Says 'Hah!' before denials.",
+     "wants": "Keep his gambling secret and his good name.",
+     "region": "guest_wing",
+     "at": "",
+     "shop": []
+    },
+    {
+     "id": "odette_lune",
+     "name": "Odette Lune",
+     "role": "suspect",
+     "lookTags": "Slim singer, shimmering blue dress, dark curled hair, feather wrap, tired eyes",
+     "personality": "Tired and honest underneath. Afraid of a bad contract.",
+     "voice": "Quiet and weary. Calls the player 'Inspector' with a sigh. Speaks in full, plain sentences.",
+     "wants": "Escape her contract and be left alone.",
+     "region": "guest_wing",
+     "at": "room_seven",
+     "shop": []
+    },
+    {
+     "id": "vasco_bellamy",
+     "name": "Vasco Bellamy",
+     "role": "suspect",
+     "lookTags": "Stage magician, purple cape, tall black top hat, waxed moustache, card in hand",
+     "personality": "Playful show-off. Acts guilty on purpose for fun.",
+     "voice": "Dramatic and teasing. Calls the player 'my dear detective'. Ends lines with a flourish.",
+     "wants": "Enjoy the mystery and have an audience.",
+     "region": "guest_wing",
+     "at": "linen_closet",
+     "shop": []
+    },
+    {
+     "id": "teddy_marsh",
+     "name": "Teddy Marsh",
+     "role": "suspect",
+     "lookTags": "Thin young clerk, too-big navy uniform, messy ginger hair, key ring, red nose from cold",
+     "personality": "Nervous and polite. Tells the truth once he feels safe.",
+     "voice": "Fast and apologetic. Calls the player 'ma'am'. Starts many lines with 'Sorry, but'.",
+     "wants": "Keep his job and not be blamed for the lantern.",
+     "region": "snowy_terrace",
+     "at": "old_boathouse",
+     "shop": []
+    },
+    {
+     "id": "doctor_rook",
+     "name": "Doctor Rook",
+     "role": "culprit",
+     "lookTags": "Middle-aged doctor, round spectacles, black coat, leather bag, neat grey beard",
+     "personality": "Polite, calm and clever. Stole the pearls to pay old debts.",
+     "voice": "Smooth and gentle. Calls the player 'dear Inspector'. Never raises his voice.",
+     "wants": "Keep the pearls hidden and pay his debts.",
+     "region": "ice_cellar",
+     "at": "cold_safe",
+     "shop": []
+    }
+   ],
+   "items": [
+    {
+     "id": "brass_room_key",
+     "name": "Brass Room Key",
+     "kind": "key",
+     "lookTags": "Small brass key, round head, red tag",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "storm_lantern",
+     "name": "Storm Lantern",
+     "kind": "ability",
+     "lookTags": "Dented black lantern, warm yellow glow, wire handle",
+     "ref": "light",
+     "n": 0
+    },
+    {
+     "id": "wet_glove",
+     "name": "Wet Glove",
+     "kind": "quest",
+     "lookTags": "Dark brown leather glove, soaked, snow clinging",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "torn_train_ticket",
+     "name": "Torn Train Ticket",
+     "kind": "quest",
+     "lookTags": "Ripped cream paper ticket, blue print, torn edge",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "pearl_clasp",
+     "name": "Pearl Clasp",
+     "kind": "quest",
+     "lookTags": "Tiny broken silver clasp, pearl-shaped catch",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "medicine_bottle",
+     "name": "Medicine Bottle",
+     "kind": "quest",
+     "lookTags": "Small brown glass bottle, cork stopper, white label",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "lie_caught",
+     "name": "Lie Caught",
+     "kind": "collectible",
+     "lookTags": "Small gold magnifying glass icon, shining",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "hot_cocoa",
+     "name": "Hot Cocoa",
+     "kind": "heal",
+     "lookTags": "Steaming white mug, brown cocoa, whipped cream",
+     "ref": "",
+     "n": 34
+    },
+    {
+     "id": "coin",
+     "name": "Coin",
+     "kind": "currency",
+     "lookTags": "small shiny gold coin",
+     "ref": "",
+     "n": 1
+    }
+   ],
+   "upgrades": [],
+   "objects": [
+    {
+     "id": "brass_key_pickup",
+     "type": "pickup",
+     "name": "Brass Room Key",
+     "lookTags": "small brass key on a red ribbon, resting on a wooden desk",
+     "region": "frost_lobby",
+     "at": "front_desk",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "brass_room_key",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "lobby_sign",
+     "type": "sign",
+     "name": "Lobby Sign",
+     "lookTags": "wooden signpost with painted white arrow, frosted edges",
+     "region": "frost_lobby",
+     "at": "fireside_lounge",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "East: Guest Wing (needs the Brass Room Key). Show clues to guests to catch their lies.",
+     "hidden": false
+    },
+    {
+     "id": "wing_door",
+     "type": "door",
+     "name": "Guest Wing Door",
+     "lookTags": "heavy dark oak door with brass handle and number plate",
+     "region": "frost_lobby",
+     "at": "front_desk",
+     "gate": {
+      "kind": "key",
+      "ref": "brass_room_key",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "ticket_chest",
+     "type": "chest",
+     "name": "Room Seven Drawer",
+     "lookTags": "small walnut dresser drawer with a brass knob",
+     "region": "guest_wing",
+     "at": "room_seven",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "torn_train_ticket",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "linen_cocoa",
+     "type": "pickup",
+     "name": "Hot Cocoa",
+     "lookTags": "steaming white mug with brown cocoa and a marshmallow",
+     "region": "guest_wing",
+     "at": "linen_closet",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "hot_cocoa",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "glove_pickup",
+     "type": "pickup",
+     "name": "Wet Glove",
+     "lookTags": "soaked brown leather glove with snow clumps, lying on icy planks",
+     "region": "snowy_terrace",
+     "at": "frozen_pier",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "wet_glove",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "lantern_chest",
+     "type": "chest",
+     "name": "Boathouse Chest",
+     "lookTags": "old blue sea chest with rusty hinges and frost on the lid",
+     "region": "snowy_terrace",
+     "at": "old_boathouse",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "storm_lantern",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "cellar_door",
+     "type": "door",
+     "name": "Cellar Door",
+     "lookTags": "low iron-banded wooden door with icicles hanging above",
+     "region": "snowy_terrace",
+     "at": "old_boathouse",
+     "gate": {
+      "kind": "ability",
+      "ref": "light",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "cellar_torch",
+     "type": "torch",
+     "name": "Wine Rack Torch",
+     "lookTags": "iron wall torch with unlit wrapped cloth, beside wooden wine racks",
+     "region": "ice_cellar",
+     "at": "wine_racks",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "cellar_torch_lit",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "clasp_chest",
+     "type": "chest",
+     "name": "Cold Safe",
+     "lookTags": "squat grey iron safe with frost and a small round dial",
+     "region": "ice_cellar",
+     "at": "cold_safe",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "pearl_clasp",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "bottle_pickup",
+     "type": "pickup",
+     "name": "Medicine Bottle",
+     "lookTags": "small brown glass bottle with a cork and white label",
+     "region": "ice_cellar",
+     "at": "cold_safe",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "medicine_bottle",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "dining_door",
+     "type": "door",
+     "name": "Dining Room Door",
+     "lookTags": "tall double doors of polished wood with gold handles",
+     "region": "frost_lobby",
+     "at": "fireside_lounge",
+     "gate": {
+      "kind": "items",
+      "ref": "lie_caught",
+      "n": 3
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "candelabra",
+     "type": "torch",
+     "name": "Candelabra",
+     "lookTags": "tall silver candelabra with four unlit white candles",
+     "region": "dining_room",
+     "at": "long_table",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "candelabra_lit",
+     "text": "",
+     "hidden": false
+    }
+   ],
+   "regions": [
+    {
+     "id": "frost_lobby",
+     "name": "Frost Lobby",
+     "biome": "castle",
+     "layout": "top_town",
+     "size": "S",
+     "difficulty": 1,
+     "lighting": "interior",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "madame_calloway"
+      },
+      {
+       "beat": "landmark",
+       "ref": "front_desk"
+      },
+      {
+       "beat": "npc",
+       "ref": "agatha_pell"
+      },
+      {
+       "beat": "landmark",
+       "ref": "fireside_lounge"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "lie_caught"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "front_desk",
+       "name": "Front Desk",
+       "tags": "Polished oak counter, brass bell, rows of key hooks, green desk lamp"
+      },
+      {
+       "id": "fireside_lounge",
+       "name": "Fireside Lounge",
+       "tags": "Stone fireplace, red armchairs, tartan rugs, frosted windows"
+      }
+     ],
+     "connections": [
+      {
+       "to": "guest_wing",
+       "gate": {
+        "kind": "key",
+        "ref": "brass_room_key",
+        "n": 1
+       }
+      },
+      {
+       "to": "snowy_terrace",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Frost Lobby: Madame Calloway wants her pearls found. Talk to her first."
+    },
+    {
+     "id": "guest_wing",
+     "name": "Guest Wing",
+     "biome": "castle",
+     "layout": "top_dungeon",
+     "size": "M",
+     "difficulty": 3,
+     "lighting": "interior",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "colonel_brisk"
+      },
+      {
+       "beat": "maze",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "room_seven"
+      },
+      {
+       "beat": "treasure",
+       "ref": "torn_train_ticket"
+      },
+      {
+       "beat": "npc",
+       "ref": "odette_lune"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "linen_closet"
+      },
+      {
+       "beat": "npc",
+       "ref": "vasco_bellamy"
+      },
+      {
+       "beat": "treasure",
+       "ref": "lie_caught"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "room_seven",
+       "name": "Room Seven",
+       "tags": "Narrow bedroom, brass bed, open suitcase, torn paper on the floor"
+      },
+      {
+       "id": "linen_closet",
+       "name": "Linen Closet",
+       "tags": "Tall shelves of white towels, small lamp, creaky wooden door"
+      }
+     ],
+     "connections": [
+      {
+       "to": "frost_lobby",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "snowy_terrace",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Guest Wing: The Night Porter guards the halls. Avoid his lamp."
+    },
+    {
+     "id": "snowy_terrace",
+     "name": "Snowy Terrace",
+     "biome": "beach",
+     "layout": "top_overworld",
+     "size": "M",
+     "difficulty": 4,
+     "lighting": "dusk",
+     "weather": "snow",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "hazards",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "frozen_pier"
+      },
+      {
+       "beat": "treasure",
+       "ref": "wet_glove"
+      },
+      {
+       "beat": "npc",
+       "ref": "teddy_marsh"
+      },
+      {
+       "beat": "landmark",
+       "ref": "old_boathouse"
+      },
+      {
+       "beat": "treasure",
+       "ref": "storm_lantern"
+      },
+      {
+       "beat": "teach",
+       "ref": "light"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "frozen_pier",
+       "name": "Frozen Pier",
+       "tags": "Long icy wooden pier, frosted posts, grey sea, snow drifts"
+      },
+      {
+       "id": "old_boathouse",
+       "name": "Old Boathouse",
+       "tags": "Weathered blue shed, rowing boats, hanging nets, snowy roof"
+      }
+     ],
+     "connections": [
+      {
+       "to": "frost_lobby",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "ice_cellar",
+       "gate": {
+        "kind": "ability",
+        "ref": "light",
+        "n": 1
+       }
+      },
+      {
+       "to": "guest_wing",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Snowy Terrace: Snow Gulls swoop here. Find Teddy Marsh and the Storm Lantern."
+    },
+    {
+     "id": "ice_cellar",
+     "name": "Ice Cellar",
+     "biome": "cave",
+     "layout": "top_dungeon",
+     "size": "M",
+     "difficulty": 5,
+     "lighting": "dark",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "teach",
+       "ref": "light"
+      },
+      {
+       "beat": "landmark",
+       "ref": "wine_racks"
+      },
+      {
+       "beat": "hazards",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "pearl_clasp"
+      },
+      {
+       "beat": "landmark",
+       "ref": "cold_safe"
+      },
+      {
+       "beat": "npc",
+       "ref": "doctor_rook"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "lie_caught"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "wine_racks",
+       "name": "Wine Racks",
+       "tags": "Dusty wooden racks of green bottles, frosty floor, cobwebs"
+      },
+      {
+       "id": "cold_safe",
+       "name": "Cold Safe",
+       "tags": "Iron safe covered in frost, open door, small footprints in snow"
+      }
+     ],
+     "connections": [
+      {
+       "to": "snowy_terrace",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "dining_room",
+       "gate": {
+        "kind": "items",
+        "ref": "lie_caught",
+        "n": 3
+       }
+      }
+     ],
+     "intro": "Ice Cellar: Light your Storm Lantern. Doctor Rook waits near the Cold Safe."
+    },
+    {
+     "id": "dining_room",
+     "name": "Dining Room",
+     "biome": "castle",
+     "layout": "top_town",
+     "size": "S",
+     "difficulty": 4,
+     "lighting": "dark",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "puzzle",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "grand_window"
+      },
+      {
+       "beat": "npc",
+       "ref": "madame_calloway"
+      },
+      {
+       "beat": "landmark",
+       "ref": "long_table"
+      },
+      {
+       "beat": "choice",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "long_table",
+       "name": "Long Table",
+       "tags": "Very long white-clothed table, silver plates, six chairs, empty candle holders"
+      },
+      {
+       "id": "grand_window",
+       "name": "Grand Window",
+       "tags": "Tall arched window, heavy red curtains, snow swirling outside"
+      }
+     ],
+     "connections": [
+      {
+       "to": "ice_cellar",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Dining Room: Light 4 candelabras, then accuse the thief at the Long Table."
+    }
+   ],
+   "start": "frost_lobby",
+   "quests": [
+    {
+     "id": "find_the_thief",
+     "title": "Name the Pearl Thief",
+     "desc": "Madame Calloway's pearls are gone and the snow traps everyone in the hotel.",
+     "main": true,
+     "auto": true,
+     "stages": [
+      {
+       "text": "Find the Brass Room Key at the Front Desk",
+       "objective": {
+        "type": "collect",
+        "ref": "brass_room_key",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Talk to Madame Calloway in Frost Lobby",
+       "objective": {
+        "type": "talk",
+        "ref": "madame_calloway",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Find the Torn Train Ticket in Room Seven",
+       "objective": {
+        "type": "collect",
+        "ref": "torn_train_ticket",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Show the Torn Train Ticket to Odette Lune",
+       "objective": {
+        "type": "deliver",
+        "ref": "torn_train_ticket",
+        "to": "odette_lune",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Find the Pearl Clasp in the Ice Cellar",
+       "objective": {
+        "type": "collect",
+        "ref": "pearl_clasp",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Reach the Long Table in the Dining Room",
+       "objective": {
+        "type": "reach",
+        "ref": "long_table",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "Accuse one guest at the Long Table."
+        }
+       ]
+      }
+     ],
+     "rewards": [],
+     "next": ""
+    },
+    {
+     "id": "lantern_errand",
+     "title": "Find the Storm Lantern",
+     "desc": "Teddy Marsh hid the lantern, and you need light for the Ice Cellar.",
+     "main": false,
+     "auto": true,
+     "stages": [
+      {
+       "text": "Show the Wet Glove to Teddy Marsh",
+       "objective": {
+        "type": "deliver",
+        "ref": "wet_glove",
+        "to": "teddy_marsh",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Find the Storm Lantern in the Old Boathouse",
+       "objective": {
+        "type": "collect",
+        "ref": "storm_lantern",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      }
+     ],
+     "rewards": [
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "You can now see in the dark."
+      }
+     ],
+     "next": ""
+    }
+   ],
+   "rules": [
+    {
+     "id": "intro_toast",
+     "on": "game_start",
+     "ref": "",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "set_music",
+       "ref": "mysterious",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The pearls are gone. Talk to Madame Calloway in the Frost Lobby."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "lantern_found",
+     "on": "item_collected",
+     "ref": "storm_lantern",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "You have the Storm Lantern. The Ice Cellar door is open."
+      },
+      {
+       "do": "open",
+       "ref": "cellar_door",
+       "n": 0,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "cellar_enter",
+     "on": "enter_region",
+     "ref": "ice_cellar",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "set_music",
+       "ref": "tense",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "hint",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Light the cellar Torch and search for the Pearl Clasp."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "accuse_rook",
+     "on": "flag_set",
+     "ref": "chose_doctor_rook",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "set_music",
+       "ref": "triumphant",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "win",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "You named Doctor Rook. The pearls are returned and the hotel is saved."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "accuse_wrong",
+     "on": "flag_set",
+     "ref": "chose_wrong_guest",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "set_music",
+       "ref": "melancholy",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "lose",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "You accused the wrong guest. The thief walks free and the pearls stay lost."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "table_right",
+     "on": "enter_landmark",
+     "ref": "long_table",
+     "n": 0,
+     "if": [
+      {
+       "test": "has_item",
+       "ref": "medicine_bottle",
+       "op": "ge",
+       "n": 1
+      },
+      {
+       "test": "has_item",
+       "ref": "pearl_clasp",
+       "op": "ge",
+       "n": 1
+      }
+     ],
+     "do": [
+      {
+       "do": "set_flag",
+       "ref": "chose_doctor_rook",
+       "n": 0,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "table_wrong",
+     "on": "enter_landmark",
+     "ref": "long_table",
+     "n": 0,
+     "if": [
+      {
+       "test": "has_item",
+       "ref": "medicine_bottle",
+       "op": "lt",
+       "n": 1
+      }
+     ],
+     "do": [
+      {
+       "do": "set_flag",
+       "ref": "chose_wrong_guest",
+       "n": 0,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "table_wrong_clasp",
+     "on": "enter_landmark",
+     "ref": "long_table",
+     "n": 0,
+     "if": [
+      {
+       "test": "has_item",
+       "ref": "medicine_bottle",
+       "op": "ge",
+       "n": 1
+      },
+      {
+       "test": "has_item",
+       "ref": "pearl_clasp",
+       "op": "lt",
+       "n": 1
+      }
+     ],
+     "do": [
+      {
+       "do": "set_flag",
+       "ref": "chose_wrong_guest",
+       "n": 0,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    }
+   ],
+   "progression": {
+    "currency": "coin",
+    "xp": false,
+    "draft": []
+   },
+   "win": {
+    "kind": "quest",
+    "ref": "find_the_thief",
+    "n": 0
+   },
+   "lose": {
+    "death": "respawn",
+    "timeLimit": 0
+   }
+  },
+  "narrative": {
+   "dialogues": [
+    {
+     "id": "madame_calloway_talk",
+     "npc": "madame_calloway",
+     "starts": [
+      {
+       "node": "after",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "find_the_thief",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_calloway",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "madame_calloway",
+       "text": "Inspector, my pearls are stolen. Find the Brass Room Key in Frost Lobby. It opens the Guest Wing. Do be quick.",
+       "emote": "worried",
+       "next": "p1",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_calloway",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "p1",
+       "who": "player",
+       "text": "I will question every guest and find the thief.",
+       "emote": "neutral",
+       "next": "m2",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "m2",
+       "who": "madame_calloway",
+       "text": "Show each guest the clue that proves their lie. Three caught lies open the Dining Room. I am perfectly calm.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "repeat",
+       "who": "madame_calloway",
+       "text": "Take the Brass Room Key from Frost Lobby, then search the Guest Wing. Catch 3 lies to open the Dining Room.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "after",
+       "who": "madame_calloway",
+       "text": "The Dining Room is ready, Inspector. Light the candelabras, then accuse the thief at the Long Table.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "agatha_pell_talk",
+     "npc": "agatha_pell",
+     "starts": [
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_agatha",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "agatha_pell",
+       "text": "I sell Hot Cocoa, dear. It heals you after a fall on the ice. Be kind to me and I may share a hint.",
+       "emote": "happy",
+       "next": "c",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_agatha",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "c",
+       "who": "agatha_pell",
+       "text": "Hint: Colonel Brisk says he never went outside. Odette hides a ticket in the Guest Wing. A small smile.",
+       "emote": "smug",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "repeat",
+       "who": "agatha_pell",
+       "text": "Hot Cocoa heals you, dear. Search Room Seven in the Guest Wing for the Torn Train Ticket and show it to Odette.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "colonel_brisk_talk",
+     "npc": "colonel_brisk",
+     "starts": [
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_brisk",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "colonel_brisk",
+       "text": "Head on to Snowy Terrace next, young lady. Hah! I never went outside tonight. Not once!",
+       "emote": "angry",
+       "next": "end",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_brisk",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "repeat",
+       "who": "colonel_brisk",
+       "text": "Head on to Snowy Terrace, young lady. The Wet Glove is there. Hah! Not mine!",
+       "emote": "angry",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "odette_lune_talk",
+     "npc": "odette_lune",
+     "starts": [
+      {
+       "node": "caught",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "find_the_thief",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_odette",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "odette_lune",
+       "text": "Head on to Snowy Terrace next, Inspector. Bring me the Torn Train Ticket if you find it. I did not take the pearls.",
+       "emote": "sad",
+       "next": "end",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_odette",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "repeat",
+       "who": "odette_lune",
+       "text": "Find the Torn Train Ticket in the Guest Wing and show it to me. Then head on to Snowy Terrace.",
+       "emote": "sad",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "caught",
+       "who": "odette_lune",
+       "text": "I planned to flee my contract, but I took no pearls. Head on to Snowy Terrace next.",
+       "emote": "sad",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "vasco_bellamy_talk",
+     "npc": "vasco_bellamy",
+     "starts": [
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_vasco",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "vasco_bellamy",
+       "text": "Head on to Snowy Terrace next, my dear detective. My pearls are fake, and I look guilty for fun. Ta-da!",
+       "emote": "smug",
+       "next": "end",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_vasco",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "repeat",
+       "who": "vasco_bellamy",
+       "text": "Snowy Terrace is next, my dear detective. Do not trust a magician, but I did not steal the pearls. Ta-da!",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "teddy_marsh_talk",
+     "npc": "teddy_marsh",
+     "starts": [
+      {
+       "node": "after",
+       "if": [
+        {
+         "test": "has_item",
+         "ref": "storm_lantern",
+         "op": "ge",
+         "n": 1
+        }
+       ]
+      },
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_teddy",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "teddy_marsh",
+       "text": "Sorry, ma'am, but show me the Wet Glove and I will tell the truth. I hid the Storm Lantern in the Old Boathouse.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_teddy",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "repeat",
+       "who": "teddy_marsh",
+       "text": "Sorry, ma'am, but find the Wet Glove first. The Storm Lantern is in the Old Boathouse.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "after",
+       "who": "teddy_marsh",
+       "text": "Head on to the Ice Cellar next, ma'am. Watch for Ice Crabs there. Sorry, but wait for them to turn, then walk past.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "doctor_rook_talk",
+     "npc": "doctor_rook",
+     "starts": [
+      {
+       "node": "accuse",
+       "if": [
+        {
+         "test": "in_region",
+         "ref": "dining_room",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_rook",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "doctor_rook",
+       "text": "Head on to the Dining Room next, dear Inspector. You need the Lie Caught to get through. I know nothing of pearls.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_rook",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "repeat",
+       "who": "doctor_rook",
+       "text": "The Dining Room is next, dear Inspector. You need 3 Lie Caught to open it.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "accuse",
+       "who": "narrator",
+       "text": "The guests gather at the Long Table. Choose who you accuse of stealing the pearls.",
+       "emote": "thinking",
+       "next": "end",
+       "choices": [
+        {
+         "text": "Accuse Doctor Rook (the pearls come back)",
+         "next": "end",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_doctor_rook",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        },
+        {
+         "text": "Accuse Colonel Brisk (the thief goes free)",
+         "next": "end",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_wrong_guest",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        },
+        {
+         "text": "Accuse Odette Lune (the thief goes free)",
+         "next": "end",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_wrong_guest",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        },
+        {
+         "text": "Accuse Vasco Bellamy (the thief goes free)",
+         "next": "end",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_wrong_guest",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        }
+       ],
+       "do": []
+      }
+     ]
+    }
+   ]
+  },
+  "encounters": {
+   "bosses": [],
+   "regions": [
+    {
+     "region": "frost_lobby",
+     "enemies": [],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "guest_wing",
+     "enemies": [
+      {
+       "enemy": "night_porter",
+       "weight": 3
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "snowy_terrace",
+     "enemies": [
+      {
+       "enemy": "snow_gull",
+       "weight": 4
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "ice_cellar",
+     "enemies": [
+      {
+       "enemy": "ice_crab",
+       "weight": 3
+      },
+      {
+       "enemy": "cellar_rats",
+       "weight": 2
+      },
+      {
+       "enemy": "snow_gull",
+       "weight": 0.5
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "dining_room",
+     "enemies": [],
+     "waveCount": 0,
+     "waveSeconds": 0
+    }
+   ],
+   "behaviors": []
+  },
+  "tables": {
+   "goal": "Reach the Long Table in the Dining Room and accuse the pearl thief.",
+   "tagline": "Question six snowbound hotel guests, catch their lies, and accuse the pearl thief.",
+   "synopsis": "You are Inspector Vale, stuck in a seaside hotel by a blizzard on your night off. Search rooms and the grounds for clues, then show each clue to the guest it disproves to catch their lies. Each caught lie opens a new place, until you reach the Long Table and name who took the pearls.",
+   "intro": [
+    "Madame Calloway's pearls are missing and the Dining Room is where the guests will gather. Reach the Long Table in the Dining Room and accuse the thief.",
+    "Start in Frost Lobby. Talk to Madame Calloway at the Front Desk.",
+    "The blizzard has trapped everyone inside, and the hotel will close if the pearls stay lost."
+   ],
+   "items": [
+    {
+     "id": "brass_room_key",
+     "desc": "Opens the Guest Wing doors. Find it in Frost Lobby. Flavour: it is cold and heavy in your hand."
+    },
+    {
+     "id": "storm_lantern",
+     "desc": "Lights up the dark Ice Cellar so you can search it. Teddy Marsh hid it in the Old Boathouse."
+    },
+    {
+     "id": "wet_glove",
+     "desc": "Shows someone went outside after the storm began. Deliver it to Teddy Marsh on the Snowy Terrace."
+    },
+    {
+     "id": "torn_train_ticket",
+     "desc": "Proves a guest planned to leave tonight. Show it to Odette Lune at Room Seven in the Guest Wing."
+    },
+    {
+     "id": "pearl_clasp",
+     "desc": "A broken clasp from the pearl necklace. Find it in the Ice Cellar and bring it to the Long Table."
+    },
+    {
+     "id": "medicine_bottle",
+     "desc": "Doctor Rook's empty bottle, rattling with something small. Show it to a guest who denies the cellar."
+    },
+    {
+     "id": "lie_caught",
+     "desc": "Counts the lies you expose. Collect 3 Lie Caught to open the Dining Room."
+    },
+    {
+     "id": "hot_cocoa",
+     "desc": "Restores a heart after a fall on the ice. Buy it from Agatha Pell or find it in the Guest Wing."
+    },
+    {
+     "id": "coin",
+     "desc": "Spend it at the Front Desk on small goods. Flavour: an old coin with a sea captain on it."
+    }
+   ],
+   "winText": "You reached the Long Table and named the thief. Doctor Rook is caught, and the pearls are returned to Madame Calloway, so the hotel stays open.",
+   "loseText": "The thief slipped away before you named them. Bring each clue to the guest it disproves, and collect 3 Lie Caught before you go to the Dining Room.",
+   "look": {
+    "treatment": "painted",
+    "uiTheme": "spooky",
+    "sfxKit": "eerie",
+    "health": "hearts",
+    "music": {
+     "title": "mysterious",
+     "explore": "mysterious",
+     "combat": "tense",
+     "boss": "tense"
+    }
+   },
+   "regions": [
+    {
+     "region": "frost_lobby",
+     "palette": "misty_morning"
+    },
+    {
+     "region": "guest_wing",
+     "palette": "library_candle"
+    },
+    {
+     "region": "snowy_terrace",
+     "palette": "snow_day"
+    },
+    {
+     "region": "ice_cellar",
+     "palette": "deep_cave"
+    },
+    {
+     "region": "dining_room",
+     "palette": "royal_hall"
+    }
+   ]
+  },
+  "textFixes": {
+   "quests{find_the_thief}.title": "Find the Pearl Thief in the Dining Room",
+   "text.goal": "Catch 3 lies to open the Dining Room, then reach the Long Table there and accuse the pearl thief.",
+   "text.intro[0]": "Madame Calloway's pearls are missing. Catch 3 lies to open the Dining Room, then name the thief at the Long Table.",
+   "text.intro[1]": "Start in Frost Lobby. Talk to Madame Calloway at the Front Desk. She will send you to find the Brass Room Key.",
+   "text.intro[2]": "The blizzard has trapped everyone inside, so the thief is still in the hotel.",
+   "dialogues{madame_calloway_talk}.nodes{first}.text": "Inspector, my pearls are stolen. Find the Brass Room Key here in Frost Lobby. It opens the Guest Wing. Do be quick.",
+   "dialogues{madame_calloway_talk}.nodes{m2}.text": "Show a guest the clue that proves their lie, and you catch it. Catch 3 lies to open the Dining Room. I am perfectly calm.",
+   "dialogues{madame_calloway_talk}.nodes{repeat}.text": "Find the Brass Room Key in Frost Lobby, then search the Guest Wing for clues. Catch 3 lies to open the Dining Room.",
+   "dialogues{madame_calloway_talk}.nodes{after}.text": "The Dining Room is open, Inspector. Go to the Long Table and accuse the thief. Do not keep me waiting."
+  }
+ },
+ "slots": {
+  "resolved": 49,
+  "generated": 0
+ },
+ "seconds": 125.6,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.4,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2.9,
+   "stop": "end_turn",
+   "tokensIn": 9182,
+   "tokensOut": 402,
+   "cachedIn": 0,
+   "cacheWrite": 9048,
+   "images": 0,
+   "usd": 0.0013
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 40.9,
+   "stop": "end_turn",
+   "tokensIn": 19358,
+   "tokensOut": 4094,
+   "cachedIn": 0,
+   "cacheWrite": 18293,
+   "images": 0,
+   "usd": 0.1776
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2.3,
+   "stop": "end_turn",
+   "tokensIn": 12482,
+   "tokensOut": 295,
+   "cachedIn": 0,
+   "cacheWrite": 9167,
+   "images": 0,
+   "usd": 0.0325
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.8,
+   "stop": "end_turn",
+   "tokensIn": 19088,
+   "tokensOut": 484,
+   "cachedIn": 0,
+   "cacheWrite": 15608,
+   "images": 0,
+   "usd": 0.1016
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.4,
+   "stop": "end_turn",
+   "tokensIn": 22732,
+   "tokensOut": 766,
+   "cachedIn": 0,
+   "cacheWrite": 18771,
+   "images": 0,
+   "usd": 0.0625
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.5,
+   "stop": "end_turn",
+   "tokensIn": 22017,
+   "tokensOut": 2216,
+   "cachedIn": 0,
+   "cacheWrite": 18019,
+   "images": 0,
+   "usd": 0.0752
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13.6,
+   "stop": "end_turn",
+   "tokensIn": 21695,
+   "tokensOut": 1865,
+   "cachedIn": 0,
+   "cacheWrite": 17724,
+   "images": 0,
+   "usd": 0.0709
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13.8,
+   "stop": "end_turn",
+   "tokensIn": 23209,
+   "tokensOut": 2432,
+   "cachedIn": 0,
+   "cacheWrite": 19225,
+   "images": 0,
+   "usd": 0.0804
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.6,
+   "stop": "end_turn",
+   "tokensIn": 9897,
+   "tokensOut": 887,
+   "cachedIn": 0,
+   "cacheWrite": 606,
+   "images": 0,
+   "usd": 0.0014
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.1,
+   "stop": "end_turn",
+   "tokensIn": 15550,
+   "tokensOut": 1103,
+   "cachedIn": 0,
+   "cacheWrite": 9134,
+   "images": 0,
+   "usd": 0.0023
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.3,
+   "stop": "end_turn",
+   "tokensIn": 20768,
+   "tokensOut": 665,
+   "cachedIn": 0,
+   "cacheWrite": 14660,
+   "images": 0,
+   "usd": 0.0555
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 15.3,
+   "stop": "end_turn",
+   "tokensIn": 16775,
+   "tokensOut": 2725,
+   "cachedIn": 0,
+   "cacheWrite": 10319,
+   "images": 0,
+   "usd": 0.066
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.5,
+   "stop": "end_turn",
+   "tokensIn": 917,
+   "tokensOut": 597,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0004
+  },
+  {
+   "label": "text_repair",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.8,
+   "stop": "end_turn",
+   "tokensIn": 11648,
+   "tokensOut": 545,
+   "cachedIn": 0,
+   "cacheWrite": 9547,
+   "images": 0,
+   "usd": 0.0335
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.2,
+   "stop": "end_turn",
+   "tokensIn": 946,
+   "tokensOut": 603,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0004
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.6,
+   "stop": "end_turn",
+   "tokensIn": 21352,
+   "tokensOut": 1628,
+   "cachedIn": 0,
+   "cacheWrite": 14315,
+   "images": 0,
+   "usd": 0.0661
+  },
+  {
+   "label": "repair_narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 15.4,
+   "stop": "end_turn",
+   "tokensIn": 24681,
+   "tokensOut": 3149,
+   "cachedIn": 0,
+   "cacheWrite": 15666,
+   "images": 0,
+   "usd": 0.0887
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 14.3,
+   "stop": "end_turn",
+   "tokensIn": 25303,
+   "tokensOut": 2381,
+   "cachedIn": 0,
+   "cacheWrite": 15820,
+   "images": 0,
+   "usd": 0.0823
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 16,
+   "stop": "end_turn",
+   "tokensIn": 23886,
+   "tokensOut": 2936,
+   "cachedIn": 0,
+   "cacheWrite": 14733,
+   "images": 0,
+   "usd": 0.0845
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 5,
+   "tokensIn": 36492,
+   "tokensOut": 3592,
+   "cachedIn": 0,
+   "cacheWrite": 18788,
+   "usd": 0.0058,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 38446,
+   "tokensOut": 4578,
+   "cachedIn": 0,
+   "cacheWrite": 33901,
+   "usd": 0.2792,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 12,
+   "tokensIn": 246548,
+   "tokensOut": 21603,
+   "cachedIn": 0,
+   "cacheWrite": 177966,
+   "usd": 0.7981,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass (first look fail)",
+  "verification: passed after last resort repair (11 full runs, seeds 88343/88343/88343/88343, ladder trim > open > layouts > bare > spine)"
+ ],
+ "usd": 1.0833,
+ "progress": [
+  {
+   "t": 2,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 2908,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 2910,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 43845,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 43846,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 48622,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 57727,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 57727,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 57727,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 73268,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 73268,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 83783,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 84202,
+   "stage": "repair",
+   "status": "running",
+   "pct": 84,
+   "note": "Fixing 3 problems (round 1)"
+  },
+  {
+   "t": 99636,
+   "stage": "repair",
+   "status": "running",
+   "pct": 86,
+   "note": "Fixing 5 problems (round 2)"
+  },
+  {
+   "t": 115711,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 119074,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (counts)"
+  },
+  {
+   "t": 120796,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Leaving out optional extras"
+  },
+  {
+   "t": 123398,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Opening locked ways"
+  },
+  {
+   "t": 124296,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Simplifying the levels"
+  },
+  {
+   "t": 124935,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Clearing the stuck spots"
+  },
+  {
+   "t": 125475,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Keeping the main path only"
+  },
+  {
+   "t": 125526,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 125594,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 125594,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 125597,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}

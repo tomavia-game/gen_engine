@@ -156,6 +156,10 @@ export function flagUses(spec: GameSpec): { sets: FlagUse[]; reads: FlagUse[] } 
     if (s.objective.type === "choice" && s.objective.ref) reads.push({ flag: s.objective.ref, path: `quests[${qi}].stages[${si}].objective.ref` });
   }));
   if (spec.win.kind === "flag" && spec.win.ref) reads.push({ flag: spec.win.ref, path: "win.ref" });
+  // What a character calls out and which ending is shown depend on flags too (study #114: a
+  // choice read only by a bark and an ending was reported as having no effect).
+  spec.npcs.forEach((n, ni) => (n.barks ?? []).forEach((b, bi) => conds(b.if, `npcs[${ni}].barks[${bi}].if`)));
+  (spec.open?.story?.endings ?? []).forEach((e, ei) => conds(e.if, `open.story.endings[${ei}].if`));
   return { sets, reads };
 }
 

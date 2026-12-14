@@ -1,0 +1,87 @@
+{
+ "at": "2026-12-14T09:14:17.626Z",
+ "runs": [
+  {
+   "prompt": "A detective mystery with no fighting at all. I am an inspector snowed in at a seaside hotel where the owner's pearl necklace has vanished. Walk the hotel from above, question six guests, search their rooms for clues, catch people in lies by showing them what I found, and at the end accuse one of them in the dining room. The ending depends on whether I accuse the right guest.",
+   "ok": true,
+   "seconds": 125.6,
+   "usd": 1.0833,
+   "axes": {
+    "genre": "story_adventure",
+    "view": "top",
+    "combat": "none",
+    "choice": {
+     "view": "top",
+     "genre": "story_adventure",
+     "combat": "none",
+     "structure": "connected",
+     "progression": "story",
+     "narrative": "rich",
+     "tone": "mysterious",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 40.9,
+    "encounters": 2.3,
+    "brief_extras": 4.8,
+    "skeleton_fighters": 5.4,
+    "skeleton_regions": 12.5,
+    "skeleton_people": 13.6,
+    "skeleton_logic": 13.8,
+    "skeleton": 13.8,
+    "asset_match": 3.6,
+    "tables": 5.1,
+    "rules": 5.3,
+    "narrative": 15.3,
+    "comprehension": 6.7,
+    "text_repair": 3.8,
+    "verify_static": 0.6,
+    "repair_skeleton": 40.9,
+    "repair_narrative": 15.4,
+    "verify_full": 9.5
+   },
+   "headline": {
+    "title": "The Pearl Snowfall",
+    "view": "top",
+    "regions": 2,
+    "enemies": 4,
+    "bosses": 0,
+    "npcs": 2,
+    "quests": 1,
+    "dialogueNodes": 8,
+    "rules": 0,
+    "checklist": "4/8"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": false,
+     "goal": true,
+     "step": true,
+     "place": false,
+     "answer": {
+      "goal": "Reach the Long Table in the Dining Room and accuse the pearl thief.",
+      "firstStep": "Talk to Madame Calloway",
+      "where": "Frost Lobby",
+      "confusing": "The screens disagree on where to find Madame Calloway and the Brass Room Key: the opening lines say to talk to her at the Front Desk, while the quest log and her dialogue say Frost Lobby. Also, the Dining Room is the goal, but Madame says it only opens after three caught lies, and the screens don't explain how to catch them."
+     }
+    },
+    {
+     "label": "after_repair",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Catch 3 lies to open the Dining Room, then reach the Long Table there and accuse the pearl thief.",
+      "firstStep": "Talk to Madame Calloway.",
+      "where": "Front Desk",
+      "confusing": "The screens say to find the Brass Room Key both in Frost Lobby and at the Front Desk, and they never explain how to get the clues that prove a guest's lie."
+     }
+    }
+   ]
+  }
+ ]
+}
