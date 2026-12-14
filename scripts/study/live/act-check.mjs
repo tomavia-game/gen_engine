@@ -3,7 +3,7 @@
 // Deaths: only the sim's own death event counts; a respawn without one is a hazard touch.
 import { Player, escapeFrom } from "./act.mjs";
 import { routeTop } from "./nav.mjs";
-import { pickRide, steerPlan } from "./travel.mjs";
+import { pickRide, steerPlan, needsFeet, dismountNow, Approach } from "./travel.mjs";
 import { writeReport } from "./report.mjs";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -176,6 +176,21 @@ for (const [hurt, want] of [[true, "touching it hurt"], [false, "touching it did
   check(!!st && st.ticks > 0 && st.ticks < 12, `a little off the line: the steer key for part of the slice only (${st?.ticks} of 12 ticks)`);
   const corner = steerPlan({ x: 0, y: 0, dir: 0, speed: 12, maxSpeed: 14 }, [{ x: 9, y: 0 }, { x: 9, y: 30 }], 12);
   check(!corner.phases.some((p) => p.keys.includes("KeyW")), "a sharp turn ahead at speed: off the throttle before it");
+}
+
+// Getting off for an on-foot step (Woolwind: mounted 7 to 16 tiles from a sheep to tame for 80 s).
+{
+  const tame = { text: "Tame a Cloud Sheep in the Blossom Terraces: feed it Clover Bundle.", how: "With its food in your bag, walk up slowly and press {interact} to feed it." };
+  const sheep = { area: "open", x: 126.2, y: 250.3, label: "a Cloud Sheep", entity: 90 };
+  check(needsFeet(tame, sheep), "taming a sheep needs feet");
+  check(!needsFeet({ text: "Drive the Beer Truck to Doyle Flat in Fishtown.", how: "Drive it with {move} to the marker. Avoid crashing it." }, { x: 1, y: 1 }), "a drive step does not");
+  check(needsFeet({ text: "Talk to Tock at the Signal Tower in Neon Mile.", how: "Walk up to Tock and press {interact}." }, { x: 1, y: 1 }), "a talk step does");
+  const old = (d, speed) => d < 10 && speed < 2.5;
+  check(!old(7.1, 4) && dismountNow({ dist: 7.1, feet: true }), "7.1 tiles from the sheep at speed 4: the old rule stays on, the new one gets off");
+  check(!dismountNow({ dist: 40, feet: true }), "40 tiles away: ride on");
+  const a = new Approach();
+  a.stalled("s", 12, 0);
+  check(!a.stalled("s", 11.6, 100) && a.stalled("s", 11.5, 200) && dismountNow({ dist: 11.5, feet: true, stalled: true }), "12 tiles off and not getting closer for 3 s (the road ends short): get off");
 }
 
 // The report of a run over several saved states sums their sim time and lists each; a stop from outside

@@ -9,6 +9,7 @@
 //           steering that slows before turns; get off near the target).
 // foot:     the old rule: on foot all the way (running only past 25 tiles, as the old script did).
 // oldsteer: ride, but with the old full-lock steering (W plus A or D held whenever off the line).
+// olddismount: as new, but getting off with the rule before (see the loop).
 // Prints the sim seconds, the share ridden, crashes and skids, the vehicle's condition, and arrival.
 import { readFileSync } from "node:fs";
 import { Button } from "../../../packages/spec/src/index.ts";
@@ -16,7 +17,7 @@ import { buildWorld } from "../../../packages/worldgen/src/index.ts";
 import { createSim } from "../../../packages/sim/src/index.ts";
 import { driveIntent, driveVector } from "../../../packages/runtime/src/input/drive.ts";
 import { routeTop, roadRoute, stepAlong, axisKeys } from "./nav.mjs";
-import { pickRide, steerPlan, routeLength, RIDE_OVER, RUN_OVER, DISMOUNT } from "./travel.mjs";
+import { pickRide, steerPlan, routeLength, needsFeet, dismountNow, Approach, RIDE_OVER, RUN_OVER, DISMOUNT } from "./travel.mjs";
 
 const argv = process.argv.slice(2);
 const [bundle, fx, fy, tx, ty] = argv;
@@ -26,10 +27,27 @@ const b = JSON.parse(readFileSync(bundle!, "utf8"));
 const spec = b.spec;
 const world = buildWorld(spec, spec.meta.seed);
 const sim = createSim({ spec, world, seed: spec.meta.seed, autostart: true, balance: b.balance });
-sim.inject({ area: "open", pos: { x: +fx!, y: +fy! }, godMode: true, noTutorial: true, hour: 10 });
+// --state FILE: a saved state (botplay's gen-study-state/1); --mounted REF: start on a new vehicle or mount
+// of that id; --entity REF: the target is that live entity (a creature that wanders), nearest one, followed;
+// --step "how line": the guide step being done (for the on-foot rule).
+const opt = (n: string) => (argv.indexOf(n) >= 0 ? argv[argv.indexOf(n) + 1] : undefined);
+if (opt("--state")) sim.load(JSON.parse(readFileSync(opt("--state")!, "utf8")).sim);
+sim.inject({ area: "open", pos: { x: +fx!, y: +fy! }, godMode: true, noTutorial: true, hour: 10, ...(opt("--mounted") ? { vehicle: opt("--mounted") } : {}) });
 sim.drainEvents();
 (globalThis as unknown as { document: unknown }).document = { querySelector: () => ({ __genPlayer: { state: sim.state, sim, builtWorld: world, spec } }) };
 const to = { x: +tx!, y: +ty! };
+const entityRef = opt("--entity");
+const stepText = opt("--step") ?? "";
+// --on-foot: the target is a person or creature (the guide's target has an entity), so arriving means on foot.
+const footTarget = !!entityRef || argv.includes("--on-foot");
+let followId = -1;
+const follow = () => {
+  if (!entityRef) return;
+  // The one nearest the given point at the start, then that same animal wherever it wanders.
+  if (followId < 0) followId = sim.state.entities.filter((x) => x.ref === entityRef && x.hp > 0).sort((a, b) => Math.hypot(a.x - to.x, a.y - to.y) - Math.hypot(b.x - to.x, b.y - to.y))[0]?.id ?? -2;
+  const e = sim.state.entities.find((x) => x.id === followId);
+  if (e) (to.x = e.x), (to.y = e.y);
+};
 const P = () => sim.state.entities.find((e) => e.id === sim.state.player.entity)!;
 const kindOf = (ref: string) => spec.vehicles?.find((v: { id: string }) => v.id === ref)?.kind ?? "";
 let crashes = 0, skids = 0, ridden = 0, onFoot = 0, ticks = 0;
@@ -61,19 +79,30 @@ const driveFrame = (k: string[]) => {
 
 let walkRoute: { x: number; y: number }[] | null = null, driveRoute: { x: number; y: number }[] | null = null;
 let blocked = 0, last = { x: NaN, y: NaN }, rideTried = false, minHp = Infinity, maxHp = 0, rideRef = "";
-for (let slice = 0; slice < 3000; slice++) {
+let dismounts = 0;
+const approach = new Approach();
+const maxSlices = Number(opt("--slices") ?? 3000);
+for (let slice = 0; slice < maxSlices; slice++) {
+  follow();
   const p = P();
+  if (argv.includes("--verbose") && slice % 10 === 0) console.log(`slice ${slice} t ${(ticks / 60).toFixed(1)} at ${p.x.toFixed(1)},${p.y.toFixed(1)} ${sim.state.open?.vehicle ? `riding ${sim.state.open.vehicle.ref} speed ${sim.state.open.vehicle.speed.toFixed(1)}` : "on foot"} target ${to.x.toFixed(1)},${to.y.toFixed(1)}`);
   const here = sim.state.open?.vehicle ? sim.state.entities.find((e) => e.id === sim.state.open!.vehicle!.entity)! : p;
-  if (Math.hypot(here.x - to.x, here.y - to.y) < 1.6) break;
+  if (Math.hypot(here.x - to.x, here.y - to.y) < 1.6 && (!footTarget || !sim.state.open?.vehicle)) break;
   if (sim.state.open?.vehicle) {
     const o = sim.state.open.vehicle;
     minHp = Math.min(minHp, o.hp);
     maxHp = o.maxHp;
     rideRef = o.ref;
     const dTo = Math.hypot(here.x - to.x, here.y - to.y);
-    if (dTo < DISMOUNT && Math.abs(o.speed) < 2) {
+    const guide = { how: stepText, text: stepText };
+    // olddismount: the rule before (within 10 tiles, and only once the vehicle had slowed below 2.5 tiles/s
+    // on its own); otherwise act.mjs's rule (travel.mjs dismountNow: brake, then get off).
+    const off = mode === "olddismount" ? dTo < DISMOUNT && Math.abs(o.speed) < 2.5 && !/drive|steer|race|deliver it|park|lose|escape|chase|ram|wreck|tail/i.test(stepText) : stepText ? dismountNow({ dist: dTo, feet: needsFeet(guide, footTarget ? { entity: 1 } : null), stalled: approach.stalled("t", dTo, sim.state.tick) }) : dTo < DISMOUNT && Math.abs(o.speed) < 2;
+    if (off) {
+      for (let k = 0; k < 8 && mode !== "olddismount" && Math.abs(sim.state.open!.vehicle?.speed ?? 0) > 1.2; k++) step(driveFrame(["KeyS"]), 6);
       step({ moveX: 0, moveY: 0, buttons: Button.Interact }, 2);
       step({ moveX: 0, moveY: 0, buttons: 0 }, 20);
+      dismounts++;
       continue;
     }
     if (!driveRoute || slice % 40 === 0) driveRoute = roadRoute([{ x: here.x, y: here.y }, to]);
@@ -125,9 +154,9 @@ for (let slice = 0; slice < 3000; slice++) {
   step({ ...keysToMove(axisKeys(st.dx, st.dy)), buttons: run ? Button.Dash : 0 }, 10);
 }
 const here = sim.state.open?.vehicle ? sim.state.entities.find((e) => e.id === sim.state.open!.vehicle!.entity)! : P();
-const arrived = Math.hypot(here.x - to.x, here.y - to.y) < 1.6;
+const arrived = Math.hypot(here.x - to.x, here.y - to.y) < 1.6 && (!footTarget || !sim.state.open?.vehicle);
 console.log(JSON.stringify({
   mode, arrived, simSec: +(ticks / 60).toFixed(1), riddenSec: +(ridden / 60).toFixed(1), footSec: +(onFoot / 60).toFixed(1), ride: rideRef || "none",
-  crashes, skids, condition: maxHp ? `${minHp}/${maxHp}` : "-", left: +Math.hypot(here.x - to.x, here.y - to.y).toFixed(1),
+  onFoot: !sim.state.open?.vehicle, dismounts, crashes, skids, condition: maxHp ? `${minHp}/${maxHp}` : "-", left: +Math.hypot(here.x - to.x, here.y - to.y).toFixed(1),
 }));
 process.exit(arrived ? 0 : 1);

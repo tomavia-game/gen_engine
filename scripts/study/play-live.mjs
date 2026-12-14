@@ -308,7 +308,8 @@ function record(beat, note, file, s) {
 const MOUSE = { Mouse0: "left", Mouse1: "middle", Mouse2: "right" };
 const keys = {
   held: new Set(),
-  tr: (k) => k,
+  // Until the game's bindings are read: the defaults, with the named actions keys.mjs adds.
+  tr: (k) => ({ "@exit": "KeyE", "@handbrake": "ShiftLeft", "@horn": "KeyG" })[k] ?? k,
   async down(k) {
     const t = this.tr(k);
     if (!t) return;
