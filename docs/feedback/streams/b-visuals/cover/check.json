@@ -1,0 +1,161 @@
+{
+ "game": "The Drowned Archive",
+ "seed": 361983706,
+ "heroMin": 14,
+ "pixelThreshold": 60,
+ "runs": [
+  {
+   "fix": false,
+   "shot": "before_first_frame.webp",
+   "feet": [
+    26.5,
+    39.5
+   ],
+   "box": {
+    "x0": 26.20634758464401,
+    "y0": 38.02604228263217,
+    "x1": 26.997314574393208,
+    "y1": 39.5,
+    "foot": 39.5
+   },
+   "rect": {
+    "x0": 468,
+    "y0": 341,
+    "x1": 500,
+    "y1": 400
+   },
+   "heroDiff": 9.53954802259887,
+   "heroPixels": 0.149,
+   "playerCover": 1,
+   "wallCover": 0,
+   "ghostAlpha": 0.3,
+   "ghostVisible": true,
+   "ghostTint": "#e8f0ff",
+   "covering": [
+    {
+     "i": 279,
+     "alpha": 1,
+     "base": 1
+    },
+    {
+     "i": 280,
+     "alpha": 1,
+     "base": 1
+    },
+    {
+     "i": 281,
+     "alpha": 1,
+     "base": 1
+    }
+   ],
+   "faderSprites": 367,
+   "walked": [
+    26.5,
+    34.52857142857136
+   ],
+   "back": [
+    {
+     "i": 279,
+     "alpha": 1,
+     "base": 1,
+     "coversNow": false
+    },
+    {
+     "i": 280,
+     "alpha": 1,
+     "base": 1,
+     "coversNow": false
+    },
+    {
+     "i": 281,
+     "alpha": 1,
+     "base": 1,
+     "coversNow": false
+    }
+   ],
+   "settled": [
+    1,
+    1,
+    1
+   ],
+   "fadingAfter": 0
+  },
+  {
+   "fix": true,
+   "shot": "after_first_frame.webp",
+   "feet": [
+    26.5,
+    39.5
+   ],
+   "box": {
+    "x0": 26.20634758464401,
+    "y0": 38.02604228263217,
+    "x1": 26.997314574393208,
+    "y1": 39.5,
+    "foot": 39.5
+   },
+   "rect": {
+    "x0": 468,
+    "y0": 341,
+    "x1": 500,
+    "y1": 400
+   },
+   "heroDiff": 17.713629943502823,
+   "heroPixels": 0.294,
+   "playerCover": 1,
+   "wallCover": 0,
+   "ghostAlpha": 0.3,
+   "ghostVisible": true,
+   "ghostTint": "#141024",
+   "covering": [
+    {
+     "i": 279,
+     "alpha": 0.38,
+     "base": 1
+    },
+    {
+     "i": 280,
+     "alpha": 0.38,
+     "base": 1
+    },
+    {
+     "i": 281,
+     "alpha": 0.38,
+     "base": 1
+    }
+   ],
+   "faderSprites": 367,
+   "walked": [
+    26.5,
+    34.52857142857136
+   ],
+   "back": [
+    {
+     "i": 279,
+     "alpha": 1,
+     "base": 1,
+     "coversNow": false
+    },
+    {
+     "i": 280,
+     "alpha": 1,
+     "base": 1,
+     "coversNow": false
+    },
+    {
+     "i": 281,
+     "alpha": 1,
+     "base": 1,
+     "coversNow": false
+    }
+   ],
+   "settled": [
+    1,
+    1,
+    1
+   ],
+   "fadingAfter": 0
+  }
+ ],
+ "pass": true
+}

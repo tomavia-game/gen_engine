@@ -22,6 +22,7 @@ import type { TelegraphLayer } from "./telegraphs";
 import { topLook, topLookInit } from "./open/flesh2d/look";
 import { isStunned, itemIconRef, objectStandIn, walks } from "../assets/stateLook";
 import { isJump, prevPose, ticksSince } from "../render3d/open/smooth";
+import { ghostAlpha, ghostTone, type CoverBox } from "./cover";
 
 const ANIM_FRAMES: Record<Anim, AnimName[]> = {
   idle: ["idle"],
@@ -155,6 +156,11 @@ export class EntityLayer {
   private readonly tl = topLookInit();
   /** Visible area in tiles; entities well outside it skip drawing. */
   view = { x0: -1e9, y0: -1e9, x1: 1e9, y1: 1e9 };
+  /**
+   * Regional top view (render2d/cover.ts): how much of the player scenery hides this frame and how bright
+   * that scenery is lit (0..1). Null keeps the ghost as it was (the open world's 2D layer does not set it).
+   */
+  ghostCover: { wall: number; faded: number; under: number } | null = null;
 
   constructor(private env: EntityEnv) {
     this.layer.sortableChildren = true;
@@ -707,10 +713,68 @@ export class EntityLayer {
     s.position.set(g.root.x + g.body.x, g.root.y + g.body.y);
     s.scale.set(g.body.scale.x * g.sprite.scale.x, g.body.scale.y * g.sprite.scale.y);
     s.rotation = g.body.rotation;
-    s.tint = 0xe8f0ff;
-    // Drawn over itself it changes nothing visible; behind a wall or canopy it shows a soft figure.
-    s.alpha = 0.3 * g.body.alpha;
     s.visible = g.root.visible;
+    this.ghostLook(g);
+  }
+
+  private ghostLook(g: EntityGfx): void {
+    const s = g.ghost;
+    if (!s) return;
+    const gc = this.ghostCover;
+    if (!gc) {
+      s.tint = 0xe8f0ff;
+      // Drawn over itself it changes nothing visible; behind a wall or canopy it shows a soft figure.
+      s.alpha = 0.3 * g.body.alpha;
+      return;
+    }
+    // Regional top view: the scenery over the player is already faded (cover.ts); the ghost is the second
+    // line, shown only while something hides the player, in ink that contrasts with what covers them.
+    s.tint = ghostTone(gc.under).tint;
+    s.alpha = ghostAlpha(gc.wall, gc.faded) * g.body.alpha;
+    s.visible = g.root.visible && s.alpha > 0.01;
+  }
+
+  /** Set this frame's cover of the player (after the cover pass, which runs after `sync`) and restyle the ghost. */
+  setGhostCover(c: { wall: number; faded: number; under: number } | null): void {
+    this.ghostCover = c;
+    const g = this.gfx.get(this.playerId);
+    if (g) this.ghostLook(g);
+  }
+
+  /** The drawn box of an entity's body sprite in tiles, with its sort line (render2d/cover.ts). */
+  private boxOf(g: EntityGfx, out: CoverBox): CoverBox {
+    const t = g.sprite.texture;
+    const w = t.width * Math.abs(g.sprite.scale.x * g.body.scale.x), h = t.height * Math.abs(g.sprite.scale.y * g.body.scale.y);
+    const x = g.root.x + g.body.x, y = g.root.y + g.body.y;
+    out.x0 = (x - w * g.sprite.anchor.x) / T;
+    out.x1 = out.x0 + w / T;
+    out.y0 = (y - h * g.sprite.anchor.y) / T;
+    out.y1 = out.y0 + h / T;
+    out.foot = g.root.zIndex / T;
+    return out;
+  }
+
+  /**
+   * Who scenery must not hide, as drawn boxes: the player first, then threats on screen (enemies,
+   * bosses), then people a marker points at (an interact marker, or `marked`, the guide's target).
+   */
+  coverSubjects(marked: number | undefined, out: CoverBox[] = []): CoverBox[] {
+    out.length = 0;
+    const v = this.view;
+    const pg = this.gfx.get(this.playerId);
+    if (pg?.e && pg.root.visible) out.push(this.boxOf(pg, { x0: 0, y0: 0, x1: 0, y1: 0, foot: 0 }));
+    else return out;
+    for (const g of this.gfx.values()) {
+      const e = g.e;
+      if (!e || g === pg || !g.seen || g.dieT >= 0 || !g.root.visible) continue;
+      const threat = e.kind === "boss" || (e.kind === "enemy" && (e.flags & Flag.Hostile) !== 0);
+      const markedOne = e.id === marked;
+      if (!threat && !markedOne) continue;
+      // In the player's view only (this.view carries a margin; strip it back to the screen).
+      if (e.x < v.x0 + 2 || e.x > v.x1 - 2 || e.y < v.y0 + 2 || e.y > v.y1 - 4) continue;
+      out.push(this.boxOf(g, { x0: 0, y0: 0, x1: 0, y1: 0, foot: 0 }));
+    }
+    return out;
   }
 
   private drawMarker(g: EntityGfx, e: EntityView, x: number, y: number, hTiles: number): void {
