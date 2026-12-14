@@ -249,3 +249,12 @@ Stream I's art tip did not merge onto B's work: both had changed which slots get
 
 Follow-up tip named to the lead at 10:55 UTC: `77df728f` (review fixes f1 to f4 and f8, I's merged tip, the integration head of 10:47). On it: `pnpm typecheck` clean; runtime, spec, verify visuals, pipeline assets, visuals and elements: 113 files, 2037 passed, 2 skipped; the whole pipeline suite one commit earlier 955 passed, 1 failed (`revise/confined.test.ts`, which fails on the integration head alone). State flow on `dc4bc534`: 11 of 11, 286 s.
 
+### Milestone 1 closed for B; Milestone 2 started (11:10 UTC)
+
+The lead merged `0646698c` into its stack (`60f5f6ac`) with no conflict and confirmed the one-judge ruling as met; nothing more is owed for Milestone 1 unless the lead's flow run on the final tree shows something. The mount rule is proven against the sim's real events (`render3d/open/wreck.test.ts`, "a mount at zero health, with the sim's real events"). J replays Heat Run on the live site after the deploy; B sent J the frames it would like (the same moments as the local sheets, a car destroyed by play, the 2D fallback, a chain blast).
+
+Milestone 2 (about 17:00 UTC), in the lead's order:
+1. Sky between islands for stream K's islands layout (K is to send six points; not received yet at 11:10).
+2. Review items f5 to f7 and the rest of f8: workers `visuals-m2-runtime` (f5 the near fade on smoke only; f8 the wreck bake off the hot frame and the stale `burnt.frames`; the flow's regional step; painted fire and smoke flipbooks if both renderers can draw them, with `DRAWN_FX` updated in the same commit) and `visuals-m2-pipeline` (f6 image cost reservations and what a failed call cost; f7 checks on a generated state image before it is used; the remaining half of #63: the hero is generated when the title card refused its library sprite).
+3. Whether the plan draws missing state pictures by default (`PIPELINE_STATE_IMAGES`), once stream A's ranked eval runs say which image model is worth paying for; f7 is its precondition.
+
