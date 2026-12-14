@@ -1,6 +1,6 @@
 # The gallery as a reference library
 
-Every finished game is published, and every published game leaves a **reference card**: a record of what the game is, which art it used, what it is made of and how verification went. When a new game is generated, the pipeline looks for published games that are close to it and, only if some are close enough, reuses art that worked and offers the writing stages set-ups that playtests proved. The creator's wishes always win, the story is always new, and when nothing is close nothing is used.
+Every finished game is published, and every published game leaves a **reference card**: a record of what the game is, which art it used, what it is made of and how verification went. When a new game is generated, the pipeline looks for published games that are close to it and, only if some are close enough, reuses art that worked and (when switched on) offers the writing stages set-ups that playtests proved. The creator's wishes always win, the story is always new, and when nothing is close nothing is used.
 
 This document describes that system as built in the feedback round of 2026-12-14 (stream F; the working notes are in [feedback/streams/f-gallery.md](feedback/streams/f-gallery.md)).
 
@@ -28,7 +28,7 @@ Types: `packages/spec/src/reference.ts`.
 | `what` | kind (regional or open), view, render, open-world family, the onboarding axes as option ids, keywords of the creator's request, a concept line assembled by code, the concept's embedding |
 | `used` | per entity: role, vocabulary id (archetype, movement, weapon kind...), look tags, library asset id and hue; world slot choices; sprites generated for the game with the manifest entry needed to draw them; look ids and palettes |
 | `made` | abilities, weapons, enemies (archetype and tiers), bosses (phases, patterns, tiers, balance multipliers, how the bot's fight went), regions (layout, biome, pacing beats, enemy mix, waves, district), objective types, systems, the open-world set-up (vehicles, recipe ladder shape, mission objective sequences) |
-| `outcome` | verified or not, repair rounds, what the ladder cut, open warning codes, the playtest; later, how people fared (stream H's `telemetry/index.json`) |
+| `outcome` | verified or not, repair rounds, what the ladder cut, open warning codes, the playtest; the human check's verdict, difficulty and minutes (`human`, from `GameBundle.human`; no ids, no line); how people fared (`people`, filled at check time from the host's play data) |
 
 **No story text.** A card never holds a title, a name, a line of dialogue, quest text, the synopsis, the tone sentence, anything from the story bible, or an entity id (ids are derived from names). Entities appear by role, vocabulary id and position. Keywords lose proper nouns, protected names and every word of a name in the game; look tags lose the game's names. The type has no field for free text except look tags and the concept line. Sprite URLs are storage keys and are kept as they are; they are never printed into a prompt. Tests hold this on all four fixtures and end to end (`reference/card.test.ts`, `reference/e2e.test.ts`).
 
@@ -36,17 +36,29 @@ Types: `packages/spec/src/reference.ts`.
 
 `referenceCheck` (`packages/pipeline/src/reference/check.ts`) runs alongside the brief, as soon as the kind and axes of the new game are known.
 
+**The switch** (`reference/mode.ts`, design review 1, ruling 20): `PIPELINE_REFERENCES` in the host's env.
+
+| Value | What happens |
+|---|---|
+| `0` or `off` | No check: no card is loaded and no embedding is asked for. The game's own card is still built and returned, so the library keeps growing. |
+| unset, `art` (the default) | Art reuse only. Asset resolution gets the whole pack; the stages get it without combinations (`packForMode`), so no prompt gets the "Proven in similar games" block and the reuse note never says set-ups were shown. |
+| `all` | Art and the block. |
+
+Art only is the default because the one measurement with real models so far was mixed (design review 1, item 20). Set-ups are switched on by default only once a measurement over the evals suite shows they do not make games worse.
+
 1. Load the cards (`host.loadReferences`). No method, an error or an empty library ends here with no model call.
-2. Hard rules: a card of another kind or view scores 0. **A card made with the 18+ confirmation scores 0 for a game made without it.**
-3. Score: with an embedding on both sides `0.55 × cosine + 0.30 × axes + 0.15 × keywords`; otherwise (the embedding call failed, or old cards without one) `0.65 × axes + 0.35 × keywords`. The cosine is rescaled, because concept lines share a template. Every number is in `REFERENCE_TUNING` (`reference/similarity.ts`) with the measurements behind it.
-4. Cards scoring at least `useAt` (0.62), at most three, become a `ReferencePack`; otherwise the result is null and the run is byte-identical to one without references (`elements/identity.test.ts`, `reference/stages.test.ts`).
+2. How people fared: the host's play data (`host.playData()`, design review 1, ruling 22) puts `outcome.people` on the cards it has trustworthy rows for (`reference/people.ts`). It only reorders cards that are already close. No method, null, an error or `PIPELINE_TELEMETRY=0` give the plain ranking; nothing is bundled with the code.
+3. Hard rules: a card of another kind or view scores 0. **A card made with the 18+ confirmation scores 0 for a game made without it.**
+4. Score: with an embedding on both sides `0.55 × cosine + 0.30 × axes + 0.15 × keywords`; otherwise (the embedding call failed, or old cards without one) `0.65 × axes + 0.35 × keywords`. The cosine is rescaled, because concept lines share a template. Every number is in `REFERENCE_TUNING` (`reference/similarity.ts`) with the measurements behind it.
+5. Cards scoring at least `useAt` (0.62), at most three, become a `ReferencePack`; otherwise the result is null and the run is byte-identical to one without references (`elements/identity.test.ts`, `reference/stages.test.ts`).
+6. **Set-ups only from games that passed the human check** (`reference/pack.ts`): enemies, bosses (with their balance multipliers and how the bot's fight went), regions and the open-world set-up come only from cards whose `outcome.human.verdict` is `"ok"` (`REFERENCE_SETUPS_VERDICT`). `"hard"` and `"trivial"` are the wrong difficulty and `"unproven"` proved nothing. A card with another verdict, or from a game verified before the human check, still lends art, world slots and sprites.
 
 Measured on the fixtures: close requests score 0.70 to 0.93 offline and 0.69 to 0.85 with embeddings; a neighbouring genre 0.31 and 0.56; everything else at most 0.26.
 
 ## Where a pack enters
 
-- **Art, in code** (`packages/pipeline/src/assets/reference.ts`, three one-line calls in `resolve.ts`). For an entity with the same role and vocabulary id whose look tags overlap enough, the proven library asset becomes the pick when the offline pick is poor, or goes first in the shortlist when it is good. A sprite generated for a close game is reused instead of drawing a new one when the look tags nearly match (a stricter bar), which saves an image call. World slots prefer a proven choice among their own candidates. All existing guards still apply (species and sex of cast, one asset per named character).
-- **Writing stages** (`reference/block.ts`). The skeleton, encounters and open-world stages get a "Proven in similar games" block in their retrieved context: enemy archetypes with tiers, enemy mixes per region, boss phase sets, region pacing, district set-ups, vehicle tiers, the recipe ladder's shape, mission objective sequences. Ids and tiers only: no look tags, no asset ids, no balance numbers. The block itself says the set-ups are optional, that the creator's request and choices win, and that every name, character, place, line and story beat must be new. The brief and the story bible get nothing.
+- **Art, in code** (`packages/pipeline/src/assets/reference.ts`, three one-line calls in `resolve.ts`). For an entity with the same role and vocabulary id whose look tags overlap enough, the proven library asset becomes the pick when the offline pick is poor, or goes first in the shortlist when it is good. A sprite generated for a close game is reused instead of drawing a new one when the look tags nearly match (a stricter bar), which saves an image call. Its bytes are copied: fetched from the source game's URL and stored in the new game with `host.putAsset`, so the slot and manifest entry carry the new game's URL and removing the source game does not break the copy. Only http(s) URLs are fetched (8 s timeout); a failed fetch, a reply that is not an image or one over 4 MB means the sprite is not reused and the slot gets a newly drawn one. World slots prefer a proven choice among their own candidates. All existing guards still apply (species and sex of cast, one asset per named character).
+- **Writing stages** (`reference/block.ts`), only with `PIPELINE_REFERENCES=all`. The skeleton, encounters and open-world stages get a "Proven in similar games" block in their retrieved context: enemy archetypes with tiers, enemy mixes per region, boss phase sets, region pacing, district set-ups, vehicle tiers, the recipe ladder's shape, mission objective sequences. Ids and tiers only: no look tags, no asset ids, no balance numbers. The block itself says the set-ups are optional, that the creator's request and choices win, and that every name, character, place, line and story beat must be new. The brief and the story bible get nothing.
 - **The creator is told** (`reference/reuse.ts`). `PipelineOutput.reuse` becomes `Job.reuse`; the progress screen and the play page show its lines under "Built on games like it", for example "Looked at 2 published games like this one." and "Reused 1 sprite made for an earlier game instead of drawing a new one."
 
 ## Why it is safe to leave on
@@ -59,7 +71,8 @@ Measured on the fixtures: close requests score 0.70 to 0.93 offline and 0.69 to 
 ## Limits and what is next
 
 - All cards are read with one query per job. Fine for thousands of games; beyond that the listing should move behind an index, which the `loadReferences` seam allows without touching the pipeline.
-- A removed game's card is deleted by the ops workflow, but a pack built from it earlier may already have put its sprite URLs into another game's bundle; removing a game deletes those files, so a reused sprite would then be missing in the other game (what the player then draws in its place has not been checked). Removing games is rare and manual; check the card's game id in other bundles before removing a game that is weeks old.
+- A removed game's card is deleted by the ops workflow. Games made after sprite copying hold their own copy of every reused sprite; games made before it (the gallery stream's first deploy) may still point at another game's sprite URL, so check the card's game id in other bundles before removing a game made before then.
 - Mission outcomes on a card are coarse (every surviving mission is "proven" when verification passed), and recipe stations are recorded only as "station".
-- Ranking by how people fared is prepared (`outcome.people`) but not fed yet: stream H's play summaries arrive with a later deploy.
+- Ranking by how people fared reads `host.playData()`; the server's implementation is stream H's (a copy of the export read at run time). Until it lands, no data is given and the ranking is the plain one.
+- Set-ups need a card with a human verdict; until stream G's human check stores `GameBundle.human` on new games, packs carry art only even with `PIPELINE_REFERENCES=all`.
 - The model's art shortlist shows a proven asset first but does not label it as proven.
