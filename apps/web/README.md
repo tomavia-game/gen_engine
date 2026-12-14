@@ -18,7 +18,7 @@ Progress screen and what changed (`lib/progress.ts`): a finished job whose build
 
 What the game reused (`reuseLines` in `lib/progress.ts`, `components/make/ReuseNotes.tsx`): when a finished job carries `Job.reuse` (parts taken from similar published games), its plain lines are listed under "Built on games like it", next to what changed on the progress screen and in the creator's note on the play page. Nothing is shown when the field is absent. The mock reports reuse for "[reuse]" prompts.
 
-Automatic gallery: every finished game is published when its job finishes (`published: true`, version 1) and is listed in the gallery; there is no publish step. In the creator's browser the play page shows "In the gallery" in the bar (a link to `/gallery`) and, until they close it, a note saying anyone with the link can play it, with the reuse lines. A game made before this change can still be an unpublished draft (`published: false`, version 0): it opens only in the browser that made it, which sees a Private tag and a Publish button (`PublishDialog`, `POST /api/games/:id/publish`). The mock makes such a draft for "[draft]" prompts.
+Automatic gallery: every finished game is published when its job finishes (`published: true`, version 1) and is listed in the gallery; there is no publish step. In the creator's browser the play page shows "In the gallery" in the bar (a link to `/gallery`) and, on their first visit, a note (top centre, closable) saying anyone with the link can play it, with the reuse lines. A game made before this change can still be an unpublished draft (`published: false`, version 0): it opens only in the browser that made it, which sees a Private tag and a Publish button (`PublishDialog`, `POST /api/games/:id/publish`). The mock makes such a draft for "[draft]" prompts.
 
 Play page: the game's own end card (won or lost, with Play again) is the only one; `PlayClient` mounts none of its own, and Share stays in the bar.
 
@@ -43,6 +43,8 @@ PIPELINE=fake pnpm dev                 # from the repo root; http://localhost:30
 pnpm --filter @gen/web dev:mock
 pnpm --filter @gen/web typecheck
 pnpm vitest run apps/web
+# with the app running: walk prompt -> sheet -> play page -> gallery in a headless browser, screenshots in --out
+scripts/heavy.sh --browser node apps/web/scripts/auto-gallery-check.mjs --base http://localhost:3000 --out /tmp/gen-gallery
 pnpm build                             # next build
 scripts/deploy-vercel.sh               # deploy (see docs/OPERATIONS.md)
 ```

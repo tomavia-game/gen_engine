@@ -57,7 +57,13 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
   // In the creator's browser, say once that the game is in the gallery, with what it reused. Others see nothing.
   useEffect(() => {
     if (!editToken || !game.published || isGalleryNoteSeen(game.id)) return;
+    // Shown on the first visit only; it stays until closed.
     setNoteOpen(true);
+    markGalleryNoteSeen(game.id);
+  }, [editToken, game.id, game.published]);
+
+  useEffect(() => {
+    if (!noteOpen) return;
     const entry = getJobEntryForGame(game.id);
     if (!entry) return;
     let alive = true;
@@ -68,11 +74,10 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
     return () => {
       alive = false;
     };
-  }, [editToken, game.id, game.published]);
+  }, [noteOpen, game.id]);
 
   function closeNote() {
     setNoteOpen(false);
-    markGalleryNoteSeen(game.id);
   }
 
   useEffect(() => {

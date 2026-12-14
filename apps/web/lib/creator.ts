@@ -99,7 +99,7 @@ export function getEditToken(gameId: string): string | undefined {
   return read<Record<string, string>>(GAMES, {})[gameId];
 }
 
-/** Whether the creator closed the play page's "in the gallery" note for this game. */
+/** Whether the play page already showed the creator its "in the gallery" note for this game (shown once). */
 export function isGalleryNoteSeen(gameId: string): boolean {
   return read<string[]>(NOTED, []).includes(gameId);
 }
