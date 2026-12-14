@@ -152,6 +152,8 @@ try {
   const made = await check("make a game through the UI", async () => {
     const t0 = Date.now();
     await page.goto(`${base}/`, { waitUntil: "domcontentloaded" });
+    // A cold dev server compiles the page on first load: wait until it is interactive before typing.
+    await page.waitForLoadState("networkidle", { timeout: 120_000 }).catch(() => {});
     await page.fill("#prompt", "A tiny knight climbs a frozen mountain to ring the bell at the top");
     await page.locator("form button[type=submit]").first().click();
     await page.waitForURL(/\/make\//, { timeout: 60_000 });
