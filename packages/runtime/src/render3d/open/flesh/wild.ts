@@ -48,7 +48,7 @@ export function animalHeight(kind: string | undefined, w: number, h: number): nu
 }
 
 /** The code-drawn animal as placeholder art (one frame, feet at the bottom centre). */
-function animalArt(c: Creature, w: number, h: number): PlaceholderArt {
+export function animalArt(c: Creature, w: number, h: number): PlaceholderArt {
   const canvas = drawAnimal(c.kind, lookColor(c.look?.tags ?? c.name));
   return { canvas, frames: { idle: [{ x: 0, y: 0, w: canvas.width, h: canvas.height, px: canvas.width / 2, py: canvas.height - 2 }] }, tiles: animalHeight(c.kind, w, h), facing: "right" };
 }

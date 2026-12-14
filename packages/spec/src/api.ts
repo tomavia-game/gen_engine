@@ -298,6 +298,8 @@ export interface Job {
    * (PipelineOutput.changes). Absent when nothing was.
    */
   changes?: string[];
+  /** Once done: the visual plan's coverage report (PipelineOutput.visuals). Absent for jobs made before it. */
+  visuals?: import("./visuals").VisualCoverage;
   /**
    * What the game reused from published games that are close to it (art that worked, proven
    * combinations), in plain words for the progress screen. Absent when nothing was close enough.
