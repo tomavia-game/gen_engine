@@ -6,9 +6,9 @@
  * vehicles.ts and vehfx.ts are thin Pixi layers over this file.
  */
 import { WRECK_CLASS_OF, type EntityView } from "@gen/spec";
-import { stageDepth, stageFx, vehicleStage, type StageFx, type VehStage } from "../../render3d/open/wreckPlan";
+import { stageDepth, stageFx, stageOf, type StageFx, type VehStage } from "../../render3d/open/wreckPlan";
 
-export { emitOnTime, fullFxSet, smokeTint, stageDepth, stageFx, vehicleStage, FULL_FX_VEHICLES, SMOKE_DARK, SMOKE_LIGHT, WRECK_SMOKE_S } from "../../render3d/open/wreckPlan";
+export { burns, emitOnTime, fullFxSet, mountDown, smokeTint, stageDepth, stageFx, stageOf, vehicleStage, FULL_FX_VEHICLES, SMOKE_DARK, SMOKE_LIGHT, WRECK_SMOKE_S } from "../../render3d/open/wreckPlan";
 export type { StageFx, VehStage } from "../../render3d/open/wreckPlan";
 
 /* ------------------------------------------------------------------ art */
@@ -35,7 +35,7 @@ export type TopLayout = "top" | "single" | null;
  * heading. The class wreck tries the size class first, then its legacy name (a boat's wreck may
  * still be filed as `heavy`).
  */
-export function wreckArt2d(ref: string, kind: string, ownTop: boolean, probe: (key: string) => TopLayout): { source: Wreck2Source; key?: string } {
+export function wreckArt2d(ref: string, kind: string, ownTop: boolean, probe: (key: string) => TopLayout, ownSingle = false): { source: Wreck2Source; key?: string } {
   const own = `vehicle:${ref}#wreck`;
   if (probe(own) === "top") return { source: "own", key: own };
   const cls = WRECK_CLASS_OF[kind];
@@ -45,6 +45,9 @@ export function wreckArt2d(ref: string, kind: string, ownTop: boolean, probe: (k
     if (probe(key) === "top") return { source: "class", key };
   }
   if (ownTop) return { source: "derived" };
+  // Only a vehicle that is itself one upright picture may become one: a vehicle the fallback draws in code
+  // rotates with its heading, and so does its charred stand-in.
+  if (!ownSingle) return { source: "drawn" };
   if (probe(own) === "single") return { source: "single", key: own };
   for (const c of names) {
     const key = `vehicle:_wreck_${c}`;
@@ -79,8 +82,9 @@ export interface VehLook {
   tint: number;
 }
 
-export function vehLook(e: Pick<EntityView, "hp" | "maxHp" | "flags" | "anim">, wreckAge: number, quality: "low" | "high", baked = true): VehLook {
-  const stage = vehicleStage(e);
+export function vehLook(e: Pick<EntityView, "hp" | "maxHp" | "flags" | "anim">, wreckAge: number, quality: "low" | "high", baked = true, kind = "car"): VehLook {
+  // A mount is always drawn as itself (wreckPlan.stageOf).
+  const stage = stageOf(kind, e);
   const frac = e.maxHp > 0 ? Math.max(0, e.hp / e.maxHp) : 1;
   const depth = stageDepth(stage, frac);
   return { stage, mode: bodyMode(stage), fx: stageFx(stage, depth, wreckAge, quality, frac), tint: bodyTint(stage, depth, baked) };

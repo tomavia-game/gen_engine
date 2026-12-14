@@ -1,0 +1,125 @@
+{
+ "job": "fb_veh_security_hover_cruiser",
+ "group": "fb_vehicles",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_fb_security_hover_cruiser",
+   "kind": "vehicle",
+   "name": "Security Hover Cruiser",
+   "tags": [
+    "security",
+    "hover",
+    "cruiser",
+    "vehicle",
+    "scifi",
+    "future",
+    "police",
+    "law",
+    "siren",
+    "red",
+    "cyan",
+    "blue",
+    "white",
+    "dark",
+    "glowing"
+   ],
+   "desc": "Vehicle: armoured hover patrol car with no wheels, a dark navy and white body, a red and blue light bar and glowing cyan lift pads underneath, no lettering. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_security_hover_cruiser.webp",
+   "w": 1899,
+   "h": 292,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 246,
+      "h": 292,
+      "px": 123,
+      "py": 292
+     },
+     {
+      "x": 248,
+      "y": 17,
+      "w": 318,
+      "h": 275,
+      "px": 159,
+      "py": 275
+     },
+     {
+      "x": 568,
+      "y": 69,
+      "w": 376,
+      "h": 223,
+      "px": 188,
+      "py": 223
+     },
+     {
+      "x": 946,
+      "y": 46,
+      "w": 319,
+      "h": 246,
+      "px": 160,
+      "py": 246
+     },
+     {
+      "x": 1267,
+      "y": 35,
+      "w": 245,
+      "h": 257,
+      "px": 123,
+      "py": 257
+     }
+    ],
+    "top": [
+     {
+      "x": 1514,
+      "y": 60,
+      "w": 385,
+      "h": 232,
+      "px": 193,
+      "py": 116
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 246,
+      "h": 292,
+      "px": 123,
+      "py": 292
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "none",
+   "hue": 14,
+   "hueShare": 0.118,
+   "colors": [
+    "#3a3945",
+    "#585667",
+    "#e5d5c8",
+    "#251c1a",
+    "#c7b5a9"
+   ],
+   "roles": [
+    "hover",
+    "vehicle",
+    "scifi",
+    "police",
+    "law",
+    "siren"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_security_hover_cruiser#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-14T09:51:07.039Z"
+}

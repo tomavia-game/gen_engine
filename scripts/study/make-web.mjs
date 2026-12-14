@@ -2,7 +2,7 @@
 // The home page's form, the design sheet, the plan review, the progress screen (which renders
 // the draft and uploads the screenshots the build's visual check needs), then the play link.
 //
-//   scripts/heavy.sh --browser node scripts/study/make-web.mjs <config.json> [--out DIR] [--site URL] [--budget 25]
+//   scripts/heavy.sh --browser node scripts/study/make-web.mjs <config.json> [--out DIR] [--site URL] [--api URL] [--budget 25]
 //
 // The config is make.mjs's: { slug, prompt, answers?, mature?, notes?, review?, changes?, model? },
 // and for round B also:
@@ -29,13 +29,15 @@
 // One POST /api/jobs spends one of the site's eight games per IP per day. The script refuses to
 // run when DIR/state.json already has a job: finish that one with `make.mjs --resume`.
 // Exit codes: 0 done, 1 failed, 2 usage or refused to run, 3 no Savant switch, 4 the site said 429
-// (this IP's games for today are spent), 5 the site said 503 (the day's budget is spent).
+// (this IP's games for today are spent), 5 the site said 503 (the day's budget is spent), 6 the
+// site's security checkpoint (a 403/429 page or a challenge instead of the app): stop, never retry.
 // The browser says what it is: the user agent ends with "gen-study-harness" (and the automation
 // header of the telemetry stream is sent by play-live.mjs once that exists).
 import { createRequire } from "node:module";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
+import { apiBase, checkpoint, pace } from "./site.mjs";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
@@ -51,6 +53,9 @@ if (!cfgFile) {
 }
 const cfg = JSON.parse(await readFile(cfgFile, "utf8"));
 const site = opt("site", process.env.STUDY_SITE ?? "https://gen-engine-ten.vercel.app").replace(/\/$/, "");
+// The script's own reads (the game record after the flow) go to the API's own address; the
+// pages keep calling the site, as the product does (scripts/study/site.mjs).
+const api0 = apiBase(site, opt("api"));
 const out = opt("out", join("study-runs", cfg.slug));
 const budgetMs = Number(opt("budget", "25")) * 60_000;
 const accessCode = process.env.STUDY_ACCESS_CODE ?? "TOMAVIAFRIENDS";
@@ -240,7 +245,15 @@ const finish = async (code) => {
 };
 
 // 1. The home page: the prompt, the access code, the model switch.
-await page.goto(site + "/", { waitUntil: "domcontentloaded", timeout: 60_000 });
+try {
+  await checkpoint(page, await page.goto(site + "/", { waitUntil: "domcontentloaded", timeout: 60_000 }));
+} catch (e) {
+  state.error = e.message;
+  state.checkpoint = true;
+  log(e.message);
+  await snap("checkpoint");
+  await finish(e.exit ?? 1);
+}
 await page.locator("textarea").first().waitFor({ timeout: 30_000 });
 // A fill before React hydrates stays in the box but never reaches the form's state (seen on a cold
 // dev server: the text shows, the counter says 0/600 and Begin says the idea is too short). So fill
@@ -424,7 +437,7 @@ if (job?.changes?.length) log(`the build changed:\n  - ${job.changes.join("\n  -
 // 4. The game record and the bundle, as make.mjs keeps them.
 if (job?.status === "done" && job.gameId) {
   const get = async (url) => { const r = await ctx.request.get(url); return r.ok() ? r : null; };
-  const g = await get(`${site}/api/games/${job.gameId}`);
+  const g = await get(`${api0}/api/games/${job.gameId}`);
   const game = g ? (await g.json()).game : null;
   if (game) {
     await writeFile(join(out, "game.json"), JSON.stringify(game, null, 2));
@@ -436,10 +449,14 @@ if (job?.status === "done" && job.gameId) {
     }
     log(`bundle saved; play at ${site}/g/${job.gameId}`);
   }
-  await playPage(job.gameId).catch((e) => { state.play = { ...(state.play ?? {}), error: String(e?.message ?? e).slice(0, 300) }; log(`play page: ${state.play.error}`); });
+  await playPage(job.gameId).catch((e) => {
+    state.play = { ...(state.play ?? {}), error: String(e?.message ?? e).slice(0, 300) };
+    if (e?.exit === 6) state.checkpoint = true;
+    log(`play page: ${state.play.error}`);
+  });
   await keepStorage(job.gameId);
 }
-await finish(job?.status === "done" ? 0 : 1);
+await finish(state.checkpoint ? 6 : job?.status === "done" ? 0 : 1);
 
 // 5. "Play now", as a person clicks it: the play page's title screen, whether the game was published
 // (milestone 1 publishes every finished game), and which creator panels the page offers.
@@ -447,9 +464,19 @@ async function playPage(gameId) {
   const play = (state.play = {});
   const link = page.getByRole("link", { name: /Play now/ });
   play.playNowShown = (await link.count()) > 0;
+  // A person reads the "ready" line before clicking.
+  await pace();
+  // "Play now" is a client-side link: its page data comes as a fetch, so watch every answer for /g/.
+  let blocked = null;
+  const watch = (r) => { if (/\/g\//.test(r.url()) && (r.status() === 403 || r.status() === 429)) blocked ??= r; };
+  page.on("response", watch);
   if (play.playNowShown) await link.first().click();
   else await page.goto(`${site}/g/${gameId}`, { waitUntil: "domcontentloaded" });
   await page.waitForURL(/\/g\//, { timeout: 60_000 });
+  await page.waitForTimeout(1500);
+  page.off("response", watch);
+  if (blocked) await checkpoint(page, blocked);
+  await checkpoint(page, null);
   const t = Date.now();
   // The regional title (.gx-title) and the open-world title share the class; software WebGL is slow.
   play.titleShown = await page.locator(".gx-title").first().waitFor({ timeout: 180_000 }).then(() => true, () => false);
@@ -466,7 +493,7 @@ async function playPage(gameId) {
     privateTag: (await page.locator("text=Private").count()) > 0,
   };
   if (play.creator.reviseButton) play.reviseLabel = await page.locator('[data-testid="creator-button"]').getAttribute("aria-label");
-  const r = await ctx.request.get(`${site}/api/games/${gameId}`);
+  const r = await ctx.request.get(`${api0}/api/games/${gameId}`);
   if (r.ok()) {
     const g = (await r.json()).game;
     play.published = g.published ?? null;

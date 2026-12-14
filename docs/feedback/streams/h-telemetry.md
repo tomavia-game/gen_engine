@@ -131,7 +131,14 @@ The reader found no client string reaching a file or a prompt, and found integri
 | m4: game and session ids readable in counter names | Session counters and the accepted-session mark are keyed hashes (HMAC with the day's secret) | `telemetry.test.ts` |
 | m7, m8: two claims in docs and comments | `auto` is a label the client sets, trusted only to lower what a session counts for; a beacon carries the site's cookies like any same-origin request, the site sets none for players and the route reads none | docs |
 
-Left for Milestone 2 by the lead's ruling: the export writes the pending store and live copy only when the workflow on `main` says so (m2; the workflow's push trigger is already `main` only); a `missions` section per mission and stage with the recorder remembering the last active stage (m6); whole minutes in the raw key (m9).
+Left for Milestone 2 by the lead's ruling: a `missions` section per mission and stage with the recorder remembering the last active stage (m6).
+
+Done in Milestone 2:
+
+| Finding | Fix | Proof |
+|---|---|---|
+| m2: an export run from another branch wrote production's pending store and live copy | The workflow's push trigger is `main` only, and the script is safe by itself: with `STORAGE=aws` it writes the pending store and stores the live copy only with `TELEMETRY_EXPORT_WRITE=1`, which the workflow sets only on `refs/heads/main`. Otherwise it is a dry run (`exportMode`): it reads production, computes everything, writes files only into a `TELEMETRY_DIR` that is not the repository's `telemetry/` (pending numbers in that folder's `pending/`), never on the repository's own folder, stores no live copy and prints a notice. The workflow skips its commit step off `main`. Local storage is not shared and is always written | `packages/server/src/telemetryExport.test.ts` (the decision; the dry-run pending store never writes the storage); `telemetry.path.test.ts`: a dry run on a storage that throws on `putTelemetryPending`, `deleteTelemetryPending` and `putPlayData` exports a game over the floor, leaves the repository folder byte for byte and production's pending entry in place; then the writing run stores both |
+| m9: the raw key held the arrival time to the millisecond | Key, record and expiry hold the arrival minute (`telemetryKey`, `telemetryMinute`); a suffix taken in that minute draws a new one instead of overwriting. Keys order by minute only, so the script's settle window is three minutes (never under 90 s against AWS): a whole minute, the API's 30 s timeout and clock skew. Old millisecond keys sort with the new ones (same width and prefix) | `telemetry.test.ts`, `storage/aws.test.ts`: names and keys on the minute, a mix of old and new keys listed in order and paged by cursor, a collision kept as two batches; `telemetryExport.test.ts`: the settle window |
 
 ### Where client-sent data is handled (for a security read)
 

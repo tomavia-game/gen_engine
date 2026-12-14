@@ -1,0 +1,125 @@
+{
+ "job": "fb_enm_gang_bruiser",
+ "group": "fb_foes_period",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_fb_gang_bruiser",
+   "kind": "enemy",
+   "name": "Gang Bruiser",
+   "tags": [
+    "gang",
+    "bruiser",
+    "enemy",
+    "period",
+    "brute",
+    "charger",
+    "gangster",
+    "criminal",
+    "noir",
+    "brass",
+    "huge",
+    "adult",
+    "man"
+   ],
+   "desc": "A period enemy, a huge adult man gangster bruiser of the 1930s in a waistcoat with rolled shirt sleeves and a flat cap, brass knuckles on both fists; suits the brute, charger archetypes.",
+   "biomes": [
+    "downtown",
+    "harbor",
+    "city",
+    "suburbs"
+   ],
+   "file": "enemy/enm_fb_gang_bruiser.webp",
+   "w": 1419,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 170,
+      "h": 320,
+      "px": 85,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 172,
+      "y": 13,
+      "w": 215,
+      "h": 307,
+      "px": 96,
+      "py": 307
+     },
+     {
+      "x": 389,
+      "y": 17,
+      "w": 199,
+      "h": 303,
+      "px": 86,
+      "py": 303
+     }
+    ],
+    "tell": [
+     {
+      "x": 590,
+      "y": 18,
+      "w": 239,
+      "h": 302,
+      "px": 107,
+      "py": 302
+     }
+    ],
+    "attack": [
+     {
+      "x": 831,
+      "y": 18,
+      "w": 318,
+      "h": 302,
+      "px": 122,
+      "py": 302
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1151,
+      "y": 15,
+      "w": 268,
+      "h": 305,
+      "px": 149,
+      "py": 305
+     }
+    ]
+   },
+   "tiles": 1.8,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.997,
+   "colors": [
+    "#684737",
+    "#3a2418",
+    "#e4a879",
+    "#e8caa6",
+    "#94654a"
+   ],
+   "roles": [
+    "humanoid",
+    "gang",
+    "gangster",
+    "criminal",
+    "noir",
+    "period",
+    "brute",
+    "charger"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enm_gang_bruiser#0",
+    "batch": "fb_foes_period"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T08:26:37.563Z"
+}

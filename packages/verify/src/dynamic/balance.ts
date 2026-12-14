@@ -255,5 +255,8 @@ export function playFrom(spec: GameSpec, world: BuiltWorld, seed: number, balanc
   sim.inject(at);
   sim.drainEvents();
   const bot = new Bot(sim, spec, { seed, hints, maxSeconds: maxSeconds ?? 1200, maxBossAttempts: 3 });
-  return bot.run();
+  const run = bot.run();
+  // Not a whole playthrough: readers of report.playtests must be able to tell (PlaytestResult.from).
+  run.result.from = "boss";
+  return run;
 }

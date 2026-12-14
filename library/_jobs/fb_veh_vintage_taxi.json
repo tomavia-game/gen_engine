@@ -1,0 +1,124 @@
+{
+ "job": "fb_veh_vintage_taxi",
+ "group": "fb_vehicles",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_fb_vintage_taxi",
+   "kind": "vehicle",
+   "name": "Vintage Taxi",
+   "tags": [
+    "vintage",
+    "taxi",
+    "vehicle",
+    "car",
+    "period",
+    "civilian",
+    "noir",
+    "yellow",
+    "black",
+    "1930s",
+    "cab",
+    "tall",
+    "boxy",
+    "body",
+    "directional"
+   ],
+   "desc": "Vehicle: 1930s taxi cab with a tall boxy body, running boards, round headlamps, yellow paint with a black roof and a small roof lamp. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_vintage_taxi.webp",
+   "w": 1767,
+   "h": 340,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 187,
+      "h": 339,
+      "px": 94,
+      "py": 339
+     },
+     {
+      "x": 189,
+      "y": 0,
+      "w": 302,
+      "h": 340,
+      "px": 151,
+      "py": 340
+     },
+     {
+      "x": 493,
+      "y": 77,
+      "w": 378,
+      "h": 263,
+      "px": 189,
+      "py": 263
+     },
+     {
+      "x": 873,
+      "y": 22,
+      "w": 300,
+      "h": 318,
+      "px": 150,
+      "py": 318
+     },
+     {
+      "x": 1175,
+      "y": 21,
+      "w": 206,
+      "h": 319,
+      "px": 103,
+      "py": 319
+     }
+    ],
+    "top": [
+     {
+      "x": 1383,
+      "y": 142,
+      "w": 384,
+      "h": 198,
+      "px": 192,
+      "py": 99
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 187,
+      "h": 339,
+      "px": 94,
+      "py": 339
+     }
+    ]
+   },
+   "tiles": 1.9,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.82,
+   "colors": [
+    "#463a35",
+    "#e99715",
+    "#66544a",
+    "#281b15",
+    "#fbb529"
+   ],
+   "roles": [
+    "car",
+    "vehicle",
+    "period",
+    "taxi",
+    "civilian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_vintage_taxi#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-14T08:27:43.739Z"
+}

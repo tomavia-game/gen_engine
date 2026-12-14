@@ -227,6 +227,17 @@ What round 2 shows: balance, text and look edits now cost one to two cents and 1
 
 - 2026-12-14 09:53 UTC: the tip named to the lead is `ca130f94` (on the lead's tree `debaf979`), replacing `464fa951`. Added: one judge only (`revise/confirm.ts` calls G's `checkBossFight` directly; the local fallback is deleted; `stray.test.ts` compares verdicts on the Bit Bounce fixture); the model-free open-world repairs stream K listed (the finale's gate, a key turned into a plain item, the win moved to the finale, a pylon turned into a torch) pass the confinement guard only when the published game had the matching error; the screenshots wait rule is a pure function (`shotsWaitLeft`) with an exact test. Run on the tip: typecheck of spec, verify, pipeline, server and web; 1,243 tests pass in pipeline, server, web and spec, 2 fail (`elements/library.test.ts`, failing on the lead's tree alone as well); the browser flow 15 of 15.
 
+- 2026-12-14 10:05 UTC: follow-up tip `e77c509e` for code review 5 (an independent reader on the merged revise and controls code; no blocker; the token checks, the limit under concurrency, the refund once, publish order, proof on both paths and refusals were found sound). Done for Milestone 1, each with a test: the content check runs before the lock (a request that dies in it leaves no lock behind); a per-address daily cap on revision requests (`MAX_REVISIONS_PER_IP_PER_DAY`, default 12); the bias loops stop at the job's deadline with a plain reason; the controls route asks `activeRevision`; the edit token is never read from the query string; the comment on `refused` and `unsupported` in `revision.ts`. Run on the tip: typecheck of spec, pipeline, server and web; 537 tests in the revise folder, identity, run, server, web and spec; the flow 15 of 15.
+
+### Milestone 2 list (from code review 5 and earlier)
+
+- An outcome that ends after paid work should count, or get its own outcome: `refused` from the whole-game limits check at the end of a run and `unsupported` from the "cannot remove what the game is won by" check on the rebuild path are given back today, so full runs can be repeated up to the caps (nine jobs a game, eight attempts a day, twelve a day per address).
+- The counters are added before the job is written; a death between the two loses an edit (a tiny window). After the job is written, a failing `updateGame(revisingJobId)` leaves a job that never runs until the stale rule, and its lock token can be released twice.
+- A worker that dies after publishing and before ending its job has its edit given back by the stale check although the edit was published.
+- A fully injected clock for the screenshots wait (the rule is tested as a pure function; the end-to-end test uses wide real-time windows).
+- The visual check for revisions; a human judge for open worlds; G's calibration for the confirming playtest; B's `planVisuals` in `finishGame`; smaller structural rewrite calls; an addition that names a place may also change that place.
+- The real-model round on the live site with Claude after the deploy (design review 1, ruling 36).
+
 ### What the next agent must know
 
 - Entry points: `runRevision` in `packages/pipeline/src/revise/run.ts` (triage, then `direct.ts` for balance, text, look and renames, or the section path for additions and removals), `finishGame` in `packages/pipeline/src/finish.ts`, the route and job in `packages/server/src/handler.ts`, `jobs/revise.ts`, `revise/` (lock, end, active), the drawer in `apps/web/components/play/creator/`.

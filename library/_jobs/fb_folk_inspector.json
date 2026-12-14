@@ -1,0 +1,122 @@
+{
+ "job": "fb_folk_inspector",
+ "group": "fb_folk_regional",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_inspector",
+   "kind": "character",
+   "name": "Police Inspector",
+   "tags": [
+    "police",
+    "inspector",
+    "npc",
+    "villager",
+    "city",
+    "castle",
+    "village",
+    "detective",
+    "mystery",
+    "hotel",
+    "humanoid",
+    "guard",
+    "grey",
+    "stern",
+    "middle"
+   ],
+   "desc": "NPC: a stern middle-aged man police inspector in a long grey overcoat and a bowler hat with a neat moustache and a small notebook.",
+   "biomes": [
+    "city",
+    "castle",
+    "dungeon",
+    "village"
+   ],
+   "file": "character/npc_inspector.webp",
+   "w": 1154,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 157,
+      "h": 320,
+      "px": 74,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 159,
+      "y": 4,
+      "w": 185,
+      "h": 316,
+      "px": 89,
+      "py": 316
+     },
+     {
+      "x": 346,
+      "y": 3,
+      "w": 179,
+      "h": 317,
+      "px": 86,
+      "py": 317
+     }
+    ],
+    "jump": [
+     {
+      "x": 527,
+      "y": 24,
+      "w": 188,
+      "h": 296,
+      "px": 89,
+      "py": 296
+     }
+    ],
+    "cast": [
+     {
+      "x": 717,
+      "y": 0,
+      "w": 207,
+      "h": 320,
+      "px": 77,
+      "py": 320
+     }
+    ],
+    "hurt": [
+     {
+      "x": 926,
+      "y": 5,
+      "w": 228,
+      "h": 315,
+      "px": 133,
+      "py": 315
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.959,
+   "colors": [
+    "#887466",
+    "#f4c696",
+    "#573927",
+    "#2a1509",
+    "#695549"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "guard"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_inspector#0",
+    "batch": "fb_folk_regional"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T08:28:31.440Z"
+}

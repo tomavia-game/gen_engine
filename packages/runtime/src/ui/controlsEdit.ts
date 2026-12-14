@@ -286,6 +286,31 @@ export function setTouch(kind: ControlKind, game: ControlsSpec | null | undefine
   return edit(kind, game, next, msg);
 }
 
+/* -------------------------------------------------------------------- undo */
+
+/**
+ * What Undo puts back after one change (a rebind, a removed key, a preset): the player's
+ * layer as it was before that change. The screen offers it in the status line until the next
+ * change; Undo itself offers nothing (no redo).
+ */
+export interface ControlsUndo {
+  player: ControlsSpec;
+}
+
+/** The Undo an applied edit offers: the layer before it, or null when the edit changed nothing in force. */
+export function undoFor(kind: ControlKind, game: ControlsSpec | null | undefined, before: ControlsSpec, edit: ControlsEdit): ControlsUndo | null {
+  if (edit.issues.length) return null;
+  const was = resolveControls(kind, game, before);
+  const now = resolveControls(kind, game, edit.player);
+  return JSON.stringify(was) === JSON.stringify(now) ? null : { player: before };
+}
+
+/** The edit that restores the player's controls to what they were before the undone change. */
+export function undoEdit(kind: ControlKind, game: ControlsSpec | null | undefined, undo: ControlsUndo): ControlsEdit {
+  const issues = controlIssues(kind, mergeControls(game, undo.player));
+  return { player: undo.player, issues, message: issues.length ? issues[0]!.message : "Undone. Your controls are as they were before that change." };
+}
+
 /** Whether an action can take another input on a device. */
 export function canAdd(inputs: readonly string[]): boolean {
   return inputs.length < CONTROL_MAX_INPUTS;

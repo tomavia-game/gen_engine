@@ -1,0 +1,128 @@
+{
+ "job": "fb_enemy_infected_runner",
+ "group": "fb_enemies",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_infected_runner",
+   "kind": "enemy",
+   "name": "Infected Runner",
+   "tags": [
+    "infected",
+    "runner",
+    "zombie",
+    "outbreak",
+    "enemy",
+    "city",
+    "chaser",
+    "charger",
+    "ambusher",
+    "humanoid",
+    "undead",
+    "red",
+    "green",
+    "white",
+    "grey"
+   ],
+   "desc": "A city enemy, a gaunt tall adult woman in a clean pale torn nightgown with plain even pale grey-green skin, blank white eyes and matted hair, empty hands, sprinting bent forward, no stains, no wounds and nothing red; suits the chaser, charger, ambusher archetypes.",
+   "biomes": [
+    "city",
+    "harbor",
+    "downtown",
+    "suburbs",
+    "crypt",
+    "haunted",
+    "dungeon",
+    "ruins"
+   ],
+   "file": "enemy/enm_infected_runner.webp",
+   "w": 1168,
+   "h": 259,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 106,
+      "h": 259,
+      "px": 35,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 108,
+      "y": 26,
+      "w": 168,
+      "h": 233,
+      "px": 68,
+      "py": 233
+     },
+     {
+      "x": 278,
+      "y": 20,
+      "w": 192,
+      "h": 239,
+      "px": 123,
+      "py": 239
+     }
+    ],
+    "tell": [
+     {
+      "x": 472,
+      "y": 41,
+      "w": 192,
+      "h": 218,
+      "px": 87,
+      "py": 218
+     }
+    ],
+    "attack": [
+     {
+      "x": 666,
+      "y": 40,
+      "w": 278,
+      "h": 219,
+      "px": 104,
+      "py": 219
+     }
+    ],
+    "hurt": [
+     {
+      "x": 946,
+      "y": 23,
+      "w": 222,
+      "h": 236,
+      "px": 136,
+      "py": 236
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 32,
+   "hueShare": 0.64,
+   "colors": [
+    "#c6bba3",
+    "#45372a",
+    "#675849",
+    "#877966",
+    "#a89a84"
+   ],
+   "roles": [
+    "humanoid",
+    "undead",
+    "chaser",
+    "charger",
+    "ambusher"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_infected_runner#1",
+    "batch": "fb_enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T09:58:45.262Z"
+}

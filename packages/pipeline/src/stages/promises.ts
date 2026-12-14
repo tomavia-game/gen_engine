@@ -162,6 +162,33 @@ const destination = (st: QuestStage): string => {
  * beats and fight gates go, fighting companions become medics, and an open world's districts lose
  * their hostile spawns. Enemies a regional game asks the player to dodge stay: they are hazards.
  */
+/**
+ * Items some quest stage or gate asks for whose only source is an ordinary enemy's drop, with the
+ * enemy that drops them. Anything a place, a person, a shop, a quest or a rule also gives is left alone.
+ */
+export function fightOnlyNeeds(s: Spec): Map<string, string> {
+  const items = new Set(s.items.map((i) => i.id));
+  const needed = new Set<string>();
+  const need = (ref: string | undefined) => { if (ref && items.has(ref)) needed.add(ref); };
+  for (const q of s.quests) for (const st of q.stages) (need(st.objective.ref), need(st.objective.to));
+  for (const r of s.regions) for (const c of r.connections) need(c.gate?.ref);
+  for (const o of s.objects) need(o.gate?.ref);
+  // Every other way to get an item: the whole spec as text, without the enemies' and bosses' drop lists.
+  const rest = JSON.stringify({ ...s, enemies: s.enemies.map((e) => ({ ...e, drops: [] })), bosses: s.bosses.map((b) => ({ ...b, drops: [] })), quests: s.quests.map((q) => ({ ...q, stages: q.stages.map((st) => ({ ...st, objective: null, text: "" })) })), brief: null, text: null });
+  const out = new Map<string, string>();
+  for (const e of s.enemies) {
+    for (const d of e.drops) {
+      if (!needed.has(d.item) || out.has(d.item)) continue;
+      // Named anywhere else (a treasure beat, a chest, a give_item, a shop row, a reward): it has another source or a gate; gates alone do not give it.
+      const elsewhere = rest.split(`"${d.item}"`).length - 1;
+      const asGate = s.regions.reduce((n, r) => n + r.connections.filter((c) => c.gate?.ref === d.item).length, 0) + s.objects.filter((o) => o.gate?.ref === d.item).length;
+      const own = 1; // its entry in spec.items
+      if (elsewhere - asGate - own <= 0) out.set(d.item, e.id);
+    }
+  }
+  return out;
+}
+
 /** What stands where a boss fight stood in a game with no fighting: a challenge that is not a fight. */
 function challengeBeats(view: "side" | "top"): { beat: "hazards" | "platforming"; ref: string }[] {
   return view === "side"
@@ -192,6 +219,14 @@ export function peaceFix(addPromise: boolean): Fix {
         const lair = s.regions.find((r) => r.id === lairs.get(b.id));
         if (!lair) continue;
         for (const d of b.drops) if (d.chance >= 0.5 && s.items.some((i) => i.id === d.item)) lair.beats.push({ beat: "treasure", ref: d.item });
+      }
+
+      // What a quest stage or a gate needs and only a fight gave goes into a chest where that foe
+      // stood (the same rule as for the boss): the player can no longer win it by fighting.
+      for (const [item, from] of fightOnlyNeeds(s)) {
+        const home = s.regions.find((r) => r.enemies.some((x) => x.enemy === from)) ?? s.regions[0]!;
+        home.beats.push({ beat: "treasure", ref: item });
+        changes.push(`item ${item}: now in a chest in ${home.id}, because only fighting ${from} gave it`);
       }
 
       // Fight stages become trips to the fight's place.

@@ -1,5 +1,8 @@
 /** Vehicle destruction in the 3D open world: stages, the burnt body's art, effects per stage, scorch marks, the blast. */
 import { describe, expect, it } from "vitest";
+import { BlastClaims, vehLook } from "../../render2d/open/wreck2d";
+import { vehEvent, type VehSink } from "../../render2d/open/vehfx";
+import { burns, mountDown, stageOf } from "./wreckPlan";
 import { Flag } from "@gen/spec";
 import { FULL_FX_VEHICLES, SMOKE_DARK, SMOKE_LIGHT, WRECK_SMOKE_S, emitOnTime, fullFxSet, smokeTint, stageDepth, stageFx, vehicleStage, wreckArt, type SlotLayout } from "./wreckPlan";
 import { SCORCH_AGE_FADE_S, SCORCH_CAP, SCORCH_FADE_S, SCORCH_HOLD_S, ScorchPool } from "./decals";
@@ -102,8 +105,11 @@ describe("the burnt body's art", () => {
     expect(wreckArt("street_sedan", "car", true, probe({ "vehicle:_wreck_car": "single" })).source).toBe("derived");
   });
 
-  it("uses a single view only for a vehicle with no directional art, else the model", () => {
-    expect(wreckArt("cart", "car", false, probe({ "vehicle:_wreck_car": "single" }))).toEqual({ source: "single", key: "vehicle:_wreck_car" });
+  it("uses a single view only for a vehicle that is itself one picture; a model-drawn vehicle gets the charred model", () => {
+    expect(wreckArt("cart", "car", false, probe({ "vehicle:_wreck_car": "single" }), true)).toEqual({ source: "single", key: "vehicle:_wreck_car" });
+    // Drawn as the low-poly model in a bundle that carries the legacy single-view wreck: never the fixed picture.
+    expect(wreckArt("cart", "car", false, probe({ "vehicle:_wreck_car": "single" })).source).toBe("model");
+    expect(wreckArt("cart", "car", false, probe({ "vehicle:_wreck_car": "dir" }))).toEqual({ source: "class", key: "vehicle:_wreck_car" });
     expect(wreckArt("cart", "car", false, probe({})).source).toBe("model");
     expect(wreckArt("pony", "mount", false, probe({})).source).toBe("model");
   });
@@ -202,5 +208,42 @@ describe("the blast", () => {
     fx.handle({ t: "explosion", x: 1, y: 1, r: 2, element: "fire" });
     expect(asked).toBe(1);
     expect(scorch[0]![2]).toBeLessThan(2 * BLAST.scorch);
+  });
+});
+
+describe("a mount is an animal: hurt, then gone (code review 5, f1)", () => {
+  const view = (over: Partial<{ hp: number; flags: number; anim: "idle" | "dead" }>) => ({ hp: 100, maxHp: 100, flags: 0, anim: "idle" as const, ...over });
+  it("is drawn as itself at every health, on the fuse and as a husk, in both renderers' shared rule", () => {
+    for (const v of [view({ hp: 50 }), view({ hp: 20 }), view({ hp: 0, flags: Flag.Wrecking }), view({ hp: 0, flags: Flag.Wrecked, anim: "dead" })]) {
+      expect(stageOf("mount", v)).toBe("intact");
+      expect(stageOf("car", v)).not.toBe("intact");
+    }
+    expect(burns("mount")).toBe(false);
+    expect(burns("boat")).toBe(true);
+  });
+  it("is not drawn once the sim has taken it down; a hurt one still is", () => {
+    expect(mountDown("mount", view({ hp: 20 }))).toBe(false);
+    expect(mountDown("mount", view({ hp: 0, flags: Flag.Wrecking }))).toBe(true);
+    expect(mountDown("mount", view({ hp: 0, flags: Flag.Wrecked, anim: "dead" }))).toBe(true);
+    expect(mountDown("car", view({ hp: 0, flags: Flag.Wrecked, anim: "dead" }))).toBe(false);
+  });
+  it("gets no smoke, flames or sparks from the 2D look either", () => {
+    const look = vehLook(view({ hp: 0, flags: Flag.Wrecking }), 0, "high", true, "mount");
+    expect(look.stage).toBe("intact");
+    expect(look.fx.smoke + look.fx.flames + look.fx.sparks).toBe(0);
+    expect(vehLook(view({ hp: 0, flags: Flag.Wrecking }), 0, "high", true, "car").stage).toBe("burning");
+  });
+  it("draws no blast and no stage effects for a mount's events in the 2D fallback", () => {
+    let calls = 0;
+    const count = () => { calls++; };
+    const sink = new Proxy({}, { get: (_t, k) => (k === "flipbook" ? () => { calls++; return false; } : count) }) as unknown as VehSink;
+    const claims = new BlastClaims();
+    const animal = () => ({ x: 5, y: 5, dir: 0, len: 1.6, wid: 0.7, speed: 0, animal: true });
+    for (const stage of ["dented", "smoking", "burning", "wreck"] as const)
+      vehEvent(sink, { t: "destruct", id: 9, kind: "vehicle", ref: "pony", stage, from: "intact", x: 5, y: 5, dir: 0, cause: "shot" }, animal, claims, "high");
+    expect(vehEvent(sink, { t: "explosion", x: 5, y: 5, r: 2.5, element: "fire", source: 9 }, animal, claims, "high")).toBe(-1);
+    expect(calls).toBe(0);
+    // The sim's one event for a mount (stream C): gone from intact. Dust where it stood, no blast.
+    expect(vehEvent(sink, { t: "destruct", id: 9, kind: "vehicle", ref: "pony", stage: "gone", from: "intact", x: 5, y: 5, dir: 0, cause: "shot" }, animal, claims, "high")).toBe(1);
   });
 });

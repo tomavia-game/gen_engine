@@ -19,6 +19,7 @@ Playwright with Chromium (not a repo dependency: it resolves from the machine's 
 | Make or resume, through the API | `NODE_USE_ENV_PROXY=1 node scripts/study/make.mjs <config> [--out DIR] [--site URL] [--resume] [--strict]` | a config, `state.json` | the same files without `web/` |
 | Revise | `scripts/study/revise.mjs <run-dir> [--site URL] [--via web\|api] [--config FILE]` | `state.json`, `secret.json`, `config.json` | `revisions.json`, `bundle-v<N>.json`, `bundle-latest.json`, `web/rev<i>-*.png` |
 | A whole round | `scripts/study/make-round-web.sh <round> [--site URL] [--only a,b] [--date D] [--no-revise\|--revise-only] [--via web\|api]` | `scripts/study/rounds/<round>/*.json` | all of the above per game, then `keep.sh` |
+| Save controls | `scripts/study/controls-save.mjs <run-dir> [--via web\|api] [--action ID] [--key CODE] [--again]` | `state.json`, `secret.json` | `controls-save.json` (versions, controls before and after, the response verbatim), `web/controls-save-*.png` |
 | Keep | `scripts/study/keep.sh <round> <date> [slug ...]` | `study-runs/<round>/*/` | `docs/study/<date>/data/<slug>/`, `docs/study/<date>/bundles/<slug>.json` |
 | Read | `node_modules/.bin/tsx scripts/study/inspect.ts <run-dir> [--static-only]` | `bundle.json` | `inspect.md`, `inspect.json`: verify on the shipped spec, plain-text check, every player-facing string, regions, missions and stages, the asset table, world checks |
 | Bot play | `node_modules/.bin/tsx scripts/study/botplay.ts <run-dir> [--seeds 1,2] [--skills low,mid,high] [--wall 300]` | `bundle.json` | `botplay.md`, `botplay.json`, `traces/`, `states/*.json` (sim saves at every mission, stage, area and boss, for the browser step) |
@@ -32,6 +33,27 @@ machine: `scripts/heavy.sh --browser node scripts/study/make-web.mjs …`,
 time per study session. `make-round-web.sh` does this itself (`STUDY_NO_GATE=1` skips the gate on
 a machine without `flock`). For a remote site, Node's own `fetch` (`make.mjs`, `revise.mjs`) needs
 `NODE_USE_ENV_PROXY=1` behind the workspace proxy; the round script sets it.
+
+### Talking to the live site
+
+The live site's pages sit behind Vercel's security checkpoint, which answered 403 to a machine
+that polled pages and `/api` with plain requests. The rules (`scripts/study/site.mjs`):
+
+- The scripts' own API calls (`make.mjs`; the game reads in `make-web.mjs`; polling and
+  `--via api` in `revise.mjs`; `controls-save.mjs`) go to the API's own address: `--api URL`,
+  else `STUDY_API`, else `apiUrl` in `infra/outputs.json` when the site is the live one. A local site
+  serves its API itself. The pages a headless browser opens keep calling the site, as the product
+  does. CDN bundles are fetched from the CDN. No forwarding header is ever sent: the Lambda takes
+  the client address from the connection.
+- Page loads are paced like a person's: a few seconds between navigations, no reload loops, and at
+  least `STUDY_GAP` seconds (default 20) between two games of a round.
+- A page that answers 403 or 429, or a page that is not the app (a challenge), stops the run
+  (exit 6) with a clear message. It is never retried.
+- A POST that writes (intake, start, approve, revise, controls) is never retried. A failure is
+  recorded with its status and body verbatim.
+
+`scripts/study/live-checks.md` has the post-deploy checks of a controls save and a revision on an
+old game.
 
 ### make-web.mjs
 

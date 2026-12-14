@@ -60,6 +60,20 @@ export const PAINTED_ROAD_STYLES: ReadonlySet<string> = new Set(["downtown", "re
 export const FX_NAMES = ["explosion", "fire", "smoke", "debris_metal", "debris_wood", "debris_stone", "scorch", "water_blast"] as const;
 export type FxName = (typeof FX_NAMES)[number];
 
+/**
+ * The effects whose painted art a renderer really draws, by kind of game. This is the one list:
+ * the open-world renderers preload exactly these slots, and the pipeline resolves and counts as
+ * "matched" only these. Every other effect is drawn by its procedural stand-in whatever the
+ * library holds, and the visual plan reports it as that (code review 5, f2). Add a name here in
+ * the same change that makes a renderer draw its art.
+ */
+export const DRAWN_FX: { readonly open: readonly FxName[]; readonly regional: readonly FxName[] } = {
+  open: ["explosion", "debris_metal", "scorch"],
+  regional: [],
+};
+/** The painted effects the renderers of this kind of game draw. */
+export const drawnFx = (open: boolean): readonly FxName[] => (open ? DRAWN_FX.open : DRAWN_FX.regional);
+
 /** How the runtime stands in for a state when the bundle has no art for it. */
 export type StandIn =
   /** Baked from the base sprite: charred, windows burnt out, crumpled. */
