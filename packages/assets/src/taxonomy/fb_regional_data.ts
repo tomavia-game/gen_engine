@@ -110,13 +110,13 @@ export const FB_FOLK = [
 ];
 
 /**
- * Held weapons: `name: description` and roles. Thrown things are drawn upright in the hand
+ * Held weapons: `name: description` and roles. Thrown things are drawn upright on their own
  * (vertical layout, pivot at the grip below them); fists point right (horizontal layout).
  */
 export type HeldRow = [entry: string, roles: string];
 
 export const FB_THROWN: HeldRow[] = [
-  ["throwing coin: a spinning gold coin with a bright glint, held up between two fingers", "ranged,thrown,coin"],
+  ["throwing coin: a spinning gold coin with a bright glint", "ranged,thrown,coin"],
   ["throwing gear: a spinning brass cog with sharp teeth and a golden glint", "ranged,thrown,gear,cog"],
   ["fuse bomb: a round black iron bomb with a short lit fuse and orange sparks", "ranged,thrown,bomb,thrown_bomb"],
   ["fire pot: a round clay pot with a burning rag fuse and glowing orange cracks", "ranged,thrown,bomb,thrown_bomb,fire"],
@@ -134,7 +134,7 @@ export const FB_SLINGS: HeldRow[] = [
 ];
 
 export const FB_CHARMS: HeldRow[] = [
-  ["spark orb: a small glowing orange ember fireball with a golden spark trail, floating above an open palm", "magic,ranged,spark,fire,orb,ember"],
+  ["spark orb: a small glowing orange ember fireball with a golden spark trail", "magic,ranged,spark,fire,orb,ember"],
   ["sun orb: a glowing golden sun orb with warm rays", "magic,ranged,sun,orb,fire"],
   ["water wand: a slim blue glass wand with a jet of water spraying from its tip", "magic,ranged,melee,water,wand,splash"],
   ["ward charm: a small knotted straw charm with a brass bell and a pale blue glow", "magic,ranged,charm,bell"],

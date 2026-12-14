@@ -1,0 +1,69 @@
+{
+ "job": "fb_block_ice",
+ "group": "fb_blocks",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_blk_ice",
+   "kind": "texture",
+   "name": "Ice Block",
+   "tags": [
+    "ice",
+    "block",
+    "texture",
+    "seamless",
+    "top view",
+    "rock",
+    "frozen",
+    "cold",
+    "blue",
+    "white",
+    "pale",
+    "solid"
+   ],
+   "desc": "Block texture, top view, drawn on cubes and tiles: pale blue solid ice with white cracks and frosty bubbles inside.",
+   "biomes": [],
+   "file": "texture/tex_blk_ice.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 203,
+   "hueShare": 0.935,
+   "colors": [
+    "#97c7e4",
+    "#c7e4f4",
+    "#72aed4",
+    "#f4fbfd",
+    "#5293be"
+   ],
+   "roles": [
+    "block",
+    "rock",
+    "ice",
+    "frozen",
+    "cold"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_block_ice#0",
+    "batch": "fb_blocks"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-14T07:32:24.852Z"
+}

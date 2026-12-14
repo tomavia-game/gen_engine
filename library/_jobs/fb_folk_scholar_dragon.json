@@ -1,0 +1,125 @@
+{
+ "job": "fb_folk_scholar_dragon",
+ "group": "fb_folk_regional",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_scholar_dragon",
+   "kind": "character",
+   "name": "Scholar Dragon",
+   "tags": [
+    "scholar",
+    "dragon",
+    "npc",
+    "villager",
+    "volcano",
+    "castle",
+    "cave",
+    "mountain",
+    "gold",
+    "hoard",
+    "red",
+    "huge",
+    "flecked",
+    "scales",
+    "chibi"
+   ],
+   "desc": "NPC: a huge red dragon with gold-flecked scales and tiny spectacles on its snout, curled on a heap of gold coins.",
+   "biomes": [
+    "volcano",
+    "castle",
+    "dungeon",
+    "village",
+    "city",
+    "cave",
+    "crystal_cave",
+    "mountain"
+   ],
+   "file": "character/npc_scholar_dragon.webp",
+   "w": 1689,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 280,
+      "h": 320,
+      "px": 145,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 282,
+      "y": 0,
+      "w": 281,
+      "h": 320,
+      "px": 149,
+      "py": 320
+     },
+     {
+      "x": 565,
+      "y": 0,
+      "w": 280,
+      "h": 320,
+      "px": 149,
+      "py": 320
+     }
+    ],
+    "jump": [
+     {
+      "x": 847,
+      "y": 0,
+      "w": 271,
+      "h": 320,
+      "px": 140,
+      "py": 320
+     }
+    ],
+    "cast": [
+     {
+      "x": 1120,
+      "y": 1,
+      "w": 293,
+      "h": 319,
+      "px": 140,
+      "py": 319
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1415,
+      "y": 8,
+      "w": 274,
+      "h": 312,
+      "px": 142,
+      "py": 312
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 22,
+   "hueShare": 0.985,
+   "colors": [
+    "#b84628",
+    "#782915",
+    "#d76638",
+    "#471908",
+    "#f3bb75"
+   ],
+   "roles": [
+    "npc",
+    "dragon"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_scholar_dragon#0",
+    "batch": "fb_folk_regional"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:31:22.606Z"
+}

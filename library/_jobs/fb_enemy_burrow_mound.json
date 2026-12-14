@@ -1,0 +1,124 @@
+{
+ "job": "fb_enemy_burrow_mound",
+ "group": "fb_enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_burrow_mound",
+   "kind": "enemy",
+   "name": "Burrow Mound",
+   "tags": [
+    "burrow",
+    "mound",
+    "dirt",
+    "mud",
+    "nest",
+    "anthill",
+    "enemy",
+    "forest",
+    "spawner",
+    "construct",
+    "brown",
+    "dark",
+    "hole",
+    "monster"
+   ],
+   "desc": "A forest enemy, a brown dirt mound with a dark hole on top, pebbles and tiny ants crawling out; suits the spawner archetype.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "farm",
+    "village",
+    "desert",
+    "ruins",
+    "temple"
+   ],
+   "file": "enemy/enm_burrow_mound.webp",
+   "w": 1916,
+   "h": 579,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 344,
+      "h": 295,
+      "px": 171,
+      "py": 295
+     }
+    ],
+    "walk": [
+     {
+      "x": 346,
+      "y": 4,
+      "w": 381,
+      "h": 291,
+      "px": 168,
+      "py": 291
+     },
+     {
+      "x": 729,
+      "y": 8,
+      "w": 378,
+      "h": 287,
+      "px": 227,
+      "py": 287
+     }
+    ],
+    "tell": [
+     {
+      "x": 1109,
+      "y": 19,
+      "w": 326,
+      "h": 276,
+      "px": 168,
+      "py": 276
+     }
+    ],
+    "attack": [
+     {
+      "x": 1437,
+      "y": 18,
+      "w": 479,
+      "h": 277,
+      "px": 179,
+      "py": 277
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 297,
+      "w": 377,
+      "h": 282,
+      "px": 136,
+      "py": 282
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.882,
+   "colors": [
+    "#a7653b",
+    "#78452a",
+    "#371609",
+    "#c8844b",
+    "#887726"
+   ],
+   "roles": [
+    "construct",
+    "spawner"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_burrow_mound#0",
+    "batch": "fb_enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:29:36.605Z"
+}

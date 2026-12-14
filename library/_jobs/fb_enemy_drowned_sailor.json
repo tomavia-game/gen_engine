@@ -1,0 +1,130 @@
+{
+ "job": "fb_enemy_drowned_sailor",
+ "group": "fb_enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_drowned_sailor",
+   "kind": "enemy",
+   "name": "Drowned Sailor",
+   "tags": [
+    "drowned",
+    "sailor",
+    "ghost",
+    "frozen",
+    "enemy",
+    "sea",
+    "chaser",
+    "lobber",
+    "guard",
+    "spirit",
+    "undead",
+    "green",
+    "blue",
+    "soggy",
+    "monster"
+   ],
+   "desc": "A sea enemy, a soggy blue-green sailor ghost in a torn striped shirt with dripping seaweed and a faint glow; suits the chaser, lobber, guard archetypes.",
+   "biomes": [
+    "beach",
+    "underwater",
+    "crypt",
+    "haunted",
+    "dungeon",
+    "ruins"
+   ],
+   "file": "enemy/enm_drowned_sailor.webp",
+   "w": 1469,
+   "h": 259,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 185,
+      "h": 259,
+      "px": 58,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 187,
+      "y": 17,
+      "w": 238,
+      "h": 242,
+      "px": 78,
+      "py": 242
+     },
+     {
+      "x": 427,
+      "y": 18,
+      "w": 270,
+      "h": 241,
+      "px": 100,
+      "py": 241
+     }
+    ],
+    "tell": [
+     {
+      "x": 699,
+      "y": 1,
+      "w": 232,
+      "h": 258,
+      "px": 92,
+      "py": 258
+     }
+    ],
+    "attack": [
+     {
+      "x": 933,
+      "y": 30,
+      "w": 305,
+      "h": 229,
+      "px": 73,
+      "py": 229
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1240,
+      "y": 1,
+      "w": 229,
+      "h": 258,
+      "px": 121,
+      "py": 258
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 43,
+   "hueShare": 0.276,
+   "colors": [
+    "#87aa97",
+    "#678878",
+    "#373827",
+    "#c9b897",
+    "#485856"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#90ff90"
+   },
+   "roles": [
+    "spirit",
+    "undead",
+    "chaser",
+    "lobber",
+    "guard"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_drowned_sailor#0",
+    "batch": "fb_enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:29:39.834Z"
+}

@@ -1,0 +1,125 @@
+{
+ "job": "fb_folk_fur_trapper",
+ "group": "fb_folk_regional",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_fur_trapper",
+   "kind": "character",
+   "name": "Fur Trapper",
+   "tags": [
+    "fur",
+    "trapper",
+    "npc",
+    "villager",
+    "forest",
+    "snow",
+    "mountain",
+    "hunter",
+    "pelts",
+    "humanoid",
+    "merchant",
+    "wiry",
+    "man",
+    "hat",
+    "long"
+   ],
+   "desc": "NPC: a wiry man trapper with a fur hat, a long beard, a patched coat and rabbit pelts on his belt.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "farm",
+    "village",
+    "snow",
+    "mountain"
+   ],
+   "file": "character/npc_fur_trapper.webp",
+   "w": 1291,
+   "h": 325,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 5,
+      "w": 175,
+      "h": 320,
+      "px": 104,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 177,
+      "y": 6,
+      "w": 202,
+      "h": 319,
+      "px": 101,
+      "py": 319
+     },
+     {
+      "x": 381,
+      "y": 6,
+      "w": 199,
+      "h": 319,
+      "px": 99,
+      "py": 319
+     }
+    ],
+    "jump": [
+     {
+      "x": 582,
+      "y": 33,
+      "w": 224,
+      "h": 292,
+      "px": 100,
+      "py": 292
+     }
+    ],
+    "cast": [
+     {
+      "x": 808,
+      "y": 0,
+      "w": 238,
+      "h": 325,
+      "px": 110,
+      "py": 325
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1048,
+      "y": 4,
+      "w": 243,
+      "h": 321,
+      "px": 165,
+      "py": 321
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.997,
+   "colors": [
+    "#482815",
+    "#764829",
+    "#d8a876",
+    "#b98657",
+    "#956739"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "merchant"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_fur_trapper#0",
+    "batch": "fb_folk_regional"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:30:58.811Z"
+}

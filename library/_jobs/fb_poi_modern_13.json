@@ -1,7 +1,7 @@
 {
  "job": "fb_poi_modern_13",
  "group": "fb_poi_modern",
- "attempt": 0,
+ "attempt": 1,
  "problems": [],
  "assets": [
   {
@@ -28,30 +28,30 @@
     "downtown"
    ],
    "file": "prop/prop_poi_mansion_gate.webp",
-   "w": 501,
+   "w": 468,
    "h": 512,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 501,
+      "w": 468,
       "h": 512,
-      "px": 251,
+      "px": 234,
       "py": 512
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
-   "hue": 28,
-   "hueShare": 0.644,
+   "hue": 30,
+   "hueShare": 0.828,
    "colors": [
-    "#463b38",
-    "#d7ba97",
-    "#b89777",
-    "#977a66",
-    "#261b16"
+    "#382617",
+    "#574638",
+    "#dab489",
+    "#987558",
+    "#65676a"
    ],
    "light": {
     "r": 3,
@@ -72,7 +72,7 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_poi_modern_13#0",
+    "sheet": "fb_poi_modern_13#1",
     "batch": "fb_poi_modern"
    }
   },
@@ -100,30 +100,30 @@
     "downtown"
    ],
    "file": "prop/downtown/prop_poi_penthouse_tower_door.webp",
-   "w": 447,
+   "w": 367,
    "h": 512,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 447,
+      "w": 367,
       "h": 512,
-      "px": 224,
+      "px": 184,
       "py": 512
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
-   "hue": 27,
-   "hueShare": 0.749,
+   "hue": 30,
+   "hueShare": 0.859,
    "colors": [
-    "#564a46",
-    "#372b27",
-    "#784928",
-    "#a86618",
-    "#d79837"
+    "#564639",
+    "#372619",
+    "#c78937",
+    "#774717",
+    "#fce6a7"
    ],
    "solid": {
     "w": 0.85,
@@ -139,10 +139,10 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_poi_modern_13#0",
+    "sheet": "fb_poi_modern_13#1",
     "batch": "fb_poi_modern"
    }
   }
  ],
- "finishedAt": "2026-12-14T07:02:55.020Z"
+ "finishedAt": "2026-12-14T07:35:42.522Z"
 }

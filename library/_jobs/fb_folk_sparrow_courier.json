@@ -1,0 +1,124 @@
+{
+ "job": "fb_folk_sparrow_courier",
+ "group": "fb_folk_regional",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_sparrow_courier",
+   "kind": "character",
+   "name": "Sparrow Courier",
+   "tags": [
+    "sparrow",
+    "courier",
+    "npc",
+    "villager",
+    "village",
+    "meadow",
+    "forest",
+    "beach",
+    "bird",
+    "robin",
+    "parrot",
+    "animal",
+    "merchant",
+    "red",
+    "orange"
+   ],
+   "desc": "NPC: a small brown sparrow with an orange chest, bright round eyes, a tiny red scarf and a little blue satchel.",
+   "biomes": [
+    "village",
+    "meadow",
+    "forest",
+    "autumn_woods",
+    "farm",
+    "beach"
+   ],
+   "file": "character/npc_sparrow_courier.webp",
+   "w": 1768,
+   "h": 325,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 5,
+      "w": 283,
+      "h": 320,
+      "px": 161,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 285,
+      "y": 9,
+      "w": 291,
+      "h": 316,
+      "px": 162,
+      "py": 316
+     },
+     {
+      "x": 578,
+      "y": 8,
+      "w": 291,
+      "h": 317,
+      "px": 163,
+      "py": 317
+     }
+    ],
+    "jump": [
+     {
+      "x": 871,
+      "y": 18,
+      "w": 291,
+      "h": 307,
+      "px": 155,
+      "py": 307
+     }
+    ],
+    "cast": [
+     {
+      "x": 1164,
+      "y": 2,
+      "w": 318,
+      "h": 323,
+      "px": 160,
+      "py": 323
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1484,
+      "y": 0,
+      "w": 284,
+      "h": 325,
+      "px": 169,
+      "py": 325
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.897,
+   "colors": [
+    "#f5cb97",
+    "#975b34",
+    "#381908",
+    "#b87745",
+    "#c74a34"
+   ],
+   "roles": [
+    "npc",
+    "animal",
+    "merchant"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_sparrow_courier#0",
+    "batch": "fb_folk_regional"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:30:19.116Z"
+}

@@ -1,0 +1,68 @@
+{
+ "job": "fb_block_coral",
+ "group": "fb_blocks",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_blk_coral",
+   "kind": "texture",
+   "name": "Coral Block",
+   "tags": [
+    "coral",
+    "block",
+    "texture",
+    "seamless",
+    "top view",
+    "rock",
+    "reef",
+    "sea",
+    "orange",
+    "pink",
+    "holes"
+   ],
+   "desc": "Block texture, top view, drawn on cubes and tiles: pink and orange coral rock full of small holes and tiny shell bits.",
+   "biomes": [],
+   "file": "texture/tex_blk_coral.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 9,
+   "hueShare": 0.999,
+   "colors": [
+    "#f88877",
+    "#e76859",
+    "#faa796",
+    "#b95747",
+    "#fac9b5"
+   ],
+   "roles": [
+    "block",
+    "rock",
+    "coral",
+    "reef",
+    "sea"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_block_coral#0",
+    "batch": "fb_blocks"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-14T07:32:32.651Z"
+}

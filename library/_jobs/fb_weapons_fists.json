@@ -1,0 +1,195 @@
+{
+ "job": "fb_weapons_fists",
+ "group": "fb_weapons",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "wpn_gloved_fist",
+   "kind": "weapon",
+   "name": "Gloved Fist",
+   "tags": [
+    "gloved",
+    "fist",
+    "melee",
+    "fists",
+    "punch",
+    "unarmed",
+    "weapon",
+    "held",
+    "brown",
+    "clenched",
+    "leather",
+    "glove",
+    "equipment"
+   ],
+   "desc": "Held weapon sprite: a clenched fist in a brown leather glove, knuckles forward, pointing right.",
+   "biomes": [],
+   "file": "weapon/wpn_gloved_fist.webp",
+   "w": 384,
+   "h": 290,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 290,
+      "px": 108,
+      "py": 180
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "right",
+   "hue": 22,
+   "hueShare": 0.997,
+   "colors": [
+    "#985833",
+    "#673a24",
+    "#ba7444",
+    "#3c2214",
+    "#e49748"
+   ],
+   "roles": [
+    "weapon",
+    "horizontal",
+    "melee",
+    "fist",
+    "fists",
+    "punch",
+    "unarmed"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_weapons_fists#0",
+    "batch": "fb_weapons"
+   }
+  },
+  {
+   "id": "wpn_wrapped_fist",
+   "kind": "weapon",
+   "name": "Wrapped Fist",
+   "tags": [
+    "wrapped",
+    "fist",
+    "melee",
+    "fists",
+    "punch",
+    "knuckles",
+    "unarmed",
+    "weapon",
+    "held",
+    "bare",
+    "clenched",
+    "cloth",
+    "wraps",
+    "equipment"
+   ],
+   "desc": "Held weapon sprite: a bare clenched fist with cloth wraps around the knuckles, pointing right.",
+   "biomes": [],
+   "file": "weapon/wpn_wrapped_fist.webp",
+   "w": 384,
+   "h": 287,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 287,
+      "px": 108,
+      "py": 178
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "right",
+   "hue": 28,
+   "hueShare": 0.989,
+   "colors": [
+    "#67371a",
+    "#e6c59a",
+    "#e59a66",
+    "#a78769",
+    "#b86b44"
+   ],
+   "roles": [
+    "weapon",
+    "horizontal",
+    "melee",
+    "fist",
+    "fists",
+    "punch",
+    "knuckles",
+    "unarmed"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_weapons_fists#0",
+    "batch": "fb_weapons"
+   }
+  },
+  {
+   "id": "wpn_paw_claws",
+   "kind": "weapon",
+   "name": "Paw Claws",
+   "tags": [
+    "paw",
+    "claws",
+    "melee",
+    "swipe",
+    "unarmed",
+    "weapon",
+    "held",
+    "white",
+    "furry",
+    "tipped",
+    "equipment"
+   ],
+   "desc": "Held weapon sprite: a small furry paw with white-tipped claws out, swiping, pointing right.",
+   "biomes": [],
+   "file": "weapon/wpn_paw_claws.webp",
+   "w": 384,
+   "h": 285,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 285,
+      "px": 108,
+      "py": 177
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.992,
+   "colors": [
+    "#583319",
+    "#c56b2b",
+    "#e38a38",
+    "#89431c",
+    "#f4dbb5"
+   ],
+   "roles": [
+    "weapon",
+    "horizontal",
+    "melee",
+    "claws",
+    "paw",
+    "swipe",
+    "unarmed"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_weapons_fists#0",
+    "batch": "fb_weapons"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:32:04.247Z"
+}

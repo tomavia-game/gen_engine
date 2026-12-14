@@ -1,7 +1,7 @@
 {
  "job": "fb_poi_scifi_6",
  "group": "fb_poi_scifi",
- "attempt": 0,
+ "attempt": 1,
  "problems": [],
  "assets": [
   {
@@ -27,30 +27,30 @@
     "alien"
    ],
    "file": "prop/prop_poi_trade_kiosk.webp",
-   "w": 463,
+   "w": 433,
    "h": 512,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 463,
+      "w": 433,
       "h": 512,
-      "px": 232,
+      "px": 217,
       "py": 512
      }
     ]
    },
    "tiles": 4,
    "facing": "front",
-   "hue": 26,
-   "hueShare": 0.885,
+   "hue": 20,
+   "hueShare": 0.639,
    "colors": [
-    "#e8b887",
-    "#a96734",
-    "#57290b",
-    "#d9664a",
-    "#6b7665"
+    "#e76a1c",
+    "#dbb9a5",
+    "#f2d9c6",
+    "#866659",
+    "#9c8476"
    ],
    "light": {
     "r": 3,
@@ -70,7 +70,7 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_poi_scifi_6#0",
+    "sheet": "fb_poi_scifi_6#1",
     "batch": "fb_poi_scifi"
    }
   },
@@ -97,30 +97,30 @@
     "lab"
    ],
    "file": "prop/prop_poi_armoury_module.webp",
-   "w": 489,
+   "w": 492,
    "h": 512,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 489,
+      "w": 492,
       "h": 512,
-      "px": 245,
+      "px": 246,
       "py": 512
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
-   "hue": 25,
-   "hueShare": 0.507,
+   "hue": 18,
+   "hueShare": 0.24,
    "colors": [
-    "#76767b",
-    "#685b56",
-    "#a48b78",
-    "#483428",
-    "#d9a45a"
+    "#948b8a",
+    "#574848",
+    "#75696a",
+    "#d7baa8",
+    "#3a2825"
    ],
    "solid": {
     "w": 0.85,
@@ -135,10 +135,10 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_poi_scifi_6#0",
+    "sheet": "fb_poi_scifi_6#1",
     "batch": "fb_poi_scifi"
    }
   }
  ],
- "finishedAt": "2026-12-14T07:07:07.670Z"
+ "finishedAt": "2026-12-14T07:37:41.236Z"
 }

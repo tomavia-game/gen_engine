@@ -1,0 +1,122 @@
+{
+ "job": "fb_folk_kobold_steward",
+ "group": "fb_folk_regional",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_kobold_steward",
+   "kind": "character",
+   "name": "Kobold Steward",
+   "tags": [
+    "kobold",
+    "steward",
+    "npc",
+    "villager",
+    "castle",
+    "library",
+    "lizard",
+    "humanoid",
+    "red",
+    "gold",
+    "brass",
+    "crimson",
+    "slim",
+    "scaled",
+    "chibi"
+   ],
+   "desc": "NPC: a slim red-scaled kobold lizard in a crimson steward coat with a brass jaw plate, gold pince-nez and a heavy key ring.",
+   "biomes": [
+    "castle",
+    "dungeon",
+    "village",
+    "city",
+    "library"
+   ],
+   "file": "character/npc_kobold_steward.webp",
+   "w": 1620,
+   "h": 340,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 20,
+      "w": 243,
+      "h": 320,
+      "px": 143,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 245,
+      "y": 25,
+      "w": 261,
+      "h": 315,
+      "px": 156,
+      "py": 315
+     },
+     {
+      "x": 508,
+      "y": 27,
+      "w": 267,
+      "h": 313,
+      "px": 155,
+      "py": 313
+     }
+    ],
+    "jump": [
+     {
+      "x": 777,
+      "y": 36,
+      "w": 264,
+      "h": 304,
+      "px": 141,
+      "py": 304
+     }
+    ],
+    "cast": [
+     {
+      "x": 1043,
+      "y": 0,
+      "w": 285,
+      "h": 340,
+      "px": 148,
+      "py": 340
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1330,
+      "y": 8,
+      "w": 290,
+      "h": 332,
+      "px": 177,
+      "py": 332
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 13,
+   "hueShare": 0.875,
+   "colors": [
+    "#c7563a",
+    "#883528",
+    "#270a05",
+    "#59241a",
+    "#d58936"
+   ],
+   "roles": [
+    "npc",
+    "humanoid"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_kobold_steward#0",
+    "batch": "fb_folk_regional"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:31:29.676Z"
+}

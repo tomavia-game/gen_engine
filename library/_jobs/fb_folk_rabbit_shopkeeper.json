@@ -1,0 +1,121 @@
+{
+ "job": "fb_folk_rabbit_shopkeeper",
+ "group": "fb_folk_regional",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_rabbit_shopkeeper",
+   "kind": "character",
+   "name": "Rabbit Shopkeeper",
+   "tags": [
+    "rabbit",
+    "shopkeeper",
+    "npc",
+    "villager",
+    "village",
+    "meadow",
+    "snow",
+    "hare",
+    "bunny",
+    "baker",
+    "animal",
+    "merchant",
+    "green",
+    "blue",
+    "plump"
+   ],
+   "desc": "NPC: a plump cream rabbit with floppy ears, a green apron and a blue knitted scarf, holding a wicker basket.",
+   "biomes": [
+    "village",
+    "meadow",
+    "snow"
+   ],
+   "file": "character/npc_rabbit_shopkeeper.webp",
+   "w": 1520,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 243,
+      "h": 320,
+      "px": 129,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 245,
+      "y": 6,
+      "w": 232,
+      "h": 314,
+      "px": 131,
+      "py": 314
+     },
+     {
+      "x": 479,
+      "y": 3,
+      "w": 243,
+      "h": 317,
+      "px": 144,
+      "py": 317
+     }
+    ],
+    "jump": [
+     {
+      "x": 724,
+      "y": 29,
+      "w": 275,
+      "h": 291,
+      "px": 128,
+      "py": 291
+     }
+    ],
+    "cast": [
+     {
+      "x": 1001,
+      "y": 1,
+      "w": 252,
+      "h": 319,
+      "px": 132,
+      "py": 319
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1255,
+      "y": 8,
+      "w": 265,
+      "h": 312,
+      "px": 193,
+      "py": 312
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 29,
+   "hueShare": 0.746,
+   "colors": [
+    "#f7dbba",
+    "#85844d",
+    "#48230b",
+    "#d9ab84",
+    "#677588"
+   ],
+   "roles": [
+    "npc",
+    "animal",
+    "merchant"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_rabbit_shopkeeper#0",
+    "batch": "fb_folk_regional"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:30:37.313Z"
+}

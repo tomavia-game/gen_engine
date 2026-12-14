@@ -1,0 +1,125 @@
+{
+ "job": "fb_folk_soot_imp",
+ "group": "fb_folk_regional",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_soot_imp",
+   "kind": "character",
+   "name": "Soot Imp",
+   "tags": [
+    "soot",
+    "imp",
+    "npc",
+    "villager",
+    "shadow",
+    "haunted",
+    "cave",
+    "goblin",
+    "humanoid",
+    "purple",
+    "dark",
+    "smears",
+    "tiny",
+    "chibi",
+    "character"
+   ],
+   "desc": "NPC: a small dark purple imp with soot smears, a tiny torn cape and a snuffer stick.",
+   "biomes": [
+    "haunted",
+    "castle",
+    "dungeon",
+    "temple",
+    "library",
+    "cave",
+    "crystal_cave",
+    "mountain"
+   ],
+   "file": "character/npc_soot_imp.webp",
+   "w": 1760,
+   "h": 330,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 10,
+      "w": 273,
+      "h": 320,
+      "px": 133,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 275,
+      "y": 14,
+      "w": 280,
+      "h": 316,
+      "px": 149,
+      "py": 316
+     },
+     {
+      "x": 557,
+      "y": 13,
+      "w": 277,
+      "h": 317,
+      "px": 138,
+      "py": 317
+     }
+    ],
+    "jump": [
+     {
+      "x": 836,
+      "y": 28,
+      "w": 294,
+      "h": 302,
+      "px": 132,
+      "py": 302
+     }
+    ],
+    "cast": [
+     {
+      "x": 1132,
+      "y": 0,
+      "w": 299,
+      "h": 330,
+      "px": 145,
+      "py": 330
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1433,
+      "y": 10,
+      "w": 327,
+      "h": 320,
+      "px": 195,
+      "py": 320
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 11,
+   "hueShare": 0.671,
+   "colors": [
+    "#583a46",
+    "#37180b",
+    "#8a636a",
+    "#a95546",
+    "#c6735c"
+   ],
+   "roles": [
+    "npc",
+    "humanoid"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_soot_imp#0",
+    "batch": "fb_folk_regional"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:31:29.911Z"
+}

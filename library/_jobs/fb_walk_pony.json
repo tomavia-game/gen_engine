@@ -1,0 +1,96 @@
+{
+ "job": "fb_walk_pony",
+ "group": "fb_animals_walk",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "crt_pony_w",
+   "kind": "creature",
+   "name": "Pony",
+   "tags": [
+    "pony",
+    "animal",
+    "creature",
+    "steed",
+    "mammal",
+    "horse",
+    "riding",
+    "brown",
+    "shaggy",
+    "bare",
+    "back",
+    "animated",
+    "walking"
+   ],
+   "desc": "Animal (steed): a small shaggy brown pony with a bare back, side view facing right, with two walk frames.",
+   "biomes": [
+    "meadow",
+    "farm",
+    "mountain",
+    "forest",
+    "snow"
+   ],
+   "file": "creature/crt_pony_w.webp",
+   "w": 1017,
+   "h": 300,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 325,
+      "h": 300,
+      "px": 123,
+      "py": 300
+     }
+    ],
+    "walk": [
+     {
+      "x": 327,
+      "y": 1,
+      "w": 345,
+      "h": 299,
+      "px": 156,
+      "py": 299
+     },
+     {
+      "x": 674,
+      "y": 1,
+      "w": 343,
+      "h": 299,
+      "px": 137,
+      "py": 299
+     }
+    ]
+   },
+   "tiles": 1.4,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.983,
+   "colors": [
+    "#a75a26",
+    "#673919",
+    "#c67637",
+    "#371b09",
+    "#d89658"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "steed",
+    "mammal",
+    "pony",
+    "horse",
+    "riding",
+    "animated"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_walk_pony#0",
+    "batch": "fb_animals_walk"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:33:24.206Z"
+}

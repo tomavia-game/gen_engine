@@ -1,0 +1,104 @@
+{
+ "job": "fb_walk_moon_stag",
+ "group": "fb_animals_walk",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "crt_moon_stag_w",
+   "kind": "creature",
+   "name": "Moon Stag",
+   "tags": [
+    "moon",
+    "stag",
+    "animal",
+    "creature",
+    "prey",
+    "steed",
+    "fantasy",
+    "deer",
+    "antlers",
+    "glowing",
+    "magic",
+    "blue",
+    "white",
+    "silver",
+    "pale"
+   ],
+   "desc": "Animal (prey, steed): a pale silver-white stag with softly glowing blue antlers, side view facing right, with two walk frames.",
+   "biomes": [
+    "forest",
+    "haunted",
+    "sky_islands",
+    "crystal_cave",
+    "meadow"
+   ],
+   "file": "creature/crt_moon_stag_w.webp",
+   "w": 718,
+   "h": 300,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 229,
+      "h": 300,
+      "px": 86,
+      "py": 300
+     }
+    ],
+    "walk": [
+     {
+      "x": 231,
+      "y": 1,
+      "w": 244,
+      "h": 299,
+      "px": 113,
+      "py": 299
+     },
+     {
+      "x": 477,
+      "y": 1,
+      "w": 241,
+      "h": 299,
+      "px": 112,
+      "py": 299
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 214,
+   "hueShare": 0.11,
+   "colors": [
+    "#d7c9c6",
+    "#f9ead5",
+    "#b7a7a9",
+    "#4b3428",
+    "#978b98"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#b0d8ff"
+   },
+   "roles": [
+    "animal",
+    "creature",
+    "prey",
+    "steed",
+    "fantasy",
+    "deer",
+    "antlers",
+    "glowing",
+    "magic",
+    "animated"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_walk_moon_stag#0",
+    "batch": "fb_animals_walk"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:33:49.422Z"
+}

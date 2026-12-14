@@ -1,0 +1,93 @@
+{
+ "job": "fb_walk_sheep",
+ "group": "fb_animals_walk",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "crt_sheep_w",
+   "kind": "creature",
+   "name": "Sheep",
+   "tags": [
+    "sheep",
+    "animal",
+    "creature",
+    "herd",
+    "mammal",
+    "wool",
+    "farm",
+    "white",
+    "fluffy",
+    "woolly",
+    "animated",
+    "walking"
+   ],
+   "desc": "Animal (herd): a fluffy white woolly sheep, side view facing right, with two walk frames.",
+   "biomes": [
+    "farm",
+    "meadow",
+    "village"
+   ],
+   "file": "creature/crt_sheep_w.webp",
+   "w": 924,
+   "h": 300,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 306,
+      "h": 300,
+      "px": 128,
+      "py": 300
+     }
+    ],
+    "walk": [
+     {
+      "x": 308,
+      "y": 0,
+      "w": 309,
+      "h": 300,
+      "px": 140,
+      "py": 300
+     },
+     {
+      "x": 619,
+      "y": 0,
+      "w": 305,
+      "h": 300,
+      "px": 118,
+      "py": 300
+     }
+    ]
+   },
+   "tiles": 0.9,
+   "facing": "right",
+   "hue": 31,
+   "hueShare": 0.758,
+   "colors": [
+    "#f7e5c8",
+    "#e6caa8",
+    "#c7a788",
+    "#573c23",
+    "#775539"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "herd",
+    "mammal",
+    "sheep",
+    "wool",
+    "farm",
+    "animated"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_walk_sheep#0",
+    "batch": "fb_animals_walk"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:33:52.156Z"
+}

@@ -1,0 +1,125 @@
+{
+ "job": "fb_folk_moth_peddler",
+ "group": "fb_folk_regional",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_moth_peddler",
+   "kind": "character",
+   "name": "Moth Peddler",
+   "tags": [
+    "moth",
+    "peddler",
+    "npc",
+    "villager",
+    "library",
+    "village",
+    "crystal cave",
+    "forest",
+    "lantern",
+    "wings",
+    "animal",
+    "merchant",
+    "glowing",
+    "fuzzy",
+    "cream"
+   ],
+   "desc": "NPC: a small fuzzy cream moth peddler with big feathery antennae, dusty wings, a patched satchel and a tiny glowing lantern.",
+   "biomes": [
+    "library",
+    "village",
+    "crystal_cave",
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "farm"
+   ],
+   "file": "character/npc_moth_peddler.webp",
+   "w": 1611,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 252,
+      "h": 320,
+      "px": 148,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 254,
+      "y": 4,
+      "w": 260,
+      "h": 316,
+      "px": 153,
+      "py": 316
+     },
+     {
+      "x": 516,
+      "y": 3,
+      "w": 260,
+      "h": 317,
+      "px": 153,
+      "py": 317
+     }
+    ],
+    "jump": [
+     {
+      "x": 778,
+      "y": 19,
+      "w": 276,
+      "h": 301,
+      "px": 153,
+      "py": 301
+     }
+    ],
+    "cast": [
+     {
+      "x": 1056,
+      "y": 6,
+      "w": 277,
+      "h": 314,
+      "px": 153,
+      "py": 314
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1335,
+      "y": 1,
+      "w": 276,
+      "h": 319,
+      "px": 161,
+      "py": 319
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.967,
+   "colors": [
+    "#f4d5aa",
+    "#583827",
+    "#d7a878",
+    "#795537",
+    "#b88669"
+   ],
+   "roles": [
+    "npc",
+    "animal",
+    "merchant"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_moth_peddler#0",
+    "batch": "fb_folk_regional"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:30:17.427Z"
+}

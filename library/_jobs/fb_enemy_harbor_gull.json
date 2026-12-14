@@ -1,0 +1,121 @@
+{
+ "job": "fb_enemy_harbor_gull",
+ "group": "fb_enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_harbor_gull",
+   "kind": "enemy",
+   "name": "Harbor Gull",
+   "tags": [
+    "harbor",
+    "gull",
+    "bird",
+    "enemy",
+    "sea",
+    "flyer",
+    "swarm",
+    "flying",
+    "animal",
+    "yellow",
+    "white",
+    "grey",
+    "ragged",
+    "seagull",
+    "crooked"
+   ],
+   "desc": "A sea enemy, a ragged grey seagull with a crooked wing, a white belly, a yellow beak and hungry eyes; suits the flyer, swarm archetypes.",
+   "biomes": [
+    "beach",
+    "underwater"
+   ],
+   "file": "enemy/enm_harbor_gull.webp",
+   "w": 1394,
+   "h": 223,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 218,
+      "h": 223,
+      "px": 101,
+      "py": 223
+     }
+    ],
+    "walk": [
+     {
+      "x": 220,
+      "y": 77,
+      "w": 284,
+      "h": 146,
+      "px": 126,
+      "py": 146
+     },
+     {
+      "x": 506,
+      "y": 51,
+      "w": 228,
+      "h": 172,
+      "px": 42,
+      "py": 172
+     }
+    ],
+    "tell": [
+     {
+      "x": 736,
+      "y": 34,
+      "w": 209,
+      "h": 189,
+      "px": 113,
+      "py": 189
+     }
+    ],
+    "attack": [
+     {
+      "x": 947,
+      "y": 10,
+      "w": 220,
+      "h": 213,
+      "px": 155,
+      "py": 213
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1169,
+      "y": 30,
+      "w": 225,
+      "h": 193,
+      "px": 131,
+      "py": 193
+     }
+    ]
+   },
+   "tiles": 0.7,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.508,
+   "colors": [
+    "#766a67",
+    "#382517",
+    "#c6ab96",
+    "#97857a",
+    "#564a48"
+   ],
+   "roles": [
+    "flying",
+    "animal",
+    "flyer",
+    "swarm"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_harbor_gull#0",
+    "batch": "fb_enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:29:36.225Z"
+}

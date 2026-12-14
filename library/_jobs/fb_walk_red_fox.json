@@ -1,0 +1,96 @@
+{
+ "job": "fb_walk_red_fox",
+ "group": "fb_animals_walk",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "crt_red_fox_w",
+   "kind": "creature",
+   "name": "Red Fox",
+   "tags": [
+    "red",
+    "fox",
+    "animal",
+    "creature",
+    "pet",
+    "prey",
+    "mammal",
+    "canine",
+    "white",
+    "tipped",
+    "bushy",
+    "animated",
+    "walking"
+   ],
+   "desc": "Animal (pet, prey): a red fox with a white-tipped bushy tail, side view facing right, with two walk frames.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "snow",
+    "farm"
+   ],
+   "file": "creature/crt_red_fox_w.webp",
+   "w": 1156,
+   "h": 300,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 381,
+      "h": 300,
+      "px": 193,
+      "py": 300
+     }
+    ],
+    "walk": [
+     {
+      "x": 383,
+      "y": 2,
+      "w": 384,
+      "h": 298,
+      "px": 212,
+      "py": 298
+     },
+     {
+      "x": 769,
+      "y": 1,
+      "w": 387,
+      "h": 299,
+      "px": 211,
+      "py": 299
+     }
+    ]
+   },
+   "tiles": 0.7,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.983,
+   "colors": [
+    "#d76929",
+    "#f5dab8",
+    "#482715",
+    "#874926",
+    "#eb9548"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "pet",
+    "prey",
+    "mammal",
+    "fox",
+    "canine",
+    "animated"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_walk_red_fox#0",
+    "batch": "fb_animals_walk"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:33:34.639Z"
+}

@@ -1,0 +1,380 @@
+{
+ "job": "fb_weapons_slings",
+ "group": "fb_weapons",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "wpn_forked_slingshot",
+   "kind": "weapon",
+   "name": "Forked Slingshot",
+   "tags": [
+    "forked",
+    "slingshot",
+    "ranged",
+    "sling",
+    "pebble",
+    "weapon",
+    "held",
+    "brown",
+    "wooden",
+    "leather",
+    "band",
+    "equipment"
+   ],
+   "desc": "Held weapon sprite: a wooden Y-shaped slingshot with a brown leather band and pouch, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_forked_slingshot.webp",
+   "w": 227,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 227,
+      "h": 384,
+      "px": 114,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.977,
+   "colors": [
+    "#381604",
+    "#884819",
+    "#582a16",
+    "#b56a27",
+    "#da9746"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "ranged",
+    "sling",
+    "slingshot",
+    "pebble"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_weapons_slings#1",
+    "batch": "fb_weapons"
+   }
+  },
+  {
+   "id": "wpn_hunting_sling",
+   "kind": "weapon",
+   "name": "Hunting Sling",
+   "tags": [
+    "hunting",
+    "sling",
+    "ranged",
+    "stone",
+    "weapon",
+    "held",
+    "grey",
+    "worn",
+    "leather",
+    "round",
+    "equipment"
+   ],
+   "desc": "Held weapon sprite: a worn leather sling with a round grey stone in its pouch, straps hanging, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_hunting_sling.webp",
+   "w": 157,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 157,
+      "h": 384,
+      "px": 79,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 21,
+   "hueShare": 0.893,
+   "colors": [
+    "#371605",
+    "#683825",
+    "#a65929",
+    "#c87538",
+    "#d6c9b8"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "ranged",
+    "sling",
+    "stone"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_weapons_slings#1",
+    "batch": "fb_weapons"
+   }
+  },
+  {
+   "id": "wpn_throwing_stones",
+   "kind": "weapon",
+   "name": "Throwing Stones",
+   "tags": [
+    "throwing",
+    "stones",
+    "ranged",
+    "thrown",
+    "stone",
+    "pebble",
+    "rock",
+    "weapon",
+    "held",
+    "grey",
+    "handful",
+    "round",
+    "river",
+    "equipment"
+   ],
+   "desc": "Held weapon sprite: a small handful of round grey river stones, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_throwing_stones.webp",
+   "w": 243,
+   "h": 214,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 243,
+      "h": 214,
+      "px": 122,
+      "py": 188
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 31,
+   "hueShare": 0.371,
+   "colors": [
+    "#271908",
+    "#c8b9a7",
+    "#a79888",
+    "#877869",
+    "#675749"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "ranged",
+    "thrown",
+    "stone",
+    "pebble",
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_weapons_slings#1",
+    "batch": "fb_weapons"
+   }
+  },
+  {
+   "id": "wpn_throwing_disc",
+   "kind": "weapon",
+   "name": "Throwing Disc",
+   "tags": [
+    "throwing",
+    "disc",
+    "ranged",
+    "thrown",
+    "puck",
+    "weapon",
+    "held",
+    "glowing",
+    "flat",
+    "steel",
+    "sharp",
+    "equipment"
+   ],
+   "desc": "Held weapon sprite: a flat steel throwing disc with a sharp glowing rim, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_throwing_disc.webp",
+   "w": 275,
+   "h": 293,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 275,
+      "h": 293,
+      "px": 138,
+      "py": 258
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 28,
+   "hueShare": 0.685,
+   "colors": [
+    "#887569",
+    "#685957",
+    "#a99479",
+    "#381906",
+    "#c9b597"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#ffb050"
+   },
+   "roles": [
+    "weapon",
+    "vertical",
+    "ranged",
+    "thrown",
+    "disc",
+    "puck"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_weapons_slings#1",
+    "batch": "fb_weapons"
+   }
+  },
+  {
+   "id": "wpn_seed_bomb",
+   "kind": "weapon",
+   "name": "Seed Bomb",
+   "tags": [
+    "seed",
+    "bomb",
+    "ranged",
+    "thrown",
+    "poison",
+    "weapon",
+    "held",
+    "green",
+    "brown",
+    "round",
+    "pod",
+    "equipment"
+   ],
+   "desc": "Held weapon sprite: a round brown seed pod bomb with green sprouts and a lit green fuse, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_seed_bomb.webp",
+   "w": 181,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 181,
+      "h": 384,
+      "px": 91,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.588,
+   "colors": [
+    "#291603",
+    "#683717",
+    "#b76828",
+    "#676709",
+    "#d7eca7"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "ranged",
+    "thrown",
+    "bomb",
+    "thrown_bomb",
+    "seed",
+    "poison"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_weapons_slings#1",
+    "batch": "fb_weapons"
+   }
+  },
+  {
+   "id": "wpn_bee_pair",
+   "kind": "weapon",
+   "name": "Bee Pair",
+   "tags": [
+    "bee",
+    "pair",
+    "magic",
+    "ranged",
+    "bees",
+    "orbit",
+    "swarm",
+    "weapon",
+    "held",
+    "yellow",
+    "black",
+    "chubby",
+    "striped",
+    "equipment"
+   ],
+   "desc": "Held weapon sprite: two chubby yellow and black striped bees with tiny wings, circling, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_bee_pair.webp",
+   "w": 259,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 259,
+      "h": 384,
+      "px": 130,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 33,
+   "hueShare": 0.726,
+   "colors": [
+    "#361906",
+    "#e6d7b8",
+    "#573926",
+    "#bab7a7",
+    "#eba517"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "magic",
+    "ranged",
+    "bee",
+    "bees",
+    "orbit",
+    "swarm"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_weapons_slings#1",
+    "batch": "fb_weapons"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:32:18.398Z"
+}

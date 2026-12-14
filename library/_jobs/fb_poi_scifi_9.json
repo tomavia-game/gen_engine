@@ -1,7 +1,7 @@
 {
  "job": "fb_poi_scifi_9",
  "group": "fb_poi_scifi",
- "attempt": 0,
+ "attempt": 1,
  "problems": [],
  "assets": [
   {
@@ -26,29 +26,29 @@
    ],
    "file": "prop/prop_poi_hover_race_gate.webp",
    "w": 512,
-   "h": 503,
+   "h": 502,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
       "w": 512,
-      "h": 503,
+      "h": 502,
       "px": 256,
-      "py": 503
+      "py": 502
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
-   "hue": 27,
-   "hueShare": 0.687,
+   "hue": 26,
+   "hueShare": 0.315,
    "colors": [
-    "#eac696",
-    "#572a14",
-    "#556b86",
-    "#977866",
-    "#d6a879"
+    "#e9d4b9",
+    "#a79898",
+    "#f5fdfc",
+    "#c8b7a8",
+    "#58260a"
    ],
    "light": {
     "r": 3,
@@ -68,7 +68,7 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_poi_scifi_9#0",
+    "sheet": "fb_poi_scifi_9#1",
     "batch": "fb_poi_scifi"
    }
   },
@@ -96,30 +96,30 @@
     "alien"
    ],
    "file": "prop/prop_poi_orbit_monument.webp",
-   "w": 449,
+   "w": 502,
    "h": 512,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 449,
+      "w": 502,
       "h": 512,
-      "px": 225,
+      "px": 251,
       "py": 512
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
-   "hue": 27,
-   "hueShare": 0.74,
+   "hue": 25,
+   "hueShare": 0.477,
    "colors": [
-    "#a88975",
-    "#f9c668",
-    "#562a15",
-    "#e9c698",
-    "#b77835"
+    "#e8c8a8",
+    "#f9e8c7",
+    "#f8fdfd",
+    "#c6a998",
+    "#876778"
    ],
    "solid": {
     "w": 0.85,
@@ -135,10 +135,10 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_poi_scifi_9#0",
+    "sheet": "fb_poi_scifi_9#1",
     "batch": "fb_poi_scifi"
    }
   }
  ],
- "finishedAt": "2026-12-14T07:07:18.814Z"
+ "finishedAt": "2026-12-14T07:38:04.454Z"
 }

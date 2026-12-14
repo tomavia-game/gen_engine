@@ -1,7 +1,7 @@
 {
  "job": "fb_poi_medieval_6",
  "group": "fb_poi_medieval",
- "attempt": 0,
+ "attempt": 2,
  "problems": [],
  "assets": [
   {
@@ -28,30 +28,30 @@
     "farm"
    ],
    "file": "prop/prop_poi_thatched_cottage.webp",
-   "w": 397,
+   "w": 417,
    "h": 512,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 397,
+      "w": 417,
       "h": 512,
-      "px": 199,
+      "px": 209,
       "py": 512
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
-   "hue": 32,
-   "hueShare": 0.813,
+   "hue": 29,
+   "hueShare": 0.938,
    "colors": [
-    "#f8c559",
-    "#d89837",
-    "#361906",
-    "#e4ba89",
-    "#b76727"
+    "#d89946",
+    "#96582a",
+    "#472915",
+    "#f6c776",
+    "#c59b77"
    ],
    "solid": {
     "w": 0.85,
@@ -67,7 +67,7 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_poi_medieval_6#0",
+    "sheet": "fb_poi_medieval_6#2",
     "batch": "fb_poi_medieval"
    }
   },
@@ -93,30 +93,30 @@
     "castle"
    ],
    "file": "prop/prop_poi_manor_house.webp",
-   "w": 489,
+   "w": 458,
    "h": 512,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 489,
+      "w": 458,
       "h": 512,
-      "px": 245,
+      "px": 229,
       "py": 512
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
-   "hue": 29,
-   "hueShare": 0.705,
+   "hue": 24,
+   "hueShare": 0.868,
    "colors": [
-    "#e5b988",
-    "#c6986a",
-    "#997656",
-    "#361908",
-    "#995528"
+    "#a78669",
+    "#78472a",
+    "#b75a35",
+    "#472819",
+    "#c8a587"
    ],
    "solid": {
     "w": 0.85,
@@ -132,10 +132,10 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_poi_medieval_6#0",
+    "sheet": "fb_poi_medieval_6#2",
     "batch": "fb_poi_medieval"
    }
   }
  ],
- "finishedAt": "2026-12-14T07:03:39.473Z"
+ "finishedAt": "2026-12-14T07:36:31.701Z"
 }

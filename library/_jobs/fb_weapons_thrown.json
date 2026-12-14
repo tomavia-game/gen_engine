@@ -1,0 +1,383 @@
+{
+ "job": "fb_weapons_thrown",
+ "group": "fb_weapons",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "wpn_throwing_coin",
+   "kind": "weapon",
+   "name": "Throwing Coin",
+   "tags": [
+    "throwing",
+    "coin",
+    "ranged",
+    "thrown",
+    "weapon",
+    "held",
+    "gold",
+    "spinning",
+    "bright",
+    "glint",
+    "equipment"
+   ],
+   "desc": "Held weapon sprite: a spinning gold coin with a bright glint, held up between two fingers, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_throwing_coin.webp",
+   "w": 157,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 157,
+      "h": 384,
+      "px": 79,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.956,
+   "colors": [
+    "#381606",
+    "#592815",
+    "#884427",
+    "#f9c38a",
+    "#c66a38"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "ranged",
+    "thrown",
+    "coin"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_weapons_thrown#0",
+    "batch": "fb_weapons"
+   }
+  },
+  {
+   "id": "wpn_throwing_gear",
+   "kind": "weapon",
+   "name": "Throwing Gear",
+   "tags": [
+    "throwing",
+    "gear",
+    "ranged",
+    "thrown",
+    "cog",
+    "weapon",
+    "held",
+    "gold",
+    "brass",
+    "spinning",
+    "sharp",
+    "teeth",
+    "equipment"
+   ],
+   "desc": "Held weapon sprite: a spinning brass cog with sharp teeth and a golden glint, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_throwing_gear.webp",
+   "w": 184,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 184,
+      "h": 384,
+      "px": 92,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0.968,
+   "colors": [
+    "#381606",
+    "#592815",
+    "#f6b679",
+    "#894527",
+    "#e89858"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "ranged",
+    "thrown",
+    "gear",
+    "cog"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_weapons_thrown#0",
+    "batch": "fb_weapons"
+   }
+  },
+  {
+   "id": "wpn_fuse_bomb",
+   "kind": "weapon",
+   "name": "Fuse Bomb",
+   "tags": [
+    "fuse",
+    "bomb",
+    "ranged",
+    "thrown",
+    "weapon",
+    "held",
+    "orange",
+    "black",
+    "round",
+    "iron",
+    "short",
+    "equipment"
+   ],
+   "desc": "Held weapon sprite: a round black iron bomb with a short lit fuse and orange sparks, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_fuse_bomb.webp",
+   "w": 169,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 169,
+      "h": 384,
+      "px": 85,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 23,
+   "hueShare": 0.869,
+   "colors": [
+    "#281b15",
+    "#46352b",
+    "#884528",
+    "#675648",
+    "#ea9a64"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#ffb050"
+   },
+   "roles": [
+    "weapon",
+    "vertical",
+    "ranged",
+    "thrown",
+    "bomb",
+    "thrown_bomb"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_weapons_thrown#0",
+    "batch": "fb_weapons"
+   }
+  },
+  {
+   "id": "wpn_fire_pot",
+   "kind": "weapon",
+   "name": "Fire Pot",
+   "tags": [
+    "fire",
+    "pot",
+    "ranged",
+    "thrown",
+    "bomb",
+    "weapon",
+    "held",
+    "orange",
+    "glowing",
+    "round",
+    "clay",
+    "burning",
+    "rag",
+    "equipment"
+   ],
+   "desc": "Held weapon sprite: a round clay pot with a burning rag fuse and glowing orange cracks, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_fire_pot.webp",
+   "w": 168,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 168,
+      "h": 384,
+      "px": 84,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 22,
+   "hueShare": 0.958,
+   "colors": [
+    "#371506",
+    "#582816",
+    "#a64916",
+    "#c76826",
+    "#e99559"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#ffb050"
+   },
+   "roles": [
+    "weapon",
+    "vertical",
+    "ranged",
+    "thrown",
+    "bomb",
+    "thrown_bomb",
+    "fire"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_weapons_thrown#0",
+    "batch": "fb_weapons"
+   }
+  },
+  {
+   "id": "wpn_powder_keg",
+   "kind": "weapon",
+   "name": "Powder Keg",
+   "tags": [
+    "powder",
+    "keg",
+    "ranged",
+    "thrown",
+    "bomb",
+    "weapon",
+    "held",
+    "round",
+    "wooden",
+    "barrel",
+    "iron",
+    "bands",
+    "equipment"
+   ],
+   "desc": "Held weapon sprite: a small round wooden barrel with iron bands and a lit rope fuse, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_powder_keg.webp",
+   "w": 172,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 172,
+      "h": 384,
+      "px": 86,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 23,
+   "hueShare": 0.937,
+   "colors": [
+    "#371708",
+    "#582915",
+    "#87461a",
+    "#b76927",
+    "#594537"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "ranged",
+    "thrown",
+    "bomb",
+    "thrown_bomb",
+    "keg"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_weapons_thrown#0",
+    "batch": "fb_weapons"
+   }
+  },
+  {
+   "id": "wpn_acorn",
+   "kind": "weapon",
+   "name": "Acorn",
+   "tags": [
+    "acorn",
+    "ranged",
+    "thrown",
+    "nut",
+    "seed",
+    "weapon",
+    "held",
+    "gold",
+    "brown",
+    "golden",
+    "cap",
+    "ready",
+    "equipment"
+   ],
+   "desc": "Held weapon sprite: a big brown acorn with a golden cap, ready to throw, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_acorn.webp",
+   "w": 175,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 175,
+      "h": 384,
+      "px": 88,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 23,
+   "hueShare": 0.936,
+   "colors": [
+    "#371606",
+    "#662b16",
+    "#984618",
+    "#c66937",
+    "#e9965a"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "ranged",
+    "thrown",
+    "acorn",
+    "nut",
+    "seed"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_weapons_thrown#0",
+    "batch": "fb_weapons"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:31:53.273Z"
+}

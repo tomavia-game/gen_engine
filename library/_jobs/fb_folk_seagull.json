@@ -1,0 +1,120 @@
+{
+ "job": "fb_folk_seagull",
+ "group": "fb_folk_regional",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_seagull",
+   "kind": "character",
+   "name": "Seagull",
+   "tags": [
+    "seagull",
+    "npc",
+    "villager",
+    "beach",
+    "village",
+    "underwater",
+    "gull",
+    "bird",
+    "harbour",
+    "animal",
+    "orange",
+    "blue",
+    "white",
+    "sleek",
+    "beak"
+   ],
+   "desc": "NPC: a sleek white seagull with an orange beak, a crooked wing and a tiny blue scarf.",
+   "biomes": [
+    "beach",
+    "village",
+    "underwater"
+   ],
+   "file": "character/npc_seagull.webp",
+   "w": 1645,
+   "h": 325,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 5,
+      "w": 270,
+      "h": 320,
+      "px": 135,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 272,
+      "y": 0,
+      "w": 271,
+      "h": 325,
+      "px": 140,
+      "py": 325
+     },
+     {
+      "x": 545,
+      "y": 10,
+      "w": 265,
+      "h": 315,
+      "px": 145,
+      "py": 315
+     }
+    ],
+    "jump": [
+     {
+      "x": 812,
+      "y": 36,
+      "w": 256,
+      "h": 289,
+      "px": 124,
+      "py": 289
+     }
+    ],
+    "cast": [
+     {
+      "x": 1070,
+      "y": 4,
+      "w": 301,
+      "h": 321,
+      "px": 126,
+      "py": 321
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1373,
+      "y": 9,
+      "w": 272,
+      "h": 316,
+      "px": 190,
+      "py": 316
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.711,
+   "colors": [
+    "#f7ddc3",
+    "#d8b7a6",
+    "#462917",
+    "#b79b97",
+    "#585666"
+   ],
+   "roles": [
+    "npc",
+    "animal"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_seagull#0",
+    "batch": "fb_folk_regional"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:30:22.355Z"
+}

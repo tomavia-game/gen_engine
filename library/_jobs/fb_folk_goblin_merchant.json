@@ -1,0 +1,124 @@
+{
+ "job": "fb_folk_goblin_merchant",
+ "group": "fb_folk_regional",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_goblin_merchant",
+   "kind": "character",
+   "name": "Goblin Merchant",
+   "tags": [
+    "goblin",
+    "merchant",
+    "npc",
+    "villager",
+    "village",
+    "meadow",
+    "cave",
+    "market",
+    "stall",
+    "trader",
+    "humanoid",
+    "orange",
+    "round",
+    "cheerful",
+    "bright"
+   ],
+   "desc": "NPC: a round cheerful goblin merchant in a bright orange striped apron with a coin necklace and an oversized coin pouch.",
+   "biomes": [
+    "village",
+    "meadow",
+    "cave",
+    "crystal_cave",
+    "mountain",
+    "dungeon"
+   ],
+   "file": "character/npc_goblin_merchant.webp",
+   "w": 1555,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 220,
+      "h": 320,
+      "px": 119,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 222,
+      "y": 11,
+      "w": 249,
+      "h": 309,
+      "px": 125,
+      "py": 309
+     },
+     {
+      "x": 473,
+      "y": 7,
+      "w": 242,
+      "h": 313,
+      "px": 114,
+      "py": 313
+     }
+    ],
+    "jump": [
+     {
+      "x": 717,
+      "y": 33,
+      "w": 257,
+      "h": 287,
+      "px": 123,
+      "py": 287
+     }
+    ],
+    "cast": [
+     {
+      "x": 976,
+      "y": 4,
+      "w": 287,
+      "h": 316,
+      "px": 129,
+      "py": 316
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1265,
+      "y": 2,
+      "w": 290,
+      "h": 318,
+      "px": 172,
+      "py": 318
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.799,
+   "colors": [
+    "#c8b53b",
+    "#774825",
+    "#482a16",
+    "#e67a25",
+    "#f4d6a7"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "merchant"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_goblin_merchant#0",
+    "batch": "fb_folk_regional"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:30:17.184Z"
+}

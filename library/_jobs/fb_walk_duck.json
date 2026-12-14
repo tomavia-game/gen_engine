@@ -1,0 +1,99 @@
+{
+ "job": "fb_walk_duck",
+ "group": "fb_animals_walk",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "crt_duck_w",
+   "kind": "creature",
+   "name": "Duck",
+   "tags": [
+    "duck",
+    "animal",
+    "creature",
+    "herd",
+    "prey",
+    "bird",
+    "eggs",
+    "farm",
+    "small",
+    "orange",
+    "white",
+    "beak",
+    "animated",
+    "walking"
+   ],
+   "desc": "Animal (herd, prey): a white farm duck with an orange beak, side view facing right, with two walk frames.",
+   "biomes": [
+    "farm",
+    "meadow",
+    "village",
+    "swamp",
+    "beach"
+   ],
+   "file": "creature/crt_duck_w.webp",
+   "w": 497,
+   "h": 200,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 164,
+      "h": 200,
+      "px": 78,
+      "py": 200
+     }
+    ],
+    "walk": [
+     {
+      "x": 166,
+      "y": 2,
+      "w": 165,
+      "h": 198,
+      "px": 85,
+      "py": 198
+     },
+     {
+      "x": 333,
+      "y": 1,
+      "w": 164,
+      "h": 199,
+      "px": 82,
+      "py": 199
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 31,
+   "hueShare": 0.98,
+   "colors": [
+    "#f6dbb6",
+    "#d7b899",
+    "#b89a87",
+    "#572a09",
+    "#694524"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "herd",
+    "prey",
+    "bird",
+    "duck",
+    "eggs",
+    "farm",
+    "small",
+    "animated"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_walk_duck#0",
+    "batch": "fb_animals_walk"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:33:50.029Z"
+}

@@ -1,0 +1,136 @@
+{
+ "job": "fb_spooky_structures",
+ "group": "fb_spooky",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_haunted_hollow_tree_hut",
+   "kind": "prop",
+   "name": "Hollow Tree Hut",
+   "tags": [
+    "hollow",
+    "tree",
+    "hut",
+    "haunted",
+    "structure",
+    "spooky",
+    "dark forest",
+    "eerie",
+    "building",
+    "landmark",
+    "large",
+    "crooked",
+    "built",
+    "trunk"
+   ],
+   "desc": "A crooked little hut built into the trunk of a giant hollow dead tree, with a round door and a dim window, a structure prop for haunted scenes.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "prop/haunted/prop_haunted_hollow_tree_hut.webp",
+   "w": 513,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 513,
+      "h": 640,
+      "px": 257,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 14,
+   "hueShare": 0.27,
+   "colors": [
+    "#483946",
+    "#685558",
+    "#271d24",
+    "#887577",
+    "#a89696"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_spooky_structures#0",
+    "batch": "fb_spooky"
+   }
+  },
+  {
+   "id": "prop_haunted_forest_shrine",
+   "kind": "prop",
+   "name": "Forest Shrine",
+   "tags": [
+    "forest",
+    "shrine",
+    "haunted",
+    "structure",
+    "spooky",
+    "dark forest",
+    "eerie",
+    "building",
+    "landmark",
+    "large",
+    "ruined",
+    "mossy",
+    "stone"
+   ],
+   "desc": "A small ruined mossy stone shrine with a cracked arch and a dim candle, a structure prop for haunted scenes.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "prop/haunted/prop_haunted_forest_shrine.webp",
+   "w": 514,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 514,
+      "h": 640,
+      "px": 257,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 35,
+   "hueShare": 0.216,
+   "colors": [
+    "#675759",
+    "#463b46",
+    "#887678",
+    "#29242a",
+    "#a9938a"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_spooky_structures#0",
+    "batch": "fb_spooky"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:34:32.649Z"
+}

@@ -1,7 +1,7 @@
 {
  "job": "fb_poi_modern_10",
  "group": "fb_poi_modern",
- "attempt": 0,
+ "attempt": 1,
  "problems": [],
  "assets": [
   {
@@ -26,30 +26,30 @@
     "downtown"
    ],
    "file": "prop/downtown/prop_poi_office_tower_entrance.webp",
-   "w": 413,
+   "w": 435,
    "h": 512,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 413,
+      "w": 435,
       "h": 512,
-      "px": 207,
+      "px": 218,
       "py": 512
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
-   "hue": 32,
-   "hueShare": 0.432,
+   "hue": 30,
+   "hueShare": 0.515,
    "colors": [
-    "#d8b897",
-    "#678797",
-    "#a59b95",
-    "#574838",
-    "#898579"
+    "#637b84",
+    "#dbba94",
+    "#675749",
+    "#465b65",
+    "#483629"
    ],
    "solid": {
     "w": 0.85,
@@ -65,7 +65,7 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_poi_modern_10#0",
+    "sheet": "fb_poi_modern_10#1",
     "batch": "fb_poi_modern"
    }
   },
@@ -93,30 +93,30 @@
     "suburbs"
    ],
    "file": "prop/prop_poi_radio_tower.webp",
-   "w": 370,
+   "w": 339,
    "h": 512,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 370,
+      "w": 339,
       "h": 512,
-      "px": 185,
+      "px": 170,
       "py": 512
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
-   "hue": 21,
-   "hueShare": 0.642,
+   "hue": 27,
+   "hueShare": 0.687,
    "colors": [
-    "#e3c5aa",
-    "#b89b85",
-    "#998578",
-    "#876a57",
-    "#574539"
+    "#cab49a",
+    "#887867",
+    "#c7573a",
+    "#b69879",
+    "#685747"
    ],
    "solid": {
     "w": 0.85,
@@ -132,10 +132,10 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_poi_modern_10#0",
+    "sheet": "fb_poi_modern_10#1",
     "batch": "fb_poi_modern"
    }
   }
  ],
- "finishedAt": "2026-12-14T07:01:52.593Z"
+ "finishedAt": "2026-12-14T07:35:16.243Z"
 }

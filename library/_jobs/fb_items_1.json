@@ -1,0 +1,766 @@
+{
+ "job": "fb_items_1",
+ "group": "fb_items",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "itm_fuse_bomb",
+   "kind": "item",
+   "name": "Fuse Bomb",
+   "tags": [
+    "fuse",
+    "bomb",
+    "ammo",
+    "ranged",
+    "fire",
+    "item",
+    "icon",
+    "black",
+    "round",
+    "iron",
+    "short",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A round black iron bomb with a short lit fuse, an item icon for an ammo item.",
+   "biomes": [],
+   "file": "item/itm_fuse_bomb.webp",
+   "w": 139,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 139,
+      "h": 192,
+      "px": 70,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 24,
+   "hueShare": 0.429,
+   "colors": [
+    "#453b36",
+    "#1b1815",
+    "#675a55",
+    "#87736a",
+    "#e86607"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#ffb050"
+   },
+   "roles": [
+    "item",
+    "ammo",
+    "thrown_bomb",
+    "ranged",
+    "bomb",
+    "fire"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_items_1#0",
+    "batch": "fb_items"
+   }
+  },
+  {
+   "id": "itm_fire_pot",
+   "kind": "item",
+   "name": "Fire Pot",
+   "tags": [
+    "fire",
+    "pot",
+    "ammo",
+    "ranged",
+    "bomb",
+    "item",
+    "icon",
+    "orange",
+    "glowing",
+    "round",
+    "clay",
+    "rag",
+    "fuse",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A round clay pot with a rag fuse and glowing orange cracks, an item icon for an ammo item.",
+   "biomes": [],
+   "file": "item/itm_fire_pot.webp",
+   "w": 140,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 140,
+      "h": 192,
+      "px": 70,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 22,
+   "hueShare": 0.97,
+   "colors": [
+    "#773618",
+    "#381905",
+    "#a95627",
+    "#c97539",
+    "#e79856"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#ffb050"
+   },
+   "roles": [
+    "item",
+    "ammo",
+    "thrown_bomb",
+    "ranged",
+    "bomb",
+    "fire",
+    "pot"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_items_1#0",
+    "batch": "fb_items"
+   }
+  },
+  {
+   "id": "itm_powder_keg",
+   "kind": "item",
+   "name": "Powder Keg",
+   "tags": [
+    "powder",
+    "keg",
+    "ammo",
+    "ranged",
+    "bomb",
+    "item",
+    "icon",
+    "black",
+    "round",
+    "wooden",
+    "barrel",
+    "iron",
+    "bands",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A small round wooden barrel with iron bands and a black fuse, an item icon for an ammo item.",
+   "biomes": [],
+   "file": "item/itm_powder_keg.webp",
+   "w": 135,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 135,
+      "h": 192,
+      "px": 68,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 29,
+   "hueShare": 0.841,
+   "colors": [
+    "#281605",
+    "#593516",
+    "#895426",
+    "#b77637",
+    "#664c37"
+   ],
+   "roles": [
+    "item",
+    "ammo",
+    "thrown_bomb",
+    "ranged",
+    "bomb",
+    "keg"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_items_1#0",
+    "batch": "fb_items"
+   }
+  },
+  {
+   "id": "itm_fire_flask",
+   "kind": "item",
+   "name": "Fire Flask",
+   "tags": [
+    "fire",
+    "flask",
+    "ammo",
+    "ranged",
+    "item",
+    "icon",
+    "orange",
+    "glowing",
+    "round",
+    "glass",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A round glass flask of glowing orange embers with a cork stopper, an item icon for an ammo item.",
+   "biomes": [],
+   "file": "item/itm_fire_flask.webp",
+   "w": 137,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 137,
+      "h": 192,
+      "px": 69,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 23,
+   "hueShare": 0.869,
+   "colors": [
+    "#472509",
+    "#e85706",
+    "#fa8706",
+    "#973717",
+    "#fafaf8"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#ffb050"
+   },
+   "roles": [
+    "item",
+    "ammo",
+    "thrown_bomb",
+    "ranged",
+    "flask",
+    "fire"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_items_1#0",
+    "batch": "fb_items"
+   }
+  },
+  {
+   "id": "itm_frost_flask",
+   "kind": "item",
+   "name": "Frost Flask",
+   "tags": [
+    "frost",
+    "flask",
+    "ammo",
+    "ranged",
+    "ice",
+    "item",
+    "icon",
+    "blue",
+    "pale",
+    "round",
+    "glass",
+    "swirling",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A round glass flask swirling with pale blue frost, an item icon for an ammo item.",
+   "biomes": [],
+   "file": "item/itm_frost_flask.webp",
+   "w": 148,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 148,
+      "h": 192,
+      "px": 74,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 205,
+   "hueShare": 0.582,
+   "colors": [
+    "#f8fafa",
+    "#c8e8f5",
+    "#282619",
+    "#88c6e9",
+    "#879aa7"
+   ],
+   "roles": [
+    "item",
+    "ammo",
+    "thrown_bomb",
+    "ranged",
+    "flask",
+    "ice"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_items_1#0",
+    "batch": "fb_items"
+   }
+  },
+  {
+   "id": "itm_flare_canister",
+   "kind": "item",
+   "name": "Flare Canister",
+   "tags": [
+    "flare",
+    "canister",
+    "ammo",
+    "ranged",
+    "fire",
+    "item",
+    "icon",
+    "red",
+    "orange",
+    "pink",
+    "short",
+    "signal",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A short red signal flare canister with a fizzing pink-orange tip, an item icon for an ammo item.",
+   "biomes": [],
+   "file": "item/itm_flare_canister.webp",
+   "w": 97,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 97,
+      "h": 192,
+      "px": 49,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 11,
+   "hueShare": 0.801,
+   "colors": [
+    "#d88589",
+    "#381806",
+    "#771a14",
+    "#f9a788",
+    "#b83629"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#ffb050"
+   },
+   "roles": [
+    "item",
+    "ammo",
+    "thrown_bomb",
+    "ranged",
+    "flare",
+    "fire"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_items_1#0",
+    "batch": "fb_items"
+   }
+  },
+  {
+   "id": "itm_stun_puck",
+   "kind": "item",
+   "name": "Stun Puck",
+   "tags": [
+    "stun",
+    "puck",
+    "ammo",
+    "ranged",
+    "electric",
+    "item",
+    "icon",
+    "black",
+    "glowing",
+    "amber",
+    "disc",
+    "magenta",
+    "ring",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A small black disc with a glowing magenta ring and blinking amber lights, an item icon for an ammo item.",
+   "biomes": [],
+   "file": "item/itm_stun_puck.webp",
+   "w": 192,
+   "h": 155,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 155,
+      "px": 96,
+      "py": 78
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0.527,
+   "colors": [
+    "#281707",
+    "#473628",
+    "#693843",
+    "#96365b",
+    "#fb67b9"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#ffb050"
+   },
+   "roles": [
+    "item",
+    "ammo",
+    "thrown_bomb",
+    "ranged",
+    "puck",
+    "stun",
+    "electric"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_items_1#0",
+    "batch": "fb_items"
+   }
+  },
+  {
+   "id": "itm_melon_bomb",
+   "kind": "item",
+   "name": "Melon Bomb",
+   "tags": [
+    "melon",
+    "bomb",
+    "ammo",
+    "ranged",
+    "fruit",
+    "item",
+    "icon",
+    "green",
+    "round",
+    "striped",
+    "lit",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A round green striped melon with a lit fuse, an item icon for an ammo item.",
+   "biomes": [],
+   "file": "item/itm_melon_bomb.webp",
+   "w": 145,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 145,
+      "h": 192,
+      "px": 73,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 74,
+   "hueShare": 0.722,
+   "colors": [
+    "#172809",
+    "#586727",
+    "#364918",
+    "#879738",
+    "#a7b44b"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#ffb050"
+   },
+   "roles": [
+    "item",
+    "ammo",
+    "thrown_bomb",
+    "ranged",
+    "bomb",
+    "fruit"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_items_1#0",
+    "batch": "fb_items"
+   }
+  },
+  {
+   "id": "itm_journal_page",
+   "kind": "item",
+   "name": "Journal Page",
+   "tags": [
+    "journal",
+    "page",
+    "collectible",
+    "note",
+    "item",
+    "icon",
+    "torn",
+    "yellowed",
+    "ink",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A torn yellowed journal page with ink scribbles and frosted edges, an item icon for a collectible item.",
+   "biomes": [],
+   "file": "item/itm_journal_page.webp",
+   "w": 166,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 166,
+      "h": 192,
+      "px": 83,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 36,
+   "hueShare": 0.801,
+   "colors": [
+    "#ebc588",
+    "#c8a877",
+    "#a88659",
+    "#f8f9f7",
+    "#b8c4c8"
+   ],
+   "roles": [
+    "item",
+    "collectible",
+    "page",
+    "journal",
+    "note"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_items_1#0",
+    "batch": "fb_items"
+   }
+  },
+  {
+   "id": "itm_warm_coat",
+   "kind": "item",
+   "name": "Warm Coat",
+   "tags": [
+    "warm",
+    "coat",
+    "armor",
+    "tier2",
+    "wool",
+    "item",
+    "icon",
+    "brown",
+    "thick",
+    "sheepskin",
+    "lining",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A thick brown coat with a sheepskin lining and big toggle buttons, an item icon for an armor item.",
+   "biomes": [],
+   "file": "item/itm_warm_coat.webp",
+   "w": 155,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 155,
+      "h": 192,
+      "px": 78,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 27,
+   "hueShare": 0.937,
+   "colors": [
+    "#784627",
+    "#361b09",
+    "#f7d8a6",
+    "#a57849",
+    "#e5bb85"
+   ],
+   "roles": [
+    "item",
+    "armor",
+    "tier2",
+    "coat",
+    "wool"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_items_1#0",
+    "batch": "fb_items"
+   }
+  },
+  {
+   "id": "itm_silver_bell",
+   "kind": "item",
+   "name": "Silver Bell",
+   "tags": [
+    "silver",
+    "bell",
+    "ability",
+    "charm",
+    "item",
+    "icon",
+    "red",
+    "palm",
+    "sized",
+    "worn",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A palm-sized silver bell on a worn red ribbon, an item icon for an ability item.",
+   "biomes": [],
+   "file": "item/itm_silver_bell.webp",
+   "w": 173,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 173,
+      "h": 192,
+      "px": 87,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 13,
+   "hueShare": 0.719,
+   "colors": [
+    "#371806",
+    "#a83728",
+    "#782619",
+    "#473828",
+    "#675848"
+   ],
+   "roles": [
+    "item",
+    "ability",
+    "bell",
+    "charm"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_items_1#0",
+    "batch": "fb_items"
+   }
+  },
+  {
+   "id": "itm_velvet_purse",
+   "kind": "item",
+   "name": "Velvet Purse",
+   "tags": [
+    "velvet",
+    "purse",
+    "quest",
+    "coins",
+    "bribe",
+    "item",
+    "icon",
+    "red",
+    "gold",
+    "fat",
+    "coin",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A fat red velvet coin purse with gold coins spilling out, an item icon for a quest item.",
+   "biomes": [],
+   "file": "item/itm_velvet_purse.webp",
+   "w": 164,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 164,
+      "h": 192,
+      "px": 82,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 359,
+   "hueShare": 0.506,
+   "colors": [
+    "#57090a",
+    "#870c14",
+    "#280601",
+    "#774809",
+    "#b71b23"
+   ],
+   "roles": [
+    "item",
+    "quest",
+    "purse",
+    "coins",
+    "bribe"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_items_1#0",
+    "batch": "fb_items"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:32:00.596Z"
+}

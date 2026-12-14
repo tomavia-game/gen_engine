@@ -1,0 +1,121 @@
+{
+ "job": "fb_enemy_frost_ram",
+ "group": "fb_enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_frost_ram",
+   "kind": "enemy",
+   "name": "Frost Ram",
+   "tags": [
+    "frost",
+    "ram",
+    "goat",
+    "horns",
+    "wool",
+    "enemy",
+    "ice",
+    "charger",
+    "brute",
+    "animal",
+    "quadruped",
+    "white",
+    "stocky",
+    "curled",
+    "icy"
+   ],
+   "desc": "A ice enemy, a stocky white ram with big curled icy horns, frosty wool and steaming breath; suits the charger, brute archetypes.",
+   "biomes": [
+    "snow",
+    "mountain"
+   ],
+   "file": "enemy/enm_frost_ram.webp",
+   "w": 1665,
+   "h": 661,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 418,
+      "h": 320,
+      "px": 154,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 420,
+      "y": 7,
+      "w": 423,
+      "h": 313,
+      "px": 147,
+      "py": 313
+     },
+     {
+      "x": 845,
+      "y": 5,
+      "w": 419,
+      "h": 315,
+      "px": 198,
+      "py": 315
+     }
+    ],
+    "tell": [
+     {
+      "x": 1266,
+      "y": 52,
+      "w": 399,
+      "h": 268,
+      "px": 191,
+      "py": 268
+     }
+    ],
+    "attack": [
+     {
+      "x": 0,
+      "y": 383,
+      "w": 485,
+      "h": 278,
+      "px": 172,
+      "py": 278
+     }
+    ],
+    "hurt": [
+     {
+      "x": 487,
+      "y": 322,
+      "w": 353,
+      "h": 339,
+      "px": 166,
+      "py": 339
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "right",
+   "hue": 215,
+   "hueShare": 0.189,
+   "colors": [
+    "#e5d7ca",
+    "#47342b",
+    "#c7b9b9",
+    "#6789b7",
+    "#a59aa8"
+   ],
+   "roles": [
+    "animal",
+    "quadruped",
+    "charger",
+    "brute"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_frost_ram#0",
+    "batch": "fb_enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:29:07.933Z"
+}

@@ -190,7 +190,7 @@ export function fbRegionalJobs(uid: Uid): Job[] {
     ...bossJobs(uid),
     ...enemyJobs(uid),
     ...folkJobs(uid),
-    heldSheet(uid, "fb_weapons_thrown", FB_THROWN, true, "thrown weapons held in the hand"),
+    heldSheet(uid, "fb_weapons_thrown", FB_THROWN, true, "thrown weapons, each the object alone"),
     heldSheet(uid, "fb_weapons_slings", FB_SLINGS, true, "slings and thrown weapons"),
     heldSheet(uid, "fb_weapons_charms", FB_CHARMS, true, "magic orbs, charms and thrown weapons"),
     heldSheet(uid, "fb_weapons_fists", FB_FISTS, false, "fists and claws as held weapons"),
