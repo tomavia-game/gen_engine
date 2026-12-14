@@ -118,7 +118,7 @@ Each stream owns the lines of its own step; this stream owns the file and the pr
 | 6 | Decide and test what a revision does to saved progress; tell the creator before confirming | Done: a revision starts players fresh (saves load only into the same spec hash and seed); the panel says so beside the submit button for an open world, and says only that players get the new version for a regional game. Three tests in `packages/runtime/src/player/saves.test.ts` |
 | 12 | One creator area on the play page | Done: `CREATOR_SECTIONS` in `apps/web/components/play/creator/CreatorArea.tsx` |
 | 16 | The stored spec is edited, not rebuilt; a game whose unedited rebuild differs does not take the rebuild path; a change outside the triaged areas is not published; report the rate over stored games | Done: balance, text, look and renames edit the stored spec (`revise/direct.ts`: no decompile, no compile, no repair ladder); the rebuild path is taken only when the unedited rebuild equals the stored game (`rebuildsToItself`), else the request ends unsupported with a plain reason; `revise/confine.ts` refuses to publish a change outside the triaged areas on both paths. Rate over the 88 stored games (`scripts/revise-roundtrip.ts --rate`): 35 take every kind of revision, 53 take direct edits only (text, difficulty, look, renames) |
-| 17 | Count every prompt that starts a revision job except engine or provider faults; prompts turned away before any work do not count; the page says "This uses one of your 3 edits" | Done: `published`, `unproven` and `unchanged` each use one edit; `failed`, `unsupported`, `refused` and anything turned away in the route do not (`REVISION_COUNTED`, `revisionCounts` in `revision.ts`). The history lists every counted edit with its outcome. The page says "This uses one of your 3 edits." before sending |
+| 17 | ~~Count every prompt that starts a revision job except engine or provider faults~~ **Replaced on 2026-12-14** by the round lead's reading of the owner's rule: only a published edit uses one of the three | Done (`revise-w7b`): `REVISION_COUNTED` is `["published"]`; `refundable` in `packages/server/src/revise/end.ts` gives the edit back for every other ending whatever `worked`, `preexisting` or `uncounted` say; the history lists published edits only; the page says "If this edit is published it uses one of your 3 edits." before sending, and after an unpublished one "That edit was not counted: <reason>." with one true reason per outcome. See "What uses one of the three edits" below |
 | 31 | Remove the stale paragraph about this stream's own publish file | Done |
 | 36 | Repeat the real-model checks on the live site with Claude after the Milestone 1 deploy | After the deploy |
 
@@ -126,7 +126,7 @@ Each stream owns the lines of its own step; this stream owns the file and the pr
 
 | Decision | Reason |
 |---|---|
-| Every prompt that starts a revision job counts against the three, except `failed` (refunded), `unsupported` and `refused`; attempts are also capped per day | Design-review-1 ruling 17 (the owner: "max 3 edit prompts per game"); replaces the first decision that only a published revision counts. See above. |
+| ~~Every prompt that starts a revision job counts against the three, except `failed`, `unsupported` and `refused`~~ Replaced on 2026-12-14: only a published edit uses one of the three. Attempts are capped separately: 8 a day per game, 12 a day per address, 9 ever per game (`jobsPerGame`; the page shows the attempts left once three or fewer remain and closes the box at none) | The round lead's reading of the owner's "max 3 edit prompts per game" (2026-12-14), replacing design-review-1 ruling 17 and code review 5 finding 1. See "What uses one of the three edits". |
 | Content refusal happens in the request (422); "unsupported" is the worker's first step (a few seconds) | Keeps the seam to one new function and the API request far from its 30 s limit. |
 | The lock is a time-bucketed atomic counter; the publish step re-checks `used` | No change to the storage interface that F is also editing; the limit holds even if a lock leaks. |
 | `revisions` is returned only with the edit token | The history holds the creator's own words; players see none of it. |
@@ -134,6 +134,25 @@ Each stream owns the lines of its own step; this stream owns the file and the pr
 | An unpublished old draft is revised as a draft, decided inside `publishVersion` | Revising must not publish a game its creator kept private; one place decides it (ruling 10). |
 | A revision publishes only onto the version it started from (`expectedVersion`); otherwise it is dropped, not counted | Two writers must not overwrite each other (ruling 5). |
 | A revision starts players fresh; the creator is told before sending, for open worlds only | Saves load only into the same spec; regional games keep none (ruling 6). |
+
+### What uses one of the three edits (the rule since 2026-12-14)
+
+Only a published edit uses one. The rule is the server's own (`refundable`, `REVISION_COUNTED`); the pipeline's `worked`, `preexisting` and `uncounted` are kept in the record and do not change it. Every ending below except "published" is not listed in the history. "What the creator reads" is the drawer's reason (the pipeline's own reason when it gives one, else `REVISION_REASONS` in `packages/server/src/jobs/revise.ts`) followed by the line from `apps/web/lib/revise.ts`.
+
+| What happened | Outcome value | Counted | What the creator reads |
+|---|---|---|---|
+| Published | `published` | yes | "Your edit is done." with what changed; before sending: "If this edit is published it uses one of your 3 edits." |
+| Refused before any model call: validation, the content check, a revision already running, a limit | none (no job; the route answers 400, 422, 409 or 429) | no | The route's message, for example "We can't add that to a game. Try asking for something else.", "This game is being changed already. Wait for that change to finish.", "You have used all 3 edits for this game.", "This game has had the most edit attempts it allows. Edits that were not published did not use your 3 edits, but every attempt counts toward this limit." |
+| Refused by the model reader (triage) | `refused` | no | The pipeline's reason, or "We can't make that change to a game." Then "Your game is unchanged. That edit was not counted: it was turned away by the content rules." |
+| Refused by the truth gate (the edited game would say something false) | `unsupported` | no | The pipeline's reason (for example "This game has no way for the pumpkins to be smashed, so it cannot be lost that way. Nothing was changed."), or "The engine can't make that change yet." Then "Your game is unchanged. That edit was not counted: we could not do that kind of change." |
+| The model made no change | `unchanged` | no | The pipeline's reason ("We did not find a change to make for that request, so nothing was changed."), or "That request didn't change anything in the game, so your game is unchanged. Try saying exactly what should be different." Then "Your game is unchanged. That edit was not counted: we did not find a change to make for that request." |
+| The playtest could not finish | `unproven` | no | The pipeline's reason, or "We couldn't make that change and keep the game playable." Then "Your game is unchanged. That edit was not counted: our playtest could not finish the edited game." |
+| An engine repair was needed (the engine's own repairs would change parts not asked about) | `unsupported` | no | The pipeline's reason ("To add or remove things in this game we have to rebuild it, ..."). Then "Your game is unchanged. That edit was not counted: we could not do that kind of change." |
+| A provider refusal | `refused` | no | As the model reader's refusal above |
+| A fault (engine, provider, storage, a dead worker) | `failed` | no | "Something went wrong while changing your game. Your game is unchanged. Please try again." Then "Your game is unchanged. That edit was not counted: something went wrong on our side." (A job the route could not start: "We could not start your edit. Your game is unchanged and this did not use one of your edits. Please try again in a minute.") |
+| Superseded (the game changed elsewhere meanwhile) | `failed` with `superseded` | no | "Your game was changed somewhere else while this edit ran, so this edit was dropped and did not use one of your edits. Your game is unchanged." Then "Your game is unchanged. That edit was not counted: the game was changed somewhere else meanwhile." |
+
+Every started job, whatever its outcome, is one attempt toward `jobsPerGame` (9). `GET /api/games/:id` with the token reports `attempts` and `attemptLimit`; the drawer says "2 attempts left for this game" once three or fewer remain and, at none, hides the request box and shows the route's sentence.
 
 ### Evidence (rows of docs/feedback/ACCEPTANCE.md)
 
@@ -306,6 +325,8 @@ Each request was run with `packages/pipeline/scripts/revise.ts` on the stored bu
 | Straw Sentinel (version 3), new: "Make the Iron Beetle a little slower." | | unproven, not counted | "The new version could not be finished by our playtest: it could not reach the end." Verification of version 3 with the slower beetle fails a step of the first quest that the stored version 3 passes. Not understood yet; the study predicted a publish. |
 
 Published on this tip: 6 of 13 (5 of the 11 live requests were published on the live build, two of them telling the creator something false). No addition to an open world was published on the replay.
+
+- 2026-12-14: `revise-w7b`, the one counting rule from a second review: only a published edit uses one of the three, applied by the server whatever the pipeline's flags say; the fixture pipeline, the mock API, the drawer and the browser flow follow it (the history lists published edits only, the simpler true form); one true "not counted" reason per outcome; "If this edit is published it uses one of your 3 edits." before sending; attempts reported beside edits (`RevisionInfo.attempts`, `attemptLimit`, additive) and the attempts sentence on `revision_broken`. The Milestone 2 item "an outcome that ends after paid work should count" below is superseded by this rule.
 
 ### Milestone 2 list (from code review 5 and earlier)
 

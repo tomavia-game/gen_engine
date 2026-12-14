@@ -23,6 +23,10 @@ import { parseAnswers, parseBefore, parseFlag, parseLimit, parseMature, parseMod
 import { saveGameControls } from "./controls/save";
 
 
+/** The route's answer once a game has had REVISION_LIMITS.jobsPerGame edit attempts (code `revision_broken`, kept). */
+export const ATTEMPTS_USED =
+  `This game has had the most edit attempts it allows. Edits that were not published did not use your ${REVISION_LIMITS.perGame} edits, but every attempt counts toward this limit.`;
+
 export type ApiHandler = (request: Request, ctx?: ApiContext) => Promise<Response>;
 
 /** Public view of a stored job. The edit token is included only when the caller proved they hold it. */
@@ -263,7 +267,12 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
   async function revisionInfo(game: StoredGame): Promise<RevisionInfo> {
     // The job id on a stored entry is server-only (revise/active.ts `publishedBy`).
     const history = (game.revisions?.history ?? []).map(({ jobId: _j, ...entry }) => entry);
-    const info: RevisionInfo = { used: await editsUsed(storage, game), limit: REVISION_LIMITS.perGame, history };
+    // Attempts beside edits (code review 6, item 6): the page must never offer an attempt the route refuses.
+    const attempts = Math.min(await revisionJobsStarted(storage, game.id), REVISION_LIMITS.jobsPerGame);
+    const info: RevisionInfo = {
+      used: await editsUsed(storage, game), limit: REVISION_LIMITS.perGame, history,
+      attempts, attemptLimit: REVISION_LIMITS.jobsPerGame,
+    };
     const job = await activeRevision(deps, game);
     return job ? { ...info, activeJobId: job.id } : info;
   }
@@ -295,7 +304,7 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
     if (!tokenMatches(token, game0.editTokenHash)) throw new HttpError(403, "forbidden", "That edit token does not match this game.");
     const prompt = parseRevisionPrompt(body.prompt);
     const limitError = () => new HttpError(409, "revision_limit", `You have used all ${REVISION_LIMITS.perGame} edits for this game.`);
-    const brokenError = () => new HttpError(409, "revision_broken", "Editing this game is not working. Please make a new game.");
+    const brokenError = () => new HttpError(409, "revision_broken", ATTEMPTS_USED);
     if (overEdits(await editsUsed(storage, game0))) throw limitError();
     if (overJobs(await revisionJobsStarted(storage, game0.id))) throw brokenError();
     const running = () => new HttpError(409, "revision_running", "This game is being changed already. Wait for that change to finish.");

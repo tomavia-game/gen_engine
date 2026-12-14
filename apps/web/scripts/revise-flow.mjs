@@ -1,10 +1,10 @@
 // Acceptance flow for revising a game (docs/feedback/streams/e-revise.md, "Acceptance"), in
 // headless Chromium: make a game through the UI, open its play page, see what the panel says
-// before sending, ask for an edit the engine cannot make (uses no edit) and one that cannot be
-// proved (uses one, design-review-1 ruling 17), then two published edits (each time: the
-// banner, the tab title, the new version loading), see the fourth refused, see the history of
-// counted edits, and check that a fresh browser (no localStorage) gets no creator area. Last, on a
-// second game, a request refused after the rewrite and the playtest uses an edit (code review 5).
+// before sending, ask for an edit the engine cannot make and one that cannot be proved (neither
+// uses an edit: only a published edit does, the rule of 2026-12-14), then three published edits
+// (each time: the banner, the tab title, the new version loading), see the fourth refused, see the
+// history of published edits only, and check that a fresh browser (no localStorage) gets no creator
+// area. Last, on a second game, a request refused after the rewrite and the playtest uses no edit.
 //
 // Usage (from the repo root; Playwright resolves from the machine's global NODE_PATH):
 //   scripts/heavy.sh --browser node apps/web/scripts/revise-flow.mjs --serve fake
@@ -213,10 +213,10 @@ try {
     return (t ?? "").trim();
   });
 
-  // 3. Two requests that publish nothing: one turned away by the engine (no edit used), one that cannot be proved (one edit used).
+  // 3. Two requests that publish nothing: one turned away by the engine, one that cannot be proved; neither uses an edit.
   const notMade = [
     { text: "Make it an impossible online racing game", outcome: "unsupported", line: "That edit was not counted: we could not do that kind of change.", countBefore: "3 of 3 edits left", countAfter: "3 of 3 edits left" },
-    { text: "An unproven change to the caves", outcome: "unproven", line: "That used one of your edits. Your game is unchanged.", countBefore: "3 of 3 edits left", countAfter: "2 of 3 edits left" },
+    { text: "An unproven change to the caves", outcome: "unproven", line: "That edit was not counted: our playtest could not finish the edited game.", countBefore: "3 of 3 edits left", countAfter: "3 of 3 edits left" },
   ];
   for (const [k, r] of notMade.entries()) {
     await check(`${r.outcome} request: said before sending, then whether it used an edit`, async () => {
@@ -225,7 +225,7 @@ try {
       const count = await page.textContent("[data-testid=revise-count]");
       assert(count === r.countBefore, `count says "${count}"`);
       const uses = await page.textContent("[data-testid=revise-uses]");
-      assert(uses === "This uses one of your 3 edits.", `before sending: "${uses}"`);
+      assert(uses === "If this edit is published it uses one of your 3 edits.", `before sending: "${uses}"`);
       const fresh = (await page.textContent("[data-testid=revise-fresh]")) ?? "";
       assert(fresh.length > 0, "no line about players' progress");
       if (k === 0) await shot(page, "before-sending");
@@ -274,16 +274,16 @@ try {
       return { version: g.version, controls: b.spec?.controls ?? null };
     }, gameId);
 
-  // 5. Two published edits.
-  const requests = ["Make the last boss easier", "Rename the shopkeeper to Maro"];
+  // 5. Three published edits.
+  const requests = ["Make the last boss easier", "Rename the shopkeeper to Maro", "Give the hero a red cloak"];
   let version = version0;
   for (let i = 0; i < requests.length; i++) {
-    const n = i + 2;
+    const n = i + 1;
     await check(`edit ${n}: ask in the drawer`, async () => {
       await page.click("[data-testid=creator-button]");
       await page.waitForSelector("[data-testid=creator-drawer][open]");
       const count = await page.textContent("[data-testid=revise-count]");
-      assert(count === `${2 - i} of 3 edits left`, `count says "${count}"`);
+      assert(count === `${3 - i} of 3 edits left`, `count says "${count}"`);
       const focused = await page.evaluate(() => document.activeElement?.tagName);
       assert(focused === "TEXTAREA", `focus is on ${focused}`);
       await page.keyboard.type(requests[i]);
@@ -360,19 +360,19 @@ try {
     return `${count} / server ${res.status}: ${res.body.error}`;
   });
 
-  // 7. The history: every counted edit with how it ended; the unsupported request is not there.
-  await check("history lists the three counted edits, newest first, with how each ended", async () => {
+  // 7. The history: the published edits only; the requests that published nothing are not there.
+  await check("history lists the three published edits, newest first", async () => {
     const items = page.locator("[data-testid=revise-history] > li");
     const n = await items.count();
     assert(n === 3, `${n} entries`);
     const first = (await items.nth(0).textContent()) ?? "";
-    assert(first.includes("Edit 3") && first.includes(requests[1]), `first entry "${first}"`);
+    assert(first.includes("Edit 3") && first.includes(requests[2]), `first entry "${first}"`);
     const outcomes = await page.locator("[data-testid=revise-history-outcome]").evaluateAll((els) => els.map((e) => e.getAttribute("data-outcome")));
-    assert(JSON.stringify(outcomes) === JSON.stringify(["published", "published", "unproven"]), `outcomes ${JSON.stringify(outcomes)}`);
+    assert(JSON.stringify(outcomes) === JSON.stringify(["published", "published", "published"]), `outcomes ${JSON.stringify(outcomes)}`);
     const last = (await items.nth(2).textContent()) ?? "";
-    assert(last.includes("Edit 1") && last.includes(notMade[1].text) && /Not made/.test(last), `last entry "${last}"`);
+    assert(last.includes("Edit 1") && last.includes(requests[0]), `last entry "${last}"`);
     const all = (await page.textContent("[data-testid=revise-history]")) ?? "";
-    assert(!all.includes(notMade[0].text), "the unsupported request is listed");
+    for (const r of notMade) assert(!all.includes(r.text), `"${r.text}" is listed`);
     await page.locator("[data-testid=revise-history]").scrollIntoViewIfNeeded();
     await shot(page, "history");
     return `${n} entries: ${outcomes.join(", ")}`;
@@ -408,9 +408,9 @@ try {
     return `version ${v} for players; base title "${baseTitle}"`;
   });
 
-  // 10. Code review 5, finding 1: a request refused by the whole-game content check after the rewrite and the
-  // playtest ran ("latelimit", the fixture pipeline's and the mock's hook) uses an edit, says so, and is listed.
-  await check("a refusal after the rewrite and the playtest uses an edit", async () => {
+  // 10. A request refused by the whole-game content check after the rewrite and the playtest ran ("latelimit", the
+  // fixture pipeline's and the mock's hook) uses no edit (only a published edit does), says so, and is not listed.
+  await check("a refusal after the rewrite and the playtest uses no edit", async () => {
     const p3 = await ctx.newPage();
     current = p3;
     try {
@@ -427,12 +427,14 @@ try {
       const outcome = await banner.getAttribute("data-outcome");
       assert(outcome !== "published", `outcome ${outcome}`);
       const said = (await p3.textContent("[data-testid=revise-count-line]").catch(() => "")) ?? "";
-      assert(said.endsWith("That used one of your edits. Your game is unchanged."), `panel says "${said}"`);
-      await p3.waitForFunction(() => document.querySelector("[data-testid=revise-count]")?.textContent === "2 of 3 edits left", null, { timeout: 30_000 });
+      assert(said.endsWith("That edit was not counted: it was turned away by the content rules."), `panel says "${said}"`);
+      await p3.waitForTimeout(1500);
+      const after = await p3.textContent("[data-testid=revise-count]");
+      assert(after === "3 of 3 edits left", `count says "${after}"`);
       const listed = await p3.locator("[data-testid=revise-history-outcome]").evaluateAll((els) => els.map((e) => e.getAttribute("data-outcome")));
-      assert(JSON.stringify(listed) === JSON.stringify(["refused"]), `history ${JSON.stringify(listed)}`);
+      assert(listed.length === 0, `history ${JSON.stringify(listed)}`);
       await shot(p3, "late-refusal");
-      return `${id}: "${said}"; 3 -> 2 left; history ${listed.join(", ")}`;
+      return `${id}: "${said}"; still 3 of 3 left; history empty`;
     } finally {
       await p3.close();
       current = page;
