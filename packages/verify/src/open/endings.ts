@@ -21,6 +21,7 @@
  */
 import type { Cond, Dialogue, GameSpec, Quest } from "@gen/spec";
 import type { Ctx } from "../context";
+import { fromMission } from "./keys";
 import { forEachActionList } from "../view";
 
 const storyKind = (k: string | undefined) => k === "story" || k === "finale";
@@ -70,42 +71,62 @@ function before(spec: GameSpec, q: Quest): Set<string> {
 }
 
 /**
- * Whether a start's condition holds while mission `q` runs, the missions it requires are done
- * and no choice flag has been set yet. Unknown tests count as not holding, so a start this
- * cannot judge never shadows the one being looked for.
+ * Whether a start's condition holds while mission `q` runs and the missions it requires are done: yes, no, or
+ * "maybe" for what this cannot judge from the story's order alone (a flag something other than a choice sets, the
+ * act, an item, a place). A start that may hold neither hides the starts after it for certain nor is hidden.
  */
-function holdsDuring(c: Cond, q: Quest, done: Set<string>): boolean {
+function holdsDuring(c: Cond, q: Quest, done: Set<string>, loose: Set<string>, later: Set<string>): boolean | "maybe" {
   if (c.test === "quest") {
     if (c.ref === q.id) return c.op === "active";
     if (done.has(c.ref)) return c.op === "done";
-    return c.op === "inactive" || c.op === "not";
+    // A mission that waits for this one has not begun.
+    if (later.has(c.ref)) return c.op === "inactive" || c.op === "not";
+    // A mission this one does not require may or may not be done by now.
+    return "maybe";
   }
-  if (c.test === "flag") return c.op === "not";
-  return false;
+  // A flag only a dialogue choice sets is not set before the choice is met; any other flag may be either way.
+  if (c.test === "flag") return loose.has(c.ref) ? "maybe" : c.op === "not";
+  return "maybe";
 }
 
-/** The choice node a talk with this dialogue reaches while `q` runs, if any. */
-export function talkReaches(d: Dialogue, q: Quest, done: Set<string>): number | undefined {
-  const start = d.starts.find((s) => s.if.every((c) => holdsDuring(c, q, done)));
-  let id = start?.node ?? "";
-  for (let i = 0; i < FOLLOW && id && id !== "end"; i++) {
-    const ni = d.nodes.findIndex((n) => n.id === id);
-    const n = d.nodes[ni];
-    if (!n) return undefined;
-    if (n.choices.length) return ni;
-    id = n.next;
+/**
+ * The choice nodes a talk with this dialogue can open on while `q` runs. The sim opens on the first start whose
+ * conditions hold: starts that surely do not hold are skipped, the first that surely holds ends the search, and
+ * every start in between that may hold counts (a choice gated on a flag an earlier mission sets, or on the act,
+ * is met: the check must not fail a sound game on what it cannot judge).
+ */
+export function talkReaches(d: Dialogue, q: Quest, done: Set<string>, loose: Set<string> = new Set(), later: Set<string> = new Set()): number[] {
+  const out: number[] = [];
+  for (const s of d.starts) {
+    const v = s.if.map((c) => holdsDuring(c, q, done, loose, later));
+    if (v.includes(false)) continue;
+    let id = s.node;
+    for (let i = 0; i < FOLLOW && id && id !== "end"; i++) {
+      const ni = d.nodes.findIndex((n) => n.id === id);
+      const n = d.nodes[ni];
+      if (!n) break;
+      if (n.choices.length) {
+        if (!out.includes(ni)) out.push(ni);
+        break;
+      }
+      id = n.next;
+    }
+    if (!v.includes("maybe")) break;
   }
-  return undefined;
+  return out;
 }
 
 /** Choice nodes ("dialogueIndex:nodeIndex") the player is made to meet before the story's last stage. */
 export function metChoiceNodes(spec: GameSpec): Set<string> {
   const setters = choiceSetters(spec);
+  const loose = otherSetters(spec);
   const out = new Set<string>();
   for (const q of spec.quests) {
     const m = q.mission;
     if (!m || !storyKind(m.kind)) continue;
     const done = before(spec, q);
+    const later = fromMission(spec, q.id);
+    later.delete(q.id);
     const stages = m.kind === "finale" ? q.stages.slice(0, -1) : q.stages;
     for (const st of stages) {
       const o = st.objective;
@@ -113,8 +134,7 @@ export function metChoiceNodes(spec: GameSpec): Set<string> {
       if (o.type === "talk") {
         const dlg = spec.npcs.find((n) => n.id === o.ref)?.dialogue;
         const di = spec.dialogues.findIndex((d) => d.id === dlg);
-        const ni = di >= 0 ? talkReaches(spec.dialogues[di]!, q, done) : undefined;
-        if (ni !== undefined) out.add(`${di}:${ni}`);
+        if (di >= 0) for (const ni of talkReaches(spec.dialogues[di]!, q, done, loose, later)) out.add(`${di}:${ni}`);
       }
     }
   }
