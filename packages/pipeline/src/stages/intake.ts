@@ -23,7 +23,7 @@ import { RefusalError } from "../util/retry";
 import { clip } from "../util/text";
 import { scrubText } from "../protected";
 import { ALWAYS_REFUSE, normaliseThemes, themesFromKeywords, themesFromModeration } from "../prompts/mature";
-import { applyUnsupported, unsupportedRequest } from "./unsupported";
+import { applyUnsupported, partialNotice, unsupportedRequest } from "./unsupported";
 const REFUSAL = "That idea isn't something we can make into a game here. How about a different adventure, maybe one with a hero, a strange place and a mystery to solve?";
 
 /** Cap on one intake model call; with the retry (deadline.has(12 s)) the two attempts stay under about 27 s. */
@@ -95,6 +95,8 @@ export async function intake(prompt: string, host: PipelineHost, deps: IntakeDep
     ({ questions, notice } = applyUnsupported(unsupported, choice, questions));
     questionAxis = { ...questionAxis, genre: "genre" };
   }
+  // A kind the engine makes in part (a mystery): the sheet says what that means; nothing is moved (#101).
+  else notice = partialNotice(prompt);
   const mature = detectThemes(prompt, out.mature, mod?.flagged ? mod.categories : []);
   // The themes ride in the opaque state too, so the run knows them (prompts/mature.ts policyFor).
   const state: IntakeState & { mature?: MatureTheme[] } = { v: 3, axes, choice, known, summary, questions, questionAxis, ...(mature.length ? { mature } : {}), ...(unsupported ? { unsupported } : {}) };

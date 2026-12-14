@@ -112,3 +112,25 @@ export function applyUnsupported(u: Unsupported, choice: AxisChoice, questions: 
 export function unsupportedNote(u: Unsupported, genre: string): string {
   return `the prompt asked for ${u.asked}, which this engine cannot make yet (no ${u.missing}); made the closest game the creator picked: ${genreOption(genre)?.label ?? genre}`;
 }
+
+/**
+ * Kinds of game the engine makes only in part (#101). The game is still made as asked, with
+ * no genre moved; the sheet leads with what the creator will and will not get, before anything
+ * is spent (the same IntakeOutput.notice as above).
+ */
+const PARTIAL: { re: RegExp; notice: string }[] = [
+  {
+    re: /\b(mysteries|mystery|detectives?|whodunn?it|deduc(e|tion|tions)|murder mystery|interrogat(e|ion|ions)|inspector|sleuth|solve (the|a) (case|crime|theft|murder))\b/,
+    notice: "A mystery is made as a story adventure. Questioning someone is talking to them and choosing what to say, and clues are items you find and show or hand over. There is no evidence board, and the ending is a win or a loss.",
+  },
+];
+
+/** The notice for a request the engine makes only in part, or "" (#101). */
+export function partialNotice(prompt: string): string {
+  const p = prompt.toLowerCase();
+  for (const k of PARTIAL) {
+    const m = k.re.exec(p);
+    if (m && !DENIED.test(p.slice(Math.max(0, m.index - 24), m.index))) return k.notice;
+  }
+  return "";
+}
