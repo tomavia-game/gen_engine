@@ -1,9 +1,4 @@
 {
-  "note": "2026-12-14 the build record of round B's ringside-couriers (what the ladder changed and why)",
-  "group": "worker",
-  "pattern": "75irdbqzi99xqna6",
-  "minutes": 90,
-  "context": false,
-  "limit": 20,
-  "record": "75irdbqzi99xqna6"
+  "note": "2026-12-14 nothing asked for: the round B records have been read",
+  "skip": true
 }
