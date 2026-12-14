@@ -1,0 +1,104 @@
+{
+  "plan": {
+    "title": "Last Light Ice",
+    "pitch": "Gather wreck scrap, craft tools and fix the radio mast before the long night falls. Dr. Ines Vale's research ship has sunk, and she is stranded alone on a frozen ice shelf as the long night creeps closer. To be rescued she must survive the cold, rebuild the Radio Mast on Mast Ridge and call for help, while the salvager Brann strips the shelf for parts she needs.",
+    "loop": "Gather driftwood, ice and scrap, craft the next tool, and push to a new district. Return to your shelter before dark to cook and sleep.",
+    "view": "open",
+    "camera": "first",
+    "places": [
+      {
+        "name": "Wreck Shore",
+        "about": "Gather wood and scrap, build the workbench, shelter and bed. Home is here."
+      },
+      {
+        "name": "Drift Fields",
+        "about": "Fish through ice holes, hunt seals, tame Pip and find hidden stashes."
+      },
+      {
+        "name": "Crevasse Hills",
+        "about": "Break the ice wall with the Salvage Pick and find the Mast Coil."
+      },
+      {
+        "name": "Mast Ridge",
+        "about": "Repair the radio mast while the long night closes in."
+      },
+      {
+        "name": "Storm Peak",
+        "about": "Survive the Night Bear and call for rescue."
+      }
+    ],
+    "cast": [
+      {
+        "name": "Dr. Ines Vale",
+        "role": "You",
+        "about": "She wants to fix the Radio Mast and call a rescue ship before the long night falls."
+      },
+      {
+        "name": "Tomas Hale",
+        "role": "shopkeeper and guide, giver of act 1",
+        "about": "He wants someone to finish the mast he never could, and a fair share of the food."
+      },
+      {
+        "name": "Pip",
+        "role": "tameable companion",
+        "about": "Pip wants fish and a warm place to curl up."
+      },
+      {
+        "name": "Radio Voice",
+        "role": "mystery caller, giver of act 3",
+        "about": "She wants a working mast signal so the rescue ship can find the survivors."
+      },
+      {
+        "name": "Brann",
+        "role": "rival",
+        "about": "He wants the Mast Coil for his boat engine and every scrap he can carry."
+      },
+      {
+        "name": "Sela",
+        "role": "ice fisher, giver of act 2",
+        "about": "She wants the Ice Stalkers kept away from her fishing holes."
+      },
+      {
+        "name": "Gus",
+        "role": "informant",
+        "about": "He wants to get away from Brann without Brann knowing he talked."
+      },
+      {
+        "name": "Mika",
+        "role": "ship's mechanic, the one you can lose or save",
+        "about": "She wants to get out of Coil Cave alive and help build the mast."
+      }
+    ],
+    "story": [
+      {
+        "title": "Washed Ashore",
+        "about": "Your ship sank and you are alone on Wreck Shore, so find Tomas Hale and survive your first night. Missions: Scrap and Driftwood, Walls Before Dark, Holes in the Ice, The Frozen Wreck."
+      },
+      {
+        "title": "Past the Ice Wall",
+        "about": "Brann wants the mast for himself, so get past the Ice Wall Gate into Crevasse Hills and find the Mast Coil parts first. Missions: A Friend for Fish, Crack the Ice Wall, Into Coil Cave."
+      },
+      {
+        "title": "The Long Night",
+        "about": "Brann has the coil parts and the long night is starting, so forge a new Mast Coil and fix the Radio Mast on Mast Ridge. Missions: Forge a New Coil, Raise the Mast."
+      },
+      {
+        "title": "Call Before Dark",
+        "about": "At Beacon Hollow on Storm Peak, defeat the Night Bear with your Ice Axe, Flare Gun and Fire Bombs, then send the rescue call."
+      }
+    ],
+    "systems": [
+      "Gather wood, stone and ore",
+      "Craft better tools tier by tier",
+      "Build a home with a bed and stations",
+      "Nights that get dangerous",
+      "Hidden stashes, a collectible to hunt down and notes to read",
+      "Hunger and cold: hunt, cook, eat and keep warm",
+      "Animals to hunt and tame, including one you can ride",
+      "Fishing with a rod",
+      "A story in 3 acts with 3 endings"
+    ],
+    "minutes": 30
+  },
+  "planRound": 0
+}

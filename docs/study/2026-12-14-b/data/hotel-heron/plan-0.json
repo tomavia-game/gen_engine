@@ -1,0 +1,93 @@
+{
+  "plan": {
+    "title": "The Pearl at Gull House",
+    "pitch": "Question six snowed-in guests, show them your clues, and accuse the pearl thief. You are the sharp, patient inspector who sees every lie and names the thief.",
+    "loop": "Sneak past the Night Porter to search rooms, find clues, then show each clue to the guest it catches in a lie.",
+    "view": "top",
+    "places": [
+      {
+        "name": "Front Hall",
+        "about": "Learn to talk, search and show clues; Mrs. Gray hands you the Brass Room Key."
+      },
+      {
+        "name": "Guest Wing",
+        "about": "Sneak past the Night Porter and solve plate puzzles to search four guest rooms."
+      },
+      {
+        "name": "Wine Cellar",
+        "about": "Use the Lantern in the dark, dodge steam vents and find the hidden real pearls."
+      },
+      {
+        "name": "Dining Room",
+        "about": "Gather all six guests, show your final clues and accuse one of them."
+      }
+    ],
+    "cast": [
+      {
+        "name": "Inspector Wren",
+        "role": "You",
+        "about": "A calm detective stranded at Gull House by a blizzard on her day off."
+      },
+      {
+        "name": "Mrs. Gray",
+        "role": "quest giver",
+        "about": "The proud owner asks you to find her pearls; she secretly fears they were already fake."
+      },
+      {
+        "name": "Vera Lind",
+        "role": "culprit",
+        "about": "A charming singer who swapped the pearls for wax ones to pay off her old manager."
+      },
+      {
+        "name": "Colonel Bray",
+        "role": "suspect",
+        "about": "A stiff old soldier who lies about his night because he was gambling in the cellar."
+      },
+      {
+        "name": "Lucy Crane",
+        "role": "suspect",
+        "about": "Mrs. Gray's nervous niece who hides that she pawned her own ring last week."
+      },
+      {
+        "name": "Dr. Moss",
+        "role": "helper",
+        "about": "A tired doctor who sells Hot Cocoa and warns you the Night Porter patrols at night."
+      },
+      {
+        "name": "Ada Finch",
+        "role": "witness",
+        "about": "A nosy novelist who saw someone carry a candle toward the kitchen at midnight."
+      },
+      {
+        "name": "Tomas Reed",
+        "role": "red herring",
+        "about": "A gruff fisherman who looks guilty but only stole bread from the kitchen."
+      }
+    ],
+    "story": [
+      {
+        "title": "Part 1",
+        "about": "Mrs. Gray's pearl necklace is gone, and snow traps everyone at Gull House."
+      },
+      {
+        "title": "Part 2",
+        "about": "You find the Torn Glove; Colonel Bray admits he gambled in the cellar."
+      },
+      {
+        "title": "Part 3",
+        "about": "Lucy's Pawn Ticket clears her, but the pearls in the case are wax."
+      },
+      {
+        "title": "Part 4",
+        "about": "Vera's Sheet Music points to the Wine Cellar and the real pearls."
+      },
+      {
+        "title": "Part 5",
+        "about": "In the Dining Room, you accuse one guest in front of everyone."
+      }
+    ],
+    "systems": [],
+    "minutes": 14
+  },
+  "planRound": 0
+}

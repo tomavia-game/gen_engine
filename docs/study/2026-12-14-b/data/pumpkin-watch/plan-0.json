@@ -1,0 +1,64 @@
+{
+  "plan": {
+    "title": "Straw Sentinel",
+    "pitch": "Guard a pumpkin field all night as a living scarecrow while your attacks fire on their own. You are a stitched scarecrow come alive, the last guardian standing between the night and the pumpkin field.",
+    "loop": "Weave through crows, beetles and rats while your weapons fire, scoop up Harvest Seeds, and pick one of three upgrades each level.",
+    "view": "top",
+    "places": [
+      {
+        "name": "Pumpkin Patch",
+        "about": "Survive 8 growing waves; each cleared wave lights a jack-o'-lantern and brightens the field."
+      },
+      {
+        "name": "Stag Hill",
+        "about": "Final duel under the Autumn Moon against the Stag and its crow summons."
+      }
+    ],
+    "cast": [
+      {
+        "name": "Hollow Jack",
+        "role": "You",
+        "about": "A straw scarecrow stitched by Granny Thistle who wakes when the Autumn Moon rises."
+      },
+      {
+        "name": "Granny Thistle",
+        "role": "mentor",
+        "about": "Kind old farmer who stitched you; she asks you to hold the Pumpkin Patch until dawn."
+      },
+      {
+        "name": "Pip",
+        "role": "comic relief",
+        "about": "A brave field mouse who warns you before each new threat, secretly scared of the Stag."
+      }
+    ],
+    "story": [
+      {
+        "title": "Part 1",
+        "about": "The Autumn Moon rises and Hollow Jack wakes on his post."
+      },
+      {
+        "title": "Part 2",
+        "about": "Granny Thistle asks you to guard the Pumpkin Patch until dawn."
+      },
+      {
+        "title": "Part 3",
+        "about": "Jack-o'-lanterns light one by one as the waves grow."
+      },
+      {
+        "title": "Part 4",
+        "about": "The Iron Beetle crashes in at midnight."
+      },
+      {
+        "title": "Part 5",
+        "about": "The Autumn Moon Stag calls you to Stag Hill."
+      },
+      {
+        "title": "Part 6",
+        "about": "Beat the Stag and dawn breaks over the saved field."
+      }
+    ],
+    "systems": [],
+    "minutes": 7
+  },
+  "planRound": 0
+}
