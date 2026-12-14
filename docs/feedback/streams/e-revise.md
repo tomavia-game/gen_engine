@@ -124,6 +124,45 @@ A no-op must be a no-op: decompile then compile of an unrevised game is checked 
 - W4 web: the creator area, the Revise panel, the API client and mock API, the notice, a headless-browser script for the acceptance flow.
 The stream lead writes the contract, reviews and integrates, runs the real-model round and writes the results here.
 
+### One function finishes a game (design review 1, ruling 1; proposed 2026-12-14, not built yet)
+
+A revision must finish a game the way a new job does, so a revised game never loses the creator's saved controls, the human report, state slots or its reference card. Proposal sent to D, G, B and F: file `packages/pipeline/src/finish.ts` (new, mine; each of you owns the lines of your own step inside it):
+
+    export interface FinishInput {
+      run: Run;                       // stages/context.ts
+      spec: GameSpec;                 // verified and repaired, after the content review
+      report: VerifyReport;
+      assets: { spec: GameSpec; resolved: ResolvedAssets };   // what AssetJob.finish or reviseAssets returned
+      controls?: ControlsSpec;        // a new game: PipelineInput.controls
+      previous?: GameBundle;          // a revision: the version being revised
+      visual?: boolean;               // run the visual check (a new game; a revision skips it)
+    }
+    export async function finishGame(i: FinishInput): Promise<{ bundle: GameBundle; reference?: ReferenceCard; reuse?: ReuseNote; visual?: VisualResult }>
+
+Steps, in this order, each a small exported function so it can be tested alone:
+    1. bundle = { spec, assets, balance: report.balance }                       (as run.ts today)
+    2. visual check when asked                                                  (as run.ts today)
+    3. D: controls: applyControls(spec, i.controls ?? i.previous?.spec.controls) so a revision keeps the creator's saved controls
+    4. G: human: bundle.human = report.human when verification produced one; for a revision that did not re-run your stage, i.previous?.human is kept only if nothing balance-relevant changed (I pass that as a flag), else dropped
+    5. B: state slots and the visual report: whatever your step adds to bundle.assets / the report after resolution; for a revision, slots of things whose look did not change are kept from i.previous (reviseAssets already keeps a slot whose search signature is unchanged; tell me if state slots need more than that)
+    6. F: reference card and reuse note built from the finished bundle, returned as PipelineOutput.reference / RevisionOutput.reference (I add `reference?` to RevisionOutput and pass it to publishVersion, so a revised game's card describes the revised game)
+
+Each stream owns the lines of its own step; this stream owns the file and the proof (a revision test whose fixture bundle has saved controls, a human report and state slots, and all survive; `run.test.ts` and `identity.test.ts` unchanged). `RevisionOutput` gains `reference?`, passed to `publishVersion`.
+
+### Design review 1: this stream's rulings and what is done about each
+
+| Ruling | What it asks | State |
+|---|---|---|
+| 1 | One finishing function shared by `run.ts` and the revision; until then `carryOver` keeps controls | Proposed above; the interim (controls, human report and state slots survive both paths, with a test) is in the fifth work package |
+| 2 | A balance edit is judged by G's fight harness with the game's difficulty profile, accepted only inside `HUMAN_PASS`; open-world edits are played in both directions; proof on the Bit Bounce fixture | In the fifth work package |
+| 5, 10 | `publishVersion` takes the version the caller started from; the old-draft rule lives only inside it | Waits for F's change; the call site is prepared in the sixth work package |
+| 6 | Decide and test what a revision does to saved progress; tell the creator before confirming | Sixth work package |
+| 12 | One creator area on the play page | Done: `CREATOR_SECTIONS` in `apps/web/components/play/creator/CreatorArea.tsx` |
+| 16 | The stored spec is edited, not rebuilt; a game whose unedited rebuild differs does not take the rebuild path; a change outside the triaged areas is not published; report the rate over stored games | Fifth work package (direct edits for balance, text, look; the two guards; the rate) |
+| 17 | Count every prompt that starts a revision job except engine or provider faults; prompts turned away before any work do not count; the page says "This uses one of your 3 edits" | Sixth work package. This replaces the first decision below ("only a published revision counts") |
+| 31 | Remove the stale paragraph about this stream's own publish file | Sixth work package |
+| 36 | Repeat the real-model checks on the live site with Claude after the Milestone 1 deploy | After the deploy |
+
 ### Decisions
 
 | Decision | Reason |

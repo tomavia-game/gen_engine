@@ -14,7 +14,7 @@ import { applyAnswers, isIntakeState, type IntakeState } from "./authoring/axes"
 import type { BriefOut, SkeletonOut } from "./authoring/schemas";
 import { AssetJob } from "./assets/resolve";
 import { compile } from "./compile/compile";
-import { applyControls } from "./compile/controls";
+import { finishGame } from "./finish";
 import { decompile } from "./compile/decompile";
 import { CostMeter } from "./providers/cost";
 import { createModels, timeProfile } from "./providers/router";
@@ -39,12 +39,8 @@ import { stageStory, withStoryCast } from "./stages/story";
 import { isPlanState, type PlanState } from "./stages/plan-state";
 import { OPEN_BUDGET, REGIONAL_BUDGET, budgetOf } from "./util/budget";
 import { axesRecord } from "./reference/axes";
-import { offeredCombinations } from "./reference/block";
-import { buildReferenceCard } from "./reference/card";
 import { referenceCheck } from "./reference/check";
-import { withEmbedding } from "./reference/embed";
-import { reuseNote } from "./reference/reuse";
-import { actOnPlan, planReport, startStateImages } from "./visuals/act";
+import { startStateImages } from "./visuals/act";
 
 /**
  * The default deadline of an open world (about six minutes); regional games keep
@@ -271,40 +267,23 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
   const thumbUrl = await assets.titleCard;
   await run.progress("assets", "done", 95, thumbUrl ? { reveal: { titleCardUrl: thumbUrl } } : {});
 
-  /* ------------------------------------------------------ visual check */
+  /* --------------------------------- visual check, controls, the card (finish.ts) */
   await run.progress("publish", "running", 96, { note: "Final look" });
-  const bundle: GameBundle = { spec: fin.spec, assets: fin.resolved, balance: rr.report.balance ?? {} };
-  // The visual plan acts (base sprites for wrong-kind slots, then state images) only with PIPELINE_STATE_IMAGES=1.
-  const planActs = await actOnPlan(run, assets, bundle, stateImageStart);
-  const visual = await visualCheck(run, bundle);
-  if (visual.applied.length) bundle.spec = parseSpec(bundle.spec);
-  // The design sheet's controls, once, on the final spec (after repair and the visual check, so nothing recompiles them away).
-  bundle.spec = applyControls(bundle.spec, input.controls);
-  if (visual.skipped) run.notes.push(`visual check skipped: ${visual.skipped}`);
-  // The visual plan (no model call): which states the mechanics reach and how each is drawn, after the visual
-  // check's rematches so it describes the bundle that ships.
-  const plan = planReport(run, assets, bundle, planActs, rr.report.issues);
-  const visuals = plan.visuals;
-  rr.report.issues = plan.issues;
-  for (const n of run.notes) rr.report.issues.push({ code: "pipeline.note", severity: "info", path: "", message: n });
-  const cost = meter.total();
-  await run.progress("publish", "done", 100, { note: "Ready" });
+  let cost = meter.total();
+  const simplified = rr.ladder.steps.length;
+  const done = await finishGame({
+    run, report: rr.report, assets: { spec: fin.spec, resolved: fin.resolved }, visual: true, assetJob: assets, stateImages: stateImageStart,
+    ...(input.controls ? { controls: input.controls } : {}),
+    card: { axes: axesRecord(axes), prompt: input.prompt, mature: !!policy.mature, repair: { rounds: rr.rounds, ...(run.open ? { ladder: { path: rr.ladder.path, cut: rr.ladder.cut.length, simplified } } : {}) } },
+    ready: async () => {
+      cost = meter.total();
+      await run.progress("publish", "done", 100, { note: "Ready" });
+    },
+  });
+  const { bundle, reference, reuse, visuals } = done;
+  const visual = done.visual!;
 
-  const reuse = reuseNote(run.references, { ...assets.reference.counts(bundle.assets), combinations: offeredCombinations(run.references, run.open ? ["skeleton", "encounters", "open"] : ["skeleton", "encounters"]) });
-  // The game's own card, for the library: what it is and what it is made of, never its story (reference/card.ts).
-  // The embedding (one small call) is made only for a host that keeps a library.
-  let reference: PipelineOutput["reference"];
-  try {
-    const simplified = rr.ladder.steps.length;
-    const card = buildReferenceCard({
-      bundle, report: rr.report, axes: axesRecord(axes), prompt: input.prompt, mature: !!policy.mature,
-      repair: { rounds: rr.rounds, ...(run.open ? { ladder: { path: rr.ladder.path, cut: rr.ladder.cut.length, simplified } } : {}) },
-    });
-    reference = hasLibrary ? await withEmbedding(card, host.env) : card;
-  } catch (err) {
-    run.log(`[references] card failed: ${String((err as Error).message).slice(0, 160)}`);
-  }
-  const output: PipelineOutput = { bundle, report: rr.report, cost, ...(thumbUrl ? { thumbUrl } : {}), ...(rr.changes.length ? { changes: rr.changes } : {}), ...(reference ? { reference } : {}), ...(reuse ? { reuse } : {}), visuals };
+  const output: PipelineOutput = { bundle, report: rr.report, cost, ...(thumbUrl ? { thumbUrl } : {}), ...(rr.changes.length ? { changes: rr.changes } : {}), ...(reference ? { reference } : {}), ...(reuse ? { reuse } : {}), ...(visuals ? { visuals } : {}) };
   return {
     output,
     debug: {

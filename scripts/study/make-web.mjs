@@ -73,6 +73,12 @@ const shots = { asked: 0, uploaded: 0, status: [] };
 page.on("response", async (res) => {
   const url = res.url();
   if (!/\/api\/jobs/.test(url)) return;
+  if (/\/shots\/started$/.test(url)) {
+    // The "I have loaded the draft" mark that stretches the server's wait (docs/ARCHITECTURE.md, Screenshots).
+    shots.started = { status: res.status(), afterAskMs: shots.askedAt ? Date.now() - shots.askedAt : null };
+    await webLog({ kind: "shots-started", ...shots.started });
+    return;
+  }
   if (/\/shots$/.test(url)) {
     shots.uploaded += res.ok() ? 1 : 0;
     shots.status.push(res.status());
