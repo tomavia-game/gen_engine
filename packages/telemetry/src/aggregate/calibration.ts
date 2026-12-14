@@ -15,7 +15,7 @@ import { Calibration, type TelemetryKind } from "@gen/spec";
 import { ATTEMPT_SLOTS, type GameAcc, type VerAcc } from "./acc";
 import { baselineKey, type Baseline, type Baselines } from "./baseline";
 import { humanView, type EpochMap } from "./epoch";
-import { histQuantile, histMerge, type Hist } from "./hist";
+import { histCount, histQuantile, histMerge, type Hist } from "./hist";
 import {
   bossStats, confidenceAcross, difficultyOf, finished, humanOk, kindOf, passesFloors, stageRefs, type Difficulty,
 } from "./summary";
@@ -91,6 +91,8 @@ interface StepGame {
   helpPer: number;
   stuckPer: number;
   drop: number;
+  /** Median reading time over the game's finishes of such stages, null without readings. */
+  readS: number | null;
 }
 
 interface StepGroup {
@@ -187,17 +189,25 @@ export function buildCalibration(
     x.stages += stages;
     x.sessions += sessions;
   };
+  /** Per difficulty: each game's median reading time, the readings behind them, and the sessions. */
+  interface ReadAcc { medians: number[]; n: number; sessions: number }
+  const reading = new Map<Difficulty, ReadAcc>();
   for (const p of games) {
-    interface Mine { dt: Hist; bots: number[]; ratios: number[]; n: number; stages: number; falls: number; help: number; stuck: number; reach: number; done: number }
+    interface Mine { dt: Hist; read: Hist; bots: number[]; ratios: number[]; n: number; stages: number; falls: number; help: number; stuck: number; reach: number; done: number }
     const mine = new Map<string, Mine>();
     const gamePace = new Map<string, number[]>();
+    const gameRead: Hist = {};
     for (const r of stageRefs(p.v)) {
       const s = r.s;
       if (!s.k || s.reach <= 0) continue;
-      const m = mine.get(s.k) ?? mine.set(s.k, { dt: {}, bots: [], ratios: [], n: 0, stages: 0, falls: 0, help: 0, stuck: 0, reach: 0, done: 0 }).get(s.k)!;
+      const m = mine.get(s.k) ?? mine.set(s.k, { dt: {}, read: {}, bots: [], ratios: [], n: 0, stages: 0, falls: 0, help: 0, stuck: 0, reach: 0, done: 0 }).get(s.k)!;
       m.n += s.dones;
       m.stages++;
       histMerge(m.dt, s.dt);
+      if (s.read) {
+        histMerge(m.read, s.read);
+        histMerge(gameRead, s.read);
+      }
       m.falls += s.falls;
       m.help += s.help;
       m.stuck += Object.values(s.stuck).reduce((a, n) => a + n, 0);
@@ -229,7 +239,15 @@ export function buildCalibration(
         humanS: histQuantile(m.dt, 0.5), bot: med(m.bots), ratio: med(m.ratios),
         fallsPer: ratio(m.falls, m.n), helpPer: ratio(m.help, m.n), stuckPer: ratio(m.stuck, m.n),
         drop: clampShare(ratio(m.reach - m.done, m.reach)),
+        readS: histQuantile(m.read, 0.5),
       });
+    }
+    const readMed = histQuantile(gameRead, 0.5);
+    if (readMed !== null) {
+      const x = reading.get(p.difficulty) ?? reading.set(p.difficulty, { medians: [], n: 0, sessions: 0 }).get(p.difficulty)!;
+      x.medians.push(readMed);
+      x.n += histCount(gameRead);
+      x.sessions += p.v.began;
     }
     for (const [step, rs] of gamePace) {
       addPace(pace, step, med(rs)!, rs.length, p.v.began);
@@ -251,6 +269,7 @@ export function buildCalibration(
       helpPer: sig3(med(g.games.map((x) => x.helpPer)) ?? 0),
       stuckPer: sig3(med(g.games.map((x) => x.stuckPer)) ?? 0),
       dropRate: sig3(med(g.games.map((x) => x.drop)) ?? 0),
+      readS: quart(nn(g.games.map((x) => x.readS))),
       confidence: confidenceAcross(g.reach, g.games.length),
     }));
 
@@ -341,6 +360,12 @@ export function buildCalibration(
     if (g && passesFloors(g.sessions, g.per10.length)) fallsByDifficulty[d] = { per10min: sig3(med(g.per10)!), n: g.sessions };
   }
 
+  const readingByDifficulty: Calibration["readingByDifficulty"] = {};
+  for (const d of DIFFS) {
+    const x = reading.get(d);
+    if (x && passesFloors(x.sessions, x.medians.length)) readingByDifficulty[d] = { p50: sig3(med(x.medians)!), n: x.n };
+  }
+
   return Calibration.parse({
     v: 1,
     generatedAt: isoTime(now),
@@ -354,5 +379,6 @@ export function buildCalibration(
     paceByDifficulty,
     bossesByDifficulty,
     fallsByDifficulty,
+    readingByDifficulty,
   });
 }

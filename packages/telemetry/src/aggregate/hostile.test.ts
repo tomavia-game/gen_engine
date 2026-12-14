@@ -150,9 +150,10 @@ describe("closed sets", () => {
     expect("build" in batch).toBe(false);
     expect(batch.kind).toBe("top");
     expect(batch.diff).toBe(spec.meta.difficulty);
-    // stage q=MARK, stage i=63, stage_done q, quest_done q, mission q, fall a, stuck a, again area,
-    // again mission (the reference game has no missions), again boss, boss ref
-    expect(dropped).toBe(11);
+    // stage q=MARK, stage i=63, stage_done q, quest_done q, mission q, mission i=63 (a stage the
+    // quest does not have), fall a, stuck a, again area, again mission (the reference game has no
+    // missions), again boss, boss ref
+    expect(dropped).toBe(12);
     const stage = batch.ev.find((e) => e.e === "stage")!;
     expect(stage).toMatchObject({ k: firstQuest.stages[0]!.objective.type, n: 99 });
     expect(!!(stage as { main?: boolean }).main).toBe(firstQuest.main);
@@ -166,9 +167,7 @@ describe("closed sets", () => {
     expect([fall.x, fall.y]).toEqual([AREA_W - 1, 0]);
     const stuck = batch.ev.find((e) => e.e === "stuck")! as Extract<TelemetryEvent, { e: "stuck" }>;
     expect([stuck.x, stuck.y, stuck.gx, stuck.gy]).toEqual([0, AREA_H - 1, undefined, undefined]);
-    const mission = batch.ev.find((e) => e.e === "mission")! as Extract<TelemetryEvent, { e: "mission" }>;
-    expect(mission.mk).toBeUndefined();
-    expect(mission.i).toBeUndefined();
+    expect(batch.ev.filter((e) => e.e === "mission")).toEqual([]);
     expect(batch.acts).toEqual({ jump: 5000 });
     expect(batch.rebound).toEqual(["attack"]);
     // The 512 by 512 grid of 64-tile cells is not the area's shape: only the honest-shaped one stays, without the cell outside it.
@@ -184,7 +183,7 @@ describe("hostile batches through the export", () => {
     const batches = [...withBuild(synthSessions(honestGame, 3, 1)), ...hostileBatches("hostilegame1").map((b) => ({ ...b, build: BUILD }))];
     const { fs, report } = await exportOf(batches);
     expect(report.games).toEqual(["hostilegame1"]);
-    expect(report.dropped).toBe(33);
+    expect(report.dropped).toBe(36);
     const text = allText(fs);
     expect(fs.files.size).toBeGreaterThanOrEqual(6);
     expect(text).not.toContain("zzmarker");

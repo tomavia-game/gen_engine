@@ -67,6 +67,12 @@ export interface StageAcc {
   fail: number;
   abandon: number;
   retry: number;
+  /**
+   * Reading time of each finish that carried one (stage_done `read`): seconds from the stage
+   * starting to the first movement or button press. Absent until the first such finish, and in
+   * accumulators stored before it existed.
+   */
+  read?: Hist;
 }
 
 export interface QuestAcc {
@@ -311,6 +317,7 @@ function foldEvent(acc: VerAcc, ev: TelemetryEvent, seq: number): void {
       s.done++;
       histAdd(s.dt, ev.dt);
       histAdd(s.tDone, ev.t);
+      if (ev.read !== undefined) histAdd((s.read ??= {}), ev.read);
       return;
     }
     case "quest_done": {
@@ -520,6 +527,7 @@ function mergeStage(a: StageAcc, b: StageAcc): void {
   a.fail += b.fail;
   a.abandon += b.abandon;
   a.retry += b.retry;
+  if (b.read) histMerge((a.read ??= {}), b.read);
 }
 
 export function mergeVer(a: VerAcc, b: VerAcc): void {

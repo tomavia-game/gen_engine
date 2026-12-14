@@ -12,7 +12,7 @@ const DAY = 86_400_000;
 const T0 = Date.UTC(2026, 11, 10, 6);
 const CITY: SynthGame = {
   id: "citygame7", kind: "open_city",
-  quests: [{ id: "m_a", stages: [{ k: "reach", medianS: 40 }, { k: "escort", medianS: 120, drop: 0.3 }] }],
+  quests: [{ id: "m_a", mission: "story", stages: [{ k: "reach", medianS: 40 }, { k: "escort", medianS: 120, drop: 0.3, fail: 0.3 }] }],
 };
 
 const CLOSED = { [SAMPLE_GAME.id]: closedFor(SAMPLE_GAME), [CITY.id]: closedFor(CITY) };
@@ -85,6 +85,12 @@ describe("runExport", () => {
     const text = fs.files.get("/t/games/gamealpha1.json")!;
     expect(text.endsWith("}\n")).toBe(true);
     expect(text.indexOf('"acc"')).toBeGreaterThan(text.indexOf('"devices"'));
+    // The missions section comes from the version's closed set: the city game's mission, none for the other.
+    expect(game.missions).toBeUndefined();
+    const city = parseGameSummary(JSON.parse(fs.files.get("/t/games/citygame7.json")!))!;
+    expect(city.missions!.map((m) => [m.quest, m.kind, m.stages.length])).toEqual([["m_a", "story", 2]]);
+    expect(city.missions![0]!.started).toBe(20);
+    expect(city.missions![0]!.stages[1]!.failed).toBeGreaterThan(0);
   });
 
   it("gives the same files over two runs with a moving cursor as over one (exactly once)", async () => {

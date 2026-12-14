@@ -25,7 +25,7 @@ import { baselineKey } from "./baseline";
 import { buildCalibration, type CalibrationOptions } from "./calibration";
 import { buildIndex } from "./catalog";
 import { sanitizeBatch, type ClosedSet } from "./closed";
-import { ONE_EPOCH, humanView, type EpochMap } from "./epoch";
+import { ONE_EPOCH, autoView, humanView, type EpochMap } from "./epoch";
 import { buildLessons, lessonsMarkdown } from "./lessons";
 import { humanAtFloor, summarizeGame, type ExportCursor } from "./summary";
 import { dict, isoTime, stableJson } from "./util";
@@ -394,7 +394,10 @@ export async function runExport(opts: ExportOptions): Promise<ExportReport> {
     const acc = loaded.get(game)!.acc;
     const hv = humanView(acc, await epochsOf(game));
     if (hv && !humanAtFloor(hv.v)) withheld.add(game);
-    out.set(`games/${game}.json`, stableJson(summarizeGame(acc, opts.now, cursor, await epochsOf(game), { withholdHuman: withheld.has(game) })));
+    // The missions section lists the missions of the version the file describes (people's, else automated).
+    const shown = (withheld.has(game) ? null : hv) ?? autoView(acc, await epochsOf(game)) ?? hv;
+    const closed = shown ? await closedOf(game, shown.version) : null;
+    out.set(`games/${game}.json`, stableJson(summarizeGame(acc, opts.now, cursor, await epochsOf(game), { withholdHuman: withheld.has(game), closed })));
   }
   if (promoted.length) {
     // People's play only, and only games with the floor of people's sessions in their latest epoch.

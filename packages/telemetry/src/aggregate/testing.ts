@@ -21,11 +21,21 @@ export interface SynthStage {
   /** Chance of a stuck event, and of a "What now?" open, while on it. */
   stuck?: number;
   help?: number;
+  /**
+   * Missions only. Chance that an attempt at the stage fails; then the chance the player gives
+   * the mission up (else retries the stage); and the chance an attempt is given up without a fail.
+   * A stage takes at most three attempts.
+   */
+  fail?: number;
+  giveUp?: number;
+  abandon?: number;
 }
 
 export interface SynthQuest {
   id: string;
   main?: boolean;
+  /** An open-world mission of this kind (mission events, fails, retries and abandons). */
+  mission?: "story" | "side" | "activity" | "finale";
   stages: SynthStage[];
 }
 
@@ -55,6 +65,8 @@ export interface SynthGame {
   foes?: string[];
   /** The sessions are driven by automation (the header's `auto`). */
   auto?: boolean;
+  /** Median reading time of a stage in seconds: finishes then carry `read` (at most their dt). */
+  read?: number;
 }
 
 /** mulberry32: a small seeded generator. */
@@ -71,6 +83,13 @@ export function seeded(seed: number): () => number {
 
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
 
+/** FNV-1a of a string: the seed of a session's second generator. */
+function hashOf(s: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193);
+  return h >>> 0;
+}
+
 /** Log-normal around a median (spread 0.4). */
 function around(rand: () => number, median: number): number {
   const u = Math.max(1e-9, rand());
@@ -86,6 +105,8 @@ interface Timed {
   ev: TelemetryEvent;
   /** Simulated seconds played when it happened. */
   played: number;
+  /** A mission event (or a stage restarted by one): it rides in the batch of the event before it. */
+  extra?: boolean;
 }
 
 /** The batches of one session, in order. */
@@ -101,6 +122,11 @@ export function synthSession(game: SynthGame, rand: () => number): TelemetryBatc
   let t = 0;
   const tile = (n: number) => Math.floor(rand() * n);
   const push = (ev: TelemetryEvent) => out.push({ ev, played: Math.round(played * 10) / 10 });
+  // Missions and reading times draw from a second generator seeded by the session id, and their
+  // events ride in the batches of the events before them, so games without them (and every
+  // other number of a game with them) come out exactly as before they existed.
+  const xr = seeded(hashOf(s));
+  const extra = (ev: TelemetryEvent) => out.push({ ev, played: Math.round(played * 10) / 10, extra: true });
   const tick = (dt: number) => {
     played += dt;
     t = Math.min(86_400, Math.round(played * 1.1) + 3);
@@ -109,10 +135,17 @@ export function synthSession(game: SynthGame, rand: () => number): TelemetryBatc
   let quit = false;
   let away = rand() < (game.away ?? 0);
   outer: for (const q of game.quests) {
+    const mk = q.mission;
+    const main = q.main !== false ? { main: true } : {};
+    if (mk) {
+      extra({ e: "mission", t, q: q.id, s: "offered", mk });
+      extra({ e: "mission", t, q: q.id, s: "started", mk });
+    }
     for (let i = 0; i < q.stages.length; i++) {
       const st = q.stages[i]!;
       const at = { q: q.id, i, k: st.k };
-      push({ e: "stage", t, ...at, n: 1, ...(q.main !== false ? { main: true } : {}) });
+      push({ e: "stage", t, ...at, n: 1, ...main });
+      let n = 1;
       const dt = around(rand, st.medianS);
       let falls = 0;
       const expected = st.falls ?? 0;
@@ -134,6 +167,24 @@ export function synthSession(game: SynthGame, rand: () => number): TelemetryBatc
         push({ e: "quit", t, a: area.id, played: p, ...at });
         push({ e: "resume", t, a: area.id, played: p, ...at });
       }
+      // Failed or given-up attempts. Simplified: a mission taken again goes on at the stage it
+      // was given up at (the game starts it over from its first stage).
+      for (let a = 0; mk && a < 2; a++) {
+        const m = (state: "failed" | "retry" | "abandoned" | "started", stage = true) =>
+          extra({ e: "mission", t, q: q.id, ...(stage ? { i } : {}), s: state, mk });
+        if (xr() < (st.fail ?? 0)) {
+          m("failed");
+          if (xr() < (st.giveUp ?? 0)) {
+            m("abandoned");
+            m("started", false);
+          } else m("retry");
+        } else if (xr() < (st.abandon ?? 0)) {
+          m("abandoned");
+          m("started", false);
+        } else break;
+        n++;
+        extra({ e: "stage", t, ...at, n, ...main });
+      }
       if (rand() < (st.drop ?? 0)) {
         tick(dt / 2);
         push({ e: "quit", t, a: area.id, played: Math.round(played * 10) / 10, ...at });
@@ -141,9 +192,11 @@ export function synthSession(game: SynthGame, rand: () => number): TelemetryBatc
         break outer;
       }
       tick(dt);
-      push({ e: "stage_done", t, ...at, dt, falls, n: 1 });
+      const read = game.read ? { read: Math.min(dt, around(xr, game.read)) } : {};
+      push({ e: "stage_done", t, ...at, dt, falls, n, ...read });
     }
-    push({ e: "quest_done", t, q: q.id, dt: Math.round(played * 10) / 10, ...(q.main !== false ? { main: true } : {}) });
+    if (mk) extra({ e: "mission", t, q: q.id, s: "passed", mk });
+    push({ e: "quest_done", t, q: q.id, dt: Math.round(played * 10) / 10, ...main });
   }
   if (!quit && game.boss) {
     const b = game.boss;
@@ -169,10 +222,23 @@ export function synthSession(game: SynthGame, rand: () => number): TelemetryBatc
     push({ e: "end", t, r: "won", played: Math.round(played * 10) / 10, falls: 0 });
   }
 
+  // EVENTS_PER_BATCH events a batch, not counting the extras riding along.
+  const chunks: Timed[][] = [];
+  let cur: Timed[] = [];
+  let base = 0;
+  for (const x of out) {
+    if (!x.extra && base === EVENTS_PER_BATCH) {
+      chunks.push(cur);
+      cur = [];
+      base = 0;
+    }
+    cur.push(x);
+    if (!x.extra) base++;
+  }
+  if (cur.length) chunks.push(cur);
   const batches: TelemetryBatch[] = [];
   let lastPlayed = 0;
-  for (let j = 0; j < out.length; j += EVENTS_PER_BATCH) {
-    const chunk = out.slice(j, j + EVENTS_PER_BATCH);
+  for (const chunk of chunks) {
     const upto = chunk[chunk.length - 1]!.played;
     const dp = Math.max(0, Math.round((upto - lastPlayed) * 10) / 10);
     lastPlayed = upto;
@@ -252,14 +318,16 @@ export const SAMPLE_GAME: SynthGame = {
 export function closedFor(game: SynthGame): ClosedSet {
   const stages: ClosedSet["stages"] = {};
   const main: string[] = [];
+  const missions: ClosedSet["missions"] = {};
   for (const q of game.quests) {
     stages[q.id] = q.stages.map((s) => s.k);
     if (q.main !== false) main.push(q.id);
+    if (q.mission) missions[q.id] = q.mission;
   }
   const bosses = game.boss ? [game.boss.ref] : [];
   const area = game.area ?? DEFAULT_AREA;
   return {
-    stages, main: main.sort(), missions: {}, areas: [area.id], bosses, areaSizes: { [area.id]: { w: area.w, h: area.h } },
+    stages, main: main.sort(), missions, areas: [area.id], bosses, areaSizes: { [area.id]: { w: area.w, h: area.h } },
     causes: [...(game.foes?.length ? game.foes : ["grunt"]), ...bosses].sort(),
     kind: game.kind, difficulty: game.diff ?? "standard",
   };
