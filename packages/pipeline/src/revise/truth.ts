@@ -10,7 +10,11 @@
  *   last wave moves to the new last wave; the lines verify's own wave-text fix corrects (`text.wave_count`, fixed, in
  *   @gen/verify waves.ts) take its corrected wording; "after wave N" for the old last wave in a line the edit left as
  *   it was becomes the new last wave. Each fix is one line of the change list. What cannot be carried with certainty
- *   (a wave-keyed rule past the new last wave, a stage line verify could not fix) stops the publish.
+ *   (a wave-keyed rule past the new last wave, a stage line verify could not fix) stops the publish. Whether or not
+ *   the count changed, a line that states a wave count the game does not have (the edit wrote "Survive nine waves"
+ *   into a game of eight) takes verify's corrected wording and is listed, or, when verify cannot correct it, stops the
+ *   publish. Honest limit: open worlds and games whose wave regions have different counts are never checked
+ *   (`waveCount` returns undefined for them).
  * - `newUntruths`: certain unkept promises (@gen/verify `mechanicPromiseHits`, certain hits only) the edited game has
  *   and the stored game did not, in text the edit wrote. A finding the stored game had at the same path, of the same
  *   kind, in a line the edit left as it was, is old and never blocks: a creator's edit is not refused for a line it did
@@ -131,49 +135,59 @@ export type StaticVerify = (spec: GameSpec) => Promise<{ spec: GameSpec; report:
 export async function carryCounts(stored: GameSpec, edited: GameSpec, verify: StaticVerify = (s) => runVerify(s, { staticOnly: true })): Promise<Carried> {
   const was = waveCount(stored);
   const now = waveCount(edited);
-  if (was === undefined || now === undefined || was === now) return { spec: edited, lines: [] };
+  // Open worlds and games whose wave regions differ in count are not checked (see the header).
+  if (now === undefined) return { spec: edited, lines: [] };
+  const changed = was !== undefined && was !== now;
   const spec = clone(edited);
   const lines: string[] = [];
 
-  // Rules keyed on the old last wave that the edit left there move to the new last wave.
-  for (const r of spec.rules) {
-    const old = stored.rules.find((x) => x.id === r.id);
-    if (r.on !== "wave_cleared" || r.n !== was || !old || old.on !== "wave_cleared" || old.n !== was) continue;
-    r.n = now;
-    const said = firstLine(r);
-    lines.push(clip(`What happened after wave ${was}, the old last wave, now happens after wave ${now}${said ? ` ("${said.replace(/[.!]+$/, "")}")` : ""}.`, 200));
-  }
-  // A rule keyed on a wave the game no longer has never fires, and where it belongs is not certain.
-  const dead = spec.rules.find((r) => r.on === "wave_cleared" && r.n > now);
-  if (dead) {
-    const said = firstLine(dead);
-    return { spec: edited, lines: [], block: `The game would still do something after wave ${dead.n}${said ? ` ("${said.replace(/[.!]+$/, "")}")` : ""}, but it would have only ${now} waves. Nothing was changed.` };
+  if (changed) {
+    // Rules keyed on the old last wave that the edit left there move to the new last wave.
+    for (const r of spec.rules) {
+      const old = stored.rules.find((x) => x.id === r.id);
+      if (r.on !== "wave_cleared" || r.n !== was || !old || old.on !== "wave_cleared" || old.n !== was) continue;
+      r.n = now;
+      const said = firstLine(r);
+      lines.push(clip(`What happened after wave ${was}, the old last wave, now happens after wave ${now}${said ? ` ("${said.replace(/[.!]+$/, "")}")` : ""}.`, 200));
+    }
+    // A rule keyed on a wave the game no longer has never fires, and where it belongs is not certain.
+    const dead = spec.rules.find((r) => r.on === "wave_cleared" && r.n > now);
+    if (dead) {
+      const said = firstLine(dead);
+      return { spec: edited, lines: [], block: `The game would still do something after wave ${dead.n}${said ? ` ("${said.replace(/[.!]+$/, "")}")` : ""}, but it would have only ${now} waves. Nothing was changed.` };
+    }
+
+    // "after wave N" for the old last wave, in a line the edit did not rewrite.
+    const after = () => new RegExp(`\\bafter wave ${was}\\b`, "gi");
+    for (const r of collectStrings(spec)) {
+      if (textAt(stored, r) !== textAt(spec, r)) continue;
+      const t = textAt(spec, r)!;
+      if (!after().test(t)) continue;
+      setTextAt(spec, r, t.replace(after(), (m) => m.replace(String(was), String(now))));
+      lines.push(`Changed "after wave ${was}" to "after wave ${now}" in ${whereIs(spec, r)}.`);
+    }
   }
 
-  // "after wave N" for the old last wave, in a line the edit did not rewrite.
-  const after = () => new RegExp(`\\bafter wave ${was}\\b`, "gi");
-  for (const r of collectStrings(spec)) {
-    if (textAt(stored, r) !== textAt(spec, r)) continue;
-    const t = textAt(spec, r)!;
-    if (!after().test(t)) continue;
-    setTextAt(spec, r, t.replace(after(), (m) => m.replace(String(was), String(now))));
-    lines.push(`Changed "after wave ${was}" to "after wave ${now}" in ${whereIs(spec, r)}.`);
-  }
-
-  // The lines verify's wave-text fix corrects ("Survive 8 waves" in a game of nine): its wording is taken for those
-  // lines only, never the rest of what verify returns.
+  // Whatever the edit did to the count, a line of the version about to be published that states a wave count the
+  // game does not have takes the wording verify's wave-text fix gives it ("Survive nine waves" in a game of eight,
+  // written by the edit, as well as "8 waves" left behind in a game of nine): those lines only, never the rest of what
+  // verify returns. A wrong count verify could not correct stops the edit when the edit wrote that line or changed the
+  // count; an old line of the stored game, with the count as it was, never blocks an edit of something else.
   const v = await verify(spec);
   for (const i of v.report.issues.filter((x) => x.code === "text.wave_count")) {
     const fixed = textAt(v.spec, i.path);
     const mine = textAt(spec, i.path);
-    if (i.severity === "info" && fixed !== undefined && mine !== undefined && fixed !== mine) {
+    if (mine === undefined) continue;
+    if (i.severity === "info" && fixed !== undefined && fixed !== mine) {
       setTextAt(spec, i.path, fixed);
-      lines.push(`Changed the number of waves from ${was} to ${now} in ${whereIs(spec, i.path)}.`);
-    } else if (i.severity !== "info" && mine !== undefined && new RegExp(`\\b${was}\\b`).test(mine)) {
-      return { spec: edited, lines: [], block: `${cap(whereIs(spec, i.path))} would still say "${clip(mine, 120)}", but the game would have ${now} waves. Nothing was changed.` };
+      lines.push(changed && new RegExp(`\\b${was}\\b`).test(mine)
+        ? `Changed the number of waves from ${was} to ${now} in ${whereIs(spec, i.path)}.`
+        : `Corrected the number of waves in ${whereIs(spec, i.path)} to match the game.`);
+    } else if (i.severity !== "info" && (changed || textAt(stored, i.path) !== textAt(edited, i.path))) {
+      return { spec: edited, lines: [], block: `${cap(whereIs(spec, i.path))} would say "${clip(mine, 120)}", but the game has ${now} waves. Nothing was changed.` };
     }
   }
-  return { spec, lines };
+  return { spec: lines.length ? spec : edited, lines };
 }
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);

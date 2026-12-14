@@ -143,6 +143,34 @@ describe("T2: a count the edit changed is carried to what still quotes the old o
     expect(t.stop!.reason).toMatch(/only 3 waves\. Nothing was changed\.$/);
   });
 
+  it("review B1: a wave count the edit writes into a game that kept its count is corrected and listed", async () => {
+    const wrote = clone(v1);
+    wrote.text.intro[1] = "First, survive nine waves in the Pumpkin Patch. Hold your post there.";
+    const c = await carryCounts(v1, wrote);
+    expect(c.block).toBeUndefined();
+    expect(c.spec.text.intro[1]).not.toMatch(/nine/i);
+    expect(c.spec.text.intro[1]).toMatch(/\b(?:eight|8) waves\b/i);
+    expect(c.lines).toEqual(["Corrected the number of waves in the intro to match the game."]);
+    // Only that line moved.
+    expect({ ...c.spec, text: { ...c.spec.text, intro: [] } }).toEqual({ ...wrote, text: { ...wrote.text, intro: [] } });
+  });
+
+  it("review B1, end to end on the direct path: \"Survive nine waves\" written into Straw Sentinel version 1 is published as eight and listed", async () => {
+    const lines = { "text.intro[1]": "First, survive nine waves in the Pumpkin Patch. Hold your post there." };
+    const s = reviseSetup(v1, "Rewrite the intro so it sounds braver.", triageOut({ areas: ["text"] }), { revise_text: writeLines(v1, lines) });
+    const r = await runRevisionDetailed(s.input, s.h.host, { models: s.models, meter: s.meter, clock: s.clock, check: unmeasured });
+    expect(s.models.calls).toContain("revise_text");
+    expect(r.debug.path).toBe("direct");
+    // The rule: corrected and listed, or stopped. Here verify can correct it, so it is published corrected.
+    expect(r.output.outcome).toBe("published");
+    const intro = r.output.bundle!.spec.text.intro[1]!;
+    expect(intro).not.toMatch(/nine/i);
+    expect(intro).toMatch(/\b(?:eight|8) waves\b/i);
+    expect(r.output.changes).toContain("Corrected the number of waves in the intro to match the game.");
+    // No published line states a wave count the game does not have.
+    expect(JSON.stringify(r.output.bundle!.spec)).not.toMatch(/\bnine waves\b/i);
+  });
+
   it("an edit that does not change the count changes nothing", async () => {
     const c = await carryCounts(v2, v3);
     expect(c.lines).toEqual([]);
