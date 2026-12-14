@@ -178,7 +178,9 @@ export function openNeeds(spec: GameSpec): OpenNeed[] {
         ...(alt ? [{ roles: [alt], biome: r.biome }] : []),
         { roles: [part] },
       ];
-      out.push(need({ key: slot.terrain(r.biome, part as "road"), kind: "texture", text: `${r.biome} ${part}`, biome: r.biome, role: part, world: true, steps }));
+      out.push(need({ key: slot.terrain(r.biome, part as "road"), kind: "texture", text: `${r.biome} ${part}`, biome: r.biome, role: part, world: true, steps,
+        // Facades drawn as one clean storey (role `storey`) before the older ones, whose seam repair left a faint second row of windows.
+        ...(part === "facade" ? { prefer: ["storey"] } : {}) }));
     }
   }
   return dedupe(out);
