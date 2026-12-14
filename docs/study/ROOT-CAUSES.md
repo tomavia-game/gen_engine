@@ -741,12 +741,28 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Rule:** a flag read anywhere the engine reads flags counts as read.
 - **Round C:** (to be replayed)
 
-### (no issue number: real-model detective runs) The solver calls a won game unwinnable when a rule's win ends it
-- **Seen in:** two detective games written by real models on stream L's branch, 2026-12-14 (the default Claude models' smoke run, and stream D's run); area verify
-- **Symptom:** The first full run failed on `win.unreachable` / `quest.stage_unreachable` while the bot's playtests won, and the ladder cut both games to the spine (places, people and the accusation lost).
-- **Root cause:** Two gaps in the progression solver (`packages/verify/src/solver/search.ts`) against the sim. (1) A `win` action set `won = 2` ("won by an action before the condition held") before the event's own quest stage was completed: the sim updates quests on an event before its rules run (`signal` in `packages/sim/src/logic/index.ts`), so the altar's flag completed the `choice` stage and the quest was done when the rule won. (2) The closure fired `enter_landmark` rules eagerly the moment a landmark was reachable; the Long Table's rules win or lose, and the sim fires them once on the first approach, so walking up early is the player's choice, not a forced step: the solver's only state was an early win by action. No check reported a won playtest against an unwinnable solver verdict.
-- **Fix:** this commit: the solver completes every met stage before deciding a `win`, and an `enter_landmark` whose rules can end the game (directly or through a flag a `flag_set` rule ends it on) is a branch instead of an eager step. New info issue `verify.solver_disagrees` when a playtest won and `win.unreachable` stands.
-- **Check:** `packages/verify/src/solver/ending-rules.test.ts` (both first-run specs, in `src/solver/fixtures/`: the win quest is reached and no unreachable error). Ladder replay: the Pearl case passes on its first code rung (all 6 regions kept), Stream D's passes `first`.
+### none: found replaying real-model detective games. The solver decided a rule's win before the stage the same event completes
+- **Seen in:** the smoke detective written by the default Claude models on stream L's branch, 2026-12-14 (accusation altar); area verify
+- **Symptom:** The first full run failed on `win.unreachable` / `quest.stage_unreachable` ("stage 7 of find_the_pearls (choice accusation_made) is never completed") while every bot playtest won, and the ladder cut the game to the spine.
+- **Root cause:** In the progression solver (`packages/verify/src/solver/search.ts`, `act` case `win`), a `win` action set `won = 2` ("won by an action before the condition held") before the event's own quest stage was completed. The sim updates quests on an event before its rules run (`signal` in `packages/sim/src/logic/index.ts`), so the altar's flag completes the `choice` stage and the quest is done when the rule wins. No check compared a won playtest with the solver's verdict.
+- **Fix:** 3c36f8ed: the solver completes every stage the state meets (`settleStages`) before deciding a `win`. 937dbd79: the info note `verify.solver_disagrees` when a playtest won and `win.unreachable` stands.
+- **Check:** `packages/verify/src/solver/ending-rules.test.ts` ("detective-altar: the win quest is reachable and the game is won by it"), `packages/verify/src/pipeline.test.ts` ("notes a bot win on a game the solver calls unwinnable").
+- **Round C:**
+
+### none: found replaying real-model detective games. The solver's closure walked up to a landmark whose rules end the game
+- **Seen in:** stream D's detective run on 2026-12-14 (the Long Table); area verify
+- **Symptom:** As above: "stage 2 of find_the_thief (talk madame_calloway) is never completed" while the bots won; the ladder cut the game to the spine.
+- **Root cause:** The solver's closure (`eager` in `packages/verify/src/solver/search.ts`) fired `enter_landmark` rules the moment a landmark was reachable. The Long Table's rules win or lose, and the sim fires them once, on the first approach, so when to walk up is the player's choice. The solver's only state was an early win by action (before any talk), so the win quest was "unreachable".
+- **Fix:** 3c36f8ed: an `enter_landmark` whose rules can end the game (directly, or through a flag a `flag_set` rule ends it on) is a branch, not an eager step.
+- **Check:** `packages/verify/src/solver/ending-rules.test.ts` ("detective-table: the win quest is reachable and the game is won by it"). Ladder replay: D's detective passes `first`.
+- **Round C:**
+
+### none: found replaying the stored twin-stick game. "Survive 5 waves" at a bench of 4 waits forever for a wave behind a door the stage opens
+- **Seen in:** `packages/pipeline/smoke-results/regional-check/a_twin_stick_shooter_where_a_tiny_robot_defends.json`, seed 48748; area sim
+- **Symptom:** The playtest softlocked on "Survive 5 waves at Seedling Bench" (4 of 5): no wave running, no enemy alive; the guide pointed at the finished arena.
+- **Root cause:** The survive objective (`packages/sim/src/logic/quests.ts`) waited while any wave in the world remained (`wavesRemain`); the fifth wave existed only in the Great Greenhouse, whose portal opens on the stage's own `then` flag. Compile let a stage ask for more waves than its region runs.
+- **Fix:** 5a23d065 and f84bd4f9: a survive stage is met once every wave the player can have reached has run (the running wave and every wave area entered and not finished; before any wave area is reached, every wave); the guide prefers a wave region with waves to come; compile caps a main-quest survive stage at its own region's waves left (`fitSurviveStages`).
+- **Check:** `packages/sim/src/logic/waves-reached.test.ts`, `packages/pipeline/src/compile/waves.test.ts` ("village 9, castle 2"), `packages/verify/src/dynamic/waves-reached.test.ts` (the stored game passes the stage).
 - **Round C:**
 
 ## sim
