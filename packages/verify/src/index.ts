@@ -22,7 +22,7 @@ export { placePhrases, unknownPlaces, sentencesNamingUnknownPlaces } from "./pla
 export { stageChoices, idleChoices, spoilingLabels, winningQuests, LABEL_SPOILER, type StageChoice, type ChoiceOptionInfo } from "./choices";
 export { Ctx, type StaticOptions, type TextFinder, type TextHit } from "./context";
 export {
-  checkText, collectText, plainTextIssues, targetOf, itemPlace, recipientOf, stepsGivenBy, winNames, mentions, startsWithVerb, isFiller,
+  checkText, collectText, plainTextIssues, targetOf, itemPlace, recipientOf, stepsGivenBy, winNames, mentions, startsWithVerb, stageLineFits, stageTargetNames, isFiller,
   TIC, OBJECTIVE_VERBS, canJump, saysJump, xpPromiseSentences, XP_PROMISE, maskNames, DODGE_CONTEXT, CROSSING, bannerSentences, signRepeatsBanner, doubleToasts, selfNamedSentences, foeDirections, isFoe, PLAIN_LIMITS, namedEntities, goneNames, namesPhrase, readableText, staleNameIssues, type NamedEntity, type TextString, type Target, type QuestStep, type PlainIssue, type PlainCode,
 } from "./text";
 export { evaluateChecklist, evaluateItem, obtainableAbilities, type ChecklistResult } from "./checklist";
@@ -33,6 +33,7 @@ export {
   itemsNamed, stageRefs, questRefs, oneOff, consumed, hasSource, abilityPhrase, sets as setsCondition, CONDITIONS,
   type Condition, type ConditionHit, type StrayHit, type RepeatedCraft,
 } from "./promises";
+export { mechanicPromiseHits, mechanicMessage, sourcesOf, sourceLine, givenBy, presentEnemyKinds, placedEnemyKinds, type MechanicHit, type MechanicKind, type Source } from "./mechanics";
 export { refSites, type RefSite, type RefKind } from "./refs";
 export { buildModel, type Model } from "./solver/model";
 export { search, trace, type SearchResult, type Union } from "./solver/search";

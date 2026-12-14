@@ -69,6 +69,17 @@ interface LaneRule {
   min: number;
 }
 
+/**
+ * Whether the card lane waits: while a dialogue, shop or level-up panel covers play, and (#140)
+ * while an open world's phone call is on screen. The call card and the cards share the top
+ * centre, so a card that comes during a call queues behind it, its clock stopped, and shows
+ * when the call ends or is hung up, instead of the two stacking on each other. The call is
+ * not held back instead: the sim times it, so it would lose its seconds under a card.
+ */
+export function cardsWait(state: Pick<SimState, "mode" | "open">): boolean {
+  return state.mode === "dialogue" || state.mode === "shop" || state.mode === "levelup" || !!state.open?.call;
+}
+
 export const LANES: Record<Lane, LaneRule> = {
   major: { visible: 1, queue: 4, base: 2200, perChar: 38, max: 5200, min: 1300 },
   quest: { visible: 1, queue: 4, base: 2600, perChar: 25, max: 4200, min: 1400 },
@@ -85,6 +96,18 @@ export const BRIEFING_MS = 9000;
 const BRIEFING_COVERS_MS = 2000;
 
 export const humanize = (id: string) => id.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+
+/**
+ * How much a waiting card matters when the queue is full (review of the HUD hand-in: the oldest card was
+ * dropped, which could be "Mission passed" with its reward). 3: a result the player earned (a passed or
+ * failed mission, a boss defeated). 2: what to do or what changed (an objective, the briefing, an act, a new
+ * ability, a boss's entrance). 1: where you are and what is coming (a region banner, a wave).
+ */
+export function cardRank(n: Pick<Notice, "key" | "kind" | "tone">): number {
+  if (n.key.startsWith("mission:") || n.tone === "good") return 3;
+  if (n.kind || n.tone === "ability" || n.tone === "boss") return 2;
+  return 1;
+}
 
 export class Notices {
   private shown: Record<Lane, Notice[]> = { major: [], quest: [], minor: [], hint: [], bark: [] };
@@ -210,7 +233,12 @@ export class Notices {
       this.show(lane, notice);
     } else {
       this.queued[lane].push(notice);
-      if (this.queued[lane].length > rule.queue) this.queued[lane].shift();
+      if (this.queued[lane].length > rule.queue) {
+        // A full card queue loses its least important card, the oldest of those; the other lanes lose their oldest.
+        const q = this.queued[lane];
+        const low = lane === "major" ? Math.min(...q.map(cardRank)) : 0;
+        q.splice(lane === "major" ? q.findIndex((n) => cardRank(n) === low) : 0, 1);
+      }
       if (!this.isHeld(lane)) for (const s of this.shown[lane]) s.until = Math.min(s.until, Math.max(t, s.shownAt + (s.minMs ?? rule.min)));
     }
     this.changed();
@@ -228,6 +256,19 @@ export class Notices {
         return;
       }
     }
+  }
+
+  /**
+   * Put the opening briefing away on the player's key. Only a briefing on screen takes the key: while the
+   * card lane is held behind a panel the card is not drawn, and a card the player cannot see must not be
+   * dismissed by a press meant for the panel.
+   */
+  dismissSeenBriefing(): boolean {
+    if (this.held) return false;
+    const brief = this.shown.major.find((n) => n.kind === "briefing");
+    if (!brief) return false;
+    this.dismiss(brief.id);
+    return true;
   }
 
   private promote(lane: Lane): boolean {
@@ -312,11 +353,11 @@ export class Notices {
    * when play starts from the title or intro. Call before `handle` with the same
    * state, so the briefing comes ahead of the opening quest event it covers.
    */
-  observe(state: Pick<SimState, "mode">): void {
+  observe(state: Pick<SimState, "mode" | "open">): void {
     const prev = this.lastMode;
     const mode = state.mode;
     this.lastMode = mode;
-    this.setHeld(mode === "dialogue" || mode === "shop" || mode === "levelup");
+    this.setHeld(cardsWait(state));
     if (mode === "title") this.briefedAt = -Infinity;
     if (mode === "playing" && (prev === "title" || prev === "intro")) this.brief();
   }

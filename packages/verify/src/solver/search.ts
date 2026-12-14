@@ -1212,21 +1212,7 @@ export function objectiveTargets(o: Objective, objId: string): boolean {
 export function search(m: Model, maxStates = 20_000, opts: { paced?: boolean } = {}): SearchResult {
   const t0 = performance.now();
   const e = new Engine(m, !!opts.paced && !!m.open);
-  const spec = m.spec;
-  const init = new S();
-  if (m.ix.regions.has(spec.start)) init.regions.add(spec.start);
-  for (const a of spec.player.abilities) init.abilities.add(a);
-  if (m.open) {
-    if (m.open.vehicles.has(m.open.startVehicle)) init.vehicles.add(m.open.startVehicle);
-    for (const [f, v] of m.open.repStart) init.rep.set(f, v);
-  }
-  let states = [init];
-  for (const it of spec.player.items) if (m.ix.items.has(it.item)) states = states.flatMap((x) => e.give(x, it.item, it.n));
-  for (const q of spec.quests) if (q.auto) states = states.flatMap((x) => e.startQuest(x, q.id));
-  states = states.flatMap((x) => e.fire(x, { on: "game_start" }));
-  states = states.flatMap((x) => e.actBegan(x));
-  if (m.ix.regions.has(spec.start)) states = states.flatMap((x) => e.fire(x, { on: "enter_region", ref: spec.start, region: spec.start }));
-  states = states.flatMap((x) => e.closure(x));
+  const states = initialStates(m, e).flatMap((x) => e.closure(x));
 
   const nodes: Node[] = [];
   const byKey = new Map<string, number>();
@@ -1256,6 +1242,25 @@ export function search(m: Model, maxStates = 20_000, opts: { paced?: boolean } =
   }
   const winning = nodes.flatMap((n, i) => (n.s.won !== 0 ? [i] : []));
   return { nodes, complete, winning, union: e.union, ms: performance.now() - t0 };
+}
+
+/** The start before its closure: items, abilities, auto quests, game_start and the first region's rules. */
+export function initialStates(m: Model, e: Engine): S[] {
+  const spec = m.spec;
+  const init = new S();
+  if (m.ix.regions.has(spec.start)) init.regions.add(spec.start);
+  for (const a of spec.player.abilities) init.abilities.add(a);
+  if (m.open) {
+    if (m.open.vehicles.has(m.open.startVehicle)) init.vehicles.add(m.open.startVehicle);
+    for (const [f, v] of m.open.repStart) init.rep.set(f, v);
+  }
+  let states = [init];
+  for (const it of spec.player.items) if (m.ix.items.has(it.item)) states = states.flatMap((x) => e.give(x, it.item, it.n));
+  for (const q of spec.quests) if (q.auto) states = states.flatMap((x) => e.startQuest(x, q.id));
+  states = states.flatMap((x) => e.fire(x, { on: "game_start" }));
+  states = states.flatMap((x) => e.actBegan(x));
+  if (m.ix.regions.has(spec.start)) states = states.flatMap((x) => e.fire(x, { on: "enter_region", ref: spec.start, region: spec.start }));
+  return states;
 }
 
 /** Labels of the events from the start to node `i`. */

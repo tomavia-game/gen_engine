@@ -4,14 +4,18 @@
  *
  * - The wheel starts with the spec's primary weapon. Picking up a weapon item adds it to
  *   the wheel (at most ARSENAL.maxWeapons; a full wheel swaps out the current weapon)
- *   and switches to it when the current one is melee; picking up one already held gives
- *   a magazine of its ammo instead. Next and Prev cycle, the HUD sends `select_weapon`.
+ *   and switches to it when the current one is melee or a gun with nothing left to fire;
+ *   picking up one already held gives a magazine of its ammo instead. Next and Prev cycle, the HUD sends `select_weapon`.
  *   The current wheel weapon is the primary slot; secondary and special keep theirs.
  * - A weapon with `ammo` has a magazine of ARSENAL.mag[mag] rounds. The ammo item in the
  *   inventory counts every round held (one unit is one round); the magazine is a share of
  *   it and the reserve the rest, so a shot takes one unit. Reload (the button, or
  *   automatically when the magazine runs dry) takes ARSENAL.reload[speed] seconds;
- *   switching away cancels it. A weapon's first magazine fills at once.
+ *   switching away cancels it. A weapon's first magazine fills at once and, for a gun (not a
+ *   thrown weapon), for free (#130): a gun the player starts with, is given, buys or picks up
+ *   arrives with a full magazine. A weapon item for a gun the player already owns (on the
+ *   wheel or in the secondary or special slot) tops its magazine up to full, or when it is
+ *   full adds a magazine of reserve.
  * - Ammo items picked up or bought give ARSENAL.pickup[n] rounds each (start items and
  *   injections count rounds directly).
  * - A gun with an empty magazine and no reserve hands the primary button to a melee
@@ -20,7 +24,7 @@
  *
  * Without spec.open.arsenal nothing here runs and weapons never run dry.
  */
-import { ARSENAL, Button, t5, type ArsenalView, type Item, type Weapon } from "@gen/spec";
+import { ARSENAL, Button, t5, THROWN_WEAPON_KINDS, type ArsenalView, type Item, type Weapon } from "@gen/spec";
 import type { Game } from "../../game";
 import { takeItem, type ItemKindImpl } from "../../logic/items";
 import type { AmmoHook } from "../../combat/weapons";
@@ -28,6 +32,9 @@ import { crime, type CrimeData } from "./data";
 import { drivingPrimary } from "./vehicles";
 
 const MELEE = new Set(["melee_swing", "melee_thrust", "melee_spin"]);
+/** Thrown weapons count their ammo as things carried (bottles, bombs): no free first magazine. */
+const THROWN: ReadonlySet<string> = new Set(THROWN_WEAPON_KINDS);
+const freeFirst = (w: Weapon) => !!w.ammo && !THROWN.has(w.kind);
 
 export const hasArsenal = (g: Game) => !!g.spec.open?.arsenal;
 
@@ -71,12 +78,23 @@ function fill(g: Game, c: CrimeData, w: Weapon): void {
   c.mags[w.id] = Math.min(magSize(w), free(g, c, w));
 }
 
-/** Rounds in the magazine; a weapon seen for the first time loads its first magazine for free. */
+/** Give the rounds a gun's magazine lacks and load them: it is full at once. */
+function topUp(g: Game, c: CrimeData, w: Weapon): void {
+  const lack = magSize(w) - (c.mags[w.id] ?? 0);
+  if (lack <= 0 || !w.ammo) return;
+  const inv = g.d.state.player.inventory;
+  inv[w.ammo] = (inv[w.ammo] ?? 0) + lack;
+  delete c.reload[w.id];
+  fill(g, c, w);
+}
+
+/** Rounds in the magazine; a weapon seen for the first time loads its first magazine (a gun's for free). */
 export function magOf(g: Game, w: Weapon): number {
   const c = crime(g);
   if (!c.loaded.includes(w.id)) {
     c.loaded.push(w.id);
     fill(g, c, w);
+    if (freeFirst(w)) topUp(g, c, w);
   }
   // Rounds taken away some other way (an injection, a quest) leave the magazine too.
   const m = Math.min(c.mags[w.id] ?? 0, free(g, c, w));
@@ -156,16 +174,22 @@ export function addToWheel(g: Game, id: string): void {
   if (!w) return;
   const c = crime(g);
   const list = wheel(g);
-  if (list.includes(id)) {
-    // A second copy is a magazine of ammo for it.
-    if (w.ammo) {
+  // A gun already owned (on the wheel, or seen in the secondary or special slot) takes a copy as ammo.
+  const owned = list.includes(id) || (freeFirst(w) && c.loaded.includes(id));
+  if (owned && w.ammo) {
+    if (freeFirst(w) && magOf(g, w) < magSize(w)) topUp(g, c, w);
+    else {
+      // A second copy is a magazine of ammo for it.
       const inv = g.d.state.player.inventory;
       inv[w.ammo] = (inv[w.ammo] ?? 0) + magSize(w);
     }
+  }
+  if (list.includes(id)) {
     g.emit({ t: "weapon", weapon: id, state: "pickup" });
     return;
   }
-  const switchTo = isMelee(currentWeapon(g));
+  const cur = currentWeapon(g);
+  const switchTo = isMelee(cur) || (!!cur && dry(g, cur));
   if (list.length >= ARSENAL.maxWeapons) list[c.cur] = id;
   else list.push(id);
   magOf(g, w);

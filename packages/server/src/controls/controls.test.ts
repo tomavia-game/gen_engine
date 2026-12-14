@@ -180,6 +180,21 @@ describe("POST /api/games/:id/controls", () => {
     expect(await bundleOf(handler, g3.specUrl)).toEqual(v1);
   });
 
+  it("a controls save is not a revision: the game's revision count and history are as before it", async () => {
+    const { handler } = makeTestServer({ SHOTS_WAIT_MS: "30" });
+    const { game, token } = await makeGame(handler, {});
+    const mine = async () => (await body<{ game: GameRecord }>(await handler(req("GET", `/api/games/${game.id}`, undefined, { "x-edit-token": token })))).game;
+    const before = await mine();
+    expect(before.revisions).toBeTruthy();
+    const res = await save(handler, game.id, { editToken: token, controls: { keyboard: { jump: ["KeyZ"] } } });
+    expect(res.status).toBe(200);
+    const after = await mine();
+    expect(after.version).toBe(before.version + 1);
+    expect(after.revisions).toEqual(before.revisions);
+    expect(after.revisions!.used).toBe(0);
+    expect(after.revisions!.history).toEqual([]);
+  });
+
   it("publishes nothing when the game has no controls and none are sent, and waits for a running revision", async () => {
     const { handler, deps } = makeTestServer({ SHOTS_WAIT_MS: "30" });
     const storage = deps.storage;

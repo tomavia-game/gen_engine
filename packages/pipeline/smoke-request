@@ -1,6 +1,7 @@
-# 2026-12-14, feedback round, stream L: positive evidence for the choice-label sentences: a request that
-# cannot be met without a model-written deciding choice (the lead's ruling). One prompt, default models.
-@branch claude/dazzling-turing-xmvez6-regional
+# 2026-12-14, feedback round, stream A: the prompt that failed on the live site with the Savant switch
+# (job 9tzbaahgv9v6s92j), after the adaptive pace work (streamed calls, caps and deadline from the measured
+# pace, fewer calls open when slow, the decision against the 900 s wall). One prompt, Savant on every text role.
 @concurrency 1
-@out feedback-l-m2-choice
-A short top-down story game. I am a ferry pilot who finds the harbour master's stolen ledger. Walk the harbour town, talk to three people who each want the ledger, and at the end tell the harbour master in a conversation what I do with it: hand it back to her, sell it to the smuggler, or burn it. Handing it back is the good ending; the other two choices end the game badly.
+@out savant-b
+@env MODEL_PRESET=savant
+a small top-down game about a lighthouse keeper's cat who relights three lamps

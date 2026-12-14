@@ -49,6 +49,15 @@ describe("story HUD", () => {
     expect(render(hud({ act: { ...act, banner: 0 } }, true))).toContain("Act 2 of 3");
   });
 
+  it("keeps the act chip off an open dialogue: the talk has the bottom of the screen", () => {
+    const act = { n: 1, of: 3, title: "The Docks", intro: "Find work.", banner: 0 };
+    const c = hud({ act });
+    (c.state as { mode: string }).mode = "dialogue";
+    expect(render(c, true)).not.toContain("gx-ow-actchip");
+    (c.state as { mode: string }).mode = "playing";
+    expect(render(c, true)).toContain("gx-ow-actchip");
+  });
+
   it("shows the notice meter and the tail gauge in plain words", () => {
     const html = render(hud({ stealth: { sneaking: true, notice: 0.8, tail: 1, target: 5, dist: 20, near: 5, far: 18, lost: 0.5 } }));
     expect(html).toContain("Almost spotted");

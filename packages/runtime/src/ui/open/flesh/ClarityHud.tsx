@@ -32,8 +32,9 @@ export const CLARITY_CSS = css`
 .gx-ow[data-kind="touch"] .gx-cl-lesson{bottom:auto;top:56cqh;max-width:min(26em,52cqw);font-size:.9em}
 .gx-cl-how{display:flex;gap:.4em;align-items:baseline;font-size:.86em;line-height:1.3;margin-top:.15em;color:var(--gx-ink)}
 .gx-cl-how b{flex:none;font-size:.78em;letter-spacing:.12em;text-transform:uppercase;color:var(--gx-accent)}
-.gx-cl-after{display:flex;gap:.4em;align-items:baseline;font-size:.8em;line-height:1.3;margin-top:.2em;color:var(--gx-ink-dim);
-  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* #140: the "Then" line wraps instead of being cut at one line. Two lines at most so that a long next step
+   cannot push the panel over the play area. The pause menu shows it whole (screens/Summary.tsx). */
+.gx-cl-after{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:.8em;line-height:1.3;margin-top:.2em;color:var(--gx-ink-dim)}
 .gx-cl-after b{font-size:.84em;letter-spacing:.12em;text-transform:uppercase;margin-right:.35em}
 .gx-cl-count{font-size:.8em;font-weight:800;font-variant-numeric:tabular-nums;color:var(--gx-accent)}
 .gx-cl-todo{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.3em}
@@ -46,7 +47,7 @@ export const CLARITY_CSS = css`
 .gx-cl-todo-h{font-size:.72em;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gx-ink-dim);margin:.2em 0 .1em}
 @container (max-height:520px){
   .gx-cl-how{font-size:.78em}
-  .gx-cl-after{-webkit-line-clamp:1;font-size:.74em}
+  .gx-cl-after{font-size:.74em}
   .gx-cl-lesson{font-size:.86em;bottom:calc(var(--gx-eb) + 3.6em)}
 }
 `;
@@ -104,7 +105,7 @@ export function StepExtras({ guide, count = true }: { guide: GuideView | null | 
     <>
       {p && p.of > 1 ? <span className="gx-cl-count" aria-label={`${p.n} of ${p.of}`}>{Math.min(p.n, p.of)} of {p.of}</span> : null}
       {how ? <div className="gx-cl-how"><b>How</b><span><TokenText text={how} /></span></div> : null}
-      {after ? <div className="gx-cl-after"><b>Then</b>{after}</div> : null}
+      {after ? <div className="gx-cl-after" title={after}><b>Then</b>{after}</div> : null}
     </>
   );
 }

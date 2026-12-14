@@ -141,7 +141,7 @@ export const CODES = {
   "text.cut_off": { severity: "warn", desc: "A goal, intro line, quest title, win or lose text, dialogue line or choice ends mid-phrase (on an article, preposition, conjunction or title): a clip or a dropped sentence broke it." },
   "text.wave_count": { severity: "warn", desc: "Text states a number of waves (or a wave's number) the game does not have." },
   "text.stale_name": { severity: "error", desc: "Text names a region, boss, NPC, item or landmark the game no longer has (repair removed or renamed it)." },
-  "text.promise_unkept": { severity: "warn", desc: "Text promises an ability, key, quest item or upgrade the player can never get." },
+  "text.promise_unkept": { severity: "warn", desc: "Text promises an ability, key, quest item or upgrade the player can never get, or a mechanic the game lacks (#50: a gift nobody gives, a wrong giver or place for an item, a fight with someone nobody fights, an ability the player starts with or never needs, an object to guard that cannot be lost, an enemy never placed, an item effect its kind cannot have, a buy for something free or not sold)." },
   "text.condition_unkept": { severity: "warn", desc: "Mission text sets a condition (stay unseen, a time limit, fishing) its stage does not keep." },
   "text.count_mismatch": { severity: "warn", desc: "Text quotes a number of an item or foe (\"bring me 10 Sparks\") that is not the count the game asks of it." },
   "text.stray_place": { severity: "warn", desc: "A mission's stage line names a landmark or district the stage does not send the player to (issue #76); the text pass rewrites it from the stage." },
@@ -215,6 +215,7 @@ export const CODES = {
   "open.plan_unsourced": { severity: "error", desc: "A mission start the plan injects holds a flag or gate key that nothing a player does before it provides." },
   "wild.ref": { severity: "error", desc: "V1 survival depth: a creature, seed, crop or tame objective names something that does not exist or does not fit (a steed without a mount, a seed of a non-crop block)." },
   "wild.food": { severity: "error", desc: "V1 survival depth: hunger is on with no obtainable food, or an animal a tame objective needs is tamed with food nothing gives." },
+  "wild.tame_any": { severity: "warn", desc: "V1 survival depth: a tame stage names no animal (ref empty), so the player is not told which one or where." },
   "wild.unused": { severity: "warn", desc: "V1 survival depth: something that can never be used (an animal with no food to tame it, a crop without a seed, fish without a rod)." },
   "open.wanted_ranks": { severity: "error", desc: "The wanted system's law faction is missing, not a law faction, or its ranks do not cover 1 to max stars." },
   /* X1 exploration (src/open/explore.ts) */

@@ -107,9 +107,131 @@ describe("quest stages", () => {
     expect(of(ev, "stage").map((e) => [e.i, e.n])).toEqual([[0, 1], [1, 1], [1, 2], [0, 2]]);
     expect(of(ev, "stage_done").map((e) => [e.i, e.n, e.dt])).toEqual([[0, 1, 5]]);
     expect(of(ev, "mission").map((e) => [e.s, e.mk, e.i])).toEqual([
-      ["started", "story", 0], ["failed", "story", 1], ["retry", "story", 1], ["failed", "story", 1], ["abandoned", "story", undefined], ["started", "story", 0],
+      ["started", "story", 0], ["failed", "story", 1], ["retry", "story", 1], ["failed", "story", 1], ["abandoned", "story", 1], ["started", "story", 0],
     ]);
     expect(of(ev, "again").filter((e) => e.what === "mission").map((e) => e.n)).toEqual([2, 3]);
+  });
+
+  it("names the last active stage on a fail, retry and abandon seen after the quest reset or went back to the map", () => {
+    const m = makeSpec([{ id: "run", types: ["reach", "escort", "drive"] }, { id: "other", types: ["talk"] }], true);
+    const s = makeState({ areaId: "open", quests: [quest({ id: "run", state: "inactive", kind: "side" }), quest({ id: "other", main: false })] });
+    const d = new Driver(s, m, makeWorld({ open: { w: 400, h: 400 } }));
+    const mev = (state: Extract<SimEvent, { t: "mission" }>["state"]): SimEvent => ({ t: "mission", quest: "run", state, title: "", text: "", reward: 0 });
+    d.run(1);
+    s.quests[0]!.state = "active";
+    d.tick([mev("started")]);
+    d.run(2);
+    s.quests[0]!.stage = 2;
+    d.tick([{ t: "quest", quest: "run", state: "advanced", text: "" }]);
+    d.run(2);
+    // The sim already reset the quest when the failure is seen (a fail and abandon in one tick).
+    s.quests[0]!.state = "inactive";
+    s.quests[0]!.stage = 0;
+    s.mode = "playing";
+    d.tick([mev("failed"), mev("abandoned")]);
+    d.run(2);
+    // Taken again, abandoned straight from stage 0 without a failure.
+    s.quests[0]!.state = "active";
+    d.tick([mev("started")]);
+    d.run(1);
+    s.quests[0]!.state = "inactive";
+    d.tick([mev("abandoned")]);
+    d.run(1);
+    // A quest never seen active has no last stage to name.
+    d.tick([{ t: "mission", quest: "ghost", state: "abandoned", title: "", text: "", reward: 0 }]);
+    const ev = events(d.rec);
+    expect(of(ev, "mission").map((e) => [e.q, e.s, e.i])).toEqual([
+      ["run", "started", 0], ["run", "failed", 2], ["run", "abandoned", 2], ["run", "started", 0], ["run", "abandoned", 0], ["ghost", "abandoned", undefined],
+    ]);
+    // An abandoned stage ends unfinished: no stage_done, and the next take starts it again.
+    expect(of(ev, "stage_done").map((e) => e.i)).toEqual([0]);
+    expect(of(ev, "stage").filter((e) => e.q === "run").map((e) => [e.i, e.n])).toEqual([[0, 1], [2, 1], [0, 2]]);
+  });
+
+  it("forgets the last stages on a restart", () => {
+    const m = makeSpec([{ id: "run", types: ["reach", "escort"] }], true);
+    const s = makeState({ areaId: "open", quests: [quest({ id: "run", kind: "story", stage: 1 })] });
+    const d = new Driver(s, m, makeWorld({ open: { w: 400, h: 400 } }));
+    d.run(2);
+    d.rec.signal({ t: "restart" });
+    s.tick = 0;
+    s.quests[0]!.state = "inactive";
+    s.quests[0]!.stage = 0;
+    d.tick([{ t: "mission", quest: "run", state: "abandoned", title: "", text: "", reward: 0 }]);
+    expect(of(events(d.rec), "mission")[0]).not.toHaveProperty("i");
+  });
+});
+
+describe("reading time", () => {
+  const spec = makeSpec([{ id: "q1", types: ["talk", "collect", "defeat"] }]);
+  const still = { moveX: 0, moveY: 0, aimX: 0, aimY: 0, buttons: 0 };
+  const move = { ...still, moveX: 1 };
+  const press = { ...still, buttons: Button.Attack };
+
+  it("is the play from a stage starting to the first movement or button press", () => {
+    const s = makeState({ quests: [quest({ id: "q1" })] });
+    const d = new Driver(s, spec);
+    d.run(2.5, undefined, still);
+    d.tick([], move);
+    d.run(3, undefined, move);
+    s.quests[0]!.stage = 1;
+    d.tick([{ t: "quest", quest: "q1", state: "advanced", text: "" }], move);
+    // Held movement on the step after the stage began ends its reading at once.
+    d.run(2, undefined, move);
+    s.quests[0]!.stage = 2;
+    d.tick([{ t: "quest", quest: "q1", state: "advanced", text: "" }], still);
+    d.run(1, undefined, still);
+    // A held button is not a press; the next rising edge is.
+    d.tick([], press);
+    d.run(1, undefined, press);
+    s.quests[0]!.state = "done";
+    d.tick([{ t: "quest", quest: "q1", state: "done", text: "" }], still);
+    const done = of(events(d.rec), "stage_done");
+    expect(done.map((e) => [e.i, e.read])).toEqual([[0, 2.5], [1, 0], [2, 1]]);
+  });
+
+  it("counts play only, ignores keys pressed outside play, and is the whole stage when no input came", () => {
+    const s = makeState({ quests: [quest({ id: "q1" })] });
+    const d = new Driver(s, spec);
+    d.run(1, undefined, still);
+    s.mode = "dialogue";
+    d.tick([], still);
+    d.run(2, undefined, press);
+    d.tick([], still);
+    s.mode = "playing";
+    d.run(1.5, undefined, still);
+    d.tick([], move);
+    s.quests[0]!.stage = 1;
+    d.tick([{ t: "quest", quest: "q1", state: "advanced", text: "" }], still);
+    d.run(4, undefined, still);
+    s.quests[0]!.stage = 2;
+    d.tick([{ t: "quest", quest: "q1", state: "advanced", text: "" }], still);
+    const done = of(events(d.rec), "stage_done");
+    // Stage 0: 1 s, then 2 s of dialogue (not play, its presses do not count), then 1.5 s of play.
+    expect(done[0]).toMatchObject({ i: 0, read: 2.5 });
+    expect(done[0]!.dt).toBeGreaterThan(4.5);
+    // Stage 1: no input at all: the whole stage, at most its dt.
+    expect(done[1]).toMatchObject({ i: 1, read: 4, dt: 4 });
+  });
+
+  it("does not let an input before a stage started count for it, and is absent without input", () => {
+    const s = makeState({ quests: [quest({ id: "q1" })] });
+    const d = new Driver(s, spec);
+    d.run(1, undefined, still);
+    d.tick([], move);
+    s.quests[0]!.stage = 1;
+    d.tick([{ t: "quest", quest: "q1", state: "advanced", text: "" }], still);
+    d.run(3, undefined, still);
+    d.tick([], press);
+    s.quests[0]!.stage = 2;
+    d.tick([{ t: "quest", quest: "q1", state: "advanced", text: "" }], still);
+    expect(of(events(d.rec), "stage_done").map((e) => e.read)).toEqual([1, 3]);
+
+    const n = new Driver(makeState({ quests: [quest({ id: "q1" })] }), spec);
+    n.run(2);
+    n.state.quests[0]!.stage = 1;
+    n.tick([{ t: "quest", quest: "q1", state: "advanced", text: "" }]);
+    expect(of(events(n.rec), "stage_done")[0]).not.toHaveProperty("read");
   });
 });
 

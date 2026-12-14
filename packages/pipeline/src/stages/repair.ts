@@ -16,7 +16,7 @@ import { PipelineError } from "../errors";
 import { sealFinale, settleFinale } from "../compile/open/seals";
 import { lightPylons } from "../compile/prune";
 import { bareRegionsFix, blocking, bossFirst, bossFix, bossRound, classify, countFix, easeFix, finalBoss, layoutFix, openFix, plainFix, regionFix, regionOf, seedFix, spineFix, summonFix, trimFix, trimFixKeeping, verdict, weaponFix, type Fix } from "./fixes";
-import { refreshText } from "../text/stale";
+import { refreshText, notReported } from "../text/stale";
 import { coreFailureReason, coreLost, coreOf, hasCore, LOCKS_GONE, STORY_LOSS, storyFailureReason } from "./core";
 import { creatorChanges } from "./changes";
 import { paceShort } from "./pace";
@@ -1114,7 +1114,9 @@ function finishResult(run: Run, v: { spec: GameSpec; report: VerifyReport }, sec
   if (pace) (report.issues.push(pace.issue), changes.push(pace.line));
   if (changes.length) run.notes.push(...changes.map((c) => `changed: ${c}`));
   for (const r of fresh.rewrites) report.issues.push({ code: "text.rewrite", severity: "info", path: "", message: r, fixed: true });
-  report.issues.push(...fresh.left);
+  // One line per finding: verification already reported a promise the text pass could not mend (the static stage,
+  // or the world stage with its seed tag in front), so a leftover joins only when the report lacks it.
+  report.issues.push(...notReported(fresh.left, report.issues));
   // A checklist miss stays an error in the report (the game does not keep it), and the creator is told in
   // `changes` (stages/promises.ts). A core promise broken (the fights of a game that promised none) fails the job.
   const core = coreFailures(v.spec);

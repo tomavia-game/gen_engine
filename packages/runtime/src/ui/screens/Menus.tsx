@@ -1,16 +1,16 @@
 /** Shop, level-up draft, death, results. */
-import { useRef, useState, type ReactElement } from "react";
+import { useEffect, useRef, useState, type ReactElement } from "react";
 import { useHud } from "../context";
 import { useMenu, NAV_ATTR } from "../nav";
-import { Glyph } from "../Glyph";
+import { ConfirmPrompt, Glyph } from "../Glyph";
 import { Icon, statIcon } from "../icons";
 import { ItemIcon } from "../play/Status";
-import { formatTime } from "../labels";
 import { humanize } from "../notices";
-import { TICK_HZ } from "@gen/spec";
 import { TitleBackdrop } from "./TitleIntro";
 import { SellList, ShopTabs, type ShopTab } from "../open/flesh/CitySell";
-import { deathScreenText } from "../deathText";
+import { deathScreenText, deathScreenTitle, timesDownText } from "../deathText";
+import { endStats } from "./endStats";
+import { EndGate, type ConfirmKey } from "./endGate";
 
 const navAttr = { [NAV_ATTR]: "" };
 
@@ -98,7 +98,11 @@ export function LevelUpScreen({ active, onPause }: { active: boolean; onPause():
         <div className="gx-modal-head">
           <div>
             <h2 className="gx-modal-title gx-display">Level {state.player.level}</h2>
-            <div className="gx-modal-sub">Choose an upgrade</div>
+            {/* Which input takes a card (a playthrough found no hint here; the card is the one focused). */}
+            <div className="gx-modal-sub" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: ".2em .6em" }} data-testid="levelup-hint">
+              <span>Choose an upgrade.</span>
+              <ConfirmPrompt text="to take it" />
+            </div>
           </div>
         </div>
         <div className="gx-cards" ref={ref}>
@@ -152,35 +156,66 @@ export function DeadScreen({ active }: { active: boolean }): ReactElement {
     send({ type: "respawn" });
   };
   useMenu(ref, { active, guardMs: 600 });
+  // #134: the heading and the count fit the cause; never "You fell" for spikes or a foe.
+  const title = deathScreenTitle(state);
+  const line = deathScreenText(spec, state);
+  const down = timesDownText(state.stats.deaths);
   return (
-    <div className="gx-screen gx-dead" ref={ref} role="dialog" aria-label="You fell">
-      <h2 className="gx-dead-title gx-display">You fell</h2>
-      {deathScreenText(spec, state) ? <p className="gx-dead-sub">{deathScreenText(spec, state)}</p> : null}
+    <div className="gx-screen gx-dead" ref={ref} role="dialog" aria-label={title}>
+      <h2 className="gx-dead-title gx-display">{title}</h2>
+      {line ? <p className="gx-dead-sub">{line}</p> : null}
       <button type="button" className="gx-btn" {...navAttr} onClick={respawn} style={{ minWidth: "12em" }}>
         <Icon name="restart" /> Try again
       </button>
-      {state.stats.deaths > 0 ? <p className="gx-dead-sub" style={{ fontSize: ".8em", fontStyle: "normal", opacity: 0.6 }}>Falls: {state.stats.deaths}</p> : null}
+      {down ? <p className="gx-dead-sub" style={{ fontSize: ".8em", fontStyle: "normal", opacity: 0.6 }}>{down}</p> : null}
     </div>
   );
 }
 
 /* ---------------------------------------------------------------- won/lost */
 
+/**
+ * The end card's gate (#154): counts the frames the card is drawn and remembers the keydown
+ * being dispatched, so a confirm from the input layer can be traced to its key and its time.
+ * The capture listener runs before the input layer's own (window, bubble) listener, which
+ * emits the confirm in the same dispatch; the key is forgotten once that dispatch is over.
+ */
+function useEndGate(): () => boolean {
+  const gate = useRef(new EndGate());
+  const key = useRef<ConfirmKey | null>(null);
+  useEffect(() => {
+    gate.current.open(performance.now());
+    let raf = 0;
+    const tick = () => {
+      gate.current.frame();
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    const onKey = (e: KeyboardEvent) => {
+      const k: ConfirmKey = { code: e.code, at: e.timeStamp, repeat: e.repeat };
+      key.current = k;
+      setTimeout(() => {
+        if (key.current === k) key.current = null;
+      }, 0);
+    };
+    window.addEventListener("keydown", onKey, { capture: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("keydown", onKey, { capture: true });
+    };
+  }, []);
+  return () => gate.current.allows(performance.now(), key.current);
+}
+
 export function EndScreen({ active, onRestart }: { active: boolean; onRestart(): void }): ReactElement {
   const { spec, state, notices, sound } = useHud();
   const ref = useRef<HTMLDivElement>(null);
   const won = state.mode === "won";
-  useMenu(ref, { active, guardMs: 800 });
+  const canConfirm = useEndGate();
+  useMenu(ref, { active, canConfirm });
   const text = notices.endText || (won ? spec.win.text : spec.lose.text);
-  const s = state.stats;
-  const stats: [string, string | number][] = [
-    ["Time", formatTime(s.ticks / TICK_HZ)],
-    ["Defeated", s.kills],
-    ["Falls", s.deaths],
-    ["Damage dealt", Math.round(s.damageDealt)],
-    ["Damage taken", Math.round(s.damageTaken)],
-    [s.secretsFound > 0 ? "Secrets" : "Items", s.secretsFound > 0 ? s.secretsFound : s.itemsCollected],
-  ];
+  // #134: only the numbers that fit the game played (no kills for a game without fights).
+  const stats = endStats(spec, state);
   return (
     <div className="gx-screen" style={{ background: "#000" }}>
       <TitleBackdrop dim />

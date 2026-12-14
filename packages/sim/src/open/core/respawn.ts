@@ -14,6 +14,8 @@ import { ECONOMY, OPEN_FAIR } from "@gen/spec";
 import type { Entity } from "../../entity";
 import type { Game } from "../../game";
 import { takeItem } from "../../logic/items";
+import { itemCount } from "../../guide/names";
+import { knowledge } from "../../guide";
 import { core, openArea, type RestPoint } from "./data";
 import { poiKind } from "./poi";
 import { ambientKind } from "./ambient";
@@ -73,6 +75,9 @@ export function handleDeath(g: Game): void {
   if (lose > 0) {
     takeItem(g, currency, lose);
     g.emit({ t: "money", n: -lose, total: have - lose });
+    // #134: the down card says what the knockout cost, not only what caused it.
+    const s = g.d.state;
+    if (s.deathText) s.deathText = `${s.deathText} It cost you ${itemCount(knowledge(g), currency, lose)}.`;
   }
 }
 

@@ -50,6 +50,7 @@ The rule: a change in `@gen/worldgen` or `@gen/sim` that would alter a stored ga
 
 - Compile writes the lowest version a new game needs and nothing when it needs none (`packages/pipeline/src/compile/gen.ts`), so other compiled specs and the recorded identity hashes do not move.
 - Re-verifying or republishing a stored game never writes it.
-- An edit that changes the published spec in place (`packages/pipeline/src/revise/direct.ts`) keeps what the game has. An edit that decompiles and compiles the game again rebuilds its levels: it gets the version compile gives a new game, is proven again like any revision, and its change list says the levels were rebuilt.
+- An edit that changes the published spec in place (`packages/pipeline/src/revise/direct.ts`: names, lines, looks, tiers) keeps what the game has, so the world stays as verified.
+- An edit that would decompile and compile the game again is refused for a stored game that compile would now give a newer version: the rebuilt spec differs from the stored one (`meta.gen` is a difference), `rebuildsToItself` in `packages/pipeline/src/revise/run.ts` fails, and the creator is told the game was made by an older engine and offered the in-place edits. No code moves a stored game to a newer version or writes a "levels were rebuilt" line; today the only stored games this refuses are regional ones with a defend stage on an object.
 
 To add a version: raise `GEN_VERSION`, add a named constant for the feature, read `(spec.meta.gen ?? 1) >= THAT_CONSTANT` at the one place the behaviour changes, teach `settleGenVersion` when a new game needs it, and add a test that a stored game without the field builds or plays exactly as before (a recorded world hash is the usual proof).

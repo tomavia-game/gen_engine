@@ -3,7 +3,7 @@
  * the recorder reads, and a driver that steps "ticks" and feeds frames. Test-only; not
  * exported from the package.
  */
-import { TICK_HZ, type BuiltWorld, type EntityView, type GameSpec, type QuestView, type SimEvent, type SimState } from "@gen/spec";
+import { TICK_HZ, type BuiltWorld, type EntityView, type GameSpec, type InputFrame, type QuestView, type SimEvent, type SimState } from "@gen/spec";
 import { createRecorder } from "./recorder";
 import type { Recorder, SessionHeader } from "./types";
 
@@ -63,18 +63,22 @@ export class Driver {
     return this.state.entities.find((e) => e.id === this.state.player.entity)!;
   }
 
-  /** One tick with these events; when the mode is not "playing" the tick still advances (the sim runs dialogue etc.). */
-  tick(events: SimEvent[] = []): void {
+  /**
+   * One tick with these events; when the mode is not "playing" the tick still advances (the sim
+   * runs dialogue etc.). With `input`, the step's input is fed first, as a host does.
+   */
+  tick(events: SimEvent[] = [], input?: InputFrame): void {
+    if (input) this.rec.input(input);
     this.state.tick++;
     this.rec.frame(this.state, events, 1000 / TICK_HZ);
   }
 
   /** `seconds` of ticks; `each` runs before every tick (move the player, ...). */
-  run(seconds: number, each?: (tick: number) => void): void {
+  run(seconds: number, each?: (tick: number) => void, input?: InputFrame): void {
     const n = Math.round(seconds * TICK_HZ);
     for (let i = 0; i < n; i++) {
       each?.(i);
-      this.tick();
+      this.tick([], input);
     }
   }
 }

@@ -3,7 +3,7 @@
  *
  *   event      the street event in progress, with its card text ("A thief is robbing
  *              someone. Stop him.") at its place
- *   companion  "Mara Quell can come with you and help. Walk up to them and press {option}."  each character
+ *   companion  "Mara Quell can come with you and help. Walk up to them and pick "Ask Mara Quell to come along" ..."  each character
  *              who may join now (Companion.after done, not following yet), where they stand
  *
  * Nothing in a game without the life block. Engine-written from spec names.
@@ -52,10 +52,12 @@ export const lifeTodo: TodoSource = (g: Game, here) => {
     const name = npcName(g, npc);
     // Someone with words or a shop is talked to with Interact; asking along is then the second act.
     const def = g.spec.npcs.find((n) => n.id === npc);
-    const key = def && (def.dialogue || def.shop.length) ? "{option}" : "{interact}";
+    // With words or a shop the asking is one of the choices beside them, and which key it gets depends on what else
+    // is in reach (a property or a job sign takes the first keys): the line names the choice, which shows its key.
+    const how = def && (def.dialogue || def.shop.length) ? `pick "Ask ${name} to come along" from the choices shown beside them` : "press {interact} to ask";
     out.push({
       id: `companion:${npc}`, kind: "companion", title: `Ask ${name} along`,
-      text: `${name} can come with you and help. Walk up to them and press ${key} to ask.`,
+      text: `${name} can come with you and help. Walk up to them and ${how}.`,
       area: pt.area, x: pt.x, y: pt.y, dist: todoDist(here, pt.area, pt.x, pt.y),
     });
   }

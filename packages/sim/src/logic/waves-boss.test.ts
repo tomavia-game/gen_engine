@@ -77,6 +77,24 @@ describe("a boss after the waves", () => {
     expect(checked).toBeGreaterThan(0);
   });
 
+  /**
+   * Both body rules, each set inside its own test whatever FEEL.bossBodyInAttackOnly's default is (off as shipped):
+   * `oldRule` for the premise that a fighting boss's body hurts on touch, `newRule` for the rule under which a body
+   * at rest is harmless, since it shows no tell.
+   */
+  function withRule(on: boolean, fn: () => void): void {
+    const was = FEEL.bossBodyInAttackOnly;
+    (FEEL as { bossBodyInAttackOnly: boolean }).bossBodyInAttackOnly = on;
+    try {
+      fn();
+    } finally {
+      (FEEL as { bossBodyInAttackOnly: boolean }).bossBodyInAttackOnly = was;
+    }
+  }
+  const oldRule = (fn: () => void) => withRule(false, fn);
+  /** The new premise, whatever the switch's default is today. */
+  const newRule = (fn: () => void) => () => withRule(true, fn);
+
   /** Clear both waves and run until the boss has appeared and finished its intro (st idle, no attack ended yet). */
   function afterIntro(g: ReturnType<typeof setup>): Entity {
     for (let wave = 1; wave <= 2; wave++) {
@@ -93,7 +111,7 @@ describe("a boss after the waves", () => {
     return boss!;
   }
 
-  it("with bossCalm off, its touch hurts again right after the intro, before any attack has ended (review B1)", () => {
+  it("with bossCalm off and the old body rule, its touch hurts again right after the intro, before any attack has ended (review B1)", () => oldRule(() => {
     expect(FEEL.bossCalm).toBe(false);
     const g = setup();
     const boss = afterIntro(g);
@@ -108,9 +126,25 @@ describe("a boss after the waves", () => {
       run(g, 1);
     }
     expect(g.state.player.hp).toBeLessThan(hp0);
-  });
+  }));
 
-  it("after a reset (the player died) it is harmless while dormant and through its second intro, and hurts after it", () => {
+  it("with the body rule on (FEEL.bossBodyInAttackOnly), its touch does not hurt right after the intro", newRule(() => {
+    const g = setup();
+    const boss = afterIntro(g);
+    expect(boss.boss!.atk).toBe(-1);
+    expect(boss.dmg).toBe(0);
+    expect(boss.boss!.contact).toBeGreaterThan(0);
+    g.d.pl.godMode = false;
+    const hp0 = g.state.player.hp;
+    for (let t = 0; t < 20 && boss.boss!.st === "idle"; t++) {
+      g.player.x = boss.x;
+      g.player.y = boss.y;
+      run(g, 1);
+    }
+    expect(g.state.player.hp).toBe(hp0);
+  }));
+
+  it("after a reset (the player died) it is harmless while dormant and through its second intro, and hurts after it under the old body rule", () => oldRule(() => {
     const g = setup();
     const boss = afterIntro(g);
     resetBoss(g);
@@ -125,9 +159,21 @@ describe("a boss after the waves", () => {
     expect(sawIntro).toBe(true);
     expect(boss.boss!.st).toBe("idle");
     expect(boss.dmg).toBe(boss.boss!.contact);
-  });
+  }));
 
-  it("a boss injected at a later phase starts with that phase change, as when the fight reaches it", () => {
+  it("with the body rule on, after a reset it stays harmless at rest after its second intro", newRule(() => {
+    const g = setup();
+    const boss = afterIntro(g);
+    resetBoss(g);
+    for (let t = 0; t < 600 && boss.boss!.st !== "idle"; t++) {
+      run(g, 1);
+      expect(boss.dmg).toBe(0);
+    }
+    expect(boss.boss!.st).toBe("idle");
+    expect(boss.dmg).toBe(0);
+  }));
+
+  it("a boss injected at a later phase starts with that phase change, as when the fight reaches it (its touch worn under the old body rule)", () => oldRule(() => {
     const fresh = setup();
     fresh.inject({ bossPhase: { ref: "the_unread", phase: 1 } });
     const boss = alive(fresh, "boss")[0]!;
@@ -137,9 +183,9 @@ describe("a boss after the waves", () => {
     expect(boss.boss!.st).toBe("idle");
     expect(boss.dmg).toBe(boss.boss!.contact);
     expect(boss.dmg).toBeGreaterThan(0);
-  });
+  }));
 
-  it("rebalanced while dormant, the boss wakes with the rebalanced contact", () => {
+  it("rebalanced while dormant, the boss wakes with the rebalanced contact (worn under the old body rule)", () => oldRule(() => {
     const g = setup();
     for (let wave = 1; wave <= 2; wave++) { run(g, 240); for (const e of alive(g, "enemy")) kill(g, e, g.player.id); }
     let boss: Entity | undefined;
@@ -153,5 +199,20 @@ describe("a boss after the waves", () => {
     expect(boss!.boss!.contact).toBeGreaterThan(before);
     for (let t = 0; t < 600 && boss!.boss!.st !== "idle"; t++) run(g, 1);
     expect(boss!.dmg).toBe(boss!.boss!.contact);
-  });
+  }));
+
+  it("with the body rule on, rebalanced while dormant, the contact a body attack would restore follows the multiplier while the body at rest stays harmless", newRule(() => {
+    const g = setup();
+    for (let wave = 1; wave <= 2; wave++) { run(g, 240); for (const e of alive(g, "enemy")) kill(g, e, g.player.id); }
+    let boss: Entity | undefined;
+    for (let t = 0; t < 60 && !boss; t++) { run(g, 1); boss = alive(g, "boss")[0]; }
+    resetBoss(g);
+    const before = boss!.boss!.contact;
+    (g as unknown as { balance: Record<string, number> }).balance = { "the_unread.damage": 2 };
+    rebalanceBosses(g);
+    expect(boss!.boss!.contact).toBeGreaterThan(before);
+    for (let t = 0; t < 600 && boss!.boss!.st !== "idle"; t++) run(g, 1);
+    expect(boss!.boss!.st).toBe("idle");
+    expect(boss!.dmg).toBe(0);
+  }));
 });

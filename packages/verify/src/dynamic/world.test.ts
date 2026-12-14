@@ -12,15 +12,15 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { parseSpec, type GameSpec, type Issue } from "@gen/spec";
-import { FIXTURES } from "@gen/spec/fixtures";
+import { parseSpec, PROPERTY, type GameSpec, type Issue } from "@gen/spec";
+import { FIXTURES, OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { buildWorld, checkWorld } from "@gen/worldgen";
 import { CODES } from "../codes";
 import { createVerify, defaultStages, staticStage, checklistStage } from "../pipeline";
 import { staticCheck } from "../static";
 import { describeIssues, fixture, make } from "../testkit";
 import { countWorld } from "./count";
-import { checkWorldCounts, worldStage } from "./world";
+import { checkWorldCounts, openCurrency, worldStage } from "./world";
 import { playthrough } from "./playtest";
 import { planHints } from "./shared";
 import { runStatic } from "../static";
@@ -141,6 +141,78 @@ describe("world stage: count logic on controlled specs", () => {
     expect(shop[0]!.message).toContain(`flare_kit for 20 glim, but the player never holds more than ${peak} glim`);
     // With glim dropping again, no price is too high.
     expect(codes(worldCheck(fixture("top_lanternfox")).issues, "world.shop_unaffordable")).toEqual([]);
+  });
+
+  it("an open world counts mission rewards, herd produce and side jobs as money (#115)", () => {
+    // Saltmarrow with its renewable money taken away: only story mission rewards (ECONOMY.reward tiers) pay chits.
+    const s = parseSpec(OPEN_FIXTURES.open_saltmarrow!);
+    s.jobs = [];
+    for (const p of s.properties ?? []) p.income = 0;
+    for (const e of s.enemies) e.drops = e.drops.filter((d) => d.item !== s.progression.currency);
+    for (const c of s.creatures ?? []) c.drops = c.drops.filter((d) => d.item !== s.progression.currency);
+    const r = worldCheck(s);
+    expect(r.counts.renewable.has(s.progression.currency)).toBe(false);
+    expect(codes(r.issues, "world.shop_unaffordable"), describeIssues(r.issues)).toEqual([]);
+    // A price above every reward together is still flagged.
+    s.npcs.find((n) => n.shop.length)!.shop[0]!.price = 99_999;
+    expect(codes(worldCheck(s).issues, "world.shop_unaffordable").length).toBe(1);
+  });
+
+  it("an open world's money counts only what the player can hold before the shop matters: not the finale's pay, not income behind a price nobody can pay (#115 review)", () => {
+    // Saltmarrow with its renewable money taken away, as above.
+    const poor = () => {
+      const s = parseSpec(OPEN_FIXTURES.open_saltmarrow!);
+      s.jobs = [];
+      for (const p of s.properties ?? []) p.income = 0;
+      for (const e of s.enemies) e.drops = e.drops.filter((d) => d.item !== s.progression.currency);
+      for (const c of s.creatures ?? []) c.drops = c.drops.filter((d) => d.item !== s.progression.currency);
+      return s;
+    };
+    const cur = (s: GameSpec) => s.progression.currency;
+    const money = (s: GameSpec) => { const r = worldCheck(s); return { ...openCurrency(r.spec, cur(r.spec), r.counts), issues: codes(r.issues, "world.shop_unaffordable") }; };
+    const base = money(poor());
+    expect(base.renewable).toBe(false);
+    // The finale's reward is not money for a shop: it is paid after the last purchase that could matter.
+    const finaleIdx = poor().quests.findIndex((q) => q.mission?.kind === "finale");
+    const withFinale = poor();
+    withFinale.quests[finaleIdx]!.rewards.push(make.action({ do: "give_item", ref: withFinale.progression.currency, n: 50_000 }));
+    expect(money(withFinale).finite).toBe(base.finite);
+    // The same pay from a mission before it counts.
+    const early = poor();
+    early.quests[0]!.rewards.push(make.action({ do: "give_item", ref: early.progression.currency, n: 500 }));
+    expect(money(early).finite).toBe(base.finite + 500);
+    // Income from a property dearer than everything the player can hold pays for nothing: the high price is still flagged.
+    const dear = poor();
+    dear.properties![0]!.income = 5;
+    dear.properties![0]!.price = 5;
+    dear.npcs.find((n) => n.shop.length)!.shop[0]!.price = 99_999;
+    expect(PROPERTY.price[4]!).toBeGreaterThan(base.finite);
+    expect(money(dear).renewable).toBe(false);
+    expect(money(dear).issues.length).toBe(1);
+    // A property within reach pays rent: then no price is out of reach.
+    const cheap = poor();
+    cheap.properties![0]!.income = 1;
+    cheap.properties![0]!.price = 1;
+    cheap.npcs.find((n) => n.shop.length)!.shop[0]!.price = 99_999;
+    expect(PROPERTY.price[0]!).toBeLessThanOrEqual(base.finite);
+    expect(money(cheap).renewable).toBe(true);
+    expect(money(cheap).issues).toEqual([]);
+    // A side job done in a car had only with that dear property pays for nothing; on foot it pays.
+    const job = (vehicle: string) => {
+      const s = poor();
+      s.properties![0]!.price = 5;
+      s.properties![0]!.vehicle = "own_car";
+      s.vehicles = [...(s.vehicles ?? []), { ...structuredClone(s.vehicles![0]!), id: "own_car", traffic: 0 }];
+      s.jobs = [{ id: "fares", name: "Fares", kind: "taxi", vehicle, at: "", faction: "", target: "", item: "", pay: 2, regions: [] }];
+      return s;
+    };
+    expect(money(job("own_car")).renewable).toBe(false);
+    expect(money(job("")).renewable).toBe(true);
+  });
+
+  it("Woolwind: wool tufts from Granny, mission rewards and the Cloud Sheep pay for Tamsin's shop (#115)", () => {
+    const s = parseSpec(JSON.parse(readFileSync(join(examples, "..", "src", "testing", "study", "sky-shepherd.spec.json"), "utf8")));
+    expect(codes(worldCheck(s).issues, "world.shop_unaffordable")).toEqual([]);
   });
 
   it("copies from one branch of a choice meet a count only for players who pick it: a warning, not an error", () => {

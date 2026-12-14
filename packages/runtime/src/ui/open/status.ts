@@ -14,6 +14,16 @@ export function clockText(hour: number): string {
   return `${String(h).padStart(2, "0")}:${String(Math.min(59, Math.max(0, m))).padStart(2, "0")}`;
 }
 
+/**
+ * The label under the minimap: "Inside <building>" or the district, and whether it takes the
+ * two-line style. About 16 capitals fit the pill's one line; a longer label wraps (#140: it
+ * was cut to "INSIDE VELVET RO..."), so it gets the rounded-box style made for two lines.
+ */
+export function placeLabel(inside: string, district: string): { text: string; long: boolean } {
+  const text = inside ? `Inside ${inside}` : district;
+  return { text, long: text.length > 16 };
+}
+
 export const PHASE_LABEL: Record<ClockView["phase"], string> = { dawn: "Dawn", day: "Day", dusk: "Dusk", night: "Night" };
 
 /**
@@ -173,13 +183,16 @@ export function handleOpenEvents(notices: Notices, events: readonly SimEvent[], 
         });
         break;
       }
-      // G2: busted is a big moment; the sim's toast says what it cost, this says what happened.
-      case "busted":
+      // G2: busted is a big moment. #134: the card says what happened and what it cost; the
+      // sim's one toast after it says where the player was let go.
+      case "busted": {
+        const cost = moneyText(spec, e.cost);
         notices.push("major", {
-          key: "busted", replace: true, title: "Busted", sub: "The law caught you",
-          body: "You are let go at the nearest station or safehouse. Next time, get out of sight until the stars fade.",
+          key: "busted", replace: true, title: "You were arrested", sub: "Busted",
+          body: `${cost ? `It cost you ${cost}. ` : ""}You keep your weapons and are let go at the nearest station or safehouse. Next time, get out of sight until the stars fade.`,
         });
         break;
+      }
       default:
         break;
     }

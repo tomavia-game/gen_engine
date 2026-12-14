@@ -28,6 +28,19 @@ describe("companions and crews against the story (issue #80)", () => {
     expect(s.factions!.find((f) => f.id === "nightjar")!.members).toContain("nightjar_shooter");
   });
 
+  it("two gangs that list the same two kinds get one each: neither is left with nobody", () => {
+    const s = city();
+    const nj = s.factions!.find((f) => f.id === "nightjar")!;
+    const [k1, k2] = nj.members;
+    nj.members = [k1!, k2!];
+    s.factions!.push({ ...nj, id: "tide_crew", name: "Tide Crew", members: [k1!, k2!], turf: ["harbor_row"] });
+    settleFactionMembers(s, () => {});
+    const tide = s.factions!.find((f) => f.id === "tide_crew")!;
+    expect(nj.members).toHaveLength(1);
+    expect(tide.members).toHaveLength(1);
+    expect(new Set([...nj.members, ...tide.members])).toEqual(new Set([k1, k2]));
+  });
+
   it("the reference games are left as they are", () => {
     for (const f of Object.values(OPEN_FIXTURES)) {
       const s = parseSpec(structuredClone(f));

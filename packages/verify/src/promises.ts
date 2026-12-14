@@ -6,7 +6,11 @@
  *
  * - `text.promise_unkept`: a line names an ability, key, quest item or upgrade the player can
  *   never get (no source left, or the ability's item is never placed), so the tagline sells a
- *   double jump nobody can earn;
+ *   double jump nobody can earn; or (#50, `mechanics.ts`) promises a mechanic the game lacks: a
+ *   gift nobody gives, an item's giver or place that is not its source, a fight with a character
+ *   nobody fights, an ability the player starts with or never needs, an object to guard that
+ *   cannot be lost, an enemy never placed, an item effect its kind cannot have, a "buy" for
+ *   something free or not sold;
  * - `text.condition_unkept` (open worlds): a mission's text sets a condition its stage does not
  *   enforce ("without being seen" on a stage nobody can be seen on, "before time runs out" with
  *   no timer, "catch" on a fish the stage puts on the ground);
@@ -26,6 +30,7 @@ import type { Ctx } from "./context";
 import { obtainableAbilities } from "./checklist";
 import { scatteredItems, staticSupply } from "./supply";
 import { namesPhrase, readableText } from "./text";
+import { mechanicMessage, mechanicPromiseHits } from "./mechanics";
 
 type Spec = GameSpec;
 
@@ -398,6 +403,11 @@ export function checkPromises(ctx: Ctx): void {
   for (const h of unkeptPromiseHits(spec)) {
     ctx.add("text.promise_unkept", h.path, `"${h.text.slice(0, 120)}" promises ${h.names.map((n) => `"${n}"`).join(", ")}, which the player can never get.`,
       "Place what grants it where the player can reach it, or drop the sentence that promises it.");
+  }
+  // #50: promises about mechanics (who gives what, who is fought, what an item does, what can be lost).
+  for (const h of mechanicPromiseHits(spec)) {
+    const m = mechanicMessage(h);
+    ctx.add("text.promise_unkept", h.path, m.message, m.hint);
   }
   for (const h of unkeptConditions(spec)) {
     const why = h.what === "stealth" ? "says to stay unseen, but nothing fails when the player is seen" : h.what === "timer" ? "says there is a time limit, but the stage has no timer" : "says to catch fish, but the stage puts the fish on the ground";

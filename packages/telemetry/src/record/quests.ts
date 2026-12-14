@@ -13,6 +13,17 @@
  *     starts stage 0 again without finishing anything.
  * So a mission failed twice and passed on the third try shows `stage` n = 1, 2, 3 and one
  * `stage_done` with n = 3.
+ *
+ * The last stage each quest had active is remembered (`lastStage`), so a mission event seen
+ * after the quest went back to the map ("abandoned": inactive at stage 0) still names the
+ * stage it was given up at.
+ *
+ * Reading time: each stage started notes the play clock (`play`, ticks of mode "playing" with
+ * the page visible, set by the recorder) and waits for the first input step with movement or
+ * a button press (`input`). Its `stage_done` then carries `read`: the play from the start to
+ * that input, or the whole stage when none came, capped at the stage's `dt`. Only stages
+ * waiting for one are visited on an input, and each settles once, so the cost per frame stays
+ * O(1) amortised. No `read` is sent before the host has fed any input.
  */
 import type { GameSpec, QuestView, TelemetryEvent } from "@gen/spec";
 import { count, safeId, secs, stageIx } from "./ids";
@@ -25,6 +36,9 @@ interface Track {
   qStart: number;
   falls: number;
   n: number;
+  /** Play ticks when the stage began, and the play ticks to its first input (-1 while waiting). */
+  readFrom: number;
+  read: number;
 }
 
 /** The stage events happen in (the `At` fields). */
@@ -46,6 +60,13 @@ export class QuestTracker {
   cur: At | null = null;
   /** The current quest's progress counter, for the stuck clock. */
   curProgress = 0;
+  /** Ticks of play so far (the recorder's clock for reading time), set before each scan. */
+  play = 0;
+  /** The last stage index each quest had active (cleared by a restart). */
+  private readonly last = new Map<string, number>();
+  /** Some stage waits for its first input; the host has fed any input at all. */
+  private waiting = false;
+  private hadInput = false;
 
   constructor(spec: GameSpec) {
     for (const q of spec.quests) this.kinds.set(q.id, q.stages.map((s) => safeId(s.objective.type)));
@@ -96,6 +117,28 @@ export class QuestTracker {
     this.curProgress = c ? c.progress : 0;
   }
 
+  /** The last stage `quest` had active, or undefined when it never had one this session (since a restart). */
+  lastStage(quest: string): number | undefined {
+    return this.last.get(quest);
+  }
+
+  /**
+   * One input step (before the sim steps). `acted`: it moved or pressed a button while the game
+   * was being played. Stages still waiting take the play clock now as their reading time.
+   */
+  input(acted: boolean): void {
+    this.hadInput = true;
+    if (!acted || !this.waiting) return;
+    this.waiting = false;
+    for (const tr of this.tracks.values()) if (tr.state === "active" && tr.read < 0) tr.read = this.play - tr.readFrom;
+  }
+
+  /** `mission` "abandoned": the stage in progress ends there, unfinished (the quest is back on the map). */
+  abandon(quest: string): void {
+    const tr = this.tracks.get(quest);
+    if (tr) tr.state = "inactive";
+  }
+
   /** `mission` "retry": the failed stage starts again from its beginning. */
   retry(q: QuestView | undefined, now: number, t: number, emit: Emit): void {
     if (!q || q.state !== "active") return;
@@ -112,6 +155,8 @@ export class QuestTracker {
   reset(): void {
     this.tracks = new Map();
     this.index = new Map();
+    this.last.clear();
+    this.waiting = false;
     this.cur = null;
     this.curProgress = 0;
   }
@@ -121,14 +166,22 @@ export class QuestTracker {
     const n = (this.starts.get(key) ?? 0) + 1;
     this.starts.set(key, n);
     let tr = this.tracks.get(q.id);
+    const fresh = { state: "active" as const, stage: q.stage, start: now, qStart, falls: 0, n, readFrom: this.play, read: -1 };
     if (!tr) {
-      tr = { state: "active", stage: q.stage, start: now, qStart, falls: 0, n };
+      tr = fresh;
       this.tracks.set(q.id, tr);
-    } else Object.assign(tr, { state: "active", stage: q.stage, start: now, qStart, falls: 0, n });
+    } else Object.assign(tr, fresh);
+    this.last.set(q.id, q.stage);
+    this.waiting = true;
     emit({ e: "stage", t, q: safeId(q.id), i: stageIx(q.stage), k: this.kindOf(q.id, q.stage), n: count(n), ...(q.main ? { main: true } : {}) });
   }
 
   private done(quest: string, tr: Track, now: number, t: number, emit: Emit): void {
-    emit({ e: "stage_done", t, q: safeId(quest), i: stageIx(tr.stage), k: this.kindOf(quest, tr.stage), dt: secs(now - tr.start), falls: count(tr.falls), n: count(tr.n) });
+    const dt = secs(now - tr.start);
+    const read = this.hadInput ? Math.min(dt, secs(Math.max(0, tr.read >= 0 ? tr.read : this.play - tr.readFrom))) : -1;
+    emit({
+      e: "stage_done", t, q: safeId(quest), i: stageIx(tr.stage), k: this.kindOf(quest, tr.stage), dt, falls: count(tr.falls), n: count(tr.n),
+      ...(read >= 0 ? { read } : {}),
+    });
   }
 }
