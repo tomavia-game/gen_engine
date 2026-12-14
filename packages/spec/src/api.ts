@@ -231,6 +231,8 @@ export interface Job {
    * (PipelineOutput.changes). Absent when nothing was.
    */
   changes?: string[];
+  /** Once done: the visual plan's coverage report (PipelineOutput.visuals). Absent for jobs made before it. */
+  visuals?: import("./visuals").VisualCoverage;
   /** Set by intake when the prompt has mature themes; `confirmed` is set by start. */
   mature?: MatureInfo;
   createdAt: number;

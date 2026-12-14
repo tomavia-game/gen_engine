@@ -125,6 +125,7 @@ export async function runJob(jobId: string, deps: ServerDeps): Promise<void> {
       j.pct = 100;
       j.cost = host.totalCost;
       if (out.changes?.length) j.changes = out.changes;
+      if (out.visuals) j.visuals = out.visuals;
       delete j.draftBundleUrl;
       for (const s of j.stages) {
         if (s.status === "pending") s.status = "skipped";

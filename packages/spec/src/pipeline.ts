@@ -112,6 +112,8 @@ export interface PipelineOutput {
    * simpler). Absent or empty when nothing was.
    */
   changes?: string[];
+  /** The visual plan: which states the game's mechanics reach and how each is drawn (docs/PIPELINE.md, "The visual plan"). */
+  visuals?: import("./visuals").VisualCoverage;
 }
 
 export type RunIntake = (prompt: string, host: PipelineHost) => Promise<IntakeOutput>;
