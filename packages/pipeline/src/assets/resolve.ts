@@ -54,6 +54,13 @@ export const offlineFit = (p: OfflinePick): PickFit => (!p.slot.asset ? "none" :
 /** The model may choose another shortlisted asset only when it scores at least this share of the offline pick (#56). */
 export const MODEL_MARGIN = 0.6;
 
+/**
+ * The cost held on the meter for each image from when it is taken from the allowance until its call settles
+ * (code review 5, f6): an upper estimate of one medium image, an edit's input picture included
+ * (`perImageFallback` is $0.045; a measured state image cost about $0.048).
+ */
+export const IMAGE_RESERVE_USD = 0.06;
+
 /** A fit that marks a slot for a custom sprite. */
 export const needsSprite = (fit: PickFit | undefined): boolean => !fit || fit === "poor" || fit === "wrong_kind" || fit === "none";
 
@@ -69,6 +76,8 @@ export class AssetJob {
   private titleHero?: Asset;
   titleCard?: Promise<string | undefined>;
   imagesUsed = 0;
+  /** Releases of the meter holds of images taken and not yet settled (`takeImage`, `settleImage`). */
+  private holds: (() => void)[] = [];
   /** What came from published games close to this one (run.references): `reference.counts(resolved)`. */
   readonly reference = new ReferenceUse();
 
@@ -80,10 +89,13 @@ export class AssetJob {
   private maxUsd(): number {
     return Number(this.run.host.env.MAX_USD_PER_GAME ?? 1.5) || 1.5;
   }
-  /** One more image fits the count cap, the spend cap and the image switch. */
+  /**
+   * One more image fits the count cap, the spend cap and the image switch. The spend cap counts what is spent
+   * and what is held for images in flight (`meter.committed`), so parallel images cannot overshoot it.
+   */
   private canGenerate(): boolean {
     if (this.run.host.env.PIPELINE_NO_IMAGES === "1") return false;
-    return this.imagesUsed < this.maxImages() && this.run.meter.usd + 0.06 <= this.maxUsd();
+    return this.imagesUsed < this.maxImages() && this.run.meter.committed + IMAGE_RESERVE_USD <= this.maxUsd();
   }
 
   loadLibrary(): Promise<void> {
@@ -95,11 +107,10 @@ export class AssetJob {
 
   /** Title card: 1536x1024, no text, composed from the brief. Resolves to its URL. */
   startTitleCard(brief: BriefOut): void {
-    if (!this.canGenerate()) {
+    if (!this.takeImage()) {
       this.titleCard = Promise.resolve(undefined);
       return;
     }
-    this.imagesUsed++;
     this.titleCard = timed(this.run, "titlecard", async () => {
       // The title card draws the hero the game will show: the library character the hero's look tags pick
       // (held for the hero slot below), described as the library describes it (issue #7).
@@ -114,7 +125,7 @@ export class AssetJob {
         "Absolutely no text, letters, logos, signatures or watermarks anywhere in the image.",
       ].join(" ");
       try {
-        const img = await this.run.models.image({ label: "titlecard", prompt, size: "1536x1024", quality: "medium", transparent: false, format: "jpeg", compression: 85, timeoutMs: this.run.deadline.callTimeout(90_000, 15_000) });
+        const img = await this.run.models.image({ label: "titlecard", prompt, size: "1536x1024", quality: "medium", transparent: false, format: "jpeg", compression: 85, timeoutMs: this.run.deadline.callTimeout(90_000, 15_000) }).finally(() => this.settleImage());
         const url = await this.run.host.putAsset(this.run.gameId, "titlecard.jpg", img.bytes, "image/jpeg");
         this.generated.set("titlecard", { slot: { asset: "gen:titlecard", url }, asset: titleAsset(url) });
         await this.run.progress("assets", "running", 50, { reveal: { titleCardUrl: url } });
@@ -290,8 +301,7 @@ export class AssetJob {
     }, this.manifest);
     const batch: SlotNeed[] = [];
     for (const n of needs) {
-      if (!this.canGenerate()) break;
-      this.imagesUsed++;
+      if (!this.takeImage()) break;
       batch.push(n);
     }
     await Promise.all(batch.map((n) => this.generateOne(n, spec)));
@@ -302,7 +312,7 @@ export class AssetJob {
     const prompt = `${STYLE_BIBLE} A single game sprite on a fully transparent background, ${view}, centred with a little padding, nothing cropped: ${n.text}.${n.kind === "boss" ? " Large, imposing, readable from far away." : ""}`;
     try {
       const img = await timed(this.run, "sprites", () =>
-        this.run.models.image({ label: `sprite:${n.key}`, fast: n.kind === "enemy", prompt, size: "1024x1024", quality: "medium", transparent: true, format: "png", timeoutMs: this.run.deadline.callTimeout(70_000, 20_000) }),
+        this.run.models.image({ label: `sprite:${n.key}`, fast: n.kind === "enemy", prompt, size: "1024x1024", quality: "medium", transparent: true, format: "png", timeoutMs: this.run.deadline.callTimeout(70_000, 20_000) }).finally(() => this.settleImage()),
       );
       const id = `gen:${n.key}`;
       // Loaded on demand: sprite processing needs sharp, which searching never does.
@@ -386,11 +396,20 @@ export class AssetJob {
     return this.early ?? Promise.resolve();
   }
 
-  /** Take one image from the game's allowance (count cap, spend cap, image switch); false when none is left. */
+  /**
+   * Take one image from the game's allowance (count cap, spend cap, image switch); false when none is left.
+   * Its estimated cost is held on the meter until `settleImage` (every image call settles one take).
+   */
   takeImage(): boolean {
     if (!this.canGenerate()) return false;
     this.imagesUsed++;
+    this.holds.push(this.run.meter.reserve(IMAGE_RESERVE_USD));
     return true;
+  }
+
+  /** An image call taken with `takeImage` has settled (its real cost is on the meter): release one hold. Holds are alike, so which one does not matter. */
+  settleImage(): void {
+    this.holds.shift()?.();
   }
 
   /** Make a custom sprite for each need (images already taken with `takeImage`), as the early pass does; returns the ones made. */

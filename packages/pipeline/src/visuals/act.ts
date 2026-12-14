@@ -36,8 +36,15 @@ export const stateImagesOn = (env: Record<string, string | undefined>) => env.PI
 /** The manifest the plan classes a bundle against: the library, plus the bundle's own entries (generated sprites). */
 const manifestOf = (lib: AssetManifest, r: ResolvedAssets): AssetManifest => ({ ...lib, assets: [...lib.assets, ...Object.values(r.assets).filter((a) => a.id.startsWith("gen:") || a.id.startsWith("ref:"))] });
 
-/** Slots whose sprite image call failed or was refused: never asked for again (no rephrasing, no retry). */
-const failedSprites = (run: Run) => new Set(run.meter.calls.filter((c) => c.kind === "image" && c.label.startsWith("sprite:") && !c.ok).map((c) => c.label.slice("sprite:".length)));
+/**
+ * Slots whose sprite image call failed or was refused: never asked for again (no rephrasing, no retry). A failed
+ * attempt the router retried with success is booked as its own failed row (router.ts `paidOnFailure`): that slot has a sprite.
+ */
+const failedSprites = (run: Run) => {
+  const sprite = run.meter.calls.filter((c) => c.kind === "image" && c.label.startsWith("sprite:"));
+  const ok = new Set(sprite.filter((c) => c.ok).map((c) => c.label));
+  return new Set(sprite.filter((c) => !c.ok && !ok.has(c.label)).map((c) => c.label.slice("sprite:".length)));
+};
 
 /** What the job knows about images it did not make. */
 function baseInput(run: Run, job: AssetJob): BaseInput {
@@ -99,7 +106,7 @@ export function startStateImages(run: Run, job: AssetJob, preview: GameSpec): Re
       const plan = planVisuals(preview, made, v.manifest);
       for (const e of earnedStateImages(preview, plan, made, v.manifest, prominence)) {
         if (ready.has(readyKey(e)) || takeFor(run, e, { takeImage: () => job.takeImage(), files: v.files })) continue;
-        ready.set(readyKey(e), editImage(run, preview, e, v.files.get(e.slot)!));
+        ready.set(readyKey(e), editImage(run, preview, e, v.files.get(e.slot)!, () => job.settleImage()));
       }
     };
     startPoses();
@@ -150,7 +157,7 @@ export async function actOnPlan(run: Run, job: AssetJob, bundle: GameBundle, rea
   const prelim = planVisuals(bundle.spec, bundle.assets, manifestOf(lib, bundle.assets));
   const files = job.planView().files;
   const earned = earnedStateImages(bundle.spec, prelim, bundle.assets, lib, prominence);
-  const stateImages = await makeStateImages(run, bundle.spec, bundle.assets, earned, { takeImage: () => job.takeImage(), files }, on, ready);
+  const stateImages = await makeStateImages(run, bundle.spec, bundle.assets, earned, { takeImage: () => job.takeImage(), settleImage: () => job.settleImage(), files }, on, ready);
   const used = new Set(earned.map(readyKey));
   const unused = [...ready.keys()].filter((k) => k && !used.has(k));
   if (unused.length) run.log(`[visuals] state images started early but no longer earned on the final spec: ${unused.join(", ")}`);

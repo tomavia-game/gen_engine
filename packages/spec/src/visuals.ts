@@ -223,8 +223,10 @@ export interface VisualStateImage {
   subject: string;
   /** The base slot the image belongs to. */
   slot: string;
-  /** made: in the bundle; budget: the image cap or the spend cap was reached; deadline: behind schedule; failed: the image call failed or was refused; off: PIPELINE_STATE_IMAGES is not set. */
-  how: "made" | "budget" | "deadline" | "failed" | "off";
+  /** made: in the bundle; budget: the image cap or the spend cap was reached; deadline: behind schedule; failed: the image call failed or was refused; rejected: an image came back but failed the checks before use (see `rejected`), so the stand-in stays; off: PIPELINE_STATE_IMAGES is not set. */
+  how: "made" | "budget" | "deadline" | "failed" | "rejected" | "off";
   /** Where it was written (`<asset id>` frame name), when made. */
   frame?: string;
+  /** With how "rejected": which check the image failed (empty, background not transparent, another shape or body). */
+  rejected?: string;
 }

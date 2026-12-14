@@ -36,7 +36,9 @@
  * reads a pose from the base asset's frames already (render2d and render3d `ANIM_FRAMES`: hurt -> hurt,
  * idle; tell -> tell, attack, idle; dead -> dead, hurt, idle; open-world crowds read `frames.hurt`), so it
  * needs no change, and the plan classes the state `generated`. A refused or failed image is reported as not
- * made; nothing rephrases or retries it.
+ * made; nothing rephrases or retries it. Every image is checked before it is written (imageCheck.ts: not empty,
+ * a transparent background, near the base sprite's silhouette); one that fails is not written, the state keeps
+ * its stand-in, and the report says `rejected` and why. The image was paid for and is not asked for again.
  */
 import type { Asset, AssetKind, AssetManifest, AnimName, Frame, GameSpec, ResolvedAssets, VisualCoverage, VisualStateImage } from "@gen/spec";
 import { STYLE_BIBLE } from "../assets/resolve";
@@ -44,6 +46,7 @@ import type { Run } from "../stages/context";
 import { timed } from "../stages/context";
 import { slug } from "../util/text";
 import { reachableStates, type VisualNeed } from "./reach";
+import { checkStateImage } from "./imageCheck";
 
 /** The least share of the library's art of a kind that carries a frame for that frame to be expected. */
 export const EXPECTED_FRAME_SHARE = 0.9;
@@ -107,7 +110,21 @@ export function statePrompt(e: EarnedImage, view: GameSpec["meta"]["view"]): str
 /** The job's side of making state images: the allowance and the deadline (AssetJob), and the base sprite files. */
 export interface StateImageHost {
   takeImage(): boolean;
+  /** An image taken with `takeImage` has settled (AssetJob.settleImage: its cost hold is released). */
+  settleImage?(): void;
   files: ReadonlyMap<string, Uint8Array>;
+}
+
+/**
+ * The media type of a stored sprite file, read from its bytes: `generateOne` stores what `processSprite` wrote,
+ * PNG or WebP, so the edit call must say which (code review 5, f7: it always said WebP).
+ */
+export function imageType(bytes: Uint8Array): "image/png" | "image/webp" | "image/jpeg" | undefined {
+  if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) return "image/png";
+  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return "image/jpeg";
+  const ascii = (a: number, b: number) => String.fromCharCode(...bytes.subarray(a, b));
+  if (bytes.length >= 12 && ascii(0, 4) === "RIFF" && ascii(8, 12) === "WEBP") return "image/webp";
+  return undefined;
 }
 
 /** Images already asked for (started right after the early sprites, `act.ts startStateImages`), by `<slot>|<frame>`. */
@@ -122,17 +139,24 @@ export function takeFor(run: Run, e: EarnedImage, host: StateImageHost): VisualS
   return undefined;
 }
 
-/** One state image: an edit of the sprite. Undefined when the call failed or was refused (never asked again in other words). */
-export async function editImage(run: Run, spec: GameSpec, e: EarnedImage, file: Uint8Array): Promise<Uint8Array | undefined> {
+/**
+ * One state image: an edit of the sprite. Undefined when the call failed or was refused (never asked again in
+ * other words). `settle` runs once the call has settled (the allowance's cost hold is released).
+ */
+export async function editImage(run: Run, spec: GameSpec, e: EarnedImage, file: Uint8Array, settle?: () => void): Promise<Uint8Array | undefined> {
   try {
+    const mediaType = imageType(file);
+    if (!mediaType) throw new Error("the sprite file is not a PNG, WebP or JPEG image");
     const img = await timed(run, "state_images", () => run.models.image({
       label: `state:${e.slot}#${e.frame}`, prompt: statePrompt(e, spec.meta.view), size: "1024x1024", quality: "medium", transparent: true, format: "png",
-      timeoutMs: run.deadline.callTimeout(90_000, 20_000), images: [{ mediaType: "image/webp", base64: Buffer.from(file).toString("base64") }],
+      timeoutMs: run.deadline.callTimeout(90_000, 20_000), images: [{ mediaType, base64: Buffer.from(file).toString("base64") }],
     }));
     return img.bytes;
   } catch (err) {
     run.log(`[state image ${e.slot} ${e.frame}] failed: ${String((err as Error).message).slice(0, 200)}`);
     return undefined;
+  } finally {
+    settle?.();
   }
 }
 
@@ -142,7 +166,7 @@ export async function editImage(run: Run, spec: GameSpec, e: EarnedImage, file: 
  * and every earned state is reported `off`.
  */
 export async function makeStateImages(run: Run, spec: GameSpec, resolved: ResolvedAssets, earned: EarnedImage[], host: StateImageHost, on: boolean, ready: ReadyImages = new Map()): Promise<VisualStateImage[]> {
-  const report = (e: EarnedImage, how: VisualStateImage["how"], frame?: string): VisualStateImage => ({ state: e.need.state, subject: e.need.subject, slot: e.slot, how, ...(frame ? { frame } : {}) });
+  const report = (e: EarnedImage, how: VisualStateImage["how"], frame?: string, rejected?: string): VisualStateImage => ({ state: e.need.state, subject: e.need.subject, slot: e.slot, how, ...(frame ? { frame } : {}), ...(rejected ? { rejected } : {}) });
   if (!on) return earned.map((e) => report(e, "off"));
   const out: VisualStateImage[] = [];
   const go: { e: EarnedImage; bytes: Promise<Uint8Array | undefined> }[] = [];
@@ -154,7 +178,7 @@ export async function makeStateImages(run: Run, spec: GameSpec, resolved: Resolv
     }
     const why = takeFor(run, e, host);
     if (why) out.push(report(e, why));
-    else go.push({ e, bytes: editImage(run, spec, e, host.files.get(e.slot)!) });
+    else go.push({ e, bytes: editImage(run, spec, e, host.files.get(e.slot)!, () => host.settleImage?.()) });
   }
   const made = await Promise.all(go.map(async (g) => ({ e: g.e, bytes: await g.bytes })));
   // One atlas per base asset: the base frame, then each new pose to its right.
@@ -162,6 +186,13 @@ export async function makeStateImages(run: Run, spec: GameSpec, resolved: Resolv
   for (const m of made) {
     if (!m.bytes) {
       out.push(report(m.e, "failed"));
+      continue;
+    }
+    // Checked before use (imageCheck.ts): a picture that fails keeps the stand-in and says why.
+    const verdict = await checkStateImage(m.bytes, host.files.get(m.e.slot)!).catch((err: unknown) => ({ rejected: `could not be read: ${String((err as Error).message).slice(0, 120)}` }));
+    if (verdict.rejected) {
+      run.log(`[state image ${m.e.slot} ${m.e.frame}] rejected: ${verdict.rejected}`);
+      out.push(report(m.e, "rejected", undefined, verdict.rejected));
       continue;
     }
     bySlot.set(m.e.slot, [...(bySlot.get(m.e.slot) ?? []), { e: m.e, bytes: m.bytes }]);
