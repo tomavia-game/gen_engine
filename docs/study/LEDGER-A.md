@@ -215,3 +215,10 @@ Branch tips when read: `-openworld` `40fe8ad2`, `-regional` `581a9183`, `-diffic
 ## Change at 21:00 UTC (lead): K's branches taken out again
 
 K took two of its branches out before handing in its Milestone 2 tip, because the replay gate over stored games found three of them stuck. Not fixed in Milestone 2, now "taken out again, after round C": #147, #149, #150, #151, #152 (its guide part), #156, and the collect, hand-over and escort stage rules (stages that pass the tick they begin: still 11 of 21 stored games; see #39, #83, #128). Counts above are before this change: K's (b) falls by 6 and its (c) rises by 6.
+
+
+## Corrections at 22:15 UTC
+
+- **#94 reopened.** It was closed in group (a), but what is on main only tells the creator that a game is short; the game is not made longer or sent back. Round B Straw Sentinel is still about 3 to 4 minutes for "quick". Now (c), owner L. Closed: 28.
+- **#69 and #138 move from (b) to (c):** stream L says its Milestone 2 tip does not fix them.
+- **Stream L's Milestone 2 tip (`256ff435` on `-regional`)** has fixes for #36, #64, #97, #105, #106 (in part), #127, #133, #135, #136, #137, #145 and #155: all stay open, (b), until seen gone in round C or a replay.
