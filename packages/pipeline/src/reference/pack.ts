@@ -11,7 +11,14 @@
  * index the card's in a card); a mix entry whose enemy did not fit the cap is dropped, and a
  * boss that did not is -1. A sprite's manifest id becomes `ref:<gameId>:<n>` so sprites from
  * two games never share an id.
+ *
+ * Set-ups only from games that passed the human check (design review 1, ruling 20): the
+ * combinations (enemies, bosses with their balance multipliers and bot fight, regions, the
+ * open-world set-up) come only from cards whose `outcome.human.verdict` is
+ * REFERENCE_SETUPS_VERDICT ("ok"). A card without a human report, or with another verdict,
+ * still lends art, world slots and sprites.
  */
+import { REFERENCE_SETUPS_VERDICT } from "@gen/spec";
 import type { PackArt, PackSprite, ReferenceBoss, ReferenceCard, ReferenceEnemy, ReferenceOpen, ReferencePack, ReferenceRegion, ReferenceWorldArt } from "@gen/spec";
 import { closest, REFERENCE_TUNING, type ReferenceQuery } from "./similarity";
 
@@ -19,6 +26,11 @@ export { queryOf } from "./query";
 
 /** Stable identity of an entry for de-duplication (key order is the card's, which is fixed). */
 const sig = (x: unknown) => JSON.stringify(x);
+
+/** Whether a card may lend its combinations and balance: its game passed the human check at its difficulty. */
+export function provenForSetups(card: ReferenceCard): boolean {
+  return card.outcome?.human?.verdict === REFERENCE_SETUPS_VERDICT;
+}
 
 export function buildPack(query: ReferenceQuery, cards: ReferenceCard[]): ReferencePack | null {
   const hits = closest(query, cards);
@@ -50,6 +62,7 @@ export function buildPack(query: ReferenceQuery, cards: ReferenceCard[]): Refere
       seen.sprites.add(s.url);
       sprites.push({ ...s, asset: { ...s.asset, id: from ? `ref:${from}:${n}` : `ref:${n}` }, from, score });
     });
+    if (!provenForSetups(card)) continue;
     // Card index -> pack index, for the regions below.
     const enemyAt = card.made.enemies.map((e) => {
       const k = sig(e);
@@ -80,7 +93,7 @@ export function buildPack(query: ReferenceQuery, cards: ReferenceCard[]): Refere
       regions.push({ ...mapped, from });
     }
   }
-  const openCard = hits.find((h) => h.card.made.open)?.card;
+  const openCard = hits.find((h) => h.card.made.open && provenForSetups(h.card))?.card;
   const open: (ReferenceOpen & { from: string }) | undefined = openCard?.made.open ? { ...openCard.made.open, from: openCard.gameId } : undefined;
   return {
     sources: hits.map(({ card, score }) => ({ gameId: card.gameId, score, kind: card.what.kind, genre: card.what.axes.genre ?? "" })),
