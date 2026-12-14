@@ -16,6 +16,7 @@ import { checkWaves, fixWaveText } from "./waves";
 import { checkQuests } from "./quests";
 import { checkChoices } from "./choices";
 import { checkSpentAdvances } from "./spent";
+import { checkStoryDoors } from "./storydoors";
 import { checkRules } from "./rules";
 import { checkPlainTextRules, checkTextRules } from "./text";
 import { checkPromises } from "./promises";
@@ -52,6 +53,7 @@ export const CHECK_PASSES: Pass[] = [
   { name: "quests", run: checkQuests },
   { name: "choices", run: checkChoices },
   { name: "spent", run: checkSpentAdvances },
+  { name: "story_doors", run: checkStoryDoors },
   { name: "waves", run: checkWaves },
   { name: "rules", run: checkRules },
   { name: "open", run: checkOpen },

@@ -71,6 +71,7 @@ export const CODES = {
   "quest.survive_time": { severity: "warn", desc: "A survive objective with a time that is not sensible." },
   "quest.survive_waves": { severity: "warn", desc: "Survive stages ask for more waves than the game's regions run." },
   "quest.defend_unthreatened": { severity: "error", desc: "A defend stage whose target nothing can attack, so it cannot be lost." },
+  "object.story_door_ungated": { severity: "warn", desc: "A door a rule, stage or conversation opens has no gate, so the player opens it by hand before the story does." },
   "quest.action_spent": { severity: "warn", desc: "A conversation's advance_quest on a quest whose talk stage names that person: talking passes the stage, so the engine ignores the action." },
   "quest.stage_unreachable": { severity: "error", desc: "A quest stage can never be completed." },
 
