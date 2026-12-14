@@ -8,7 +8,7 @@
  * as it is. This is how a published game whose numbers turned out wrong is fixed in
  * place. It is an operator action run by scripts/republish.ts: no edit token is involved.
  */
-import type { GameBundle } from "@gen/spec";
+import type { GameBundle, ReferenceCard } from "@gen/spec";
 import type { ServerDeps } from "./deps";
 import { versionKeys } from "./keys";
 import { PublishError, publishVersion } from "./publish";
@@ -32,6 +32,23 @@ function comparable(bundle: GameBundle): string {
   const human = bundle.human ? { ...(bundle.human as unknown as Record<string, unknown>) } : undefined;
   if (human) delete human.ms;
   return JSON.stringify({ ...bundle, ...(human ? { human } : {}) });
+}
+
+/**
+ * The card of the republished version: what the game is made of and how it was proven are read
+ * again from the new bundle (balance, the human verdict, the fights); what the game is (the axes and
+ * keywords of the creator's request, the embedding) is kept from the stored card, because a stored
+ * bundle does not hold the request. No card when the pipeline cannot build one or it fails.
+ */
+async function rebuiltCard(deps: Pick<ServerDeps, "storage" | "pipeline">, id: string, bundle: GameBundle, env: Record<string, string | undefined>): Promise<{ reference?: ReferenceCard }> {
+  try {
+    if (!deps.pipeline.buildReference) return {};
+    const [fresh, stored] = await Promise.all([deps.pipeline.buildReference(bundle, env), deps.storage.getReference(id)]);
+    return { reference: stored ? { ...fresh, what: stored.what } : fresh };
+  } catch (err) {
+    console.error(`[gen/server] game ${id}: could not rebuild its reference card`, err);
+    return {};
+  }
 }
 
 /** How many published games `"all"` checks at most in one run. */
@@ -86,7 +103,7 @@ export async function republishGames(deps: Pick<ServerDeps, "storage" | "pipelin
         continue;
       }
       // expectedVersion: a revision or a controls save made meanwhile wins, and this republish is skipped.
-      const pub = await publishVersion(deps, { gameId: id, bundle: res.bundle, reason: "rebalanced", expectedVersion: game.version });
+      const pub = await publishVersion(deps, { gameId: id, bundle: res.bundle, reason: "rebalanced", expectedVersion: game.version, ...(await rebuiltCard(deps, id, res.bundle, opts.env ?? {})) });
       out.push({ ...row, outcome: "republished", note: pub.draft ? "its private draft was replaced (the game is not published)" : `version ${pub.version}` });
     } catch (err) {
       const stale = err instanceof PublishError && err.code === "stale";

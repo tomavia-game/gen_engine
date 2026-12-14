@@ -162,15 +162,23 @@ export async function publishVersion(deps: { storage: Storage }, input: PublishI
   }
   if (!claimed) throw new PublishError("contended", `Could not publish game ${gameId}: other versions kept being published at the same time.`);
 
-  // Only the claimant of version n reaches this point for n.
+  // Only the claimant of version n reaches this point for n. From here the game is published and playable
+  // (the record points at the stored draft copy), so nothing below may fail the caller: a job that failed
+  // after its game went public would leave a game nobody was told about. A step that fails is logged and
+  // the record stays on the draft copy, which is the same bundle.
   const keys = versionKeys(gameId, claimed.version);
-  await storage.putFile(keys.bundle, bundleBytes, JSON_OPTS);
-  await storage.putFile(keys.assets, assetsBytes, JSON_OPTS);
-  // Move the record to the versioned URLs. Another writer may have touched the record since the claim (a
-  // revision count, a newer version): the URLs are set on the newest record, and only while it is still this version.
-  const urls = { specUrl: storage.publicUrl(keys.bundle), assetsUrl: storage.publicUrl(keys.assets) };
-  const settled: StoredGame = { ...claimed, ...urls };
-  const current = (await updateGame(deps, gameId, (g) => (g.version === claimed!.version ? { ...g, ...urls } : null))) ?? settled;
+  let current: StoredGame = claimed;
+  try {
+    await storage.putFile(keys.bundle, bundleBytes, JSON_OPTS);
+    await storage.putFile(keys.assets, assetsBytes, JSON_OPTS);
+    // Move the record to the versioned URLs. Another writer may have touched the record since the claim (a
+    // revision count, a newer version): the URLs are set on the newest record, and only while it is still this version.
+    const urls = { specUrl: storage.publicUrl(keys.bundle), assetsUrl: storage.publicUrl(keys.assets) };
+    current = (await updateGame(deps, gameId, (g) => (g.version === claimed!.version ? { ...g, ...urls } : null))) ?? { ...claimed, ...urls };
+  } catch (err) {
+    console.error(`[gen/server] game ${gameId} v${claimed.version}: published, but its versioned copy could not be settled`, err);
+  }
+  const settled: StoredGame = current.version === claimed.version ? current : claimed;
 
   const reference = await storeReference(storage, input, settled);
   return { game: current, version: settled.version, ...(reference ? { reference } : {}) };
