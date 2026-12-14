@@ -41,7 +41,7 @@
  * its stand-in, and the report says `rejected` and why. The image was paid for and is not asked for again.
  */
 import type { Asset, AssetKind, AssetManifest, AnimName, Frame, GameSpec, ResolvedAssets, VisualCoverage, VisualStateImage } from "@gen/spec";
-import { STYLE_BIBLE } from "../assets/resolve";
+import { IMAGE_CALLS, STYLE_BIBLE } from "../assets/resolve";
 import type { Run } from "../stages/context";
 import { timed } from "../stages/context";
 import { slug } from "../util/text";
@@ -110,7 +110,7 @@ export function statePrompt(e: EarnedImage, view: GameSpec["meta"]["view"]): str
 /** The job's side of making state images: the allowance and the deadline (AssetJob), and the base sprite files. */
 export interface StateImageHost {
   takeImage(): boolean;
-  /** An image taken with `takeImage` has settled (AssetJob.settleImage: its cost hold is released). */
+  /** An image taken with `takeImage` has settled (AssetJob.settleImage("edit"): its cost hold is released). */
   settleImage?(): void;
   files: ReadonlyMap<string, Uint8Array>;
 }
@@ -148,7 +148,7 @@ export async function editImage(run: Run, spec: GameSpec, e: EarnedImage, file: 
     const mediaType = imageType(file);
     if (!mediaType) throw new Error("the sprite file is not a PNG, WebP or JPEG image");
     const img = await timed(run, "state_images", () => run.models.image({
-      label: `state:${e.slot}#${e.frame}`, prompt: statePrompt(e, spec.meta.view), size: "1024x1024", quality: "medium", transparent: true, format: "png",
+      label: `state:${e.slot}#${e.frame}`, prompt: statePrompt(e, spec.meta.view), size: IMAGE_CALLS.edit.size, quality: IMAGE_CALLS.edit.quality, transparent: true, format: "png",
       timeoutMs: run.deadline.callTimeout(90_000, 20_000), images: [{ mediaType, base64: Buffer.from(file).toString("base64") }],
     }));
     return img.bytes;

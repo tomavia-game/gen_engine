@@ -1,6 +1,6 @@
 import type { JobCost } from "@gen/spec";
-import { EDIT_IMAGE_IN_RATE_ESTIMATE, EDIT_IMAGE_IN_TOKENS_ESTIMATE, IMAGE_PRICES, TEXT_PRICES, TIER_FALLBACK_PRICE, type TextPrice } from "./prices";
-import type { Role, Usage } from "./types";
+import { EDIT_IMAGE_IN_RATE_ESTIMATE, EDIT_IMAGE_IN_TOKENS_ESTIMATE, IMAGE_OUT_TOKENS_1024, IMAGE_PRICES, IMAGE_PROMPT_TOKENS_ESTIMATE, TEXT_PRICES, TIER_FALLBACK_PRICE, type TextPrice } from "./prices";
+import type { ImageRequest, Role, Usage } from "./types";
 
 export interface CallRecord {
   label: string;
@@ -36,6 +36,35 @@ export function imageCost(model: string, u: Usage): number {
   if (!u.tokensIn && !u.imageTokensOut) return p.perImageFallback * u.images;
   const imageIn = isEdit(u) && !u.imageTokensIn ? EDIT_IMAGE_IN_TOKENS_ESTIMATE : (u.imageTokensIn ?? 0);
   return (u.tokensIn * p.textIn + imageIn * (p.imageIn ?? p.textIn * EDIT_IMAGE_IN_RATE_ESTIMATE) + (u.imageTokensOut ?? u.tokensOut) * p.imageOut) / 1e6;
+}
+
+/** What an image call asks for, as far as its price goes. */
+export interface ImageCallKind {
+  size: ImageRequest["size"];
+  quality: ImageRequest["quality"];
+  /** An edit: one input picture is sent with the prompt. */
+  edit?: boolean;
+}
+
+/** Image output tokens of one picture of this size and quality (prices.ts `IMAGE_OUT_TOKENS_1024`, scaled by area). */
+export function imageOutTokens(k: Pick<ImageCallKind, "size" | "quality">): number {
+  const [w, h] = k.size.split("x").map(Number) as [number, number];
+  return Math.ceil((IMAGE_OUT_TOKENS_1024[k.quality] * w * h) / (1024 * 1024));
+}
+
+/**
+ * The most one attempt of an image call of this kind can cost, priced by `imageCost` at the dearest known image
+ * model (an unknown one is priced as the main model, never dearer): a generous prompt, the edit's input picture
+ * at the estimate `imageCost` itself uses when none is reported, and the picture's output tokens. Never below
+ * `perImageFallback`, what a timed-out attempt is booked at (router.ts `paidOnFailure`). This is what the asset
+ * stage holds on the meter for an image in flight (resolve.ts `takeImage`).
+ */
+export function imageHoldUsd(k: ImageCallKind): number {
+  const usage: Usage = {
+    tokensIn: IMAGE_PROMPT_TOKENS_ESTIMATE, tokensOut: 0, cachedIn: 0, cacheWrite: 0, images: 1,
+    imageTokensOut: imageOutTokens(k), ...(k.edit ? { imageTokensIn: EDIT_IMAGE_IN_TOKENS_ESTIMATE } : {}),
+  };
+  return Math.max(...Object.entries(IMAGE_PRICES).map(([model, p]) => Math.max(imageCost(model, usage), p.perImageFallback)));
 }
 
 /** How an edit's input image was priced by estimate (prices.ts), for the job's cost notes; undefined when measured or not an edit. */
