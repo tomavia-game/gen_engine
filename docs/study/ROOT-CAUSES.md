@@ -180,6 +180,14 @@ Group entries under the area headings below, in issue order. An issue that stays
 - **Check:** `packages/pipeline/src/compile/clues.test.ts` on the shipped hotel-heron spec: verify warns for both clues; after the repair Holt and Finch each have a start gated on holding their clue and not yet caught, which sets the flag, with no new static error; the sentence is dropped when the person has no conversation. Mutation case in `packages/verify/src/mutations.test.ts`.
 - **Round C:**
 
+### #106: "Rescue" is a conversation; the rescued stay in the dungeon
+- **Seen in:** drowned-archive, round A; severity minor; area pipeline
+- **Symptom:** the three rescue stages are talks; afterwards each scribe stays where they were, Ivo says "I was fine on my own", and the win says "Pell, Ivo and Wren are safe".
+- **Root cause:** the regional objective set has no escort or free objective (`escort` is open-world only in `packages/spec/src/vocab.ts`) and nothing in the sim moves a person after their stage; the model writes "Free Pell" as a `talk` stage and compile accepts the wording.
+- **Fix:** text only for now: compile repair `packages/pipeline/src/compile/rescue.ts` (`honestRescues`, regional games): a talk stage whose text says rescue, free or save, for a person outside the start region, reads "Find <name> in <place>", and a sentence of the win text or of that person's lines that says they went home or got back is dropped. Not done, written up for a later change: an optional NPC field in `packages/spec/src/spec.ts`, `after?: { quest: string; stage: number; region: string; at: string }` ("once stage `stage` of `quest` has passed, this person stands at landmark `at` of `region`"), placed by worldgen in both regions and shown by the sim in the right one from the quest state when an area is built or entered (deterministic, no teleport in view), the guide sending the player to where they now stand, and compile filling it for rescue talk stages.
+- **Check:** `packages/pipeline/src/compile/rescue.test.ts` on the shipped drowned-archive spec: "Free Pell in the Upper Stacks" becomes "Find Pell in Upper Stacks"; a win sentence and a line claiming a return are dropped; games without a rescue are unchanged.
+- **Round C:**
+
 ## verify
 
 ### #99: [L] The top-view bot dies five times on spikes with a free lane beside it
