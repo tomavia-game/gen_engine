@@ -41,8 +41,8 @@ function candidates(): { name: string; spec: GameSpec }[] {
   const out: { name: string; spec: GameSpec }[] = [];
   const add = (name: string, spec: GameSpec) => {
     if (spec.open) return;
-    const c = structuredClone(spec) as GameSpec & { meta: { difficulty?: unknown } };
-    delete c.meta.difficulty;
+    // Compared without the difficulty: the same game made at another difficulty is one game here.
+    const c = { ...structuredClone(spec), meta: { ...spec.meta, difficulty: undefined } };
     const h = createHash("sha1").update(JSON.stringify(c)).digest("hex");
     if (seen.has(h)) return;
     seen.add(h);
