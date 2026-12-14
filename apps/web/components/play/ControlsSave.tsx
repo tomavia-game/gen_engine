@@ -14,27 +14,26 @@ import { saveControlsLine } from "../../lib/controls";
 import { Glyph } from "../Glyph";
 import styles from "./play.module.css";
 
-/** How long the pause menu shows the saved line before the page loads the new version. */
-const RELOAD_AFTER_MS = 1500;
-
 /**
- * The player's `onSaveControls` for the creator (undefined for everyone else): saves, tells
- * the page in a toast, then reloads the game so it plays the version just made.
+ * The player's `onSaveControls` for the creator (undefined for everyone else): saves and
+ * tells the page in a toast. The game on screen is not reloaded: it already plays with
+ * these controls (they are the creator's own in this browser), and loading the new version
+ * would restart the game in the middle of play. The next visit loads the new version.
+ * `reload` is kept for the caller that wants it (a failed save never calls it).
  */
 export function useSaveControls(
   gameId: string,
   editToken: string | undefined,
-  reload: () => Promise<void>,
+  _reload: () => Promise<void>,
   flash: (line: string) => void,
 ): ((controls: ControlsSpec) => Promise<{ ok: boolean; message: string }>) | undefined {
   const save = useCallback(
     async (controls: ControlsSpec) => {
       const res = await saveControlsLine(api, gameId, editToken!, controls);
       flash(res.message);
-      if (res.ok) window.setTimeout(() => void reload().catch(() => flash("Saved. Reload the page to play with them.")), RELOAD_AFTER_MS);
       return res;
     },
-    [gameId, editToken, reload, flash],
+    [gameId, editToken, flash],
   );
   return editToken ? save : undefined;
 }
