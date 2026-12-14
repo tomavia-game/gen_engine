@@ -35,7 +35,7 @@ async function fingerprint(spec: GameSpec, env: Record<string, string>) {
 
 /** Recorded before elements reached the pipeline. */
 const BEFORE: Record<string, { requests: string; spec: string }> = {
-  side_emberwake: { requests: "e1746f3a41d568f5", spec: "cf662c1613f3c8ed" },
+  side_emberwake: { requests: "23dfcaf60ea39312", spec: "cf662c1613f3c8ed" },
   top_lanternfox: { requests: "103500adcac190f9", spec: "f3a4d1a7557667b7" },
 };
 

@@ -968,8 +968,26 @@ export class Bot {
         }
         return null;
       }
-      case "hold":
+      case "hold": {
+        // Waves count only once their enemies are down, and the next wave starts on its timer
+        // either way: with nothing hostile near, go after the nearest one (the open wave's first).
+        if (task.why === "survive the waves" && st.areaId === task.area) {
+          const me = this.me();
+          const ids = st.wave?.ids ?? [];
+          let best: EntityView | undefined;
+          let bd = Infinity;
+          let near = Infinity;
+          for (const e of st.entities) {
+            if (e.kind !== "enemy" || e.hp <= 0 || !(e.flags & Flag.Hostile)) continue;
+            const d = Math.hypot(e.x - me.x, e.y - me.y);
+            near = Math.min(near, d);
+            const rank = d - (ids.includes(e.id) ? 1000 : 0);
+            if (rank < bd) { bd = rank; best = e; }
+          }
+          if (best && near > HOLD_REACH) return { area: task.area, x: best.x, y: best.y, r: 0.8, interact: false, exit: false };
+        }
         return { area: task.area, x: task.x, y: task.y, r: 0.5, interact: false, exit: false };
+      }
       case "push":
         return { area: task.area, x: task.block.x, y: task.block.y, r: 1.2, interact: false, exit: false };
     }
@@ -997,6 +1015,9 @@ export class Bot {
 
 // Late import to keep the module graph acyclic for type-only users.
 import { pushStep } from "./push";
+
+/** Cells within which a wave enemy is close enough to fight from where the bot holds. */
+const HOLD_REACH = 6;
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
 

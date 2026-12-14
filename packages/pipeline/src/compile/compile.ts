@@ -20,7 +20,7 @@ import {
 import { PALETTE_IDS } from "@gen/design";
 import { playerHitDamage } from "@gen/verify/fairness";
 import { BOSS_HP, DIFFICULTY_SETTING, ENEMY_HP, difficultyHpMul, t5 } from "@gen/spec";
-import { decidedCamera, decidedDifficulty, decidedMinutes, type Axes } from "../authoring/axes";
+import { decidedCamera, decidedDifficulty, specMinutes, type Axes } from "../authoring/axes";
 import type { BriefOut, EncountersOut, NarrativeOut, SkeletonOut, TablesOut } from "../authoring/schemas";
 import { CHECK_KINDS } from "../authoring/schemas";
 import type { OpenSections } from "../authoring/open";
@@ -40,6 +40,7 @@ import { newTables, normActions, normConds, normGate, normObjective, normTrigger
 import { pruneDangling } from "./prune";
 import { dropSpentAdvances } from "./spent";
 import { fillEmptyChests } from "./chests";
+import { SOLITARY_CHECK } from "../stages/solitary";
 import { gateStoryDoors } from "./storydoors";
 import { decideChoices } from "./deciding";
 import { elementUse } from "./elements";
@@ -1001,6 +1002,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     checklist.push({ ...item, id });
   }
 
+  // The prompt says the player is alone (#102): a manual line the review reads.
+  if (a.axes.solitary && checklist.length < 16) checklist.push({ id: uniqueSlug("c_solitary", usedCheck), text: SOLITARY_CHECK, check: "manual", ref: "", n: 0 });
   // Engagement floor for games with fighting: enemies to face, and a boss where the genre's climax is one.
   if (combatOn) {
     const has = (check: string) => checklist.some((c) => c.check === check);
@@ -1030,7 +1033,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
       render: oc ? "3d" : "2d",
       tone: clip(brief.tone || a.axes.tone, 80),
       // The design sheet's answers decide length, difficulty and camera in code (authoring/axes.ts).
-      minutes: decidedMinutes(a.axes, clamp(num(brief.minutes, 0) || (a.axes.implies?.minutes?.[1] ?? 12), 2, 60), !!oc),
+      minutes: specMinutes(a.axes, brief.minutes, !!oc),
       difficulty: decidedDifficulty(a.axes, brief.difficulty),
       ...decidedCamera(a.axes, !!oc),
     },
