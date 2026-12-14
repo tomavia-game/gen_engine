@@ -188,6 +188,14 @@ Group entries under the area headings below, in issue order. An issue that stays
 - **Check:** `packages/pipeline/src/compile/rescue.test.ts` on the shipped drowned-archive spec: "Free Pell in the Upper Stacks" becomes "Find Pell in Upper Stacks"; a win sentence and a line claiming a return are dropped; games without a rescue are unchanged.
 - **Round C:**
 
+### #105: The flooded archive has no water
+- **Seen in:** drowned-archive, round A; severity minor; area pipeline (worldgen, verify)
+- **Symptom:** the text says the water keeps rising and Ivo hands over a Cork Vest "so you can swim there"; the Drowned Stacks and the Ink Vault have no water at all.
+- **Root cause:** in top view the generator lays water only for a `swim` ability gate on a connection (`packages/worldgen/src/top/overworld.ts`, `crossing`; `top_dungeon` lays none at all), and a `teach swim` beat or an item that grants swim makes none; with the swim gate gone (removed by `open` on the ladder, or never written), the world has nothing to swim in, and nothing checked that a granted ability is ever needed.
+- **Fix:** static warning `ability.unneeded` (`packages/verify/src/unneeded.ts`): a top-view game that grants `swim` (by item or at the start) or promises `dash` by an item, with no gate that asks for it. The generator change is not made: water in `top_dungeon` would be a new room feature (a channel across a chamber for a `teach swim` beat when the spec grants and gates swim), which changes the built world of every stored top-dungeon game that has such a beat and the golden hashes, so it needs its own change with a flag for new games only.
+- **Check:** `packages/verify/src/unneeded.test.ts` (the shipped drowned-archive spec warns for the Cork Vest; no fixture warns) and a mutation case in `packages/verify/src/mutations.test.ts`.
+- **Round C:**
+
 ## verify
 
 ### #99: [L] The top-view bot dies five times on spikes with a free lane beside it

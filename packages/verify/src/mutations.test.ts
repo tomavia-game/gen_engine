@@ -555,6 +555,14 @@ const cases: Case[] = [
     want: [{ code: "item.show_unbuilt", severity: "warn", path: "items[0].desc" }],
   },
   {
+    // #105: a top-view game hands out swim with no gate that asks for it: no water is laid.
+    name: "swim granted with no gate that needs it", fixture: L,
+    mutate: (s) => {
+      s.items.push({ ...s.items[0]!, id: "cork_vest", name: "Cork Vest", kind: "ability", ref: "swim" });
+    },
+    want: [{ code: "ability.unneeded", severity: "warn" }],
+  },
+  {
     name: "main stage behind a gate nothing opens", fixture: E,
     mutate: (s) => {
       // A quest item: the generator never scatters those, so the spec's count is exact.
