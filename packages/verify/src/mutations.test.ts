@@ -560,6 +560,14 @@ const cases: Case[] = [
     want: [{ code: "object.story_door_ungated", severity: "warn" }],
   },
   {
+    // #127: a game without fighting still places enemies, and every regional enemy hurts.
+    name: "no fighting promised, an enemy still placed", fixture: L,
+    mutate: (s) => {
+      s.brief.checklist.push({ id: "c_peace", text: "No fighting.", check: "uses_weapon_kind", ref: "none", n: 0 });
+    },
+    want: [{ code: "peace.enemy_hurts", severity: "error", path: /^regions\[\d+\]\.enemies\[\d+\]$/ }],
+  },
+  {
     name: "main stage behind a gate nothing opens", fixture: E,
     mutate: (s) => {
       // A quest item: the generator never scatters those, so the spec's count is exact.

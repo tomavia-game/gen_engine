@@ -272,6 +272,7 @@ export const CODES = {
 
   /* checklist and pipeline */
   "checklist.fail": { severity: "error", desc: "A brief checklist requirement is not met." },
+  "peace.enemy_hurts": { severity: "error", desc: "A regional game that promises no fighting places an enemy, and every regional enemy can hurt the unarmed player." },
   "verify.solver_disagrees": { severity: "info", desc: "A playtest won a game the progression solver calls unwinnable (win.unreachable)." },
   "verify.playtests_skipped": { severity: "info", desc: "No playtest stage ran; the report reflects static checks only." },
   "verify.stage_failed": { severity: "error", desc: "A verification stage threw." },

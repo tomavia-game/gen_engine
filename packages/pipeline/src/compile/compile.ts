@@ -41,6 +41,7 @@ import { fitSurviveStages } from "./waves";
 import { newTables, normActions, normConds, normGate, normObjective, normTrigger, resolveRef, type Ctx } from "./logic";
 import { lightPylons, pruneDangling } from "./prune";
 import { dropSpentAdvances } from "./spent";
+import { calmPeace } from "../stages/calm";
 import { fillEmptyChests } from "./chests";
 import { SOLITARY_CHECK } from "../stages/solitary";
 import { gateStoryDoors } from "./storydoors";
@@ -1091,6 +1092,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   pruneDangling(spec as unknown as GameSpec, fix);
   // A conversation's advance_quest on the stage that talking to that person already passes (#35).
   dropSpentAdvances(spec as unknown as GameSpec, fix);
+  // A regional game that promises no fighting places no enemy: every one of them hurts (#127).
+  calmPeace(spec as unknown as GameSpec, fix);
   // A chest with no item gives nothing; fill it from the unsourced item it names (#98).
   fillEmptyChests(spec as unknown as GameSpec, fix);
   // Regional games: a door the story opens is shut until it does (#66).
