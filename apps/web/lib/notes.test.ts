@@ -22,10 +22,20 @@ describe("jobNotes", () => {
     expect(jobNotes(job({ changes: [], reuse: { lines: [" ", ""], games: 0, art: 0, sprites: 0, combinations: 0 } }))).toEqual([]);
   });
 
+  it("a job whose library could not be read says so under its own heading, never as something it was built on (review of Milestone 2, G2)", () => {
+    const line = "The library of published games could not be read, so nothing from earlier games was used.";
+    const groups = jobNotes(job({ reuse: { lines: [line], games: 0, art: 0, sprites: 0, combinations: 0, library: "unreadable" } }));
+    expect(groups.map((g) => g.id)).toEqual(["library"]);
+    expect(groups[0]).toMatchObject({ heading: "Earlier games were not checked", lines: [line] });
+    expect(groups[0]!.lead).toBeUndefined();
+    expect(JSON.stringify(groups)).not.toMatch(/Built on games like it|played well/);
+  });
+
   it("gives every group, in the fixed order, for a job with every field", () => {
     const groups = jobNotes(job(everything));
     expect(groups.map((g) => g.id)).toEqual(["changes", "revision", "reuse", "playtest", "visuals", "model"]);
-    expect(groups.map((g) => g.id)).toEqual(NOTE_SOURCES.map((s) => s.id));
+    // "library" stands in for "reuse" on a job whose library could not be read: never both.
+    expect(groups.map((g) => g.id)).toEqual(NOTE_SOURCES.map((s) => s.id).filter((id) => id !== "library"));
     expect(groups[0]).toMatchObject({ heading: "What we changed to make it playable", tone: "changed", lines: everything.changes });
     expect(groups[2]).toMatchObject({ heading: "Built on games like it", tone: "info" });
     expect(groups[3]!.lines).toEqual([everything.playtest.line]);

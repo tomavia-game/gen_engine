@@ -10,7 +10,9 @@
  *   --limit N         at most N jobs this run
  *   --concurrency N   parallel image requests (default 6)
  *   --dry-run         list what would run and the estimated cost; no requests
- *   --redo a,b        reject the current result of these job ids and regenerate them
+ *   --redo a,b        reject the current result of these job ids and regenerate them (a locked file keeps its
+ *                     bytes: the new picture is written as <id>_r1.webp and the manifest entry follows)
+ *   --lock            add every art file that is not locked yet to library/files.lock (run before handing art in)
  *   --reprocess a,b   re-slice and re-encode these jobs from cached downloads (no cost)
  *   --note "text"     extra prompt text for this run (use with --redo)
  *   --cap N           spend cap in dollars (default 110), measured from the ledger
@@ -18,6 +20,7 @@
  *   --manifest        rebuild library/manifest.json and exit
  *   --work DIR        scratch directory for raw downloads (default .cache/assets-work)
  */
+import { appendLock } from "../src/lock";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -82,6 +85,11 @@ async function main() {
     const { manifest, issues } = writeManifest(paths);
     log(`manifest: ${manifest.assets.length} assets, ${issues.length} issues`);
     for (const i of issues.slice(0, 20)) log(`  ${i.id}: ${i.problem}`);
+    return;
+  }
+  if (flag("lock")) {
+    const fresh = appendLock(paths.library);
+    log(`lock: ${fresh.length} files added${fresh.length ? ` (${fresh.slice(0, 6).join(", ")}${fresh.length > 6 ? ", ..." : ""})` : ""}`);
     return;
   }
   if (flag("contact")) return writeContacts(jobs);

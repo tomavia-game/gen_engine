@@ -17,7 +17,7 @@ import { wrongKind, type KindContext } from "../visuals/kind";
 import { figureOf, fitsFigure } from "./figure";
 
 /** Heads that name only a person (the figure check already holds species and sex). */
-const GENERIC = new Set([
+export const GENERIC = new Set([
   "person", "human", "man", "woman", "men", "women", "girl", "boy", "kid", "child", "teen", "teenager", "lady", "guy", "lad", "lass",
   "youth", "adult", "figure", "character", "hero", "heroine", "protagonist", "someone", "people", "gentleman", "fellow",
 ]);

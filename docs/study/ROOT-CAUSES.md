@@ -673,6 +673,17 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Rule:** a mission's places are in districts open when it is offered.
 - **Round C:** (n/a: code review)
 
+### #146: The rain-soaked orbital station is drawn as a dry red-brick old town under a blue sky
+- **Seen in:** ringside-couriers (Rain Courier), round A real-player pass; severity major; area pipeline (the rain and the night are the runtime's, stream B)
+- **Symptom:** "a neon ring station" had red-brick terraces, cobbles, gas lamps and wooden quays; the library's station street kit was not used.
+- **Root cause:** street art was picked by the district's biome alone (`city`, `harbor`, `downtown`), and the setting reader tied: the word "neon" named science fiction, the districts' biomes voted for a modern city as strongly, and a tie returned no setting, so nothing told the picker the streets were decks.
+- **Fix:** `onStation` in `packages/pipeline/src/assets/setting.ts` reads a station, ship or base in space from the game's title, tagline and synopsis; street parts of the city, harbor, downtown and suburbs districts then take the `space_station` kit first (`openNeeds` in `open.ts`) and their street props and backdrops draw from that set (`themeArtBiome` in `slots.ts`). `settingOf` lets the one setting the game's own words name win a tie with what only biomes suggest, so its people and places are the science-fiction ones.
+- **Check:** `packages/pipeline/src/assets/study-a-station.test.ts`. Describe "#146 through the old entry point" imports only `resolveAssetsOffline` and reads the study bundle: road, sidewalk, facade and roof of the three street districts come from the station kit and the street light is not a gas lamp. Describe "#146: the rule speaks only for games set aboard a station": no fixture and no other study game gets station decks. Seen in the player: `docs/feedback/streams/i-art/frames/rain_courier_station_after.webp` (hull facades with portholes, a metal deck, a station pod and console).
+- **Rule:** the game's own words about where it is set outrank what its biome names suggest.
+- **Not covered:** rain density and the day clock overriding `lighting: "night"` are stream B's half of this issue.
+- **Round B:**
+- **Round C:**
+
 ## verify
 
 ### #99: [L] The top-view bot dies five times on spikes with a free lane beside it
@@ -1039,6 +1050,18 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Round B:**
 - **Round C:**
 - **Rule:** (stream I to state; from its note: every building landmark gets art three tiles or taller, and a small prop is never drawn at building height)
+
+
+
+
+### #195: An ice shelf is covered in lush green grass tufts: scenery does not follow the cold biome
+- **Seen in:** ice-shelf (Last Light Ice), round B real-player pass; severity as filed; area assets (the grass filling the first-person view is #194, stream B)
+- **Symptom:** the Frost Moss gathering block ("pale green moss tufts with frost") was drawn as `prop_tall_pale_grass`, the commonest thing on the shore; the Driftwood Pile was a grove of bare dead trees.
+- **Root cause:** missing art, not a matching rule. A plant block picks among props with roles `block` and `plant`, and the library's only ones were tall grass, a berry bush and crops, none of a cold place; a tree block in snow had the bare dead tree and the frosted tree. The snow scatter slots were right.
+- **Fix:** six gathering blocks of cold places drawn and added (`prop_frost_moss`, `prop_lichen_tuft`, `prop_arctic_willow`, `prop_snowy_berry_shrub`, `prop_driftwood_pile`, `prop_wreck_timbers`; job `fb_blocks_cold` in `packages/assets/src/taxonomy/fb_study.ts`). No picker change.
+- **Check:** `packages/pipeline/src/assets/study-a-coverage.test.ts`, describe "#195, #194": on the stored Last Light Ice spec the moss is `prop_frost_moss`, the pile `prop_driftwood_pile` and the snow berry the snowy shrub; on the library without the new sheet they are the grass and the dead tree (the failing case); two warm-country study games take none of the cold blocks.
+- **Not covered:** Wreck Scrap is an ore block and still a coal-ore cube (no scrap texture); the snow set's holly bush and the mountain set's flowers still decorate sea ice.
+- **Round C:**
 
 ## web
 

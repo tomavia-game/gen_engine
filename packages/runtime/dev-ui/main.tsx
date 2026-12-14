@@ -20,6 +20,7 @@ import { createRoot } from "react-dom/client";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { UI_THEMES, controlKind, type GameSpec } from "@gen/spec";
 import { Hud } from "../src/ui";
+import { replaceRetiredFiles } from "../src/assets/retired";
 import { createDomInput, type GameInput } from "../src/input/dom";
 import { readFrame } from "../src/input/camera";
 import type { InputKind } from "../src/contracts";
@@ -62,7 +63,7 @@ function App(): ReactElement {
     return { ...o, spec: themed };
   })()), [base]);
   const spec = setup.spec;
-  const assets = useMemo(() => mockAssets(spec, q.get("card") === "1"), [spec]);
+  const assets = useMemo(() => replaceRetiredFiles(mockAssets(spec, q.get("card") === "1")), [spec]);
   const sim = useMemo(() => new MockSim(spec, setup, openName ? openUi : undefined), [spec, setup]);
   const controls = useMemo(() => {
     const mode = q.get("controls");

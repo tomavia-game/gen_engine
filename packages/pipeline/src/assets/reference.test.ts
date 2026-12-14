@@ -71,12 +71,32 @@ describe("proven art choices", () => {
     expect(picks.get(enemyNeed.key)!.slot.asset).toBe("lib_golem");
   });
 
-  it("goes first in the shortlist without overriding a good offline pick or its hue", () => {
+  it("is offered right behind a good offline pick, which keeps the slot, its hue and the head of the shortlist", () => {
+    // The pick was matched to what this creator's game says the thing is, and the model that reviews the
+    // shortlist tends to take its first entry: a proven asset of a similar game must not lead it then.
     const picks = picksWith(enemyNeed.key, "lib_rat", "ok");
     prefer(samplePack(), [enemyNeed], picks);
     const p = picks.get(enemyNeed.key)!;
     expect(p.slot).toEqual({ asset: "lib_rat" });
-    expect(p.candidates.map((c) => c.asset.id)).toEqual(["lib_golem", "lib_rat"]);
+    expect(p.candidates.map((c) => c.asset.id)).toEqual(["lib_rat", "lib_golem"]);
+  });
+
+  it("goes behind the slot's own pick, wherever that sits in the shortlist (the matcher takes one further down to avoid a repeat)", () => {
+    const picks = new Map<string, PickLike>([[enemyNeed.key, { slot: { asset: "lib_rat" }, fit: "ok", candidates: [cand("lib_old_man"), cand("lib_rat"), cand("lib_old_woman")] }]]);
+    prefer(samplePack(), [enemyNeed], picks);
+    const p = picks.get(enemyNeed.key)!;
+    expect(p.slot).toEqual({ asset: "lib_rat" });
+    expect(p.candidates.map((c) => c.asset.id)).toEqual(["lib_old_man", "lib_rat", "lib_golem", "lib_old_woman"]);
+    // Already in the shortlist further down: moved up behind the pick, not listed twice.
+    const again = new Map<string, PickLike>([[enemyNeed.key, { slot: { asset: "lib_rat" }, fit: "ok", candidates: [cand("lib_old_man"), cand("lib_rat"), cand("lib_old_woman"), cand("lib_golem")] }]]);
+    prefer(samplePack(), [enemyNeed], again);
+    expect(again.get(enemyNeed.key)!.candidates.map((c) => c.asset.id)).toEqual(["lib_old_man", "lib_rat", "lib_golem", "lib_old_woman"]);
+  });
+
+  it("leaves the shortlist alone when the good pick is the proven asset itself", () => {
+    const picks = picksWith(enemyNeed.key, "lib_golem", "ok");
+    prefer(samplePack(), [enemyNeed], picks);
+    expect(picks.get(enemyNeed.key)!.candidates.map((c) => c.asset.id)).toEqual(["lib_golem"]);
   });
 
   it("is ignored when the look does not match", () => {
