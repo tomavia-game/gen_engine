@@ -39,6 +39,17 @@ declare global {
       event(ev: SimEvent): void;
       perf(frames: number): Record<string, number>;
       info(): Record<string, unknown>;
+      // For scripts/state-flow.mjs (the pixel proof): see the bottom of main().
+      heading?(h?: number): number;
+      hide?(on: boolean): void;
+      legacy?(on: boolean): void;
+      screen?(): { x: number; y: number; half: number; w: number; h: number };
+      grab?(box: { x: number; y: number; w: number; h: number }, n?: number, gap?: number): { w: number; h: number; data: string };
+      debug?(): Record<string, unknown> | null;
+      yaw?(): number;
+      snap?(width: number): string;
+      freeze?(on: boolean): void;
+      pair?(box: { x: number; y: number; w: number; h: number }): { w: number; h: number; with: string; without: string };
     };
   }
 }
@@ -101,7 +112,8 @@ async function main(): Promise<void> {
   }
   const yaw = r.open!.cam.yaw;
   const fwd = { x: Math.sin(yaw), y: -Math.cos(yaw) };
-  const heading = Math.atan2(fwd.y, fwd.x) + Math.PI / 2 + num("turn", 0.5);
+  let heading = Math.atan2(fwd.y, fwd.x) + Math.PI / 2 + num("turn", 0.5);
+  let hidden = false;
   const old = q.get("old") === "1";
 
   let stage: Stage = "intact";
@@ -110,7 +122,7 @@ async function main(): Promise<void> {
   let pending: SimEvent[] = [];
   const maxHp = 100;
   const fake = (): EntityView | null => {
-    if ((stage === "blast" && old) || !def) return null;
+    if ((stage === "blast" && old) || !def || hidden) return null;
     const dead = stage === "blast" || stage === "wreck";
     const hp = stage === "intact" ? 100 : stage === "dented" ? 50 : stage === "smoking" ? 20 : 0;
     const flags = (stage === "burning" ? Flag.Wrecking : dead ? Flag.Wrecked : 0) | vflags;
@@ -119,6 +131,10 @@ async function main(): Promise<void> {
       anim: dead ? "dead" : "idle", animT: 0, hp, maxHp, flags, hurtT: -1, scale: 1, telegraphs: [], variant: "", light: 0,
     };
   };
+  // `frozen`: the world (traffic, people, the clock) stops while the renderer and its effects run on,
+  // so a pixel comparison sees the vehicle and its effects only. The tick still advances.
+  let frozen = false;
+  let extra = 0;
   const state = (): SimState => {
     let s = sim.state;
     if (pflags) s = { ...s, entities: s.entities.map((e) => (e.id === s.player.entity ? { ...e, flags: e.flags | pflags } : e)) };
@@ -127,10 +143,11 @@ async function main(): Promise<void> {
       s = { ...s, open: { ...s.open, edits: { rev: ed.rev + 1000 + placed.length, cells: [...ed.cells, ...placed] } } };
     }
     const f = fake();
-    return f ? { ...s, entities: [...s.entities, f] } : s;
+    return f ? { ...s, tick: s.tick + extra, entities: [...s.entities, f] } : { ...s, tick: s.tick + extra };
   };
   const frame = () => {
-    sim.step(NO_INPUT);
+    if (frozen) extra++;
+    else sim.step(NO_INPUT);
     const ev = [...sim.drainEvents(), ...pending];
     pending = [];
     r.frame(state(), ev, 1, 1 / 60);
@@ -186,9 +203,101 @@ async function main(): Promise<void> {
     },
     info: () => {
       const sc = (r.open as unknown as { scorch?: { pool: { items: { cur: number; life: number; r: number }[] }; mesh: { visible: boolean } } } | null)?.scorch;
-      return { veh: def.id, kind: def.kind, at, heading, camera: camera ?? "default", scorch: sc ? { n: sc.pool.items.length, visible: sc.mesh.visible, a: sc.pool.items.map((i) => +i.cur.toFixed(2)) } : null };
+      const pl = sim.state.entities.find((e) => e.id === sim.state.player.entity);
+      return { veh: def.id, kind: def.kind, at, heading, camera: camera ?? "default", player: pl ? r.worldToScreen(pl.x, pl.y) : null, scorch: sc ? { n: sc.pool.items.length, visible: sc.mesh.visible, a: sc.pool.items.map((i) => +i.cur.toFixed(2)) } : null };
     },
   };
+  // The pixel proof's hooks. `grab` steps n frames, `gap` apart, copying the canvas region right after
+  // each render (the drawing buffer is not preserved) and returns their per-pixel mean as RGBA base64.
+  const veh = (r.open as unknown as { vehicles: { debug(id: number): Record<string, unknown> | null } }).vehicles;
+  let unpatch: (() => void) | null = null;
+  // A canvas region copied right after a render (the drawing buffer is not preserved past the task).
+  const copy = (box: { x: number; y: number; w: number; h: number }): Uint8ClampedArray => {
+    const cv = document.createElement("canvas");
+    cv.width = box.w;
+    cv.height = box.h;
+    const g = cv.getContext("2d", { willReadFrequently: true })!;
+    g.drawImage(canvas, box.x, box.y, box.w, box.h, 0, 0, box.w, box.h);
+    return g.getImageData(0, 0, box.w, box.h).data;
+  };
+  const b64 = (u: Uint8Array | Uint8ClampedArray): string => {
+    let bin = "";
+    for (let i = 0; i < u.length; i += 0x8000) bin += String.fromCharCode(...u.subarray(i, i + 0x8000));
+    return btoa(bin);
+  };
+  Object.assign(window.__wreck!, {
+    heading(h?: number) {
+      if (h !== undefined) heading = h;
+      return heading;
+    },
+    hide(on: boolean) {
+      hidden = on;
+    },
+    // The negative control: the burnt body drawn from the legacy single-view wreck slot, as before
+    // this round. Patches this page's vehicle layer instance only; the renderer's code is unchanged.
+    legacy(on: boolean) {
+      unpatch?.();
+      unpatch = null;
+      if (!on) return;
+      const v = veh as unknown as { burntBody(c: unknown, dt: number): unknown; slotFrames(k: string, dir: boolean): { frames: unknown[]; len: number } | null };
+      const orig = v.burntBody;
+      v.burntBody = function (this: typeof v, c: unknown, dt: number) {
+        const f = this.slotFrames(`vehicle:_wreck_${def.kind === "heavy" ? "heavy" : def.kind === "bike" ? "bike" : "car"}`, false);
+        if (!f) return orig.call(this, c, dt);
+        return ((c as { burnt: unknown }).burnt = { source: "single", frames: f.frames, len: f.len });
+      };
+      unpatch = () => {
+        v.burntBody = orig;
+      };
+    },
+    screen() {
+      const c = r.worldToScreen(at.x, at.y);
+      // Half the box: the farthest of the vehicle's corners (and a car's height above them) on screen, padded.
+      let half = 8;
+      for (const [ox, oy] of [[1.6, 0], [-1.6, 0], [0, 1.6], [0, -1.6]] as const) {
+        const p = r.worldToScreen(at.x + ox, at.y + oy);
+        half = Math.max(half, Math.abs(p.x - c.x), Math.abs(p.y - c.y));
+      }
+      return { x: c.x, y: c.y, half, w: canvas.width, h: canvas.height };
+    },
+    grab(box: { x: number; y: number; w: number; h: number }, n = 1, gap = 1) {
+      const acc = new Float32Array(box.w * box.h * 4);
+      for (let k = 0; k < n; k++) {
+        for (let i = 0; i < gap; i++) frame();
+        const d = copy(box);
+        for (let i = 0; i < d.length; i++) acc[i] += d[i]!;
+      }
+      const out = new Uint8Array(acc.length);
+      for (let i = 0; i < acc.length; i++) out[i] = Math.round(acc[i]! / n);
+      return { w: box.w, h: box.h, data: b64(out) };
+    },
+    freeze(on: boolean) {
+      frozen = on;
+    },
+    // The same instant drawn twice with no time passing (dt 0): with the vehicle layer's cards and
+    // without them. Their difference is the vehicle's drawn silhouette, free of smoke and traffic.
+    pair(box: { x: number; y: number; w: number; h: number }) {
+      const cards = (veh as unknown as { cards: { group: { visible: boolean } } }).cards.group;
+      r.frame(state(), [], 1, 0);
+      const a = copy(box);
+      cards.visible = false;
+      r.frame(state(), [], 1, 0);
+      const b = copy(box);
+      cards.visible = true;
+      return { w: box.w, h: box.h, with: b64(a), without: b64(b) };
+    },
+    debug: () => veh.debug(FAKE),
+    yaw: () => r.open!.cam.yaw,
+    // One frame, then the whole canvas as a WebP data URL `width` pixels wide (quality 0.7).
+    snap(width: number) {
+      frame();
+      const cv = document.createElement("canvas");
+      cv.width = width;
+      cv.height = Math.round((canvas.height * width) / canvas.width);
+      cv.getContext("2d")!.drawImage(canvas, 0, 0, cv.width, cv.height);
+      return cv.toDataURL("image/webp", 0.7);
+    },
+  });
   // Streaming done around the camera before the first shot.
   for (let i = 0; i < 400 && r.open && r.open.pending(r.open.cam.fx, r.open.cam.fy) > 0; i++) frame();
   window.__ready = true;
