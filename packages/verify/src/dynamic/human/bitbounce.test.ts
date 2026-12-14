@@ -94,7 +94,7 @@ describe("the Bit Bounce boss", () => {
     expect(c.ok).toBe(false);
   }, 120_000);
 
-  it("judges the same fight differently for each difficulty: the shipped boss is too hard for a standard game and within reach at the other two", () => {
+  it("judges the same fight differently for each difficulty: the shipped boss passes a relaxed game and fails a standard and a tough one", () => {
     const at = (d: "relaxed" | "standard" | "tough") => {
       const spec = parseSpec(raw.spec);
       spec.meta.difficulty = d;
@@ -105,7 +105,8 @@ describe("the Bit Bounce boss", () => {
     // Relaxed also softens the game itself (DIFFICULTY_SETTING), which brings even the shipped boss within a newcomer's reach.
     expect(relaxed.result!.verdict).not.toBe("hard");
     expect(standard.result!.verdict).toBe("hard");
-    expect(tough.result!.verdict).not.toBe("hard");
-    expect(tough.result!.wonShare).toBeGreaterThan(standard.result!.wonShare);
+    // Tough hardens the game as well (more boss health and damage, less player health): beyond even the practised profile's window.
+    expect(tough.result!.verdict).toBe("hard");
+    expect(relaxed.result!.wonShare).toBeGreaterThan(standard.result!.wonShare);
   }, 180_000);
 });
