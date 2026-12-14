@@ -459,19 +459,61 @@
   opacity: 0.85;
 }
 
-/* The same notice while the game is on screen: one quiet line in the bar, dropped where the bar is narrow. */
+/* The notice's short label in the bar: it never shrinks or clips; the sentence itself is the card below. */
 .dataTag {
+  flex: none;
   margin-left: 6px;
+  padding: 2px 8px;
+  border: 1px solid rgba(216, 177, 105, 0.3);
+  border-radius: 999px;
+  background: transparent;
   color: var(--text-muted);
+  font: inherit;
   font-size: 0.72rem;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  opacity: 0.8;
+  cursor: pointer;
 }
-@media (max-width: 760px) {
-  .dataTag {
-    display: none;
+/* The whole notice, wrapped, over the stage: above the game's bottom prompt and touch controls, inside any screen width. */
+.dataCard {
+  position: absolute;
+  left: 50%;
+  bottom: 132px;
+  transform: translateX(-50%);
+  z-index: 12;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: min(440px, calc(100vw - 24px));
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: rgba(8, 13, 25, 0.92);
+  border: 1px solid rgba(216, 177, 105, 0.3);
+  color: var(--text);
+  font-size: 0.82rem;
+  line-height: 1.4;
+  box-shadow: var(--shadow-lift);
+}
+.dataCard p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.dataCardClose {
+  flex: none;
+  padding: 4px 10px;
+  border: 1px solid rgba(216, 177, 105, 0.4);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+@media (max-height: 420px) {
+  .dataCard {
+    bottom: 64px;
   }
 }
 
