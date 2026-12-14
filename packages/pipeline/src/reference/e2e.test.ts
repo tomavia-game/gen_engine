@@ -7,21 +7,26 @@
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { FIXTURES } from "@gen/spec/fixtures";
-import type { GameSpec, ReferenceCard } from "@gen/spec";
-import { runPipelineDetailed } from "../run";
+import { libraryUnreadNote, libraryUnreadReuse, type GameSpec, type ReferenceCard } from "@gen/spec";
+import { buildRecordOf, runPipelineDetailed } from "../run";
 import { intake } from "../stages/intake";
 import { CostMeter } from "../providers/cost";
 import { FakeModels, VirtualClock, fakeHost } from "../testing/fake";
 import { cardStrings, specNames } from "./card";
 
-async function make(spec: GameSpec, gameId: string, library: ReferenceCard[] | null, mode: string | null = "all") {
+async function make(spec: GameSpec, gameId: string, library: ReferenceCard[] | null | Error | "never", mode: string | null = "all") {
   const clock = new VirtualClock();
   const meter = new CostMeter();
   const models = new FakeModels(spec, clock, meter, {});
   const h = fakeHost(mode === null ? {} : { env: { PIPELINE_REFERENCES: mode } });
   let loads = 0;
   if (library) {
-    h.host.loadReferences = async () => (loads++, library);
+    h.host.loadReferences = async () => {
+      loads++;
+      if (library instanceof Error) throw library;
+      if (library === "never") return new Promise<ReferenceCard[]>(() => {});
+      return library;
+    };
     h.host.saveReference = async () => {};
   }
   const i = await intake("a test game", h.host, { models, meter, clock });
@@ -51,6 +56,9 @@ describe("the reference library, end to end", () => {
   it("a game made on an empty library reuses nothing and leaves a card with no story text", async () => {
     first = await make(FIXTURES.side_emberwake!, "first", []);
     expect(first.output.reuse).toBeUndefined();
+    // Read and empty is on the record, in the notes and as a countable field: not the same as never read.
+    expect(buildRecordOf(first.output, first.debug).references).toEqual({ mode: "all", state: "empty", cards: 0, compared: 0, bar: 0.62 });
+    expect(first.debug.notes).toContain("references: mode all; 0 cards read, 0 compared; the library is empty");
     expect(contextOf(first.models)).not.toContain("Proven in similar games");
     // The human stage of verify is code, not a model, so it runs under the fake model layer too:
     // the card says the first game passed it, which is what lets a later game be shown its set-ups.
@@ -69,11 +77,20 @@ describe("the reference library, end to end", () => {
 
   it("a second game of the same kind reuses sprites and proven set-ups, says so, and is shown none of the first game's story", async () => {
     const second = await make(FIXTURES.side_emberwake!, "second", [card]);
-    // Sprites drawn for the first game are used again instead of being generated.
-    const drawn = (m: FakeModels) => m.images.filter((l) => l.startsWith("sprite:")).length;
-    expect(drawn(second.models)).toBeLessThan(drawn(first.models));
+    // Sprites drawn for the first game are used again instead of being generated: no reused slot is drawn again.
+    // (The image a reuse frees goes to the next slot in the plan's order, stream B, so the count may stay the same.)
+    const drawn = (m: FakeModels) => m.images.filter((l) => l.startsWith("sprite:")).map((l) => l.slice("sprite:".length));
+    const reusedKeys = Object.entries(second.output.bundle.assets.slots).filter(([, s]) => s.asset.startsWith("ref:")).map(([k]) => k);
+    expect(reusedKeys.length).toBeGreaterThan(0);
+    for (const k of reusedKeys) expect(drawn(second.models)).not.toContain(k);
+    expect(drawn(second.models).length).toBeLessThanOrEqual(drawn(first.models).length);
     expect(second.output.reuse).toBeDefined();
     expect(second.output.reuse!.games).toBe(1);
+    // The record says what was read, what was closest and what the game took.
+    const check = buildRecordOf(second.output, second.debug).references!;
+    expect(check).toMatchObject({ mode: "all", state: "used", cards: 1, compared: 1, closest: { gameId: "first" }, sources: [{ gameId: "first" }], took: { sprites: second.output.reuse!.sprites, setups: second.output.reuse!.combinations } });
+    expect(second.debug.notes.filter((n) => n.startsWith("references:")).at(-1)).toMatch(/^references: mode all; 1 card read, 1 compared; closest first \d\.\d\d \(bar 0\.62.*\); close enough: first \d\.\d\d; took art \d+, world \d+, sprites \d+, set-ups \d+$/);
+    expect(second.output.report.issues.some((i) => i.code === "pipeline.note" && /; took art/.test(i.message))).toBe(true);
     expect(second.output.reuse!.sprites).toBeGreaterThan(0);
     expect(second.output.reuse!.combinations).toBeGreaterThan(0);
     expect(second.output.reuse!.lines.join(" ")).toMatch(/Looked at 1 published game like this one\./);
@@ -155,6 +172,8 @@ describe("the reference library, end to end", () => {
       const run = await make(FIXTURES.side_emberwake!, "nolib", [card], mode);
       expect(run.loads()).toBe(0);
       expect(run.output.reuse).toBeUndefined();
+      expect(buildRecordOf(run.output, run.debug).references).toMatchObject({ mode: "off", state: "off" });
+      expect(run.debug.notes).toContain("references: mode off; the library was not read");
       expect(contextOf(run.models)).not.toContain("Proven in similar games");
       expect(Object.values(run.output.bundle.assets.slots).some((s) => s.asset.startsWith("ref:"))).toBe(false);
       expect(run.output.reference?.what.kind).toBe("regional");
@@ -170,6 +189,32 @@ describe("the reference library, end to end", () => {
       expect(run.output.reuse!.sprites).toBeGreaterThan(0);
     }
   });
+
+  it("a library that cannot be read: the game is still made, and its reuse note, report and build record say the library was not read", async () => {
+    const fault = Object.assign(new Error("not authorized: arn:aws:iam::000000000000:role/some-role"), { name: "AccessDeniedException" });
+    const r = await make(FIXTURES.side_emberwake!, "unread", fault);
+    expect(r.output.reuse).toEqual(libraryUnreadReuse());
+    const note = libraryUnreadNote("AccessDeniedException");
+    expect(r.output.report.issues.filter((i) => i.code === "pipeline.note").map((i) => i.message)).toContain(note);
+    const record = buildRecordOf(r.output, r.debug);
+    expect(record.notes).toContain(note);
+    expect(record.references).toMatchObject({ state: "unread", why: "AccessDeniedException", cards: 0 });
+    expect(JSON.stringify(record) + JSON.stringify(r.output.report)).not.toMatch(/arn:|000000000000/);
+    // It still leaves its own card: the next game can use this one once the library reads again.
+    expect(r.output.reference).toBeTruthy();
+  });
+
+  it("a library that is only slow: the game is made, the creator is told nothing, and the record says the library did not answer in time", async () => {
+    // Real time: the run waits three seconds for the names and six for the cards.
+    const r = await make(FIXTURES.side_emberwake!, "late", "never");
+    expect(r.output.reuse).toBeUndefined();
+    const record = buildRecordOf(r.output, r.debug);
+    expect(record.references).toMatchObject({ state: "late", cards: 0 });
+    const note = "references: mode all; the library did not answer in time; the game was made without references";
+    expect(record.notes).toContain(note);
+    expect(r.output.report.issues.some((i) => i.code === "pipeline.note" && i.message === note)).toBe(true);
+    expect(r.output.reference).toBeTruthy();
+  }, 60_000);
 
   it("a game of another kind reuses nothing", async () => {
     const other = await make(FIXTURES.top_lanternfox!, "other", [card]);

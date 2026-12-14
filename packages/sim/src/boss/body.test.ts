@@ -1,0 +1,328 @@
+/**
+ * A boss's body is not an attack (FEEL.bossBodyInAttackOnly). Every boss attack shows a tell of at least
+ * FAIR.minTell; walking into a boss that stands, stalks or recovers shows none. With the rule on, the body hurts
+ * only while a pattern marked `body` in registry.ts strikes, after its tell; with it off, the old rule (the body
+ * hurts in every state but dormant and intro) is still reachable, and these tests show both.
+ */
+import { afterEach, describe, expect, it } from "vitest";
+import { BOSS_PATTERNS, Button, FAIR, type BossAttack, type BossPhase } from "@gen/spec";
+import type { Entity, Tell } from "../entity";
+import type { Game } from "../game";
+import { FEEL } from "../feel";
+import { run } from "../testing";
+import { spawnEnemy } from "../spawn";
+import { atk, bossFight, clearAdds } from "./dodge-kit";
+import { enterPhase } from "./machine";
+import { BODY_PATTERNS, patternFor } from "./registry";
+
+const RULE_WAS = FEEL.bossBodyInAttackOnly;
+const setRule = (on: boolean) => ((FEEL as { bossBodyInAttackOnly: boolean }).bossBodyInAttackOnly = on);
+afterEach(() => setRule(RULE_WAS));
+
+const VIEWS = ["side", "top"] as const;
+const one = (a: BossAttack[]): BossPhase[] => [{ untilHpPct: 0, attacks: a, bark: "" }];
+const two = (a: BossAttack[]): BossPhase[] => [{ untilHpPct: 50, attacks: a, bark: "" }, { untilHpPct: 0, attacks: a, bark: "" }];
+
+function hurtsOf(g: Game, n: number, frame: Parameters<typeof run>[2] = {}): number {
+  let k = 0;
+  for (const e of run(g, n, frame)) if (e.t === "player_hurt") k++;
+  return k;
+}
+
+/** Keep the player standing inside the boss's body for `ticks` (or while `more` holds), counting hurts. */
+function standInside(g: Game, boss: Entity, ticks: number, each?: () => void, more: () => boolean = () => true): number {
+  let hurts = 0;
+  for (let i = 0; i < ticks && more(); i++) {
+    each?.();
+    g.player.x = boss.x;
+    g.player.y = boss.y;
+    g.player.vx = g.player.vy = 0;
+    hurts += hurtsOf(g, 1);
+  }
+  return hurts;
+}
+
+/** Run (the player unhurtable) until the boss is in `st`. */
+function runTo(g: Game, boss: Entity, st: string, max = 1200): void {
+  const god = g.d.pl.godMode;
+  g.d.pl.godMode = true;
+  for (let i = 0; i < max && boss.boss!.st !== st; i++) run(g, 1);
+  g.d.pl.godMode = god;
+  expect(boss.boss!.st).toBe(st);
+}
+
+/** Never let the boss start an attack, so only its body can touch the player. */
+const noAttacks = (boss: Entity) => () => {
+  boss.boss!.rec = Math.max(boss.boss!.rec, 10);
+};
+
+describe("a boss's body is not an attack (FEEL.bossBodyInAttackOnly)", () => {
+  /**
+   * Pinned on purpose. Switching the rule on is a release decision with its own gate, not a one-line change: the
+   * replay gate with the rule on (every stored game that passes with it off still passing), the recorded
+   * human-model tests in @gen/verify re-stated for the new premise, and the scripted real-player boss fights.
+   * Change this expectation only together with that gate's results.
+   */
+  it("ships off by default", () => {
+    expect(RULE_WAS).toBe(false);
+  });
+
+  it("the body attacks are listed in one place: charge and dash_combo", () => {
+    expect([...BODY_PATTERNS].sort()).toEqual(["charge", "dash_combo"]);
+  });
+
+  for (const view of VIEWS) {
+    describe(`${view} view`, () => {
+      for (const on of [true, false]) {
+        const rule = on ? "on: no contact damage" : "off (the old rule): contact damage";
+        it(`idle: a player standing inside the body for 3 s, rule ${rule}`, () => {
+          setRule(on);
+          const { g, boss } = bossFight(view, one([atk("fan")]));
+          runTo(g, boss, "idle");
+          const hurts = standInside(g, boss, 180, noAttacks(boss));
+          if (on) expect(hurts).toBe(0);
+          else expect(hurts).toBeGreaterThan(0);
+        });
+
+        it(`stalking toward the player, standing inside for 3 s, rule ${rule}`, () => {
+          setRule(on);
+          const { g, boss } = bossFight(view, one([atk("fan")]), { movement: "stalk" });
+          runTo(g, boss, "idle");
+          const hurts = standInside(g, boss, 180, noAttacks(boss));
+          if (on) expect(hurts).toBe(0);
+          else expect(hurts).toBeGreaterThan(0);
+        });
+
+        it(`recovering after a charge, standing inside for the whole recovery, rule ${rule}`, () => {
+          setRule(on);
+          const { g, boss } = bossFight(view, one([atk("charge")]));
+          runTo(g, boss, "attack");
+          runTo(g, boss, "idle");
+          expect(boss.boss!.rec).toBeGreaterThanOrEqual(FAIR.minRecovery);
+          const hurts = standInside(g, boss, 600, undefined, () => boss.boss!.st === "idle" && boss.boss!.rec > 0);
+          if (on) expect(hurts).toBe(0);
+          else expect(hurts).toBeGreaterThan(0);
+        });
+
+        it(`in a phase transition (bossCalm off), standing inside for all of it, rule ${rule}`, () => {
+          setRule(on);
+          expect(FEEL.bossCalm).toBe(false);
+          const { g, boss } = bossFight(view, two([atk("fan")]));
+          runTo(g, boss, "idle");
+          enterPhase(g, boss, 1);
+          const hurts = standInside(g, boss, 600, undefined, () => boss.boss!.st === "transition");
+          if (on) expect(hurts).toBe(0);
+          else expect(hurts).toBeGreaterThan(0);
+        });
+
+        it(`in the intro, standing inside: harmless with the rule ${on ? "on" : "off"} (as it always was)`, () => {
+          setRule(on);
+          const { g, boss } = bossFight(view, one([atk("fan")]));
+          run(g, 1);
+          expect(boss.boss!.st).toBe("intro");
+          // Counted over the ticks that end still in the intro: under the old rule the tick the intro ends
+          // restores the body's contact damage (and may hurt at once); with the rule on that tick is harmless too.
+          let hurts = 0;
+          let last = 0;
+          for (let i = 0; i < 600 && boss.boss!.st === "intro"; i++) {
+            g.player.x = boss.x;
+            g.player.y = boss.y;
+            g.player.vx = g.player.vy = 0;
+            last = hurtsOf(g, 1);
+            if (boss.boss!.st === "intro") hurts += last;
+          }
+          expect(boss.boss!.st).toBe("idle");
+          expect(hurts).toBe(0);
+          if (on) expect(last).toBe(0);
+        });
+      }
+
+      for (const id of BODY_PATTERNS) {
+        it(`${id}: the body hurts only while it strikes, after its tell has run at least FAIR.minTell`, () => {
+          setRule(true);
+          const { g, boss } = bossFight(view, one([atk(id)]));
+          g.player.x = boss.x - 3;
+          const seen = new Set<Tell>();
+          let latest: Tell | null = null;
+          let was = 0;
+          let strikes = 0;
+          let hurts = 0;
+          for (let i = 0; i < 900; i++) {
+            hurts += hurtsOf(g, 1);
+            for (const tg of boss.telegraphs as Tell[]) {
+              if (seen.has(tg)) continue;
+              seen.add(tg);
+              latest = tg;
+            }
+            const dmg = boss.dmg;
+            if (dmg > 0) {
+              expect(boss.boss!.st).toBe("attack");
+              expect(patternFor(id).body).toBe(true);
+              if (was <= 0) {
+                strikes++;
+                expect(latest).not.toBeNull();
+                expect(latest!.el).toBeGreaterThanOrEqual(FAIR.minTell);
+                expect(latest!.el).toBeGreaterThanOrEqual(latest!.dur);
+              }
+            }
+            was = dmg;
+          }
+          expect(strikes).toBeGreaterThan(1);
+          // A player standing still in its path is hit by the body: the attack still hurts.
+          expect(hurts).toBeGreaterThan(0);
+        });
+
+        it(`${id}: wind-up: a boss standing on the player while its tell shows does not hurt until the strike begins`, () => {
+          setRule(true);
+          const { g, boss } = bossFight(view, one([atk(id)]));
+          let tellTicks = 0;
+          let hurts = 0;
+          for (let i = 0; i < 900; i++) {
+            const winding = boss.boss!.st === "attack" && boss.boss!.pat.st === "tell";
+            g.d.pl.godMode = !winding;
+            if (winding) {
+              g.player.x = boss.x;
+              g.player.y = boss.y;
+              g.player.vx = g.player.vy = 0;
+            } else g.player.x = boss.x - 4;
+            const h = hurtsOf(g, 1);
+            // The tick the tell completes the strike begins: that tick may hurt, as the strike.
+            if (winding && boss.boss!.pat.st === "tell") {
+              tellTicks++;
+              hurts += h;
+            }
+          }
+          expect(tellTicks).toBeGreaterThan(60);
+          expect(hurts).toBe(0);
+        });
+
+        it(`${id}: the strike hurts inside the reach its telegraph drew, and not outside it`, () => {
+          setRule(true);
+          const { g, boss } = bossFight(view, one([atk(id)]));
+          g.player.x = boss.x - 3;
+          const cy = () => (view === "side" ? boss.y - boss.h / 2 : boss.y);
+          let drawn: { x: number; y: number; dir: number; r: number; w: number } | null = null;
+          let was = 0;
+          let strikes = 0;
+          let over = -Infinity;
+          let side = 0;
+          let hurtsBehind = 0;
+          for (let i = 0; i < 1200; i++) {
+            const tg = boss.telegraphs[0] as Tell | undefined;
+            if (tg && boss.boss!.pat.st === "tell") drawn = { x: tg.x, y: tg.y, dir: tg.dir, r: tg.r, w: tg.w };
+            const h = hurtsOf(g, 1);
+            if (boss.dmg > 0) {
+              expect(drawn).not.toBeNull();
+              const d = drawn!;
+              const c = Math.cos(d.dir);
+              const s = Math.sin(d.dir);
+              const along = (boss.x - d.x) * c + (cy() - d.y) * s;
+              const across = Math.abs(-(boss.x - d.x) * s + (cy() - d.y) * c);
+              over = Math.max(over, along + boss.w / 2 - d.r);
+              side = Math.max(side, across);
+              if (was <= 0) {
+                strikes++;
+                // Odd strikes: the player stands behind the line's start, outside what it drew.
+                if (strikes % 2) {
+                  g.player.x = d.x - c * (boss.w / 2 + 1.5);
+                  if (view === "top") g.player.y = d.y - s * (boss.w / 2 + 1.5);
+                  g.player.vx = g.player.vy = 0;
+                }
+              } else if (strikes % 2) hurtsBehind += h;
+            }
+            was = boss.dmg;
+          }
+          expect(strikes).toBeGreaterThan(1);
+          // The body stays on the drawn line, and a player behind the line's start is never hit by it.
+          expect(side).toBeLessThan(0.05);
+          expect(hurtsBehind).toBe(0);
+          // How far the body's front runs past the end of the drawn line (tiles). dash_combo draws the body's
+          // reach (to one tick of travel). charge draws the line to where the body's CENTRE stops, so its front
+          // half (and at most one tile more, when the line is capped at 16 tiles) runs past the drawn end:
+          // reported to the round, not redesigned here.
+          const tick = (13 + 2.2 * 5) / 60 + 0.05;
+          if (id === "dash_combo") expect(over).toBeLessThanOrEqual(tick);
+          else expect(over).toBeLessThanOrEqual(boss.w / 2 + 1 + tick);
+        });
+      }
+
+      it(`charge: the stun after it hits a wall (the player's opening) and the slow-down are harmless`, () => {
+        setRule(true);
+        const { g, boss } = bossFight(view, one([atk("charge")]));
+        let after = 0;
+        let stun = 0;
+        let hurts = 0;
+        for (let i = 0; i < 1200; i++) {
+          const p = boss.boss!.pat;
+          const open = boss.boss!.st === "attack" && (p.st === "stun" || p.st === "slow");
+          g.d.pl.godMode = !open;
+          if (open) {
+            g.player.x = boss.x;
+            g.player.y = boss.y;
+            g.player.vx = g.player.vy = 0;
+          } else if (boss.boss!.st !== "attack") g.player.x = Math.min(boss.x + 3, 27);
+          const h = hurtsOf(g, 1);
+          if (open && boss.boss!.st === "attack") {
+            after++;
+            if (p.st === "stun") stun++;
+            hurts += h;
+          }
+        }
+        expect(stun).toBeGreaterThan(20);
+        expect(after).toBeGreaterThan(20);
+        expect(hurts).toBe(0);
+      });
+
+      it("every other attack leaves the body harmless, and every attack still hurts a player standing still", () => {
+        setRule(true);
+        const ids = Object.keys(BOSS_PATTERNS).filter((p) => p !== "enrage");
+        const harmless: string[] = [];
+        for (const id of ids) {
+          const { g, boss } = bossFight(view, one([atk(id, id === "summon" || id === "shield_phase" ? { minion: "minion" } : {})]));
+          g.player.x = boss.x - 3;
+          let hurts = 0;
+          for (let i = 0; i < 1200; i++) {
+            // Summon hurts through its minions: they are left to reach the player.
+            if (i % 150 === 149 && id !== "summon") clearAdds(g, boss);
+            hurts += hurtsOf(g, 1);
+            if (!patternFor(id).body) expect(boss.dmg, `${id} body at tick ${i}`).toBe(0);
+          }
+          if (hurts === 0) harmless.push(id);
+        }
+        expect(harmless).toEqual([]);
+      });
+
+      it("ordinary enemies still deal contact damage", () => {
+        setRule(true);
+        const { g, boss } = bossFight(view, one([atk("fan")]));
+        g.remove(boss);
+        const m = spawnEnemy(g, "minion", g.player.x + 1, g.player.y, false)!;
+        expect(m).toBeTruthy();
+        run(g, 40);
+        const hurts = standInside(g, m, 120);
+        expect(hurts).toBeGreaterThan(0);
+      });
+
+      for (const on of [true, false]) {
+        it(`a walk${view === "side" ? "-and-jump" : ""}-only player who walks into a stalking boss is ${on ? "not hurt" : "hurt under the old rule"}`, () => {
+          setRule(on);
+          const { g, boss } = bossFight(view, one([atk("fan")]), { movement: "stalk" });
+          runTo(g, boss, "idle");
+          const hold = noAttacks(boss);
+          let hurts = 0;
+          let touched = false;
+          for (let i = 0; i < 300; i++) {
+            hold();
+            const dir = boss.x >= g.player.x ? 1 : -1;
+            const jump = view === "side" && i % 45 === 0 ? Button.Jump : 0;
+            hurts += hurtsOf(g, 1, { moveX: dir, buttons: jump });
+            if (Math.abs(boss.x - g.player.x) < boss.w / 2) touched = true;
+          }
+          expect(touched).toBe(true);
+          if (on) expect(hurts).toBe(0);
+          else expect(hurts).toBeGreaterThan(0);
+        });
+      }
+    });
+  }
+});

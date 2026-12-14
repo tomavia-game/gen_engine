@@ -10,6 +10,8 @@
  *   state=ow_*        open-world scenarios (openMocks.ts); game=city|survival overrides the reference game
  *   controls=1        offer Pause, Controls with an in-memory ControlsChoice (controlsMock.ts);
  *                     controls=creator also offers "Save as this game's controls"
+ *   qtitle=<text>     the main quest's title (scripts/hud-layout.mjs: the longest allowed title, #141)
+ *   synopsis=<text>   the game's synopsis (the title screen's long synopsis, #140)
  * The page runs a fake sim at 60 Hz, so every menu can be driven with the
  * real input layer. `window.__dev` exposes the sim for automated checks.
  */
@@ -18,6 +20,7 @@ import { createRoot } from "react-dom/client";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { UI_THEMES, controlKind, type GameSpec } from "@gen/spec";
 import { Hud } from "../src/ui";
+import { replaceRetiredFiles } from "../src/assets/retired";
 import { createDomInput, type GameInput } from "../src/input/dom";
 import { readFrame } from "../src/input/camera";
 import type { InputKind } from "../src/contracts";
@@ -34,19 +37,33 @@ const theme = q.get("theme");
 const kindParam = q.get("kind");
 const initialKind: InputKind | undefined = kindParam === "gamepad" || kindParam === "touch" || kindParam === "keyboard" ? kindParam : undefined;
 
+/** Text overrides for layout checks: the main quest's title and the synopsis. */
+function withText<T extends ScenarioSetup>(setup: T): T {
+  const title = q.get("qtitle");
+  const synopsis = q.get("synopsis");
+  let { spec, state } = setup;
+  if (title) {
+    const main = spec.quests.find((x) => x.main)?.id;
+    spec = { ...spec, quests: spec.quests.map((x) => (x.id === main ? { ...x, title } : x)) };
+    state = { ...state, quests: state.quests.map((x) => (x.main ? { ...x, title } : x)) };
+  }
+  if (synopsis) spec = { ...spec, meta: { ...spec.meta, synopsis } };
+  return { ...setup, spec, state };
+}
+
 function App(): ReactElement {
   const base: GameSpec = useMemo(
     () => (theme && theme in UI_THEMES ? { ...fixture, look: { ...fixture.look, uiTheme: theme as GameSpec["look"]["uiTheme"] } } : fixture),
     [],
   );
-  const setup: ScenarioSetup & Partial<OpenSetup> = useMemo(() => {
+  const setup: ScenarioSetup & Partial<OpenSetup> = useMemo(() => withText(((): ScenarioSetup & Partial<OpenSetup> => {
     if (!openName) return scenario(base, name);
     const o = openScenario(openName, q.get("game"));
     const themed = theme && theme in UI_THEMES ? { ...o.spec, look: { ...o.spec.look, uiTheme: theme as GameSpec["look"]["uiTheme"] } } : o.spec;
     return { ...o, spec: themed };
-  }, [base]);
+  })()), [base]);
   const spec = setup.spec;
-  const assets = useMemo(() => mockAssets(spec, q.get("card") === "1"), [spec]);
+  const assets = useMemo(() => replaceRetiredFiles(mockAssets(spec, q.get("card") === "1")), [spec]);
   const sim = useMemo(() => new MockSim(spec, setup, openName ? openUi : undefined), [spec, setup]);
   const controls = useMemo(() => {
     const mode = q.get("controls");

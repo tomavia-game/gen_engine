@@ -110,6 +110,8 @@ export interface MenuOptions {
   horizontal?: boolean;
   /** Ignore confirm for this long after opening, so a mashed attack button cannot pick blindly. */
   guardMs?: number;
+  /** A stricter test of a confirm than `guardMs` (the end card's, #154); false ignores it. */
+  canConfirm?: () => boolean;
   autoFocus?: boolean;
   /** Called when focus moves, for UI sounds. */
   onMove?: () => void;
@@ -205,6 +207,7 @@ export function useMenu(ref: RefObject<HTMLElement | null>, opts: MenuOptions = 
       }
       case "confirm":
         if (performance.now() - openedAt.current < (o.guardMs ?? 0)) return true;
+        if (o.canConfirm && !o.canConfirm()) return true;
         if (cur && i >= 0) cur.click();
         else move(1);
         return true;

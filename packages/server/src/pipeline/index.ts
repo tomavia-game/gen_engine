@@ -40,9 +40,13 @@ export interface PipelineImpl {
  * (same spec and assets unless verification's code fixes changed the spec; new balance and
  * human report). Not ok: nothing may be published.
  */
-export type Reverify = (bundle: GameBundle, env: Record<string, string | undefined>) => Promise<{ ok: boolean; bundle?: GameBundle; notes: string[]; /** Not ok: the blocking verification issue codes, most frequent first. */ codes?: string[]; /** Ok, and the stored spec had to be repaired by the engine's own code fixes first: what they changed, in plain lines. The bundle then holds the repaired spec. */ repaired?: string[] }>;
+export type Reverify = (bundle: GameBundle, env: Record<string, string | undefined>, /** The host's play data, so the check reads the calibration a build reads (code review 5, h11). */ play?: { playData?(): Promise<{ lessons?: unknown; calibration?: unknown; index?: unknown } | null> }) => Promise<{ ok: boolean; bundle?: GameBundle; notes: string[]; /** Ok, but with conditions the stored game already had, listed and not repaired: their codes. Absent when none. */ conditions?: string[]; /** Ok, as stored: the newer checks' code repairs were tried and not kept, because the playtest failed with them. */ repairsNotKept?: boolean; /** Not ok: the blocking verification issue codes, most frequent first. */ codes?: string[]; /** Ok, and the stored spec had to be repaired by the engine's own code fixes first: what they changed, in plain lines. The bundle then holds the repaired spec. */ repaired?: string[] }>;
 
-export type BuildReference = (bundle: GameBundle, env: Record<string, string | undefined>) => Promise<ReferenceCard>;
+/**
+ * The card of a stored bundle. `previous` is the card it replaces (a republish): the pipeline keeps
+ * what that card says the game is when it came from the creator's request, which a bundle no longer holds.
+ */
+export type BuildReference = (bundle: GameBundle, env: Record<string, string | undefined>, previous?: ReferenceCard) => Promise<ReferenceCard>;
 
 export const fakePipeline: PipelineImpl = { name: "fake", runIntake: fakeRunIntake, runPipeline: fakeRunPipeline, runPlan: fakeRunPlan, checkNotes: fakeCheckNotes, runRevision: fakeRunRevision, buildReference: fakeBuildReference, reverify: fakeReverify };
 

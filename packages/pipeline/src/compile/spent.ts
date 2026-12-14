@@ -8,6 +8,14 @@
 import type { GameSpec } from "@gen/spec";
 import { spentAdvances } from "@gen/verify/spent";
 
+/**
+ * Opening of the build note for a removed spent advance. It is a build note (the report's
+ * compile.repair issues and a run note), not a Job.changes line: removing an action the engine
+ * ignored changes nothing the player can do, so the creator is not told their game changed.
+ * Kept out of CREATOR_LINES (stages/repair.ts) on purpose.
+ */
+export const SPENT_LINE = "Removed an action the engine ignored";
+
 export function dropSpentAdvances(spec: GameSpec, fix: (msg: string) => void): void {
   // Last first, so earlier indices in the same list stay valid.
   const found = spentAdvances(spec).reverse();
@@ -15,7 +23,7 @@ export function dropSpentAdvances(spec: GameSpec, fix: (msg: string) => void): v
     const list = listAt(spec, s.list);
     if (!list) continue;
     list.splice(s.index, 1);
-    fix(`dialogue ${s.dialogue}: removed advance_quest ${s.quest}; talking to ${s.npc} passes that quest's talk stage itself`);
+    fix(`${SPENT_LINE}: ${s.npc}'s greeting in ${s.dialogue} no longer advances ${s.quest}; talking to ${s.npc} already passes that stage, and the engine ignored the action.`);
   }
 }
 

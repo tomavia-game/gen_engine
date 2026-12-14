@@ -1,4 +1,4 @@
-import type { AssetManifest, GameRecord, Job, ReferenceCard, RevisionEntry, Shot, ControlsSpec, TelemetryBatch } from "@gen/spec";
+import type { AssetManifest, GameCheck, GameRecord, Job, ReferenceCard, RevisionEntry, Shot, ControlsSpec, TelemetryBatch } from "@gen/spec";
 import { newId } from "../util";
 
 /** A job as stored: the public Job minus the edit token, plus server-only fields. */
@@ -39,6 +39,8 @@ export interface StoredGame extends Omit<GameRecord, "revisions"> {
   draftKey: string;
   draftAssetsKey: string;
   publishedAt?: number;
+  /** The last check of this version on a newer build (republish.ts with `mark`); dropped by the next publish. */
+  check?: GameCheck;
   /**
    * The record's write counter: every write of the record adds one, and every write is
    * conditional on the counter the writer read (Storage.putGameIf). Set by the storage
@@ -201,6 +203,12 @@ export interface Storage {
 
   /** The reference card of a published game (one per game: the newest version's). */
   putReference(card: ReferenceCard): Promise<void>;
+  /**
+   * Write `card` only if the stored card is still exactly `expected` (the card as it was read).
+   * False when it is not: a publish wrote a newer card meanwhile, and a publish never loses to
+   * upkeep. The one caller is the library's upkeep (references.ts).
+   */
+  putReferenceIf(card: ReferenceCard, expected: ReferenceCard): Promise<boolean>;
   getReference(gameId: string): Promise<ReferenceCard | null>;
   /** Every stored reference card, in no particular order. */
   listReferences(): Promise<ReferenceCard[]>;
@@ -226,6 +234,16 @@ export interface Storage {
   getTelemetryPending(gameId: string): Promise<unknown | null>;
   putTelemetryPending(gameId: string, value: unknown): Promise<void>;
   deleteTelemetryPending(gameId: string): Promise<void>;
+
+  /**
+   * The telemetry export's per-session guard state (SessionGuard in @gen/telemetry; session ids
+   * inside, so private like the pending store), one opaque JSON value replaced whole. Stored
+   * under its own key, which no game id can equal (code review 5): AWS `telguard / state` with
+   * chunks beside it, local `db/telguard.json`. Before this it lived in the pending store under
+   * the game-shaped id `sessionguard0` (LEGACY_GUARD_PENDING_ID in telemetryOutbox.ts, which still reads it there and moves it).
+   */
+  getTelemetryGuard(): Promise<unknown | null>;
+  putTelemetryGuard(value: unknown): Promise<void>;
 
   /**
    * A random secret for one UTC day ("2026-12-14"), made on first use (32 random bytes, hex)

@@ -5,6 +5,7 @@
  * downloads are cached in a work directory, so reprocessing costs nothing;
  * attempts rejected by checks or by review are remembered and never reused.
  */
+import { freeFile, readLock } from "./lock";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { AnimName, Asset, AssetManifest } from "@gen/spec";
@@ -400,8 +401,14 @@ export async function runJob(job: Job, client: ImageClient, paths: RunPaths, opt
     log(`${job.id}: FAILED after ${max} attempts`);
     return null;
   }
+  // A locked file never changes its bytes (lock.ts): a redraw of art that has shipped goes to a new file name
+  // under the same asset id, and the manifest entry follows it.
+  const lock = readLock(paths.library);
   for (const o of best.res.outputs) {
-    const f = join(paths.library, o.asset.file);
+    const file = freeFile(paths.library, o.asset.file, o.file, lock);
+    if (file !== o.asset.file) log(`${job.id}: ${o.asset.file} is locked, written as ${file}`);
+    o.asset.file = file;
+    const f = join(paths.library, file);
     mkdirSync(dirname(f), { recursive: true });
     writeFileSync(f, o.file);
   }
@@ -424,7 +431,9 @@ export function resetJob(p: RunPaths, jobId: string, reject: boolean): void {
   const rp = recordPath(p, jobId);
   if (existsSync(rp)) {
     const rec = JSON.parse(readFileSync(rp, "utf8")) as JobRecord;
-    for (const a of rec.assets) rmSync(join(p.library, a.file), { force: true });
+    // Locked files stay: stored games still name them (lock.ts).
+    const lock = readLock(p.library);
+    for (const a of rec.assets) if (!lock.has(a.file)) rmSync(join(p.library, a.file), { force: true });
     rmSync(rp);
     if (reject) addRejected(p, jobId, [rec.attempt]);
   } else if (reject) addRejected(p, jobId, cachedAttempts(p, jobId));

@@ -10,7 +10,7 @@ import { runSuite } from "../../runner";
 import type { Roots } from "../../store";
 import { findSubject } from "../../subjects";
 import { EDITS, EDIT_VIEW, baseFile, earnedOf } from "./edits";
-import { MIN_CHANGED_SHARE, measureEdit, productCheckPresent } from "./edit-measure";
+import { MAX_BASE_HISTOGRAM, MAX_FOOT_OFFSET, MAX_HEIGHT_RATIO, MAX_SIZE_RATIO, MIN_CHANGED_SHARE, MIN_SIZE_RATIO, measureEdit, productCheckPresent } from "./edit-measure";
 import { suite } from "./index";
 import { METRICS } from "./metrics";
 import { syntheticEdit } from "./synthetic";
@@ -69,8 +69,16 @@ describe("state-picture edit items", () => {
       expect(input).toContain(e.base.assetId);
       expect(Buffer.from(baseFile(e.base).subarray(8, 12)).toString()).toBe("WEBP");
     }
-    expect(METRICS.find((m) => m.id === "editsPassed")!.category).toBeUndefined();
-    expect(METRICS.find((m) => m.id === "stateCheckPassed")!.category).toBeUndefined();
+    const def = (id: string) => METRICS.find((m) => m.id === id)!;
+    // Every column belongs to one block; edit columns are named edit.* and none is a leaderboard entry.
+    for (const m of METRICS) expect(m.scope === "edits", m.id).toBe(m.id.startsWith("edit."));
+    for (const m of METRICS.filter((x) => x.scope === "edits")) expect(m.category, m.id).toBeUndefined();
+    expect(def("edit.keptBase")).toMatchObject({ kind: "measured", unit: "share" });
+    expect(def("edit.judgedSameCharacter")).toMatchObject({ kind: "judged" });
+    expect(def("edit.usable")).toMatchObject({ kind: "judged" });
+    expect(def("edit.limbGain")).toMatchObject({ better: "none" });
+    expect(def("edit.limbGain").about).toMatch(/noisy hint/);
+    expect(def("checksPassed").about).not.toMatch(/edit\b.*passes/);
   });
 
   it("fails an edit that hands the input back unchanged", async () => {
@@ -119,6 +127,71 @@ describe("state-picture edit items", () => {
     expect(m.problems).not.toContain("limbs");
   });
 
+  it("fails a tiny figure and a blown-up one on size, and passes the sizes between", async () => {
+    const base = await encodePng(figure());
+    // A 32x32 picture: the whole figure shrunk to fit.
+    const tinyFig = await resize(figure(), 24, 32);
+    const tinyCanvas = blank(32, 32);
+    blit(tinyCanvas, tinyFig, 4, 0);
+    const tiny = await measureEdit(await encodePng(tinyCanvas), base);
+    expect(tiny.metrics.sizeRatio!).toBeLessThan(MIN_SIZE_RATIO);
+    expect(tiny.problems).toContain("size");
+    expect(tiny.ok).toBe(false);
+    // A base a tenth of the size of the figure drawn from it: blown up past MAX_SIZE_RATIO.
+    const small = await resize(figure(), 9, 12);
+    const big = await measureEdit(await onCanvas([figure()], 7), await encodePng(small));
+    expect(big.metrics.sizeRatio!).toBeGreaterThan(MAX_SIZE_RATIO);
+    expect(big.problems).toContain("size");
+    const fine = await measureEdit(await syntheticEdit(base), base);
+    expect(fine.metrics.sizeRatio!).toBeGreaterThanOrEqual(MIN_SIZE_RATIO);
+    expect(fine.metrics.sizeRatio!).toBeLessThanOrEqual(MAX_SIZE_RATIO);
+    expect(fine.problems).not.toContain("size");
+  });
+
+  it("fails a blank picture as empty", async () => {
+    const m = await measureEdit(await encodePng(blank(1024, 1024)), await encodePng(figure()));
+    expect(m.problems).toContain("empty");
+    expect(m.ok).toBe(false);
+    expect(m.independentOk).toBe(false);
+  });
+
+  it("holds the shape bound at 1.5 either way", async () => {
+    const base = await encodePng(figure());
+    // Squashed to two thirds of its height, twice wider: height/width falls to about 1/3 of the base's.
+    const wide = await resize(figure(), 180, 80);
+    const out = await measureEdit(await onCanvas([wide], 4), base);
+    expect(out.metrics.heightRatio!).toBeLessThan(1 / MAX_HEIGHT_RATIO);
+    expect(out.problems).toContain("shape");
+    // A little wider (height/width 1/1.25 of the base's) stays inside.
+    const lean = await resize(figure(), 112, 120);
+    const ins = await measureEdit(await onCanvas([lean], 5), base);
+    expect(ins.metrics.heightRatio!).toBeGreaterThan(1 / MAX_HEIGHT_RATIO);
+    expect(ins.problems).not.toContain("shape");
+  });
+
+  it("fails feet that slide sideways from under the body", async () => {
+    const base = await encodePng(figure());
+    const slid = blank(90, 120);
+    ellipse(slid, 45, 18, 20, 16, [228, 180, 140]);
+    fill(slid, 20, 34, 50, 30, [164, 44, 44]);
+    fill(slid, 20, 64, 50, 26, [68, 76, 172]);
+    fill(slid, 0, 90, 12, 30, [100, 76, 44]);
+    fill(slid, 12, 90, 12, 30, [100, 76, 44]);
+    const m = await measureEdit(await onCanvas([slid], 5), base);
+    expect(m.metrics.footOffset!).toBeGreaterThan(MAX_FOOT_OFFSET);
+    expect(m.problems).toContain("foot");
+  });
+
+  it("fails a recoloured figure as another character on the colour histogram", async () => {
+    const base = await encodePng(figure());
+    const green = figure();
+    for (let i = 0; i < green.data.length; i += 4) if (green.data[i + 3]) green.data.set([40, 200, 60], i);
+    const m = await measureEdit(await onCanvas([green], 5), base);
+    expect(m.metrics.baseHistogramDistance!).toBeGreaterThan(MAX_BASE_HISTOGRAM);
+    expect(m.problems).toContain("other_character");
+    expect(m.ok).toBe(false);
+  });
+
   it("lets the product's check decide when it is given one", async () => {
     const base = await encodePng(figure());
     const good = await syntheticEdit(base);
@@ -148,8 +221,12 @@ describe("state-picture edits, dry runs", () => {
     expect(EvalRun.parse(JSON.parse(readFileSync(a.file, "utf8")))).toEqual(run);
     expect(run.items.map((i) => i.item)).toEqual(EDITS.map((e) => e.id));
     expect(run.items.every((i) => i.ok && i.usd === 0)).toBe(true);
-    expect(run.summary.editsPassed).toMatchObject({ mean: 1, n: 6 });
-    expect(run.summary.checksPassed).toMatchObject({ mean: 1, n: 6 });
+    expect(run.summary["edit.keptBase"]).toMatchObject({ mean: 1, n: 6, items: 6 });
+    // Sheet columns are over the sheets only: an edits-only run reports none of them.
+    expect(run.summary.checksPassed).toBeUndefined();
+    expect(run.summary.ok).toBeUndefined();
+    // Not judged: the judged edit columns do not exist yet.
+    expect(run.summary["edit.usable"]).toBeUndefined();
     for (const it of run.items) {
       expect(it.flags!.stateCheck).toBe(productCheckPresent() ? "product" : "independent");
       expect(it.metrics.changedShare!).toBeGreaterThan(MIN_CHANGED_SHARE);

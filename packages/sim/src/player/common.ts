@@ -6,6 +6,7 @@ import { overlapsTile } from "../world/collide";
 import { hurtPlayer } from "../combat/damage";
 import { areaDamage, breakTile } from "../combat/zones";
 import { Team } from "../entity";
+import { skyAt } from "../world/sky";
 
 type MoveFx = "jump" | "double_jump" | "land" | "dash" | "wall_jump" | "step" | "ground_pound" | "splash" | "bounce";
 
@@ -43,13 +44,17 @@ export function trackSafeSpot(g: Game): void {
   }
 }
 
-/** Hazard tiles, pits (top) and falling out of the world (side) cost health and return the player to safe ground. */
+/** How far inside the player's body a hazard tile must reach before it hurts (also read by player/space.ts). */
+export const HAZARD_MARGIN = 0.15;
+
+/** Hazard tiles, pits and open sky (top) and falling out of the world (side) cost health and return the player to safe ground. */
 export function hazardCheck(g: Game): void {
   const e = g.player;
   const P = g.d.pl;
   if (P.dashT > 0 || !e.alive) return;
-  const fell = g.side ? e.y > g.grid.h + 3 : g.grid.atf(e.x, e.y) === Tile.Pit;
-  const hazard = overlapsTile(g.grid, e, Tile.Hazard, 0.15);
+  // Top view: a pit, or open sky over an islands channel (Water for collision, so a swimmer gets in; world/sky.ts).
+  const fell = g.side ? e.y > g.grid.h + 3 : g.grid.atf(e.x, e.y) === Tile.Pit || (g.grid.atf(e.x, e.y) === Tile.Water && skyAt(g.area, Math.floor(e.x), Math.floor(e.y)));
+  const hazard = overlapsTile(g.grid, e, Tile.Hazard, HAZARD_MARGIN);
   if (!fell && !hazard) return;
   const dmg = Math.max(1, Math.round(g.d.state.player.maxHp * FEEL.hazardDamagePct));
   // Even when invulnerable (no damage), the player is put back so they never stand in a hazard.

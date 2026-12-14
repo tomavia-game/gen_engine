@@ -4,7 +4,7 @@ import type { GameAcc } from "./acc";
 import type { EpochMap } from "./epoch";
 import { humanView } from "./epoch";
 import { faredOf, humanAtFloor } from "./summary";
-import { getOwn, isoTime } from "./util";
+import { getOwn, isoDay } from "./util";
 
 /**
  * Each game's row from people's play in its latest content epoch; a game under
@@ -23,7 +23,7 @@ export function buildIndex(accs: readonly GameAcc[], now: number, epochs: EpochM
   games.sort((a, b) => (a.game < b.game ? -1 : a.game > b.game ? 1 : 0));
   return TelemetryIndex.parse({
     v: 1,
-    generatedAt: isoTime(now),
+    generatedAt: isoDay(now),
     sessions: games.reduce((s, g) => s + g.sessions, 0),
     games,
   });

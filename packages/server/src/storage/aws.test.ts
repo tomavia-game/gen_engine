@@ -48,6 +48,10 @@ function fakeDynamo() {
             if (!cur || cur.rev !== input.ExpressionAttributeValues[":r"]) fail();
           } else if (input.ConditionExpression === "attribute_exists(pk) AND attribute_not_exists(#r)") {
             if (!cur || cur.rev !== undefined) fail();
+          } else if (input.ConditionExpression === "#d = :was") {
+            // The name is aliased, never bare (a reserved word would fail every write on the real table).
+            expect(input.ExpressionAttributeNames).toEqual({ "#d": "doc" });
+            if (!cur || cur.doc !== input.ExpressionAttributeValues[":was"]) fail();
           } else if (input.ConditionExpression) throw new Error(`fake dynamo: unexpected condition ${input.ConditionExpression}`);
           items.set(key(input.Item), clone(input.Item));
           return {};
@@ -194,6 +198,23 @@ describe("AwsStorage", () => {
 
     const list = (await (await handler(req("GET", "/api/games"))).json()) as { games: GameRecord[] };
     expect(list.games.map((g) => g.id)).toEqual([done.gameId]);
+  });
+
+  it("writes a card conditionally: only over the card that was read, so a publish never loses to upkeep", async () => {
+    const { storage } = setup();
+    const card = { v: 1, gameId: "g1", version: 1, at: 1, what: { keywords: ["hair"], embedding: { model: "m", vector: [0.1234, -0.5] } } } as unknown as import("@gen/spec").ReferenceCard;
+    await storage.putReference(card);
+    const read = (await storage.getReference("g1"))!;
+    // A publish writes version 2 between the read and the write.
+    await storage.putReference({ ...card, version: 2 });
+    expect(await storage.putReferenceIf({ ...read, what: { ...read.what, subject: "text" } }, read)).toBe(false);
+    expect((await storage.getReference("g1"))!.version).toBe(2);
+    // Unchanged since it was read: written.
+    const again = (await storage.getReference("g1"))!;
+    expect(await storage.putReferenceIf({ ...again, what: { ...again.what, subject: "text" } }, again)).toBe(true);
+    expect((await storage.getReference("g1"))!.what.subject).toBe("text");
+    // No card at all: nothing to replace.
+    expect(await storage.putReferenceIf({ ...card, gameId: "none" }, card)).toBe(false);
   });
 
   it("lists published games newest first across query pages, and the games before a time", async () => {
@@ -373,6 +394,38 @@ describe("AwsStorage", () => {
     await storage.putPlayData({ lessons: null, calibration: { v: 1 }, index: { v: 1, games: [] }, at: 456 });
     expect([...ddb.items.values()].filter((it) => it.pk === "teldata")).toHaveLength(4);
     expect(await storage.getPlayData()).toEqual({ lessons: null, calibration: { v: 1 }, index: { v: 1, games: [] }, at: 456 });
+    expect(s3.objects.size).toBe(0);
+  });
+
+  it("keeps the export's session guard under telguard, chunked with the head last, apart from every game's pending item (code review 5)", async () => {
+    const { ddb, s3, storage } = setup();
+    expect(await storage.getTelemetryGuard()).toBeNull();
+    // About 700 kB with non-ASCII text: more than one item holds.
+    const big = { v: 1, s: Object.fromEntries(Array.from({ length: 3000 }, (_, i) => [`game0001|h|sess${i}`, { at: i, q: [[0, i]], o: ["r:q_é#0"], n: { pad: "ü".repeat(20) } }])) };
+    const order: string[] = [];
+    const send = ddb.send.bind(ddb);
+    ddb.send = async (cmd: { constructor: { name: string }; input: any }) => {
+      if (cmd.constructor.name === "PutCommand" && cmd.input.Item?.pk === "telguard") order.push(String(cmd.input.Item.sk));
+      return send(cmd);
+    };
+    await storage.putTelemetryGuard(big);
+    expect(order.length).toBeGreaterThan(2);
+    expect(order.at(-1)).toBe("state");
+    const items = [...ddb.items.values()].filter((it) => it.pk === "telguard");
+    for (const c of items.filter((it) => it.sk !== "state")) {
+      expect(String(c.sk)).toMatch(/^chunk#\d{3}$/);
+      expect(Buffer.byteLength(String(c.s), "utf8")).toBeLessThanOrEqual(300_000);
+      expect(Number(c.ttl)).toBeGreaterThan(Math.floor(Date.now() / 1000));
+    }
+    expect(await storage.getTelemetryGuard()).toEqual(big);
+    // A game with the old reserved id is an ordinary pending item; the guard is not one.
+    await storage.putTelemetryPending("sessionguard0", { v: 1, game: "sessionguard0" });
+    expect(await storage.getTelemetryPending("sessionguard0")).toEqual({ v: 1, game: "sessionguard0" });
+    expect(await storage.getTelemetryGuard()).toEqual(big);
+    // A smaller state replaces it and the chunks it no longer needs are deleted.
+    await storage.putTelemetryGuard({ v: 1, s: {} });
+    expect([...ddb.items.values()].filter((it) => it.pk === "telguard").map((it) => it.sk).sort()).toEqual(["chunk#000", "state"]);
+    expect(await storage.getTelemetryGuard()).toEqual({ v: 1, s: {} });
     expect(s3.objects.size).toBe(0);
   });
 

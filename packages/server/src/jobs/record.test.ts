@@ -24,7 +24,7 @@ describe("the build record (issue #47)", () => {
     expect(rec).toMatchObject({ v: 1, jobId: end.id, gameId: end.gameId, outcome: "done" });
     expect(rec.pipeline?.report?.ok).toBe(true);
     expect(rec.pipeline?.repair).toEqual({ rounds: 0 });
-    expect(rec.pipeline?.notes).toEqual(["fake pipeline: fixture game"]);
+    expect(rec.pipeline?.notes).toEqual(["fake pipeline: fixture game", "references: mode art; 0 cards read, 0 compared; the library is empty"]);
     expect(rec.pipeline?.sections).toEqual({ brief: { title: "Emberwake" } });
     // Not on the job the creator reads.
     expect(JSON.stringify(end)).not.toMatch(/fake pipeline: fixture game/);

@@ -161,7 +161,10 @@ describe("free-roam sources", () => {
     g.inject({ quests: { done_q: -1 } });
     run(g, 2);
     const c = buildTodo(g).find((t) => t.id === "companion:rook_tamsin");
-    expect(c?.text).toMatch(/press \{(option|interact)\} to ask/);
+    // Never "{option}": beside a property or a job sign that key buys or starts the job (prompts.ts puts the city's
+    // offers first), so the line names the choice itself, which shows its key, or Interact for someone with no words.
+    expect(c?.text).not.toContain("{option}");
+    expect(c?.text).toMatch(/pick "Ask .+ to come along" from the choices shown beside them|press \{interact\} to ask/);
   });
 
   it("hidden things left in the district", () => {

@@ -13,6 +13,7 @@ import { signalObjective } from "./objectives";
 import { noteTalk } from "./acts";
 import { acceptOffer, declineOffer, offerMarkers, offerView, onDialogueEnded, onInteract, tickOffers } from "./offers";
 import { tickPark } from "./park";
+import { dropBeginCalls } from "../story/calls";
 import { abandonMission, beginRecord, failStage, reloadStages, retryStage, tickStages } from "./stages";
 
 export const missionSystem: OpenSystem = {
@@ -29,6 +30,8 @@ export const missionSystem: OpenSystem = {
   },
 
   signal(g, type, ref, n) {
+    // Begin calls of stages that passed in this tick, the mission ending with them, are not played after its end.
+    if (type === "quest_done") dropBeginCalls(g, ref);
     if (type === "interact") onInteract(g, ref);
     else if (type === "dialogue_ended") onDialogueEnded(g, ref);
     for (const q of g.d.quests) {

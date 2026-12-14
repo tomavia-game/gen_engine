@@ -3,8 +3,13 @@
  * notes, call lines, act titles and intros, endings, side job, property and animal names.
  */
 import { describe, expect, it } from "vitest";
-import type { GameSpec } from "@gen/spec";
-import { checkText, collectText, plainTextIssues, readableText } from "./text";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { OBJECTIVES, parseSpec, type GameSpec } from "@gen/spec";
+import { FIXTURES } from "@gen/spec/fixtures";
+import { checkText, collectText, plainTextIssues, readableText, startsWithVerb } from "./text";
+import { staticCheck } from "./static";
 import { openFixture } from "./open/testkit";
 import type { TextFinder } from "./context";
 
@@ -93,5 +98,37 @@ describe("plain-text rules for the new text", () => {
     const s = fleshed();
     s.items.at(-1)!.desc = "The crates come in at...";
     expect(codesAt(s, `items[${s.items.length - 1}].desc`)).toEqual(["text.filler_line"]);
+  });
+});
+
+describe("objective verbs (#115)", () => {
+  it("\"Tame an animal\" starts with a verb, and so does every objective the engine names", () => {
+    const s = openFixture("open_sundered_vale");
+    s.quests[0]!.stages[0]!.text = "Tame an animal";
+    s.quests[0]!.stages[0]!.objective = { type: "tame", ref: "", to: "", n: 1 };
+    expect(plainTextIssues(s).filter((i) => i.path === "quests[0].stages[0].text" && i.code === "text.no_verb")).toEqual([]);
+    for (const k of Object.keys(OBJECTIVES)) if (k !== "choice" && k !== "job") expect(startsWithVerb(`${k} the thing`, true), k).toBe(true);
+    for (const w of ["Discover a ruin", "Tail Vesh to the docks", "Sail to Pier Nine", "Finish 3 fares for Night Cab", "Make the Stone Pick"]) expect(startsWithVerb(w, true), w).toBe(true);
+  });
+
+  it("in a regional game the engine's open-world verbs are not a title's verb: \"Race Day\" is still not an instruction", () => {
+    for (const w of ["Race Day", "Tail of the Comet", "Make Haste", "Craft Fair", "Tame Hearts", "Ride Home", "Discover Hour"]) expect(startsWithVerb(w), w).toBe(false);
+    const s = parseSpec(FIXTURES.top_lanternfox!);
+    s.quests[0]!.title = "Race Day";
+    expect(plainTextIssues(s).filter((i) => i.path === "quests[0].title").map((i) => i.code)).toEqual(["text.no_verb"]);
+    // An open world's mission title is a name on the offer card and is not asked to be an instruction.
+    const o = openFixture("open_saltmarrow");
+    const mi = o.quests.findIndex((q) => q.mission);
+    o.quests[mi]!.title = "Race the Harbour Loop";
+    expect(plainTextIssues(o).filter((i) => i.path === `quests[${mi}].title`)).toEqual([]);
+  });
+
+  it("the shipped Woolwind no longer warns no_verb on its tame stage; the untargeted tame is its own warning", () => {
+    const s = parseSpec(JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "..", "pipeline", "src", "testing", "study", "sky-shepherd.spec.json"), "utf8")));
+    const qi = s.quests.findIndex((q) => q.stages.some((st) => st.text === "Tame an animal"));
+    const si = s.quests[qi]!.stages.findIndex((st) => st.text === "Tame an animal");
+    const issues = staticCheck(s).issues;
+    expect(issues.filter((i) => i.code === "text.no_verb" && i.path === `quests[${qi}].stages[${si}].text`)).toEqual([]);
+    expect(issues.filter((i) => i.code === "wild.tame_any").map((i) => i.path)).toEqual([`quests[${qi}].stages[${si}].objective.ref`]);
   });
 });

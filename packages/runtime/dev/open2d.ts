@@ -4,17 +4,19 @@
  * generator with world=real once it builds open worlds). For looking at the
  * renderer in a browser and for headless screenshots (scripts/open2d-shots.mjs).
  *
- * Query: game=open_saltmarrow|open_sundered_vale  hour=0..24  drive=1  at=x,y
+ * Query: game=open_saltmarrow|open_sundered_vale  bundle=<open3d bundle name>  hour=0..24  drive=1  at=x,y
  *        assets=none  quality=low  world=real  edits=1  frames=<n>
  *        flesh=1 (companions, bubbles, cones, pets, crops, fishing, and one of each event near the end)
  *        sneak=1  roof=1
  *        stage=intact|dented|smoking|burning|wreck|all (three vehicles in a damage stage beside the start, or one of each)
  *        blast=<n> (the middle burning vehicle blows up n frames before the shot)  crash=1 (a crash and a skid near the end)
  *        wreckart=derived (drop the class wreck slots: the husk is the vehicle's own top frame charred)
+ *        fireart=none (drop the painted fire and smoke slots: the procedural stand-ins draw them)
  */
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
-import { Tile, type BuiltWorld, type ResolvedAssets } from "@gen/spec";
+import { Tile, type BuiltWorld, type GameSpec, type ResolvedAssets } from "@gen/spec";
 import { Renderer2D } from "../src/render2d/Renderer2D";
+import { replaceRetiredFiles } from "../src/assets/retired";
 import { mockOpenState, mockOpenWorld } from "../src/render2d/open";
 import { MOCK_STAGES, mockBlastEvents, mockCrashEvents, mockVehicleStages, type MockStage } from "../src/render2d/open/mock";
 import { addFleshMock, mockFleshEvents } from "../src/render2d/open/flesh2d/mock";
@@ -32,22 +34,31 @@ const q = new URLSearchParams(location.search);
 
 async function main(): Promise<void> {
   const game = q.get("game") ?? "open_saltmarrow";
-  const spec = OPEN_FIXTURES[game];
+  // bundle=<name>: a 3D harness bundle (scripts/build-open3d.ts, dev/dist/open3d/<name>.json) with its
+  // own spec, real world and resolved art, e.g. a probe spec built with --spec.
+  const bundled = q.get("bundle")
+    ? ((await (await fetch(`./dist/open3d/${q.get("bundle")}.json`)).json()) as { spec: GameSpec; world: BuiltWorld; assets: ResolvedAssets })
+    : null;
+  const spec = bundled?.spec ?? OPEN_FIXTURES[game];
   if (!spec) throw new Error(`no open fixture ${game}`);
-  let world: BuiltWorld = mockOpenWorld(spec);
-  if (q.get("world") === "real") {
+  let world: BuiltWorld = bundled?.world ?? mockOpenWorld(spec);
+  if (!bundled && q.get("world") === "real") {
     const build = resolveBuildWorld();
     if (!build) throw new Error("buildWorld is not available");
     world = build(spec, Number(q.get("seed") ?? "1"));
   }
+  // nosky=1: open sky drawn as before it existed, as water (the negative control, see dev/harnessOpen.ts).
+  if (q.get("nosky") === "1") for (const a of Object.values(world.areas)) for (const m of a.materials) if (m?.key.endsWith(":sky")) m.key = m.key.replace(/:sky$/, ":floor");
   const area = world.areas[world.startArea]!;
   if (!area.open) throw new Error(`start area ${area.id} is not an open area`);
   let assets: ResolvedAssets = { base: "/library/", slots: {}, assets: {} };
-  if (q.get("assets") !== "none") {
+  if (bundled && q.get("assets") !== "none") assets = bundled.assets;
+  else if (q.get("assets") !== "none") {
     const res = await fetch(`./dist/open/${game}.json`);
     if (res.ok) assets = (await res.json()) as ResolvedAssets;
   }
   if (q.get("wreckart") === "derived") for (const k of Object.keys(assets.slots)) if (k.startsWith("vehicle:_wreck_")) delete assets.slots[k];
+  if (q.get("fireart") === "none") for (const k of ["fx:fire", "fx:smoke"]) delete assets.slots[k];
   const at = q.get("at")?.split(",").map(Number);
   if (at && at.length === 2) area.anchors.start = { x: at[0]!, y: at[1]! };
   const hour = Number(q.get("hour") ?? "12");
@@ -70,7 +81,7 @@ async function main(): Promise<void> {
   const crash = q.get("crash") === "1";
   const canvas = document.getElementById("c") as HTMLCanvasElement;
   const r = new Renderer2D();
-  await r.init({ canvas, spec, world, assets, quality: q.get("quality") === "low" ? "low" : "high" });
+  await r.init({ canvas, spec, world, assets: replaceRetiredFiles(assets), quality: q.get("quality") === "low" ? "low" : "high" });
   r.resize(innerWidth, innerHeight, Math.min(2, devicePixelRatio || 1));
   const frames = Number(q.get("frames") ?? "90");
   const times: number[] = [];

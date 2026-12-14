@@ -87,6 +87,19 @@ describe("property", () => {
     expect(run(g, 30).some((e) => e.t === "property")).toBe(false);
   });
 
+  // Issue #76: "Earn 400 more dollars with Night Fares at Night Fares in Fishtown".
+  it("the way to earn a price names a job named for its place once", () => {
+    const g = cityGame((s) => {
+      s.jobs = (s.jobs ?? []).map((j) => (j.at === "cab_rank" ? { ...j, name: "Gull Cabs" } : j));
+      s.quests = [quest({ id: "m", title: "A Place Of Your Own", desc: "Buy the Quay Loft.", main: true, stages: [{ text: "Buy the Quay Loft", objective: { type: "buy", ref: "quay_loft" } }], mission: { kind: "side", giver: "rook_tamsin", reward: 1 } })];
+    });
+    g.inject({ quests: { m: 0 } });
+    run(g, 2);
+    const text = g.state.guide?.instruction ?? "";
+    expect(text).toMatch(/^Earn \d+ more \w+ with Gull Cabs in /);
+    expect(text).not.toMatch(/Gull Cabs at Gull Cabs/);
+  });
+
   it("a buy objective completes on buying, and give_property owns it without paying", () => {
     const g = cityGame((s) => {
       s.quests = [quest({ id: "m", title: "A Place Of Your Own", desc: "Buy the Quay Loft.", main: true, stages: [{ text: "Buy the Quay Loft", objective: { type: "buy", ref: "quay_loft" } }], mission: { kind: "side", giver: "rook_tamsin", reward: 1 } })];
@@ -227,6 +240,21 @@ describe("busted", () => {
     expect(g.state.player.inventory.pistol_item ?? 0).toBe(g.state.player.inventory.pistol_item ?? 0);
     run(g, 10);
     expect(core(g).respawns).toBeGreaterThan(0);
+  });
+
+  it("an arrest is reported once, as an arrest, with what it cost (#134)", () => {
+    const g = cityGame();
+    const cop = wanted(g, 2);
+    g.player.hp = 1;
+    hurtPlayer(g, 50, hitOpts(cop.id));
+    const ev = run(g, 120);
+    const b = ev.filter((e) => e.t === "busted") as Extract<SimEvent, { t: "busted" }>[];
+    expect(b).toHaveLength(1);
+    const lines = toasts(ev);
+    // One line: no knockout line for the same respawn, and no "you lost the law" for stars the arrest cleared.
+    expect(lines.filter((t) => /arrest|Busted|went down|took you down|woke up|You lost/i.test(t))).toHaveLength(1);
+    const cur = g.spec.items.find((i) => i.id === g.spec.progression.currency)!.name;
+    expect(lines.find((t) => /arrested/.test(t))).toMatch(new RegExp(`^You were arrested\\. It cost you ${b[0]!.cost} ${cur}\\. You kept your weapons and were let go at .+\\.$`));
   });
 
   it("a lethal hit from the law at two stars is an arrest, not a fall", () => {

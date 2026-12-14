@@ -62,11 +62,11 @@ const noModels = {
   routing: () => ({ notes: [] }),
 } as unknown as Models;
 
-async function ladder(spec: GameSpec, combat?: string) {
+async function ladder(spec: GameSpec, combat?: string, axes: Partial<Run["axes"]> = {}) {
   const d = decompile(spec);
   const run = {
     host: { env: {} } as Run["host"], models: noModels, meter: new CostMeter(), clock: realClock, deadline: new Deadline(realClock, 1_200_000),
-    prompt: "", gameId: "promises", seed: spec.meta.seed, axes: { ...d.axes, ...(combat ? { combat } : {}) }, preferences: [], log: () => {}, timings: {}, notes: [] as string[],
+    prompt: "", gameId: "promises", seed: spec.meta.seed, axes: { ...d.axes, ...(combat ? { combat } : {}), ...axes } as Run["axes"], preferences: [], log: () => {}, timings: {}, notes: [] as string[],
     progress: async () => {},
     ...(spec.open ? { open: spec.open.family } : {}),
   } satisfies Run;
@@ -310,8 +310,9 @@ describe("no fighting, the request's core and the change list", () => {
   it("the core of a game that promised no fighting holds nothing peace removes, so no rung is refused for lost fights", () => {
     const authored = peaceful();
     const repaired = peaceFix(false).apply(authored).spec;
-    // The old way: the core read from the game as written refuses the peace-repaired game itself.
-    expect(coreLost(coreOf(authored, axes), repaired).join("; ")).toMatch(/fight|waves/);
+    // Read from the game as written, the core of a game that promised no fighting holds no fight beats either
+    // (core.ts, round B's hotel), so it does not refuse the peace-repaired game.
+    expect(coreOf(authored, axes).beats.filter((b) => FIGHT_BEATS.has(b))).toEqual([]);
     // The fix: the core is read from the peace-repaired written game.
     const core = coreOf(peaceBase(authored), axes);
     expect(core.beats.filter((b) => FIGHT_BEATS.has(b))).toEqual([]);
@@ -333,4 +334,72 @@ describe("no fighting, the request's core and the change list", () => {
     const cut = { ...shipped, regions: shipped.regions.slice(0, -1) } as GameSpec;
     expect(creatorChanges(authored, cut).some((l) => /cut to make the game playable/.test(l) && l.includes(shipped.regions[shipped.regions.length - 1]!.name))).toBe(true);
   });
+});
+
+/**
+ * The same, through the whole regional ladder (the round's lead, after code review 5): a dungeon crawler
+ * (its recipe plans combat_room) that promised no fighting, with a region whose only core beat is a fight.
+ * The stand-in bot loses until the third rung that is played, so the ladder has to climb; the rungs are
+ * played rather than refused for the fights peace took out, and nothing the creator reads says fights
+ * were cut or could not be made playable.
+ */
+describe("no fighting through the regional ladder (dungeon_crawler)", () => {
+  const axes = { genre: "dungeon_crawler" as const };
+  function crawler(): GameSpec {
+    const s = structuredClone(FIXTURES.top_lanternfox!) as GameSpec;
+    s.brief.checklist.push({ id: "c_uses_weapon_kind_none", text: "No fighting.", check: "uses_weapon_kind", ref: "none", n: 1 } as GameSpec["brief"]["checklist"][number]);
+    // The Marsh Road's only challenge is a fight room (no ambush, no miniboss): its core is a fight.
+    const road = s.regions.find((r) => r.id === "marsh_road")!;
+    road.beats = road.beats.map((b) => (b.beat === "ambush" ? { beat: "combat_room" } : b)).filter((b) => b.beat !== "miniboss") as typeof road.beats;
+    return parseSpec(s);
+  }
+  const blamesFights = /fights?\b[^.]*(cut|playable)|lost its fights|no fights are left|fights?[^.]*unplayable/i;
+
+  it("the written game's core has the road's fight, and only the peace promise takes it out", () => {
+    // Without the promise the road's fight is the genre's core there.
+    const fighting = crawler();
+    fighting.brief.checklist = fighting.brief.checklist.filter((c) => c.check !== "uses_weapon_kind");
+    expect(coreOf(fighting, axes).regions["marsh_road"]).toEqual(["combat_room"]);
+    // With it, the core has no fight: `coreOf` leaves fights out of a peaceful game's core itself (stream L's
+    // story-core work, merged here), and the ladder's base is the game after peace (`peaceBase`), which agrees.
+    expect(coreOf(crawler(), axes).regions["marsh_road"]).toBeUndefined();
+    expect(coreOf(peaceBase(crawler()), axes).regions["marsh_road"]).toBeUndefined();
+  });
+
+  it("a rung is played and lost, the rung that settles the situation is won, and no line blames the fights", async () => {
+    const was = play.regional;
+    // The situation, not a count of bot runs: the bot loses while the Marsh Road is still the large open
+    // overworld, which only the layouts rung (fixes.ts, layoutFix) turns into a medium dungeon. The rung before
+    // it (leaving out extras) is played on its two seeds and lost; the layouts rung is won. Peace took the
+    // road's fight out, and no rung is refused for it (core_lost).
+    const wide = (s: GameSpec) => s.regions.some((r) => r.layout === "top_overworld" || r.size === "L");
+    play.regional = (s) => !wide(s);
+    try {
+      const r = await ladder(crawler(), "none", axes);
+      expect(r.ladder.steps, JSON.stringify(r.ladder.runs)).toEqual(["trim", "layouts"]);
+      expect(r.ladder.runs.filter((x) => /^trim/.test(x) && /lost/.test(x)).length).toBe(2);
+      expect(wide(r.spec)).toBe(false);
+      expect(r.ladder.fixes.filter((f) => /core_lost/.test(f) && /fight|waves/.test(f))).toEqual([]);
+      expect(fightsIn(r.spec)).toEqual([]);
+      expect(r.changes[0]).toMatch(/^You asked for no fighting; the game has none/);
+      expect(r.changes.filter((l) => blamesFights.test(l))).toEqual([]);
+    } finally {
+      play.regional = was;
+    }
+  }, 240_000);
+
+  it("when every rung fails, the error the creator reads does not say the fights were unplayable", async () => {
+    const was = play.regional;
+    play.regional = () => false;
+    try {
+      const err = await ladder(crawler(), "none", axes).then(() => null, (e: Error) => e);
+      expect(err).toBeTruthy();
+      expect(err!.message).not.toMatch(blamesFights);
+      const detail = (err as Error & { detail?: { ladder?: { steps: string[]; fixes: string[] } } }).detail;
+      expect(detail?.ladder?.steps.length).toBeGreaterThanOrEqual(3);
+      expect((detail?.ladder?.fixes ?? []).filter((f) => /core_lost/.test(f) && /fight|waves/.test(f))).toEqual([]);
+    } finally {
+      play.regional = was;
+    }
+  }, 240_000);
 });

@@ -266,8 +266,55 @@ const walkSpeed = (g: Game) => (g.moveSpeed || TOP.moveSpeed[2]!) * STORY.tailWa
 const STALL = 0.4;
 const DODGE = 0.8;
 
+/** Seconds a walking target may stay within BOX_R tiles of one spot before it slips past what boxes it in. */
+const BOXED = 4;
+const BOX_R = 1.5;
+/** How far along its route (tiles) a boxed-in walker may slip to a free spot. */
+const SLIP = 5;
+
+/**
+ * Two parked cars either side of a walking target (the player's own left at the kerb, round A acceptance on
+ * the city, seed 4) box it in: sidesteps only bounce it between them. After BOXED seconds in one spot it
+ * slips through to the first free spot along its route within SLIP tiles, as a person squeezes between cars.
+ */
+function unbox(g: Game, npc: Entity, rec: TailData): void {
+  if (rec.bx === undefined || rec.by === undefined || Math.hypot(npc.x - rec.bx, npc.y - rec.by) > BOX_R) {
+    rec.bx = npc.x;
+    rec.by = npc.y;
+    rec.bt = 0;
+    return;
+  }
+  rec.bt = (rec.bt ?? 0) + g.dt;
+  if (rec.bt < BOXED) return;
+  rec.bt = 0;
+  // Along the route from where it stands, half a tile at a time: the first free spot past BOX_R.
+  let ax = npc.x;
+  let ay = npc.y;
+  let walked = 0;
+  for (let i = rec.pi; i < rec.path.length && walked < SLIP; i++) {
+    const pt = rec.path[i]!;
+    const len = Math.hypot(pt.x - ax, pt.y - ay);
+    for (let t = 0.5; t <= len && walked + t <= SLIP; t += 0.5) {
+      const x = ax + ((pt.x - ax) * t) / len;
+      const y = ay + ((pt.y - ay) * t) / len;
+      if (Math.hypot(x - npc.x, y - npc.y) < BOX_R || g.grid.blocked(Math.floor(x), Math.floor(y), npc.mask) || coveredBy(g, npc, { x, y })) continue;
+      npc.x = x;
+      npc.y = y;
+      npc.vx = npc.vy = 0;
+      rec.pi = i;
+      rec.lx = rec.bx = x;
+      rec.ly = rec.by = y;
+      return;
+    }
+    walked += len;
+    ax = pt.x;
+    ay = pt.y;
+  }
+}
+
 /** Walk the road route toward the destination. */
 function walk(g: Game, npc: Entity, rec: TailData): void {
+  unbox(g, npc, rec);
   while (rec.pi < rec.path.length) {
     const pt = rec.path[rec.pi]!;
     if (rec.pi === rec.path.length - 1) break;

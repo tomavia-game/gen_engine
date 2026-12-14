@@ -1,0 +1,481 @@
+{
+ "job": "fb_recur_icons",
+ "group": "fb_recur_items",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "itm_fishing_rod",
+   "kind": "item",
+   "name": "Fishing Rod",
+   "tags": [
+    "fishing",
+    "rod",
+    "item",
+    "icon",
+    "tool",
+    "hook",
+    "orange",
+    "bent",
+    "wooden",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A bent wooden fishing rod with an orange line, a small reel and a steel hook, an item icon for a tool item.",
+   "biomes": [],
+   "file": "item/itm_fishing_rod.webp",
+   "w": 129,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 129,
+      "h": 192,
+      "px": 65,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 24,
+   "hueShare": 0.672,
+   "colors": [
+    "#190a03",
+    "#773a15",
+    "#362c25",
+    "#e65804",
+    "#a65827"
+   ],
+   "roles": [
+    "tool",
+    "item",
+    "fishing",
+    "rod",
+    "hook"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_recur_icons#0",
+    "batch": "fb_recur_items"
+   }
+  },
+  {
+   "id": "itm_snow_block",
+   "kind": "item",
+   "name": "Snow Block",
+   "tags": [
+    "snow",
+    "block",
+    "item",
+    "icon",
+    "material",
+    "cube",
+    "blue",
+    "white",
+    "pale",
+    "packed",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A white cube of packed snow with pale blue shaded sides, an item icon for a material item.",
+   "biomes": [],
+   "file": "item/itm_snow_block.webp",
+   "w": 177,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 177,
+      "h": 192,
+      "px": 89,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 213,
+   "hueShare": 0.354,
+   "colors": [
+    "#e8e7e4",
+    "#b8c7d7",
+    "#88a6c8",
+    "#191516",
+    "#678ab8"
+   ],
+   "roles": [
+    "material",
+    "item",
+    "snow",
+    "block",
+    "cube"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_recur_icons#0",
+    "batch": "fb_recur_items"
+   }
+  },
+  {
+   "id": "itm_jack_o_lantern",
+   "kind": "item",
+   "name": "Jack-O'-Lantern",
+   "tags": [
+    "jack",
+    "lantern",
+    "item",
+    "icon",
+    "collectible",
+    "pumpkin",
+    "carved",
+    "orange",
+    "grinning",
+    "face",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A small orange carved pumpkin with a grinning face lit from inside by a candle, an item icon for a collectible item.",
+   "biomes": [],
+   "file": "item/itm_jack_o_lantern.webp",
+   "w": 172,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 172,
+      "h": 192,
+      "px": 86,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 22,
+   "hueShare": 0.816,
+   "colors": [
+    "#e96703",
+    "#c94601",
+    "#882702",
+    "#260b01",
+    "#f78914"
+   ],
+   "roles": [
+    "collectible",
+    "item",
+    "pumpkin",
+    "lantern",
+    "carved"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_recur_icons#0",
+    "batch": "fb_recur_items"
+   }
+  },
+  {
+   "id": "itm_liquor_crate",
+   "kind": "item",
+   "name": "Liquor Crate",
+   "tags": [
+    "liquor",
+    "crate",
+    "item",
+    "icon",
+    "quest",
+    "wooden",
+    "cargo",
+    "closed",
+    "straw",
+    "poking",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A small closed wooden crate with straw poking from the slats and rope handles, an item icon for a quest item.",
+   "biomes": [],
+   "file": "item/itm_liquor_crate.webp",
+   "w": 171,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 171,
+      "h": 192,
+      "px": 86,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0.924,
+   "colors": [
+    "#774726",
+    "#a66839",
+    "#492814",
+    "#2a1306",
+    "#c58956"
+   ],
+   "roles": [
+    "quest",
+    "item",
+    "crate",
+    "wooden",
+    "cargo"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_recur_icons#0",
+    "batch": "fb_recur_items"
+   }
+  },
+  {
+   "id": "itm_handheld_radio",
+   "kind": "item",
+   "name": "Handheld Radio",
+   "tags": [
+    "handheld",
+    "radio",
+    "item",
+    "icon",
+    "quest",
+    "antenna",
+    "orange",
+    "green",
+    "way",
+    "short",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "An orange handheld two-way radio with a short antenna, a round speaker grille and one green light, an item icon for a quest item.",
+   "biomes": [],
+   "file": "item/itm_handheld_radio.webp",
+   "w": 99,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 99,
+      "h": 192,
+      "px": 50,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 21,
+   "hueShare": 0.763,
+   "colors": [
+    "#170a04",
+    "#f7660c",
+    "#483b35",
+    "#882805",
+    "#66544b"
+   ],
+   "roles": [
+    "quest",
+    "item",
+    "radio",
+    "handheld",
+    "antenna"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_recur_icons#0",
+    "batch": "fb_recur_items"
+   }
+  },
+  {
+   "id": "itm_copper_ore",
+   "kind": "item",
+   "name": "Copper Ore",
+   "tags": [
+    "copper",
+    "ore",
+    "item",
+    "icon",
+    "material",
+    "rock",
+    "orange",
+    "green",
+    "rough",
+    "chunk",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A rough chunk of rock with green and orange copper veins, an item icon for a material item.",
+   "biomes": [],
+   "file": "item/itm_copper_ore.webp",
+   "w": 190,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 190,
+      "h": 192,
+      "px": 95,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 27,
+   "hueShare": 0.569,
+   "colors": [
+    "#473828",
+    "#170c03",
+    "#685845",
+    "#977757",
+    "#285846"
+   ],
+   "roles": [
+    "material",
+    "item",
+    "ore",
+    "copper",
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_recur_icons#0",
+    "batch": "fb_recur_items"
+   }
+  },
+  {
+   "id": "itm_ship_scrap",
+   "kind": "item",
+   "name": "Ship Scrap",
+   "tags": [
+    "ship",
+    "scrap",
+    "item",
+    "icon",
+    "material",
+    "metal",
+    "wreck",
+    "twisted",
+    "piece",
+    "rusty",
+    "riveted",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A twisted piece of rusty riveted ship plating, an item icon for a material item.",
+   "biomes": [],
+   "file": "item/itm_ship_scrap.webp",
+   "w": 147,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 147,
+      "h": 192,
+      "px": 74,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 20,
+   "hueShare": 0.928,
+   "colors": [
+    "#874729",
+    "#180902",
+    "#866957",
+    "#572b17",
+    "#b76637"
+   ],
+   "roles": [
+    "material",
+    "item",
+    "scrap",
+    "metal",
+    "wreck"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_recur_icons#0",
+    "batch": "fb_recur_items"
+   }
+  },
+  {
+   "id": "itm_coil_module",
+   "kind": "item",
+   "name": "Coil Module",
+   "tags": [
+    "coil",
+    "module",
+    "item",
+    "icon",
+    "ability",
+    "wire",
+    "teal",
+    "brass",
+    "around",
+    "metal",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A teal coil of wire around a small metal core with two brass terminals, an item icon for a ability item.",
+   "biomes": [],
+   "file": "item/itm_coil_module.webp",
+   "w": 140,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 140,
+      "h": 192,
+      "px": 70,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 176,
+   "hueShare": 0.411,
+   "colors": [
+    "#030906",
+    "#034847",
+    "#076865",
+    "#032926",
+    "#877768"
+   ],
+   "roles": [
+    "ability",
+    "item",
+    "coil",
+    "wire",
+    "module"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_recur_icons#0",
+    "batch": "fb_recur_items"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T19:52:09.698Z"
+}

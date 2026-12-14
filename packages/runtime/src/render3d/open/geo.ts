@@ -21,6 +21,11 @@ export const K = {
   Rock: 6,
   /** The floor inside a building: hidden while it stands, an interior floor when it is cut away. */
   Floor: 7,
+  /**
+   * The rock underside of a floating island (skyVoid.ts): the per-vertex seed carries how deep the
+   * vertex hangs (0 at the rim, 1 at the point), and the shader darkens and hazes it with depth.
+   */
+  Under: 8,
 } as const;
 
 export class Geo {
@@ -74,7 +79,8 @@ export class Geo {
 
   /**
    * A flat-shaded quad from four corners [x, height, z, u, v], counter-clockwise
-   * as seen from the side it faces. The normal comes from the corners.
+   * as seen from the side it faces. The normal comes from the corners. A sixth corner value, when
+   * given, replaces `seed` for that corner (K.Under's depth).
    */
   quad(a: number[], b: number[], c: number[], d: number[], layer: number, kind: number, seed = 0): void {
     // Newell's normal from the diagonals, (c - a) x (d - b): robust for skewed (non-planar) quads.
@@ -85,7 +91,7 @@ export class Geo {
     nx /= l;
     ny /= l;
     nz /= l;
-    for (const p of [a, b, c, a, c, d]) this.v(p[0]!, p[1]!, p[2]!, nx, ny, nz, p[3]!, p[4]!, layer, kind, seed);
+    for (const p of [a, b, c, a, c, d]) this.v(p[0]!, p[1]!, p[2]!, nx, ny, nz, p[3]!, p[4]!, layer, kind, p[5] ?? seed);
   }
 
   /** A quad with a normal per corner (smooth terrain). Corners are [x, height, z, u, v, nx, ny, nz]. */

@@ -63,6 +63,7 @@ export const suite: Suite = {
   limits: [
     "Six games: the four hand-written fixtures and two generated specs copied from stored smoke results.",
     "The gold set was labelled by an agent reading the library's descriptions and tags, not by a person; only ids from each slot's shortlist were accepted, and slots with no acceptable candidate are left out of agreement.",
+    "Both labellers are models: the first is an agent of the Claude family and the second is gpt-6.2-astra. A model is not ranked on a column scored against labels its own family wrote: the Claude models are not ranked on \"Gold agreement (first labeller)\" and the OpenAI models are not ranked on \"Second labeller agreement\". \"Both labellers agreement\" (only picks both accept) is the column every model is ranked on and the one the overview shows, with the caveat that each family wrote half of those labels.",
     LABELLERS,
     "The model is shown six candidates per slot; the job's own checks (figure fit, one sprite per named character) can overrule a pick, so agreement measures the job with this model, not the model alone.",
     "Three repetitions per game by default; agreement is a share over the labelled slots of each game whose shortlist is still the one they were labelled against (17 to 45 per game when labelled).",

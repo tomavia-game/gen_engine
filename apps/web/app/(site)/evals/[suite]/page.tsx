@@ -6,7 +6,8 @@ import { FlagTableView, ResultsTable, SampleCard, TallyTableView } from "../../.
 import styles from "../../../../components/evals/evals.module.css";
 import { ALL_SUITE_IDS, loadEvals, loadRun, suiteInfo } from "../../../../lib/evals/data";
 import { bestPerColumn, latestRuns, reportedMetrics, unrankedRuns } from "../../../../lib/evals/rank";
-import { chartPicks, flagTables, humanize, itemOrder, shownRep, tallyTables } from "../../../../lib/evals/suite";
+import { FLAG_LABELS, TALLY_LABELS } from "../../../../lib/evals/labels";
+import { blockEntries, chartPicks, coverageSentence, flagTables, itemCoverage, hasScopes, humanize, itemOrder, itemScope, scopeBlocks, scopeHeading, scopeItemCount, scopeName, shownRep, tallyTables } from "../../../../lib/evals/suite";
 
 type Props = { params: Promise<{ suite: string }> };
 
@@ -34,6 +35,9 @@ export default async function SuitePage({ params }: Props) {
   const metrics = suite ? reportedMetrics(suite, latest) : [];
   const best = bestPerColumn(metrics, latest);
   const unranked = new Map(suite ? unrankedRuns(index, suite).map((u) => [u.entry.subject.id, u.reasons] as const) : []);
+  // Said where the items are listed: which of them the ranked runs really cover (from the runs).
+  const rankedRuns = runs.filter((r) => !unranked.has(r.subject.id));
+  const covers = suite ? coverageSentence(itemCoverage(suite.items, rankedRuns, allRuns.filter((e) => !rankedRuns.some((r) => r.id === e.id)).map(loadRun))) : null;
   const picks = chartPicks(metrics);
   const flags = flagTables(runs);
   const tallies = tallyTables(runs);
@@ -44,6 +48,16 @@ export default async function SuitePage({ params }: Props) {
   const noteMap = new Map<string, string[]>();
   for (const r of runs) for (const t of new Set([...r.limits.filter((l) => !suite?.limits.includes(l)), ...r.notes])) (noteMap.get(t) ?? noteMap.set(t, []).get(t)!).push(r.subject.label);
   const notes = [...noteMap.entries()];
+  const notesFor = new Set(runs.filter((r) => r.notes.length || r.limits.some((l) => !suite?.limits.includes(l))).map((r) => r.subject.id));
+  // A suite whose columns carry a scope (sheets, edits) shows one table per scope, each with only the
+  // models that report it, so no column or ranking mixes different sets of items.
+  const scoped = hasScopes(metrics);
+  const blocks = scopeBlocks(metrics);
+  const allMetrics = suite?.metrics ?? metrics;
+  // Samples follow the same blocks: an item goes under the scope whose columns it reports.
+  const itemGroups = scoped
+    ? [...new Set([...blocks.map((b) => b.scope), undefined])].map((scope) => ({ scope, items: items.filter((it) => itemScope(runs, it.id) === scope) })).filter((g) => g.items.length)
+    : [{ scope: undefined as string | undefined, items }];
   const scatterPoints = picks.scatter
     ? latest.flatMap((e) => {
         const sx = e.summary[picks.scatter!.x.id], sy = e.summary[picks.scatter!.y.id];
@@ -70,6 +84,7 @@ export default async function SuitePage({ params }: Props) {
         {suite?.items.length ? (
           <p className={styles.lede}>
             <strong>{suite.items.length} items:</strong> {suite.items.map((i) => i.label).join("; ")}.
+            {covers ? <> {covers}</> : null}
           </p>
         ) : null}
       </header>
@@ -89,7 +104,37 @@ export default async function SuitePage({ params }: Props) {
               to the highest repetition mean. The best value in each column is highlighted only among runs the <Link href="/evals/method#ranking">ranking rule</Link> ranks: three repetitions, on the
               newest code and art library; overlapping spreads are a tie. Scroll the table sideways on a small screen.
             </p>
-            <ResultsTable entries={latest} metrics={metrics} best={best} unranked={unranked} caption={`${title}: results per model`} />
+            {scoped ? (
+              <p className={styles.sectionNote}>
+                This suite measures different sets of items, and not every model ran every set, so each set has its own table and its own ranking: a number in one table is never compared with a
+                model that did not run the same items.
+              </p>
+            ) : null}
+            {blocks.map((b) => {
+              const rows = blockEntries(latest, b);
+              if (!rows.length) return null;
+              const head = b.scope ? scopeHeading(b.scope, scopeItemCount(rows, b.metrics)) : scoped ? "Every item" : undefined;
+              const hid = `results-${b.scope ?? "all"}`;
+              return (
+                <div key={b.scope ?? "all"} data-scope-block={b.scope ?? ""}>
+                  {head ? (
+                    <h3 id={hid} className={styles.scopeHead}>
+                      {head}
+                    </h3>
+                  ) : null}
+                  <ResultsTable
+                    entries={rows}
+                    metrics={b.metrics}
+                    best={best}
+                    unranked={unranked}
+                    suiteMetrics={allMetrics}
+                    notesFor={notesFor}
+                    block={b.scope}
+                    caption={`${title}: results per model${b.scope ? `, ${scopeName(b.scope).toLowerCase()}` : ""}`}
+                  />
+                </div>
+              );
+            })}
           </section>
 
           {scatterPoints.length > 1 || secondRows.length > 1 ? (
@@ -109,13 +154,15 @@ export default async function SuitePage({ params }: Props) {
               <h2 id="counts">Outcomes and counts</h2>
               {flags.map((t) => (
                 <div key={`f-${t.name}`} className={styles.section} style={{ marginTop: 0 }}>
-                  <h3>{humanize(t.name)}, per item</h3>
+                  <h3>{FLAG_LABELS[t.name]!.label}, per item and repetition</h3>
+                  <p className={styles.muted}>{FLAG_LABELS[t.name]!.about}</p>
                   <FlagTableView table={t} subjects={subjects} itemLabel={itemLabel} />
                 </div>
               ))}
               {tallies.map((t) => (
                 <div key={`t-${t.name}`} className={styles.section} style={{ marginTop: 0 }}>
-                  <h3>{humanize(t.name)}, summed over every item</h3>
+                  <h3>{TALLY_LABELS[t.name]!.label}, summed over every item and repetition</h3>
+                  <p className={styles.muted}>{TALLY_LABELS[t.name]!.about}</p>
                   <TallyTableView table={t} subjects={subjects} />
                 </div>
               ))}
@@ -125,20 +172,30 @@ export default async function SuitePage({ params }: Props) {
           <section className={styles.section} aria-labelledby="samples">
             <h2 id="samples">Sample outputs</h2>
             <p className={styles.sectionNote}>One repetition of each item per model, with that repetition&apos;s own numbers. Judged scores list every judge&apos;s score, the mean, the number of judges and the spread.</p>
-            {items.map((it) => (
-              <div key={it.id} className={styles.itemBlock}>
-                <h3>
-                  {it.label}
-                  <span className={styles.itemId}>{it.id}</span>
-                </h3>
-                <div className={styles.samples}>
-                  {runs.map((r) => {
-                    const shown = shownRep(r, it.id);
-                    return shown ? (
-                      <SampleCard key={r.id} run={r} item={shown} metrics={suite?.metrics ?? []} heading={r.subject.label} headingHref={modelHref(r.subject.id)} />
-                    ) : null;
-                  })}
-                </div>
+            {itemGroups.map((g) => (
+              <div key={g.scope ?? "all"} data-sample-scope={g.scope ?? ""}>
+                {scoped ? <h3 className={styles.scopeHead}>{g.scope ? scopeName(g.scope) : "Other items"}</h3> : null}
+                {g.items.map((it) => (
+                  <div key={it.id} className={styles.itemBlock}>
+                    {scoped ? (
+                      <h4>
+                        {it.label}
+                        <span className={styles.itemId}>{it.id}</span>
+                      </h4>
+                    ) : (
+                      <h3>
+                        {it.label}
+                        <span className={styles.itemId}>{it.id}</span>
+                      </h3>
+                    )}
+                    <div className={styles.samples}>
+                      {runs.map((r) => {
+                        const shown = shownRep(r, it.id);
+                        return shown ? <SampleCard key={r.id} run={r} item={shown} metrics={suite?.metrics ?? []} heading={r.subject.label} headingHref={modelHref(r.subject.id)} /> : null;
+                      })}
+                    </div>
+                  </div>
+                ))}
               </div>
             ))}
           </section>
@@ -159,7 +216,7 @@ export default async function SuitePage({ params }: Props) {
         ) : null}
         {notes.length ? (
           <>
-            <h3>Notes on the runs</h3>
+            <h3 id="run-notes">Notes on the runs</h3>
             <ul className={styles.list}>
               {notes.map(([text, who]) => (
                 <li key={text}>

@@ -31,6 +31,7 @@ import { closeMissions, finaleOnlyWins, missionMeta, missionQuests, openOrphanGa
 import { carryShopHeals, closeSandbox, closeSurvival, tierPrice } from "./open/closure";
 import { settleAmmo } from "./open/ammo";
 import { dropRouteToGiver, settleHeldCollects, splitSiblingActivates } from "./open/sense";
+import { settleMetStages } from "./open/met";
 import { settleItemNames, settlePlaceNames } from "./open/names";
 import { fixSeals, raiseSupply, sealFinale, sealPromised } from "./open/seals";
 import { alignToolLadder } from "./open/tiers";
@@ -41,13 +42,30 @@ import { fitSurviveStages } from "./waves";
 import { newTables, normActions, normConds, normGate, normObjective, normTrigger, resolveRef, type Ctx } from "./logic";
 import { lightPylons, pruneDangling } from "./prune";
 import { dropSpentAdvances } from "./spent";
+import { settleUnspentCurrency } from "./currency";
+import { settleGenVersion } from "./gen";
+import { dropDoubleTakes } from "./handovers";
+import { buildAccusation } from "./accusation";
+import { questionBeforeAccusing } from "./questioning";
+import { calmPeace } from "../stages/calm";
+import { promisesPeace } from "@gen/verify/peace";
 import { fillEmptyChests } from "./chests";
 import { SOLITARY_CHECK } from "../stages/solitary";
 import { gateStoryDoors } from "./storydoors";
+import { buildClueShowing } from "./clues";
+import { honestRescues } from "./rescue";
+import { stripBannerNames } from "./banners";
 import { decideChoices } from "./deciding";
+import { settleEndingChoices } from "./open/endings";
 import { elementUse } from "./elements";
 import { animalGives, buildFlesh } from "./open/flesh/build";
 import { settleFlesh } from "./open/flesh/settle";
+import { resolveJobRefs } from "./open/flesh/jobref";
+import { resolveTameRefs } from "./open/flesh/tameref";
+import { settleCollectibleHunts } from "./open/flesh/hunt";
+import { settleCompanionTiming, settleFactionMembers } from "./open/flesh/cast";
+import { settleKeySources } from "./open/keysource";
+import { settleSources } from "./open/sources";
 import { regionOrder, solve } from "./solver";
 import { SHOP_MAX_OPEN } from "./open/closure";
 import { abilityFor, aimFor, archetypeFor, beatFor, biomeFor, elementFor, inOpenMode, isIn, layoutFor, objectTypeFor, vocab, withOpenVocab } from "./view";
@@ -91,6 +109,12 @@ const MAX_BEATS = 16;
  * to twelve named characters, and conversations that follow the story through more
  * conditional openings. Regional games keep their caps.
  */
+/**
+ * Stages a model may write for one quest: more are cut here, as before. `QUEST_STAGES_MAX` in @gen/spec is
+ * higher only for stages compile adds itself (compile/questioning.ts); the authoring schemas set no count.
+ */
+export const AUTHORED_STAGES_MAX = 8;
+
 export const OPEN_CAPS = { quests: 24, dialogues: 28, npcs: 16, items: 40, objects: 40, starts: 6 } as const;
 
 export function compile(a: Authoring): CompileResult {
@@ -528,7 +552,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
         return oc && q.mission ? { ...stage, ...stageExtras(s, objective, ctx, winText) } : stage;
       })
       .filter((s): s is NonNullable<typeof s> => !!s)
-      .slice(0, 8);
+      .slice(0, AUTHORED_STAGES_MAX);
     if (!stages.length) return fix(`quest ${questIds[i]}: no stage had a valid objective; dropped`);
     quests.push({
       id: questIds[i]!, title: clip(q.title || titleCase(questIds[i]!), 50), desc: clip(q.desc, 200), main: bool(q.main), auto: bool(q.auto),
@@ -541,14 +565,26 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   /* -------------------------------------------------------------- dialogues */
 
   const dialogues: Dialogue[] = [];
+  /** Who each conversation was written for, as authored ("bea_and_kit" for a pair). */
+  const writtenFor = new Map<string, string>();
   rawDialogues.forEach((d, i) => {
     const dlg = normDialogue(d, dialogueIds[i]!, ctx, winText);
     if (!dlg) return fix(`dialogue ${dialogueIds[i]}: no usable nodes; dropped`);
     const owner = t.npc.resolve(d.npc) || t.npc.resolve(dlg.nodes.find((x) => t.npc.has(x.who))?.who);
     dialogues.push(dlg);
+    writtenFor.set(dlg.id, slug(str(d.npc) || owner || ""));
     const npc = npcs.find((x) => x.id === owner && !x.dialogue);
     if (npc) npc.dialogue = dlg.id;
   });
+  // A conversation written for a pair ("bea_and_kit") belongs to both people: the one the pair's id resolved to
+  // has it, and the other runs it too, instead of a one-line greeting that sets none of its flags.
+  for (const npc of npcs) {
+    if (npc.dialogue) continue;
+    const pair = dialogues.find((dl) => (writtenFor.get(dl.id) ?? "").split("_and_").includes(npc.id) && (writtenFor.get(dl.id) ?? "").includes("_and_"));
+    if (!pair) continue;
+    npc.dialogue = pair.id;
+    fix(`npc ${npc.id}: runs the conversation written for ${writtenFor.get(pair.id)}`);
+  }
   for (const npc of npcs) {
     if (npc.dialogue) continue;
     const id = t.dialogue.add(`${npc.id}_talk`);
@@ -748,23 +784,23 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     const home = ensureHome(c, ctx, regions, start, fix);
     const open = openBlock(c, ctx, { vehicles, factions }, home);
     // A mission that opens by going where it is offered loses that stage (issue #78).
-    dropRouteToGiver(quests, { npcs, regions }, fix);
-    closeMissions(quests, ctx, { spec: { npcs, regions, items, enemies, bosses, objects, start, player, vehicles, dialogues }, home, startVehicle: open.startVehicle,
+    dropRouteToGiver(quests, { npcs, regions, rules }, fix);
+    closeMissions(quests, ctx, { spec: { npcs, regions, items, enemies, bosses, objects, start, player, vehicles, dialogues, rules }, home, startVehicle: open.startVehicle,
       ...(blocks.length ? { drops: new Set(blocks.filter((b) => b.abundance > 0).flatMap((b) => b.drops.map((d) => d.item))), crafted: new Set(recipes.map((r) => r.item)) } : {}) }, fix);
     // A district the story says a mission opens is sealed behind the flag that mission sets (issue #22).
     sealPromised(regions, start, quests, npcs, fix);
     // World-shape issues V1 reports (seal kinds, one crossing per seal, no rep gate at home), repaired in code.
-    fixSeals(regions, start, items, quests, fix);
+    fixSeals(regions, start, items, quests, fix, { layout: open.layout, vehicles });
     // What the main chain must have can be had: put down what nothing gives, price what only shops sell low.
     settleRecipeInputs({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks }, fix, animalGives(c, ctx, items));
     settleMissionItems({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks }, home, fix, animalGives(c, ctx, items, true));
     settleChoices({ quests, npcs, dialogues } as Parameters<typeof settleChoices>[0], fix);
-    settleStages({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks, factions, vehicles, dialogues, open } as Parameters<typeof settleStages>[0], fix);
+    settleStages({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks, factions, vehicles, dialogues, open, rules } as Parameters<typeof settleStages>[0], fix);
     // The survival tool ladder meets rung by rung once the seals are final: each needed tool can be made from what
     // the tier below mines in the districts open by then (issue #34; the closure only broke the first rung).
     if (blocks.length) for (const m of alignToolLadder({ items, npcs, quests, player, start, regions, blocks, recipes, rules, objects })) fix(m);
     // "Ring the 3 Calm Bells" is each bell once, not the first bell three times (issue #84).
-    splitSiblingActivates(quests, objects, fix);
+    splitSiblingActivates(quests, objects, fix, rules);
     // Gates nothing opens: the opener goes to the mission before the first one that needs the way, or the gate goes.
     openOrphanGates({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks, dialogues, rules } as Parameters<typeof openOrphanGates>[0], fix);
     // The place the story ends in is shut until the story opens it; a key opens something or is a plain item.
@@ -774,6 +810,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     // The story bible: acts, endings and the rival; each mission's act; the characters' barks.
     const story = buildStory(c, ctx, { quests, npcs, dialogues, rules }, fix);
     if (story) open.story = story;
+    // The choice an ending reads is put to the player by a story mission before the end (issue #40).
+    if (story?.endings.length) settleEndingChoices({ quests, npcs, dialogues, rules, regions, objects, enemies, bosses, open } as unknown as Parameters<typeof settleEndingChoices>[0], fix);
     buildBarks(narr.barks, ctx, npcs, quests, fix, open.story?.acts.length ?? 0);
     return { vehicles, factions, peds, blocks, recipes, open, ...flesh };
   }
@@ -932,8 +970,15 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     for (const [item, n] of need) {
       const repeatable = npcs.some((x) => x.shop.some((s) => s.item === item)) || enemies.some((e) => e.drops.some((d) => d.item === item)) || bosses.some((b) => b.drops.some((d) => d.item === item)) || renewable(item);
       if (repeatable) continue;
+      // The world generator fills a secret with the game's bonus pickup and ignores its ref
+      // (worldgen content.secretItem), so an item a quest or gate needs, written as a secret, would
+      // never be placed: it becomes a treasure in the same place (the smoke detective's Pawn Ticket).
+      for (const r of regions) for (const b of r.beats) if (b.beat === "secret" && b.ref === item) {
+        b.beat = "treasure";
+        fix(`region ${r.id}: secret ${item} is needed by a quest or a gate; now a treasure there, which the world places`);
+      }
       let have = player.items.filter((x) => x.item === item).reduce((s, x) => s + x.n, 0);
-      have += regions.reduce((s, r) => s + r.beats.filter((b) => (b.beat === "treasure" || b.beat === "secret") && b.ref === item).length, 0);
+      have += regions.reduce((s, r) => s + r.beats.filter((b) => b.beat === "treasure" && b.ref === item).length, 0);
       have += objects.filter((o) => o.item === item && ["chest", "pickup", "breakable"].includes(o.type)).length;
       have += acts.filter((x) => (x.do === "give_item" || x.do === "spawn_item") && x.ref === item).reduce((s, x) => s + Math.max(1, x.n), 0);
       if (have >= n) continue;
@@ -1079,25 +1124,67 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     },
   };
   // What needs the whole spec: new mission objectives, event kinds, purchases, acts (open/flesh/settle.ts).
+  // A job stage that names no job runs the one its words name (issue #77).
+  if (ow) resolveJobRefs(spec as unknown as GameSpec, fix);
+  // A tame stage that names no animal tames the one its mission means; no mount before the mission gives it (#82).
+  if (ow) resolveTameRefs(spec as unknown as GameSpec, fix);
+  // A hunt for the collectible counts the collectible; its text names no total (issue #128).
+  if (ow) settleCollectibleHunts(spec as unknown as GameSpec, fix);
   if (ow) settleFlesh(spec as unknown as GameSpec, oc, fix);
+  // Every item a mission stage asks for has a source the game can play: an animal, else a pickup the stage puts down (open/sources.ts).
+  if (ow) settleSources(spec as unknown as GameSpec, fix);
+  // Companions join once the story has met them; one enemy kind belongs to one faction (issue #80).
+  if (ow) (settleCompanionTiming(spec as unknown as GameSpec, fix), settleFactionMembers(spec as unknown as GameSpec, fix));
+  // A story key's only source is the mission that gives it (issue #81).
+  if (ow) settleKeySources(spec as unknown as GameSpec, fix);
   // One ammo item per gun, and every gun the player can hold can be loaded (open/ammo.ts).
   if (ow) settleAmmo(spec as unknown as GameSpec, fix);
   // A collect stage met before it begins (the currency, an item held from the start) is dropped (issue #83).
   if (ow) settleHeldCollects(spec as unknown as GameSpec, fix);
+  // Other stages met before they begin (a reach of where the stage before ended, a talk that was the hand-over before
+  // it, a collect of what the mission handed over, a boss or district already done) go; some are made acts (open/met.ts).
+  if (ow) settleMetStages(spec as unknown as GameSpec, fix);
   // Two places of one game never share a name (issue #79).
   if (ow) settlePlaceNames(spec as unknown as GameSpec, fix);
   // Two items never share a name in singular and plural (issue #111).
   if (ow) settleItemNames(spec as unknown as GameSpec, fix);
   pruneDangling(spec as unknown as GameSpec, fix);
+  // A currency nothing spends is a collectible, not money (round B, Straw Sentinel).
+  if (!ow) settleUnspentCurrency(spec as unknown as GameSpec, fix);
   // A conversation's advance_quest on the stage that talking to that person already passes (#35).
   dropSpentAdvances(spec as unknown as GameSpec, fix);
+  // Regional games: a conversation does not take an item a deliver stage hands to the same person (round B hotel).
+  if (!ow) dropDoubleTakes(spec as unknown as GameSpec, fix);
+  // A regional game that promises no fighting places no enemy: every one of them hurts (#127). A stealth
+  // puzzle is built on guards to get past: its brief carries that, and its guards stay (guardsKept).
+  {
+    const g = spec as unknown as GameSpec;
+    const guarded = g.enemies.some((e) => e.archetype === "guard") && !g.brief.checklist.some((c) => c.check === "uses_archetype" && c.ref === "guard");
+    if (!g.open && a.axes.genre === "stealth_puzzle" && guarded && promisesPeace(g) && g.brief.checklist.length < 16) {
+      g.brief.checklist.push({ id: "c_uses_archetype_guard", text: "Guards to sneak past.", check: "uses_archetype", ref: "guard", n: 0 });
+      fix("a stealth puzzle without fighting keeps its guards: checklist line uses_archetype guard added");
+    }
+  }
+  calmPeace(spec as unknown as GameSpec, fix);
   // A chest with no item gives nothing; fill it from the unsourced item it names (#98).
   fillEmptyChests(spec as unknown as GameSpec, fix);
   // Regional games: a door the story opens is shut until it does (#66).
   if (!ow) gateStoryDoors(spec as unknown as GameSpec, fix);
+  // Regional games: a clue the text says to show to someone gets that moment in their conversation (#64).
+  if (!ow) buildClueShowing(spec as unknown as GameSpec, fix);
+  // Regional games: a "rescue" that is a conversation does not promise a return (#106).
+  if (!ow) honestRescues(spec as unknown as GameSpec, fix);
+  // A region banner that opens with the region's name, which the HUD already shows above it (#145).
+  stripBannerNames(spec as unknown as GameSpec, fix);
   // Regional games: a final choice whose options were meant to matter but all win gets a lose on its wrong options (#36).
+  // Regional games: a final choice no conversation offers is offered by the person where the choice is (round B hotel).
+  if (!ow) buildAccusation(spec as unknown as GameSpec, fix);
   if (!ow) decideChoices(spec as unknown as GameSpec, fix);
+  // Regional games: the accusation comes after every suspect is questioned and every clue found (stages).
+  if (!ow) questionBeforeAccusing(spec as unknown as GameSpec, fix);
   if (ow) raiseSupply(spec as unknown as GameSpec, fix);
+  // New games with a defended pylon in a top arena are built with the generator that places it there (#69 d).
+  if (!ow) settleGenVersion(spec as unknown as GameSpec);
   return { spec: parseSpec(spec), repairs: ctx.repairs };
 }
 

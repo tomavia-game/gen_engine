@@ -30,6 +30,7 @@ import { reviseLookSystem, reviseLookUser, reviseTextSystem, reviseTextUser } fr
 import { S, type Infer } from "../schema/builder";
 import { timed, type Run } from "../stages/context";
 import { blocking } from "../stages/fixes";
+import { fullVerifyOptions } from "../stages/verify-options";
 import { getText, keyForPath, pathForKey, setText } from "../text/keys";
 import { enforcePlainText } from "../text/templates";
 import { RefusalError } from "../util/retry";
@@ -343,7 +344,9 @@ export async function proveDirect(
   let verified = false;
   if (o.balanced) {
     await run.progress("verify", "running", 60, { note: "Playtesting the new difficulty" });
-    const full = await timed(run, "verify_full", () => runVerify(after, {}));
+    // Verified as a build is (stages/verify-options.ts): the human stage's clock from the job's deadline, the host's
+    // off switch and the play calibration (code review 5, e13 and h11).
+    const full = await timed(run, "verify_full", async () => runVerify(after, await fullVerifyOptions(run)));
     report = full.report;
     base = full.report.balance ?? {};
     const hard = blocking(full.report).find((i) => i.code.startsWith("human."));
@@ -353,7 +356,7 @@ export async function proveDirect(
     // not the edit's doing and never costs the creator one.
     const found = blocking(full.report).filter((i) => !had.has(issueKey(i)));
     if (found.length) {
-      const wasFull = await timed(run, "verify_full_before", () => runVerify(before, {}));
+      const wasFull = await timed(run, "verify_full_before", async () => runVerify(before, await fullVerifyOptions(run)));
       const hadFull = new Set(blocking(wasFull.report).map(issueKey));
       const mine = found.filter((i) => !hadFull.has(issueKey(i)));
       if (mine.length) {

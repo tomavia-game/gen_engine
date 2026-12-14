@@ -681,6 +681,36 @@ the dodge or move what the bots plan with are `it.todo`s that state the measured
 - Bosses: `FAIR.minRecovery` after every attack (machine), `FAIR.maxMinions`
   via `spawnMinion`, phase transitions clear the boss's projectiles, and during
   the intro and a phase transition the boss's body does no contact damage.
+- Side view, a grounded boss tall for the player's jump (`boss/helpers.ts`): its body harms only within
+  `harmBand` above its feet (`FAIR.sideBodyClear` of the jump height, so a floor jump clears a charge) and
+  within `harmHalfWidth` of its middle (`FAIR.sideBodyCross`, so a running floor jump crosses it).
+  `contactDamage` applies both; the charge and dash_combo warnings show the band (`chargeBand`). Both are
+  Infinity for any other boss. Proof: `boss/charge-clear.test.ts`, `boss/dodge-tall.test.ts` (the smallest
+  kit, walk and one jump at the lowest tiers, against bosses at 2 and 2.5 times the size).
+- Side view, against a player with neither a dash nor a double jump, the boss `fan` leaves one gap of the
+  player's height plus `FAIR.sideFanGap` where its shots cross the player's locked spot, at a full jump's
+  height (`fanGap`, `boss/patterns/fan.ts`); a tall grounded boss with `sweep_melee` or `shield_phase` that
+  stalks stops out of their reach plus `FAIR.sideStalkClear` while the player is cornered (`stalkClear`,
+  `cornered`, `boss/movement.ts`).
+- These side-view floors are fairness fixes that change stored games: fights of published games that the
+  fixes touch get easier without being re-verified (the republish check re-measures them). Which games:
+  `packages/verify/scripts/floor-inventory.ts`, its table in `docs/feedback/streams/g-difficulty.md`. Only
+  the charge and dash_combo warnings show the harm band; nothing shows the harmful width yet.
+- Side-view `bomb_lob` marks only spots an arc under the shot-speed cap reaches (`lobReachX`), so every bomb
+  lands on its mark (`boss/bomb-marks.test.ts`).
+- A boss's body is not an attack (`FEEL.bossBodyInAttackOnly`, built and tested, off by default until the recorded human-model runs and auto-balance are moved with it): when on it deals
+  contact damage only while a pattern marked `body: true` in `boss/registry.ts`
+  strikes (today `charge` and `dash_combo`, through `bodyStrike` once the tell
+  has run). Idle, stalking, recovering, in a transition, intro or dormant it is
+  harmless and passable; `updateBoss` zeroes `e.dmg` after every tick outside a
+  body strike. Off: the old rule (contact damage in every state but dormant and
+  intro). Harmless also in a body attack's wind-up (until its tell has run)
+  and in its stun and slow-down; the strike's reach is the line its tell drew
+  (`dash_combo` exactly; `charge` draws to where the body's centre stops, so its
+  front half runs past the drawn end). Ordinary enemies and minions keep their
+  contact damage: a boss is fought at close range for a minute or more, an enemy
+  for seconds, so an untelegraphed body costs far more in a boss fight. The body
+  was never solid (contact damage does not block or push) and is not now.
 - Enemies spawn with `spawnT = FEEL.enemySpawnTime`: no contact damage, no damage taken.
 
 ## How to add an enemy archetype
@@ -782,8 +812,13 @@ swarm is tiny). Use `spawnEnemy(g, ref, x, y, true)` to create minions (cap them
 Rules the machine enforces around your pattern (`boss/machine.ts`):
 - `start` is only called in the `idle` state after recovery; `update` runs each
   tick until it returns true; then `end`, telegraphs cleared, contact damage
-  restored to `b.boss.contact`, recovery `max(FAIR.minRecovery, FEEL.bossBaseRecovery)`.
+  back at rest (`restContact(b)`: 0 with `FEEL.bossBodyInAttackOnly`, else
+  `b.boss.contact`), recovery `max(FAIR.minRecovery, FEEL.bossBaseRecovery)`.
 - Phase changes interrupt you (call `end`, clear telegraphs and boss shots).
+- If the body itself is your attack, mark the module `body: true`, raise the
+  body's damage with `bodyStrike(g, b, atk)` only after `tellReady`, make the
+  tell cover the body's path, and return it to `restContact(b)` when the strike
+  ends. Any other pattern hurts through `strike`, shots and zones only.
 - Optional `canStart(b, atk, g)` to veto (e.g. summon at the minion cap).
 - `passive: true` patterns (like `enrage`) implement `apply(b, atk, g)` and are
   applied when their phase begins (and on fight start); they never enter the
@@ -910,7 +945,12 @@ and no spec id ever reaches a sentence.
   line names the person escorted. For a defeat step `hunt()` points at a foe the player
   can reach now (the nearest live foe with no shut way between, then the
   nearest placed one in reach, then the nearest at all) and works back through
-  a seal only when every foe is shut away. In a game with waves a survive step
+  a seal only when every foe is shut away. When none of the foes asked for can
+  be walked to now (`canWalk`, `world/reach.ts`: a bounded flood over the live
+  grid, where shut doors are solid, cached per grid and redone only when a tile
+  changes or the player leaves what it reached), a `clear` door held shut by
+  other foes is the step ("Defeat the enemies here", the reason says the door
+  opens then). In a game with waves a survive step
   names the wave region and points at the wave room until a wave runs. When a
   shut way cannot be opened the step is dropped and the next source is tried; with nothing at
   all the guide falls back to the stage's own instruction.

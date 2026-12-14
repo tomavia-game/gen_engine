@@ -22,6 +22,7 @@ import { CREATURES, ECONOMY, JOBS, PROPERTY, type Action, type Cond, type GameSp
 import { fittingEvents } from "./fit";
 import { lootFor, isStreet } from "./build";
 import type { OpenCtx } from "../context";
+import { stageRemoved } from "../stagedrop";
 
 type Fix = (m: string) => void;
 const TAMABLE = new Set(["herd", "pet", "steed"]);
@@ -72,6 +73,7 @@ function replaceStage(spec: GameSpec, q: Quest, si: number, why: string, fix: Fi
   const st = q.stages[si]!;
   if (q.stages.length > 1) {
     q.stages.splice(si, 1);
+    for (const m of stageRemoved(spec.rules, q.id, si, "before")) fix(m);
     fix(`mission ${q.id}: stage ${si + 1} (${st.objective.type}) dropped: ${why}`);
     return si - 1;
   }
@@ -89,6 +91,11 @@ function replaceStage(spec: GameSpec, q: Quest, si: number, why: string, fix: Fi
 function landmarksOfKind(spec: GameSpec, kind: string): string[] {
   const home = spec.open?.home ?? "";
   return spec.regions.filter((r) => r.layout === "top_open").flatMap((r) => r.landmarks).filter((l) => l.id !== home && (!kind || (l.poi ?? "landmark") === kind)).map((l) => l.id);
+}
+
+function hidesCollectible(spec: GameSpec): boolean {
+  const ex = spec.open?.explore;
+  return !!ex?.collectible && ex.secrets > 0;
 }
 
 function hidesSecrets(spec: GameSpec): boolean {
@@ -203,7 +210,8 @@ export function settleStages(spec: GameSpec, oc: OpenCtx | null, fix: Fix): void
         }
         case "discover": {
           if (o.ref === "secret" && !hidesSecrets(spec)) (o.ref = ""), fix(`mission ${q.id}: nothing is hidden in this world; the stage finds any new place`);
-          if (o.ref === "secret") {
+          if (o.ref === "collectible" && !hidesCollectible(spec)) (o.ref = "secret"), fix(`mission ${q.id}: the world hides no collectible; the stage finds hidden stashes`);
+          if (o.ref === "secret" || o.ref === "collectible") {
             o.n = Math.max(1, Math.min(3, o.n));
             break;
           }

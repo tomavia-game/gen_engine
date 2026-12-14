@@ -13,6 +13,7 @@ import { archetypeFor } from "./registry";
 import { clearTells, friction, sense } from "./helpers";
 import { runBehavior } from "../logic/behaviors";
 import { approach } from "./kit";
+import { siegeTarget } from "../logic/defend";
 import { kill } from "../combat/damage";
 
 /**
@@ -53,6 +54,7 @@ export function updateEnemy(g: Game, e: Entity): void {
     return;
   }
   if (enemyGate && g.spec.open && enemyGate(g, e)) return enemyPhysics(g, e, false);
+  if (e.ai.wave && besiege(g, e)) return enemyPhysics(g, e, false);
   if (e.ai.hunt && hunt(g, e)) return enemyPhysics(g, e, false);
   if (!(e.beh && !e.beh.off && runBehavior(g, e))) archetypeFor(g, e.arch).update(e, g);
   enemyPhysics(g, e, false);
@@ -68,6 +70,24 @@ function hunt(g: Game, e: Entity): boolean {
   if (e.ai.see && e.ai.pdist <= e.ai.aggro * 0.85) return false;
   approach(e, g, g.player.x, g.player.y, e.ai.speed * 0.8);
   e.facing = e.ai.pdx >= 0 ? 1 : -1;
+  return true;
+}
+
+/**
+ * A wave or defend attacker goes for the target of an active defend stage when it is nearer than the
+ * player (issue #69): it walks onto it, and a hostile body touching a pylon wears it down
+ * (objects/index.ts). Mid-attack it finishes what it started; it attacks nothing on the way, so the
+ * fairness floors of its attacks on the player are untouched.
+ */
+/** Archetype states that only move (no attack under way): a besieger may leave them for its target. */
+const MOVING = new Set(["idle", "chase", "engage", "return", "back"]);
+
+function besiege(g: Game, e: Entity): boolean {
+  if ((e.ai.st && !MOVING.has(e.ai.st)) || e.telegraphs.length) return false;
+  const t = siegeTarget(g, e);
+  if (!t) return false;
+  approach(e, g, t.x, t.y, e.ai.speed);
+  e.facing = t.x >= e.x ? 1 : -1;
   return true;
 }
 

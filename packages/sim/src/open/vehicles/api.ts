@@ -2,7 +2,7 @@
  * Spawning and giving vehicles: the helpers S3 (pursuit cars), S5 (mission vehicles)
  * and the actions give_vehicle and spawn_vehicle use.
  */
-import { Flag, Tile, type Area } from "@gen/spec";
+import { Flag, Tile, VEHICLE, type Area } from "@gen/spec";
 import { Team, type Entity } from "../../entity";
 import type { Game } from "../../game";
 import { markPoint, openArea, worldPoint } from "../core";
@@ -14,6 +14,7 @@ import { makeVehicle, type VehicleOptions } from "./entity";
 import { netOf, nearestEdge, lanePoint, edgeDir, type NetEdge, type RoadNet } from "./roads";
 import { vehicleStats, type VehStats } from "./stats";
 import { removeVehicle } from "./collide";
+import { kindBlocksAt } from "./kinds";
 
 export interface SpawnVehicleOptions extends VehicleOptions {
   /** Keep it out of sight too (a dynamic record): mission vehicles, bought cars. Default false (like traffic). */
@@ -143,7 +144,7 @@ function boxFree(g: Game, a: Area, st: VehStats, x: number, y: number, taken: { 
   } else {
     const r = st.size / 2 - 1e-4;
     for (let ty = Math.floor(y - r); ty <= Math.floor(y + r); ty++)
-      for (let tx = Math.floor(x - r); tx <= Math.floor(x + r); tx++) if (st.impl.blocks(tileAt(g, a, tx, ty))) return false;
+      for (let tx = Math.floor(x - r); tx <= Math.floor(x + r); tx++) if (kindBlocksAt(st.impl, tileAt(g, a, tx, ty), a, tx, ty)) return false;
   }
   for (const t of taken) if ((t.x - x) ** 2 + (t.y - y) ** 2 < (st.size + 0.6) ** 2) return false;
   if (a === g.area) {
@@ -195,6 +196,7 @@ export function kerbSpot(g: Game, a: Area, st: VehStats, x: number, y: number, t
 
 function kerbNear(g: Game, a: Area, st: VehStats, x: number, y: number, taken: { x: number; y: number }[], laneR: number, boxR: number): { x: number; y: number; dir: number } | null {
   const net = netOf(a);
+  let atDoor: { x: number; y: number; dir: number } | null = null;
   // The nearest lanes first: the nearest one can be a stub too short to park on (a pier's spur), so a van given
   // at the end of a pier waits on the street the pier leaves from, facing along it, not on the pier.
   for (const ep of laneR > 0 ? edgesNear(net, x, y, laneR, st.impl.roads) : []) {
@@ -209,15 +211,36 @@ function kerbNear(g: Game, a: Area, st: VehStats, x: number, y: number, taken: {
         const p = lanePoint(net, e, from, tt, kerb);
         if (!boxFree(g, a, st, p.x, p.y, taken)) continue;
         const d = edgeDir(e, from);
-        return { x: p.x, y: p.y, dir: Math.atan2(d.y, d.x) };
+        const spot = { x: p.x, y: p.y, dir: Math.atan2(d.y, d.x) };
+        // Not at a doorway: walking up to a vehicle parked by a door takes the player into the building
+        // instead (a truck given at a tavern cost a round B player two trips inside). The first spot by a
+        // door is kept only when the lanes near offer nothing clear of one.
+        if (byDoor(a, st, p.x, p.y)) {
+          atDoor ??= spot;
+          continue;
+        }
+        return spot;
       }
     }
   }
+  if (atDoor) return atDoor;
   const f = freeBox(g, a, st, x, y, boxR, taken);
   if (!f) return null;
   // Off the lanes: face the nearest lane, so the way out is ahead and not a reverse along a pier.
   const to = nearestEdge(net, f.x, f.y, Math.max(laneR, boxR, 8), st.impl.roads);
   return { ...f, dir: to && to.d > 0.5 ? Math.atan2(to.y - f.y, to.x - f.x) : 0 };
+}
+
+/** Is a vehicle parked at (x, y) within VEHICLE.doorClear tiles (edge to edge) of a doorway of the area? */
+export function byDoor(a: Area, st: VehStats, x: number, y: number): boolean {
+  const r = st.size / 2 + VEHICLE.doorClear;
+  for (const ex of a.exits) {
+    const q = ex.rect;
+    const dx = Math.max(q.x - x, 0, x - (q.x + q.w));
+    const dy = Math.max(q.y - y, 0, y - (q.y + q.h));
+    if (dx < r && dy < r) return true;
+  }
+  return false;
 }
 
 /** Lane points of the allowed kinds within `maxD`, one per edge, nearest first (at most `most`). */

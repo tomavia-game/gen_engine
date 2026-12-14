@@ -18,6 +18,17 @@ describe("text from the final stages", () => {
     }
   });
 
+  it("a stage line naming a place the stage does not send the player to is written from the stage (#76)", () => {
+    const authored = city();
+    const s = structuredClone(authored);
+    const q = quest(s, "m4_witness");
+    q.stages[0]!.text = "Meet Ines at Gull Hall";
+    const changes = reconcileQuests(s, authored);
+    expect(changes.join(" ")).toMatch(/it named a place the stage does not send the player to/);
+    expect(q.stages[0]!.text).not.toMatch(/Gull Hall/);
+    expect(q.stages[0]!.text).toMatch(/Ines Larkspur/);
+  });
+
   it("a stealth stage that lost its spotted fail says nothing of being seen, in its line or its description (#21)", () => {
     const authored = city();
     const s = structuredClone(authored);

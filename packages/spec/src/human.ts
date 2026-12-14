@@ -16,6 +16,20 @@ export type HumanProfileId = "newcomer" | "average" | "practised";
 /** Which profile proves which difficulty. */
 export const PROFILE_FOR: Record<Difficulty, HumanProfileId> = { relaxed: "newcomer", standard: "average", tough: "practised" };
 
+/**
+ * How the creator's playtest line names the test player of each profile, and the one explanation of what it is.
+ * The line is about a simulated test player, never a claim about people: every sentence that names one (the engine's
+ * own line in @gen/verify, and any stand-in that imitates it) takes the words from here, so they cannot drift.
+ * Used as `our ${TEST_PLAYER[id]}`; TEST_PLAYER_NOTE once per line, after the first mention.
+ */
+export const TEST_PLAYER: Record<HumanProfileId, string> = {
+  newcomer: "test player (beginner skill)",
+  average: "test player (average skill)",
+  practised: "test player (practised skill)",
+};
+/** What a test player is, said once in a line: a person may do better or worse. */
+export const TEST_PLAYER_NOTE = "a simulated player that reacts later than a bot, makes mistakes and has a limited number of tries";
+
 /** A pair that goes from the value at first sight (or first use) to the value once learned. */
 export type Learned = readonly [first: number, learned: number];
 
@@ -115,6 +129,10 @@ export interface HumanBossResult {
   eased?: boolean;
   /** Seeds whose chain of attempts ran to its end and was judged; fewer than the seeds asked for when the budget cut some. Absent in older reports. */
   judged?: number;
+  /** Share (0 to 1) of the damage taken in those fights that the boss's summons and the arena's other enemies dealt. */
+  addsShare?: number;
+  /** "injected": the main playthrough never met this boss; it was fought from a situation verify set up (human.boss_unmet). */
+  from?: "run" | "injected";
 }
 
 export interface HumanRegionResult {
@@ -211,11 +229,15 @@ export interface HumanOptions {
    * deadline). The stage never judges by the clock: what it cuts is reported as unproven. Default: the outer limit.
    */
   clockMs?: number;
-  /** Simulated seconds of boss fighting the stage may spend on steering, all bosses together (default HUMAN_FIGHT_SECONDS). */
+  /**
+   * Simulated seconds of boss fighting the stage may spend on steering, all bosses together. Default: grows with the
+   * bosses fought, max(HUMAN_FIGHT_SECONDS, bosses x HUMAN_BOSS_SECONDS) capped at HUMAN_FIGHT_CAP. A value given
+   * here is used as it is.
+   */
   fightSeconds?: number;
   /**
-   * Open worlds: run the human pass after the mission playtests (off by default for now: an open world
-   * is verified as before unless this is set).
+   * Open worlds: `false` skips the human pass after the mission playtests (the mid-skill bot then balances the
+   * bosses, as before the pass existed). Regional games are not affected.
    */
   open?: boolean;
   /** Bot seeds per fight (default HUMAN_SEEDS). */

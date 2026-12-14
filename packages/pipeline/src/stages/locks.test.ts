@@ -77,7 +77,8 @@ describe("no key to nothing after a rung that opens locks (#67)", () => {
     const authored = clone(FIXTURES.top_lanternfox!);
     const out = openFix.apply(clone(authored)).spec;
     const changes = creatorChanges(authored, out);
-    // The opened lock is said once, in the change list's own sentence for an opened way.
+    // The opened lock is said once, by lockLines (#48); the key that went with it has its own line (#67).
+    expect(changes).toContainEqual('The way to "The Mill Cellars" no longer needs the Cellar Key: it was opened to make the game playable.');
     expect(changes.filter((l) => /Mill Cellars/.test(l) && /no longer needs/.test(l))).toHaveLength(1);
     expect(changes).toContainEqual(expect.stringMatching(/^Keys? (was|were) cut because no lock needs (it|them) any more: .+\.$/));
   });
@@ -90,5 +91,17 @@ describe("no key to nothing after a rung that opens locks (#67)", () => {
     expect(coreLost(core, openFix.apply(s).spec)).toContain("no locked door is left for its keys");
     expect(coreLost(core, openRegionsFix(["pinewood"]).apply(s).spec)).toEqual([]);
     expect(coreOf(FIXTURES.side_emberwake!, { genre: "action_platformer" }).locks).toBeUndefined();
+  });
+});
+
+describe("one sentence per lost key promise (#67 with stages/promises.ts)", () => {
+  it("a key line of the request that goes unmet is said once, by the promise note", () => {
+    const authored = clone(FIXTURES.top_lanternfox!);
+    authored.brief.checklist.push({ id: "c_keys", text: "Keys open the mill's locked doors.", check: "has_item_kind", ref: "key", n: 0 } as GameSpec["brief"]["checklist"][number]);
+    const out = openFix.apply(clone(authored)).spec;
+    const changes = creatorChanges(authored, out);
+    expect(changes.filter((c) => c.startsWith("You asked for")).length).toBe(1);
+    expect(changes.filter((c) => c.includes("Cellar Key")).length).toBe(1);
+    expect(new Set(changes).size).toBe(changes.length);
   });
 });

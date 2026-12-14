@@ -72,6 +72,7 @@ function cells(g: Game, e: Entity): number[] {
 function writeCells(g: Game, e: Entity, tile: number | null): void {
   const list: number[] = e.obj!.cells ?? (e.obj!.cells = cells(g, e));
   for (const c of list) g.grid.tiles[c] = tile === null ? g.area.tiles[c]! : tile;
+  g.grid.touch();
 }
 
 function playerNear(g: Game, e: Entity, r: number): boolean {
@@ -379,8 +380,19 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
       requestTransition(g, to, o.toAnchor || `from:${g.area.regionId}`);
     },
   },
-  /** A pickup object becomes a pickup entity (see spawnObject). */
-  pickup: { init() {} },
+  /**
+   * A pickup object becomes a pickup entity (see spawnObject). A hidden one stays an object until it is
+   * revealed; then this turns it into the item where it stood (the detective case: a clue a conversation
+   * reveals was lying in plain sight from the start, so the clue order broke).
+   */
+  pickup: {
+    init(g, e) {
+      const item = e.obj?.item ?? "";
+      const p = item ? spawnPickup(g, item, e.x, e.y, 1) : null;
+      if (p && e.uid) p.uid = e.uid;
+      g.remove(e);
+    },
+  },
   altar: {
     init(_g, e) {
       setAnim(e, e.obj!.used ? "on" : "off");
@@ -842,7 +854,12 @@ export function spawnObject(g: Game, sp: Spawn): Entity | null {
   const props = sp.props ?? {};
   if (type === "pickup") {
     const item = props.item ?? def?.item ?? "";
-    return item ? spawnPickup(g, item, sp.x, sp.y, 1) : null;
+    // A hidden pickup waits, as a hidden object, for its reveal (the pickup impl's init turns it into the item).
+    // One that nothing in the game reveals lies in the open as it always did: "hidden" was the model's word for
+    // tucked away, and waiting for a reveal that never comes would take the item out of the game (a stored
+    // peaceful garden needed its Hidden Moonseed to open the Moon Terrace).
+    const waits = (props.hidden ?? def?.hidden ?? false) && revealed(g).has(def?.id ?? sp.ref) && !(sp.uid && memory(g, g.area.id).objs[sp.uid]?.revealed);
+    if (!waits) return item ? spawnPickup(g, item, sp.x, sp.y, 1) : null;
   }
   const impl = OBJECT_IMPLS[type];
   if (!impl) {
@@ -918,6 +935,7 @@ export function objectBroken(g: Game, e: Entity, _killer: number): void {
   evt(g, e, "break");
   if (o.item) spawnPickup(g, o.item, e.x, e.y - (g.side ? 0.3 : 0), 1);
   g.remove(e);
+  g.signal("object_destroyed", e.ref, 0);
 }
 
 /** Force a door or object open or closed (rule actions). */
@@ -1054,13 +1072,14 @@ function updatePickup(g: Game, e: Entity): void {
 
 /** Choose what the player could use now (Flag.Interactable) and use it on a buffered Interact. */
 /**
- * Open worlds (#16): what the player is sent to wins the E press, then people, then
- * objects, with signs last. Weights on the squared distance, so something much nearer
- * still wins: a sign beside a giver no longer takes the press meant for the giver.
+ * Open worlds (#16): what the player is sent to wins the E press whenever it is in reach (the guide's
+ * line says "walk up to her and press E", so E must be hers even with someone else standing nearer: in
+ * a round B game another person a step closer took E for two minutes). Then people, then objects, with
+ * signs last, as weights on the squared distance, so among those something much nearer still wins.
  * Regional games keep the plain nearest-first choice.
  */
 function openPull(e: Entity, goal: number): number {
-  if (e.id === goal) return 0.25;
+  if (e.id === goal) return 0;
   if (e.kind === "npc") return 0.5;
   return e.variant === "sign" ? 3 : 1;
 }
@@ -1127,3 +1146,17 @@ export function interactPass(g: Game): void {
 }
 
 export { kill };
+
+const REVEALED = new WeakMap<object, Set<string>>();
+/** Object ids some `reveal` action of the spec names (rules, quest stages and rewards, conversations). */
+function revealed(g: Game): Set<string> {
+  let set = REVEALED.get(g.spec);
+  if (set) return set;
+  set = new Set<string>();
+  const add = (acts: readonly { do: string; ref: string }[] | undefined) => { for (const a of acts ?? []) if (a.do === "reveal" && a.ref) set!.add(a.ref); };
+  for (const r of g.spec.rules) add(r.do);
+  for (const q of g.spec.quests) { add(q.rewards); for (const st of q.stages) { add(st.then); add(st.begin); } }
+  for (const d of g.spec.dialogues) for (const n of d.nodes) { add(n.do); for (const c of n.choices) add(c.do); }
+  REVEALED.set(g.spec, set);
+  return set;
+}

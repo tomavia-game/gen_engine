@@ -3,18 +3,19 @@
  * area transitions, death and respawn, and the end screens. Runs before the
  * world tick each step and consumes UI commands.
  */
-import { Button, DT, SIDE, TOP, districtAt } from "@gen/spec";
+import { Button, DT, SIDE, TICK_HZ, TOP, districtAt } from "@gen/spec";
 import type { Entity } from "./entity";
 import { setAnim, Team } from "./entity";
 import type { Game } from "./game";
 import { loadArea } from "./area";
 import { resetBoss } from "./boss/machine";
+import { talkSpace } from "./player/space";
 import { advanceDialogue, chooseDialogue } from "./logic/dialogue";
 import { buyItem, closeShop } from "./logic/shop";
 import { openDraft, pickUpgrade } from "./logic/progression";
 import { unsealAll } from "./rooms";
 import type { HitOpts } from "./combat/damage";
-import { deathLine } from "./guide/death";
+import { deathCard } from "./guide/death";
 
 const ANY = Button.Jump | Button.Attack | Button.Interact;
 const TRANSITION = 0.5;
@@ -55,6 +56,7 @@ export function handleModes(g: Game): void {
       }
       break;
     case "dialogue":
+      talkSpace(g);
       if (ui?.type === "dialogue_choice") {
         consumePresses(g);
         chooseDialogue(g, ui.index);
@@ -200,7 +202,9 @@ export function playerDie(g: Game, cause: HitOpts | null = null): void {
   const p = g.player;
   if (!p.alive) return;
   const s = g.d.state;
-  s.deathText = deathLine(g, cause);
+  const card = deathCard(g, cause);
+  s.deathText = card.line;
+  s.deathTitle = card.title;
   p.alive = false;
   p.hp = 0;
   p.vx = p.vy = 0;
@@ -250,17 +254,53 @@ export function respawn(g: Game): void {
   }
   s.mode = "playing";
   delete s.deathText;
+  delete s.deathTitle;
   s.music = g.spec.look.music.explore;
   g.emit({ t: "respawn", x: p.x, y: p.y });
   g.emit({ t: "ambience", lighting: s.lighting, weather: s.weather, music: s.music });
 }
 
+/** Longest a held ending waits for the open conversation to close (two minutes), so a run never hangs. */
+export const END_HOLD_TICKS = 120 * TICK_HZ;
+
 export function endGame(g: Game, result: "won" | "lost", text: string): void {
   const s = g.d.state;
   if (s.mode === "won" || s.mode === "lost") return;
+  // In a regional game, an ending that fires while a conversation is open waits for it to close (#155):
+  // the verdict line and the banner of the same event are read before the end card covers them.
+  if (!g.spec.open && g.d.dialogue) {
+    if (!g.d.pendingEnd) g.d.pendingEnd = { result, text, tick: s.tick };
+    return;
+  }
+  // A held ending is final: an ending that fires before it is released (a dialogue_ended rule that wins,
+  // after a wrong accusation's held lose) does not replace it.
+  const held = g.d.pendingEnd;
+  if (held) {
+    result = held.result;
+    text = held.text;
+    delete g.d.pendingEnd;
+  }
   s.mode = result;
   g.d.endText = text;
   s.dialogue = null;
   if (result === "won") s.music = "triumphant";
   g.emit({ t: "end", result, text });
+}
+
+/**
+ * End a held ending (#155): when its conversation has closed, or `force` after END_HOLD_TICKS
+ * (the conversation is closed for the player). Nothing happens when nothing is held.
+ */
+export function releaseEnd(g: Game, force = false): void {
+  const p = g.d.pendingEnd;
+  if (!p) return;
+  if (g.d.dialogue && !force) return;
+  if (g.d.dialogue) {
+    g.emit({ t: "dialogue", state: "close", id: g.d.dialogue.id });
+    g.d.dialogue = null;
+    g.d.state.dialogue = null;
+    if (g.d.state.mode === "dialogue") g.d.state.mode = "playing";
+  }
+  delete g.d.pendingEnd;
+  endGame(g, p.result, p.text);
 }

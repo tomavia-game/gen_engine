@@ -17,6 +17,9 @@ import { encodeExplored } from "../src/ui/open/geo";
 export const OPEN_SCENARIOS = [
   "ow_city", "ow_offer", "ow_drive", "ow_race", "ow_failed", "ow_wheel", "ow_map", "ow_passed", "ow_interior",
   "ow_dusk", "ow_craft", "ow_items", "ow_build", "ow_sleep", "ow_title",
+  // #140: everything at once (a call, an "Objective complete" card and a region banner waiting,
+  // a toast, the collectible chip, a NEXT panel with a long Then line); inside a long-named building.
+  "ow_busy", "ow_inside",
 ] as const;
 export type OpenScenario = (typeof OPEN_SCENARIOS)[number];
 
@@ -113,6 +116,16 @@ function player(s: SimState, x: number, y: number, dir: number, flags = 0): void
 export function openScenario(name: OpenScenario, game: string | null): OpenSetup {
   const city = game === "city" || (game !== "survival" && !SURVIVAL.has(name));
   let spec = city ? OPEN_FIXTURES.open_saltmarrow! : OPEN_FIXTURES.open_sundered_vale!;
+  // #140, as in Fog and Rye: the collectible is a "Silver Flask", and (inside) the loft is the "Velvet Room".
+  if (city && (name === "ow_busy" || name === "ow_inside")) {
+    spec = {
+      ...spec,
+      items: spec.items.map((i) => (i.id === spec.open?.explore?.collectible ? { ...i, name: "Silver Flask" } : i)),
+      regions: name === "ow_inside"
+        ? spec.regions.map((r) => ({ ...r, landmarks: r.landmarks.map((l) => (l.id === "safehouse_loft" ? { ...l, name: "Velvet Room" } : l)) }))
+        : spec.regions,
+    };
+  }
   const world = city ? cityWorld(spec) : valeWorld(spec);
   const s = baseState(spec);
   s.areaId = "open";
@@ -266,6 +279,34 @@ export function openScenario(name: OpenScenario, game: string | null): OpenSetup
       s.mode = "sleep";
       o.clock = { hour: 2.4, day: 2, phase: "night", sun: 0 };
       break;
+    case "ow_busy":
+    case "ow_inside": {
+      // No mission running: the NEXT panel, with how and a long "Then" line.
+      o.markers = cityMarkers("later");
+      s.quests = withQuests(s.quests, { ...s.quests.find((x) => x.id === "m1_wheels")!, state: "done" });
+      s.guide = {
+        instruction: "Talk to Rook at Rook's Garage in the Old Quarter for the next job.",
+        reason: "Rook offers Hot Cargo.",
+        target: { area: "open", x: 104, y: 89, label: "Rook" },
+        how: "Walk up to Rook and press {interact}.",
+        after: ["Hot Cargo: drive the stolen crates from Pier Four to the Blue Anchor Bar in Harbor Row before the Harbor Watch spots the van."],
+      };
+      o.explore = { level: 0, prompt: "", found: 0, total: 6, stashes: 0, stashTotal: 3, what: "", foundIds: [] };
+      if (name === "ow_inside") {
+        s.areaId = "int_safehouse_loft";
+        player(s, 10, 7, 0);
+        break;
+      }
+      o.call = { from: "rook_tamsin", name: "Rook", text: "Nice work on the crates, kid. Come by the garage when you can: I have a bigger job, and it pays in cash.", t: 9 };
+      events.push(
+        { t: "quest", quest: "m1_wheels", state: "done", text: "" },
+        { t: "banner", text: "Harbor Row", sub: "Docks, cranes and the Brass Gulls' turf" },
+        { t: "toast", text: "Picked up 2 Liquor Crates" },
+        { t: "toast", text: "Rook's Garage is open for work" },
+        { t: "toast", text: "The Harbor Watch lost your trail" },
+      );
+      break;
+    }
     case "ow_title":
       s.mode = "title";
       save = { label: "Day 3, Harbor Row, 4 of 6 story missions", savedAt: Date.now() - 1000 * 60 * 42 };
@@ -296,6 +337,10 @@ export function openUi(sim: MockSim, ui: UiCommand | undefined, pressed: number)
       return true;
     }
     return false;
+  }
+  if (ui.type === "call_dismiss") {
+    set({ call: null });
+    return true;
   }
   switch (ui.type) {
     case "menu":

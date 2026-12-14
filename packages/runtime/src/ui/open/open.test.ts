@@ -9,11 +9,12 @@ import type { InputSource } from "../../contracts";
 import {
   chunkPixels, chunksOfCells, decodeExplored, encodeExplored, isExplored, mapView, markerPoint, nearestNode, paletteFor, roadPath, routeGoal, routeTo,
 } from "./geo";
-import { MARKER_STYLES, markerStyle } from "./markers";
-import { activeMission, moneyText, raceText, rewardParts, stepText, timerText } from "./missions";
+import { MARKER_STYLES, markerName, markerStyle } from "./markers";
+import { activeMission, lawName, moneyText, raceText, rewardParts, stepText, timerText } from "./missions";
 import { inventoryCells, recipeGroups, recipeRow } from "./crafting";
 import { clockText, handleOpenEvents, lastMoney, nightWarning, wantedAdvice } from "./status";
 import { OpenHud } from "./OpenHud";
+import { WeaponWheel } from "./WeaponWheel";
 import { AbandonMission, FailedCard, OfferCard } from "./MissionCards";
 import { PlayHud } from "../play/PlayHud";
 import { agoText } from "./Title";
@@ -164,6 +165,21 @@ describe("markers", () => {
       expect(markerStyle(k).name.length).toBeGreaterThan(2);
     }
     expect(markerStyle("something new")).toBe(MARKER_STYLES.custom);
+  });
+
+  it("names the game's own law faction, never \"the police\", where the legend speaks of the law (#103)", () => {
+    const spec = structuredClone(OPEN_FIXTURES.open_saltmarrow!);
+    const law = spec.factions!.find((f) => f.id === spec.open!.wanted.faction)!;
+    law.name = "Spire Security";
+    const name = lawName(spec);
+    expect(name).toBe("Spire Security");
+    expect(markerName("enforcer", name)).toBe("Spire Security chasing you");
+    expect(markerName("garage", name)).toBe("Garage (repair, lose Spire Security)");
+    expect(markerName("station", name)).toBe("Spire Security station");
+    for (const k of Object.keys(MARKER_STYLES)) expect(markerName(k, name), k).not.toMatch(/police/i);
+    // A game with no law faction keeps the plain words.
+    expect(markerName("enforcer", "")).toBe("Police chasing you");
+    expect(markerName("shop", name)).toBe("Shop");
   });
 });
 
@@ -379,5 +395,51 @@ describe("open-world HUD markup", () => {
     const running = state(city, { mode: "playing", open: openView(), quests: [quest(city, "m1_wheels", { kind: "story" })] });
     expect(render(ctx(city, running), createElement(AbandonMission, { onDone: () => {} }))).toContain("Abandon");
     expect(render(ctx(city, state(city, { mode: "playing", open: openView() })), createElement(AbandonMission, { onDone: () => {} }))).toBe("");
+  });
+});
+
+/* ------------------------------------------------------------ weapon card */
+
+describe("weapon card and wheel say what a weapon has (#157)", () => {
+  // Fog and Rye's kinds: knuckles, a revolver, a fire bottle with no ammo item; Rain Courier's counted grenade.
+  const spec = {
+    ...city,
+    weapons: [
+      ...city.weapons,
+      { id: "knuckles", name: "Brass Knuckles", kind: "melee_swing" },
+      { id: "revolver", name: "Revolver", kind: "ranged_shot", ammo: "revolver_ammo", mag: 2 },
+      { id: "fire_bottle", name: "Fire Bottle", kind: "thrown_bomb" },
+      { id: "static_grenade", name: "Static Grenade", kind: "thrown_bomb", ammo: "static_grenades", mag: 1 },
+    ],
+  } as unknown as GameSpec;
+  const weapons = ["knuckles", "revolver", "fire_bottle", "static_grenade"];
+  const hold = (current: number, mag: number, inventory: Record<string, number>) => state(spec, {
+    player: { ...state(spec).player, inventory },
+    open: openView({ arsenal: { weapons, current, mag, magMax: mag >= 0 ? 2 : -1, reserve: { revolver: 7, static_grenade: 2 }, reload: 1 } }),
+  });
+  const card = (s: SimState) => {
+    const html = render(ctx(spec, s, tinyWorld()), createElement(OpenHud, { quiet: false }));
+    return html.slice(html.indexOf("gx-ow-gun"), html.indexOf("</button>", html.indexOf("gx-ow-gun")));
+  };
+  const wheel = (s: SimState) => render(ctx(spec, s), createElement(WeaponWheel, { active: true }));
+
+  it("a counted throwable says how many are left, never 'No ammo needed'", () => {
+    const s = hold(3, 1, { static_grenades: 3 });
+    expect(card(s)).toContain("3 left");
+    expect(card(s)).not.toContain("No ammo needed");
+    expect(wheel(s)).toContain("3 left");
+    expect(wheel(s)).not.toContain("loaded");
+    expect(card(hold(3, 0, {}))).toContain("None left");
+  });
+
+  it("a gun shows rounds, a weapon that never runs dry says nothing about ammo", () => {
+    const gun = card(hold(1, 2, { revolver_ammo: 9 }));
+    expect(gun).toMatch(/<b>2<\/b><small>\/2<\/small><i>7<\/i>/);
+    expect(wheel(hold(1, 2, { revolver_ammo: 9 }))).toContain("2 loaded · 7 spare");
+    for (const i of [0, 2]) {
+      const s = hold(i, -1, { fire_bottle_item: 3 });
+      expect(card(s)).not.toMatch(/ammo|gx-ow-ammo/i);
+      expect(wheel(s)).not.toMatch(/ammo/i);
+    }
   });
 });

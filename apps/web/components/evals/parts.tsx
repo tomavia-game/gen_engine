@@ -13,13 +13,33 @@ export const providerLabel = (p: string) => PROVIDERS[p] ?? p;
 const KIND_WORDS: Record<string, string> = { text: "Text model", image: "Image model", lineup: "Line-up" };
 export const kindLabel = (k: string) => KIND_WORDS[k] ?? k;
 
-export function JudgedTag() {
+/** "judged": a verdict, not a count. The tooltip is the column's own description when one is given (some judged columns are a model's check or half measured). */
+export function JudgedTag({ about }: { about?: string }) {
   return (
-    <span className={styles.judgedTag} title="Scored by blind judges, not measured in code">
+    <span className={styles.judgedTag} title={about ?? "A verdict, not a measurement in code; the method page says who gave it"}>
       judged
     </span>
   );
 }
+
+/** The column's reference was written by models: the arithmetic is measured, the "right answers" are opinions. */
+export function LabelledTag({ about }: { about?: string }) {
+  return (
+    <span className={styles.labelledTag} data-badge="labelled" title={about ? `Scored in code against labels written by models, not by people. ${about}` : "Scored in code against labels written by models, not by people"}>
+      against model-written labels
+    </span>
+  );
+}
+
+/** The badge a column's kind calls for: "judged", "against model-written labels", or none for a measured column. */
+export function KindTag({ metric }: { metric: Pick<MetricDef, "kind" | "about"> }) {
+  if (metric.kind === "judged") return <JudgedTag about={metric.about} />;
+  if (metric.kind === "labelled") return <LabelledTag about={metric.about} />;
+  return null;
+}
+
+/** The background a judged or labelled column gets in tables. */
+export const kindColClass = (metric: Pick<MetricDef, "kind">) => (metric.kind === "judged" ? styles.judgedCol : metric.kind === "labelled" ? styles.labelledCol : undefined);
 
 export function EstTag() {
   return (
@@ -30,7 +50,7 @@ export function EstTag() {
 }
 
 /** A value, its tags and its n. The site never shows a number without how many values stand behind it. */
-export function Value({ value, n, metric, estimated, block = true }: { value: number; n: number; metric: MetricDef; estimated?: boolean; block?: boolean }) {
+export function Value({ value, n, metric, estimated, block = true, cover }: { value: number; n: number; metric: MetricDef; estimated?: boolean; block?: boolean; cover?: string | null }) {
   return (
     <>
       <span className={styles.value}>{formatValue(value, metric.unit)}</span>
@@ -38,6 +58,7 @@ export function Value({ value, n, metric, estimated, block = true }: { value: nu
       <span className={styles.n} style={block ? undefined : { display: "inline", marginLeft: 6 }}>
         n = {n}
       </span>
+      {cover ? <span className={styles.cover}>{cover}</span> : null}
     </>
   );
 }
@@ -59,7 +80,7 @@ export function MetricHeading({ metric }: { metric: MetricDef }) {
   return (
     <>
       {metric.label}
-      {metric.kind === "judged" ? <JudgedTag /> : null}
+      <KindTag metric={metric} />
       <span className={styles.direction}>{betterWords(metric.better)}</span>
     </>
   );

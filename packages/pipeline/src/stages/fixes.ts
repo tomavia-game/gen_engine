@@ -18,7 +18,8 @@ const NAV = new Set(["playtest.unreachable", "playtest.softlock", "playtest.time
 const COUNT = /^(playtest\.objective_stuck|inject\.quest_stage|progress\.|item\.|quest\.|win\.|.*count)/;
 /** A fight the mid-skill bot cannot win in time. */
 // human.boss_hard: the chosen difficulty's human profile cannot win the fight even after balancing for it (verify's human stage).
-const BOSS = new Set(["inject.boss_phase", "balance.failed", "playtest.lost", "boss.too_tough", "human.boss_hard"]);
+// human.boss_floor_hard: still short of the difficulty's range with the multipliers at their floor; answered summons first (bossRound).
+const BOSS = new Set(["inject.boss_phase", "balance.failed", "playtest.lost", "boss.too_tough", "human.boss_hard", "human.boss_floor_hard"]);
 
 export function classify(i: Issue): IssueClass {
   if (BOSS.has(i.code)) return "boss";
@@ -39,11 +40,14 @@ export function blocking(report: VerifyReport): Issue[] {
  * out does not block a game whose full playthrough the bot won, because that
  * playthrough already completed the same stage from the same state; the
  * replay only re-rolls the bot's route. Every other injection check (gates,
- * boss phases) still blocks.
+ * boss phases) still blocks. Only a whole playthrough counts as the win: a run
+ * replayed from the first boss (PlaytestResult.from) does not.
  */
 export function verdict(report: VerifyReport): { pass: boolean; played: boolean } {
   const played = report.playtests.length > 0;
-  const won = report.playtests.some((p) => p.outcome === "won");
+  // Only a whole playthrough proves the game: a run replayed from the first boss (`from: "boss"`, the
+  // balance re-check) shows the fights can be won with the final numbers, not that the game can be played through.
+  const won = report.playtests.some((p) => p.outcome === "won" && !p.from);
   const errs = blocking(report).filter((i) => !(won && i.code === "inject.quest_stage"));
   return { pass: !errs.length && (!played || won), played };
 }
@@ -147,10 +151,119 @@ export function bossFix(ids?: string[]): Fix {
         if (b.phases.length > 3) b.phases = [b.phases[0]!, ...b.phases.slice(-2)];
         b.phases.forEach((p, i) => (p.untilHpPct = i === b.phases.length - 1 ? 0 : Math.round(100 - (100 / b.phases.length) * (i + 1))));
         changes.push(`boss ${b.id}: toughness ${b.toughness}, attacks one tier softer, ${b.phases.length} phases`);
+        // What it summons is part of the fight (study issue #53): one tier softer too, when nothing outside this boss's region meets it.
+        for (const id of ownMinions(s, b.id)) {
+          const e = s.enemies.find((x) => x.id === id)!;
+          if (e.toughness <= 1 && e.power <= 1) continue;
+          e.toughness = Math.max(1, e.toughness - 1);
+          e.power = Math.max(1, e.power - 1);
+          changes.push(`minion ${id}: toughness ${e.toughness}, power ${e.power}`);
+        }
       }
       return { spec: finish(s), changes };
     },
   };
+}
+
+/**
+ * Enemies boss `ref` summons that nothing else in the game uses (softening them changes nothing else). "Else" is
+ * every way an enemy gets into play outside this fight: another region's mix, another boss's summons, the minion
+ * of a spawner or splitter that is itself in play elsewhere, a behaviour's spawn_minion step, an open world's faction members and law ranks.
+ */
+export function ownMinions(spec: GameSpec, ref: string): string[] {
+  const summoned = (b?: GameSpec["bosses"][number]) => (b?.phases ?? []).flatMap((p) => p.attacks.map((a) => a.minion)).filter((m) => !!m);
+  const mine = new Set(summoned(spec.bosses.find((b) => b.id === ref)));
+  const other = new Set<string>([
+    ...spec.regions.filter((r) => r.boss !== ref).flatMap((r) => r.enemies.map((e) => e.enemy)),
+    ...spec.bosses.filter((b) => b.id !== ref).flatMap(summoned),
+    ...(spec.behaviors ?? []).flatMap((b) => b.states.flatMap((st) => [...st.enter, ...st.tick])).filter((x) => x.do === "spawn_minion" && !!x.ref).map((x) => x.ref),
+    ...(spec.factions ?? []).flatMap((f) => [...f.members, ...f.ranks.map((r) => r.enemy)]),
+  ]);
+  // What a spawner or splitter that is itself in play elsewhere brings along is in play elsewhere too (to any depth).
+  for (let grew = true; grew; ) {
+    grew = false;
+    for (const e of spec.enemies) if (e.minion && other.has(e.id) && !other.has(e.minion)) (other.add(e.minion), (grew = true));
+  }
+  return [...mine].filter((id) => !other.has(id) && spec.enemies.some((e) => e.id === id));
+}
+
+/**
+ * The summon step (study issues #53 and #52): a phase with a `summon` attack and at least two other attacks loses the
+ * summon, and then a shield its minions hold, so the fight's extra bodies go before the boss is shrunk further. A phase
+ * that would be left with fewer than two attacks keeps them.
+ */
+export function summonFix(ids?: string[]): Fix {
+  return {
+    name: `summons${ids?.length ? `:${ids.join(",")}` : ""}`,
+    apply(spec) {
+      const s = clone(spec);
+      const changes: string[] = [];
+      for (const b of s.bosses) {
+        if (ids?.length && !ids.includes(b.id)) continue;
+        b.phases.forEach((p, i) => {
+          // The summon first, then a shield its minions hold (it lasts until the player hunts them down), each only
+          // while the phase keeps two other attacks.
+          for (const kind of ["summon", "shield_phase"]) {
+            const k = p.attacks.findIndex((a) => a.pattern === kind && (kind === "summon" || !!a.minion));
+            if (k < 0 || p.attacks.length < 3) continue;
+            p.attacks.splice(k, 1);
+            changes.push(`boss ${b.id}: phase ${i + 1} ${kind === "summon" ? "no longer summons" : "no longer hides behind a shield of minions"}`);
+          }
+        });
+      }
+      return { spec: changes.length ? finish(s) : spec, changes };
+    },
+  };
+}
+
+/**
+ * Boss ids the boss-class issues point at: by path (bosses[i]), or, for an issue with another path or none
+ * (playtest.lost, balance.failed), a boss id its message names. Empty only when no issue names any boss.
+ */
+export function bossIds(spec: GameSpec, issues: readonly Issue[]): string[] {
+  const boss = issues.filter((i) => classify(i) === "boss");
+  const byPath = boss.map((i) => /bosses\[(\d+)\]/.exec(i.path)?.[1]).filter(Boolean).map((n) => spec.bosses[Number(n)]?.id).filter((x): x is string => !!x);
+  const byName = boss.filter((i) => !/bosses\[\d+\]/.test(i.path)).flatMap((i) => spec.bosses.filter((b) => new RegExp(`\\b${b.id}\\b`).test(i.message)).map((b) => b.id));
+  return [...new Set([...byPath, ...byName])];
+}
+
+/**
+ * The code fixes for a boss-class failure in the ladder's first rung: the boss and its summons one tier softer (at
+ * most twice), from the second round on the summon attack out of crowded phases, and a weapon that hurts when the
+ * player holds none. Nothing here cuts a place.
+ */
+export function bossRound(spec: GameSpec, issues: readonly Issue[], applied: readonly Fix[]): Fix[] {
+  const fixes: Fix[] = [];
+  const ids = bossIds(spec, issues);
+  const rounds = applied.filter((f) => f.name.startsWith("bosses")).length;
+  // A fight multipliers could not ease (human.boss_floor_hard) is decided by what the boss brings along: the summon
+  // step comes first, alone, and the boss's own tiers only if the game still fails after it.
+  const floor = issues.some((i) => i.code === "human.boss_floor_hard");
+  if ((floor || rounds >= 1) && !applied.some((f) => f.name.startsWith("summons"))) {
+    // Summons are only taken from bosses a finding names. With none named (a loss whose message names no boss)
+    // the last boss of the game is the one tried, never every boss: a boss that did not fail keeps its fight.
+    const last = finalBoss(spec);
+    const f = summonFix(ids.length ? ids : last ? [last] : undefined);
+    if (f.apply(spec).changes.length) {
+      if (floor) return [f];
+      fixes.push(f);
+    }
+  }
+  if (rounds < 2) fixes.unshift(bossFix(ids.length ? ids : undefined));
+  return fixes;
+}
+
+/**
+ * The simplification ladder's order for a failure that is only a lost or too-hard boss (study issue #53): the steps
+ * that soften the fight come first, before anything that trims, opens or cuts places. Any other failure keeps the order.
+ */
+export function bossFirst<T extends { fix: Fix }>(steps: T[], issues: readonly Issue[]): T[] {
+  if (!issues.length || !issues.every((i) => classify(i) === "boss")) return steps;
+  const fight = (t: T) => t.fix.name === "softer" || t.fix.name.startsWith("summons");
+  // After a floor finding the summons go before the boss's tiers.
+  const floor = issues.some((i) => i.code === "human.boss_floor_hard");
+  const first = steps.filter(fight).sort((a, b) => (floor ? Number(!a.fix.name.startsWith("summons")) - Number(!b.fix.name.startsWith("summons")) : 0));
+  return [...first, ...steps.filter((t) => !fight(t))];
 }
 
 const OPTIONAL_BEATS = new Set(["secret", "maze", "moving_platforms", "choice", "ambush"]);
@@ -332,6 +445,29 @@ export const layoutFix: Fix = {
 
 /** Beats a region keeps when its optional content is dropped: what the main path, its people and its boss need. */
 const ESSENTIAL = new Set(["intro", "npc", "shop", "landmark", "treasure", "boss", "exit", "rest", "waves"]);
+
+/**
+ * Ease before cutting (stream A's clock tower): the regions where the bot got stuck are built one difficulty
+ * tier lower. The side and top generators read the region's difficulty for gap widths, climb heights, hazard
+ * density and enemy counts, so the same beats come out in a gentler form; nothing is cut. Tier 1 is the floor.
+ * Applied twice in the ladder (two tiers) before `bare` cuts a beat. Deterministic: the world is built from the
+ * spec, so the eased game is the one that ships.
+ */
+export function easeFix(ids: string[]): Fix {
+  return {
+    name: `ease:${ids.join(",")}`,
+    apply(spec) {
+      const s = clone(spec);
+      const changes: string[] = [];
+      for (const r of s.regions) {
+        if (!ids.includes(r.id) || r.difficulty <= 1) continue;
+        changes.push(`region ${r.id}: difficulty ${r.difficulty} -> ${r.difficulty - 1}`);
+        r.difficulty -= 1;
+      }
+      return { spec: changes.length ? finish(s) : spec, changes };
+    },
+  };
+}
 
 /**
  * Step 5: the regions where the bot got stuck keep only their essential beats. With a core

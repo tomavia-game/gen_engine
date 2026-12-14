@@ -7,15 +7,19 @@
  *   scene=pinewood|summit|town|crypt   palette=<id>  lighting=<id>  weather=<id>
  *   treatment=<id>  t=<seconds to fast-forward>  assets=spike|none  quality=high|low
  *   freeze=1 (stop after the pre-roll, for screenshots)
+ *   floorfix=0 (the side-view camera without its floor margin in short rooms, as before, for before shots)
+ * With the real sim, window.__sim and window.__noInput let a script step it (scripts/bossroom-shots.mjs).
  */
 import { FIXTURES } from "@gen/spec/fixtures";
 import type { Area, BuiltWorld, GameSpec, ResolvedAssets } from "@gen/spec";
 import { Renderer2D } from "../src/render2d/Renderer2D";
+import { replaceRetiredFiles } from "../src/assets/retired";
 import * as decorModule from "../src/render2d/decor";
 import { worldFor } from "./worlds";
 import { resolveBuildWorld, resolveCreateSim } from "../src/player/deps";
 import { inFight, scriptedInput } from "../src/player/shots";
-import type { SimEvent, SimState } from "@gen/spec";
+import { NO_INPUT, type SimEvent, type SimState } from "@gen/spec";
+import { FLOOR_FIX } from "../src/render2d/camera";
 
 /** What the harness steps: the scripted stand-in or the real sim with scripted input. */
 interface Driver {
@@ -54,6 +58,12 @@ async function main(): Promise<void> {
   const game = q.get("game") ?? "side_emberwake";
   let world = worldFor(scene, over);
   if (bundle) {
+    // A stored game bundle without its world (a published game's spec, assets and balance): build it.
+    if (!bundle.world) {
+      const build = resolveBuildWorld();
+      if (!build) throw new Error("buildWorld is not available");
+      bundle.world = build(bundle.spec, Number(q.get("seed") ?? bundle.spec.meta.seed ?? 1));
+    }
     world = bundle.world;
     const id = q.get("area") ?? world.startArea;
     world.startArea = id;
@@ -72,6 +82,7 @@ async function main(): Promise<void> {
   const spec: GameSpec = { ...base, look: { ...base.look, treatment: (q.get("treatment") ?? base.look.treatment) as GameSpec["look"]["treatment"] } };
   const assets: ResolvedAssets = q.get("assets") === "none" ? { base: "/library/", slots: {}, assets: {} } : bundle ? bundle.assets : spikeAssets("/library/");
   const canvas = document.getElementById("c") as HTMLCanvasElement;
+  if (q.get("floorfix") === "0") FLOOR_FIX.on = false;
   const r = new Renderer2D();
   window.__renderer = r;
   // Debug helper: list sprites drawn in solid black (NaN tints, failed bakes).
@@ -86,7 +97,7 @@ async function main(): Promise<void> {
   };
   for (const f of (q.get("off") ?? "").split(",")) if (f) r.debugOff.add(f);
   if (r.debugOff.size) r.setTreatment(spec.look.treatment);
-  await r.init({ canvas, spec, world, assets, quality: (q.get("quality") as "high" | "low") ?? "high" });
+  await r.init({ canvas, spec, world, assets: replaceRetiredFiles(assets), quality: (q.get("quality") as "high" | "low") ?? "high" });
   let sim: Driver;
   if (realSim) {
     const createSim = resolveCreateSim();
@@ -97,6 +108,7 @@ async function main(): Promise<void> {
     if (q.get("god")) s.inject({ godMode: true });
     const pos = q.get("pos")?.split(",").map(Number);
     if (pos) s.inject({ pos: { x: pos[0]!, y: pos[1]! } });
+    Object.assign(window, { __sim: s, __noInput: NO_INPUT });
     let tick = 0;
     const side = area.view === "side";
     sim = { get state() { return s.state; }, step: () => s.step(scriptedInput(tick++, s.state, side)), drainEvents: () => s.drainEvents() };

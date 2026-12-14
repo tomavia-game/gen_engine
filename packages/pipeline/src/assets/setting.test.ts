@@ -3,9 +3,9 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { OPEN_FIXTURES, REGIONAL_FIXTURES } from "@gen/spec/fixtures";
-import type { AssetManifest, GameSpec } from "@gen/spec";
+import { parseSpec, type AssetManifest, type GameSpec } from "@gen/spec";
 import { allNeeds, resolveNeeds } from "./offline";
-import { settingOf } from "./setting";
+import { namesStation, settingOf } from "./setting";
 import { themeArtBiome } from "./slots";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../..");
@@ -42,6 +42,71 @@ describe("the setting of an open world", () => {
     expect(settingOf(reset(city, "Walk the land.", ["forest", "meadow"]))).toBeUndefined();
     // One desert alone is a frontier and a wasteland at once.
     expect(settingOf(reset(city, "Walk the land.", ["desert"]))).toBeUndefined();
+  });
+
+  it("on a tie, only a setting the game's words name outright wins over its biomes (review A2)", () => {
+    // Exactly these districts, not the fixture's cycled through them, so the votes are the ones written here.
+    const exact = (words: string, biomes: string[]) => {
+      const s = reset(city, words, biomes);
+      return { ...s, regions: s.regions.slice(0, biomes.length) };
+    };
+    const streets = ["downtown", "harbor"]; // modern 2 + 1
+    // A stray hint of the future in a present-day city game leaves the city modern.
+    for (const words of [
+      "Run parcels under neon signs and keep the gangs off your back.",
+      "Deliver parcels across town and fight for a brighter future.",
+      "Find a parking space before the shop shuts.",
+      "Clean up the harbour and save the planet one bag at a time.",
+      "Neon-lit streets, a better future and a space to call your own.",
+    ]) expect(settingOf(exact( words, streets)), words).toBe("modern");
+    // A single modern district is not outvoted by a hint either.
+    expect(settingOf(exact( "Ride the neon streets of a city that never sleeps.", ["downtown", "forest"]))).toBe("modern");
+    // A setting named outright still breaks the tie: the station game of #146 and a plainly futuristic one.
+    expect(settingOf(exact( "Ride hover-bikes across a neon ring station and deliver medicine.", streets))).toBe("scifi");
+    expect(settingOf(exact( "Ride hover-bikes across a neon ring station and deliver medicine.", ["city", "harbor", "downtown", "factory", "lab"]))).toBe("scifi");
+    expect(settingOf(exact( "Ride hover-bikes through a megacity and deliver medicine.", streets))).toBe("scifi");
+    // A named setting that only ties a named other one still says nothing.
+    expect(settingOf(exact( "Outlaws hold up the police.", ["forest"]))).toBeUndefined();
+  });
+
+  it("Rain Courier, the study game of #146, is still science fiction", () => {
+    const rain = parseSpec(JSON.parse(readFileSync(path.join(root, "docs/study/2026-12-14/data/ringside-couriers/bundle.json"), "utf8")).spec);
+    expect(settingOf(rain)).toBe("scifi");
+  });
+
+  it("names a station only for a place in orbit or a ship in space (review A3)", () => {
+    const yes = [
+      "Ride hover-bikes across a neon ring station, deliver medicine and break into the Governor's Spire.",
+      "Ride hover-bikes through a rainy ring station, smuggle Med Cases past security.",
+      "A rain-soaked orbital ring station",
+      "Patrol the space station's lower decks.",
+      "Life on an orbital habitat",
+      "Mine ice on the asteroid colony.",
+      "Live aboard the starship Meridian.",
+      "Survive on board an old colony spaceship.",
+      "Wake on a generation ship.",
+      "Run cargo from the spaceport.",
+    ];
+    const no = [
+      "Ride into the Lone Star station and meet the sheriff.",
+      "Dock at the Evening Star dock.",
+      "Sail into Half Moon port.",
+      "Clean up the streets of Star City.",
+      "Call in an orbital strike on the cartel.",
+      "A kid with a toy spaceship sits on the steps.",
+      "Build the first Mars colony.",
+      "Defend the lunar colony.",
+      "Raid the witches' moon base in the old wood.",
+      "Take the bus to the ring road station.",
+      "Unload at the ring docks before the tide turns.",
+      "A harbour city built on a ring by the sea, with a ring dock and a ring port.",
+      "Run from the police station to the train station.",
+      "Tune in to the radio station.",
+      "Grab a mars bar at the petrol station.",
+      "Take the boxing ring by storm.",
+    ];
+    for (const t of yes) expect(namesStation(t), t).toBe(true);
+    for (const t of no) expect(namesStation(t), t).toBe(false);
   });
 
   it("a frontier world played as a city game gets its own places, people and rides", () => {

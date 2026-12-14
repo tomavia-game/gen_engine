@@ -143,8 +143,8 @@ export function corridorTile(c: Pick<Crossing, "nx" | "ny" | "mx" | "my">, v: nu
   return [c.mx + u, c.ny > 0 ? c.my + v : c.my - 1 - v];
 }
 
-/** The straightest stretch of shared border between d and q, near the line between their centres. */
-function chooseEdge(g: OpenGen, d: District, q: District, rng: ReturnType<OpenGen["rng"]["fork"]>, bdist: Int16Array): { nx: number; ny: number; mx: number; my: number } | undefined {
+/** The straightest stretch of shared border between d and q, near the line between their centres (islands.ts uses it too). */
+export function chooseEdge(g: OpenGen, d: District, q: District, rng: ReturnType<OpenGen["rng"]["fork"]>, bdist: Int16Array): { nx: number; ny: number; mx: number; my: number } | undefined {
   const { cols, cell, N } = g;
   const own = (x: number, y: number) => (x < 0 || y < 0 || x >= cols || y >= cols ? -1 : g.cellOwner[y * cols + x]!);
   let best: { nx: number; ny: number; mx: number; my: number } | undefined, bs = -Infinity;

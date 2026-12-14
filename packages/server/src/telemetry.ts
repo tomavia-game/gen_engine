@@ -18,13 +18,16 @@
  * bundle can check are checked at export); a `begin` only on a first batch (seq 0) and at most
  * one, at most one `end` in any batch (400 otherwise); drafts (gv 0) are accepted and dropped
  * (all of these without touching storage); the sender's daily batch limit; that the game
- * exists, is published and has that version (cached); the per-game caps on batches and on
- * people's and scripted sessions per day, whatever the sender (beyond them, 204 and not
- * stored); for a first batch, that its session was not accepted before and the sender's
- * sessions per game per day (two for people, a separate higher cap for `auto`; beyond it the
- * play is answered 204 and not stored); for a later batch, that its session's first batch was
- * accepted (the `telok#` mark) and that its batch number was not stored before (the `telsq#`
- * mark, also a keyed hash); the daily total; the store.
+ * exists, is published and has that version (cached); then everything about the batch's own
+ * sender and session: for a first batch, that its session was not accepted before and the
+ * sender's sessions per game per day (two for people, a separate higher cap for `auto`; beyond
+ * it the play is answered 204 and not stored); for a later batch, that its session's first
+ * batch was accepted (the `telok#` mark) and that its batch number was not stored before (the
+ * `telsq#` mark, also a keyed hash); only then the per-game caps on batches and on people's and
+ * scripted sessions per day, whatever the sender (beyond them, 204 and not stored); the daily
+ * total; the first batch's session mark; the store. A batch refused or dropped for its sender's
+ * or its session's own reasons spends no per-game or global counter, so one address cannot use
+ * up a game's sessions for the day (code review 5, finding 3).
  *
  * The sender is whatever address the request presents (`clientIp`): a caller who talks to the
  * API's public address directly can present a new one per request. The per-sender caps resist
@@ -182,47 +185,54 @@ export function createTelemetryRoute(deps: Pick<ServerDeps, "config" | "storage"
       if (game.version === null || batch.gv > game.version) throw new HttpError(404, "unknown_game", "That game does not exist.");
       if (!game.published) return noContent();
 
-      // 4. Per-game caps, whatever the sender: the sender address is whatever the caller
-      // presents, so these (and the global cap) are what bound one caller. Beyond them a batch
-      // is answered 204 and not stored, so a busy honest day shows players no errors.
+      // 4. The sender's own session and batch rules, before any per-game or global counter is
+      // spent: a batch refused or dropped for its own sender's or session's reasons moves no
+      // shared counter, so one address cannot use up a game's daily sessions (code review 5,
+      // finding 3). The session mark is per game and per kind of play, so a session accepted for
+      // one game, or as scripted play, cannot carry batches for another game or as people's play.
+      // Its name is a keyed hash: no game or session id is readable in it.
       const auto = batch.auto === true;
       const kind = auto ? "a" : "h";
-      if ((await storage.addToCounter(`telg#${batch.g}#${day}#b`, 1, COUNTER_TTL_SECONDS)) > config.telemetryMaxBatchesPerGamePerDay) return noContent();
-      if (batch.seq === 0) {
-        const sessions = await storage.addToCounter(`telg#${batch.g}#${day}#${kind}`, 1, COUNTER_TTL_SECONDS);
-        if (sessions > (auto ? config.telemetryMaxAutoSessionsPerGamePerDay : config.telemetryMaxSessionsPerGamePerDay)) return noContent();
-      }
-
-      // 5. Session rules. The session mark is per game and per kind of play, so a session
-      // accepted for one game, or as scripted play, cannot carry batches for another game or as
-      // people's play. Its name is a keyed hash: no game or session id is readable in it.
       const mark = (salt: string) => `telok#${keyedHash(salt, [batch.g, kind, batch.s])}`;
+      const markNow = mark(daySaltValue);
       let newSender = false;
       if (batch.seq === 0) {
-        const markNow = mark(daySaltValue);
         // A repeated first batch of a session already accepted adds nothing and is not counted again.
         if ((await storage.getCounter(markNow)) > 0) return noContent();
         // Sessions per sender per game per day: beyond the cap a play is simply not recorded
         // (204, not 429: someone who plays a game five times in a day must not see errors).
         const n = await storage.addToCounter(`telses#${keyedHash(daySaltValue, [sender, batch.g, day, kind])}`, 1, COUNTER_TTL_SECONDS);
         if (n > (auto ? config.telemetryMaxAutoSessionsPerSenderPerGamePerDay : config.telemetryMaxSessionsPerSenderPerGamePerDay)) return noContent();
-        // 6. The daily total.
-        await countOrRefuse(`telall#${day}`, config.telemetryMaxPerDay);
-        // Marked before storing, atomically: of two first batches racing for one session id, one is kept.
-        if ((await storage.addToCounter(markNow, 1, COUNTER_TTL_SECONDS)) > 1) return noContent();
         // The one anonymous bit the export counts people by: this sender's first play of this game today.
         newSender = !auto && n === 1;
       } else {
         // A session exists only if its first batch was accepted: batches of a session over the
         // cap, or of a session id that never sent a first batch, add nothing. A session that
         // began before midnight UTC was marked with the previous day's secret.
-        if ((await storage.getCounter(mark(daySaltValue))) <= 0 && (await storage.getCounter(mark(await daySalt(dayKey(now - DAY_MS))))) <= 0) return noContent();
+        if ((await storage.getCounter(markNow)) <= 0 && (await storage.getCounter(mark(await daySalt(dayKey(now - DAY_MS))))) <= 0) return noContent();
         // Each batch number of a session is stored once, so a session stores at most
         // TELEMETRY_LIMITS.batchesPerSession batches (the export also drops a repeated seq).
         if ((await storage.addToCounter(`telsq#${keyedHash(daySaltValue, [batch.g, kind, batch.s, String(batch.seq)])}`, 1, COUNTER_TTL_SECONDS)) > 1) return noContent();
-        // 6. The daily total.
-        await countOrRefuse(`telall#${day}`, config.telemetryMaxPerDay);
       }
+
+      // 5. Per-game caps, whatever the sender: the sender address is whatever the caller
+      // presents, so these (and the global cap) are what bound one caller. Beyond them a batch
+      // is answered 204 and not stored, so a busy honest day shows players no errors. Only a
+      // batch its sender and session were allowed reaches them.
+      if ((await storage.addToCounter(`telg#${batch.g}#${day}#b`, 1, COUNTER_TTL_SECONDS)) > config.telemetryMaxBatchesPerGamePerDay) return noContent();
+      if (batch.seq === 0) {
+        const sessions = await storage.addToCounter(`telg#${batch.g}#${day}#${kind}`, 1, COUNTER_TTL_SECONDS);
+        if (sessions > (auto ? config.telemetryMaxAutoSessionsPerGamePerDay : config.telemetryMaxSessionsPerGamePerDay)) return noContent();
+      }
+
+      // 6. The daily total.
+      await countOrRefuse(`telall#${day}`, config.telemetryMaxPerDay);
+      // A first batch is marked last before storing, atomically: of two first batches racing for
+      // one session id, one is kept. Marked only once every cap has let it through, so a later
+      // batch of a session refused by a per-game or the global cap finds no mark. (Racing copies
+      // of one first batch each passed the sender's session cap above, so what they spend of the
+      // per-game counters is bounded by that cap.)
+      if (batch.seq === 0 && (await storage.addToCounter(markNow, 1, COUNTER_TTL_SECONDS)) > 1) return noContent();
       // 7. The store.
       await storage.putTelemetry(batch, now, newSender ? { newSender: true } : undefined);
     } catch (err) {

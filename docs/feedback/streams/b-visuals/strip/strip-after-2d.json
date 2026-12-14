@@ -1,0 +1,360 @@
+{
+ "commit": "031cbfca",
+ "veh": "street_sedan",
+ "tag": "after",
+ "runs": {
+  "2d_day": {
+   "info0": {
+    "veh": "street_sedan",
+    "id": 20,
+    "at": {
+     "x": 70.37867965644035,
+     "y": 189.37867965644037
+    },
+    "heading": 0.5,
+    "hp": 300,
+    "alive": true,
+    "inSim": true,
+    "tick": 60,
+    "renderer": "2d"
+   },
+   "info1": {
+    "veh": "street_sedan",
+    "id": 20,
+    "at": {
+     "x": 70.37867965644035,
+     "y": 189.37867965644037
+    },
+    "heading": 0.5,
+    "hp": 0,
+    "alive": false,
+    "inSim": false,
+    "tick": 3841,
+    "renderer": "2d"
+   },
+   "tile": {
+    "x": 167,
+    "y": 0,
+    "w": 192,
+    "h": 204
+   },
+   "events": {
+    "dented": [
+     "dented"
+    ],
+    "smoking": [
+     "smoking"
+    ],
+    "burning": [
+     "burning"
+    ],
+    "afterBlast": [
+     {
+      "stage": "gone",
+      "s": 44.97
+     }
+    ],
+    "huskGoneAt": 45
+   },
+   "blast": {
+    "frame": 180,
+    "tick": 244,
+    "lum": [
+     176.5,
+     146.9,
+     139.1,
+     138.6
+    ],
+    "kept": 0,
+    "burning": 114
+   },
+   "seq": [
+    {
+     "pair": "whole/dented",
+     "body": 13.4,
+     "bodyX": 2.38,
+     "above": 0.4,
+     "aboveX": 0.81,
+     "ok": true
+    },
+    {
+     "pair": "dented/smoking",
+     "body": 24.1,
+     "bodyX": 3.28,
+     "above": 7.2,
+     "aboveX": 3.68,
+     "ok": true
+    },
+    {
+     "pair": "smoking/burning",
+     "body": 61.9,
+     "bodyX": 5.93,
+     "above": 10.8,
+     "aboveX": 1.12,
+     "ok": true
+    },
+    {
+     "pair": "burning/blast",
+     "body": 106.6,
+     "bodyX": 10.22,
+     "above": 62,
+     "aboveX": 6.41,
+     "ok": true
+    },
+    {
+     "pair": "blast/husk",
+     "body": 149,
+     "bodyX": 19.57,
+     "above": 75.6,
+     "aboveX": 15.95,
+     "ok": true
+    },
+    {
+     "pair": "husk/minute",
+     "body": 23,
+     "bodyX": 3.02,
+     "above": 6.9,
+     "aboveX": 1.45,
+     "ok": true
+    }
+   ],
+   "husk": {
+    "diff": 42.2,
+    "share": 4.02,
+    "axisDelta": 25.8
+   },
+   "readability": {
+    "wholeBody": {
+     "body": 90.1,
+     "ground": 126,
+     "contrast": 35.9,
+     "px": 1301
+    },
+    "huskBody": {
+     "body": 72,
+     "ground": 121.6,
+     "contrast": 49.6,
+     "px": 5228
+    },
+    "husk30Body": {
+     "body": 67.4,
+     "ground": 123.6,
+     "contrast": 56.2,
+     "px": 5221
+    },
+    "minuteBody": {
+     "body": 67.2,
+     "ground": 122,
+     "contrast": 54.8,
+     "px": 5199
+    },
+    "smokeDented": {
+     "mean": 0.4,
+     "p90": 0
+    },
+    "smokeSmoking": {
+     "mean": 7.4,
+     "p90": 36.9
+    },
+    "smokeBurning": {
+     "mean": 11.4,
+     "p90": 27.9
+    },
+    "smokeHusk": {
+     "mean": 15.9,
+     "p90": 51.7
+    },
+    "smokeHusk30": {
+     "mean": 10.5,
+     "p90": 44.1
+    },
+    "smokeMinute": {
+     "mean": 10.1,
+     "p90": 41.9
+    },
+    "noiseAbove": {
+     "whole": 0,
+     "smoking": 2
+    }
+   },
+   "seconds": 31
+  },
+  "2d_night": {
+   "info0": {
+    "veh": "street_sedan",
+    "id": 20,
+    "at": {
+     "x": 70.37867965644035,
+     "y": 189.37867965644037
+    },
+    "heading": 0.5,
+    "hp": 300,
+    "alive": true,
+    "inSim": true,
+    "tick": 60,
+    "renderer": "2d"
+   },
+   "info1": {
+    "veh": "street_sedan",
+    "id": 20,
+    "at": {
+     "x": 71.80059173029933,
+     "y": 189.20081190479897
+    },
+    "heading": 0.5,
+    "hp": 0,
+    "alive": false,
+    "inSim": false,
+    "tick": 3841,
+    "renderer": "2d"
+   },
+   "tile": {
+    "x": 167,
+    "y": 0,
+    "w": 192,
+    "h": 204
+   },
+   "events": {
+    "dented": [
+     "dented"
+    ],
+    "smoking": [
+     "smoking"
+    ],
+    "burning": [
+     "burning"
+    ],
+    "afterBlast": [
+     {
+      "stage": "gone",
+      "s": 44.97
+     }
+    ],
+    "huskGoneAt": 45
+   },
+   "blast": {
+    "frame": 180,
+    "tick": 244,
+    "lum": [
+     196.3,
+     168.9,
+     161.9,
+     161.7
+    ],
+    "kept": 0,
+    "burning": 109.5
+   },
+   "seq": [
+    {
+     "pair": "whole/dented",
+     "body": 15.3,
+     "bodyX": 2.31,
+     "above": 1.3,
+     "aboveX": 1.27,
+     "ok": true
+    },
+    {
+     "pair": "dented/smoking",
+     "body": 27.3,
+     "bodyX": 3.11,
+     "above": 9.5,
+     "aboveX": 3.38,
+     "ok": true
+    },
+    {
+     "pair": "smoking/burning",
+     "body": 64.1,
+     "bodyX": 5.42,
+     "above": 7.9,
+     "aboveX": 0.87,
+     "ok": true
+    },
+    {
+     "pair": "burning/blast",
+     "body": 98.6,
+     "bodyX": 8.34,
+     "above": 83.9,
+     "aboveX": 9.14,
+     "ok": true
+    },
+    {
+     "pair": "blast/husk",
+     "body": 142.8,
+     "bodyX": 16.78,
+     "above": 96,
+     "aboveX": 18.89,
+     "ok": true
+    },
+    {
+     "pair": "husk/minute",
+     "body": 72.6,
+     "bodyX": 8.54,
+     "above": 45.5,
+     "aboveX": 8.96,
+     "ok": true
+    }
+   ],
+   "husk": {
+    "diff": 51.9,
+    "share": 4.07,
+    "axisDelta": 26.3
+   },
+   "readability": {
+    "wholeBody": {
+     "body": 122.4,
+     "ground": 138.4,
+     "contrast": 16,
+     "px": 1317
+    },
+    "huskBody": {
+     "body": 96.5,
+     "ground": 108.5,
+     "contrast": 12,
+     "px": 5362
+    },
+    "husk30Body": {
+     "body": 86,
+     "ground": 120,
+     "contrast": 34,
+     "px": 5538
+    },
+    "minuteBody": {
+     "body": 130.9,
+     "ground": 128.4,
+     "contrast": 2.5,
+     "px": 6278
+    },
+    "smokeDented": {
+     "mean": 1.3,
+     "p90": 2.9
+    },
+    "smokeSmoking": {
+     "mean": 8.7,
+     "p90": 38
+    },
+    "smokeBurning": {
+     "mean": 8.8,
+     "p90": 25.7
+    },
+    "smokeHusk": {
+     "mean": 16.1,
+     "p90": 50.8
+    },
+    "smokeHusk30": {
+     "mean": 14.1,
+     "p90": 58.2
+    },
+    "smokeMinute": {
+     "mean": 46.8,
+     "p90": 85.1
+    },
+    "noiseAbove": {
+     "whole": 0.1,
+     "smoking": 2.8
+    }
+   },
+   "seconds": 31
+  }
+ },
+ "seconds": 64
+}

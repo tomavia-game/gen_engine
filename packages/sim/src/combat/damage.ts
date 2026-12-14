@@ -4,6 +4,7 @@
  * apply invulnerability, shields, blocking, armour, crits, knockback,
  * stagger, status effects, feel (hit-stop, shake) and events, then `kill`.
  */
+import { harmBand, harmHalfWidth } from "../boss/helpers";
 import { Flag, SIDE, TOP } from "@gen/spec";
 import type { Entity } from "../entity";
 import { hasFlag, setAnim, Team } from "../entity";
@@ -131,7 +132,7 @@ export function hurtPlayer(g: Game, amount: number, o: HitOpts): boolean {
   e.hurtT = 0;
   g.d.state.player.hp = Math.max(0, e.hp);
   g.d.state.stats.damageTaken += dmg;
-  g.emit({ t: "player_hurt", dmg, x: e.x, y: center(g, e) });
+  g.emit({ t: "player_hurt", dmg, x: e.x, y: center(g, e), src: o.source });
   if (o.kind !== "status") {
     e.invulnT = g.side ? SIDE.hurtInvuln : TOP.hurtInvuln;
     if (o.kind !== "hazard") {
@@ -222,6 +223,10 @@ export function contactDamage(g: Game): void {
     if (e.team !== Team.Hostile || e.dmg <= 0 || !e.alive || e.spawnT > 0 || e.kind === "projectile" || e.kind === "zone") continue;
     if (e.flags & Flag.Hidden) continue;
     if (!overlap(g, p, e, 0.2)) continue;
+    // Fairness floor: a grounded boss's body harms only near the ground, so a floor jump clears its charge.
+    if (e.kind === "boss" && p.y < e.y - harmBand(g, e)) continue;
+    // ... and only near its middle, so a running jump crosses it (FAIR.sideBodyCross).
+    if (e.kind === "boss" && Math.abs(p.x - e.x) > harmHalfWidth(g, e) + p.w * 0.4) continue;
     if (g.side && g.has("stomp") && e.kind === "enemy" && p.vy > 0) {
       const prevBottom = p.y - p.vy * g.dt;
       if (prevBottom <= e.y - e.h + 0.35) {

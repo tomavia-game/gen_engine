@@ -24,6 +24,7 @@ import { Game } from "../game";
 import { angDiff } from "../math";
 import { input } from "../testing";
 import { maxShotSpeed } from "../ai/kit";
+import { harmBand, harmHalfWidth } from "./helpers";
 
 interface Seen {
   tick: number;
@@ -65,6 +66,11 @@ export interface OracleOpts {
   every?: number;
   /** Preferred distance from the boss (or nearest hostile). */
   keep?: number;
+  /**
+   * Among plans hit at the same moment, prefer the one that leaves the danger soonest (default on). Off gives
+   * the oracle as it was before the tall-boss proof; oracle-tiebreak.test.ts runs the old suite both ways.
+   */
+  tieBreak?: boolean;
 }
 
 export class Oracle {
@@ -79,6 +85,7 @@ export class Oracle {
   readonly horizon: number;
   readonly every: number;
   readonly keep: number;
+  readonly tieBreak: boolean;
   /** Last decision's verdict, for debugging. */
   lastHitAt = Infinity;
 
@@ -86,6 +93,7 @@ export class Oracle {
     this.horizon = o.horizon ?? 36;
     this.every = o.every ?? 3;
     this.keep = o.keep ?? (g.side ? 7 : 5.5);
+    this.tieBreak = o.tieBreak ?? true;
     this.ghost = new Game({ spec: g.spec, world: g.world, seed: 7, autostart: true });
   }
 
@@ -209,6 +217,9 @@ export class Oracle {
     }
     let soft = 0;
     for (let k = 0; k < boxes.length; k += 3) soft += danger.soft(boxes[k]!, (k + 1) / 60);
+    // Among plans hit at the same moment, prefer the one that leaves the danger soonest: the prediction of
+    // when an attack lands can be early, and walking out is then the dodge.
+    if (hit !== Infinity && this.tieBreak) for (let k = hit; k < boxes.length && !boxes[k]!.safe && danger(boxes[k]!, (k + 1) / 60); k++) soft += 0.5;
     // A dash is a scarce escape: only spend it when it buys real time over walking.
     if (hit !== Infinity && effort >= 0.4) hit -= 8;
     return { hit, cost: this.cost(boxes[boxes.length - 1]!) + soft + effort };
@@ -283,7 +294,7 @@ export class Oracle {
     const shots: { x: number; y: number; vx: number; vy: number; gr: number; r: number; life: number }[] = [];
     const blasts: { x: number; y: number; r: number; at: number }[] = [];
     const zones: { x: number; y: number; r: number; life: number }[] = [];
-    const bodies: { x: number; y: number; vx: number; vy: number; hw: number; hh: number; agile: number }[] = [];
+    const bodies: { x: number; y: number; vx: number; vy: number; hw: number; hh: number; agile: number; top: number }[] = [];
     const tells: { m: Remembered; from: number; to: number; tracking?: boolean; mem?: boolean }[] = [];
     const vcap = maxShotSpeed(g);
     for (const e of g.state.entities as Entity[]) {
@@ -302,7 +313,7 @@ export class Oracle {
       }
       if (e.kind !== "enemy" && e.kind !== "boss") continue;
       if (e.dmg > 0 && e.spawnT <= 0 && !(e.flags & Flag.Hidden)) {
-        bodies.push({ x: e.x, y: side ? e.y - e.h / 2 : e.y, vx: e.vx * e.speedMul, vy: e.vy * e.speedMul, hw: (e.w * 0.8) / 2, hh: (e.h * 0.8) / 2, agile: e.kind === "enemy" ? (e.ai.speed ?? 0) * 0.6 : 0 });
+        bodies.push({ x: e.x, y: side ? e.y - e.h / 2 : e.y, vx: e.vx * e.speedMul, vy: e.vy * e.speedMul, hw: Math.min((e.w * 0.8) / 2, harmHalfWidth(g, e)), hh: (e.h * 0.8) / 2, agile: e.kind === "enemy" ? (e.ai.speed ?? 0) * 0.6 : 0, top: e.y - harmBand(g, e) });
       }
       for (const tg of e.telegraphs) {
         const s = this.seen.get(tg);
@@ -358,6 +369,9 @@ export class Oracle {
         const u = Math.min(1.2, o.agile * t);
         const ex = b.hw * 0.8 + o.hw + MARGIN + u;
         const ey = b.hh * 0.8 + o.hh + MARGIN + u;
+        // A tall grounded boss harms only near the ground and its middle (FAIR.sideBodyClear, sideBodyCross):
+        // feet above that band pass over it, and `hw` is the harmful half-width.
+        if (b.cy + b.hh < o.top - MARGIN) continue;
         for (let k = 0; k <= 4; k++) {
           const f = (k / 4) * tt;
           if (Math.abs(b.x - (o.x + o.vx * f)) <= ex && Math.abs(b.cy - (o.y + o.vy * f)) <= ey) return true;

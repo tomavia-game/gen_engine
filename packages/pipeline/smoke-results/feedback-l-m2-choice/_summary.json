@@ -1,0 +1,73 @@
+{
+ "at": "2026-12-14T20:24:36.059Z",
+ "runs": [
+  {
+   "prompt": "A short top-down story game. I am a ferry pilot who finds the harbour master's stolen ledger. Walk the harbour town, talk to three people who each want the ledger, and at the end tell the harbour master in a conversation what I do with it: hand it back to her, sell it to the smuggler, or burn it. Handing it back is the good ending; the other two choices end the game badly.",
+   "ok": true,
+   "seconds": 102.1,
+   "usd": 0.9175,
+   "axes": {
+    "genre": "story_adventure",
+    "view": "top",
+    "combat": "none",
+    "choice": {
+     "view": "top",
+     "genre": "story_adventure",
+     "combat": "none",
+     "structure": "town_and_dungeons",
+     "progression": "story",
+     "narrative": "rich",
+     "tone": "mysterious",
+     "length": "quick",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 35.5,
+    "encounters": 2.1,
+    "skeleton_fighters": 5,
+    "brief_extras": 5.2,
+    "skeleton_regions": 8.7,
+    "skeleton_people": 12.9,
+    "skeleton_logic": 15.1,
+    "skeleton": 15.1,
+    "rules": 5.1,
+    "tables": 6.9,
+    "asset_match": 8.5,
+    "narrative": 15.8,
+    "comprehension": 2.9,
+    "text_repair": 2,
+    "verify_static": 3.1,
+    "repair_skeleton": 23.6,
+    "verify_full": 4.5
+   },
+   "headline": {
+    "title": "Ledger in the Fog",
+    "view": "top",
+    "regions": 3,
+    "enemies": 4,
+    "bosses": 0,
+    "npcs": 5,
+    "quests": 2,
+    "dialogueNodes": 18,
+    "rules": 6,
+    "checklist": "7/8"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Find the Torn Page in the Old Customs House, then talk to Ines Holt in Saltmere Town and choose.",
+      "firstStep": "Talk to Ines Holt at the Harbour Office",
+      "where": "Harbour Office",
+      "confusing": "The title goal says to find the Torn Page in the Old Customs House, but the quest log and Ines Holt say to find the Harbour Ledger at the Net Warehouse on Fogside Docks. The screens never explain how the Torn Page relates to the Ledger."
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -45,3 +45,12 @@ All options are documented at the top of `scripts/gen-library.ts`. Full workflow
 - New jobs go after every older job (open-world jobs are appended by `openWorldJobs`, then `fleshJobs`), because ids are de-duplicated in creation order and an existing id must never change.
 - `--cap` is an absolute ledger total, not a budget for one run: pass the current total plus what this run may spend.
 - `sharp` is a native module. It is excluded from the Lambda bundle and installed separately for Linux x64 by `pnpm lambda:build`.
+
+## A shipped file never changes
+
+A published game is immutable JSON that carries its own copy of each picture's manifest entry (file, size, frames), and the browser cuts the file it loads by those stored frames. `infra/deploy.sh` uploads library files as immutable for a year, and nothing invalidates the CDN. So:
+
+- **A library file that is locked never changes its bytes and never disappears.** `library/files.lock` lists every art file with its size and sha256. `src/lock.test.ts` reads every file and fails when a locked file is missing or differs, or a file is not locked.
+- **A redraw keeps its asset id and gets a new file name.** `gen --redo` does this by itself: when the file it would write is locked and the bytes differ, the picture is written as `<id>_r1.webp` (then `_r2`), the manifest entry points at it, and the old file stays for the stored games that name it.
+- **Lock before handing art in:** `pnpm --filter @gen/assets gen --lock` appends the new files. It only appends and refuses to run when a locked file changed or is gone: restore the file from git and give the new art a new name.
+- **Removing a picture for likeness** (it resembles an existing character or mark) is the one case where stored games must stop showing the old file. It needs three things: the redraw under a new file name; a line in the runtime's table `packages/runtime/src/assets/retired.ts` (old file name to the new entry), so every stored game loads the new file and cuts it by the new frames; and the owner may invalidate the old path at the CDN. The one such file so far is `character/chr_chef.webp` (2026-12-14): its old picture was replaced in place before this rule existed, so the file holds the new sheet's bytes, `chr_chef` points at `character/chr_chef_r1.webp`, and the table sends every stored game there.

@@ -13,7 +13,7 @@ import { runActions } from "./index";
 import { takeItem } from "./items";
 import { stageInstruction } from "../guide";
 import { openSignal, openStage } from "../open/systems";
-import { waveRegions, wavesRemain } from "./waves";
+import { reachedWavesRemain, waveRegions } from "./waves";
 import { tickDefend } from "./defend";
 
 export interface ObjectiveImpl {
@@ -47,7 +47,32 @@ export function handedInLater(g: Game, q: QuestData, item: string): number {
   return n;
 }
 
-function regionCleared(g: Game, region: string): boolean {
+/**
+ * Bosses a `clear` stage leaves out (issue #73). In an open-world mission, a boss that a later stage
+ * of the same mission asks to defeat is that stage's fight: the clear before it is the guards, so the
+ * boss is fought under his own stage (and his pre-fight call plays before the fight, not after his
+ * death). Quests that are not missions keep the old rule: a region is clear once its boss is down too.
+ */
+export function clearSpares(g: Game, q: QuestData | null | undefined): readonly string[] {
+  const qd = q ? def(g, q.id) : undefined;
+  if (!q || !qd?.mission) return [];
+  const out: string[] = [];
+  for (let i = q.stage + 1; i < qd.stages.length; i++) {
+    const o = qd.stages[i]!.objective;
+    if (o.type === "defeat" && g.spec.bosses.some((b) => b.id === o.ref)) out.push(o.ref);
+  }
+  return out;
+}
+
+/** A spared boss (clearSpares) or one of the minions it summoned (boss/helpers spawnMinion marks them `ai.boss`). */
+export function sparedFoe(g: Game, spare: readonly string[], e: Entity): boolean {
+  if (!spare.length) return false;
+  if (e.kind === "boss") return spare.includes(e.ref);
+  const boss = typeof e.ai.boss === "number" ? g.get(e.ai.boss) : undefined;
+  return !!boss && boss.kind === "boss" && spare.includes(boss.ref);
+}
+
+function regionCleared(g: Game, region: string, spare: readonly string[] = []): boolean {
   let any = false;
   for (const id in g.world.areas) {
     const a = g.world.areas[id]!;
@@ -55,11 +80,15 @@ function regionCleared(g: Game, region: string): boolean {
     any = true;
     const mem = g.d.areas[id];
     if (!mem?.visited) return false;
-    for (const sp of a.spawns) if ((sp.kind === "enemy" || sp.kind === "boss") && !mem.gone.includes(sp.uid)) return false;
+    for (const sp of a.spawns) {
+      if (sp.kind !== "enemy" && sp.kind !== "boss") continue;
+      if (sp.kind === "boss" && spare.includes(sp.ref)) continue;
+      if (!mem.gone.includes(sp.uid)) return false;
+    }
   }
   if (!any) return false;
   if (g.area.regionId === region) {
-    for (const e of g.d.state.entities as Entity[]) if (e.alive && e.team === Team.Hostile && (e.kind === "enemy" || e.kind === "boss")) return false;
+    for (const e of g.d.state.entities as Entity[]) if (e.alive && e.team === Team.Hostile && (e.kind === "enemy" || e.kind === "boss") && !sparedFoe(g, spare, e)) return false;
     if (g.d.wave) return false;
   }
   return true;
@@ -96,7 +125,7 @@ export const OBJECTIVE_IMPLS: Record<string, ObjectiveImpl> = {
     progress: (g, o, q) => {
       if (!waveRegions(g.spec).length) return Math.floor(q.timer);
       const cleared = g.d.wavesCleared - q.base;
-      return wavesRemain(g) ? cleared : Math.max(cleared, o.n);
+      return reachedWavesRemain(g) ? cleared : Math.max(cleared, o.n);
     },
   },
   choice: { progress: (g, o) => (g.d.state.flags[o.ref] ? 1 : 0), goal: () => 1 },
@@ -104,7 +133,7 @@ export const OBJECTIVE_IMPLS: Record<string, ObjectiveImpl> = {
   defend: {
     progress: (_g, _o, q) => Math.floor(q.timer),
   },
-  clear: { progress: (g, o) => (regionCleared(g, o.ref) ? 1 : 0), goal: () => 1 },
+  clear: { progress: (g, o, q) => (regionCleared(g, o.ref, clearSpares(g, q)) ? 1 : 0), goal: () => 1 },
 };
 
 function def(g: Game, id: string) {

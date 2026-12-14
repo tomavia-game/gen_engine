@@ -182,7 +182,7 @@ export const COMBAT_CARDS: readonly PatternCard[] = [
     principle:
       "Drops are a steering wheel. Health from aggressive kills encourages aggression; currency from risky enemies makes risk pay. The player reads the drop table through play and adjusts their style.",
     apply:
-      "Give heal items to the enemies you want the player to engage: a `brute` dropping a `heal` item at chance 1, `chaser` enemies at chance 0.15. Give `currency` drops to zoners (`shooter`, `lobber`) at chance 0.5 so going after them pays. Spawners and healers deserve generous drops. Survivor games rely on XP instead; set progression xp to true and use `magnet` and `pickup_range` to make collection feel good.",
+      "Give heal items to the enemies you want the player to engage: a `brute` dropping a `heal` item at chance 1, `chaser` enemies at chance 0.15. Give `currency` drops to zoners (`shooter`, `lobber`) at chance 0.5 so going after them pays. Spawners and healers deserve generous drops. Survivor games level up from kills (set progression xp true; experience is granted when an enemy is defeated, never picked up): give them heal drops, and with those, `magnet` and `pickup_range` make the pickups feel good. Give `currency` drops only when the game has a shop.",
     avoid:
       "No drops at all in a long combat game, or heals so common that damage stops mattering.",
   }),

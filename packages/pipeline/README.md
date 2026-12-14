@@ -6,7 +6,7 @@ Prompt to verified game bundle. Model stages write flat authoring sections; code
 
 `@gen/pipeline` (`src/index.ts`):
 
-- `runIntake(prompt, host)`: moderation plus the small model; safety verdict, mature themes, design axes, and the design sheet's questions (state `v: 3`); for a kind of game the engine cannot make yet (`stages/unsupported.ts`) a `notice` naming the closest game it can. `applyAnswers(state, answers, notes)` / `designChoices` in `authoring/axes.ts` turn the answers into typed choices. Camera, size, length and difficulty are then applied in compile, and `prompts/preferences.ts` renders the binding preferences block. The difficulty is always asked (its default is intake's reading, backed by plain words in the prompt through `difficultyFromPrompt`), keeps the sheet's own wording rather than the model's, and reaches the prompts in the axis's wording (`axisAnswer`), so a default game's prompts are unchanged. The bundle carries `report.human` as `GameBundle.human` when verification's human stage ran (`gameBundle` in `run.ts`).
+- `runIntake(prompt, host)`: moderation plus the small model; safety verdict, mature themes, design axes, and the design sheet's questions (state `v: 3`); for a kind of game the engine cannot make yet (`stages/unsupported.ts`) a `notice` naming the closest game it can. `applyAnswers(state, answers, notes)` / `designChoices` in `authoring/axes.ts` turn the answers into typed choices. Camera, size, length and difficulty are then applied in compile, and `prompts/preferences.ts` renders the binding preferences block. The difficulty is always asked (its default is intake's reading, backed by plain words in the prompt through `difficultyFromPrompt`), keeps the sheet's own wording rather than the model's, and reaches the prompts in the axis's wording (`axisAnswer`), so a default game's prompts are unchanged. The bundle carries `report.human` as `GameBundle.human` when verification's human stage ran (`finishHuman` in `finish.ts`).
 - `runPipeline(input, host)`: everything after the answers. `PipelineOutput.changes` lists, in plain words, what the build cut or simplified to make the game playable (`stages/changes.ts`). `runPipelineDetailed` also returns timings, per-call cost, routing and the authoring sections.
 - `compile`, `decompile`: authoring sections to and from the canonical spec.
 - `renameProtected`: replaces names of existing games, characters and franchises in game text.
@@ -37,10 +37,12 @@ pnpm vitest run packages/pipeline            # offline: fake models on a virtual
 pnpm --filter @gen/pipeline gen "a raccoon heist in a mansion" --no-images   # one real generation, output in out/<slug>/
 pnpm --filter @gen/pipeline gen "a raccoon heist in a mansion" --no-images --savant   # the same with every text stage on SubQ Savant
 pnpm --filter @gen/pipeline gen "an open world crime city" --no-images --open --static   # an open world before the engine plays them, stopped after static checks
+pnpm --filter @gen/pipeline ref-probe --bundles DIR "a prompt"   # which published game a prompt would be compared with, and the parts of each score (docs/REFERENCES.md); makes no game
 pnpm --filter @gen/pipeline exec tsx scripts/smoke-report.ts smoke-results
 pnpm --filter @gen/pipeline skills                # regenerate src/skills/bundle.gen.ts after editing skills/*/SKILL.md
 pnpm --filter @gen/pipeline exec tsx scripts/text-dump.ts smoke-results/<run>   # every game's text as a readable file
 pnpm --filter @gen/pipeline exec tsx scripts/replay.ts smoke-results/<run> [--seeds 1,2] [--ladder]   # replay verification (or the code repair ladder) on stored specs, no model calls
+pnpm --filter @gen/pipeline exec tsx scripts/mechanic-hits.ts [--totals]   # every mechanic-promise hit (#50) on every stored spec, certain or not, with what the repair would do: docs/feedback/streams/d-controls-mechanic-hits.md
 pnpm --filter @gen/pipeline exec tsx scripts/revise-roundtrip.ts [smoke-results/<run>] [--pin] [--paths]   # a no-op revision of each stored game: decompile, build, what differs and what the creator would be told
 ```
 

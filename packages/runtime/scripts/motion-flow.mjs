@@ -314,23 +314,30 @@ try {
   report("glance along a wall: drawn heading step", glance ? glance.swing : null, BAND.drawnStep, " deg/frame");
 
   // 6. A crash into a parked car: park one down the road, then drive another into it.
-  const parked = await place(road, side, 26);
-  const mine = await place(road, side, 2);
-  if (process.env.FLOW_DEBUG) console.log("   ram", parked, mine);
-  await ctl(([m, p]) => { window.__motion.veh = m; window.__motion.track = p; }, [mine, parked]);
-  const crash = [];
-  let hitF = -1;
-  await keys(["KeyW"]);
-  for (let i = 0; i < 24 && hitF < 0; i++) {
-    // Steer at the parked car.
-    const r = (await run(1, "ram"))[0];
-    crash.push(r);
-    if (r.tx !== undefined) {
-      const want = Math.atan2(r.ty - r.sy, r.tx - r.sx), off = wrap(want - r.sd);
-      await keys(Math.abs(off) < 0.05 ? ["KeyW"] : ["KeyW", off < 0 ? "KeyA" : "KeyD"]);
+  // The scene is set up in real time, so a passing car can get between the two now and then: when the first
+  // run-up misses, park a fresh pair and try once more before calling it a failure.
+  let parked = -1, mine = -1, hitF = -1;
+  let crash = [];
+  for (let attempt = 0; attempt < 2 && hitF < 0; attempt++) {
+    await keys([]);
+    if (attempt) await run(30, "ram");
+    parked = await place(road, side, 26);
+    mine = await place(road, side, 2);
+    if (process.env.FLOW_DEBUG) console.log("   ram", parked, mine, "attempt", attempt + 1);
+    await ctl(([m, p]) => { window.__motion.veh = m; window.__motion.track = p; }, [mine, parked]);
+    crash = [];
+    await keys(["KeyW"]);
+    for (let i = 0; i < 24 && hitF < 0; i++) {
+      // Steer at the parked car.
+      const r = (await run(1, "ram"))[0];
+      crash.push(r);
+      if (r.tx !== undefined) {
+        const want = Math.atan2(r.ty - r.sy, r.tx - r.sx), off = wrap(want - r.sd);
+        await keys(Math.abs(off) < 0.05 ? ["KeyW"] : ["KeyW", off < 0 ? "KeyA" : "KeyD"]);
+      }
+      crash.push(...(await run(9, "ram")));
+      hitF = await ctl(([m, p]) => window.__motion.events.find((e) => e.t === "crash" && ((e.id === m && e.other === p) || (e.id === p && e.other === m)))?.f ?? -1, [mine, parked]);
     }
-    crash.push(...(await run(9, "ram")));
-    hitF = await ctl(([m, p]) => window.__motion.events.find((e) => e.t === "crash" && ((e.id === m && e.other === p) || (e.id === p && e.other === m)))?.f ?? -1, [mine, parked]);
   }
   await keys([]);
   const after = await run(30, "ram", { shot: true });

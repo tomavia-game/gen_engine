@@ -70,7 +70,8 @@ const at = <T>(arr: T[], i: number, make: () => T): T => arr[i] ?? (arr[i] = mak
 /** Entities ordered by distance to the player, kept between frames. */
 const talkers: EntityView[] = [];
 
-export function planFlesh(state: SimState, plan: FleshPlan): FleshPlan {
+/** `sky`: open sky between islands (assets/skyFloor.ts skyTest): the sim's water there is nothing to fish on, so no line. */
+export function planFlesh(state: SimState, plan: FleshPlan, sky: ((x: number, y: number) => boolean) | null = null): FleshPlan {
   const o = state.open;
   const ents = state.entities;
   const me = ents.find((e) => e.id === state.player.entity);
@@ -152,8 +153,8 @@ export function planFlesh(state: SimState, plan: FleshPlan): FleshPlan {
 
   // Fishing line.
   const f = o?.needs?.fishing ?? null;
-  plan.line.on = !!f && !!me;
-  if (f && me) {
+  plan.line.on = !!f && !!me && !sky?.(f.x, f.y);
+  if (f && me && plan.line.on) {
     // The rod tip: a little up and toward the bobber from the player's hands.
     const dx = f.x - me.x, dy = f.y - me.y;
     const d = Math.hypot(dx, dy) || 1;

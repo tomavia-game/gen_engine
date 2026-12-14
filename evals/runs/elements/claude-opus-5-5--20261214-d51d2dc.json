@@ -383,7 +383,9 @@
    "n": 12,
    "reps": 3,
    "repMin": 0.875,
-   "repMax": 1
+   "repMax": 1,
+   "items": 4,
+   "itemsKey": "efa5ca1e1df0"
   },
   "controlVerified": {
    "mean": 1,
@@ -392,7 +394,9 @@
    "n": 12,
    "reps": 3,
    "repMin": 1,
-   "repMax": 1
+   "repMax": 1,
+   "items": 4,
+   "itemsKey": "efa5ca1e1df0"
   },
   "customBehaviors": {
    "mean": 0,
@@ -401,7 +405,9 @@
    "n": 12,
    "reps": 3,
    "repMin": 0,
-   "repMax": 0
+   "repMax": 0,
+   "items": 4,
+   "itemsKey": "efa5ca1e1df0"
   },
   "dollars": {
    "mean": 0.044865,
@@ -410,7 +416,9 @@
    "n": 12,
    "reps": 3,
    "repMin": 0.037694,
-   "repMax": 0.059011
+   "repMax": 0.059011,
+   "items": 4,
+   "itemsKey": "efa5ca1e1df0"
   },
   "genSeconds": {
    "mean": 9.695833,
@@ -419,7 +427,9 @@
    "n": 12,
    "reps": 3,
    "repMin": 9.2275,
-   "repMax": 10.545
+   "repMax": 10.545,
+   "items": 4,
+   "itemsKey": "efa5ca1e1df0"
   },
   "offered": {
    "mean": 6,
@@ -428,7 +438,9 @@
    "n": 12,
    "reps": 3,
    "repMin": 6,
-   "repMax": 6
+   "repMax": 6,
+   "items": 4,
+   "itemsKey": "efa5ca1e1df0"
   },
   "ok": {
    "mean": 1,
@@ -437,7 +449,9 @@
    "n": 12,
    "reps": 3,
    "repMin": 1,
-   "repMax": 1
+   "repMax": 1,
+   "items": 4,
+   "itemsKey": "efa5ca1e1df0"
   },
   "picks": {
    "mean": 2,
@@ -446,7 +460,9 @@
    "n": 12,
    "reps": 3,
    "repMin": 2,
-   "repMax": 2
+   "repMax": 2,
+   "items": 4,
+   "itemsKey": "efa5ca1e1df0"
   },
   "picksKept": {
    "mean": 0.958333,
@@ -455,7 +471,9 @@
    "n": 12,
    "reps": 3,
    "repMin": 0.875,
-   "repMax": 1
+   "repMax": 1,
+   "items": 4,
+   "itemsKey": "efa5ca1e1df0"
   },
   "picksProven": {
    "mean": 1.916667,
@@ -464,7 +482,9 @@
    "n": 12,
    "reps": 3,
    "repMin": 1.75,
-   "repMax": 2
+   "repMax": 2,
+   "items": 4,
+   "itemsKey": "efa5ca1e1df0"
   },
   "schemaValid": {
    "mean": 1,
@@ -473,7 +493,9 @@
    "n": 12,
    "reps": 3,
    "repMin": 1,
-   "repMax": 1
+   "repMax": 1,
+   "items": 4,
+   "itemsKey": "efa5ca1e1df0"
   },
   "seconds": {
    "mean": 30.103333,
@@ -482,7 +504,9 @@
    "n": 12,
    "reps": 3,
    "repMin": 23.815,
-   "repMax": 34.695
+   "repMax": 34.695,
+   "items": 4,
+   "itemsKey": "efa5ca1e1df0"
   },
   "unproven": {
    "mean": 0,
@@ -491,7 +515,9 @@
    "n": 12,
    "reps": 3,
    "repMin": 0,
-   "repMax": 0
+   "repMax": 0,
+   "items": 4,
+   "itemsKey": "efa5ca1e1df0"
   },
   "usd": {
    "mean": 0.044863,
@@ -500,7 +526,9 @@
    "n": 12,
    "reps": 3,
    "repMin": 0.037693,
-   "repMax": 0.05901
+   "repMax": 0.05901,
+   "items": 4,
+   "itemsKey": "efa5ca1e1df0"
   },
   "validPicks": {
    "mean": 1,
@@ -509,7 +537,9 @@
    "n": 12,
    "reps": 3,
    "repMin": 1,
-   "repMax": 1
+   "repMax": 1,
+   "items": 4,
+   "itemsKey": "efa5ca1e1df0"
   },
   "verified": {
    "mean": 1,
@@ -518,7 +548,9 @@
    "n": 12,
    "reps": 3,
    "repMin": 1,
-   "repMax": 1
+   "repMax": 1,
+   "items": 4,
+   "itemsKey": "efa5ca1e1df0"
   }
  },
  "notes": [],

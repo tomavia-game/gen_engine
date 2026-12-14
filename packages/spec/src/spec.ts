@@ -92,6 +92,9 @@ export const Action = z.object({
 });
 export type Action = z.infer<typeof Action>;
 
+/** Most stages one quest may hold (was 8; the authoring schemas still ask models for at most eight). */
+export const QUEST_STAGES_MAX = 16;
+
 export const Gate = z.object({
   kind: enumOf(GATE_KINDS),
   ref: z.string().default(""),
@@ -443,7 +446,12 @@ export const Quest = z.object({
   main: z.boolean().default(false),
   /** Starts automatically at game start. Otherwise started by dialogue or a rule. */
   auto: z.boolean().default(false),
-  stages: z.array(QuestStage).min(1).max(8),
+  /**
+   * At most `QUEST_STAGES_MAX`. Models still write at most eight (the authoring schemas); the rest is
+   * room for stages compile adds (pipeline compile/questioning.ts: question every suspect and find
+   * every clue before the accusation). Raised from 8: every stored game still parses.
+   */
+  stages: z.array(QuestStage).min(1).max(QUEST_STAGES_MAX),
   rewards: z.array(Action).default([]),
   /** Quest started when this one completes. */
   next: z.string().default(""),
@@ -777,6 +785,14 @@ export const OpenWorld = z.object({
   deathCost: z.number().int().min(0).max(5).default(1),
   /** "explore": the map reveals as the player travels. "full": the whole map is known from the start. */
   map: z.enum(["explore", "full"]).default("explore"),
+  /**
+   * How the districts sit. "land" (and absent, which every game made before it has):
+   * one continuous ground. "islands": each district is its own island, a channel of
+   * water (open sky when a district is `sky_islands`) runs between every pair and
+   * round the edge, and every connection crosses it on a bridge. No default, so a
+   * game without it parses and builds exactly as before.
+   */
+  layout: z.enum(["land", "islands"]).optional(),
   /*
    * Fleshing out (docs/FLESHOUT.md). Every block below is optional and absent in games
    * made before it, which therefore build and play exactly as they did. Numbers are tiers;
@@ -840,6 +856,16 @@ export const ChecklistItem = z.object({
 });
 export type ChecklistItem = z.infer<typeof ChecklistItem>;
 
+/**
+ * The current generator version (meta.gen). 2: a top arena places the pylons a defend stage names in the
+ * arena (#69 d), and wave and defend attackers go for a defend target nearer than the player (#69 c).
+ */
+export const GEN_VERSION = 2;
+/** The first generator version with the defended-pylon placement in a top arena (#69 d). */
+export const GEN_ARENA_PYLONS = 2;
+/** The first generator version whose wave and defend attackers go for a defend target nearer than the player (#69 c). */
+export const GEN_SIEGE = 2;
+
 export const GameSpec = z.object({
   version: z.literal(SPEC_VERSION),
   meta: z.object({
@@ -855,6 +881,13 @@ export const GameSpec = z.object({
     /** Intended length of one playthrough. */
     minutes: z.number().min(2).max(60),
     difficulty: z.enum(["relaxed", "standard", "tough"]).default("standard"),
+    /**
+     * Generator version the world is built with (GEN_VERSION). The browser rebuilds the world from
+     * (spec, seed), so a generator change that would move things in a stored game is switched on by
+     * this number: absent means 1, the generator every game stored before it was built with. The
+     * pipeline writes it only when a newer feature applies, so other specs are unchanged.
+     */
+    gen: z.number().int().min(1).optional(),
     /**
      * The creator confirmed they are 18 or older for a prompt with mature themes, so the
      * game may depict them plainly. Four limits hold regardless (docs/OPENWORLD.md).

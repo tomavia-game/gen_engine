@@ -14,8 +14,7 @@ import { CostMeter, createModels, type Models } from "@gen/pipeline";
 import { realClock } from "@gen/pipeline/util/clock";
 import type { ImageRequest, JsonRequest, VisionRequest } from "@gen/pipeline/providers/types";
 import { SCHEMA_VERSION, type EvalItem, type EvalRun } from "./record";
-import { summariseWith } from "./summary";
-import { metricsOf } from "./catalogue";
+import { summariseSuite } from "./catalogue";
 import { REPO, readRun, roots, runFile, writeRun, type Roots } from "./store";
 import { applyPriceStandIns, priced, providersOf, type SubjectDef } from "./subjects";
 import { DRY_PROVENANCE, provenance, type Provenance } from "./provenance";
@@ -150,7 +149,7 @@ export async function runSuite(suite: Suite, subject: SubjectDef, opts: RunOptio
   const order = (a: EvalItem, b: EvalItem) => run.inputs.items.indexOf(a.item) - run.inputs.items.indexOf(b.item) || a.rep - b.rep;
   const flush = async (complete: boolean) => {
     run.items = [...done].sort(order);
-    run.summary = summariseWith([...metricsOf(suite.id), ...suite.metrics], run.items);
+    run.summary = summariseSuite(suite.id, run.items);
     run.spendUsd = round(run.items.reduce((s, i) => s + i.usd, 0), 4);
     run.seconds = dry ? 0 : round((Date.now() - t0) / 1000, 1);
     run.complete = complete;

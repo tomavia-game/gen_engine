@@ -10,7 +10,7 @@ import { run } from "../testing";
 import { bareSpec, game, OPEN_TOP, world } from "../test-utils";
 import { advanceDialogue, interactNpc } from "./dialogue";
 import { giveItem } from "./items";
-import { tryDeliver } from "./quests";
+import { completeStage, tryDeliver } from "./quests";
 
 const quest = (stages: Quest["stages"], extra: Partial<Quest> = {}): Quest => ({
   id: "q", title: "Q", desc: "", main: true, auto: true, rewards: [], next: "", stages, ...extra,
@@ -132,6 +132,32 @@ describe("an early hand-in counts toward the find stage before it (#37)", () => 
     run(g, 2);
     expect(qd(g).stage).toBe(2);
     tryDeliver(g, "baker_fen");
+    expect(qd(g).state).toBe("done");
+  });
+
+  it("meeting the person hands the item in before their conversation opens, so a node that would take it never runs", () => {
+    // Round B's detective hotel: Lucy's "broken" node takes the Pawn Ticket when the player holds it.
+    const dlg = {
+      id: "ode_talk",
+      starts: [{ node: "broken", if: [{ test: "has_item", ref: "letter_fen", op: "ge", n: 1 }] }, { node: "a", if: [] }],
+      nodes: [
+        { id: "broken", who: "postmaster_ode", text: "That is mine.", do: [act("take_item", "letter_fen"), act("set_flag", "ode_broken")], choices: [], next: "end" },
+        { id: "a", who: "postmaster_ode", text: "Go and see.", do: [], choices: [], next: "end" },
+      ],
+    } as unknown as Dialogue;
+    (dlg.nodes[0]!.do[0] as { n: number }).n = 1;
+    const g = setup([quest([
+      stage({ type: "defeat", ref: "the_unread", n: 1 }),
+      stage({ type: "collect", ref: "letter_fen", n: 1 }),
+      stage({ type: "deliver", ref: "letter_fen", to: "postmaster_ode", n: 1 }),
+    ])], dlg);
+    giveItem(g, "letter_fen", 1);
+    talkToOde(g);
+    expect(g.state.player.inventory.letter_fen ?? 0).toBe(0);
+    expect(qd(g).got?.[2]).toBe(1);
+    expect(g.d.state.flags.ode_broken ?? false).toBe(false);
+    completeStage(g, "q");
+    run(g, 2);
     expect(qd(g).state).toBe("done");
   });
 });

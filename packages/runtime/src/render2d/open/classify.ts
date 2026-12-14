@@ -6,6 +6,7 @@
  */
 import { PAINTED_ROAD_STYLES, Tile, districtAt, type Area, type BuiltWorld, type GameSpec } from "@gen/spec";
 import type { ViewRect } from "../context";
+import { isSkyFloor } from "../../assets/skyFloor";
 
 export const Cell = {
   Ground: 0,
@@ -22,6 +23,8 @@ export const Cell = {
   Low: 8,
   /** Plaza or yard paving. */
   Paving: 9,
+  /** Open sky between floating islands: water for the sim, the void for the eye (assets/skyFloor.ts). */
+  Sky: 10,
 } as const;
 export type CellKind = (typeof Cell)[keyof typeof Cell];
 
@@ -104,7 +107,7 @@ export function classifyArea(area: Area, world: Pick<BuiltWorld, "blocks">, spec
 export function cellKind(area: Area, grid: Pick<OpenGrid, "building" | "block" | "blockKinds">, i: number, tile: number): CellKind {
   const bi = grid.block[i]!;
   if (bi) return UPRIGHT_BLOCKS.has(grid.blockKinds[bi] ?? "") ? floorKind(area, i) : Cell.Block;
-  if (tile === Tile.Water) return Cell.Water;
+  if (tile === Tile.Water) return isSkyFloor(area.materials[area.floor?.[i] ?? 0]?.key) ? Cell.Sky : Cell.Water;
   if (tile === Tile.Solid || tile === Tile.Breakable) return grid.building[i]! >= 0 ? Cell.Building : Cell.Cliff;
   if (tile === Tile.Pit) return Cell.Cliff;
   if (tile === Tile.Low) return Cell.Low;

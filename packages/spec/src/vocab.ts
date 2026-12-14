@@ -22,6 +22,11 @@ export interface VocabEntry {
   views?: readonly View[];
   /** False hides the entry from prompts until the sim implements it. */
   enabled?: boolean;
+  /**
+   * False: the sim implements it and specs may use it, but prompts do not list it (an id the
+   * pipeline's own code writes, such as the defend lose rule, issue #69). Omitted means listed.
+   */
+  prompt?: boolean;
 }
 
 const v = <T extends Record<string, VocabEntry>>(t: T): { readonly [K in keyof T]: VocabEntry } => t;
@@ -326,7 +331,7 @@ export const OBJECTIVES = v({
   /** M1 missions. */
   tail: { desc: "Follow NPC ref (on foot, or in the vehicle this stage's begin actions give them) to landmark to without being noticed and without losing them: stay behind, not too close and not too far.", views: ["top"] },
   /** X1 exploration. */
-  discover: { desc: "Find n places: ref = a point of interest kind (tower, ruin, cave), 'secret' for hidden stashes, or empty for any place not yet on the map.", views: ["top"] },
+  discover: { desc: "Find n places: ref = a point of interest kind (tower, ruin, cave), 'secret' for hidden stashes, 'collectible' for the game's collectible only, or empty for any place not yet on the map.", views: ["top"] },
   /** V1 survival depth. */
   tame: { desc: "Tame n of creature ref by feeding it the food it likes.", views: ["top"] },
   /** C1 city depth. */
@@ -356,6 +361,7 @@ export const TRIGGERS = v({
   wave_cleared: { desc: "A wave ends. n = wave number (0 = any)." },
   var_reached: { desc: "A variable reaches a value. ref = variable name, n = value." },
   dialogue_ended: { desc: "A conversation closes. ref = dialogue id." },
+  /** #69 */ object_destroyed: { desc: "An object with health falls: it breaks, or the target of an active defend stage is worn down (the stage starts again). ref = object id.", prompt: false },
   // Open world triggers; the comment names the work package that fires each.
   /** S2 */ vehicle_entered: { desc: "The player gets into a vehicle. ref = vehicle id (empty = any).", views: ["top"] },
   /** S2 */ vehicle_wrecked: { desc: "A vehicle is destroyed. ref = vehicle id (empty = any).", views: ["top"] },
