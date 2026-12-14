@@ -52,7 +52,7 @@ export function characterBriefing(spec: Spec): string {
       const ahead = spec.regions[i + 1] ?? here;
       const enemy = spec.enemies.find((e) => ahead?.enemies.some((m) => m.enemy === e.id));
       const tip = enemy ? `, or warn about ${enemy.name} (${enemy.archetype.replace(/_/g, " ")}) in ${ahead!.name} and how to beat it` : "";
-      push(n.id, `gives one useful fact: "${directionLine(spec, n.id)}"${tip}`);
+      push(n.id, `says what they saw or know about the story in their own voice, or gives one useful fact: "${directionLine(spec, n.id)}"${tip}`);
     }
   }
   for (const n of spec.npcs) lines.push(`- ${n.name} (${n.id}): ${(say.get(n.id) ?? []).join("; ")}. On a repeat visit, restate the current step.`);

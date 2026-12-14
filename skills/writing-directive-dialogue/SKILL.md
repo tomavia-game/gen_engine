@@ -16,6 +16,7 @@ A conversation exists to tell the player something they can act on: what to do, 
 3. **Every line is a full sentence that says something.** No line is only "Oh!", "Hm...", "Bargain, bargain!" or a name. No ellipses, no stammering, no "where was I?".
 4. **Short.** One or two sentences per line, under about 140 characters. Three to six lines per conversation.
 5. **Character comes last.** One short clause or line of personality after the information: "I'd go myself, but my back says no."
+6. **Address the player by name or as "you".** Never by a bare noun like "Girl" or "Kid".
 
 ## Quest-givers
 
@@ -68,6 +69,7 @@ Barks are what a named character calls out as the player walks past; bystander l
 - [ ] Does the boss say one thing about how to beat its attacks?
 - [ ] No line that is only an interjection, a tic, an ellipsis or a riddle?
 - [ ] Barks and bystander lines are small talk, never an instruction?
+- [ ] Is the player addressed by name or as "you", never by a bare noun like "Girl" or "Kid"?
 
 ## Before and after
 
