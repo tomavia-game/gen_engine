@@ -13,7 +13,7 @@
  *   the mature themes it adds). It never rewrites the text.
  */
 import { fleshPlan, fleshSystems } from "./authoring/flesh";
-import { specMinutes } from "./authoring/axes";
+import { decidedCamera, specMinutes } from "./authoring/axes";
 import type { CheckNotes, GamePlan, JobCost, PipelineHost, PipelineInput, PlanOutput, RunPlan } from "@gen/spec";
 import { BRIEF_EXTRA_KEYS, briefSchema, type BriefOut } from "./authoring/schemas";
 import type { StoryOut } from "./authoring/story";
@@ -121,15 +121,17 @@ export function gamePlanOf(state: PlanState, run: Pick<Run, "open" | "axes" | "n
         ...(s.finale?.title ? [{ title: t(s.finale.title, 60), about: t(s.finale.beat, 300) }] : []),
       ]
     : (b.beats ?? []).map((x, i) => ({ title: `Part ${i + 1}`, about: t(x, 300) }));
-  // The family's core systems, then the ones the sheet decided (docs/FLESHOUT.md), then the loop.
+  // The family's core systems, then the ones the sheet decided (docs/FLESHOUT.md). The loop has its own line (#104).
   const flesh = run.open ? fleshSystems(fleshPlan(run.open, run.axes)) : [];
-  const systems = [...(run.open ? SYSTEMS[run.open] ?? [] : []), ...flesh, t(b.loop, 160)];
+  const systems = [...(run.open ? SYSTEMS[run.open] ?? [] : []), ...flesh];
   if (s?.endings?.length) systems.push(`A story in ${s.acts?.length || 3} acts with ${s.endings.length} endings`);
   return {
     title: t(b.title, 60),
     pitch: t([b.tagline, s?.premise || b.fantasy].filter(Boolean).join(" "), 400),
     loop: t(b.loop, 300),
     view: run.open ? "open" : run.axes.view,
+    // The camera the spec will start in (compile's decidedCamera; absent there means overhead).
+    ...(run.open ? { camera: decidedCamera(run.axes, true).camera ?? "overhead" } : {}),
     places: (b.regions ?? []).map((r) => ({ name: t(r.name, 40), about: t(r.purpose, 200) })),
     cast: [{ name: t(b.player?.name, 40), role: "You", about: t(s?.player?.want || b.player?.concept, 200) }, ...cast].filter((c) => c.name).slice(0, 13),
     story,

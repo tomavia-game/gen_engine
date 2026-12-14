@@ -61,6 +61,10 @@ describe("the plan phase", () => {
     expect(out.plan.systems).toEqual(expect.arrayContaining(["Buildings you can go into and search", "Side jobs for cash: fares, deliveries and bounties"]));
     expect(out.plan.cast[0]!.role).toBe("You");
     expect(out.plan.cast.length).toBeGreaterThan(2);
+    // The loop has its own line, not a second one among the systems (#104); the camera is shown.
+    expect(out.plan.loop).toBeTruthy();
+    expect(out.plan.systems.filter((x) => x === out.plan.loop || out.plan.loop.startsWith(x))).toEqual([]);
+    expect(out.plan.camera).toMatch(/^(overhead|chase|first)$/);
   });
 
   it("revises a plan from change requests, and keeps it when a change is refused", async () => {
@@ -95,8 +99,9 @@ describe("the plan phase", () => {
     expect(() => parseSpec(spec)).not.toThrow();
     expect(spec.open?.story?.acts.map((a) => a.title)).toEqual(CITY_ACTS);
     expect(spec.meta.title).toBe((planned.state as { brief: { title: string } }).brief.title);
-    // The plan states the play time the spec ships (#117).
+    // The plan states the play time and camera the spec ships (#117, #104).
     expect(planned.plan.minutes).toBe(spec.meta.minutes);
+    expect(planned.plan.camera).toBe(spec.meta.camera ?? "overhead");
   });
 
   it("checks free text the way intake checks a prompt, and never rewrites it", async () => {
