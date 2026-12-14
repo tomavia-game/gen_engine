@@ -205,8 +205,9 @@ export function closeMissions(quests: Quest[], ctx: Ctx, w: World, fix: (m: stri
   for (const q of missions) {
     const st = q.stages[0];
     if (!st || q.stages.length < 2 || st.objective.type !== "talk" || !q.mission!.giver || st.objective.ref !== q.mission!.giver) continue;
-    if ((st.then ?? []).length || (st.begin ?? []).length || saysMore(q, q.mission!.giver)) continue;
+    if ((st.then ?? []).length || !onlyCalls(st) || saysMore(q, q.mission!.giver)) continue;
     q.stages.shift();
+    passCalls(st, q.stages[0]!);
     fix(`mission ${q.id}: its first stage asked to talk to its own giver ${q.mission!.giver}, whose offer starts it; dropped`);
   }
   // Likewise a first stage that asks to reach the place the mission is taken at (its giver's spot, or its own
@@ -215,8 +216,9 @@ export function closeMissions(quests: Quest[], ctx: Ctx, w: World, fix: (m: stri
     const st = q.stages[0];
     const at = q.mission!.at || w.spec.npcs.find((n) => n.id === q.mission!.giver)?.at || "";
     if (!st || q.stages.length < 2 || !at || st.objective.type !== "reach" || st.objective.ref !== at) continue;
-    if ((st.then ?? []).length || (st.begin ?? []).length) continue;
+    if ((st.then ?? []).length || !onlyCalls(st)) continue;
     q.stages.shift();
+    passCalls(st, q.stages[0]!);
     fix(`mission ${q.id}: its first stage asked to reach ${at}, where the mission is taken; dropped`);
   }
 
@@ -570,6 +572,15 @@ export function openOrphanGates(s: SourceSpec, fix: (m: string) => void): void {
  * the ref as a prefix. When none exist (the objects are written by another
  * part in parallel), create n breakable objects at the stage's place.
  */
+/** A stage whose begin actions are only calls (a call rides along with whichever stage begins then). */
+const onlyCalls = (st: QuestStage) => (st.begin ?? []).every((a) => a.do === "call");
+
+/** A dropped first stage's calls go to the stage that now begins when the mission is taken. */
+function passCalls(from: QuestStage, to: QuestStage): void {
+  const calls = (from.begin ?? []).filter((a) => a.do === "call");
+  if (calls.length) to.begin = [...calls, ...(to.begin ?? [])];
+}
+
 /**
  * Objective kinds whose second stage in a row with the same ref and destination asks for nothing new: the
  * same person talked to again, the same place reached again, the same pursuit lost again, the same state held.

@@ -488,11 +488,13 @@ describe("open-world compile fills what the design says code owns", () => {
     const a = city();
     const m2 = a.open!.missions!.missions.find((m) => m.id === "m2_hot_cargo")!;
     const n = m2.stages.length;
-    m2.stages.unshift({ ...m2.stages[0]!, text: "Go to Rook's Garage", type: "reach", ref: "rooks_garage", to: "", n: 1, timer: 2, fail: "", failRef: "", begin: { do: "", ref: "", n: 0, at: "", text: "" }, then: [] });
+    m2.stages.unshift({ ...m2.stages[0]!, text: "Go to Rook's Garage", type: "reach", ref: "rooks_garage", to: "", n: 1, timer: 2, fail: "", failRef: "", begin: { do: "call", ref: "rook_tamsin", n: 0, at: "", text: "Meet me at the garage." }, then: [] });
     const { spec, repairs } = compile(a);
     const q = spec.quests.find((x) => x.id === "m2_hot_cargo")!;
     expect(q.stages).toHaveLength(n);
     expect(q.stages[0]!.objective.type).not.toBe("reach");
+    // Its call rides along with the stage that now begins when the mission is taken.
+    expect(q.stages[0]!.begin?.some((b) => b.do === "call" && b.ref === "rook_tamsin")).toBe(true);
     expect(repairs.some((r) => /m2_hot_cargo: its first stage asked to reach rooks_garage, where the mission is taken; dropped/.test(r))).toBe(true);
   });
 
