@@ -94,6 +94,7 @@ export const SAMPLES: { [K in SimEvent["t"]]: Extract<SimEvent, { t: K }> } = {
   shoot: { t: "shoot", id: 2, variant: "ink", x: 12, y: 5, dir: 3 },
   tell: { t: "tell", id: 2, pattern: "charge", x: 12, y: 5 },
   explosion: { t: "explosion", x: 12, y: 5, r: 2, element: "fire" },
+  destruct: { t: "destruct", id: 7, kind: "vehicle", ref: "street_sedan", stage: "wreck", from: "burning", x: 12, y: 5, dir: 0, cause: "blast" },
   pickup: { t: "pickup", item: "glim", n: 1, x: 10, y: 5 },
   object: { t: "object", id: 9, ref: "chest_1", type: "chest", state: "open", x: 11, y: 5 },
   checkpoint: { t: "checkpoint", x: 10, y: 5 },
@@ -327,7 +328,7 @@ const EVENT_ROWS: Row[] = [
   ...(["show", "done"] as const).map((s) => ev("lesson", s, { ...NW4, audio: A, hud: S(CLARH, /state\.open\?\.tutorial/, "the lesson card") })),
 ];
 
-/** Rows written ahead of stream C's sim contract (agreed 2026-12-14, not in sim.ts yet). */
+/** Rows written ahead of stream C's sim contract (agreed 2026-12-14; in sim.ts since C's commit 12f3ef1). */
 const DESTRUCT_STAGES = ["intact", "dented", "smoking", "burning", "wreck", "gone"] as const;
 const PLANNED_ROWS: Row[] = [
   ...DESTRUCT_STAGES.map((stage): Row => ({

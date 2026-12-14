@@ -1,11 +1,10 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { VISUAL_STATES } from "@gen/spec";
 import { NOT_IN_WORLD, PRESENTERS, PRESENTATION_STRICT, RENDERERS, coverageTable, isStrict, markdownReport, tally } from "./coverage";
-import { codeOf, evaluate, SIM_TS } from "./run";
-import { checkContract, parseSimContract, requiredRowIds } from "./source";
+import { codeOf, evaluate, readSimText } from "./run";
+import { checkContract, inlineImported, parseSimContract, requiredRowIds } from "./source";
 
-const simText = readFileSync(SIM_TS, "utf8");
+const simText = readSimText();
 const ev = evaluate(simText);
 const table = coverageTable();
 
@@ -56,13 +55,22 @@ describe("presentation coverage: the table follows the sim contract", () => {
   });
 
   it("skips planned rows until their kind lands, then holds them like any other", () => {
-    expect(ev.check.waiting.length).toBeGreaterThan(0);
-    const landed = parseSimContract(withFlag("Wrecked").replace(/export type SimEvent\s*=/, (m) =>
-      `${m}\n  | { t: "destruct"; id: number; kind: EntityKind; ref: string; stage: "intact" | "dented" | "smoking" | "burning" | "wreck" | "gone"; from: string; x: number; y: number; dir: number; cause: string }`));
-    const c = checkContract(landed, table);
-    expect(c.missing).toEqual([]);
-    expect(c.waiting).toEqual([]);
-    expect(requiredRowIds(landed).events).toContain("event:destruct:gone");
+    // destruct and Flag.Wrecked were written as planned rows before stream C landed them.
+    const before = parseSimContract(simText.replace(/\|\s*\{ t: "destruct";[^{}]*\}/, "").replace(/Wrecked:\s*1\s*<<\s*\d+,/, ""));
+    const waiting = checkContract(before, table).waiting;
+    expect(waiting).toContain("event:destruct:gone");
+    expect(waiting).toContain("flag:Wrecked");
+    expect(checkContract(before, table).stale).toEqual([]);
+    expect(ev.check.waiting).toEqual([]);
+    expect(requiredRowIds(ev.contract).events).toContain("event:destruct:gone");
+  });
+
+  it("reads a union member whose payload is an imported interface", () => {
+    const text = inlineImported(`export type SimEvent =\n  | ({ t: "zz" } & import("./zz").ZzEvent)\n  | { t: "b"; n: number };`,
+      () => `export const STEPS = ["one", "two"] as const;\nexport type Step = (typeof STEPS)[number];\nexport interface ZzEvent { id: number; stage: Step | "three"; x: number; y: number; }`);
+    const m = /\{ t: "zz";[^{}]*\}/.exec(text)![0];
+    expect(m).toContain(`stage: "one" | "two" | "three"`);
+    expect(() => inlineImported(`| ({ t: "zz" } & import("./zz").Nope)`, () => "")).toThrow();
   });
 });
 
