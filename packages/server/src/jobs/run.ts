@@ -9,6 +9,10 @@ import { runRevisionJob } from "./revise";
 
 export const FAILED_MESSAGE = "Something went wrong while making your game. Please try again with the same idea or a new one.";
 export const REVISE_FAILED = "We couldn't change the plan this time. You can build it as it is, or ask for the change again.";
+export const PLAN_WRITING_NOTE = "Writing the plan";
+export const PLAN_REVISING_NOTE = "Revising the plan with your change";
+/** Past intake (5) and short of the build's first step: what the bar shows while the plan is written. */
+const PLAN_START_PCT = 8;
 export const CHANGE_REFUSED = "We couldn't make that change. The plan below is unchanged.";
 
 /**
@@ -28,6 +32,11 @@ async function planPhase(deps: ServerDeps, host: JobHost, input: PipelineInput):
     j.cost = host.totalCost;
     for (const s of j.stages) if (s.status === "running") s.status = "done";
   };
+  // The progress screen shows this job while the plan is written (issue #113): the design stage runs with a plain
+  // note from the start, whatever the pipeline reports later (the fake and the real one report on the same stage).
+  await host.progress({ stage: "brief", status: "running", pct: PLAN_START_PCT, note: revising ? PLAN_REVISING_NOTE : PLAN_WRITING_NOTE }).catch((err) => {
+    console.warn(`[gen/server] job ${job.id}: plan progress not recorded`, err);
+  });
   try {
     const out = await deps.pipeline.runPlan(
       { ...input, ...(job.planState !== undefined ? { plan: { state: job.planState } } : {}), ...(changes.length ? { planChanges: changes } : {}) },

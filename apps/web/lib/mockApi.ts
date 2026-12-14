@@ -432,7 +432,7 @@ export function computeJob(m: MockJob, now: number, games: Map<string, MockGame>
   };
   if (!m.startedAt && m.review && m.planReadyAt !== undefined) {
     if (now < m.planReadyAt) {
-      const writing = [stage("brief", "running", undefined, m.planChanges?.length ? "Changing the plan" : "Writing the plan"), ...pendingRest.slice(1)];
+      const writing = [stage("brief", "running", undefined, m.planChanges?.length ? "Revising the plan with your change" : "Writing the plan"), ...pendingRest.slice(1)];
       return { ...base, status: "running", answers: m.answers, ...extras, stages: [intakeDone, ...writing], pct: WEIGHTS.intake + 3, reveal: {} };
     }
     const planned = [stage("brief", "done", PLAN_SECONDS * 1000, "Plan ready"), ...pendingRest.slice(1)];

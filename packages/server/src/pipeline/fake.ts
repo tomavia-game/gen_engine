@@ -191,7 +191,7 @@ export const fakeRunPlan: RunPlan = async (input, host) => {
   const step = Number(host.env.FAKE_PIPELINE_STEP_MS ?? 400);
   const changes = input.planChanges ?? [];
   const last = changes[changes.length - 1];
-  await host.progress({ stage: "brief", status: "running", pct: 8, note: changes.length ? "Changing the plan" : "Writing the plan" });
+  await host.progress({ stage: "brief", status: "running", pct: 8, note: changes.length ? "Revising the plan with your change" : "Writing the plan" });
   await sleep(step);
   if (/\bexplode\b/i.test(input.prompt)) throw new Error("fake plan exploded on purpose");
   if (last && /\bveto\b/i.test(last)) {
