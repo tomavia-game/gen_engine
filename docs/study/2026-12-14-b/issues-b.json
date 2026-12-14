@@ -1,0 +1,62 @@
+[
+  {
+    "key": "b-01",
+    "owner": "K",
+    "area": "pipeline",
+    "severity": "blocker",
+    "seen": [
+      "sky-shepherd-b-01"
+    ],
+    "games": [
+      "sky-shepherd"
+    ],
+    "title": "[K] Round B: the sky-islands open world fails to build on the Milestone 1 site after 453 s and $2.13",
+    "body": "**Severity:** blocker · **Area:** pipeline (open-world ladder) · **Owner:** stream K · **Seen in:** round B, `sky-shepherd`, job `3iewbndbdvx5cdpv` (13:13 UTC, live site on the Milestone 1 build)\n\n## What the creator sees\nAfter seven and a half minutes: \"Something went wrong while making your game. Please try again with the same idea or a new one.\" No game. In round A the same prompt made Woolwind (`mzx2mip3axz69yff`), which shipped with a finale that did not win (#33).\n\n## Steps to reproduce\nData: `docs/study/2026-12-14-b/data/sky-shepherd/` (`config.json` holds the prompt and the answers: open adventure, chase camera, size L, no fighting, relaxed, cozy; features interiors, secrets, bystanders, companions, animals; made through the site's pages). The game as it failed is in the stored build record: `scripts/ops/read-build-record.sh` with the job id (docs/OPERATIONS.md, \"A failed job's build record\").\n\n## Evidence\n- `job.json`: status failed, `failure.kind` \"unproven\", stage assets, 453 s, codes `open.stage_invalid`, `progress.gate_unsatisfiable`, `progress.region_unreachable`, `win.unreachable`; cost $2.13 (577,586 tokens in, 52,674 out, 3 images). The lead's note in docs/FEEDBACK.md (13:13): the ladder made six full runs.\n\n## Cause\nNot yet read by the study. The codes say the spec itself was invalid after compile or repair (a stage that does not validate, a gate nothing satisfies, a region nothing reaches), so the bots never got a provable game. The stricter checks of Milestone 1 (#33, #39, #41) may now refuse what round A shipped; the build then has to repair it, not fail. Related: #45 (a build that cannot be proven spends ten minutes and the whole budget before it fails): still true here.\n\n## Expected\nA game, with cuts listed; or a failure within a couple of minutes that says what could not be made.\n\n## Done when\n- [ ] The cause is read from the stored build record and written here.\n- [ ] The fix is in and a check exists that fails on today's behaviour (run on the record's spec).\n- [ ] The same prompt and answers make a game on the live site (the study makes it again in round C).\n- [ ] An entry in `docs/study/ROOT-CAUSES.md`.",
+    "number": 169
+  },
+  {
+    "key": "b-02",
+    "owner": "L",
+    "area": "pipeline",
+    "severity": "blocker",
+    "seen": [
+      "hotel-heron-b-01"
+    ],
+    "games": [
+      "hotel-heron"
+    ],
+    "title": "[L] Round B: the no-fighting hotel mystery fails to build on the Milestone 1 site (softlock, core lost)",
+    "body": "**Severity:** blocker · **Area:** pipeline (regional ladder) · **Owner:** stream L · **Seen in:** round B, `hotel-heron`, job `8spgc25rcdqj69pp` (13:15 UTC, live site on the Milestone 1 build)\n\n## What the creator sees\nAfter about two and a half minutes: \"We could not make the hazards in Wine Cellar playable, so we stopped instead of giving you a single Dining Room. Try again, or ask for a shorter or easier game.\" No game. In round A the same prompt made Pearls in the Snow (`4gixj8nngmt8qhwy`).\n\n## Steps to reproduce\nData: `docs/study/2026-12-14-b/data/hotel-heron/` (`config.json`: the prompt and the answers: story, relaxed, rich narrative, mysterious; the sheet's notice said a mystery is made as a story adventure). The game as it failed: `scripts/ops/read-build-record.sh` with the job id.\n\n## Evidence\n- `job.json`: status failed, `failure.kind` \"unproven\", codes `progress.softlock`, `structure.core_lost`, `told: true`; $0.82 (371,555 tokens in, 33,572 out, 2 images).\n\n## Cause\nNot yet read by the study. `progress.softlock` is the new check for #37 (searching before being asked makes a find stage impossible) or one like it; the ladder then cut until the core was lost. A softlock in the quest order needs a repair of the quest (make the stage accept what is already held), which no cut of places can give.\n\n## Expected\nA game. The softlock check should come with a repair that fixes the stage, as #37 asked.\n\n## Done when\n- [ ] The cause is read from the stored build record and written here.\n- [ ] The fix is in and a check exists that fails on today's behaviour (run on the record's spec).\n- [ ] The same prompt and answers make a game on the live site (the study makes it again in round C).\n- [ ] An entry in `docs/study/ROOT-CAUSES.md`.",
+    "number": 170
+  },
+  {
+    "key": "b-03",
+    "owner": "F",
+    "area": "server",
+    "severity": "major",
+    "seen": [
+      "sky-shepherd-b-02"
+    ],
+    "games": [
+      "sky-shepherd"
+    ],
+    "title": "[F] Round B: an open world that cannot be proven still tells the creator only \"Something went wrong\"",
+    "body": "**Severity:** major · **Area:** server · **Owner:** stream F (with K) · **Seen in:** round B, `sky-shepherd`, job `3iewbndbdvx5cdpv`\n\n## What the creator sees\n\"Something went wrong while making your game. Please try again with the same idea or a new one.\" after 453 s. The job record has `failure.kind` \"unproven\" with four codes and no `told`; the hotel job that failed two minutes later has `told: true` and its own sentence. This is #47 again for open worlds.\n\n## Evidence\n- `docs/study/2026-12-14-b/data/sky-shepherd/job.json`. The lead's reading (docs/FEEDBACK.md, 13:13): the pipeline's error carried a plainer sentence (\"We couldn't make that game playable this time...\"), and `creatorReason` passes on only the regional ladder's reasoned failures.\n\n## Expected\nEvery \"unproven\" failure tells the creator what could not be made (here: the way to the last island, or the finale) and what to change, in one plain sentence; the open-world ladder gives a reason as the regional one does.\n\n## Check to add\n- Server test: a job failed with kind \"unproven\" from the open-world ladder has `told: true` and an error that is not the generic sentence.\n\n## Done when\n- [ ] Fix and check in; an entry in `docs/study/ROOT-CAUSES.md`.\n- [ ] Seen on the live site in a failed open-world job, or shown by replaying this job's record.",
+    "number": 171
+  },
+  {
+    "key": "b-04",
+    "owner": "L",
+    "area": "pipeline",
+    "severity": "minor",
+    "seen": [
+      "hotel-heron-b-02"
+    ],
+    "games": [
+      "hotel-heron"
+    ],
+    "title": "[L] Round B: the failure sentence blames \"the hazards in Wine Cellar\" in a game asked to have no fighting",
+    "body": "**Severity:** minor · **Area:** pipeline (the failure sentence) · **Owner:** stream L · **Seen in:** round B, `hotel-heron`, job `8spgc25rcdqj69pp`\n\n## What the creator sees\n\"We could not make the hazards in Wine Cellar playable, so we stopped instead of giving you a single Dining Room. Try again, or ask for a shorter or easier game.\" The creator asked for a detective mystery \"with no fighting at all\" on the relaxed setting: they did not ask for hazards or a wine cellar, cannot tell what to change, and \"shorter or easier\" does not fit a softlock in the story's order (codes `progress.softlock`, `structure.core_lost`).\n\n## Evidence\n- `docs/study/2026-12-14-b/data/hotel-heron/job.json` (`error`, `failure`). Related: #127 (round A's game put a biting hound on the only way on in the same no-fighting mystery).\n\n## Expected\nThe sentence names the real reason in the creator's terms (\"a clue could be picked up before the story asked for it, and we could not fix the order\") and an advice that can help; and a no-fighting game gets no hazards to fail on.\n\n## Check to add\n- Pipeline test: the failure sentence is built from the failing codes; `progress.softlock` never yields the hazards sentence.\n\n## Done when\n- [ ] Fix and check in; an entry in `docs/study/ROOT-CAUSES.md`.",
+    "number": 172
+  }
+]

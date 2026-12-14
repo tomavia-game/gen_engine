@@ -219,3 +219,22 @@ Read with care: these are the old bundles on the new engine. A stored game can g
 ### Woolwind, second continuous run with the travel rule (13:08 UTC)
 
 286 sim s, 0 quests, 0 deaths, gave up at "Tame a Cloud Sheep in the Blossom Terraces" (first run: 456 s, 1 quest). The travel rule worked: the script got on the Bramble and reached the terraces by 205 s (first run 238 s on foot). It then sat mounted 7 to 16 tiles from the sheep for 80 s: the script does not get off a mount for a step done on foot, and the HOW line ("walk up slowly and press E") does not say to get off either. Counted as a harness limit (open item: dismount when the step's target is an animal or a person and the mount is within reach), with the missing "get off first" in the HOW line noted on #90. The run walked into the stall's house again (#159) and showed the riderless mount again (#158). Not a full playthrough.
+
+## Round B (started 13:23 UTC)
+
+The lead's machine made eight games through the site's pages on the Milestone 1 build (data on the integration branch at `7142a686`, folder `docs/study/2026-12-14-b/`). Spend, from the job records: $11.84 (counted against the round by the lead; listed here so the stream's total stays whole).
+
+| Slug | Game | Result | Cost | Note from the job |
+|---|---|---|---|---|
+| cannery-row | Fog and Rye `rpcrzhsdpczbrktn` | published v1 | $2.60 | 2 missions made simpler; visual check 0 of 1 |
+| ringside-couriers | Rain Ring Courier `py2vam2ki6zbnduu` | published v1 | $2.82 | 4 missions made simpler |
+| ice-shelf | Last Light Ice `aga5muf6ksydf9gb` | published v1 | $1.42 | 3 missions made simpler, 2 ways opened (failed in round A) |
+| pumpkin-watch | Straw Sentinel `jxkh2ypzuwx9u2r3` | published v1 | $0.75 | boss renamed; "average player beat the Stag on the first try, about 3 minutes" |
+| clockwork-mouse | Tick Tock Climb `pkui4nxjqzkerj8t` | published v1 | $0.74 | tough: "practised player beat Brass Owl on the 4th try, about 7 minutes" |
+| drowned-archive | The Drowned Archive `ecdsffnywgtx937j` | published v1 | $0.56 | "average player beat Ink Warden on the first try" |
+| sky-shepherd | none | FAILED, 453 s | $2.13 | unproven; "Something went wrong" (#169, #171) |
+| hotel-heron | none | FAILED, 145 s | $0.82 | softlock, core lost; sentence blames hazards (#170, #172) |
+
+Decisions and rulings (lead, 13:23): no other machine makes games; the seven held-back concepts and sky-shepherd are made after 00:00 UTC on the Milestone 2 build as round C (config changes proposed by 21:00 UTC). The scripts' "another machine" wording is changed to "another day". Play shares, 60 minutes each with `play-round.sh`: J ringside-couriers and drowned-archive; C cannery-row; G clockwork-mouse; D pumpkin-watch; I ice-shelf. An old draft stays a draft through saves and revisions (so #168 is about the word "published" only).
+
+Round B issues: `docs/study/2026-12-14-b/issues-b.json`: #169 (K), #170 (L), #171 (F), #172 (L) filed at 13:35. On this machine: the written inspection and the bots on the six games (`study-runs/b/`, reports copied to `data/<slug>/`), and the two real-player runs.
