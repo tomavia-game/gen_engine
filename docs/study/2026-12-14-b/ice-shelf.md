@@ -286,6 +286,31 @@ Round A's issues that still show here are carried as comments in `issues-b-addit
 - **First guess at the cause:** the open-world `survive` objective is seconds when there are no waves (`OBJECTIVE_IMPLS.survive` in `packages/sim/src/logic/quests.ts`). Nothing ties a stage that names the night to the clock (no `set_time` in its `begin`, no wait-for-night objective), and the text check does not compare "night" in a stage line with when it can run.
 - **Why the build did not catch it:** the bot survives 40 s anywhere. `plainTextIssues` checks wording, not truth; the notebook and intro lines are not checked against the clock.
 
+### ice-shelf-b-04: in first person a grass tuft fills the whole view when the player stands in it
+- **GitHub:** [#194](https://github.com/tomavia-game/gen_engine/issues/194) (filed by the lead, stream B)
+- **Severity / area:** major / runtime
+- **Evidence** (`data/ice-shelf/live/`, the real-player run; the game's camera is `first`):
+  - `029-stuck_1.webp`: the player stands in a tuft, and its picture fills the view as broad yellow-green blades from the bottom edge to the top. Nothing of the world can be read through it.
+  - `006-first_play.webp` and `020-area_open.webp`: the same tufts at their proper size a few steps away.
+  - The tufts are very likely the Frost Moss gathering block (`block:frost_moss`, drawn as `prop_tall_pale_grass`, 1.3 tiles, not solid, abundance 4 on Wreck Shore and Drift Fields; see ice-shelf-b-05). A walk-through block the player is sent to gather stands right where the camera goes.
+- **Reproduce:** new game, first-person camera; walk into a Frost Moss tuft on Wreck Shore and stop.
+- **Expected:** a player walking through grass still sees where they are going.
+- **First guess at the cause:** a plant is a flat picture that faces the camera. The overhead and chase cameras never get close to one; in first person the camera stands inside it, and the picture covers many times the screen's height. The player's own body is already left out in that camera (`render3d/open/flesh/view3.ts`), but scenery and blocks near the eye are not faded.
+- **Why the build did not catch it:** the bots do not render, and no check renders the first-person camera with the player standing in a plant or a walk-through block.
+
+### ice-shelf-b-05: an ice shelf is covered in lush green grass tufts: the scenery does not follow the cold biome
+- **GitHub:** [#195](https://github.com/tomavia-game/gen_engine/issues/195) (filed by the lead, stream I)
+- **Severity / area:** minor / assets
+- **Evidence** (`data/ice-shelf/live/`):
+  - `006-first_play.webp`, `020-area_open.webp`, `033-stuck_3.webp`: snow and ice under yellow-green meadow tufts, next to holly bushes. The snow-covered bushes and the bare trees fit; the green tufts are the most common thing in view.
+  - `assets.json`: `block:frost_moss` is drawn as **Tall Pale Grass** ("A clump of tall pale yellow-green grass", hue 58 over 97% of the picture). The block's own look is "pale green moss tufts with frost": the match kept "pale green" and lost "frost" and "moss".
+  - The same game's scatter slot `prop:snow:small` gets **Snow Tufts** ("Small tufts of grass poking through snow"), which fits. So the warm tufts come from the gathering block, not the scenery scatter.
+  - Frost Moss has abundance 4 of 5 in the two first districts, which is why it fills the view.
+- **Reproduce:** new game; look around Wreck Shore. Or read `slots["block:frost_moss"]` in `data/ice-shelf/assets.json`.
+- **Expected:** plants that belong to the cold place the game describes: frosted moss, dead grass, snow-covered scrub. When the library has nothing that fits, the gap is drawn or counted in the visual plan, not filled with the nearest picture of the same role.
+- **First guess at the cause:** the slot match for a block scores the picture's role and tags against the block's look. No library picture is a moss with frost, so the nearest plant prop wins. The district's biome (ice) and the game's climate do not take part in the score.
+- **Why the build did not catch it:** the art checks compare a picture with its slot's words, not with its district's biome. The visual check was asked here, but it reports what was painted or drawn by the engine, not whether a picture fits the climate.
+
 ## What worked well
 
 - **#34's blocker is gone:**
