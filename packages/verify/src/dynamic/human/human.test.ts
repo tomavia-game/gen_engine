@@ -522,7 +522,11 @@ describe("reading a guide line", () => {
     const how = "Stand next to it and hit it with {attack}. What it drops goes into your bag.";
     const first = h.readGuide("Mine 14 Stone in Greenhollow.", "", how);
     expect(first).toBeCloseTo(h.readFor(`Mine 14 Stone in Greenhollow. ${how}`), 5);
-    expect(h.readGuide("Mine 14 Stone in Greenhollow (3 so far).".replace(" (3 so far)", ""), "", how)).toBe(0);
+    // The same line again reads nothing.
+    expect(h.readGuide("Mine 14 Stone in Greenhollow.", "", how)).toBe(0);
+    // A count the guide keeps in the line ("(2 left)", sim/src/guide/plan.ts) is read once; when only the count moves, nothing.
+    expect(h.readGuide("Defeat every enemy in Lowmarsh Village (2 left).", "", how)).toBeGreaterThan(0);
+    expect(h.readGuide("Defeat every enemy in Lowmarsh Village (1 left).", "", how)).toBe(0);
     expect(h.readGuide("Mine 13 Stone in Greenhollow.", "", how)).toBe(0);
     const next = h.readGuide("Chop 3 Oak Logs in Greenhollow.", "", how);
     expect(next).toBeCloseTo(h.readFor("Chop 3 Oak Logs in Greenhollow."), 5);

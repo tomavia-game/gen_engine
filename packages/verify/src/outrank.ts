@@ -21,13 +21,25 @@ import { replaySoftlock, type SoftlockReplay } from "./dynamic/solver-replay";
 
 export const SOLVER_CLAIMS: ReadonlySet<string> = new Set(["progress.softlock", "win.unreachable", "quest.stage_unreachable"]);
 
-/** The stage a claim names ("stage 4 of find_pearls", 1-based in the text), or the quest of the win. */
+/**
+ * The quest (and stage, 0-based) a claim is about, or null when it cannot be identified; a claim
+ * with no target is never outranked. quest.stage_unreachable carries its quest in its path
+ * (`quests[i]` for a quest that never starts or never progresses, `quests[i].stages[k]...` for a
+ * stage); win.unreachable and progress.softlock name the stage in the explainer's text ("stage 4
+ * of find_pearls") or the win quest ("(quest x)"). Nothing falls back to the win quest.
+ */
 export function claimTarget(spec: GameSpec, i: Issue): { quest: string; stage?: number } | null {
+  const known = (id: string | undefined) => !!id && spec.quests.some((q) => q.id === id);
+  if (i.code === "quest.stage_unreachable") {
+    const p = /^quests\[(\d+)\](?:\.stages\[(\d+)\])?/.exec(i.path);
+    const q = p ? spec.quests[Number(p[1])] : undefined;
+    if (!q) return null;
+    return p![2] !== undefined ? { quest: q.id, stage: Number(p![2]) } : { quest: q.id };
+  }
   const m = /stage (\d+) of (\w+)/.exec(i.message);
-  if (m) return { quest: m[2]!, stage: Number(m[1]) - 1 };
+  if (m && known(m[2])) return { quest: m[2]!, stage: Number(m[1]) - 1 };
   const w = /\(quest (\w+)\)/.exec(i.message);
-  if (w) return { quest: w[1]! };
-  if (spec.win.kind === "quest" && spec.win.ref) return { quest: spec.win.ref };
+  if (w && known(w[1])) return { quest: w[1]! };
   return null;
 }
 
@@ -44,10 +56,11 @@ export function outrankSolver(spec: GameSpec, report: VerifyReport, worldOf: (se
   for (const i of report.issues) {
     if (!SOLVER_CLAIMS.has(i.code) || i.severity !== "error" || i.fixed) { keep.push(i); continue; }
     const t = claimTarget(spec, i);
-    if (t && !whole.every((p) => p.questsDone.includes(t.quest))) { keep.push(i); continue; }
+    // Downgraded only when every winning run completed the quest the claim is about.
+    if (!t || !whole.every((p) => p.questsDone.includes(t.quest))) { keep.push(i); continue; }
     let played = "";
     if (i.code === "progress.softlock") {
-      const r = replay(spec, worldOf(run.seed), run.seed, t && t.stage !== undefined ? { quest: t.quest, stage: t.stage } : undefined);
+      const r = replay(spec, worldOf(run.seed), run.seed, t.stage !== undefined ? { quest: t.quest, stage: t.stage } : undefined);
       if (!r.driven || !r.completed) { keep.push(i); continue; }
       played = ` The solver's path (${r.steps.join(" → ")}) played in the sim (seed ${run.seed}, ${r.seconds.toFixed(0)} s): ${r.note}.`;
     }

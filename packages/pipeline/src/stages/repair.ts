@@ -15,7 +15,7 @@ import { fullVerifyOptions } from "./verify-options";
 import { PipelineError } from "../errors";
 import { sealFinale, settleFinale } from "../compile/open/seals";
 import { lightPylons } from "../compile/prune";
-import { bareRegionsFix, easeFix, blocking, bossFirst, bossFix, bossRound, classify, countFix, finalBoss, layoutFix, openFix, plainFix, regionFix, regionOf, seedFix, spineFix, summonFix, trimFix, trimFixKeeping, verdict, weaponFix, type Fix } from "./fixes";
+import { bareRegionsFix, blocking, bossFirst, bossFix, bossRound, classify, countFix, easeFix, finalBoss, layoutFix, openFix, plainFix, regionFix, regionOf, seedFix, spineFix, summonFix, trimFix, trimFixKeeping, verdict, weaponFix, type Fix } from "./fixes";
 import { refreshText, notReported } from "../text/stale";
 import { coreFailureReason, coreLost, coreOf, hasCore, LOCKS_GONE, STORY_LOSS, storyFailureReason } from "./core";
 import { creatorChanges } from "./changes";
@@ -37,9 +37,10 @@ import { SPENT_LINE } from "../compile/spent";
 import { STORY_DOOR_LINE } from "../compile/storydoors";
 import { CLUE_LINE } from "../compile/clues";
 import { ACCUSATION_LINE } from "../compile/accusation";
+import { QUESTION_LINE } from "../compile/questioning";
 
 /** Openings of compile repairs' creator lines (a repair that changes what the player can do says so in Job.changes). */
-const CREATOR_LINES = [ACCUSATION_LINE, DECIDING_LINE, STORY_DOOR_LINE, CLUE_LINE, CALM_LINE];
+const CREATOR_LINES = [ACCUSATION_LINE, QUESTION_LINE, DECIDING_LINE, STORY_DOOR_LINE, CLUE_LINE, CALM_LINE];
 import { pick, type JsonSchema } from "../schema/builder";
 import { renameProtected } from "../protected";
 import { applyTextFixes } from "../text/keys";
@@ -428,7 +429,8 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
     const coreRefused: string[] = [];
     // Places of the last refused rung that lost the story (the reason names what it would have shipped).
     let storyPlaces: number | null = null;
-    // A key door the world lets the player round on every seed tried (and the only lock on its way) is opened
+    // A key door the world lets the player round on most seeds tried (two or more, and at least two thirds of the
+    // seeds whose door checks ran; the only lock on its way) is opened
     // first, before anything is cut (locks.ts leakingDoorsToOpen).
     const leaking = leakingDoorsToOpen(ladder.leaks ?? new Map(), ladder.played ?? new Set());
     const steps: { fix: Fix; seeds: number; note: string }[] = [
@@ -469,7 +471,7 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
       // A step can leave static errors behind (a rule waiting for a cut boss phase or a cut choice): remove what they point at.
       const clean = await cleanStatic(run, r.spec);
       // A rung whose result lost the core is not played and not built on: the bot winning it would ship another game.
-      // Opening a door that leaked on every seed may leave no lock (locks.ts): that one core line is let pass.
+      // Opening a door that leaked on most seeds tried may leave no lock (locks.ts): that one core line is let pass.
       const lost = coreLost(core, clean.spec).filter((l) => !(step.fix.name.startsWith("open_leak") && l === LOCKS_GONE));
       if (lost.length) {
         coreRefused.push(`${step.fix.name.split(":")[0]}: ${lost.join("; ")}`);

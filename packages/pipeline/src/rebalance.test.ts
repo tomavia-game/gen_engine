@@ -17,7 +17,9 @@ describe("rebalanceBundle", () => {
     expect(JSON.stringify(out.bundle.spec)).toBe(specBytes);
     expect(out.bundle.assets).toBe(ASSETS);
     expect(out.bundle.balance["metastable.hp"]).toBeUndefined();
-    expect(out.bundle.balance["metastable.damage"]).toBeUndefined();
+    // R1: the published damage x0.5 is easier than the fresh x1, so it is kept (never ship harder than published).
+    expect(out.bundle.balance["metastable.damage"]).toBe(0.5);
+    expect(out.kept).toContain("metastable.damage");
     expect(out.bundle.human?.difficulty).toBe("standard");
     expect(out.bundle.human?.bosses.every((b) => b.verdict !== "hard")).toBe(true);
     // The input is not touched.
@@ -40,10 +42,11 @@ describe("rebalanceBundle", () => {
   it("reverify: ok with the new bundle, the profile's line and the boss's multipliers before and after; creator bias kept", async () => {
     const out = await reverify({ ...shipped(), balance: { ...raw.balance, "bias.metastable.hp": 0.9 } }, {});
     expect(out.ok).toBe(true);
-    expect(out.bundle!.balance["metastable.hp"]).toBeUndefined();
+    // The fresh numbers carry no health multiplier; the creator's x0.9 goes back on them (rebalance.ts withCreatorBias).
+    expect(out.bundle!.balance["metastable.hp"]).toBe(0.9);
     expect(out.bundle!.balance["bias.metastable.hp"]).toBe(0.9);
     expect(out.bundle!.assets).toBe(ASSETS);
     expect(out.notes[0]).toMatch(/^Playtested for a balanced game/);
-    expect(out.notes).toContain("metastable: before hp x3.76, damage x0.5, creator hp x0.9, after creator hp x0.9 (average player: ok, usually won at try 1)");
+    expect(out.notes).toContain("metastable: before hp x3.76, damage x0.5, creator hp x0.9, after damage x0.5, hp x0.9, creator hp x0.9 (average player: ok, usually won at try 1)");
   }, 120_000);
 });

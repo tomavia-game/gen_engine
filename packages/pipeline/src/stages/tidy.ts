@@ -176,9 +176,23 @@ export function keepLastSources(before: Spec, spec: Spec): { spec: Spec; changes
   for (const id of lost) {
     const home = before.regions.find((r) => r.beats.some((b) => b.beat === "treasure" && b.ref === id) && s.regions.some((x) => x.id === r.id))?.id;
     const r = s.regions.find((x) => x.id === home) ?? s.regions.find((x) => x.id === s.start) ?? s.regions[0]!;
+    // As many chests as the game asks for at once (a stage that wants three gears gets three back), never more
+    // than the finite supply the game had before the step (a renewable source had no such bound).
+    const had = staticSupply(before, id);
+    const n = Math.max(1, had.renewable || had.scatter ? countAsked(s, id) : Math.min(countAsked(s, id), had.finite));
     const at = Math.max(0, r.beats.findIndex((b) => b.beat === "exit" || b.beat === "boss"));
-    r.beats.splice(at > 0 ? at : r.beats.length, 0, { beat: "treasure", ref: id });
-    changes.push(`${id}: the step took its last source while the game still asks for it; a chest with it is back in ${r.id}`);
+    r.beats.splice(at > 0 ? at : r.beats.length, 0, ...Array.from({ length: n }, () => ({ beat: "treasure" as const, ref: id })));
+    changes.push(`${id}: the step took its last source while the game still asks for it; ${n === 1 ? "a chest with it is" : `${n} chests with it are`} back in ${r.id}`);
   }
   return { spec: parseSpec(s), changes };
+}
+
+/** The most of an item the game asks for at once: a collect or deliver stage's count, an items gate's count, a has_item test. */
+function countAsked(spec: Spec, id: string): number {
+  let n = 1;
+  for (const q of spec.quests) for (const st of q.stages) if ((st.objective.type === "collect" || st.objective.type === "deliver") && st.objective.ref === id) n = Math.max(n, st.objective.n ?? 1);
+  for (const g of [...spec.regions.flatMap((r) => r.connections.map((c) => c.gate)), ...spec.objects.map((o) => o.gate)]) if (g && g.kind === "items" && g.ref === id) n = Math.max(n, g.n ?? 1);
+  const conds = [...spec.rules.flatMap((r) => r.if), ...spec.dialogues.flatMap((d) => [...d.starts.flatMap((st) => st.if), ...d.nodes.flatMap((x) => x.choices.flatMap((c) => c.if))])];
+  for (const c of conds) if (c.test === "has_item" && c.ref === id && (c.op === "ge" || c.op === "gt" || c.op === "eq")) n = Math.max(n, (c.n ?? 1) + (c.op === "gt" ? 1 : 0));
+  return n;
 }

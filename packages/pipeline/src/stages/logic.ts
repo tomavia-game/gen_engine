@@ -23,8 +23,11 @@ export const logicFix: Fix = {
   apply(spec) {
     const s: GameSpec = JSON.parse(JSON.stringify(spec));
     const u = search(buildModel(s)).union;
+    // Flags a quest stage sets when it passes (compile's gates: the accusation waits for its stages,
+    // compile/questioning.ts) are kept: the stage sets them, and stripping one would open the gate early.
+    const stageFlags = new Set(s.quests.flatMap((q) => q.stages.flatMap((st) => st.then.filter((a) => a.do === "set_flag").map((a) => a.ref))));
     const never = (c: Cond): string | null => {
-      if (c.test === "flag" && c.op !== "not" && !u.flags.has(c.ref)) return `flag ${c.ref}, which nothing sets`;
+      if (c.test === "flag" && c.op !== "not" && !u.flags.has(c.ref) && !stageFlags.has(c.ref)) return `flag ${c.ref}, which nothing sets`;
       if (c.test === "has_item" && ["ge", "gt", "eq"].includes(c.op)) {
         const need = c.op === "gt" ? c.n + 1 : c.n;
         if ((u.items.get(c.ref) ?? 0) < need) return `${need} ${c.ref}, more than the player can ever hold`;

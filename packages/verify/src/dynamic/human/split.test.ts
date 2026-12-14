@@ -55,8 +55,23 @@ describe("sharing a damage step between the boss and its adds", () => {
     expect(s.dmgMul).toBeLessThan(1);
   });
 
-  it("a fight the boss decides is steered as before, apart from the gentler cut in health", () => {
+  it("a fight the boss decides is steered as before, health included (code review 5, B1)", () => {
     expect(splitStep(split(90, 10), { hpMul: 1, dmgMul: 0.6 }, 1, "hard")).toEqual({ hpMul: 1, dmgMul: 0.6, addsMul: 1 });
+    // Adds that are there but deal little of the damage do not hold the boss's health back.
+    expect(splitStep(split(90, 10), { hpMul: 0.4, dmgMul: 0.6 }, 1, "hard")).toEqual({ hpMul: 0.4, dmgMul: 0.6, addsMul: 1 });
+  });
+
+  it("summons no attempt has met yet count as deciding the fight (their share was never measured)", () => {
+    expect(splitStep(split(100, 0), { hpMul: 0.4, dmgMul: 0.6 }, 1, "hard", 0, true).hpMul).toBe(HUMAN_ADDS.hpStep);
+    expect(splitStep(split(100, 0), { hpMul: 0.4, dmgMul: 0.6 }, 1, "hard", 0, false).hpMul).toBe(0.4);
+  });
+
+  it("the gentler cut in health holds only while the adds can still be softened", () => {
+    expect(splitStep(split(20, 80), { hpMul: 0.4, dmgMul: 0.6 }, 1, "hard").hpMul).toBe(HUMAN_ADDS.hpStep);
+    // Adds at their floor already: the boss's health takes the whole step.
+    const s = splitStep(split(20, 80), { hpMul: 0.4, dmgMul: 0.6 }, HUMAN_ADDS.floor, "hard");
+    expect(s.hpMul).toBe(0.4);
+    expect(s.addsMul).toBe(1);
   });
 
   it("a rise in damage restores the adds first", () => {
@@ -82,5 +97,14 @@ describe("the adds of a boss", () => {
     expect(b["the_unread.minions"]).toBe(0.5);
     for (const e of a.arena) expect(b[`${e}.damage`]).toBe(0.5);
     expect(withAdds({}, "the_unread", a, 1)).toEqual({});
+  });
+
+  it("never takes a key under HUMAN_ADDS.floor, and never raises one already under it (code review 5, m6)", () => {
+    const spec = parseSpec(FIXTURES.top_lanternfox);
+    const a = bossAdds(spec, "the_unread");
+    const e = a.arena[0]!;
+    expect(withAdds({ [`${e}.damage`]: 0.5 }, "the_unread", a, 0.25)[`${e}.damage`]).toBe(HUMAN_ADDS.floor);
+    expect(withAdds({ [`${e}.damage`]: 0.2 }, "the_unread", a, 0.5)[`${e}.damage`]).toBe(0.2);
+    expect(withAdds({ [`${e}.damage`]: 0.5 }, "the_unread", a, 0.8)[`${e}.damage`]).toBe(0.4);
   });
 });

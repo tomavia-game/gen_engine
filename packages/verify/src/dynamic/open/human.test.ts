@@ -12,7 +12,7 @@ import type { FightSample } from "../balance";
 import { Human } from "../human/human";
 import type { HumanFight } from "../human/fight";
 import { judgeBoss, triesToMeasure } from "../human/judge";
-import { estimateStage, openHumanForStage, openHumanPass, openHumanReport, paceFactors, settled } from "./human";
+import { estimateStage, humanOpenFight, openHumanForStage, openHumanPass, openHumanReport, paceFactors, settled } from "./human";
 import type { StageTime } from "./pace";
 import { playMission, type MissionRun } from "./playtest";
 
@@ -125,10 +125,36 @@ describe("the pass gives the same answer on a slow machine", () => {
     const b = openHumanPass(args, HUMAN_OPEN.budgetMs * 100);
     expect(b.balance).toEqual(a.balance);
     expect(strip(b)).toEqual(strip(a));
-    expect(a.bosses[0]!.verdict).not.toBe("unproven");
+    // (With 150 s for two seeds the purse leaves the second seed no attempt: since code review 5, M4, it is a cut chain and
+    // the boss "unproven" rather than judged on one seed. The point here is that both clocks give the same answer.)
+    expect(a.bosses[0]!.verdict).not.toBe("hard");
     const none = openHumanPass(args, 0);
     expect(none.issues.filter((i) => i.code === "human.boss_unmeasured").map((i) => i.severity)).toEqual(["warn"]);
     expect(none.bosses[0]!.verdict).toBe("unproven");
+  }, 300_000);
+});
+
+describe("seeds the purse leaves no attempt for (code review 5, M4)", () => {
+  it("a chain on an empty purse makes no attempt, a first one included, and is marked cut", () => {
+    const spec = parseSpec(OPEN_FIXTURES.open_saltmarrow);
+    const start = { ref: "b", quest: "q", save: "" } as unknown as Parameters<typeof humanOpenFight>[2];
+    const f = humanOpenFight(spec, {} as never, start, {}, HUMAN.average, 1, { purse: { seconds: 0 }, tries: 4 });
+    expect(f).toMatchObject({ tries: 0, won: false, cut: "purse" });
+    expect(f.attempts).toEqual([]);
+  });
+
+  it("are counted as cut, so the boss is unproven, never judged on the one seed played", () => {
+    const spec = parseSpec(OPEN_FIXTURES.open_saltmarrow);
+    const world = buildWorld(spec, 1);
+    const plan = missionPlan(spec);
+    const finale = plan.missions.find((m) => m.kind === "finale")!;
+    const { run } = playMission(spec, world, 1, finale);
+    const r = openHumanPass({ spec, worldFor: () => world, runs: [run], balance: {}, plan, difficulty: "standard", seeds: 3, fightSeconds: 1, replay: false }, HUMAN_OPEN.budgetMs);
+    const boss = r.bosses[0]!;
+    expect(boss.verdict).toBe("unproven");
+    expect(boss.judged ?? 0).toBeLessThan(3);
+    expect(r.issues.some((i) => i.code === "human.boss_hard")).toBe(false);
+    expect(r.issues.some((i) => i.code === "human.unproven" && i.path.startsWith("bosses["))).toBe(true);
   }, 300_000);
 });
 
@@ -147,3 +173,17 @@ describe("the pass runs once, on a proven game", () => {
     expect(skipped.result).toBeUndefined();
   });
 });
+
+describe("the open world's playtest line", () => {
+  it("names our test player and what it is, never a claim about people", async () => {
+    const { humanLine } = await import("./human");
+    const { parseSpec, TEST_PLAYER, TEST_PLAYER_NOTE } = await import("@gen/spec");
+    const { OPEN_FIXTURES } = await import("@gen/spec/fixtures");
+    const spec = parseSpec(OPEN_FIXTURES.open_saltmarrow);
+    const boss = spec.bosses[0]!;
+    const line = humanLine(spec, "standard", "average", [{ ref: boss.id, tries: 2, wonShare: 1, firstTryShare: 0.33, seconds: 50, hpLostPct: 60, verdict: "ok" }], []);
+    expect(line).toBe(`Playtested for a balanced game: our ${TEST_PLAYER.average}, ${TEST_PLAYER_NOTE}, beat ${boss.name} on try 2.`);
+    expect(line).not.toMatch(/average player|newcomer|practised player/);
+  });
+});
+

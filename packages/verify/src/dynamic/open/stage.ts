@@ -52,7 +52,11 @@ export function openPlaytestStage(ctx: StageContext): void {
   // Stream G: the difficulty's profile, once the mid bot has proved the missions (open/human.ts).
   // On unless switched off (HumanOptions.open: false, or the whole stage with human.off).
   if (ctx.options.human?.off !== true && ctx.options.human?.open !== false) {
-    const h = openHumanForStage(ctx.spec, rep, (seed) => worldFor(ctx, seed), plan, { budgetMs: ctx.options.human?.budgetMs, seeds: ctx.options.human?.seeds });
+    // The job's clock (HumanOptions.clockMs, from the verify run's start), as the regional human stage takes it: the
+    // pass stops there rather than at its own outer limit (HUMAN_OPEN.budgetMs x abortFactor).
+    const clockMs = ctx.options.human?.clockMs;
+    const hardEnd = clockMs !== undefined ? (ctx.startedAt ?? d.t0) + clockMs : undefined;
+    const h = openHumanForStage(ctx.spec, rep, (seed) => worldFor(ctx, seed), plan, { budgetMs: ctx.options.human?.budgetMs, seeds: ctx.options.human?.seeds, ...(hardEnd !== undefined ? { hardEnd } : {}) });
     ctx.report.issues.push(...h.issues);
     if (h.result) {
       HUMANS.set(ctx, h.result);

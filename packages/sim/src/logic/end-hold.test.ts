@@ -74,4 +74,22 @@ describe("an ending waits for the open conversation (#155)", () => {
     expect(g.d.state.mode).toBe("won");
     expect(g.d.pendingEnd).toBeUndefined();
   });
+
+  it("a held ending is final: a dialogue_ended rule that wins does not replace a wrong accusation's held lose", () => {
+    const wrong = { id: "wrong", on: "flag_set", ref: "accused", n: 0, if: [], once: true, do: [act("lose", "", "That was the wrong person. Try again.")] } as unknown as Rule;
+    const after = { id: "after", on: "dialogue_ended", ref: "ode_talk", n: 0, if: [], once: true, do: [act("win", "", "Case closed.")] } as unknown as Rule;
+    const spec: GameSpec = bareSpec("top", (s) => {
+      s.quests = [] as Quest[];
+      s.dialogues = [verdict];
+      s.rules = [wrong, after];
+    });
+    const g = game(spec, world({ map: OPEN_TOP }, "top"));
+    run(g, 2);
+    accuse(g);
+    expect(g.d.pendingEnd?.result).toBe("lost");
+    advanceDialogue(g);
+    run(g, 2);
+    expect(g.d.state.mode).toBe("lost");
+    expect(g.d.endText).toBe("That was the wrong person. Try again.");
+  });
 });

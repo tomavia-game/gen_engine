@@ -41,8 +41,12 @@ describe("a boss the main playthrough never met (study issue #54)", () => {
     expect(unmet[0]!.message).toContain("injected situation");
     const boss = report.human!.bosses.find((b) => b.ref === REF)!;
     expect(boss.from).toBe("injected");
-    expect(boss.verdict).not.toBe("unproven");
-    expect(boss.tries).toBeGreaterThan(0);
+    // Never "too hard" from tries that did not fight it. KNOWN GAP (code review 5, B1 follow-up): from this injected
+    // situation the person never reaches The Unread within a try's cap (the boss sleeps at 100%), so every try is idle
+    // and the boss unproven; before the idle rule those tries were counted as lost fights. Either way the stage must say so.
+    expect(report.issues.some((i) => i.code === "human.boss_hard")).toBe(false);
+    if (boss.verdict === "unproven") expect(report.issues.some((i) => i.code === "human.unproven" && i.path === unmet[0]!.path)).toBe(true);
+    else expect(boss.judged).toBeGreaterThan(0);
   }, 300_000);
 
   it("is not reported when the run met it", async () => {

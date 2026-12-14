@@ -11,6 +11,7 @@
  */
 import type { GameSpec } from "@gen/spec";
 import { castLines, fightLines, lockLines, placeLines, questStepLines, renameLines, type NameChange } from "./changes-lost";
+import { beatNouns, CHALLENGE } from "./core";
 import { missionLines } from "./changes-missions";
 import { peaceBase, promiseNotes, unmet } from "./promises";
 

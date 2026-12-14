@@ -6,7 +6,7 @@
  * stopped before it) used to get no measurement and no word. Now each gets `human.boss_unmet`, and, when the boss
  * has a place in the built world, a fight from an injected situation that is judged and balanced like the others.
  */
-import type { BuiltWorld, GameSpec, Injection } from "@gen/spec";
+import type { Action, BuiltWorld, GameSpec, Injection } from "@gen/spec";
 import { WorldKnowledge } from "../knowledge";
 
 export type BossNeed = "win" | "quest" | "gate";
@@ -38,8 +38,9 @@ export function requiredBosses(spec: GameSpec): { ref: string; need: BossNeed }[
  * A situation to fight an unmet boss from: the latest stage start the main run recorded in the boss's region, or
  * failing that its latest stage start anywhere (the player as far on as the run got: items, abilities, flags), moved
  * into the boss's area (at its entrance unless the situation was already there), with every quest whose stage asks
- * for this boss set to that stage, so the fight counts as the quest says. Null when the boss has no place in the
- * built world (nothing to fight).
+ * for this boss set to that stage, so the fight counts as the quest says. On top, what beating the bosses before it
+ * gives (`earlierBossGrants`): a run lost at an earlier boss never collected it, and a person reaching this fight would
+ * have (code review 5, M2). Null when the boss has no place in the built world (nothing to fight).
  */
 export function injectedStart(spec: GameSpec, world: BuiltWorld, stageStarts: readonly { at: Injection; seconds: number }[], ref: string): { at: Injection; seconds: number } | null {
   const pl = new WorldKnowledge(spec, world).placements(ref, "boss")[0];
@@ -52,10 +53,55 @@ export function injectedStart(spec: GameSpec, world: BuiltWorld, stageStarts: re
     delete base.pos;
     delete base.anchor;
   }
+  const granted = earlierBossGrants(spec, ref, base);
   const quests = { ...(base.quests ?? {}) };
   for (const q of spec.quests) {
     const i = q.stages.findIndex((st) => st.objective.type === "defeat" && st.objective.ref === ref);
     if (i >= 0 && (q.main || q.id === spec.win.ref || quests[q.id] !== undefined)) quests[q.id] = i;
   }
-  return { at: { ...base, area: pl.area, quests }, seconds: pick?.seconds ?? 0 };
+  return { at: { ...granted, area: pl.area, quests }, seconds: pick?.seconds ?? 0 };
+}
+
+/**
+ * `at` with what beating each boss before `ref` gives added: bosses whose defeat stage comes earlier than `ref`'s in a
+ * quest that asks for both, which the situation has not passed yet. A defeat gives the boss's certain drops (chance 1),
+ * the `then` actions of its quest stage, and the actions of rules on its `boss_defeated` with no conditions: abilities,
+ * items, flags and variables. (Upgrades have no place in an injection and are left out.)
+ */
+export function earlierBossGrants(spec: GameSpec, ref: string, at: Injection): Injection {
+  const out: Injection = structuredClone(at);
+  const earlier: string[] = [];
+  for (const q of spec.quests) {
+    const i = q.stages.findIndex((st) => st.objective.type === "defeat" && st.objective.ref === ref);
+    if (i < 0) continue;
+    const now = at.quests?.[q.id];
+    q.stages.slice(0, i).forEach((st, j) => {
+      if (st.objective.type !== "defeat" || !spec.bosses.some((b) => b.id === st.objective.ref)) return;
+      // The situation is past that stage already (or the quest is done): its rewards are in hand.
+      if (now !== undefined && (now === -1 || now > j)) return;
+      if (!earlier.includes(st.objective.ref)) earlier.push(st.objective.ref);
+      apply(out, st.then);
+    });
+  }
+  for (const b of earlier) {
+    for (const d of spec.bosses.find((x) => x.id === b)?.drops ?? []) if (d.chance >= 1) give(out, d.item, 1);
+    for (const r of spec.rules) if (r.on === "boss_defeated" && r.ref === b && !r.if.length) apply(out, r.do);
+  }
+  return out;
+}
+
+function give(at: Injection, item: string, n: number): void {
+  at.items = { ...(at.items ?? {}), [item]: Math.max(0, (at.items?.[item] ?? 0) + n) };
+}
+
+function apply(at: Injection, actions: readonly Action[]): void {
+  for (const a of actions) {
+    if (a.do === "grant_ability" && a.ref && !(at.abilities ?? []).includes(a.ref)) at.abilities = [...(at.abilities ?? []), a.ref];
+    else if (a.do === "give_item" && a.ref) give(at, a.ref, a.n || 1);
+    else if (a.do === "take_item" && a.ref) give(at, a.ref, -(a.n || 1));
+    else if (a.do === "set_flag" && a.ref) at.flags = { ...(at.flags ?? {}), [a.ref]: true };
+    else if (a.do === "clear_flag" && a.ref) at.flags = { ...(at.flags ?? {}), [a.ref]: false };
+    else if (a.do === "set_var" && a.ref) at.vars = { ...(at.vars ?? {}), [a.ref]: a.n };
+    else if (a.do === "add_var" && a.ref) at.vars = { ...(at.vars ?? {}), [a.ref]: (at.vars?.[a.ref] ?? 0) + a.n };
+  }
 }

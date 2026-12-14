@@ -2,15 +2,17 @@
  * Shop prices against what the difficulty's profile earned (study issue #86: a 60-penny sword in a game that pays
  * about 11). Judged on the profile's whole playthrough in the human stage, because that is the run whose wallet is
  * a person's (slower, falling, wandering) and the stage knows the difficulty; the mid-bot balance stage only scales
- * fights, and no balance key reaches a price (the sim reads prices from the spec alone). So prices are fixed the
- * way the playtest stage's `shopIssues` already fixes them: the spec's price is lowered, which only ever makes the
- * game easier, so the run that proved it still holds.
+ * fights, and no balance key reaches a price (the sim reads prices from the spec alone). Only the named good's price
+ * can be lowered here (`fix`), the way the playtest stage's `shopIssues` fixes a catalogue; the human stage asks for no
+ * spec edit at all (code review 5, N1: its playthrough runs only when the clock allows, so an edit there would make the
+ * returned spec depend on the machine).
  *
  * Three findings, by what the good is to the player:
  * - a good the way needs (the plan went to a shop for it: a key, a weapon or ability a gate asks for, an item a
  *   quest wants) costs more than `HUMAN_SHOP.need` of what the profile had in hand when it first needed it:
- *   `human.shop_unaffordable` (error) when it could not pay at all, `human.shop_tight` (warning) when it could only
- *   just; both lowered to that share;
+ *   `human.shop_unaffordable` when it could not pay at all then, `human.shop_tight` when it could only just; both
+ *   warnings, never repaired (code review 5, M3: the first moment of need is normally before any saving, and the run
+ *   cannot tell the ordinary save-up-then-buy loop apart from a price nobody can reach);
  * - a good the brief names (the prompt's own purchase) costs more than `HUMAN_SHOP.named` of everything the profile
  *   took in before the next boss after it first reached the shop: `human.shop_named` (warning), lowered to it;
  * - a won game whose profile took in more than `HUMAN_SHOP.rich` times every shop's whole stock: `human.shop_cheap`
@@ -61,10 +63,6 @@ function earnedBy(wallet: Wallet, region: string): { earned: number; by: string 
   return boss ? { earned: boss.earned ?? boss.peak, by: `before the fight with ${boss.id}` } : { earned: wallet.earned ?? wallet.peak, by: "in the whole playthrough" };
 }
 
-function setPrice(spec: GameSpec, ni: number, si: number, price: number): void {
-  spec.npcs[ni]!.shop[si]!.price = price;
-}
-
 export function shopPriceIssues(spec: GameSpec, wallet: Wallet, o: ShopCheck): Issue[] {
   const out: Issue[] = [];
   const cur = wallet.currency;
@@ -88,28 +86,11 @@ export function shopPriceIssues(spec: GameSpec, wallet: Wallet, o: ShopCheck): I
     const said = short
       ? `${item} is needed on the way, but when the ${o.who} profile first needed it (at ${Math.round(m.seconds ?? 0)} s) it held ${held} ${cur} and ${item} costs ${price}: it had to go and earn the rest first.`
       : `${item} is needed on the way and costs ${price} ${cur}; the ${o.who} profile held ${held} when it first needed it, which leaves nothing for anything else (a ${o.difficulty} game asks for at most ${Math.round(t.need * 100)}% of it).`;
+    // Reported, never repaired (code review 5, M3): `held` is what was in hand the first time the plan went to the shop,
+    // normally before any saving, and nothing in the run tells "had to save up first" (the ordinary loop) apart from
+    // "could not get there". A warning with the numbers; the price is the spec's.
     const path = `npcs[${ni}].shop[${si}].price`;
-    if (o.fix && target >= 1) {
-      setPrice(spec, ni, si, target);
-      const i = issue(code, path, `${said} Lowered the price from ${price} to ${target}.`,
-        `If ${price} mattered, pay more ${cur} before ${item} is needed (enemy drops, chests, quest rewards) and restore it.`);
-      i.fixed = true;
-      out.push(i);
-    } else if (o.fix && short) {
-      // Nothing in hand: no price can fix it, a start purse can (as the playtest stage does for a whole catalogue).
-      const start = spec.player.items.find((it) => it.item === cur);
-      const had = start?.n ?? 0;
-      if (had < price) {
-        if (start) start.n = price;
-        else spec.player.items.push({ item: cur, n: price });
-      }
-      const i = issue(code, path, `${said} The player now starts with ${Math.max(had, price)} ${cur}.`,
-        `Give enemies or chests before ${item} is needed some ${cur}, then remove the start purse.`);
-      i.fixed = true;
-      out.push(i);
-    } else {
-      out.push(issue(code, path, said, `Lower ${item}'s price to ${Math.max(1, target)} or less, or pay more ${cur} before it is needed.`));
-    }
+    out.push(issue(code, path, said, `If ${item} should be bought on the way without saving up first, lower its price to ${Math.max(1, target)} or less, or pay more ${cur} before it is needed.`));
   }
   if (!o.won) return out;
 

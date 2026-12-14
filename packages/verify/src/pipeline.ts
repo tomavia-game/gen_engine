@@ -12,9 +12,9 @@ import type { Ctx, StaticOptions } from "./context";
 import { runStatic } from "./static";
 import { evaluateChecklist } from "./checklist";
 import { DYNAMIC_STAGES } from "./dynamic";
+import { finishKeep } from "./dynamic/keep";
 import { worldFor } from "./dynamic/shared";
 import { outrankSolver } from "./outrank";
-import { finishKeep } from "./dynamic/keep";
 
 export interface StageContext {
   /** The spec as given to verify. Never mutated. */
