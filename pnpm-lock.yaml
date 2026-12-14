@@ -32,6 +32,9 @@ importers:
       '@gen/design':
         specifier: workspace:*
         version: link:../../packages/design
+      '@gen/evals':
+        specifier: workspace:*
+        version: link:../../packages/evals
       '@gen/runtime':
         specifier: workspace:*
         version: link:../../packages/runtime
