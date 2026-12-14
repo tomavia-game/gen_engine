@@ -1,0 +1,113 @@
+{
+ "job": "fb_boss_goblin_auditor",
+ "group": "fb_bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_goblin_auditor",
+   "kind": "boss",
+   "name": "Goblin Auditor",
+   "tags": [
+    "goblin",
+    "auditor",
+    "ledger",
+    "clerk",
+    "stamp",
+    "quill",
+    "boss",
+    "castle",
+    "humanoid",
+    "caster",
+    "giant",
+    "red",
+    "black",
+    "glowing",
+    "towering"
+   ],
+   "desc": "A castle boss, a towering goblin auditor in a red ledger robe and a tall black hat, holding a giant stamp mallet and a glowing quill pen; suits slam, charge, summon attack patterns.",
+   "biomes": [
+    "castle",
+    "dungeon",
+    "village",
+    "city",
+    "library"
+   ],
+   "file": "boss/bos_goblin_auditor.webp",
+   "w": 1914,
+   "h": 994,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 15,
+      "w": 604,
+      "h": 482,
+      "px": 302,
+      "py": 482
+     }
+    ],
+    "tell": [
+     {
+      "x": 606,
+      "y": 25,
+      "w": 633,
+      "h": 472,
+      "px": 336,
+      "py": 472
+     }
+    ],
+    "attack": [
+     {
+      "x": 1241,
+      "y": 0,
+      "w": 673,
+      "h": 497,
+      "px": 333,
+      "py": 497
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 499,
+      "w": 611,
+      "h": 495,
+      "px": 267,
+      "py": 495
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 11,
+   "hueShare": 0.85,
+   "colors": [
+    "#482825",
+    "#883834",
+    "#b6463c",
+    "#e9a667",
+    "#c88658"
+   ],
+   "light": {
+    "r": 2,
+    "color": "#ffa040"
+   },
+   "roles": [
+    "boss",
+    "humanoid",
+    "caster",
+    "giant",
+    "slam",
+    "charge",
+    "summon"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_boss_goblin_auditor#0",
+    "batch": "fb_bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:27:10.477Z"
+}

@@ -1,0 +1,111 @@
+{
+ "job": "fb_boss_blossom_knight",
+ "group": "fb_bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_blossom_knight",
+   "kind": "boss",
+   "name": "Blossom Knight",
+   "tags": [
+    "blossom",
+    "knight",
+    "vine",
+    "thorn",
+    "petal",
+    "flower",
+    "sword",
+    "boss",
+    "forest",
+    "humanoid",
+    "plant",
+    "green",
+    "pink",
+    "slender",
+    "woman"
+   ],
+   "desc": "A forest boss, a slender woman knight in green bark armour wrapped in vines, a pink blossom helmet and a petal skirt, wielding a long thorned blade; suits sweep_melee, dash_combo, spikes attack patterns.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "farm",
+    "village",
+    "castle",
+    "dungeon",
+    "city"
+   ],
+   "file": "boss/bos_blossom_knight.webp",
+   "w": 1459,
+   "h": 967,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 699,
+      "h": 486,
+      "px": 288,
+      "py": 486
+     }
+    ],
+    "tell": [
+     {
+      "x": 701,
+      "y": 0,
+      "w": 658,
+      "h": 486,
+      "px": 425,
+      "py": 486
+     }
+    ],
+    "attack": [
+     {
+      "x": 0,
+      "y": 529,
+      "w": 827,
+      "h": 438,
+      "px": 251,
+      "py": 438
+     }
+    ],
+    "hurt": [
+     {
+      "x": 829,
+      "y": 488,
+      "w": 630,
+      "h": 479,
+      "px": 384,
+      "py": 479
+     }
+    ]
+   },
+   "tiles": 3.2,
+   "facing": "right",
+   "hue": 13,
+   "hueShare": 0.773,
+   "colors": [
+    "#695537",
+    "#572a27",
+    "#e79789",
+    "#b76867",
+    "#887738"
+   ],
+   "roles": [
+    "boss",
+    "humanoid",
+    "plant",
+    "sweep_melee",
+    "dash_combo",
+    "spikes"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_boss_blossom_knight#0",
+    "batch": "fb_bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:25:52.871Z"
+}

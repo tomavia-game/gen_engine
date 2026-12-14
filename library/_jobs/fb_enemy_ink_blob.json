@@ -1,0 +1,127 @@
+{
+ "job": "fb_enemy_ink_blob",
+ "group": "fb_enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_ink_blob",
+   "kind": "enemy",
+   "name": "Ink Blob",
+   "tags": [
+    "ink",
+    "blob",
+    "puddle",
+    "drip",
+    "enemy",
+    "library",
+    "walker",
+    "shooter",
+    "swarm",
+    "splitter",
+    "slime",
+    "white",
+    "black",
+    "slow",
+    "glossy"
+   ],
+   "desc": "A library enemy, a slow puddle of glossy black spilled ink with two white eyes and wobbly dripping edges; suits the walker, shooter, swarm, splitter archetypes.",
+   "biomes": [
+    "library",
+    "haunted",
+    "castle",
+    "dungeon",
+    "temple",
+    "sewer"
+   ],
+   "file": "enemy/enm_ink_blob.webp",
+   "w": 1548,
+   "h": 229,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 6,
+      "w": 230,
+      "h": 223,
+      "px": 115,
+      "py": 223
+     }
+    ],
+    "walk": [
+     {
+      "x": 232,
+      "y": 3,
+      "w": 255,
+      "h": 226,
+      "px": 116,
+      "py": 226
+     },
+     {
+      "x": 489,
+      "y": 9,
+      "w": 239,
+      "h": 220,
+      "px": 113,
+      "py": 220
+     }
+    ],
+    "tell": [
+     {
+      "x": 730,
+      "y": 0,
+      "w": 223,
+      "h": 229,
+      "px": 92,
+      "py": 229
+     }
+    ],
+    "attack": [
+     {
+      "x": 955,
+      "y": 9,
+      "w": 338,
+      "h": 220,
+      "px": 108,
+      "py": 220
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1295,
+      "y": 17,
+      "w": 253,
+      "h": 212,
+      "px": 121,
+      "py": 212
+     }
+    ]
+   },
+   "tiles": 0.7,
+   "facing": "right",
+   "hue": 15,
+   "hueShare": 0.551,
+   "colors": [
+    "#261a18",
+    "#473339",
+    "#a64435",
+    "#fae5c8",
+    "#eac696"
+   ],
+   "roles": [
+    "slime",
+    "blob",
+    "walker",
+    "shooter",
+    "swarm",
+    "splitter"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_ink_blob#0",
+    "batch": "fb_enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:27:24.476Z"
+}

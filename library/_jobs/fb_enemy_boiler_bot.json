@@ -1,0 +1,124 @@
+{
+ "job": "fb_enemy_boiler_bot",
+ "group": "fb_enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_boiler_bot",
+   "kind": "enemy",
+   "name": "Boiler Bot",
+   "tags": [
+    "boiler",
+    "bot",
+    "kettle",
+    "steam",
+    "copper",
+    "turret",
+    "enemy",
+    "machine",
+    "lobber",
+    "shooter",
+    "robot",
+    "squat",
+    "rusty",
+    "steaming",
+    "monster"
+   ],
+   "desc": "A machine enemy, a squat rusty boiler robot with a steaming copper kettle tank, riveted plates and a short mortar arm; suits the lobber, shooter, turret archetypes.",
+   "biomes": [
+    "factory",
+    "lab",
+    "space_station",
+    "city",
+    "sewer"
+   ],
+   "file": "enemy/enm_boiler_bot.webp",
+   "w": 1595,
+   "h": 261,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 2,
+      "w": 258,
+      "h": 259,
+      "px": 118,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 260,
+      "y": 6,
+      "w": 261,
+      "h": 255,
+      "px": 117,
+      "py": 255
+     },
+     {
+      "x": 523,
+      "y": 8,
+      "w": 266,
+      "h": 253,
+      "px": 120,
+      "py": 253
+     }
+    ],
+    "tell": [
+     {
+      "x": 791,
+      "y": 6,
+      "w": 251,
+      "h": 255,
+      "px": 143,
+      "py": 255
+     }
+    ],
+    "attack": [
+     {
+      "x": 1044,
+      "y": 11,
+      "w": 293,
+      "h": 250,
+      "px": 145,
+      "py": 250
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1339,
+      "y": 0,
+      "w": 256,
+      "h": 261,
+      "px": 130,
+      "py": 261
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 22,
+   "hueShare": 0.927,
+   "colors": [
+    "#472717",
+    "#774828",
+    "#a66a37",
+    "#c78747",
+    "#f7e4ca"
+   ],
+   "roles": [
+    "robot",
+    "lobber",
+    "shooter",
+    "turret"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_boiler_bot#0",
+    "batch": "fb_enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:28:18.789Z"
+}

@@ -1,0 +1,118 @@
+{
+ "job": "fb_boss_owl_king",
+ "group": "fb_bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_owl_king",
+   "kind": "boss",
+   "name": "Owl King",
+   "tags": [
+    "owl",
+    "king",
+    "feathers",
+    "crown",
+    "wings",
+    "boss",
+    "sky",
+    "animal",
+    "flying",
+    "giant",
+    "grey",
+    "dark",
+    "glowing",
+    "amber",
+    "huge"
+   ],
+   "desc": "A sky boss, a huge crowned owl king with tattered grey feathers, a long dark cloak of fog and glowing amber eyes; suits fan, charge, sweep_melee attack patterns.",
+   "biomes": [
+    "sky_islands",
+    "mountain",
+    "meadow",
+    "haunted",
+    "forest",
+    "autumn_woods",
+    "farm",
+    "village",
+    "snow",
+    "ruins"
+   ],
+   "file": "boss/bos_owl_king.webp",
+   "w": 1526,
+   "h": 996,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 659,
+      "h": 500,
+      "px": 327,
+      "py": 500
+     }
+    ],
+    "tell": [
+     {
+      "x": 661,
+      "y": 7,
+      "w": 674,
+      "h": 493,
+      "px": 306,
+      "py": 493
+     }
+    ],
+    "attack": [
+     {
+      "x": 0,
+      "y": 545,
+      "w": 869,
+      "h": 451,
+      "px": 392,
+      "py": 451
+     }
+    ],
+    "hurt": [
+     {
+      "x": 871,
+      "y": 502,
+      "w": 655,
+      "h": 494,
+      "px": 306,
+      "py": 494
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 15,
+   "hueShare": 0.293,
+   "colors": [
+    "#594856",
+    "#b59a97",
+    "#7a6368",
+    "#957b87",
+    "#38282a"
+   ],
+   "light": {
+    "r": 2,
+    "color": "#ffa040"
+   },
+   "roles": [
+    "boss",
+    "animal",
+    "flying",
+    "giant",
+    "fan",
+    "charge",
+    "sweep_melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_boss_owl_king#0",
+    "batch": "fb_bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:26:32.003Z"
+}

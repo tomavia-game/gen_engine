@@ -289,8 +289,18 @@ async function processBackdrop(img: Raster, job: Job, attempt: number): Promise<
   return { outputs: [{ asset, file: await encodeWebp(out, 72) }], hard, soft };
 }
 
+/** Alpha below this is backdrop residue, not paint. */
+export const FAINT_ALPHA = 20;
+
+function clearFaint(img: Raster): void {
+  for (let i = 3; i < img.data.length; i += 4) if (img.data[i] < FAINT_ALPHA) img.data[i] = 0;
+}
+
 export async function processJobImage(png: Uint8Array, job: Job, attempt: number): Promise<Processed> {
   const img = await decode(png);
+  // The image model sometimes leaves a barely visible wash of its backdrop behind a drawing
+  // (alpha 1 to 40 over a third of the frame): it shows as a pale box on dark ground. Cut it.
+  if (job.type !== "texture") clearFaint(img);
   switch (job.type) {
     case "sheet": return processSheet(img, job, attempt);
     case "poses": return processPoses(img, job, attempt);

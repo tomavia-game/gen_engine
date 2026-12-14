@@ -1,0 +1,126 @@
+{
+ "job": "fb_enemy_wasp",
+ "group": "fb_enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_wasp",
+   "kind": "enemy",
+   "name": "Wasp",
+   "tags": [
+    "wasp",
+    "sting",
+    "hornet",
+    "bee",
+    "enemy",
+    "forest",
+    "shooter",
+    "flyer",
+    "swarm",
+    "flying",
+    "insect",
+    "yellow",
+    "black",
+    "striped",
+    "clear"
+   ],
+   "desc": "A forest enemy, a yellow and black striped wasp with clear wings and a dripping stinger; suits the shooter, flyer, swarm archetypes.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "farm",
+    "village",
+    "candyland"
+   ],
+   "file": "enemy/enm_wasp.webp",
+   "w": 1307,
+   "h": 248,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 25,
+      "w": 205,
+      "h": 223,
+      "px": 17,
+      "py": 223
+     }
+    ],
+    "walk": [
+     {
+      "x": 207,
+      "y": 91,
+      "w": 233,
+      "h": 157,
+      "px": 42,
+      "py": 157
+     },
+     {
+      "x": 442,
+      "y": 82,
+      "w": 206,
+      "h": 166,
+      "px": 80,
+      "py": 166
+     }
+    ],
+    "tell": [
+     {
+      "x": 650,
+      "y": 0,
+      "w": 203,
+      "h": 248,
+      "px": 111,
+      "py": 248
+     }
+    ],
+    "attack": [
+     {
+      "x": 855,
+      "y": 59,
+      "w": 241,
+      "h": 189,
+      "px": 184,
+      "py": 189
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1098,
+      "y": 8,
+      "w": 209,
+      "h": 240,
+      "px": 142,
+      "py": 240
+     }
+    ]
+   },
+   "tiles": 0.7,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.784,
+   "colors": [
+    "#f4dab9",
+    "#472b25",
+    "#f9b936",
+    "#694437",
+    "#cac3ba"
+   ],
+   "roles": [
+    "flying",
+    "insect",
+    "shooter",
+    "flyer",
+    "swarm"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_wasp#0",
+    "batch": "fb_enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:27:54.978Z"
+}

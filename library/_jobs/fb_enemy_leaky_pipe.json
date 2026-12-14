@@ -1,0 +1,127 @@
+{
+ "job": "fb_enemy_leaky_pipe",
+ "group": "fb_enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_leaky_pipe",
+   "kind": "enemy",
+   "name": "Leaky Pipe",
+   "tags": [
+    "leaky",
+    "pipe",
+    "brass",
+    "drain",
+    "water",
+    "leak",
+    "enemy",
+    "machine",
+    "turret",
+    "lobber",
+    "construct",
+    "green",
+    "blue",
+    "copper",
+    "rusty"
+   ],
+   "desc": "A machine enemy, a rusty copper pipe stub bolted to a stone wall, green patina, spraying heavy blue water drops; suits the turret, lobber archetypes.",
+   "biomes": [
+    "factory",
+    "lab",
+    "space_station",
+    "city",
+    "sewer",
+    "library",
+    "castle",
+    "dungeon",
+    "village"
+   ],
+   "file": "enemy/enm_leaky_pipe.webp",
+   "w": 1784,
+   "h": 266,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 7,
+      "w": 276,
+      "h": 259,
+      "px": 145,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 278,
+      "y": 5,
+      "w": 278,
+      "h": 261,
+      "px": 163,
+      "py": 261
+     },
+     {
+      "x": 558,
+      "y": 28,
+      "w": 306,
+      "h": 238,
+      "px": 121,
+      "py": 238
+     }
+    ],
+    "tell": [
+     {
+      "x": 866,
+      "y": 8,
+      "w": 275,
+      "h": 258,
+      "px": 81,
+      "py": 258
+     }
+    ],
+    "attack": [
+     {
+      "x": 1143,
+      "y": 28,
+      "w": 360,
+      "h": 238,
+      "px": 92,
+      "py": 238
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1505,
+      "y": 0,
+      "w": 279,
+      "h": 266,
+      "px": 179,
+      "py": 266
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 32,
+   "hueShare": 0.754,
+   "colors": [
+    "#382715",
+    "#a68a67",
+    "#68371a",
+    "#675837",
+    "#a75729"
+   ],
+   "roles": [
+    "construct",
+    "turret",
+    "lobber"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_leaky_pipe#0",
+    "batch": "fb_enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:27:58.877Z"
+}
