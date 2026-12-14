@@ -1,16 +1,16 @@
 # Round B issues
 
-23 GitHub issues; tracking issue [#180](https://github.com/tomavia-game/gen_engine/issues/180). Label `study-2026-12-14`; each also carries `stream:<owner>`, `area:<package>` and `severity:<level>`. Source: `issues-b.json` (filed with `scripts/study/file-issues.mjs`); comments added to existing issues from the real-player passes: `issues-b-additions.json` (91). What to check for each after a deploy: `CHECK-AFTER-DEPLOY.md`.
+28 GitHub issues; tracking issue [#180](https://github.com/tomavia-game/gen_engine/issues/180). Label `study-2026-12-14`; each also carries `stream:<owner>`, `area:<package>` and `severity:<level>`. Source: `issues-b.json` (filed with `scripts/study/file-issues.mjs`); comments added to existing issues from the real-player passes: `issues-b-additions.json` (91). What to check for each after a deploy: `CHECK-AFTER-DEPLOY.md`.
 
 | Owner | Blocker | Major | Minor | Polish | Total |
 |---|---|---|---|---|---|
 | D | 0 | 0 | 1 | 0 | 1 |
-| E | 0 | 3 | 0 | 0 | 3 |
+| E | 0 | 5 | 2 | 1 | 8 |
 | F | 0 | 1 | 1 | 0 | 2 |
 | I | 0 | 3 | 0 | 0 | 3 |
 | K | 1 | 1 | 5 | 0 | 7 |
 | L | 1 | 0 | 5 | 1 | 7 |
-| **All** | 2 | 8 | 12 | 1 | 23 |
+| **All** | 2 | 10 | 14 | 2 | 28 |
 
 ## Stream D
 
@@ -25,6 +25,11 @@
 | [#190](https://github.com/tomavia-game/gen_engine/issues/190) | major | pipeline | A game made today is refused an edit as "made with an older version of the engine": a hover-bike chase request | ringside-couriers-rev1 |
 | [#191](https://github.com/tomavia-game/gen_engine/issues/191) | major | pipeline | "Make the security patrols tougher" is refused as unsupported while the page suggests "Make the game or a boss easier or harder" | ringside-couriers-rev2 |
 | [#192](https://github.com/tomavia-game/gen_engine/issues/192) | major | pipeline | An edit that adds water and one puzzle is refused because the new version "changed parts you did not ask about", and it uses an edit | drowned-archive-rev1 |
+| [#199](https://github.com/tomavia-game/gen_engine/issues/199) | major | pipeline | "I lose if all the pumpkins are smashed" is published as text only: no lose condition, pumpkins outside the fight, and the goal, intro, sign and lose text promise it | pumpkin-watch-rev2 |
+| [#200](https://github.com/tomavia-game/gen_engine/issues/200) | major | pipeline | "The Stag only in the last wave" is not made, the change line reads as if it were, and the new banner says "Wave 9" on Stag Hill | pumpkin-watch-rev1 |
+| [#201](https://github.com/tomavia-game/gen_engine/issues/201) | minor | pipeline | "Nine waves" left "8 waves" in the synopsis and intro and the portal rule on wave 8, and cut the Pumpkin Patch banner to its name | pumpkin-watch-rev1 |
+| [#202](https://github.com/tomavia-game/gen_engine/issues/202) | minor | pipeline | "Let the beetles attack the pumpkins" made both beetles more aggressive and one faster: a change to the fight that was not asked for | pumpkin-watch-rev2 |
+| [#203](https://github.com/tomavia-game/gen_engine/issues/203) | polish | web | The edit's done card shows the first three change lines and drops the rest without saying so | pumpkin-watch-rev2 |
 
 ## Stream F
 
