@@ -3,7 +3,7 @@
  * covered by tests. `EVENT_SOUNDS` is typed over the full SimEvent union, so
  * adding an event to the contract without deciding its sound fails to compile.
  */
-import { Flag, type GameSpec, type ItemKind, type SimEvent, type SimState } from "@gen/spec";
+import type { GameSpec, ItemKind, SimEvent, SimState } from "@gen/spec";
 import type { SoundName, SoundParams } from "./sounds";
 import { blockMaterial } from "./materials";
 
@@ -41,8 +41,8 @@ export interface MapContext {
   guns: boolean;
   /** Open world: what a block is made of, for mining and placing sounds. */
   material(blockId: string): string;
-  /** Open world: the vehicle an explosion came from, or null for any other blast (see `EventMapper.remember`). */
-  vehicleBlast(e: Extract<SimEvent, { t: "explosion" }>): { size: number } | null;
+  /** Open world: a vehicle's kind by its spec id ("car" when unknown). */
+  vehicleKind(ref: string): string;
 }
 
 /** Tiles from the camera centre to full left or right. */
@@ -96,44 +96,33 @@ const OBJECT_SOUNDS = { open: "obj_open", close: "obj_close", on: "obj_on", off:
 
 /** The vehicle blast turns the other effects down by about 6 dB for about 400 ms (research note, section 2.5). */
 export const BLAST_DUCK = { db: -6, s: 0.4 } as const;
-/** Tiles between an explosion and where a burning vehicle was a tick earlier for the blast to count as that vehicle's. */
-export const BLAST_MATCH = 1.5;
 /** Blast size (sound strength) by vehicle kind; unknown kinds are a car. */
 const BLAST_SIZE: Record<string, number> = { heavy: 1, boat: 0.9, cart: 0.6, car: 0.7, fast_car: 0.7, hover: 0.6, bike: 0.4, mount: 0.4 };
 
-/**
- * Stream C's planned `{t:"destruct", stage, ...}` event (docs/feedback/streams/b-visuals.md,
- * "Contract with stream C"), typed loosely because the union does not have it yet. When it
- * lands, `EVENT_SOUNDS` gains the one line `destruct: (e, c) => destructSounds(e, c),`.
- */
-export interface DestructLike {
-  t: string;
-  stage?: string;
-  id?: number;
-  kind?: string;
-  ref?: string;
-  x?: number;
-  y?: number;
-}
+type Destruct = Extract<SimEvent, { t: "destruct" }>;
 
-/** What each destruction stage sounds like. intact and gone are silent; wreck is the blast. */
-export const DESTRUCT_STAGE_SOUNDS: Record<string, SoundName | null> = {
+/** What each destruction stage sounds like (destruction.ts). intact and gone are silent; wreck is the layered blast. */
+export const DESTRUCT_STAGE_SOUNDS: Record<Destruct["stage"], SoundName | null> = {
   intact: null, dented: "metal_crunch", smoking: "engine_cough", burning: "veh_wreck", wreck: "veh_blast", gone: null,
 };
 
-/** Sounds for a destruct event. Never doubles the `vehicle` wreck event or the explosion of the same tick, which already sound. */
-export function destructSounds(e: DestructLike, c: MapContext): SfxCall[] {
-  if (e.t !== "destruct" || !e.stage) return [];
-  const sound = DESTRUCT_STAGE_SOUNDS[e.stage] ?? null;
+/**
+ * Sounds for a change of damage stage. The sim fires, in one tick, `vehicle` wreck, `destruct`
+ * burning, `explosion` (with `source`) and `destruct` wreck: the fire's whoosh belongs to the
+ * `vehicle` event and the blast to `destruct` wreck, so neither sounds twice.
+ */
+export function destructSounds(e: Destruct, c: MapContext): SfxCall[] {
+  const sound = DESTRUCT_STAGE_SOUNDS[e.stage];
   if (!sound) return [];
-  const batch = c.batch as readonly (SimEvent | DestructLike)[];
-  if (e.stage === "burning" && batch.some((b) => b.t === "vehicle" && (b as { state?: string }).state === "wreck" && (b as { id?: number }).id === e.id)) return [];
-  // The explosion of the same tick plays the blast (it finds the vehicle through this event).
-  if (e.stage === "wreck" && batch.some((b) => b.t === "explosion")) return [];
-  const extra: Partial<SfxCall> = e.stage === "wreck" ? { duck: BLAST_DUCK, params: { strength: 0.7 } }
-    : e.stage === "dented" ? { vol: 0.8 } : e.stage === "smoking" ? { vol: 0.7 } : {};
-  const priority = e.stage === "wreck" ? 9 : e.stage === "burning" ? 8 : 5;
-  return typeof e.x === "number" && typeof e.y === "number" ? [placed(c, e.x, e.y, sound, priority, extra)] : [call(sound, priority, extra)];
+  if (e.stage === "burning" && c.batch.some((b) => b.t === "vehicle" && b.state === "wreck" && b.id === e.id)) return [];
+  // A crash already sounds its own metal; a dent from it adds nothing.
+  if (e.stage === "dented" && c.batch.some((b) => b.t === "crash" && b.id === e.id)) return [];
+  if (e.stage === "wreck") {
+    const size = BLAST_SIZE[c.vehicleKind(e.ref)] ?? BLAST_SIZE.car!;
+    return [placed(c, e.x, e.y, sound, 9, { duck: BLAST_DUCK, params: { strength: size } })];
+  }
+  const priority = e.stage === "burning" ? 8 : 5;
+  return [placed(c, e.x, e.y, sound, priority, { vol: e.stage === "dented" ? 0.8 : e.stage === "smoking" ? 0.7 : 1 })];
 }
 
 export const EVENT_SOUNDS: EventSounds = {
@@ -181,9 +170,8 @@ export const EVENT_SOUNDS: EventSounds = {
     return ent?.kind === "boss" ? [placed(c, e.x, e.y, "boss_tell", 8)] : [placed(c, e.x, e.y, "tell", 6)];
   },
   explosion: (e, c) => {
-    // A burning vehicle going up gets the layered blast and ducks the rest; any other blast keeps the generic one.
-    const veh = c.vehicleBlast(e);
-    if (veh) return [placed(c, e.x, e.y, "veh_blast", 9, { duck: BLAST_DUCK, params: { strength: veh.size } })];
+    // A vehicle going up: its `destruct` wreck event plays the layered blast, so the generic one stays quiet.
+    if (e.source !== undefined && c.batch.some((b) => b.t === "destruct" && b.stage === "wreck" && b.id === e.source)) return [];
     return [placed(c, e.x, e.y, "explosion", 7, { params: { element: e.element, strength: Math.min(1, e.r / 4) } })];
   },
   pickup: (e, c) => {
@@ -220,9 +208,8 @@ export const EVENT_SOUNDS: EventSounds = {
     vol: e.state === "siren_on" || e.state === "siren_off" ? 0.6 : 1,
   })],
   crash: (e, c) => [placed(c, e.x, e.y, "crash", 7, { params: { strength: Math.min(1, e.speed / 20) } })],
-  // Damage stages (destruction.ts). A crash, the fire starting ("vehicle" wreck) and the blast already sound;
-  // a stage reached by gunfire gets a quiet crunch of metal. Stream B gives the stages their own sounds.
-  destruct: (e, c) => ((e.stage === "dented" || e.stage === "smoking") && e.cause === "shot" ? [placed(c, e.x, e.y, "crash", 5, { params: { strength: 0.25 } })] : []),
+  // Damage stages (destruction.ts).
+  destruct: (e, c) => destructSounds(e, c),
   wanted: (e) => {
     if (e.level === e.from) return [];
     return [call(e.level > e.from ? "wanted_up" : "wanted_down", 9)];
@@ -296,48 +283,12 @@ export class EventMapper {
   private materials = new Map<string, string>();
   private vehicleKinds = new Map<string, string>();
   private guns: boolean;
-  /** Vehicles that were burning (`Flag.Wrecking`, the fuse) in the last state seen by `remember`. */
-  private burning: { id: number; ref: string; x: number; y: number }[] = [];
-
   constructor(spec: GameSpec) {
     for (const it of spec.items) this.items.set(it.id, it.kind);
     this.guns = !!spec.open?.arsenal;
     if (spec.open) for (const w of spec.weapons) if (w.ammo) this.gunIds.add(w.id);
     for (const b of spec.blocks ?? []) this.materials.set(b.id, blockMaterial(b));
     for (const v of spec.vehicles ?? []) this.vehicleKinds.set(v.id, v.kind);
-  }
-
-  /**
-   * Note the vehicles burning in this state. Call after every `map` (and on frames without
-   * events): today's sim removes a vehicle in the tick it explodes, so the blast is matched
-   * to where a burning vehicle was in the state before.
-   */
-  remember(state: SimState): void {
-    this.burning = [];
-    for (const e of state.entities) {
-      if (e.kind === "vehicle" && e.flags & Flag.Wrecking) this.burning.push({ id: e.id, ref: e.ref, x: e.x, y: e.y });
-    }
-  }
-
-  private blastOf(e: Extract<SimEvent, { t: "explosion" }>, state: SimState, batch: readonly SimEvent[]): { size: number } | null {
-    const size = (ref: string) => BLAST_SIZE[this.vehicleKinds.get(ref) ?? "car"] ?? BLAST_SIZE.car!;
-    const near = (x: number, y: number) => (x - e.x) ** 2 + (y - e.y) ** 2 <= BLAST_MATCH * BLAST_MATCH;
-    // Stream C's contract adds `explosion.source` (the vehicle's id): the surest match, once it lands.
-    const source = (e as { source?: unknown }).source;
-    // A vehicle still burning in this state has not gone up yet, whatever blew up next to it.
-    const still = new Set(state.entities.filter((x) => x.kind === "vehicle" && x.flags & Flag.Wrecking).map((x) => x.id));
-    const known = this.burning.filter((x) => !still.has(x.id));
-    if (typeof source === "number") {
-      const v = known.find((x) => x.id === source);
-      if (v) return { size: size(v.ref) };
-    }
-    // HOOK (stream C's `destruct` event): a `destruct` to stage "wreck" in the same tick names the vehicle.
-    const wreck = (batch as readonly (SimEvent | DestructLike)[]).find((b): b is DestructLike =>
-      b.t === "destruct" && (b as DestructLike).stage === "wreck" && near((b as DestructLike).x ?? Infinity, (b as DestructLike).y ?? Infinity));
-    if (wreck) return { size: size(wreck.ref ?? "") };
-    // Today: the explosion fires where a burning vehicle was a tick earlier.
-    const v = known.find((x) => near(x.x, x.y));
-    return v ? { size: size(v.ref) } : null;
   }
 
   map(events: readonly SimEvent[], state: SimState, now: number): SfxCall[] {
@@ -351,7 +302,7 @@ export class EventMapper {
       isGun: (id) => this.gunIds.has(id),
       guns: this.guns,
       material: (id) => this.materials.get(id) ?? "stone",
-      vehicleBlast: (e) => this.blastOf(e, state, events),
+      vehicleKind: (ref) => this.vehicleKinds.get(ref) ?? "car",
       at: (x, y) => {
         const dx = x - cam.x;
         const dy = y - cam.y;

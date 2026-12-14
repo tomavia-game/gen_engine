@@ -126,8 +126,6 @@ export class WebAudioEngine implements AudioEngine {
       const key = this.music.tonic;
       for (const c of this.mapper.map(events, state, simTime)) this.playCall(c, now, key);
     }
-    // Every frame: the vehicle blast is matched against the vehicles burning in the state before it.
-    this.mapper.remember(state);
 
     this.updateDuck(state, now);
     this.updateHealth(state, now);

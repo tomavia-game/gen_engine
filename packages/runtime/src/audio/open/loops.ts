@@ -8,7 +8,7 @@
  * `OpenLoops` class only keeps a few long-lived Web Audio nodes and steers their
  * parameters with short glides, so nothing clicks.
  */
-import { Flag, vehicleVisualState, type EntityView, type SimState } from "@gen/spec";
+import { Flag, damageStage, type EntityView, type SimState } from "@gen/spec";
 import type { NoiseBank } from "../dsp";
 import { PAN_MAX, PAN_SPAN } from "../sfx/mapping";
 
@@ -78,14 +78,9 @@ export function nearestSiren(state: SimState, range = 40): { pan: number; vol: n
   return { pan, vol: Math.max(0, Math.min(1, 1.15 - best.d / range)) };
 }
 
-/**
- * The engine is at the smoking stage (stream C's `damageStage`: hp <= 30%). Read today
- * through `vehicleVisualState`, which calls that stage "critical" (or "smoking" after its
- * pending rename). The one place to swap for `damageStage(e) === "smoking"` when it lands.
- */
-export function smokingStage(e: Pick<EntityView, "hp" | "maxHp" | "flags" | "anim">): boolean {
-  const s: string = vehicleVisualState(e);
-  return s === "critical" || s === "smoking";
+/** The engine misses from the smoking stage (destruction.ts, hp at or under `VEHICLE.stage.smoking`) until it burns. */
+export function smokingStage(e: Pick<EntityView, "hp" | "maxHp" | "flags">): boolean {
+  return damageStage(e) === "smoking";
 }
 
 /** The vehicle the player drives sputters: its engine is at the smoking stage. */
@@ -93,7 +88,7 @@ export function engineSputters(state: SimState): boolean {
   const v = state.open?.vehicle;
   if (!v) return false;
   const e = state.entities.find((x) => x.id === v.entity);
-  return smokingStage(e ?? { hp: v.hp, maxHp: v.maxHp, flags: 0, anim: "idle" });
+  return smokingStage(e ?? { hp: v.hp, maxHp: v.maxHp, flags: 0 });
 }
 
 /** Night ambience level 0..1 from the clock: fades in through dusk, out through dawn, silent indoors. */
