@@ -41,13 +41,15 @@ describe("a player who cannot plan", () => {
     // Recorded on 007a97e8, the tree just before human/plain.ts was merged (it has the body-width floor for tall
     // bosses, which changed this fight), and again on 1e3d46e2 after the merged change that keeps a boss harmless
     // through its intro (human/plain.ts untouched in between): the average person on Bit Bounce, as written and shipped.
+    // And again after the stalk rule that applies only while the player is cornered (review 5, n3): a tall stalking
+    // boss now walks up to a player in the open, which changes these fights; plain.ts and combat.ts unchanged.
     // A sim change that touches this fight moves these; re-record them only with plain.ts and combat.ts unchanged.
     const written = fight(false, {}, 0, 2);
     const shipped = fight(false, raw.balance, 0, 2);
     expect(written.human.plain).toBe(false);
-    expect(digest(written)).toBe("26f3d8bc55b11189");
-    expect(digest(shipped)).toBe("1079713a681bd8fe");
-    expect(shipped.attempts.map((a) => [a.won, Math.round(a.seconds * 10) / 10, Math.round(a.bossLeftPct)])).toEqual([[false, 56.3, 44], [false, 78.8, 2]]);
+    expect(digest(written)).toBe("12bd3d48dd4406a0");
+    expect(digest(shipped)).toBe("1f25084c13028fb5");
+    expect(shipped.attempts.map((a) => [a.won, Math.round(a.seconds * 10) / 10, Math.round(a.bossLeftPct)])).toEqual([[true, 90.5, 0]]);
   }, 60_000);
 
   it("never tries inputs on a copy of the game, and does worse against the shipped Bit Bounce boss than the planner", () => {

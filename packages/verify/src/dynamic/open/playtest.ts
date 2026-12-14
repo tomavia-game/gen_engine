@@ -21,7 +21,7 @@ import type { MissionPlan, MissionStart } from "../../open/plan";
 import { missionPlan } from "../../open/plan";
 import { issue } from "../shared";
 import { OpenBot, type BossStart, type OpenBotOptions } from "./bot";
-import { balanceOpenBosses, OPEN_TARGETS } from "./balance";
+import { balanceOpenBosses, easeBosses, OPEN_CONFIRM, OPEN_TARGETS } from "./balance";
 import type { BossBalance } from "../balance";
 import { missionDirector, quiet } from "./director";
 import { LADDER_CAP, ladderHeld, ladderIssues, ladderTools, type LadderRun } from "./ladder";
@@ -329,9 +329,20 @@ export function openPlaytests(spec: GameSpec, worldFor: (seed: number) => BuiltW
         for (const r of mine) {
           const st = r.bossStarts?.[0];
           if (!st || !Object.keys(out.balance).length) continue;
-          const re = replayFromBoss(spec, world, seed, st, r.kind, out.balance, OPEN_CAPS[r.kind]);
+          let re = replayFromBoss(spec, world, seed, st, r.kind, out.balance, OPEN_CAPS[r.kind]);
           out.cpuMs += re.cpuMs;
           out.simSeconds += re.seconds;
+          // A mission the run did not finish, lost again from its fight at the confirmed numbers: the replay on this
+          // seed is the fight that decides, so its bosses are eased a step at a time (as the confirmation eases) and
+          // it is replayed, at most OPEN_CONFIRM.rounds times (stream C, #130: confirmed on three seeds, lost on this one).
+          const refs = [...new Set((r.bossStarts ?? []).map((s) => s.ref))];
+          for (let k = 0; r.outcome !== "done" && re.outcome !== "done" && k < OPEN_CONFIRM.rounds; k++) {
+            if (!easeBosses(out, refs)) break;
+            const again = replayFromBoss(spec, world, seed, st, r.kind, out.balance, OPEN_CAPS[r.kind]);
+            out.cpuMs += again.cpuMs;
+            out.simSeconds += again.seconds;
+            re = again;
+          }
           // Balance never turns a mission the bot finished into one it loses. One fight is one sample, so a boss
           // can be made harder on the strength of a lucky one; when the confirmation then fails, every boss of
           // this mission goes back to the numbers the run was finished with, and that run stands.
