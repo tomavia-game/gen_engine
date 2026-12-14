@@ -12,6 +12,8 @@ for dir in study-runs/"$round"/*/; do
   for f in job.json state.json intake.json game.json timeline.jsonl bundle.json assets.json inspect.md botplay.md; do
     [ -f "$dir$f" ] && cp "$dir$f" "$out/"
   done
+  # A flat copy named by slug for the lead's replay gate (scripts/replay-gate.sh names a game by its file).
+  [ -f "$dir"bundle.json ] && mkdir -p "docs/study/$date/bundles" && cp "$dir"bundle.json "docs/study/$date/bundles/$slug.json"
   cp "$dir"plan-*.json "$out/" 2>/dev/null || true
   [ -d "$dir/states" ] && tar -czf "$out/states.tar.gz" -C "$dir" states
   [ -d "$dir/local-standin" ] && tar -czf "$out/local-standin.tar.gz" -C "$dir" --exclude=assets local-standin
