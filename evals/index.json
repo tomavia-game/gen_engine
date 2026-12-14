@@ -1174,7 +1174,12 @@
      "about": "Share of items the model finished with a usable result.",
      "unit": "share",
      "better": "higher",
-     "kind": "measured"
+     "kind": "measured",
+     "notRankedFor": [
+      "lineup-claude",
+      "lineup-openai"
+     ],
+     "notRankedWhy": "the games that did not ship failed on the engine, not on the models"
     },
     {
      "id": "seconds",
@@ -1199,7 +1204,12 @@
      "unit": "share",
      "better": "higher",
      "kind": "measured",
-     "category": "validity"
+     "category": "validity",
+     "notRankedFor": [
+      "lineup-claude",
+      "lineup-openai"
+     ],
+     "notRankedWhy": "the games that did not ship failed on the engine, not on the models"
     },
     {
      "id": "gameUsd",

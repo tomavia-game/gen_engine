@@ -47,7 +47,19 @@ const commonOf = (suite: SuiteId): MetricDef[] => {
   return main ? COMMON_METRICS.map((m) => ({ ...m, scope: main })) : COMMON_METRICS;
 };
 
-export const metricsOf = (suite: SuiteId): MetricDef[] => [...commonOf(suite), ...SUITE_METRICS[suite], ...judgedMetrics(suite)];
+/**
+ * Whole games, ranked runs of 2026-12-14: the three games that did not ship failed on the engine's generator and
+ * checks, not on what the models wrote (the items carry `flags.cause: "engine"`), so "did it ship" is shown and not
+ * ranked for these line-ups. Remove a line-up from the list when it is measured again on code with the fix.
+ */
+const SHIPPED_NOT_RANKED = {
+  notRankedFor: ["lineup-claude", "lineup-openai"],
+  notRankedWhy: "the games that did not ship failed on the engine, not on the models",
+};
+const gamesCaveat = (suite: SuiteId, defs: MetricDef[]): MetricDef[] =>
+  suite === "games" ? defs.map((m) => (m.id === "ok" || m.id === "shipped" ? { ...m, ...SHIPPED_NOT_RANKED } : m)) : defs;
+
+export const metricsOf = (suite: SuiteId): MetricDef[] => gamesCaveat(suite, [...commonOf(suite), ...SUITE_METRICS[suite], ...judgedMetrics(suite)]);
 
 /** A suite's summary of some items: its columns, its scopes and derived values. The runner, the judge merge and the scripts all use this. */
 export const summariseSuite = (suite: SuiteId, items: EvalItem[]): Record<string, Stat> => summariseWith(metricsOf(suite), items, SUITE_PLANS[suite]);
