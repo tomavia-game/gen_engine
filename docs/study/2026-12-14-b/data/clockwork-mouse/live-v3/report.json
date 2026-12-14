@@ -1,0 +1,3210 @@
+{
+ "url": "https://gen-engine-ten.vercel.app/g/pkui4nxjqzkerj8t",
+ "gameId": "pkui4nxjqzkerj8t",
+ "out": "/home/user/gen_engine/docs/study/2026-12-14-b/data/clockwork-mouse/live-v3",
+ "size": "1280x720",
+ "playSize": "640x360",
+ "camera": "game default",
+ "renderer": "3d",
+ "mode": "tour",
+ "touch": false,
+ "fromState": "docs/study/2026-12-14-b/data/clockwork-mouse/states-v3",
+ "startedAt": "2026-12-14T21:04:55.780Z",
+ "beats": [
+  {
+   "kind": "beat",
+   "beat": "page",
+   "note": "Tick Tock Climb · gen_engine",
+   "shot": "001-page.png",
+   "tick": 0,
+   "sim": 0,
+   "mode": "title",
+   "area": "clock_base",
+   "pos": [
+    3.5,
+    28
+   ],
+   "hp": "54/54",
+   "fps": 20.4,
+   "renderer": "2d",
+   "guide": null,
+   "stage": ""
+  },
+  {
+   "kind": "beat",
+   "beat": "title",
+   "note": "Tick Tock Climb | Wall jump and dash up a giant clock, then knock down the Brass Owl at the top. | YOUR GOAL | Defeat the Brass Owl in the Clock Face and stop it from freezing the clock. | Press | Enter | to begin",
+   "shot": "002-title.png",
+   "tick": 119,
+   "sim": 2,
+   "mode": "title",
+   "area": "clock_base",
+   "pos": [
+    3.5,
+    28
+   ],
+   "hp": "54/54",
+   "fps": 28,
+   "renderer": "2d",
+   "guide": null,
+   "stage": ""
+  },
+  {
+   "kind": "beat",
+   "beat": "intro_1",
+   "note": "Start in Clock Base. Talk to Old Tinker at Tinker's Nook. | Press | Enter | to continue | Skip | Esc",
+   "shot": "003-intro_1.png",
+   "tick": 231,
+   "sim": 3.9,
+   "mode": "intro",
+   "area": "clock_base",
+   "pos": [
+    3.5,
+    28
+   ],
+   "hp": "54/54",
+   "fps": 34.6,
+   "renderer": "2d",
+   "guide": null,
+   "stage": ""
+  },
+  {
+   "kind": "beat",
+   "beat": "intro_2",
+   "note": "Every pendulum and weight moves to the clock's tick, so watch the rhythm. | Press | Enter | to start | Skip | Esc",
+   "shot": "004-intro_2.png",
+   "tick": 354,
+   "sim": 5.9,
+   "mode": "intro",
+   "area": "clock_base",
+   "pos": [
+    3.5,
+    28
+   ],
+   "hp": "54/54",
+   "fps": 22.3,
+   "renderer": "2d",
+   "guide": null,
+   "stage": ""
+  },
+  {
+   "kind": "beat",
+   "beat": "briefing",
+   "note": "Old Tinker | 80 m | 0/3 | CLIMB TO THE CLOCK FACE | Talk to Old Tinker in Clock Base. | FIND 3 BRASS COGS | Collect 3 Brass Cogs in Clock Base (0 of 3). | 0/3 | H | Use | Arrows | to run and | Z | to jump. Hold | Z | to jump higher. | YOUR GOAL | Defeat the Brass Owl in the Clock Face and stop it from freezing the clock. | FIRST | Talk to Old Tinker in Clock Base. | Enter | close · | H | what now? | X",
+   "shot": "005-briefing.png",
+   "tick": 456,
+   "sim": 7.6,
+   "mode": "playing",
+   "area": "clock_base",
+   "pos": [
+    3.5,
+    28
+   ],
+   "hp": "54/54",
+   "fps": 23.1,
+   "renderer": "2d",
+   "guide": {
+    "text": "Talk to Old Tinker in Clock Base.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "clock_base",
+     "x": 81.5,
+     "y": 11.25,
+     "label": "Old Tinker",
+     "entity": 5
+    }
+   },
+   "stage": "climb_the_clock#0 0/1, find_cogs#0 0/3"
+  },
+  {
+   "kind": "beat",
+   "beat": "first_play",
+   "note": "Talk to Old Tinker in Clock Base.",
+   "shot": "006-first_play.png",
+   "tick": 615,
+   "sim": 10.3,
+   "mode": "playing",
+   "area": "clock_base",
+   "pos": [
+    3.5,
+    28
+   ],
+   "hp": "54/54",
+   "fps": 16.4,
+   "renderer": "2d",
+   "guide": {
+    "text": "Talk to Old Tinker in Clock Base.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "clock_base",
+     "x": 81.5,
+     "y": 11.25,
+     "label": "Old Tinker",
+     "entity": 5
+    }
+   },
+   "stage": "climb_the_clock#0 0/1, find_cogs#0 0/3"
+  },
+  {
+   "kind": "beat",
+   "beat": "state_area-escapement_hall",
+   "note": "loaded \"entered escapement_hall\" (play, tick 12482, escapement_hall)",
+   "shot": "007-state_area-escapement_hall.png",
+   "tick": 12503,
+   "sim": 208.4,
+   "mode": "playing",
+   "area": "escapement_hall",
+   "pos": [
+    3.5,
+    28
+   ],
+   "hp": "54/54",
+   "fps": 18.8,
+   "renderer": "2d",
+   "guide": {
+    "text": "Reach Clock Face. Take the exit at the right end of Escapement Hall.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "escapement_hall",
+     "x": 160.5,
+     "y": 15,
+     "label": "the way to the Clock Face"
+    }
+   },
+   "stage": "climb_the_clock#4 0/1"
+  },
+  {
+   "kind": "beat",
+   "beat": "quest_started",
+   "note": "climb_the_clock: Talk to Old Tinker in Clock Base.",
+   "shot": "008-quest_started.png",
+   "tick": 12595,
+   "sim": 209.9,
+   "mode": "playing",
+   "area": "escapement_hall",
+   "pos": [
+    3.5,
+    28
+   ],
+   "hp": "54/54",
+   "fps": 18.2,
+   "renderer": "2d",
+   "guide": {
+    "text": "Reach Clock Face. Take the exit at the right end of Escapement Hall.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "escapement_hall",
+     "x": 160.5,
+     "y": 15,
+     "label": "the way to the Clock Face"
+    }
+   },
+   "stage": "climb_the_clock#4 0/1"
+  },
+  {
+   "kind": "beat",
+   "beat": "quest_started",
+   "note": "find_cogs: Collect 3 Brass Cogs in Clock Base (0 of 3).",
+   "shot": "009-quest_started.png",
+   "tick": 12681,
+   "sim": 211.3,
+   "mode": "playing",
+   "area": "escapement_hall",
+   "pos": [
+    3.5,
+    28
+   ],
+   "hp": "54/54",
+   "fps": 13.8,
+   "renderer": "2d",
+   "guide": {
+    "text": "Reach Clock Face. Take the exit at the right end of Escapement Hall.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "escapement_hall",
+     "x": 160.5,
+     "y": 15,
+     "label": "the way to the Clock Face"
+    }
+   },
+   "stage": "climb_the_clock#4 0/1"
+  },
+  {
+   "kind": "beat",
+   "beat": "what_now",
+   "note": "the way to the Clock Face | 160 m | 23/3 | The clock chimes. | CLIMB TO THE CLOCK FACE | Reach Clock Face. Take the exit at the right end of Escapement Hall. | H | Jump into a wall to slide down it, then press | Z | to kick off it. | X | What now? | H | or | Esc | back to the game | YOUR GOAL | Defeat the Brass Owl in the Clock Face and stop it from freezing the clock. | NEXT | Reach Clock Face. Take the exit at the right end of Escapement Hall. | KEYBOARD AND MOUSE | Move | Arrows | Jump | Z | Coil Spring | A | LMB | Dash | X | Right Shift | Interact | E | Pause | Esc | Back to the game",
+   "shot": "010-what_now.png",
+   "tick": 12793,
+   "sim": 213.2,
+   "mode": "playing",
+   "area": "escapement_hall",
+   "pos": [
+    3.5,
+    28
+   ],
+   "hp": "54/54",
+   "fps": 13.4,
+   "renderer": "2d",
+   "guide": {
+    "text": "Reach Clock Face. Take the exit at the right end of Escapement Hall.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "escapement_hall",
+     "x": 160.5,
+     "y": 15,
+     "label": "the way to the Clock Face"
+    }
+   },
+   "stage": "climb_the_clock#4 0/1"
+  },
+  {
+   "kind": "beat",
+   "beat": "pause_menu",
+   "note": "the way to the Clock Face | 160 m | 23/3 | The clock chimes. | CLIMB TO THE CLOCK FACE | Reach Clock Face. Take the exit at the right end of Escapement Hall. | H | Jump into a wall to slide down it, then press | Z | to kick off it. | X | Paused | Esc | resume | YOUR GOAL | Defeat the Brass Owl in the Clock Face and stop it from freezing the clock. | NEXT | Reach Clock Face. Take the exit at the right end of Escapement Hall. | Resume | Restart | MUSIC | 80 | EFFECTS | 80 | Controls | (change keys and buttons) | Share anonymous play data: On | (switch off) | Helps improve future games. No accoun",
+   "shot": "011-pause_menu.png",
+   "tick": 12833,
+   "sim": 213.9,
+   "mode": "playing",
+   "area": "escapement_hall",
+   "pos": [
+    3.5,
+    28
+   ],
+   "hp": "54/54",
+   "fps": 27.8,
+   "renderer": "2d",
+   "guide": {
+    "text": "Reach Clock Face. Take the exit at the right end of Escapement Hall.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "escapement_hall",
+     "x": 160.5,
+     "y": 15,
+     "label": "the way to the Clock Face"
+    }
+   },
+   "stage": "climb_the_clock#4 0/1"
+  },
+  {
+   "kind": "beat",
+   "beat": "death",
+   "note": "A Gear Mite knocked you down in Escapement Hall. Keep out of its reach and strike between its attacks. Fight one enemy at a time where you can.",
+   "shot": "012-death.png",
+   "tick": 14413,
+   "sim": 240.2,
+   "mode": "dead",
+   "area": "escapement_hall",
+   "pos": [
+    84.7,
+    25
+   ],
+   "hp": "0/54",
+   "fps": 34.1,
+   "renderer": "2d",
+   "guide": {
+    "text": "Reach Clock Face. Take the exit at the right end of Escapement Hall.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "escapement_hall",
+     "x": 160.5,
+     "y": 15,
+     "label": "the way to the Clock Face"
+    }
+   },
+   "stage": "climb_the_clock#4 0/1"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Reach Clock Face. Take the exit at the right end of Escapement Hall.",
+   "shot": "013-periodic.png",
+   "tick": 14627,
+   "sim": 243.8,
+   "mode": "playing",
+   "area": "escapement_hall",
+   "pos": [
+    57.5,
+    23
+   ],
+   "hp": "54/54",
+   "fps": 33.7,
+   "renderer": "2d",
+   "guide": {
+    "text": "Reach Clock Face. Take the exit at the right end of Escapement Hall.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "escapement_hall",
+     "x": 160.5,
+     "y": 15,
+     "label": "the way to the Clock Face"
+    }
+   },
+   "stage": "climb_the_clock#4 0/1"
+  },
+  {
+   "kind": "beat",
+   "beat": "death",
+   "note": "A Bolt Turret knocked you down in Escapement Hall. Keep out of its reach and strike between its attacks. Fight one enemy at a time where you can.",
+   "shot": "014-death.png",
+   "tick": 15240,
+   "sim": 254,
+   "mode": "dead",
+   "area": "escapement_hall",
+   "pos": [
+    76.2,
+    19
+   ],
+   "hp": "0/54",
+   "fps": 34.2,
+   "renderer": "2d",
+   "guide": {
+    "text": "Reach Clock Face. Take the exit at the right end of Escapement Hall.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "escapement_hall",
+     "x": 160.5,
+     "y": 15,
+     "label": "the way to the Clock Face"
+    }
+   },
+   "stage": "climb_the_clock#4 0/1"
+  },
+  {
+   "kind": "beat",
+   "beat": "death",
+   "note": "A Gear Mite knocked you down in Escapement Hall. Keep out of its reach and strike between its attacks. Fight one enemy at a time where you can.",
+   "shot": "015-death.png",
+   "tick": 16271,
+   "sim": 271.2,
+   "mode": "dead",
+   "area": "escapement_hall",
+   "pos": [
+    121.3,
+    24
+   ],
+   "hp": "0/54",
+   "fps": 31.7,
+   "renderer": "2d",
+   "guide": {
+    "text": "Reach Clock Face. Take the exit at the right end of Escapement Hall.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "escapement_hall",
+     "x": 160.5,
+     "y": 15,
+     "label": "the way to the Clock Face"
+    }
+   },
+   "stage": "climb_the_clock#4 0/1"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Reach Clock Face. Take the exit at the right end of Escapement Hall.",
+   "shot": "016-periodic.png",
+   "tick": 16490,
+   "sim": 274.8,
+   "mode": "playing",
+   "area": "escapement_hall",
+   "pos": [
+    57.5,
+    23
+   ],
+   "hp": "54/54",
+   "fps": 17.2,
+   "renderer": "2d",
+   "guide": {
+    "text": "Reach Clock Face. Take the exit at the right end of Escapement Hall.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "escapement_hall",
+     "x": 160.5,
+     "y": 15,
+     "label": "the way to the Clock Face"
+    }
+   },
+   "stage": "climb_the_clock#4 0/1"
+  },
+  {
+   "kind": "beat",
+   "beat": "death",
+   "note": "A Gear Mite knocked you down in Escapement Hall. Keep out of its reach and strike between its attacks. Fight one enemy at a time where you can.",
+   "shot": "017-death.png",
+   "tick": 17131,
+   "sim": 285.5,
+   "mode": "dead",
+   "area": "escapement_hall",
+   "pos": [
+    119.3,
+    24
+   ],
+   "hp": "0/54",
+   "fps": 23.6,
+   "renderer": "2d",
+   "guide": {
+    "text": "Reach Clock Face. Take the exit at the right end of Escapement Hall.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "escapement_hall",
+     "x": 160.5,
+     "y": 15,
+     "label": "the way to the Clock Face"
+    }
+   },
+   "stage": "climb_the_clock#4 0/1"
+  },
+  {
+   "kind": "beat",
+   "beat": "death",
+   "note": "A Gear Mite knocked you down in Escapement Hall. Keep out of its reach and strike between its attacks. Fight one enemy at a time where you can.",
+   "shot": "018-death.png",
+   "tick": 17797,
+   "sim": 296.6,
+   "mode": "dead",
+   "area": "escapement_hall",
+   "pos": [
+    84.1,
+    25
+   ],
+   "hp": "0/54",
+   "fps": 36.7,
+   "renderer": "2d",
+   "guide": {
+    "text": "Reach Clock Face. Take the exit at the right end of Escapement Hall.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "escapement_hall",
+     "x": 160.5,
+     "y": 15,
+     "label": "the way to the Clock Face"
+    }
+   },
+   "stage": "climb_the_clock#4 0/1"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Reach Clock Face. Take the exit at the right end of Escapement Hall.",
+   "shot": "019-periodic.png",
+   "tick": 18303,
+   "sim": 305.1,
+   "mode": "playing",
+   "area": "escapement_hall",
+   "pos": [
+    71.9,
+    21
+   ],
+   "hp": "54/54",
+   "fps": 35,
+   "renderer": "2d",
+   "guide": {
+    "text": "Reach Clock Face. Take the exit at the right end of Escapement Hall.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "escapement_hall",
+     "x": 160.5,
+     "y": 15,
+     "label": "the way to the Clock Face"
+    }
+   },
+   "stage": "climb_the_clock#4 0/1"
+  },
+  {
+   "kind": "beat",
+   "beat": "stuck_1",
+   "note": "Reach Clock Face. Take the exit at the right end of Escapement Hall. | 86.2 tiles from the marker",
+   "shot": "020-stuck_1.png",
+   "tick": 19306,
+   "sim": 321.8,
+   "mode": "playing",
+   "area": "escapement_hall",
+   "pos": [
+    74.7,
+    23
+   ],
+   "hp": "54/54",
+   "fps": 40.5,
+   "renderer": "2d",
+   "guide": {
+    "text": "Reach Clock Face. Take the exit at the right end of Escapement Hall.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "escapement_hall",
+     "x": 160.5,
+     "y": 15,
+     "label": "the way to the Clock Face"
+    }
+   },
+   "stage": "climb_the_clock#4 0/1"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Reach Clock Face. Take the exit at the right end of Escapement Hall.",
+   "shot": "021-periodic.png",
+   "tick": 20111,
+   "sim": 335.2,
+   "mode": "playing",
+   "area": "escapement_hall",
+   "pos": [
+    74.7,
+    23
+   ],
+   "hp": "54/54",
+   "fps": 37.7,
+   "renderer": "2d",
+   "guide": {
+    "text": "Reach Clock Face. Take the exit at the right end of Escapement Hall.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "escapement_hall",
+     "x": 160.5,
+     "y": 15,
+     "label": "the way to the Clock Face"
+    }
+   },
+   "stage": "climb_the_clock#4 0/1"
+  },
+  {
+   "kind": "beat",
+   "beat": "stuck_2",
+   "note": "Reach Clock Face. Take the exit at the right end of Escapement Hall. | 86.2 tiles from the marker",
+   "shot": "022-stuck_2.png",
+   "tick": 20810,
+   "sim": 346.8,
+   "mode": "playing",
+   "area": "escapement_hall",
+   "pos": [
+    74.7,
+    23
+   ],
+   "hp": "54/54",
+   "fps": 39.7,
+   "renderer": "2d",
+   "guide": {
+    "text": "Reach Clock Face. Take the exit at the right end of Escapement Hall.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "escapement_hall",
+     "x": 160.5,
+     "y": 15,
+     "label": "the way to the Clock Face"
+    }
+   },
+   "stage": "climb_the_clock#4 0/1"
+  },
+  {
+   "kind": "beat",
+   "beat": "injected_jump",
+   "note": "moved to the marker (the way to the Clock Face) at 160.5,15.0",
+   "shot": "023-injected_jump.png",
+   "tick": 20967,
+   "sim": 349.4,
+   "mode": "playing",
+   "area": "escapement_hall",
+   "pos": [
+    160.5,
+    17
+   ],
+   "hp": "54/54",
+   "fps": 13.8,
+   "renderer": "2d",
+   "guide": {
+    "text": "Reach Clock Face. Take the exit at the right end of Escapement Hall.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "escapement_hall",
+     "x": 160.5,
+     "y": 15,
+     "label": "the way to the Clock Face"
+    }
+   },
+   "stage": "climb_the_clock#4 0/1"
+  },
+  {
+   "kind": "beat",
+   "beat": "state_area-mainspring_loft",
+   "note": "loaded \"entered mainspring_loft\" (play, tick 15678, mainspring_loft)",
+   "shot": "024-state_area-mainspring_loft.png",
+   "tick": 15702,
+   "sim": 261.7,
+   "mode": "playing",
+   "area": "mainspring_loft",
+   "pos": [
+    4.5,
+    114
+   ],
+   "hp": "54/54",
+   "fps": 40.7,
+   "renderer": "2d",
+   "guide": {
+    "text": "Reach Clock Face. Take the exit at the top left of the Mainspring Loft.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "mainspring_loft",
+     "x": 0.5,
+     "y": 12,
+     "label": "the way to the Clock Face"
+    }
+   },
+   "stage": "climb_the_clock#4 0/1"
+  },
+  {
+   "kind": "beat",
+   "beat": "area_escapement_hall",
+   "note": "from mainspring_loft",
+   "shot": "025-area_escapement_hall.png",
+   "tick": 16313,
+   "sim": 271.9,
+   "mode": "playing",
+   "area": "escapement_hall",
+   "pos": [
+    158.6,
+    17
+   ],
+   "hp": "54/54",
+   "fps": 35.9,
+   "renderer": "2d",
+   "guide": {
+    "text": "Reach Clock Face. Take the exit at the right end of Escapement Hall.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "escapement_hall",
+     "x": 160.5,
+     "y": 15,
+     "label": "the way to the Clock Face"
+    }
+   },
+   "stage": "climb_the_clock#4 0/1"
+  },
+  {
+   "kind": "beat",
+   "beat": "guide",
+   "note": "Reach Clock Face. Take the exit at the right end of Escapement Hall.",
+   "shot": "026-guide.png",
+   "tick": 16411,
+   "sim": 273.5,
+   "mode": "playing",
+   "area": "mainspring_loft",
+   "pos": [
+    12.9,
+    114
+   ],
+   "hp": "54/54",
+   "fps": 32.7,
+   "renderer": "2d",
+   "guide": {
+    "text": "Reach Clock Face. Take the exit at the top left of the Mainspring Loft.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "mainspring_loft",
+     "x": 0.5,
+     "y": 12,
+     "label": "the way to the Clock Face"
+    }
+   },
+   "stage": "climb_the_clock#4 0/1"
+  },
+  {
+   "kind": "beat",
+   "beat": "area_mainspring_loft",
+   "note": "from escapement_hall",
+   "shot": "027-area_mainspring_loft.png",
+   "tick": 16591,
+   "sim": 276.5,
+   "mode": "playing",
+   "area": "mainspring_loft",
+   "pos": [
+    26.7,
+    114
+   ],
+   "hp": "54/54",
+   "fps": 11.4,
+   "renderer": "2d",
+   "guide": {
+    "text": "Reach Clock Face. Take the exit at the top left of the Mainspring Loft.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "mainspring_loft",
+     "x": 0.5,
+     "y": 12,
+     "label": "the way to the Clock Face"
+    }
+   },
+   "stage": "climb_the_clock#4 0/1"
+  },
+  {
+   "kind": "beat",
+   "beat": "guide",
+   "note": "Reach Clock Face. Take the exit at the top left of the Mainspring Loft.",
+   "shot": "028-guide.png",
+   "tick": 16722,
+   "sim": 278.7,
+   "mode": "playing",
+   "area": "mainspring_loft",
+   "pos": [
+    7.1,
+    114
+   ],
+   "hp": "54/54",
+   "fps": 21.6,
+   "renderer": "2d",
+   "guide": {
+    "text": "Reach Clock Face. Take the exit at the top left of the Mainspring Loft.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "mainspring_loft",
+     "x": 0.5,
+     "y": 12,
+     "label": "the way to the Clock Face"
+    }
+   },
+   "stage": "climb_the_clock#4 0/1"
+  },
+  {
+   "kind": "beat",
+   "beat": "guide",
+   "note": "Reach Clock Face. Take the exit at the right end of Escapement Hall.",
+   "shot": "029-guide.png",
+   "tick": 16862,
+   "sim": 281,
+   "mode": "playing",
+   "area": "escapement_hall",
+   "pos": [
+    158,
+    17
+   ],
+   "hp": "54/54",
+   "fps": 17.4,
+   "renderer": "2d",
+   "guide": {
+    "text": "Reach Clock Face. Take the exit at the right end of Escapement Hall.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "escapement_hall",
+     "x": 160.5,
+     "y": 15,
+     "label": "the way to the Clock Face"
+    }
+   },
+   "stage": "climb_the_clock#4 0/1"
+  },
+  {
+   "kind": "beat",
+   "beat": "guide",
+   "note": "Reach Clock Face. Take the exit at the right end of Escapement Hall.",
+   "shot": "030-guide.png",
+   "tick": 17498,
+   "sim": 291.6,
+   "mode": "playing",
+   "area": "escapement_hall",
+   "pos": [
+    157.6,
+    17
+   ],
+   "hp": "54/54",
+   "fps": 36.9,
+   "renderer": "2d",
+   "guide": {
+    "text": "Reach Clock Face. Take the exit at the right end of Escapement Hall.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "escapement_hall",
+     "x": 160.5,
+     "y": 15,
+     "label": "the way to the Clock Face"
+    }
+   },
+   "stage": "climb_the_clock#4 0/1"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Reach Clock Face. Take the exit at the top left of the Mainspring Loft.",
+   "shot": "031-periodic.png",
+   "tick": 17690,
+   "sim": 294.8,
+   "mode": "playing",
+   "area": "mainspring_loft",
+   "pos": [
+    18.4,
+    114
+   ],
+   "hp": "54/54",
+   "fps": 21.8,
+   "renderer": "2d",
+   "guide": {
+    "text": "Reach Clock Face. Take the exit at the top left of the Mainspring Loft.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "mainspring_loft",
+     "x": 0.5,
+     "y": 12,
+     "label": "the way to the Clock Face"
+    }
+   },
+   "stage": "climb_the_clock#4 0/1"
+  },
+  {
+   "kind": "beat",
+   "beat": "guide",
+   "note": "Reach Clock Face. Take the exit at the top left of the Mainspring Loft.",
+   "shot": "032-guide.png",
+   "tick": 17816,
+   "sim": 296.9,
+   "mode": "transition",
+   "area": "mainspring_loft",
+   "pos": [
+    1,
+    114
+   ],
+   "hp": "54/54",
+   "fps": 13.8,
+   "renderer": "2d",
+   "guide": {
+    "text": "Reach Clock Face. Take the exit at the top left of the Mainspring Loft.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "mainspring_loft",
+     "x": 0.5,
+     "y": 12,
+     "label": "the way to the Clock Face"
+    }
+   },
+   "stage": "climb_the_clock#4 0/1"
+  },
+  {
+   "kind": "beat",
+   "beat": "guide",
+   "note": "Reach Clock Face. Take the exit at the top left of the Mainspring Loft.",
+   "shot": "033-guide.png",
+   "tick": 18407,
+   "sim": 306.8,
+   "mode": "playing",
+   "area": "mainspring_loft",
+   "pos": [
+    4.6,
+    114
+   ],
+   "hp": "54/54",
+   "fps": 36.7,
+   "renderer": "2d",
+   "guide": {
+    "text": "Reach Clock Face. Take the exit at the top left of the Mainspring Loft.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "mainspring_loft",
+     "x": 0.5,
+     "y": 12,
+     "label": "the way to the Clock Face"
+    }
+   },
+   "stage": "climb_the_clock#4 0/1"
+  },
+  {
+   "kind": "beat",
+   "beat": "guide",
+   "note": "Reach Clock Face. Take the exit at the right end of Escapement Hall.",
+   "shot": "034-guide.png",
+   "tick": 18907,
+   "sim": 315.1,
+   "mode": "playing",
+   "area": "escapement_hall",
+   "pos": [
+    157.6,
+    17
+   ],
+   "hp": "54/54",
+   "fps": 38.7,
+   "renderer": "2d",
+   "guide": {
+    "text": "Reach Clock Face. Take the exit at the right end of Escapement Hall.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "escapement_hall",
+     "x": 160.5,
+     "y": 15,
+     "label": "the way to the Clock Face"
+    }
+   },
+   "stage": "climb_the_clock#4 0/1"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Reach Clock Face. Take the exit at the top left of the Mainspring Loft.",
+   "shot": "035-periodic.png",
+   "tick": 19490,
+   "sim": 324.8,
+   "mode": "playing",
+   "area": "mainspring_loft",
+   "pos": [
+    1.9,
+    112
+   ],
+   "hp": "54/54",
+   "fps": 36.7,
+   "renderer": "2d",
+   "guide": {
+    "text": "Reach Clock Face. Take the exit at the top left of the Mainspring Loft.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "mainspring_loft",
+     "x": 0.5,
+     "y": 12,
+     "label": "the way to the Clock Face"
+    }
+   },
+   "stage": "climb_the_clock#4 0/1"
+  },
+  {
+   "kind": "beat",
+   "beat": "guide",
+   "note": "Reach Clock Face. Take the exit at the right end of Escapement Hall.",
+   "shot": "036-guide.png",
+   "tick": 19574,
+   "sim": 326.2,
+   "mode": "playing",
+   "area": "escapement_hall",
+   "pos": [
+    150.7,
+    17
+   ],
+   "hp": "54/54",
+   "fps": 19.2,
+   "renderer": "2d",
+   "guide": {
+    "text": "Reach Clock Face. Take the exit at the right end of Escapement Hall.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "escapement_hall",
+     "x": 160.5,
+     "y": 15,
+     "label": "the way to the Clock Face"
+    }
+   },
+   "stage": "climb_the_clock#4 0/1"
+  },
+  {
+   "kind": "beat",
+   "beat": "guide",
+   "note": "Reach Clock Face. Take the exit at the top left of the Mainspring Loft.",
+   "shot": "037-guide.png",
+   "tick": 20263,
+   "sim": 337.7,
+   "mode": "playing",
+   "area": "mainspring_loft",
+   "pos": [
+    5.6,
+    114
+   ],
+   "hp": "54/54",
+   "fps": 43,
+   "renderer": "2d",
+   "guide": {
+    "text": "Reach Clock Face. Take the exit at the top left of the Mainspring Loft.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "mainspring_loft",
+     "x": 0.5,
+     "y": 12,
+     "label": "the way to the Clock Face"
+    }
+   },
+   "stage": "climb_the_clock#4 0/1"
+  },
+  {
+   "kind": "beat",
+   "beat": "guide",
+   "note": "Reach Clock Face. Take the exit at the right end of Escapement Hall.",
+   "shot": "038-guide.png",
+   "tick": 20681,
+   "sim": 344.7,
+   "mode": "playing",
+   "area": "escapement_hall",
+   "pos": [
+    157.7,
+    17
+   ],
+   "hp": "54/54",
+   "fps": 36.7,
+   "renderer": "2d",
+   "guide": {
+    "text": "Reach Clock Face. Take the exit at the right end of Escapement Hall.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "escapement_hall",
+     "x": 160.5,
+     "y": 15,
+     "label": "the way to the Clock Face"
+    }
+   },
+   "stage": "climb_the_clock#4 0/1"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Reach Clock Face. Take the exit at the top left of the Mainspring Loft.",
+   "shot": "039-periodic.png",
+   "tick": 21319,
+   "sim": 355.3,
+   "mode": "playing",
+   "area": "mainspring_loft",
+   "pos": [
+    19.7,
+    114
+   ],
+   "hp": "54/54",
+   "fps": 36.4,
+   "renderer": "2d",
+   "guide": {
+    "text": "Reach Clock Face. Take the exit at the top left of the Mainspring Loft.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "mainspring_loft",
+     "x": 0.5,
+     "y": 12,
+     "label": "the way to the Clock Face"
+    }
+   },
+   "stage": "climb_the_clock#4 0/1"
+  },
+  {
+   "kind": "beat",
+   "beat": "guide",
+   "note": "Reach Clock Face. Take the exit at the right end of Escapement Hall.",
+   "shot": "040-guide.png",
+   "tick": 21747,
+   "sim": 362.4,
+   "mode": "playing",
+   "area": "escapement_hall",
+   "pos": [
+    158.6,
+    17
+   ],
+   "hp": "54/54",
+   "fps": 36.7,
+   "renderer": "2d",
+   "guide": {
+    "text": "Reach Clock Face. Take the exit at the right end of Escapement Hall.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "escapement_hall",
+     "x": 160.5,
+     "y": 15,
+     "label": "the way to the Clock Face"
+    }
+   },
+   "stage": "climb_the_clock#4 0/1"
+  },
+  {
+   "kind": "beat",
+   "beat": "guide",
+   "note": "Reach Clock Face. Take the exit at the right end of Escapement Hall.",
+   "shot": "041-guide.png",
+   "tick": 22510,
+   "sim": 375.2,
+   "mode": "playing",
+   "area": "escapement_hall",
+   "pos": [
+    157.7,
+    17
+   ],
+   "hp": "54/54",
+   "fps": 35.5,
+   "renderer": "2d",
+   "guide": {
+    "text": "Reach Clock Face. Take the exit at the right end of Escapement Hall.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "escapement_hall",
+     "x": 160.5,
+     "y": 15,
+     "label": "the way to the Clock Face"
+    }
+   },
+   "stage": "climb_the_clock#4 0/1"
+  },
+  {
+   "kind": "beat",
+   "beat": "guide",
+   "note": "Reach Clock Face. Take the exit at the right end of Escapement Hall.",
+   "shot": "042-guide.png",
+   "tick": 22859,
+   "sim": 381,
+   "mode": "playing",
+   "area": "escapement_hall",
+   "pos": [
+    158,
+    17
+   ],
+   "hp": "54/54",
+   "fps": 31.7,
+   "renderer": "2d",
+   "guide": {
+    "text": "Reach Clock Face. Take the exit at the right end of Escapement Hall.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "escapement_hall",
+     "x": 160.5,
+     "y": 15,
+     "label": "the way to the Clock Face"
+    }
+   },
+   "stage": "climb_the_clock#4 0/1"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Reach Clock Face. Take the exit at the top left of the Mainspring Loft.",
+   "shot": "043-periodic.png",
+   "tick": 23156,
+   "sim": 385.9,
+   "mode": "playing",
+   "area": "mainspring_loft",
+   "pos": [
+    16.9,
+    114
+   ],
+   "hp": "54/54",
+   "fps": 30.5,
+   "renderer": "2d",
+   "guide": {
+    "text": "Reach Clock Face. Take the exit at the top left of the Mainspring Loft.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "mainspring_loft",
+     "x": 0.5,
+     "y": 12,
+     "label": "the way to the Clock Face"
+    }
+   },
+   "stage": "climb_the_clock#4 0/1"
+  },
+  {
+   "kind": "beat",
+   "beat": "guide",
+   "note": "Reach Clock Face. Take the exit at the right end of Escapement Hall.",
+   "shot": "044-guide.png",
+   "tick": 23555,
+   "sim": 392.6,
+   "mode": "playing",
+   "area": "escapement_hall",
+   "pos": [
+    158.5,
+    17
+   ],
+   "hp": "54/54",
+   "fps": 36.7,
+   "renderer": "2d",
+   "guide": {
+    "text": "Reach Clock Face. Take the exit at the right end of Escapement Hall.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "escapement_hall",
+     "x": 160.5,
+     "y": 15,
+     "label": "the way to the Clock Face"
+    }
+   },
+   "stage": "climb_the_clock#4 0/1"
+  },
+  {
+   "kind": "beat",
+   "beat": "guide",
+   "note": "Reach Clock Face. Take the exit at the right end of Escapement Hall.",
+   "shot": "045-guide.png",
+   "tick": 24071,
+   "sim": 401.2,
+   "mode": "playing",
+   "area": "escapement_hall",
+   "pos": [
+    159.4,
+    17
+   ],
+   "hp": "54/54",
+   "fps": 37,
+   "renderer": "2d",
+   "guide": {
+    "text": "Reach Clock Face. Take the exit at the right end of Escapement Hall.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "escapement_hall",
+     "x": 160.5,
+     "y": 15,
+     "label": "the way to the Clock Face"
+    }
+   },
+   "stage": "climb_the_clock#4 0/1"
+  },
+  {
+   "kind": "beat",
+   "beat": "guide",
+   "note": "Reach Clock Face. Take the exit at the right end of Escapement Hall.",
+   "shot": "046-guide.png",
+   "tick": 24317,
+   "sim": 405.3,
+   "mode": "playing",
+   "area": "escapement_hall",
+   "pos": [
+    159.5,
+    17
+   ],
+   "hp": "54/54",
+   "fps": 33.5,
+   "renderer": "2d",
+   "guide": {
+    "text": "Reach Clock Face. Take the exit at the right end of Escapement Hall.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "escapement_hall",
+     "x": 160.5,
+     "y": 15,
+     "label": "the way to the Clock Face"
+    }
+   },
+   "stage": "climb_the_clock#4 0/1"
+  },
+  {
+   "kind": "beat",
+   "beat": "guide",
+   "note": "Reach Clock Face. Take the exit at the right end of Escapement Hall.",
+   "shot": "047-guide.png",
+   "tick": 24578,
+   "sim": 409.6,
+   "mode": "playing",
+   "area": "escapement_hall",
+   "pos": [
+    158.8,
+    17
+   ],
+   "hp": "54/54",
+   "fps": 31.2,
+   "renderer": "2d",
+   "guide": {
+    "text": "Reach Clock Face. Take the exit at the right end of Escapement Hall.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "escapement_hall",
+     "x": 160.5,
+     "y": 15,
+     "label": "the way to the Clock Face"
+    }
+   },
+   "stage": "climb_the_clock#4 0/1"
+  },
+  {
+   "kind": "beat",
+   "beat": "state_boss-brass_owl",
+   "note": "loaded \"brass_owl appears\" (play, tick 19169, clock_face)",
+   "shot": "048-state_boss-brass_owl.png",
+   "tick": 19193,
+   "sim": 319.9,
+   "mode": "playing",
+   "area": "clock_face",
+   "pos": [
+    55.9,
+    22
+   ],
+   "hp": "54/54",
+   "fps": 34.4,
+   "renderer": "2d",
+   "guide": {
+    "text": "Defeat the Brass Owl in the Clock Face.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "clock_face",
+     "x": 83.5,
+     "y": 19.66,
+     "label": "the Brass Owl",
+     "entity": 228
+    }
+   },
+   "stage": "climb_the_clock#5 0/1"
+  },
+  {
+   "kind": "beat",
+   "beat": "boss_phase",
+   "note": "brass_owl phase 2: The floor will spike. Move when you see the warning lines.",
+   "shot": "049-boss_phase.png",
+   "tick": 19997,
+   "sim": 333.3,
+   "mode": "playing",
+   "area": "clock_face",
+   "pos": [
+    81.4,
+    22
+   ],
+   "hp": "19/54",
+   "fps": 36.7,
+   "renderer": "2d",
+   "guide": {
+    "text": "Defeat the Brass Owl in the Clock Face.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "clock_face",
+     "x": 79.8,
+     "y": 19.66,
+     "label": "the Brass Owl",
+     "entity": 228
+    }
+   },
+   "stage": "climb_the_clock#5 0/1"
+  },
+  {
+   "kind": "beat",
+   "beat": "death",
+   "note": "The Brass Owl knocked you off the Clock Face. Stomp Tick Beetles to bounce higher, and watch the owl's slam before you dash in.",
+   "shot": "050-death.png",
+   "tick": 20411,
+   "sim": 340.2,
+   "mode": "dead",
+   "area": "clock_face",
+   "pos": [
+    78.4,
+    22
+   ],
+   "hp": "0/54",
+   "fps": 33.7,
+   "renderer": "2d",
+   "guide": {
+    "text": "Defeat the Brass Owl in the Clock Face.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "clock_face",
+     "x": 79.8,
+     "y": 19.66,
+     "label": "the Brass Owl",
+     "entity": 228
+    }
+   },
+   "stage": "climb_the_clock#5 0/1"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Defeat the Brass Owl in the Clock Face.",
+   "shot": "051-periodic.png",
+   "tick": 21131,
+   "sim": 352.2,
+   "mode": "playing",
+   "area": "clock_face",
+   "pos": [
+    54.9,
+    22
+   ],
+   "hp": "54/54",
+   "fps": 39.3,
+   "renderer": "2d",
+   "guide": {
+    "text": "Defeat the Brass Owl in the Clock Face.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "clock_face",
+     "x": 83.5,
+     "y": 19.66,
+     "label": "the Brass Owl",
+     "entity": 228
+    }
+   },
+   "stage": "climb_the_clock#5 0/1"
+  },
+  {
+   "kind": "beat",
+   "beat": "boss_brass_owl",
+   "note": "I am the Brass Owl. Watch my wings. When I crouch, I charge in a line. Jump or dash past me!",
+   "shot": "052-boss_brass_owl.png",
+   "tick": 21249,
+   "sim": 354.1,
+   "mode": "playing",
+   "area": "clock_face",
+   "pos": [
+    67.7,
+    22
+   ],
+   "hp": "54/54",
+   "fps": 25.4,
+   "renderer": "2d",
+   "guide": {
+    "text": "Defeat the Brass Owl in the Clock Face.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "clock_face",
+     "x": 82.27500000000012,
+     "y": 19.66,
+     "label": "the Brass Owl",
+     "entity": 228
+    }
+   },
+   "stage": "climb_the_clock#5 0/1"
+  },
+  {
+   "kind": "beat",
+   "beat": "boss_touch_brass_owl",
+   "note": "could not reach its body within 6 s (stopped 12.15 tiles away): health 54 -> 54, 0 hit(s) for 0 while touching, 6.27 s after the intro",
+   "shot": "053-boss_touch_brass_owl.png",
+   "tick": 21492,
+   "sim": 358.2,
+   "mode": "playing",
+   "area": "clock_face",
+   "pos": [
+    67.7,
+    22
+   ],
+   "hp": "54/54",
+   "fps": 42.3,
+   "renderer": "2d",
+   "guide": {
+    "text": "Defeat the Brass Owl in the Clock Face.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "clock_face",
+     "x": 79.8,
+     "y": 19.66,
+     "label": "the Brass Owl",
+     "entity": 228
+    }
+   },
+   "stage": "climb_the_clock#5 0/1"
+  },
+  {
+   "kind": "beat",
+   "beat": "boss_phase",
+   "note": "brass_owl phase 2: The floor will spike. Move when you see the warning lines.",
+   "shot": "054-boss_phase.png",
+   "tick": 22311,
+   "sim": 371.9,
+   "mode": "playing",
+   "area": "clock_face",
+   "pos": [
+    86.4,
+    22
+   ],
+   "hp": "23/54",
+   "fps": 37.2,
+   "renderer": "2d",
+   "guide": {
+    "text": "Defeat the Brass Owl in the Clock Face.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "clock_face",
+     "x": 90.2,
+     "y": 19.66,
+     "label": "the Brass Owl",
+     "entity": 228
+    }
+   },
+   "stage": "climb_the_clock#5 0/1"
+  },
+  {
+   "kind": "beat",
+   "beat": "death",
+   "note": "The Brass Owl knocked you off the Clock Face. Stomp Tick Beetles to bounce higher, and watch the owl's slam before you dash in.",
+   "shot": "055-death.png",
+   "tick": 22890,
+   "sim": 381.5,
+   "mode": "dead",
+   "area": "clock_face",
+   "pos": [
+    84.6,
+    22
+   ],
+   "hp": "0/54",
+   "fps": 36.4,
+   "renderer": "2d",
+   "guide": {
+    "text": "Defeat the Brass Owl in the Clock Face.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "clock_face",
+     "x": 82.95500000000071,
+     "y": 19.66,
+     "label": "the Brass Owl",
+     "entity": 228
+    }
+   },
+   "stage": "climb_the_clock#5 0/1"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Defeat the Brass Owl in the Clock Face.",
+   "shot": "056-periodic.png",
+   "tick": 23093,
+   "sim": 384.9,
+   "mode": "playing",
+   "area": "clock_face",
+   "pos": [
+    35,
+    22
+   ],
+   "hp": "54/54",
+   "fps": 18.3,
+   "renderer": "2d",
+   "guide": {
+    "text": "Defeat the Brass Owl in the Clock Face.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "clock_face",
+     "x": 83.5,
+     "y": 19.66,
+     "label": "the Brass Owl",
+     "entity": 228
+    }
+   },
+   "stage": "climb_the_clock#5 0/1"
+  },
+  {
+   "kind": "beat",
+   "beat": "boss_phase",
+   "note": "brass_owl phase 2: The floor will spike. Move when you see the warning lines.",
+   "shot": "057-boss_phase.png",
+   "tick": 24478,
+   "sim": 408,
+   "mode": "playing",
+   "area": "clock_face",
+   "pos": [
+    80.4,
+    22
+   ],
+   "hp": "19/54",
+   "fps": 36.5,
+   "renderer": "2d",
+   "guide": {
+    "text": "Defeat the Brass Owl in the Clock Face.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "clock_face",
+     "x": 79.8,
+     "y": 19.66,
+     "label": "the Brass Owl",
+     "entity": 228
+    }
+   },
+   "stage": "climb_the_clock#5 0/1"
+  },
+  {
+   "kind": "beat",
+   "beat": "death",
+   "note": "The Brass Owl knocked you off the Clock Face. Stomp Tick Beetles to bounce higher, and watch the owl's slam before you dash in.",
+   "shot": "058-death.png",
+   "tick": 24790,
+   "sim": 413.2,
+   "mode": "dead",
+   "area": "clock_face",
+   "pos": [
+    80.3,
+    22
+   ],
+   "hp": "0/54",
+   "fps": 27.8,
+   "renderer": "2d",
+   "guide": {
+    "text": "Defeat the Brass Owl in the Clock Face.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "clock_face",
+     "x": 79.8,
+     "y": 19.66,
+     "label": "the Brass Owl",
+     "entity": 228
+    }
+   },
+   "stage": "climb_the_clock#5 0/1"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Defeat the Brass Owl in the Clock Face.",
+   "shot": "059-periodic.png",
+   "tick": 24996,
+   "sim": 416.6,
+   "mode": "playing",
+   "area": "clock_face",
+   "pos": [
+    35,
+    22
+   ],
+   "hp": "54/54",
+   "fps": 25.1,
+   "renderer": "2d",
+   "guide": {
+    "text": "Defeat the Brass Owl in the Clock Face.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "clock_face",
+     "x": 83.5,
+     "y": 19.66,
+     "label": "the Brass Owl",
+     "entity": 228
+    }
+   },
+   "stage": "climb_the_clock#5 0/1"
+  },
+  {
+   "kind": "beat",
+   "beat": "boss_phase",
+   "note": "brass_owl phase 2: The floor will spike. Move when you see the warning lines.",
+   "shot": "060-boss_phase.png",
+   "tick": 26124,
+   "sim": 435.4,
+   "mode": "playing",
+   "area": "clock_face",
+   "pos": [
+    85.6,
+    22
+   ],
+   "hp": "30/54",
+   "fps": 36.7,
+   "renderer": "2d",
+   "guide": {
+    "text": "Defeat the Brass Owl in the Clock Face.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "clock_face",
+     "x": 90.2,
+     "y": 19.66,
+     "label": "the Brass Owl",
+     "entity": 228
+    }
+   },
+   "stage": "climb_the_clock#5 0/1"
+  },
+  {
+   "kind": "beat",
+   "beat": "boss_phase",
+   "note": "brass_owl phase 3: Tick, tock! Slip through the gap in my wall of shots.",
+   "shot": "061-boss_phase.png",
+   "tick": 26717,
+   "sim": 445.3,
+   "mode": "playing",
+   "area": "clock_face",
+   "pos": [
+    82.8,
+    22
+   ],
+   "hp": "4/54",
+   "fps": 38,
+   "renderer": "2d",
+   "guide": {
+    "text": "Defeat the Brass Owl in the Clock Face.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "clock_face",
+     "x": 82.95500000000071,
+     "y": 19.66,
+     "label": "the Brass Owl",
+     "entity": 228
+    }
+   },
+   "stage": "climb_the_clock#5 0/1"
+  },
+  {
+   "kind": "beat",
+   "beat": "periodic",
+   "note": "Defeat the Brass Owl in the Clock Face.",
+   "shot": "062-periodic.png",
+   "tick": 26829,
+   "sim": 447.1,
+   "mode": "playing",
+   "area": "clock_face",
+   "pos": [
+    37.6,
+    22
+   ],
+   "hp": "54/54",
+   "fps": 19.7,
+   "renderer": "2d",
+   "guide": {
+    "text": "Defeat the Brass Owl in the Clock Face.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "clock_face",
+     "x": 83.5,
+     "y": 19.66,
+     "label": "the Brass Owl",
+     "entity": 228
+    }
+   },
+   "stage": "climb_the_clock#5 0/1"
+  },
+  {
+   "kind": "beat",
+   "beat": "boss_phase",
+   "note": "brass_owl phase 2: The floor will spike. Move when you see the warning lines.",
+   "shot": "063-boss_phase.png",
+   "tick": 28055,
+   "sim": 467.6,
+   "mode": "playing",
+   "area": "clock_face",
+   "pos": [
+    87.9,
+    19.7
+   ],
+   "hp": "23/54",
+   "fps": 40,
+   "renderer": "2d",
+   "guide": {
+    "text": "Defeat the Brass Owl in the Clock Face.",
+    "how": "",
+    "why": "",
+    "target": {
+     "area": "clock_face",
+     "x": 89.50000000000007,
+     "y": 19.66,
+     "label": "the Brass Owl",
+     "entity": 228
+    }
+   },
+   "stage": "climb_the_clock#5 0/1"
+  }
+ ],
+ "findings": [],
+ "errors": [],
+ "failedRequests": [],
+ "stuck": [
+  {
+   "area": "escapement_hall",
+   "pos": [
+    74.7,
+    23
+   ],
+   "guide": "Reach Clock Face. Take the exit at the right end of Escapement Hall.",
+   "how": "",
+   "why": "",
+   "target": {
+    "area": "escapement_hall",
+    "x": 160.5,
+    "y": 15,
+    "label": "the way to the Clock Face"
+   },
+   "dist": 86.2,
+   "quests": [
+    "climb_the_clock#4 Reach Clock Face. Take the exit at the right end of Escapement Hall. (0/1)"
+   ],
+   "noRoute": false,
+   "tried": [
+    "follow the guide marker"
+   ],
+   "episode": 1,
+   "sim": 321.7,
+   "vehicle": "",
+   "recent": [
+    {
+     "tick": 19036,
+     "pos": [
+      74.65,
+      23
+     ],
+     "keys": "",
+     "foe": "",
+     "to": [
+      160.5,
+      15
+     ],
+     "next": null
+    },
+    {
+     "tick": 19072,
+     "pos": [
+      74.65,
+      23
+     ],
+     "keys": "",
+     "foe": "",
+     "to": [
+      160.5,
+      15
+     ],
+     "next": null
+    },
+    {
+     "tick": 19105,
+     "pos": [
+      74.65,
+      23
+     ],
+     "keys": "",
+     "foe": "",
+     "to": [
+      160.5,
+      15
+     ],
+     "next": null
+    },
+    {
+     "tick": 19138,
+     "pos": [
+      74.65,
+      23
+     ],
+     "keys": "",
+     "foe": "",
+     "to": [
+      160.5,
+      15
+     ],
+     "next": null
+    },
+    {
+     "tick": 19173,
+     "pos": [
+      74.65,
+      23
+     ],
+     "keys": "",
+     "foe": "",
+     "to": [
+      160.5,
+      15
+     ],
+     "next": null
+    },
+    {
+     "tick": 19207,
+     "pos": [
+      74.65,
+      23
+     ],
+     "keys": "",
+     "foe": "",
+     "to": [
+      160.5,
+      15
+     ],
+     "next": null
+    },
+    {
+     "tick": 19242,
+     "pos": [
+      74.65,
+      23
+     ],
+     "keys": "",
+     "foe": "",
+     "to": [
+      160.5,
+      15
+     ],
+     "next": null
+    },
+    {
+     "tick": 19276,
+     "pos": [
+      74.65,
+      23
+     ],
+     "keys": "",
+     "foe": "",
+     "to": [
+      160.5,
+      15
+     ],
+     "next": null
+    }
+   ],
+   "shot": "020-stuck_1.png",
+   "tick": 19304
+  },
+  {
+   "area": "escapement_hall",
+   "pos": [
+    74.7,
+    23
+   ],
+   "guide": "Reach Clock Face. Take the exit at the right end of Escapement Hall.",
+   "how": "",
+   "why": "",
+   "target": {
+    "area": "escapement_hall",
+    "x": 160.5,
+    "y": 15,
+    "label": "the way to the Clock Face"
+   },
+   "dist": 86.2,
+   "quests": [
+    "climb_the_clock#4 Reach Clock Face. Take the exit at the right end of Escapement Hall. (0/1)"
+   ],
+   "noRoute": false,
+   "tried": [
+    "follow the guide marker",
+    "jump",
+    "back off",
+    "re-path"
+   ],
+   "episode": 2,
+   "sim": 346.8,
+   "vehicle": "",
+   "recent": [
+    {
+     "tick": 20541,
+     "pos": [
+      74.65,
+      23
+     ],
+     "keys": "",
+     "foe": "",
+     "to": [
+      160.5,
+      15
+     ],
+     "next": null
+    },
+    {
+     "tick": 20576,
+     "pos": [
+      74.65,
+      23
+     ],
+     "keys": "",
+     "foe": "",
+     "to": [
+      160.5,
+      15
+     ],
+     "next": null
+    },
+    {
+     "tick": 20608,
+     "pos": [
+      74.65,
+      23
+     ],
+     "keys": "",
+     "foe": "",
+     "to": [
+      160.5,
+      15
+     ],
+     "next": null
+    },
+    {
+     "tick": 20642,
+     "pos": [
+      74.65,
+      23
+     ],
+     "keys": "",
+     "foe": "",
+     "to": [
+      160.5,
+      15
+     ],
+     "next": null
+    },
+    {
+     "tick": 20677,
+     "pos": [
+      74.65,
+      23
+     ],
+     "keys": "",
+     "foe": "",
+     "to": [
+      160.5,
+      15
+     ],
+     "next": null
+    },
+    {
+     "tick": 20712,
+     "pos": [
+      74.65,
+      23
+     ],
+     "keys": "",
+     "foe": "",
+     "to": [
+      160.5,
+      15
+     ],
+     "next": null
+    },
+    {
+     "tick": 20744,
+     "pos": [
+      74.65,
+      23
+     ],
+     "keys": "",
+     "foe": "",
+     "to": [
+      160.5,
+      15
+     ],
+     "next": null
+    },
+    {
+     "tick": 20777,
+     "pos": [
+      74.65,
+      23
+     ],
+     "keys": "",
+     "foe": "",
+     "to": [
+      160.5,
+      15
+     ],
+     "next": null
+    }
+   ],
+   "shot": "022-stuck_2.png",
+   "tick": 20809
+  }
+ ],
+ "injected": [
+  {
+   "tick": 725,
+   "sim": 12.1,
+   "what": "start from area-escapement_hall.json: loaded \"entered escapement_hall\" (play, tick 12482, escapement_hall)",
+   "state": true
+  },
+  {
+   "tick": 20809,
+   "sim": 346.8,
+   "what": "moved to the marker (the way to the Clock Face) at 160.5,15.0",
+   "stuckAt": "Reach Clock Face. Take the exit at the right end of Escapement Hall."
+  },
+  {
+   "tick": 21623,
+   "sim": 360.4,
+   "what": "start from area-mainspring_loft.json: loaded \"entered mainspring_loft\" (play, tick 15678, mainspring_loft)",
+   "state": true
+  },
+  {
+   "tick": 24894,
+   "sim": 414.9,
+   "what": "start from boss-brass_owl.json: loaded \"brass_owl appears\" (play, tick 19169, clock_face)",
+   "state": true
+  }
+ ],
+ "deaths": [
+  {
+   "tick": 14409,
+   "sim": 240.2,
+   "area": "escapement_hall",
+   "pos": [
+    84.7,
+    25
+   ],
+   "text": "A Gear Mite knocked you down in Escapement Hall. Keep out of its reach and strike between its attacks. Fight one enemy at a time where you can.",
+   "nearest": "gear_mite at 1.35 tiles",
+   "boss": "",
+   "guide": "Reach Clock Face. Take the exit at the right end of Escapement Hall."
+  },
+  {
+   "tick": 15237,
+   "sim": 253.9,
+   "area": "escapement_hall",
+   "pos": [
+    76.2,
+    19
+   ],
+   "text": "A Bolt Turret knocked you down in Escapement Hall. Keep out of its reach and strike between its attacks. Fight one enemy at a time where you can.",
+   "nearest": "bolt_turret at 0.25 tiles",
+   "boss": "",
+   "guide": "Reach Clock Face. Take the exit at the right end of Escapement Hall."
+  },
+  {
+   "tick": 16267,
+   "sim": 271.1,
+   "area": "escapement_hall",
+   "pos": [
+    121.3,
+    24
+   ],
+   "text": "A Gear Mite knocked you down in Escapement Hall. Keep out of its reach and strike between its attacks. Fight one enemy at a time where you can.",
+   "nearest": "gear_mite at 0.5 tiles",
+   "boss": "",
+   "guide": "Reach Clock Face. Take the exit at the right end of Escapement Hall."
+  },
+  {
+   "tick": 17126,
+   "sim": 285.4,
+   "area": "escapement_hall",
+   "pos": [
+    119.3,
+    24
+   ],
+   "text": "A Gear Mite knocked you down in Escapement Hall. Keep out of its reach and strike between its attacks. Fight one enemy at a time where you can.",
+   "nearest": "gear_mite at 0.79 tiles",
+   "boss": "",
+   "guide": "Reach Clock Face. Take the exit at the right end of Escapement Hall."
+  },
+  {
+   "tick": 17793,
+   "sim": 296.6,
+   "area": "escapement_hall",
+   "pos": [
+    84.1,
+    25
+   ],
+   "text": "A Gear Mite knocked you down in Escapement Hall. Keep out of its reach and strike between its attacks. Fight one enemy at a time where you can.",
+   "nearest": "gear_mite at 0.11 tiles",
+   "boss": "",
+   "guide": "Reach Clock Face. Take the exit at the right end of Escapement Hall."
+  },
+  {
+   "tick": 20408,
+   "sim": 340.1,
+   "area": "clock_face",
+   "pos": [
+    78.4,
+    22
+   ],
+   "text": "The Brass Owl knocked you off the Clock Face. Stomp Tick Beetles to bounce higher, and watch the owl's slam before you dash in.",
+   "nearest": "brass_owl at 1.42 tiles",
+   "boss": "Brass Owl",
+   "guide": "Defeat the Brass Owl in the Clock Face."
+  },
+  {
+   "tick": 22886,
+   "sim": 381.4,
+   "area": "clock_face",
+   "pos": [
+    84.6,
+    22
+   ],
+   "text": "The Brass Owl knocked you off the Clock Face. Stomp Tick Beetles to bounce higher, and watch the owl's slam before you dash in.",
+   "nearest": "brass_owl at 1.61 tiles",
+   "boss": "Brass Owl",
+   "guide": "Defeat the Brass Owl in the Clock Face."
+  },
+  {
+   "tick": 24786,
+   "sim": 413.1,
+   "area": "clock_face",
+   "pos": [
+    80.3,
+    22
+   ],
+   "text": "The Brass Owl knocked you off the Clock Face. Stomp Tick Beetles to bounce higher, and watch the owl's slam before you dash in.",
+   "nearest": "brass_owl at 0.49 tiles",
+   "boss": "Brass Owl",
+   "guide": "Defeat the Brass Owl in the Clock Face."
+  },
+  {
+   "tick": 26713,
+   "sim": 445.2,
+   "area": "clock_face",
+   "pos": [
+    82.8,
+    22
+   ],
+   "text": "",
+   "nearest": "brass_owl at 0.12 tiles",
+   "boss": "Brass Owl",
+   "guide": "Defeat the Brass Owl in the Clock Face."
+  }
+ ],
+ "dom": [],
+ "shots": 63,
+ "title": "Tick Tock Climb · gen_engine",
+ "view": "side",
+ "open": false,
+ "family": "",
+ "ending": null,
+ "firstTick": 0,
+ "simStart": 0,
+ "budgetHit": false,
+ "renderers": [
+  {
+   "kind": "2d",
+   "tick": 12
+  }
+ ],
+ "counts": {
+  "spawn": 42,
+  "dialogue": 1,
+  "ambience": 74,
+  "quest": 2,
+  "banner": 6,
+  "hint": 3,
+  "shake": 276,
+  "toast": 27,
+  "tell": 132,
+  "object": 19,
+  "move_fx": 522,
+  "attack": 196,
+  "player_hurt": 83,
+  "hitstop": 200,
+  "flash": 90,
+  "shoot": 277,
+  "hit": 117,
+  "checkpoint": 1,
+  "pickup": 4,
+  "death": 10,
+  "respawn": 9,
+  "area": 28,
+  "boss": 10
+ },
+ "speed": [],
+ "bindings": {
+  "source": "player",
+  "kind": "side",
+  "game": {
+   "move_up": [
+    "ArrowUp"
+   ],
+   "move_down": [
+    "ArrowDown"
+   ],
+   "move_left": [
+    "ArrowLeft"
+   ],
+   "move_right": [
+    "ArrowRight"
+   ],
+   "jump": [
+    "KeyZ"
+   ],
+   "attack": [
+    "KeyA",
+    "Mouse0"
+   ],
+   "secondary": [
+    "KeyS",
+    "Mouse2"
+   ],
+   "special": [
+    "KeyD",
+    "KeyQ"
+   ],
+   "dash": [
+    "KeyX",
+    "ShiftRight"
+   ]
+  },
+  "changed": {
+   "KeyW": "ArrowUp",
+   "KeyS": "ArrowDown",
+   "KeyA": "ArrowLeft",
+   "KeyD": "ArrowRight",
+   "Space": "KeyZ",
+   "KeyJ": "KeyA",
+   "KeyK": "KeyS",
+   "KeyL": "KeyD",
+   "KeyQ": "KeyD",
+   "ShiftLeft": "KeyX",
+   "ShiftRight": "KeyX",
+   "@exit": "KeyE",
+   "@handbrake": "KeyX",
+   "@horn": "KeyZ"
+  }
+ },
+ "gameTitle": "Tick Tock Climb",
+ "segments": [
+  {
+   "mission": "",
+   "file": "area-escapement_hall.json",
+   "what": "loaded \"entered escapement_hall\" (play, tick 12482, escapement_hall)",
+   "startTick": 12501,
+   "injectedBefore": 1,
+   "endTick": 21621,
+   "result": "time",
+   "sim": 152,
+   "passed": false,
+   "jumps": 1
+  },
+  {
+   "mission": "",
+   "file": "area-mainspring_loft.json",
+   "what": "loaded \"entered mainspring_loft\" (play, tick 15678, mainspring_loft)",
+   "startTick": 15701,
+   "injectedBefore": 3,
+   "endTick": 24892,
+   "result": "time",
+   "sim": 153.2,
+   "passed": false,
+   "jumps": 0
+  },
+  {
+   "mission": "",
+   "file": "boss-brass_owl.json",
+   "what": "loaded \"brass_owl appears\" (play, tick 19169, clock_face)",
+   "startTick": 19191,
+   "injectedBefore": 4,
+   "endTick": 28320,
+   "result": "time",
+   "sim": 152.2,
+   "passed": false,
+   "jumps": 0
+  }
+ ],
+ "trips": [
+  {
+   "from": {
+    "x": 3.5,
+    "y": 28
+   },
+   "to": {
+    "x": 160.5,
+    "y": 15
+   },
+   "label": "the way to the Clock Face",
+   "routeTiles": 158,
+   "how": "on foot",
+   "sim": 54.3,
+   "rodeSec": 0,
+   "footSec": 143.1,
+   "crashes": 0,
+   "skids": 0,
+   "condition": "",
+   "reached": false,
+   "tick": 15847
+  },
+  {
+   "from": {
+    "x": 4.5,
+    "y": 114
+   },
+   "to": {
+    "x": 0.5,
+    "y": 12
+   },
+   "label": "the way to the Clock Face",
+   "routeTiles": 102,
+   "how": "on foot",
+   "sim": 7.7,
+   "rodeSec": 0,
+   "footSec": 7,
+   "crashes": 0,
+   "skids": 0,
+   "condition": "",
+   "reached": false,
+   "tick": 16308
+  },
+  {
+   "from": {
+    "x": 157.9,
+    "y": 17
+   },
+   "to": {
+    "x": 160.5,
+    "y": 15
+   },
+   "label": "the way to the Clock Face",
+   "routeTiles": 3,
+   "how": "on foot",
+   "sim": 4.7,
+   "rodeSec": 0,
+   "footSec": 0,
+   "crashes": 0,
+   "skids": 0,
+   "condition": "",
+   "reached": false,
+   "tick": 16587
+  },
+  {
+   "from": {
+    "x": 27.3,
+    "y": 114
+   },
+   "to": {
+    "x": 0.5,
+    "y": 12
+   },
+   "label": "the way to the Clock Face",
+   "routeTiles": 105,
+   "how": "on foot",
+   "sim": 4.5,
+   "rodeSec": 0,
+   "footSec": 0,
+   "crashes": 0,
+   "skids": 0,
+   "condition": "",
+   "reached": false,
+   "tick": 16858
+  },
+  {
+   "from": {
+    "x": 157.4,
+    "y": 17
+   },
+   "to": {
+    "x": 160.5,
+    "y": 15
+   },
+   "label": "the way to the Clock Face",
+   "routeTiles": 4,
+   "how": "on foot",
+   "sim": 2.4,
+   "rodeSec": 0,
+   "footSec": 0,
+   "crashes": 0,
+   "skids": 0,
+   "condition": "",
+   "reached": false,
+   "tick": 17004
+  },
+  {
+   "from": {
+    "x": 8.2,
+    "y": 112.6
+   },
+   "to": {
+    "x": 0.5,
+    "y": 12
+   },
+   "label": "the way to the Clock Face",
+   "routeTiles": 101,
+   "how": "on foot",
+   "sim": 8.2,
+   "rodeSec": 0,
+   "footSec": 7.5,
+   "crashes": 0,
+   "skids": 0,
+   "condition": "",
+   "reached": false,
+   "tick": 17495
+  },
+  {
+   "from": {
+    "x": 146.2,
+    "y": 17
+   },
+   "to": {
+    "x": 160.5,
+    "y": 15
+   },
+   "label": "the way to the Clock Face",
+   "routeTiles": 14,
+   "how": "on foot",
+   "sim": 7.1,
+   "rodeSec": 0,
+   "footSec": 6.5,
+   "crashes": 0,
+   "skids": 0,
+   "condition": "",
+   "reached": false,
+   "tick": 18404
+  },
+  {
+   "from": {
+    "x": 31,
+    "y": 114
+   },
+   "to": {
+    "x": 0.5,
+    "y": 12
+   },
+   "label": "the way to the Clock Face",
+   "routeTiles": 106,
+   "how": "on foot",
+   "sim": 5.3,
+   "rodeSec": 0,
+   "footSec": 4.7,
+   "crashes": 0,
+   "skids": 0,
+   "condition": "",
+   "reached": false,
+   "tick": 18903
+  },
+  {
+   "from": {
+    "x": 19.7,
+    "y": 114
+   },
+   "to": {
+    "x": 0.5,
+    "y": 12
+   },
+   "label": "the way to the Clock Face",
+   "routeTiles": 104,
+   "how": "on foot",
+   "sim": 7.7,
+   "rodeSec": 0,
+   "footSec": 5.5,
+   "crashes": 0,
+   "skids": 0,
+   "condition": "",
+   "reached": false,
+   "tick": 19570
+  },
+  {
+   "from": {
+    "x": 151.3,
+    "y": 17
+   },
+   "to": {
+    "x": 160.5,
+    "y": 15
+   },
+   "label": "the way to the Clock Face",
+   "routeTiles": 9,
+   "how": "on foot",
+   "sim": 11.5,
+   "rodeSec": 0,
+   "footSec": 10.7,
+   "crashes": 0,
+   "skids": 0,
+   "condition": "",
+   "reached": false,
+   "tick": 20260
+  },
+  {
+   "from": {
+    "x": 5.2,
+    "y": 114
+   },
+   "to": {
+    "x": 0.5,
+    "y": 12
+   },
+   "label": "the way to the Clock Face",
+   "routeTiles": 102,
+   "how": "on foot",
+   "sim": 7,
+   "rodeSec": 0,
+   "footSec": 6.3,
+   "crashes": 0,
+   "skids": 0,
+   "condition": "",
+   "reached": false,
+   "tick": 20678
+  },
+  {
+   "from": {
+    "x": 157.5,
+    "y": 17
+   },
+   "to": {
+    "x": 160.5,
+    "y": 15
+   },
+   "label": "the way to the Clock Face",
+   "routeTiles": 4,
+   "how": "on foot",
+   "sim": 3.4,
+   "rodeSec": 0,
+   "footSec": 0,
+   "crashes": 0,
+   "skids": 0,
+   "condition": "",
+   "reached": false,
+   "tick": 20883
+  },
+  {
+   "from": {
+    "x": 19.4,
+    "y": 114
+   },
+   "to": {
+    "x": 0.5,
+    "y": 12
+   },
+   "label": "the way to the Clock Face",
+   "routeTiles": 104,
+   "how": "on foot",
+   "sim": 14.3,
+   "rodeSec": 0,
+   "footSec": 13.7,
+   "crashes": 0,
+   "skids": 0,
+   "condition": "",
+   "reached": false,
+   "tick": 21744
+  },
+  {
+   "from": {
+    "x": 158.2,
+    "y": 17
+   },
+   "to": {
+    "x": 160.5,
+    "y": 15
+   },
+   "label": "the way to the Clock Face",
+   "routeTiles": 3,
+   "how": "on foot",
+   "sim": 3.6,
+   "rodeSec": 0,
+   "footSec": 0,
+   "crashes": 0,
+   "skids": 0,
+   "condition": "",
+   "reached": false,
+   "tick": 21959
+  },
+  {
+   "from": {
+    "x": 21.5,
+    "y": 114
+   },
+   "to": {
+    "x": 0.5,
+    "y": 12
+   },
+   "label": "the way to the Clock Face",
+   "routeTiles": 104,
+   "how": "on foot",
+   "sim": 9.1,
+   "rodeSec": 0,
+   "footSec": 8.5,
+   "crashes": 0,
+   "skids": 0,
+   "condition": "",
+   "reached": false,
+   "tick": 22506
+  },
+  {
+   "from": {
+    "x": 18.1,
+    "y": 114
+   },
+   "to": {
+    "x": 0.5,
+    "y": 12
+   },
+   "label": "the way to the Clock Face",
+   "routeTiles": 104,
+   "how": "on foot",
+   "sim": 2.4,
+   "rodeSec": 0,
+   "footSec": 1.9,
+   "crashes": 0,
+   "skids": 0,
+   "condition": "",
+   "reached": false,
+   "tick": 22855
+  },
+  {
+   "from": {
+    "x": 157.6,
+    "y": 17
+   },
+   "to": {
+    "x": 160.5,
+    "y": 15
+   },
+   "label": "the way to the Clock Face",
+   "routeTiles": 4,
+   "how": "on foot",
+   "sim": 3.7,
+   "rodeSec": 0,
+   "footSec": 0,
+   "crashes": 0,
+   "skids": 0,
+   "condition": "",
+   "reached": false,
+   "tick": 23077
+  },
+  {
+   "from": {
+    "x": 20.3,
+    "y": 114
+   },
+   "to": {
+    "x": 0.5,
+    "y": 12
+   },
+   "label": "the way to the Clock Face",
+   "routeTiles": 104,
+   "how": "on foot",
+   "sim": 7.9,
+   "rodeSec": 0,
+   "footSec": 7.3,
+   "crashes": 0,
+   "skids": 0,
+   "condition": "",
+   "reached": false,
+   "tick": 23552
+  },
+  {
+   "from": {
+    "x": 158,
+    "y": 17
+   },
+   "to": {
+    "x": 160.5,
+    "y": 15
+   },
+   "label": "the way to the Clock Face",
+   "routeTiles": 3,
+   "how": "on foot",
+   "sim": 3.4,
+   "rodeSec": 0,
+   "footSec": 0,
+   "crashes": 0,
+   "skids": 0,
+   "condition": "",
+   "reached": false,
+   "tick": 23758
+  },
+  {
+   "from": {
+    "x": 19.1,
+    "y": 114
+   },
+   "to": {
+    "x": 0.5,
+    "y": 12
+   },
+   "label": "the way to the Clock Face",
+   "routeTiles": 104,
+   "how": "on foot",
+   "sim": 5.1,
+   "rodeSec": 0,
+   "footSec": 4.4,
+   "crashes": 0,
+   "skids": 0,
+   "condition": "",
+   "reached": false,
+   "tick": 24066
+  },
+  {
+   "from": {
+    "x": 158.6,
+    "y": 17
+   },
+   "to": {
+    "x": 160.5,
+    "y": 15
+   },
+   "label": "the way to the Clock Face",
+   "routeTiles": 3,
+   "how": "on foot",
+   "sim": 2.5,
+   "rodeSec": 0,
+   "footSec": 0,
+   "crashes": 0,
+   "skids": 0,
+   "condition": "",
+   "reached": false,
+   "tick": 24213
+  },
+  {
+   "from": {
+    "x": 9.6,
+    "y": 112.6
+   },
+   "to": {
+    "x": 0.5,
+    "y": 12
+   },
+   "label": "the way to the Clock Face",
+   "routeTiles": 101,
+   "how": "on foot",
+   "sim": 1.7,
+   "rodeSec": 0,
+   "footSec": 0,
+   "crashes": 0,
+   "skids": 0,
+   "condition": "",
+   "reached": false,
+   "tick": 24313
+  },
+  {
+   "from": {
+    "x": 158.9,
+    "y": 17
+   },
+   "to": {
+    "x": 160.5,
+    "y": 15
+   },
+   "label": "the way to the Clock Face",
+   "routeTiles": 3,
+   "how": "on foot",
+   "sim": 2.6,
+   "rodeSec": 0,
+   "footSec": 0,
+   "crashes": 0,
+   "skids": 0,
+   "condition": "",
+   "reached": false,
+   "tick": 24467
+  },
+  {
+   "from": {
+    "x": 8.5,
+    "y": 114
+   },
+   "to": {
+    "x": 0.5,
+    "y": 12
+   },
+   "label": "the way to the Clock Face",
+   "routeTiles": 102,
+   "how": "on foot",
+   "sim": 1.8,
+   "rodeSec": 0,
+   "footSec": 1.1,
+   "crashes": 0,
+   "skids": 0,
+   "condition": "",
+   "reached": false,
+   "tick": 24575
+  },
+  {
+   "from": {
+    "x": 158.3,
+    "y": 17
+   },
+   "to": {
+    "x": 160.5,
+    "y": 15
+   },
+   "label": "the way to the Clock Face",
+   "routeTiles": 3,
+   "how": "on foot",
+   "sim": 2.2,
+   "rodeSec": 0,
+   "footSec": 0,
+   "crashes": 0,
+   "skids": 0,
+   "condition": "",
+   "reached": false,
+   "tick": 24706
+  },
+  {
+   "from": {
+    "x": 67.7,
+    "y": 22
+   },
+   "to": {
+    "x": 82.3,
+    "y": 19.7
+   },
+   "label": "the Brass Owl",
+   "routeTiles": 15,
+   "how": "on foot",
+   "sim": 21.6,
+   "rodeSec": 0,
+   "footSec": 0.8,
+   "crashes": 0,
+   "skids": 0,
+   "condition": "",
+   "reached": false,
+   "tick": 20612
+  },
+  {
+   "from": {
+    "x": 35,
+    "y": 22
+   },
+   "to": {
+    "x": 83.5,
+    "y": 19.7
+   },
+   "label": "the Brass Owl",
+   "routeTiles": 49,
+   "how": "on foot",
+   "sim": 16.4,
+   "rodeSec": 0,
+   "footSec": 8.1,
+   "crashes": 0,
+   "skids": 0,
+   "condition": "",
+   "reached": false,
+   "tick": 21593
+  },
+  {
+   "from": {
+    "x": 67.7,
+    "y": 22
+   },
+   "to": {
+    "x": 79.8,
+    "y": 19.7
+   },
+   "label": "the Brass Owl",
+   "routeTiles": 12,
+   "how": "on foot",
+   "sim": 18.2,
+   "rodeSec": 0,
+   "footSec": 0.7,
+   "crashes": 0,
+   "skids": 0,
+   "condition": "",
+   "reached": false,
+   "tick": 22685
+  },
+  {
+   "from": {
+    "x": 89.1,
+    "y": 22
+   },
+   "to": {
+    "x": 85.4,
+    "y": 19.7
+   },
+   "label": "the Brass Owl",
+   "routeTiles": 4,
+   "how": "on foot",
+   "sim": 8.8,
+   "rodeSec": 0,
+   "footSec": 0,
+   "crashes": 0,
+   "skids": 0,
+   "condition": "",
+   "reached": false,
+   "tick": 23210
+  },
+  {
+   "from": {
+    "x": 35,
+    "y": 22
+   },
+   "to": {
+    "x": 83.5,
+    "y": 19.7
+   },
+   "label": "the Brass Owl",
+   "routeTiles": 49,
+   "how": "on foot",
+   "sim": 5.5,
+   "rodeSec": 0,
+   "footSec": 5,
+   "crashes": 0,
+   "skids": 0,
+   "condition": "",
+   "reached": false,
+   "tick": 23538
+  },
+  {
+   "from": {
+    "x": 54.4,
+    "y": 22
+   },
+   "to": {
+    "x": 82.5,
+    "y": 19.7
+   },
+   "label": "the Brass Owl",
+   "routeTiles": 28,
+   "how": "on foot",
+   "sim": 1.9,
+   "rodeSec": 0,
+   "footSec": 1.3,
+   "crashes": 0,
+   "skids": 0,
+   "condition": "",
+   "reached": false,
+   "tick": 23651
+  },
+  {
+   "from": {
+    "x": 67.7,
+    "y": 22
+   },
+   "to": {
+    "x": 80.9,
+    "y": 19.7
+   },
+   "label": "the Brass Owl",
+   "routeTiles": 13,
+   "how": "on foot",
+   "sim": 24.6,
+   "rodeSec": 0,
+   "footSec": 0.8,
+   "crashes": 0,
+   "skids": 0,
+   "condition": "",
+   "reached": false,
+   "tick": 25125
+  },
+  {
+   "from": {
+    "x": 35,
+    "y": 22
+   },
+   "to": {
+    "x": 83.5,
+    "y": 19.7
+   },
+   "label": "the Brass Owl",
+   "routeTiles": 49,
+   "how": "on foot",
+   "sim": 7,
+   "rodeSec": 0,
+   "footSec": 6.4,
+   "crashes": 0,
+   "skids": 0,
+   "condition": "",
+   "reached": false,
+   "tick": 25547
+  },
+  {
+   "from": {
+    "x": 71.8,
+    "y": 19
+   },
+   "to": {
+    "x": 82.3,
+    "y": 19.7
+   },
+   "label": "the Brass Owl",
+   "routeTiles": 10,
+   "how": "on foot",
+   "sim": 23.1,
+   "rodeSec": 0,
+   "footSec": 0,
+   "crashes": 0,
+   "skids": 0,
+   "condition": "",
+   "reached": false,
+   "tick": 26935
+  },
+  {
+   "from": {
+    "x": 37.6,
+    "y": 22
+   },
+   "to": {
+    "x": 83.5,
+    "y": 19.7
+   },
+   "label": "the Brass Owl",
+   "routeTiles": 46,
+   "how": "on foot",
+   "sim": 5,
+   "rodeSec": 0,
+   "footSec": 4.4,
+   "crashes": 0,
+   "skids": 0,
+   "condition": "",
+   "reached": false,
+   "tick": 27235
+  },
+  {
+   "from": {
+    "x": 54.4,
+    "y": 22
+   },
+   "to": {
+    "x": 82.6,
+    "y": 19.7
+   },
+   "label": "the Brass Owl",
+   "routeTiles": 28,
+   "how": "on foot",
+   "sim": 2.5,
+   "rodeSec": 0,
+   "footSec": 1.7,
+   "crashes": 0,
+   "skids": 0,
+   "condition": "",
+   "reached": false,
+   "tick": 27382
+  },
+  {
+   "from": {
+    "x": 72.1,
+    "y": 19
+   },
+   "to": {
+    "x": 80.2,
+    "y": 19.7
+   },
+   "label": "the Brass Owl",
+   "routeTiles": 8,
+   "how": "on foot",
+   "sim": 9.8,
+   "rodeSec": 0,
+   "footSec": 0,
+   "crashes": 0,
+   "skids": 0,
+   "condition": "",
+   "reached": true,
+   "tick": 27969
+  }
+ ],
+ "bossTouches": [
+  {
+   "boss": "brass_owl",
+   "result": "could not reach its body within 6 s (stopped 12.15 tiles away)",
+   "hpBefore": 54,
+   "hpAfter": 54,
+   "damage": 0,
+   "hits": 0,
+   "sinceIntro": 6.27,
+   "touchedAt": null,
+   "bossPhase": "2 of 3",
+   "bossHp": "630/630",
+   "bossTells": 0,
+   "tick": 21490,
+   "sim": 358.2
+  }
+ ],
+ "wallMs": 491439,
+ "sizes": {
+  "play": {
+   "size": "640x360",
+   "wallMin": 6.52,
+   "simSec": 385.8,
+   "fps": 35.34,
+   "simPerWallMin": 59.16
+  },
+  "shot": {
+   "size": "1280x720",
+   "wallMin": 1.67,
+   "simSec": 84.8,
+   "fps": 11.76,
+   "simPerWallMin": 50.84
+  },
+  "resizes": 126,
+  "unsettled": 32
+ },
+ "simSec": 457.4,
+ "wallSec": 491.439
+}
