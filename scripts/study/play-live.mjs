@@ -381,7 +381,6 @@ try {
     const what = await loadState(page, file, h);
     run.injected.push({ tick: s.tick, sim: simSec(s), what: `start from ${file.replace(/^.*\//, "")}: ${what}`, state: true });
     log({ kind: "injected", what: `start from state ${file}: ${what}`, tick: s.tick });
-    await page.keyboard.press("Escape").catch(() => {});
     await waitTicks(10);
     const seg = { file: file.replace(/^.*\//, ""), what, startTick: (await S())?.tick };
     run.segments.push(seg);

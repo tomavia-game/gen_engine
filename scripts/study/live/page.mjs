@@ -205,6 +205,15 @@ export function domCheck(ids) {
       const a = boxes[i], b = boxes[j];
       if (a.e.contains(b.e) || b.e.contains(a.e)) continue;
       if (a.marker && b.marker) continue;
+      // Layers of one widget (a bar's fill over its trail, a label on the minimap's rim): their nearest
+      // common ancestor is hardly bigger than the two together.
+      let lca = a.e.parentElement;
+      while (lca && !lca.contains(b.e)) lca = lca.parentElement;
+      if (lca && lca !== document.body) {
+        const lr = lca.getBoundingClientRect();
+        const ux = Math.max(a.r.right, b.r.right) - Math.min(a.r.left, b.r.left), uy = Math.max(a.r.bottom, b.r.bottom) - Math.min(a.r.top, b.r.top);
+        if (lr.width * lr.height <= ux * uy * 1.6) continue;
+      }
       let hit = null;
       for (const pa of a.parts) {
         for (const pb of b.parts) {
@@ -234,7 +243,7 @@ export function domCheck(ids) {
       const cs = getComputedStyle(e);
       const scrolls = /(auto|scroll)/.test(cs.overflowX + cs.overflowY);
       if (!scrolls && (e.scrollWidth > e.clientWidth + 2 || e.scrollHeight > e.clientHeight + Math.max(4, e.clientHeight * 0.2)) && e.clientWidth > 0 && cs.display !== "inline") {
-        const ell = cs.textOverflow === "ellipsis";
+        const ell = cs.textOverflow === "ellipsis" || (cs.webkitLineClamp && cs.webkitLineClamp !== "none");
         out.push({ kind: ell ? "truncated" : "overflow", key: `${ell ? "trunc" : "ovf"}|${desc(e).slice(0, 70)}`, what: `${desc(e)} ${ell ? "is cut short with an ellipsis" : "runs out of its box"} (${e.scrollWidth}x${e.scrollHeight} in ${e.clientWidth}x${e.clientHeight})`, rect: rect(r) });
       }
     }
