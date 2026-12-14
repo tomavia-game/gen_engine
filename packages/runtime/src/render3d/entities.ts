@@ -13,6 +13,7 @@ import type { Palette } from "@gen/design";
 import { elementColor, hex, lighten, mix } from "../assets/color";
 import { interactBubble } from "../ui/labels";
 import { creatureArt, itemArt, objectArt } from "../assets/placeholders";
+import { animalArt } from "./open/flesh/wild";
 import type { AssetLibrary, Visual } from "../assets/library";
 import type { BiomeLook } from "../assets/biomes";
 import { cardGeometry, makeBillboardMaterial, type CardUniforms, type SharedUniforms } from "./billboard";
@@ -23,6 +24,7 @@ import type { Lighting } from "./lighting";
 import type { Telegraphs3 } from "./telegraphs";
 import { fadeAlpha } from "./billboard";
 import { viewFacing } from "./facing";
+import { isStunned, itemIconRef, objectStandIn } from "../assets/stateLook";
 import { isJump, prevPose, ticksSince } from "./open/smooth";
 
 /**
@@ -157,6 +159,8 @@ class Ent {
   visualKey = "";
   recheck = 0;
   px = 0; py = 0; pz = 0; cx = 0; cy = 0; cz = 0; tick = -1;
+  /** Seconds to the next stun star. */
+  starT = 0;
   sq = 0; sqV = 0; walk = 0; spawnT = 0; dieT = -1; recoil = 0; lagHp = 1; barAlpha = 0; trailT = 0;
   seen = true;
   phase: number;
@@ -341,8 +345,19 @@ export class Entities3 {
         return { key: `npc:${e.ref}`, v: lib.visual(`npc:${e.ref}`, `ph:npc:${e.ref}`, () => creatureArt("npc", e.ref, { accent, tint })) };
       case "ped":
         return { key: `ped:${e.ref}`, v: lib.visual(`ped:${e.ref}`, `ph:ped:${e.ref}`, () => creatureArt("npc", e.ref, { accent, tint })) };
-      case "pickup":
-        return { key: `item:${e.ref}`, v: lib.visual(`item:${e.ref}`, `ph:item:${e.ref}`, () => itemArt(e.ref, accent)) };
+      case "creature": {
+        // An animal: its `creature:<id>` art (walk frames when the asset has them, facing right), else
+        // the code-drawn animal the open world's wild layer uses (render3d/open/flesh/wild.ts).
+        const def = spec.creatures?.find((c) => c.id === e.ref);
+        const key = `creature:${e.ref}`;
+        return { key, v: lib.visual(key, `ph:creature:${e.ref}`, () => (def ? animalArt(def, e.w, e.h) : creatureArt("enemy", e.ref, { accent, tint }))) };
+      }
+      case "pickup": {
+        // A block item shows its block's art and a gun its weapon, as the bag and hotbar do.
+        const slots = itemIconRef(spec, e.ref).slots;
+        const key = slots.find((k) => lib.has(k)) ?? slots[slots.length - 1]!;
+        return { key, v: lib.visual(key, `ph:item:${e.ref}`, () => itemArt(e.ref, accent)) };
+      }
       case "object": {
         const type = this.objectType(e);
         const key = lib.has(`object:${e.ref}`) ? `object:${e.ref}` : `objtype:${type}:${biome}`;
@@ -414,7 +429,7 @@ export class Entities3 {
     }
     const v = g.visual;
     const horizon = this.view.mode !== "overhead";
-    const creatureKind = e.kind === "player" || e.kind === "enemy" || e.kind === "boss" || e.kind === "npc" || e.kind === "ped";
+    const creatureKind = e.kind === "player" || e.kind === "enemy" || e.kind === "boss" || e.kind === "npc" || e.kind === "ped" || e.kind === "creature";
     const vf = horizon && creatureKind ? viewFacing(e.dir, this.view.yaw, e.facing) : null;
     const picked = this.frameFor(g, e);
     let f = picked.f;
@@ -458,11 +473,13 @@ export class Entities3 {
     g.sq = Math.max(-0.45, Math.min(0.45, g.sq));
     let stretch = g.sq, lean = 0, bob = 0, offX = 0;
     const face = e.facing < 0 ? -1 : 1;
-    const creature = e.kind === "player" || e.kind === "enemy" || e.kind === "boss" || e.kind === "npc" || e.kind === "ped";
+    const creature = e.kind === "player" || e.kind === "enemy" || e.kind === "boss" || e.kind === "npc" || e.kind === "ped" || e.kind === "creature";
+    // Sneaking: the body crouches lower and steps with a slower, smaller bob (and is dimmed below).
+    const sneak = e.kind === "player" && (e.flags & Flag.Sneaking) !== 0;
     if (creature) {
       if (e.anim === "move" || e.anim === "climb") {
-        g.walk += dt * Math.max(2, speed * 1.4);
-        bob = Math.abs(Math.sin(g.walk * Math.PI)) * (procedural ? 0.1 : 0.035);
+        g.walk += dt * Math.max(2, speed * 1.4) * (sneak ? 0.6 : 1);
+        bob = Math.abs(Math.sin(g.walk * Math.PI)) * (procedural ? 0.1 : 0.035) * (sneak ? 0.5 : 1);
         lean = (procedural ? 0.09 : 0.04) * Math.min(1, speed / 7) * (e.vx >= 0 ? 1 : -1);
         if (procedural) stretch += Math.sin(g.walk * Math.PI * 2) * 0.03;
       } else if (e.anim === "idle" || e.anim === "spawn") stretch += Math.sin(this.time * 2.6 + g.phase) * 0.028;
@@ -484,8 +501,14 @@ export class Entities3 {
         offX = Math.sin(this.time * 60) * 0.035;
         stretch += 0.05 + Math.sin(this.time * 18) * 0.03;
       } else if (e.anim === "hurt") lean = -0.15 * face;
-      else if (e.anim === "stun") lean = Math.sin(this.time * 9) * 0.14;
     }
+    // Stunned (a foe's stun anim, or the player's Stunned flag): the body wobbles under circling stars.
+    if (sneak) stretch -= 0.2;
+    const stunned = creature && isStunned(e);
+    if (stunned) lean = Math.sin(this.time * 9) * 0.14;
+    // An object state the art has no frame for gets a drawn stand-in (a chest lit inside, a door ajar).
+    const so = objType ? objectStandIn(objType, e.anim, (n) => !!g.frames[n]?.length) : null;
+    if (so) offX += so.shiftX * ww;
     if (g.recoil > 0) {
       offX -= g.recoil * face;
       g.recoil = Math.max(0, g.recoil - dt * 0.8);
@@ -502,7 +525,7 @@ export class Entities3 {
       const t = g.spawnT;
       pop = t < 0.7 ? easeOut(t / 0.7) * 1.15 : 1.15 - ((t - 0.7) / 0.3) * 0.15;
     }
-    const sw = ww * (1 - stretch * 0.6) * pop, sh = hh * (1 + stretch) * pop;
+    const sw = ww * (1 - stretch * 0.6) * pop * (so?.narrow ?? 1), sh = hh * (1 + stretch) * pop * (so?.squashY ?? 1);
     g.mesh.scale.set(Math.max(0.01, sw), Math.max(0.01, sh), 1);
     g.mesh.position.set(x + offX, z + bob + gz, y);
     g.u.aCardU.value.set(f.ax, f.ay, flip ? -1 : 1, 0);
@@ -520,7 +543,9 @@ export class Entities3 {
     if (e.flags & Flag.Chilled) tint = mix(tint, 0x9fdcff, 0.45);
     if (e.flags & Flag.Poisoned) tint = mix(tint, 0xaaff6a, 0.35);
     if (e.flags & Flag.Enraged) tint = mix(tint, 0xff5a4a, 0.2 + 0.15 * Math.sin(this.time * 10));
+    if (sneak) tint = mix(tint, 0x2a2c3a, 0.35);
     if (e.anim === "tell") tint = mix(tint, hex(env.palette.accent), 0.25 + 0.2 * Math.sin(this.time * 24));
+    if (so && so.dim < 1) tint = mix(tint, 0x000000, 1 - so.dim);
     const lm = g.mat as THREE.MeshLambertMaterial;
     lm.color.set(tint);
     let fl = e.hurtT >= 0 && e.hurtT < 9 ? 1 - e.hurtT / 9 : 0;
@@ -529,13 +554,13 @@ export class Entities3 {
       fl = Math.max(fl, 0.18 + 0.18 * Math.sin(this.time * 24));
       if (e.hurtT < 0 || e.hurtT >= 9) g.u.uFlashColor.value.set(lighten(hex(env.palette.accent), 0.4));
     }
+    if (so) fl = Math.max(fl, so.lit);
     g.u.uFlash.value = fl * 0.85;
     let a = 1;
     if (e.kind === "player" && e.flags & Flag.Invulnerable && e.hurtT >= 0 && e.hurtT < 60) a = Math.floor(this.time * 20) % 2 ? 0.35 : 1;
     if (e.anim === "hidden" || (e.flags & Flag.Hidden && e.kind !== "player")) a = 0;
     else if (e.flags & Flag.Hidden) a = 0.45;
     if (e.anim === "dead") a *= Math.max(0, 1 - e.animT / 30);
-    if (objType === "door" && e.anim === "open" && !v.frames.open) a = 0.15;
     // First person: the player's own body is the camera (its shadow stays on the ground).
     const self = e.kind === "player" && this.view.mode === "first";
     if (self) a = 0;
@@ -549,15 +574,16 @@ export class Entities3 {
     g.u.uEmissive.value = e.kind === "player" ? 0.06 + dark * 0.16 : creature ? dark * 0.12 : e.kind === "pickup" ? 0.25 : 0;
 
     // Aura: elites, shielded, pickups and the player in dark scenes.
-    const wantAura = e.flags & Flag.Elite || (e.kind === "player" && dark > 0.3) || e.kind === "pickup" || e.flags & Flag.Shielded;
+    const standGlow = !!so && so.glow > 0;
+    const wantAura = standGlow || e.flags & Flag.Elite || (e.kind === "player" && dark > 0.3) || e.kind === "pickup" || e.flags & Flag.Shielded;
     if (wantAura && a > 0) {
       const { mesh, u } = this.aura(g);
       mesh.visible = true;
-      const c = e.flags & Flag.Shielded ? 0x9fdcff : e.kind === "player" ? hex(env.palette.key) : hex(env.palette.accent);
-      const r = e.kind === "pickup" ? 1.1 : hh * 1.2;
+      const c = standGlow ? (so!.glowWarm ? 0xffd070 : hex(env.palette.key)) : e.flags & Flag.Shielded ? 0x9fdcff : e.kind === "player" ? hex(env.palette.key) : hex(env.palette.accent);
+      const r = e.kind === "pickup" ? 1.1 : standGlow ? Math.max(0.8, hh) * 0.9 : hh * 1.2;
       mesh.scale.set(r, r, 1);
-      mesh.position.set(x, z + bob + gz + hh * 0.5, y + 0.05);
-      const ia = e.kind === "player" ? 0.18 : e.kind === "pickup" ? 0.4 + 0.15 * Math.sin(this.time * 3 + g.phase) : 0.4;
+      mesh.position.set(x, z + bob + gz + hh * (standGlow ? so!.glowAt : 0.5), y + 0.05);
+      const ia = standGlow ? so!.glow * (0.85 + 0.15 * Math.sin(this.time * 3 + g.phase)) : e.kind === "player" ? 0.18 : e.kind === "pickup" ? 0.4 + 0.15 * Math.sin(this.time * 3 + g.phase) : 0.4;
       (mesh.material as THREE.MeshBasicMaterial).color.set(c).multiplyScalar(ia);
       void u;
     } else if (g.aura) g.aura.visible = false;
@@ -566,6 +592,13 @@ export class Entities3 {
     if (env.quality === "high" && creature && a > 0) {
       if (e.flags & Flag.Burning && Math.random() < 0.4) env.fx.flame(x, y, hh * 0.5, 0.25);
       if (e.flags & Flag.Poisoned && Math.random() < 0.15) env.fx.trail(x, y, hh * 0.6, 0x9dff4a, 0.18, 0.5, false);
+    }
+    if (stunned && a > 0) {
+      g.starT -= dt;
+      if (g.starT <= 0) {
+        g.starT = 0.3;
+        env.fx.stars(x, y, z + gz + hh + 0.1, 0xffe27a, 2, 0.35, 0.4);
+      }
     }
     const lit = objType && e.anim === "on" && /torch|campfire|checkpoint|flame_jet/.test(objType);
     if (lit && Math.random() < 0.6) env.fx.flame(x, y, hh * (objType === "campfire" ? 0.25 : 0.85), 0.3);

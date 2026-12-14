@@ -1,0 +1,119 @@
+{
+ "job": "fb_veh_vintage_motorcycle",
+ "group": "fb_vehicles",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_fb_vintage_motorcycle",
+   "kind": "vehicle",
+   "name": "Vintage Motorcycle",
+   "tags": [
+    "vintage",
+    "motorcycle",
+    "vehicle",
+    "bike",
+    "period",
+    "noir",
+    "black",
+    "1930s",
+    "teardrop",
+    "fuel",
+    "tank",
+    "directional"
+   ],
+   "desc": "Vehicle: 1930s motorcycle with a teardrop black fuel tank, a sprung leather saddle, a big round headlamp and leather saddlebags, no rider. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_vintage_motorcycle.webp",
+   "w": 1568,
+   "h": 327,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 170,
+      "h": 326,
+      "px": 85,
+      "py": 326
+     },
+     {
+      "x": 172,
+      "y": 39,
+      "w": 238,
+      "h": 288,
+      "px": 119,
+      "py": 288
+     },
+     {
+      "x": 412,
+      "y": 119,
+      "w": 369,
+      "h": 208,
+      "px": 185,
+      "py": 208
+     },
+     {
+      "x": 783,
+      "y": 21,
+      "w": 237,
+      "h": 306,
+      "px": 119,
+      "py": 306
+     },
+     {
+      "x": 1022,
+      "y": 0,
+      "w": 160,
+      "h": 327,
+      "px": 80,
+      "py": 327
+     }
+    ],
+    "top": [
+     {
+      "x": 1184,
+      "y": 159,
+      "w": 384,
+      "h": 168,
+      "px": 192,
+      "py": 84
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 170,
+      "h": 326,
+      "px": 85,
+      "py": 326
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "none",
+   "hue": 24,
+   "hueShare": 0.847,
+   "colors": [
+    "#47362a",
+    "#271b15",
+    "#685546",
+    "#985738",
+    "#96765a"
+   ],
+   "roles": [
+    "bike",
+    "vehicle",
+    "period"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_vintage_motorcycle#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-14T08:27:50.542Z"
+}

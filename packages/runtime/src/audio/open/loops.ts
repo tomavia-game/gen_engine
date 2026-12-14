@@ -8,7 +8,7 @@
  * `OpenLoops` class only keeps a few long-lived Web Audio nodes and steers their
  * parameters with short glides, so nothing clicks.
  */
-import { Flag, type SimState } from "@gen/spec";
+import { Flag, damageStage, type EntityView, type SimState } from "@gen/spec";
 import type { NoiseBank } from "../dsp";
 import { PAN_MAX, PAN_SPAN } from "../sfx/mapping";
 
@@ -78,6 +78,19 @@ export function nearestSiren(state: SimState, range = 40): { pan: number; vol: n
   return { pan, vol: Math.max(0, Math.min(1, 1.15 - best.d / range)) };
 }
 
+/** The engine misses from the smoking stage (destruction.ts, hp at or under `VEHICLE.stage.smoking`) until it burns. */
+export function smokingStage(e: Pick<EntityView, "hp" | "maxHp" | "flags">): boolean {
+  return damageStage(e) === "smoking";
+}
+
+/** The vehicle the player drives sputters: its engine is at the smoking stage. */
+export function engineSputters(state: SimState): boolean {
+  const v = state.open?.vehicle;
+  if (!v) return false;
+  const e = state.entities.find((x) => x.id === v.entity);
+  return smokingStage(e ?? { hp: v.hp, maxHp: v.maxHp, flags: 0 });
+}
+
 /** Night ambience level 0..1 from the clock: fades in through dusk, out through dawn, silent indoors. */
 export function nightLevel(state: SimState): number {
   const o = state.open;
@@ -94,7 +107,11 @@ export function nightLevel(state: SimState): number {
 const LEVEL = { engine: 0.32, siren: 0.16, night: 0.05 } as const;
 
 export class OpenLoops {
-  private engine: { osc: OscillatorNode; sub: OscillatorNode; src: AudioBufferSourceNode; lp: BiquadFilterNode; noise: GainNode; wob: OscillatorNode; wobDepth: GainNode; out: GainNode } | null = null;
+  private engine: {
+    osc: OscillatorNode; sub: OscillatorNode; src: AudioBufferSourceNode; lp: BiquadFilterNode; noise: GainNode; wob: OscillatorNode; wobDepth: GainNode; out: GainNode;
+    /** Sputter: two square LFOs at rates that never line up, cutting the engine in and out. */
+    cough: GainNode; coughA: OscillatorNode; coughB: OscillatorNode; depthA: GainNode; depthB: GainNode;
+  } | null = null;
   private siren: { osc: OscillatorNode; lfo: OscillatorNode; out: GainNode; pan: StereoPannerNode } | null = null;
   private night: { src: AudioBufferSourceNode; out: GainNode; nodes: AudioScheduledSourceNode[] } | null = null;
   private engineKind = "";
@@ -121,6 +138,11 @@ export class OpenLoops {
       e.noise.gain.setTargetAtTime(t.noise * 0.6, now, 0.1);
       if (t.wobble) e.wob.frequency.setTargetAtTime(t.wobble, now, 0.1);
       e.out.gain.setTargetAtTime(t.gain * LEVEL.engine, now, 0.08);
+      // Smoking stage: the engine misses. Base 0.55 with dips to about 0.1 and surges to 1.
+      const sp = engineSputters(state);
+      e.cough.gain.setTargetAtTime(sp ? 0.55 : 1, now, 0.1);
+      e.depthA.gain.setTargetAtTime(sp ? 0.25 : 0, now, 0.1);
+      e.depthB.gain.setTargetAtTime(sp ? 0.2 : 0, now, 0.1);
     } else if (this.engine) {
       this.engine.out.gain.setTargetAtTime(0, now, 0.12);
     }
@@ -162,7 +184,7 @@ export class OpenLoops {
     if (!this.engine) return;
     const e = this.engine;
     e.out.gain.setTargetAtTime(0, now, 0.05);
-    for (const n of [e.osc, e.sub, e.src, e.wob]) n.stop(now + 0.3);
+    for (const n of [e.osc, e.sub, e.src, e.wob, e.coughA, e.coughB]) n.stop(now + 0.3);
     this.engine = null;
   }
 
@@ -200,12 +222,26 @@ export class OpenLoops {
     const wobDepth = ctx.createGain();
     wobDepth.gain.value = t.wobble ? 0.45 : 0;
     wob.connect(wobDepth).connect(wobGain.gain);
+    const cough = ctx.createGain();
+    cough.gain.value = 1;
+    const coughA = ctx.createOscillator();
+    coughA.type = "square";
+    coughA.frequency.value = 3.1;
+    const coughB = ctx.createOscillator();
+    coughB.type = "square";
+    coughB.frequency.value = 1.27;
+    const depthA = ctx.createGain();
+    depthA.gain.value = 0;
+    const depthB = ctx.createGain();
+    depthB.gain.value = 0;
+    coughA.connect(depthA).connect(cough.gain);
+    coughB.connect(depthB).connect(cough.gain);
     osc.connect(lp);
     sub.connect(subGain).connect(lp);
     src.connect(nf).connect(noise).connect(lp);
-    lp.connect(wobGain).connect(out).connect(this.dest);
-    for (const n of [osc, sub, src, wob]) n.start(now);
-    return { osc, sub, src, lp, noise, wob, wobDepth, out };
+    lp.connect(wobGain).connect(cough).connect(out).connect(this.dest);
+    for (const n of [osc, sub, src, wob, coughA, coughB]) n.start(now);
+    return { osc, sub, src, lp, noise, wob, wobDepth, out, cough, coughA, coughB, depthA, depthB };
   }
 
   private makeSiren(now: number) {

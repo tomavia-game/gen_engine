@@ -1,0 +1,124 @@
+{
+ "job": "fb_roundb_ferry_mechanic",
+ "group": "fb_roundb_cast",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_ferry_mechanic",
+   "kind": "character",
+   "name": "Ferry Mechanic",
+   "tags": [
+    "ferry",
+    "mechanic",
+    "hero",
+    "modern",
+    "adult",
+    "harbor",
+    "port",
+    "survivor",
+    "outbreak",
+    "humanoid",
+    "melee",
+    "yellow",
+    "grey",
+    "woman",
+    "rain"
+   ],
+   "desc": "Playable hero: an adult woman ferry mechanic in a yellow rain jacket over grey overalls, a tool belt and a heavy pipe wrench held ready.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_fb_ferry_mechanic.webp",
+   "w": 1314,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 140,
+      "h": 320,
+      "px": 52,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 142,
+      "y": 14,
+      "w": 195,
+      "h": 306,
+      "px": 101,
+      "py": 306
+     },
+     {
+      "x": 339,
+      "y": 15,
+      "w": 198,
+      "h": 305,
+      "px": 100,
+      "py": 305
+     }
+    ],
+    "jump": [
+     {
+      "x": 539,
+      "y": 85,
+      "w": 202,
+      "h": 235,
+      "px": 85,
+      "py": 235
+     }
+    ],
+    "attack": [
+     {
+      "x": 743,
+      "y": 55,
+      "w": 331,
+      "h": 265,
+      "px": 133,
+      "py": 265
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1076,
+      "y": 41,
+      "w": 238,
+      "h": 279,
+      "px": 125,
+      "py": 279
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 31,
+   "hueShare": 0.986,
+   "colors": [
+    "#796855",
+    "#e7a627",
+    "#56493a",
+    "#472a14",
+    "#c88718"
+   ],
+   "roles": [
+    "hero",
+    "humanoid",
+    "hero",
+    "modern",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_roundb_ferry_mechanic#0",
+    "batch": "fb_roundb_cast"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T09:54:06.601Z"
+}

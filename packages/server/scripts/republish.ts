@@ -7,7 +7,8 @@
  *   pnpm --filter @gen/server exec tsx scripts/republish.ts all                                 # check every published game; never publishes
  *
  * The check prints one line per game: passes (as it is), passes with new numbers (balance or
- * the human profile's figures changed), fails (with what verification said) or skipped.
+ * the human profile's figures changed), passes after a code repair (the stored game needed the
+ * engine's own deterministic repair first; the lines say what it changed), fails (with what verification said) or skipped.
  *
  * Storage comes from the environment like the server's (src/config.ts): local by default,
  * or STORAGE=aws with AWS_REGION, TABLE_NAME, BUCKET_NAME and CDN_BASE. Against the live
@@ -33,11 +34,12 @@ if (ids === "all" && apply) {
 const config = loadConfig(process.env);
 const rows = await republishGames({ storage: createStorage(config), pipeline: selectPipeline(config.pipeline) }, ids, { apply, env: process.env });
 for (const r of rows) {
-  const verdict = { unchanged: "passes", would_republish: "passes with new numbers", republished: "republished", not_proved: "fails", skipped: "skipped" }[r.outcome];
+  const verdict = { unchanged: "passes", would_republish: "passes with new numbers", would_repair: "passes after a code repair", republished: "republished", not_proved: "fails", skipped: "skipped" }[r.outcome];
   console.log(`::notice title=${verdict}::${r.id} "${r.title}": ${r.note}${r.codes?.length ? ` [${r.codes.join(", ")}]` : ""}${r.seconds !== undefined ? ` (${r.seconds} s)` : ""}`);
+  for (const n of r.repairs ?? []) console.log(`  repair: ${n}`);
   for (const n of r.notes) console.log(`  ${n}`);
 }
 const count = (o: string) => rows.filter((r) => r.outcome === o).length;
-console.log(`::notice title=Republish ${apply ? "run" : "check"}::${rows.length} games: ${count("unchanged")} pass as they are, ${count("would_republish") + count("republished")} pass with new numbers, ${count("not_proved")} fail, ${count("skipped")} skipped`);
+console.log(`::notice title=Republish ${apply ? "run" : "check"}::${rows.length} games: ${count("unchanged")} pass as they are, ${count("would_republish") + count("republished")} pass with new numbers, ${count("would_repair")} pass after a code repair, ${count("not_proved")} fail, ${count("skipped")} skipped`);
 // A check reports; only a run that was asked to publish and could not fails the workflow.
 if (apply && rows.some((r) => r.outcome === "skipped" || r.outcome === "not_proved")) process.exitCode = 1;

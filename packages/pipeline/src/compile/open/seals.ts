@@ -19,7 +19,7 @@
  *   flag the story hands out, else behind the mission before the finale (sealFinale); a key that still opens
  *   nothing becomes a plain story item.
  */
-import { finaleSeal, idleKeys, openingDistricts, sealedDistricts, supplyEstimate } from "@gen/verify";
+import { finaleSeal, idleKeys, openingDistricts, sealedDistricts, supplyEstimate, winDisagrees } from "@gen/verify";
 import type { GameSpec, Gate, Item, Npc, Quest, Region } from "@gen/spec";
 import { regionOrder } from "../solver";
 
@@ -196,8 +196,8 @@ export function sealPromised(regions: Region[], start: string, quests: Quest[], 
  * key opened nothing. The rule is `finaleSeal` in @gen/verify (which gate, and when the place is open on
  * purpose); here it is applied. Works on compile's parts and on a whole spec (the static repair).
  */
-export function sealFinale(s: Parameters<typeof finaleSeal>[0] & Pick<GameSpec, "items">, fix: (m: string) => void): void {
-  const seal = finaleSeal(s);
+export function sealFinale(s: Parameters<typeof finaleSeal>[0] & Pick<GameSpec, "items">, fix: (m: string) => void, o: { plain?: boolean } = {}): void {
+  const seal = finaleSeal(s, o);
   if (seal) {
     for (const w of seal.ways) s.regions[w.from]!.connections[w.conn]!.gate = { ...seal.gate };
     const what = seal.by === "key" ? `the key ${seal.gate.ref} the story hands out` : seal.by === "flag" ? `the flag ${seal.gate.ref} a story mission sets` : `the mission before the finale (${seal.gate.ref})`;
@@ -208,4 +208,24 @@ export function sealFinale(s: Parameters<typeof finaleSeal>[0] & Pick<GameSpec, 
     it.kind = "quest";
     fix(`open world: key ${id} opened nothing; it is a plain story item now`);
   }
+}
+
+/**
+ * What every step of the open-world repair ladder leaves agrees with the finale rules (code review 4, finding 1:
+ * the last resorts removed the finale's own gate and nothing put a seal back, so a job that shipped by the sure
+ * path failed on open.finale_open): the place the story ends in is sealed, a key opens something, and the win is
+ * the finale. With `plain` (the steps that opened the way because the bot was stuck on it) the seal is the gate
+ * that is open by the time the finale is offered, so the fault that opened the way cannot come back with it.
+ */
+export function settleFinale(s: GameSpec, o: { plain?: boolean } = {}): string[] {
+  if (!s.open) return [];
+  const changes: string[] = [];
+  sealFinale(s, (m) => changes.push(m), o);
+  const finale = s.quests.find((q) => q.mission?.kind === "finale");
+  if (finale && winDisagrees(s, finale)) {
+    const was = `${s.win.kind}${s.win.ref ? ` ${s.win.ref}` : ""}`;
+    s.win = { ...s.win, kind: "quest", ref: finale.id, n: 0 };
+    changes.push(`win: ${was} became finishing the finale ${finale.id}`);
+  }
+  return changes;
 }

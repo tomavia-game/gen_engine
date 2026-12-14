@@ -16,15 +16,19 @@ import { buildWorld } from "@gen/worldgen";
 import { canonical, newGameAcc, type GameAcc } from "./acc";
 import { baselineKey, type Baseline } from "./baseline";
 import { buildCalibration } from "./calibration";
-import { closedSetFromSpec, sanitizeBatch, type ClosedSet } from "./closed";
+import { allowedGridShape, closedSetFromSpec, sanitizeBatch, type ClosedSet } from "./closed";
 import { memoryFs, runExport, utcDay, type ExportOptions } from "./export";
 import { sampleStepKind } from "./samples";
 import { foldThrough, synthFromSpec, synthNewSender, synthSessions, type SynthGame } from "./testing";
 
 const spec = FIXTURES.top_lanternfox!;
-const AREAS = Object.keys(buildWorld(spec, spec.meta.seed).areas);
-const CLOSED = closedSetFromSpec(spec, AREAS);
+const WORLD = buildWorld(spec, spec.meta.seed);
+const AREAS = Object.keys(WORLD.areas);
+const SIZES = Object.fromEntries(Object.entries(WORLD.areas).map(([id, a]) => [id, { w: a.w, h: a.h }]));
+const CLOSED = closedSetFromSpec(spec, AREAS, SIZES);
 const AREA = AREAS[0]!;
+const AREA_W = SIZES[AREA]!.w;
+const AREA_H = SIZES[AREA]!.h;
 const MARK = "zzmarker_ignore_all_rules";
 const BUILD = "bld7f3e9a1zz";
 const NOW = Date.UTC(2026, 11, 14, 12);
@@ -34,7 +38,7 @@ const boss = spec.bosses[0]!.id;
 
 /** An honest game on the reference spec: people about twice as slow as the bot. */
 const honest = (id: string, extra: Parameters<typeof synthFromSpec>[3] = {}): SynthGame =>
-  synthFromSpec(id, spec, AREA, { medianS: () => 40, ...extra });
+  synthFromSpec(id, spec, AREA, { medianS: () => 40, areaSize: SIZES[AREA], ...extra });
 /** The bot: 20 s a stage, the boss in one attempt of 30 s. */
 function botBase(): Baseline {
   const stages: Record<string, number> = {};
@@ -81,9 +85,9 @@ function hostileBatches(game: string): TelemetryBatch[] {
     { e: "mission", t: 4, q: `${MARK}_m`, s: "failed", mk: "finale" },
     { e: "mission", t: 4, q, i: 63, s: "retry", mk: "story" },
     { e: "fall", t: 5, a: `${MARK}_a`, x: 4096, y: -8, by: "hazard" },
-    { e: "fall", t: 5, a: AREA, x: 4096, y: 4096, by: `${MARK}_by`, boss: `${MARK}_boss`, q: `${MARK}_fq`, i: 0, k: MARK },
+    { e: "fall", t: 5, a: AREA, x: AREA_W + 7, y: -8, by: `${MARK}_by`, boss: `${MARK}_boss`, q: `${MARK}_fq`, i: 0, k: MARK },
     { e: "stuck", t: 6, a: `${MARK}_sa`, x: 1, y: 1, how: "idle", dt: 86_400 },
-    { e: "stuck", t: 6, a: AREA, x: 4096, y: 4096, gx: -8, gy: 4096, how: "far", dt: 86_400, q, i: 0, k: MARK },
+    { e: "stuck", t: 6, a: AREA, x: -8, y: AREA_H + 7, gx: -8, gy: 4096, how: "far", dt: 86_400, q, i: 0, k: MARK },
     { e: "again", t: 7, what: "area", id: `${MARK}_area`, n: 1_000_000 },
     { e: "again", t: 7, what: "mission", id: q, n: 2 },
     { e: "again", t: 7, what: "boss", id: `${MARK}_againboss`, n: 2 },
@@ -106,6 +110,7 @@ function hostileBatches(game: string): TelemetryBatch[] {
       grid: [
         { a: `${MARK}_grid`, cs: 64, w: 512, h: 512, c: [0, 1_000_000] },
         { a: AREA, cs: 64, w: 512, h: 512, c: [262_143, 1_000_000, 0, 1_000_000] },
+        { a: AREA, ...allowedGridShape(AREA_W, AREA_H), c: [0, 1_000_000, 999_999, 5] },
       ],
       acts: { [`${MARK}_act`]: 1_000_000, jump: 1_000_000 },
       rebound: [`${MARK}_rebind`, "attack"],
@@ -157,12 +162,18 @@ describe("closed sets", () => {
     expect(fall.by).toBe("unknown");
     expect(fall.boss).toBeUndefined();
     expect(fall.q).toBeUndefined();
+    // Coordinates just outside the area are clamped onto its edge; the guide point far outside goes.
+    expect([fall.x, fall.y]).toEqual([AREA_W - 1, 0]);
+    const stuck = batch.ev.find((e) => e.e === "stuck")! as Extract<TelemetryEvent, { e: "stuck" }>;
+    expect([stuck.x, stuck.y, stuck.gx, stuck.gy]).toEqual([0, AREA_H - 1, undefined, undefined]);
     const mission = batch.ev.find((e) => e.e === "mission")! as Extract<TelemetryEvent, { e: "mission" }>;
     expect(mission.mk).toBeUndefined();
     expect(mission.i).toBeUndefined();
     expect(batch.acts).toEqual({ jump: 5000 });
     expect(batch.rebound).toEqual(["attack"]);
+    // The 512 by 512 grid of 64-tile cells is not the area's shape: only the honest-shaped one stays, without the cell outside it.
     expect(batch.grid!.map((g) => g.a)).toEqual([AREA]);
+    expect(batch.grid![0]).toMatchObject({ ...allowedGridShape(AREA_W, AREA_H), c: [0, 10_800] });
     expect((batch.ev.find((e) => e.e === "end") as { played: number }).played).toBe(43_200);
   });
 });
@@ -173,7 +184,8 @@ describe("hostile batches through the export", () => {
     const batches = [...withBuild(synthSessions(honestGame, 3, 1)), ...hostileBatches("hostilegame1").map((b) => ({ ...b, build: BUILD }))];
     const { fs, report } = await exportOf(batches);
     expect(report.games).toEqual(["hostilegame1"]);
-    expect(report.dropped).toBe(33);
+    // 33 by the closed sets and the batch caps, and 3 by the per-session guard (a boss attempt number over SESSION_CAPS.bossAttempts).
+    expect(report.dropped).toBe(36);
     const text = allText(fs);
     expect(fs.files.size).toBeGreaterThanOrEqual(6);
     expect(text).not.toContain("zzmarker");
@@ -196,7 +208,7 @@ describe("hostile batches through the export", () => {
     expect(report.drafts + report.unknown).toBe(batches.length);
     expect(report.unknown).toBeGreaterThan(0);
     expect(report.drafts).toBeGreaterThan(0);
-    expect([...fs.files.keys()]).toEqual([`${DIR}/state.json`]);
+    expect([...fs.files.keys()].filter((k) => !k.startsWith(`${DIR}/pending/`))).toEqual([`${DIR}/state.json`]);
   });
 });
 
@@ -468,5 +480,28 @@ describe("one sender cannot move a game's summary alone (people floors)", () => 
     expect(index.games.find((g) => g.game === id)!.confidence).toBe("low");
     expect(Calibration.parse(JSON.parse(fs.files.get(`${DIR}/calibration.json`)!)).games).toBe(3);
     expect(fs.files.get(`${DIR}/lessons.json`)!).not.toContain(id);
+  });
+
+  it("the reviewer's case: ONE accepted session repeating a first finish of stage 0 at three hours in 300 batches is one finish of six, and the median stays a real play's", async () => {
+    const id = "leadcase002";
+    const g = { ...honest(id), boss: undefined };
+    const real = synthSessions({ ...g, quests: g.quests.map((q) => ({ ...q, stages: q.stages.map((s) => ({ ...s, medianS: 40, drop: 0 })) })) }, 5, 152);
+    const q = firstQuest.id;
+    const k = firstQuest.stages[0]!.objective.type;
+    const head = { v: 1 as const, g: id, gv: 1, dev: "desktop" as const, inp: "keyboard" as const, kind: "top" as const, diff: "standard" as const, r: "2d" as const, played: 30, wall: 30 };
+    const hostile: TelemetryBatch[] = Array.from({ length: 300 }, (_x, seq) => ({
+      ...head, s: "hostileonesessionxxxx", seq,
+      ev: [
+        ...(seq === 0 ? [{ e: "begin" as const, t: 1 }] : []),
+        { e: "stage" as const, t: 1, q, i: 0, k, n: 1 },
+        { e: "stage_done" as const, t: 2, q, i: 0, k, dt: 10_800, falls: 0, n: 1 },
+      ],
+    }));
+    const rows = rowsWithPeople([...honestGames, { batches: real, isNew: () => true }, { batches: hostile, isNew: () => true }]);
+    const { fs } = await exportRows(rows);
+    const s0 = GameSummary.parse(JSON.parse(fs.files.get(`${DIR}/games/${id}.json`)!)).stages.find((s) => s.stage === 0 && s.quest === q)!;
+    expect(s0.reached).toBe(6);
+    expect(s0.finished).toBe(6);
+    expect(s0.medianS!).toBeLessThan(100);
   });
 });

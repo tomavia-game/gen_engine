@@ -46,6 +46,7 @@ import { isPlanState, type PlanState } from "./stages/plan-state";
 import { OPEN_BUDGET, REGIONAL_BUDGET, budgetOf } from "./util/budget";
 import { axesRecord } from "./reference/axes";
 import { referenceCheck } from "./reference/check";
+import { startStateImages } from "./visuals/act";
 import { collisionNotes, loadTakenNames } from "./reference/names";
 import { packForMode, referenceMode } from "./reference/mode";
 
@@ -340,6 +341,8 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
   /* ------------------------------------------ fill (+ assets in parallel) */
   await run.progress("assets", "running", 46, { note: "Finding art" });
   assets.startEarly(preview.spec);
+  // The visual plan's state images of the early sprites (PIPELINE_STATE_IMAGES=1 only) start as soon as those sprites exist.
+  const stateImageStart = startStateImages(run, assets, preview.spec);
   await run.progress("fill", "running", 48, { note: "Writing dialogue, encounters and text" });
   const [narrative, rules, encounters, tables] = await Promise.all([stageNarrative(run, brief, preview.spec), stageRules(run, brief, preview.spec), early.encounters, stageTables(run, brief, preview.spec)]);
   skeleton.rules = rules ?? [];
@@ -385,7 +388,7 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
   let cost = meter.total();
   const simplified = rr.ladder.steps.length;
   const done = await finishGame({
-    run, report: rr.report, assets: { spec: fin.spec, resolved: fin.resolved }, visual: true, assetJob: assets,
+    run, report: rr.report, assets: { spec: fin.spec, resolved: fin.resolved }, visual: true, assetJob: assets, stateImages: stateImageStart,
     ...(input.controls ? { controls: input.controls } : {}),
     card: { axes: axesRecord(axes), prompt: input.prompt, mature: !!policy.mature, repair: { rounds: rr.rounds, ...(run.open ? { ladder: { path: rr.ladder.path, cut: rr.ladder.cut.length, simplified } } : {}) } },
     ready: async () => {
@@ -393,10 +396,10 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
       await run.progress("publish", "done", 100, { note: "Ready" });
     },
   });
-  const { bundle, reference, reuse } = done;
+  const { bundle, reference, reuse, visuals } = done;
   const visual = done.visual!;
 
-  const output: PipelineOutput = { bundle, report: rr.report, cost, ...(thumbUrl ? { thumbUrl } : {}), ...(upFront.length || rr.changes.length ? { changes: [...upFront, ...rr.changes] } : {}), ...(reference ? { reference } : {}), ...(reuse ? { reuse } : {}) };
+  const output: PipelineOutput = { bundle, report: rr.report, cost, ...(thumbUrl ? { thumbUrl } : {}), ...(upFront.length || rr.changes.length ? { changes: [...upFront, ...rr.changes] } : {}), ...(reference ? { reference } : {}), ...(reuse ? { reuse } : {}), ...(visuals ? { visuals } : {}) };
   return {
     output,
     debug: {

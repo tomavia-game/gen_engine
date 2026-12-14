@@ -28,6 +28,7 @@ import { checkWinLose } from "./winlose";
 import { evaluateChecklist } from "./checklist";
 import { checkContentLimits, checkOpen, checkOpenProgress } from "./open";
 import { fixDifficultySteps } from "./ramp";
+import { checkVisualStates } from "./visuals/check";
 
 export interface Pass {
   name: string;
@@ -69,6 +70,7 @@ export const CHECK_PASSES: Pass[] = [
   { name: "open_progress", run: checkOpenProgress },
   { name: "checklist", run: checklistIssues },
   { name: "promises", run: checkPromises },
+  { name: "visuals", run: checkVisualStates },
   // Last, so its warnings on stage text never stand in for a progress finding on the same stage.
   { name: "plain_text", run: checkPlainTextRules },
 ];

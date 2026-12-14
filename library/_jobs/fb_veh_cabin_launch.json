@@ -1,0 +1,122 @@
+{
+ "job": "fb_veh_cabin_launch",
+ "group": "fb_vehicles",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_fb_cabin_launch",
+   "kind": "vehicle",
+   "name": "Cabin Launch",
+   "tags": [
+    "cabin",
+    "launch",
+    "vehicle",
+    "boat",
+    "period",
+    "vintage",
+    "harbor",
+    "water",
+    "noir",
+    "white",
+    "brown",
+    "brass",
+    "1930s",
+    "wooden",
+    "harbour"
+   ],
+   "desc": "Vehicle: 1930s wooden harbour launch with a varnished brown hull, a small white cabin with round portholes and a brass lamp on the bow. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_cabin_launch.webp",
+   "w": 1631,
+   "h": 310,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 16,
+      "w": 171,
+      "h": 294,
+      "px": 86,
+      "py": 294
+     },
+     {
+      "x": 173,
+      "y": 44,
+      "w": 247,
+      "h": 266,
+      "px": 124,
+      "py": 266
+     },
+     {
+      "x": 422,
+      "y": 114,
+      "w": 379,
+      "h": 196,
+      "px": 190,
+      "py": 196
+     },
+     {
+      "x": 803,
+      "y": 43,
+      "w": 262,
+      "h": 267,
+      "px": 131,
+      "py": 267
+     },
+     {
+      "x": 1067,
+      "y": 0,
+      "w": 177,
+      "h": 310,
+      "px": 89,
+      "py": 310
+     }
+    ],
+    "top": [
+     {
+      "x": 1246,
+      "y": 147,
+      "w": 385,
+      "h": 163,
+      "px": 193,
+      "py": 82
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 16,
+      "w": 171,
+      "h": 294,
+      "px": 86,
+      "py": 294
+     }
+    ]
+   },
+   "tiles": 2.6,
+   "facing": "none",
+   "hue": 21,
+   "hueShare": 0.974,
+   "colors": [
+    "#e6c9a8",
+    "#873a1b",
+    "#c86549",
+    "#482718",
+    "#a84b36"
+   ],
+   "roles": [
+    "boat",
+    "vehicle",
+    "period"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_cabin_launch#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-14T08:27:57.821Z"
+}

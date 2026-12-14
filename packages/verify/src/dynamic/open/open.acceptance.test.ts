@@ -24,7 +24,7 @@ interface Row {
   fixture: string;
   seed: number;
   cpuMs: number;
-  runs: { quest: string; kind: string; outcome: string; seconds: number; drills: number; note: string }[];
+  runs: { quest: string; kind: string; outcome: string; seconds: number; drills: number; unplayed?: number[]; note: string }[];
   ladder: { outcome: string; at: Record<string, number> } | null;
   escapes: { stars: number; outcome: string; note: string }[];
   traffic: { cars: number; moving: number; share: number };
@@ -42,6 +42,8 @@ describe.runIf(process.env.GEN_OPEN_ACCEPTANCE === "1")("open-world acceptance",
       for (const m of r.runs) {
         if (m.kind !== "story" && m.kind !== "finale") continue;
         expect(m.outcome, `${r.fixture} seed ${r.seed} ${m.quest}: ${m.note}`).toBe("done");
+        // Every stage was played: none began and passed in one step (playtest.open_stage_unplayed).
+        expect(m.unplayed ?? [], `${r.fixture} seed ${r.seed} ${m.quest}: stages that passed as they began`).toEqual([]);
       }
       // Each fixture and seed within the CPU the design allots to all of a game's open playtests.
       expect(r.cpuMs, `${r.fixture} seed ${r.seed}`).toBeLessThan(70_000);

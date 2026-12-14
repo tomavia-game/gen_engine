@@ -1,0 +1,120 @@
+{
+ "job": "fb_veh_street_racer",
+ "group": "fb_vehicles",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_fb_street_racer",
+   "kind": "vehicle",
+   "name": "Street Racer",
+   "tags": [
+    "street",
+    "racer",
+    "vehicle",
+    "fast car",
+    "modern",
+    "racing",
+    "fast",
+    "tuned",
+    "green",
+    "low",
+    "coupe",
+    "wide",
+    "directional"
+   ],
+   "desc": "Vehicle: low tuned street racing coupe with a wide body kit, a tall rear wing, a bonnet vent and bright lime green paint, no lettering. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_street_racer.webp",
+   "w": 1857,
+   "h": 282,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 205,
+      "h": 282,
+      "px": 103,
+      "py": 282
+     },
+     {
+      "x": 207,
+      "y": 6,
+      "w": 326,
+      "h": 276,
+      "px": 163,
+      "py": 276
+     },
+     {
+      "x": 535,
+      "y": 117,
+      "w": 376,
+      "h": 165,
+      "px": 188,
+      "py": 165
+     },
+     {
+      "x": 913,
+      "y": 48,
+      "w": 326,
+      "h": 234,
+      "px": 163,
+      "py": 234
+     },
+     {
+      "x": 1241,
+      "y": 22,
+      "w": 231,
+      "h": 260,
+      "px": 116,
+      "py": 260
+     }
+    ],
+    "top": [
+     {
+      "x": 1474,
+      "y": 86,
+      "w": 383,
+      "h": 196,
+      "px": 192,
+      "py": 98
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 205,
+      "h": 282,
+      "px": 103,
+      "py": 282
+     }
+    ]
+   },
+   "tiles": 1.9,
+   "facing": "none",
+   "hue": 70,
+   "hueShare": 0.646,
+   "colors": [
+    "#b6cb35",
+    "#698819",
+    "#89a625",
+    "#444c58",
+    "#362918"
+   ],
+   "roles": [
+    "fast_car",
+    "vehicle",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_street_racer#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-14T09:51:04.705Z"
+}

@@ -19,7 +19,7 @@ import { histQuantile, histMerge, type Hist } from "./hist";
 import {
   bossStats, confidenceAcross, difficultyOf, finished, humanOk, kindOf, passesFloors, stageRefs, type Difficulty,
 } from "./summary";
-import { countQuartiles, isoTime, listQuantile, listQuartiles, ratio, sig3 } from "./util";
+import { countQuartiles, getOwn, isoTime, listQuantile, listQuartiles, ratio, sig3 } from "./util";
 
 /** People's time over the bot's is clamped to this range before any median. */
 export const RATIO_MIN = 0.25;
@@ -52,13 +52,13 @@ export interface PlayedGame {
 export function playedGames(accs: readonly GameAcc[], baselines: Baselines = {}, epochs: EpochMap = {}): PlayedGame[] {
   const out: PlayedGame[] = [];
   for (const acc of accs) {
-    const view = humanView(acc, epochs[acc.game]);
+    const view = humanView(acc, getOwn(epochs, acc.game));
     if (!view || !humanOk(view.v)) continue;
-    const withBase = view.versions.find((n) => baselines[baselineKey(acc.game, n)]);
+    const withBase = view.versions.find((n) => getOwn(baselines, baselineKey(acc.game, n)));
     out.push({
       game: acc.game, version: view.version, epoch: view.epoch, versions: view.versions,
       kind: kindOf(view.v), difficulty: difficultyOf(view.v), v: view.v,
-      base: withBase === undefined ? null : baselines[baselineKey(acc.game, withBase)]!,
+      base: withBase === undefined ? null : getOwn(baselines, baselineKey(acc.game, withBase))!,
     });
   }
   return out.sort((a, b) => (a.game < b.game ? -1 : a.game > b.game ? 1 : 0));
@@ -136,7 +136,7 @@ function bossGame(p: PlayedGame): BossGame | null {
     st.wonAt.forEach((n, i) => (wonAt[i] += n));
     st.quitAt.forEach((n, i) => (quitAt[i] += n));
     histMerge(winDt, b.winDt);
-    const bot = p.base?.bosses[ref];
+    const bot = getOwn(p.base?.bosses, ref);
     if (bot) {
       botS.push(bot.seconds);
       botA.push(bot.attempts);
@@ -195,7 +195,7 @@ export function buildCalibration(
       const s = r.s;
       if (!s.k || s.reach <= 0) continue;
       const m = mine.get(s.k) ?? mine.set(s.k, { dt: {}, bots: [], ratios: [], n: 0, stages: 0, falls: 0, help: 0, stuck: 0, reach: 0, done: 0 }).get(s.k)!;
-      m.n += s.dones;
+      m.n += s.dones - (s.replays ?? 0);
       m.stages++;
       histMerge(m.dt, s.dt);
       m.falls += s.falls;
@@ -214,7 +214,7 @@ export function buildCalibration(
     }
     if (options.stepKind) {
       for (const [ref, b] of Object.entries(p.v.bosses)) {
-        const bot = p.base?.bosses[ref];
+        const bot = getOwn(p.base?.bosses, ref);
         const human = histQuantile(b.winDt, 0.5);
         if (bot && bot.seconds > 0 && human !== null) push(gamePace, "boss", clampRatio(human / bot.seconds));
       }

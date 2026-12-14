@@ -5,53 +5,41 @@
  *   STORAGE=local pnpm --filter @gen/server telemetry:export     # reads .data/telemetry/
  *   STORAGE=aws TABLE_NAME=... BUCKET_NAME=... CDN_BASE=... pnpm --filter @gen/server telemetry:export
  *
- * Env: TELEMETRY_DIR (default <repo>/telemetry), TELEMETRY_SETTLE_MS (default two minutes;
- * 0 in tests so a batch just written is read). Reads only; writes files and, for games with
- * too few plays to appear in them, the storage's private pending store. When files changed it
- * also stores the private live copy of lessons, calibration and index that running servers
- * read (src/playData.ts; docs/OPERATIONS.md "How fresh data reaches the live site"). Lines
- * beginning "notice:" or "warning:" become annotations in the workflow.
+ * Env: TELEMETRY_DIR (default <repo>/telemetry), TELEMETRY_SETTLE_MS (default three minutes;
+ * 0 in local tests so a batch just written is read; with STORAGE=aws never below 90 s, one
+ * minute of arrival plus the API's timeout: see telemetryKey in src/storage/types.ts),
+ * TELEMETRY_EXPORT_WRITE (1 only in the workflow on main).
+ *
+ * Reads only; writes files and, for games with too few plays to appear in them, the storage's
+ * private pending store. When files changed it also stores the private live copy of lessons,
+ * calibration and index that running servers read (src/playData.ts; docs/OPERATIONS.md "How
+ * fresh data reaches the live site").
+ *
+ * Production's pending store and live copy are shared by every branch, so with STORAGE=aws the
+ * script writes them only when TELEMETRY_EXPORT_WRITE=1, which the workflow sets on `main` alone
+ * (code review 3, m2). Without it the run is a dry run (exportMode in src/telemetryExport.ts):
+ * it reads production's raw batches and pending store, writes the files only when TELEMETRY_DIR
+ * is not the repository's own telemetry/ folder (pending accumulators then go to its pending/
+ * folder, which is git-ignored under telemetry/), and stores no live copy. Local storage is not
+ * shared and is always written.
+ *
+ * Lines beginning "notice:" or "warning:" become annotations in the workflow.
  */
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import * as specModule from "@gen/spec";
-import type { GameBundle } from "@gen/spec";
-import { closedSetFromSpec, runExport, type Baseline, type GameAcc } from "@gen/telemetry";
 import { findRepoRoot, loadConfig } from "../src/config";
-import { versionKeys } from "../src/keys";
 import { createStorage } from "../src/storage";
-import { closedFromStorage, epochsFromStorage, storeLive } from "../src/telemetryExport";
+import { exportMode, exportSettleMs } from "../src/telemetryExport";
+import { exportTelemetryRun } from "../src/telemetryExportRun";
 
 process.env.STORAGE ??= "local";
 const config = loadConfig();
 const storage = createStorage(config);
-const dir = process.env.TELEMETRY_DIR?.trim() || join(findRepoRoot(), "telemetry");
-const settle = process.env.TELEMETRY_SETTLE_MS?.trim();
-
-/**
- * The bot's side of the calibration: the human profile's report stored on the game's bundle
- * when it was verified (GameBundle.human, stream G). Games made before it existed have none
- * and are left out of the people-against-bot ratios.
- */
-async function baseline(game: string, version: number): Promise<Baseline | null> {
-  if (version < 1) return null;
-  try {
-    const bytes = await storage.getFile(versionKeys(game, version).bundle);
-    if (!bytes) return null;
-    const human = (JSON.parse(new TextDecoder().decode(bytes)) as GameBundle & { human?: unknown }).human as
-      | { stages?: Record<string, unknown>; bosses?: { ref?: unknown; tries?: unknown; seconds?: unknown }[] }
-      | undefined;
-    if (!human || typeof human !== "object") return null;
-    const stages: Baseline["stages"] = {};
-    for (const [k, v] of Object.entries(human.stages ?? {})) if (typeof v === "number" && v > 0) stages[k] = v;
-    const bosses: Baseline["bosses"] = {};
-    for (const b of Array.isArray(human.bosses) ? human.bosses : []) {
-      if (typeof b?.ref === "string" && typeof b.tries === "number" && typeof b.seconds === "number") bosses[b.ref] = { attempts: b.tries, seconds: b.seconds };
-    }
-    return Object.keys(stages).length || Object.keys(bosses).length ? { stages, bosses } : null;
-  } catch {
-    return null;
-  }
-}
+const repoTelemetryDir = resolve(join(findRepoRoot(), "telemetry"));
+const dir = resolve(process.env.TELEMETRY_DIR?.trim() || repoTelemetryDir);
+const settle = exportSettleMs(config.storage, process.env.TELEMETRY_SETTLE_MS);
+if (settle.raised) console.log(`warning: TELEMETRY_SETTLE_MS is below one minute of arrival plus the API's timeout; using ${settle.ms} ms`);
+const mode = exportMode({ storage: config.storage, write: process.env.TELEMETRY_EXPORT_WRITE?.trim() === "1", dir, repoTelemetryDir });
 
 /**
  * Stream G's mapping from an objective type to its kind of step (go, talk, use, ...), which
@@ -60,41 +48,18 @@ async function baseline(game: string, version: number): Promise<Baseline | null>
  */
 const paceKind = (specModule as unknown as { paceKind?: (objective: string, o?: { boss?: boolean }) => string }).paceKind;
 
-const report = await runExport({
-  // Only ids the game's own published bundle knows are exported (ruling 7); versions since the last
-  // content publish form one epoch (ruling 11).
-  closed: closedFromStorage(storage, closedSetFromSpec),
-  epochs: epochsFromStorage(storage),
-  ...(typeof paceKind === "function" ? { stepKind: (objective: string) => paceKind(objective) } : {}),
-  source: (day, afterKey, limit) => storage.listTelemetry(day, afterKey, limit),
+// A storage read that fails (a bundle, a game record, a baseline) fails the run before
+// state.json is written, so the cursor does not move past batches it could not judge.
+const { liveFailed } = await exportTelemetryRun({
+  storage,
+  mode,
   dir,
   now: Date.now(),
-  ...(settle ? { settleMs: Number(settle) } : {}),
-  baselines: baseline,
-  pending: {
-    load: async (game) => (await storage.getTelemetryPending(game)) as GameAcc | null,
-    save: (game, acc) => storage.putTelemetryPending(game, acc),
-    remove: (game) => storage.deleteTelemetryPending(game),
-  },
+  settleMs: settle.ms,
+  ...(typeof paceKind === "function" ? { stepKind: (objective: string) => paceKind(objective) } : {}),
+  log: (line) => console.log(line),
+}).catch((err: unknown) => {
+  console.log(`warning: the telemetry export stopped before moving its cursor: ${(err as Error)?.message ?? String(err)}`);
+  process.exit(1);
 });
-
-console.log(
-  `notice: read ${report.read} batches (${report.skipped} skipped), ${report.sessions} new sessions; ` +
-    `${report.games.length} game files written, ${report.pending.length} games still under the floor; ` +
-    `${report.drafts} draft and ${report.unknown} unknown-game batches left out, ${report.dropped} events with ids the game does not have dropped; ` +
-    `cursor ${report.cursor ? `${report.cursor.day} ${report.cursor.key}` : "none"}${report.unsettled ? "; newer batches left to settle" : ""}`,
-);
-for (const p of report.problems) console.log(`warning: ${p}`);
-for (const f of report.wrote) console.log(`wrote ${f}`);
-
-// The live copy: only when the aggregate files changed (a run that read nothing new writes none).
-const live = report.live;
-if (report.wrote.some((f) => f !== "state.json")) {
-  try {
-    if (await storeLive(storage, live, Date.now())) console.log("notice: stored the live play data the running servers read");
-    else console.log("warning: the files changed but the export gave no live copy; the running servers keep the previous one");
-  } catch (err) {
-    console.log(`warning: the live play data could not be stored: ${(err as Error).message}`);
-    process.exitCode = 1;
-  }
-}
+if (liveFailed) process.exitCode = 1;

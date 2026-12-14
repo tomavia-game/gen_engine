@@ -1,0 +1,124 @@
+{
+ "job": "fb_enemy_snipping_scissors",
+ "group": "fb_enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_snipping_scissors",
+   "kind": "enemy",
+   "name": "Snipping Scissors",
+   "tags": [
+    "snipping",
+    "scissors",
+    "paper",
+    "blades",
+    "trap",
+    "enemy",
+    "library",
+    "chaser",
+    "ambusher",
+    "walker",
+    "construct",
+    "black",
+    "pair",
+    "steel",
+    "tailor"
+   ],
+   "desc": "A library enemy, a pair of big steel tailor scissors with black loop handles that walks on its two blade points, snapping open and shut; suits the chaser, ambusher, walker archetypes.",
+   "biomes": [
+    "library",
+    "castle",
+    "dungeon",
+    "village",
+    "city"
+   ],
+   "file": "enemy/enm_snipping_scissors.webp",
+   "w": 1278,
+   "h": 259,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 198,
+      "h": 259,
+      "px": 109,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 200,
+      "y": 6,
+      "w": 192,
+      "h": 253,
+      "px": 117,
+      "py": 253
+     },
+     {
+      "x": 394,
+      "y": 7,
+      "w": 196,
+      "h": 252,
+      "px": 114,
+      "py": 252
+     }
+    ],
+    "tell": [
+     {
+      "x": 592,
+      "y": 6,
+      "w": 228,
+      "h": 253,
+      "px": 141,
+      "py": 253
+     }
+    ],
+    "attack": [
+     {
+      "x": 822,
+      "y": 8,
+      "w": 218,
+      "h": 251,
+      "px": 107,
+      "py": 251
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1042,
+      "y": 16,
+      "w": 236,
+      "h": 243,
+      "px": 128,
+      "py": 243
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 19,
+   "hueShare": 0.7,
+   "colors": [
+    "#281509",
+    "#45352b",
+    "#675549",
+    "#8a4438",
+    "#b9a796"
+   ],
+   "roles": [
+    "construct",
+    "chaser",
+    "ambusher",
+    "walker"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_snipping_scissors#0",
+    "batch": "fb_enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T09:52:31.277Z"
+}

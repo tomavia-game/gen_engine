@@ -155,3 +155,16 @@ Limit found: the progress screen renders the draft off screen and uploads three 
 | | **Total (before dedup)** | **115** | **7** | **27** | **60** | **21** | |
 
 Every game the bots "won" has at least one way it is not the game that was asked for, and five of seven can be finished without their main content. The bots pass because a stage that completes itself is a pass.
+
+### What round B and round C must look for (fixes reported by the streams; issues stay open until seen in a new or replayed game)
+
+| Issue | Stream | Reported fixed in | What to see in a new or replayed game |
+|---|---|---|---|
+| #112 | F | 694f5d84 | The stage list never shows "Writing, casting and painting" running once playtests begin |
+| #113 | F | ae241ad2 | A job started with plan review shows the design stage running with a note while the plan is written |
+| #48 | F | a34e3a11 | A game the ladder changed lists what was lost (opened locks, cut cast, eased fights, renames) |
+| #47 | F | 9cb6512, 2d6edb11 | A failed job shows a sentence for its kind of failure; `GET /api/jobs/:id` carries `failure`; an operator can read the build record |
+| #35 | L | (in progress) | Found in 30 of 34 stored regional games, not three; the fix is an engine rule, so round A's regional games play their second stage for real after the deploy: replay them |
+| controls sheet | D | (in progress) | Summary names the nearest preset ("Arrow keys, 1 change"); the status says where a displaced key went; "R Shift" label |
+| #90, #91 | C | 4cbfe7e, 021dda8 | Woolwind: a ridden goat is "Ride to"; riding over a doorway does not enter. Driving also changed (acceleration, rolling, wall deflection, wrecks stay; chase and first-person cameras follow the car's heading): send handling findings from the real-player pass to C |
+| #49 | D | 90647ec, 96b6384 | A game whose sheet said no fighting ships with no fight or the job fails with a plain sentence; every other unmet promise is one line at the top of `Job.changes` ("You asked for X; the game has Y, because Z"); the shipped report keeps checklist misses as errors. The controls sheet's summary reads "Arrow keys, 1 change", the status names where a displaced key went, with Undo (c7b7c09e) |

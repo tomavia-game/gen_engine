@@ -24,7 +24,7 @@ import { clip } from "../util/text";
 import { scrubText } from "../protected";
 import { ALWAYS_REFUSE, normaliseThemes, themesFromKeywords, themesFromModeration } from "../prompts/mature";
 import { applyUnsupported, partialNotice, unsupportedRequest } from "./unsupported";
-import { solitaryRequest } from "./solitary";
+import { solitaryOn, solitaryRequest } from "./solitary";
 const REFUSAL = "That idea isn't something we can make into a game here. How about a different adventure, maybe one with a hero, a strange place and a mystery to solve?";
 
 /** Shown on the sheet when the intake model gave no answer: the choices are defaults from the prompt's plain words. */
@@ -110,7 +110,7 @@ export async function intake(prompt: string, host: PipelineHost, deps: IntakeDep
   else notice = partialNotice(prompt);
   const mature = detectThemes(prompt, out.mature, mod?.flagged ? mod.categories : []);
   // The themes ride in the opaque state too, so the run knows them (prompts/mature.ts policyFor).
-  const state: IntakeState & { mature?: MatureTheme[] } = { v: 3, axes, choice, known, summary, questions, questionAxis, ...(mature.length ? { mature } : {}), ...(unsupported ? { unsupported } : {}), ...(modelFailed ? { fromWords: true } : {}), ...(measured ? { pace: measured.snapshot() } : {}), ...(solitaryRequest(prompt) ? { solitary: true as const } : {}) };
+  const state: IntakeState & { mature?: MatureTheme[] } = { v: 3, axes, choice, known, summary, questions, questionAxis, ...(mature.length ? { mature } : {}), ...(unsupported ? { unsupported } : {}), ...(modelFailed ? { fromWords: true } : {}), ...(measured ? { pace: measured.snapshot() } : {}), ...(solitaryOn(host.env) && solitaryRequest(prompt) ? { solitary: true as const } : {}) };
   await host.progress({ stage: "intake", status: "done", pct: 5, cost }).catch(() => {});
   return { ok: true, summary, questions, state, cost, ...(mature.length ? { mature } : {}), ...(notice ? { notice } : {}) };
 }

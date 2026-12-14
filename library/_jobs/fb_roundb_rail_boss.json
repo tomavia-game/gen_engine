@@ -1,0 +1,123 @@
+{
+ "job": "fb_roundb_rail_boss",
+ "group": "fb_roundb_cast",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_rail_boss",
+   "kind": "character",
+   "name": "Rail Boss",
+   "tags": [
+    "rail",
+    "boss",
+    "npc",
+    "modern",
+    "adult",
+    "frontier",
+    "western",
+    "railroad",
+    "tycoon",
+    "humanoid",
+    "gold",
+    "black",
+    "heavy",
+    "man",
+    "railway"
+   ],
+   "desc": "NPC: a heavy adult man railway boss of the old west in a black frock coat, a gold watch chain, a bowler hat and a stern scowl.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city",
+    "desert",
+    "farm"
+   ],
+   "file": "character/chr_fb_rail_boss.webp",
+   "w": 1154,
+   "h": 323,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 3,
+      "w": 142,
+      "h": 320,
+      "px": 70,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 144,
+      "y": 2,
+      "w": 206,
+      "h": 321,
+      "px": 100,
+      "py": 321
+     },
+     {
+      "x": 352,
+      "y": 0,
+      "w": 205,
+      "h": 323,
+      "px": 95,
+      "py": 323
+     }
+    ],
+    "cast": [
+     {
+      "x": 559,
+      "y": 3,
+      "w": 201,
+      "h": 320,
+      "px": 70,
+      "py": 320
+     },
+     {
+      "x": 762,
+      "y": 3,
+      "w": 180,
+      "h": 320,
+      "px": 73,
+      "py": 320
+     }
+    ],
+    "hurt": [
+     {
+      "x": 944,
+      "y": 4,
+      "w": 210,
+      "h": 319,
+      "px": 124,
+      "py": 319
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 22,
+   "hueShare": 0.871,
+   "colors": [
+    "#46352b",
+    "#271c15",
+    "#654a39",
+    "#f4b886",
+    "#e69a67"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "npc",
+    "frontier"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_roundb_rail_boss#0",
+    "batch": "fb_roundb_cast"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T09:53:44.232Z"
+}

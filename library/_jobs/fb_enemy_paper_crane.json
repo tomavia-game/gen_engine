@@ -1,0 +1,127 @@
+{
+ "job": "fb_enemy_paper_crane",
+ "group": "fb_enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_paper_crane",
+   "kind": "enemy",
+   "name": "Paper Crane",
+   "tags": [
+    "paper",
+    "crane",
+    "origami",
+    "bird",
+    "folded",
+    "enemy",
+    "library",
+    "flyer",
+    "swarm",
+    "chaser",
+    "construct",
+    "flying",
+    "red",
+    "white",
+    "sharp"
+   ],
+   "desc": "A library enemy, a folded white origami crane with sharp creased wings and a red ink dot for an eye; suits the flyer, swarm, chaser archetypes.",
+   "biomes": [
+    "library",
+    "castle",
+    "dungeon",
+    "village",
+    "city",
+    "temple"
+   ],
+   "file": "enemy/enm_paper_crane.webp",
+   "w": 1420,
+   "h": 223,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 201,
+      "h": 223,
+      "px": 86,
+      "py": 223
+     }
+    ],
+    "walk": [
+     {
+      "x": 203,
+      "y": 44,
+      "w": 264,
+      "h": 179,
+      "px": 115,
+      "py": 179
+     },
+     {
+      "x": 469,
+      "y": 34,
+      "w": 213,
+      "h": 189,
+      "px": 112,
+      "py": 189
+     }
+    ],
+    "tell": [
+     {
+      "x": 684,
+      "y": 8,
+      "w": 240,
+      "h": 215,
+      "px": 106,
+      "py": 215
+     }
+    ],
+    "attack": [
+     {
+      "x": 926,
+      "y": 70,
+      "w": 263,
+      "h": 153,
+      "px": 146,
+      "py": 153
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1191,
+      "y": 14,
+      "w": 229,
+      "h": 209,
+      "px": 128,
+      "py": 209
+     }
+    ]
+   },
+   "tiles": 0.7,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.896,
+   "colors": [
+    "#f3d7ba",
+    "#45291a",
+    "#d8b59a",
+    "#b99787",
+    "#a84836"
+   ],
+   "roles": [
+    "construct",
+    "bird",
+    "flying",
+    "flyer",
+    "swarm",
+    "chaser"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_paper_crane#0",
+    "batch": "fb_enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T09:52:06.377Z"
+}
