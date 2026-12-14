@@ -15,6 +15,21 @@ pnpm --filter @gen/evals index                                      # rebuild ev
 - A suite lives in `src/suites/<id>/`: `index.ts` (the `Suite`: fixed items, `run`), `metrics.ts` (its columns, pure data). It reaches models only through `ctx.models` and the product's own code paths.
 - Claude models run only in the `evals` workflow (push `evals/request`); the runner refuses them without a key, because the pipeline's router would quietly use a stand-in.
 
+## Ranking: repetitions, code and library
+
+- Every run records `inputs.code` (the git tree hash of `packages/` at HEAD: unlike the commit, it does not move with docs or results commits), `inputs.library` (sha256 of `library/manifest.json`) and `inputs.dirty` when either had uncommitted changes (`src/provenance.ts`). Dry runs record `"dry"`. The index copies the three.
+- Every summary `Stat` carries the spread across repetitions: `reps` (repetitions that reported the metric), `repMin`, `repMax` (lowest and highest per-repetition mean; ratio metrics take the ratio per repetition).
+- The rule every leaderboard, highlight and rank on the site uses is `src/rank.ts`: each subject's newest complete run; the ranking set is the runs on the code and library of the newest clean run of that suite; a run is ranked on a metric only with `reps >= 3`; rows ordered by mean, and a row whose `[repMin, repMax]` overlaps the row above shares its rank (ties chain down the list). The rest are listed as not ranked, with the reason. Every suite defaults to three repetitions; for `games` the lead runs fewer prompts (`--items`) three times rather than all five once.
+
+## The match gold set's second labeller
+
+`gold/<game>.json` was labelled by a Claude agent; `gold/<game>.second.json` by an OpenAI model that saw the same slots and shortlists (`src/suites/match/labelling.ts`) but not the first labeller's answers. `gold/agreement.json` holds their agreement per game and overall (slots whose acceptable sets overlap, mean Jaccard, Cohen's kappa on every per-candidate decision); the suite's limits and every run's notes quote it, and runs report `goldAgreementSecond` and `goldAgreementBoth` beside `goldAgreement`.
+
+```bash
+OPENAI_API_KEY=proxy-injected NODE_USE_ENV_PROXY=1 pnpm --filter @gen/evals exec tsx scripts/gold-second.ts [--model gpt-6.2-astra] [--games a,b]
+pnpm --filter @gen/evals exec tsx scripts/gold-second.ts --agreement   # recompute agreement.json only
+```
+
 ## image-gen
 
 Nine fixed briefs (`src/suites/image-gen/briefs.ts`), one per library category, each a `Job` of the library's own shape: hero, enemy and boss pose sheets, a vehicle direction sheet, a prop sheet, a seamless texture, an effect sheet, an item icon sheet and a backdrop, at the size and quality the library uses for that kind of job. A run sends the library's request with `ImageClient` (its ledger goes to the run's raw folder) and processes the picture with `processJobImage`; nothing is written to `library/`.

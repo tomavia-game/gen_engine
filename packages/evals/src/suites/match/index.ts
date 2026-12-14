@@ -25,7 +25,8 @@ import type { Suite, SuiteItem } from "../../suite";
 import { METRICS } from "./metrics";
 import { askedSlots, libraryManifest, matchGames, REPO } from "./games";
 import { replyCheck, watchLabel } from "./reply";
-import { firstCandidates, scoreMatch, type AskedLite, type Gold, type RawPick } from "./score";
+import { agreement, firstCandidates, scoreMatch, type AskedLite, type Gold, type RawPick } from "./score";
+import { agreementSentence, bothGold, loadAgreement, loadSecond } from "./labelling";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const LABEL = "asset_match";
@@ -43,11 +44,16 @@ function items(): SuiteItem[] {
     id: g.id,
     label: g.label,
     // What the model sees is a function of the prompt, the schema, the spec and the library; what it is scored against is the gold set.
-    input: [ASSET_MATCH_SYSTEM, schema, `library ${lib}`, JSON.stringify(g.spec), readFileSync(path.join(here, "gold", `${g.id}.json`), "utf8")].join("\n"),
+    input: [ASSET_MATCH_SYSTEM, schema, `library ${lib}`, JSON.stringify(g.spec), readFileSync(path.join(here, "gold", `${g.id}.json`), "utf8"), JSON.stringify(loadSecond(g.id) ?? null)].join("\n"),
   }));
 }
 
 const r4 = (n: number) => Math.round(n * 1e4) / 1e4;
+
+// How far the gold set's two labellers agree (gold/agreement.json, written by scripts/gold-second.ts).
+const AGREEMENT = loadAgreement();
+const LABELLERS = agreementSentence(AGREEMENT);
+const pct = (x: number) => `${Math.round(x * 100)}%`;
 
 export const suite: Suite = {
   id: "match",
@@ -61,14 +67,18 @@ export const suite: Suite = {
   limits: [
     "Six games: the four hand-written fixtures and two generated specs copied from stored smoke results.",
     "The gold set was labelled by an agent reading the library's descriptions and tags, not by a person; only ids from each slot's shortlist were accepted, and slots with no acceptable candidate are left out of agreement.",
+    LABELLERS,
     "The model is shown six candidates per slot; the job's own checks (figure fit, one sprite per named character) can overrule a pick, so agreement measures the job with this model, not the model alone.",
     "Three repetitions per game by default; agreement is a share over 16 to 45 labelled slots per game.",
   ],
+  notes: [LABELLERS],
   concurrency: () => 2,
   async run(ctx, item, rep) {
     const game = matchGames().find((g) => g.id === item.id)!;
     const spec = game.spec;
     const gold = loadGold(item.id);
+    const second = loadSecond(item.id);
+    const pair = AGREEMENT?.games[item.id];
     const manifest = libraryManifest();
     const byId = new Map(manifest.assets.map((a) => [a.id, a]));
     const meter = new CostMeter();
@@ -110,6 +120,9 @@ export const suite: Suite = {
     const s = score(picks, resolved.slots);
     const sentKeys = [...seen.req.user.matchAll(/^## ([^:\s]+(?::[^:\s]+)*): /gm)].map((m) => m[1]!);
     const flags: Record<string, string> = {};
+    if (pair) flags.labellers = `the two labellers share an acceptable asset on ${pct(pair.overlap)} of ${pair.slots} slots, kappa ${pair.kappa.toFixed(2)}`;
+    const againstSecond = second ? agreement(resolved.slots, second, asked) : undefined;
+    const both = second ? agreement(resolved.slots, bothGold(gold, second), asked) : undefined;
     if (sentKeys.join(",") !== asked.map((a) => a.key).join(",")) flags.asked = `the job sent ${sentKeys.length} slots, the suite scored ${asked.length}`;
     const excerpt = asked.slice(0, 8).map((a) => {
       const id = resolved.slots[a.key]?.asset ?? "";
@@ -122,6 +135,8 @@ export const suite: Suite = {
         ...common, validIds: r4(s.validIds), schemaValid: check.schemaValid, tagOverlap: r4(s.tagOverlap),
         duplicateSprites: s.duplicateSprites, eraMismatch: s.eraMismatch, mismatches: s.mismatches, changed: s.changed,
         ...(s.goldAgreement === undefined ? {} : { goldAgreement: r4(s.goldAgreement) }),
+        ...(againstSecond === undefined ? {} : { goldAgreementSecond: r4(againstSecond) }),
+        ...(both === undefined ? {} : { goldAgreementBoth: r4(both) }),
       },
       ...(Object.keys(flags).length ? { flags } : {}),
       excerpt,

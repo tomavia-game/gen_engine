@@ -1,0 +1,277 @@
+{
+ "game": "stored_open_city",
+ "labelledBy": "openai:gpt-6.2-astra, from library descriptions",
+ "date": "2026-12-14",
+ "promptHash": "91f9fca41391d190104a99995ef45a2d25658cc558c22fced91deab10ed9558c",
+ "slots": {
+  "player": {
+   "ok": [
+    "chr_m_driver"
+   ],
+   "why": "The leather jacket and driving gloves fit a streetwise hero carrying a tire iron."
+  },
+  "enemy:beat_cop": {
+   "ok": [
+    "enm_m_patrol_officer"
+   ],
+   "why": "The navy uniform, cap and baton identify the pursuing beat cop."
+  },
+  "enemy:crane_runner": {
+   "ok": [
+    "enm_m_biker",
+    "enm_m_dock_bruiser"
+   ],
+   "why": "Both read as street-gang pursuers carrying a swinging melee weapon rather than a gun."
+  },
+  "enemy:riot_officer": {
+   "ok": [
+    "enm_m_riot_officer"
+   ],
+   "why": "The clear shield, helmet and padded police armour match the riot officer."
+  },
+  "enemy:crane_gunner": {
+   "ok": [
+    "enm_m_gang_shooter"
+   ],
+   "why": "The sunglasses and pistol distinguish this gang gunman from the uniformed shooters."
+  },
+  "proj:crane_gunner": {
+   "ok": [
+    "prj_bullet"
+   ],
+   "why": "A conventional bullet matches the gunman's pistol."
+  },
+  "enemy:crane_bruiser": {
+   "ok": [
+    "enm_m_biker"
+   ],
+   "why": "The sleeveless vest and exposed arms give the biker a credible charging gang-brawler silhouette."
+  },
+  "enemy:rooftop_spotter": {
+   "ok": [
+    "enm_m_marksman",
+    "enm_m_mercenary"
+   ],
+   "why": "Both are modern human riflemen, with the marksman's scope making the sniper role clearest."
+  },
+  "proj:rooftop_spotter": {
+   "ok": [
+    "prj_bullet"
+   ],
+   "why": "The rifle fires a bullet; its red sight is not the projectile."
+  },
+  "enemy:tower_guard": {
+   "ok": [
+    "enm_m_security_guard",
+    "enm_m_patrol_officer"
+   ],
+   "why": "Corporate security fits the tower post best, while the patrol officer supplies the baton-guard silhouette."
+  },
+  "boss:silas_crane": {
+   "ok": [
+    "bos_m_crime_boss"
+   ],
+   "why": "The tall, formally dressed crime boss fits Crane's underworld status and ranged attacks despite the different outfit."
+  },
+  "proj:silas_crane": {
+   "ok": [
+    "prj_lightning_orb"
+   ],
+   "why": "The crackling orb visibly conveys an electric attack."
+  },
+  "npc:mama_ines": {
+   "ok": [
+    "chr_m_neighbour"
+   ],
+   "why": "The white hair and knitted cardigan preserve Mama Ines's distinctive older-neighbour appearance."
+  },
+  "npc:deke": {
+   "ok": [
+    "chr_m_arms_dealer",
+    "chr_m_mechanic"
+   ],
+   "why": "The vested dealer fits the underworld shopkeeper, while the mechanic offers a workwear-clad shop-counter alternative."
+  },
+  "npc:tavi": {
+   "ok": [
+    "chr_m_courier"
+   ],
+   "why": "The young woman in a street jacket with a messenger bag matches Tavi's cargo-carrying silhouette."
+  },
+  "npc:detective_mara_holt": {
+   "ok": [
+    "chr_m_detective"
+   ],
+   "why": "The trench-coated woman with a notebook reads as a seasoned detective."
+  },
+  "npc:silas_crane": {
+   "ok": [],
+   "why": "None depicts a formally suited man who would read as Crane outside the boss fight."
+  },
+  "npc:pip": {
+   "ok": [
+    "chr_m_dockworker"
+   ],
+   "why": "The nervous young man in bright orange closely matches Pip's most visible traits."
+  },
+  "npc:vic_sorrel": {
+   "ok": [
+    "chr_m_office_worker",
+    "chr_m_clerk"
+   ],
+   "why": "The suited office worker fits Vic's outline, and the skinny clerk with paperwork reads as an accountant."
+  },
+  "npc:lark": {
+   "ok": [],
+   "why": "None depicts a modern woman with the armed, leather-coated silhouette of Crane's lieutenant."
+  },
+  "npc:juno": {
+   "ok": [
+    "chr_m_delivery_rider",
+    "chr_m_dockworker"
+   ],
+   "why": "The rider supplies Juno's backpack silhouette, while the nervous young dockworker fits the vulnerable civilian role."
+  },
+  "item:cash": {
+   "ok": [
+    "itm_banknote_roll",
+    "itm_banknote_stack"
+   ],
+   "why": "Both show bills directly, with the roll also matching the rubber band."
+  },
+  "item:pistol": {
+   "ok": [],
+   "why": "The shortlist has pistol supplies but no handgun icon."
+  },
+  "item:crane_ledger": {
+   "ok": [
+    "itm_magic_tome"
+   ],
+   "why": "The thick clasped book can visually stand in for an ornate bound ledger."
+  },
+  "item:soft_shoes": {
+   "ok": [
+    "itm_dash_boots"
+   ],
+   "why": "The sneakers match the footwear without adding conspicuous mechanical springs."
+  },
+  "item:tower_keycard": {
+   "ok": [
+    "itm_keycard",
+    "itm_keycard_red",
+    "itm_keycard_blue",
+    "itm_keycard_green"
+   ],
+   "why": "All four are chipped plastic access cards, with the white card closest to the specified face."
+  },
+  "item:body_armor": {
+   "ok": [
+    "itm_ballistic_vest"
+   ],
+   "why": "The dark strapped ballistic vest matches the Kevlar torso armour."
+  },
+  "item:med_kit": {
+   "ok": [
+    "itm_health_pack"
+   ],
+   "why": "The white medical kit with a red cross matches the pickup directly."
+  },
+  "item:chrome_dice": {
+   "ok": [
+    "itm_lucky_dice"
+   ],
+   "why": "The paired dice match the collectible's shape despite the different finish."
+  },
+  "item:pistol_ammo": {
+   "ok": [
+    "itm_pistol_ammo"
+   ],
+   "why": "The icon shows the specified cardboard box of brass pistol rounds."
+  },
+  "item:smg_ammo": {
+   "ok": [
+    "itm_machine_pistol_magazine"
+   ],
+   "why": "The long black loaded magazine matches the SMG stick magazine."
+  },
+  "item:pipe_bomb_item": {
+   "ok": [
+    "itm_round_bomb"
+   ],
+   "why": "The lit fuse makes this recognizable as a throwable bomb despite its round casing."
+  },
+  "item:submachine_gun_item": {
+   "ok": [],
+   "why": "None of the inventory icons depicts a modern compact automatic firearm."
+  },
+  "item:smg_rounds": {
+   "ok": [
+    "itm_pistol_ammo",
+    "itm_machine_pistol_magazine"
+   ],
+   "why": "The boxed brass rounds match the packaging, while the loaded machine-pistol magazine identifies the intended ammunition."
+  },
+  "item:padded_vest": {
+   "ok": [
+    "itm_ballistic_vest",
+    "itm_padded_vest"
+   ],
+   "why": "The ballistic vest matches the straps and protective front, while the quilted vest preserves the padded torso silhouette."
+  },
+  "item:torn_receipt": {
+   "ok": [
+    "itm_folded_note",
+    "itm_torn_page"
+   ],
+   "why": "A folded slip matches the description, and a torn paper scrap also reads as a damaged receipt."
+  },
+  "item:pips_scrawl": {
+   "ok": [
+    "itm_folded_note",
+    "itm_torn_page"
+   ],
+   "why": "The folded note matches the stated form, and the scribbled page fits Pip's handwriting."
+  },
+  "item:dock_manifest": {
+   "ok": [
+    "itm_folded_note",
+    "itm_torn_page"
+   ],
+   "why": "Both are loose paper documents, with the folded note closest to the manifest's specified appearance."
+  },
+  "weapon:tire_iron": {
+   "ok": [
+    "wpn_crowbar"
+   ],
+   "why": "The hooked steel bar reproduces the tire iron's distinctive bent tool silhouette."
+  },
+  "weapon:pistol": {
+   "ok": [
+    "wpn_pistol"
+   ],
+   "why": "The small dark handgun matches the compact semi-automatic sidearm."
+  },
+  "proj:pistol": {
+   "ok": [
+    "prj_bullet"
+   ],
+   "why": "The flying bullet is the recognizable projectile for this pistol."
+  },
+  "weapon:pipe_bomb": {
+   "ok": [],
+   "why": "None of the held sprites depicts a throwable fused explosive."
+  },
+  "proj:pipe_bomb": {
+   "ok": [
+    "prj_black_bomb"
+   ],
+   "why": "The fused bomb reads as the thrown object in flight rather than a flame effect or powered rocket."
+  },
+  "weapon:submachine_gun": {
+   "ok": [
+    "wpn_machine_pistol"
+   ],
+   "why": "The compact boxy firearm and projecting magazine give it the requested stubby SMG profile."
+  }
+ }
+}

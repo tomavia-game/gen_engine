@@ -1,0 +1,154 @@
+{
+ "game": "top_lanternfox",
+ "labelledBy": "openai:gpt-6.2-astra, from library descriptions",
+ "date": "2026-12-14",
+ "promptHash": "9716f0d263aaa470fe84a2e9f3a63633a0c32f55da8c712fd8c928c470c2afa6",
+ "slots": {
+  "enemy:marsh_slime": {
+   "ok": [
+    "enm_sewer_slime",
+    "enm_moss_slime",
+    "enm_jelly_slime"
+   ],
+   "why": "The sludge slime fits the marsh directly, while the moss and jelly slimes have recognizable green hopping blobs."
+  },
+  "enemy:reed_stalker": {
+   "ok": [
+    "enm_vine_lurker"
+   ],
+   "why": "Its camouflaged plant body reads as something that could rise from the marsh reeds."
+  },
+  "enemy:ink_moth": {
+   "ok": [
+    "enm_lantern_moth"
+   ],
+   "why": "The moth has the right wing and body silhouette even without the dripping ink."
+  },
+  "enemy:paper_wraith": {
+   "ok": [
+    "enm_ghost_flicker"
+   ],
+   "why": "The sheet ghost has a thin, trailing form that can read as haunted paper."
+  },
+  "proj:paper_wraith": {
+   "ok": [],
+   "why": "None of the shots resembles a torn letter or a spectral paper scrap."
+  },
+  "enemy:seal_golem": {
+   "ok": [],
+   "why": "The golems have visible rock, lava, sand or cookie bodies that a hue shift would not turn into sealing wax."
+  },
+  "enemy:mill_rat": {
+   "ok": [
+    "enm_dungeon_rat"
+   ],
+   "why": "The grey rat with red eyes directly matches the mill vermin."
+  },
+  "enemy:inkwell": {
+   "ok": [],
+   "why": "None of the spawners has the vessel shape of a cracked inkwell."
+  },
+  "boss:the_unread": {
+   "ok": [],
+   "why": "Even the floating eye has tentacles rather than the defining mass of swirling envelopes."
+  },
+  "proj:the_unread": {
+   "ok": [],
+   "why": "None of the projectiles reads as mail or an envelope."
+  },
+  "npc:postmaster_ode": {
+   "ok": [],
+   "why": "Neither the owl mentor nor the uniformed humans would be recognizable as a badger postmaster."
+  },
+  "npc:hermit_sedge": {
+   "ok": [],
+   "why": "Neither the patch-cloaked human nor the marsh frog has the long-billed silhouette of a heron."
+  },
+  "npc:miller_ghost": {
+   "ok": [],
+   "why": "The translucent figures read as human ghosts rather than an old mole miller."
+  },
+  "item:letter_fen": {
+   "ok": [
+    "itm_wax_letter",
+    "itm_sealed_letter"
+   ],
+   "why": "Both depict a delivery letter, though neither shows the wheat stamp."
+  },
+  "item:letter_sedge": {
+   "ok": [
+    "itm_wax_letter",
+    "itm_sealed_letter"
+   ],
+   "why": "Both preserve the envelope silhouette despite using wax instead of a reed tie."
+  },
+  "item:letter_miller": {
+   "ok": [
+    "itm_wax_letter",
+    "itm_sealed_letter"
+   ],
+   "why": "Both show the defining wax-sealed letter."
+  },
+  "item:last_letter": {
+   "ok": [
+    "itm_wax_letter",
+    "itm_sealed_letter"
+   ],
+   "why": "Both read as the final envelope even without its special glow."
+  },
+  "item:glim": {
+   "ok": [
+    "itm_gold_coin"
+   ],
+   "why": "The shiny standalone gold coin matches a single Glim pickup."
+  },
+  "item:heart_bun": {
+   "ok": [],
+   "why": "None depicts a heart-shaped baked good; the heart icons lack any sign of bread."
+  },
+  "item:flare_kit": {
+   "ok": [],
+   "why": "Neither the plant bundles nor the toolboxes depict bundled signal flares."
+  },
+  "item:cellar_key": {
+   "ok": [
+    "itm_iron_key",
+    "itm_gear_key"
+   ],
+   "why": "The old iron key fits the cellar lock, and the gear bow offers a recognizable wheel motif."
+  },
+  "item:wax_key": {
+   "ok": [
+    "itm_flame_key"
+   ],
+   "why": "The solid red key is a plausible shaped-wax key despite its flame-shaped bow."
+  },
+  "weapon:lantern_swing": {
+   "ok": [
+    "wpn_lantern_on_pole"
+   ],
+   "why": "The hanging lantern and short grip make the swinging light immediately recognizable."
+  },
+  "weapon:spark_toss": {
+   "ok": [],
+   "why": "The held tools and guns would show a physical weapon instead of a small conjured spark."
+  },
+  "proj:spark_toss": {
+   "ok": [
+    "prj_fireball"
+   ],
+   "why": "A small trailing ball of fire reads as a tossed spark."
+  },
+  "weapon:flare_burst": {
+   "ok": [],
+   "why": "None of the held weapons depicts a bright flare itself."
+  },
+  "proj:flare_burst": {
+   "ok": [
+    "prj_fireball",
+    "prj_rocket"
+   ],
+   "why": "The fireball conveys the bright burst, while the rocket’s orange trail can read as a flying signal flare."
+  }
+ }
+}

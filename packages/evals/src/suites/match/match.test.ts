@@ -105,6 +105,13 @@ describe("match suite", () => {
     expect(side.metrics.slots).toBe(18);
     expect(side.metrics.goldAgreement).toBeGreaterThan(0.5);
     expect(side.metrics.baselineAgreement).toBeGreaterThan(0.5);
+    // Scored against the second labeller and against both, with the labellers' agreement on the item and the run.
+    expect(side.metrics.goldAgreementSecond).toBeGreaterThan(0.3);
+    expect(side.metrics.goldAgreementBoth).toBeGreaterThan(0.3);
+    expect(side.flags?.labellers).toMatch(/kappa/);
+    expect(a.run.notes.some((n) => n.includes("Cohen's kappa"))).toBe(true);
+    expect(suite.limits.some((l) => l.includes("not a Claude model"))).toBe(true);
+    expect(suite.defaultReps).toBe(3);
     expect(side.excerpt).toContain("player ->");
   }, 120_000);
 
