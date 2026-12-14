@@ -123,7 +123,7 @@ export async function publishVersion(deps: { storage: Storage }, input: PublishI
         specUrl: storage.publicUrl(draft.bundle), assetsUrl: storage.publicUrl(draft.assets), thumbUrl: input.thumbUrl ?? cur.thumbUrl,
         ...(input.mature ? { mature: true as const, themes: meta.themes?.length ? meta.themes : input.mature.themes } : {}),
         ...(bundle.spec.open ? { open: true } : {}),
-        draftKey: draft.bundle, draftAssetsKey: draft.assets, updatedAt: now,
+        draftKey: draft.bundle, draftAssetsKey: draft.assets, updatedAt: now, check: undefined,
       };
       if (await storage.putGameIf(kept, cur)) return { game: kept, version: cur.version, draft: true };
       continue;
@@ -158,6 +158,8 @@ export async function publishVersion(deps: { storage: Storage }, input: PublishI
       contentVersion: input.reason === "controls" && cur ? (cur.contentVersion ?? cur.version) : version,
       publishedAt: cur?.publishedAt ?? now,
       updatedAt: now,
+      // A check describes the version it was made for; a new version starts unchecked.
+      check: undefined,
       history: [...(cur?.history ?? []), { version, at: now, reason: input.reason }].slice(-PUBLISH_HISTORY),
     };
     if (await storage.putGameIf(next, cur)) claimed = next;

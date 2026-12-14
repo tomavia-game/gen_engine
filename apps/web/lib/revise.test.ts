@@ -237,3 +237,12 @@ describe("creator area: shown only when the server offers editing", () => {
     expect(FORM_CLOSED_CODES).toEqual(["revision_broken", "revisions_off"]);
   });
 });
+
+describe("checkLine", () => {
+  it("tells the creator only when the game could not be proved on the newer engine, and what to do", async () => {
+    const { checkLine } = await import("./revise");
+    expect(checkLine({ verdict: "fails" })).toMatch(/can no longer finish it.*Describe a change below/);
+    for (const verdict of ["passes", "new_numbers", "repair"]) expect(checkLine({ verdict })).toBeUndefined();
+    expect(checkLine(undefined)).toBeUndefined();
+  });
+});

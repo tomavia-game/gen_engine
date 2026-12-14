@@ -155,15 +155,23 @@ interface Result {
  * and the names it takes come from the revised bundle, so replaced things stop being described and
  * new names are the ones later games avoid. What the game is about (the axes and keywords, with the
  * concept line and its embedding made from them) came from the creator's original request, which a
- * revision does not have: those are kept from the card the game had.
+ * revision does not have: those are kept from the card the game had, with the label that says where
+ * they came from.
  */
 export function revisedCard(fresh: ReferenceCard, old: ReferenceCard | null): ReferenceCard {
   if (!old) return fresh;
-  const { embedding: _dropped, ...what } = fresh.what;
+  // `subject` says where the keywords came from, so it travels with them: the old card's label, or none
+  // when the old card has none (it is then labelled by the library's upkeep, references.ts). Never the
+  // fresh card's, which is "text" because a revision has no request.
+  const { embedding: _dropped, subject: _fresh, ...what } = fresh.what;
   return {
     ...fresh,
     mature: fresh.mature || old.mature,
-    what: { ...what, axes: old.what.axes, keywords: old.what.keywords, concept: old.what.concept, ...(old.what.embedding ? { embedding: old.what.embedding } : {}) },
+    what: {
+      ...what, axes: old.what.axes, keywords: old.what.keywords, concept: old.what.concept,
+      ...(old.what.subject ? { subject: old.what.subject } : {}),
+      ...(old.what.embedding ? { embedding: old.what.embedding } : {}),
+    },
   };
 }
 

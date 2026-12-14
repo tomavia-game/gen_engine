@@ -9,7 +9,7 @@
  * repairs degrade to code defaults on failure. Only the brief and skeleton are
  * required. With a reviewed plan (plan.ts) the brief and story come from it.
  */
-import { parseSpec, type BuildRecord, type GameBundle, type GameSpec, type PipelineHost, type PipelineInput, type PipelineOutput, type Reveal, type StageId, type VerifyReport } from "@gen/spec";
+import { parseSpec, referenceCheckNote, type BuildRecord, type GameBundle, type GameSpec, type PipelineHost, type PipelineInput, type PipelineOutput, type ReferenceCheckSummary, type Reveal, type StageId, type VerifyReport } from "@gen/spec";
 import { applyAnswers, isIntakeState, type IntakeState } from "./authoring/axes";
 import type { BriefOut, SkeletonOut } from "./authoring/schemas";
 import { AssetJob } from "./assets/resolve";
@@ -46,6 +46,7 @@ import { isPlanState, type PlanState } from "./stages/plan-state";
 import { OPEN_BUDGET, REGIONAL_BUDGET, budgetOf } from "./util/budget";
 import { axesRecord } from "./reference/axes";
 import { referenceCheck } from "./reference/check";
+import { REFERENCE_TUNING } from "./reference/similarity";
 import { startStateImages } from "./visuals/act";
 import { collisionNotes, loadTakenNames } from "./reference/names";
 import { packForMode, referenceMode } from "./reference/mode";
@@ -87,6 +88,8 @@ export interface PipelineDebug {
   text: Omit<TextPassResult, "sections">;
   worldSlots: string;
   totalMs: number;
+  /** What the reference check did (absent for a host that keeps no library). */
+  references?: ReferenceCheckSummary;
 }
 
 export { PipelineError };
@@ -277,7 +280,7 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
   const hasLibrary = !!host.loadReferences || !!host.saveReference;
   // PIPELINE_REFERENCES (reference/mode.ts): "off" makes no check, "art" (the default) hides the set-ups from the stages.
   const refMode = referenceMode(host.env);
-  const referencesReady = refMode === "off" ? Promise.resolve(null) : referenceCheck({ host, axes: axesRecord(axes), ...(run.open ? { open: run.open } : {}), prompt: input.prompt, mature: !!policy.mature, log: run.log }).catch((err) => {
+  const referencesReady = refMode === "off" ? Promise.resolve(null) : referenceCheck({ host, axes: axesRecord(axes), ...(run.open ? { open: run.open } : {}), prompt: input.prompt, mature: !!policy.mature, log: run.log, report: (s) => (run.referenceCheck = { mode: refMode, ...s }) }).catch((err) => {
     run.log(`[references] check failed: ${String((err as Error).message).slice(0, 160)}`);
     return null;
   });
@@ -303,7 +306,11 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
   });
 
   run.references = packForMode(await referencesReady, refMode);
-  if (run.references) run.notes.push(`references: ${run.references.sources.map((r) => `${r.gameId} ${r.score.toFixed(2)}`).join(", ")}`);
+  // A library that could not be read is a fault and is written down; "nothing close enough" is not.
+  // One note in every case a library exists (off, unread, empty, nothing close, used), so the record of a job
+  // always says what the check did. What the game then took is added when it is finished (finish.ts).
+  if (refMode === "off" && host.loadReferences) run.referenceCheck = { mode: "off", state: "off", cards: 0, compared: 0, bar: REFERENCE_TUNING.useAt };
+  if (run.referenceCheck) run.notes.push(referenceCheckNote(run.referenceCheck));
 
   const assets = new AssetJob(run);
   void assets.loadLibrary();
@@ -364,7 +371,7 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
     rr = await verifyAndRepair(run, sections);
   } catch (err) {
     // The authored sections go with a failure so the game can be replayed through verification (scripts/replay.ts).
-    if (err instanceof PipelineError) err.detail = { ...err.detail, notes: run.notes, text: { ...text, sections: undefined }, sections };
+    if (err instanceof PipelineError) err.detail = { ...err.detail, notes: run.notes, ...(run.referenceCheck ? { references: run.referenceCheck } : {}), text: { ...text, sections: undefined }, sections };
     throw err;
   }
   // Playtests and repairs are over: verify (and repair, when it ran) are done before art and packaging.
@@ -406,6 +413,7 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
       repair: { rounds: rr.rounds, degraded: rr.degraded, compileRepairs: rr.compileRepairs, ladder: rr.ladder }, visual,
       text: { issuesBefore: text.issuesBefore, issuesAfter: text.issuesAfter, comprehension: text.comprehension, rewritten: text.rewritten, fallback: text.fallback, ...(text.skipped ? { skipped: text.skipped } : {}) }, worldSlots: fin.worldError ? `unavailable: ${fin.worldError}` : "worldgen",
       totalMs: deadline.elapsed(),
+      ...(run.referenceCheck ? { references: run.referenceCheck } : {}),
     },
   };
 }
@@ -479,5 +487,6 @@ export function buildRecordOf(output: PipelineOutput, debug: PipelineDebug): Bui
   return {
     notes: debug.notes, timings: debug.timings, totalMs: debug.totalMs, report: output.report,
     repair: debug.repair, breakdown: debug.breakdown, text: debug.text, sections: debug.sections,
+    ...(debug.references ? { references: debug.references } : {}),
   };
 }

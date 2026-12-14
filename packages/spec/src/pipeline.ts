@@ -180,6 +180,8 @@ export interface BuildRecord {
   text?: unknown;
   /** The game as written: the authored sections the build started from (replayable). */
   sections?: unknown;
+  /** What the reference check did (reference.ts); absent for a host that keeps no library. */
+  references?: import("./reference").ReferenceCheckSummary;
   /** A failed run: the blocking issues ("code path: message") and the last game it played. */
   issues?: string[];
   spec?: unknown;

@@ -32,7 +32,7 @@ function publicJob(job: StoredJob, editToken?: string): Job {
 }
 
 /** Public view of a stored game. `revisions` is passed only when the caller presented the game's edit token. */
-function publicGame(g: StoredGame, revisions?: RevisionInfo): GameRecord {
+function publicGame(g: StoredGame, revisions?: RevisionInfo, mine = false): GameRecord {
   return {
     id: g.id,
     title: g.title,
@@ -51,6 +51,8 @@ function publicGame(g: StoredGame, revisions?: RevisionInfo): GameRecord {
     ...(g.difficulty ? { difficulty: g.difficulty } : {}),
     ...(g.model && g.model !== "default" ? { model: g.model } : {}),
     ...(g.contentVersion !== undefined ? { contentVersion: g.contentVersion } : {}),
+    // Only the creator is told that their game no longer verifies on the current engine.
+    ...(mine && g.check && g.check.version === g.version ? { check: g.check } : {}),
     ...(revisions ? { revisions } : {}),
   };
 }
@@ -272,7 +274,7 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
     const token = presentedToken(request, url);
     const mine = !!token && tokenMatches(token, game.editTokenHash);
     // With revisions switched off nobody gets `revisions`, so the page shows no edit button.
-    return json(200, { game: publicGame(game, mine && config.revisions ? await revisionInfo(game) : undefined) });
+    return json(200, { game: publicGame(game, mine && config.revisions ? await revisionInfo(game) : undefined, mine) });
   }
 
   /**

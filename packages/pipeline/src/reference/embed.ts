@@ -12,7 +12,8 @@ import type { ReferenceCard } from "@gen/spec";
 export const EMBED_MODEL = "text-embedding-3-small";
 export const EMBED_DIMS = 256;
 export const EMBED_URL = "https://api.openai.com/v1/embeddings";
-const DEFAULT_TIMEOUT_MS = 8_000;
+/** Short on purpose: the game's own card is embedded after the creator was told the game is ready, and a card without an embedding still works (axes and keywords). */
+const DEFAULT_TIMEOUT_MS = 4_000;
 
 const round4 = (x: number) => Math.round(x * 10_000) / 10_000;
 

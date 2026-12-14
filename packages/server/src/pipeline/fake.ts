@@ -2,6 +2,9 @@ import { FIXTURES } from "@gen/spec/fixtures";
 import {
   PLAN_LIMITS,
   PROFILE_FOR,
+  libraryUnreadReuse,
+  referenceCheckNote,
+  type ReferenceCheckSummary,
   parseSpec,
   controlKind,
   controlsEmpty,
@@ -263,9 +266,15 @@ export const fakeRunPipeline: RunPipeline = async (input, host) => {
   if (/\bunplayable\b/i.test(input.prompt)) {
     // As the real ladder's verdict (stages/repair.ts): a PipelineError whose detail carries the run's record.
     await host.progress({ stage: "verify", status: "running", pct: 80, note: "Playing the game" });
+    // The real run checks the library long before it verifies, so a failed run carries what the check did.
+    const read = host.loadReferences ? await host.loadReferences().then((c) => c.length, () => -1) : undefined;
+    const references: ReferenceCheckSummary | undefined = read === undefined ? undefined : read < 0
+      ? { mode: "art", state: "unread", why: "error", cards: 0, compared: 0, bar: 0 }
+      : { mode: "art", state: read ? "none_close" : "empty", cards: read, compared: 0, bar: 0 };
     throw Object.assign(new Error("We couldn't make that game playable this time."), {
       name: "PipelineError",
       detail: {
+        ...(references ? { references } : {}),
         notes: ["simplified to make it playable: side quests cut"],
         issues: ["playtest.softlock regions[1]: the bot could not reach the exit"],
         ladder: { path: "failed", steps: ["trim", "open"], runs: ["first: playtest.softlock"] },
@@ -311,9 +320,22 @@ export const fakeRunPipeline: RunPipeline = async (input, host) => {
   const issues: VerifyReport["issues"] = shots ? [] : [{ code: "pipeline.note", severity: "info", path: "", message: "visual check skipped: no screenshots" }];
   const report: VerifyReport = { ok: true, issues, playtests: [], balance: {}, checklist: [], ms: 1, human };
   const reference = fakeCard(spec, !!spec.meta.mature);
-  const reuse = fakeReuse(reference, (await host.loadReferences?.()) ?? []);
+  // As the real pipeline: a library that cannot be read does not stop the game, and the job says so.
+  let unread: string | undefined;
+  const library = await Promise.resolve(host.loadReferences?.() ?? []).catch((err) => {
+    unread = /^[A-Za-z][A-Za-z0-9]{0,59}$/.test(String((err as Error)?.name)) ? (err as Error).name : "error";
+    return [] as ReferenceCard[];
+  });
+  const reuse = unread ? libraryUnreadReuse() : fakeReuse(reference, library);
+  // What the check did, in the real pipeline's shape (ReferenceCheckSummary); none for a host without a library.
+  const check: ReferenceCheckSummary | undefined = !host.loadReferences
+    ? undefined
+    : unread
+    ? { mode: "art", state: "unread", why: unread, cards: 0, compared: 0, bar: 0 }
+    : { mode: "art", state: !library.length ? "empty" : reuse ? "used" : "none_close", cards: library.length, compared: reuse?.games ?? 0, bar: 0 };
+  if (check) issues.push({ code: "pipeline.note", severity: "info", path: "", message: referenceCheckNote(check) });
   // A small build record, as the real pipeline's (run.ts buildRecordOf): what the server keeps for operators.
-  const record = { notes: ["fake pipeline: fixture game"], report, repair: { rounds: 0 }, sections: { brief: { title: spec.meta.title } } };
+  const record = { notes: ["fake pipeline: fixture game", ...(check ? [referenceCheckNote(check)] : [])], ...(check ? { references: check } : {}), report, repair: { rounds: 0 }, sections: { brief: { title: spec.meta.title } } };
   const out: PipelineOutput = { bundle, report, cost: cost(usd), thumbUrl, reference, ...(reuse ? { reuse } : {}), record };
   return out;
 };
@@ -390,7 +412,7 @@ function fakeCard(spec: GameSpec, mature: boolean): ReferenceCard {
   const family = spec.open?.family ?? "";
   return {
     v: 1, gameId: "", version: 0, at: 0, mature,
-    what: { kind, view: spec.meta.view, render: spec.meta.render, family, axes: {}, keywords: [], concept: [kind, spec.meta.view, family].filter(Boolean).join(" ") },
+    what: { kind, view: spec.meta.view, render: spec.meta.render, family, axes: {}, keywords: [], subject: "request", concept: [kind, spec.meta.view, family].filter(Boolean).join(" ") },
     used: { art: [], world: [], sprites: [], look: {}, palettes: [...new Set(spec.regions.map((r) => r.palette))] },
     made: {
       abilities: [...spec.player.abilities], weapons: [],
@@ -401,7 +423,11 @@ function fakeCard(spec: GameSpec, mature: boolean): ReferenceCard {
   };
 }
 
-export const fakeBuildReference = async (bundle: GameBundle): Promise<ReferenceCard> => fakeCard(bundle.spec, !!bundle.spec.meta.mature);
+export const fakeBuildReference = async (bundle: GameBundle, _env?: Record<string, string | undefined>, previous?: ReferenceCard): Promise<ReferenceCard> => {
+  const card = fakeCard(bundle.spec, !!bundle.spec.meta.mature);
+  // As the real builder: a replaced card's subject is kept.
+  return previous ? { ...card, what: { ...previous.what, subject: previous.what.subject ?? "request" } } : card;
+};
 
 /**
  * The fake re-verification: a game whose title holds "unprovable" is not proved; any other

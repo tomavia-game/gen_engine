@@ -144,6 +144,13 @@ export class LocalStorage implements Storage {
     await this.writeAtomic(this.db("refs", `${card.gameId}.json`), JSON.stringify(card));
   }
 
+  async putReferenceIf(card: ReferenceCard, expected: ReferenceCard): Promise<boolean> {
+    const now = await this.getReference(card.gameId);
+    if (!now || JSON.stringify(now) !== JSON.stringify(expected)) return false;
+    await this.putReference(card);
+    return true;
+  }
+
   async getReference(gameId: string): Promise<ReferenceCard | null> {
     return this.readJson<ReferenceCard>(this.db("refs", `${gameId}.json`));
   }

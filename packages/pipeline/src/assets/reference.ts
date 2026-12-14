@@ -188,8 +188,13 @@ export class ReferenceUse {
         // Portraits follow their character.
         for (const p of needs) if (p.sameAs === need.key) picks.set(p.key, { slot: { asset: proven.asset.id, ...(hue ? { hue } : {}) }, fit: "ok", candidates });
       } else {
-        // A good pick stands; the proven asset leads the shortlist.
-        picks.set(need.key, { ...cur, candidates });
+        // A good pick stands, and stays at the head of the shortlist: it was matched to what this creator's
+        // game says the thing is, and the model that reviews the shortlist tends to take its first entry.
+        // The proven asset is offered right behind it (a chef that worked in a similar game must not lead
+        // the list for a librarian whose own pick is good). When the pick is the proven asset, nothing moves.
+        const head = cur.candidates[0];
+        const behind = !head || head === own || head.asset.id === proven.asset.id ? candidates : [head, first, ...cur.candidates.slice(1).filter((c) => c !== own)];
+        picks.set(need.key, { ...cur, candidates: behind });
       }
       this.art.set(need.key, { asset: proven.asset.id, from: proven.art.from });
     }
