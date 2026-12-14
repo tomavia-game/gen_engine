@@ -43,13 +43,16 @@ export function classifyFailure(err: unknown, stage: StageId, startedAt: number,
   return { ...base, kind: "internal" };
 }
 
-/** Failure codes whose error carries a sentence the engine built for the creator (`detail.reason`). */
-const REASONED_CODES = new Set(["structure.core_lost"]);
+/**
+ * Failure codes whose error carries a sentence the engine built for the creator (`detail.reason`):
+ * the regional ladder's (structure.core_lost) and the open-world ladder's (open.unproven).
+ */
+const REASONED_CODES = new Set(["structure.core_lost", "open.unproven"]);
 
 /**
  * The creator-facing sentence of a failure the engine can explain in the game's own terms
- * (stream L's regional ladder: which parts of which places could not be made playable), or
- * undefined. Only for a PipelineError whose detail names a known code; one line, at most
+ * (the regional ladder: which parts of which places could not be made playable; the open-world
+ * ladder: which missions the test player could not finish and why), or undefined. Only for a PipelineError whose detail names a known code; one line, at most
  * 400 characters. It is shown to the creator of that game as Job.error and stored nowhere else.
  */
 export function creatorReason(err: unknown): string | undefined {
