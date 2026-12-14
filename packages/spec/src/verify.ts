@@ -57,6 +57,44 @@ export interface VerifyReport {
   ms: number;
   /** What the chosen difficulty's human profile found (human.ts). Absent when the human stage did not run. */
   human?: import("./human").HumanReport;
+  /**
+   * Only with VerifyOptions.keep: the balance keys whose stored value the game kept (sorted). Absent otherwise.
+   */
+  kept?: string[];
+  /**
+   * Only with VerifyOptions.keep: every balance key whose value differs from the stored one (a key absent on
+   * either side is 1), with one plain sentence a creator can read on why. Absent otherwise.
+   */
+  retuned?: Retune[];
+}
+
+/** One balance key a verification with VerifyOptions.keep did not keep. */
+export interface Retune {
+  key: string;
+  /** The stored value (1 when the stored balance had no such key). */
+  before: number;
+  /** The value verification settled on (1 when the key is gone). */
+  after: number;
+  /** One plain sentence for the creator, e.g. "The average player could not beat Harvest Stag at the stored numbers: 1 of 3 tries won." */
+  why: string;
+}
+
+/**
+ * A stored game's balance to keep (a revision of a published game). Every stored multiplier is the starting
+ * point: the main playtest runs with it, and a key is kept while the game passes with it (the mid-skill bot wins,
+ * no region asks for its enemy to be eased, and the difficulty's player does not find its boss too hard; a boss
+ * that is easy, or that could not be judged in time, is kept too). Only what fails is tuned, from the stored
+ * numbers. Refs the edit touched are tuned afresh from 1, as without this option. Regional games; an open world
+ * is tuned in full as before and every changed key is listed in VerifyReport.retuned.
+ */
+export interface KeepBalance {
+  /** The stored multipliers (GameBundle.balance without the creator's `bias.*` keys, which verify never sets). */
+  balance: Record<string, number>;
+  /**
+   * Boss, enemy and region ids the edit changed. A key `<ref>.<stat>` of one of them starts from 1; a region
+   * counts for its enemies and its boss.
+   */
+  touched?: string[];
 }
 
 export interface VerifyOptions {
@@ -75,6 +113,8 @@ export interface VerifyOptions {
   finaleFromHome?: boolean;
   /** The human stage: calibration from real play, its budget, or off (human.ts). */
   human?: import("./human").HumanOptions;
+  /** A revision: keep this stored balance where the game still passes with it (KeepBalance). Absent: tune from 1. */
+  keep?: KeepBalance;
 }
 
 /** Static checks plus code-first fixes. Returns the possibly-fixed spec. */

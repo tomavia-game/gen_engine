@@ -35,6 +35,7 @@ import { shareOf } from "./split";
 import { shopPriceIssues } from "./shops";
 import { easeWaves, judgeWaves, waveIssues } from "./waves";
 import { injectedStart, requiredBosses } from "./unmet";
+import { because, keepOf } from "../keep";
 
 // (Not imported from ../../pipeline: a value import from there would make this file part of an import cycle.)
 const hasErrors = (issues: readonly Issue[]) => issues.some((i) => i.severity === "error" && !i.fixed);
@@ -49,7 +50,21 @@ const median = (xs: number[]) => {
 const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
 
 export { judgeBoss, steerHumanBoss, triesToMeasure, type HumanBossBalance, type SteerOptions } from "./judge";
-import { steerHumanBoss, triesToMeasure, type HumanBossBalance, type SteerOptions } from "./judge";
+import { judgeBoss, steerHumanBoss, triesToMeasure, type HumanBossBalance, type SteerOptions } from "./judge";
+
+/** The balance keys steering a boss can write: its health and damage and its adds' (adds.ts). */
+function bossKeys(spec: GameSpec, ref: string): string[] {
+  const a = bossAdds(spec, ref);
+  return [`${ref}.hp`, `${ref}.damage`, ...(a.minions.length ? [`${ref}.minions`] : []), ...a.arena.map((e) => `${e}.damage`)];
+}
+
+/** Why a boss judged at its stored numbers is re-tuned, in one plain sentence ("hard" verdicts only). */
+export function hardWhy(name: string, who: string, b: HumanBossResult, seeds: number, limit: number, pass: HumanPass): string {
+  const won = Math.round(b.wonShare * (b.judged ?? seeds));
+  if (b.wonShare < pass.winShare) return `${who} could not beat ${name} at the stored numbers: ${won} of ${b.judged ?? seeds} seeds won within ${tries(limit)}`;
+  if (b.tries > pass.tries[1]) return `${who} usually beat ${name} only on try ${Math.round(b.tries)} at the stored numbers, later than the difficulty allows (try ${pass.tries[0]} to ${pass.tries[1]})`;
+  return `${who}'s winning fights with ${name} took about ${Math.round(b.seconds)} seconds at the stored numbers, too long for the difficulty`;
+}
 
 export function balanceHumanBoss(spec: GameSpec, world: BuiltWorld, ref: string, start: Injection, base: Record<string, number>, profile: HumanProfile, pass: HumanPass, seed: number, hints: PlanHints, o: SteerOptions): HumanBossBalance {
   const limit = triesToMeasure(profile, pass);
@@ -197,6 +212,9 @@ export const humanStage: VerifyStage = {
       const bosses: HumanBossResult[] = [];
       let changed = false;
       let unproven = false;
+      /** A revision keeping its stored balance (../keep.ts): bosses it did not touch are judged at their stored numbers first. */
+      const keep = keepOf(ctx);
+      const lostTo = new Set(Object.entries(main.run.result.bossFights).filter(([, f]) => !f.won).map(([ref]) => ref));
 
       // 1. Fights: each boss the main run met, then each boss the game requires that it never met (study issue #54),
       // fought from an injected situation (unmet.ts) and balanced like the others.
@@ -231,6 +249,34 @@ export const humanStage: VerifyStage = {
         const share = Math.min(HUMAN_BOSS_SECONDS, Math.max(0, fightSeconds) / (fightList.length - k));
         const purse = { seconds: share };
         fightSeconds -= share;
+        if (keep && !keep.touched.has(s.ref)) {
+          const who = `the ${WHO[profile.id]}`;
+          const name = spec.bosses[bi]!.name;
+          if (lostTo.has(s.ref)) {
+            because(keep, bossKeys(spec, s.ref), `the playtest bot lost to ${name} at the stored numbers`);
+          } else {
+            // One measurement at the stored numbers: a boss the edit did not touch keeps them unless they are too hard.
+            const limit = triesToMeasure(profile, pass);
+            const fights = Array.from({ length: seeds }, (_, i) => humanFight(spec, world, s.ref, s.at, balance, profile, main.seed * 31 + i, d.hints, {
+              tries: limit, minutesPlayed: (s.seconds / 60) * profile.timeFactor * 0.6, cap: pass.seconds[1] * 2, hopeless: 40, deadline: hardEnd, purse,
+            }));
+            const at = judgeBoss(s.ref, fights, pass, limit);
+            if (at.verdict !== "hard") {
+              fightSeconds += purse.seconds;
+              if (s.injected) at.from = "injected";
+              bosses.push(at);
+              if (at.verdict === "unproven") unproven = true;
+              const said = at.verdict === "unproven"
+                ? `${s.ref} kept its stored multipliers without a full judgement: the budget of simulated fighting time ran out before every seed finished its tries (${at.judged ?? 0} of ${seeds} did), and none of them showed it too hard.`
+                : at.verdict === "trivial"
+                  ? `${s.ref} kept its stored multipliers although ${who} usually won at try ${at.tries} (easier than ${LABEL[difficulty]} game asks): the edit did not touch it, so it is not made harder.`
+                  : `${s.ref} kept its stored multipliers: ${who} usually won at try ${at.tries} over ${seeds} seeds.`;
+              issues.push(issue("human.kept", `bosses[${bi}]`, said));
+              return;
+            }
+            because(keep, bossKeys(spec, s.ref), hardWhy(name, who, at, seeds, limit, pass));
+          }
+        }
         const out = balanceHumanBoss(spec, world, s.ref, s.at, balance, profile, pass, main.seed, d.hints, {
           seeds, rounds: 5, purse, deadline: hardEnd, minutesPlayed: (s.seconds / 60) * profile.timeFactor * 0.6,
         });
@@ -351,6 +397,7 @@ export const humanStage: VerifyStage = {
                 eased.push(`${e.enemy} x${balance[k]}`);
               }
               easedNote = eased.join(", ");
+              because(keep, reg.enemies.map((e) => `${e.enemy}.damage`), `the ${WHO[profile.id]} fell ${g.deaths} ${g.deaths === 1 ? "time" : "times"} in ${reg.name} at the stored numbers`);
               issues.push(issue("human.region_hard", `regions[${ri}]`, `${id} cost the ${profile.id} profile ${g.deaths} falls in one playthrough (the limit for ${LABEL[difficulty]} game is ${pass.regionFalls}); its enemies' damage is now ${easedNote} (not played again with it).`,
                 `Lower ${id}'s difficulty or thin its enemy mix.`));
             }
@@ -362,6 +409,7 @@ export const humanStage: VerifyStage = {
             if (w.verdict !== "hard") continue;
             const ease = easeWaves(spec, w, difficulty, entering, REGION_FLOOR);
             for (const [k, v] of Object.entries(ease)) balance[k] = Math.min(balance[k] ?? 1, v);
+            because(keep, Object.keys(ease), `the waves in ${spec.regions.find((r) => r.id === w.region)?.name ?? w.region} were too hard for the ${WHO[profile.id]} at the stored numbers`);
             wavesEased[w.region] = Object.fromEntries(Object.keys(ease).map((k) => [k, balance[k]!]));
             wavesHard = true;
           }
