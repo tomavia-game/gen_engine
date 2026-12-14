@@ -281,6 +281,7 @@ export class OpenWorld3D {
       group: this.group,
       ground: (x: number, y: number) => this.ground(x, y),
       stand: (x: number, y: number) => this.stand(x, y),
+      solid: (x: number, h: number, y: number) => this.solidAt(x, h, y),
       view: () => ({ x: this.cam.fx, y: this.cam.fy, yaw: this.cam.yaw, camera: this.cam.cam, pitch: this.cam.viewPitch, mode: this.cam.mode, fade: this.fadeRing, lift: this.cam.drive ? 0 : this.cam.lift }),
     };
     for (const make of OPEN_EXTRAS) {

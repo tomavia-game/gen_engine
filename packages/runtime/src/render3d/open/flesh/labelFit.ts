@@ -12,6 +12,13 @@
  *   when there is no room: labels clamped to the same edge do not pile up. Labels the
  *   clamp did not move keep their place (on screen, nothing changes).
  *
+ * - kept out of reserved screen rectangles (`FitView.reserved`, the HUD's corner panels): a
+ *   label whose box overlaps one steps to the nearest side of it that keeps it whole, or is
+ *   hidden when none does; such a label counts as moved.
+ *
+ * `signDraw` decides how a sign is drawn against the world (depth tested, or over it with a
+ * fade when a building stands between it and the camera) and `occlusion` measures that.
+ *
  * Screen units are pixels of a screen 720 tall (as `screenSize` in ./view3.ts), x right,
  * y down, so the rule needs no renderer size. Pure; `projectLabel` and `applyFit` work on
  * plain matrices and a sprite's fields, so the whole file is tested in Node.
@@ -40,6 +47,16 @@ export interface FitView {
   margin: number;
   /** Space left between two labels stacked by the clamp. */
   gap?: number;
+  /** Screen rectangles no label may cover (the HUD's panels), normalised: 0..1 of the width and height, y down. */
+  reserved?: readonly NormRect[];
+}
+
+/** A rectangle in normalised screen coordinates: x 0..1 left to right, y 0..1 top to bottom. */
+export interface NormRect {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
 }
 
 export interface Fit {
@@ -71,26 +88,52 @@ export function fitLabels(labels: readonly LabelBox[], view: FitView): Fit[] {
   const boxes: (Box | null)[] = labels.map(() => null);
   const moved: boolean[] = labels.map(() => false);
 
+  const rs: Box[] = (view.reserved ?? []).map((r) => ({ l: r.x0 * W, t: r.y0 * H, r: r.x1 * W, b: r.y1 * H }));
+  const over = (q: Box, p: Box, g: number) => q.l < p.r + g && q.r > p.l - g && q.t < p.b + g && q.b > p.t - g;
+  const inside = (q: Box) => q.l >= m - 1e-6 && q.r <= W - m + 1e-6 && q.t >= m - 1e-6 && q.b <= H - m + 1e-6;
+  /** The nearest position of a box clear of every reserved rectangle and inside the margins, or null. */
+  const clearOf = (bx: Box): Box | null => {
+    let cur = bx;
+    for (let pass = 0; pass < 4; pass++) {
+      const hit = rs.find((r) => over(cur, r, 0));
+      if (!hit) return cur;
+      const w = cur.r - cur.l, h = cur.b - cur.t;
+      const opts: Box[] = [
+        { ...cur, l: hit.l - gap - w, r: hit.l - gap },
+        { ...cur, l: hit.r + gap, r: hit.r + gap + w },
+        { ...cur, t: hit.t - gap - h, b: hit.t - gap },
+        { ...cur, t: hit.b + gap, b: hit.b + gap + h },
+      ].filter(inside);
+      if (!opts.length) return null;
+      const blocked = (q: Box) => (rs.some((r) => over(q, r, 0)) ? 1 : 0);
+      const moveOf = (q: Box) => Math.abs(q.l - bx.l) + Math.abs(q.t - bx.t);
+      opts.sort((a, b) => blocked(a) - blocked(b) || moveOf(a) - moveOf(b));
+      cur = opts[0]!;
+    }
+    return rs.some((r) => over(cur, r, 0)) ? null : cur;
+  };
+
   labels.forEach((L, i) => {
     if (L.behind || !(L.ax >= 0 && L.ax <= W && L.ay >= 0 && L.ay <= H) || !(L.width > 0 && L.height > 0)) return;
     const k = Math.min(1, (W - 2 * m) / L.width, (H - 2 * m) / L.height);
     const w = L.width * k, h = L.height * k;
     const l0 = L.ax - L.cx * w, b0 = L.ay + L.cy * h;
-    const l = Math.min(Math.max(l0, m), W - m - w);
-    const b = Math.min(Math.max(b0, m + h), H - m);
-    const dx = l - l0, dy = b - b0;
+    const l1 = Math.min(Math.max(l0, m), W - m - w);
+    const b1 = Math.min(Math.max(b0, m + h), H - m);
+    const bx = rs.length ? clearOf({ l: l1, t: b1 - h, r: l1 + w, b: b1 }) : { l: l1, t: b1 - h, r: l1 + w, b: b1 };
+    if (!bx) return;
+    const dx = bx.l - l0, dy = bx.b - b0;
     out[i] = { visible: true, dx, dy, k };
-    boxes[i] = { l, t: b - h, r: l + w, b };
+    boxes[i] = bx;
     moved[i] = Math.abs(dx) > 1e-6 || Math.abs(dy) > 1e-6;
   });
 
   // Unmoved labels are fixed; each moved one, in priority order, steps clear of what is placed.
-  const placed: Box[] = [];
+  const placed: Box[] = [...rs];
   boxes.forEach((bx, i) => {
     if (bx && !moved[i]) placed.push(bx);
   });
-  const hits = (q: Box) => placed.find((p) => q.l < p.r + gap && q.r > p.l - gap && q.t < p.b + gap && q.b > p.t - gap);
-  const inside = (q: Box) => q.l >= m - 1e-6 && q.r <= W - m + 1e-6 && q.t >= m - 1e-6 && q.b <= H - m + 1e-6;
+  const hits = (q: Box) => placed.find((p) => over(q, p, gap));
   boxes.forEach((bx, i) => {
     if (!bx || !moved[i]) return;
     let cur = bx;
@@ -202,14 +245,102 @@ export interface WorldLabel {
 }
 
 /**
+ * The open-world HUD's corner panels as reserved rectangles for a screen of `aspect`.
+ *
+ * The 3D layer does not know where the DOM HUD drew its panels (no channel for that exists in
+ * ../../../contracts.ts), so these are fixed, conservative boxes matching ui/open/styles.ts:
+ * - bottom left, the minimap cluster (`.gx-ow-cluster`: the wanted panel, the minimap, the
+ *   route, clock and money chips and the menu buttons): 1em from the left, 0.9em from the
+ *   bottom, 16em wide and about 22em tall when the wanted panel shows its tip;
+ * - top right, the mission panel (`.gx-ow-panel`): 4.2em from the right, 0.9em from the top,
+ *   up to 21em wide and about 12em tall.
+ * One HUD em is `clamp(12px, 2.25cqmin, 21px)` (ui/styles.ts); HUD_EM takes it as a share of
+ * the screen height a little over the unclamped value at 540 px, so the boxes err large.
+ */
+export const HUD_EM = 0.026;
+export function hudReserved(aspect: number): NormRect[] {
+  const ex = HUD_EM / Math.max(0.1, aspect), ey = HUD_EM;
+  return [
+    { x0: 0, y0: 1 - (0.9 + 22) * ey, x1: (1 + 16) * ex, y1: 1 },
+    { x0: 1 - (4.2 + 21) * ex, y0: 0, x1: 1, y1: (0.9 + 12) * ey },
+  ];
+}
+
+/** Dev switch (harness `signover=0`): off draws signs depth tested unless the fit moved them, as before #193. */
+export const SIGN_OVER = { on: true };
+
+/** Dev switch (harness `hudreserve=0`): off lets labels cover the HUD's corners, as before, for before shots. */
+export const HUD_RESERVE = { on: true };
+
+/**
+ * How a sign is drawn against the world.
+ * - `read`: within this many tiles of the camera's focus a sign is drawn over the world, so a
+ *   neighbouring building never cuts it in half; beyond, it is depth tested as before (a sign
+ *   across the city never shows through the blocks between).
+ * - `dim`: with the overhead camera, the opacity of a near sign whose sightline a building
+ *   blocks entirely (partly blocked, in proportion): dimmed, not cut. From the street (chase,
+ *   first person) a near sign fades out instead as it goes behind a wall, as depth testing
+ *   would hide it, but whole and gradually.
+ * - `rate`: how fast the opacity follows (1 / seconds), so a sightline crossing a corner fades.
+ */
+export const SIGN_DRAW = { read: 18, dim: 0.4, rate: 8 } as const;
+
+export interface SignDraw {
+  /** Drawn over the world (depth test off). */
+  over: boolean;
+  /** Target opacity. */
+  alpha: number;
+}
+
+/**
+ * The draw rule for one sign: `dist` tiles from the camera's focus, `occluded` the share of its
+ * sightlines a building blocks (`occlusion`), `moved` whether the fit moved or shrank it.
+ */
+export function signDraw(mode: "overhead" | "chase" | "first", dist: number, occluded: number, moved: boolean): SignDraw {
+  const occ = Math.max(0, Math.min(1, occluded));
+  if (moved) return { over: true, alpha: mode === "overhead" ? 1 - (1 - SIGN_DRAW.dim) * occ : 1 - occ };
+  if (dist > SIGN_DRAW.read) return { over: false, alpha: 1 };
+  return { over: true, alpha: mode === "overhead" ? 1 - (1 - SIGN_DRAW.dim) * occ : 1 - occ };
+}
+
+/**
+ * Share of the sightlines from `eye` to `points` (three's axes: x, height, sim y) that pass
+ * through something solid, sampled every `step` tiles. The last `skip` tiles before each point
+ * are not sampled: a sign hangs against its own building's front.
+ */
+export function occlusion(eye: readonly [number, number, number], points: readonly (readonly [number, number, number])[], solid: (x: number, h: number, y: number) => boolean, step = 0.5, skip = 1): number {
+  if (!points.length) return 0;
+  let n = 0;
+  for (const p of points) {
+    const dx = p[0] - eye[0], dy = p[1] - eye[1], dz = p[2] - eye[2];
+    const len = Math.hypot(dx, dy, dz);
+    for (let d = step; d < len - skip; d += step) {
+      const t = d / len;
+      if (solid(eye[0] + dx * t, eye[1] + dy * t, eye[2] + dz * t)) {
+        n++;
+        break;
+      }
+    }
+  }
+  return n / points.length;
+}
+
+/** Exponential approach of `cur` to `want` over `dt` seconds at `rate` per second. */
+export function approach(cur: number, want: number, dt: number, rate: number): number {
+  return cur + (want - cur) * (1 - Math.exp(-Math.max(0, dt) * rate));
+}
+
+/**
  * Project, fit and apply a layer's labels for this frame, in priority order (nearest
  * first). Call after the camera moved (`OpenExtra.finish`). Returns the fits (tests, shots).
+ * The HUD's corner panels are kept clear (`hudReserved`) unless `reserved` says otherwise.
  */
-export function fitWorldLabels(cam: CamMats, labels: readonly WorldLabel[]): Fit[] {
+export function fitWorldLabels(cam: CamMats, labels: readonly WorldLabel[], reserved?: readonly NormRect[]): Fit[] {
   if (!LABEL_FIT.on) return [];
   const aspect = aspectOf(cam);
   const boxes = labels.map((l) => projectLabel(cam, l.pos, l.sx, l.sy, l.cx, l.cy, aspect));
-  const fits = fitLabels(boxes, { width: SCREEN_H * aspect, height: SCREEN_H, margin: LABEL_MARGIN });
+  const res = reserved ?? (HUD_RESERVE.on ? hudReserved(aspect) : []);
+  const fits = fitLabels(boxes, { width: SCREEN_H * aspect, height: SCREEN_H, margin: LABEL_MARGIN, reserved: res });
   labels.forEach((l, i) => applyFit(l.sprite, fits[i]!, boxes[i]!, l.sx, l.sy));
   return fits;
 }

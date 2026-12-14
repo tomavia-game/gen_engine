@@ -8,6 +8,9 @@
 // three's sprite shader places a sprite's corners (anchor in view space plus (corner - center) x scale,
 // then projected), independently of labelFit's own maths. After: every visible sign's box lies inside the
 // viewport. Before: the target sign's box crosses the edge (the fault, shown, not asserted as a pass).
+// Then (#193) two overhead cases, before (`labelfit=0&signover=0&hudreserve=0`) and after: a sign whose
+// sightline a neighbouring building blocks (after: drawn over the world, dimmed, whole), and a sign whose
+// anchor lies under the wanted panel's corner (after: its box clear of the HUD's reserved corners).
 //
 // Needs the bundle: npx tsx scripts/build-open3d.ts open_saltmarrow (built here when missing).
 // Usage: node scripts/label-shots.mjs [--out DIR] [--port 5191]
@@ -93,7 +96,23 @@ const MEASURE = ({ dx, dy, turn, yaw, frames }) => {
   e.x += 1;
   const perTile = toCss(e.project(cam)).x - a.x;
   const pe = sim.state.entities.find((x) => x.id === sim.state.player.entity);
-  return { cw, ch, yaw: o.cam.yaw, cam: cam.position.toArray().map((v) => +v.toFixed(1)), perTile, player: pe ? [pe.x, pe.y] : null, target: { anchor: a, visible: target.visible, depthTest: target.material.depthTest, ...box(target) }, visible };
+  // Share of the target's sightlines (foot, middle, top of the card) through a building, sampled here
+  // from the world's own solid test, independently of city.ts.
+  const up = cam.up.clone().applyQuaternion(cam.quaternion).normalize();
+  let hit = 0;
+  for (const k of [0.15, 0.5, 0.85]) {
+    const p = target.position.clone().addScaledVector(up, target.scale.y * k), c = cam.position;
+    const len = p.distanceTo(c);
+    for (let d = 0.5; d < len - 1; d += 0.5) {
+      const q = c.clone().lerp(p, d / len);
+      if (o.solidAt(q.x, q.y, q.z)) {
+        hit++;
+        break;
+      }
+    }
+  }
+  const reserved = window.__hudReserved(cw / ch).map((r) => ({ left: r.x0 * cw, top: r.y0 * ch, right: r.x1 * cw, bottom: r.y1 * ch }));
+  return { cw, ch, yaw: o.cam.yaw, cam: cam.position.toArray().map((v) => +v.toFixed(1)), perTile, player: pe ? [pe.x, pe.y] : null, reserved, target: { anchor: a, visible: target.visible, depthTest: target.material.depthTest, opacity: +target.material.opacity.toFixed(2), occluded: +(hit / 3).toFixed(2), ...box(target) }, visible };
 };
 const measure = (o = {}) => page.evaluate(MEASURE, { dx: door.x, dy: door.y, frames: 1, ...o });
 const deg = Math.PI / 180;
@@ -176,6 +195,66 @@ try {
       }
     }
   }
+  // #193: an overhead shot where a building stands between the camera and the sign (it was cut in
+  // half), and one with the sign's anchor under the wanted panel's corner (bottom left, where the
+  // minimap cluster is). Before: `labelfit=0&signover=0&hudreserve=0`. After: the target is drawn whole,
+  // inside the viewport, outside the HUD's reserved corners, over the world, and dimmed when occluded.
+  const signsAt = [...(bundle.spec.properties ?? []).map((p) => p.at), ...(bundle.spec.jobs ?? []).map((j) => j.at).filter(Boolean)];
+  const doors = [...new Set(signsAt)].map((id) => bundle.world.areas.open.open.pois.find((p) => p.id === id)).filter(Boolean).map((p) => ({ id: p.id, ...(p.door ?? { x: p.x, y: p.y }) }));
+  const step = (x, y) => page.evaluate(({ x, y }) => {
+    const sim = window.__sim;
+    sim.inject({ pos: { x, y } });
+    for (let i = 0; i < 2; i++) sim.step({ moveX: 0, moveY: 0, aimX: 0, aimY: 0, buttons: 0 });
+  }, { x, y });
+  await load(`camera=overhead&at=${doors[0].x},${doors[0].y + 3}`);
+  let behind = null;
+  for (const d of doors)
+    for (const k of [3, 5, 7, 9]) {
+      await step(d.x, d.y + k);
+      const m = await page.evaluate(MEASURE, { dx: d.x, dy: d.y, frames: 40, yaw: 0 });
+      const a = m.target.anchor;
+      if (a.front && a.x > W * 0.3 && a.x < W * 0.7 && a.y > H * 0.2 && a.y < H * 0.7 && (!behind || m.target.occluded > behind.occ)) behind = { d, k, occ: m.target.occluded };
+    }
+  console.log(`  behind a building: ${behind ? `${behind.d.id} from ${behind.k} tiles south, occluded ${behind.occ}` : "none found"}`);
+  const extra = [];
+  if (behind && behind.occ > 0) extra.push({ name: "behind", door: behind.d, at: [behind.d.x, behind.d.y + behind.k] });
+  // Under the wanted panel: the player offset so the sign's anchor lands at 12% of the width, 80% of the height.
+  {
+    const d = doors.find((x) => x.id === "quay_loft") ?? doors[0];
+    await load(`camera=overhead&at=${d.x},${d.y + 3}`);
+    const m0 = await page.evaluate(MEASURE, { dx: d.x, dy: d.y, frames: 40, yaw: 0 });
+    const kx = (m0.target.anchor.x - W * 0.12) / m0.perTile, ky = (m0.target.anchor.y - H * 0.8) / m0.perTile;
+    extra.push({ name: "hudcorner", door: d, at: [+(d.x + kx).toFixed(2), +(d.y + 3 + ky).toFixed(2)] });
+  }
+  for (const e of extra)
+    for (const fit of [0, 1]) {
+      await load(`camera=overhead&at=${e.at[0]},${e.at[1]}${fit ? "" : "&labelfit=0&signover=0&hudreserve=0"}`);
+      const m = await page.evaluate(MEASURE, { dx: e.door.x, dy: e.door.y, frames: 40, yaw: 0 });
+      const name = `${fit ? "after" : "before"}_overhead_${e.name}.webp`;
+      const png = await page.screenshot({ timeout: 300000 });
+      const small = await page.evaluate(async (data) => {
+        const img = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob());
+        const s = document.createElement("canvas");
+        s.width = 720;
+        s.height = Math.round((img.height * 720) / img.width);
+        const g = s.getContext("2d");
+        g.drawImage(img, 0, 0, s.width, s.height);
+        // The HUD's reserved corners, outlined (the harness has no HUD).
+        g.strokeStyle = "rgba(255,80,80,.9)";
+        g.setLineDash([6, 4]);
+        g.lineWidth = 2;
+        for (const r of window.__hudReserved(img.width / img.height)) g.strokeRect(r.x0 * s.width + 1, r.y0 * s.height + 1, (r.x1 - r.x0) * s.width - 2, (r.y1 - r.y0) * s.height - 2);
+        return s.toDataURL("image/webp", 0.7).split(",")[1];
+      }, png.toString("base64"));
+      await writeFile(join(out, name), Buffer.from(small, "base64"));
+      const t = m.target;
+      const clear = m.reserved.every((r) => !(t.left < r.right && t.right > r.left && t.top < r.bottom && t.bottom > r.top));
+      const pass = fit ? t.visible && inside(t) && clear && !t.depthTest && (t.occluded > 0 ? t.opacity < 1 : true) : null;
+      if (fit && !pass) ok = false;
+      const row = { shot: name, camera: "overhead", case: e.name, sign: e.door.id, fit: !!fit, anchor: `${Math.round(t.anchor.x)},${Math.round(t.anchor.y)}`, targetVisible: t.visible, targetBox: r1(t), targetInside: inside(t), clearOfHud: clear, drawnOver: !t.depthTest, occluded: t.occluded, opacity: t.opacity, pass };
+      report.shots.push(row);
+      console.log(`${fit ? (pass ? "PASS" : "FAIL") : "BEFORE"} ${name} anchor ${row.anchor} box ${row.targetBox} inside=${row.targetInside} clearOfHud=${clear} over=${row.drawnOver} occluded=${t.occluded} opacity=${t.opacity}`);
+    }
   report.pass = ok;
   await writeFile(join(out, "check.json"), JSON.stringify(report, null, 1) + "\n");
   for (const l of [...new Set(logs)].slice(0, 6)) console.log("   ", l.slice(0, 300));
