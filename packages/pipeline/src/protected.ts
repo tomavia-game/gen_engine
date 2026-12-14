@@ -56,7 +56,28 @@ function replaceName(s: string, name: string, to: string): string {
 
 /** Replace every protected name in a string with its stand-in. */
 export function scrubText(s: string, find: (t: string) => string[] = findProtectedNames): string {
-  return find(s).reduce((acc, n) => replaceName(acc, n, standIn(n)), s);
+  // Every place any found name stands, in the text as it was given: replacing one name at a time, in the order
+  // found, left a fragment when two names overlap or run into each other ("<A> <B> shell" with both "<A> <B>" and
+  // "<B> shell" listed kept a word of the second). Overlapping and touching stretches are replaced as one, by the
+  // stand-in of the longest name in them, so no word of any listed name is left.
+  const spans: { from: number; to: number; name: string }[] = [];
+  for (const name of find(s)) for (const m of s.matchAll(nameRegex(name))) spans.push({ from: m.index, to: m.index + m[0].length, name });
+  if (!spans.length) return s;
+  spans.sort((x, y) => x.from - y.from || y.to - x.to);
+  const merged: typeof spans = [];
+  for (const sp of spans) {
+    const last = merged[merged.length - 1];
+    if (last && sp.from <= last.to) {
+      if (sp.name.length > last.name.length) last.name = sp.name;
+      last.to = Math.max(last.to, sp.to);
+    } else merged.push({ ...sp });
+  }
+  let out = "", at = 0;
+  for (const sp of merged) {
+    out += s.slice(at, sp.from) + standIn(sp.name);
+    at = sp.to;
+  }
+  return out + s.slice(at);
 }
 
 export function renameProtected(spec: GameSpec, find: (t: string) => string[] = findProtectedNames): RenameResult {
