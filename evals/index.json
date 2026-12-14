@@ -1,0 +1,600 @@
+{
+ "schema": 1,
+ "suites": [
+  {
+   "id": "image-gen",
+   "title": "Creating visuals with image models",
+   "about": "Nine fixed art briefs, one per library category, made through the library's own prompts, image client and processing (slicing, trimming, background, seams). Measures dollars and seconds per usable sprite, the share that passes the library's checks, visual complexity at game scale, consistency across the frames of one subject, and distance to the library's palette.",
+   "subjectKind": "image",
+   "items": [
+    {
+     "id": "character",
+     "label": "Hero pose sheet"
+    },
+    {
+     "id": "enemy",
+     "label": "Enemy pose sheet"
+    },
+    {
+     "id": "boss",
+     "label": "Boss pose sheet"
+    },
+    {
+     "id": "vehicle",
+     "label": "Vehicle, six directions"
+    },
+    {
+     "id": "props",
+     "label": "Prop sheet"
+    },
+    {
+     "id": "texture",
+     "label": "Seamless texture"
+    },
+    {
+     "id": "effects",
+     "label": "Effect sheet"
+    },
+    {
+     "id": "items",
+     "label": "Item icon sheet"
+    },
+    {
+     "id": "backdrop",
+     "label": "Parallax backdrop"
+    }
+   ],
+   "metrics": [
+    {
+     "id": "ok",
+     "label": "Finished",
+     "about": "Share of items the model finished with a usable result.",
+     "unit": "share",
+     "better": "higher",
+     "kind": "measured"
+    },
+    {
+     "id": "seconds",
+     "label": "Seconds",
+     "about": "Wall-clock seconds per item, from the first request to the last measurement.",
+     "unit": "seconds",
+     "better": "lower",
+     "kind": "measured"
+    },
+    {
+     "id": "usd",
+     "label": "Dollars",
+     "about": "Metered model spend per item at list prices.",
+     "unit": "usd",
+     "better": "lower",
+     "kind": "measured"
+    },
+    {
+     "id": "generationSeconds",
+     "label": "Seconds per image",
+     "about": "Seconds the image request took, from sending it to receiving the picture (the last attempt when the client retried).",
+     "unit": "seconds",
+     "better": "lower",
+     "kind": "measured",
+     "category": "speed_generation"
+    },
+    {
+     "id": "usablePerImage",
+     "label": "Usable sprites",
+     "about": "Sprites or frames a result yields when it passes every library check (a pose sheet's frames, a vehicle's six views, a sheet's objects, one texture or backdrop); 0 when any check fails.",
+     "unit": "count",
+     "better": "higher",
+     "kind": "measured"
+    },
+    {
+     "id": "usdPerUsable",
+     "label": "Dollars per usable sprite",
+     "about": "Per item, dollars for the image divided by its usable sprites; for a run, all dollars spent divided by all usable sprites, so an image that yields nothing still costs.",
+     "unit": "usd",
+     "better": "lower",
+     "kind": "measured",
+     "category": "cost",
+     "ratio": {
+      "num": "usd",
+      "den": "usablePerImage"
+     }
+    },
+    {
+     "id": "secondsPerUsable",
+     "label": "Seconds per usable sprite",
+     "about": "Per item, generation seconds divided by usable sprites; for a run, all generation seconds divided by all usable sprites.",
+     "unit": "seconds",
+     "better": "lower",
+     "kind": "measured",
+     "ratio": {
+      "num": "generationSeconds",
+      "den": "usablePerImage"
+     }
+    },
+    {
+     "id": "checksPassed",
+     "label": "Passes library checks",
+     "about": "1 when the library's own processing (processJobImage) accepts the image with no problem that would make it regenerate: sprite count, cut-offs, touching sprites, transparent background, frame heights, seams.",
+     "unit": "share",
+     "better": "higher",
+     "kind": "measured",
+     "category": "validity"
+    },
+    {
+     "id": "sliceOk",
+     "label": "Slices right",
+     "about": "1 when the sheet splits into exactly the sprites the brief asks for, each in its own cell.",
+     "unit": "share",
+     "better": "higher",
+     "kind": "measured"
+    },
+    {
+     "id": "spritesFound",
+     "label": "Sprites found",
+     "about": "Separate sprites the library's slicer found in the image.",
+     "unit": "count",
+     "better": "none",
+     "kind": "measured"
+    },
+    {
+     "id": "boundsOk",
+     "label": "Inside bounds",
+     "about": "1 when no sprite is cut off by the image edge or touches another, and a backdrop reaches the bottom and both sides.",
+     "unit": "share",
+     "better": "higher",
+     "kind": "measured"
+    },
+    {
+     "id": "backgroundOk",
+     "label": "Background passes",
+     "about": "1 when the library finds no opaque background (sheets), no filled sky (backdrops) and no holes (textures).",
+     "unit": "share",
+     "better": "higher",
+     "kind": "measured"
+    },
+    {
+     "id": "backgroundClean",
+     "label": "Clear background",
+     "about": "Share of the area that must be empty which is fully transparent: the outer 2% ring of a sheet, the top quarter of a backdrop.",
+     "unit": "share",
+     "better": "higher",
+     "kind": "measured"
+    },
+    {
+     "id": "seam",
+     "label": "Seam score",
+     "about": "The library's seam score of the shipped WebP of a texture (worse of both axes) or backdrop (horizontal): the jump across the wrap edge over the typical interior jump. The library's own pass mark (1.6 textures, 1.8 backdrops) is applied before encoding, so this can sit slightly above it on a passing result.",
+     "unit": "ratio",
+     "better": "lower",
+     "kind": "measured"
+    },
+    {
+     "id": "seamOk",
+     "label": "Seams pass",
+     "about": "1 when the processed texture or backdrop tiles without a visible seam by the library's check.",
+     "unit": "share",
+     "better": "higher",
+     "kind": "measured"
+    },
+    {
+     "id": "frames",
+     "label": "Frames",
+     "about": "Distinct frames in the processed result.",
+     "unit": "count",
+     "better": "none",
+     "kind": "measured"
+    },
+    {
+     "id": "framesOk",
+     "label": "Frame count right",
+     "about": "1 when the processed result has the frames the brief asks for and the library's frame-height checks pass.",
+     "unit": "share",
+     "better": "higher",
+     "kind": "measured"
+    },
+    {
+     "id": "edgeDensity",
+     "label": "Edge density",
+     "about": "Share of opaque pixels on a luminance edge (Sobel magnitude above 0.5, a step of about 32 of 255), measured on each sprite scaled to the size the library stores it for its kind.",
+     "unit": "share",
+     "better": "none",
+     "kind": "measured"
+    },
+    {
+     "id": "colors",
+     "label": "Colours",
+     "about": "Distinct colours among opaque pixels after keeping 5 bits per channel, per sprite at game scale.",
+     "unit": "count",
+     "better": "none",
+     "kind": "measured"
+    },
+    {
+     "id": "entropy",
+     "label": "Entropy",
+     "about": "Shannon entropy in bits (0 to 8) of the luminance histogram of opaque pixels, per sprite at game scale.",
+     "unit": "score",
+     "better": "none",
+     "kind": "measured"
+    },
+    {
+     "id": "complexity",
+     "label": "Visual complexity",
+     "about": "Mean of edge density, log2(1 + colours) / 15 and entropy / 8, each 0 to 1, per sprite at game scale. Detail, not quality: more is not better art.",
+     "unit": "score",
+     "better": "higher",
+     "kind": "measured",
+     "category": "complexity"
+    },
+    {
+     "id": "heightSpread",
+     "label": "Frame height spread",
+     "about": "(tallest - shortest) / tallest of the frames of a pose or direction sheet (the plan view left out).",
+     "unit": "share",
+     "better": "lower",
+     "kind": "measured"
+    },
+    {
+     "id": "framePaletteDistance",
+     "label": "Frame palette distance",
+     "about": "Mean total-variation distance between the 3-bit colour histograms of every pair of frames of one subject.",
+     "unit": "share",
+     "better": "lower",
+     "kind": "measured"
+    },
+    {
+     "id": "footSpread",
+     "label": "Foot-line spread",
+     "about": "Largest difference of the frames' lowest opaque rows within one sheet row (jump frames left out), over the median frame height.",
+     "unit": "share",
+     "better": "lower",
+     "kind": "measured"
+    },
+    {
+     "id": "frameConsistency",
+     "label": "Frame consistency",
+     "about": "1 minus the mean of height spread, frame palette distance and foot-line spread (each capped at 1): 1 means every frame of the subject matches.",
+     "unit": "score",
+     "better": "higher",
+     "kind": "measured"
+    },
+    {
+     "id": "paletteDistance",
+     "label": "Distance to library palette",
+     "about": "Mean of the total-variation distance between the hue/saturation/value histogram of the result and that of up to 60 library assets of the same kind, and the distance of its representative colours from the library's; 0 is identical.",
+     "unit": "score",
+     "better": "lower",
+     "kind": "measured"
+    }
+   ],
+   "limits": [
+    "One image per brief and one repetition per model: a single unlucky or lucky picture moves a model's numbers a lot.",
+    "Nine briefs, one per library category; results may not hold for other subjects or kinds of art.",
+    "A real library run regenerates a rejected image up to twice; here every image gets one attempt, so validity is the first-try pass rate.",
+    "Animation is not judged: frame consistency compares sizes, colours and foot lines, not whether the poses read as the asked actions or face the right way.",
+    "Visual complexity counts detail at game scale; it is not quality, and more detail is not better art.",
+    "Palette distance compares colour statistics with a sample of at most 60 library assets of the same kind; it cannot tell a fitting new colour scheme from a wrong one.",
+    "Dollars use the pipeline's price table; models without an entry are priced as gpt-image-2.6-sunburst (see the priceSource flag).",
+    "Style fit, readability and faithfulness to the brief are not measured in code; those are judged columns, when present."
+   ]
+  },
+  {
+   "id": "vector",
+   "title": "vector",
+   "about": "",
+   "subjectKind": "text",
+   "items": [],
+   "metrics": [
+    {
+     "id": "ok",
+     "label": "Finished",
+     "about": "Share of items the model finished with a usable result.",
+     "unit": "share",
+     "better": "higher",
+     "kind": "measured"
+    },
+    {
+     "id": "seconds",
+     "label": "Seconds",
+     "about": "Wall-clock seconds per item, from the first request to the last measurement.",
+     "unit": "seconds",
+     "better": "lower",
+     "kind": "measured"
+    },
+    {
+     "id": "usd",
+     "label": "Dollars",
+     "about": "Metered model spend per item at list prices.",
+     "unit": "usd",
+     "better": "lower",
+     "kind": "measured"
+    }
+   ],
+   "limits": []
+  },
+  {
+   "id": "match",
+   "title": "match",
+   "about": "",
+   "subjectKind": "text",
+   "items": [],
+   "metrics": [
+    {
+     "id": "ok",
+     "label": "Finished",
+     "about": "Share of items the model finished with a usable result.",
+     "unit": "share",
+     "better": "higher",
+     "kind": "measured"
+    },
+    {
+     "id": "seconds",
+     "label": "Seconds",
+     "about": "Wall-clock seconds per item, from the first request to the last measurement.",
+     "unit": "seconds",
+     "better": "lower",
+     "kind": "measured"
+    },
+    {
+     "id": "usd",
+     "label": "Dollars",
+     "about": "Metered model spend per item at list prices.",
+     "unit": "usd",
+     "better": "lower",
+     "kind": "measured"
+    }
+   ],
+   "limits": []
+  },
+  {
+   "id": "elements",
+   "title": "elements",
+   "about": "",
+   "subjectKind": "text",
+   "items": [],
+   "metrics": [
+    {
+     "id": "ok",
+     "label": "Finished",
+     "about": "Share of items the model finished with a usable result.",
+     "unit": "share",
+     "better": "higher",
+     "kind": "measured"
+    },
+    {
+     "id": "seconds",
+     "label": "Seconds",
+     "about": "Wall-clock seconds per item, from the first request to the last measurement.",
+     "unit": "seconds",
+     "better": "lower",
+     "kind": "measured"
+    },
+    {
+     "id": "usd",
+     "label": "Dollars",
+     "about": "Metered model spend per item at list prices.",
+     "unit": "usd",
+     "better": "lower",
+     "kind": "measured"
+    }
+   ],
+   "limits": []
+  },
+  {
+   "id": "games",
+   "title": "games",
+   "about": "",
+   "subjectKind": "lineup",
+   "items": [],
+   "metrics": [
+    {
+     "id": "ok",
+     "label": "Finished",
+     "about": "Share of items the model finished with a usable result.",
+     "unit": "share",
+     "better": "higher",
+     "kind": "measured"
+    },
+    {
+     "id": "seconds",
+     "label": "Seconds",
+     "about": "Wall-clock seconds per item, from the first request to the last measurement.",
+     "unit": "seconds",
+     "better": "lower",
+     "kind": "measured"
+    },
+    {
+     "id": "usd",
+     "label": "Dollars",
+     "about": "Metered model spend per item at list prices.",
+     "unit": "usd",
+     "better": "lower",
+     "kind": "measured"
+    }
+   ],
+   "limits": []
+  }
+ ],
+ "runs": [
+  {
+   "id": "image-gen--gpt-image-2.6-flare--20261214-fc67741",
+   "file": "runs/image-gen/gpt-image-2.6-flare--20261214-fc67741.json",
+   "suite": "image-gen",
+   "subject": {
+    "kind": "image",
+    "id": "gpt-image-2.6-flare",
+    "label": "GPT Image 2.6 Flare",
+    "provider": "openai",
+    "models": {
+     "model": "gpt-image-2.6-flare"
+    }
+   },
+   "date": "2026-12-14T07:11:12.267Z",
+   "commit": "fc677419b004810cfede9c04fd9146ae9c753caa",
+   "runner": "workspace",
+   "reps": 1,
+   "items": 9,
+   "okItems": 9,
+   "spendUsd": 0.3686,
+   "latest": true,
+   "summary": {
+    "backgroundClean": {
+     "mean": 0.997063,
+     "min": 0.9888,
+     "max": 1,
+     "n": 8
+    },
+    "backgroundOk": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 9
+    },
+    "boundsOk": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 9
+    },
+    "checksPassed": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 9
+    },
+    "colors": {
+     "mean": 1842.912033,
+     "min": 1426.6667,
+     "max": 2452.3333,
+     "n": 9
+    },
+    "complexity": {
+     "mean": 0.629689,
+     "min": 0.53,
+     "max": 0.683,
+     "n": 9
+    },
+    "edgeDensity": {
+     "mean": 0.265933,
+     "min": 0.1272,
+     "max": 0.3963,
+     "n": 9
+    },
+    "entropy": {
+     "mean": 7.230756,
+     "min": 6.1035,
+     "max": 7.7611,
+     "n": 9
+    },
+    "footSpread": {
+     "mean": 0.05415,
+     "min": 0.0061,
+     "max": 0.1533,
+     "n": 4
+    },
+    "frameConsistency": {
+     "mean": 0.902675,
+     "min": 0.8163,
+     "max": 0.9416,
+     "n": 4
+    },
+    "framePaletteDistance": {
+     "mean": 0.1087,
+     "min": 0.0684,
+     "max": 0.1545,
+     "n": 4
+    },
+    "frames": {
+     "mean": 6.444444,
+     "min": 1,
+     "max": 16,
+     "n": 9
+    },
+    "framesOk": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 9
+    },
+    "generationSeconds": {
+     "mean": 8.748889,
+     "min": 7.06,
+     "max": 10.37,
+     "n": 9
+    },
+    "heightSpread": {
+     "mean": 0.1291,
+     "min": 0.0644,
+     "max": 0.2434,
+     "n": 4
+    },
+    "ok": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 9
+    },
+    "paletteDistance": {
+     "mean": 0.295511,
+     "min": 0.1381,
+     "max": 0.4827,
+     "n": 9
+    },
+    "seam": {
+     "mean": 0.9679,
+     "min": 0.8918,
+     "max": 1.044,
+     "n": 2
+    },
+    "seamOk": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 2
+    },
+    "seconds": {
+     "mean": 10.827778,
+     "min": 8.4,
+     "max": 13.18,
+     "n": 9
+    },
+    "secondsPerUsable": {
+     "mean": 1.357586,
+     "min": 0.47125,
+     "max": 7.4,
+     "n": 9
+    },
+    "sliceOk": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 9
+    },
+    "spritesFound": {
+     "mean": 6.444444,
+     "min": 1,
+     "max": 16,
+     "n": 9
+    },
+    "usablePerImage": {
+     "mean": 6.444444,
+     "min": 1,
+     "max": 16,
+     "n": 9
+    },
+    "usd": {
+     "mean": 0.040954,
+     "min": 0.03485,
+     "max": 0.04515,
+     "n": 9
+    },
+    "usdPerUsable": {
+     "mean": 0.006355,
+     "min": 0.002822,
+     "max": 0.04417,
+     "n": 9
+    }
+   }
+  }
+ ],
+ "totalSpendUsd": 0.3686
+}
