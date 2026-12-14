@@ -449,6 +449,11 @@ export const VEHICLE = {
    */
   minOverSprint: 1.5,
   /**
+   * A vehicle a mission or a job gives is parked at least this many tiles (edge to edge) from a doorway when the
+   * lanes near offer such a spot, so the player can walk up to it and get in without being taken indoors.
+   */
+  doorClear: 2,
+  /**
    * By VEHICLE_KINDS id: speed multiplier, drawn size in tiles (w along the heading, h across), seconds to
    * top speed, and the handling character: mass (shoves and is shoved in collisions), slide (multiplies grip:
    * below 1 drifts, above 1 sticks), turn (multiplies turnRate), pivot (share of the turn rate available at a

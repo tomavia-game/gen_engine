@@ -26,9 +26,11 @@ import { aimDir } from "./aim";
  * wall contacts and spins from off-centre hits: the stream's traffic drives differently; stream C, driving),
  * and for the survival game when the mechanics parity round (sim/src/parity) changed its numbers: slower
  * hunger, an earlier dusk warning, stronger tools from tier 3 and the top-view soft lock.
+ * and again for the city when the person the guide sends the player to began to take every Interact press in
+ * reach and a given vehicle to park clear of doorways (stream C, study round B).
  * A change here means the open-world simulation changed: record it again on purpose.
  */
-const GOLDEN: Record<string, number> = { open_saltmarrow: 4204001532, open_sundered_vale: 2864712925 };
+const GOLDEN: Record<string, number> = { open_saltmarrow: 1772990777, open_sundered_vale: 2864712925 };
 
 function replay(id: string, frame: (t: number) => InputFrame, ticks = 900): Game {
   const g = openGame(openSpec(id, true), {}, 3);
