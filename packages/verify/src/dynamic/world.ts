@@ -24,7 +24,7 @@
  * It also reconciles the layers: a static count warning about an item the
  * generator scatters is downgraded to info when the built world holds enough.
  */
-import type { BuiltWorld, GameSpec, Issue, Spawn } from "@gen/spec";
+import { ECONOMY, type BuiltWorld, type GameSpec, type Issue, type Spawn } from "@gen/spec";
 import { checkWorld, type CheckIssue } from "@gen/worldgen";
 import type { StageContext, VerifyStage } from "../pipeline";
 import { countWorld, type CountResult, type ReachCache, type Shortfall } from "./count";
@@ -166,8 +166,9 @@ export function checkWorldCounts(spec: GameSpec, world: BuiltWorld, opts: { fix:
 
   // Shop prices against finite currency.
   const cur = spec.progression.currency;
-  if (cur && !counts.renewable.has(cur)) {
-    const peak = counts.peak.get(cur) ?? 0;
+  const open = spec.open && cur ? openCurrency(spec, cur, counts) : null;
+  if (cur && !counts.renewable.has(cur) && !open?.renewable) {
+    const peak = Math.max(counts.peak.get(cur) ?? 0, open?.finite ?? 0);
     spec.npcs.forEach((n, ni) => n.shop.forEach((e, si) => {
       if (e.price > peak) {
         issues.push(issue("world.shop_unaffordable", `npcs[${ni}].shop[${si}].price`,
@@ -183,6 +184,28 @@ export function checkWorldCounts(spec: GameSpec, world: BuiltWorld, opts: { fix:
       `Add a combat_room, ambush or gauntlet beat to ${sp.id}, or make it smaller.`));
   }
   return { issues, counts, ms: { check: checkMs, count: countMs } };
+}
+
+/**
+ * #115: the currency of an open world as the spec pays it. The world walk follows regional quest
+ * order and pickups; an open world pays mostly through missions offered by givers, which it does not
+ * play. Finite: every give or spawn of it in any action list (stage, reward, dialogue, rule), mission
+ * reward tiers (ECONOMY.reward, paid in the game's currency) and what the world places. Renewable: a
+ * tame herd animal that gives it (with food something gives), an animal that drops it, a side job
+ * (pays per run) or a property with income.
+ */
+export function openCurrency(spec: GameSpec, cur: string, counts: CountResult): { finite: number; renewable: boolean } {
+  const gives = (item: string) => counts.specFinite.has(item) || counts.placed.has(item) || counts.renewable.has(item)
+    || (spec.blocks ?? []).some((b) => b.drops.some((d) => d.item === item)) || (spec.recipes ?? []).some((r) => r.item === item)
+    || (spec.creatures ?? []).some((c) => c.drops.some((d) => d.item === item)) || spec.npcs.some((n) => n.shop.some((e) => e.item === item));
+  const creatures = spec.creatures ?? [];
+  const renewable = creatures.some((c) => c.kind === "herd" && c.gives === cur && !!c.food && gives(c.food))
+    || creatures.some((c) => c.drops.some((d) => d.item === cur))
+    || (spec.jobs ?? []).length > 0
+    || (spec.properties ?? []).some((p) => p.income > 0);
+  let finite = (counts.specFinite.get(cur) ?? 0) + total(counts.placed.get(cur));
+  for (const q of spec.quests) if (q.mission && q.mission.reward > 0) finite += ECONOMY.reward[Math.min(5, q.mission.reward)] ?? 0;
+  return { finite, renewable };
 }
 
 /** Static count issues the world contradicts: an item the generator scatters turned out plentiful. */

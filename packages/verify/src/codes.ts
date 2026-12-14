@@ -204,6 +204,7 @@ export const CODES = {
   "open.plan_unsourced": { severity: "error", desc: "A mission start the plan injects holds a flag or gate key that nothing a player does before it provides." },
   "wild.ref": { severity: "error", desc: "V1 survival depth: a creature, seed, crop or tame objective names something that does not exist or does not fit (a steed without a mount, a seed of a non-crop block)." },
   "wild.food": { severity: "error", desc: "V1 survival depth: hunger is on with no obtainable food, or an animal a tame objective needs is tamed with food nothing gives." },
+  "wild.tame_any": { severity: "warn", desc: "V1 survival depth: a tame stage names no animal (ref empty), so the player is not told which one or where." },
   "wild.unused": { severity: "warn", desc: "V1 survival depth: something that can never be used (an animal with no food to tame it, a crop without a seed, fish without a rod)." },
   "open.wanted_ranks": { severity: "error", desc: "The wanted system's law faction is missing, not a law faction, or its ranks do not cover 1 to max stars." },
   /* X1 exploration (src/open/explore.ts) */

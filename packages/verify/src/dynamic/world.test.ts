@@ -13,7 +13,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { parseSpec, type GameSpec, type Issue } from "@gen/spec";
-import { FIXTURES } from "@gen/spec/fixtures";
+import { FIXTURES, OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { buildWorld, checkWorld } from "@gen/worldgen";
 import { CODES } from "../codes";
 import { createVerify, defaultStages, staticStage, checklistStage } from "../pipeline";
@@ -141,6 +141,26 @@ describe("world stage: count logic on controlled specs", () => {
     expect(shop[0]!.message).toContain(`flare_kit for 20 glim, but the player never holds more than ${peak} glim`);
     // With glim dropping again, no price is too high.
     expect(codes(worldCheck(fixture("top_lanternfox")).issues, "world.shop_unaffordable")).toEqual([]);
+  });
+
+  it("an open world counts mission rewards, herd produce and side jobs as money (#115)", () => {
+    // Saltmarrow with its renewable money taken away: only story mission rewards (ECONOMY.reward tiers) pay chits.
+    const s = parseSpec(OPEN_FIXTURES.open_saltmarrow!);
+    s.jobs = [];
+    for (const p of s.properties ?? []) p.income = 0;
+    for (const e of s.enemies) e.drops = e.drops.filter((d) => d.item !== s.progression.currency);
+    for (const c of s.creatures ?? []) c.drops = c.drops.filter((d) => d.item !== s.progression.currency);
+    const r = worldCheck(s);
+    expect(r.counts.renewable.has(s.progression.currency)).toBe(false);
+    expect(codes(r.issues, "world.shop_unaffordable"), describeIssues(r.issues)).toEqual([]);
+    // A price above every reward together is still flagged.
+    s.npcs.find((n) => n.shop.length)!.shop[0]!.price = 99_999;
+    expect(codes(worldCheck(s).issues, "world.shop_unaffordable").length).toBe(1);
+  });
+
+  it("Woolwind: wool tufts from Granny, mission rewards and the Cloud Sheep pay for Tamsin's shop (#115)", () => {
+    const s = parseSpec(JSON.parse(readFileSync(join(examples, "..", "src", "testing", "study", "sky-shepherd.spec.json"), "utf8")));
+    expect(codes(worldCheck(s).issues, "world.shop_unaffordable")).toEqual([]);
   });
 
   it("copies from one branch of a choice meet a count only for players who pick it: a warning, not an error", () => {
