@@ -1,0 +1,651 @@
+{
+ "reachable": 87,
+ "matched": 57,
+ "derived": 30,
+ "generated": 0,
+ "missing": 0,
+ "items": [
+  {
+   "state": "player.hurt",
+   "subject": "player",
+   "how": "matched",
+   "slot": "player",
+   "name": "Juno Vale"
+  },
+  {
+   "state": "enemy.hurt",
+   "subject": "gull_deckhand",
+   "how": "matched",
+   "slot": "enemy:gull_deckhand",
+   "name": "Gull Deckhand"
+  },
+  {
+   "state": "enemy.hurt",
+   "subject": "gull_hook",
+   "how": "matched",
+   "slot": "enemy:gull_hook",
+   "name": "Gull Hook"
+  },
+  {
+   "state": "enemy.hurt",
+   "subject": "nightjar_shooter",
+   "how": "matched",
+   "slot": "enemy:nightjar_shooter",
+   "name": "Nightjar Shooter"
+  },
+  {
+   "state": "enemy.hurt",
+   "subject": "nightjar_thug",
+   "how": "matched",
+   "slot": "enemy:nightjar_thug",
+   "name": "Nightjar Thug"
+  },
+  {
+   "state": "enemy.hurt",
+   "subject": "syndicate_driver",
+   "how": "matched",
+   "slot": "enemy:syndicate_driver",
+   "name": "Syndicate Driver"
+  },
+  {
+   "state": "enemy.hurt",
+   "subject": "tower_guard",
+   "how": "matched",
+   "slot": "enemy:tower_guard",
+   "name": "Tower Guard"
+  },
+  {
+   "state": "enemy.hurt",
+   "subject": "watch_gunner",
+   "how": "matched",
+   "slot": "enemy:watch_gunner",
+   "name": "Watch Gunner"
+  },
+  {
+   "state": "enemy.hurt",
+   "subject": "watch_heavy",
+   "how": "matched",
+   "slot": "enemy:watch_heavy",
+   "name": "Riot Officer"
+  },
+  {
+   "state": "enemy.hurt",
+   "subject": "watch_marksman",
+   "how": "matched",
+   "slot": "enemy:watch_marksman",
+   "name": "Watch Marksman"
+  },
+  {
+   "state": "enemy.hurt",
+   "subject": "watch_officer",
+   "how": "matched",
+   "slot": "enemy:watch_officer",
+   "name": "Watch Officer"
+  },
+  {
+   "state": "vehicle.dented",
+   "subject": "hatchback",
+   "how": "derived",
+   "name": "Hatchback"
+  },
+  {
+   "state": "enemy.dead",
+   "subject": "gull_deckhand",
+   "how": "derived",
+   "name": "Gull Deckhand"
+  },
+  {
+   "state": "enemy.dead",
+   "subject": "gull_hook",
+   "how": "derived",
+   "name": "Gull Hook"
+  },
+  {
+   "state": "enemy.dead",
+   "subject": "nightjar_shooter",
+   "how": "derived",
+   "name": "Nightjar Shooter"
+  },
+  {
+   "state": "enemy.dead",
+   "subject": "nightjar_thug",
+   "how": "derived",
+   "name": "Nightjar Thug"
+  },
+  {
+   "state": "enemy.dead",
+   "subject": "syndicate_driver",
+   "how": "derived",
+   "name": "Syndicate Driver"
+  },
+  {
+   "state": "enemy.dead",
+   "subject": "tower_guard",
+   "how": "derived",
+   "name": "Tower Guard"
+  },
+  {
+   "state": "enemy.dead",
+   "subject": "watch_gunner",
+   "how": "derived",
+   "name": "Watch Gunner"
+  },
+  {
+   "state": "enemy.dead",
+   "subject": "watch_heavy",
+   "how": "derived",
+   "name": "Riot Officer"
+  },
+  {
+   "state": "enemy.dead",
+   "subject": "watch_marksman",
+   "how": "derived",
+   "name": "Watch Marksman"
+  },
+  {
+   "state": "enemy.dead",
+   "subject": "watch_officer",
+   "how": "derived",
+   "name": "Watch Officer"
+  },
+  {
+   "state": "vehicle.dented",
+   "subject": "sedan",
+   "how": "derived",
+   "name": "Sedan"
+  },
+  {
+   "state": "vehicle.smoking",
+   "subject": "hatchback",
+   "how": "matched",
+   "slot": "fx:smoke",
+   "name": "Hatchback"
+  },
+  {
+   "state": "enemy.tell",
+   "subject": "gull_hook",
+   "how": "matched",
+   "slot": "enemy:gull_hook",
+   "name": "Gull Hook"
+  },
+  {
+   "state": "enemy.tell",
+   "subject": "nightjar_shooter",
+   "how": "matched",
+   "slot": "enemy:nightjar_shooter",
+   "name": "Nightjar Shooter"
+  },
+  {
+   "state": "enemy.tell",
+   "subject": "syndicate_driver",
+   "how": "matched",
+   "slot": "enemy:syndicate_driver",
+   "name": "Syndicate Driver"
+  },
+  {
+   "state": "enemy.tell",
+   "subject": "tower_guard",
+   "how": "matched",
+   "slot": "enemy:tower_guard",
+   "name": "Tower Guard"
+  },
+  {
+   "state": "enemy.tell",
+   "subject": "watch_gunner",
+   "how": "matched",
+   "slot": "enemy:watch_gunner",
+   "name": "Watch Gunner"
+  },
+  {
+   "state": "enemy.tell",
+   "subject": "watch_heavy",
+   "how": "matched",
+   "slot": "enemy:watch_heavy",
+   "name": "Riot Officer"
+  },
+  {
+   "state": "enemy.tell",
+   "subject": "watch_marksman",
+   "how": "matched",
+   "slot": "enemy:watch_marksman",
+   "name": "Watch Marksman"
+  },
+  {
+   "state": "vehicle.dented",
+   "subject": "courier_van",
+   "how": "derived",
+   "name": "Courier Van"
+  },
+  {
+   "state": "vehicle.dented",
+   "subject": "scooter",
+   "how": "derived",
+   "name": "Scooter"
+  },
+  {
+   "state": "vehicle.smoking",
+   "subject": "sedan",
+   "how": "matched",
+   "slot": "fx:smoke",
+   "name": "Sedan"
+  },
+  {
+   "state": "vehicle.wreck",
+   "subject": "hatchback",
+   "how": "matched",
+   "slot": "vehicle:_wreck_car",
+   "name": "Hatchback"
+  },
+  {
+   "state": "boss.hurt",
+   "subject": "glass_queen",
+   "how": "matched",
+   "slot": "boss:glass_queen",
+   "name": "Madame Orrin"
+  },
+  {
+   "state": "boss.tell",
+   "subject": "glass_queen",
+   "how": "matched",
+   "slot": "boss:glass_queen",
+   "name": "Madame Orrin"
+  },
+  {
+   "state": "vehicle.dented",
+   "subject": "street_racer",
+   "how": "derived",
+   "name": "Street Racer"
+  },
+  {
+   "state": "vehicle.smoking",
+   "subject": "courier_van",
+   "how": "matched",
+   "slot": "fx:smoke",
+   "name": "Courier Van"
+  },
+  {
+   "state": "vehicle.smoking",
+   "subject": "scooter",
+   "how": "matched",
+   "slot": "fx:smoke",
+   "name": "Scooter"
+  },
+  {
+   "state": "vehicle.wreck",
+   "subject": "sedan",
+   "how": "matched",
+   "slot": "vehicle:_wreck_car",
+   "name": "Sedan"
+  },
+  {
+   "state": "world.explosion",
+   "subject": "*",
+   "how": "matched",
+   "slot": "fx:explosion"
+  },
+  {
+   "state": "vehicle.burning",
+   "subject": "hatchback",
+   "how": "matched",
+   "slot": "fx:fire",
+   "name": "Hatchback"
+  },
+  {
+   "state": "vehicle.explode",
+   "subject": "hatchback",
+   "how": "matched",
+   "slot": "fx:explosion",
+   "name": "Hatchback"
+  },
+  {
+   "state": "vehicle.dented",
+   "subject": "harbor_skiff",
+   "how": "derived",
+   "name": "Harbor Skiff"
+  },
+  {
+   "state": "vehicle.dented",
+   "subject": "runner_car",
+   "how": "derived",
+   "name": "Syndicate Runner"
+  },
+  {
+   "state": "vehicle.dented",
+   "subject": "watch_cruiser",
+   "how": "derived",
+   "name": "Watch Cruiser"
+  },
+  {
+   "state": "vehicle.dented",
+   "subject": "watch_van",
+   "how": "derived",
+   "name": "Watch Van"
+  },
+  {
+   "state": "vehicle.wreck",
+   "subject": "courier_van",
+   "how": "matched",
+   "slot": "vehicle:_wreck_heavy",
+   "name": "Courier Van"
+  },
+  {
+   "state": "vehicle.wreck",
+   "subject": "scooter",
+   "how": "matched",
+   "slot": "vehicle:_wreck_bike",
+   "name": "Scooter"
+  },
+  {
+   "state": "vehicle.burning",
+   "subject": "sedan",
+   "how": "matched",
+   "slot": "fx:fire",
+   "name": "Sedan"
+  },
+  {
+   "state": "vehicle.explode",
+   "subject": "sedan",
+   "how": "matched",
+   "slot": "fx:explosion",
+   "name": "Sedan"
+  },
+  {
+   "state": "vehicle.smoking",
+   "subject": "street_racer",
+   "how": "matched",
+   "slot": "fx:smoke",
+   "name": "Street Racer"
+  },
+  {
+   "state": "vehicle.burning",
+   "subject": "courier_van",
+   "how": "matched",
+   "slot": "fx:fire",
+   "name": "Courier Van"
+  },
+  {
+   "state": "vehicle.burning",
+   "subject": "scooter",
+   "how": "matched",
+   "slot": "fx:fire",
+   "name": "Scooter"
+  },
+  {
+   "state": "vehicle.explode",
+   "subject": "courier_van",
+   "how": "matched",
+   "slot": "fx:explosion",
+   "name": "Courier Van"
+  },
+  {
+   "state": "vehicle.explode",
+   "subject": "scooter",
+   "how": "matched",
+   "slot": "fx:explosion",
+   "name": "Scooter"
+  },
+  {
+   "state": "vehicle.wreck",
+   "subject": "street_racer",
+   "how": "matched",
+   "slot": "vehicle:_wreck_car",
+   "name": "Street Racer"
+  },
+  {
+   "state": "vehicle.smoking",
+   "subject": "harbor_skiff",
+   "how": "matched",
+   "slot": "fx:smoke",
+   "name": "Harbor Skiff"
+  },
+  {
+   "state": "vehicle.smoking",
+   "subject": "runner_car",
+   "how": "matched",
+   "slot": "fx:smoke",
+   "name": "Syndicate Runner"
+  },
+  {
+   "state": "vehicle.smoking",
+   "subject": "watch_cruiser",
+   "how": "matched",
+   "slot": "fx:smoke",
+   "name": "Watch Cruiser"
+  },
+  {
+   "state": "vehicle.smoking",
+   "subject": "watch_van",
+   "how": "matched",
+   "slot": "fx:smoke",
+   "name": "Watch Van"
+  },
+  {
+   "state": "vehicle.burning",
+   "subject": "street_racer",
+   "how": "matched",
+   "slot": "fx:fire",
+   "name": "Street Racer"
+  },
+  {
+   "state": "vehicle.explode",
+   "subject": "street_racer",
+   "how": "matched",
+   "slot": "fx:explosion",
+   "name": "Street Racer"
+  },
+  {
+   "state": "vehicle.wreck",
+   "subject": "harbor_skiff",
+   "how": "matched",
+   "slot": "vehicle:_wreck_boat",
+   "name": "Harbor Skiff"
+  },
+  {
+   "state": "vehicle.wreck",
+   "subject": "runner_car",
+   "how": "matched",
+   "slot": "vehicle:_wreck_car",
+   "name": "Syndicate Runner"
+  },
+  {
+   "state": "vehicle.wreck",
+   "subject": "watch_cruiser",
+   "how": "matched",
+   "slot": "vehicle:_wreck_car",
+   "name": "Watch Cruiser"
+  },
+  {
+   "state": "vehicle.wreck",
+   "subject": "watch_van",
+   "how": "matched",
+   "slot": "vehicle:_wreck_heavy",
+   "name": "Watch Van"
+  },
+  {
+   "state": "player.dead",
+   "subject": "player",
+   "how": "derived",
+   "name": "Juno Vale"
+  },
+  {
+   "state": "vehicle.burning",
+   "subject": "harbor_skiff",
+   "how": "matched",
+   "slot": "fx:fire",
+   "name": "Harbor Skiff"
+  },
+  {
+   "state": "vehicle.burning",
+   "subject": "runner_car",
+   "how": "matched",
+   "slot": "fx:fire",
+   "name": "Syndicate Runner"
+  },
+  {
+   "state": "vehicle.burning",
+   "subject": "watch_cruiser",
+   "how": "matched",
+   "slot": "fx:fire",
+   "name": "Watch Cruiser"
+  },
+  {
+   "state": "vehicle.burning",
+   "subject": "watch_van",
+   "how": "matched",
+   "slot": "fx:fire",
+   "name": "Watch Van"
+  },
+  {
+   "state": "vehicle.explode",
+   "subject": "harbor_skiff",
+   "how": "matched",
+   "slot": "fx:explosion",
+   "name": "Harbor Skiff"
+  },
+  {
+   "state": "vehicle.explode",
+   "subject": "runner_car",
+   "how": "matched",
+   "slot": "fx:explosion",
+   "name": "Syndicate Runner"
+  },
+  {
+   "state": "vehicle.explode",
+   "subject": "watch_cruiser",
+   "how": "matched",
+   "slot": "fx:explosion",
+   "name": "Watch Cruiser"
+  },
+  {
+   "state": "vehicle.explode",
+   "subject": "watch_van",
+   "how": "matched",
+   "slot": "fx:explosion",
+   "name": "Watch Van"
+  },
+  {
+   "state": "object.broken",
+   "subject": "*",
+   "how": "derived"
+  },
+  {
+   "state": "object.broken",
+   "subject": "relay_box_a",
+   "how": "derived",
+   "name": "Relay Box"
+  },
+  {
+   "state": "object.broken",
+   "subject": "relay_box_b",
+   "how": "derived",
+   "name": "Relay Box"
+  },
+  {
+   "state": "object.broken",
+   "subject": "relay_box_c",
+   "how": "derived",
+   "name": "Relay Box"
+  },
+  {
+   "state": "boss.burning",
+   "subject": "*",
+   "how": "derived"
+  },
+  {
+   "state": "boss.dead",
+   "subject": "glass_queen",
+   "how": "derived",
+   "name": "Madame Orrin"
+  },
+  {
+   "state": "boss.enraged",
+   "subject": "glass_queen",
+   "how": "derived",
+   "name": "Madame Orrin"
+  },
+  {
+   "state": "boss.phase",
+   "subject": "glass_queen",
+   "how": "derived",
+   "name": "Madame Orrin"
+  },
+  {
+   "state": "enemy.burning",
+   "subject": "*",
+   "how": "derived"
+  },
+  {
+   "state": "player.burning",
+   "subject": "player",
+   "how": "derived",
+   "name": "Juno Vale"
+  }
+ ],
+ "base": {
+  "matched": 60,
+  "poor": 5,
+  "wrong_kind": 1,
+  "generated": 0,
+  "reused": 0,
+  "none": 0,
+  "items": [
+   {
+    "slot": "weapon:firebomb",
+    "how": "poor",
+    "look": "Firebomb glass bottle with a burning rag",
+    "asset": "itm_firebomb",
+    "why": "no image was asked for (the bundle carries no record of the job's images)",
+    "outcome": "not_asked",
+    "name": "Firebomb"
+   },
+   {
+    "slot": "item:gull_crate",
+    "how": "wrong_kind",
+    "look": "Gull Crate wooden crate stamped with a brass gull",
+    "asset": "itm_crate_of_bottles",
+    "why": "a crate drawn by Crate Of Bottles; no image was asked for (the bundle carries no record of the job's images)",
+    "outcome": "not_asked",
+    "name": "Gull Crate"
+   },
+   {
+    "slot": "enemy:syndicate_driver",
+    "how": "poor",
+    "look": "getaway driver in a purple racing jacket and gloves",
+    "asset": "enm_m_enforcer",
+    "why": "no image was asked for (the bundle carries no record of the job's images)",
+    "outcome": "not_asked",
+    "name": "Syndicate Driver"
+   },
+   {
+    "slot": "item:pistol_item",
+    "how": "poor",
+    "look": "Pistol compact black pistol",
+    "asset": "wpn_pistol",
+    "why": "no image was asked for (the bundle carries no record of the job's images)",
+    "outcome": "not_asked",
+    "name": "Pistol"
+   },
+   {
+    "slot": "item:shotgun_item",
+    "how": "poor",
+    "look": "Shotgun pump shotgun",
+    "asset": "wpn_shotgun",
+    "why": "no image was asked for (the bundle carries no record of the job's images)",
+    "outcome": "not_asked",
+    "name": "Shotgun"
+   },
+   {
+    "slot": "item:watch_memo",
+    "how": "poor",
+    "look": "Watch Memo crumpled typed memo on Harbor Watch paper",
+    "asset": "itm_folded_note",
+    "why": "never generated: seen too little in play to spend an image on (nothing in the game places, gives, sells or asks for it)",
+    "outcome": "not_eligible",
+    "name": "Watch Memo"
+   }
+  ],
+  "made": []
+ },
+ "needsNewArt": 6,
+ "madeNewArt": 0
+}

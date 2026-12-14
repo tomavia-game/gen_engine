@@ -20,6 +20,7 @@ import { POOR_TEXT_SCORE, rank } from "../assets/offline";
 import { kindContext, wrongKind, type KindContext } from "./kind";
 import { ineligible, ineligibleKind, onScreen } from "../assets/onscreen";
 import { cardHeroMismatch } from "../assets/cardhero";
+import { slotName } from "./names";
 
 /** As the asset job left the pick (resolve.ts `PickFit`): `wrong_kind` is the picker's own verdict. */
 export type Fit = "good" | "ok" | "poor" | "wrong_kind" | "none";
@@ -115,7 +116,8 @@ export function baseCoverage(spec: GameSpec, resolved: ResolvedAssets, manifest:
   let passed = 0, notJudged = 0;
   for (const n of baseNeeds(spec)) {
     const id = slotAsset(n.key);
-    const base = { slot: n.key, look: n.text.slice(0, 120), need: n, prominence: prominence(spec, n) };
+    const name = slotName(spec, n.key);
+    const base = { slot: n.key, look: n.text.slice(0, 120), ...(name ? { name } : {}), need: n, prominence: prominence(spec, n) };
     const c = classifyPick(spec, n, id, id ? assetOf(id) : undefined, { ctx, fit: input.fits?.get(n.key), manifest, slotAsset });
     if (c.how === "generated") {
       const j = input.outcomes?.get(n.key)?.judged;
@@ -132,12 +134,14 @@ export function baseCoverage(spec: GameSpec, resolved: ResolvedAssets, manifest:
   }
   all.sort((a, b) => b.prominence - a.prominence || a.slot.localeCompare(b.slot));
   const count = (h: VisualBaseHow) => all.filter((x) => x.how === h).length;
-  const items = all.filter((x) => x.how === "poor" || x.how === "wrong_kind" || x.how === "none").slice(0, 40)
-    .map(({ slot, how, look, asset, why, outcome }) => ({ slot, how, look, ...(asset ? { asset } : {}), ...(why ? { why } : {}), ...(outcome ? { outcome } : {}) }));
+  const row = ({ slot, how, look, asset, why, outcome, name }: BaseResult["all"][number]): VisualBaseItem =>
+    ({ slot, how, look, ...(asset ? { asset } : {}), ...(why ? { why } : {}), ...(outcome ? { outcome } : {}), ...(name ? { name } : {}) });
+  const items = all.filter((x) => x.how === "poor" || x.how === "wrong_kind" || x.how === "none").slice(0, 40).map(row);
+  const made = all.filter((x) => x.how === "generated").slice(0, 10).map(row);
   const rejected = all.filter((x) => x.outcome === "rejected").length;
   return {
     matched: count("matched"), poor: count("poor"), wrong_kind: count("wrong_kind"), generated: count("generated"), reused: count("reused"), none: count("none"), items,
-    ...(input.outcomes ? { judged: { passed, notJudged, rejected } } : {}), all,
+    ...(input.outcomes ? { judged: { passed, notJudged, rejected } } : {}), made, all,
   };
 }
 
