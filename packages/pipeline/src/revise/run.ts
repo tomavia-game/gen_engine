@@ -152,7 +152,7 @@ function capLines(lines: string[]): string[] {
  */
 function changeList(before: GameSpec, after: GameSpec, own: string[], tail: string[], balance: { before: Record<string, number>; after: Record<string, number> }, already: string[]): { changes: string[]; unchanged: string } {
   const generic = coverLines(before, after, [...own, ...tail], { balanceBefore: balance.before, balanceAfter: balance.after });
-  const unchanged = already.length ? already.join(" ") : "Your game already works that way, so nothing was changed.";
+  const unchanged = already.length ? already.join(" ") : NOTHING_TO_CHANGE;
   const lines = [...own, ...generic, ...tail];
   return { changes: lines.length ? capLines([...already, ...lines]) : [], unchanged };
 }
@@ -252,13 +252,24 @@ const OLDER_GAME = "We can't add or remove things in this game yet. You can stil
 /** The line a creator reads when only the difficulty part of a request could be done. */
 const NOT_REBUILT = "Only the difficulty was changed: adding, removing or reworking things can't be done in this game yet.";
 
+/**
+ * What the creator reads when the rewrite made no change. It does not claim the game "already works that way":
+ * nothing proved that (review of the tip, M5). Where a detector does prove it (a rename to the name a thing already
+ * has), that sentence is used instead.
+ */
+const NOTHING_TO_CHANGE = "We did not find a change to make for that request, so nothing was changed.";
+
 /** A stored game with more differences than this after an unedited rebuild is not rebuilt at all. */
 const MAX_KEEPS = 80;
 
 
 export async function runRevisionDetailed(input: RevisionInput, host: PipelineHost, deps: RevisionDeps = {}): Promise<{ output: RevisionOutput; debug: RevisionDebug }> {
   const { run, meter, deadline, policy, asked } = prepare(input, host, deps);
-  const before = input.bundle.spec;
+  // The stored game read the way the edited one will be (review of the tip, M7): a stored bundle is raw JSON from the
+  // day it was made, and the edited game goes through parseSpec, so a default the spec gained since would read as a
+  // change outside the request. Both sides are parsed; the caller's bundle is not touched.
+  const before = parseSpec(structuredClone(input.bundle.spec));
+  input = { ...input, bundle: { ...input.bundle, spec: before } };
   // Lines the content review rewrote or removed for the four limits (stages/review.ts), wherever they are: the
   // limits hold for the whole revised game, so such a line stays rewritten, is named in what changed, and is not
   // taken for the edit straying outside what was asked.
@@ -282,6 +293,9 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
       ...o, areas, changes: o.changes ?? [], cost: meter.total(),
       // Paid work is a rewrite call or a build and playtest; the server counts a refusal that comes after it.
       worked: editCalls > 0 || extra.ladder !== undefined,
+      // Only a published new version uses one of the creator's edits (the round lead's reading of the owner's rule of
+      // three edit prompts a game, 2026-12-14): every other ending gives the edit back, whatever work was done.
+      ...(o.outcome !== "published" ? { uncounted: true } : {}),
       ...(asked.length ? { mature: asked } : {}),
       stats: { ms: deadline.elapsed(), editCalls, ...(extra.ladder ? { ladder: extra.ladder } : {}), ...(extra.newSlots !== undefined ? { newSlots: extra.newSlots } : {}) },
     };
@@ -310,7 +324,7 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   // the case the reader dropped it, and is used only when the reader named none.
   const already = told.first.length ? [] : alreadyLines(before, input.prompt, tri.renames);
   /** What is said when nothing changed: the already-named sentence when there is one. */
-  const nothingChanged = [...told.first, ...already].join(" ") || "Your game already works that way, so nothing was changed.";
+  const nothingChanged = [...told.first, ...already].join(" ") || NOTHING_TO_CHANGE;
   await run.progress("intake", "done", 10);
 
   /* ------------------------------------ removing the way to win: answered at once */
@@ -342,7 +356,7 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
     const fixedByTruth = carriedPaths(edited, after);
     const held = holdDirection(before, after, tri.balance, input.bundle.balance ?? {}, d.balance);
     if (held.reason) return done({ outcome: "unproven", reason: held.reason, suggestions: [...SUGGEST.smaller], ...(d.report ? { report: d.report } : {}) }, { ladder: "direct" });
-    const { changes } = changeList(before, after, [...told.first, ...diffSpecs(before, after, { bossFeel: bossFeel(d.bias, d.carried) }), ...truth.lines, ...told.last], [...(tri.balance.length ? proofLines(after, d.report, d.checks) : []), ...retunedLines(after, d.retuned), ...also, ...reviewLine()], { before: input.bundle.balance ?? {}, after: held.balance }, already);
+    const { changes } = changeList(before, after, [...told.first, ...diffSpecs(before, after, { bossFeel: bossFeel(d.bias, d.carried) }), ...truth.lines, ...told.last], [...(tri.balance.length ? proofLines(after, d.report, d.checks, held.restored) : []), ...retunedLines(after, d.retuned), ...also, ...reviewLine()], { before: input.bundle.balance ?? {}, after: held.balance }, already);
     if (!changes.length || nothing(changes)) return done({ outcome: "unchanged", reason: nothingChanged, suggestions: [...SUGGEST.unchanged] }, { ladder: "direct" });
     const outside = confineCheck(before, after, areas).outside.filter((o) => !reviewPaths.has(o.path) && !fixedByTruth.has(o.path));
     if (outside.length) {
@@ -350,7 +364,7 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
       return done({ outcome: "unproven", reason: OUTSIDE, suggestions: [...SUGGEST.smaller] }, { ladder: "direct" });
     }
     // A text or look edit changes nothing a fight depends on and runs no human stage: the previous report stands.
-    const fin = await finishRevision(run, input, { spec: after, resolved: art.resolved }, d.report!, held.balance, tri.balance.length === 0);
+    const fin = await finishRevision(run, input, { spec: after, resolved: art.resolved }, shippedReport(d.report!, held.restored), held.balance, tri.balance.length === 0);
     return done({ outcome: "published", bundle: fin.bundle, report: d.report!, changes, ...(fin.reference ? { reference: fin.reference } : {}) }, { ladder: "direct", newSlots: art.newSlots });
   };
   if (isDirect(tri)) return direct(tri);
@@ -580,7 +594,7 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   }
   // The section path verified again: the human report is the fresh one when verification wrote one, else the previous
   // one only when balance was not touched.
-  const fin = await finishRevision(run, input, { spec: after, resolved: art.resolved }, rr.report, held.balance, !areas.includes("balance"));
+  const fin = await finishRevision(run, input, { spec: after, resolved: art.resolved }, shippedReport(rr.report, held.restored), held.balance, !areas.includes("balance") && !held.restored.length);
   return done({ outcome: "published", bundle: fin.bundle, report: rr.report, changes, ...(fin.reference ? { reference: fin.reference } : {}) }, { ladder: rr.ladder.path, newSlots: art.newSlots });
 }
 
@@ -631,13 +645,26 @@ async function finishRevision(run: Run, input: RevisionInput, assets: { spec: Ga
   return fin;
 }
 
+/** The report that goes into the bundle: without the test player's findings when a number they were measured with was put back. */
+function shippedReport(report: VerifyReport, restored: readonly string[]): VerifyReport {
+  if (!restored.length || !report.human) return report;
+  const { human: _measuredWithOtherNumbers, ...rest } = report;
+  return rest as VerifyReport;
+}
+
 /** The proof of a balance edit in the creator's words: the human report's line, else the fight check of each biased boss. */
 /** One line for each boss the playtest had to re-balance though the edit did not ask for it. */
 function retunedLines(spec: GameSpec, ids: readonly string[] | undefined): string[] {
   return (ids ?? []).map((id) => `Our playtest also re-balanced ${spec.bosses.find((b) => b.id === id)?.name ?? id}, so the game can still be finished.`);
 }
 
-function proofLines(spec: GameSpec, report: { human?: { line?: string } } | undefined, checks: Record<string, BossCheck> | undefined): string[] {
+function proofLines(spec: GameSpec, report: { human?: { line?: string } } | undefined, checks: Record<string, BossCheck> | undefined, restored: readonly string[] = []): string[] {
+  // A multiplier put back to the stored one after the playtest (direction.ts): the fight that was judged is not the
+  // one that ships, so no line describes it; the creator reads what is true of the thing instead.
+  if (restored.length) {
+    const ids = [...new Set(restored.map((k) => k.replace(/\.(hp|damage)$/, "")))];
+    return ids.map((id) => `${[...spec.bosses, ...spec.enemies].find((x) => x.id === id)?.name ?? id} was kept at its earlier strength.`);
+  }
   if (report?.human?.line) return [report.human.line];
   return Object.entries(checks ?? {}).filter(([, c]) => c.measured && c.result).map(([id, c]) => {
     const name = spec.bosses.find((b) => b.id === id)?.name ?? id;

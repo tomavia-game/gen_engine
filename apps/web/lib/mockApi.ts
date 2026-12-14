@@ -814,7 +814,7 @@ export function computeRevision(r: MockRevision, now: number, games: Map<string,
   }
   const reasons: Record<Exclude<MockRevision["ends"], "published">, string> = {
     unsupported: "We can't make that change: the engine has no way to do it in this kind of game. Your game is unchanged.",
-    unchanged: "The game already works that way, so nothing was changed.",
+    unchanged: "We did not find a change to make for that request, so nothing was changed.",
     unproven: "Our playtest bots could not finish the changed game, so we kept the version you have.",
     failed: "Something went wrong on our side while making the edit. Your game is unchanged; please try again.",
     refused: "The new version would have text that breaks the content rules that hold for every game, so we did not make it. Your game is unchanged.",

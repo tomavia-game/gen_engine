@@ -146,7 +146,7 @@ export function unchangedLine(n: Pick<RevisionNotice, "counted" | "countLine">):
 const OUTCOME_REASON: Record<Exclude<RevisionOutcome, "published">, string> = {
   refused: "We can't add that to a game.",
   unsupported: "The engine can't make that change.",
-  unchanged: "The game already works that way, so there was nothing to change.",
+  unchanged: "We did not find a change to make for that request, so nothing was changed.",
   unproven: "Our playtest bots could not finish the changed game, so we kept the version you have.",
   failed: "Something went wrong on our side while making the edit.",
 };
@@ -228,7 +228,7 @@ export function historyOutcomeText(e: Pick<RevisionEntry, "outcome" | "version">
     case "unproven":
       return "Not made: our playtest bots could not finish the changed game. Your game is unchanged.";
     case "unchanged":
-      return "Nothing changed: the game already worked that way.";
+      return "Nothing changed: we did not find a change to make.";
     default:
       return "Not made. Your game is unchanged.";
   }

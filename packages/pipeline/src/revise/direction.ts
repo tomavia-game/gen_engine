@@ -1,7 +1,7 @@
 /**
  * Easier means easier (round ruling on revisions, study 2026-12-14-b issue #206): when a request asks for a named
  * boss or enemy to be easier or harder, none of that thing's numbers may end up moved the other way against the
- * stored game. Its numbers are the tiers in the spec (toughness, power, aggression, speed, each attack's power and
+ * stored game. A request for the whole game holds every boss and enemy to the same rule. Its numbers are the tiers in the spec (toughness, power, aggression, speed, each attack's power and
  * speed, the fight's phases) and the bundle's effective multipliers `<id>.hp` and `<id>.damage` (they already
  * carry any revision bias). Version 3 of Tick Tock Climb lowered the owl's tiers and raised its damage multiplier
  * from x0.1 to x0.18, and the list said "easier".
@@ -25,7 +25,16 @@ export interface DirectionMiss {
 
 /** The numbers of each named boss or enemy that moved against the direction asked. */
 export function wrongWay(before: GameSpec, after: GameSpec, ops: readonly BalanceOp[], balanceBefore: Balance, balanceAfter: Balance): DirectionMiss[] {
-  const named = resolveOps(before, ops).filter((o) => (o.target === "boss" || o.target === "enemy") && o.ref);
+  const resolved = resolveOps(before, ops);
+  const named: { target: "boss" | "enemy"; ref: string; direction: "easier" | "harder" }[] = resolved
+    .filter((o) => (o.target === "boss" || o.target === "enemy") && o.ref && o.aspect !== "speed")
+    .map((o) => ({ target: o.target as "boss" | "enemy", ref: o.ref, direction: o.direction }));
+  // The whole game made easier or harder (the commonest request) runs the balance again for everything: the same
+  // rule then holds for every boss and enemy, none of which may end the other way against the stored game.
+  for (const g of resolved.filter((o) => o.target === "game" && o.aspect !== "speed")) {
+    for (const b of before.bosses) if (!named.some((n) => n.target === "boss" && n.ref === b.id)) named.push({ target: "boss", ref: b.id, direction: g.direction });
+    for (const e of before.enemies) if (!named.some((n) => n.target === "enemy" && n.ref === e.id)) named.push({ target: "enemy", ref: e.id, direction: g.direction });
+  }
   if (!named.length) return [];
   const changes = changesOf(before, after, { balanceBefore, balanceAfter });
   const out: DirectionMiss[] = [];

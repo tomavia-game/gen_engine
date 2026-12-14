@@ -49,10 +49,15 @@ describe("easier never moves a number of the named thing the other way", () => {
     expect(held.reason).toBe("We could not make the Brass Owl easier without making part of the fight harder, so we did not publish it. Your game is unchanged.");
   });
 
-  it("harder holds the other way, and an op on the whole game names nothing", () => {
+  it("harder holds the other way, and an op on the whole game holds every boss and enemy", () => {
     const harder: BalanceOp[] = [{ target: "boss", ref: "brass_owl", direction: "harder", steps: 1 }];
     expect(wrongWay(v2.spec, v3.spec, harder, v2.balance, v3.balance).map((m) => m.paths.length)).toEqual([10]);
-    expect(wrongWay(v2.spec, v3.spec, [{ target: "game", ref: "", direction: "easier", steps: 1 }], v2.balance, v3.balance)).toEqual([]);
+    // "Make the game easier" (the commonest request): the owl's damage multiplier went up between these versions, and that is caught.
+    const all = wrongWay(v2.spec, v3.spec, [{ target: "game", ref: "", direction: "easier", steps: 1 }], v2.balance, v3.balance);
+    expect(all.flatMap((m) => m.paths)).toContain("balance.brass_owl.damage");
+    const held = holdDirection(v2.spec, v3.spec, [{ target: "game", ref: "", direction: "easier", steps: 1 }], v2.balance, v3.balance);
+    expect(held.restored).toContain("brass_owl.damage");
+    expect(held.balance["brass_owl.damage"]).toBe(v2.balance["brass_owl.damage"]);
   });
 
   it("'Make the owl boss a bit easier' on version 2: no number of the owl ends up harder than in version 2", async () => {
