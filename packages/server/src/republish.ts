@@ -16,7 +16,14 @@ import { PublishError, publishVersion } from "./publish";
 export interface RepublishOutcome {
   id: string;
   title: string;
-  outcome: "would_republish" | "republished" | "unchanged" | "not_proved" | "skipped";
+  /**
+   * unchanged: passes as it is. would_republish: passes with new balance or human numbers.
+   * would_repair: passes only after the engine's own code repair of the stored spec (`repairs` says what
+   * changed). republished: a new version was published (apply). not_proved: fails. skipped: could not be checked.
+   */
+  outcome: "would_republish" | "would_repair" | "republished" | "unchanged" | "not_proved" | "skipped";
+  /** would_repair, or republished after a repair: what the code repair changed. */
+  repairs?: string[];
   /** The new version, or why nothing was published. */
   note: string;
   /** What verification said, for the log. */
@@ -94,17 +101,19 @@ export async function republishGames(deps: Pick<ServerDeps, "storage" | "pipelin
         out.push({ ...row, outcome: "not_proved", note: "verification did not prove the game on this build; nothing was changed" });
         continue;
       }
+      const repairs = Array.isArray(res.repaired) ? res.repaired.filter((r): r is string => typeof r === "string").map((r) => r.replace(/\s+/g, " ").trim().slice(0, 200)).filter(Boolean).slice(0, 12) : [];
+      if (repairs.length) (row as { repairs?: string[] }).repairs = repairs;
       if (comparable(res.bundle) === comparable(JSON.parse(before) as GameBundle)) {
         out.push({ ...row, outcome: "unchanged", note: "the game is already what this build would publish" });
         continue;
       }
       if (!opts.apply) {
-        out.push({ ...row, outcome: "would_republish", note: "dry run" });
+        out.push({ ...row, outcome: repairs.length ? "would_repair" : "would_republish", note: repairs.length ? "passes after a code repair of the stored game; nothing was published" : "dry run" });
         continue;
       }
       // expectedVersion: a revision or a controls save made meanwhile wins, and this republish is skipped.
       const pub = await publishVersion(deps, { gameId: id, bundle: res.bundle, reason: "rebalanced", expectedVersion: game.version, ...(await rebuiltCard(deps, id, res.bundle, opts.env ?? {})) });
-      out.push({ ...row, outcome: "republished", note: pub.draft ? "its private draft was replaced (the game is not published)" : `version ${pub.version}` });
+      out.push({ ...row, outcome: "republished", note: `${pub.draft ? "its private draft was replaced (the game is not published)" : `version ${pub.version}`}${repairs.length ? ", after a code repair" : ""}` });
     } catch (err) {
       const stale = err instanceof PublishError && err.code === "stale";
       out.push({ ...row, outcome: "skipped", note: stale ? "the game changed while it was being verified; run the request again" : String((err as Error).message).slice(0, 160) });

@@ -30,6 +30,7 @@ import { slug } from "../util/text";
 import { entitySlots, type SlotNeed } from "./slots";
 import type { Candidate } from "./offline";
 import { figureOf, fitsFigure, isCastSlot } from "./figure";
+import { fitsKind, kindOf } from "./kind";
 import { attributesAgree, coloursAgree } from "../reference/attributes";
 
 /** Proven art: the share of look words two descriptions have in common (Dice), and at least this many shared words. */
@@ -40,7 +41,7 @@ export const SPRITE_LOOK_MIN = 0.7;
 export const SPRITE_SHARED_MIN = 3;
 
 type Slot = ResolvedAssets["slots"][string];
-type Fit = "good" | "ok" | "poor" | "none";
+type Fit = "good" | "ok" | "poor" | "wrong_kind" | "none";
 export interface PickLike {
   slot: Slot;
   fit: Fit;
@@ -171,13 +172,16 @@ export class ReferenceUse {
       if (!role) continue;
       const proven = this.provenFor(pack.art, need, role, vocabOfSlot(spec, need.key), needs, picks, byId, taken);
       if (!proven) continue;
-      taken.add(proven.art.asset);
       const cur = picks.get(need.key);
+      // A proven asset of another kind than the look names never takes the slot (issue #56: nothing clears a wrong kind but the right kind).
+      const kind = kindOf(need);
+      if (kind && !fitsKind(proven.asset, kind) && cur?.slot.asset) continue;
+      taken.add(proven.art.asset);
       const own = cur?.candidates.find((c) => c.asset.id === proven.asset.id);
       const first: Candidate = own ?? { asset: proven.asset, text: cur?.candidates[0]?.text ?? 0, score: cur?.candidates[0]?.score ?? 0 };
       const candidates = [first, ...(cur?.candidates ?? []).filter((c) => c !== own)];
-      if (!cur || !cur.slot.asset || cur.fit === "poor" || cur.fit === "none") {
-        // A poor or missing pick: the proven asset takes the slot, with its proven hue when the looks agree on colour; the old pick stays as an alternate.
+      if (!cur || !cur.slot.asset || cur.fit === "poor" || cur.fit === "wrong_kind" || cur.fit === "none") {
+        // A poor, wrong-kind or missing pick: the proven asset takes the slot, with its proven hue when the looks agree on colour; the old pick stays as an alternate.
         const alts = [cur?.slot.asset ?? "", ...candidates.map((c) => c.asset.id)].filter((id, i, all) => id && id !== proven.asset.id && all.indexOf(id) === i).slice(0, 3);
         const hue = coloursAgree(need.text, proven.art.look) ? Math.max(-180, Math.min(180, Math.round(proven.art.hue ?? 0))) : 0;
         picks.set(need.key, { slot: { asset: proven.asset.id, ...(alts.length ? { alts } : {}), ...(hue ? { hue } : {}) }, fit: "ok", candidates });
@@ -224,7 +228,7 @@ export class ReferenceUse {
       .filter((n) => n.genPriority > 0 && !generated.has(n.key))
       .filter((n) => {
         const p = picks.get(n.key);
-        return !p || p.fit === "poor" || p.fit === "none";
+        return !p || p.fit === "poor" || p.fit === "wrong_kind" || p.fit === "none";
       })
       .sort((a, b) => b.genPriority - a.genPriority);
     const usedSprites = new Set<PackSprite>();

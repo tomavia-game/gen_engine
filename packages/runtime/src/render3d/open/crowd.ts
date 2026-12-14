@@ -35,6 +35,8 @@ export interface DynCard {
   r: number;
   g: number;
   b: number;
+  /** Sideways lean per unit of height (a crumpled wreck sags); 0 or absent stands straight. */
+  lean?: number;
 }
 
 interface Batch {
@@ -109,6 +111,8 @@ export class DynCards {
     const i = b.n++;
     b.used = true;
     this.m.makeScale(Math.max(0.01, c.w), Math.max(0.01, c.h), 1);
+    // The billboard shader reads the lean from the unused z column's x (billboard.ts, BB_BEGIN).
+    this.m.elements[8] = c.lean ?? 0;
     this.m.setPosition(c.x, c.z, c.y);
     b.mesh.setMatrixAt(i, this.m);
     const u = b.aUv.array as Float32Array, k = b.aCard.array as Float32Array, col = b.color.array as Float32Array;

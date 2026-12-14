@@ -290,6 +290,30 @@ describe("status words and open-world notices", () => {
     expect(r.visible("major")).toHaveLength(0);
   });
 
+  it("shows a card when a gang's attitude changes, once, in plain words built from its name", () => {
+    const city = OPEN_FIXTURES.open_saltmarrow!;
+    const n = new Notices(() => 0);
+    const rep = (faction: string, value: number, attitude: "hostile" | "neutral" | "friendly"): SimEvent => ({ t: "rep", faction, value, attitude });
+    handleOpenEvents(n, [rep("nightjar", -10, "neutral")], city, 0);
+    expect(n.visible("minor")).toHaveLength(0);
+    handleOpenEvents(n, [rep("nightjar", -35, "hostile")], city, 0);
+    expect(n.visible("minor").map((x) => x.title)).toEqual(["The Nightjar Syndicate is now hostile. They attack you on sight."]);
+    // Further losses at the same attitude say nothing new.
+    handleOpenEvents(n, [rep("nightjar", -45, "hostile")], city, 0);
+    expect(n.visible("minor")).toHaveLength(1);
+    handleOpenEvents(n, [rep("brass_gulls", 35, "friendly")], city, 0);
+    expect(n.visible("minor").at(-1)).toMatchObject({ title: "The Brass Gulls are now friendly. They will not attack you.", tone: "good" });
+    // The law follows the wanted level, not reputation: no card.
+    handleOpenEvents(n, [rep("harbor_watch", -40, "hostile")], city, 0);
+    expect(n.visible("minor")).toHaveLength(2);
+    // A loaded save: the state's reputation, not the spec's start, is where the HUD begins.
+    const m = new Notices(() => 0);
+    const st = { open: { rep: { nightjar: -50 } } } as unknown as SimState;
+    handleOpenEvents(m, [{ t: "toast", text: "Loaded" }], city, 0, st);
+    handleOpenEvents(m, [rep("nightjar", -55, "hostile")], city, 0);
+    expect(m.visible("minor")).toHaveLength(0);
+  });
+
   it("says how long ago a save was made", () => {
     expect(agoText(0, 30_000)).toBe("just now");
     expect(agoText(0, 5 * 60_000)).toBe("5 minutes ago");

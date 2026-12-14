@@ -316,6 +316,7 @@ const screens = css`
 .gx-ctl-chip .gx-icon{width:1em;height:1em}
 .gx-ctl-now{font-size:.72em;font-weight:700;opacity:.7;text-transform:uppercase;letter-spacing:.06em}
 .gx-ctl-opt>span{min-width:7em;font-weight:700}
+.gx-ctl-statusline{display:flex;flex-wrap:wrap;align-items:center;gap:.3em .6em}
 .gx-ctl-status{margin:0;min-height:1.4em;font-weight:600}
 .gx-ctl-status.is-bad,.gx-ctl-line.is-bad{color:#ff8a7a}
 .gx-ctl-line{margin:0;color:var(--gx-ink-dim);font-size:.85em}

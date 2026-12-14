@@ -692,6 +692,30 @@ describe("destroy", () => {
   });
 });
 
+describe("destroy vehicles: a burnt wreck is not the next target", () => {
+  it("after the first of two is wrecked, the guide points at the live one, also while the wreck lies beside the player", async () => {
+    const { damageVehicle } = await import("../vehicles");
+    const g = game(CITY, [mission("m", [{ text: "x", objective: { type: "destroy", ref: "hatchback", n: 2 } }])]);
+    const yard = lm(g, "relay_yard");
+    start(g, "m", { x: yard.x + 3, y: yard.y });
+    for (const e of live(g).filter((v) => v.kind === "vehicle")) g.remove(e);
+    const near = spawnVehicle(g, "hatchback", g.player.x + 4, g.player.y)!;
+    const far = spawnVehicle(g, "hatchback", g.player.x + 14, g.player.y)!;
+    g.inject({ godMode: true });
+    run(g, 5);
+    expect(view(g, "m").target?.entity).toBe(near.id);
+    damageVehicle(g, near, 99999, g.player.id, "shot");
+    run(g, 2);
+    // Burning counts already: the target moves on at once, and stays on the live car once the wreck is there.
+    expect(view(g, "m").target?.entity).toBe(far.id);
+    run(g, 60 * 5);
+    expect(near.gone).toBe(false);
+    expect(near.flags & Flag.Wrecked).toBeTruthy();
+    expect(view(g, "m").target?.entity).toBe(far.id);
+    expect(qstate(g, "m").progress).toBe(1);
+  });
+});
+
 describe("gather, craft, build", () => {
   it("gather counts what is gathered during the stage, not what is held; leaving the area fails it", () => {
     const g = game(VALE, [mission("m", [{ text: "x", objective: { type: "gather", ref: "stone", n: 4 }, fail: [{ kind: "left_area", ref: "greenhollow" }] }], { giver: "bramble" })]);
@@ -776,7 +800,7 @@ describe("drive", () => {
     driving = { id: 999, ref: "scooter", kind: "bike" };
     start(g, "m");
     expect(view(g, "m").instruction).toBe("Drive to Palm Gazebo in Palm Heights.");
-    expect(view(g, "m").fails).toEqual(["Stay in the Scooter"]);
+    expect(view(g, "m").fails).toEqual(["Stay on the Scooter"]);
     driving = null;
     run(g, 31);
     expect(view(g, "m").instruction).toBe("Drive to Palm Gazebo in Palm Heights. Get in a vehicle first.");

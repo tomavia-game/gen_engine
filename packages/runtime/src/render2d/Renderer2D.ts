@@ -259,7 +259,7 @@ export class Renderer2D implements Renderer {
     let terrain: AreaScene["terrain"];
     let open: OpenScene | undefined;
     if (area.open) {
-      open = buildOpenScene(ctx, this.world, this.entities.layer);
+      open = buildOpenScene(ctx, this.world, this.entities.layer, { fx: this.fx, overlay: this.entities.overlay });
       terrain = open;
       containers.push(open.ground, this.entities.layer, this.particles.normal, this.particles.add);
     } else if (view === "side") {
@@ -444,7 +444,7 @@ export class Renderer2D implements Renderer {
       // A wide faint halo gives the lantern a soft edge instead of a disc.
       this.lights.add(this.cam, pp.x, pp.y - 0.8, preset.player * 1.6, 0xffd9a8, 0.35, 0, 0);
     }
-    this.cur.open?.frame(state, alpha, animDt, this.cam, this.lights);
+    this.cur.open?.frame(state, alpha, animDt, this.cam, this.lights, events);
     for (const l of this.cur.decor.lights) this.lights.add(this.cam, l.x, l.y, l.r, l.color, 1, 1);
     for (const l of this.cur.terrain.lights) this.lights.add(this.cam, l.x, l.y, l.r, l.color, 0.85, 1, 0.6);
     for (const l of this.fx.lights) this.lights.add(this.cam, l.x, l.y, l.r, l.color, 1 - l.life / l.max, 0, 1);

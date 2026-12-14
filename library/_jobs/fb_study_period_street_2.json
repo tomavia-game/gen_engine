@@ -1,0 +1,255 @@
+{
+ "job": "fb_study_period_street_2",
+ "group": "fb_study_props",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_handcart_of_crates",
+   "kind": "prop",
+   "name": "Handcart Of Crates",
+   "tags": [
+    "handcart",
+    "crates",
+    "period",
+    "1930s",
+    "street",
+    "vintage",
+    "container",
+    "cart",
+    "wheeled",
+    "wooden",
+    "stacked"
+   ],
+   "desc": "A two-wheeled wooden handcart stacked with wooden crates and a sack.",
+   "biomes": [
+    "city",
+    "downtown",
+    "harbor"
+   ],
+   "file": "prop/prop_handcart_of_crates.webp",
+   "w": 512,
+   "h": 372,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 372,
+      "px": 256,
+      "py": 372
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.984,
+   "colors": [
+    "#583827",
+    "#885736",
+    "#b67847",
+    "#d79756",
+    "#351d13"
+   ],
+   "roles": [
+    "period",
+    "container",
+    "cart",
+    "crates"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_study_period_street_2#0",
+    "batch": "fb_study_props"
+   }
+  },
+  {
+   "id": "prop_iron_bench",
+   "kind": "prop",
+   "name": "Iron Bench",
+   "tags": [
+    "iron",
+    "bench",
+    "period",
+    "1930s",
+    "street",
+    "vintage",
+    "furniture",
+    "seat",
+    "cast",
+    "park",
+    "wooden"
+   ],
+   "desc": "A cast-iron park bench with wooden slats.",
+   "biomes": [
+    "city",
+    "downtown",
+    "harbor"
+   ],
+   "file": "prop/prop_iron_bench.webp",
+   "w": 512,
+   "h": 325,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 325,
+      "px": 256,
+      "py": 325
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.874,
+   "colors": [
+    "#a85934",
+    "#372519",
+    "#494439",
+    "#c87546",
+    "#78432a"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "period",
+    "furniture",
+    "bench",
+    "seat"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_study_period_street_2#0",
+    "batch": "fb_study_props"
+   }
+  },
+  {
+   "id": "prop_hanging_shop_sign",
+   "kind": "prop",
+   "name": "Hanging Shop Sign",
+   "tags": [
+    "hanging",
+    "shop",
+    "sign",
+    "period",
+    "1930s",
+    "street",
+    "vintage",
+    "wrought",
+    "iron",
+    "bracket",
+    "wooden"
+   ],
+   "desc": "A wrought-iron bracket with a hanging wooden shop sign painted with a picture of a boot, without writing.",
+   "biomes": [
+    "city",
+    "downtown",
+    "harbor"
+   ],
+   "file": "prop/prop_hanging_shop_sign.webp",
+   "w": 510,
+   "h": 453,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 510,
+      "h": 453,
+      "px": 255,
+      "py": 453
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.927,
+   "colors": [
+    "#37251a",
+    "#574739",
+    "#eac895",
+    "#d5ab77",
+    "#786657"
+   ],
+   "roles": [
+    "period",
+    "sign",
+    "shop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_study_period_street_2#0",
+    "batch": "fb_study_props"
+   }
+  },
+  {
+   "id": "prop_milk_churns",
+   "kind": "prop",
+   "name": "Milk Churns",
+   "tags": [
+    "milk",
+    "churns",
+    "period",
+    "1930s",
+    "street",
+    "vintage",
+    "container",
+    "tall",
+    "steel",
+    "standing"
+   ],
+   "desc": "Three tall steel milk churns standing together by a wooden crate of bottles.",
+   "biomes": [
+    "city",
+    "downtown",
+    "harbor"
+   ],
+   "file": "prop/prop_milk_churns.webp",
+   "w": 512,
+   "h": 407,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 407,
+      "px": 256,
+      "py": 407
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.491,
+   "colors": [
+    "#a69a88",
+    "#79746a",
+    "#5a5956",
+    "#a76a39",
+    "#382518"
+   ],
+   "roles": [
+    "period",
+    "container",
+    "milk",
+    "churns"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_study_period_street_2#0",
+    "batch": "fb_study_props"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T08:56:18.000Z"
+}

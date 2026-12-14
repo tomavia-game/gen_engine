@@ -8,6 +8,13 @@ import { keyedHash, senderHash } from "./telemetry";
 import { loadConfig } from "./config";
 import { dayKey } from "./util";
 
+// Random ids can be fixed for one test (a name collision inside a minute); otherwise real.
+const ids = vi.hoisted(() => ({ queue: [] as string[] }));
+vi.mock("./util", async (orig) => {
+  const m = await orig<typeof import("./util")>();
+  return { ...m, newId: (len?: number) => ids.queue.shift() ?? m.newId(len) };
+});
+
 const GAME = "testgame0001";
 
 async function setup(env: Record<string, string> = {}) {
@@ -53,20 +60,26 @@ describe("POST /api/telemetry", () => {
     expect(files).toHaveLength(2);
     const day = files[0][0];
     expect(day).toBe(dayKey());
-    for (const [, f] of files) expect(f).toMatch(/^\d{13}#[a-z0-9]{8}\.json$/);
+    // Whole minutes only (code review 3, m9): the name holds the arrival minute in ms.
+    for (const [, f] of files) {
+      expect(f).toMatch(/^\d{13}#[a-z0-9]{8}\.json$/);
+      expect(Number(f.slice(0, 13)) % 60_000).toBe(0);
+    }
 
     const listed = await deps.storage.listTelemetry(day, null, 10);
-    // Both may arrive in the same millisecond, when the random suffix decides the order.
+    // Both usually arrive in the same minute, when the random suffix decides the order.
     expect(listed.map((t) => t.batch).sort((x, y) => x.seq - y.seq)).toEqual([a, b]);
     expect(listed[0].key < listed[1].key).toBe(true);
     expect(listed[0].day).toBe(day);
-    expect(Math.abs(listed[0].receivedAt - Date.now())).toBeLessThan(60_000);
+    expect(listed[0].receivedAt % 60_000).toBe(0);
+    expect(Date.now() - listed[0].receivedAt).toBeLessThan(120_000);
 
     // The stored record holds the batch and its arrival time: nothing about the sender.
     const raw = readFileSync(join(dataDir, "telemetry", day, files[0][1]), "utf8");
     const recs = files.map(([, f]) => JSON.parse(readFileSync(join(dataDir, "telemetry", day, f), "utf8")) as { receivedAt: number; batch: TelemetryBatch; newSender?: true });
     // The batch, its arrival time and one bit: this sender's first session of the game today (on its first batch only).
     for (const rec of recs) expect(Object.keys(rec).sort()).toEqual(rec.batch.seq === 0 ? ["batch", "newSender", "receivedAt"] : ["batch", "receivedAt"]);
+    for (const rec of recs) expect(rec.receivedAt % 60_000).toBe(0);
     expect(recs.find((r) => r.batch.seq === 0)!.newSender).toBe(true);
     const stored = recs.map((r) => r.batch);
     for (const s of stored) expect(Object.keys(s).sort()).toEqual(Object.keys(a).sort());
@@ -241,15 +254,15 @@ describe("LocalStorage telemetry", () => {
   it("lists a day's batches in arrival order and pages strictly after a key", async () => {
     const { deps, dataDir } = makeTestServer();
     const storage = deps.storage as LocalStorage;
-    const t0 = Date.now();
+    const day = dayKey(Date.now());
+    const t0 = Date.parse(`${day}T00:00:00Z`);
     const sent: TelemetryBatch[] = [];
     for (let i = 0; i < 25; i++) {
       const b = sampleTelemetryBatch({ seq: i });
       sent.push(b);
-      // Pairs share a millisecond; the random suffix keeps both, and sorting by time keeps the pairs together.
-      await storage.putTelemetry(b, t0 + Math.floor(i / 2) * 5);
+      // Pairs share a minute; the random suffix keeps both, and sorting by key keeps the minutes in order.
+      await storage.putTelemetry(b, t0 + Math.floor(i / 2) * 60_000 + (i % 2) * 7_000);
     }
-    const day = dayKey(t0);
     // A torn or foreign file in the directory is skipped, not fatal.
     writeFileSync(join(dataDir, "telemetry", day, `${String(t0).padStart(13, "0")}#zzzzzzzz.json`), "{not json");
     writeFileSync(join(dataDir, "telemetry", day, `${String(t0 + 1).padStart(13, "0")}#yyyyyyyy.json`), JSON.stringify({ receivedAt: t0, batch: { v: 9 } }));
@@ -267,13 +280,42 @@ describe("LocalStorage telemetry", () => {
     expect(pages).toEqual([10, 10, 5]);
     expect(all.map((t) => t.key)).toEqual([...all.map((t) => t.key)].sort());
     expect(new Set(all.map((t) => t.key)).size).toBe(25);
-    // Same-millisecond pairs may come back in either order; by time they are in order.
-    expect(all.map((t) => t.receivedAt)).toEqual([...all.map((t) => t.receivedAt)].sort((x, y) => x - y));
+    // Same-minute pairs may come back in either order; by time (whole minutes) they are in order.
+    expect(all.map((t) => t.receivedAt)).toEqual(sent.map((_, i) => t0 + Math.floor(i / 2) * 60_000));
     expect(all.map((t) => t.batch.seq).sort((x, y) => x - y)).toEqual(sent.map((b) => b.seq));
 
     expect(await storage.listTelemetry("2001-01-01", null, 10)).toEqual([]);
     expect(await storage.listTelemetry("../db", null, 10)).toEqual([]);
     expect(await storage.listTelemetry(day, all.at(-1)!.key, 10)).toEqual([]);
+  });
+
+  it("lists files from before m9 (milliseconds) in time order with minute files, all reported in whole minutes", async () => {
+    const { deps, dataDir } = makeTestServer();
+    const storage = deps.storage as LocalStorage;
+    const day = dayKey(Date.now());
+    const t0 = Date.parse(`${day}T00:10:00Z`);
+    await storage.putTelemetry(sampleTelemetryBatch({ seq: 0 }), t0 + 30_000);
+    // An old file as the route wrote it before: the arrival to the millisecond, in the name and the record.
+    writeFileSync(join(dataDir, "telemetry", day, `${String(t0 + 59_999).padStart(13, "0")}#zzzzzzzz.json`), JSON.stringify({ receivedAt: t0 + 59_999, batch: sampleTelemetryBatch({ seq: 1 }) }));
+    await storage.putTelemetry(sampleTelemetryBatch({ seq: 2 }), t0 + 60_000);
+    const all = await storage.listTelemetry(day, null, 10);
+    expect(all.map((t) => t.batch.seq)).toEqual([0, 1, 2]);
+    expect(all.map((t) => t.receivedAt)).toEqual([t0, t0, t0 + 60_000]);
+    for (const t of all) expect(t.key).toHaveLength(22);
+    expect((await storage.listTelemetry(day, all[1]!.key, 10)).map((t) => t.batch.seq)).toEqual([2]);
+  });
+
+  it("draws a new suffix when a name in the same minute is taken, instead of overwriting a batch", async () => {
+    const { deps, dataDir } = makeTestServer();
+    const storage = deps.storage as LocalStorage;
+    const at = Date.UTC(2026, 11, 14, 12, 0, 5);
+    ids.queue.push("aaaaaaaa", "aaaaaaaa", "bbbbbbbb");
+    await storage.putTelemetry(sampleTelemetryBatch({ seq: 0 }), at);
+    await storage.putTelemetry(sampleTelemetryBatch({ seq: 1 }), at + 1000);
+    expect(ids.queue).toEqual([]);
+    const names = readdirSync(join(dataDir, "telemetry", "2026-12-14")).sort();
+    const minute = String(Date.UTC(2026, 11, 14, 12, 0)).padStart(13, "0");
+    expect(names).toEqual([`${minute}#aaaaaaaa.json`, `${minute}#bbbbbbbb.json`]);
   });
 });
 
@@ -371,6 +413,21 @@ describe("POST /api/telemetry hardening (design review rulings 7 and 27)", () =>
     const names = readdirSync(join(dataDir, "db", "counters")).map(decodeURIComponent).join(" ");
     expect(names).toContain("telses#");
     expect(names).not.toContain("198.51.100");
+  });
+
+  it("stores each batch number of a session once: the same seq twice stores once, seq 1 then seq 2 both store", async () => {
+    const { handler, deps, dataDir } = await setup();
+    const send = (seq: number) => handler(post(sampleTelemetryBatch({ s: sid(1), seq }), { "x-forwarded-for": "198.51.100.1" }));
+    expect((await send(0)).status).toBe(204);
+    expect((await send(1)).status).toBe(204);
+    expect((await send(1)).status).toBe(204);
+    expect((await send(1)).status).toBe(204);
+    expect((await send(2)).status).toBe(204);
+    const rows = (await deps.storage.listTelemetry(dayKey(), null, 100)).map((t) => t.batch.seq).sort();
+    expect(rows).toEqual([0, 1, 2]);
+    const names = readdirSync(join(dataDir, "db", "counters")).map(decodeURIComponent).join(" ");
+    expect(names).toContain("telsq#");
+    expect(names).not.toContain(sid(1));
   });
 
   it("gives automated sessions their own cap and never the newSender bit, which a later person's session still gets once", async () => {

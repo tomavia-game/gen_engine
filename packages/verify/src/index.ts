@@ -40,6 +40,8 @@ export {
   finaleSeal, finaleRegion, idleKeys, type FinaleSeal, winDisagrees,
   type MissionPlan, type MissionStart, type SupplyRow, type LimitHit, type OpenNotes, type ConsistencyFinding, type SpecFix,
 } from "./open";
+export { reachableStates, type VisualNeed } from "./visuals/reach";
+export { visualStateIssues, visualIssuePath } from "./visuals/check";
 // The human model (feedback round, stream G): the stage runs inside verify(); these are for callers that judge one fight.
 export { checkBossFight, type BossCheck } from "./dynamic/human/check";
 export { humanFight, humanAttempt, type HumanFight, type HumanAttempt } from "./dynamic/human/fight";

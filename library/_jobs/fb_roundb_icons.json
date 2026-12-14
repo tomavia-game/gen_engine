@@ -1,0 +1,944 @@
+{
+ "job": "fb_roundb_icons",
+ "group": "fb_roundb_items",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "itm_account_ledger",
+   "kind": "item",
+   "name": "Account Ledger",
+   "tags": [
+    "account",
+    "ledger",
+    "item",
+    "icon",
+    "quest",
+    "book",
+    "accounts",
+    "red",
+    "brass",
+    "thick",
+    "leather",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A thick red leather account ledger with brass corners and a ribbon marker, an item icon for a quest item.",
+   "biomes": [],
+   "file": "item/itm_account_ledger.webp",
+   "w": 192,
+   "h": 170,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 170,
+      "px": 96,
+      "py": 85
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 20,
+   "hueShare": 0.97,
+   "colors": [
+    "#c64828",
+    "#371608",
+    "#772815",
+    "#f6d6a7",
+    "#a4784b"
+   ],
+   "roles": [
+    "quest",
+    "item",
+    "ledger",
+    "book",
+    "accounts"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_roundb_icons#0",
+    "batch": "fb_roundb_items"
+   }
+  },
+  {
+   "id": "itm_crate_of_bottles",
+   "kind": "item",
+   "name": "Crate Of Bottles",
+   "tags": [
+    "crate",
+    "bottles",
+    "item",
+    "icon",
+    "quest",
+    "liquor",
+    "cargo",
+    "brown",
+    "open",
+    "wooden",
+    "packed",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "An open wooden crate packed with brown glass bottles in straw, an item icon for a quest item.",
+   "biomes": [],
+   "file": "item/itm_crate_of_bottles.webp",
+   "w": 186,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 186,
+      "h": 192,
+      "px": 93,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 27,
+   "hueShare": 0.952,
+   "colors": [
+    "#8a5427",
+    "#381707",
+    "#b67a44",
+    "#673917",
+    "#d59958"
+   ],
+   "roles": [
+    "quest",
+    "item",
+    "crate",
+    "bottles",
+    "liquor",
+    "cargo"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_roundb_icons#0",
+    "batch": "fb_roundb_items"
+   }
+  },
+  {
+   "id": "itm_brass_knuckles",
+   "kind": "item",
+   "name": "Brass Knuckles",
+   "tags": [
+    "brass",
+    "knuckles",
+    "item",
+    "icon",
+    "weapon",
+    "melee",
+    "set",
+    "plain",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A set of plain brass knuckles, an item icon for a weapon item.",
+   "biomes": [],
+   "file": "item/itm_brass_knuckles.webp",
+   "w": 192,
+   "h": 124,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 124,
+      "px": 96,
+      "py": 62
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 37,
+   "hueShare": 0.92,
+   "colors": [
+    "#774906",
+    "#c78918",
+    "#482804",
+    "#1a0900",
+    "#daa338"
+   ],
+   "roles": [
+    "weapon",
+    "item",
+    "knuckles",
+    "brass",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_roundb_icons#0",
+    "batch": "fb_roundb_items"
+   }
+  },
+  {
+   "id": "itm_hand_bell",
+   "kind": "item",
+   "name": "Hand Bell",
+   "tags": [
+    "hand",
+    "bell",
+    "item",
+    "icon",
+    "ability",
+    "brass",
+    "turned",
+    "wooden",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A small brass hand bell with a turned wooden handle, an item icon for a ability item.",
+   "biomes": [],
+   "file": "item/itm_hand_bell.webp",
+   "w": 100,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 100,
+      "h": 192,
+      "px": 50,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 32,
+   "hueShare": 0.917,
+   "colors": [
+    "#774807",
+    "#482604",
+    "#986717",
+    "#1a0800",
+    "#b98637"
+   ],
+   "roles": [
+    "ability",
+    "item",
+    "bell",
+    "brass"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_roundb_icons#0",
+    "batch": "fb_roundb_items"
+   }
+  },
+  {
+   "id": "itm_wind_chime",
+   "kind": "item",
+   "name": "Wind Chime",
+   "tags": [
+    "wind",
+    "chime",
+    "item",
+    "icon",
+    "collectible",
+    "bamboo",
+    "hanging",
+    "tubes",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A bamboo wind chime with five hanging tubes and a small feather, an item icon for a collectible item.",
+   "biomes": [],
+   "file": "item/itm_wind_chime.webp",
+   "w": 88,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 88,
+      "h": 192,
+      "px": 44,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 34,
+   "hueShare": 0.979,
+   "colors": [
+    "#472706",
+    "#784709",
+    "#d99528",
+    "#b97717",
+    "#eab558"
+   ],
+   "roles": [
+    "collectible",
+    "item",
+    "chime",
+    "wind",
+    "bamboo"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_roundb_icons#0",
+    "batch": "fb_roundb_items"
+   }
+  },
+  {
+   "id": "itm_mug_of_cocoa",
+   "kind": "item",
+   "name": "Mug Of Cocoa",
+   "tags": [
+    "mug",
+    "cocoa",
+    "item",
+    "icon",
+    "heal",
+    "drink",
+    "white",
+    "steaming",
+    "hot",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A steaming white mug of hot cocoa with a marshmallow, an item icon for a heal item.",
+   "biomes": [],
+   "file": "item/itm_mug_of_cocoa.webp",
+   "w": 149,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 149,
+      "h": 192,
+      "px": 75,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 28,
+   "hueShare": 0.762,
+   "colors": [
+    "#e7c9a8",
+    "#c9a787",
+    "#a78669",
+    "#f6e9d7",
+    "#27150b"
+   ],
+   "roles": [
+    "heal",
+    "item",
+    "cocoa",
+    "mug",
+    "drink"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_roundb_icons#0",
+    "batch": "fb_roundb_items"
+   }
+  },
+  {
+   "id": "itm_hip_flask",
+   "kind": "item",
+   "name": "Hip Flask",
+   "tags": [
+    "hip",
+    "flask",
+    "item",
+    "icon",
+    "collectible",
+    "silver",
+    "dented",
+    "screw",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A dented silver hip flask with a screw cap, an item icon for a collectible item.",
+   "biomes": [],
+   "file": "item/itm_hip_flask.webp",
+   "w": 140,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 140,
+      "h": 192,
+      "px": 70,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 28,
+   "hueShare": 0.503,
+   "colors": [
+    "#978778",
+    "#b7a898",
+    "#685648",
+    "#473629",
+    "#150b06"
+   ],
+   "roles": [
+    "collectible",
+    "item",
+    "flask",
+    "silver"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_roundb_icons#0",
+    "batch": "fb_roundb_items"
+   }
+  },
+  {
+   "id": "itm_vehicle_key_token",
+   "kind": "item",
+   "name": "Vehicle Key Token",
+   "tags": [
+    "vehicle",
+    "key",
+    "token",
+    "item",
+    "icon",
+    "ignition",
+    "bike",
+    "orange",
+    "chunky",
+    "round",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A chunky ignition key on a round orange tag, an item icon for a key item.",
+   "biomes": [],
+   "file": "item/itm_vehicle_key_token.webp",
+   "w": 173,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 173,
+      "h": 192,
+      "px": 87,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 28,
+   "hueShare": 0.902,
+   "colors": [
+    "#d85a15",
+    "#c89648",
+    "#281606",
+    "#a87935",
+    "#573509"
+   ],
+   "roles": [
+    "key",
+    "item",
+    "vehicle",
+    "ignition",
+    "bike"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_roundb_icons#0",
+    "batch": "fb_roundb_items"
+   }
+  },
+  {
+   "id": "itm_spiral_shell",
+   "kind": "item",
+   "name": "Spiral Shell",
+   "tags": [
+    "spiral",
+    "shell",
+    "item",
+    "icon",
+    "ability",
+    "sea",
+    "orange",
+    "tall",
+    "pointed",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A tall pointed spiral sea shell striped cream and orange, an item icon for a ability item.",
+   "biomes": [],
+   "file": "item/itm_spiral_shell.webp",
+   "w": 84,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 84,
+      "h": 192,
+      "px": 42,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 28,
+   "hueShare": 0.944,
+   "colors": [
+    "#f7d6a8",
+    "#e8ba86",
+    "#381808",
+    "#e87718",
+    "#c89867"
+   ],
+   "roles": [
+    "ability",
+    "item",
+    "shell",
+    "spiral",
+    "sea"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_roundb_icons#0",
+    "batch": "fb_roundb_items"
+   }
+  },
+  {
+   "id": "itm_conch_shell",
+   "kind": "item",
+   "name": "Conch Shell",
+   "tags": [
+    "conch",
+    "shell",
+    "item",
+    "icon",
+    "ability",
+    "sea",
+    "pink",
+    "large",
+    "flared",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A large pink conch shell with a flared lip, an item icon for a ability item.",
+   "biomes": [],
+   "file": "item/itm_conch_shell.webp",
+   "w": 192,
+   "h": 187,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 187,
+      "px": 96,
+      "py": 94
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 18,
+   "hueShare": 0.959,
+   "colors": [
+    "#f5b996",
+    "#e99669",
+    "#f9d6b8",
+    "#c86749",
+    "#a64938"
+   ],
+   "roles": [
+    "ability",
+    "item",
+    "shell",
+    "conch",
+    "sea"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_roundb_icons#0",
+    "batch": "fb_roundb_items"
+   }
+  },
+  {
+   "id": "itm_nautilus_shell",
+   "kind": "item",
+   "name": "Nautilus Shell",
+   "tags": [
+    "nautilus",
+    "shell",
+    "item",
+    "icon",
+    "ability",
+    "sea",
+    "round",
+    "striped",
+    "pearly",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A round striped nautilus shell with a pearly opening, an item icon for a ability item.",
+   "biomes": [],
+   "file": "item/itm_nautilus_shell.webp",
+   "w": 192,
+   "h": 182,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 182,
+      "px": 96,
+      "py": 91
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 28,
+   "hueShare": 0.876,
+   "colors": [
+    "#f9e5c8",
+    "#c85709",
+    "#f3ca98",
+    "#381505",
+    "#973a04"
+   ],
+   "roles": [
+    "ability",
+    "item",
+    "shell",
+    "nautilus",
+    "sea"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_roundb_icons#0",
+    "batch": "fb_roundb_items"
+   }
+  },
+  {
+   "id": "itm_soup_ladle",
+   "kind": "item",
+   "name": "Soup Ladle",
+   "tags": [
+    "soup",
+    "ladle",
+    "item",
+    "icon",
+    "weapon",
+    "kitchen",
+    "utensil",
+    "long",
+    "steel",
+    "wooden",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A long steel soup ladle with a wooden handle, an item icon for a weapon item.",
+   "biomes": [],
+   "file": "item/itm_soup_ladle.webp",
+   "w": 184,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 184,
+      "h": 192,
+      "px": 92,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.33,
+   "colors": [
+    "#595956",
+    "#9a5627",
+    "#572807",
+    "#8a837a",
+    "#a8a9a5"
+   ],
+   "roles": [
+    "weapon",
+    "item",
+    "ladle",
+    "kitchen",
+    "utensil"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_roundb_icons#0",
+    "batch": "fb_roundb_items"
+   }
+  },
+  {
+   "id": "itm_wire_whisk",
+   "kind": "item",
+   "name": "Wire Whisk",
+   "tags": [
+    "wire",
+    "whisk",
+    "item",
+    "icon",
+    "ability",
+    "kitchen",
+    "utensil",
+    "red",
+    "steel",
+    "balloon",
+    "handle",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A steel balloon whisk with a red handle, an item icon for a ability item.",
+   "biomes": [],
+   "file": "item/itm_wire_whisk.webp",
+   "w": 191,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 191,
+      "h": 192,
+      "px": 96,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 5,
+   "hueShare": 0.24,
+   "colors": [
+    "#38332c",
+    "#79746a",
+    "#58544b",
+    "#99948a",
+    "#b72817"
+   ],
+   "roles": [
+    "ability",
+    "item",
+    "whisk",
+    "kitchen",
+    "utensil"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_roundb_icons#0",
+    "batch": "fb_roundb_items"
+   }
+  },
+  {
+   "id": "itm_rolling_pin",
+   "kind": "item",
+   "name": "Rolling Pin",
+   "tags": [
+    "rolling",
+    "pin",
+    "item",
+    "icon",
+    "upgrade",
+    "kitchen",
+    "utensil",
+    "wooden",
+    "dusted",
+    "flour",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A wooden rolling pin dusted with flour, an item icon for a upgrade item.",
+   "biomes": [],
+   "file": "item/itm_rolling_pin.webp",
+   "w": 192,
+   "h": 165,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 165,
+      "px": 96,
+      "py": 83
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 29,
+   "hueShare": 0.915,
+   "colors": [
+    "#794418",
+    "#b87837",
+    "#d69a56",
+    "#190801",
+    "#e7c8a7"
+   ],
+   "roles": [
+    "upgrade",
+    "item",
+    "rolling",
+    "pin",
+    "kitchen",
+    "utensil"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_roundb_icons#0",
+    "batch": "fb_roundb_items"
+   }
+  },
+  {
+   "id": "itm_pearl_necklace",
+   "kind": "item",
+   "name": "Pearl Necklace",
+   "tags": [
+    "pearl",
+    "necklace",
+    "item",
+    "icon",
+    "quest",
+    "pearls",
+    "jewel",
+    "gold",
+    "white",
+    "long",
+    "string",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A long string of white pearls with a gold clasp, an item icon for a quest item.",
+   "biomes": [],
+   "file": "item/itm_pearl_necklace.webp",
+   "w": 192,
+   "h": 185,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 185,
+      "px": 96,
+      "py": 93
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 32,
+   "hueShare": 0.803,
+   "colors": [
+    "#d6b998",
+    "#fcfbf9",
+    "#b69978",
+    "#8b7356",
+    "#ead3b9"
+   ],
+   "roles": [
+    "quest",
+    "item",
+    "necklace",
+    "pearls",
+    "jewel"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_roundb_icons#0",
+    "batch": "fb_roundb_items"
+   }
+  },
+  {
+   "id": "itm_lantern_oil",
+   "kind": "item",
+   "name": "Lantern Oil",
+   "tags": [
+    "lantern",
+    "oil",
+    "item",
+    "icon",
+    "consumable",
+    "fuel",
+    "brass",
+    "can",
+    "thin",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A small brass can of lantern oil with a thin spout, an item icon for a consumable item.",
+   "biomes": [],
+   "file": "item/itm_lantern_oil.webp",
+   "w": 132,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 132,
+      "h": 192,
+      "px": 66,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 37,
+   "hueShare": 0.944,
+   "colors": [
+    "#694616",
+    "#896626",
+    "#291603",
+    "#a98538",
+    "#d7a956"
+   ],
+   "roles": [
+    "consumable",
+    "item",
+    "oil",
+    "lantern",
+    "fuel"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_roundb_icons#0",
+    "batch": "fb_roundb_items"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T09:53:53.028Z"
+}

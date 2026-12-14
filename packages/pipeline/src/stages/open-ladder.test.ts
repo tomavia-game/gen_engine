@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { districtAt, parseSpec, type GameSpec, type Issue, type PlaytestResult, type VerifyReport } from "@gen/spec";
-import { OPEN_FIXTURES } from "@gen/spec/fixtures";
+import { FIXTURES, OPEN_FIXTURES } from "@gen/spec/fixtures";
+import { settleFinale } from "../compile/open/seals";
+const REGIONAL = FIXTURES.top_lanternfox!;
 import { buildWorld, checkOpenWorld } from "@gen/worldgen";
 import { finaleHome, finaleStuckOnWay, missionFaults, openStep, openVerdict, openWayStep, stripStatic, surePath } from "./open-ladder";
-import { choiceFix, gateFix, pylonFix, settleCounts, winFix } from "./repair";
+import { choiceFix, gateFix, pylonFix, settleCounts, unplayedFix, winFix } from "./repair";
+import { diffSpecs } from "../revise/diff";
 import { staticCheck } from "@gen/verify";
 
 const city = (): GameSpec => parseSpec(OPEN_FIXTURES.open_saltmarrow!);
@@ -350,6 +353,54 @@ describe("gates that gate", () => {
   });
 });
 
+describe("what any rung leaves has the finale rules settled (code review 5, e3)", () => {
+  // The plain finale, a cut of optional content and the static clean-ups do not go through open-ladder's finish;
+  // repair.ts settles the finale rules on every spec the open ladder verifies with this same function.
+  it("settleFinale seals an ungated finale region, makes the win the finale, says what it did, and is idempotent", () => {
+    const s = city();
+    for (const r of s.regions) for (const c of r.connections) if (c.to === "nightjar_tower") delete c.gate;
+    s.win = { ...s.win, kind: "flag", ref: "some_lever_on" };
+    const changes = settleFinale(s);
+    expect(changes.some((c) => /nightjar_tower, where the story ends, was open from the start/.test(c))).toBe(true);
+    expect(changes.some((c) => /^win: /.test(c))).toBe(true);
+    const errors = staticCheck(parseSpec(s)).issues.filter((i) => i.severity === "error" && /^open\.(finale_open|key_opens_nothing|win_not_finale)$/.test(i.code));
+    expect(errors).toEqual([]);
+    expect(settleFinale(s)).toEqual([]);
+    // A game without an open world is not touched.
+    expect(settleFinale(parseSpec(JSON.parse(JSON.stringify(REGIONAL)))) ).toEqual([]);
+  });
+});
+
+describe("an unplayed stage of a stored game, as a model-free repair", () => {
+  it("is dropped with its actions kept, the mission stays, and the change is one plain line", () => {
+    const s = city();
+    const qi = s.quests.findIndex((q) => q.id === "m4_witness");
+    const q = s.quests[qi]!;
+    const k = 1;
+    q.stages[k]!.then = [...q.stages[k]!.then, { do: "set_flag", ref: "witness_met", n: 0, at: "", text: "" }];
+    const before = parseSpec(s);
+    const i: Issue = { code: "playtest.open_stage_unplayed", severity: "error", path: `quests[${qi}].stages[${k}]`, message: "passed in the moment it began" };
+    const r = unplayedFix(report([], [i])).apply(before);
+    // A first stage that passed as the mission was taken: its actions move to the new first stage's begin.
+    const first = city();
+    const fq = first.quests[qi]!;
+    fq.stages[0]!.then = [...fq.stages[0]!.then, { do: "give_item", ref: "med_kit", n: 1, at: "", text: "" }];
+    const fb = parseSpec(first);
+    const fr = unplayedFix(report([], [{ ...i, path: `quests[${qi}].stages[0]` }])).apply(fb).spec.quests[qi]!;
+    expect((fr.stages[0]!.begin ?? []).some((a) => a.do === "give_item" && a.ref === "med_kit")).toBe(true);
+    expect(fr.stages[0]!.then.some((a) => a.do === "give_item" && a.ref === "med_kit")).toBe(false);
+    const after = r.spec.quests[qi]!;
+    expect(after.stages).toHaveLength(before.quests[qi]!.stages.length - 1);
+    expect(after.stages[k - 1]!.then.some((a) => a.do === "set_flag" && a.ref === "witness_met")).toBe(true);
+    expect(r.changes).toHaveLength(1);
+    const lines = diffSpecs(before, r.spec);
+    expect(lines.length).toBeGreaterThan(0);
+    expect(lines.join(" ")).toContain(before.quests[qi]!.title);
+    // Nothing reported: the same spec comes back.
+    expect(unplayedFix(report([], [])).apply(before).spec).toBe(before);
+  });
+});
+
 describe("a stage that asks the player to use a pylon", () => {
   // A stored generated game ("light the four braziers" after the boss, the braziers written as pylons): a written
   // pylon cannot be hit or used, so the stage could never be done. It went unseen while the boss's death won the
@@ -358,13 +409,17 @@ describe("a stage that asks the player to use a pylon", () => {
     const s = city();
     const fin = s.quests.find((q) => q.mission?.kind === "finale")!;
     const at = s.regions.find((r) => r.id === "nightjar_tower")!.landmarks[0]?.id ?? "";
-    const obj = (id: string) => ({ ...s.objects[0]!, id, type: "pylon" as const, name: id, region: "nightjar_tower", at, flag: `${id}_lit`, item: "", gate: undefined });
+    // No flag on purpose: a torch with no flag starts lit and could never be used (code review 5, e6).
+    const obj = (id: string) => ({ ...s.objects[0]!, id, type: "pylon" as const, name: id, region: "nightjar_tower", at, flag: "", item: "", gate: undefined });
     s.objects.push(obj("brazier_a"), obj("ward_stone"));
     fin.stages.push({ text: "Light the brazier", objective: { type: "activate", ref: "brazier_a", to: "", n: 1 }, then: [] } as never);
     const spec = parseSpec(s);
     expect(staticCheck(spec).issues.some((i) => i.code === "quest.activate_invalid" && i.severity === "error")).toBe(true);
     const r = pylonFix.apply(spec);
     expect(r.spec.objects.find((o) => o.id === "brazier_a")!.type).toBe("torch");
+    // It starts unlit, so a press lights it and counts: the sim lights a torch with a flag on use (objects.test.ts,
+    // "torch with a flag starts unlit and lights on interact or fire").
+    expect(r.spec.objects.find((o) => o.id === "brazier_a")!.flag).toBe("brazier_a_lit");
     expect(r.spec.objects.find((o) => o.id === "ward_stone")!.type).toBe("pylon");
     expect(staticCheck(r.spec).issues.filter((i) => i.code === "quest.activate_invalid")).toEqual([]);
     expect(pylonFix.apply(r.spec).spec).toBe(r.spec);
@@ -395,6 +450,9 @@ describe("the last resorts agree with the finale rules (code review 4, finding 1
       const region = r.spec.regions.find((x) => x.layout !== "top_open" && x.id !== r.spec.start && fin.stages.some((st) => st.objective.ref === x.id || x.boss === st.objective.ref || x.landmarks.some((l) => l.id === st.objective.ref)));
       const ways = r.spec.regions.flatMap((x) => x.connections.filter((c) => c.to === region?.id && x.id !== region?.id));
       for (const c of ways) expect(c.gate?.kind, `${step.name}: ${JSON.stringify(c)}`).toBe("quest");
+      // Taken again on its own result, the step finds nothing to open: the plain seal bars nothing, so the ladder
+      // moves on instead of opening the same way over and over (a stored game spent its whole budget that way).
+      if (step === openWayStep) expect(step(r.spec, rep).kind, "second openWayStep").toBe("none");
       // And nothing else blocking is left: an act emptied by the cuts is gone, no companion waits for a cut mission
       // (a checklist miss is a design goal the ladder reports, never a blocker).
       expect(errors.filter((i) => i.code !== "checklist.fail").map((i) => `${i.code} ${i.path}`), `${step.name} leaves`).toEqual([]);

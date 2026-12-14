@@ -4,7 +4,7 @@
  * water, building, block or cliff. Pure, so the chunk painter, the prop planner
  * and the tests share one answer. Also the lane-marking segments of the road graph.
  */
-import { Tile, type Area, type BuiltWorld, type GameSpec } from "@gen/spec";
+import { PAINTED_ROAD_STYLES, Tile, districtAt, type Area, type BuiltWorld, type GameSpec } from "@gen/spec";
 import type { ViewRect } from "../context";
 
 export const Cell = {
@@ -182,6 +182,9 @@ export function roadMarkings(area: Area): Marking[] {
     if (e.kind !== "street" && e.kind !== "avenue") continue;
     const a = g.nodes[e.a], b = g.nodes[e.b];
     if (!a || !b) continue;
+    // Lane paint only where the district is a modern one: a village's dirt road stays bare.
+    const district = area.open!.districts.find((d) => d.regionId === districtAt(area, (a.x + b.x) / 2, (a.y + b.y) / 2));
+    if (district && !PAINTED_ROAD_STYLES.has(district.style)) continue;
     const dx = b.x - a.x, dy = b.y - a.y;
     const len = Math.hypot(dx, dy);
     if (len < 1) continue;

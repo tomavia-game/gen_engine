@@ -55,7 +55,8 @@ export const SIDE = {
    * Dashing into a wall whose top is at most this far above the feet pops up onto it (research 5.4
    * #12, Celeste's dash corner correction). Only adds reach; the worldgen arc model ignores it.
    */
-  dashLedgeSnap: 0.25,
+  /* Off for Milestone 1 (old behaviour); the built value is in packages/sim/src/parity/side.test.ts. */
+  dashLedgeSnap: 0,
   /**
    * The same step-up for a fall that lands a few pixels short of a ledge while pressing toward it.
    * Off (0): with it on (0.15-0.25) the guide-following bot ends up on a one-way platform over the
@@ -64,7 +65,8 @@ export const SIDE = {
    */
   ledgeSnap: 0,
   /** A wall jump is allowed with the wall this far (tiles) off the body (Celeste: 3/8 of a body width). */
-  wallJumpReach: 0.2,
+  /* Off for Milestone 1 (old behaviour); the built value is in packages/sim/src/parity/side.test.ts. */
+  wallJumpReach: 0.06,
   climbSpeed: 4.5,
   /** Seconds of invulnerability after being hurt. */
   hurtInvuln: 1.0,
@@ -94,9 +96,12 @@ export const TOP = {
   /**
    * Regional games: seconds a hit's knockback keeps its full speed before the normal stop, so a
    * contact hit carries the player about one to two body widths clear of what hit them (research
-   * 6.3 #6). Inside FEEL.playerHurtLock, so it never outlasts the loss of control.
+   * 6.3 #6). Inside FEEL.playerHurtLock, so it never outlasts the loss of control. Off (0): at 0.1 two of the
+   * committed gameplay elements lost their proof (packages/pipeline/src/elements/library.test.ts: the bot was
+   * pushed out of reach of a shielded guard on every seed, and a healer never left its first state), so the
+   * push stays as short as it was until the elements and the bots are re-proven with it.
    */
-  knockbackHold: 0.1,
+  knockbackHold: 0,
 } as const;
 
 /* ----------------------------------------------------------------- combat */

@@ -13,7 +13,8 @@
  *   gather   "Mine 14 Stones in Stonebarrow Hills (6 so far)."  (the nearest block that drops it, or its district)
  *   craft    "Make a Stone Pick at a Workbench. You need 2 more Stones."  (the nearest station, or none)
  *   build    "Place 10 Plank Walls at Fennick's Clearing (4 so far)."  (the home or the `to` landmark)
- *   drive    "Drive to Palm Gazebo in Palm Heights. Get in a vehicle first."  (the destination)
+ *   drive    "Drive to Palm Gazebo in Palm Heights. Get in a vehicle first."  (the destination; "Ride to ... Get on
+ *            a mount first." in a game of mounts: the words follow the vehicle, guide/ride.ts)
  *
  * In guide mode the planner also works back through what the step needs (a tool to mine
  * with, a recipe's inputs and station, the blocks to place).
@@ -25,6 +26,10 @@ import { blockDef, canMine, craftPlan, homeSpot, mineVerb, nearestBlock, sources
 import type { Plan, Planner, Spot } from "../../guide/plan";
 import { ITEM_SOURCES, OBJECTIVE_GUIDES, QUEST_STARTERS } from "../../guide/registry";
 import { itemCount, itemName, itemOne, itemPlural, landmarkName, npcName } from "../../guide/names";
+import { rideWords } from "../../guide/ride";
+
+/** Vehicle flags of one that burns or is a burnt wreck: out of the game for every lookup below. */
+const DEAD_VEHICLE = Flag.Wrecking | Flag.Wrecked;
 import { capitalize, count, definite, indefinite, plural, progressOf, sentence } from "../../guide/words";
 import { missions, stageOf } from "./data";
 import { missionDeps } from "./deps";
@@ -89,12 +94,13 @@ function liveSpot(p: Planner, e: Entity, label: string): Spot {
  */
 function trackedEntity(p: Planner, q: QuestData | null, ref: string, kinds: string[]): Entity | undefined {
   const g = p.g;
-  if (q) for (const e of tagged(g, q.id)) if (e.ref === ref && e.alive && kinds.includes(e.kind)) return e;
+  // A burning vehicle or a burnt wreck is no longer the thing to get back to or to wreck (Flag.Wrecking, Flag.Wrecked).
+  if (q) for (const e of tagged(g, q.id)) if (e.ref === ref && e.alive && kinds.includes(e.kind) && !(e.flags & DEAD_VEHICLE)) return e;
   if (q && beginOf(p.k.quests.get(q.id)?.stages[q.stage]?.begin, ref)?.at) return undefined;
   let best: Entity | undefined;
   let bd = Infinity;
   for (const e of g.d.state.entities as Entity[]) {
-    if (e.ref !== ref || !e.alive || e.gone || !kinds.includes(e.kind)) continue;
+    if (e.ref !== ref || !e.alive || e.gone || !kinds.includes(e.kind) || e.flags & DEAD_VEHICLE) continue;
     const d = (e.x - p.c.px) ** 2 + (e.y - p.c.py) ** 2;
     if (d < bd) (bd = d), (best = e);
   }
@@ -179,13 +185,14 @@ function steal(p: Planner, o: Objective, q: QuestData | null): Plan | null {
   const name = definite(thingName(g.spec, o.ref));
   const dest = landmarkSpot(p, o.to);
   const inIt = missionDeps().vehicle(g)?.ref === o.ref;
+  const w = rideWords(g, o.ref);
   if (inIt || counter(p, q, "got")) {
     if (inIt) {
       const to = dest ? ` to ${dest.label} ${p.c.where(dest.area, dest)}` : "";
-      return p.go({ text: sentence(`Drive ${name}${to}`), reason: "", spot: dest });
+      return p.go({ text: sentence(`${w.Go} ${name}${to}`), reason: "", spot: dest });
     }
     const e = trackedEntity(p, q, o.ref, ["vehicle"]);
-    if (e) return { text: sentence(`Get back in ${name} ${placeOf(p, { area: g.area.id, x: e.x, y: e.y })}`), reason: "", spot: liveSpot(p, e, name) };
+    if (e) return { text: sentence(`Get back ${w.on} ${name} ${placeOf(p, { area: g.area.id, x: e.x, y: e.y })}`), reason: "", spot: liveSpot(p, e, name) };
   }
   const e = trackedEntity(p, q, o.ref, ["vehicle"]);
   if (e) return { text: sentence(`Steal ${name} ${placeOf(p, { area: g.area.id, x: e.x, y: e.y })}`), reason: "", spot: liveSpot(p, e, name) };
@@ -205,7 +212,8 @@ function destroy(p: Planner, o: Objective, q: QuestData | null): Plan | null {
   let best: Spot | null = null;
   let bd = Infinity;
   for (const e of g.d.state.entities as Entity[]) {
-    if (!e.alive || e.gone || !(objs.includes(e.ref) || vehicles.includes(e.ref))) continue;
+    // A vehicle counts once it burns (objectives.ts): the burning one and its wreck are done, not the next target.
+    if (!e.alive || e.gone || !(objs.includes(e.ref) || vehicles.includes(e.ref)) || (e.kind === "vehicle" && e.flags & DEAD_VEHICLE)) continue;
     const d = (e.x - p.c.px) ** 2 + (e.y - p.c.py) ** 2;
     if (d < bd) (bd = d), (best = liveSpot(p, e, definite(e.kind === "vehicle" ? thingName(g.spec, e.ref) : g.spec.objects.find((x) => x.id === e.ref)?.name ?? "it")));
   }
@@ -340,16 +348,17 @@ function drive(p: Planner, o: Objective): Plan | null {
   const to = dest ? ` to ${dest.label} ${p.c.where(dest.area, dest)}` : "";
   const v = missionDeps().vehicle(p.g);
   const kindOk = !!v && (!o.ref || v.kind === o.ref || v.ref === o.ref);
-  const need = o.ref ? indefinite(o.ref.replace(/_/g, " ")) : "a vehicle";
-  const text = sentence(`Drive${to}`) + (kindOk ? "" : ` ${sentence(`Get in ${need} first`)}`);
+  const w = rideWords(p.g, o.ref);
+  const need = indefinite(o.ref ? o.ref.replace(/_/g, " ") : w.noun);
+  const text = sentence(`${w.Go}${to}`) + (kindOk ? "" : ` ${sentence(`${w.getIn} ${need} first`)}`);
   // On foot, the next step is the ride itself: the guide points at one the player may take, not at a
   // destination they cannot reach the way the stage wants.
   if (!kindOk && !v && p.guiding && p.g.area.open) {
     const ride = nearestRide(p, o.ref);
     if (ride) {
       const name = definite(thingName(p.g.spec, ride.ref));
-      const on = ["mount", "bike", "hover"].includes(p.g.spec.vehicles?.find((x) => x.id === ride.ref)?.kind ?? "") ? "on" : "in";
-      const plan: Plan = { text: sentence(`Get ${on} ${name} ${placeOf(p, { area: p.g.area.id, x: ride.x, y: ride.y })}`), reason: sentence(`The drive${to} needs ${need}`), spot: liveSpot(p, ride, name) };
+      const rw = rideWords(p.g, ride.ref);
+      const plan: Plan = { text: sentence(`${rw.getIn} ${name} ${placeOf(p, { area: p.g.area.id, x: ride.x, y: ride.y })}`), reason: sentence(`The ${w.trip}${to} needs ${need}`), spot: liveSpot(p, ride, name) };
       return p.withHow(plan, "drive", name);
     }
   }

@@ -209,7 +209,7 @@ export function Hud(props: HudProps): ReactElement {
     // Mode first: the briefing must queue ahead of the opening quest event it covers.
     notices.observe(store.getState());
     if (ev.length) notices.handle(ev, spec);
-    if (ev.length) handleOpenEvents(notices, ev, spec, performance.now());
+    if (ev.length) handleOpenEvents(notices, ev, spec, performance.now(), store.getState());
   });
   useNotices(notices);
   const state = store.getState();

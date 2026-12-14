@@ -13,7 +13,7 @@ import type { GameSpec, Issue, VerifyOptions, VerifyReport } from "@gen/spec";
 import { runVerify } from "../adapters/verify";
 import { playCalibration, withCalibration } from "../calibration";
 import { PipelineError } from "../errors";
-import { sealFinale } from "../compile/open/seals";
+import { sealFinale, settleFinale } from "../compile/open/seals";
 import { lightPylons } from "../compile/prune";
 import { bareRegionsFix, blocking, bossFix, classify, countFix, finalBoss, layoutFix, openFix, plainFix, regionFix, regionOf, seedFix, spineFix, trimFix, trimFixKeeping, verdict, weaponFix, type Fix } from "./fixes";
 import { refreshText } from "../text/stale";
@@ -34,9 +34,10 @@ import { applyTextFixes } from "../text/keys";
 import { enforcePlainText } from "../text/templates";
 import { repairSystem, repairUser } from "../prompts/stages";
 import { parseSpec } from "@gen/spec";
+import { reconcileQuests } from "../text/final";
 import { digest, timed, type Run, type Sections } from "./context";
 import { openRepair } from "./open-repair";
-import { finaleBlocked, finaleHome, finaleStuckOnWay, missionFaults, openStep, openVerdict, openWayStep, PLAIN, provenMissions, stripStep, stuckOnWorld, surePath } from "./open-ladder";
+import { dropUnplayed, finaleBlocked, finaleHome, finaleStuckOnWay, missionFaults, openStep, openVerdict, openWayStep, PLAIN, provenMissions, stripStep, stuckOnWorld, surePath } from "./open-ladder";
 import { carryPlaytestIssues, cutFailedSide, cutOptional, optionalCuts, plainFinale, quietWorld } from "./open-optional";
 import { REGIONAL_BUDGET, budgetOf } from "../util/budget";
 import { codeConsistency, consistencyFix, settleConsistency } from "./consistency";
@@ -148,13 +149,17 @@ async function verifyStatic(run: Run, spec: GameSpec) {
 
 /** Rough wall-clock cost of one full verification (static, playtests, injection, balance), with margin. */
 export const FULL_VERIFY_MS = REGIONAL_BUDGET.fullVerifyMs;
+/** The human stage always gets at least this much clock: less cannot measure one fight, and what it cuts is only reported. */
+const HUMAN_CLOCK_FLOOR_MS = 8_000;
 
 async function verifyFull(run: Run, spec: GameSpec, log: Ladder, after: string, options: VerifyOptions = {}) {
   log.fullRuns++;
   const t0 = run.clock.now();
   // Play data for the human stage, when the host has any (calibration.ts); otherwise the options as they were.
   const cal = await playCalibration(run.host);
-  const r = await timed(run, "verify_full", () => runVerify(spec, withCalibration(options, cal)));
+  // The human stage gets what is left of the job's clock (and the grace the ladder has), and the host's off switch.
+  const human = options.staticOnly || options.human?.off ? options.human : { ...options.human, ...(run.host.env.PIPELINE_HUMAN === "0" ? { off: true } : {}), clockMs: Math.max(HUMAN_CLOCK_FLOOR_MS, run.deadline.remaining() + budgetOf(run).ladderGraceMs / 2) };
+  const r = await timed(run, "verify_full", () => runVerify(spec, withCalibration(human ? { ...options, human } : options, cal)));
   for (const i of r.report.issues) if (i.severity !== "info") log.codes.add(i.code);
   const errs = blocking(r.report);
   log.runs.push(`${after}: ${Math.round((run.clock.now() - t0) / 100) / 10}s, playtests ${r.report.playtests.map((p) => p.outcome).join("/") || "none"}, ${verdict(r.report).pass ? "pass" : "fail"}${errs.length ? `: ${errs.slice(0, 3).map((i) => `${i.code} ${i.message.slice(0, 140)}`).join(" | ")}` : ""}`);
@@ -480,6 +485,17 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
  */
 async function openLadder(run: Run, first: { spec: GameSpec; report: VerifyReport }, sections: Sections, rounds: number, degraded: string[], built: Built, ladder: Ladder, authored: GameSpec): Promise<RepairResult> {
   let v = first;
+  // Whatever a rung made (the plain finale, a cut of optional content, a count settled, a static clean-up: none of
+  // them goes through open-ladder's finish), the spec verified next has the finale rules settled: the place the
+  // story ends in sealed, the win the finale. Without it a rung could leave open.finale_open, a static error of
+  // the ladder's own making that nothing repairs (code review 5, e3). What it changed is kept in the ladder's record.
+  const sealed = (s: GameSpec): GameSpec => {
+    const c: GameSpec = JSON.parse(JSON.stringify(s));
+    const changes = settleFinale(c);
+    if (!changes.length) return s;
+    ladder.fixes.push(`finale: ${changes.join("; ")}`);
+    return parseSpec(c);
+  };
   const grace = budgetOf(run).ladderGraceMs;
   const tried = new Map<string, number>();
   let seeds = 0;
@@ -540,7 +556,7 @@ async function openLadder(run: Run, first: { spec: GameSpec; report: VerifyRepor
     ladder.fixes.push(`${step}: ${changes.join("; ")}`);
     ladder.path = "simplified";
     await run.progress("repair", "running", 90, { note: step === "seed" ? "Trying another world" : "Simplifying a mission the playtest could not finish" });
-    v = await verifyFull(run, next, ladder, step);
+    v = await verifyFull(run, sealed(next), ladder, step);
   }
   // The sure path: every district, the home, the first mission and the finale, the way to the finale opened and
   // the unproven missions between them cut; played on this seed and one more. Only if it fails does the job fail.
@@ -551,13 +567,13 @@ async function openLadder(run: Run, first: { spec: GameSpec; report: VerifyRepor
         const s = k === 0 ? sp.spec : seedFix(++seeds).apply(sp.spec).spec;
         if (k > 0) ladder.seeds.push(s.meta.seed);
         await run.progress("repair", "running", 90, { note: "Keeping the story's start and end" });
-        let w = await verifyFull(run, s, ladder, "sure path");
+        let w = await verifyFull(run, sealed(s), ladder, "sure path");
         ladder.steps.push("sure");
         ladder.fixes.push(`sure: ${sp.changes.join("; ")}${k > 0 ? `; world seed ${s.meta.seed}` : ""}`);
         // Cutting missions can leave a count short (a collect that counted on a cut mission's reward): settle it and play again.
         const counts = openVerdict(w.spec, w.report).pass ? { spec: w.spec, changes: [] } : settleCounts(w.spec, w.report);
         if (counts.changes.length) {
-          w = await verifyFull(run, counts.spec, ladder, "sure path counts");
+          w = await verifyFull(run, sealed(counts.spec), ladder, "sure path counts");
           ladder.fixes.push(`sure: ${counts.changes.join("; ")}`);
           if (openVerdict(w.spec, w.report).pass) ladder.cut.push(...counts.changes);
         }
@@ -579,7 +595,7 @@ async function openLadder(run: Run, first: { spec: GameSpec; report: VerifyRepor
     const changes = [...qw.changes, ...pf.changes];
     if (pf.changes.length) {
       await run.progress("repair", "running", 90, { note: "Making the final mission plain" });
-      const w = await verifyFull(run, pf.spec, ladder, "plain finale");
+      const w = await verifyFull(run, sealed(pf.spec), ladder, "plain finale");
       ladder.steps.push("plain");
       ladder.fixes.push(`plain: ${changes.join("; ")}`);
       if (openVerdict(w.spec, w.report).pass || openVerdict(w.spec, w.report).unproven.length <= openVerdict(v.spec, v.report).unproven.length) {
@@ -598,7 +614,7 @@ async function openLadder(run: Run, first: { spec: GameSpec; report: VerifyRepor
       const s = k === 0 ? fh.spec : seedFix(++seeds).apply(fh.spec).spec;
       if (k > 0) ladder.seeds.push(s.meta.seed);
       await run.progress("repair", "running", 90, { note: "Bringing the final mission home" });
-      const w = await verifyFull(run, s, ladder, "finale home", { finaleFromHome: true });
+      const w = await verifyFull(run, sealed(s), ladder, "finale home", { finaleFromHome: true });
       ladder.steps.push("home");
       ladder.fixes.push(`home: ${fh.changes.join("; ") || "the finale played from its start at home"}${k > 0 ? `; world seed ${s.meta.seed}` : ""}`);
       if (openVerdict(w.spec, w.report).pass || k === 1) {
@@ -784,6 +800,25 @@ export const winFix: Fix = {
     return { spec: s, changes: [`win: ${was} became finishing the finale ${finale.id}`] };
   },
 };
+
+/**
+ * Story stages a playtest saw pass in the moment they began (`playtest.open_stage_unplayed` in `report`) are
+ * dropped and what they did moves to the stage they passed with (open-ladder.ts, dropUnplayed); the mission
+ * stays. Model-free, for the places that verify a stored game again (a revision, reverify): the defect was in
+ * the game as published. The report must be of the spec passed to `apply`.
+ */
+export function unplayedFix(report: VerifyReport): Fix {
+  return {
+    name: "unplayed",
+    apply(spec) {
+      const s: GameSpec = JSON.parse(JSON.stringify(spec));
+      const changes = dropUnplayed(s, report);
+      if (!changes.length) return { spec, changes: [] };
+      reconcileQuests(s, spec);
+      return { spec: parseSpec(s), changes };
+    },
+  };
+}
 
 /** An activate stage pointed at a pylon: the pylon becomes a torch (compile/prune.ts, lightPylons). */
 export const pylonFix: Fix = {

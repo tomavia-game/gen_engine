@@ -54,6 +54,14 @@ export interface Config {
   models: ModelChoice[];
 
   /**
+   * Revising games after they are made (docs/feedback/streams/e-revise.md). On by default;
+   * REVISIONS=0 or off switches it off: the revise route answers 503 revisions_off and the
+   * creator gets no `revisions`, so the page shows no edit button.
+   */
+  revisions: boolean;
+  /** Revision requests one address may make per UTC day, across every game (MAX_REVISIONS_PER_IP_PER_DAY). */
+  maxRevisionsPerIpPerDay: number;
+  /**
    * Play telemetry (POST /api/telemetry). Off (TELEMETRY=0): the route answers 204 and stores
    * nothing, and health stops advertising it, so collection stops without a client change.
    */
@@ -157,6 +165,8 @@ export function loadConfig(env: Env = process.env): Config {
     cdnBase: env.CDN_BASE?.trim().replace(/\/+$/, "") || undefined,
     workerFunctionName: env.WORKER_FUNCTION_NAME?.trim() || undefined,
     models: env.SUBQ_API_KEY?.trim() ? ["savant"] : [],
+    revisions: !["0", "off", "false", "no"].includes((env.REVISIONS ?? "").trim().toLowerCase()),
+    maxRevisionsPerIpPerDay: num(env, "MAX_REVISIONS_PER_IP_PER_DAY", 12),
     telemetry: bool(env, "TELEMETRY", true),
     telemetryMaxPerSenderPerDay: num(env, "TELEMETRY_MAX_BATCHES_PER_SENDER_PER_DAY", 3000),
     telemetryMaxPerDay: num(env, "TELEMETRY_MAX_BATCHES_PER_DAY", 20_000),

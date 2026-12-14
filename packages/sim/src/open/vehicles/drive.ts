@@ -65,7 +65,7 @@ export function turnRateAt(st: VehStats, s: number, handbrake = false): number {
 /** Forward thrust as a multiple of the acceleration at speed share s: front-loaded, tapering near the top. */
 export function thrustAt(s: number): number {
   const a = clamp(s, 0, 1);
-  return VEHICLE.thrustPeak * Math.max(VEHICLE.thrustFloor, 1 - Math.pow(a, VEHICLE.thrustExp));
+  return VEHICLE.thrustPeak * Math.max(VEHICLE.thrustFloor, 1 - (VEHICLE.thrustExp === 2 ? a * a : Math.pow(a, VEHICLE.thrustExp)));
 }
 
 /**

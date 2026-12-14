@@ -1,0 +1,397 @@
+{
+ "job": "fb_roundb_animals",
+ "group": "fb_roundb_animals",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "crt_lamb",
+   "kind": "creature",
+   "name": "Lamb",
+   "tags": [
+    "lamb",
+    "animal",
+    "creature",
+    "herd",
+    "pet",
+    "mammal",
+    "sheep",
+    "young",
+    "pink",
+    "white",
+    "fluffy",
+    "nose"
+   ],
+   "desc": "Animal (herd, pet): a small fluffy white lamb with a pink nose, side view facing right.",
+   "biomes": [
+    "farm",
+    "meadow",
+    "mountain",
+    "sky_islands",
+    "village"
+   ],
+   "file": "creature/crt_lamb.webp",
+   "w": 384,
+   "h": 370,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 370,
+      "px": 192,
+      "py": 370
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 30,
+   "hueShare": 0.944,
+   "colors": [
+    "#f8dbb6",
+    "#e5bc94",
+    "#c79a76",
+    "#5b331a",
+    "#875639"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "herd",
+    "pet",
+    "mammal",
+    "sheep",
+    "lamb",
+    "young"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_roundb_animals#0",
+    "batch": "fb_roundb_animals"
+   }
+  },
+  {
+   "id": "crt_quail",
+   "kind": "creature",
+   "name": "Quail",
+   "tags": [
+    "quail",
+    "animal",
+    "creature",
+    "prey",
+    "bird",
+    "ground",
+    "brown",
+    "plump",
+    "curled",
+    "head"
+   ],
+   "desc": "Animal (prey): a plump brown quail with a small curled head plume, side view facing right.",
+   "biomes": [
+    "meadow",
+    "mountain",
+    "sky_islands",
+    "desert",
+    "farm"
+   ],
+   "file": "creature/crt_quail.webp",
+   "w": 384,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 384,
+      "px": 192,
+      "py": 384
+     }
+    ]
+   },
+   "tiles": 0.4,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.948,
+   "colors": [
+    "#a86638",
+    "#492815",
+    "#684737",
+    "#c89767",
+    "#fbe7c7"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "prey",
+    "bird",
+    "quail",
+    "ground"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_roundb_animals#0",
+    "batch": "fb_roundb_animals"
+   }
+  },
+  {
+   "id": "crt_pine_marten",
+   "kind": "creature",
+   "name": "Pine Marten",
+   "tags": [
+    "pine",
+    "marten",
+    "animal",
+    "creature",
+    "prey",
+    "pet",
+    "mammal",
+    "weasel",
+    "stoat",
+    "brown",
+    "slim",
+    "cream"
+   ],
+   "desc": "Animal (prey, pet): a slim brown pine marten with a cream throat and a bushy tail, side view facing right.",
+   "biomes": [
+    "forest",
+    "mountain",
+    "sky_islands",
+    "snow",
+    "autumn_woods"
+   ],
+   "file": "creature/crt_pine_marten.webp",
+   "w": 384,
+   "h": 271,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 271,
+      "px": 192,
+      "py": 271
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.999,
+   "colors": [
+    "#a76738",
+    "#784629",
+    "#492715",
+    "#e9b977",
+    "#f9d497"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "prey",
+    "pet",
+    "mammal",
+    "marten",
+    "weasel",
+    "stoat"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_roundb_animals#0",
+    "batch": "fb_roundb_animals"
+   }
+  },
+  {
+   "id": "crt_fennec_fox",
+   "kind": "creature",
+   "name": "Fennec Fox",
+   "tags": [
+    "fennec",
+    "fox",
+    "animal",
+    "creature",
+    "pet",
+    "prey",
+    "mammal",
+    "canine",
+    "sandy",
+    "large",
+    "ears"
+   ],
+   "desc": "Animal (pet, prey): a small sandy fennec fox with very large ears, side view facing right.",
+   "biomes": [
+    "desert",
+    "ruins"
+   ],
+   "file": "creature/crt_fennec_fox.webp",
+   "w": 384,
+   "h": 367,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 367,
+      "px": 192,
+      "py": 367
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 30,
+   "hueShare": 0.995,
+   "colors": [
+    "#f7c887",
+    "#e9a65a",
+    "#66381a",
+    "#f9dcb5",
+    "#885836"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "pet",
+    "prey",
+    "mammal",
+    "fox",
+    "fennec",
+    "canine"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_roundb_animals#0",
+    "batch": "fb_roundb_animals"
+   }
+  },
+  {
+   "id": "crt_hermit_crab",
+   "kind": "creature",
+   "name": "Hermit Crab",
+   "tags": [
+    "hermit",
+    "crab",
+    "animal",
+    "creature",
+    "prey",
+    "pet",
+    "shell",
+    "orange",
+    "spiral"
+   ],
+   "desc": "Animal (prey, pet): a small orange hermit crab in a spiral shell, side view facing right.",
+   "biomes": [
+    "beach",
+    "underwater",
+    "cave"
+   ],
+   "file": "creature/crt_hermit_crab.webp",
+   "w": 384,
+   "h": 284,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 284,
+      "px": 192,
+      "py": 284
+     }
+    ]
+   },
+   "tiles": 0.4,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.998,
+   "colors": [
+    "#e8a668",
+    "#f58737",
+    "#c85826",
+    "#f6ca96",
+    "#58250c"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "prey",
+    "pet",
+    "crab",
+    "hermit",
+    "shell"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_roundb_animals#0",
+    "batch": "fb_roundb_animals"
+   }
+  },
+  {
+   "id": "crt_jackal",
+   "kind": "creature",
+   "name": "Jackal",
+   "tags": [
+    "jackal",
+    "animal",
+    "creature",
+    "prey",
+    "mammal",
+    "canine",
+    "grey",
+    "lean",
+    "sandy",
+    "pointed"
+   ],
+   "desc": "Animal (prey): a lean sandy-grey jackal with big pointed ears, side view facing right.",
+   "biomes": [
+    "desert",
+    "ruins",
+    "mountain"
+   ],
+   "file": "creature/crt_jackal.webp",
+   "w": 384,
+   "h": 319,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 319,
+      "px": 192,
+      "py": 319
+     }
+    ]
+   },
+   "tiles": 0.7,
+   "facing": "right",
+   "hue": 29,
+   "hueShare": 0.999,
+   "colors": [
+    "#e7ab66",
+    "#b98757",
+    "#5a3319",
+    "#f5c687",
+    "#886649"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "prey",
+    "mammal",
+    "jackal",
+    "canine"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_roundb_animals#0",
+    "batch": "fb_roundb_animals"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T09:54:05.578Z"
+}

@@ -44,13 +44,14 @@ describe("a rebound key works and the old one does not", () => {
     expect(nav).toEqual(["confirm"]);
   });
 
-  it("open world: Talk and use moved to O; E is no longer the game's", () => {
+  it("open world: Talk and use moved to O; E no longer talks on foot", () => {
     const c = open();
     c.setBindings(resolveControls("open", { keyboard: { interact: ["KeyO"] } }));
     c.keyDown("KeyO");
     expect(c.read().buttons & Button.Interact).toBeTruthy();
     c.keyUp("KeyO");
-    expect(c.keyDown("KeyE")).toBe(false);
+    // Design review 15: E is still the game's key (Get out has a row of its own now), but on foot it gives nothing.
+    expect(c.keyDown("KeyE")).toBe(true);
     expect(c.read().buttons & Button.Interact).toBe(0);
   });
 
@@ -253,7 +254,7 @@ describe("labels follow the bindings in force", () => {
     expect(controlLabel("move", "keyboard", "side", "classic")).toEqual(["Arrows"]);
   });
 
-  it("open world: derived rows follow the action they follow", () => {
+  it("open world: derived rows follow the action they follow; the vehicle and build rows keep their own", () => {
     setBindingsInForce(resolveControls("open", {
       keyboard: {
         interact: ["KeyO"], move_up: ["KeyI"], move_down: ["KeyK"], move_left: ["KeyJ"], move_right: ["KeyL"],
@@ -264,15 +265,16 @@ describe("labels follow the bindings in force", () => {
     }));
     const k = (a: Parameters<typeof controlLabel>[0]) => controlLabel(a, "keyboard", "top", "open");
     expect(k("interact")).toEqual(["O"]);
-    expect(k("exit")).toEqual(["O"]);
+    // Design review 15: Get out, Place, Mine and the horn have rows of their own and stay on their keys.
+    expect(k("exit")).toEqual(["E"]);
     expect(k("move")).toEqual(["I J K L"]);
     expect(k("steer")).toEqual(["J L"]);
     expect(k("accelerate")).toEqual(["I"]);
     expect(k("brake")).toEqual(["K"]);
-    expect(k("place")).toEqual(["F", "LMB"]);
-    expect(k("mine")).toEqual(["D", "RMB"]);
+    expect(k("place")).toEqual(["LMB", "J"]);
+    expect(k("mine")).toEqual(["RMB", "K"]);
     expect(k("jump")).toEqual(["N", "Space"]);
-    expect(k("horn")).toEqual(["N"]);
+    expect(k("horn")).toEqual(["G"]);
     // Dash and the handbrake did not change.
     expect(k("dash")).toEqual(["Shift", "Space"]);
     expect(k("handbrake")).toEqual(["Shift", "Space"]);
@@ -284,13 +286,13 @@ describe("labels follow the bindings in force", () => {
     expect(k("camera")).toEqual(["Mouse", ", ."]);
     expect(k("pause")).toEqual(["Esc"]);
     expect(k("select")).toEqual(["1-9"]);
-    expect(plainText("Press {exit} to get out.", "keyboard", "top", undefined, "open")).toBe("Press O to get out.");
+    expect(plainText("Press {exit} to get out.", "keyboard", "top", undefined, "open")).toBe("Press E to get out.");
     const p = (a: Parameters<typeof controlLabel>[0]) => controlLabel(a, "gamepad", "top", "open");
     expect(p("interact")).toEqual(["Y"]);
-    expect(p("exit")).toEqual(["Y"]);
+    expect(p("exit")).toEqual(["A"]);
     expect(p("special")).toEqual(["A"]);
     expect(p("option2")).toEqual(["A"]);
-    // Fixed on a pad: the pedals, the horn, the map.
+    // Fixed on a pad: the pedals and the map. The horn is RS until it is rebound.
     expect(p("accelerate")).toEqual(["RT"]);
     expect(p("horn")).toEqual(["RS"]);
     expect(p("map")).toEqual(["Back"]);
