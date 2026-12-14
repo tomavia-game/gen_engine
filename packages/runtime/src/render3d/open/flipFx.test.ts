@@ -83,7 +83,8 @@ describe("painted fire and smoke", () => {
           if (!full.length) continue;
           expect(inside.length).toBeGreaterThanOrEqual(1);
           expect(inside.length).toBeLessThanOrEqual(full.length);
-          for (const f of inside) expect(full).toContainEqual(f);
+          for (const f of inside) expect(full.some((g) => Math.abs(g.h * INSIDE_FX.height - f.h) < 1e-9 && g.phase === f.phase && g.side === f.side && f.along >= g.along)).toBe(true);
+          for (const f of inside) expect(f.along).toBeGreaterThanOrEqual(INSIDE_FX.bonnet);
           if (full.length >= 3) {
             expect(inside.length).toBeLessThan(full.length);
             for (const f of inside) expect(f.along).toBeGreaterThan(0);

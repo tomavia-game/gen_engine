@@ -119,7 +119,7 @@ describe("painted flame and smoke sprites (flipSprites.ts)", () => {
     }
     // A flame a step from the camera shows whole; one at the seat does not show.
     expect(flipNearFade("fire", FIRE_NEAR_FADE.to)).toBe(1);
-    expect(flipNearFade("fire", 0.3)).toBe(0);
+    expect(flipNearFade("fire", 0.2)).toBe(0);
     expect(flipNearFade("fire", 1)).toBeGreaterThan(flipNearFade("smoke", 1));
     // The shader carries both bands.
     for (const f of [FIRE_NEAR_FADE, NEAR_FADE]) expect(FLIP_VERT).toContain(`smoothstep(${f.from}`);

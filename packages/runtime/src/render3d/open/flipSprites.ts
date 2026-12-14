@@ -13,7 +13,7 @@ import type { SharedUniforms } from "../billboard";
 import { NEAR_FADE } from "../particles";
 
 /** View depth (tiles) where a painted flame starts to show and where it is fully drawn. */
-export const FIRE_NEAR_FADE = { from: 0.35, to: 1.3 } as const;
+export const FIRE_NEAR_FADE = { from: 0.25, to: 1 } as const;
 
 /** The near-camera alpha factor of a sprite of a layer at view depth `depth` (the shader's `vNear`, mirrored here so the rule is tested). */
 export function flipNearFade(kind: "fire" | "smoke", depth: number): number {

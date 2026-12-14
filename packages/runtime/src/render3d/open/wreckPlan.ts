@@ -302,13 +302,14 @@ export function farFlames(slots: readonly FlameSlot[]): FlameSlot[] {
  * get out before it blows"), the blast circle and the fuse sound, the player still knows to bail out.
  */
 export function insideFlames(slots: readonly FlameSlot[]): FlameSlot[] {
-  const ahead = slots.filter((f) => f.along > 0.05);
-  if (ahead.length || !slots.length) return ahead;
-  return [slots.reduce((a, b) => (b.along > a.along ? b : a))];
+  let ahead = slots.filter((f) => f.along > 0.05);
+  if (!ahead.length && slots.length) ahead = [slots.reduce((a, b) => (b.along > a.along ? b : a))];
+  // Out on the bonnet, past the near fade, where they rise into view over the dashboard.
+  return ahead.map((f) => ({ ...f, along: Math.max(f.along, INSIDE_FX.bonnet), h: f.h * INSIDE_FX.height }));
 }
 
-/** First person inside the own burning vehicle: shares of the procedural flames and of the body's glow halo that stay. */
-export const INSIDE_FX = { flames: 0.35, glow: 0.4 } as const;
+/** First person inside the own burning vehicle: shares of the procedural flames and of the body's glow halo that stay, the least share of the length ahead of the middle a painted flame stands, and its height share (a flame a step from the eye looms). */
+export const INSIDE_FX = { flames: 0.35, glow: 0.4, bonnet: 0.42, height: 0.65 } as const;
 
 /** The loop frame (0..n-1) of a flame with `phase` at `t` seconds. */
 export function loopFrame(n: number, t: number, phase: number, fps: number = FIRE_ART.fps): number {
