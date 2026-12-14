@@ -15,7 +15,7 @@ import { playCalibration, withCalibration } from "../calibration";
 import { PipelineError } from "../errors";
 import { sealFinale, settleFinale } from "../compile/open/seals";
 import { lightPylons } from "../compile/prune";
-import { bareRegionsFix, blocking, bossFix, classify, countFix, finalBoss, layoutFix, openFix, plainFix, regionFix, regionOf, seedFix, spineFix, trimFix, trimFixKeeping, verdict, weaponFix, type Fix } from "./fixes";
+import { bareRegionsFix, easeFix, blocking, bossFix, classify, countFix, finalBoss, layoutFix, openFix, plainFix, regionFix, regionOf, seedFix, spineFix, trimFix, trimFixKeeping, verdict, weaponFix, type Fix } from "./fixes";
 import { refreshText } from "../text/stale";
 import { coreFailureReason, coreLost, coreOf, hasCore, STORY_LOSS, storyFailureReason } from "./core";
 import { creatorChanges } from "./changes";
@@ -424,6 +424,8 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
       ...(elements ? [{ fix: plainFix, seeds: 1, note: "Giving enemies their plain behaviour" }] : []),
       // Simpler levels cannot mend a logic fault (stages/logic.ts): the step is skipped when that is all that is wrong.
       ...(logicOnly(blocking(v.report)) ? [] : [{ fix: layoutFix, seeds: 2, note: "Simplifying the levels" }]),
+      // Ease before cutting: the places the bot got stuck in are built one tier gentler, then one more (easeFix).
+      ...(stuckHere.length ? [{ fix: easeFix(stuckHere), seeds: 2, note: "Making the hard places easier" }, { fix: easeFix(stuckHere), seeds: 2, note: "Making the hard places easier" }] : []),
       { fix: softerFix, seeds: 2, note: "Softening the fights" },
       { fix: bareRegionsFix(stuck.length ? stuck : spec.regions.map((r) => r.id), core), seeds: 2, note: "Clearing the stuck spots" },
       { fix: spineFix(false, core), seeds: 3, note: "Keeping the main path only" },
