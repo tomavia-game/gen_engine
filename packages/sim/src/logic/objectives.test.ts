@@ -8,6 +8,7 @@ import type { Entity } from "../entity";
 import type { Game } from "../game";
 import { kill } from "../combat/damage";
 import { requestTransition } from "../modes";
+import { objectBroken } from "../objects";
 import { asciiWorld, run } from "../testing";
 import { bareSpec, game, OPEN_TOP, world } from "../test-utils";
 import { giveItem } from "./items";
@@ -348,6 +349,22 @@ describe("defend counts only while the target is under attack, and can be lost (
     kill(g, t, g.player.id);
     ev.push(...(run(g, 2) as { t: string; text?: string }[]));
     expect(ev.some((e) => e.t === "toast" && e.text === "gone")).toBe(true);
+  });
+
+  it("in an open world a breaking object sends no object_destroyed signal: published worlds play as before", () => {
+    // Round B's ringside couriers (mission valve_locks) timed out with the signal: the extra quest pass in the
+    // tick a lock broke shifted the run. Open-world missions read a broken object by polling instead.
+    const signals = (open: boolean) => {
+      const g = defendGame(30, (s) => { s.quests = []; });
+      if (open) (g.spec as { open?: unknown }).open = {};
+      const seen: string[] = [];
+      const real = g.signal.bind(g);
+      g.signal = (type, ref, n) => { seen.push(type); real(type, ref, n); };
+      objectBroken(g, pylon(g), g.player.id);
+      return seen;
+    };
+    expect(signals(false)).toContain("object_destroyed");
+    expect(signals(true)).not.toContain("object_destroyed");
   });
 
   it("attackers go for the target when it is nearer than the player, and wear it down (#69)", () => {

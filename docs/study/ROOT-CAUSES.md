@@ -1058,6 +1058,16 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Not covered:** Wreck Scrap is an ore block and still a coal-ore cube (no scrap texture); the snow set's holly bush and the mountain set's flowers still decorate sea ice.
 - **Round C:**
 
+### none: a published open world's mission timed out with stream L's Milestone 2 tip merged (the lead's replay, 2026-12-14)
+- **Seen in:** round B's ringside-couriers bundle (Rain Ring Courier, seed 1542599689), mission valve_locks, chained playtest on the integration tree with stream L's tip 256ff435; severity blocker; area sim
+- **Symptom:** valve_locks, done in 267.3 s before, hit its 300 s cap; the first difference was the wanted level dropping two tenths of a second later, 67 s after four valve locks were smashed.
+- **Root cause:** `objectBroken` (`packages/sim/src/objects/index.ts`) was given `g.signal("object_destroyed", ...)` for #69 (30b9ad53). `Game.signal` marks the guide dirty and runs the quest pass and the rule pass in that tick, so every smashed object in an open world got an extra quest pass. With stream K's 871a06cc merged the run drifted from there (which state the extra pass touches first inside the mission code was not traced). Each side alone played the mission to the end; the acceptance run and the identity baselines replay only the two reference worlds, where no object with health breaks.
+- **Fix:** d7bdf355: the signal is sent in regional games only, in `objectBroken` and in the defend fall (`logic/defend.ts`); open-world missions read a broken object by polling (`open/missions/fails.ts`).
+- **Check:** `packages/sim/src/logic/objectives.test.ts`, "in an open world a breaking object sends no object_destroyed signal: published worlds play as before". Measured: `pnpm exec tsx scripts/open-playtest.ts <bundle> 1542599689 all --chain --log` from `packages/verify` gives valve_locks done in 267.3 s and every mission line as on 8d41de49.
+- **Rule:** a new signal is a change to how every game plays in the tick it fires; it goes out only where a game can use it, and a change to shared sim code is measured on a published open world in which the changed thing happens, not only on the reference worlds.
+- **Not covered:** no test holds the timeline of a published open world in which objects are smashed (owed with stream K after round C).
+- **Round C:**
+
 ## web
 
 ## server
