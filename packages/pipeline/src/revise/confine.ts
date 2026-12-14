@@ -52,7 +52,7 @@ const TEXT_LEAF = /\.(name|title|desc|text|intro|defeat|bark|tagline|synopsis|go
 /** How things look and sound. */
 const LOOK_LEAF = /\.look(\.|$)|\.palette$|^look\.|\.lookTags$|\.tags$/;
 /** Tiers balance moves (balance.ts applyBalanceOps). */
-const BALANCE_LEAF = /^meta\.difficulty$|^(bosses|enemies)\{[^}]+\}\.(toughness|power|aggression)$|^bosses\{[^}]+\}\.phases\[\d+\]\.attacks\[\d+\]\.power$|^regions\{[^}]+\}\.difficulty$/;
+const BALANCE_LEAF = /^meta\.difficulty$|^(bosses|enemies)\{[^}]+\}\.(toughness|power|aggression|speed)$|^bosses\{[^}]+\}\.phases\[\d+\]\.attacks\[\d+\]\.power$|^regions\{[^}]+\}\.difficulty$/;
 /** Art the asset stage writes, bookkeeping, and a new world seed: never outside a request. */
 const ANY = /\.look\.(asset|hue|tint|scale)$|^look\.titleCard$|^brief(\.|$)|^meta\.seed$|^meta\.(mature|themes)$|^controls(\.|$)/;
 

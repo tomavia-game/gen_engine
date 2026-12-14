@@ -239,7 +239,12 @@ export function diffSpecs(before: GameSpec, after: GameSpec, o: DiffOptions = {}
 
   /* ----------------------------------------------------------- enemies */
   table(out, { one: "enemy", many: "enemies", a: "an", say: (e) => thing(e.name), p: 4 }, before.enemies, after.enemies);
-  strength(out, 6, before.enemies, after.enemies, enemyScore, (e) => thing(e.name), "fight", "enemies");
+  // How fast an enemy moves is said as that, in the creator's own word, and not folded into "easier to fight".
+  for (const e of after.enemies) {
+    const was = before.enemies.find((x) => x.id === e.id);
+    if (was && was.speed !== e.speed) add(6, `${cap(thing(e.name))} is ${e.speed < was.speed ? "slower" : "faster"} now.`);
+  }
+  strength(out, 6, before.enemies, after.enemies, (e) => e.toughness + e.power + e.aggression, (e) => thing(e.name), "fight", "enemies");
 
   /* --------------------------------------- characters and everything else */
   table(out, { one: "character", many: "characters", a: "a", say: (n) => personInSentence(n.name), p: 6 }, before.npcs, after.npcs);

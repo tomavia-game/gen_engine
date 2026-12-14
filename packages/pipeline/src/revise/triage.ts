@@ -35,6 +35,7 @@ export const triageSchema = () =>
       ref: S.str("The boss, enemy or region id from the summary; \"\" for the game."),
       direction: S.en(["easier", "harder"]),
       amount: S.en(["a_little", "a_lot"]),
+      aspect: S.en(["strength", "speed"], "speed when the request is about how fast it moves (slower is easier, faster is harder); strength for everything else."),
     }), "One per thing to make easier or harder; [] when the request is not about difficulty."),
   });
 export type TriageOut = Infer<ReturnType<typeof triageSchema>>;
@@ -62,6 +63,10 @@ export interface Triage {
 
 const TRIAGE_MS = 25_000;
 
+/** Words that make a difficulty request one about how fast things move, and words that make it about more than that. */
+const SPEED_WORDS = /\b(slower|faster|slow(s|ed)? down|speed(s|ed)? up|quicker|less fast|not so fast|too fast|too slow)\b/i;
+const STRENGTH_WORDS = /\b(easier|harder|weaker|stronger|tougher|less damage|more damage|health|hit points)\b/i;
+
 export async function triage(run: Run, spec: GameSpec, request: string, earlier: string[]): Promise<Triage> {
   try {
     const out = await timed(run, "revise_triage", () =>
@@ -81,7 +86,7 @@ export async function triage(run: Run, spec: GameSpec, request: string, earlier:
 
 export function normalise(out: TriageOut, spec: GameSpec, request: string): Triage {
   const areas = REVISION_AREAS.filter((a) => (out.areas ?? []).includes(a));
-  const balance: BalanceOp[] = (out.balance ?? []).map((b) => ({ target: b.target as BalanceOp["target"], ref: b.ref ?? "", direction: b.direction === "harder" ? "harder" : "easier", steps: b.amount === "a_lot" ? 2 : 1 }));
+  const balance: BalanceOp[] = (out.balance ?? []).map((b) => ({ target: b.target as BalanceOp["target"], ref: b.ref ?? "", direction: b.direction === "harder" ? "harder" : "easier", steps: b.amount === "a_lot" ? 2 : 1, ...(b.aspect === "speed" || SPEED_WORDS.test(request) && !STRENGTH_WORDS.test(request) ? { aspect: "speed" as const } : {}) }));
   const supported = out.supported !== false;
   const k = keywordTriage(spec, request);
   const renames = cleanRenames(spec, (out.renames ?? []).map((r) => [r.from ?? "", r.to ?? ""] as [string, string]));
@@ -128,7 +133,7 @@ export function normalise(out: TriageOut, spec: GameSpec, request: string): Tria
 /* ------------------------------------------------------------- keywords */
 
 const AREA_WORDS: [RevisionArea, RegExp][] = [
-  ["balance", /\b(easier|harder|easy|hard|difficult(y)?|tough(er)?|weaker|stronger|too (hard|easy)|less damage|more damage|forgiving|challenging)\b/i],
+  ["balance", /\b(easier|harder|easy|hard|difficult(y)?|tough(er)?|weaker|stronger|too (hard|easy|fast|slow)|less damage|more damage|forgiving|challenging|slower|faster|slow(s|ed)? down|speed(s|ed)? up|quicker)\b/i],
   ["text", /\b(rename|renamed|call (him|her|it|them)|name|names|named|dialog(ue)?|says?|line|lines|text|word(ing)?|goal|intro|title|reword|spelling|typo|description)\b/i],
   ["enemies", /\b(enem(y|ies)|monsters?|boss(es)?|creatures?|foes?|mobs?|minions?)\b/i],
   ["items", /\b(items?|weapons?|swords?|bows?|guns?|potions?|keys?|shops?|upgrades?|recipes?|tools?|armou?r|coins?)\b/i],
@@ -231,7 +236,9 @@ export function keywordTriage(spec: GameSpec, request: string): Triage {
     const steps = /\b(much|far|a lot|way|lots|really|very)\b/i.test(request) ? 2 : 1;
     const named = [...spec.bosses, ...spec.enemies, ...spec.regions].find((x) => new RegExp(`\\b${esc(x.name)}\\b`, "i").test(request));
     const target: BalanceOp["target"] = named ? (spec.bosses.some((b) => b.id === named.id) ? "boss" : spec.enemies.some((e) => e.id === named.id) ? "enemy" : "region") : /\bboss\b/i.test(request) ? "boss" : "game";
-    balance.push({ target, ref: named?.id ?? "", direction: easier ? "easier" : "harder", steps: steps as 1 | 2 });
+    const speed = SPEED_WORDS.test(request) && !STRENGTH_WORDS.test(request);
+    const slower = /\b(slower|slow(s|ed)? down|less fast|not so fast)\b/i.test(request);
+    balance.push({ target, ref: named?.id ?? "", direction: (speed ? slower : easier) ? "easier" : "harder", steps: steps as 1 | 2, ...(speed ? { aspect: "speed" as const } : {}) });
     // A difficulty request that names an enemy or boss is still balance only, unless it asks for more than that.
     const only = !/\b(add|new|remove|replace|rename|more enemies|fewer enemies)\b/i.test(request);
     if (only) return { ...base, areas: ["balance"], supported: true, reason: "", suggestions: [], balance };

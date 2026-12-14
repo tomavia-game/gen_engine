@@ -9,7 +9,8 @@ import type { GameSpec } from "@gen/spec";
 import { confineCheck, playsTheSame } from "./confine";
 import { diffSpecs } from "./diff";
 import { limitHits, restoreStrayText } from "./run";
-import { normalise } from "./triage";
+import { keywordTriage, normalise } from "./triage";
+import { applyBalanceOps } from "./balance";
 
 const clone = (s: GameSpec): GameSpec => JSON.parse(JSON.stringify(s));
 
@@ -123,5 +124,31 @@ describe("an edit that plays the same", () => {
     const more = clone(before);
     more.enemies.push({ ...before.enemies[0]!, id: "another_one" });
     expect(playsTheSame(before, more)).toBe(false);
+  });
+});
+
+describe("\"slower\" means slower (study finding on a live revision)", () => {
+  const spec = FIXTURES.side_emberwake!;
+  const enemy = spec.enemies.find((e) => e.speed > 1)!;
+
+  it("is read as a speed request for that enemy, by the keywords alone too", () => {
+    const t = keywordTriage(spec, `Make ${enemy.name} slower`);
+    expect(t.areas).toEqual(["balance"]);
+    expect(t.balance).toEqual([{ target: "enemy", ref: enemy.id, direction: "easier", steps: 1, aspect: "speed" }]);
+    expect(keywordTriage(spec, `Make ${enemy.name} faster`).balance[0]).toMatchObject({ direction: "harder", aspect: "speed" });
+    // Not a speed request: the ordinary change.
+    expect(keywordTriage(spec, `Make ${enemy.name} easier`).balance[0]!.aspect).toBeUndefined();
+  });
+
+  it("changes that enemy's speed and nothing else, and the change list says slower", () => {
+    const after = applyBalanceOps(spec, [{ target: "enemy", ref: enemy.id, direction: "easier", steps: 1, aspect: "speed" }]).spec;
+    const e = after.enemies.find((x) => x.id === enemy.id)!;
+    expect(e.speed).toBe(enemy.speed - 1);
+    expect([e.toughness, e.power, e.aggression]).toEqual([enemy.toughness, enemy.power, enemy.aggression]);
+    expect(JSON.stringify({ ...after, enemies: after.enemies.map((x) => (x.id === enemy.id ? { ...x, speed: enemy.speed } : x)) })).toBe(JSON.stringify(spec));
+    const lines = diffSpecs(spec, after);
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toMatch(/ is slower now\.$/);
+    expect(confineCheck(spec, after, ["balance"]).ok).toBe(true);
   });
 });

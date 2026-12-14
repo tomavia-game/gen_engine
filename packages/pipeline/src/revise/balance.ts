@@ -32,6 +32,11 @@ export interface BalanceOp {
   ref: string;
   direction: BalanceDirection;
   steps: 1 | 2;
+  /**
+   * "speed": the request is about how fast enemies move ("slower", "faster"), not how hard they hit. Easier is
+   * slower. Only enemies have a speed tier, so a speed request for a boss falls back to the ordinary change.
+   */
+  aspect?: "speed";
 }
 
 /** Per boss: the bias factors to multiply its auto-balanced hp and damage multipliers by. */
@@ -54,17 +59,18 @@ export function resolveOps(spec: GameSpec, ops: readonly BalanceOp[]): BalanceOp
   for (const op of ops) {
     const steps = (op.steps === 2 ? 2 : 1) as 1 | 2;
     const direction: BalanceDirection = op.direction === "harder" ? "harder" : "easier";
+    const speed = op.aspect === "speed" ? { aspect: "speed" as const } : {};
     if (op.target === "boss") {
       const ref = spec.bosses.some((b) => b.id === op.ref) ? op.ref : (spec.bosses.find((b) => b.id === byName(spec, op.ref)) ?? finalBoss(spec))?.id;
       if (ref) out.push({ target: "boss", ref, direction, steps });
       else out.push({ target: "game", ref: "", direction, steps });
     } else if (op.target === "enemy") {
       const ref = spec.enemies.some((e) => e.id === op.ref) ? op.ref : byName(spec, op.ref);
-      if (ref && spec.enemies.some((e) => e.id === ref)) out.push({ target: "enemy", ref, direction, steps });
+      if (ref && spec.enemies.some((e) => e.id === ref)) out.push({ target: "enemy", ref, direction, steps, ...speed });
     } else if (op.target === "region") {
       const ref = spec.regions.some((r) => r.id === op.ref) ? op.ref : byName(spec, op.ref);
-      if (ref && spec.regions.some((r) => r.id === ref)) out.push({ target: "region", ref, direction, steps });
-    } else out.push({ target: "game", ref: "", direction, steps });
+      if (ref && spec.regions.some((r) => r.id === ref)) out.push({ target: "region", ref, direction, steps, ...speed });
+    } else out.push({ target: "game", ref: "", direction, steps, ...speed });
   }
   return out;
 }
@@ -93,6 +99,17 @@ export function applyBalanceOps(spec: GameSpec, ops: readonly BalanceOp[]): { sp
   const tier = (v: number, d: number) => clamp(Math.round(v + d), 1, 5);
   for (const op of resolveOps(s, ops)) {
     const d = signed(op);
+    // How fast enemies move: the enemy named, the enemies of the region named, or every enemy. Nothing else moves.
+    if (op.aspect === "speed" && op.target !== "boss") {
+      const inRegion = op.target === "region" ? new Set((s.regions.find((x) => x.id === op.ref)?.enemies ?? []).map((m) => m.enemy)) : null;
+      for (const e of s.enemies) {
+        if (op.target === "enemy" ? e.id !== op.ref : inRegion ? !inRegion.has(e.id) : false) continue;
+        const next = tier(e.speed, d);
+        if (next !== e.speed) notes.push(`enemy ${e.id}: speed ${e.speed} -> ${next}`);
+        e.speed = next;
+      }
+      continue;
+    }
     if (op.target === "game") {
       const i = SETTINGS.indexOf(s.meta.difficulty);
       const next = SETTINGS[clamp((i < 0 ? 1 : i) + Math.sign(d) * Math.min(Math.abs(d), 2), 0, 2)]!;

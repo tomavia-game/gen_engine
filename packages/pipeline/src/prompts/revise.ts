@@ -31,6 +31,7 @@ Rules:
 - "concerns" lists the ids (from the summary) of every thing the request is about: a character it names or describes ("the shopkeeper"), a boss, an enemy, an item, a place, a quest or mission. Empty when the request is about the whole game.
 - "adds" is true when the request adds something the game does not have yet.
 - "balance" lists one operation per thing the request wants easier or harder: target "game" (the whole game; ref ""), "boss", "enemy" or "region" with ref set to its id from the game summary; direction easier or harder; amount a_little (the default) or a_lot (only when the request says much, far, a lot or similar). Empty when the request is not about difficulty.
+- A request about how fast enemies move ("slower", "faster", "too fast") is a balance operation with aspect "speed": slower is direction easier, faster is harder. Every other difficulty request has aspect "strength".
 - When the request is only about difficulty, areas is exactly ["balance"]. When it also adds or changes things (a new enemy that is tougher), list those areas too.
 - Never write numbers for health, damage or speed: directions and amounts only.`;
 
