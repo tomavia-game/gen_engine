@@ -115,6 +115,18 @@ Added by work package A1 ([OPENWORLD-ASSETS.md](OPENWORLD-ASSETS.md) is the shop
 
 **Slots** (`packages/pipeline/src/assets/open.ts`, used by `offline.ts`): `vehicle:<id>` by kind role, never a wreck, with a hue rotation toward the first colour word of the look; `ped:<id>` from modern civilians in city games; `block:<id>` by block kind; `poi:<kind>:<biome>` from set pieces with roles `poi` and the kind; street terrain from the biome's own, else the old town's for the city biomes, else the biome's path, floor or wall. Generic objects in the city biomes take the tech family (wood in the suburbs). In open-world games guns prefer gun art, ammo, tools and money their kind and tier, and city games prefer the modern cast. `pnpm --filter @gen/pipeline exec tsx scripts/slot-coverage.ts --fixtures open_saltmarrow open_sundered_vale -v` lists every pick.
 
+## State visuals (wrecks, effects, states)
+
+Slot keys for how a mechanic leaves something on screen (`packages/spec/src/slots.ts`, `visuals.ts`; design and art brief in `docs/feedback/streams/b-visuals.md`). All are optional: a bundle without them draws the runtime's stand-in.
+
+| Key | Meaning | Resolved from |
+|---|---|---|
+| `<base>#<state>` (`slot.state`) | A state of something another slot draws: `vehicle:cargo_van#wreck`, `objtype:breakable:forest#broken`, `enemy:moss_crab#hurt` | Not resolved by the asset stage yet; the visual plan counts it when present |
+| `vehicle:_wreck_<cls>` (`slot.wreck`) | The wreck of a size class: `car`, `heavy`, `bike`, `boat`, `cart`, `hover` (`WRECK_CLASS_OF` maps vehicle kinds; mounts have none) | Vehicle art with roles `wreck` + the class and `dirs: 5` (`frames.dir`, `frames.top`, `frames.wreck`), role `dirs` first. The legacy single views (`veh_wreck_car`, `veh_wreck_truck`, `veh_wreck_bike`) stay under the car, heavy and bike keys when no directional art exists |
+| `fx:<name>` (`slot.fx`) | A game-wide effect: `explosion`, `fire`, `smoke`, `debris_metal`, `debris_wood`, `debris_stone`, `scorch`, `water_blast` | Effect art with roles `effect` plus: `explosion` + `flipbook`; `fire` + `flipbook` + `loop`; `smoke` + `flipbook`; `debris` + `metal`, `wood` or `stone`; `scorch` + `decal`; `splash` + `flipbook`. Flipbooks use `frames.idle` as the frame sequence |
+
+`resolveStateSlots` (`packages/pipeline/src/assets/states.ts`) adds these after every other slot, only for effects and classes the game's mechanics reach (`reachableStates`); the visual plan (docs/PIPELINE.md, "The visual plan") then reports which states are covered by art.
+
 ## Fleshing-out art (animals, food, seeds, armour, notes, crops)
 
 Added by work package A2 of [FLESHOUT.md](FLESHOUT.md). Taxonomy in `taxonomy/flesh.ts`, jobs in `taxonomy/jobs_flesh.ts`, appended after the open-world jobs. Groups: `flesh_items`, `flesh_blocks`, `flesh_animals`.
