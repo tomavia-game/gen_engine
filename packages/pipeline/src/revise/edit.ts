@@ -416,7 +416,8 @@ export async function editSections(run: Run, current: Sections, input: EditInput
     if (job.allow || !Array.isArray(remove)) continue;
     // A removal is honoured only for an entry of this call's own part: a reply cannot remove a kind of thing
     // the request's areas do not cover (a missions edit dropping a region).
-    const own = new Set(job.keys.flatMap((k) => (Array.isArray(sec[k]) ? (sec[k] as unknown[]).map(idOf).filter((x): x is string => !!x) : [])));
+    // Entries this part owns by their own id: a boss's or region's row elsewhere (keyed `boss:`, `region:`) only refers to it.
+    const own = new Set(job.keys.flatMap((k) => (Array.isArray(sec[k]) ? (sec[k] as unknown[]).filter((x) => keyOf(x)?.startsWith("id:")).map(idOf).filter((x): x is string => !!x) : [])));
     for (const id of remove) {
       if (typeof id !== "string" || !id.trim()) continue;
       if (own.has(id.trim())) removals.add(id.trim());

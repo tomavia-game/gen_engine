@@ -41,7 +41,7 @@ import { confirmBalance, type BossCheck, type CheckBossFight } from "./confirm";
 import { COULD_NOT_FINISH, isDirect, reviseDirect } from "./direct";
 import { carryOver, pinText } from "./pin";
 import { editSections, type EditResult } from "./edit";
-import { namedIds, triage, type Triage } from "./triage";
+import { namedIds, namedThings, triage, type Triage } from "./triage";
 
 export interface RevisionDeps extends RunDeps {
   /** Replace verification and repair (tests that do not need playtests). */
@@ -142,14 +142,17 @@ export function winTarget(spec: GameSpec): { ids: string[]; name: string } | nul
   if (!q) return null;
   // A final quest won by beating a boss: that boss is the way to win too.
   const boss = [...q.stages].reverse().find((st) => st.objective.type === "defeat" && spec.bosses.some((b) => b.id === st.objective.ref))?.objective.ref;
-  return { ids: [q.id, ...(boss ? [boss] : [])], name: q.title };
+  const arena = boss ? spec.regions.find((r) => r.boss === boss)?.id : undefined;
+  return { ids: [q.id, ...(boss ? [boss] : []), ...(arena ? [arena] : [])], name: q.title };
 }
+
+const nameOf = (spec: GameSpec, id: string) => namedThings(spec).find((x) => x.id === id)?.name ?? id;
 
 /** The plain answer to a request that would remove the way to win. */
 function cannotRemoveWin(name: string): Omit<RevisionOutput, "cost" | "areas" | "changes"> {
   return {
     outcome: "unsupported",
-    reason: `The game is won through ${name}, so it can't be removed. Your game is unchanged.`,
+    reason: `${name} is needed to win the game, so it can't be removed. Your game is unchanged.`,
     suggestions: [`Make ${name} easier or harder.`, `Rename ${name} or change how it looks.`, "Change what happens on the way to the end."],
   };
 }
@@ -228,7 +231,8 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
 
   /* ------------------------------------ removing the way to win: answered at once */
   const win = winTarget(before);
-  if (win && REMOVE_WORDS.test(input.prompt) && namedIds(before, input.prompt).some((id) => win.ids.includes(id))) return done(cannotRemoveWin(win.name));
+  const hit = win && REMOVE_WORDS.test(input.prompt) ? namedIds(before, input.prompt).find((id) => win.ids.includes(id)) : undefined;
+  if (hit) return done(cannotRemoveWin(nameOf(before, hit)));
 
   /* ------------------------------- no structure changes: edit the spec in place */
   if (isDirect(tri)) {
@@ -292,7 +296,8 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
       return done({ outcome: "unproven", reason: COULD_NOT_FINISH, suggestions: ["Try the same request again.", ...SUGGEST.smaller.slice(0, 1)] });
     }
     const win = winTarget(before);
-    if (win && edit.removed.some((id) => win.ids.includes(id))) return done(cannotRemoveWin(win.name));
+    const gone = win ? edit.removed.find((id) => win.ids.includes(id)) : undefined;
+    if (gone) return done(cannotRemoveWin(nameOf(before, gone)));
     sections = edit.sections;
     await run.progress("fill", "done", 40);
   }
@@ -309,6 +314,10 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
     run.log(`[revise] compile failed: ${String((err as Error).message).slice(0, 200)}`);
     return done({ outcome: "unproven", reason: "That change didn't fit together into a working game, so your game is unchanged.", suggestions: [...SUGGEST.smaller] });
   }
+  // A removal the game could not do without (compile or repair put the thing back to hold the game together) is said plainly.
+  const cameBack = (s: GameSpec) => (debug.edit?.removed ?? []).map((id) => namedThings(s).find((x) => x.id === id)).filter((x): x is NonNullable<typeof x> => !!x);
+  const notRemoved = (back: { name: string }[]) => done({ outcome: "unproven", reason: `We could not remove ${back.map((x) => x.name).join(" and ")}: the rest of the game needs ${back.length > 1 ? "them" : "it"} to hold together. Your game is unchanged.`, suggestions: [`Change ${back[0]!.name} instead of removing it.`, ...SUGGEST.smaller.slice(0, 1)] });
+  if (cameBack(written).length) return notRemoved(cameBack(written));
   await run.progress("verify", "running", 45, { note: "Playtesting the new version" });
   // Every line of the published game the request did not reach keeps its published wording (pin.ts).
   const pinned = pinText(before, sections, written);
@@ -321,6 +330,7 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
     return done({ outcome: "unproven", reason: "We couldn't keep the game playable with that change, so your game is unchanged.", suggestions: [...SUGGEST.smaller] }, { ladder: "failed" });
   }
   debug.ladder = rr.ladder.path;
+  if (cameBack(rr.spec).length) return notRemoved(cameBack(rr.spec));
 
   /* ------------------------------------- content limits (mature games, M1) */
   // The mature notice of the published game first (a rebuild cannot know it), then the review and markMature,

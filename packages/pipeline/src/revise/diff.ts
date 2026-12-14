@@ -238,6 +238,22 @@ export function diffSpecs(before: GameSpec, after: GameSpec, o: DiffOptions = {}
   table(out, { one: "side job", many: "side jobs", a: "a", say: (j) => thing(j.name), gone: (j) => `the side job ${j.name}`, p: 9 }, before.jobs ?? [], after.jobs ?? []);
   table(out, { one: "place to buy", many: "places to buy", a: "a", say: (x) => placeInSentence(x.name), p: 9 }, before.properties ?? [], after.properties ?? []);
   table(out, { one: "faction", many: "factions", a: "a", say: (f) => thing(f.name), p: 9 }, before.factions ?? [], after.factions ?? []);
+  // The fleshed-out tables of an open world: what a player notices of a kept entry.
+  for (const j of after.jobs ?? []) {
+    const o = (before.jobs ?? []).find((x) => x.id === j.id);
+    if (o && o.pay !== j.pay) add(10, `The side job ${j.name} pays ${j.pay > o.pay ? "more" : "less"}.`);
+    else if (o && (o.kind !== j.kind || o.at !== j.at)) add(10, `The side job ${j.name} works differently.`);
+  }
+  for (const x of after.properties ?? []) {
+    const o = (before.properties ?? []).find((y) => y.id === x.id);
+    if (o && o.price !== x.price) add(10, `${cap(placeInSentence(x.name))} costs ${x.price > o.price ? "more" : "less"}.`);
+    if (o && o.income !== x.income) add(10, `${cap(placeInSentence(x.name))} earns ${x.income > o.income ? "more" : "less"}.`);
+  }
+  for (const c of after.creatures ?? []) {
+    const o = (before.creatures ?? []).find((y) => y.id === c.id);
+    if (o && o.abundance !== c.abundance) add(10, `${cap(thing(c.name))} ${c.abundance > o.abundance ? "is more common" : "is rarer"}.`);
+    else if (o && JSON.stringify({ ...o, name: "", look: null }) !== JSON.stringify({ ...c, name: "", look: null })) add(10, `${cap(thing(c.name))} behaves differently.`);
+  }
   for (const n of after.npcs) {
     const old = before.npcs.find((x) => x.id === n.id);
     if (old && !same(old.shop.map((x) => x.item), n.shop.map((x) => x.item))) add(10, `${cap(personInSentence(n.name))} sells different things.`);

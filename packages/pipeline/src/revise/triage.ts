@@ -127,6 +127,9 @@ const UNSUPPORTED: [RegExp, string][] = [
   [/\b(voice(d| acting| lines)?|spoken|narrat(ed|ion) audio)\b/i, "This engine has no recorded voices, so it can't add voice acting."],
   [/\b(3d|first[- ]person view|vr|virtual reality)\b/i, "This engine can't change the game's view to that."],
   [/\b(racing game|card game|chess|strategy game|rhythm game|turn-based|puzzle game)\b/i, "That is a different kind of game from the one this engine made, so it can't turn this game into it."],
+  [/\b(physics|ragdolls?|destructible)\b/i, "This engine has no physics simulation, so it can't add physics to the game."],
+  [/\b(leaderboards?|achievements?|cloud saves?|in-app purchases?|microtransactions?)\b/i, "This engine makes the game itself, not online services, so it can't add that."],
+  [/\b(level editor|map editor|mod support|modding)\b/i, "This engine can't add an editor to the game. Ask for the change you want and it will be made for you."],
 ];
 
 const NOT_SUPPORTED_TIPS = ["Change a name or a line of dialogue.", "Make the game easier or harder.", "Add or remove an enemy or an item."];
