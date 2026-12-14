@@ -1,0 +1,241 @@
+{
+ "schema": 1,
+ "id": "vector--subq-savant-1.4--20261214-6ee61b9",
+ "suite": "vector",
+ "subject": {
+  "kind": "text",
+  "id": "subq-savant-1.4",
+  "label": "SubQ Savant 1.4",
+  "provider": "subq",
+  "models": {
+   "model": "subq-savant-1.4"
+  }
+ },
+ "commit": "6ee61b95981fb629dfa10848148d8c5bba1e47a6",
+ "date": "2026-12-14T07:25:38.319Z",
+ "runner": "workspace",
+ "inputs": {
+  "items": [
+   "crop_stage",
+   "held_tool",
+   "placed_bed",
+   "padlock_beacon",
+   "wreck_marker",
+   "minimap_icon",
+   "hud_emblem",
+   "simple_tree"
+  ],
+  "hash": "ba0d16c706ae6468e37cb8203a52fe7f14a575c0aaae40450b9302f179a7ff62",
+  "seeds": []
+ },
+ "reps": 2,
+ "spendUsd": 0.0039,
+ "seconds": 62.3,
+ "complete": false,
+ "items": [
+  {
+   "item": "crop_stage",
+   "rep": 1,
+   "ok": true,
+   "seconds": 34.94,
+   "usd": 0.0013,
+   "metrics": {
+    "genSeconds": 34.893,
+    "dollars": 0.001303,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 1187,
+    "elements": 24,
+    "pathCommands": 25,
+    "colours": 4,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 1,
+    "opaqueShare": 0.2085,
+    "nonEmpty": 1,
+    "edgeDensity": 0.7301,
+    "entropy": 5.0185,
+    "renderColours": 55,
+    "complexity": 0.7461,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/subq-savant-1.4/crop_stage-1.webp"
+   ],
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><path d=\"M16 118 Q64 88 112 118 Z\" fill=\"#23405a\"/><g stroke=\"#2f6b4f\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"><path d=\"M46 108 C44 90 42 70 40 50\"/><path d=\"M56 106 C55 84 54 60 54 36\"/><path d=\"M66 106 C66 80 66 54 66 28\"/><path d=\"M76 106 C78 84 80 60 80 38\"/><path d=\"M84 108 C87 92 90 74 92 54\"/></g><g fill=\"#5f9f7a\"><path d=\"M54 74 Q42 68 36 52 Q46 62 55 66 Z\"/><path d=\"M78 76 Q90 70 96 54 Q84 64 77 68 Z\"/><path d=\"M64 90 Q52 88 44 76 Q56 82 65 84 Z\"/></g><g fill=\"#9cc6b0\" stroke=\"#2f6b4f\" stroke-width=\"1\"><ellipse …"
+  },
+  {
+   "item": "crop_stage",
+   "rep": 2,
+   "ok": true,
+   "seconds": 62.29,
+   "usd": 0.00262,
+   "metrics": {
+    "genSeconds": 62.258,
+    "dollars": 0.002624,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 2800,
+    "elements": 35,
+    "pathCommands": 32,
+    "colours": 4,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 1,
+    "opaqueShare": 0.2438,
+    "nonEmpty": 1,
+    "edgeDensity": 0.7615,
+    "entropy": 4.9688,
+    "renderColours": 66,
+    "complexity": 0.7784,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/subq-savant-1.4/crop_stage-2.webp"
+   ],
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><path d=\"M 26 116 C 36 96 92 96 102 116 C 88 122 40 122 26 116 Z\" fill=\"#23405a\"/><path d=\"M 33 112 C 43 99 85 99 95 112\" fill=\"none\" stroke=\"#5f9f7a\" stroke-width=\"3\" stroke-linecap=\"round\" opacity=\"0.45\"/><path d=\"M 54 92 C 40 88 28 78 22 63 C 34 71 47 80 54 88 Z\" fill=\"#5f9f7a\"/><path d=\"M 74 90 C 88 86 98 76 104 61 C 92 72 82 80 74 86 Z\" fill=\"#2f6b4f\"/><path d=\"M 64 74 C 52 70 44 62 40 49 C 50 58 58 64 64 70 Z\" fill=\"#9cc6b0\"/><path d=\"M 64 66 C 74 62 81 54 85 43 C 77 54 70 60 64 62 Z\" fill=\"#5f9f7a\"/><path d=\"M 44 112 C 42 94 …"
+  }
+ ],
+ "summary": {
+  "bytes": {
+   "mean": 1993.5,
+   "min": 1187,
+   "max": 2800,
+   "n": 2
+  },
+  "colours": {
+   "mean": 4,
+   "min": 4,
+   "max": 4,
+   "n": 2
+  },
+  "complexity": {
+   "mean": 0.76225,
+   "min": 0.7461,
+   "max": 0.7784,
+   "n": 2
+  },
+  "dollars": {
+   "mean": 0.001964,
+   "min": 0.001303,
+   "max": 0.002624,
+   "n": 2
+  },
+  "edgeDensity": {
+   "mean": 0.7458,
+   "min": 0.7301,
+   "max": 0.7615,
+   "n": 2
+  },
+  "elements": {
+   "mean": 29.5,
+   "min": 24,
+   "max": 35,
+   "n": 2
+  },
+  "entropy": {
+   "mean": 4.99365,
+   "min": 4.9688,
+   "max": 5.0185,
+   "n": 2
+  },
+  "genSeconds": {
+   "mean": 48.5755,
+   "min": 34.893,
+   "max": 62.258,
+   "n": 2
+  },
+  "insideShare": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 2
+  },
+  "nonEmpty": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 2
+  },
+  "ok": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 2
+  },
+  "opaqueShare": {
+   "mean": 0.22615,
+   "min": 0.2085,
+   "max": 0.2438,
+   "n": 2
+  },
+  "paletteDistance": {
+   "mean": 0,
+   "min": 0,
+   "max": 0,
+   "n": 2
+  },
+  "parses": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 2
+  },
+  "pathCommands": {
+   "mean": 28.5,
+   "min": 25,
+   "max": 32,
+   "n": 2
+  },
+  "renderColours": {
+   "mean": 60.5,
+   "min": 55,
+   "max": 66,
+   "n": 2
+  },
+  "renders": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 2
+  },
+  "schemaValid": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 2
+  },
+  "seconds": {
+   "mean": 48.615,
+   "min": 34.94,
+   "max": 62.29,
+   "n": 2
+  },
+  "usd": {
+   "mean": 0.00196,
+   "min": 0.0013,
+   "max": 0.00262,
+   "n": 2
+  },
+  "valid": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 2
+  },
+  "validRenders": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 2
+  }
+ },
+ "notes": [],
+ "limits": [
+  "Eight briefs with two repetitions each by default: a small sample of one kind of drawing.",
+  "Validity, size and complexity are measured in code; complexity counts detail, not whether the drawing is good. How well it reads and fits the brief are judged columns.",
+  "One request per brief with no repair round: the product would not get a second try either."
+ ]
+}

@@ -36,7 +36,7 @@ export interface SuiteContext {
    * and nothing is spent. A suite that needs models must go through this.
    */
   models(meter: CostMeter, dry: DryReplies): Models;
-  /** Writes a small file the site will serve (a WebP sample) and returns its site path ("/evals/..."). */
+  /** Writes a small file the site will serve (a WebP sample) and returns its site path ("/eval-samples/..."). */
   saveSample(name: string, bytes: Uint8Array): Promise<string>;
   /** Writes a raw output outside the repository's tracked files (for judges and debugging) and returns its absolute path. */
   saveRaw(name: string, bytes: Uint8Array | string): Promise<string>;

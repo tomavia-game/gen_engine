@@ -2724,7 +2724,164 @@
      "n": 16
     }
    }
+  },
+  {
+   "id": "vector--gpt-6.3-astra--20261214-a0092d5",
+   "file": "runs/vector/gpt-6.3-astra--20261214-a0092d5.json",
+   "suite": "vector",
+   "subject": {
+    "kind": "text",
+    "id": "gpt-6.3-astra",
+    "label": "GPT-6.3 Astra",
+    "provider": "openai",
+    "models": {
+     "model": "gpt-6.3-astra"
+    }
+   },
+   "date": "2026-12-14T07:24:19.915Z",
+   "commit": "a0092d5e3b424222c87b0e2a4d69dfbe42c76b40",
+   "runner": "workspace",
+   "reps": 2,
+   "items": 16,
+   "okItems": 16,
+   "spendUsd": 0.1403,
+   "usdEstimated": true,
+   "latest": true,
+   "summary": {
+    "bytes": {
+     "mean": 1546.6875,
+     "min": 523,
+     "max": 2940,
+     "n": 16
+    },
+    "colours": {
+     "mean": 5.4375,
+     "min": 4,
+     "max": 6,
+     "n": 16
+    },
+    "complexity": {
+     "mean": 0.770675,
+     "min": 0.6334,
+     "max": 0.9169,
+     "n": 16
+    },
+    "dollars": {
+     "mean": 0.008765,
+     "min": 0.003076,
+     "max": 0.016156,
+     "n": 16
+    },
+    "edgeDensity": {
+     "mean": 0.664306,
+     "min": 0.2943,
+     "max": 0.8366,
+     "n": 16
+    },
+    "elements": {
+     "mean": 20.0625,
+     "min": 7,
+     "max": 44,
+     "n": 16
+    },
+    "entropy": {
+     "mean": 5.589306,
+     "min": 4.4591,
+     "max": 6.5973,
+     "n": 16
+    },
+    "genSeconds": {
+     "mean": 13.565938,
+     "min": 4.018,
+     "max": 22.306,
+     "n": 16
+    },
+    "insideShare": {
+     "mean": 0.997888,
+     "min": 0.9662,
+     "max": 1,
+     "n": 16
+    },
+    "nonEmpty": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 16
+    },
+    "ok": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 16
+    },
+    "opaqueShare": {
+     "mean": 0.535769,
+     "min": 0.3383,
+     "max": 0.7712,
+     "n": 16
+    },
+    "paletteDistance": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 16
+    },
+    "parses": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 16
+    },
+    "pathCommands": {
+     "mean": 65.5625,
+     "min": 15,
+     "max": 187,
+     "n": 16
+    },
+    "renderColours": {
+     "mean": 88.6875,
+     "min": 41,
+     "max": 133,
+     "n": 16
+    },
+    "renders": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 16
+    },
+    "schemaValid": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 16
+    },
+    "seconds": {
+     "mean": 13.583125,
+     "min": 4.03,
+     "max": 22.33,
+     "n": 16
+    },
+    "usd": {
+     "mean": 0.008766,
+     "min": 0.00308,
+     "max": 0.01616,
+     "n": 16
+    },
+    "valid": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 16
+    },
+    "validRenders": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 16
+    }
+   }
   }
  ],
- "totalSpendUsd": 2.4095
+ "totalSpendUsd": 2.5498
 }

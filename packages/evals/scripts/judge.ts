@@ -1,7 +1,7 @@
 /**
  * Blind judging of what code cannot measure (docs/feedback/streams/a-evals.md, "Judged scores").
  *
- *   pnpm --filter @gen/evals judge pack <suite>             writes packages/evals/out/judge/packets/<suite>/ and the key beside it
+ *   pnpm --filter @gen/evals judge pack <suite>             writes evals/judged/packets/<suite>/ and the key in evals/judged/keys/
  *   pnpm --filter @gen/evals judge merge <suite> <answers.json> [<answers.json> ...]
  *
  * Between the two, each judge (a Fable sub-agent) is pointed at the packet folder and the rubric and
@@ -19,7 +19,8 @@ const [cmd, suiteId, ...rest] = process.argv.slice(2).filter((a) => a !== "--");
 if (!cmd || !SUITE_IDS.includes(suiteId as SuiteId) || !RUBRIC[suiteId as SuiteId]) throw new Error(`usage: judge pack|merge <${Object.keys(RUBRIC).join("|")}> [answers...]`);
 const suite = suiteId as SuiteId;
 const r = roots(false);
-const out = path.join(REPO, "packages/evals/out/judge");
+// Packets, the key and the judges' answers are kept with the results, so a judged number can be traced to what was shown and said.
+const out = path.join(r.results, "judged");
 const keyFile = path.join(out, "keys", `${suite}.json`);
 const newest = () => {
   const latest = new Map<string, ReturnType<typeof listRuns>[number]>();
@@ -29,8 +30,16 @@ const newest = () => {
 
 if (cmd === "pack") {
   const s = await loadSuite(suite);
-  const briefs = Object.fromEntries(s.items.map((i) => [i.id, (i as { brief?: string }).brief ?? i.label]));
-  const refs = (s as { references?: (item: string) => string[] }).references;
+  // The brief a judge reads is exactly what the model was asked.
+  const briefs = Object.fromEntries(s.items.map((i) => [i.id, i.input]));
+  // Style references for image briefs: three library pictures of the same kind, always the same three.
+  const manifest = JSON.parse(await readFile(path.join(REPO, "library/manifest.json"), "utf8")) as { assets: { id: string; kind: string; file: string }[] };
+  const kindOf = new Map<string, string>();
+  for (const run of newest()) for (const it of run.items) if (it.flags?.kind) kindOf.set(it.item, it.flags.kind);
+  const refs = suite !== "image-gen" ? undefined : (item: string) => {
+    const pool = manifest.assets.filter((a) => a.kind === kindOf.get(item)).sort((a, b) => a.id.localeCompare(b.id));
+    return [0.2, 0.5, 0.8].map((f) => pool[Math.floor(pool.length * f)]).filter((a) => !!a).map((a) => path.join(REPO, "library", a!.file));
+  };
   const key = await pack({ suite, runs: newest(), briefs, sampleFile: (p) => path.join(r.samples, p.slice(r.samplesUrl.length + 1)), ...(refs ? { references: refs } : {}), outDir: path.join(out, "packets") });
   await mkdir(path.dirname(keyFile), { recursive: true });
   await writeFile(keyFile, JSON.stringify(key, null, 1));
