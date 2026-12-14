@@ -170,6 +170,9 @@ export const CODES = {
   "open.seal_kind": { severity: "error", desc: "A gate between two districts of a kind the world generator cannot build as a crossing." },
   "open.seal_leak": { severity: "error", desc: "A sealed district also joins another district without the gate, so the seal would leak or cut that way off." },
   "open.seal_multiple": { severity: "error", desc: "A district is sealed from more than one neighbour; a seal has exactly one crossing." },
+  "open.finale_open": { severity: "error", desc: "The special region the finale ends in is open from the start although no other mission needs it." },
+  "open.key_opens_nothing": { severity: "error", desc: "A key item of an open world that no connection or door names." },
+  "open.win_not_finale": { severity: "error", desc: "An open world's win condition is not its finale: finishing the last mission would not win, or the game could be won without it." },
   "open.mission_place": { severity: "error", desc: "A mission names no giver or place, or one outside the world." },
   "open.mission_cycle": { severity: "error", desc: "Mission requirements loop back on themselves." },
   "open.finale": { severity: "error", desc: "An open world needs exactly one finale mission, on the main chain." },
@@ -232,6 +235,7 @@ export const CODES = {
   "playtest.open_traffic_stalled": { severity: "warn", desc: "Over the open-world mission runs fewer than half of the driven cars near the player were moving (issue #31): traffic stands still." },
   "playtest.open_escape_failed": { severity: "warn", desc: "The bot could not lose three or five wanted stars from the first story mission's start (issue #14): a chase the player may not get out of." },
   "playtest.open_finale_home": { severity: "info", desc: "The finale was played from its planned start at home after getting stuck on the way from the previous mission's end (the repair ladder's last rung)." },
+  "playtest.open_finale_no_win": { severity: "error", desc: "The bot finished the finale mission and the game was not won." },
   "playtest.open_static_only": { severity: "info", desc: "Missions not played for lack of time; they were checked statically only." },
 
   /* checklist and pipeline */
