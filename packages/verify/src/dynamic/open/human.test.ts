@@ -173,3 +173,17 @@ describe("the pass runs once, on a proven game", () => {
     expect(skipped.result).toBeUndefined();
   });
 });
+
+describe("the open world's playtest line", () => {
+  it("names our test player and what it is, never a claim about people", async () => {
+    const { humanLine } = await import("./human");
+    const { parseSpec, TEST_PLAYER, TEST_PLAYER_NOTE } = await import("@gen/spec");
+    const { OPEN_FIXTURES } = await import("@gen/spec/fixtures");
+    const spec = parseSpec(OPEN_FIXTURES.open_saltmarrow);
+    const boss = spec.bosses[0]!;
+    const line = humanLine(spec, "standard", "average", [{ ref: boss.id, tries: 2, wonShare: 1, firstTryShare: 0.33, seconds: 50, hpLostPct: 60, verdict: "ok" }], []);
+    expect(line).toBe(`Playtested for a balanced game: our ${TEST_PLAYER.average}, ${TEST_PLAYER_NOTE}, beat ${boss.name} on try 2.`);
+    expect(line).not.toMatch(/average player|newcomer|practised player/);
+  });
+});
+

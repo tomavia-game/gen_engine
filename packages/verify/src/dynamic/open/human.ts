@@ -21,6 +21,8 @@
 import {
   CLOCK, HUMAN, HUMAN_OPEN, HUMAN_PASS, HUMAN_SEEDS, HUMAN_STEER, NEEDS, PROFILE_FOR,
   type BuiltWorld, type Difficulty, type GameSpec, type HumanBossResult, type HumanPass, type HumanProfile, type HumanReport, type HumanVerdict, type Issue,
+  TEST_PLAYER,
+  TEST_PLAYER_NOTE,
 } from "@gen/spec";
 import { createSim } from "@gen/sim";
 import type { FightSample } from "../balance";
@@ -584,8 +586,9 @@ function hungerCheck(spec: GameSpec, chain: MissionRun[], missionSeconds: Map<st
     "Make hunger slower (a lower open.needs.hunger tier) or put more food on the story's way (berry bushes, animals near home, a food reward).")];
 }
 
+/** The test player as issues name it (TEST_PLAYER in @gen/spec): never a claim about people. */
 function whoWords(id: HumanProfile["id"], cap = false): string {
-  const w = id === "newcomer" ? "a newcomer" : id === "average" ? "our average player" : "a practised player";
+  const w = `our ${TEST_PLAYER[id]}`;
   return cap ? w[0]!.toUpperCase() + w.slice(1) : w;
 }
 
@@ -594,16 +597,21 @@ const DIFFICULTY_WORDS: Record<Difficulty, string> = { relaxed: "a relaxed game"
 /** One plain sentence for the creator: the last boss's tries and the tightest timer. */
 export function humanLine(spec: GameSpec, d: Difficulty, id: HumanProfile["id"], bosses: HumanBossResult[], timers: TimerCheck[]): string {
   const parts: string[] = [];
+  // The first mention names the test player and says once what it is (the regional line's shape, TEST_PLAYER_NOTE).
+  const first = `${whoWords(id)}, ${TEST_PLAYER_NOTE},`;
   const last = bosses[bosses.length - 1];
   if (last) {
     const name = spec.bosses.find((b) => b.id === last.ref)?.name ?? last.ref;
-    if (last.verdict === "unproven") parts.push(`${whoWords(id)} had no time to fight ${name}`);
-    else if (last.wonShare === 0) parts.push(`${whoWords(id)} could not beat ${name}`);
-    else parts.push(`${whoWords(id)} beat ${name} on try ${Math.max(1, Math.round(last.tries))}`);
+    if (last.verdict === "unproven") parts.push(`${first} had no time to fight ${name}`);
+    else if (last.wonShare === 0) parts.push(`${first} could not beat ${name}`);
+    else parts.push(`${first} beat ${name} on try ${Math.max(1, Math.round(last.tries))}`);
   }
   const tight = [...timers].sort((a, b) => a.spare - b.spare)[0];
-  if (tight) parts.push(tight.spare >= 0 ? `had ${Math.round(tight.spare)} seconds to spare on the tightest timer` : `ran ${Math.round(-tight.spare)} seconds over the tightest timer`);
-  if (!parts.length) return `Playtested for ${DIFFICULTY_WORDS[d]}: ${whoWords(id)} finished every mission.`;
+  if (tight) {
+    const t = tight.spare >= 0 ? `had ${Math.round(tight.spare)} seconds to spare on the tightest timer` : `ran ${Math.round(-tight.spare)} seconds over the tightest timer`;
+    parts.push(parts.length ? t : `${first} ${t}`);
+  }
+  if (!parts.length) return `Playtested for ${DIFFICULTY_WORDS[d]}: ${first} finished every mission.`;
   return `Playtested for ${DIFFICULTY_WORDS[d]}: ${parts.join(" and ")}.`;
 }
 
