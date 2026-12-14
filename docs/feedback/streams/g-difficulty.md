@@ -747,3 +747,36 @@ What this does not prove:
 - #51 is not closed by this seam. The tip steers Victor Krall's damage up with the practised player (the assertion above), but the same report's human pass has the practised player winning the finale at the first try on 2 seeds of 3, above tough's range (it heals through the fight). Only the hard floor can close it; the test is labelled partial.
 - #53's other half, the ladder answering a boss failure at the fight before any place cut, lives in the pipeline, which verify cannot import; the test proves the verify half (the summons are softened and named).
 - On the tip the drowned-archive verify is not ok: `inject.quest_stage` is an error on this stored spec. The test does not assert `report.ok` for it. No `human.boss_unmet` appears, because the tip's main run now meets the Warden.
+
+### A revision keeps what it did not touch (2026-12-14, worker g-keep)
+
+**Why.** A live revision of study game pumpkin-watch re-balanced its boss nobody asked about: health x1.46 to x2.31, damage x1.05 to x1.34. A full verification always steers from 1.0 (balance's `autoBalance`, the human stage's `steerHumanBoss`), so any edit re-tunes every fight. The lead's rule: keep the stored numbers of everything the edit did not touch while the stored game still passes with them; re-tune only what the edit touched or what fails; list every re-tune to the creator.
+
+**Contract** (additive, `packages/spec/src/verify.ts`):
+
+- `VerifyOptions.keep?: KeepBalance`, with `KeepBalance { balance: Record<string, number>; touched?: string[] }`. `balance` is the stored `GameBundle.balance` without the creator's `bias.*` keys; `touched` holds boss, enemy and region ids the edit changed (a region counts for its enemies and its boss).
+- `VerifyReport.kept?: string[]` (sorted keys whose value came back as stored) and `VerifyReport.retuned?: Retune[]`, `Retune { key; before; after; why }` (a key absent on either side is 1; `why` is one plain sentence, e.g. "The average player could not beat Thiadoth Vetreir Stag at the stored numbers: 1 of 3 seeds won within 4 tries."). Both only with `keep` and only when playtests ran.
+- New info code `human.kept` (a boss kept its stored numbers; it says how the person did, and says so when the fight was easy or not fully judged).
+
+**What happens with `keep`** (regional games; `packages/verify/src/dynamic/keep.ts` holds the state and fills the report fields at the end of `createVerify`):
+
+1. *Playtest stage*: the stored balance minus the touched refs' keys is `report.balance` from the start, and the main playthrough (every seed) is played with it.
+2. *Balance stage*: a region the main run found too costly eases its enemies from their stored value (floor 0.35); an enemy the edit did not touch is never made harder; a touched enemy takes the fresh value as before. With the human stage off, a boss the main run beat is kept, otherwise steered from its stored numbers. The re-check runs only when something differs from the numbers the main run was played with.
+3. *Human stage*: each untouched boss is judged once at its stored numbers by the difficulty's player (`judgeBoss`, the same purse share). Not "hard" (ok, trivial, or unproven) means kept, with a `human.kept` note; "hard", or a boss the main run lost to, is steered by `balanceHumanBoss` starting from the stored numbers. Region and wave easing for the person already start from the numbers it entered with; their reasons are recorded.
+4. Anything else that differs at the end is listed too (a touched ref: "The edit changed X, so it was tuned again from the start.").
+
+Without `keep` nothing changes: no stage reads anything new and the recorded tests (`human/legacy.test.ts`, `open/human.identity.test.ts`, `human/plain.test.ts`, the fixtures tests) did not move.
+
+**For the revise stream**: `verifyKeeping(spec, storedBalance, touchedRefs, options?)` in `packages/pipeline/src/keep.ts` (exported from `@gen/pipeline`) returns `{ spec, report }`. It drops `bias.*` keys from what it passes (the caller carries them over, as `rebalanceBundle` does). `rebalanceBundle` and `reverify` do not use it: a re-balance is a deliberate re-tune.
+
+**Pumpkin-watch** (`packages/verify/src/dynamic/keep.test.ts`, the spec and stored balance copied to `dynamic/fixtures/study/pumpkin-watch.json`; about 20 s a verification on a loaded machine):
+
+| Stored balance | touched | Result |
+|---|---|---|
+| hp x1.46, damage x1.05 | none | kept exactly; the average player won at the first try on 3 of 3 seeds (41 s, 64% health lost) |
+| hp x1.46, damage x1.05 | the boss | steered afresh: no multipliers (as a full verify finds today); both keys in `retuned`, "The edit changed Thiadoth Vetreir Stag, so it was tuned again from the start." |
+| hp x4, damage x4 | none | the playtest bot lost at the stored numbers; steered from there (damage x1.6 in the test run), "The playtest bot lost to Thiadoth Vetreir Stag at the stored numbers." |
+
+**Open worlds** are not changed: `keep` is ignored there (the open-world mission runs, `balanceOpenBosses` and the open human pass tune as before, and `report.balance` is not seeded with the stored numbers), and the report lists every key that differs from the stored balance with "Open worlds are tuned again in full on every verification." Wiring it in needs the stored numbers in the mission runs, the open human pass's judgement before steering, and `balanceOpenBosses`'s `base` (which another worker is changing now); not done.
+
+**Not done.** A steered boss can come back with one key unchanged (x4 steered to damage x1.6 kept hp x4): keys are listed one by one, so that hp key is in `kept`. Injection and the opening check still run at 1.0, as in every verification. The revise stream wires `verifyKeeping` in and decides what goes in `touched`.
