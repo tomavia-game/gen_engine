@@ -312,6 +312,22 @@ export class Planner {
       }
       near.sort((a, b) => a.d - b.d || a.id - b.id);
     }
+    // A door that stays shut until the enemies by it are down (a `clear` gate), held shut by enemies none of
+    // whom is one of those asked for: the step is to defeat them, and the reason says the door opens then.
+    // Without it the guide pointed through the wall at a foe in the next room and the player (and the bot: a
+    // stored game softlocked there) could not tell why the door was shut.
+    if (refs.length && this.guiding) {
+      const all = this.g.d.state.entities as Entity[];
+      for (const d of all) {
+        const gate = d.obj?.gate as GateSpec | null | undefined;
+        if (d.kind !== "object" || !d.alive || !gate || gate.kind !== "clear" || d.obj?.open || gateOpen(this.g, gate, d)) continue;
+        const droom = this.g.roomOf(d.x, this.g.side ? d.y - 0.1 : d.y);
+        const holders = all.filter((e) => e.alive && e.team === Team.Hostile && (e.kind === "enemy" || e.kind === "boss") && (droom ? e.room === droom : Math.abs(e.x - d.x) < 12 && Math.abs(e.y - d.y) < 9));
+        if (!holders.length || holders.some((e) => refs.includes(e.ref))) continue;
+        const fix = this.need(gate, "The door");
+        if (fix) return fix;
+      }
+    }
     const reach = (x: { x: number; y: number }, area = c.area) => this.reachableNow({ area, x: x.x, y: x.y, label: "" });
     const step = (area: string, spot: Spot, ref: string): Plan => {
       const where = c.where(area, spot);
