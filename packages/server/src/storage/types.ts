@@ -20,6 +20,8 @@ export interface StoredJob extends Omit<Job, "editToken"> {
   planChanges?: string[];
   /** A revision job's lock token (revise/lock.ts), given back by the worker when the job ends. */
   revisionLock?: number;
+  /** A revision job gave its edit back when it ended (revise/count.ts); written in the job's one ending write. */
+  revisionRefunded?: boolean;
   /**
    * The controls set on the design sheet (StartJobRequest.controls), checked at start and
    * passed to the pipeline as PipelineInput.controls. Server-only: not part of the public Job.
@@ -40,8 +42,8 @@ export interface StoredGame extends Omit<GameRecord, "revisions"> {
   updatedAt?: number;
   /** One entry per published version, oldest first, the newest PUBLISH_HISTORY kept (publish.ts). */
   history?: { version: number; at: number; reason: string }[];
-  /** Counted edit prompts (docs/feedback/streams/e-revise.md; `revisionCounts` in @gen/spec). Shown only to the edit-token holder as GameRecord.revisions. */
-  revisions?: { used: number; history: RevisionEntry[] };
+  /** Counted edit prompts (docs/feedback/streams/e-revise.md): the history. `used` is only on records from before the count moved to the counter `revused#<id>` (revise/end.ts); read it through `editsUsed`. Shown only to the edit-token holder as GameRecord.revisions. */
+  revisions?: { used?: number; history: RevisionEntry[] };
   /** The revision job running now, if any; reported as revisions.activeJobId while it runs. */
   revisingJobId?: string;
 }

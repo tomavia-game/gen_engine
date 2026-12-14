@@ -11,6 +11,7 @@ import { fakePipeline, type PipelineImpl } from "./pipeline";
 import { fakeRunRevision } from "./pipeline/fake";
 import { REVISION_REASONS, REVISION_SUPERSEDED } from "./jobs/revise";
 import { STALE_JOB_MS, activeRevision } from "./revise/active";
+import { endRevisionJob, jobsCounter, usedCounter } from "./revise/end";
 import { REVISION_LOCK_BUCKET_MS, revisionLockName, takeRevisionLock, releaseRevisionLock } from "./revise/lock";
 import type { ServerDeps } from "./deps";
 import { dayKey } from "./util";
@@ -65,7 +66,8 @@ describe("revise a game", () => {
       "Reading your change", "Rewriting", "Choosing the art", "Playtesting the new version", "Fixing what the playtest found", "Publishing the new version",
     ]);
     expect(JSON.stringify(answer.job)).not.toMatch(/revisionLock|editTokenHash|203\.0\.113\.7/);
-    expect(answer.game.revisions).toMatchObject({ used: 0, limit: 3 });
+    // The edit is counted when the job is created (code-review-1 Major 5).
+    expect(answer.game.revisions).toMatchObject({ used: 1, limit: 3 });
 
     const done = await pollJob(handler, answer.job.id, ended);
     expect(done.status).toBe("done");
@@ -106,7 +108,8 @@ describe("revise a game", () => {
     await reviseAndWait(handler, gameId, token, "A change.");
     const bundle = JSON.parse(await storedBundleBytes(deps, gameId)) as GameBundle;
     const { game } = await publishVersion(deps, { gameId, bundle, reason: "controls" });
-    expect(game.revisions!.used).toBe(1);
+    expect(game.revisions!.history).toHaveLength(1);
+    expect((await getGame(handler, gameId, token)).revisions!.used).toBe(1);
     expect((await getGame(handler, gameId, token)).revisions!.history).toHaveLength(1);
   });
 
@@ -190,7 +193,6 @@ describe("revise a game", () => {
       if (counts) {
         // Listed in the history at the game's unchanged version, with how it ended and why.
         expect(after.revisions).toEqual({
-          used: 1,
           history: [{ n: 1, at: expect.any(Number), prompt: `make it ${word} please`, version: before.version, changes: [], areas: ["text"], outcome, reason: j.error }],
         });
         expect((await getGame(handler, gameId, token)).revisions).toMatchObject({ used: 1, limit: 3 });
@@ -242,30 +244,81 @@ describe("revise a game", () => {
     expect(g.revisions!.activeJobId).toBeUndefined();
   });
 
-  it("drops a result when the game's count changed while the job ran", async () => {
-    const holder: { deps?: ServerDeps } = {};
-    const pipeline: PipelineImpl = {
-      ...fakePipeline,
-      runRevision: async (input, host) => {
-        const out = await fakeRunRevision(input, host);
-        // Another revision got published meanwhile (a leaked lock, say).
-        const g = (await holder.deps!.storage.getGame(input.gameId))!;
-        await holder.deps!.storage.putGame({ ...g, revisions: { used: 1, history: [] } });
-        return out;
-      },
-    };
-    const { handler, deps } = makeTestServer({ SHOTS_WAIT_MS: "0" }, { pipeline });
-    holder.deps = deps;
+  // Code-review-1 Major 3: the record can be overwritten by an older copy, so the count is not kept on it.
+  it("an older copy of the record written back cannot give edits back", async () => {
+    const { handler, deps } = makeTestServer({ SHOTS_WAIT_MS: "0" });
     const { gameId, token } = await makeGame(handler);
-    const before = (await deps.storage.getGame(gameId))!;
-    const j = await reviseAndWait(handler, gameId, token, "A change that loses the race.");
-    expect(j.status).toBe("failed");
-    expect(j.revision!.outcome).toBe("failed");
-    expect(j.error).toBe(REVISION_SUPERSEDED);
-    const after = (await deps.storage.getGame(gameId))!;
-    expect(after.version).toBe(before.version);
-    expect(after.specUrl).toBe(before.specUrl);
-    expect(after.revisions!.used).toBe(1);
+    const old = (await deps.storage.getGame(gameId))!;
+    for (let i = 1; i <= REVISION_LIMITS.perGame; i++) {
+      expect((await reviseAndWait(handler, gameId, token, `Change number ${i}.`)).revision).toMatchObject({ n: i, outcome: "published" });
+      // Another writer holding the record from before any revision puts it back at the current version.
+      const cur = (await deps.storage.getGame(gameId))!;
+      await deps.storage.putGame({ ...old, version: cur.version, specUrl: cur.specUrl, draftKey: cur.draftKey });
+    }
+    expect((await deps.storage.getGame(gameId))!.revisions).toBeUndefined();
+    const fourth = await revise(handler, gameId, token, "One more change.");
+    expect(fourth.status).toBe(409);
+    expect((await body<{ code: string }>(fourth)).code).toBe("revision_limit");
+    expect((await getGame(handler, gameId, token)).revisions!.used).toBe(3);
+  });
+
+  it("a game revised before the counter existed keeps its count (the counter is seeded from the record)", async () => {
+    const { handler, deps } = makeTestServer({ SHOTS_WAIT_MS: "0" });
+    const { gameId, token } = await makeGame(handler);
+    const g = (await deps.storage.getGame(gameId))!;
+    await deps.storage.putGame({ ...g, revisions: { used: 2, history: [{ n: 1, at: 1, prompt: "a", version: 2, changes: [] }, { n: 2, at: 2, prompt: "b", version: 3, changes: [] }] } });
+    expect((await getGame(handler, gameId, token)).revisions).toMatchObject({ used: 2 });
+    const j = await reviseAndWait(handler, gameId, token, "The third change.");
+    expect(j.revision).toMatchObject({ n: 3, outcome: "published" });
+    expect(await deps.storage.getCounter(usedCounter(gameId))).toBe(3);
+    expect((await revise(handler, gameId, token, "A fourth.")).status).toBe(409);
+    expect((await getGame(handler, gameId, token)).revisions!.history.map((h) => h.n)).toEqual([1, 2, 3]);
+  });
+
+  it("nine revision jobs, then editing is reported broken", async () => {
+    const { handler, deps } = makeTestServer({ SHOTS_WAIT_MS: "0", FAKE_PIPELINE_STEP_MS: "1" });
+    const { gameId, token } = await makeGame(handler);
+    const orig = console.error;
+    console.error = () => {};
+    try {
+      // Faults give their edit back but each one is a job.
+      for (let i = 0; i < REVISION_LIMITS.jobsPerGame; i++) {
+        await deps.storage.addToCounter(`revtry#${gameId}#${dayKey()}`, -1, 3600); // keep under the daily cap
+        expect((await reviseAndWait(handler, gameId, token, `explode ${i}`)).revision!.outcome).toBe("failed");
+      }
+    } finally {
+      console.error = orig;
+    }
+    expect(await deps.storage.getCounter(usedCounter(gameId))).toBe(0);
+    expect(await deps.storage.getCounter(jobsCounter(gameId))).toBe(REVISION_LIMITS.jobsPerGame);
+    const res = await revise(handler, gameId, token, "A fine change.");
+    expect(res.status).toBe(409);
+    expect(await body(res)).toEqual({ code: "revision_broken", error: "Editing this game is not working. Please make a new game." });
+  });
+
+  it("gives an edit back exactly once for each ending that does not count", async () => {
+    const { handler, deps } = makeTestServer({ SHOTS_WAIT_MS: "0" });
+    const { gameId, token } = await makeGame(handler);
+    const orig = console.error;
+    console.error = () => {};
+    try {
+      for (const [p, outcome, refunded] of [
+        ["make it impossible", "unsupported", true], ["explode now", "failed", true], ["make it unproven", "unproven", false],
+      ] as const) {
+        const before = await deps.storage.getCounter(usedCounter(gameId));
+        const j = await reviseAndWait(handler, gameId, token, p);
+        expect(j.revision!.outcome).toBe(outcome);
+        expect(await deps.storage.getCounter(usedCounter(gameId))).toBe(before + (refunded ? 0 : 1));
+        const stored = (await deps.storage.getJob(j.id))!;
+        expect(!!stored.revisionRefunded).toBe(refunded);
+        if (outcome === "failed") expect(stored.failure).toMatchObject({ kind: "internal" });
+        // Ending it again (a stale check that comes late) changes nothing.
+        expect(await endRevisionJob(deps, stored, { status: "failed", outcome: "failed", refund: true })).toBe(false);
+        expect(await deps.storage.getCounter(usedCounter(gameId))).toBe(before + (refunded ? 0 : 1));
+      }
+    } finally {
+      console.error = orig;
+    }
   });
 
   // Design-review-1 ruling 5: two writers must not silently overwrite each other.
@@ -293,6 +346,9 @@ describe("revise a game", () => {
     expect(after.history!.at(-1)!.reason).toBe("controls");
     expect(after.tagline).toBe(before.tagline);
     expect(after.revisions).toBeUndefined();
+    // Superseded: the edit taken by the route was given back, once.
+    expect(await deps.storage.getCounter(usedCounter(gameId))).toBe(0);
+    expect((await deps.storage.getJob(j.id))!.revisionRefunded).toBe(true);
     expect(after.revisingJobId).toBeUndefined();
   });
 
@@ -329,6 +385,9 @@ describe("revise a game", () => {
     expect(after.version).toBe(holder.other);
     expect(after.tagline).toBe(before.tagline);
     expect(after.revisions).toBeUndefined();
+    // Superseded: the edit taken by the route was given back, once.
+    expect(await deps.storage.getCounter(usedCounter(gameId))).toBe(0);
+    expect((await deps.storage.getJob(j.id))!.revisionRefunded).toBe(true);
   });
 
   it("revises an old unpublished draft in place and keeps it private", async () => {
@@ -348,7 +407,8 @@ describe("revise a game", () => {
     expect(after.draftKey).not.toBe(draft.draftKey);
     expect(after.specUrl).toBe(deps.storage.publicUrl(after.draftKey));
     expect(after.tagline).toMatch(/\(edit 1\)$/);
-    expect(after.revisions).toMatchObject({ used: 1, history: [{ n: 1, version: 0 }] });
+    expect(after.revisions).toMatchObject({ history: [{ n: 1, version: 0 }] });
+    expect((await getGame(handler, gameId, token)).revisions!.used).toBe(1);
     expect((await body<{ games: GameRecord[] }>(await handler(req("GET", "/api/games")))).games).toEqual([]);
   });
 
@@ -370,6 +430,53 @@ describe("revise a game", () => {
     expect((await body<{ code: string }>(res)).code).toBe("budget_exhausted");
   });
 
+  // Code-review-1 minor 2: a job is ended by exactly one writer.
+  it("a slow job declared dead, which then finishes, does not publish, flip to done or give anything back twice", async () => {
+    const holder: { deps?: ServerDeps; handler?: ApiHandler; token?: string; stalled?: boolean } = {};
+    const pipeline: PipelineImpl = {
+      ...fakePipeline,
+      runRevision: async (input, host) => {
+        const out = await fakeRunRevision(input, host);
+        if (holder.stalled) return out;
+        holder.stalled = true;
+        const d = holder.deps!;
+        // The worker stalls past the stale rule; the creator's page asks meanwhile.
+        const j = (await d.storage.getJob(input.jobId))!;
+        await d.storage.putJob({ ...j, updatedAt: Date.now() - STALE_JOB_MS - 1000 });
+        await getGame(holder.handler!, input.gameId, holder.token);
+        await getGame(holder.handler!, input.gameId, holder.token);
+        return out;
+      },
+    };
+    const { handler, deps } = makeTestServer({ SHOTS_WAIT_MS: "0" }, { pipeline });
+    Object.assign(holder, { deps, handler });
+    const { gameId, token } = await makeGame(handler);
+    holder.token = token;
+    const before = (await deps.storage.getGame(gameId))!;
+    const res = await revise(handler, gameId, token, "A change that takes too long.");
+    const { job } = await body<{ job: Job }>(res);
+    const lock = (await deps.storage.getJob(job.id))!.revisionLock!;
+    const orig = console.error;
+    console.error = () => {};
+    let done: Job;
+    try {
+      done = await pollJob(handler, job.id, ended);
+      // Give the worker time to finish after the job read as ended.
+      await new Promise((r) => setTimeout(r, 300));
+    } finally {
+      console.error = orig;
+    }
+    const stored = (await deps.storage.getJob(job.id))!;
+    expect(done.status).toBe("failed");
+    expect(stored).toMatchObject({ status: "failed", revisionRefunded: true, failure: { kind: "timeout" } });
+    const after = (await deps.storage.getGame(gameId))!;
+    expect(after.version).toBe(before.version);
+    expect(after.revisingJobId).toBeUndefined();
+    expect(await deps.storage.getCounter(revisionLockName(gameId, lock))).toBe(0);
+    expect(await deps.storage.getCounter(usedCounter(gameId))).toBe(0);
+    expect((await reviseAndWait(handler, gameId, token, "Now a quick one.")).revision).toMatchObject({ n: 1, outcome: "published" });
+  });
+
   it("a launch failure fails the job and gives the lock back", async () => {
     const { handler, deps } = makeTestServer({ SHOTS_WAIT_MS: "0" });
     const { gameId, token } = await makeGame(handler);
@@ -385,6 +492,12 @@ describe("revise a game", () => {
       const { job, game } = await body<{ job: Job; game: GameRecord }>(res);
       expect(job).toMatchObject({ status: "failed", revision: { outcome: "failed" } });
       expect(game.revisions!.activeJobId).toBeUndefined();
+      expect(game.revisions!.used).toBe(0);
+      // If the launch went through after all, the worker finds the job ended and does nothing.
+      const { runRevisionJob } = await import("./jobs/revise");
+      await runRevisionJob((await deps.storage.getJob(job.id))!, deps);
+      expect((await deps.storage.getJob(job.id))!.status).toBe("failed");
+      expect(await deps.storage.getCounter(usedCounter(gameId))).toBe(0);
     } finally {
       console.error = orig;
       deps.launcher.launch = real;
@@ -490,5 +603,26 @@ describe("activeRevision (revise/active.ts)", () => {
     expect(await deps.storage.getCounter(`revtry#${gameId}#${dayKey()}`)).toBe(0);
     await deps.storage.putJob({ ...job("liverevision0002", "running"), status: "failed" });
     expect((await reviseAndWait(handler, gameId, token, "A change.")).revision!.outcome).toBe("published");
+  });
+});
+
+describe("the REVISIONS switch", () => {
+  it("off: the route answers 503 revisions_off and the creator gets no revisions", async () => {
+    for (const value of ["0", "off", "OFF"]) {
+      const { handler } = makeTestServer({ SHOTS_WAIT_MS: "0", REVISIONS: value });
+      const { gameId, token } = await makeGame(handler);
+      const res = await revise(handler, gameId, token, "A change.");
+      expect(res.status).toBe(503);
+      expect(await body(res)).toEqual({ code: "revisions_off", error: "Editing games is switched off for now." });
+      expect(Object.keys(await getGame(handler, gameId, token))).not.toContain("revisions");
+    }
+  });
+
+  it("on by default and for any other value", async () => {
+    for (const env of [{}, { REVISIONS: "1" }, { REVISIONS: "" }]) {
+      const { handler } = makeTestServer({ SHOTS_WAIT_MS: "0", ...env });
+      const { gameId, token } = await makeGame(handler);
+      expect((await getGame(handler, gameId, token)).revisions).toMatchObject({ used: 0 });
+    }
   });
 });

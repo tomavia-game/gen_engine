@@ -25,9 +25,13 @@ export const REVISION_LIMITS = {
    * except one that ends by an engine or provider fault ("failed": refunded) and one the
    * pipeline turns away before any work ("unsupported", "refused"). A request turned away in
    * the route (validation, the content check, a revision already running, this limit) never
-   * counts.
+   * counts. The count is taken in the route when the job is created (an atomic counter, not
+   * the game record, code-review-1 Major 3 and 5) and given back once when the job ends in a
+   * way that does not count.
    */
   perGame: 3,
+  /** Revision jobs that may ever start for one game: three counted and six given back. Then editing the game is reported broken. */
+  jobsPerGame: 9,
   /** Longest revision request, in characters. */
   promptChars: 400,
   /** Requests per game per day that reach the content check, counted whatever their outcome: the outer guard, so refunded attempts cannot be repeated without end. */

@@ -51,6 +51,13 @@ export interface Config {
    */
   models: ModelChoice[];
 
+  /**
+   * Revising games after they are made (docs/feedback/streams/e-revise.md). On by default;
+   * REVISIONS=0 or off switches it off: the revise route answers 503 revisions_off and the
+   * creator gets no `revisions`, so the page shows no edit button.
+   */
+  revisions: boolean;
+
   /** Passed through to the pipeline as PipelineHost.env (per job, through jobEnv in models.ts). */
   env: Record<string, string | undefined>;
 }
@@ -114,6 +121,7 @@ export function loadConfig(env: Env = process.env): Config {
     cdnBase: env.CDN_BASE?.trim().replace(/\/+$/, "") || undefined,
     workerFunctionName: env.WORKER_FUNCTION_NAME?.trim() || undefined,
     models: env.SUBQ_API_KEY?.trim() ? ["savant"] : [],
+    revisions: !["0", "off", "false", "no"].includes((env.REVISIONS ?? "").trim().toLowerCase()),
     env,
   };
   if (storage === "aws") {

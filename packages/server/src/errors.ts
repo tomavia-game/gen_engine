@@ -19,6 +19,10 @@ export type ErrorCode =
   | "revision_limit"
   /** Another revision of this game is running; wait for it to finish. */
   | "revision_running"
+  /** REVISION_LIMITS.jobsPerGame revision jobs have started for this game; editing it is not working. */
+  | "revision_broken"
+  /** Revising games is switched off on this server (REVISIONS=0). */
+  | "revisions_off"
   | "internal";
 
 export interface ApiErrorBody {

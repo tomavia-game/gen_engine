@@ -52,12 +52,18 @@ export class JobHost implements PipelineHost {
     this.intakeCost = job.cost ?? ZERO_COST;
   }
 
+  /**
+   * Revision jobs set this: progress is written only while the stored job is still running,
+   * so a job declared dead (revise/end.ts) is never turned back to running by a slow worker.
+   */
+  onlyWhileRunning = false;
+
   /** Applies a change to the in-memory job and persists it, in order. */
   update(mutate: (job: StoredJob) => void): Promise<void> {
     const run = async () => {
       mutate(this.job);
       this.job.updatedAt = Date.now();
-      await this.deps.storage.putJob(this.job);
+      await this.deps.storage.putJob(this.job, this.onlyWhileRunning ? { ifStatus: "running" } : undefined);
     };
     const next = this.queue.then(run, run);
     this.queue = next.catch(() => undefined);
