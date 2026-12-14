@@ -424,6 +424,14 @@ export const CLOCK = {
 export const VEHICLE = {
   topSpeed: [10, 13, 16, 20, 25],
   /**
+   * #131: while the player drives it, a vehicle that drives on land tops out at least this multiple of the
+   * game's on-foot sprint speed (TOP.moveSpeed by the player's speed tier times TOP.sprintMul), so taking a
+   * vehicle always pays. Below the floor the tier speed is raised to it; acceleration scales with it (a heavy
+   * still takes its kind's seconds to reach top speed) and the turn rate with its square root. Boats are exempt
+   * (nobody sprints on water). AI drivers, traffic, mission timers and chase shares keep the tier speed.
+   */
+  minOverSprint: 1.6,
+  /**
    * By VEHICLE_KINDS id: speed multiplier, drawn size in tiles (w along the heading, h across), seconds to
    * top speed, and the handling character: mass (shoves and is shoved in collisions), slide (multiplies grip:
    * below 1 drifts, above 1 sticks), turn (multiplies turnRate), pivot (share of the turn rate available at a

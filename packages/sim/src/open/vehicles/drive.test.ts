@@ -34,7 +34,8 @@ describe("handling per kind on a straight road", () => {
     const top = (r: string) => statsOf(g, rideAt(vehicleGame(cityVehicleSpec()), r, 40, ROAD_Y + 1)).top;
     expect(top("street_racer")).toBeGreaterThan(top("sedan"));
     expect(top("sedan")).toBeGreaterThan(top("courier_van"));
-    expect(top("courier_van")).toBeGreaterThan(top("test_cart"));
+    // The player's slowest vehicles share the drive floor (VEHICLE.minOverSprint, #131), so the van and the cart can tie.
+    expect(top("courier_van")).toBeGreaterThanOrEqual(top("test_cart"));
     void g;
   });
 });
