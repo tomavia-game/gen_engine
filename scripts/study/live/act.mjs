@@ -700,8 +700,17 @@ export class Player {
     let keys;
     if (s.view === "side") keys = [dx > 0 ? "KeyD" : "KeyA"];
     else keys = this.dirKeys(s, dx, dy);
-    // Close in, face it, swing; back off a step when it shows a telegraph (a person sees the tell).
-    if (foe.tel && foe.d < 2.5) keys = s.view === "side" ? [dx > 0 ? "KeyA" : "KeyD"] : this.dirKeys(s, -dx, -dy);
+    // Close in, face it, swing. On a telegraph a person gets out of the way: in side view jump (over a
+    // charge, as boss lines tell you to), elsewhere back off a step.
+    if (foe.tel && foe.d < (foe.kind === "boss" ? 6 : 2.5)) {
+      if (s.view === "side") {
+        await h.keys.hold([dx > 0 ? "KeyD" : "KeyA", "Space"]);
+        await h.waitTicks(18);
+        await h.keys.release();
+        return;
+      }
+      keys = this.dirKeys(s, -dx, -dy);
+    }
     const melee = foe.d > 1.4;
     await h.keys.hold(melee ? keys : []);
     if (s.view === "side" && foe.d < 1.6 && Math.abs(dy) < 1) await h.keys.hold([dx > 0 ? "KeyD" : "KeyA"]);
@@ -810,7 +819,8 @@ export class Player {
     }
     const q = s.quests.filter((x) => x.state === "active").map((x) => `${x.id}#${x.stage}:${x.progress}`).join(",");
     const done = s.quests.filter((x) => x.state === "done").length;
-    const sig = `${norm(s.guide?.text)}|${q}|${done}|${s.area}|${s.o?.vehicle ? 1 : 0}`;
+    // A boss losing health or a wave going down is progress too.
+    const sig = `${norm(s.guide?.text)}|${q}|${done}|${s.area}|${s.o?.vehicle ? 1 : 0}|${s.boss ? `${s.boss.phase}:${Math.round(s.boss.hp / Math.max(1, s.boss.maxHp) * 10)}` : ""}|${s.wave ? `${s.wave.n}:${s.wave.remaining}` : ""}`;
     const t = s.guide?.t;
     const px = s.o?.vx ?? s.x, py = s.o?.vy ?? s.y;
     const dist = t && t.area === s.area ? Math.hypot(t.x - px, t.y - py) : Infinity;

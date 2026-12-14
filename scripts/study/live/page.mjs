@@ -205,6 +205,7 @@ export function domCheck(ids) {
       const a = boxes[i], b = boxes[j];
       if (a.e.contains(b.e) || b.e.contains(a.e)) continue;
       if (a.marker && b.marker) continue;
+      if (a.e.parentElement === b.e.parentElement) continue;
       // Layers of one widget (a bar's fill over its trail, a label on the minimap's rim): their nearest
       // common ancestor is hardly bigger than the two together.
       let lca = a.e.parentElement;
