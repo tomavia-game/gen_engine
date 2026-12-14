@@ -5,7 +5,7 @@ import { assertAccessCode, assertBudget, recordSpend, takeIpSlot } from "./guard
 import { LIMITS, clientIp, corsHeaders, errorResponse, json, readJson } from "./http";
 import { addCost } from "./jobs/host";
 import { FAILED_MESSAGE } from "./jobs/run";
-import { REVISION_FAILED, releaseRevision } from "./jobs/revise";
+import { REVISION_FAILED, REVISION_NOT_STARTED, releaseRevision } from "./jobs/revise";
 import { initialStages, revisionStages } from "./jobs/stages";
 import { mimeForKey } from "./keys";
 import { publishVersion } from "./publish";
@@ -15,7 +15,7 @@ import { COUNTER_TTL_SECONDS, ID_RE, dayKey, hashToken, newEditToken, newId, tok
 import { takeRevisionLock } from "./revise/lock";
 import { activeRevision, failStaleJob, isStaleJob } from "./revise/active";
 import { updateGame } from "./games";
-import { REVISION_COUNT_TTL_SECONDS, editsUsed, endRevisionJob, jobsCounter, overEdits, overJobs, revisionJobsStarted, seedEditsUsed, usedCounter } from "./revise/end";
+import { REVISION_COUNT_TTL_SECONDS, editsUsed, endRevisionJob, jobsCounter, overEdits, overJobs, revisionJobsStarted, seedEditsUsed, slotCounter } from "./revise/end";
 import { confirmMature, matureFromIntake } from "./mature";
 import { effectiveModel, jobEnv } from "./models";
 import { createTelemetryRoute } from "./telemetry";
@@ -27,7 +27,7 @@ export type ApiHandler = (request: Request, ctx?: ApiContext) => Promise<Respons
 
 /** Public view of a stored job. The edit token is included only when the caller proved they hold it. */
 function publicJob(job: StoredJob, editToken?: string): Job {
-  const { editTokenHash: _h, ip: _ip, intake: _i, seed: _s, phase: _p, planState: _ps, planChanges: _pc, revisionLock: _rl, revisionRefunded: _rr, controls: _c, ...rest } = job;
+  const { editTokenHash: _h, ip: _ip, intake: _i, seed: _s, phase: _p, planState: _ps, planChanges: _pc, revisionLock: _rl, revisionRefunded: _rr, revisionSlot: _sl, revisionReserved: _rv, controls: _c, ...rest } = job;
   return editToken ? { ...rest, editToken } : rest;
 }
 
@@ -259,7 +259,9 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
    * history from the record; a `revisingJobId` whose job has ended (or died) is cleared.
    */
   async function revisionInfo(game: StoredGame): Promise<RevisionInfo> {
-    const info: RevisionInfo = { used: await editsUsed(storage, game), limit: REVISION_LIMITS.perGame, history: game.revisions?.history ?? [] };
+    // The job id on a stored entry is server-only (revise/active.ts `publishedBy`).
+    const history = (game.revisions?.history ?? []).map(({ jobId: _j, ...entry }) => entry);
+    const info: RevisionInfo = { used: await editsUsed(storage, game), limit: REVISION_LIMITS.perGame, history };
     const job = await activeRevision(deps, game);
     return job ? { ...info, activeJobId: job.id } : info;
   }
@@ -317,30 +319,29 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
 
     const lock = await takeRevisionLock(storage, game0.id);
     if (lock === null) throw running();
+    // Code review 5, finding 3: the job is written first, reserved (the worker never runs it), then the edit is
+    // taken on the job's own slot, then the job is made runnable (revise/end.ts, "Why slots"). Once the job
+    // exists, every failure ends it through endRevisionJob: one ending path, the lock given back once.
     let job: StoredJob;
-    let game: StoredGame;
-    /** Counters this request took, given back if it fails before the job exists. */
-    const taken: string[] = [];
+    let fresh: StoredGame;
     try {
-      const fresh = await storage.getGame(game0.id);
-      if (!fresh) throw notFound("That game does not exist.");
+      const g = await storage.getGame(game0.id);
+      if (!g) throw notFound("That game does not exist.");
+      fresh = g;
       // Under the lock: bring a count kept on an old record into the counter before taking one.
       await seedEditsUsed(storage, fresh);
       if (overEdits(await editsUsed(storage, fresh))) throw limitError();
-      // The content check passed before the lock: take the edit and count the job, atomically.
-      const n = await storage.addToCounter(usedCounter(fresh.id), 1, REVISION_COUNT_TTL_SECONDS);
-      taken.push(usedCounter(fresh.id));
-      if (n > REVISION_LIMITS.perGame) throw limitError();
-      const started = await storage.addToCounter(jobsCounter(fresh.id), 1, REVISION_COUNT_TTL_SECONDS);
-      taken.push(jobsCounter(fresh.id));
-      if (started > REVISION_LIMITS.jobsPerGame) throw brokenError();
+      // The job's slot. Never given back, even when this request fails: another request may hold the next one.
+      const slot = await storage.addToCounter(jobsCounter(fresh.id), 1, REVISION_COUNT_TTL_SECONDS);
+      if (slot > REVISION_LIMITS.jobsPerGame) throw brokenError();
       const now = Date.now();
       job = {
         id: newId(),
         status: "running",
         prompt,
         ...(model ? { model } : {}),
-        revision: { gameId: fresh.id, n },
+        // `n` is known once the edit is taken; a reserved job is never shown to anyone.
+        revision: { gameId: fresh.id, n: 0 },
         gameId: fresh.id,
         editTokenHash: fresh.editTokenHash,
         stages: revisionStages(),
@@ -351,16 +352,43 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
         updatedAt: now,
         ip,
         revisionLock: lock,
+        revisionSlot: slot,
+        revisionReserved: true,
       };
       await storage.putJob(job);
-      taken.length = 0; // the job exists: from here on its end settles the counters
-      // Any concurrent write would make a single conditional put lose: retry on the newest record.
-      const jobId = job.id;
-      game = (await updateGame(deps, fresh.id, (g) => ({ ...g, revisingJobId: jobId }))) ?? fresh;
     } catch (err) {
-      for (const key of taken) await storage.addToCounter(key, -1, REVISION_COUNT_TTL_SECONDS).catch(() => undefined);
       await releaseRevision(deps, game0.id, lock);
       throw err;
+    }
+    /** Ends the reserved job (the lock and anything taken given back, once) and answers with `err`. */
+    const abandon = async (err: unknown): Promise<never> => {
+      if (!(err instanceof HttpError)) console.error(`[gen/server] revision job ${job.id}: could not be started`, err);
+      try {
+        await endRevisionJob(deps, job, {
+          status: "failed", outcome: "failed", error: REVISION_NOT_STARTED, refund: true,
+          failure: { stage: "intake", kind: "storage", error: "Error", seconds: 0 },
+        });
+      } catch (end) {
+        console.error(`[gen/server] revision job ${job.id}: could not end it; the stale rule will`, end);
+      }
+      throw err instanceof HttpError ? err : new HttpError(503, "unavailable", REVISION_NOT_STARTED);
+    };
+    let game: StoredGame;
+    try {
+      // Any concurrent write would make a single conditional put lose: retry on the newest record (updateGame).
+      const jobId = job.id;
+      game = (await updateGame(deps, fresh.id, (g) => ({ ...g, revisingJobId: jobId }))) ?? fresh;
+      // Take the edit on the job's slot, then read the sum: of two requests at once, the later adder sees both.
+      await storage.addToCounter(slotCounter(fresh.id, job.revisionSlot!), 1, REVISION_COUNT_TTL_SECONDS);
+      const n = await editsUsed(storage, fresh);
+      if (n > REVISION_LIMITS.perGame) throw limitError();
+      const runnable: StoredJob = { ...job, revision: { gameId: fresh.id, n }, updatedAt: Date.now() };
+      delete runnable.revisionReserved;
+      // Conditional: a job someone ended meanwhile stays ended.
+      if (!(await storage.putJob(runnable, { ifStatus: "running" }))) throw new Error("the reserved revision job was ended before it could run");
+      job = runnable;
+    } catch (err) {
+      return abandon(err);
     }
     try {
       await launcher.launch(job.id, ctx);
