@@ -93,7 +93,9 @@ export function settingOf(spec: GameSpec): Setting | undefined {
  * a passing "spaceship" is a toy or a poster, a "Mars colony" or "moon base" stands on ground and may be a fantasy.
  */
 const STATION = new RegExp([
-  String.raw`\b(?:space|orbital|orbiting|ring|asteroid|deep[- ]space)[ -](?:stations?|habitats?|colon(?:y|ies)|ports?|docks?)\b`,
+  String.raw`\b(?:space|orbital|orbiting|asteroid|deep[- ]space)[ -](?:stations?|habitats?|colon(?:y|ies)|ports?|docks?)\b`,
+  // A ring alone is not orbit: a city on a ring by the sea has ring docks and a ring port. Only a ring station or habitat is.
+  String.raw`\bring[ -](?:stations?|habitats?)\b`,
   String.raw`\bspace ?ports?\b`,
   String.raw`\b(?:aboard|on board|onboard) (?:a|an|the)(?: [\w-]+){0,3} (?:starship|space ?ship|spacecraft)\b`,
   String.raw`\b(?:generation ship|space elevator)s?\b`,
