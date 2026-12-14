@@ -53,6 +53,8 @@ export function StoryHud({ quiet }: { quiet: boolean }): ReactElement | null {
       </div>
     );
   }
+  // A playthrough found the chip drawn over an open dialogue: both sit at the bottom centre, and the talk is what matters there.
+  if (state.mode === "dialogue" || state.dialogue) return null;
   return open.act ? <ActLayer act={open.act} covered={covered} /> : null;
 }
 

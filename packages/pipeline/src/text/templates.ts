@@ -7,7 +7,7 @@
  */
 import { bossInSentence, bossIsPerson, firstSentence, inPlace, placeInSentence, plural, splitSentences, type GameSpec } from "@gen/spec";
 import { itemRead } from "@gen/verify/uses";
-import { CROSSING, DODGE_CONTEXT, PLAIN_LIMITS, TIC, bannerSentences, maskNames, namedEntities, doubleToasts, foeDirections, xpPromiseSentences, XP_PROMISE, isFiller, isFoe, selfNamedSentences, sentencesNamingUnknownPlaces, plainTextIssues, recipientOf, startsWithVerb, stepsGivenBy, targetOf, type PlainIssue, type QuestStep } from "@gen/verify";
+import { CROSSING, DODGE_CONTEXT, PLAIN_LIMITS, TIC, bannerSentences, maskNames, namedEntities, doubleToasts, foeDirections, xpPromiseSentences, XP_PROMISE, isFiller, isFoe, selfNamedSentences, sentencesNamingUnknownPlaces, plainTextIssues, recipientOf, stageLineFits, startsWithVerb, stepsGivenBy, targetOf, type PlainIssue, type QuestStep } from "@gen/verify";
 import { clip } from "../util/text";
 import { getText, limits, setText } from "./keys";
 import { openStepPhrase } from "./open";
@@ -516,9 +516,10 @@ export function enforcePlainText(spec: Spec): Enforced {
   });
   // Barks and bystander lines that still fail (an instruction, nothing said) are left out: small talk is optional.
   rewrites.push(...dropSmallTalk(spec));
-  // A stage line that still does not start with a verb (e.g. after trimming) gets the template.
+  // A stage line stays the model's only when it starts with a verb and names its target (e.g. not after trimming
+  // cut the name); otherwise the engine's phrase. The same rule `plainTextIssues` checks (`stageLineFits`).
   spec.quests.forEach((q, qi) => q.stages.forEach((s, si) => {
-    if (!startsWithVerb(s.text)) set(`quests[${qi}].stages[${si}].text`, stepPhrase(spec, s.objective), "stage line from its objective");
+    if (!stageLineFits(spec, s)) set(`quests[${qi}].stages[${si}].text`, stepPhrase(spec, s.objective), "stage line from its objective");
   }));
   return { rewrites };
 }

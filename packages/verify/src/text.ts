@@ -3,7 +3,7 @@
  * topics, and the protected-names hook.
  */
 import { unknownPlaces } from "./places";
-import { bossIsPerson, endsCutOff, plural, splitSentences, type GameSpec, type Issue, type LookRef } from "@gen/spec";
+import { OBJECTIVES, VEHICLE_WORDS, bossIsPerson, endsCutOff, plural, splitSentences, type GameSpec, type Issue, type LookRef } from "@gen/spec";
 import type { Ctx, TextFinder } from "./context";
 import { BASIC_MECHANICS } from "./refs";
 import { forEachActionList } from "./view";
@@ -291,7 +291,7 @@ export function mentions(text: string, name: string): boolean {
   if (t.includes(` ${n.join(" ")} `)) return true;
   const distinctive = n.filter((w) => w.length >= 4 && !GENERIC_WORDS.has(w));
   const pool = distinctive.length ? distinctive : n.filter((w) => w.length >= 3);
-  return pool.some((w) => t.includes(` ${w} `) || t.includes(` ${w}s `) || t.includes(` ${w}'s `) || (w.endsWith("s") && t.includes(` ${w.slice(0, -1)} `)));
+  return pool.some((w) => t.includes(` ${w} `) || t.includes(` ${w}s `) || t.includes(` ${w}es `) || t.includes(` ${w}'s `) || (w.endsWith("s") && t.includes(` ${w.slice(0, -1)} `)) || (w.endsWith("y") && t.includes(` ${w.slice(0, -1)}ies `)));
 }
 
 /** Imperative verbs a quest title or tracker line may start with. */
@@ -314,9 +314,56 @@ export const OPEN_OBJECTIVE_VERBS: ReadonlySet<string> = new Set([
   "park", "cut", "have", "loot", "rob", "sabotage", "torch", "spray", "tail", "evade",
 ]);
 
+/**
+ * Verbs the engine itself writes or that name an objective (#115: "Tame an animal" was read as no verb).
+ * Derived from the objective vocabulary and the vehicle words, so a new objective type cannot be forgotten:
+ * every objective id that is a verb, every way to travel, and the first words of the engine's own step
+ * phrases (`stepPhrase` in @gen/pipeline, the guide in @gen/sim). Accepted in open worlds only
+ * (`startsWithVerb(text, true)`): a regional game never has these objectives.
+ */
+const NOT_VERBS = new Set(["choice", "job"]);
+export const ENGINE_VERBS: ReadonlySet<string> = new Set([
+  ...Object.keys(OBJECTIVES).filter((k) => !NOT_VERBS.has(k)),
+  ...Object.values(VEHICLE_WORDS).map((v) => v.go),
+  "talk", "find", "bring", "use", "decide", "take", "make", "follow", "finish", "catch", "feed", "press",
+]);
+
 export function startsWithVerb(text: string, open = false): boolean {
   const w = words(text)[0] ?? "";
-  return OBJECTIVE_VERBS.has(w) || (open && OPEN_OBJECTIVE_VERBS.has(w));
+  // The engine's own objective and vehicle verbs (race, craft, tail, discover, tame, ride, make) count only in an
+  // open world, the only kind of game that has those objectives: in a regional game "Race Day" or "Make Haste" is
+  // a title, not an instruction, and is checked as it was before the list existed (review of the tip, MAJOR 1).
+  return OBJECTIVE_VERBS.has(w) || (open && (ENGINE_VERBS.has(w) || OPEN_OBJECTIVE_VERBS.has(w)));
+}
+
+/**
+ * The names a stage line may carry, any one of them: its objective's target (`targetOf`), and for the three
+ * open-world objectives a player cannot do without knowing what ("Craft what you need"), the thing made,
+ * gathered or built. A gather line may name the block instead of what it drops ("Mine 8 Grimstone" for
+ * Stone Chunks): that is what the player looks for. The other open-world objectives name a place or a
+ * vehicle the engine's own instruction and the marker already give, and are not asked for here.
+ */
+export function stageTargetNames(spec: Spec, o: Objective): string[] {
+  const t = targetOf(spec, o);
+  if (t.name) return [t.name];
+  const item = spec.items.find((i) => i.id === o.ref)?.name ?? "";
+  const blocks = spec.blocks ?? [];
+  if (o.type === "craft") return item ? [item] : [];
+  if (o.type === "gather") return [item, ...blocks.filter((b) => b.id === o.ref || b.drops.some((d) => d.item === o.ref)).map((b) => b.name)].filter(Boolean);
+  if (o.type === "build") return [blocks.find((b) => b.id === o.ref)?.name ?? ""].filter(Boolean);
+  return [];
+}
+
+/**
+ * The one rule for a model-written stage line: it starts with a verb and names its objective's target.
+ * `plainTextIssues` reports a line that fails it and the pipeline's text pass replaces such a line with
+ * the engine's phrase; both ask here, so the check and the repair cannot drift apart (a wider verb list
+ * once made the repair keep lines it used to replace).
+ */
+export function stageLineFits(spec: Spec, stage: { text: string; objective: Objective }): boolean {
+  if (!startsWithVerb(stage.text, !!spec.open)) return false;
+  const names = stageTargetNames(spec, stage.objective);
+  return !names.length || names.some((n) => mentions(stage.text, n));
 }
 
 const INTERJECTIONS = new Set([
@@ -437,9 +484,10 @@ export function plainTextIssues(spec: Spec): PlainIssue[] {
     q.stages.forEach((s, si) => {
       const t = targetOf(spec, s.objective);
       const p = `quests[${qi}].stages[${si}].text`;
-      const where = `${t.name ? ` "${t.name}"` : ""}${t.place ? ` and the place "${t.place}"` : ""}`;
+      const name = stageTargetNames(spec, s.objective)[0] ?? "";
+      const where = `${name ? ` "${name}"` : ""}${t.place ? ` and the place "${t.place}"` : ""}`;
       if (!startsWithVerb(s.text, open)) add("text.no_verb", p, `Stage line "${s.text}" does not start with a verb.`, `Start with a verb and name${where || " the target"}.`);
-      else if (t.name && !mentions(s.text, t.name)) add("text.no_verb", p, `Stage line "${s.text}" does not name its target "${t.name}".`, `Name${where}.`);
+      else if (!stageLineFits(spec, s)) add("text.no_verb", p, `Stage line "${s.text}" does not name its target "${name}".`, `Name${where}.`);
       else if (s.text.length > PLAIN_LIMITS.stage) add("text.wordy", p, `Stage line "${s.text}" is long.`, `Keep it under ${PLAIN_LIMITS.stage} characters.`);
     });
   });

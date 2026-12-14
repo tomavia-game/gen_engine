@@ -18,7 +18,7 @@ import { OwIcon, OwItemIcon } from "./icons";
 import { mapView } from "./geo";
 import { OpenKey, openKeyWord, useWheelHold, type OpenAction } from "./keys";
 import { KIND_LABEL, TIMER_LOW, activeMission, lawName, moneyText, raceText, stepText, timerText } from "./missions";
-import { PHASE_LABEL, clockText, lastMoney, nightWarning, speedFill, wantedAdvice } from "./status";
+import { PHASE_LABEL, clockText, lastMoney, nightWarning, placeLabel, speedFill, wantedAdvice } from "./status";
 import { injectOpenStyles } from "./styles";
 import { ItemIcon } from "../play/Status";
 import { WeaponIcon, useMenuActions } from "./common";
@@ -139,7 +139,7 @@ function MenuButtons(): ReactElement {
 }
 
 function Cluster(): ReactElement {
-  const { state, spec, world } = useHud();
+  const { state, spec, world, kind } = useHud();
   const [route, setRoute] = useState<RouteInfo | null>(null);
   const o = state.open!;
   const inside = mapView(world, state)?.inside ?? "";
@@ -150,8 +150,8 @@ function Cluster(): ReactElement {
       <div className="gx-ow-mini" role="img" aria-label={`Minimap${district ? `, ${district}` : ""}${route ? `. Route to ${route.label}, ${formatDistance(route.dist)}` : ""}`}>
         {world ? <Minimap onRoute={setRoute} /> : null}
         {district || inside ? (() => {
-          const place = inside ? `Inside ${inside}` : district;
-          return <div className={`gx-ow-place${place.length > 18 ? " is-long" : ""}`}>{place}</div>;
+          const place = placeLabel(inside, district);
+          return <div className={`gx-ow-place${place.long ? " is-long" : ""}`}>{place.text}</div>;
         })() : null}
       </div>
       {route ? (
@@ -166,6 +166,8 @@ function Cluster(): ReactElement {
         <MoneyChip />
       </div>
       <MenuButtons />
+      {/* #140: on touch the way-out line sits here, under the minimap it points at. */}
+      {kind === "touch" ? <WayOut /> : null}
     </div>
   );
 }
@@ -240,7 +242,9 @@ function WayOut(): ReactElement | null {
 function MissionPanel(): ReactElement | null {
   const { state, kind, view } = useHud();
   const q = activeMission(state) ?? state.quests.find((x) => x.state === "active" && x.main) ?? null;
-  if (q) return <div className="gx-ow-panel" data-gx-avoid=""><MissionCard q={q} /><WayOut /></div>;
+  // On touch the way-out line is under the minimap (Cluster).
+  const wayOut = kind === "touch" ? null : <WayOut />;
+  if (q) return <div className="gx-ow-panel" data-gx-avoid=""><MissionCard q={q} />{wayOut}</div>;
   const step = nextStep(state);
   const hasMarkers = state.open?.markers.some((m) => m.icon === "story" || m.icon === "finale" || m.icon === "side" || m.icon === "activity");
   return (
@@ -254,7 +258,7 @@ function MissionPanel(): ReactElement | null {
           <div className="gx-ow-tipline">Coloured markers on the map are jobs. To see them all, {openKeyWord("map", kind, view)}.</div>
         ) : null}
       </div>
-      <WayOut />
+      {wayOut}
     </div>
   );
 }

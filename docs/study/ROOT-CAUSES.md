@@ -647,6 +647,8 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Check:** `packages/pipeline/src/compile/hotel-b.test.ts` on a reduced fixture of the record (`compile/fixtures/hotel-b.sections.json`): no `take_item` of the Pawn Ticket and no `progress.softlock`; the accusation in Ada Finch's conversation with "Name Vera Lind" right and the other names losing, no static error; a game with nobody to hold it keeps its choice stage and gets the loud note; the core holds no challenge beat. `stages/tidy.test.ts` "a step that removes every chest of a quest item gets one back". Replay: `scripts/replay.ts --ladder` on the record now ends `code` (two other world seeds), 4/4 places, all seven people, the clues shown, the Lantern, the Night Porter and the accusation kept.
 - **After Milestone 2 (thin, not broken):** the evidence run shipped whole but could be ended by guessing in about a minute, so `compile/questioning.ts` (`questionBeforeAccusing`) now adds, before a regional winning quest's accusation, a `talk` stage for every suspect the accusation names and a `collect` stage for every clue their lines wait on, in the order of the regions the quest visits, offers the accusation only once they are done, and tells the creator ("The accusation now comes after you have questioned every guest and found every clue."); a quest may hold 16 stages for that (`QUEST_STAGES_MAX` in `@gen/spec`, raised from 8; models are still asked for at most eight); check `packages/pipeline/src/compile/questioning.test.ts`.
 - **Rule:** a deciding choice is attached to a conversation or the build says loudly why not; a conversation never spends what a later stage needs; a story game's core is its people, its choice and its shape; no cut removes the last source of something the game still asks for.
+
+
 - **Round C:**
 
 ### (no issue number: a live job, 2026-12-14) A peaceful sky-shepherd world fails after six full runs with nothing played: the ladder fights itself
@@ -675,6 +677,24 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Rule:** the game's own words about where it is set outrank what its biome names suggest.
 - **Not covered:** rain density and the day clock overriding `lighting: "night"` are stream B's half of this issue.
 - **Round B:**
+- **Round C:**
+
+## verify
+
+### #99: [L] The top-view bot dies five times on spikes with a free lane beside it
+- **Seen in:** hotel-heron (world seed 2), round A; severity minor; area verify
+- **Symptom:** On world seed 2 every bot walked into the Cold Cellar's spike room, cut through the spikes toward the exit, died five times and softlocked, while a three-cell lane through the same room was free; the build needed three world rerolls.
+- **Root cause:** `TopNav.cost` in `packages/verify/src/dynamic/nav-top.ts` priced a hazard cell at 12 and a cell beside one like open floor, so A* took the short route through a one-cell gap between spikes and a wall; a corner or a hazard return put the body back on the spikes, and the replanned route was the same. Rerolling the world hid it; no check looks for repeated hazard deaths beside a free lane.
+- **Fix:** this commit (68e78447): a hazard cell costs 40 and a floor cell next to a hazard 2, so the path prefers a lane with room on both sides and crosses a hazard only when that is the only way.
+- **Check:** `packages/verify/src/dynamic/nav-top.test.ts` ("hotel-heron, world seed 2: the mid bot crosses the Cold Cellar's spike room without a death"; softlocked with five deaths on the old code).
+- **Round C:**
+
+### none: a side-view clock tower climb refused three times out of three (stream A's whole-games suite)
+- **Seen in:** stream A's evals whole-games suite, item `side` (a lamplighter's apprentice climbing a stopped clock tower), seed 1234, OpenAI line-up, Milestone 1 tree; three repetitions, all refused with the #38 sentence after 96 to 146 s.
+- **Symptom:** "We could not make the jumps, hazards, gauntlets, moving platforms and climbs in Lamp Row, Weight Shaft and Dial Gallery playable, so we stopped instead of giving you a single Bell Crown", after trim, open_here, open, layouts, softer, bare and spine (13 to 20 full runs).
+- **Root cause:** Not the climbing beats. On the candidate (35314bb0) the first full run of each record fails on logic and on one generated door; once the world seed changes, the bots win whole runs in two of the three, and what still blocks is `inject.gate_leaks`. (1) The model locks the way into Bell Crown twice with the same Winding Key: the connection (`key`) and a door object in the same region (`items` in rep 1 and rep 2, `key` in rep 3); the reference games are written the same way, so that alone is no fault. (2) The side-view door is built as a gate tower measured from the doorway's floor (`gatehouse` in `packages/worldgen/src/side/lin.ts`); beside high ground the player can go over its top, on every world seed the ladder tried (class ii). (3) Rep 1 also had a flag gate set only by a conversation choice the bot could not make (`progress.gate_unsatisfiable`, class iv), which the static code fixes open; rep 3 also stalls on reaching the Slider Boots chest in Wick Walk on its first world (class i or ii, not settled).
+- **Fix:** `b8cfe557`: a leaking door whose lock an exit of the same area also checks (an `items` exit gate on the same item) is a warning, since the exit still stops the player; a leaking key door stays an error (side-view key gates are never on exits). `3087ba18`: a new rung (`easeFix`) builds the places where the bot got stuck one difficulty tier lower, twice, before any beat is cut, and tells the creator the place "is easier to get through". Then a door the world lets the player round on (nearly) every seed tried is opened with the same lock on its way, even when locks are core (`stages/locks.ts` `leakingDoorsToOpen`, the rung `open_leak` before trim; a lock the bot is merely stuck at is still refused). For Milestone 3: the generator fix itself, a gate tower whose top clears the run's highest ground (`gatehouse` in `packages/worldgen/src/side/lin.ts`: `top = max(0, min(gy - 3, minGy) - reach)`), removes the leak but changes 7 of the 8 stored side-view worlds. It needs a generator version the spec carries (an additive optional `meta.gen` integer, absent meaning today's generators; the builder passes it to the layouts, and `gatehouse` keeps the old tower below the new version), set by compile for new games only, so stored worlds keep the tower they were verified with.
+- **Check:** `packages/verify/src/dynamic/gate-leak-exit.test.ts`, `packages/pipeline/src/stages/ease.test.ts`. Replays of the three records (`scripts/replay.ts --ladder --wide`): on the candidate rep 1 ships 4/4 (`simplified`, trim and open_here, the Winding Key lock opened), rep 2 and rep 3 fail; on `l-w2h` rep 1 the same, rep 2 ships 4/4 on the `code` path (seed+1, won four times, every climb kept), rep 3 ships 4/4 after `open_leak` (`simplified in 19.3 s, 7 full runs, steps [open_leak]`). `packages/pipeline/src/stages/leak.test.ts` (a fake verifier: a door leaking on every seed opens and the job ships; a softlock at a key door without a leak is not opened by this rung).
 - **Round C:**
 
 ### none: round B's Straw Sentinel: an item text promises experience the engine does not give
@@ -1025,6 +1045,8 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Round B:**
 - **Round C:**
 - **Rule:** (stream I to state; from its note: every building landmark gets art three tiles or taller, and a small prop is never drawn at building height)
+
+
 
 
 ### #195: An ice shelf is covered in lush green grass tufts: scenery does not follow the cold biome
