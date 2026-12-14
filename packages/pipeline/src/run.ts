@@ -24,6 +24,7 @@ import { openFamilyOf, openWorldsEnabled, regionalFallback, stageBriefOpen, stag
 import { stageNarrative, stageRules, stageTables, startEarlyFill } from "./stages/fill";
 import { intake } from "./stages/intake";
 import { unsupportedNote } from "./stages/unsupported";
+import { SOLITARY_PREFERENCE } from "./stages/solitary";
 import { build, verifyAndRepair, type RepairResult } from "./stages/repair";
 import { runVerify } from "./adapters/verify";
 import { visualCheck, type VisualResult } from "./stages/visual";
@@ -124,6 +125,11 @@ export async function prepareRun(input: PipelineInput, host: PipelineHost, deps:
   if (state.unsupported) {
     unsupportedNotes.push(unsupportedNote(state.unsupported, axes.genre));
     preferences = [...preferences, `The prompt asks for ${state.unsupported.asked}, which this engine cannot make (there is no ${state.unsupported.missing}). Make the kind of game chosen above, and never promise the missing part in the game's text.`];
+  }
+  // "I am alone" (stages/solitary.ts, #102): the brief keeps the cast to voices and traces, and the checklist says so.
+  if (state.solitary) {
+    preferences = [...preferences, SOLITARY_PREFERENCE];
+    axes = { ...axes, solitary: true };
   }
   // Open worlds (docs/OPENWORLD.md): a family from the axes, top view, unless open worlds are not switched on yet.
   let family = openFamilyOf(axes);

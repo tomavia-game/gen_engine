@@ -39,6 +39,7 @@ import { newTables, normActions, normConds, normGate, normObjective, normTrigger
 import { pruneDangling } from "./prune";
 import { dropSpentAdvances } from "./spent";
 import { fillEmptyChests } from "./chests";
+import { SOLITARY_CHECK } from "../stages/solitary";
 import { decideChoices } from "./deciding";
 import { elementUse } from "./elements";
 import { animalGives, buildFlesh } from "./open/flesh/build";
@@ -982,6 +983,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     checklist.push({ ...item, id });
   }
 
+  // The prompt says the player is alone (#102): a manual line the review reads.
+  if (a.axes.solitary && checklist.length < 16) checklist.push({ id: uniqueSlug("c_solitary", usedCheck), text: SOLITARY_CHECK, check: "manual", ref: "", n: 0 });
   // Engagement floor for games with fighting: enemies to face, and a boss where the genre's climax is one.
   if (combatOn) {
     const has = (check: string) => checklist.some((c) => c.check === check);
