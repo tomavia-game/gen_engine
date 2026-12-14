@@ -148,6 +148,22 @@ const cases: Case[] = [
     mutate: (s) => { quest(s, "m1_wheels").mission!.requires.push({ kind: "quest", ref: "m6_finale", n: 1 }); },
     want: [{ code: "open.mission_cycle", path: /^quests\[\d\]\.mission\.requires\[\d\]$/, message: /loop/ }],
   },
+  // Study round A: a win the finale does not bring about (sky-shepherd: unwinnable; ringside: won in 130 s without a mission).
+  {
+    name: "win: a boss the finale does not fight", fixture: V,
+    mutate: (s) => { const q = s.quests.find((x) => x.mission?.kind === "finale")!; q.stages = q.stages.filter((st) => st.objective.type !== "defeat"); },
+    want: [{ code: "open.win_not_finale", path: "win", message: /not the last stage of the finale/ }],
+  },
+  {
+    name: "win: a flag set outside the finale", fixture: S,
+    mutate: (s) => { s.win = { ...s.win, kind: "flag", ref: "valve_on" }; quest(s, "m1_wheels").rewards.push({ do: "set_flag", ref: "valve_on", n: 0, at: "", text: "" }); },
+    want: [{ code: "open.win_not_finale", path: "win", message: /set outside the finale/ }],
+  },
+  {
+    name: "win: another quest than the finale", fixture: S,
+    mutate: (s) => { s.win = { ...s.win, kind: "quest", ref: "m1_wheels" }; },
+    want: [{ code: "open.win_not_finale", path: "win" }],
+  },
   {
     name: "two finales", fixture: S,
     mutate: (s) => { quest(s, "m5_relays").mission!.kind = "finale"; },

@@ -3,7 +3,8 @@ import { districtAt, parseSpec, type GameSpec, type Issue, type PlaytestResult, 
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { buildWorld, checkOpenWorld } from "@gen/worldgen";
 import { finaleHome, finaleStuckOnWay, missionFaults, openStep, openVerdict, openWayStep, stripStatic, surePath } from "./open-ladder";
-import { choiceFix, settleCounts } from "./repair";
+import { choiceFix, settleCounts, winFix } from "./repair";
+import { staticCheck } from "@gen/verify";
 
 const city = (): GameSpec => parseSpec(OPEN_FIXTURES.open_saltmarrow!);
 const row = (quest: string, outcome: PlaytestResult["outcome"] = "won"): PlaytestResult => ({
@@ -238,6 +239,19 @@ describe("static code fixes", () => {
     const r = choiceFix([`quests[${qi}].stages[${k}].objective.ref`]).apply(s);
     expect(r.spec.quests[qi]!.stages[k]!.objective).toMatchObject({ type: "talk", ref: "rook_tamsin" });
     expect(r.changes).toHaveLength(1);
+  });
+});
+
+describe("the win follows the finale", () => {
+  it("a boss or flag win of an open world becomes finishing the finale; a sound game is left alone", () => {
+    const s = city();
+    s.win = { ...s.win, kind: "flag", ref: "some_lever_on" };
+    const r = winFix.apply(s);
+    expect(r.spec.win).toMatchObject({ kind: "quest", ref: "m6_finale" });
+    expect(r.changes).toHaveLength(1);
+    expect(staticCheck(r.spec).issues.some((i) => i.code === "open.win_not_finale")).toBe(false);
+    const sound = city();
+    expect(winFix.apply(sound).spec).toBe(sound);
   });
 });
 
