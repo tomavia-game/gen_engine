@@ -14,6 +14,7 @@
 //   --cameras overhead,chase,first   --veh <vehicle id>   --quality low|high   --out DIR   --name <tag>
 //   --perf-only          skip the shots; print the cost at low quality with a vehicle burning
 //   --old                the blast as the sim made it before the husks (the vehicle removed at the blast)
+//   --inside             the vehicle is the player's own, at the player (first person sits inside it); shot names get "_inside"
 import { createRequire } from "node:module";
 import { existsSync, readFileSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -34,9 +35,10 @@ const arg = (name, def) => {
 const out = arg("out", join(repo, "docs/feedback/streams/b-visuals/open3d"));
 const cameras = arg("cameras", "overhead,chase,first").split(",");
 const quality = arg("quality", "high");
-const port = Number(arg("port", "5191"));
+let port = Number(arg("port", "5191")); // 0: any free port
 const artRef = arg("art", "");
 const perfOnly = process.argv.includes("--perf-only");
+const inside = process.argv.includes("--inside");
 const only = arg("stages", "") ? new Set(arg("stages").split(",")) : null;
 const want = (s) => !only || only.has(s);
 
@@ -91,6 +93,7 @@ await build({
 });
 
 const server = await serve(port);
+port = server.address().port;
 const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
 const W = 960, H = 540;
 const report = { bundle: name, quality, shots: {}, perf: {} };
@@ -127,10 +130,10 @@ try {
     await mkdir(out, { recursive: true });
     for (const cam of cameras) {
       const t0 = Date.now();
-      await open(`camera=${cam}&quality=${quality}${arg("veh", "") ? `&veh=${arg("veh")}` : ""}${process.argv.includes("--old") ? "&old=1" : ""}`);
+      await open(`camera=${cam}&quality=${quality}${arg("veh", "") ? `&veh=${arg("veh")}` : ""}${process.argv.includes("--old") ? "&old=1" : ""}${inside ? "&inside=1" : ""}`);
       crop = cam === "overhead" ? { x: (W - 640) / 2, y: (H - 360) / 2, width: 640, height: 360 } : null;
       const info = await page.evaluate(() => window.__wreck.info());
-      const tag = `${name}_${cam}`;
+      const tag = `${name}_${cam}${inside ? "_inside" : ""}`;
       const files = [];
       // Each stage runs long enough for its smoke and flames to build up (about 1.5 s of play).
       for (const s of ["intact", "dented", "smoking", "burning"]) {

@@ -5,15 +5,44 @@
  * layer is bright-blended (mostly additive, a little cover so a flame keeps its body by day); the
  * smoke layer is alpha-blended, tinted by multiply, and fades at the lens like the particles'
  * smoke (particles.ts NEAR_FADE), so a first-person camera beside a fire does not look through grey.
+ * The fire layer fades at the lens too, over a shorter band (FIRE_NEAR_FADE): a first-person camera
+ * inside a burning vehicle is not filled with flame, while a flame a step away still shows whole.
  */
 import * as THREE from "three";
 import type { SharedUniforms } from "../billboard";
 import { NEAR_FADE } from "../particles";
 
+/** View depth (tiles) where a painted flame starts to show and where it is fully drawn. */
+export const FIRE_NEAR_FADE = { from: 0.25, to: 1 } as const;
+
+/** The near-camera alpha factor of a sprite of a layer at view depth `depth` (the shader's `vNear`, mirrored here so the rule is tested). */
+export function flipNearFade(kind: "fire" | "smoke", depth: number): number {
+  const f = kind === "fire" ? FIRE_NEAR_FADE : NEAR_FADE;
+  const t = Math.min(1, Math.max(0, (depth - f.from) / (f.to - f.from)));
+  return t * t * (3 - 2 * t);
+}
+
 const glf = (n: number) => (Number.isInteger(n) ? `${n}.0` : `${n}`);
 
-const VERT = /* glsl */ `
-attribute vec4 aPos;   // x, height, y, width
+/**
+ * The quad maths of one sprite corner, as GLSL expressions over the unit plane's `position` and
+ * `uv` and the instance's `aPos` (w: width, negative mirrors) and `aSize` (height, pivot from the
+ * top). The vertex shader is built from these strings and flipSprites.test.ts evaluates the same
+ * strings, so the test checks what the GPU runs: q along the camera's flattened right and world
+ * up, and the u, v (0..1 within the frame's rect) the corner samples.
+ */
+export const QUAD_GLSL = {
+  // Always the positive width: a negative one would reverse the quad's winding and the material
+  // (front faces only) would cull it. The mirror is in u alone, as the billboard cards do (billboard.ts).
+  qx: "position.x * abs(aPos.w)",
+  qy: "(position.y + 0.5 - (1.0 - aSize.y)) * aSize.x",
+  ux: "(aPos.w < 0.0 ? 1.0 - uv.x : uv.x)",
+  vy: "(1.0 - uv.y)",
+} as const;
+
+/** The vertex shader (exported for flipSprites.test.ts). */
+export const FLIP_VERT = /* glsl */ `
+attribute vec4 aPos;   // x, height, y, width (negative: mirrored, by u only)
 attribute vec2 aSize;  // height, pivot from the top (0..1)
 attribute vec4 aUv;    // u0, v0 (top), du, dv
 attribute vec4 aCol;   // rgb tint, alpha
@@ -27,12 +56,12 @@ void main() {
   // Upright: the camera's right flattened onto the ground, up is world up.
   vec3 r = vec3(uCamRight.x, 0.0, uCamRight.z);
   r = length(r) > 1e-4 ? normalize(r) : vec3(1.0, 0.0, 0.0);
-  vec2 q = vec2(position.x * aPos.w, (position.y + 0.5 - (1.0 - aSize.y)) * aSize.x);
+  vec2 q = vec2(${QUAD_GLSL.qx}, ${QUAD_GLSL.qy});
   vec3 wp = aPos.xyz + r * q.x + vec3(0.0, q.y, 0.0);
   vec4 mvPosition = viewMatrix * vec4(wp, 1.0);
   gl_Position = projectionMatrix * mvPosition;
-  vNear = uSmoke > 0.5 ? smoothstep(${glf(NEAR_FADE.from)}, ${glf(NEAR_FADE.to)}, -mvPosition.z) : 1.0;
-  vUv = vec2(aUv.x + (aPos.w < 0.0 ? 1.0 - uv.x : uv.x) * aUv.z, aUv.y + (1.0 - uv.y) * aUv.w);
+  vNear = uSmoke > 0.5 ? smoothstep(${glf(NEAR_FADE.from)}, ${glf(NEAR_FADE.to)}, -mvPosition.z) : smoothstep(${glf(FIRE_NEAR_FADE.from)}, ${glf(FIRE_NEAR_FADE.to)}, -mvPosition.z);
+  vUv = vec2(aUv.x + ${QUAD_GLSL.ux} * aUv.z, aUv.y + ${QUAD_GLSL.vy} * aUv.w);
   vCol = aCol;
   #include <fog_vertex>
 }`;
@@ -55,7 +84,7 @@ void main() {
   if (uFire > 0.5) gl_FragColor = vec4(gl_FragColor.rgb * a * 1.15, a * 0.45);
 }`;
 
-/** One sprite to draw this frame. `w` negative mirrors it. */
+/** One sprite to draw this frame. `w` negative mirrors its picture (the quad keeps its size, pivot and winding). */
 export interface FlipSprite {
   x: number;
   y: number;
@@ -90,7 +119,7 @@ export class FlipLayer {
     this.grow(32);
     const fire = kind === "fire";
     this.mat = new THREE.ShaderMaterial({
-      vertexShader: VERT,
+      vertexShader: FLIP_VERT,
       fragmentShader: FRAG,
       uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uMap: { value: null }, uFire: { value: fire ? 1 : 0 }, uSmoke: { value: fire ? 0 : 1 } }]),
       transparent: true,

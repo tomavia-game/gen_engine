@@ -77,6 +77,7 @@ export function buildOpenScene(ctx: SceneCtx, world: Pick<BuiltWorld, "blocks">,
   // Open sky between islands is water for the sim only: no splash over it.
   const sky = skyMask(area);
   if (flesh && sky) flesh.fx.noWater = (x, y) => skyAt(sky, area, x, y);
+  if (sky) vehicles.sky = (x, y) => skyAt(sky, area, x, y);
   const marks = new MarkLayer(area, layer);
   const fl = new FleshLayer(ctx, layer, flesh?.overlay ?? layer);
   const applied = new Map<number, number>();

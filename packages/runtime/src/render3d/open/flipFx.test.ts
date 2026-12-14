@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { VEHICLE } from "@gen/spec";
-import { FIRE_ART, SMOKE_DARK, SMOKE_LIGHT, flameCount, flamePlan, flameWobble, loopFrame, seqFrame, smokeArtTint, smokeTint } from "./wreckPlan";
+import { FIRE_ART, INSIDE_FX, SMOKE_DARK, SMOKE_LIGHT, farFlames, insideFlames, flameCount, flamePlan, flameWobble, loopFrame, seqFrame, smokeArtTint, smokeTint } from "./wreckPlan";
 
 /** Painted fire and smoke (`fx:fire`, `fx:smoke`): the pure parts both open-world renderers draw from. */
 describe("painted fire and smoke", () => {
@@ -53,6 +53,45 @@ describe("painted fire and smoke", () => {
     expect(flamePlan("burning", 0, 0, 1.9, "high", 3)).toEqual(flamePlan("burning", 0, 0, 1.9, "high", 3));
     const phases = flamePlan("burning", 0, 0, 2.8, "high", 3).map((f) => f.phase);
     expect(new Set(phases.map((p) => loopFrame(6, 0, p))).size).toBeGreaterThan(1);
+  });
+
+  it("gives a vehicle beyond the nearest few fewer painted flames, each at its full size (never see-through)", () => {
+    for (const stage of ["burning", "smoking", "wreck"] as const)
+      for (const len of [1.2, 1.9, 2.8, 4])
+        for (const q of ["low", "high"] as const)
+          for (const id of [1, 7, 31, 987654]) {
+            const full = flamePlan(stage, 1, 0.5, len, q, id), far = farFlames(full);
+            if (!full.length) {
+              expect(far).toEqual([]);
+              continue;
+            }
+            expect(far.length).toBeGreaterThanOrEqual(1);
+            expect(far.length).toBe(Math.ceil(full.length / 2));
+            // The same slots (place, size, phase), not scaled or faded copies; the tallest kept.
+            for (const f of far) expect(full).toContainEqual(f);
+            expect(Math.max(...far.map((f) => f.h))).toBe(Math.max(...full.map((f) => f.h)));
+            // In their order along the body.
+            for (let i = 1; i < far.length; i++) expect(far[i]!.along).toBeGreaterThan(far[i - 1]!.along);
+          }
+  });
+
+  it("inside the own burning vehicle (first person) keeps only the flames ahead of the seat, never none", () => {
+    for (const stage of ["burning", "smoking", "wreck"] as const)
+      for (const len of [1.2, 1.9, 2.8])
+        for (const id of [1, 7, 987654]) {
+          const full = flamePlan(stage, 1, 0.5, len, "high", id), inside = insideFlames(full);
+          if (!full.length) continue;
+          expect(inside.length).toBeGreaterThanOrEqual(1);
+          expect(inside.length).toBeLessThanOrEqual(full.length);
+          for (const f of inside) expect(full.some((g) => Math.abs(g.h * INSIDE_FX.height - f.h) < 1e-9 && g.phase === f.phase && g.side === f.side && f.along >= g.along)).toBe(true);
+          for (const f of inside) expect(f.along).toBeGreaterThanOrEqual(INSIDE_FX.bonnet);
+          if (full.length >= 3) {
+            expect(inside.length).toBeLessThan(full.length);
+            for (const f of inside) expect(f.along).toBeGreaterThan(0);
+          }
+        }
+    expect(INSIDE_FX.flames).toBeGreaterThan(0);
+    expect(INSIDE_FX.glow).toBeGreaterThan(0);
   });
 
   it("wobbles a flame's size only slightly", () => {

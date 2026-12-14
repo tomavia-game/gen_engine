@@ -284,6 +284,33 @@ export function flamePlan(stage: VehStage, depth: number, age: number, len: numb
   return out;
 }
 
+/**
+ * The painted flames of a vehicle outside the nearest FULL_FX_VEHICLES: fewer (the tallest half,
+ * at least one, in their places along the body), each at full strength and size. The far share
+ * thins the procedural emission; painted art is never drawn see-through to save cost.
+ */
+export function farFlames(slots: readonly FlameSlot[]): FlameSlot[] {
+  if (slots.length <= 1) return [...slots];
+  const keep = new Set([...slots.keys()].sort((a, b) => slots[b]!.h - slots[a]!.h || a - b).slice(0, Math.ceil(slots.length / 2)));
+  return slots.filter((_, i) => keep.has(i));
+}
+
+/**
+ * First person inside the player's own burning vehicle (the body is hidden, the camera sits in it):
+ * the flames ahead of the seat only (at least the front-most), so the bonnet burns in view through
+ * the windscreen and nothing stands at the lens. With the fire layer's near fade, the hint ("on fire,
+ * get out before it blows"), the blast circle and the fuse sound, the player still knows to bail out.
+ */
+export function insideFlames(slots: readonly FlameSlot[]): FlameSlot[] {
+  let ahead = slots.filter((f) => f.along > 0.05);
+  if (!ahead.length && slots.length) ahead = [slots.reduce((a, b) => (b.along > a.along ? b : a))];
+  // Out on the bonnet, past the near fade, where they rise into view over the dashboard.
+  return ahead.map((f) => ({ ...f, along: Math.max(f.along, INSIDE_FX.bonnet), h: f.h * INSIDE_FX.height }));
+}
+
+/** First person inside the own burning vehicle: shares of the procedural flames and of the body's glow halo that stay, the least share of the length ahead of the middle a painted flame stands, and its height share (a flame a step from the eye looms). */
+export const INSIDE_FX = { flames: 0.35, glow: 0.4, bonnet: 0.42, height: 0.65 } as const;
+
 /** The loop frame (0..n-1) of a flame with `phase` at `t` seconds. */
 export function loopFrame(n: number, t: number, phase: number, fps: number = FIRE_ART.fps): number {
   if (n <= 0) return 0;

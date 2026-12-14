@@ -43,6 +43,16 @@ export function skyMask(area: Area): Uint8Array | null {
   return out;
 }
 
+/**
+ * A test "is this point open sky" for an area, or null when it has none (the usual case: callers skip
+ * the check). Used where something would sit on the water: the fishing line and bobber, the fishing
+ * splash, a vehicle's ground shadow.
+ */
+export function skyTest(area: Area): ((x: number, y: number) => boolean) | null {
+  const mask = skyMask(area);
+  return mask ? (x, y) => skyAt(mask, area, x, y) : null;
+}
+
 /** Whether the tile under a point is open sky (false outside the area: the edge is drawn by each renderer). */
 export function skyAt(mask: Uint8Array | null, area: Pick<Area, "w" | "h">, x: number, y: number): boolean {
   if (!mask) return false;

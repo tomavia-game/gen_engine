@@ -7,9 +7,13 @@
  */
 import { describe, expect, it } from "vitest";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
-import { Tile, type Area, type BuiltWorld, type GameSpec } from "@gen/spec";
+import { Tile, type Area, type BuiltWorld, type GameSpec, type SimEvent } from "@gen/spec";
 import { buildWorld } from "@gen/worldgen";
-import { skyMask } from "../../assets/skyFloor";
+import { skyMask, skyTest } from "../../assets/skyFloor";
+import { mockOpenState, mockOpenWorld } from "../../render2d/open/mock";
+import { addFleshMock } from "../../render2d/open/flesh2d/mock";
+import { emptyPlan, planFlesh } from "../../render2d/open/flesh2d/plan";
+import { fleshEvent, type FleshFx } from "../../render2d/open/flesh2d/events";
 import { classifyArea, Cell } from "../../render2d/open/classify";
 import { chunkPixels, paletteFor } from "../../ui/open/geo";
 import { buildChunk, CUBE_KINDS, type ChunkEnv } from "./chunk";
@@ -194,6 +198,56 @@ describe("open sky between islands", () => {
       }
     expect(waterPx).toBe(0);
     expect(skyPx).toBeGreaterThan(0);
+  });
+});
+
+describe("nothing that sits on water is drawn over open sky", () => {
+  const a: Area = world(SKY).areas.open!;
+  const mask = skyMask(a)!;
+  const i = mask.findIndex((v) => v === 1);
+  const at = { x: (i % a.w) + 0.5, y: Math.floor(i / a.w) + 0.5 };
+  const sky = skyTest(a)!;
+  const vale = OPEN_FIXTURES.open_sundered_vale!;
+  const vw = mockOpenWorld(vale);
+  vw.areas.open!.anchors.start = { x: 60, y: 50 };
+  const fishingAt = (x: number, y: number) => {
+    const s = addFleshMock(vale, vw, mockOpenState(vale, vw, 10));
+    const f = s.open!.needs!.fishing!;
+    return { ...s, open: { ...s.open!, needs: { ...s.open!.needs!, fishing: { ...f, x, y } } } };
+  };
+  const rec = (): FleshFx & { calls: string[] } => {
+    const calls: string[] = [];
+    const r = (n: string) => () => void calls.push(n);
+    return { calls, lights: [], dust: r("dust"), sparks: r("sparks"), ring: r("ring"), glow: r("glow"), stars: r("stars"), debris: r("debris"), droplets: r("droplets"), handle: () => {} };
+  };
+
+  it("skyTest is the mask, and null for a world without open sky", () => {
+    expect(sky(at.x, at.y)).toBe(true);
+    expect(skyTest(world(SEA).areas.open!)).toBeNull();
+    let land = -1;
+    for (let k = 0; k < a.w * a.h && land < 0; k++) if (!mask[k]) land = k;
+    expect(sky((land % a.w) + 0.5, Math.floor(land / a.w) + 0.5)).toBe(false);
+  });
+
+  it("2D: no fishing line or bobber over a sky tile, the line as before elsewhere", () => {
+    const s = fishingAt(at.x, at.y);
+    expect(planFlesh(s, emptyPlan(), sky).line.on).toBe(false);
+    expect(planFlesh(s, emptyPlan()).line.on).toBe(true);
+    const f = addFleshMock(vale, vw, mockOpenState(vale, vw, 10)).open!.needs!.fishing!;
+    expect(planFlesh(fishingAt(f.x, f.y), emptyPlan(), () => false).line.on).toBe(true);
+  });
+
+  it("2D: no fishing splash over a sky tile (a catch still sparkles at the player)", () => {
+    const s = fishingAt(at.x, at.y);
+    for (const state of ["cast", "bite", "miss", "catch"] as const) {
+      const fx = rec();
+      fleshEvent(fx, { t: "fish", state, item: "trout" } as SimEvent, { state: s, spec: vale, water: 0x2f7f9a, bobber: null, sky });
+      expect(fx.calls.filter((c) => c === "droplets" || c === "ring"), state).toEqual([]);
+      if (state === "catch") expect(fx.calls).toContain("stars");
+      const wet = rec();
+      fleshEvent(wet, { t: "fish", state, item: "trout" } as SimEvent, { state: s, spec: vale, water: 0x2f7f9a, bobber: null });
+      expect(wet.calls.some((c) => c === "droplets" || c === "ring"), state).toBe(true);
+    }
   });
 });
 
