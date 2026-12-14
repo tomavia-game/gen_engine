@@ -600,6 +600,7 @@ export class Renderer3D implements Renderer {
     this.fx.update(dt);
     this.numbers.update(dt);
     this.particles.update(animDt);
+    this.weather.tint = open ? open.fogObj.color.getHex() : null;
     this.weather.update(dt, this.cam.fx, this.cam.fy);
     this.cur.terrain?.update(this.time);
     this.cur.sky?.update(c.position);
@@ -721,7 +722,12 @@ export class Renderer3D implements Renderer {
     return { particles: (this.particles?.count ?? 0) + (this.weatherPs?.count ?? 0), area: this.cur?.area.id ?? "", textures: this.tex?.count ?? 0 };
   }
 
-  /** Is a cell open ground (for tests). */
+  /** The largest share of the view one weather particle covers now, with its alpha (the fog check, #143). */
+  weatherCover(): { share: number; alpha: number } {
+    return this.weatherPs?.cover(this.cam.cam) ?? { share: 0, alpha: 0 };
+  }
+
+    /** Is a cell open ground (for tests). */
   openAt(x: number, y: number): boolean {
     const a = this.cur?.area;
     return !!a && a.tiles[Math.floor(y) * a.w + Math.floor(x)] === Tile.Empty;

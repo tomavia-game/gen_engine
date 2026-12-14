@@ -242,8 +242,89 @@ export class Particles {
     this.ps = [];
   }
 
+  /**
+   * The largest share of the view one live particle covers, with its alpha: the fog check (#143) holds
+   * weather to small, faint pieces away from the lens. A camera-facing particle is a disc of its current
+   * size (one in front of the near plane covers the whole view); a flat one is its square on the ground,
+   * clipped to the view. One fainter than `minAlpha` is not seen and not counted.
+   */
+  cover(cam: THREE.PerspectiveCamera, minAlpha = 0.02): { share: number; alpha: number } {
+    const v = new THREE.Vector3();
+    const f = 1 / Math.tan((cam.fov * Math.PI) / 360);
+    let best = { share: 0, alpha: 0 };
+    for (const p of this.ps) {
+      const t = p.life / p.max;
+      const a = p.alpha + (p.alpha1 - p.alpha) * t;
+      if (a < minAlpha) continue;
+      const size = p.size + (p.size1 - p.size) * t;
+      const h = p.z + (p.g ?? 0);
+      let share: number;
+      if (p.flat) {
+        const hs = size / 2;
+        const quad = [[-hs, -hs], [hs, -hs], [hs, hs], [-hs, hs]].map(([dx, dy]) => new THREE.Vector3(p.x + dx!, h, p.y + dy!).applyMatrix4(cam.matrixWorldInverse));
+        share = viewShare(quad, cam);
+      } else {
+        v.set(p.x, h, p.y).applyMatrix4(cam.matrixWorldInverse);
+        const d = -v.z;
+        if (d < cam.near) share = d > -size / 2 ? 1 : 0;
+        else {
+          // Radius in normalised device units (the view is 2 tall), over a 2 * aspect by 2 view.
+          const r = ((size / 2) * f) / d;
+          share = Math.min(1, (Math.PI * r * r) / (4 * cam.aspect));
+        }
+      }
+      if (share > best.share) best = { share, alpha: a };
+    }
+    return best;
+  }
+
   dispose(): void {
     this.add.dispose();
     this.normal.dispose();
   }
+}
+
+/**
+ * The share of the view a convex polygon given in view space covers: clipped to the near plane,
+ * projected, clipped to the screen (normalised device coordinates, 2 by 2), its area over 4.
+ */
+export function viewShare(poly: THREE.Vector3[], cam: THREE.PerspectiveCamera): number {
+  const near = cam.near;
+  // Near plane: keep z <= -near.
+  const pts: THREE.Vector3[] = [];
+  for (let i = 0; i < poly.length; i++) {
+    const a = poly[i]!, b = poly[(i + 1) % poly.length]!;
+    const ain = -a.z >= near, bin = -b.z >= near;
+    if (ain) pts.push(a);
+    if (ain !== bin) {
+      const k = (-near - a.z) / (b.z - a.z);
+      pts.push(new THREE.Vector3().lerpVectors(a, b, k));
+    }
+  }
+  if (pts.length < 3) return 0;
+  let ndc = pts.map((p) => {
+    const q = p.clone().applyMatrix4(cam.projectionMatrix);
+    return [q.x, q.y] as [number, number];
+  });
+  // Screen: clip to -1..1 on both axes.
+  for (const [axis, sign] of [[0, 1], [0, -1], [1, 1], [1, -1]] as const) {
+    const out: [number, number][] = [];
+    for (let i = 0; i < ndc.length; i++) {
+      const a = ndc[i]!, b = ndc[(i + 1) % ndc.length]!;
+      const ain = a[axis] * sign <= 1, bin = b[axis] * sign <= 1;
+      if (ain) out.push(a);
+      if (ain !== bin) {
+        const k = (sign - a[axis]) / (b[axis] - a[axis]);
+        out.push([a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]);
+      }
+    }
+    ndc = out;
+    if (ndc.length < 3) return 0;
+  }
+  let area = 0;
+  for (let i = 0; i < ndc.length; i++) {
+    const a = ndc[i]!, b = ndc[(i + 1) % ndc.length]!;
+    area += a[0] * b[1] - b[0] * a[1];
+  }
+  return Math.min(1, Math.abs(area) / 2 / 4);
 }

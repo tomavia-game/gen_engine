@@ -54,6 +54,7 @@ import { SkyClouds } from "./skyClouds";
 import { CLOUD_DROP, SkyVoid } from "./skyVoid";
 import { skyAt } from "../../assets/skyFloor";
 import { ChunkStreamer } from "./streamer";
+import { FOG_SPAN, FOG_SPAN_OVERHEAD, easeFog, fogTarget, hazeColor, hazeRange } from "./fogHaze";
 import { Vehicles3 } from "./vehicles";
 import { Decals3, skidCanvas } from "./decals";
 import { SKID, TREE_FALL_S, TREE_LAND_AT, ownMarkColor, treeFall } from "./feedback";
@@ -162,6 +163,8 @@ export class OpenWorld3D {
   private time = 0;
   private lastHour = -1;
   private fog: THREE.Fog;
+  /** #143: how thick the weather's fog is now, 0..1, rolling toward the sim's weather (fogHaze.ts); -1 before the first frame. */
+  private fogAmt = -1;
   private cardArt = new Set<string>();
   private cardBatches: THREE.InstancedMesh[] = [];
   private stationSig = "";
@@ -709,8 +712,11 @@ export class OpenWorld3D {
     // The player carries no lantern in a lit city; the wilds at night get a small one so the player always reads.
     const wild = !this.o.area.open!.roads.edges.some((e) => e.kind === "street" || e.kind === "avenue");
     L.preset = { ...L.preset, lantern: wild && l.night > 0.5 ? 5 : 0, lanternI: 0.6 * l.night, props: 0.9 + l.lamps * 0.6, night: l.night > 0.5 };
-    L.fogColor.set(l.fog);
-    this.fog.color.set(l.fog);
+    // #143: fog weather is haze: a grey for the hour, closing in while the player's surroundings stay clear.
+    const fogC = hazeColor(l.fog, l.night, this.fogAmt);
+    L.fogColor.set(fogC);
+    this.fog.color.set(fogC);
+    const focus = this.cam.mode === "overhead" ? this.cam.dist : this.cam.boomLength;
     if (this.cam.mode === "overhead") {
       this.fog.near = this.cam.dist + this.radius * (0.18 + 0.12 * (1 - l.night));
       this.fog.far = this.cam.dist + this.radius * (0.86 - 0.08 * l.night);
@@ -720,14 +726,19 @@ export class OpenWorld3D {
       this.fog.near = this.cam.boomLength + this.radius * (0.3 + 0.1 * (1 - l.night));
       this.fog.far = this.cam.boomLength + this.radius * (0.9 - 0.12 * l.night);
     }
+    const haze = hazeRange(this.fog.near, this.fog.far, focus, this.fogAmt, this.cam.mode === "overhead" ? FOG_SPAN_OVERHEAD : FOG_SPAN);
+    this.fog.near = haze.near;
+    this.fog.far = haze.far;
     this.applyFar();
     this.wu.uNight.value = l.night;
     this.wu.uLit.value = l.lit;
-    this.water.uSky.value.set(mix(l.skyHorizon, l.fog, 0.4));
+    this.water.uSky.value.set(mix(l.skyHorizon, fogC, 0.4));
     this.water.uLight.value = Math.min(1.2, l.hemiI * 0.45 + l.keyI * 0.25);
     this.water.uSun.value.set(...(l.night > 0.5 ? l.moon : l.sun));
-    this.sky.set(l);
-    this.clouds?.set(l);
+    // In fog the sky goes to the haze too (the horizon wholly, the zenith mostly), and so do the clouds.
+    const sl = this.fogAmt > 0 ? { ...l, fog: fogC, skyHorizon: mix(l.skyHorizon, fogC, this.fogAmt), skyTop: mix(l.skyTop, fogC, 0.7 * this.fogAmt), stars: l.stars * (1 - this.fogAmt) } : l;
+    this.sky.set(sl);
+    this.clouds?.set(sl);
     this.vehicles.lampsOn = l.lamps;
     this.vehicles.night = l.night;
   }
@@ -841,6 +852,9 @@ export class OpenWorld3D {
     this.clouds?.update(this.time);
     for (const ev of events) this.handle(ev);
     this.applyEdits(state);
+    // The first frame starts at the weather's strength (a game that opens in fog); changes roll in.
+    const fogTo = fogTarget(state.weather, state.lighting);
+    this.fogAmt = this.fogAmt < 0 ? fogTo : easeFog(this.fogAmt, fogTo, dt);
     this.applyDay(state, this.cam.fx, this.cam.fy);
     if (this.layers.refresh(dt)) this.stats.layerArt = this.layers.artCount;
     // Stations draw as cubes until their art loads, then as props: rebuild once when that flips.
