@@ -1,8 +1,6 @@
-# 2026-12-14, feedback round, stream L: evidence run for the stream's prompt changes (the three prompt commits merged on the candidate:
-# deciding choices #36, address the player, testimony for non-givers) on round A's three regional prompts.
+# 2026-12-14, feedback round, stream L: positive evidence for the choice-label sentences: a request that
+# cannot be met without a model-written deciding choice (the lead's ruling). One prompt, default models.
 @branch claude/dazzling-turing-xmvez6-regional
 @concurrency 1
-@out feedback-l-m2
-A detective mystery with no fighting at all. I am an inspector snowed in at a seaside hotel where the owner's pearl necklace has vanished. Walk the hotel from above, question six guests, search their rooms for clues, catch people in lies by showing them what I found, and at the end accuse one of them in the dining room. The ending depends on whether I accuse the right guest.
-A top-down dungeon adventure. I am a young librarian with a lantern who goes down into the flooded archive under my town: push bookcases onto floor plates, find brass keys, buy lantern oil and a better quill-sword from the shop in town, rescue three lost scribes, and defeat the Ink Warden in the deepest vault.
-A survivor arena game. I am a scarecrow who has come alive to defend a pumpkin field through one long night. Crows, beetles and field rats come in bigger and bigger waves, my attacks fire by themselves, I pick one of three upgrades each time I level up, and the Harvest Moon Stag comes in the last wave.
+@out feedback-l-m2-choice
+A short top-down story game. I am a ferry pilot who finds the harbour master's stolen ledger. Walk the harbour town, talk to three people who each want the ledger, and at the end tell the harbour master in a conversation what I do with it: hand it back to her, sell it to the smuggler, or burn it. Handing it back is the good ending; the other two choices end the game badly.
