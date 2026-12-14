@@ -316,6 +316,8 @@ describe("games under the floor", () => {
     expect(file().versions["1"]).toEqual(v1Before);
     expect(Object.keys(held().versions)).toEqual(["1"]);
     expect(held().versions["1"]).toMatchObject({ began: 1, people: 1 });
+    // The game released one version and still holds another: it is in both lists.
+    expect(r.pending).toEqual(["gamealpha1"]);
     // One more on version 1: two are still not a group.
     data = [...data, ...rowsOf(synthSessions(v1, 1, 64), T0 + 4 * DAY)];
     const r2 = await runExport({ ...opts, source: sourceOf(data), now: T0 + 5 * DAY });
@@ -486,7 +488,7 @@ describe("games under the floor", () => {
     pending.map.set("gamealpha1", stale);
     const third = [...more, ...rowsOf(synthSessions(SAMPLE_GAME, 3, 37), T0 + 4 * DAY)];
     const r3 = await runExport({ source: sourceOf(third), dir: DIR, now: T0 + 5 * DAY, fs, pending });
-    expect(r3.problems.join(" ")).toMatch(/belong to an earlier version of its file/);
+    expect(r3.problems.join(" ")).toMatch(/belong to an earlier release of its file; all of them are dropped, also of versions that were not released/);
     expect(parseGameSummary(JSON.parse(fs.files.get("/t/games/gamealpha1.json")!))!.fared.sessions).toBe(7);
   });
 
