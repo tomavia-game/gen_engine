@@ -906,6 +906,15 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Rule:** (stream I to state; from its note: every building landmark gets art three tiles or taller, and a small prop is never drawn at building height)
 
 
+### #195: An ice shelf is covered in lush green grass tufts: scenery does not follow the cold biome
+- **Seen in:** ice-shelf (Last Light Ice), round B real-player pass; severity as filed; area assets (the grass filling the first-person view is #194, stream B)
+- **Symptom:** the Frost Moss gathering block ("pale green moss tufts with frost") was drawn as `prop_tall_pale_grass`, the commonest thing on the shore; the Driftwood Pile was a grove of bare dead trees.
+- **Root cause:** missing art, not a matching rule. A plant block picks among props with roles `block` and `plant`, and the library's only ones were tall grass, a berry bush and crops, none of a cold place; a tree block in snow had the bare dead tree and the frosted tree. The snow scatter slots were right.
+- **Fix:** six gathering blocks of cold places drawn and added (`prop_frost_moss`, `prop_lichen_tuft`, `prop_arctic_willow`, `prop_snowy_berry_shrub`, `prop_driftwood_pile`, `prop_wreck_timbers`; job `fb_blocks_cold` in `packages/assets/src/taxonomy/fb_study.ts`). No picker change.
+- **Check:** `packages/pipeline/src/assets/study-a-coverage.test.ts`, describe "#195, #194": on the stored Last Light Ice spec the moss is `prop_frost_moss`, the pile `prop_driftwood_pile` and the snow berry the snowy shrub; on the library without the new sheet they are the grass and the dead tree (the failing case); two warm-country study games take none of the cold blocks.
+- **Not covered:** Wreck Scrap is an ore block and still a coal-ore cube (no scrap texture); the snow set's holly bush and the mountain set's flowers still decorate sea ice.
+- **Round C:**
+
 ## web
 
 ## server
