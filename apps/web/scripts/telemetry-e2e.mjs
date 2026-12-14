@@ -326,7 +326,8 @@ try {
   // the whole sentence is on screen, inside the window, and nothing of it is clipped.
   async function noticeFits(label, { width, height, creator }) {
     const context = await browser.newContext({ viewport: { width, height } });
-    if (creator) await context.addInitScript(([id, token]) => { try { localStorage.setItem("gen.games.v1", JSON.stringify({ [id]: token })); } catch {} }, [gameId, creatorToken]);
+    if (creator) await context.addInitScript(([id, token]) => { try { localStorage.setItem("gen.games.v1", JSON.stringify({ [id]: token })); localStorage.setItem("gen.galleryNoted.v1", JSON.stringify([id])); } catch {} }, [gameId, creatorToken]);
+    // (The creator's one-time "in the gallery" note is marked as seen: while it shows, it has the card's place and the card waits for the next arrival.)
     // The curtain's line shows only while the game loads: note whether it fitted at the moment it appeared.
     await context.addInitScript(() => {
       const look = () => {
@@ -343,6 +344,19 @@ try {
       page.evaluate(() => {
         const fits = (el) => el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1;
         const inside = (el) => { const b = el.getBoundingClientRect(); return b.left >= 0 && b.top >= 0 && b.right <= window.innerWidth + 0.5 && b.bottom <= window.innerHeight + 0.5 && b.width > 0 && b.height > 0; };
+        // The game's title screen under the card: its buttons, name, tagline and goal box. The card may
+        // touch none of them, and every button must be the top thing at its own centre (pressable).
+        const title = (card) => {
+          const seen = (el) => { const b = el.getBoundingClientRect(); return b.width > 0 && b.height > 0 && getComputedStyle(el).visibility !== "hidden"; };
+          const name = (el) => `${el.tagName.toLowerCase()}${el.className && typeof el.className === "string" ? "." + el.className.split(" ")[0] : ""} "${(el.textContent ?? "").trim().slice(0, 24)}"`;
+          const host = document.querySelector("[data-gen-player]");
+          const buttons = host ? [...host.querySelectorAll("button")].filter(seen) : [];
+          const texts = host ? [...host.querySelectorAll(".gx-title-goal, .gx-title-name, .gx-title-tag")].filter(seen) : [];
+          const c = card?.getBoundingClientRect();
+          const meets = (el) => { const b = el.getBoundingClientRect(); return !!c && b.left < c.right && b.right > c.left && b.top < c.bottom && b.bottom > c.top; };
+          const onTop = (el) => { const b = el.getBoundingClientRect(); const top = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return !!top && el.contains(top); };
+          return { titleButtons: buttons.length, under: [...buttons, ...texts].filter(meets).map(name), covered: buttons.filter((b) => !onTop(b)).map(name) };
+        };
         const card = document.querySelector('[data-testid="telemetry-card"]');
         const p = card?.querySelector("p");
         const tag = document.querySelector('[data-testid="telemetry-tag"]');
@@ -358,13 +372,17 @@ try {
           tag: !tagIn || (fits(tag) && onTop(tag)),
           creatorBar: !!document.querySelector('[data-testid="in-gallery"]'),
           curtain: window.__curtainNote,
+          ...title(card),
         };
       });
     const shown = () => page.locator('[data-testid="telemetry-card"]').isVisible();
     // Before the first press (the game's title screen is waiting) the card is there by itself.
+    await page.waitForSelector("[data-gen-player] button", { state: "visible", timeout: 180_000 }).catch(() => null);
     const first = (await page.waitForSelector('[data-testid="telemetry-card"]', { state: "visible", timeout: 180_000 }).catch(() => null)) ? await measure() : null;
-    if (first && process.argv.includes("--shots")) await page.screenshot({ path: join(out, `notice-${label.replace(/[^a-z0-9]+/gi, "-")}-${width}.png`) });
+    if (first && process.argv.includes("--shots")) await page.screenshot({ path: join(out, `notice-${label.replace(/[^a-z0-9]+/gi, "-")}-${width}x${height}.png`) });
     check(!!first && /anonymous play data/i.test(first.text) && /pause menu/i.test(first.text) && first.card && first.tag, `the notice is readable to its end before play, ${label} (${width} px wide)`);
+    check(!!first && first.titleButtons >= 1 && first.under.length === 0 && first.covered.length === 0,
+      `the notice lies on none of the title screen's buttons or text and every button can be pressed, ${label} (${width} by ${height}; ${first?.titleButtons ?? 0} button(s)${first?.under.length ? `; under the card: ${first.under.join(", ")}` : ""}${first?.covered.length ? `; covered: ${first.covered.join(", ")}` : ""})`);
     check(first?.curtain !== false, `the curtain's line was not clipped where it showed, ${label} (${width} px wide${first?.curtain === undefined ? "; the game loaded before the line could show" : ""})`);
     if (creator) check(!!first?.creatorBar, `that was the creator's bar, ${label} (${width} px wide)`);
     // The first game key takes it away: it never sits over play.
@@ -385,7 +403,8 @@ try {
     }
     await context.close();
   }
-  for (const [w, h] of [[1280, 720], [390, 780]]) {
+  // A laptop, a short window (1366 by 768 less the browser's own bars) and a phone.
+  for (const [w, h] of [[1280, 800], [1366, 650], [390, 780]]) {
     await noticeFits("for a visitor", { width: w, height: h, creator: false });
     if (creatorToken) await noticeFits("with the creator's bar", { width: w, height: h, creator: true });
   }

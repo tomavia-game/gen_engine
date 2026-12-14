@@ -480,25 +480,26 @@
     display: none;
   }
 }
-/* The whole notice, wrapped, over the stage: above the game's bottom prompt and touch controls, inside any screen width. */
+/* The whole notice, wrapped, in the band at the top of the stage under the bar: the title screen's goal box and
+   buttons are in the middle and below, and the card is gone with the first press, before play. */
 .dataCard {
   position: absolute;
   left: 50%;
-  bottom: 132px;
+  top: 64px;
   transform: translateX(-50%);
   z-index: 12;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 10px;
-  width: min(440px, calc(100vw - 24px));
+  width: min(720px, calc(100vw - 24px));
   box-sizing: border-box;
-  padding: 10px 12px;
+  padding: 6px 10px;
   border-radius: var(--radius);
   background: rgba(8, 13, 25, 0.92);
   border: 1px solid rgba(216, 177, 105, 0.3);
   color: var(--text);
-  font-size: 0.82rem;
-  line-height: 1.4;
+  font-size: 0.78rem;
+  line-height: 1.35;
   box-shadow: var(--shadow-lift);
 }
 .dataCard p {
@@ -518,9 +519,13 @@
   font-weight: 600;
   cursor: pointer;
 }
-@media (max-height: 420px) {
+/* Where the bar is tucked away (full screen, short windows) the card sits at the very top of the stage. */
+.root[data-fs] .dataCard {
+  top: 8px;
+}
+@media (max-height: 540px) {
   .dataCard {
-    bottom: 64px;
+    top: 8px;
   }
 }
 
