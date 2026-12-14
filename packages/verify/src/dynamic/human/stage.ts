@@ -140,6 +140,9 @@ export function applyBoss(balance: Record<string, number>, spec: GameSpec, ref: 
 /** The default purse of simulated boss fighting for a game with `bosses` fights to measure (HUMAN_FIGHT_CAP). */
 export const humanPurse = (bosses: number): number => Math.min(HUMAN_FIGHT_CAP, Math.max(HUMAN_FIGHT_SECONDS, bosses * HUMAN_BOSS_SECONDS));
 
+/** The easing step after a whole playthrough lost to a boss: the damage cap of a too-hard steering round. */
+const EASE_STEP = 0.7;
+
 /** Enemy damage multipliers are not eased below this (the balance stage's own floor for regions). */
 const REGION_FLOOR = 0.35;
 
@@ -469,6 +472,43 @@ export const humanStage: VerifyStage = {
       }
       ctx.report.balance = balance;
 
+      /** A boss the person's whole playthrough lost to: eased one step, then measured again when there is time (A3). */
+      const easeAfterLoss = (ref: string, bi: number) => {
+        const kh = `${ref}.hp`;
+        const kd = `${ref}.damage`;
+        const hp0 = balance[kh] ?? 1;
+        const dmg0 = balance[kd] ?? 1;
+        const atFloor = dmg0 <= HUMAN_STEER.damage[0] + 1e-9;
+        const hp = atFloor ? Math.max(HUMAN_STEER.hp[0], r2(hp0 * EASE_STEP)) : hp0;
+        const dmg = atFloor ? dmg0 : Math.max(HUMAN_STEER.damage[0], r2(dmg0 * EASE_STEP));
+        if (hp === hp0 && dmg === dmg0) return; // both at their floors: nothing left to ease (the stuck finding stands)
+        if (hp === 1) delete balance[kh];
+        else balance[kh] = hp;
+        if (dmg === 1) delete balance[kd];
+        else balance[kd] = dmg;
+        const at = fightList.find((f) => f.ref === ref);
+        const limit = triesToMeasure(profile, pass);
+        let again: HumanBossResult | undefined;
+        if (at && performance.now() < hardEnd && fightSeconds > 0) {
+          const purse = { seconds: Math.min(HUMAN_BOSS_SECONDS, fightSeconds) };
+          const fights = Array.from({ length: seeds }, (_, i) => humanFight(spec, world, ref, at.at, balance, profile, main.seed * 31 + i, d.hints, {
+            tries: limit, minutesPlayed: (at.seconds / 60) * profile.timeFactor * 0.6, cap: pass.seconds[1] * 2, hopeless: 40, deadline: hardEnd, purse,
+          }));
+          fightSeconds -= Math.max(0, Math.min(HUMAN_BOSS_SECONDS, fightSeconds) - purse.seconds);
+          again = judgeBoss(ref, fights, pass, limit);
+        }
+        const name = spec.bosses[bi]!.name;
+        const k = bosses.findIndex((b) => b.ref === ref);
+        if (again && (again.verdict === "ok" || again.verdict === "trivial")) {
+          if (k >= 0) bosses[k] = { ...again, eased: true, ...(bosses[k]!.from ? { from: bosses[k]!.from } : {}) };
+          issues.push(issue("human.balanced", `bosses[${bi}]`, `The ${profile.id} profile's whole playthrough lost to ${ref}; it was made easier one step (health x${hp}, damage x${dmg}) and measured again: won by ${Math.round(again.wonShare * 100)}%, usual try ${again.tries}.`));
+        } else {
+          if (k >= 0) bosses[k] = { ...bosses[k]!, verdict: "unproven" };
+          easedUntested.push(ref);
+          issues.push(issue("human.unproven", `bosses[${bi}]`, `${name} was too hard in our last test, so we made it easier again; we ran out of time to test that version. (The ${profile.id} profile's whole playthrough lost to it; it now ships at health x${hp} and damage x${dmg}${again ? `, and a measure at those numbers was not inside the window either (won ${Math.round(again.wonShare * 100)}%)` : ""}.)`));
+        }
+      };
+
       // 2. The whole game, once, as that person.
       const regions: HumanRegionResult[] = [];
       const stages: Record<string, number> = {};
@@ -581,6 +621,10 @@ export const humanStage: VerifyStage = {
               const bi = boss ? spec.bosses.findIndex((b) => b.id === boss[0]) : -1;
               // The fights said it could be won; a playthrough that lost it anyway is worth a warning, not a rebuild.
               issues.push(issue("human.stuck", bi >= 0 ? `bosses[${bi}]` : "", `Playing the whole game, the ${profile.id} profile gave up${boss ? ` on ${boss[0]} after ${boss[1].attempts - 1} tries` : ""}${st ? ` (${st.note})` : ""}.`));
+              // A whole playthrough lost at a boss is a too-hard measure of that boss (integration review, A3): never
+              // ship the numbers it lost to. The next easier step (damage x0.7, or health x0.7 with the damage at its
+              // floor, the step a too-hard round takes), measured again when the clock and the purse allow.
+              if (boss && bi >= 0) easeAfterLoss(boss[0], bi);
             } else {
               const st = r.stuck;
               const at = st ? placePath(spec, world, st.area, st.x, st.y) : { path: "", where: "" };
