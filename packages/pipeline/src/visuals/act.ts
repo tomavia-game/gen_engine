@@ -21,7 +21,7 @@
 import type { AssetManifest, GameBundle, GameSpec, ResolvedAssets, VisualCoverage, VisualStateImage } from "@gen/spec";
 import type { AssetJob } from "../assets/resolve";
 import { applyToSpec } from "../assets/resolve";
-import { entitySlots } from "../assets/slots";
+import { entitySlots, personScale } from "../assets/slots";
 import type { Run } from "../stages/context";
 import { baseCoverage, generatable, type BaseInput, type BaseResult } from "./base";
 import { planVisuals, reconcileVisualIssues } from "./plan";
@@ -136,6 +136,12 @@ export async function actOnPlan(run: Run, job: AssetJob, bundle: GameBundle, rea
         bundle.assets.slots[key] = g.slot;
         bundle.assets.assets[g.asset.id] = g.asset;
         for (const p of portraits) if (p.sameAs === key) bundle.assets.slots[p.key] = { asset: g.slot.asset, url: g.slot.url };
+        // A named character who is the boss follows it at person scale, and so does its portrait (#62).
+        for (const p of portraits) if (p.sameAs === key && key.startsWith("boss:")) {
+          const scale = personScale(g.asset.tiles);
+          bundle.assets.slots[p.key] = { asset: g.slot.asset, url: g.slot.url, ...(scale !== 1 ? { scale } : {}) };
+          for (const q of portraits) if (q.sameAs === p.key) bundle.assets.slots[q.key] = { asset: g.slot.asset, url: g.slot.url };
+        }
         spent.push(key);
       }
       if (made.size) bundle.spec = applyToSpec(bundle.spec, bundle.assets);

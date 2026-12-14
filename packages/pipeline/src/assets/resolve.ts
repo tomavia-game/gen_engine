@@ -17,12 +17,13 @@ import { assetMatchSchema, type AssetMatchOut, type BriefOut } from "../authorin
 import { ASSET_MATCH_SYSTEM } from "../prompts/stages";
 import { clamp, slug } from "../util/text";
 import { timed, type Run } from "../stages/context";
-import { entitySlots, type SlotNeed } from "./slots";
+import { entitySlots, personScale, type SlotNeed } from "./slots";
 import { allNeeds, referencedAssets, resolveNeeds, type Candidate } from "./offline";
 import { figureOf, fitsFigure, isCastSlot } from "./figure";
 import { resolveStateSlots } from "./states";
 import { ReferenceUse } from "./reference";
 import { spriteQueue } from "./spend";
+import { cardHeroMismatch } from "./cardhero";
 
 export const STYLE_BIBLE =
   "Hand-painted storybook 2D game art: soft gouache and watercolor texture, clean readable silhouette, thin dark warm-brown ink outline of even weight, gentle three-tone shading with light from the upper left, rich slightly muted colors. No text, no watermark, no ground shadow, no scenery.";
@@ -116,7 +117,10 @@ export class AssetJob {
     const need: SlotNeed = { key: "player", kind: "character", text: tags, prefer: ["hero"], world: false, genPriority: 100 };
     const pick = resolveNeeds(this.manifest, [need]).get("player");
     if (!pick?.slot.asset || pick.poor) return undefined;
-    this.titleHero = pick.candidates.find((c) => c.asset.id === pick.slot.asset)?.asset;
+    const hero = pick.candidates.find((c) => c.asset.id === pick.slot.asset)?.asset;
+    // Only a pick of the right kind that names what the hero is (cardhero.ts, #63); else the card follows the look tags alone.
+    if (!hero || cardHeroMismatch(tags, hero)) return undefined;
+    this.titleHero = hero;
     return this.titleHero;
   }
 
@@ -212,6 +216,8 @@ export class AssetJob {
     const hero = this.titleHero;
     const cur = n && this.picks.get(n.key);
     if (!n || !hero || !cur || !fitsFigure(hero, figureOf(n.text))) return "";
+    // Never pin a character that is the wrong kind for the spec's tags, nor vouch for a pick matching judged poor (#63).
+    if (cardHeroMismatch(n.text, hero) || (cur.slot.asset === hero.id && cur.fit === "poor")) return "";
     const holder = needs.find((x) => x.key !== n.key && isCastSlot(x.key) && x.kind === "character" && this.picks.get(x.key)?.slot.asset === hero.id);
     if (holder && !this.handOver(holder, needs, hero.id, n.key)) return "";
     if (cur.slot.asset !== hero.id) {
@@ -219,7 +225,7 @@ export class AssetJob {
       this.picks.set(n.key, { slot: { asset: hero.id, ...(alts.length ? { alts } : {}) }, fit: "ok", candidates: cur.candidates });
       // The hero's portrait follows now: the model pass that would also do it can be skipped when time is short.
       for (const p of needs) if (p.sameAs === n.key) this.picks.set(p.key, { ...this.picks.get(n.key)!, slot: { asset: hero.id } });
-    } else if (cur.fit === "poor") cur.fit = "ok";
+    }
     return n.key;
   }
 
@@ -303,6 +309,7 @@ export class AssetJob {
       const p = this.picks.get(n.key);
       if (p?.slot.asset) slots[n.key] = p.slot;
     }
+    this.followBoss(needs, slots);
     const tc = this.generated.get("titlecard");
     if (tc && titleUrl) {
       slots.titlecard = tc.slot;
@@ -313,6 +320,23 @@ export class AssetJob {
     const resolved: ResolvedAssets = { base: this.run.host.cdnBase, slots, assets: referencedAssets(this.manifest, slots, extra) };
     if (worldError) this.run.notes.push(`world slots unavailable: buildWorld failed (${worldError})`);
     return { resolved, spec: applyToSpec(spec, resolved), ...(worldError ? { worldError } : {}) };
+  }
+
+  /**
+   * A named character who is also a boss shows the boss's final asset, generated or not, at person scale, and
+   * its portrait follows (issue #62; slots.ts `followBoss`). Slots a revision kept (`keep`) stay as they were.
+   */
+  private followBoss(needs: SlotNeed[], slots: ResolvedAssets["slots"]): void {
+    const kept = (k: string) => (p => !!p && p.fit === "good" && !p.candidates.length)(this.picks.get(k));
+    for (const n of needs) {
+      const src = n.sameAs?.startsWith("boss:") ? slots[n.sameAs] : undefined;
+      if (!src?.asset || kept(n.key)) continue;
+      const tiles = (this.generated.get(n.sameAs!)?.asset ?? this.manifest.assets.find((a) => a.id === src.asset))?.tiles ?? 1;
+      const look = { asset: src.asset, ...(src.url ? { url: src.url } : {}), ...(src.hue ? { hue: src.hue } : {}) };
+      const scale = personScale(tiles);
+      slots[n.key] = { ...look, ...(scale !== 1 ? { scale } : {}) };
+      for (const p of needs) if (p.sameAs === n.key && !kept(p.key)) slots[p.key] = look;
+    }
   }
 
   /*
