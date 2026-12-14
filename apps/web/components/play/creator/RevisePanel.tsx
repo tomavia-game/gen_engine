@@ -18,6 +18,7 @@ import {
   notifyHelp,
   promptProblem,
   REVISE_EXAMPLES,
+  unchangedLine,
   USES_ONE_EDIT,
   whenText,
 } from "../../../lib/revise";
@@ -82,7 +83,7 @@ export function RevisePanel({ revision }: { revision: RevisionState }) {
         <div className={styles.failed} role="status" data-testid="revise-failed">
           <p className={styles.failedTitle}>{ended.notice.title}</p>
           {ended.notice.reason ? <p>{ended.notice.reason}</p> : null}
-          {ended.notice.countLine ? <p data-testid="revise-count-line">{ended.notice.countLine}</p> : null}
+          <p data-testid="revise-count-line">{unchangedLine(ended.notice)}</p>
           {ended.notice.suggestions.length ? (
             <>
               <p className={styles.small}>You could ask for one of these instead:</p>

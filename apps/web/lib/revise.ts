@@ -105,6 +105,16 @@ export interface RevisionNotice {
 export const USED_ONE = "That used one of your edits. Your game is unchanged.";
 export const NOT_USED = "That did not use one of your edits.";
 
+/** A server reason without its "Your game is unchanged." sentence, which the notice says once itself. */
+function withoutUnchanged(reason: string): string {
+  return reason.replace(/\s*Your game is unchanged[.;,]?\s*/gi, " ").replace(/\s+/g, " ").trim();
+}
+
+/** The whole line about the count and the game under an edit that did not publish. */
+export function unchangedLine(n: Pick<RevisionNotice, "counted" | "countLine">): string {
+  return n.counted ? (n.countLine ?? USED_ONE) : `Your game is unchanged. ${n.countLine ?? NOT_USED}`;
+}
+
 const OUTCOME_REASON: Record<Exclude<RevisionOutcome, "published">, string> = {
   refused: "We can't add that to a game.",
   unsupported: "The engine can't make that change.",
@@ -131,7 +141,8 @@ export function revisionNotice(job: Pick<Job, "status" | "revision" | "error">):
   return {
     published: false,
     title: "Your edit could not be made.",
-    reason: job.error?.trim() || OUTCOME_REASON[outcome],
+    // "Your game is unchanged." is said once, by the panel and the banner, next to whether an edit was used.
+    reason: withoutUnchanged(job.error?.trim() || "") || OUTCOME_REASON[outcome],
     changes: [],
     suggestions: clean(job.revision?.suggestions).slice(0, 4),
     unchanged: true,

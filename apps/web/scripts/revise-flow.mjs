@@ -217,13 +217,16 @@ try {
       const said = (await page.textContent("[data-testid=revise-count-line]").catch(() => "")) ?? "";
       const bannerText = (await banner.textContent()) ?? "";
       assert(outcome !== "published", `outcome ${outcome}`);
-      assert(said === r.line, `panel says "${said}"`);
+      assert(said.endsWith(r.line), `panel says "${said}"`);
       assert(bannerText.includes(r.line), `banner says "${bannerText}"`);
+      assert((bannerText.match(/Your game is unchanged/g) ?? []).length === 1, `banner says "${bannerText}"`);
       await page.waitForFunction((c) => document.querySelector("[data-testid=revise-count]")?.textContent === c, r.countAfter, { timeout: 30_000 });
       await shot(page, `${r.outcome}-ended`);
-      await banner.getByRole("button", { name: /^Close$/ }).click();
+      // The drawer is a modal dialog: close it before the banner behind it can be used.
       await page.keyboard.press("Escape");
       await page.waitForSelector("[data-testid=creator-drawer]:not([open])", { state: "attached" });
+      await banner.getByRole("button", { name: /^Close$/ }).click();
+      await banner.waitFor({ state: "detached", timeout: 10_000 });
       return `"${said}"; count ${r.countBefore} -> ${r.countAfter}; players' line "${fresh}"`;
     });
   }

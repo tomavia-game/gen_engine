@@ -14,6 +14,7 @@ import {
   NOT_USED,
   USED_ONE,
   USES_ONE_EDIT,
+  unchangedLine,
   notifyHelp,
   postErrorMessage,
   promptProblem,
@@ -94,6 +95,12 @@ describe("revise panel: how a revision ends", () => {
     for (const outcome of ["failed", "unsupported", "refused"] as const) {
       expect(revisionNotice(job({ status: "failed", revision: { gameId: "g", n: 1, outcome } }))).toMatchObject({ counted: false, countLine: NOT_USED });
     }
+    // "Your game is unchanged." is said once: the server's reason loses it, the count line carries it.
+    const u = revisionNotice(job({ status: "failed", error: "We couldn't make that change and keep the game playable. Your game is unchanged.", revision: { gameId: "g", n: 1, outcome: "unproven" } }))!;
+    expect(u.reason).toBe("We couldn't make that change and keep the game playable.");
+    expect(unchangedLine(u)).toBe(USED_ONE);
+    const f = revisionNotice(job({ status: "failed", error: "The engine can't make that change yet. Your game is unchanged.", revision: { gameId: "g", n: 1, outcome: "unsupported" } }))!;
+    expect(`${f.reason} ${unchangedLine(f)}`).toBe("The engine can't make that change yet. Your game is unchanged. That did not use one of your edits.");
   });
 });
 

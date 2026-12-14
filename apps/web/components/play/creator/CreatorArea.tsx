@@ -20,7 +20,7 @@
  */
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import type { GameRecord } from "@gen/spec";
-import { editsLeftText, editsTag } from "../../../lib/revise";
+import { editsLeftText, editsTag, unchangedLine } from "../../../lib/revise";
 import { Glyph } from "../../Glyph";
 import { RevisePanel } from "./RevisePanel";
 import { useRevision, type RevisionState } from "./useRevision";
@@ -201,8 +201,7 @@ function RevisionBanner({ revision, onOpen }: { revision: RevisionState; onOpen(
         ) : null
       ) : (
         <p className={styles.bannerText} data-testid="revise-banner-text">
-          {n.counted ? "" : "Your game is unchanged. "}
-          {n.reason} {n.countLine}
+          {n.reason} {unchangedLine(n)}
         </p>
       )}
       {revision.loadError ? (
