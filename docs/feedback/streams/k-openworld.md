@@ -47,6 +47,68 @@ Rows 4.6, 4.7 and 9.1 of [../ACCEPTANCE.md](../ACCEPTANCE.md) for every issue in
 - The round A open worlds, replayed from their stored bundles or re-made from their prompts on your code: missions play out stage by stage, the finale wins, the islands prompt gives islands.
 - The open-world acceptance run passes, the stored results still pass (`packages/pipeline/scripts/replay.ts`, before and after), and a game without `spec.open` behaves as before.
 
+## Design (written 2026-12-14, first forty minutes; kept current below)
+
+Evidence in hand: the three shipped round A bundles (cannery-row, ringside-couriers, sky-shepherd) fetched from the CDN, the study's per-game docs, and `scripts/study-k/repro.ts`, which chains a bundle's story as verify does and prints the stages that passed without one playing tick, the sim's mode after the finale, the tile census and the gates. Saved states and the ice-shelf stand-in run were asked of stream J.
+
+### Causes, as read in the code (each is reproduced headless before its fix; the failing test comes first)
+
+| # | Finding | Cause | Why nothing caught it |
+|---|---|---|---|
+| 1 | Stages pass on history | `OBJECTIVE_IMPLS.talk` reads `g.d.talked` and `reach` reads `g.d.landmarksSeen` (both whole-game memory; the district wrapper in `open/core/district.ts` does the same), and `beginStage` evaluates progress at once. Right for a regional quest, wrong for missions that revisit givers and places. `escaped()` with a faction ref is only "not seen this tick", so an escape passes with stars on (ringside-05). | The bot counts a stage that passes by itself as passed; no check for a stage with zero playing ticks. |
+| 2 | Finale does not win | `compile.ts` points an open world's win at the finale only when the model wrote kind `quest`; a model-written `boss` or `flag` win stays. `playMission` maps "finale quest done" to passed and never reads `state.mode`. | No static check ties `win` to the finale; the playtest does not check the win. |
+| 3 (study 8) | No islands | `packages/worldgen/src/open/` has no layout in which districts are separate land: water exists only as coast, lake and river inside a district, and `sky_islands` is a texture set. | Nothing compares asked geography with the built world. |
+| 4 (study 9, 3) | Chases cut, tool ladder flattened | `simplify` turns every failing chase into a drive. Why the chase failed is to be confirmed on the ringside reconstruction (first guess: the bot takes the nearest vehicle, the target is the fastest law car, and `chaseShare` floors at 0.2 of the target's speed against the vehicle driven now). Ice-shelf: `stripStep` sets every block's tool tier to 0 when the finale is statically unreachable, which says seals, tiers and recipes did not line up; to be confirmed on the stand-in run. `creatorChanges` lists the new stage lines and never names what was lost. | The ladder is doing what it was built to do; nothing names the loss. |
+| 5 | Gate guards nothing | No connection into the finale's region had a gate; `item.key_unused` and `flag.unused` are warnings; the win was a flag a reachable lever sets. Which step dropped the gate (model, `compile/open/seals.ts`, `openWays`) is to be confirmed by recompiling the authored form. | Warnings do not block; nothing tries the win before the finale. |
+
+### What changes
+
+**1. Stage rule (sim, verify, compile).** In an open world, for a quest with `mission` metadata, a stage asks for its action after it begins. The table (the worker audits every objective kind in `OBJECTIVES` and completes it in `docs/OPENWORLD.md`):
+
+| Kind | Earlier progress | Rule in a mission stage |
+|---|---|---|
+| talk | does not count | a conversation with that person that starts after the stage began |
+| reach | does not count | the player is there while the stage is active (being there already when it begins counts: they are there) |
+| escape | n/a | the pursuit is over: wanted level below the stage's bound and, with a faction named, not seen by it; never in the tick the stage begins |
+| collect, choice, clear, defeat of a boss | counts | state, not an act: what is held, a choice made, a place cleared and a dead boss stay true |
+| defeat (enemies), activate, deliver, gather, craft, build, destroy, the route kinds | already counted from the stage's start | unchanged |
+
+Regional quests (no `mission`) keep today's rule. Stage marks live in the sim's own quest record (not in `@gen/spec`); a save made before the change loads with the mark absent and the old rule for the stage in progress. The bot's talk and reach skills then do the act. Compile drops a first stage that only talks to the mission's own giver and merges a stage that repeats the one before it (both written by models in round A), and says so in the fix list. Verify: the open playtest reports `playtest.open_stage_unplayed` (error) for any story stage that had no playing tick, so the ladder repairs it (drop the stage) instead of shipping it.
+
+**2. Win agrees with the finale (pipeline compile, verify, playtest).** In an open world compile sets `win` to `quest` of the finale whatever kind the model wrote; a boss the win named that the finale does not fight is reported as a fix (and with combat `none` on the sheet the boss stays out of the win). Verify static: `open.win_not_finale` (error) when an open world's win is not its finale quest, `open.win_before_finale` when the solver can win without the finale. Playtest: the finale passes only when `state.mode === "won"` after it (`playtest.open_finale_no_win`, error).
+
+**3. Islands (worldgen, spec, pipeline, runtime check).** New optional `spec.open.layout: "land" | "islands"` (absent means land, so both golden worlds are untouched). With `islands`, a channel is cut along every border between districts and around the map's edge, every connection crosses it on a bridge (the road pass already turns road over water into `S.Bridge`), and the reach pass proves every district is entered only by its bridges. The gap is water under a sea biome and open sky under `sky_islands` (a new surface class the renderers draw as void with the existing edge treatment; if that needs renderer work beyond a tint it is agreed with stream B). Integer-only maths; a third golden hash for an islands probe built from the survival fixture; traffic and the bot's road routing tested across bridges. The pipeline's open-world settings get the field (authoring enum, layout skill text); the default-path identity hashes are re-recorded on purpose for that one enum and reported.
+
+**4. Mission kinds survive (bot, sim missions, ladder, changes).** Fix the cause the chase failed for (bot takes a vehicle fast enough when one is within reach; compile gives the stage a vehicle that can win, or caps the pursued vehicle's tier at the player's best obtainable); order `simplify` so a chase is first retried with a `give_vehicle` and a slower target before it becomes a drive. Survival: a compile repair that lines tool tiers, seal blocks and recipes up tier by tier (each tier's tool craftable from what is reachable below its seal) so `stripStep` is the last resort it was meant to be; the cause is confirmed on the ice-shelf run first. `creatorChanges` names each loss in plain words from the before and after objective ("The chase in 'Night Run' became a drive", "The stealth step in 'Smoke at the Depot' was removed", "The way into the Spire lost its lock"), including removed gates and flattened tool tiers.
+
+**5. Gates that gate (verify, compile, ladder).** In an open world a key no gate names, and a finale region with an ungated way in while a key or flag claims to open it, are errors (`open.key_opens_nothing`, `open.finale_open`). Compile repair: the key gates the way into the finale's region when a story mission hands it out before the finale; otherwise the key becomes a plain story item. The ladder's `openWays` may still remove a gate as a last step, and then the change is named to the creator.
+
+### Contract touches (announced to the lead before the push that carries them)
+
+- `@gen/spec`: `open.layout` (optional enum), new verify codes in `packages/verify/src/codes.ts` (verify's own file). Nothing renamed or removed.
+- Sim save data: two optional fields on the quest record. Old saves load.
+- `packages/pipeline/src/elements/identity.test.ts` hashes: re-recorded once for the layout enum.
+- Files other streams also touch: `packages/verify/src/dynamic/open/` (G: we edit `playtest.ts`, `bot.ts`, `chase.ts`, `stage.ts`, `skills.ts`; G is told), `packages/sim/src/open/missions/objectives.ts` (ours; C is told about the chase and escape rules), `packages/pipeline/src/stages/changes.ts` (F shows the list; the strings stay plain sentences).
+
+### Order and workers
+
+1. Lead: findings 2 and 5 (compile, verify static, playtest win check), the reproduction script, integration, the acceptance run before each push.
+2. Worker A (sim + bot): finding 1, the table, `playtest.open_stage_unplayed`, the compile clean-up of redundant stages.
+3. Worker B (worldgen): islands layout, golden probe, bridges for traffic and the bot, the spec field.
+4. Worker C (bot + ladder + changes): chases survive; `creatorChanges` in plain words.
+5. Worker D (pipeline survival): the tool ladder repair on the ice-shelf case (starts when the reproduction is in hand; one paid stand-in run at most, about $1.60).
+6. Then: replay the three bundles and re-make sky-shepherd and ice-shelf from their prompts on stand-in models (about $4), root causes into `docs/study/ROOT-CAUSES.md`, whole suite, hand-in.
+
+### Decisions
+
+- Regional games keep the old stage rule: no defect was shown there, and a regional "talk to the elder" quest is meant to count an earlier talk.
+- A mission stage that would be true the moment it begins is a build defect, not something the sim papers over: the sim asks for the act, and the build removes stages that cannot be acts.
+- An open world is always won by its finale mission. A boss or flag win in an open world is how round A's two worst defects happened (unwinnable, and winnable in 130 s).
+
+### Spend
+
+$0.00 of $10 so far.
+
 ## Notes and log
 
-(the stream lead writes here)
+- 2026-12-14: started; evidence fetched; design above pushed.
