@@ -94,6 +94,9 @@ jobs:
           # alone changes nothing: the two spend limits are passed on every deploy.
           DAILY_SPEND_CAP_USD: ${{ vars.DAILY_SPEND_CAP_USD || '50' }}
           MAX_USD_PER_GAME: ${{ vars.MAX_USD_PER_GAME || '4' }}
+          # The images one game may have made, title card included (the visual plan spends it). Passed on every
+          # deploy for the same reason: the live stack was created with 6 and would keep it whatever the template says.
+          MAX_IMAGES_PER_GAME: ${{ vars.MAX_IMAGES_PER_GAME || '8' }}
           MAX_JOBS_PER_IP_PER_DAY: ${{ vars.MAX_JOBS_PER_IP_PER_DAY }}
           MAX_REVISIONS_PER_IP_PER_DAY: ${{ vars.MAX_REVISIONS_PER_IP_PER_DAY }}
           # "0" switches open-world games off (the kill switch in docs/OPERATIONS.md); empty keeps the stack value.

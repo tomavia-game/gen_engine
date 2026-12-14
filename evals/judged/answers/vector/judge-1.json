@@ -1,0 +1,734 @@
+{
+ "scores": {
+  "crop_stage-r1": {
+   "A": {
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "B": {
+    "readability": 3,
+    "faithfulness": 3
+   },
+   "C": {
+    "readability": 4,
+    "faithfulness": 5
+   },
+   "D": {
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "E": {
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "F": {
+    "readability": 5,
+    "faithfulness": 5
+   }
+  },
+  "crop_stage-r2": {
+   "A": {
+    "readability": 4,
+    "faithfulness": 5
+   },
+   "B": {
+    "readability": 3,
+    "faithfulness": 3
+   },
+   "C": {
+    "readability": 5,
+    "faithfulness": 5
+   },
+   "D": {
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "E": {
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "F": {
+    "readability": 4,
+    "faithfulness": 3
+   },
+   "G": {
+    "readability": 4,
+    "faithfulness": 4
+   }
+  },
+  "crop_stage-r3": {
+   "A": {
+    "readability": 4,
+    "faithfulness": 5
+   },
+   "B": {
+    "readability": 4,
+    "faithfulness": 3
+   },
+   "C": {
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "D": {
+    "readability": 3,
+    "faithfulness": 3
+   },
+   "E": {
+    "readability": 5,
+    "faithfulness": 5
+   },
+   "F": {
+    "readability": 3,
+    "faithfulness": 3
+   },
+   "G": {
+    "readability": 4,
+    "faithfulness": 4
+   }
+  },
+  "held_tool-r1": {
+   "A": {
+    "readability": 5,
+    "faithfulness": 5
+   },
+   "B": {
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "C": {
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "D": {
+    "readability": 1,
+    "faithfulness": 2
+   },
+   "E": {
+    "readability": 2,
+    "faithfulness": 2
+   },
+   "F": {
+    "readability": 5,
+    "faithfulness": 4
+   },
+   "G": {
+    "readability": 2,
+    "faithfulness": 2
+   }
+  },
+  "held_tool-r2": {
+   "A": {
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "B": {
+    "readability": 3,
+    "faithfulness": 2
+   },
+   "C": {
+    "readability": 3,
+    "faithfulness": 3
+   },
+   "D": {
+    "readability": 5,
+    "faithfulness": 5
+   },
+   "E": {
+    "readability": 5,
+    "faithfulness": 4
+   },
+   "F": {
+    "readability": 2,
+    "faithfulness": 2
+   },
+   "G": {
+    "readability": 2,
+    "faithfulness": 2
+   }
+  },
+  "held_tool-r3": {
+   "A": {
+    "readability": 5,
+    "faithfulness": 5
+   },
+   "B": {
+    "readability": 5,
+    "faithfulness": 5
+   },
+   "C": {
+    "readability": 2,
+    "faithfulness": 2
+   },
+   "D": {
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "E": {
+    "readability": 2,
+    "faithfulness": 1
+   },
+   "F": {
+    "readability": 1,
+    "faithfulness": 2
+   },
+   "G": {
+    "readability": 5,
+    "faithfulness": 5
+   }
+  },
+  "hud_emblem-r1": {
+   "A": {
+    "readability": 5,
+    "faithfulness": 5
+   },
+   "B": {
+    "readability": 5,
+    "faithfulness": 4
+   },
+   "C": {
+    "readability": 5,
+    "faithfulness": 5
+   },
+   "D": {
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "E": {
+    "readability": 5,
+    "faithfulness": 5
+   },
+   "F": {
+    "readability": 4,
+    "faithfulness": 5
+   },
+   "G": {
+    "readability": 4,
+    "faithfulness": 4
+   }
+  },
+  "hud_emblem-r2": {
+   "A": {
+    "readability": 5,
+    "faithfulness": 5
+   },
+   "B": {
+    "readability": 5,
+    "faithfulness": 4
+   },
+   "C": {
+    "readability": 5,
+    "faithfulness": 5
+   },
+   "D": {
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "E": {
+    "readability": 5,
+    "faithfulness": 5
+   },
+   "F": {
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "G": {
+    "readability": 5,
+    "faithfulness": 5
+   }
+  },
+  "hud_emblem-r3": {
+   "A": {
+    "readability": 5,
+    "faithfulness": 5
+   },
+   "B": {
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "C": {
+    "readability": 5,
+    "faithfulness": 4
+   },
+   "D": {
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "E": {
+    "readability": 5,
+    "faithfulness": 5
+   },
+   "F": {
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "G": {
+    "readability": 5,
+    "faithfulness": 5
+   }
+  },
+  "minimap_icon-r1": {
+   "A": {
+    "readability": 5,
+    "faithfulness": 5
+   },
+   "B": {
+    "readability": 5,
+    "faithfulness": 5
+   },
+   "C": {
+    "readability": 3,
+    "faithfulness": 3
+   },
+   "D": {
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "E": {
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "F": {
+    "readability": 5,
+    "faithfulness": 5
+   }
+  },
+  "minimap_icon-r2": {
+   "A": {
+    "readability": 5,
+    "faithfulness": 5
+   },
+   "B": {
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "C": {
+    "readability": 5,
+    "faithfulness": 5
+   },
+   "D": {
+    "readability": 5,
+    "faithfulness": 5
+   },
+   "E": {
+    "readability": 5,
+    "faithfulness": 5
+   },
+   "F": {
+    "readability": 5,
+    "faithfulness": 5
+   },
+   "G": {
+    "readability": 3,
+    "faithfulness": 3
+   }
+  },
+  "minimap_icon-r3": {
+   "A": {
+    "readability": 5,
+    "faithfulness": 5
+   },
+   "B": {
+    "readability": 5,
+    "faithfulness": 5
+   },
+   "C": {
+    "readability": 5,
+    "faithfulness": 5
+   },
+   "D": {
+    "readability": 3,
+    "faithfulness": 3
+   },
+   "E": {
+    "readability": 3,
+    "faithfulness": 4
+   },
+   "F": {
+    "readability": 4,
+    "faithfulness": 5
+   }
+  },
+  "padlock_beacon-r1": {
+   "A": {
+    "readability": 5,
+    "faithfulness": 5
+   },
+   "B": {
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "C": {
+    "readability": 3,
+    "faithfulness": 3
+   },
+   "D": {
+    "readability": 5,
+    "faithfulness": 4
+   },
+   "E": {
+    "readability": 5,
+    "faithfulness": 5
+   },
+   "F": {
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "G": {
+    "readability": 3,
+    "faithfulness": 3
+   }
+  },
+  "padlock_beacon-r2": {
+   "A": {
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "B": {
+    "readability": 3,
+    "faithfulness": 4
+   },
+   "C": {
+    "readability": 3,
+    "faithfulness": 3
+   },
+   "D": {
+    "readability": 3,
+    "faithfulness": 3
+   },
+   "E": {
+    "readability": 5,
+    "faithfulness": 5
+   },
+   "F": {
+    "readability": 5,
+    "faithfulness": 5
+   },
+   "G": {
+    "readability": 5,
+    "faithfulness": 4
+   }
+  },
+  "padlock_beacon-r3": {
+   "A": {
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "B": {
+    "readability": 5,
+    "faithfulness": 4
+   },
+   "C": {
+    "readability": 3,
+    "faithfulness": 3
+   },
+   "D": {
+    "readability": 4,
+    "faithfulness": 3
+   },
+   "E": {
+    "readability": 5,
+    "faithfulness": 5
+   },
+   "F": {
+    "readability": 3,
+    "faithfulness": 3
+   },
+   "G": {
+    "readability": 3,
+    "faithfulness": 3
+   }
+  },
+  "placed_bed-r1": {
+   "A": {
+    "readability": 3,
+    "faithfulness": 4
+   },
+   "B": {
+    "readability": 2,
+    "faithfulness": 3
+   },
+   "C": {
+    "readability": 1,
+    "faithfulness": 1
+   },
+   "D": {
+    "readability": 3,
+    "faithfulness": 3
+   },
+   "E": {
+    "readability": 5,
+    "faithfulness": 4
+   },
+   "F": {
+    "readability": 4,
+    "faithfulness": 5
+   },
+   "G": {
+    "readability": 5,
+    "faithfulness": 5
+   }
+  },
+  "placed_bed-r2": {
+   "A": {
+    "readability": 5,
+    "faithfulness": 5
+   },
+   "B": {
+    "readability": 1,
+    "faithfulness": 1
+   },
+   "C": {
+    "readability": 4,
+    "faithfulness": 5
+   },
+   "D": {
+    "readability": 2,
+    "faithfulness": 2
+   },
+   "E": {
+    "readability": 5,
+    "faithfulness": 5
+   },
+   "F": {
+    "readability": 1,
+    "faithfulness": 2
+   },
+   "G": {
+    "readability": 4,
+    "faithfulness": 4
+   }
+  },
+  "placed_bed-r3": {
+   "A": {
+    "readability": 5,
+    "faithfulness": 5
+   },
+   "B": {
+    "readability": 4,
+    "faithfulness": 3
+   },
+   "C": {
+    "readability": 4,
+    "faithfulness": 5
+   },
+   "D": {
+    "readability": 2,
+    "faithfulness": 3
+   },
+   "E": {
+    "readability": 1,
+    "faithfulness": 1
+   },
+   "F": {
+    "readability": 4,
+    "faithfulness": 5
+   },
+   "G": {
+    "readability": 3,
+    "faithfulness": 4
+   }
+  },
+  "simple_tree-r1": {
+   "A": {
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "B": {
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "C": {
+    "readability": 3,
+    "faithfulness": 3
+   },
+   "D": {
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "E": {
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "F": {
+    "readability": 5,
+    "faithfulness": 5
+   },
+   "G": {
+    "readability": 5,
+    "faithfulness": 5
+   }
+  },
+  "simple_tree-r2": {
+   "A": {
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "B": {
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "C": {
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "D": {
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "E": {
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "F": {
+    "readability": 5,
+    "faithfulness": 5
+   },
+   "G": {
+    "readability": 3,
+    "faithfulness": 3
+   }
+  },
+  "simple_tree-r3": {
+   "A": {
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "B": {
+    "readability": 4,
+    "faithfulness": 5
+   },
+   "C": {
+    "readability": 5,
+    "faithfulness": 5
+   },
+   "D": {
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "E": {
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "F": {
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "G": {
+    "readability": 4,
+    "faithfulness": 4
+   }
+  },
+  "wreck_marker-r1": {
+   "A": {
+    "readability": 3,
+    "faithfulness": 4
+   },
+   "B": {
+    "readability": 3,
+    "faithfulness": 4
+   },
+   "C": {
+    "readability": 3,
+    "faithfulness": 3
+   },
+   "D": {
+    "readability": 3,
+    "faithfulness": 3
+   },
+   "E": {
+    "readability": 3,
+    "faithfulness": 4
+   },
+   "F": {
+    "readability": 4,
+    "faithfulness": 5
+   },
+   "G": {
+    "readability": 4,
+    "faithfulness": 5
+   }
+  },
+  "wreck_marker-r2": {
+   "A": {
+    "readability": 3,
+    "faithfulness": 4
+   },
+   "B": {
+    "readability": 4,
+    "faithfulness": 5
+   },
+   "C": {
+    "readability": 3,
+    "faithfulness": 3
+   },
+   "D": {
+    "readability": 3,
+    "faithfulness": 4
+   },
+   "E": {
+    "readability": 2,
+    "faithfulness": 3
+   },
+   "F": {
+    "readability": 4,
+    "faithfulness": 5
+   },
+   "G": {
+    "readability": 2,
+    "faithfulness": 3
+   }
+  },
+  "wreck_marker-r3": {
+   "A": {
+    "readability": 4,
+    "faithfulness": 5
+   },
+   "B": {
+    "readability": 4,
+    "faithfulness": 5
+   },
+   "C": {
+    "readability": 2,
+    "faithfulness": 3
+   },
+   "D": {
+    "readability": 3,
+    "faithfulness": 4
+   },
+   "E": {
+    "readability": 3,
+    "faithfulness": 3
+   },
+   "F": {
+    "readability": 3,
+    "faithfulness": 3
+   }
+  }
+ },
+ "notes": {
+  "crop_stage-r1": "Clear wheat-like heads on a soil-coloured mound scored highest; heart-shaped or cattail-like heads lost points.",
+  "crop_stage-r2": "Leafy wheat heads on a dark mound read best; pin-like stalks on a cropped mound and ripe yellow heads were marked down.",
+  "crop_stage-r3": "Wheat-shaped unripe heads decided it; yellow ripe heads, flower-like heads and a cropped mound lost points.",
+  "held_tool-r1": "Two-pointed pick with a visible hand from the bottom-right scored high; a floating stone, a spear shape and broken pieces scored low.",
+  "held_tool-r2": "Attempts that read as a pickaxe in a hand won; a stone club, a cleaver and a disjointed shape did not match the brief.",
+  "held_tool-r3": "Clear pickaxe head up-left with hand at bottom-right scored top; blade, glove-like and fragmented shapes were not a pickaxe.",
+  "hud_emblem-r1": "All show a shield with a heart; a thin visible rim and a large heart scored best, dark or thick rims slightly lower.",
+  "hud_emblem-r2": "All are correct shields with hearts; the rim's thinness and visibility and the heart size separated them.",
+  "hud_emblem-r3": "All correct; thick rims, a small heart or a rim that vanishes into the shield cost a point.",
+  "minimap_icon-r1": "Trapezoid bags with a handle read as shopping bags; the square body with a loop reads as a padlock.",
+  "minimap_icon-r2": "Most read as a bag in a ringed badge; one lacks a visible rim and one reads as a padlock.",
+  "minimap_icon-r3": "Solid bag shapes read at tiny size; the padlock-like one and the thin outline bag were marked down.",
+  "padlock_beacon-r1": "A large closed padlock with keyhole centred in a glowing ring scored best; added doors, bulbs or a lock spilling out of the ring lost points.",
+  "padlock_beacon-r2": "Lock inside a clear glowing ring won; washed-out shackle, added door shapes and a missing ring were marked down.",
+  "padlock_beacon-r3": "Bold padlock inside the ring scored top; small locks with an added door or a shackle lost in the glow scored lower.",
+  "placed_bed-r1": "Three-quarter beds with frame, patterned quilt and pillow scored high; a cabinet and a tilted panel did not read as beds.",
+  "placed_bed-r2": "Clear angled beds with pillow and patterned quilt won; crate-like boxes and a tilted panel failed as beds.",
+  "placed_bed-r3": "Recognisable bed with quilt pattern and pillow decided it; a dresser, a window-like panel and a front-on view lost points.",
+  "simple_tree-r1": "Leafy lumpy crowns with a visible short trunk scored best; glossy balls read more like balloons and the pure overhead disc lost its trunk.",
+  "simple_tree-r2": "A scalloped leafy crown with trunk scored highest; smooth spheres were adequate and the trunkless crown reads as a bush.",
+  "simple_tree-r3": "All read as trees; leafy textured crowns scored above smooth glossy spheres and tiny trunks.",
+  "wreck_marker-r1": "Angled car bodies with a visibly crumpled front and smoke read as wrecks; dark boxy shapes read like packs or barrels at small size.",
+  "wreck_marker-r2": "Car shape from above with crushed front and smoke won; box and blob shapes were hard to read as cars.",
+  "wreck_marker-r3": "Recognisable car outline with crumpled nose and smoke decided it; the cube and stove-like bodies were unclear or uncrumpled."
+ }
+}

@@ -1,0 +1,20 @@
+# Rubric
+
+You are judging pictures made for a 2D game. Each folder is one brief. `brief.md` says what was asked for. The files `A`, `B`, `C`, ... are different attempts at that brief; you do not know who made them and must not guess.
+Score every attempt on every criterion with a whole number from 1 to 5. Judge each attempt against the brief and the scale, not against how many attempts are good. A missing or blank picture scores 1 on everything.
+
+## readability: Readability at game size
+
+Look at the picture as small as a game draws it (about a thumbnail). 1: you cannot tell what it is. 3: you can tell what it is, but the silhouette or the important parts blur together. 5: instantly recognisable, a clear silhouette, the parts that matter (a face, a weapon, a direction) read at once.
+
+## faithfulness: Faithfulness to the brief
+
+Compare with the brief only. 1: a different subject, or most of what was asked for is missing (wrong number of poses or views, wrong object). 3: the right subject with clear omissions or additions. 5: everything the brief asked for is there and nothing that contradicts it.
+
+# Answer format
+
+Write one JSON file where you are told to, exactly this shape and nothing else:
+
+```json
+{ "scores": { "<folder name>": { "A": { "readability": 3, "faithfulness": 3 }, "B": { ... } } }, "notes": { "<folder name>": "one short sentence on what decided the scores" } }
+```
