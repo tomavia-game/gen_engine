@@ -181,15 +181,30 @@ already rotated them by the camera yaw), so keyboard, stick and touch all drive 
 no separate throttle; Dash is the handbrake (a gallop on mounts), Jump the horn
 (toggles the siren on vehicles with one), Interact gets out. `steer(g, v, input)`
 turns the heading toward the direction at `turnRateAt(stats, speedShare)` (a pivot
-share at a standstill, peaking at low speed, about 0.75 at top speed, so the turning
-radius grows with speed), accelerates toward `top * magnitude`, slows by itself for
-stick angles past 20 degrees (up to `VEHICLE.cornerSlow`), brakes and then reverses
-(`VEHICLE.reverse` of top) when the stick is more than `VEHICLE.reverseAngle`
+share at a standstill, peaking at `VEHICLE.turnPeakShare` of top speed, then falling
+to `turnAtTop` of the peak at top speed, so a car is nimble in town and calm at
+speed; the handbrake skips that fall-off and turns `handbrakeYaw` times faster),
+accelerates toward `top * magnitude` with front-loaded thrust (`thrustAt`: strong off
+the line, tapering near the top, `thrustPeak`/`thrustExp`/`thrustFloor`), slows by
+itself for stick angles past 20 degrees (up to `VEHICLE.cornerSlow`), brakes and then
+reverses (`VEHICLE.reverse` of top) when the stick is more than `VEHICLE.reverseAngle`
 behind, and removes `grip` (handling tier times the kind's `slide`) of the sideways
-velocity per second, a quarter of it with the handbrake. `integrate(g, v)` sweeps
-the collider against the tiles the kind may not enter (`kinds.ts`: wheels stop at
-water, Low tiles, pits and hazards; mounts hop Low; boats need water; hover crosses
-water) and returns the wall impact speed.
+velocity per second, a quarter of it with the handbrake or while spinning. With the
+stick let go the player's vehicle rolls (`DriveInput.roll`: drag `rollDrag` of the
+kind's `coast`, strong at speed and `rollFloor` of it near a stop, about 4.5 s from a
+car's top speed); easing off with the stick still pushed, AI drivers and driverless
+vehicles keep the full `coast`, so traffic and route timing are unchanged.
+`integrate(g, v)` sweeps the collider against the tiles the kind may not enter
+(`kinds.ts`: wheels stop at water, Low tiles, pits and hazards; mounts hop Low; boats
+need water; hover crosses water) and returns the wall impact speed (the speed into the
+wall). A contact on one axis under `VEHICLE.glanceAngle` between the velocity and the
+wall is a glance: the speed into the wall is removed, the speed along it loses only
+`glanceFriction` times that, and the heading swings `glanceAlign` of the way along the
+wall each tick of contact (when it points within 60 degrees of the wall's line), so a
+car scraping a wall slides along it instead of grinding nose-in. Steeper hits and
+corners stop the car with a 0.2 bounce as before. A spin (`v.ai.spin`, rad/s, saved)
+from an off-centre vehicle hit turns the heading each tick and decays by `spinDamp`
+per second; AI drivers steer out of it with their normal steering.
 
 Per kind (sedan-like tiers 3/3/3 unless noted; numbers from `VEHICLE`):
 
@@ -221,7 +236,15 @@ an explosion or a position injection gets the player out at once.
 
 **Contacts** (`collide.ts`, in the `world` hook after everyone moved). Vehicle pairs
 separate and exchange momentum by mass; each takes `crashDamage` per tile/s of
-closing speed over `crashSpeed`, scaled by the other's mass. Walkers are shoved out
+closing speed over `crashSpeed`, scaled by the other's mass. The impulse also spins
+each vehicle by its lever about the centre: the contact point (between the faces,
+mid-overlap across them) measured along the vehicle's drawn length and width, over
+the moment of inertia of its drawn box, times `VEHICLE.spinGain` (capped at
+`spinMax`): a side tap on a car's rear quarter turns it round, a centred hit turns no
+one, a van turns far less than a car. The player's vehicle takes damage and spin only
+from the part of the closing speed its own motion brought, unless the other vehicle
+is the player's or inside an armed ram window: ramming a parked car hurts the
+player's car, traffic driving into a still player does nothing to them. Walkers are shoved out
 (a wedged walker stops the vehicle instead); above `ramSpeed` they take `ramDamage`
 per tile/s. Fairness in code: an AI vehicle hurts the player (on foot or the
 vehicle they drive) only inside the `e.armedT` window that a completed ram telegraph
