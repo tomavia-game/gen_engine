@@ -329,7 +329,13 @@ async function rebindInMenu(page, action, code) {
   return (await page.textContent("[data-gx-ctl-status]"))?.trim() ?? "";
 }
 
-const sheetStatus = async (page) => (await page.textContent("[data-testid=controls-status]"))?.trim() ?? "";
+/** The status line's words, without its Undo button. */
+const sheetStatus = async (page) =>
+  page.evaluate(() => {
+    const p = document.querySelector("[data-testid=controls-status]")?.cloneNode(true);
+    p?.querySelector("[data-testid=controls-undo]")?.remove();
+    return p?.textContent?.trim() ?? "";
+  });
 const sheetSummary = async (page) => (await page.textContent("[data-testid=controls-summary]"))?.trim() ?? "";
 const rowText = async (page, action) => (await page.textContent(`[data-testid=controls-row-${action}]`)) ?? "";
 async function captureOnSheet(page, action, slot, code) {
@@ -414,16 +420,19 @@ try {
     return `Special row "${t.trim()}"`;
   });
 
-  await check("b1. on the sheet a taken key swaps the two actions and says so", async () => {
+  await check("b1. on the sheet a taken key swaps the two actions, says so, and Undo puts it back", async () => {
     const line = await captureOnSheet(page, "special", 0, "KeyE");
     assert(/Special is now E/.test(line) && /Talk and use moved to L/.test(line), `status "${line}"`);
     const s = await sheetSummary(page);
     const issues = await page.locator("[data-testid=controls-issues]").count();
     assert(issues === 0, "issues are listed after a swap");
-    await page.click("[data-testid=controls-reset]");
+    // Undo puts back the controls as they were before that one change.
+    await page.click("[data-testid=controls-undo]");
     const back = await sheetSummary(page);
-    assert(back === "The usual controls", `after reset "${back}"`);
-    return `"${line}" (summary "${s}", then reset)`;
+    const undone = await rowText(page, "special");
+    assert(back === "The usual controls" && /L/.test(undone), `after Undo "${back}", Special row "${undone}"`);
+    assert(!(await page.locator("[data-testid=controls-undo]").count()), "Undo is still offered");
+    return `"${line}" (summary "${s}"; Undo gives "${back}")`;
   });
 
   let lines = [];
