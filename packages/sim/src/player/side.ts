@@ -158,7 +158,7 @@ export function updateSidePlayer(g: Game): void {
       P.dashT -= dt;
       let hits = moveBody(grid, g.platforms, e, e.vx * dt * f, 0, 0);
       // Dash corner correction: clipping the lip of a ledge pops up onto it and keeps dashing.
-      if (hits & (P.dashDirX > 0 ? HIT_R : HIT_L) && snapOntoLedge(grid, e, P.dashDirX, SIDE.ledgeSnap)) {
+      if (hits & (P.dashDirX > 0 ? HIT_R : HIT_L) && snapOntoLedge(grid, e, P.dashDirX, SIDE.dashLedgeSnap)) {
         hits &= ~(HIT_L | HIT_R);
         e.vx = P.dashDirX * SIDE.dashSpeed;
       }

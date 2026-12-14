@@ -590,9 +590,10 @@ instead of snagging (`world/collide.ts`). Shake amounts are tiles of maximum cam
 
 Movement forgiveness, side view (`player/side.ts`, numbers in `SIDE`): coyote time and the jump
 buffer; apex hang (lower gravity near the top while jump is held) and a heavier fall; a ceiling
-corner the head clips by up to `cornerCorrection` is slid round; falling into a wall whose top is at
-most `ledgeSnap` above the feet while pressing toward it steps up onto it, and a dash that clips a
-ledge's lip pops onto it (`snapOntoLedge`); a wall jump fires up to `wallJumpReach` off the wall. None
+corner the head clips by up to `cornerCorrection` is slid round; a dash that clips a ledge's lip by up
+to `dashLedgeSnap` pops onto it (`snapOntoLedge`); the same step-up for a fall a few pixels short of a
+ledge (`ledgeSnap`) is implemented but set to 0 until the verify bot drops through one-way platforms to
+reach a boss below it; a wall jump fires up to `wallJumpReach` off the wall. None
 of these change `sideEnvelope`: they only add reach on top of what the generator assumes. Top view
 (`player/top.ts`, `TOP`): dodge cooldown `TOP.dashCooldown`; in regional games a hit's knockback keeps
 its speed for `TOP.knockbackHold` so it carries the player about a body width clear.

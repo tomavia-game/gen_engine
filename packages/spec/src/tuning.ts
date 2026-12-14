@@ -51,11 +51,17 @@ export const SIDE = {
   /** Pixels-of-forgiveness, in tiles: nudge around a corner the head clips. */
   cornerCorrection: 0.25,
   /**
-   * Falling (or dashing) into a wall whose top is at most this far above the feet steps up onto
-   * it: a jump a few pixels short of a ledge still lands (research 5.4, Celeste's 4 px). Only adds
-   * reach; the world generator's arc model does not count on it.
+   * Dashing into a wall whose top is at most this far above the feet pops up onto it (research 5.4
+   * #12, Celeste's dash corner correction). Only adds reach; the worldgen arc model ignores it.
    */
-  ledgeSnap: 0.25,
+  dashLedgeSnap: 0.25,
+  /**
+   * The same step-up for a fall that lands a few pixels short of a ledge while pressing toward it.
+   * Off (0): with it on (0.15-0.25) the guide-following bot ends up on a one-way platform over the
+   * side_emberwake (seed 2) boss and never drops down (a bot weakness, verify/src/dynamic). Turn on
+   * once the bot drops through to reach a boss below it.
+   */
+  ledgeSnap: 0,
   /** A wall jump is allowed with the wall this far (tiles) off the body (Celeste: 3/8 of a body width). */
   wallJumpReach: 0.2,
   climbSpeed: 4.5,
