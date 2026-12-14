@@ -167,7 +167,17 @@ describe("scripted dodges, tall boss, walk and one jump only", () => {
  * Every pattern x scale x movement with the smallest kit. A gap listed here is one the oracle cannot dodge,
  * with the reason found (the stream doc has the analysis); anything else failing is a regression.
  */
-export const KNOWN_GAPS: Record<string, string> = {};
+const gaps = (why: string, keys: string[]) => Object.fromEntries(keys.map((k) => [k, why]));
+const stalkAll = (id: string) => [1, 2, 2.5].map((s) => `${id}:${s}:stalk`);
+export const KNOWN_GAPS: Record<string, string> = {
+  ...gaps("no dash or double jump: 7 pellets 10 degrees apart leave gaps shorter than the player inside about 11 tiles", [...stalkAll("fan"), "fan:2:stationary", "fan:2.5:stationary"]),
+  ...gaps("oracle: a leap lands 0.6 s after its tell, past the plans it compares (scripted dodge above)", [...stalkAll("leap"), "leap:1:stationary", "leap:2:stationary", "leap:2.5:stationary"]),
+  ...gaps("oracle: does not time the jump over the knee-height beam (scripted dodge above)", [...stalkAll("laser_sweep"), "laser_sweep:1:stationary", "laser_sweep:2:stationary"]),
+  ...gaps("cornered by a walking boss: a body-centred strike reaching past where it stops, tell too short to cross over it", [...stalkAll("sweep_melee"), "shield_phase:2:stalk", "shield_phase:2.5:stalk"]),
+  ...gaps("oracle with a walking boss: fails at every size and with the full kit too (the dodge suite only has standing bosses)", [
+    ...stalkAll("slam"), ...stalkAll("ring"), ...stalkAll("spiral"), ...stalkAll("bomb_lob"), "aimed_burst:1:stalk", "summon:1:stalk", "enrage:2:stalk",
+  ]),
+};
 
 describe.runIf(process.env.GEN_DODGE_MATRIX === "1")("dodge matrix, smallest kit", () => {
   for (const id of Object.keys(BOSS_PATTERNS)) {

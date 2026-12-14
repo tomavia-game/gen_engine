@@ -681,6 +681,14 @@ the dodge or move what the bots plan with are `it.todo`s that state the measured
 - Bosses: `FAIR.minRecovery` after every attack (machine), `FAIR.maxMinions`
   via `spawnMinion`, phase transitions clear the boss's projectiles, and during
   the intro and a phase transition the boss's body does no contact damage.
+- Side view, a grounded boss tall for the player's jump (`boss/helpers.ts`): its body harms only within
+  `harmBand` above its feet (`FAIR.sideBodyClear` of the jump height, so a floor jump clears a charge) and
+  within `harmHalfWidth` of its middle (`FAIR.sideBodyCross`, so a running floor jump crosses it).
+  `contactDamage` applies both; the charge and dash_combo warnings show the band (`chargeBand`). Both are
+  Infinity for any other boss. Proof: `boss/charge-clear.test.ts`, `boss/dodge-tall.test.ts` (the smallest
+  kit, walk and one jump at the lowest tiers, against bosses at 2 and 2.5 times the size).
+- Side-view `bomb_lob` marks only spots an arc under the shot-speed cap reaches (`lobReachX`), so every bomb
+  lands on its mark (`boss/bomb-marks.test.ts`).
 - Enemies spawn with `spawnT = FEEL.enemySpawnTime`: no contact damage, no damage taken.
 
 ## How to add an enemy archetype

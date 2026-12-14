@@ -209,6 +209,110 @@ What it says: the scripted person deals about 11 to 12 damage a second on both v
 - **A budget in wall-clock time made results depend on machine load** (two fixture checks failed only while other tests ran). Steering is budgeted in simulated seconds (`HUMAN_FIGHT_SECONDS`); the clock is an outer limit (20 times the nominal budget, or the time left on the job when the caller gives it), and a boss it cuts is reported as `human.boss_unmeasured`.
 - **The bot offers an attack only every 0.12 s**, so a person's real press gap is the profile's rounded up to the next offer (average 0.33 s becomes about 0.39 s) and a declined chance costs 0.12 s, less than `attackUptime` suggests. Known; the windows were set with it in.
 
+### The fairness floor's proof (tall bosses) (2026-12-14, worker g-floor)
+
+**The floor as it stands.** Side view, a boss on the ground that is tall for the player's jump (0.9 of its height above `FAIR.sideBodyTall` of the jump height): its body harms only within `FAIR.sideBodyClear` of the jump height above its feet (`harmBand`, the charge fix: a floor jump clears a charge, and the charge and dash_combo warnings show that band), and now also only within `harmHalfWidth` of its middle (`FAIR.sideBodyCross`, this round: a running floor jump crosses the harmful part while the feet are above the band, with a fifth to spare). Both are in `packages/sim/src/boss/helpers.ts`, applied by `contactDamage`, Infinity for every other boss (normal size, flying, top view, or already narrow enough for the player's run), so those fights replay byte for byte.
+
+**The proof.** The sim's dodge proof (`dodge-suite.ts`: the telegraph-reading oracle survives each pattern for 1,500 ticks at attack speed 5) only ever ran a standing boss of normal size against a player with a dash and a double jump. `packages/sim/src/boss/dodge-tall.test.ts` adds the smallest kit a side-view player can have (walk and one jump, speed and jump tier 1, no dash, no double jump) against bosses at 1, 2 and 2.5 times the size (the compiler clamps `look.scale` to 0.8..2.5), standing and walking at the player (`stalk`). The oracle was taught what the player is told: the band and the width (it sees the warnings), and among plans hit at the same moment it now prefers the one that leaves the danger soonest. The normal suite runs the body-wide patterns at scale 2 standing, the crossing and corner tests, and scripted dodges where the oracle's look-ahead is too short; `GEN_DODGE_MATRIX=1` runs the whole table below (about 25 minutes) and fails on any gap not listed in `KNOWN_GAPS` with its reason.
+
+Hits the oracle took in 1,500 ticks, smallest kit; "a → b" is before (the charge fix only) → after this round; "ok" is no hit.
+
+| Pattern | stand x1 | stand x2 | stand x2.5 | stalk x1 | stalk x2 | stalk x2.5 |
+|---|---|---|---|---|---|---|
+| charge | ok | ok | ok | ok | ok | ok |
+| slam | ok | ok | ok | 1 | 0 → 1 | 0 → 1 |
+| fan | 2 → ok | 4 → 2 | 3 → 1 | 14 → 12 | 14 → 12 | 14 → 12 |
+| ring | ok | ok | ok | 6 → 5 | 2 → 4 | 4 |
+| spiral | ok | ok | ok | 2 | 2 | 2 |
+| aimed_burst | ok | ok | ok | 1 | ok | ok |
+| rain | ok | ok | ok | ok | ok | ok |
+| summon | ok | ok | ok | 1 | 3 → ok | ok |
+| laser_sweep | 11 → 4 | 11 → 7 | 4 → ok | 3 → 2 | 3 → 2 | 2 → 1 |
+| leap | 4 → 3 | 7 → 8 | 7 | 4 → 2 | 10 | 10 |
+| teleport_strike | ok | ok | ok | ok | ok | ok |
+| wall | ok | ok | ok | ok | ok | ok |
+| spikes | 1 → ok | 1 → ok | 1 → ok | 2 → ok | 1 → ok | 2 → ok |
+| shield_phase | ok | ok | ok | ok | 1 | 1 → 2 |
+| bomb_lob | ok | 4 → ok | 4 → ok | 2 | 3 → 1 | 7 → 2 |
+| sweep_melee | ok | ok | ok | 1 | 1 | 1 |
+| dash_combo | ok | 1 → ok | 1 → ok | ok | 1 → ok | 1 → ok |
+| enrage | ok | ok | ok | 1 → ok | 0 → 1 | 1 → ok |
+
+**What failed, and what was fixed.**
+
+| Found | Cause | Fix | Test |
+|---|---|---|---|
+| Nobody without a dash or a double jump can get past a standing boss at twice the size, so any corner it walks them into has no way out (the "body contact" of the scripted Bit Bounce fight) | At speed tier 1 a running jump crosses about 3 tiles while the feet are above the band; the body harmed across 3.8 (4.6 at 2.5) | `FAIR.sideBodyCross` 0.8 and `harmHalfWidth`: harm only within the width that jump crosses. Bosses it touches: scale above about 1.7 at speed tier 3, 1.9 at tier 4, 2.2 at tier 5 | `dodge-tall.test.ts`: a running jump carries the player over a standing boss at 2 and 2.5 (walking into it still hurts); cornered by a walking boss, a jump gets out over it. All four fail with the floor switched off |
+| dash_combo at 2 and 2.5 hit a player who jumped it | The dash is short and stopped under the airborne player, who landed on the body | The same width floor (the player carries on across) | Oracle survives dash_combo at scale 2 |
+| bomb_lob at 2 and 2.5: a bomb burst where nothing was marked, then two fire pools left no floor between them | A target beyond what an arc under the shot-speed cap reaches got a clamped launch speed and fell short. At every size for far targets; a tall boss throws from higher up and the scattered marks are farther | Targets move in to the farthest spot an arc under the cap reaches (`lobReachX` in `ai/archetypes/lobber.ts`), so each mark is where its bomb lands. Targets in reach are unchanged | `boss/bomb-marks.test.ts` (fails without the fix: bursts 1.3 to 4.3 tiles from the nearest mark) |
+| spikes (1 hit at every size) | Oracle: a plan hit in the same tick as every other was chosen on cost alone | The oracle's tie-break (test-only) | Matrix |
+
+**What is left, and why it is not fixed here.**
+
+- **fan, side view, no dash and no double jump (every size).** Seven pellets 10 degrees apart (five at power 1 and 2, 15 degrees) leave gaps shorter than the player inside about 11 tiles, and the fan is aimed at the player's middle: nothing a single jump can do clears it at the distance a walking boss keeps. A dash's invulnerability or a second jump is the dodge the pattern was built for. This is probably the "unlabelled hits during the boss's moves" of the scripted fight (Metastable fans at power 1, so five pellets). The floor it needs, for stream C: in side view, when the player has neither a dash nor a double jump, the fan leaves one gap at least `wallGap` (the player's height plus 0.7, the side-view wall's rule) at the locked distance, beside the player rather than on them, so a step or a hop puts them in it. It changes what the fan looks like and how it is dodged, so it is a design call, not a few lines.
+- **Cornered by a walking boss: sweep_melee (every size), shield_phase (2 and 2.5).** Their reach is measured from the boss's middle and grows with its width (`sweepR` = half-width + 2, `burstR` = half-width + 2.2), and `stalk` stops at 2.5 tiles plus half its width measured from middle to middle, which with the boss's middle high up leaves the player inside the reach. A player in a corner must cross over the boss during the tell; with the width floor that takes about half a second, the tell at attack speed 5 is 0.5 s. At Metastable's speed 1 (1.1 s) it is enough. The floor, if wanted: a tall grounded boss that stalks stops, measured across the floor, outside the reach of its own body-centred strikes plus the player's half-size (a few lines in `boss/movement.ts`), so a cornered player is out of reach standing still. Not done: it changes how close every tall stalking boss comes, which the replay gate and the human profiles would need to judge.
+- **leap and laser_sweep: the oracle's limits, not the game's.** A leap lands 0.6 s after its tell ends, beyond the plans the oracle compares; a person who runs from the mark once it stops following them gets out with room to spare (0.85 s to cover 3.6 tiles at 6 tiles a second; at 2.5, 4.1 tiles). The laser's beam at knee height is cleared by a jump started in the last fifth of the tell; the head-height one by standing. Both are proven by scripted dodges in `dodge-tall.test.ts` at 2 and 2.5.
+- **slam, ring, spiral, bomb_lob, aimed_burst, summon, enrage while walking.** The oracle fails these at every size and with the full kit too (dash and double jump, tier 3: fan, ring, rain, laser, spikes, spiral and summon fail with a walking boss); the dodge suite never had a moving boss. Not a floor question; listed in `KNOWN_GAPS` so the matrix shows any new one.
+
+**Stored games with a side-view boss drawn above normal size** (task for the replay gate; `/repro/` copies of the clockwork-mouse study left out; a jump tier 1 player also makes a scale-1 boss tall, none of the stored games has one). "Player starts with" is `player.abilities`; "Ability items" are dash or double-jump items somewhere in the game (whether they come before the boss is not worked out here). "Height floor" is the charge fix, "Width floor" this round's `sideBodyCross`; "Side bomb_lob" means the bomb change can alter the fight. A replay line can only change for a row with a "yes".
+
+| File | Boss | Scale | Body | Movement | Player starts with | Ability items in the game | Jump/speed tier | Height floor (charge fix) | Width floor (this round) | Side bomb_lob |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `a_boss_rush_against_the_four_seasons.json` | verdance | 1.2 | ground | stalk | double_jump | dash | 4/4 | no | no | no |
+| `a_boss_rush_against_the_four_seasons.json` | solarch | 1.4 | flying | hover | double_jump | dash | 4/4 | no | no | no |
+| `a_boss_rush_against_the_four_seasons.json` | harrow | 1.8 | ground | patrol | double_jump | dash | 4/4 | yes | no | no |
+| `a_boss_rush_against_the_four_seasons.json` | hiemal | 1.6 | ground | stalk | double_jump | dash | 4/4 | yes | no | no |
+| `flesh-a/make_minecraft.json` | king_grumblock | 2 | ground | patrol | double_jump,stomp | - | 4/4 | yes | yes | yes |
+| `flesh-b/a_side_scrolling_platformer_about_a_fox_who_coll.json` | grimfeather | 2 | flying | hover | wall_jump,stomp | dash,double_jump | 3/3 | no | no | no |
+| `open-d/an_open_world_fantasy_kingdom_where_you_ride_a_h.json` | emberwing | 2 | flying | hover | stomp | dash,double_jump | 3/3 | no | no | no |
+| `open-d/an_open_world_pirate_archipelago_where_you_sail.json` | the_kraken | 2 | ground | hover | wall_jump,stomp | dash,double_jump | 3/3 | yes | yes | no |
+| `regional-check/a_boss_rush_against_the_four_seasons.json` | bloom_knight | 1.2 | ground | stalk | dash,double_jump | - | 3/4 | no | no | no |
+| `regional-check/a_boss_rush_against_the_four_seasons.json` | sunbright | 1.5 | flying | hover | dash,double_jump | - | 3/4 | no | no | no |
+| `regional-check/a_boss_rush_against_the_four_seasons.json` | old_harrow | 2 | ground | stationary | dash,double_jump | - | 3/4 | yes | yes | no |
+| `regional-check/a_boss_rush_against_the_four_seasons.json` | frost_marshal | 1.4 | ground | patrol | dash,double_jump | - | 3/4 | yes | no | no |
+| `regional-check/a_boss_rush_against_the_four_seasons.json` | the_turning_year | 1.8 | flying | hover | dash,double_jump | - | 3/4 | no | no | no |
+| `regional-check/a_hard_precision_platformer_about_a_paper_bird_e.json` | the_blaze | 2 | ground | patrol | wall_jump,dash | double_jump | 3/4 | yes | yes | no |
+| `regional-check/a_metroidvania_lite_in_a_sunken_clockwork_city.json` | the_regulator | 2 | ground | patrol | dash | - | 3/3 | yes | yes | no |
+| `regional-check/a_paper_boat_saves_the_books_of_a_library_that_i.json` | gloomwater | 2 | flying | hover | swim,stomp | dash,double_jump | 3/3 | no | no | no |
+| `regional-check/a_small_ember_spirit_carries_fire_up_a_frozen_mo.json` | frost_warden | 2 | ground | stalk | wall_jump | dash,double_jump | 3/3 | yes | yes | no |
+| `reliability-a/a_boss_rush_against_the_four_seasons.json` | bloomwarden | 1.3 | ground | stalk | dash | double_jump | 3/4 | yes | no | no |
+| `reliability-a/a_boss_rush_against_the_four_seasons.json` | solara | 1.4 | flying | hover | dash | double_jump | 3/4 | no | no | no |
+| `reliability-a/a_boss_rush_against_the_four_seasons.json` | harvest_king | 1.8 | ground | stalk | dash | double_jump | 3/4 | yes | no | no |
+| `reliability-a/a_boss_rush_against_the_four_seasons.json` | frost_regent | 1.6 | ground | patrol | dash | double_jump | 3/4 | yes | no | no |
+| `reliability-a/a_hard_precision_platformer_about_a_paper_bird_e.json` | the_blaze | 2 | flying | hover | wall_jump,dash | double_jump | 3/4 | no | no | no |
+| `reliability-a/a_metroidvania_lite_in_a_sunken_clockwork_city.json` | drowned_regulator | 2 | ground | stalk | dash | - | 3/3 | yes | yes | no |
+| `reliability-a/a_paper_boat_saves_the_books_of_a_library_that_i.json` | burst_drain | 1.6 | flying | hover | swim,stomp | double_jump | 3/3 | no | no | no |
+| `reliability-a/a_small_ember_spirit_carries_fire_up_a_frozen_mo.json` | vorn | 2 | ground | stalk | wall_jump | dash,double_jump | 3/3 | yes | yes | no |
+| `reliability-b/a_boss_rush_against_the_four_seasons.json` | bloom_stag | 1.3 | ground | stalk | wall_jump,stomp | dash,double_jump | 3/3 | yes | no | no |
+| `reliability-b/a_boss_rush_against_the_four_seasons.json` | the_turning_year | 2 | flying | hover | wall_jump,stomp | dash,double_jump | 3/3 | no | no | no |
+| `reliability-b/a_metroidvania_lite_in_a_sunken_clockwork_city.json` | the_tidewarden | 2 | ground | patrol | dash | - | 3/3 | yes | yes | no |
+| `reliability-b/a_small_ember_spirit_carries_fire_up_a_frozen_mo.json` | hoarfrost_warden | 2 | ground | stalk | wall_jump | dash,double_jump | 3/3 | yes | yes | no |
+| `reliability-c/a_boss_rush_against_the_four_seasons.json` | verdana | 1.2 | ground | stalk | dash | double_jump | 3/4 | no | no | no |
+| `reliability-c/a_boss_rush_against_the_four_seasons.json` | helion | 1.5 | flying | hover | dash | double_jump | 3/4 | no | no | no |
+| `reliability-c/a_boss_rush_against_the_four_seasons.json` | grimbark | 2 | ground | stalk | dash | double_jump | 3/4 | yes | yes | no |
+| `reliability-c/a_boss_rush_against_the_four_seasons.json` | queen_rime | 1.6 | ground | patrol | dash | double_jump | 3/4 | yes | no | no |
+| `reliability-c/a_hard_precision_platformer_about_a_paper_bird_e.json` | ashmaw | 2 | ground | patrol | wall_jump | dash,double_jump | 3/4 | yes | yes | no |
+| `reliability-c/a_metroidvania_lite_in_a_sunken_clockwork_city.json` | tidewarden | 2 | ground | stalk | dash | - | 3/3 | yes | yes | no |
+| `reliability-c/a_paper_boat_saves_the_books_of_a_library_that_i.json` | old_gush | 1.6 | flying | hover | double_jump,stomp | - | 4/4 | no | no | yes |
+| `reliability-c/a_rowing_adventure_across_foggy_islands_to_reach.json` | clawback | 2 | ground | stalk | wall_jump | dash,double_jump | 3/3 | yes | yes | no |
+| `reliability-c/a_small_ember_spirit_carries_fire_up_a_frozen_mo.json` | the_frost_warden | 2 | ground | stalk | wall_jump | dash,double_jump | 3/4 | yes | yes | no |
+| `savant-a/a_dungeon_crawler_where_you_are_a_goblin_account.json` | head_auditor_grumm | 1.5 | ground | patrol | wall_jump,stomp | dash,double_jump | 3/3 | yes | no | no |
+| `savant-a/a_hard_precision_platformer_about_a_paper_bird_e.json` | the_red_index | 1.5 | flying | hover | dash,wall_jump,glide | double_jump | 4/4 | no | no | no |
+| `savant-a/a_side_scrolling_platformer_about_a_fox_who_coll.json` | owl_king_vane | 1.7 | flying | stalk | wall_jump,light | dash,double_jump | 4/3 | no | no | no |
+| `text-after/a_metroidvania_lite_in_a_sunken_clockwork_city.json` | pump_warden | 1.5 | ground | stalk | dash | - | 3/3 | yes | no | no |
+| `text-after/a_small_ember_spirit_carries_fire_up_a_frozen_mo.json` | glacier_ram | 1.5 | ground | stalk | wall_jump | dash,double_jump | 3/3 | yes | no | no |
+| `text-after/a_small_ember_spirit_carries_fire_up_a_frozen_mo.json` | hoarfrost | 2 | flying | hover | wall_jump | dash,double_jump | 3/3 | no | no | no |
+| `text-before/a_metroidvania_lite_in_a_sunken_clockwork_city.json` | the_regulator | 1.8 | ground | stalk | dash | - | 3/3 | yes | yes | no |
+| `text-before/a_paper_boat_saves_the_books_of_a_library_that_i.json` | mother_mildew | 1.8 | flying | hover | swim | double_jump | 3/3 | no | no | no |
+| `text-before/a_small_ember_spirit_carries_fire_up_a_frozen_mo.json` | hoarfrost_warden | 1.6 | ground | stalk | wall_jump,light | dash,double_jump | 3/3 | yes | no | no |
+| `text-check/a_small_ember_spirit_carries_fire_up_a_frozen_mo.json` | frost_warden | 2 | ground | stalk | wall_jump | dash,double_jump | 3/3 | yes | yes | no |
+| `docs/study/2026-12-14/bundles/clockwork-mouse.json` | brass_owl | 2 | flying | hover | wall_jump,stomp | dash,double_jump | 3/4 | no | no | no |
+| `docs/study/2026-12-14/data/clockwork-mouse/bundle.json` | brass_owl | 2 | flying | hover | wall_jump,stomp | dash,double_jump | 3/4 | no | no | no |
+| `packages/verify/src/dynamic/human/fixtures/bitbounce.v1.json` | metastable | 2 | ground | stalk | wall_jump,stomp | dash,double_jump | 3/3 | yes | yes | no |
+| `packages/verify/src/dynamic/human/fixtures/clockwork-mouse.a.json` | brass_owl | 2 | flying | hover | wall_jump,stomp | dash,double_jump | 3/4 | no | no | no |
+
+Bit Bounce: Metastable is a stalking scale-2 boss against a speed 3, jump 3 player who starts with wall jump and stomp (the dash and double-jump chips exist in the game; the scripted fight in the real player had neither). Its fight changes through the width floor only (no bomb_lob).
+
 ### Weak, and not done yet
 
 - The profiles' numbers are researched where research exists (reaction, reading, lapses) and estimates elsewhere (attack uptime, wrong presses, learning, patience); `docs/feedback/research/human-play.md` marks which. Real play will correct them through the calibration file; until stream H's export has data they are the best available guess.
