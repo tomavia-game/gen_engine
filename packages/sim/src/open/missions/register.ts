@@ -13,6 +13,7 @@ import { OBJECTIVE_IMPLS } from "../../logic/quests";
 import { OBJECT_IMPLS } from "../../objects";
 import { MISSION_FAIL_IMPLS } from "../impls";
 import { registerOpenSystem } from "../systems";
+import { registerStageRule } from "./acts";
 import { connectVehicles } from "./connect";
 import { registerMissionGuides } from "./describe";
 import { MISSION_FAILS_IMPL } from "./fails";
@@ -23,6 +24,7 @@ import { missionSystem } from "./system";
 
 registerOpenSystem(missionSystem);
 Object.assign(OBJECTIVE_IMPLS, MISSION_OBJECTIVES);
+registerStageRule();
 Object.assign(MISSION_FAIL_IMPLS, MISSION_FAILS_IMPL);
 Object.assign(OBJECT_IMPLS, { race_gate: RACE_GATE });
 Object.assign(TRIGGER_IMPLS, { mission_failed: {} });
