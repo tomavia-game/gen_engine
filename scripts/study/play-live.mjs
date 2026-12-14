@@ -32,7 +32,8 @@
 //   --sim-limit SEC    stop after this many sim seconds of play (default none)
 //   --scenario wreck   instead of following the guide: steal a car and destroy a second one by ramming,
 //                      with a shot at each damage stage in each camera (live/wreck.mjs; writes wreck.md).
-//                      --wreck-cameras overhead,chase,first  --wreck-start-hp 0.35 (start targets weakened)
+//                      --wreck-cameras chase,overhead,first  --wreck-start-hp 0.35 (weakened after the intact shot)
+//                      --wreck-2d (a frame of the husk with the graphics set to 2D at the end)
 //   --react SEC        reaction delay before stepping out of a telegraphed attack (default 0.35 sim s)
 //   --trace            log what the player does each slice (position, keys held, target) to log.jsonl
 //
@@ -424,7 +425,7 @@ try {
   run.firstTick = 0;
   const scenario = arg("scenario", "");
   if (scenario === "wreck") {
-    await wreckScenario(h, player, { cameras: arg("wreck-cameras", "overhead,chase,first").split(","), startHp: Number(arg("wreck-start-hp", "0")), out });
+    await wreckScenario(h, player, { cameras: arg("wreck-cameras", "chase,overhead,first").split(","), startHp: Number(arg("wreck-start-hp", "0")), out, also2d: flag("wreck-2d") });
   } else if (scenario) throw new Error(`unknown --scenario ${scenario}`);
   const states = scenario ? [] : resolveStates(fromState, runDir);
   if (states.length) run.segments = [];
