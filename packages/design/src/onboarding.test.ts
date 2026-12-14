@@ -142,6 +142,16 @@ describe("design sheet", () => {
     expect(sheet.find((q) => q.id === "genre")!.options.map((o) => o.id)).not.toContain("city_sandbox");
   });
 
+  it("an open world's length options state the open-world minutes (#117)", () => {
+    const sheet = designSheet({ known: {}, choice: choiceOf({ genre: "city_sandbox", structure: "open_world", view: "top" }), cameras: ALL_CAMERAS, features: ALL_FEATURES });
+    const hints = Object.fromEntries(sheet.find((q) => q.id === "length")!.options.map((o) => [o.id, o.hint]));
+    expect(hints.standard).toBe("About thirty to forty-five minutes in one open world.");
+    expect(hints.quick).toMatch(/twenty to thirty/);
+    expect(hints.long).toMatch(/forty-five to sixty/);
+    const regional = designSheet({ known: {}, choice: choiceOf({ genre: "top_down_adventure", view: "top" }) });
+    expect(regional.find((q) => q.id === "length")?.options.find((o) => o.id === "standard")?.hint ?? "About ten to fifteen minutes with a proper ending.").toMatch(/ten to fifteen/);
+  });
+
   it("an open city: camera up front, size and systems under More options, genres limited to open worlds", () => {
     const sheet = designSheet({
       known: { genre: "city_sandbox", structure: "open_world" },

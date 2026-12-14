@@ -95,6 +95,8 @@ describe("the plan phase", () => {
     expect(() => parseSpec(spec)).not.toThrow();
     expect(spec.open?.story?.acts.map((a) => a.title)).toEqual(CITY_ACTS);
     expect(spec.meta.title).toBe((planned.state as { brief: { title: string } }).brief.title);
+    // The plan states the play time the spec ships (#117).
+    expect(planned.plan.minutes).toBe(spec.meta.minutes);
   });
 
   it("checks free text the way intake checks a prompt, and never rewrites it", async () => {

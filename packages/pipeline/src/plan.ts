@@ -13,6 +13,7 @@
  *   the mature themes it adds). It never rewrites the text.
  */
 import { fleshPlan, fleshSystems } from "./authoring/flesh";
+import { specMinutes } from "./authoring/axes";
 import type { CheckNotes, GamePlan, JobCost, PipelineHost, PipelineInput, PlanOutput, RunPlan } from "@gen/spec";
 import { BRIEF_EXTRA_KEYS, briefSchema, type BriefOut } from "./authoring/schemas";
 import type { StoryOut } from "./authoring/story";
@@ -133,7 +134,8 @@ export function gamePlanOf(state: PlanState, run: Pick<Run, "open" | "axes" | "n
     cast: [{ name: t(b.player?.name, 40), role: "You", about: t(s?.player?.want || b.player?.concept, 200) }, ...cast].filter((c) => c.name).slice(0, 13),
     story,
     systems: systems.filter(Boolean),
-    minutes: Math.max(5, Math.min(90, Math.round(Number(b.minutes) || (run.open ? 45 : 15)))),
+    // The same figure compile writes to meta.minutes (#117).
+    minutes: specMinutes(run.axes, b.minutes, !!run.open),
     ...(run.notes.length ? { caveats: run.notes.map((n) => t(n, 200)) } : {}),
   };
 }
