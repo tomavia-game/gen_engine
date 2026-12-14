@@ -6,6 +6,7 @@
 import type { View } from "@gen/spec";
 import { PAD_TUNING, Pad, padButtons } from "./bindings";
 import { OPEN_PAD_BUTTONS, TRIGGERS, type BindingProfile } from "./openBindings";
+import type { CompiledBindings } from "./compiled";
 import { radialDeadZone, type Vec } from "./stick";
 
 export interface PadButtonLike {
@@ -52,12 +53,17 @@ function held(b: PadButtonLike | undefined, index: number): boolean {
   return b.pressed || b.value > 0.5;
 }
 
-export function readPads(pads: ReadonlyArray<PadLike | null | undefined>, view: View, profile: BindingProfile = "classic"): PadState {
+/**
+ * Merge every connected pad into one snapshot. `bindings` is the compiled bindings in force
+ * (input/compiled.ts), or a profile for the default tables of that profile and view.
+ */
+export function readPads(pads: ReadonlyArray<PadLike | null | undefined>, view: View, bindings: BindingProfile | CompiledBindings = "classic"): PadState {
   let mx = 0, my = 0, ax = 0, ay = 0, aimMag = 0, buttons = 0, navX = 0, navY = 0, lt = 0, rt = 0, driveButtons = 0;
   let active = false;
   const raw = new Set<number>();
+  const profile = typeof bindings === "string" ? bindings : bindings.profile;
   const open = profile === "open";
-  const map = open ? OPEN_PAD_BUTTONS : padButtons(view);
+  const map = typeof bindings !== "string" ? bindings.padButtons : open ? OPEN_PAD_BUTTONS : padButtons(view);
   for (const pad of pads) {
     if (!pad || pad.connected === false) continue;
     for (let i = 0; i < pad.buttons.length; i++) if (held(pad.buttons[i], i)) raw.add(i);

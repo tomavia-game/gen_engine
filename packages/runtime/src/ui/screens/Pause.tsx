@@ -8,6 +8,7 @@ import { OpenControls } from "../open/Controls";
 import { Icon, type IconName } from "../icons";
 import { actionName } from "../labels";
 import { ObjectivesSummary } from "./Summary";
+import { ControlsScreen } from "./Controls";
 import { ACTION_BUTTON, type Action } from "../../input/bindings";
 
 const VOLUME_KEY = "gx.volume";
@@ -132,14 +133,17 @@ export function ControlsReference(): ReactElement {
 export const CAMERA_NAMES: Record<CameraMode, string> = { overhead: "From above", chase: "Behind", first: "First person" };
 
 export function PauseMenu({ onResume, onRestart, onVolume }: { onResume(): void; onRestart(): void; onVolume(m: number, s: number): void }): ReactElement {
-  const { sound, graphics, cameraChoice } = useHud();
+  const { sound, graphics, cameraChoice, controls } = useHud();
   const ref = useRef<HTMLDivElement>(null);
   const [gfx, setGfx] = useState<"2d" | "3d">(() => graphics?.current() ?? "3d");
   const [cam, setCam] = useState<CameraMode>(() => cameraChoice?.current() ?? "overhead");
   const camModes = cameraChoice?.modes() ?? [];
   const [vol, setVol] = useState<Volume>(() => loadVolume() ?? { music: 0.8, sfx: 0.8 });
   const [confirming, setConfirming] = useState(false);
-  useMenu(ref, { onBack: () => { sound("ui_back"); onResume(); }, onMove: () => sound("ui_move") });
+  // Pause, Controls (only when the shell offers a ControlsChoice): a screen of its own over the pause menu.
+  const [sub, setSub] = useState<"controls" | null>(null);
+  const [fromControls, setFromControls] = useState(false);
+  useMenu(ref, { onBack: () => { sound("ui_back"); onResume(); }, onMove: () => sound("ui_move"), active: sub === null });
   useEffect(() => {
     if (!confirming) return;
     const t = setTimeout(() => setConfirming(false), 3000);
@@ -150,6 +154,7 @@ export function PauseMenu({ onResume, onRestart, onVolume }: { onResume(): void;
     saveVolume(v);
     onVolume(v.music, v.sfx);
   };
+  if (sub === "controls" && controls) return <ControlsScreen onBack={() => { setFromControls(true); setSub(null); }} />;
   return (
     <div className="gx-screen gx-scrim" style={{ zIndex: 3 }}>
       <div className="gx-panel gx-modal gx-pause" ref={ref} role="dialog" aria-label="Paused">
@@ -162,7 +167,7 @@ export function PauseMenu({ onResume, onRestart, onVolume }: { onResume(): void;
         <ObjectivesSummary compact />
         <div className="gx-pause-cols">
           <div className="gx-menu">
-            <button type="button" className="gx-btn" data-gx-autofocus="" {...{ [NAV_ATTR]: "" }} onClick={() => { sound("ui_select"); onResume(); }}>
+            <button type="button" className="gx-btn" {...(fromControls ? {} : { "data-gx-autofocus": "" })} {...{ [NAV_ATTR]: "" }} onClick={() => { sound("ui_select"); onResume(); }}>
               <Icon name="play" /> Resume
             </button>
             <button
@@ -212,6 +217,18 @@ export function PauseMenu({ onResume, onRestart, onVolume }: { onResume(): void;
                 }}
               >
                 <Icon name="route" /> Camera: {CAMERA_NAMES[cam]} <span style={{ opacity: 0.7, fontWeight: 400 }}>(switch to {CAMERA_NAMES[camModes[(camModes.indexOf(cam) + 1) % camModes.length] ?? "overhead"]})</span>
+              </button>
+            )}
+            {controls && (
+              <button
+                type="button"
+                className="gx-btn"
+                data-gx-controls-open=""
+                {...(fromControls ? { "data-gx-autofocus": "" } : {})}
+                {...{ [NAV_ATTR]: "" }}
+                onClick={() => { sound("ui_select"); setSub("controls"); }}
+              >
+                <Icon name="key" /> Controls <span style={{ opacity: 0.7, fontWeight: 400 }}>(change keys and buttons)</span>
               </button>
             )}
           </div>

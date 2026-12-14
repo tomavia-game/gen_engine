@@ -88,6 +88,8 @@ export async function runJob(jobId: string, deps: ServerDeps): Promise<void> {
     jobId, gameId, prompt: job.prompt, answers: job.answers ?? {}, intake: job.intake, seed: job.seed ?? 1,
     ...(isConfirmedMature(job.mature) ? { mature: true } : {}),
     ...(job.notes ? { notes: job.notes } : {}),
+    // The sheet's controls go to the plan phase and the build alike, so a plan review keeps them.
+    ...(job.controls ? { controls: job.controls } : {}),
   };
   try {
     if (job.phase === "plan") {
