@@ -69,7 +69,7 @@ The pipeline reads its configuration from `host.env`. On AWS these are Lambda en
 | `SUBQ_BASE_URL` | `https://api.subq.ai/v1` | SubQ's OpenAI-compatible endpoint. |
 | `MODEL_IMAGE`, `MODEL_IMAGE_FAST` | `gpt-image-2.6-sunburst`, `gpt-image-2.6-flare` | Image models. |
 | `MAX_IMAGES_PER_GAME` | 4 in code, 6 on the stack | Image cap per game (title card included), clamped to 0..12. |
-| `MAX_USD_PER_GAME` | 1.5 in code, 4 on the stack | No new image is started if the game's metered spend, plus $0.06 held for every image already taken and still in flight (`IMAGE_RESERVE_USD`, `CostMeter.reserve`), plus $0.06 for the new one would exceed this, so images started together cannot overshoot it. It does not stop text stages. |
+| `MAX_USD_PER_GAME` | 1.5 in code, 4 on the stack | No new image is started if the game's metered spend, plus the hold of every image already taken and still in flight (`imageHold(kind)` in `assets/resolve.ts`, priced from the prices table: a sprite $0.048, a title card $0.0705, an edit $0.063; `CostMeter.reserve`), plus the hold of the new one would exceed this, so images started together cannot overshoot it. It does not stop text stages. |
 | `PIPELINE_DEADLINE_MS` | 170000 | Overall deadline. |
 | `PIPELINE_NO_IMAGES` | unset | `1` turns image generation off (smoke runs do this unless a prompt asks for images). |
 | `PIPELINE_STATE_IMAGES` | unset | `1` lets the visual plan spend what is left of the image allowance: base sprites for prominent wrong-kind or poor slots, then the state images it earns (see "The visual plan"). Off, the plan only reports. |
