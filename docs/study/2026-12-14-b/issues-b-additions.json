@@ -2,46 +2,168 @@
   {
     "number": 35,
     "seen_add": "drowned-archive-b (fixed)",
-    "comment": "Round B, `drowned-archive` (game `ecdsffnywgtx937j`, same prompt as round A): fixed for this game. No conversation carries `advance_quest`; in the real player talking to Mara moves the main quest one stage, to Pell (`docs/study/2026-12-14-b/data/drowned-archive/live/009-quest_advanced.webp`), and every winning bot run fights the Ink Warden (`botplay.md`)."
+    "comment": "Round B, `drowned-archive` (game `ecdsffnywgtx937j`, same prompt as round A): fixed for this game. No conversation carries `advance_quest`; in the real player talking to Mara moves the main quest one stage, to Pell (`docs/study/2026-12-14-b/data/drowned-archive/live/009-quest_advanced.webp`), and every winning bot run fights the Ink Warden (`botplay.md`).",
+    "posted": true
   },
   {
     "number": 54,
     "seen_add": "drowned-archive-b (fixed)",
-    "comment": "Round B, `drowned-archive`: the build played the Ink Warden (its playtest sentence: \"our average player beat Ink Warden on the first try\") and the study's bots fight it in every run: first try at high skill on all three seeds, a second try at mid on two of three, the low bot loses on two. Fixed for this game."
+    "comment": "Round B, `drowned-archive`: the build played the Ink Warden (its playtest sentence: \"our average player beat Ink Warden on the first try\") and the study's bots fight it in every run: first try at high skill on all three seeds, a second try at mid on two of three, the low bot loses on two. Fixed for this game.",
+    "posted": true
   },
   {
     "number": 67,
     "seen_add": "drowned-archive-b (fixed)",
-    "comment": "Round B, `drowned-archive`: no ladder step ran (only `seed+1`), and the locks are in the world: brass-key doors `hall_door` and `raft_door`, the Vault Key door, a plate-held door and a switch-held door, and ability gates for light and swim. The keys open things. Fixed for this game."
+    "comment": "Round B, `drowned-archive`: no ladder step ran (only `seed+1`), and the locks are in the world: brass-key doors `hall_door` and `raft_door`, the Vault Key door, a plate-held door and a switch-held door, and ability gates for light and swim. The keys open things. Fixed for this game.",
+    "posted": true
   },
   {
     "number": 134,
     "seen_add": "drowned-archive-b",
-    "comment": "Round B, `drowned-archive` (`botplay.md`): every death in the Deep Vault shows the game's lose text \"The Ink Warden overwhelmed you. Bomb the inkwell pylons when its shield is up...\", also when a Seal Knight or an Ink Lurker in an ordinary combat room did it (5 such deaths over 9 runs, e.g. play seed, low, 3:03, Seal Knight, combat room at 86.2,5.9). In the Drowned Stacks the same kind of death gets the right card (\"An Ink Lurker knocked you down in the Drowned Stacks...\")."
+    "comment": "Round B, `drowned-archive` (`botplay.md`): every death in the Deep Vault shows the game's lose text \"The Ink Warden overwhelmed you. Bomb the inkwell pylons when its shield is up...\", also when a Seal Knight or an Ink Lurker in an ordinary combat room did it (5 such deaths over 9 runs, e.g. play seed, low, 3:03, Seal Knight, combat room at 86.2,5.9). In the Drowned Stacks the same kind of death gets the right card (\"An Ink Lurker knocked you down in the Drowned Stacks...\").",
+    "posted": true
   },
   {
     "number": 50,
     "seen_add": "drowned-archive-b",
-    "comment": "Round B, `drowned-archive`: Lantern Oil \"Bought at Tolly's Lamp Shop after Pell returns\" and Cork Boots \"Bought at Tolly's Lamp Shop after Ivo returns\", toasts \"Pell is safe. Tolly now sells Lantern Oil\" and \"Ivo is safe. Tolly now sells Cork Boots\", Pell and Ivo say to buy them from Tolly: both are given straight to the player by rules (`pell_home_stock`, `ivo_home_stock`), and Tolly's stock never changes (Tea Cake, Inkpot Bomb). Choosing the Steel Quill gives it twice (the choice's `give_item` and rule `choice_steel_quill`). Six `flag.unused` warnings shipped (pell_home, ivo_home, dara_home, chose_heart_page, torch_a_lit, torch_b_lit)."
+    "comment": "Round B, `drowned-archive`: Lantern Oil \"Bought at Tolly's Lamp Shop after Pell returns\" and Cork Boots \"Bought at Tolly's Lamp Shop after Ivo returns\", toasts \"Pell is safe. Tolly now sells Lantern Oil\" and \"Ivo is safe. Tolly now sells Cork Boots\", Pell and Ivo say to buy them from Tolly: both are given straight to the player by rules (`pell_home_stock`, `ivo_home_stock`), and Tolly's stock never changes (Tea Cake, Inkpot Bomb). Choosing the Steel Quill gives it twice (the choice's `give_item` and rule `choice_steel_quill`). Six `flag.unused` warnings shipped (pell_home, ivo_home, dara_home, chose_heart_page, torch_a_lit, torch_b_lit).",
+    "posted": true
   },
   {
     "number": 86,
     "seen_add": "drowned-archive-b",
-    "comment": "Round B, `drowned-archive`: the 60-penny sword is gone, but so is the purchase the prompt asked for (\"buy lantern oil and a better quill-sword from the shop in town\"): Tolly sells Tea Cakes (4) and Inkpot Bombs (40); the oil is handed over by a rule and the Steel Quill is one of Pell's two thank-you gifts. Nothing checks that the shop sells what the prompt said to buy."
+    "comment": "Round B, `drowned-archive`: the 60-penny sword is gone, but so is the purchase the prompt asked for (\"buy lantern oil and a better quill-sword from the shop in town\"): Tolly sells Tea Cakes (4) and Inkpot Bombs (40); the oil is handed over by a rule and the Steel Quill is one of Pell's two thank-you gifts. Nothing checks that the shop sells what the prompt said to buy.",
+    "posted": true
   },
   {
     "number": 105,
     "seen_add": "drowned-archive-b",
-    "comment": "Round B, `drowned-archive` (v1, before the creator's edit \"Add more water to the lower floors\" was applied): still 13 water tiles in the Upper Stacks and none in the Drowned Stacks or the Deep Vault (`buildWorld` on seed 361983706). Swimming is a door (`drowned_stacks_door_o1`, gate `ability swim`). The Drowned Stacks banner says \"Ink Lurkers hide in the water\"."
+    "comment": "Round B, `drowned-archive` (v1, before the creator's edit \"Add more water to the lower floors\" was applied): still 13 water tiles in the Upper Stacks and none in the Drowned Stacks or the Deep Vault (`buildWorld` on seed 361983706). Swimming is a door (`drowned_stacks_door_o1`, gate `ability swim`). The Drowned Stacks banner says \"Ink Lurkers hide in the water\".",
+    "posted": true
   },
   {
     "number": 106,
     "seen_add": "drowned-archive-b",
-    "comment": "Round B, `drowned-archive`: the rescues are still `talk` stages. The scribes now say they are going home and set `pell_home`, `ivo_home`, `dara_home`, but nothing reads those flags (shipped `flag.unused` warnings), so nobody appears in Inkwell Town."
+    "comment": "Round B, `drowned-archive`: the rescues are still `talk` stages. The scribes now say they are going home and set `pell_home`, `ivo_home`, `dara_home`, but nothing reads those flags (shipped `flag.unused` warnings), so nobody appears in Inkwell Town.",
+    "posted": true
   },
   {
     "number": 92,
     "seen_add": "drowned-archive-b",
-    "comment": "Round B, `drowned-archive`: the build's playtest sentence drops the article: \"our average player beat Ink Warden on the first try\"; the model's stage line \"Defeat the Ink Warden in Warden's Vault\" still drops it before a place name."
+    "comment": "Round B, `drowned-archive`: the build's playtest sentence drops the article: \"our average player beat Ink Warden on the first try\"; the model's stage line \"Defeat the Ink Warden in Warden's Vault\" still drops it before a place name.",
+    "posted": true
+  },
+  {
+    "number": 176,
+    "seen_add": [
+      "drowned-archive-b-06"
+    ],
+    "comment": "**Same defect, measured on the stored game (study worker, drowned-archive-b-06):** the spec itself names the right picture for the hero, `player.look.asset: chr_archive_librarian` (tags \"young human librarian, green cardigan, ink-stained apron, brass lantern...\"), and the title card and dialogue portrait use it; the asset table then gives the play sprite `chr_chef` (Chef Hero), with the librarian only as the third alternate. So the resolver overrode the spec's own named asset for the player slot. In play the hero is a cook in a tall white hat swinging a frying pan.\n\n- Spec `player.look`: tags \"young human librarian, green cardigan, ink-stained apron, brass lantern in one hand, long quill-shaped sword\", `asset: chr_archive_librarian`.\n- `docs/study/2026-12-14-b/data/drowned-archive/assets.json`: `player` = `chr_chef` (Chef Hero), alts `chr_ranger_girl`, `chr_young_mage`, `chr_archive_librarian`; `portrait:player` = `chr_archive_librarian`. Both library assets are playable heroes with idle, walk, jump, attack and hurt frames; the librarian is tagged `caster`, the chef `melee`, and the player's primary weapon is a sword.\n- Frames `live/016-guide.webp`, `live/018-guide.webp` (the chef in the Upper Stacks), `live/002-title.webp` (the librarian on the title card).",
+    "posted": true
+  },
+  {
+    "number": 39,
+    "seen_add": "ringside-couriers-b",
+    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): still. Pick Your Crew stages 1 and 2 both begin at 36.4 s and stage 3 at 36.8 s; Witness Run stage 1 to 2 in 0.1 s; Bring 3 Med Cases stage 1 to 2 in 0.2 s (`data/ringside-couriers/botplay.md`).",
+    "posted": true
+  },
+  {
+    "number": 40,
+    "seen_add": "ringside-couriers-b (improved)",
+    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): improved. The crew choice is reached: a replay of `pick_your_crew.json` ends with `chose_rook` set, and the two endings read it. \"That leader joins you for the finale\" is still only words: both leaders are companions after mission 2 whatever the choice (#50).",
+    "posted": true
+  },
+  {
+    "number": 41,
+    "seen_add": "ringside-couriers-b (fixed)",
+    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): fixed for this game. `glass_mile -> governors_spire` has `gate: key spire_keycard`, `-> coil_yards` has `gate: flag coil_yards_open`; reach 34,530 tiles closed, 42,224 opened; the map shows \"Locked crossing (opens later)\".",
+    "posted": true
+  },
+  {
+    "number": 42,
+    "seen_add": "ringside-couriers-b",
+    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): still. The same change request; plan 1 promised \"With your crew companion, you chase the Lockdown Skimmer on hover-bikes across Glass Mile to the Spire Gate\". The shipped Lockdown Run stage 1 is `drive -> spire_gate` with `begin: []`, `fail: []`. Data Car Chase kept its chase.",
+    "posted": true
+  },
+  {
+    "number": 48,
+    "seen_add": "ringside-couriers-b",
+    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): still. The done page lists four missions \"made simpler to be playable\" with their new stage lines; none says the finale's hover-bike chase was removed.",
+    "posted": true
+  },
+  {
+    "number": 50,
+    "seen_add": "ringside-couriers-b",
+    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): still. \"That leader joins you for the finale\" (no recruit; both leaders follow anyway); the Koi Charm Hunt says \"Find 5 hidden stashes\" and counts 3; Doc Juno's first line says \"Reach Dex's Armory ... Dex gives you a Stun Pistol\", while the mission is to steal a bike at Nix's Loft and the Stun Pistol is Juno's own reward."
+  },
+  {
+    "number": 62,
+    "seen_add": "ringside-couriers-b (fixed)",
+    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): fixed for this game. The generated Warden Kessler is used for the boss, the NPC and the portrait (flagged \"kind: boss asset for a character slot\", which is the intended reuse)."
+  },
+  {
+    "number": 70,
+    "seen_add": "ringside-couriers-b",
+    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): still. Kessler: \"Warden Kessler waits here at the Governor's Spire. Be ready. Dock Brawlers rush in a line...\"; Doc Juno: \"Talk to Doc Juno at the Night Clinic. That is me, so you are in the right place.\"; Ivo, the antagonist: \"Head on to the Coil Yards next. That is the protocol for couriers like you.\""
+  },
+  {
+    "number": 72,
+    "seen_add": "ringside-couriers-b",
+    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): still. Doc Juno before and during the finale: \"Catch the Lockdown Skimmer before it reaches the Spire Gate in the Glass Mile\", for a stage that is now a plain drive."
+  },
+  {
+    "number": 74,
+    "seen_add": "ringside-couriers-b",
+    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): still. Witness Run stage 4: \"Talk to Pell at Skybridge Plaza in the Glass Mile\" after Pell was taken to the Tide Crew Den (bot log at 51.5 s; `inspect.md`)."
+  },
+  {
+    "number": 76,
+    "seen_add": "ringside-couriers-b",
+    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): still. Captain Rook's offer line: \"Defeat 3 Dock Brawlers at the Governor's Spire\", for brawlers at Pier Nine."
+  },
+  {
+    "number": 87,
+    "seen_add": "ringside-couriers-b (fixed)",
+    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): fixed for this game. Rain Skimmer `veh_hover_bike`, Viper `veh_fb_racing_hover_bike`, Cab Pod `veh_taxi`, Cargo Hauler `veh_delivery_van`, Patrol Cruiser `veh_fb_highway_patrol_car`, Dock Barge `veh_fb_harbour_ferry`; on screen the Rain Skimmer is a hover-bike and the Cab Pod a taxi (`live/009`, `029`, `033`)."
+  },
+  {
+    "number": 92,
+    "seen_add": "ringside-couriers-b",
+    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): a new form. Hauler at Pier Nine stage 4 (`drive heavy -> night_clinic`) reads \"Drive to Night Clinic in Lantern Row. Get in a heavy first.\": the vehicle kind is used as a noun."
+  },
+  {
+    "number": 113,
+    "seen_add": "ringside-couriers-b (fixed)",
+    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): fixed. During the plan the timeline shows \"Writing the plan\", \"Writing the story\", \"Revising the plan with your change\", \"Revising the story\" at 8 to 15%."
+  },
+  {
+    "number": 117,
+    "seen_add": "ringside-couriers-b",
+    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): still, larger: `meta.minutes: 40` for `length: standard` (\"about ten to fifteen minutes\"); round A's game had 30."
+  },
+  {
+    "number": 132,
+    "seen_add": "ringside-couriers-b",
+    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): still. Out of the Night Clinic at 65 s the 3D view is black, HUD only, at 65.0 s and 68.9 s (`live/022`, `023`; doc image `img/ringside-couriers-05-black-after-clinic.webp`)."
+  },
+  {
+    "number": 134,
+    "seen_add": "ringside-couriers-b",
+    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): still. Two arrests (160.5 s, 189.8 s), each with \"Busted. You kept your gear.\" and \"You went down. You woke up at ...\" and no card (`live/035`, `045`)."
+  },
+  {
+    "number": 140,
+    "seen_add": "ringside-couriers-b",
+    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): still. The \"Act 1 of 3\" chip over What now (5 times); the title synopsis cut with an ellipsis (`live/002`); \"Rain Skimmer\" cut in the vehicle card (`live/009`)."
+  },
+  {
+    "number": 146,
+    "seen_add": "ringside-couriers-b",
+    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): still. Lantern Row's facades are `tex_fb_facade_old_town_brick`: brick terraces, cobbles and gas lamps by night and by day (`live/007`, `094`). The new title card shows a sci-fi ring with a spire, so the card and the world now differ more."
+  },
+  {
+    "number": 148,
+    "seen_add": "ringside-couriers-b",
+    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): still. In the Night Clinic the chase camera shows brick walls and the back of Nix's head for 45 s at a time (`live/052`, `057`–`059`)."
   }
 ]
