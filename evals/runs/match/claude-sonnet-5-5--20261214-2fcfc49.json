@@ -1,0 +1,688 @@
+{
+ "schema": 1,
+ "id": "match--claude-sonnet-5-5--20261214-2fcfc49",
+ "suite": "match",
+ "subject": {
+  "kind": "text",
+  "id": "claude-sonnet-5-5",
+  "label": "Claude Sonnet 5.5",
+  "provider": "anthropic",
+  "models": {
+   "model": "claude-sonnet-5-5"
+  }
+ },
+ "commit": "2fcfc496094093967a0fdcc1382eaff87b0202de",
+ "date": "2026-12-14T09:29:21.455Z",
+ "runner": "actions",
+ "inputs": {
+  "items": [
+   "side_emberwake",
+   "top_lanternfox",
+   "open_saltmarrow",
+   "open_sundered_vale",
+   "stored_mole_shop",
+   "stored_open_city"
+  ],
+  "hash": "48cc84f0643c64788b109eb54f043049a169610a68d388b16521517041d76081",
+  "seeds": [],
+  "code": "ed628509ea952600c624e40eeaa145c6e3a49eaa",
+  "library": "2bf4b9edc4c5ba45c1bc20f5042f970a14eaff4cee2e6ea964dd94f568d9f4e3"
+ },
+ "reps": 3,
+ "spendUsd": 0.792,
+ "seconds": 80.4,
+ "complete": true,
+ "items": [
+  {
+   "item": "side_emberwake",
+   "rep": 1,
+   "ok": true,
+   "seconds": 5.43,
+   "usd": 0.02331,
+   "metrics": {
+    "slots": 17,
+    "modelSeconds": 4.731,
+    "dollars": 0.023309,
+    "baselineAgreement": 0.8125,
+    "validIds": 1,
+    "schemaValid": 1,
+    "tagOverlap": 0.2518,
+    "duplicateSprites": 0,
+    "eraMismatch": 0,
+    "mismatches": 0,
+    "changed": 4,
+    "goldAgreement": 0.875,
+    "goldAgreementSecond": 0.8125,
+    "goldAgreementBoth": 0.8125
+   },
+   "flags": {
+    "labellers": "the two labellers share an acceptable asset on 100% of 18 slots, kappa 0.74"
+   },
+   "excerpt": "player -> chr_knight_pim (gold)\nenemy:frost_mite -> enm_horned_beetle (not gold)\nenemy:snow_bat -> enm_snow_bat (gold)\nenemy:icicle_imp -> enm_icicle_imp (gold)\nproj:icicle_imp -> prj_ice_shard (gold)\nenemy:frost_wisp -> enm_frost_wisp (gold)\nboss:rime_warden -> bos_rime_warden (gold)\nproj:rime_warden -> prj_ice_shard (gold)"
+  },
+  {
+   "item": "side_emberwake",
+   "rep": 2,
+   "ok": true,
+   "seconds": 5.31,
+   "usd": 0.02331,
+   "metrics": {
+    "slots": 17,
+    "modelSeconds": 3.97,
+    "dollars": 0.023309,
+    "baselineAgreement": 0.8125,
+    "validIds": 1,
+    "schemaValid": 1,
+    "tagOverlap": 0.2518,
+    "duplicateSprites": 0,
+    "eraMismatch": 0,
+    "mismatches": 0,
+    "changed": 4,
+    "goldAgreement": 0.875,
+    "goldAgreementSecond": 0.8125,
+    "goldAgreementBoth": 0.8125
+   },
+   "flags": {
+    "labellers": "the two labellers share an acceptable asset on 100% of 18 slots, kappa 0.74"
+   },
+   "excerpt": "player -> chr_knight_pim (gold)\nenemy:frost_mite -> enm_horned_beetle (not gold)\nenemy:snow_bat -> enm_snow_bat (gold)\nenemy:icicle_imp -> enm_icicle_imp (gold)\nproj:icicle_imp -> prj_ice_shard (gold)\nenemy:frost_wisp -> enm_frost_wisp (gold)\nboss:rime_warden -> bos_rime_warden (gold)\nproj:rime_warden -> prj_ice_shard (gold)"
+  },
+  {
+   "item": "side_emberwake",
+   "rep": 3,
+   "ok": true,
+   "seconds": 4.44,
+   "usd": 0.02185,
+   "metrics": {
+    "slots": 17,
+    "modelSeconds": 3.949,
+    "dollars": 0.021855,
+    "baselineAgreement": 0.8125,
+    "validIds": 1,
+    "schemaValid": 1,
+    "tagOverlap": 0.2518,
+    "duplicateSprites": 0,
+    "eraMismatch": 0,
+    "mismatches": 0,
+    "changed": 4,
+    "goldAgreement": 0.875,
+    "goldAgreementSecond": 0.8125,
+    "goldAgreementBoth": 0.8125
+   },
+   "flags": {
+    "labellers": "the two labellers share an acceptable asset on 100% of 18 slots, kappa 0.74"
+   },
+   "excerpt": "player -> chr_knight_pim (gold)\nenemy:frost_mite -> enm_horned_beetle (not gold)\nenemy:snow_bat -> enm_snow_bat (gold)\nenemy:icicle_imp -> enm_icicle_imp (gold)\nproj:icicle_imp -> prj_ice_shard (gold)\nenemy:frost_wisp -> enm_frost_wisp (gold)\nboss:rime_warden -> bos_rime_warden (gold)\nproj:rime_warden -> prj_ice_shard (gold)"
+  },
+  {
+   "item": "top_lanternfox",
+   "rep": 1,
+   "ok": true,
+   "seconds": 6.22,
+   "usd": 0.03189,
+   "metrics": {
+    "slots": 26,
+    "modelSeconds": 5.735,
+    "dollars": 0.031887,
+    "baselineAgreement": 0.5238,
+    "validIds": 0.9615,
+    "schemaValid": 1,
+    "tagOverlap": 0.163,
+    "duplicateSprites": 0,
+    "eraMismatch": 1,
+    "mismatches": 1,
+    "changed": 4,
+    "goldAgreement": 0.5238,
+    "goldAgreementSecond": 0.7143,
+    "goldAgreementBoth": 0.7143
+   },
+   "flags": {
+    "labellers": "the two labellers share an acceptable asset on 74% of 27 slots, kappa 0.59"
+   },
+   "excerpt": "enemy:marsh_slime -> enm_sewer_slime (gold)\nenemy:reed_stalker -> enm_fb_bog_thing (not gold)\nenemy:ink_moth -> enm_dusty_moth (not gold)\nenemy:paper_wraith -> enm_ghost_mail_carrier (not gold)\nproj:paper_wraith -> prj_rock\nenemy:seal_golem -> enm_bookcase_golem (not gold)\nenemy:mill_rat -> enm_dungeon_rat (gold)\nenemy:inkwell -> enm_inkpot (not gold)"
+  },
+  {
+   "item": "top_lanternfox",
+   "rep": 2,
+   "ok": true,
+   "seconds": 6.16,
+   "usd": 0.03191,
+   "metrics": {
+    "slots": 26,
+    "modelSeconds": 5.72,
+    "dollars": 0.031907,
+    "baselineAgreement": 0.5238,
+    "validIds": 0.9615,
+    "schemaValid": 1,
+    "tagOverlap": 0.1598,
+    "duplicateSprites": 0,
+    "eraMismatch": 1,
+    "mismatches": 1,
+    "changed": 3,
+    "goldAgreement": 0.5238,
+    "goldAgreementSecond": 0.7143,
+    "goldAgreementBoth": 0.7143
+   },
+   "flags": {
+    "labellers": "the two labellers share an acceptable asset on 74% of 27 slots, kappa 0.59"
+   },
+   "excerpt": "enemy:marsh_slime -> enm_sewer_slime (gold)\nenemy:reed_stalker -> enm_fb_bog_thing (not gold)\nenemy:ink_moth -> enm_dusty_moth (not gold)\nenemy:paper_wraith -> enm_ghost_mail_carrier (not gold)\nproj:paper_wraith -> prj_rock\nenemy:seal_golem -> enm_bookcase_golem (not gold)\nenemy:mill_rat -> enm_dungeon_rat (gold)\nenemy:inkwell -> enm_inkpot (not gold)"
+  },
+  {
+   "item": "top_lanternfox",
+   "rep": 3,
+   "ok": true,
+   "seconds": 5.74,
+   "usd": 0.0319,
+   "metrics": {
+    "slots": 26,
+    "modelSeconds": 5.33,
+    "dollars": 0.031897,
+    "baselineAgreement": 0.5238,
+    "validIds": 0.9615,
+    "schemaValid": 1,
+    "tagOverlap": 0.163,
+    "duplicateSprites": 0,
+    "eraMismatch": 1,
+    "mismatches": 1,
+    "changed": 4,
+    "goldAgreement": 0.5238,
+    "goldAgreementSecond": 0.7143,
+    "goldAgreementBoth": 0.7143
+   },
+   "flags": {
+    "labellers": "the two labellers share an acceptable asset on 74% of 27 slots, kappa 0.59"
+   },
+   "excerpt": "enemy:marsh_slime -> enm_sewer_slime (gold)\nenemy:reed_stalker -> enm_fb_bog_thing (not gold)\nenemy:ink_moth -> enm_dusty_moth (not gold)\nenemy:paper_wraith -> enm_ghost_mail_carrier (not gold)\nproj:paper_wraith -> prj_rock\nenemy:seal_golem -> enm_bookcase_golem (not gold)\nenemy:mill_rat -> enm_dungeon_rat (gold)\nenemy:inkwell -> enm_inkpot (not gold)"
+  },
+  {
+   "item": "open_saltmarrow",
+   "rep": 1,
+   "ok": true,
+   "seconds": 14.71,
+   "usd": 0.06641,
+   "metrics": {
+    "slots": 52,
+    "modelSeconds": 13.36,
+    "dollars": 0.066413,
+    "baselineAgreement": 0.7556,
+    "validIds": 0.9231,
+    "schemaValid": 1,
+    "tagOverlap": 0.2453,
+    "duplicateSprites": 0,
+    "eraMismatch": 0,
+    "mismatches": 0,
+    "changed": 6,
+    "goldAgreement": 0.7556,
+    "goldAgreementSecond": 0.7907,
+    "goldAgreementBoth": 0.7907
+   },
+   "flags": {
+    "labellers": "the two labellers share an acceptable asset on 96% of 52 slots, kappa 0.92"
+   },
+   "excerpt": "player -> chr_m_courier (gold)\nenemy:watch_officer -> enm_m_patrol_officer (gold)\nenemy:watch_gunner -> enm_m_officer_pistol (gold)\nproj:watch_gunner -> prj_bullet_tracer (not gold)\nenemy:watch_heavy -> enm_m_riot_officer (gold)\nenemy:watch_marksman -> enm_m_marksman (gold)\nproj:watch_marksman -> prj_bullet_tracer (not gold)\nenemy:gull_deckhand -> enm_fb_heavy_thug (not gold)"
+  },
+  {
+   "item": "open_saltmarrow",
+   "rep": 2,
+   "ok": true,
+   "seconds": 14.13,
+   "usd": 0.06646,
+   "metrics": {
+    "slots": 52,
+    "modelSeconds": 13.075,
+    "dollars": 0.066463,
+    "baselineAgreement": 0.7556,
+    "validIds": 0.9423,
+    "schemaValid": 1,
+    "tagOverlap": 0.2453,
+    "duplicateSprites": 0,
+    "eraMismatch": 0,
+    "mismatches": 0,
+    "changed": 7,
+    "goldAgreement": 0.7556,
+    "goldAgreementSecond": 0.7907,
+    "goldAgreementBoth": 0.7907
+   },
+   "flags": {
+    "labellers": "the two labellers share an acceptable asset on 96% of 52 slots, kappa 0.92"
+   },
+   "excerpt": "player -> chr_m_courier (gold)\nenemy:watch_officer -> enm_m_patrol_officer (gold)\nenemy:watch_gunner -> enm_m_officer_pistol (gold)\nproj:watch_gunner -> prj_bullet_tracer (not gold)\nenemy:watch_heavy -> enm_m_riot_officer (gold)\nenemy:watch_marksman -> enm_m_marksman (gold)\nproj:watch_marksman -> prj_bullet_tracer (not gold)\nenemy:gull_deckhand -> enm_fb_heavy_thug (not gold)"
+  },
+  {
+   "item": "open_saltmarrow",
+   "rep": 3,
+   "ok": true,
+   "seconds": 12.65,
+   "usd": 0.0667,
+   "metrics": {
+    "slots": 52,
+    "modelSeconds": 11.531,
+    "dollars": 0.066703,
+    "baselineAgreement": 0.7556,
+    "validIds": 1,
+    "schemaValid": 1,
+    "tagOverlap": 0.2453,
+    "duplicateSprites": 0,
+    "eraMismatch": 0,
+    "mismatches": 0,
+    "changed": 7,
+    "goldAgreement": 0.7556,
+    "goldAgreementSecond": 0.7907,
+    "goldAgreementBoth": 0.7907
+   },
+   "flags": {
+    "labellers": "the two labellers share an acceptable asset on 96% of 52 slots, kappa 0.92"
+   },
+   "excerpt": "player -> chr_m_courier (gold)\nenemy:watch_officer -> enm_m_patrol_officer (gold)\nenemy:watch_gunner -> enm_m_officer_pistol (gold)\nproj:watch_gunner -> prj_bullet_tracer (not gold)\nenemy:watch_heavy -> enm_m_riot_officer (gold)\nenemy:watch_marksman -> enm_m_marksman (gold)\nproj:watch_marksman -> prj_bullet_tracer (not gold)\nenemy:gull_deckhand -> enm_fb_heavy_thug (not gold)"
+  },
+  {
+   "item": "open_sundered_vale",
+   "rep": 1,
+   "ok": true,
+   "seconds": 11.52,
+   "usd": 0.0633,
+   "metrics": {
+    "slots": 51,
+    "modelSeconds": 10.184,
+    "dollars": 0.063305,
+    "baselineAgreement": 0.8372,
+    "validIds": 0.9608,
+    "schemaValid": 1,
+    "tagOverlap": 0.2648,
+    "duplicateSprites": 0,
+    "eraMismatch": 0,
+    "mismatches": 0,
+    "changed": 8,
+    "goldAgreement": 0.814,
+    "goldAgreementSecond": 0.8462,
+    "goldAgreementBoth": 0.8462
+   },
+   "flags": {
+    "labellers": "the two labellers share an acceptable asset on 92% of 52 slots, kappa 0.74"
+   },
+   "excerpt": "player -> chr_archive_librarian (not gold)\nenemy:gloomling -> enm_m_shadow_imp (gold)\nenemy:mire_wisp -> enm_m_bog_wisp (gold)\nenemy:stone_beetle -> enm_horned_beetle (not gold)\nenemy:delve_crawler -> enm_cave_spider (gold)\nenemy:ash_hound -> enm_m_ash_hound (gold)\nenemy:ember_imp -> enm_winged_imp (not gold)\nproj:ember_imp -> prj_lava_ball (not gold)"
+  },
+  {
+   "item": "open_sundered_vale",
+   "rep": 2,
+   "ok": true,
+   "seconds": 11.53,
+   "usd": 0.06321,
+   "metrics": {
+    "slots": 51,
+    "modelSeconds": 10.189,
+    "dollars": 0.063215,
+    "baselineAgreement": 0.8372,
+    "validIds": 0.9608,
+    "schemaValid": 1,
+    "tagOverlap": 0.2648,
+    "duplicateSprites": 0,
+    "eraMismatch": 0,
+    "mismatches": 0,
+    "changed": 8,
+    "goldAgreement": 0.814,
+    "goldAgreementSecond": 0.8462,
+    "goldAgreementBoth": 0.8462
+   },
+   "flags": {
+    "labellers": "the two labellers share an acceptable asset on 92% of 52 slots, kappa 0.74"
+   },
+   "excerpt": "player -> chr_archive_librarian (not gold)\nenemy:gloomling -> enm_m_shadow_imp (gold)\nenemy:mire_wisp -> enm_m_bog_wisp (gold)\nenemy:stone_beetle -> enm_horned_beetle (not gold)\nenemy:delve_crawler -> enm_cave_spider (gold)\nenemy:ash_hound -> enm_m_ash_hound (gold)\nenemy:ember_imp -> enm_winged_imp (not gold)\nproj:ember_imp -> prj_lava_ball (not gold)"
+  },
+  {
+   "item": "open_sundered_vale",
+   "rep": 3,
+   "ok": true,
+   "seconds": 11.35,
+   "usd": 0.0632,
+   "metrics": {
+    "slots": 51,
+    "modelSeconds": 10.603,
+    "dollars": 0.063205,
+    "baselineAgreement": 0.8372,
+    "validIds": 0.9608,
+    "schemaValid": 1,
+    "tagOverlap": 0.2648,
+    "duplicateSprites": 0,
+    "eraMismatch": 0,
+    "mismatches": 0,
+    "changed": 8,
+    "goldAgreement": 0.814,
+    "goldAgreementSecond": 0.8462,
+    "goldAgreementBoth": 0.8462
+   },
+   "flags": {
+    "labellers": "the two labellers share an acceptable asset on 92% of 52 slots, kappa 0.74"
+   },
+   "excerpt": "player -> chr_archive_librarian (not gold)\nenemy:gloomling -> enm_m_shadow_imp (gold)\nenemy:mire_wisp -> enm_m_bog_wisp (gold)\nenemy:stone_beetle -> enm_horned_beetle (not gold)\nenemy:delve_crawler -> enm_cave_spider (gold)\nenemy:ash_hound -> enm_m_ash_hound (gold)\nenemy:ember_imp -> enm_winged_imp (not gold)\nproj:ember_imp -> prj_lava_ball (not gold)"
+  },
+  {
+   "item": "stored_mole_shop",
+   "rep": 1,
+   "ok": true,
+   "seconds": 4.69,
+   "usd": 0.01999,
+   "metrics": {
+    "slots": 16,
+    "modelSeconds": 3.935,
+    "dollars": 0.019993,
+    "baselineAgreement": 0.6667,
+    "validIds": 1,
+    "schemaValid": 1,
+    "tagOverlap": 0.1082,
+    "duplicateSprites": 0,
+    "eraMismatch": 0,
+    "mismatches": 0,
+    "changed": 3,
+    "goldAgreement": 0.6667,
+    "goldAgreementSecond": 0.6667,
+    "goldAgreementBoth": 0.6667
+   },
+   "flags": {
+    "labellers": "the two labellers share an acceptable asset on 75% of 20 slots, kappa 0.67"
+   },
+   "excerpt": "player -> chr_fox_courier (gold)\nenemy:dust_beetle -> enm_dusty_moth (not gold)\nenemy:sleepy_bat -> enm_gem_bat (gold)\nenemy:puddle_toad -> enm_mud_toad (not gold)\nenemy:root_grabber -> enm_root_snapper\nnpc:wick -> npc_goblin_merchant\nnpc:hazel -> npc_badger_postmistress (not gold)\nitem:thank_you_stamp -> itm_postcard (not gold)"
+  },
+  {
+   "item": "stored_mole_shop",
+   "rep": 2,
+   "ok": true,
+   "seconds": 4.59,
+   "usd": 0.01999,
+   "metrics": {
+    "slots": 16,
+    "modelSeconds": 4.166,
+    "dollars": 0.019993,
+    "baselineAgreement": 0.6667,
+    "validIds": 1,
+    "schemaValid": 1,
+    "tagOverlap": 0.1082,
+    "duplicateSprites": 0,
+    "eraMismatch": 0,
+    "mismatches": 0,
+    "changed": 3,
+    "goldAgreement": 0.6667,
+    "goldAgreementSecond": 0.6667,
+    "goldAgreementBoth": 0.6667
+   },
+   "flags": {
+    "labellers": "the two labellers share an acceptable asset on 75% of 20 slots, kappa 0.67"
+   },
+   "excerpt": "player -> chr_fox_courier (gold)\nenemy:dust_beetle -> enm_dusty_moth (not gold)\nenemy:sleepy_bat -> enm_gem_bat (gold)\nenemy:puddle_toad -> enm_mud_toad (not gold)\nenemy:root_grabber -> enm_root_snapper\nnpc:wick -> npc_goblin_merchant\nnpc:hazel -> npc_badger_postmistress (not gold)\nitem:thank_you_stamp -> itm_postcard (not gold)"
+  },
+  {
+   "item": "stored_mole_shop",
+   "rep": 3,
+   "ok": true,
+   "seconds": 4.5,
+   "usd": 0.01999,
+   "metrics": {
+    "slots": 16,
+    "modelSeconds": 4.033,
+    "dollars": 0.019993,
+    "baselineAgreement": 0.6667,
+    "validIds": 1,
+    "schemaValid": 1,
+    "tagOverlap": 0.1082,
+    "duplicateSprites": 0,
+    "eraMismatch": 0,
+    "mismatches": 0,
+    "changed": 3,
+    "goldAgreement": 0.6667,
+    "goldAgreementSecond": 0.6667,
+    "goldAgreementBoth": 0.6667
+   },
+   "flags": {
+    "labellers": "the two labellers share an acceptable asset on 75% of 20 slots, kappa 0.67"
+   },
+   "excerpt": "player -> chr_fox_courier (gold)\nenemy:dust_beetle -> enm_dusty_moth (not gold)\nenemy:sleepy_bat -> enm_gem_bat (gold)\nenemy:puddle_toad -> enm_mud_toad (not gold)\nenemy:root_grabber -> enm_root_snapper\nnpc:wick -> npc_goblin_merchant\nnpc:hazel -> npc_badger_postmistress (not gold)\nitem:thank_you_stamp -> itm_postcard (not gold)"
+  },
+  {
+   "item": "stored_open_city",
+   "rep": 1,
+   "ok": true,
+   "seconds": 10.32,
+   "usd": 0.05961,
+   "metrics": {
+    "slots": 44,
+    "modelSeconds": 9.462,
+    "dollars": 0.059613,
+    "baselineAgreement": 0.4634,
+    "validIds": 0.9545,
+    "schemaValid": 1,
+    "tagOverlap": 0.1826,
+    "duplicateSprites": 0,
+    "eraMismatch": 3,
+    "mismatches": 3,
+    "changed": 14,
+    "goldAgreement": 0.561,
+    "goldAgreementSecond": 0.5897,
+    "goldAgreementBoth": 0.6053
+   },
+   "flags": {
+    "labellers": "the two labellers share an acceptable asset on 93% of 44 slots, kappa 0.79"
+   },
+   "excerpt": "player -> chr_cyber_runner (not gold)\nenemy:beat_cop -> enm_m_patrol_officer (gold)\nenemy:crane_runner -> enm_fb_street_thug (not gold)\nenemy:riot_officer -> enm_m_riot_officer (gold)\nenemy:crane_gunner -> enm_m_gang_shooter (gold)\nproj:crane_gunner -> prj_bullet_tracer (not gold)\nenemy:crane_bruiser -> enm_fb_heavy_thug (not gold)\nenemy:rooftop_spotter -> enm_fb_bandit_sharpshooter (not gold)"
+  },
+  {
+   "item": "stored_open_city",
+   "rep": 2,
+   "ok": true,
+   "seconds": 10.03,
+   "usd": 0.05943,
+   "metrics": {
+    "slots": 44,
+    "modelSeconds": 9.254,
+    "dollars": 0.059433,
+    "baselineAgreement": 0.4634,
+    "validIds": 0.9318,
+    "schemaValid": 1,
+    "tagOverlap": 0.1826,
+    "duplicateSprites": 0,
+    "eraMismatch": 3,
+    "mismatches": 3,
+    "changed": 15,
+    "goldAgreement": 0.5854,
+    "goldAgreementSecond": 0.5897,
+    "goldAgreementBoth": 0.6053
+   },
+   "flags": {
+    "labellers": "the two labellers share an acceptable asset on 93% of 44 slots, kappa 0.79"
+   },
+   "excerpt": "player -> chr_m_hacker (gold)\nenemy:beat_cop -> enm_m_patrol_officer (gold)\nenemy:crane_runner -> enm_fb_street_thug (not gold)\nenemy:riot_officer -> enm_m_riot_officer (gold)\nenemy:crane_gunner -> enm_m_gang_shooter (gold)\nproj:crane_gunner -> prj_bullet_tracer (not gold)\nenemy:crane_bruiser -> enm_fb_heavy_thug (not gold)\nenemy:rooftop_spotter -> enm_fb_bandit_sharpshooter (not gold)"
+  },
+  {
+   "item": "stored_open_city",
+   "rep": 3,
+   "ok": true,
+   "seconds": 9.9,
+   "usd": 0.05954,
+   "metrics": {
+    "slots": 44,
+    "modelSeconds": 9.193,
+    "dollars": 0.059543,
+    "baselineAgreement": 0.4634,
+    "validIds": 0.9773,
+    "schemaValid": 1,
+    "tagOverlap": 0.1826,
+    "duplicateSprites": 0,
+    "eraMismatch": 3,
+    "mismatches": 3,
+    "changed": 14,
+    "goldAgreement": 0.5854,
+    "goldAgreementSecond": 0.5897,
+    "goldAgreementBoth": 0.6053
+   },
+   "flags": {
+    "labellers": "the two labellers share an acceptable asset on 93% of 44 slots, kappa 0.79"
+   },
+   "excerpt": "player -> chr_m_hacker (gold)\nenemy:beat_cop -> enm_m_patrol_officer (gold)\nenemy:crane_runner -> enm_fb_street_thug (not gold)\nenemy:riot_officer -> enm_m_riot_officer (gold)\nenemy:crane_gunner -> enm_m_gang_shooter (gold)\nproj:crane_gunner -> prj_bullet_tracer (not gold)\nenemy:crane_bruiser -> enm_fb_heavy_thug (not gold)\nenemy:rooftop_spotter -> enm_fb_bandit_sharpshooter (not gold)"
+  }
+ ],
+ "summary": {
+  "baselineAgreement": {
+   "mean": 0.676533,
+   "min": 0.4634,
+   "max": 0.8372,
+   "n": 18,
+   "reps": 3,
+   "repMin": 0.676533,
+   "repMax": 0.676533
+  },
+  "changed": {
+   "mean": 6.611111,
+   "min": 3,
+   "max": 15,
+   "n": 18,
+   "reps": 3,
+   "repMin": 6.5,
+   "repMax": 6.666667
+  },
+  "dollars": {
+   "mean": 0.044002,
+   "min": 0.019993,
+   "max": 0.066703,
+   "n": 18,
+   "reps": 3,
+   "repMin": 0.043866,
+   "repMax": 0.044087
+  },
+  "duplicateSprites": {
+   "mean": 0,
+   "min": 0,
+   "max": 0,
+   "n": 18,
+   "reps": 3,
+   "repMin": 0,
+   "repMax": 0
+  },
+  "eraMismatch": {
+   "mean": 0.666667,
+   "min": 0,
+   "max": 3,
+   "n": 18,
+   "reps": 3,
+   "repMin": 0.666667,
+   "repMax": 0.666667
+  },
+  "goldAgreement": {
+   "mean": 0.702061,
+   "min": 0.5238,
+   "max": 0.875,
+   "n": 18,
+   "reps": 3,
+   "repMin": 0.69935,
+   "repMax": 0.703417
+  },
+  "goldAgreementBoth": {
+   "mean": 0.739283,
+   "min": 0.6053,
+   "max": 0.8462,
+   "n": 18,
+   "reps": 3,
+   "repMin": 0.739283,
+   "repMax": 0.739283
+  },
+  "goldAgreementSecond": {
+   "mean": 0.736683,
+   "min": 0.5897,
+   "max": 0.8462,
+   "n": 18,
+   "reps": 3,
+   "repMin": 0.736683,
+   "repMax": 0.736683
+  },
+  "mismatches": {
+   "mean": 0.666667,
+   "min": 0,
+   "max": 3,
+   "n": 18,
+   "reps": 3,
+   "repMin": 0.666667,
+   "repMax": 0.666667
+  },
+  "modelSeconds": {
+   "mean": 7.69,
+   "min": 3.935,
+   "max": 13.36,
+   "n": 18,
+   "reps": 3,
+   "repMin": 7.439833,
+   "repMax": 7.901167
+  },
+  "ok": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 18,
+   "reps": 3,
+   "repMin": 1,
+   "repMax": 1
+  },
+  "schemaValid": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 18,
+   "reps": 3,
+   "repMin": 1,
+   "repMax": 1
+  },
+  "seconds": {
+   "mean": 8.512222,
+   "min": 4.44,
+   "max": 14.71,
+   "n": 18,
+   "reps": 3,
+   "repMin": 8.096667,
+   "repMax": 8.815
+  },
+  "slots": {
+   "mean": 34.333333,
+   "min": 16,
+   "max": 52,
+   "n": 18,
+   "reps": 3,
+   "repMin": 34.333333,
+   "repMax": 34.333333
+  },
+  "tagOverlap": {
+   "mean": 0.202439,
+   "min": 0.1082,
+   "max": 0.2648,
+   "n": 18,
+   "reps": 3,
+   "repMin": 0.202083,
+   "repMax": 0.202617
+  },
+  "usd": {
+   "mean": 0.044,
+   "min": 0.01999,
+   "max": 0.0667,
+   "n": 18,
+   "reps": 3,
+   "repMin": 0.043863,
+   "repMax": 0.044085
+  },
+  "validIds": {
+   "mean": 0.971994,
+   "min": 0.9231,
+   "max": 1,
+   "n": 18,
+   "reps": 3,
+   "repMin": 0.966067,
+   "repMax": 0.983267
+  }
+ },
+ "notes": [
+  "A second labeller that is not a Claude model (openai:gpt-6.2-astra) labelled the same 213 slots from the same shortlists without seeing the first labeller's answers. They share at least one acceptable asset (or both accept none) on 90% of slots, the mean Jaccard overlap of their acceptable sets is 0.80, and Cohen's kappa over 1689 accept-or-reject decisions is 0.77. \"Gold agreement\" scores against the first labeller, \"second labeller\" against the second, and \"both labellers\" only counts picks both accept, on slots where they share an acceptable asset."
+ ],
+ "limits": [
+  "Six games: the four hand-written fixtures and two generated specs copied from stored smoke results.",
+  "The gold set was labelled by an agent reading the library's descriptions and tags, not by a person; only ids from each slot's shortlist were accepted, and slots with no acceptable candidate are left out of agreement.",
+  "A second labeller that is not a Claude model (openai:gpt-6.2-astra) labelled the same 213 slots from the same shortlists without seeing the first labeller's answers. They share at least one acceptable asset (or both accept none) on 90% of slots, the mean Jaccard overlap of their acceptable sets is 0.80, and Cohen's kappa over 1689 accept-or-reject decisions is 0.77. \"Gold agreement\" scores against the first labeller, \"second labeller\" against the second, and \"both labellers\" only counts picks both accept, on slots where they share an acceptable asset.",
+  "The model is shown six candidates per slot; the job's own checks (figure fit, one sprite per named character) can overrule a pick, so agreement measures the job with this model, not the model alone.",
+  "Three repetitions per game by default; agreement is a share over 16 to 45 labelled slots per game."
+ ]
+}

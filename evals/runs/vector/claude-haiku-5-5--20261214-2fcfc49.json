@@ -1,0 +1,963 @@
+{
+ "schema": 1,
+ "id": "vector--claude-haiku-5-5--20261214-2fcfc49",
+ "suite": "vector",
+ "subject": {
+  "kind": "text",
+  "id": "claude-haiku-5-5",
+  "label": "Claude Haiku 5.5",
+  "provider": "anthropic",
+  "models": {
+   "model": "claude-haiku-5-5"
+  }
+ },
+ "commit": "2fcfc496094093967a0fdcc1382eaff87b0202de",
+ "date": "2026-12-14T09:25:51.715Z",
+ "runner": "actions",
+ "inputs": {
+  "items": [
+   "crop_stage",
+   "held_tool",
+   "placed_bed",
+   "padlock_beacon",
+   "wreck_marker",
+   "minimap_icon",
+   "hud_emblem",
+   "simple_tree"
+  ],
+  "hash": "ba0d16c706ae6468e37cb8203a52fe7f14a575c0aaae40450b9302f179a7ff62",
+  "seeds": [],
+  "code": "ed628509ea952600c624e40eeaa145c6e3a49eaa",
+  "library": "2bf4b9edc4c5ba45c1bc20f5042f970a14eaff4cee2e6ea964dd94f568d9f4e3"
+ },
+ "reps": 3,
+ "spendUsd": 0.0139,
+ "seconds": 52.7,
+ "complete": true,
+ "items": [
+  {
+   "item": "crop_stage",
+   "rep": 1,
+   "ok": true,
+   "seconds": 4.33,
+   "usd": 0.00058,
+   "metrics": {
+    "genSeconds": 4.319,
+    "dollars": 0.000578,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 1330,
+    "elements": 15,
+    "pathCommands": 43,
+    "colours": 5,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 1,
+    "opaqueShare": 0.2395,
+    "nonEmpty": 1,
+    "edgeDensity": 0.7831,
+    "entropy": 4.5633,
+    "renderColours": 69,
+    "complexity": 0.7551,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/claude-haiku-5-5/crop_stage-1.webp"
+   ],
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><ellipse cx=\"64\" cy=\"114\" rx=\"46\" ry=\"10\" fill=\"#2f6b4f\"/><path d=\"M22 110 Q64 98 106 110 L106 116 Q64 106 22 116 Z\" fill=\"#23405a\" opacity=\"0.35\"/><path d=\"M36 112 Q34 80 40 52\" fill=\"none\" stroke=\"#2f6b4f\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M50 112 Q50 76 46 40\" fill=\"none\" stroke=\"#2f6b4f\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M64 112 Q66 70 64 30\" fill=\"none\" stroke=\"#5f9f7a\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M78 112 Q80 78 84 44\" fill=\"none\" stroke=\"#2f6b4f\" stroke-width=\"4\" stroke-lin…"
+  },
+  {
+   "item": "crop_stage",
+   "rep": 2,
+   "ok": true,
+   "seconds": 3.93,
+   "usd": 0.00051,
+   "metrics": {
+    "genSeconds": 3.914,
+    "dollars": 0.000514,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 1142,
+    "elements": 15,
+    "pathCommands": 42,
+    "colours": 6,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 0.999,
+    "opaqueShare": 0.2367,
+    "nonEmpty": 1,
+    "edgeDensity": 0.8012,
+    "entropy": 4.2841,
+    "renderColours": 35,
+    "complexity": 0.7612,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/claude-haiku-5-5/crop_stage-2.webp"
+   ],
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><ellipse cx=\"64\" cy=\"112\" rx=\"44\" ry=\"10\" fill=\"#2f6b4f\"/><path d=\"M22 108 Q64 96 106 108 Q64 116 22 108 Z\" fill=\"#23405a\" opacity=\"0.35\"/><path d=\"M34 110 Q36 80 30 50\" fill=\"none\" stroke=\"#2f6b4f\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M46 110 Q48 74 44 40\" fill=\"none\" stroke=\"#5f9f7a\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M64 110 Q62 70 66 30\" fill=\"none\" stroke=\"#2f6b4f\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M82 110 Q84 76 80 44\" fill=\"none\" stroke=\"#5f9f7a\" stroke-width=\"4\" stroke-linecap=\"rou…"
+  },
+  {
+   "item": "crop_stage",
+   "rep": 3,
+   "ok": true,
+   "seconds": 4.3,
+   "usd": 0.00057,
+   "metrics": {
+    "genSeconds": 4.277,
+    "dollars": 0.00057,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 1290,
+    "elements": 15,
+    "pathCommands": 38,
+    "colours": 6,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 1,
+    "opaqueShare": 0.2532,
+    "nonEmpty": 1,
+    "edgeDensity": 0.9031,
+    "entropy": 4.5887,
+    "renderColours": 72,
+    "complexity": 0.768,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/claude-haiku-5-5/crop_stage-3.webp"
+   ],
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><ellipse cx=\"64\" cy=\"116\" rx=\"46\" ry=\"10\" fill=\"#2f6b4f\"/><ellipse cx=\"64\" cy=\"112\" rx=\"38\" ry=\"8\" fill=\"#5f9f7a\"/><path d=\"M30 112 Q28 80 34 52\" fill=\"none\" stroke=\"#2f6b4f\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M48 112 Q46 76 50 40\" fill=\"none\" stroke=\"#5f9f7a\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M64 112 L64 30\" fill=\"none\" stroke=\"#2f6b4f\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M80 112 Q82 76 78 42\" fill=\"none\" stroke=\"#5f9f7a\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M97 112 Q100 80 …"
+  },
+  {
+   "item": "held_tool",
+   "rep": 1,
+   "ok": true,
+   "seconds": 3.32,
+   "usd": 0.00034,
+   "metrics": {
+    "genSeconds": 3.309,
+    "dollars": 0.000337,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 879,
+    "elements": 11,
+    "pathCommands": 41,
+    "colours": 5,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 0.9805,
+    "opaqueShare": 0.2083,
+    "nonEmpty": 1,
+    "edgeDensity": 0.7309,
+    "entropy": 5.401,
+    "renderColours": 81,
+    "complexity": 0.7544,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/claude-haiku-5-5/held_tool-1.webp"
+   ],
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><g stroke=\"#3b2640\" stroke-width=\"2\" stroke-linejoin=\"round\"><path d=\"M128 128 L128 92 Q120 84 108 90 L86 102 Q80 106 84 112 L100 128 Z\" fill=\"#c98f5a\"/><path d=\"M112 128 L128 112 L128 128 Z\" fill=\"#a05a32\"/><path d=\"M108 90 L86 102 Q80 106 84 112 L100 118 Q106 110 112 100 Z\" fill=\"#a05a32\"/><path d=\"M104 104 L40 40\" fill=\"none\" stroke=\"#5c2f1f\" stroke-width=\"9\" stroke-linecap=\"round\"/><path d=\"M104 104 L40 40\" fill=\"none\" stroke=\"#a05a32\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M46 16 Q24 18 14 34 Q10 44 20 46 L40 40 Q52 …"
+  },
+  {
+   "item": "held_tool",
+   "rep": 2,
+   "ok": true,
+   "seconds": 2.87,
+   "usd": 0.00031,
+   "metrics": {
+    "genSeconds": 2.864,
+    "dollars": 0.000308,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 808,
+    "elements": 10,
+    "pathCommands": 26,
+    "colours": 6,
+    "paletteDistance": 6.7689,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 0.9741,
+    "opaqueShare": 0.2295,
+    "nonEmpty": 1,
+    "edgeDensity": 0.8014,
+    "entropy": 5.2228,
+    "renderColours": 78,
+    "complexity": 0.758,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/claude-haiku-5-5/held_tool-2.webp"
+   ],
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><g stroke=\"#3b2640\" stroke-width=\"3\" stroke-linejoin=\"round\"><path d=\"M96 128 L72 100 L84 88 L112 116 Z\" fill=\"#c98f5a\"/><path d=\"M104 128 L128 110 L128 128 Z\" fill=\"#a05a32\"/><path d=\"M84 92 L40 48\" fill=\"none\" stroke=\"#5c2f1f\" stroke-width=\"9\" stroke-linecap=\"round\"/><path d=\"M84 92 L40 48\" fill=\"none\" stroke=\"#a05a32\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M46 40 C30 26 12 24 6 34 C14 36 22 42 26 52 Z\" fill=\"#8a8a8a\" stroke=\"#3b2640\"/><path d=\"M46 40 C60 20 84 12 100 16 C94 26 88 36 80 46 C70 50 58 48 46 40 Z\" fill=\"#c…"
+  },
+  {
+   "item": "held_tool",
+   "rep": 3,
+   "ok": true,
+   "seconds": 3.34,
+   "usd": 0.00033,
+   "metrics": {
+    "genSeconds": 3.334,
+    "dollars": 0.000329,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 844,
+    "elements": 11,
+    "pathCommands": 32,
+    "colours": 5,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 0.9792,
+    "opaqueShare": 0.2036,
+    "nonEmpty": 1,
+    "edgeDensity": 0.7034,
+    "entropy": 4.8044,
+    "renderColours": 68,
+    "complexity": 0.7191,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/claude-haiku-5-5/held_tool-3.webp"
+   ],
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><g stroke=\"#3b2640\" stroke-width=\"2\" stroke-linejoin=\"round\"><path d=\"M128 128 L128 92 Q120 84 108 90 L84 104 Q76 110 80 118 Q88 128 104 128 Z\" fill=\"#c98f5a\"/><path d=\"M100 98 Q96 92 102 88 L86 72 L82 80 Z\" fill=\"#c98f5a\"/><path d=\"M104 96 L56 48\" stroke=\"#5c2f1f\" stroke-width=\"8\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M104 96 L56 48\" stroke=\"#a05a32\" stroke-width=\"4\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M62 42 Q40 18 14 30 Q8 36 16 42 Q38 48 56 52 Z\" fill=\"#a05a32\"/><path d=\"M62 42 Q44 26 22 30 Q34 34 56 50 Z\" fill=\"…"
+  },
+  {
+   "item": "placed_bed",
+   "rep": 1,
+   "ok": false,
+   "seconds": 2.3,
+   "usd": 0.00022,
+   "metrics": {
+    "genSeconds": 2.297,
+    "dollars": 0.000221,
+    "parses": 0,
+    "valid": 0,
+    "renders": 0,
+    "validRenders": 0,
+    "bytes": 533,
+    "schemaValid": 1
+   },
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><ellipse cx=\"64\" cy=\"116\" rx=\"50\" ry=\"6\" fill=\"#4a2a4f\" opacity=\"0.35\"/><polygon points=\"20,34 108,34 112,40 112,104 104,110 24,110 16,104 16,40\" fill=\"#5e3724\" stroke=\"#4a2a4f\" stroke-width=\"3\"/><rect x=\"24\" y=\"42\" width=\"80\" height=\"60\" rx=\"4\" fill=\"#a8663f\"/><rect x=\"24\" y=\"42\" width=\"80\" height=\"60\" rx=\"4\" fill=\"none\" stroke=\"#4a2a4f\" stroke-width=\"2\"/><rect x=\"26\" y=\"28\" width=\"76\" height=\"16\" rx=\"4\" fill=\"#d99a6c\" stroke=\"#4a2a4f\" stroke-width=\"2\"/><ellipse cx=",
+   "error": "invalid SVG: does not parse: attribute value must be quoted at character 533"
+  },
+  {
+   "item": "placed_bed",
+   "rep": 2,
+   "ok": false,
+   "seconds": 2.82,
+   "usd": 0.0003,
+   "metrics": {
+    "genSeconds": 2.816,
+    "dollars": 0.000304,
+    "parses": 0,
+    "valid": 0,
+    "renders": 0,
+    "validRenders": 0,
+    "bytes": 774,
+    "schemaValid": 1
+   },
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><ellipse cx=\"64\" cy=\"116\" rx=\"50\" ry=\"6\" fill=\"#4a2a4f\" opacity=\"0.35\"/><polygon points=\"20,36 108,36 112,44 112,108 104,112 24,112 16,108 16,44\" fill=\"#5e3724\"/><rect x=\"24\" y=\"44\" width=\"80\" height=\"60\" rx=\"4\" fill=\"#a8663f\"/><rect x=\"24\" y=\"44\" width=\"80\" height=\"60\" rx=\"4\" fill=\"none\" stroke=\"#4a2a4f\" stroke-width=\"2\"/><rect x=\"28\" y=\"48\" width=\"72\" height=\"36\" fill=\"#d99a6c\"/><rect x=\"28\" y=\"48\" width=\"72\" height=\"36\" fill=\"none\" stroke=\"#5e3724\" stroke-width=\"2\"/><polygon points=\"64,52 76,66 64,80 52,66\" fill=\"#ffc46b\"/><polyg…",
+   "error": "invalid SVG: does not parse: attribute value must be quoted at character 774"
+  },
+  {
+   "item": "placed_bed",
+   "rep": 3,
+   "ok": true,
+   "seconds": 3.37,
+   "usd": 0.00048,
+   "metrics": {
+    "genSeconds": 3.363,
+    "dollars": 0.00048,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 1210,
+    "elements": 18,
+    "pathCommands": 16,
+    "colours": 6,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 1,
+    "opaqueShare": 0.6071,
+    "nonEmpty": 1,
+    "edgeDensity": 0.6341,
+    "entropy": 4.2637,
+    "renderColours": 43,
+    "complexity": 0.6949,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/claude-haiku-5-5/placed_bed-3.webp"
+   ],
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><ellipse cx=\"64\" cy=\"116\" rx=\"50\" ry=\"6\" fill=\"#4a2a4f\" opacity=\"0.35\"/><polygon points=\"20,30 108,30 116,40 116,104 108,112 20,112 12,104 12,40\" fill=\"#5e3724\"/><rect x=\"18\" y=\"36\" width=\"92\" height=\"70\" rx=\"3\" fill=\"#a8663f\"/><rect x=\"22\" y=\"40\" width=\"84\" height=\"62\" rx=\"2\" fill=\"#d99a6c\"/><rect x=\"26\" y=\"22\" width=\"76\" height=\"14\" rx=\"3\" fill=\"#5e3724\"/><rect x=\"32\" y=\"26\" width=\"24\" height=\"8\" rx=\"4\" fill=\"#ffc46b\"/><rect x=\"62\" y=\"26\" width=\"24\" height=\"8\" rx=\"4\" fill=\"#ffc46b\"/><rect x=\"22\" y=\"46\" width=\"84\" height=\"56\" rx=\"4…"
+  },
+  {
+   "item": "padlock_beacon",
+   "rep": 1,
+   "ok": true,
+   "seconds": 3.57,
+   "usd": 0.00043,
+   "metrics": {
+    "genSeconds": 3.554,
+    "dollars": 0.000426,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 1114,
+    "elements": 17,
+    "pathCommands": 14,
+    "colours": 5,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 1,
+    "opaqueShare": 0.6506,
+    "nonEmpty": 1,
+    "edgeDensity": 0.7195,
+    "entropy": 5.999,
+    "renderColours": 78,
+    "complexity": 0.7551,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/claude-haiku-5-5/padlock_beacon-1.webp"
+   ],
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><defs><radialGradient id=\"g\" cx=\"64\" cy=\"64\" r=\"60\" gradientUnits=\"userSpaceOnUse\"><stop offset=\"0.55\" stop-color=\"#ffb347\" stop-opacity=\"0\"/><stop offset=\"0.8\" stop-color=\"#ffb347\" stop-opacity=\"0.45\"/><stop offset=\"1\" stop-color=\"#ffcf7a\" stop-opacity=\"0\"/></radialGradient><linearGradient id=\"b\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ffcf7a\"/><stop offset=\"1\" stop-color=\"#ffb347\"/></linearGradient></defs><circle cx=\"64\" cy=\"64\" r=\"60\" fill=\"url(#g)\"/><circle cx=\"64\" cy=\"64\" r=\"46\" fill=\"#141c3a\" stroke=\"#ffb347\"…"
+  },
+  {
+   "item": "padlock_beacon",
+   "rep": 2,
+   "ok": true,
+   "seconds": 3.52,
+   "usd": 0.00042,
+   "metrics": {
+    "genSeconds": 3.504,
+    "dollars": 0.00042,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 1090,
+    "elements": 17,
+    "pathCommands": 13,
+    "colours": 5,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 1,
+    "opaqueShare": 0.6506,
+    "nonEmpty": 1,
+    "edgeDensity": 0.6463,
+    "entropy": 5.4825,
+    "renderColours": 69,
+    "complexity": 0.7171,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/claude-haiku-5-5/padlock_beacon-2.webp"
+   ],
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><defs><radialGradient id=\"g\" cx=\"64\" cy=\"64\" r=\"60\" gradientUnits=\"userSpaceOnUse\"><stop offset=\"0.55\" stop-color=\"#ffb347\" stop-opacity=\"0\"/><stop offset=\"0.8\" stop-color=\"#ffb347\" stop-opacity=\"0.45\"/><stop offset=\"1\" stop-color=\"#ffcf7a\" stop-opacity=\"0\"/></radialGradient><linearGradient id=\"b\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ffcf7a\"/><stop offset=\"1\" stop-color=\"#ffb347\"/></linearGradient></defs><circle cx=\"64\" cy=\"64\" r=\"60\" fill=\"url(#g)\"/><circle cx=\"64\" cy=\"64\" r=\"46\" fill=\"none\" stroke=\"#ffcf7a\" st…"
+  },
+  {
+   "item": "padlock_beacon",
+   "rep": 3,
+   "ok": true,
+   "seconds": 3.5,
+   "usd": 0.00043,
+   "metrics": {
+    "genSeconds": 3.488,
+    "dollars": 0.000425,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 1114,
+    "elements": 17,
+    "pathCommands": 14,
+    "colours": 5,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 1,
+    "opaqueShare": 0.6506,
+    "nonEmpty": 1,
+    "edgeDensity": 0.6433,
+    "entropy": 5.512,
+    "renderColours": 71,
+    "complexity": 0.7198,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/claude-haiku-5-5/padlock_beacon-3.webp"
+   ],
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><defs><radialGradient id=\"g\" cx=\"64\" cy=\"64\" r=\"60\" gradientUnits=\"userSpaceOnUse\"><stop offset=\"0.55\" stop-color=\"#ffb347\" stop-opacity=\"0.05\"/><stop offset=\"0.8\" stop-color=\"#ffb347\" stop-opacity=\"0.45\"/><stop offset=\"1\" stop-color=\"#ffcf7a\" stop-opacity=\"0\"/></radialGradient><linearGradient id=\"b\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ffcf7a\"/><stop offset=\"1\" stop-color=\"#ffb347\"/></linearGradient></defs><circle cx=\"64\" cy=\"64\" r=\"60\" fill=\"url(#g)\"/><circle cx=\"64\" cy=\"64\" r=\"46\" fill=\"none\" stroke=\"#ffb347\"…"
+  },
+  {
+   "item": "wreck_marker",
+   "rep": 1,
+   "ok": true,
+   "seconds": 3.04,
+   "usd": 0.00036,
+   "metrics": {
+    "genSeconds": 3.032,
+    "dollars": 0.000361,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 887,
+    "elements": 14,
+    "pathCommands": 27,
+    "colours": 6,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 0.9963,
+    "opaqueShare": 0.3148,
+    "nonEmpty": 1,
+    "edgeDensity": 0.4887,
+    "entropy": 3.3138,
+    "renderColours": 24,
+    "complexity": 0.6329,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/claude-haiku-5-5/wreck_marker-1.webp"
+   ],
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><g><path d=\"M40 30 L88 30 L92 40 L92 98 L86 108 L42 108 L36 98 L36 40 Z\" fill=\"#433124\" stroke=\"#150f0b\" stroke-width=\"4\"/><path d=\"M46 30 L58 22 L70 22 L82 30 Z\" fill=\"#2a1e17\" stroke=\"#150f0b\" stroke-width=\"3\"/><path d=\"M44 44 L84 44 L84 60 L44 60 Z\" fill=\"#150f0b\"/><path d=\"M44 80 L84 80 L84 94 L44 94 Z\" fill=\"#2a1e17\"/><rect x=\"38\" y=\"46\" width=\"6\" height=\"14\" fill=\"#5f4632\"/><rect x=\"84\" y=\"46\" width=\"6\" height=\"14\" fill=\"#5f4632\"/><rect x=\"38\" y=\"82\" width=\"6\" height=\"12\" fill=\"#5f4632\"/><rect x=\"84\" y=\"82\" width=\"6\" height=\"1…"
+  },
+  {
+   "item": "wreck_marker",
+   "rep": 2,
+   "ok": true,
+   "seconds": 3.55,
+   "usd": 0.00042,
+   "metrics": {
+    "genSeconds": 3.54,
+    "dollars": 0.000417,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 1046,
+    "elements": 15,
+    "pathCommands": 29,
+    "colours": 6,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 1,
+    "opaqueShare": 0.1749,
+    "nonEmpty": 1,
+    "edgeDensity": 0.3462,
+    "entropy": 3.5431,
+    "renderColours": 20,
+    "complexity": 0.6105,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/claude-haiku-5-5/wreck_marker-2.webp"
+   ],
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><g><ellipse cx=\"64\" cy=\"46\" rx=\"22\" ry=\"6\" fill=\"#2a1e17\" opacity=\"0.5\"/><path d=\"M46 96 L46 56 L52 40 L76 40 L82 56 L82 96 Z\" fill=\"#433124\" stroke=\"#150f0b\" stroke-width=\"4\"/><path d=\"M50 46 L78 46 L80 60 L48 60 Z\" fill=\"#150f0b\"/><path d=\"M48 84 L80 84 L80 92 L48 92 Z\" fill=\"#2a1e17\"/><path d=\"M54 36 L62 30 L70 36 L66 38 L58 38 Z\" fill=\"#5f4632\" stroke=\"#150f0b\" stroke-width=\"2\"/><rect x=\"42\" y=\"54\" width=\"6\" height=\"14\" fill=\"#150f0b\"/><rect x=\"80\" y=\"54\" width=\"6\" height=\"14\" fill=\"#150f0b\"/><rect x=\"42\" y=\"80\" width=\"6\" height…"
+  },
+  {
+   "item": "wreck_marker",
+   "rep": 3,
+   "ok": true,
+   "seconds": 3.81,
+   "usd": 0.00042,
+   "metrics": {
+    "genSeconds": 3.8,
+    "dollars": 0.000417,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 1034,
+    "elements": 16,
+    "pathCommands": 43,
+    "colours": 6,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 1,
+    "opaqueShare": 0.2262,
+    "nonEmpty": 1,
+    "edgeDensity": 0.2227,
+    "entropy": 3.9935,
+    "renderColours": 33,
+    "complexity": 0.611,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/claude-haiku-5-5/wreck_marker-3.webp"
+   ],
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><g><ellipse cx=\"64\" cy=\"46\" rx=\"22\" ry=\"8\" fill=\"#5f4632\" opacity=\"0.35\"/><path d=\"M58 30 Q52 22 60 14 Q56 8 66 4 Q64 14 72 18 Q66 24 70 30 Z\" fill=\"#433124\" opacity=\"0.6\"/><path d=\"M46 44 L56 36 L72 36 L82 44 L84 98 L76 110 L52 110 L44 98 Z\" fill=\"#2a1e17\" stroke=\"#150f0b\" stroke-width=\"3\"/><path d=\"M50 46 L60 40 L68 40 L78 46 L78 58 L50 58 Z\" fill=\"#150f0b\"/><path d=\"M52 84 L76 84 L76 98 L52 98 Z\" fill=\"#433124\"/><path d=\"M46 44 L56 36 L62 40 L54 46 Z\" fill=\"#ff9d3d\" opacity=\"0.8\"/><path d=\"M82 44 L72 36 L66 42 L76 48 Z\" fill=\"#ff…"
+  },
+  {
+   "item": "minimap_icon",
+   "rep": 1,
+   "ok": false,
+   "seconds": 2.05,
+   "usd": 0.00019,
+   "metrics": {
+    "genSeconds": 2.048,
+    "dollars": 0.000186,
+    "parses": 0,
+    "valid": 0,
+    "renders": 0,
+    "validRenders": 0,
+    "bytes": 459,
+    "schemaValid": 1
+   },
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><circle cx=\"64\" cy=\"64\" r=\"60\" fill=\"#0c071c\" stroke=\"#030208\" stroke-width=\"6\"/><circle cx=\"64\" cy=\"64\" r=\"50\" fill=\"#1f1245\"/><path d=\"M40 50 L88 50 L92 102 L36 102 Z\" fill=\"#22f0ff\" stroke=\"#030208\" stroke-width=\"4\" stroke-linejoin=\"round\"/><path d=\"M50 50 L50 40 Q50 26 64 26 Q78 26 78 40 L78 50\" fill=\"none\" stroke=\"#ff3df0\" stroke-width=\"7\" stroke-linecap=\"round\"/><rect x=\"56\" y=\"66\" width=",
+   "error": "invalid SVG: does not parse: attribute value must be quoted at character 459"
+  },
+  {
+   "item": "minimap_icon",
+   "rep": 2,
+   "ok": true,
+   "seconds": 2.06,
+   "usd": 0.0002,
+   "metrics": {
+    "genSeconds": 2.056,
+    "dollars": 0.000199,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 487,
+    "elements": 6,
+    "pathCommands": 10,
+    "colours": 6,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 1,
+    "opaqueShare": 0.7944,
+    "nonEmpty": 1,
+    "edgeDensity": 0.1952,
+    "entropy": 3.9722,
+    "renderColours": 48,
+    "complexity": 0.5116,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/claude-haiku-5-5/minimap_icon-2.webp"
+   ],
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><circle cx=\"64\" cy=\"64\" r=\"60\" fill=\"#0c071c\" stroke=\"#030208\" stroke-width=\"8\"/><circle cx=\"64\" cy=\"64\" r=\"50\" fill=\"#1f1245\"/><path d=\"M40 50 L88 50 L92 102 L36 102 Z\" fill=\"#22f0ff\" stroke=\"#030208\" stroke-width=\"4\"/><path d=\"M50 50 L50 40 Q50 26 64 26 Q78 26 78 40 L78 50\" fill=\"none\" stroke=\"#ff3df0\" stroke-width=\"7\" stroke-linecap=\"round\"/><rect x=\"36\" y=\"50\" width=\"56\" height=\"6\" fill=\"#150c30\" opacity=\"0.5\"/></svg>"
+  },
+  {
+   "item": "minimap_icon",
+   "rep": 3,
+   "ok": false,
+   "seconds": 34.55,
+   "usd": 0.00602,
+   "metrics": {
+    "genSeconds": 34.547,
+    "dollars": 0.006017,
+    "parses": 0,
+    "valid": 0,
+    "renders": 0,
+    "validRenders": 0,
+    "bytes": 447,
+    "schemaValid": 1
+   },
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><circle cx=\"64\" cy=\"64\" r=\"60\" fill=\"#0c071c\" stroke=\"#030208\" stroke-width=\"8\"/><circle cx=\"64\" cy=\"64\" r=\"50\" fill=\"#1f1245\"/><path d=\"M40 50 L88 50 L92 102 L36 102 Z\" fill=\"#22f0ff\" stroke=\"#030208\" stroke-width=\"4\"/><path d=\"M50 50 L50 40 Q50 26 64 26 Q78 26 78 40 L78 50\" fill=\"none\" stroke=\"#ff3df0\" stroke-width=\"7\" stroke-linecap=\"round\"/><rect x=\"56\" y=\"66\" width=\"16\" height=",
+   "error": "invalid SVG: does not parse: attribute value must be quoted at character 447"
+  },
+  {
+   "item": "hud_emblem",
+   "rep": 1,
+   "ok": true,
+   "seconds": 2.6,
+   "usd": 0.00024,
+   "metrics": {
+    "genSeconds": 2.591,
+    "dollars": 0.000241,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 636,
+    "elements": 5,
+    "pathCommands": 24,
+    "colours": 6,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 1,
+    "opaqueShare": 0.4985,
+    "nonEmpty": 1,
+    "edgeDensity": 0.1691,
+    "entropy": 4.5511,
+    "renderColours": 39,
+    "complexity": 0.5457,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/claude-haiku-5-5/hud_emblem-1.webp"
+   ],
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><path d=\"M64 12 L108 26 L108 62 C108 92 88 110 64 118 C40 110 20 92 20 62 L20 26 Z\" fill=\"#241f27\" stroke=\"#120f16\" stroke-width=\"4\"/><path d=\"M64 22 L99 33 L99 62 C99 86 82 101 64 108 C46 101 29 86 29 62 L29 33 Z\" fill=\"#3a323b\" stroke=\"#4f454e\" stroke-width=\"2\"/><path d=\"M64 84 C50 74 40 66 40 54 C40 45 47 40 54 40 C58 40 62 42 64 46 C66 42 70 40 74 40 C81 40 88 45 88 54 C88 66 78 74 64 84 Z\" fill=\"#e23b4a\" stroke=\"#120f16\" stroke-width=\"3\"/><path d=\"M50 49 C52 45 56 44 59 45\" fill=\"none\" stroke=\"#ffc978\" stroke-width=\"3\" stroke-l…"
+  },
+  {
+   "item": "hud_emblem",
+   "rep": 2,
+   "ok": true,
+   "seconds": 2.65,
+   "usd": 0.00024,
+   "metrics": {
+    "genSeconds": 2.639,
+    "dollars": 0.000241,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 634,
+    "elements": 5,
+    "pathCommands": 24,
+    "colours": 6,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 1,
+    "opaqueShare": 0.4933,
+    "nonEmpty": 1,
+    "edgeDensity": 0.1543,
+    "entropy": 4.6556,
+    "renderColours": 40,
+    "complexity": 0.5455,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/claude-haiku-5-5/hud_emblem-2.webp"
+   ],
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><path d=\"M64 12 L108 26 L108 62 C108 90 88 108 64 118 C40 108 20 90 20 62 L20 26 Z\" fill=\"#241f27\" stroke=\"#120f16\" stroke-width=\"4\"/><path d=\"M64 22 L98 33 L98 62 C98 84 82 98 64 106 C46 98 30 84 30 62 L30 33 Z\" fill=\"#3a323b\" stroke=\"#4f454e\" stroke-width=\"2\"/><path d=\"M64 88 C48 76 38 66 38 55 C38 46 45 40 53 40 C58 40 62 43 64 47 C66 43 70 40 75 40 C83 40 90 46 90 55 C90 66 80 76 64 88 Z\" fill=\"#e23b4a\" stroke=\"#120f16\" stroke-width=\"3\"/><path d=\"M50 50 C52 46 56 45 59 47\" fill=\"none\" stroke=\"#ffc978\" stroke-width=\"3\" stroke-lin…"
+  },
+  {
+   "item": "hud_emblem",
+   "rep": 3,
+   "ok": true,
+   "seconds": 2.74,
+   "usd": 0.00024,
+   "metrics": {
+    "genSeconds": 2.697,
+    "dollars": 0.000236,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 622,
+    "elements": 5,
+    "pathCommands": 24,
+    "colours": 6,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 1,
+    "opaqueShare": 0.4985,
+    "nonEmpty": 1,
+    "edgeDensity": 0.182,
+    "entropy": 4.5911,
+    "renderColours": 41,
+    "complexity": 0.5502,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/claude-haiku-5-5/hud_emblem-3.webp"
+   ],
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><path d=\"M64 12 L108 26 L108 62 C108 92 88 110 64 118 C40 110 20 92 20 62 L20 26 Z\" fill=\"#241f27\" stroke=\"#120f16\" stroke-width=\"4\"/><path d=\"M64 22 L99 33 L99 62 C99 86 83 101 64 108 C45 101 29 86 29 62 L29 33 Z\" fill=\"#3a323b\" stroke=\"#4f454e\" stroke-width=\"2\"/><path d=\"M64 88 C48 76 38 66 38 56 C38 46 46 40 54 40 C59 40 62 43 64 47 C66 43 69 40 74 40 C82 40 90 46 90 56 C90 66 80 76 64 88 Z\" fill=\"#e23b4a\" stroke=\"#120f16\" stroke-width=\"3\"/><path d=\"M50 50 C52 46 56 45 59 46\" fill=\"none\" stroke=\"#ffc978\" stroke-width=\"3\" stroke-l…"
+  },
+  {
+   "item": "simple_tree",
+   "rep": 1,
+   "ok": true,
+   "seconds": 2.08,
+   "usd": 0.00021,
+   "metrics": {
+    "genSeconds": 2.072,
+    "dollars": 0.000207,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 466,
+    "elements": 8,
+    "pathCommands": 0,
+    "colours": 4,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 1,
+    "opaqueShare": 0.3651,
+    "nonEmpty": 1,
+    "edgeDensity": 0.4975,
+    "entropy": 4.4728,
+    "renderColours": 28,
+    "complexity": 0.5059,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/claude-haiku-5-5/simple_tree-1.webp"
+   ],
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><ellipse cx=\"64\" cy=\"120\" rx=\"24\" ry=\"5\" fill=\"#0f3028\" opacity=\"0.35\"/><rect x=\"54\" y=\"68\" width=\"20\" height=\"50\" rx=\"4\" fill=\"#165a35\"/><rect x=\"58\" y=\"68\" width=\"6\" height=\"50\" fill=\"#0f3028\" opacity=\"0.5\"/><circle cx=\"64\" cy=\"52\" r=\"40\" fill=\"#0f3028\"/><circle cx=\"64\" cy=\"50\" r=\"37\" fill=\"#165a35\"/><circle cx=\"60\" cy=\"46\" r=\"26\" fill=\"#2f8a4f\"/><circle cx=\"52\" cy=\"38\" r=\"12\" fill=\"#5fae6a\"/></svg>"
+  },
+  {
+   "item": "simple_tree",
+   "rep": 2,
+   "ok": true,
+   "seconds": 1.9,
+   "usd": 0.00025,
+   "metrics": {
+    "genSeconds": 1.705,
+    "dollars": 0.000251,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 570,
+    "elements": 10,
+    "pathCommands": 0,
+    "colours": 4,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 1,
+    "opaqueShare": 0.3414,
+    "nonEmpty": 1,
+    "edgeDensity": 0.4312,
+    "entropy": 4.4584,
+    "renderColours": 29,
+    "complexity": 0.4986,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/claude-haiku-5-5/simple_tree-2.webp"
+   ],
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><ellipse cx=\"64\" cy=\"120\" rx=\"26\" ry=\"6\" fill=\"#0f3028\" opacity=\"0.35\"/><rect x=\"54\" y=\"78\" width=\"20\" height=\"42\" rx=\"4\" fill=\"#165a35\"/><rect x=\"58\" y=\"78\" width=\"6\" height=\"42\" fill=\"#0f3028\" opacity=\"0.6\"/><circle cx=\"64\" cy=\"56\" r=\"92\" fill=\"none\"/><circle cx=\"64\" cy=\"54\" r=\"38\" fill=\"#0f3028\"/><circle cx=\"64\" cy=\"52\" r=\"35\" fill=\"#165a35\"/><circle cx=\"58\" cy=\"44\" r=\"22\" fill=\"#2f8a4f\"/><circle cx=\"50\" cy=\"38\" r=\"9\" fill=\"#5fae6a\"/><circle cx=\"72\" cy=\"60\" r=\"12\" fill=\"#2f8a4f\" opacity=\"0.6\"/></svg>"
+  },
+  {
+   "item": "simple_tree",
+   "rep": 3,
+   "ok": true,
+   "seconds": 2.04,
+   "usd": 0.0002,
+   "metrics": {
+    "genSeconds": 2.028,
+    "dollars": 0.000202,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 451,
+    "elements": 8,
+    "pathCommands": 0,
+    "colours": 4,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 1,
+    "opaqueShare": 0.3397,
+    "nonEmpty": 1,
+    "edgeDensity": 0.5457,
+    "entropy": 3.8926,
+    "renderColours": 25,
+    "complexity": 0.4986,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/claude-haiku-5-5/simple_tree-3.webp"
+   ],
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><ellipse cx=\"64\" cy=\"120\" rx=\"26\" ry=\"6\" fill=\"#0f3028\" opacity=\"0.35\"/><rect x=\"56\" y=\"70\" width=\"16\" height=\"48\" rx=\"3\" fill=\"#0f3028\"/><rect x=\"60\" y=\"70\" width=\"8\" height=\"46\" fill=\"#165a35\"/><circle cx=\"64\" cy=\"50\" r=\"38\" fill=\"#0f3028\"/><circle cx=\"64\" cy=\"48\" r=\"35\" fill=\"#165a35\"/><circle cx=\"58\" cy=\"42\" r=\"22\" fill=\"#2f8a4f\"/><circle cx=\"50\" cy=\"36\" r=\"9\" fill=\"#5fae6a\"/></svg>"
+  }
+ ],
+ "summary": {
+  "bytes": {
+   "mean": 827.791667,
+   "min": 447,
+   "max": 1330,
+   "n": 24,
+   "reps": 3,
+   "repMin": 788,
+   "repMax": 876.5
+  },
+  "colours": {
+   "mean": 5.4,
+   "min": 4,
+   "max": 6,
+   "n": 20,
+   "reps": 3,
+   "repMin": 5.166667,
+   "repMax": 5.571429
+  },
+  "complexity": {
+   "mean": 0.64566,
+   "min": 0.4986,
+   "max": 0.768,
+   "n": 20,
+   "reps": 3,
+   "repMin": 0.628929,
+   "repMax": 0.658183
+  },
+  "dollars": {
+   "mean": 0.000579,
+   "min": 0.000186,
+   "max": 0.006017,
+   "n": 24,
+   "reps": 3,
+   "repMin": 0.00032,
+   "repMax": 0.001085
+  },
+  "edgeDensity": {
+   "mean": 0.529945,
+   "min": 0.1543,
+   "max": 0.9031,
+   "n": 20,
+   "reps": 3,
+   "repMin": 0.482257,
+   "repMax": 0.5648
+  },
+  "elements": {
+   "mean": 11.9,
+   "min": 5,
+   "max": 18,
+   "n": 20,
+   "reps": 3,
+   "repMin": 11.142857,
+   "repMax": 12.857143
+  },
+  "entropy": {
+   "mean": 4.578285,
+   "min": 3.3138,
+   "max": 5.999,
+   "n": 20,
+   "reps": 3,
+   "repMin": 4.516957,
+   "repMax": 4.716833
+  },
+  "genSeconds": {
+   "mean": 4.32475,
+   "min": 1.705,
+   "max": 34.547,
+   "n": 24,
+   "reps": 3,
+   "repMin": 2.87975,
+   "repMax": 7.19175
+  },
+  "insideShare": {
+   "mean": 0.996455,
+   "min": 0.9741,
+   "max": 1,
+   "n": 20,
+   "reps": 3,
+   "repMin": 0.996133,
+   "repMax": 0.997029
+  },
+  "nonEmpty": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 20,
+   "reps": 3,
+   "repMin": 1,
+   "repMax": 1
+  },
+  "ok": {
+   "mean": 0.833333,
+   "min": 0,
+   "max": 1,
+   "n": 24,
+   "reps": 3,
+   "repMin": 0.75,
+   "repMax": 0.875
+  },
+  "opaqueShare": {
+   "mean": 0.398825,
+   "min": 0.1749,
+   "max": 0.7944,
+   "n": 20,
+   "reps": 3,
+   "repMin": 0.379467,
+   "repMax": 0.417257
+  },
+  "paletteDistance": {
+   "mean": 0.338445,
+   "min": 0,
+   "max": 6.7689,
+   "n": 20,
+   "reps": 3,
+   "repMin": 0,
+   "repMax": 0.966986
+  },
+  "parses": {
+   "mean": 0.833333,
+   "min": 0,
+   "max": 1,
+   "n": 24,
+   "reps": 3,
+   "repMin": 0.75,
+   "repMax": 0.875
+  },
+  "pathCommands": {
+   "mean": 23,
+   "min": 0,
+   "max": 43,
+   "n": 20,
+   "reps": 3,
+   "repMin": 20.571429,
+   "repMax": 24.833333
+  },
+  "renderColours": {
+   "mean": 49.55,
+   "min": 20,
+   "max": 81,
+   "n": 20,
+   "reps": 3,
+   "repMin": 45.571429,
+   "repMax": 53.166667
+  },
+  "renders": {
+   "mean": 0.833333,
+   "min": 0,
+   "max": 1,
+   "n": 24,
+   "reps": 3,
+   "repMin": 0.75,
+   "repMax": 0.875
+  },
+  "schemaValid": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 24,
+   "reps": 3,
+   "repMin": 1,
+   "repMax": 1
+  },
+  "seconds": {
+   "mean": 4.343333,
+   "min": 1.9,
+   "max": 34.55,
+   "n": 24,
+   "reps": 3,
+   "repMin": 2.91125,
+   "repMax": 7.20625
+  },
+  "usd": {
+   "mean": 0.00058,
+   "min": 0.00019,
+   "max": 0.00602,
+   "n": 24,
+   "reps": 3,
+   "repMin": 0.000321,
+   "repMax": 0.001086
+  },
+  "valid": {
+   "mean": 0.833333,
+   "min": 0,
+   "max": 1,
+   "n": 24,
+   "reps": 3,
+   "repMin": 0.75,
+   "repMax": 0.875
+  },
+  "validRenders": {
+   "mean": 0.833333,
+   "min": 0,
+   "max": 1,
+   "n": 24,
+   "reps": 3,
+   "repMin": 0.75,
+   "repMax": 0.875
+  }
+ },
+ "notes": [
+  "4 of 24 items did not finish; they count as failures in \"ok\" and report no other metric unless the suite wrote one."
+ ],
+ "limits": [
+  "Eight briefs with three repetitions each by default: a small sample of one kind of drawing.",
+  "Validity, size and complexity are measured in code; complexity counts detail, not whether the drawing is good. How well it reads and fits the brief are judged columns.",
+  "One request per brief with no repair round: the product would not get a second try either."
+ ]
+}
