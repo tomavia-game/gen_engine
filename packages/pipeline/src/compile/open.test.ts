@@ -629,6 +629,38 @@ describe("open-world compile fills what the design says code owns", () => {
     expect(q.stages.map((s) => s.objective.type)).toEqual(["reach", "destroy", "escape"]);
   });
 
+  // Issue #83 (sky-shepherd-08): "Find 3 Wool Tufts" in a game paid in Wool Tufts passed before it began.
+  it("a collect stage of the currency, or of a starting item never lost, is dropped; a reward a stage gave is not given twice (#83)", () => {
+    const a = city();
+    const relays = a.open!.missions!.missions.find((m) => m.id === "m5_relays")!;
+    relays.stages.splice(1, 0, { ...relays.stages[1]!, type: "collect", ref: "chits", to: "", n: 3, text: "Find 3 Chits", begin: [{ do: "spawn_item", ref: "chits", n: 3, at: "relay_yard" }] } as never);
+    let { spec, repairs } = compile(a);
+    let q = spec.quests.find((x) => x.id === "m5_relays")!;
+    expect(q.stages.map((s) => s.objective.type)).toEqual(["destroy", "escape"]);
+    expect(q.stages.flatMap((s) => s.begin ?? []).some((b) => b.ref === "chits")).toBe(false);
+    expect(repairs.some((r) => /collect 3 chits was met before it began/.test(r))).toBe(true);
+    // A tool the player starts with and nothing uses up: met before it begins too.
+    const v = survival();
+    const q1 = v.open!.missions!.missions[0]!;
+    const tool = { id: "fishing_rod" };
+    const pl = v.skeleton!.player as { startItems: { item: string; n: number }[] };
+    pl.startItems = [...pl.startItems, { item: tool.id, n: 1 }];
+    q1.stages.push({ ...q1.stages[0]!, type: "collect", ref: tool.id, to: "", n: 1, text: "Get the tool", begin: [], then: [{ do: "give_item", ref: "berries", n: 1 }] } as never);
+    q1.rewards = [...(q1.rewards ?? []), { do: "give_item", ref: "berries", n: 1 }] as never;
+    ({ spec, repairs } = compile(v));
+    q = spec.quests.find((x) => x.id === spec.quests.find((y) => y.mission)!.id)!;
+    expect(q.stages.some((s) => s.objective.type === "collect" && s.objective.ref === tool.id)).toBe(false);
+    // Berries a stage handed over are not handed over again as the reward.
+    expect(q.stages.some((s) => s.then.some((x) => x.ref === "berries"))).toBe(true);
+    expect(q.rewards.some((x) => x.do === "give_item" && x.ref === "berries")).toBe(false);
+    // Something the player may have eaten stays asked for: telling picked up from held needs the sim.
+    const w = survival();
+    const w1 = w.open!.missions!.missions[0]!;
+    w1.stages.push({ ...w1.stages[0]!, type: "collect", ref: "berries", to: "", n: 2, text: "Pick 2 berries", begin: [] } as never);
+    const ws = compile(w).spec;
+    expect(ws.quests.find((x) => x.mission)!.stages.some((s) => s.objective.type === "collect" && s.objective.ref === "berries")).toBe(true);
+  });
+
   it("a timed destroy stage keeps its timer only with its targets together", () => {
     // Spread over one district: gathered at the first one's place, timer kept.
     const a = city();

@@ -131,3 +131,69 @@ export function dropRouteToGiver(quests: Quest[], s: Pick<GameSpec, "npcs" | "re
     fix(`mission ${q.id}: its first stage went to ${dest}, where the mission is offered; dropped`);
   }
 }
+
+/* ------------------------------------------------------- held collects */
+
+/** Item kinds the player can lose or use up: eaten, drunk, fired, placed, planted, spent. */
+const USED_UP = new Set(["consumable", "heal", "food", "seed", "ammo", "block", "material", "currency"]);
+
+/**
+ * Whether the player keeps every copy of a starting item until a stage asks for it: nothing hands it in,
+ * cooks it, opens a gate with it, tames with it or sells it back, and it is not a kind that gets used up.
+ */
+function keptForever(spec: GameSpec, item: string): boolean {
+  const it = spec.items.find((x) => x.id === item);
+  if (!it || USED_UP.has(it.kind)) return false;
+  if (spec.quests.some((q) => q.stages.some((st) => st.objective.type === "deliver" && st.objective.ref === item))) return false;
+  if ((spec.recipes ?? []).some((r) => r.inputs.some((x) => x.item === item))) return false;
+  if ((spec.creatures ?? []).some((c) => c.food === item)) return false;
+  const gates = [...spec.regions.flatMap((r) => r.connections.map((c) => c.gate)), ...spec.objects.map((x) => x.gate)];
+  return !gates.some((g) => g && (g.kind === "key" || g.kind === "items") && g.ref === item);
+}
+
+/**
+ * A mission's collect stage that the player meets before it begins: a count of the game's currency (held by
+ * the hundred once missions pay; "Find 3 Wool Tufts" in a game paid in Wool Tufts), or of an item the player
+ * starts with at least that many of and can never lose. The sim's collect counts what is held, so the stage
+ * passed in its first tick. Such a stage is dropped (a currency the stage put down goes with it); a mission
+ * that is only that stage becomes a talk with its giver. A count of something the player may have used up
+ * stays: telling "picked up since the stage began" from "held" needs a counter in the sim (see the report).
+ *
+ * Also: a reward that one of the mission's own stages already handed over (the same item, given again on
+ * completion) is dropped from the rewards.
+ */
+export function settleHeldCollects(spec: GameSpec, fix: Fix): void {
+  if (!spec.open) return;
+  const cur = spec.progression.currency;
+  const start = new Map<string, number>();
+  for (const x of spec.player.items) start.set(x.item, (start.get(x.item) ?? 0) + x.n);
+  for (const q of spec.quests) {
+    if (!q.mission) continue;
+    for (let si = 0; si < q.stages.length; si++) {
+      const o = q.stages[si]!.objective;
+      if (o.type !== "collect" || !o.ref) continue;
+      const money = !!cur && o.ref === cur;
+      const held = !money && (start.get(o.ref) ?? 0) >= Math.max(1, o.n) && keptForever(spec, o.ref);
+      if (!money && !held) continue;
+      const why = money ? `${o.ref} is the currency the player holds` : `the player starts with ${start.get(o.ref)} ${o.ref} and never loses them`;
+      if (q.stages.length > 1) {
+        dropStage(q, si, (a) => !((a.do === "spawn_item" || a.do === "give_item") && a.ref === o.ref));
+        si--;
+        fix(`mission ${q.id} stage ${si + 2}: collect ${o.n} ${o.ref} was met before it began (${why}); dropped`);
+      } else if (q.mission.giver) {
+        const st = q.stages[0]!;
+        st.objective = { type: "talk", ref: q.mission.giver, to: "", n: 1 };
+        st.begin = (st.begin ?? []).filter((a) => !((a.do === "spawn_item" || a.do === "give_item") && a.ref === o.ref));
+        if (!st.begin.length) delete st.begin;
+        const name = spec.npcs.find((n) => n.id === q.mission!.giver)?.name ?? q.mission.giver;
+        st.text = clip(`Talk to ${name}`, 80);
+        fix(`mission ${q.id}: its only stage, collect ${o.n} ${o.ref}, was met before it began (${why}); it is a talk with ${q.mission.giver}`);
+      }
+    }
+    // The same item handed over by a stage and again as the reward: once is what the mission means.
+    const given = new Set(q.stages.flatMap((st) => st.then).filter((a) => a.do === "give_item").map((a) => a.ref));
+    const n = q.rewards.length;
+    q.rewards = q.rewards.filter((a) => a.do !== "give_item" || !given.has(a.ref));
+    if (q.rewards.length < n) fix(`mission ${q.id}: a reward its own stage already gave was dropped`);
+  }
+}
