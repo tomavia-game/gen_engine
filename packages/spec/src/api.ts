@@ -193,6 +193,31 @@ export interface SaveControlsRequest {
   controls: import("./controls").ControlsSpec;
 }
 
+/**
+ * Where and why a job failed, for studies and operators (Job.failure). The creator still
+ * sees only `Job.error`. Holds no prompt text, no model reply and no key: a stage id, a
+ * class, verification issue codes and numbers.
+ */
+export interface JobFailure {
+  /** The stage that was running when the job failed. */
+  stage: StageId;
+  /**
+   * refused: a model or the content rules refused the idea. timeout: a call or the whole job
+   * ran out of time. model: a model call failed or its reply was unusable (status when known).
+   * unproven: the game was written but verification and repair could not prove it (codes).
+   * storage: the game was made but could not be stored or published. internal: anything else.
+   */
+  kind: "refused" | "timeout" | "model" | "unproven" | "storage" | "internal";
+  /** unproven: the first blocking verification issue codes, most frequent first (at most 8). */
+  codes?: string[];
+  /** model: the HTTP status of the failed call, when there was one. */
+  status?: number;
+  /** The error's class name (TimeoutError, PipelineError...), never its message. */
+  error: string;
+  /** Seconds from the start of the run to the failure. */
+  seconds: number;
+}
+
 export interface Job {
   id: string;
   /**
@@ -256,6 +281,8 @@ export interface Job {
    * combinations), in plain words for the progress screen. Absent when nothing was close enough.
    */
   reuse?: import("./reference").ReuseNote;
+  /** Set on a failed job: where and why it failed (never shown to the creator, who sees `error`). */
+  failure?: JobFailure;
   /** Set by intake when the prompt has mature themes; `confirmed` is set by start. */
   mature?: MatureInfo;
   /** This job revises an existing game (revision.ts); `prompt` is the creator's change request. Absent for a job that makes a game. */
@@ -295,6 +322,15 @@ export interface GameRecord {
   open?: boolean;
   /** The camera the game starts in (spec.meta.camera), for the game card. */
   camera?: string;
+  /** Which text models wrote the game (the job's ModelChoice). Absent on games made before it was recorded and means "default". */
+  model?: ModelChoice;
+  /**
+   * The version whose content this one plays: the newest version not made by a controls
+   * save. Play data of versions with the same contentVersion belongs together; a revision
+   * or re-balance starts a new one. Absent on games published before it was recorded
+   * (read it as `version`).
+   */
+  contentVersion?: number;
   /** The game's revisions (revision.ts). Returned only to the holder of the edit token. */
   revisions?: import("./revision").RevisionInfo;
 }

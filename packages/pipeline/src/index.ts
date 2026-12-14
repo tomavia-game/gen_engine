@@ -23,3 +23,13 @@ export { entitySlots, worldSlotNeeds } from "./assets/slots";
 export { CostMeter } from "./providers/cost";
 export { createModels, resolveRouting } from "./providers/router";
 export type { Models } from "./providers/types";
+
+import type { GameBundle, ReferenceCard } from "@gen/spec";
+import { buildReferenceCard } from "./reference/card";
+import { withEmbedding } from "./reference/embed";
+
+/** The reference card of a stored bundle (a game published before cards existed): axes and keywords inferred from the spec. */
+export async function buildReference(bundle: GameBundle, env: Record<string, string | undefined>): Promise<ReferenceCard> {
+  return withEmbedding(buildReferenceCard({ bundle }), env);
+}
+export { buildReferenceCard, referenceCheck, buildPack, queryOf, similarity, closest, REFERENCE_TUNING } from "./reference/index";

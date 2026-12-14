@@ -26,3 +26,10 @@ make_gta.json seed 9153 #3	FAIL	open.ammo_split
 make_minecraft.json seed 9153 #4	PASS	
 make_gta.json seed 1234 #1	FAIL	open.ammo_split
 make_minecraft.json seed 1234 #1	PASS	
+cannery-row.json seed 735423814 #1	PASS	
+clockwork-mouse.json seed 1257617179 #1	PASS	
+drowned-archive.json seed 549841249 #1	PASS	
+hotel-heron.json seed 110167165 #1	PASS	
+pumpkin-watch.json seed 1019838583 #1	PASS	
+ringside-couriers.json seed 1321390350 #1	PASS	
+sky-shepherd.json seed 1719460051 #1	PASS	
