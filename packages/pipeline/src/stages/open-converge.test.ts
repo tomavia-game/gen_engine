@@ -17,8 +17,8 @@ import { settleFinale } from "../compile/open/seals";
 import { settleSources } from "../compile/open/sources";
 import { compile } from "../compile/compile";
 import { decompile } from "../compile/decompile";
-import { namedStages, openFailureReason, OPEN_UNPROVEN, stageStep } from "./open-ladder";
-import { degrade, endingFix, finaleSealHeld, islandsFix, settleByCode, sourceFix, specHash } from "./repair";
+import { namedStages, openFailureReason, OPEN_UNPROVEN, stageStep, surePath } from "./open-ladder";
+import { degrade, endingFix, finaleSealHeld, islandsFix, settleByCode, sourceFix, specHash, TOLD } from "./repair";
 
 const city = (): GameSpec => parseSpec(OPEN_FIXTURES.open_saltmarrow!);
 const report = (issues: Issue[]): VerifyReport => ({ ok: false, issues, playtests: [], checklist: [], balance: {} }) as unknown as VerifyReport;
@@ -198,6 +198,25 @@ describe("settles the ladder and a stored game apply by code (M2-M5)", () => {
     const r = endingFix.apply(s);
     expect(r.changes.some((c) => /^The ending ".+" was left out: the mission that put its choice to the player was cut to make the game playable\.$/.test(c))).toBe(true);
     expect(errorsOf(r.spec, "open.ending_unreachable")).toEqual([]);
+  });
+
+  it("a choice stage put in before the finale's last stage moves the rules on that stage with it", () => {
+    const j = JSON.parse(readFileSync(new URL("../../../../docs/study/2026-12-14/bundles/sky-shepherd.json", import.meta.url), "utf8"));
+    const s = parseSpec(j.spec ?? j.bundle?.spec ?? j);
+    const fin = s.quests.find((q) => q.mission?.kind === "finale")!;
+    const last = fin.stages.length;
+    s.rules.push({ id: "last_stage_cheer", on: "quest_stage", ref: fin.id, n: last, if: [], do: [{ do: "toast", ref: "", n: 0, at: "", text: "Well done." }], once: true } as unknown as GameSpec["rules"][number]);
+    const r = endingFix.apply(parseSpec(s));
+    const f2 = r.spec.quests.find((q) => q.id === fin.id)!;
+    expect(f2.stages.length).toBe(last + 1);
+    expect(f2.stages[last - 1]!.objective.type).toBe("choice");
+    expect(r.spec.rules.find((x) => x.id === "last_stage_cheer")!.n).toBe(last + 1);
+  });
+
+  it("an ending a cut took away is in the step's changes (sure path), so the creator is told", () => {
+    const s = city();
+    const sp = surePath(s, report([]));
+    expect(sp.changes.filter((c) => TOLD.test(c)).length).toBeGreaterThan(0);
   });
 
   it("islands the generator joined become one stretch of land, said plainly", () => {
