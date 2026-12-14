@@ -13,6 +13,16 @@
 import type { Job } from "@gen/spec";
 import { SAVANT_COPY } from "./models";
 
+/** Plain lines from the visual plan's counts. Empty when the job has no plan (jobs made before it). */
+export function visualLines(v: Job["visuals"]): string[] {
+  if (!v || !v.reachable) return [];
+  const things = (n: number) => `${n} ${n === 1 ? "thing" : "things"}`;
+  const out = [`Checked ${things(v.reachable)} this game can show, such as a hurt enemy, an opened chest or a burning car: ${v.matched} use painted art, ${v.derived} are drawn by the engine.`];
+  if (v.generated > 0) out.push(`Made ${v.generated} new ${v.generated === 1 ? "picture" : "pictures"} for this game.`);
+  if (v.missing > 0) out.push(`${things(v.missing)} ${v.missing === 1 ? "has" : "have"} no picture yet.`);
+  return out;
+}
+
 export interface JobNoteGroup {
   id: string;
   heading: string;
@@ -100,12 +110,11 @@ export const NOTE_SOURCES: readonly NoteSource[] = [
     },
   },
   {
-    // Stream B: the visual plan's coverage (`Job.visuals`, VisualCoverage). Not on Job yet; reads its
-    // plain lines when it has them.
+    // Stream B: the visual plan's coverage (`Job.visuals`, VisualCoverage): what the game can show and how it is drawn.
     id: "visuals",
     heading: "How it looks",
-    reads: "job.visuals.lines (pending: stream B)",
-    from: (job) => stringList((pending(job, "visuals") as { lines?: unknown } | undefined)?.lines),
+    reads: "job.visuals",
+    from: (job) => visualLines(job.visuals),
   },
   {
     id: "model",

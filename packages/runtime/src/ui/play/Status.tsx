@@ -2,9 +2,10 @@
 import { useId, type ReactElement } from "react";
 import { useHud } from "../context";
 import { Icon, itemKindIcon } from "../icons";
-import { resolveSlot } from "../assets";
+import { resolveSlot, type SlotImg } from "../assets";
 import { SpriteImg } from "../SlotImage";
 import { collectibleGoal } from "../labels";
+import { itemIconRef } from "../../assets/stateLook";
 
 /** Health per heart. Tier 3 (100 hp) shows five hearts; tanky heroes get more, never past HEART_LIMIT. */
 export const HP_PER_HEART = 20;
@@ -75,9 +76,11 @@ export function XpBar(): ReactElement | null {
   );
 }
 
+/** An item's picture: a block item its block's art and a gun its weapon (as the bag does, assets/stateLook.ts), else its own slot, else an icon by kind. */
 export function ItemIcon({ item }: { item: string }): ReactElement {
   const { assets, spec } = useHud();
-  const img = resolveSlot(assets, `item:${item}`);
+  let img: SlotImg | null = null;
+  for (const slot of itemIconRef(spec, item).slots) if ((img = resolveSlot(assets, slot))) break;
   if (img) return <SpriteImg img={img} />;
   const kind = spec.items.find((i) => i.id === item)?.kind;
   return <Icon name={itemKindIcon(kind)} />;

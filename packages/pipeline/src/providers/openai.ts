@@ -1,4 +1,4 @@
-import OpenAI from "openai";
+import OpenAI, { toFile } from "openai";
 import { realClock, type Clock } from "../util/clock";
 import { RefusalError, SchemaRejectedError } from "../util/retry";
 import { readStream, type StreamEvent, type StreamLimit } from "./stream";
@@ -157,14 +157,22 @@ export class OpenAIProvider {
         ...(req.transparent ? { background: "transparent" } : {}),
         n: 1,
       } as unknown as OpenAI.Images.ImageGenerateParamsNonStreaming;
-      const r = await this.client.images.generate(params, { signal: controller.signal });
+      // An edit sends the input picture(s) with the same fields (the visual plan's state images; nothing else sets `images`).
+      // No input_fidelity: gpt-image-2.6-sunburst rejects the parameter (400, measured 2026-12-14).
+      const r = req.images?.length
+        ? await this.client.images.edit({
+            ...(params as unknown as OpenAI.Images.ImageEditParamsNonStreaming),
+            image: await Promise.all(req.images.map((im, i) => toFile(Buffer.from(im.base64, "base64"), `input${i}.${im.mediaType.split("/")[1] ?? "png"}`, { type: im.mediaType }))),
+          } as unknown as OpenAI.Images.ImageEditParamsNonStreaming, { signal: controller.signal })
+        : await this.client.images.generate(params, { signal: controller.signal });
       const b64 = r.data?.[0]?.b64_json;
       if (!b64) throw new Error(`${req.label}: image response had no data`);
-      const u = r.usage as { input_tokens?: number; output_tokens?: number; input_tokens_details?: { text_tokens?: number } } | undefined;
+      const u = r.usage as { input_tokens?: number; output_tokens?: number; input_tokens_details?: { text_tokens?: number; image_tokens?: number } } | undefined;
       const usage: Usage = {
         tokensIn: u?.input_tokens_details?.text_tokens ?? u?.input_tokens ?? 0,
         tokensOut: u?.output_tokens ?? 0,
         imageTokensOut: u?.output_tokens ?? 0,
+        ...(req.images?.length ? { imageTokensIn: u?.input_tokens_details?.image_tokens ?? 0 } : {}),
         cachedIn: 0,
         cacheWrite: 0,
         images: 1,

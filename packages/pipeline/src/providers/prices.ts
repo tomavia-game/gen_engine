@@ -38,6 +38,8 @@ export interface ImagePrice {
   imageOut: number;
   /** Used when a response carries no usage object: measured medium 1024 image. */
   perImageFallback: number;
+  /** Input image tokens of an edit. Not measured: assumed twice the text rate, so an edit is never understated. */
+  imageIn?: number;
 }
 
 export const IMAGE_PRICES: Record<string, ImagePrice> = {

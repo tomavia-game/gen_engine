@@ -200,18 +200,26 @@ export class AwsStorage implements Storage {
     return cards;
   }
 
-  async listPublishedGames(limit: number): Promise<StoredGame[]> {
-    const res = await this.ddb.send(
-      new QueryCommand({
-        TableName: this.table,
-        IndexName: "gsi1",
-        KeyConditionExpression: "gsi1pk = :p",
-        ExpressionAttributeValues: { ":p": "published" },
-        ScanIndexForward: false,
-        Limit: limit,
-      }),
-    );
-    return (res.Items ?? []).map((it) => JSON.parse(it.doc as string) as StoredGame);
+  async listPublishedGames(limit: number, before?: number): Promise<StoredGame[]> {
+    const games: StoredGame[] = [];
+    let start: Record<string, unknown> | undefined;
+    // One query page holds at most 1 MB, so a long listing (the reference library's check of which games are live) takes several.
+    do {
+      const res = await this.ddb.send(
+        new QueryCommand({
+          TableName: this.table,
+          IndexName: "gsi1",
+          KeyConditionExpression: before === undefined ? "gsi1pk = :p" : "gsi1pk = :p AND gsi1sk < :b",
+          ExpressionAttributeValues: { ":p": "published", ...(before === undefined ? {} : { ":b": before }) },
+          ScanIndexForward: false,
+          Limit: limit - games.length,
+          ExclusiveStartKey: start,
+        }),
+      );
+      for (const it of res.Items ?? []) games.push(JSON.parse(it.doc as string) as StoredGame);
+      start = res.LastEvaluatedKey;
+    } while (start && games.length < limit);
+    return games.slice(0, limit);
   }
 
   /** A table scan: only maintenance scripts call this (scripts/publish-drafts.ts), never a request. */

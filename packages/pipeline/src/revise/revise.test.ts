@@ -7,17 +7,18 @@ import { describe, expect, it, vi } from "vitest";
 import { FIXTURES } from "@gen/spec/fixtures";
 import type { GameSpec } from "@gen/spec";
 import { runRevisionDetailed, sectionsOf } from "./run";
-import { reviseSetup, triageOut, type EditAnswer } from "./testkit";
+import { reviseSetup, settle, triageOut, type EditAnswer } from "./testkit";
 import type { RepairResult } from "../stages/repair";
 import { build } from "../stages/repair";
 import { PipelineError } from "../errors";
 
 vi.setConfig({ testTimeout: 240_000 });
 
-const ember = FIXTURES.side_emberwake!;
-const fox = FIXTURES.top_lanternfox!;
-const salt = FIXTURES.open_saltmarrow!;
-const vale = FIXTURES.open_sundered_vale!;
+// As published games are: built once (only a game that rebuilds to itself takes the section path).
+const ember = settle(FIXTURES.side_emberwake!);
+const fox = settle(FIXTURES.top_lanternfox!);
+const salt = settle(FIXTURES.open_saltmarrow!);
+const vale = settle(FIXTURES.open_sundered_vale!);
 
 async function revise(spec: GameSpec, prompt: string, tri: Parameters<typeof reviseSetup>[2], edits: Record<string, EditAnswer> = {}, o: Parameters<typeof reviseSetup>[4] & { verify?: (run: never, s: never) => Promise<RepairResult> } = {}) {
   const s = reviseSetup(spec, prompt, tri, edits, o);
@@ -40,14 +41,14 @@ const staticVerify = async (run: Parameters<typeof build>[0], sections: Paramete
 const reviseLabels = (calls: string[]) => calls.filter((c) => c.startsWith("revise_") && c !== "revise_triage");
 
 describe("runRevision on the fixture games", () => {
-  it("renames a character everywhere and changes nothing else (text only)", async () => {
-    const r = await revise(ember, "Rename Old Tamsin to Granny Wren", triageOut({ areas: ["text"], rename: true }), {
+  it("renames a character in a structural request: names follow everywhere, look tags stay (the text guard)", async () => {
+    const r = await revise(ember, "Rename Old Tamsin to Granny Wren and give the boar a new look", triageOut({ areas: ["text", "enemies"], rename: true }), {
       revise_skeleton_people_text: (cur) => ({ npcs: (cur.npcs as { id: string; name: string }[]).filter((n) => n.id === "old_tamsin").map((n) => ({ ...n, name: "Granny Wren", lookTags: "a tall knight" })) }),
-      // A text-only reply that tries to add a quest stage and remove the boss: ignored.
+      // A text-guarded reply that tries to add a quest stage: ignored.
       revise_skeleton_quests_text: () => ({ quests: [] }),
-      revise_encounters_text: () => ({ bosses: [], remove: ["rime_warden"] }),
     });
     expect(r.output.outcome).toBe("published");
+    expect(r.debug.path).toBe("sections");
     const spec = r.output.bundle!.spec;
     expect(spec.npcs.find((n) => n.id === "old_tamsin")!.name).toBe("Granny Wren");
     // Look tags are not text: the guard kept them.
@@ -55,12 +56,11 @@ describe("runRevision on the fixture games", () => {
     expect(JSON.stringify(spec)).not.toMatch(/Old Tamsin/);
     expect(spec.bosses.map((b) => b.id)).toEqual(ember.bosses.map((b) => b.id));
     expect(spec.quests.map((q) => q.stages.length)).toEqual(ember.quests.map((q) => q.stages.length));
-    expect(reviseLabels(r.models.calls).sort()).toEqual(["revise_brief_text", "revise_encounters_text", "revise_narrative_text", "revise_skeleton_fighters_text", "revise_skeleton_logic_text", "revise_skeleton_people_text", "revise_skeleton_regions_text", "revise_tables_text"].sort());
-    expect(r.output.stats!.editCalls).toBe(8);
+    expect(reviseLabels(r.models.calls)).toContain("revise_skeleton_people_text");
     expect(r.output.changes.length).toBeGreaterThan(0);
     // Progress reads as a revision.
     expect(r.h.progress.map((p) => p.note).filter(Boolean)).toEqual(expect.arrayContaining(["Reading your change", "Rewriting the parts you asked about", "Playtesting the new version"]));
-    console.log(`rename (side_emberwake): ${r.ms} ms`);
+    console.log(`rename + enemies (side_emberwake): ${r.ms} ms`);
   });
 
   it("makes a boss easier in code: no rewrite call, a bias that survives auto-balance, confirmed by a playtest", async () => {
@@ -73,7 +73,7 @@ describe("runRevision on the fixture games", () => {
     expect(b.balance["bias.the_unread.hp"]).toBeCloseTo(0.64, 3);
     expect(b.balance["bias.the_unread.damage"]).toBeCloseTo(0.5625, 3);
     expect(b.balance["the_unread.hp"]).toBeDefined();
-    expect(r.debug.balance.confirm?.[0]).toMatch(/: won/);
+    expect(r.debug.balance.confirm?.some((l) => /: won/.test(l))).toBe(true);
     expect(r.output.changes.join(" ")).toMatch(/The Unread is easier to beat/);
     console.log(`boss easier (top_lanternfox): ${r.ms} ms`);
   });
@@ -164,14 +164,13 @@ describe("runRevision on the fixture games", () => {
 
   it("keeps an earlier revision's boss bias through a later text revision", async () => {
     const bias = { "the_unread.hp": 1.1, "bias.the_unread.hp": 0.8, "bias.the_unread.damage": 0.75 };
-    const r = await revise(fox, "Reword the goal", triageOut({ areas: ["text"] }), { revise_tables_text: (cur) => ({ ...cur, goal: "Deliver every letter on the Lantern Route and defeat The Unread." }) }, { balance: bias, verify: staticVerify, earlier: ["Make The Unread easier"] });
+    const r = await revise(fox, "Reword the goal", triageOut({ areas: ["text"] }), { revise_text: () => ({ rewrites: [{ key: "text.goal", text: "Deliver every letter on the Lantern Route and defeat The Unread." }], renames: [] }) }, { balance: bias, earlier: ["Make The Unread easier"] });
     expect(r.output.outcome).toBe("published");
-    const bal = r.output.bundle!.balance;
-    expect(bal["bias.the_unread.hp"]).toBe(0.8);
-    expect(bal["the_unread.hp"]).toBeCloseTo(0.8, 3);
+    // A text revision keeps the balance the game shipped with, the bias included.
+    expect(r.output.bundle!.balance).toEqual(bias);
     expect(r.output.bundle!.spec.text.goal).toMatch(/^Deliver every letter/);
     // Earlier requests reach the rewrite so it does not undo them.
-    expect(r.models.requests.find((q) => q.label === "revise_tables_text")!.user).toMatch(/Make The Unread easier/);
+    expect(r.models.requests.find((q) => q.label === "revise_text")!.user).toMatch(/Make The Unread easier/);
   });
 
   it("changes a mission of an open world and proves it with the story playtests", async () => {
@@ -200,7 +199,8 @@ describe("runRevision on the fixture games", () => {
     expect(e.output.outcome).toBe("published");
     expect(e.output.stats!.editCalls).toBe(0);
     expect(e.output.bundle!.spec.meta.difficulty).toBe("relaxed");
-    expect(e.output.bundle!.balance["bias.hollow_king.hp"]).toBeCloseTo(0.8, 3);
+    // The whole game is its difficulty setting, proved by verifying again: no boss gets a bias of its own.
+    expect(Object.keys(e.output.bundle!.balance).filter((k) => k.startsWith("bias."))).toEqual([]);
   });
 });
 

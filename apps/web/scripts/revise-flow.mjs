@@ -1,7 +1,9 @@
 // Acceptance flow for revising a game (docs/feedback/streams/e-revise.md, "Acceptance"), in
-// headless Chromium: make a game through the UI, open its play page, revise it three times
-// (each time: the banner, the tab title, the new version loading), see the fourth refused,
-// see the history, and check that a fresh browser (no localStorage) gets no creator area.
+// headless Chromium: make a game through the UI, open its play page, see what the panel says
+// before sending, ask for an edit the engine cannot make (uses no edit) and one that cannot be
+// proved (uses one, design-review-1 ruling 17), then two published edits (each time: the
+// banner, the tab title, the new version loading), see the fourth refused, see the history of
+// counted edits, and check that a fresh browser (no localStorage) gets no creator area.
 //
 // Usage (from the repo root; Playwright resolves from the machine's global NODE_PATH):
 //   scripts/heavy.sh --browser node apps/web/scripts/revise-flow.mjs --serve fake
@@ -95,6 +97,9 @@ async function startServer() {
       const res = await fetch(`${base}/api/health`);
       if (res.ok) {
         console.log(`server up (${serve}) in ${Math.round((Date.now() - t0) / 1000)} s: ${JSON.stringify(await res.json())}`);
+        // A cold dev server compiles each page on its first request and tells an open page to reload while it
+        // does: ask for the pages the flow uses once, before the browser opens, so the page it types into stays put.
+        for (const path of ["/", "/make/warm", "/g/warm", "/gallery"]) await fetch(`${base}${path}`).then((r) => r.text()).catch(() => {});
         return;
       }
     } catch {
@@ -154,8 +159,16 @@ try {
     await page.goto(`${base}/`, { waitUntil: "domcontentloaded" });
     // A cold dev server compiles the page on first load: wait until it is interactive before typing.
     await page.waitForLoadState("networkidle", { timeout: 120_000 }).catch(() => {});
-    await page.fill("#prompt", "A tiny knight climbs a frozen mountain to ring the bell at the top");
-    await page.locator("form button[type=submit]").first().click();
+    // A cold dev server can hydrate after the first fill and clear it: type until the text sticks and the button is ready.
+    const idea = "A tiny knight climbs a frozen mountain to ring the bell at the top";
+    const submit = page.locator("form button[type=submit]").first();
+    for (let tries = 0; ; tries++) {
+      await page.fill("#prompt", idea);
+      await page.waitForTimeout(1000);
+      if ((await page.inputValue("#prompt")) === idea && (await submit.isEnabled())) break;
+      assert(tries < 60, "the idea box never kept its text");
+    }
+    await submit.click();
     await page.waitForURL(/\/make\//, { timeout: 60_000 });
     await page.getByRole("button", { name: /Surprise me/ }).click({ timeout: 120_000 });
     // With "Show me the plan first" (the default) the plan comes first; then the build.
@@ -191,16 +204,77 @@ try {
     return (t ?? "").trim();
   });
 
-  // 3. Three revisions.
-  const requests = ["Make the last boss easier", "Rename the shopkeeper to Maro", "Add a second kind of enemy to the caves"];
+  // 3. Two requests that publish nothing: one turned away by the engine (no edit used), one that cannot be proved (one edit used).
+  const notMade = [
+    { text: "Make it an impossible online racing game", outcome: "unsupported", line: "That edit was not counted: we could not do that kind of change.", countBefore: "3 of 3 edits left", countAfter: "3 of 3 edits left" },
+    { text: "An unproven change to the caves", outcome: "unproven", line: "That used one of your edits. Your game is unchanged.", countBefore: "3 of 3 edits left", countAfter: "2 of 3 edits left" },
+  ];
+  for (const [k, r] of notMade.entries()) {
+    await check(`${r.outcome} request: said before sending, then whether it used an edit`, async () => {
+      await page.click("[data-testid=creator-button]");
+      await page.waitForSelector("[data-testid=creator-drawer][open]");
+      const count = await page.textContent("[data-testid=revise-count]");
+      assert(count === r.countBefore, `count says "${count}"`);
+      const uses = await page.textContent("[data-testid=revise-uses]");
+      assert(uses === "This uses one of your 3 edits.", `before sending: "${uses}"`);
+      const fresh = (await page.textContent("[data-testid=revise-fresh]")) ?? "";
+      assert(fresh.length > 0, "no line about players' progress");
+      if (k === 0) await shot(page, "before-sending");
+      await page.keyboard.type(r.text);
+      await page.click("[data-testid=revise-submit]");
+      const banner = page.locator("[data-testid=revise-banner]");
+      await banner.waitFor({ timeout: editTimeout });
+      const outcome = await banner.getAttribute("data-outcome");
+      const said = (await page.textContent("[data-testid=revise-count-line]").catch(() => "")) ?? "";
+      const bannerText = (await banner.textContent()) ?? "";
+      assert(outcome !== "published", `outcome ${outcome}`);
+      assert(said.endsWith(r.line), `panel says "${said}"`);
+      assert(bannerText.includes(r.line), `banner says "${bannerText}"`);
+      assert((bannerText.match(/Your game is unchanged/g) ?? []).length === 1, `banner says "${bannerText}"`);
+      await page.waitForFunction((c) => document.querySelector("[data-testid=revise-count]")?.textContent === c, r.countAfter, { timeout: 30_000 });
+      await shot(page, `${r.outcome}-ended`);
+      // The drawer is a modal dialog: close it before the banner behind it can be used.
+      await page.keyboard.press("Escape");
+      await page.waitForSelector("[data-testid=creator-drawer]:not([open])", { state: "attached" });
+      await banner.getByRole("button", { name: /^Close$/ }).click();
+      await banner.waitFor({ state: "detached", timeout: 10_000 });
+      return `"${said}"; count ${r.countBefore} -> ${r.countAfter}; players' line "${fresh}"`;
+    });
+  }
+
+  // 4. Controls saved by the creator survive a revision (code-review-1 finding 1). Saved
+  // through the API as stream D's route takes them; this publishes a version of its own.
+  const CONTROLS = { keyboard: { jump: ["KeyZ"] } };
+  await check("save the game's controls through the API", async () => {
+    const res = await page.evaluate(async ({ id, controls }) => {
+      const token = JSON.parse(localStorage.getItem("gen.games.v1") ?? "{}")[id];
+      const r = await fetch(`/api/games/${encodeURIComponent(id)}/controls`, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-edit-token": token },
+        body: JSON.stringify({ editToken: token, controls }),
+      });
+      return { status: r.status, body: await r.json() };
+    }, { id: gameId, controls: CONTROLS });
+    assert(res.status === 200, `status ${res.status}: ${JSON.stringify(res.body).slice(0, 200)}`);
+    return `the game is now version ${res.body.game?.version}`;
+  });
+  const bundleControls = () =>
+    page.evaluate(async (id) => {
+      const g = (await (await fetch(`/api/games/${encodeURIComponent(id)}`)).json()).game;
+      const b = await (await fetch(g.specUrl)).json();
+      return { version: g.version, controls: b.spec?.controls ?? null };
+    }, gameId);
+
+  // 5. Two published edits.
+  const requests = ["Make the last boss easier", "Rename the shopkeeper to Maro"];
   let version = version0;
-  for (let i = 0; i < 3; i++) {
-    const n = i + 1;
+  for (let i = 0; i < requests.length; i++) {
+    const n = i + 2;
     await check(`edit ${n}: ask in the drawer`, async () => {
       await page.click("[data-testid=creator-button]");
       await page.waitForSelector("[data-testid=creator-drawer][open]");
       const count = await page.textContent("[data-testid=revise-count]");
-      assert(count === `${3 - i} of 3 edits left`, `count says "${count}"`);
+      assert(count === `${2 - i} of 3 edits left`, `count says "${count}"`);
       const focused = await page.evaluate(() => document.activeElement?.tagName);
       assert(focused === "TEXTAREA", `focus is on ${focused}`);
       await page.keyboard.type(requests[i]);
@@ -221,11 +295,9 @@ try {
       return `count was "${count}"${sawRunning ? ", stages shown while running" : ", ended before the first poll"}`;
     });
     await check(`edit ${n}: done notice, title and the new version`, async () => {
-      const banner = page.locator("[data-testid=revise-banner]");
+      const banner = page.locator("[data-testid=revise-banner][data-outcome=published]");
       await banner.waitFor({ timeout: editTimeout });
-      const outcome = await banner.getAttribute("data-outcome");
       const text = (await banner.textContent()) ?? "";
-      assert(outcome === "published", `outcome ${outcome}: ${text}`);
       assert(text.includes("Your edit is done."), `banner says "${text}"`);
       const title = await page.title();
       assert(title.startsWith("Edit done · "), `title is "${title}"`);
@@ -241,14 +313,21 @@ try {
       version = v;
       return detail;
     });
+    if (i === 0) {
+      await check("the saved controls are still in the revised version", async () => {
+        const got = await bundleControls();
+        assert(JSON.stringify(got.controls) === JSON.stringify(CONTROLS), `version ${got.version} has controls ${JSON.stringify(got.controls)}`);
+        return `version ${got.version}: ${JSON.stringify(got.controls)}`;
+      });
+    }
   }
-  await check("a notification was sent for the first edit (asked for, drawer closed)", async () => {
+  await check("a notification was sent for the first published edit (asked for, drawer closed)", async () => {
     const notes = await page.evaluate(() => window.__notes ?? []);
     assert(notes.length >= 1, "no notification");
     return `${notes.length}: ${notes[0].title}`;
   });
 
-  // 4. The fourth: the panel says none are left, the server refuses plainly.
+  // 6. The fourth: the panel says none are left, the server refuses plainly.
   await check("fourth edit refused plainly", async () => {
     await page.click("[data-testid=creator-button]");
     await page.waitForSelector("[data-testid=creator-drawer][open]");
@@ -272,20 +351,26 @@ try {
     return `${count} / server ${res.status}: ${res.body.error}`;
   });
 
-  // 5. The history.
-  await check("history lists three edits, newest first", async () => {
+  // 7. The history: every counted edit with how it ended; the unsupported request is not there.
+  await check("history lists the three counted edits, newest first, with how each ended", async () => {
     const items = page.locator("[data-testid=revise-history] > li");
     const n = await items.count();
     assert(n === 3, `${n} entries`);
     const first = (await items.nth(0).textContent()) ?? "";
-    assert(first.includes("Edit 3") && first.includes(requests[2]), `first entry "${first}"`);
+    assert(first.includes("Edit 3") && first.includes(requests[1]), `first entry "${first}"`);
+    const outcomes = await page.locator("[data-testid=revise-history-outcome]").evaluateAll((els) => els.map((e) => e.getAttribute("data-outcome")));
+    assert(JSON.stringify(outcomes) === JSON.stringify(["published", "published", "unproven"]), `outcomes ${JSON.stringify(outcomes)}`);
+    const last = (await items.nth(2).textContent()) ?? "";
+    assert(last.includes("Edit 1") && last.includes(notMade[1].text) && /Not made/.test(last), `last entry "${last}"`);
+    const all = (await page.textContent("[data-testid=revise-history]")) ?? "";
+    assert(!all.includes(notMade[0].text), "the unsupported request is listed");
     await page.locator("[data-testid=revise-history]").scrollIntoViewIfNeeded();
     await shot(page, "history");
-    return `${n} entries`;
+    return `${n} entries: ${outcomes.join(", ")}`;
   });
   await page.keyboard.press("Escape");
 
-  // 6. A reload keeps the count (from the server, with the token).
+  // 8. A reload keeps the count (from the server, with the token).
   await check("reload: the creator still sees the count", async () => {
     await page.reload();
     await page.waitForSelector("[data-testid=creator-button]");
@@ -293,7 +378,7 @@ try {
     return `title "${await page.title()}"`;
   });
 
-  // 7. Someone else: no creator button, no drawer, no request for revisions.
+  // 9. Someone else: no creator button, no drawer, no request for revisions.
   await check("a fresh browser sees no creator area", async () => {
     const other = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     const p2 = await other.newPage();

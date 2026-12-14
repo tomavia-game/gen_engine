@@ -79,7 +79,11 @@ const h01 = (x: number, y: number, s: number): number => {
 };
 
 /** Decals for a road graph: centre lines, lane lines and zebra crossings at junctions. */
-export function roadDecals(roads: RoadGraph): Decal[] {
+/**
+ * `painted` says whether an edge gets lane paint and crossings at all (its district's style is a
+ * modern one, PAINTED_ROAD_STYLES); absent, every road is painted as before.
+ */
+export function roadDecals(roads: RoadGraph, painted?: (e: RoadGraph["edges"][number]) => boolean): Decal[] {
   const out: Decal[] = [];
   const deg = new Array(roads.nodes.length).fill(0);
   const wAt = new Array(roads.nodes.length).fill(0);
@@ -109,6 +113,7 @@ export function roadDecals(roads: RoadGraph): Decal[] {
   };
   for (const e of roads.edges) {
     if (e.kind === "path" || e.kind === "water") continue;
+    if (painted && !painted(e)) continue;
     const a = roads.nodes[e.a]!, b = roads.nodes[e.b]!;
     const len = Math.hypot(b.x - a.x, b.y - a.y);
     if (len < 1) continue;

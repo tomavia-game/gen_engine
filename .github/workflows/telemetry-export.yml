@@ -33,6 +33,9 @@ concurrency:
 
 jobs:
   export:
+    # A run started by hand from another branch would read production's table with this branch's
+    # telemetry/ folder and overwrite production's private state (code review 5): main only.
+    if: github.ref_name == 'main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

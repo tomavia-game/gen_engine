@@ -11,6 +11,7 @@ import type { SfxCall } from "./mapping";
 import { renderSound } from "./render";
 import { soundDef, soundLength, type SoundName } from "./sounds";
 import { VoiceAllocator } from "./voices";
+import { Ducker } from "./duck";
 
 /** Semitones of random detune per play, by sound. Musical cues stay in tune. */
 const PITCH_SPREAD: Partial<Record<SoundName, number>> = {
@@ -29,12 +30,18 @@ export class SfxEngine {
   private voices = new VoiceAllocator();
   private live = new Map<number, { gain: GainNode; end: number }>();
   private reverbSend: GainNode;
+  /** Every voice but a ducking one goes through this bus, so a blast can turn the rest down. */
+  private bus: GainNode;
+  private ducker: Ducker;
 
   constructor(private ctx: BaseAudioContext, private noise: NoiseBank, kit: SfxKit, seed: number) {
     this.kit = KITS[kit] ?? KITS.soft;
     this.rng = new Rng(seed);
     this.out = ctx.createGain();
     this.out.gain.value = this.kit.gain;
+    this.bus = ctx.createGain();
+    this.bus.connect(this.out);
+    this.ducker = new Ducker(this.bus.gain);
     const rev = makeReverb(ctx, kit === "eerie" ? 2.6 : 1.3, seed ^ 0x5f, 0.5);
     this.reverbSend = rev.input;
     rev.output.connect(this.out);
@@ -60,7 +67,8 @@ export class SfxEngine {
     v.out.gain.value = c.vol * verdict.gain * (1 + this.rng.range(-0.06, 0.06));
     const pan = this.ctx.createStereoPanner();
     pan.pan.value = Math.max(-1, Math.min(1, c.pan));
-    v.out.connect(pan).connect(this.out);
+    v.out.connect(pan).connect(c.duck ? this.out : this.bus);
+    if (c.duck) this.ducker.duck(t, c.duck.db, c.duck.s);
     const send = this.ctx.createGain();
     send.gain.value = Math.min(0.9, this.kit.reverb * (def.room ?? 1));
     pan.connect(send).connect(this.reverbSend);

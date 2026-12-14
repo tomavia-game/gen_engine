@@ -6,10 +6,9 @@
 import { describe, expect, it, vi } from "vitest";
 import { FIXTURES } from "@gen/spec/fixtures";
 import type { GameBundle, GameSpec } from "@gen/spec";
-import { runRevisionDetailed, sectionsOf } from "./run";
-import { reviseSetup, runFor, triageOut } from "./testkit";
+import { runRevisionDetailed } from "./run";
+import { reviseSetup, runFor, settle, triageOut } from "./testkit";
 import { reviseAssets } from "./assets";
-import { carryOver, pinText } from "./pin";
 import { build, type RepairResult } from "../stages/repair";
 
 vi.setConfig({ testTimeout: 240_000 });
@@ -33,13 +32,6 @@ const staticVerify = async (run: Parameters<typeof build>[0], sections: Paramete
   };
 };
 
-/** A fixture after one build, as a published game is: decompile, build with its text pinned, carry over. */
-function settle(fixture: GameSpec): GameSpec {
-  const s = reviseSetup(fixture, "", null);
-  const run = runFor(s);
-  const sec = sectionsOf(fixture);
-  return carryOver(fixture, build(run, pinText(fixture, sec, build(run, sec).spec)).spec);
-}
 
 /** The game as published (its art resolved), and the revision that retunes one enemy. */
 async function retune(spec: GameSpec, enemy: string, verify?: typeof staticVerify) {

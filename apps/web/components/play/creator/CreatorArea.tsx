@@ -20,7 +20,7 @@
  */
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import type { GameRecord } from "@gen/spec";
-import { editsLeftText, editsTag } from "../../../lib/revise";
+import { editsLeftText, editsTag, unchangedLine } from "../../../lib/revise";
 import { Glyph } from "../../Glyph";
 import { RevisePanel } from "./RevisePanel";
 import { useRevision, type RevisionState } from "./useRevision";
@@ -56,7 +56,8 @@ export function useCreatorArea(opts: { game: GameRecord; editToken: string | und
   const revision = useRevision({ game, editToken, drawerOpen: open, onNewVersion });
   const close = useCallback(() => setOpen(false), []);
 
-  if (!editToken) return { button: null, overlay: null };
+  // No token, or the server offers no editing for it (no `revisions` in the creator's record): nothing renders.
+  if (!editToken || !revision.available) return { button: null, overlay: null };
   const ctx: CreatorContext = { game, editToken, revision, close, onNewVersion };
   const running = !!revision.running;
 
@@ -200,7 +201,9 @@ function RevisionBanner({ revision, onOpen }: { revision: RevisionState; onOpen(
           </ul>
         ) : null
       ) : (
-        <p className={styles.bannerText}>Your game is unchanged. {n.reason}</p>
+        <p className={styles.bannerText} data-testid="revise-banner-text">
+          {n.reason} {unchangedLine(n)}
+        </p>
       )}
       {revision.loadError ? (
         <p className={styles.error} role="alert">
