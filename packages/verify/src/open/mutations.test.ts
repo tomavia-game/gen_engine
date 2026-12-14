@@ -4,7 +4,7 @@
  * to change. Runs with the open vocabulary enabled (see testkit.ts).
  */
 import { describe, expect, it } from "vitest";
-import { Region, type GameSpec, type Issue } from "@gen/spec";
+import { Region, Tile, type GameSpec, type Issue } from "@gen/spec";
 import { CODES } from "../codes";
 import { staticCheck } from "../static";
 import { describeIssues, findIssue, fixture, type Want } from "../testkit";
@@ -13,6 +13,8 @@ import { missionPlan } from "./plan";
 import { buildModel } from "../solver/model";
 import { search } from "../solver/search";
 import { storyCases } from "./story.cases";
+import { buildWorld } from "@gen/worldgen";
+import { checkWorldCounts } from "../dynamic/world";
 
 interface Case {
   name: string;
@@ -535,8 +537,34 @@ describe("open-world mutations", () => {
     expect(r.winning.length).toBeGreaterThan(0);
   });
 
+  // Codes of the world stage (verify/src/dynamic/world.ts), on a built world rather than the spec.
+  const WORLD_CODES = ["open.islands_joined"];
+
+  it("islands the brief chose: a world whose districts' land touches without a bridge fails open.islands_joined", () => {
+    const spec = openFixture(S);
+    spec.open!.layout = "islands";
+    const codes = (w: ReturnType<typeof buildWorld>) => checkWorldCounts(spec, w, { fix: false }).issues.filter((i) => i.code === "open.islands_joined");
+    // As built: every district on its own island.
+    expect(codes(buildWorld(spec, 1))).toEqual([]);
+    // Mutation: the channel filled in, so the islands' land touches.
+    const filled = buildWorld(spec, 1);
+    const a = filled.areas.open!;
+    for (let i = 0; i < a.tiles.length; i++) if (a.tiles[i] === Tile.Water) a.tiles[i] = Tile.Empty;
+    const hit = codes(filled);
+    expect(hit.length).toBeGreaterThan(0);
+    expect(hit[0]!.severity).toBe("error");
+    expect(hit[0]!.message).toMatch(/asks for islands, but the land of \w+ and \w+ touches/);
+    expect(hit[0]!.hint).toBeTruthy();
+    // A world built as land fails against a spec that asks for islands.
+    const land = structuredClone(spec);
+    delete land.open!.layout;
+    expect(codes(buildWorld(land, 1)).length).toBeGreaterThan(0);
+    // And a land spec is never asked.
+    expect(checkWorldCounts(land, buildWorld(land, 1), { fix: false }).issues.filter((i) => i.code === "open.islands_joined")).toEqual([]);
+  });
+
   it("exercises every open-world code", () => {
-    const wanted = new Set([...cases, ...storyCases].flatMap((c) => c.want.map((w) => w.code)));
+    const wanted = new Set([...cases, ...storyCases].flatMap((c) => c.want.map((w) => w.code)).concat(WORLD_CODES));
     const missing = Object.keys(CODES).filter((k) => (k.startsWith("open.") || k.startsWith("city.") || k === "text.limit") && !wanted.has(k));
     expect(missing).toEqual([]);
   });
