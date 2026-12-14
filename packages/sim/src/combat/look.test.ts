@@ -28,9 +28,10 @@ import { aimDir } from "./aim";
  * hunger, an earlier dusk warning, stronger tools from tier 3 and the top-view soft lock.
  * and again for the city when the person the guide sends the player to began to take every Interact press in
  * reach and a given vehicle to park clear of doorways (stream C, study round B).
+ * and again for the city when a gun began to arrive loaded (#130: the stream's starting gun has rounds now).
  * A change here means the open-world simulation changed: record it again on purpose.
  */
-const GOLDEN: Record<string, number> = { open_saltmarrow: 1772990777, open_sundered_vale: 2864712925 };
+const GOLDEN: Record<string, number> = { open_saltmarrow: 2875241135, open_sundered_vale: 2864712925 };
 
 function replay(id: string, frame: (t: number) => InputFrame, ticks = 900): Game {
   const g = openGame(openSpec(id, true), {}, 3);
