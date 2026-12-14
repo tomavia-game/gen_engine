@@ -340,6 +340,14 @@ describe("games under the floor", () => {
       expect(text, path).not.toContain(last.key);
       expect(text, path).not.toContain(last.key.split("#")[0]!);
     }
+    // No committed file carries a time finer than a day: not the arrival, and not the run's own clock.
+    for (const [path, text] of fs.files) {
+      if (path.includes("/pending/")) continue;
+      expect(text, path).not.toMatch(/\d{2}:\d{2}/);
+      expect(text, path).not.toMatch(/\d{4}-\d{2}-\d{2}T/);
+    }
+    expect(JSON.parse(fs.files.get("/t/state.json")!).lastExportAt).toBe(utcDay(T0 + DAY));
+    expect(parseGameSummary(JSON.parse(fs.files.get("/t/games/gamealpha1.json")!))!.generatedAt).toBe(utcDay(T0 + DAY));
     expect(JSON.parse(fs.files.get("/t/state.json")!).cursor).toEqual({ day: last.day, key: "" });
     expect(parseGameSummary(JSON.parse(fs.files.get("/t/games/gamealpha1.json")!))!.cursor).toEqual({ day: last.day, key: "" });
     expect(JSON.parse(fs.files.get("/t/pending/cursor.json")!)).toEqual({ v: 1, exports: 1, cursor: { day: last.day, key: last.key }, prev: null });

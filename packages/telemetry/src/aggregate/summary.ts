@@ -13,7 +13,7 @@ import {
 import type { ClosedSet } from "./closed";
 import { autoView, humanView, type GameView } from "./epoch";
 import { histQuantile, histMerge, type Hist } from "./hist";
-import { byKey, countQuartiles, getOwn, isoTime, ratio, share, sig3 } from "./util";
+import { byKey, countQuartiles, getOwn, isoDay, ratio, share, sig3 } from "./util";
 
 export type Difficulty = "relaxed" | "standard" | "tough";
 
@@ -483,7 +483,7 @@ export function summarizeGame(
   return GameSummary.parse({
     v: 1,
     game: acc.game,
-    generatedAt: isoTime(now),
+    generatedAt: isoDay(now),
     confidence: fared.confidence,
     fared,
     all: {

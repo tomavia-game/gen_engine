@@ -55,8 +55,13 @@ export function roundQuartiles<T extends { p25: number; p50: number; p75: number
   return { p25: sig3(q.p25), p50: sig3(q.p50), p75: sig3(q.p75) } as T;
 }
 
-export function isoTime(now: number): string {
-  return new Date(now).toISOString();
+/**
+ * The UTC day of an export run ("2026-12-14"), for `generatedAt` and `lastExportAt`. The day and
+ * no more: a run's time to the second, beside a release, would narrow when the last counted play
+ * happened.
+ */
+export function isoDay(now: number): string {
+  return new Date(now).toISOString().slice(0, 10);
 }
 
 /** Sorts string keys for deterministic output. */

@@ -33,12 +33,14 @@ The floors decide whether a game has a file. They would not stop a day with one 
 
 ## What a run reveals
 
-To anyone who can read the repository and its Actions (nobody else):
+To someone who can read the repository and its Actions (nobody else can see any of this), a run that released nothing gives away two things: **that at least one batch arrived since the last run** (the run commits `state.json`, whose export number goes up; even a draft's batch that is then left out does this) and **the day** it read to. Not which game, not how much, not when in the day.
 
-- **A commit of `state.json` alone** is made by every run that read at least one batch, even a draft's that was then left out: it says that something arrived since the last run, not which game and not how much.
-- **The run's notice line** prints totals of that run (batches read, new sessions, games released, games with play held back, drafts and unknown games left out, events dropped). One session moves these totals.
-- **The automated line** names a game that got scripted batches in the run, also while its play is held back, with its scripted totals. A game with only people's batches in the run is not named.
-- **Times.** `generatedAt` in the files, `lastExportAt` in `state.json` and the commit's own time are the export run's clock, not a play's. For the daily run that says nothing; for a run started by request it bounds the last counted batch to at least the settle window before it.
+Beyond the committed files, for completeness:
+
+- **Times.** `generatedAt` in the files and `lastExportAt` in `state.json` are the day of the export run, nothing finer. The commit carries git's own time, as every commit must: that is when the run ran, not when anyone played. The commit message has the date only.
+- **The run's notice line** (an annotation in Actions, not a file) prints totals of that run: batches read, new sessions, games released, games with play held back, drafts and unknown games left out, events dropped. One session moves these totals.
+- **The automated line** (also an annotation) names a game that got scripted batches in the run, also while its play is held back, with its scripted totals. A game with only people's batches in the run is not named.
+- **A release** changes a game's file by a group (above), and the derived files with it.
 - **History.** The first export (2026-12-14, before the position became private) committed a cursor key in `state.json`: the minute its last batch arrived and eight random characters the server made. Nothing in it comes from a person or a client; it remains in git history.
 
 ## The one private write before the push

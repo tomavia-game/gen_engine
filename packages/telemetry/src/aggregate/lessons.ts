@@ -22,7 +22,7 @@ import { clampRatio, playedGames, type PlayedGame } from "./calibration";
 import type { EpochMap } from "./epoch";
 import { histQuantile } from "./hist";
 import { bossStats, endsOf, finished, firstStage, minutesPerSession, stageRefs, type Difficulty } from "./summary";
-import { getOwn, isoTime, listQuantile, ratio, sig3 } from "./util";
+import { getOwn, isoDay, listQuantile, ratio, sig3 } from "./util";
 
 /** Below these a finding is not reported at all. */
 export const LESSON_FLOOR = { sessions: 20, games: 2 } as const;
@@ -467,7 +467,7 @@ export function buildLessons(accs: readonly GameAcc[], baselines: Baselines = {}
   const lessons = unique.slice(0, MAX_LESSONS).map(({ score: _score, ...l }) => l);
   return Lessons.parse({
     v: 1,
-    generatedAt: isoTime(now),
+    generatedAt: isoDay(now),
     sessions: games.reduce((s, p) => s + p.v.began, 0),
     games: games.length,
     lessons,

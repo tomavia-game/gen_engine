@@ -34,7 +34,7 @@ import { SessionGuard } from "./session";
 import { ONE_EPOCH, autoView, humanView, type EpochMap } from "./epoch";
 import { buildLessons, lessonsMarkdown } from "./lessons";
 import { humanAtFloor, summarizeGame, type ExportCursor } from "./summary";
-import { dict, isoTime, stableJson } from "./util";
+import { dict, isoDay, stableJson } from "./util";
 
 /**
  * Raw batches of one UTC day in arrival order after a key (exclusive). The server's
@@ -525,7 +525,7 @@ export async function runExport(opts: ExportOptions): Promise<ExportReport> {
     live: null,
   };
   const exportNo = state.exports + 1;
-  const nextState: ExportState = { v: 1, cursor: publicCursor(cursor), exports: exportNo, lastExportAt: isoTime(opts.now) };
+  const nextState: ExportState = { v: 1, cursor: publicCursor(cursor), exports: exportNo, lastExportAt: isoDay(opts.now) };
   const writeState = async () => {
     await fs.write(`${dir}/state.json`, stableJson(nextState));
     report.exports = nextState.exports;

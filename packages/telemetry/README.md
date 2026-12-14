@@ -59,7 +59,7 @@ Written by `runExport`, two-space JSON with a stable key order and a trailing ne
 | `index.json` | `TelemetryIndex` | `buildIndex` |
 | `lessons.json`, `LESSONS.md` | `Lessons`; the page groups them by topic | `buildLessons`, `lessonsMarkdown` |
 | `calibration.json` | `Calibration`, for stream G's human model | `buildCalibration` |
-| `state.json` | `{ v, cursor: { day, key: "" } \| null, exports, lastExportAt }` (the day only; the exact key is private) | `runExport` |
+| `state.json` | `{ v, cursor: { day, key: "" } \| null, exports, lastExportAt }` (the day only; the exact key is private; `lastExportAt` and every file's `generatedAt` are the run's UTC day) | `runExport` |
 
 The bot side of the calibration and the lessons is a plain `Baseline` per `"<game>@<version>"` (bot seconds per stage keyed `"<quest>:<stage>"`, per boss attempts and seconds, falls per ten minutes), usually from the record stream G writes on a game's bundle; `baselineFromAcc` derives one from bot sessions recorded through the recorder. Without a baseline the bot fields are null.
 

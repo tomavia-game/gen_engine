@@ -270,7 +270,7 @@ export const Calibration = z.object({
   v: z.literal(1),
   /** Automated sessions left out of this file (see AutomatedLeftOut). */
   automatedLeftOut: AutomatedLeftOut.optional(),
-  /** ISO time of the export, or null for the empty file committed before any data. */
+  /** The UTC day of the export ("2026-12-14"; files written before that carried a full ISO time), or null for the empty file committed before any data. */
   generatedAt: z.string().nullable(),
   sessions: z.number().int().min(0),
   games: z.number().int().min(0),

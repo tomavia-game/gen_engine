@@ -19,7 +19,7 @@ import { histCount, histQuantile, histMerge, type Hist } from "./hist";
 import {
   bossStats, confidenceAcross, difficultyOf, finished, humanOk, kindOf, passesFloors, stageRefs, type Difficulty,
 } from "./summary";
-import { countQuartiles, getOwn, isoTime, listQuantile, listQuartiles, ratio, sig3 } from "./util";
+import { countQuartiles, getOwn, isoDay, listQuantile, listQuartiles, ratio, sig3 } from "./util";
 
 /** People's time over the bot's is clamped to this range before any median. */
 export const RATIO_MIN = 0.25;
@@ -368,7 +368,7 @@ export function buildCalibration(
 
   return Calibration.parse({
     v: 1,
-    generatedAt: isoTime(now),
+    generatedAt: isoDay(now),
     sessions: games.reduce((s, p) => s + p.v.began, 0),
     games: games.length,
     baseline: options.baseline ?? "profile",
