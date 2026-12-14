@@ -99,7 +99,12 @@ export const TelemetryEvent = z.discriminatedUnion("e", [
   z.object({ e: z.literal("help"), t: T, a: Id.optional(), ...At }).strict(),
   /** The page was hidden or closed. Followed by "resume" if the player came back. */
   z.object({ e: z.literal("quit"), t: T, a: Id.optional(), played: Dur, ...At }).strict(),
-  z.object({ e: z.literal("resume"), t: T }).strict(),
+  /**
+   * The player came back after a "quit". It cancels the latest quit of the session, and repeats
+   * that quit's `played`, `a`, `q`, `i` and `k` so the export can take the quit back out of its
+   * counts without joining batches (optional only so that early batches without them still parse).
+   */
+  z.object({ e: z.literal("resume"), t: T, a: Id.optional(), played: Dur.optional(), ...At }).strict(),
   /** The player chose Restart. */
   z.object({ e: z.literal("restart"), t: T, ...At }).strict(),
   /** The game ended. `played` is simulated seconds of play in the session so far. */
@@ -230,10 +235,29 @@ export const Calibration = z.object({
     botPer10min: z.number().nullable(),
     confidence: Confidence,
   })).default([]),
+  /**
+   * Pooled over kinds of game, for stream G's human model. `pace` is keyed by G's step kinds
+   * (go, talk, use, collect, defeat, boss, drive, craft, build): people's median seconds for a
+   * step over the bot's seconds for the same step, pooled over stages; `n` is the stages pooled.
+   */
+  pace: z.record(z.string(), z.object({ ratio: z.number(), n: z.number().int() })).default({}),
+  /** Per difficulty: share of fights won AT attempt 1, 2, ... 8 (not cumulative), share never won, and fights. */
+  bossesByDifficulty: z.partialRecord(
+    z.enum(["relaxed", "standard", "tough"]),
+    z.object({ wonByAttempt: z.array(z.number()), quit: z.number(), n: z.number().int() }),
+  ).default({}),
+  /** Per difficulty: falls per ten minutes of play outside boss fights, and sessions. */
+  fallsByDifficulty: z.partialRecord(
+    z.enum(["relaxed", "standard", "tough"]),
+    z.object({ per10min: z.number(), n: z.number().int() }),
+  ).default({}),
 });
 export type Calibration = z.infer<typeof Calibration>;
 
-export const EMPTY_CALIBRATION: Calibration = { v: 1, generatedAt: null, sessions: 0, games: 0, steps: [], bosses: [], falls: [] };
+export const EMPTY_CALIBRATION: Calibration = {
+  v: 1, generatedAt: null, sessions: 0, games: 0, steps: [], bosses: [], falls: [],
+  pace: {}, bossesByDifficulty: {}, fallsByDifficulty: {},
+};
 
 /** Parses a calibration file; anything unreadable is the empty calibration, so a consumer never fails on it. */
 export function parseCalibration(value: unknown): Calibration {
@@ -325,4 +349,120 @@ export const EMPTY_LESSONS: Lessons = { v: 1, generatedAt: null, sessions: 0, ga
 export function parseLessons(value: unknown): Lessons {
   const r = Lessons.safeParse(value);
   return r.success ? r.data : EMPTY_LESSONS;
+}
+
+/**
+ * `telemetry/games/<id>.json`: how one game is played. The readable part is derived from the
+ * latest version with data (`fared.version`); `all` totals every version. `acc` (last in the
+ * file) is the export's mergeable accumulator, opaque to readers: raw batches expire, so it is
+ * the only memory of the game's play. Positions (`hotspots`, `heat`) are empty under
+ * TELEMETRY_LIMITS.minSessionsForPositions sessions; nothing in the file is per session.
+ */
+const Share = z.number().min(0).max(1);
+const Difficulty = z.enum(["relaxed", "standard", "tough"]);
+export const GameSummary = z.object({
+  v: z.literal(1),
+  game: z.string(),
+  generatedAt: z.string(),
+  confidence: Confidence,
+  fared: GameFared,
+  /** Every version together: which versions have data, sessions that began, wins, minutes played. */
+  all: z.object({
+    versions: z.array(z.number().int()),
+    sessions: z.number().int(),
+    wins: z.number().int(),
+    minutes: z.number(),
+  }),
+  /** Which numbers are exact counts and which are estimates, in plain words. */
+  notes: z.array(z.string()),
+  stages: z.array(z.object({
+    quest: z.string(),
+    stage: z.number().int(),
+    objective: z.string(),
+    main: z.boolean(),
+    /** Sessions that reached / finished the stage at least once. */
+    reached: z.number().int(),
+    finished: z.number().int(),
+    /** Median simulated seconds of a completion (null with none). */
+    medianS: z.number().nullable(),
+    falls: z.number().int(),
+    /** Starts after the first in the same session, mission retries, abandons and fails here. */
+    retries: z.number().int(),
+    abandons: z.number().int(),
+    fails: z.number().int(),
+    stuck: z.number().int(),
+    stuckBy: z.record(z.string(), z.number().int()),
+    help: z.number().int(),
+    /** Sessions whose last quit (not followed by a return) was on this stage. */
+    quits: z.number().int(),
+  })),
+  bosses: z.array(z.object({
+    boss: z.string(),
+    difficulty: Difficulty,
+    fights: z.number().int(),
+    attempts: z.number().int(),
+    wins: z.number().int(),
+    losses: z.number().int(),
+    left: z.number().int(),
+    winRate: Share,
+    /** Share of fights won at attempt 1, 2, 3, 4-5, 6-8, 9 and over (not cumulative). */
+    wonAt: z.object({ a1: Share, a2: Share, a3: Share, a4_5: Share, a6_8: Share, a9: Share }),
+    medianWinS: z.number().nullable(),
+    medianHpLeftAtLoss: z.number().nullable(),
+  })),
+  /** Where people stopped without coming back, most first. */
+  quits: z.array(z.object({ quest: z.string(), stage: z.number().int(), count: z.number().int(), share: Share })),
+  /** What was played again: areas revisited, missions and boss fights restarted. */
+  replayed: z.array(z.object({
+    what: z.enum(["area", "mission", "boss"]),
+    id: z.string(),
+    /** Entries after the first, and sessions that came back at least once. */
+    times: z.number().int(),
+    sessions: z.number().int(),
+  })),
+  /** Cells of the stuck hotspots: where people made no progress, how, and where the guide pointed. */
+  hotspots: z.array(z.object({
+    area: z.string(),
+    /** Top-left tile of the cell and its side in tiles. */
+    x: z.number().int(),
+    y: z.number().int(),
+    size: z.number().int(),
+    count: z.number().int(),
+    how: z.record(z.string(), z.number().int()),
+    meanS: z.number(),
+    /** Top-left tile of the cell the guide pointed at most often from here, if it pointed anywhere. */
+    guide: z.object({ x: z.number().int(), y: z.number().int() }).nullable(),
+  })),
+  /**
+   * Where people stood, per area, at most 32 cells on the longer side. Each row is a string,
+   * one character per cell: "." no one, "1" to "9" the cell's share of the busiest cell in ninths.
+   */
+  heat: z.array(z.object({
+    area: z.string(),
+    size: z.number().int(),
+    w: z.number().int(),
+    h: z.number().int(),
+    rows: z.array(z.string()),
+  })),
+  /** Shares of sessions by device, input, renderer and camera; shares of seconds by frame rate; presses per session; rebinds. */
+  devices: z.object({
+    device: z.record(z.string(), Share),
+    input: z.record(z.string(), Share),
+    renderer: z.record(z.string(), Share),
+    camera: z.record(z.string(), Share),
+    fps: z.record(z.string(), Share),
+    actions: z.record(z.string(), z.number()),
+    /** Share of batches in which the action was bound away from its default. */
+    rebound: z.record(z.string(), Share),
+  }),
+  /** How far the export had read when it wrote this file (the same as `state.json`), so a lost state file can be recovered. */
+  cursor: z.object({ day: z.string(), key: z.string() }).nullable().optional(),
+  acc: z.unknown(),
+});
+export type GameSummary = z.infer<typeof GameSummary>;
+
+/** Parses a game's summary file; null for anything unreadable. */
+export function parseGameSummary(value: unknown): GameSummary | null {
+  const r = GameSummary.safeParse(value);
+  return r.success ? r.data : null;
 }
