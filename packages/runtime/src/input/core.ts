@@ -11,17 +11,12 @@
  *   buttons, and swallow buttons still held when play resumes so the press
  *   that closed a menu does not also jump or attack.
  */
-import { Button, type InputFrame, type UiCommand, type View } from "@gen/spec";
+import { Button, PAD_INPUTS, type ControlDevice, type InputFrame, type ResolvedControls, type UiCommand, type View } from "@gen/spec";
 import type { InputKind } from "../contracts";
-import {
-  KEY_BACK, KEY_BUTTONS, KEY_CONFIRM, KEY_MOVE, KEY_PAUSE, MOUSE_BUTTONS, PAD_TUNING, Pad, TOUCH_TUNING,
-  isGameKey, type Dir, type NavAction,
-} from "./bindings";
+import { PAD_TUNING, Pad, TOUCH_TUNING, type Dir, type NavAction } from "./bindings";
+import { PAD_TRIGGERS, compileBindings, defaultBindings, profileKind, type CompiledBindings } from "./compiled";
 import { EMPTY_PAD, type PadState } from "./gamepad";
-import {
-  BACK_HOLD_MS, OPEN_KEY_BUTTONS, OPEN_KEY_INTENTS, OPEN_KEY_TURN, OPEN_MOUSE_BUTTONS, OPEN_PAD_INTENTS, WHEEL_TUNING,
-  type BindingProfile, type DriveControl, type OpenIntent,
-} from "./openBindings";
+import { BACK_HOLD_MS, WHEEL_TUNING, type BindingProfile, type DriveControl, type OpenIntent } from "./openBindings";
 import { clampUnit, type Vec } from "./stick";
 
 export type InputMode = "game" | "menu";
@@ -152,11 +147,84 @@ export class InputCore {
   /** When the pad's Back went down (ms), until released: a tap opens the map. */
   private backDownAt: number | null = null;
 
+  // bindings (input/compiled.ts)
+  /** The bindings set by the player shell, used while the profile is of their kind. */
+  private custom: ResolvedControls | null = null;
+  private b: CompiledBindings;
+  /** A rebinding screen waiting for the next press (`capture`). */
+  private captureFn: { device: ControlDevice; fn: (input: string | null) => void } | null = null;
+
   constructor(opts: CoreOptions) {
     this.view = opts.view;
     this.twinStick = opts.twinStick && opts.view === "top";
     this._kind = opts.initialKind ?? "keyboard";
     this._profile = opts.profile ?? "classic";
+    this.b = this.compileFor();
+  }
+
+  /* -------------------------------------------------------------- bindings */
+
+  /** The bindings in force: the shell's when they are of the profile's kind, else that kind's defaults. */
+  private compileFor(): CompiledBindings {
+    const kind = profileKind(this._profile, this.view);
+    return this.custom && this.custom.kind === kind ? compileBindings(this.custom) : defaultBindings(kind);
+  }
+
+  /** The tables the input acts on now. */
+  get bindings(): CompiledBindings {
+    return this.b;
+  }
+
+  /**
+   * Use these bindings (defaults, then the game's, then the player's) whenever the profile
+   * is of their kind; null goes back to the defaults. Held keys are released, as with a
+   * profile change, so nothing stays stuck under the old meaning.
+   */
+  setBindings(resolved: ResolvedControls | null): void {
+    this.custom = resolved;
+    this.b = this.compileFor();
+    this.releaseHeld();
+  }
+
+  private releaseHeld(): void {
+    this.keyBits.clear();
+    this.dirKeys = [];
+    this.mouseBits = 0;
+    this.tapped = 0;
+    this.intents = [];
+    this.turnKeys = [];
+    this.rmb = null;
+    this.dragAcc = 0;
+    this.sneakOn = false;
+    this.backDownAt = null;
+    // Pad buttons held now are re-read on the next update; until released they do nothing.
+    this.suppressed |= this.padBits;
+  }
+
+  /** True while a rebinding screen waits for a press. */
+  get capturing(): ControlDevice | null {
+    return this.captureFn?.device ?? null;
+  }
+
+  /**
+   * Hand the next press of a device to `fn` as a `@gen/spec` input string ("KeyZ",
+   * "Mouse2", "RB") instead of to the game or the menu. Escape or the pad's Start cancel
+   * with null. A new capture cancels the one before. Returns a function that cancels it.
+   */
+  capture(device: ControlDevice, fn: (input: string | null) => void): () => void {
+    this.endCapture(null);
+    const entry = { device, fn };
+    this.captureFn = entry;
+    return () => {
+      if (this.captureFn === entry) this.captureFn = null;
+    };
+  }
+
+  private endCapture(input: string | null): void {
+    const c = this.captureFn;
+    if (!c) return;
+    this.captureFn = null;
+    c.fn(input);
   }
 
   /* ----------------------------------------------------------- open world */
@@ -169,6 +237,7 @@ export class InputCore {
   setProfile(profile: BindingProfile): void {
     if (profile === this._profile) return;
     this._profile = profile;
+    this.b = this.compileFor();
     this.keyBits.clear();
     this.mouseBits = 0;
     this.tapped = 0;
@@ -190,19 +259,14 @@ export class InputCore {
     return this.sneakOn;
   }
 
-  /** The button a key gives now: Space jumps while the prompt offers a jump on foot. */
+  /** The button a key gives now: a key shared by Jump and Dash (Space) jumps while the prompt offers a jump on foot. */
   private keyBit(code: string): number | undefined {
-    if (this._profile === "open" && code === "Space" && this.prompt.jump && !this.driving) return Button.Jump;
-    return this.keyButtons[code];
-  }
-
-  private get keyButtons(): Readonly<Record<string, number>> {
-    return this._profile === "open" ? OPEN_KEY_BUTTONS : KEY_BUTTONS;
+    if (this.b.keyJump.has(code) && this.prompt.jump && !this.driving) return Button.Jump;
+    return this.b.keyButtons[code];
   }
 
   private isOurKey(code: string): boolean {
-    if (isGameKey(code)) return true;
-    return this._profile === "open" && (code in OPEN_KEY_BUTTONS || code in OPEN_KEY_INTENTS || code in OPEN_KEY_TURN);
+    return this.b.ownedKeys.has(code);
   }
 
   /**
@@ -400,9 +464,14 @@ export class InputCore {
 
   /** Returns true when the key belongs to the game (the caller then suppresses the browser default). */
   keyDown(code: string, repeat = false): boolean {
+    if (this.captureFn) {
+      // A rebinding screen takes the press; nothing else sees it.
+      if (!repeat) this.endCapture(code === "Escape" || this.captureFn.device !== "keyboard" ? null : code);
+      return true;
+    }
     if (!this.isOurKey(code)) return false;
     this.setKind("keyboard");
-    const dir = KEY_MOVE[code];
+    const dir = this.b.keyMove[code];
     if (dir) {
       if (!this.dirKeys.some((k) => k.code === code)) this.dirKeys.push({ code, dir });
       if (this._mode === "menu") this.nav(dir);
@@ -413,20 +482,20 @@ export class InputCore {
       this.keyBits.set(code, bit);
     }
     if (this._profile === "open") {
-      const turn = OPEN_KEY_TURN[code];
+      const turn = this.b.keyTurn[code];
       if (turn && !this.turnKeys.some((k) => k.code === code)) this.turnKeys.push({ code, dir: turn });
-      const intent = OPEN_KEY_INTENTS[code];
+      const intent = this.b.keyIntents[code];
       // Menu keys work in menus too, so M closes the map it opened.
       if (intent && !repeat) this.intent(intent);
     }
     if (repeat) return true;
     if (this._mode === "game") {
-      if (KEY_PAUSE.has(code)) this.pauseRequested = true;
-    } else if (KEY_CONFIRM.has(code)) {
+      if (this.b.pauseKeys.has(code)) this.pauseRequested = true;
+    } else if (this.b.confirmKeys.has(code)) {
       this.nav("confirm");
-    } else if (KEY_BACK.has(code)) {
+    } else if (this.b.backKeys.has(code)) {
       this.nav("back");
-    } else if (KEY_PAUSE.has(code)) {
+    } else if (this.b.pauseKeys.has(code)) {
       this.nav("pause");
     }
     return true;
@@ -490,7 +559,7 @@ export class InputCore {
     const r = this.rmb;
     if (!r || r.drag || r.committed) return;
     r.committed = true;
-    const bit = OPEN_MOUSE_BUTTONS[2];
+    const bit = this.b.mouseButtons[2];
     if (bit) {
       this.mouseBits |= bit;
       this.tapped |= bit;
@@ -498,7 +567,11 @@ export class InputCore {
   }
 
   mouseButton(button: number, down: boolean, now: number): void {
-    const bit = (this._profile === "open" ? OPEN_MOUSE_BUTTONS : MOUSE_BUTTONS)[button];
+    if (down && this.captureFn && !this.mouseIsEmulated(now)) {
+      this.endCapture(this.captureFn.device === "keyboard" && button >= 0 && button <= 2 ? `Mouse${button}` : null);
+      return;
+    }
+    const bit = this.b.mouseButtons[button];
     if (!down) {
       const r = button === 2 ? this.rmb : null;
       // A click that was neither a drag nor held still still counts as one press.
@@ -532,7 +605,20 @@ export class InputCore {
   /** Feed a merged gamepad snapshot (see `readPads`). `now` in ms drives menu repeat. */
   padUpdate(raw: PadState, now: number): void {
     const prev = this.pad.raw;
-    const state = this._profile === "open" ? this.openPad(raw, prev) : raw;
+    if (this.captureFn) {
+      // A rebinding screen takes the first fresh press; nothing else sees it.
+      for (const i of raw.raw) {
+        if (prev.has(i)) continue;
+        const name = PAD_INPUTS[i];
+        this.endCapture(i === Pad.Start || this.captureFn.device !== "gamepad" || !name ? null : name);
+        break;
+      }
+      this.pad = { ...raw, buttons: 0, driveButtons: 0 };
+      this.padNav = this.padDir();
+      return;
+    }
+    const mapped = this.mapPad(raw);
+    const state = this._profile === "open" ? this.openPad(mapped, prev) : mapped;
     this.pad = state;
     const bits = this.driving ? state.driveButtons : state.buttons;
     this.tapped |= bits & ~this.padBits;
@@ -553,7 +639,7 @@ export class InputCore {
         if (this.backDownAt !== null && now - this.backDownAt < BACK_HOLD_MS) this.intent("map");
         this.backDownAt = null;
       }
-      for (const [index, intent] of OPEN_PAD_INTENTS) {
+      for (const [index, intent] of this.b.padIntents) {
         // In menus the d-pad navigates; Back still closes the map it opened.
         if (pressed(index) && (this._mode === "game" || index === Pad.Back)) this.intent(intent);
       }
@@ -580,28 +666,51 @@ export class InputCore {
   }
 
   /**
+   * The button bits of a snapshot's held pad buttons under the bindings in force (the
+   * snapshot's own `buttons` came from whichever table `readPads` was given). The triggers
+   * are left out of `driveButtons`: they are the pedals while driving.
+   */
+  private mapPad(state: PadState, skip?: (index: number, bit: number) => boolean): PadState {
+    let buttons = 0;
+    let driveButtons = 0;
+    for (const [index, bit] of this.b.padButtons) {
+      if (!state.raw.has(index) || skip?.(index, bit)) continue;
+      buttons |= bit;
+      if (!PAD_TRIGGERS.has(index)) driveButtons |= bit;
+    }
+    return { ...state, buttons, driveButtons };
+  }
+
+  /**
    * G2: the open profile's pad buttons that depend on the prompt and on driving (see
-   * openBindings.ts OPEN_PAD_BUTTONS): B jumps while the prompt offers a jump, X and Y take
-   * the prompt's choices while it shows them, the stick clicks toggle sneaking and cycle the
-   * camera on foot, and the right stick click is the horn in a vehicle.
+   * openBindings.ts OPEN_PAD_BUTTONS; which buttons come from the bindings): the button
+   * Jump shares with Dash (B) jumps while the prompt offers a jump, the buttons the choices
+   * share with Attack and Special (X, Y) take the prompt's choices while it shows them, the
+   * sneak and camera buttons (the stick clicks) toggle sneaking and cycle the camera on
+   * foot, and the right stick click is the horn in a vehicle.
    */
   private openPad(state: PadState, prev: ReadonlySet<number>): PadState {
     const has = (i: number) => state.raw.has(i);
     const pressed = (i: number) => state.raw.has(i) && !prev.has(i);
     const game = this._mode === "game";
+    const foot = !this.driving;
+    const jumping = foot && this.prompt.jump ? [...this.b.padJump].filter(has) : [];
+    const choosing = foot ? this.b.padOptions.filter((o) => this.prompt.padOptions >= o.n && has(o.index)) : [];
     let b = state.buttons;
+    if (jumping.length || choosing.length) {
+      // The shared buttons give up their usual bit; another button held for it (RT for Attack) keeps it.
+      b = this.mapPad(state, (index, bit) =>
+        (bit === Button.Dash && jumping.includes(index)) || choosing.some((o) => o.index === index && o.bit === bit)).buttons;
+      if (jumping.length) b |= Button.Jump;
+    }
+    for (const o of this.b.padOptions) {
+      if (!pressed(o.index) || !game) continue;
+      // A button shared with an action takes the choice only while the prompt shows it.
+      if (o.bit ? choosing.includes(o) : !this.driving) this.intent(o.n === 1 ? "option:1" : "option:2");
+    }
+    for (const i of this.b.padSneak) if (pressed(i) && game) this.intent("sneak");
+    for (const i of this.b.padView) if (pressed(i) && game && !this.driving) this.intent("view");
     let d = state.driveButtons;
-    if (!this.driving && this.prompt.jump && has(Pad.B)) b = (b & ~Button.Dash) | Button.Jump;
-    if (!this.driving && this.prompt.padOptions >= 1 && has(Pad.X)) {
-      if (!has(Pad.RT)) b &= ~Button.Attack;
-      if (pressed(Pad.X) && game) this.intent("option:1");
-    }
-    if (!this.driving && this.prompt.padOptions >= 2 && has(Pad.Y)) {
-      b &= ~Button.Special;
-      if (pressed(Pad.Y) && game) this.intent("option:2");
-    }
-    if (pressed(Pad.LS) && game) this.intent("sneak");
-    if (pressed(Pad.RS) && game && !this.driving) this.intent("view");
     if (has(Pad.RS)) d |= Button.Jump;
     return { ...state, buttons: b, driveButtons: d };
   }

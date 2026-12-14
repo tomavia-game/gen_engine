@@ -30,6 +30,10 @@ export function GamePlayer(props: GamePlayerProps) {
       ...props,
       onEnd: (r, s) => propsRef.current.onEnd?.(r, s),
       onShots: props.onShots ? (shots) => propsRef.current.onShots?.(shots) : undefined,
+      // The creator's save of the controls; read live so a parent re-render need not restart the game.
+      onSaveControls: props.onSaveControls
+        ? (c) => propsRef.current.onSaveControls?.(c) ?? Promise.resolve({ ok: false, message: "Saving controls is not available here." })
+        : undefined,
     };
     const ctrl = new PlayerController(host, live, {
       onStatus: (s, msg) => setStatus({ s, msg }),
@@ -85,6 +89,7 @@ export function GamePlayer(props: GamePlayerProps) {
           saves={ctrl.saves ?? undefined}
           graphics={props.spec.open && props.renderer !== "2d" && props.renderer !== "3d" ? ctrl.graphics : undefined}
           camera={ctrl.hasCamera ? ctrl.camera : undefined}
+          controls={ctrl.controls}
         />
       )}
       {kit && ctrl && !props.onShots && props.spec.open && <Crosshair status={ctrl.crosshair} />}

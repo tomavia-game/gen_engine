@@ -10,6 +10,7 @@ import { SAVANT_COPY } from "../../lib/models";
 import { Emblem } from "../Emblem";
 import { Glyph } from "../Glyph";
 import { Player } from "../player/Player";
+import { ControlsSave, useSaveControls } from "./ControlsSave";
 import { PublishDialog } from "./PublishDialog";
 import { useFullscreen, useIdle, usePlayLock, usePortraitHint } from "./hooks";
 import styles from "./play.module.css";
@@ -93,6 +94,19 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
     }
   }
 
+  /**
+   * Loads the game's record again and remounts the player on the version it points at (after
+   * the creator saves the game's controls). Stream E's reloadGame() takes this one's place.
+   */
+  const reloadGame = useCallback(async () => {
+    const fresh = await api.getGame(game.id);
+    setBundle(undefined);
+    setGame(fresh);
+    // Load the bundle again even when the record still points at the same file.
+    setAttempt((a) => a + 1);
+  }, [game.id]);
+  const onSaveControls = useSaveControls(game.id, editToken, reloadGame, flash);
+
   const isCreator = Boolean(editToken);
 
   if (access === "private") {
@@ -128,6 +142,7 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
             balance={bundle.balance}
             gameId={game.id}
             version={game.published ? String(game.version) : "draft"}
+            onSaveControls={onSaveControls}
             className={styles.player}
           />
         ) : null}
@@ -197,6 +212,7 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
               <span>Publish</span>
             </button>
           ) : null}
+          {isCreator ? <ControlsSave game={game} /> : null}
           <button type="button" className={`btn ${styles.tool}`} onClick={() => void share()} aria-label="Share this game">
             <Glyph name="share" size={19} />
             <span className={styles.toolText}>Share</span>
