@@ -23,6 +23,7 @@ import { Flag, VEHICLE } from "@gen/spec";
 import type { Entity } from "../../entity";
 import { setFlag, Team } from "../../entity";
 import type { Game } from "../../game";
+import { vdata } from "./data";
 import { vehicleStats, type VehStats } from "./stats";
 
 export interface VehicleOptions {
@@ -38,9 +39,9 @@ export interface VehicleOptions {
 
 export const isVehicle = (e: Entity | undefined | null): e is Entity => !!e && e.kind === "vehicle";
 
-/** The stats of a live vehicle (by its ref). */
+/** The stats of a live vehicle (by its ref); the player's vehicle has the drive floor (stats.ts, #131). */
 export function statsOf(g: Game, v: Entity): VehStats {
-  return vehicleStats(g.spec, v.ref)!;
+  return vehicleStats(g.spec, v.ref, v.id === vdata(g).drive)!;
 }
 
 /** Create a vehicle entity now in the current area; null when the spec has no such vehicle. */

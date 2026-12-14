@@ -151,11 +151,21 @@ export interface GameData {
   drafts: number;
   modeAfter: string;
   transition: { area: string; anchor: string; t: number; x: number; y: number } | null;
-  wave: { n: number; of: number; t: number; seconds: number; spawned: number[]; active: boolean; region: string } | null;
+  /**
+   * The region's waves. `spawned` is every wave enemy still alive; `by` (absent in older saves) the
+   * ones of each wave not yet cleared, by wave number, so overlapping waves each clear on their own (#137).
+   */
+  wave: { n: number; of: number; t: number; seconds: number; spawned: number[]; active: boolean; region: string; by?: Record<number, number[]> } | null;
   /** Region ids where enemies are buffed (percent). */
   buffs: Record<string, number>;
   deadT: number;
   endText: string;
+  /**
+   * A win or loss that fired while a conversation was open, held until the player closes it so
+   * the last lines (a verdict, a banner) are read before the end card (#155). Regional games only;
+   * absent when nothing is held and in saves made before it existed.
+   */
+  pendingEnd?: { result: "won" | "lost"; text: string; tick: number };
   /** Upgrade stat totals, derived but cached. */
   hpBelowFired: Record<string, boolean>;
   varReached: Record<string, boolean>;

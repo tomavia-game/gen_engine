@@ -18,10 +18,11 @@ import { OwIcon, OwItemIcon } from "./icons";
 import { mapView } from "./geo";
 import { OpenKey, openKeyWord, useWheelHold, type OpenAction } from "./keys";
 import { KIND_LABEL, TIMER_LOW, activeMission, lawName, moneyText, raceText, stepText, timerText } from "./missions";
-import { PHASE_LABEL, clockText, lastMoney, nightWarning, speedFill, wantedAdvice } from "./status";
+import { PHASE_LABEL, clockText, lastMoney, nightWarning, placeLabel, speedFill, wantedAdvice } from "./status";
 import { injectOpenStyles } from "./styles";
 import { ItemIcon } from "../play/Status";
 import { WeaponIcon, useMenuActions } from "./common";
+import { ammoLine, ammoWords } from "./ammo";
 import { touchLayout } from "../../input/touch";
 import { FleshHud } from "./flesh";
 import { StepExtras } from "./flesh/ClarityHud";
@@ -138,7 +139,7 @@ function MenuButtons(): ReactElement {
 }
 
 function Cluster(): ReactElement {
-  const { state, spec, world } = useHud();
+  const { state, spec, world, kind } = useHud();
   const [route, setRoute] = useState<RouteInfo | null>(null);
   const o = state.open!;
   const inside = mapView(world, state)?.inside ?? "";
@@ -149,8 +150,8 @@ function Cluster(): ReactElement {
       <div className="gx-ow-mini" role="img" aria-label={`Minimap${district ? `, ${district}` : ""}${route ? `. Route to ${route.label}, ${formatDistance(route.dist)}` : ""}`}>
         {world ? <Minimap onRoute={setRoute} /> : null}
         {district || inside ? (() => {
-          const place = inside ? `Inside ${inside}` : district;
-          return <div className={`gx-ow-place${place.length > 18 ? " is-long" : ""}`}>{place}</div>;
+          const place = placeLabel(inside, district);
+          return <div className={`gx-ow-place${place.long ? " is-long" : ""}`}>{place.text}</div>;
         })() : null}
       </div>
       {route ? (
@@ -165,6 +166,8 @@ function Cluster(): ReactElement {
         <MoneyChip />
       </div>
       <MenuButtons />
+      {/* #140: on touch the way-out line sits here, under the minimap it points at. */}
+      {kind === "touch" ? <WayOut /> : null}
     </div>
   );
 }
@@ -239,7 +242,9 @@ function WayOut(): ReactElement | null {
 function MissionPanel(): ReactElement | null {
   const { state, kind, view } = useHud();
   const q = activeMission(state) ?? state.quests.find((x) => x.state === "active" && x.main) ?? null;
-  if (q) return <div className="gx-ow-panel" data-gx-avoid=""><MissionCard q={q} /><WayOut /></div>;
+  // On touch the way-out line is under the minimap (Cluster).
+  const wayOut = kind === "touch" ? null : <WayOut />;
+  if (q) return <div className="gx-ow-panel" data-gx-avoid=""><MissionCard q={q} />{wayOut}</div>;
   const step = nextStep(state);
   const hasMarkers = state.open?.markers.some((m) => m.icon === "story" || m.icon === "finale" || m.icon === "side" || m.icon === "activity");
   return (
@@ -253,7 +258,7 @@ function MissionPanel(): ReactElement | null {
           <div className="gx-ow-tipline">Coloured markers on the map are jobs. To see them all, {openKeyWord("map", kind, view)}.</div>
         ) : null}
       </div>
-      <WayOut />
+      {wayOut}
     </div>
   );
 }
@@ -268,19 +273,21 @@ function Arsenal(): ReactElement | null {
   const id = a.weapons[a.current] ?? a.weapons[0]!;
   const w = spec.weapons.find((x) => x.id === id);
   const reloading = a.reload < 1;
-  const reserve = a.reserve[id] ?? 0;
-  const empty = a.mag === 0 && reserve === 0;
+  // #157: a gun shows rounds, a counted throwable how many are left, anything else nothing.
+  const line = ammoLine(spec, a, state.player.inventory, id);
+  const empty = line?.kind === "rounds" ? line.mag === 0 && line.reserve === 0 : line?.kind === "left" ? line.n === 0 : false;
+  const said = ammoWords(line);
   return (
     <button type="button" className={`gx-chip gx-ow-gun${empty ? " is-empty" : ""}`} {...uiAttr} onClick={() => act("wheel")}
-      aria-label={`${w?.name ?? id}${a.mag >= 0 ? `, ${a.mag} in the magazine, ${reserve} spare` : ""}. Open the weapon wheel.`}>
+      aria-label={`${w?.name ?? id}${said ? `, ${said}` : ""}. Open the weapon wheel.`}>
       <span className="gx-ow-gun-ring" style={{ ["--p" as string]: String(reloading ? a.reload : 1) }}><WeaponIcon id={id} /></span>
       <span className="gx-ow-gun-body">
         <span className="gx-ow-gun-name">{w?.name ?? id}</span>
-        {a.mag >= 0 ? (
+        {line?.kind === "rounds" ? (
           <span className="gx-ow-ammo">
-            {reloading ? <em>Reloading</em> : <><b>{a.mag}</b><small>/{a.magMax}</small><i>{reserve}</i></>}
+            {reloading ? <em>Reloading</em> : <><b>{line.mag}</b><small>/{line.magMax}</small><i>{line.reserve}</i></>}
           </span>
-        ) : <span className="gx-ow-ammo"><small>No ammo needed</small></span>}
+        ) : line?.kind === "left" ? <span className="gx-ow-ammo"><small>{line.text}</small></span> : null}
       </span>
       {a.weapons.length > 1 ? <span className="gx-ow-gun-key"><OpenKey action="wheel" /></span> : null}
     </button>

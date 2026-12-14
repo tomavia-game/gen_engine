@@ -1,5 +1,7 @@
 /* The design sheet's Controls section; folded like "More options" (onboarding.module.css). */
 .controls {
+  /* The site's top bar is sticky: a jump or a focus scroll to this section must stop below it. */
+  scroll-margin-top: calc(var(--header-h, 64px) + 16px);
   margin-top: 22px;
   border-top: 1px dashed rgba(92, 72, 50, 0.35);
   padding-top: 14px;
@@ -192,9 +194,20 @@
 .issues ul {
   padding-left: 18px;
 }
+/* On the paper sheet the quiet button's pale text (made for the dark page) read as switched off. */
 .reset {
   min-height: 44px;
+  margin-top: 10px;
+  --btn-fg: var(--seal-600);
+  color: var(--seal-600);
+  border: 1px solid currentColor;
 }
+.reset:hover:not(:disabled) {
+  --btn-fg: var(--seal-700);
+  color: var(--seal-700);
+  background: rgba(92, 72, 50, 0.08);
+}
+
 .undo {
   min-height: 44px;
   min-width: 44px;

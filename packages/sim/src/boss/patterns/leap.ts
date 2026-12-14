@@ -8,7 +8,7 @@ import { setAnim } from "../../entity";
 import type { BossPatternModule } from "../registry";
 import { halt, strike, tellReady } from "../../ai/helpers";
 import { expireMarks, mainTell, markTell } from "../../ai/kit";
-import { atkDamage } from "../helpers";
+import { atkDamage, restContact } from "../helpers";
 import { arenaFloor, arenaOf, bcy, endAll, pcy, tellMany } from "../kit";
 import type { Entity } from "../../entity";
 import type { Game } from "../../game";
@@ -89,7 +89,7 @@ export const leap: BossPatternModule = {
       b.z = 0;
       b.gravity = p.grav;
       b.collide = true;
-      b.dmg = b.boss!.contact;
+      b.dmg = restContact(b);
       b.telegraphs.length = 0;
       strike(b, g, "circle", b.x, bcy(g, b), landR(b), 0, 0, atkDamage(g, b, atk));
       g.shake(0.4);
@@ -115,6 +115,6 @@ export const leap: BossPatternModule = {
     b.z = 0;
     if (p.grav !== undefined) b.gravity = p.grav;
     b.collide = true;
-    if (b.boss) b.dmg = b.boss.contact;
+    if (b.boss) b.dmg = restContact(b);
   },
 };

@@ -150,9 +150,10 @@ describe("closed sets", () => {
     expect("build" in batch).toBe(false);
     expect(batch.kind).toBe("top");
     expect(batch.diff).toBe(spec.meta.difficulty);
-    // stage q=MARK, stage i=63, stage_done q, quest_done q, mission q, fall a, stuck a, again area,
-    // again mission (the reference game has no missions), again boss, boss ref
-    expect(dropped).toBe(11);
+    // stage q=MARK, stage i=63, stage_done q, quest_done q, mission q, mission i=63 (a stage the
+    // quest does not have), fall a, stuck a, again area, again mission (the reference game has no
+    // missions), again boss, boss ref
+    expect(dropped).toBe(12);
     const stage = batch.ev.find((e) => e.e === "stage")!;
     expect(stage).toMatchObject({ k: firstQuest.stages[0]!.objective.type, n: 99 });
     expect(!!(stage as { main?: boolean }).main).toBe(firstQuest.main);
@@ -166,9 +167,7 @@ describe("closed sets", () => {
     expect([fall.x, fall.y]).toEqual([AREA_W - 1, 0]);
     const stuck = batch.ev.find((e) => e.e === "stuck")! as Extract<TelemetryEvent, { e: "stuck" }>;
     expect([stuck.x, stuck.y, stuck.gx, stuck.gy]).toEqual([0, AREA_H - 1, undefined, undefined]);
-    const mission = batch.ev.find((e) => e.e === "mission")! as Extract<TelemetryEvent, { e: "mission" }>;
-    expect(mission.mk).toBeUndefined();
-    expect(mission.i).toBeUndefined();
+    expect(batch.ev.filter((e) => e.e === "mission")).toEqual([]);
     expect(batch.acts).toEqual({ jump: 5000 });
     expect(batch.rebound).toEqual(["attack"]);
     // The 512 by 512 grid of 64-tile cells is not the area's shape: only the honest-shaped one stays, without the cell outside it.
@@ -184,8 +183,9 @@ describe("hostile batches through the export", () => {
     const batches = [...withBuild(synthSessions(honestGame, 3, 1)), ...hostileBatches("hostilegame1").map((b) => ({ ...b, build: BUILD }))];
     const { fs, report } = await exportOf(batches);
     expect(report.games).toEqual(["hostilegame1"]);
-    // 33 by the closed sets and the batch caps, and 3 by the per-session guard (a boss attempt number over SESSION_CAPS.bossAttempts).
-    expect(report.dropped).toBe(36);
+    // 36 by the closed sets and the batch caps (one batch: 12 events naming what the game does not have),
+    // and 3 by the per-session guard (a boss attempt number over SESSION_CAPS.bossAttempts).
+    expect(report.dropped).toBe(39);
     const text = allText(fs);
     expect(fs.files.size).toBeGreaterThanOrEqual(6);
     expect(text).not.toContain("zzmarker");
@@ -296,22 +296,39 @@ describe("automated play", () => {
   it("(d) changes nothing in the index, lessons or calibration, and gets a file of its own that the index does not list", async () => {
     const plain = await exportOf(human);
     const mixed = await exportOf([...human, ...robots]);
-    for (const f of ["index.json", "lessons.json", "LESSONS.md", "calibration.json"]) {
-      expect(mixed.fs.files.get(`${DIR}/${f}`), f).toBe(plain.fs.files.get(`${DIR}/${f}`));
+    // The only difference: each file says in words how much automated play it left out.
+    const leftOut = { sessions: 95, games: 4 };
+    for (const f of ["index.json", "lessons.json", "calibration.json"]) {
+      const withRobots = JSON.parse(mixed.fs.files.get(`${DIR}/${f}`)!);
+      expect(withRobots.automatedLeftOut, f).toEqual(leftOut);
+      delete withRobots.automatedLeftOut;
+      expect(withRobots, f).toEqual(JSON.parse(plain.fs.files.get(`${DIR}/${f}`)!));
+      expect(JSON.parse(plain.fs.files.get(`${DIR}/${f}`)!).automatedLeftOut, f).toBeUndefined();
     }
+    const said = "Scripted play is not counted here: 95 automated sessions in 4 games (the study's players, flow checks) are kept apart in each game's file and feed no lesson and no calibration number.";
+    const page = mixed.fs.files.get(`${DIR}/LESSONS.md`)!;
+    expect(page).toContain(said);
+    expect(page.replace(`${said}\n\n`, "")).toBe(plain.fs.files.get(`${DIR}/LESSONS.md`));
     expect(mixed.report.games).toContain("botonlygame1");
     const bot = GameSummary.parse(JSON.parse(mixed.fs.files.get(`${DIR}/games/botonlygame1.json`)!));
     expect(bot.fared.sessions).toBe(0);
     expect(bot.fared.confidence).toBe("none");
     expect(bot.automated!.sessions).toBe(5);
     expect(bot.automated!.stages.length).toBeGreaterThan(0);
+    // The report's counts of automated play (what a run prints), and none for a game without any.
+    const botRow = mixed.report.auto.find((a) => a.game === "botonlygame1")!;
+    expect(botRow.sessions).toBe(5);
+    expect(botRow.batches).toBeGreaterThanOrEqual(5);
+    expect(botRow.stages).toBeGreaterThan(0);
+    expect(plain.report.auto).toEqual([]);
     expect(TelemetryIndex.parse(JSON.parse(mixed.fs.files.get(`${DIR}/index.json`)!)).games.map((g) => g.game)).not.toContain("botonlygame1");
     const one = GameSummary.parse(JSON.parse(mixed.fs.files.get(`${DIR}/games/peoplegame1.json`)!));
     const before = GameSummary.parse(JSON.parse(plain.fs.files.get(`${DIR}/games/peoplegame1.json`)!));
     expect(one.fared).toEqual(before.fared);
     expect(one.stages).toEqual(before.stages);
     expect(one.automated!.sessions).toBe(30);
-    expect(mixed.report.live!.index).toEqual(plain.report.live!.index);
+    const { automatedLeftOut: _left, ...liveIndex } = mixed.report.live!.index;
+    expect(liveIndex).toEqual(plain.report.live!.index);
   });
 });
 
@@ -418,13 +435,16 @@ describe("one sender cannot move a game's summary alone (people floors)", () => 
     expect(held.auto).toBeUndefined();
     expect(held.versions["1"]!.ses).toBe(4);
     expect(held.versions["1"]!.people).toBe(2);
-    // A third person arrives: the people's sections appear and the private copy goes.
+    // A third person arrives: the people's sections appear and nothing stays held.
     const third = { batches: synthSessions(honest(id), 1, 142), isNew: () => true };
     const more = [...rows, ...rowsWithPeople([third]).map((r, i) => ({ ...r, key: `${String(NOW - 3_600_000 + i).padStart(15, "0")}#x${i}`, receivedAt: NOW - 3_600_000 + i, day: utcDay(NOW - 3_600_000 + i) }))];
     await runExport({ source: sourceOf(more), dir: DIR, now: NOW, fs, closed: async () => CLOSED, pending: store });
     const after = GameSummary.parse(JSON.parse(fs.files.get(`${DIR}/games/${id}.json`)!));
     expect(after.fared).toMatchObject({ sessions: 5, people: 3, confidence: "low" });
-    expect(pending.has(id)).toBe(false);
+    // Nothing is held any more: the private entry keeps only the position and the release it belongs to.
+    expect(pending.get(id)!.versions).toEqual({});
+    expect(pending.get(id)!.auto).toBeUndefined();
+    expect(pending.get(id)!.base).toBe(after.releases);
   });
 
   it("auto is what the client says, so it never raises a person count: 100 auto sessions marked newSender give people 0 and reach no index row, lesson, calibration or G block", async () => {

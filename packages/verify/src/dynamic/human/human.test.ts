@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { Button, HUMAN, NO_INPUT, type HumanProfile, type InputFrame } from "@gen/spec";
-import { Human, type Moment, START_SHARE } from "./human";
+import { Human, OWED, type Moment, START_SHARE } from "./human";
 
 const CALM: Moment = { hpFrac: 1, danger: false, steady: true };
 const SETTLED = { minutesPlayed: 60 };
@@ -320,8 +320,10 @@ describe("reading", () => {
       h.pause(1);
       const out = run(h, repeat(200, () => frame({ moveX: 1 })), (i) => (i < 100 ? { ...CALM, ...unsafe } : CALM));
       expect(out.slice(ticks(p.moveLatency), 100).every((f) => f.moveX === 1)).toBe(true);
-      expect(out.slice(100, 160).every((f) => f.moveX === 0)).toBe(true);
-      expect(out[160 + ticks(p.moveLatency)]!.moveX).toBe(1);
+      // In danger part of it was read on the move (OWED.overlap); in the air none was.
+      const left = unsafe.danger ? Math.round(60 - 100 * OWED.overlap) : 60;
+      expect(out.slice(100, 100 + left - 1).every((f) => f.moveX === 0)).toBe(true);
+      expect(out[100 + left + ticks(p.moveLatency) + 1]!.moveX).toBe(1);
     }
   });
 
@@ -473,5 +475,60 @@ describe("menus", () => {
     const h = new Human(quiet(HUMAN.newcomer, { lapsePerMinute: 600 }), 1);
     const ui = frame({ ui: { type: "dialogue_advance" } });
     for (let i = 0; i < 100; i++) expect(h.filter(ui, CALM)).toBe(ui);
+  });
+});
+
+describe("reading under pressure (owed reading is capped and read on the move)", () => {
+  it("does not spend reading owed during a fight in one block afterwards", () => {
+    const h = new Human(quiet(HUMAN.average), 1, SETTLED);
+    const fight: Moment = { ...CALM, danger: true };
+    // Two long lines arrive mid-fight: 20 seconds' worth of reading at a standstill.
+    h.pause(10);
+    h.pause(10);
+    run(h, repeat(ticks(2), () => frame({ moveX: 1 })), fight);
+    const after = run(h, repeat(ticks(10), () => frame({ moveX: 1 })), CALM);
+    const stood = after.filter((f) => f.moveX === 0).length;
+    expect(stood).toBeGreaterThan(0);
+    expect(stood).toBeLessThanOrEqual(ticks(OWED.max));
+  });
+  it("pays what is owed off while moving under pressure", () => {
+    const h = new Human(quiet(HUMAN.average), 1, SETTLED);
+    h.pause(1);
+    run(h, repeat(ticks(1 / OWED.overlap + 0.5), () => frame({ moveX: 1 })), { ...CALM, danger: true });
+    expect(run(h, repeat(30, () => frame({ moveX: 1 })), CALM).filter((f) => f.moveX === 0).length).toBeLessThan(15);
+  });
+  it("still stops in full for a long read when it is safe", () => {
+    const h = new Human(quiet(HUMAN.average), 1, SETTLED);
+    h.pause(6);
+    expect(run(h, repeat(ticks(8), () => frame({ moveX: 1 })), CALM).filter((f) => f.moveX === 0).length).toBeGreaterThanOrEqual(ticks(6) - 2);
+  });
+});
+
+describe("work is not a fight", () => {
+  it("lets mining presses through at the bot's rate, with slips only, and holds fight presses to the person's rate", () => {
+    const p = quiet(HUMAN.newcomer, { attackUptime: 0.55 });
+    const press = (work: boolean) => edges(run(new Human(p, 3, SETTLED), taps(60, Button.Attack, 6), { ...CALM, work }), Button.Attack).length;
+    expect(press(true)).toBe(60);
+    expect(press(false)).toBeLessThan(30);
+    // Wrong presses still apply at work.
+    const slip = quiet(HUMAN.newcomer, { wrongPress: [0.3, 0.3] });
+    expect(edges(run(new Human(slip, 3, SETTLED), taps(100, Button.Attack, 6), { ...CALM, work: true }), Button.Attack).length).toBeLessThan(90);
+  });
+});
+
+describe("reading a guide line", () => {
+  it("reads the how line in full once, the instruction when it is new, and nothing when only a count changed", () => {
+    const h = new Human(HUMAN.average, 1);
+    const how = "Stand next to it and hit it with {attack}. What it drops goes into your bag.";
+    const first = h.readGuide("Mine 14 Stone in Greenhollow.", "", how);
+    expect(first).toBeCloseTo(h.readFor(`Mine 14 Stone in Greenhollow. ${how}`), 5);
+    // The same line again reads nothing.
+    expect(h.readGuide("Mine 14 Stone in Greenhollow.", "", how)).toBe(0);
+    // A count the guide keeps in the line ("(2 left)", sim/src/guide/plan.ts) is read once; when only the count moves, nothing.
+    expect(h.readGuide("Defeat every enemy in Lowmarsh Village (2 left).", "", how)).toBeGreaterThan(0);
+    expect(h.readGuide("Defeat every enemy in Lowmarsh Village (1 left).", "", how)).toBe(0);
+    expect(h.readGuide("Mine 13 Stone in Greenhollow.", "", how)).toBe(0);
+    const next = h.readGuide("Chop 3 Oak Logs in Greenhollow.", "", how);
+    expect(next).toBeCloseTo(h.readFor("Chop 3 Oak Logs in Greenhollow."), 5);
   });
 });

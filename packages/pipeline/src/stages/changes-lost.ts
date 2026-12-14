@@ -216,6 +216,8 @@ export function placeLines(authored: Spec, spec: Spec, unlocked: Set<string> = n
     if (lost.length) parts.push(`lost ${list(lost)}`);
     if (now.layout !== r.layout && LAYOUT_WORDS[now.layout] && LAYOUT_WORDS[r.layout]) parts.push(`is now ${LAYOUT_WORDS[now.layout]} instead of ${LAYOUT_WORDS[r.layout]}`);
     if (r.size === "L" && now.size !== "L") parts.push("is smaller");
+    // The ladder's ease rung (fixes.ts easeFix) builds a stuck place a tier or two gentler.
+    if (now.difficulty < r.difficulty) parts.push("is easier to get through");
     if (parts.length) out.push(`${q(r.name)} was made simpler ${WHY}: it ${list(parts)}.`);
   }
   return out;

@@ -62,6 +62,21 @@ export function fitSurviveStages(regions: Region[], quests: Quest[], fix: (msg: 
       regionOf.set(st, r);
       usedRegions.add(r.id);
     }
+    // No stage asks for more waves than its own region has left after the earlier stages there: the
+    // sim meets a survive stage once every wave the player has reached has run (logic/quests.ts), so a
+    // castle stage raised past the castle's waves would pass short, or stall while another region's waves
+    // the player once entered stay unplayed.
+    const usedIn = new Map<string, number>();
+    for (const st of stages) {
+      const r = regionOf.get(st);
+      if (!r) continue;
+      const room = Math.max(1, r.waves!.count - (usedIn.get(r.id) ?? 0));
+      if (st.objective.n > room) {
+        fix(`quest ${q.id}: survive stage in ${r.id} asked for ${st.objective.n} waves; ${r.id} has ${room} left, now ${room}`);
+        st.objective.n = room;
+      }
+      usedIn.set(r.id, (usedIn.get(r.id) ?? 0) + st.objective.n);
+    }
     const last = stages[stages.length - 1]!;
     const home = regionOf.get(last);
     if (!home) continue;

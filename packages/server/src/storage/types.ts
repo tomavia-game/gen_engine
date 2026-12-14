@@ -236,6 +236,16 @@ export interface Storage {
   deleteTelemetryPending(gameId: string): Promise<void>;
 
   /**
+   * The telemetry export's per-session guard state (SessionGuard in @gen/telemetry; session ids
+   * inside, so private like the pending store), one opaque JSON value replaced whole. Stored
+   * under its own key, which no game id can equal (code review 5): AWS `telguard / state` with
+   * chunks beside it, local `db/telguard.json`. Before this it lived in the pending store under
+   * the game-shaped id `sessionguard0` (LEGACY_GUARD_PENDING_ID in telemetryOutbox.ts, which still reads it there and moves it).
+   */
+  getTelemetryGuard(): Promise<unknown | null>;
+  putTelemetryGuard(value: unknown): Promise<void>;
+
+  /**
    * A random secret for one UTC day ("2026-12-14"), made on first use (32 random bytes, hex)
    * and shared by every API instance: the first writer wins a conditional put and the others
    * read its value. Kept private (never in the bucket) and forgotten after two days. The

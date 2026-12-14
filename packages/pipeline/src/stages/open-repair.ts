@@ -86,6 +86,8 @@ export const CODE_TARGETS: [RegExp, OpenTarget[]][] = [
   [/^open\.wanted_ranks$/, [{ stage: "sandbox", key: "factions" }, { stage: "briefOpen", key: "law" }, { stage: "briefOpen", key: "maxStars" }]],
   // Fleshed-out systems (docs/FLESHOUT.md). Compile settles most of them (compile/open/flesh/settle.ts, see
   // SETTLED_ELSEWHERE); what reaches a model is content only it can change.
+  // #115: a tame stage naming no animal is the mission's to fix (a warning: no repair round is spent on it alone).
+  [/^wild\.tame_any$/, [{ stage: "missions", key: "missions" }]],
   [/^wild\.(ref|food|unused)$/, [{ stage: "wild", key: "creatures" }, { stage: "wild", key: "foods" }, { stage: "wild", key: "crops" }, { stage: "wild", key: "rod" }]],
   [/^city\.job_invalid$/, [{ stage: "streets", key: "jobs" }]],
   [/^city\.property_invalid$/, [{ stage: "streets", key: "properties" }]],

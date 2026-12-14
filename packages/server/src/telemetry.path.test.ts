@@ -18,7 +18,7 @@ import { GameSummary, TELEMETRY_LIMITS, parseCalibration, parseTelemetryIndex, t
 import { FIXTURES } from "@gen/spec/fixtures";
 import { closedSetFromSpec, runExport, type GameAcc } from "@gen/telemetry";
 import { DRY_RUN_NOTICE, bundleWorld, exportMode } from "./telemetryExport";
-import { SESSION_GUARD_KEY, exportTelemetryRun } from "./telemetryExportRun";
+import { DRY_RUN_GUARD_FILE, exportTelemetryRun } from "./telemetryExportRun";
 import type { Storage } from "./storage/types";
 import { recordBotSession } from "@gen/telemetry/record/botSession";
 import { makeTestServer, putTestGame, req } from "./testing";
@@ -84,7 +84,8 @@ describe("play telemetry from the route to the files", () => {
     await post(sessions[2]!, "203.0.113.9");
     const second = await exportNow();
     expect(second.games).toEqual([GAME]);
-    expect(await storage.getTelemetryPending(GAME)).toBeNull();
+    // Nothing is held any more; the entry keeps only the position and the release it belongs to.
+    expect(await storage.getTelemetryPending(GAME)).toMatchObject({ versions: {}, base: 1 });
     const summary = GameSummary.parse(JSON.parse(readFileSync(join(out, "games", `${GAME}.json`), "utf8")));
     expect(summary.fared.sessions).toBe(TELEMETRY_LIMITS.minSessionsForPositions);
     expect(summary.stages.length).toBeGreaterThan(0);
@@ -139,7 +140,7 @@ describe("play telemetry from the route to the files", () => {
 
 /** The storage with every write the export could make to production's shared state refused. */
 function refusingWrites(storage: Storage): Storage {
-  const refused = new Set(["putTelemetryPending", "deleteTelemetryPending", "putPlayData"]);
+  const refused = new Set(["putTelemetryPending", "deleteTelemetryPending", "putTelemetryGuard", "putPlayData"]);
   return new Proxy(storage, {
     get(target, prop, receiver) {
       if (typeof prop === "string" && refused.has(prop)) return async () => { throw new Error(`dry run wrote ${prop}`); };
@@ -177,8 +178,8 @@ describe("the export's dry run (code review 3, m2)", () => {
       storage: deps.storage, mode: exportMode({ storage: "local", write: false, dir: repo, repoTelemetryDir: repo }), dir: repo, now: Date.now(), settleMs: 0, log: () => {},
     });
     expect(await deps.storage.getTelemetryPending(GAME)).not.toBeNull();
-    // The per-session guard's state is in the private pending store under its reserved key, never in a file.
-    const guardBefore = JSON.stringify(await deps.storage.getTelemetryPending(SESSION_GUARD_KEY));
+    // The per-session guard's state is in the storage under its own key, never in a file.
+    const guardBefore = JSON.stringify(await deps.storage.getTelemetryGuard());
     expect(guardBefore).toContain("sessionGGGGGGGGGGGGGG");
     for (const f of walk(repo)) expect(readFileSync(join(repo, f), "utf8")).not.toContain("sessionGGGGGGGGGGGGGG");
     const repoBefore = walk(repo).map((f) => [f, readFileSync(join(repo, f), "utf8")]);
@@ -191,8 +192,8 @@ describe("the export's dry run (code review 3, m2)", () => {
     const held = JSON.parse(readFileSync(join(scratch, "pending", `${GAME}.json`), "utf8")) as GameAcc;
     expect(held.game).toBe(GAME);
     // The dry run keeps the guard state in its own folder; production's (refused writes above) is unchanged.
-    expect(readFileSync(join(scratch, "pending", `${SESSION_GUARD_KEY}.json`), "utf8")).toContain("sessionHHHHHHHHHHHHHH");
-    expect(JSON.stringify(await deps.storage.getTelemetryPending(SESSION_GUARD_KEY))).toBe(guardBefore);
+    expect(readFileSync(join(scratch, "pending", DRY_RUN_GUARD_FILE), "utf8")).toContain("sessionHHHHHHHHHHHHHH");
+    expect(JSON.stringify(await deps.storage.getTelemetryGuard())).toBe(guardBefore);
 
     // The third play brings it over the floor: files in the scratch folder, no live copy, production's entry kept.
     await post(sessions[2]!, "203.0.113.23");
@@ -200,7 +201,7 @@ describe("the export's dry run (code review 3, m2)", () => {
     expect(b.report.games).toEqual([GAME]);
     expect(b.report.live).not.toBeNull();
     expect(readFileSync(join(scratch, "games", `${GAME}.json`), "utf8")).toContain(GAME);
-    expect(readFileSync(join(scratch, "pending", `${GAME}.json`), "utf8")).toBe("null");
+    expect(JSON.parse(readFileSync(join(scratch, "pending", `${GAME}.json`), "utf8"))).toMatchObject({ versions: {}, base: 1 });
     expect(await deps.storage.getPlayData()).toBeNull();
     expect(await deps.storage.getTelemetryPending(GAME)).not.toBeNull();
     expect(lines.some((l) => l.includes("stored the live play data"))).toBe(false);
@@ -219,7 +220,7 @@ describe("the export's dry run (code review 3, m2)", () => {
       storage: deps.storage, mode: exportMode({ storage: "aws", write: true, dir: repo, repoTelemetryDir: repo }), dir: repo, now: Date.now(), settleMs: 0, log: () => {},
     });
     expect(d.report.games).toEqual([GAME]);
-    expect(await deps.storage.getTelemetryPending(GAME)).toBeNull();
+    expect(await deps.storage.getTelemetryPending(GAME)).toMatchObject({ versions: {}, base: 1 });
     expect(await deps.storage.getPlayData()).not.toBeNull();
   });
 });

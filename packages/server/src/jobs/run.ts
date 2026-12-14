@@ -105,6 +105,18 @@ export function visualLogLine(issues: { code: string; message: string }[]): stri
   return note ? `[visual] skipped: ${note.message.slice("visual check skipped: ".length).split(":")[0]!.trim()}` : "[visual] ran";
 }
 
+/**
+ * `[human] <difficulty> <profile> <verdict> ms=<n> <boss>:<verdict>@try<n> ...` or `[human] none`, one per
+ * finished build: whether the difficulty's player was played, what it found per boss and what it cost, so
+ * live logs can be counted. No names or text of the game beyond boss ids.
+ */
+export function humanLogLine(out: Pick<PipelineOutput, "report" | "bundle">): string {
+  const h = out.report.human ?? out.bundle.human;
+  if (!h) return "[human] none";
+  const bosses = (h.bosses ?? []).map((b) => `${b.ref}:${b.verdict}@try${b.tries}`).join(" ");
+  return `[human] ${h.difficulty} ${h.profile} ${h.verdict} ms=${h.ms}${bosses ? ` ${bosses}` : ""}`;
+}
+
 export async function runJob(jobId: string, deps: ServerDeps): Promise<void> {
   const { storage, pipeline } = deps;
   const job = await storage.getJob(jobId);
@@ -175,6 +187,7 @@ export async function runJob(jobId: string, deps: ServerDeps): Promise<void> {
       pipeline: out.record ?? { report: out.report },
     });
     console.log(`${visualLogLine(out.report.issues)} (job ${jobId})`);
+    console.log(`${humanLogLine(out)} (job ${jobId})`);
     console.log(`[gen/server] job ${jobId} done in ${Date.now() - started} ms, $${host.totalCost.usd.toFixed(3)}, report ok=${out.report.ok}`);
   } catch (err) {
     console.error(`[gen/server] job ${jobId} failed after ${Date.now() - started} ms`, err);
