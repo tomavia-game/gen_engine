@@ -12,7 +12,7 @@
 import type { GameSpec, Issue, VerifyOptions, VerifyReport } from "@gen/spec";
 import { runVerify } from "../adapters/verify";
 import { PipelineError } from "../errors";
-import { bareRegionsFix, blocking, bossFix, classify, countFix, layoutFix, openFix, plainFix, regionFix, regionOf, seedFix, spineFix, trimFix, trimFixKeeping, verdict, weaponFix, type Fix } from "./fixes";
+import { bareRegionsFix, blocking, bossFix, classify, countFix, finalBoss, layoutFix, openFix, plainFix, regionFix, regionOf, seedFix, spineFix, trimFix, trimFixKeeping, verdict, weaponFix, type Fix } from "./fixes";
 import { refreshText } from "../text/stale";
 import { coreFailureReason, coreLost, coreOf, hasCore } from "./core";
 import { creatorChanges } from "./changes";
@@ -418,7 +418,11 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
     if (!verdict(v.report).pass && coreRefused.length) {
       ladder.path = "failed";
       run.meter.note(`verification: failed keeping the core of the request (${coreRefused.join(" | ")}; ${blocking(v.report).map((i) => i.code).join(", ")})`);
-      const reason = coreFailureReason(core, authored);
+      // A fight the bot still loses is named, not the places cut for it (clockwork-mouse-02).
+      const left = blocking(v.report);
+      const fb = finalBoss(v.spec);
+      const bossOnly = left.length > 0 && left.every((i) => classify(i) === "boss");
+      const reason = coreFailureReason(core, authored, bossOnly && fb ? (v.spec.bosses.find((b) => b.id === fb)?.name ?? "") : "");
       const e = new PipelineError(reason);
       e.detail = {
         spec: v.spec, ladder: { ...ladder, codes: [...ladder.codes] }, code: "structure.core_lost", reason, tried: [...ladder.steps],

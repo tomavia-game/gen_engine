@@ -106,12 +106,15 @@ export function coreLost(core: Core, spec: GameSpec): string[] {
 
 /**
  * The plain reason a creator reads when no rung that keeps the core passed (#38). Names the
- * places that held the genre and says what we would not ship instead.
+ * places that held the genre and says what we would not ship instead. When what still failed
+ * was the final fight (`boss`: its name), that is what the creator reads first: the places
+ * were cut for a fight they did not cause.
  */
-export function coreFailureReason(core: Core, authored: GameSpec): string {
+export function coreFailureReason(core: Core, authored: GameSpec, boss = ""): string {
   const held = authored.regions.filter((r) => core.regions[r.id]?.length).map((r) => r.name);
   const what = core.beats.length ? `the ${beatNouns(core.beats)}` : "the places";
   const where = held.length ? ` in ${list(held)}` : "";
   const instead = core.minRegions > 1 ? `a single ${authored.regions[authored.regions.length - 1]?.name ?? "room"}` : `a game without ${what}`;
+  if (boss) return `The test player could not beat ${boss}, and cutting the game down further would lose ${core.minRegions > 1 ? `${list(held.length ? held : ["its places"])}` : what}, so we stopped instead of giving you ${instead}. Try again, or ask for an easier final fight.`;
   return `We could not make ${what}${where} playable, so we stopped instead of giving you ${instead}. Try again, or ask for a shorter or easier game.`;
 }

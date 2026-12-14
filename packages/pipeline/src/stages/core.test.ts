@@ -12,7 +12,7 @@ import { describe, expect, it, vi } from "vitest";
 import { parseSpec, type GameSpec, type VerifyOptions, type VerifyReport } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { bareRegionsFix, spineFix } from "./fixes";
-import { coreLost, coreOf, NO_CORE, CHALLENGE } from "./core";
+import { coreFailureReason, coreLost, coreOf, NO_CORE, CHALLENGE } from "./core";
 import { creatorChanges } from "./changes";
 import type { Run, Sections } from "./context";
 import type { Models } from "../providers/types";
@@ -51,6 +51,10 @@ describe("the core of the request", () => {
     expect(core.minRegions).toBe(2);
     expect(core.regions.bell_tower).toBeUndefined();
     expect(coreLost(core, bird())).toEqual([]);
+  });
+
+  it("says in plain words what we would not ship", () => {
+    expect(coreFailureReason(core, bird())).toMatch(/^We could not make the jumps, hazards and climbs in .+ playable, so we stopped instead of giving you a single Bell Tower\. Try again, or ask for a shorter or easier game\.$/);
   });
 
   it("is empty for an open world, a missing genre or a single-arena genre", () => {
@@ -126,7 +130,8 @@ describe("the ladder fails honestly rather than ship another game", () => {
     const err = await verifyAndRepair(run(axes), sections).then(() => null, (e: unknown) => e);
     expect(err).toBeInstanceOf(PipelineError);
     const e = err as PipelineError;
-    expect(e.message).toMatch(/^We could not make the .+ playable, so we stopped instead of giving you a single .+\. Try again/);
+    // What still failed was the final fight (the fake bot loses in the boss's place): the reason names it first.
+    expect(e.message).toMatch(/^The test player could not beat .+, and cutting the game down further would lose .+, so we stopped instead of giving you a single Bell Tower\. Try again/);
     expect(e.detail?.code).toBe("structure.core_lost");
     expect(e.detail?.issues?.[0]).toMatch(/^structure\.core_lost /);
     // The bot lost in the boss's place, which has nothing to bare: spine was played and lost, single was not offered.
