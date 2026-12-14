@@ -308,4 +308,6 @@ export interface GameBundle {
   assets: import("./assets").ResolvedAssets;
   /** Balance multipliers from verification. */
   balance: Record<string, number>;
+  /** What the chosen difficulty's human profile found when the game was verified (human.ts). Absent in games made before it existed. */
+  human?: import("./human").HumanReport;
 }

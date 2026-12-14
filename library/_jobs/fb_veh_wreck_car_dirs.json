@@ -1,0 +1,130 @@
+{
+ "job": "fb_veh_wreck_car_dirs",
+ "group": "fb_state_wrecks",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_wreck_car_dirs",
+   "kind": "vehicle",
+   "name": "Burnt Car Hulk",
+   "tags": [
+    "wreck",
+    "burnt",
+    "hulk",
+    "car",
+    "vehicle",
+    "destroyed",
+    "charred",
+    "soot",
+    "rust",
+    "black",
+    "brown",
+    "directional",
+    "debris"
+   ],
+   "desc": "Wrecked vehicle for every car of that size class, in the six views of a vehicle sheet: burnt-out four-door car wreck, a dead hulk: paint burnt away to soot black and rust brown, every window gone, all four tyres flat, bonnet buckled upward, roof sagging in the middle.",
+   "biomes": [],
+   "file": "vehicle/veh_wreck_car_dirs.webp",
+   "w": 1789,
+   "h": 243,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 16,
+      "w": 200,
+      "h": 227,
+      "px": 100,
+      "py": 227
+     },
+     {
+      "x": 202,
+      "y": 13,
+      "w": 305,
+      "h": 230,
+      "px": 153,
+      "py": 230
+     },
+     {
+      "x": 509,
+      "y": 77,
+      "w": 380,
+      "h": 166,
+      "px": 190,
+      "py": 166
+     },
+     {
+      "x": 891,
+      "y": 11,
+      "w": 307,
+      "h": 232,
+      "px": 154,
+      "py": 232
+     },
+     {
+      "x": 1200,
+      "y": 0,
+      "w": 203,
+      "h": 243,
+      "px": 102,
+      "py": 243
+     }
+    ],
+    "top": [
+     {
+      "x": 1405,
+      "y": 55,
+      "w": 384,
+      "h": 188,
+      "px": 192,
+      "py": 94
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 16,
+      "w": 200,
+      "h": 227,
+      "px": 100,
+      "py": 227
+     }
+    ],
+    "wreck": [
+     {
+      "x": 202,
+      "y": 13,
+      "w": 305,
+      "h": 230,
+      "px": 153,
+      "py": 230
+     }
+    ]
+   },
+   "tiles": 1.9,
+   "facing": "none",
+   "hue": 19,
+   "hueShare": 0.858,
+   "colors": [
+    "#281b14",
+    "#674738",
+    "#876757",
+    "#b88667",
+    "#a7643b"
+   ],
+   "roles": [
+    "wreck",
+    "car",
+    "dirs"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_wreck_car_dirs#0",
+    "batch": "fb_state_wrecks"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-14T06:55:16.356Z"
+}

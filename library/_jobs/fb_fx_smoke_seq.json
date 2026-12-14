@@ -1,0 +1,104 @@
+{
+ "job": "fb_fx_smoke_seq",
+ "group": "fb_state_fx",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "fx_smoke_seq",
+   "kind": "effect",
+   "name": "Smoke Puff Sequence",
+   "tags": [
+    "smoke",
+    "puff",
+    "cloud",
+    "grey",
+    "soft",
+    "flipbook",
+    "sequence",
+    "vfx",
+    "steam",
+    "plume"
+   ],
+   "desc": "One puff of smoke growing and thinning over six frames, neutral grey for tinting.",
+   "biomes": [],
+   "file": "effect/fx_smoke_seq.webp",
+   "w": 1152,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 192,
+      "px": 96,
+      "py": 96
+     },
+     {
+      "x": 192,
+      "y": 0,
+      "w": 192,
+      "h": 192,
+      "px": 96,
+      "py": 96
+     },
+     {
+      "x": 384,
+      "y": 0,
+      "w": 192,
+      "h": 192,
+      "px": 96,
+      "py": 96
+     },
+     {
+      "x": 576,
+      "y": 0,
+      "w": 192,
+      "h": 192,
+      "px": 96,
+      "py": 96
+     },
+     {
+      "x": 768,
+      "y": 0,
+      "w": 192,
+      "h": 192,
+      "px": 96,
+      "py": 96
+     },
+     {
+      "x": 960,
+      "y": 0,
+      "w": 192,
+      "h": 192,
+      "px": 96,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "none",
+   "hue": 0,
+   "hueShare": 0,
+   "colors": [
+    "#a7a7a7",
+    "#888888",
+    "#c6c6c6",
+    "#676767",
+    "#e1e1e1"
+   ],
+   "roles": [
+    "effect",
+    "smoke",
+    "flipbook"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_fx_smoke_seq#0",
+    "batch": "fb_state_fx"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T06:56:02.288Z"
+}
