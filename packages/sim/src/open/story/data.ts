@@ -46,6 +46,10 @@ export interface TailData {
   stall?: number;
   dodge?: number;
   side?: number;
+  /** Where the walking target last made headway (tiles) and the seconds since: boxed in by parked cars, it slips through (tail.ts). */
+  bx?: number;
+  by?: number;
+  bt?: number;
 }
 
 export interface StoryData {
