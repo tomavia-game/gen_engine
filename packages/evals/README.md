@@ -30,6 +30,12 @@ OPENAI_API_KEY=proxy-injected NODE_USE_ENV_PROXY=1 pnpm --filter @gen/evals exec
 pnpm --filter @gen/evals exec tsx scripts/gold-second.ts --agreement   # recompute agreement.json only
 ```
 
+When the library or the resolver's rules change, the match tests fail until the gold set follows:
+
+1. `pnpm --filter @gen/evals exec tsx scripts/gold-diff.ts --json /tmp/gold-diff.json` lists, per game, the slots the job no longer asks, the new ones and those whose shortlist changed (every gold slot records the `shortlist` it was labelled against), with the candidates marked new.
+2. Relabel the added and changed slots in `gold/<game>.json` by the same rule (re-judge the whole shortlist, 0 to 5 ids, a reason each), drop the removed ones, update each slot's `shortlist`, `relabelled` and `library`; leave unchanged slots alone.
+3. Rerun the second labeller on those slots only: `gold-second.ts --slots /tmp/gold-diff.json` (it rewrites `agreement.json`); rerun it without `--slots` when the model changes.
+
 ## image-gen
 
 Nine fixed briefs (`src/suites/image-gen/briefs.ts`), one per library category, each a `Job` of the library's own shape: hero, enemy and boss pose sheets, a vehicle direction sheet, a prop sheet, a seamless texture, an effect sheet, an item icon sheet and a backdrop, at the size and quality the library uses for that kind of job. A run sends the library's request with `ImageClient` (its ledger goes to the run's raw folder) and processes the picture with `processJobImage`; nothing is written to `library/`.
