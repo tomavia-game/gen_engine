@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import { FIXTURES } from "@gen/spec/fixtures";
 import type { GameSpec } from "@gen/spec";
 import { confineCheck } from "./confine";
+import { diffSpecs } from "./diff";
 import { restoreStrayText, reviewOnlyEdits } from "./run";
 import { normalise } from "./triage";
 
@@ -70,5 +71,16 @@ describe("the content review of an edit", () => {
     expect(out.quests[0]!.title).toBe("A Title The Review Toned Down");
     expect(out.weapons[0]!.look).toEqual(published.weapons[0]!.look);
     expect(out.items[0]!.desc).toBe(published.items[0]!.desc);
+  });
+});
+
+describe("what a repair changed is named", () => {
+  it("says when an item became another kind of thing", () => {
+    const before = FIXTURES.side_emberwake!;
+    const key = before.items.find((i) => i.kind === "key");
+    if (!key) return;
+    const after = clone(before);
+    after.items.find((i) => i.id === key.id)!.kind = "quest" as never;
+    expect(diffSpecs(before, after).join(" ")).toMatch(/is no longer a key: it is a quest now\./);
   });
 });

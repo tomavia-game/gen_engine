@@ -154,6 +154,13 @@ export function diffSpecs(before: GameSpec, after: GameSpec, o: DiffOptions = {}
   if (before.meta.title !== after.meta.title) add(0, `The game is now called "${after.meta.title}".`);
   if (before.text.goal !== after.text.goal && after.text.goal) add(1, `New goal: ${after.text.goal}`);
   if (before.win.kind !== after.win.kind || before.win.ref !== after.win.ref) add(1, `To win, you now ${winWords(after)}.`);
+  // An item that became another kind of thing (a key that opens nothing turned into a plain item by a repair).
+  for (const it of after.items) {
+    const was = before.items.find((x) => x.id === it.id);
+    if (!was || was.kind === it.kind) continue;
+    const word = (k: string) => k.replace(/_/g, " ");
+    add(5, `${cap(thing(it.name))} is ${word(it.kind) === "key" ? "a key now" : `no longer a ${word(was.kind)}: it is ${/^[aeiou]/.test(word(it.kind)) ? "an" : "a"} ${word(it.kind)} now`}.`);
+  }
   if (before.meta.tagline !== after.meta.tagline) add(30, "New tagline on the title screen.");
 
   /* ----------------------------------------------------------- places */
