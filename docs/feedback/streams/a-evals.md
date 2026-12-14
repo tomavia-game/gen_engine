@@ -193,6 +193,15 @@ The tree is Milestone 1 (`a93d2e8e`) plus `packages/evals` changes only. Every n
 - **Sprite edits (`image-gen`, added for stream B: hero, inkpot and wolf, each "hurt" and "tell").** By the independent shape checks 17 of 18 pass for Flare and 15 of 18 for Sunburst. But Flare's three "hurt" edits of the legless inkpot all grew limbs (3, 5 and 5 thin parts gained; Sunburst 1, 1, 0), and the blind judges, who were told that a result which gives the character limbs it does not have is unfaithful, scored those three 2 of 5 and Sunburst's 4 to 5. Judged faithfulness over all edits: Sunburst 4.00, Flare 3.53. Sunburst's weak base is the wolf (2.5 to 3.5). $0.048 an edit; 8.6 s on Flare, 19.9 s on Sunburst. Stream B's check and the independent checks both pass the limb-growing pictures; only the limb measure and the judges catch them.
 - Judges: two per item everywhere; mean spread 0.04 to 0.38 points by model in `vector`, 0.17 to 0.22 in `image-gen`, at most 2 on one item. Packets, keys and answers are in `evals/judged/`.
 
+### After the ranked runs (2026-12-14, evening)
+
+- `changesTold` is a column of the games suite: the number of lines the build tells the creator it changed (`output.changes`), for shipped games. Backfilled for the OpenAI line-up from the raw records' notes (the three shipped top-view games: 1, 12 and 0). Not backfilled for the Claude line-up: its raw records are the artifact `evals-raw-49298574474` of the Actions run, and the proxy refuses the storage host the download redirects to. With the artifact in hand (kept seven days): `pnpm --filter @gen/evals exec tsx scripts/backfill-changes.ts ../../evals/runs/games/lineup-claude--20261214-aee6f12.json <unzipped dir>`, then `pnpm --filter @gen/evals index`.
+- The three raw records of the side-view game the OpenAI line-up never shipped are in `docs/feedback/streams/a-failed-side-games/` for stream L, who owns the regional ladder.
+- The method page has a section "What the ranked runs found" (the limb-growing edits with which checks they passed and what the judges saw; what was measured before the matching fix) and "Beside the live site" (the study rounds' numbers; the live reference library unreadable until 13:06 UTC).
+- Nothing was lost in the round's standstill (13:45 to 19:40 UTC): the local ranked script had finished every suite, both Actions runs ended with success, and no row was run again.
+- Owed, with the lead's word: one relabel of the match gold set after stream I's matching fix is merged (about $0.80 from the lead's reserve); the `all` arm of stream F's references measurement against cards with a human verdict (about $2.30, reserve); the writer checked on two live Savant games after the Milestone 2 deploy (row 8.2).
+- Checked on the tip: `pnpm typecheck` for every package; the whole suite (452 files, 5,842 tests, 7 skipped, 14 todo); the web build on the ranked results; `evals-check.mjs` 21 of 21 steps at both widths.
+
 ### Evidence (rows of docs/feedback/ACCEPTANCE.md)
 
 | Row | What was run | Result | Where |
