@@ -18,9 +18,10 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { parseSpec, type GameSpec, type VerifyReport } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
-import { evaluateChecklist, fightsIn, staticCheck } from "@gen/verify";
+import { evaluateChecklist, FIGHT_BEATS, fightsIn, staticCheck } from "@gen/verify";
+import { coreLost, coreOf } from "./core";
 import { weaponFix } from "./fixes";
-import { brokenPromises, coreFailures, promisedNoFighting, keepAbilities, NO_FIGHTING, peaceFix, promiseNotes, withSheetPromises } from "./promises";
+import { brokenPromises, coreFailures, promisedNoFighting, keepAbilities, NO_FIGHTING, peaceFix, promiseNotes, withSheetPromises, peaceBase } from "./promises";
 import { creatorChanges } from "./changes";
 import { verifyAndRepair } from "./repair";
 import { decompile } from "../compile/decompile";
@@ -284,5 +285,52 @@ describe("no fighting and an item only a fight gave", () => {
     const r = peaceFix(false).apply(s);
     expect(r.changes.some((c) => c.startsWith("item study_gate_key"))).toBe(false);
     expect(r.spec.regions.flatMap((x) => x.beats).filter((b) => b.ref === "study_gate_key")).toHaveLength(1);
+  });
+});
+
+/**
+ * Code review of the merged tree (11:16 UTC): where the no-fighting promise meets the request's
+ * core (stages/core.ts, #38) and the change list. A fight that peace removed is not part of the
+ * core, and is never said to have been cut "to make the game playable".
+ */
+describe("no fighting, the request's core and the change list", () => {
+  /** The top-view fixture (a dungeon with combat rooms, a miniboss and a boss), told not to fight. */
+  function peaceful(): GameSpec {
+    const s = structuredClone(FIXTURES.top_lanternfox!) as GameSpec;
+    s.brief.checklist.push({ id: "c_uses_weapon_kind_none", text: "No fighting.", check: "uses_weapon_kind", ref: "none", n: 1 } as GameSpec["brief"]["checklist"][number]);
+    return s;
+  }
+  const axes = { genre: "dungeon_crawler", structure: "linear" };
+
+  it("the fixture has regions whose core is a fight, as the genre plans", () => {
+    const core = coreOf(FIXTURES.top_lanternfox!, axes);
+    expect(core.beats).toContain("combat_room");
+  });
+
+  it("the core of a game that promised no fighting holds nothing peace removes, so no rung is refused for lost fights", () => {
+    const authored = peaceful();
+    const repaired = peaceFix(false).apply(authored).spec;
+    // The old way: the core read from the game as written refuses the peace-repaired game itself.
+    expect(coreLost(coreOf(authored, axes), repaired).join("; ")).toMatch(/fight|waves/);
+    // The fix: the core is read from the peace-repaired written game.
+    const core = coreOf(peaceBase(authored), axes);
+    expect(core.beats.filter((b) => FIGHT_BEATS.has(b))).toEqual([]);
+    expect(coreLost(core, repaired)).toEqual([]);
+    // A game that promised nothing is measured from itself.
+    expect(peaceBase(FIXTURES.top_lanternfox!)).toBe(FIXTURES.top_lanternfox!);
+  });
+
+  it("the change list blames playability only for what the ladder cut, and the peace note stays first", () => {
+    const authored = peaceful();
+    expect(authored.bosses.length).toBeGreaterThan(0);
+    const shipped = peaceFix(false).apply(authored).spec;
+    const lines = creatorChanges(authored, shipped);
+    expect(lines[0]).toMatch(/^You asked for no fighting; the game has none: /);
+    expect(lines[0]).toContain(authored.bosses[0]!.name);
+    // Nothing peace removed is said to have been cut to make the game playable.
+    expect(lines.filter((l) => /playable/.test(l))).toEqual([]);
+    // What the ladder cuts on top of that still is.
+    const cut = { ...shipped, regions: shipped.regions.slice(0, -1) } as GameSpec;
+    expect(creatorChanges(authored, cut).some((l) => /cut to make the game playable/.test(l) && l.includes(shipped.regions[shipped.regions.length - 1]!.name))).toBe(true);
   });
 });
