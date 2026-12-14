@@ -248,6 +248,16 @@ export class AwsStorage implements Storage {
     }
   }
 
+  /** A DynamoDB item, not an S3 object: the CDN serves every key of the bucket, and a record holds the game as written. */
+  async putBuildRecord(jobId: string, json: string): Promise<void> {
+    await this.ddb.send(new PutCommand({ TableName: this.table, Item: { pk: `build#${jobId}`, sk: "build", json, ttl: this.nowSec() + JOB_TTL } }));
+  }
+
+  async getBuildRecord(jobId: string): Promise<string | null> {
+    const res = await this.ddb.send(new GetCommand({ TableName: this.table, Key: { pk: `build#${jobId}`, sk: "build" } }));
+    return typeof res.Item?.json === "string" ? res.Item.json : null;
+  }
+
   async putShotsStarted(jobId: string): Promise<void> {
     await this.ddb.send(new PutCommand({ TableName: this.table, Item: { pk: `shots#${jobId}`, sk: SHOTS_STARTED, ttl: this.nowSec() + SHOTS_TTL } }));
   }

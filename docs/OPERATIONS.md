@@ -100,6 +100,17 @@ curl -sI "$(jq -r .cdnBase infra/outputs.json)/lib/manifest.json" | head -1
 
 A job's own record is the best diagnostic of a generation: `GET /api/jobs/<id>` shows each stage's status, duration and note, and the cost so far. A job stuck in `running` or `needs_shots` with no update for 12 minutes is reported as failed on the next read.
 
+## Build records
+
+Every job the worker finishes or fails leaves a **build record** (`packages/server/src/jobs/record.ts`, issue #47): for a finished game the final verify report (issues with codes and paths, playtests, balance), the repair rounds and the simplification ladder (steps, runs, fixes, codes), the run's notes, timings, cost and the creator's change list; for a failed job the failure (`Job.failure`) and what the error carried (the ladder, the blocking issues, the notes and the last game played). Both hold **the game as written** (the authored sections), so a cut or failed game can be rebuilt and replayed through verification (a failed record also holds the last spec played, `pipeline.spec`; `packages/pipeline/scripts/replay.ts` does not read records yet). A record is capped at 350 KB: the largest parts go first and are listed in `dropped`.
+
+It is operator-only data and is never public:
+
+- **AWS:** a DynamoDB item in the job table, `pk = "build#<job id>"`, `sk = "build"`, the record as JSON text in `json`, expiring with the job (30 days). It is deliberately not in the bucket: the CDN's default behaviour serves every key of the bucket (the bucket policy lets CloudFront read `/*`), so a `builds/` prefix there would be public to anyone with a job id. Read one with the deploy user's credentials: `aws dynamodb get-item --region us-east-2 --table-name <table> --key '{"pk":{"S":"build#<job id>"},"sk":{"S":"build"}}' --query Item.json.S --output text | jq .`
+- **Local:** `<DATA_DIR>/db/builds/<job id>.json`, next to the job records; `/api/files/` serves only `files/` and the library.
+
+Saving a record never fails a job: an error is logged (`build record not kept`) and the job goes on. The worker logs `build record kept (<bytes> bytes)` for each one.
+
 ## Logs
 
 Both functions log to CloudWatch (`/gen-engine/gen-engine/api` and `/gen-engine/gen-engine/worker`). The worker logs one line per finished job (`job <id> done in <ms> ms, $<cost>, report ok=<bool>`) and the full error for failed ones; the API logs unexpected errors with method and path. There is no access to them from a build session: the AWS credentials in the workspace are not valid for the account. Read them in the AWS console, with the AWS CLI and the deploy user's credentials (`aws logs tail /gen-engine/gen-engine/worker --since 1h --region us-east-2`), or from a build session with the `logs-request` workflow: put the group (`worker` or `api`), a job id or a word as `pattern`, how many `minutes` back to look and `"context": true` (to also get the other lines of the same invocation) in `.github/ops/logs-request.json`, push it, and read the run's log with `gh api repos/{owner}/{repo}/actions/jobs/<job id>/logs` between the `LOGS BEGIN` and `LOGS END` lines. A push that changes only that file starts no CI run and no deploy. The deploy user's policy allows `logs:*` on `/gen-engine/*`.

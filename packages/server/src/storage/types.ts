@@ -102,6 +102,13 @@ export interface Storage {
   getShots(jobId: string): Promise<Shot[] | null>;
   /** Clears the shots and the started mark. */
   deleteShots(jobId: string): Promise<void>;
+  /**
+   * The build record of a job (jobs/record.ts, issue #47), as JSON text of at most RECORD_MAX_BYTES.
+   * Operator-only: it holds the game as written, so it is kept with the job records (local db/builds/,
+   * a DynamoDB item on AWS), never under the files the CDN or /api/files serve.
+   */
+  putBuildRecord(jobId: string, json: string): Promise<void>;
+  getBuildRecord(jobId: string): Promise<string | null>;
   /** The client's "I have loaded the draft and am rendering" mark (POST /shots/started); no free text. */
   putShotsStarted(jobId: string): Promise<void>;
   getShotsStarted(jobId: string): Promise<boolean>;

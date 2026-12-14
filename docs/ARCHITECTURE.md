@@ -172,6 +172,7 @@ browser ──► Vercel (Next.js, apps/web)
 | Reference cards of published games | DynamoDB `pk="refs"`, `sk=<gameId>` | `.data/db/refs/<gameId>.json` |
 | Per-IP daily job counters, daily spend counter, revision attempts and locks (`revtry#`, `revlock#`) | DynamoDB `ctr#...` with TTL | `.data/db/counters/` |
 | Client screenshots, waiting for the visual check | DynamoDB `shots#<jobId>`, 1-day TTL | `.data/db/shots/` |
+| Build records of finished and failed jobs (operator-only: the game as written, the report, the ladder; `jobs/record.ts`) | DynamoDB `pk="build#<jobId>"`, `sk="build"`, 30-day TTL (not the bucket: the CDN serves every bucket key) | `.data/db/builds/<jobId>.json` |
 | Draft bundles `games/<id>/draft/<hash>/bundle.json` | S3 via CloudFront | `.data/files/`, served at `/api/files/` |
 | Published bundles `games/<id>/v<n>/bundle.json` | S3 via CloudFront | same |
 | Per-game images `games/<id>/a/<hash>-<name>` | S3 via CloudFront | same |
