@@ -10,6 +10,10 @@ Made at the lead's request (20:22 UTC) with a one-off script: `mechanicPromiseHi
 4. Version 2 of Straw Sentinel shows one extra `text.promise_unkept` row that is not a new promise: the static report quotes the synopsis after verify's own wave-count correction ("9 waves"), so the same `effect` finding appears under a new sentence. A gate that compares by sentence must compare findings on the same text (both from the corrected spec, or both from the stored one), and should key on kind and path, not on the sentence alone.
 5. Tick Tock Climb versions 2 and 3 gain one finding that is not certain (`enemy`, "Mainspring Loft: ... dodge Brass Moths."): not judged.
 
+## Added after the table was made
+
+The missing case of point 1 is now a detector (`lostGameHits` in `packages/verify/src/mechanics.ts`, kind `guard`, always certain): a sentence that says the game is lost ("you lose", "the night is lost", "game over") and names a pylon or a defended object, in a game where no rule does `lose`. Place names are cut from the sentence first ("the Pumpkin Patch" is not a pumpkin); a question, a denial, an order to guard and "you lose a heart" are not read as the promise; with any `lose` rule in the game it says nothing. On version 3 it flags the intro's "If all the pumpkins are smashed, you lose." and the quest's "If every pumpkin is smashed, the night is lost."; it is quiet on the other seven bundles and the four fixtures (`mechanics-lost.test.ts`), and it adds no hit on the 131 specs of the hits file. It does not flag the sign's "Keep one alive or you lose." (the sentence names nothing) nor the lose text's "The pumpkins were smashed or the Stag beat you." (no losing words; with a defend stage the old detector is silent by design). The table below was made before this case existed.
+
 ## The table
 
 ### pumpkin-watch v1: "Straw Sentinel" (2 findings, 1 certain)
