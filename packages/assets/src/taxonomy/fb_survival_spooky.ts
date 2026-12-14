@@ -122,7 +122,7 @@ function worldJobs(uid: Uid): Job[] {
   });
   return [
     tex("fb_tex_haunted_dark_floor", "floor", "haunted dark floor", "dark forest floor of black leaf litter, twisted roots and patches of pale grey moss in a cold blue-grey light"),
-    tex("fb_tex_road_haunted_trail", "road", "haunted trail", "a narrow dark muddy forest trail with roots, wet black leaves and a few pale pebbles"),
+    tex("fb_tex_road_haunted_trail", "road", "haunted trail", "a forest trail of pale grey trodden earth and many pale pebbles, clearly lighter than dark soil, with a few roots and dead leaves at its edges"),
     bg("fb_bg_haunted_dark_mid", "mid", "a dark misty night forest of tall black crooked trees and hanging moss, cool blue-grey and violet with pale fog between the trunks"),
     bg("fb_bg_haunted_woods_near", "near", "close black tree trunks, thorny branches and tall ferns of a dark haunted forest at night, with a few pale blue wisp lights"),
   ];

@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { EvalIndex, EvalRun } from "./record";
 import { rankMetric, UNRANKED } from "./rank";
 import { REPO } from "./store";
+import { itemsKeyOf } from "./summary";
 
 /** The committed results are append-only history: every file must keep parsing with today's schemas. */
 describe("committed result files", () => {
@@ -16,6 +17,19 @@ describe("committed result files", () => {
     for (const f of files) {
       const parsed = EvalRun.safeParse(JSON.parse(readFileSync(f, "utf8")));
       expect(parsed.success, `${f}: ${parsed.success ? "" : parsed.error.message}`).toBe(true);
+    }
+  });
+
+  it("image-gen: sheet columns cover the nine sheets only and edit columns the six edits only", () => {
+    const sheets = new Set(["backdrop", "boss", "character", "effects", "enemy", "items", "props", "texture", "vehicle"]);
+    for (const f of files.filter((x) => x.includes(`${path.sep}image-gen${path.sep}`))) {
+      const run = EvalRun.parse(JSON.parse(readFileSync(f, "utf8")));
+      const ids = (keep: (id: string) => boolean) => itemsKeyOf(run.items.map((i) => i.item).filter(keep));
+      for (const [k, s] of Object.entries(run.summary)) {
+        expect(s.itemsKey, `${f} ${k}`).toBeDefined();
+        if (k.startsWith("edit.")) expect(s.items, `${f} ${k}`).toBeLessThanOrEqual(6);
+        else if (k === "ok" || k === "usd" || k === "seconds" || k === "checksPassed") expect(s.itemsKey, `${f} ${k}`).toBe(ids((id) => sheets.has(id)));
+      }
     }
   });
 

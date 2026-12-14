@@ -1,5 +1,5 @@
-/** Pure assembly for a suite page: which charts to draw, flags and tallies as tables, items in order. */
-import type { EvalItem, EvalRun, MetricDef, SuiteInfo } from "@gen/evals/record";
+/** Pure assembly for a suite page: which charts to draw, flags and tallies as tables, items in order, scope blocks. */
+import type { EvalItem, EvalRun, IndexEntry, MetricDef, Stat, SuiteInfo } from "@gen/evals/record";
 
 export interface ChartPicks {
   /** Dollars across, a validity, complexity or judged metric up. */
@@ -40,28 +40,52 @@ export function shownRep(run: EvalRun, item: string): EvalItem | undefined {
   return reps.find((i) => i.samples?.length || i.excerpt) ?? reps[0];
 }
 
+export interface FlagCell {
+  /** One entry per repetition the run made of the item, in order; `value` is undefined when that repetition did not set the flag. */
+  reps: { rep: number; value?: string }[];
+}
+
 export interface FlagTable {
   name: string;
   items: string[];
-  /** subject id -> item -> value ("a / b" when repetitions disagree). */
-  cells: Map<string, Map<string, string>>;
+  /** subject id -> item -> the flag of every repetition, never merged. */
+  cells: Map<string, Map<string, FlagCell>>;
 }
 
+/** Flags per item and model, one value per repetition: one repetition of three with a flag must not read as three. */
 export function flagTables(runs: EvalRun[]): FlagTable[] {
   const tables = new Map<string, FlagTable>();
   for (const r of runs) {
     for (const it of r.items) {
-      for (const [name, value] of Object.entries(it.flags ?? {})) {
+      for (const name of Object.keys(it.flags ?? {})) {
         const t = tables.get(name) ?? tables.set(name, { name, items: [], cells: new Map() }).get(name)!;
         if (!t.items.includes(it.item)) t.items.push(it.item);
+      }
+    }
+  }
+  for (const t of tables.values()) {
+    for (const r of runs) {
+      for (const item of t.items) {
+        const reps = r.items.filter((i) => i.item === item).sort((a, b) => a.rep - b.rep);
+        if (!reps.some((i) => i.flags?.[t.name] !== undefined)) continue;
         const row = t.cells.get(r.subject.id) ?? t.cells.set(r.subject.id, new Map()).get(r.subject.id)!;
-        const prev = row.get(it.item);
-        row.set(it.item, prev && !prev.split(" / ").includes(value) ? `${prev} / ${value}` : (prev ?? value));
+        row.set(item, { reps: reps.map((i) => ({ rep: i.rep, ...(i.flags?.[t.name] !== undefined ? { value: i.flags[t.name] } : {}) })) });
       }
     }
   }
   return [...tables.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
+
+/** A flag cell in words: "all 3 repetitions: yes" when they agree, else "r1 yes · r2 – · r3 –" ("–": not set). */
+export function flagCellText(cell: FlagCell): string {
+  const vals = cell.reps.map((r) => r.value);
+  if (cell.reps.length > 1 && vals.every((v) => v !== undefined && v === vals[0])) return `all ${cell.reps.length} repetitions: ${vals[0]}`;
+  if (cell.reps.length === 1) return vals[0] ?? "–";
+  return cell.reps.map((r) => `r${r.rep} ${r.value ?? "–"}`).join(" · ");
+}
+
+/** How many repetitions set the flag, out of how many ran: "1 of 3". */
+export const flagCount = (cell: FlagCell) => `${cell.reps.filter((r) => r.value !== undefined).length} of ${cell.reps.length}`;
 
 export interface TallyTable {
   name: string;
@@ -95,3 +119,82 @@ export const humanize = (s: string) => {
   const t = s.replace(/[_.-]+/g, " ").trim();
   return t.charAt(0).toUpperCase() + t.slice(1);
 };
+
+// ------------------------------------------------------------------ scopes and counts
+
+export interface ScopeBlock {
+  /** Undefined: the columns that belong to no scope (the whole suite). */
+  scope?: string;
+  metrics: MetricDef[];
+}
+
+/** A suite's columns in blocks: the unscoped ones first, then one block per scope in the suite's order. A suite without scopes is one block. */
+export function scopeBlocks(metrics: MetricDef[]): ScopeBlock[] {
+  const out: ScopeBlock[] = [];
+  const unscoped = metrics.filter((m) => !m.scope);
+  if (unscoped.length) out.push({ metrics: unscoped });
+  for (const m of metrics) {
+    if (!m.scope) continue;
+    const b = out.find((x) => x.scope === m.scope) ?? (out.push({ scope: m.scope, metrics: [] }), out[out.length - 1]!);
+    b.metrics.push(m);
+  }
+  return out;
+}
+
+export const hasScopes = (metrics: MetricDef[]) => metrics.some((m) => !!m.scope);
+
+/** The rows of a block: only the subjects that report at least one of its columns. */
+export function blockEntries<T extends { summary: Record<string, Stat> }>(entries: T[], block: ScopeBlock): T[] {
+  return entries.filter((e) => block.metrics.some((m) => e.summary[m.id] !== undefined));
+}
+
+/** The number of distinct items behind a scope, from the stats' `items`; undefined when no stat records it. */
+export function scopeItemCount(entries: { summary: Record<string, Stat> }[], metrics: MetricDef[]): number | undefined {
+  const counts = entries.flatMap((e) => metrics.map((m) => e.summary[m.id]?.items).filter((n): n is number => typeof n === "number"));
+  return counts.length ? Math.max(...counts) : undefined;
+}
+
+const SCOPE_NAMES: Record<string, string> = { sheets: "Sheets from a brief", edits: "Edits of an existing sprite" };
+export const scopeName = (scope: string) => SCOPE_NAMES[scope] ?? humanize(scope);
+
+const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"];
+/** 0 to 20 in words, larger numbers in digits. */
+export const numberWords = (n: number) => (Number.isInteger(n) && n >= 0 && n < WORDS.length ? WORDS[n]! : n.toLocaleString("en-US"));
+
+/** "Sheets from a brief: nine items", or the name alone when the count is unknown. */
+export function scopeHeading(scope: string, items?: number): string {
+  return items === undefined ? scopeName(scope) : `${scopeName(scope)}: ${numberWords(items)} item${items === 1 ? "" : "s"}`;
+}
+
+/** Which scope an item belongs to: the scope of the scoped metrics its results report most; undefined when none. */
+export function itemScope(runs: EvalRun[], item: string, metrics: MetricDef[]): string | undefined {
+  const scopeOf = new Map(metrics.filter((m) => m.scope).map((m) => [m.id, m.scope!] as const));
+  const votes = new Map<string, number>();
+  for (const r of runs)
+    for (const it of r.items) {
+      if (it.item !== item) continue;
+      for (const k of Object.keys(it.metrics)) {
+        const sc = scopeOf.get(k);
+        if (sc) votes.set(sc, (votes.get(sc) ?? 0) + 1);
+      }
+    }
+  return [...votes.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0];
+}
+
+/**
+ * How many results a mean could have stood on: for a scoped column, the most any column of the same
+ * scope reports in this run; otherwise the run's "ok" count, or its number of results.
+ */
+export function resultsBehind(entry: Pick<IndexEntry, "summary" | "items">, metric: MetricDef, suiteMetrics: MetricDef[]): number {
+  if (metric.scope) {
+    const ns = suiteMetrics.filter((m) => m.scope === metric.scope).map((m) => entry.summary[m.id]?.n ?? 0);
+    return Math.max(0, ...ns);
+  }
+  return entry.summary.ok?.n ?? entry.items;
+}
+
+/** "over 20 of 24 items" when a mean leaves results out (failures, unjudged answers); null when it covers them all. */
+export function coverageText(stat: Stat, total: number): string | null {
+  if (!(total > 0) || stat.n >= total) return null;
+  return `over ${stat.n} of ${total} items`;
+}

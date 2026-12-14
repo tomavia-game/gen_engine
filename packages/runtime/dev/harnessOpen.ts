@@ -13,15 +13,19 @@
  *   yaw=<degrees> turn the camera   t=<seconds of play first>   quality=low|high
  *   perf=<frames> measure frame cost and the renderer's counters   freeze=1 stop after pre-roll
  *   at=<x,y> veh=<id>  sim=1 only: put the player at a tile, in a vehicle
+ *   nearfade=0    draw scenery cards whole at the lens (as before #194, ../src/render3d/billboard.ts CARD_NEAR)
  *   labelfit=0    draw world labels unfitted (as before ../src/render3d/open/flesh/labelFit.ts), for before shots
+ *   signover=0    signs depth tested unless the fit moved them (as before #193)   hudreserve=0  labels may cover the HUD's corners
  *   crowd=<n>     add n pedestrians and cars (the game's own looks) around the player to the state the
  *                 renderer draws, never to the sim, so draw calls can be measured at the sim's 200-odd cap
  */
 import type { BuiltWorld, EntityView, GameSpec, ResolvedAssets, Sim, SimEvent, SimState } from "@gen/spec";
 import { Renderer3D } from "../src/render3d";
+import { replaceRetiredFiles } from "../src/assets/retired";
 import { resolveCreateSim } from "../src/player/deps";
 import { scriptedInput } from "../src/player/shots";
-import { LABEL_FIT } from "../src/render3d/open/flesh/labelFit";
+import { HUD_RESERVE, LABEL_FIT, SIGN_OVER, hudReserved } from "../src/render3d/open/flesh/labelFit";
+import { CARD_NEAR } from "../src/render3d/billboard";
 import { MockOpenSim } from "./openState";
 
 declare global {
@@ -45,11 +49,15 @@ async function main(): Promise<void> {
   // floor becomes a plain floor, which is exactly what the renderers drew before open sky existed.
   if (q.get("nosky") === "1") for (const a of Object.values(world.areas)) for (const m of a.materials) if (m?.key.endsWith(":sky")) m.key = m.key.replace(/:sky$/, ":floor");
   if (q.get("labelfit") === "0") LABEL_FIT.on = false;
+  if (q.get("signover") === "0") SIGN_OVER.on = false;
+  if (q.get("hudreserve") === "0") HUD_RESERVE.on = false;
+  (window as unknown as { __hudReserved: typeof hudReserved }).__hudReserved = hudReserved;
+  if (q.get("nearfade") === "0") CARD_NEAR.on = false;
   const canvas = document.getElementById("c") as HTMLCanvasElement;
   const r = new Renderer3D();
   window.__r3 = r;
   const quality = (q.get("quality") as "high" | "low") ?? "high";
-  await r.init({ canvas, spec, world, assets, quality });
+  await r.init({ canvas, spec, world, assets: replaceRetiredFiles(assets), quality });
   const resize = () => r.resize(canvas.clientWidth, canvas.clientHeight, window.devicePixelRatio || 1);
   resize();
   window.addEventListener("resize", resize);

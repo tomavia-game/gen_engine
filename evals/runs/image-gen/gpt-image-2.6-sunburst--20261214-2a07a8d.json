@@ -1879,7 +1879,9 @@
     "usablePerImage": 1,
     "generationSeconds": 18.05,
     "usdPerUsable": 0.04769,
-    "secondsPerUsable": 18.05
+    "secondsPerUsable": 18.05,
+    "sizeRatio": 3.2202,
+    "keptBase": 1
    },
    "flags": {
     "kind": "edit",
@@ -1946,7 +1948,9 @@
     "usablePerImage": 1,
     "generationSeconds": 20.72,
     "usdPerUsable": 0.04769,
-    "secondsPerUsable": 20.72
+    "secondsPerUsable": 20.72,
+    "sizeRatio": 3.2913,
+    "keptBase": 1
    },
    "flags": {
     "kind": "edit",
@@ -2012,7 +2016,9 @@
     "usablePerImage": 1,
     "generationSeconds": 19.85,
     "usdPerUsable": 0.04769,
-    "secondsPerUsable": 19.85
+    "secondsPerUsable": 19.85,
+    "sizeRatio": 3.4042,
+    "keptBase": 1
    },
    "flags": {
     "kind": "edit",
@@ -2078,7 +2084,9 @@
     "usablePerImage": 1,
     "generationSeconds": 20.32,
     "usdPerUsable": 0.047695,
-    "secondsPerUsable": 20.32
+    "secondsPerUsable": 20.32,
+    "sizeRatio": 2.9809,
+    "keptBase": 1
    },
    "flags": {
     "kind": "edit",
@@ -2144,7 +2152,9 @@
     "usablePerImage": 1,
     "generationSeconds": 18.85,
     "usdPerUsable": 0.047695,
-    "secondsPerUsable": 18.85
+    "secondsPerUsable": 18.85,
+    "sizeRatio": 3.0517,
+    "keptBase": 1
    },
    "flags": {
     "kind": "edit",
@@ -2210,7 +2220,9 @@
     "usablePerImage": 1,
     "generationSeconds": 20.06,
     "usdPerUsable": 0.047695,
-    "secondsPerUsable": 20.06
+    "secondsPerUsable": 20.06,
+    "sizeRatio": 2.9735,
+    "keptBase": 1
    },
    "flags": {
     "kind": "edit",
@@ -2276,7 +2288,9 @@
     "usablePerImage": 1,
     "generationSeconds": 18.84,
     "usdPerUsable": 0.04809,
-    "secondsPerUsable": 18.84
+    "secondsPerUsable": 18.84,
+    "sizeRatio": 3.1017,
+    "keptBase": 1
    },
    "flags": {
     "kind": "edit",
@@ -2342,7 +2356,9 @@
     "usablePerImage": 1,
     "generationSeconds": 19.1,
     "usdPerUsable": 0.04809,
-    "secondsPerUsable": 19.1
+    "secondsPerUsable": 19.1,
+    "sizeRatio": 3.1416,
+    "keptBase": 1
    },
    "flags": {
     "kind": "edit",
@@ -2408,7 +2424,9 @@
     "usablePerImage": 1,
     "generationSeconds": 20.46,
     "usdPerUsable": 0.04809,
-    "secondsPerUsable": 20.46
+    "secondsPerUsable": 20.46,
+    "sizeRatio": 3.0092,
+    "keptBase": 1
    },
    "flags": {
     "kind": "edit",
@@ -2474,7 +2492,9 @@
     "usablePerImage": 1,
     "generationSeconds": 21.32,
     "usdPerUsable": 0.048095,
-    "secondsPerUsable": 21.32
+    "secondsPerUsable": 21.32,
+    "sizeRatio": 2.8942,
+    "keptBase": 1
    },
    "flags": {
     "kind": "edit",
@@ -2540,7 +2560,9 @@
     "usablePerImage": 1,
     "generationSeconds": 17.65,
     "usdPerUsable": 0.048095,
-    "secondsPerUsable": 17.65
+    "secondsPerUsable": 17.65,
+    "sizeRatio": 2.8789,
+    "keptBase": 1
    },
    "flags": {
     "kind": "edit",
@@ -2606,7 +2628,9 @@
     "usablePerImage": 1,
     "generationSeconds": 19.23,
     "usdPerUsable": 0.048095,
-    "secondsPerUsable": 19.23
+    "secondsPerUsable": 19.23,
+    "sizeRatio": 2.7458,
+    "keptBase": 1
    },
    "flags": {
     "kind": "edit",
@@ -2672,7 +2696,9 @@
     "usablePerImage": 1,
     "generationSeconds": 18.91,
     "usdPerUsable": 0.04781,
-    "secondsPerUsable": 18.91
+    "secondsPerUsable": 18.91,
+    "sizeRatio": 3.1459,
+    "keptBase": 1
    },
    "flags": {
     "kind": "edit",
@@ -2737,7 +2763,9 @@
     "checksPassed": 0,
     "editsPassed": 0,
     "usablePerImage": 0,
-    "generationSeconds": 19.88
+    "generationSeconds": 19.88,
+    "sizeRatio": 3.132,
+    "keptBase": 0
    },
    "flags": {
     "kind": "edit",
@@ -2811,7 +2839,9 @@
     "usablePerImage": 1,
     "generationSeconds": 18.91,
     "usdPerUsable": 0.04781,
-    "secondsPerUsable": 18.91
+    "secondsPerUsable": 18.91,
+    "sizeRatio": 3.2028,
+    "keptBase": 1
    },
    "flags": {
     "kind": "edit",
@@ -2878,7 +2908,9 @@
     "usablePerImage": 1,
     "generationSeconds": 23.54,
     "usdPerUsable": 0.047815,
-    "secondsPerUsable": 23.54
+    "secondsPerUsable": 23.54,
+    "sizeRatio": 2.8214,
+    "keptBase": 1
    },
    "flags": {
     "kind": "edit",
@@ -2942,7 +2974,9 @@
     "checksPassed": 0,
     "editsPassed": 0,
     "usablePerImage": 0,
-    "generationSeconds": 19.76
+    "generationSeconds": 19.76,
+    "sizeRatio": 2.7608,
+    "keptBase": 0
    },
    "flags": {
     "kind": "edit",
@@ -3014,7 +3048,9 @@
     "checksPassed": 0,
     "editsPassed": 0,
     "usablePerImage": 0,
-    "generationSeconds": 22.31
+    "generationSeconds": 22.31,
+    "sizeRatio": 2.7369,
+    "keptBase": 0
    },
    "flags": {
     "kind": "edit",
@@ -3067,67 +3103,48 @@
  ],
  "summary": {
   "backgroundClean": {
-   "mean": 0.984367,
+   "mean": 0.974246,
    "min": 0.5127,
    "max": 1,
-   "n": 42,
+   "n": 24,
    "reps": 3,
-   "repMin": 0.961764,
-   "repMax": 0.9969
+   "repMin": 0.934075,
+   "repMax": 0.995713,
+   "items": 8,
+   "itemsKey": "bdc3897f1040"
   },
   "backgroundOk": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 45,
+   "n": 27,
    "reps": 3,
    "repMin": 1,
-   "repMax": 1
-  },
-  "baseHistogramDistance": {
-   "mean": 0.179056,
-   "min": 0.1111,
-   "max": 0.2819,
-   "n": 18,
-   "reps": 3,
-   "repMin": 0.164683,
-   "repMax": 0.187
-  },
-  "basePaletteDistance": {
-   "mean": 0.114333,
-   "min": 0.0657,
-   "max": 0.1842,
-   "n": 18,
-   "reps": 3,
-   "repMin": 0.107483,
-   "repMax": 0.11965
+   "repMax": 1,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "boundsOk": {
-   "mean": 0.977778,
+   "mean": 0.962963,
    "min": 0,
    "max": 1,
-   "n": 45,
+   "n": 27,
    "reps": 3,
-   "repMin": 0.933333,
-   "repMax": 1
-  },
-  "changedShare": {
-   "mean": 0.756722,
-   "min": 0.553,
-   "max": 0.8791,
-   "n": 18,
-   "reps": 3,
-   "repMin": 0.736183,
-   "repMax": 0.785
+   "repMin": 0.888889,
+   "repMax": 1,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "checksPassed": {
-   "mean": 0.911111,
+   "mean": 0.962963,
    "min": 0,
    "max": 1,
-   "n": 45,
+   "n": 27,
    "reps": 3,
-   "repMin": 0.866667,
-   "repMax": 1
+   "repMin": 0.888889,
+   "repMax": 1,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "colors": {
    "mean": 1644.601223,
@@ -3136,7 +3153,9 @@
    "n": 26,
    "reps": 3,
    "repMin": 1586.422056,
-   "repMax": 1761.635413
+   "repMax": 1761.635413,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "complexity": {
    "mean": 0.596162,
@@ -3145,7 +3164,9 @@
    "n": 26,
    "reps": 3,
    "repMin": 0.5947,
-   "repMax": 0.597222
+   "repMax": 0.597222,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "edgeDensity": {
    "mean": 0.201131,
@@ -3154,16 +3175,196 @@
    "n": 26,
    "reps": 3,
    "repMin": 0.191963,
-   "repMax": 0.207133
+   "repMax": 0.207133,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
-  "editsPassed": {
+  "edit.baseHistogramDistance": {
+   "mean": 0.179056,
+   "min": 0.1111,
+   "max": 0.2819,
+   "n": 18,
+   "reps": 3,
+   "repMin": 0.164683,
+   "repMax": 0.187,
+   "items": 6,
+   "itemsKey": "3fcab63b457d"
+  },
+  "edit.basePaletteDistance": {
+   "mean": 0.114333,
+   "min": 0.0657,
+   "max": 0.1842,
+   "n": 18,
+   "reps": 3,
+   "repMin": 0.107483,
+   "repMax": 0.11965,
+   "items": 6,
+   "itemsKey": "3fcab63b457d"
+  },
+  "edit.changedShare": {
+   "mean": 0.756722,
+   "min": 0.553,
+   "max": 0.8791,
+   "n": 18,
+   "reps": 3,
+   "repMin": 0.736183,
+   "repMax": 0.785,
+   "items": 6,
+   "itemsKey": "3fcab63b457d"
+  },
+  "edit.footOffset": {
+   "mean": 0.120072,
+   "min": 0.0147,
+   "max": 0.3544,
+   "n": 18,
+   "reps": 3,
+   "repMin": 0.109017,
+   "repMax": 0.132417,
+   "items": 6,
+   "itemsKey": "3fcab63b457d"
+  },
+  "edit.generationSeconds": {
+   "mean": 19.875556,
+   "min": 17.65,
+   "max": 23.54,
+   "n": 18,
+   "reps": 3,
+   "repMin": 19.326667,
+   "repMax": 20.163333,
+   "items": 6,
+   "itemsKey": "3fcab63b457d"
+  },
+  "edit.heightRatio": {
+   "mean": 0.982061,
+   "min": 0.7993,
+   "max": 1.5396,
+   "n": 18,
+   "reps": 3,
+   "repMin": 0.943717,
+   "repMax": 1.012817,
+   "items": 6,
+   "itemsKey": "3fcab63b457d"
+  },
+  "edit.judged.faithfulness": {
+   "mean": 4,
+   "min": 2.5,
+   "max": 5,
+   "n": 18,
+   "reps": 3,
+   "repMin": 3.833333,
+   "repMax": 4.333333,
+   "items": 6,
+   "itemsKey": "3fcab63b457d"
+  },
+  "edit.judged.readability": {
+   "mean": 4.388889,
+   "min": 3.5,
+   "max": 5,
+   "n": 18,
+   "reps": 3,
+   "repMin": 4.333333,
+   "repMax": 4.5,
+   "items": 6,
+   "itemsKey": "3fcab63b457d"
+  },
+  "edit.judged.style": {
+   "mean": 4.833333,
+   "min": 4,
+   "max": 5,
+   "n": 18,
+   "reps": 3,
+   "repMin": 4.666667,
+   "repMax": 4.916667,
+   "items": 6,
+   "itemsKey": "3fcab63b457d"
+  },
+  "edit.judgedSameCharacter": {
+   "mean": 0.888889,
+   "min": 0,
+   "max": 1,
+   "n": 18,
+   "reps": 3,
+   "repMin": 0.833333,
+   "repMax": 1,
+   "items": 6,
+   "itemsKey": "3fcab63b457d"
+  },
+  "edit.keptBase": {
    "mean": 0.833333,
    "min": 0,
    "max": 1,
    "n": 18,
    "reps": 3,
    "repMin": 0.666667,
-   "repMax": 1
+   "repMax": 1,
+   "items": 6,
+   "itemsKey": "3fcab63b457d"
+  },
+  "edit.limbGain": {
+   "mean": 1.166667,
+   "min": -1,
+   "max": 6,
+   "n": 18,
+   "reps": 3,
+   "repMin": 1.166667,
+   "repMax": 1.166667,
+   "items": 6,
+   "itemsKey": "3fcab63b457d"
+  },
+  "edit.seconds": {
+   "mean": 20.124444,
+   "min": 17.88,
+   "max": 23.76,
+   "n": 18,
+   "reps": 3,
+   "repMin": 19.571667,
+   "repMax": 20.408333,
+   "items": 6,
+   "itemsKey": "3fcab63b457d"
+  },
+  "edit.sizeRatio": {
+   "mean": 3.027389,
+   "min": 2.7369,
+   "max": 3.4042,
+   "n": 18,
+   "reps": 3,
+   "repMin": 3.012067,
+   "repMax": 3.042717,
+   "items": 6,
+   "itemsKey": "3fcab63b457d"
+  },
+  "edit.solidityRatio": {
+   "mean": 0.984844,
+   "min": 0.9139,
+   "max": 1.0737,
+   "n": 18,
+   "reps": 3,
+   "repMin": 0.96815,
+   "repMax": 0.99945,
+   "items": 6,
+   "itemsKey": "3fcab63b457d"
+  },
+  "edit.usable": {
+   "mean": 0.722222,
+   "min": 0,
+   "max": 1,
+   "n": 18,
+   "reps": 3,
+   "repMin": 0.5,
+   "repMax": 0.833333,
+   "items": 6,
+   "itemsKey": "3fcab63b457d"
+  },
+  "edit.usd": {
+   "mean": 0.047868,
+   "min": 0.04769,
+   "max": 0.0481,
+   "n": 18,
+   "reps": 3,
+   "repMin": 0.047868,
+   "repMax": 0.047868,
+   "items": 6,
+   "itemsKey": "3fcab63b457d"
   },
   "entropy": {
    "mean": 7.051119,
@@ -3172,16 +3373,9 @@
    "n": 26,
    "reps": 3,
    "repMin": 7.0383,
-   "repMax": 7.0595
-  },
-  "footOffset": {
-   "mean": 0.120072,
-   "min": 0.0147,
-   "max": 0.3544,
-   "n": 18,
-   "reps": 3,
-   "repMin": 0.109017,
-   "repMax": 0.132417
+   "repMax": 7.0595,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "footSpread": {
    "mean": 0.039808,
@@ -3190,7 +3384,9 @@
    "n": 12,
    "reps": 3,
    "repMin": 0.029275,
-   "repMax": 0.045975
+   "repMax": 0.045975,
+   "items": 4,
+   "itemsKey": "4fbb8e59153b"
   },
   "frameConsistency": {
    "mean": 0.913683,
@@ -3199,7 +3395,9 @@
    "n": 12,
    "reps": 3,
    "repMin": 0.904975,
-   "repMax": 0.92605
+   "repMax": 0.92605,
+   "items": 4,
+   "itemsKey": "4fbb8e59153b"
   },
   "framePaletteDistance": {
    "mean": 0.091742,
@@ -3208,7 +3406,9 @@
    "n": 12,
    "reps": 3,
    "repMin": 0.088225,
-   "repMax": 0.098225
+   "repMax": 0.098225,
+   "items": 4,
+   "itemsKey": "4fbb8e59153b"
   },
   "frames": {
    "mean": 5.851852,
@@ -3217,7 +3417,9 @@
    "n": 27,
    "reps": 3,
    "repMin": 4.666667,
-   "repMax": 6.444444
+   "repMax": 6.444444,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "framesOk": {
    "mean": 0.962963,
@@ -3226,25 +3428,20 @@
    "n": 27,
    "reps": 3,
    "repMin": 0.888889,
-   "repMax": 1
+   "repMax": 1,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "generationSeconds": {
-   "mean": 22.755778,
+   "mean": 24.675926,
    "min": 15.44,
    "max": 35.72,
-   "n": 45,
+   "n": 27,
    "reps": 3,
-   "repMin": 22.548,
-   "repMax": 23.110667
-  },
-  "heightRatio": {
-   "mean": 0.982061,
-   "min": 0.7993,
-   "max": 1.5396,
-   "n": 18,
-   "reps": 3,
-   "repMin": 0.943717,
-   "repMax": 1.012817
+   "repMin": 24.238889,
+   "repMax": 25.093333,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "heightSpread": {
    "mean": 0.1274,
@@ -3253,52 +3450,53 @@
    "n": 12,
    "reps": 3,
    "repMin": 0.094375,
-   "repMax": 0.15085
+   "repMax": 0.15085,
+   "items": 4,
+   "itemsKey": "4fbb8e59153b"
   },
   "judged.faithfulness": {
-   "mean": 3.866667,
-   "min": 2.5,
+   "mean": 3.777778,
+   "min": 3,
    "max": 5,
-   "n": 45,
+   "n": 27,
    "reps": 3,
-   "repMin": 3.8,
-   "repMax": 3.933333
+   "repMin": 3.666667,
+   "repMax": 3.888889,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "judged.readability": {
-   "mean": 4.411111,
+   "mean": 4.425926,
    "min": 3,
    "max": 5,
-   "n": 45,
+   "n": 27,
    "reps": 3,
    "repMin": 4.333333,
-   "repMax": 4.5
+   "repMax": 4.5,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "judged.style": {
-   "mean": 4.3,
+   "mean": 3.944444,
    "min": 3,
    "max": 5,
-   "n": 45,
+   "n": 27,
    "reps": 3,
-   "repMin": 4.266667,
-   "repMax": 4.333333
-  },
-  "limbGain": {
-   "mean": 1.166667,
-   "min": -1,
-   "max": 6,
-   "n": 18,
-   "reps": 3,
-   "repMin": 1.166667,
-   "repMax": 1.166667
+   "repMin": 3.888889,
+   "repMax": 4,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "ok": {
-   "mean": 0.911111,
+   "mean": 0.962963,
    "min": 0,
    "max": 1,
-   "n": 45,
+   "n": 27,
    "reps": 3,
-   "repMin": 0.866667,
-   "repMax": 1
+   "repMin": 0.888889,
+   "repMax": 1,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "paletteDistance": {
    "mean": 0.280192,
@@ -3307,7 +3505,9 @@
    "n": 26,
    "reps": 3,
    "repMin": 0.273278,
-   "repMax": 0.284689
+   "repMax": 0.284689,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "seam": {
    "mean": 1.155933,
@@ -3316,7 +3516,9 @@
    "n": 6,
    "reps": 3,
    "repMin": 1.11265,
-   "repMax": 1.2068
+   "repMax": 1.2068,
+   "items": 2,
+   "itemsKey": "814f1ac309bd"
   },
   "seamOk": {
    "mean": 1,
@@ -3325,84 +3527,92 @@
    "n": 6,
    "reps": 3,
    "repMin": 1,
-   "repMax": 1
+   "repMax": 1,
+   "items": 2,
+   "itemsKey": "814f1ac309bd"
   },
   "seconds": {
-   "mean": 23.588,
+   "mean": 25.897037,
    "min": 16.45,
    "max": 37.78,
-   "n": 45,
+   "n": 27,
    "reps": 3,
-   "repMin": 23.372,
-   "repMax": 23.999333
+   "repMin": 25.382222,
+   "repMax": 26.403333,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "secondsPerUsable": {
-   "mean": 5.919133,
+   "mean": 4.216772,
    "min": 1.405625,
-   "max": 23.54,
-   "n": 45,
+   "max": 21.47,
+   "n": 27,
    "reps": 3,
-   "repMin": 5.298906,
-   "repMax": 7.375745
+   "repMin": 3.761207,
+   "repMax": 5.377143,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "sliceOk": {
-   "mean": 0.977778,
+   "mean": 0.962963,
    "min": 0,
    "max": 1,
-   "n": 45,
+   "n": 27,
    "reps": 3,
-   "repMin": 0.933333,
-   "repMax": 1
-  },
-  "solidityRatio": {
-   "mean": 0.984844,
-   "min": 0.9139,
-   "max": 1.0737,
-   "n": 18,
-   "reps": 3,
-   "repMin": 0.96815,
-   "repMax": 0.99945
+   "repMin": 0.888889,
+   "repMax": 1,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "spritesFound": {
-   "mean": 3.933333,
+   "mean": 5.888889,
    "min": 1,
    "max": 16,
-   "n": 45,
+   "n": 27,
    "reps": 3,
-   "repMin": 3.266667,
-   "repMax": 4.266667
+   "repMin": 4.777778,
+   "repMax": 6.444444,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "usablePerImage": {
-   "mean": 3.844444,
+   "mean": 5.851852,
    "min": 0,
    "max": 16,
-   "n": 45,
+   "n": 27,
    "reps": 3,
-   "repMin": 3.133333,
-   "repMax": 4.266667
+   "repMin": 4.666667,
+   "repMax": 6.444444,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "usd": {
-   "mean": 0.043833,
+   "mean": 0.041142,
    "min": 0.03485,
-   "max": 0.0481,
-   "n": 45,
+   "max": 0.04515,
+   "n": 27,
    "reps": 3,
-   "repMin": 0.043833,
-   "repMax": 0.043833
+   "repMin": 0.041142,
+   "repMax": 0.041142,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "usdPerUsable": {
-   "mean": 0.011402,
+   "mean": 0.007031,
    "min": 0.002822,
-   "max": 0.0481,
-   "n": 45,
+   "max": 0.04417,
+   "n": 27,
    "reps": 3,
-   "repMin": 0.010273,
-   "repMax": 0.013989
+   "repMin": 0.006384,
+   "repMax": 0.008816,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   }
  },
  "notes": [
   "4 of 45 items did not finish; they count as failures in \"ok\" and report no other metric unless the suite wrote one.",
-  "Judged columns: 2 blind judges per item at most, scores 1 to 5 on a written rubric; see each item for every score."
+  "Judged columns: 2 blind judges per item at most, scores 1 to 5 on a written rubric; see each item for every score.",
+  "On 2026-12-14 the edit items were measured again from their stored pictures with no model call: the size check (sizeRatio) and the measured-checks column (keptBase) were added to 18 edit items; every other number was reproduced exactly. The summary was recomputed with the sheets and edits in separate blocks."
  ],
  "limits": [
   "One image per brief, three repetitions per model by default: three pictures per brief still let a single unlucky or lucky picture move a model's numbers, which the spread across repetitions shows.",

@@ -255,97 +255,177 @@
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 4
+   "n": 4,
+   "reps": 2,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 2,
+   "itemsKey": "7cc855e8e092"
   },
   "controlVerified": {
    "mean": 0.875,
    "min": 0,
    "max": 1,
-   "n": 8
+   "n": 8,
+   "reps": 2,
+   "repMin": 0.75,
+   "repMax": 1,
+   "items": 4,
+   "itemsKey": "efa5ca1e1df0"
   },
   "customBehaviors": {
    "mean": 0,
    "min": 0,
    "max": 0,
-   "n": 8
+   "n": 8,
+   "reps": 2,
+   "repMin": 0,
+   "repMax": 0,
+   "items": 4,
+   "itemsKey": "efa5ca1e1df0"
   },
   "dollars": {
    "mean": 0.081748,
    "min": 0.06996,
    "max": 0.1002,
-   "n": 8
+   "n": 8,
+   "reps": 2,
+   "repMin": 0.081578,
+   "repMax": 0.081918,
+   "items": 4,
+   "itemsKey": "efa5ca1e1df0"
   },
   "genSeconds": {
    "mean": 9.5575,
    "min": 6.51,
    "max": 12.21,
-   "n": 8
+   "n": 8,
+   "reps": 2,
+   "repMin": 8.4875,
+   "repMax": 10.6275,
+   "items": 4,
+   "itemsKey": "efa5ca1e1df0"
   },
   "offered": {
    "mean": 6,
    "min": 6,
    "max": 6,
-   "n": 8
+   "n": 8,
+   "reps": 2,
+   "repMin": 6,
+   "repMax": 6,
+   "items": 4,
+   "itemsKey": "efa5ca1e1df0"
   },
   "ok": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 8
+   "n": 8,
+   "reps": 2,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 4,
+   "itemsKey": "efa5ca1e1df0"
   },
   "picks": {
    "mean": 0.5,
    "min": 0,
    "max": 1,
-   "n": 8
+   "n": 8,
+   "reps": 2,
+   "repMin": 0.5,
+   "repMax": 0.5,
+   "items": 4,
+   "itemsKey": "efa5ca1e1df0"
   },
   "picksKept": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 4
+   "n": 4,
+   "reps": 2,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 2,
+   "itemsKey": "7cc855e8e092"
   },
   "picksProven": {
    "mean": 0.5,
    "min": 0,
    "max": 1,
-   "n": 8
+   "n": 8,
+   "reps": 2,
+   "repMin": 0.5,
+   "repMax": 0.5,
+   "items": 4,
+   "itemsKey": "efa5ca1e1df0"
   },
   "schemaValid": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 8
+   "n": 8,
+   "reps": 2,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 4,
+   "itemsKey": "efa5ca1e1df0"
   },
   "seconds": {
    "mean": 20.29875,
    "min": 10.65,
    "max": 27.04,
-   "n": 8
+   "n": 8,
+   "reps": 2,
+   "repMin": 19.275,
+   "repMax": 21.3225,
+   "items": 4,
+   "itemsKey": "efa5ca1e1df0"
   },
   "unproven": {
    "mean": 0,
    "min": 0,
    "max": 0,
-   "n": 8
+   "n": 8,
+   "reps": 2,
+   "repMin": 0,
+   "repMax": 0,
+   "items": 4,
+   "itemsKey": "efa5ca1e1df0"
   },
   "usd": {
    "mean": 0.081748,
    "min": 0.06996,
    "max": 0.1002,
-   "n": 8
+   "n": 8,
+   "reps": 2,
+   "repMin": 0.081578,
+   "repMax": 0.081918,
+   "items": 4,
+   "itemsKey": "efa5ca1e1df0"
   },
   "validPicks": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 4
+   "n": 4,
+   "reps": 2,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 2,
+   "itemsKey": "7cc855e8e092"
   },
   "verified": {
    "mean": 0.875,
    "min": 0,
    "max": 1,
-   "n": 8
+   "n": 8,
+   "reps": 2,
+   "repMin": 0.75,
+   "repMax": 1,
+   "items": 4,
+   "itemsKey": "efa5ca1e1df0"
   }
  },
  "notes": [

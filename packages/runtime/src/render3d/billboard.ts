@@ -66,6 +66,55 @@ void fadeBand() {
 }
 `;
 
+/**
+ * Lens fade for static scenery cards (#194): a card's fragments within `from` tiles of the eye are
+ * not drawn, beyond `to` they are drawn whole, and between the two a smoothstep thins them with the
+ * same screen-space dither as the fade band. It is a fade by each fragment's own distance to the
+ * camera, not the card's, so a tree trunk at the lens thins where it is close and its crown stays;
+ * and it is continuous in distance, so walking through a field never pops a card in or out.
+ *
+ * The numbers: the first-person eye is CAMERA.eye.foot (1.05) tiles up. A tuft on the player's own
+ * tile lies within about 0.5 of the eye and is what filled the view; a plant on the next tile, the
+ * one the player gathers, lies about 0.8 to 1.3 from the eye and stays nearly whole. The chase
+ * camera stands six tiles back and the overhead camera much further, so neither sees the band
+ * unless the chase camera is pushed into foliage against a wall, where thinning is wanted too.
+ */
+export const CARD_NEAR_FADE = { from: 0.3, to: 1.0 } as const;
+/**
+ * The same for decor (area.decor: grass, bushes, rock piles, small props), which nobody gathers or
+ * uses: a wider band, so a decor card taller than the eye a tile away does not fill the view either.
+ * Blocks drawn as cards (plants, crops, trees, torches) keep CARD_NEAR_FADE: they are gathered from
+ * the next tile and must stay whole at arm's length.
+ */
+export const SCENERY_NEAR_FADE = { from: 0.5, to: 1.8 } as const;
+export type NearKind = "block" | "scenery";
+const BAND: Record<NearKind, { from: number; to: number }> = { block: CARD_NEAR_FADE, scenery: SCENERY_NEAR_FADE };
+
+/** Dev switch (harness `nearfade=0`): off draws scenery cards whole at the lens, as before #194. */
+export const CARD_NEAR = { on: true };
+
+/** Share of a card's fragment drawn at `d` tiles from the eye (the shader's ramp). */
+export function cardNearFade(d: number, kind: NearKind = "block"): number {
+  const b = BAND[kind];
+  const t = Math.min(1, Math.max(0, (d - b.from) / (b.to - b.from)));
+  return t * t * (3 - 2 * t);
+}
+
+const glf = (n: number) => (Number.isInteger(n) ? `${n}.0` : `${n}`);
+
+/** Fragment GLSL for the lens fade: `nearCard()` after the clipping planes. Reads `vEyeP` (view space). */
+export function nearCardGlsl(kind: NearKind): string {
+  const b = BAND[kind];
+  return /* glsl */ `
+varying vec3 vEyeP;
+void nearCard() {
+  float a = smoothstep(${glf(b.from)}, ${glf(b.to)}, length(vEyeP));
+  float th = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+  if (a < 0.999 && a <= th) discard;
+}
+`;
+}
+
 /** GLSL for the see-through hole: call `seeThru(viewDepth)` in a fragment shader. */
 export const SEE_THRU_GLSL = /* glsl */ `
 uniform vec4 uSeeThru;
@@ -108,6 +157,7 @@ uniform vec2 uShearU;
 varying float vViewDepth;
 varying vec2 vCardUv;
 varying float vFadeD;
+varying vec3 vEyeP;
 uniform vec4 uFade;
 vec3 bbWorld;
 `;
@@ -151,6 +201,7 @@ const BB_PROJECT = /* glsl */ `
   vec4 mvPosition = viewMatrix * vec4(bbWorld, 1.0);
   gl_Position = projectionMatrix * mvPosition;
   vViewDepth = -mvPosition.z;
+  vEyeP = mvPosition.xyz;
 `;
 
 function patchVertex(src: string): string {
@@ -179,6 +230,12 @@ export interface BillboardOptions {
   lit?: boolean;
   /** F1: fade out across the shared fade band (moving things: creatures, pedestrians, vehicles). */
   fade?: boolean;
+  /**
+   * #194: thin out at the lens (CARD_NEAR_FADE). Static scenery only (decor, trees, plants, torches);
+   * never items, interactables, people, animals or signs, which the player must see up close.
+   * The shadow pass ignores it: a tuft at the feet still casts its shadow.
+   */
+  nearFade?: NearKind;
 }
 
 /** Per-material uniforms the entity code drives. */
@@ -214,14 +271,14 @@ export function makeBillboardMaterial(o: BillboardOptions): { mat: THREE.Materia
   const mat = lit
     ? new THREE.MeshLambertMaterial({ map: o.map, transparent: !!o.transparent, alphaTest: o.transparent ? 0 : o.alphaTest ?? 0.42, depthWrite: !o.transparent, side: THREE.DoubleSide })
     : new THREE.MeshBasicMaterial({ map: o.map, transparent: !!o.transparent, alphaTest: o.transparent ? 0 : o.alphaTest ?? 0.42, depthWrite: !o.transparent, side: THREE.DoubleSide });
-  const key = `bb|${lit}|${!!o.instanced}|${!!o.seeThru}|${!!o.fade}`;
+  const key = `bb|${lit}|${!!o.instanced}|${!!o.seeThru}|${!!o.fade}|${o.nearFade ?? ""}`;
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, o.shared, u);
     sh.vertexShader = patchVertex(sh.vertexShader);
     sh.fragmentShader =
-      `uniform float uFlash;\nuniform vec3 uFlashColor;\nuniform float uEmissive;\nvarying float vViewDepth;\n${o.seeThru ? SEE_THRU_GLSL : ""}\n${o.fade ? FADE_GLSL : ""}\n` +
+      `uniform float uFlash;\nuniform vec3 uFlashColor;\nuniform float uEmissive;\nvarying float vViewDepth;\n${o.seeThru ? SEE_THRU_GLSL : ""}\n${o.fade ? FADE_GLSL : ""}\n${o.nearFade ? nearCardGlsl(o.nearFade) : ""}\n` +
       sh.fragmentShader
-        .replace("#include <clipping_planes_fragment>", `#include <clipping_planes_fragment>\n${o.seeThru ? "seeThru(vViewDepth);" : ""}${o.fade ? "fadeBand();" : ""}`)
+        .replace("#include <clipping_planes_fragment>", `#include <clipping_planes_fragment>\n${o.seeThru ? "seeThru(vViewDepth);" : ""}${o.fade ? "fadeBand();" : ""}${o.nearFade ? "nearCard();" : ""}`)
         .replace(
           "#include <opaque_fragment>",
           // Hurt flash and self-light are applied after lighting so they read in the dark too.
@@ -263,18 +320,20 @@ export interface CardSpec {
   flip: boolean;
   sway: number;
   color: THREE.Color;
+  /** Open world (#194): which lens-fade band the card's batch takes; decor is "scenery", blocks "block". */
+  near?: NearKind;
 }
 
 /**
  * Static cards sharing one texture as a single instanced draw (plus its
  * shadow pass). Decor and natural scenery use these.
  */
-export function buildBatch(tex: THREE.Texture, cards: CardSpec[], shared: SharedUniforms, opts: { lean: number; castShadow: boolean; seeThru: boolean; glow?: boolean }): THREE.InstancedMesh {
+export function buildBatch(tex: THREE.Texture, cards: CardSpec[], shared: SharedUniforms, opts: { lean: number; castShadow: boolean; seeThru: boolean; glow?: boolean; nearFade?: NearKind }): THREE.InstancedMesh {
   const geo = cardGeometry();
   const n = cards.length;
   const aUv = new Float32Array(n * 4);
   const aCard = new Float32Array(n * 4);
-  const { mat, depth } = makeBillboardMaterial({ map: tex, shared, lean: opts.lean, instanced: true, seeThru: opts.seeThru, transparent: opts.glow, lit: !opts.glow });
+  const { mat, depth } = makeBillboardMaterial({ map: tex, shared, lean: opts.lean, instanced: true, seeThru: opts.seeThru, transparent: opts.glow, lit: !opts.glow, nearFade: opts.nearFade });
   if (opts.glow) {
     mat.blending = THREE.AdditiveBlending;
     (mat as THREE.MeshBasicMaterial).fog = false;

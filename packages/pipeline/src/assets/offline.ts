@@ -382,12 +382,27 @@ export function allNeeds(spec: GameSpec): { needs: SlotNeed[]; worldError?: stri
   const keys = new Set(entity.map((n) => n.key));
   const first = [...entity, ...open.filter((n) => !keys.has(n.key))];
   for (const n of open) keys.add(n.key);
+  const all = themed(spec, [...first, ...refineWorldNeeds(world.needs.filter((n) => !keys.has(n.key)))]);
+  return { needs: all, ...(world.error ? { worldError: world.error } : {}) };
+}
+
+/** The theme's object family, art set and era on a list of needs (the last step of every way to a need). */
+function themed(spec: GameSpec, needs: SlotNeed[]): SlotNeed[] {
   const era = eraOf(spec);
-  const all = refineObjectFamily([...first, ...refineWorldNeeds(world.needs.filter((n) => !keys.has(n.key)))], (b) => themeObjectFamily(spec, b)).map((n) => {
+  return refineObjectFamily(needs, (b) => themeObjectFamily(spec, b)).map((n) => {
     const art = n.world && n.biome ? themeArtBiome(spec, n.biome) : undefined;
     return { ...n, ...(art ? { artBiome: art } : {}), ...(era ? { era } : {}) };
   });
-  return { needs: all, ...(world.error ? { worldError: world.error } : {}) };
+}
+
+/**
+ * The entity needs exactly as `allNeeds` resolves them: thrown weapons, the open world's preferences (guns as
+ * guns, the setting's people, law vehicles), the theme's object family and the era. The asset job matches these,
+ * not the bare `entitySlots`: round B's live games drew a revolver item as a ray gun and a 1930s landlady as a
+ * scribe because the job resolved the unrefined list while every audit and test resolved this one.
+ */
+export function entityNeeds(spec: GameSpec): SlotNeed[] {
+  return themed(spec, refineForOpenWorld(spec, refineThrown(spec, entitySlots(spec))));
 }
 
 /** Collect the manifest entries a set of slots references. */

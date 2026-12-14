@@ -8,12 +8,10 @@
  *
  * Pure and shared by the 3D renderer, the 2D renderer and the HUD map.
  */
-import { Tile, type Area } from "@gen/spec";
+import { Tile, isSkyFloor, type Area } from "@gen/spec";
 
-/** Whether a floor material key names the open-sky void (`terrain:<biome>:sky`). */
-export function isSkyFloor(key: string | undefined): boolean {
-  return !!key && key.startsWith("terrain:") && key.endsWith(":sky");
-}
+/** Whether a floor material key names the open-sky void (`terrain:<biome>:sky`): the one rule, from `@gen/spec`. */
+export { isSkyFloor };
 
 const cache = new WeakMap<Area, Uint8Array | null>();
 

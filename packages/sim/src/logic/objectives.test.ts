@@ -3,7 +3,7 @@
  * stage, and wave rosters ramp from easy to hard (issues #9, #11, #12, #13).
  */
 import { describe, expect, it } from "vitest";
-import type { GameSpec, Quest, Spawn } from "@gen/spec";
+import { GEN_SIEGE, type GameSpec, type Quest, type Spawn } from "@gen/spec";
 import type { Entity } from "../entity";
 import type { Game } from "../game";
 import { kill } from "../combat/damage";
@@ -13,7 +13,7 @@ import { bareSpec, game, OPEN_TOP, world } from "../test-utils";
 import { giveItem } from "./items";
 import { startQuest, tryDeliver, updateQuests } from "./quests";
 import { waveRoster, waveTierCap } from "./roster";
-import { DEFEND } from "./defend";
+import { DEFEND, siegeTarget } from "./defend";
 
 const quest = (stages: Quest["stages"], extra: Partial<Quest> = {}): Quest => ({
   id: "q", title: "Q", desc: "", main: true, auto: true, rewards: [], next: "", stages, ...extra,
@@ -245,6 +245,7 @@ describe("wave rosters ramp from the region's easiest enemies (#11)", () => {
 describe("defend counts only while the target is under attack, and can be lost (#9)", () => {
   const defendGame = (n = 8, mut?: (s: GameSpec) => void) => {
     const spec = bareSpec("top", (s) => {
+      s.meta.gen = GEN_SIEGE;
       mut?.(s);
       s.objects.push({ id: "core_pylon", type: "pylon", name: "Core Pylon", region: "marsh_road", at: "", item: "", flag: "", text: "", hidden: false });
       s.regions.find((r) => r.id === "marsh_road")!.enemies = [{ enemy: "mill_rat", weight: 1 }];
@@ -364,6 +365,18 @@ describe("defend counts only while the target is under attack, and can be lost (
       if (ev.some((e) => e.t === "toast" && e.text.startsWith("The Core Pylon fell"))) fellOnce = true;
     }
     expect(low < pylon(g).maxHp || fellOnce).toBe(true);
+  });
+
+  it("without an active defend stage no attacker goes for a pylon: games with no defend stage play as before", () => {
+    // The same pylon and a wave attacker nearer to it than the player, but the quest's current stage is not defend.
+    const g = defendGame(30, () => {});
+    const q = g.spec.quests[0]!;
+    q.stages[0] = { text: "Reach the mill", objective: { type: "reach", ref: "old_mill", to: "", n: 1 }, then: [] };
+    run(g, 2);
+    const p = pylon(g);
+    const foe = { x: p.x + 1, y: p.y, ai: { wave: true } } as unknown as Entity;
+    g.player.x = p.x + 12;
+    expect(siegeTarget(g, foe)).toBeUndefined();
   });
 
   it("with the player nearer than the target, attackers come for the player as before", () => {
