@@ -1,0 +1,114 @@
+{
+  "slug": "sky-shepherd",
+  "site": "https://gen-engine-ten.vercel.app",
+  "startedAt": 1797231381733,
+  "intakeMs": 4444,
+  "intakeStatus": 201,
+  "jobId": "8zda3vkwymuw8ixp",
+  "answersNotOffered": [
+    "no question \"structure\" (have: genre, camera, size, combat, progression, length, difficulty, narrative, tone, notes, features)"
+  ],
+  "answers": {
+    "genre": "open_adventure",
+    "camera": "chase",
+    "size": "L",
+    "combat": "none",
+    "progression": "collection",
+    "length": "standard",
+    "difficulty": "relaxed",
+    "narrative": "some",
+    "tone": "cozy",
+    "notes": "",
+    "features": "interiors,secrets,bystanders,companions,animals"
+  },
+  "sheetDefaults": {
+    "genre": "open_adventure",
+    "camera": "chase",
+    "size": "M",
+    "combat": "none",
+    "progression": "collection",
+    "length": "standard",
+    "difficulty": "relaxed",
+    "narrative": "some",
+    "tone": "cozy",
+    "notes": "",
+    "features": "interiors,secrets,bystanders,companions,animals"
+  },
+  "buildStartedAt": 1797231386364,
+  "changesSent": 0,
+  "finishedAt": 1797231663444,
+  "status": "done",
+  "gameId": "mzx2mip3axz69yff",
+  "cost": {
+    "usd": 1.4267999999999998,
+    "tokensIn": 744999,
+    "tokensOut": 62689,
+    "images": 1
+  },
+  "changes": [
+    "Cut to make the game playable: No fighting: Juniper carries only the Shepherd's Crook and never attacks.",
+    "\"Over the Long Rope Bridge\" was made simpler to be playable: Drive to the Long Rope Bridge in the Blossom Terraces; Talk to Rook at the Long Rope Bridge; Reach the Long Rope Bridge in the Blossom Terraces; Bring Dot to Home Fold.",
+    "\"Three Bells Ringing\" was made simpler to be playable: Find the lost lambs at the Petal Shrine; Lead the lambs to Home Fold; Talk to Granny Wren at Wren's Cottage.",
+    "\"Fix the Sails at Pip's Mill\" was made simpler to be playable (what was caught or grown is now found on the spot): Talk to Pip at Pip's Mill; Find 3 Wool Tufts at Storm Crown; Talk to Pip at Pip's Mill.",
+    "\"Wind Road Roundup\" was made simpler to be playable: Escort Dot to the Great Windmill; Defeat the 2 Gust Sprites at the Great Windmill; Drive to Home Fold in Meadowfold.",
+    "\"Dot in the Mist\" was made simpler to be playable: Reach the Moss Shrine on Mistpine Isle; Talk to Dot in Rook's pen on Mistpine Isle; Take Dot to Moss Shrine on Mistpine Isle; Talk to Old Moss at the Moss Shrine.",
+    "\"Calm the Storm Crown\" was made simpler to be playable: Reach the Thunder Peak at Storm Crown; Ring the 3 Calm Bells at Thunder Peak; Survive Rumble's storm at Thunder Peak."
+  ],
+  "stages": [
+    {
+      "id": "intake",
+      "label": "Reading your idea",
+      "status": "done",
+      "ms": 4034
+    },
+    {
+      "id": "brief",
+      "label": "Designing the game",
+      "status": "done",
+      "note": "Designing the game",
+      "ms": 38767
+    },
+    {
+      "id": "skeleton",
+      "label": "Planning the world",
+      "status": "done",
+      "note": "Building the world",
+      "ms": 74238
+    },
+    {
+      "id": "fill",
+      "label": "Writing, casting and painting",
+      "status": "done",
+      "note": "Checking the game's text",
+      "ms": 25639
+    },
+    {
+      "id": "assets",
+      "label": "Choosing the art",
+      "status": "done",
+      "note": "Finding art",
+      "ms": 181652
+    },
+    {
+      "id": "verify",
+      "label": "Playtesting",
+      "status": "done",
+      "note": "Playing the game"
+    },
+    {
+      "id": "repair",
+      "label": "Fixing what the playtest found",
+      "status": "done",
+      "note": "Playtested",
+      "ms": 82432
+    },
+    {
+      "id": "publish",
+      "label": "Packaging",
+      "status": "done",
+      "note": "Ready",
+      "ms": 25140
+    }
+  ],
+  "buildMs": 277080
+}
