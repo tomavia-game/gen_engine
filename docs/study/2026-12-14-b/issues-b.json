@@ -572,5 +572,63 @@
     "title": "[K] Round B: a build stage counts only blocks placed while it is active, so the guide has the player make and place a second Workbench",
     "body": "**Severity:** minor · **Area:** sim (missions, guide) · **Owner:** stream K · **Seen in:** round B, Last Light Ice (`aga5muf6ksydf9gb`), in the real player and in Node\n\n## What the player sees\nIn the first mission, at step 2 (\"Mine 3 Scrap Metal\"), the guide works back from the Salvage Pick and sends the player to make and place a Workbench at Camp Clearing. Step 3 is then \"Place the Workbench at Camp Clearing\", and the bench already standing there does not count: the guide asks for a second Workbench, which the player makes and places again.\n\n## Evidence\n- Real player, 21:20 UTC, first person (`docs/study/2026-12-14-b/data/ice-shelf/live-survive/`, log `craft` and `place` lines): Workbench made at tick 7049 and placed at 9499 (102,60); made again at 13615 and placed at 15294 (108,60).\n- The study harness worker reproduced it in Node with the same guide steps.\n\n## Cause (confirmed in code)\n`packages/sim/src/open/missions/objectives.ts`: `build: counter(g, q, \"placed\")` counts only placements made while the stage is active. The guide (`packages/sim/src/guide/`) plans the earlier stage's prerequisite through the same block.\n\n## Expected\nA build stage counts a matching block already standing at its place when the stage begins (or the guide does not build it for the earlier step).\n\n## Check to add\n- Sim test: a Workbench placed at Camp Clearing during step 2 completes step 3 the tick it begins.\n\n## Done when\n- [ ] Fix and check in; an entry in `docs/study/ROOT-CAUSES.md`.\n- [ ] Seen in a real-player run of a survival world: one Workbench only.",
     "number": 210
+  },
+  {
+    "key": "b-replay-escape-death",
+    "owner": "K",
+    "area": "sim",
+    "severity": "major",
+    "seen": [
+      "ringside-couriers-replay-1"
+    ],
+    "games": [
+      "ringside-couriers"
+    ],
+    "title": "[K] A death or an arrest passes an escape stage: the bot \"wins\" Break the Valve Locks' escape by dying 8 s into it",
+    "body": "**Severity:** major · **Area:** sim (open-world missions) · **Owner:** stream K · **Seen in:** round B, Rain Ring Courier (`py2vam2ki6zbnduu`, round B bundle, seed 1542599689), the lead's replay of published games on the Milestone 2 tree, 2026-12-14\n\n## What happens\nIn \"Break the Valve Locks\" the bot passes the escape stage by dying 8 s into it: the respawn clears the wanted stars and the stage counts as done. A real escape takes 170 to 200 s (next issue).\n\n## Expected\nAn escape stage passes only when the player loses the law alive and free; a death or an arrest fails it (or retries it), as #147 asked for arrests.\n\n## Check to add\n- Sim test: an escape stage with wanted stars; the player dies or is arrested; the stage is not done.\n\n## Done when\n- [ ] Fix and check in; an entry in `docs/study/ROOT-CAUSES.md`.\n- [ ] The replay of Rain Ring Courier shows the escape won by escaping.",
+    "number": 211
+  },
+  {
+    "key": "b-replay-shared-faction",
+    "owner": "K",
+    "area": "pipeline",
+    "severity": "major",
+    "seen": [
+      "ringside-couriers-replay-2"
+    ],
+    "games": [
+      "ringside-couriers"
+    ],
+    "title": "[K] A member listed in two factions makes a hide that can never be quiet: gang gunmen also listed as law, so every hit is a crime",
+    "body": "**Severity:** major · **Area:** pipeline (open-world compile) and sim · **Owner:** stream K · **Seen in:** round B, Rain Ring Courier, the same replay\n\n## What happens\nThe hide the bot picks for the escape in \"Break the Valve Locks\" holds gang gunmen whom the stored spec also lists under the law faction, so every hit on them counts as a crime against the law: stream C measured 28 crimes from 570 to 633 s, and the escape takes 170 to 200 s instead of ending when the player hides.\n\n## Expected\nA person or enemy belongs to one faction; compile refuses or repairs a spec that lists a member under two, and a hide is a place the law can lose the player.\n\n## Check to add\n- Compile test: a spec with one enemy listed under a gang and the law is repaired to one faction (or fails verify); verify reports a hide whose occupants are law.\n\n## Done when\n- [ ] Fix and check in; an entry in `docs/study/ROOT-CAUSES.md`.\n- [ ] The replay of Rain Ring Courier: the escape ends when the player hides, with no crimes against the law from fighting the gang.",
+    "number": 212
+  },
+  {
+    "key": "b-replay-bossrush-unwon",
+    "owner": "L",
+    "area": "verify",
+    "severity": "minor",
+    "seen": [
+      "bossrush-replay"
+    ],
+    "games": [
+      "four-seasons-bossrush"
+    ],
+    "title": "[L] The stored boss rush of the four seasons never had a whole won playthrough; it passed on a balance re-check that starts at the first boss",
+    "body": "**Severity:** minor · **Area:** verify · **Owner:** stream L · **Seen in:** the lead's replay of stored games on the Milestone 2 tree, 2026-12-14 (the stored boss rush of the four seasons)\n\n## What happened\nThe game shipped although no playthrough ever won it from the start: it passed on a balance re-check that begins at the first boss. Under the regional stream's rule (a game passes only on a whole won playthrough) it no longer passes.\n\n## Status\nFiled for the record: already fixed by the rule on the integration branch. Close when the rule is on main and the replay of this stored game reports it as not passing (or passing on a whole run).\n\n## Done when\n- [ ] The rule's commit on main; an entry in `docs/study/ROOT-CAUSES.md` (a re-check started past the beginning counted as a playthrough).",
+    "number": 213
+  },
+  {
+    "key": "b-replay-inject-budget",
+    "owner": "L",
+    "area": "verify",
+    "severity": "major",
+    "seen": [
+      "replay-inject-budget"
+    ],
+    "games": [],
+    "title": "[L] Verification's injection checks stop on a wall-clock budget of at most 4 s and say nothing about what they skipped",
+    "body": "**Severity:** major · **Area:** verify · **Owner:** stream L, with G · **Seen in:** the lead's replay of stored games, 2026-12-14: the same stored game gave two different reports on one tree\n\n## What happens\nThe injection checks of verification stop on a wall-clock budget of at most 4 s (`packages/verify/src/dynamic/inject.ts:308`) and do not report what they did not check. On a busy or slow worker fewer checks run, so a game can pass on one machine and fail on another, and nothing says the check was partial.\n\n## Expected\nThe checks are bounded by simulated work (a count of injections or sim ticks), not by the wall clock; whatever is skipped is reported in the verify result. A reporting-only fix may come first (the lead, 22:54 UTC).\n\n## Check to add\n- Verify test: the same stored game run with a throttled clock gives the same report; a run cut short reports the skipped injections.\n\n## Done when\n- [ ] Fix and check in; an entry in `docs/study/ROOT-CAUSES.md` (verification that depends on the machine's speed).",
+    "number": 214
   }
 ]

@@ -1,6 +1,6 @@
 # Round B issues
 
-34 GitHub issues; tracking issue [#180](https://github.com/tomavia-game/gen_engine/issues/180). Label `study-2026-12-14`; each also carries `stream:<owner>`, `area:<package>` and `severity:<level>`. Source: `issues-b.json` (filed with `scripts/study/file-issues.mjs`); comments added to existing issues from the real-player passes: `issues-b-additions.json` (93). What to check for each after a deploy: `CHECK-AFTER-DEPLOY.md`.
+38 GitHub issues; tracking issue [#180](https://github.com/tomavia-game/gen_engine/issues/180). Label `study-2026-12-14`; each also carries `stream:<owner>`, `area:<package>` and `severity:<level>`. Source: `issues-b.json` (filed with `scripts/study/file-issues.mjs`); comments added to existing issues from the real-player passes: `issues-b-additions.json` (93). What to check for each after a deploy: `CHECK-AFTER-DEPLOY.md`.
 
 | Owner | Blocker | Major | Minor | Polish | Total |
 |---|---|---|---|---|---|
@@ -9,9 +9,9 @@
 | E | 0 | 5 | 6 | 1 | 12 |
 | F | 0 | 1 | 1 | 0 | 2 |
 | I | 0 | 3 | 0 | 0 | 3 |
-| K | 1 | 1 | 6 | 0 | 8 |
-| L | 1 | 0 | 5 | 1 | 7 |
-| **All** | 2 | 10 | 20 | 2 | 34 |
+| K | 1 | 3 | 6 | 0 | 10 |
+| L | 1 | 1 | 6 | 1 | 9 |
+| **All** | 2 | 13 | 21 | 2 | 38 |
 
 ## Stream C
 
@@ -69,6 +69,8 @@
 | [#197](https://github.com/tomavia-game/gen_engine/issues/197) | minor | pipeline | Round B: the Peak Path portal at the Radio Mast leads into the sealed Storm Peak arena with no gate; the finale's guide walks the player 68 tiles to the other entrance | ice-shelf-b-02 |
 | [#198](https://github.com/tomavia-game/gen_engine/issues/198) | minor | pipeline | Round B: "Survive the first night at Camp Clearing" is a 40-second timer passed at noon, and the text promises nights that grow longer and colder | ice-shelf-b-03 |
 | [#210](https://github.com/tomavia-game/gen_engine/issues/210) | minor | sim | Round B: a build stage counts only blocks placed while it is active, so the guide has the player make and place a second Workbench | ice-shelf-b-06 |
+| [#211](https://github.com/tomavia-game/gen_engine/issues/211) | major | sim | A death or an arrest passes an escape stage: the bot "wins" Break the Valve Locks' escape by dying 8 s into it | ringside-couriers-replay-1 |
+| [#212](https://github.com/tomavia-game/gen_engine/issues/212) | major | pipeline | A member listed in two factions makes a hide that can never be quiet: gang gunmen also listed as law, so every hit is a crime | ringside-couriers-replay-2 |
 
 ## Stream L
 
@@ -81,3 +83,5 @@
 | [#186](https://github.com/tomavia-game/gen_engine/issues/186) | polish | pipeline | Round B: two ways to Stag Hill: the toast and banner send the player into a portal by the start, the guide to the north exit | pumpkin-watch-b-01 |
 | [#188](https://github.com/tomavia-game/gen_engine/issues/188) | minor | worldgen | Round B: "Find 3 Brass Cogs hidden in secret nooks" is done by walking: 39 Brass Cogs lie on the route as pickup trails | clockwork-mouse-b-02 |
 | [#189](https://github.com/tomavia-game/gen_engine/issues/189) | minor | pipeline | Round B: the clock's swinging pendulums, spinning gears and falling weights are scenery; the intro still says to watch their rhythm | clockwork-mouse-b-03 |
+| [#213](https://github.com/tomavia-game/gen_engine/issues/213) | minor | verify | The stored boss rush of the four seasons never had a whole won playthrough; it passed on a balance re-check that starts at the first boss | bossrush-replay |
+| [#214](https://github.com/tomavia-game/gen_engine/issues/214) | major | verify | Verification's injection checks stop on a wall-clock budget of at most 4 s and say nothing about what they skipped | replay-inject-budget |

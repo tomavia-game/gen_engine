@@ -285,3 +285,13 @@ Round A's issues that still show are listed in extra 6 and carried as comments i
 | Console errors / failed requests / HUD findings | 0 / 0 / 3 |
 | Round A issues: fixed or not seen here / still / not reached | 12 / 14 / 4 (extra 6) |
 | New issues: blocker / major / minor / polish | 0 / 0 / 2 / 0 |
+
+## Found by replaying the published game on the Milestone 2 tree (the lead, 2026-12-14 evening)
+
+### ringside-couriers-replay-1: a death passes the escape stage of "Break the Valve Locks"
+- **GitHub:** [#211](https://github.com/tomavia-game/gen_engine/issues/211) (stream K)
+- The bot "wins" the escape by dying 8 s into it: the respawn clears the stars and the stage counts as done. A real escape takes 170 to 200 s.
+
+### ringside-couriers-replay-2: the hide holds gang gunmen also listed under the law
+- **GitHub:** [#212](https://github.com/tomavia-game/gen_engine/issues/212) (stream K)
+- Every hit on them is a crime against the law (stream C: 28 crimes from 570 to 633 s), so the hide is never quiet.

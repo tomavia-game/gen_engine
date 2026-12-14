@@ -1046,6 +1046,16 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Not covered:** Wreck Scrap is an ore block and still a coal-ore cube (no scrap texture); the snow set's holly bush and the mountain set's flowers still decorate sea ice.
 - **Round C:**
 
+### none: a published open world's mission timed out with stream L's Milestone 2 tip merged (the lead's replay, 2026-12-14)
+- **Seen in:** round B's ringside-couriers bundle (Rain Ring Courier, seed 1542599689), mission valve_locks, chained playtest on the integration tree with stream L's tip 256ff435; severity blocker; area sim
+- **Symptom:** valve_locks, done in 267.3 s before, hit its 300 s cap; the first difference was the wanted level dropping two tenths of a second later, 67 s after four valve locks were smashed.
+- **Root cause:** `objectBroken` (`packages/sim/src/objects/index.ts`) was given `g.signal("object_destroyed", ...)` for #69 (30b9ad53). `Game.signal` marks the guide dirty and runs the quest pass and the rule pass in that tick, so every smashed object in an open world got an extra quest pass. With stream K's 871a06cc merged the run drifted from there (which state the extra pass touches first inside the mission code was not traced). Each side alone played the mission to the end; the acceptance run and the identity baselines replay only the two reference worlds, where no object with health breaks.
+- **Fix:** d7bdf355: the signal is sent in regional games only, in `objectBroken` and in the defend fall (`logic/defend.ts`); open-world missions read a broken object by polling (`open/missions/fails.ts`).
+- **Check:** `packages/sim/src/logic/objectives.test.ts`, "in an open world a breaking object sends no object_destroyed signal: published worlds play as before". Measured: `pnpm exec tsx scripts/open-playtest.ts <bundle> 1542599689 all --chain --log` from `packages/verify` gives valve_locks done in 267.3 s and every mission line as on 8d41de49.
+- **Rule:** a new signal is a change to how every game plays in the tick it fires; it goes out only where a game can use it, and a change to shared sim code is measured on a published open world in which the changed thing happens, not only on the reference worlds.
+- **Not covered:** no test holds the timeline of a published open world in which objects are smashed (owed with stream K after round C).
+- **Round C:**
+
 ## web
 
 ## server
@@ -1136,3 +1146,19 @@ Causes that sit in how the work is done rather than in one package: written by s
 - **Fix:** none in code; a merge rule.
 - **Check:** the eight browser flows' run, logged with the merge.
 - **Rule:** after any merge that touches a sentence a person reads, all eight flows run.
+
+### #214: verification that depends on the machine's speed
+
+- **Seen in:** the lead's replay of stored games on the Milestone 2 tree (2026-12-14): one stored game, two reports on one tree.
+- **Symptom:** a game passes on one machine and fails on another, and the report does not say a check was cut short.
+- **Root cause:** the injection checks stop on a wall-clock budget of at most 4 s (`packages/verify/src/dynamic/inject.ts:308`) and report nothing about what they skipped.
+- **Fix:** owed (stream L with G); a reporting-only step may come first.
+- **Check:** the same stored game under a throttled clock gives the same report; a cut-short run reports what it skipped.
+- **Rule:** a check that decides whether a game ships is bounded by the work it does, never by the clock of the machine it runs on.
+
+### #211, #212 (and #213): published games pass stages they should not, found only by replaying them
+
+- **Seen in:** the lead's replay of the stored games on the Milestone 2 tree: Rain Ring Courier's escape passed by dying (#211) and a hide that can never be quiet because one member is in two factions (#212); the four-seasons boss rush that never had a whole won playthrough (#213, already fixed by the regional rule).
+- **Root cause:** the build's proof accepted a stage as passed however it ended (a death, an arrest) and a re-check that started past the beginning; a spec could list one member under two factions.
+- **Fix:** #211 and #212 stream K (owed); #213 the regional stream's whole-playthrough rule.
+- **Rule:** the proof that ships a game is a whole playthrough from the start in which every stage passes the way a player would pass it.
