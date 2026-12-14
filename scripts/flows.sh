@@ -32,6 +32,7 @@ FLOWS=(
   "telemetry|node apps/web/scripts/telemetry-e2e.mjs --base {base} --out {out}/telemetry --data {out}/data"
   "difficulty|node apps/web/scripts/difficulty-flow.mjs --base {base} --out {out}/difficulty"
   "model|node apps/web/scripts/model-choice-flow.mjs --base {base} --out {out}/model"
+  "controls|node apps/web/scripts/controls-flow.mjs --base {base} --out {out}/controls"
 )
 
 mkdir -p "$out"

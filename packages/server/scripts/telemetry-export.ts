@@ -14,12 +14,10 @@
  */
 import { join } from "node:path";
 import * as specModule from "@gen/spec";
-import type { GameBundle } from "@gen/spec";
-import { closedSetFromSpec, runExport, type Baseline, type GameAcc } from "@gen/telemetry";
+import { closedSetFromSpec, runExport, type GameAcc } from "@gen/telemetry";
 import { findRepoRoot, loadConfig } from "../src/config";
-import { versionKeys } from "../src/keys";
 import { createStorage } from "../src/storage";
-import { closedFromStorage, epochsFromStorage, storeLive } from "../src/telemetryExport";
+import { baselinesFromStorage, closedFromStorage, epochsFromStorage, storeLive } from "../src/telemetryExport";
 
 process.env.STORAGE ??= "local";
 const config = loadConfig();
@@ -28,38 +26,14 @@ const dir = process.env.TELEMETRY_DIR?.trim() || join(findRepoRoot(), "telemetry
 const settle = process.env.TELEMETRY_SETTLE_MS?.trim();
 
 /**
- * The bot's side of the calibration: the human profile's report stored on the game's bundle
- * when it was verified (GameBundle.human, stream G). Games made before it existed have none
- * and are left out of the people-against-bot ratios.
- */
-async function baseline(game: string, version: number): Promise<Baseline | null> {
-  if (version < 1) return null;
-  try {
-    const bytes = await storage.getFile(versionKeys(game, version).bundle);
-    if (!bytes) return null;
-    const human = (JSON.parse(new TextDecoder().decode(bytes)) as GameBundle & { human?: unknown }).human as
-      | { stages?: Record<string, unknown>; bosses?: { ref?: unknown; tries?: unknown; seconds?: unknown }[] }
-      | undefined;
-    if (!human || typeof human !== "object") return null;
-    const stages: Baseline["stages"] = {};
-    for (const [k, v] of Object.entries(human.stages ?? {})) if (typeof v === "number" && v > 0) stages[k] = v;
-    const bosses: Baseline["bosses"] = {};
-    for (const b of Array.isArray(human.bosses) ? human.bosses : []) {
-      if (typeof b?.ref === "string" && typeof b.tries === "number" && typeof b.seconds === "number") bosses[b.ref] = { attempts: b.tries, seconds: b.seconds };
-    }
-    return Object.keys(stages).length || Object.keys(bosses).length ? { stages, bosses } : null;
-  } catch {
-    return null;
-  }
-}
-
-/**
  * Stream G's mapping from an objective type to its kind of step (go, talk, use, ...), which
  * keys the calibration's `pace` block. Looked up by name so the export runs on a tree where
  * that function has not landed yet; `pace` is then left empty.
  */
 const paceKind = (specModule as unknown as { paceKind?: (objective: string, o?: { boss?: boolean }) => string }).paceKind;
 
+// A storage read that fails (a bundle, a game record, a baseline) fails the run before
+// state.json is written, so the cursor does not move past batches it could not judge.
 const report = await runExport({
   // Only ids the game's own published bundle knows are exported (ruling 7); versions since the last
   // content publish form one epoch (ruling 11).
@@ -70,12 +44,15 @@ const report = await runExport({
   dir,
   now: Date.now(),
   ...(settle ? { settleMs: Number(settle) } : {}),
-  baselines: baseline,
+  baselines: baselinesFromStorage(storage),
   pending: {
     load: async (game) => (await storage.getTelemetryPending(game)) as GameAcc | null,
     save: (game, acc) => storage.putTelemetryPending(game, acc),
     remove: (game) => storage.deleteTelemetryPending(game),
   },
+}).catch((err: unknown) => {
+  console.log(`warning: the telemetry export stopped before moving its cursor: ${(err as Error)?.message ?? String(err)}`);
+  process.exit(1);
 });
 
 console.log(

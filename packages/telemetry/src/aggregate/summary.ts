@@ -124,6 +124,16 @@ export function finished(s: StageAcc): number {
   return Math.min(s.done, s.reach);
 }
 
+/**
+ * Games won and lost of a version, capped so that won + lost is at most the sessions that
+ * began: one end per batch and one begin per session can still disagree when batches are lost
+ * or a client lies, and a summary never shows more endings than sessions.
+ */
+export function endsOf(v: VerAcc): { won: number; lost: number } {
+  const won = Math.max(0, Math.min(v.won, v.began));
+  return { won, lost: Math.max(0, Math.min(v.lost, v.began - won)) };
+}
+
 export function median(h: Hist): number | null {
   const m = histQuantile(h, 0.5);
   return m === null ? null : sig3(m);
@@ -187,7 +197,7 @@ export function faredOfView(view: GameView): GameFared {
       quitAt = r.key;
     }
   }
-  const won = Math.min(v.won, began);
+  const won = endsOf(v).won;
   const toWin = histQuantile(v.endWon, 0.5);
   return GameFared.parse({
     game: view.game,
@@ -330,7 +340,7 @@ export interface ExportCursor {
 
 /**
  * A game's file. Every section is people's play in the game's latest content epoch, except
- * `automated` (sessions driven by automation, apart) and `all` (people's play over every
+ * `automated` (sessions whose header carries the client's `auto` label, apart) and `all` (people's play over every
  * version). A game with automated play only gets `fared` with 0 sessions and confidence "none".
  *
  * `withholdHuman` (the export sets it when people's play is under `humanAtFloor`): the file is
@@ -398,7 +408,7 @@ export function summarizeGame(
     all: {
       versions: Object.keys(acc.versions).map(Number).sort((a, b) => a - b),
       sessions: all.reduce((s, x) => s + x.began, 0),
-      wins: all.reduce((s, x) => s + x.won, 0),
+      wins: all.reduce((s, x) => s + endsOf(x).won, 0),
       minutes: sig3(all.reduce((s, x) => s + x.played10, 0) / 600),
     },
     notes: notesOf(v, positions),
@@ -438,7 +448,7 @@ function automatedOf(view: GameView | null) {
   const diff = difficultyOf(v);
   return {
     sessions: v.began,
-    wins: Math.min(v.won, v.began),
+    wins: endsOf(v).won,
     stages: ordered.map(stageRow),
     bosses: byKey(v.bosses).map(([ref, b]) => bossRow(ref, b, diff)),
     quits: quitRows(v, ordered),

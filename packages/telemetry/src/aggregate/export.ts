@@ -19,7 +19,7 @@
 import {
   TELEMETRY_LIMITS, TelemetryBatch, parseGameSummary, type Calibration, type Lessons, type TelemetryIndex,
 } from "@gen/spec";
-import { autoSessions, beganSessions, canonical, foldBatch, isGameAcc, newGameAcc, peopleOf, type GameAcc } from "./acc";
+import { autoSessions, beganSessions, canonical, foldBatch, isGameAcc, loadAcc, newGameAcc, peopleOf, type GameAcc } from "./acc";
 import type { Baseline, Baselines } from "./baseline";
 import { baselineKey } from "./baseline";
 import { buildCalibration, type CalibrationOptions } from "./calibration";
@@ -28,7 +28,7 @@ import { sanitizeBatch, type ClosedSet } from "./closed";
 import { ONE_EPOCH, humanView, type EpochMap } from "./epoch";
 import { buildLessons, lessonsMarkdown } from "./lessons";
 import { humanAtFloor, summarizeGame, type ExportCursor } from "./summary";
-import { isoTime, stableJson } from "./util";
+import { dict, isoTime, stableJson } from "./util";
 
 /**
  * Raw batches of one UTC day in arrival order after a key (exclusive). The server's
@@ -182,7 +182,7 @@ function loadGame(text: string | null, game: string, problems: string[]): Loaded
     raw = null;
   }
   const s = parseGameSummary(raw);
-  if (s && isGameAcc(s.acc, game)) return { acc: structuredClone(s.acc), seen: s.cursor ?? null, fromFile: true };
+  if (s && isGameAcc(s.acc, game)) return { acc: loadAcc(s.acc), seen: s.cursor ?? null, fromFile: true };
   problems.push(`games/${game}.json could not be read; the game's numbers start over from this run.`);
   return { acc: newGameAcc(game), seen: null, fromFile: true };
 }
@@ -213,7 +213,7 @@ async function loadPending(pending: PendingStore, game: string, problems: string
     problems.push(`The held-back numbers of ${game} could not be read; they start over from this run.`);
     return { acc: newGameAcc(game), seen: null, fromFile: false };
   }
-  const { seen, ...rest } = structuredClone(acc);
+  const { seen, ...rest } = loadAcc(acc);
   return { acc: rest, seen: seen ?? null, fromFile: false };
 }
 
@@ -387,7 +387,7 @@ export async function runExport(opts: ExportOptions): Promise<ExportReport> {
   }
 
   /* every file in memory first */
-  const epochs: EpochMap = {};
+  const epochs: EpochMap = dict();
   const epochsOf = async (game: string) => (epochs[game] ??= opts.epochs ? [...(await opts.epochs(game))].sort((a, b) => a - b) : ONE_EPOCH);
   const out = new Map<string, string>();
   for (const game of promoted) {
@@ -413,7 +413,7 @@ export async function runExport(opts: ExportOptions): Promise<ExportReport> {
     }
     accs.sort((a, b) => (a.game < b.game ? -1 : 1));
 
-    const baselines: Baselines = {};
+    const baselines: Baselines = dict();
     if (opts.baselines) {
       for (const acc of accs) {
         // The newest version in the epoch that has a baseline.
