@@ -243,7 +243,8 @@ describe("a boss bias is judged for the game's own players", () => {
     expect(b.balance[`bias.${emberBoss.id}.hp`]).toBeGreaterThan(1);
     expect(b.spec.enemies.some((e) => e.id === "frost_wolf")).toBe(true);
     // The fight changed, so a human report is never the copied old one: it is the one this verification wrote, or none.
-    expect(b.human).toEqual(r.output.report!.human);
+    // (None at all when a multiplier was put back to the stored one after the playtest: the report then describes a fight that does not ship.)
+    expect([undefined, r.output.report!.human]).toContainEqual(b.human);
   });
 
   // The bias loops stop at the job's deadline (code review 5, finding 5): a try that there is no time for is not started.
