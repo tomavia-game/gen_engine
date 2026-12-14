@@ -12,7 +12,7 @@ import { openSpec, place, plain } from "../open/core/test-helpers";
 import { openTestWorld } from "../open/core/testworld";
 import { run } from "../testing";
 
-function game(): Game {
+function game(inside = false): Game {
   const spec = openSpec("open_saltmarrow", true, (s) => {
     plain(s);
     s.quests = [Quest.parse({ id: "main", title: "The Job", main: true, auto: true, stages: [{ text: "Talk to Ines", objective: { type: "talk", ref: "ines_larkspur" } }] })];
@@ -21,6 +21,12 @@ function game(): Game {
   const a = world.areas.open!;
   const home = a.anchors.larkspur_house!;
   a.anchors.start = { x: home.x + 2, y: home.y + 1 };
+  if (inside) {
+    // Gull Hall as an enterable building: its landmark also has an anchor inside, in an area listed before the
+    // open map (as a generated world can), so the guide's first-found point for it is not on the open map.
+    const room = { ...structuredClone(world.areas.nightjar_tower!), id: "int_gull_hall", anchors: { gull_hall: { x: 7, y: 5 } } };
+    world.areas = { int_gull_hall: room, ...world.areas };
+  }
   const g = new Game({ spec, world, seed: 1, autostart: true });
   run(g, 1);
   return g;
@@ -29,8 +35,8 @@ function game(): Game {
 const instruction = (g: Game) => g.state.quests.find((q) => q.id === "main")!.instruction;
 
 describe("talking to an NPC who has moved (#74)", () => {
-  it("names the landmark the NPC stands at now, and the target is the NPC there", () => {
-    const g = game();
+  it.each([false, true])("names the landmark the NPC stands at now, and the target is the NPC there (landmark with an inside: %s)", (inside) => {
+    const g = game(inside);
     expect(instruction(g)).toBe("Talk to Ines Larkspur at Larkspur House in Palm Heights.");
     // Taken to Gull Hall (as an escort leaves her), with the player beside her.
     const hall = g.area.anchors.gull_hall!;

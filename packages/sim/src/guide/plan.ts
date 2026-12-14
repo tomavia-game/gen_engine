@@ -113,16 +113,20 @@ export class Planner {
     const e = this.c.entity(p);
     // Moved off their spawn (an escort, a walk): the landmark nearest where they stand, if one is close.
     const moved = !!e && !near({ area: p.area, x: p.spawn.x, y: p.spawn.y }, e.x, e.y);
+    let lm: { area: string; x: number; y: number } | undefined;
     let id = "";
     if (moved) {
+      // The landmark's point in the NPC's own area: a building's landmark also has an anchor inside it, which
+      // `landmarkAt` may hold instead of the door on the open map.
+      const anchors = this.g.world.areas[p.area]?.anchors ?? {};
       let best = Infinity;
-      for (const [lid, lm] of this.k.landmarkAt) {
-        if (!near(lm, e.x, e.y)) continue;
-        const d = Math.hypot(lm.x - e.x, lm.y - e.y);
-        if (d < best || (d === best && lid === at)) (best = d), (id = lid);
+      for (const lid of this.k.landmarks.keys()) {
+        const pt = anchors[lid];
+        if (!pt || !near({ area: p.area, ...pt }, e.x, e.y)) continue;
+        const d = Math.hypot(pt.x - e.x, pt.y - e.y);
+        if (d < best) (best = d), (id = lid), (lm = { area: p.area, x: pt.x, y: pt.y });
       }
-    } else if (at && near(this.k.landmarkAt.get(at), p.spawn.x, p.spawn.y)) id = at;
-    const lm = id ? this.k.landmarkAt.get(id) : undefined;
+    } else if (at && near(this.k.landmarkAt.get(at), p.spawn.x, p.spawn.y)) (id = at), (lm = this.k.landmarkAt.get(at));
     if (lm) {
       const name = landmarkName(this.k, id);
       const where = this.c.where(p.area, lm);
