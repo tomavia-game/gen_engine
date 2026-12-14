@@ -854,7 +854,10 @@ export function spawnObject(g: Game, sp: Spawn): Entity | null {
   if (type === "pickup") {
     const item = props.item ?? def?.item ?? "";
     // A hidden pickup waits, as a hidden object, for its reveal (the pickup impl's init turns it into the item).
-    const waits = (props.hidden ?? def?.hidden ?? false) && !(sp.uid && memory(g, g.area.id).objs[sp.uid]?.revealed);
+    // One that nothing in the game reveals lies in the open as it always did: "hidden" was the model's word for
+    // tucked away, and waiting for a reveal that never comes would take the item out of the game (a stored
+    // peaceful garden needed its Hidden Moonseed to open the Moon Terrace).
+    const waits = (props.hidden ?? def?.hidden ?? false) && revealed(g).has(def?.id ?? sp.ref) && !(sp.uid && memory(g, g.area.id).objs[sp.uid]?.revealed);
     if (!waits) return item ? spawnPickup(g, item, sp.x, sp.y, 1) : null;
   }
   const impl = OBJECT_IMPLS[type];
@@ -1141,3 +1144,17 @@ export function interactPass(g: Game): void {
 }
 
 export { kill };
+
+const REVEALED = new WeakMap<object, Set<string>>();
+/** Object ids some `reveal` action of the spec names (rules, quest stages and rewards, conversations). */
+function revealed(g: Game): Set<string> {
+  let set = REVEALED.get(g.spec);
+  if (set) return set;
+  set = new Set<string>();
+  const add = (acts: readonly { do: string; ref: string }[] | undefined) => { for (const a of acts ?? []) if (a.do === "reveal" && a.ref) set!.add(a.ref); };
+  for (const r of g.spec.rules) add(r.do);
+  for (const q of g.spec.quests) { add(q.rewards); for (const st of q.stages) { add(st.then); add(st.begin); } }
+  for (const d of g.spec.dialogues) for (const n of d.nodes) { add(n.do); for (const c of n.choices) add(c.do); }
+  REVEALED.set(g.spec, set);
+  return set;
+}
