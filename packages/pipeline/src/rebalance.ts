@@ -127,6 +127,13 @@ export interface ReverifyResult {
    * Absent when the stored spec passed as it was.
    */
   repaired?: string[];
+  /**
+   * When ok: the codes of the conditions this game already had as published that were listed and NOT repaired
+   * (it passes with them known). Absent when there are none. Read this, not the wording of `notes`.
+   */
+  conditions?: string[];
+  /** True when the newer checks' code repairs were tried and not kept (with them the playtest failed), so the stored game is returned as it was. */
+  repairsNotKept?: boolean;
 }
 
 /**
@@ -168,6 +175,7 @@ export async function reverify(bundle: GameBundle, env: Record<string, string | 
   // as known conditions, and the creator is told the repair was not kept.
   const kept = await reverifyOne(bundle, base);
   if (!kept.ok) return first;
+  kept.repairsNotKept = true;
   kept.notes.push(`The code repairs of the newer checks were not kept: with them the playtest failed (${(first.codes ?? []).join(", ")}).`);
   return kept;
 }
@@ -188,7 +196,7 @@ async function reverifyOne(bundle: GameBundle, stored: GameSpec): Promise<Reveri
     }
     if (known.length) notes.push(`Known conditions of this game as published, listed and not repaired: ${[...new Set(known.map((i) => i.code))].join(", ")}.`);
     if (!out.changed) notes.push("The balance came out the same as before.");
-    return { ok: true, bundle: out.bundle, notes, ...(repaired.length ? { repaired } : {}) };
+    return { ok: true, bundle: out.bundle, notes, ...(repaired.length ? { repaired } : {}), ...(known.length ? { conditions: [...new Set(known.map((i) => i.code))] } : {}) };
   } catch (err) {
     if (!(err instanceof RebalanceError)) throw err;
     return { ok: false, notes: [err.message], codes: failureCodes(err) };
