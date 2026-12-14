@@ -19,7 +19,7 @@
 | 4 | Custom sprites | image (`gpt-image-2.6-sunburst`; `gpt-image-2.6-flare` for enemies) | | Only where the library match is poor: hero, then bosses, then signature enemies, within the image cap | `assets/resolve.ts` |
 | 4b | Text pass | `small` (comprehension), `mid` (one rewrite call) | low | Plain-text checks and a comprehension check on the first two minutes; on failure one rewrite of only the failing strings; templates for whatever still fails | `text/` |
 | 5 | Compile | code | | Canonical `GameSpec` from the authoring sections, then stored text rewrites and templates | `compile/`, `text/` |
-| 5 | Verify | code (`@gen/verify`) | | Static checks, progression solver, bot playtest, state injection, auto-balance | `adapters/verify.ts` |
+| 5 | Verify | code (`@gen/verify`) | | Static checks, progression solver, bot playtest, state injection, auto-balance, then the human stage: the game fought and played by the player profile of the chosen difficulty (`report.human`; `PIPELINE_HUMAN=0` switches it off and bosses are balanced for the mid-skill bot as before) | `adapters/verify.ts` |
 | 5 | Repair | `mid`, at most two rounds | low | Replacement authoring sections for the parts an issue points at | `stages/repair.ts` |
 | 6 | Visual check | `small` with images | low | Verdict on three client screenshots and up to three fixes (palette, lighting, rematch an asset); it is told the game's setting and what the hero should look like, so a street, building or piece of furniture from another era or kind of place, or a hero of another kind (a person for a cat), asks for a rematch of that slot | `stages/visual.ts` |
 

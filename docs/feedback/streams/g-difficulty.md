@@ -49,7 +49,7 @@ Branch `claude/dazzling-turing-xmvez6-difficulty`. Budget share: $8. Request 6 i
 
 ### Spend
 
-Running total: **$0.00** of $8 (2026-12-14: nothing paid yet; all work so far is local bots and free web reads).
+Running total: **$0.63** of $8 (2026-12-14: one real-model regional game made locally on the OpenAI stand-ins to exercise the difficulty answer and the human stage end to end; everything else was local bots and free web reads).
 
 ### Finding 1: why verification passed the Bit Bounce boss (2026-12-14)
 
@@ -187,6 +187,28 @@ Two things these tables say about the reference games: both fixture bosses were 
 - Region falls, tight jumps, time per stage and shop prices come from one whole playthrough (one seed); boss fights from three.
 - The whole-playthrough softlock of the profile is a warning (`human.stuck`), not an error: it may be the bot's limit under human inputs, not the game's.
 - Fights use three bot seeds on the world seed the game ships with, which is the world people play.
+
+### Evidence (rows of `docs/feedback/ACCEPTANCE.md` and rulings of design review 1)
+
+Updated at each milestone. "Run" is the command; all are deterministic and need no model.
+
+| Row | What was run | Result | Where |
+|---|---|---|---|
+| 6.1 profiles model the four things | `scripts/heavy.sh pnpm vitest run packages/verify/src/dynamic/human` | 75 tests pass: each behaviour on its own (`human.test.ts`), with the real sim (`fight.test.ts`), the old bots unchanged (`legacy.test.ts`) | `packages/verify/src/dynamic/human/` |
+| 6.1 how the profiles fare on the reference games | `tsx packages/verify/scripts/human-table.ts` | The table under "Measured"; regional done, open worlds pending | this doc |
+| 6.2 the cause, with numbers | `tsx packages/verify/scripts/bitbounce-repro.ts 10` | Finding 1 and the table "The Bit Bounce boss with the human profiles" | this doc |
+| 6.2 a test holds the balance pass to the human profile | `bitbounce.test.ts` | As shipped: verdict hard for the standard profile. Re-verified: no boss multipliers, verdict ok, usual winning try within 1 to 3 | `human/bitbounce.test.ts` |
+| 6.2 the live game re-balanced and replayed | pending: tool and local proof with a worker; the live run needs the Milestone 1 deploy | | |
+| 6.3 the sheet asks before generation | design, pipeline, server and web tests (621 pass); headless browser screenshots with the fixture pipeline | The question is on every sheet, the answer reaches `spec.meta.difficulty`, the label and the playtest line are shown | `g-shots/sheet-difficulty.png`, `progress-playtest-line.png`, `play-difficulty-tag.png`, `gallery-card-difficulty.png` |
+| 6.3 a real-model run | `pnpm --filter @gen/pipeline gen "<a side-view platformer ... for my little sister who is new to games>" --no-images --answer difficulty=relaxed` (OpenAI stand-ins, $0.63, 145 s) | `meta.difficulty` relaxed; `bundle.human`: newcomer beat the boss on the first try in 49 s losing 52%, whole game 2.3 minutes, human stage 1.1 s. (The ladder simplified this game to its main path for navigation reasons of its own.) | scratch output, not committed |
+| 6.4 the pass follows the difficulty | `bitbounce.test.ts` ("judges the same fight differently for each difficulty") and `fixtures.test.ts` | The shipped fight passes a relaxed game (the newcomer, with the engine's relaxed multipliers) and fails a standard and a tough one; both regional fixtures pass at all three with different multipliers | `human/` |
+| 7.4 a reader of the telemetry files | pending: calibration adapter on H's `Calibration` with a test on the aggregator's output (worker) | | |
+| Review 8: same answer on a slow machine | `bitbounce.test.ts` ("finds the same numbers whatever the wall-clock budget") | Steering is budgeted in simulated seconds; a budget of 10,000 s of clock gives identical balance and report; a clock already run out gives the error `human.boss_unmeasured`, never a pass. Open worlds: pending (worker) | |
+| Review 9: stored results before and after | `PIPELINE_HUMAN=0 tsx packages/pipeline/scripts/replay.ts packages/pipeline/smoke-results/a_*.json <new bundle> --ladder`, then the same without the switch | 6 stored regional results with specs: the same ladder path for each before and after (5 pass at the first run, the lighthouse cat goes to the last resort both times). Ladder time 26.9, 2.8, 7.6, 10.8, 1.7, 1.4 s before; 25.9, 3.7, 15.7, 9.9, 1.8, 1.6 s after | |
+| Review 2: E's balance edits judged by the harness | `checkBossFight(spec, boss, balance)` exported from `@gen/verify`, tested in `bitbounce.test.ts` | E calls it; fails the shipped multipliers, passes none | `human/check.ts` |
+| Review 3: one calibration type | pending with the calibration worker: `PlayCalibration` is being removed in favour of H's `Calibration` | | |
+| Review 18: republish action | pending with the re-balance worker (`rebalanceBundle`, `rebalanceGame`, a request handled by the ops workflow) | | |
+| Review 26: PIPELINE.md says where the difficulty comes from | `docs/PIPELINE.md` | Done with the sheet work | |
 
 ### Decisions
 
