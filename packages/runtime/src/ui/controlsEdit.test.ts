@@ -6,7 +6,7 @@
 import { describe, expect, it } from "vitest";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { Button, CONTROL_DEFAULTS, controlIssues, mergeControls, resolveControls, type ControlsSpec } from "@gen/spec";
-import { controlRows, playerLayer, presetEdit, rebind, setTouch, tabFor, unbind, usedActions } from "./controlsEdit";
+import { capGroups, controlRows, focusAfterEdit, playerLayer, presetEdit, rebind, setTouch, tabFor, unbind, unbindAll, usedActions } from "./controlsEdit";
 import { memoryControls } from "../../dev-ui/controlsMock";
 
 const ids = (groups: ReturnType<typeof controlRows>) => groups.flatMap((g) => g.rows.map((r) => r.id));
@@ -201,5 +201,45 @@ describe("editing through a ControlsChoice", () => {
     c.set(rebind(c.kind, c.game(), c.player(), "keyboard", "jump", 0, "KeyN").player);
     expect(await c.saveAsGame!()).toEqual({ ok: true, message: "Saved." });
     expect(saved).toEqual({ keyboard: { item: ["KeyR"], jump: ["KeyN"] } });
+  });
+});
+
+describe("focus after an edit", () => {
+  it("goes back to the button that started the capture, then the row's Change, then a remove button", () => {
+    expect(focusAfterEdit("jump", 0)).toEqual(['[data-gx-ctl-change="jump"]', '[data-gx-ctl-row="jump"] [data-gx-ctl-remove]']);
+    expect(focusAfterEdit("map", 1)).toEqual(['[data-gx-ctl-add="map"]', '[data-gx-ctl-change="map"]', '[data-gx-ctl-row="map"] [data-gx-ctl-remove]']);
+  });
+});
+
+describe("caps and the inputs under them", () => {
+  it("both Shift keys are one cap whose remove button takes both off; other caps stand for one input", () => {
+    expect(capGroups("keyboard", ["ShiftLeft", "ShiftRight", "Space"])).toEqual([
+      { label: "Shift", inputs: ["ShiftLeft", "ShiftRight"] }, { label: "Space", inputs: ["Space"] },
+    ]);
+    expect(capGroups("keyboard", ["ShiftRight", "KeyQ"])).toEqual([{ label: "R Shift", inputs: ["ShiftRight"] }, { label: "Q", inputs: ["KeyQ"] }]);
+    // Every row's caps are its labels, and between them they hold every input once.
+    for (const kind of ["side", "top", "open"] as const) {
+      for (const device of ["keyboard", "gamepad"] as const) {
+        for (const g of controlRows(kind, device, resolveControls(kind))) {
+          for (const r of g.rows.filter((x) => x.editable)) {
+            expect(r.capInputs!.length, `${kind} ${device} ${r.id}`).toBe(r.labels.length);
+            expect(r.capInputs!.flat().sort()).toEqual([...r.inputs].sort());
+          }
+        }
+      }
+    }
+  });
+
+  it("the open world's Dash row: removing Space takes Space off, not the right Shift", () => {
+    const g = controlRows("open", "keyboard", resolveControls("open"));
+    const dash = g.flatMap((x) => x.rows).find((r) => r.id === "dash")!;
+    const i = dash.labels.indexOf("Space");
+    expect(dash.capInputs![i]).toEqual(["Space"]);
+    const e = unbindAll("open", undefined, undefined, "keyboard", "dash", dash.capInputs![i]!);
+    expect(e.issues).toEqual([]);
+    expect(resolveControls("open", e.player).keyboard.dash).toEqual(["ShiftLeft", "ShiftRight"]);
+    const both = unbindAll("open", undefined, undefined, "keyboard", "dash", ["ShiftLeft", "ShiftRight"]);
+    expect(resolveControls("open", both.player).keyboard.dash).toEqual(["Space"]);
+    expect(both.message).toBe("Removed Shift from Dash or sprint. Dash or sprint is now Space.");
   });
 });
