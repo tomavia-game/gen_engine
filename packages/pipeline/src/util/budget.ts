@@ -40,6 +40,9 @@ export interface Budget {
   reviewMs: number;
 }
 
+/** What run.ts keeps before the worker's wall after the ladder's grace and the review's floor (a late verification's overrun lands here). */
+export const WALL_SLACK_MS = 30_000;
+
 export const REGIONAL_BUDGET: Budget = {
   deadlineMs: 170_000,
   verifyReserveMs: 20_000,
