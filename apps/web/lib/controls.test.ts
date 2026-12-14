@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { OPEN_WORLD_GENRES, type ControlsSpec, type OnboardingQuestion } from "@gen/spec";
 import { OPEN_GENRES } from "@gen/design";
 import {
-  CONTROL_SELECTOR, SAVED_LINE, SAVE_FAILED_LINE, applyPreset, carryControls, controlsBlockedLine, pointerCapture, controlRows, controlsBlocked, controlsForRequest, controlsSummaryLine, fitControls, issueLines,
+  CONTROL_SELECTOR, SAVED_LINE, SAVE_FAILED_LINE, applyPreset, carryControls, inputLabel, nearestPreset, controlsBlockedLine, pointerCapture, controlRows, controlsBlocked, controlsForRequest, controlsSummaryLine, fitControls, issueLines,
   keyCapture, mouseCapture, padCapture, saveControlsLine, setTouch, sheetControls, sheetKind, slotCount, touchOptions, tryAssign, tryClear,
 } from "./controls";
 import { startRequest } from "./sheet";
@@ -182,5 +182,35 @@ describe("found by the controls browser flow", () => {
     // An open world's Map has no place in a side view; nothing is left, so nothing is sent.
     expect(carryControls(job, { view: "side" }, { keyboard: { map: ["KeyN"] } })).toBeUndefined();
     expect(carryControls(job, { view: "side" }, { keyboard: { jump: ["KeyZ"], attack: ["KeyZ"] } })).toBeUndefined();
+  });
+});
+
+describe("found by stream J's harness", () => {
+  it("the summary names the preset the set was built from and counts only changes from it", () => {
+    const arrows = applyPreset("side", {}, "arrows");
+    expect(controlsSummaryLine("side", arrows)).toBe("Arrow keys");
+    const one = tryAssign("side", arrows, "keyboard", "jump", 0, "KeyZ");
+    expect(controlsSummaryLine("side", one.controls)).toBe("Arrow keys, 1 change");
+    expect(controlsSummaryLine("side", { keyboard: { jump: ["KeyZ"], attack: ["KeyX", "Mouse0"] } })).toBe("WASD, 2 changes");
+    expect(nearestPreset("side", "gamepad", { gamepad: { jump: ["Y"] } })).toMatchObject({ id: "pad_standard", changes: 1 });
+    expect(controlsSummaryLine("side", { gamepad: { jump: ["Y"], special: ["A"] } })).toBe("Controller, 2 changes");
+  });
+
+  it("a rebind onto a taken key always says what the other action ended with", () => {
+    expect(tryAssign("open", {}, "keyboard", "map", 0, "KeyZ").message).toBe("Map is now Z. Turn the camera left moved to M.");
+    expect(tryAssign("open", {}, "keyboard", "map", 1, "KeyZ").message).toBe("Map is now M and Z. Turn the camera left has no key now.");
+  });
+
+  it("a rebind that would leave a needed action with no key is refused, not done", () => {
+    const r = tryAssign("open", {}, "keyboard", "jump", 1, "KeyE");
+    expect(r.ok).toBe(false);
+    expect(r.message).toBe("Talk and use needs a key.");
+    expect(r.controls).toEqual({});
+  });
+
+  it("each key is named through the shared labels, both shifts included", () => {
+    expect(inputLabel("keyboard", "ShiftRight")).toBe("Right Shift");
+    const dash = controlRows("side", "keyboard", {}).flatMap((g) => g.rows).find((r) => r.action.id === "dash")!;
+    expect(dash.inputs.map((i) => inputLabel("keyboard", i))).toEqual(["Left Shift", "Right Shift"]);
   });
 });

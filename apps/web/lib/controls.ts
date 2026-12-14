@@ -6,14 +6,14 @@
  */
 import {
   CONTROL_MAX_INPUTS, CONTROL_PRESETS, PAD_INPUTS, TOUCH_DEFAULTS, applyPreset, assignInput, changedActions, clearInput, controlAction,
-  controlActions, controlIssues, controlKindOfAnswers, controlsEmpty, fitControls, inputLabels, matchingPreset, resetControls,
+  controlActions, controlIssues, controlKindOfAnswers, controlsEmpty, fitControls, inputLabel, inputLabels, matchingPreset, presetControls, resetControls,
   resolveControls, sparseControls, validInput,
   type ControlAction, type ControlDevice, type ControlGroupId, type ControlKind, type ControlsSpec, type Job, type TouchOptions,
 } from "@gen/spec";
 import { recipeFor } from "@gen/design/genres";
 import { defaultAnswers } from "./sheet";
 
-export { CONTROL_PRESETS, applyPreset, clearInput, controlsEmpty, fitControls, matchingPreset, resetControls, resolveControls };
+export { CONTROL_PRESETS, inputLabel, applyPreset, clearInput, controlsEmpty, fitControls, matchingPreset, resetControls, resolveControls };
 
 export type ControlsTab = ControlDevice | "touch";
 
@@ -118,7 +118,8 @@ export function tryAssign(kind: ControlKind, controls: ControlsSpec, device: Con
   const before = resolveControls(kind, controls)[device];
   const next = assignInput(kind, controls, device, action, slot, input);
   const had = new Set(controlIssues(kind, controls).map((i) => i.message));
-  const fresh = controlIssues(kind, next).filter((i) => !had.has(i.message) && (i.action === action || i.input === input || i.other === action));
+  // Any issue the change would add refuses it, also one on another action (taking the only key of a needed action).
+  const fresh = controlIssues(kind, next).filter((i) => !had.has(i.message));
   if (fresh.length) return { controls, ok: false, message: fresh[0]!.message };
   const after = resolveControls(kind, next)[device];
   const parts = [`${name(action)} is now ${join(device, after[action] ?? [])}.`];
@@ -157,8 +158,24 @@ export function touchOptions(controls: ControlsSpec | null | undefined): { stick
   return { ...TOUCH_DEFAULTS, ...(controls?.touch ?? {}) };
 }
 
-const presetName = (id: string | null) => CONTROL_PRESETS.find((p) => p.id === id)?.name;
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
+
+/**
+ * The preset a device's bindings are closest to (fewest actions that differ; the list's
+ * order breaks ties, so the usual layout wins) and how many actions differ from it: the
+ * summary names what the creator started from and counts only their own changes.
+ */
+export function nearestPreset(kind: ControlKind, device: ControlDevice, controls: ControlsSpec | null | undefined): { id: string; name: string; changes: number } {
+  const mine = resolveControls(kind, controls)[device];
+  let best: { id: string; name: string; changes: number } | null = null;
+  for (const p of CONTROL_PRESETS) {
+    if (p.device !== device) continue;
+    const theirs = resolveControls(kind, presetControls(p.id, kind))[device];
+    const changes = Object.keys(theirs).filter((id) => JSON.stringify(theirs[id]) !== JSON.stringify(mine[id])).length;
+    if (!best || changes < best.changes) best = { id: p.id, name: device === "gamepad" && p.id === "pad_standard" ? "Controller" : p.name, changes };
+  }
+  return best!;
+}
 
 /** The folded section's summary: "The usual controls", "Arrow keys", "WASD, 2 changes", "Swapped face buttons, stick on the right". */
 export function controlsSummaryLine(kind: ControlKind, controls: ControlsSpec | null | undefined): string {
@@ -167,8 +184,11 @@ export function controlsSummaryLine(kind: ControlKind, controls: ControlsSpec | 
   const parts: string[] = [];
   const keys = changedActions(kind, "keyboard", c).length;
   const pad = changedActions(kind, "gamepad", c).length;
-  if (keys) parts.push(presetName(matchingPreset(kind, "keyboard", c)) ?? `WASD, ${plural(keys, "change")}`);
-  if (pad) parts.push(presetName(matchingPreset(kind, "gamepad", c)) ?? `controller, ${plural(pad, "change")}`);
+  for (const [device, n] of [["keyboard", keys], ["gamepad", pad]] as const) {
+    if (!n) continue;
+    const near = nearestPreset(kind, device, c);
+    parts.push(near.changes ? `${near.name}, ${plural(near.changes, "change")}` : near.name);
+  }
   const t = touchOptions(c);
   if (t.stick !== TOUCH_DEFAULTS.stick) parts.push("stick on the right");
   if (t.size !== TOUCH_DEFAULTS.size) parts.push(`${t.size} touch buttons`);

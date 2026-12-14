@@ -195,3 +195,15 @@
 .reset {
   min-height: 44px;
 }
+.undo {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  color: var(--seal-600);
+  font: inherit;
+  font-weight: 650;
+  text-decoration: underline;
+  cursor: pointer;
+}

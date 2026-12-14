@@ -9,7 +9,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { CONTROL_PRESETS, type ControlDevice, type ControlsSpec, type Job } from "@gen/spec";
 import {
-  CONTROL_SELECTOR, applyPreset, controlRows, controlsSummaryLine, fitControls, issueLines, keyCapture, matchingPreset, padCapture, pointerCapture, resetControls,
+  CONTROL_SELECTOR, inputLabel, applyPreset, controlRows, controlsSummaryLine, fitControls, issueLines, keyCapture, matchingPreset, padCapture, pointerCapture, resetControls,
   setTouch, sheetKind, slotCount, touchOptions, tryAssign, tryClear, type Captured, type ControlRow, type ControlsTab,
 } from "../../lib/controls";
 import styles from "./controls.module.css";
@@ -43,6 +43,12 @@ export function ControlsSection({
   const [tab, setTab] = useState<ControlsTab>("keyboard");
   const [capture, setCapture] = useState<Capture | null>(null);
   const [status, setStatus] = useState("");
+  // One step of undo for a rebind or a removed key: the controls as they were before it. Any other change drops it.
+  const [undo, setUndo] = useState<ControlsSpec | null>(null);
+  const change = (next: ControlsSpec, undoTo: ControlsSpec | null = null) => {
+    setUndo(undoTo);
+    onChange(next);
+  };
   const issues = issueLines(kind, value);
   const ids = useId();
   // A press on the slot that is capturing stops the capture; its click must not start it again.
@@ -55,6 +61,7 @@ export function ControlsSection({
     lastKind.current = kind;
     const fitted = fitControls(kind, value);
     if (JSON.stringify(fitted) !== JSON.stringify(value)) {
+      setUndo(null);
       onChange(fitted);
       setStatus("The kind of game changed, so controls it does not have were dropped.");
     }
@@ -72,7 +79,7 @@ export function ControlsSection({
         return;
       }
       const res = tryAssign(kind, value, capture.device, capture.action, capture.slot, r.input);
-      if (res.ok) onChange(res.controls);
+      if (res.ok) change(res.controls, value);
       setStatus(res.message);
     };
     const onKey = (e: KeyboardEvent) => {
@@ -195,7 +202,7 @@ export function ControlsSection({
                     disabled={disabled}
                     data-testid={`controls-preset-${p.id}`}
                     onChange={() => {
-                      onChange(applyPreset(kind, value, p.id));
+                      change(applyPreset(kind, value, p.id));
                       setStatus(`${p.name}: ${p.hint}`);
                     }}
                   />
@@ -222,7 +229,8 @@ export function ControlsSection({
                         {row.editable
                           ? Array.from({ length: slotCount(row) }, (_, slot) => {
                               const input = row.inputs[slot];
-                              const label = row.labels[row.inputs.indexOf(input ?? "")] ?? input;
+                              // Each slot names its own key ("Left Shift", "Right Shift"); never a raw code.
+                              const label = input ? inputLabel(device, input) : "";
                               const on = capture?.action === row.action.id && capture.slot === slot && capture.device === device;
                               return (
                                 <span key={slot} className={styles.slot}>
@@ -253,7 +261,7 @@ export function ControlsSection({
                                       data-testid={`controls-clear-${row.action.id}-${slot}`}
                                       onClick={() => {
                                         const res = tryClear(kind, value, device, row.action.id, input);
-                                        if (res.ok) onChange(res.controls);
+                                        if (res.ok) change(res.controls, value);
                                         setStatus(res.message);
                                       }}
                                     >
@@ -288,7 +296,7 @@ export function ControlsSection({
                     checked={touch.stick === s}
                     disabled={disabled}
                     data-testid={`controls-stick-${s}`}
-                    onChange={() => onChange(setTouch(kind, value, { stick: s }))}
+                    onChange={() => change(setTouch(kind, value, { stick: s }))}
                   />
                   <span>{s === "left" ? "Stick on the left" : "Stick on the right"}</span>
                 </label>
@@ -304,7 +312,7 @@ export function ControlsSection({
                     checked={touch.size === s}
                     disabled={disabled}
                     data-testid={`controls-size-${s}`}
-                    onChange={() => onChange(setTouch(kind, value, { size: s }))}
+                    onChange={() => change(setTouch(kind, value, { size: s }))}
                   />
                   <span>{s.charAt(0).toUpperCase() + s.slice(1)}</span>
                 </label>
@@ -316,6 +324,24 @@ export function ControlsSection({
 
       <p className={styles.status} role="status" aria-live="polite" data-testid="controls-status">
         {status}
+        {undo && !capture ? (
+          <>
+            {" "}
+            <button
+              type="button"
+              className={styles.undo}
+              disabled={disabled}
+              data-testid="controls-undo"
+              onClick={() => {
+                onChange(undo);
+                setUndo(null);
+                setStatus("Undone. The controls are as they were.");
+              }}
+            >
+              Undo
+            </button>
+          </>
+        ) : null}
       </p>
       {issues.length ? (
         <div className={styles.issues} data-testid="controls-issues">
@@ -334,7 +360,7 @@ export function ControlsSection({
         data-testid="controls-reset"
         onClick={() => {
           setCapture(null);
-          onChange(resetControls(value));
+          change(resetControls(value));
           setStatus("Back to the usual controls.");
         }}
       >

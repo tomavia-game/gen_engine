@@ -28,9 +28,12 @@
 //   --make-timeout MS   making one game (default 600000)
 //   --step-ms MS        FAKE_PIPELINE_STEP_MS for --serve fake (default 150)
 // Environment: GEN_ACCESS_CODE, when the site asks for an access code (CREATE_ACCESS_CODE on the server).
+// The flow makes three jobs from one address: a site run with --base must allow that many in its daily
+// limit (MAX_JOBS_PER_IP_PER_DAY, default 8; a fresh DATA_DIR resets the count).
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
-import { mkdir } from "node:fs/promises";
+import { mkdir, mkdtemp } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -91,7 +94,8 @@ let server;
 async function startServer() {
   if (serve === "none") return;
   if (serve !== "fake") throw new Error(`--serve ${serve}: only "fake" or "none"`);
-  const env = { ...process.env, PORT: String(port), PIPELINE: "fake", FAKE_PIPELINE_STEP_MS: stepMs };
+  // A data folder of its own per run, outside the watched app, so earlier runs' jobs never count against the per-address daily limit.
+  const env = { ...process.env, PORT: String(port), PIPELINE: "fake", FAKE_PIPELINE_STEP_MS: stepMs, DATA_DIR: await mkdtemp(join(tmpdir(), "controls-flow-")) };
   delete env.NEXT_PUBLIC_MOCK_API;
   delete env.CREATE_ACCESS_CODE;
   server = spawn("pnpm", ["exec", "next", "dev", "-p", String(port)], { cwd: webDir, env, stdio: ["ignore", "pipe", "pipe"], detached: true });
