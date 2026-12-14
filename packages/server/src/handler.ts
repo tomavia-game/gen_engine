@@ -56,8 +56,12 @@ function publicGame(g: StoredGame, revisions?: RevisionInfo): GameRecord {
 }
 
 
-function presentedToken(request: Request, url: URL, body?: Record<string, unknown>): string | undefined {
-  const t = body?.editToken ?? request.headers.get("x-edit-token") ?? url.searchParams.get("editToken");
+/**
+ * The edit token a request presents: in the JSON body or the `x-edit-token` header. Never from the query
+ * string: a token in a URL ends up in access logs and Referer headers (code review 5, finding 9).
+ */
+function presentedToken(request: Request, _url: URL, body?: Record<string, unknown>): string | undefined {
+  const t = body?.editToken ?? request.headers.get("x-edit-token");
   return typeof t === "string" && t ? t : undefined;
 }
 
@@ -298,6 +302,18 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
       new HttpError(429, "rate_limited", `You have asked for ${REVISION_LIMITS.attemptsPerDay} changes to this game today. Please come back tomorrow.`);
     if ((await storage.getCounter(tries)) >= REVISION_LIMITS.attemptsPerDay) throw triesError();
     await assertBudget(storage, config);
+    // Counted before the content check, whatever comes of the request: this game's attempts today, and this
+    // address's attempts today across every game it holds a token for (so one person with many games cannot use
+    // up the day's budget for everyone).
+    if ((await storage.addToCounter(tries, 1, COUNTER_TTL_SECONDS)) > REVISION_LIMITS.attemptsPerDay) throw triesError();
+    const ip = clientIp(config, request, ctx?.clientIp);
+    if ((await storage.addToCounter(`revip#${ip}#${dayKey()}`, 1, COUNTER_TTL_SECONDS)) > config.maxRevisionsPerIpPerDay) {
+      throw new HttpError(429, "rate_limited", `You have asked for ${config.maxRevisionsPerIpPerDay} changes to games today. Please come back tomorrow.`);
+    }
+    // The content check (moderation and a model call) runs BEFORE the lock is taken: if this request dies during
+    // it, no lock is left behind to refuse the creator's next request with nothing running.
+    const model = game0.jobId ? (await storage.getJob(game0.jobId))?.model : undefined;
+    const checked = await checkText(prompt, model);
 
     const lock = await takeRevisionLock(storage, game0.id);
     if (lock === null) throw running();
@@ -311,10 +327,7 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
       // Under the lock: bring a count kept on an old record into the counter before taking one.
       await seedEditsUsed(storage, fresh);
       if (overEdits(await editsUsed(storage, fresh))) throw limitError();
-      if ((await storage.addToCounter(tries, 1, COUNTER_TTL_SECONDS)) > REVISION_LIMITS.attemptsPerDay) throw triesError();
-      const model = fresh.jobId ? (await storage.getJob(fresh.jobId))?.model : undefined;
-      const checked = await checkText(prompt, model);
-      // The content check passed: take the edit and count the job, atomically.
+      // The content check passed before the lock: take the edit and count the job, atomically.
       const n = await storage.addToCounter(usedCounter(fresh.id), 1, REVISION_COUNT_TTL_SECONDS);
       taken.push(usedCounter(fresh.id));
       if (n > REVISION_LIMITS.perGame) throw limitError();
@@ -336,7 +349,7 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
         cost: { usd: checked.usd, tokensIn: 0, tokensOut: 0, images: 0 },
         createdAt: now,
         updatedAt: now,
-        ip: clientIp(config, request, ctx?.clientIp),
+        ip,
         revisionLock: lock,
       };
       await storage.putJob(job);

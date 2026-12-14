@@ -172,12 +172,22 @@ describe("POST /api/games/:id/controls", () => {
     const spelled = (await body<{ game: GameRecord }>(await save(handler, game.id, { editToken: token, controls: { keyboard: { jump: ["Space"] } } }))).game;
     expect(spelled.version).toBe(game.version);
 
+    // A revision really running on the game (its job exists and is running) refuses the save.
     const stored = (await storage.getGame(game.id))!;
-    await storage.putGame({ ...stored, revisingJobId: "job-being-revised" });
+    const now = Date.now();
+    await storage.putJob({ id: "jobbeingrevised01", status: "running", prompt: "make it harder", revision: { gameId: game.id, n: 1 }, gameId: game.id, stages: [], pct: 10, reveal: {}, createdAt: now, updatedAt: now, ip: "test" });
+    await storage.putGame({ ...stored, revisingJobId: "jobbeingrevised01" });
     const busy = await save(handler, game.id, { editToken: token, controls: { keyboard: { jump: ["KeyZ"] } } });
     expect(busy.status).toBe(409);
     expect((await body<{ error: string }>(busy)).error).toMatch(/being revised/);
     expect((await storage.getGame(game.id))!.version).toBe(game.version);
+
+    // A `revisingJobId` left behind by a job that is gone does not refuse saves for good (code review 5, finding 7):
+    // the route asks activeRevision, which clears it.
+    await storage.putGame({ ...(await storage.getGame(game.id))!, revisingJobId: "jobthatisgone0001" });
+    const free = await save(handler, game.id, { editToken: token, controls: { keyboard: { jump: ["KeyZ"] } } });
+    expect(free.status).toBe(200);
+    expect((await storage.getGame(game.id))!.revisingJobId).toBeUndefined();
   });
 
   it("an old private draft stays private, and a save that started from an older version is refused", async () => {

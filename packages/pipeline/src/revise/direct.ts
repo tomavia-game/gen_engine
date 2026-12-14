@@ -20,6 +20,7 @@
  * missions and the finale of an open world, with the multipliers that ship) must win. A text
  * or look change keeps the bundle's balance; only a balance change runs auto-balance again.
  */
+import { budgetOf } from "../util/budget";
 import { MUSIC_MOODS, SFX_KITS, TREATMENTS, UI_THEMES, available, parseSpec, type GameSpec, type RevisionInput, type VerifyReport } from "@gen/spec";
 import { collectText } from "@gen/verify";
 import { PALETTES, PALETTE_IDS } from "@gen/design";
@@ -352,6 +353,9 @@ export async function proveDirect(
   const asked = moved(b);
   const harder = asked.some((id) => (b[id]?.hp ?? 1) * (b[id]?.damage ?? 1) > (o.carried[id]?.hp ?? 1) * (o.carried[id]?.damage ?? 1));
   for (let tries = 0; tries < 6; tries++) {
+    // Each try is a judged fight and a whole confirming playtest (every story mission of an open world): never
+    // start one the job's deadline has no room for (code review 5, finding 5).
+    if (tries > 0 && !run.deadline.has(budgetOf(run).fullVerifyMs)) return { report, balance: base, bias: b, confirm: lines, failed: OUT_OF_TIME_REASON };
     // Verification ran again: the bias goes on its fresh numbers. Otherwise the balance that shipped already carries it.
     const candidate = o.balanced && Object.keys(b).length ? biasBalance(base, b) : base;
     await run.progress("verify", "running", 80, { note: "Playtesting the new version" });
@@ -385,6 +389,10 @@ export async function proveDirect(
   }
   return { report, balance: base, bias: b, confirm: lines, failed: "it could not reach the end" };
 }
+
+/** proveDirect's `failed` when the job's deadline left no room for another try; the caller says OUT_OF_TIME. */
+export const OUT_OF_TIME_REASON = "out of time";
+export const OUT_OF_TIME = "We ran out of time checking the new difficulty, so we did not make the change. Your game is unchanged. Please try again.";
 
 /** The plain reason when no easier step of a boss fits the game's players either. */
 export const NO_FIT = "We could not make that fight fit the players this game was made for.";
@@ -495,7 +503,7 @@ export async function reviseDirect(
 
   const proof = await proveDirect(run, before, spec, { balance: input.bundle.balance, bias, carried, balanced: tri.balance.length > 0, ...(o.confirm ? { confirm: o.confirm } : {}), ...(o.check ? { check: o.check } : {}) });
   if (proof.failed) {
-    const reason = proof.failed === TOO_HARD || proof.failed === NO_FIT ? `${proof.failed} Your game is unchanged.` : `The new version could not be finished by our playtest: ${proof.failed}. Your game is unchanged.`;
+    const reason = proof.failed === OUT_OF_TIME_REASON ? OUT_OF_TIME : proof.failed === TOO_HARD || proof.failed === NO_FIT ? `${proof.failed} Your game is unchanged.` : `The new version could not be finished by our playtest: ${proof.failed}. Your game is unchanged.`;
     return res({ outcome: "unproven", report: proof.report, reason, rewritten, renamed, look, confirm: proof.confirm });
   }
   return res({ outcome: "edited", report: proof.report, balance: proof.balance, bias: proof.bias, rewritten, renamed, look, confirm: proof.confirm, ...(proof.checks ? { checks: proof.checks } : {}) });
