@@ -50,6 +50,17 @@ const apiOrigin = mock || process.env.API_ORIGIN === "local"
   : trimSlash(explicitOrigin || (isDev ? undefined : pickUrl(outputs, /api/i)));
 const cdnBase = trimSlash(process.env.NEXT_PUBLIC_CDN_BASE || pickUrl(outputs, /cdn|cloudfront|distribution/i));
 
+/**
+ * A short id of this build, sent with play telemetry so data from a broken build can be set
+ * aside: the commit prefix when the host provides it, else the build time as b<yyyymmddhhmm>
+ * (UTC). Deploys upload a git archive, so the commit is usually not known at build time.
+ */
+function buildId(): string {
+  const sha = process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA;
+  if (sha && /^[0-9a-f]{7,40}$/i.test(sha)) return sha.slice(0, 7);
+  return `b${new Date().toISOString().slice(0, 16).replace(/[-T:]/g, "")}`;
+}
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   // The repo keeps its own AGENTS.md; do not let `next dev` write one into apps/web.
@@ -66,10 +77,12 @@ const nextConfig: NextConfig = {
     "@gen/pipeline",
     // The /evals pages import only its pure record schemas (`@gen/evals/record`).
     "@gen/evals",
+    "@gen/telemetry",
   ],
   env: {
     API_ORIGIN: apiOrigin,
     NEXT_PUBLIC_CDN_BASE: cdnBase,
+    NEXT_PUBLIC_GEN_BUILD: process.env.NEXT_PUBLIC_GEN_BUILD || buildId(),
   },
   // The share-image route reads its fonts from disk at request time.
   outputFileTracingIncludes: {

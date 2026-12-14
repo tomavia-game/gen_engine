@@ -1,10 +1,11 @@
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Job } from "@gen/spec";
+import { TELEMETRY_VERSION, type Job, type TelemetryBatch } from "@gen/spec";
 import { loadConfig } from "./config";
 import { createDeps, type ServerDeps } from "./deps";
 import { createApiHandler, type ApiHandler } from "./handler";
+import type { Storage, StoredGame } from "./storage/types";
 
 /** A handler on a fresh temp data dir with the fake pipeline. For tests and the dev server. */
 export function makeTestServer(
@@ -46,4 +47,64 @@ export async function pollJob(handler: ApiHandler, id: string, until: (job: Job)
     if (Date.now() > deadline) throw new Error(`job ${id} stuck at ${job.status} ${job.pct}%`);
     await new Promise((r) => setTimeout(r, 10));
   }
+}
+
+/**
+ * A valid telemetry batch (it passes `parseTelemetryBatch`) for game `g`, with one of every
+ * common event and every optional block, so a round trip exercises the whole shape.
+ */
+export function sampleTelemetryBatch(overrides: Partial<TelemetryBatch> = {}): TelemetryBatch {
+  return {
+    v: TELEMETRY_VERSION,
+    s: "AbCdEfGhIjKlMnOp_-12",
+    g: "testgame0001",
+    gv: 1,
+    seq: 0,
+    dev: "desktop",
+    inp: "keyboard",
+    kind: "side",
+    diff: "standard",
+    r: "2d",
+    build: "abc1234",
+    played: 42.5,
+    wall: 45,
+    ev: [
+      { e: "begin", t: 0 },
+      { e: "stage", t: 1, q: "main", i: 0, k: "reach", n: 1, main: true },
+      { e: "fall", t: 12, a: "caves", x: 10, y: 4, by: "moss_crab", q: "main", i: 0, k: "reach" },
+      { e: "stuck", t: 30, a: "caves", x: 11, y: 4, gx: 40, gy: 6, how: "idle", dt: 20, q: "main", i: 0, k: "reach" },
+      { e: "help", t: 31, a: "caves", q: "main", i: 0, k: "reach" },
+      { e: "stage_done", t: 40, q: "main", i: 0, k: "reach", dt: 39.5, falls: 1, n: 1 },
+      { e: "boss", t: 44, ref: "stone_king", n: 1, r: "lost", dt: 3.5, hp: 60, phase: 1 },
+    ],
+    grid: [{ a: "caves", cs: 8, w: 10, h: 4, c: [0, 12, 1, 30] }],
+    acts: { jump: 14, attack: 6 },
+    rebound: ["jump"],
+    fps: [0, 0, 1, 4, 40],
+    ...overrides,
+  };
+}
+
+/** Stores a minimal game record (draft at version 0 unless given), for routes that need a game to exist. */
+export async function putTestGame(storage: Storage, id: string, version = 0): Promise<StoredGame> {
+  const game: StoredGame = {
+    id,
+    title: "Test Game",
+    tagline: "",
+    synopsis: "",
+    view: "side",
+    render: "2d",
+    version,
+    specUrl: "",
+    assetsUrl: "",
+    thumbUrl: "",
+    published: version > 0,
+    createdAt: 0,
+    editTokenHash: "0".repeat(64),
+    jobId: "testjob00001",
+    draftKey: `games/${id}/draft/x/bundle.json`,
+    draftAssetsKey: `games/${id}/draft/x/assets.json`,
+  };
+  await storage.putGame(game);
+  return game;
 }

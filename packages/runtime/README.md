@@ -242,6 +242,38 @@ Harness query (`dev/harnessOpen.html`): `game=open_saltmarrow|open_sundered_vale
 
 `scripts/open-shell.mjs` mounts the real `<GamePlayer>` (`dev/player.html?bundle=../open3d/<game>&seed=<n>&renderer=3d`) and plays it by keyboard: the start, a check that "up" walks away from the camera at four headings, a minute of walking to the guide's target steered by turning the camera, dusk and night, driving along a road and at night (city), an interior entered through its door. With `--beats` it plays the first ten minutes of docs/OPENWORLD.md instead (`scripts/open-beats.mjs`): the title and intro, walking to the giver along the road route, the offer card and accepting, then for the city the target, getting into the van, the wanted stars and pursuit (driving by W, A, D and S along the road graph), losing the stars, delivering, the map; for the vale chopping the guided tree (a tap of the attack key per swing), crafting, build mode green and red, torches, the dusk warning, night and sleeping in a placed bed, the map; then night where the player stands (and downtown and the suburbs in the city), and every locked crossing near and from 22 tiles. Each beat is recorded in the report as reached or not with what the state showed. `--touch` with a phone size (`--size 390x844` or `844x390`) emulates touch and switches the HUD to its touch layout. It waits on sim ticks and renderer counters, never the clock, and writes `<game>_s<seed>_report.json` with the counters at each shot. `renderer=auto` shows the slow-frame fallback (software GL is always slow).
 
+## Play telemetry (`src/telemetry/`)
+
+Anonymous play data for improving future games (docs/feedback/streams/h-telemetry.md). The
+recorder that turns sim state and events into batches is pure and lives in `@gen/telemetry`;
+this folder is only the browser shell around it.
+
+- **Props.** `GamePlayerProps.telemetry = { endpoint, build? }` switches it on (the web app passes
+  `{ endpoint: "/api/telemetry", build }` on the play page only). Absent or `false`: off.
+  Nothing is ever recorded with `onShots` (verification and screenshots) or without a `gameId`
+  the API would accept.
+- **Collector** (`collector.ts`). Created by the controller after the sim, world and input exist.
+  Per sim step it hands the recorder the `InputFrame` that was stepped, per drawn frame (playing,
+  not paused or hidden) the state, the frame's events and its length. It sends on a
+  `setInterval` of `TELEMETRY_LIMITS.flushSeconds`, never from the frame loop, and with
+  `sendBeacon` when the page is hidden or closed and when the player unmounts. It also passes on
+  Restart, "What now?" opened (`HudProps.onHelp`), and changes of input device, renderer and
+  camera. Any exception in the recorder or the transport switches it off for the session (one
+  `console.warn`); the game never sees it.
+- **Session** (`session.ts`). One random 22-character id per mount of a game, kept in memory only;
+  a Restart is an event inside it. The header carries device class (pointer and screen size, no
+  user agent), input, kind of game, difficulty, renderer, camera and the numeric version (draft = 0).
+- **Transport** (`transport.ts`). `fetch` with `keepalive` and no credentials, or the beacon;
+  fire and forget, no retries; it stops for the session after three failures in a row, or at
+  once on 404, 410 or 429.
+- **Off switch** (`consent.ts`, `ui/screens/TelemetryRow.tsx`). One row in the pause menu,
+  remembered as `localStorage["gx.telemetry"] = "off"`, the only thing stored on the device.
+  Switching off stops sending at once; switching on starts a new session. The browser's
+  do-not-track or Global Privacy Control signal always counts as off, and then the row says so
+  and cannot be switched on.
+- **Rebound actions.** The seam is `signal({ t: "rebound", actions })` in the controller's
+  `startTelemetry`; the controls rebinding feeds it.
+
 ## Gotchas
 
 - `shots`, `player-check` and `dev-audio/render.mjs` launch headless Chromium through Playwright, which is not a dependency of this repo; it resolves from the machine's global `NODE_PATH`. Run only one at a time (memory). WebGL runs on SwiftShader there, so frame times are not representative of real devices.
