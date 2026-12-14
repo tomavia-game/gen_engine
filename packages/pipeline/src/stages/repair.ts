@@ -14,6 +14,7 @@ import { runVerify } from "../adapters/verify";
 import { PipelineError } from "../errors";
 import { bareRegionsFix, blocking, bossFix, classify, countFix, layoutFix, openFix, plainFix, regionFix, regionOf, seedFix, spineFix, trimFix, trimFixKeeping, verdict, weaponFix, type Fix } from "./fixes";
 import { refreshText } from "../text/stale";
+import { coreFailureReason, coreLost, coreOf, hasCore } from "./core";
 import { creatorChanges } from "./changes";
 import { dedupeShops, tidyAfterCut } from "./tidy";
 import { CODES, type IssueCode } from "@gen/verify";
@@ -354,15 +355,18 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
     // With gameplay elements on, proven library behaviours survive the first cut and go one step later (docs/ELEMENTS.md).
     // Off, the steps are exactly what they were.
     const elements = elementsOn(run.host.env);
+    // The core of the request (stages/core.ts, #38): what every rung keeps, and what a rung's result may not lose.
+    const core = coreOf(authored, run.axes);
+    const coreRefused: string[] = [];
     const steps: { fix: Fix; seeds: number; note: string }[] = [
-      { fix: elements ? trimFixKeeping(isLibraryBehavior) : trimFix, seeds: 2, note: "Leaving out optional extras" },
+      { fix: elements ? trimFixKeeping(isLibraryBehavior, core) : hasCore(core) ? trimFixKeeping(undefined, core) : trimFix, seeds: 2, note: "Leaving out optional extras" },
       { fix: openFix, seeds: 2, note: "Opening locked ways" },
       ...(elements ? [{ fix: plainFix, seeds: 1, note: "Giving enemies their plain behaviour" }] : []),
       { fix: layoutFix, seeds: 2, note: "Simplifying the levels" },
       { fix: softerFix, seeds: 2, note: "Softening the fights" },
-      { fix: bareRegionsFix(stuck.length ? stuck : spec.regions.map((r) => r.id)), seeds: 2, note: "Clearing the stuck spots" },
-      { fix: spineFix(false), seeds: 3, note: "Keeping the main path only" },
-      { fix: spineFix(true), seeds: 4, note: "Making a sure path" },
+      { fix: bareRegionsFix(stuck.length ? stuck : spec.regions.map((r) => r.id), core), seeds: 2, note: "Clearing the stuck spots" },
+      { fix: spineFix(false, core), seeds: 3, note: "Keeping the main path only" },
+      { fix: spineFix(true, core), seeds: 4, note: "Making a sure path" },
     ];
     let cur = spec;
     let done = false;
@@ -372,7 +376,10 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
       // Past the deadline, the cheaper steps are skipped: the spine is the quickest sure way to a playable game.
       if (!final && !run.deadline.has(1)) continue;
       const r = step.fix.apply(cur);
-      if (!r.changes.length) continue;
+      if (!r.changes.length) {
+        if (step.fix.name === "single" && hasCore(core)) coreRefused.push("single: not offered, the game needs more than its final place");
+        continue;
+      }
       // What a cut leaves behind (a shop row twice, a side quest counting chests that went, an altar for nothing),
       // and what the prompt asked for that the step took (stages/tidy.ts), settled before the step is played.
       const tidy = tidyAfterCut(cur, r.spec);
@@ -380,6 +387,13 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
       r.changes.push(...tidy.changes);
       // A step can leave static errors behind (a rule waiting for a cut boss phase or a cut choice): remove what they point at.
       const clean = await cleanStatic(run, r.spec);
+      // A rung whose result lost the core is not played and not built on: the bot winning it would ship another game.
+      const lost = coreLost(core, clean.spec);
+      if (lost.length) {
+        coreRefused.push(`${step.fix.name.split(":")[0]}: ${lost.join("; ")}`);
+        ladder.fixes.push(`${step.fix.name}: not played, structure.core_lost (${lost.join("; ")})`);
+        continue;
+      }
       cur = clean.spec;
       r.changes.push(...clean.removed);
       ladder.steps.push(step.fix.name.split(":")[0]!);
@@ -400,6 +414,18 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
       if (run.deadline.elapsed() > run.deadline.totalMs + LADDER_GRACE_MS) break;
     }
     spec = v.spec;
+    // The ladder stopped short of a rung that would lose the core and nothing that keeps it passed: fail honestly (#38).
+    if (!verdict(v.report).pass && coreRefused.length) {
+      ladder.path = "failed";
+      run.meter.note(`verification: failed keeping the core of the request (${coreRefused.join(" | ")}; ${blocking(v.report).map((i) => i.code).join(", ")})`);
+      const reason = coreFailureReason(core, authored);
+      const e = new PipelineError(reason);
+      e.detail = {
+        spec: v.spec, ladder: { ...ladder, codes: [...ladder.codes] }, code: "structure.core_lost", reason, tried: [...ladder.steps],
+        issues: [`structure.core_lost regions: ${coreRefused.join(" | ")}`, ...blocking(v.report).map((i) => `${i.code} ${i.path}: ${i.message}`)],
+      };
+      throw e;
+    }
     // Never shipped with a blocking error, whether or not anything was played.
     if (!verdict(v.report).pass) {
       ladder.path = "failed";
