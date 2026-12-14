@@ -96,6 +96,9 @@ const compare = (a: number, op: string, b: number): boolean => {
   }
 };
 
+/** Stages a conversation never completes: they must be played (logic/dialogue.ts in the sim). */
+const CONVO_PLAYED: ReadonlySet<string> = new Set(["defeat", "survive", "defend", "clear"]);
+
 export class Engine {
   private depth = 0;
   readonly union: Union = {
@@ -422,9 +425,34 @@ export class Engine {
     }
   }
 
-  dialogue(s: S, id: string): S[] {
+  /**
+   * Run a node's or a choice's actions as the sim does (logic/dialogue.ts): an advance_quest
+   * completes only the stage current when the conversation opened (`at`; a quest started in it
+   * began at stage 0) and never a defeat, survive, defend or clear stage. A start_dialogue in the
+   * list continues the same conversation; actions fired by rules run plain.
+   */
+  private runConvo(s: S, actions: Action[], at: Map<string, number>): S[] {
+    let states = [s];
+    for (const a of actions) {
+      states = states.flatMap((x) => {
+        if (this.terminal(x)) return [x];
+        if (a.do === "start_dialogue") return this.dialogue(x, a.ref, at);
+        if (a.do !== "advance_quest") return this.act(x, a);
+        const q = this.m.ix.quests.get(a.ref);
+        const k = x.quests.get(a.ref);
+        if (!q || k === undefined || k >= q.stages.length) return [x];
+        if (k !== (at.get(a.ref) ?? 0)) return [x];
+        if (CONVO_PLAYED.has(q.stages[k]!.objective.type)) return [x];
+        return this.completeStage(x, a.ref);
+      });
+    }
+    return states;
+  }
+
+  dialogue(s: S, id: string, opened?: Map<string, number>): S[] {
     const d = this.m.ix.dialogues.get(id);
     if (!d || this.depth > MAX_DEPTH) return [s];
+    const at = opened ?? new Map([...s.quests].filter(([q, k]) => k < (this.m.ix.quests.get(q)?.stages.length ?? 0)));
     const start = d.starts.find((st) => this.conds(st.if, s));
     if (!start) return [s];
     const nodes = new Map(d.nodes.map((x) => [x.id, x] as const));
@@ -434,14 +462,14 @@ export class Engine {
       const node = nodes.get(nodeId);
       if (!node || seen.has(nodeId) || this.terminal(x)) return end(x);
       const seen2 = new Set(seen).add(nodeId);
-      return this.run(x, node.do).flatMap((y) => {
+      return this.runConvo(x, node.do, at).flatMap((y) => {
         if (this.terminal(y)) return [y];
         if (!node.choices.length) return walk(y, node.next, seen2);
         const open = node.choices.filter((c) => this.conds(c.if, y));
         if (!open.length) return end(y);
         return open.flatMap((c, i) => {
           const z = i === open.length - 1 ? y : y.clone();
-          return this.run(z, c.do).flatMap((w) => walk(w, c.next, seen2));
+          return this.runConvo(z, c.do, at).flatMap((w) => walk(w, c.next, seen2));
         });
       });
     };
@@ -975,8 +1003,15 @@ export class Engine {
   talk(s: S, npcId: string): S[] {
     this.union.talked.add(npcId);
     const npc = this.m.ix.npcs.get(npcId)!;
-    const after = npc.dialogue ? this.dialogue(s, npc.dialogue) : [s];
-    return after.flatMap((x) => this.completeAt(x, (o) => o.type === "talk" && o.ref === npcId, (o) => o.type === "deliver" && o.to === npcId));
+    const talked = (o: Objective) => o.type === "talk" && o.ref === npcId;
+    const handIn = (o: Objective) => o.type === "deliver" && o.to === npcId;
+    if (!npc.dialogue) return this.completeAt(s, talked, handIn);
+    // As in the sim (logic/dialogue.ts): the stages are noted, then talking and handing in pass
+    // what they pass, then the conversation runs with its actions bound to the noted stages.
+    const at = new Map([...s.quests].filter(([q, k]) => k < (this.m.ix.quests.get(q)?.stages.length ?? 0)));
+    return this.completeAt(s, talked, handIn)
+      .flatMap((x) => (this.terminal(x) ? [x] : this.dialogue(x, npc.dialogue!, at)))
+      .flatMap((x) => this.completeAt(x, talked, handIn));
   }
 
   interact(s: S, objId: string): S[] {
