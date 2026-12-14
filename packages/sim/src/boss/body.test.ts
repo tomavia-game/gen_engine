@@ -57,6 +57,16 @@ const noAttacks = (boss: Entity) => () => {
 };
 
 describe("a boss's body is not an attack (FEEL.bossBodyInAttackOnly)", () => {
+  /**
+   * Pinned on purpose. Switching the rule on is a release decision with its own gate, not a one-line change: the
+   * replay gate with the rule on (every stored game that passes with it off still passing), the recorded
+   * human-model tests in @gen/verify re-stated for the new premise, and the scripted real-player boss fights.
+   * Change this expectation only together with that gate's results.
+   */
+  it("ships off by default", () => {
+    expect(RULE_WAS).toBe(false);
+  });
+
   it("the body attacks are listed in one place: charge and dash_combo", () => {
     expect([...BODY_PATTERNS].sort()).toEqual(["charge", "dash_combo"]);
   });

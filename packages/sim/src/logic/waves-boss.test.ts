@@ -78,9 +78,9 @@ describe("a boss after the waves", () => {
   });
 
   /**
-   * The three tests below stated the old premise that a fighting boss's body hurts on touch. With
-   * FEEL.bossBodyInAttackOnly (on) a body at rest is harmless, since it shows no tell; the old expectations
-   * stay reachable by switching the rule off inside the test, and each test states the new premise too.
+   * Both body rules, each set inside its own test whatever FEEL.bossBodyInAttackOnly's default is (off as shipped):
+   * `oldRule` for the premise that a fighting boss's body hurts on touch, `newRule` for the rule under which a body
+   * at rest is harmless, since it shows no tell.
    */
   function withRule(on: boolean, fn: () => void): void {
     const was = FEEL.bossBodyInAttackOnly;

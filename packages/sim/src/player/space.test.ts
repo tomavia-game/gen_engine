@@ -8,6 +8,8 @@ import { Tile, TOP } from "@gen/spec";
 import type { Entity } from "../entity";
 import { Game } from "../game";
 import { startDialogue } from "../logic/dialogue";
+import { hazardCheck } from "./common";
+import { overlapsTile } from "../world/collide";
 import { spawnNpc } from "../spawn";
 import { bareSpec } from "../test-utils";
 import { asciiWorld, run } from "../testing";
@@ -81,14 +83,47 @@ describe("regional top view", () => {
     it(`switched on: never onto ${name} (the player stays on the ground they stood on)`, () => {
       T.npcSpace = 0.95;
       const { g, npc } = regional();
-      // The column just west of where the player stands is unsafe; the step back from the NPC points into it.
-      const col = Math.floor(npc.x - 0.4) - 1;
+      const col = 9;
       for (let y = 1; y < 10; y++) g.grid.set(col, y, tile);
-      talkAt(g, npc, 0.4);
-      expect(g.grid.atf(g.player.x, g.player.y)).toBe(Tile.Empty);
-      expect(g.player.x).toBeGreaterThanOrEqual(col + 1);
+      const p = g.player;
+      // Safe ground right beside it (a hazard counts by the body's overlap, a pit and water by the middle), with
+      // the person just east, so the step back points into the unsafe column.
+      p.x = tile === Tile.Hazard ? col + 1 + p.w / 2 - 0.1 : col + 1.05;
+      p.y = 5.5;
+      npc.x = p.x + 0.4;
+      npc.y = p.y;
+      startDialogue(g, g.spec.npcs.find((n) => n.id === npc.ref)!.dialogue, npc.ref);
+      run(g, 60);
+      expect(g.grid.atf(p.x, p.y)).toBe(Tile.Empty);
+      expect(overlapsTile(g.grid, p, Tile.Hazard, 0.15)).toBe(false);
     });
   }
+
+  it("switched on: the body never ends over a hazard's edge, so the hazard check after the talk does nothing", () => {
+    // The reader's case: the middle stays on safe floor while the body would be eased over the hazard beside it,
+    // and hazardCheck (which judges the body's overlap) would then hurt the player and put them back.
+    T.npcSpace = 0.95;
+    const { g, npc } = regional();
+    const col = 9;
+    for (let y = 1; y < 10; y++) g.grid.set(col, y, Tile.Hazard);
+    const p = g.player;
+    // A safe spot right beside the hazard: the body reaches 0.1 into its column, inside the margin.
+    p.x = col + 1 + p.w / 2 - 0.1;
+    p.y = 5.5;
+    npc.x = p.x + 0.6;
+    npc.y = p.y;
+    hazardCheck(g);
+    const hp = g.state.player.hp;
+    const x0 = p.x;
+    startDialogue(g, g.spec.npcs.find((n) => n.id === npc.ref)!.dialogue, npc.ref);
+    run(g, 60);
+    const eased = p.x;
+    expect(eased).toBeLessThanOrEqual(x0);
+    hazardCheck(g);
+    expect(g.state.player.hp).toBe(hp);
+    expect(p.x).toBe(eased);
+    expect(p.alive).toBe(true);
+  });
 
   it("switched on: walking is untouched (the player still walks straight through the NPC's spot)", () => {
     T.npcSpace = 0.95;

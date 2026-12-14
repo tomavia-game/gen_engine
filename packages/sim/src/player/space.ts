@@ -11,9 +11,14 @@
 import { DT, Tile, TOP } from "@gen/spec";
 import type { Entity } from "../entity";
 import type { Game } from "../game";
-import { moveBody } from "../world/collide";
+import { moveBody, overlapsTile } from "../world/collide";
+import { HAZARD_MARGIN } from "./common";
 
-const unsafe = (t: number) => t === Tile.Water || t === Tile.Pit || t === Tile.Hazard;
+/** Where hazardCheck (player/common.ts) would hurt the player or water would take them: the same overlap, the same margin. */
+function unsafe(g: Game, p: Entity): boolean {
+  const t = g.grid.atf(p.x, p.y);
+  return t === Tile.Pit || t === Tile.Water || overlapsTile(g.grid, p, Tile.Hazard, HAZARD_MARGIN);
+}
 
 export function npcSpace(g: Game): number {
   return g.spec.open ? TOP.npcSpaceOpen : TOP.npcSpace;
@@ -49,9 +54,16 @@ export function talkSpace(g: Game): void {
   const nx = d > 1e-4 ? dx / d : 0;
   const ny = d > 1e-4 ? dy / d : 1;
   const step = Math.min(space - d, TOP.npcPush * DT);
-  // Never off safe ground: where the step would put the player's middle on water, a pit or a hazard they are not
-  // already standing on, they stay where they are (as against a wall).
-  if (unsafe(g.grid.atf(p.x + nx * step, p.y + ny * step)) && !unsafe(g.grid.atf(p.x, p.y))) return;
+  // Never off safe ground. The step is judged where it really ends (moveBody resolves x and y apart, so against a
+  // wall that is not the point aimed at) and the way hazardCheck judges the player: a hazard by the body's overlap
+  // with its margin, a pit or water by the middle. A step that would leave safe ground is not taken.
+  const was = unsafe(g, p);
+  const x = p.x;
+  const y = p.y;
   moveBody(g.grid, null, p, nx * step, ny * step, 0);
+  if (!was && unsafe(g, p)) {
+    p.x = x;
+    p.y = y;
+  }
   p.vx = p.vy = 0;
 }
