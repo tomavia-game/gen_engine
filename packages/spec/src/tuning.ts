@@ -250,8 +250,11 @@ export const CLOCK = {
   day: 7,
   dusk: 18,
   night: 20,
-  /** Seconds of warning before night falls when nights are dangerous (the least; far from shelter it comes earlier). */
-  duskWarning: 30,
+  /**
+   * Seconds of warning before night falls when nights are dangerous (the least; far from shelter it comes
+   * earlier, up to `warnMax`). Research note 8.2 #7: dusk gives 60-90 s.
+   */
+  duskWarning: 60,
   /**
    * Far from shelter the warning comes early enough to walk back: the straight line to the nearest
    * shelter times `walkDetour` (roads and walls make the way longer), at walking speed, plus `homeSlack`
@@ -470,8 +473,12 @@ export const ECONOMY = {
 export const BLOCKS = {
   /** Hits to mine by hardness tier (with a tier-1 tool of the right kind divide by power[1]). */
   hits: [1, 3, 5, 8, 12],
-  /** Damage per hit by tool tier, indexed 0..5 (0 = hand). */
-  power: [1, 1.6, 2.4, 3.4, 4.6, 6],
+  /**
+   * Damage per hit by tool tier, indexed 0..5 (0 = hand). Each tier is 1.5x the one below and the
+   * first right tool about 3x the bare hand (research note 8.2 #1: wood, stone, iron each cut the
+   * time by 1.5-2x).
+   */
+  power: [1, 1.6, 2.4, 3.6, 5.4, 8.1],
   /** A hit with the wrong tool kind (or by hand) counts this much. */
   wrongTool: 0.5,
   /** Reach for mining and placing, tiles from the player's centre. */
@@ -745,8 +752,8 @@ export const STORY = {
 
 /** V1 survival depth (sim). */
 export const NEEDS = {
-  /** Seconds from full to empty, by spec.open.needs.hunger and .warmth 1..5. */
-  hungerSeconds: [900, 720, 560, 420, 300],
+  /** Seconds from full to empty, by spec.open.needs.hunger and .warmth 1..5. Hunger: 20 to 8 minutes (research note 8.2 #5). */
+  hungerSeconds: [1200, 960, 780, 600, 480],
   warmthSeconds: [240, 190, 150, 120, 90],
   /** Below this share the HUD warns; at 0 health drains by this percent of max per second, never below `floorPct`. */
   low: 0.25,
