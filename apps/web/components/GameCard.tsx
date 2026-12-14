@@ -2,12 +2,13 @@ import Link from "next/link";
 import type { GameRecord } from "@gen/spec";
 import { contentNotice } from "../lib/mature";
 import { modelTag, SAVANT_COPY } from "../lib/models";
-import { timeAgo, viewLabel } from "../lib/site";
+import { difficultyLabel, timeAgo, viewLabel } from "../lib/site";
 import styles from "./GameCard.module.css";
 
 export function GameCard({ game, now, priority = false }: { game: GameRecord; now?: number; priority?: boolean }) {
   // Only a non-default writer is named, as on the progress screens.
   const writer = modelTag(game.model);
+  const level = difficultyLabel(game.difficulty);
   return (
     <article className={styles.card}>
       <div className={styles.frame}>
@@ -34,7 +35,14 @@ export function GameCard({ game, now, priority = false }: { game: GameRecord; no
         </h3>
         <p className={styles.tagline}>{game.tagline}</p>
         <p className={styles.meta}>
-          <time dateTime={new Date(game.createdAt).toISOString()}>{timeAgo(game.createdAt, now)}</time>
+          <span className={styles.when}>
+            <time dateTime={new Date(game.createdAt).toISOString()}>{timeAgo(game.createdAt, now)}</time>
+            {level ? (
+              <span className={styles.level} title="The difficulty it was made and playtested for" data-testid="difficulty-tag">
+                {level}
+              </span>
+            ) : null}
+          </span>
           <span aria-hidden="true" className={styles.play}>
             Play →
           </span>

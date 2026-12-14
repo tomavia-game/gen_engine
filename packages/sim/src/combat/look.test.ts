@@ -21,10 +21,14 @@ import { aimDir } from "./aim";
  * docs/FLESHOUT.md systems (tutorial, stealth, life and the rest) joined the open-world state, and
  * for the city when the prompt began to show only what the Interact press goes to (a car and a person
  * both in reach: one of them is flagged, not both), and again for the city when hostile spawns moved out past
- * every camera's view (core/safety.ts hostileClear: an ambient enemy no longer appears 30 to 32 tiles away).
+ * every camera's view (core/safety.ts hostileClear: an ambient enemy no longer appears 30 to 32 tiles away),
+ * and again for the city when the driving model changed (front-loaded thrust, speed-sensitive steering, glancing
+ * wall contacts and spins from off-centre hits: the stream's traffic drives differently; stream C, driving),
+ * and for the survival game when the mechanics parity round (sim/src/parity) changed its numbers: slower
+ * hunger, an earlier dusk warning, stronger tools from tier 3 and the top-view soft lock.
  * A change here means the open-world simulation changed: record it again on purpose.
  */
-const GOLDEN: Record<string, number> = { open_saltmarrow: 862917739, open_sundered_vale: 2945781852 };
+const GOLDEN: Record<string, number> = { open_saltmarrow: 4204001532, open_sundered_vale: 2864712925 };
 
 function replay(id: string, frame: (t: number) => InputFrame, ticks = 900): Game {
   const g = openGame(openSpec(id, true), {}, 3);

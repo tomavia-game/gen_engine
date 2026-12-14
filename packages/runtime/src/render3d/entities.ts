@@ -23,6 +23,7 @@ import type { Lighting } from "./lighting";
 import type { Telegraphs3 } from "./telegraphs";
 import { fadeAlpha } from "./billboard";
 import { viewFacing } from "./facing";
+import { isJump, prevPose, ticksSince } from "./open/smooth";
 
 /**
  * F1: how the camera sees the entities this frame. Overhead (R1) is the default; chase
@@ -299,10 +300,12 @@ export class Entities3 {
       g.seen = true;
       g.e = e;
       if (tick !== g.tick) {
-        const jump = Math.hypot(e.x - g.cx, e.y - g.cy) > 3;
-        g.px = jump ? e.x : g.cx;
-        g.py = jump ? e.y : g.cy;
-        g.pz = jump ? e.z : g.cz;
+        // From the pose one tick back, even when this frame ran several steps (render3d/open/smooth.ts).
+        const n = ticksSince(g.tick, tick);
+        const jump = isJump(Math.hypot(e.x - g.cx, e.y - g.cy), n, 3);
+        g.px = jump ? e.x : prevPose(g.cx, e.x, n);
+        g.py = jump ? e.y : prevPose(g.cy, e.y, n);
+        g.pz = jump ? e.z : prevPose(g.cz, e.z, n);
         g.cx = e.x;
         g.cy = e.y;
         g.cz = e.z;

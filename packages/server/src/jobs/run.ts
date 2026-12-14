@@ -1,14 +1,19 @@
-import type { PipelineInput } from "@gen/spec";
+import type { Job, PipelineInput, PipelineOutput } from "@gen/spec";
 import type { ServerDeps } from "../deps";
 import type { StoredJob } from "../storage/types";
 import { publishVersion } from "../publish";
 import { isConfirmedMature } from "../mature";
 import { JobHost } from "./host";
 import { classifyFailure } from "./failure";
+import { failureDetail, saveBuildRecord } from "./record";
 import { runRevisionJob } from "./revise";
 
 export const FAILED_MESSAGE = "Something went wrong while making your game. Please try again with the same idea or a new one.";
 export const REVISE_FAILED = "We couldn't change the plan this time. You can build it as it is, or ask for the change again.";
+export const PLAN_WRITING_NOTE = "Writing the plan";
+export const PLAN_REVISING_NOTE = "Revising the plan with your change";
+/** Past intake (5) and short of the build's first step: what the bar shows while the plan is written. */
+const PLAN_START_PCT = 8;
 export const CHANGE_REFUSED = "We couldn't make that change. The plan below is unchanged.";
 
 /**
@@ -28,6 +33,11 @@ async function planPhase(deps: ServerDeps, host: JobHost, input: PipelineInput):
     j.cost = host.totalCost;
     for (const s of j.stages) if (s.status === "running") s.status = "done";
   };
+  // The progress screen shows this job while the plan is written (issue #113): the design stage runs with a plain
+  // note from the start, whatever the pipeline reports later (the fake and the real one report on the same stage).
+  await host.progress({ stage: "brief", status: "running", pct: PLAN_START_PCT, note: revising ? PLAN_REVISING_NOTE : PLAN_WRITING_NOTE }).catch((err) => {
+    console.warn(`[gen/server] job ${job.id}: plan progress not recorded`, err);
+  });
   try {
     const out = await deps.pipeline.runPlan(
       { ...input, ...(job.planState !== undefined ? { plan: { state: job.planState } } : {}), ...(changes.length ? { planChanges: changes } : {}) },
@@ -65,6 +75,16 @@ async function planPhase(deps: ServerDeps, host: JobHost, input: PipelineInput):
     });
     return true;
   }
+}
+
+/**
+ * What the playtests found for the chosen difficulty, for the progress screen: the human stage's own
+ * sentence (HumanReport.line), from the report or the bundle. Nothing when the stage did not run.
+ */
+export function playtestOf(out: Pick<PipelineOutput, "report" | "bundle">): Job["playtest"] | undefined {
+  const human = out.report.human ?? out.bundle.human;
+  const line = human?.line?.trim();
+  return human && line ? { difficulty: human.difficulty, line } : undefined;
 }
 
 /**
@@ -126,6 +146,7 @@ export async function runJob(jobId: string, deps: ServerDeps): Promise<void> {
       ...(isConfirmedMature(job.mature) ? { mature: { themes: job.mature!.themes } } : {}),
       ...(out.reference ? { reference: out.reference } : {}),
     });
+    const playtest = playtestOf(out);
     await host.update((j) => {
       j.status = "done";
       j.gameId = gameId;
@@ -133,11 +154,18 @@ export async function runJob(jobId: string, deps: ServerDeps): Promise<void> {
       j.cost = host.totalCost;
       if (out.changes?.length) j.changes = out.changes;
       if (out.reuse?.lines.length) j.reuse = out.reuse;
+      if (playtest) j.playtest = playtest;
       delete j.draftBundleUrl;
       for (const s of j.stages) {
         if (s.status === "pending") s.status = "skipped";
         if (s.status === "running") s.status = "done";
       }
+    });
+    // How the game was made, for operators (jobs/record.ts): never public, never fails the job.
+    await saveBuildRecord(storage, {
+      v: 1, jobId, gameId, outcome: "done", at: new Date().toISOString(), seconds: Math.round((Date.now() - started) / 1000), cost: host.totalCost,
+      ...(out.changes?.length ? { changes: out.changes } : {}),
+      pipeline: out.record ?? { report: out.report },
     });
     console.log(`${visualLogLine(out.report.issues)} (job ${jobId})`);
     console.log(`[gen/server] job ${jobId} done in ${Date.now() - started} ms, $${host.totalCost.usd.toFixed(3)}, report ok=${out.report.ok}`);
@@ -157,5 +185,12 @@ export async function runJob(jobId: string, deps: ServerDeps): Promise<void> {
     } catch (writeErr) {
       console.error(`[gen/server] job ${jobId}: could not record failure`, writeErr);
     }
+    // What the failed run carried (the ladder, the blocking issues, the game as written), for operators.
+    const detail = failureDetail(err);
+    await saveBuildRecord(storage, {
+      v: 1, jobId, gameId, outcome: "failed", at: new Date().toISOString(), seconds: Math.round((Date.now() - started) / 1000), cost: host.totalCost,
+      ...(host.job.failure ? { failure: host.job.failure } : {}),
+      ...(detail ? { pipeline: detail } : {}),
+    });
   }
 }

@@ -21,6 +21,8 @@ import type { OpenBot } from "./bot";
 import { along, project, RoadMap, type Route } from "./roads";
 
 const SHARP = (50 * Math.PI) / 180;
+/** The sidestep after a second reverse: this far off the nose (radians). */
+const SIDESTEP = 1.0;
 /** Walking distance a bot will go to fetch a vehicle. */
 const FETCH = 14;
 /** Tiles to a building's door the bot will go to hide from the law. */
@@ -48,6 +50,10 @@ export class Driver {
   private lastPos = { x: 0, y: 0, t: 0, sp: 0 };
   private reverseUntil = -1;
   private reverses = 0;
+  /** After the second reverse in a row: pull forward to one side until this tick (sidestep past what blocks the nose). */
+  private sideUntil = -1;
+  private sideFlip = false;
+  private sideSign = 0;
   /** The vehicle last left wedged: not taken again for a while. */
   private wedged = { id: -1, t: -1e9 };
   /** Ticks spent rolling backwards along a route, and the end of a forced U-turn. */
@@ -195,6 +201,8 @@ export class Driver {
     // Still gathering speed (a heavy van takes seconds to reach top speed): that is headway too.
     const gaining = sp > this.lastPos.sp + 0.6 && sp > 1;
     this.lastPos = { x: v.x, y: v.y, t, sp };
+    // Backing off and stepping aside covers little ground on purpose: judge headway again once the sidestep is done.
+    if (t < this.sideUntil) return null;
     // Stuck: barely moved, or slow and not speeding up. A heavy van turning a corner covers little ground
     // in a second while still rolling: that is not stuck (reversing it then is what wedges it).
     // Pulling away from a standstill (just out of a turn round) covers little ground in its first second but
@@ -213,6 +221,14 @@ export class Driver {
       }
       if (this.reverses > 3) this.reverses = 0;
       this.reverseUntil = t + 60;
+      // Backing off and driving at the same spot again does not get past a row of posts or a corner the route's
+      // straight line crosses (a van boarded in a fenced lot): from the second reverse on, come forward to one
+      // side, the look-ahead's side first, then the other.
+      if (this.reverses >= 2) {
+        this.sideUntil = this.reverseUntil + 50 + 40 * (this.reverses - 2);
+        this.sideFlip = this.reverses >= 3;
+        this.sideSign = 0;
+      }
       this.route = null;
     } else if (moved >= 4) this.reverses = 0;
     return null;
@@ -274,6 +290,14 @@ export class Driver {
       dx = -hx;
       dy = -hy;
       mag = 0.8;
+    } else if (t < this.sideUntil && t >= this.turnUntil) {
+      const hx = Math.cos(v.dir);
+      const hy = Math.sin(v.dir);
+      if (!this.sideSign) this.sideSign = (hx * dy - hy * dx >= 0 ? 1 : -1) * (this.sideFlip ? -1 : 1);
+      const a = v.dir + this.sideSign * SIDESTEP;
+      dx = Math.cos(a);
+      dy = Math.sin(a);
+      mag = 0.7;
     } else {
       const far = along(route.points, at + 14 + speed * 0.5);
       const a1 = Math.atan2(look.y - v.y, look.x - v.x);

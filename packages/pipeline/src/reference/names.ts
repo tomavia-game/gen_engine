@@ -31,6 +31,53 @@ export const NAMES_MAX_CARDS = 6;
 export const NAMES_MAX = 40;
 /** How long the pipeline waits for the cards before writing the brief without the list. */
 export const NAMES_LOAD_MS = 3000;
+/**
+ * Longest names block, in characters (code review 2, item 10). The list is cut to fit, from the end
+ * (heroes and titles are first), so this block is never the one storedContext drops whole for size.
+ */
+export const NAMES_BLOCK_MAX = 900;
+/** A taken name is at most this many words and characters (code review 2, item 10). */
+export const TAKEN_NAME_MAX_WORDS = 4;
+export const TAKEN_NAME_MAX_CHARS = 30;
+
+/**
+ * A name as it may be stored on a card or shown to a writing stage, or "" when it may not be
+ * (code review 2, item 10). A taken name comes from another creator's game and goes into this
+ * game's prompts, so it must read as a name and nothing else: letters of any script, digits,
+ * spaces, apostrophes and hyphens only (one trailing period is let go, "Jr."), at most
+ * TAKEN_NAME_MAX_WORDS words and TAKEN_NAME_MAX_CHARS characters. Anything else (a newline,
+ * quotes, colons, brackets, slashes, a sentence) drops the name whole rather than cleaning it,
+ * since a short instruction written as a quest title must not reach a prompt in any form.
+ */
+export function admissibleTakenName(s: unknown): string {
+  if (typeof s !== "string") return "";
+  if (/[\r\n\u2028\u2029]/.test(s)) return "";
+  const name = s.normalize("NFKC").replace(/[ \t]+/g, " ").trim().replace(/\.$/, "").trim();
+  if (name.length < 2 || name.length > TAKEN_NAME_MAX_CHARS) return "";
+  if (!/^[\p{L}\p{M}\p{N}' \u2019-]+$/u.test(name)) return "";
+  if (name.split(" ").length > TAKEN_NAME_MAX_WORDS) return "";
+  return name;
+}
+
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * The taken names the creator did not write themselves (code review 2, item 4): a name that
+ * occurs in any of `creatorTexts` (the prompt, the design-sheet note, plan change requests) as
+ * whole words, ignoring case and with any run of whitespace between its words, is the creator's
+ * own and is never listed as a name to avoid. "Luna" is dropped by "a hero named Luna" and by
+ * "rename the hero to luna"; it is kept for "a lunar base" (only part of a word).
+ */
+export function withoutCreatorNames(names: readonly string[], creatorTexts: readonly (string | undefined)[]): string[] {
+  const text = creatorTexts.filter((t): t is string => typeof t === "string" && !!t.trim()).map((t) => t.normalize("NFKC")).join("\n");
+  if (!text) return [...names];
+  return names.filter((n) => {
+    const words = n.normalize("NFKC").trim().split(/\s+/).filter(Boolean);
+    if (!words.length) return true;
+    const re = new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${words.map(escapeRe).join("\\s+")}(?![\\p{L}\\p{M}\\p{N}])`, "iu");
+    return !re.test(text);
+  });
+}
 
 /**
  * PIPELINE_REFERENCES: "0" switches references off, names included; "art" (the default) and
@@ -52,10 +99,11 @@ export function takenNames(cards: ReferenceCard[], query: ReferenceQuery): strin
   const out: string[] = [];
   const seen = new Set<string>();
   const add = (n: unknown) => {
-    if (typeof n !== "string" || out.length >= NAMES_MAX) return;
-    const name = n.replace(/\s+/g, " ").trim().slice(0, 60);
+    if (out.length >= NAMES_MAX) return;
+    // Old cards were stored before the name rules: read through them again (item 10).
+    const name = admissibleTakenName(n);
     const key = name.toLowerCase();
-    if (name.length < 2 || seen.has(key)) return;
+    if (!name || seen.has(key)) return;
     seen.add(key);
     out.push(name);
   };
@@ -68,13 +116,16 @@ export function takenNames(cards: ReferenceCard[], query: ReferenceQuery): strin
 
 /**
  * The taken-names list for a run, before its brief: [] without a library, with references off,
- * when loading fails, or when the cards have not answered within `timeoutMs`.
+ * when loading fails, or when the cards have not answered within `timeoutMs`. Names the creator
+ * wrote in `creator` (prompt, note, plan changes) are left out (withoutCreatorNames).
  */
 export async function loadTakenNames(input: {
   host: PipelineHost;
   axes: Record<string, string>;
   open?: string;
   prompt: string;
+  /** Everything the creator wrote for this game: the prompt, the design-sheet note, plan change requests. */
+  creator: readonly (string | undefined)[];
   mature: boolean;
   log?: (s: string) => void;
   timeoutMs?: number;
@@ -92,7 +143,9 @@ export async function loadTakenNames(input: {
       return [];
     }
     if (!Array.isArray(cards) || !cards.length) return [];
-    const names = takenNames(cards, queryOf(input));
+    const all = takenNames(cards, queryOf(input));
+    const names = withoutCreatorNames(all, input.creator);
+    if (names.length < all.length) log(`[names] ${all.length - names.length} taken names left out: the creator asked for them`);
     if (names.length) log(`[names] ${names.length} names taken by close published games`);
     return names;
   } catch (err) {
@@ -152,12 +205,16 @@ export const NAMES_HEADER = "# Names already used";
  */
 export function takenNamesBlock(names: readonly string[] | undefined): string {
   if (!names?.length) return "";
-  const lines = [
+  const block = (list: readonly string[]) => [
     NAMES_HEADER,
-    `Names already used by other published games. This game needs its own: do not use any of these for the hero, a character, a place, a quest or the title: ${names.join(", ")}.`,
+    `Names already used by other published games. This game needs its own: do not use any of these for the hero, a character, a place, a quest or the title: ${list.join(", ")}.`,
     "Its story and characters must also be its own, not a retelling.",
-  ];
-  return lines.join("\n");
+  ].join("\n");
+  // Cut from the end (the list is heroes and titles first) until the block fits NAMES_BLOCK_MAX.
+  let n = names.length;
+  let text = block(names);
+  while (n > 1 && text.length > NAMES_BLOCK_MAX) text = block(names.slice(0, --n));
+  return text.length > NAMES_BLOCK_MAX ? "" : text;
 }
 
 /** The line added to the brief's user message when it is asked again because its hero or title is taken. */

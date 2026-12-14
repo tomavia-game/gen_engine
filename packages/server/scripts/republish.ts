@@ -34,7 +34,7 @@ const config = loadConfig(process.env);
 const rows = await republishGames({ storage: createStorage(config), pipeline: selectPipeline(config.pipeline) }, ids, { apply, env: process.env });
 for (const r of rows) {
   const verdict = { unchanged: "passes", would_republish: "passes with new numbers", republished: "republished", not_proved: "fails", skipped: "skipped" }[r.outcome];
-  console.log(`::notice title=${verdict}::${r.id} "${r.title}": ${r.note}${r.seconds !== undefined ? ` (${r.seconds} s)` : ""}`);
+  console.log(`::notice title=${verdict}::${r.id} "${r.title}": ${r.note}${r.codes?.length ? ` [${r.codes.join(", ")}]` : ""}${r.seconds !== undefined ? ` (${r.seconds} s)` : ""}`);
   for (const n of r.notes) console.log(`  ${n}`);
 }
 const count = (o: string) => rows.filter((r) => r.outcome === o).length;
