@@ -1,0 +1,21 @@
+{
+  "order": 5,
+  "round_a": true,
+  "slug": "clockwork-mouse",
+  "kind": "Round A's prompt and answers again. side view precision platformer, quick, tough",
+  "prompt": "A precision platformer seen from the side. I am a clockwork mouse climbing up the inside of a giant grandfather clock: wall jumps, a mid-air dash, swinging pendulums, spinning gears and falling weights. Short hard rooms with quick restarts, a few beetles to stomp, and a mechanical owl boss at the top by the clock face.",
+  "answers": {
+    "view": "side",
+    "structure": "stages",
+    "length": "quick",
+    "difficulty": "tough",
+    "progression": "abilities"
+  },
+  "controls": {
+    "preset": "arrows"
+  },
+  "revisions": [
+    "Add two more rooms to climb before the owl, with pendulums and moving gears to jump across.",
+    "Make the owl boss a bit easier."
+  ]
+}
