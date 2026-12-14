@@ -77,7 +77,8 @@ export interface BossCheck {
   profile: HumanProfileId;
   result?: { tries: number; wonShare: number; firstTryShare: number; seconds: number; hpLostPct: number; verdict: "ok" | "hard" | "trivial" };
 }
-export type CheckBossFight = (spec: GameSpec, bossId: string, balance: Record<string, number>, o?: { seeds?: number[] }) => BossCheck | Promise<BossCheck>;
+/** G's signature (dynamic/human/check.ts, commit 90fe328a): `seeds` is how many seeds each fight is measured on. */
+export type CheckBossFight = (spec: GameSpec, bossId: string, balance: Record<string, number>, o?: { seeds?: number }) => BossCheck | Promise<BossCheck>;
 
 const median = (xs: number[]) => {
   const s = [...xs].sort((a, b) => a - b);
@@ -119,9 +120,9 @@ const checkStage = (bossId: string, balance: Record<string, number>, seeds: numb
 });
 
 /** This base's measure of one boss fight for the game's own players (see BossCheck). */
-export async function localCheck(spec: GameSpec, bossId: string, balance: Record<string, number>, o: { seeds?: number[] } = {}): Promise<BossCheck> {
+export async function localCheck(spec: GameSpec, bossId: string, balance: Record<string, number>, o: { seeds?: number } = {}): Promise<BossCheck> {
   let seen: StageContext | undefined;
-  const stage = checkStage(bossId, balance, o.seeds ?? Array.from({ length: HUMAN_SEEDS }, (_, i) => spec.meta.seed + 1 + i));
+  const stage = checkStage(bossId, balance, Array.from({ length: o.seeds ?? HUMAN_SEEDS }, (_, i) => spec.meta.seed + 1 + i));
   const spy: VerifyStage = { ...stage, run: (ctx) => ((seen = ctx), stage.run(ctx)) };
   await createVerify({ stages: [staticStage({ textFinder }), spy] })(spec, {});
   const difficulty = spec.meta.difficulty as Difficulty;
