@@ -2,7 +2,7 @@
 
 2026-12-14, from 09:50 UTC. Independent readers (no part in writing the code, read-only, each given one slice and the project's rules) read the tree with the final tips of the mechanics, gallery, revise and controls streams merged (`5f7e558c`) against what is live (`f6758bc6`). The slices were chosen as the code that no reader had seen in its final form: revising and controls (reviewed once, early, in code review 1), play telemetry after the fixes of code review 3, and the simulation changes, which no reader had seen at all. Further slices (the visual plan, the regional ladder, the fixes of code review 4) are appended as their tips arrive.
 
-The rulings are the lead session's. "Before the push" means the push of Milestone 1 to `main` waits for it. "Milestone 1 if small" means a tested follow-up tip by the time named to the stream, otherwise Milestone 2. Each reader's report follows the rulings word for word.
+The rulings are the lead session's. "Before the push" means the push of Milestone 1 to `main` waits for it. "Milestone 1 if small" means a tested follow-up tip by the time named to the stream, otherwise Milestone 2. Each reader's report follows the rulings word for word. One exception: in part d, finding 1, the list of the fifteen titles and the example names built from them are left out (they are the keys of `COMMON_PHRASE_NAMES` in `packages/design/src/names.ts`); nothing else in any report is changed.
 
 ## Rulings
 
