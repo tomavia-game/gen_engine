@@ -128,6 +128,8 @@ async function main() {
     ...errors.map((e) => `ERROR ${e.code} ${e.path}: ${e.message}`),
     ...warns.map((e) => `warn ${e.code} ${e.path}: ${e.message}`),
     ...debug.notes.map((n) => `note ${n}`),
+    // What the creator sees under "What we changed" (Job.changes).
+    ...(output.changes ?? []).map((c) => `change ${c}`),
   ].join("\n");
   await writeFile(path.join(outDir, "summary.txt"), summary + "\n");
   console.log(`\n${summary}\n\nwrote ${outDir}`);

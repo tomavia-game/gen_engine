@@ -307,7 +307,7 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
   await run.progress("fill", "running", 74, { note: "Checking the game's text" });
   const text = await textPass(run, { brief, skeleton, ...fill, ...(canonical.open ? { open: canonical.open } : {}) });
   const sections: Sections = text.sections;
-  if (deps.stopAfter === "static") return staticOnly(run, sections, text, models, meter, deadline, assets, policy);
+  if (deps.stopAfter === "static") return staticOnly(run, sections, text, models, meter, deadline, assets, policy, upFront);
   let rr: RepairResult;
   try {
     rr = await verifyAndRepair(run, sections);
@@ -350,7 +350,7 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
 }
 
 /** The stopAfter "static" ending: one build and static verification, the authored game as it stands. */
-async function staticOnly(run: Run, sections: Sections, text: TextPassResult, models: Models, meter: CostMeter, deadline: Deadline, assets: AssetJob, policy: ReturnType<typeof policyFor>): Promise<{ output: PipelineOutput; debug: PipelineDebug }> {
+async function staticOnly(run: Run, sections: Sections, text: TextPassResult, models: Models, meter: CostMeter, deadline: Deadline, assets: AssetJob, policy: ReturnType<typeof policyFor>, changes: string[] = []): Promise<{ output: PipelineOutput; debug: PipelineDebug }> {
   const built = build(run, sections);
   const v = await runVerify(built.spec, { staticOnly: true });
   void assets;
@@ -358,7 +358,7 @@ async function staticOnly(run: Run, sections: Sections, text: TextPassResult, mo
   for (const r of built.repairs) v.report.issues.push({ code: "compile.repair", severity: "info", path: "", message: r, fixed: true });
   await run.progress("publish", "done", 100, { note: "Stopped after static checks" });
   return {
-    output: { bundle: { spec: markMature(v.spec, policy), assets: { version: 1, slots: {} } as unknown as GameBundle["assets"], balance: {} }, report: v.report, cost: meter.total() },
+    output: { bundle: { spec: markMature(v.spec, policy), assets: { version: 1, slots: {} } as unknown as GameBundle["assets"], balance: {} }, report: v.report, cost: meter.total(), ...(changes.length ? { changes } : {}) },
     debug: {
       timings: run.timings, notes: run.notes, sections, routing: models.routing(), breakdown: meter.breakdown(),
       repair: { rounds: 0, degraded: [], compileRepairs: built.repairs, ladder: { path: "unplayed", fullRuns: 0, seeds: [], fixes: [], codes: [], runs: [], steps: [], cut: [], authoredRegions: built.spec.regions.length } },

@@ -3,7 +3,7 @@ import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { CostMeter } from "../providers/cost";
 import { Pace } from "../providers/pace";
 import { SUBQ_PROFILE } from "../providers/subq";
-import { prepareRun, PipelineError } from "../run";
+import { prepareRun, PipelineError, runPipelineDetailed } from "../run";
 import { FakeModels, VirtualClock, fakeHost } from "../testing/fake";
 import type { IntakeState } from "../authoring/axes";
 import { intake } from "./intake";
@@ -91,6 +91,20 @@ describe("a Savant run decides before the brief", () => {
     // The regional deadline, stretched by the slow pace, inside the wall.
     expect(deadline.totalMs).toBeGreaterThan(Math.round(170_000 * SUBQ_PROFILE.deadlineScale));
     expect(deadline.totalMs).toBeLessThanOrEqual(900_000 - 60_000 - 30_000 - 30_000);
+  });
+  it("builds the regional game and puts the line in the job's changes", async () => {
+    const clock = new VirtualClock();
+    const meter = new CostMeter();
+    const models = new FakeModels(OPEN_FIXTURES.open_saltmarrow!, clock, meter);
+    const state = await openState(clock, meter, models);
+    const h = fakeHost({ env: { PIPELINE_OPEN_WORLD: "1", PIPELINE_NO_IMAGES: "1", MODEL_PRESET: "savant" } });
+    const input = { jobId: "j", gameId: "g", prompt: "p", answers: {}, intake: { ...state, pace: at(55).snapshot() }, seed: 1 };
+    const { output, debug } = await runPipelineDetailed(input, h.host, { models, meter, clock, log: () => {}, stopAfter: "static" });
+    expect(output.bundle.spec.open).toBeUndefined();
+    expect(output.bundle.spec.meta.view).toBe("top");
+    expect(models.calls).not.toContain("story");
+    expect(output.changes).toEqual([SLOW_OPEN_CHANGE]);
+    expect(debug.notes.join("\n")).toMatch(/made a regional top-view adventure/);
   });
   it("fails early with the plain message when nothing fits", async () => {
     const s = await setup(25);
