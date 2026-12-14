@@ -105,8 +105,8 @@ export function startStateImages(run: Run, job: AssetJob, preview: GameSpec): Re
       const made = asResolved();
       const plan = planVisuals(preview, made, v.manifest);
       for (const e of earnedStateImages(preview, plan, made, v.manifest, prominence)) {
-        if (ready.has(readyKey(e)) || takeFor(run, e, { takeImage: () => job.takeImage(), files: v.files })) continue;
-        ready.set(readyKey(e), editImage(run, preview, e, v.files.get(e.slot)!, () => job.settleImage()));
+        if (ready.has(readyKey(e)) || takeFor(run, e, { takeImage: () => job.takeImage("edit"), files: v.files })) continue;
+        ready.set(readyKey(e), editImage(run, preview, e, v.files.get(e.slot)!, () => job.settleImage("edit")));
       }
     };
     startPoses();
@@ -157,7 +157,7 @@ export async function actOnPlan(run: Run, job: AssetJob, bundle: GameBundle, rea
   const prelim = planVisuals(bundle.spec, bundle.assets, manifestOf(lib, bundle.assets));
   const files = job.planView().files;
   const earned = earnedStateImages(bundle.spec, prelim, bundle.assets, lib, prominence);
-  const stateImages = await makeStateImages(run, bundle.spec, bundle.assets, earned, { takeImage: () => job.takeImage(), settleImage: () => job.settleImage(), files }, on, ready);
+  const stateImages = await makeStateImages(run, bundle.spec, bundle.assets, earned, { takeImage: () => job.takeImage("edit"), settleImage: () => job.settleImage("edit"), files }, on, ready);
   const used = new Set(earned.map(readyKey));
   const unused = [...ready.keys()].filter((k) => k && !used.has(k));
   if (unused.length) run.log(`[visuals] state images started early but no longer earned on the final spec: ${unused.join(", ")}`);

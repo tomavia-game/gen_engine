@@ -25,6 +25,7 @@ import { resolveStateSlots } from "./states";
 import { ReferenceUse } from "./reference";
 import { spriteQueue } from "./spend";
 import { cardHeroMismatch } from "./cardhero";
+import { imageHoldUsd, type ImageCallKind } from "../providers/cost";
 
 export const STYLE_BIBLE =
   "Hand-painted storybook 2D game art: soft gouache and watercolor texture, clean readable silhouette, thin dark warm-brown ink outline of even weight, gentle three-tone shading with light from the upper left, rich slightly muted colors. No text, no watermark, no ground shadow, no scenery.";
@@ -55,11 +56,24 @@ export const offlineFit = (p: OfflinePick): PickFit => (!p.slot.asset ? "none" :
 export const MODEL_MARGIN = 0.6;
 
 /**
- * The cost held on the meter for each image from when it is taken from the allowance until its call settles
- * (code review 5, f6): an upper estimate of one medium image, an edit's input picture included
- * (`perImageFallback` is $0.045; a measured state image cost about $0.048).
+ * The image calls the asset stage and the visual plan make, as far as their price goes: the title card is a
+ * 1536x1024 picture, a sprite a 1024x1024 one, a state image an edit of a sprite (one input picture). The calls
+ * read their size and quality from here, so the cost hold of each kind matches the call it covers.
  */
-export const IMAGE_RESERVE_USD = 0.06;
+export const IMAGE_CALLS = {
+  titlecard: { size: "1536x1024", quality: "medium" },
+  sprite: { size: "1024x1024", quality: "medium" },
+  edit: { size: "1024x1024", quality: "medium", edit: true },
+} as const satisfies Record<string, ImageCallKind>;
+export type ImageKind = keyof typeof IMAGE_CALLS;
+
+/**
+ * The cost held on the meter for an image of this kind from when it is taken from the allowance until its call
+ * settles (code review 5, f6; stream B c1): the most one attempt of that call can cost by the prices table
+ * (cost.ts `imageHoldUsd`). At today's prices: sprite $0.048, title card $0.0705, edit $0.063. It replaced one
+ * flat $0.06, which was under the title card's real cost (about $0.066).
+ */
+export const imageHold = (kind: ImageKind): number => imageHoldUsd(IMAGE_CALLS[kind]);
 
 /** A fit that marks a slot for a custom sprite. */
 export const needsSprite = (fit: PickFit | undefined): boolean => !fit || fit === "poor" || fit === "wrong_kind" || fit === "none";
@@ -76,8 +90,8 @@ export class AssetJob {
   private titleHero?: Asset;
   titleCard?: Promise<string | undefined>;
   imagesUsed = 0;
-  /** Releases of the meter holds of images taken and not yet settled (`takeImage`, `settleImage`). */
-  private holds: (() => void)[] = [];
+  /** Releases of the meter holds of images taken and not yet settled, by kind (`takeImage`, `settleImage`). */
+  private holds = new Map<ImageKind, (() => void)[]>();
   /** What came from published games close to this one (run.references): `reference.counts(resolved)`. */
   readonly reference = new ReferenceUse();
 
@@ -93,9 +107,9 @@ export class AssetJob {
    * One more image fits the count cap, the spend cap and the image switch. The spend cap counts what is spent
    * and what is held for images in flight (`meter.committed`), so parallel images cannot overshoot it.
    */
-  private canGenerate(): boolean {
+  private canGenerate(kind: ImageKind = "sprite"): boolean {
     if (this.run.host.env.PIPELINE_NO_IMAGES === "1") return false;
-    return this.imagesUsed < this.maxImages() && this.run.meter.committed + IMAGE_RESERVE_USD <= this.maxUsd();
+    return this.imagesUsed < this.maxImages() && this.run.meter.committed + imageHold(kind) <= this.maxUsd();
   }
 
   loadLibrary(): Promise<void> {
@@ -105,27 +119,42 @@ export class AssetJob {
     ));
   }
 
-  /** Title card: 1536x1024, no text, composed from the brief. Resolves to its URL. */
+  /**
+   * Title card: 1536x1024, no text, composed from the brief. Resolves to its URL, or undefined when it could not
+   * be made (it never rejects). The image's cost hold is released on every path (stream B c2): when the call
+   * settles, or in `finally` when a step before it threw (the library, the hero pick, building the request); an
+   * image whose call never went out is also given back to the count cap.
+   */
   startTitleCard(brief: BriefOut): void {
-    if (!this.takeImage()) {
+    if (!this.takeImage("titlecard")) {
       this.titleCard = Promise.resolve(undefined);
       return;
     }
+    let sent = false;
+    let settled = false;
+    const settle = () => {
+      if (settled) return;
+      settled = true;
+      this.settleImage("titlecard");
+      if (!sent) this.imagesUsed--;
+    };
     this.titleCard = timed(this.run, "titlecard", async () => {
-      // The title card draws the hero the game will show: the library character the hero's look tags pick
-      // (held for the hero slot below), described as the library describes it (issue #7).
-      await this.loadLibrary();
-      const hero = this.titleHeroFor(brief.player?.lookTags ?? "");
-      const prompt = [
-        `Title card illustration for a 2D video game, wide cinematic composition. ${brief.titleCard || `${brief.fantasy} Set in ${brief.regions?.[brief.regions.length - 1]?.name ?? "its world"}: ${brief.regions?.[brief.regions.length - 1]?.purpose ?? ""} ${brief.twist}`}`,
-        `The hero: ${brief.player?.lookTags ?? ""}.`,
-        ...(hero ? [`Draw the hero as this character: ${heroLine(hero)}`] : []),
-        `Mood: ${brief.tone}.`,
-        "Hand-painted storybook style: soft gouache and watercolor texture, thin warm-brown ink linework, gentle light from the upper left, rich slightly muted colors, strong focal point, clear negative space in the upper third.",
-        "Absolutely no text, letters, logos, signatures or watermarks anywhere in the image.",
-      ].join(" ");
       try {
-        const img = await this.run.models.image({ label: "titlecard", prompt, size: "1536x1024", quality: "medium", transparent: false, format: "jpeg", compression: 85, timeoutMs: this.run.deadline.callTimeout(90_000, 15_000) }).finally(() => this.settleImage());
+        // The title card draws the hero the game will show: the library character the hero's look tags pick
+        // (held for the hero slot below), described as the library describes it (issue #7).
+        await this.loadLibrary();
+        const hero = this.titleHeroFor(brief.player?.lookTags ?? "");
+        const prompt = [
+          `Title card illustration for a 2D video game, wide cinematic composition. ${brief.titleCard || `${brief.fantasy} Set in ${brief.regions?.[brief.regions.length - 1]?.name ?? "its world"}: ${brief.regions?.[brief.regions.length - 1]?.purpose ?? ""} ${brief.twist}`}`,
+          `The hero: ${brief.player?.lookTags ?? ""}.`,
+          ...(hero ? [`Draw the hero as this character: ${heroLine(hero)}`] : []),
+          `Mood: ${brief.tone}.`,
+          "Hand-painted storybook style: soft gouache and watercolor texture, thin warm-brown ink linework, gentle light from the upper left, rich slightly muted colors, strong focal point, clear negative space in the upper third.",
+          "Absolutely no text, letters, logos, signatures or watermarks anywhere in the image.",
+        ].join(" ");
+        const req = { label: "titlecard", prompt, ...IMAGE_CALLS.titlecard, transparent: false, format: "jpeg" as const, compression: 85, timeoutMs: this.run.deadline.callTimeout(90_000, 15_000) };
+        sent = true;
+        const img = await this.run.models.image(req).finally(settle);
         const url = await this.run.host.putAsset(this.run.gameId, "titlecard.jpg", img.bytes, "image/jpeg");
         this.generated.set("titlecard", { slot: { asset: "gen:titlecard", url }, asset: titleAsset(url) });
         await this.run.progress("assets", "running", 50, { reveal: { titleCardUrl: url } });
@@ -134,6 +163,8 @@ export class AssetJob {
         this.run.log(`[titlecard] failed: ${String((err as Error).message).slice(0, 200)}`);
         this.run.notes.push("title card generation failed");
         return undefined;
+      } finally {
+        settle();
       }
     });
   }
@@ -308,11 +339,14 @@ export class AssetJob {
   }
 
   private async generateOne(n: SlotNeed, spec: GameSpec): Promise<void> {
-    const view = spec.meta.view === "side" ? "seen from the side, facing right, full body" : "three-quarter top-down view, full body, facing the viewer slightly right";
-    const prompt = `${STYLE_BIBLE} A single game sprite on a fully transparent background, ${view}, centred with a little padding, nothing cropped: ${n.text}.${n.kind === "boss" ? " Large, imposing, readable from far away." : ""}`;
+    // Released once, when the call settles or when anything before it threw (stream B c2).
+    let settled = false;
+    const settle = () => void (!settled && ((settled = true), this.settleImage("sprite")));
     try {
+      const view = spec.meta.view === "side" ? "seen from the side, facing right, full body" : "three-quarter top-down view, full body, facing the viewer slightly right";
+      const prompt = `${STYLE_BIBLE} A single game sprite on a fully transparent background, ${view}, centred with a little padding, nothing cropped: ${n.text}.${n.kind === "boss" ? " Large, imposing, readable from far away." : ""}`;
       const img = await timed(this.run, "sprites", () =>
-        this.run.models.image({ label: `sprite:${n.key}`, fast: n.kind === "enemy", prompt, size: "1024x1024", quality: "medium", transparent: true, format: "png", timeoutMs: this.run.deadline.callTimeout(70_000, 20_000) }).finally(() => this.settleImage()),
+        this.run.models.image({ label: `sprite:${n.key}`, fast: n.kind === "enemy", prompt, ...IMAGE_CALLS.sprite, transparent: true, format: "png", timeoutMs: this.run.deadline.callTimeout(70_000, 20_000) }).finally(settle),
       );
       const id = `gen:${n.key}`;
       // Loaded on demand: sprite processing needs sharp, which searching never does.
@@ -325,6 +359,8 @@ export class AssetJob {
       this.spriteFiles.set(n.key, processed.file);
     } catch (err) {
       this.run.log(`[sprite ${n.key}] failed: ${String((err as Error).message).slice(0, 200)}`);
+    } finally {
+      settle();
     }
   }
 
@@ -388,7 +424,7 @@ export class AssetJob {
 
   /** Each slot's fit as matching left it, the generated sprites and their files. */
   planView(): { fits: ReadonlyMap<string, PickFit>; generated: ReadonlyMap<string, { slot: Slot; asset: Asset }>; files: ReadonlyMap<string, Uint8Array>; manifest: AssetManifest; canGenerate: boolean; slots: ReadonlyMap<string, Slot> } {
-    return { fits: new Map([...this.picks].map(([k, p]) => [k, p.fit])), generated: this.generated, files: this.spriteFiles, manifest: this.manifest, canGenerate: this.canGenerate(), slots: new Map([...this.picks].map(([k, p]) => [k, p.slot])) };
+    return { fits: new Map([...this.picks].map(([k, p]) => [k, p.fit])), generated: this.generated, files: this.spriteFiles, manifest: this.manifest, canGenerate: this.canGenerate("sprite"), slots: new Map([...this.picks].map(([k, p]) => [k, p.slot])) };
   }
 
   /** The early pass (matching and sprites from the preview spec), for work that follows its sprites. */
@@ -397,19 +433,21 @@ export class AssetJob {
   }
 
   /**
-   * Take one image from the game's allowance (count cap, spend cap, image switch); false when none is left.
-   * Its estimated cost is held on the meter until `settleImage` (every image call settles one take).
+   * Take one image of this kind from the game's allowance (count cap, spend cap, image switch); false when none is
+   * left. Its cost hold (`imageHold`) stays on the meter until `settleImage` of the same kind (every take settles once).
    */
-  takeImage(): boolean {
-    if (!this.canGenerate()) return false;
+  takeImage(kind: ImageKind = "sprite"): boolean {
+    if (!this.canGenerate(kind)) return false;
     this.imagesUsed++;
-    this.holds.push(this.run.meter.reserve(IMAGE_RESERVE_USD));
+    const list = this.holds.get(kind) ?? [];
+    list.push(this.run.meter.reserve(imageHold(kind)));
+    this.holds.set(kind, list);
     return true;
   }
 
-  /** An image call taken with `takeImage` has settled (its real cost is on the meter): release one hold. Holds are alike, so which one does not matter. */
-  settleImage(): void {
-    this.holds.shift()?.();
+  /** An image call taken with `takeImage` has settled (its real cost is on the meter): release one hold of its kind. Holds of a kind are alike. */
+  settleImage(kind: ImageKind = "sprite"): void {
+    this.holds.get(kind)?.shift()?.();
   }
 
   /** Make a custom sprite for each need (images already taken with `takeImage`), as the early pass does; returns the ones made. */

@@ -61,6 +61,22 @@ export const EDIT_IMAGE_IN_RATE_ESTIMATE = 2;
  */
 export const EDIT_IMAGE_IN_TOKENS_ESTIMATE = 1500;
 
+/**
+ * Image output tokens of one 1024x1024 picture by quality: what the cost hold of an image in flight is
+ * priced from (cost.ts `imageHoldUsd`). Medium is MEASURED: the medium 1024 image behind `perImageFallback`
+ * ($0.045 = 100 text tokens at $5/M plus about 1,480 image tokens at $30/M), rounded up. Low and high are
+ * ESTIMATES scaled from medium by the earlier image model's published token table (low about 0.26x, high about
+ * 3.9x medium); no stage asks for them today. Other sizes scale by pixel area (1536x1024 is 1.5x).
+ */
+export const IMAGE_OUT_TOKENS_1024: Record<"low" | "medium" | "high", number> = { low: 400, medium: 1500, high: 5900 };
+
+/**
+ * ESTIMATE: the text tokens of an image prompt, generous. The longest is the title card's (the house style,
+ * the brief's card line, the hero's look tags and library description: about 250 tokens); a sprite's or an
+ * edit's is shorter.
+ */
+export const IMAGE_PROMPT_TOKENS_ESTIMATE = 600;
+
 export const IMAGE_PRICES: Record<string, ImagePrice> = {
   "gpt-image-2.6-sunburst": { textIn: 5, imageOut: 30, perImageFallback: 0.045 },
   // Not separately measured; assumed no dearer than the main image model.
