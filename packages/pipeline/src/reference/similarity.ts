@@ -54,6 +54,11 @@ export const REFERENCE_TUNING = {
     tone: [["mysterious", "spooky"], ["heroic", "playful"], ["cozy", "playful"], ["intense", "retro_scifi"], ["bittersweet", "mysterious"]],
   } as Record<string, readonly (readonly [string, string])[]>,
   cosine: { floor: 0.72, span: 0.18 },
+  /**
+   * Ranking only (never the threshold): among cards that are close enough, a game people finished moves up and
+   * one they left moves down, by at most half of `spread` of score (finishedPct 100 and 0). Cards without play data are unmoved.
+   */
+  people: { spread: 0.08 },
   /** A proven piece of art is offered for an entity only when its look tags overlap at least this much (lookMatch). */
   lookMatch: 0.34,
   /** Most entries a pack carries of each kind, closest card first. */
@@ -160,12 +165,19 @@ const round3 = (x: number) => Math.round(x * 1000) / 1000;
  * The cards close enough to use: at or above `useAt`, best first, at most `maxCards`.
  * Ties: verified games first, then fewer repair rounds, then gameId.
  */
+/** How much a card moves in the ranking for how people fared in its game; 0 without play data. */
+export function peopleBonus(card: ReferenceCard): number {
+  const p = card.outcome.people;
+  return p ? (Math.min(100, Math.max(0, p.finishedPct)) / 100 - 0.5) * REFERENCE_TUNING.people.spread : 0;
+}
+
 export function closest(query: ReferenceQuery, cards: ReferenceCard[]): { card: ReferenceCard; score: number }[] {
+  const rank = (x: { card: ReferenceCard; score: number }) => x.score + peopleBonus(x.card);
   return cards
     .map((card) => ({ card, score: similarity(query, card) }))
     .filter((x) => x.score >= REFERENCE_TUNING.useAt)
     .sort((a, b) =>
-      b.score - a.score
+      rank(b) - rank(a)
       || Number(b.card.outcome.verified) - Number(a.card.outcome.verified)
       || a.card.outcome.repairRounds - b.card.outcome.repairRounds
       || (a.card.gameId < b.card.gameId ? -1 : a.card.gameId > b.card.gameId ? 1 : 0))

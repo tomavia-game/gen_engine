@@ -87,6 +87,33 @@ describe("the reference library, end to end", () => {
     expect(second.output.reference!.what.kind).toBe("regional");
   });
 
+  it("the request wins over a reference that contradicts it: what the designer wrote ships, whatever the pack offered", async () => {
+    // A close game whose proven set-ups are the opposite of this request's: only brutes at the top tier, a
+    // different boss, and sprites described as something else entirely.
+    const contrary: ReferenceCard = {
+      ...card,
+      made: {
+        ...card.made,
+        enemies: card.made.enemies.map((e) => ({ ...e, archetype: "brute", toughness: 5, speed: 1, power: 5, aggression: 5 })),
+        bosses: card.made.bosses.map((b) => ({ ...b, movement: "hover", toughness: 5, phases: [{ untilHpPct: 0, attacks: [{ pattern: "ring", power: 5, speed: 5, element: "fire" }] }] })),
+      },
+      used: { ...card.used, sprites: card.used.sprites.map((sp) => ({ ...sp, look: "enormous purple squid with a top hat" })) },
+    };
+    const run = await make(FIXTURES.side_emberwake!, "contrary", [contrary]);
+    // The designer was shown the set-ups...
+    expect(contextOf(run.models)).toContain("Proven in similar games");
+    expect(contextOf(run.models)).toContain("The creator's request and choices always win over them.");
+    // ...and the game is the one written for this request: the same as with no library at all, art aside.
+    const logic = (spec: GameSpec) => ({
+      enemies: spec.enemies.map((e) => ({ ...e, look: e.look.tags })), bosses: spec.bosses.map((b) => ({ ...b, look: b.look.tags })),
+      regions: spec.regions, quests: spec.quests, dialogues: spec.dialogues, player: { ...spec.player, look: spec.player.look.tags }, meta: spec.meta, text: spec.text,
+    });
+    expect(logic(run.output.bundle.spec)).toEqual(logic(first.output.bundle.spec));
+    // A sprite whose description does not match what this game asked for is not reused.
+    expect(Object.values(run.output.bundle.assets.slots).some((sl) => sl.asset.startsWith("ref:"))).toBe(false);
+    expect(run.output.reuse?.sprites ?? 0).toBe(0);
+  });
+
   it("a game of another kind reuses nothing", async () => {
     const other = await make(FIXTURES.top_lanternfox!, "other", [card]);
     expect(other.output.reuse).toBeUndefined();

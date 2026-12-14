@@ -12,6 +12,7 @@ import { embedText } from "./embed";
 import { buildPack } from "./pack";
 import { queryOf } from "./query";
 import { admissible } from "./similarity";
+import { withPeople } from "./people";
 
 export async function referenceCheck(input: {
   host: PipelineHost;
@@ -21,6 +22,8 @@ export async function referenceCheck(input: {
   mature: boolean;
   log?: (s: string) => void;
   timeoutMs?: number;
+  /** Tests: a telemetry index in place of the bundled `telemetry/index.json`. */
+  telemetry?: unknown;
   /** Tests: the fetch the embedding call uses. */
   fetch?: typeof fetch;
 }): Promise<ReferencePack | null> {
@@ -35,6 +38,7 @@ export async function referenceCheck(input: {
   }
   if (!Array.isArray(cards) || !cards.length) return null;
   const query = queryOf(input);
+  cards = withPeople(cards, input.telemetry);
   const usable = cards.filter((c) => c?.what && admissible(query, c));
   if (!usable.length) return null;
   if (usable.some((c) => c.what.embedding)) {
