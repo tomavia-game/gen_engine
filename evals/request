@@ -22,13 +22,8 @@
 # 2026-12-14, run 1 (done, results in evals/runs): vector, match and elements on claude-haiku-5-5,
 # claude-sonnet-5-5 and claude-opus-5-5 at the default repetitions.
 
-# 2026-12-14, ranked run 1 on the Milestone 1 tree: the three text suites on the three Claude models, three repetitions.
-vector claude-haiku-5-5 --reps 3
-vector claude-sonnet-5-5 --reps 3
-vector claude-opus-5-5 --reps 3
-match claude-haiku-5-5 --reps 3
-match claude-sonnet-5-5 --reps 3
-match claude-opus-5-5 --reps 3
-elements claude-haiku-5-5 --reps 3
-elements claude-sonnet-5-5 --reps 3
-elements claude-opus-5-5 --reps 3
+# 2026-12-14, ranked run 1 on the Milestone 1 tree (done, results in evals/runs/*/claude-*-d51d2dc.json): vector,
+# match and elements on claude-haiku-5-5, claude-sonnet-5-5 and claude-opus-5-5, three repetitions.
+
+# 2026-12-14, ranked run 2 on the same tree: whole games, side and top prompts, the Claude line-up, three repetitions.
+games claude --items side,top --reps 3
