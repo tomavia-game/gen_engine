@@ -690,6 +690,8 @@ export async function handleMockApi(req: Request): Promise<Response> {
       } else m.startedAt = now;
       return json({ job: computeJob(m, now, games) });
     }
+    // The started mark only stretches the real server's wait; the mock never stops waiting.
+    if (parts[2] === "shots" && parts[3] === "started" && method === "POST") return json({ job: computeJob(m, now, games) });
     if (parts[2] === "shots" && method === "POST") {
       const { shots } = await body<{ shots: Shot[] }>(req);
       if (!Array.isArray(shots)) return json({ error: "Expected a list of shots." }, 400);

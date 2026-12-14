@@ -13,7 +13,7 @@ scripts/replay-gate.sh compare docs/feedback/replay/main-before.tsv /path/outsid
 
 ## The baseline
 
-`main-before.tsv` is `main` at `b9869a3`, the commit the feedback round started from (2026-12-14): **20 of 28 pass, 8 fail**. The eight that already failed there:
+`main-before.tsv` is `main` at `b9869a3`, the commit the feedback round started from (2026-12-14): of the 28 stored results **20 pass and 8 fail**, and the seven games the study's round A shipped from the live site (`docs/study/2026-12-14/bundles/`) all pass. The eight that already failed there:
 
 | Game | Why it fails on main |
 |---|---|
@@ -24,6 +24,8 @@ scripts/replay-gate.sh compare docs/feedback/replay/main-before.tsv /path/outsid
 | frontier bounty hunter (seed 9153) | A mission out of time as well |
 
 These are stored results of builds that the pipeline at the time either failed or would repair further; the gate does not ask that they pass. It asks that the 20 that pass keep passing.
+
+The seven study games are different: they pass today although the study showed six of them can be finished without their main content (stages that pass the moment they begin, a talk that advances two stages, a finale that does not win). For them a `BROKEN` line is the expected result of the fixes: the check that now sees the fault. Each is listed under "Accepted changes" with the stage and the repair ladder's answer.
 
 ## Rules of use
 
@@ -36,8 +38,14 @@ These are stored results of builds that the pipeline at the time either failed o
 
 None yet.
 
+## Known unstable line
+
+`make_gta.json seed 9153 #1` (the stored result in `flesh-b`) can land on either side of a latent bot fault: in the finale the bot hunts the tower guards and reports "no walkable path" while one enemy that is not part of the objective keeps the room it stands in sealed. It passes on `main` and on the integration branch and failed once on a stream's branch; stream C showed the same softlock at the round's opening commit when the finale is played on its own. Until stream K's fix (a scene test and the hunt goal clearing such a room) is merged, a `BROKEN` on this one line is re-run before it is judged.
+
 ## Runs
 
 | When (UTC) | Code | Result |
 |---|---|---|
 | 2026-12-14 07:35 | `main` `b9869a3` | 20 pass, 8 fail (the baseline) |
+| 2026-12-14 07:55 | integration `bc424e18` (controls and revise merged) | 28 unchanged, 0 broken |
+| 2026-12-14 07:57 | `main` `b9869a3`, the seven study games | 7 pass (added to the baseline) |

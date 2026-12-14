@@ -7,6 +7,7 @@
  *   POST /api/jobs/:id/approve     { changes? }               -> { job }   approves the plan, or asks for changes to it
  *   GET  /api/jobs/:id                                         -> { job }   poll for progress
  *   POST /api/jobs/:id/shots       { shots: Shot[] }          -> { job }   client screenshots for the visual check
+ *   POST /api/jobs/:id/shots/started (empty body)             -> { job }   the client has loaded the draft and is rendering
  *   GET  /api/games/:id                                        -> { game }
  *   POST /api/games/:id/publish    { editToken }              -> { game }
  *   POST /api/games/:id/revise     { editToken, prompt }      -> { job, game }  revise a finished game (revision.ts)
@@ -83,6 +84,17 @@ export const PLAN_LIMITS = {
   changesChars: 400,
   /** How many times a plan may be revised before it must be built or abandoned. */
   rounds: 3,
+} as const;
+
+/**
+ * How long the server waits for the visual check's screenshots, shared by the web app and the
+ * server. Without a "started" mark (POST /shots/started) it waits `waitMs`; once the client says
+ * it has loaded the draft, it keeps waiting until `slowWaitMs` after the request, so a slow device
+ * still gets its screenshots in. The client gives up a little after `slowWaitMs`.
+ */
+export const SHOTS_LIMITS = {
+  waitMs: 25_000,
+  slowWaitMs: 90_000,
 } as const;
 
 export interface StageStatus {

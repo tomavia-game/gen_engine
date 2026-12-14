@@ -290,7 +290,9 @@ export const fakeRunPipeline: RunPipeline = async (input, host) => {
   const shots = await host.requestShots(bundle);
   await host.progress({ stage: "verify", status: "done", pct: 95, note: shots ? `${shots.length} screenshots judged` : "Visual check skipped" });
 
-  const report: VerifyReport = { ok: true, issues: [], playtests: [], balance: {}, checklist: [], ms: 1, human };
+  // The real pipeline's note for a check without screenshots (run.ts), which jobs/run.ts logs.
+  const issues: VerifyReport["issues"] = shots ? [] : [{ code: "pipeline.note", severity: "info", path: "", message: "visual check skipped: no screenshots" }];
+  const report: VerifyReport = { ok: true, issues, playtests: [], balance: {}, checklist: [], ms: 1, human };
   const reference = fakeCard(spec, !!spec.meta.mature);
   const reuse = fakeReuse(reference, (await host.loadReferences?.()) ?? []);
   const out: PipelineOutput = { bundle, report, cost: cost(usd), thumbUrl, reference, ...(reuse ? { reuse } : {}) };
