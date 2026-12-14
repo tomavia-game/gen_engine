@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Flag, type AnimName } from "@gen/spec";
-import { isStunned, itemIconRef, objectStandIn } from "./stateLook";
+import { isStunned, itemIconRef, objectStandIn, walks } from "./stateLook";
 
 const none = () => false;
 const only = (...names: AnimName[]) => (n: AnimName) => names.includes(n);
@@ -10,6 +10,13 @@ describe("isStunned", () => {
     expect(isStunned({ anim: "stun", flags: 0 })).toBe(true);
     expect(isStunned({ anim: "hurt", flags: Flag.Stunned })).toBe(true);
     expect(isStunned({ anim: "idle", flags: Flag.Burning })).toBe(false);
+  });
+});
+
+describe("walks", () => {
+  it("advances the walk cycle for animals and passers-by as for people and foes", () => {
+    for (const k of ["player", "enemy", "boss", "npc", "creature", "ped"]) expect(walks(k), k).toBe(true);
+    for (const k of ["object", "pickup", "projectile", "zone", "vehicle"]) expect(walks(k), k).toBe(false);
   });
 });
 

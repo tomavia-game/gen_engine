@@ -13,6 +13,12 @@ export function isStunned(e: Pick<EntityView, "anim" | "flags">): boolean {
   return e.anim === "stun" || (e.flags & Flag.Stunned) !== 0;
 }
 
+/** Kinds whose bodies walk: the walk cycle (frames or a bob and lean) advances while they move. Animals and passers-by included. */
+const WALKERS: ReadonlySet<string> = new Set(["player", "enemy", "boss", "npc", "creature", "ped"]);
+export function walks(kind: string): boolean {
+  return WALKERS.has(kind);
+}
+
 /**
  * A drawn stand-in for an object state whose frame the art lacks. Multipliers and offsets on
  * the body as the renderer already draws it; `null` when the art carries the state or the

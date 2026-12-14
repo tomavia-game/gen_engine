@@ -20,7 +20,7 @@ import type { LightLayer } from "./lighting";
 import type { Camera } from "./camera";
 import type { TelegraphLayer } from "./telegraphs";
 import { topLook, topLookInit } from "./open/flesh2d/look";
-import { isStunned, itemIconRef, objectStandIn } from "../assets/stateLook";
+import { isStunned, itemIconRef, objectStandIn, walks } from "../assets/stateLook";
 
 const ANIM_FRAMES: Record<Anim, AnimName[]> = {
   idle: ["idle"],
@@ -414,7 +414,7 @@ export class EntityLayer {
     let lean = 0, bob = 0, offX = 0;
     const creature = e.kind === "player" || e.kind === "enemy" || e.kind === "boss" || e.kind === "npc";
     // Animals and passers-by walk with the same cycle (their walk frames advance with it).
-    const walker = creature || e.kind === "creature" || e.kind === "ped";
+    const walker = walks(e.kind);
     if (walker) {
       if (e.anim === "move" || e.anim === "climb") {
         g.walk += dt * Math.max(2, speed * 1.4);
