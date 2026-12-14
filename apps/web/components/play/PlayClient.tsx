@@ -305,8 +305,7 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
           {/* A short label that always fits; the whole sentence is the card over the stage. */}
           {telemetryOn ? (
             <button type="button" className={styles.dataTag} onClick={() => setDataCard((v) => !v)} aria-expanded={dataCard} aria-controls="telemetry-card" aria-label="Play data: what is recorded and how to turn it off" data-testid="telemetry-tag">
-              <span className={styles.dataTagText}>Play data</span>
-              <span className={styles.dataTagIcon} aria-hidden="true">i</span>
+              Play data
             </button>
           ) : null}
         </div>

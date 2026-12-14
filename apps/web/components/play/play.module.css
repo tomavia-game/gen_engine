@@ -473,23 +473,11 @@
   white-space: nowrap;
   cursor: pointer;
 }
-.dataTagIcon {
-  display: none;
-  font-weight: 700;
-}
-/* Where the bar is narrow (a phone, more so with the creator's buttons) the label is a small round "i" so nothing covers it. */
+/* A narrow bar (a phone, more so with the creator's buttons) has no room for it: there the notice is the card
+   before play, and the pause menu's own row says the same and holds the switch. */
 @media (max-width: 760px) {
   .dataTag {
-    margin-left: 0;
-    padding: 0;
-    width: 26px;
-    height: 26px;
-  }
-  .dataTagText {
     display: none;
-  }
-  .dataTagIcon {
-    display: inline;
   }
 }
 /* The whole notice, wrapped, over the stage: above the game's bottom prompt and touch controls, inside any screen width. */
