@@ -396,6 +396,8 @@ describe("an unplayed stage of a stored game, as a model-free repair", () => {
     const lines = diffSpecs(before, r.spec);
     expect(lines.length).toBeGreaterThan(0);
     expect(lines.join(" ")).toContain(before.quests[qi]!.title);
+    // Reported as a warning (as it is in Milestone 1): nothing is dropped.
+    expect(unplayedFix(report([], [{ ...i, severity: "warn" }])).apply(before).spec).toBe(before);
     // Nothing reported: the same spec comes back.
     expect(unplayedFix(report([], [])).apply(before).spec).toBe(before);
   });
