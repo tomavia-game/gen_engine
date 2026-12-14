@@ -47,6 +47,8 @@ export interface VerifyReport {
   checklist: { id: string; pass: boolean; note: string }[];
   /** Wall-clock milliseconds spent verifying. */
   ms: number;
+  /** What the chosen difficulty's human profile found (human.ts). Absent when the human stage did not run. */
+  human?: import("./human").HumanReport;
 }
 
 export interface VerifyOptions {
@@ -63,6 +65,8 @@ export interface VerifyOptions {
    * progression: a person can always travel back. Used by the pipeline's last repair rung only.
    */
   finaleFromHome?: boolean;
+  /** The human stage: calibration from real play, its budget, or off (human.ts). */
+  human?: import("./human").HumanOptions;
 }
 
 /** Static checks plus code-first fixes. Returns the possibly-fixed spec. */

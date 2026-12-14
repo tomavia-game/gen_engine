@@ -37,6 +37,9 @@ interface Plat {
   w: number;
 }
 
+/** A person who misses one jump this often has met a jump that is too tight for them (Bot.tightJumps). */
+export const HUMAN_MISSES = 5;
+
 interface Macro {
   takeoff: number;
   jump: boolean;
@@ -715,6 +718,9 @@ export class SideNav {
   }
 
   /** Execute one hop of the route: walk near the take-off, then test macros until one lands. */
+  /** With a person at the controls: misses per hop (after HUMAN_MISSES the jump is reported as tight and then made). */
+  private readonly misses = new Map<string, number>();
+
   private hop(from: number, to: number, tx: number, ty: number): Drive {
     const bot = this.bot;
     const me = bot.me();
@@ -746,6 +752,33 @@ export class SideNav {
     const later = new Set(this.route.slice(1));
     for (const m of cands) {
       if (bot.trialsLeft <= 0) break;
+      const human = bot.human;
+      if (human && m.jump && !m.plat && m.ladder < 0 && m.swim < 0 && (this.misses.get(key) ?? 0) < HUMAN_MISSES) {
+        // A person: the bot works out a jump that lands, then the press comes a little early or late
+        // (the take-off shifts by that much running distance), and whatever happens is what happened.
+        let lands = false;
+        const saved = bot.sim.save();
+        bot.trial(() => {
+          lands = this.runMacro(m, from, to, goalX, later);
+          return false;
+        }, true, saved);
+        if (!lands) continue;
+        const off = human.jumpError() * this.env.runSpeed * (m.dir || 1);
+        let landed = false;
+        bot.trial(() => {
+          landed = this.runMacro({ ...m, takeoff: m.takeoff + off }, from, to, goalX, later);
+          return true;
+        }, true, saved);
+        this.routeT = -999;
+        if (landed) this.hopFail.delete(key);
+        else {
+          human.tally.missedJumps++;
+          const n = (this.misses.get(key) ?? 0) + 1;
+          this.misses.set(key, n);
+          if (n >= HUMAN_MISSES) bot.tightJumps.push({ area: bot.area.id, x: Math.round(m.takeoff), y: A.y });
+        }
+        return { kind: "acted" };
+      }
       const ok = bot.trial(() => this.runMacro(m, from, to, goalX, later));
       if (ok) {
         this.routeT = -999;
