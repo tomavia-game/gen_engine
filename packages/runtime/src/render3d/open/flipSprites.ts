@@ -12,7 +12,22 @@ import { NEAR_FADE } from "../particles";
 
 const glf = (n: number) => (Number.isInteger(n) ? `${n}.0` : `${n}`);
 
-const VERT = /* glsl */ `
+/**
+ * The quad maths of one sprite corner, as GLSL expressions over the unit plane's `position` and
+ * `uv` and the instance's `aPos` (w: width, negative mirrors) and `aSize` (height, pivot from the
+ * top). The vertex shader is built from these strings and flipSprites.test.ts evaluates the same
+ * strings, so the test checks what the GPU runs: q along the camera's flattened right and world
+ * up, and the u, v (0..1 within the frame's rect) the corner samples.
+ */
+export const QUAD_GLSL = {
+  qx: "position.x * aPos.w",
+  qy: "(position.y + 0.5 - (1.0 - aSize.y)) * aSize.x",
+  ux: "(aPos.w < 0.0 ? 1.0 - uv.x : uv.x)",
+  vy: "(1.0 - uv.y)",
+} as const;
+
+/** The vertex shader (exported for flipSprites.test.ts). */
+export const FLIP_VERT = /* glsl */ `
 attribute vec4 aPos;   // x, height, y, width
 attribute vec2 aSize;  // height, pivot from the top (0..1)
 attribute vec4 aUv;    // u0, v0 (top), du, dv
@@ -27,12 +42,12 @@ void main() {
   // Upright: the camera's right flattened onto the ground, up is world up.
   vec3 r = vec3(uCamRight.x, 0.0, uCamRight.z);
   r = length(r) > 1e-4 ? normalize(r) : vec3(1.0, 0.0, 0.0);
-  vec2 q = vec2(position.x * aPos.w, (position.y + 0.5 - (1.0 - aSize.y)) * aSize.x);
+  vec2 q = vec2(${QUAD_GLSL.qx}, ${QUAD_GLSL.qy});
   vec3 wp = aPos.xyz + r * q.x + vec3(0.0, q.y, 0.0);
   vec4 mvPosition = viewMatrix * vec4(wp, 1.0);
   gl_Position = projectionMatrix * mvPosition;
   vNear = uSmoke > 0.5 ? smoothstep(${glf(NEAR_FADE.from)}, ${glf(NEAR_FADE.to)}, -mvPosition.z) : 1.0;
-  vUv = vec2(aUv.x + (aPos.w < 0.0 ? 1.0 - uv.x : uv.x) * aUv.z, aUv.y + (1.0 - uv.y) * aUv.w);
+  vUv = vec2(aUv.x + ${QUAD_GLSL.ux} * aUv.z, aUv.y + ${QUAD_GLSL.vy} * aUv.w);
   vCol = aCol;
   #include <fog_vertex>
 }`;
@@ -90,7 +105,7 @@ export class FlipLayer {
     this.grow(32);
     const fire = kind === "fire";
     this.mat = new THREE.ShaderMaterial({
-      vertexShader: VERT,
+      vertexShader: FLIP_VERT,
       fragmentShader: FRAG,
       uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uMap: { value: null }, uFire: { value: fire ? 1 : 0 }, uSmoke: { value: fire ? 0 : 1 } }]),
       transparent: true,

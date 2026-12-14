@@ -89,6 +89,8 @@ export class FxArt3 implements FxArtSink {
   private chunks: Chunk[] = [];
   private cache = new Map<string, Frame3[] | null>();
   private n = 0;
+  /** Mirror every other flame and puff (the art reads less repeated). The browser proof (dev/wreck.ts) turns it off to compare. */
+  mirror = true;
 
   constructor(private lib: AssetLibrary, private tex: TexBridge, shared: SharedUniforms, private ground: (x: number, y: number) => number, private quality: "low" | "high" = "high") {
     this.cards = new DynCards(shared, { lean: 0.2, castShadow: false });
@@ -200,7 +202,7 @@ export class FxArt3 implements FxArtSink {
         const fr = fire[loopFrame(fire.length, this.time, f.phase)]!;
         const h = f.h * flameWobble(this.time, f.phase);
         const w = (h * fr.w) / fr.h;
-        this.fire.add({ x: f.x, y: f.y, z: f.z, w: f.phase > 0.5 ? -w : w, h, ay: fr.ay, uv: fr.uv, color: 0xffffff, alpha: f.alpha });
+        this.fire.add({ x: f.x, y: f.y, z: f.z, w: this.mirror && f.phase > 0.5 ? -w : w, h, ay: fr.ay, uv: fr.uv, color: 0xffffff, alpha: f.alpha });
       }
     }
     this.flames.length = 0;
@@ -227,7 +229,7 @@ export class FxArt3 implements FxArtSink {
       const s = p.size * (1 + 1.2 * u) * 1.25;
       const a = p.alpha * Math.min(1, u * 8) * (u < 0.5 ? 1 : 1 - (u - 0.5) * 2);
       // Lifted by a third of its size so a fresh puff rises off the body instead of hiding it.
-      this.smoke.add({ x: p.x, y: p.y, z: p.z + s * 0.35, w: p.flip ? -s : s, h: s, ay: fr.ay, uv: fr.uv, color: p.tint, alpha: a * SMOKE_ART_ALPHA });
+      this.smoke.add({ x: p.x, y: p.y, z: p.z + s * 0.35, w: this.mirror && p.flip ? -s : s, h: s, ay: fr.ay, uv: fr.uv, color: p.tint, alpha: a * SMOKE_ART_ALPHA });
     }
     this.smoke.end();
   }

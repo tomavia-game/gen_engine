@@ -23,6 +23,8 @@ import { Renderer3D } from "../src/render3d";
 import { resolveBuildWorld, resolveCreateSim } from "../src/player/deps";
 import { CHAR_BUDGET_MS, charCanvas, type CharStats } from "../src/assets/derive";
 
+type THREE_Mesh = { material: { visible: boolean }; geometry: { getAttribute(n: string): unknown } };
+
 type Stage = "intact" | "dented" | "smoking" | "burning" | "blast" | "wreck";
 
 declare global {
@@ -52,6 +54,7 @@ declare global {
       freeze?(on: boolean): void;
       pair?(box: { x: number; y: number; w: number; h: number }): { w: number; h: number; with: string; without: string };
       bake?(): Record<string, unknown>;
+      fireCover?(n: number, gap: number, thr: number): { flat: number[][]; mirrored: number[][]; flames: number; mirroredFlames: number };
     };
   }
 }
@@ -305,6 +308,46 @@ async function main(): Promise<void> {
       }
       ts.sort((a, b) => a - b);
       return { sheet: `${img.width}x${img.height}`, syncMs: +ts[1]!.toFixed(2), stats: { ...stats, maxPumpMs: +stats.maxPumpMs.toFixed(2), lastBakeMs: +stats.lastBakeMs.toFixed(2) }, budgetMs: CHAR_BUDGET_MS };
+    },
+    // The painted flames' coverage (scripts/state-flow.mjs "painted fire mirror"): at n instants, `gap`
+    // frames apart, the same instant (dt 0) drawn with the fire flipbook layer and without it, once with
+    // every flame unmirrored and once with the normal mirroring; the pixels the layer changed by more
+    // than `thr` (sum of RGB) on the whole canvas, and the light it added (sum of RGB differences / 255:
+    // flames are bright-blended and overlap, so a lost flame shows in the light more than in the pixel
+    // count). Each instant gives [pixels, light]. A mirrored flame must add what an unmirrored one does.
+    fireCover(n: number, gap: number, thr: number) {
+      const fa = (r.open as unknown as { fxArt: { mirror: boolean; fire: { mesh: THREE_Mesh; count: number } } }).fxArt;
+      const mat = fa.fire.mesh.material;
+      const all = { x: 0, y: 0, w: canvas.width, h: canvas.height };
+      const cover = (): number => {
+        r.frame(state(), [], 1, 0);
+        const a = copy(all);
+        mat.visible = false;
+        r.frame(state(), [], 1, 0);
+        const b = copy(all);
+        mat.visible = true;
+        let c = 0, e = 0;
+        for (let i = 0; i < a.length; i += 4) {
+          const d = Math.abs(a[i]! - b[i]!) + Math.abs(a[i + 1]! - b[i + 1]!) + Math.abs(a[i + 2]! - b[i + 2]!);
+          if (d > thr) c++;
+          e += d;
+        }
+        return [c, Math.round(e / 255)];
+      };
+      const flat: number[][] = [], mirrored: number[][] = [];
+      let flames = 0, mirroredFlames = 0;
+      for (let k = 0; k < n; k++) {
+        for (let i = 0; i < gap; i++) frame();
+        fa.mirror = false;
+        flat.push(cover());
+        fa.mirror = true;
+        mirrored.push(cover());
+        flames = fa.fire.count;
+        const w = (fa.fire.mesh.geometry.getAttribute("aPos") as unknown as { getW(i: number): number });
+        mirroredFlames = 0;
+        for (let i = 0; i < flames; i++) if (w.getW(i) < 0) mirroredFlames++;
+      }
+      return { flat, mirrored, flames, mirroredFlames };
     },
     yaw: () => r.open!.cam.yaw,
     // One frame, then the whole canvas as a WebP data URL `width` pixels wide (quality 0.7).
