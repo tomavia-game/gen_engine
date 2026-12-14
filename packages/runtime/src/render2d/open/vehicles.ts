@@ -15,6 +15,7 @@ import { T, type SharedTextures } from "../context";
 import type { Camera } from "../camera";
 import type { LightLayer } from "../lighting";
 import { vehiclePaint, vehicleTrim } from "./looks";
+import { isJump, prevAngle, prevPose, ticksSince } from "../../render3d/open/smooth";
 
 /** Pixels per tile of the fallback vehicle canvases. */
 const PX = 56;
@@ -67,10 +68,12 @@ export class VehicleLayer {
       }
       g.seen = true;
       if (tick !== g.tick) {
-        const jump = Math.hypot(e.x - g.cx, e.y - g.cy) > 4;
-        g.px = jump ? e.x : g.cx;
-        g.py = jump ? e.y : g.cy;
-        g.pd = jump ? e.dir : g.cd;
+        // From the pose one tick back, even when this frame ran several steps (render3d/open/smooth.ts).
+        const n = g.tick < 0 ? 1 : ticksSince(g.tick, tick);
+        const jump = isJump(Math.hypot(e.x - g.cx, e.y - g.cy), n);
+        g.px = jump ? e.x : prevPose(g.cx, e.x, n);
+        g.py = jump ? e.y : prevPose(g.cy, e.y, n);
+        g.pd = jump ? e.dir : prevAngle(g.cd, e.dir, n);
         g.cx = e.x;
         g.cy = e.y;
         g.cd = e.dir;

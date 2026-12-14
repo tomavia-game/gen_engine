@@ -24,6 +24,7 @@ import type { Frame3, TexBridge } from "../textures";
 import type { GlowBatch } from "./glows";
 import { buildVehicleGeometry, makeVehicleMaterial, vehicleSize, type VehicleUniforms } from "./vehicleModel";
 import { tagColor } from "./fallbackArt";
+import { dirView, isJump, prevAngle, prevPose, ticksSince, viewAngle, type DirView } from "./smooth";
 
 export interface VehicleEnv {
   spec: GameSpec;
@@ -43,17 +44,12 @@ export interface VehicleEnv {
  * Directional frame for a heading seen from a camera yaw: index 0..4 into
  * `frames.dir` (toward viewer, toward-right, right, away-right, away) and
  * whether to mirror it. Headings are sim radians (0 east, pi/2 south).
+ * Given the view shown last frame (`prev`), it is kept until the heading is
+ * MOTION.viewBand degrees past the boundary (smooth.ts `dirView`), so a vehicle
+ * held near a boundary does not flick between two views.
  */
-export function dirFrame(heading: number, camYaw: number): { i: number; flip: boolean } {
-  // Angle of the heading as the camera sees it: 0 toward the viewer, positive turning to screen right.
-  const fx = Math.sin(camYaw), fy = -Math.cos(camYaw);
-  const rx = Math.cos(camYaw), ry = Math.sin(camYaw);
-  const hx = Math.cos(heading), hy = Math.sin(heading);
-  const along = hx * fx + hy * fy;
-  const right = hx * rx + hy * ry;
-  const a = Math.atan2(right, -along);
-  const sector = Math.round(Math.abs(a) / (Math.PI / 4));
-  return { i: Math.min(4, sector), flip: a < 0 && sector > 0 && sector < 4 };
+export function dirFrame(heading: number, camYaw: number, prev?: DirView | null): DirView {
+  return dirView(viewAngle(heading, camYaw), prev);
 }
 
 interface Car {
@@ -172,10 +168,12 @@ export class Vehicles3 {
       const c = this.ensure(e, tick);
       c.seen = true;
       if (tick !== c.tick) {
-        const jump = Math.hypot(e.x - c.cx, e.y - c.cy) > 4;
-        c.px = jump ? e.x : c.cx;
-        c.py = jump ? e.y : c.cy;
-        c.pd = jump ? e.dir : c.cd;
+        // From the pose one tick back, even when this frame ran several steps (smooth.ts).
+        const n = ticksSince(c.tick, tick);
+        const jump = isJump(Math.hypot(e.x - c.cx, e.y - c.cy), n);
+        c.px = jump ? e.x : prevPose(c.cx, e.x, n);
+        c.py = jump ? e.y : prevPose(c.cy, e.y, n);
+        c.pd = jump ? e.dir : prevAngle(c.cd, e.dir, n);
         c.cx = e.x;
         c.cy = e.y;
         c.cd = e.dir;
