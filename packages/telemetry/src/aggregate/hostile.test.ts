@@ -184,7 +184,8 @@ describe("hostile batches through the export", () => {
     const batches = [...withBuild(synthSessions(honestGame, 3, 1)), ...hostileBatches("hostilegame1").map((b) => ({ ...b, build: BUILD }))];
     const { fs, report } = await exportOf(batches);
     expect(report.games).toEqual(["hostilegame1"]);
-    expect(report.dropped).toBe(33);
+    // 33 by the closed sets and the batch caps, and 3 by the per-session guard (a boss attempt number over SESSION_CAPS.bossAttempts).
+    expect(report.dropped).toBe(36);
     const text = allText(fs);
     expect(fs.files.size).toBeGreaterThanOrEqual(6);
     expect(text).not.toContain("zzmarker");
@@ -207,7 +208,7 @@ describe("hostile batches through the export", () => {
     expect(report.drafts + report.unknown).toBe(batches.length);
     expect(report.unknown).toBeGreaterThan(0);
     expect(report.drafts).toBeGreaterThan(0);
-    expect([...fs.files.keys()]).toEqual([`${DIR}/state.json`]);
+    expect([...fs.files.keys()].filter((k) => !k.startsWith(`${DIR}/pending/`))).toEqual([`${DIR}/state.json`]);
   });
 });
 
@@ -479,5 +480,28 @@ describe("one sender cannot move a game's summary alone (people floors)", () => 
     expect(index.games.find((g) => g.game === id)!.confidence).toBe("low");
     expect(Calibration.parse(JSON.parse(fs.files.get(`${DIR}/calibration.json`)!)).games).toBe(3);
     expect(fs.files.get(`${DIR}/lessons.json`)!).not.toContain(id);
+  });
+
+  it("the reviewer's case: ONE accepted session repeating a first finish of stage 0 at three hours in 300 batches is one finish of six, and the median stays a real play's", async () => {
+    const id = "leadcase002";
+    const g = { ...honest(id), boss: undefined };
+    const real = synthSessions({ ...g, quests: g.quests.map((q) => ({ ...q, stages: q.stages.map((s) => ({ ...s, medianS: 40, drop: 0 })) })) }, 5, 152);
+    const q = firstQuest.id;
+    const k = firstQuest.stages[0]!.objective.type;
+    const head = { v: 1 as const, g: id, gv: 1, dev: "desktop" as const, inp: "keyboard" as const, kind: "top" as const, diff: "standard" as const, r: "2d" as const, played: 30, wall: 30 };
+    const hostile: TelemetryBatch[] = Array.from({ length: 300 }, (_x, seq) => ({
+      ...head, s: "hostileonesessionxxxx", seq,
+      ev: [
+        ...(seq === 0 ? [{ e: "begin" as const, t: 1 }] : []),
+        { e: "stage" as const, t: 1, q, i: 0, k, n: 1 },
+        { e: "stage_done" as const, t: 2, q, i: 0, k, dt: 10_800, falls: 0, n: 1 },
+      ],
+    }));
+    const rows = rowsWithPeople([...honestGames, { batches: real, isNew: () => true }, { batches: hostile, isNew: () => true }]);
+    const { fs } = await exportRows(rows);
+    const s0 = GameSummary.parse(JSON.parse(fs.files.get(`${DIR}/games/${id}.json`)!)).stages.find((s) => s.stage === 0 && s.quest === q)!;
+    expect(s0.reached).toBe(6);
+    expect(s0.finished).toBe(6);
+    expect(s0.medianS!).toBeLessThan(100);
   });
 });

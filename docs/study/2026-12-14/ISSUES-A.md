@@ -1,6 +1,6 @@
 # Round A issues (2026-12-14)
 
-90 GitHub issues from 115 per-game findings in eight jobs; tracking issue [#123](https://github.com/tomavia-game/gen_engine/issues/123). Label `study-2026-12-14`; each also carries `stream:<owner>`, `area:<package>` and `severity:<level>`. The source of this table is `issues-a.json` (filed with `scripts/study/file-issues.mjs`). Stream L (regional games) took the issues first filed under "lead", except #100 (G) and #103 (K).
+91 GitHub issues (90 from the written pass, #124 from the real-player pass) from 115 per-game findings in eight jobs; tracking issue [#123](https://github.com/tomavia-game/gen_engine/issues/123). Label `study-2026-12-14`; each also carries `stream:<owner>`, `area:<package>` and `severity:<level>`. The source of this table is `issues-a.json` (filed with `scripts/study/file-issues.mjs`). Stream L (regional games) took the issues first filed under "lead", except #100 (G) and #103 (K).
 
 | Owner | Blocker | Major | Minor | Polish | Total |
 |---|---|---|---|---|---|
@@ -114,6 +114,7 @@
 | [#86](https://github.com/tomavia-game/gen_engine/issues/86) | minor | verify | Shop prices are not checked against what the game pays: a 60-penny sword in an 11-penny game | drowned-archive-05, sky-shepherd-17 |
 | [#100](https://github.com/tomavia-game/gen_engine/issues/100) | minor | pipeline | No difficulty question for a story adventure; "no fighting" ships as standard | hotel-heron-13 |
 | [#116](https://github.com/tomavia-game/gen_engine/issues/116) | polish | worldgen | "Bigger and bigger waves" are 3 to 7 enemies each, 47 in the whole night | pumpkin-watch-10 |
+| [#124](https://github.com/tomavia-game/gen_engine/issues/124) | major | verify | Tough is not tough: a "tough precision platformer" is won from a fresh start in 37 seconds with no death (filed from the real-player pass) | clockwork-mouse-04 |
 
 ## Stream I
 

@@ -14,7 +14,7 @@
  * mission: missions and jobs never run together, except a mission whose current stage
  * is a `job` objective for this very job.
  */
-import { JOBS, TOP, missionTimer, type SideJob } from "@gen/spec";
+import { Flag, JOBS, TOP, missionTimer, type SideJob } from "@gen/spec";
 import type { Entity } from "../../entity";
 import type { Game } from "../../game";
 import { rideWords } from "../../guide/ride";
@@ -238,7 +238,8 @@ export function spawnTarget(g: Game, run: JobRun, ref: string, x: number, y: num
 export function liveEntity(g: Game, id: number): Entity | undefined {
   if (!id) return undefined;
   const e = g.get(id);
-  return e && !e.gone ? e : undefined;
+  // A burning vehicle or a burnt wreck is not a live job vehicle.
+  return e && !e.gone && !(e.kind === "vehicle" && e.flags & (Flag.Wrecking | Flag.Wrecked)) ? e : undefined;
 }
 
 /** Remove what a run spawned: out of sight at once, in sight once the player looks away. */
@@ -383,7 +384,7 @@ function lastVehicle(g: Game, job: SideJob): Entity | undefined {
   let best: Entity | undefined;
   let bd = Infinity;
   for (const e of g.d.state.entities as Entity[]) {
-    if (e.kind !== "vehicle" || !e.alive || e.gone || (job.vehicle && e.ref !== job.vehicle)) continue;
+    if (e.kind !== "vehicle" || !e.alive || e.gone || e.flags & (Flag.Wrecking | Flag.Wrecked) || (job.vehicle && e.ref !== job.vehicle)) continue;
     const dd = (e.x - g.player.x) ** 2 + (e.y - g.player.y) ** 2;
     if (dd < bd && dd < 30 * 30) (bd = dd), (best = e);
   }

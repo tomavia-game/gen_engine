@@ -9,7 +9,7 @@
  * names the action while a press is awaited), `data-gx-ctl-tab`, `data-gx-ctl-row` (action id) with
  * `data-gx-ctl-change`, `data-gx-ctl-add`, `data-gx-ctl-remove` ("action:input"), `data-gx-ctl-status`,
  * `data-gx-ctl-preset`, `data-gx-ctl-reset`, `data-gx-ctl-stick`, `data-gx-ctl-size`, `data-gx-ctl-save`,
- * `data-gx-ctl-back`.
+ * `data-gx-ctl-back`, `data-gx-ctl-undo` (in the status line after a rebind, a removed key or a preset).
  */
 import { useEffect, useReducer, useRef, useState, type ReactElement } from "react";
 import { CONTROL_PRESETS, matchingPreset, mergeControls, type ControlDevice, type ControlIssue } from "@gen/spec";
@@ -19,8 +19,8 @@ import { Glyph } from "../Glyph";
 import { Icon } from "../icons";
 import { UI_ATTR, SCROLL_ATTR } from "../../input/dom";
 import {
-  TAB_NAMES, canAdd, capturePrompt, controlRows, focusAfterEdit, rebind, setTouch, tabFor, unbindAll, presetEdit, usedActions,
-  type ControlRow, type ControlsEdit, type ControlsTab,
+  TAB_NAMES, canAdd, capturePrompt, controlRows, focusAfterEdit, rebind, setTouch, tabFor, unbindAll, presetEdit, undoEdit, undoFor, usedActions,
+  type ControlRow, type ControlsEdit, type ControlsTab, type ControlsUndo,
 } from "../controlsEdit";
 
 const nav = { [NAV_ATTR]: "" };
@@ -54,6 +54,8 @@ export function ControlsScreen({ onBack, tab: startTab, initial }: ControlsScree
   const [status, setStatus] = useState<Status | null>(initial?.status ?? null);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState<Status | null>(null);
+  // Undo of the last change (a rebind, a removed key, a preset), until the next change.
+  const [undo, setUndo] = useState<ControlsUndo | null>(null);
   const cancelRef = useRef<(() => void) | null>(null);
   // The button that had the focus is gone after a capture (the row shows "Press a key" while
   // it waits) or after its key is removed: give the focus back to the row, or the next arrow
@@ -86,7 +88,9 @@ export function ControlsScreen({ onBack, tab: startTab, initial }: ControlsScree
   });
   if (!controls) return null;
 
-  const apply = (e: ControlsEdit) => {
+  /** Apply an edit; `undoable` edits (a rebind, a removed key, a preset) offer Undo until the next change. */
+  const apply = (e: ControlsEdit, undoable = false) => {
+    const before = controls.player();
     const issues: ControlIssue[] = e.issues.length ? e.issues : controls.set(e.player);
     if (issues.length) {
       sound("ui_back");
@@ -95,6 +99,7 @@ export function ControlsScreen({ onBack, tab: startTab, initial }: ControlsScree
     }
     sound("ui_select");
     setSaved(null);
+    setUndo(undoable ? undoFor(controls.kind, controls.game(), before, e) : null);
     setStatus({ text: e.message });
   };
 
@@ -108,7 +113,7 @@ export function ControlsScreen({ onBack, tab: startTab, initial }: ControlsScree
       setCapture(null);
       setRefocus(focusAfterEdit(action, slot));
       if (input === null) setStatus({ text: "Nothing changed." });
-      else apply(rebind(controls.kind, controls.game(), controls.player(), device, action, slot, input));
+      else apply(rebind(controls.kind, controls.game(), controls.player(), device, action, slot, input), true);
     });
   };
 
@@ -148,7 +153,7 @@ export function ControlsScreen({ onBack, tab: startTab, initial }: ControlsScree
                     aria-label={`Remove ${l} from ${r.name}`}
                     onClick={() => {
                       setRefocus(focusAfterEdit(r.id, 0));
-                      apply(unbindAll(k, controls.game(), controls.player(), device, r.id, r.capInputs![i]!));
+                      apply(unbindAll(k, controls.game(), controls.player(), device, r.id, r.capInputs![i]!), true);
                     }}
                   >
                     <Icon name="close" />
@@ -206,7 +211,7 @@ export function ControlsScreen({ onBack, tab: startTab, initial }: ControlsScree
               aria-pressed={match === p.id}
               {...(match === p.id ? { "data-on": "" } : {})}
               title={p.hint}
-              onClick={() => apply(presetEdit(k, controls.game(), controls.player(), p.id))}
+              onClick={() => apply(presetEdit(k, controls.game(), controls.player(), p.id), true)}
             >
               {match === p.id ? <Icon name="check" /> : null}
               {p.name}
@@ -297,9 +302,26 @@ export function ControlsScreen({ onBack, tab: startTab, initial }: ControlsScree
             </button>
           ))}
         </div>
-        <p className={`gx-ctl-status${status?.bad ? " is-bad" : ""}`} role="status" aria-live="polite" data-gx-ctl-status={status?.bad ? "bad" : "ok"}>
-          {status?.text ?? (tab === "touch" ? "Choose where the stick sits and how big the buttons are." : "Choose Change on a row, then press the new key.")}
-        </p>
+        <div className="gx-ctl-statusline">
+          <p className={`gx-ctl-status${status?.bad ? " is-bad" : ""}`} role="status" aria-live="polite" data-gx-ctl-status={status?.bad ? "bad" : "ok"}>
+            {status?.text ?? (tab === "touch" ? "Choose where the stick sits and how big the buttons are." : "Choose Change on a row, then press the new key.")}
+          </p>
+          {undo && !capture ? (
+            <button
+              type="button"
+              className="gx-btn gx-ctl-btn"
+              {...nav}
+              data-gx-ctl-undo=""
+              aria-label="Undo the last change"
+              onClick={() => {
+                setRefocus(["[data-gx-ctl-tab][data-on]"]);
+                apply(undoEdit(k, controls.game(), undo));
+              }}
+            >
+              <Icon name="restart" /> Undo
+            </button>
+          ) : null}
+        </div>
         {tab === "touch" ? touchBody() : deviceBody(tab)}
         <div className="gx-ctl-foot">
           <button

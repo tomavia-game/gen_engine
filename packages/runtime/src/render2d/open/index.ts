@@ -9,7 +9,7 @@
  */
 import { Container } from "pixi.js";
 import { Container as PixiContainer } from "pixi.js";
-import { Flag, type Area, type BuiltWorld, type GameSpec, type SimEvent, type SimState } from "@gen/spec";
+import { DRAWN_FX, Flag, slot, type Area, type BuiltWorld, type GameSpec, type SimEvent, type SimState } from "@gen/spec";
 import type { Camera } from "../camera";
 import type { DecorBuild } from "../decor";
 import type { SceneCtx, ViewRect } from "../context";
@@ -161,7 +161,7 @@ export function openSlotKeys(spec: GameSpec, area: Area): Set<string> {
   for (const w of ["car", "heavy", "bike", "boat", "cart", "hover"]) k.add(`vehicle:_wreck_${w}`);
   for (const v of spec.vehicles ?? []) k.add(`vehicle:${v.id}#wreck`);
   // The blast's painted effects when the bundle has them (vehfx.ts); procedural otherwise.
-  for (const f of ["explosion", "debris_metal", "scorch"]) k.add(`fx:${f}`);
+  for (const f of DRAWN_FX.open) k.add(slot.fx(f));
   for (const p of spec.peds ?? []) k.add(`ped:${p.id}`);
   for (const p of o.pois) k.add(`poi:${p.kind}:${o.districts.find((d) => d.regionId === p.district)?.biome ?? area.biome}`);
   return k;

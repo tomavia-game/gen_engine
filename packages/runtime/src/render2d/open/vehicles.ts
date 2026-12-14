@@ -26,7 +26,7 @@ import type { Camera } from "../camera";
 import type { LightLayer } from "../lighting";
 import { vehiclePaint, vehicleTrim } from "./looks";
 import type { VehInfo, VehSink } from "./vehfx";
-import { FULL_FX_VEHICLES, GONE_FADE_S, WRECK_SHRINK, emitOnTime, fullFxSet, vehLook, wreckArt2d, type BodyMode, type TopLayout, type VehLook, type Wreck2Source } from "./wreck2d";
+import { FULL_FX_VEHICLES, GONE_FADE_S, WRECK_SHRINK, burns, emitOnTime, fullFxSet, mountDown, vehLook, wreckArt2d, type BodyMode, type TopLayout, type VehLook, type Wreck2Source } from "./wreck2d";
 import { MOTION, isJump, limitTurn, prevAngle, prevPose, ticksSince } from "../../render3d/open/smooth";
 
 /** Pixels per tile of the fallback vehicle canvases. */
@@ -138,7 +138,8 @@ export class VehicleLayer {
       g.body.rotation = g.upright ? 0 : d;
       g.shadow.rotation = g.upright ? 0 : d;
       const visible = x > cam.left - 4 && x < cam.left + cam.viewW + 4 && y > cam.top - 4 && y < cam.top + cam.viewH + 4;
-      g.root.visible = visible;
+      // A mount the sim took down is gone, not a burnt animal (wreckPlan.mountDown).
+      g.root.visible = visible && !mountDown(g.kind, e);
       this.track(g, x, y, d, e);
       if (!visible) continue;
       const sfx = g.look!.fx;
@@ -164,7 +165,7 @@ export class VehicleLayer {
   private stage(g: Gfx, e: EntityView, dt: number): void {
     const was = g.look?.stage;
     g.wreckAge = was === "wreck" ? g.wreckAge + dt : 0;
-    g.look = vehLook(e, g.wreckAge, this.quality, g.baked);
+    g.look = vehLook(e, g.wreckAge, this.quality, g.baked, g.kind);
     g.mode = g.look.mode;
     if (g.look.stage === "wreck" && was === undefined) this.fx?.scorch(e.x, e.y, Math.max(g.len, 1.2) * 0.6);
   }
@@ -187,7 +188,7 @@ export class VehicleLayer {
         if (dd < bd) (bd = dd), (g = c);
       }
     }
-    return g ? { x: g.x, y: g.y, dir: g.d, len: g.len, wid: g.wid, speed: g.speed } : null;
+    return g ? { x: g.x, y: g.y, dir: g.d, len: g.len, wid: g.wid, speed: g.speed, animal: !burns(g.kind) } : null;
   }
 
   private make(e: EntityView): Gfx {
@@ -223,7 +224,7 @@ export class VehicleLayer {
   private wreckPick(ref: string): { source: Wreck2Source; key?: string; loaded: boolean } {
     const kind = this.kinds.get(ref)?.kind ?? "car";
     const own = this.lib.has(`vehicle:${ref}`) ? this.lib.pool(`vehicle:${ref}`)[0] : undefined;
-    const pick = wreckArt2d(ref, kind, !!own?.frames.top?.length, (k) => this.layout(k));
+    const pick = wreckArt2d(ref, kind, !!own?.frames.top?.length, (k) => this.layout(k), !!own && !own.frames.top?.length);
     const loaded = pick.key ? !this.lib.visual(pick.key, `ph:wreck:${pick.key}`, () => emptyArt()).placeholder : true;
     return { ...pick, loaded };
   }
