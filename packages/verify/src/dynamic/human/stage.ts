@@ -157,7 +157,15 @@ const ordinal = (n: number) => (n <= 1 ? "first" : n === 2 ? "second" : n === 3 
  */
 const tries = (n: number) => `${n} ${n === 1 ? "try" : "tries"}`;
 
-export function humanLine(spec: GameSpec, difficulty: Difficulty, profile: HumanProfile, bosses: HumanBossResult[], minutes: number, verdict: HumanVerdict, unfinished = "", untested: readonly string[] = []): string {
+export function humanLine(spec: GameSpec, difficulty: Difficulty, profile: HumanProfile, bosses: HumanBossResult[], minutes: number, verdict: HumanVerdict, unfinished = "", untested: readonly string[] = [], easedUntested: readonly string[] = []): string {
+  const line = humanLineCore(spec, difficulty, profile, bosses, minutes, verdict, unfinished, untested.concat(), easedUntested);
+  // A boss shipped at the next easier step after a cut search (integration ruling): said in the creator's words.
+  const said = easedUntested.map((ref) => `${spec.bosses.find((b) => b.id === ref)?.name ?? ref} was too hard in our last test, so we made it easier again; we ran out of time to test that version.`);
+  return said.length ? `${line} ${said.join(" ")}` : line;
+}
+
+function humanLineCore(spec: GameSpec, difficulty: Difficulty, profile: HumanProfile, bosses: HumanBossResult[], minutes: number, verdict: HumanVerdict, unfinished: string, untested: readonly string[], skip: readonly string[]): string {
+  bosses = bosses.filter((b) => !skip.includes(b.ref));
   const head = `Playtested for ${LABEL[difficulty]} game`;
   const who = `our ${WHO[profile.id]}`;
   const judged = bosses.filter((b) => b.verdict !== "unproven");
@@ -227,6 +235,8 @@ export const humanStage: VerifyStage = {
       let unmeasured = false;
       /** Bosses the clock cut before or during their test fights: the creator's line names them. */
       const untested: string[] = [];
+      /** Bosses shipped at the next easier step after a cut search found only too-hard numbers (never tested). */
+      const easedUntested: string[] = [];
       const seeds = ctx.options.human?.seeds ?? HUMAN_SEEDS;
       const world = worldFor(ctx, main.seed);
       const balance: Record<string, number> = { ...ctx.report.balance };
@@ -329,7 +339,9 @@ export const humanStage: VerifyStage = {
         const extended = out.extended ?? 0;
         spent += share + extended - purse.seconds;
         fightSeconds += Math.min(purse.seconds, Math.max(0, purse.seconds - extended));
-        if (out.aborted && out.result.verdict === "ok") {
+        if (out.aborted && out.untested) {
+          // The clock cut a search that had found only too-hard numbers: the next easier step ships, untested (below).
+        } else if (out.aborted && out.result.verdict === "ok") {
           // A complete measurement inside the window stands; only the search for a better one was cut.
           issues.push(issue("human.unproven", `bosses[${bi}]`, `The clock cut the balancing of ${s.ref} short after ${out.rounds} rounds; the last complete measurement (inside the window) was kept.`));
         } else if (out.aborted) {
@@ -343,14 +355,16 @@ export const humanStage: VerifyStage = {
         if (out.before.verdict === "hard" && out.result.verdict !== "unproven" && (out.hp < (balance0[`${s.ref}.hp`] ?? 1) || out.damage < (balance0[`${s.ref}.damage`] ?? 1))) out.result.eased = true;
         bosses.push(out.result);
         const budget = `the budget of simulated fighting time (${Math.round(share)} s for this boss${extended ? `, extended once by ${Math.round(extended)} s` : ""})`;
-        if (out.result.verdict === "unproven" && out.measuredHard) {
+        if (out.result.verdict === "unproven" && (out.measuredHard || out.untested)) {
           // Measured too hard, but the search ended before the floor (code review 5, B1): nobody may read "too hard"
           // into a search the budget stopped. Not fully tested; the creator's line names it.
           unproven = true;
           const b = out.result;
-          const stop = out.cut === "idle" ? `on ${out.idle ?? 0} seeds a try ran out of time before ${s.ref} was ever fought` : out.cut === "rounds" ? `the search used all its ${out.rounds} rounds` : out.cut === "stall" ? "a step that eased it changed nothing in how the fights went, and there was no budget left to try the floors" : `${budget} ended the search`;
-          issues.push(issue("human.unproven", `bosses[${bi}]`,
-            `${s.ref} was not proven too hard for the ${profile.id} profile: at health x${out.hp} and damage x${out.damage}${out.adds !== 1 ? ` (its summons and arena enemies x${out.adds})` : ""} it won ${Math.round(b.wonShare * 100)}% of ${b.judged ?? seeds} seeds within ${triesToMeasure(profile, pass)} tries (usual winning try ${b.tries}; the target is try ${pass.tries[0]} to ${pass.tries[1]}), but ${stop}; easier numbers (down to health x${HUMAN_STEER.hp[0]}, damage x${HUMAN_STEER.damage[0]}) were not tried.`));
+          const stop = out.aborted ? "the clock ended the search" : out.cut === "idle" ? `on ${out.idle ?? 0} seeds a try ran out of time before ${s.ref} was ever fought` : out.cut === "rounds" ? `the search used all its ${out.rounds} rounds` : out.cut === "stall" ? "a step that eased it changed nothing in how the fights went, and there was no budget left to try the floors" : `${budget} ended the search`;
+          if (out.untested) easedUntested.push(s.ref);
+          issues.push(issue("human.unproven", `bosses[${bi}]`, out.untested
+            ? `${spec.bosses[bi]!.name} was too hard in our last test, so we made it easier again; we ran out of time to test that version. Last test: the ${profile.id} profile won ${Math.round(b.wonShare * 100)}% of ${b.judged ?? seeds} seeds within ${triesToMeasure(profile, pass)} tries (usual winning try ${b.tries}), and ${stop}; it now ships at health x${out.hp} and damage x${out.damage}${out.adds !== 1 ? ` (its summons and arena enemies x${out.adds})` : ""}, the next easier step the search would have tried.`
+            : `${s.ref} was not proven too hard for the ${profile.id} profile: at health x${out.hp} and damage x${out.damage}${out.adds !== 1 ? ` (its summons and arena enemies x${out.adds})` : ""} it won ${Math.round(b.wonShare * 100)}% of ${b.judged ?? seeds} seeds within ${triesToMeasure(profile, pass)} tries (usual winning try ${b.tries}; the target is try ${pass.tries[0]} to ${pass.tries[1]}), but ${stop}; easier numbers (down to health x${HUMAN_STEER.hp[0]}, damage x${HUMAN_STEER.damage[0]}) were not tried.`));
         } else if (out.result.verdict === "unproven" && out.idle) {
           // Tries that ran out of time before the boss was ever fought are not lost fights (B1 follow-up).
           unproven = true;
@@ -571,7 +585,7 @@ export const humanStage: VerifyStage = {
       const verdict = worst(bosses.map((b) => b.verdict));
       const report: HumanReport = {
         version: 1, difficulty, profile: profile.id, seeds, bosses, regions, stages, tightJumps, minutes, verdict,
-        line: humanLine(spec, difficulty, profile, bosses, minutes, verdict, unfinished || (skipped ? "skipped" : ""), untested), ms: Math.round(performance.now() - t0),
+        line: humanLine(spec, difficulty, profile, bosses, minutes, verdict, unfinished || (skipped ? "skipped" : ""), untested, easedUntested), ms: Math.round(performance.now() - t0),
       };
       ctx.report.human = report;
       ctx.report.issues.push(...issues);

@@ -87,6 +87,33 @@ describe("a search the purse ended (code review 5, B1)", () => {
     expect(out.damage).toBeLessThanOrEqual(0.3);
   });
 
+  it("ships the next easier step, never numbers a complete measurement found too hard (integration ruling)", () => {
+    // Too hard at every damage above x0.05: whatever the search measures is lost on every seed.
+    const measured: string[] = [];
+    const purse = { seconds: 1300 };
+    const inner = hopeless(purse);
+    const measure = (hp: number, dmg: number, probe = false): HumanFight[] => {
+      if (!probe) measured.push(`${hp.toFixed(2)}:${dmg.toFixed(2)}`);
+      return inner(hp, dmg, probe);
+    };
+    const out = steerHumanBoss("b", {}, measure, pass, 4, { rounds: 5, deadline: Infinity, purse, stopWhenSame: true });
+    expect(out.cut).toBe("purse");
+    expect(out.untested).toBe(true);
+    expect(out.result.verdict).toBe("unproven");
+    // Written: the step after the last (here only) complete measurement, which was at x1 and x1.
+    expect(measured).toEqual(["1.00:1.00"]);
+    expect(measured).not.toContain(`${out.hp.toFixed(2)}:${out.damage.toFixed(2)}`);
+    expect(out.damage).toBeLessThan(1);
+    expect(out.damage).toBeGreaterThan(HUMAN_STEER.damage[0]);
+  });
+
+  it("when that step would go below the floor, the floors are written", () => {
+    const purse = { seconds: 1300 };
+    const out = steerHumanBoss("b", { "b.hp": 0.16, "b.damage": 0.1 }, hopeless(purse), pass, 4, { rounds: 5, deadline: Infinity, purse, stopWhenSame: true });
+    expect(out.untested).toBe(true);
+    expect([out.hp, out.damage]).toEqual([HUMAN_STEER.hp[0], HUMAN_STEER.damage[0]]);
+  });
+
   it("is never hard because the rounds ran out above the floor", () => {
     const purse = { seconds: 1e9 };
     const out = steerHumanBoss("b", {}, hopeless(purse), pass, 4, { rounds: 1, deadline: Infinity, purse });

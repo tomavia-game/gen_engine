@@ -118,6 +118,13 @@ export interface HumanBossBalance {
    * verdict is "unproven" (code review 5, B1) and its numbers are those of the last complete measurement.
    */
   measuredHard?: boolean;
+  /**
+   * Set when the search was cut (rounds, purse or clock) with every complete measurement too hard: hp, damage and adds
+   * are then NOT the measured numbers but the next easier step the search would have tried from its last complete
+   * measurement (the same step a round takes), or the floors when that step moves nothing. Never shipped as tested:
+   * the verdict is unproven (integration ruling, code review 5).
+   */
+  untested?: boolean;
 }
 
 export interface SteerOptions {
@@ -243,6 +250,8 @@ export function steerHumanBoss(
   // A measurement the clock cut short (attempts not made) says nothing: stop and say so.
   let aborted = performance.now() > o.deadline;
   let best = { hp, dmg, adds, m, fights, miss: miss(m, pass, fights) };
+  /** The last complete measurement (all seeds played to their end): the next easier step is taken from it. */
+  let last = { hp, dmg, adds, m, fights };
   let rounds = 0;
   // Damage levels known to be too much and too little (at the adds' current multiplier): once both are known the next try lies between them.
   let hardAt = before !== m ? (base[`${ref}.damage`] ?? 1) : Infinity;
@@ -337,6 +346,7 @@ export function steerHumanBoss(
       break;
     }
     noteHard(m, dmg);
+    last = { hp, dmg, adds, m, fights };
     const ms = miss(m, pass, fights);
     const atFloors = hp <= hpLo + eps && dmg <= dLo + eps;
     if (atFloors && m.verdict === "hard") {
@@ -369,6 +379,26 @@ export function steerHumanBoss(
   const idle = best.fights.filter((f) => f.cut === "idle").length;
   let result = best.m;
   if (result.verdict === "hard" && cut) result = { ...result, verdict: "unproven" };
+  // Cut by the rounds, the purse or the clock with nothing but too-hard measurements: never ship numbers a complete
+  // measurement found too hard. Ship the step the search would have taken next from its last complete measurement
+  // (or the floors if that step moves nothing), and say it is untested. A stall keeps its numbers (nothing moved them).
+  const nextUp = best.m.verdict === "hard" && !floor && (aborted || cut === "purse" || cut === "rounds") && last.m.verdict === "hard";
+  if (nextUp) {
+    adds = last.adds;
+    const s = step(last.fights, "hard", leanDir(last.m, pass));
+    if (last.dmg <= dLo + eps && s.hpMul >= 1) s.hpMul = HARD_STEP;
+    let nh = clamp(last.hp * s.hpMul, hpLo, hpHi);
+    let nd = clamp(last.dmg * Math.min(1, s.dmgMul), dLo, dHi);
+    let na = clamp(last.adds * Math.min(1, s.addsMul), HUMAN_ADDS.floor, 1);
+    nh = Math.min(nh, last.hp);
+    if (nh === last.hp && nd === last.dmg && na === last.adds) {
+      nh = hpLo;
+      nd = dLo;
+      if (o.adds) na = HUMAN_ADDS.floor;
+    }
+    best = { ...best, hp: nh, dmg: nd, adds: na };
+    result = { ...result, verdict: "unproven" };
+  }
   // Too easy for a person is either a fight won at once on every seed losing little health (judgeBoss), or, where the
   // window has an upper end on first-try wins (tough), one still above it that steering could not make harder (the
   // boss's damage at its ceiling, or a harder step that changed nothing): it stays easier than the difficulty promises.
@@ -379,7 +409,7 @@ export function steerHumanBoss(
   return {
     result, hp: r2(best.hp), damage: r2(best.dmg), adds: r2(best.adds), split: splitOf(best.fights), before, rounds, floor, clamped,
     ...(aborted ? { aborted } : {}), ...(cut ? { cut } : {}), ...(extended > 0 ? { extended } : {}), ...(idle ? { idle } : {}),
-    ...(best.m.verdict === "hard" && cut ? { measuredHard: true } : {}),
+    ...(best.m.verdict === "hard" && cut ? { measuredHard: true } : {}), ...(nextUp ? { untested: true } : {}),
   };
 }
 

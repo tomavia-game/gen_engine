@@ -935,3 +935,12 @@ With rule 1 alone, the Stag at standard becomes unproven ("on 3 of 3 seeds a try
 Test: `human/arena.test.ts` (fixture `human/fixtures/scarecrow-arena.json`). It checks that every try meets the Stag within 120 s, and that verification judges it on real fights with no `human.boss_hard`. `human/legacy.test.ts`, `open/human.identity.test.ts` and the plain digests (12bd3d48dd4406a0 and 1f25084c13028fb5 on the head) did not move.
 
 **The #52 side effect, tried and left as stated.** I measured the adds' share only over attempts that reached the boss's first summoning phase, so that summons nobody had met counted as deciding the fight. At relaxed it changes nothing: the owl summons from its first phase, so every attempt has "met" the owlets, and the newcomer's losses still show little damage from them. At tough it brought the owlets back down (hp x0.8, minions x0.33). The cost was a first-try share of 67%, above the tough range, and a human stage of 87 s instead of 10 s. Not committed. A real fix needs the share per phase the attempt was in, not per attempt.
+
+**Cut with only too-hard measurements: the next easier step ships (integration ruling).** When the search ends on its rounds, its purse or the clock, and no complete measurement was inside the window, the boss does not ship at numbers a complete measurement found too hard. It ships at "the next step": the step a round would take from the last complete measurement (`step(fights, "hard")` in `judge.ts`).
+- Health: target kill time over the measured kill time, clamped to x0.4 to x2.5 and never above 1. Kill time is each attempt's seconds over the share of the boss it took, averaged; with adds, the median.
+- Damage: the first loss the window aims at over (measured hit rate × kill time × the health step), to the power 0.85, capped at x0.7.
+- Adds: the damage cut goes to the adds first, as `splitStep` shares it.
+- Each multiplier is then clamped to `HUMAN_STEER`. With the damage already at its floor, the health step is x0.7.
+- If the step moves nothing, the floors are written.
+
+The verdict stays unproven, and the issue and the creator's line say "<Boss> was too hard in our last test, so we made it easier again; we ran out of time to test that version." A stall (an easing that changed nothing) keeps its numbers and is named as not fully tested. The open pass gets the same numbers through `steerHumanBoss`. Its issue text and line are unchanged here, because open/human.ts belongs to another worker now. Test: `human/purse.test.ts`.
