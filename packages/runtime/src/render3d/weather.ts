@@ -91,7 +91,7 @@ export class Weather3 {
           this.ps.emit(o);
           break;
         case "fog":
-          Object.assign(o, { cell: PCELL.smoke, x, y, z: 0.3 + r() * 0.6, vx: 0.4 + r() * 0.3, vy: (r() - 0.5) * 0.2, vz: 0, max: 8, size: 3 + r() * 3, size1: 5, color: hex(this.palette.haze), alpha: 0.13, alpha1: 0, rot: r() * 6, vr: (r() - 0.5) * 0.1, add: false, flat: false, drag: 0, gravity: 0 });
+          Object.assign(o, { cell: PCELL.smoke, x, y, z: 0.3 + r() * 0.6, vx: 0.4 + r() * 0.3, vy: (r() - 0.5) * 0.2, vz: 0, max: 8, size: 3 + r() * 3, size1: 5, color: hex(this.palette.haze), alpha: 0.13, alpha1: 0, rot: r() * 6, vr: (r() - 0.5) * 0.1, add: false, flat: false, drag: 0, gravity: 0, smoke: true });
           this.ps.emit(o);
           break;
         case "spores":

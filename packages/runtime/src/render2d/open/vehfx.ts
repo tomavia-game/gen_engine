@@ -16,6 +16,7 @@ import type { AssetLibrary, VisualFrame } from "../../assets/library";
 import { rng } from "../../assets/hash";
 import { makeCanvas } from "../../assets/procedural";
 import { T } from "../context";
+import { flameWobble, loopFrame, seqFrame, smokeArtTint } from "../../render3d/open/wreckPlan";
 import { BLAST2D, BlastClaims, DECALS, DecalPool, MIN_FLIP, SMOKE_DARK, SMOKE_LIGHT, crashFx, debrisAlpha, debrisAt, debrisCount, emitOnTime, flipFrame, rearWheels } from "./wreck2d";
 
 /** The emitters of render2d/fx.ts this module uses. */
@@ -41,6 +42,13 @@ export interface VehSink extends VehEmitters {
   column(x: number, y: number, r: number): void;
   scorch(x: number, y: number, r: number): void;
   skid(x0: number, y0: number, x1: number, y1: number, dir: number, len: number): void;
+  /**
+   * One painted flame (`fx:fire`) standing this frame with its foot at (x, y), `h` tiles tall,
+   * loop phase 0..1; false when the bundle has none (the procedural flames draw instead).
+   */
+  flameArt?(x: number, y: number, h: number, phase: number, alpha: number): boolean;
+  /** One painted smoke puff (`fx:smoke`), the arguments of `puff`; false when the bundle has none. */
+  puffArt?(x: number, y: number, color: number, size: number, size1: number, life: number, alpha: number, vx?: number, vy?: number): boolean;
 }
 
 /** What the vehicle layer knows about a vehicle (its own record, so a blast keeps the heading). */
@@ -190,6 +198,23 @@ interface Book {
   ms: number;
 }
 
+interface Puff2 {
+  s: Sprite;
+  on: boolean;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  size: number;
+  size1: number;
+  life: number;
+  t: number;
+  alpha: number;
+}
+
+/** Painted smoke puffs alive at once (oldest reused). */
+const PUFF_CAP = { high: 160, low: 72 } as const;
+
 interface Column {
   on: boolean;
   x: number;
@@ -223,7 +248,15 @@ export class VehFxLayer implements VehSink {
   private nextPiece = 0;
   private books: Book[] = [];
   private columns: Column[] = [];
-  private art: { explosion: VisualFrame[] | null; debris: VisualFrame[] | null; scorch: VisualFrame[] | null } | null = null;
+  private art: { explosion: VisualFrame[] | null; debris: VisualFrame[] | null; scorch: VisualFrame[] | null; fire: VisualFrame[] | null; smoke: VisualFrame[] | null } | null = null;
+  /** Painted smoke under the flames, both over the entities. */
+  private smokeRoot = new Container();
+  private flameRoot = new Container();
+  private puffs: Puff2[] = [];
+  private nextPuff = 0;
+  private flameSprites: Sprite[] = [];
+  private flames: { x: number; y: number; h: number; phase: number; alpha: number }[] = [];
+  private time = 0;
   private artCheck = 0;
   private scorchTex: Texture;
   private skidTex: Texture;
@@ -235,6 +268,7 @@ export class VehFxLayer implements VehSink {
     this.scorchTex = lib.canvasTexture("ow-scorch", () => scorchCanvas(128));
     this.skidTex = lib.canvasTexture("ow-skid", () => skidCanvas());
     this.ground.addChild(this.decalRoot, this.pieceRoot);
+    this.over.addChild(this.smokeRoot, this.flameRoot);
     this.over.zIndex = 1e9;
   }
 
@@ -262,8 +296,8 @@ export class VehFxLayer implements VehSink {
       const f = v.placeholder ? null : v.frames.idle ?? null;
       return f && f.length >= min ? f : null;
     };
-    this.art = { explosion: get("explosion", MIN_FLIP), debris: get("debris_metal", 2), scorch: get("scorch", 1) };
-    const pending = (["explosion", "debris_metal", "scorch"] as const).some((k, i) => this.lib.has(`fx:${k}`) && !Object.values(this.art!)[i]);
+    this.art = { explosion: get("explosion", MIN_FLIP), debris: get("debris_metal", 2), scorch: get("scorch", 1), fire: get("fire", MIN_FLIP), smoke: get("smoke", MIN_FLIP) };
+    const pending = (["explosion", "debris_metal", "scorch", "fire", "smoke"] as const).some((k, i) => this.lib.has(`fx:${k}`) && !Object.values(this.art!)[i]);
     this.artCheck = pending ? 0.5 : Infinity;
     return this.art;
   }
@@ -288,6 +322,36 @@ export class VehFxLayer implements VehSink {
     b.s.position.set(x * T, y * T);
     b.s.scale.set((size * T) / Math.max(1, f[0]!.tex.width));
     b.s.visible = true;
+    return true;
+  }
+
+  flameArt(x: number, y: number, h: number, phase: number, alpha: number): boolean {
+    if (!this.fxArt(0).fire) return false;
+    this.flames.push({ x, y, h, phase, alpha });
+    return true;
+  }
+
+  puffArt(x: number, y: number, color: number, size: number, size1: number, life: number, alpha: number, vx = 0, vy = 0): boolean {
+    const f = this.fxArt(0).smoke;
+    if (!f) return false;
+    const cap = PUFF_CAP[this.quality];
+    let p = this.puffs.find((q) => !q.on);
+    if (!p) {
+      if (this.puffs.length < cap) {
+        const sp = new Sprite(f[0]!.tex);
+        this.smokeRoot.addChild(sp);
+        p = { s: sp, on: false, x: 0, y: 0, vx: 0, vy: 0, size: 0, size1: 0, life: 0, t: 0, alpha: 0 };
+        this.puffs.push(p);
+      } else {
+        p = this.puffs[this.nextPuff % cap]!;
+        this.nextPuff = (this.nextPuff + 1) % cap;
+      }
+    }
+    const j = r();
+    Object.assign(p, { on: true, x: x + (j - 0.5) * size * 0.4, y, vx: vx + (r() - 0.5) * 0.4, vy, size, size1, life: life * (0.85 + j * 0.3), t: 0, alpha });
+    p.s.tint = smokeArtTint(color);
+    p.s.scale.x = j > 0.5 ? -1 : 1;
+    p.s.visible = false;
     return true;
   }
 
@@ -360,9 +424,58 @@ export class VehFxLayer implements VehSink {
     return s;
   }
 
+  /** The painted flames asked for this frame (pooled sprites, hidden when unused) and the live painted puffs. */
+  private paint(dt: number): void {
+    this.time += dt;
+    const fire = this.art?.fire;
+    let n = 0;
+    if (fire) {
+      for (const f of this.flames) {
+        const s = this.flameSprites[n] ?? this.flameSprites[this.flameSprites.push(newFlame(this.flameRoot, fire[0]!.tex)) - 1]!;
+        n++;
+        const fr = fire[loopFrame(fire.length, this.time, f.phase)]!;
+        s.texture = fr.tex;
+        s.anchor.set(fr.ax, fr.ay);
+        const k = (f.h * T * flameWobble(this.time, f.phase)) / Math.max(1, fr.tex.height);
+        s.scale.set(f.phase > 0.5 ? -k : k, k);
+        s.position.set(f.x * T, f.y * T);
+        s.alpha = f.alpha;
+        s.visible = true;
+      }
+    }
+    for (let i = n; i < this.flameSprites.length; i++) this.flameSprites[i]!.visible = false;
+    this.flames.length = 0;
+    const smoke = this.art?.smoke;
+    for (const p of this.puffs) {
+      if (!p.on) continue;
+      p.t += dt;
+      if (p.t >= p.life || !smoke) {
+        p.on = false;
+        p.s.visible = false;
+        continue;
+      }
+      const k = Math.exp(-0.6 * dt);
+      p.vx *= k;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      const u = p.t / p.life;
+      const fr = smoke[seqFrame(smoke.length, p.t, p.life)]!;
+      p.s.texture = fr.tex;
+      p.s.anchor.set(fr.ax, fr.ay);
+      const sz = p.size + (p.size1 - p.size) * u;
+      const sc = (sz * T) / Math.max(1, fr.tex.width);
+      p.s.scale.set(Math.sign(p.s.scale.x || 1) * sc, sc);
+      p.s.position.set(p.x * T, p.y * T);
+      // The painted puff is denser than the procedural one, and puffs pile up seen from above.
+      p.s.alpha = 0.5 * p.alpha * Math.min(1, u * 8) * (u < 0.5 ? 1 : 1 - (u - 0.5) * 2);
+      p.s.visible = true;
+    }
+  }
+
   /** Advance pooled pieces, flipbooks, columns and decal fades. */
   update(dt: number): void {
     this.fxArt(dt);
+    this.paint(dt);
     this.claims.update(dt);
     this.scorches.update(dt);
     this.skids.update(dt);
@@ -433,12 +546,23 @@ export class VehFxLayer implements VehSink {
     for (const p of this.pieces) (p.on = false), (p.s.visible = false);
     for (const b of this.books) (b.on = false), (b.s.visible = false);
     for (const c of this.columns) c.on = false;
+    for (const p of this.puffs) (p.on = false), (p.s.visible = false);
+    for (const s of this.flameSprites) s.visible = false;
+    this.flames.length = 0;
   }
 
   destroy(): void {
     this.ground.destroy({ children: true });
     this.over.destroy({ children: true });
   }
+}
+
+/** A pooled painted flame: bright-blended so it glows over the body. */
+function newFlame(root: Container, tex: Texture): Sprite {
+  const s = new Sprite(tex);
+  s.blendMode = "add";
+  root.addChild(s);
+  return s;
 }
 
 function emptyArt() {
