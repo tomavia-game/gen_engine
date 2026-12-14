@@ -17,7 +17,7 @@ import { assetMatchSchema, type AssetMatchOut, type BriefOut } from "../authorin
 import { ASSET_MATCH_SYSTEM } from "../prompts/stages";
 import { clamp, slug } from "../util/text";
 import { timed, type Run } from "../stages/context";
-import { entitySlots, type SlotNeed } from "./slots";
+import { entitySlots, personScale, type SlotNeed } from "./slots";
 import { allNeeds, referencedAssets, resolveNeeds, type Candidate } from "./offline";
 import { figureOf, fitsFigure, isCastSlot } from "./figure";
 import { resolveStateSlots } from "./states";
@@ -309,6 +309,7 @@ export class AssetJob {
       const p = this.picks.get(n.key);
       if (p?.slot.asset) slots[n.key] = p.slot;
     }
+    this.followBoss(needs, slots);
     const tc = this.generated.get("titlecard");
     if (tc && titleUrl) {
       slots.titlecard = tc.slot;
@@ -319,6 +320,23 @@ export class AssetJob {
     const resolved: ResolvedAssets = { base: this.run.host.cdnBase, slots, assets: referencedAssets(this.manifest, slots, extra) };
     if (worldError) this.run.notes.push(`world slots unavailable: buildWorld failed (${worldError})`);
     return { resolved, spec: applyToSpec(spec, resolved), ...(worldError ? { worldError } : {}) };
+  }
+
+  /**
+   * A named character who is also a boss shows the boss's final asset, generated or not, at person scale, and
+   * its portrait follows (issue #62; slots.ts `followBoss`). Slots a revision kept (`keep`) stay as they were.
+   */
+  private followBoss(needs: SlotNeed[], slots: ResolvedAssets["slots"]): void {
+    const kept = (k: string) => (p => !!p && p.fit === "good" && !p.candidates.length)(this.picks.get(k));
+    for (const n of needs) {
+      const src = n.sameAs?.startsWith("boss:") ? slots[n.sameAs] : undefined;
+      if (!src?.asset || kept(n.key)) continue;
+      const tiles = (this.generated.get(n.sameAs!)?.asset ?? this.manifest.assets.find((a) => a.id === src.asset))?.tiles ?? 1;
+      const look = { asset: src.asset, ...(src.url ? { url: src.url } : {}), ...(src.hue ? { hue: src.hue } : {}) };
+      const scale = personScale(tiles);
+      slots[n.key] = { ...look, ...(scale !== 1 ? { scale } : {}) };
+      for (const p of needs) if (p.sameAs === n.key && !kept(p.key)) slots[p.key] = look;
+    }
   }
 
   /*
