@@ -50,7 +50,7 @@ export const slot = {
    * road (asphalt or packed dirt), marking (lane lines, tiled along a road), sidewalk,
    * facade (building wall, tiles horizontally per floor) and roof.
    */
-  terrain: (biome: string, part: "ground" | "wall" | "floor" | "path" | "platform" | "road" | "marking" | "sidewalk" | "facade" | "roof") => `terrain:${biome}:${part}`,
+  terrain: (biome: string, part: "ground" | "wall" | "floor" | "path" | "platform" | "road" | "marking" | "sidewalk" | "facade" | "roof" | "sky") => `terrain:${biome}:${part}`,
   /** Open world: a vehicle or mount (directional sprite set, see Asset.dirs). */
   vehicle: (id: string) => `vehicle:${id}`,
   /** Open world: an ambient pedestrian look. */
@@ -80,3 +80,10 @@ export const slot = {
   /** A game-wide effect (`FxName`): explosion, fire and smoke flipbooks, debris pieces, scorch decals. */
   fx: (name: string) => `fx:${name}`,
 } as const;
+
+/**
+ * Is this floor material open sky (`terrain:<biome>:sky`)? In an islands world whose biome is airy the channel
+ * between islands keeps water tiles for the simulation and carries this material, which tells a renderer to draw
+ * a void rather than a water surface, and the simulation that nothing floats or is fished there.
+ */
+export const isSkyFloor = (materialKey: string | undefined): boolean => !!materialKey && materialKey.startsWith("terrain:") && materialKey.endsWith(":sky");

@@ -16,7 +16,7 @@ import { PipelineError } from "../errors";
 import { sealFinale, settleFinale } from "../compile/open/seals";
 import { lightPylons } from "../compile/prune";
 import { bareRegionsFix, blocking, bossFix, classify, countFix, finalBoss, layoutFix, openFix, plainFix, regionFix, regionOf, seedFix, spineFix, trimFix, trimFixKeeping, verdict, weaponFix, type Fix } from "./fixes";
-import { refreshText } from "../text/stale";
+import { refreshText, notReported } from "../text/stale";
 import { coreFailureReason, coreLost, coreOf, hasCore } from "./core";
 import { creatorChanges } from "./changes";
 import { paceShort } from "./pace";
@@ -37,10 +37,9 @@ import { applyKeep } from "../revise/keep";
 import { enforcePlainText } from "../text/templates";
 import { repairSystem, repairUser } from "../prompts/stages";
 import { parseSpec } from "@gen/spec";
-import { reconcileQuests } from "../text/final";
 import { digest, timed, type Run, type Sections } from "./context";
 import { openRepair } from "./open-repair";
-import { dropUnplayed, finaleBlocked, finaleHome, finaleStuckOnWay, missionFaults, openStep, openVerdict, openWayStep, PLAIN, provenMissions, stripStep, stuckOnWorld, surePath } from "./open-ladder";
+import { finaleBlocked, finaleHome, finaleStuckOnWay, missionFaults, openStep, openVerdict, openWayStep, PLAIN, provenMissions, stripStep, stuckOnWorld, surePath } from "./open-ladder";
 import { carryPlaytestIssues, cutFailedSide, cutOptional, optionalCuts, plainFinale, quietWorld } from "./open-optional";
 import { REGIONAL_BUDGET, budgetOf } from "../util/budget";
 import { codeConsistency, consistencyFix, settleConsistency } from "./consistency";
@@ -504,9 +503,14 @@ async function openLadder(run: Run, first: { spec: GameSpec; report: VerifyRepor
   // them goes through open-ladder's finish), the spec verified next has the finale rules settled: the place the
   // story ends in sealed, the win the finale. Without it a rung could leave open.finale_open, a static error of
   // the ladder's own making that nothing repairs (code review 5, e3). What it changed is kept in the ladder's record.
-  const sealed = (s: GameSpec): GameSpec => {
+  // Once a rung has opened the finale's way because the bot could not get there (open, the sure path, the finale
+  // from home), only the plain seal may come back: a key gate put back on that same way would undo the rung
+  // (code review 5, the e3 residual).
+  let plain = false;
+  const sealed = (s: GameSpec, opened = false): GameSpec => {
+    if (opened) plain = true;
     const c: GameSpec = JSON.parse(JSON.stringify(s));
-    const changes = settleFinale(c);
+    const changes = settleFinale(c, { plain });
     if (!changes.length) return s;
     ladder.fixes.push(`finale: ${changes.join("; ")}`);
     return parseSpec(c);
@@ -571,7 +575,7 @@ async function openLadder(run: Run, first: { spec: GameSpec; report: VerifyRepor
     ladder.fixes.push(`${step}: ${changes.join("; ")}`);
     ladder.path = "simplified";
     await run.progress("repair", "running", 90, { note: step === "seed" ? "Trying another world" : "Simplifying a mission the playtest could not finish" });
-    v = await verifyFull(run, sealed(next), ladder, step);
+    v = await verifyFull(run, sealed(next, step === "open"), ladder, step);
   }
   // The sure path: every district, the home, the first mission and the finale, the way to the finale opened and
   // the unproven missions between them cut; played on this seed and one more. Only if it fails does the job fail.
@@ -582,7 +586,7 @@ async function openLadder(run: Run, first: { spec: GameSpec; report: VerifyRepor
         const s = k === 0 ? sp.spec : seedFix(++seeds).apply(sp.spec).spec;
         if (k > 0) ladder.seeds.push(s.meta.seed);
         await run.progress("repair", "running", 90, { note: "Keeping the story's start and end" });
-        let w = await verifyFull(run, sealed(s), ladder, "sure path");
+        let w = await verifyFull(run, sealed(s, true), ladder, "sure path");
         ladder.steps.push("sure");
         ladder.fixes.push(`sure: ${sp.changes.join("; ")}${k > 0 ? `; world seed ${s.meta.seed}` : ""}`);
         // Cutting missions can leave a count short (a collect that counted on a cut mission's reward): settle it and play again.
@@ -629,7 +633,7 @@ async function openLadder(run: Run, first: { spec: GameSpec; report: VerifyRepor
       const s = k === 0 ? fh.spec : seedFix(++seeds).apply(fh.spec).spec;
       if (k > 0) ladder.seeds.push(s.meta.seed);
       await run.progress("repair", "running", 90, { note: "Bringing the final mission home" });
-      const w = await verifyFull(run, sealed(s), ladder, "finale home", { finaleFromHome: true });
+      const w = await verifyFull(run, sealed(s, true), ladder, "finale home", { finaleFromHome: true });
       ladder.steps.push("home");
       ladder.fixes.push(`home: ${fh.changes.join("; ") || "the finale played from its start at home"}${k > 0 ? `; world seed ${s.meta.seed}` : ""}`);
       if (openVerdict(w.spec, w.report).pass || k === 1) {
@@ -818,25 +822,6 @@ export const winFix: Fix = {
   },
 };
 
-/**
- * Story stages a playtest saw pass in the moment they began (`playtest.open_stage_unplayed` in `report`) are
- * dropped and what they did moves to the stage they passed with (open-ladder.ts, dropUnplayed); the mission
- * stays. Model-free, for the places that verify a stored game again (a revision, reverify): the defect was in
- * the game as published. The report must be of the spec passed to `apply`.
- */
-export function unplayedFix(report: VerifyReport): Fix {
-  return {
-    name: "unplayed",
-    apply(spec) {
-      const s: GameSpec = JSON.parse(JSON.stringify(spec));
-      const changes = dropUnplayed(s, report);
-      if (!changes.length) return { spec, changes: [] };
-      reconcileQuests(s, spec);
-      return { spec: parseSpec(s), changes };
-    },
-  };
-}
-
 /** An activate stage pointed at a pylon: the pylon becomes a torch (compile/prune.ts, lightPylons). */
 export const pylonFix: Fix = {
   name: "pylons",
@@ -904,7 +889,9 @@ function finishResult(run: Run, v: { spec: GameSpec; report: VerifyReport }, sec
   if (pace) (report.issues.push(pace.issue), changes.push(pace.line));
   if (changes.length) run.notes.push(...changes.map((c) => `changed: ${c}`));
   for (const r of fresh.rewrites) report.issues.push({ code: "text.rewrite", severity: "info", path: "", message: r, fixed: true });
-  report.issues.push(...fresh.left);
+  // One line per finding: verification already reported a promise the text pass could not mend (the static stage,
+  // or the world stage with its seed tag in front), so a leftover joins only when the report lacks it.
+  report.issues.push(...notReported(fresh.left, report.issues));
   // A checklist miss stays an error in the report (the game does not keep it), and the creator is told in
   // `changes` (stages/promises.ts). A core promise broken (the fights of a game that promised none) fails the job.
   const core = coreFailures(v.spec);

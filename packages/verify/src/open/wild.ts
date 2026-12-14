@@ -123,6 +123,8 @@ export function checkWild(ctx: Ctx): void {
     const o = st.objective;
     if (o.type !== "tame") return;
     const path = `quests[${qi}].stages[${si}].objective`;
+    // #115: with no animal named, any tamable one counts, and neither the tracker nor the guide can say which or where.
+    if (!o.ref) ctx.add("wild.tame_any", `${path}.ref`, `Stage "${st.text}" names no animal to tame, so the player is not told which one or where it lives.`, `Name the creature the stage is about (ref), e.g. the one the mission's giver talks about.`, "warn");
     const list = creatures.filter((c) => TAMABLE.has(c.kind) && !!c.food && (!o.ref || c.id === o.ref));
     if (!list.length) {
       ctx.add("wild.ref", `${path}.ref`, `Stage "${st.text}" asks to tame ${o.ref || "an animal"}, but no creature of kind pet, herd or steed with a food matches.`, `Name a creature of kind pet, herd or steed that has a food.`);

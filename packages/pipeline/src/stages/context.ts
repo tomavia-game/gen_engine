@@ -113,7 +113,7 @@ export function digest(spec: GameSpec): string {
     // Open worlds: the tables later stages may reference, and each mission's giver and order.
     ...(spec.open
       ? {
-          open: { family: spec.open.family, home: spec.open.home, startVehicle: spec.open.startVehicle || undefined, law: spec.open.wanted.faction || undefined },
+          open: { family: spec.open.family, home: spec.open.home, startVehicle: spec.open.startVehicle || undefined, law: spec.open.wanted.faction || undefined, layout: spec.open.layout === "islands" ? "islands" : undefined },
           vehicles: (spec.vehicles ?? []).map((v) => ({ id: v.id, name: v.name, kind: v.kind })),
           factions: (spec.factions ?? []).map((f) => ({ id: f.id, name: f.name, kind: f.kind, turf: f.turf })),
           blocks: (spec.blocks ?? []).map((b) => ({ id: b.id, name: b.name, kind: b.kind, drops: b.drops.map((x) => x.item) })),

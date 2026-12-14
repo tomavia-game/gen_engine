@@ -158,8 +158,7 @@ function useHelpControls(
         return;
       }
       if ((e.code === "Enter" || e.code === "NumpadEnter") && !l.paused && l.mode === "playing") {
-        const brief = notices.visible("major").find((n) => n.kind === "briefing");
-        if (brief) notices.dismiss(brief.id);
+        notices.dismissSeenBriefing();
       }
     };
     window.addEventListener("keydown", onKey, true);

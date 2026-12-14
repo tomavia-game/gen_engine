@@ -15,6 +15,7 @@ import { abilityPhrase, goneNames, hasSource, namesPhrase, obtainableAbilities, 
 import { clip } from "../util/text";
 import { getText, limits, setText } from "./keys";
 import { finalText, questSummary } from "./final";
+import { keepMechanicPromises, MECHANIC_REPAIR, mechanicLeft, shippedWorld } from "./mechanics";
 import { SMALL_TALK, bossSay, directionLine, enforcePlainText, goalTemplate, itemEffect, questTitleTemplate, shopLine, stepLine, stepPhrase, storyTemplate } from "./templates";
 
 type Spec = GameSpec;
@@ -60,7 +61,7 @@ function dedupeIntro(spec: Spec): boolean {
 }
 
 /** What a line at `path` becomes when nothing of it survives, built from the final spec. */
-function fallback(spec: Spec, path: string): string {
+export function fallback(spec: Spec, path: string): string {
   let m: RegExpMatchArray | null;
   if (path === "text.goal" || path === "meta.tagline") return goalTemplate(spec);
   if (path === "meta.synopsis") return `${goalTemplate(spec)} ${firstStep(spec)}`.trim();
@@ -183,12 +184,18 @@ export function refreshText(spec: Spec, authored: Spec, opts: { restructured?: b
   if (dedupeIntro(spec)) rewrites.push("text.intro: lines repeating the goal or each other dropped");
   // Mission text, quoted counts and asks against the final stages (text/final.ts).
   rewrites.push(...finalText(spec, authored));
+  // #50: promises about mechanics (who gives what, who is fought, what can be lost, what an item does), made true or dropped.
+  const world = shippedWorld(spec);
+  // Only certain hits, and only of the detectors switched on after their hits were judged (MECHANIC_REPAIR.kinds,
+  // empty by default: the review of c864fda6 showed a false hit deleting true instructions). The rest stay warnings.
+  if (MECHANIC_REPAIR.kinds.size) rewrites.push(...keepMechanicPromises(spec, fallback, world));
   rewrites.push(...dropUnkeptPromises(spec));
   rewrites.push(...enforcePlainText(spec).rewrites);
   // A line still naming something unkept is a warning: the game is sound, the line is only wrong.
   const left = [
     ...staleNameIssues(spec, gone),
     ...staleNameIssues(spec, unkept).filter((i) => !own(spec, unkept).has(i.path)).map((i): Issue => ({ ...i, code: "text.promise_unkept", severity: "warn" })),
+    ...mechanicLeft(spec, world),
   ];
   return { gone, unkept, rewrites, left };
 }
@@ -212,4 +219,19 @@ export function dropUnkeptPromises(spec: Spec): string[] {
     if (next && next !== u.text && setText(spec, u.path, next)) out.push(`${u.path}: dropped the promise that ${u.districts.join(", ")} opens (no gate seals it)`);
   }
   return out;
+}
+
+/**
+ * The leftovers a report does not hold yet, by code, path and message. Verification's static stage reports a
+ * mechanic promise the text pass then leaves as a warning, and its world stage reports one with the seed's
+ * label in front, so the same sentence would otherwise be listed two or three times.
+ */
+export function notReported(left: readonly Issue[], reported: readonly Issue[]): Issue[] {
+  const seen = new Set<string>();
+  return left.filter((l) => {
+    const key = `${l.code}\u0000${l.path}\u0000${l.message}`;
+    if (seen.has(key) || reported.some((i) => i.code === l.code && i.path === l.path && i.message.endsWith(l.message))) return false;
+    seen.add(key);
+    return true;
+  });
 }

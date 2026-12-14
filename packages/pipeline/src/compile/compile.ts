@@ -31,6 +31,7 @@ import { closeMissions, finaleOnlyWins, missionMeta, missionQuests, openOrphanGa
 import { carryShopHeals, closeSandbox, closeSurvival, tierPrice } from "./open/closure";
 import { settleAmmo } from "./open/ammo";
 import { dropRouteToGiver, settleHeldCollects, splitSiblingActivates } from "./open/sense";
+import { settleMetStages } from "./open/met";
 import { settleItemNames, settlePlaceNames } from "./open/names";
 import { fixSeals, raiseSupply, sealFinale, sealPromised } from "./open/seals";
 import { alignToolLadder } from "./open/tiers";
@@ -45,9 +46,15 @@ import { fillEmptyChests } from "./chests";
 import { SOLITARY_CHECK } from "../stages/solitary";
 import { gateStoryDoors } from "./storydoors";
 import { decideChoices } from "./deciding";
+import { settleEndingChoices } from "./open/endings";
 import { elementUse } from "./elements";
 import { animalGives, buildFlesh } from "./open/flesh/build";
 import { settleFlesh } from "./open/flesh/settle";
+import { resolveJobRefs } from "./open/flesh/jobref";
+import { resolveTameRefs } from "./open/flesh/tameref";
+import { settleCollectibleHunts } from "./open/flesh/hunt";
+import { settleCompanionTiming, settleFactionMembers } from "./open/flesh/cast";
+import { settleKeySources } from "./open/keysource";
 import { regionOrder, solve } from "./solver";
 import { SHOP_MAX_OPEN } from "./open/closure";
 import { abilityFor, aimFor, archetypeFor, beatFor, biomeFor, elementFor, inOpenMode, isIn, layoutFor, objectTypeFor, vocab, withOpenVocab } from "./view";
@@ -748,8 +755,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     const home = ensureHome(c, ctx, regions, start, fix);
     const open = openBlock(c, ctx, { vehicles, factions }, home);
     // A mission that opens by going where it is offered loses that stage (issue #78).
-    dropRouteToGiver(quests, { npcs, regions }, fix);
-    closeMissions(quests, ctx, { spec: { npcs, regions, items, enemies, bosses, objects, start, player, vehicles, dialogues }, home, startVehicle: open.startVehicle,
+    dropRouteToGiver(quests, { npcs, regions, rules }, fix);
+    closeMissions(quests, ctx, { spec: { npcs, regions, items, enemies, bosses, objects, start, player, vehicles, dialogues, rules }, home, startVehicle: open.startVehicle,
       ...(blocks.length ? { drops: new Set(blocks.filter((b) => b.abundance > 0).flatMap((b) => b.drops.map((d) => d.item))), crafted: new Set(recipes.map((r) => r.item)) } : {}) }, fix);
     // A district the story says a mission opens is sealed behind the flag that mission sets (issue #22).
     sealPromised(regions, start, quests, npcs, fix);
@@ -759,12 +766,12 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     settleRecipeInputs({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks }, fix, animalGives(c, ctx, items));
     settleMissionItems({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks }, home, fix, animalGives(c, ctx, items, true));
     settleChoices({ quests, npcs, dialogues } as Parameters<typeof settleChoices>[0], fix);
-    settleStages({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks, factions, vehicles, dialogues, open } as Parameters<typeof settleStages>[0], fix);
+    settleStages({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks, factions, vehicles, dialogues, open, rules } as Parameters<typeof settleStages>[0], fix);
     // The survival tool ladder meets rung by rung once the seals are final: each needed tool can be made from what
     // the tier below mines in the districts open by then (issue #34; the closure only broke the first rung).
     if (blocks.length) for (const m of alignToolLadder({ items, npcs, quests, player, start, regions, blocks, recipes, rules, objects })) fix(m);
     // "Ring the 3 Calm Bells" is each bell once, not the first bell three times (issue #84).
-    splitSiblingActivates(quests, objects, fix);
+    splitSiblingActivates(quests, objects, fix, rules);
     // Gates nothing opens: the opener goes to the mission before the first one that needs the way, or the gate goes.
     openOrphanGates({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks, dialogues, rules } as Parameters<typeof openOrphanGates>[0], fix);
     // The place the story ends in is shut until the story opens it; a key opens something or is a plain item.
@@ -774,6 +781,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     // The story bible: acts, endings and the rival; each mission's act; the characters' barks.
     const story = buildStory(c, ctx, { quests, npcs, dialogues, rules }, fix);
     if (story) open.story = story;
+    // The choice an ending reads is put to the player by a story mission before the end (issue #40).
+    if (story?.endings.length) settleEndingChoices({ quests, npcs, dialogues, rules, regions, objects, enemies, bosses, open } as unknown as Parameters<typeof settleEndingChoices>[0], fix);
     buildBarks(narr.barks, ctx, npcs, quests, fix, open.story?.acts.length ?? 0);
     return { vehicles, factions, peds, blocks, recipes, open, ...flesh };
   }
@@ -1079,11 +1088,24 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     },
   };
   // What needs the whole spec: new mission objectives, event kinds, purchases, acts (open/flesh/settle.ts).
+  // A job stage that names no job runs the one its words name (issue #77).
+  if (ow) resolveJobRefs(spec as unknown as GameSpec, fix);
+  // A tame stage that names no animal tames the one its mission means; no mount before the mission gives it (#82).
+  if (ow) resolveTameRefs(spec as unknown as GameSpec, fix);
+  // A hunt for the collectible counts the collectible; its text names no total (issue #128).
+  if (ow) settleCollectibleHunts(spec as unknown as GameSpec, fix);
   if (ow) settleFlesh(spec as unknown as GameSpec, oc, fix);
+  // Companions join once the story has met them; one enemy kind belongs to one faction (issue #80).
+  if (ow) (settleCompanionTiming(spec as unknown as GameSpec, fix), settleFactionMembers(spec as unknown as GameSpec, fix));
+  // A story key's only source is the mission that gives it (issue #81).
+  if (ow) settleKeySources(spec as unknown as GameSpec, fix);
   // One ammo item per gun, and every gun the player can hold can be loaded (open/ammo.ts).
   if (ow) settleAmmo(spec as unknown as GameSpec, fix);
   // A collect stage met before it begins (the currency, an item held from the start) is dropped (issue #83).
   if (ow) settleHeldCollects(spec as unknown as GameSpec, fix);
+  // Other stages met before they begin (a reach of where the stage before ended, a talk that was the hand-over before
+  // it, a collect of what the mission handed over, a boss or district already done) go; some are made acts (open/met.ts).
+  if (ow) settleMetStages(spec as unknown as GameSpec, fix);
   // Two places of one game never share a name (issue #79).
   if (ow) settlePlaceNames(spec as unknown as GameSpec, fix);
   // Two items never share a name in singular and plural (issue #111).
