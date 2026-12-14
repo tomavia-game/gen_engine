@@ -138,11 +138,24 @@ try {
     const bodies = [];
     context.on("request", (r) => {
       if (!r.url().endsWith("/api/telemetry") || r.method() !== "POST") return;
+      const text = r.postData();
+      // A beacon's body is a Blob the script cannot read from the request; it is read in the page instead (below).
+      if (text === null) return void beaconHeaders.push(r.headers());
       let body = null;
       try {
-        body = JSON.parse(r.postData() ?? "null");
+        body = JSON.parse(text);
       } catch {}
       bodies.push({ at: Date.now(), body, headers: r.headers() });
+    });
+    const beaconHeaders = [];
+    // Keep what the page hands to sendBeacon, and still send it.
+    await context.addInitScript(() => {
+      const real = navigator.sendBeacon.bind(navigator);
+      window.__beacons = [];
+      navigator.sendBeacon = (url, data) => {
+        if (String(url).endsWith("/api/telemetry")) window.__beacons.push(typeof data === "string" ? Promise.resolve(data) : new Response(data).text());
+        return real(url, data);
+      };
     });
     const page = await context.newPage();
     page.on("pageerror", (e) => log(`[${label}] page error: ${e.message}`));
@@ -223,6 +236,14 @@ try {
       document.dispatchEvent(new Event("visibilitychange"));
     });
     await sleep(1000);
+    const beacons = await page.evaluate(() => Promise.all(window.__beacons ?? [])).catch(() => []);
+    for (const [i, text] of beacons.entries()) {
+      let body = null;
+      try {
+        body = JSON.parse(text);
+      } catch {}
+      bodies.push({ at: Date.now(), body, headers: beaconHeaders[i] ?? {} });
+    }
     await page.goto("about:blank");
     await sleep(1500);
     await context.close();
