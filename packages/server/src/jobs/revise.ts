@@ -28,6 +28,7 @@ import type { ServerDeps } from "../deps";
 import { PublishError, publishVersion } from "../publish";
 import { endRevisionJob, refundable, revisionEnded } from "../revise/end";
 import { releaseRevisionLock } from "../revise/lock";
+import { updateGame } from "../games";
 import type { StoredGame, StoredJob } from "../storage/types";
 import { classifyFailure } from "./failure";
 import { JobHost } from "./host";
@@ -44,31 +45,13 @@ export const REVISION_REASONS: Record<Exclude<RevisionOutcome, "published">, str
   failed: REVISION_FAILED,
 };
 
-/** Attempts at a conditional record write before giving up (each loss means another publish just won). */
-const WRITE_ATTEMPTS = 8;
-
-/**
- * Read-modify-write of a game record, conditional on its version so a publish that lands
- * in between is never overwritten. `mutate` returns null to leave the record alone.
- */
-async function updateGame(deps: ServerDeps, gameId: string, mutate: (g: StoredGame) => StoredGame | null): Promise<StoredGame | null> {
-  for (let i = 0; i < WRITE_ATTEMPTS; i++) {
-    const cur = await deps.storage.getGame(gameId);
-    if (!cur) return null;
-    const next = mutate(structuredClone(cur));
-    if (!next) return cur;
-    if (await deps.storage.putGameIf(next, cur.version)) return next;
-  }
-  throw new Error(`game ${gameId}: record kept changing during a revision write`);
-}
-
 const capChanges = (lines: string[]) => lines.slice(0, REVISION_LIMITS.changeLines).map((l) => l.slice(0, REVISION_LIMITS.changeChars));
 
 /**
  * Appends a history entry. The count is not on the record (revise/end.ts); a record from
- * before the counters keeps its old `used` untouched. The write is version-conditioned; an
- * entry lost to a concurrent writer holding an older copy is cosmetic (F's record write
- * counter closes it). Never throws.
+ * before the counters keeps its old `used` untouched. The write goes through `updateGame`
+ * (conditioned on the record's write counter), so no writer holding an older copy can drop
+ * it. Never throws.
  */
 async function appendEntry(deps: ServerDeps, gameId: string, entry: (g: StoredGame) => RevisionEntry): Promise<void> {
   try {
@@ -150,7 +133,8 @@ export async function runRevisionJob(job: StoredJob, deps: ServerDeps): Promise<
   // Revisions take no screenshots: there is no client waiting on a draft to render.
   host.requestShots = async () => null;
   const started = Date.now();
-  const runningStage = (): StageId => host.job.stages.find((s) => s.status === "running")?.id ?? "intake";
+  const runningStage = (): StageId =>
+    (host.job.stages.find((s) => s.status === "running") ?? [...host.job.stages].reverse().find((s) => s.status === "done"))?.id ?? "intake";
 
   let result: Result;
   try {
@@ -200,6 +184,7 @@ export async function runRevisionJob(job: StoredJob, deps: ServerDeps): Promise<
     console.log(`[gen/server] revision job ${job.id} (game ${rev.gameId} #${rev.n}) ${result.outcome} in ${Date.now() - started} ms, $${host.totalCost.usd.toFixed(3)}`);
   } catch (err) {
     console.error(`[gen/server] revision job ${job.id} failed after ${Date.now() - started} ms`, err);
+    // Set only when the job threw: an engine or provider fault, as opposed to an ending the pipeline chose.
     result = { outcome: "failed", error: REVISION_FAILED, failure: classifyFailure(err, runningStage(), started) };
   }
 

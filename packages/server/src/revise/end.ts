@@ -21,6 +21,7 @@
 import { REVISION_LIMITS, type JobFailure, type JobRevision, type RevisionOutcome } from "@gen/spec";
 import type { ServerDeps } from "../deps";
 import type { Storage, StoredGame, StoredJob } from "../storage/types";
+import { updateGame } from "../games";
 import { releaseRevisionLock } from "./lock";
 
 /** Ten years: the counters must outlive a game's editing life. Both adapters set the expiry once, on the first write. */
@@ -143,16 +144,14 @@ export async function revisionEnded(storage: Storage, jobId: string): Promise<bo
   return !j || (j.status !== "running" && j.status !== "needs_shots");
 }
 
-/** Clears the game's `revisingJobId` when it still names this job. Version-conditioned; never throws. */
+/** Clears the game's `revisingJobId` when it still names this job (a conditional write, games.ts). Never throws. */
 export async function clearRevising(storage: Storage, gameId: string, jobId: string): Promise<void> {
   try {
-    for (let i = 0; i < 8; i++) {
-      const g = await storage.getGame(gameId);
-      if (!g || g.revisingJobId !== jobId) return;
-      const next = { ...g };
-      delete next.revisingJobId;
-      if (await storage.putGameIf(next, g.version)) return;
-    }
+    await updateGame({ storage }, gameId, (g) => {
+      if (g.revisingJobId !== jobId) return null;
+      delete g.revisingJobId;
+      return g;
+    });
   } catch (err) {
     console.error(`[gen/server] revision job ${jobId}: could not clear the game's running revision`, err);
   }

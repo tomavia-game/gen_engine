@@ -14,6 +14,7 @@ import type { StoredGame, StoredJob } from "./storage/types";
 import { COUNTER_TTL_SECONDS, ID_RE, dayKey, hashToken, newEditToken, newId, tokenMatches } from "./util";
 import { takeRevisionLock } from "./revise/lock";
 import { activeRevision, failStaleJob, isStaleJob } from "./revise/active";
+import { updateGame } from "./games";
 import { REVISION_COUNT_TTL_SECONDS, editsUsed, endRevisionJob, jobsCounter, overEdits, overJobs, revisionJobsStarted, seedEditsUsed, usedCounter } from "./revise/end";
 import { confirmMature, matureFromIntake } from "./mature";
 import { effectiveModel, jobEnv } from "./models";
@@ -337,11 +338,9 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
       };
       await storage.putJob(job);
       taken.length = 0; // the job exists: from here on its end settles the counters
-      game = { ...fresh, revisingJobId: job.id };
-      if (!(await storage.putGameIf(game, fresh.version))) {
-        // A publish landed between the reads; the job still runs, only activeJobId waits for the next write.
-        game = (await storage.getGame(fresh.id)) ?? fresh;
-      }
+      // Any concurrent write would make a single conditional put lose: retry on the newest record.
+      const jobId = job.id;
+      game = (await updateGame(deps, fresh.id, (g) => ({ ...g, revisingJobId: jobId }))) ?? fresh;
     } catch (err) {
       for (const key of taken) await storage.addToCounter(key, -1, REVISION_COUNT_TTL_SECONDS).catch(() => undefined);
       await releaseRevision(deps, game0.id, lock);

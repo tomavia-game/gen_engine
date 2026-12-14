@@ -40,6 +40,8 @@ import { isPlanState, type PlanState } from "./stages/plan-state";
 import { OPEN_BUDGET, REGIONAL_BUDGET, budgetOf } from "./util/budget";
 import { axesRecord } from "./reference/axes";
 import { referenceCheck } from "./reference/check";
+import { collisionNotes, loadTakenNames } from "./reference/names";
+import { packForMode, referenceMode } from "./reference/mode";
 
 /**
  * The default deadline of an open world (about six minutes); regional games keep
@@ -161,6 +163,9 @@ export async function prepareRun(input: PipelineInput, host: PipelineHost, deps:
       }
     },
   };
+  // Names close published games already took (reference/names.ts, ruling 21): known before any brief is written.
+  const taken = await loadTakenNames({ host, axes: axesRecord(axes), ...(family ? { open: family } : {}), prompt: input.prompt, mature: !!policy.mature, log });
+  if (taken.length) run.takenNames = taken;
   return { run, state, models, meter, deadline, policy };
 }
 
@@ -173,7 +178,9 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
   // Alongside the brief: the closest published games, or null when none is close enough (then nothing below
   // changes by a byte). A host without a reference library makes no call at all.
   const hasLibrary = !!host.loadReferences || !!host.saveReference;
-  const referencesReady = referenceCheck({ host, axes: axesRecord(axes), ...(run.open ? { open: run.open } : {}), prompt: input.prompt, mature: !!policy.mature, log: run.log }).catch((err) => {
+  // PIPELINE_REFERENCES (reference/mode.ts): "off" makes no check, "art" (the default) hides the set-ups from the stages.
+  const refMode = referenceMode(host.env);
+  const referencesReady = refMode === "off" ? Promise.resolve(null) : referenceCheck({ host, axes: axesRecord(axes), ...(run.open ? { open: run.open } : {}), prompt: input.prompt, mature: !!policy.mature, log: run.log }).catch((err) => {
     run.log(`[references] check failed: ${String((err as Error).message).slice(0, 160)}`);
     return null;
   });
@@ -197,7 +204,7 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
     if (x.designNotes.length) await run.progress("skeleton", "running", 23, { reveal: { notes: x.designNotes.map((n) => clip(n, 90)).slice(0, 4) } });
   });
 
-  run.references = await referencesReady;
+  run.references = packForMode(await referencesReady, refMode);
   if (run.references) run.notes.push(`references: ${run.references.sources.map((r) => `${r.gameId} ${r.score.toFixed(2)}`).join(", ")}`);
 
   const assets = new AssetJob(run);
@@ -266,6 +273,8 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
 
   /* --------------------------------- visual check, controls, the card (finish.ts) */
   await run.progress("publish", "running", 96, { note: "Final look" });
+  // A name the finished game still shares with a close published game is reported, never renamed in code (it sits inside dialogue).
+  run.notes.push(...collisionNotes(fin.spec, run.takenNames));
   let cost = meter.total();
   const simplified = rr.ladder.steps.length;
   const done = await finishGame({

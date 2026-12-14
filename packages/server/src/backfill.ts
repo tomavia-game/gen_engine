@@ -19,11 +19,20 @@ export interface DraftOutcome {
   note: string;
 }
 
-export async function publishDrafts(deps: Pick<ServerDeps, "storage">, opts: { apply: boolean; limit?: number; only?: string[] }): Promise<DraftOutcome[]> {
+export async function publishDrafts(deps: Pick<ServerDeps, "storage">, opts: { apply: boolean; limit?: number; only?: string[]; expect?: number }): Promise<DraftOutcome[]> {
   const { storage } = deps;
+  // Named games are read one by one, so a game is never missed because the listing stopped before it.
+  const drafts = opts.only?.length
+    ? (await Promise.all([...new Set(opts.only)].map((id) => storage.getGame(id)))).filter((g): g is NonNullable<typeof g> => !!g && !g.published)
+    : await storage.listDraftGames(opts.limit ?? 500);
+  // Publishing every old draft needs the count a dry run printed: a different number means the request was
+  // written for another state of the table, and nothing is published.
+  if (opts.apply && opts.expect !== undefined) {
+    const would = (await publishDrafts(deps, { ...opts, apply: false, expect: undefined })).filter((r) => r.outcome === "would_publish").length;
+    if (would !== opts.expect) throw new Error(`The request expects ${opts.expect} drafts to publish but there are ${would}. Run the dry run again and use its count.`);
+  }
   const out: DraftOutcome[] = [];
-  for (const game of await storage.listDraftGames(opts.limit ?? 500)) {
-    if (opts.only?.length && !opts.only.includes(game.id)) continue;
+  for (const game of drafts) {
     const row = { id: game.id, title: game.title, mature: !!game.mature };
     try {
       const bytes = game.draftKey ? await storage.getFile(game.draftKey) : null;

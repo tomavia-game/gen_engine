@@ -184,6 +184,11 @@ describe("revise a game", () => {
         expect(j.revision!.suggestions).toEqual(["Ask for a smaller change."]);
       }
       if (word === "impossible") expect(j.revision!.suggestions!.length).toBeGreaterThan(0);
+      // Only a job that threw (an engine or provider fault) carries a failure record; an ending the pipeline chose does not.
+      if (word === "explode") {
+        expect(j.failure).toMatchObject({ kind: "internal", error: "Error", seconds: expect.any(Number) });
+        expect(JSON.stringify(j.failure)).not.toContain("explod");
+      } else expect(j.failure).toBeUndefined();
       const after = (await deps.storage.getGame(gameId))!;
       expect(after.version).toBe(before.version);
       expect(after.specUrl).toBe(before.specUrl);
@@ -619,7 +624,7 @@ describe("the REVISIONS switch", () => {
   });
 
   it("on by default and for any other value", async () => {
-    for (const env of [{}, { REVISIONS: "1" }, { REVISIONS: "" }]) {
+    for (const env of [{}, { REVISIONS: "1" }, { REVISIONS: "" }] as Record<string, string>[]) {
       const { handler } = makeTestServer({ SHOTS_WAIT_MS: "0", ...env });
       const { gameId, token } = await makeGame(handler);
       expect((await getGame(handler, gameId, token)).revisions).toMatchObject({ used: 0 });
