@@ -1,0 +1,471 @@
+{"wall":3434,"kind":"console-warning","text":"[.WebGL-0x171400f00400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels","tick":0}
+{"wall":4484,"kind":"beat","beat":"page","note":"Straw Sentinel · gen_engine","shot":"001-page.png","tick":0,"sim":0,"mode":"title","area":"pumpkin_patch","pos":[37,66.5],"hp":"100/100","fps":12.8,"renderer":"2d","guide":null,"stage":""}
+{"wall":11568,"kind":"console-warning","text":"[.WebGL-0x171400f00400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels","tick":0}
+{"wall":12210,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":0}
+{"wall":12235,"kind":"console-warning","text":"[.WebGL-0x171400f00400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels","tick":0}
+{"wall":12734,"kind":"top","source":"player","game":null,"changed":{"ArrowUp":"KeyW","ArrowDown":"KeyS","ArrowLeft":"KeyA","ArrowRight":"KeyD","KeyQ":"KeyL","ShiftRight":"ShiftLeft"}}
+{"wall":12736,"kind":"console-warning","text":"[.WebGL-0x171400f00400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)","tick":0}
+{"wall":15773,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":10}
+{"wall":19993,"kind":"beat","beat":"title","note":"STRAW SENTINEL | Hold a pumpkin field all night as a living scarecrow while your attacks fire on their own. | YOUR GOAL | Defeat the Autumn Moon Stag on Stag Hill before dawn. | You are Hollow Jack, a straw scarecrow who wakes when the autumn moon rises. Survive 8 waves of crows, beetles and rats in the Pumpkin Patch, moving constantly and collecting Harvest Seeds to level up. Then climb Stag Hill and defeat the Autumn Moon Stag. | Press | Enter | to begin","shot":"002-title.png","tick":45,"sim":0.8,"mode":"title","area":"pumpkin_patch","pos":[37,66.5],"hp":"100/100","fps":1.3,"renderer":"2d","guide":null,"stage":""}
+{"wall":25593,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":105}
+{"wall":26783,"kind":"beat","beat":"intro_1","note":"First, survive 8 waves of enemies in the Pumpkin Patch. Hold your post there. | Press | Enter | to continue | SKIP | Esc","shot":"003-intro_1.png","tick":105,"sim":1.8,"mode":"intro","area":"pumpkin_patch","pos":[37,66.5],"hp":"100/100","fps":1.9,"renderer":"2d","guide":null,"stage":""}
+{"wall":33249,"kind":"beat","beat":"intro_2","note":"Each wave you survive lights a jack-o'-lantern and brightens the field. | Press | Enter | to start | SKIP | Esc","shot":"004-intro_2.png","tick":130,"sim":2.2,"mode":"intro","area":"pumpkin_patch","pos":[37,66.5],"hp":"100/100","fps":1.3,"renderer":"2d","guide":null,"stage":""}
+{"wall":40842,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":205}
+{"wall":43377,"kind":"beat","beat":"briefing","note":"the arena | 35 m | LV 1 | 0 | GUARD THE PUMPKIN PATCH | Survive 8 waves in Pumpkin Patch (0 of 8). | 0/8 | H | Use | WASD | to walk. | YOUR GOAL | Defeat the Autumn Moon Stag on Stag Hill before dawn. | FIRST | Survive 8 waves in Pumpkin Patch (0 of 8). | Enter | close · | H | what now?","shot":"005-briefing.png","tick":205,"sim":3.4,"mode":"playing","area":"pumpkin_patch","pos":[37,66.5],"hp":"100/100","fps":1.8,"renderer":"2d","guide":{"text":"Survive 8 waves in Pumpkin Patch (0 of 8).","how":"","why":"","target":{"area":"pumpkin_patch","x":37.5,"y":30.5,"label":"the arena"}},"stage":"guard_the_field#0 0/8"}
+{"wall":49653,"kind":"beat","beat":"first_play","note":"Survive 8 waves in Pumpkin Patch (0 of 8).","shot":"006-first_play.png","tick":280,"sim":4.7,"mode":"playing","area":"pumpkin_patch","pos":[37,66.5],"hp":"100/100","fps":2.3,"renderer":"2d","guide":{"text":"Survive 8 waves in Pumpkin Patch (0 of 8).","how":"","why":"","target":{"area":"pumpkin_patch","x":37.5,"y":30.5,"label":"the arena"}},"stage":"guard_the_field#0 0/8"}
+{"wall":51308,"kind":"event","tick":1,"t":"object","id":16,"ref":"pumpkin_patch_door_o13","type":"door","state":"open","x":37.5,"y":56.5}
+{"wall":51308,"kind":"event","tick":1,"t":"object","id":18,"ref":"pumpkin_patch_door_o14","type":"door","state":"open","x":37.5,"y":4.5}
+{"wall":51308,"kind":"event","tick":81,"t":"dialogue","state":"open","id":"intro"}
+{"wall":51308,"kind":"event","tick":166,"t":"quest","quest":"guard_the_field","state":"started","text":"Survive 8 waves in Pumpkin Patch (0 of 8)."}
+{"wall":51308,"kind":"event","tick":166,"t":"banner","text":"Pumpkin Patch","sub":"Pumpkin Patch: Rats, crows and beetles attack in waves. Lantern light grows."}
+{"wall":51308,"kind":"event","tick":166,"t":"hint","about":"move","text":"Use {move} to walk."}
+{"wall":55455,"kind":"beat","beat":"quest_started","note":"guard_the_field: Survive 8 waves in Pumpkin Patch (0 of 8).","shot":"007-quest_started.png","tick":350,"sim":5.8,"mode":"playing","area":"pumpkin_patch","pos":[37,66.5],"hp":"100/100","fps":2.9,"renderer":"2d","guide":{"text":"Survive 8 waves in Pumpkin Patch (0 of 8).","how":"","why":"","target":{"area":"pumpkin_patch","x":37.5,"y":30.5,"label":"the arena"}},"stage":"guard_the_field#0 0/8"}
+{"wall":62193,"kind":"event","tick":408,"t":"hint","about":"interact","text":"Press {interact} to light the Jack-o'-Lantern 1."}
+{"wall":71438,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":505}
+{"wall":100786,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":835}
+{"wall":102382,"kind":"event","tick":865,"t":"object","id":16,"ref":"pumpkin_patch_door_o13","type":"door","state":"close","x":37.5,"y":56.5}
+{"wall":102382,"kind":"event","tick":865,"t":"object","id":18,"ref":"pumpkin_patch_door_o14","type":"door","state":"close","x":37.5,"y":4.5}
+{"wall":112601,"kind":"event","tick":955,"t":"wave","n":1,"of":8,"state":"start"}
+{"wall":112601,"kind":"event","tick":975,"t":"hint","about":"attack","text":"The Corn Kernel Shot fires at the nearest enemy on its own."}
+{"wall":116348,"kind":"beat","beat":"wave_1_of_8","note":"","shot":"008-wave_1_of_8.png","tick":990,"sim":16.5,"mode":"playing","area":"pumpkin_patch","pos":[42.9,45.3],"hp":"100/100","fps":2.2,"renderer":"2d","guide":{"text":"Survive 8 waves in Pumpkin Patch (0 of 8).","how":"","why":"","target":null},"stage":"guard_the_field#0 0/8"}
+{"wall":127566,"kind":"event","tick":1114,"t":"hit","target":17,"source":1,"dmg":12,"x":48.660956961348326,"y":40.95835649705279,"crit":false,"element":"none","killed":true}
+{"wall":127566,"kind":"enemy","tick":1114,"t":"death","id":17,"ref":"iron_beetle","x":48.660956961348326,"y":40.95835649705279}
+{"wall":132691,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":1150}
+{"wall":148914,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":1255}
+{"wall":151247,"kind":"beat","beat":"what_now","note":"LV 1 | 0 | GUARD THE PUMPKIN PATCH | Survive 8 waves in Pumpkin Patch (0 of 8). | 0/8 | H | WAVE 1 / 8 | 3 left | WHAT NOW? | H | or | Esc | back to the game | YOUR GOAL | Defeat the Autumn Moon Stag on Stag Hill before dawn. | NEXT | Survive 8 waves in Pumpkin Patch (0 of 8). | KEYBOARD AND MOUSE | Move | WASD | Arrows | Interact | E | Pause | Esc | BACK TO THE GAME","shot":"009-what_now.png","tick":1255,"sim":20.9,"mode":"playing","area":"pumpkin_patch","pos":[61.6,38.4],"hp":"100/100","fps":1.7,"renderer":"2d","guide":{"text":"Survive 8 waves in Pumpkin Patch (0 of 8).","how":"","why":"","target":null},"stage":"guard_the_field#0 0/8"}
+{"wall":155975,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":1270}
+{"wall":158318,"kind":"event","tick":1281,"t":"hit","target":19,"source":1,"dmg":12,"x":53.87504914179494,"y":41.378401648451344,"crit":false,"element":"none","killed":true}
+{"wall":158318,"kind":"enemy","tick":1281,"t":"death","id":19,"ref":"night_crow","x":53.87504914179494,"y":41.378401648451344}
+{"wall":161039,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":1320}
+{"wall":184548,"kind":"event","tick":1533,"t":"pickup","item":"harvest_seed","n":1,"x":54.596512237132515,"y":41.58340216099831}
+{"wall":192299,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":1590}
+{"wall":194843,"kind":"event","tick":1614,"t":"hit","target":21,"source":1,"dmg":24,"x":48.70124668067268,"y":43.63670043909127,"crit":true,"element":"none","killed":true}
+{"wall":194843,"kind":"enemy","tick":1614,"t":"death","id":21,"ref":"night_crow","x":48.70124668067268,"y":43.63670043909127}
+{"wall":219868,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":1900}
+{"wall":229316,"kind":"event","tick":2005,"t":"hit","target":20,"source":1,"dmg":12,"x":42.595634354344625,"y":20.217171432786714,"crit":false,"element":"none","killed":true}
+{"wall":229317,"kind":"enemy","tick":2005,"t":"death","id":20,"ref":"field_rat","x":42.595634354344625,"y":20.217171432786714}
+{"wall":229317,"kind":"event","tick":2005,"t":"wave","n":1,"of":8,"state":"cleared"}
+{"wall":229317,"kind":"event","tick":2005,"t":"toast","text":"A jack-o'-lantern lights up. The field gets brighter."}
+{"wall":229317,"kind":"event","tick":2005,"t":"pickup","item":"moon_pumpkin","n":1,"x":48.11192281000512,"y":21.754520230270664}
+{"wall":230859,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":2055}
+{"wall":242293,"kind":"beat","beat":"periodic","note":"Survive 8 waves in Pumpkin Patch (1 of 8).","shot":"010-periodic.png","tick":2180,"sim":36.3,"mode":"playing","area":"pumpkin_patch","pos":[43.1,19.3],"hp":"100/100","fps":2.6,"renderer":"2d","guide":{"text":"Survive 8 waves in Pumpkin Patch (1 of 8).","how":"","why":"","target":null},"stage":"guard_the_field#0 1/8"}
+{"wall":242966,"kind":"event","tick":2168,"t":"pickup","item":"harvest_seed","n":1,"x":43.155120425544276,"y":20.234372499728963}
+{"wall":242966,"kind":"event","tick":2191,"t":"wave","n":2,"of":8,"state":"start"}
+{"wall":246508,"kind":"beat","beat":"wave_2_of_8","note":"","shot":"011-wave_2_of_8.png","tick":2240,"sim":37.3,"mode":"playing","area":"pumpkin_patch","pos":[38.8,15.1],"hp":"100/100","fps":2.6,"renderer":"2d","guide":{"text":"Survive 8 waves in Pumpkin Patch (1 of 8).","how":"","why":"","target":null},"stage":"guard_the_field#0 1/8"}
+{"wall":251316,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":2325}
+{"wall":251320,"kind":"event","tick":2243,"t":"hit","target":23,"source":1,"dmg":12,"x":34.775,"y":11.066426050569968,"crit":false,"element":"none","killed":true}
+{"wall":251320,"kind":"enemy","tick":2243,"t":"death","id":23,"ref":"field_rat","x":34.775,"y":11.066426050569968}
+{"wall":251320,"kind":"event","tick":2271,"t":"hit","target":25,"source":1,"dmg":12,"x":34.988136299437706,"y":11.916679004615675,"crit":false,"element":"none","killed":true}
+{"wall":251320,"kind":"enemy","tick":2271,"t":"death","id":25,"ref":"field_rat","x":34.988136299437706,"y":11.916679004615675}
+{"wall":251320,"kind":"event","tick":2290,"t":"hit","target":24,"source":1,"dmg":12,"x":34.79755750463655,"y":11.779243553232867,"crit":false,"element":"none","killed":true}
+{"wall":251320,"kind":"enemy","tick":2290,"t":"death","id":24,"ref":"field_rat","x":34.79755750463655,"y":11.779243553232867}
+{"wall":264162,"kind":"event","tick":2387,"t":"pickup","item":"harvest_seed","n":1,"x":35.33255515140299,"y":11.925892541484426}
+{"wall":264162,"kind":"event","tick":2402,"t":"hit","target":59,"source":1,"dmg":12,"x":38.21072850468749,"y":19.298992875004483,"crit":false,"element":"none","killed":true}
+{"wall":264162,"kind":"enemy","tick":2402,"t":"death","id":59,"ref":"field_rat","x":38.21072850468749,"y":19.298992875004483}
+{"wall":264162,"kind":"event","tick":2402,"t":"levelup","level":2}
+{"wall":267862,"kind":"beat","beat":"levelup","note":"level 2: mending_thread, seed_scholar, twin_kernels","shot":"012-levelup.png","tick":2420,"sim":40.3,"mode":"levelup","area":"pumpkin_patch","pos":[35,13.4],"hp":"100/100","fps":1.2,"renderer":"2d","guide":{"text":"Survive 8 waves in Pumpkin Patch (1 of 8).","how":"","why":"","target":null},"stage":"guard_the_field#0 1/8"}
+{"wall":273077,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":2495}
+{"wall":273077,"kind":"event","tick":2471,"t":"upgrade","id":"mending_thread"}
+{"wall":273077,"kind":"event","tick":2500,"t":"hit","target":51,"source":1,"dmg":12,"x":38.57546816740723,"y":21.03340902701597,"crit":false,"element":"none","killed":true}
+{"wall":273077,"kind":"enemy","tick":2500,"t":"death","id":51,"ref":"field_rat","x":38.57546816740723,"y":21.03340902701597}
+{"wall":278556,"kind":"event","tick":2514,"t":"hit","target":58,"source":1,"dmg":12,"x":37.2275509764477,"y":18.63272644614641,"crit":false,"element":"none","killed":true}
+{"wall":278556,"kind":"enemy","tick":2514,"t":"death","id":58,"ref":"field_rat","x":37.2275509764477,"y":18.63272644614641}
+{"wall":280738,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":2560}
+{"wall":284238,"kind":"event","tick":2553,"t":"hit","target":50,"source":1,"dmg":12,"x":35.07600267882224,"y":17.034257212036668,"crit":false,"element":"none","killed":true}
+{"wall":284238,"kind":"enemy","tick":2553,"t":"death","id":50,"ref":"night_crow","x":35.07600267882224,"y":17.034257212036668}
+{"wall":284238,"kind":"event","tick":2588,"t":"hit","target":57,"source":1,"dmg":12,"x":34.532342846615826,"y":17.150603891845172,"crit":false,"element":"none","killed":true}
+{"wall":284238,"kind":"enemy","tick":2588,"t":"death","id":57,"ref":"field_rat","x":34.532342846615826,"y":17.150603891845172}
+{"wall":288212,"kind":"event","tick":2633,"t":"hit","target":54,"source":1,"dmg":12,"x":22.921806541651783,"y":11.358336155346143,"crit":false,"element":"none","killed":true}
+{"wall":288213,"kind":"enemy","tick":2633,"t":"death","id":54,"ref":"field_rat","x":22.921806541651783,"y":11.358336155346143}
+{"wall":292022,"kind":"event","tick":2656,"t":"hit","target":56,"source":1,"dmg":12,"x":22.801744937485463,"y":11.127446093264087,"crit":false,"element":"none","killed":true}
+{"wall":292022,"kind":"enemy","tick":2656,"t":"death","id":56,"ref":"field_rat","x":22.801744937485463,"y":11.127446093264087}
+{"wall":292022,"kind":"event","tick":2675,"t":"hit","target":55,"source":1,"dmg":12,"x":24.3706033372237,"y":12.275909823063332,"crit":false,"element":"none","killed":true}
+{"wall":292022,"kind":"enemy","tick":2675,"t":"death","id":55,"ref":"field_rat","x":24.3706033372237,"y":12.275909823063332}
+{"wall":296501,"kind":"event","tick":2702,"t":"hit","target":49,"source":1,"dmg":12,"x":25.03084819481895,"y":11.322166084136693,"crit":false,"element":"none","killed":true}
+{"wall":296501,"kind":"enemy","tick":2702,"t":"death","id":49,"ref":"field_rat","x":25.03084819481895,"y":11.322166084136693}
+{"wall":311083,"kind":"event","tick":2832,"t":"pickup","item":"harvest_seed","n":1,"x":34.573799721763514,"y":16.81021924387281}
+{"wall":311084,"kind":"event","tick":2862,"t":"pickup","item":"harvest_seed","n":1,"x":36.67261841262152,"y":18.601735669377675}
+{"wall":312457,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":2880}
+{"wall":315473,"kind":"event","tick":2876,"t":"pickup","item":"harvest_seed","n":1,"x":37.66383703407461,"y":19.389169126761956}
+{"wall":339396,"kind":"event","tick":3125,"t":"hit","target":52,"source":1,"dmg":12,"x":39.53508079404627,"y":22.04342401005421,"crit":false,"element":"none","killed":true}
+{"wall":339396,"kind":"enemy","tick":3125,"t":"death","id":52,"ref":"night_crow","x":39.53508079404627,"y":22.04342401005421}
+{"wall":339396,"kind":"event","tick":3125,"t":"wave","n":2,"of":8,"state":"cleared"}
+{"wall":339396,"kind":"event","tick":3125,"t":"toast","text":"A jack-o'-lantern lights up. The field gets brighter."}
+{"wall":339396,"kind":"event","tick":3125,"t":"pickup","item":"moon_pumpkin","n":1,"x":38.33955265814214,"y":28.442781365128205}
+{"wall":339396,"kind":"event","tick":3131,"t":"object","id":16,"ref":"pumpkin_patch_door_o13","type":"door","state":"open","x":37.5,"y":56.5}
+{"wall":339396,"kind":"event","tick":3131,"t":"object","id":18,"ref":"pumpkin_patch_door_o14","type":"door","state":"open","x":37.5,"y":4.5}
+{"wall":339396,"kind":"trip","from":{"x":37,"y":66.5},"to":{"x":37.5,"y":30.5},"label":"the arena","routeTiles":36,"how":"on foot","sim":46.5,"rodeSec":0,"footSec":8,"crashes":0,"skids":0,"condition":"","reached":true,"tick":3130}
+{"wall":340710,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":3150}
+{"wall":355215,"kind":"event","tick":3311,"t":"wave","n":3,"of":8,"state":"start"}
+{"wall":355215,"kind":"event","tick":3312,"t":"object","id":16,"ref":"pumpkin_patch_door_o13","type":"door","state":"close","x":37.5,"y":56.5}
+{"wall":355215,"kind":"event","tick":3312,"t":"object","id":18,"ref":"pumpkin_patch_door_o14","type":"door","state":"close","x":37.5,"y":4.5}
+{"wall":357191,"kind":"beat","beat":"wave_3_of_8","note":"","shot":"013-wave_3_of_8.png","tick":3345,"sim":55.8,"mode":"playing","area":"pumpkin_patch","pos":[48.6,28.4],"hp":"100/100","fps":2,"renderer":"2d","guide":{"text":"Survive 8 waves in Pumpkin Patch (2 of 8).","how":"","why":"","target":null},"stage":"guard_the_field#0 2/8"}
+{"wall":360839,"kind":"event","tick":3383,"t":"hit","target":87,"source":1,"dmg":12,"x":48.1511200966295,"y":24.096568446717313,"crit":false,"element":"none","killed":true}
+{"wall":360839,"kind":"enemy","tick":3383,"t":"death","id":87,"ref":"night_crow","x":48.1511200966295,"y":24.096568446717313}
+{"wall":367067,"kind":"event","tick":3480,"t":"hit","target":84,"source":1,"dmg":12,"x":49.90441092722512,"y":24.371617827628015,"crit":false,"element":"none","killed":true}
+{"wall":367067,"kind":"enemy","tick":3480,"t":"death","id":84,"ref":"seed_spitter","x":49.90441092722512,"y":24.371617827628015}
+{"wall":370466,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":3535}
+{"wall":372566,"kind":"event","tick":3568,"t":"hit","target":85,"source":1,"dmg":12,"x":30.200582939030326,"y":23.563060691256535,"crit":false,"element":"none","killed":true}
+{"wall":372566,"kind":"enemy","tick":3568,"t":"death","id":85,"ref":"field_rat","x":30.200582939030326,"y":23.563060691256535}
+{"wall":380746,"kind":"beat","beat":"pause_menu","note":"LV 2 | 6 | 2 | GUARD THE PUMPKIN PATCH | Survive 8 waves in Pumpkin Patch (2 of 8). | 2/8 | H | WAVE 3 / 8 | 1 left | PAUSED | Esc | resume | YOUR GOAL | Defeat the Autumn Moon Stag on Stag Hill before dawn. | NEXT | Survive 8 waves in Pumpkin Patch (2 of 8). | RESUME | RESTART | MUSIC | 80 | EFFECTS | 80 | CONTROLS | (CHANGE KEYS AND BUTTONS) | SHARE ANONYMOUS PLAY DATA: ON | (SWITCH OFF) | Helps improve future games. No account, name or anything you type is sent. | KEYBOARD AND MOUSE | Move | WASD | Arrows | Interact | E | Pause | Esc","shot":"014-pause_menu.png","tick":3645,"sim":60.8,"mode":"playing","area":"pumpkin_patch","pos":[31.1,29.7],"hp":"100/100","fps":3.2,"renderer":"2d","guide":{"text":"Survive 8 waves in Pumpkin Patch (2 of 8).","how":"","why":"","target":null},"stage":"guard_the_field#0 2/8"}
+{"wall":384037,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":3675}
+{"wall":388797,"kind":"event","tick":3737,"t":"hit","target":89,"source":1,"dmg":12,"x":24.631949211656178,"y":22.954670188903926,"crit":false,"element":"none","killed":true}
+{"wall":388797,"kind":"enemy","tick":3737,"t":"death","id":89,"ref":"field_rat","x":24.631949211656178,"y":22.954670188903926}
+{"wall":390628,"kind":"event","tick":3756,"t":"hit","target":91,"source":1,"dmg":12,"x":24.469919699507216,"y":23.22750144375253,"crit":false,"element":"none","killed":true}
+{"wall":390628,"kind":"enemy","tick":3756,"t":"death","id":91,"ref":"field_rat","x":24.469919699507216,"y":23.22750144375253}
+{"wall":390628,"kind":"event","tick":3776,"t":"hit","target":90,"source":1,"dmg":12,"x":24.063029087973327,"y":24.25621559678892,"crit":false,"element":"none","killed":true}
+{"wall":390628,"kind":"enemy","tick":3776,"t":"death","id":90,"ref":"field_rat","x":24.063029087973327,"y":24.25621559678892}
+{"wall":390628,"kind":"event","tick":3776,"t":"levelup","level":3}
+{"wall":393236,"kind":"beat","beat":"levelup","note":"level 3: thick_burlap, mending_thread, wide_harvest","shot":"015-levelup.png","tick":3785,"sim":63.1,"mode":"levelup","area":"pumpkin_patch","pos":[25.4,28.3],"hp":"100/100","fps":3.1,"renderer":"2d","guide":{"text":"Survive 8 waves in Pumpkin Patch (2 of 8).","how":"","why":"","target":null},"stage":"guard_the_field#0 2/8"}
+{"wall":396397,"kind":"event","tick":3836,"t":"upgrade","id":"thick_burlap"}
+{"wall":396949,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":3870}
+{"wall":399553,"kind":"event","tick":3914,"t":"hit","target":86,"source":1,"dmg":12,"x":33.0955399308713,"y":25.954333974816308,"crit":false,"element":"none","killed":true}
+{"wall":399553,"kind":"enemy","tick":3914,"t":"death","id":86,"ref":"night_crow","x":33.0955399308713,"y":25.954333974816308}
+{"wall":399553,"kind":"event","tick":3914,"t":"wave","n":3,"of":8,"state":"cleared"}
+{"wall":399553,"kind":"event","tick":3914,"t":"toast","text":"A jack-o'-lantern lights up. The field gets brighter."}
+{"wall":399553,"kind":"event","tick":3914,"t":"pickup","item":"moon_pumpkin","n":1,"x":27.472038236869558,"y":26.2267171730055}
+{"wall":399553,"kind":"event","tick":3914,"t":"hint","about":"weapon:sickle_ring","text":"The Sickle Ring hurts enemies close to you on its own."}
+{"wall":399553,"kind":"event","tick":3914,"t":"pickup","item":"sickle_ring","n":1,"x":27.472038236869558,"y":26.2267171730055}
+{"wall":399553,"kind":"event","tick":3914,"t":"banner","text":"You got the Sickle Ring. Sickles circle you.","sub":""}
+{"wall":399553,"kind":"event","tick":3920,"t":"object","id":16,"ref":"pumpkin_patch_door_o13","type":"door","state":"open","x":37.5,"y":56.5}
+{"wall":399553,"kind":"event","tick":3920,"t":"object","id":18,"ref":"pumpkin_patch_door_o14","type":"door","state":"open","x":37.5,"y":4.5}
+{"wall":402371,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":3935}
+{"wall":403437,"kind":"event","tick":3967,"t":"pickup","item":"harvest_seed","n":1,"x":32.5787819541257,"y":25.733472707818834}
+{"wall":409141,"kind":"beat","beat":"periodic","note":"Survive 8 waves in Pumpkin Patch (3 of 8).","shot":"016-periodic.png","tick":4020,"sim":67,"mode":"playing","area":"pumpkin_patch","pos":[37.2,25.4],"hp":"100/100","fps":3.4,"renderer":"2d","guide":{"text":"Survive 8 waves in Pumpkin Patch (3 of 8).","how":"","why":"","target":null},"stage":"guard_the_field#0 3/8"}
+{"wall":413174,"kind":"event","tick":4100,"t":"wave","n":4,"of":8,"state":"start"}
+{"wall":413174,"kind":"event","tick":4104,"t":"object","id":16,"ref":"pumpkin_patch_door_o13","type":"door","state":"close","x":37.5,"y":56.5}
+{"wall":413174,"kind":"event","tick":4104,"t":"object","id":18,"ref":"pumpkin_patch_door_o14","type":"door","state":"close","x":37.5,"y":4.5}
+{"wall":416620,"kind":"beat","beat":"wave_4_of_8","note":"","shot":"017-wave_4_of_8.png","tick":4125,"sim":68.8,"mode":"playing","area":"pumpkin_patch","pos":[46.6,25.4],"hp":"100/100","fps":3.1,"renderer":"2d","guide":{"text":"Survive 8 waves in Pumpkin Patch (3 of 8).","how":"","why":"","target":null},"stage":"guard_the_field#0 3/8"}
+{"wall":421358,"kind":"event","tick":4218,"t":"hit","target":118,"source":1,"dmg":12,"x":42.57754954802914,"y":31.60663389898705,"crit":false,"element":"none","killed":true}
+{"wall":421358,"kind":"enemy","tick":4218,"t":"death","id":118,"ref":"rot_beetle","x":42.57754954802914,"y":31.60663389898705}
+{"wall":426449,"kind":"event","tick":4279,"t":"hit","target":116,"source":1,"dmg":12,"x":39.94672891916716,"y":24.143700386709504,"crit":false,"element":"none","killed":true}
+{"wall":426449,"kind":"enemy","tick":4279,"t":"death","id":116,"ref":"night_crow","x":39.94672891916716,"y":24.143700386709504}
+{"wall":430506,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":4325}
+{"wall":432899,"kind":"event","tick":4361,"t":"hit","target":117,"source":1,"dmg":12,"x":46.54105704781808,"y":28.549788517332402,"crit":false,"element":"none","killed":true}
+{"wall":432899,"kind":"enemy","tick":4361,"t":"death","id":117,"ref":"night_crow","x":46.54105704781808,"y":28.549788517332402}
+{"wall":438597,"kind":"event","tick":4415,"t":"hit","target":115,"source":1,"dmg":12,"x":46.89808081222391,"y":24.075773532012114,"crit":false,"element":"none","killed":true}
+{"wall":438597,"kind":"enemy","tick":4415,"t":"death","id":115,"ref":"rot_beetle","x":46.89808081222391,"y":24.075773532012114}
+{"wall":438597,"kind":"event","tick":4431,"t":"pickup","item":"harvest_seed","n":1,"x":46.955427250170445,"y":28.18277446853526}
+{"wall":460921,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":4745}
+{"wall":479373,"kind":"event","tick":4909,"t":"hit","target":119,"source":1,"dmg":12,"x":27.295698668785867,"y":46.79661466483649,"crit":false,"element":"none","killed":true}
+{"wall":479373,"kind":"enemy","tick":4909,"t":"death","id":119,"ref":"night_crow","x":27.295698668785867,"y":46.79661466483649}
+{"wall":479373,"kind":"event","tick":4909,"t":"wave","n":4,"of":8,"state":"cleared"}
+{"wall":479373,"kind":"event","tick":4909,"t":"toast","text":"A jack-o'-lantern lights up. The field gets brighter."}
+{"wall":479373,"kind":"event","tick":4909,"t":"pickup","item":"moon_pumpkin","n":1,"x":33.74436508138965,"y":43.47298700820196}
+{"wall":479373,"kind":"event","tick":4909,"t":"toast","text":"The field is dim now. Keep moving and keep lighting lanterns."}
+{"wall":479373,"kind":"event","tick":4915,"t":"object","id":16,"ref":"pumpkin_patch_door_o13","type":"door","state":"open","x":37.5,"y":56.5}
+{"wall":479373,"kind":"event","tick":4915,"t":"object","id":18,"ref":"pumpkin_patch_door_o14","type":"door","state":"open","x":37.5,"y":4.5}
+{"wall":488765,"kind":"event","tick":5095,"t":"wave","n":5,"of":8,"state":"start"}
+{"wall":489907,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":5100}
+{"wall":492740,"kind":"beat","beat":"wave_5_of_8","note":"","shot":"018-wave_5_of_8.png","tick":5100,"sim":85,"mode":"playing","area":"pumpkin_patch","pos":[42.6,46.4],"hp":"100/100","fps":2.6,"renderer":"2d","guide":{"text":"Survive 8 waves in Pumpkin Patch (4 of 8).","how":"","why":"","target":null},"stage":"guard_the_field#0 4/8"}
+{"wall":496613,"kind":"event","tick":5096,"t":"object","id":16,"ref":"pumpkin_patch_door_o13","type":"door","state":"close","x":37.5,"y":56.5}
+{"wall":496614,"kind":"event","tick":5096,"t":"object","id":18,"ref":"pumpkin_patch_door_o14","type":"door","state":"close","x":37.5,"y":4.5}
+{"wall":505660,"kind":"event","tick":5304,"t":"hit","target":140,"source":1,"dmg":12,"x":44.19589943873311,"y":36.61308432780547,"crit":false,"element":"none","killed":true}
+{"wall":505660,"kind":"enemy","tick":5304,"t":"death","id":140,"ref":"field_rat","x":44.19589943873311,"y":36.61308432780547}
+{"wall":508283,"kind":"event","tick":5342,"t":"hit","target":139,"source":1,"dmg":12,"x":45.85481153375704,"y":38.32340187012994,"crit":false,"element":"none","killed":true}
+{"wall":508284,"kind":"enemy","tick":5342,"t":"death","id":139,"ref":"rot_beetle","x":45.85481153375704,"y":38.32340187012994}
+{"wall":508284,"kind":"event","tick":5374,"t":"hit","target":137,"source":1,"dmg":12,"x":33.25872129304394,"y":42.674681528070565,"crit":false,"element":"none","killed":true}
+{"wall":508284,"kind":"enemy","tick":5374,"t":"death","id":137,"ref":"field_rat","x":33.25872129304394,"y":42.674681528070565}
+{"wall":519532,"kind":"event","tick":5524,"t":"hit","target":141,"source":1,"dmg":12,"x":38.130685289007324,"y":39.44360589340862,"crit":false,"element":"none","killed":true}
+{"wall":519533,"kind":"enemy","tick":5524,"t":"death","id":141,"ref":"night_crow","x":38.130685289007324,"y":39.44360589340862}
+{"wall":522129,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":5555}
+{"wall":537240,"kind":"event","tick":5719,"t":"hit","target":138,"source":1,"dmg":12,"x":50.07546217317309,"y":34.976550935727374,"crit":false,"element":"none","killed":true}
+{"wall":537240,"kind":"enemy","tick":5719,"t":"death","id":138,"ref":"seed_spitter","x":50.07546217317309,"y":34.976550935727374}
+{"wall":537240,"kind":"event","tick":5719,"t":"wave","n":5,"of":8,"state":"cleared"}
+{"wall":537240,"kind":"event","tick":5719,"t":"toast","text":"A jack-o'-lantern lights up. The field gets brighter."}
+{"wall":537240,"kind":"event","tick":5719,"t":"pickup","item":"moon_pumpkin","n":1,"x":40.61425324390062,"y":41.77559162746295}
+{"wall":550097,"kind":"beat","beat":"periodic","note":"Survive 8 waves in Pumpkin Patch (5 of 8).","shot":"019-periodic.png","tick":5855,"sim":97.6,"mode":"playing","area":"pumpkin_patch","pos":[50.3,36.5],"hp":"100/100","fps":3.1,"renderer":"2d","guide":{"text":"Survive 8 waves in Pumpkin Patch (5 of 8).","how":"","why":"","target":null},"stage":"guard_the_field#0 5/8"}
+{"wall":550616,"kind":"event","tick":5852,"t":"hit","target":146,"source":1,"dmg":12,"x":45.40611764696806,"y":29.693962882916633,"crit":false,"element":"none","killed":true}
+{"wall":550616,"kind":"enemy","tick":5852,"t":"death","id":146,"ref":"field_rat","x":45.40611764696806,"y":29.693962882916633}
+{"wall":550619,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":5890}
+{"wall":553419,"kind":"event","tick":5896,"t":"hit","target":145,"source":1,"dmg":12,"x":46.31432069100682,"y":29.06739954689086,"crit":false,"element":"none","killed":true}
+{"wall":553420,"kind":"enemy","tick":5896,"t":"death","id":145,"ref":"field_rat","x":46.31432069100682,"y":29.06739954689086}
+{"wall":553420,"kind":"event","tick":5915,"t":"wave","n":6,"of":8,"state":"start"}
+{"wall":556737,"kind":"beat","beat":"wave_6_of_8","note":"","shot":"020-wave_6_of_8.png","tick":5945,"sim":99.1,"mode":"playing","area":"pumpkin_patch","pos":[56.1,30.7],"hp":"100/100","fps":3.3,"renderer":"2d","guide":{"text":"Survive 8 waves in Pumpkin Patch (5 of 8).","how":"","why":"","target":null},"stage":"guard_the_field#0 5/8"}
+{"wall":560713,"kind":"event","tick":5976,"t":"hit","target":147,"source":1,"dmg":12,"x":47.391402698126434,"y":27.05011222568086,"crit":false,"element":"none","killed":true}
+{"wall":560713,"kind":"enemy","tick":5976,"t":"death","id":147,"ref":"field_rat","x":47.391402698126434,"y":27.05011222568086}
+{"wall":568114,"kind":"event","tick":6090,"t":"hit","target":172,"source":1,"dmg":12,"x":65.89731260926756,"y":30.31196132652074,"crit":false,"element":"none","killed":true}
+{"wall":568114,"kind":"enemy","tick":6090,"t":"death","id":172,"ref":"rot_beetle","x":65.89731260926756,"y":30.31196132652074}
+{"wall":571431,"kind":"event","tick":6137,"t":"hit","target":170,"source":1,"dmg":12,"x":53.133907352646354,"y":29.612150671110143,"crit":false,"element":"none","killed":true}
+{"wall":571431,"kind":"enemy","tick":6137,"t":"death","id":170,"ref":"seed_spitter","x":53.133907352646354,"y":29.612150671110143}
+{"wall":579761,"kind":"event","tick":6234,"t":"hit","target":171,"source":1,"dmg":12,"x":55.77285523878846,"y":32.465687474914915,"crit":false,"element":"none","killed":true}
+{"wall":579761,"kind":"enemy","tick":6234,"t":"death","id":171,"ref":"rot_beetle","x":55.77285523878846,"y":32.465687474914915}
+{"wall":580925,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":6265}
+{"wall":582217,"kind":"event","tick":6285,"t":"pickup","item":"harvest_seed","n":1,"x":48.65333378870998,"y":24.332922605707658}
+{"wall":586039,"kind":"event","tick":6302,"t":"pickup","item":"harvest_seed","n":1,"x":47.6018649917006,"y":23.804490504513357}
+{"wall":599870,"kind":"event","tick":6493,"t":"pickup","item":"harvest_seed","n":1,"x":40.43753779536365,"y":23.886428272889507}
+{"wall":610905,"kind":"event","tick":6590,"t":"hit","target":168,"source":1,"dmg":24,"x":31.283624875636963,"y":29.183039014718624,"crit":true,"element":"none","killed":true}
+{"wall":610905,"kind":"enemy","tick":6590,"t":"death","id":168,"ref":"night_crow","x":31.283624875636963,"y":29.183039014718624}
+{"wall":613055,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":6610}
+{"wall":632124,"kind":"event","tick":6789,"t":"hit","target":169,"source":1,"dmg":12,"x":23.851174616337257,"y":37.53027474114156,"crit":false,"element":"none","killed":true}
+{"wall":632124,"kind":"enemy","tick":6789,"t":"death","id":169,"ref":"rot_beetle","x":23.851174616337257,"y":37.53027474114156}
+{"wall":632124,"kind":"event","tick":6789,"t":"levelup","level":4}
+{"wall":636153,"kind":"beat","beat":"levelup","note":"level 4: quick_hands, sharp_straw, mending_thread","shot":"021-levelup.png","tick":6810,"sim":113.5,"mode":"levelup","area":"pumpkin_patch","pos":[27.9,32.1],"hp":"100/100","fps":2.3,"renderer":"2d","guide":{"text":"Survive 8 waves in Pumpkin Patch (5 of 8).","how":"","why":"","target":null},"stage":"guard_the_field#0 5/8"}
+{"wall":639597,"kind":"event","tick":6871,"t":"upgrade","id":"quick_hands"}
+{"wall":640176,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":6900}
+{"wall":645175,"kind":"event","tick":6984,"t":"hit","target":167,"source":1,"dmg":12,"x":23.009111460061934,"y":28.922978696051505,"crit":false,"element":"none","killed":true}
+{"wall":645175,"kind":"enemy","tick":6984,"t":"death","id":167,"ref":"rot_beetle","x":23.009111460061934,"y":28.922978696051505}
+{"wall":645175,"kind":"event","tick":6984,"t":"wave","n":6,"of":8,"state":"cleared"}
+{"wall":645175,"kind":"event","tick":6984,"t":"toast","text":"A jack-o'-lantern lights up. The field gets brighter."}
+{"wall":645175,"kind":"event","tick":6984,"t":"pickup","item":"moon_pumpkin","n":1,"x":29.65360030350753,"y":26.20092711766042}
+{"wall":654951,"kind":"event","tick":7170,"t":"wave","n":7,"of":8,"state":"start"}
+{"wall":656870,"kind":"beat","beat":"wave_7_of_8","note":"","shot":"022-wave_7_of_8.png","tick":7175,"sim":119.6,"mode":"playing","area":"pumpkin_patch","pos":[27.4,34.5],"hp":"100/100","fps":3.6,"renderer":"2d","guide":{"text":"Survive 8 waves in Pumpkin Patch (6 of 8).","how":"","why":"","target":null},"stage":"guard_the_field#0 6/8"}
+{"wall":659035,"kind":"event","tick":7234,"t":"hit","target":202,"source":1,"dmg":12,"x":23.775,"y":26.749211224188045,"crit":false,"element":"none","killed":true}
+{"wall":659036,"kind":"enemy","tick":7234,"t":"death","id":202,"ref":"field_rat","x":23.775,"y":26.749211224188045}
+{"wall":661397,"kind":"event","tick":7266,"t":"hit","target":209,"source":1,"dmg":12,"x":23.875861610986675,"y":25.611669347393807,"crit":false,"element":"none","killed":true}
+{"wall":661397,"kind":"enemy","tick":7266,"t":"death","id":209,"ref":"field_rat","x":23.875861610986675,"y":25.611669347393807}
+{"wall":661397,"kind":"event","tick":7280,"t":"hit","target":142,"source":1,"dmg":12,"x":23.393613556996527,"y":42.123418304019786,"crit":false,"element":"none","killed":true}
+{"wall":661397,"kind":"enemy","tick":7280,"t":"death","id":142,"ref":"field_rat","x":23.393613556996527,"y":42.123418304019786}
+{"wall":663384,"kind":"event","tick":7318,"t":"hit","target":143,"source":1,"dmg":12,"x":22.98677902791248,"y":40.49658002023286,"crit":false,"element":"none","killed":true}
+{"wall":663384,"kind":"enemy","tick":7318,"t":"death","id":143,"ref":"field_rat","x":22.98677902791248,"y":40.49658002023286}
+{"wall":663384,"kind":"event","tick":7346,"t":"hit","target":144,"source":1,"dmg":12,"x":22.457024166472067,"y":39.91449279875548,"crit":false,"element":"none","killed":true}
+{"wall":663384,"kind":"enemy","tick":7346,"t":"death","id":144,"ref":"field_rat","x":22.457024166472067,"y":39.91449279875548}
+{"wall":667641,"kind":"event","tick":7449,"t":"player_hurt","dmg":11,"x":25.70377345190226,"y":36.914632011074325}
+{"wall":669650,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":7470}
+{"wall":670273,"kind":"event","tick":7461,"t":"hit","target":203,"source":1,"dmg":12,"x":26.039205698819313,"y":37.4367894268767,"crit":false,"element":"none","killed":true}
+{"wall":670273,"kind":"enemy","tick":7461,"t":"death","id":203,"ref":"night_crow","x":26.039205698819313,"y":37.4367894268767}
+{"wall":672819,"kind":"event","tick":7539,"t":"hit","target":201,"source":1,"dmg":12,"x":27.969454989477565,"y":32.31507433274818,"crit":false,"element":"none","killed":true}
+{"wall":672819,"kind":"enemy","tick":7539,"t":"death","id":201,"ref":"seed_spitter","x":27.969454989477565,"y":32.31507433274818}
+{"wall":672819,"kind":"event","tick":7559,"t":"pickup","item":"harvest_seed","n":1,"x":23.049575230135712,"y":39.93932116075758}
+{"wall":675188,"kind":"event","tick":7585,"t":"pickup","item":"harvest_seed","n":1,"x":23.75614748769838,"y":41.68705266670989}
+{"wall":681081,"kind":"beat","beat":"periodic","note":"Survive 8 waves in Pumpkin Patch (6 of 8).","shot":"023-periodic.png","tick":7695,"sim":128.3,"mode":"playing","area":"pumpkin_patch","pos":[18.4,38.6],"hp":"89/100","fps":4.4,"renderer":"2d","guide":{"text":"Survive 8 waves in Pumpkin Patch (6 of 8).","how":"","why":"","target":null},"stage":"guard_the_field#0 6/8"}
+{"wall":684038,"kind":"event","tick":7792,"t":"hit","target":220,"source":1,"dmg":12,"x":10.747682228607902,"y":33.41212768102587,"crit":false,"element":"none","killed":true}
+{"wall":684038,"kind":"enemy","tick":7792,"t":"death","id":220,"ref":"field_rat","x":10.747682228607902,"y":33.41212768102587}
+{"wall":686148,"kind":"event","tick":7812,"t":"hit","target":231,"source":1,"dmg":12,"x":10.650845002763095,"y":33.55235525460053,"crit":false,"element":"none","killed":true}
+{"wall":686148,"kind":"enemy","tick":7812,"t":"death","id":231,"ref":"field_rat","x":10.650845002763095,"y":33.55235525460053}
+{"wall":690293,"kind":"event","tick":7934,"t":"hit","target":200,"source":1,"dmg":24,"x":9.5,"y":34.5,"crit":true,"element":"none","killed":true}
+{"wall":690293,"kind":"enemy","tick":7934,"t":"death","id":200,"ref":"rat_burrow","x":9.5,"y":34.5}
+{"wall":700509,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":8120}
+{"wall":709996,"kind":"event","tick":8265,"t":"hit","target":210,"source":1,"dmg":12,"x":22.722328174771587,"y":26.050654529483097,"crit":false,"element":"none","killed":true}
+{"wall":709996,"kind":"enemy","tick":8265,"t":"death","id":210,"ref":"field_rat","x":22.722328174771587,"y":26.050654529483097}
+{"wall":711964,"kind":"event","tick":8292,"t":"hit","target":211,"source":1,"dmg":12,"x":21.683325396190057,"y":25.728659269414422,"crit":false,"element":"none","killed":true}
+{"wall":711964,"kind":"enemy","tick":8292,"t":"death","id":211,"ref":"field_rat","x":21.683325396190057,"y":25.728659269414422}
+{"wall":711964,"kind":"event","tick":8318,"t":"player_hurt","dmg":9,"x":15.35,"y":23.955227286622428}
+{"wall":711964,"kind":"event","tick":8318,"t":"respawn","x":15.702395374665397,"y":25.015887458402247}
+{"wall":711965,"kind":"hazard","tick":8318,"sim":138.7,"area":"pumpkin_patch","from":[17,26.3],"to":[15.7,25],"hp":"81/100"}
+{"wall":714418,"kind":"beat","beat":"hazard","note":"put back on safe ground at 15.7,25 (was at 17,26.3), health 81/100","shot":"024-hazard.png","tick":8330,"sim":138.8,"mode":"playing","area":"pumpkin_patch","pos":[15.3,24.7],"hp":"81/100","fps":3.6,"renderer":"2d","guide":{"text":"Survive 8 waves in Pumpkin Patch (6 of 8).","how":"","why":"","target":null},"stage":"guard_the_field#0 6/8"}
+{"wall":717052,"kind":"event","tick":8340,"t":"respawn","x":15.702395374665397,"y":25.015887458402247}
+{"wall":717052,"kind":"event","tick":8356,"t":"respawn","x":15.702395374665397,"y":25.015887458402247}
+{"wall":717052,"kind":"event","tick":8372,"t":"player_hurt","dmg":9,"x":15.35,"y":23.95450939331251}
+{"wall":717052,"kind":"event","tick":8372,"t":"respawn","x":15.702395374665397,"y":25.015887458402247}
+{"wall":721601,"kind":"event","tick":8496,"t":"pickup","item":"harvest_seed","n":1,"x":21.670330664548032,"y":26.290932263862285}
+{"wall":722983,"kind":"event","tick":8523,"t":"pickup","item":"harvest_seed","n":1,"x":23.660315316521025,"y":24.642878776526764}
+{"wall":722983,"kind":"event","tick":8537,"t":"pickup","item":"harvest_seed","n":1,"x":24.392940174744158,"y":23.457878018780953}
+{"wall":728137,"kind":"event","tick":8602,"t":"hit","target":204,"source":1,"dmg":12,"x":30.878754350453427,"y":18.39705778668355,"crit":false,"element":"none","killed":true}
+{"wall":728137,"kind":"enemy","tick":8602,"t":"death","id":204,"ref":"night_crow","x":30.878754350453427,"y":18.39705778668355}
+{"wall":730177,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":8695}
+{"wall":732355,"kind":"event","tick":8740,"t":"pickup","item":"harvest_seed","n":1,"x":30.453247464457874,"y":18.75740300403412}
+{"wall":747237,"kind":"event","tick":8938,"t":"hit","target":199,"source":1,"dmg":12,"x":49.140231488143066,"y":24.056491331173742,"crit":false,"element":"none","killed":true}
+{"wall":747237,"kind":"enemy","tick":8938,"t":"death","id":199,"ref":"field_rat","x":49.140231488143066,"y":24.056491331173742}
+{"wall":747237,"kind":"event","tick":8938,"t":"wave","n":7,"of":8,"state":"cleared"}
+{"wall":747237,"kind":"event","tick":8938,"t":"toast","text":"A jack-o'-lantern lights up. The field gets brighter."}
+{"wall":747237,"kind":"event","tick":8938,"t":"pickup","item":"moon_pumpkin","n":1,"x":45.100270539305114,"y":19.202947350968174}
+{"wall":748825,"kind":"event","tick":8975,"t":"hit","target":207,"source":1,"dmg":12,"x":49.446153699786386,"y":23.03477991533466,"crit":false,"element":"none","killed":true}
+{"wall":748825,"kind":"enemy","tick":8975,"t":"death","id":207,"ref":"field_rat","x":49.446153699786386,"y":23.03477991533466}
+{"wall":751368,"kind":"event","tick":9001,"t":"hit","target":206,"source":1,"dmg":12,"x":49.59865901701075,"y":22.256740423418858,"crit":false,"element":"none","killed":true}
+{"wall":751369,"kind":"enemy","tick":9001,"t":"death","id":206,"ref":"field_rat","x":49.59865901701075,"y":22.256740423418858}
+{"wall":754180,"kind":"event","tick":9042,"t":"hit","target":208,"source":1,"dmg":12,"x":50.210699564481,"y":20.465935225328213,"crit":false,"element":"none","killed":true}
+{"wall":754180,"kind":"enemy","tick":9042,"t":"death","id":208,"ref":"field_rat","x":50.210699564481,"y":20.465935225328213}
+{"wall":754180,"kind":"event","tick":9048,"t":"object","id":16,"ref":"pumpkin_patch_door_o13","type":"door","state":"open","x":37.5,"y":56.5}
+{"wall":754180,"kind":"event","tick":9048,"t":"object","id":18,"ref":"pumpkin_patch_door_o14","type":"door","state":"open","x":37.5,"y":4.5}
+{"wall":760022,"kind":"event","tick":9139,"t":"wave","n":8,"of":8,"state":"start"}
+{"wall":760023,"kind":"event","tick":9140,"t":"object","id":16,"ref":"pumpkin_patch_door_o13","type":"door","state":"close","x":37.5,"y":56.5}
+{"wall":760023,"kind":"event","tick":9140,"t":"object","id":18,"ref":"pumpkin_patch_door_o14","type":"door","state":"close","x":37.5,"y":4.5}
+{"wall":760025,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":9165}
+{"wall":763295,"kind":"beat","beat":"wave_8_of_8","note":"","shot":"025-wave_8_of_8.png","tick":9175,"sim":152.9,"mode":"playing","area":"pumpkin_patch","pos":[64.5,13.7],"hp":"73/100","fps":3,"renderer":"2d","guide":{"text":"Survive 8 waves in Pumpkin Patch (7 of 8).","how":"","why":"","target":null},"stage":"guard_the_field#0 7/8"}
+{"wall":768722,"kind":"event","tick":9275,"t":"hit","target":259,"source":1,"dmg":12,"x":57.350813262458296,"y":11.84487742368134,"crit":false,"element":"none","killed":true}
+{"wall":768722,"kind":"enemy","tick":9275,"t":"death","id":259,"ref":"rot_beetle","x":57.350813262458296,"y":11.84487742368134}
+{"wall":771096,"kind":"event","tick":9333,"t":"hit","target":265,"source":1,"dmg":12,"x":66.18227436155478,"y":18.72176386043393,"crit":false,"element":"none","killed":true}
+{"wall":771096,"kind":"enemy","tick":9333,"t":"death","id":265,"ref":"field_rat","x":66.18227436155478,"y":18.72176386043393}
+{"wall":780673,"kind":"beat","beat":"periodic","note":"Survive 8 waves in Pumpkin Patch (7 of 8).","shot":"026-periodic.png","tick":9525,"sim":158.8,"mode":"playing","area":"pumpkin_patch","pos":[63.6,12.3],"hp":"74/100","fps":3.4,"renderer":"2d","guide":{"text":"Survive 8 waves in Pumpkin Patch (7 of 8).","how":"","why":"","target":null},"stage":"guard_the_field#0 7/8"}
+{"wall":786686,"kind":"event","tick":9554,"t":"hit","target":262,"source":1,"dmg":12,"x":57.21945955128655,"y":17.061769919870805,"crit":false,"element":"none","killed":true}
+{"wall":786686,"kind":"enemy","tick":9554,"t":"death","id":262,"ref":"field_rat","x":57.21945955128655,"y":17.061769919870805}
+{"wall":786686,"kind":"event","tick":9600,"t":"hit","target":260,"source":1,"dmg":12,"x":57.37213256033542,"y":16.971595406834496,"crit":false,"element":"none","killed":true}
+{"wall":786686,"kind":"enemy","tick":9600,"t":"death","id":260,"ref":"seed_spitter","x":57.37213256033542,"y":16.971595406834496}
+{"wall":791354,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":9635}
+{"wall":795462,"kind":"event","tick":9669,"t":"hit","target":258,"source":1,"dmg":12,"x":66.4191921639166,"y":19.72604535694657,"crit":false,"element":"none","killed":true}
+{"wall":795462,"kind":"enemy","tick":9669,"t":"death","id":258,"ref":"field_rat","x":66.4191921639166,"y":19.72604535694657}
+{"wall":800994,"kind":"event","tick":9695,"t":"hit","target":266,"source":1,"dmg":12,"x":66.40240829100097,"y":19.612264133091408,"crit":false,"element":"none","killed":true}
+{"wall":800994,"kind":"enemy","tick":9695,"t":"death","id":266,"ref":"field_rat","x":66.40240829100097,"y":19.612264133091408}
+{"wall":805112,"kind":"event","tick":9743,"t":"hit","target":267,"source":1,"dmg":12,"x":66.27921953507699,"y":19.96934053159733,"crit":false,"element":"none","killed":true}
+{"wall":805112,"kind":"enemy","tick":9743,"t":"death","id":267,"ref":"field_rat","x":66.27921953507699,"y":19.96934053159733}
+{"wall":819058,"kind":"event","tick":9870,"t":"pickup","item":"harvest_seed","n":1,"x":57.69377314154562,"y":16.77533083437006}
+{"wall":820586,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":9925}
+{"wall":826393,"kind":"event","tick":9973,"t":"pickup","item":"harvest_seed","n":1,"x":49.928837485981376,"y":22.74513448008887}
+{"wall":826393,"kind":"event","tick":9992,"t":"hit","target":268,"source":1,"dmg":12,"x":43.78308438506799,"y":25.870838286610404,"crit":false,"element":"none","killed":true}
+{"wall":826393,"kind":"enemy","tick":9992,"t":"death","id":268,"ref":"field_rat","x":43.78308438506799,"y":25.870838286610404}
+{"wall":830082,"kind":"event","tick":10011,"t":"hit","target":269,"source":1,"dmg":24,"x":43.645843465039064,"y":25.872223722337377,"crit":true,"element":"none","killed":true}
+{"wall":830082,"kind":"enemy","tick":10011,"t":"death","id":269,"ref":"field_rat","x":43.645843465039064,"y":25.872223722337377}
+{"wall":830082,"kind":"event","tick":10026,"t":"hit","target":270,"source":1,"dmg":12,"x":43.843792025615436,"y":24.721358513140657,"crit":false,"element":"none","killed":true}
+{"wall":830082,"kind":"enemy","tick":10026,"t":"death","id":270,"ref":"field_rat","x":43.843792025615436,"y":24.721358513140657}
+{"wall":834398,"kind":"event","tick":10083,"t":"pickup","item":"harvest_seed","n":1,"x":48.94369894265779,"y":23.5366142171406}
+{"wall":842380,"kind":"event","tick":10137,"t":"hit","target":261,"source":1,"dmg":12,"x":51.58191232237046,"y":20.495759426634287,"crit":false,"element":"none","killed":true}
+{"wall":842380,"kind":"enemy","tick":10137,"t":"death","id":261,"ref":"night_crow","x":51.58191232237046,"y":20.495759426634287}
+{"wall":844368,"kind":"event","tick":10189,"t":"hit","target":264,"source":1,"dmg":12,"x":52.58413914960697,"y":22.090699648671222,"crit":false,"element":"none","killed":true}
+{"wall":844368,"kind":"enemy","tick":10189,"t":"death","id":264,"ref":"night_crow","x":52.58413914960697,"y":22.090699648671222}
+{"wall":844368,"kind":"event","tick":10189,"t":"levelup","level":5}
+{"wall":848466,"kind":"beat","beat":"levelup","note":"level 5: hungry_lantern, twin_kernels, quick_hands","shot":"027-levelup.png","tick":10205,"sim":170.1,"mode":"levelup","area":"pumpkin_patch","pos":[49.4,24.7],"hp":"75/100","fps":1.9,"renderer":"2d","guide":{"text":"Survive 8 waves in Pumpkin Patch (7 of 8).","how":"","why":"","target":null},"stage":"guard_the_field#0 7/8"}
+{"wall":853032,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":10280}
+{"wall":853576,"kind":"event","tick":10256,"t":"upgrade","id":"hungry_lantern"}
+{"wall":880633,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":10595}
+{"wall":882354,"kind":"event","tick":10594,"t":"pickup","item":"harvest_seed","n":1,"x":28.53154842369621,"y":32.339252003184164}
+{"wall":886075,"kind":"event","tick":10635,"t":"hit","target":263,"source":1,"dmg":12,"x":24.52102673542029,"y":36.73678738790162,"crit":false,"element":"none","killed":true}
+{"wall":886075,"kind":"enemy","tick":10635,"t":"death","id":263,"ref":"night_crow","x":24.52102673542029,"y":36.73678738790162}
+{"wall":886075,"kind":"event","tick":10635,"t":"wave","n":8,"of":8,"state":"cleared"}
+{"wall":886075,"kind":"event","tick":10635,"t":"object","id":8,"ref":"stag_portal","type":"portal","state":"open","x":40.5,"y":64.5}
+{"wall":886075,"kind":"event","tick":10635,"t":"toast","text":"Stag Hill Gate is open. Step through to face the Stag."}
+{"wall":886075,"kind":"event","tick":10635,"t":"quest","quest":"guard_the_field","state":"advanced","text":"Reach Stag Hill. Take the north exit from Pumpkin Patch."}
+{"wall":886075,"kind":"event","tick":10635,"t":"toast","text":"A jack-o'-lantern lights up. The field gets brighter."}
+{"wall":886075,"kind":"event","tick":10635,"t":"pickup","item":"moon_pumpkin","n":1,"x":27.35,"y":34.887968962125704}
+{"wall":886075,"kind":"event","tick":10635,"t":"banner","text":"The portal to Stag Hill is open. Step in to face the Stag.","sub":""}
+{"wall":886076,"kind":"event","tick":10641,"t":"object","id":16,"ref":"pumpkin_patch_door_o13","type":"door","state":"open","x":37.5,"y":56.5}
+{"wall":886076,"kind":"event","tick":10641,"t":"object","id":18,"ref":"pumpkin_patch_door_o14","type":"door","state":"open","x":37.5,"y":4.5}
+{"wall":892598,"kind":"beat","beat":"quest_advanced","note":"guard_the_field: Reach Stag Hill. Take the north exit from Pumpkin Patch.","shot":"028-quest_advanced.png","tick":10680,"sim":178,"mode":"playing","area":"pumpkin_patch","pos":[27.4,31],"hp":"77/100","fps":2.3,"renderer":"2d","guide":{"text":"Reach Stag Hill. Take the north exit from Pumpkin Patch.","how":"","why":"","target":{"area":"pumpkin_patch","x":37.5,"y":0.5,"label":"the way to Stag Hill"}},"stage":"guard_the_field#1 0/1"}
+{"wall":910898,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":10900}
+{"wall":942687,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":11250}
+{"wall":953381,"kind":"beat","beat":"periodic","note":"Reach Stag Hill. Take the north exit from Pumpkin Patch.","shot":"029-periodic.png","tick":11365,"sim":189.4,"mode":"playing","area":"pumpkin_patch","pos":[38.6,2],"hp":"79/100","fps":2.8,"renderer":"2d","guide":{"text":"Reach Stag Hill. Take the north exit from Pumpkin Patch.","how":"","why":"","target":{"area":"pumpkin_patch","x":37.5,"y":0.5,"label":"the way to Stag Hill"}},"stage":"guard_the_field#1 0/1"}
+{"wall":954664,"kind":"event","tick":11396,"t":"object","id":311,"ref":"stag_hill_door_o2","type":"door","state":"open","x":30.5,"y":46.5}
+{"wall":954664,"kind":"event","tick":11396,"t":"area","from":"pumpkin_patch","to":"stag_hill"}
+{"wall":954664,"kind":"event","tick":11396,"t":"banner","text":"Stag Hill","sub":"Stag Hill: The Autumn Moon Stag waits inside the stone circle."}
+{"wall":954664,"kind":"event","tick":11396,"t":"quest","quest":"guard_the_field","state":"advanced","text":"Defeat the Autumn Moon Stag in Stag Hill."}
+{"wall":958650,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":11420}
+{"wall":958658,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSource' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":11420}
+{"wall":958659,"kind":"console-warning","text":"PixiJS Warning:  [BindGroup] a 'textureSampler' was destroyed while still bound to a shader. Remove it from the shader before destroying it.","tick":11420}
+{"wall":964203,"kind":"beat","beat":"area_stag_hill","note":"from pumpkin_patch","shot":"030-area_stag_hill.png","tick":11420,"sim":190.3,"mode":"playing","area":"stag_hill","pos":[30.6,55.9],"hp":"79/100","fps":1.4,"renderer":"2d","guide":{"text":"Defeat the Autumn Moon Stag in Stag Hill.","how":"","why":"","target":{"area":"stag_hill","x":30.5,"y":18.5,"label":"the Autumn Moon Stag","entity":312}},"stage":"guard_the_field#2 0/1"}
+{"wall":969397,"kind":"beat","beat":"quest_advanced","note":"guard_the_field: Defeat the Autumn Moon Stag in Stag Hill.","shot":"031-quest_advanced.png","tick":11515,"sim":191.9,"mode":"playing","area":"stag_hill","pos":[37.4,49.3],"hp":"79/100","fps":1.9,"renderer":"2d","guide":{"text":"Defeat the Autumn Moon Stag in Stag Hill.","how":"","why":"","target":{"area":"stag_hill","x":30.5,"y":18.5,"label":"the Autumn Moon Stag","entity":312}},"stage":"guard_the_field#2 0/1"}
+{"wall":969397,"kind":"trip","from":{"x":27.4,"y":32},"to":{"x":37.5,"y":0.5},"label":"the way to Stag Hill","routeTiles":36,"how":"on foot","sim":12.3,"rodeSec":0,"footSec":10.7,"crashes":0,"skids":0,"condition":"","reached":false,"tick":11410}
+{"wall":970411,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":11515}
+{"wall":987701,"kind":"event","tick":11750,"t":"object","id":311,"ref":"stag_hill_door_o2","type":"door","state":"close","x":30.5,"y":46.5}
+{"wall":987701,"kind":"event","tick":11750,"t":"boss","ref":"harvest_moon_stag","state":"intro","phase":1,"bark":"I am the Autumn Moon Stag. The field is mine! When my antlers glow, I charge in a line. Step aside."}
+{"wall":987702,"kind":"event","tick":11750,"t":"banner","text":"Autumn Moon Stag","sub":"Lord of the Last Field"}
+{"wall":991743,"kind":"beat","beat":"boss_harvest_moon_stag","note":"I am the Autumn Moon Stag. The field is mine! When my antlers glow, I charge in a line. Step aside.","shot":"032-boss_harvest_moon_stag.png","tick":11765,"sim":196.1,"mode":"playing","area":"stag_hill","pos":[30.2,43.1],"hp":"79/100","fps":2.1,"renderer":"2d","guide":{"text":"Defeat the Autumn Moon Stag in Stag Hill.","how":"","why":"","target":{"area":"stag_hill","x":30.5,"y":18.5,"label":"the Autumn Moon Stag","entity":312}},"stage":"guard_the_field#2 0/1"}
+{"wall":1001065,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":11905}
+{"wall":1010515,"kind":"event","tick":12002,"t":"player_hurt","dmg":16,"x":30.176623387665874,"y":20.899999999999665}
+{"wall":1016804,"kind":"event","tick":12074,"t":"player_hurt","dmg":16,"x":32.460421981627405,"y":18.37419219237832}
+{"wall":1022445,"kind":"boss-touch","boss":"harvest_moon_stag","result":"touching it hurt","hpBefore":64,"hpAfter":48,"damage":16,"hits":1,"sinceIntro":6.42,"touchedAt":4.5,"bossPhase":"2 of 3","bossHp":"377/560","bossTells":1,"tick":12135,"sim":202.3}
+{"wall":1026460,"kind":"beat","beat":"boss_touch_harvest_moon_stag","note":"touching it hurt: health 64 -> 48, 1 hit(s) for 16 while touching, 6.42 s after the intro","shot":"033-boss_touch_harvest_moon_stag.png","tick":12180,"sim":203,"mode":"playing","area":"stag_hill","pos":[30,21],"hp":"32/100","fps":2.5,"renderer":"2d","guide":{"text":"Defeat the Autumn Moon Stag in Stag Hill.","how":"","why":"","target":{"area":"stag_hill","x":30.79234390130708,"y":19.549757619659793,"label":"the Autumn Moon Stag","entity":312}},"stage":"guard_the_field#2 0/1"}
+{"wall":1028197,"kind":"event","tick":12142,"t":"boss","ref":"harvest_moon_stag","state":"phase","phase":2,"bark":"The ground shakes when I rise. Run away from me, then dodge the falling moonlight!"}
+{"wall":1028197,"kind":"event","tick":12163,"t":"player_hurt","dmg":16,"x":30.01404315945654,"y":20.888915730367774}
+{"wall":1031090,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":12250}
+{"wall":1032815,"kind":"beat","beat":"boss_phase","note":"harvest_moon_stag phase 2: The ground shakes when I rise. Run away from me, then dodge the falling moonlight!","shot":"034-boss_phase.png","tick":12250,"sim":204.2,"mode":"playing","area":"stag_hill","pos":[30,21],"hp":"32/100","fps":2.1,"renderer":"2d","guide":{"text":"Defeat the Autumn Moon Stag in Stag Hill.","how":"","why":"","target":{"area":"stag_hill","x":30.79234390130708,"y":19.549757619659793,"label":"the Autumn Moon Stag","entity":312}},"stage":"guard_the_field#2 0/1"}
+{"wall":1048605,"kind":"event","tick":12425,"t":"player_hurt","dmg":20,"x":36.605306625989115,"y":26.88457263555568}
+{"wall":1058601,"kind":"event","tick":12505,"t":"explosion","x":35.05024169129224,"y":27.168133241340218,"r":1,"element":"arcane"}
+{"wall":1058601,"kind":"event","tick":12505,"t":"explosion","x":34.7961667701602,"y":22.77974264603108,"r":1,"element":"arcane"}
+{"wall":1058601,"kind":"event","tick":12505,"t":"explosion","x":37.80394710972905,"y":10.300427769310772,"r":1,"element":"arcane"}
+{"wall":1058601,"kind":"event","tick":12505,"t":"explosion","x":48.2978005213663,"y":10.2316266130656,"r":1,"element":"arcane"}
+{"wall":1061831,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":12550}
+{"wall":1063638,"kind":"event","tick":12551,"t":"boss","ref":"harvest_moon_stag","state":"phase","phase":3,"bark":"My wall of light has one gap. Find it and walk through!"}
+{"wall":1063638,"kind":"event","tick":12551,"t":"banner","text":"The Autumn Moon Stag is enraged. Keep dodging and shooting.","sub":""}
+{"wall":1069072,"kind":"beat","beat":"boss_phase","note":"harvest_moon_stag phase 3: My wall of light has one gap. Find it and walk through!","shot":"035-boss_phase.png","tick":12590,"sim":209.8,"mode":"playing","area":"stag_hill","pos":[37.1,20.1],"hp":"12/100","fps":1.6,"renderer":"2d","guide":{"text":"Defeat the Autumn Moon Stag in Stag Hill.","how":"","why":"","target":{"area":"stag_hill","x":32.2180316052805,"y":21.592883045746333,"label":"the Autumn Moon Stag","entity":312}},"stage":"guard_the_field#2 0/1"}
+{"wall":1074533,"kind":"event","tick":12630,"t":"player_hurt","dmg":9,"x":37.096669320011294,"y":16.11983766427006}
+{"wall":1074533,"kind":"event","tick":12630,"t":"respawn","x":37.096669320011294,"y":17.019837664270074}
+{"wall":1074533,"kind":"hazard","tick":12630,"sim":211.2,"area":"stag_hill","from":[37.1,20.6],"to":[37.1,17],"hp":"3/100"}
+{"wall":1074533,"kind":"event","tick":12650,"t":"respawn","x":37.096669320011294,"y":17.019837664270074}
+{"wall":1074533,"kind":"event","tick":12664,"t":"respawn","x":37.096669320011294,"y":17.019837664270074}
+{"wall":1080879,"kind":"beat","beat":"hazard","note":"put back on safe ground at 37.1,17 (was at 37.1,20.6), health 3/100","shot":"036-hazard.png","tick":12680,"sim":211.3,"mode":"playing","area":"stag_hill","pos":[37.9,16.2],"hp":"3/100","fps":1.4,"renderer":"2d","guide":{"text":"Defeat the Autumn Moon Stag in Stag Hill.","how":"","why":"","target":{"area":"stag_hill","x":33.49461403271344,"y":21.167785932171512,"label":"the Autumn Moon Stag","entity":312}},"stage":"guard_the_field#2 0/1"}
+{"wall":1085720,"kind":"event","tick":12681,"t":"respawn","x":37.096669320011294,"y":17.019837664270074}
+{"wall":1085720,"kind":"event","tick":12698,"t":"player_hurt","dmg":9,"x":38.01662602886377,"y":16.099880955417646}
+{"wall":1085720,"kind":"player","tick":12698,"t":"death","id":1,"ref":"player","x":38.01662602886377,"y":16.099880955417646}
+{"wall":1092389,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":12770}
+{"wall":1093205,"kind":"beat","beat":"death","note":"The Autumn Moon Stag overran you on Stag Hill. Keep moving to dodge its charges, and try again.","shot":"037-death.png","tick":12770,"sim":212.8,"mode":"dead","area":"stag_hill","pos":[38,16.1],"hp":"0/100","fps":1.4,"renderer":"2d","guide":{"text":"Defeat the Autumn Moon Stag in Stag Hill.","how":"","why":"","target":{"area":"stag_hill","x":33.49461403271344,"y":21.167785932171512,"label":"the Autumn Moon Stag","entity":312}},"stage":"guard_the_field#2 0/1"}
+{"wall":1099864,"kind":"event","tick":12836,"t":"object","id":311,"ref":"stag_hill_door_o2","type":"door","state":"open","x":30.5,"y":46.5}
+{"wall":1099864,"kind":"event","tick":12836,"t":"respawn","x":30,"y":56.5}
+{"wall":1119226,"kind":"event","tick":13022,"t":"object","id":311,"ref":"stag_hill_door_o2","type":"door","state":"close","x":30.5,"y":46.5}
+{"wall":1119226,"kind":"event","tick":13022,"t":"boss","ref":"harvest_moon_stag","state":"intro","phase":1,"bark":"I am the Autumn Moon Stag. The field is mine! When my antlers glow, I charge in a line. Step aside."}
+{"wall":1119226,"kind":"event","tick":13022,"t":"banner","text":"Autumn Moon Stag","sub":"Lord of the Last Field"}
+{"wall":1121132,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":13050}
+{"wall":1134413,"kind":"beat","beat":"periodic","note":"Defeat the Autumn Moon Stag in Stag Hill.","shot":"038-periodic.png","tick":13175,"sim":219.6,"mode":"playing","area":"stag_hill","pos":[29.7,32.6],"hp":"100/100","fps":2.2,"renderer":"2d","guide":{"text":"Defeat the Autumn Moon Stag in Stag Hill.","how":"","why":"","target":{"area":"stag_hill","x":30.5,"y":19.55000000000004,"label":"the Autumn Moon Stag","entity":312}},"stage":"guard_the_field#2 0/1"}
+{"wall":1138511,"kind":"event","tick":13254,"t":"player_hurt","dmg":16,"x":31.35796897832173,"y":27.315097413179593}
+{"wall":1150667,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":13400}
+{"wall":1167114,"kind":"event","tick":13575,"t":"player_hurt","dmg":16,"x":21.633560605784538,"y":27.7}
+{"wall":1167114,"kind":"event","tick":13585,"t":"boss","ref":"harvest_moon_stag","state":"phase","phase":2,"bark":"The ground shakes when I rise. Run away from me, then dodge the falling moonlight!"}
+{"wall":1171587,"kind":"beat","beat":"boss_phase","note":"harvest_moon_stag phase 2: The ground shakes when I rise. Run away from me, then dodge the falling moonlight!","shot":"039-boss_phase.png","tick":13615,"sim":226.9,"mode":"playing","area":"stag_hill","pos":[21.9,27.7],"hp":"68/100","fps":2.4,"renderer":"2d","guide":{"text":"Defeat the Autumn Moon Stag in Stag Hill.","how":"","why":"","target":{"area":"stag_hill","x":29.57416816114439,"y":28.833333802166948,"label":"the Autumn Moon Stag","entity":312}},"stage":"guard_the_field#2 0/1"}
+{"wall":1181004,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":13765}
+{"wall":1182086,"kind":"event","tick":13769,"t":"player_hurt","dmg":9,"x":22.935163277394928,"y":33.93163419830602}
+{"wall":1182086,"kind":"event","tick":13769,"t":"respawn","x":22.935163277394928,"y":32.93163419830601}
+{"wall":1182086,"kind":"hazard","tick":13769,"sim":229.6,"area":"stag_hill","from":[23.3,31],"to":[22.9,32.9],"hp":"59/100"}
+{"wall":1186734,"kind":"beat","beat":"hazard","note":"put back on safe ground at 22.9,32.9 (was at 23.3,31), health 59/100","shot":"040-hazard.png","tick":13785,"sim":229.8,"mode":"playing","area":"stag_hill","pos":[22.9,33.5],"hp":"59/100","fps":2.8,"renderer":"2d","guide":{"text":"Defeat the Autumn Moon Stag in Stag Hill.","how":"","why":"","target":{"area":"stag_hill","x":28.808633083142336,"y":28.979330257567586,"label":"the Autumn Moon Stag","entity":312}},"stage":"guard_the_field#2 0/1"}
+{"wall":1190006,"kind":"event","tick":13789,"t":"respawn","x":22.935163277394928,"y":32.93163419830601}
+{"wall":1190006,"kind":"event","tick":13800,"t":"respawn","x":22.935163277394928,"y":32.93163419830601}
+{"wall":1190006,"kind":"event","tick":13814,"t":"respawn","x":22.935163277394928,"y":32.93163419830601}
+{"wall":1190006,"kind":"event","tick":13825,"t":"respawn","x":22.935163277394928,"y":32.93163419830601}
+{"wall":1190006,"kind":"event","tick":13841,"t":"player_hurt","dmg":9,"x":23.28943456129812,"y":33.895505049216766}
+{"wall":1190006,"kind":"event","tick":13841,"t":"respawn","x":22.935163277394928,"y":32.93163419830601}
+{"wall":1190006,"kind":"hazard","tick":13841,"sim":231.2,"area":"stag_hill","from":[22.9,32.9],"to":[22.9,32.9],"hp":"50/100"}
+{"wall":1190006,"kind":"event","tick":13864,"t":"respawn","x":22.935163277394928,"y":32.93163419830601}
+{"wall":1194431,"kind":"beat","beat":"hazard","note":"put back on safe ground at 22.9,32.9 (was at 22.9,32.9), health 50/100","shot":"041-hazard.png","tick":13880,"sim":231.3,"mode":"playing","area":"stag_hill","pos":[23.8,33.8],"hp":"50/100","fps":2.8,"renderer":"2d","guide":{"text":"Defeat the Autumn Moon Stag in Stag Hill.","how":"","why":"","target":{"area":"stag_hill","x":27.259900263913348,"y":29.166484350878367,"label":"the Autumn Moon Stag","entity":312}},"stage":"guard_the_field#2 0/1"}
+{"wall":1197825,"kind":"event","tick":13881,"t":"respawn","x":22.935163277394928,"y":32.93163419830601}
+{"wall":1197825,"kind":"event","tick":13895,"t":"respawn","x":22.935163277394928,"y":32.93163419830601}
+{"wall":1197825,"kind":"event","tick":13912,"t":"player_hurt","dmg":9,"x":23.855119986247356,"y":33.85159090715848}
+{"wall":1197825,"kind":"event","tick":13912,"t":"respawn","x":22.935163277394928,"y":32.93163419830601}
+{"wall":1197825,"kind":"hazard","tick":13912,"sim":232.7,"area":"stag_hill","from":[23.3,33.3],"to":[22.9,32.9],"hp":"41/100"}
+{"wall":1197825,"kind":"event","tick":13935,"t":"respawn","x":22.935163277394928,"y":32.93163419830601}
+{"wall":1197825,"kind":"event","tick":13949,"t":"respawn","x":22.935163277394928,"y":32.93163419830601}
+{"wall":1201358,"kind":"beat","beat":"hazard","note":"put back on safe ground at 22.9,32.9 (was at 23.3,33.3), health 41/100","shot":"042-hazard.png","tick":13970,"sim":232.8,"mode":"playing","area":"stag_hill","pos":[23.1,33.1],"hp":"42/100","fps":2.6,"renderer":"2d","guide":{"text":"Defeat the Autumn Moon Stag in Stag Hill.","how":"","why":"","target":{"area":"stag_hill","x":26.61141588307926,"y":29.58980166238789,"label":"the Autumn Moon Stag","entity":312}},"stage":"guard_the_field#2 0/1"}
+{"wall":1205118,"kind":"event","tick":13966,"t":"respawn","x":22.935163277394928,"y":32.93163419830601}
+{"wall":1205118,"kind":"event","tick":13983,"t":"player_hurt","dmg":9,"x":23.855119986247356,"y":33.85159090715848}
+{"wall":1205118,"kind":"event","tick":13983,"t":"respawn","x":22.935163277394928,"y":32.93163419830601}
+{"wall":1205118,"kind":"hazard","tick":13983,"sim":234.2,"area":"stag_hill","from":[23.4,33.4],"to":[22.9,32.9],"hp":"24/100"}
+{"wall":1205118,"kind":"event","tick":14003,"t":"respawn","x":22.935163277394928,"y":32.93163419830601}
+{"wall":1205118,"kind":"event","tick":14019,"t":"respawn","x":22.935163277394928,"y":32.93163419830601}
+{"wall":1205118,"kind":"event","tick":14033,"t":"respawn","x":22.935163277394928,"y":32.93163419830601}
+{"wall":1205118,"kind":"event","tick":14044,"t":"player_hurt","dmg":9,"x":22.935163277394928,"y":33.86972943640126}
+{"wall":1205118,"kind":"event","tick":14044,"t":"respawn","x":22.935163277394928,"y":32.93163419830601}
+{"wall":1205118,"kind":"hazard","tick":14044,"sim":234.2,"area":"stag_hill","from":[23.4,33.4],"to":[22.9,32.9],"hp":"24/100"}
+{"wall":1207797,"kind":"event","tick":14064,"t":"respawn","x":22.935163277394928,"y":32.93163419830601}
+{"wall":1207797,"kind":"event","tick":14075,"t":"respawn","x":22.935163277394928,"y":32.93163419830601}
+{"wall":1207797,"kind":"event","tick":14085,"t":"boss","ref":"harvest_moon_stag","state":"phase","phase":3,"bark":"My wall of light has one gap. Find it and walk through!"}
+{"wall":1210821,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":14100}
+{"wall":1211744,"kind":"beat","beat":"boss_phase","note":"harvest_moon_stag phase 3: My wall of light has one gap. Find it and walk through!","shot":"043-boss_phase.png","tick":14100,"sim":235,"mode":"playing","area":"stag_hill","pos":[22.9,33.8],"hp":"24/100","fps":2.7,"renderer":"2d","guide":{"text":"Defeat the Autumn Moon Stag in Stag Hill.","how":"","why":"","target":{"area":"stag_hill","x":25.262635255139013,"y":29.532436013319774,"label":"the Autumn Moon Stag","entity":312}},"stage":"guard_the_field#2 0/1"}
+{"wall":1214682,"kind":"event","tick":14104,"t":"respawn","x":22.935163277394928,"y":32.93163419830601}
+{"wall":1214682,"kind":"event","tick":14115,"t":"respawn","x":22.935163277394928,"y":32.93163419830601}
+{"wall":1214682,"kind":"hazard","tick":14115,"sim":236.3,"area":"stag_hill","from":[22.9,33.8],"to":[22.9,32.9],"hp":"15/100"}
+{"wall":1214682,"kind":"event","tick":14126,"t":"player_hurt","dmg":9,"x":22.935163277394928,"y":33.86972943640126}
+{"wall":1214682,"kind":"event","tick":14126,"t":"respawn","x":22.935163277394928,"y":32.93163419830601}
+{"wall":1214682,"kind":"event","tick":14143,"t":"respawn","x":22.935163277394928,"y":32.93163419830601}
+{"wall":1214682,"kind":"event","tick":14154,"t":"respawn","x":22.935163277394928,"y":32.93163419830601}
+{"wall":1214682,"kind":"event","tick":14165,"t":"respawn","x":22.935163277394928,"y":32.93163419830601}
+{"wall":1214682,"kind":"event","tick":14176,"t":"respawn","x":22.935163277394928,"y":32.93163419830601}
+{"wall":1214682,"kind":"hazard","tick":14176,"sim":236.3,"area":"stag_hill","from":[22.9,33.8],"to":[22.9,32.9],"hp":"15/100"}
+{"wall":1217370,"kind":"event","tick":14187,"t":"player_hurt","dmg":9,"x":22.935163277394928,"y":33.86972943640126}
+{"wall":1217370,"kind":"event","tick":14187,"t":"respawn","x":22.935163277394928,"y":32.93163419830601}
+{"wall":1217370,"kind":"event","tick":14207,"t":"respawn","x":22.935163277394928,"y":32.93163419830601}
+{"wall":1217370,"kind":"event","tick":14218,"t":"respawn","x":22.935163277394928,"y":32.93163419830601}
+{"wall":1220535,"kind":"event","tick":14232,"t":"respawn","x":22.935163277394928,"y":32.93163419830601}
+{"wall":1220535,"kind":"event","tick":14243,"t":"respawn","x":22.935163277394928,"y":32.93163419830601}
+{"wall":1220535,"kind":"hazard","tick":14243,"sim":237.7,"area":"stag_hill","from":[22.9,33],"to":[22.9,32.9],"hp":"0/100"}
+{"wall":1220535,"kind":"event","tick":14257,"t":"player_hurt","dmg":9,"x":22.935163277394928,"y":33.86972943640126}
+{"wall":1220535,"kind":"player","tick":14257,"t":"death","id":1,"ref":"player","x":22.935163277394928,"y":33.86972943640126}
+{"wall":1224464,"kind":"beat","beat":"death","note":"The Autumn Moon Stag overran you on Stag Hill. Keep moving to dodge its charges, and try again.","shot":"044-death.png","tick":14270,"sim":237.8,"mode":"dead","area":"stag_hill","pos":[22.9,33.9],"hp":"0/100","fps":2.3,"renderer":"2d","guide":{"text":"Defeat the Autumn Moon Stag in Stag Hill.","how":"","why":"","target":{"area":"stag_hill","x":24.684616495762725,"y":29.6,"label":"the Autumn Moon Stag","entity":312}},"stage":"guard_the_field#2 0/1"}
+{"wall":1228141,"kind":"event","tick":14331,"t":"object","id":311,"ref":"stag_hill_door_o2","type":"door","state":"open","x":30.5,"y":46.5}
+{"wall":1228141,"kind":"event","tick":14331,"t":"respawn","x":30,"y":56.5}
+{"wall":1240262,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":14515}
+{"wall":1240701,"kind":"event","tick":14512,"t":"object","id":311,"ref":"stag_hill_door_o2","type":"door","state":"close","x":30.5,"y":46.5}
+{"wall":1240701,"kind":"event","tick":14512,"t":"boss","ref":"harvest_moon_stag","state":"intro","phase":1,"bark":"I am the Autumn Moon Stag. The field is mine! When my antlers glow, I charge in a line. Step aside."}
+{"wall":1240701,"kind":"event","tick":14512,"t":"banner","text":"Autumn Moon Stag","sub":"Lord of the Last Field"}
+{"wall":1250671,"kind":"trip","from":{"x":38.6,"y":49.3},"to":{"x":30.5,"y":18.5},"label":"the Autumn Moon Stag","routeTiles":39,"how":"on foot","sim":51,"rodeSec":0,"footSec":50.3,"crashes":0,"skids":0,"condition":"","reached":false,"tick":14650}
+{"wall":1270685,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":14970}
+{"wall":1273651,"kind":"beat","beat":"periodic","note":"Defeat the Autumn Moon Stag in Stag Hill.","shot":"045-periodic.png","tick":15005,"sim":250.1,"mode":"playing","area":"stag_hill","pos":[25.7,22],"hp":"100/100","fps":3.4,"renderer":"2d","guide":{"text":"Defeat the Autumn Moon Stag in Stag Hill.","how":"","why":"","target":{"area":"stag_hill","x":29.70202616275646,"y":28.25452707789624,"label":"the Autumn Moon Stag","entity":312}},"stage":"guard_the_field#2 0/1"}
+{"wall":1274388,"kind":"event","tick":15026,"t":"player_hurt","dmg":16,"x":24.470245316502915,"y":23.31831530345313}
+{"wall":1280729,"kind":"event","tick":15087,"t":"boss","ref":"harvest_moon_stag","state":"phase","phase":2,"bark":"The ground shakes when I rise. Run away from me, then dodge the falling moonlight!"}
+{"wall":1284009,"kind":"beat","beat":"boss_phase","note":"harvest_moon_stag phase 2: The ground shakes when I rise. Run away from me, then dodge the falling moonlight!","shot":"046-boss_phase.png","tick":15115,"sim":251.9,"mode":"playing","area":"stag_hill","pos":[21.4,26.8],"hp":"84/100","fps":2.7,"renderer":"2d","guide":{"text":"Defeat the Autumn Moon Stag in Stag Hill.","how":"","why":"","target":{"area":"stag_hill","x":28.23409574331796,"y":27.335659552673942,"label":"the Autumn Moon Stag","entity":312}},"stage":"guard_the_field#2 0/1"}
+{"wall":1296829,"kind":"event","tick":15325,"t":"player_hurt","dmg":20,"x":21.35,"y":27.7}
+{"wall":1298993,"kind":"evade","foe":"harvest_moon_stag","shape":"circle","at":[21.35,27.7],"to":{"x":1,"y":0},"tick":15390}
+{"wall":1300586,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":15405}
+{"wall":1305873,"kind":"event","tick":15446,"t":"explosion","x":21.35,"y":27.7,"r":1,"element":"arcane"}
+{"wall":1305873,"kind":"event","tick":15446,"t":"explosion","x":13.794004914350808,"y":13.71042516734451,"r":1,"element":"arcane"}
+{"wall":1305873,"kind":"event","tick":15446,"t":"explosion","x":55.80679923016578,"y":22.170015236362815,"r":1,"element":"arcane"}
+{"wall":1305873,"kind":"event","tick":15446,"t":"explosion","x":31.09677952993661,"y":37.83547373441979,"r":1,"element":"arcane"}
+{"wall":1305873,"kind":"event","tick":15483,"t":"boss","ref":"harvest_moon_stag","state":"phase","phase":3,"bark":"My wall of light has one gap. Find it and walk through!"}
+{"wall":1309476,"kind":"beat","beat":"boss_phase","note":"harvest_moon_stag phase 3: My wall of light has one gap. Find it and walk through!","shot":"047-boss_phase.png","tick":15505,"sim":258.4,"mode":"playing","area":"stag_hill","pos":[22.4,29.7],"hp":"65/100","fps":3.1,"renderer":"2d","guide":{"text":"Defeat the Autumn Moon Stag in Stag Hill.","how":"","why":"","target":{"area":"stag_hill","x":25.62520763029097,"y":27.41123160751701,"label":"the Autumn Moon Stag","entity":312}},"stage":"guard_the_field#2 0/1"}
+{"wall":1330155,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":15845}
+{"wall":1338325,"kind":"event","tick":15936,"t":"hit","target":312,"source":1,"dmg":12,"x":35.78560627682608,"y":28.864372409045547,"crit":false,"element":"none","killed":true}
+{"wall":1338325,"kind":"boss","tick":15936,"t":"death","id":312,"ref":"harvest_moon_stag","x":35.78560627682608,"y":28.864372409045547}
+{"wall":1338325,"kind":"event","tick":15936,"t":"boss","ref":"harvest_moon_stag","state":"defeated","phase":3,"bark":"The Stag falls and the Autumn Moon fades. Dawn breaks, and the Pumpkin Patch is safe."}
+{"wall":1338325,"kind":"event","tick":15936,"t":"quest","quest":"guard_the_field","state":"done","text":"Guard the Pumpkin Patch"}
+{"wall":1338325,"kind":"event","tick":15936,"t":"end","result":"won","text":"Dawn breaks. The Pumpkin Patch is safe, and Hollow Jack can rest."}
+{"wall":1340016,"kind":"beat","beat":"boss_defeated","note":"harvest_moon_stag phase 3: The Stag falls and the Autumn Moon fades. Dawn breaks, and the Pumpkin Patch is safe.","shot":"048-boss_defeated.png","tick":15945,"sim":265.8,"mode":"won","area":"stag_hill","pos":[28.5,26.3],"hp":"65/100","fps":2.2,"renderer":"2d","guide":null,"stage":""}
+{"wall":1341585,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/3ey00e675913k.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":15965}
+{"wall":1343012,"kind":"beat","beat":"quest_done","note":"guard_the_field: Guard the Pumpkin Patch","shot":"049-quest_done.png","tick":15965,"sim":266.1,"mode":"won","area":"stag_hill","pos":[28.5,26.3],"hp":"65/100","fps":2.4,"renderer":"2d","guide":null,"stage":""}
+{"wall":1345000,"kind":"ending","result":"won","endText":"Dawn breaks. The Pumpkin Patch is safe, and Hollow Jack can rest.","title":"","card":"VICTORY | STRAW SENTINEL | Dawn breaks. The Pumpkin Patch is safe, and Hollow Jack can rest. | 3:57 | TIME | 74 | DEFEATED | 2 | FALLS | 2898 | DAMAGE DEALT | 255 | DAMAGE TAKEN | 30 | ITEMS | PLAY AGAIN","tick":15936,"sim":265.6,"modeAtShot":"won"}
+{"wall":1347603,"kind":"beat","beat":"ending_won","note":"VICTORY | STRAW SENTINEL | Dawn breaks. The Pumpkin Patch is safe, and Hollow Jack can rest. | 3:57 | TIME | 74 | DEFEATED | 2 | FALLS | 2898 | DAMAGE DEALT | 255 | DAMAGE TAKEN | 30 | ITEMS | PLAY AGAIN","shot":"050-ending_won.png","tick":16010,"sim":266.8,"mode":"won","area":"stag_hill","pos":[28.5,26.3],"hp":"65/100","fps":2.1,"renderer":"2d","guide":null,"stage":""}
