@@ -6,7 +6,7 @@ name: pipeline-smoke
 # and push to start a run.
 on:
   push:
-    branches: [v1-pipeline, fixing_text-pipeline, reliability, openworld, claude/cool-pascal-05g0qz]
+    branches: [v1-pipeline, fixing_text-pipeline, reliability, openworld, claude/cool-pascal-05g0qz, 'claude/dazzling-turing-xmvez6*']
     paths:
       - packages/pipeline/smoke-request
   workflow_dispatch:
