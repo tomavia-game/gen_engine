@@ -207,3 +207,10 @@ What this round of review taught, for the next agent:
 - A relayed finding ("it fails on the integration head too") is not proof that our change is innocent: the same seed failed for two reasons at once.
 
 Spend: unchanged, $1.69 of $12.
+
+### Behaviour changes
+
+Two deliberate changes of outcome (code review 5, g7):
+
+- **Locks are part of a game's core (#67).** When a checklist line names keys or locks and the game has a key gate (`lockPromised` in `stages/promises.ts`), a ladder rung that would remove the last key gate (`open`, the spine) is not played, so a job whose bot is stuck at its only key door now fails with `structure.core_lost` where it used to ship with the door opened. Counted on 2026-12-14: 1 of 72 stored regional games (`packages/pipeline/smoke-results/**` and the study bundles) has a key or lock checklist line plus a key gate; 0 of them took `open` in their stored ladder. The shipped study bundles that did take `open` (The Drowned Archive) no longer hold their gates, so they cannot be counted from what was stored. Also in docs/PIPELINE.md (the simplification ladder).
+- **Open-world sheet length hints reach open-world prompts (#117).** An open world's length options say "about thirty to forty-five minutes in one open world" instead of the regional wording; no identity hash covers open worlds, so no recorded hash moved. Described in docs/PIPELINE.md by W4 ("Changes the identity hashes do not see", on l-w4c).
