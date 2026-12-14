@@ -296,6 +296,64 @@ Tough could not be made harder by multipliers: steering raised Victor Krall's da
 
 Open: the pipeline's reaction to `human.boss_hard` on an open world (the open repair ladder does not know it yet; the pass runs by default on every open-world verify); per-step pace calibration from H's file; regions outside boss fights are not measured with the profile in open worlds.
 
+### Study issues #52, #53, #54 (2026-12-14, worker g-issues)
+
+**#52: balance shrank the boss when its summons did the damage.** What was wrong, measured on Tick Tock Climb (`human/fixtures/clockwork-mouse.a.json`) with a new damage split per attempt (`human/split.ts`, from an optional `src` on the sim's `player_hurt` event, read through a new bot event tap so discarded trials do not count):
+
+- At multiplier 1 the profile dies in phase 1 to the owl itself (the owlets come in phase 2); once it survives longer, the owlets deal 40 to 70% of the damage, and the shield they hold up (`shield_phase` with minion `owlet`) is 20 to 60% of the fight's time. The arena's own enemies (the region mix's owlets and turret) dealt nothing in these fights.
+- The boss's `damage` multiplier reached the summons only until their first stagger: flyers, chargers, hoppers, ambushers and teleporters keep their contact damage aside at spawn (`ai.contact`) and restore it after a stagger, and `spawnMinion` scaled `dmg` after that copy was made. Not changed for the existing key (it would change shipped games); the new key below does not have the leak. Worth a decision by the lead.
+- Health was cut to x0.4 in the first step because a single early loss extrapolates to a very long fight (the mean of `seconds / (1 - boss left)`, with fights the shield stalls at the cap counted as kill times of 700 s).
+
+What changed: `<boss>.minions`, a new balance key the sim applies to the health and damage of that boss's summons only (and to their kept contact damage). Steering (`judge.ts`, `splitStep`) sends a damage cut to the adds first when they deal at least `HUMAN_ADDS.share` (0.35) of the damage, down to `HUMAN_ADDS.floor` (0.25), and weakens the minions first when their shield takes `HUMAN_ADDS.shieldShare` (0.25) of the fight; in a fight with adds the boss's health moves at most x`HUMAN_ADDS.hpStep` (0.8) a round, and the kill time is the median attempt (the winning attempts when inside the window). Enemies of the boss's region mix that no other region uses are steered through their own `<enemy>.damage`; shared ones are only named in the hint. New warning `human.boss_floor` (health x0.4 or damage x0.25 or less after steering), its hint naming what dealt the damage. A boss without adds is steered exactly as before.
+
+Tick Tock Climb (`human-table.ts`, 3 seeds; before = this branch with adds steering off, which matches the table above):
+
+| Difficulty | Before: hp, damage | Before: usual try, first try, seconds, lost | After: hp, damage, minions | After: usual try, first try, seconds, lost | Verify before, after |
+|---|---|---|---|---|---|
+| relaxed (newcomer) | x0.4, x0.41 | 1, 67%, 64 s, 48% | x0.64, x0.43, x0.44 | 1, 100%, 61 s, 71% | 17.9 s, 21.4 s |
+| standard (average) | x0.4, x0.4 | 2, 33%, 49 s, 112% | x0.8, x0.16, none | 1, 67%, 104 s, 130% | 10.4 s, 17.3 s |
+| tough (practised) | x0.4, x0.36 | 2, 33%, 45 s, 65% | x0.64, x0.4, x0.8 | 2, 33%, 57 s, 94% | 16.1 s, 52.3 s |
+
+The owl keeps 1.6 to 2 times the health it had, and the difficulties stay in order (first-try share 100 / 67 / 33%). Standard is the weak row: its phase 1 is the owl's own attacks (74% of the damage in the hard measurement), so the cut went to the owl's damage (x0.16) and `human.boss_floor` warns. Tough costs more wall clock (five steering rounds of 100 s attempts; simulated time stays inside `HUMAN_FIGHT_SECONDS`).
+
+Other games (`human-table.ts side_emberwake top_lanternfox bitbounce`, against this branch with adds steering off): Emberwake relaxed moved from health x0.4 (38 s, 28% lost) to x0.8 (69 s, 61% lost); Bit Bounce tough damage x0.53 to x0.55; every other row is identical. Rows of the table under "Measured" that differ from this branch's own numbers before this work (Emberwake standard damage x0.31, now x0.22; Lanternfox tough x0.91, now x0.77; Bit Bounce standard x1.26, now none; tough x2.42/x0.5, now x2.5/x0.53) moved with earlier commits, not this one.
+
+Straw Sentinel (`pumpkin-watch`, its own difficulty standard): the stag deals all the damage in the profile's fights (176 of 176 points at standard; at tough a few from summoned field rats and the gourd mites of the waves), so adds steering changes nothing. The human stage judges it ok at multiplier 1 (usual try 1, 67% first try, 36 s, 18% lost): the "too easy" of the study was the old mid-bot window. At tough the damage reaches its ceiling (x4) and the fight still leans easy (67% first try) with no issue: a ceiling twin of `human.boss_floor` is missing.
+
+**#53: a lost boss was answered by cutting places.** The order for a boss-class failure, before: rung 1 `bossFix` (toughness and attack tiers down, at most twice) and `weaponFix`; model round; rung 3 trim, open, (plain), layouts, softer (`bossFix` + counts + weapon), bare, spine (cuts middle regions), single (one region). No region was cut before `softer`, but every step before it simplified places, and nothing ever touched what the boss summons. After: `bossFix` also lowers by one tier the toughness and power of the enemies the boss summons when no other region or boss uses them; from the second boss round `summonFix` takes the `summon` attack out of a phase with at least two other attacks; rung 1 takes both from `bossRound`; in rung 3, when every blocking issue is boss-class, `softer` and then `summons` run first, before trim, open, layouts, bare and the spine (`bossFirst`); any other failure keeps the old order. Lines: `packages/pipeline/src/stages/fixes.ts` (bossFix's minion loop, new `ownMinions`, `summonFix`, `bossIds`, `bossRound`, `bossFirst`), `packages/pipeline/src/stages/repair.ts` (the import; rung 1's boss block now calls `bossRound`; one conditional `summons` step after `softer`; the step loop iterates `bossFirst(steps, blocking(v.report))`). Not done: keeping the region's flyers out of the boss room, and the place cuts that still follow the fight steps when those do not pass (stream L's part).
+
+**#54: a boss the run never met shipped unproven.** `human/unmet.ts`: `requiredBosses` (the boss the win names, as the pipeline's `finalBoss`; main quests' `defeat` stages; boss gates) and `injectedStart`. After the met bosses, each required boss missing from `bossStarts` gets `human.boss_unmet` (error when the win names it, warning otherwise). When it has a placement it is fought from the run's latest stage start in its region, else its latest stage start anywhere (the player as far on as the run got), moved into the boss's area (its entrance unless already there), with every quest whose stage asks for the boss set to that stage; judged and steered like the others; `from: "injected"` on `report.human.bosses`. Chosen over the end-of-game state because the run keeps no end snapshot and the quests must stand at the boss's stage for the fight to count. The Drowned Archive at standard: `human.boss_unmet` (error); the Ink Warden as written was hard for the average profile (0 of 3 seeds within 5 tries), balanced to health x0.64, damage x0.4, minions x0.25: won on 2 of 3 seeds, usual try 2, 58 s. The pipeline classes `human.boss_unmet` as "other" (the model round gets the hint; no code fix removes a talk's `advance_quest`).
+
+Tests: `human/split.test.ts` (the split, `splitStep`, `bossAdds`), `human/tough.test.ts` (Tick Tock Climb at three difficulties: health at least x0.6, ordered first-try shares, `brass_owl.minions` below 1), `human/unmet.test.ts` (Lanternfox with the miller's talk finishing the stage that asks for The Unread: the run wins without the fight, `human.boss_unmet` error, the boss fought from an injected situation; the plain fixture has none), `packages/sim/src/boss/boss.test.ts` (`<boss>.minions` scales a summon's health and damage, holds after a stagger, leaves other enemies and other bosses' keys alone), `packages/pipeline/src/stages/fixes.test.ts` ("a lost or too-hard boss is answered at the fight": with `human.boss_hard` the first fix is `bosses`, the minion is a tier softer, no place is cut; a shared minion is left alone; the second round drops the summon; rung 3 puts softer and summons first).
+
+Entries for `docs/study/ROOT-CAUSES.md` (to be copied under their area headings):
+
+```
+### #52: Auto-balance shrinks the boss when minions do the damage, and ships when it misses the window
+- **Seen in:** clockwork-mouse, pumpkin-watch, round A; severity major; area verify
+- **Symptom:** Tick Tock Climb's owl shipped at health x0.38 and damage x0.13 while every death in its fight came from owlets or the turret.
+- **Root cause:** the boss's balance measured all damage taken while the boss lived (`measureFight`, then the human stage's `humanAttempt`) and steered only `<boss>.hp` and `<boss>.damage` (`steerHumanBoss` in packages/verify/src/dynamic/human/judge.ts); it never knew who dealt the damage. The summons' share of `<boss>.damage` was lost at their first stagger (`spawnMinion` in packages/sim/src/boss/helpers.ts scaled `dmg` after flyer and charger archetypes kept their contact damage aside), and the minion-held shield made fights long, so health was cut too, on the mean of extrapolated kill times. No check said a fight's damage came mostly from adds.
+- **Fix:** split damage by source (`player_hurt.src`, `human/split.ts`); `<boss>.minions` (sim: health and damage of that boss's summons, kept contact damage included); steering softens the adds first and moves boss health at most x0.8 a round in fights with adds (`splitStep`, `HUMAN_ADDS`); `human.boss_floor` warns when a boss fits only shrunk. Commit 728cef79.
+- **Check:** packages/verify/src/dynamic/human/tough.test.ts ("is balanced at each difficulty without shrinking the boss to health x0.4": health was x0.4 at all three before); human/split.test.ts; packages/sim/src/boss/boss.test.ts ("<boss>.minions softens that boss's summons alone").
+- **Round C:**
+
+### #53: A lost boss fight was answered by cutting every place; the minions were never touched
+- **Seen in:** clockwork-mouse, round A; severity major; area pipeline
+- **Symptom:** with only a boss fault left, the ladder cut Pendulum Hall, Gear Works and Weight Shaft; the owl went to the floor of every tier and the owlets stayed as they were.
+- **Root cause:** `bossFix` (packages/pipeline/src/stages/fixes.ts) lowered the boss's own tiers only; rung 3 of `verifyAndRepair` (packages/pipeline/src/stages/repair.ts) ran one fixed list whatever the failing class, with trim, open and layouts before the one fight step and the spine after it.
+- **Fix:** `bossFix` softens the boss's own summons by a tier; `summonFix` drops a summon from crowded phases from the second boss round (`bossRound`); for a boss-only failure rung 3 runs softer and summons first (`bossFirst`). Commit 44e86bbf.
+- **Check:** packages/pipeline/src/stages/fixes.test.ts, "a lost or too-hard boss is answered at the fight" (the minion was untouched and trim came first before).
+- **Round C:**
+
+### #54: A boss the build's playthrough never fought ships unbalanced and unproven
+- **Seen in:** drowned-archive (and sky-shepherd), round A; severity major; area verify
+- **Symptom:** the Ink Warden was never met by any build playthrough; fought as the quest describes it beats the low and mid bots; the shipped balance was `{}`.
+- **Root cause:** the human stage (packages/verify/src/dynamic/human/stage.ts) fought only `main.bot.bossStarts`, the bosses the main run met; nothing compared them with the bosses the game requires, so a talk that advanced the main quest past its boss stage left the boss unmeasured and unreported.
+- **Fix:** `requiredBosses` and `injectedStart` (human/unmet.ts); `human.boss_unmet` (error when the win names the boss); the boss is fought from an injected situation and balanced, `from: "injected"`. Commit 413aa960.
+- **Check:** packages/verify/src/dynamic/human/unmet.test.ts ("is reported, fought from an injected situation and balanced like the others"); on the study bundle, verify reports `human.boss_unmet` for ink_warden.
+- **Round C:**
+```
+
 ### Decisions
 
 - 2026-12-14: the human model is a layer on the existing bots, not a rewrite. Reason: the bots' routing and quest logic is proven on ten rounds of study games; what is wrong is their execution and their knowledge.
