@@ -73,6 +73,8 @@ const VEH3 = "render3d/open/vehicles.ts", VEH2 = "render2d/open/vehicles.ts", OP
 const LIFE3 = "render3d/open/flesh/life.ts", STORY3 = "render3d/open/flesh/story.ts", WILD3 = "render3d/open/flesh/wild.ts";
 const EXPL3 = "render3d/open/flesh/explore.ts", CITY3 = "render3d/open/flesh/city.ts", ITEMS3 = "render3d/open/flesh/items.ts";
 const OHUD = "ui/open/OpenHud.tsx", STORYH = "ui/open/flesh/StoryHud.tsx", LIFEH = "ui/open/flesh/LifeHud.tsx", WILDH = "ui/open/flesh/WildHud.tsx";
+/** The sim writes the tame toast itself (path relative to packages/runtime/src). */
+const TAME_SIM = "../../sim/src/open/wild/tame.ts";
 const CITYH = "ui/open/flesh/CityHud.tsx", EXPLH = "ui/open/flesh/ExploreHud.tsx", CLARH = "ui/open/flesh/ClarityHud.tsx";
 
 /** All four renderers by the shared effect handlers (both open renderers run them too; see probes.ts). */
@@ -121,7 +123,7 @@ export const SAMPLES: { [K in SimEvent["t"]]: Extract<SimEvent, { t: K }> } = {
   crime: { t: "crime", crime: "theft", x: 11, y: 5 },
   weapon: { t: "weapon", weapon: "pistol", state: "reload" },
   money: { t: "money", n: 50, total: 120 },
-  rep: { t: "rep", faction: "f", value: 40, attitude: "friendly" },
+  rep: { t: "rep", faction: "nightjar", value: -35, attitude: "hostile" },
   mission: { t: "mission", quest: "q", state: "passed", title: "Q", text: "", reward: 50 },
   race: { t: "race", quest: "q", i: 1, of: 6, x: 11, y: 5 },
   clock: { t: "clock", phase: "night", day: 1 },
@@ -263,7 +265,7 @@ const EVENT_ROWS: Row[] = [
   })),
   ...(["empty", "pickup"] as const).map((s) => ev("weapon", s, { ...NW4, audio: A, hud: H })),
   ev("money", null, { ...NW4, audio: A, hud: H }),
-  ev("rep", null, { ...NW4, audio: A, hud: G("no notice when a faction's standing or attitude changes (hostile, neutral, friendly): add a small card naming the faction and what it means") }),
+  ev("rep", null, { ...NW4, audio: A, hud: H }),
   ev("mission", "offered", { ...NW4, audio: A, hud: S("ui/open/MissionCards.tsx", /state\.open\?\.offer/, "the offer card follows mode offer") }),
   ev("mission", "started", { ...NW4, audio: A, hud: W("the quest event of the same tick shows the New objective card") }),
   ev("mission", "passed", { ...NW4, audio: A, hud: H }),
@@ -317,7 +319,7 @@ const EVENT_ROWS: Row[] = [
   ...(["low", "empty"] as const).map((s) => ev("need", s, { ...NW4, audio: A, hud: S(WILDH, /hunger/, "the needs bars, red below a third") })),
   ev("need", "ok", { ...NW4, audio: W("recovering needs no cue"), hud: S(WILDH, /hunger/, "the needs bars") }),
   ev("eat", null, { ...NW4, open3d: S(VM, /showFood\(/, "the hands show the food"), audio: A, hud: S(WILDH, /hunger/, "the needs bar refills") }),
-  ev("tame", null, { ...NW4, open3d: S(WILD3, /Flag\.Tame/, "a tamed animal gets its collar"), open2d: G("a tamed animal looks the same as a wild one in the 2D fallback"), audio: A, hud: G("no HUD notice of its own: relies on the sim's toast; add a card naming the animal and what it does now") }),
+  ev("tame", null, { ...NW4, open3d: S(WILD3, /Flag\.Tame/, "a tamed animal gets its collar"), open2d: G("a tamed animal looks the same as a wild one in the 2D fallback"), audio: A, hud: S(TAME_SIM, /g\.emit\(\{ t: "toast", text \}\);\s*\}\s*g\.emit\(\{ t: "tame"/, "the sim's toast of the same tick names the animal and what it does now (follows you, stays, gives an item); a card would say it twice") }),
   ev("grown", null, { r2d: REG, r3d: REG, open3d: S(WILD3, /needs\?\.crops/, "crop cards grow by stage"), open2d: G("crops are not drawn by stage in the 2D fallback: a ripe crop looks like a seedling"), audio: A, hud: IN_WORLD }),
   ...(["cast", "bite", "miss"] as const).map((s) => ev("fish", s, { ...NW4, open3d: S(WILD3, /needs\?\.fishing/, "the line and bobber, red on a bite"), open2d: G("no fishing line or bobber in the 2D fallback"), audio: A, hud: S("input/prompts.ts", /needs\?\.fishing\?\.state === "bite"/, "the prompt stack shows the fishing prompt, urgent on a bite") })),
   ev("fish", "catch", { ...NW4, open3d: S(ITEMS3, /ev\.t === "fish"/, "the caught fish is held up"), open2d: G("a catch shows nothing in the 2D fallback"), audio: A, hud: S("input/prompts.ts", /needs\?\.fishing\?\.state === "bite"/, "the prompt stack shows the fishing prompt, urgent on a bite") }),
@@ -332,11 +334,11 @@ const EVENT_ROWS: Row[] = [
 const DESTRUCT_STAGES = ["intact", "dented", "smoking", "burning", "wreck", "gone"] as const;
 const PLANNED_ROWS: Row[] = [
   ...DESTRUCT_STAGES.map((stage): Row => ({
-    id: `event:destruct:${stage}`, family: "event", planned: "stream C: {t:\"destruct\", stage}",
+    id: `event:destruct:${stage}`, family: "event", sample: { ...SAMPLES.destruct, stage }, planned: "stream C: {t:\"destruct\", stage}",
     cells: {
       r2d: G("planned destruct stage: no presenter reads it yet"), r3d: G("planned destruct stage: no presenter reads it yet"),
       open3d: G(`planned: show the ${stage} stage change (P3)`), open2d: G(`planned: show the ${stage} stage change (P4)`),
-      audio: stage === "intact" ? W("returning to intact needs no cue") : G(`planned: a sound for the ${stage} stage (P6)`),
+      audio: stage === "intact" ? W("returning to intact needs no cue") : stage === "gone" ? W("a husk taken away out of sight needs no sound") : A,
       hud: W("a change in the world, not HUD news"),
     },
   })),
@@ -348,6 +350,12 @@ const PLANNED_ROWS: Row[] = [
 
 /* --------------------------------------------------------------- flag rows */
 
+/** A vehicle on its fuse: 0 hp, `Flag.Wrecking`, the blast circle half way. */
+const FUSE_CAR: EntityView = {
+  ...SAMPLE_ENTITY, id: 31, kind: "vehicle", ref: "courier_van", hp: 0, maxHp: 40, flags: Flag.Wrecking,
+  telegraphs: [{ shape: "circle", x: 12, y: 5, r: 2.5, w: 0, dir: 0, t: 0.5 }],
+};
+
 function flag(key: string, cells: Cells, entity?: EntityView): Row {
   return { id: `flag:${key}`, family: "flag", cells, ...(entity ? { entity } : {}) };
 }
@@ -358,7 +366,7 @@ const NOHUD = W("a look on the entity");
 const FLAG_ROWS: Row[] = [
   flag("Invulnerable", { ...ENT(/Flag\.Invulnerable/, "the player blinks"), audio: LOOK, hud: NOHUD }),
   flag("Grounded", { r2d: S(E2, /Flag\.Grounded/, "landing squash and shadow"), r3d: W("physics state: the shadow follows the height"), open3d: W("physics state"), open2d: S(E2, /Flag\.Grounded/, "as r2d"), audio: W("landing sounds come from move_fx"), hud: W("physics state") }),
-  flag("Burning", { ...ENT(/Flag\.Burning/, "tint and flame particles"), audio: G("no crackle on a burning entity: add a quiet fire loop near the camera"), hud: NOHUD }),
+  flag("Burning", { ...ENT(/Flag\.Burning/, "tint and flame particles"), audio: P("fireLoop"), hud: NOHUD }, { ...SAMPLE_ENTITY, flags: Flag.Burning }),
   flag("Chilled", { ...ENT(/Flag\.Chilled/, "blue tint"), audio: LOOK, hud: NOHUD }),
   flag("Poisoned", { ...ENT(/Flag\.Poisoned/, "green tint and bubbles"), audio: LOOK, hud: NOHUD }),
   flag("Stunned", { ...ENT(/e\.anim === "stun"/, "read through anim stun: the body wobbles"), audio: LOOK, hud: NOHUD }),
@@ -381,8 +389,8 @@ const FLAG_ROWS: Row[] = [
     r2d: REG, r3d: REG,
     open3d: G("the fuse: legacy single-view wreck card and a few flames (the 'rotated car'); needs charring in place, large flames, a smoke column (P3)"),
     open2d: G("the fuse: legacy upright wreck art, darkened, a flicker light; needs top-down char, flames, smoke (P4)"),
-    audio: G("no fire crackle or hiss while the fuse burns: add a loop that rises to the blast"), hud: W("the sim's telegraph circle shows the blast radius in the world"),
-  }),
+    audio: P("fuseLoop"), hud: W("the sim's telegraph circle shows the blast radius in the world"),
+  }, FUSE_CAR),
   flag("Ally", { r2d: REG, r3d: REG, open3d: S(LIFE3, /state\.open\?\.companions/, "a marker over companions"), open2d: G("allies are not marked in the 2D fallback"), audio: LOOK, hud: S(LIFEH, /state\.open\?\.companions/, "the companion list") }),
   flag("Tame", { r2d: REG, r3d: REG, open3d: S(WILD3, /Flag\.Tame/, "a collar on a tamed animal"), open2d: G("a tamed animal looks wild in the 2D fallback"), audio: LOOK, hud: NOHUD }),
   flag("Sneaking", { r2d: REG, r3d: REG, open3d: G("the sneaking player looks the same: add a crouch (lower, slower bob) or a dimmed body"), open2d: G("as open3d"), audio: W("quiet by nature"), hud: S(STORYH, /sneaking/, "the notice meter says Sneaking") }),
@@ -429,19 +437,18 @@ const VISUAL_CELLS: Record<string, Cells> = (() => {
   );
   return {
     "vehicle.damaged": smoke,
-    "vehicle.smoking": smoke,
+    "vehicle.smoking": { ...smoke, audio: P("sputter", "the driven vehicle's engine misses; other cars are a look") },
     "vehicle.dented": veh("no dents or scuffs below full health (P3)", "no dents or scuffs in the 2D fallback (P4)", W("a look; crashes sound")),
-    "vehicle.critical": veh("no dark smoke, small flames or sparks below a quarter health (P3)", "no dark smoke or flames below a quarter health (P4)", G("no sputtering engine or crackle when critical")),
     "vehicle.burning": veh(
       "the fuse swaps in the legacy single-view wreck card (the 'rotated car'); needs char in place, large flames, a smoke column, flicker light (P3)",
       "legacy upright wreck art, darkened; needs top-down char, flames, smoke (P4)",
-      G("no fire loop while the fuse burns"),
+      P("fuseLoop"),
     ),
     "vehicle.explode": {
       ...veh(
         "only the generic explosion (glow, rings, sparks, a little smoke): no white flash, fireball, debris that lands, rising smoke column, or vehicle-sized shake (P3)",
         "only the generic explosion: no fireball, debris or scorch (P4)",
-        S("audio/sfx/mapping.ts", /explosion: \(e, c\)/, "the explosion event's sound"),
+        P("vehicleBlast"),
       ),
       hud: W("a blast in the world"),
     },
@@ -456,10 +463,18 @@ const VISUAL_CELLS: Record<string, Cells> = (() => {
   };
 })();
 
+/** Entities for the entity probes of visual rows. */
+const VISUAL_ENTITIES: Record<string, EntityView> = {
+  "vehicle.smoking": { ...SAMPLE_ENTITY, id: 32, kind: "vehicle", ref: "courier_van", hp: 10, maxHp: 40 },
+  "vehicle.burning": FUSE_CAR,
+  "vehicle.explode": { ...SAMPLE_ENTITY, id: 33, kind: "vehicle", ref: "courier_van", hp: 0, maxHp: 40, flags: Flag.Wrecking },
+};
+
 function visualRows(): Row[] {
   return VISUAL_STATES.map((v): Row => ({
     id: `visual:${v.id}`,
     family: "visual",
+    ...(VISUAL_ENTITIES[v.id] ? { entity: VISUAL_ENTITIES[v.id] } : {}),
     cells: VISUAL_CELLS[v.id] ?? Object.fromEntries(PRESENTERS.map((p) => [p, G(`new visual state ${v.id}: no presentation decided`)])) as Cells,
   }));
 }

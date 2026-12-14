@@ -18,7 +18,8 @@ import { Fx } from "../render2d/fx";
 import { Fx3 } from "../render3d/fx";
 import type { Particles as Particles3 } from "../render3d/particles";
 import { EventMapper } from "../audio/sfx/mapping";
-import { nearestSiren } from "../audio/open/loops";
+import { engineSputters, nearestSiren } from "../audio/open/loops";
+import { nearestFire, nearestFuse } from "../audio/fire";
 import { enemy, entity, testState } from "../audio/testkit";
 import { Notices } from "../ui/notices";
 import { handleOpenEvents, lastMoney } from "../ui/open/status";
@@ -106,7 +107,38 @@ export const sirenLoop: EntityProbe = (e) => {
   return { shown: !!s, what: s ? "siren loop" : "silent" };
 };
 
+/** The fire crackle loop for anything burning near the camera (audio/fire.ts). */
+export const fireLoop: EntityProbe = (e) => {
+  const f = nearestFire({ ...audioState, entities: [entity({}), e] });
+  return { shown: !!f, what: f ? "fire crackle loop" : "silent" };
+};
+
+/** The burning-vehicle loop for the fuse: crackle and a hiss rising to the blast (audio/fire.ts). */
+export const fuseLoop: EntityProbe = (e) => {
+  const f = nearestFuse({ ...audioState, entities: [entity({}), e] });
+  return { shown: !!f, what: f ? `fuse loop (crackle, hiss at ${Math.round(f.fuse * 100)}%)` : "silent" };
+};
+
+/** The engine of the vehicle the player drives, sputtering at the smoking stage (audio/open/loops.ts). */
+export const sputter: EntityProbe = (e) => {
+  const vehicle = { entity: e.id, ref: e.ref, name: "", kind: "car", hp: e.hp, maxHp: e.maxHp, speed: 4, maxSpeed: 10, owned: true, weapon: "" };
+  const st = { ...audioState, entities: [entity({}), e], open: { vehicle } } as unknown as SimState;
+  const on = engineSputters(st);
+  return { shown: on, what: on ? "engine sputter" : "steady engine" };
+};
+
+/** A vehicle going up: the sim's tick (explosion with source, destruct to wreck) through the real mapper. */
+export const vehicleBlast: EntityProbe = (e) => {
+  const tick: SimEvent[] = [
+    { t: "explosion", x: e.x, y: e.y, r: 2.5, element: "fire", source: e.id },
+    { t: "destruct", id: e.id, kind: "vehicle", ref: e.ref, stage: "wreck", from: "burning", x: e.x, y: e.y, dir: 0, cause: "blast" },
+  ];
+  const calls = new EventMapper(spec).map(tick, audioState, 0);
+  const blast = calls.some((c) => c.sound === "veh_blast" && c.duck);
+  return { shown: blast, what: calls.map((c) => `${c.sound}${c.duck ? " (ducks the rest)" : ""}`).join(", ") || "silent" };
+};
+
 export const EVENT_PROBES = { fx2, fx3, audio, hud } as const;
-export const ENTITY_PROBES = { sirenLoop } as const;
+export const ENTITY_PROBES = { sirenLoop, fireLoop, fuseLoop, sputter, vehicleBlast } as const;
 export type EventProbeName = keyof typeof EVENT_PROBES;
 export type EntityProbeName = keyof typeof ENTITY_PROBES;
