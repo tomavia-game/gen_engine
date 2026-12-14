@@ -13,6 +13,8 @@ How people play the games made with gen_engine, as anonymous aggregates. The fil
 
 A game's file changes only when at least 3 new people have played since it was last written (`releases` counts these), so no two versions of a file differ by one person's play; until then new play waits in private storage.
 
+Scripted play (a browser driven by automation: the study's players, flow checks) feeds no number in `index.json`, `lessons.json`, `LESSONS.md` or `calibration.json`. When there is any, each of those files says how much was left out (`automatedLeftOut`: sessions and games; a sentence in `LESSONS.md`), so a file with few or no people's sessions is not read as resting on it.
+
 Each game file ends with the export's accumulator (`acc`): raw events expire, so it is the only memory of the game's play; `packages/telemetry/README.md` explains it.
 
 Every string in these files is an id from the game's own stored bundle, a vocabulary id, or text written by code: the export checks each batch against the game's closed set before counting it, and skips unpublished drafts. A game's numbers cover its latest content epoch (the versions since its last publish that was not a controls save).

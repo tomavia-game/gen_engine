@@ -296,9 +296,19 @@ describe("automated play", () => {
   it("(d) changes nothing in the index, lessons or calibration, and gets a file of its own that the index does not list", async () => {
     const plain = await exportOf(human);
     const mixed = await exportOf([...human, ...robots]);
-    for (const f of ["index.json", "lessons.json", "LESSONS.md", "calibration.json"]) {
-      expect(mixed.fs.files.get(`${DIR}/${f}`), f).toBe(plain.fs.files.get(`${DIR}/${f}`));
+    // The only difference: each file says in words how much automated play it left out.
+    const leftOut = { sessions: 95, games: 4 };
+    for (const f of ["index.json", "lessons.json", "calibration.json"]) {
+      const withRobots = JSON.parse(mixed.fs.files.get(`${DIR}/${f}`)!);
+      expect(withRobots.automatedLeftOut, f).toEqual(leftOut);
+      delete withRobots.automatedLeftOut;
+      expect(withRobots, f).toEqual(JSON.parse(plain.fs.files.get(`${DIR}/${f}`)!));
+      expect(JSON.parse(plain.fs.files.get(`${DIR}/${f}`)!).automatedLeftOut, f).toBeUndefined();
     }
+    const said = "Scripted play is not counted here: 95 automated sessions in 4 games (the study's players, flow checks) are kept apart in each game's file and feed no lesson and no calibration number.";
+    const page = mixed.fs.files.get(`${DIR}/LESSONS.md`)!;
+    expect(page).toContain(said);
+    expect(page.replace(`${said}\n\n`, "")).toBe(plain.fs.files.get(`${DIR}/LESSONS.md`));
     expect(mixed.report.games).toContain("botonlygame1");
     const bot = GameSummary.parse(JSON.parse(mixed.fs.files.get(`${DIR}/games/botonlygame1.json`)!));
     expect(bot.fared.sessions).toBe(0);
@@ -317,7 +327,8 @@ describe("automated play", () => {
     expect(one.fared).toEqual(before.fared);
     expect(one.stages).toEqual(before.stages);
     expect(one.automated!.sessions).toBe(30);
-    expect(mixed.report.live!.index).toEqual(plain.report.live!.index);
+    const { automatedLeftOut: _left, ...liveIndex } = mixed.report.live!.index;
+    expect(liveIndex).toEqual(plain.report.live!.index);
   });
 });
 

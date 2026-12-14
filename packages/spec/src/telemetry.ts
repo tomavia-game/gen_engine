@@ -257,8 +257,19 @@ const Quartiles = z.object({ p25: z.number(), p50: z.number(), p75: z.number() }
  * size; a consumer ignores rows whose confidence is not "ok" unless it has nothing better.
  * An empty file (no rows) means "no data yet" and must change nothing.
  */
+/**
+ * Automated play (sessions whose header carries `auto`) the export has released for these games
+ * and left out of every number in the file. Present so a file that rests on few or no people
+ * says plainly that scripted play exists and counted for nothing. Absent in files written before
+ * it existed.
+ */
+export const AutomatedLeftOut = z.object({ sessions: z.number().int().min(0), games: z.number().int().min(0) });
+export type AutomatedLeftOut = z.infer<typeof AutomatedLeftOut>;
+
 export const Calibration = z.object({
   v: z.literal(1),
+  /** Automated sessions left out of this file (see AutomatedLeftOut). */
+  automatedLeftOut: AutomatedLeftOut.optional(),
   /** ISO time of the export, or null for the empty file committed before any data. */
   generatedAt: z.string().nullable(),
   sessions: z.number().int().min(0),
@@ -416,6 +427,8 @@ export type GameFared = z.infer<typeof GameFared>;
 /** `telemetry/index.json`: every game with play data, and the totals. */
 export const TelemetryIndex = z.object({
   v: z.literal(1),
+  /** Automated sessions left out of this file (see AutomatedLeftOut). */
+  automatedLeftOut: AutomatedLeftOut.optional(),
   generatedAt: z.string().nullable(),
   sessions: z.number().int().min(0),
   games: z.array(GameFared).default([]),
@@ -483,6 +496,8 @@ export type Lesson = z.infer<typeof Lesson>;
 
 export const Lessons = z.object({
   v: z.literal(1),
+  /** Automated sessions left out of this file (see AutomatedLeftOut). */
+  automatedLeftOut: AutomatedLeftOut.optional(),
   generatedAt: z.string().nullable(),
   sessions: z.number().int().min(0),
   games: z.number().int().min(0),

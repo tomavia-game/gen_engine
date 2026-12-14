@@ -493,6 +493,14 @@ export function lessonsMarkdown(l: Lessons): string {
     "",
   ];
   if (l.generatedAt) lines.push(`Updated ${l.generatedAt.slice(0, 10)} from ${l.sessions} sessions in ${l.games} games.`, "");
+  // Said in words, so a page that rests on few or no people is not read as if scripted play fed it.
+  if (l.automatedLeftOut && l.automatedLeftOut.sessions > 0) {
+    lines.push(
+      `Scripted play is not counted here: ${l.automatedLeftOut.sessions} automated sessions in ${l.automatedLeftOut.games} games ` +
+        "(the study's players, flow checks) are kept apart in each game's file and feed no lesson and no calibration number.",
+      "",
+    );
+  }
   if (l.lessons.length === 0) {
     lines.push("No lessons yet: there is not enough play data, or nothing stands out.");
     return lines.join("\n") + "\n";

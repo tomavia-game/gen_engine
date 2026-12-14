@@ -612,6 +612,15 @@ export async function runExport(opts: ExportOptions): Promise<ExportReport> {
     const lessons = buildLessons(accs, baselines, opts.now, epochs);
     const index = buildIndex(accs, opts.now, epochs);
     const calibration = buildCalibration(accs, baselines, opts.now, { stepKind: opts.stepKind, baseline: opts.baselineKind, epochs });
+    // Released automated play of every game with a file, stated in each aggregate file as left
+    // out: none of their numbers comes from it.
+    const robots = candidates.filter((acc) => autoSessions(acc) > 0);
+    if (robots.length) {
+      const automatedLeftOut = { sessions: robots.reduce((n, acc) => n + autoSessions(acc), 0), games: robots.length };
+      lessons.automatedLeftOut = automatedLeftOut;
+      index.automatedLeftOut = automatedLeftOut;
+      calibration.automatedLeftOut = automatedLeftOut;
+    }
     out.set("index.json", stableJson(index));
     out.set("lessons.json", stableJson(lessons));
     out.set("LESSONS.md", lessonsMarkdown(lessons));
