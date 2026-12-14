@@ -2,7 +2,7 @@
  * Player-facing text: required strings, length limits, duplicate names, hint
  * topics, and the protected-names hook.
  */
-import type { GameSpec, Issue, LookRef } from "@gen/spec";
+import { endsCutOff, splitSentences, type GameSpec, type Issue, type LookRef } from "@gen/spec";
 import type { Ctx, TextFinder } from "./context";
 import { BASIC_MECHANICS } from "./refs";
 import { forEachActionList } from "./view";
@@ -400,7 +400,7 @@ export const PLAIN_LIMITS = { dialogue: 200, intro: 160, stage: 70, questTitle: 
 
 export type PlainCode =
   | "text.goal_missing" | "text.goal_vague" | "text.quest_giver_vague" | "text.shop_vague" | "text.filler_line"
-  | "text.no_verb" | "text.region_intro" | "text.wordy" | "text.small_talk";
+  | "text.no_verb" | "text.region_intro" | "text.wordy" | "text.small_talk" | "text.cut_off" | "text.no_such_move" | "text.sign_repeats_banner" | "text.double_toast";
 
 export interface PlainIssue {
   code: PlainCode;
@@ -487,9 +487,72 @@ export function plainTextIssues(spec: Spec): PlainIssue[] {
     }
   }));
 
+  // Lines cut short: ending on "the", "of", "against a" or a title ("the Room of Mr.") means a clip or a dropped sentence broke them.
+  const cut = (path: string, text: string, what: string) => {
+    if (endsCutOff(text)) add("text.cut_off", path, `${what} "${text}" ends mid-phrase.`, "Finish the sentence, or end it before the last phrase.");
+  };
+  cut("text.goal", spec.text.goal, "The goal");
+  spec.text.intro.forEach((l, i) => cut(`text.intro[${i}]`, l, `Intro line ${i + 1}`));
+  spec.quests.forEach((q, qi) => cut(`quests[${qi}].title`, q.title, "Quest title"));
+  cut("win.text", spec.win.text, "The win text");
+  cut("lose.text", spec.lose.text, "The lose text");
+  spec.dialogues.forEach((d, di) => d.nodes.forEach((n, ni) => {
+    cut(`dialogues[${di}].nodes[${ni}].text`, n.text, "This line");
+    n.choices.forEach((c, ci) => cut(`dialogues[${di}].nodes[${ni}].choices[${ci}].text`, c.text, "The choice"));
+  }));
+
+  // Moves the game does not have: "jump" in a top-view game whose player cannot vault (the dodge is a roll).
+  if (!canJump(spec)) {
+    const say = (path: string, text: string) => {
+      if (JUMP.test(text)) add("text.no_such_move", path, `"${text}" tells the player to jump, but this top-view game has no jump.`, "Say dodge or roll (the dash button) instead of jump.");
+    };
+    spec.bosses.forEach((b, bi) => b.phases.forEach((ph, pi) => say(`bosses[${bi}].phases[${pi}].bark`, ph.bark)));
+    spec.text.hints.forEach((h, i) => say(`text.hints[${i}].text`, h.text));
+    spec.objects.forEach((o, i) => { if (o.text) say(`objects[${i}].text`, o.text); });
+    spec.dialogues.forEach((d, di) => d.nodes.forEach((n, ni) => say(`dialogues[${di}].nodes[${ni}].text`, n.text)));
+  }
+  // A sign that repeats its region's banner word for word adds nothing.
+  spec.objects.forEach((o, i) => {
+    const r = spec.regions.find((x) => x.id === o.region);
+    if (o.type !== "sign" || !o.text || !r?.intro) return;
+    if (signRepeatsBanner(o.text, r.intro, r.name)) add("text.sign_repeats_banner", `objects[${i}].text`, `The sign "${o.text}" repeats the banner of ${r.name}.`, "Say something the banner does not: a direction, a warning or what is nearby.");
+  });
+
+  // One event, one toast: a rule on a stage's completion that toasts while the stage's own `then` toasts too.
+  for (const d of doubleToasts(spec)) add("text.double_toast", d.path, `"${d.text}" shows in the same moment as the stage's own "${d.stageText}".`, "Keep one toast for the event: drop this one or the stage's.");
+
   plainOpenText(spec, add);
   return out;
 }
+
+/** Rule toasts that fire on the same stage completion as a toast in that stage's `then` (`quest_stage` is 1-based). */
+export function doubleToasts(spec: Spec): { path: string; text: string; stageText: string }[] {
+  const out: { path: string; text: string; stageText: string }[] = [];
+  spec.rules.forEach((r, ri) => {
+    if (r.on !== "quest_stage" || r.n < 1) return;
+    const stage = spec.quests.find((q) => q.id === r.ref)?.stages[r.n - 1];
+    const own = stage?.then.find((a) => a.do === "toast" && a.text);
+    if (!own) return;
+    r.do.forEach((a, ai) => { if (a.do === "toast" && a.text) out.push({ path: `rules[${ri}].do[${ai}].text`, text: a.text, stageText: own.text }); });
+  });
+  return out;
+}
+
+const JUMP = /\bjump(s|ed|ing)?\b/i;
+/** Side view always jumps; in top view only the vault ability (held or gained from an item) is a jump. */
+export function canJump(spec: Spec): boolean {
+  if (spec.meta.view !== "top") return true;
+  return spec.player.abilities.includes("vault") || spec.items.some((i) => i.kind === "ability" && i.ref === "vault");
+}
+
+const normLine = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+/** The sentences of a banner's line ("Name: line") that a sign says again word for word. */
+export function bannerSentences(sign: string, banner: string, region: string): string[] {
+  const line = banner.replace(new RegExp(`^\\s*${region.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*:\\s*`, "i"), "");
+  const said = new Set(splitSentences(line).map(normLine).filter(Boolean));
+  return splitSentences(sign).filter((x) => said.has(normLine(x)));
+}
+export const signRepeatsBanner = (sign: string, banner: string, region: string) => bannerSentences(sign, banner, region).length > 0;
 
 /** Words that make a sentence an instruction: an imperative verb first, or "you need to" and the like. */
 const ASKS = /\byou(?:'ll| will)? (?:need|have|must|should|gotta|got) to\b|\byou must\b/i;
@@ -544,7 +607,7 @@ function plainOpenText(spec: Spec, add: (code: PlainCode, path: string, message:
   });
 }
 
-const sentencesOf = (text: string): string[] => text.split(/(?<=[.!?])\s+/).filter((s) => s.trim());
+const sentencesOf = (text: string): string[] => splitSentences(text);
 
 /* ============================================================ stale names */
 

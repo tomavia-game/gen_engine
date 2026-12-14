@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { CostMeter, imageCost, textCost } from "./providers/cost";
 import { parseRef, resolveRouting } from "./providers/router";
+import { findProtectedNames } from "@gen/design";
 import { inventName, renameProtected, scrubText } from "./protected";
 import { applyAnswers, axesFromChoice, choiceFromIntake, questionsFromIntake, type IntakeState } from "./authoring/axes";
 import { pick, validate, S } from "./schema/builder";
@@ -105,6 +106,23 @@ describe("protected names", () => {
     expect(out.text.intro[0]).toBe(`${to} climbs.`);
     expect(out.npcs[0]!.id).toBe("old_tamsin");
     expect(renamed.length).toBe(4);
+  });
+  it("leaves an ordinary-phrase title inside a longer name and gives it a plain stand-in alone (#107)", () => {
+    const spec = JSON.parse(JSON.stringify(side));
+    spec.bosses[0].name = "Harvest Moon Stag";
+    spec.text.intro[0] = "The Harvest Moon Stag waits in the barley. A game like Harvest Moon, but darker.";
+    spec.meta.title = "Harvest Moon";
+    spec.npcs[0].name = "Mario Moon";
+    const { spec: out, renamed } = renameProtected(spec);
+    expect(out.bosses[0]!.name).toBe("Harvest Moon Stag");
+    expect(out.text.intro[0]).toBe("The Harvest Moon Stag waits in the barley. A game like Autumn Moon, but darker.");
+    expect(out.meta.title).toBe("Autumn Moon");
+    // A distinctive name is still renamed inside a longer name.
+    expect(out.npcs[0]!.name).toBe(`${inventName("Mario")} Moon`);
+    expect(renamed.map((r) => r.from).sort()).toEqual(["Harvest Moon", "Harvest Moon", "Mario"]);
+    // The verify text check agrees: nothing protected is left.
+    const left = [out.meta.title, out.bosses[0]!.name, out.text.intro[0], out.npcs[0]!.name].flatMap((t) => findProtectedNames(t));
+    expect(left).toEqual([]);
   });
   it("invents stable, pronounceable names", () => {
     expect(inventName("Donkey Kong")).toBe(inventName("Donkey Kong"));

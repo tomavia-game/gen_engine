@@ -1317,7 +1317,7 @@ function normDialogue(d: Rec, id: string, ctx: Ctx, winText: string): Dialogue |
     const whoRaw = str(nd.who).toLowerCase();
     const who = whoRaw === "player" || whoRaw === "narrator" ? whoRaw : ctx.t.npc.resolve(nd.who) || owner || "narrator";
     const choices = list(nd.choices)
-      .map((c) => ({ text: clip(c.text, 80), next: target(c.next), if: normConds(c.if, ctx), do: normActions(c.do, ctx, 6, { winText }) }))
+      .map((c) => ({ text: clip(c.text, 80, { clause: true }), next: target(c.next), if: normConds(c.if, ctx), do: normActions(c.do, ctx, 6, { winText }) }))
       .filter((c) => c.text)
       .slice(0, 4);
     // Choices hidden by conditions must leave at least one always-available option.

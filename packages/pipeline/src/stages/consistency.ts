@@ -28,7 +28,7 @@
  * the code fixes; and after the ladder `settleConsistency` runs everything once more on the
  * game that ships, keeping a code fix only when static verification finds nothing new.
  */
-import { inPlace, placeInSentence, plural, type GameSpec, type Issue, type VerifyReport } from "@gen/spec";
+import { inPlace, placeInSentence, plural, splitSentences, type GameSpec, type Issue, type VerifyReport } from "@gen/spec";
 import { activateTwins, applyFix, consistencyFindings, fixFor, itemsNamed, moneyHandOvers, repeatedCrafts, splitToolMaterial, storyOrder, type ConsistencyFinding } from "@gen/verify";
 import type { Fix } from "./fixes";
 import { blocking } from "./fixes";
@@ -100,7 +100,7 @@ const MAKING = /\b(?:craft|crafts|crafting|make|makes|making|forge|forges|forgin
  * Null when nothing changes.
  */
 export function descWithoutMaking(spec: GameSpec, q: GameSpec["quests"][number], items: ReadonlySet<string>): string | null {
-  const sentences = q.desc.split(/(?<=[.!?])\s+/).filter((x) => x.trim());
+  const sentences = splitSentences(q.desc);
   const kept = sentences.filter((x) => !(MAKING.test(x) && itemsNamed(spec, x, new Set(spec.items.map((i) => i.kind))).some((it) => items.has(it.id))));
   if (kept.length === sentences.length) return null;
   const rest = kept.join(" ").trim();

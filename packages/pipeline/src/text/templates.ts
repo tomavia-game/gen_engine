@@ -5,8 +5,8 @@
  *
  * Deterministic: the same spec always gets the same rewrites.
  */
-import { bossInSentence, inPlace, placeInSentence, plural, type GameSpec } from "@gen/spec";
-import { PLAIN_LIMITS, TIC, isFiller, plainTextIssues, recipientOf, startsWithVerb, stepsGivenBy, targetOf, type PlainIssue, type QuestStep } from "@gen/verify";
+import { bossInSentence, bossIsPerson, firstSentence, inPlace, placeInSentence, plural, splitSentences, type GameSpec } from "@gen/spec";
+import { PLAIN_LIMITS, TIC, bannerSentences, doubleToasts, isFiller, plainTextIssues, recipientOf, startsWithVerb, stepsGivenBy, targetOf, type PlainIssue, type QuestStep } from "@gen/verify";
 import { clip } from "../util/text";
 import { getText, limits, setText } from "./keys";
 import { openStepPhrase } from "./open";
@@ -23,6 +23,8 @@ const at = (spec: Spec, place: string, self = "") =>
 const startsWithArticle = (s: string) => /^(the|a|an)\s/i.test(s) || /'s\b/.test(s) || /^\d/.test(s);
 const the = (name: string) => (startsWithArticle(name) ? mid(name) : `the ${name}`);
 const many = (n: number, name: string) => `${n} ${plural(name)}`;
+/** A boss's name in a sentence: "the Brass Owl", but "Victor Krall" when the boss is also a character. */
+export const bossSay = (spec: Spec, b: { id: string; name: string }) => bossInSentence(b.name, { person: bossIsPerson(b, spec.npcs) });
 const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 const upperFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -39,17 +41,29 @@ export function stepPhrase(spec: Spec, o: Objective): string {
       return t.name ? `Bring ${n > 1 ? `${many(n, t.name)}` : the(t.name)}${r.name ? ` to ${mid(r.name)}` : ""}${at(spec, r.place, r.name || t.name)}` : "Deliver the package";
     }
     case "defeat":
-      if (t.kind === "boss") return `Defeat ${bossInSentence(t.name)}${at(spec, t.place, t.name)}`;
+      if (t.kind === "boss") return `Defeat ${bossSay(spec, { id: t.id, name: t.name })}${at(spec, t.place, t.name)}`;
       return t.name ? `Defeat ${n > 1 ? `${many(n, t.name)}` : the(t.name)}${at(spec, t.place, t.name)}` : "Defeat the enemies";
     // The count of an activate objective counts uses of objects sharing a tag; the named object is still one thing.
     case "activate": return t.name ? `Use ${the(t.name)}${at(spec, t.place, t.name)}` : "Use the switches";
     case "defend": return t.name ? `Defend ${the(t.name)}${at(spec, t.place, t.name)}` : "Defend your post";
     case "clear": return t.name ? `Clear the enemies ${inPlace(t.name)}` : "Clear the enemies";
     case "survive": return "Survive until the end";
-    case "choice": return "Decide what to do";
+    case "choice": {
+      // A choice is made in someone's conversation: name them, so the line has an object ("Talk to Mr. Bram and choose").
+      const who = chooserOf(spec, o.ref);
+      return who ? `Talk to ${mid(who.name)}${at(spec, who.place, who.name)} and choose` : "Decide what to do";
+    }
     // Open-world objectives (docs/OPENWORLD.md).
     default: return openStepPhrase(spec, o) || "Press on";
   }
+}
+
+/** The person whose conversation offers the choice that sets `flag`, with where they stand. */
+function chooserOf(spec: Spec, flag: string): { name: string; place: string } | null {
+  const d = spec.dialogues.find((x) => x.nodes.some((n) => n.choices.some((c) => c.do.some((a) => a.do === "set_flag" && a.ref === flag))));
+  const npc = d && spec.npcs.find((n) => n.dialogue === d.id);
+  if (!npc) return null;
+  return { name: npc.name, place: spec.regions.find((r) => r.id === npc.region)?.name ?? "" };
 }
 
 /** The goal sentence from the win condition: what to defeat, reach, deliver or light. */
@@ -58,7 +72,7 @@ export function goalTemplate(spec: Spec): string {
   if (w.kind === "boss") {
     const b = spec.bosses.find((x) => x.id === w.ref);
     const r = spec.regions.find((x) => x.boss === w.ref);
-    if (b) return `Defeat ${bossInSentence(b.name)}${at(spec, r?.name ?? "")}.`;
+    if (b) return `Defeat ${bossSay(spec, b)}${at(spec, r?.name ?? "")}.`;
   }
   if (w.kind === "survive") {
     const last = spec.regions[spec.regions.length - 1];
@@ -69,8 +83,10 @@ export function goalTemplate(spec: Spec): string {
   const last = q.stages[q.stages.length - 1]!;
   // The final boss of the main quest (a mid-game boss is a step, not the goal).
   const boss = [...q.stages].reverse().find((s) => s.objective.type === "defeat" && spec.bosses.some((b) => b.id === s.objective.ref));
-  const parts = [stepPhrase(spec, (boss ?? last).objective)];
-  if (boss && boss !== last) parts.push(lowerFirst(stepPhrase(spec, last.objective)));
+  // A closing choice alone ("talk to Bram and choose") says nothing about the case: lead with the last real task.
+  const task = boss ?? (last.objective.type === "choice" ? [...q.stages].reverse().find((s) => !["talk", "reach", "choice"].includes(s.objective.type)) : undefined) ?? last;
+  const parts = [stepPhrase(spec, task.objective)];
+  if (task !== last) parts.push(lowerFirst(stepPhrase(spec, last.objective)));
   return clip(`${parts.join(", then ")}.`, PLAIN_LIMITS.goal);
 }
 
@@ -78,7 +94,10 @@ export function goalTemplate(spec: Spec): string {
 export function questTitleTemplate(spec: Spec, qi: number): string {
   const q = spec.quests[qi]!;
   const strong = [...q.stages].reverse().find((s) => !["talk", "reach", "choice"].includes(s.objective.type)) ?? q.stages[q.stages.length - 1];
-  return clip(strong ? stepPhrase(spec, strong.objective) : "Finish the job", PLAIN_LIMITS.questTitle);
+  const phrase = strong ? stepPhrase(spec, strong.objective) : "Finish the job";
+  // Too long with its place: the task alone ("Find the Ledger Page") beats a place cut short ("at the Room of Mr.").
+  const place = phrase.search(/ (?:at|in|on) (?=\S)/);
+  return clip(phrase.length > PLAIN_LIMITS.questTitle && place > 0 ? phrase.slice(0, place) : phrase, PLAIN_LIMITS.questTitle);
 }
 
 /** A quest-giver's line for one step: the ask and the place. */
@@ -97,7 +116,7 @@ const KIND_EFFECT: Record<string, string> = {
 export function itemEffect(spec: Spec, itemId: string): string {
   const it = spec.items.find((i) => i.id === itemId);
   if (!it) return "";
-  const first = it.desc.split(/(?<=[.!?])\s/)[0] ?? "";
+  const first = firstSentence(it.desc);
   if (first && first.length <= 70 && !isFiller(first)) return lowerFirst(first.replace(/[.!?]+$/, ""));
   if (it.kind === "ability" && it.ref) return `lets you ${it.ref.replace(/_/g, " ")}`;
   return KIND_EFFECT[it.kind] ?? "is useful";
@@ -124,12 +143,17 @@ export function directionLine(spec: Spec, npcId: string): string {
   if (!here) return "";
   if (!next) {
     const boss = spec.bosses.find((b) => b.id === here.boss);
-    return boss ? `${upperFirst(bossInSentence(boss.name))} waits here ${inPlace(here.name)}. Be ready.` : `You have come a long way. ${upperFirst(placeInSentence(here.name))} is the last stop.`;
+    return boss ? `${upperFirst(bossSay(spec, boss))} waits here ${inPlace(here.name)}. Be ready.` : `You have come a long way. ${upperFirst(placeInSentence(here.name))} is the last stop.`;
   }
   const c = here.connections.find((x) => x.to === next.id);
   const g = c?.gate;
   const need = g?.kind === "key" || g?.kind === "items" ? spec.items.find((it) => it.id === g.ref)?.name : g?.kind === "boss" ? spec.bosses.find((b) => b.id === g.ref)?.name : "";
   return clip(`Head on to ${placeInSentence(next.name)} next.${need ? ` ${g?.kind === "boss" ? `Defeat ${need}` : `You need ${the(need)}`} to get through.` : ""}`, PLAIN_LIMITS.dialogue);
+}
+
+/** "Jump out of the way" -> "Dodge out of the way": a top-view game without a jump dodges with a roll. */
+export function noJump(text: string): string {
+  return text.replace(/\b([Jj])ump(s|ed|ing)?\b/g, (_m, j: string, end = "") => `${j === "J" ? "D" : "d"}odg${end === "s" ? "es" : end === "ed" ? "ed" : end === "ing" ? "ing" : "e"}`);
 }
 
 /** Remove ellipses and stammers, keeping the words. */
@@ -148,7 +172,7 @@ export function cleanTics(text: string): string {
 /** Keep whole sentences up to a soft limit; a single long sentence is clipped. */
 export function trimToSentences(text: string, max: number): string {
   if (text.length <= max) return text;
-  const sentences = text.split(/(?<=[.!?])\s+/);
+  const sentences = splitSentences(text);
   let out = "";
   for (const s of sentences) {
     if ((out ? `${out} ${s}` : s).length > max) break;
@@ -252,7 +276,7 @@ export function enforcePlainText(spec: Spec): Enforced {
 
   for (const i of issues) {
     let m: RegExpMatchArray | null;
-    if (i.code === "text.goal_missing" || i.code === "text.goal_vague") set("text.goal", goalTemplate(spec), "goal from the win condition");
+    if (i.code === "text.goal_missing" || i.code === "text.goal_vague" || (i.code === "text.cut_off" && i.path === "text.goal")) set("text.goal", goalTemplate(spec), "goal from the win condition");
     else if (i.path === "text.goal" && i.code === "text.wordy") set("text.goal", trimToSentences(spec.text.goal, PLAIN_LIMITS.goal), "goal shortened");
     else if ((m = i.path.match(/^quests\[(\d+)\]\.title$/))) {
       set(i.path, i.code === "text.wordy" ? trimToSentences(getText(spec, i.path) ?? "", PLAIN_LIMITS.questTitle) : questTitleTemplate(spec, Number(m[1])), "quest title as an instruction");
@@ -326,6 +350,38 @@ export function enforcePlainText(spec: Spec): Enforced {
       set(i.path, trimToSentences(cur, lim), "shortened");
     }
   }
+  // Moves the game has and signs that say something new (#122): deterministic word fixes, no model call.
+  for (const i of plainTextIssues(spec)) {
+    const cur = getText(spec, i.path) ?? "";
+    if (i.code === "text.no_such_move") set(i.path, noJump(cur), "jump said as dodge (top view has no jump)");
+    else if (i.code === "text.sign_repeats_banner") {
+      const o = spec.objects[Number(/^objects\[(\d+)\]/.exec(i.path)?.[1])];
+      const r = spec.regions.find((x) => x.id === o?.region);
+      const said = r ? bannerSentences(cur, r.intro, r.name) : [];
+      const rest = splitSentences(cur).filter((x) => !said.includes(x)).join(" ");
+      // What is left may lean on the dropped sentence ("The Warden's door needs it."): then the banner gives way to the name alone.
+      if (rest && !/\b(it|its|them|they|this|these|those|he|she|him|her)\b/i.test(rest)) set(i.path, rest, "sentence the banner already says dropped");
+      else if (r) {
+        const ri = spec.regions.indexOf(r);
+        if (setText(spec, `regions[${ri}].intro`, r.name)) rewrites.push(`regions[${ri}].intro: name only, the sign says the rest`);
+      }
+    }
+  }
+  // One event, one toast (#120): the rule's toast gives way to the stage's own, which sits with the step it reports.
+  const doubled = new Set(doubleToasts(spec).map((d) => d.path));
+  spec.rules.forEach((r, ri) => {
+    const kept = r.do.filter((_, ai) => !doubled.has(`rules[${ri}].do[${ai}].text`));
+    if (kept.length === r.do.length) return;
+    if (kept.length) {
+      r.do = kept;
+      rewrites.push(`rules[${ri}]: toast dropped, the stage already says it`);
+    } else {
+      // A rule that only toasts keeps its toast; the stage's goes instead.
+      const st = spec.quests.find((q) => q.id === r.ref)?.stages[r.n - 1];
+      if (st) st.then = st.then.filter((a) => a.do !== "toast");
+      rewrites.push(`rules[${ri}]: the stage's toast dropped, the rule says it`);
+    }
+  });
   // Barks and bystander lines that still fail (an instruction, nothing said) are left out: small talk is optional.
   rewrites.push(...dropSmallTalk(spec));
   // A stage line that still does not start with a verb (e.g. after trimming) gets the template.
