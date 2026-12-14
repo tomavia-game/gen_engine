@@ -9,7 +9,7 @@
  * repairs degrade to code defaults on failure. Only the brief and skeleton are
  * required. With a reviewed plan (plan.ts) the brief and story come from it.
  */
-import { parseSpec, type GameBundle, type PipelineHost, type PipelineInput, type PipelineOutput, type Reveal } from "@gen/spec";
+import { parseSpec, type GameBundle, type PipelineHost, type PipelineInput, type PipelineOutput, type Reveal, type StageId } from "@gen/spec";
 import { applyAnswers, isIntakeState, type IntakeState } from "./authoring/axes";
 import type { BriefOut, SkeletonOut } from "./authoring/schemas";
 import { AssetJob } from "./assets/resolve";
@@ -153,7 +153,9 @@ export async function prepareRun(input: PipelineInput, host: PipelineHost, deps:
     timings: {}, notes: [...unsupportedNotes, ...openNotes],
     ...(family ? { open: family } : {}),
     ...(notes ? { creatorNotes: notes } : {}),
+    stageStatus: new Map(),
     async progress(stage, status, pct, extra = {}) {
+      run.stageStatus?.set(stage, status);
       // Background work (title card, sprites) reports out of band; overall progress never goes backwards.
       pct = lastPct = Math.max(lastPct, Math.min(100, pct));
       try {
@@ -251,6 +253,9 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
   await run.progress("fill", "running", 74, { note: "Checking the game's text" });
   const text = await textPass(run, { brief, skeleton, ...fill, ...(canonical.open ? { open: canonical.open } : {}) });
   const sections: Sections = text.sections;
+  // The text check is the last part of the fill: close it before verification starts, so the progress
+  // screen's first running stage is the one actually working (issue #112).
+  await run.progress("fill", "done", 76);
   if (deps.stopAfter === "static") return staticOnly(run, sections, text, models, meter, deadline, assets, policy);
   let rr: RepairResult;
   try {
@@ -260,6 +265,8 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
     if (err instanceof PipelineError) err.detail = { ...err.detail, notes: run.notes, text: { ...text, sections: undefined }, sections };
     throw err;
   }
+  // Playtests and repairs are over: verify (and repair, when it ran) are done before art and packaging.
+  await closeRunning(run, ["verify", "repair"], 94);
 
   /* ------------------------------------- content limits (mature games, M1) */
   const review = await contentReview(run, rr.spec, policy);
@@ -319,6 +326,11 @@ async function staticOnly(run: Run, sections: Sections, text: TextPassResult, mo
       worldSlots: "not resolved (stopped after static checks)", totalMs: deadline.elapsed(),
     },
   };
+}
+
+/** Marks each of these stages done if this run left it running. */
+async function closeRunning(run: Run, stages: StageId[], pct: number): Promise<void> {
+  for (const s of stages) if (run.stageStatus?.get(s) === "running") await run.progress(s, "done", pct);
 }
 
 /** A required stage gets one more attempt (after the provider-level retry) if time allows. */

@@ -53,6 +53,25 @@ describe("runPipeline with a fake model layer", () => {
     expect(output.report.issues.filter((x) => x.severity === "error")).toEqual([]);
   });
 
+  it("closes the fill before verification and leaves no stage running at the end (issue #112)", async () => {
+    // Narrative without the checklist's choice, so a repair round runs too.
+    const { h } = await runWith(FIXTURES.side_emberwake!, { answers: { narrative: () => ({ dialogues: [] }) } });
+    const seq = h.progress.filter((p) => p.stage !== "intake").map((p) => `${p.stage}:${p.status}`);
+    const fillDone = seq.lastIndexOf("fill:done");
+    const firstVerify = seq.findIndex((s) => s.startsWith("verify:"));
+    expect(firstVerify).toBeGreaterThan(-1);
+    expect(fillDone).toBeGreaterThan(-1);
+    expect(fillDone).toBeLessThan(firstVerify);
+    expect(seq.lastIndexOf("fill:running")).toBeLessThan(fillDone);
+    // Every stage that ran ends done, and verify and repair end before packaging starts.
+    const last = new Map<string, string>();
+    for (const p of h.progress) last.set(p.stage, p.status);
+    expect([...last].filter(([, st]) => st !== "done")).toEqual([]);
+    const publishStart = seq.indexOf("publish:running");
+    expect(seq.lastIndexOf("verify:done")).toBeLessThan(publishStart);
+    if (seq.includes("repair:running")) expect(seq.lastIndexOf("repair:done")).toBeLessThan(publishStart);
+  });
+
   it("writes the design sheet's controls to the final spec, fitted to the kind built", async () => {
     const { output } = await runWith(FIXTURES.side_emberwake!, {}, {}, {}, { controls: { keyboard: { jump: ["KeyZ"], map: ["KeyN"] } } });
     expect(output.bundle.spec.controls).toEqual({ keyboard: { jump: ["KeyZ"] } });
