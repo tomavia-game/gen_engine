@@ -18,6 +18,7 @@ import {
   type PlayData,
   TELEMETRY_DAY_RE,
   telemetryKey,
+  telemetryMinute,
   type PutOptions,
   type Storage,
   type StoredGame,
@@ -459,18 +460,30 @@ export class AwsStorage implements Storage {
   }
 
   async putTelemetry(batch: TelemetryBatch, receivedAt: number, meta?: TelemetryMeta): Promise<void> {
-    await this.ddb.send(
-      new PutCommand({
-        TableName: this.table,
-        Item: {
-          pk: `tel#${dayKey(receivedAt)}`,
-          sk: telemetryKey(receivedAt),
-          doc: JSON.stringify(batch),
-          ttl: Math.floor(receivedAt / 1000) + TELEMETRY_TTL,
-          ...(meta?.newSender ? { ns: true } : {}),
-        },
-      }),
-    );
+    // Whole minutes only, in the key and the ttl alike (telemetryKey; code review 3, m9).
+    const minute = telemetryMinute(receivedAt);
+    // Many batches share a minute: a key already taken draws a new suffix instead of overwriting.
+    for (let attempt = 0; ; attempt++) {
+      try {
+        await this.ddb.send(
+          new PutCommand({
+            TableName: this.table,
+            Item: {
+              pk: `tel#${dayKey(minute)}`,
+              sk: telemetryKey(minute),
+              doc: JSON.stringify(batch),
+              ttl: Math.floor(minute / 1000) + TELEMETRY_TTL,
+              ...(meta?.newSender ? { ns: true } : {}),
+            },
+            ConditionExpression: "attribute_not_exists(pk)",
+          }),
+        );
+        return;
+      } catch (err) {
+        const taken = err instanceof ConditionalCheckFailedException || (err as { name?: string }).name === "ConditionalCheckFailedException";
+        if (!taken || attempt >= 4) throw err;
+      }
+    }
   }
 
   async listTelemetry(day: string, afterKey: string | null, limit: number): Promise<StoredTelemetry[]> {
@@ -496,7 +509,8 @@ export class AwsStorage implements Storage {
         const batch = parseDoc(it.doc);
         if (!batch) continue;
         const key = String(it.sk);
-        out.push({ day, key, receivedAt: Number(key.slice(0, 13)), batch, ...(it.ns === true ? { newSender: true } : {}) });
+        // Keys from before m9 hold milliseconds; every listed arrival is reported in whole minutes.
+        out.push({ day, key, receivedAt: telemetryMinute(Number(key.slice(0, 13))), batch, ...(it.ns === true ? { newSender: true } : {}) });
         if (out.length >= limit) return out;
       }
       start = res.LastEvaluatedKey;

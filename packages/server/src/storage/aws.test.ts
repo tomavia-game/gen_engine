@@ -3,7 +3,7 @@
  * shots marker, publish copy) against in-memory stand-ins for DynamoDB and S3.
  * Real AWS semantics (IAM, item size limits, consistency) are not covered here.
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { ConditionalCheckFailedException } from "@aws-sdk/client-dynamodb";
 import { NoSuchKey } from "@aws-sdk/client-s3";
 import type { GameBundle, GameRecord, Job } from "@gen/spec";
@@ -13,6 +13,13 @@ import { createApiHandler } from "../handler";
 import { pollJob, req, sampleTelemetryBatch } from "../testing";
 import { TELEMETRY_LIMITS } from "@gen/spec";
 import { AwsStorage } from "./aws";
+
+// Random ids can be fixed for one test (a key collision inside a minute); otherwise real.
+const ids = vi.hoisted(() => ({ queue: [] as string[] }));
+vi.mock("../util", async (orig) => {
+  const m = await orig<typeof import("../util")>();
+  return { ...m, newId: (len?: number) => ids.queue.shift() ?? m.newId(len) };
+});
 
 type Item = Record<string, unknown>;
 
@@ -226,9 +233,12 @@ describe("AwsStorage", () => {
     const [item] = [...ddb.items.values()];
     expect(Object.keys(item).sort()).toEqual(["doc", "pk", "sk", "ttl"]);
     expect(item.pk).toBe("tel#2026-12-14");
-    expect(item.sk).toMatch(new RegExp(`^${String(at).padStart(13, "0")}#[a-z0-9]{8}$`));
+    // Whole minutes only (code review 3, m9): 23:59:59.123 is kept as 23:59, in the key and the ttl.
+    const minute = Date.UTC(2026, 11, 14, 23, 59);
+    expect(item.sk).toMatch(new RegExp(`^${String(minute).padStart(13, "0")}#[a-z0-9]{8}$`));
     expect(JSON.parse(item.doc as string)).toEqual(batch);
-    expect(item.ttl).toBe(Math.floor(at / 1000) + TELEMETRY_LIMITS.retentionDays * 86_400);
+    expect(item.ttl).toBe(minute / 1000 + TELEMETRY_LIMITS.retentionDays * 86_400);
+    expect((await storage.listTelemetry("2026-12-14", null, 10))[0]!.receivedAt).toBe(minute);
     expect(s3.objects.size).toBe(0);
   });
 
@@ -239,18 +249,21 @@ describe("AwsStorage", () => {
     await storage.putTelemetry(sampleTelemetryBatch({ seq: 0 }), t0, { newSender: true });
     await storage.putTelemetry(sampleTelemetryBatch({ seq: 1 }), t0 + 1, { newSender: false });
     await storage.putTelemetry(sampleTelemetryBatch({ seq: 2 }), t0 + 2);
-    const items = [...ddb.items.values()].sort((a, b) => String(a.sk).localeCompare(String(b.sk)));
+    // The three share a minute, so their keys are in no particular order: compare by seq.
+    const seqOf = (i: Record<string, unknown>) => (JSON.parse(String(i.doc)) as { seq: number }).seq;
+    const items = [...ddb.items.values()].sort((a, b) => seqOf(a) - seqOf(b));
     expect(items.map((i) => i.ns)).toEqual([true, undefined, undefined]);
     expect(Object.keys(items[1]).sort()).toEqual(["doc", "pk", "sk", "ttl"]);
-    const listed = await storage.listTelemetry(day, null, 10);
+    const listed = (await storage.listTelemetry(day, null, 10)).sort((a, b) => a.batch.seq - b.batch.seq);
     expect(listed.map((t) => t.newSender)).toEqual([true, undefined, undefined]);
   });
 
   it("lists a day's telemetry in arrival order across pages, after a key, skipping expired and unreadable items", async () => {
     const { ddb, storage } = setup();
-    const t0 = Date.now();
-    const day = new Date(t0).toISOString().slice(0, 10);
-    for (let i = 0; i < 9; i++) await storage.putTelemetry(sampleTelemetryBatch({ seq: i }), t0 + i);
+    // One batch a minute from the start of today: keys order by minute.
+    const day = new Date().toISOString().slice(0, 10);
+    const t0 = Date.parse(`${day}T00:00:00Z`);
+    for (let i = 0; i < 9; i++) await storage.putTelemetry(sampleTelemetryBatch({ seq: i }), t0 + i * 60_000 + 1_234);
     const items = [...ddb.items.values()].sort((a, b) => String(a.sk).localeCompare(String(b.sk)));
     // TTL deletion is lazy: an item past its ttl can still be read and must be skipped.
     items[2].ttl = 1;
@@ -259,7 +272,7 @@ describe("AwsStorage", () => {
 
     const all = await storage.listTelemetry(day, null, 100);
     expect(all.map((t) => t.batch.seq)).toEqual([0, 1, 3, 4, 7, 8]);
-    expect(all.map((t) => t.receivedAt)).toEqual([0, 1, 3, 4, 7, 8].map((i) => t0 + i));
+    expect(all.map((t) => t.receivedAt)).toEqual([0, 1, 3, 4, 7, 8].map((i) => t0 + i * 60_000));
     expect(all.every((t) => t.day === day)).toBe(true);
 
     // Paging by the last key returned, at most `limit` per call, across the fake's 2-item pages.
@@ -276,6 +289,41 @@ describe("AwsStorage", () => {
     expect(await storage.listTelemetry("2001-01-01", null, 10)).toEqual([]);
     expect(await storage.listTelemetry("tel#x", null, 10)).toEqual([]);
   });
+  it("lists keys from before m9 (milliseconds) in time order with minute keys, all reported in whole minutes", async () => {
+    const { ddb, storage } = setup();
+    const day = new Date().toISOString().slice(0, 10);
+    const t0 = Date.parse(`${day}T00:10:00Z`);
+    const ttl = Math.floor(Date.now() / 1000) + 3600;
+    const pad = (ms: number) => String(ms).padStart(13, "0");
+    // Old keys as the route wrote them before: the arrival to the millisecond.
+    for (const [ms, seq] of [[t0 + 59_999, 1], [t0 + 120_500, 4]] as const) {
+      ddb.items.set(`tel#${day}|${pad(ms)}#zzzzzzzz`, { pk: `tel#${day}`, sk: `${pad(ms)}#zzzzzzzz`, doc: JSON.stringify(sampleTelemetryBatch({ seq })), ttl });
+    }
+    await storage.putTelemetry(sampleTelemetryBatch({ seq: 0 }), t0 + 30_000);
+    await storage.putTelemetry(sampleTelemetryBatch({ seq: 2 }), t0 + 60_000);
+    await storage.putTelemetry(sampleTelemetryBatch({ seq: 3 }), t0 + 179_000);
+    await storage.putTelemetry(sampleTelemetryBatch({ seq: 5 }), t0 + 180_000);
+    const keys = [...ddb.items.values()].map((i) => String(i.sk));
+    for (const k of keys) expect(k).toHaveLength(22);
+    const all = await storage.listTelemetry(day, null, 100);
+    expect(all.map((t) => t.batch.seq)).toEqual([0, 1, 2, 3, 4, 5]);
+    expect(all.map((t) => t.receivedAt)).toEqual([0, 0, 1, 2, 2, 3].map((m) => t0 + m * 60_000));
+    // A cursor at an old key goes on with the minute after it.
+    expect((await storage.listTelemetry(day, all[3]!.key, 100)).map((t) => t.batch.seq)).toEqual([4, 5]);
+  });
+
+  it("draws a new suffix when a key in the same minute is taken, instead of overwriting a batch", async () => {
+    const { ddb, storage } = setup();
+    const at = Date.UTC(2026, 11, 14, 12, 0, 5);
+    ids.queue.push("aaaaaaaa", "aaaaaaaa", "bbbbbbbb");
+    await storage.putTelemetry(sampleTelemetryBatch({ seq: 0 }), at);
+    await storage.putTelemetry(sampleTelemetryBatch({ seq: 1 }), at + 1000);
+    expect(ids.queue).toEqual([]);
+    const items = [...ddb.items.values()];
+    expect(items.map((i) => String(i.sk).slice(14)).sort()).toEqual(["aaaaaaaa", "bbbbbbbb"]);
+    expect(items.map((i) => (JSON.parse(String(i.doc)) as { seq: number }).seq).sort()).toEqual([0, 1]);
+  });
+
   it("makes one telemetry salt per day with a conditional put, so two instances agree", async () => {
     const { ddb, s3, storage } = setup();
     const other = new AwsStorage({ region: "us-east-1", tableName: "table", bucketName: "bucket", cdnBase: "https://cdn.example", clients: { ddb: ddb as never, s3: s3 as never } });
