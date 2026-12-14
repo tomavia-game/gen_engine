@@ -46,4 +46,17 @@ describe("replaying the solver's softlock path in the sim", () => {
     const r = replaySoftlock(spec, buildWorld(spec, 1), 1, FIND_TICKET, [root, { s: root.s.clone(), parent: 0, label: "defeat boss night_porter", succ: [] }]);
     expect(r.driven).toBe(false);
   }, 60_000);
+
+  it("1b: a path whose closure took an item on the way (an event the replay does not force) is not played, so the claim stands", () => {
+    const spec = load();
+    const root = search(buildModel(spec)).nodes[0]!;
+    expect(root.s.count("lantern")).toBe(1);
+    // After talking to Lucy the solver's state has lost the lantern: nothing in the talk takes it, so an
+    // event of the closure did (as a landmark rule that takes an item would).
+    const after = root.s.clone();
+    after.items.set("lantern", 0);
+    const r = replaySoftlock(spec, buildWorld(spec, 1), 1, FIND_TICKET, [root, { s: after, parent: 0, label: "talk to lucy_crane", succ: [] }]);
+    expect(r.driven).toBe(false);
+    expect(r.note).toMatch(/loses lantern on the way/);
+  }, 60_000);
 });
