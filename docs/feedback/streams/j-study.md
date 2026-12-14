@@ -120,10 +120,10 @@ Limits measured: all eight jobs were accepted from this machine (the eighth was 
 | Row | What was run | Result | Where |
 |---|---|---|---|
 | 4.2 | Round A: eight jobs on the live site through `scripts/study/make.mjs` | Seven games, one failed build; table above. Round B (at least 12 on the code that ships) not started | `scripts/study/rounds/a/`, this doc |
-| 4.3 | Round A: `botplay.ts` on all seven games (every skill and three seeds for regional games; every story mission chained, side missions, escape probes for open worlds). The real-player pass is not done yet | The bot finishes all seven; six are finishable without their main content | `docs/study/2026-12-14/data/<slug>/botplay.md` |
+| 4.3 | Round A: `botplay.ts` on all seven games, and `play-live.mjs` on the live play page for all seven (continuous from a fresh start, then stitched from saved states) | The bots finish all seven. In the real player four of seven have a full playthrough from a fresh start by play alone (Tick Tock Climb 37 s, Pearls in the Snow 181 s, The Drowned Archive 175 s, Straw Sentinel 133 s); the three open worlds were played for 305 to 456 simulated seconds each without reaching the ending, which is stated in their docs | `docs/study/2026-12-14/data/<slug>/botplay.md`, `live*/report.md`, `log.jsonl`; the table "Round A in the real player" below |
 | 4.4 | Round A: one doc per job, eight docs (the failed build included) | 115 findings | `docs/study/2026-12-14/<slug>.md` |
-| 4.5 | Round A: 115 findings deduplicated to 90 issues, filed with `scripts/study/file-issues.mjs`; every doc entry links its issue | #33 to #122, tracking #123 (6 blocker, 32 major, 39 minor, 13 polish) | `docs/study/2026-12-14/ISSUES-A.md`, `issues-a.json` |
-| 4.6, 4.7 | The file's shape is set | open | `docs/study/ROOT-CAUSES.md` |
+| 4.5 | Round A: findings deduplicated and filed with `scripts/study/file-issues.mjs` and `post-additions.mjs`; every doc entry links its issue | 124 issues: #33 to #122 from the written pass, #124 to #157 from the real-player passes; tracking #123; 49 comments on earlier issues | `docs/study/2026-12-14/ISSUES-A.md`, `issues-a.json`, `issues-a-additions.json` |
+| 4.6, 4.7 | Root causes collected from every stream; each entry's named test run on the round's base commit (`scripts/study/prove-causes.mjs`) | 73 entries: 49 fail on the base (proved), 23 need code the fix added (their own class; base-seam checks since delivered by F, I, B and G), 1 passes on the base (#97, not proved). Milestone 1 tree `065061ef`: 51 issues fixed whole, 14 in part, 47 not in it. To rerun at the close | `docs/study/ROOT-CAUSES.md`, `PROOF.md`, `2026-12-14/CHECK-AFTER-DEPLOY.md` |
 
 ### Rulings from the design review (docs/feedback/reviews/design-review-1.md, received 07:38 UTC) and what changes
 
@@ -183,3 +183,19 @@ The machine's gate allows two headless browsers. Measured speed under software W
 - **Acceptance row 2.2:** the Heat Run "before" record is in `docs/study/2026-12-14/heat-run-wreck/before/`.
 - **Spend:** $12.88 of $88 (the share after $12 moved to stream L).
 - 12:00 UTC: Woolwind's saved-state pass is held back (its queue was stopped after the continuous run) so the wreck scenario's browser test and the after-deploy checks get the next free slot.
+
+### Round A in the real player (state at 12:30 UTC)
+
+The live play page in headless Chromium, keyboard and mouse only, following the on-screen guide. "Continuous" is from a fresh start with no injected jump; only a continuous run that reaches the ending counts as a full playthrough. "Stitched" runs start each mission from the bots' saved state and are labelled so in the docs. The script reacts to a warned attack after 0.35 s and cannot plan ahead.
+
+| Game | Asked | Full playthrough | Continuous run | Deaths, with place and cause | Bosses: won on the first try? | Stitched pass |
+|---|---|---|---|---|---|---|
+| Tick Tock Climb | tough | yes | won at 37 s | none | Brass Owl: yes, in 22 s (too easy for tough: #124) | all states seen |
+| Pearls in the Snow | relaxed, no fighting | yes (second run; the first stalled on the script's walking) | won at 181 s | none; 66 and 84 of 100 health lost to the Bell Hound at the cellar door (#127); three spike touches | no boss | reached stage 7 of 8 |
+| The Drowned Archive | standard | yes (second run; the first stood at a shut door) | won at 175 s by talking to Wren (#35) | 1: Drowned Stacks, Ink Well room, a Shelf Lurker at 0.3 tiles | no boss met: the game ends before the Ink Warden (#35, #54) | won with 5 injected jumps |
+| Straw Sentinel | standard | yes (second run; the first never beat the boss) | won at 133 s, wave 4 of 9 | 1: the Stag, 1.2 s after a warned ring of bones, the Stag 8.7 tiles away | Harvest Moon Stag: no: first life lost at 42.7 s with the Stag under half health, reset to full (#125), second life won with 6 of 100 health | 3 deaths, 2 jumps |
+| Fog and Rye | tough | no: 305 s, 4 quests, act 2 | budget ended | none; 1 arrest (a patrolman, 3 hits of 12) | boss not reached | 5 of 13 missions seen in full, 5 in part, 3 not (the finale among them) |
+| Rain Courier | standard | no: 413 s, 3 quests, act 1 | budget ended | none; 1 arrest at 29 of 100 after a 2-star chase on foot | boss not reached | running |
+| Woolwind | relaxed, no fighting | no: 456 s, 1 quest | budget ended | none; 2 hits of 3 from Thistle Hoppers | boss not reached | not yet run |
+
+Four of seven games have a full playthrough. The three open worlds do not: at 0.12 to 0.19 of real time one 40-minute run covers five to eight simulated minutes, and the script walks where a person would ride. Their written and bot findings stand; what the real player added is in each doc. Issues filed from the real player so far: #124 to #157 (34), and 49 comments on earlier issues.
