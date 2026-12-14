@@ -13,8 +13,8 @@
  * 3. Pace: timers, nightfall and hunger are checked against a person's pace without replaying the game.
  *    The bot's recorded seconds per stage (pace.ts) are scaled per kind of time: travel by the profile's
  *    detour and lapses, fighting by its attack rate against the bot's, plus reading each new instruction.
- * 4. Where the budget allows, one timed or fight-heavy story mission is replayed with a person at the
- *    controls, and the real seconds are compared with the estimate.
+ * 4. Where the budget allows, our test player replays one timed or fight-heavy story mission itself, and the
+ *    real seconds are compared with the estimate.
  *
  * Whatever the budget cannot afford is reported (`human.unproven`), never skipped in silence.
  */
@@ -347,6 +347,8 @@ export function openHumanPass(a: OpenHumanArgs, budgetMs: number): OpenHumanResu
   const steered: Record<string, number> = {};
   const fights: HumanFight[] = [];
   const bosses: HumanBossResult[] = [];
+  /** Bosses found too hard whose easier numbers ship untested (the line names them). */
+  const easedUntested: string[] = [];
   const starts: { start: BossStart; minutes: number }[] = [];
   let played = 0;
   for (const r of runs) {
@@ -441,6 +443,7 @@ export function openHumanPass(a: OpenHumanArgs, budgetMs: number): OpenHumanResu
     }
     timing.fightSeconds += spent0 - purse.seconds;
     fightSeconds += Math.max(0, purse.seconds);
+    if (steeredOut?.untested || (steeredOut?.measuredHard && res.verdict === "unproven")) easedUntested.push(start.ref);
     if (performance.now() > deadline) return unmeasured({ hp, damage: dmg });
     if (hp !== base.hp) steered[`${start.ref}.hp`] = balance[`${start.ref}.hp`] = hp;
     if (dmg !== base.dmg) steered[`${start.ref}.damage`] = balance[`${start.ref}.damage`] = dmg;
@@ -510,7 +513,7 @@ export function openHumanPass(a: OpenHumanArgs, budgetMs: number): OpenHumanResu
         const why = run.stuck ? `${run.stuck.objective}: ${run.stuck.note}` : run.outcome;
         const timedOut = /time ran out|time_out/i.test(why);
         issues.push(timedOut
-          ? issue("human.timer_tight", `quests[${qi}]`, `${whoWords(profile.id, true)} ran out of time on "${title}" when it was replayed with a person at the controls (${why.slice(0, 200)}).`, "Raise the stage's timer tier or shorten its route.")
+          ? issue("human.timer_tight", `quests[${qi}]`, `The clock ran out on "${title}" when ${whoWords(profile.id)} replayed it (${why.slice(0, 200)}).`, "Raise the stage's timer tier or shorten its route.")
           : issue("human.unproven", `quests[${qi}]`, `"${title}" replayed with ${whoWords(profile.id)} did not finish (${run.outcome}: ${why.slice(0, 200)}); the mid bot finished it, so this is reported, not failed.`));
       }
     } else if (pick) {
@@ -544,7 +547,10 @@ export function openHumanPass(a: OpenHumanArgs, budgetMs: number): OpenHumanResu
   const ms = Math.round(performance.now() - t0);
   return {
     difficulty: d, profile: profile.id, seeds: bosses.length ? measured : nSeeds, bosses, fights, stages, minutes, timers, pace, ...(replay ? { replay } : {}),
-    balance, steered, issues, verdict, line: humanLine(spec, d, profile.id, bosses, timers), ms,
+    balance, steered, issues, verdict, line: humanLine(spec, d, profile.id, bosses, timers, {
+      easedUntested,
+      ...(replay ? { replay: { title: spec.quests.find((q) => q.id === replay!.quest)?.title ?? replay.quest, finished: replay.outcome === "done" } } : {}),
+    }), ms,
     timing: { ...timing, fightSeconds: Math.round(timing.fightSeconds) },
   };
 }
@@ -627,16 +633,31 @@ function whoWords(id: HumanProfile["id"], cap = false): string {
 
 const DIFFICULTY_WORDS: Record<Difficulty, string> = { relaxed: "a relaxed game", standard: "a balanced game", tough: "a tough game" };
 
-/** One plain sentence for the creator: the last boss's tries and the tightest timer. */
-export function humanLine(spec: GameSpec, d: Difficulty, id: HumanProfile["id"], bosses: HumanBossResult[], timers: TimerCheck[]): string {
+/** What else the line may say: bosses found too hard and eased but not tested again, and the mission replayed, if one. */
+export interface HumanLineContext {
+  /** Bosses the test player found too hard that ship at easier numbers nobody tested. */
+  easedUntested?: readonly string[];
+  /** The story mission our test player replayed itself, and whether it finished it. */
+  replay?: { title: string; finished: boolean };
+}
+
+/**
+ * One plain sentence for the creator: the last boss's tries and the tightest timer, or, with neither, what was run.
+ * Says only what was run: never "beat" for a boss judged too hard, never "no time to fight" for a boss that was fought.
+ */
+export function humanLine(spec: GameSpec, d: Difficulty, id: HumanProfile["id"], bosses: HumanBossResult[], timers: TimerCheck[], ctx: HumanLineContext = {}): string {
   const parts: string[] = [];
   // The first mention names the test player and says once what it is (the regional line's shape, TEST_PLAYER_NOTE).
   const first = `${whoWords(id)}, ${TEST_PLAYER_NOTE},`;
   const last = bosses[bosses.length - 1];
   if (last) {
     const name = spec.bosses.find((b) => b.id === last.ref)?.name ?? last.ref;
-    if (last.verdict === "unproven") parts.push(`${first} had no time to fight ${name}`);
-    else if (last.wonShare === 0) parts.push(`${first} could not beat ${name}`);
+    const tries = triesToMeasure(HUMAN[id], HUMAN_PASS[d]);
+    if (last.verdict === "unproven" && ctx.easedUntested?.includes(last.ref)) parts.push(`${first} found ${name} too hard, so we made ${name} easier; that easier version was not tested`);
+    else if (last.verdict === "unproven" && (last.judged ?? 0) > 0) parts.push(`${first} fought ${name} but ran out of time before every try was done`);
+    else if (last.verdict === "unproven") parts.push(`${first} had no time to fight ${name}`);
+    else if (last.wonShare === 0) parts.push(`${first} could not beat ${name} within ${tries} tries`);
+    else if (last.verdict === "hard") parts.push(`${first} found ${name} too hard (it won ${Math.round(last.wonShare * 100)}% of its runs within ${tries} tries, usually on try ${Math.max(1, Math.round(last.tries))})`);
     else parts.push(`${first} beat ${name} on try ${Math.max(1, Math.round(last.tries))}`);
   }
   const tight = [...timers].sort((a, b) => a.spare - b.spare)[0];
@@ -644,7 +665,14 @@ export function humanLine(spec: GameSpec, d: Difficulty, id: HumanProfile["id"],
     const t = tight.spare >= 0 ? `had ${Math.round(tight.spare)} seconds to spare on the tightest timer` : `ran ${Math.round(-tight.spare)} seconds over the tightest timer`;
     parts.push(parts.length ? t : `${first} ${t}`);
   }
-  if (!parts.length) return `Playtested for ${DIFFICULTY_WORDS[d]}: ${first} finished every mission.`;
+  // No boss and no timer: say what was run. Missions were timed from our bot's runs at a person's pace; the test
+  // player itself played only the mission it replayed, if any.
+  if (!parts.length) {
+    const r = ctx.replay;
+    return r
+      ? `Playtested for ${DIFFICULTY_WORDS[d]}: ${first} replayed "${r.title}" ${r.finished ? "and finished it" : "but did not finish it"}; the other missions were timed from our bot's runs at a person's pace.`
+      : `Playtested for ${DIFFICULTY_WORDS[d]}: ${first} played no mission itself; every mission was timed from our bot's runs at a person's pace.`;
+  }
   return `Playtested for ${DIFFICULTY_WORDS[d]}: ${parts.join(" and ")}.`;
 }
 
