@@ -19,7 +19,8 @@ import { openNeeds, refineForOpenWorld } from "../assets/open";
 import { POOR_TEXT_SCORE, rank } from "../assets/offline";
 import { kindContext, wrongKind } from "./kind";
 
-export type Fit = "good" | "ok" | "poor" | "none";
+/** As the asset job left the pick (resolve.ts `PickFit`): `wrong_kind` is the picker's own verdict. */
+export type Fit = "good" | "ok" | "poor" | "wrong_kind" | "none";
 
 /** The entity slots whose base art the plan reports: the cast, enemies, items, weapons, projectiles, vehicles, people and animals. */
 export function baseNeeds(spec: GameSpec): SlotNeed[] {
@@ -96,7 +97,9 @@ export function baseCoverage(spec: GameSpec, resolved: ResolvedAssets, manifest:
       continue;
     }
     const a = assetOf(id);
-    const wrong = wrongKind(n, a, ctx, nameOf(spec, n.key), slotAsset);
+    // The picker's verdict on the job's pick comes first; the report's own check (which asks the same judge) covers
+    // stored bundles, which have no job, and adds the setting, the law and one look.
+    const wrong = wrongKind(n, a, ctx, nameOf(spec, n.key), slotAsset) ?? (input.fits?.get(n.key) === "wrong_kind" ? "the picker found no asset of the kind the look names" : undefined);
     if (wrong) {
       all.push({ ...base, how: "wrong_kind", asset: id, why: `${wrong}; ${whyNoImage(n, input, true)}` });
       continue;
