@@ -89,13 +89,60 @@ The owner calls the mechanics of the live open-world game "Heat Run" janky and a
 
 ### Spend
 
-$0.00 of $5 (research uses the session's own web search; no paid model calls planned).
+$0.00 of $5. No paid model or image call was made: research used the session's own web search, everything else ran locally.
 
 ### Evidence (rows of docs/feedback/ACCEPTANCE.md)
 
 - **2.2** (with B): sim side proven by `packages/sim/src/parity/destruction.test.ts` (11 tests: stages and their events, slower when smoking, fuse, blast falloff, push, chain reaction, the wreck that stays, removal out of sight, the cap, saves) and by `handling.ts` on Heat Run's bundle: after the blast the vehicle is "burnt wreck (solid)" with events `vehicle:wreck destruct:burning explosion destruct:wreck` (before: "nothing (entity removed)"). The browser replay after the deploy is B's and J's.
-- **2.3**: the table below (Heat Run) and `packages/sim/src/parity/driving.test.ts` (26 assertions with the reference range, the value before and the value now, in the worker's table further down).
+- **2.3**: the table below (Heat Run) and `packages/sim/src/parity/driving.test.ts` (26 assertions; the value before and now for each is in "Parity results" below).
 - **2.4**: `docs/feedback/research/mechanics-reference.md`; each parity file cites the section its thresholds come from.
+
+### Parity results (what each family's tests found and what changed)
+
+Tests are in `packages/sim/src/parity/` (its README says which thresholds are measured reference values and which are chosen here). Totals on this branch: 8 files; every assertion passes, 1 is skipped and 13 are kept as todos with their measured value and the reason.
+
+**Driving** (`driving.test.ts`; sedan unless said; all bands chosen here, no measured source exists):
+
+| Behaviour | Band | Before | Now |
+|---|---|---|---|
+| Time to 50% of top speed as a share of time to 99% | 0.2 to 0.35 | 0.51 | 0.29 |
+| Time to 90% as a share of the kind's `accel` seconds | 0.6 to 1.2 | passes | 0.92 |
+| Coasting from top speed to a stop | 4 to 6 s | 2.4 s | 4.5 s |
+| Coast time against footbrake time | at least 3 times | 2.9 (distance) | 5.3 |
+| Footbrake against the time to reach 99% | at least 2.5 times faster | passes | 3.1 |
+| 30 degree glance at top speed: speed kept, heading | at least 0.6, within 10 degrees of the wall | 0.40, nose-in | about 0.85, 1.5 degrees |
+| 20 degree glance: damage, speed kept | none, at least 0.8 | not asserted | passes |
+| Yaw rate at top speed against its peak | 0.45 to 0.6 | 0.71 | 0.55 |
+| Handbrake turn from 60% of top speed: 45 degrees | within 1 s, losing at most 30% | not asserted | 0.25 s, 26% |
+| Tap on the rear quarter: the struck car turns | 60 to 120 degrees | 0 | about 64 |
+| A van turns from the same tap | under 0.6 of a car | 0 | about 0.4 |
+| Centred hit | under 5 degrees | 0 | 0 |
+| Ramming a parked twin at top speed: own damage | at least 5% of hit points | 0 | about 13% |
+| Traffic driving into a still player | no damage, no spin | passes | passes |
+| A scooter into a van: the van's speed change | under 25% | not asserted | about 18% |
+
+**Destruction** (`destruction.test.ts`): 11 tests, listed under Evidence 2.2.
+
+**Side view** (`side.test.ts`; measured sources for most bands): already inside the bands before this round: run to top speed 6 frames, stop 5, coyote time 6 frames, jump buffer 7, shortest hop 0.27 of a full jump, apex hang gravity 0.55, fall gravity 1.6 times rise, head corner correction, wall-jump lock 9 frames, dash 4.1 tiles in 11 frames. Changed: a dash that clips a ledge's lip pops onto it (`SIDE.dashLedgeSnap`); a wall jump works with the wall up to 0.2 tiles away (`SIDE.wallJumpReach`; reach 0.07 to 0.27 body widths). Built but off (`SIDE.ledgeSnap: 0`): catching a ledge the player falls just short of, because the guide-following bot then climbs somewhere it never leaves. Todos: the hang band is narrower than the reference (0.12 against 0.25 to 0.5; widening it raises the jump past `sideEnvelope`), terminal fall speed against jump speed (1.33 against 1.5 to 2.3; worldgen reads it).
+
+**Top view** (`top.test.ts`): already inside: walk to top speed 5 frames, stop 4, diagonals normalised, dodge 13 frames and invulnerable throughout, presses buffered 10 frames, 0.9 s of invulnerability after a hit. Changed: in regional games a hit now pushes the player clear (0.27 to 1.27 body widths, `TOP.knockbackHold`). Tried and taken back: the dodge cooldown at 0.55 s (convention 0.2 to 0.6): with the combat changes the open-world bot lost the survival reference game's finale on seed 4, so it is 0.7 as before and a todo. Todos: dodge length (5.7 body widths, longer than the reference, must not shrink), a vulnerable tail on the roll.
+
+**Combat** (`combat.test.ts`): changed: top-view guns with `facing` or `twin_stick` aim soft-lock within 20 degrees of the aim when the line of fire is clear (`FEEL.aimAssistDeg`; before, a shot 12 degrees off missed). Already inside: no gun startup, 5 to 13 shots a second, reloads 0.8 to 1.8 s that can start early, 2 to 4 pistol hits on an ordinary enemy, hit-stop 3 to 9 frames, melee startup 1 frame and whole swing 11 to 20, combo presses buffered, stagger 0.25 s.
+
+**Wanted level** (`wanted.test.ts`): changed: five stars clear in 90 s out of sight (was 92; `WANTED.escape[5]`). Already inside: heat only from seen crimes, arrest and no shooting at one star, more responders per star, pursuers spawn past every camera, the search circle, the garage. Todos, each would make the chase harder: three stars at once for hitting an officer, roadblocks, a car switch moving the search.
+
+**Bosses** (`boss.test.ts`): changed: a boss does no contact damage during its intro and its phase change (it hurt a player standing in it). Already inside: every telegraph at least 0.4 s at every speed tier, 1.0 s recovery, no pattern twice running, at most four minions, a telegraph-reading bot takes no hits. Skipped, for stream G: 0.8 s minimum on area warnings (0.425 s today at speed 5); every version made the bot miss the Emberwake boss's time budget.
+
+**Survival** (`survival.test.ts`): changed: each tool tier is at least 1.5 times faster than the one below (`BLOCKS.power` tiers 3 to 5), hunger lasts 8 to 20 minutes from full (was 5 to 15; `NEEDS.hungerSeconds`), dusk is announced 60 s ahead (was 30; `CLOCK.duskWarning`). Already inside: the right tool is 3.2 times faster than a bare hand, wrong-tier blocks never break, first tool in about 12 s, starving never kills, night is 37.5% of the cycle, no hostile spawns in light or near home.
+
+### Replay gate
+
+`scripts/replay-gate.sh` against `docs/feedback/replay/main-before.tsv`; verdicts in `docs/feedback/streams/c-mechanics/replay-after.tsv`. The compare output is in the Log below (latest run). What the runs taught:
+
+- The bots' paths are sensitive to any timing change: a stored game can flip between pass and fail with no fault in the change. Three such flips were traced to faults that exist on the round's opening code and show only on some paths:
+  1. A sealed room with a non-objective enemy left alive in it: the hunt goal reports "no walkable path" instead of clearing the room (flesh-b and flesh-c "make GTA", seed 9153). Reproduced on the opening code by playing the finale on its own. Stream K has it.
+  2. A hunt that walks into another region's entrance and then stands inside it (flesh-d "make minecraft", seed 9153, `gloom_den`). Stream K has it.
+  3. A vehicle boarded inside a lot ringed by posts: the bot drove at the same post, reversed straight back and repeated. Fixed here in the bot (`verify/src/dynamic/open/drive.ts`: from the second reverse in a row it comes forward to one side, and headway is not judged meanwhile). This was the one case where the handling change itself (more thrust off the line, less yaw) removed the luck the old path depended on.
 
 ### Measurements
 
