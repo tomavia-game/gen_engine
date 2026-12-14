@@ -5,6 +5,7 @@ import { Player, escapeFrom } from "./act.mjs";
 import { routeTop } from "./nav.mjs";
 import { pickRide, steerPlan, needsFeet, dismountNow, Approach } from "./travel.mjs";
 import { writeReport } from "./report.mjs";
+import { survivalStep, craftsFor, pickRecipe, placeCells, needAction, carriedLight, PLACE_REACH } from "./survive.mjs";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -212,6 +213,42 @@ for (const [hurt, want] of [[true, "touching it hurt"], [false, "touching it did
   check(/Played 620 sim seconds/.test(md), "a two-state run reports 300 + 320 = 620 sim seconds played");
   check(/stopped from outside \(SIGTERM\)/.test(md) && !/crashed/.test(md), "a SIGTERM reads as stopped from outside, not a crash");
   check(/\| a\.json \| m1 \| 300 \| no \| 1 \|/.test(md) && /\| b\.json \| m2 \| 320 \| no \| 0 \|/.test(md), "each state is listed with its mission, sim seconds, pass and jumps");
+}
+
+// The survival verbs (survive.mjs) on the guide lines Last Light Ice shows (sim guide/open.ts, night.ts).
+{
+  const items = [
+    { id: "plank", name: "Plank", kind: "material" }, { id: "plank_wall_item", name: "Plank Wall", kind: "block" },
+    { id: "workbench_item", name: "Workbench", kind: "block" }, { id: "torch_item", name: "Torch", kind: "block" },
+    { id: "salvage_pick", name: "Salvage Pick", kind: "tool" }, { id: "snow_berries", name: "Snow Berries", kind: "food" },
+    { id: "old_journal_page", name: "Old Journal Page", kind: "collectible" },
+  ];
+  const craftHow = (n) => `Press {craft} to open crafting, pick ${n} and make it.`;
+  const placeHow = "Press {build}, pick the block, aim at a free spot and press {attack} to place it.";
+  let st = survivalStep({ text: "Make 4 Planks.", how: craftHow("a Plank"), t: null }, items);
+  check(st?.verb === "craft" && st.item === "plank" && st.count === 4, "\"Make 4 Planks.\" is crafting 4 Planks (the step the live run gave up on)");
+  st = survivalStep({ text: "Make a Salvage Pick at your Workbench.", how: craftHow("a Salvage Pick"), t: { x: 1, y: 1 } }, items);
+  check(st?.verb === "craft" && st.item === "salvage_pick" && st.count === 1, "\"Make a Salvage Pick at your Workbench.\" is one Salvage Pick");
+  st = survivalStep({ text: "Place 4 Plank Walls at Camp Clearing.", how: placeHow, t: { x: 1, y: 1 } }, items);
+  check(st?.verb === "place" && st.item === "plank_wall_item" && st.count === 4 && !st.here, "\"Place 4 Plank Walls\" names the Plank Wall (the longer name), 4 of them");
+  st = survivalStep({ text: "Place 4 Plank Walls at Camp Clearing (3 so far).", how: placeHow, t: null, progress: { n: 3, of: 4 } }, items);
+  check(st?.count === 1, "with 3 of 4 placed, one more Plank Wall");
+  st = survivalStep({ text: "Place the Workbench here.", how: "Press {build} to hold a block from your bag, aim at a free spot and press {attack} to place it.", t: null }, items);
+  check(st?.verb === "place" && st.item === "workbench_item" && st.here, "\"Place the Workbench here.\" is a placement where the player stands");
+  st = survivalStep({ text: "Place a Torch here and stay in its light until morning.", how: "", t: null }, items);
+  check(st?.verb === "place" && st.item === "torch_item", "the night line \"Place a Torch here ...\" (no how line) places a Torch");
+  check(survivalStep({ text: "Place the Old Journal Page on the altar.", how: "Stand next to it and press {interact}.", t: null }, items) === null, "\"Place ... on\" an object with {interact} is not build mode");
+  check(survivalStep({ text: "Chop 4 Driftwood on Wreck Shore.", how: "Stand next to it and hit it with {attack}.", t: null }, items) === null, "a gather step is not a survival verb (it is a hit)");
+  check(craftsFor(4, 2) === 2 && craftsFor(3, 2) === 2 && craftsFor(1, 1) === 1 && craftsFor(2, 2) === 1, "Make presses: 4 Planks at x2 is 2 presses, 3 is 2, 2 is 1");
+  const rows = [{ name: "Plank Wall", per: 1, ready: true }, { name: "Plank", per: 2, ready: true }];
+  check(pickRecipe(rows, "Plank")?.per === 2 && pickRecipe(rows, "Plank Wall")?.per === 1, "the crafting row is found by its exact name (Plank is not Plank Wall)");
+  const cells = placeCells(10.5, 10.5, { x: 15, y: 10.5 });
+  check(cells.length > 0 && !cells.some((c) => c.x === 10 && c.y === 10), "placement cells never include the player's own cell");
+  check(cells.every((c) => Math.hypot(c.x + 0.5 - 10.5, c.y + 0.5 - 10.5) <= PLACE_REACH), "placement cells are within reach");
+  check(cells[0].x === 11 && cells[0].y === 10, "the first cell tried is the one toward the marker");
+  check(needAction({ hunger: 0.3, warmth: 1, foods: 1 }) === "eat" && needAction({ hunger: 0.3, warmth: 1, foods: 0 }) === null, "eat when the Food bar is red and there is food; nothing to eat, nothing to do");
+  check(needAction({ hunger: 1, warmth: 0.2 }) === "warm" && needAction({ hunger: 1, warmth: 0.5, warming: true }) === "warm" && needAction({ hunger: 1, warmth: 0.5 }) === null, "warm up below a third, and keep at it until warm enough");
+  check(carriedLight(items, [{ id: "torch", kind: "light", item: "torch_item", name: "Torch" }], { torch_item: 2 })?.item === "torch_item", "a torch in the bag is a light to place");
 }
 
 console.log(bad ? `${bad} check(s) failed` : "all checks passed");

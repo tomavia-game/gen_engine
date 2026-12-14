@@ -151,7 +151,7 @@ export function snapshot() {
       vx: veh?.x, vy: veh?.y, vdir: veh?.dir ?? 0,
       menu: o.menu ?? "", offer: o.offer ? { quest: o.offer.quest, title: o.offer.title, first: o.offer.first } : null, failed: o.failed,
       money: o.money, act: o.act ? { n: o.act.n, title: o.act.title } : null, tutorial: o.tutorial ? { about: o.tutorial.about, text: o.tutorial.text } : null,
-      build: o.build ? { ok: o.build.ok, why: o.build.why } : null, nearby: o.nearby ?? null, needs: o.needs ?? null, job: o.job ?? null,
+      build: o.build ? { ok: o.build.ok, why: o.build.why, item: o.build.item, x: o.build.x, y: o.build.y } : null, nearby: o.nearby ?? null, needs: o.needs ?? null, job: o.job ?? null,
       call: o.call ? { name: o.call.name, text: o.call.text } : null, waypoint: o.waypoint,
     } : null,
     fallback: !!document.querySelector("[data-gen-fallback]"), fps: window.__study?.fps ?? 0,
