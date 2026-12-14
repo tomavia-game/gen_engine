@@ -10,9 +10,11 @@
  * when the matching model fails or time is short, and by tools and tests.
  */
 import type { Asset, AssetManifest, GameSpec, ResolvedAssets } from "@gen/spec";
-import { searchLibrary } from "@gen/assets/search";
-import { openNeeds, refineForOpenWorld, refineThrown, refineWorldNeeds, strictPool, type OpenNeed } from "./open";
-import { entitySlots, themeArtBiome, worldSlotNeeds, type SlotNeed } from "./slots";
+import { searchLibrary, tokenize } from "@gen/assets/search";
+import { openNeeds, refineForOpenWorld, refineObjectFamily, refineThrown, refineWorldNeeds, strictPool, type OpenNeed } from "./open";
+import { entitySlots, themeArtBiome, themeObjectFamily, worldSlotNeeds, type SlotNeed } from "./slots";
+import { eraOf, presentDay } from "./setting";
+import { namesThing } from "./shots";
 import { figureOf, fitsFigure, isCastSlot } from "./figure";
 
 export interface Candidate {
@@ -30,6 +32,21 @@ export const POOR_TEXT_SCORE = 2;
 export function rank(manifest: AssetManifest, need: SlotNeed | OpenNeed, k = 8): Candidate[] {
   if ("steps" in need && need.steps) return rankPool(strictPool(manifest, need), need, k);
   let pool = manifest.assets.filter((a) => a.kind === need.kind && (need.kind !== "vehicle" || !a.roles.includes("wreck")));
+  // A named object (#60): a prop that is the thing its name says ("Lantern Pumpkin", "Apple Crate"), wherever the
+  // library keeps it, when the renderers can draw it in the object's place. Otherwise the role art below.
+  if (need.thing?.length) {
+    // A landmark is scenery of its place: only the place's own art set (or its biome's, when a theme swapped it).
+    // An object is a thing, wherever the library keeps it (the farm's lantern pumpkin is in the autumn woods).
+    const sight = need.key.startsWith("landmark:");
+    const things = pool.filter((a) => standsInFor(a, need) && (!sight || [need.artBiome, need.biome].some((b) => !!b && a.biomes.includes(b))));
+    if (things.length) {
+      // The words of the name decide first ("Lantern Pumpkin": the pumpkin lantern, not a pumpkin vine with a
+      // stem the look mentions), then the look and the place.
+      const words = nameWords(need.named ?? "");
+      const hits = (a: Asset) => words.filter((w) => tokenize(a.name).includes(w)).length;
+      return rankPool(things, need, things.length).sort((a, b) => hits(b.asset) - hits(a.asset)).slice(0, k);
+    }
+  }
   if (need.role) {
     const withRole = pool.filter((a) => a.roles.includes(need.role!));
     if (withRole.length) pool = withRole;
@@ -41,8 +58,11 @@ export function rank(manifest: AssetManifest, need: SlotNeed | OpenNeed, k = 8):
     if (shots.length) pool = shots;
   }
   // Block art that carries biomes so tree blocks find it (driftwood, a cactus) is not a sight to name a place after.
-  if (need.key.startsWith("landmark:")) {
-    const sights = pool.filter((a) => !a.roles.includes("block"));
+  // Nor is a mechanic's picture (a pressure plate, a checkpoint, a sign with the object's frames): as scenery it
+  // promises a mechanic that is not there (#59: a hotel's cake shelf was a pressure plate).
+  const sight = need.key.startsWith("landmark:");
+  if (sight || need.key.startsWith("prop:")) {
+    const sights = pool.filter((a) => !(sight && a.roles.includes("block")) && !a.roles.includes("object"));
     if (sights.length) pool = sights;
   }
   if (need.world && need.biome) {
@@ -62,6 +82,25 @@ export function rank(manifest: AssetManifest, need: SlotNeed | OpenNeed, k = 8):
   // pieces that fit the room go in the pool.
   if (need.world && need.place) pool = placePool(pool, need.place);
   return rankPool(pool, need, k);
+}
+
+/** Props that are not a thing to stand in an object's place: buildings, set pieces, blocks, mechanics, wall and water art. */
+const NOT_A_THING = new Set(["object", "structure", "building", "poi", "block", "hanging", "wall", "water"]);
+/** Props that are not a named landmark: a mechanic's picture promises a mechanic; block art is for building. */
+const NOT_A_SIGHT = new Set(["object", "block", "hanging", "poi"]);
+
+/**
+ * Whether a prop can draw a named object or landmark (#59, #60): it is the thing (its name or tags carry the noun of
+ * the name), it stands on the ground (pivot at the base; hanging art would float above its spot), and, for an
+ * object, it is object-sized and, when the object is stretched to its collider (a push block), about square, so
+ * stretching does not distort it.
+ */
+function standsInFor(a: Asset, need: SlotNeed): boolean {
+  const sight = need.key.startsWith("landmark:");
+  if (a.kind !== "prop" || a.roles.some((r) => (sight ? NOT_A_SIGHT : NOT_A_THING).has(r)) || !namesThing(a, need.thing!)) return false;
+  const f = a.frames.idle?.[0];
+  if (!f || f.py < f.h * 0.9 || (!sight && a.tiles > 2.5)) return false;
+  return !need.fit || (f.w / f.h > 0.65 && f.w / f.h < 1.55);
 }
 
 const THROW_WORDS = /\b(throw\w*|toss\w*|lob\w*|hurl\w*|bombs?|flasks?|pots?|kegs?|coins?|gears?|cogs?|seeds?|pods?|pucks?|darts?|envelopes?|letters?|pebbles?|stones?|grenades?|bottles?|fuse)\b/;
@@ -91,6 +130,11 @@ export function placePool(pool: Asset[], place: string): Asset[] {
   return neutral.length ? neutral : fits.length ? fits : pool;
 }
 
+const nameWords = (name: string) => tokenize(name).filter((w) => !["west", "east", "north", "south", "first", "second", "third"].includes(w));
+
+/** What plainly present-day art loses in a period game: more than a shared word or two, less than the kind it is. */
+const ERA_PENALTY = 3;
+
 /** Text relevance plus role and biome suitability over a prepared pool, best first. */
 function rankPool(pool: Asset[], need: SlotNeed, k: number): Candidate[] {
   if (!pool.length) return [];
@@ -101,7 +145,11 @@ function rankPool(pool: Asset[], need: SlotNeed, k: number): Candidate[] {
     need.prefer.forEach((r, i) => {
       if (asset.roles.includes(r)) bonus += i === 0 ? 4 : 1.5;
     });
-    if (need.biome && asset.biomes.includes(need.biome)) bonus += 1;
+    // The theme's art set counts as the biome (a clock's castle is drawn from the factory set).
+    const home = (need as OpenNeed).steps ? need.biome : need.artBiome ?? need.biome;
+    if (home && asset.biomes.includes(home)) bonus += 1;
+    // A period game (#89): plainly present-day art loses to anything that fits about as well, and period art wins.
+    if (need.era === "period") bonus += presentDay(asset) ? -ERA_PENALTY : asset.roles.includes("period") ? 2 : 0;
     return { asset, text, score: text + bonus };
   });
   return out.sort((a, b) => b.score - a.score || a.asset.id.localeCompare(b.asset.id)).slice(0, k);
@@ -228,9 +276,10 @@ export function allNeeds(spec: GameSpec): { needs: SlotNeed[]; worldError?: stri
   const keys = new Set(entity.map((n) => n.key));
   const first = [...entity, ...open.filter((n) => !keys.has(n.key))];
   for (const n of open) keys.add(n.key);
-  const all = [...first, ...refineWorldNeeds(world.needs.filter((n) => !keys.has(n.key)))].map((n) => {
+  const era = eraOf(spec);
+  const all = refineObjectFamily([...first, ...refineWorldNeeds(world.needs.filter((n) => !keys.has(n.key)))], (b) => themeObjectFamily(spec, b)).map((n) => {
     const art = n.world && n.biome ? themeArtBiome(spec, n.biome) : undefined;
-    return art ? { ...n, artBiome: art } : n;
+    return { ...n, ...(art ? { artBiome: art } : {}), ...(era ? { era } : {}) };
   });
   return { needs: all, ...(world.error ? { worldError: world.error } : {}) };
 }

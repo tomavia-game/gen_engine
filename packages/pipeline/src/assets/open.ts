@@ -16,6 +16,7 @@ import type { Asset, AssetManifest, GameSpec, Vehicle } from "@gen/spec";
 import { fleshTables, isOpenWorld, openTables, slot } from "@gen/spec";
 import { SETTINGS, settingOf } from "./setting";
 import type { SlotNeed } from "./slots";
+import { isThrown } from "./shots";
 
 /** One place to look: assets with all these roles, in this biome when given. */
 export interface PoolStep {
@@ -208,6 +209,9 @@ export function openNeeds(spec: GameSpec): OpenNeed[] {
         { roles: [part], biome: r.biome },
         ...(STREET_BIOMES.has(r.biome) ? [{ roles: [part], biome: "city" }] : []),
         ...(alt ? [{ roles: [alt], biome: r.biome }] : []),
+        // A meadow, a farm or a sky island with houses borrows the village's roofs and paths, not the city's
+        // (#59: Woolwind's fields had city roofs and pavement).
+        ...(STREET_BIOMES.has(r.biome) ? [] : [{ roles: [part], biome: "village" }]),
         { roles: [part] },
       ];
       out.push(need({ key: slot.terrain(r.biome, part as "road"), kind: "texture", text: `${r.biome} ${part}`, biome: r.biome, role: part, world: true, steps,
@@ -237,12 +241,22 @@ const OWN_ART_KINDS = new Set(["food", "seed", "armor", "note", "collectible"]);
 const GUN_KINDS = new Set(["ranged_shot", "ranged_auto", "ranged_spray", "auto_shot", "ranged_charge"]);
 
 /**
- * A thrown bomb in the hand shows its item icon (a bomb, a pot, a keg; role `thrown_bomb`), in every
- * kind of game: the held-weapon art is swords, staffs and guns, and whichever ranked first stood in.
+ * Held art of thrown weapons, in every kind of game (#88). The held-weapon art is swords, staffs and guns, and
+ * whichever ranked first stood in: a cog toss was held as a cannon arm, a grenade as a ray gun. A thrown bomb
+ * shows its item icon (a bomb, a pot, a keg; role `thrown_bomb`); any other thrown thing shows the thrown-weapon
+ * art its words find (a cog is the throwing gear), else the held art its words find, never a gun.
  */
 export function refineThrown(spec: GameSpec, needs: SlotNeed[]): SlotNeed[] {
-  const bombs = new Set(spec.weapons.filter((w) => w.kind === "thrown_bomb").map((w) => slot.weapon(w.id)));
-  return bombs.size ? needs.map((n) => (bombs.has(n.key) ? ({ ...n, prefer: ["thrown_bomb"], steps: [{ kind: "item", roles: ["thrown_bomb"] }, { roles: [] }] } as OpenNeed) : n)) : needs;
+  const thrown = new Map(spec.weapons.filter(isThrown).map((w) => [slot.weapon(w.id), w]));
+  if (!thrown.size) return needs;
+  return needs.map((n) => {
+    const w = thrown.get(n.key);
+    if (!w) return n;
+    if (w.kind === "thrown_bomb") return { ...n, prefer: ["thrown_bomb"], steps: [{ kind: "item", roles: ["thrown_bomb"] }, { roles: [] }] } as OpenNeed;
+    // Any held art but a gun, ranked by the weapon's words with the thrown-weapon art (gears, coins, stones,
+    // discs, a harpoon) preferred: a cog toss is the throwing gear, a spark toss the spark orb.
+    return { ...n, prefer: [...n.prefer, "thrown"], pool: (a) => !a.roles.includes("gun"), steps: [{ roles: [] }] } as OpenNeed;
+  });
 }
 
 /** Entity needs of open-world games, with preferences for the open-world art. Other games pass through unchanged. */
@@ -254,14 +268,11 @@ export function refineForOpenWorld(spec: GameSpec, needs: SlotNeed[]): SlotNeed[
   const cast = setting && setting !== "modern" ? setting : city ? "modern" : undefined;
   const weapons = new Map(spec.weapons.map((w) => [w.id, w]));
   const items = new Map(spec.items.map((i) => [i.id, i]));
-  const enemies = new Map([...spec.enemies, ...spec.bosses].map((e) => [e.id, e.look.tags]));
   return needs.map((n): SlotNeed => {
     const [head, id = ""] = n.key.split(":");
-    if (head === "proj" && enemies.has(id)) {
-      // Enemies that carry guns fire bullets.
-      return GUN_WORDS.test(enemies.get(id)!.toLowerCase()) ? { ...n, text: `bullet tracer ${n.text}`, prefer: ["gun", ...n.prefer] } : n;
-    }
-    if (head === "weapon" || head === "proj") {
+    // Projectiles follow the weapon in every kind of game (shots.ts, #88): guns and the enemies that carry them fire bullets.
+    if (head === "proj") return n;
+    if (head === "weapon") {
       const w = weapons.get(id);
       if (!w) return n;
       const gun = GUN_KINDS.has(w.kind) && GUN_WORDS.test(`${w.name} ${w.look?.tags ?? ""}`.toLowerCase());
@@ -269,7 +280,7 @@ export function refineForOpenWorld(spec: GameSpec, needs: SlotNeed[]): SlotNeed[
       if (head === "weapon" && w.kind === "thrown_bomb") return n; // refineThrown has given it its bomb icon
       if (!gun) return n;
       const sub = gunRole(`${w.name} ${w.look?.tags ?? ""}`);
-      return head === "weapon" ? { ...n, prefer: [...(sub ? [sub] : []), "gun", w.kind, ...n.prefer] } : { ...n, text: `bullet tracer ${n.text}`, prefer: ["gun", ...n.prefer] };
+      return { ...n, prefer: [...(sub ? [sub] : []), "gun", w.kind, ...n.prefer] };
     }
     if (head === "item") {
       const i = items.get(id);
@@ -300,6 +311,9 @@ export function refineForOpenWorld(spec: GameSpec, needs: SlotNeed[]): SlotNeed[
   });
 }
 
+/** Street parts of `terrain:<biome>:<part>` keys. */
+const STREET_PARTS = new Set(["road", "marking", "sidewalk", "facade", "roof"]);
+
 /** Object families that suit the city biomes, whose generic objects predate them. */
 const CITY_FAMILY: Record<string, string> = { downtown: "tech", harbor: "tech", suburbs: "wood" };
 
@@ -307,10 +321,30 @@ const CITY_FAMILY: Record<string, string> = { downtown: "tech", harbor: "tech", 
  * World needs: generic objects in the city biomes take the family that suits the biome
  * (the object library was made before these biomes existed, so none lists them).
  */
+/**
+ * Objects of a biome whose own family does not suit the game take the family that does (a hotel's cellar has
+ * wooden chests, not bone ones: themeObjectFamily, #59): generic `objtype:<type>:<biome>` looks and the
+ * `object:<id>` slots of objects drawn with their role art.
+ */
+export function refineObjectFamily(needs: SlotNeed[], familyOf: (biome: string) => string | undefined): SlotNeed[] {
+  return needs.map((n): SlotNeed => {
+    const head = n.key.split(":")[0];
+    if ((head !== "objtype" && head !== "object") || !n.role || !n.biome || n.thing?.length || (n as OpenNeed).steps) return n;
+    const own = familyOf(n.biome);
+    return own ? ({ ...n, steps: [{ roles: [n.role, own] }, { roles: [n.role], biome: n.biome }, { roles: [n.role] }] } as OpenNeed) : n;
+  });
+}
+
 export function refineWorldNeeds(needs: SlotNeed[]): SlotNeed[] {
   return needs.map((n): SlotNeed => {
     const [head, type = "", biome = ""] = n.key.split(":");
-    if (head !== "objtype" || !CITY_FAMILY[biome]) return n;
+    // Street art a wild district's houses ask for (a forest hut's roof) comes from the village when the biome has
+    // none of its own, not from the city (#59: Woolwind's woods and sky islands had city roofs).
+    if (head === "terrain" && STREET_PARTS.has(biome) && !STREET_BIOMES.has(type)) {
+      return { ...n, steps: [{ roles: [biome], biome: type }, { roles: [biome], biome: "village" }, { roles: [biome] }] } as OpenNeed;
+    }
+    if (head !== "objtype") return n;
+    if (!CITY_FAMILY[biome]) return n;
     const steps: PoolStep[] = [{ roles: [type], biome }, { roles: [type, CITY_FAMILY[biome]!] }, { roles: [type] }];
     return { ...n, steps } as OpenNeed;
   });
