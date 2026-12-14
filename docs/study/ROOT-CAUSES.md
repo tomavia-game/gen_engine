@@ -8,6 +8,8 @@ Branch names below are short: "integration" is `claude/dazzling-turing-xmvez6`, 
 
 Whether each entry's check really fails on the round's base commit is measured by `scripts/study/prove-causes.mjs`; the result is [PROOF.md](PROOF.md).
 
+Which fixes are in Milestone 1 is decided in [2026-12-14/CHECK-AFTER-DEPLOY.md](2026-12-14/CHECK-AFTER-DEPLOY.md), measured commit by commit against the Milestone 1 tree `065061ef`. Remarks inside entries such as "not on the integration tip `8857f0b1`" were written before that tree existed; where they disagree with the checklist, the checklist is right.
+
 ## Shape of an entry
 
 ```
