@@ -4,7 +4,7 @@
  * budget. (The open-world reference games are covered in dynamic/open/.)
  */
 import { describe, expect, it } from "vitest";
-import { HUMAN_BUDGET_MS, HUMAN_PASS, PROFILE_FOR, type Difficulty } from "@gen/spec";
+import { HUMAN_PASS, PROFILE_FOR, type Difficulty } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { verify } from "../../pipeline";
 
@@ -27,8 +27,8 @@ describe.each(["side_emberwake", "top_lanternfox"])("%s at each difficulty", (na
     expect(h.minutes).toBeGreaterThan(0);
     expect(h.line).toMatch(/^Playtested for a (relaxed|balanced|tough) game: our (newcomer|average player|practised player) beat /);
     expect(Object.keys(h.stages).length).toBeGreaterThan(0);
-    // Inside the stage's budget, with room for a slow test machine.
-    expect(h.ms).toBeLessThan(HUMAN_BUDGET_MS * 2);
+
+    // (No assertion on wall-clock time: the stage is bounded in simulated seconds, and test machines are loaded.)
   }, 120_000);
 
   it("is deterministic: the same game gives the same report", async () => {

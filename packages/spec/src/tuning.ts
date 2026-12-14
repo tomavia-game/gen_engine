@@ -186,10 +186,15 @@ export const HUMAN: Record<HumanProfileId, HumanProfile> = {
   },
 };
 
-/** When a game is right for its difficulty, as its profile plays it. */
+/**
+ * When a game is right for its difficulty, as its profile plays it. `firstTry` for standard has no upper
+ * bound on purpose: a balanced game is never made harder only because the average profile wins at once
+ * (a scripted, clumsier-than-the-profile fight in the real player lost the Bit Bounce boss as written,
+ * docs/feedback/streams/g-difficulty.md), while a tough game is.
+ */
 export const HUMAN_PASS: Record<Difficulty, HumanPass> = {
   relaxed: { tries: [1, 2], seconds: [20, 90], winShare: 0.66, trivialHpLost: 10, firstTry: [0.6, 1], firstLoss: 55, regionFalls: 0.5 },
-  standard: { tries: [1, 3], seconds: [25, 110], winShare: 0.66, trivialHpLost: 20, firstTry: [0.3, 0.7], firstLoss: 80, regionFalls: 1 },
+  standard: { tries: [1, 3], seconds: [25, 110], winShare: 0.66, trivialHpLost: 20, firstTry: [0.3, 1], firstLoss: 80, regionFalls: 1 },
   tough: { tries: [1, 5], seconds: [30, 130], winShare: 0.66, trivialHpLost: 35, firstTry: [0, 0.4], firstLoss: 105, regionFalls: 2 },
 };
 
