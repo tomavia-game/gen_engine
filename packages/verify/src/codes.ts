@@ -238,6 +238,13 @@ export const CODES = {
   "checklist.fail": { severity: "error", desc: "A brief checklist requirement is not met." },
   "verify.playtests_skipped": { severity: "info", desc: "No playtest stage ran; the report reflects static checks only." },
   "verify.stage_failed": { severity: "error", desc: "A verification stage threw." },
+
+  /* the human model (stream G): the difficulty's profile playing like a person */
+  "human.boss_hard": { severity: "error", desc: "The chosen difficulty's human profile does not beat this boss within its patience on enough seeds, or usually needs more tries than the difficulty allows, even after human balance." },
+  "human.boss_trivial": { severity: "warn", desc: "The chosen difficulty's human profile beats this boss at the first try with little health lost (or in fewer tries than the difficulty asks for)." },
+  "human.over_budget": { severity: "warn", desc: "The human profile's runs did not fit their wall-clock budget; some measurements were cut short." },
+  "human.timer_tight": { severity: "warn", desc: "At the human profile's pace a timed stage, nightfall before the first light or bed, or the hunger bar over the story runs out: the stage, the time given and the estimate are named." },
+  "human.unproven": { severity: "info", desc: "Part of the human pass could not be run (no time left in its budget, or a replay with a person did not finish); the rest of the report still holds." },
 } as const satisfies Record<string, { severity: Severity; desc: string }>;
 
 export type IssueCode = keyof typeof CODES;

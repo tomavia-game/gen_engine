@@ -780,8 +780,8 @@ describe("mutation suite", () => {
       // V1 survival-depth codes are exercised by open/wild.test.ts.
       ...Object.keys(CODES).filter((k) => k.startsWith("wild."))]);
     const wanted = new Set(cases.flatMap((c) => c.want.map((w) => w.code)));
-    // Dynamic codes (playtest, inject, balance) are exercised by dynamic/*.test.ts.
-    const missing = Object.keys(CODES).filter((k) => !wanted.has(k) && !exempt.has(k) && !/^(playtest|inject|balance)\./.test(k));
+    // Dynamic codes (playtest, inject, balance, and the human model's) are exercised by dynamic/*.test.ts.
+    const missing = Object.keys(CODES).filter((k) => !wanted.has(k) && !exempt.has(k) && !/^(playtest|inject|balance|human)\./.test(k));
     expect(missing).toEqual([]);
   });
 });

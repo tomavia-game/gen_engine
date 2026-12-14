@@ -368,7 +368,7 @@ export class OpenBot {
     const edge = Button.Attack | Button.Secondary | Button.Special | Button.Interact | Button.Item | Button.Jump | Button.Next | Button.Prev | Button.Reload;
     const b = (input.buttons & ~edge) | (input.buttons & edge & ~this.body.held);
     this.body.step({ ...input, buttons: b });
-    this.pace?.tick(this.real.state, this.driving(), b);
+    this.pace?.tick(this.real.state, this.driving(), b, input.moveX !== 0 || input.moveY !== 0);
   }
 
   /**

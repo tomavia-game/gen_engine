@@ -20,6 +20,15 @@ export interface StageTime {
   fight: number;
   /** Attack presses the bot made while fighting (its cadence, for the person's rate against it). */
   presses: number;
+  /**
+   * Seconds of work outside a fight and off the road: mining, chopping, building, smashing (the bot pressed an
+   * action within the last half second). Paced by the person's rate of pressing, like fighting.
+   */
+  work: number;
+  /** Action presses the bot made while working (its cadence at work). */
+  workPresses: number;
+  /** Times the bot set off on foot from standing (each costs a person their reaction to move). */
+  starts: number;
   /** Seconds the stage clock gave (its longest reading) and used, 0 when the stage has no clock. */
   timer: number;
   used: number;
@@ -37,6 +46,8 @@ export interface HungerTrace {
 }
 
 const MAX_TEXTS = 6;
+/** An action pressed within this many ticks makes the moment work, not travel. */
+const WORK_TICKS = 30;
 /** Hostiles this close count as a fight (tiles), as for the regional bot's sense of danger. */
 const NEAR = 7;
 
@@ -47,11 +58,13 @@ export class PaceLog {
   private lastLeft = -1;
   private fighting = false;
   private lastHunger = -1;
+  private lastAct = -1e9;
+  private moving = false;
 
   constructor(readonly spec: GameSpec, readonly quest: string) {}
 
   /** After every committed step: `pressed` is the buttons the bot sent this tick (edges already applied). */
-  tick(st: SimState, driving: boolean, pressed: number): void {
+  tick(st: SimState, driving: boolean, pressed: number, moving: boolean): void {
     if (!this.quest) return;
     const q = st.quests.find((x) => x.id === this.quest);
     if (!q || q.state === "done") {
@@ -62,7 +75,7 @@ export class PaceLog {
     if (!this.cur || this.cur.stage !== stage) {
       this.close();
       const type = stage >= 0 ? this.spec.quests.find((x) => x.id === this.quest)?.stages[stage]?.objective.type ?? "" : "";
-      this.cur = { stage, type, seconds: 0, drive: 0, fight: 0, presses: 0, timer: 0, used: 0, texts: [] };
+      this.cur = { stage, type, seconds: 0, drive: 0, fight: 0, presses: 0, work: 0, workPresses: 0, starts: 0, timer: 0, used: 0, texts: [] };
       this.lastLeft = -1;
     }
     const c = this.cur;
@@ -70,9 +83,18 @@ export class PaceLog {
     c.seconds += dt;
     if (driving) c.drive += dt;
     if ((st.tick & 7) === 0) this.fighting = danger(st);
+    if (moving && !this.moving && !driving && !this.fighting) c.starts++;
+    this.moving = moving;
+    const acts = pressed & (Button.Attack | Button.Secondary | Button.Special);
     if (this.fighting) {
       c.fight += dt;
-      if (pressed & (Button.Attack | Button.Secondary | Button.Special)) c.presses++;
+      if (acts) c.presses++;
+    } else if (!driving) {
+      if (acts || pressed & Button.Interact) this.lastAct = st.tick;
+      if (st.tick - this.lastAct < WORK_TICKS) {
+        c.work += dt;
+        if (acts) c.workPresses++;
+      }
     }
     const left = q.timeLeft ?? -1;
     if (left >= 0) {
@@ -110,6 +132,7 @@ export class PaceLog {
     c.seconds = r1(c.seconds);
     c.drive = r1(c.drive);
     c.fight = r1(c.fight);
+    c.work = r1(c.work);
     c.timer = r1(c.timer);
     c.used = r1(c.used);
     this.stages.push(c);

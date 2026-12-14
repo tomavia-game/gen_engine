@@ -9,6 +9,7 @@ import type { StageContext } from "../../pipeline";
 import type { OpenNotes } from "../../open";
 import { dyn, issue, worldFor } from "../shared";
 import { asPlaytest, openIssues, openPlaytests, type OpenPlaytestReport } from "./playtest";
+import { openHumanForStage, openHumanReport, type OpenHumanResult } from "./human";
 
 /**
  * Wall-clock budget for all open-world runs of one verify call (ms). Runs here are
@@ -21,6 +22,10 @@ import { asPlaytest, openIssues, openPlaytests, type OpenPlaytestReport } from "
 export const OPEN_BUDGET_MS = 110_000;
 
 const REPORTS = new WeakMap<StageContext, OpenPlaytestReport>();
+const HUMANS = new WeakMap<StageContext, OpenHumanResult>();
+
+/** The open-world human pass of a verify run (tests and tables), when it ran. */
+export const openHumanOf = (ctx: StageContext) => HUMANS.get(ctx);
 
 /** The open playtest report of a verify run (CLI and tests). */
 export const openReportOf = (ctx: StageContext) => REPORTS.get(ctx);
@@ -44,4 +49,15 @@ export function openPlaytestStage(ctx: StageContext): void {
   }
   for (const r of rep.runs) ctx.report.playtests.push(asPlaytest(r));
   ctx.report.issues.push(...openIssues(ctx.spec, rep));
+  // Stream G: the difficulty's profile, once the mid bot has proved the missions (open/human.ts).
+  if (ctx.options.human?.off !== true) {
+    const h = openHumanForStage(ctx.spec, rep, (seed) => worldFor(ctx, seed), plan, { budgetMs: ctx.options.human?.budgetMs, seeds: ctx.options.human?.seeds });
+    ctx.report.issues.push(...h.issues);
+    if (h.result) {
+      HUMANS.set(ctx, h.result);
+      if (Object.keys(h.result.steered).length) ctx.report.balance = { ...(ctx.report.balance ?? {}), ...h.result.steered };
+      // The regional human stage owns the HumanReport; an open world gets its own here when nothing made one.
+      ctx.report.human ??= openHumanReport(h.result);
+    }
+  }
 }
