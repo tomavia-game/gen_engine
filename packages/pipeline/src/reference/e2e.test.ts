@@ -47,7 +47,9 @@ describe("the reference library, end to end", () => {
     expect(card.used.sprites.length).toBeGreaterThan(0);
     expect(card.made.enemies.length).toBeGreaterThan(0);
     const names = specNames(first.output.bundle.spec);
-    const strings = cardStrings(card).filter((s) => !/\.(url|file)$/.test(s.path)).map((s) => s.value.toLowerCase());
+    // `taken` holds the game's names on purpose (kept only so later games avoid them, ruling 21): exempt by path, and only it.
+    expect(card.taken?.hero).toBe(first.output.bundle.spec.player.name);
+    const strings = cardStrings(card, { withTaken: true }).filter((s) => !/\.(url|file)$/.test(s.path) && !/^taken(\.|$)/.test(s.path)).map((s) => s.value.toLowerCase());
     // Whole names of more than one word: a single word of a name can also be a vocabulary id (a palette, a biome).
     for (const n of names) if (n.includes(" ")) for (const s of strings) expect(s, `card string holds the name "${n}"`).not.toContain(n.toLowerCase());
   });

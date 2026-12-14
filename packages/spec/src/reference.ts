@@ -14,6 +14,13 @@
  * or look tags (the visual description an entity was matched to art with). The type has
  * no free-text field besides `look` and `concept` on purpose; `concept` is assembled by
  * code from axis ids and keywords, never copied from a model's prose.
+ *
+ * One narrow exception: `taken` (design review 1, ruling 21). It holds the game's own proper
+ * names (hero, places, cast, quest titles, title) and exists ONLY so later games can be told
+ * not to repeat them. It is never copied into a ReferencePack, never shown to a model as
+ * something to use (only in the "names already used" block, as names to avoid), and follows
+ * the mature rule: the names of a card made with the 18+ confirmation never reach a job made
+ * without it. The no-story-text tests exempt exactly the `taken` paths.
  */
 import type { Asset } from "./assets";
 
@@ -119,6 +126,12 @@ export interface ReferenceCard {
   /** Made with the creator's 18+ confirmation. Such a card is never used for a game made without it. */
   mature: boolean;
 
+  /**
+   * The game's own proper names, kept only so later games avoid them (see the header). Absent on
+   * cards written before it existed. Never copied into a ReferencePack.
+   */
+  taken?: ReferenceTaken;
+
   /** What the game is. */
   what: {
     kind: "regional" | "open";
@@ -178,6 +191,20 @@ export interface ReferenceCard {
   };
 }
 
+/** The proper names a published game took: names a later game must not reuse. */
+export interface ReferenceTaken {
+  /** The player character's name. */
+  hero: string;
+  /** Region names, then named landmarks. */
+  places: string[];
+  /** Named NPCs and bosses. */
+  cast: string[];
+  /** Quest and mission titles. */
+  quests: string[];
+  /** The game's title. */
+  title: string;
+}
+
 /** A proven art choice offered to asset resolution. */
 export interface PackArt extends ReferenceArt {
   /** The card it came from and how close that game is (0 to 1). */
@@ -219,5 +246,5 @@ export interface ReuseNote {
   combinations: number;
 }
 
-/** The fields of a card that are allowed to hold free text (for the no-story-text tests). */
+/** The fields of a card that are allowed to hold free text (for the no-story-text tests). `taken` is exempt as a whole (see the header). */
 export const REFERENCE_TEXT_FIELDS = ["look", "concept", "url", "file"] as const;

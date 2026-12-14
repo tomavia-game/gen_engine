@@ -46,8 +46,12 @@ describe("reference cards carry no story text", () => {
       const card = fixtureCard(id);
       const story = storyStrings(spec);
       const names = properNames(spec);
-      for (const { path, value } of cardStrings(card)) {
+      // Every string, `taken` included, so the exemption below is the only one (ruling 21: names kept only to be avoided).
+      const strings = cardStrings(card, { withTaken: true });
+      expect(strings.some((s) => s.path.startsWith("taken."))).toBe(true);
+      for (const { path, value } of strings) {
         const v = value.toLowerCase();
+        if (/^taken(\.|$)/.test(path)) continue;
         if (/\.(url|file)$/.test(path)) continue; // sprite URLs are storage keys (REFERENCE_TEXT_FIELDS)
         if (path === "gameId") continue; // set by the test to the fixture's id; a real one is the server's random id
         if (/\.look$|\.name$|\.desc$|\.tags\[\d+\]$/.test(path)) {
