@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { SEALED_ROOM_LINE } from "./guide/index";
 import { Button, Tile, type InputFrame } from "@gen/spec";
 import type { Entity } from "./entity";
 import { spawnEnemy } from "./spawn";
@@ -185,6 +186,37 @@ describe("kernel", () => {
     expect(g.d.sealed).not.toContain("r2");
     expect(door.obj!.open).toBe(true);
     expect(g.state.sealFoes).toBeUndefined();
+  });
+
+  it("while a room holds the player shut in, the guide says to clear it and points at the foe (#135)", () => {
+    const g = game(bareSpec("top"), world({
+      map: `
+        ##############################
+        #.......#....................#
+        #...P...D..........c.........#
+        #.......#....................#
+        ##############################`,
+      legend: { c: { spawn: { kind: "enemy", ref: "mill_rat" } }, D: { spawn: { kind: "object", ref: "door", objectType: "door" } } },
+      rooms: [
+        { id: "r1", rect: { x: 0, y: 0, w: 8, h: 5 }, beat: "intro", lock: false, seal: false },
+        { id: "r2", rect: { x: 9, y: 0, w: 21, h: 5 }, beat: "combat_room", lock: true, seal: true },
+      ],
+    }, "top"));
+    g.d.pl.godMode = true;
+    run(g, 3);
+    until(g, () => g.player.x > 6.8, 120, { moveX: 1 });
+    run(g, 1, { buttons: Button.Interact });
+    run(g, 2);
+    run(g, 80, { moveX: 1 });
+    expect(g.d.sealed).toContain("r2");
+    run(g, 2);
+    const rat = (g.state.entities as Entity[]).find((x) => x.kind === "enemy")!;
+    expect(g.state.guide?.instruction).toBe(SEALED_ROOM_LINE);
+    expect(g.state.guide?.target?.entity).toBe(rat.id);
+    for (const e of g.state.entities as Entity[]) if (e.kind === "enemy") e.hp = 0, g.remove(e);
+    run(g, 3);
+    expect(g.d.sealed).not.toContain("r2");
+    expect(g.state.guide?.instruction ?? "").not.toBe(SEALED_ROOM_LINE);
   });
 
   it("a room's foe that left the room does not keep it sealed", () => {

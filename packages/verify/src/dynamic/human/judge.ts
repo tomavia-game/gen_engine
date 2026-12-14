@@ -108,7 +108,9 @@ export interface HumanBossBalance {
    * of rounds, or a step that changed nothing (the same numbers again, or an easing every attempt shrugged off, with
    * no purse left to try the floors). Numbers past where it stopped were not tried.
    */
-  cut?: "purse" | "rounds" | "stall";
+  cut?: "purse" | "rounds" | "stall" | "idle";
+  /** Seeds of the result's measurement whose chain stopped at an attempt in which the boss was never fought (`HumanFight.cut` "idle"). */
+  idle?: number;
   /** Simulated seconds `SteerOptions.extend` added to the purse (at most once per boss). */
   extended?: number;
   /**
@@ -116,6 +118,13 @@ export interface HumanBossBalance {
    * verdict is "unproven" (code review 5, B1) and its numbers are those of the last complete measurement.
    */
   measuredHard?: boolean;
+  /**
+   * Set when the search was cut (rounds, purse or clock) with every complete measurement too hard: hp, damage and adds
+   * are then NOT the measured numbers but the next easier step the search would have tried from its last complete
+   * measurement (the same step a round takes), or the floors when that step moves nothing. Never shipped as tested:
+   * the verdict is unproven (integration ruling, code review 5).
+   */
+  untested?: boolean;
 }
 
 export interface SteerOptions {
@@ -141,6 +150,13 @@ export interface SteerOptions {
    * HUMAN_FIGHT_CAP). The search also gets `rounds` more rounds. Absent: no extension (open worlds).
    */
   extend?: () => number;
+  /**
+   * The boss's health (percent) at which its first summoning phase begins (100 when it summons from the start); absent
+   * when it summons nothing. An attempt lost before the boss got that low never met the summons, so the adds' share of
+   * the damage is measured over the attempts that did; while none has, the summons count as deciding the fight (the
+   * capped health step holds), since their share was never measured (study issue #52; code review 5).
+   */
+  summonsFrom?: number;
 }
 
 /** The damage step of a fight judged too hard; also the health step when its damage is already at the floor. */
@@ -157,7 +173,7 @@ const HARD_STEP = 0.7;
  */
 export function steerHumanBoss(
   ref: string, base: Record<string, number>, measure: (hp: number, dmg: number, probe?: boolean, adds?: number) => HumanFight[], pass: HumanPass, limit: number,
-  o: Pick<SteerOptions, "rounds" | "deadline" | "purse" | "adds" | "stopWhenSame" | "extend">,
+  o: Pick<SteerOptions, "rounds" | "deadline" | "purse" | "adds" | "stopWhenSame" | "extend" | "summonsFrom">,
 ): HumanBossBalance {
   const [hpLo, hpHi] = HUMAN_STEER.hp;
   const [dLo, dHi] = HUMAN_STEER.damage;
@@ -184,7 +200,8 @@ export function steerHumanBoss(
     if (verdict === "ok" && hpMul === 1 && leaning !== 0) dmgMul = leaning > 0 ? LEAN_STEP : 1 / LEAN_STEP;
     if (!o.adds) return { hpMul, dmgMul, addsMul: 1 };
     const shield = all.reduce((a, x) => a + (x.shieldSeconds ?? 0), 0) / Math.max(1, all.reduce((a, x) => a + x.seconds, 0));
-    return splitStep(splitOf(fights), { hpMul, dmgMul }, adds, verdict, shield);
+    const met = o.summonsFrom === undefined ? all : all.filter((a) => a.won || a.bossLeftPct <= o.summonsFrom!);
+    return splitStep(met.length ? addSplits(met.map((a) => a.hurt)) : splitOf(fights), { hpMul, dmgMul }, adds, verdict, shield, !met.length);
   };
   /** Simulated seconds the last full measurement cost: a round is started only when the purse still holds as much. */
   let cost = 0;
@@ -233,6 +250,8 @@ export function steerHumanBoss(
   // A measurement the clock cut short (attempts not made) says nothing: stop and say so.
   let aborted = performance.now() > o.deadline;
   let best = { hp, dmg, adds, m, fights, miss: miss(m, pass, fights) };
+  /** The last complete measurement (all seeds played to their end): the next easier step is taken from it. */
+  let last = { hp, dmg, adds, m, fights };
   let rounds = 0;
   // Damage levels known to be too much and too little (at the adds' current multiplier): once both are known the next try lies between them.
   let hardAt = before !== m ? (base[`${ref}.damage`] ?? 1) : Infinity;
@@ -252,7 +271,16 @@ export function steerHumanBoss(
     if (x.verdict === "hard" || (x.verdict === "ok" && leanDir(x, pass) < 0)) hardAbove.push(d);
   };
   noteHard(m, dmg);
-  while (best.miss > 0 && !aborted && performance.now() < o.deadline) {
+  // Tries in which the boss was never fought (it slept, or waited behind waves past the attempt's cap) are no guide
+  // for a step: the search stops, and the result says how many seeds were left unknown.
+  if (fights.some((f) => f.cut === "idle")) why = "idle";
+  while (!why && best.miss > 0 && !aborted) {
+    // The clock's outer limit ends the search as an abort, never as an answer (integration review, A4): a search left
+    // on the deadline must not read as one that finished, or a clock-made "too hard" fails a sound game.
+    if (performance.now() >= o.deadline) {
+      aborted = true;
+      break;
+    }
     if (rounds >= maxRounds && !grow()) {
       why = "rounds";
       break;
@@ -320,10 +348,11 @@ export function steerHumanBoss(
     // The simulated-time purse ran out inside this round (after the extension): its measurement is incomplete (fewer
     // seeds, or none), the best so far stands.
     if (m.verdict === "unproven" || fights.some((f) => f.cut)) {
-      why = "purse";
+      why = fights.some((f) => f.cut === "idle") ? "idle" : "purse";
       break;
     }
     noteHard(m, dmg);
+    last = { hp, dmg, adds, m, fights };
     const ms = miss(m, pass, fights);
     const atFloors = hp <= hpLo + eps && dmg <= dLo + eps;
     if (atFloors && m.verdict === "hard") {
@@ -334,7 +363,8 @@ export function steerHumanBoss(
     }
     // On a tie between two fights inside the window the later one stands: the search moved the way the lean asked
     // (a tough fight the profile heals through keeps winning at once however hard it hits; it should still hit harder).
-    if (ms < best.miss || (ms === best.miss && m.verdict === "ok" && best.m.verdict === "ok")) best = { hp, dmg, adds, m, fights, miss: ms };
+    // (Not when the fights came out exactly as before: then the step moved nothing, and the numbers measured first stand.)
+    if (ms < best.miss || (ms === best.miss && m.verdict === "ok" && best.m.verdict === "ok" && !same)) best = { hp, dmg, adds, m, fights, miss: ms };
     if (same) {
       // A harder step that changed nothing just ends the search. An easing that changed nothing is no proof: the floors
       // are tried once (one more measurement), which either shows the fight too hard there or opens the search again.
@@ -351,9 +381,30 @@ export function steerHumanBoss(
   }
   const floor = floorHard || (best.hp <= hpLo + eps && best.dmg <= dLo + eps);
   const clamped = best.hp <= hpLo + eps || best.dmg <= dLo + eps || (!!o.adds && best.adds <= HUMAN_ADDS.floor + eps);
-  const cut = !aborted && best.miss > 0 && !floor ? why : undefined;
+  const cut = !aborted && (best.miss > 0 || why === "idle") && !floor ? why : undefined;
+  const idle = best.fights.filter((f) => f.cut === "idle").length;
   let result = best.m;
   if (result.verdict === "hard" && cut) result = { ...result, verdict: "unproven" };
+  // Cut by the rounds, the purse or the clock with nothing but too-hard measurements: never ship numbers a complete
+  // measurement found too hard. Ship the step the search would have taken next from its last complete measurement
+  // (or the floors if that step moves nothing), and say it is untested. A stall keeps its numbers (nothing moved them).
+  const nextUp = best.m.verdict === "hard" && !floor && (aborted || cut === "purse" || cut === "rounds") && last.m.verdict === "hard";
+  if (nextUp) {
+    adds = last.adds;
+    const s = step(last.fights, "hard", leanDir(last.m, pass));
+    if (last.dmg <= dLo + eps && s.hpMul >= 1) s.hpMul = HARD_STEP;
+    let nh = clamp(last.hp * s.hpMul, hpLo, hpHi);
+    let nd = clamp(last.dmg * Math.min(1, s.dmgMul), dLo, dHi);
+    let na = clamp(last.adds * Math.min(1, s.addsMul), HUMAN_ADDS.floor, 1);
+    nh = Math.min(nh, last.hp);
+    if (nh === last.hp && nd === last.dmg && na === last.adds) {
+      nh = hpLo;
+      nd = dLo;
+      if (o.adds) na = HUMAN_ADDS.floor;
+    }
+    best = { ...best, hp: nh, dmg: nd, adds: na };
+    result = { ...result, verdict: "unproven" };
+  }
   // Too easy for a person is either a fight won at once on every seed losing little health (judgeBoss), or, where the
   // window has an upper end on first-try wins (tough), one still above it that steering could not make harder (the
   // boss's damage at its ceiling, or a harder step that changed nothing): it stays easier than the difficulty promises.
@@ -363,8 +414,8 @@ export function steerHumanBoss(
   if (result.verdict === "ok" && result.firstTryShare > pass.firstTry[1] && (best.dmg >= dHi - eps || harderInVain) && !hardAbove.some((d) => d > best.dmg + eps)) result = { ...result, verdict: "trivial" };
   return {
     result, hp: r2(best.hp), damage: r2(best.dmg), adds: r2(best.adds), split: splitOf(best.fights), before, rounds, floor, clamped,
-    ...(aborted ? { aborted } : {}), ...(cut ? { cut } : {}), ...(extended > 0 ? { extended } : {}),
-    ...(best.m.verdict === "hard" && cut ? { measuredHard: true } : {}),
+    ...(aborted ? { aborted } : {}), ...(cut ? { cut } : {}), ...(extended > 0 ? { extended } : {}), ...(idle ? { idle } : {}),
+    ...(best.m.verdict === "hard" && cut ? { measuredHard: true } : {}), ...(nextUp ? { untested: true } : {}),
   };
 }
 
@@ -378,7 +429,7 @@ export function steerHumanBoss(
  * hold no shield, or whose adds are at their floor already, steps like a boss with none (code review 5, B1). Pure: the split, the step the totals suggest, the adds' current
  * multiplier.
  */
-export function splitStep(split: HurtSplit, s: { hpMul: number; dmgMul: number }, adds: number, verdict: HumanVerdict, shield = 0): { hpMul: number; dmgMul: number; addsMul: number } {
+export function splitStep(split: HurtSplit, s: { hpMul: number; dmgMul: number }, adds: number, verdict: HumanVerdict, shield = 0, unseen = false): { hpMul: number; dmgMul: number; addsMul: number } {
   const sN = shareOf(split, "summons", "arena");
   let { hpMul, dmgMul } = s;
   let addsMul = 1;
@@ -406,6 +457,7 @@ export function splitStep(split: HurtSplit, s: { hpMul: number; dmgMul: number }
   }
   // The gentler cut in health only while the adds decide the fight (their share of the damage, or of its length behind
   // a shield they hold) and can still be softened.
-  if ((sN >= HUMAN_ADDS.share || shield >= HUMAN_ADDS.shieldShare) && adds > HUMAN_ADDS.floor + 1e-9) hpMul = Math.max(hpMul, HUMAN_ADDS.hpStep);
+  // Summons no attempt has met yet (`unseen`) count as deciding it: their share was never measured.
+  if ((sN >= HUMAN_ADDS.share || shield >= HUMAN_ADDS.shieldShare || unseen) && adds > HUMAN_ADDS.floor + 1e-9) hpMul = Math.max(hpMul, HUMAN_ADDS.hpStep);
   return { hpMul, dmgMul, addsMul };
 }

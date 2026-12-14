@@ -12,6 +12,10 @@
 //   --out DIR      crops and frames (default $TMPDIR/gen-flows/state)
 //   --handin       also write the "after" frames of Heat Run to docs/feedback/streams/b-visuals/heat-run/
 //   --cameras chase,overhead,first   --port N
+//   --fire-art     also give the bundle the library's painted fire and smoke (fx:fire, fx:smoke), which
+//                  Heat Run's published bundle lacks, so the stages are measured with the flipbooks,
+//                  and adds the step "painted fire mirror <cam>"
+//   --fire-only    with --fire-art: only the painted fire mirror step, in each camera (about a minute)
 //
 // Steps (one PASS or FAIL line each; exit code 1 when any fails):
 //   stages <cam>     intact, dented, smoking, burning and wreck differ pairwise by more than a threshold
@@ -22,12 +26,21 @@
 //   heading <cam> h  intact and wreck use the same directional frame and flip at the same camera yaw,
 //                    the wreck is not the legacy single view, and the silhouette's long axis matches
 //   negative control the legacy single-view wreck forced in: the heading check must fail
+//   regional <step>  (state-regional-flow.mjs, skipped with --no-regional) in Lantern Fox's cellars on the
+//                    real 2D renderer: hurt enemy, opened chest, door open, door ajar (the stand-in)
+//   painted fire mirror <cam>  (--fire-art) a burning vehicle's painted flames cover about as many
+//                    pixels with the normal mirroring as with every flame unmirrored (the same instants,
+//                    the fire layer drawn and not drawn at dt 0); a culled mirrored flame (the quad sent
+//                    with a negative width, fb72baa9) shows as a ratio well under 1
+//   bake off the hot frame  the charred sheet was baked ahead and in slices: the longest slice one frame
+//                    paid is under the whole bake's time, and the burning body drew from the bake
 import { createRequire } from "node:module";
 import { mkdir, writeFile } from "node:fs/promises";
 import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
+import { spawnSync } from "node:child_process";
 import { build } from "esbuild";
 import { serve } from "./serve.mjs";
 import { axisDeltaDeg, calibrate, changedPct, changedPctIn, clipMask, meanAbsDiffIn, smokeRegion, diffMask, luminance, maskBox, meanAbsDiff, principalAxis } from "./pixels.mjs";
@@ -56,6 +69,13 @@ const SCORCH_MIN = 4;
 const MASK_THR = 40; // a pixel is the vehicle's when it differs from the empty ground by this (sum of RGB)
 const AVG = 10; // frames averaged per stage crop (6 apart in chase, where all five stages are compared; 3 elsewhere): smoke and flames move, their mean is the stage
 const CHANGE_THR = 45; // a pixel has changed when its RGB difference (sum of channels) exceeds this
+// Painted fire mirror: the light with the normal mirroring over the light unmirrored, within this of 1, and
+// at least this many flame pixels. Measured on the fixed renderer: one instant's ratio 0.986 to 1.019, the
+// eight summed 0.996 to 1.001 in the three cameras; with the mirrored flame culled (fb72baa9) 0.885 to 0.907.
+const FIRE_MIRROR_TOL = 0.04;
+const FIRE_MIN_PX = 200;
+const fireArt = process.argv.includes("--fire-art");
+const fireOnly = fireArt && process.argv.includes("--fire-only");
 const NOISE_MARGIN = 2; // a stage pair must differ by this many times the larger noise floor of the two // the ground under the wreck darker than before, in luminance
 
 let failed = 0;
@@ -69,6 +89,15 @@ await mkdir(join(root, "dev/dist/wreck"), { recursive: true });
 await mkdir(out, { recursive: true });
 const bundle = JSON.parse(readFileSync(join(root, "scripts/fixtures/heat-run.bundle.json"), "utf8"));
 bundle.assets.base = "/library/";
+if (process.argv.includes("--fire-art")) {
+  const lib = JSON.parse(readFileSync(join(repo, "library/manifest.json"), "utf8"));
+  for (const [slot, id] of [["fx:fire", "fx_fire_loop"], ["fx:smoke", "fx_smoke_seq"]]) {
+    const a = lib.assets.find((x) => x.id === id);
+    if (!a) throw new Error(`--fire-art: ${id} is not in the library`);
+    bundle.assets.assets[id] = a;
+    bundle.assets.slots[slot] = { asset: id };
+  }
+}
 await writeFile(join(root, "dev/dist/wreck/heat_run_flow.json"), JSON.stringify(bundle));
 await build({
   entryPoints: { wreck: join(root, "dev/wreck.ts") },
@@ -202,6 +231,24 @@ try {
     await open(cam);
     const { box, ground } = await boxOf();
     const full = cam === "chase";
+    if (fireArt) {
+      // Side-on to the camera (the harness turns the vehicle 0.5 rad off it), so the flames along the body stand apart on screen.
+      const h0 = await W8(() => window.__wreck.heading());
+      await W8((k) => window.__wreck.heading(k), h0 - 0.5);
+      await stage("burning");
+      await run(50);
+      const fc = await W8(([n, g, t]) => window.__wreck.fireCover(n, g, t), [8, 5, 60]);
+      const sum = (a, k) => a.reduce((t, v) => t + v[k], 0);
+      // The light the layer adds is the measure (overlapping flames hide a lost one in a pixel count); pixels are printed.
+      const flat = sum(fc.flat, 1), mir = sum(fc.mirrored, 1), ratio = mir / Math.max(1, flat);
+      const px = [sum(fc.flat, 0), sum(fc.mirrored, 0)];
+      const each = fc.flat.map((f, i) => fc.mirrored[i][1] / Math.max(1, f[1]));
+      numbers[`fireMirror_${cam}`] = { flat: fc.flat, mirrored: fc.mirrored, ratio: +ratio.toFixed(3), each: each.map((v) => +v.toFixed(3)), flames: fc.flames, mirroredFlames: fc.mirroredFlames };
+      result(px[0] >= FIRE_MIN_PX && fc.mirroredFlames > 0 && Math.abs(ratio - 1) <= FIRE_MIRROR_TOL, `painted fire mirror ${cam}`,
+        `${fc.flames} painted flames, ${fc.mirroredFlames} drawn mirrored; light the fire layer adds over 8 instants: unmirrored ${flat}, normal ${mir}, ratio ${ratio.toFixed(3)} (tolerance ${FIRE_MIRROR_TOL}; one instant's ratio ${Math.min(...each).toFixed(3)} to ${Math.max(...each).toFixed(3)}); pixels ${px[0]} and ${px[1]} (${(px[1] / Math.max(1, px[0])).toFixed(3)})`);
+      await W8((k) => window.__wreck.heading(k), h0);
+      if (fireOnly) continue;
+    }
     if (handin) await mkdir(handDir, { recursive: true });
     const r = await cycle(cam, box, { all: full, noise: true, gap: full ? 6 : 3, snaps: handin ? handDir : null });
     // Step 1 (all stages in chase; intact, burning and wreck elsewhere).
@@ -249,6 +296,16 @@ try {
       `body mask ${bodyPx} px, fire region ${firePx} px; noise body ${names.map((k) => `${k} ${f2(nA[k])}`).join(", ")}; noise fire % ${names.map((k) => `${k} ${f2(nB[k])}`).join(", ")}`);
     for (const c of checked)
       console.log(`   ${c.ok ? "ok " : "LOW"} ${cam} ${c.k}: body ${f2(c.A)} (${f2(c.ra)} x noise${c.okA ? ", clears" : ""}), fire ${f2(c.B)}% (${f2(c.rb)} x${c.okB ? ", clears" : ""})${c.both ? " [needs both]" : ""}; information: fire mean ${f2(c.C)} (${f2(c.rc)} x), box ${f2(c.box)}%`);
+    // The charred bake off the hot frame (review 5 f8): queued when the vehicle started smoking and
+    // spread over frames, so no frame pays the whole sheet; the burning body drew from the bake.
+    if (full) {
+      const b = await W8(() => window.__wreck.bake());
+      numbers.bake = b;
+      const st = b.stats ?? {};
+      const drew = r.dbg.burning?.source === "derived" && r.dbg.burning.frames >= 5;
+      result(!!b.sheet && st.bakes >= 1 && drew && st.maxPumpMs < b.syncMs, "bake off the hot frame",
+        `sheet ${b.sheet}: whole bake at once ${b.syncMs} ms (what the frame a vehicle first burnt paid before); now the longest slice on one frame ${st.maxPumpMs} ms (budget ${b.budgetMs}), the bake ${st.lastBakeMs} ms over ${st.lastBakeFrames} frames, ${st.bakes} bake(s); burning drew ${r.dbg.burning?.source} with ${r.dbg.burning?.frames} frames`);
+    }
     // Step 2 in chase: the blast.
     if (full) {
       const burn = luminance(r.crops.burning);
@@ -286,6 +343,19 @@ try {
 } finally {
   await browser.close();
   server.close();
+}
+// The regional step (ACCEPTANCE 2.1): a regional fixture on the real 2D renderer, by pixels inside each
+// entity's silhouette (state-regional-flow.mjs, its own harness and its own browser, about 30 s).
+if (!process.argv.includes("--no-regional") && !fireOnly) {
+  const tr = Date.now();
+  const rr = spawnSync(process.execPath, [join(root, "scripts/state-regional-flow.mjs"), "--out", join(out, "regional")], { encoding: "utf8", timeout: 600000 });
+  const lines = `${rr.stdout ?? ""}`.split("\n").filter((l) => /^(PASS|FAIL) /.test(l) && !/regional state visuals:/.test(l));
+  for (const l of lines) {
+    if (l.startsWith("FAIL")) failed++;
+    console.log(l.replace(/^(PASS|FAIL) /, "$1 regional "));
+  }
+  if (rr.status !== 0 && !lines.some((l) => l.startsWith("FAIL"))) result(false, "regional", `exit ${rr.status}: ${`${rr.stderr ?? ""}`.slice(-300)}`);
+  numbers.regionalSeconds = Math.round((Date.now() - tr) / 1000);
 }
 numbers.seconds = Math.round((Date.now() - t0) / 1000);
 await writeFile(join(out, "state-flow.json"), JSON.stringify(numbers, null, 1));

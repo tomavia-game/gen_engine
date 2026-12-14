@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CharCache, charKey, charPixels, crumpleOf, WRECK_CRUMPLE } from "./derive";
+import { CharCache, charKey, charPixels, crumpleOf, seedOf, WRECK_CRUMPLE } from "./derive";
 
 /** A w x h image filled with one colour, with a transparent border column. */
 function image(w: number, h: number, rgb: [number, number, number], a = 255): Uint8ClampedArray {
@@ -71,6 +71,94 @@ describe("CharCache", () => {
     expect(charKey("a", { x: 1, y: 2, w: 3, h: 4 })).toBe("char|a|1,2,3,4");
     cache.clear();
     expect(cache.size).toBe(0);
+  });
+});
+
+/** A canvas stand-in for Node: a 2D context over a plain RGBA buffer (drawImage fills a grey body). */
+function fakeCanvas(log: string[]): (w: number, h: number) => HTMLCanvasElement {
+  return (w, h) => {
+    const data = new Uint8ClampedArray(w * h * 4);
+    const g = {
+      drawImage: () => {
+        log.push("draw");
+        // A grey body with a bright window and a few colours, so the char pass has something to do.
+        for (let i = 0; i < data.length; i += 4) data.set([(i * 7) % 256, 140, (i * 3) % 256, (i / 4) % 9 === 0 ? 0 : 255], i);
+      },
+      getImageData: (_x: number, y: number, bw: number, bh: number) => ({ data: data.slice(y * w * 4, (y + bh) * w * 4), width: bw, height: bh }),
+      putImageData: (d: { data: Uint8ClampedArray }, _x: number, y: number) => {
+        log.push("put");
+        data.set(d.data, y * w * 4);
+      },
+    };
+    return { width: w, height: h, getContext: () => g } as unknown as HTMLCanvasElement;
+  };
+}
+
+describe("CharCache off the hot frame (review 5 f8)", () => {
+  const img = { width: 512, height: 256 } as unknown as HTMLCanvasElement;
+
+  it("queues a bake on want, spreads it over pumps within the budget, then serves it", () => {
+    const log: string[] = [];
+    // A clock that moves 1 ms each time it is read: a band of rows "costs" a millisecond.
+    let t = 0;
+    const cache = new CharCache<string>((c) => `tex${c.width}`, () => undefined, fakeCanvas(log), () => t++);
+    expect(cache.want("veh_sedan", img)).toBeUndefined();
+    expect(cache.want("veh_sedan", img)).toBeUndefined();
+    expect(cache.pending).toBe(1);
+    expect(log).toEqual([]);
+    const v0 = cache.version;
+    let pumps = 0;
+    while (cache.pending && pumps < 100) {
+      cache.pump(3);
+      pumps++;
+    }
+    expect(pumps).toBeGreaterThan(2);
+    // The budget (3) plus the clock's own reads around it (each read moves this clock by 1).
+    expect(cache.stats.maxPumpMs).toBeLessThanOrEqual(8);
+    expect(cache.stats.lastBakeFrames).toBe(pumps);
+    expect(cache.version).toBe(v0 + 1);
+    expect(log[0]).toBe("draw");
+    expect(log.length).toBeGreaterThan(2);
+    expect(cache.want("veh_sedan", img)).toBe("tex512");
+    expect(cache.pump()).toBe(0);
+  });
+
+  it("pumps bake the same pixels as one bake on the spot", () => {
+    const a: Uint8ClampedArray[] = [];
+    const grab = (c: HTMLCanvasElement) => (a.push((c.getContext("2d") as unknown as { getImageData(x: number, y: number, w: number, h: number): { data: Uint8ClampedArray } }).getImageData(0, 0, c.width, c.height).data), "t");
+    let t = 0;
+    const slow = new CharCache<string>(grab, () => undefined, fakeCanvas([]), () => (t += 2));
+    slow.want("veh_van", img);
+    while (slow.pending) slow.pump(3);
+    const now = new CharCache<string>(grab, () => undefined, fakeCanvas([]));
+    now.get("veh_van", img);
+    expect(a).toHaveLength(2);
+    expect(a[0]).toEqual(a[1]);
+    // And the same as the pure pass over the whole image at once.
+    const whole = new Uint8ClampedArray(512 * 256 * 4);
+    for (let i = 0; i < whole.length; i += 4) whole.set([(i * 7) % 256, 140, (i * 3) % 256, (i / 4) % 9 === 0 ? 0 : 255], i);
+    charPixels(whole, 512, 256, { seed: seedOf("veh_van"), cell: 2 });
+    expect(a[0]).toEqual(whole);
+  });
+
+  it("get finishes a queued bake at once; clear drops the queue and moves the epoch", () => {
+    const cache = new CharCache<string>(() => "t", () => undefined, fakeCanvas([]));
+    cache.want("a", img);
+    expect(cache.get("a", img)).toBe("t");
+    expect(cache.pending).toBe(0);
+    cache.want("b", img);
+    const e0 = cache.epoch;
+    cache.clear();
+    expect(cache.epoch).toBe(e0 + 1);
+    expect(cache.pending).toBe(0);
+    expect(cache.has("a")).toBe(false);
+  });
+
+  it("remembers a bake that cannot be read as failed (null), not pending", () => {
+    const cache = new CharCache<string>(() => "t", () => undefined, () => null);
+    cache.want("x", img);
+    cache.pump();
+    expect(cache.want("x", img)).toBeNull();
   });
 });
 

@@ -13,11 +13,16 @@
  * happened; with no job (a stored bundle, a fixture) they are recomputed offline from the library exactly as
  * the offline picker scores them.
  */
-import type { Asset, AssetManifest, GameSpec, ResolvedAssets, VisualBaseCoverage, VisualBaseHow, VisualBaseItem } from "@gen/spec";
+import type { Asset, AssetManifest, GameSpec, ResolvedAssets, VisualBaseCoverage, VisualBaseHow, VisualBaseItem, VisualBaseOutcome } from "@gen/spec";
 import type { SlotNeed } from "../assets/slots";
 import { openNeeds } from "../assets/open";
 import { POOR_TEXT_SCORE, entityNeeds, rank } from "../assets/offline";
-import { kindContext, wrongKind } from "./kind";
+import { kindContext, wrongKind, type KindContext } from "./kind";
+import { ineligible, ineligibleKind, onScreen } from "../assets/onscreen";
+import { cardHeroMismatch } from "../assets/cardhero";
+import { slotName } from "./names";
+import { tradeMismatch } from "./trade";
+import type { JudgeSkip } from "./judge";
 
 /** As the asset job left the pick (resolve.ts `PickFit`): `wrong_kind` is the picker's own verdict. */
 export type Fit = "good" | "ok" | "poor" | "wrong_kind" | "none";
@@ -40,19 +45,15 @@ function nameOf(spec: GameSpec, key: string): string {
 }
 
 /**
- * How prominent a slot is, for ordering the report and spending images: the hero, the starting vehicle,
- * the final boss, the other bosses, named characters, signature enemies, then the rest.
+ * How prominent a slot is, for ordering the report and spending images: how much the thing is on screen, by the
+ * one rule in assets/onscreen.ts (the hero, the start vehicle, the bosses, the held weapon, the currency...).
  */
 export function prominence(spec: GameSpec, n: SlotNeed): number {
-  if (n.key === "player") return 100;
-  if (spec.open?.startVehicle && n.key === `vehicle:${spec.open.startVehicle}`) return 95;
-  if (n.genPriority > 0) return n.genPriority;
-  const head = n.key.split(":")[0];
-  return head === "npc" ? 45 : head === "vehicle" ? 35 : head === "creature" ? 30 : head === "ped" ? 25 : head === "enemy" ? 20 : head === "weapon" ? 15 : head === "item" ? 10 : 5;
+  return onScreen(spec, n.key);
 }
 
-/** Kinds a single generated image can stand for: not vehicles (a directional sheet of five views and a top view) and not textures. */
-export const generatable = (n: SlotNeed): boolean => !["vehicle", "texture", "cap", "backdrop"].includes(n.kind);
+/** Kinds a single generated image can stand for (assets/onscreen.ts `ineligibleKind`): not vehicles, projectiles, world pieces or portraits. */
+export const generatable = (n: SlotNeed): boolean => !ineligibleKind(n);
 
 /** The offline picker's poor flag for an asset already chosen (for bundles with no job to ask). */
 function offlinePoor(manifest: AssetManifest, n: SlotNeed, id: string): boolean {
@@ -61,18 +62,57 @@ function offlinePoor(manifest: AssetManifest, n: SlotNeed, id: string): boolean 
   return c.text < POOR_TEXT_SCORE || (!!n.prefer[0] && !c.asset.roles.includes(n.prefer[0]) && n.kind !== "item");
 }
 
+/** What the asset job did about one slot that wanted an image (AssetJob's record, `planView().outcomes`). */
+export interface SpriteOutcome {
+  outcome: VisualBaseOutcome | "generated";
+  /** In plain words; for `rejected`, the check's or the judge's own words. */
+  why: string;
+  /** With `generated`: whether the judge of kind passed the image or could not run (then the mechanical checks alone held it). */
+  judged?: "passed" | "not_judged";
+  /** With `not_judged`: why the judge could not run, by class (visuals/judge.ts `JudgeSkip`). */
+  cause?: JudgeSkip;
+}
+
 export interface BaseInput {
   /** Fits as the asset stage left them; absent: recomputed offline. */
   fits?: ReadonlyMap<string, Fit>;
-  /** Why the job made no image where one was wanted ("image cap reached", "behind schedule", "images off"). */
+  /** Why the job made no image where one was wanted and its record says nothing of the slot ("images off", "behind schedule"). */
   noImageWhy?: string;
+  /** The outcome that goes with `noImageWhy`; inferred from its words when absent. */
+  noImageOutcome?: VisualBaseOutcome;
   /** Keys whose image call failed or was refused. */
   failed?: ReadonlySet<string>;
+  /** The asset job's record of each slot it queued for an image. */
+  outcomes?: ReadonlyMap<string, SpriteOutcome>;
 }
 
 export interface BaseResult extends VisualBaseCoverage {
   /** Every slot with its class, prominence first (the report keeps only the non-fits). */
   all: (VisualBaseItem & { need: SlotNeed; prominence: number })[];
+}
+
+/**
+ * The plan's class of one slot's pick, the classifier the sprite queue (assets/spend.ts) and the report share.
+ * `wrong` is the judge of kind's reason (visuals/kind.ts asks the picker first), `trade` a person of another trade
+ * than the look asks (trade.ts), `cardHero` the title card's refusal of the hero's pick (#63: the game's hero would
+ * differ from the card).
+ */
+export function classifyPick(spec: GameSpec, n: SlotNeed, id: string | undefined, a: Asset | undefined, o: { ctx: KindContext; fit?: Fit; manifest: AssetManifest; slotAsset?: (k: string) => string | undefined }):
+  { how: VisualBaseHow; wrong?: string; cardHero?: string; trade?: string } {
+  if (!id) return { how: "none" };
+  if (id.startsWith("gen:")) return { how: "generated" };
+  if (id.startsWith("ref:")) return { how: "reused" };
+  // The picker's verdict on the job's pick comes first; the report's own check (which asks the same judge) covers
+  // stored bundles, which have no job, and adds the setting, the law and one look.
+  const wrong = wrongKind(n, a, o.ctx, nameOf(spec, n.key), o.slotAsset) ?? (o.fit === "wrong_kind" ? "the picker found no asset of the kind the look names" : undefined);
+  if (wrong) return { how: "wrong_kind", wrong };
+  const poor = o.fit ? o.fit === "poor" || o.fit === "none" : offlinePoor(o.manifest, n, id);
+  if (poor) return { how: "poor" };
+  // A person of another trade than the look asks (trade.ts): a fit, not a kind, so poor.
+  const trade = tradeMismatch(n.key, n.text, a);
+  if (trade) return { how: "poor", trade };
+  const cardHero = n.key === "player" && a ? cardHeroMismatch(n.text, a) : undefined;
+  return cardHero ? { how: "poor", cardHero } : { how: "matched" };
 }
 
 /** The base coverage of a game's resolved assets. */
@@ -82,46 +122,51 @@ export function baseCoverage(spec: GameSpec, resolved: ResolvedAssets, manifest:
   const ctx = kindContext(spec);
   const slotAsset = (k: string) => resolved.slots[k]?.asset || undefined;
   const all: BaseResult["all"] = [];
+  let passed = 0, notJudged = 0;
   for (const n of baseNeeds(spec)) {
     const id = slotAsset(n.key);
-    const base = { slot: n.key, look: n.text.slice(0, 120), need: n, prominence: prominence(spec, n) };
-    if (!id) {
-      all.push({ ...base, how: "none", why: whyNoImage(n, input) });
+    const name = slotName(spec, n.key);
+    const base = { slot: n.key, look: n.text.slice(0, 120), ...(name ? { name } : {}), need: n, prominence: prominence(spec, n) };
+    const c = classifyPick(spec, n, id, id ? assetOf(id) : undefined, { ctx, fit: input.fits?.get(n.key), manifest, slotAsset });
+    if (c.how === "generated") {
+      const j = input.outcomes?.get(n.key)?.judged;
+      if (j === "passed") passed++;
+      else if (j === "not_judged") notJudged++;
+    }
+    if (c.how === "generated" || c.how === "reused" || c.how === "matched") {
+      const j = c.how === "generated" ? input.outcomes?.get(n.key)?.judged : undefined;
+      all.push({ ...base, how: c.how, ...(id ? { asset: id } : {}), ...(j ? { checked: j === "passed" } : {}) });
       continue;
     }
-    if (id.startsWith("gen:")) {
-      all.push({ ...base, how: "generated", asset: id });
-      continue;
-    }
-    if (id.startsWith("ref:")) {
-      all.push({ ...base, how: "reused", asset: id });
-      continue;
-    }
-    const a = assetOf(id);
-    // The picker's verdict on the job's pick comes first; the report's own check (which asks the same judge) covers
-    // stored bundles, which have no job, and adds the setting, the law and one look.
-    const wrong = wrongKind(n, a, ctx, nameOf(spec, n.key), slotAsset) ?? (input.fits?.get(n.key) === "wrong_kind" ? "the picker found no asset of the kind the look names" : undefined);
-    if (wrong) {
-      all.push({ ...base, how: "wrong_kind", asset: id, why: `${wrong}; ${whyNoImage(n, input, true)}` });
-      continue;
-    }
-    const fit = input.fits?.get(n.key);
-    const poor = fit ? fit === "poor" || fit === "none" : offlinePoor(manifest, n, id);
-    all.push(poor ? { ...base, how: "poor", asset: id, why: whyNoImage(n, input) } : { ...base, how: "matched", asset: id });
+    const w = whyNoImage(spec, n, input);
+    const what = c.wrong ?? c.trade ?? (c.cardHero ? `the title card refuses it as the hero (${c.cardHero})` : undefined);
+    all.push({ ...base, how: c.how, ...(id ? { asset: id } : {}), why: what ? `${what}; ${w.why}` : w.why, outcome: w.outcome });
   }
   all.sort((a, b) => b.prominence - a.prominence || a.slot.localeCompare(b.slot));
   const count = (h: VisualBaseHow) => all.filter((x) => x.how === h).length;
-  const items = all.filter((x) => x.how === "poor" || x.how === "wrong_kind" || x.how === "none").slice(0, 40)
-    .map(({ slot, how, look, asset, why }) => ({ slot, how, look, ...(asset ? { asset } : {}), ...(why ? { why } : {}) }));
-  return { matched: count("matched"), poor: count("poor"), wrong_kind: count("wrong_kind"), generated: count("generated"), reused: count("reused"), none: count("none"), items, all };
+  const row = ({ slot, how, look, asset, why, outcome, name, checked }: BaseResult["all"][number]): VisualBaseItem =>
+    ({ slot, how, look, ...(asset ? { asset } : {}), ...(why ? { why } : {}), ...(outcome ? { outcome } : {}), ...(name ? { name } : {}), ...(checked !== undefined ? { checked } : {}) });
+  const items = all.filter((x) => x.how === "poor" || x.how === "wrong_kind" || x.how === "none").slice(0, 40).map(row);
+  const made = all.filter((x) => x.how === "generated").slice(0, 10).map(row);
+  const rejected = all.filter((x) => x.outcome === "rejected").length;
+  return {
+    matched: count("matched"), poor: count("poor"), wrong_kind: count("wrong_kind"), generated: count("generated"), reused: count("reused"), none: count("none"), items,
+    ...(input.outcomes ? { judged: { passed, notJudged, rejected } } : {}), made, all,
+  };
 }
 
-/** Why no image replaced a slot that fits badly. */
-function whyNoImage(n: SlotNeed, input: BaseInput, rated = false): string {
-  if (!generatable(n)) return "never generated for this kind (a vehicle needs a sheet of five directional views)";
-  if (input.failed?.has(n.key)) return "its image failed or was refused";
-  // Since issue #61 the early pass also generates for wrong-kind picks; a stored bundle made before that kept them.
-  if (rated && n.genPriority > 0 && !input.noImageWhy) return "the picker rated it a fit, so no image was asked for (a bundle made before issue #61)";
-  if (n.genPriority <= 0) return "never generated at this priority (only the hero, bosses and three signature enemies are)";
-  return input.noImageWhy ?? "no image left in the game's allowance";
+/** What `noImageWhy`'s words say happened, for callers that give only the words. */
+const outcomeOfWords = (why: string): VisualBaseOutcome =>
+  /switched off|images are off/.test(why) ? "images_off" : /schedule|deadline/.test(why) ? "deadline" : /spend cap|dollar/.test(why) && !/count/.test(why) ? "dollar_cap" : /allowance|cap/.test(why) ? "allowance" : "not_asked";
+
+/** Why no image replaced a slot that needs one, with the one outcome the record gives it. */
+function whyNoImage(spec: GameSpec, n: SlotNeed, input: BaseInput): { outcome: VisualBaseOutcome; why: string } {
+  const never = ineligible(spec, n);
+  if (never) return { outcome: "not_eligible", why: `never generated: ${never}` };
+  const rec = input.outcomes?.get(n.key);
+  if (rec && rec.outcome !== "generated") return { outcome: rec.outcome, why: rec.why };
+  if (input.failed?.has(n.key)) return { outcome: "failed", why: "its image failed or was refused" };
+  if (input.noImageWhy) return { outcome: input.noImageOutcome ?? outcomeOfWords(input.noImageWhy), why: input.noImageWhy };
+  // A stored bundle, or a job that kept no record: nothing says an image was asked for.
+  return { outcome: "not_asked", why: "no image was asked for (the bundle carries no record of the job's images)" };
 }

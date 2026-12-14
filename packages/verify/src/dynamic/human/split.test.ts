@@ -61,6 +61,11 @@ describe("sharing a damage step between the boss and its adds", () => {
     expect(splitStep(split(90, 10), { hpMul: 0.4, dmgMul: 0.6 }, 1, "hard")).toEqual({ hpMul: 0.4, dmgMul: 0.6, addsMul: 1 });
   });
 
+  it("summons no attempt has met yet count as deciding the fight (their share was never measured)", () => {
+    expect(splitStep(split(100, 0), { hpMul: 0.4, dmgMul: 0.6 }, 1, "hard", 0, true).hpMul).toBe(HUMAN_ADDS.hpStep);
+    expect(splitStep(split(100, 0), { hpMul: 0.4, dmgMul: 0.6 }, 1, "hard", 0, false).hpMul).toBe(0.4);
+  });
+
   it("the gentler cut in health holds only while the adds can still be softened", () => {
     expect(splitStep(split(20, 80), { hpMul: 0.4, dmgMul: 0.6 }, 1, "hard").hpMul).toBe(HUMAN_ADDS.hpStep);
     // Adds at their floor already: the boss's health takes the whole step.

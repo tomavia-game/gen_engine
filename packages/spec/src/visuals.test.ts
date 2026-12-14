@@ -3,7 +3,7 @@ import { DAMAGE_STAGES, damageStage } from "./destruction";
 import { Flag } from "./sim";
 import { VEHICLE } from "./tuning";
 import { slot } from "./slots";
-import { FX_NAMES, VEHICLE_VISUAL, VISUAL_STATES, WRECK_CLASSES, WRECK_CLASS_OF, vehicleVisualState } from "./visuals";
+import { FX_NAMES, VEHICLE_VISUAL, VISUAL_STATES, VISUAL_STATE_WORDS, WRECK_CLASSES, WRECK_CLASS_OF, vehicleVisualState } from "./visuals";
 import { VEHICLE_KINDS } from "./vocab";
 
 describe("visual states", () => {
@@ -27,6 +27,14 @@ describe("visual states", () => {
     expect(vehicleVisualState({ hp: 0, maxHp: 200, flags: Flag.Wrecked })).toBe("wreck");
     expect(VEHICLE_VISUAL.smokeAt).toBe(VEHICLE.stage.dented);
     expect(VEHICLE_VISUAL.fireAt).toBe(VEHICLE.stage.smoking);
+  });
+
+  it("gives every state plain words for the creator's page, and nothing else", () => {
+    expect(Object.keys(VISUAL_STATE_WORDS).sort()).toEqual(VISUAL_STATES.map((s) => s.id).sort());
+    for (const w of Object.values(VISUAL_STATE_WORDS)) {
+      expect(w.plain).not.toMatch(/\{name\}/);
+      expect(w.plain.length).toBeLessThan(40);
+    }
   });
 
   it("names only known effects and gives every state a stand-in", () => {

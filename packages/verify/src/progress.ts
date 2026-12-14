@@ -2,6 +2,7 @@
  * Lock-and-key and win reachability, reported from the abstract state search.
  */
 import type { Ctx } from "./context";
+import { unusedItems } from "./uses";
 import { buildModel, INF, type Model } from "./solver/model";
 import { Engine, search, trace, type SearchResult, type Union } from "./solver/search";
 import { Explainer, formatWhy, type Why } from "./solver/explain";
@@ -129,6 +130,14 @@ export function checkProgress(ctx: Ctx): void {
       `Name it in a treasure or secret beat ref, a drop, a shop or a give_item action, or delete it.`);
   });
 
+  // Plain items (currency, quest items) that nothing reads (round B, Straw Sentinel): picking them up does nothing.
+  const unused = new Set(unusedItems(spec));
+  spec.items.forEach((it, ii) => {
+    if (!unused.has(it.id)) return;
+    ctx.add("item.no_use", `items[${ii}]`, `Nothing reads ${it.id} (${it.kind}): no shop, gate, objective, condition, rule or recipe uses it, so picking it up does nothing.`,
+      it.kind === "currency" ? "Sell something for it in a shop, or make it a collectible the HUD counts." : "Use it in a quest objective, gate or delivery, or delete it.");
+  });
+
   // Keys that open nothing.
   const anonymousDoors = new Set(spec.regions.filter((r) => r.beats.some((b) => b.beat === "key_door" && !b.ref)).map((r) => r.id));
   spec.items.forEach((it, ii) => {
@@ -167,8 +176,8 @@ function everMet(m: Model, u: Union, id: string): boolean {
   }
 }
 
-/** Find a reachable state from which no win is reachable, and explain it. */
-function reportSoftlock(ctx: Ctx, model: Model, res: SearchResult): void {
+/** A reachable state from which no win is reachable (the one progress.softlock reports), or -1. */
+export function softlockNode(res: SearchResult): number {
   const { nodes } = res;
   const pred: number[][] = nodes.map(() => []);
   nodes.forEach((n, i) => n.succ.forEach((j) => pred[j]!.push(i)));
@@ -179,7 +188,13 @@ function reportSoftlock(ctx: Ctx, model: Model, res: SearchResult): void {
     const i = stack.pop()!;
     for (const p of pred[i]!) if (!canWin[p]) { canWin[p] = 1; stack.push(p); }
   }
-  const stuck = nodes.findIndex((n, i) => !canWin[i] && !n.s.lost && n.s.won === 0);
+  return nodes.findIndex((n, i) => !canWin[i] && !n.s.lost && n.s.won === 0);
+}
+
+/** Find a reachable state from which no win is reachable, and explain it. */
+function reportSoftlock(ctx: Ctx, model: Model, res: SearchResult): void {
+  const { nodes } = res;
+  const stuck = softlockNode(res);
   if (stuck < 0) return;
 
   // Explain from what is still possible after the fatal step.

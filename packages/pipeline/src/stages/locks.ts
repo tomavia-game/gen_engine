@@ -117,3 +117,49 @@ export function deadLocks(spec: Spec, before?: Spec): { spec: Spec; changes: str
   pruneDangling(s, () => {});
   return { spec: parseSpec(s), changes };
 }
+
+/**
+ * Leaking key doors (stream A's clock tower, rep 3). A door the generated world lets the player get round is the
+ * generator's fault, and when it is the only lock on the way, failing the whole job for it is worse than opening
+ * it. The one place that decides: a door named by `inject.gate_leaks` may be opened, even when locks are core, only
+ * when door checks ran on two or more world seeds and the door leaked on two or more of them and on at least two thirds of them (not strictly every one: a run that softlocks early never reaches the door). A lock the bot is merely stuck
+ * at (no leak) is never opened here: the core's lock rule still refuses that.
+ */
+export function leakingDoorsToOpen(leaks: ReadonlyMap<string, ReadonlySet<number>>, played: ReadonlySet<number>): string[] {
+  if (played.size < 2) return [];
+  // "Every seed tried" as far as the report can tell: a full run whose door checks ran out of time (or never got
+  // to the door) reports no leak but proves nothing, and a run says which. So: leaked on at least two seeds and on
+  // at least two thirds of the seeds whose door checks ran (rep 3: three of four; the fourth softlocked early).
+  return [...leaks].filter(([, seeds]) => seeds.size >= 2 && seeds.size * 3 >= played.size * 2).map(([door]) => door).sort();
+}
+
+/** The door a gate-leak issue names ("... door <id> in <area> let the player ..."), if any. */
+export function leakingDoorOf(message: string): string | undefined {
+  return /\bdoor (\S+) in \S+ let the player/.exec(message)?.[1];
+}
+
+/** Opens exactly these doors and the connection gates that repeat their lock on the same way; then `deadLocks`. */
+export function openLeakingDoorsFix(doors: string[]): Fix {
+  return {
+    name: `open_leak:${doors.join(",")}`,
+    apply(spec) {
+      if (!doors.length || spec.open) return { spec, changes: [] };
+      const s = clone(spec);
+      const changes: string[] = [];
+      for (const o of s.objects) {
+        if (!doors.includes(o.id) || !o.gate) continue;
+        const g = o.gate;
+        delete o.gate;
+        changes.push(`door ${o.id}: the world let the player round it on most seeds tried (at least two, and two thirds of those whose door checks ran); its ${g.kind} gate (${g.ref}) opened`);
+        // The same lock on the way out of its region goes too, so no key is left for nothing.
+        for (const c of s.regions.find((r) => r.id === o.region)?.connections ?? []) {
+          if (c.gate && c.gate.ref === g.ref && ["key", "items"].includes(c.gate.kind)) (delete c.gate, changes.push(`the way from ${o.region} to ${c.to}: the same ${g.ref} lock opened`));
+        }
+      }
+      if (!changes.length) return { spec, changes };
+      const out = deadLocks(s, spec);
+      pruneDangling(out.spec, () => {});
+      return { spec: parseSpec(out.spec), changes: [...changes, ...out.changes] };
+    },
+  };
+}

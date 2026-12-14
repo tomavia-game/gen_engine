@@ -10,17 +10,157 @@
  *
  * Pure: no React, no fetching.
  */
-import type { Job } from "@gen/spec";
+import type { Job, VisualBaseItem, VisualBaseOutcome } from "@gen/spec";
+import { VISUAL_STATE_WORDS } from "@gen/spec";
 import { SAVANT_COPY } from "./models";
 
-/** Plain lines from the visual plan's counts. Empty when the job has no plan (jobs made before it). */
+type Visuals = NonNullable<Job["visuals"]>;
+type StateRow = Visuals["items"][number];
+type BaseRow = VisualBaseItem;
+
+/** "a, b and c". */
+function andList(xs: readonly string[]): string {
+  return xs.length <= 1 ? (xs[0] ?? "") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`;
+}
+
+/** A name as it reads inside a sentence: "The Rime Warden" becomes "the Rime Warden". */
+const midSentence = (name: string): string => name.trim().replace(/^The\s/, "the ");
+
+/** States that are a thing's resting look: true, but no example of what the game can show. */
+const RESTING = new Set(["object.closed", "object.off"]);
+
+/**
+ * Up to three examples of what THIS game can show, from the plan's own rows (which come most seen first:
+ * the reach walk orders them by how often a player meets each state). One per family and one per kind of
+ * state, so the three differ; the hero's own states are left out (every game has them). A row whose state
+ * has no plain words is skipped: no example is better than a wrong one.
+ */
+export function stateExamples(items: readonly StateRow[] | undefined, max = 3): string[] {
+  const out: string[] = [];
+  const families = new Set<string>();
+  const kinds = new Set<string>();
+  for (const it of items ?? []) {
+    if (out.length >= max) break;
+    const words = VISUAL_STATE_WORDS[it.state];
+    const [family = "", kind = ""] = it.state.split(".");
+    if (!words || family === "player" || RESTING.has(it.state) || families.has(family) || kinds.has(kind)) continue;
+    families.add(family);
+    kinds.add(kind);
+    out.push(it.name?.trim() ? words.named.replace("{name}", midSentence(it.name)) : words.plain);
+  }
+  return out;
+}
+
+/** Plain words for a kind of slot, when the record carries no name for the thing. */
+const SLOT_WORDS: Record<string, string> = {
+  enemy: "an enemy", boss: "a boss", npc: "a character", ped: "a passer-by", item: "an item", weapon: "a weapon",
+  vehicle: "a vehicle", creature: "an animal", proj: "a shot", block: "a block",
+};
+
+/**
+ * What the creator calls a slot's thing: the hero, the game's own name for it, else its id read as words when the
+ * id is plain words ("ink_blot": Ink Blot; ids are made from names), else the kind of thing.
+ */
+export function thingName(r: Pick<BaseRow, "slot" | "name">): string {
+  if (r.slot === "player") return "the hero";
+  if (r.name?.trim()) return midSentence(r.name);
+  const [head = "", id = ""] = r.slot.split(":");
+  if (/^[a-z]+(_[a-z]+)*$/.test(id) && head !== "proj") return id.split("_").map((w) => w[0]!.toUpperCase() + w.slice(1)).join(" ");
+  return SLOT_WORDS[head] ?? "a thing";
+}
+
+/** Up to `max` distinct names; the caller states the count. */
+function names(rows: readonly Pick<BaseRow, "slot" | "name">[], max = 3): string[] {
+  return [...new Set(rows.map(thingName))].slice(0, max);
+}
+
+/**
+ * Why things kept a library picture that does not fit, in plain words, one per outcome. `not_asked` says nothing
+ * a creator can use, so it has no line.
+ */
+export const OUTCOME_WORDS: Partial<Record<VisualBaseOutcome, string>> = {
+  not_eligible: "vehicles, shots and things seen only briefly are never drawn new",
+  allowance: "this game's number of new pictures went to the things you see most",
+  dollar_cap: "the spending limit for new pictures was reached",
+  deadline: "the build ran out of time before their turn came",
+  failed: "drawing a new picture failed",
+  rejected: "a new picture was drawn but showed the wrong thing, so it was thrown away",
+  images_off: "new pictures were switched off for this game",
+};
+
+/** Why the poor fits keep their library picture, most common first (ties: the most prominent first). */
+export function reasons(rows: readonly BaseRow[]): { outcome: VisualBaseOutcome; n: number }[] {
+  const counts = new Map<VisualBaseOutcome, number>();
+  for (const r of rows) if (r.outcome && OUTCOME_WORDS[r.outcome]) counts.set(r.outcome, (counts.get(r.outcome) ?? 0) + 1);
+  return [...counts].map(([outcome, n]) => ({ outcome, n })).sort((a, b) => b.n - a.n);
+}
+
+/** One line: why they keep the library picture; the main reason, and a second one when they do not all share it. */
+function reasonLine(rows: readonly BaseRow[], count: number): string | undefined {
+  const rs = reasons(rows);
+  const [first, second] = rs;
+  if (!first) return undefined;
+  if (first.n === count) return `${count === 1 ? "It keeps" : "They keep"} the library picture because ${OUTCOME_WORDS[first.outcome]}.`;
+  if (first.n * 2 > count) return `Most keep it because ${OUTCOME_WORDS[first.outcome]}.`;
+  return `Some keep it because ${OUTCOME_WORDS[first.outcome]}${second ? `; some because ${OUTCOME_WORDS[second.outcome]}` : ""}.`;
+}
+
+/** "a, b and c", or "a, b, c and 2 more" when the count is larger than the names shown. */
+function withMore(shown: readonly string[], count: number): string {
+  return count > shown.length ? `${shown.join(", ")} and ${count - shown.length} more` : andList(shown);
+}
+
+const pictures = (n: number) => `${n} new ${n === 1 ? "picture" : "pictures"}`;
+const things = (n: number) => `${n} ${n === 1 ? "thing" : "things"}`;
+
+/** The base-art lines: what was drawn new, what kept a library picture that fits badly and why, what has none. */
+function baseLines(v: Visuals): string[] {
+  const b = v.base;
+  if (!b) return [];
+  const out: string[] = [];
+  const madeStates = (v.stateImages ?? []).filter((s) => s.how === "made");
+  const made = v.madeNewArt ?? b.generated + madeStates.length;
+  if (made > 0) {
+    const list = [...names(b.made ?? []), ...madeStates.map((s) => VISUAL_STATE_WORDS[s.state]?.plain).filter((x): x is string => !!x)];
+    const shown = [...new Set(list)].slice(0, 3);
+    out.push(`Made ${pictures(made)} for this game${shown.length ? `: ${withMore(shown, made)}` : ""}.`);
+  }
+  // Pictures the judge could not look at (it failed, timed out or had no time or money left) are kept on the
+  // measured checks alone: the creator hears so, with the things named when the record marks them.
+  const unchecked = b.judged?.notJudged ?? 0;
+  if (unchecked > 0) {
+    const shown = names((b.made ?? []).filter((r) => r.checked === false));
+    out.push(`${pictures(unchecked)} could not be checked and ${unchecked === 1 ? "is" : "are"} used as drawn${shown.length ? `: ${withMore(shown, unchecked)}` : ""}.`);
+  }
+  const poorRows = b.items.filter((r) => r.how === "poor" || r.how === "wrong_kind");
+  const poor = b.poor + (b.wrong_kind ?? 0);
+  if (poor > 0) {
+    const shown = names(poorRows);
+    out.push(`${things(poor)} still ${poor === 1 ? "uses a library picture that does not fit it" : "use a library picture that does not fit them"} well${shown.length ? `: ${withMore(shown, poor)}` : ""}.`);
+    const why = reasonLine(poorRows, poor);
+    if (why) out.push(why);
+  }
+  if (b.none > 0) {
+    const shown = names(b.items.filter((r) => r.how === "none"));
+    out.push(`${things(b.none)} ${b.none === 1 ? "has" : "have"} no picture, so the engine draws a plain shape${shown.length ? `: ${withMore(shown, b.none)}` : ""}.`);
+  }
+  return out;
+}
+
+/**
+ * The "How it looks" lines. The first says what the game can show, with examples from this game's own states
+ * (never fixed ones: a clock tower with no cars was told about a burning car). Then the base art (when the
+ * record has it): what was drawn new, what still uses a library picture that fits badly and the main reason.
+ * Empty when the job has no plan (jobs made before it). At most NOTE_GROUP_CAP lines, the most useful first.
+ */
 export function visualLines(v: Job["visuals"]): string[] {
   if (!v || !v.reachable) return [];
-  const things = (n: number) => `${n} ${n === 1 ? "thing" : "things"}`;
-  const out = [`Checked ${things(v.reachable)} this game can show, such as a hurt enemy, an opened chest or a burning car: ${v.matched} use painted art, ${v.derived} are drawn by the engine.`];
-  if (v.generated > 0) out.push(`Made ${v.generated} new ${v.generated === 1 ? "picture" : "pictures"} for this game.`);
-  if (v.missing > 0) out.push(`${things(v.missing)} ${v.missing === 1 ? "has" : "have"} no picture yet.`);
-  return out;
+  const ex = stateExamples(v.items);
+  const out = [`Checked ${things(v.reachable)} this game can show${ex.length ? `, such as ${andList(ex)}` : ""}: ${v.matched} use painted art, ${v.derived} are drawn by the engine.`];
+  if (v.base) out.push(...baseLines(v));
+  else if (v.generated > 0) out.push(`Made ${pictures(v.generated)} for this game.`);
+  if (v.missing > 0) out.push(v.base ? `${v.missing} of the things it can show ${v.missing === 1 ? "has" : "have"} no picture yet.` : `${things(v.missing)} ${v.missing === 1 ? "has" : "have"} no picture yet.`);
+  return out.slice(0, NOTE_GROUP_CAP);
 }
 
 export interface JobNoteGroup {
@@ -31,6 +171,9 @@ export interface JobNoteGroup {
   lines: string[];
   tone?: "info" | "changed";
 }
+
+/** The line that says a new picture is used without having been checked (visualLines). */
+export const UNCHECKED_LINE = /could not be checked/;
 
 export interface NoteSource {
   id: string;
@@ -43,6 +186,8 @@ export interface NoteSource {
   whileRunning?: boolean;
   /** When a source has more lines than fit, the last shown line sums up the rest. */
   more?: (hidden: number) => string;
+  /** Lines of `from` that are shown whatever the caps leave (what was not done); they come first in the group. */
+  must?(job: Job): readonly string[];
   from(job: Job): readonly (string | undefined | null)[] | undefined;
 }
 
@@ -124,6 +269,8 @@ export const NOTE_SOURCES: readonly NoteSource[] = [
     heading: "How it looks",
     reads: "job.visuals",
     from: (job) => visualLines(job.visuals),
+    // What was NOT done is never the line that is cut: a picture used unchecked is said whatever the caps leave.
+    must: (job) => visualLines(job.visuals).filter((l) => UNCHECKED_LINE.test(l)),
   },
   {
     id: "model",
@@ -158,9 +305,13 @@ export function jobNotes(job: Job, sources: readonly NoteSource[] = NOTE_SOURCES
   const out: JobNoteGroup[] = [];
   let left = NOTE_TOTAL_CAP;
   for (const src of sources) {
-    if (left <= 0) break;
     if (!done && !src.whileRunning) continue;
-    const lines = capped(src, cleanLines(src.from(job)), Math.min(NOTE_GROUP_CAP, left));
+    // Lines that must show are outside both caps; the rest of the group shares what the caps leave.
+    const must = cleanLines(src.must?.(job));
+    if (left <= 0 && !must.length) continue;
+    const room = Math.max(0, Math.min(NOTE_GROUP_CAP, left) - must.length);
+    const rest = cleanLines(src.from(job)).filter((l) => !must.includes(l));
+    const lines = [...must, ...(room > 0 ? capped(src, rest, room) : [])];
     if (!lines.length) continue;
     left -= lines.length;
     out.push({

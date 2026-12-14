@@ -60,7 +60,7 @@ function placeHere(g: Game): string {
 function nightFoes(g: Game): string {
   const ids = new Set<string>();
   for (const r of g.spec.regions) for (const e of r.enemies ?? []) if ((e as { when?: string }).when === "night") ids.add(e.enemy);
-  const names = [...ids].map((id) => g.spec.enemies.find((x) => x.id === id)?.name).filter((x): x is string => !!x).slice(0, 2).map(plural);
+  const names = [...ids].map((id) => g.spec.enemies.find((x) => x.id === id)?.name).filter((x): x is string => !!x).slice(0, 2).map((n) => plural(n));
   return names.join(" and ");
 }
 

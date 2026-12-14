@@ -53,6 +53,8 @@ export const TRIGGER_IMPLS: Record<string, TriggerImpl> = {
   quest_stage: { match: (r, ref, n) => refMatch(r, ref) && nMatch(r, n) },
   quest_done: {},
   interact: {},
+  /** #69: signalled by objectBroken and by defendFalls (objects/index.ts, logic/defend.ts). */
+  object_destroyed: {},
   timer: {
     poll(g, rule) {
       const t = (g.d.ruleTimers[rule.id] ?? 0) + g.dt;

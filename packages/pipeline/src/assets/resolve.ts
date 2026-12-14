@@ -5,8 +5,10 @@
  *   and role with alternates, entities by look tags and suitability roles.
  * - The small model then chooses among each entity slot's shortlist in one
  *   call and sets hue rotations; the offline picks stand if it fails or time is short.
- * - Custom sprites are generated last, only where the library match is poor,
- *   for the hero, then bosses, then signature enemies, within the image cap.
+ * - Custom sprites are generated last, where the visual plan's classifier finds the pick wrong, poor or
+ *   missing, in the one order of onscreen.ts (the hero and bosses, then wrong kind, poor, unresolved, each by
+ *   how much the thing is on screen), within the image cap. Each image passes the mechanical checks and the
+ *   judge of kind (visuals/judge.ts) before it is used; the job keeps a record of every queued slot (`outcomes`).
  * - The title card is generated separately, starting right after the brief.
  *
  * Started early from the preview spec (after the skeleton) so generation
@@ -23,8 +25,13 @@ import { figureOf, fitsFigure, isCastSlot } from "./figure";
 import { fitsKind, kindOf } from "./kind";
 import { resolveStateSlots } from "./states";
 import { ReferenceUse } from "./reference";
-import { spriteQueue } from "./spend";
+import { spendQueue } from "./spend";
+import type { SpriteOutcome } from "../visuals/base";
+import { sendImage } from "./imagePrompt";
+import { JUDGE_HOLD_USD, judgeSprite, oneBody } from "../visuals/judge";
+import { checkBaseSprite } from "../visuals/imageCheck";
 import { GENERIC, cardHeroMismatch, lookHead } from "./cardhero";
+import { imageHoldUsd, type ImageCallKind } from "../providers/cost";
 
 export const STYLE_BIBLE =
   "Hand-painted storybook 2D game art: soft gouache and watercolor texture, clean readable silhouette, thin dark warm-brown ink outline of even weight, gentle three-tone shading with light from the upper left, rich slightly muted colors. No text, no watermark, no ground shadow, no scenery.";
@@ -55,6 +62,43 @@ export const offlineFit = (p: OfflinePick): PickFit => (!p.slot.asset ? "none" :
 export const MODEL_MARGIN = 0.6;
 
 /**
+ * Images one game may have made for it when the stack sets no MAX_IMAGES_PER_GAME: the title card and seven
+ * sprites. From round B's six live records (docs/feedback/streams/b-visuals.md, decision 9): about five things a
+ * game still want a picture drawn after the library is matched properly, eight at the 90th percentile; a sprite
+ * costs about $0.041 and takes 23 s (32 s at the 90th percentile) on the production image model, so eight images
+ * are about $0.37 a game. infra/stack.yaml's MaxImagesPerGame default is the same number. Clamped to 0..12.
+ */
+export const DEFAULT_MAX_IMAGES = 8;
+/** Image calls one job keeps open at a time; the rest wait their turn (seven sprites: two waves, about a minute). */
+export const IMAGE_CALLS_AT_ONCE = 4;
+
+/**
+ * The image calls the asset stage and the visual plan make, as far as their price goes: the title card is a
+ * 1536x1024 picture, a sprite a 1024x1024 one, a state image an edit of a sprite (one input picture). The calls
+ * read their size and quality from here, so the cost hold of each kind matches the call it covers.
+ */
+export const IMAGE_CALLS = {
+  titlecard: { size: "1536x1024", quality: "medium" },
+  sprite: { size: "1024x1024", quality: "medium" },
+  edit: { size: "1024x1024", quality: "medium", edit: true },
+} as const satisfies Record<string, ImageCallKind>;
+export type ImageKind = keyof typeof IMAGE_CALLS;
+
+/**
+ * The cost held on the meter for an image of this kind from when it is taken from the allowance until its call
+ * settles (code review 5, f6; stream B c1): the most one attempt of that call can cost by the prices table
+ * (cost.ts `imageHoldUsd`). At today's prices: sprite $0.048, title card $0.0705, edit $0.063. It replaced one
+ * flat $0.06, which was under the title card's real cost (about $0.066).
+ */
+export const imageHold = (kind: ImageKind): number => imageHoldUsd(IMAGE_CALLS[kind]);
+/**
+ * What taking one image holds: the picture's hold, and for a sprite the judge's too (`JUDGE_HOLD_USD`), so the
+ * cap never makes a sprite and then leaves its judge no room (stream B, m2 item 2d). Each part is released when
+ * it settles (`settleImage`, `settleJudge`).
+ */
+export const takeHold = (kind: ImageKind): number => imageHold(kind) + (kind === "sprite" ? JUDGE_HOLD_USD : 0);
+
+/**
  * Whether an asset is named for the word: the head of its name (its last word: an "Archive Librarian" is a
  * librarian, a "Guard Dog" is a dog and not a guard) is the word, or its plural or singular. Tags do not count:
  * a pick merely tagged `woman` names nothing.
@@ -80,21 +124,59 @@ export class AssetJob {
   private titleHero?: Asset;
   titleCard?: Promise<string | undefined>;
   imagesUsed = 0;
+  /** Releases of the meter holds of images taken and not yet settled, by kind (`takeImage`, `settleImage`). */
+  private holds = new Map<ImageKind, (() => void)[]>();
+  /** Releases of the judge's part of each sprite taken and not yet judged (`takeImage`, `settleJudge`). */
+  private judgeHolds: (() => void)[] = [];
+  /** What became of each slot queued for a sprite (the visual plan's record: visuals/base.ts `SpriteOutcome`). */
+  private outcomes = new Map<string, SpriteOutcome>();
   /** What came from published games close to this one (run.references): `reference.counts(resolved)`. */
   readonly reference = new ReferenceUse();
 
   constructor(private run: Run) {}
 
+  /** Image calls wait here so at most IMAGE_CALLS_AT_ONCE are open; a call's own time limit starts when it leaves the queue. */
+  private open = 0;
+  private waiting: (() => void)[] = [];
+  private async gated<T>(call: () => Promise<T>): Promise<T> {
+    if (this.open >= IMAGE_CALLS_AT_ONCE) await new Promise<void>((go) => this.waiting.push(go));
+    else this.open++;
+    try {
+      return await call();
+    } finally {
+      const next = this.waiting.shift();
+      if (next) next();
+      else this.open--;
+    }
+  }
+
   private maxImages(): number {
-    return clamp(Number(this.run.host.env.MAX_IMAGES_PER_GAME ?? 4) || 0, 0, 12);
+    return clamp(Number(this.run.host.env.MAX_IMAGES_PER_GAME ?? DEFAULT_MAX_IMAGES) || 0, 0, 12);
   }
   private maxUsd(): number {
     return Number(this.run.host.env.MAX_USD_PER_GAME ?? 1.5) || 1.5;
   }
-  /** One more image fits the count cap, the spend cap and the image switch. */
-  private canGenerate(): boolean {
+  /**
+   * One more image fits the count cap, the spend cap and the image switch. The spend cap counts what is spent
+   * and what is held for images in flight (`meter.committed`), so parallel images cannot overshoot it.
+   */
+  private canGenerate(kind: ImageKind = "sprite"): boolean {
     if (this.run.host.env.PIPELINE_NO_IMAGES === "1") return false;
-    return this.imagesUsed < this.maxImages() && this.run.meter.usd + 0.06 <= this.maxUsd();
+    return this.imagesUsed < this.maxImages() && this.run.meter.committed + takeHold(kind) <= this.maxUsd();
+  }
+
+  /** Why `takeImage` refused: the switch, the count cap or the dollar cap. */
+  noImageOutcome(kind: ImageKind = "sprite"): SpriteOutcome {
+    if (this.run.host.env.PIPELINE_NO_IMAGES === "1") return { outcome: "images_off", why: "images are switched off for this job" };
+    if (this.imagesUsed >= this.maxImages()) return { outcome: "allowance", why: `the game's image allowance (${this.maxImages()}) went to slots ranked above it` };
+    if (this.run.meter.committed + takeHold(kind) > this.maxUsd()) return { outcome: "dollar_cap", why: "the game's spend cap left no room for its image" };
+    return { outcome: "not_asked", why: "no image was asked for" };
+  }
+
+  /** Record what became of a slot queued for a sprite (the visual plan reads it: `planView().outcomes`). A made sprite's record is never overwritten. */
+  note(key: string, o: SpriteOutcome): void {
+    if (this.outcomes.get(key)?.outcome === "generated") return;
+    this.outcomes.set(key, o);
   }
 
   loadLibrary(): Promise<void> {
@@ -104,28 +186,42 @@ export class AssetJob {
     ));
   }
 
-  /** Title card: 1536x1024, no text, composed from the brief. Resolves to its URL. */
+  /**
+   * Title card: 1536x1024, no text, composed from the brief. Resolves to its URL, or undefined when it could not
+   * be made (it never rejects). The image's cost hold is released on every path (stream B c2): when the call
+   * settles, or in `finally` when a step before it threw (the library, the hero pick, building the request); an
+   * image whose call never went out is also given back to the count cap.
+   */
   startTitleCard(brief: BriefOut): void {
-    if (!this.canGenerate()) {
+    if (!this.takeImage("titlecard")) {
       this.titleCard = Promise.resolve(undefined);
       return;
     }
-    this.imagesUsed++;
+    let sent = false;
+    let settled = false;
+    const settle = () => {
+      if (settled) return;
+      settled = true;
+      this.settleImage("titlecard");
+      if (!sent) this.imagesUsed--;
+    };
     this.titleCard = timed(this.run, "titlecard", async () => {
-      // The title card draws the hero the game will show: the library character the hero's look tags pick
-      // (held for the hero slot below), described as the library describes it (issue #7).
-      await this.loadLibrary();
-      const hero = this.titleHeroFor(brief.player?.lookTags ?? "");
-      const prompt = [
-        `Title card illustration for a 2D video game, wide cinematic composition. ${brief.titleCard || `${brief.fantasy} Set in ${brief.regions?.[brief.regions.length - 1]?.name ?? "its world"}: ${brief.regions?.[brief.regions.length - 1]?.purpose ?? ""} ${brief.twist}`}`,
-        `The hero: ${brief.player?.lookTags ?? ""}.`,
-        ...(hero ? [`Draw the hero as this character: ${heroLine(hero)}`] : []),
-        `Mood: ${brief.tone}.`,
-        "Hand-painted storybook style: soft gouache and watercolor texture, thin warm-brown ink linework, gentle light from the upper left, rich slightly muted colors, strong focal point, clear negative space in the upper third.",
-        "Absolutely no text, letters, logos, signatures or watermarks anywhere in the image.",
-      ].join(" ");
       try {
-        const img = await this.run.models.image({ label: "titlecard", prompt, size: "1536x1024", quality: "medium", transparent: false, format: "jpeg", compression: 85, timeoutMs: this.run.deadline.callTimeout(90_000, 15_000) });
+        // The title card draws the hero the game will show: the library character the hero's look tags pick
+        // (held for the hero slot below), described as the library describes it (issue #7).
+        await this.loadLibrary();
+        const hero = this.titleHeroFor(brief.player?.lookTags ?? "");
+        const prompt = [
+          `Title card illustration for a 2D video game, wide cinematic composition. ${brief.titleCard || `${brief.fantasy} Set in ${brief.regions?.[brief.regions.length - 1]?.name ?? "its world"}: ${brief.regions?.[brief.regions.length - 1]?.purpose ?? ""} ${brief.twist}`}`,
+          `The hero: ${brief.player?.lookTags ?? ""}.`,
+          ...(hero ? [`Draw the hero as this character: ${heroLine(hero)}`] : []),
+          `Mood: ${brief.tone}.`,
+          "Hand-painted storybook style: soft gouache and watercolor texture, thin warm-brown ink linework, gentle light from the upper left, rich slightly muted colors, strong focal point, clear negative space in the upper third.",
+          "Absolutely no text, letters, logos, signatures or watermarks anywhere in the image.",
+        ].join(" ");
+        const req = { label: "titlecard", prompt, ...IMAGE_CALLS.titlecard, transparent: false, format: "jpeg" as const, compression: 85, timeoutMs: this.run.deadline.callTimeout(90_000, 15_000) };
+        sent = true;
+        const img = await this.gated(() => sendImage(this.run, { ...req, timeoutMs: this.run.deadline.callTimeout(90_000, 15_000) })).finally(settle);
         const url = await this.run.host.putAsset(this.run.gameId, "titlecard.jpg", img.bytes, "image/jpeg");
         this.generated.set("titlecard", { slot: { asset: "gen:titlecard", url }, asset: titleAsset(url) });
         await this.run.progress("assets", "running", 50, { reveal: { titleCardUrl: url } });
@@ -134,6 +230,8 @@ export class AssetJob {
         this.run.log(`[titlecard] failed: ${String((err as Error).message).slice(0, 200)}`);
         this.run.notes.push("title card generation failed");
         return undefined;
+      } finally {
+        settle();
       }
     });
   }
@@ -219,7 +317,7 @@ export class AssetJob {
     // kind than the look names while the offline pick is of it (kind.ts); an asset scoring far below the offline pick
     // (an alien blob at 1.3 for a thistle puff whose offline pick scored 11.2). Its "ok" never clears an offline
     // poor or wrong-kind flag: the fit of what is drawn is judged again from the look.
-    const castAssets = (except: string) => new Set(needs.filter((x) => isCastSlot(x.key) && x.kind === "character" && x.key !== except).map((x) => this.picks.get(x.key)?.slot.asset).filter(Boolean));
+    const taken = (except: string) => castAssets(needs, (k) => this.picks.get(k)?.slot.asset, except);
     for (const n of ask) {
       const cur = this.picks.get(n.key)!;
       const mp = modelPicks.find((p) => p.slot === n.key);
@@ -241,7 +339,7 @@ export class AssetJob {
         if (head && !GENERIC.has(head) && offline && offline.asset.kind === n.kind && namesIt(offline.asset, head) && !namesIt(chosen.asset, head)) continue;
         if (isCastSlot(n.key)) {
           const fig = figureOf(n.text);
-          if (!fitsFigure(chosen.asset, fig) || (n.kind === "character" && castAssets(n.key).has(chosen.asset.id))) continue;
+          if (!fitsFigure(chosen.asset, fig) || (n.kind === "character" && taken(n.key).has(chosen.asset.id))) continue;
         }
       }
       const judged = judgePick(n, chosen);
@@ -295,44 +393,70 @@ export class AssetJob {
 
   private async generateSprites(spec: GameSpec): Promise<void> {
     await this.reference.reuseSprites(this.run.references, spec, this.picks, this.generated, { gameId: this.run.gameId, host: this.run.host, log: this.run.log });
-    if (!this.run.deadline.has(60_000)) {
-      this.run.notes.push("custom sprites skipped: behind schedule");
-      return;
-    }
-    // Most central first, poor or the wrong kind of thing (spend.ts, issue #61). The picker's verdict
-    // (`wrong_kind`, #56) is read first there.
-    const needs = spriteQueue(spec, entityNeeds(spec).filter((n) => !this.generated.has(n.key)), (k) => {
+    // The one order (onscreen.ts through spend.ts): the hero and bosses, then wrong kind, poor, unresolved, each by
+    // how much the thing is on screen. The picker's verdict (`wrong_kind`, #56) is read first there. The needs are
+    // the refined ones the job resolved (entityNeeds, stream I), so the queue and the picks speak of the same look.
+    const queue = spendQueue(spec, entityNeeds(spec).filter((n) => !this.generated.has(n.key)), (k) => {
       const p = this.picks.get(k);
       return p && { asset: p.slot.asset, fit: p.fit };
     }, this.manifest);
+    if (!this.run.deadline.has(60_000)) {
+      this.run.notes.push("custom sprites skipped: behind schedule");
+      for (const q of queue) this.note(q.need.key, { outcome: "deadline", why: "custom sprites were skipped: behind schedule" });
+      return;
+    }
     const batch: SlotNeed[] = [];
-    for (const n of needs) {
-      if (!this.canGenerate()) break;
-      this.imagesUsed++;
-      batch.push(n);
+    for (const q of queue) {
+      if (!this.takeImage()) {
+        this.note(q.need.key, this.noImageOutcome());
+        continue;
+      }
+      batch.push(q.need);
     }
     await Promise.all(batch.map((n) => this.generateOne(n, spec)));
   }
 
   private async generateOne(n: SlotNeed, spec: GameSpec): Promise<void> {
-    const view = spec.meta.view === "side" ? "seen from the side, facing right, full body" : "three-quarter top-down view, full body, facing the viewer slightly right";
-    const prompt = `${STYLE_BIBLE} A single game sprite on a fully transparent background, ${view}, centred with a little padding, nothing cropped: ${n.text}.${n.kind === "boss" ? " Large, imposing, readable from far away." : ""}`;
+    // Released once, when the call settles or when anything before it threw (stream B c2).
+    let settled = false;
+    const settle = () => void (!settled && ((settled = true), this.settleImage("sprite")));
+    let judgeSettled = false;
+    const settleJudge = () => void (!judgeSettled && ((judgeSettled = true), this.settleJudge()));
     try {
+      const view = spec.meta.view === "side" ? "seen from the side, facing right, full body" : "three-quarter top-down view, full body, facing the viewer slightly right";
+      const prompt = `${STYLE_BIBLE} A single game sprite on a fully transparent background, ${view}, centred with a little padding, nothing cropped: ${n.text}.${n.kind === "boss" ? " Large, imposing, readable from far away." : ""}`;
       const img = await timed(this.run, "sprites", () =>
-        this.run.models.image({ label: `sprite:${n.key}`, fast: n.kind === "enemy", prompt, size: "1024x1024", quality: "medium", transparent: true, format: "png", timeoutMs: this.run.deadline.callTimeout(70_000, 20_000) }),
+        this.gated(() => sendImage(this.run, { label: `sprite:${n.key}`, fast: n.kind === "enemy", prompt, ...IMAGE_CALLS.sprite, transparent: true, format: "png", timeoutMs: this.run.deadline.callTimeout(70_000, 20_000) })).finally(settle),
       );
       const id = `gen:${n.key}`;
+      // Before use: the mechanical checks, then the judge of kind (visuals/judge.ts). A failed image is dropped once,
+      // never asked for again; the library pick stays and its cost stays booked.
+      const check = await checkBaseSprite(img.bytes, { oneBody: oneBody(n) });
+      if (check.rejected) return this.reject(n.key, check.rejected);
       // Loaded on demand: sprite processing needs sharp, which searching never does.
       const { processSprite } = await import("@gen/assets/process");
       const processed = await processSprite(img.bytes, { kind: n.kind, id, name: n.text.slice(0, 60), tags: n.text.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).slice(0, 12), roles: n.prefer });
+      const verdict = await judgeSprite(this.run, spec, n, processed.file, () => true, { held: true }).finally(settleJudge);
+      if (!verdict.ok) return this.reject(n.key, verdict.rejected);
       const ext = processed.file[0] === 0x89 ? "png" : "webp";
       const url = await this.run.host.putAsset(this.run.gameId, `${slug(n.key)}.${ext}`, processed.file, ext === "png" ? "image/png" : "image/webp");
       const asset = { ...processed.asset, id, file: url };
       this.generated.set(n.key, { slot: { asset: id, url }, asset });
       this.spriteFiles.set(n.key, processed.file);
+      this.note(n.key, verdict.judged === "passed" ? { outcome: "generated", why: "made and judged the right kind", judged: "passed" } : { outcome: "generated", why: `made; not judged: ${verdict.why}`, judged: "not_judged", cause: verdict.cause });
+      if (verdict.judged === "not_judged") this.run.log(`[sprite ${n.key}] kept on the mechanical checks, not judged: ${verdict.why}`);
     } catch (err) {
       this.run.log(`[sprite ${n.key}] failed: ${String((err as Error).message).slice(0, 200)}`);
+      this.note(n.key, { outcome: "failed", why: "its image failed or was refused" });
+    } finally {
+      settle();
+      settleJudge();
     }
+  }
+
+  private reject(key: string, why: string): void {
+    this.run.log(`[sprite ${key}] ${why}`);
+    this.note(key, { outcome: "rejected", why });
   }
 
   /** Resolve every slot of the final spec. Waits for the early pass and the title card. */
@@ -394,8 +518,8 @@ export class AssetJob {
    */
 
   /** Each slot's fit as matching left it, the generated sprites and their files. */
-  planView(): { fits: ReadonlyMap<string, PickFit>; generated: ReadonlyMap<string, { slot: Slot; asset: Asset }>; files: ReadonlyMap<string, Uint8Array>; manifest: AssetManifest; canGenerate: boolean; slots: ReadonlyMap<string, Slot> } {
-    return { fits: new Map([...this.picks].map(([k, p]) => [k, p.fit])), generated: this.generated, files: this.spriteFiles, manifest: this.manifest, canGenerate: this.canGenerate(), slots: new Map([...this.picks].map(([k, p]) => [k, p.slot])) };
+  planView(): { fits: ReadonlyMap<string, PickFit>; generated: ReadonlyMap<string, { slot: Slot; asset: Asset }>; files: ReadonlyMap<string, Uint8Array>; manifest: AssetManifest; canGenerate: boolean; slots: ReadonlyMap<string, Slot>; outcomes: ReadonlyMap<string, SpriteOutcome> } {
+    return { fits: new Map([...this.picks].map(([k, p]) => [k, p.fit])), generated: this.generated, files: this.spriteFiles, manifest: this.manifest, canGenerate: this.canGenerate("sprite"), slots: new Map([...this.picks].map(([k, p]) => [k, p.slot])), outcomes: this.outcomes };
   }
 
   /** The early pass (matching and sprites from the preview spec), for work that follows its sprites. */
@@ -403,11 +527,28 @@ export class AssetJob {
     return this.early ?? Promise.resolve();
   }
 
-  /** Take one image from the game's allowance (count cap, spend cap, image switch); false when none is left. */
-  takeImage(): boolean {
-    if (!this.canGenerate()) return false;
+  /**
+   * Take one image of this kind from the game's allowance (count cap, spend cap, image switch); false when none is
+   * left. Its cost hold (`imageHold`) stays on the meter until `settleImage` of the same kind (every take settles once).
+   */
+  takeImage(kind: ImageKind = "sprite"): boolean {
+    if (!this.canGenerate(kind)) return false;
     this.imagesUsed++;
+    const list = this.holds.get(kind) ?? [];
+    list.push(this.run.meter.reserve(imageHold(kind)));
+    this.holds.set(kind, list);
+    if (kind === "sprite") this.judgeHolds.push(this.run.meter.reserve(JUDGE_HOLD_USD));
     return true;
+  }
+
+  /** An image call taken with `takeImage` has settled (its real cost is on the meter): release one hold of its kind. Holds of a kind are alike. */
+  settleImage(kind: ImageKind = "sprite"): void {
+    this.holds.get(kind)?.shift()?.();
+  }
+
+  /** A sprite's judge has settled or was skipped: release the judge's part of its hold (`takeImage`). */
+  settleJudge(): void {
+    this.judgeHolds.shift()?.();
   }
 
   /** Make a custom sprite for each need (images already taken with `takeImage`), as the early pass does; returns the ones made. */
@@ -430,6 +571,15 @@ export class AssetJob {
     resolved.slots[key] = { ...s, asset: next!, alts: [...rest, s.asset] };
     return true;
   }
+}
+
+/**
+ * The assets the other cast members hold (the hero and named characters drawn as characters, `isCastSlot`), so
+ * no two characters end with one picture: the model's pick (above) and a visual-check rematch (visuals/rematch.ts)
+ * both skip them. `except` is the slot being chosen for.
+ */
+export function castAssets(needs: readonly SlotNeed[], assetOf: (key: string) => string | undefined, except: string): Set<string> {
+  return new Set(needs.filter((x) => isCastSlot(x.key) && x.kind === "character" && x.key !== except).map((x) => assetOf(x.key)).filter((a): a is string => !!a));
 }
 
 /** How the title card describes a library hero: its description without the catalogue prefix, and its tags. */

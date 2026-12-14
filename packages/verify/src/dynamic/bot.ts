@@ -441,7 +441,11 @@ export class Bot {
           if (e.state === "intro") {
             this.dirty = true;
             if (!this.bossStarts.some((b) => b.ref === e.ref)) {
-              this.bossStarts.push({ ref: e.ref, at: this.snapshot(), seconds: this.tick / 60 });
+              // A boss the world held back until the last wave (#68): a snapshot carries no wave memory, so a fight
+              // recreated from it (auto-balance, the human stage, the boss re-check) would run every wave again
+              // first. The sim's bossPhase injection of a held boss marks the waves done and brings it in.
+              const held = this.sim.world.areas[this.sim.state.areaId]?.spawns.some((sp) => sp.kind === "boss" && sp.ref === e.ref && sp.dormant);
+              this.bossStarts.push({ ref: e.ref, at: { ...this.snapshot(), ...(held ? { bossPhase: { ref: e.ref, phase: 0 } } : {}) }, seconds: this.tick / 60 });
               this.wallet.marks.push({ kind: "boss", id: e.ref, peak: this.wallet.peak, earned: this.wallet.earned });
             }
             const f = (this.fights[e.ref] ??= { start: this.tick, hp0: 0, dmg0: 0, attempts: 0, won: false, seconds: 0, hpLostPct: 0 });

@@ -182,6 +182,25 @@ export function failureLine(f: { provider: string; model: string; role?: Role; s
   return `[models] call failed: provider=${f.provider} model=${f.model} role=${f.role ?? "-"} stage=${f.stage} ms=${Math.round(f.ms)} error=${errorClass(f.err)}`;
 }
 
+/**
+ * What a failed image call was billed, by what the provider code shows of it (openai.ts `image`):
+ * - a refusal (the safety system's 400), any other answer with an HTTP status (4xx, 5xx) and a dropped
+ *   connection produce no image: nothing is billed (undefined);
+ * - a response that reports usage but carries no picture was generated: its usage (the error carries it);
+ * - our own time limit cut a request the provider had accepted: the provider may finish and bill it, and we
+ *   cannot know, so it is booked at the model's per-image estimate (`perImageFallback`), never at nothing.
+ * A call that returned an image and then failed in our own processing (decoding, trimming, storing) was
+ * recorded as a success with its real usage before that processing ran: it is paid and booked already.
+ */
+export function paidOnFailure(err: unknown): { usage: Usage; why: string } | undefined {
+  const usage = (err as { usage?: Usage } | undefined)?.usage;
+  if (usage) return { usage, why: "billed: generated, no picture returned" };
+  if (err instanceof RefusalError) return undefined;
+  const cls = errorClass(err);
+  if (cls === "timeout") return { usage: { tokensIn: 0, tokensOut: 0, cachedIn: 0, cacheWrite: 0, images: 1 }, why: "booked at the per-image estimate: cut by our time limit after it was sent" };
+  return undefined;
+}
+
 export function createModels(opts: RouterOptions): Models {
   const { env, meter, clock } = opts;
   const { roles, vision, notes } = resolveRouting(env);
@@ -345,12 +364,22 @@ export function createModels(opts: RouterOptions): Models {
     async image(req: ImageRequest): Promise<ImageResult> {
       const model = req.fast ? imageFast : image;
       const t0 = clock.now();
+      // Every failed attempt is booked at what it was billed (`paidOnFailure`), a retried one included.
+      const failed: unknown[] = [];
+      const bookFailed = () => {
+        for (const err of failed) {
+          const paid = paidOnFailure(err);
+          meter.record({ label: req.label, model, kind: "image", usage: paid?.usage ?? { tokensIn: 0, tokensOut: 0, cachedIn: 0, cacheWrite: 0, images: 0 }, ms: clock.now() - t0, ok: false, note: `${paid ? `${paid.why}: ` : ""}${String((err as Error).message).slice(0, 200)}` });
+        }
+      };
       try {
-        const r = await retryOnce(() => oa().image(model, req), clock, { canRetry: opts.canRetry });
+        const r = await retryOnce(() => oa().image(model, req).catch((err: unknown) => { failed.push(err); throw err; }), clock, { canRetry: opts.canRetry });
+        bookFailed();
         meter.record({ label: req.label, model, kind: "image", usage: r.usage, ms: clock.now() - t0, ok: true });
         return r.result;
       } catch (err) {
-        meter.record({ label: req.label, model, kind: "image", usage: { tokensIn: 0, tokensOut: 0, cachedIn: 0, cacheWrite: 0, images: 0 }, ms: clock.now() - t0, ok: false, note: String((err as Error).message).slice(0, 200) });
+        if (!failed.includes(err)) failed.push(err);
+        bookFailed();
         warn(failureLine({ provider: "openai", model, stage: req.label, ms: clock.now() - t0, err }));
         throw err;
       }

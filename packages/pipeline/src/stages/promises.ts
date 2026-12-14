@@ -13,6 +13,7 @@
 import { parseSpec, type ChecklistItem, type GameSpec, type QuestStage } from "@gen/spec";
 import { evaluateChecklist, fightsIn, FIGHT_BEATS, FIGHTING_ROLES, HARMLESS_WEAPONS, playerWeaponIds, promisesPeace } from "@gen/verify";
 import { pruneDangling } from "../compile/prune";
+import { calmPeace } from "./calm";
 import type { Fix } from "./fixes";
 import { keepPromised } from "./tidy";
 
@@ -59,7 +60,10 @@ export const PROMISE_RULES: Record<Check, PromiseRule> = {
   has_shop: NOTE_ONLY,
   has_upgrades: NOTE_ONLY,
   uses_archetype: NOTE_ONLY,
-  has_item_kind: NOTE_ONLY,
+  // Keys and locks (#67): a key to nothing still passes `has_item_kind key`, so what keeps the promise is a
+  // key gate. `lockPromised` reads the promise; the regional ladder's core (stages/core.ts) refuses a step
+  // that leaves no key gate in a game that made it, and fails the job if nothing that keeps one passes.
+  has_item_kind: { core: () => false, repairs: ["deadLocks (a key no lock asks for goes with its chests)"], guards: ["open_here", "open", "spine", "single"] },
   min_dialogue_nodes: NOTE_ONLY,
   has_waves: NOTE_ONLY,
   manual: NOTE_ONLY,
@@ -67,6 +71,11 @@ export const PROMISE_RULES: Record<Check, PromiseRule> = {
 
 /** Engine-added goals (compile's engagement floor), not the creator's words: never a note, never core. */
 const engineGoal = (c: ChecklistItem) => c.id.startsWith("c_engaging_");
+
+/** Whether the request promised keys and locks: a `has_item_kind key` line, or a line whose text names keys or locks (#67). */
+export function lockPromised(spec: Spec): boolean {
+  return spec.brief.checklist.some((c) => !engineGoal(c) && ((c.check === "has_item_kind" && c.ref === "key") || /\b(keys?|locks?|locked)\b/i.test(c.text)));
+}
 
 /** Entries the spec does not meet, with their checklist item. */
 export function unmet(spec: Spec): { item: ChecklistItem; note: string }[] {
@@ -207,7 +216,12 @@ export function peaceFix(addPromise: boolean): Fix {
         s.brief.checklist = [...s.brief.checklist.slice(0, 15), NO_FIGHTING];
         changes.push("the sheet's \"no fighting\" added to the brief's checklist");
       }
-      if (!fightsIn(s).length) return changes.length ? { spec: finish(s), changes } : { spec, changes };
+      // No enemy in a regional game without fighting: every one can hurt the unarmed player (#127, stages/calm.ts).
+      // With fights, after D's fightOnlyNeeds below (it picks the chest's region from the enemy lists).
+      if (!fightsIn(s).length) {
+        calmPeace(s, (m) => changes.push(m));
+        return changes.length ? { spec: finish(s), changes } : { spec, changes };
+      }
 
       const held = playerWeaponIds(s);
       for (const w of s.weapons) if (held.has(w.id) && !HARMLESS_WEAPONS.has(w.kind)) (changes.push(`weapon ${w.id}: ${w.kind} -> none`), (w.kind = "none"));
@@ -228,6 +242,7 @@ export function peaceFix(addPromise: boolean): Fix {
         home.beats.push({ beat: "treasure", ref: item });
         changes.push(`item ${item}: now in a chest in ${home.id}, because only fighting ${from} gave it`);
       }
+      calmPeace(s, (m) => changes.push(m));
 
       // Fight stages become trips to the fight's place.
       for (const q of s.quests) {

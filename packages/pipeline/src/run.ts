@@ -226,6 +226,7 @@ export async function prepareRun(input: PipelineInput, host: PipelineHost, deps:
     ...(family ? { open: family } : {}),
     ...(notes ? { creatorNotes: notes } : {}),
     ...(lessons.length ? { lessons } : {}),
+    ...(policy.mature ? { themes: [...policy.themes] } : {}),
     stageStatus: new Map(),
     async progress(stage, status, pct, extra = {}) {
       run.stageStatus?.set(stage, status);
