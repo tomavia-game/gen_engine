@@ -233,10 +233,10 @@ Next, for Milestone 2 (about 17:00 UTC): the flow's regional step (hurt enemy, o
 | f3 | A vehicle drawn as the low-poly model took the legacy single-view wreck: one fixed picture that ignores its heading | fixed in both renderers: the single view only where the vehicle is itself one picture; a model-drawn (3D) or code-drawn (2D) vehicle gets its charred model |
 | f4 | The painted explosion flipbook played for every element, so ice and poison blasts showed an orange fuel fireball | fixed: the flipbook only for fire-coloured blasts (`FIRE_ORANGE`) |
 | f8 (now) | A scratch script in `packages/pipeline/scripts/` | removed |
-| f5 | The near-camera fade applies to every particle, hit sparks in first person included | Milestone 2: fade only smoke |
-| f6 | Images in flight can overshoot the dollar cap; a failed call is booked at $0; the edit input price is assumed | Milestone 2 |
-| f7 | Before `PIPELINE_STATE_IMAGES` is ever on by default: check a state image (transparent background, not empty, outline near the base sprite's) and fall back to the stand-in; the input image's content type must match what was stored | Milestone 2, and a condition for turning the switch on |
-| f8 (later) | The wreck bake is synchronous (a frame hitch on phones); `burnt.frames` is held after `TexBridge` clears its caches | Milestone 2 |
+| f5 | The near-camera fade applies to every particle, hit sparks in first person included | done (M2): a per-particle `smoke` flag; only smoke and the weather haze fade at the lens; `render3d/particles.test.ts` |
+| f6 | Images in flight can overshoot the dollar cap; a failed call is booked at $0; the edit input price is assumed | done (M2): each image reserves its estimated cost on the meter until it settles (`CostMeter.reserve`, `AssetJob.takeImage` and `settleImage`); a failed call is booked at what it cost (`paidOnFailure`: nothing for a refusal or an HTTP error, the usage for a response without a picture, the estimate for our own timeout); the edit rate is a named estimate and the job's cost notes say when an edit was priced by it. Tests `visuals/spending.test.ts`, `providers/imagebill.test.ts` |
+| f7 | Before `PIPELINE_STATE_IMAGES` is ever on by default: check a state image (transparent background, not empty, outline near the base sprite's) and fall back to the stand-in; the input image's content type must match what was stored | done (M2): `visuals/imageCheck.ts`; a failing image is not written and is reported `rejected` with its reason (additive in `visuals.ts`); on the three stored images of the real job it rejects the paste pot that grew limbs (outline 1.75 times the base's) and accepts the hero and the ram; the edit call sends the sprite's real media type. Thresholds rest on three real images |
+| f8 (later) | The wreck bake is synchronous (a frame hitch on phones); `burnt.frames` is held after `TexBridge` clears its caches | done (M2): the bake starts when a vehicle reaches `smoking` and runs in slices (`CharCache.want` and `pump`); measured on Heat Run's sedan sheet the longest slice on one frame is 5 to 10 ms against 13 to 18 ms for the whole sheet before (above the 3 ms it aimed for: the first slice copies the whole sheet); a held burnt body is dropped when the texture bridge's epoch moves |
 
 ### The picker and the plan: one judge of kind (10:15 to 10:55 UTC)
 
@@ -257,4 +257,13 @@ Milestone 2 (about 17:00 UTC), in the lead's order:
 1. Sky between islands for stream K's islands layout (K is to send six points; not received yet at 11:10).
 2. Review items f5 to f7 and the rest of f8: workers `visuals-m2-runtime` (f5 the near fade on smoke only; f8 the wreck bake off the hot frame and the stale `burnt.frames`; the flow's regional step; painted fire and smoke flipbooks if both renderers can draw them, with `DRAWN_FX` updated in the same commit) and `visuals-m2-pipeline` (f6 image cost reservations and what a failed call cost; f7 checks on a generated state image before it is used; the remaining half of #63: the hero is generated when the title card refused its library sprite).
 3. Whether the plan draws missing state pictures by default (`PIPELINE_STATE_IMAGES`), once stream A's ranked eval runs say which image model is worth paying for; f7 is its precondition.
+
+### Milestone 2, first packages merged (11:45 UTC)
+
+`visuals-m2-pipeline` and `visuals-m2-runtime` are merged (tip `5004f1a0`). On it: pipeline and spec 111 files, 1066 passed, 2 skipped (identity unchanged, `revise/confined.test.ts` passes); runtime 80 files, 1755 passed; pipeline and runtime typechecks clean. No paid call was made.
+
+- f5 to f8: the table above.
+- The flow has its regional step: `state-flow.mjs` now ends with `state-regional-flow.mjs` (Lantern Fox on the real 2D renderer): a hurt enemy, an opened chest, an open door and the door-ajar stand-in each differ from their base state by 18 to 43 times the pixel noise. Whole flow: 16 of 16 steps, 298 s (the worker's run). The lead looked at `regional/regional_changed.webp`. Weak: the hurt enemy's step is pose plus flash, not the flash alone.
+- #63, second half: when the title card refuses the hero's library sprite (`cardHeroMismatch`), the hero counts as a poor fit in `spriteQueue` and is generated from the same look tags. On the library before this round's art all three study heroes are generated; on today's library the librarian and the scarecrow find fitting sprites and no image is spent. Not covered: the card refuses one sprite and the matcher then picks another that passes.
+- Not done: painted fire and smoke flipbooks in the open-world fire (needs both renderers and `DRAWN_FX` in one commit).
 
