@@ -29,6 +29,7 @@ import { blocking, verdict } from "./stages/fixes";
 import { openVerdict } from "./stages/open-ladder";
 import { gateFix, pylonFix, settleByCode, SOURCE_CODES, sourceFix, winFix } from "./stages/repair";
 import { diffSpecs } from "./revise/diff";
+import { changedPlaces, storedRepairLines } from "./stored-lines";
 
 export interface RebalanceOptions {
   /** Balance for this difficulty instead of the one the game was made for (changes spec.meta.difficulty). */
@@ -123,7 +124,7 @@ export interface ReverifyResult {
   codes?: string[];
   /**
    * When ok and the stored spec needed the engine's own deterministic repair to be proven (verification's
-   * code-first fixes): one plain line per change, at most 12. The bundle then carries the REPAIRED spec.
+   * code-first fixes): one plain line per change, at most 16. The bundle then carries the REPAIRED spec.
    * Absent when the stored spec passed as it was.
    */
   repaired?: string[];
@@ -203,17 +204,27 @@ async function reverifyOne(bundle: GameBundle, stored: GameSpec): Promise<Reveri
   }
 }
 
-/** What verification's code fixes changed in a stored spec, one plain line each (the fixed issues' own sentences). */
+/**
+ * What the model-free repairs changed in a stored spec, one plain line each. Every change a fix made is named in
+ * the game's own words (stored-lines.ts); the revision diff's sentences are added to those, never used instead of
+ * them. "Nothing a player sees changed" is said only when the two specs are the same data; a difference that no
+ * line explains is counted and said as such.
+ */
 function repairLines(before: GameSpec, after: GameSpec, report: VerifyReport): string[] {
-  // What a creator would see changed, in the revision diff's plain words; failing that, the fixed issues' own sentences.
-  let lines: string[] = [];
+  const own = storedRepairLines(before, after);
+  let diff: string[] = [];
   try {
-    lines = diffSpecs(before, after);
+    diff = diffSpecs(before, after);
   } catch {
-    lines = [];
+    diff = [];
   }
-  if (!lines.length) lines = [...new Set(report.issues.filter((i) => i.fixed).map((i) => i.message.trim()).filter(Boolean))];
-  return (lines.length ? lines : ["The stored game was brought up to the current build's form; nothing a player sees changed."]).slice(0, 12);
+  // A lock the diff also tells ("X is locked now: ...") is told once, by the line with the names.
+  const told = (l: string) => own.some((o) => o === l || (/ is locked now| is open from the start now/.test(l) && /is locked now|open from the start now|stays shut/.test(o) && o.split(" is ")[0]!.includes(l.split(" is ")[0]!)));
+  const lines = [...own, ...diff.filter((l) => !told(l))];
+  if (!lines.length) lines.push(...new Set(report.issues.filter((i) => i.fixed).map((i) => i.message.trim()).filter(Boolean)));
+  if (lines.length) return [...new Set(lines)].slice(0, 16);
+  const n = changedPlaces(before, after);
+  return [n ? `The stored game was brought up to the current build's form: ${n} ${n === 1 ? "part" : "parts"} of it changed, and this list has no sentence for ${n === 1 ? "it" : "them"}.` : "The stored game was brought up to the current build's form; nothing a player sees changed."];
 }
 
 /** The blocking issue codes behind a refusal, most frequent first; the refusal's own code when verification named none. */

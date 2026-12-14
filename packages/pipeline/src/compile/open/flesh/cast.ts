@@ -52,12 +52,24 @@ const HOSTILE_FIRST: Record<string, number> = { gang: 0, law: 1 };
 export function settleFactionMembers(spec: GameSpec, fix: Fix): void {
   const factions = spec.factions ?? [];
   const rank = (k: string) => HOSTILE_FIRST[k] ?? 2;
+  // A kind only one group lists stays there. A kind several groups list goes to the most hostile kind of group
+  // among them (a gang before the law before a crew: issue #80), and among groups of that same kind to the one with
+  // the fewest members so far (ties: the first listed), so two gangs that wrote the same two kinds get one each and
+  // neither is left holding turf with nobody (the round B courier city's Tide Crew).
+  const lists = (m: string) => factions.filter((f) => f.members.includes(m));
+  const count = new Map(factions.map((f) => [f.id, f.members.filter((m) => lists(m).length === 1).length]));
   const owner = new Map<string, string>();
-  for (const f of [...factions].sort((a, b) => rank(a.kind) - rank(b.kind))) for (const m of f.members) if (!owner.has(m)) owner.set(m, f.id);
+  const shared = [...new Set(factions.flatMap((f) => f.members))].filter((m) => lists(m).length > 1);
+  for (const m of shared) {
+    const best = Math.min(...lists(m).map((f) => rank(f.kind)));
+    const pick = lists(m).filter((f) => rank(f.kind) === best).map((f, i) => ({ f, i })).sort((a, b) => count.get(a.f.id)! - count.get(b.f.id)! || a.i - b.i)[0]!.f;
+    owner.set(m, pick.id);
+    count.set(pick.id, count.get(pick.id)! + 1);
+  }
   for (const f of factions) {
-    const gone = f.members.filter((m) => owner.get(m) !== f.id);
+    const gone = f.members.filter((m) => owner.has(m) && owner.get(m) !== f.id);
     if (!gone.length) continue;
-    f.members = f.members.filter((m) => owner.get(m) === f.id);
+    f.members = f.members.filter((m) => !gone.includes(m));
     fix(`faction ${f.id}: ${gone.join(", ")} belong to ${[...new Set(gone.map((m) => owner.get(m)))].join(", ")}; removed from its members`);
   }
 }
