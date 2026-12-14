@@ -267,7 +267,14 @@ export function endGame(g: Game, result: "won" | "lost", text: string): void {
     if (!g.d.pendingEnd) g.d.pendingEnd = { result, text, tick: s.tick };
     return;
   }
-  delete g.d.pendingEnd;
+  // A held ending is final: an ending that fires before it is released (a dialogue_ended rule that wins,
+  // after a wrong accusation's held lose) does not replace it.
+  const held = g.d.pendingEnd;
+  if (held) {
+    result = held.result;
+    text = held.text;
+    delete g.d.pendingEnd;
+  }
   s.mode = result;
   g.d.endText = text;
   s.dialogue = null;
