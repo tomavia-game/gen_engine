@@ -28,7 +28,7 @@ import { vehiclePaint, vehicleTrim } from "./looks";
 import type { VehInfo, VehSink } from "./vehfx";
 import { FULL_FX_VEHICLES, GONE_FADE_S, WRECK_SHRINK, burns, emitOnTime, fullFxSet, mountDown, vehLook, wreckArt2d, type BodyMode, type TopLayout, type VehLook, type Wreck2Source } from "./wreck2d";
 import { MOTION, isJump, limitTurn, prevAngle, prevPose, ticksSince } from "../../render3d/open/smooth";
-import { bakeAhead, farFlames, flamePlan, stageDepth } from "../../render3d/open/wreckPlan";
+import { bakeAhead, farFlames, flamePlan, smoulder, stageDepth } from "../../render3d/open/wreckPlan";
 
 /** Pixels per tile of the fallback vehicle canvases. */
 const PX = 56;
@@ -350,6 +350,7 @@ export class VehicleLayer {
     const look = g.look!;
     const sfx = look.fx;
     g.body.tint = look.tint;
+    this.night = night;
     this.damage(g, x, y, fx, fy, dt, cam, lights, stageDepth(look.stage, e.maxHp > 0 ? Math.max(0, e.hp / e.maxHp) : 1));
     const engines = info?.kind !== "mount" && info?.kind !== "cart";
     if (night > 0.05 && engines && sfx.lamps && (e.flags & Flag.Driving || e.flags & Flag.Owned)) {
@@ -371,6 +372,9 @@ export class VehicleLayer {
    * starts at the engine end (the front) until the whole body burns; vehicles outside the nearest
    * few get a trickle. Smoke drifts up the screen, as rising smoke reads from overhead.
    */
+  /** How far into night the last synced frame was (0..1): a smouldering husk's light shows by it. */
+  private night = 0;
+
   private damage(g: Gfx, x: number, y: number, fx: number, fy: number, dt: number, cam: Camera, lights: LightLayer, depth: number): void {
     const s = g.look!.fx;
     const out = this.fx;
@@ -383,7 +387,12 @@ export class VehicleLayer {
     const half = g.len * 0.5;
     const burning = s.flames > 20;
     // Seen from overhead the husk's thin smoke lies over dark asphalt: a lighter grey keeps it readable.
+    // No night lift here (unlike 3D's wreckPlan.nightSmoke): the 2D light layer multiplies smoke and ground alike,
+    // so smoke keeps its daylight contrast at night (measured: docs/feedback/streams/b-visuals/strip/README.md).
     const color = g.look!.stage === "wreck" ? WRECK_SMOKE_2D : s.smokeColor;
+    // A smouldering husk keeps a faint warm light on it and the ground round it, so it does not sink into the night (wreckPlan.smoulder).
+    const sg = g.look!.stage === "wreck" ? smoulder(g.wreckAge).glow : 0;
+    if (sg > 0 && this.night > 0.05) lights.add(cam, x, y, Math.max(1.6, g.len * 0.9), 0xff8a40, Math.min(1, sg * 4) * this.night, 0.3, 1);
     const sm = emitOnTime(g.acc.smoke, s.smoke * k, dt);
     g.acc.smoke = sm.acc;
     for (let i = 0; i < sm.n; i++) {

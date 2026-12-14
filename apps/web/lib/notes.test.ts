@@ -187,6 +187,21 @@ describe("visualLines", () => {
     expect(made).toEqual([expect.stringMatching(/^Checked/), "Made 2 new pictures for this game: the hero and Ink Warden."]);
   });
 
+  it("says plainly when a new picture could not be checked, naming the things the record marks", () => {
+    const made: VisualBaseItem[] = [
+      { slot: "player", how: "generated", look: "x", checked: true },
+      { slot: "item:brass_key", how: "generated", look: "x", name: "Brass Key", checked: false },
+    ];
+    const one = visualLines(coverage({ madeNewArt: 2, base: baseOf([], { generated: 2, made, judged: { passed: 1, notJudged: 1, rejected: 0 } }) }));
+    expect(one[2]).toBe("1 new picture could not be checked and is used as drawn: Brass Key.");
+    // An older record with a count and no marks: the count alone.
+    const unmarked = made.map(({ checked: _c, ...r }) => r);
+    const two = visualLines(coverage({ madeNewArt: 2, base: baseOf([], { generated: 2, made: unmarked, judged: { passed: 0, notJudged: 2, rejected: 0 } }) }));
+    expect(two[2]).toBe("2 new pictures could not be checked and are used as drawn.");
+    // All judged: no line.
+    expect(visualLines(coverage({ madeNewArt: 2, base: baseOf([], { generated: 2, made, judged: { passed: 2, notJudged: 0, rejected: 0 } }) }))).toHaveLength(2);
+  });
+
   it("keeps the old safe line for a record with no base art and no rows", () => {
     expect(visualLines(coverage())).toEqual(["Checked 10 things this game can show: 6 use painted art, 4 are drawn by the engine."]);
     expect(visualLines(coverage({ generated: 2 }))[1]).toBe("Made 2 new pictures for this game.");

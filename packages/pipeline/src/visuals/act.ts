@@ -28,6 +28,7 @@ import { ineligible, onScreen, spendOrder, SPEND_FLOOR as FLOOR } from "../asset
 import { planVisuals, reconcileVisualIssues } from "./plan";
 import { earnedStateImages, editImage, makeStateImages, readyKey, takeFor, type ReadyImages } from "./stateImages";
 import type { Issue } from "@gen/spec";
+import { unjudgedLine } from "./judge";
 
 /** The least on-screen score a slot needs for an image (assets/onscreen.ts, re-exported under its old name here). */
 export const SPEND_FLOOR = FLOOR;
@@ -170,5 +171,20 @@ export function planReport(run: Run, job: AssetJob, bundle: GameBundle, acts: Pl
   const manifest = manifestOf(job.planView().manifest, bundle.assets);
   const base: BaseResult = baseCoverage(bundle.spec, bundle.assets, manifest, baseInput(run, job));
   const visuals = planVisuals(bundle.spec, bundle.assets, manifest, { env: run.host.env, base, stateImages: acts.stateImages });
+  warnUnjudged(run, job);
   return { visuals, issues: reconcileVisualIssues(issues, visuals) };
+}
+
+/**
+ * Once per job: when it kept generated pictures the judge could not run on, one line with their count and each
+ * reason class, to the worker's log (console.warn, which a Lambda keeps, as router.ts `failureLine` does) and the
+ * job's notes, so an outage of the vision model is seen within the hour. Returns the line.
+ */
+export function warnUnjudged(run: Run, job: Pick<AssetJob, "planView">, warn: (line: string) => void = console.warn): string | undefined {
+  const causes = [...(job.planView().outcomes?.values() ?? [])].filter((o) => o.outcome === "generated" && o.judged === "not_judged").map((o) => o.cause ?? "error");
+  const line = unjudgedLine(causes);
+  if (!line) return undefined;
+  warn(line);
+  run.notes.push(line);
+  return line;
 }

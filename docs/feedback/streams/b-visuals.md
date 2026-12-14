@@ -354,3 +354,28 @@ No blocker. Two things must be in the tip and are with a worker: protected names
 - **Deliberate: the side-view camera shifts short rooms.** In side view a room up to 1.25 views tall is shown with its floor up to 12% of the view height above the bottom edge, so stored regional games frame boss arenas differently from before. It goes with stream D's HUD work: `Camera.hudBottom` is ready for the HUD's bottom band (touch buttons), which D wires after this tip.
 - **The dollar cap.** `MAX_USD_PER_GAME=0` reads as $1.50 (zero is treated as unset). The cap gates images and the judge's calls; it does not stop text calls.
 - State-image edits call the image model directly and skip the four-at-once gate. They are off by default; owed after round C.
+
+### Hand-in for Milestone 2 (21:35 UTC)
+
+**The tested commit is `4da254d0`.** It contains the integration branch at `82c7f027` (stream K's final tip, code at `60933249`; the art tip and its review items `249ddf28`; the gallery tip). On it, run by the lead of this stream: `pnpm typecheck` clean; the whole suite 505 files, 6324 passed, 0 failed, 7 skipped; the state flow with painted fire and smoke 0 failed, 339 s (the three mirror steps, the stages in three cameras, the blast, the scorch, the headings, the negative control, the four regional steps). Not run by this stream on this tree: the open-world acceptance run and the replay gate (this stream changed no sim, generator or bot code; stream K's changes are K's to prove). Commits after it on the branch are this doc.
+
+What is in it since the Milestone 1 tip `0646698c`, each with its proof in the sections above:
+- The lead's code review 5 items f5 to f8; the review of `fb72baa9` (mirrored painted flames culled, first person inside a burning car, far flames, cost holds, the #63 proof); the review of the Milestone 2 head (protected names scrubbed from every image prompt at one place, `assets/imagePrompt.ts`, with the standing line "The picture shows no existing character, franchise, brand, logo or real person."; the judge stated truly, "could not be checked" on the creator's page, one operator log line, the judge's cost held with the sprite's; a portrait follows a rematch; two characters never end with one picture).
+- Painted fire and smoke in both open-world renderers; open sky between islands; night windows; world labels kept whole, out of the HUD's corners, and a sign near the player drawn over the world (#193); a short side-view room's floor above the bottom edge; scenery cards fade at the lens in first person (#194: a tuft covered 0.383 of the view, now 0.001; overhead and chase byte-identical).
+- The plan drives generation: one on-screen order, items, weapons, named people and animals eligible, a judge of kind on generated sprites, eight images a game with four calls open at a time, a person of the wrong trade is poor, a rematch from the visual check is judged, the creator's page says what was drawn new and what kept a library picture.
+- The librarian keeps the librarian through both doors on this tree: stream I's test in `assets/study-a.test.ts` (the model step) and `visuals/rematch.test.ts` on the stored Drowned Archive bundle (the visual check's rematch). The second stored "chef" game (round A's sky-islands game) holds a farm girl as its hero in the stored bundle, not the cook seen live, so there is nothing to cut on it; the rule that would catch a cook there is the trade rule, tested on the Drowned Archive record.
+
+Additive in `@gen/spec` `visuals.ts` in this tip: `VisualBaseItem.outcome?`, `.name?`, `.checked?`; `VisualBaseCoverage.judged?`, `.made?`; `VISUAL_STATE_WORDS`; `name?` on state rows.
+
+**Weak, plainly.**
+- The judge of generated sprites has never seen a real generated picture: every test gives it a fake answer, and its one-figure threshold is a guess. The first real jobs after the deploy are its first trial; the operator line and the creator's "could not be checked" line are how a failure shows.
+- The wreck strip the lead asked for (a car in daylight and at night, the blast taken off the sim's event, contrast numbers for smoke and husk at night) is still being made and is not in `4da254d0`. In the live Milestone 1 frames the lead could not recognise the husk and smoke at night was close to invisible in the overhead camera; that stands until the strip and its fix land.
+- The fire layer's textures after an area change: not yet answered (with the same worker).
+- World slots (props, furniture, terrain, landmarks, blocks' plant form) are outside the plan's judge: #163, #165 and #195 would not have been flagged.
+- Scenery fading at the lens is dithered: a card partway through shows a speckled edge.
+- The HUD's real panel boxes do not reach the 3D layer; label reservations are fixed estimates until stream D adds the channel. `Camera.hudBottom` is unset until then too.
+- Not done from stream I's first-person list: bare hands and a headless pole whatever the hero wears, terrain blocks that read as crates, an interior with the outdoor backdrop; from stream K: interiors draw the ground to the screen edges instead of a dark surround.
+- `checkStateImage` can still be fooled by grown limbs; state pictures stay off (decision 8). State-image edits skip the four-at-once gate.
+- Two tests read every stored game in one test and take about two minutes each (limits 360 s); they grow with the stored games and should be split per game.
+
+**Spend:** $3.92 of $15. No paid call since the two image edits for decision 8.

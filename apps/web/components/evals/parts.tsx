@@ -13,9 +13,10 @@ export const providerLabel = (p: string) => PROVIDERS[p] ?? p;
 const KIND_WORDS: Record<string, string> = { text: "Text model", image: "Image model", lineup: "Line-up" };
 export const kindLabel = (k: string) => KIND_WORDS[k] ?? k;
 
-export function JudgedTag() {
+/** "judged": a verdict, not a count. The tooltip is the column's own description when one is given (some judged columns are a model's check or half measured). */
+export function JudgedTag({ about }: { about?: string }) {
   return (
-    <span className={styles.judgedTag} title="Scored by blind judges, not measured in code">
+    <span className={styles.judgedTag} title={about ?? "A verdict, not a measurement in code; the method page says who gave it"}>
       judged
     </span>
   );
@@ -32,7 +33,7 @@ export function LabelledTag({ about }: { about?: string }) {
 
 /** The badge a column's kind calls for: "judged", "against model-written labels", or none for a measured column. */
 export function KindTag({ metric }: { metric: Pick<MetricDef, "kind" | "about"> }) {
-  if (metric.kind === "judged") return <JudgedTag />;
+  if (metric.kind === "judged") return <JudgedTag about={metric.about} />;
   if (metric.kind === "labelled") return <LabelledTag about={metric.about} />;
   return null;
 }
