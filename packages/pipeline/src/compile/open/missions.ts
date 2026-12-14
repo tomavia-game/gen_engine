@@ -5,11 +5,12 @@
  * route objectives with a time_out fail, the begin actions objectives need,
  * and the fail conditions escorts and chases need.
  */
-import { ECONOMY, MISSION_FAILS, ids, placeInSentence, type Action, type GameSpec, type Mission, type MissionFailRef, type Quest, type QuestStage } from "@gen/spec";
+import { ECONOMY, MISSION_FAILS, ids, placeInSentence, type Action, type GameSpec, type Mission, type MissionFailRef, type Quest, type QuestStage, type Rule } from "@gen/spec";
 import { BEGIN_ACTIONS, callsEnabled } from "../../authoring/open";
 import { normActions, type Ctx } from "../logic";
 import { bool, int, slug, str } from "../../util/text";
 import { list, o, type OpenCtx, type Rec } from "./context";
+import { stageRemoved, talkAddsNothing } from "./stagedrop";
 
 /** Objectives that are a route from one place to another: the only ones that may carry a stage timer. */
 export const TIMED_OBJECTIVES = new Set(["race", "drive", "reach", "deliver", "steal", "escort", "chase", "destroy"]);
@@ -108,7 +109,7 @@ export function missionMeta(raw: Rec, ctx: Ctx): (Mission & { rawRequires: unkno
 }
 
 interface World {
-  spec: Pick<GameSpec, "npcs" | "regions" | "items" | "enemies" | "bosses" | "objects" | "start" | "player"> & { vehicles: NonNullable<GameSpec["vehicles"]>; dialogues?: GameSpec["dialogues"] };
+  spec: Pick<GameSpec, "npcs" | "regions" | "items" | "enemies" | "bosses" | "objects" | "start" | "player"> & { vehicles: NonNullable<GameSpec["vehicles"]>; dialogues?: GameSpec["dialogues"]; rules?: Rule[] };
   home: string;
   startVehicle: string;
   /** Survival: items natural blocks drop, and items recipes make. */
@@ -208,6 +209,7 @@ export function closeMissions(quests: Quest[], ctx: Ctx, w: World, fix: (m: stri
     if ((st.then ?? []).length || !onlyCalls(st) || saysMore(q, q.mission!.giver)) continue;
     q.stages.shift();
     passCalls(st, q.stages[0]!);
+    for (const m of stageRemoved(w.spec.rules, q.id, 0, "before")) fix(m);
     fix(`mission ${q.id}: its first stage asked to talk to its own giver ${q.mission!.giver}, whose offer starts it; dropped`);
   }
   // Likewise a first stage that asks to reach the place the mission is taken at (its giver's spot, or its own
@@ -219,18 +221,21 @@ export function closeMissions(quests: Quest[], ctx: Ctx, w: World, fix: (m: stri
     if ((st.then ?? []).length || !onlyCalls(st)) continue;
     q.stages.shift();
     passCalls(st, q.stages[0]!);
+    for (const m of stageRemoved(w.spec.rules, q.id, 0, "before")) fix(m);
     fix(`mission ${q.id}: its first stage asked to reach ${at}, where the mission is taken; dropped`);
   }
 
   // A stage that repeats the one before it is never played (mergeRepeats): the two become one.
   const bossIds = new Set(w.spec.bosses.map((b) => b.id));
-  for (const q of missions) mergeRepeats(q, fix, bossIds);
+  for (const q of missions) mergeRepeats(q, fix, bossIds, w.spec.rules);
 
   // Stages: timers only on routes (with time_out), begin actions the objective needs, the fail it needs.
   const fastest = [...w.spec.vehicles].filter((v) => !v.siren).sort((a, b) => b.speed - a.speed)[0];
   const startV = w.spec.vehicles.find((v) => v.id === w.startVehicle);
   const landmarks = w.spec.regions.flatMap((r) => r.landmarks.map((l) => l.id));
   const elsewhere = (not: string) => landmarks.find((l) => l !== not && l !== w.home) ?? landmarks[0] ?? "";
+  const chaseFrom = (q: Quest, to: string) => chaseStartPlace(w.spec, w.home, q, to);
+  const fairChaseStart = (q: Quest, at: string, to: string) => fairChasePlace(w.spec, w.home, q, at, to);
   for (const q of missions) {
     for (const st of q.stages) {
       const ob = st.objective;
@@ -244,8 +249,17 @@ export function closeMissions(quests: Quest[], ctx: Ctx, w: World, fix: (m: stri
         st.begin = [...cur.filter((x) => x.do !== "call"), a].slice(0, 2).concat(cur.filter((x) => x.do === "call"));
       };
       if ((ob.type === "steal" || ob.type === "chase") && w.spec.vehicles.some((v) => v.id === ob.ref) && !has("spawn_vehicle", ob.ref)) {
-        add({ do: "spawn_vehicle", ref: ob.ref, n: 1, at: elsewhere(ob.to), text: "" });
+        add({ do: "spawn_vehicle", ref: ob.ref, n: 1, at: ob.type === "chase" ? chaseFrom(q, ob.to) || elsewhere(ob.to) : elsewhere(ob.to), text: "" });
         fix(`mission ${q.id}: ${ob.type} stage spawns its vehicle ${ob.ref}`);
+      } else if (ob.type === "chase") {
+        // A chase run from where the mission is taken, or from beside its finish line, is over before the player
+        // has a ride or a ram in (round A, ringside-couriers-04): the target starts in another district.
+        const sp = begins.find((a) => a.do === "spawn_vehicle" && a.ref === ob.ref);
+        const from = sp && !fairChaseStart(q, sp.at, ob.to) ? chaseFrom(q, ob.to) : "";
+        if (sp && from) {
+          fix(`mission ${q.id}: chase of ${ob.ref} starts at ${from}, not ${sp.at || "beside the player"}, a district away from where it ends`);
+          sp.at = from;
+        }
       }
       if (ob.type === "chase" && w.spec.enemies.some((e) => e.id === ob.ref) && !has("spawn_enemy", ob.ref)) {
         add({ do: "spawn_enemy", ref: ob.ref, n: 1, at: elsewhere(ob.to), text: "" });
@@ -443,7 +457,7 @@ export function settleChoices(s: Pick<GameSpec, "quests" | "npcs" | "dialogues">
  * - a craft nothing makes, or a choice nobody can be asked, is dropped when the mission has other stages; a
  *   lone choice becomes reaching the mission's place.
  */
-export function settleStages(s: SourceSpec & { factions?: GameSpec["factions"]; vehicles?: GameSpec["vehicles"]; dialogues?: GameSpec["dialogues"] }, fix: (m: string) => void): void {
+export function settleStages(s: SourceSpec & { factions?: GameSpec["factions"]; vehicles?: GameSpec["vehicles"]; dialogues?: GameSpec["dialogues"]; rules?: Rule[] }, fix: (m: string) => void): void {
   const blocks = s.blocks ?? [];
   const recipes = s.recipes ?? [];
   const crew = new Set((s.factions ?? []).filter((f) => f.kind === "crew").map((f) => f.id));
@@ -518,6 +532,7 @@ export function settleStages(s: SourceSpec & { factions?: GameSpec["factions"]; 
       if (!dead) continue;
       if (q.stages.length > 1) {
         q.stages.splice(si, 1);
+        for (const m of stageRemoved(s.rules, q.id, si, "before")) fix(m);
         si--;
         fix(`mission ${q.id} stage ${si + 2}: ${o.type} ${o.ref} could never finish; dropped`);
       } else if (o.type === "choice" && q.mission.at) {
@@ -605,14 +620,20 @@ function passCalls(from: QuestStage, to: QuestStage): void {
 
 /**
  * Objective kinds whose second stage in a row with the same ref and destination asks for nothing new: the
- * same person talked to again, the same place reached again, the same pursuit lost again, the same state held.
+ * same place reached again, the same pursuit lost again, the same state held. A second talk with the same
+ * person is a conversation of its own and is merged only when it asks nothing new (`talkAddsNothing`).
  * Counted kinds (defeat of enemies, activate, deliver, gather, craft, build, destroy, the routes...) ask
  * for more each time and are never merged.
  */
-const REPEATABLE_STATE = new Set(["talk", "reach", "escape", "drive", "choice", "clear", "buy"]);
+const REPEATABLE_STATE = new Set(["reach", "escape", "drive", "choice", "clear", "buy"]);
 
-function repeats(a: QuestStage["objective"], b: QuestStage["objective"], bosses: ReadonlySet<string>): boolean {
+function repeats(sa: QuestStage, sb: QuestStage, bosses: ReadonlySet<string>): boolean {
+  const a = sa.objective;
+  const b = sb.objective;
   if (a.type !== b.type || a.ref !== b.ref || (a.to ?? "") !== (b.to ?? "")) return false;
+  // Each talk in a mission is a conversation of its own (the stage rule): a second one is merged only when it
+  // asks nothing new (code review 5, e11).
+  if (b.type === "talk") return talkAddsNothing(sa, sb);
   if (REPEATABLE_STATE.has(b.type)) return true;
   // Holding an item, or a boss that is down, stays true: a second stage asking for no more is already met.
   if (b.type === "collect") return b.n <= a.n;
@@ -622,15 +643,15 @@ function repeats(a: QuestStage["objective"], b: QuestStage["objective"], bosses:
 /**
  * A stage that repeats the stage before it (same objective, ref and destination) passed in the moment it
  * began, so the player never played it (study round A: "Reach the Coolant Pump" then "Reach the Coolant
- * Pump unseen"; two talks with Sal in a row). The two become one stage: the later one's begin actions, fail
+ * Pump unseen"; two plain "Talk to Sal" in a row). The two become one stage: the later one's begin actions, fail
  * conditions and timer apply from the start of the first (its text too when it carries them: it says what
  * the step asks), and both stages' completion actions run when it is done.
  */
-export function mergeRepeats(q: Quest, fix: (m: string) => void, bosses: ReadonlySet<string> = new Set()): void {
+export function mergeRepeats(q: Quest, fix: (m: string) => void, bosses: ReadonlySet<string> = new Set(), rules?: Rule[]): void {
   for (let i = 1; i < q.stages.length; i++) {
     const a = q.stages[i - 1]!;
     const b = q.stages[i]!;
-    if (!repeats(a.objective, b.objective, bosses)) continue;
+    if (!repeats(a, b, bosses)) continue;
     const strict = (b.begin ?? []).length > 0 || (b.fail ?? []).length > 0 || !!b.timer;
     const begin = [...(a.begin ?? []), ...(b.begin ?? [])];
     const fail = [...(a.fail ?? [])];
@@ -645,6 +666,7 @@ export function mergeRepeats(q: Quest, fix: (m: string) => void, bosses: Readonl
     if (timer) merged.timer = timer;
     if (fail.length) merged.fail = fail.slice(0, 3);
     q.stages.splice(i - 1, 2, merged);
+    for (const m of stageRemoved(rules, q.id, i - 1, "with_next")) fix(m);
     fix(`mission ${q.id} stage ${i + 1}: repeated stage ${i} (${b.objective.type} ${b.objective.ref || b.objective.to}); the two are one stage`);
     i--;
   }
@@ -818,4 +840,38 @@ export function finaleOnlyWins(quests: Quest[], fix: (m: string) => void): void 
     });
     if (q !== finale) q.rewards = drop(q.rewards, `mission ${q.id}`)!;
   }
+}
+
+/** What the chase helpers read of a spec. */
+type ChaseWorld = Pick<GameSpec, "regions" | "npcs">;
+
+/** The open district a route objective ends in: a region off the roads ends at the open district's door to it. */
+function endDistrict(spec: ChaseWorld, to: string): string | undefined {
+  const r = spec.regions.find((x) => x.id === to || x.landmarks.some((l) => l.id === to));
+  if (!r || r.layout === "top_open") return r?.id;
+  return spec.regions.find((x) => x.layout === "top_open" && x.connections.some((c) => c.to === r.id))?.id;
+}
+
+/**
+ * Is `at` a fair place for a chase target to start: a named place in an open district other than the one the
+ * chase ends in and the one the mission is taken in, and not the home? A chase run from where the mission is
+ * taken, or from beside its finish line, is over before the player has a ride or a ram in (round A,
+ * ringside-couriers-04). Judged from the spec's districts, before the world is built.
+ */
+export function fairChasePlace(spec: ChaseWorld, home: string, q: Quest, at: string, to: string): boolean {
+  const districtOf = (id: string) => spec.regions.find((r) => r.id === id || r.landmarks.some((l) => l.id === id));
+  const r = districtOf(at);
+  if (!at || !r || r.layout !== "top_open" || at === home) return false;
+  const start = spec.npcs.find((n) => n.id === q.mission?.giver)?.at || q.mission?.at || "";
+  return at !== start && r.id !== endDistrict(spec, to) && r.id !== districtOf(start)?.id;
+}
+
+/** The first fair place for a chase target to start (fairChasePlace), or "" when the world has none. */
+export function chaseStartPlace(spec: ChaseWorld, home: string, q: Quest, to: string): string {
+  for (const r of spec.regions) {
+    if (r.layout !== "top_open") continue;
+    const l = r.landmarks.find((x) => fairChasePlace(spec, home, q, x.id, to));
+    if (l) return l.id;
+  }
+  return "";
 }

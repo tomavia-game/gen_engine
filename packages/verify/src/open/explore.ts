@@ -18,6 +18,12 @@ export function hidesSecrets(spec: GameSpec): boolean {
   return ex.secrets > 0 || ex.interiors > 0 || (!!ex.collectible && ex.secrets > 0) || spec.items.some((i) => i.kind === "note");
 }
 
+/** Does the world hide the game's collectible (a `discover` of ref "collectible")? */
+export function hidesCollectible(spec: GameSpec): boolean {
+  const ex = spec.open?.explore;
+  return !!ex?.collectible && ex.secrets > 0;
+}
+
 /** Landmark ids per point-of-interest kind, in the regions given (all when omitted). */
 function landmarksOfKind(spec: GameSpec, kind: string, regions?: Set<string>): string[] {
   const out: string[] = [];
@@ -31,6 +37,7 @@ function landmarksOfKind(spec: GameSpec, kind: string, regions?: Set<string>): s
 /** The solver: a discover stage is met once what it counts exists where the player has been. */
 export function discoverMet(spec: GameSpec, o: Objective, regions: Set<string>): boolean {
   if (o.ref === "secret") return hidesSecrets(spec);
+  if (o.ref === "collectible") return hidesCollectible(spec);
   const home = spec.open?.home ?? "";
   return landmarksOfKind(spec, o.ref, regions).filter((id) => id !== home).length > 0;
 }
@@ -75,6 +82,11 @@ export function checkExplore(ctx: Ctx): void {
     if (o.type !== "discover") return;
     const path = `quests[${qi}].stages[${si}].objective`;
     if (!spec.open) return; // open.outside_open
+    if (o.ref === "collectible") {
+      if (!hidesCollectible(spec)) ctx.add("open.explore_discover", `${path}.ref`, `Stage ${si + 1} of ${q.id} asks to find the collectible, but open.explore hides none.`,
+        `Set open.explore.collectible to a collectible item and open.explore.secrets to 1 or more, or discover "secret" instead.`);
+      return;
+    }
     if (o.ref === "secret") {
       if (!hidesSecrets(spec)) ctx.add("open.explore_discover", `${path}.ref`, `Stage ${si + 1} of ${q.id} asks to find hidden things, but open.explore hides none.`,
         `Set open.explore.secrets to 1 or more (stashes in every district), or discover a kind of place instead.`);

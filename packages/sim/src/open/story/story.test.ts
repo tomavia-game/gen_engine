@@ -505,6 +505,32 @@ describe("tail", () => {
     expect(Math.hypot(ines.x - from.x, ines.y - from.y)).toBeGreaterThan(12);
   });
 
+  it("boxed in by cars on every side, the walking target slips through along its route and goes on", () => {
+    const g = game(tailSpec("pier_four"));
+    const ines = startTail(g);
+    const trail: { x: number; y: number }[] = [];
+    const shadow = (ticks: number) => {
+      for (let i = 0; i < ticks && g.d.quests[0]!.state === "active" && !g.state.open!.failed; i++) {
+        trail.push({ x: ines.x, y: ines.y });
+        while (trail.length > 1 && Math.hypot(trail[1]!.x - ines.x, trail[1]!.y - ines.y) >= 10) trail.shift();
+        if (Math.hypot(trail[0]!.x - ines.x, trail[0]!.y - ines.y) >= 10) place(g, trail[0]!.x, trail[0]!.y);
+        run(g, 1);
+      }
+    };
+    shadow(60 * 2);
+    // Round A acceptance, city seed 4: the player's car and a parked sedan either side of a walking target, and
+    // the kerb behind her. Here: cars on all four sides, so no sidestep gets her out.
+    for (const [dx, dy] of [[1.6, 0], [-1.6, 0], [0, 1.6], [0, -1.6]] as const) {
+      const v = spawnVehicle(g, "sedan", ines.x + dx, ines.y + dy)!;
+      v.x = ines.x + dx;
+      v.y = ines.y + dy;
+    }
+    const from = { x: ines.x, y: ines.y };
+    shadow(60 * 12);
+    expect(g.state.open!.failed).toBeFalsy();
+    expect(Math.hypot(ines.x - from.x, ines.y - from.y)).toBeGreaterThan(3);
+  });
+
   it("the target walks round a car parked on a corner of its route and goes on", () => {
     const g = game(tailSpec("pier_four"));
     const ines = startTail(g);

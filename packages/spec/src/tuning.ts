@@ -824,6 +824,14 @@ export const MISSION = {
   arriveRadius: 3,
   /** Race checkpoints are spaced along the road route between these distances. */
   raceSpacing: [18, 40],
+  /**
+   * Shortest road route of a race, in tiles, by the mission's reward tier 1..5 (issue #110: a race between two
+   * places of one district was over in six seconds). A shorter route from start to finish is lengthened through
+   * places of the same districts, then by laps back to the start (sim open/missions/race.ts).
+   */
+  raceMinRoute: [240, 320, 400, 480, 560],
+  /** At most this many places a race is routed through on its way to the finish. */
+  raceWaypoints: 4,
   /** A chased target escapes beyond this distance. */
   chaseEscape: 70,
   /** A chased target waits where it was spawned until the player comes this close, then runs (below chaseEscape, so the chase starts in reach). */
@@ -833,6 +841,15 @@ export const MISSION = {
    * (on foot: of the fastest common car in traffic), so it can be caught.
    */
   chaseShare: 0.85,
+  /**
+   * In a chase every ram of the target by the player's vehicle (closing at `chaseRamSpeed` tiles per second or
+   * more, at most one every `chaseRamGap` seconds) takes 1/`chaseRams` of its health, whatever its toughness and
+   * whatever the player drives: at chaseShare the closing speed from behind stays under VEHICLE.crashSpeed, so
+   * crash damage alone would never wreck it (sim open/missions/ram.ts).
+   */
+  chaseRams: 5,
+  chaseRamSpeed: 1.5,
+  chaseRamGap: 0.6,
   /** Seconds out of the mission vehicle before left_vehicle fails. */
   leaveGrace: 8,
   /** Escorts follow at this distance and wait when the player is further than `escortWait`. */
@@ -866,6 +883,12 @@ export const OPEN_FAIR = {
    * first-person cameras draw nothing beyond `view` at all (CAMERA.fadeBand).
    */
   hostileEdge: { foot: 4, drive: 10 },
+  /**
+   * Mission foes (a stage's `spawn_enemy`) sent to a place within sight of the player appear at the walkable
+   * spot nearest that place that is past every camera's view (sim open/missions/spawns.ts), searched at most
+   * this many tiles past that edge; with no such spot they stand by the place as before.
+   */
+  missionSpawnReach: 24,
   /** A vehicle ram is announced (headlights, horn, a telegraph line) at least this long before it accelerates at the player. */
   ramTell: 0.6,
   /** No hostile spawns within this many tiles of a safehouse, bed or home. */

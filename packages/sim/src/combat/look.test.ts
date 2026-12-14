@@ -25,10 +25,12 @@ import { aimDir } from "./aim";
  * and again for the city when the driving model changed (front-loaded thrust, speed-sensitive steering, glancing
  * wall contacts and spins from off-centre hits: the stream's traffic drives differently; stream C, driving),
  * and for the survival game when the mechanics parity round (sim/src/parity) changed its numbers: slower
- * hunger, an earlier dusk warning, stronger tools from tier 3 and the top-view soft lock.
+ * hunger, an earlier dusk warning, stronger tools from tier 3 and the top-view soft lock; and for the city
+ * when the to-do list stopped saying a job named for its place twice ("Start Gull Cabs at Gull Cabs", issue #76:
+ * only that line's text changed, checked by recording with the old todo.ts).
  * A change here means the open-world simulation changed: record it again on purpose.
  */
-const GOLDEN: Record<string, number> = { open_saltmarrow: 4204001532, open_sundered_vale: 2864712925 };
+const GOLDEN: Record<string, number> = { open_saltmarrow: 694517520, open_sundered_vale: 2864712925 };
 
 function replay(id: string, frame: (t: number) => InputFrame, ticks = 900): Game {
   const g = openGame(openSpec(id, true), {}, 3);

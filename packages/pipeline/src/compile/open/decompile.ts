@@ -31,6 +31,7 @@ export function decompileOpen(spec: GameSpec): OpenSections | null {
     startVehicle: open.startVehicle,
     deathCost: open.deathCost,
     map: open.map,
+    layout: open.layout === "islands" ? "islands" : "land",
     vehicles: vehicles.map((v) => ({ name: v.name, kind: v.kind })),
     factions: factions.map((f) => ({ name: f.name, kind: f.kind })),
     materials: blocks.filter((b) => natural.has(b.kind)).map((b) => ({ name: b.name, kind: b.kind })),

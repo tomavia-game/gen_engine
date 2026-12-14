@@ -225,6 +225,8 @@ export function winDisagrees(spec: GameSpec, finale: Quest): string {
   switch (w.kind) {
     case "quest":
       if (w.ref && w.ref !== finale.id) return `the win is quest ${w.ref}, not the finale ${finale.id}`;
+      // No ref: the game is won when every main quest is done (sim logic), which ignores a finale that is not main.
+      if (!w.ref && !finale.main) return `the win is finishing every main quest, and the finale ${finale.id} is not a main quest`;
       return "";
     case "boss":
       if (last?.objective.type === "defeat" && last.objective.ref === w.ref) return "";
