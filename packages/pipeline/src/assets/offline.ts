@@ -13,9 +13,10 @@ import type { Asset, AssetManifest, GameSpec, ResolvedAssets } from "@gen/spec";
 import { searchLibrary, tokenize } from "@gen/assets/search";
 import { openNeeds, refineForOpenWorld, refineObjectFamily, refineThrown, refineWorldNeeds, strictPool, type OpenNeed } from "./open";
 import { entitySlots, themeArtBiome, themeObjectFamily, worldSlotNeeds, type SlotNeed } from "./slots";
-import { eraOf, presentDay } from "./setting";
+import { SETTINGS, eraOf, presentDay } from "./setting";
 import { namesThing } from "./shots";
-import { figureOf, fitsFigure, isCastSlot } from "./figure";
+import { assetFigure, figureOf, fitsFigure, isCastSlot } from "./figure";
+import { fitsKind, hasBody, headBonus, kindOf, mismatchReason, nameBonus, styleOf, type Kind } from "./kind";
 
 export interface Candidate {
   asset: Asset;
@@ -138,6 +139,11 @@ const ERA_PENALTY = 3;
 /** Text relevance plus role and biome suitability over a prepared pool, best first. */
 function rankPool(pool: Asset[], need: SlotNeed, k: number): Candidate[] {
   if (!pool.length) return [];
+  // Art of the 1920s and 1930s (role `period`) belongs to period games: elsewhere it stands in only when nothing else can.
+  if (need.era !== "period") {
+    const now = pool.filter((a) => !a.roles.includes("period"));
+    if (now.length) pool = now;
+  }
   const textScore = new Map(searchLibrary({ assets: pool }, { text: need.text, biome: need.biome }, pool.length).map((h) => [h.asset.id, h.score]));
   const out = pool.map((asset): Candidate => {
     const text = textScore.get(asset.id) ?? 0;
@@ -150,8 +156,6 @@ function rankPool(pool: Asset[], need: SlotNeed, k: number): Candidate[] {
     if (home && asset.biomes.includes(home)) bonus += 1;
     // A period game (#89): plainly present-day art loses to anything that fits about as well, and period art wins.
     if (need.era === "period") bonus += presentDay(asset) ? -ERA_PENALTY : asset.roles.includes("period") ? 2 : 0;
-    // And the other way round: a 1930s taxi is not a far-future cab because both are "cabs".
-    else if (asset.roles.includes("period")) bonus -= ERA_PENALTY;
     return { asset, text, score: text + bonus };
   });
   return out.sort((a, b) => b.score - a.score || a.asset.id.localeCompare(b.asset.id)).slice(0, k);
@@ -163,27 +167,123 @@ export interface OfflinePick {
   slot: Slot;
   candidates: Candidate[];
   poor: boolean;
+  /**
+   * Set when the chosen asset is not the kind of thing the slot's look names (kind.ts): a short reason such as
+   * "a person drawn by Kobold Miner (a lizard)" or "a law fast_car (sirens) drawn by Muscle Car (fast_car)".
+   * The asset is still returned (the game must draw something); `poor` is then true as well.
+   */
+  kindMismatch?: string;
 }
 
-/** Hue turns that tell apart two named characters the library can only draw with one asset. */
+/** Hue turns that tell apart two named characters (or two enemies, two vehicles) the library can only draw with one asset. */
 const CAST_HUES = [0, 120, -120, 60, -60, 180];
 
+/** An unused asset may stand in for the best of its group only when it scores this share of it. */
+const FRESH_SHARE = 0.75;
+const CAST_FRESH_SHARE = 0.5;
+
+/** Whether `c` may replace `best` for variety: the same kind of thing, and still a good match (issue #87). */
+function sameKind(need: SlotNeed, c: Candidate, best: Candidate, kind: Kind | undefined): boolean {
+  if (kind && fitsKind(best.asset, kind) && !fitsKind(c.asset, kind)) return false;
+  // The same body: another species never stands in for variety (a wolf for a cloud, a bird for a cloud puff),
+  // when the look names one; a look that names none keeps the old rule.
+  if ((kind?.figure || kind?.groups.length) && assetFigure(c.asset).head.species !== assetFigure(best.asset).head.species) return false;
+  // The same archetype family: an asset that suits how the thing plays keeps a replacement that does too.
+  const role = need.prefer[0];
+  if (role && best.asset.roles.includes(role) && !c.asset.roles.includes(role)) return false;
+  // Still a good text match: not a poor one, and comparable look words (two hover-bikes are two hover-bikes, recoloured).
+  if (c.text < Math.min(POOR_TEXT_SCORE, best.text) || c.text < best.text * (need.kind === "vehicle" ? 0.75 : 0.5)) return false;
+  return true;
+}
+
+/** Whether a pick is poor, and whether it is the wrong kind, for one need (resolve.ts asks this of the model's choice too). */
+export function judgePick(need: SlotNeed, chosen: Candidate, kind = kindOf(need)): { poor: boolean; kindMismatch?: string } {
+  // Not the kind: another body (species, sex, vehicle role), or, except for vehicles, outside the look's group
+  // (a crate drawn by a loaf). A vehicle of the right kind role is not a wrong kind for its look's noun alone.
+  const kindWrong = kind && !fitsKind(chosen.asset, kind) && (!hasBody(chosen.asset, kind) || kind.groupFlags) ? mismatchReason(chosen.asset, kind) : undefined;
+  const fig = kind?.figure;
+  const poor = !!kindWrong || chosen.text < POOR_TEXT_SCORE || (!!need.prefer[0] && !chosen.asset.roles.includes(need.prefer[0]) && need.kind !== "item"
+    // A hero drawn for the look serves a named character as well as an NPC sheet does.
+    && !(need.key.startsWith("npc:") && chosen.asset.roles.includes("hero"))
+    // A boss whose look says what it is (a man in a white suit) and whose art is that is a match, whichever attack roles the art carries.
+    && !(need.key.startsWith("boss:") && !!fig && fitsFigure(chosen.asset, fig))
+    // An enemy that is the kind of thing its look names is a match even when the art does not carry the slot's first
+    // archetype (a heavy thug for a bruiser who charges): how it moves is the sim's, and a sprite is not spent on it.
+    && !(need.key.startsWith("enemy:") && !!kind && fitsKind(chosen.asset, kind)));
+  return { poor, ...(kindWrong ? { kindMismatch: kindWrong } : {}) };
+}
+
+/** Candidates of the right kind first, each named by the look's head noun a little ahead; undefined when the library has none. */
+function ofKind(manifest: AssetManifest, need: SlotNeed, kind: Kind): Candidate[] | undefined {
+  // Inside the kind the look's words lead (#55): for things with a body, archetype roles count half (a man in a white
+  // suit is the White Suit Boss, not the giant Jailer King the "giant" role favoured); for objects the preferred roles
+  // name the kind itself (a pistol, a fast car) and keep their weight. The look's own nouns in the asset's name count too.
+  // The game's setting among the preferred roles keeps its full weight: the era comes right after the kind.
+  const archetypes = need.kind === "enemy" || need.kind === "boss" || need.kind === "character" || need.kind === "creature";
+  const setting = need.prefer.find((p, i) => i > 0 && (SETTINGS as readonly string[]).includes(p));
+  const era = (a: Asset) => (archetypes && setting && a.roles.includes(setting) ? 0.75 : 0);
+  // A weapon's first preferred role is its own kind (a pistol, not a machine pistol that shares "compact").
+  const sub = (c: Candidate) => (need.kind === "weapon" && need.prefer[0] && c.asset.roles.includes(need.prefer[0]) ? 1 : 0);
+  const lift = (cs: Candidate[]) => cs.map((c) => ({ ...c, score: +(c.text + (c.score - c.text) / (archetypes ? 2 : 1) + era(c.asset) + nameBonus(c.asset, need, kind)).toFixed(4) }))
+    .sort((a, b) => sub(b) - sub(a) || b.score - a.score || a.asset.id.localeCompare(b.asset.id));
+  const all = rank(manifest, need, Number.MAX_SAFE_INTEGER);
+  let fit = all.filter((c) => fitsKind(c.asset, kind));
+  // The right kind before the setting (#87): a modern dock's skiff is a skiff, even if the only one was drawn for the tropics.
+  const avoid = (need as OpenNeed).avoid;
+  const named = (cs: Candidate[]) => cs.some((c) => headBonus(c.asset, kind) > 0);
+  if (avoid?.length && (!fit.length || !named(fit))) {
+    const wider = rank(manifest, { ...need, avoid: undefined } as OpenNeed, Number.MAX_SAFE_INTEGER).filter((c) => fitsKind(c.asset, kind));
+    if (wider.length && (!fit.length || named(wider))) fit = wider;
+  }
+  if (fit.length) return lift(fit);
+  // Nothing of the look's group: keep at least the body (the species, the vehicle kind), when that exists.
+  if (kind.groups.length) {
+    const body = all.filter((c) => hasBody(c.asset, kind));
+    if (body.length && body.length < all.length) return lift(body);
+  }
+  return undefined;
+}
+
 /**
- * Resolve every need in order. Grouped slots (enemies, NPCs, items) prefer an
- * asset not yet used in their group if it scores within 75% of the best.
+ * The proportions a cast is drawn in: the first library's people are chibi, the modern and feedback-round casts
+ * adult (kind.ts `styleOf`, read from the `chibi` and `adult` tags and the setting roles). The hero, who is on
+ * screen beside everyone, sets it when its art has one; otherwise the majority of the named characters' best
+ * fitting candidates. Undefined when neither leads.
+ */
+function castStyle(manifest: AssetManifest, needs: SlotNeed[]): "chibi" | "adult" | undefined {
+  let chibi = 0, adult = 0;
+  for (const n of needs) {
+    if (n.sameAs || n.kind !== "character" || !isCastSlot(n.key)) continue;
+    const kind = kindOf(n);
+    const top = (kind ? ofKind(manifest, n, kind) : undefined)?.[0] ?? rank(manifest, n, 1)[0];
+    const s = top && styleOf(top.asset);
+    if (n.key === "player" && s) return s;
+    if (s === "chibi") chibi++;
+    else if (s === "adult") adult++;
+  }
+  return chibi > adult ? "chibi" : adult > chibi ? "adult" : undefined;
+}
+
+/**
+ * Resolve every need in order. The kind comes first, then the setting, and only then variety:
  *
- * The cast (the hero, named characters and bosses, figure.ts) is held to what its look
- * tags say it is: a candidate of another species or the other sex never wins while one
- * that fits exists anywhere in the pool, and a slot nothing fits counts as poor (a custom
- * sprite is made for priority slots). The hero and the named characters share one group in
- * which nobody takes an asset someone else has while a fitting one is free; when the library
- * has run out, a reused asset is told apart by a hue turn.
+ * - Every entity slot is held to what its look says it is (kind.ts): the figure (species and sex) of the cast,
+ *   enemies, passers-by, animals and mounts; the head noun of the look and the name (a crate, a revolver, a
+ *   cloud, a cop, a taxi); a vehicle's kind role, and police art for a law vehicle. A candidate of another kind
+ *   never wins while one of the kind exists anywhere in the pool; when none does, the best is returned flagged
+ *   `kindMismatch` (and poor), so a custom sprite can be made for priority slots.
+ * - Grouped slots (enemies, NPCs, items, vehicles) prefer an asset not yet used in their group, but only one of
+ *   the same kind and still a good match (`sameKind`); otherwise they share the asset, and a hue turn tells
+ *   enemies, vehicles and named characters apart. The hero and the named characters never take an asset another
+ *   has while a fitting one is free.
+ * - A named character is drawn in the proportions most of the cast has (chibi or adult) where an alternative exists.
  */
 export function resolveNeeds(manifest: AssetManifest, needs: SlotNeed[]): Map<string, OfflinePick> {
   const picks = new Map<string, OfflinePick>();
   const used = new Map<string, Set<string>>();
   const reused = new Map<string, number>();
   const ordered = [...needs].sort((a, b) => b.genPriority - a.genPriority);
+  const style = castStyle(manifest, ordered);
   for (const need of ordered) {
     if (need.sameAs) continue;
     let cands = rank(manifest, need, need.world ? 12 : 8);
@@ -191,30 +291,36 @@ export function resolveNeeds(manifest: AssetManifest, needs: SlotNeed[]): Map<st
       picks.set(need.key, { slot: { asset: "" }, candidates: [], poor: true });
       continue;
     }
-    const cast = isCastSlot(need.key);
-    // Enemies are held to the animal their look names (a pale wolf is a wolf, not an eel that shares "pale"
-    // and an archetype); what a person among them wears and carries is left to the words.
-    const beast = need.key.startsWith("enemy:") ? figureOf(need.text) : {};
-    const fig = cast ? figureOf(need.text) : beast.species && beast.species !== "human" ? { species: beast.species } : {};
-    let misfit = false;
+    const kind = kindOf(need);
     let deep: Candidate[] = [];
-    if (fig.species || fig.sex) {
+    if (kind) {
       // Look through the whole pool: the cat that fits may rank below a grey-haired druid on text alone.
-      deep = rank(manifest, need, Number.MAX_SAFE_INTEGER).filter((c) => fitsFigure(c.asset, fig));
-      if (deep.length) cands = [...cands.filter((c) => fitsFigure(c.asset, fig)), ...deep].filter((c, i, all) => all.findIndex((x) => x.asset.id === c.asset.id) === i).slice(0, Math.max(cands.length, 4));
-      else misfit = true;
+      deep = ofKind(manifest, need, kind) ?? [];
+      if (deep.length) cands = deep.slice(0, Math.max(cands.length, 4));
+    }
+    const cast = isCastSlot(need.key) && need.kind === "character";
+    // One cast, one proportion: an adult cast does not get a chibi queen while an adult woman fits as well.
+    const other = style === "adult" ? "chibi" : style === "chibi" ? "adult" : undefined;
+    if (cast && other && styleOf(cands[0]!.asset) === other) {
+      const top = cands[0]!;
+      const alike = (deep.length ? deep : cands).filter((c) => styleOf(c.asset) === style && c.score >= top.score * CAST_FRESH_SHARE && c.text >= Math.max(POOR_TEXT_SCORE, top.text * 0.5));
+      if (alike.length) cands = [...alike, ...cands.filter((c) => !alike.includes(c))].slice(0, Math.max(cands.length, 4));
     }
     let chosen = cands[0]!;
     let hue = 0;
-    const group = cast && need.kind === "character" ? "cast" : need.group;
+    const group = cast ? "cast" : need.group;
     if (group) {
       const u = (used.get(group) ?? used.set(group, new Set()).get(group))!;
-      const fresh = cands.find((c) => !u.has(c.asset.id) && c.score >= cands[0]!.score * (group === "cast" ? 0.5 : 0.75))
+      const best = cands[0]!;
+      const share = group === "cast" ? CAST_FRESH_SHARE : FRESH_SHARE;
+      const fresh = cands.find((c) => !u.has(c.asset.id) && c.score >= best.score * share && (group === "cast" ? !other || styleOf(c.asset) !== other || styleOf(best.asset) === other : sameKind(need, c, best, kind)))
         ?? (group === "cast" ? (deep.length ? deep : rank(manifest, need, Number.MAX_SAFE_INTEGER)).find((c) => !u.has(c.asset.id) && c.text > 0) : undefined);
       if (fresh) chosen = fresh;
-      else if (group === "cast") {
-        const n = (reused.get(chosen.asset.id) ?? 0) + 1;
-        reused.set(chosen.asset.id, n);
+      else if (u.has(chosen.asset.id) && (group === "cast" || need.kind === "enemy" || need.kind === "vehicle")) {
+        // The library has one of this kind: share it, told apart by a hue turn (a vehicle's paint, below, wins).
+        const k = `${group}:${chosen.asset.id}`;
+        const n = (reused.get(k) ?? 0) + 1;
+        reused.set(k, n);
         hue = CAST_HUES[n % CAST_HUES.length]!;
       }
       if (group === "cast" && !cands.includes(chosen)) cands = [chosen, ...cands];
@@ -224,19 +330,17 @@ export function resolveNeeds(manifest: AssetManifest, needs: SlotNeed[]): Map<st
     const alts = (need.world ? cands.filter((c) => c !== chosen) : cands.filter((c) => c !== chosen).slice(0, 3)).map((c) => c.asset.id);
     const paint = (need as OpenNeed).paint;
     if (paint !== undefined) hue = paintShift(chosen.asset, paint);
+    const judged = judgePick(need, chosen, kind);
     picks.set(need.key, {
       slot: { asset: chosen.asset.id, ...(alts.length ? { alts } : {}), ...(hue ? { hue } : {}) },
       candidates: cands,
-      // A hero drawn for the look serves a named character as well as an NPC sheet does.
-      poor: misfit || chosen.text < POOR_TEXT_SCORE || (!!need.prefer[0] && !chosen.asset.roles.includes(need.prefer[0]) && need.kind !== "item" && !(need.key.startsWith("npc:") && chosen.asset.roles.includes("hero"))
-        // A boss whose look says what it is (a man in a white suit) and whose art is that is a match, whichever attack roles the art carries.
-        && !(need.key.startsWith("boss:") && !!(fig.species || fig.sex) && !misfit && fitsFigure(chosen.asset, fig))),
+      ...judged,
     });
   }
   for (const need of needs) {
     if (!need.sameAs) continue;
     const src = picks.get(need.sameAs);
-    if (src) picks.set(need.key, { slot: { asset: src.slot.asset, ...(src.slot.hue ? { hue: src.slot.hue } : {}) }, candidates: src.candidates, poor: src.poor });
+    if (src) picks.set(need.key, { slot: { asset: src.slot.asset, ...(src.slot.hue ? { hue: src.slot.hue } : {}) }, candidates: src.candidates, poor: src.poor, ...(src.kindMismatch ? { kindMismatch: src.kindMismatch } : {}) });
   }
   return picks;
 }

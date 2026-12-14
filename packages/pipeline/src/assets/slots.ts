@@ -5,6 +5,7 @@
  * looks) from `listSlots(buildWorld(spec))` in @gen/worldgen.
  */
 import { slot, type AssetKind, type BossAttack, type GameSpec } from "@gen/spec";
+import { pronounSex, titleWords } from "./figure";
 import { buildWorld, listSlots } from "@gen/worldgen";
 import { creatureShot, headNouns, weaponShot } from "./shots";
 
@@ -42,6 +43,13 @@ export interface SlotNeed {
   fit?: boolean;
   /** The game's period (#89, `eraOf`): plainly present-day art is ranked down, art with the role `period` up. */
   era?: "period";
+  /**
+   * Entity slots: the thing's own name, read by the kind check (kind.ts) and never searched. Named characters
+   * give only the titles in their name ("Mrs.", "Dr."): "Wren Pike" is not a bird.
+   */
+  name?: string;
+  /** Entity slots: what the game's other text says the thing is (pronouns: "he", "her"), for the kind check only. */
+  about?: string;
 }
 
 /** Words of a modern, neon or science-fiction game: its streets are the modern city's, not the old town's. */
@@ -135,7 +143,8 @@ export function entitySlots(spec: GameSpec): SlotNeed[] {
   // In a city open world the people who shoot carry guns (shots.ts).
   const firearms = spec.open?.family === "city" || spec.open?.family === "both";
 
-  out.push({ key: slot.player(), kind: "character", text: spec.player.look.tags, biome: startBiome, role: "hero", prefer: ["hero"], world: false, genPriority: 100 });
+  const sexOf = castSex(spec);
+  out.push({ key: slot.player(), kind: "character", text: spec.player.look.tags, biome: startBiome, role: "hero", prefer: ["hero"], world: false, genPriority: 100, ...cast(spec.player.name, sexOf(spec.player.name, [])) });
   out.push({ key: slot.portrait("player"), kind: "character", text: spec.player.look.tags, prefer: [], world: false, genPriority: 0, sameAs: slot.player() });
 
   // Signature enemies: the ones that appear most across regions, then the toughest.
@@ -145,7 +154,7 @@ export function entitySlots(spec: GameSpec): SlotNeed[] {
   for (const e of spec.enemies) {
     const rank = ranked.indexOf(e);
     out.push({
-      key: slot.enemy(e.id), kind: "enemy", text: e.look.tags, group: "enemy",
+      key: slot.enemy(e.id), kind: "enemy", text: e.look.tags, group: "enemy", name: e.name,
       biome: firstBiome((r) => r.enemies.some((m) => m.enemy === e.id)),
       prefer: [...(ARCHETYPE_ROLES[e.archetype] ?? [e.archetype]), ...(e.flying ? ["flying"] : [])],
       world: false, genPriority: rank < 3 ? 60 - rank * 5 : 0,
@@ -156,7 +165,7 @@ export function entitySlots(spec: GameSpec): SlotNeed[] {
   for (const b of spec.bosses) {
     const patterns = [...new Set(b.phases.flatMap((p) => p.attacks.map((a) => a.pattern)))];
     out.push({
-      key: slot.boss(b.id), kind: "boss", text: b.look.tags, group: "boss", biome: firstBiome((r) => r.boss === b.id),
+      key: slot.boss(b.id), kind: "boss", text: b.look.tags, group: "boss", biome: firstBiome((r) => r.boss === b.id), ...cast(b.name, sexOf(b.name, [])),
       prefer: [...(b.flying ? ["flying"] : []), ...((b.look.scale ?? 1) >= 1.4 ? ["giant"] : []), ...patterns],
       world: false, genPriority: b.id === finalBoss ? 90 : 70,
     });
@@ -166,13 +175,13 @@ export function entitySlots(spec: GameSpec): SlotNeed[] {
     }
   }
   for (const n of spec.npcs) {
-    out.push({ key: slot.npc(n.id), kind: "character", text: `${n.look.tags} ${n.role}`, group: "npc", biome: firstBiome((r) => r.id === n.region), prefer: n.shop.length ? ["merchant", "npc"] : ["npc"], world: false, genPriority: 0 });
+    out.push({ key: slot.npc(n.id), kind: "character", text: `${n.look.tags} ${n.role}`, group: "npc", biome: firstBiome((r) => r.id === n.region), prefer: n.shop.length ? ["merchant", "npc"] : ["npc"], world: false, genPriority: 0, ...cast(n.name, sexOf(n.name, strings(n.bible))) });
     out.push({ key: slot.portrait(n.id), kind: "character", text: n.look.tags, prefer: [], world: false, genPriority: 0, sameAs: slot.npc(n.id) });
   }
-  for (const i of spec.items) out.push({ key: slot.item(i.id), kind: "item", text: `${i.name} ${i.look.tags}`, prefer: [i.kind], world: false, genPriority: 0, group: "item" });
+  for (const i of spec.items) out.push({ key: slot.item(i.id), kind: "item", text: `${i.name} ${i.look.tags}`, prefer: [i.kind], world: false, genPriority: 0, group: "item", name: i.name });
   for (const w of spec.weapons) {
     if (w.kind === "none" || w.kind === "aura" || w.kind === "heal_pulse") continue;
-    out.push({ key: slot.weapon(w.id), kind: "weapon", text: `${w.name} ${w.look?.tags ?? ""}`, prefer: WEAPON_ROLE(w.kind, w.element), world: false, genPriority: 0 });
+    out.push({ key: slot.weapon(w.id), kind: "weapon", text: `${w.name} ${w.look?.tags ?? ""}`, prefer: WEAPON_ROLE(w.kind, w.element), world: false, genPriority: 0, name: w.name });
     if (PROJECTILE_WEAPONS.has(w.kind)) out.push({ key: slot.projectile(w.id), kind: "projectile", ...weaponShot(w), world: false, genPriority: 0 });
   }
   for (const o of spec.objects) {
@@ -186,6 +195,30 @@ export function entitySlots(spec: GameSpec): SlotNeed[] {
     if (biome) out.push({ key: slot.objectType(o.type, biome), kind: "prop", text: o.type.replace(/_/g, " "), biome, role: o.type, prefer: [o.type], world: true, genPriority: 0 });
   }
   return dedupe(out);
+}
+
+/** Every string in a value, depth first. */
+function strings(v: unknown, out: string[] = []): string[] {
+  if (typeof v === "string") out.push(v);
+  else if (Array.isArray(v)) for (const x of v) strings(x, out);
+  else if (v && typeof v === "object") for (const x of Object.values(v)) strings(x, out);
+  return out;
+}
+
+/**
+ * The sex a named character's own text gives it (issue #57: "Pim wants the full set for her garage wall", Pell
+ * "after you free him"), read once per spec: its bible, then sentences that name it and no other character.
+ */
+function castSex(spec: GameSpec): (name: string, own: string[]) => "f" | "m" | undefined {
+  const text = strings({ quests: spec.quests, dialogues: spec.dialogues, npcs: spec.npcs.map((n) => n.dialogue), items: spec.items, text: spec.text, brief: spec.brief });
+  const names = [spec.player.name, ...spec.npcs.map((n) => n.name), ...spec.bosses.map((b) => b.name)].filter((x): x is string => !!x);
+  return (name, own) => (name ? pronounSex(name, own, text, names) : undefined);
+}
+
+/** The kind-check words of a named character: the titles of its name and the sex its text gives it. */
+function cast(name: string | undefined, sex: "f" | "m" | undefined): Pick<SlotNeed, "name" | "about"> {
+  const titles = name ? titleWords(name) : "";
+  return { ...(titles ? { name: titles } : {}), ...(sex ? { about: sex === "f" ? "she" : "he" } : {}) };
 }
 
 /** World slots from the generated world, with the query each resolves by. */

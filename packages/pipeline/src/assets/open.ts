@@ -45,6 +45,9 @@ const SETTLED = new Set([...PAVED, "village", "farmland"]);
 /** Street parts and the biome texture each falls back to. */
 const STREET_FALLBACK: Record<string, string | undefined> = { road: "path", sidewalk: "floor", facade: "wall", roof: undefined, marking: undefined };
 
+/** Car kinds whose law vehicles may wear any car kind's police art. */
+const LAW_CARS = new Set<Vehicle["kind"]>(["car", "fast_car"]);
+
 /** Size classes of wrecks: every wrecked vehicle of a kind is drawn with its class's wreck. */
 export const WRECK_CLASS: Partial<Record<Vehicle["kind"], "car" | "heavy" | "bike">> = { car: "car", fast_car: "car", hover: "car", heavy: "heavy", cart: "heavy", bike: "bike" };
 /** Slot key of the generic wreck for a size class. Spec ids cannot start with "_", so these never collide. */
@@ -105,10 +108,13 @@ export function openNeeds(spec: GameSpec): OpenNeed[] {
 
   for (const v of vehicles) {
     const roles = [v.kind];
+    // A law vehicle looks like the law (issue #87): police art of its own kind, then, for cars, police art of
+    // any car kind (the library's cruiser is a `car`, so a `fast_car` interceptor could never reach it), then as before.
+    const law: PoolStep[] = v.siren ? [{ roles: [v.kind, "police"] }, ...(LAW_CARS.has(v.kind) ? [...LAW_CARS].filter((k) => k !== v.kind).map((k) => ({ roles: [k, "police"] })) : [])] : [];
     out.push(need({
-      key: slot.vehicle(v.id), kind: "vehicle", text: `${v.name} ${v.look.tags}`, world: false, group: "vehicle",
+      key: slot.vehicle(v.id), kind: "vehicle", text: `${v.name} ${v.look.tags}`, name: v.name, world: false, group: "vehicle",
       prefer: [v.kind, ...(v.siren ? ["siren", "police"] : []), ...(setting ? [setting] : [])], paint: paintHue(v.look.tags),
-      steps: [{ roles }, { roles: [v.kind === "fast_car" || v.kind === "hover" ? "car" : "vehicle"] }, { roles: ["vehicle"] }],
+      steps: [...law, { roles }, { roles: [v.kind === "fast_car" || v.kind === "hover" ? "car" : "vehicle"] }, { roles: ["vehicle"] }],
       // A dog sled is a cart only in the snow, an outrigger a boat only in the tropics.
       avoid: ["snow", "tropical", "scifi"].filter((x) => x !== setting),
     }));
@@ -119,7 +125,7 @@ export function openNeeds(spec: GameSpec): OpenNeed[] {
   for (const p of peds) {
     const biome = regionBiome.get(p.regions[0] ?? "") ?? startBiome;
     out.push(need({
-      key: slot.ped(p.id), kind: "character", text: `${p.name} ${p.look.tags}`, biome, world: false, group: "ped",
+      key: slot.ped(p.id), kind: "character", text: `${p.name} ${p.look.tags}`, name: p.name, biome, world: false, group: "ped",
       // A frontier or medieval world played as a city game (law, a wanted level) walks its own townsfolk, not commuters.
       prefer: city ? ["civilian", themed ?? "modern"] : ["npc", ...(themed ? ["civilian", themed] : [])],
       // The setting's townsfolk are preferred, not required: "Village Child" is still the child. Another setting's folk stay out.
@@ -163,7 +169,7 @@ export function openNeeds(spec: GameSpec): OpenNeed[] {
   // so a deer named as a pet still gets the deer and a tame pony a riding animal over a wild one.
   for (const c of fleshTables(spec).creatures) {
     const biome = regionBiome.get(c.regions[0] ?? "") ?? startBiome;
-    out.push(need({ key: slot.creature(c.id), kind: "creature", text: `${c.name} ${c.look.tags}`, biome, world: false, group: "creature", prefer: [c.kind, "animal", "animated"],
+    out.push(need({ key: slot.creature(c.id), kind: "creature", text: `${c.name} ${c.look.tags}`, name: c.name, biome, world: false, group: "creature", prefer: [c.kind, "animal", "animated"],
       // What swims is drawn by a fish: a carp never shows as a rooster because both are "golden".
       ...(c.kind === "fish" ? { steps: [{ roles: ["fish"] }, { roles: ["animal"] }] } : {}) }));
   }
