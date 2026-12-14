@@ -35,7 +35,7 @@ All in `TELEMETRY_LIMITS` (`packages/spec/src/telemetry.ts`), and nowhere else:
 | `minPeopleForConfidence` | 5 | and this many distinct senders |
 | `minGamesForConfidence` | 3 | A number that crosses games (a lesson, a calibration row, the blocks verification reads) is "ok" only from this many distinct games |
 
-With at most two recorded plays per sender per day and five senders needed, one sender is at most two of six plays, under half, so a median stays inside the range of the honest plays. The pipeline applies a second, stricter check where a lesson enters a prompt (`packages/pipeline/src/lessons.ts`).
+A session contributes each first reach, first finish and boss attempt once (the export deduplicates per session before folding, and the route stores each batch number of a session once), so with at most two recorded plays per sender per day and five senders needed, one sender is at most two of six finishes of a stage, under half, and a median stays inside the range of the honest plays. A sender counts once per UTC day: the same address on five days is five people. The pipeline applies a second, stricter check where a lesson enters a prompt (`packages/pipeline/src/lessons.ts`).
 
 What stays possible, on purpose stated: a sender who returns on several days or uses several addresses counts as several; someone who knows a published game's ids can send false outcomes for it inside these caps.
 
