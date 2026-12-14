@@ -47,7 +47,9 @@ describe("leaderboards", () => {
     expect(bugs.blocks[0]!.ranked).toEqual([]);
     expect(bugs.blocks[0]!.unranked).toEqual([]);
     const judged = boards.find((b) => b.category === "judged")!.blocks[0]!;
-    expect(judged.ranked.map((r) => r.entry.subject.id)).toEqual(["a"]);
+    // One judged run has nothing to be ranked against: listed with the reason, never "1st of 1".
+    expect(judged.ranked).toEqual([]);
+    expect(judged.unranked.map((r) => [r.entry.subject.id, r.reason])).toEqual([["a", "nothing to rank it against on the same items"]]);
     expect(judged.max).toBe(5);
   });
 });

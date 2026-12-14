@@ -14,6 +14,7 @@ import * as THREE from "three";
 import { SEE_THRU_GLSL, type SharedUniforms } from "../billboard";
 import { FACADE_W, WINDOWS_PER, WIN_U0, WIN_U1, WIN_V0, WIN_V1 } from "./fallbackArt";
 import { ALPHA_CURTAIN, ALPHA_GLASS, ALPHA_PLAIN, ALPHA_WALL } from "./glass";
+import { FACADE_TEX_PER_U, WINDOW_CELL_GLSL } from "./windowCell";
 
 export interface WorldUniforms {
   uLayers: { value: THREE.Texture | null };
@@ -49,7 +50,7 @@ export function makeWorldMaterial(shared: SharedUniforms, u: WorldUniforms): THR
         .replace("#include <uv_vertex>", "#include <uv_vertex>\nvUvw = aUvw; vLayer = aLayer; vMeta = aMeta; vWorld = position;")
         .replace("#include <project_vertex>", "#include <project_vertex>\nvViewDepth = -mvPosition.z;");
     sh.fragmentShader =
-      `uniform highp sampler2DArray uLayers;\nuniform float uNight;\nuniform float uLit;\nuniform vec4 uCut[${MAX_CUT}];\nuniform float uCutH[${MAX_CUT}];\nvarying vec2 vUvw;\nvarying float vLayer;\nvarying vec2 vMeta;\nvarying float vViewDepth;\nvarying vec3 vWorld;\n${SEE_THRU_GLSL}\n` +
+      `uniform highp sampler2DArray uLayers;\nuniform float uNight;\nuniform float uLit;\nuniform vec4 uCut[${MAX_CUT}];\nuniform float uCutH[${MAX_CUT}];\nvarying vec2 vUvw;\nvarying float vLayer;\nvarying vec2 vMeta;\nvarying float vViewDepth;\nvarying vec3 vWorld;\n${SEE_THRU_GLSL}\n${WINDOW_CELL_GLSL}\n` +
       `float hh(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }\n` +
       `float vn(vec2 p) { vec2 i = floor(p), q = fract(p); q = q * q * (3.0 - 2.0 * q); return mix(mix(hh(vec3(i, 1.0)), hh(vec3(i + vec2(1.0, 0.0), 1.0)), q.x), mix(hh(vec3(i + vec2(0.0, 1.0), 1.0)), hh(vec3(i + 1.0, 1.0)), q.x), q.y); }\n` +
       sh.fragmentShader
@@ -78,7 +79,7 @@ if (bld) {
           `vec4 texel = texture(uLayers, vec3(vUvw, floor(vLayer + 0.5)));
 // Library facades fill their whole layer with one copy (two tiles of wall, layers.ts): twice the
 // horizontal detail of tiling copies, at no extra memory. Procedural facades span four tiles.
-if (vMeta.x > 0.5 && vMeta.x < 1.5 && texel.a < 0.995) texel = texture(uLayers, vec3(vUvw.x * ${f(FACADE_W / 2)}, vUvw.y, floor(vLayer + 0.5)));
+if (vMeta.x > 0.5 && vMeta.x < 1.5 && texel.a < 0.995) texel = texture(uLayers, vec3(vUvw.x * ${f(FACADE_TEX_PER_U)}, vUvw.y, floor(vLayer + 0.5)));
 if (vMeta.x > 2.5 && vMeta.x < 3.5) { if (texel.a < 0.5) discard; }
 diffuseColor.rgb *= texel.rgb;
 // A cut-away building reads as a cut: a pale cap along the top of its walls, darker inner faces,
@@ -94,6 +95,11 @@ if (bld && cutY < 1e3) {
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.88, 0.84, 0.76), smoothstep(cutY - 0.16, cutY - 0.11, vWorld.y));
   if (!gl_FrontFacing) diffuseColor.rgb *= 0.6;
 }
+// A floating island's underside (skyVoid.ts): strata, then darker the deeper it hangs.
+if (vMeta.x > 7.5 && vMeta.x < 8.5) {
+  float dd = clamp(vMeta.y, 0.0, 1.0);
+  diffuseColor.rgb *= (0.86 + 0.2 * vn(vec2(vWorld.y * 1.7, (vWorld.x + vWorld.z) * 0.25))) * mix(1.0, 0.5, dd);
+}
 // Large-scale tone variation so repeated ground never reads as a grid.
 if (vMeta.x < 0.5) diffuseColor.rgb *= 0.88 + 0.16 * vn(vWorld.xz / 9.0) + 0.08 * vn(vWorld.xz / 2.3);`,
         )
@@ -102,23 +108,26 @@ if (vMeta.x < 0.5) diffuseColor.rgb *= 0.88 + 0.16 * vn(vWorld.xz / 9.0) + 0.08 
           `#include <emissivemap_fragment>
 if (vMeta.x > 0.5 && vMeta.x < 1.5 && uNight > 0.01) {
   // Windows at night. Procedural facades: their own window rhythm. Library facades carry their glass
-  // in alpha (glass.ts): punched windows light one per bay per storey; a curtain wall stays dark glass
+  // in alpha (glass.ts): punched windows light one per window the art draws, per storey; a curtain wall stays dark glass
   // with a few lit floors, each split into panes; art with no glass found lights a rhythm of its own
   // on homes and shops (kind 1.25) and stays dark on sheds and works.
+  // The building's number: rounded, because a varying meant to be constant comes out a hair off on some pixels
+  // of a triangle, and the hash of a hair-off number is a different window (stripes and a lit triangle).
+  float bid = floor(vMeta.y + 0.5);
   float s = -vUvw.y;
   float fl = floor(s);
   float fv = fract(s);
   float wu = fract(vUvw.x * ${f(WINDOWS_PER)});
   float rhythm = step(${f(WIN_U0 * WINDOWS_PER)}, wu) * step(wu, ${f(WIN_U1 * WINDOWS_PER)}) * step(${f(WIN_V0)}, fv) * step(fv, ${f(WIN_V1)});
   float inWin = rhythm;
-  vec3 cell = vec3(floor(vUvw.x * ${f(WINDOWS_PER)}), fl, vMeta.y);
+  vec3 cell = vec3(floor(vUvw.x * ${f(WINDOWS_PER)}), fl, bid);
   float share = fl < 0.5 ? min(0.9, uLit + 0.35) : uLit;
   float gain = 0.95;
   bool art = texel.a < 0.995;
   if (art) {
     float a = texel.a * 255.0;
     float bay = floor(vUvw.x * ${f(FACADE_W)});
-    cell = vec3(bay, fl, vMeta.y);
+    cell = vec3(bay, fl, bid);
     if (a > ${f((ALPHA_WALL + ALPHA_PLAIN) / 2)}) {
       // No glass in the art: homes and shops get a lit window per bay; ground floors are shops and halls.
       inWin = vMeta.x > 1.1 ? step(0.32, fract(vUvw.x * ${f(FACADE_W)})) * step(fract(vUvw.x * ${f(FACADE_W)}), 0.68) * step(0.3, fv) * step(fv, 0.74) : 0.0;
@@ -130,14 +139,16 @@ if (vMeta.x > 0.5 && vMeta.x < 1.5 && uNight > 0.01) {
       float pu = fract(vUvw.x * ${f(FACADE_W * 3)});
       float slab = step(0.1, fv) * step(fv, 0.9);
       inWin = step(0.06, pu) * step(pu, 0.94) * slab * (a > ${f((ALPHA_GLASS + ALPHA_CURTAIN) / 2)} ? 1.0 : 1.0 - smoothstep(${f(ALPHA_GLASS / 255 + 0.03)}, ${f(ALPHA_WALL / 255 - 0.01)}, texel.a));
-      float floorOn = step(hh(vec3(fl, vMeta.y, 7.0)), uLit * 0.75);
+      float floorOn = step(hh(vec3(fl, bid, 7.0)), uLit * 0.75);
       share = floorOn * 0.85;
-      cell = vec3(floor(vUvw.x * ${f(FACADE_W * 3)}), fl, vMeta.y);
+      cell = vec3(floor(vUvw.x * ${f(FACADE_W * 3)}), fl, bid);
       gain = 0.9 * (0.75 + 0.25 * fv);
       // Unlit glass keeps a faint cold sheen so towers keep their shape against the sky.
       totalEmissiveRadiance += vec3(0.05, 0.07, 0.11) * uNight * (1.0 - floorOn);
     } else {
       inWin = 1.0 - smoothstep(${f(ALPHA_GLASS / 255 + 0.03)}, ${f(ALPHA_WALL / 255 - 0.01)}, texel.a);
+      // One decision per window the art draws, read from the same u the colour was sampled at (windowCell.ts).
+      if (inWin > 0.0) cell = vec3(winCell(floor(vLayer + 0.5), vUvw.x, vUvw.y), fl, bid + 0.25);
     }
   }
   float r = hh(cell + 0.37);
@@ -149,6 +160,14 @@ if (vMeta.x > 0.5 && vMeta.x < 1.5 && uNight > 0.01) {
   totalEmissiveRadiance += warm * inWin * lit * dark * uNight * gain;
 }
 if (vMeta.x > 3.5 && vMeta.x < 4.5) totalEmissiveRadiance += texel.rgb * (0.35 + 0.65 * uNight);`,
+        )
+        // The deep end of an island's underside melts into the haze of the void below it.
+        .replace(
+          "#include <fog_fragment>",
+          `#include <fog_fragment>
+#ifdef USE_FOG
+if (vMeta.x > 7.5 && vMeta.x < 8.5) gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, clamp(vMeta.y, 0.0, 1.0) * 0.65);
+#endif`,
         );
   };
   mat.customProgramCacheKey = () => "open-world";

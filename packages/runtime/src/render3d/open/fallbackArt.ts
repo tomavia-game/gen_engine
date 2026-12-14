@@ -9,8 +9,9 @@
  * Facade layout contract (shared with worldMaterial.ts): one image is one
  * storey tall and FACADE_W tiles wide, with WINDOWS_PER windows across at
  * u in [k/WINDOWS_PER + WIN_U0, k/WINDOWS_PER + WIN_U1] and v (from the bottom)
- * in [WIN_V0, WIN_V1]. Library facades are expected to follow the same rhythm
- * closely enough; the shader also weighs lit windows by how dark the pixel is.
+ * in [WIN_V0, WIN_V1]. Library facades light the windows found in their art
+ * instead (glass.ts, windowCell.ts), however many there are and wherever they
+ * stand; the shader also weighs lit windows by how dark the pixel is.
  */
 import { makeCanvas, surfaceCanvas } from "../../assets/procedural";
 import { biomeLook, type BiomeLook } from "../../assets/biomes";

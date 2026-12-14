@@ -32,6 +32,8 @@ export interface FleshWorld {
   water: number;
   /** Where the bobber last floated, for a catch or a miss after the line is gone. */
   bobber: { x: number; y: number } | null;
+  /** Open sky between islands (assets/skyFloor.ts skyTest): no splash there. */
+  sky?: ((x: number, y: number) => boolean) | null;
 }
 
 export const COL = {
@@ -175,6 +177,12 @@ export function fleshEvent(fx: FleshFx, ev: SimEvent, w: FleshWorld): number {
       const b = f ? { x: f.x, y: f.y } : w.bobber ?? playerAt(w.state);
       if (!b) break;
       const water = lighten(w.water, 0.45);
+      // Over open sky there is no water to splash: only the catch's stars at the player.
+      if (w.sky?.(b.x, b.y)) {
+        const p = playerAt(w.state);
+        if (ev.state === "catch" && p) call(() => fx.stars(p.x, p.y - 1.4, 0x9fdcff, 10, 0.6, 1.8));
+        break;
+      }
       if (ev.state === "cast") call(() => fx.ring(b.x, b.y, 0xffffff, 0.1, 0.8, 0.45, false, 0.7));
       else if (ev.state === "bite") {
         call(() => fx.droplets(b.x, b.y, water, 8));

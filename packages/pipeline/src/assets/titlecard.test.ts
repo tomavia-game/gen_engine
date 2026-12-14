@@ -17,6 +17,8 @@ import { Deadline } from "../util/clock";
 import { FakeModels, VirtualClock, fakeHost } from "../testing/fake";
 import { AssetJob, heroLine } from "./resolve";
 import { cardHeroMismatch, lookHead } from "./cardhero";
+import { spriteQueue } from "./spend";
+import { entitySlots } from "./slots";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../..");
 const manifest = JSON.parse(readFileSync(path.join(root, "library/manifest.json"), "utf8")) as AssetManifest;
@@ -33,11 +35,12 @@ function job(spec: GameSpec, lib: AssetManifest = manifest) {
   const image = models.image.bind(models);
   models.image = async (req) => (prompts.set(req.label, req.prompt), image(req));
   const { host } = fakeHost({ manifest: lib });
+  const images = models.images;
   const run = {
     host, models, meter, clock, deadline: new Deadline(clock, 600_000), prompt: "a test game", gameId: "g", seed: 7,
     axes: {}, preferences: [], timings: {}, notes: [], log: () => {}, progress: async () => {},
   } as unknown as Run;
-  return { assets: new AssetJob(run), prompts };
+  return { assets: new AssetJob(run), prompts, images };
 }
 
 const brief = (lookTags: string) => ({ player: { lookTags }, fantasy: "", twist: "", tone: "heroic", regions: [], titleCard: "A hero on a hill." }) as unknown as BriefOut;
@@ -109,5 +112,53 @@ describe("the title card copies no wrong hero sprite (#63)", () => {
     expect(cardHeroMismatch(STUDY[0]!.tags, byId.get("chr_sky_pilot")!)).toMatch(/inspector/);
     expect(cardHeroMismatch(STUDY[2]!.tags, byId.get("chr_farm_girl")!)).toBeTruthy();
     expect(cardHeroMismatch("brave young knight in silver armour", byId.get("chr_knight_pim")!)).toBeUndefined();
+  });
+});
+
+/** The card's hero and the game's hero are one character: a sprite the card refuses is a poor hero fit (#63, second half). */
+describe("the game's hero follows the card when the card refuses the library sprite (#63)", () => {
+  const heroRun = async (tags: string, lib: AssetManifest) => {
+    const spec = withHero(tags);
+    const { assets, prompts, images } = job(spec, lib);
+    assets.startTitleCard(brief(tags));
+    assets.startEarly(spec);
+    const { resolved } = await assets.finish(spec);
+    return { hero: resolved.slots.player!.asset, prompts, images };
+  };
+
+  it.each(STUDY)("$game, on the library the study used: the hero is generated from the card's look tags", async ({ tags }) => {
+    const { hero, prompts, images } = await heroRun(tags, studyLibrary);
+    expect(prompts.get("titlecard")).not.toContain("Draw the hero as this character");
+    expect(images).toContain("sprite:player");
+    expect(hero).toBe("gen:player");
+    expect(prompts.get("sprite:player")).toContain(tags);
+  });
+
+  it.each(STUDY)("$game, on today's library: a library hero only when the card takes it too, and then no image is spent", async ({ tags }) => {
+    const { hero, prompts, images } = await heroRun(tags, manifest);
+    if (hero === "gen:player") {
+      expect(images).toContain("sprite:player");
+      expect(prompts.get("titlecard")).not.toContain("Draw the hero as this character");
+    } else {
+      expect(cardHeroMismatch(tags, byId.get(hero)!)).toBeUndefined();
+      expect(images).not.toContain("sprite:player");
+    }
+  });
+
+  it("a hero the card takes as its reference is not generated", async () => {
+    const tags = "small grey tabby cat, yellow raincoat, tiny glowing brass lantern on collar";
+    const { hero, images, prompts } = await heroRun(tags, manifest);
+    expect(hero).not.toBe("gen:player");
+    expect(images).not.toContain("sprite:player");
+    expect(prompts.get("titlecard")).toContain("Draw the hero as this character");
+  });
+
+  it("the sprite queue counts the card's refusal as a poor hero fit, and nothing more", () => {
+    const queue = (tags: string, asset: string) => {
+      const spec = withHero(tags);
+      return spriteQueue(spec, entitySlots(spec).filter((n) => n.key === "player"), () => ({ asset, fit: "ok" }), manifest).map((n) => n.key);
+    };
+    expect(queue(STUDY[1]!.tags, "chr_m_courier")).toEqual(["player"]);
+    expect(queue("brave young knight in silver armour", "chr_knight_pim")).toEqual([]);
   });
 });

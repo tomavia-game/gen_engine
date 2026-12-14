@@ -48,13 +48,14 @@ const commonOf = (suite: SuiteId): MetricDef[] => {
 };
 
 /**
- * Whole games, ranked runs of 2026-12-14: the three games that did not ship failed on the engine's generator and
- * checks, not on what the models wrote (the items carry `flags.cause: "engine"`), so "did it ship" is shown and not
- * ranked for these line-ups. Remove a line-up from the list when it is measured again on code with the fix.
+ * Whole games, ranked runs of 2026-12-14: the three games that did not ship were stopped with an engine fault in
+ * the chain (a check on a generated door and a ladder that could not mend it; the regional stream's write-up is in
+ * docs/feedback/streams/l-regional.md, and the items carry `flags.cause: "engine"`), so "did it ship" is shown and
+ * not ranked for these line-ups. Remove a line-up from the list when it is measured again on code with the fix.
  */
 const SHIPPED_NOT_RANKED = {
   notRankedFor: ["lineup-claude", "lineup-openai"],
-  notRankedWhy: "the games that did not ship failed on the engine, not on the models",
+  notRankedWhy: "the games that did not ship were stopped by an engine fault, so shipping is not compared (see the limits)",
 };
 const gamesCaveat = (suite: SuiteId, defs: MetricDef[]): MetricDef[] =>
   suite === "games" ? defs.map((m) => (m.id === "ok" || m.id === "shipped" ? { ...m, ...SHIPPED_NOT_RANKED } : m)) : defs;
@@ -63,3 +64,25 @@ export const metricsOf = (suite: SuiteId): MetricDef[] => gamesCaveat(suite, [..
 
 /** A suite's summary of some items: its columns, its scopes and derived values. The runner, the judge merge and the scripts all use this. */
 export const summariseSuite = (suite: SuiteId, items: EvalItem[]): Record<string, Stat> => summariseWith(metricsOf(suite), items, SUITE_PLANS[suite]);
+
+/**
+ * One result as its own block of the suite reports it: the block (scope) the item belongs to, and its values under
+ * that block's column ids, the plan's derived values included. In a scoped suite a value with no column in the
+ * item's block is left out: an edit carries the sheet checks' raw values, and they are not what an edit is judged on.
+ * The site's sample cards and sample groups use this, so a card never shows a column its table does not have.
+ */
+export function itemView(suite: SuiteId, it: EvalItem): { scope?: string; metrics: Record<string, number> } {
+  const plan = SUITE_PLANS[suite];
+  const metrics: Record<string, number> = { ...it.metrics };
+  for (const [k, f] of Object.entries(plan?.derived ?? {})) {
+    const v = f(it);
+    if (v !== undefined) metrics[k] = v;
+  }
+  const found = Object.entries(plan?.scopes ?? {}).find(([, rule]) => rule.items(it));
+  if (!found) return { metrics };
+  const [scope, rule] = found;
+  const ids = new Set(metricsOf(suite).filter((m) => m.scope === scope).map((m) => m.id));
+  const out: Record<string, number> = {};
+  for (const [k, v] of Object.entries(metrics)) if (ids.has(rule.prefix + k)) out[rule.prefix + k] = v;
+  return { scope, metrics: out };
+}

@@ -14,6 +14,7 @@ import { Tile, type Area, type Block, type Building, type RoadGraph } from "@gen
 import { Geo, K } from "./geo";
 import { FACADE_W } from "./fallbackArt";
 import { OpenHeights, TC } from "./heights";
+import { RAIL_H, SKY_DECK, SKY_DEPTH, type SkyVoid } from "./skyVoid";
 
 /** Storey height in tiles: a walker is about 1.4 tiles tall, so a storey reads at about 1.5 times that. */
 export const FLOOR_H = 1.9;
@@ -41,6 +42,11 @@ export interface ChunkEnv {
   asCube(def: Block): boolean;
   /** Tiles of a raised bridge: open water between stone quays instead of the deck (gates.ts). */
   gap?(i: number): boolean;
+  /**
+   * Open sky between islands (skyVoid.ts): its tiles get no bed and no water surface, the land
+   * around them hangs a rock underside. Absent for every world without open sky.
+   */
+  sky?: SkyVoid | null;
 }
 
 export interface BlockCard {
@@ -188,13 +194,78 @@ export function buildChunk(env: ChunkEnv, cx: number, cy: number, buildings: rea
   };
   // Ground texture repeats: 4 tiles for natural floors, the art's own size otherwise.
   const REP = 4;
+  const V = env.sky ?? null;
+  const skyRock = (x: number, y: number) => env.layer(`terrain:${env.biomeAt(x, y)}:wall`);
+  /**
+   * The underside of a land tile over open sky, and its rim walls where it meets the void. Walls
+   * follow the rock sides' winding (facing the sky tile); the underside faces down.
+   */
+  /** How deep a vertex hangs below its ground, 0 at the rim to 1 at the deepest (K.Under's seed). */
+  const dep = (top: number, v: number) => Math.min(1, Math.max(0, (top - v) / SKY_DEPTH));
+  const hang = (x: number, y: number) => {
+    if (!V || V.sky(x, y)) return;
+    // A rock or block tile already draws its own side a little below the corner (0.3 and 0.25): the
+    // wall starts where that side stops, so the two never share a plane (no z-fighting at the rim).
+    const tc = cls(x, y);
+    const base = Math.min(H.c(x, y), H.c(x + 1, y), H.c(x, y + 1), H.c(x + 1, y + 1));
+    const deck = V.deck[y * W + x] === 1 && tc === TC.Ground;
+    const wall = (nx: number, ny: number, ax: number, ay: number, bx: number, by: number) => {
+      if (!V.sky(x + nx, y + ny) || env.gap?.((y + ny) * W + x + nx)) return;
+      const ca = H.c(ax, ay), cb = H.c(bx, by);
+      const ta = tc === TC.Rock ? ca - 0.3 : tc === TC.Block ? base - 0.25 : ca;
+      const tb = tc === TC.Rock ? cb - 0.3 : tc === TC.Block ? base - 0.25 : cb;
+      const ua = Math.min(V.u(ax, ay), ta - 0.05), ub = Math.min(V.u(bx, by), tb - 0.05);
+      const L = skyRock(x, y);
+      const ua3 = (ax + ay) / 3, ub3 = (bx + by) / 3;
+      g.quad([ax, ua, ay, ua3, -ua / 3, dep(ca, ua)], [bx, ub, by, ub3, -ub / 3, dep(cb, ub)], [bx, tb, by, ub3, -tb / 3, dep(cb, tb)], [ax, ta, ay, ua3, -ta / 3, dep(ca, ta)], L, K.Under, 0);
+      span(Math.min(ua, ub));
+      // A bridge deck over the void gets a low parapet on its open sides, so it reads as a bridge
+      // with nothing under it rather than a strip of road hanging in the air.
+      if (deck) {
+        const r = RAIL_H;
+        g.quad([ax, ca, ay, 0, 0], [bx, cb, by, 1, 0], [bx, cb + r, by, 1, r], [ax, ca + r, ay, 0, r], L, K.Trim, 0);
+        span(Math.max(ca, cb) + r);
+      }
+    };
+    wall(0, 1, x, y + 1, x + 1, y + 1);
+    wall(1, 0, x + 1, y + 1, x + 1, y);
+    wall(0, -1, x + 1, y, x, y);
+    wall(-1, 0, x, y, x, y + 1);
+    if (!V.hangs(x, y)) return;
+    const u00 = V.u(x, y), u10 = V.u(x + 1, y), u01 = V.u(x, y + 1), u11 = V.u(x + 1, y + 1);
+    const d00 = dep(H.c(x, y), u00), d10 = dep(H.c(x + 1, y), u10), d01 = dep(H.c(x, y + 1), u01), d11 = dep(H.c(x + 1, y + 1), u11);
+    g.quad([x, u00, y, x / 3, y / 3, d00], [x + 1, u10, y, (x + 1) / 3, y / 3, d10], [x + 1, u11, y + 1, (x + 1) / 3, (y + 1) / 3, d11], [x, u01, y + 1, x / 3, (y + 1) / 3, d01], skyRock(x, y), K.Under, 0);
+    span(Math.min(u00, u10, u01, u11));
+  };
 
   for (let y = y0; y < y1; y++)
     for (let x = x0; x < x1; x++) {
       const i = y * W + x;
       const c = cls(x, y);
+      // Open sky: nothing at all on the tile; the land around it hangs its underside into it.
+      if (V && V.mask[i]) continue;
+      if (V && !env.gap?.(i)) hang(x, y);
       if (c === TC.Building) continue;
       const h00 = H.c(x, y), h10 = H.c(x + 1, y), h01 = H.c(x, y + 1), h11 = H.c(x + 1, y + 1);
+      if (V && env.gap?.(i)) {
+        // A raised bridge over open sky: the deck ends show their thickness into the gap, and the
+        // void shows through it (no quay floor, no water).
+        const gapAt = (tx: number, ty: number) => tx >= 0 && ty >= 0 && tx < W && ty < area.h && !!env.gap?.(ty * W + tx);
+        const L = skyRock(x, y);
+        const end = (nx: number, ny: number, ax: number, ay: number, bx: number, by: number) => {
+          if (gapAt(x + nx, y + ny) || V.sky(x + nx, y + ny)) return;
+          const ta = H.c(ax, ay), tb = H.c(bx, by);
+          const ua = V.u(ax, ay), ub = V.u(bx, by);
+          const la = Number.isNaN(ua) ? ta - SKY_DECK : ua, lb = Number.isNaN(ub) ? tb - SKY_DECK : ub;
+          g.quad([bx, lb, by, 0, 0], [ax, la, ay, 1, 0], [ax, ta, ay, 1, (ta - la) / 2], [bx, tb, by, 0, (tb - lb) / 2], L, K.Rock, 0);
+          span(Math.min(la, lb));
+        };
+        end(0, 1, x, y + 1, x + 1, y + 1);
+        end(1, 0, x + 1, y + 1, x + 1, y);
+        end(0, -1, x + 1, y, x, y);
+        end(-1, 0, x, y, x, y + 1);
+        continue;
+      }
       if (env.gap?.(i)) {
         // A raised bridge: the deck is up, so the gap shows water below stone quay walls.
         const lo = Math.min(h00, h10, h01, h11) - 1.1;
