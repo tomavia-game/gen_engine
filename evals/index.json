@@ -2108,6 +2108,127 @@
    }
   },
   {
+   "id": "elements--gpt-6.3-astra--20261214-152ec96",
+   "file": "runs/elements/gpt-6.3-astra--20261214-152ec96.json",
+   "suite": "elements",
+   "subject": {
+    "kind": "text",
+    "id": "gpt-6.3-astra",
+    "label": "GPT-6.3 Astra",
+    "provider": "openai",
+    "models": {
+     "model": "gpt-6.3-astra"
+    }
+   },
+   "date": "2026-12-14T07:52:40.938Z",
+   "commit": "152ec96e96a017b1b83709f523f5452bdaced2fb",
+   "runner": "workspace",
+   "reps": 2,
+   "items": 8,
+   "okItems": 8,
+   "spendUsd": 0.654,
+   "usdEstimated": true,
+   "latest": true,
+   "summary": {
+    "archetypeFit": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 4
+    },
+    "controlVerified": {
+     "mean": 0.875,
+     "min": 0,
+     "max": 1,
+     "n": 8
+    },
+    "customBehaviors": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 8
+    },
+    "dollars": {
+     "mean": 0.081748,
+     "min": 0.06996,
+     "max": 0.1002,
+     "n": 8
+    },
+    "genSeconds": {
+     "mean": 9.5575,
+     "min": 6.51,
+     "max": 12.21,
+     "n": 8
+    },
+    "offered": {
+     "mean": 6,
+     "min": 6,
+     "max": 6,
+     "n": 8
+    },
+    "ok": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 8
+    },
+    "picks": {
+     "mean": 0.5,
+     "min": 0,
+     "max": 1,
+     "n": 8
+    },
+    "picksKept": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 4
+    },
+    "picksProven": {
+     "mean": 0.5,
+     "min": 0,
+     "max": 1,
+     "n": 8
+    },
+    "schemaValid": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 8
+    },
+    "seconds": {
+     "mean": 20.29875,
+     "min": 10.65,
+     "max": 27.04,
+     "n": 8
+    },
+    "unproven": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 8
+    },
+    "usd": {
+     "mean": 0.081748,
+     "min": 0.06996,
+     "max": 0.1002,
+     "n": 8
+    },
+    "validPicks": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 4
+    },
+    "verified": {
+     "mean": 0.875,
+     "min": 0,
+     "max": 1,
+     "n": 8
+    }
+   }
+  },
+  {
    "id": "games--lineup-openai--20261214-6ee61b9",
    "file": "runs/games/lineup-openai--20261214-6ee61b9.json",
    "suite": "games",
@@ -6079,5 +6200,5 @@
    }
   }
  ],
- "totalSpendUsd": 13.5913
+ "totalSpendUsd": 14.2453
 }

@@ -1,0 +1,21 @@
+Missing Minute — Climb the clock tower, defeat Jamwheel, and ring the Noon Bell.
+side | 4 regions | 6 enemies | 1 bosses | 2 npcs | 3 quests | 10 dialogue nodes | 5 rules
+verify ok=true errors=0 warns=9 repairRounds=1 compileRepairs=1
+checklist 9/9
+time 111.5s (pipeline 107.4s) | cost $0.6280 | images 1
+timings brief=34.7s brief_extras=7.4s encounters=8.7s skeleton_people=13.2s skeleton_fighters=16.0s skeleton_regions=16.6s skeleton_logic=23.3s skeleton=23.3s tables=3.6s titlecard=27.4s asset_match=4.1s rules=8.9s narrative=16.2s comprehension=1.0s verify_static=0.1s repair_skeleton=41.9s verify_full=6.0s
+routing gpt-6-luna / gpt-6.2-sol / gpt-6.2-astra
+warn item.unobtainable items[6]: Nothing gives the player steel_jaw: no treasure beat, chest, drop, shop, start item or give_item names it.
+warn text.promise_unkept dialogues[1].nodes[1].text: "Clear the Wire Moths from Moth Workshop. Come back to choose Coil Moth or Steel Jaw." promises "Steel Jaw", which the player can never get.
+warn text.promise_unkept dialogues[1].nodes[2].text: "Head on to Noon Crown next. You need the Dial Key to get through. First, choose Coil Moth or Steel Jaw." promises "Steel Jaw", which the player can never get.
+warn text.promise_unkept dialogues[1].nodes[2].choices[1].text: "Take Steel Jaw to hit harder and leave Coil Moth with Fen." promises "Steel Jaw", which the player can never get.
+warn text.promise_unkept dialogues[1].nodes[4].text: "Use the Dial Key from Key Balcony to enter Noon Crown. Your Steel Jaw makes each hit stronger. Coil Moth can stay here." promises "Steel Jaw", which the player can never get.
+warn text.promise_unkept rules[4].do[1].text: "You hit harder with Steel Jaw. Coil Moth stays with Fen." promises "Steel Jaw", which the player can never get.
+warn playtest.region_hard regions[2]: dial_row cost the mid-skill bot 1 deaths and 161% of its health in 106s.
+warn playtest.opening_hard regions[2]: In its first 181s the low-skill bot fell 1 time in dial_row (seed 11): a first-time player meets a fight there they cannot yet take.
+warn balance.boss_window bosses[0]: After auto-balance (hp x1.74, damage x0.84) the fight with jamwheel is won in 40s at 34% of the player's health; the target is 40-120s and 30-70%.
+note mission comprehension first: not run
+note comprehension: first pass (goal ok, first step ok, place ok)
+note text checks: 0 problems before, 0 lines rewritten by the model, 0 left after rewrite and templates
+note text: 1 things the player cannot get any more (Steel Jaw) are no longer promised
+note visual check skipped: no screenshots

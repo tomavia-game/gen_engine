@@ -1,6 +1,6 @@
 # @gen/web
 
-The Next.js site (App Router) deployed on Vercel: write a prompt, answer the onboarding questions, watch the game being made, play it, publish it, browse the gallery.
+The Next.js site (App Router) deployed on Vercel: write a prompt, answer the onboarding questions, watch the game being made, play it (every finished game goes to the gallery by itself), browse the gallery.
 
 ## Pages and routes
 
@@ -8,8 +8,8 @@ The Next.js site (App Router) deployed on Vercel: write a prompt, answer the onb
 |---|---|---|
 | `/` | `app/(site)/page.tsx`, `components/create/` | Prompt form, onboarding questions, resume banner for a job in progress |
 | `/make/[id]` | `app/(site)/make/[id]/page.tsx`, `components/make/` | Progress screen (`JobFlow`, `Progress`, `StageLedger`), and `ShotTaker`, which renders the draft off screen and uploads screenshots when the job asks for them |
-| `/g/[id]` | `app/g/[id]/page.tsx`, `components/play/` | Play page (loads the bundle from the CDN and mounts `GamePlayer`), publish dialog, share image (`opengraph-image.tsx`) |
-| `/gallery` | `app/(site)/gallery/page.tsx` | Published games |
+| `/g/[id]` | `app/g/[id]/page.tsx`, `components/play/` | Play page (loads the bundle from the CDN and mounts `GamePlayer`), the creator's gallery note, the publish dialog for old drafts, share image (`opengraph-image.tsx`) |
+| `/gallery` | `app/(site)/gallery/page.tsx` | Every finished game, newest first |
 | `/evals` | `app/(site)/evals/page.tsx`, `components/evals/` | Model evals: one leaderboard per category |
 | `/evals/[suite]` | `app/(site)/evals/[suite]/page.tsx` | A suite's table, charts, outcomes, sample outputs, limits and runs |
 | `/evals/models/[id]` | `app/(site)/evals/models/[id]/page.tsx` | One model or line-up across every suite, with its rank among peers |
@@ -18,7 +18,22 @@ The Next.js site (App Router) deployed on Vercel: write a prompt, answer the onb
 
 Design sheet and plan review (`lib/sheet.ts`, `components/make/Onboarding.tsx`, `components/make/PlanReview.tsx`): the job's questions are shown in their groups (World, Play, Story, Systems). Questions marked `advanced` sit under "More options". A "many" question is shown as checkboxes, the camera as cards, and the text question as a note with a character counter. The note is sent as `notes`, not as an answer. "Show me the plan first" is on by default: the job stops in `review` and the plan screen builds the plan or sends a change request (`api.approveJob`). "Surprise me" sends every default with no note. `lib/mockApi.ts` mirrors all of this, including refusals of any note or change that contains "refuse". When the job carries a notice (`Job.notice`: the idea asks for a kind of game the engine cannot make yet), the sheet shows it in its own box above the questions, with the genre question that offers the closest games right under it (`layoutSheet(questions, { notice })` returns it as `lead`); the mock puts a notice on any prompt with "tower defense".
 
-Progress screen and what changed (`lib/progress.ts`): a finished job whose build cut or simplified something (`Job.changes`) lists what changed (`buildChanges`: deduplicated, at most `CHANGES_SHOWN` lines, then "And N more changes like these."), and the creator opens the game with the Play button; a job with no changes opens its game by itself (`opensGameItself`). The mock shows changes for "[repair]" prompts.
+Progress screen and what changed (`lib/progress.ts`): a finished job whose build cut or simplified something (`Job.changes`) lists what changed (at most five lines, then "And N more changes like these."), and the creator opens the game with the Play button; a job with no changes opens its game by itself (`opensGameItself`). The mock shows changes for "[repair]" prompts.
+
+The creator's notes on a finished job (`lib/notes.ts`, `components/make/JobNotes.tsx`): everything the creator is told about a finished job comes from one list, shown on the progress screen and in the creator's note on the play page. `jobNotes(job)` walks `NOTE_SOURCES` in order and returns groups (`{ id, heading, lead?, lines, tone? }`); `JobNotes` renders one parchment section per group, with the test id `build-<id>`. The rules live in one place: only for a finished job unless a source sets `whileRunning`; lines trimmed, blank lines and repeats dropped; at most `NOTE_GROUP_CAP` (6) lines a group (a source with `more` sums up the rest in its last line) and `NOTE_TOTAL_CAP` (16) over the list, earlier groups first; nothing when every source is empty. The sources, in order:
+
+| id | Heading | Reads |
+|---|---|---|
+| `changes` | What we changed to make it playable | `job.changes` |
+| `revision` | What your change did | `job.revision.changes` (published revisions) |
+| `reuse` | Built on games like it | `job.reuse.lines` (the mock reports reuse for "[reuse]" prompts) |
+| `playtest` | How it plays | `job.human.line`: waiting for stream G to put the human playtest's line on the job (today it is only on the bundle) |
+| `visuals` | How it looks | `job.visuals.lines`: waiting for stream B's `Job.visuals` |
+| `model` | Who wrote it | `job.model` ("savant") and `job.cost.notes` (the stand-in models' note), in plain words |
+
+To add a note, add one entry to `NOTE_SOURCES` (`{ id, heading, lead?, tone?, reads, from(job) }`, where `from` returns the plain sentences from the job field it reads) and a case in `lib/notes.test.ts`; no component changes. Put it where it belongs in the order: what changed first, then reuse, playtest, visuals and the model notice. A field that is announced but not on `Job` yet is read with `pending(job, "<field>")` until it lands. `buildChanges` and `reuseLines` in `lib/progress.ts` read single groups.
+
+Automatic gallery: every finished game is published when its job finishes (`published: true`, version 1) and is listed in the gallery; there is no publish step. In the creator's browser the play page shows "In the gallery" in the bar (a link to `/gallery`) and, on their first visit, a note (top centre, closable) saying anyone with the link can play it, with the job's notes (`JobNotes`). A game made before this change can still be an unpublished draft (`published: false`, version 0): it opens only in the browser that made it, which sees a Private tag and a Publish button (`PublishDialog`, `POST /api/games/:id/publish`). The mock makes such a draft for "[draft]" prompts.
 
 Play page: the game's own end card (won or lost, with Play again) is the only one; `PlayClient` mounts none of its own, and Share stays in the bar.
 
@@ -62,6 +77,8 @@ PIPELINE=fake pnpm dev                 # from the repo root; http://localhost:30
 pnpm --filter @gen/web dev:mock
 pnpm --filter @gen/web typecheck
 pnpm vitest run apps/web
+# with the app running: walk prompt -> sheet -> play page -> gallery in a headless browser, screenshots in --out
+scripts/heavy.sh --browser node apps/web/scripts/auto-gallery-check.mjs --base http://localhost:3000 --out /tmp/gen-gallery
 pnpm build                             # next build
 scripts/deploy-vercel.sh               # deploy (see docs/OPERATIONS.md)
 ```
@@ -71,4 +88,4 @@ scripts/deploy-vercel.sh               # deploy (see docs/OPERATIONS.md)
 - All workspace packages are compiled from source through `transpilePackages` in `next.config.ts`; add new `@gen/*` packages there.
 - `agentRules: false` in `next.config.ts` stops `next dev` from writing its own `AGENTS.md` into this folder.
 - The Vercel project's root directory is `apps/web`; it holds no secrets, only `NEXT_PUBLIC_SITE_URL`. Changing AWS outputs needs a Vercel redeploy so the new URLs are baked in.
-- Only the browser that created a game holds its edit token, so only it can publish or revise the game.
+- Only the browser that created a game holds its edit token, so only it sees the creator's note and tags, and only it can revise the game or publish an old draft.

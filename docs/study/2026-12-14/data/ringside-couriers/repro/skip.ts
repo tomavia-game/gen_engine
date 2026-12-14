@@ -1,0 +1,32 @@
+import { readFileSync } from "node:fs";
+import { parseSpec } from "/home/user/gen_engine/packages/spec/src/index.ts";
+import { buildWorld } from "/home/user/gen_engine/packages/worldgen/src/index.ts";
+import { createSim } from "/home/user/gen_engine/packages/sim/src/index.ts";
+import { OpenBot } from "/home/user/gen_engine/packages/verify/src/dynamic/open/bot.ts";
+const dir = process.argv[2]!;
+const b = JSON.parse(readFileSync(`${dir}/bundle.json`, "utf8"));
+const spec = parseSpec(b.spec);
+const seed = spec.meta.seed;
+const world = buildWorld(spec, seed);
+const sim = createSim({ spec, world, seed, autostart: true, balance: b.balance });
+// where is the spire's entrance in the open area?
+const open = (world as any).areas["open"];
+const exits = (open.exits ?? open.doors ?? []).filter((e: any) => JSON.stringify(e).includes("governors_spire"));
+console.log("exits to spire", JSON.stringify(exits).slice(0, 600));
+// Start of game: inject next to the spire with nothing done.
+sim.inject({ area: "open", pos: { x: 124.5, y: 121.5 }, godMode: true } as any);
+for (let i = 0; i < 30; i++) sim.step({} as any);
+const st: any = sim.state;
+console.log("area", st.areaId, "mode", st.mode, "bosses", st.entities.filter((e: any) => e.kind === "boss").map((e: any) => `${e.ref} hp${e.hp}`), "enemies", st.entities.filter((e: any) => e.kind === "enemy").length);
+console.log("quests active", st.quests.filter((q: any) => q.state !== "inactive").map((q: any) => q.id));
+const bot = new OpenBot(sim, spec, { seed });
+bot.director = (bb: any) => { const s: any = sim.state; const boss = s.entities.find((e: any) => e.kind === "boss" && e.hp > 0);
+  if (s.areaId !== "governors_spire") return { goal: { kind: "go", area: "open", x: 124.5, y: 118.5, r: 0.5, why: "enter", exit: true, feet: true }, label: "enter" };
+  const en = s.entities.find((e: any) => e.kind === "enemy" && e.hp > 0);
+  if (en) return { goal: { kind: "hunt", area: s.areaId, refs: [en.ref], x: en.x, y: en.y, why: "en" }, label: "hunt" };
+  if (boss) return { goal: { kind: "boss", area: s.areaId, ref: boss.ref, x: boss.x, y: boss.y, why: "boss" }, label: "boss" };
+  const lever = s.entities.find((e: any) => e.ref === "switch_med_valve");
+  return { goal: { kind: "use", area: s.areaId, ref: "switch_med_valve", entity: lever?.id, x: lever?.x, y: lever?.y, why: "lever" }, label: "lever" }; };
+const r = bot.run(() => (sim.state as any).mode === "won", 600);
+console.log("outcome", r.outcome, r.seconds, "mode", (sim.state as any).mode, "quests done", (sim.state as any).quests.filter((q: any) => q.state === "done").map((q: any) => q.id));
+console.log(r.log.slice(-40).join("\n")); const s2:any=sim.state; console.log("flags", JSON.stringify(s2.flags), "boss", s2.entities.filter((e:any)=>e.kind==="boss").map((e:any)=>e.hp));
