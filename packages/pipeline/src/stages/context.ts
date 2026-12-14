@@ -1,4 +1,4 @@
-import type { GameSpec, OpenFamily, PipelineHost, ReferencePack, Reveal, StageId, StageStatus } from "@gen/spec";
+import type { GameSpec, Lesson, OpenFamily, PipelineHost, ReferencePack, Reveal, StageId, StageStatus } from "@gen/spec";
 import type { Axes } from "../authoring/axes";
 import type { OpenSections } from "../authoring/open";
 import type { StoryOut } from "../authoring/story";
@@ -41,6 +41,12 @@ export interface Run {
   open?: OpenFamily;
   /** The creator's free-text note (PipelineInput.notes): binding wishes for the brief and the story bible. */
   creatorNotes?: string;
+  /**
+   * Lessons from real play for this run, read once from PipelineHost.playData and already
+   * checked (lessons.ts loadRunLessons). Absent when there are none: the requests are then
+   * byte-identical to a run without play data.
+   */
+  lessons?: Lesson[];
   /** The story bible of an open world (stages/story.ts), once written; later stages write from it. */
   story?: StoryOut | null;
   /**
@@ -60,6 +66,8 @@ export interface Run {
   /** Notes worth surfacing in the report (skips, degradations). */
   notes: string[];
   progress(stage: StageId, status: StageStatus["status"], pct: number, extra?: { note?: string; reveal?: Partial<Reveal> }): Promise<void>;
+  /** The last status this run reported for each stage (set by progress), so a phase can close what it left running. */
+  stageStatus?: Map<StageId, StageStatus["status"]>;
 }
 
 /** Time a stage into run.timings. */

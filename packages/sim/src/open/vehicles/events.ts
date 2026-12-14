@@ -48,8 +48,11 @@ export function horn(g: Game, v: Entity): void {
   vehicleEvent(g, v, "horn");
 }
 
-export function crashEvent(g: Game, v: Entity, speed: number): void {
-  g.emit({ t: "crash", id: v.id, x: round(v.x), y: round(v.y), speed: Math.round(speed * 10) / 10 });
+/** `other` 0 for a wall; (nx, ny) points from the vehicle toward what it hit, when the contact knows it (vehicle pairs). */
+export function crashEvent(g: Game, v: Entity, speed: number, other = 0, dmg = 0, nx?: number, ny?: number): void {
+  const e: Extract<import("@gen/spec").SimEvent, { t: "crash" }> = { t: "crash", id: v.id, x: round(v.x), y: round(v.y), speed: Math.round(speed * 10) / 10, other, dmg };
+  if (nx !== undefined && ny !== undefined) (e.nx = nx), (e.ny = ny);
+  g.emit(e);
 }
 
 const round = (n: number) => Math.round(n * 100) / 100;

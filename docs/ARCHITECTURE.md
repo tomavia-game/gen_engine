@@ -78,6 +78,7 @@ Thirty palettes, fourteen genre recipes, nine onboarding axes (view, genre, comb
 3. **playtest** (dynamic): a goal-directed bot plays the whole game on a freshly built world with the real sim, following quest objectives, fighting, talking and using objects. It reports completion, deaths, time, and exactly where and why it got stuck. After a won run, each shop's cheapest price is checked against the currency the bot held by the next boss fight (and lowered to it, or covered by a start purse when the bot held none); top-view push blocks are shoved about carelessly and must still reach a plate; a permadeath game gets a warning when the mid-skill bot fell or nearly fell; and the low-skill bot plays the first three minutes, where a fall outside a boss region is a warning that a newcomer meets a fight they cannot yet take (`playtest.opening_hard`).
 4. **inject** (dynamic): starts each boss fight at each phase, stands in front of every gate with and without its requirement, and replays each main quest stage, using `Sim.inject`.
 5. **balance** (dynamic): measures boss fights and region damage with the mid-skill bot and derives multipliers (`report.balance`, passed to the sim as `SimOptions.balance`) that bring fights into target windows, then plays again to confirm.
+6. **human** (dynamic, feedback round): the game as the chosen difficulty's player meets it. A human model sits between the bot's intended input and the simulation (a person's reaction, press rate, timing error, wrong presses, lapses, reading pauses, learning across attempts; `packages/verify/src/dynamic/human/`). Each boss is fought as that profile over several seeds and its multipliers are steered into the difficulty's window (relaxed is proven with a newcomer, standard with an average player, tough with a practised one; `HUMAN` and `HUMAN_PASS` in `tuning.ts`); then the profile plays the whole game once. The result is `report.human`, stored on the bundle and shown to the creator as one plain line. Boss steering moved here from the mid-skill bot, whose rate of hitting no person has.
 
 Every issue carries a stable code (`packages/verify/src/codes.ts`), a path into the spec and a message written so a repair model can act on it.
 
@@ -100,11 +101,21 @@ Generates, slices, checks and catalogues the painted sprite library in `library/
 
 Exports `runIntake` and `runPipeline` (the `PipelineHost` seam), plus `compile`, `decompile`, `renameProtected` and the model router. Stages, prompts, schemas, routing and cost are in [PIPELINE.md](PIPELINE.md).
 
+### `@gen/telemetry`: how people really play
+
+Every play of a game with an id is recorded anonymously and fed back (design and decisions: [feedback/streams/h-telemetry.md](feedback/streams/h-telemetry.md); what is collected and how to switch it off: [OPERATIONS.md](OPERATIONS.md), "Play telemetry"). The contracts are in `packages/spec/src/telemetry.ts`: the wire format (`TelemetryBatch`: a random per-play session id, the game and version, and compact events built only from spec ids, fixed words and small numbers), the limits, and the formats of the committed files.
+
+- **Recorder** (`src/record/`): a pure function of what the player shell already sees (sim state, the frame's events, the input frame, a few host signals). It follows quest stages and missions, names what caused a fall, detects spells without progress and classifies them (idle, circling, far from where the guide points, wandering), numbers boss attempts, counts revisits, and samples the player's position onto a coarse grid once a simulated second. It never writes to the sim and costs about two microseconds a frame. The same code runs under the headless bots (`record/botSession.ts`), which is how the aggregator is tested on real play.
+- **Collector** (`packages/runtime/src/telemetry/`): the browser shell around the recorder. It makes the session id, honours the pause-menu switch and the browser's do-not-track and Global Privacy Control signals, sends a batch every 30 seconds and a last one by `sendBeacon` when the page is hidden, and disables itself on any error. It is off in verification and screenshot modes and without a game id. Because it sits in the player and not in a game's files, games made before it existed are recorded too.
+- **Route and raw store** (`packages/server/src/telemetry.ts`): `POST /api/telemetry` validates a batch against the strict schema, refuses unknown games, rate-limits per sender (by a daily hash, not an address) and in all, and stores the batch in the private table for 90 days. Nothing raw is ever written to the bucket, which is public through the CDN.
+- **Aggregator and export** (`src/aggregate/`, `packages/server/scripts/telemetry-export.ts`, the `telemetry-export` workflow): raw batches after a cursor are folded into mergeable per-game accumulators (counts, sums, fixed-bucket histograms, sparse grids), so the export is incremental and exactly-once while raw data expires; the accumulator is kept in each game's file. From them it writes `telemetry/games/<id>.json`, `index.json`, `lessons.json` with `LESSONS.md`, and `calibration.json`, and commits them. A game appears only from three plays on; until then its accumulator stays private.
+- **Readers**: verification's human model reads `calibration.json` (people against the bot per kind of step, boss fights by attempt and difficulty); the gallery's reference cards read `index.json`; the pipeline's brief and skeleton stages receive the lessons that bear on the game being made as a block in their context (`packages/pipeline/src/lessons.ts`). Each treats an empty file as no data, and with no lessons every model request is byte-identical.
+
 ### `@gen/server`: API and jobs
 
 `handleApi(request)` is a framework-agnostic handler on web-standard `Request` and `Response`, so the same code runs inside Next.js locally, in the API Lambda, and in a small Node dev server. Dependencies are built from the environment on first use: storage adapter (`STORAGE=local|aws`), pipeline (`PIPELINE=real|fake|auto`), job launcher (in process locally, async Lambda invoke on AWS) and limits. `runJob` runs the pipeline for one job and never throws, so an async Lambda invoke is never retried into a second paid run.
 
-Routes: `GET /api/health`; `POST /api/jobs`; `GET /api/jobs/:id`; `POST /api/jobs/:id/start` (also accepted as `/answers`); `POST /api/jobs/:id/shots`; `GET /api/games?limit=n`; `GET /api/games/:id` (with the game's revisions when the edit token is presented); `POST /api/games/:id/publish`; `POST /api/games/:id/revise` (a revision job: the creator's change, proved by the bots and published as the next version, at most three per game); and, with local storage only, `GET /api/files/<key>` to serve stored files and the library without a CDN.
+Routes: `GET /api/health`; `POST /api/jobs`; `GET /api/jobs/:id`; `POST /api/jobs/:id/start` (also accepted as `/answers`); `POST /api/jobs/:id/shots`; `GET /api/games?limit=n`; `GET /api/games/:id` (with the game's revisions when the edit token is presented); `POST /api/games/:id/publish`; `POST /api/games/:id/revise` (a revision job: the creator's change, proved by the bots and published as the next version, at most three per game); and, with local storage only, `GET /api/files/<key>` to serve stored files and the library without a CDN; `POST /api/telemetry` (anonymous play telemetry from the player, open to players, validated, size- and rate-limited.
 
 ### `apps/web`: the site
 
@@ -170,14 +181,17 @@ browser ──► Vercel (Next.js, apps/web)
 | Jobs (status, stages, reveal, cost, intake state) | DynamoDB `job#<id>`, 30-day TTL | `.data/db/jobs/<id>.json` |
 | Games (record, draft keys, edit token hash, version `ver`) | DynamoDB `game#<id>` | `.data/db/games/` |
 | Reference cards of published games | DynamoDB `pk="refs"`, `sk=<gameId>` | `.data/db/refs/<gameId>.json` |
-| Per-IP daily job counters, daily spend counter, revision attempts and locks (`revtry#`, `revlock#`) | DynamoDB `ctr#...` with TTL | `.data/db/counters/` |
+| Per-IP daily job counters, daily spend counter, daily telemetry counters (per sender by a salted hash that changes daily, per sender and game, and global), revision attempts and locks (`revtry#`, `revlock#`) | DynamoDB `ctr#...` with TTL | `.data/db/counters/` |
 | Client screenshots, waiting for the visual check | DynamoDB `shots#<jobId>`, 1-day TTL | `.data/db/shots/` |
+| Build records of finished and failed jobs (operator-only: the game as written, the report, the ladder; `jobs/record.ts`) | DynamoDB `pk="build#<jobId>"`, `sk="build"`, 30-day TTL (not the bucket: the CDN serves every bucket key) | `.data/db/builds/<jobId>.json` |
 | Draft bundles `games/<id>/draft/<hash>/bundle.json` | S3 via CloudFront | `.data/files/`, served at `/api/files/` |
 | Published bundles `games/<id>/v<n>/bundle.json` | S3 via CloudFront | same |
 | Per-game images `games/<id>/a/<hash>-<name>` | S3 via CloudFront | same |
 | Library art and `manifest.json` | S3 `lib/`, synced by the deploy | `library/` in the repo, served at `/api/files/lib/` |
+| Raw play telemetry (one validated batch per record, nothing about the sender) | DynamoDB `tel#<UTC day>`, 90-day TTL; never in S3 | `.data/telemetry/<day>/` (outside `files/`, not served) |
 | Which jobs and games this browser made, edit tokens | browser `localStorage` | same |
 | Game play state | in memory in the browser; nothing is saved between visits except volume settings | same |
+| Aggregates of play (per game, lessons, calibration) | files under `telemetry/` in the repository, committed by the `telemetry-export` workflow; accumulators of games with fewer than three plays in DynamoDB `telacc#<game>` | `telemetry/` (or `TELEMETRY_DIR`), `.data/db/telpending/` |
 
 Every bundle and asset key is immutable (content-addressed or versioned) and cached for a year; only `lib/manifest.json` is short-lived.
 

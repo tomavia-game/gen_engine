@@ -26,6 +26,7 @@ import { missionDirector, quiet } from "./director";
 import { LADDER_CAP, ladderHeld, ladderIssues, ladderTools, type LadderRun } from "./ladder";
 import type { OpenRunResult, OpenStuck } from "./types";
 import { escapeIssues, escapeProbes, type EscapeRun } from "./escape";
+import { PaceLog, type HungerTrace, type StageTime } from "./pace";
 
 /** Simulated-second caps per run (docs/OPENWORLD.md). */
 /** Story and side missions have three to five stages in generated games, so their caps allow a fifth stage's play. */
@@ -48,6 +49,10 @@ export interface MissionRun extends OpenRunResult {
   seed: number;
   /** Ambient traffic seen in the open area (`trafficSample`): driven cars near the player, and how many of them moved. */
   traffic?: TrafficCount;
+  /** Where the run's time went, stage by stage (pace.ts; the human pass scales it to a person's pace). */
+  stages?: StageTime[];
+  /** The hunger bar over the run (games with hunger). */
+  hunger?: HungerTrace;
 }
 
 /** Driven cars counted near the player once a second, and how many of them were moving (issue #31). */
@@ -127,6 +132,7 @@ export function playMission(spec: GameSpec, world: BuiltWorld, seed: number, sta
   const bot = new OpenBot(sim, spec, { seed, ...o });
   bot.quest = start.quest;
   bot.director = missionDirector(start.quest);
+  const pace = (bot.pace = new PaceLog(spec, start.quest));
   // A quiet mission (a tail, a stage the law must not see) offered with the law on the bot's heels is turned down
   // until the wanted level is gone, as the director's escape goal intends: the offer comes back.
   bot.accept = (q) => q === start.quest && !((sim.state.open?.wanted?.level ?? 0) > 0 && quiet(spec, q));
@@ -152,7 +158,8 @@ export function playMission(spec: GameSpec, world: BuiltWorld, seed: number, sta
       noWin = { area: sim.state.areaId, x: Math.round(p?.x ?? 0), y: Math.round(p?.y ?? 0), district: "", objective: `${start.quest}: win the game`, note: `the finale is finished and the game is not won: the win condition is ${spec.win.kind}${spec.win.ref ? ` ${spec.win.ref}` : ""}` };
     }
   }
-  return { bot, sim, run: { ...res, outcome, ...(noWin ? { stuck: noWin, noWin: true } : {}), quest: start.quest, kind: start.kind, order: start.order, seed, chained: !!from, ...(bot.bossStarts.length ? { bossStarts: bot.bossStarts } : {}), ...(traffic.count.cars ? { traffic: traffic.count } : {}) } };
+  pace.finish(spec, sim.state);
+  return { bot, sim, run: { ...res, outcome, ...(noWin ? { stuck: noWin, noWin: true } : {}), quest: start.quest, kind: start.kind, order: start.order, seed, chained: !!from, ...(bot.bossStarts.length ? { bossStarts: bot.bossStarts } : {}), ...(traffic.count.cars ? { traffic: traffic.count } : {}) , ...(pace.stages.length ? { stages: pace.stages } : {}), ...(pace.hunger ? { hunger: pace.hunger } : {}) } };
 }
 
 /** Ticks a finished finale is given to end the game (the win is judged once a tick; rewards and an ending rule may take a few). */

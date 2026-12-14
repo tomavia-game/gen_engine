@@ -1,0 +1,4470 @@
+{
+ "prompt": "a small top-down game about a lighthouse keeper's cat who relights three lamps",
+ "images": false,
+ "env": {
+  "MODEL_PRESET": "savant"
+ },
+ "startedAt": "2026-12-14T08:21:26.156Z",
+ "intake": {
+  "ok": true,
+  "summary": "a small top-down game about a lighthouse keeper's cat who relights three lamps",
+  "questions": [
+   {
+    "id": "genre",
+    "text": "What kind of game should it be?",
+    "options": [
+     {
+      "id": "top_down_adventure",
+      "label": "Classic adventure",
+      "hint": "A village, the wilds beyond and a dungeon with a monster at the bottom."
+     },
+     {
+      "id": "action_platformer",
+      "label": "Run, jump and fight",
+      "hint": "Bright stages, satisfying jumps and a boss at the top."
+     },
+     {
+      "id": "precision_platformer",
+      "label": "Tricky jumping challenge",
+      "hint": "Tight, tough jumps with instant retries and a summit to reach."
+     },
+     {
+      "id": "metroidvania_lite",
+      "label": "Explore a connected world",
+      "hint": "Find new powers that open paths you saw earlier."
+     }
+    ],
+    "default": "top_down_adventure",
+    "kind": "one",
+    "group": "World",
+    "help": "Decides the kind of game: how it is laid out, the enemies and the bosses."
+   },
+   {
+    "id": "combat",
+    "text": "How do you want to fight?",
+    "options": [
+     {
+      "id": "close",
+      "label": "Up close",
+      "hint": "Swords, claws or a trusty lantern: strike, dodge, strike again."
+     },
+     {
+      "id": "ranged",
+      "label": "From a distance",
+      "hint": "Bows, spells or blasters: keep your distance and aim."
+     },
+     {
+      "id": "mixed",
+      "label": "A bit of both",
+      "hint": "A close-range main attack plus something to throw or shoot."
+     },
+     {
+      "id": "hands_free",
+      "label": "Automatic",
+      "hint": "Your attacks fire by themselves; you focus on moving and choosing upgrades."
+     }
+    ],
+    "default": "close",
+    "kind": "one",
+    "group": "Play",
+    "help": "Decides the weapons you get and how you aim them."
+   },
+   {
+    "id": "progression",
+    "text": "How should your hero grow stronger?",
+    "options": [
+     {
+      "id": "abilities",
+      "label": "New moves",
+      "hint": "Find boots, wings or tools that let you go new places."
+     },
+     {
+      "id": "gear",
+      "label": "Gear and a shop",
+      "hint": "Earn coins, buy better gear and supplies."
+     },
+     {
+      "id": "level_ups",
+      "label": "Level-up choices",
+      "hint": "Pick one of three power-ups whenever you level up."
+     },
+     {
+      "id": "collection",
+      "label": "Collect them all",
+      "hint": "Find hidden treasures that open the way forward."
+     },
+     {
+      "id": "story",
+      "label": "Through the story",
+      "hint": "You grow by helping people and making choices."
+     }
+    ],
+    "default": "abilities",
+    "kind": "one",
+    "group": "Play",
+    "help": "Decides what you earn as you go: new moves, gear, level-up choices or collectibles.",
+    "advanced": true
+   },
+   {
+    "id": "length",
+    "text": "How long should one playthrough be?",
+    "options": [
+     {
+      "id": "quick",
+      "label": "A quick game",
+      "hint": "About five to eight minutes: a coffee-break adventure."
+     },
+     {
+      "id": "standard",
+      "label": "An evening snack",
+      "hint": "About ten to fifteen minutes with a proper ending."
+     },
+     {
+      "id": "long",
+      "label": "Something to sink into",
+      "hint": "Twenty to thirty minutes with more places and secrets."
+     }
+    ],
+    "default": "standard",
+    "kind": "one",
+    "group": "Play",
+    "help": "Sets the play time, and with it the number of places and quests.",
+    "advanced": true
+   },
+   {
+    "id": "difficulty",
+    "text": "How challenging should it be?",
+    "options": [
+     {
+      "id": "relaxed",
+      "label": "Relaxed",
+      "hint": "Gentle enemies and lots of second chances."
+     },
+     {
+      "id": "standard",
+      "label": "Balanced",
+      "hint": "A fair challenge that most players can finish."
+     },
+     {
+      "id": "tough",
+      "label": "Bring it on",
+      "hint": "Hard fights and tricky jumps for practised hands."
+     }
+    ],
+    "default": "standard",
+    "kind": "one",
+    "group": "Play",
+    "help": "Sets how tough enemies are and how forgiving a defeat is.",
+    "advanced": true
+   },
+   {
+    "id": "narrative",
+    "text": "How much story do you want?",
+    "options": [
+     {
+      "id": "light",
+      "label": "Just the action",
+      "hint": "A line or two to set the scene, then straight to playing."
+     },
+     {
+      "id": "some",
+      "label": "A little story",
+      "hint": "A few characters, a goal worth caring about and a satisfying ending."
+     },
+     {
+      "id": "rich",
+      "label": "Story first",
+      "hint": "Memorable characters, side quests and a choice that changes the ending."
+     }
+    ],
+    "default": "some",
+    "kind": "one",
+    "group": "Story",
+    "help": "Decides how many characters, conversations and side quests there are.",
+    "advanced": true
+   },
+   {
+    "id": "tone",
+    "text": "What should it feel like?",
+    "options": [
+     {
+      "id": "heroic",
+      "label": "Bright and heroic",
+      "hint": "Sunny skies, brave music and a big adventure."
+     },
+     {
+      "id": "cozy",
+      "label": "Warm and cosy",
+      "hint": "Soft colours, gentle music and friendly faces."
+     },
+     {
+      "id": "playful",
+      "label": "Silly and playful",
+      "hint": "Bouncy music, bold colours and things that make you smile."
+     },
+     {
+      "id": "mysterious",
+      "label": "Mysterious",
+      "hint": "Fog, ruins and quiet places that hide secrets."
+     }
+    ],
+    "default": "heroic",
+    "kind": "one",
+    "group": "Story",
+    "help": "Sets the look, the music and the mood of the writing."
+   },
+   {
+    "id": "notes",
+    "text": "Anything else we should know?",
+    "options": [],
+    "default": "",
+    "kind": "text",
+    "max": 600,
+    "group": "Story",
+    "help": "A character, a place, a rule, a twist: we follow it where it fits the game."
+   }
+  ],
+  "cost": {
+   "usd": 0,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "images": 0,
+   "notes": [
+    "Model preset \"savant\": every text stage ran on subq:subq-savant-1.4; images, moderation and screenshot checks stay on the usual models."
+   ]
+  }
+ },
+ "axes": {
+  "genre": "top_down_adventure",
+  "view": "top",
+  "combat": "close",
+  "choice": {
+   "view": "top",
+   "genre": "top_down_adventure",
+   "combat": "close",
+   "structure": "stages",
+   "progression": "abilities",
+   "narrative": "some",
+   "tone": "heroic",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": true,
+ "headline": {
+  "title": "Three Lamps to Morning",
+  "view": "top",
+  "regions": 4,
+  "enemies": 6,
+  "bosses": 1,
+  "npcs": 3,
+  "quests": 2,
+  "dialogueNodes": 6,
+  "rules": 5,
+  "checklist": "8/8"
+ },
+ "timings": {
+  "brief": 163.9,
+  "brief_extras": 13.3,
+  "encounters": 34.5,
+  "skeleton_fighters": 36.3,
+  "skeleton_people": 36.7,
+  "skeleton_regions": 47.7,
+  "skeleton_logic": 102.6,
+  "skeleton": 102.6,
+  "rules": 22.6,
+  "tables": 35.6,
+  "asset_match": 85.8,
+  "narrative": 206.4,
+  "comprehension": 3.2,
+  "text_repair": 2.4,
+  "verify_static": 0.4,
+  "repair_narrative": 39,
+  "repair_skeleton": 110.4,
+  "verify_full": 10.6
+ },
+ "pipelineSeconds": 600.3,
+ "routing": {
+  "small": {
+   "provider": "subq",
+   "model": "subq-savant-1.4"
+  },
+  "mid": {
+   "provider": "subq",
+   "model": "subq-savant-1.4"
+  },
+  "top": {
+   "provider": "subq",
+   "model": "subq-savant-1.4"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": [
+   "Model preset \"savant\": every text stage ran on subq:subq-savant-1.4; images, moderation and screenshot checks stay on the usual models."
+  ]
+ },
+ "repair": {
+  "rounds": 1,
+  "degraded": [],
+  "compileRepairs": [
+   "npc tilly_tinker: no dialogue arrived; added a one-line greeting",
+   "npc bran_buoy: no dialogue arrived; added a one-line greeting"
+  ],
+  "ladder": {
+   "path": "code",
+   "fullRuns": 2,
+   "seeds": [
+    9153
+   ],
+   "fixes": [
+    "seed+1: world seed 1234 -> 9153"
+   ],
+   "codes": [
+    "balance.boss_window",
+    "flag.unused",
+    "item.unobtainable",
+    "playtest.softlock"
+   ],
+   "runs": [
+    "first: 3.4s, playtests softlock, fail: playtest.softlock Playtest (seed 1234) made no progress at region tideturn_grotto (combat_room beat) at x 44.6, y 46.1 while working on \"relight_three_lamps s",
+    "seed+1: 7.1s, playtests won/won, pass"
+   ],
+   "steps": [],
+   "cut": [],
+   "authoredRegions": 4
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 2,
+  "errors": [],
+  "warns": [
+   "flag.unused quests[0].stages[6].then[0]",
+   "flag.unused dialogues[0].nodes[1].do[0]",
+   "flag.unused dialogues[0].nodes[2].do[0]",
+   "flag.unused objects[7].flag",
+   "item.unobtainable items[6]",
+   "balance.boss_window bosses[0]"
+  ],
+  "checklist": [
+   {
+    "id": "c_has_ability_dash",
+    "pass": true,
+    "note": "dash is available"
+   },
+   {
+    "id": "c_min_regions_4",
+    "pass": true,
+    "note": "4 regions (need 4)"
+   },
+   {
+    "id": "c_min_enemies_5",
+    "pass": true,
+    "note": "6 enemy types (need 5)"
+   },
+   {
+    "id": "c_boss_min_phases_the_fog_keeper",
+    "pass": true,
+    "note": "3 phases (need 3)"
+   },
+   {
+    "id": "c_min_npcs_3",
+    "pass": true,
+    "note": "3 NPCs (need 3)"
+   },
+   {
+    "id": "c_has_shop_5",
+    "pass": true,
+    "note": "1 shopkeeper (need 1)"
+   },
+   {
+    "id": "c_has_choice_6",
+    "pass": true,
+    "note": "1 dialogue node with a choice (need 1)"
+   },
+   {
+    "id": "inject",
+    "pass": true,
+    "note": "12/12 injection checks passed"
+   }
+  ]
+ },
+ "notes": [
+  "intake: the model gave no answer in time, so the design choices started from the prompt's plain words",
+  "narrative stage failed; code defaults used",
+  "mission comprehension first: not run",
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 1 problems before, 1 lines rewritten by the model, 0 left after rewrite and templates",
+  "text: 1 things the player cannot get any more (Lamp Oil) are no longer promised",
+  "visual check skipped: no screenshots"
+ ],
+ "text": {
+  "issuesBefore": [
+   "text.shop_vague dialogues[1]"
+  ],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Relight the three coast lamps before the fog reaches Gullwave Harbor; the title screen also says to defeat the Fog Keeper at Stormbreak Lighthouse, then use the Lighthouse Lamp in the Lamp Room.",
+     "firstStep": "Talk to Maren Keeper.",
+     "where": "Keeper's Cottage, in Gullwave Village.",
+     "confusing": "The title screen says to relight three coast lamps, but the goal shown says to defeat the Fog Keeper at Stormbreak Lighthouse and use the Lighthouse Lamp in the Lamp Room."
+    }
+   }
+  ],
+  "rewritten": 1,
+  "fallback": false
+ },
+ "cost": {
+  "usd": 0.0351,
+  "tokensIn": 147528,
+  "tokensOut": 55415,
+  "images": 0,
+  "notes": [
+   "Model preset \"savant\": every text stage ran on subq:subq-savant-1.4; images, moderation and screenshot checks stay on the usual models.",
+   "comprehension: pass",
+   "verification: passed after code repair (2 full runs, seeds 9153)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Three Lamps to Morning",
+   "tagline": "Relight three coast lamps before fog swallows the harbor.",
+   "synopsis": "You are Pip, a lighthouse keeper's cat with a brass lantern and more courage than sense. Three coast lamps have gone dark, so you must fight through Lantern Cliffs and Tideturn Grotto, relight each lamp, and climb the Stormbreak Lighthouse to face the Fog Keeper.",
+   "seed": 9153,
+   "view": "top",
+   "render": "2d",
+   "tone": "Bright, brave coastal fantasy with warm humor, sunny colors, and clear stakes.",
+   "minutes": 13,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Explore bright coast paths, dodge fog creatures, strike with claw and lantern, then relight lamps to grow stronger.",
+   "fantasy": "You are Pip, a lighthouse keeper's cat, small enough to slip through ruins and brave enough to relight a harbor.",
+   "twist": "Every relit lamp changes the coast: fog lifts, secrets appear, doors open, and the final climb tests your light.",
+   "checklist": [
+    {
+     "id": "c_has_ability_dash",
+     "text": "Pip starts with a dodge roll and later earns light and swim.",
+     "check": "has_ability",
+     "ref": "dash",
+     "n": 1
+    },
+    {
+     "id": "c_min_regions_4",
+     "text": "Four regions in play order: village, cliffs, grotto and lighthouse.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "id": "c_min_enemies_5",
+     "text": "Five fog creatures, including a shielded Mirror Shell.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "id": "c_boss_min_phases_the_fog_keeper",
+     "text": "The Fog Keeper boss fights in three phases.",
+     "check": "boss_min_phases",
+     "ref": "the_fog_keeper",
+     "n": 3
+    },
+    {
+     "id": "c_min_npcs_3",
+     "text": "Three villagers with wants: Maren, Tilly and Bran.",
+     "check": "min_npcs",
+     "ref": "",
+     "n": 3
+    },
+    {
+     "id": "c_has_shop_5",
+     "text": "Tilly's shop sells fish snacks and the Claw Charm.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_has_choice_6",
+     "text": "The last lamp offers a choice that changes the ending.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "cozy",
+   "sfxKit": "soft",
+   "health": "hearts",
+   "music": {
+    "title": "adventurous",
+    "explore": "playful",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Pip",
+   "look": {
+    "tags": "Small orange tabby cat with dark stripes, red neckerchief, brass lantern on a hook, green eyes, quick white paws",
+    "asset": "chr_cat_rogue"
+   },
+   "hp": 3,
+   "speed": 4,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "dash"
+   ],
+   "primary": "quick_claw",
+   "secondary": "",
+   "special": "lantern_sweep",
+   "items": [
+    {
+     "item": "fish_snack",
+     "n": 1
+    }
+   ]
+  },
+  "weapons": [
+   {
+    "id": "quick_claw",
+    "name": "Quick Claw",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "Two quick white paws slashing in a bright crescent of motion, tiny claws flashing",
+     "asset": "wpn_dagger"
+    },
+    "damage": 2,
+    "speed": 4,
+    "range": 2,
+    "knockback": 2,
+    "element": "none",
+    "count": 2,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": true
+   },
+   {
+    "id": "lantern_sweep",
+    "name": "Lantern Sweep",
+    "kind": "melee_spin",
+    "look": {
+     "tags": "Brass lantern swung in a full circle, warm gold flame trailing behind it",
+     "asset": "wpn_lantern_on_pole"
+    },
+    "damage": 3,
+    "speed": 2,
+    "range": 3,
+    "knockback": 3,
+    "element": "fire",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": true
+   }
+  ],
+  "enemies": [
+   {
+    "id": "fog_hopper",
+    "name": "Fog Hopper",
+    "archetype": "hopper",
+    "look": {
+     "tags": "Gray toad with a puff of fog on its back, wide flat feet, pale glowing eyes",
+     "asset": "enm_bog_frog",
+     "hue": 144
+    },
+    "toughness": 1,
+    "speed": 2,
+    "power": 2,
+    "aggression": 2,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "sea_glass",
+      "chance": 0.3
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "drift_moth",
+    "name": "Drift Moth",
+    "archetype": "flyer",
+    "look": {
+     "tags": "Pale moth with ragged wings, drifting in slow waves, soft blue-white dust falling",
+     "asset": "enm_lantern_moth",
+     "hue": 177
+    },
+    "toughness": 1,
+    "speed": 3,
+    "power": 1,
+    "aggression": 3,
+    "element": "none",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "fish_snack",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "puddle_chaser",
+    "name": "Puddle Chaser",
+    "archetype": "chaser",
+    "look": {
+     "tags": "Dripping blue crab with one big claw, wet shiny shell, scuttling sideways",
+     "asset": "enm_crab_soldier",
+     "hue": -163
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "sea_glass",
+      "chance": 0.4
+     }
+    ],
+    "behavior": "second_wind_run"
+   },
+   {
+    "id": "barnacle_spawner",
+    "name": "Barnacle Spawner",
+    "archetype": "spawner",
+    "look": {
+     "tags": "Barnacled rock lump with a gaping spout, cream shells, seaweed beard",
+     "asset": "enm_alien_hive",
+     "hue": 40
+    },
+    "toughness": 2,
+    "speed": 1,
+    "power": 2,
+    "aggression": 1,
+    "element": "none",
+    "flying": false,
+    "minion": "salt_urchin",
+    "drops": [
+     {
+      "item": "fish_snack",
+      "chance": 0.5
+     }
+    ],
+    "behavior": "brood_husk"
+   },
+   {
+    "id": "salt_urchin",
+    "name": "Salt Urchin",
+    "archetype": "swarm",
+    "look": {
+     "tags": "Tiny purple urchin with stubby spikes and one blinking eye",
+     "asset": "enm_gem_bat"
+    },
+    "toughness": 1,
+    "speed": 3,
+    "power": 1,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [],
+    "behavior": ""
+   },
+   {
+    "id": "mirror_shell",
+    "name": "Mirror Shell",
+    "archetype": "shielded",
+    "look": {
+     "tags": "Round lurker with a mirror-bright front plate, soft body behind, two eye stalks",
+     "asset": "enm_crystal_turtle",
+     "hue": 156
+    },
+    "toughness": 3,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "sea_glass",
+      "chance": 0.6
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "the_fog_keeper",
+    "name": "The Fog Keeper",
+    "title": "Keeper of the Long Fog",
+    "look": {
+     "tags": "Tall heron woven from harbor fog, pale blue glowing eyes, long grey beak, fog trailing like a cloak",
+     "scale": 1.3,
+     "asset": "bos_frost_dragon"
+    },
+    "toughness": 1,
+    "movement": "hover",
+    "flying": true,
+    "phases": [
+     {
+      "untilHpPct": 66,
+      "attacks": [
+       {
+        "pattern": "charge",
+        "power": 1,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "fan",
+        "power": 2,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "The fog is mine! Roll aside from my charge, then slip between my feathers."
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "ring",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 1,
+        "speed": 2,
+        "element": "none",
+        "minion": "fog_hopper"
+       },
+       {
+        "pattern": "aimed_burst",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "I call the little hoppers. Clear them out, then strike me in the gaps of my ring."
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "wall",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "teleport_strike",
+        "power": 3,
+        "speed": 3,
+        "element": "arcane",
+        "minion": ""
+       },
+       {
+        "pattern": "dash_combo",
+        "power": 2,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "enrage",
+        "power": 1,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "The tide is at my back! Cross it with your Tide Boots, and hit me after I blink."
+     }
+    ],
+    "intro": "So the keeper sent her small brave cat. I am the Fog Keeper, and the last lamp stays dark tonight.",
+    "defeat": "The fog falls away. The last lamp is yours, little Pip, and the harbor will see morning.",
+    "drops": [
+     {
+      "item": "sea_glass",
+      "chance": 1
+     },
+     {
+      "item": "fish_snack",
+      "chance": 0.6
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "maren_keeper",
+    "name": "Maren Keeper",
+    "role": "mentor and quest giver",
+    "look": {
+     "tags": "Tall old woman in a yellow raincoat, gray bun, brass spyglass, warm brown skin, bandaged ankle propped on a stool",
+     "asset": "npc_fisherman"
+    },
+    "bible": {
+     "personality": "Patient and dryly funny, but worried tonight. She raised Pip and trusts him more than she admits.",
+     "voice": "Short, steady sentences. Calls Pip 'little spark' and explains things twice when she is anxious.",
+     "wants": "To see the three coast lamps lit before the fog reaches Gullwave, even though her twisted ankle keeps her in the cottage."
+    },
+    "dialogue": "last_lamp_choice",
+    "shop": [],
+    "region": "gullwave_village",
+    "at": "keepers_cottage"
+   },
+   {
+    "id": "tilly_tinker",
+    "name": "Tilly Tinker",
+    "role": "shopkeeper",
+    "look": {
+     "tags": "Round young tinker in oil-stained overalls, goggles on her forehead, curly dark hair, sea glass beads clinking in her pockets",
+     "asset": "npc_mechanic"
+    },
+    "bible": {
+     "personality": "Cheerful and fast-talking. She trades hard but gives Pip a snack when he looks tired.",
+     "voice": "Upbeat, rattling lists of what she has, always ends with a price. Calls Pip 'cat-cap' and 'my best customer'.",
+     "wants": "More Sea Glass for her collection, and someone brave to test her odd little inventions."
+    },
+    "dialogue": "tilly_tinker_talk",
+    "shop": [
+     {
+      "item": "fish_snack",
+      "price": 3
+     },
+     {
+      "item": "claw_charm",
+      "price": 10
+     }
+    ],
+    "region": "gullwave_village",
+    "at": "tillys_shop"
+   },
+   {
+    "id": "bran_buoy",
+    "name": "Bran Buoy",
+    "role": "side quest giver",
+    "look": {
+     "tags": "Lanky nervous buoy-keeper in a striped shirt, orange life vest, fog-gray bell cord around his neck, shaky knees",
+     "asset": "chr_m_dockworker"
+    },
+    "bible": {
+     "personality": "Kind but jumpy. He hates the dark and the fog, yet he keeps his post on the cliffs.",
+     "voice": "Hesitant, half-finished sentences that he always finishes bravely. Calls Pip 'small sailor'.",
+     "wants": "His lost Fog Bell back from the cliffs. He is too scared of the dark to fetch it himself."
+    },
+    "dialogue": "bran_buoy_talk",
+    "shop": [],
+    "region": "lantern_cliffs",
+    "at": "old_signal_tower"
+   }
+  ],
+  "items": [
+   {
+    "id": "keepers_lantern",
+    "name": "Keeper's Lantern",
+    "kind": "ability",
+    "look": {
+     "tags": "Brass ship lantern with a warm glass globe, rope handle, tiny claw scratches on the rim",
+     "asset": "itm_lantern_charm"
+    },
+    "desc": "Grants light. Hold it up to see dark paths in Tideturn Grotto and the Stormbreak Lighthouse.",
+    "ref": "light",
+    "n": 0
+   },
+   {
+    "id": "tide_boots",
+    "name": "Tide Boots",
+    "kind": "ability",
+    "look": {
+     "tags": "Little rubber boots the color of wet kelp, brass buckles, seafoam soles",
+     "asset": "itm_winged_boots",
+     "hue": 96
+    },
+    "desc": "Grants swim. Cross flooded floors and reach the Grotto Lamp.",
+    "ref": "swim",
+    "n": 0
+   },
+   {
+    "id": "brass_key",
+    "name": "Brass Key",
+    "kind": "key",
+    "look": {
+     "tags": "Heavy brass key shaped like a lighthouse, green patina, knotted rope tag",
+     "asset": "itm_gear_key"
+    },
+    "desc": "Opens the Stormbreak Lighthouse door at the tower entrance.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "sea_glass",
+    "name": "Sea Glass",
+    "kind": "currency",
+    "look": {
+     "tags": "Smooth blue-green glass pebbles, frosted by the tide",
+     "asset": "itm_blue_gem",
+     "hue": -57
+    },
+    "desc": "Spend it at Tilly's Shop in Gullwave Village on Fish Snacks and the Claw Charm.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "fish_snack",
+    "name": "Fish Snack",
+    "kind": "heal",
+    "look": {
+     "tags": "Salted fish strip wrapped in wax paper, silver scales glinting",
+     "asset": "itm_fish_skewer"
+    },
+    "desc": "Restores one heart when eaten. Tilly sells them in Gullwave Village.",
+    "ref": "",
+    "n": 34
+   },
+   {
+    "id": "claw_charm",
+    "name": "Claw Charm",
+    "kind": "upgrade",
+    "look": {
+     "tags": "Tiny shell charm on a red cord, a sharp claw wrapped inside",
+     "asset": "itm_wall_claws"
+    },
+    "desc": "Boosts your claw damage for the final climb up the Stormbreak Lighthouse.",
+    "ref": "sharp_claws",
+    "n": 0
+   },
+   {
+    "id": "lamp_oil",
+    "name": "Lamp Oil",
+    "kind": "quest",
+    "look": {
+     "tags": "Dented tin oil can with a long spout, golden drops on the lid",
+     "asset": "itm_oil_flask"
+    },
+    "desc": "Fills the three coast lamps: the Cliff Lamp, the Grotto Lamp and the Lighthouse Lamp.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "fog_bell",
+    "name": "Fog Bell",
+    "kind": "quest",
+    "look": {
+     "tags": "Small tarnished hand bell with a fog-gray cord and a chipped lip",
+     "asset": "itm_stone_axe"
+    },
+    "desc": "Bring it back to Bran Buoy on Lantern Cliffs. He pays you Sea Glass for it.",
+    "ref": "",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "sharp_claws",
+    "name": "Sharp Claws",
+    "desc": "Your claw strikes hit harder. Good for the climb up the lighthouse.",
+    "stat": "damage",
+    "amount": 25,
+    "maxStacks": 1
+   }
+  ],
+  "objects": [
+   {
+    "id": "village_sign",
+    "type": "sign",
+    "name": "Harbor Signpost",
+    "look": {
+     "tags": "Weathered wooden signpost with painted arrows, salt-stained, standing by the harbor bell",
+     "asset": "prop_village_village_signpost"
+    },
+    "region": "gullwave_village",
+    "at": "harbor_bell",
+    "item": "",
+    "flag": "",
+    "text": "Maren is at the Keeper's Cottage. Tilly's Shop is east. The coast path north leads to Lantern Cliffs.",
+    "hidden": false
+   },
+   {
+    "id": "fog_bell_pickup",
+    "type": "pickup",
+    "name": "Fog Bell",
+    "look": {
+     "tags": "Small tarnished brass bell half-buried in dune grass, green with sea salt",
+     "asset": "obj_pickup_wood"
+    },
+    "region": "lantern_cliffs",
+    "at": "old_signal_tower",
+    "item": "fog_bell",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "cliff_lamp_switch",
+    "type": "switch",
+    "name": "Cliff Lamp",
+    "look": {
+     "tags": "Tall iron lamp post with a cracked glass lantern, unlit wick, rusted lever at its base",
+     "asset": "obj_switch_wood"
+    },
+    "region": "lantern_cliffs",
+    "at": "cliff_lamp",
+    "item": "",
+    "flag": "cliff_lamp_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "grotto_lamp_switch",
+    "type": "switch",
+    "name": "Grotto Lamp",
+    "look": {
+     "tags": "Barnacled stone lamp on a tide pool ledge, green glass panes, coral-crusted handle",
+     "asset": "obj_switch_wood"
+    },
+    "region": "tideturn_grotto",
+    "at": "grotto_lamp",
+    "item": "",
+    "flag": "grotto_lamp_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "tide_boots_chest",
+    "type": "chest",
+    "name": "Sunken Altar Chest",
+    "look": {
+     "tags": "Waterlogged driftwood chest with brass bands and a shell-shaped clasp",
+     "asset": "obj_chest_wood"
+    },
+    "region": "tideturn_grotto",
+    "at": "sunken_altar",
+    "item": "tide_boots",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "brass_key_chest",
+    "type": "chest",
+    "name": "Lamp Ledge Chest",
+    "look": {
+     "tags": "Small coral-crusted chest with a green brass lock, resting on a wet stone ledge",
+     "asset": "obj_chest_wood"
+    },
+    "region": "tideturn_grotto",
+    "at": "grotto_lamp",
+    "item": "brass_key",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "lighthouse_door",
+    "type": "door",
+    "name": "Tower Door",
+    "look": {
+     "tags": "Iron-bound oak door with a brass keyhole shaped like a fish, salt-crusted hinges",
+     "asset": "obj_door_wood"
+    },
+    "region": "stormbreak_lighthouse",
+    "at": "winding_stair",
+    "gate": {
+     "kind": "key",
+     "ref": "brass_key",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "lighthouse_lamp_switch",
+    "type": "switch",
+    "name": "Lighthouse Lamp",
+    "look": {
+     "tags": "Great lighthouse lamp of faceted glass and brass gears, dark wick, tall iron lever",
+     "asset": "obj_switch_wood"
+    },
+    "region": "stormbreak_lighthouse",
+    "at": "lamp_room",
+    "gate": {
+     "kind": "boss",
+     "ref": "the_fog_keeper",
+     "n": 1
+    },
+    "item": "",
+    "flag": "lighthouse_lamp_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "cliffs_checkpoint",
+    "type": "checkpoint",
+    "name": "Signal Tower Rest",
+    "look": {
+     "tags": "Ring of stones around a driftwood fire, sheltered by the signal tower wall",
+     "asset": "obj_checkpoint_wood"
+    },
+    "region": "lantern_cliffs",
+    "at": "old_signal_tower",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "stormbreak_checkpoint",
+    "type": "checkpoint",
+    "name": "Stair Alcove Rest",
+    "look": {
+     "tags": "Small stone alcove with a warm brazier and a folded wool blanket",
+     "asset": "obj_checkpoint_wood"
+    },
+    "region": "stormbreak_lighthouse",
+    "at": "winding_stair",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "gullwave_village",
+    "name": "Gullwave Village",
+    "biome": "village",
+    "layout": "top_town",
+    "size": "S",
+    "difficulty": 1,
+    "palette": "golden_hour",
+    "lighting": "dusk",
+    "weather": "fireflies",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "maren_keeper"
+     },
+     {
+      "beat": "shop",
+      "ref": "tilly_tinker"
+     },
+     {
+      "beat": "landmark",
+      "ref": "keepers_cottage"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "harbor_bell"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "keepers_cottage",
+      "name": "Keeper's Cottage",
+      "tags": "Small whitewashed cottage with a red roof, brass lamp beside the door, cat flap, warm window light."
+     },
+     {
+      "id": "tillys_shop",
+      "name": "Tilly's Shop",
+      "tags": "Cluttered shack of driftwood shelves, hanging nets, shiny sea glass jars, a bell above the door."
+     },
+     {
+      "id": "harbor_bell",
+      "name": "Harbor Bell",
+      "tags": "Weathered bronze bell in a wooden frame on the harbor wall, rope pull, gulls perched on top."
+     }
+    ],
+    "connections": [
+     {
+      "to": "lantern_cliffs"
+     }
+    ],
+    "intro": "Gullwave Village: Maren waits at the cottage. Tilly sells snacks by the harbor."
+   },
+   {
+    "id": "lantern_cliffs",
+    "name": "Lantern Cliffs",
+    "biome": "beach",
+    "layout": "top_overworld",
+    "size": "L",
+    "difficulty": 3,
+    "palette": "sunlit_shore",
+    "lighting": "day",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "bran_buoy"
+     },
+     {
+      "beat": "ambush",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "old_signal_tower"
+     },
+     {
+      "beat": "treasure",
+      "ref": "fog_bell"
+     },
+     {
+      "beat": "secret",
+      "ref": "sea_glass"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "keepers_lantern"
+     },
+     {
+      "beat": "teach",
+      "ref": "light"
+     },
+     {
+      "beat": "landmark",
+      "ref": "cliff_lamp"
+     },
+     {
+      "beat": "npc",
+      "ref": "bran_buoy"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "fog_hopper",
+      "weight": 3
+     },
+     {
+      "enemy": "drift_moth",
+      "weight": 2
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "old_signal_tower",
+      "name": "Old Signal Tower",
+      "tags": "Tilted stone tower with a rusted signal arm, faded red stripes, seabirds nesting in the cracks."
+     },
+     {
+      "id": "cliff_lamp",
+      "name": "Cliff Lamp",
+      "tags": "Iron lamp post on the cliff edge, salt-worn glass, unlit wick, coiled rope and a small ladder."
+     }
+    ],
+    "connections": [
+     {
+      "to": "gullwave_village"
+     },
+     {
+      "to": "tideturn_grotto"
+     }
+    ],
+    "intro": "Lantern Cliffs: Bran lost his Fog Bell. The Cliff Lamp needs relighting."
+   },
+   {
+    "id": "tideturn_grotto",
+    "name": "Tideturn Grotto",
+    "biome": "cave",
+    "layout": "top_dungeon",
+    "size": "M",
+    "difficulty": 5,
+    "palette": "deep_cave",
+    "lighting": "dark",
+    "weather": "dust",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "puzzle",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "tide_boots"
+     },
+     {
+      "beat": "teach",
+      "ref": "swim"
+     },
+     {
+      "beat": "secret",
+      "ref": "fish_snack"
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "brass_key"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "sunken_altar"
+     },
+     {
+      "beat": "landmark",
+      "ref": "grotto_lamp"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "puddle_chaser",
+      "weight": 3
+     },
+     {
+      "enemy": "barnacle_spawner",
+      "weight": 1.5
+     },
+     {
+      "enemy": "fog_hopper",
+      "weight": 1.5
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "sunken_altar",
+      "name": "Sunken Altar",
+      "tags": "Half-drowned stone altar ringed by tide pools, carved shells, green glow on wet rock."
+     },
+     {
+      "id": "grotto_lamp",
+      "name": "Grotto Lamp",
+      "tags": "Huge lamp nested in a crystal-lined hollow, brass cage, dark wick, shallow water reflecting it."
+     }
+    ],
+    "connections": [
+     {
+      "to": "lantern_cliffs"
+     },
+     {
+      "to": "stormbreak_lighthouse",
+      "gate": {
+       "kind": "key",
+       "ref": "brass_key",
+       "n": 1
+      }
+     }
+    ],
+    "intro": "Tideturn Grotto: Dark tunnels. Bring the Keeper's Lantern to see."
+   },
+   {
+    "id": "stormbreak_lighthouse",
+    "name": "Stormbreak Lighthouse",
+    "biome": "mountain",
+    "layout": "top_dungeon",
+    "size": "M",
+    "difficulty": 8,
+    "palette": "storm_teal",
+    "lighting": "interior",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "hazards",
+      "ref": ""
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "maze",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "miniboss",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "fish_snack"
+     },
+     {
+      "beat": "landmark",
+      "ref": "winding_stair"
+     },
+     {
+      "beat": "landmark",
+      "ref": "lamp_room"
+     },
+     {
+      "beat": "boss",
+      "ref": "the_fog_keeper"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "mirror_shell",
+      "weight": 2.5
+     },
+     {
+      "enemy": "drift_moth",
+      "weight": 2
+     },
+     {
+      "enemy": "puddle_chaser",
+      "weight": 1.5
+     }
+    ],
+    "boss": "the_fog_keeper",
+    "landmarks": [
+     {
+      "id": "winding_stair",
+      "name": "Winding Stair",
+      "tags": "Spiral stone stair around the lighthouse core, rope rail, storm windows, brass lamp brackets."
+     },
+     {
+      "id": "lamp_room",
+      "name": "Lamp Room",
+      "tags": "Glass-walled top room, giant brass lamp mechanism, mirrors, fog pressing at the panes."
+     }
+    ],
+    "connections": [
+     {
+      "to": "tideturn_grotto"
+     }
+    ],
+    "intro": "Stormbreak Lighthouse: The Fog Keeper guards the last lamp at the top."
+   }
+  ],
+  "start": "gullwave_village",
+  "quests": [
+   {
+    "id": "relight_three_lamps",
+    "title": "Relight the Three Coast Lamps",
+    "desc": "The harbor stays dark until the three coast lamps burn again.",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Talk to Maren at Keeper's Cottage",
+      "objective": {
+       "type": "talk",
+       "ref": "maren_keeper",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Light the Cliff Lamp at Lantern Cliffs",
+      "objective": {
+       "type": "activate",
+       "ref": "cliff_lamp_switch",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "You earned the Keeper's Lantern. Dark paths are now lit."
+       }
+      ]
+     },
+     {
+      "text": "Find the Tide Boots in Tideturn Grotto",
+      "objective": {
+       "type": "collect",
+       "ref": "tide_boots",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "Tide Boots found. You can swim through flooded floors."
+       }
+      ]
+     },
+     {
+      "text": "Light the Grotto Lamp at Tideturn Grotto",
+      "objective": {
+       "type": "activate",
+       "ref": "grotto_lamp_switch",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "The Grotto Lamp burns. The fog lifts from the cliffs."
+       }
+      ]
+     },
+     {
+      "text": "Reach Stormbreak Lighthouse",
+      "objective": {
+       "type": "reach",
+       "ref": "stormbreak_lighthouse",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "The Brass Key opens the tower door. Climb to the Lamp Room."
+       }
+      ]
+     },
+     {
+      "text": "Defeat the Fog Keeper in the Lamp Room",
+      "objective": {
+       "type": "defeat",
+       "ref": "the_fog_keeper",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "The Fog Keeper falls. The last lamp is clear."
+       }
+      ]
+     },
+     {
+      "text": "Light the Lighthouse Lamp in the Lamp Room",
+      "objective": {
+       "type": "activate",
+       "ref": "lighthouse_lamp_switch",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "set_flag",
+        "ref": "morning_spark",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "banner",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "Morning returns to the harbor."
+       }
+      ]
+     }
+    ],
+    "rewards": [],
+    "next": ""
+   },
+   {
+    "id": "brans_fog_bell",
+    "title": "Return Bran's Fog Bell",
+    "desc": "Bran dropped his Fog Bell in the cliffs and is too scared to fetch it.",
+    "main": false,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Find the Fog Bell in Lantern Cliffs",
+      "objective": {
+       "type": "collect",
+       "ref": "fog_bell",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Bring the Fog Bell to Bran Buoy",
+      "objective": {
+       "type": "deliver",
+       "ref": "fog_bell",
+       "to": "bran_buoy",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "sea_glass",
+      "n": 5,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Bran's Fog Bell rings again. He gives you 5 Sea Glass."
+     }
+    ],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "last_lamp_choice",
+    "starts": [
+     {
+      "node": "offer",
+      "if": [
+       {
+        "test": "in_region",
+        "ref": "stormbreak_lighthouse",
+        "op": "is",
+        "n": 0
+       },
+       {
+        "test": "quest",
+        "ref": "relight_three_lamps",
+        "op": "active",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "reminder",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "offer",
+      "who": "maren_keeper",
+      "text": "You reached the last lamp, little spark. Choose where its spark goes: the Lighthouse Lamp here, or the Harbor Bell back in Gullwave.",
+      "emote": "thinking",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Spark the Lighthouse Lamp (the coast sees the light)",
+        "next": "spark_lighthouse",
+        "if": [],
+        "do": []
+       },
+       {
+        "text": "Ring the Harbor Bell (Gullwave hears it)",
+        "next": "ring_harbor",
+        "if": [],
+        "do": []
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "spark_lighthouse",
+      "who": "maren_keeper",
+      "text": "Then the Lighthouse shines all night. I will keep watch with you, little spark.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "chose_spark_lighthouse",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "The Lighthouse Lamp burns bright."
+       }
+      ]
+     },
+     {
+      "id": "ring_harbor",
+      "who": "maren_keeper",
+      "text": "Then Gullwave hears its Harbor Bell again. The whole village will know you did this, little spark.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "chose_spark_harbor",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "The Harbor Bell rings across Gullwave."
+       }
+      ]
+     },
+     {
+      "id": "reminder",
+      "who": "maren_keeper",
+      "text": "The last lamp is in the Lamp Room at Stormbreak Lighthouse. Climb the Winding Stair and beat the Fog Keeper first.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "tilly_tinker_talk",
+    "starts": [
+     {
+      "node": "hello",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "hello",
+      "who": "tilly_tinker",
+      "text": "Welcome! I sell Fish Snacks and the Claw Charm. A Fish Snack restores one heart, and the Claw Charm boosts your claw damage for the final climb. Pay in Sea Glass; I take it gladly.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "bran_buoy_talk",
+    "starts": [
+     {
+      "node": "hello",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "hello",
+      "who": "bran_buoy",
+      "text": "His lost Fog Bell back from the cliffs. He is too scared of the dark to fetch it himself.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "cliff_lamp_lights",
+    "on": "flag_set",
+    "ref": "cliff_lamp_lit",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Cliff Lamp burns. Fog lifts from the cliffs."
+     },
+     {
+      "do": "set_weather",
+      "ref": "none",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "grotto_lamp_lights",
+    "on": "flag_set",
+    "ref": "grotto_lamp_lit",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Grotto Lamp wakes. The dark pulls back."
+     },
+     {
+      "do": "set_lighting",
+      "ref": "interior",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "fog_keeper_enrages",
+    "on": "boss_phase",
+    "ref": "the_fog_keeper",
+    "n": 3,
+    "if": [],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Fog Keeper is enraged. Strike after its blink."
+     },
+     {
+      "do": "set_music",
+      "ref": "frantic",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "spark_the_lighthouse",
+    "on": "interact",
+    "ref": "lighthouse_lamp_switch",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_flag",
+      "ref": "chose_spark_lighthouse",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You spark the Lighthouse. Its beam cuts the fog."
+     },
+     {
+      "do": "set_music",
+      "ref": "triumphant",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "ring_the_harbor_bell",
+    "on": "enter_landmark",
+    "ref": "harbor_bell",
+    "n": 0,
+    "if": [
+     {
+      "test": "has_item",
+      "ref": "brass_key",
+      "op": "ge",
+      "n": 1
+     }
+    ],
+    "do": [
+     {
+      "do": "set_flag",
+      "ref": "chose_spark_harbor",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You ring the Harbor Bell. Gullwave hears it through the fog."
+     },
+     {
+      "do": "set_music",
+      "ref": "serene",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [
+   {
+    "id": "brood_husk",
+    "states": [
+     {
+      "id": "dormant",
+      "enter": [
+       {
+        "do": "hide",
+        "n": 0,
+        "ref": "",
+        "text": ""
+       },
+       {
+        "do": "stop",
+        "n": 0,
+        "ref": "",
+        "text": ""
+       }
+      ],
+      "tick": [
+       {
+        "do": "stop",
+        "n": 0,
+        "ref": "",
+        "text": ""
+       }
+      ],
+      "every": 1,
+      "transitions": [
+       {
+        "to": "hatch",
+        "when": "player_near",
+        "n": 4,
+        "ref": ""
+       }
+      ]
+     },
+     {
+      "id": "hatch",
+      "enter": [
+       {
+        "do": "show",
+        "n": 0,
+        "ref": "",
+        "text": ""
+       },
+       {
+        "do": "play_tell",
+        "n": 1,
+        "ref": "",
+        "text": ""
+       },
+       {
+        "do": "spawn_minion",
+        "n": 2,
+        "ref": "salt_urchin",
+        "text": ""
+       },
+       {
+        "do": "say",
+        "n": 0,
+        "ref": "",
+        "text": "The husk splits open!"
+       }
+      ],
+      "tick": [
+       {
+        "do": "stop",
+        "n": 0,
+        "ref": "",
+        "text": ""
+       }
+      ],
+      "every": 1,
+      "transitions": [
+       {
+        "to": "brood",
+        "when": "timer",
+        "n": 1.2,
+        "ref": ""
+       }
+      ]
+     },
+     {
+      "id": "brood",
+      "enter": [
+       {
+        "do": "stop",
+        "n": 0,
+        "ref": "",
+        "text": ""
+       }
+      ],
+      "tick": [
+       {
+        "do": "spawn_minion",
+        "n": 2,
+        "ref": "salt_urchin",
+        "text": ""
+       }
+      ],
+      "every": 3,
+      "transitions": [
+       {
+        "to": "husk",
+        "when": "minions_dead",
+        "n": 0,
+        "ref": ""
+       },
+       {
+        "to": "husk",
+        "when": "timer",
+        "n": 8,
+        "ref": ""
+       }
+      ]
+     },
+     {
+      "id": "husk",
+      "enter": [
+       {
+        "do": "say",
+        "n": 0,
+        "ref": "",
+        "text": "The husk is empty. Strike now!"
+       },
+       {
+        "do": "move_toward_player",
+        "n": 0.8,
+        "ref": "",
+        "text": ""
+       },
+       {
+        "do": "face_player",
+        "n": 0,
+        "ref": "",
+        "text": ""
+       }
+      ],
+      "tick": [
+       {
+        "do": "move_toward_player",
+        "n": 0.8,
+        "ref": "",
+        "text": ""
+       }
+      ],
+      "every": 0.5,
+      "transitions": []
+     }
+    ]
+   },
+   {
+    "id": "second_wind_run",
+    "states": [
+     {
+      "id": "fighting",
+      "enter": [],
+      "tick": [],
+      "every": 1,
+      "transitions": [
+       {
+        "to": "flee",
+        "when": "hp_below",
+        "n": 35,
+        "ref": ""
+       }
+      ]
+     },
+     {
+      "id": "flee",
+      "enter": [
+       {
+        "do": "say",
+        "n": 0,
+        "ref": "",
+        "text": "It's badly hurt and running to mend!"
+       },
+       {
+        "do": "move_away_from_player",
+        "n": 1.5,
+        "ref": "",
+        "text": ""
+       }
+      ],
+      "tick": [],
+      "every": 1,
+      "transitions": [
+       {
+        "to": "mend",
+        "when": "timer",
+        "n": 2,
+        "ref": ""
+       }
+      ]
+     },
+     {
+      "id": "mend",
+      "enter": [
+       {
+        "do": "stop",
+        "n": 0,
+        "ref": "",
+        "text": ""
+       },
+       {
+        "do": "play_tell",
+        "n": 1,
+        "ref": "",
+        "text": ""
+       }
+      ],
+      "tick": [
+       {
+        "do": "heal_self",
+        "n": 10,
+        "ref": "",
+        "text": ""
+       }
+      ],
+      "every": 0.6,
+      "transitions": [
+       {
+        "to": "rage",
+        "when": "hit",
+        "n": 0,
+        "ref": ""
+       },
+       {
+        "to": "rage",
+        "when": "timer",
+        "n": 1.8,
+        "ref": ""
+       }
+      ]
+     },
+     {
+      "id": "rage",
+      "enter": [
+       {
+        "do": "play_tell",
+        "n": 0.5,
+        "ref": "",
+        "text": ""
+       },
+       {
+        "do": "move_toward_player",
+        "n": 1.5,
+        "ref": "",
+        "text": ""
+       },
+       {
+        "do": "face_player",
+        "n": 0,
+        "ref": "",
+        "text": ""
+       }
+      ],
+      "tick": [],
+      "every": 1,
+      "transitions": []
+     }
+    ]
+   }
+  ],
+  "progression": {
+   "currency": "sea_glass",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "relight_three_lamps",
+   "n": 0,
+   "text": "You defeated the Fog Keeper and lit the Lighthouse Lamp in the Lamp Room. The fog pulls back and the whole Gullwave coast shines again."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "The Fog Keeper knocked you off the tower. Roll through its charge, then strike after it blinks. Try again."
+  },
+  "text": {
+   "goal": "Defeat the Fog Keeper at the Stormbreak Lighthouse, then use the Lighthouse Lamp in the Lamp Room.",
+   "intro": [
+    "The three coast lamps are dark, and fog is closing on Gullwave Harbor.",
+    "Start in Gullwave Village. Talk to Maren Keeper at Keeper's Cottage.",
+    "You are Pip, the keeper's cat: small paws, a brass lantern, and more nerve than sense."
+   ],
+   "hints": []
+  }
+ },
+ "sections": {
+  "brief": {
+   "title": "Three Lamps to Morning",
+   "tagline": "Relight three coast lamps before fog swallows the harbor.",
+   "tone": "Bright, brave coastal fantasy with warm humor, sunny colors, and clear stakes.",
+   "minutes": 13,
+   "difficulty": "standard",
+   "fantasy": "You are Pip, a lighthouse keeper's cat, small enough to slip through ruins and brave enough to relight a harbor.",
+   "loop": "Explore bright coast paths, dodge fog creatures, strike with claw and lantern, then relight lamps to grow stronger.",
+   "twist": "Every relit lamp changes the coast: fog lifts, secrets appear, doors open, and the final climb tests your light.",
+   "twistMechanics": "Lamps are switches: each sets a flag, changes lighting, reveals paths, opens doors, advances the quest; Keeper's Lantern grants light.",
+   "player": {
+    "name": "Pip",
+    "concept": "A lighthouse keeper's cat with a brass lantern and more courage than sense.",
+    "lookTags": "Small orange tabby cat, red neckerchief, brass lantern, green eyes, quick paws.",
+    "startAbilities": [
+     "dash"
+    ],
+    "laterAbilities": [
+     "light",
+     "swim"
+    ]
+   },
+   "weapons": [
+    {
+     "name": "Quick Claw",
+     "kind": "melee_swing",
+     "role": "primary"
+    },
+    {
+     "name": "Lantern Sweep",
+     "kind": "melee_spin",
+     "role": "special"
+    }
+   ],
+   "items": [
+    {
+     "name": "Keeper's Lantern",
+     "kind": "ability",
+     "purpose": "Grants light and reveals dark paths."
+    },
+    {
+     "name": "Tide Boots",
+     "kind": "ability",
+     "purpose": "Grants swim and crosses flooded floors."
+    },
+    {
+     "name": "Brass Key",
+     "kind": "key",
+     "purpose": "Opens the Stormbreak Lighthouse door."
+    },
+    {
+     "name": "Sea Glass",
+     "kind": "currency",
+     "purpose": "Spent at Tilly's shop."
+    },
+    {
+     "name": "Fish Snack",
+     "kind": "heal",
+     "purpose": "Restores one heart when eaten."
+    },
+    {
+     "name": "Claw Charm",
+     "kind": "upgrade",
+     "purpose": "Boosts claw damage for the final climb."
+    },
+    {
+     "name": "Lamp Oil",
+     "kind": "quest",
+     "purpose": "Fills the three coast lamps."
+    },
+    {
+     "name": "Fog Bell",
+     "kind": "quest",
+     "purpose": "Return Bran's lost bell for Sea Glass."
+    }
+   ],
+   "cast": [
+    {
+     "name": "Maren Keeper",
+     "role": "mentor and quest giver",
+     "concept": "The keeper who raised Pip; she hides a twisted ankle and wants the coast lit before night.",
+     "region": "Gullwave Village"
+    },
+    {
+     "name": "Tilly Tinker",
+     "role": "shopkeeper",
+     "concept": "A cheerful junk trader who sells fish snacks and a claw charm; she secretly hoards sea glass.",
+     "region": "Gullwave Village"
+    },
+    {
+     "name": "Bran Buoy",
+     "role": "side quest giver",
+     "concept": "A nervous buoy-keeper who lost his Fog Bell in the cliffs; he pays sea glass but fears the dark.",
+     "region": "Lantern Cliffs"
+    }
+   ],
+   "regions": [
+    {
+     "name": "Gullwave Village",
+     "biome": "village",
+     "layout": "top_town",
+     "difficulty": 1,
+     "purpose": "Meet Maren, shop at Tilly's, rest, and learn the three-lamp goal.",
+     "gateIn": "",
+     "landmarks": [
+      "Keeper's Cottage",
+      "Tilly's Shop",
+      "Harbor Bell"
+     ]
+    },
+    {
+     "name": "Lantern Cliffs",
+     "biome": "beach",
+     "layout": "top_overworld",
+     "difficulty": 3,
+     "purpose": "Explore the cliffs, earn the Keeper's Lantern, and light the Cliff Lamp.",
+     "gateIn": "",
+     "landmarks": [
+      "Old Signal Tower",
+      "Cliff Lamp"
+     ]
+    },
+    {
+     "name": "Tideturn Grotto",
+     "biome": "cave",
+     "layout": "top_dungeon",
+     "difficulty": 5,
+     "purpose": "Use lantern light to solve tide puzzles, find Tide Boots, and wake the Grotto Lamp.",
+     "gateIn": "Keeper's Lantern",
+     "landmarks": [
+      "Sunken Altar",
+      "Grotto Lamp"
+     ]
+    },
+    {
+     "name": "Stormbreak Lighthouse",
+     "biome": "mountain",
+     "layout": "top_dungeon",
+     "difficulty": 8,
+     "purpose": "Climb with every move, rest, then beat the Fog Keeper at the last lamp.",
+     "gateIn": "Brass Key",
+     "landmarks": [
+      "Winding Stair",
+      "Lamp Room"
+     ]
+    }
+   ],
+   "enemies": [
+    {
+     "name": "Fog Hopper",
+     "archetype": "hopper",
+     "concept": "A gray toad with fog on its back; it hops in clear arcs to punish standing still.",
+     "region": "Lantern Cliffs"
+    },
+    {
+     "name": "Drift Moth",
+     "archetype": "flyer",
+     "concept": "A pale moth that drifts in waves, then swoops; it forces Pip to keep moving.",
+     "region": "Lantern Cliffs"
+    },
+    {
+     "name": "Puddle Chaser",
+     "archetype": "chaser",
+     "concept": "A dripping crab that scuttles after Pip; it presses him out of safe corners.",
+     "region": "Tideturn Grotto"
+    },
+    {
+     "name": "Barnacle Spawner",
+     "archetype": "spawner",
+     "concept": "A barnacled rock that spits tiny urchins until smashed; kill it first.",
+     "region": "Tideturn Grotto"
+    },
+    {
+     "name": "Mirror Shell",
+     "archetype": "shielded",
+     "concept": "A shelled lurker that blocks frontal hits; dash behind it after its snap.",
+     "region": "Stormbreak Lighthouse"
+    }
+   ],
+   "bosses": [
+    {
+     "name": "The Fog Keeper",
+     "title": "Keeper of the Long Fog",
+     "concept": "A storm heron woven from harbor fog; it guards the last lamp and tests every move Pip learned.",
+     "phases": [
+      "charge, fan: roll through the charge and slip between the fan.",
+      "ring, summon: clear the summoned Fog Hoppers, then strike in the ring gaps.",
+      "wall, teleport_strike, enrage: cross the flooded edge with Tide Boots and hit after its blink."
+     ],
+     "region": "Stormbreak Lighthouse"
+    }
+   ],
+   "progression": "Cliff Lamp grants light, Grotto Lamp grants Tide Boots, Brass Key opens the tower, and Claw Charm readies the finale.",
+   "beats": [
+    "Maren asks Pip to relight the Cliff, Grotto and Lighthouse lamps.",
+    "Pip lights the Cliff Lamp and earns the Keeper's Lantern.",
+    "In Tideturn Grotto, Pip finds Tide Boots and wakes the Grotto Lamp.",
+    "At Stormbreak Lighthouse, the Fog Keeper blocks the last lamp.",
+    "Pip beats it and chooses where the final spark goes."
+   ],
+   "choice": "At the last lamp, Pip chooses to spark the Lighthouse or Gullwave's Harbor Bell; the ending and Maren's farewell change.",
+   "checklist": [
+    {
+     "text": "Pip starts with a dodge roll and later earns light and swim.",
+     "check": "has_ability",
+     "ref": "dash",
+     "n": 1
+    },
+    {
+     "text": "Four regions in play order: village, cliffs, grotto and lighthouse.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "text": "Five fog creatures, including a shielded Mirror Shell.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "text": "The Fog Keeper boss fights in three phases.",
+     "check": "boss_min_phases",
+     "ref": "The Fog Keeper",
+     "n": 3
+    },
+    {
+     "text": "Three villagers with wants: Maren, Tilly and Bran.",
+     "check": "min_npcs",
+     "ref": "",
+     "n": 3
+    },
+    {
+     "text": "Tilly's shop sells fish snacks and the Claw Charm.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "text": "The last lamp offers a choice that changes the ending.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    }
+   ],
+   "designNotes": [
+    "Relight a lamp and watch the fog pull back.",
+    "Every lamp makes Pip a little braver.",
+    "The Fog Keeper tests every move you learned."
+   ],
+   "titleCard": "A small orange tabby cat in a red neckerchief stands on a windswept cliff at dawn, brass lantern raised high, its warm beam cutting through rolling gray fog toward a tall striped lighthouse across the bay. Below, turquoise waves break on dark rocks, and two distant coast lamps glow gold along the shore. The sky fades from deep blue at the top to peach and gold at the horizon, with gulls wheeling in the light. Painted in a bright, heroic storybook style with crisp sea spray, long soft shadows and a sense of small courage against a big wild coast."
+  },
+  "skeleton": {
+   "player": {
+    "name": "Pip",
+    "lookTags": "Small orange tabby cat with dark stripes, red neckerchief, brass lantern on a hook, green eyes, quick white paws",
+    "hp": 3,
+    "speed": 4,
+    "jump": 3,
+    "aim": "facing",
+    "abilities": [
+     "dash"
+    ],
+    "primary": "quick_claw",
+    "secondary": "",
+    "special": "lantern_sweep",
+    "startItems": [
+     {
+      "item": "fish_snack",
+      "n": 1
+     }
+    ]
+   },
+   "weapons": [
+    {
+     "id": "quick_claw",
+     "name": "Quick Claw",
+     "kind": "melee_swing",
+     "damage": 2,
+     "speed": 4,
+     "range": 2,
+     "knockback": 2,
+     "element": "none",
+     "count": 2,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": true,
+     "lookTags": "Two quick white paws slashing in a bright crescent of motion, tiny claws flashing"
+    },
+    {
+     "id": "lantern_sweep",
+     "name": "Lantern Sweep",
+     "kind": "melee_spin",
+     "damage": 3,
+     "speed": 2,
+     "range": 3,
+     "knockback": 3,
+     "element": "fire",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": true,
+     "lookTags": "Brass lantern swung in a full circle, warm gold flame trailing behind it"
+    }
+   ],
+   "enemies": [
+    {
+     "id": "fog_hopper",
+     "name": "Fog Hopper",
+     "archetype": "hopper",
+     "lookTags": "Gray toad with a puff of fog on its back, wide flat feet, pale glowing eyes",
+     "toughness": 1,
+     "speed": 2,
+     "power": 2,
+     "aggression": 2,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "sea_glass",
+       "chance": 0.3
+      }
+     ]
+    },
+    {
+     "id": "drift_moth",
+     "name": "Drift Moth",
+     "archetype": "flyer",
+     "lookTags": "Pale moth with ragged wings, drifting in slow waves, soft blue-white dust falling",
+     "toughness": 1,
+     "speed": 3,
+     "power": 1,
+     "aggression": 3,
+     "element": "none",
+     "flying": true,
+     "minion": "",
+     "drops": [
+      {
+       "item": "fish_snack",
+       "chance": 0.2
+      }
+     ]
+    },
+    {
+     "id": "puddle_chaser",
+     "name": "Puddle Chaser",
+     "archetype": "chaser",
+     "lookTags": "Dripping blue crab with one big claw, wet shiny shell, scuttling sideways",
+     "toughness": 2,
+     "speed": 3,
+     "power": 2,
+     "aggression": 4,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "sea_glass",
+       "chance": 0.4
+      }
+     ]
+    },
+    {
+     "id": "barnacle_spawner",
+     "name": "Barnacle Spawner",
+     "archetype": "spawner",
+     "lookTags": "Barnacled rock lump with a gaping spout, cream shells, seaweed beard",
+     "toughness": 2,
+     "speed": 1,
+     "power": 2,
+     "aggression": 1,
+     "element": "none",
+     "flying": false,
+     "minion": "salt_urchin",
+     "drops": [
+      {
+       "item": "fish_snack",
+       "chance": 0.5
+      }
+     ]
+    },
+    {
+     "id": "salt_urchin",
+     "name": "Salt Urchin",
+     "archetype": "swarm",
+     "lookTags": "Tiny purple urchin with stubby spikes and one blinking eye",
+     "toughness": 1,
+     "speed": 3,
+     "power": 1,
+     "aggression": 4,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": []
+    },
+    {
+     "id": "mirror_shell",
+     "name": "Mirror Shell",
+     "archetype": "shielded",
+     "lookTags": "Round lurker with a mirror-bright front plate, soft body behind, two eye stalks",
+     "toughness": 3,
+     "speed": 2,
+     "power": 3,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "sea_glass",
+       "chance": 0.6
+      }
+     ]
+    }
+   ],
+   "bosses": [
+    {
+     "id": "the_fog_keeper",
+     "name": "The Fog Keeper",
+     "title": "Keeper of the Long Fog",
+     "lookTags": "Tall heron woven from harbor fog, pale blue glowing eyes, long grey beak, fog trailing like a cloak",
+     "toughness": 1,
+     "movement": "hover",
+     "flying": true,
+     "scale": 1.3
+    }
+   ],
+   "npcs": [
+    {
+     "id": "maren_keeper",
+     "name": "Maren Keeper",
+     "role": "mentor and quest giver",
+     "lookTags": "Tall old woman in a yellow raincoat, gray bun, brass spyglass, warm brown skin, bandaged ankle propped on a stool",
+     "personality": "Patient and dryly funny, but worried tonight. She raised Pip and trusts him more than she admits.",
+     "voice": "Short, steady sentences. Calls Pip 'little spark' and explains things twice when she is anxious.",
+     "wants": "To see the three coast lamps lit before the fog reaches Gullwave, even though her twisted ankle keeps her in the cottage.",
+     "region": "gullwave_village",
+     "at": "keepers_cottage",
+     "shop": []
+    },
+    {
+     "id": "tilly_tinker",
+     "name": "Tilly Tinker",
+     "role": "shopkeeper",
+     "lookTags": "Round young tinker in oil-stained overalls, goggles on her forehead, curly dark hair, sea glass beads clinking in her pockets",
+     "personality": "Cheerful and fast-talking. She trades hard but gives Pip a snack when he looks tired.",
+     "voice": "Upbeat, rattling lists of what she has, always ends with a price. Calls Pip 'cat-cap' and 'my best customer'.",
+     "wants": "More Sea Glass for her collection, and someone brave to test her odd little inventions.",
+     "region": "gullwave_village",
+     "at": "tillys_shop",
+     "shop": [
+      {
+       "item": "fish_snack",
+       "price": 3
+      },
+      {
+       "item": "claw_charm",
+       "price": 10
+      }
+     ]
+    },
+    {
+     "id": "bran_buoy",
+     "name": "Bran Buoy",
+     "role": "side quest giver",
+     "lookTags": "Lanky nervous buoy-keeper in a striped shirt, orange life vest, fog-gray bell cord around his neck, shaky knees",
+     "personality": "Kind but jumpy. He hates the dark and the fog, yet he keeps his post on the cliffs.",
+     "voice": "Hesitant, half-finished sentences that he always finishes bravely. Calls Pip 'small sailor'.",
+     "wants": "His lost Fog Bell back from the cliffs. He is too scared of the dark to fetch it himself.",
+     "region": "lantern_cliffs",
+     "at": "old_signal_tower",
+     "shop": []
+    }
+   ],
+   "items": [
+    {
+     "id": "keepers_lantern",
+     "name": "Keeper's Lantern",
+     "kind": "ability",
+     "lookTags": "Brass ship lantern with a warm glass globe, rope handle, tiny claw scratches on the rim",
+     "ref": "light",
+     "n": 0
+    },
+    {
+     "id": "tide_boots",
+     "name": "Tide Boots",
+     "kind": "ability",
+     "lookTags": "Little rubber boots the color of wet kelp, brass buckles, seafoam soles",
+     "ref": "swim",
+     "n": 0
+    },
+    {
+     "id": "brass_key",
+     "name": "Brass Key",
+     "kind": "key",
+     "lookTags": "Heavy brass key shaped like a lighthouse, green patina, knotted rope tag",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "sea_glass",
+     "name": "Sea Glass",
+     "kind": "currency",
+     "lookTags": "Smooth blue-green glass pebbles, frosted by the tide",
+     "ref": "",
+     "n": 1
+    },
+    {
+     "id": "fish_snack",
+     "name": "Fish Snack",
+     "kind": "heal",
+     "lookTags": "Salted fish strip wrapped in wax paper, silver scales glinting",
+     "ref": "",
+     "n": 34
+    },
+    {
+     "id": "claw_charm",
+     "name": "Claw Charm",
+     "kind": "upgrade",
+     "lookTags": "Tiny shell charm on a red cord, a sharp claw wrapped inside",
+     "ref": "sharp_claws",
+     "n": 0
+    },
+    {
+     "id": "lamp_oil",
+     "name": "Lamp Oil",
+     "kind": "quest",
+     "lookTags": "Dented tin oil can with a long spout, golden drops on the lid",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "fog_bell",
+     "name": "Fog Bell",
+     "kind": "quest",
+     "lookTags": "Small tarnished hand bell with a fog-gray cord and a chipped lip",
+     "ref": "",
+     "n": 0
+    }
+   ],
+   "upgrades": [
+    {
+     "id": "sharp_claws",
+     "name": "Sharp Claws",
+     "desc": "Your claw strikes hit harder. Good for the climb up the lighthouse.",
+     "stat": "damage",
+     "amount": 25,
+     "maxStacks": 1
+    }
+   ],
+   "objects": [
+    {
+     "id": "village_sign",
+     "type": "sign",
+     "name": "Harbor Signpost",
+     "lookTags": "Weathered wooden signpost with painted arrows, salt-stained, standing by the harbor bell",
+     "region": "gullwave_village",
+     "at": "harbor_bell",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "Maren is at the Keeper's Cottage. Tilly's Shop is east. The coast path north leads to Lantern Cliffs.",
+     "hidden": false
+    },
+    {
+     "id": "fog_bell_pickup",
+     "type": "pickup",
+     "name": "Fog Bell",
+     "lookTags": "Small tarnished brass bell half-buried in dune grass, green with sea salt",
+     "region": "lantern_cliffs",
+     "at": "old_signal_tower",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "fog_bell",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "cliff_lamp_switch",
+     "type": "switch",
+     "name": "Cliff Lamp",
+     "lookTags": "Tall iron lamp post with a cracked glass lantern, unlit wick, rusted lever at its base",
+     "region": "lantern_cliffs",
+     "at": "cliff_lamp",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "cliff_lamp_lit",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "grotto_lamp_switch",
+     "type": "switch",
+     "name": "Grotto Lamp",
+     "lookTags": "Barnacled stone lamp on a tide pool ledge, green glass panes, coral-crusted handle",
+     "region": "tideturn_grotto",
+     "at": "grotto_lamp",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "grotto_lamp_lit",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "tide_boots_chest",
+     "type": "chest",
+     "name": "Sunken Altar Chest",
+     "lookTags": "Waterlogged driftwood chest with brass bands and a shell-shaped clasp",
+     "region": "tideturn_grotto",
+     "at": "sunken_altar",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "tide_boots",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "brass_key_chest",
+     "type": "chest",
+     "name": "Lamp Ledge Chest",
+     "lookTags": "Small coral-crusted chest with a green brass lock, resting on a wet stone ledge",
+     "region": "tideturn_grotto",
+     "at": "grotto_lamp",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "brass_key",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "lighthouse_door",
+     "type": "door",
+     "name": "Tower Door",
+     "lookTags": "Iron-bound oak door with a brass keyhole shaped like a fish, salt-crusted hinges",
+     "region": "stormbreak_lighthouse",
+     "at": "winding_stair",
+     "gate": {
+      "kind": "key",
+      "ref": "brass_key",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "lighthouse_lamp_switch",
+     "type": "switch",
+     "name": "Lighthouse Lamp",
+     "lookTags": "Great lighthouse lamp of faceted glass and brass gears, dark wick, tall iron lever",
+     "region": "stormbreak_lighthouse",
+     "at": "lamp_room",
+     "gate": {
+      "kind": "boss",
+      "ref": "the_fog_keeper",
+      "n": 1
+     },
+     "item": "",
+     "flag": "lighthouse_lamp_lit",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "cliffs_checkpoint",
+     "type": "checkpoint",
+     "name": "Signal Tower Rest",
+     "lookTags": "Ring of stones around a driftwood fire, sheltered by the signal tower wall",
+     "region": "lantern_cliffs",
+     "at": "old_signal_tower",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "stormbreak_checkpoint",
+     "type": "checkpoint",
+     "name": "Stair Alcove Rest",
+     "lookTags": "Small stone alcove with a warm brazier and a folded wool blanket",
+     "region": "stormbreak_lighthouse",
+     "at": "winding_stair",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    }
+   ],
+   "regions": [
+    {
+     "id": "gullwave_village",
+     "name": "Gullwave Village",
+     "biome": "village",
+     "layout": "top_town",
+     "size": "S",
+     "difficulty": 1,
+     "lighting": "dusk",
+     "weather": "fireflies",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "maren_keeper"
+      },
+      {
+       "beat": "shop",
+       "ref": "tilly_tinker"
+      },
+      {
+       "beat": "landmark",
+       "ref": "keepers_cottage"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "harbor_bell"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "keepers_cottage",
+       "name": "Keeper's Cottage",
+       "tags": "Small whitewashed cottage with a red roof, brass lamp beside the door, cat flap, warm window light."
+      },
+      {
+       "id": "tillys_shop",
+       "name": "Tilly's Shop",
+       "tags": "Cluttered shack of driftwood shelves, hanging nets, shiny sea glass jars, a bell above the door."
+      },
+      {
+       "id": "harbor_bell",
+       "name": "Harbor Bell",
+       "tags": "Weathered bronze bell in a wooden frame on the harbor wall, rope pull, gulls perched on top."
+      }
+     ],
+     "connections": [
+      {
+       "to": "lantern_cliffs",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Gullwave Village: Maren waits at the cottage. Tilly sells snacks by the harbor."
+    },
+    {
+     "id": "lantern_cliffs",
+     "name": "Lantern Cliffs",
+     "biome": "beach",
+     "layout": "top_overworld",
+     "size": "L",
+     "difficulty": 3,
+     "lighting": "day",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "bran_buoy"
+      },
+      {
+       "beat": "ambush",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "old_signal_tower"
+      },
+      {
+       "beat": "treasure",
+       "ref": "fog_bell"
+      },
+      {
+       "beat": "secret",
+       "ref": "sea_glass"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "keepers_lantern"
+      },
+      {
+       "beat": "teach",
+       "ref": "light"
+      },
+      {
+       "beat": "landmark",
+       "ref": "cliff_lamp"
+      },
+      {
+       "beat": "npc",
+       "ref": "bran_buoy"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "old_signal_tower",
+       "name": "Old Signal Tower",
+       "tags": "Tilted stone tower with a rusted signal arm, faded red stripes, seabirds nesting in the cracks."
+      },
+      {
+       "id": "cliff_lamp",
+       "name": "Cliff Lamp",
+       "tags": "Iron lamp post on the cliff edge, salt-worn glass, unlit wick, coiled rope and a small ladder."
+      }
+     ],
+     "connections": [
+      {
+       "to": "gullwave_village",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "tideturn_grotto",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Lantern Cliffs: Bran lost his Fog Bell. The Cliff Lamp needs relighting."
+    },
+    {
+     "id": "tideturn_grotto",
+     "name": "Tideturn Grotto",
+     "biome": "cave",
+     "layout": "top_dungeon",
+     "size": "M",
+     "difficulty": 5,
+     "lighting": "dark",
+     "weather": "dust",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "combat_room",
+       "ref": ""
+      },
+      {
+       "beat": "puzzle",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "tide_boots"
+      },
+      {
+       "beat": "teach",
+       "ref": "swim"
+      },
+      {
+       "beat": "secret",
+       "ref": "fish_snack"
+      },
+      {
+       "beat": "combat_room",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "brass_key"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "sunken_altar"
+      },
+      {
+       "beat": "landmark",
+       "ref": "grotto_lamp"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "sunken_altar",
+       "name": "Sunken Altar",
+       "tags": "Half-drowned stone altar ringed by tide pools, carved shells, green glow on wet rock."
+      },
+      {
+       "id": "grotto_lamp",
+       "name": "Grotto Lamp",
+       "tags": "Huge lamp nested in a crystal-lined hollow, brass cage, dark wick, shallow water reflecting it."
+      }
+     ],
+     "connections": [
+      {
+       "to": "lantern_cliffs",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "stormbreak_lighthouse",
+       "gate": {
+        "kind": "key",
+        "ref": "brass_key",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Tideturn Grotto: Dark tunnels. Bring the Keeper's Lantern to see."
+    },
+    {
+     "id": "stormbreak_lighthouse",
+     "name": "Stormbreak Lighthouse",
+     "biome": "mountain",
+     "layout": "top_dungeon",
+     "size": "M",
+     "difficulty": 8,
+     "lighting": "interior",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "hazards",
+       "ref": ""
+      },
+      {
+       "beat": "combat_room",
+       "ref": ""
+      },
+      {
+       "beat": "maze",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "miniboss",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "fish_snack"
+      },
+      {
+       "beat": "landmark",
+       "ref": "winding_stair"
+      },
+      {
+       "beat": "landmark",
+       "ref": "lamp_room"
+      },
+      {
+       "beat": "boss",
+       "ref": "the_fog_keeper"
+      }
+     ],
+     "boss": "the_fog_keeper",
+     "landmarks": [
+      {
+       "id": "winding_stair",
+       "name": "Winding Stair",
+       "tags": "Spiral stone stair around the lighthouse core, rope rail, storm windows, brass lamp brackets."
+      },
+      {
+       "id": "lamp_room",
+       "name": "Lamp Room",
+       "tags": "Glass-walled top room, giant brass lamp mechanism, mirrors, fog pressing at the panes."
+      }
+     ],
+     "connections": [
+      {
+       "to": "tideturn_grotto",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Stormbreak Lighthouse: The Fog Keeper guards the last lamp at the top."
+    }
+   ],
+   "start": "gullwave_village",
+   "quests": [
+    {
+     "id": "relight_three_lamps",
+     "title": "Relight the Three Coast Lamps",
+     "desc": "The harbor stays dark until the three coast lamps burn again.",
+     "main": true,
+     "auto": true,
+     "stages": [
+      {
+       "text": "Talk to Maren at Keeper's Cottage",
+       "objective": {
+        "type": "talk",
+        "ref": "maren_keeper",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Light the Cliff Lamp at Lantern Cliffs",
+       "objective": {
+        "type": "activate",
+        "ref": "cliff_lamp_switch",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "You earned the Keeper's Lantern. Dark paths are now lit."
+        }
+       ]
+      },
+      {
+       "text": "Find the Tide Boots in Tideturn Grotto",
+       "objective": {
+        "type": "collect",
+        "ref": "tide_boots",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "Tide Boots found. You can swim through flooded floors."
+        }
+       ]
+      },
+      {
+       "text": "Light the Grotto Lamp at Tideturn Grotto",
+       "objective": {
+        "type": "activate",
+        "ref": "grotto_lamp_switch",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "The Grotto Lamp burns. The fog lifts from the cliffs."
+        }
+       ]
+      },
+      {
+       "text": "Reach Stormbreak Lighthouse",
+       "objective": {
+        "type": "reach",
+        "ref": "stormbreak_lighthouse",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "The Brass Key opens the tower door. Climb to the Lamp Room."
+        }
+       ]
+      },
+      {
+       "text": "Defeat the Fog Keeper in the Lamp Room",
+       "objective": {
+        "type": "defeat",
+        "ref": "the_fog_keeper",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "The Fog Keeper falls. The last lamp is clear."
+        }
+       ]
+      },
+      {
+       "text": "Light the Lighthouse Lamp in the Lamp Room",
+       "objective": {
+        "type": "activate",
+        "ref": "lighthouse_lamp_switch",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "set_flag",
+         "ref": "morning_spark",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "banner",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "Morning returns to the harbor."
+        }
+       ]
+      }
+     ],
+     "rewards": [],
+     "next": ""
+    },
+    {
+     "id": "brans_fog_bell",
+     "title": "Return Bran's Fog Bell",
+     "desc": "Bran dropped his Fog Bell in the cliffs and is too scared to fetch it.",
+     "main": false,
+     "auto": true,
+     "stages": [
+      {
+       "text": "Find the Fog Bell in Lantern Cliffs",
+       "objective": {
+        "type": "collect",
+        "ref": "fog_bell",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Bring the Fog Bell to Bran Buoy",
+       "objective": {
+        "type": "deliver",
+        "ref": "fog_bell",
+        "to": "bran_buoy",
+        "n": 1
+       },
+       "then": []
+      }
+     ],
+     "rewards": [
+      {
+       "do": "give_item",
+       "ref": "sea_glass",
+       "n": 5,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Bran's Fog Bell rings again. He gives you 5 Sea Glass."
+      }
+     ],
+     "next": ""
+    }
+   ],
+   "rules": [
+    {
+     "id": "cliff_lamp_lights",
+     "on": "flag_set",
+     "ref": "cliff_lamp_lit",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The Cliff Lamp burns. Fog lifts from the cliffs."
+      },
+      {
+       "do": "set_weather",
+       "ref": "none",
+       "n": 0,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "grotto_lamp_lights",
+     "on": "flag_set",
+     "ref": "grotto_lamp_lit",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The Grotto Lamp wakes. The dark pulls back."
+      },
+      {
+       "do": "set_lighting",
+       "ref": "interior",
+       "n": 0,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "fog_keeper_enrages",
+     "on": "boss_phase",
+     "ref": "the_fog_keeper",
+     "n": 3,
+     "if": [],
+     "do": [
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The Fog Keeper is enraged. Strike after its blink."
+      },
+      {
+       "do": "set_music",
+       "ref": "frantic",
+       "n": 0,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "spark_the_lighthouse",
+     "on": "interact",
+     "ref": "lighthouse_lamp_switch",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "set_flag",
+       "ref": "chose_spark_lighthouse",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "You spark the Lighthouse. Its beam cuts the fog."
+      },
+      {
+       "do": "set_music",
+       "ref": "triumphant",
+       "n": 0,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "ring_the_harbor_bell",
+     "on": "enter_landmark",
+     "ref": "harbor_bell",
+     "n": 0,
+     "if": [
+      {
+       "test": "has_item",
+       "ref": "brass_key",
+       "op": "is",
+       "n": 1
+      }
+     ],
+     "do": [
+      {
+       "do": "set_flag",
+       "ref": "chose_spark_harbor",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "You ring the Harbor Bell. Gullwave hears it through the fog."
+      },
+      {
+       "do": "set_music",
+       "ref": "serene",
+       "n": 0,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    }
+   ],
+   "progression": {
+    "currency": "sea_glass",
+    "xp": false,
+    "draft": []
+   },
+   "win": {
+    "kind": "quest",
+    "ref": "relight_three_lamps",
+    "n": 0
+   },
+   "lose": {
+    "death": "respawn",
+    "timeLimit": 0
+   }
+  },
+  "narrative": {
+   "dialogues": [
+    {
+     "id": "last_lamp_choice",
+     "npc": "maren_keeper",
+     "starts": [
+      {
+       "node": "offer",
+       "if": [
+        {
+         "test": "in_region",
+         "ref": "stormbreak_lighthouse",
+         "op": "is",
+         "n": 0
+        },
+        {
+         "test": "quest",
+         "ref": "relight_three_lamps",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "reminder",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "offer",
+       "who": "maren_keeper",
+       "text": "You reached the last lamp, little spark. Choose where its spark goes: the Lighthouse Lamp here, or the Harbor Bell back in Gullwave.",
+       "emote": "thinking",
+       "next": "end",
+       "choices": [
+        {
+         "text": "Spark the Lighthouse Lamp (the coast sees the light)",
+         "next": "spark_lighthouse",
+         "if": [],
+         "do": []
+        },
+        {
+         "text": "Ring the Harbor Bell (Gullwave hears it)",
+         "next": "ring_harbor",
+         "if": [],
+         "do": []
+        }
+       ],
+       "do": []
+      },
+      {
+       "id": "spark_lighthouse",
+       "who": "maren_keeper",
+       "text": "Then the Lighthouse shines all night. I will keep watch with you, little spark.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "chose_spark_lighthouse",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "The Lighthouse Lamp burns bright."
+        }
+       ]
+      },
+      {
+       "id": "ring_harbor",
+       "who": "maren_keeper",
+       "text": "Then Gullwave hears its Harbor Bell again. The whole village will know you did this, little spark.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "chose_spark_harbor",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "The Harbor Bell rings across Gullwave."
+        }
+       ]
+      },
+      {
+       "id": "reminder",
+       "who": "maren_keeper",
+       "text": "The last lamp is in the Lamp Room at Stormbreak Lighthouse. Climb the Winding Stair and beat the Fog Keeper first.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    }
+   ]
+  },
+  "encounters": {
+   "bosses": [
+    {
+     "boss": "the_fog_keeper",
+     "intro": "So the keeper sent her small brave cat. I am the Fog Keeper, and the last lamp stays dark tonight.",
+     "defeat": "The fog falls away. The last lamp is yours, little Pip, and the harbor will see morning.",
+     "drops": [
+      {
+       "item": "sea_glass",
+       "chance": 1
+      },
+      {
+       "item": "fish_snack",
+       "chance": 0.6
+      }
+     ],
+     "phases": [
+      {
+       "untilHpPct": 66,
+       "bark": "The fog is mine! Roll aside from my charge, then slip between my feathers.",
+       "attacks": [
+        {
+         "pattern": "charge",
+         "power": 1,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "fan",
+         "power": 2,
+         "speed": 1,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 33,
+       "bark": "I call the little hoppers. Clear them out, then strike me in the gaps of my ring.",
+       "attacks": [
+        {
+         "pattern": "ring",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "summon",
+         "power": 1,
+         "speed": 2,
+         "element": "none",
+         "minion": "fog_hopper"
+        },
+        {
+         "pattern": "aimed_burst",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 0,
+       "bark": "The tide is at my back! Cross it with your Tide Boots, and hit me after I blink.",
+       "attacks": [
+        {
+         "pattern": "wall",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "teleport_strike",
+         "power": 3,
+         "speed": 3,
+         "element": "arcane",
+         "minion": ""
+        },
+        {
+         "pattern": "dash_combo",
+         "power": 2,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "enrage",
+         "power": 1,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "regions": [
+    {
+     "region": "gullwave_village",
+     "enemies": [],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "lantern_cliffs",
+     "enemies": [
+      {
+       "enemy": "fog_hopper",
+       "weight": 3
+      },
+      {
+       "enemy": "drift_moth",
+       "weight": 2
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "tideturn_grotto",
+     "enemies": [
+      {
+       "enemy": "puddle_chaser",
+       "weight": 3
+      },
+      {
+       "enemy": "barnacle_spawner",
+       "weight": 1.5
+      },
+      {
+       "enemy": "fog_hopper",
+       "weight": 1.5
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "stormbreak_lighthouse",
+     "enemies": [
+      {
+       "enemy": "mirror_shell",
+       "weight": 2.5
+      },
+      {
+       "enemy": "drift_moth",
+       "weight": 2
+      },
+      {
+       "enemy": "puddle_chaser",
+       "weight": 1.5
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    }
+   ],
+   "behaviors": [
+    {
+     "id": "brood_husk",
+     "enemy": "barnacle_spawner",
+     "states": []
+    },
+    {
+     "id": "second_wind_run",
+     "enemy": "puddle_chaser",
+     "states": []
+    }
+   ]
+  },
+  "tables": {
+   "goal": "Defeat the Fog Keeper at the Stormbreak Lighthouse, then use the Lighthouse Lamp in the Lamp Room.",
+   "tagline": "Relight three coast lamps before fog swallows the harbor.",
+   "synopsis": "You are Pip, a lighthouse keeper's cat with a brass lantern and more courage than sense. Three coast lamps have gone dark, so you must fight through Lantern Cliffs and Tideturn Grotto, relight each lamp, and climb the Stormbreak Lighthouse to face the Fog Keeper.",
+   "intro": [
+    "The three coast lamps are dark, and fog is closing on Gullwave Harbor.",
+    "Start in Gullwave Village. Talk to Maren Keeper at Keeper's Cottage.",
+    "You are Pip, the keeper's cat: small paws, a brass lantern, and more nerve than sense."
+   ],
+   "items": [
+    {
+     "id": "keepers_lantern",
+     "desc": "Grants light. Hold it up to see dark paths in Tideturn Grotto and the Stormbreak Lighthouse."
+    },
+    {
+     "id": "tide_boots",
+     "desc": "Grants swim. Cross flooded floors and reach the Grotto Lamp."
+    },
+    {
+     "id": "brass_key",
+     "desc": "Opens the Stormbreak Lighthouse door at the tower entrance."
+    },
+    {
+     "id": "sea_glass",
+     "desc": "Spend it at Tilly's Shop in Gullwave Village on Fish Snacks and the Claw Charm."
+    },
+    {
+     "id": "fish_snack",
+     "desc": "Restores one heart when eaten. Tilly sells them in Gullwave Village."
+    },
+    {
+     "id": "claw_charm",
+     "desc": "Boosts your claw damage for the final climb up the Stormbreak Lighthouse."
+    },
+    {
+     "id": "lamp_oil",
+     "desc": "Fills the three coast lamps: the Cliff Lamp, the Grotto Lamp and the Lighthouse Lamp."
+    },
+    {
+     "id": "fog_bell",
+     "desc": "Bring it back to Bran Buoy on Lantern Cliffs. He pays you Sea Glass for it."
+    }
+   ],
+   "winText": "You defeated the Fog Keeper and lit the Lighthouse Lamp in the Lamp Room. The fog pulls back and the whole Gullwave coast shines again.",
+   "loseText": "The Fog Keeper knocked you off the tower. Roll through its charge, then strike after it blinks. Try again.",
+   "look": {
+    "treatment": "painted",
+    "uiTheme": "cozy",
+    "sfxKit": "soft",
+    "health": "hearts",
+    "music": {
+     "title": "adventurous",
+     "explore": "playful",
+     "combat": "tense",
+     "boss": "epic"
+    }
+   },
+   "regions": [
+    {
+     "region": "gullwave_village",
+     "palette": "golden_hour"
+    },
+    {
+     "region": "lantern_cliffs",
+     "palette": "sunlit_shore"
+    },
+    {
+     "region": "tideturn_grotto",
+     "palette": "deep_cave"
+    },
+    {
+     "region": "stormbreak_lighthouse",
+     "palette": "storm_teal"
+    }
+   ]
+  },
+  "textFixes": {
+   "dialogues{tilly_tinker_talk}.nodes{hello}.text": "Welcome! I sell Fish Snacks and the Claw Charm. A Fish Snack restores one heart, and the Claw Charm boosts your claw damage for the final climb. Pay in Sea Glass; I take it gladly."
+  }
+ },
+ "slots": {
+  "resolved": 126,
+  "generated": 0
+ },
+ "seconds": 624.6,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 1.1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": false,
+   "seconds": 24.3,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0,
+   "instructed": true,
+   "note": "intake: timed out after 24 s with no reply text (still thinking)"
+  },
+  {
+   "label": "brief",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 163.9,
+   "stop": "completed",
+   "tokensIn": 11443,
+   "tokensOut": 11926,
+   "cachedIn": 11392,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0061,
+   "instructed": true
+  },
+  {
+   "label": "brief_extras",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13.3,
+   "stop": "completed",
+   "tokensIn": 11573,
+   "tokensOut": 922,
+   "cachedIn": 9728,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0007,
+   "instructed": true
+  },
+  {
+   "label": "encounters",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 34.5,
+   "stop": "completed",
+   "tokensIn": 7763,
+   "tokensOut": 2046,
+   "cachedIn": 256,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0018,
+   "instructed": true
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 36.3,
+   "stop": "completed",
+   "tokensIn": 13665,
+   "tokensOut": 2448,
+   "cachedIn": 10368,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0017,
+   "instructed": true
+  },
+  {
+   "label": "skeleton_people",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 36.7,
+   "stop": "completed",
+   "tokensIn": 13212,
+   "tokensOut": 2073,
+   "cachedIn": 10368,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0014,
+   "instructed": true
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 34.5,
+   "stop": "completed",
+   "tokensIn": 13334,
+   "tokensOut": 3734,
+   "cachedIn": 8448,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0024,
+   "instructed": true
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 68.1,
+   "stop": "completed",
+   "tokensIn": 13823,
+   "tokensOut": 8063,
+   "cachedIn": 10368,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0045,
+   "instructed": true
+  },
+  {
+   "label": "rules",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 22.6,
+   "stop": "completed",
+   "tokensIn": 12722,
+   "tokensOut": 2996,
+   "cachedIn": 8448,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.002,
+   "instructed": true
+  },
+  {
+   "label": "tables",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 35.6,
+   "stop": "completed",
+   "tokensIn": 9435,
+   "tokensOut": 2046,
+   "cachedIn": 4608,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0016,
+   "instructed": true
+  },
+  {
+   "label": "asset_match",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 85.8,
+   "stop": "completed",
+   "tokensIn": 6668,
+   "tokensOut": 8701,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.005,
+   "instructed": true
+  },
+  {
+   "label": "narrative",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": false,
+   "seconds": 206.4,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0,
+   "instructed": true,
+   "note": "narrative: timed out after 206 s with no reply text (still thinking)"
+  },
+  {
+   "label": "comprehension",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.2,
+   "stop": "completed",
+   "tokensIn": 484,
+   "tokensOut": 427,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0003,
+   "instructed": true
+  },
+  {
+   "label": "text_repair",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2.4,
+   "stop": "completed",
+   "tokensIn": 7078,
+   "tokensOut": 152,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0008,
+   "instructed": true
+  },
+  {
+   "label": "repair_narrative",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 39,
+   "stop": "completed",
+   "tokensIn": 13163,
+   "tokensOut": 3506,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0031,
+   "instructed": true
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 110.4,
+   "stop": "completed",
+   "tokensIn": 13165,
+   "tokensOut": 6375,
+   "cachedIn": 8320,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0038,
+   "instructed": true
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "subq:subq-savant-1.4": {
+   "calls": 16,
+   "tokensIn": 147528,
+   "tokensOut": 55415,
+   "cachedIn": 82304,
+   "cacheWrite": 0,
+   "usd": 0.0352,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "Model preset \"savant\": every text stage ran on subq:subq-savant-1.4; images, moderation and screenshot checks stay on the usual models.",
+  "Model preset \"savant\": every text stage ran on subq:subq-savant-1.4; images, moderation and screenshot checks stay on the usual models.",
+  "comprehension: pass",
+  "verification: passed after code repair (2 full runs, seeds 9153)"
+ ],
+ "usd": 0.0351,
+ "progress": [
+  {
+   "t": 7,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 24309,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 24311,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 188188,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 188190,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 201459,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 290817,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 290817,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 290817,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 497399,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 497399,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 503124,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 503213,
+   "stage": "repair",
+   "status": "running",
+   "pct": 84,
+   "note": "Fixing 3 problems (round 1)"
+  },
+  {
+   "t": 613826,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 617241,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+1)"
+  },
+  {
+   "t": 624515,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 624619,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 624619,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 624620,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}

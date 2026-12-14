@@ -1,0 +1,24 @@
+{
+  "order": 11,
+  "round_a": false,
+  "slug": "dry-gulch",
+  "kind": "city-family open world in a western frontier town, horses, first person, standard",
+  "prompt": "An open-world western. I am a drifter who rides into the frontier town of Dry Gulch: ride and steal horses and stagecoaches, take jobs from the saloon keeper and the rail boss, get a bounty on my head when I break the law and lose the sheriff's posse in the canyons, buy the old stable, and finally face the rail baron at the trestle bridge.",
+  "answers": {
+    "camera": "first",
+    "size": "M",
+    "difficulty": "standard",
+    "tone": "heroic"
+  },
+  "controls": {
+    "preset": "wasd",
+    "rebind": {
+      "item": "KeyN",
+      "interact": "KeyF"
+    }
+  },
+  "revisions": [
+    "Add a stagecoach chase where I catch the rail baron's payroll coach before it reaches the station.",
+    "Make the posse give up sooner once I am out of sight."
+  ]
+}

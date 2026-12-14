@@ -19,7 +19,7 @@ import { Glyph } from "../Glyph";
 import { Icon } from "../icons";
 import { UI_ATTR, SCROLL_ATTR } from "../../input/dom";
 import {
-  TAB_NAMES, canAdd, capturePrompt, controlRows, rebind, setTouch, tabFor, unbind, presetEdit, usedActions,
+  TAB_NAMES, canAdd, capturePrompt, controlRows, focusAfterEdit, rebind, setTouch, tabFor, unbindAll, presetEdit, usedActions,
   type ControlRow, type ControlsEdit, type ControlsTab,
 } from "../controlsEdit";
 
@@ -55,6 +55,16 @@ export function ControlsScreen({ onBack, tab: startTab, initial }: ControlsScree
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState<Status | null>(null);
   const cancelRef = useRef<(() => void) | null>(null);
+  // The button that had the focus is gone after a capture (the row shows "Press a key" while
+  // it waits) or after its key is removed: give the focus back to the row, or the next arrow
+  // key would start again at the top of a long list.
+  const [refocus, setRefocus] = useState<string[] | null>(null);
+  useEffect(() => {
+    if (!refocus) return;
+    const el = refocus.map((sel) => ref.current?.querySelector<HTMLElement>(sel)).find((x) => !!x);
+    el?.focus({ preventScroll: true });
+    setRefocus(null);
+  }, [refocus]);
 
   useEffect(() => controls?.subscribe(bump), [controls]);
   useEffect(() => () => cancelRef.current?.(), []);
@@ -62,6 +72,7 @@ export function ControlsScreen({ onBack, tab: startTab, initial }: ControlsScree
   const stopCapture = (text = "Nothing changed.") => {
     cancelRef.current?.();
     cancelRef.current = null;
+    if (capture) setRefocus(focusAfterEdit(capture.action, capture.slot));
     setCapture(null);
     setStatus({ text });
   };
@@ -95,6 +106,7 @@ export function ControlsScreen({ onBack, tab: startTab, initial }: ControlsScree
     cancelRef.current = controls.capture(device, (input) => {
       cancelRef.current = null;
       setCapture(null);
+      setRefocus(focusAfterEdit(action, slot));
       if (input === null) setStatus({ text: "Nothing changed." });
       else apply(rebind(controls.kind, controls.game(), controls.player(), device, action, slot, input));
     });
@@ -127,14 +139,17 @@ export function ControlsScreen({ onBack, tab: startTab, initial }: ControlsScree
               <span key={`${l}:${i}`} className="gx-glyph gx-ctl-cap">
                 {i > 0 ? <em>or</em> : null}
                 <Cap device={device} label={l} />
-                {r.editable && r.inputs[i] ? (
+                {r.editable && (r.capInputs?.[i] ?? []).length ? (
                   <button
                     type="button"
                     className="gx-ctl-x"
                     {...nav}
-                    data-gx-ctl-remove={`${r.id}:${r.inputs[i]}`}
+                    data-gx-ctl-remove={`${r.id}:${r.capInputs![i]!.join("+")}`}
                     aria-label={`Remove ${l} from ${r.name}`}
-                    onClick={() => apply(unbind(k, controls.game(), controls.player(), device, r.id, r.inputs[i]!))}
+                    onClick={() => {
+                      setRefocus(focusAfterEdit(r.id, 0));
+                      apply(unbindAll(k, controls.game(), controls.player(), device, r.id, r.capInputs![i]!));
+                    }}
                   >
                     <Icon name="close" />
                   </button>

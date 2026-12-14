@@ -19,6 +19,11 @@ export const FEEL = {
   /** Forward impulse on a melee swing, tiles/s. */
   lungeSide: 3.2,
   lungeTop: 5.0,
+  /**
+   * Top view (facing and twin_stick aim): an attack aimed within this many degrees of a hostile
+   * in sight and in range goes to it (combat/aim.ts softLock). Research note 3.2: 15-30 degrees.
+   */
+  aimAssistDeg: 20,
   /** Full arc of melee swings in degrees (top view must be at least 100). */
   sideArcDeg: 160,
   topArcDeg: 130,

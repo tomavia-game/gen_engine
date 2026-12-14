@@ -72,3 +72,57 @@ describe("vehicle recentre", () => {
     expect(a.yaw).toBeCloseTo(b.yaw, 1);
   });
 });
+
+describe("following a turning vehicle (motion-check.mjs)", () => {
+  // A car turning at 80 degrees a second for 3 s, then straight: the camera's yaw against yawFor(heading).
+  const drive = (mode: "chase" | "first", fps: number, look = 0) => {
+    const r = rigIn(mode);
+    let h = 0;
+    r.drive = { heading: h, speed: 12 };
+    r.update(1 / fps, 50, 50, 0, 0, B, false);
+    if (look) r.lookBy(look, 0);
+    let lag = 0, over = 0, maxStep = 0, prev = r.yaw;
+    for (let i = 0; i < fps * 4; i++) {
+      if (i < fps * 3) h += (80 * Math.PI) / 180 / fps;
+      r.drive = { heading: h, speed: 12 };
+      r.update(1 / fps, 50, 50, 0, 0, B, false);
+      const err = h + Math.PI / 2 + look - r.yaw;
+      if (i > fps && i < fps * 3) lag = Math.max(lag, Math.abs(err));
+      if (i >= fps * 3) over = Math.max(over, -err);
+      maxStep = Math.max(maxStep, Math.abs(r.yaw - prev));
+      prev = r.yaw;
+    }
+    return { lag: (lag * 180) / Math.PI, over: (over * 180) / Math.PI, maxStep: (maxStep * 180) / Math.PI };
+  };
+
+  it("first person turns with the seat; the chase camera trails a little; neither overshoots", () => {
+    const f = drive("first", 60), c = drive("chase", 60);
+    expect(f.lag).toBeLessThan(6);
+    expect(c.lag).toBeLessThan(15);
+    expect(c.lag).toBeGreaterThan(f.lag);
+    expect(f.over).toBeLessThan(0.01);
+    expect(c.over).toBeLessThan(0.01);
+    // No snap: never more than a couple of degrees in one frame at this turn rate.
+    expect(c.maxStep).toBeLessThan(2);
+  });
+
+  it("is nearly the same at 30 and 144 frames a second", () => {
+    // Within a degree and a half: the closed form is exact for a fixed target, close for a moving one.
+    expect(Math.abs(drive("chase", 30).lag - drive("chase", 144).lag)).toBeLessThan(1.5);
+  });
+
+  it("keeps the player's look offset while the car turns, until the recentre", () => {
+    const r = rigIn("first");
+    r.drive = { heading: 0, speed: 12 };
+    r.update(1 / 60, 50, 50, 0, 0, B, false);
+    r.lookBy(0.6, 0);
+    let h = 0;
+    for (let i = 0; i < 60; i++) {
+      h += 0.01;
+      r.drive = { heading: h, speed: 12 };
+      r.update(1 / 60, 50, 50, 0, 0, B, false);
+    }
+    // A second in: still looking 0.6 rad off the nose (the recentre waits CAMERA.recentre seconds).
+    expect(r.yaw - (h + Math.PI / 2)).toBeCloseTo(0.6, 1);
+  });
+});

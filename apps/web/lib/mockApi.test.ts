@@ -81,6 +81,29 @@ describe("mock API", () => {
     expect(job.summary).not.toMatch(/\[reuse\]/);
   });
 
+  it("asks the difficulty up front; the answer reaches the game record and the playtest line", async () => {
+    const created = await call("POST", "/jobs", { prompt: "A really hard climb up a frozen mountain" });
+    const job = created.body.job as Job;
+    const q = job.questions!.find((x) => x.id === "difficulty")!;
+    expect(q).toMatchObject({ group: "Play", default: "tough" });
+    expect(q.advanced).toBeUndefined();
+    expect(q.options.map((o) => o.label)).toEqual(["Relaxed", "Balanced", "Tough"]);
+
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const t0 = Date.now();
+    await call("POST", `/jobs/${job.id}/start`, { answers: { difficulty: "relaxed" } });
+    vi.setSystemTime(t0 + 30_000);
+    let j = (await call("GET", `/jobs/${job.id}`)).body.job as Job;
+    expect(j.playtest).toBeUndefined();
+    await call("POST", `/jobs/${job.id}/shots`, { shots: [] });
+    vi.setSystemTime(t0 + 40_000);
+    j = (await call("GET", `/jobs/${job.id}`)).body.job as Job;
+    expect(j.status).toBe("done");
+    expect(j.playtest).toEqual({ difficulty: "relaxed", line: expect.stringMatching(/^Playtested for a relaxed game: our newcomer /) });
+    const game = (await call("GET", `/games/${j.gameId}`)).body.game as { difficulty?: string };
+    expect(game.difficulty).toBe("relaxed");
+  });
+
   it("the design sheet and plan review: plan, refused change, revision, build", async () => {
     const created = await call("POST", "/jobs", { prompt: "A lighthouse keeper on a stormy island" });
     const job = created.body.job as Job;

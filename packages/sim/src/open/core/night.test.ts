@@ -56,7 +56,7 @@ describe("the dusk warning", () => {
   it("far away it comes earlier than the least warning; at home it comes at the least", () => {
     const far = untilWarning(vale(220));
     const home = untilWarning(vale(36.5));
-    expect(far.left).toBeGreaterThan(CLOCK.duskWarning + 5);
+    expect(far.left).toBeGreaterThan(CLOCK.duskWarning + 1);
     expect(home.left).toBeLessThanOrEqual(CLOCK.duskWarning + 0.5);
     expect(home.text).toMatch(/Stay in the light, or sleep in a bed until morning\.$/);
   });

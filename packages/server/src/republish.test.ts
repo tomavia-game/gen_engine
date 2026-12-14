@@ -34,6 +34,32 @@ describe("republishGames", () => {
     expect((await deps.storage.getGame("live000000000001"))!.version).toBe(2);
   });
 
+  it("checks every published game without publishing: passes, passes with new numbers, fails", async () => {
+    const { deps } = makeTestServer();
+    await publishVersion(deps, { gameId: "live00000000000a", bundle: bundle(), reason: "created", create });
+    await publishVersion(deps, { gameId: "live00000000000b", bundle: { ...bundle(), balance: { "boss.hp": 1, "fake.rebalanced": 1 } }, reason: "created", create });
+    await publishVersion(deps, { gameId: "live00000000000c", bundle: bundle("An Unprovable Game"), reason: "created", create });
+    const rows = await republishGames(deps, "all", { apply: false });
+    expect(Object.fromEntries(rows.map((r) => [r.id, r.outcome]))).toEqual({ live00000000000a: "would_republish", live00000000000b: "unchanged", live00000000000c: "not_proved" });
+    expect(rows.find((r) => r.outcome === "not_proved")!.notes).toEqual(["fake verification: not proved"]);
+    for (const id of ["live00000000000a", "live00000000000b", "live00000000000c"]) expect((await deps.storage.getGame(id))!.version).toBe(1);
+  });
+
+  it("a different wall-clock time in the human report alone is not a change", async () => {
+    const { deps } = makeTestServer();
+    const b = { ...bundle(), balance: { "fake.rebalanced": 1 }, human: { verdict: "ok", ms: 100 } } as unknown as GameBundle;
+    await publishVersion(deps, { gameId: "live00000000000d", bundle: b, reason: "created", create });
+    const timed = { ...deps, pipeline: { ...deps.pipeline, reverify: async (x: GameBundle) => ({ ok: true, bundle: { ...x, human: { ...(x.human as object), ms: 999 } } as GameBundle, notes: [] }) } };
+    expect((await republishGames(timed, ["live00000000000d"], { apply: true }))[0]).toMatchObject({ outcome: "unchanged" });
+  });
+
+  it("a failing game carries the issue codes the pipeline gives, and nothing that is not a code", async () => {
+    const { deps } = makeTestServer();
+    await publishVersion(deps, { gameId: "live00000000000e", bundle: bundle(), reason: "created", create });
+    const failing = { ...deps, pipeline: { ...deps.pipeline, reverify: async () => ({ ok: false, notes: ["the boss is too hard"], codes: ["human.boss_hard", "quest.action_spent", "Not A Code; rm -rf"] }) } };
+    expect((await republishGames(failing, ["live00000000000e"], { apply: false }))[0]).toMatchObject({ outcome: "not_proved", codes: ["human.boss_hard", "quest.action_spent"] });
+  });
+
   it("leaves a game that cannot be proved exactly as it is", async () => {
     const { deps } = makeTestServer();
     await publishVersion(deps, { gameId: "live000000000002", bundle: bundle("An Unprovable Game"), reason: "created", create });

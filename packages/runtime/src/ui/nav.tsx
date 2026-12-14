@@ -73,6 +73,35 @@ function navItems(root: HTMLElement | null): HTMLElement[] {
   );
 }
 
+/**
+ * Whether hovering may move a menu's focus. After the keyboard or a pad moves the focus, a
+ * list that scrolls under a resting mouse fires pointerover on whatever slides under it;
+ * that must not pull the focus back. Hover counts again once the mouse really moves (a
+ * pointermove at new coordinates).
+ */
+export class HoverGate {
+  private last: { x: number; y: number } | null = null;
+  private held = false;
+
+  /** A pointermove; true when it is real movement that lifts a hold. */
+  moved(x: number, y: number): boolean {
+    const same = !!this.last && this.last.x === x && this.last.y === y;
+    this.last = { x, y };
+    if (same || !this.held) return false;
+    this.held = false;
+    return true;
+  }
+
+  /** The focus was moved by the keyboard or a pad. */
+  navigated(): void {
+    this.held = true;
+  }
+
+  allows(): boolean {
+    return !this.held;
+  }
+}
+
 export interface MenuOptions {
   onBack?: () => void;
   /** Start / P. Defaults to onBack. */
@@ -98,6 +127,7 @@ export function useMenu(ref: RefObject<HTMLElement | null>, opts: MenuOptions = 
   optsRef.current = opts;
   const openedAt = useRef(0);
   const active = opts.active ?? true;
+  const hover = useRef(new HoverGate());
 
   useEffect(() => {
     if (!active) return;
@@ -114,21 +144,30 @@ export function useMenu(ref: RefObject<HTMLElement | null>, opts: MenuOptions = 
       if (!items.length) return;
       const i = items.indexOf(document.activeElement as HTMLElement);
       const next = e.shiftKey ? (i <= 0 ? items.length - 1 : i - 1) : (i + 1) % items.length;
+      hover.current.navigated();
       items[next]!.focus({ preventScroll: true });
       e.preventDefault();
     };
-    const onOver = (e: PointerEvent) => {
-      if (e.pointerType !== "mouse") return;
+    const focusUnder = (e: PointerEvent) => {
       const el = (e.target as Element).closest?.(`[${NAV_ATTR}]`) as HTMLElement | null;
       if (el && root.contains(el) && document.activeElement !== el && el.getAttribute("aria-disabled") !== "true") {
         el.focus({ preventScroll: true });
       }
     };
+    const onOver = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse" || !hover.current.allows()) return;
+      focusUnder(e);
+    };
+    const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerType === "mouse" && hover.current.moved(e.clientX, e.clientY)) focusUnder(e);
+    };
     root.addEventListener("keydown", onKey);
     root.addEventListener("pointerover", onOver);
+    root.addEventListener("pointermove", onPointerMove);
     return () => {
       root.removeEventListener("keydown", onKey);
       root.removeEventListener("pointerover", onOver);
+      root.removeEventListener("pointermove", onPointerMove);
       if (root.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
     };
   }, [ref, active]);
@@ -142,6 +181,7 @@ export function useMenu(ref: RefObject<HTMLElement | null>, opts: MenuOptions = 
     const move = (d: number) => {
       if (!items.length) return;
       const next = i < 0 ? 0 : (i + d + items.length) % items.length;
+      hover.current.navigated();
       items[next]!.focus({ preventScroll: true });
       items[next]!.scrollIntoView?.({ block: "nearest" });
       o.onMove?.();

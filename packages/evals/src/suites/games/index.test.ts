@@ -41,7 +41,11 @@ describe("games suite (dry)", () => {
     const declared = new Set(metricsOf("games").map((m) => m.id));
     const written = new Set(run.items.flatMap((i) => Object.keys(i.metrics)));
     for (const k of written) expect(declared.has(k), k).toBe(true);
-    for (const k of declared) if (!["ok", "seconds", "usd"].includes(k)) expect(written.has(k), k).toBe(true);
+    // The reference and human-check columns come only from a real run's pipeline output (refs.ts); a dry run has none.
+    const realOnly = ["refsLibrary", "referencesOffered", "reuseGames", "reusedArt", "reusedWorldArt", "reusedSprites", "setupsOffered", "humanOk"];
+    for (const k of declared) if (!["ok", "seconds", "usd", ...realOnly].includes(k)) expect(written.has(k), k).toBe(true);
+    for (const k of realOnly) expect(written.has(k), k).toBe(false);
+    expect(run.items.every((i) => i.flags?.references === undefined)).toBe(true);
     // Open worlds have story missions; regional games do not.
     expect(by.city!.metrics.storyMissionsKept).toBeGreaterThan(0);
     expect(by.side!.metrics.storyMissionsKept).toBeUndefined();

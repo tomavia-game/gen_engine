@@ -14,7 +14,10 @@
  * | `amb` | "traffic" for ambient traffic (despawned out of sight) |
  * | `dv` | dynamic vehicle id (data.ts `DynVehicle`) when it persists out of sight |
  * | `spd` | signed forward speed this tick (tiles/s) |
- * | `wreckT` | seconds left burning, or -1 |
+ * | `wreckT` | seconds left burning, 0 once it is a burnt wreck (Flag.Wrecked), or -1 |
+ * | `huskT` | seconds it has been a burnt wreck |
+ * | `stg` | damage stage last announced by a `destruct` event (index into DAMAGE_STAGES) |
+ * | `cause` | what did the last damage (the `destruct` event's cause) |
  */
 import { Flag, VEHICLE } from "@gen/spec";
 import type { Entity } from "../../entity";
@@ -78,7 +81,17 @@ export function speedOf(v: Entity): number {
   return Math.sqrt(v.vx * v.vx + v.vy * v.vy);
 }
 
+/** Burning, or already a burnt wreck: out of the game (not entered, driven or damaged). */
 export const wrecking = (v: Entity) => (v.ai.wreckT ?? -1) >= 0;
+
+/** The burnt wreck left by the blast (Flag.Wrecked). */
+export const wrecked = (v: Entity) => (v.flags & Flag.Wrecked) !== 0;
+
+/** Share of its top speed a vehicle can still reach: a smoking engine is slower, a burning one slower still. */
+export function damageTop(v: Entity): number {
+  if (wrecking(v)) return VEHICLE.burningTop;
+  return v.maxHp > 0 && v.hp / v.maxHp <= VEHICLE.stage.smoking ? VEHICLE.smokingTop : 1;
+}
 
 /** Explosion and fire numbers in one place for the renderer and tests. */
 export const WRECK = { delay: VEHICLE.wreckDelay, radius: VEHICLE.explodeRadius } as const;

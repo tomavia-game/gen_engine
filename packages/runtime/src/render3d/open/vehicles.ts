@@ -24,6 +24,7 @@ import type { Frame3, TexBridge } from "../textures";
 import type { GlowBatch } from "./glows";
 import { buildVehicleGeometry, makeVehicleMaterial, vehicleSize, type VehicleUniforms } from "./vehicleModel";
 import { tagColor } from "./fallbackArt";
+import { MOTION, dirView, isJump, limitTurn, prevAngle, prevPose, ticksSince, viewAngle, type DirView } from "./smooth";
 
 export interface VehicleEnv {
   spec: GameSpec;
@@ -43,17 +44,12 @@ export interface VehicleEnv {
  * Directional frame for a heading seen from a camera yaw: index 0..4 into
  * `frames.dir` (toward viewer, toward-right, right, away-right, away) and
  * whether to mirror it. Headings are sim radians (0 east, pi/2 south).
+ * Given the view shown last frame (`prev`), it is kept until the heading is
+ * MOTION.viewBand degrees past the boundary (smooth.ts `dirView`), so a vehicle
+ * held near a boundary does not flick between two views.
  */
-export function dirFrame(heading: number, camYaw: number): { i: number; flip: boolean } {
-  // Angle of the heading as the camera sees it: 0 toward the viewer, positive turning to screen right.
-  const fx = Math.sin(camYaw), fy = -Math.cos(camYaw);
-  const rx = Math.cos(camYaw), ry = Math.sin(camYaw);
-  const hx = Math.cos(heading), hy = Math.sin(heading);
-  const along = hx * fx + hy * fy;
-  const right = hx * rx + hy * ry;
-  const a = Math.atan2(right, -along);
-  const sector = Math.round(Math.abs(a) / (Math.PI / 4));
-  return { i: Math.min(4, sector), flip: a < 0 && sector > 0 && sector < 4 };
+export function dirFrame(heading: number, camYaw: number, prev?: DirView | null): DirView {
+  return dirView(viewAngle(heading, camYaw), prev);
 }
 
 interface Car {
@@ -74,6 +70,8 @@ interface Car {
   seen: boolean;
   phase: number;
   rider: boolean;
+  /** The sim ticked a teleport this frame: the drawn heading snaps instead of turning (smooth.ts limitTurn). */
+  snapped: boolean;
 }
 
 export class Vehicles3 {
@@ -124,7 +122,7 @@ export class Vehicles3 {
     c = {
       id: e.id, ref: e.ref, kind, mesh: null, u: null, mat: null, frames: null, len: 0, art: false, recheck: 0,
       px: e.x, py: e.y, cx: e.x, cy: e.y, pd: e.dir, cd: e.dir, tick, x: e.x, y: e.y, dir: e.dir, speed: 0, turn: 0, roll: 0,
-      seen: true, phase: (e.id * 0.618) % 1, rider,
+      seen: true, phase: (e.id * 0.618) % 1, rider, snapped: true,
     };
     this.cars.set(e.id, c);
     return c;
@@ -172,10 +170,13 @@ export class Vehicles3 {
       const c = this.ensure(e, tick);
       c.seen = true;
       if (tick !== c.tick) {
-        const jump = Math.hypot(e.x - c.cx, e.y - c.cy) > 4;
-        c.px = jump ? e.x : c.cx;
-        c.py = jump ? e.y : c.cy;
-        c.pd = jump ? e.dir : c.cd;
+        // From the pose one tick back, even when this frame ran several steps (smooth.ts).
+        const n = ticksSince(c.tick, tick);
+        const jump = isJump(Math.hypot(e.x - c.cx, e.y - c.cy), n);
+        c.px = jump ? e.x : prevPose(c.cx, e.x, n);
+        c.py = jump ? e.y : prevPose(c.cy, e.y, n);
+        c.pd = jump ? e.dir : prevAngle(c.cd, e.dir, n);
+        c.snapped ||= jump;
         c.cx = e.x;
         c.cy = e.y;
         c.cd = e.dir;
@@ -184,7 +185,9 @@ export class Vehicles3 {
       const x = c.px + (c.cx - c.px) * alpha, y = c.py + (c.cy - c.py) * alpha;
       let dd = c.cd - c.pd;
       dd = Math.atan2(Math.sin(dd), Math.cos(dd));
-      const dir = c.pd + dd * alpha;
+      // The drawn heading turns no faster than MOTION.maxDrawnTurn: a wall glance swings, never snaps.
+      const dir = limitTurn(c.snapped ? undefined : c.dir, c.pd + dd * alpha, ((MOTION.maxDrawnTurn * Math.PI) / 180) * dt);
+      c.snapped = false;
       const sp = Math.hypot(e.vx, e.vy) * (Math.cos(Math.atan2(e.vy, e.vx) - dir) < 0 ? -1 : 1);
       c.turn += (dd * 60 - c.turn) * Math.min(1, dt * 6);
       c.x = x;
