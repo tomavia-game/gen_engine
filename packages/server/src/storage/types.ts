@@ -232,7 +232,7 @@ export interface Storage {
    * inside, so private like the pending store), one opaque JSON value replaced whole. Stored
    * under its own key, which no game id can equal (code review 5): AWS `telguard / state` with
    * chunks beside it, local `db/telguard.json`. Before this it lived in the pending store under
-   * the game-shaped id `sessionguard0` (LEGACY_GUARD_PENDING_ID in telemetryExportRun.ts).
+   * the game-shaped id `sessionguard0` (LEGACY_GUARD_PENDING_ID in telemetryOutbox.ts, which still reads it there and moves it).
    */
   getTelemetryGuard(): Promise<unknown | null>;
   putTelemetryGuard(value: unknown): Promise<void>;
