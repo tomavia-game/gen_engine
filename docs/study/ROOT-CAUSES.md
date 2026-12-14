@@ -172,6 +172,14 @@ Group entries under the area headings below, in issue order. An issue that stays
 - **Check:** `packages/pipeline/src/stages/pace.test.ts`: both shipped bundles with the study's measured bot times are reported (with the exact creator line); a game near its length, an unwon game and an open world are not.
 - **Round C:**
 
+### #64: No way to show a clue to a suspect
+- **Seen in:** hotel-heron, round A; severity major; area pipeline
+- **Symptom:** "catch people in lies by showing them what I found": the Wet Ticket ("Show it to Captain Holt") and the Ledger Page ("Show it to Mr. Finch") can be shown to no one; Holt only says "Show me the Wet Ticket if you think I lied."
+- **Root cause:** the engine has every part of the idiom (a dialogue start or choice gated on `has_item`, a `set_flag`, flag objectives and gates), but neither the recipe nor the authoring schema names it, so the model writes the promise into item text and builds nothing; no check compares an item's "show it to X" with X's conversation.
+- **Fix:** compile repair `packages/pipeline/src/compile/clues.ts` (`buildClueShowing`, regional games): for an item whose text says "Show it to X" with no deliver stage to X and no `has_item` gate in X's conversation, X's conversation gets a first start, played once while the player holds the item, with X's own unreachable line naming the item when the model wrote one, else a plain admission, setting `caught_<x>`; when X has no conversation the sentence is dropped from the item text. Static warning `item.show_unbuilt` (`packages/verify/src/clues.ts`). The pattern card and the recipe change are prompt changes held for the coordinated re-record (see the stream log); the guide wording is unchanged (a gated talk is not a stage).
+- **Check:** `packages/pipeline/src/compile/clues.test.ts` on the shipped hotel-heron spec: verify warns for both clues; after the repair Holt and Finch each have a start gated on holding their clue and not yet caught, which sets the flag, with no new static error; the sentence is dropped when the person has no conversation. Mutation case in `packages/verify/src/mutations.test.ts`.
+- **Round C:**
+
 ## verify
 
 ### #99: [L] The top-view bot dies five times on spikes with a free lane beside it

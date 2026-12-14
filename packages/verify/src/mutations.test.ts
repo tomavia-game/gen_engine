@@ -546,6 +546,15 @@ const cases: Case[] = [
     want: [{ code: "object.story_door_ungated", severity: "warn" }],
   },
   {
+    // #64: an item's text says to show it to someone whose conversation has no line for it.
+    name: "a clue the text says to show to someone who has no line for it", fixture: L,
+    mutate: (s) => {
+      const npc = s.npcs.find((n) => n.dialogue)!;
+      s.items[0]!.desc = `A torn note. Show it to ${npc.name}.`;
+    },
+    want: [{ code: "item.show_unbuilt", severity: "warn", path: "items[0].desc" }],
+  },
+  {
     name: "main stage behind a gate nothing opens", fixture: E,
     mutate: (s) => {
       // A quest item: the generator never scatters those, so the spec's count is exact.
