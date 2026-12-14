@@ -24,6 +24,7 @@ import { namedRenames, type NameChange } from "./changes-lost";
 import { dedupeShops, tidyAfterCut } from "./tidy";
 import { openRegionsFix } from "./locks";
 import { CODES, type IssueCode } from "@gen/verify";
+import { staticSupply } from "@gen/verify/supply";
 import { SKELETON_PARTS, encountersSchema, narrativeSchema, skeletonSchema, tablesSchema } from "../authoring/schemas";
 import { compile } from "../compile/compile";
 import { elementsOn } from "../elements/switch";
@@ -1019,10 +1020,19 @@ export function degrade(spec: GameSpec, report: VerifyReport): { spec: GameSpec;
   // acts and endings) that a check failed on is cut, never the story. Resolved now, applied by reference below.
   const optional = optionalCuts(s, report);
   // Dead ends where "an earlier step uses up what it needs" are usually a consumed key: keys stop being consumed.
-  if (blockingErrors(report).some((i) => /^(win\.unreachable|quest\.stage_unreachable|progress\.softlock)/.test(i.code))) {
+  // Only the key gates whose key the error's explanation names: the others keep the game as written.
+  const deadEnds = blockingErrors(report).filter((i) => /^(win\.unreachable|quest\.stage_unreachable|progress\.softlock)/.test(i.code));
+  if (deadEnds.length) {
+    const said = deadEnds.map((i) => `${i.message} ${i.hint ?? ""}`).join(" ");
+    const named = (ref: string) => new RegExp(`(^|[^a-z0-9_])${ref.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^a-z0-9_]|$)`).test(said);
+    const keyGates = [...s.regions.flatMap((r) => r.connections), ...s.objects].map((x) => x.gate).filter((g) => g?.kind === "key");
+    // An explanation that names no key ("an earlier step uses up what it needs"): the keys with more
+    // locks than copies, the ones a consumed key can strand.
+    const anyNamed = keyGates.some((g) => named(g!.ref));
+    const short = (ref: string) => keyGates.filter((g) => g!.ref === ref).length > staticSupply(s, ref).finite;
     let n = 0;
-    for (const g of [...s.regions.flatMap((r) => r.connections), ...s.objects].map((x) => x.gate)) {
-      if (g?.kind === "key") (g.kind = "items"), (g.n = 1), n++;
+    for (const g of keyGates) {
+      if (anyNamed ? named(g!.ref) : short(g!.ref)) (g!.kind = "items"), (g!.n = 1), n++;
     }
     if (n) removed.push(`${n} key gates no longer consume their key`);
   }
