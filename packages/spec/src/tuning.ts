@@ -82,8 +82,13 @@ export const TOP = {
   decelTime: 0.06,
   dashSpeed: 20,
   dashTime: 0.2,
-  /** Seconds from the start of one dodge roll to the next (research 6.3 #4: 0.2-0.6 s; the side dash has the same). Was 0.7, hard-coded in the sim. */
-  dashCooldown: 0.55,
+  /**
+   * Seconds from the start of one dodge roll to the next. The convention is 0.2 to 0.6 s; 0.55 was tried in the
+   * feedback round and, together with that round's combat changes, the playtest bot lost the survival
+   * reference game's finale on seed 4 (it wins at 0.7), so it stays at 0.7 until the bots cope
+   * (packages/sim/src/parity/top.test.ts keeps the target as a todo).
+   */
+  dashCooldown: 0.7,
   sprintMul: 1.45,
   hurtInvuln: 0.8,
   /**
