@@ -99,6 +99,7 @@ try {
 
   // ------------------------------------------------------------ a published game
   let gameId = arg("game");
+  let creatorToken = null;
   if (!gameId) {
     const made = await api("/api/jobs", { prompt: PROMPT, ...(process.env.CREATE_ACCESS_CODE ? { accessCode: process.env.CREATE_ACCESS_CODE } : {}) });
     if (made.status !== 201) throw new Error(`create job: ${made.status} ${made.text}`);
@@ -115,6 +116,7 @@ try {
     }
     if (job.status !== "done") throw new Error(`job ended ${job.status}: ${job.error ?? ""}`);
     gameId = job.gameId;
+    creatorToken = editToken;
     if (!(await api(`/api/games/${gameId}`)).json.game.published) {
       const pub = await api(`/api/games/${gameId}/publish`, { editToken });
       if (pub.status !== 200) throw new Error(`publish: ${pub.status} ${pub.text}`);
@@ -163,7 +165,7 @@ try {
     await page.goto(`${base}/g/${gameId}`, { waitUntil: "domcontentloaded" });
     // The notice: in full on the curtain before the game draws, and as a line in the bar after (on wide screens).
     const notice = await page
-      .waitForSelector('[data-testid="telemetry-note"], [data-testid="telemetry-tag"]', { state: "attached", timeout: 180_000 })
+      .waitForSelector('[data-testid="telemetry-note"], [data-testid="telemetry-card"]', { state: "attached", timeout: 180_000 })
       .then(async (el) => /anonymous play data/i.test((await el.textContent()) ?? ""))
       .catch(() => false);
     await page.waitForSelector("[data-gen-player] canvas", { timeout: 180_000 });
@@ -307,6 +309,42 @@ try {
     const got = stored().slice(stored0);
     check(got.length >= batches.length, `the server stored every batch the browser was seen to send (${got.length} stored, ${batches.length} seen)`);
     check(!/Mozilla|HeadlessChrome|127\.0\.0\.1|::1|localhost/.test(JSON.stringify(got)), "what the server stored holds no user agent, address or host");
+  }
+
+  // ------------------------------------------------------------ the notice can be read to its end
+  // At a desktop and a phone width, for a visitor and in the creator's browser (whose bar holds more buttons):
+  // the whole sentence is on screen, inside the window, and nothing of it is clipped.
+  async function noticeFits(label, { width, height, creator }) {
+    const context = await browser.newContext({ viewport: { width, height } });
+    if (creator) await context.addInitScript(([id, token]) => { try { localStorage.setItem("gen.games.v1", JSON.stringify({ [id]: token })); } catch {} }, [gameId, creatorToken]);
+    const page = await context.newPage();
+    await page.goto(`${base}/g/${gameId}`, { waitUntil: "domcontentloaded" });
+    const card = await page.waitForSelector('[data-testid="telemetry-card"]', { state: "visible", timeout: 180_000 }).catch(() => null);
+    const r = card
+      ? await page.evaluate(() => {
+          const fits = (el) => el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1;
+          const inside = (el) => { const b = el.getBoundingClientRect(); return b.left >= 0 && b.top >= 0 && b.right <= window.innerWidth + 0.5 && b.bottom <= window.innerHeight + 0.5 && b.width > 0 && b.height > 0; };
+          const card = document.querySelector('[data-testid="telemetry-card"]');
+          const p = card.querySelector("p");
+          const tag = document.querySelector('[data-testid="telemetry-tag"]');
+          const tagShown = !!tag && inside(tag);
+          return {
+            text: p.textContent ?? "",
+            card: fits(card) && fits(p) && inside(card) && inside(p),
+            // The bar is tucked away on short and narrow screens; where its label shows, it must show whole.
+            tag: !tagShown || fits(tag),
+            creatorBar: !!document.querySelector('[data-testid="in-gallery"]'),
+          };
+        })
+      : null;
+    if (r && process.argv.includes("--shots")) await page.screenshot({ path: join(out, `notice-${label.replace(/[^a-z0-9]+/gi, "-")}.png`) });
+    await context.close();
+    check(!!r && /anonymous play data/i.test(r.text) && /pause menu/i.test(r.text) && r.card && r.tag, `the notice is readable to its end, ${label} (${width} px wide)`);
+    if (creator) check(!!r?.creatorBar, `that was the creator's bar, ${label}`);
+  }
+  for (const [w, h] of [[1280, 720], [390, 780]]) {
+    await noticeFits("for a visitor", { width: w, height: h, creator: false });
+    if (creatorToken) await noticeFits("with the creator's bar", { width: w, height: h, creator: true });
   }
 
   // ------------------------------------------------------------ the off switch, do-not-track, GPC

@@ -25,6 +25,8 @@ type Access = "checking" | "ok" | "private";
 const TELEMETRY = { endpoint: "/api/telemetry", build: process.env.NEXT_PUBLIC_GEN_BUILD || undefined };
 
 const TELEMETRY_NOTE = "This game records anonymous play data (where players go, where they get stuck) to improve future games. You can turn it off in the pause menu.";
+/** How long the notice stays on screen by itself once the game is there; the bar's "Play data" button brings it back. */
+const TELEMETRY_CARD_MS = 14_000;
 
 export function PlayClient({ initial }: { initial: GameRecord }) {
   const [game, setGame] = useState(initial);
@@ -38,6 +40,8 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
   const [loadError, setLoadError] = useState<string>();
   const [attempt, setAttempt] = useState(0);
   const [toast, setToast] = useState<string>();
+  // The play-data notice as a card over the stage: the whole sentence, wrapped, never clipped by the bar.
+  const [dataCard, setDataCard] = useState(false);
   // Only for an old draft made before every finished game went to the gallery (version 0, unpublished).
   const [publishOpen, setPublishOpen] = useState(false);
   // The creator's note: the game is in the gallery, with the job's notes (lib/notes.ts: what changed, what it reused, ...).
@@ -117,6 +121,14 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
     const t = setTimeout(() => setStageEmpty(!stageRef.current?.querySelector("canvas")), 2500);
     return () => clearTimeout(t);
   }, [bundle, showNotice]);
+
+  // Shown by itself for a while each time the game loads, so every player can read how to turn it off.
+  useEffect(() => {
+    if (!bundle || !telemetryOn) return;
+    setDataCard(true);
+    const t = setTimeout(() => setDataCard(false), TELEMETRY_CARD_MS);
+    return () => clearTimeout(t);
+  }, [bundle, telemetryOn]);
 
   const flash = useCallback((msg: string) => {
     setToast(msg);
@@ -266,11 +278,11 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
               {SAVANT_COPY.short}
             </span>
           ) : null}
-          {/* Stays in the bar while the game is on screen; the curtain shows the same line in full before play. */}
+          {/* A short label that always fits; the whole sentence is the card over the stage. */}
           {telemetryOn ? (
-            <span className={styles.dataTag} title={TELEMETRY_NOTE} data-testid="telemetry-tag">
-              Anonymous play data is recorded. Turn it off in the pause menu.
-            </span>
+            <button type="button" className={styles.dataTag} onClick={() => setDataCard((v) => !v)} aria-expanded={dataCard} aria-controls="telemetry-card" data-testid="telemetry-tag">
+              Play data
+            </button>
           ) : null}
         </div>
         <div className={styles.tools}>
@@ -319,6 +331,15 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
             </button>
           </div>
           <JobNotes groups={jobNoteGroups} className={styles.creatorNotes} />
+        </div>
+      ) : null}
+
+      {telemetryOn && dataCard ? (
+        <div id="telemetry-card" className={styles.dataCard} role="note" data-testid="telemetry-card">
+          <p>{TELEMETRY_NOTE}</p>
+          <button type="button" className={styles.dataCardClose} onClick={() => setDataCard(false)} aria-label="Close this notice">
+            OK
+          </button>
         </div>
       ) : null}
 
