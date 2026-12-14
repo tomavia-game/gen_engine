@@ -375,7 +375,7 @@ export class SessionRecorder implements Recorder {
     const h = this.header;
     const batch: TelemetryBatch = {
       v: TELEMETRY_VERSION, s: h.s, g: h.g, gv: h.gv, seq: this.seq, dev: h.dev, inp: h.inp, kind: h.kind, diff: h.diff, r: h.r,
-      ...(h.cam ? { cam: h.cam } : {}), ...(h.build ? { build: h.build } : {}),
+      ...(h.cam ? { cam: h.cam } : {}), ...(h.build ? { build: h.build } : {}), ...(h.auto ? { auto: true as const } : {}),
       played: secs(this.batchTicks),
       wall: Math.min(86_400, Math.round(this.batchWallMs / 100) / 10),
       ev: [],

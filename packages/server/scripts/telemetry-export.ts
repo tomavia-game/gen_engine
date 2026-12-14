@@ -15,12 +15,11 @@
 import { join } from "node:path";
 import * as specModule from "@gen/spec";
 import type { GameBundle } from "@gen/spec";
-import * as telemetryModule from "@gen/telemetry";
-import { runExport, type Baseline, type GameAcc } from "@gen/telemetry";
+import { closedSetFromSpec, runExport, type Baseline, type GameAcc } from "@gen/telemetry";
 import { findRepoRoot, loadConfig } from "../src/config";
 import { versionKeys } from "../src/keys";
 import { createStorage } from "../src/storage";
-import { closedFromStorage, epochsFromStorage, storeLive, type ClosedSetLike } from "../src/telemetryExport";
+import { closedFromStorage, epochsFromStorage, storeLive } from "../src/telemetryExport";
 
 process.env.STORAGE ??= "local";
 const config = loadConfig();
@@ -61,23 +60,11 @@ async function baseline(game: string, version: number): Promise<Baseline | null>
  */
 const paceKind = (specModule as unknown as { paceKind?: (objective: string, o?: { boss?: boolean }) => string }).paceKind;
 
-/*
- * WAITS ON WA (the aggregator's closed sets and epochs). Until it lands these are looked up by
- * name and passed by spread, so the script typechecks and runs on either tree. At merge:
- *   import { closedSetFromSpec } from "@gen/telemetry" and pass
- *   closed: closedFromStorage(storage, closedSetFromSpec), epochs: epochsFromStorage(storage)
- * directly in the runExport call, and read `report.live` without the cast below.
- */
-const closedSetFromSpec = (telemetryModule as unknown as {
-  closedSetFromSpec?: (spec: specModule.GameSpec, areaIds: readonly string[]) => ClosedSetLike;
-}).closedSetFromSpec;
-const closedAndEpochs =
-  typeof closedSetFromSpec === "function"
-    ? { closed: closedFromStorage(storage, closedSetFromSpec), epochs: epochsFromStorage(storage) }
-    : {};
-
 const report = await runExport({
-  ...closedAndEpochs,
+  // Only ids the game's own published bundle knows are exported (ruling 7); versions since the last
+  // content publish form one epoch (ruling 11).
+  closed: closedFromStorage(storage, closedSetFromSpec),
+  epochs: epochsFromStorage(storage),
   ...(typeof paceKind === "function" ? { stepKind: (objective: string) => paceKind(objective) } : {}),
   source: (day, afterKey, limit) => storage.listTelemetry(day, afterKey, limit),
   dir,
@@ -94,14 +81,14 @@ const report = await runExport({
 console.log(
   `notice: read ${report.read} batches (${report.skipped} skipped), ${report.sessions} new sessions; ` +
     `${report.games.length} game files written, ${report.pending.length} games still under the floor; ` +
+    `${report.drafts} draft and ${report.unknown} unknown-game batches left out, ${report.dropped} events with ids the game does not have dropped; ` +
     `cursor ${report.cursor ? `${report.cursor.day} ${report.cursor.key}` : "none"}${report.unsettled ? "; newer batches left to settle" : ""}`,
 );
 for (const p of report.problems) console.log(`warning: ${p}`);
 for (const f of report.wrote) console.log(`wrote ${f}`);
 
 // The live copy: only when the aggregate files changed (a run that read nothing new writes none).
-// WAITS ON WA: `live` is ExportReport.live once it lands.
-const live = (report as typeof report & { live?: { lessons: unknown; calibration: unknown; index: unknown } | null }).live;
+const live = report.live;
 if (report.wrote.some((f) => f !== "state.json")) {
   try {
     if (await storeLive(storage, live, Date.now())) console.log("notice: stored the live play data the running servers read");

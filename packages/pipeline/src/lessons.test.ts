@@ -90,9 +90,12 @@ describe("lessons from real play in the design context", () => {
   });
 
   it("loads the run's lessons from the host once, checked, and gives [] for anything else", async () => {
-    const good = lesson({ kind: "all" });
-    const file = { v: 1, generatedAt: null, sessions: 200, games: 12, lessons: [good, lesson({ subject: "invented_kind" })] };
+    const good = lesson({ id: "objective.escort.all", kind: "all" });
+    const file = { v: 1, generatedAt: null, sessions: 200, games: 12, lessons: [good] };
     expect(await loadRunLessons({ env: {}, playData: async () => ({ lessons: file }) })).toEqual([good]);
+    // One lesson outside the closed sets and the whole file is refused by the contract's parser.
+    const tainted = { ...file, lessons: [good, lesson({ id: "objective.invented_kind.open_city", subject: "invented_kind" })] };
+    expect(await loadRunLessons({ env: {}, playData: async () => ({ lessons: tainted }) })).toEqual([]);
     expect(await loadRunLessons({ env: { PIPELINE_TELEMETRY: "0" }, playData: async () => ({ lessons: file }) })).toEqual([]);
     expect(await loadRunLessons({ env: {} })).toEqual([]);
     expect(await loadRunLessons({ env: {}, playData: async () => null })).toEqual([]);

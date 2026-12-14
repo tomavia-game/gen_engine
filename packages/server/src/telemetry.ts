@@ -25,7 +25,7 @@
  * 503 unavailable when storage fails. A batch's content is never logged.
  */
 import { createHash } from "node:crypto";
-import { Button, OBJECTIVES, parseTelemetryBatch, type TelemetryBatch } from "@gen/spec";
+import { OBJECTIVES, TELEMETRY_ACTIONS as SPEC_TELEMETRY_ACTIONS, parseTelemetryBatch, type TelemetryBatch } from "@gen/spec";
 import type { ApiContext, ServerDeps } from "./deps";
 import { HttpError } from "./errors";
 import { LIMITS, clientIp, readJson } from "./http";
@@ -48,9 +48,9 @@ export function senderHash(ip: string, day: string, salt: string): string {
 
 /**
  * The action names a batch may report: the `Button` keys in lower case, as the recorder
- * names them. TODO(WA): replace with the allowed action list the spec's telemetry file exports.
+ * names them.
  */
-export const TELEMETRY_ACTIONS: ReadonlySet<string> = new Set(Object.keys(Button).map((k) => k.toLowerCase()));
+export const TELEMETRY_ACTIONS: ReadonlySet<string> = new Set(SPEC_TELEMETRY_ACTIONS);
 
 /** True when every objective kind and action name in the batch is one the code knows. */
 export function batchInVocabulary(batch: TelemetryBatch): boolean {

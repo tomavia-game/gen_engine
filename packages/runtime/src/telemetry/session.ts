@@ -84,6 +84,13 @@ export interface HeaderInput {
   inp: InputKind;
   r: "2d" | "3d";
   cam?: CameraMode;
+  /** The browser is driven by automation; default: what `navigator.webdriver` says. */
+  automated?: boolean;
+}
+
+/** True when the browser says a script is driving it (WebDriver, Playwright, Puppeteer). */
+export function automatedBrowser(nav: { webdriver?: boolean } | undefined = (globalThis as { navigator?: { webdriver?: boolean } }).navigator): boolean {
+  return nav?.webdriver === true;
 }
 
 /**
@@ -93,6 +100,8 @@ export interface HeaderInput {
  */
 export function sessionHeader(h: HeaderInput): SessionHeader | null {
   if (!h.gameId || !GAME_ID.test(h.gameId)) return null;
+  // An unpublished draft is never recorded: the route would drop it, so nothing is sent at all.
+  if (gameVersion(h.version) < 1) return null;
   const header: SessionHeader = {
     s: h.session,
     g: h.gameId,
@@ -105,6 +114,8 @@ export function sessionHeader(h: HeaderInput): SessionHeader | null {
   };
   if (h.spec.open && h.r === "3d" && h.cam) header.cam = h.cam;
   if (h.build && BUILD.test(h.build)) header.build = h.build;
+  // Scripted play (a test harness, the study's playthroughs) says so, and is counted apart from people.
+  if (h.automated ?? automatedBrowser()) header.auto = true;
   return header;
 }
 

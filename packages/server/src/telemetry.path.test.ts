@@ -10,7 +10,8 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { GameSummary, TELEMETRY_LIMITS, parseCalibration, parseTelemetryIndex, type TelemetryBatch } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
-import { runExport, type GameAcc } from "@gen/telemetry";
+import { closedSetFromSpec, runExport, type GameAcc } from "@gen/telemetry";
+import { buildWorld } from "@gen/worldgen";
 import { recordBotSession } from "@gen/telemetry/record/botSession";
 import { makeTestServer, putTestGame, req } from "./testing";
 
@@ -44,6 +45,7 @@ describe("play telemetry from the route to the files", () => {
         dir: out,
         now: Date.now(),
         settleMs: 0,
+        closed: async () => closedSetFromSpec(spec, Object.keys(buildWorld(spec, spec.meta.seed).areas)),
         pending: {
           load: async (g) => (await storage.getTelemetryPending(g)) as GameAcc | null,
           save: (g, acc) => storage.putTelemetryPending(g, acc),

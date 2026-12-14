@@ -17,7 +17,7 @@
  * lessons; or PIPELINE_TELEMETRY=0) the block is "" and every request is byte-identical to
  * before; `elements/identity.test.ts` and `lessons.seam.test.ts` hold that.
  */
-import { OBJECTIVES, parseLessons, type Lesson, type PipelineHost, type TelemetryKind } from "@gen/spec";
+import { LESSON_CAUSES, LESSON_LENGTHS, isLessonSubject, parseLessons, type Lesson, type PipelineHost, type TelemetryKind } from "@gen/spec";
 
 /** Lessons shown to one game's design stages. */
 export const LESSONS_PER_GAME = 6;
@@ -32,18 +32,16 @@ export const LESSON_TEXT_MAX = 240;
 /** Letters, digits, space and a few punctuation marks: no newline, no markup, no quotes that open a block. */
 export const LESSON_TEXT_RE = /^[A-Za-z0-9 ,.%()\-:;']+$/;
 
-const DIFFICULTIES = ["relaxed", "standard", "tough"] as const;
-
 /**
- * The subjects a lesson may have, by topic (objective subjects are the OBJECTIVES keys). One
- * list, so it can be reconciled with the names the aggregator writes.
+ * The subjects a lesson may have, by topic (objective subjects are the OBJECTIVES keys): the
+ * spec's own lists, the ones the aggregator writes from.
  */
 export const LESSON_SUBJECTS = {
-  difficulty: DIFFICULTIES,
-  boss: DIFFICULTIES,
-  mechanic: ["enemy", "boss", "hazard", "fall", "vehicle", "law", "need", "time"],
+  difficulty: ["relaxed", "standard", "tough"],
+  boss: ["relaxed", "standard", "tough"],
+  mechanic: LESSON_CAUSES,
   onboarding: ["first_step"],
-  length: ["short", "medium", "long"],
+  length: LESSON_LENGTHS,
 } as const satisfies Record<Exclude<Lesson["topic"], "objective">, readonly string[]>;
 
 export const LESSONS_INSTRUCTION = `# What real players did in earlier games
@@ -55,8 +53,8 @@ export function playDataEnabled(env: Record<string, string | undefined>): boolea
 }
 
 export function lessonSubjectAllowed(topic: Lesson["topic"], subject: string): boolean {
-  if (topic === "objective") return Object.hasOwn(OBJECTIVES, subject);
-  return (LESSON_SUBJECTS[topic] as readonly string[]).includes(subject);
+  // The spec's own rule (the same one parseLessons applies), asked again here on purpose.
+  return isLessonSubject(topic, subject);
 }
 
 /** The re-check at the prompt: only lessons that pass every rule may be shown. */

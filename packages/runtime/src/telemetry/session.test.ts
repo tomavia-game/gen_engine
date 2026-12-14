@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { TelemetryBatch } from "@gen/spec";
-import { classifyDevice, gameVersion, newSessionId, sessionHeader, telemetryKind } from "./session";
+import { automatedBrowser, classifyDevice, gameVersion, newSessionId, sessionHeader, telemetryKind } from "./session";
 
 describe("session id", () => {
   it("is 22 base64url characters and different every time", () => {
@@ -69,8 +69,26 @@ describe("session header", () => {
     const base = { spec, session: newSessionId(), dev: "phone" as const, inp: "touch" as const, r: "2d" as const };
     expect(sessionHeader({ ...base })).toBeNull();
     expect(sessionHeader({ ...base, gameId: "Not-An-Id" })).toBeNull();
-    const h = sessionHeader({ ...base, gameId: "abcd1234", version: "draft", build: "has spaces" });
-    expect(h?.gv).toBe(0);
+    expect(sessionHeader({ ...base, gameId: "abcd1234", version: "draft" })).toBeNull();
+    const h = sessionHeader({ ...base, gameId: "abcd1234", version: "3", build: "has spaces" });
+    expect(h?.gv).toBe(3);
     expect(h && "build" in h).toBe(false);
+  });
+});
+
+describe("drafts and automated browsers", () => {
+  const base = { spec: FIXTURES.side_emberwake!, gameId: "abcdefgh1234", session: "s".repeat(22), dev: "desktop" as const, inp: "keyboard" as const, r: "2d" as const };
+  it("sends nothing for an unpublished draft", () => {
+    expect(sessionHeader({ ...base, version: "draft", automated: false })).toBeNull();
+    expect(sessionHeader({ ...base, version: undefined, automated: false })).toBeNull();
+    expect(sessionHeader({ ...base, version: "1", automated: false })).not.toBeNull();
+  });
+  it("marks a session from an automated browser, and only then", () => {
+    expect(sessionHeader({ ...base, version: "2", automated: true })!.auto).toBe(true);
+    expect("auto" in sessionHeader({ ...base, version: "2", automated: false })!).toBe(false);
+    expect(automatedBrowser({ webdriver: true })).toBe(true);
+    expect(automatedBrowser({ webdriver: false })).toBe(false);
+    expect(automatedBrowser({})).toBe(false);
+    expect(automatedBrowser(undefined)).toBe(false);
   });
 });

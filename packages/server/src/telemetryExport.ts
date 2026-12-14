@@ -6,9 +6,7 @@
  *
  * The pure pieces (`epochStarts`, `bundleAreas`) are typed and tested here. The two adapters
  * that feed runExport are typed against a locally declared ClosedSet shape and take the
- * builder as a parameter, because the aggregator's own types land with another worker's
- * change. TODO(WA): swap `ClosedSetLike` for `ClosedSet` from @gen/telemetry and pass
- * `closedSetFromSpec` directly.
+ * builder as a parameter, so they can be tested with a stand-in.
  */
 import { isOpenWorld, parseSpec, type GameBundle, type GameSpec } from "@gen/spec";
 import { buildWorld } from "@gen/worldgen";
@@ -59,7 +57,7 @@ export async function publishedSpec(storage: Pick<Storage, "getFile">, game: str
   }
 }
 
-/** TODO(WA): replace with `ClosedSet` from @gen/telemetry. Opaque here: the export only passes it through. */
+/** Whatever the builder returns (the aggregator's ClosedSet in the export, a stand-in in tests): it is only passed through. */
 export type ClosedSetLike = object;
 
 /**
