@@ -7,10 +7,10 @@ import { api, ApiError } from "../../lib/api";
 import { getEditToken, getJobEntryForGame, isGalleryNoteSeen, markGalleryNoteSeen } from "../../lib/creator";
 import { contentNotice, needsContentNotice } from "../../lib/mature";
 import { SAVANT_COPY } from "../../lib/models";
-import { reuseLines } from "../../lib/progress";
+import { jobNotes, type JobNoteGroup } from "../../lib/notes";
 import { Emblem } from "../Emblem";
 import { Glyph } from "../Glyph";
-import { ReuseNotes } from "../make/ReuseNotes";
+import { JobNotes } from "../make/JobNotes";
 import { Player } from "../player/Player";
 import { useCreatorArea } from "./creator/CreatorArea";
 import { ControlsSave, useSaveControls } from "./ControlsSave";
@@ -32,8 +32,8 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
   const [toast, setToast] = useState<string>();
   // Only for an old draft made before every finished game went to the gallery (version 0, unpublished).
   const [publishOpen, setPublishOpen] = useState(false);
-  // The creator's note: the game is in the gallery, and what it reused from similar games (Job.reuse).
-  const [reused, setReused] = useState<string[]>([]);
+  // The creator's note: the game is in the gallery, with the job's notes (lib/notes.ts: what changed, what it reused, ...).
+  const [jobNoteGroups, setJobNoteGroups] = useState<JobNoteGroup[]>([]);
   const [noteOpen, setNoteOpen] = useState(false);
   const [stageEmpty, setStageEmpty] = useState(false);
   // Mature games show a content notice with a Play button before the game mounts; nobody is asked their age.
@@ -56,7 +56,7 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
     if (!game.published) setAccess(token ? "ok" : "private");
   }, [game.id, game.published]);
 
-  // In the creator's browser, say once that the game is in the gallery, with what it reused. Others see nothing.
+  // In the creator's browser, say once that the game is in the gallery, with the job's notes. Others see nothing.
   useEffect(() => {
     if (!editToken || !game.published || isGalleryNoteSeen(game.id)) return;
     // Shown on the first visit only; it stays until closed.
@@ -71,7 +71,7 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
     let alive = true;
     api
       .getJob(entry.id)
-      .then((job) => alive && setReused(reuseLines(job)))
+      .then((job) => alive && setJobNoteGroups(jobNotes(job)))
       .catch(() => undefined);
     return () => {
       alive = false;
@@ -287,7 +287,7 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
               <Glyph name="close" size={16} />
             </button>
           </div>
-          <ReuseNotes lines={reused} className={styles.creatorReuse} />
+          <JobNotes groups={jobNoteGroups} className={styles.creatorNotes} />
         </div>
       ) : null}
 
