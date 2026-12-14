@@ -1,8 +1,9 @@
 {
-  "note": "2026-12-14 the worker's lines for the sky shepherd job of round B, which ended unproven after 453 s (which missions and codes, what the ladder tried)",
+  "note": "2026-12-14 the build record of round B's sky islands open world, which ended unproven (the game as it failed, for stream K)",
   "group": "worker",
   "pattern": "3iewbndbdvx5cdpv",
-  "minutes": 30,
+  "minutes": 40,
   "context": false,
-  "limit": 500
+  "limit": 20,
+  "record": "3iewbndbdvx5cdpv"
 }
