@@ -17,6 +17,7 @@ import { bareRegionsFix, blocking, bossFix, classify, countFix, finalBoss, layou
 import { refreshText } from "../text/stale";
 import { coreFailureReason, coreLost, coreOf, hasCore } from "./core";
 import { creatorChanges } from "./changes";
+import { paceShort } from "./pace";
 import { dedupeShops, tidyAfterCut } from "./tidy";
 import { openRegionsFix } from "./locks";
 import { CODES, type IssueCode } from "@gen/verify";
@@ -801,6 +802,9 @@ function finishResult(run: Run, v: { spec: GameSpec; report: VerifyReport }, sec
   if (fresh.gone.length) run.notes.push(`text: ${fresh.gone.length} names of removed things (${fresh.gone.slice(0, 6).join(", ")}); ${staleLines} lines naming them rewritten`);
   if (fresh.unkept.length) run.notes.push(`text: ${fresh.unkept.length} things the player cannot get any more (${fresh.unkept.slice(0, 6).join(", ")}) are no longer promised`);
   const changes = creatorChanges(authored, v.spec);
+  // A game well under the length asked is said, not shipped silently (#94).
+  const pace = paceShort(v.spec, report.playtests);
+  if (pace) (report.issues.push(pace.issue), changes.push(pace.line));
   if (changes.length) run.notes.push(...changes.map((c) => `changed: ${c}`));
   for (const r of fresh.rewrites) report.issues.push({ code: "text.rewrite", severity: "info", path: "", message: r, fixed: true });
   report.issues.push(...fresh.left);
