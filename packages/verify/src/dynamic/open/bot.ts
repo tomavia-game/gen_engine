@@ -27,6 +27,7 @@ import { bestWeapon, bossAhead, type Purchase } from "./arms";
 import { Chaser } from "./chase";
 import { pushStep } from "../push";
 import { sneakNow } from "./sneak";
+import { StageWatch } from "./unplayed";
 import { eatChoice, starvingFood } from "./eat";
 import { wildSource } from "./wild";
 import type { FightSample } from "../balance";
@@ -169,7 +170,10 @@ export class OpenBot {
       get world() { return real.world; },
       get state() { return real.state; },
       // Sneak is held under every decision the body makes, while the stage and the watchers make it matter.
-      step: (i) => real.step(self.quest && sneakNow(spec, real.state, self.quest) ? { ...i, buttons: i.buttons | Button.Sneak } : i),
+      step: (i) => {
+        real.step(self.quest && sneakNow(spec, real.state, self.quest) ? { ...i, buttons: i.buttons | Button.Sneak } : i);
+        self.stageWatch?.observe(real.state);
+      },
       drainEvents() {
         const ev = real.drainEvents();
         // Events of a forward-model trial (a dodge plan) may be rolled back: not ours to see.
@@ -335,6 +339,8 @@ export class OpenBot {
 
   /** The quest this bot plays (set by the orchestrator; names a boss start's mission). */
   quest = "";
+  /** Stages of that quest seen active after a step, from the start of `run` (unplayed.ts). */
+  private stageWatch: StageWatch | null = null;
 
   private fightSample(won: boolean, left: number): FightSample {
     const st = this.real.state;
@@ -363,6 +369,7 @@ export class OpenBot {
     let onTheWay = !!walkIn;
     const deaths0 = this.state.stats.deaths;
     this.progressT = this.tick;
+    this.stageWatch = this.quest ? new StageWatch(this.spec, this.quest, this.state) : null;
     let outcome: OpenRunResult["outcome"] = "timeout";
     let stuck: OpenStuck | undefined;
     let error: string | undefined;
@@ -422,6 +429,8 @@ export class OpenBot {
       deaths: this.state.stats.deaths - deaths0, retries: this.retries, drove: round1(this.drove), log: this.log,
     };
     if (this.drills) res.drills = this.drills;
+    const unplayed = this.stageWatch?.unplayed() ?? [];
+    if (unplayed.length) res.unplayed = unplayed;
     if (stuck) res.stuck = stuck;
     if (error) res.error = error;
     return res;

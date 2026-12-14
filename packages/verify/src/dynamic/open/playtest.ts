@@ -417,10 +417,42 @@ export function openIssues(spec: GameSpec, rep: OpenPlaytestReport): Issue[] {
   if (rep.ladder) out.push(...ladderIssues(spec, rep.ladder));
   out.push(...escapeIssues(rep.escapes ?? []));
   out.push(...trafficIssues(rep.traffic));
+  out.push(...unplayedIssues(spec, rep.runs));
   for (const r of rep.runs) {
     if (!r.restarted) continue;
     const title = spec.quests.find((q) => q.id === r.quest)?.title ?? r.quest;
     out.push(issue("playtest.open_finale_home", "", `The finale "${title}" (seed ${r.seed}) was played from its start at home: from where the mission before ended the bot got stuck on the way (${r.restarted.slice(0, 160)}).`));
+  }
+  return out;
+}
+
+/**
+ * Stages of a story mission or the finale that began and passed within one step in some run
+ * (bot.ts watches them, unplayed.ts): one error per stage, with the seeds it happened on. The
+ * open repair ladder drops such a stage.
+ */
+export function unplayedIssues(spec: GameSpec, runs: MissionRun[]): Issue[] {
+  const seen = new Map<string, { qi: number; k: number; seeds: number[] }>();
+  for (const r of runs) {
+    if ((r.kind !== "story" && r.kind !== "finale") || !r.unplayed?.length) continue;
+    const qi = spec.quests.findIndex((q) => q.id === r.quest);
+    if (qi < 0) continue;
+    for (const k of r.unplayed) {
+      const key = `${qi}:${k}`;
+      const row = seen.get(key) ?? { qi, k, seeds: [] };
+      if (!row.seeds.includes(r.seed)) row.seeds.push(r.seed);
+      seen.set(key, row);
+    }
+  }
+  const out: Issue[] = [];
+  for (const { qi, k, seeds } of seen.values()) {
+    const q = spec.quests[qi]!;
+    const st = q.stages[k];
+    if (!st) continue;
+    const o = st.objective;
+    out.push(issue("playtest.open_stage_unplayed", `quests[${qi}].stages[${k}]`,
+      `Mission "${q.title}" (${q.id}), stage ${k + 1} "${st.text}" (${o.type}${o.ref ? ` ${o.ref}` : ""}) passed in the moment it began (seed ${seeds.join(", ")}): the player never plays it.`,
+      "Drop the stage, or ask for something the player has not done yet: a talk that is not to the mission's own giver right after taking it, a place the mission has not just been at, a pursuit that is on when the stage begins."));
   }
   return out;
 }
