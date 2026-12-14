@@ -9,6 +9,7 @@ import type { Entity } from "../../entity";
 import type { Game } from "../../game";
 import { knowledge } from "../../guide";
 import { npcName } from "../../guide/names";
+import { rideWords } from "../../guide/ride";
 import { capitalize, definite } from "../../guide/words";
 import { currentRegion } from "../core";
 import type { StageData } from "./data";
@@ -37,7 +38,8 @@ export function missionVehicle(g: Game, f: MissionFailRef | null, st: QuestStage
   return s?.start.vehicle ?? "";
 }
 
-const vehicleWords = (g: Game, id: string) => (id ? definite(thingName(g.spec, id)) : "your vehicle");
+/** "the Courier Van", or "your vehicle" ("your mount") when the stage names none. */
+const vehicleName = (g: Game, id: string) => (id ? definite(thingName(g.spec, id)) : `your ${rideWords(g).noun}`);
 
 function factionName(g: Game, id: string): string {
   const f = g.spec.factions?.find((x) => x.id === id);
@@ -81,14 +83,19 @@ export const MISSION_FAILS_IMPL: Record<string, FailImpl> = {
     },
   },
   vehicle_wrecked: {
-    text: (g, f, st, s) => `Do not wreck ${vehicleWords(g, missionVehicle(g, f, st, s))}`,
+    // A machine is wrecked; an animal (a mount) is hurt, and the words say so.
+    text: (g, f, st, s) => {
+      const id = missionVehicle(g, f, st, s);
+      return rideWords(g, id).wreck ? `Do not wreck ${vehicleName(g, id)}` : `Keep ${vehicleName(g, id)} safe`;
+    },
     check: (g, f, st, s) => {
       const id = missionVehicle(g, f, st, s);
       if (!id) return "";
-      if (s.c.wreckedOwn) return `${capitalize(vehicleWords(g, id))} was wrecked.`;
+      const why = `${capitalize(vehicleName(g, id))} ${rideWords(g, id).wreck ? "was wrecked" : "was hurt too badly"}.`;
+      if (s.c.wreckedOwn) return why;
       for (const e of g.d.state.entities as Entity[]) {
         if (e.gone || e.kind !== "vehicle" || e.ref !== id || e.ai.owMission !== s.quest || e.ai.owStage !== s.stage) continue;
-        if (missionDeps().wrecked(g, e)) return `${capitalize(vehicleWords(g, id))} was wrecked.`;
+        if (missionDeps().wrecked(g, e)) return why;
       }
       return "";
     },
@@ -117,7 +124,10 @@ export const MISSION_FAILS_IMPL: Record<string, FailImpl> = {
     },
   },
   left_vehicle: {
-    text: (g, f, st, s) => `Stay in ${vehicleWords(g, missionVehicle(g, f, st, s))}`,
+    text: (g, f, st, s) => {
+      const id = missionVehicle(g, f, st, s);
+      return `Stay ${rideWords(g, id).on} ${vehicleName(g, id)}`;
+    },
     check: (g, f, st, s) => {
       const id = missionVehicle(g, f, st, s);
       const v = missionDeps().vehicle(g);
@@ -129,7 +139,7 @@ export const MISSION_FAILS_IMPL: Record<string, FailImpl> = {
       }
       if (!s.c.boarded) return "";
       s.outT += g.dt;
-      return s.outT >= MISSION.leaveGrace ? `You left ${vehicleWords(g, id)}.` : "";
+      return s.outT >= MISSION.leaveGrace ? `You left ${vehicleName(g, id)}.` : "";
     },
   },
   left_area: {
