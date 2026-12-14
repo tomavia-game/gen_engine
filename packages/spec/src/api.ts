@@ -331,6 +331,26 @@ export interface Shot {
   dataUrl: string;
 }
 
+/**
+ * The verdict of re-verifying a published version on a newer build of the engine, with no
+ * model call (the operator's republish check). It describes the version it was made for and
+ * is dropped when a new version is published.
+ */
+export interface GameCheck {
+  /** The game version that was checked. */
+  version: number;
+  /** When (ms). */
+  at: number;
+  /**
+   * passes: the version is what this build would publish. new_numbers: it passes with
+   * different balance or playtest figures. repair: it passes only after the engine's own
+   * code repair. fails: it could not be proved; `codes` say why when known.
+   */
+  verdict: "passes" | "new_numbers" | "repair" | "fails";
+  /** fails: verification issue codes, most frequent first (at most 8). */
+  codes?: string[];
+}
+
 export interface GameRecord {
   id: string;
   title: string;
@@ -364,6 +384,11 @@ export interface GameRecord {
    * (read it as `version`).
    */
   contentVersion?: number;
+  /**
+   * What the last check of this version on a newer build of the engine found (GameCheck).
+   * Returned only to the holder of the edit token; absent when the version was never checked.
+   */
+  check?: GameCheck;
   /** The game's revisions (revision.ts). Returned only to the holder of the edit token. */
   revisions?: import("./revision").RevisionInfo;
   /** The difficulty the game was made and playtested for (spec.meta.difficulty), for the game card and play page. Absent in older records. */

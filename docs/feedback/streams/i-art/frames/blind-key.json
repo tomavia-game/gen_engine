@@ -1,0 +1,114 @@
+[
+ {
+  "pair": "01",
+  "source": "border_1.webp",
+  "A": "before",
+  "B": "after",
+  "w": 1606,
+  "h": 450
+ },
+ {
+  "pair": "02",
+  "source": "frontier_2.webp",
+  "A": "before",
+  "B": "after",
+  "w": 1606,
+  "h": 450
+ },
+ {
+  "pair": "03",
+  "source": "frozen_1.webp",
+  "A": "after",
+  "B": "before",
+  "w": 1606,
+  "h": 450
+ },
+ {
+  "pair": "04",
+  "source": "frontier_1.webp",
+  "A": "before",
+  "B": "after",
+  "w": 1606,
+  "h": 450
+ },
+ {
+  "pair": "05",
+  "source": "city_1.webp",
+  "A": "before",
+  "B": "after",
+  "w": 1606,
+  "h": 450
+ },
+ {
+  "pair": "06",
+  "source": "kingdom_1.webp",
+  "A": "before",
+  "B": "after",
+  "w": 1606,
+  "h": 450
+ },
+ {
+  "pair": "07",
+  "source": "haunted_1.webp",
+  "A": "after",
+  "B": "before",
+  "w": 1606,
+  "h": 450
+ },
+ {
+  "pair": "08",
+  "source": "haunted_2.webp",
+  "A": "before",
+  "B": "after",
+  "w": 1606,
+  "h": 450
+ },
+ {
+  "pair": "09",
+  "source": "city_2.webp",
+  "A": "before",
+  "B": "after",
+  "w": 1606,
+  "h": 450
+ },
+ {
+  "pair": "10",
+  "source": "frozen_2.webp",
+  "A": "after",
+  "B": "before",
+  "w": 1606,
+  "h": 450
+ },
+ {
+  "pair": "11",
+  "source": "border_2.webp",
+  "A": "before",
+  "B": "after",
+  "w": 1606,
+  "h": 450
+ },
+ {
+  "pair": "12",
+  "source": "kingdom_2.webp",
+  "A": "before",
+  "B": "after",
+  "w": 1606,
+  "h": 450
+ },
+ {
+  "pair": "13",
+  "source": "pirates_2.webp",
+  "A": "before",
+  "B": "after",
+  "w": 1606,
+  "h": 450
+ },
+ {
+  "pair": "14",
+  "source": "pirates_1.webp",
+  "A": "before",
+  "B": "after",
+  "w": 1606,
+  "h": 450
+ }
+]

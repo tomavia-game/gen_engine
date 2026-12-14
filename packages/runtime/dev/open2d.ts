@@ -15,6 +15,7 @@
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { Tile, type BuiltWorld, type ResolvedAssets } from "@gen/spec";
 import { Renderer2D } from "../src/render2d/Renderer2D";
+import { replaceRetiredFiles } from "../src/assets/retired";
 import { mockOpenState, mockOpenWorld } from "../src/render2d/open";
 import { MOCK_STAGES, mockBlastEvents, mockCrashEvents, mockVehicleStages, type MockStage } from "../src/render2d/open/mock";
 import { addFleshMock, mockFleshEvents } from "../src/render2d/open/flesh2d/mock";
@@ -70,7 +71,7 @@ async function main(): Promise<void> {
   const crash = q.get("crash") === "1";
   const canvas = document.getElementById("c") as HTMLCanvasElement;
   const r = new Renderer2D();
-  await r.init({ canvas, spec, world, assets, quality: q.get("quality") === "low" ? "low" : "high" });
+  await r.init({ canvas, spec, world, assets: replaceRetiredFiles(assets), quality: q.get("quality") === "low" ? "low" : "high" });
   r.resize(innerWidth, innerHeight, Math.min(2, devicePixelRatio || 1));
   const frames = Number(q.get("frames") ?? "90");
   const times: number[] = [];

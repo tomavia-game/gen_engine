@@ -9,7 +9,9 @@ import { makeTestServer, pollJob, req } from "./testing";
 import type { ApiHandler } from "./handler";
 import { fakePipeline, type PipelineImpl } from "./pipeline";
 import { fakeRunRevision } from "./pipeline/fake";
-import { REVISION_REASONS, REVISION_SUPERSEDED } from "./jobs/revise";
+import { REVISION_REASONS, REVISION_SUPERSEDED, revisedCard } from "./jobs/revise";
+import { buildReferenceCard } from "@gen/pipeline";
+import { FIXTURES } from "@gen/spec/fixtures";
 import { STALE_JOB_MS, activeRevision } from "./revise/active";
 import { endRevisionJob, jobsCounter, refundable, usedCounter } from "./revise/end";
 import { REVISION_LOCK_BUCKET_MS, revisionLockName, takeRevisionLock, releaseRevisionLock } from "./revise/lock";
@@ -674,4 +676,38 @@ describe("what counts (REVISION_COUNTED is the one place)", () => {
       expect(refundable(outcome)).toBe(!counts);
     });
   }
+});
+
+describe("the card of a revised game keeps the label of its subject (review of the tip, R1)", () => {
+  const spec = Object.values(FIXTURES)[0]!;
+  const stored: GameBundle = { spec, assets: { version: 1, base: "", slots: {}, assets: [] } as unknown as GameBundle["assets"], balance: {} };
+  const written = { ...buildReferenceCard({ bundle: stored, prompt: "a lantern keeper crossing a frozen marsh to relight a beacon" }), gameId: "g", version: 1, at: 1 };
+  // What a revision's finish builds: no request, so its own subject is the game's text.
+  const fresh = { ...buildReferenceCard({ bundle: stored }), gameId: "g", version: 2, at: 2 };
+
+  it("a request-derived card: the label and the keywords survive the revision and a republish after it", () => {
+    expect(fresh.what.subject).toBe("text");
+    const revised = revisedCard(fresh, written);
+    expect(revised.what).toMatchObject({ subject: "request", keywords: written.what.keywords, concept: written.what.concept });
+    // The republish that follows hands this card to the builder, which keeps a request-derived subject.
+    const republished = buildReferenceCard({ bundle: stored, previous: revised });
+    expect(republished.what).toMatchObject({ subject: "request", keywords: written.what.keywords });
+  });
+
+  it("an unlabelled card stays unlabelled, so the library's upkeep still looks at it; its keywords are kept", () => {
+    const { subject: _s, ...what } = written.what;
+    const revised = revisedCard(fresh, { ...written, what });
+    expect(revised.what.subject).toBeUndefined();
+    expect(revised.what.keywords).toEqual(written.what.keywords);
+    // Written by the job that made the game: the builder recognises it and keeps it at the republish.
+    expect(buildReferenceCard({ bundle: stored, previous: revised }).what).toMatchObject({ subject: "request", keywords: written.what.keywords });
+  });
+
+  it("an unlabelled look-derived card edited before its upgrade is still rebuilt from the game's text afterwards", () => {
+    const bare = { ...stored, spec: { ...spec, meta: { ...spec.meta, tagline: "Go.", synopsis: "" }, brief: undefined } } as unknown as GameBundle;
+    const { subject: _s, ...lookWhat } = buildReferenceCard({ bundle: bare }).what;
+    const revised = revisedCard(fresh, { ...written, what: lookWhat });
+    expect(revised.what.subject).toBeUndefined();
+    expect(buildReferenceCard({ bundle: stored, previous: revised }).what.subject).toBe("text");
+  });
 });
