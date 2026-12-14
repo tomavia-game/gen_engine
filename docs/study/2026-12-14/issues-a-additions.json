@@ -335,83 +335,95 @@
     "seen_add": [
       "ringside-couriers-01"
     ],
-    "comment": "**Seen on screen in Rain Courier (`ringside-couriers`, pass 2, stitched):** Nell's Way Out jumped to \"Step 2 of 4\" 0.6 s after it was accepted (\"Talk to Brakka\" passed by itself, `071`, `072`); Two Crews, One Route finished all three steps in 1.5 s with no conversation (`134`–`138`). A side effect: The Coolant Key's two Security Gunners, spawned by the stealth stage after that stage had already passed, were still standing at the pump and fighting at the start of the next mission (`093`–`095`)."
+    "comment": "**Seen on screen in Rain Courier (`ringside-couriers`, pass 2, stitched):** Nell's Way Out jumped to \"Step 2 of 4\" 0.6 s after it was accepted (\"Talk to Brakka\" passed by itself, `071`, `072`); Two Crews, One Route finished all three steps in 1.5 s with no conversation (`134`–`138`). A side effect: The Coolant Key's two Security Gunners, spawned by the stealth stage after that stage had already passed, were still standing at the pump and fighting at the start of the next mission (`093`–`095`).",
+    "posted": true
   },
   {
     "number": 40,
     "seen_add": [
       "ringside-couriers-02"
     ],
-    "comment": "**Confirmed on screen in Rain Courier (`ringside-couriers`, pass 2, stitched):** Two Crews, One Route (\"choose Brakka's Tide Crew or Vesh's Gutter Crew ... That crew rides with you to the Spire\") was accepted at 41.2 s and done at 42.7 s; no choice was shown and Calder's call followed (`134`–`138`)."
+    "comment": "**Confirmed on screen in Rain Courier (`ringside-couriers`, pass 2, stitched):** Two Crews, One Route (\"choose Brakka's Tide Crew or Vesh's Gutter Crew ... That crew rides with you to the Spire\") was accepted at 41.2 s and done at 42.7 s; no choice was shown and Calder's call followed (`134`–`138`).",
+    "posted": true
   },
   {
     "number": 74,
     "seen_add": [
       "ringside-couriers-08"
     ],
-    "comment": "**Likely the same root, for a vehicle, in Rain Courier (`ringside-couriers`, pass 2, stitched):** the finale's next step said \"Get on the Drizzle at the Security Station in Lantern Ring\" while the Security Station is in Neon Mile and the Drizzle stood 20 m away in Lantern Ring (`103`, `104`). The place words seem to come from where the bike first appeared, not where it is."
+    "comment": "**Likely the same root, for a vehicle, in Rain Courier (`ringside-couriers`, pass 2, stitched):** the finale's next step said \"Get on the Drizzle at the Security Station in Lantern Ring\" while the Security Station is in Neon Mile and the Drizzle stood 20 m away in Lantern Ring (`103`, `104`). The place words seem to come from where the bike first appeared, not where it is.",
+    "posted": true
   },
   {
     "number": 75,
     "seen_add": [
       "ringside-couriers-10"
     ],
-    "comment": "**In the real player (Rain Courier (`ringside-couriers`, pass 2, stitched)) the spawn on top is a danger, not a free pass:** Bounty Board's four Security Gunners (with Roan beside them) took the player from 100 to 31 health and 4 stars in about 28 s at the Security Station before they fell (`117`–`123`); the 4-star pursuit then knocked her out (`124`). The bot clears the same spawn in 1.3 s with the baton."
+    "comment": "**In the real player (Rain Courier (`ringside-couriers`, pass 2, stitched)) the spawn on top is a danger, not a free pass:** Bounty Board's four Security Gunners (with Roan beside them) took the player from 100 to 31 health and 4 stars in about 28 s at the Security Station before they fell (`117`–`123`); the 4-star pursuit then knocked her out (`124`). The bot clears the same spawn in 1.3 s with the baton.",
+    "posted": true
   },
   {
     "number": 76,
     "seen_add": [
       "ringside-couriers-10"
     ],
-    "comment": "**Two more offer cards in Rain Courier (`ringside-couriers`, pass 2, stitched):** Masts Down: \"Defeat 2 Spire Marksmen at Governor's Spire (0 of 2). Its entrance is in Neon Mile.\" (Vesh's NEXT panel says the same; after accepting the tracker says \"in the Rust Yards\", `084`–`087`). Bounty Board: \"Defeat 4 Security Gunners in the Rust Yards\" at the Security Station in Neon Mile (`114`). The card is worded before the stage's own spawns exist, so it points at the nearest placement of that enemy anywhere."
+    "comment": "**Two more offer cards in Rain Courier (`ringside-couriers`, pass 2, stitched):** Masts Down: \"Defeat 2 Spire Marksmen at Governor's Spire (0 of 2). Its entrance is in Neon Mile.\" (Vesh's NEXT panel says the same; after accepting the tracker says \"in the Rust Yards\", `084`–`087`). Bounty Board: \"Defeat 4 Security Gunners in the Rust Yards\" at the Security Station in Neon Mile (`114`). The card is worded before the stage's own spawns exist, so it points at the nearest placement of that enemy anywhere.",
+    "posted": true
   },
   {
     "number": 78,
     "seen_add": [
       "ringside-couriers-12"
     ],
-    "comment": "**The same pattern in Rain Courier (`ringside-couriers`, pass 2, stitched):** Two Crews, One Route's offer card says \"Step 1 is timed: 30 seconds, from when you step outside\" for \"Reach Ilsa's Clinic in Lantern Ring\", shown inside Ilsa's Clinic (`134`)."
+    "comment": "**The same pattern in Rain Courier (`ringside-couriers`, pass 2, stitched):** Two Crews, One Route's offer card says \"Step 1 is timed: 30 seconds, from when you step outside\" for \"Reach Ilsa's Clinic in Lantern Ring\", shown inside Ilsa's Clinic (`134`).",
+    "posted": true
   },
   {
     "number": 87,
     "seen_add": [
       "ringside-couriers-16"
     ],
-    "comment": "**Seen on screen in Rain Courier (`ringside-couriers`, pass 2, stitched):** the Patrol Cruiser the player took is the red civilian sports coupe with no light bar, beside two Riot Wardens (`097`); the Cargo Hauler is the burnt-orange pickup in the Rust Yards (`083`). The burning Comet is drawn as a burnt car (new issue, study key a-136)."
+    "comment": "**Seen on screen in Rain Courier (`ringside-couriers`, pass 2, stitched):** the Patrol Cruiser the player took is the red civilian sports coupe with no light bar, beside two Riot Wardens (`097`); the Cargo Hauler is the burnt-orange pickup in the Rust Yards (`083`). The burning Comet is drawn as a burnt car (new issue, study key a-136).",
+    "posted": true
   },
   {
     "number": 103,
     "seen_add": [
       "ringside-couriers-19"
     ],
-    "comment": "**Confirmed on screen in Rain Courier (`ringside-couriers`, pass 2, stitched):** the map's place list and legend say \"Garage (repair, lose the police)\" in a game whose law is the Spire Security (`019`)."
+    "comment": "**Confirmed on screen in Rain Courier (`ringside-couriers`, pass 2, stitched):** the map's place list and legend say \"Garage (repair, lose the police)\" in a game whose law is the Spire Security (`019`).",
+    "posted": true
   },
   {
     "number": 110,
     "seen_add": [
       "ringside-couriers-24"
     ],
-    "comment": "**Won on foot in Rain Courier (`ringside-couriers`, pass 2, stitched):** the Ring Race (\"Race a borrowed Comet\") was finished twice by running, in 27 s and 25 s inside its 30 s timer; no borrowed Comet appeared (`025`–`035`, `106`–`111`)."
+    "comment": "**Won on foot in Rain Courier (`ringside-couriers`, pass 2, stitched):** the Ring Race (\"Race a borrowed Comet\") was finished twice by running, in 27 s and 25 s inside its 30 s timer; no borrowed Comet appeared (`025`–`035`, `106`–`111`).",
+    "posted": true
   },
   {
     "number": 134,
     "seen_add": [
       "ringside-couriers-37"
     ],
-    "comment": "**Another mismatch in Rain Courier (`ringside-couriers`, pass 2, stitched):** run down by a pursuing Interceptor at 4 stars while walking on the pavement, the card says \"YOU FELL ... An Interceptor ran you down in Lantern Ring. Keep to the pavement and watch the road before you cross.\" (`124`). The pursuit car is filed on its own (study key a-138)."
+    "comment": "**Another mismatch in Rain Courier (`ringside-couriers`, pass 2, stitched):** run down by a pursuing Interceptor at 4 stars while walking on the pavement, the card says \"YOU FELL ... An Interceptor ran you down in Lantern Ring. Keep to the pavement and watch the road before you cross.\" (`124`). The pursuit car is filed on its own (study key a-138).",
+    "posted": true
   },
   {
     "number": 140,
     "seen_add": [
       "ringside-couriers-34"
     ],
-    "comment": "**More in Rain Courier (`ringside-couriers`, pass 2, stitched) (9 DOM findings):** the NEXT panel over the Tide Docks and Rust Yards banners (`028`, `082`), the Rain Charm and Moss chips under the Rust Yards banner (`082`), the act chip at \"Act 2 of 3\" and \"Act 3 of 3\" over dialogue boxes (`065`, `075`); the cut THEN line again (`036`, `075`, that part is #141)."
+    "comment": "**More in Rain Courier (`ringside-couriers`, pass 2, stitched) (9 DOM findings):** the NEXT panel over the Tide Docks and Rust Yards banners (`028`, `082`), the Rain Charm and Moss chips under the Rust Yards banner (`082`), the act chip at \"Act 2 of 3\" and \"Act 3 of 3\" over dialogue boxes (`065`, `075`); the cut THEN line again (`036`, `075`, that part is #141).",
+    "posted": true
   },
   {
     "number": 148,
     "seen_add": [
       "ringside-couriers-29"
     ],
-    "comment": "**Again in Rain Courier (`ringside-couriers`, pass 2, stitched):** in Pim's Garage the shop-window prop fills the frame in front of the camera (`045`–`051`), and the Drip Loft shows only walls (`077`–`079`). A related case outdoors, a sign between the camera and the player, is filed on its own (study key a-137)."
+    "comment": "**Again in Rain Courier (`ringside-couriers`, pass 2, stitched):** in Pim's Garage the shop-window prop fills the frame in front of the camera (`045`–`051`), and the Drip Loft shows only walls (`077`–`079`). A related case outdoors, a sign between the camera and the player, is filed on its own (study key a-137).",
+    "posted": true
   }
 ]

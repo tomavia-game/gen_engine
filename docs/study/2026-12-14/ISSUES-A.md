@@ -1,6 +1,6 @@
 # Round A issues
 
-135 GitHub issues; tracking issue [#123](https://github.com/tomavia-game/gen_engine/issues/123). Label `study-2026-12-14`; each also carries `stream:<owner>`, `area:<package>` and `severity:<level>`. Source: `issues-a.json` (filed with `scripts/study/file-issues.mjs`); comments added to existing issues from the real-player passes: `issues-a-additions.json` (52). What to check for each after a deploy: `CHECK-AFTER-DEPLOY.md`.
+138 GitHub issues; tracking issue [#123](https://github.com/tomavia-game/gen_engine/issues/123). Label `study-2026-12-14`; each also carries `stream:<owner>`, `area:<package>` and `severity:<level>`. Source: `issues-a.json` (filed with `scripts/study/file-issues.mjs`); comments added to existing issues from the real-player passes: `issues-a-additions.json` (64). What to check for each after a deploy: `CHECK-AFTER-DEPLOY.md`.
 
 | Owner | Blocker | Major | Minor | Polish | Total |
 |---|---|---|---|---|---|
@@ -10,10 +10,10 @@
 | E | 0 | 0 | 1 | 1 | 2 |
 | F | 0 | 2 | 0 | 2 | 4 |
 | G | 0 | 7 | 2 | 1 | 10 |
-| I | 0 | 7 | 5 | 1 | 13 |
-| K | 2 | 8 | 26 | 4 | 40 |
+| I | 0 | 7 | 5 | 2 | 14 |
+| K | 2 | 8 | 27 | 5 | 42 |
 | L | 4 | 8 | 22 | 7 | 41 |
-| **All** | 6 | 38 | 65 | 26 | 135 |
+| **All** | 6 | 38 | 66 | 28 | 138 |
 
 ## Stream B
 
@@ -34,7 +34,7 @@
 | [#91](https://github.com/tomavia-game/gen_engine/issues/91) | minor | sim | Riding a mount over a building's doorway takes the rider inside on foot | sky-shepherd-14 |
 | [#130](https://github.com/tomavia-game/gen_engine/issues/130) | minor | sim | The Revolver the story hands over has no rounds, and the tutorial tells the player to fire it | cannery-row-22, ringside-couriers-27 |
 | [#131](https://github.com/tomavia-game/gen_engine/issues/131) | minor | sim | The Beer Truck is no faster than running, so the timed crate run is done on foot | cannery-row-27 |
-| [#134](https://github.com/tomavia-game/gen_engine/issues/134) | minor | runtime | The knockout card does not fit what happened: "You fell" for spikes, no card at all for an arrest | hotel-heron-19, cannery-row-26, ringside-couriers-33, hotel-heron-24 |
+| [#134](https://github.com/tomavia-game/gen_engine/issues/134) | minor | runtime | The knockout card does not fit what happened: "You fell" for spikes, no card at all for an arrest | hotel-heron-19, cannery-row-26, ringside-couriers-33, hotel-heron-24, ringside-couriers-37 |
 | [#139](https://github.com/tomavia-game/gen_engine/issues/139) | polish | sim | In top view the player walks into the person they talk to and the two sprites merge | hotel-heron-21 |
 | [#153](https://github.com/tomavia-game/gen_engine/issues/153) | minor | runtime | A companion's orders take the action keys: with Moss beside you the Drip Loft cannot be bought | ringside-couriers-28, cannery-row-31 |
 | [#154](https://github.com/tomavia-game/gen_engine/issues/154) | minor | runtime | A key press meant for the last dialogue restarted the game from the end card: the first win was lost | hotel-heron-23 |
@@ -103,6 +103,7 @@
 | [#146](https://github.com/tomavia-game/gen_engine/issues/146) | major | pipeline | The rain-soaked orbital station is drawn as a dry red-brick old town under a blue sky | ringside-couriers-25 |
 | [#163](https://github.com/tomavia-game/gen_engine/issues/163) | polish | pipeline | A safehouse bed inside a cottage is drawn as a whole log cabin | sky-shepherd-24 |
 | [#165](https://github.com/tomavia-game/gen_engine/issues/165) | minor | pipeline | A village district's open ground is indoor wooden floorboards, meeting the meadow in straight seams | sky-shepherd-26 |
+| [#173](https://github.com/tomavia-game/gen_engine/issues/173) | polish | pipeline | A burning hover-bike is drawn as a burnt four-wheeled car while it is still being ridden | ringside-couriers-35 |
 
 ## Stream K
 
@@ -148,6 +149,8 @@
 | [#159](https://github.com/tomavia-game/gen_engine/issues/159) | minor | worldgen | A shop stall is placed on a house's doorway: walking up to the shopkeeper takes the player inside | sky-shepherd-20 |
 | [#160](https://github.com/tomavia-game/gen_engine/issues/160) | minor | runtime | After leaving a building the chase camera is inside the roof or a wall | sky-shepherd-21 |
 | [#164](https://github.com/tomavia-game/gen_engine/issues/164) | minor | sim | The hunger hint is shown in a game with no hunger, and the taming food sits on the eat key | sky-shepherd-25 |
+| [#174](https://github.com/tomavia-game/gen_engine/issues/174) | minor | runtime | A world sign comes between the chase camera and the player: a giant "d" covers 40% of the screen in a fight | ringside-couriers-36 |
+| [#175](https://github.com/tomavia-game/gen_engine/issues/175) | polish | sim | At 4 stars an Interceptor runs over a bystander and its own marksman on the way to the player | ringside-couriers-37 |
 
 ## Stream L
 
