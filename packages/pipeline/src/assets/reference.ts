@@ -8,6 +8,9 @@
  *   (the matching model sees it first) without overriding a good offline pick.
  * - Sprite reuse: a sprite drawn for a close game whose look matches closely fills a slot that
  *   would otherwise get a new sprite, so no image call is made and the image budget is kept.
+ *   Its bytes are copied into the new game (fetched from the source URL, stored with
+ *   `host.putAsset`), so the new game never points at another game's files and survives that
+ *   game being removed (design review 1, ruling 20). A sprite that cannot be copied is not reused.
  * - World slots: a world slot key the close game also had takes its choice first, when that
  *   asset is already among the slot's suitable candidates.
  *
@@ -16,7 +19,8 @@
  * fits what its look tags say the character is (figure.ts), and no asset another member of the
  * slot's group already holds is taken.
  */
-import type { Asset, AssetManifest, GameSpec, PackArt, PackSprite, ReferencePack, ReferenceRole, ResolvedAssets } from "@gen/spec";
+import type { Asset, AssetManifest, GameSpec, PackArt, PackSprite, PipelineHost, ReferencePack, ReferenceRole, ResolvedAssets } from "@gen/spec";
+import { slug } from "../util/text";
 import { entitySlots, type SlotNeed } from "./slots";
 import type { Candidate } from "./offline";
 import { figureOf, fitsFigure, isCastSlot } from "./figure";
@@ -93,10 +97,58 @@ interface Used {
   from: string;
 }
 
+/** A copied sprite larger than this is not reused (a processed sprite is well under a megabyte). */
+export const SPRITE_COPY_MAX_BYTES = 4 * 1024 * 1024;
+export const SPRITE_COPY_TIMEOUT_MS = 8_000;
+
+/** Where a reused sprite's bytes are copied to: the new game's own asset store. */
+export interface SpriteCopyTarget {
+  gameId: string;
+  host: Pick<PipelineHost, "putAsset">;
+  log?: (s: string) => void;
+}
+
+const EXT_TYPES: Record<string, string> = { png: "image/png", webp: "image/webp", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif" };
+const TYPE_EXTS: Record<string, string> = { "image/png": "png", "image/webp": "webp", "image/jpeg": "jpg", "image/gif": "gif" };
+
+/**
+ * The bytes and content type of a sprite at `url`, or a reason it cannot be copied. Only http(s)
+ * URLs are fetched (the CLI host's `assets/<name>` and file URLs are not); a failed or slow fetch,
+ * a non-image reply or one over SPRITE_COPY_MAX_BYTES gives a reason. Never throws.
+ */
+export async function fetchSprite(url: string, doFetch: typeof fetch | undefined, timeoutMs = SPRITE_COPY_TIMEOUT_MS): Promise<{ bytes: Uint8Array; type: string; ext: string } | { reason: string }> {
+  if (!/^https?:\/\//i.test(url)) return { reason: "not an http(s) URL" };
+  if (typeof doFetch !== "function") return { reason: "no fetch" };
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await doFetch(url, { signal: controller.signal });
+    if (!res.ok) return { reason: `HTTP ${res.status}` };
+    const extOfUrl = (url.split(/[?#]/)[0]!.match(/\.([a-z0-9]+)$/i)?.[1] ?? "").toLowerCase();
+    const header = (res.headers.get("content-type") ?? "").split(";")[0]!.trim().toLowerCase();
+    const type = header || EXT_TYPES[extOfUrl] || "";
+    if (!type.startsWith("image/")) return { reason: `not an image (${type || "no content type"})` };
+    const declared = Number(res.headers.get("content-length") ?? 0);
+    if (declared > SPRITE_COPY_MAX_BYTES) return { reason: "too large" };
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    if (!bytes.length) return { reason: "empty" };
+    if (bytes.length > SPRITE_COPY_MAX_BYTES) return { reason: "too large" };
+    const ext = TYPE_EXTS[type] ?? (EXT_TYPES[extOfUrl] ? extOfUrl : "png");
+    return { bytes, type, ext };
+  } catch (err) {
+    return { reason: String((err as Error)?.message ?? err).slice(0, 120) };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export class ReferenceUse {
   private art = new Map<string, Used>();
   private sprites = new Map<string, Used>();
   private world = new Map<string, Used>();
+
+  /** `opts.fetch`: tests; the fetch that copies a reused sprite's bytes (default: the global fetch). */
+  constructor(private opts: { fetch?: typeof fetch } = {}) {}
 
   /**
    * Call site 1 (AssetJob.matchEntities, after the offline picks): proven art choices for the
@@ -154,10 +206,13 @@ export class ReferenceUse {
 
   /**
    * Call site 2 (top of AssetJob.generateSprites): close sprites fill the slots that would get a
-   * generated sprite, before any image is asked for. `generated` is changed in place.
+   * generated sprite, before any image is asked for. `generated` is changed in place. Each chosen
+   * sprite's bytes are copied into this game (`target`), and the slot and manifest entry carry the
+   * new URL; a sprite that cannot be copied leaves its slot to normal generation.
    */
-  reuseSprites(pack: ReferencePack | null | undefined, spec: GameSpec, picks: Map<string, PickLike>, generated: Map<string, { slot: Slot; asset: Asset }>): void {
+  async reuseSprites(pack: ReferencePack | null | undefined, spec: GameSpec, picks: Map<string, PickLike>, generated: Map<string, { slot: Slot; asset: Asset }>, target: SpriteCopyTarget): Promise<void> {
     if (!pack?.sprites.length) return;
+    const chosen: { key: string; s: PackSprite; i: number }[] = [];
     const needs = entitySlots(spec)
       .filter((n) => n.genPriority > 0 && !generated.has(n.key))
       .filter((n) => {
@@ -178,10 +233,27 @@ export class ReferenceUse {
         .sort((x, y) => y.m.score - x.m.score || y.s.score - x.s.score || x.i - y.i)[0];
       if (!best) continue;
       usedSprites.add(best.s);
-      const id = refId(best.s, best.i);
-      generated.set(need.key, { slot: { asset: id, url: best.s.url }, asset: { ...best.s.asset, id, file: best.s.url } });
-      this.sprites.set(need.key, { asset: id, from: best.s.from });
+      chosen.push({ key: need.key, s: best.s, i: best.i });
     }
+    const doFetch = this.opts.fetch ?? globalThis.fetch;
+    await Promise.all(chosen.map(async ({ key, s, i }) => {
+      const got = await fetchSprite(s.url, doFetch);
+      if ("reason" in got) {
+        target.log?.(`[references] sprite for ${key} not reused (${got.reason}); it will be drawn new`);
+        return;
+      }
+      let url: string;
+      try {
+        url = await target.host.putAsset(target.gameId, `${slug(key)}.${got.ext}`, got.bytes, got.type);
+      } catch (err) {
+        target.log?.(`[references] sprite for ${key} not reused (store failed: ${String((err as Error)?.message ?? err).slice(0, 120)})`);
+        return;
+      }
+      if (!url) return;
+      const id = refId(s, i);
+      generated.set(key, { slot: { asset: id, url }, asset: { ...s.asset, id, file: url } });
+      this.sprites.set(key, { asset: id, from: s.from });
+    }));
   }
 
   /**

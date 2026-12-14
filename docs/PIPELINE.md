@@ -70,6 +70,9 @@ The pipeline reads its configuration from `host.env`. On AWS these are Lambda en
 | `PIPELINE_DEADLINE_MS` | 170000 | Overall deadline. |
 | `PIPELINE_NO_IMAGES` | unset | `1` turns image generation off (smoke runs do this unless a prompt asks for images). |
 | `PIPELINE_TEXT_PASS` | unset | `measure` runs the text checks and the comprehension check but changes no text. |
+| `PIPELINE_ELEMENTS` | unset | `1` offers gameplay elements to the encounters stage (on by default under `MODEL_PRESET=savant`); `0` turns them off everywhere. See "Gameplay elements". |
+| `PIPELINE_REFERENCES` | `art` | The reference library ([REFERENCES.md](REFERENCES.md)): `0` or `off` makes no reference check (the game's own card is still built); `art` reuses art, world slots and sprites of close published games; `all` also shows the writing stages the set-ups those games proved. |
+| `PIPELINE_TELEMETRY` | unset | `0` ignores the play data the host gives through `playData` (how people fared, lessons, calibration). |
 | `PIPELINE_MAX_TOKENS` | unset | Test hook: `"narrative:300,tables:200"` caps a stage's output tokens to exercise truncation handling. |
 
 The server adds its own guards before the pipeline runs: a per-IP daily job limit and a global daily spend cap (see [OPERATIONS.md](OPERATIONS.md)).

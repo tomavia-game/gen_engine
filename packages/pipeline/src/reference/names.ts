@@ -12,6 +12,7 @@
  * somewhat alike does harm, avoiding its hero's name does none. Scoring is the offline score
  * (axes and keywords, no embedding call) so the list is ready before the brief is written.
  */
+import { referenceMode } from "./mode";
 import type { PipelineHost, ReferenceCard } from "@gen/spec";
 import { queryOf } from "./query";
 import { admissible, similarity, type ReferenceQuery } from "./similarity";
@@ -33,11 +34,10 @@ export const NAMES_LOAD_MS = 3000;
 
 /**
  * PIPELINE_REFERENCES: "0" switches references off, names included; "art" (the default) and
- * "all" both avoid names, since that costs nothing and protects the story. A tiny local reader
- * so this file does not depend on reference/mode.ts; the lead may swap it for referenceMode(env).
+ * "all" both avoid names, since that costs nothing and protects the story.
  */
 export function namesOn(env: Record<string, string | undefined>): boolean {
-  return (env.PIPELINE_REFERENCES ?? "").trim() !== "0";
+  return referenceMode(env) !== "off";
 }
 
 /** The names to avoid from these cards for this query: deduped (case-insensitive), at most NAMES_MAX. */

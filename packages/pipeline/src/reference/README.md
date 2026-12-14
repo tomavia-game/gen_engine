@@ -13,7 +13,9 @@ finds close games during generation (design: `docs/feedback/streams/f-gallery.md
 | `embed.ts` | `embedText`, `withEmbedding`: `text-embedding-3-small`, 256 dimensions; undefined on any failure |
 | `similarity.ts` | `REFERENCE_TUNING` (every number), `similarity`, `closest`, `lookMatch` |
 | `query.ts`, `pack.ts` | `queryOf(...)`, `buildPack(query, cards)` (null below the threshold) |
-| `check.ts` | `referenceCheck({ host, axes, open, prompt, mature })`: load, pre-filter, embed only when it can matter, pack |
+| `check.ts` | `referenceCheck({ host, axes, open, prompt, mature })`: load, pre-filter, rank by play data, embed only when it can matter, pack |
+| `mode.ts` | `referenceMode(env)` (`PIPELINE_REFERENCES`: `off`, `art` by default, `all`) and `packForMode(pack, mode)`, the pack the stages see |
+| `people.ts` | `playIndex(host)` (the index from `host.playData`, none under `PIPELINE_TELEMETRY=0`) and `withPeople(cards, index)` |
 | `testkit.ts` | Fixture bundles, reports, requests and cards for tests |
 
 Rules the tests hold:
@@ -25,6 +27,16 @@ Rules the tests hold:
   as name and description. Sprite URLs are storage keys and are kept as they are.
 - **Close enough or nothing.** Different kind or view scores 0; below `useAt` nothing is used.
 - **The mature rule.** A card made with the 18+ confirmation scores 0 for a request without it.
+- **Set-ups only from games that passed the human check.** A card records the human profile's
+  verdict, difficulty and minutes (`outcome.human`, nothing else from the report). Only a card
+  whose verdict is `"ok"` lends enemies, bosses (with their balance and bot fight), regions and the
+  open-world set-up to a pack; any other card lends art, world slots and sprites only.
+- **The switch.** `PIPELINE_REFERENCES=0` (or `off`) makes no check: no card is loaded and no
+  embedding is asked for; the game's own card is still built. Unset or `art`: the pack the stages
+  see has no combinations, so no prompt gets the "Proven in similar games" block and the reuse
+  note offers none. `all`: art and the block.
+- **Play data through the host.** `withPeople` reads the index `host.playData()` returns; there is
+  no bundled file. No method, null, an error or `PIPELINE_TELEMETRY=0` give the plain ranking.
 - **Offline fallback.** Without embeddings (or when the call fails) the score is axes and keywords.
 - **Deterministic.** Same input, same card; no clock, no randomness.
 
