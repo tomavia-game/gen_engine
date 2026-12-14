@@ -271,6 +271,7 @@ export const CODES = {
   "human.boss_floor": { severity: "warn", desc: "A boss is inside the difficulty's window only with a multiplier at its floor (HUMAN_STEER, HUMAN_ADDS.floor): something else in the arena (its summons, the region's other enemies) does the damage." },
   "human.boss_unmet": { severity: "warn", desc: "A boss the game requires (the win condition, a boss gate or a main quest's defeat stage) was never met by the main playthrough. Error when the win condition names it; it is then fought from an injected situation and balanced like the others." },
   "human.boss_trivial": { severity: "warn", desc: "The difficulty's human profile wins a boss at the first try on every seed losing almost nothing, even after balancing for it." },
+  "human.kept": { severity: "info", desc: "A revision kept a boss's stored multipliers (VerifyOptions.keep): the edit did not touch it and the human profile did not find it too hard at them (an easy fight, or one the budget could not fully judge, is kept too). See report.kept." },
   "human.balanced": { severity: "info", desc: "A boss was brought into the difficulty's window for its human profile (see report.balance)." },
   "human.region_hard": { severity: "warn", desc: "A region outside a boss fight cost the human profile more falls than the difficulty allows; its enemies' damage was lowered." },
   "human.jump_tight": { severity: "warn", desc: "A jump on the way was missed repeatedly by the human profile: it needs near-perfect timing." },

@@ -12,6 +12,7 @@ import type { Ctx, StaticOptions } from "./context";
 import { runStatic } from "./static";
 import { evaluateChecklist } from "./checklist";
 import { DYNAMIC_STAGES } from "./dynamic";
+import { finishKeep } from "./dynamic/keep";
 
 export interface StageContext {
   /** The spec as given to verify. Never mutated. */
@@ -108,6 +109,8 @@ export function createVerify(opts: CreateVerifyOptions = {}): Verify {
         message: "No playtest stage ran, so ok reflects static checks only.",
       });
     }
+    // A revision that keeps a stored balance says, per key, what was kept and what was tuned again and why.
+    if (options.keep && dynamicRan) finishKeep(ctx, report);
     // Contract: ok needs no errors and a winning playtest. Until playtests exist (or when skipped), static issues decide.
     report.ok = !hasErrors(report.issues) && (report.playtests.length === 0 || report.playtests.some((p) => p.outcome === "won"));
     report.ms = performance.now() - t0;
