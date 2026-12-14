@@ -328,6 +328,10 @@ async function finish() {
   }
   writeReport(run, out);
   say(`report: ${join(out, "report.md")}`);
+  // Leave the page as a person closing the tab does, so the player's telemetry batch is sent.
+  // (navigator.webdriver is never masked: the site can tell this is a scripted session.)
+  await page.goto("about:blank", { timeout: 15000 }).catch(() => {});
+  await new Promise((r) => setTimeout(r, 1000));
   await browser.close().catch(() => {});
 }
 
