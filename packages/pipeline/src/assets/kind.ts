@@ -70,6 +70,10 @@ const THINGS: Record<string, string[]> = {
   golem: ["golem", "construct", "colossus"],
 };
 
+/** The kinds of object this file knows, and the word that names each (the generated-sprite judge describes images in them: visuals/judge.ts). */
+export const THING_KINDS: readonly string[] = Object.keys(THINGS);
+export const thingWord = (kind: string): string | undefined => THINGS[kind]?.[0];
+
 /**
  * The kinds of object a body can be (an enemy that is a cloud, a living book, a nest, a pipe). Worn and carried
  * things are left out: an enemy in "heavy black armor" is not a suit of armour, nor one with a lantern a lamp.
@@ -104,6 +108,9 @@ const lookup = (groups: Record<string, string[]>) => {
 const THING_OF = lookup(THINGS);
 const BODY_THING_OF = new Map([...THING_OF].filter(([, g]) => BODY_THINGS.has(g)));
 const PEOPLE_OF = lookup(PEOPLE);
+/** The kinds of person this file tells apart (police, criminal), and the word that names each (visuals/judge.ts). */
+export const PEOPLE_KINDS: readonly string[] = Object.keys(PEOPLE);
+export const peopleWord = (kind: string): string | undefined => (kind === "criminal" ? "gangster" : PEOPLE[kind]?.[2]);
 const ALL_GROUPS: Record<string, string[]> = { ...THINGS, ...PEOPLE };
 const GROUP_WORDS = new Map(Object.entries(ALL_GROUPS).map(([g, ws]) => [g, new Set(ws.map(stem))]));
 

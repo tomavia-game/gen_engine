@@ -6,23 +6,24 @@
  "slots": {
   "player": {
    "ok": [
-    "chr_ranger_girl"
+    "chr_ranger_girl",
+    "chr_archive_librarian"
    ],
-   "why": "The young ranger’s green hooded cloak gives her the settler’s silhouette, though she carries a bow rather than a satchel."
+   "why": "The ranger has the settler’s hooded outdoor silhouette, while the librarian offers a young traveler in a long green layer with a satchel."
   },
   "enemy:gloomling": {
    "ok": [
     "enm_m_shadow_imp",
     "enm_shadow_imp"
    ],
-   "why": "Both are small shadow imps, with the inky, white-eyed imp matching the gloomling exactly."
+   "why": "Both are small shadow imps with conspicuous eyes, and the inky white-eyed one matches exactly."
   },
   "enemy:mire_wisp": {
    "ok": [
     "enm_m_bog_wisp",
     "enm_flame_wisp"
    ],
-   "why": "The bog wisp has the exact sickly glow and tail, while the flame wisp has a recolourable core and wispy trail."
+   "why": "Both read as hovering wisps with trailing light, with the bog wisp already matching the swamp palette."
   },
   "enemy:stone_beetle": {
    "ok": [
@@ -32,37 +33,35 @@
    "why": "Both are charging beetles with prominent shells, and the horned beetle’s thick plates look most like rock."
   },
   "enemy:delve_crawler": {
-   "ok": [],
-   "why": "None has the centipede’s long plated body lined with legs; the cave worm and spider each lack half that silhouette."
+   "ok": [
+    "enm_alien_crawler"
+   ],
+   "why": "The many-legged crawler can read as a centipede-like ambusher, unlike the distinctly spider-, beetle-, and scorpion-shaped alternatives."
   },
   "enemy:ash_hound": {
    "ok": [
     "enm_m_ash_hound"
    ],
-   "why": "The lean grey hound’s ember-flecked fur matches the ash hound directly."
+   "why": "Its lean canine shape and ember-flecked grey fur identify it as the ash hound."
   },
   "enemy:ember_imp": {
    "ok": [
     "enm_fire_imp",
     "enm_winged_imp"
    ],
-   "why": "Both are little imps wielding fire in their hands, with the red fire imp closest in appearance."
+   "why": "Both are little fire imps with a fiery attack in hand, with the red fireball wielder closest to the coal thrower."
   },
   "proj:ember_imp": {
    "ok": [
-    "prj_lava_ball",
-    "prj_spark_bolt",
-    "prj_fireball"
+    "prj_lava_ball"
    ],
-   "why": "The lava ball’s dark crust looks like a tossed coal, while the spark and fireball also read as thrown embers."
+   "why": "The cracked black crust around glowing lava distinguishes the shot from ordinary light or fire."
   },
   "enemy:spire_sentinel": {
    "ok": [
-    "enm_obsidian_brute",
-    "enm_ember_knight",
-    "enm_stone_statue"
+    "enm_ember_knight"
    ],
-   "why": "The obsidian golem has the exact glowing fissures, while the charred knight and stone statue capture the armoured guard and statue forms respectively."
+   "why": "The solid black armor and orange glow give this guard the look of a heated obsidian knight."
   },
   "boss:hollow_king": {
    "ok": [
@@ -72,23 +71,16 @@
   },
   "proj:hollow_king": {
    "ok": [
-    "prj_lava_ball",
-    "prj_fireball",
-    "prj_spark_bolt",
-    "prj_sun_orb_shot"
+    "prj_lava_ball"
    ],
-   "why": "All four read as magical fire shots, with the lava ball’s dark crust and molten glow echoing the king’s armour."
-  },
-  "npc:bramble": {
-   "ok": [],
-   "why": "None depicts a scarecrow with a pumpkin lantern head; a farm worker’s straw hat alone does not convey Bramble."
+   "why": "The glowing ball of crusted magma depicts the king’s lava projectile directly."
   },
   "npc:ottoline": {
    "ok": [
     "npc_ghost_lady",
     "npc_ghost_grandmother"
    ],
-   "why": "Both read as female apparitions, though neither has Ottoline’s candle-topped mining helmet."
+   "why": "Both read as female village spirits, though neither has the miner’s candle helmet and the grandmother carries knitting gear."
   },
   "item:oak_log": {
    "ok": [
@@ -148,13 +140,13 @@
     "itm_red_berries",
     "itm_berries"
    ],
-   "why": "Both depict handfuls of berries, with the red berries matching without recoloring."
+   "why": "Both show a handful of loose berries, with the red variety matching without recoloring."
   },
   "item:wood_axe": {
    "ok": [
     "itm_wooden_axe"
    ],
-   "why": "The carved wooden axe head identifies the crude tool tier."
+   "why": "Its carved wooden head identifies the crude wooden tool rather than a higher-tier axe."
   },
   "item:wood_pick": {
    "ok": [
@@ -166,7 +158,7 @@
    "ok": [
     "itm_stone_axe"
    ],
-   "why": "The chipped stone axe head is visibly lashed to its handle."
+   "why": "The chipped stone head and cord binding distinguish this axe from the wooden and metal versions."
   },
   "item:stone_pick": {
    "ok": [
@@ -183,9 +175,11 @@
   },
   "item:sword_item": {
    "ok": [
-    "itm_iron_sword"
+    "itm_iron_sword",
+    "itm_short_sword",
+    "itm_long_sword"
    ],
-   "why": "The plain iron sword is the requested inventory weapon."
+   "why": "The iron sword is exact, and the short and long swords also read as conventional metal blades."
   },
   "item:sunkey": {
    "ok": [
@@ -199,7 +193,7 @@
   },
   "item:cobble_wall_item": {
    "ok": [],
-   "why": "A single clay brick does not look like a section of cobblestone masonry."
+   "why": "A single clay brick is masonry material, not a recognizable section of cobblestone wall."
   },
   "item:workbench_item": {
    "ok": [],
@@ -221,20 +215,20 @@
    "ok": [
     "itm_torch_stick"
    ],
-   "why": "The unlit wooden torch is recognizable as the placeable light source."
+   "why": "The wooden torch has the right handheld shape even though it is unlit."
   },
   "item:raw_venison": {
    "ok": [
     "itm_raw_meat"
    ],
-   "why": "The uncooked red cut of meat suits raw venison."
+   "why": "The raw red steak reads as uncooked venison without implying a different preparation."
   },
   "item:roast_venison": {
    "ok": [
     "itm_roast_leg",
     "itm_roast_meat"
    ],
-   "why": "Both depict individual portions of browned meat on the bone."
+   "why": "Both show browned meat on a bone, and the roast leg most closely resembles a serving of venison."
   },
   "item:wheat": {
    "ok": [
@@ -252,20 +246,19 @@
   },
   "item:milk": {
    "ok": [
-    "itm_milk_pail",
-    "itm_milk_bottle"
+    "itm_milk_pail"
    ],
-   "why": "Both depict milk, but only the wooden pail matches the requested farm container."
+   "why": "The white milk in a wooden pail matches the pickup without needing to show the goat."
   },
   "item:fishing_rod": {
    "ok": [],
-   "why": "None has a fishing pole and line."
+   "why": "The bamboo chime shares the material but not the pole-and-line silhouette, and none of the tools is a rod."
   },
   "item:raw_trout": {
    "ok": [
     "itm_raw_fish"
    ],
-   "why": "The whole uncooked silver fish reads as a freshly caught trout."
+   "why": "The whole raw silver fish reads naturally as a freshly caught trout."
   },
   "item:grilled_trout": {
    "ok": [
@@ -283,7 +276,7 @@
     "itm_bronze_coin",
     "itm_gold_coin"
    ],
-   "why": "The worn bronze coin matches the relic, and the star-stamped coin offers a similar celestial motif."
+   "why": "The bronze coin captures the worn metal, while the gold coin offers a single stamped celestial emblem."
   },
   "item:miners_note": {
    "ok": [
@@ -291,7 +284,7 @@
     "itm_torn_page",
     "itm_wax_letter"
    ],
-   "why": "All depict a loose written message, with the folded plain note closest to the miner's paper."
+   "why": "The folded note is exact in form, while the scribbled page and folded letter remain recognizable paper messages."
   },
   "item:forge_note": {
    "ok": [
@@ -305,23 +298,26 @@
     "wpn_wrapped_fist",
     "wpn_gloved_fist"
    ],
-   "why": "Both show an unarmed clenched fist, with the wrapped version leaving more skin visible."
+   "why": "Both show an unarmed punching fist, with the knuckle wraps leaving more of the bare hand visible."
   },
   "weapon:iron_sword": {
    "ok": [
-    "wpn_steel_shortsword"
+    "wpn_steel_shortsword",
+    "wpn_knight_longsword"
    ],
-   "why": "Its plain metal blade and brown leather grip match the iron sword’s visible features."
+   "why": "Both read as conventional metal swords, and the shortsword specifically has the requested leather grip."
   },
   "weapon:sling": {
    "ok": [
     "wpn_hunting_sling"
    ],
-   "why": "The stone pouch and loose leather straps identify a sling rather than a forked slingshot."
+   "why": "Its leather pouch and hanging straps identify a hand sling rather than a forked slingshot."
   },
   "proj:sling": {
-   "ok": [],
-   "why": "The slot specifies no projectile, and none of the sprites depicts a sling stone."
+   "ok": [
+    "prj_pebble_spread"
+   ],
+   "why": "The small grey pebbles are recognizable sling ammunition in flight."
   }
  },
  "updates": [
@@ -349,6 +345,39 @@
     "weapon:fists",
     "weapon:iron_sword",
     "weapon:sling"
+   ]
+  },
+  {
+   "date": "2026-12-14",
+   "promptHash": "861003113309729729f406ec09b2b307271918013a91f5504b4ad7cede7e6ad6",
+   "slots": [
+    "player",
+    "enemy:gloomling",
+    "enemy:mire_wisp",
+    "enemy:delve_crawler",
+    "enemy:ash_hound",
+    "enemy:ember_imp",
+    "proj:ember_imp",
+    "enemy:spire_sentinel",
+    "proj:hollow_king",
+    "npc:ottoline",
+    "item:berries",
+    "item:wood_axe",
+    "item:stone_axe",
+    "item:sword_item",
+    "item:cobble_wall_item",
+    "item:torch_item",
+    "item:raw_venison",
+    "item:roast_venison",
+    "item:milk",
+    "item:fishing_rod",
+    "item:raw_trout",
+    "item:sun_coin",
+    "item:miners_note",
+    "weapon:fists",
+    "weapon:iron_sword",
+    "weapon:sling",
+    "proj:sling"
    ]
   }
  ]

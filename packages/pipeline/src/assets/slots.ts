@@ -8,6 +8,7 @@ import { slot, type AssetKind, type BossAttack, type GameSpec } from "@gen/spec"
 import { pronounSex, titleWords } from "./figure";
 import { buildWorld, listSlots } from "@gen/worldgen";
 import { creatureShot, headNouns, weaponShot } from "./shots";
+import { onScreen } from "./onscreen";
 
 export interface SlotNeed {
   key: string;
@@ -21,7 +22,12 @@ export interface SlotNeed {
   prefer: string[];
   /** World slots resolve by biome and role, with no model call. */
   world: boolean;
-  /** Custom-sprite priority when the library match is poor: higher first. 0 = never generate. */
+  /**
+   * The offline picker's order (offline.ts `resolveNeeds`: the hero and bosses claim art first) and the reuse of
+   * sprites from published games (reference.ts): the on-screen score (onscreen.ts) of the hero, the bosses and the
+   * three signature enemies, 0 for every other slot. It decides no image: which slots get one, and in what order,
+   * is onscreen.ts's rule alone (spend.ts, visuals/act.ts).
+   */
   genPriority: number;
   /** Slots whose asset should differ from others in the same group (enemies). */
   group?: string;
@@ -138,13 +144,12 @@ const WEAPON_ROLE = (kind: string, element: string): string[] =>
 export function entitySlots(spec: GameSpec): SlotNeed[] {
   const out: SlotNeed[] = [];
   const firstBiome = (pred: (r: GameSpec["regions"][number]) => boolean) => spec.regions.find(pred)?.biome;
-  const finalBoss = spec.win.kind === "boss" ? spec.win.ref : spec.regions.map((r) => r.boss).filter(Boolean).pop();
   const startBiome = spec.regions.find((r) => r.id === spec.start)?.biome;
   // In a city open world the people who shoot carry guns (shots.ts).
   const firearms = spec.open?.family === "city" || spec.open?.family === "both";
 
   const sexOf = castSex(spec);
-  out.push({ key: slot.player(), kind: "character", text: spec.player.look.tags, biome: startBiome, role: "hero", prefer: ["hero"], world: false, genPriority: 100, ...cast(spec.player.name, sexOf(spec.player.name, [])) });
+  out.push({ key: slot.player(), kind: "character", text: spec.player.look.tags, biome: startBiome, role: "hero", prefer: ["hero"], world: false, genPriority: onScreen(spec, slot.player()), ...cast(spec.player.name, sexOf(spec.player.name, [])) });
   out.push({ key: slot.portrait("player"), kind: "character", text: spec.player.look.tags, prefer: [], world: false, genPriority: 0, sameAs: slot.player() });
 
   // Signature enemies: the ones that appear most across regions, then the toughest.
@@ -157,7 +162,7 @@ export function entitySlots(spec: GameSpec): SlotNeed[] {
       key: slot.enemy(e.id), kind: "enemy", text: e.look.tags, group: "enemy", name: e.name,
       biome: firstBiome((r) => r.enemies.some((m) => m.enemy === e.id)),
       prefer: [...(ARCHETYPE_ROLES[e.archetype] ?? [e.archetype]), ...(e.flying ? ["flying"] : [])],
-      world: false, genPriority: rank < 3 ? 60 - rank * 5 : 0,
+      world: false, genPriority: rank < 3 ? onScreen(spec, slot.enemy(e.id)) : 0,
     });
     // What flies: a gun in the hand fires bullets, a bottle in the hand flies as a flask, else the element's shot (#88).
     if (SHOOTERS.has(e.archetype)) out.push({ key: slot.projectile(e.id), kind: "projectile", ...creatureShot(e.look.tags, e.element, firearms, firstBiome((r) => r.enemies.some((m) => m.enemy === e.id))), world: false, genPriority: 0 });
@@ -167,7 +172,7 @@ export function entitySlots(spec: GameSpec): SlotNeed[] {
     out.push({
       key: slot.boss(b.id), kind: "boss", text: b.look.tags, group: "boss", biome: firstBiome((r) => r.boss === b.id), ...cast(b.name, sexOf(b.name, [])),
       prefer: [...(b.flying ? ["flying"] : []), ...((b.look.scale ?? 1) >= 1.4 ? ["giant"] : []), ...patterns],
-      world: false, genPriority: b.id === finalBoss ? 90 : 70,
+      world: false, genPriority: onScreen(spec, slot.boss(b.id)),
     });
     if (b.phases.some((p) => p.attacks.some((a) => PROJECTILE_PATTERNS.has(a.pattern)))) {
       const el = b.phases.flatMap((p) => p.attacks).find((a) => a.element !== "none")?.element ?? "none";

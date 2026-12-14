@@ -1,0 +1,3652 @@
+{
+ "prompt": "A side-scrolling platformer where a lamplighter's apprentice climbs a stopped clock tower, relighting its lamps and restarting its gears before endless night falls on the town below.",
+ "seed": 1234,
+ "seconds": 95.7,
+ "usd": 0.52101,
+ "intake": {
+  "ok": true,
+  "summary": "Climb a stopped clock tower as a lamplighter’s apprentice, relight its lamps, restart its gears, and save the town from endless night."
+ },
+ "axes": {
+  "genre": "action_platformer",
+  "view": "side",
+  "combat": "close",
+  "choice": {
+   "view": "side",
+   "genre": "action_platformer",
+   "combat": "close",
+   "structure": "stages",
+   "progression": "abilities",
+   "narrative": "some",
+   "tone": "mysterious",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.4,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "openai:gpt-6-luna",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.1,
+   "stop": "completed",
+   "tokensIn": 4927,
+   "tokensOut": 727,
+   "usd": 0.000856
+  },
+  {
+   "label": "brief",
+   "model": "openai:gpt-6.2-astra",
+   "kind": "text",
+   "ok": true,
+   "seconds": 31.6,
+   "stop": "completed",
+   "tokensIn": 11406,
+   "tokensOut": 1546,
+   "usd": 0.153088
+  },
+  {
+   "label": "brief_extras",
+   "model": "openai:gpt-6.2-astra",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7.1,
+   "stop": "completed",
+   "tokensIn": 11328,
+   "tokensOut": 358,
+   "usd": 0.104944
+  },
+  {
+   "label": "encounters",
+   "model": "openai:gpt-6.2-sol",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.6,
+   "stop": "completed",
+   "tokensIn": 6665,
+   "tokensOut": 667,
+   "usd": 0.02
+  },
+  {
+   "label": "skeleton_people",
+   "model": "openai:gpt-6.2-sol",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.6,
+   "stop": "completed",
+   "tokensIn": 12786,
+   "tokensOut": 752,
+   "usd": 0.033092
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "openai:gpt-6.2-sol",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.9,
+   "stop": "completed",
+   "tokensIn": 13214,
+   "tokensOut": 1081,
+   "usd": 0.037238
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "openai:gpt-6.2-sol",
+   "kind": "text",
+   "ok": true,
+   "seconds": 18.4,
+   "stop": "completed",
+   "tokensIn": 12891,
+   "tokensOut": 1570,
+   "usd": 0.041482
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "openai:gpt-6.2-sol",
+   "kind": "text",
+   "ok": true,
+   "seconds": 25.8,
+   "stop": "completed",
+   "tokensIn": 13348,
+   "tokensOut": 2235,
+   "usd": 0.049046
+  },
+  {
+   "label": "tables",
+   "model": "openai:gpt-6-luna",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.7,
+   "stop": "completed",
+   "tokensIn": 8345,
+   "tokensOut": 558,
+   "usd": 0.001114
+  },
+  {
+   "label": "asset_match",
+   "model": "openai:gpt-6-luna",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7.5,
+   "stop": "completed",
+   "tokensIn": 5231,
+   "tokensOut": 971,
+   "usd": 0.001009
+  },
+  {
+   "label": "rules",
+   "model": "openai:gpt-6.2-sol",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.3,
+   "stop": "completed",
+   "tokensIn": 11756,
+   "tokensOut": 760,
+   "usd": 0.031112
+  },
+  {
+   "label": "narrative",
+   "model": "openai:gpt-6.2-sol",
+   "kind": "text",
+   "ok": true,
+   "seconds": 18,
+   "stop": "completed",
+   "tokensIn": 8830,
+   "tokensOut": 1551,
+   "usd": 0.03317
+  },
+  {
+   "label": "comprehension",
+   "model": "openai:gpt-6-luna",
+   "kind": "text",
+   "ok": true,
+   "seconds": 1.1,
+   "stop": "completed",
+   "tokensIn": 384,
+   "tokensOut": 53,
+   "usd": 0.000065
+  },
+  {
+   "label": "text_repair",
+   "model": "openai:gpt-6.2-sol",
+   "kind": "text",
+   "ok": true,
+   "seconds": 1.8,
+   "stop": "completed",
+   "tokensIn": 6916,
+   "tokensOut": 96,
+   "usd": 0.014792
+  }
+ ],
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: failed keeping the core of the request (open: no locked door is left for its keys | spine: no locked door is left for its keys | single: not offered, the game needs more than its final place; playtest.softlock, inject.quest_stage)"
+ ],
+ "ok": false,
+ "error": "PipelineError: We could not make the jumps, hazards, gauntlets, moving platforms and climbs and the locked doors in Wick Walk, Weight Shaft and Dial Gallery playable, so we stopped instead of giving you a single Bell Crown. Try again, or ask for a shorter or easier game.",
+ "failure": {
+  "ladder": {
+   "path": "failed",
+   "fullRuns": 13,
+   "seeds": [
+    9153,
+    24991,
+    48748,
+    135857,
+    135857,
+    135857,
+    135857
+   ],
+   "fixes": [
+    "seed+1: world seed 1234 -> 9153",
+    "simplify:wick_walk: region wick_walk: side_linear, 0 optional beats dropped, soft gates opened",
+    "seed+2: world seed 9153 -> 24991",
+    "seed+3: world seed 24991 -> 48748",
+    "trim: side quests cut: find_maker_stamps; 2 optional beats cut; 4 hidden objects shown",
+    "open: not played, structure.core_lost (no locked door is left for its keys)",
+    "layouts: region weight_shaft: side_vertical -> side_linear",
+    "softer: boss brass_brake: toughness 1, attacks one tier softer, 2 phases",
+    "bare:wick_walk: region wick_walk: 2 beats cut (gauntlet, secret)",
+    "promise: spine breaks \"Light Six Lamp, Nine Lamp and Ten Lamp to set nearby gear teeth moving under your feet.\"",
+    "promise: spine breaks \"Ride the gear teeth to Spring Locker for Spring Heels, then double-jump into Dial Gallery.\"",
+    "promise: spine breaks \"Ask Cob to open the route past Ink Pot or behind Dial Guard to reach the Winding Key.\"",
+    "promise: spine breaks \"Light Twelve Lamp at Bell Crown to restart the clock and bring sunrise back to town.\"",
+    "spine: not played, structure.core_lost (no locked door is left for its keys)"
+   ],
+   "codes": [
+    "dialogue.unreachable_node",
+    "flag.unused",
+    "playtest.softlock",
+    "item.unobtainable",
+    "text.promise_unkept",
+    "inject.quest_stage"
+   ],
+   "runs": [
+    "first: 1.3s, playtests softlock, fail: playtest.softlock Playtest (seed 1234) made no progress at region wick_walk at x 57.5, y 22.0 while working on \"restart_the_clock stage 3: Light Nine Lamp in ",
+    "seed+1: 1.2s, playtests softlock, fail: playtest.softlock Playtest (seed 9153) made no progress at region wick_walk at x 66.4, y 29.0 while working on \"restart_the_clock stage 3: Light Nine Lamp in ",
+    "simplify:wick_walk: 0.9s, playtests softlock, fail: playtest.softlock Playtest (seed 9153) made no progress at region wick_walk at x 68.4, y 29.0 while working on \"restart_the_clock stage 3: Light Nine Lamp in ",
+    "seed+2: 0.8s, playtests softlock, fail: playtest.softlock Playtest (seed 24991) made no progress at region wick_walk at x 74.5, y 29.0 while working on \"restart_the_clock stage 3: Light Nine Lamp in",
+    "seed+3: 0.9s, playtests softlock, fail: playtest.softlock Playtest (seed 48748) made no progress at region wick_walk at x 67.5, y 21.0 while working on \"restart_the_clock stage 3: Light Nine Lamp in",
+    "trim: 1s, playtests softlock, fail: playtest.softlock Playtest (seed 48748) made no progress at region wick_walk at x 67.5, y 21.0 while working on \"restart_the_clock stage 3: Light Nine Lamp in | inject.quest_stage From the situation where it begins, stage 3 of restart_the_clock (\"Light Nine Lamp in Weight Shaft\") did not complete: time; the player ende",
+    "trim, seed 135857: 0.9s, playtests softlock, fail: playtest.softlock Playtest (seed 135857) made no progress at region wick_walk at x 60.8, y 22.0 while working on \"restart_the_clock stage 3: Light Nine Lamp i | inject.quest_stage From the situation where it begins, stage 3 of restart_the_clock (\"Light Nine Lamp in Weight Shaft\") did not complete: time; the player ende",
+    "layouts: 0.5s, playtests softlock, fail: playtest.softlock Playtest (seed 48748) made no progress at region wick_walk at x 67.5, y 21.0 while working on \"restart_the_clock stage 3: Light Nine Lamp in | inject.quest_stage From the situation where it begins, stage 3 of restart_the_clock (\"Light Nine Lamp in Weight Shaft\") did not complete: time; the player ende",
+    "layouts, seed 135857: 0.5s, playtests softlock, fail: playtest.softlock Playtest (seed 135857) made no progress at region wick_walk at x 60.8, y 22.0 while working on \"restart_the_clock stage 3: Light Nine Lamp i | inject.quest_stage From the situation where it begins, stage 3 of restart_the_clock (\"Light Nine Lamp in Weight Shaft\") did not complete: time; the player ende",
+    "softer: 0.5s, playtests softlock, fail: playtest.softlock Playtest (seed 48748) made no progress at region wick_walk at x 67.5, y 21.0 while working on \"restart_the_clock stage 3: Light Nine Lamp in | inject.quest_stage From the situation where it begins, stage 3 of restart_the_clock (\"Light Nine Lamp in Weight Shaft\") did not complete: time; the player ende",
+    "softer, seed 135857: 0.5s, playtests softlock, fail: playtest.softlock Playtest (seed 135857) made no progress at region wick_walk at x 60.8, y 22.0 while working on \"restart_the_clock stage 3: Light Nine Lamp i | inject.quest_stage From the situation where it begins, stage 3 of restart_the_clock (\"Light Nine Lamp in Weight Shaft\") did not complete: time; the player ende",
+    "bare: 1.4s, playtests softlock, fail: playtest.softlock Playtest (seed 48748) made no progress at region dial_gallery at x 85.8, y 22.0 while working on \"restart_the_clock stage 5: Find the Windin | inject.quest_stage From the situation where it begins, stage 5 of restart_the_clock (\"Find the Winding Key in Key Box\") did not complete: time; the player ende",
+    "bare, seed 135857: 0.5s, playtests softlock, fail: playtest.softlock Playtest (seed 135857) made no progress at region wick_walk at x 76.6, y 31.0 while working on \"restart_the_clock stage 3: Light Nine Lamp i | inject.quest_stage From the situation where it begins, stage 3 of restart_the_clock (\"Light Nine Lamp in Weight Shaft\") did not complete: time; the player ende"
+   ],
+   "steps": [
+    "trim",
+    "layouts",
+    "softer",
+    "bare"
+   ],
+   "cut": [
+    "side quests cut: find_maker_stamps",
+    "2 optional beats cut",
+    "4 hidden objects shown",
+    "region weight_shaft: side_vertical -> side_linear",
+    "boss brass_brake: toughness 1, attacks one tier softer, 2 phases",
+    "region wick_walk: 2 beats cut (gauntlet, secret)"
+   ],
+   "authoredRegions": 4
+  },
+  "issues": [
+   "structure.core_lost regions: open: no locked door is left for its keys | spine: no locked door is left for its keys | single: not offered, the game needs more than its final place",
+   "playtest.softlock regions[0]: Playtest (seed 135857) made no progress at region wick_walk at x 76.6, y 31.0 while working on \"restart_the_clock stage 3: Light Nine Lamp in Weight Shaft: activate nine_lamp\": no progress for 90s.",
+   "inject.quest_stage quests[0].stages[2]: From the situation where it begins, stage 3 of restart_the_clock (\"Light Nine Lamp in Weight Shaft\") did not complete: time; the player ended at region wick_walk at x 79.2, y 31.0."
+  ]
+ },
+ "notes": [
+  "mission comprehension first: not run",
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 4 problems before, 1 lines rewritten by the model, 0 left after rewrite and templates"
+ ],
+ "text": {
+  "issuesBefore": [
+   "text.no_verb quests[0].title",
+   "text.double_toast rules[0].do[1].text",
+   "text.double_toast rules[1].do[2].text",
+   "text.double_toast rules[2].do[1].text"
+  ],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true
+   }
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "The Wick Hours",
+   "tagline": "Light the clock tower’s lamps, climb its moving gears, and restart the clock.",
+   "synopsis": "You are Tansy, a lamplighter’s apprentice on your first solo round. Talk to Nell in Wick Walk, then light the lamps as you climb through Weight Shaft and Dial Gallery. Find the Winding Key, defeat the Brass Brake at Bell Crown, and use the Twelve Lamp.",
+   "seed": 135857,
+   "view": "side",
+   "render": "2d",
+   "tone": "From inside the fogged clock face, you see the town through one amber numeral",
+   "minutes": 13,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Jump between gear teeth, swing your lantern at close threats, and light each lamp to uncover your next foothold.",
+   "fantasy": "You’re the lamplighter’s apprentice on your first solo round, carrying the flame that wakes the town.",
+   "twist": "Each clock lamp lights a numeral and brings its gear teeth back into service as moving platforms.",
+   "checklist": [
+    {
+     "id": "c_uses_weapon_kind_melee_swing",
+     "text": "Swing your Cage Lantern up to three times to fend off a Soot Shoe in Wick Walk.",
+     "check": "uses_weapon_kind",
+     "ref": "melee_swing",
+     "n": 0
+    },
+    {
+     "id": "c_has_objective_activate",
+     "text": "Light Six Lamp, Nine Lamp and Ten Lamp to set nearby gear teeth moving under your feet.",
+     "check": "has_objective",
+     "ref": "activate",
+     "n": 1
+    },
+    {
+     "id": "c_has_ability_dash",
+     "text": "Find Slider Boots in Boot Locker to dash across the gap into Weight Shaft.",
+     "check": "has_ability",
+     "ref": "dash",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_double_jump",
+     "text": "Ride the gear teeth to Spring Locker for Spring Heels, then double-jump into Dial Gallery.",
+     "check": "has_ability",
+     "ref": "double_jump",
+     "n": 0
+    },
+    {
+     "id": "c_has_choice_4",
+     "text": "Ask Cob to open the route past Ink Pot or behind Dial Guard to reach the Winding Key.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_boss_min_phases_brass_brake",
+     "text": "Beat Brass Brake in two phases on the Winding Drum.",
+     "check": "boss_min_phases",
+     "ref": "brass_brake",
+     "n": 2
+    },
+    {
+     "id": "c_has_objective_activate_2",
+     "text": "Light Twelve Lamp at Bell Crown to restart the clock and bring sunrise back to town.",
+     "check": "has_objective",
+     "ref": "activate",
+     "n": 1
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "crunchy",
+   "health": "hearts",
+   "music": {
+    "title": "mysterious",
+    "explore": "adventurous",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Tansy",
+   "look": {
+    "tags": "Small human apprentice, blue work coat, copper cap, yellow cuffs, short-handled brass cage lantern with an amber flame"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "wall_jump"
+   ],
+   "primary": "cage_lantern",
+   "secondary": "wick_spark",
+   "special": "",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "cage_lantern",
+    "name": "Cage Lantern",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "Short-handled brass lantern, thick cage ribs, amber flame and a broad gold swing trail"
+    },
+    "damage": 3,
+    "speed": 4,
+    "range": 2,
+    "knockback": 2,
+    "element": "none",
+    "count": 3,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "wick_spark",
+    "name": "Wick Spark",
+    "kind": "ranged_shot",
+    "look": {
+     "tags": "Single pin-bright amber spark with a short copper tail"
+    },
+    "damage": 1,
+    "speed": 2,
+    "range": 3,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   }
+  ],
+  "enemies": [
+   {
+    "id": "soot_shoe",
+    "name": "Soot Shoe",
+    "archetype": "walker",
+    "look": {
+     "tags": "Squat wooden clog with a split toe, a lump of soot in the heel and two ember eyes"
+    },
+    "toughness": 1,
+    "speed": 1,
+    "power": 1,
+    "aggression": 1,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [],
+    "behavior": ""
+   },
+   {
+    "id": "wick_moth",
+    "name": "Wick Moth",
+    "archetype": "flyer",
+    "look": {
+     "tags": "Small moth with pale blue scalloped wings, charcoal tips and a bright cream body"
+    },
+    "toughness": 1,
+    "speed": 2,
+    "power": 1,
+    "aggression": 2,
+    "element": "none",
+    "flying": true,
+    "minion": "",
+    "drops": [],
+    "behavior": ""
+   },
+   {
+    "id": "ram_weight",
+    "name": "Ram Weight",
+    "archetype": "charger",
+    "look": {
+     "tags": "Blocky brass counterweight on iron hooves, curled horns, white scrape marks on its front hoof"
+    },
+    "toughness": 3,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [],
+    "behavior": ""
+   },
+   {
+    "id": "ink_pot",
+    "name": "Ink Pot",
+    "archetype": "lobber",
+    "look": {
+     "tags": "Round indigo inkpot with wire legs, a hinged brass lid and a stained quill"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [],
+    "behavior": ""
+   },
+   {
+    "id": "dial_guard",
+    "name": "Dial Guard",
+    "archetype": "shielded",
+    "look": {
+     "tags": "Narrow brass clockwork guard, broad black clock-hand shield in front, exposed copper springs on its back"
+    },
+    "toughness": 3,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "brass_brake",
+    "name": "Brass Brake",
+    "title": "Keeper of the Last Tick",
+    "look": {
+     "tags": "Hunched clockwork giant with a broad brass brake shoe for one arm, iron boot clamps and a single amber dial eye",
+     "scale": 1.6
+    },
+    "toughness": 1,
+    "movement": "stalk",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 50,
+      "attacks": [
+       {
+        "pattern": "sweep_melee",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "fan",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "charge",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Jump when I pull my arm back. Dash past my charge and hit me from behind."
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "slam",
+        "power": 2,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "rain",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": "wick_moth"
+       },
+       {
+        "pattern": "dash_combo",
+        "power": 1,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Double-jump when I rise for a slam. Hit me after my last dash."
+     }
+    ],
+    "intro": "Face me on the Winding Drum, Tansy. You have to get past my brake to reach Twelve Lamp.",
+    "defeat": "You free the Winding Drum. Light Twelve Lamp to start the clock.",
+    "drops": []
+   }
+  ],
+  "npcs": [
+   {
+    "id": "nell",
+    "name": "Nell",
+    "role": "mentor",
+    "look": {
+     "tags": "Older human lamplighter, rolled blue sleeves, soot-streaked apron, silver braid, copper wick shears"
+    },
+    "bible": {
+     "personality": "Patient with mistakes but firm about safety. She trusts Tansy to finish the round without her.",
+     "voice": "Calls the player Tansy. Gives one short instruction at a time, then explains what it changes.",
+     "wants": "Send Tansy to light Six Lamp, the first lamp Nell built, and make sure the apprentice knows where to find Slider Boots."
+    },
+    "dialogue": "nell_round",
+    "shop": [],
+    "region": "wick_walk",
+    "at": "nells_bench"
+   },
+   {
+    "id": "cob",
+    "name": "Cob",
+    "role": "keeper",
+    "look": {
+     "tags": "Stooped human keeper, plum wool vest, round brass spectacles, ink-black fingertips, folded shelf map"
+    },
+    "bible": {
+     "personality": "Fussy about the shelves and protective of the tower. He respects a quick decision once the risks are clear.",
+     "voice": "Calls the player apprentice. Names each route and its hazard in short, parallel phrases, then lets Tansy choose.",
+     "wants": "Help Tansy reach the Winding Key he hid from Brass Brake. Offer the upper route past Ink Pot or the lower route behind Dial Guard."
+    },
+    "dialogue": "cob_routes",
+    "shop": [],
+    "region": "dial_gallery",
+    "at": "stamp_shelf"
+   }
+  ],
+  "items": [
+   {
+    "id": "slider_boots",
+    "name": "Slider Boots",
+    "kind": "ability",
+    "look": {
+     "tags": "Short blue leather boots with brass runners and amber buckles"
+    },
+    "desc": "Let you dash across the gap into Weight Shaft.",
+    "ref": "dash",
+    "n": 0
+   },
+   {
+    "id": "spring_heels",
+    "name": "Spring Heels",
+    "kind": "ability",
+    "look": {
+     "tags": "Copper heel cups with exposed steel coils and yellow straps"
+    },
+    "desc": "Let you jump again in midair to reach Dial Gallery.",
+    "ref": "double_jump",
+    "n": 0
+   },
+   {
+    "id": "winding_key",
+    "name": "Winding Key",
+    "kind": "key",
+    "look": {
+     "tags": "Heavy brass clock key with a winged grip and square socket"
+    },
+    "desc": "Unlocks the stair from Dial Gallery to Bell Crown.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "maker_stamp",
+    "name": "Maker Stamp",
+    "kind": "collectible",
+    "look": {
+     "tags": "Square copper plate stamped with a wick inside a gear, with bright worn corners"
+    },
+    "desc": "Find all 5 Maker Stamps to earn the Tin Heart.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "tin_heart",
+    "name": "Tin Heart",
+    "kind": "upgrade",
+    "look": {
+     "tags": "Palm-sized tin heart with a hammered rim and an amber glass center"
+    },
+    "desc": "Raises your maximum health.",
+    "ref": "tin_heart",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "tin_heart",
+    "name": "Tin Heart",
+    "desc": "You gain one extra heart.",
+    "stat": "max_hp",
+    "amount": 34,
+    "maxStacks": 1
+   }
+  ],
+  "objects": [
+   {
+    "id": "six_lamp",
+    "type": "torch",
+    "name": "Six Lamp",
+    "look": {
+     "tags": "Copper wick cup beneath a fogged amber numeral six"
+    },
+    "region": "wick_walk",
+    "at": "six_lamp",
+    "item": "",
+    "flag": "six_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "six_gear_teeth",
+    "type": "moving_platform",
+    "name": "Six Gear Teeth",
+    "look": {
+     "tags": "Broad brass teeth with soot-black edges and amber guide marks"
+    },
+    "region": "wick_walk",
+    "at": "six_lamp",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "nine_lamp",
+    "type": "torch",
+    "name": "Nine Lamp",
+    "look": {
+     "tags": "Glass wick cage riveted to a tall brass numeral nine"
+    },
+    "region": "weight_shaft",
+    "at": "nine_lamp",
+    "item": "",
+    "flag": "nine_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "nine_gear_teeth",
+    "type": "moving_platform",
+    "name": "Nine Gear Teeth",
+    "look": {
+     "tags": "Deep iron teeth with brass footholds and amber edges"
+    },
+    "region": "weight_shaft",
+    "at": "nine_lamp",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "ten_lamp",
+    "type": "torch",
+    "name": "Ten Lamp",
+    "look": {
+     "tags": "Twin glass panes shaped into an amber ten above a copper wick"
+    },
+    "region": "dial_gallery",
+    "at": "ten_lamp",
+    "item": "",
+    "flag": "ten_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "ten_gear_teeth",
+    "type": "moving_platform",
+    "name": "Ten Gear Teeth",
+    "look": {
+     "tags": "Wide bronze teeth with flat treads and gold edges behind dial glass"
+    },
+    "region": "dial_gallery",
+    "at": "ten_lamp",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "key_box",
+    "type": "chest",
+    "name": "Key Box",
+    "look": {
+     "tags": "Low oak box with brass corners and a clock-hand clasp"
+    },
+    "region": "dial_gallery",
+    "at": "key_box",
+    "gate": {
+     "kind": "flag",
+     "ref": "ten_lit",
+     "n": 1
+    },
+    "item": "winding_key",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "crown_door",
+    "type": "door",
+    "name": "Crown Door",
+    "look": {
+     "tags": "Tall iron stair grille with a brass winding socket"
+    },
+    "region": "dial_gallery",
+    "at": "key_box",
+    "gate": {
+     "kind": "key",
+     "ref": "winding_key",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "twelve_lamp",
+    "type": "torch",
+    "name": "Twelve Lamp",
+    "look": {
+     "tags": "Large brass wick cage set beneath the numeral twelve"
+    },
+    "region": "bell_crown",
+    "at": "twelve_lamp",
+    "gate": {
+     "kind": "boss",
+     "ref": "brass_brake",
+     "n": 1
+    },
+    "item": "",
+    "flag": "twelve_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "twelve_gear_teeth",
+    "type": "moving_platform",
+    "name": "Twelve Gear Teeth",
+    "look": {
+     "tags": "Broad gold teeth on the winding drum below the clock hands"
+    },
+    "region": "bell_crown",
+    "at": "twelve_lamp",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "wick_walk",
+    "name": "Wick Walk",
+    "biome": "city",
+    "layout": "side_linear",
+    "size": "M",
+    "difficulty": 2,
+    "palette": "golden_hour",
+    "lighting": "night",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "nells_bench"
+     },
+     {
+      "beat": "npc",
+      "ref": "nell"
+     },
+     {
+      "beat": "landmark",
+      "ref": "six_lamp"
+     },
+     {
+      "beat": "platforming",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "boot_locker"
+     },
+     {
+      "beat": "treasure",
+      "ref": "slider_boots"
+     },
+     {
+      "beat": "teach",
+      "ref": "dash"
+     },
+     {
+      "beat": "treasure",
+      "ref": "maker_stamp"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "soot_shoe",
+      "weight": 4
+     },
+     {
+      "enemy": "wick_moth",
+      "weight": 1.5
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "nells_bench",
+      "name": "Nell’s Bench",
+      "tags": "Low oak workbench between brick chimneys, with copper tools and curls of brass wire"
+     },
+     {
+      "id": "six_lamp",
+      "name": "Six Lamp",
+      "tags": "Square copper lamp below a frosted VI, with a small toothed wheel beside its bracket"
+     },
+     {
+      "id": "boot_locker",
+      "name": "Boot Locker",
+      "tags": "Blue tin locker with a brass boot plate beside a shallow brick gutter"
+     }
+    ],
+    "connections": [
+     {
+      "to": "weight_shaft"
+     }
+    ],
+    "intro": "Wick Walk: Talk to Nell at Nell’s Bench."
+   },
+   {
+    "id": "weight_shaft",
+    "name": "Weight Shaft",
+    "biome": "factory",
+    "layout": "side_linear",
+    "size": "M",
+    "difficulty": 4,
+    "palette": "rust_works",
+    "lighting": "interior",
+    "weather": "dust",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "vertical",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "nine_lamp"
+     },
+     {
+      "beat": "hazards",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "weight_landing"
+     },
+     {
+      "beat": "miniboss",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "spring_locker"
+     },
+     {
+      "beat": "treasure",
+      "ref": "spring_heels"
+     },
+     {
+      "beat": "teach",
+      "ref": "double_jump"
+     },
+     {
+      "beat": "treasure",
+      "ref": "maker_stamp"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "wick_moth",
+      "weight": 3
+     },
+     {
+      "enemy": "ram_weight",
+      "weight": 2
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "nine_lamp",
+      "name": "Nine Lamp",
+      "tags": "Round copper lamp beneath a frosted IX, beside a tall wheel with broad brass teeth"
+     },
+     {
+      "id": "weight_landing",
+      "name": "Weight Landing",
+      "tags": "Wide iron landing with hoof scrapes across the floor and thick brick walls at both ends"
+     },
+     {
+      "id": "spring_locker",
+      "name": "Spring Locker",
+      "tags": "Copper locker with a coil plate on a ledge above the counterweight chains"
+     }
+    ],
+    "connections": [
+     {
+      "to": "dial_gallery",
+      "gate": {
+       "kind": "ability",
+       "ref": "double_jump",
+       "n": 1
+      }
+     }
+    ],
+    "intro": "Weight Shaft: Light Nine Lamp to move the gear teeth."
+   },
+   {
+    "id": "dial_gallery",
+    "name": "Dial Gallery",
+    "biome": "library",
+    "layout": "side_linear",
+    "size": "M",
+    "difficulty": 6,
+    "palette": "library_candle",
+    "lighting": "interior",
+    "weather": "dust",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "platforming",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "cob"
+     },
+     {
+      "beat": "landmark",
+      "ref": "ten_lamp"
+     },
+     {
+      "beat": "landmark",
+      "ref": "stamp_shelf"
+     },
+     {
+      "beat": "secret",
+      "ref": "maker_stamp"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "gauntlet",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "key_box"
+     },
+     {
+      "beat": "treasure",
+      "ref": "winding_key"
+     },
+     {
+      "beat": "treasure",
+      "ref": "maker_stamp"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "ink_pot",
+      "weight": 3
+     },
+     {
+      "enemy": "dial_guard",
+      "weight": 3
+     },
+     {
+      "enemy": "soot_shoe",
+      "weight": 1
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "ten_lamp",
+      "name": "Ten Lamp",
+      "tags": "Slim brass lamp under a frosted X, with broad gear teeth rising behind the dial glass"
+     },
+     {
+      "id": "stamp_shelf",
+      "name": "Stamp Shelf",
+      "tags": "High oak shelf with rolled clock plans and a shallow tray of brass stamps"
+     },
+     {
+      "id": "key_box",
+      "name": "Key Box",
+      "tags": "Green iron box in a shelf alcove where the upper and lower routes meet"
+     }
+    ],
+    "connections": [
+     {
+      "to": "bell_crown",
+      "gate": {
+       "kind": "key",
+       "ref": "winding_key",
+       "n": 1
+      }
+     }
+    ],
+    "intro": "Dial Gallery: Ask Cob where to find the Winding Key."
+   },
+   {
+    "id": "bell_crown",
+    "name": "Bell Crown",
+    "biome": "castle",
+    "layout": "side_arena",
+    "size": "S",
+    "difficulty": 7,
+    "palette": "frost_moon",
+    "lighting": "night",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "bell_step"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "winding_drum"
+     },
+     {
+      "beat": "landmark",
+      "ref": "twelve_lamp"
+     },
+     {
+      "beat": "boss",
+      "ref": "brass_brake"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "ram_weight",
+      "weight": 3
+     },
+     {
+      "enemy": "dial_guard",
+      "weight": 1.5
+     },
+     {
+      "enemy": "ink_pot",
+      "weight": 1.5
+     }
+    ],
+    "boss": "brass_brake",
+    "landmarks": [
+     {
+      "id": "bell_step",
+      "name": "Bell Step",
+      "tags": "Wide stone step beneath a silent bronze bell, with an amber lantern set into the wall"
+     },
+     {
+      "id": "winding_drum",
+      "name": "Winding Drum",
+      "tags": "Broad brass drum with flat iron bands and worn gear teeth along its rim"
+     },
+     {
+      "id": "twelve_lamp",
+      "name": "Twelve Lamp",
+      "tags": "Tall copper lamp below a frosted XII, on a ledge above the drum overlooking the town"
+     }
+    ],
+    "connections": [],
+    "intro": "Bell Crown: Beat Brass Brake before you light Twelve Lamp."
+   }
+  ],
+  "start": "wick_walk",
+  "quests": [
+   {
+    "id": "restart_the_clock",
+    "title": "Start the Clock Tower Again",
+    "desc": "You need to restart the clock to bring daylight back to town.",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Talk to Nell at Nell’s Bench",
+      "objective": {
+       "type": "talk",
+       "ref": "nell",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Light Six Lamp in Wick Walk",
+      "objective": {
+       "type": "activate",
+       "ref": "six_lamp",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "reveal",
+        "ref": "six_gear_teeth",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "Ride Six Gear Teeth to Boot Locker."
+       }
+      ]
+     },
+     {
+      "text": "Light Nine Lamp in Weight Shaft",
+      "objective": {
+       "type": "activate",
+       "ref": "nine_lamp",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "reveal",
+        "ref": "nine_gear_teeth",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "Ride Nine Gear Teeth to Weight Landing."
+       }
+      ]
+     },
+     {
+      "text": "Light Ten Lamp in Dial Gallery",
+      "objective": {
+       "type": "activate",
+       "ref": "ten_lamp",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "reveal",
+        "ref": "ten_gear_teeth",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "Ride Ten Gear Teeth to Key Box."
+       }
+      ]
+     },
+     {
+      "text": "Find the Winding Key in Key Box",
+      "objective": {
+       "type": "collect",
+       "ref": "winding_key",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat Brass Brake at Winding Drum",
+      "objective": {
+       "type": "defeat",
+       "ref": "brass_brake",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Light Twelve Lamp in Bell Crown",
+      "objective": {
+       "type": "activate",
+       "ref": "twelve_lamp",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "reveal",
+        "ref": "twelve_gear_teeth",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "set_lighting",
+        "ref": "day",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "set_weather",
+        "ref": "none",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "set_music",
+        "ref": "triumphant",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "banner",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "You restart the clock. Daylight reaches town."
+       }
+      ]
+     }
+    ],
+    "rewards": [],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "nell_round",
+    "starts": [
+     {
+      "node": "nell_done",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "restart_the_clock",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "nell_crown",
+      "if": [
+       {
+        "test": "has_item",
+        "ref": "winding_key",
+        "op": "ge",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "node": "nell_key",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "ten_lit",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "nell_gallery",
+      "if": [
+       {
+        "test": "has_ability",
+        "ref": "double_jump",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "nell_six",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "nell_six",
+      "who": "nell",
+      "text": "Use the Six Lamp by Nell’s Bench in Wick Walk. Its gear teeth carry you to Boot Locker, Tansy.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "nell_boots",
+      "who": "nell",
+      "text": "Ride the gear teeth by Six Lamp to Boot Locker. Take the Slider Boots, Tansy.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "nell_shaft",
+      "who": "nell",
+      "text": "Dash across the gap into Weight Shaft. Light Nine Lamp to get its gear teeth moving.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "nell_heels",
+      "who": "nell",
+      "text": "Ride the gear teeth above Nine Lamp to Spring Locker. Take the Spring Heels.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "nell_gallery",
+      "who": "nell",
+      "text": "Double-jump into Dial Gallery. Light Ten Lamp to get its gear teeth moving.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "nell_key",
+      "who": "nell",
+      "text": "Ask Cob in Dial Gallery how to reach Key Box. The Winding Key inside opens Bell Crown.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "nell_crown",
+      "who": "nell",
+      "text": "Use the Winding Key to enter Bell Crown. Beat Brass Brake on Winding Drum, then light Twelve Lamp.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "nell_done",
+      "who": "nell",
+      "text": "Look through the clock face to see the sun reach the rooftops. You’ve finished your first round, Tansy.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "cob_routes",
+    "starts": [
+     {
+      "node": "cob_done",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "restart_the_clock",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "cob_crown",
+      "if": [
+       {
+        "test": "has_item",
+        "ref": "winding_key",
+        "op": "ge",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "node": "cob_upper",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "chose_upper",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "cob_lower",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "chose_lower",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "cob_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "cob_first",
+      "who": "cob",
+      "text": "Head on to Bell Crown next. You need the Winding Key to get through.",
+      "emote": "neutral",
+      "next": "cob_pick",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "cob_pick",
+      "who": "cob",
+      "text": "Light Ten Lamp in Dial Gallery to set the gear teeth moving. Choose which door I open on your way to Key Box, apprentice.",
+      "emote": "thinking",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Open the upper door past Ink Pot.",
+        "next": "cob_upper",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_upper",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Open the lower door behind Dial Guard.",
+        "next": "cob_lower",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_lower",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "cob_upper",
+      "who": "cob",
+      "text": "Use Ten Lamp if it’s dark. Take the upper route to Key Box and jump clear of Ink Pot’s black rings.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "cob_lower",
+      "who": "cob",
+      "text": "Use Ten Lamp if it’s dark. Take the lower route to Key Box and dash behind Dial Guard.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "cob_crown",
+      "who": "cob",
+      "text": "Use the Winding Key at the stair to Bell Crown. Rest at Bell Step before you face Brass Brake.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "cob_done",
+      "who": "cob",
+      "text": "Look through the glass at Ten Lamp. You can see the rooftops in daylight now, apprentice.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "turn_six_gears",
+    "on": "quest_stage",
+    "ref": "restart_the_clock",
+    "n": 2,
+    "if": [],
+    "do": [
+     {
+      "do": "reveal",
+      "ref": "six_gear_teeth",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "turn_nine_gears",
+    "on": "quest_stage",
+    "ref": "restart_the_clock",
+    "n": 3,
+    "if": [],
+    "do": [
+     {
+      "do": "reveal",
+      "ref": "nine_gear_teeth",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_music",
+      "ref": "mechanical",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "turn_ten_gears",
+    "on": "quest_stage",
+    "ref": "restart_the_clock",
+    "n": 4,
+    "if": [],
+    "do": [
+     {
+      "do": "reveal",
+      "ref": "ten_gear_teeth",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "stock_upper_route",
+    "on": "flag_set",
+    "ref": "chose_upper",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "spawn_enemy",
+      "ref": "ink_pot",
+      "n": 1,
+      "at": "stamp_shelf",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Take the upper route. Watch for Ink Pot at Stamp Shelf."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "turn_twelve_gears",
+    "on": "quest_stage",
+    "ref": "restart_the_clock",
+    "n": 7,
+    "if": [],
+    "do": [
+     {
+      "do": "reveal",
+      "ref": "twelve_gear_teeth",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_lighting",
+      "ref": "day",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_weather",
+      "ref": "none",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_music",
+      "ref": "triumphant",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You restart the clock. Watch the sun reach the rooftops."
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "progression": {
+   "currency": "",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "restart_the_clock",
+   "n": 0,
+   "text": "You defeated the Brass Brake and used the Twelve Lamp. The clock turns again, and sunrise reaches the town."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "The Brass Brake stopped your round. Watch for its attacks, then strike when it leaves itself open."
+  },
+  "text": {
+   "goal": "Defeat the Brass Brake at Bell Crown, then use the Twelve Lamp.",
+   "intro": [
+    "Defeat the Brass Brake at Bell Crown, then use the Twelve Lamp.",
+    "Start in Wick Walk. Talk to Nell at the Nell’s Bench.",
+    "Each lamp sets nearby gear teeth moving and lights a new part of the clock face."
+   ],
+   "hints": []
+  }
+ },
+ "sections": {
+  "brief": {
+   "title": "The Wick Hours",
+   "tagline": "Climb the stopped clock tower and light its lamps to set the gears turning.",
+   "tone": "From inside the fogged clock face, you see the town through one amber numeral at a time.",
+   "minutes": 13,
+   "difficulty": "standard",
+   "fantasy": "You’re the lamplighter’s apprentice on your first solo round, carrying the flame that wakes the town.",
+   "loop": "Jump between gear teeth, swing your lantern at close threats, and light each lamp to uncover your next foothold.",
+   "twist": "Each clock lamp lights a numeral and brings its gear teeth back into service as moving platforms.",
+   "twistMechanics": "Each torch has an activate objective; its quest_stage rule reveals hidden moving_platform objects beside the newly lit numeral.",
+   "player": {
+    "name": "Tansy",
+    "concept": "You’re small enough to climb inside the clock and trained to carry a flame without spilling oil.",
+    "lookTags": "Small human apprentice, blue work coat, copper cap, yellow cuffs, brass cage lantern on a short handle",
+    "startAbilities": [
+     "wall_jump"
+    ],
+    "laterAbilities": [
+     "dash",
+     "double_jump"
+    ]
+   },
+   "weapons": [
+    {
+     "name": "Cage Lantern",
+     "kind": "melee_swing",
+     "role": "primary"
+    },
+    {
+     "name": "Wick Spark",
+     "kind": "ranged_shot",
+     "role": "secondary"
+    }
+   ],
+   "items": [
+    {
+     "name": "Slider Boots",
+     "kind": "ability",
+     "purpose": "Dash across the gap into Weight Shaft."
+    },
+    {
+     "name": "Spring Heels",
+     "kind": "ability",
+     "purpose": "Jump again in midair to reach Dial Gallery."
+    },
+    {
+     "name": "Winding Key",
+     "kind": "key",
+     "purpose": "Unlock the stair from Dial Gallery to Bell Crown."
+    },
+    {
+     "name": "Maker Stamp",
+     "kind": "collectible",
+     "purpose": "Find all 5 to learn who built the lamps and earn Tin Heart."
+    },
+    {
+     "name": "Tin Heart",
+     "kind": "upgrade",
+     "purpose": "Raise your maximum health."
+    }
+   ],
+   "cast": [
+    {
+     "name": "Nell",
+     "role": "mentor",
+     "concept": "Nell asks you to light Six Lamp at her old workbench, where she built the tower’s first lamp.",
+     "region": "Wick Walk"
+    },
+    {
+     "name": "Cob",
+     "role": "keeper",
+     "concept": "Cob hid the Winding Key from Brass Brake and offers you two routes to its hiding place.",
+     "region": "Dial Gallery"
+    }
+   ],
+   "regions": [
+    {
+     "name": "Wick Walk",
+     "biome": "city",
+     "layout": "side_linear",
+     "difficulty": 2,
+     "purpose": "Wall-jump between chimneys, light Six Lamp, then try Slider Boots over a shallow gutter.",
+     "gateIn": "",
+     "landmarks": [
+      "Nell’s Bench",
+      "Six Lamp",
+      "Boot Locker"
+     ]
+    },
+    {
+     "name": "Weight Shaft",
+     "biome": "factory",
+     "layout": "side_vertical",
+     "difficulty": 4,
+     "purpose": "Light Nine Lamp to ride gear teeth upward, then dash through a charging Ram Weight on its landing.",
+     "gateIn": "dash",
+     "landmarks": [
+      "Nine Lamp",
+      "Weight Landing",
+      "Spring Locker"
+     ]
+    },
+    {
+     "name": "Dial Gallery",
+     "biome": "library",
+     "layout": "side_linear",
+     "difficulty": 6,
+     "purpose": "Practice a second jump above bookshelves, then cross turning teeth behind the glass to collect the Winding Key.",
+     "gateIn": "double_jump",
+     "landmarks": [
+      "Ten Lamp",
+      "Stamp Shelf",
+      "Key Box"
+     ]
+    },
+    {
+     "name": "Bell Crown",
+     "biome": "castle",
+     "layout": "side_arena",
+     "difficulty": 7,
+     "purpose": "Rest beneath the silent bell, beat Brass Brake on the winding drum, then light Twelve Lamp above town.",
+     "gateIn": "Winding Key",
+     "landmarks": [
+      "Bell Step",
+      "Winding Drum",
+      "Twelve Lamp"
+     ]
+    }
+   ],
+   "enemies": [
+    {
+     "name": "Soot Shoe",
+     "archetype": "walker",
+     "concept": "A soot-filled clog shuffles along broad ledges within reach of your three-hit Cage Lantern swing.",
+     "region": "Wick Walk"
+    },
+    {
+     "name": "Wick Moth",
+     "archetype": "flyer",
+     "concept": "Its pale wings dip across jump paths; one weak Wick Spark can catch it before you leap.",
+     "region": "Wick Walk"
+    },
+    {
+     "name": "Ram Weight",
+     "archetype": "charger",
+     "concept": "This brass weight scrapes one hoof before charging; dash through it and swing when it hits the wall.",
+     "region": "Weight Shaft"
+    },
+    {
+     "name": "Ink Pot",
+     "archetype": "lobber",
+     "concept": "Black rings mark where ink will land, so pick your next shelf before jumping.",
+     "region": "Dial Gallery"
+    },
+    {
+     "name": "Dial Guard",
+     "archetype": "shielded",
+     "concept": "A clock hand shields its face; dash behind it on the narrow gallery floor.",
+     "region": "Dial Gallery"
+    }
+   ],
+   "bosses": [
+    {
+     "name": "Brass Brake",
+     "title": "Keeper of the Last Tick",
+     "concept": "The clock’s walking safety catch stalks you across the drum, still protecting the workers who left years ago.",
+     "phases": [
+      "Jump the low sweep_melee, read the gaps in fan, then dash through charge to strike from behind.",
+      "Double-jump over slam, leave rain marks, clear Wick Moths from summon, then punish the last dash_combo."
+     ],
+     "region": "Bell Crown"
+    }
+   ],
+   "progression": "Find Slider Boots at Boot Locker, earn Spring Heels at Spring Locker, and respawn at healing checkpoints between challenges.",
+   "beats": [
+    "Beat Brass Brake and light Twelve Lamp at Bell Crown to restart the clock.",
+    "First, talk to Nell at Nell’s Bench in Wick Walk.",
+    "Light Six Lamp to reach the tools Nell left for you.",
+    "Ride the gear teeth above Nine Lamp to Spring Locker.",
+    "Ask Cob how to reach the Winding Key behind Ten Lamp.",
+    "Light Twelve Lamp and watch the clock hands carry sunlight across town."
+   ],
+   "choice": "Ask Cob to open the upper door past Ink Pot or the lower door behind Dial Guard.",
+   "checklist": [
+    {
+     "text": "Swing your Cage Lantern up to three times to fend off a Soot Shoe in Wick Walk.",
+     "check": "uses_weapon_kind",
+     "ref": "melee_swing",
+     "n": 0
+    },
+    {
+     "text": "Light Six Lamp, Nine Lamp and Ten Lamp to set nearby gear teeth moving under your feet.",
+     "check": "has_objective",
+     "ref": "activate",
+     "n": 0
+    },
+    {
+     "text": "Find Slider Boots in Boot Locker to dash across the gap into Weight Shaft.",
+     "check": "has_ability",
+     "ref": "dash",
+     "n": 0
+    },
+    {
+     "text": "Ride the gear teeth to Spring Locker for Spring Heels, then double-jump into Dial Gallery.",
+     "check": "has_ability",
+     "ref": "double_jump",
+     "n": 0
+    },
+    {
+     "text": "Ask Cob to open the route past Ink Pot or behind Dial Guard to reach the Winding Key.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "text": "Beat Brass Brake in two phases on the Winding Drum.",
+     "check": "boss_min_phases",
+     "ref": "brass_brake",
+     "n": 2
+    },
+    {
+     "text": "Light Twelve Lamp at Bell Crown to restart the clock and bring sunrise back to town.",
+     "check": "has_objective",
+     "ref": "activate",
+     "n": 0
+    }
+   ],
+   "designNotes": [
+    "Talk to Nell at Nell’s Bench in Wick Walk to start your round.",
+    "Dash through Ram Weight when it charges in Weight Shaft.",
+    "Find all 5 Maker Stamps to earn Tin Heart."
+   ],
+   "titleCard": "Tansy leans from a brass gear to light Twelve Lamp, its amber brushstrokes framing blue rooftops through unmarked clock glass."
+  },
+  "skeleton": {
+   "player": {
+    "name": "Tansy",
+    "lookTags": "Small human apprentice, blue work coat, copper cap, yellow cuffs, short-handled brass cage lantern with an amber flame",
+    "hp": 3,
+    "speed": 3,
+    "jump": 3,
+    "aim": "facing",
+    "abilities": [
+     "wall_jump"
+    ],
+    "primary": "cage_lantern",
+    "secondary": "wick_spark",
+    "special": "",
+    "startItems": []
+   },
+   "weapons": [
+    {
+     "id": "cage_lantern",
+     "name": "Cage Lantern",
+     "kind": "melee_swing",
+     "damage": 3,
+     "speed": 4,
+     "range": 2,
+     "knockback": 2,
+     "element": "none",
+     "count": 3,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "Short-handled brass lantern, thick cage ribs, amber flame and a broad gold swing trail"
+    },
+    {
+     "id": "wick_spark",
+     "name": "Wick Spark",
+     "kind": "ranged_shot",
+     "damage": 1,
+     "speed": 2,
+     "range": 3,
+     "knockback": 1,
+     "element": "none",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "Single pin-bright amber spark with a short copper tail"
+    }
+   ],
+   "enemies": [
+    {
+     "id": "soot_shoe",
+     "name": "Soot Shoe",
+     "archetype": "walker",
+     "lookTags": "Squat wooden clog with a split toe, a lump of soot in the heel and two ember eyes",
+     "toughness": 1,
+     "speed": 1,
+     "power": 1,
+     "aggression": 1,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": []
+    },
+    {
+     "id": "wick_moth",
+     "name": "Wick Moth",
+     "archetype": "flyer",
+     "lookTags": "Small moth with pale blue scalloped wings, charcoal tips and a bright cream body",
+     "toughness": 1,
+     "speed": 2,
+     "power": 1,
+     "aggression": 2,
+     "element": "none",
+     "flying": true,
+     "minion": "",
+     "drops": []
+    },
+    {
+     "id": "ram_weight",
+     "name": "Ram Weight",
+     "archetype": "charger",
+     "lookTags": "Blocky brass counterweight on iron hooves, curled horns, white scrape marks on its front hoof",
+     "toughness": 3,
+     "speed": 3,
+     "power": 2,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": []
+    },
+    {
+     "id": "ink_pot",
+     "name": "Ink Pot",
+     "archetype": "lobber",
+     "lookTags": "Round indigo inkpot with wire legs, a hinged brass lid and a stained quill",
+     "toughness": 2,
+     "speed": 2,
+     "power": 2,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": []
+    },
+    {
+     "id": "dial_guard",
+     "name": "Dial Guard",
+     "archetype": "shielded",
+     "lookTags": "Narrow brass clockwork guard, broad black clock-hand shield in front, exposed copper springs on its back",
+     "toughness": 3,
+     "speed": 2,
+     "power": 3,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": []
+    }
+   ],
+   "bosses": [
+    {
+     "id": "brass_brake",
+     "name": "Brass Brake",
+     "title": "Keeper of the Last Tick",
+     "lookTags": "Hunched clockwork giant with a broad brass brake shoe for one arm, iron boot clamps and a single amber dial eye",
+     "toughness": 2,
+     "movement": "stalk",
+     "flying": false,
+     "scale": 1.6
+    }
+   ],
+   "npcs": [
+    {
+     "id": "nell",
+     "name": "Nell",
+     "role": "mentor",
+     "lookTags": "Older human lamplighter, rolled blue sleeves, soot-streaked apron, silver braid, copper wick shears",
+     "personality": "Patient with mistakes but firm about safety. She trusts Tansy to finish the round without her.",
+     "voice": "Calls the player Tansy. Gives one short instruction at a time, then explains what it changes.",
+     "wants": "Send Tansy to light Six Lamp, the first lamp Nell built, and make sure the apprentice knows where to find Slider Boots.",
+     "region": "wick_walk",
+     "at": "nells_bench",
+     "shop": []
+    },
+    {
+     "id": "cob",
+     "name": "Cob",
+     "role": "keeper",
+     "lookTags": "Stooped human keeper, plum wool vest, round brass spectacles, ink-black fingertips, folded shelf map",
+     "personality": "Fussy about the shelves and protective of the tower. He respects a quick decision once the risks are clear.",
+     "voice": "Calls the player apprentice. Names each route and its hazard in short, parallel phrases, then lets Tansy choose.",
+     "wants": "Help Tansy reach the Winding Key he hid from Brass Brake. Offer the upper route past Ink Pot or the lower route behind Dial Guard.",
+     "region": "dial_gallery",
+     "at": "stamp_shelf",
+     "shop": []
+    }
+   ],
+   "items": [
+    {
+     "id": "slider_boots",
+     "name": "Slider Boots",
+     "kind": "ability",
+     "lookTags": "Short blue leather boots with brass runners and amber buckles",
+     "ref": "dash",
+     "n": 0
+    },
+    {
+     "id": "spring_heels",
+     "name": "Spring Heels",
+     "kind": "ability",
+     "lookTags": "Copper heel cups with exposed steel coils and yellow straps",
+     "ref": "double_jump",
+     "n": 0
+    },
+    {
+     "id": "winding_key",
+     "name": "Winding Key",
+     "kind": "key",
+     "lookTags": "Heavy brass clock key with a winged grip and square socket",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "maker_stamp",
+     "name": "Maker Stamp",
+     "kind": "collectible",
+     "lookTags": "Square copper plate stamped with a wick inside a gear, with bright worn corners",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "tin_heart",
+     "name": "Tin Heart",
+     "kind": "upgrade",
+     "lookTags": "Palm-sized tin heart with a hammered rim and an amber glass center",
+     "ref": "tin_heart",
+     "n": 0
+    }
+   ],
+   "upgrades": [
+    {
+     "id": "tin_heart",
+     "name": "Tin Heart",
+     "desc": "You gain one extra heart.",
+     "stat": "max_hp",
+     "amount": 34,
+     "maxStacks": 1
+    }
+   ],
+   "objects": [
+    {
+     "id": "six_lamp",
+     "type": "torch",
+     "name": "Six Lamp",
+     "lookTags": "Copper wick cup beneath a fogged amber numeral six",
+     "region": "wick_walk",
+     "at": "six_lamp",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "six_lit",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "six_gear_teeth",
+     "type": "moving_platform",
+     "name": "Six Gear Teeth",
+     "lookTags": "Broad brass teeth with soot-black edges and amber guide marks",
+     "region": "wick_walk",
+     "at": "six_lamp",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": true
+    },
+    {
+     "id": "nine_lamp",
+     "type": "torch",
+     "name": "Nine Lamp",
+     "lookTags": "Glass wick cage riveted to a tall brass numeral nine",
+     "region": "weight_shaft",
+     "at": "nine_lamp",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "nine_lit",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "nine_gear_teeth",
+     "type": "moving_platform",
+     "name": "Nine Gear Teeth",
+     "lookTags": "Deep iron teeth with brass footholds and amber edges",
+     "region": "weight_shaft",
+     "at": "nine_lamp",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": true
+    },
+    {
+     "id": "ten_lamp",
+     "type": "torch",
+     "name": "Ten Lamp",
+     "lookTags": "Twin glass panes shaped into an amber ten above a copper wick",
+     "region": "dial_gallery",
+     "at": "ten_lamp",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "ten_lit",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "ten_gear_teeth",
+     "type": "moving_platform",
+     "name": "Ten Gear Teeth",
+     "lookTags": "Wide bronze teeth with flat treads and gold edges behind dial glass",
+     "region": "dial_gallery",
+     "at": "ten_lamp",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": true
+    },
+    {
+     "id": "key_box",
+     "type": "chest",
+     "name": "Key Box",
+     "lookTags": "Low oak box with brass corners and a clock-hand clasp",
+     "region": "dial_gallery",
+     "at": "key_box",
+     "gate": {
+      "kind": "flag",
+      "ref": "ten_lit",
+      "n": 1
+     },
+     "item": "winding_key",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "crown_door",
+     "type": "door",
+     "name": "Crown Door",
+     "lookTags": "Tall iron stair grille with a brass winding socket",
+     "region": "dial_gallery",
+     "at": "key_box",
+     "gate": {
+      "kind": "key",
+      "ref": "winding_key",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "twelve_lamp",
+     "type": "torch",
+     "name": "Twelve Lamp",
+     "lookTags": "Large brass wick cage set beneath the numeral twelve",
+     "region": "bell_crown",
+     "at": "twelve_lamp",
+     "gate": {
+      "kind": "boss",
+      "ref": "brass_brake",
+      "n": 1
+     },
+     "item": "",
+     "flag": "twelve_lit",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "twelve_gear_teeth",
+     "type": "moving_platform",
+     "name": "Twelve Gear Teeth",
+     "lookTags": "Broad gold teeth on the winding drum below the clock hands",
+     "region": "bell_crown",
+     "at": "twelve_lamp",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": true
+    }
+   ],
+   "regions": [
+    {
+     "id": "wick_walk",
+     "name": "Wick Walk",
+     "biome": "city",
+     "layout": "side_linear",
+     "size": "M",
+     "difficulty": 2,
+     "lighting": "night",
+     "weather": "fog",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "nells_bench"
+      },
+      {
+       "beat": "npc",
+       "ref": "nell"
+      },
+      {
+       "beat": "landmark",
+       "ref": "six_lamp"
+      },
+      {
+       "beat": "platforming",
+       "ref": ""
+      },
+      {
+       "beat": "gauntlet",
+       "ref": ""
+      },
+      {
+       "beat": "secret",
+       "ref": "maker_stamp"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "boot_locker"
+      },
+      {
+       "beat": "treasure",
+       "ref": "slider_boots"
+      },
+      {
+       "beat": "teach",
+       "ref": "dash"
+      },
+      {
+       "beat": "treasure",
+       "ref": "maker_stamp"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "nells_bench",
+       "name": "Nell’s Bench",
+       "tags": "Low oak workbench between brick chimneys, with copper tools and curls of brass wire"
+      },
+      {
+       "id": "six_lamp",
+       "name": "Six Lamp",
+       "tags": "Square copper lamp below a frosted VI, with a small toothed wheel beside its bracket"
+      },
+      {
+       "id": "boot_locker",
+       "name": "Boot Locker",
+       "tags": "Blue tin locker with a brass boot plate beside a shallow brick gutter"
+      }
+     ],
+     "connections": [
+      {
+       "to": "weight_shaft",
+       "gate": {
+        "kind": "ability",
+        "ref": "dash",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Wick Walk: Talk to Nell at Nell’s Bench."
+    },
+    {
+     "id": "weight_shaft",
+     "name": "Weight Shaft",
+     "biome": "factory",
+     "layout": "side_vertical",
+     "size": "M",
+     "difficulty": 4,
+     "lighting": "interior",
+     "weather": "dust",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "vertical",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "nine_lamp"
+      },
+      {
+       "beat": "hazards",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "moving_platforms",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "weight_landing"
+      },
+      {
+       "beat": "miniboss",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "spring_locker"
+      },
+      {
+       "beat": "treasure",
+       "ref": "spring_heels"
+      },
+      {
+       "beat": "teach",
+       "ref": "double_jump"
+      },
+      {
+       "beat": "treasure",
+       "ref": "maker_stamp"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "nine_lamp",
+       "name": "Nine Lamp",
+       "tags": "Round copper lamp beneath a frosted IX, beside a tall wheel with broad brass teeth"
+      },
+      {
+       "id": "weight_landing",
+       "name": "Weight Landing",
+       "tags": "Wide iron landing with hoof scrapes across the floor and thick brick walls at both ends"
+      },
+      {
+       "id": "spring_locker",
+       "name": "Spring Locker",
+       "tags": "Copper locker with a coil plate on a ledge above the counterweight chains"
+      }
+     ],
+     "connections": [
+      {
+       "to": "dial_gallery",
+       "gate": {
+        "kind": "ability",
+        "ref": "double_jump",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Weight Shaft: Light Nine Lamp to move the gear teeth."
+    },
+    {
+     "id": "dial_gallery",
+     "name": "Dial Gallery",
+     "biome": "library",
+     "layout": "side_linear",
+     "size": "M",
+     "difficulty": 6,
+     "lighting": "interior",
+     "weather": "dust",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "platforming",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "cob"
+      },
+      {
+       "beat": "landmark",
+       "ref": "ten_lamp"
+      },
+      {
+       "beat": "landmark",
+       "ref": "stamp_shelf"
+      },
+      {
+       "beat": "secret",
+       "ref": "maker_stamp"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "gauntlet",
+       "ref": ""
+      },
+      {
+       "beat": "moving_platforms",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "key_box"
+      },
+      {
+       "beat": "treasure",
+       "ref": "winding_key"
+      },
+      {
+       "beat": "treasure",
+       "ref": "maker_stamp"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "ten_lamp",
+       "name": "Ten Lamp",
+       "tags": "Slim brass lamp under a frosted X, with broad gear teeth rising behind the dial glass"
+      },
+      {
+       "id": "stamp_shelf",
+       "name": "Stamp Shelf",
+       "tags": "High oak shelf with rolled clock plans and a shallow tray of brass stamps"
+      },
+      {
+       "id": "key_box",
+       "name": "Key Box",
+       "tags": "Green iron box in a shelf alcove where the upper and lower routes meet"
+      }
+     ],
+     "connections": [
+      {
+       "to": "bell_crown",
+       "gate": {
+        "kind": "key",
+        "ref": "winding_key",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Dial Gallery: Ask Cob where to find the Winding Key."
+    },
+    {
+     "id": "bell_crown",
+     "name": "Bell Crown",
+     "biome": "castle",
+     "layout": "side_arena",
+     "size": "S",
+     "difficulty": 7,
+     "lighting": "night",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "bell_step"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "winding_drum"
+      },
+      {
+       "beat": "landmark",
+       "ref": "twelve_lamp"
+      },
+      {
+       "beat": "boss",
+       "ref": "brass_brake"
+      }
+     ],
+     "boss": "brass_brake",
+     "landmarks": [
+      {
+       "id": "bell_step",
+       "name": "Bell Step",
+       "tags": "Wide stone step beneath a silent bronze bell, with an amber lantern set into the wall"
+      },
+      {
+       "id": "winding_drum",
+       "name": "Winding Drum",
+       "tags": "Broad brass drum with flat iron bands and worn gear teeth along its rim"
+      },
+      {
+       "id": "twelve_lamp",
+       "name": "Twelve Lamp",
+       "tags": "Tall copper lamp below a frosted XII, on a ledge above the drum overlooking the town"
+      }
+     ],
+     "connections": [],
+     "intro": "Bell Crown: Beat Brass Brake before you light Twelve Lamp."
+    }
+   ],
+   "start": "wick_walk",
+   "quests": [
+    {
+     "id": "restart_the_clock",
+     "title": "Restart the Clock Tower",
+     "desc": "You need to restart the clock to bring daylight back to town.",
+     "main": true,
+     "auto": true,
+     "stages": [
+      {
+       "text": "Talk to Nell at Nell’s Bench",
+       "objective": {
+        "type": "talk",
+        "ref": "nell",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Light Six Lamp in Wick Walk",
+       "objective": {
+        "type": "activate",
+        "ref": "six_lamp",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "reveal",
+         "ref": "six_gear_teeth",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "Ride Six Gear Teeth to Boot Locker."
+        }
+       ]
+      },
+      {
+       "text": "Light Nine Lamp in Weight Shaft",
+       "objective": {
+        "type": "activate",
+        "ref": "nine_lamp",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "reveal",
+         "ref": "nine_gear_teeth",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "Ride Nine Gear Teeth to Weight Landing."
+        }
+       ]
+      },
+      {
+       "text": "Light Ten Lamp in Dial Gallery",
+       "objective": {
+        "type": "activate",
+        "ref": "ten_lamp",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "reveal",
+         "ref": "ten_gear_teeth",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "Ride Ten Gear Teeth to Key Box."
+        }
+       ]
+      },
+      {
+       "text": "Find the Winding Key in Key Box",
+       "objective": {
+        "type": "collect",
+        "ref": "winding_key",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Defeat Brass Brake at Winding Drum",
+       "objective": {
+        "type": "defeat",
+        "ref": "brass_brake",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Light Twelve Lamp in Bell Crown",
+       "objective": {
+        "type": "activate",
+        "ref": "twelve_lamp",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "reveal",
+         "ref": "twelve_gear_teeth",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "set_lighting",
+         "ref": "day",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "set_weather",
+         "ref": "none",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "set_music",
+         "ref": "triumphant",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "banner",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "You restart the clock. Daylight reaches town."
+        }
+       ]
+      }
+     ],
+     "rewards": [],
+     "next": ""
+    },
+    {
+     "id": "find_maker_stamps",
+     "title": "Find 5 Maker Stamps",
+     "desc": "You earn Tin Heart by finding the marks left by the lamp makers.",
+     "main": false,
+     "auto": true,
+     "stages": [
+      {
+       "text": "Find 5 Maker Stamps on the way to Bell Crown",
+       "objective": {
+        "type": "collect",
+        "ref": "maker_stamp",
+        "to": "",
+        "n": 5
+       },
+       "then": []
+      }
+     ],
+     "rewards": [
+      {
+       "do": "give_item",
+       "ref": "tin_heart",
+       "n": 1,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "You earned Tin Heart. Your max health is higher."
+      }
+     ],
+     "next": ""
+    }
+   ],
+   "rules": [
+    {
+     "id": "turn_six_gears",
+     "on": "quest_stage",
+     "ref": "restart_the_clock",
+     "n": 2,
+     "if": [],
+     "do": [
+      {
+       "do": "reveal",
+       "ref": "six_gear_teeth",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Ride the moving teeth to Boot Locker."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "turn_nine_gears",
+     "on": "quest_stage",
+     "ref": "restart_the_clock",
+     "n": 3,
+     "if": [],
+     "do": [
+      {
+       "do": "reveal",
+       "ref": "nine_gear_teeth",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "set_music",
+       "ref": "mechanical",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Ride the moving teeth up to Spring Locker."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "turn_ten_gears",
+     "on": "quest_stage",
+     "ref": "restart_the_clock",
+     "n": 4,
+     "if": [],
+     "do": [
+      {
+       "do": "reveal",
+       "ref": "ten_gear_teeth",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Cross the moving teeth to reach Key Box."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "stock_upper_route",
+     "on": "flag_set",
+     "ref": "chose_upper",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "spawn_enemy",
+       "ref": "ink_pot",
+       "n": 1,
+       "at": "stamp_shelf",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Take the upper route. Watch for Ink Pot at Stamp Shelf."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "turn_twelve_gears",
+     "on": "quest_stage",
+     "ref": "restart_the_clock",
+     "n": 7,
+     "if": [],
+     "do": [
+      {
+       "do": "reveal",
+       "ref": "twelve_gear_teeth",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "set_lighting",
+       "ref": "day",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "set_weather",
+       "ref": "none",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "set_music",
+       "ref": "triumphant",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "You restart the clock. Watch the sun reach the rooftops."
+      }
+     ],
+     "once": true
+    }
+   ],
+   "progression": {
+    "currency": "",
+    "xp": false,
+    "draft": []
+   },
+   "win": {
+    "kind": "quest",
+    "ref": "restart_the_clock",
+    "n": 0
+   },
+   "lose": {
+    "death": "respawn",
+    "timeLimit": 0
+   }
+  },
+  "narrative": {
+   "dialogues": [
+    {
+     "id": "nell_round",
+     "npc": "nell",
+     "starts": [
+      {
+       "node": "nell_done",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "restart_the_clock",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "nell_crown",
+       "if": [
+        {
+         "test": "has_item",
+         "ref": "winding_key",
+         "op": "ge",
+         "n": 1
+        }
+       ]
+      },
+      {
+       "node": "nell_key",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "ten_lit",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "nell_gallery",
+       "if": [
+        {
+         "test": "has_ability",
+         "ref": "double_jump",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "nell_heels",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "nine_lit",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "nell_shaft",
+       "if": [
+        {
+         "test": "has_ability",
+         "ref": "dash",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "nell_boots",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "six_lit",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "nell_six",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "nell_six",
+       "who": "nell",
+       "text": "Use the Six Lamp by Nell’s Bench in Wick Walk. Its gear teeth carry you to Boot Locker, Tansy.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "nell_boots",
+       "who": "nell",
+       "text": "Ride the gear teeth by Six Lamp to Boot Locker. Take the Slider Boots, Tansy.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "nell_shaft",
+       "who": "nell",
+       "text": "Dash across the gap into Weight Shaft. Light Nine Lamp to get its gear teeth moving.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "nell_heels",
+       "who": "nell",
+       "text": "Ride the gear teeth above Nine Lamp to Spring Locker. Take the Spring Heels.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "nell_gallery",
+       "who": "nell",
+       "text": "Double-jump into Dial Gallery. Light Ten Lamp to get its gear teeth moving.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "nell_key",
+       "who": "nell",
+       "text": "Ask Cob in Dial Gallery how to reach Key Box. The Winding Key inside opens Bell Crown.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "nell_crown",
+       "who": "nell",
+       "text": "Use the Winding Key to enter Bell Crown. Beat Brass Brake on Winding Drum, then light Twelve Lamp.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "nell_done",
+       "who": "nell",
+       "text": "Look through the clock face to see the sun reach the rooftops. You’ve finished your first round, Tansy.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "cob_routes",
+     "npc": "cob",
+     "starts": [
+      {
+       "node": "cob_done",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "restart_the_clock",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "cob_crown",
+       "if": [
+        {
+         "test": "has_item",
+         "ref": "winding_key",
+         "op": "ge",
+         "n": 1
+        }
+       ]
+      },
+      {
+       "node": "cob_upper",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "chose_upper",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "cob_lower",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "chose_lower",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "cob_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "cob_first",
+       "who": "cob",
+       "text": "Head on to Bell Crown next. You need the Winding Key to get through.",
+       "emote": "neutral",
+       "next": "cob_pick",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "cob_pick",
+       "who": "cob",
+       "text": "Light Ten Lamp in Dial Gallery to set the gear teeth moving. Choose which door I open on your way to Key Box, apprentice.",
+       "emote": "thinking",
+       "next": "end",
+       "choices": [
+        {
+         "text": "Open the upper door past Ink Pot.",
+         "next": "cob_upper",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_upper",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        },
+        {
+         "text": "Open the lower door behind Dial Guard.",
+         "next": "cob_lower",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_lower",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        }
+       ],
+       "do": []
+      },
+      {
+       "id": "cob_upper",
+       "who": "cob",
+       "text": "Use Ten Lamp if it’s dark. Take the upper route to Key Box and jump clear of Ink Pot’s black rings.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "cob_lower",
+       "who": "cob",
+       "text": "Use Ten Lamp if it’s dark. Take the lower route to Key Box and dash behind Dial Guard.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "cob_crown",
+       "who": "cob",
+       "text": "Use the Winding Key at the stair to Bell Crown. Rest at Bell Step before you face Brass Brake.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "cob_done",
+       "who": "cob",
+       "text": "Look through the glass at Ten Lamp. You can see the rooftops in daylight now, apprentice.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    }
+   ]
+  },
+  "encounters": {
+   "bosses": [
+    {
+     "boss": "brass_brake",
+     "intro": "Face me on the Winding Drum, Tansy. You have to get past my brake to reach Twelve Lamp.",
+     "defeat": "You free the Winding Drum. Light Twelve Lamp to start the clock.",
+     "drops": [],
+     "phases": [
+      {
+       "untilHpPct": 50,
+       "bark": "Jump when I pull my arm back. Dash past my charge and hit me from behind.",
+       "attacks": [
+        {
+         "pattern": "sweep_melee",
+         "power": 2,
+         "speed": 1,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "fan",
+         "power": 1,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "charge",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 0,
+       "bark": "Double-jump when I rise for a slam. Hit me after my last dash.",
+       "attacks": [
+        {
+         "pattern": "slam",
+         "power": 3,
+         "speed": 1,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "rain",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "summon",
+         "power": 1,
+         "speed": 1,
+         "element": "none",
+         "minion": "wick_moth"
+        },
+        {
+         "pattern": "dash_combo",
+         "power": 2,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "regions": [
+    {
+     "region": "wick_walk",
+     "enemies": [
+      {
+       "enemy": "soot_shoe",
+       "weight": 4
+      },
+      {
+       "enemy": "wick_moth",
+       "weight": 1.5
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "weight_shaft",
+     "enemies": [
+      {
+       "enemy": "wick_moth",
+       "weight": 3
+      },
+      {
+       "enemy": "ram_weight",
+       "weight": 2
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "dial_gallery",
+     "enemies": [
+      {
+       "enemy": "ink_pot",
+       "weight": 3
+      },
+      {
+       "enemy": "dial_guard",
+       "weight": 3
+      },
+      {
+       "enemy": "soot_shoe",
+       "weight": 1
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "bell_crown",
+     "enemies": [],
+     "waveCount": 0,
+     "waveSeconds": 0
+    }
+   ],
+   "behaviors": []
+  },
+  "tables": {
+   "goal": "Defeat the Brass Brake at Bell Crown, then use the Twelve Lamp.",
+   "tagline": "Light the clock tower’s lamps, climb its moving gears, and restart the clock.",
+   "synopsis": "You are Tansy, a lamplighter’s apprentice on your first solo round. Talk to Nell in Wick Walk, then light the lamps as you climb through Weight Shaft and Dial Gallery. Find the Winding Key, defeat the Brass Brake at Bell Crown, and use the Twelve Lamp.",
+   "intro": [
+    "Defeat the Brass Brake at Bell Crown, then use the Twelve Lamp.",
+    "Start in Wick Walk. Talk to Nell at the Nell’s Bench.",
+    "Each lamp sets nearby gear teeth moving and lights a new part of the clock face."
+   ],
+   "items": [
+    {
+     "id": "slider_boots",
+     "desc": "Let you dash across the gap into Weight Shaft."
+    },
+    {
+     "id": "spring_heels",
+     "desc": "Let you jump again in midair to reach Dial Gallery."
+    },
+    {
+     "id": "winding_key",
+     "desc": "Unlocks the stair from Dial Gallery to Bell Crown."
+    },
+    {
+     "id": "maker_stamp",
+     "desc": "Find all 5 Maker Stamps to earn the Tin Heart."
+    },
+    {
+     "id": "tin_heart",
+     "desc": "Raises your maximum health."
+    }
+   ],
+   "winText": "You defeated the Brass Brake and used the Twelve Lamp. The clock turns again, and sunrise reaches the town.",
+   "loseText": "The Brass Brake stopped your round. Watch for its attacks, then strike when it leaves itself open.",
+   "look": {
+    "treatment": "painted",
+    "uiTheme": "parchment",
+    "sfxKit": "crunchy",
+    "health": "hearts",
+    "music": {
+     "title": "mysterious",
+     "explore": "adventurous",
+     "combat": "tense",
+     "boss": "epic"
+    }
+   },
+   "regions": [
+    {
+     "region": "wick_walk",
+     "palette": "golden_hour"
+    },
+    {
+     "region": "weight_shaft",
+     "palette": "rust_works"
+    },
+    {
+     "region": "dial_gallery",
+     "palette": "library_candle"
+    },
+    {
+     "region": "bell_crown",
+     "palette": "frost_moon"
+    }
+   ]
+  },
+  "textFixes": {
+   "quests{restart_the_clock}.title": "Start the Clock Tower Again"
+  }
+ },
+ "references": {
+  "mode": "default",
+  "library": 0,
+  "offered": 0
+ }
+}

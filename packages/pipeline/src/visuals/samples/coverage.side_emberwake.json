@@ -1,0 +1,228 @@
+{
+ "reachable": 26,
+ "matched": 11,
+ "derived": 13,
+ "generated": 0,
+ "missing": 2,
+ "items": [
+  {
+   "state": "player.hurt",
+   "subject": "player",
+   "how": "derived",
+   "name": "Sir Pim"
+  },
+  {
+   "state": "enemy.hurt",
+   "subject": "frost_mite",
+   "how": "missing",
+   "slot": "enemy:frost_mite",
+   "name": "Frost Mite"
+  },
+  {
+   "state": "enemy.hurt",
+   "subject": "frost_wisp",
+   "how": "matched",
+   "slot": "enemy:frost_wisp",
+   "name": "Frost Wisp"
+  },
+  {
+   "state": "enemy.hurt",
+   "subject": "icicle_imp",
+   "how": "matched",
+   "slot": "enemy:icicle_imp",
+   "name": "Icicle Imp"
+  },
+  {
+   "state": "enemy.hurt",
+   "subject": "rime_boar",
+   "how": "matched",
+   "slot": "enemy:rime_boar",
+   "name": "Rime Boar"
+  },
+  {
+   "state": "enemy.hurt",
+   "subject": "snow_bat",
+   "how": "matched",
+   "slot": "enemy:snow_bat",
+   "name": "Snow Bat"
+  },
+  {
+   "state": "enemy.dead",
+   "subject": "frost_mite",
+   "how": "missing",
+   "slot": "enemy:frost_mite",
+   "name": "Frost Mite"
+  },
+  {
+   "state": "enemy.dead",
+   "subject": "frost_wisp",
+   "how": "derived",
+   "name": "Frost Wisp"
+  },
+  {
+   "state": "enemy.dead",
+   "subject": "icicle_imp",
+   "how": "derived",
+   "name": "Icicle Imp"
+  },
+  {
+   "state": "enemy.dead",
+   "subject": "rime_boar",
+   "how": "derived",
+   "name": "Rime Boar"
+  },
+  {
+   "state": "enemy.dead",
+   "subject": "snow_bat",
+   "how": "derived",
+   "name": "Snow Bat"
+  },
+  {
+   "state": "enemy.tell",
+   "subject": "icicle_imp",
+   "how": "matched",
+   "slot": "enemy:icicle_imp",
+   "name": "Icicle Imp"
+  },
+  {
+   "state": "enemy.tell",
+   "subject": "rime_boar",
+   "how": "matched",
+   "slot": "enemy:rime_boar",
+   "name": "Rime Boar"
+  },
+  {
+   "state": "enemy.tell",
+   "subject": "snow_bat",
+   "how": "matched",
+   "slot": "enemy:snow_bat",
+   "name": "Snow Bat"
+  },
+  {
+   "state": "boss.hurt",
+   "subject": "rime_warden",
+   "how": "matched",
+   "slot": "boss:rime_warden",
+   "name": "The Rime Warden"
+  },
+  {
+   "state": "boss.tell",
+   "subject": "rime_warden",
+   "how": "matched",
+   "slot": "boss:rime_warden",
+   "name": "The Rime Warden"
+  },
+  {
+   "state": "world.explosion",
+   "subject": "*",
+   "how": "derived"
+  },
+  {
+   "state": "player.dead",
+   "subject": "player",
+   "how": "derived",
+   "name": "Sir Pim"
+  },
+  {
+   "state": "boss.burning",
+   "subject": "*",
+   "how": "derived"
+  },
+  {
+   "state": "boss.dead",
+   "subject": "rime_warden",
+   "how": "derived",
+   "name": "The Rime Warden"
+  },
+  {
+   "state": "boss.phase",
+   "subject": "rime_warden",
+   "how": "derived",
+   "name": "The Rime Warden"
+  },
+  {
+   "state": "enemy.burning",
+   "subject": "*",
+   "how": "derived"
+  },
+  {
+   "state": "player.chilled",
+   "subject": "player",
+   "how": "derived",
+   "name": "Sir Pim"
+  },
+  {
+   "state": "object.closed",
+   "subject": "summit_gate",
+   "how": "matched",
+   "slot": "objtype:door:mountain",
+   "name": "Summit Gate"
+  },
+  {
+   "state": "object.on",
+   "subject": "beacon",
+   "how": "derived",
+   "name": "The Beacon"
+  },
+  {
+   "state": "object.open",
+   "subject": "summit_gate",
+   "how": "matched",
+   "slot": "objtype:door:mountain",
+   "name": "Summit Gate"
+  }
+ ],
+ "base": {
+  "matched": 14,
+  "poor": 2,
+  "wrong_kind": 0,
+  "generated": 1,
+  "reused": 0,
+  "none": 1,
+  "items": [
+   {
+    "slot": "enemy:frost_mite",
+    "how": "none",
+    "look": "small blue ice beetle",
+    "why": "no image was asked for (the bundle carries no record of the job's images)",
+    "outcome": "not_asked",
+    "name": "Frost Mite"
+   },
+   {
+    "slot": "enemy:snow_bat",
+    "how": "poor",
+    "look": "white bat with icy wings",
+    "asset": "enm_forest_bat",
+    "why": "the game's image count went to slots ranked above it",
+    "outcome": "allowance",
+    "name": "Snow Bat"
+   },
+   {
+    "slot": "enemy:icicle_imp",
+    "how": "poor",
+    "look": "blue imp throwing icicles",
+    "asset": "enm_icicle_imp",
+    "why": "the judge of kind saw another kind of thing",
+    "outcome": "rejected",
+    "name": "Icicle Imp"
+   }
+  ],
+  "judged": {
+   "passed": 1,
+   "notJudged": 0,
+   "rejected": 1
+  },
+  "made": [
+   {
+    "slot": "player",
+    "how": "generated",
+    "look": "small armored knight with a red plume, chibi, side view",
+    "asset": "gen:player",
+    "name": "Sir Pim"
+   }
+  ]
+ },
+ "stateImages": [],
+ "needsNewArt": 3,
+ "madeNewArt": 1
+}
