@@ -481,6 +481,23 @@ export function settleStages(s: SourceSpec & { factions?: GameSpec["factions"]; 
           fix(`mission ${q.id} stage ${si + 1}: nothing yielded ${o.ref}; ${b.id} now drops it`);
         }
       }
+      // Delivering to an object that is not an altar: the sim hands items over only to people and altars (V1
+      // accepts any usable object), so the stage could never finish in play (ice-shelf, study round A: "Bring the
+      // Mast Coil to the Ridge Seal", a door). It goes to the altar that takes that item (or one at the same place),
+      // else to the mission's giver.
+      const target = o.type === "deliver" && o.to && !s.npcs.some((n) => n.id === o.to) ? s.objects.find((x) => x.id === o.to) : undefined;
+      if (target && target.type !== "altar") {
+        const altars = s.objects.filter((x) => x.type === "altar");
+        const alt = altars.find((x) => x.gate?.kind === "key" && x.gate.ref === o.ref) ?? altars.find((x) => x.item === o.ref)
+          ?? altars.find((x) => x.region === target.region && (!x.at || x.at === target.at));
+        if (alt) {
+          fix(`mission ${q.id} stage ${si + 1}: ${o.ref} was to be brought to ${target.id}, a ${target.type}, which takes nothing; it goes to the altar ${alt.id}`);
+          o.to = alt.id;
+        } else if (q.mission.giver && s.npcs.some((n) => n.id === q.mission!.giver)) {
+          fix(`mission ${q.id} stage ${si + 1}: ${o.ref} was to be brought to ${target.id}, a ${target.type}, which takes nothing; it goes to ${q.mission.giver}`);
+          o.to = q.mission.giver;
+        }
+      }
       const dead = (o.type === "craft" && o.ref && !recipes.some((r) => r.item === o.ref)) || (o.type === "choice" && o.ref && !offered.has(o.ref));
       if (!dead) continue;
       if (q.stages.length > 1) {
@@ -605,5 +622,32 @@ export function openStageText(ob: { type: string; ref: string; to: string; n: nu
     case "job": return `Finish ${ob.n > 1 ? `${ob.n} runs` : "a run"} for ${name("job", ob.ref) || "the side job"}`;
     case "buy": return `Buy the ${name("property", ob.ref) || "place"}`;
     default: return "";
+  }
+}
+
+/**
+ * An open world is won by finishing its finale (compile's win rule): a `win` action a model wrote into a
+ * mission's stage, begin actions or rewards ends the game early. On a stage before the finale's last one it skips
+ * what comes after (ice-shelf, study round A: "Switch on Ridge Mast" carried `win`, compile then appended the
+ * boss stage behind it, and the solver called the win unreachable); on any other mission it wins around the story.
+ * Each goes; the finale's last stage keeps its own (finishing it wins anyway).
+ */
+export function finaleOnlyWins(quests: Quest[], fix: (m: string) => void): void {
+  const finale = quests.find((q) => q.mission?.kind === "finale");
+  if (!finale) return;
+  const last = finale.stages[finale.stages.length - 1];
+  const drop = (acts: Action[] | undefined, where: string): Action[] | undefined => {
+    if (!acts?.some((a) => a.do === "win")) return acts;
+    fix(`${where}: its win action went (an open world is won by finishing the finale ${finale.id})`);
+    return acts.filter((a) => a.do !== "win");
+  };
+  for (const q of quests) {
+    if (!q.mission) continue;
+    q.stages.forEach((st, i) => {
+      if (q === finale && st === last) return;
+      st.then = drop(st.then, `mission ${q.id} stage ${i + 1}`)!;
+      if (st.begin) st.begin = drop(st.begin, `mission ${q.id} stage ${i + 1}`);
+    });
+    if (q !== finale) q.rewards = drop(q.rewards, `mission ${q.id}`)!;
   }
 }

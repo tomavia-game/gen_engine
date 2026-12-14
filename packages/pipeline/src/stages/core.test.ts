@@ -125,9 +125,16 @@ describe("the ladder fails honestly rather than ship another game", () => {
     prompt: "", gameId: "core-test", seed: stored.spec.meta.seed, axes: a, preferences: [], log: () => {}, timings: {}, notes: [], progress: async () => {},
   });
   const sections = stored.sections as Sections;
+  // The stored brief promises "no attack" (its checklist entry `uses_weapon_kind none`), so the build takes the
+  // fights out before the ladder runs (stages/promises.ts). The same game without that promise keeps its boss.
+  const armed = (): Sections => {
+    const s = JSON.parse(JSON.stringify(stored.sections)) as Sections;
+    s.brief.checklist = s.brief.checklist.filter((c) => !(c.check === "uses_weapon_kind" && c.ref === "none"));
+    return s;
+  };
 
   it("when only the single flat arena would pass, the job fails with a plain reason and structure.core_lost", async () => {
-    const err = await verifyAndRepair(run(axes), sections).then(() => null, (e: unknown) => e);
+    const err = await verifyAndRepair(run(axes), armed()).then(() => null, (e: unknown) => e);
     expect(err).toBeInstanceOf(PipelineError);
     const e = err as PipelineError;
     // What still failed was the final fight (the fake bot loses in the boss's place): the reason names it first.
@@ -137,6 +144,19 @@ describe("the ladder fails honestly rather than ship another game", () => {
     // The bot lost in the boss's place, which has nothing to bare: spine was played and lost, single was not offered.
     expect(e.detail?.tried).toContain("spine");
     expect(e.detail?.issues?.[0]).toMatch(/single: not offered/);
+    expect(e.detail?.tried).not.toContain("single");
+  }, 120_000);
+
+  it("a game that promises no attack has no final fight to blame: the reason names the places", async () => {
+    const err = await verifyAndRepair(run(axes), sections).then(() => null, (e: unknown) => e);
+    expect(err).toBeInstanceOf(PipelineError);
+    const e = err as PipelineError;
+    // The fights went first, to keep the promise, so no boss is left for the reason to name.
+    expect((e.detail?.ladder as { fixes: string[] } | undefined)?.fixes.join("\n")).toMatch(/^peace: bosses removed: the_blaze$/m);
+    expect((e.detail?.spec as GameSpec | undefined)?.bosses).toEqual([]);
+    expect(e.message).toMatch(/^We could not make the .+ in .+ playable, so we stopped instead of giving you a single Bell Tower\. Try again, or ask for a shorter or easier game\.$/);
+    expect(e.detail?.code).toBe("structure.core_lost");
+    expect(e.detail?.tried).toContain("spine");
     expect(e.detail?.tried).not.toContain("single");
   }, 120_000);
 

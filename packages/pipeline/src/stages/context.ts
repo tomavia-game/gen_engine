@@ -68,6 +68,8 @@ export interface Run {
   /** Notes worth surfacing in the report (skips, degradations). */
   notes: string[];
   progress(stage: StageId, status: StageStatus["status"], pct: number, extra?: { note?: string; reveal?: Partial<Reveal> }): Promise<void>;
+  /** The last status this run reported for each stage (set by progress), so a phase can close what it left running. */
+  stageStatus?: Map<StageId, StageStatus["status"]>;
 }
 
 /** Time a stage into run.timings. */

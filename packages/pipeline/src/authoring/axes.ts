@@ -8,13 +8,14 @@
  * the job and passed back to runPipeline, where the answers are applied.
  */
 import {
-  GENRES, ONBOARDING_AXES, axisById, designSheet, impliedBy, isGenreId, isOpenGenre, namedSandbox, pickOnboardingQuestions, recipeFor, sheetFamily,
+  GENRES, OPEN_LENGTH_MINUTES, ONBOARDING_AXES, axisById, designSheet, impliedBy, isGenreId, isOpenGenre, namedSandbox, pickOnboardingQuestions, recipeFor, sheetFamily,
   type AxisId, type GenreId, type Implies, type OnboardingAxis, type SheetId, type SheetQuestion,
 } from "@gen/design";
 import { CAMERA_MODES, OPEN_FEATURES, PLAN_LIMITS, type CameraMode, type OnboardingQuestion, type OpenFeature, type View } from "@gen/spec";
 import type { IntakeOut } from "./intake";
-import { clip, slug, str } from "../util/text";
+import { clamp, clip, num, slug, str } from "../util/text";
 import { preferenceLines } from "../prompts/preferences";
+import type { PaceSnapshot } from "../providers/pace";
 
 /** Chosen option id per onboarding axis ("tone" is the mood option; the free-text tone is `tone`). */
 export type AxisChoice = Record<AxisId, string>;
@@ -56,6 +57,8 @@ export interface Axes {
    * the result in code (difficulty, minutes, camera, size) instead of the brief's reading.
    */
   decided?: SheetId[];
+  /** The prompt says the player is alone (stages/solitary.ts, #102): compile adds the checklist line. */
+  solitary?: boolean;
   /**
    * Keep permadeath: set by decompile for a game that already has it (its creator chose it).
    * New games get permadeath only from the "Short runs" structure or a roguelite genre (compile deathRule).
@@ -82,6 +85,17 @@ export interface IntakeState {
   known?: Partial<AxisChoice>;
   /** A kind of game the prompt asked for that the engine cannot make (stages/unsupported.ts); absent otherwise. */
   unsupported?: { asked: string; missing: string; closest: string[] };
+  /** The prompt says the player is alone (stages/solitary.ts, #102); absent otherwise. */
+  solitary?: true;
+  /** The intake model gave no answer (timeout or error): the sheet's defaults came from the prompt's plain words. */
+  fromWords?: boolean;
+  /** A slow text model's pace as intake measured it (providers/pace.ts); the run starts from it. SubQ runs only. */
+  pace?: PaceSnapshot;
+  /**
+   * A slow model's run decided an open world would not fit (stages/pace-plan.ts) and planned a regional
+   * game; a reviewed plan's build keeps that decision rather than taking it again.
+   */
+  slowRegional?: boolean;
 }
 
 export const AXIS_IDS = ONBOARDING_AXES.map((a) => a.id);
@@ -128,6 +142,48 @@ export function choiceFromPrompt(prompt: string, read: { known: Partial<AxisChoi
   return { known: { ...read.known, ...set }, choice: { ...read.choice, ...set } };
 }
 
+/** A view named in plain words. "Overhead" alone is not read: it is also an everyday word. */
+const TOP_VIEW_WORDS = /\btop[- ]?down\b|\bfrom above\b|\btop[- ]view\b|\boverhead (view|camera)\b|\bbird'?s[- ]eye\b/i;
+const SIDE_VIEW_WORDS = /\bside[- ]?scroll(ing|er|ers)?\b|\bside[- ]view\b|\bfrom the side\b|\bplatform(er|ers|ing)\b/i;
+
+/** Kinds of game named in plain words, most specific first. */
+const GENRE_WORDS: readonly [RegExp, GenreId][] = [
+  [/\bprecision platform(er|ing)\b/i, "precision_platformer"],
+  [/\bmetroidvania\b/i, "metroidvania_lite"],
+  [/\brun[- ]and[- ]gun\b/i, "run_and_gun"],
+  [/\bcollect[- ]?a[- ]?thon\b/i, "collectathon"],
+  [/\bplatform(er|ers|ing)\b|\bside[- ]?scroll(ing|er|ers)?\b/i, "action_platformer"],
+  [/\bdungeon[- ]?crawl(er|ing)?\b|\bdungeons?\b/i, "dungeon_crawler"],
+  [/\brogue[- ]?(like|lite)\b/i, "roguelite_chambers"],
+  [/\btwin[- ]?stick\b/i, "twin_stick_shooter"],
+  [/\bboss[- ]rush\b/i, "boss_rush"],
+  [/\bstealth\b/i, "stealth_puzzle"],
+];
+
+/**
+ * The view and the kind of game a prompt names in plain words, for when the intake model gave no
+ * answer: without it a prompt that says "top-down" got the side-view platformer every axis falls back
+ * to. A view in words is settled (`known`); with a top view and no kind of game named, the choice
+ * becomes a top-down adventure, since the fallback genre's recipe would force the side view back.
+ * Never used when the model answers.
+ */
+export function choiceFromWords(prompt: string, read: { known: Partial<AxisChoice>; choice: AxisChoice }): { known: Partial<AxisChoice>; choice: AxisChoice } {
+  const known = { ...read.known };
+  const choice = { ...read.choice };
+  const top = TOP_VIEW_WORDS.test(prompt);
+  const side = !top && SIDE_VIEW_WORDS.test(prompt);
+  const view: View | undefined = top ? "top" : side ? "side" : undefined;
+  const fits = (g: GenreId) => {
+    const v = recipeView(g);
+    return optionIds("genre").includes(g) && (!view || !v || v === view);
+  };
+  const named = GENRE_WORDS.find(([re, g]) => re.test(prompt) && fits(g))?.[1];
+  if (view && optionIds("view").includes(view)) known.view = choice.view = view;
+  if (named) known.genre = choice.genre = named;
+  else if (view && !fits(choice.genre as GenreId)) choice.genre = view === "top" ? "top_down_adventure" : "action_platformer";
+  return { known, choice };
+}
+
 /**
  * An open world only when it is asked for. The intake model may guess an open-world genre for an idea
  * that merely involves travel ("a rowing adventure across foggy islands"). Open worlds take longer to
@@ -163,6 +219,23 @@ function recipeView(genre: GenreId): View | undefined {
 
 /** Words that clearly ask for a game without fighting. Atmosphere words (haunted, quiet, night) do not. */
 export const PEACEFUL_WORDS = /\b(cosy|cozy|peaceful|relax(ing|ed)?|calm|chill|gentle|wholesome|soothing|meditative|non[- ]?violent|no (combat|fighting|violence|enemies|monsters)|without (combat|fighting|violence)|for (a|my) (child|kid|toddler|little one))\b/i;
+
+/** Plain words that set the challenge: an easy game for a beginner or a child, or a hard one. */
+const EASY_WORDS = /\b(easy|beginners?|first game|relax(ing|ed)?|cosy|cozy|gentle|chill|for (a |my )?(child|children|kids?|toddler|little one|son|daughter|niece|nephew|grand(son|daughter|kids?)))\b/i;
+const HARD_WORDS = /\b(hardcore|brutal(ly)?|punishing|unforgiving|challenging|difficult|(very |really |super |extremely )?hard (game|platformer|fights?|bosses|levels?|jumps?|mode|challenge))\b/i;
+
+/**
+ * Intake's reading of the challenge, backed by the prompt's plain words: when the model did not read the
+ * difficulty as settled by the prompt, words like "hard", "brutal", "relaxing" or "for my kid" set the
+ * sheet's default. Words for both (or neither) leave the model's guess.
+ */
+export function difficultyFromPrompt(prompt: string, read: { known: Partial<AxisChoice>; choice: AxisChoice }): { known: Partial<AxisChoice>; choice: AxisChoice } {
+  if (read.known.difficulty) return read;
+  const easy = EASY_WORDS.test(prompt);
+  const hard = HARD_WORDS.test(prompt);
+  if (easy === hard) return read;
+  return { known: read.known, choice: { ...read.choice, difficulty: easy ? "relaxed" : "tough" } };
+}
 
 /**
  * Engaging defaults: unless the request asks for a peaceful game, a guessed
@@ -241,7 +314,8 @@ export function sheetFromIntake(o: Partial<IntakeOut>, known: Partial<AxisChoice
   const questions: OnboardingQuestion[] = [];
   const questionAxis: Record<string, SheetId> = {};
   for (const s of sheet) {
-    const mine = !s.advanced ? tailored.questions.find((q) => tailored.questionAxis[q.id] === s.id) : undefined;
+    // Difficulty keeps the sheet's own wording: its options say which player the playtests stand for.
+    const mine = !s.advanced && s.id !== "difficulty" ? tailored.questions.find((q) => tailored.questionAxis[q.id] === s.id) : undefined;
     questions.push(toQuestion(s, mine));
     questionAxis[s.id] = s.id;
   }
@@ -308,6 +382,17 @@ export interface DesignChoices {
 }
 
 const SIZES = ["S", "M", "L"] as const;
+
+/**
+ * An answer in the axis's own wording (ONBOARDING_AXES), for the prompts. The difficulty question on
+ * the sheet speaks to the creator (DIFFICULTY_SHEET: who each level is for); the brief is told the
+ * same choice in the words it has always had, so the prompts of a default game do not change.
+ */
+function axisAnswer(axis: AxisId, opt: { id: string; label: string; hint?: string }): PickedAnswer {
+  const a = axisById(axis);
+  const o = a.options.find((x) => x.id === opt.id);
+  return { question: a.question, kind: "one", picked: [o ? { label: o.label, hint: o.desc } : { label: opt.label, ...(opt.hint ? { hint: opt.hint } : {}) }] };
+}
 const isAxis = (id: string): id is AxisId => (AXIS_IDS as string[]).includes(id);
 
 /** The ids of a "many" answer ("a,b"), kept only when they are options, de-duplicated, at most `max`. */
@@ -356,7 +441,7 @@ export function designChoices(state: IntakeState, answers: Record<string, string
     else if (target === "size" && (SIZES as readonly string[]).includes(opt.id)) size = opt.id as DesignChoices["size"];
     else continue;
     decided.add(target);
-    picked.push({ question: q.text, kind: "one", picked: [{ label: opt.label, ...(opt.hint ? { hint: opt.hint } : {}) }] });
+    picked.push(target === "difficulty" ? axisAnswer("difficulty", opt) : { question: q.text, kind: "one", picked: [{ label: opt.label, ...(opt.hint ? { hint: opt.hint } : {}) }] });
   }
   // An open world's sheet has no layout question: picking a regional genre there means a regional game.
   const asksStructure = Object.values(state.questionAxis).includes("structure");
@@ -414,8 +499,8 @@ type Difficulty = Axes["difficulty"];
 const DIFFICULTIES: readonly string[] = ["relaxed", "standard", "tough"];
 const isDecided = (axes: Axes, id: SheetId) => !!axes.decided?.includes(id);
 
-/** Play time of an open world per length answer; a regional game uses the length option's own range. */
-export const OPEN_LENGTH_MINUTES: Readonly<Record<string, [number, number]>> = { quick: [20, 30], standard: [30, 45], long: [45, 60] };
+/** Play time of an open world per length answer (defined beside the sheet that states it, @gen/design). */
+export { OPEN_LENGTH_MINUTES };
 
 /** meta.difficulty: the creator's (or the prompt's) answer when there is one, else the brief's, else the axes'. */
 export function decidedDifficulty(axes: Axes, written: unknown): Difficulty {
@@ -429,6 +514,11 @@ export function decidedMinutes(axes: Axes, written: number, open: boolean): numb
   const range = open ? OPEN_LENGTH_MINUTES[axes.length] : axisById("length").options.find((o) => o.id === axes.length)?.implies.minutes;
   if (!range) return written;
   return Math.min(range[1], Math.max(range[0], written || range[1]));
+}
+
+/** spec.meta.minutes from the brief's figure: what compile writes and the plan shows (#117). */
+export function specMinutes(axes: Axes, written: unknown, open: boolean): number {
+  return decidedMinutes(axes, clamp(num(written, 0) || (axes.implies?.minutes?.[1] ?? 12), 2, 60), open);
 }
 
 /** spec.meta.camera for an open world whose creator chose one; nothing otherwise (absent means overhead). */

@@ -4,6 +4,11 @@ name: pipeline-smoke
 # packages/pipeline/smoke-request and commits one compact result per prompt to
 # packages/pipeline/smoke-results/ on the same branch. Edit the request file
 # and push to start a run.
+#
+# The request file travels with every merge, so a request says which branch it is for: a line
+# "@branch <branch name>". On any other branch the workflow starts, sees the request is not its
+# own, and runs nothing (no model call). Without this, a merge that carried a request started the
+# same paid prompts on every branch that merged it (2026-12-14).
 on:
   push:
     branches: [v1-pipeline, fixing_text-pipeline, reliability, openworld, claude/cool-pascal-05g0qz, 'claude/dazzling-turing-xmvez6*']
@@ -40,16 +45,31 @@ jobs:
 
       - uses: actions/checkout@v4
 
+      - name: Is this request for this branch?
+        id: mine
+        run: |
+          want="$(grep -m1 '^@branch ' packages/pipeline/smoke-request | awk '{print $2}')"
+          if [ -n "$want" ] && [ "$want" = "$GITHUB_REF_NAME" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Smoke request is not for this branch::The request names '${want:-no branch}' and this is '$GITHUB_REF_NAME', so nothing was run. To run it here, add the line '@branch $GITHUB_REF_NAME' to packages/pipeline/smoke-request."
+          fi
+
       - uses: pnpm/action-setup@v4
+        if: steps.mine.outputs.run == 'true'
 
       - uses: actions/setup-node@v4
+        if: steps.mine.outputs.run == 'true'
         with:
           node-version: 22
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
+        if: steps.mine.outputs.run == 'true'
 
       - name: Check optional secrets
+        if: steps.mine.outputs.run == 'true'
         env:
           SUBQ_API_KEY: ${{ secrets.SUBQ_API_KEY }}
         run: |
@@ -62,6 +82,7 @@ jobs:
           fi
 
       - name: Probe strict schemas
+        if: steps.mine.outputs.run == 'true'
         working-directory: packages/pipeline
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -73,6 +94,7 @@ jobs:
           done
 
       - name: Run smoke prompts
+        if: steps.mine.outputs.run == 'true'
         working-directory: packages/pipeline
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -87,7 +109,7 @@ jobs:
           npx tsx scripts/smoke.ts smoke-request smoke-results "${conc:-${SMOKE_CONCURRENCY:-2}}"
 
       - name: Commit smoke results
-        if: always()
+        if: always() && steps.mine.outputs.run == 'true'
         run: |
           if [ -z "$(git status --porcelain -- packages/pipeline/smoke-results packages/pipeline/examples)" ]; then
             echo "no smoke results to commit"

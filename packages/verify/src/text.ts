@@ -618,7 +618,7 @@ const ASKS = /\byou(?:'ll| will)? (?:need|have|must|should|gotta|got) to\b|\byou
 
 /** Names the player could be sent to or after: every place, person, item, enemy and boss of the game. */
 function sendableNames(spec: Spec): string[] {
-  return [...new Set(namedEntities(spec).map((e) => e.name).filter((n) => normName(n).length >= 3))];
+  return [...new Set(namedEntities(spec).filter((e) => e.kind !== "quest").map((e) => e.name).filter((n) => normName(n).length >= 3))];
 }
 
 /**
@@ -672,7 +672,7 @@ const sentencesOf = (text: string): string[] => splitSentences(text);
 
 /** A named thing the player can read about: a region, landmark, boss, NPC, item, enemy or object. */
 export interface NamedEntity {
-  kind: "region" | "landmark" | "boss" | "npc" | "item" | "enemy" | "object";
+  kind: "region" | "landmark" | "boss" | "npc" | "item" | "enemy" | "object" | "quest";
   id: string;
   name: string;
 }
@@ -688,6 +688,8 @@ export function namedEntities(spec: Spec): NamedEntity[] {
   for (const i of spec.items) out.push({ kind: "item", id: i.id, name: i.name });
   for (const e of spec.enemies) out.push({ kind: "enemy", id: e.id, name: e.name });
   for (const o of spec.objects) if (o.name) out.push({ kind: "object", id: o.id, name: o.name });
+  // A cut quest's title in an item's or a sign's text ("Find all 4 to complete Find 4 Gear Teeth") is stale too (#96).
+  for (const q of spec.quests) if (q.title) out.push({ kind: "quest", id: q.id, name: q.title });
   return out;
 }
 

@@ -520,6 +520,20 @@ const cases: Case[] = [
     ],
   },
   {
+    // Ice-shelf (study round A): "Bring the Mast Coil to the Ridge Seal", a door. Only people and altars take items
+    // in the sim; V1 accepted any usable object, and the mission softlocked in play.
+    name: "deliver to a door", fixture: L,
+    mutate: (s) => {
+      s.objects.push(make.object({ id: "rusted_gate", type: "door", region: "marsh_road" }));
+      s.quests.push(make.quest({
+        id: "gate_offering", title: "Gate Offering", auto: true, stages: [
+          { text: "Bring it to the gate", objective: { type: "deliver", ref: s.items[0]!.id, to: "rusted_gate", n: 1 } },
+        ],
+      }));
+    },
+    want: [{ code: "quest.activate_invalid", path: "quests[1].stages[0].objective.to" }],
+  },
+  {
     // #35: the greeting of the person a talk stage names carries advance_quest; talking already passes the stage.
     name: "advance_quest in the conversation of a talk stage's person", fixture: L,
     mutate: (s) => {
@@ -534,6 +548,16 @@ const cases: Case[] = [
       s.objects.push(make.object({ id: "bare_box", type: "chest", name: "Bare Box", region: "lowmarsh" }));
     },
     want: [{ code: "object.chest_empty", severity: "error", path: /^objects\[\d+\]\.item$/ }],
+  },
+  {
+    // #66: a door a rule opens on a story beat has no gate, so the player opens it by hand first.
+    name: "a door the story opens has no gate", fixture: L,
+    mutate: (s) => {
+      const door = s.objects.find((o) => o.id === "mill_door")!;
+      delete (door as { gate?: unknown }).gate;
+      s.rules.push({ id: "mill_opens", on: "quest_stage", ref: s.quests[0]!.id, n: 1, if: [], do: [make.action({ do: "open", ref: "mill_door" })], once: true } as (typeof s.rules)[number]);
+    },
+    want: [{ code: "object.story_door_ungated", severity: "warn" }],
   },
   {
     name: "main stage behind a gate nothing opens", fixture: E,
@@ -584,6 +608,37 @@ const cases: Case[] = [
       s.dialogues.push(make.dialogue({ id: "saga", starts: [{ node: "n0" }], nodes }));
     },
     want: [{ code: "dialogue.too_many_nodes", path: "dialogues[4].nodes" }, { code: "dialogue.unused", path: "dialogues[4]" }],
+  },
+  {
+    // #68: survive the waves, then defeat the boss, in a region whose boss is in the fight from the start.
+    name: "a boss met before the waves the quest asks to survive", fixture: L,
+    mutate: (s) => {
+      const r = s.regions.find((x) => x.id === "mill_cellars")!;
+      r.waves = { count: 2, seconds: 30 };
+      r.beats.splice(1, 0, { beat: "waves", ref: "" });
+      s.quests[0]!.stages.splice(5, 0, { text: "Survive 2 waves in the Mill Cellars", objective: { type: "survive", ref: "", to: "", n: 2 }, then: [] });
+    },
+    want: [{ code: "quest.boss_before_waves", path: "quests[0].stages[6].objective" }],
+  },
+  {
+    // #109: a wave's reward that also lies in a chest.
+    name: "a wave reward also in a treasure beat", fixture: L,
+    mutate: (s) => {
+      const r = s.regions.find((x) => x.id === "marsh_road")!;
+      r.waves = { count: 2, seconds: 30 };
+      r.beats.splice(1, 0, { beat: "waves", ref: "" }, { beat: "treasure", ref: s.items[0]!.id });
+      s.rules.push({ id: "wave_gift", on: "wave_cleared", ref: "", n: 1, if: [], once: true, do: [{ do: "give_item", ref: s.items[0]!.id, n: 1, at: "", text: "" }] });
+    },
+    want: [{ code: "item.wave_and_chest", path: "regions[1].beats[2]" }],
+  },
+  {
+    // #69: the goal says guard, pylons exist, no defend stage names one.
+    name: "a defend game with nothing to defend", fixture: L,
+    mutate: (s) => {
+      s.text.goal = "Guard the Beacon Stone through the night.";
+      s.objects.push(make.object({ id: "beacon_stone", type: "pylon", name: "Beacon Stone", region: "lowmarsh" }));
+    },
+    want: [{ code: "quest.unguarded", path: "objects[2]" }],
   },
   {
     // #36: the winning quest's choice stage, two options with different outcome flags nothing reads, same result.
@@ -842,6 +897,8 @@ describe("mutation suite", () => {
     const exempt = new Set(["fair.tell_floor", "vocab.disabled", "verify.playtests_skipped", "verify.stage_failed", "text.protected_name",
       // Raised by the pipeline after structural repair (it compares the final game with the authored one).
       "text.stale_name",
+      // Raised by the pipeline from the bots' measured play time against meta.minutes (stages/pace.ts).
+      "pace.short",
       // Open worlds only (mission conditions and items): exercised by open/mutations.test.ts.
       "text.condition_unkept", "text.stray_item",
       ...Object.keys(CODES).filter((k) => k.startsWith("world.") || k.startsWith("playtest.") || k.startsWith("inject.") || k.startsWith("balance.")),
@@ -851,7 +908,8 @@ describe("mutation suite", () => {
       ...Object.keys(CODES).filter((k) => k.startsWith("wild."))]);
     const wanted = new Set(cases.flatMap((c) => c.want.map((w) => w.code)));
     // Dynamic codes (playtest, inject, balance) are exercised by dynamic/*.test.ts.
-    const missing = Object.keys(CODES).filter((k) => !wanted.has(k) && !exempt.has(k) && !/^(playtest|inject|balance)\./.test(k));
+    // The human stage's codes are exercised by dynamic/human/*.test.ts.
+    const missing = Object.keys(CODES).filter((k) => !wanted.has(k) && !exempt.has(k) && !/^(playtest|inject|balance|human)\./.test(k));
     expect(missing).toEqual([]);
   });
 });

@@ -148,6 +148,39 @@ export interface PipelineOutput {
   reference?: import("./reference").ReferenceCard;
   /** What this game reused from published games, for the creator (Job.reuse). Absent when nothing was. */
   reuse?: import("./reference").ReuseNote;
+  /**
+   * The build record (issue #47): how this game was made, for operators. The host stores it apart
+   * from the job and the game (never public: it holds the game as written). Absent from pipelines
+   * that keep none; never needed to play or publish the game.
+   */
+  record?: BuildRecord;
+}
+
+/**
+ * What a pipeline run leaves for an operator to find out why places were cut or a build failed.
+ * Every part is optional and loosely typed on purpose: it is read by people and scripts
+ * (scripts/replay.ts), never by the player, and its parts change with the pipeline.
+ * A failed run carries the same parts on its error's `detail` (notes, ladder, issues, sections).
+ */
+export interface BuildRecord {
+  /** The run's notes (skips, degradations, what was simplified). */
+  notes?: string[];
+  /** Wall-clock ms per stage, and the whole run. */
+  timings?: Record<string, number>;
+  totalMs?: number;
+  /** The final verification report: issues with codes and paths, playtests, balance. */
+  report?: VerifyReport;
+  /** Model repair rounds, and the simplification ladder's record (steps, runs, fixes, codes). */
+  repair?: { rounds?: number; degraded?: string[]; compileRepairs?: string[]; ladder?: unknown };
+  /** Cost by model role. */
+  breakdown?: unknown;
+  /** The text pass's counts. */
+  text?: unknown;
+  /** The game as written: the authored sections the build started from (replayable). */
+  sections?: unknown;
+  /** A failed run: the blocking issues ("code path: message") and the last game it played. */
+  issues?: string[];
+  spec?: unknown;
 }
 
 export type RunIntake = (prompt: string, host: PipelineHost) => Promise<IntakeOutput>;

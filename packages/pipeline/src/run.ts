@@ -9,22 +9,27 @@
  * repairs degrade to code defaults on failure. Only the brief and skeleton are
  * required. With a reviewed plan (plan.ts) the brief and story come from it.
  */
-import { parseSpec, type GameBundle, type PipelineHost, type PipelineInput, type PipelineOutput, type Reveal } from "@gen/spec";
+import { parseSpec, type BuildRecord, type GameBundle, type GameSpec, type PipelineHost, type PipelineInput, type PipelineOutput, type Reveal, type StageId, type VerifyReport } from "@gen/spec";
 import { applyAnswers, isIntakeState, type IntakeState } from "./authoring/axes";
 import type { BriefOut, SkeletonOut } from "./authoring/schemas";
 import { AssetJob } from "./assets/resolve";
 import { compile } from "./compile/compile";
 import { finishGame } from "./finish";
 import { decompile } from "./compile/decompile";
+import { ladderNote } from "./compile/open/tiers";
 import { CostMeter } from "./providers/cost";
-import { createModels, timeProfile } from "./providers/router";
+import { createModels, paceProfile, timeProfile } from "./providers/router";
+import { openCallsFor, Pace } from "./providers/pace";
+import { decide, measurePace, paceLine, projectSeconds, SLOW_FAIL, SLOW_OPEN_CHANGE, SLOW_OPEN_PROGRESS, wallMs, WALL_MARGIN_MS } from "./stages/pace-plan";
 import type { Models } from "./providers/types";
 import { idPlan, stageBrief, stageBriefExtras, stageSkeleton } from "./stages/design";
 import { openFamilyOf, openWorldsEnabled, regionalFallback, stageBriefOpen, stageOpenParts } from "./stages/open";
 import { stageNarrative, stageRules, stageTables, startEarlyFill } from "./stages/fill";
 import { intake } from "./stages/intake";
 import { unsupportedNote } from "./stages/unsupported";
+import { SOLITARY_PREFERENCE } from "./stages/solitary";
 import { build, verifyAndRepair, type RepairResult } from "./stages/repair";
+import { withSheetPromises } from "./stages/promises";
 import { runVerify } from "./adapters/verify";
 import { visualCheck, type VisualResult } from "./stages/visual";
 import { textPass, type TextPassResult } from "./text/pass";
@@ -93,6 +98,14 @@ export interface Prepared {
   meter: CostMeter;
   deadline: Deadline;
   policy: ReturnType<typeof policyFor>;
+  /** A slow text model's measured pace (SubQ runs only; providers/pace.ts). */
+  pace?: Pace;
+  /** Lines for the job's changes decided before the build (a slow model's open world made regional). */
+  changes: string[];
+  /** When the job started (clock ms), for the wall. */
+  startedAt: number;
+  /** Where the pace lines go (SubQ runs): the run's log, else console.info. */
+  paceLog?: (line: string) => void;
 }
 
 /**
@@ -103,6 +116,7 @@ export async function prepareRun(input: PipelineInput, host: PipelineHost, deps:
   const clock = deps.clock ?? realClock;
   const meter = deps.meter ?? new CostMeter();
   const log = deps.log ?? (() => {});
+  const jobStart = clock.now();
 
   const planned = planStateOf(input);
   let state: IntakeState;
@@ -126,6 +140,11 @@ export async function prepareRun(input: PipelineInput, host: PipelineHost, deps:
     unsupportedNotes.push(unsupportedNote(state.unsupported, axes.genre));
     preferences = [...preferences, `The prompt asks for ${state.unsupported.asked}, which this engine cannot make (there is no ${state.unsupported.missing}). Make the kind of game chosen above, and never promise the missing part in the game's text.`];
   }
+  // "I am alone" (stages/solitary.ts, #102): the brief keeps the cast to voices and traces, and the checklist says so.
+  if (state.solitary) {
+    preferences = [...preferences, SOLITARY_PREFERENCE];
+    axes = { ...axes, solitary: true };
+  }
   // Open worlds (docs/OPENWORLD.md): a family from the axes, top view, unless open worlds are not switched on yet.
   let family = openFamilyOf(axes);
   const openNotes: string[] = [];
@@ -135,11 +154,57 @@ export async function prepareRun(input: PipelineInput, host: PipelineHost, deps:
     family = "";
   }
   if (family) axes = { ...axes, view: "top" };
-  const budget = budgetOf(family ? { open: family } : {});
   // A slower text model's profile stretches the budget's deadline and every call cap (providers/subq.ts); 1 and 1 otherwise.
-  const pace = timeProfile(host.env);
-  const deadline = new Deadline(clock, deps.deadlineMs ?? (Number(host.env.PIPELINE_DEADLINE_MS) || Math.round(budget.deadlineMs * pace.deadlineScale)), pace.callScale);
-  const baseModels = deps.models ?? createModels({ env: host.env, meter, clock, canRetry: () => deadline.has(25_000), log });
+  const scales = timeProfile(host.env);
+  // SubQ runs also measure the model's pace as they go (providers/pace.ts): what is left of the caps and
+  // the deadline stretches with it, up to the worker's wall. Every other run has no pace and no stretch.
+  const ps = paceProfile(host.env);
+  const pace = ps ? new Pace({ tunedTokS: ps.tunedTokS, assumedTokS: ps.assumedTokS, maxFactor: ps.maxFactor }) : undefined;
+  pace?.seed(state.pace);
+  const wall = wallMs(host.env);
+  const explicitMs = deps.deadlineMs ?? (Number(host.env.PIPELINE_DEADLINE_MS) || undefined);
+  const makeDeadline = (fam: string) => {
+    const budget = budgetOf(fam ? { open: fam } : {});
+    const base = explicitMs ?? Math.round(budget.deadlineMs * scales.deadlineScale);
+    if (!pace || !ps) return new Deadline(clock, base, scales.callScale);
+    // The stretched deadline leaves room before the wall for the ladder's grace and the review's floor.
+    const maxTotalMs = wall - budget.ladderGraceMs - budget.reviewFloorMs - 30_000 - (clock.now() - jobStart);
+    return new Deadline(clock, base, scales.callScale, {
+      call: () => (ps.fixedCall ? 1 : pace.stretch()),
+      deadline: () => (ps.fixedDeadline || explicitMs !== undefined ? 1 : pace.stretch()),
+      maxTotalMs,
+    });
+  };
+  let deadline = makeDeadline(family);
+  const baseModels = deps.models ?? createModels({ env: host.env, meter, clock, canRetry: () => deadline.has(25_000), log, ...(pace ? { pace, runLeftMs: () => deadline.remaining() } : {}) });
+  const changes: string[] = [];
+  // The pace lines reach the Lambda's log even though the server passes no log (SubQ runs only).
+  const paceLog = deps.log ?? ((line: string) => console.info(line));
+  if (state.fromWords) openNotes.push("intake: the model gave no answer in time, so the design choices started from the prompt's plain words");
+  if (pace && ps && planned && !state.slowRegional) {
+    // A reviewed plan is built as approved: the decision was taken when the plan was written.
+    paceLog(`[models] subq pace=${Math.round(pace.tokS())} tok/s${pace.known() ? "" : " (assumed)"} scale=${pace.factor().toFixed(1)} open=${openCalls(pace, ps)} plan=${family ? "open" : "regional"} (as planned)`);
+  } else if (pace && ps) {
+    // Decide before the expensive part (stages/pace-plan.ts): nothing measured yet and an open world asked
+    // for, so one small call measures the pace first (intake's call usually times out while thinking).
+    if (family && !pace.known() && !state.slowRegional) await measurePace(baseModels);
+    const asked = family ? "open" : "regional";
+    const d = state.slowRegional && family ? { ...decide("regional", pace, clock.now() - jobStart, wall), plan: "regional" as const } : decide(asked, pace, clock.now() - jobStart, wall);
+    paceLog(paceLine(d, pace, openCalls(pace, ps), asked, pace.known()));
+    if (d.plan === "fail") {
+      await host.progress({ stage: "brief", status: "failed", pct: 100, note: "Out of time", cost: meter.total() }).catch(() => {});
+      throw new PipelineError(SLOW_FAIL);
+    }
+    if (asked === "open" && d.plan === "regional") {
+      openNotes.push(`open world (${family}) requested but the text model ran at ${Math.round(d.tokS)} output tokens a second, so an open world would need about ${Math.round(d.openS)} s of the ${Math.round(d.leftS)} s left before the ${Math.round(wall / 1000)} s wall; made a regional top-view adventure`);
+      changes.push(SLOW_OPEN_CHANGE);
+      state = { ...state, slowRegional: true };
+      axes = regionalFallback(axes);
+      family = "";
+      deadline = makeDeadline(family);
+      await host.progress({ stage: "brief", status: "running", pct: 6, note: SLOW_OPEN_PROGRESS, cost: meter.total() }).catch(() => {});
+    }
+  }
   // Mature content (M1, prompts/mature.ts): the one hook that adds the confirmed-18+ or tone-down block to every writing stage.
   const policy = policyFor(input, state);
   if (policy.mature) axes = { ...axes, mature: true };
@@ -158,7 +223,9 @@ export async function prepareRun(input: PipelineInput, host: PipelineHost, deps:
     ...(notes ? { creatorNotes: notes } : {}),
     ...(lessons.length ? { lessons } : {}),
     ...(policy.mature ? { themes: [...policy.themes] } : {}),
+    stageStatus: new Map(),
     async progress(stage, status, pct, extra = {}) {
+      run.stageStatus?.set(stage, status);
       // Background work (title card, sprites) reports out of band; overall progress never goes backwards.
       pct = lastPct = Math.max(lastPct, Math.min(100, pct));
       try {
@@ -169,13 +236,38 @@ export async function prepareRun(input: PipelineInput, host: PipelineHost, deps:
     },
   };
   // Names close published games already took (reference/names.ts, ruling 21): known before any brief is written.
-  const taken = await loadTakenNames({ host, axes: axesRecord(axes), ...(family ? { open: family } : {}), prompt: input.prompt, mature: !!policy.mature, log });
+  // A name the creator wrote (prompt, note, a sheet question answered in free text, plan changes asked now or folded into the
+  // reviewed plan) is theirs, never one to avoid (code review 2, item 4). Other sheet answers are option ids.
+  const answers = planned?.answers ?? input.answers ?? {};
+  const textAnswers = state.questions.filter((q) => q.kind === "text").map((q) => answers[q.id]);
+  const creator = [input.prompt, input.notes, planned?.notes, ...textAnswers, ...(planned?.changes ?? []), ...(input.planChanges ?? [])];
+  const taken = await loadTakenNames({ host, axes: axesRecord(axes), ...(family ? { open: family } : {}), prompt: input.prompt, creator, mature: !!policy.mature, log });
   if (taken.length) run.takenNames = taken;
-  return { run, state, models, meter, deadline, policy };
+  return { run, state, models, meter, deadline, policy, changes, startedAt: jobStart, ...(pace ? { pace, paceLog } : {}) };
+}
+
+function openCalls(pace: Pace, ps: NonNullable<ReturnType<typeof paceProfile>>): number {
+  return openCallsFor(pace.factor(), ps.maxConcurrent, ps.maxOpen);
+}
+
+/**
+ * After the brief, on a slow model: if even what is left of a regional game cannot finish before the
+ * wall, stop now with the plain message rather than at the wall. An open world goes on (it was planned
+ * to fit; the deadline is capped and the ladder cuts what does not).
+ */
+async function checkAfterBrief(run: Run, pace: Pace | undefined, jobStartMs: number, say: (line: string) => void = run.log): Promise<void> {
+  if (!pace) return;
+  const leftS = (wallMs(run.host.env) - WALL_MARGIN_MS - (run.clock.now() - jobStartMs)) / 1000;
+  const needS = projectSeconds(run.open ? "open" : "regional", pace.tokS(), ["brief"]);
+  const stop = pace.known() && !run.open && needS > leftS;
+  say(`[models] subq pace=${Math.round(pace.tokS())} tok/s${pace.known() ? "" : " (assumed)"} after the brief: scale=${pace.stretch().toFixed(1)} deadline=${Math.round(run.deadline.totalMs / 1000)} s, ${run.open ? "open world" : "regional"} needs ~${Math.round(needS)} s more, ${Math.round(leftS)} s left${stop ? "; stopping" : ""}`);
+  if (!stop) return;
+  await run.progress("brief", "failed", 100, { note: "Out of time" });
+  throw new PipelineError(SLOW_FAIL);
 }
 
 export async function runPipelineDetailed(input: PipelineInput, host: PipelineHost, deps: RunDeps = {}): Promise<{ output: PipelineOutput; debug: PipelineDebug }> {
-  const { run, models, meter, deadline, policy } = await prepareRun(input, host, deps);
+  const { run, models, meter, deadline, policy, pace, changes: upFront, startedAt, paceLog } = await prepareRun(input, host, deps);
   const planned = planStateOf(input);
   const axes = run.axes;
 
@@ -203,6 +295,7 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
     notes: [brief.twist, brief.fantasy].filter(Boolean).map((n) => clip(n, 90)),
   };
   await run.progress("brief", "done", 20, { reveal });
+  await checkAfterBrief(run, pace, startedAt, paceLog);
   // Checklist, loading-screen notes and the title-card scene arrive while the skeleton is written.
   const extras = stageBriefExtras(run, brief).then(async (x) => {
     Object.assign(brief, x);
@@ -234,6 +327,9 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
   // Canonicalise: compile once, then decompile, so every later stage sees final ids.
   const preview = compile({ seed: run.seed, axes, brief, skeleton: rawSkeleton, open: rawOpen });
   const canonical = decompile(preview.spec);
+  // Survival: the tool ladder, proven on the skeleton and crafting before dialogue, text and art are paid for
+  // (issue #45). A note only, for now: compile has already lined the rungs up (compile/open/tiers.ts).
+  if (preview.spec.open && preview.spec.blocks?.length) run.notes.push(ladderNote(preview.spec));
   // The bible keeps what the spec does not (premise, relations, choices): later stages and repairs read it as written.
   if (canonical.open && rawOpen?.story) canonical.open.story = rawOpen.story;
   const skeleton: SkeletonOut = canonical.skeleton;
@@ -255,8 +351,12 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
   /* ------------------------------------- text: checks, comprehension, repair */
   await run.progress("fill", "running", 74, { note: "Checking the game's text" });
   const text = await textPass(run, { brief, skeleton, ...fill, ...(canonical.open ? { open: canonical.open } : {}) });
-  const sections: Sections = text.sections;
-  if (deps.stopAfter === "static") return staticOnly(run, sections, text, models, meter, deadline, assets, policy);
+  // The sheet's "no fighting" is a promise the repair keeps (stages/promises.ts), whether or not the brief wrote it down.
+  const sections: Sections = withSheetPromises(text.sections, axes);
+  // The text check is the last part of the fill: close it before verification starts, so the progress
+  // screen's first running stage is the one actually working (issue #112).
+  await run.progress("fill", "done", 76);
+  if (deps.stopAfter === "static") return staticOnly(run, sections, text, models, meter, deadline, assets, policy, upFront);
   let rr: RepairResult;
   try {
     rr = await verifyAndRepair(run, sections);
@@ -265,6 +365,8 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
     if (err instanceof PipelineError) err.detail = { ...err.detail, notes: run.notes, text: { ...text, sections: undefined }, sections };
     throw err;
   }
+  // Playtests and repairs are over: verify (and repair, when it ran) are done before art and packaging.
+  await closeRunning(run, ["verify", "repair"], 94);
 
   /* ------------------------------------- content limits (mature games, M1) */
   const review = await contentReview(run, rr.spec, policy);
@@ -294,7 +396,7 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
   const { bundle, reference, reuse } = done;
   const visual = done.visual!;
 
-  const output: PipelineOutput = { bundle, report: rr.report, cost, ...(thumbUrl ? { thumbUrl } : {}), ...(rr.changes.length ? { changes: rr.changes } : {}), ...(reference ? { reference } : {}), ...(reuse ? { reuse } : {}) };
+  const output: PipelineOutput = { bundle, report: rr.report, cost, ...(thumbUrl ? { thumbUrl } : {}), ...(upFront.length || rr.changes.length ? { changes: [...upFront, ...rr.changes] } : {}), ...(reference ? { reference } : {}), ...(reuse ? { reuse } : {}) };
   return {
     output,
     debug: {
@@ -306,8 +408,17 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
   };
 }
 
+/**
+ * The bundle the game is played from: the spec, its art and the balance multipliers, plus what the chosen
+ * difficulty's human profile found (`report.human`, when the human stage ran) so the creator can be told
+ * and the telemetry export can compare it with real play.
+ */
+export function gameBundle(spec: GameSpec, assets: GameBundle["assets"], report: Pick<VerifyReport, "balance" | "human">): GameBundle {
+  return { spec, assets, balance: report.balance ?? {}, ...(report.human ? { human: report.human } : {}) };
+}
+
 /** The stopAfter "static" ending: one build and static verification, the authored game as it stands. */
-async function staticOnly(run: Run, sections: Sections, text: TextPassResult, models: Models, meter: CostMeter, deadline: Deadline, assets: AssetJob, policy: ReturnType<typeof policyFor>): Promise<{ output: PipelineOutput; debug: PipelineDebug }> {
+async function staticOnly(run: Run, sections: Sections, text: TextPassResult, models: Models, meter: CostMeter, deadline: Deadline, assets: AssetJob, policy: ReturnType<typeof policyFor>, changes: string[] = []): Promise<{ output: PipelineOutput; debug: PipelineDebug }> {
   const built = build(run, sections);
   const v = await runVerify(built.spec, { staticOnly: true });
   void assets;
@@ -315,7 +426,7 @@ async function staticOnly(run: Run, sections: Sections, text: TextPassResult, mo
   for (const r of built.repairs) v.report.issues.push({ code: "compile.repair", severity: "info", path: "", message: r, fixed: true });
   await run.progress("publish", "done", 100, { note: "Stopped after static checks" });
   return {
-    output: { bundle: { spec: markMature(v.spec, policy), assets: { version: 1, slots: {} } as unknown as GameBundle["assets"], balance: {} }, report: v.report, cost: meter.total() },
+    output: { bundle: { spec: markMature(v.spec, policy), assets: { version: 1, slots: {} } as unknown as GameBundle["assets"], balance: {} }, report: v.report, cost: meter.total(), ...(changes.length ? { changes } : {}) },
     debug: {
       timings: run.timings, notes: run.notes, sections, routing: models.routing(), breakdown: meter.breakdown(),
       repair: { rounds: 0, degraded: [], compileRepairs: built.repairs, ladder: { path: "unplayed", fullRuns: 0, seeds: [], fixes: [], codes: [], runs: [], steps: [], cut: [], authoredRegions: built.spec.regions.length } },
@@ -324,6 +435,11 @@ async function staticOnly(run: Run, sections: Sections, text: TextPassResult, mo
       worldSlots: "not resolved (stopped after static checks)", totalMs: deadline.elapsed(),
     },
   };
+}
+
+/** Marks each of these stages done if this run left it running. */
+async function closeRunning(run: Run, stages: StageId[], pct: number): Promise<void> {
+  for (const s of stages) if (run.stageStatus?.get(s) === "running") await run.progress(s, "done", pct);
 }
 
 /** A required stage gets one more attempt (after the provider-level retry) if time allows. */
@@ -349,5 +465,17 @@ async function required<T extends BriefOut | SkeletonOut>(run: Run, label: strin
 }
 
 export async function runPipeline(input: PipelineInput, host: PipelineHost): Promise<PipelineOutput> {
-  return (await runPipelineDetailed(input, host)).output;
+  const { output, debug } = await runPipelineDetailed(input, host);
+  return { ...output, record: buildRecordOf(output, debug) };
+}
+
+/**
+ * The build record the host keeps for operators (issue #47): the report, the ladder, the notes and the
+ * game as written. Built from what the run already returns; the routing and world-slot strings stay in debug.
+ */
+export function buildRecordOf(output: PipelineOutput, debug: PipelineDebug): BuildRecord {
+  return {
+    notes: debug.notes, timings: debug.timings, totalMs: debug.totalMs, report: output.report,
+    repair: debug.repair, breakdown: debug.breakdown, text: debug.text, sections: debug.sections,
+  };
 }

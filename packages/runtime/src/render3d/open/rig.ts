@@ -11,6 +11,13 @@
  * - `first`: at eye height (CAMERA.eye.foot) on foot, in the seat (CAMERA.eye.drive)
  *   driving, tilted within CAMERA.pitch.min..max.
  *
+ * Driving, chase and first person keep the look as an offset from a follow of the vehicle's
+ * drawn heading (critically damped, MOTION.follow: first person turns with the seat almost at
+ * once, chase trails a little, neither swings past the heading when a turn ends); the offset is
+ * what the player looked round by, and it eases back to zero CAMERA.recentre seconds after
+ * the last look input. The chase camera swings round to look back while reversing
+ * (MOTION.reverse); first person stays facing out of the windscreen.
+ *
  * `yaw` keeps the orbit camera's convention in every mode (0 looks north, -y; increasing
  * turns clockwise on screen), so the input layer's camera-relative movement and the
  * minimap need nothing new. The look heading the sim reads is `lookHeading(yaw)`.
@@ -23,7 +30,8 @@
 import * as THREE from "three";
 import { CAMERA, type CameraMode } from "@gen/spec";
 import type { Bounds } from "../camera";
-import { OrbitCam, angleTo, yawFor } from "./orbitCam";
+import { OrbitCam, yawFor } from "./orbitCam";
+import { MOTION, followAngle, wrapAngle } from "./smooth";
 
 /** The heading the sim reads (`InputFrame.look`, sim radians: 0 east, pi/2 south) for a camera yaw. */
 export const lookHeading = (yaw: number): number => {
@@ -201,6 +209,8 @@ export class CameraRig extends OrbitCam {
   setMode(mode: CameraMode): void {
     if (mode === this.mode) return;
     this.capture();
+    // The look offset carries over; the follow restarts from the heading the camera faces.
+    this.follow.rate = 0;
     if (this.mode === "overhead" && mode !== "overhead") this.lookPitch = REST_PITCH[mode];
     else if (mode !== "overhead") this.lookPitch = Math.max(pitchLimits(mode)[0], Math.min(pitchLimits(mode)[1], this.lookPitch));
     this.mode = mode;
@@ -276,6 +286,8 @@ export class CameraRig extends OrbitCam {
         this.capture();
         // Getting in faces the road; getting out keeps the view.
         if (driving) this.yaw = yawFor(this.drive!.heading);
+        this.follow.v = this.yaw;
+        this.follow.rate = 0;
         this.lookPitch = REST_PITCH[this.mode];
       }
     }
@@ -292,12 +304,20 @@ export class CameraRig extends OrbitCam {
       this.idle = 0;
     }
     const d = this.drive;
-    if (d && this.idle > CAMERA.recentre) {
-      // Swing back behind the vehicle once the player stops looking around: eased in, never a whip.
-      const want = yawFor(d.speed < -0.5 ? d.heading + Math.PI : d.heading);
-      const ease = Math.min(1, (this.idle - CAMERA.recentre) / RECENTRE_EASE);
-      this.yaw += recentreStep(angleTo(this.yaw, want), dt, d.speed, ease);
-      this.lookPitch += (REST_PITCH[this.mode] - this.lookPitch) * (1 - Math.exp(-dt * 1.5 * ease));
+    if (d) {
+      // The look offset: what the player turned the view by, this frame's look input included.
+      let off = wrapAngle(this.yaw - this.follow.v);
+      const back = this.mode === "chase" && d.speed < -0.5;
+      const want = yawFor(back ? d.heading + Math.PI : d.heading);
+      const t = Math.abs(wrapAngle(want - this.follow.v)) > Math.PI / 2 ? MOTION.reverse : MOTION.follow[this.mode];
+      followAngle(this.follow, want, dt, t, (MOTION.maxCamTurn * Math.PI) / 180);
+      if (this.idle > CAMERA.recentre) {
+        // Swing back behind the vehicle once the player stops looking around: eased in, never a whip.
+        const ease = Math.min(1, (this.idle - CAMERA.recentre) / RECENTRE_EASE);
+        off += recentreStep(-off, dt, d.speed, ease);
+        this.lookPitch += (REST_PITCH[this.mode] - this.lookPitch) * (1 - Math.exp(-dt * 1.5 * ease));
+      }
+      this.yaw = this.follow.v + off;
     }
     this.px = px;
     this.py = py;

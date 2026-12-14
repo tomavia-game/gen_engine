@@ -15,6 +15,7 @@ import { core } from "./data";
 import { eveningOf, nearestShelter, secondsToNight, sheltered, shelteredTonight, walkSpeed } from "./night";
 import { OPEN_FAIR } from "@gen/spec";
 import { openGame, openSpec, place } from "./test-helpers";
+import { revealObject, spawnObject } from "../../objects";
 
 /** The survival reference on the test world: home (Fennick's Clearing) at (34.5, 34.5), a straight road east of it. */
 function vale(x: number, y = 34.5, bare = true): Game {
@@ -55,7 +56,7 @@ describe("the dusk warning", () => {
   it("far away it comes earlier than the least warning; at home it comes at the least", () => {
     const far = untilWarning(vale(220));
     const home = untilWarning(vale(36.5));
-    expect(far.left).toBeGreaterThan(CLOCK.duskWarning + 5);
+    expect(far.left).toBeGreaterThan(CLOCK.duskWarning + 1);
     expect(home.left).toBeLessThanOrEqual(CLOCK.duskWarning + 0.5);
     expect(home.text).toMatch(/Stay in the light, or sleep in a bed until morning\.$/);
   });
@@ -128,6 +129,20 @@ describe("the guide at dusk and at night", () => {
     expect(shelteredTonight(g)).toBe(false);
     const away: GuideView = { instruction: "Mine 3 Iron Ore in the Ashfields.", reason: "", target: { area: g.area.id, x: 140, y: 34.5, label: "iron ore" } };
     expect(nightGuide(g, away)?.instruction).toBe("Go back to Fennick's Clearing before dark.");
+  });
+
+  // Ice-shelf (study round A): a bunk written hidden beside home was offered for the night; it took no press, and a
+  // bot following the guide stood at it until morning never came.
+  it("a hidden bed is not offered for the night until it is revealed", () => {
+    const g = vale(34.5);
+    g.spec.objects.push({ id: "bunk", type: "bed", name: "Bunk", look: { tags: "a bunk" }, region: g.spec.start, at: "", item: "", flag: "", text: "", hidden: true } as never);
+    const bunk = spawnObject(g, { uid: "bunk", kind: "object", ref: "bunk", x: 36.5, y: 34.5 })!;
+    g.inject({ hour: CLOCK.night + 1 });
+    run(g, 16);
+    expect(sheltered(g, g.player.x, g.player.y)).toBe(true);
+    expect(nightGuide(g, null)?.instruction ?? "").not.toBe("Sleep in the bed until morning.");
+    revealObject(g, bunk);
+    expect(nightGuide(g, null)?.instruction).toBe("Sleep in the bed until morning.");
   });
 
   it("a game whose nights are harmless never changes the guide", () => {

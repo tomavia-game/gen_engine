@@ -199,3 +199,29 @@ describe("SubQ concurrency", () => {
     expect(m).toBe(1);
   });
 });
+
+describe("a streamed call that never opens", () => {
+  it("is cut at the call's own cap while it waits for the stream, and that timer is gone once the stream is open", async () => {
+    vi.useFakeTimers();
+    try {
+      const p = createSubQ({});
+      // A connection that is accepted and never answers: the request settles only when its signal aborts.
+      const create = vi.fn((_body: unknown, o: { signal: AbortSignal }) => new Promise((_res, rej) => o.signal.addEventListener("abort", () => rej(new Error("Request was aborted.")))));
+      (p.client as unknown as { responses: { create: unknown } }).responses = { create };
+      const call = p.json("subq-savant-1.4", req({ timeoutMs: 60_000 }), { instructed: true });
+      const failed = expect(call).rejects.toThrow(/aborted/);
+      await vi.advanceTimersByTimeAsync(59_000);
+      expect(create.mock.calls[0]![1].signal.aborted).toBe(false);
+      await vi.advanceTimersByTimeAsync(2_000);
+      await failed;
+
+      // Once the stream has opened (here: a server that answers whole), the cap's timer no longer fires.
+      const sent = fakeClient(p, [reply(JSON.stringify({ title: "x", kind: "a" }))]);
+      await p.json("subq-savant-1.4", req({ timeoutMs: 60_000 }), { instructed: true });
+      expect(sent).toHaveLength(1);
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});

@@ -110,3 +110,39 @@ describe("fold", () => {
     expect(st).toMatchObject({ reached: 1, finished: 1, retries: 1, fails: 1 });
   });
 });
+
+describe("people", () => {
+  const batches = synthSessions(GAME, 12, 5);
+  const fold = (acc: GameAcc, b: TelemetryBatch, newSender: boolean) => foldSanitized(acc, sanitizeBatch(b, CLOSED).batch, { newSender });
+
+  it("count first batches marked newSender, in people's section only, and merge by adding", () => {
+    const whole = newGameAcc(GAME.id);
+    const halves = [newGameAcc(GAME.id), newGameAcc(GAME.id)];
+    let s = 0;
+    for (const b of batches) {
+      if (b.seq === 0) s++;
+      // Every other session is a new sender; a later batch marked newSender adds nothing.
+      const mark = b.seq === 0 ? s % 2 === 1 : true;
+      fold(whole, b, mark);
+      fold(halves[s % 2]!, b, mark);
+    }
+    expect(whole.versions["1"]!.people).toBe(6);
+    expect(canonical(mergeAcc(structuredClone(halves[0]!), halves[1]!))).toEqual(canonical(whole));
+    // Automated sessions never add a person.
+    const auto = newGameAcc(GAME.id);
+    for (const b of batches) fold(auto, { ...b, auto: true }, b.seq === 0);
+    expect(auto.auto!["1"]!.people).toBe(0);
+    expect(auto.versions).toEqual({});
+  });
+
+  it("read as 0 in accumulators stored before the count existed", () => {
+    const old = newGameAcc(GAME.id);
+    for (const b of batches) fold(old, b, false);
+    delete old.versions["1"]!.people;
+    const merged = mergeAcc(structuredClone(old), old);
+    expect(merged.versions["1"]!.people).toBe(0);
+    const s = summarizeGame(old, 0);
+    expect(s.fared.people).toBe(0);
+    expect(s.fared.confidence).toBe("low");
+  });
+});

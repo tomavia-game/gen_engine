@@ -1,0 +1,833 @@
+{
+ "schema": 1,
+ "id": "games--lineup-openai--20261214-e2c8e86",
+ "suite": "games",
+ "subject": {
+  "kind": "lineup",
+  "id": "lineup-openai",
+  "label": "OpenAI (Luna, 6.2 Sol, 6.2 Astra)",
+  "provider": "openai",
+  "models": {
+   "small": "openai:gpt-6-luna",
+   "mid": "openai:gpt-6.2-sol",
+   "top": "openai:gpt-6.2-astra"
+  }
+ },
+ "commit": "e2c8e86d90468a4a70891afc662324f0dec2d9e4",
+ "date": "2026-12-14T08:51:08.205Z",
+ "runner": "workspace",
+ "inputs": {
+  "items": [
+   "side",
+   "top"
+  ],
+  "hash": "3173da49165eb5ce7c4ba0d30ab24384bec378c01f462e170941f5e03655a0a9",
+  "seeds": [
+   1234
+  ],
+  "code": "30cf723ef7a1469548deb5f4f1dddd620be75033",
+  "library": "945a0c9bd4746578747ee745d818c3d9439e9681a9bd3a7f0ad3885da1a5618e"
+ },
+ "reps": 2,
+ "spendUsd": 2.4227,
+ "seconds": 619,
+ "complete": true,
+ "items": [
+  {
+   "item": "side",
+   "rep": 1,
+   "ok": false,
+   "seconds": 187.7,
+   "usd": 0.66307,
+   "metrics": {
+    "shipped": 0,
+    "gameUsd": 0.66307,
+    "gameSeconds": 187.7,
+    "passedFirstTime": 0,
+    "fullRuns": 16,
+    "ladderSteps": 4,
+    "errorsBefore": 5,
+    "warnsBefore": 8,
+    "firstRunErrors": 2,
+    "cuts": 9,
+    "staticRemovals": 0,
+    "regionsAuthored": 4,
+    "textIssuesBefore": 1,
+    "textIssuesAfter": 0,
+    "comprehensionPassed": 1,
+    "calls": 18,
+    "failedCalls": 0,
+    "schemaSlips": 0,
+    "retries": 0,
+    "truncatedCalls": 0,
+    "tokensOut": 17419,
+    "degradedStages": 0,
+    "refsLibrary": 2,
+    "referencesOffered": 0
+   },
+   "flags": {
+    "path": "failed",
+    "beforeBasis": "authored",
+    "genre": "action_platformer",
+    "references": "0"
+   },
+   "tallies": {
+    "issues": {
+     "dialogue.unreachable_node": 2,
+     "flag.never_set": 2,
+     "flag.unused": 2,
+     "rule.trigger_impossible": 2,
+     "progress.softlock": 1,
+     "rule.never_fires": 2,
+     "playtest.unreachable": 1,
+     "inject.quest_stage": 1,
+     "playtest.opening_hard": 1,
+     "playtest.softlock": 1,
+     "item.unobtainable": 1,
+     "text.promise_unkept": 1,
+     "item.key_unused": 1,
+     "checklist.fail": 1,
+     "enemy.unused": 1
+    },
+    "cuts": {
+     "side quests cut: <id>": 1,
+     "N optional beats cut": 1,
+     "N hidden objects shown": 1,
+     "N gates opened": 1,
+     "spine only: <id> -> <id>; regions cut: <id>, <id>; main quest talk -> defeat; re": 1,
+     "<id> (<id>), which the prompt asked for, kept: now in a chest in <id>": 2,
+     "single region: <id>; regions cut: <id>; main quest defeat": 1,
+     "<id> (dash), which the prompt asked for, kept: now in a chest in <id>": 1
+    }
+   },
+   "excerpt": "failed: PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea.",
+   "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea."
+  },
+  {
+   "item": "side",
+   "rep": 2,
+   "ok": true,
+   "seconds": 130.5,
+   "usd": 0.60999,
+   "metrics": {
+    "shipped": 1,
+    "gameUsd": 0.60999,
+    "gameSeconds": 130.5,
+    "pipelineSeconds": 125.8,
+    "passedFirstTime": 0,
+    "fullRuns": 19,
+    "ladderSteps": 7,
+    "repairRounds": 1,
+    "compileRepairs": 1,
+    "errorsBefore": 2,
+    "warnsBefore": 13,
+    "firstRunErrors": 2,
+    "errorsShipped": 0,
+    "warnsShipped": 18,
+    "issuesShipped": 18,
+    "cuts": 14,
+    "staticRemovals": 0,
+    "regionsAuthored": 4,
+    "regionsKept": 1,
+    "regionsKeptShare": 0.25,
+    "textIssuesBefore": 0,
+    "textIssuesAfter": 0,
+    "comprehensionPassed": 1,
+    "calls": 16,
+    "failedCalls": 0,
+    "schemaSlips": 0,
+    "retries": 0,
+    "truncatedCalls": 0,
+    "tokensOut": 16914,
+    "degradedStages": 0,
+    "slotsResolved": 46,
+    "slotsGenerated": 0,
+    "slotsMissing": 0,
+    "distinctAssets": 121,
+    "entityKinds": 8,
+    "decorCount": 46,
+    "distinctDecorSlots": 11,
+    "decorPer1000Tiles": 10.89,
+    "worldComplexity": 151,
+    "checklistPassed": 0.556,
+    "refsLibrary": 2,
+    "referencesOffered": 0,
+    "reuseGames": 0,
+    "reusedArt": 0,
+    "reusedSprites": 0,
+    "setupsOffered": 0
+   },
+   "flags": {
+    "path": "sure path",
+    "beforeBasis": "after model repair",
+    "view": "side",
+    "genre": "action_platformer",
+    "references": "0"
+   },
+   "tallies": {
+    "issues": {
+     "dialogue.unreachable_node": 6,
+     "flag.unused": 1,
+     "quest.item_unobtainable": 1,
+     "rule.never_fires": 1,
+     "item.unobtainable": 1,
+     "item.key_unused": 1,
+     "text.promise_unkept": 2,
+     "playtest.softlock": 1,
+     "inject.quest_stage": 1,
+     "balance.boss_window": 1,
+     "checklist.fail": 1,
+     "enemy.unused": 1,
+     "playtest.timeout": 1,
+     "playtest.unreachable": 1,
+     "progress.teach_order": 1
+    },
+    "cuts": {
+     "side quests cut: <id>, <id>": 1,
+     "N optional beats cut": 1,
+     "N hidden objects shown": 1,
+     "<id>: a second chest with it removed from <id>": 2,
+     "gate on <id> -> <id> removed": 1,
+     "objects removed: <id>": 1,
+     "N gates opened": 1,
+     "region <id>: <id> -> <id>": 1,
+     "boss <id>: toughness N, attacks one tier softer, N phases": 1,
+     "region <id>: N beats cut": 1,
+     "spine only: <id> -> <id>; regions cut: <id>, <id>; main quest talk -> defeat; re": 1,
+     "single region: <id>; regions cut: <id>; main quest defeat": 1,
+     "<id> (dash), which the prompt asked for, kept: now in a chest in <id>": 1
+    }
+   },
+   "excerpt": "The Wickwheel (side): 1/4 regions, 1 quests, 6 enemies, 0 people, path sure path\nsimplified to make it playable: side quests cut: reach_the_cape_loft, collect_glass_beads; 2 optional beats cut; 3 hidden objects shown; spring_heels: a second chest with it removed from wick_row; bel\nchanged: Cut to make the game playable: Light the Bakery Lamp, Shaft Lamp, and Shelf Lamp to turn their gears into moving footholds.\nchanged: Cut to make the game playable: Choose whether Fen opens Moth Roost for you or gives you his Hook File."
+  },
+  {
+   "item": "top",
+   "rep": 1,
+   "ok": true,
+   "seconds": 119.9,
+   "usd": 0.55448,
+   "metrics": {
+    "shipped": 1,
+    "gameUsd": 0.55448,
+    "gameSeconds": 119.9,
+    "pipelineSeconds": 114.5,
+    "passedFirstTime": 0,
+    "fullRuns": 2,
+    "ladderSteps": 0,
+    "repairRounds": 1,
+    "compileRepairs": 0,
+    "errorsBefore": 1,
+    "warnsBefore": 16,
+    "firstRunErrors": 1,
+    "errorsShipped": 0,
+    "warnsShipped": 17,
+    "issuesShipped": 17,
+    "cuts": 0,
+    "staticRemovals": 0,
+    "regionsAuthored": 3,
+    "regionsKept": 3,
+    "regionsKeptShare": 1,
+    "textIssuesBefore": 0,
+    "textIssuesAfter": 0,
+    "comprehensionPassed": 1,
+    "calls": 15,
+    "failedCalls": 0,
+    "schemaSlips": 0,
+    "retries": 0,
+    "truncatedCalls": 0,
+    "tokensOut": 14746,
+    "degradedStages": 0,
+    "slotsResolved": 105,
+    "slotsGenerated": 0,
+    "slotsMissing": 0,
+    "distinctAssets": 232,
+    "entityKinds": 15,
+    "decorCount": 398,
+    "distinctDecorSlots": 37,
+    "decorPer1000Tiles": 30.684,
+    "worldComplexity": 315,
+    "checklistPassed": 1,
+    "refsLibrary": 2,
+    "referencesOffered": 0,
+    "reuseGames": 0,
+    "reusedArt": 0,
+    "reusedSprites": 0,
+    "setupsOffered": 0
+   },
+   "flags": {
+    "path": "code repairs",
+    "beforeBasis": "after model repair",
+    "view": "top",
+    "genre": "top_down_adventure",
+    "references": "0"
+   },
+   "tallies": {
+    "issues": {
+     "dialogue.unreachable_node": 2,
+     "flag.never_set": 1,
+     "flag.unused": 3,
+     "rule.never_fires": 2,
+     "item.unobtainable": 1,
+     "text.promise_unkept": 7,
+     "inject.gate_leaks": 1,
+     "balance.boss_window": 1
+    }
+   },
+   "excerpt": "Windfall Queen (top): 3/3 regions, 2 quests, 4 enemies, 3 people, path code repairs"
+  },
+  {
+   "item": "top",
+   "rep": 2,
+   "ok": true,
+   "seconds": 180.6,
+   "usd": 0.59515,
+   "metrics": {
+    "shipped": 1,
+    "gameUsd": 0.59515,
+    "gameSeconds": 180.6,
+    "pipelineSeconds": 177.2,
+    "passedFirstTime": 0,
+    "fullRuns": 14,
+    "ladderSteps": 5,
+    "repairRounds": 1,
+    "compileRepairs": 1,
+    "errorsBefore": 4,
+    "warnsBefore": 8,
+    "firstRunErrors": 3,
+    "errorsShipped": 0,
+    "warnsShipped": 23,
+    "issuesShipped": 23,
+    "cuts": 10,
+    "staticRemovals": 1,
+    "regionsAuthored": 3,
+    "regionsKept": 2,
+    "regionsKeptShare": 0.667,
+    "textIssuesBefore": 1,
+    "textIssuesAfter": 0,
+    "comprehensionPassed": 1,
+    "calls": 16,
+    "failedCalls": 0,
+    "schemaSlips": 0,
+    "retries": 0,
+    "truncatedCalls": 0,
+    "tokensOut": 16162,
+    "degradedStages": 0,
+    "slotsResolved": 72,
+    "slotsGenerated": 0,
+    "slotsMissing": 0,
+    "distinctAssets": 180,
+    "entityKinds": 12,
+    "decorCount": 193,
+    "distinctDecorSlots": 24,
+    "decorPer1000Tiles": 25.411,
+    "worldComplexity": 241,
+    "checklistPassed": 0.889,
+    "refsLibrary": 2,
+    "referencesOffered": 0,
+    "reuseGames": 0,
+    "reusedArt": 0,
+    "reusedSprites": 0,
+    "setupsOffered": 0
+   },
+   "flags": {
+    "path": "spine",
+    "beforeBasis": "after model repair",
+    "view": "top",
+    "genre": "top_down_adventure",
+    "references": "0"
+   },
+   "tallies": {
+    "issues": {
+     "dialogue.unreachable_node": 2,
+     "flag.unused": 4,
+     "win.unreachable": 1,
+     "win.bypass": 1,
+     "rule.never_fires": 1,
+     "playtest.softlock": 1,
+     "inject.quest_stage": 1,
+     "balance.boss_window": 1,
+     "checklist.fail": 1,
+     "dialogue.start_shadowed": 1,
+     "enemy.unused": 1,
+     "inject.gate_leaks": 1,
+     "item.key_unused": 1,
+     "item.unobtainable": 1,
+     "playtest.shop_unaffordable": 1,
+     "progress.teach_order": 1,
+     "region.layout_beats": 1,
+     "text.promise_unkept": 1,
+     "world.shop_unaffordable": 1
+    },
+    "cuts": {
+     "side quests cut: <id>": 1,
+     "N optional beats cut": 1,
+     "<id>: a second chest with it removed from <id>": 1,
+     "N gates opened": 1,
+     "N lock and puzzle beats cut": 1,
+     "region <id>: <id> -> <id>": 1,
+     "region <id>: size M": 1,
+     "boss rusk: toughness N, attacks one tier softer, N phases": 1,
+     "spine only: pearfold -> <id>; regions cut: <id>; main quest talk -> defeat; re-t": 1,
+     "N key gates no longer consume their key": 1
+    }
+   },
+   "excerpt": "The Humming Cellar (top): 2/3 regions, 1 quests, 4 enemies, 3 people, path spine\nsimplified to make it playable: side quests cut: deliver_the_small_mitten; 1 optional beats cut; comb_lamp: a second chest with it removed from low_rows; 2 gates opened; 3 lock and puzzle beats cut; r\nchanged: Cut to make the game playable: Follow the queen’s trail from Pearfold through Low Rows to the Old Press.\nchanged: A place was cut to make the game playable: Low Rows."
+  }
+ ],
+ "summary": {
+  "calls": {
+   "mean": 16.25,
+   "min": 15,
+   "max": 18,
+   "n": 4,
+   "reps": 2,
+   "repMin": 16,
+   "repMax": 16.5
+  },
+  "checklistPassed": {
+   "mean": 0.815,
+   "min": 0.556,
+   "max": 1,
+   "n": 3,
+   "reps": 2,
+   "repMin": 0.7225,
+   "repMax": 1
+  },
+  "compileRepairs": {
+   "mean": 0.666667,
+   "min": 0,
+   "max": 1,
+   "n": 3,
+   "reps": 2,
+   "repMin": 0,
+   "repMax": 1
+  },
+  "comprehensionPassed": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 4,
+   "reps": 2,
+   "repMin": 1,
+   "repMax": 1
+  },
+  "cuts": {
+   "mean": 8.25,
+   "min": 0,
+   "max": 14,
+   "n": 4,
+   "reps": 2,
+   "repMin": 4.5,
+   "repMax": 12
+  },
+  "decorCount": {
+   "mean": 212.333333,
+   "min": 46,
+   "max": 398,
+   "n": 3,
+   "reps": 2,
+   "repMin": 119.5,
+   "repMax": 398
+  },
+  "decorPer1000Tiles": {
+   "mean": 22.328333,
+   "min": 10.89,
+   "max": 30.684,
+   "n": 3,
+   "reps": 2,
+   "repMin": 18.1505,
+   "repMax": 30.684
+  },
+  "degradedStages": {
+   "mean": 0,
+   "min": 0,
+   "max": 0,
+   "n": 4,
+   "reps": 2,
+   "repMin": 0,
+   "repMax": 0
+  },
+  "distinctAssets": {
+   "mean": 177.666667,
+   "min": 121,
+   "max": 232,
+   "n": 3,
+   "reps": 2,
+   "repMin": 150.5,
+   "repMax": 232
+  },
+  "distinctDecorSlots": {
+   "mean": 24,
+   "min": 11,
+   "max": 37,
+   "n": 3,
+   "reps": 2,
+   "repMin": 17.5,
+   "repMax": 37
+  },
+  "entityKinds": {
+   "mean": 11.666667,
+   "min": 8,
+   "max": 15,
+   "n": 3,
+   "reps": 2,
+   "repMin": 10,
+   "repMax": 15
+  },
+  "errorsBefore": {
+   "mean": 3,
+   "min": 1,
+   "max": 5,
+   "n": 4,
+   "reps": 2,
+   "repMin": 3,
+   "repMax": 3
+  },
+  "errorsShipped": {
+   "mean": 0,
+   "min": 0,
+   "max": 0,
+   "n": 3,
+   "reps": 2,
+   "repMin": 0,
+   "repMax": 0
+  },
+  "failedCalls": {
+   "mean": 0,
+   "min": 0,
+   "max": 0,
+   "n": 4,
+   "reps": 2,
+   "repMin": 0,
+   "repMax": 0
+  },
+  "firstRunErrors": {
+   "mean": 2,
+   "min": 1,
+   "max": 3,
+   "n": 4,
+   "reps": 2,
+   "repMin": 1.5,
+   "repMax": 2.5
+  },
+  "fullRuns": {
+   "mean": 12.75,
+   "min": 2,
+   "max": 19,
+   "n": 4,
+   "reps": 2,
+   "repMin": 9,
+   "repMax": 16.5
+  },
+  "gameSeconds": {
+   "mean": 154.675,
+   "min": 119.9,
+   "max": 187.7,
+   "n": 4,
+   "reps": 2,
+   "repMin": 153.8,
+   "repMax": 155.55
+  },
+  "gameUsd": {
+   "mean": 0.605673,
+   "min": 0.55448,
+   "max": 0.66307,
+   "n": 4,
+   "reps": 2,
+   "repMin": 0.60257,
+   "repMax": 0.608775
+  },
+  "issuesShipped": {
+   "mean": 19.333333,
+   "min": 17,
+   "max": 23,
+   "n": 3,
+   "reps": 2,
+   "repMin": 17,
+   "repMax": 20.5
+  },
+  "ladderSteps": {
+   "mean": 4,
+   "min": 0,
+   "max": 7,
+   "n": 4,
+   "reps": 2,
+   "repMin": 2,
+   "repMax": 6
+  },
+  "ok": {
+   "mean": 0.75,
+   "min": 0,
+   "max": 1,
+   "n": 4,
+   "reps": 2,
+   "repMin": 0.5,
+   "repMax": 1
+  },
+  "passedFirstTime": {
+   "mean": 0,
+   "min": 0,
+   "max": 0,
+   "n": 4,
+   "reps": 2,
+   "repMin": 0,
+   "repMax": 0
+  },
+  "pipelineSeconds": {
+   "mean": 139.166667,
+   "min": 114.5,
+   "max": 177.2,
+   "n": 3,
+   "reps": 2,
+   "repMin": 114.5,
+   "repMax": 151.5
+  },
+  "referencesOffered": {
+   "mean": 0,
+   "min": 0,
+   "max": 0,
+   "n": 4,
+   "reps": 2,
+   "repMin": 0,
+   "repMax": 0
+  },
+  "refsLibrary": {
+   "mean": 2,
+   "min": 2,
+   "max": 2,
+   "n": 4,
+   "reps": 2,
+   "repMin": 2,
+   "repMax": 2
+  },
+  "regionsAuthored": {
+   "mean": 3.5,
+   "min": 3,
+   "max": 4,
+   "n": 4,
+   "reps": 2,
+   "repMin": 3.5,
+   "repMax": 3.5
+  },
+  "regionsKept": {
+   "mean": 2,
+   "min": 1,
+   "max": 3,
+   "n": 3,
+   "reps": 2,
+   "repMin": 1.5,
+   "repMax": 3
+  },
+  "regionsKeptShare": {
+   "mean": 0.639,
+   "min": 0.25,
+   "max": 1,
+   "n": 3,
+   "reps": 2,
+   "repMin": 0.4585,
+   "repMax": 1
+  },
+  "repairRounds": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 3,
+   "reps": 2,
+   "repMin": 1,
+   "repMax": 1
+  },
+  "retries": {
+   "mean": 0,
+   "min": 0,
+   "max": 0,
+   "n": 4,
+   "reps": 2,
+   "repMin": 0,
+   "repMax": 0
+  },
+  "reuseGames": {
+   "mean": 0,
+   "min": 0,
+   "max": 0,
+   "n": 3,
+   "reps": 2,
+   "repMin": 0,
+   "repMax": 0
+  },
+  "reusedArt": {
+   "mean": 0,
+   "min": 0,
+   "max": 0,
+   "n": 3,
+   "reps": 2,
+   "repMin": 0,
+   "repMax": 0
+  },
+  "reusedSprites": {
+   "mean": 0,
+   "min": 0,
+   "max": 0,
+   "n": 3,
+   "reps": 2,
+   "repMin": 0,
+   "repMax": 0
+  },
+  "schemaSlips": {
+   "mean": 0,
+   "min": 0,
+   "max": 0,
+   "n": 4,
+   "reps": 2,
+   "repMin": 0,
+   "repMax": 0
+  },
+  "seconds": {
+   "mean": 154.675,
+   "min": 119.9,
+   "max": 187.7,
+   "n": 4,
+   "reps": 2,
+   "repMin": 153.8,
+   "repMax": 155.55
+  },
+  "setupsOffered": {
+   "mean": 0,
+   "min": 0,
+   "max": 0,
+   "n": 3,
+   "reps": 2,
+   "repMin": 0,
+   "repMax": 0
+  },
+  "shipped": {
+   "mean": 0.75,
+   "min": 0,
+   "max": 1,
+   "n": 4,
+   "reps": 2,
+   "repMin": 0.5,
+   "repMax": 1
+  },
+  "slotsGenerated": {
+   "mean": 0,
+   "min": 0,
+   "max": 0,
+   "n": 3,
+   "reps": 2,
+   "repMin": 0,
+   "repMax": 0
+  },
+  "slotsMissing": {
+   "mean": 0,
+   "min": 0,
+   "max": 0,
+   "n": 3,
+   "reps": 2,
+   "repMin": 0,
+   "repMax": 0
+  },
+  "slotsResolved": {
+   "mean": 74.333333,
+   "min": 46,
+   "max": 105,
+   "n": 3,
+   "reps": 2,
+   "repMin": 59,
+   "repMax": 105
+  },
+  "staticRemovals": {
+   "mean": 0.25,
+   "min": 0,
+   "max": 1,
+   "n": 4,
+   "reps": 2,
+   "repMin": 0,
+   "repMax": 0.5
+  },
+  "textIssuesAfter": {
+   "mean": 0,
+   "min": 0,
+   "max": 0,
+   "n": 4,
+   "reps": 2,
+   "repMin": 0,
+   "repMax": 0
+  },
+  "textIssuesBefore": {
+   "mean": 0.5,
+   "min": 0,
+   "max": 1,
+   "n": 4,
+   "reps": 2,
+   "repMin": 0.5,
+   "repMax": 0.5
+  },
+  "tokensOut": {
+   "mean": 16310.25,
+   "min": 14746,
+   "max": 17419,
+   "n": 4,
+   "reps": 2,
+   "repMin": 16082.5,
+   "repMax": 16538
+  },
+  "truncatedCalls": {
+   "mean": 0,
+   "min": 0,
+   "max": 0,
+   "n": 4,
+   "reps": 2,
+   "repMin": 0,
+   "repMax": 0
+  },
+  "usd": {
+   "mean": 0.605673,
+   "min": 0.55448,
+   "max": 0.66307,
+   "n": 4,
+   "reps": 2,
+   "repMin": 0.60257,
+   "repMax": 0.608775
+  },
+  "warnsBefore": {
+   "mean": 11.25,
+   "min": 8,
+   "max": 16,
+   "n": 4,
+   "reps": 2,
+   "repMin": 10.5,
+   "repMax": 12
+  },
+  "warnsShipped": {
+   "mean": 19.333333,
+   "min": 17,
+   "max": 23,
+   "n": 3,
+   "reps": 2,
+   "repMin": 17,
+   "repMax": 20.5
+  },
+  "worldComplexity": {
+   "mean": 235.666667,
+   "min": 151,
+   "max": 315,
+   "n": 3,
+   "reps": 2,
+   "repMin": 196,
+   "repMax": 315
+  }
+ },
+ "notes": [
+  "1 of 4 items did not finish; they count as failures in \"ok\" and report no other metric unless the suite wrote one."
+ ],
+ "limits": [
+  "Whole games vary a lot between runs of the same prompt on the same models (three runs of the same ten prompts with Claude shipped 8, 9 and 10 of 10 in docs/STATUS.md), so a difference of one game is noise. Three repetitions per prompt by default.",
+  "Fewer prompts with three repetitions beat all five prompts once: the lead runs a subset of the prompts (chosen with --items) three times each rather than every prompt once, so a ranked number has a spread behind it. The prompts not run are named in the run's limits.",
+  "Image generation is off: art comes only from the library, so the numbers show the text models and the library, not generated sprites.",
+  "No visual check and no screenshots: nothing here looks at the game in a browser, so draw calls and how the game reads on screen are not measured; visual complexity counts assets, decor and entity kinds in code.",
+  "Bugs before repair are counted from the game as written, checked statically again after the run, plus the errors the first playtest run listed (it lists at most three); when a model repair round ran before the playtests, only the repaired text is kept by the pipeline, so the count is a lower bound for that game.",
+  "SubQ Savant runs under a longer deadline and call caps (about 1.8 times the deadline, docs/PIPELINE.md), so its seconds are not held to the same limit as the other line-ups.",
+  "Dollars are the pipeline's metered list prices for intake and generation; models without a list price use their tier's fallback price and are marked estimated.",
+  "A partial run: 2 of the suite's 5 items."
+ ]
+}
