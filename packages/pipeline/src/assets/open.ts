@@ -14,6 +14,7 @@
  */
 import type { Asset, AssetManifest, GameSpec, Vehicle } from "@gen/spec";
 import { fleshTables, isOpenWorld, openTables, slot } from "@gen/spec";
+import { TOWN_SETTINGS, settingOf } from "./setting";
 import type { SlotNeed } from "./slots";
 
 /** One place to look: assets with all these roles, in this biome when given. */
@@ -83,12 +84,16 @@ export function openNeeds(spec: GameSpec): OpenNeed[] {
   const city = spec.open!.family === "city" || spec.open!.family === "both";
   const regionBiome = new Map(spec.regions.map((r) => [r.id, r.biome]));
   const startBiome = regionBiome.get(spec.start);
+  // The themed sets (feedback round) carry their setting as a role. Preferring it changes nothing
+  // for art without such a role, so a game whose setting has no art of its own resolves as before.
+  const setting = settingOf(spec);
+  const themed = setting && setting !== "modern" ? setting : undefined;
 
   for (const v of vehicles) {
     const roles = [v.kind];
     out.push(need({
       key: slot.vehicle(v.id), kind: "vehicle", text: `${v.name} ${v.look.tags}`, world: false, group: "vehicle",
-      prefer: [v.kind, ...(v.siren ? ["siren", "police"] : [])], paint: paintHue(v.look.tags),
+      prefer: [v.kind, ...(v.siren ? ["siren", "police"] : []), ...(setting ? [setting] : [])], paint: paintHue(v.look.tags),
       steps: [{ roles }, { roles: [v.kind === "fast_car" || v.kind === "hover" ? "car" : "vehicle"] }, { roles: ["vehicle"] }],
     }));
   }
@@ -99,7 +104,9 @@ export function openNeeds(spec: GameSpec): OpenNeed[] {
     const biome = regionBiome.get(p.regions[0] ?? "") ?? startBiome;
     out.push(need({
       key: slot.ped(p.id), kind: "character", text: `${p.name} ${p.look.tags}`, biome, world: false, group: "ped",
-      prefer: city ? ["civilian", "modern"] : ["npc"], steps: [{ roles: ["npc", ...(city ? ["civilian"] : [])] }, { roles: ["npc"] }],
+      // A frontier or medieval world played as a city game (law, a wanted level) walks its own townsfolk, not commuters.
+      prefer: city ? ["civilian", themed ?? "modern"] : ["npc", ...(themed ? ["civilian", themed] : [])],
+      steps: [...(themed ? [{ roles: ["npc", "civilian", themed] }] : []), { roles: ["npc", ...(city ? ["civilian"] : [])] }, { roles: ["npc"] }],
     }));
   }
 
@@ -147,9 +154,19 @@ export function openNeeds(spec: GameSpec): OpenNeed[] {
     for (const l of r.landmarks) {
       if (!l.poi) continue;
       const steps: PoolStep[] = l.poi === "landmark"
-        ? [{ roles: ["structure"], biome: r.biome }, { roles: ["poi", "landmark"] }]
-        : [{ roles: ["poi", l.poi], biome: r.biome }, { roles: ["poi", l.poi] }, { roles: ["structure"], biome: r.biome }, { roles: ["poi"] }];
-      out.push(need({ key: slot.poi(l.poi, r.biome), kind: "prop", text: `${l.name} ${l.tags}`, biome: r.biome, world: true, prefer: [l.poi, "structure"], steps }));
+        ? [
+          // A sight made as one (a statue, a fountain, a great tree) before any building of the biome.
+          ...(setting ? [{ roles: ["poi", "landmark", setting], biome: r.biome }] : []),
+          { roles: ["poi", "landmark"], biome: r.biome }, { roles: ["structure"], biome: r.biome }, { roles: ["poi", "landmark"] },
+        ]
+        : [
+          // The setting's own piece for this biome; for town settings the setting's piece anywhere
+          // (a medieval capital is biome `city`, whose own pieces are modern); then as before.
+          ...(setting ? [{ roles: ["poi", l.poi, setting], biome: r.biome }] : []),
+          ...(setting && TOWN_SETTINGS.has(setting) ? [{ roles: ["poi", l.poi, setting] }] : []),
+          { roles: ["poi", l.poi], biome: r.biome }, { roles: ["poi", l.poi] }, { roles: ["structure"], biome: r.biome }, { roles: ["poi"] },
+        ];
+      out.push(need({ key: slot.poi(l.poi, r.biome), kind: "prop", text: `${l.name} ${l.tags}`, biome: r.biome, world: true, prefer: [l.poi, "structure", ...(setting ? [setting] : [])], steps }));
     }
     const style = r.district?.style ?? "wilds";
     const parts = ["road", ...(PAVED.has(style) ? ["marking", "sidewalk"] : []), ...(SETTLED.has(style) ? ["facade", "roof"] : [])];
@@ -189,6 +206,9 @@ const GUN_KINDS = new Set(["ranged_shot", "ranged_auto", "ranged_spray", "auto_s
 export function refineForOpenWorld(spec: GameSpec, needs: SlotNeed[]): SlotNeed[] {
   if (!isOpenWorld(spec)) return needs;
   const city = spec.open!.family === "city" || spec.open!.family === "both";
+  const setting = settingOf(spec);
+  // People of the game's setting; in a city game with no themed setting, the modern cast as before.
+  const cast = setting && setting !== "modern" ? setting : city ? "modern" : undefined;
   const weapons = new Map(spec.weapons.map((w) => [w.id, w]));
   const items = new Map(spec.items.map((i) => [i.id, i]));
   const enemies = new Map([...spec.enemies, ...spec.bosses].map((e) => [e.id, e.look.tags]));
@@ -231,7 +251,7 @@ export function refineForOpenWorld(spec: GameSpec, needs: SlotNeed[]): SlotNeed[
       }
       return n;
     }
-    if (city && (head === "player" || head === "npc" || head === "enemy")) return { ...n, prefer: [...n.prefer, "modern"] };
+    if (cast && (head === "npc" || head === "enemy" || head === "boss" || (head === "player" && city))) return cast === "modern" && head === "boss" ? n : { ...n, prefer: [...n.prefer, cast] };
     return n;
   });
 }
