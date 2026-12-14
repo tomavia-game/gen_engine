@@ -138,9 +138,9 @@ describe("presentation coverage: gaps", () => {
     if (isStrict()) expect(gaps, "PRESENTATION_STRICT: fill these gaps").toEqual([]);
   });
 
-  it("is in report mode by default and strict with PRESENTATION_STRICT=1", () => {
-    expect(PRESENTATION_STRICT).toBe(false);
-    expect(isStrict({})).toBe(false);
+  it("is strict by default and in report mode with PRESENTATION_STRICT=0", () => {
+    expect(PRESENTATION_STRICT).toBe(true);
+    expect(isStrict({})).toBe(true);
     expect(isStrict({ PRESENTATION_STRICT: "1" })).toBe(true);
     expect(isStrict({ PRESENTATION_STRICT: "0" })).toBe(false);
   });

@@ -197,6 +197,27 @@ The systems of docs/FLESHOUT.md are drawn by `render2d/open/flesh2d/`, simply an
 
 `plan.ts` (what to draw for a state), `events.ts` (the effects of an event, through the shared `render2d/fx.ts` emitters) and `look.ts` (the top-view look of raised and sneaking bodies, applied by `render2d/entities.ts`) are pure and unit-tested; `layer.ts` draws them. The open scene gets the effects, the HUD overlay and the frame's events from `Renderer2D`. Interiors are separate areas without the layer. `flesh2d/mock.ts` adds one of everything to the mock state; proofs are in `docs/feedback/streams/b-visuals/open2d/`.
 
+#### Vehicle damage and wrecks in 2D
+
+Vehicles in the fallback go through the same stages as in 3D (`@gen/spec` `damageStage`; the rates are `render3d/open/wreckPlan.ts`'s `stageFx`, which `render2d/open/wreck2d.ts` re-exports, so the two renderers cannot drift):
+
+| stage | 2D look |
+|---|---|
+| dented | the paint dulls; light grey wisps from the engine end (the front) |
+| smoking | dark smoke (never black), sparks, at most a small flicker |
+| burning (`Flag.Wrecking`) | the body charred in place in its heading, large flames over it, dark smoke, a flickering fire light, lamps off |
+| wreck (`Flag.Wrecked` or anim `dead`) | the charred body a little shrunken in the same heading, thin smoke dying over 20 s, lamps off, a scorch mark under it; on `destruct` "gone" it fades out over a second |
+
+The burnt body's art (`wreckArt2d`, pure): `vehicle:<id>#wreck` with a `top` frame, else the class wreck `vehicle:_wreck_<class>` with a `top` frame, else the vehicle's own `top` frame charred by `assets/derive.ts` (`CharCache`), and a single three-quarter picture only for a vehicle with no top art at all (else its drawn stand-in, charred). The heading never changes at a state change. The blast (`vehfx.ts`, on `destruct` "wreck" or an `explosion` from a vehicle, whichever comes first, once; `Fx.claimExplosion` keeps the generic burst off it): flash, the `fx:explosion` flipbook or a layered fireball, shock rings, sparks, 6 to 10 debris pieces that fly out and stop (`fx:debris_metal` frames when resolved), a smoke column, a light, shake and a scorch mark. `crash` throws sparks off the surface hit and dust, scaled by speed; a `vehicle` skid leaves tyre smoke and two dark marks. Scorch and skid marks are a pooled decal layer under the entities (scorch: 24, 12 at low quality, full for 60 s then a 20 s fade; `fx:scorch` frames when resolved, else a mark drawn in code). Effects spawn on time and only the nearest four vehicles get full fire and smoke.
+
+```bash
+# harness: stage=intact|dented|smoking|burning|wreck|all, blast=<frames before the shot>, crash=1, wreckart=derived
+pnpm --filter @gen/runtime exec tsx scripts/open2d-assets.ts   # bundle with the state slots (class wrecks, fx:*)
+node packages/runtime/scripts/open2d-shots.mjs --q "wreck:game=open_saltmarrow&at=40,63&stage=wreck&frames=150"
+```
+
+Proofs: `docs/feedback/streams/b-visuals/open2d/veh_*.webp`.
+
 ## Open worlds in 3D (`src/render3d/open/`)
 
 `Renderer3D` hands an area with `open` (docs/OPENWORLD.md) to `OpenWorld3D`; every other area renders exactly as before.
