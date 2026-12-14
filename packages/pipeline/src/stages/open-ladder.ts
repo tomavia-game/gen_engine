@@ -347,8 +347,10 @@ export function dropUnplayed(s: GameSpec, report: VerifyReport): string[] {
       prev.then = [...(prev.then ?? []), ...(st.begin ?? []), ...(st.then ?? [])];
     } else {
       const next = q.stages[1]!;
-      if ((st.begin ?? []).length) next.begin = [...(st.begin ?? []), ...(next.begin ?? [])];
-      next.then = [...(st.then ?? []), ...(next.then ?? [])];
+      // A first stage passed as the mission was taken: what it began and what it did when done both happen as the
+      // new first stage begins (not when that stage ends: code review 5, e1).
+      const moved = [...(st.begin ?? []), ...(st.then ?? [])];
+      if (moved.length) next.begin = [...moved, ...(next.begin ?? [])];
     }
     q.stages.splice(k, 1);
     out.push(`mission ${q.id} stage ${k + 1}: ${st.objective.type}${st.objective.ref ? ` ${st.objective.ref}` : ""} passed in the moment it began; dropped`);

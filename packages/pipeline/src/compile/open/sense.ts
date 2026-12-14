@@ -39,8 +39,13 @@ function dropStage(q: Quest, si: number, keepBegin: (a: Action) => boolean = () 
   const calls = (st.begin ?? []).filter((a) => a.do === "call");
   if (next && calls.length && !(next.begin ?? []).some((a) => a.do === "call")) next.begin = [...calls.slice(0, 1), ...(next.begin ?? [])];
   if (st.then.length) {
-    const prev = q.stages[si - 1] ?? next;
-    if (prev) prev.then = prev === next ? [...st.then, ...prev.then] : [...prev.then, ...st.then];
+    const prev = q.stages[si - 1];
+    // What the dropped stage did when it was done still happens at the same moment: for a stage in the middle,
+    // when the stage before it is done; for a first stage (done as the mission was taken), when the new first
+    // stage begins, not when it ends (code review 5, e1: a package handed over by "go to the garage" arrived
+    // after the stage that delivers it).
+    if (prev) prev.then = [...prev.then, ...st.then];
+    else if (next) next.begin = [...st.then, ...(next.begin ?? [])];
   }
   // The stages either side now ask for the same thing twice in a row ("Talk to Pip", "Talk to Pip"): one asks it.
   const prev = q.stages[si - 1];
@@ -175,10 +180,13 @@ export function settleHeldCollects(spec: GameSpec, fix: Fix): void {
     for (let si = 0; si < q.stages.length; si++) {
       const o = q.stages[si]!.objective;
       if (o.type !== "collect" || !o.ref) continue;
-      const money = !!cur && o.ref === cur;
-      const held = !money && (start.get(o.ref) ?? 0) >= Math.max(1, o.n) && keptForever(spec, o.ref);
+      // Only a count the player is sure to hold when the stage begins: the starting amount covers it. "Earn 500
+      // coins" in a game that starts with none is a real stage and stays (code review 5, e7); a count the story's
+      // pay may or may not have covered by then is left to the playtest, which reports a stage that was already met.
+      const money = !!cur && o.ref === cur && (start.get(o.ref) ?? 0) >= Math.max(1, o.n);
+      const held = !money && o.ref !== cur && (start.get(o.ref) ?? 0) >= Math.max(1, o.n) && keptForever(spec, o.ref);
       if (!money && !held) continue;
-      const why = money ? `${o.ref} is the currency the player holds` : `the player starts with ${start.get(o.ref)} ${o.ref} and never loses them`;
+      const why = money ? `the player starts with ${start.get(o.ref)} ${o.ref}, the game's currency` : `the player starts with ${start.get(o.ref)} ${o.ref} and never loses them`;
       if (q.stages.length > 1) {
         dropStage(q, si, (a) => !((a.do === "spawn_item" || a.do === "give_item") && a.ref === o.ref));
         si--;
