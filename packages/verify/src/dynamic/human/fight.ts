@@ -30,6 +30,12 @@ export interface HumanFight {
   attempts: HumanAttempt[];
   /** Attack presses the person made per second of fighting, over all attempts. */
   human: Human;
+  /**
+   * Set when the chain stopped before a win, before its tries were used up and not because it was hopeless:
+   * the simulated-time purse ran out ("purse") or the outer clock did ("clock"). Such a chain says nothing about
+   * whether the person would have won and is left out of the judgement.
+   */
+  cut?: "purse" | "clock";
 }
 
 export interface FightOptions {
@@ -81,14 +87,22 @@ export function humanFight(spec: GameSpec, world: BuiltWorld, ref: string, start
   const human = new Human(profile, seed, { minutesPlayed: o.minutesPlayed });
   const attempts: HumanAttempt[] = [];
   const tries = o.tries ?? profile.bossTries;
+  let cut: HumanFight["cut"];
   for (let i = 0; i < tries; i++) {
-    if (i > 0 && o.deadline !== undefined && performance.now() > o.deadline) break;
-    if (i > 0 && o.purse && o.purse.seconds <= 0) break;
+    // Cut by the clock or by the simulated-time purse: the chain is incomplete and must not be judged as lost.
+    if (i > 0 && o.deadline !== undefined && performance.now() > o.deadline) {
+      cut = "clock";
+      break;
+    }
+    if (i > 0 && o.purse && o.purse.seconds <= 0) {
+      cut = "purse";
+      break;
+    }
     const a = humanAttempt(spec, world, ref, start, balance, human, seed * 131 + i, hints, o);
     if (o.purse) o.purse.seconds -= a.seconds;
     attempts.push(a);
     if (a.won) break;
     if (o.hopeless !== undefined && i >= 1 && a.bossLeftPct > o.hopeless && attempts[i - 1]!.bossLeftPct > o.hopeless) break;
   }
-  return { ref, won: attempts[attempts.length - 1]?.won ?? false, tries: attempts.length, attempts, human };
+  return { ref, won: attempts[attempts.length - 1]?.won ?? false, tries: attempts.length, attempts, human, ...(cut ? { cut } : {}) };
 }

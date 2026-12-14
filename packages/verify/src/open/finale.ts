@@ -79,7 +79,12 @@ export function finaleRegion(s: Shape): string {
   return out;
 }
 
-export function finaleSeal(s: Shape): FinaleSeal | null {
+/**
+ * `plain`: only the gate that is open by the time the finale is offered (the mission the finale requires),
+ * never a key or a flag. The ladder's last resorts use it: they opened the way because the bot was stuck on
+ * it, and the seal they put back must not be the thing it was stuck on.
+ */
+export function finaleSeal(s: Shape, o: { plain?: boolean } = {}): FinaleSeal | null {
   const finale = s.quests.find((q) => q.mission?.kind === "finale");
   const region = finaleRegion(s);
   if (!finale || !region || region === s.start || regionOf(s, s.open?.home ?? "") === region) return null;
@@ -107,7 +112,7 @@ export function finaleSeal(s: Shape): FinaleSeal | null {
     const made = q.stages.filter((st) => st.objective.type === "collect" || st.objective.type === "craft").map((st) => st.objective.ref);
     for (const id of [...given, ...made]) if (idle.has(id) && !keys.includes(id)) keys.push(id);
   }
-  if (keys.length) {
+  if (keys.length && !o.plain) {
     // Of several idle keys the one named for the place (the Tower Keycard for the Customs Tower), else the first handed out.
     const words = new Set(region.split("_").filter((w) => w.length >= 4));
     const key = keys.find((id) => id.split("_").some((w) => words.has(w))) ?? keys[0]!;
@@ -120,7 +125,7 @@ export function finaleSeal(s: Shape): FinaleSeal | null {
     const core = flag.replace(/(^|_)(is_)?(open|opened|unlocked|unsealed)(_|$)/g, "_").replace(/^_+|_+$/g, "");
     return core.length >= 3 && (region.includes(core) || core.includes(region));
   };
-  for (const q of story) {
+  for (const q of o.plain ? [] : story) {
     const flag = [...q.rewards, ...stageActions(q)].find((a) => a.do === "set_flag" && !read.has(a.ref) && names(a.ref));
     if (flag) return { region, ways, gate: { kind: "flag", ref: flag.ref, n: 1 }, by: "flag" };
   }

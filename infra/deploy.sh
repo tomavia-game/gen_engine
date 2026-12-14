@@ -8,7 +8,8 @@
 #                ALLOWED_ORIGIN, CREATE_ACCESS_CODE, MAX_JOBS_PER_IP_PER_DAY,
 #                DAILY_SPEND_CAP_USD, MAX_PROMPT_CHARS, MODEL_SMALL, MODEL_MID,
 #                MODEL_TOP, MODEL_IMAGE, MODEL_IMAGE_FAST, MAX_IMAGES_PER_GAME,
-#                MAX_USD_PER_GAME, PIPELINE_MODE, TRUST_FORWARDED_FOR, OPEN_WORLDS
+#                MAX_USD_PER_GAME, PIPELINE_MODE, TRUST_FORWARDED_FOR, OPEN_WORLDS,
+#                REVISIONS ("0" switches revising games off)
 #                SUBQ_API_KEY: the SubQ key that switches the "savant" model choice on
 #                SUBQ_OFF=1:   clear the stored SubQ key (switches Savant off)
 # Parameters left unset keep their current stack value (or the template default).
@@ -122,6 +123,7 @@ add_param MaxUsdPerGame MAX_USD_PER_GAME
 add_param PipelineMode PIPELINE_MODE
 add_param TrustForwardedFor TRUST_FORWARDED_FOR
 add_param OpenWorlds OPEN_WORLDS
+add_param Revisions REVISIONS
 
 # SubQ Savant is optional. The key itself is never printed, only whether one was given.
 # An empty SubqApiKey makes the stack leave SUBQ_API_KEY off both functions (stack.yaml).

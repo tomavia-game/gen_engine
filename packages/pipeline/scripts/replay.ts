@@ -66,7 +66,7 @@ async function ladder(spec: GameSpec, sections?: Record<string, unknown>, axes?:
   if (genreArg) d.axes = { ...d.axes, genre: genreArg as typeof d.axes.genre };
   const notes: string[] = [];
   const run = {
-    host: {} as Run["host"], models: noModels, meter: new CostMeter(), clock: realClock, deadline: new Deadline(realClock, budget),
+    host: { env: {} } as unknown as Run["host"], models: noModels, meter: new CostMeter(), clock: realClock, deadline: new Deadline(realClock, budget),
     prompt: "", gameId: "replay", seed: spec.meta.seed, axes: d.axes, preferences: [], log: () => {}, timings: {}, notes,
     progress: async () => {},
     ...(spec.open ? { open: spec.open.family } : {}),

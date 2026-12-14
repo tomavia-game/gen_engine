@@ -11,6 +11,7 @@ import type { Texture as PixiTexture } from "pixi.js";
 import type { AnimName } from "@gen/spec";
 import type { AssetLibrary, Visual, VisualFrame } from "../assets/library";
 import { recolorCanvas } from "../assets/recolor";
+import { CharCache } from "../assets/derive";
 import { glowCanvas, makeCanvas, particleCanvas, type ParticleShape } from "../assets/procedural";
 
 /** A frame as three needs it: the texture plus its UV rect and pivot. */
@@ -35,6 +36,12 @@ export class TexBridge {
   private bySource = new Map<object, Entry>();
   private recolored = new Map<string, Entry>();
   private canvases = new Map<string, THREE.Texture>();
+  /** Charred bakes of vehicle sheets (assets/derive.ts): the derived wreck stand-in. */
+  private chars = new CharCache<THREE.Texture>((c) => {
+    const t = new THREE.CanvasTexture(c);
+    this.setup(t, false, true);
+    return t;
+  }, (t) => t.dispose());
   gen = 0;
 
   constructor(private lib: AssetLibrary, private anisotropy: number) {}
@@ -121,6 +128,19 @@ export class TexBridge {
     return out;
   }
 
+  /**
+   * The same frames on a charred copy of their sheet, baked on first need and cached by asset and
+   * source texture (a hue-shifted look bakes its own); null when the image cannot be read.
+   * Frame rectangles and pivots are unchanged, so the hulk keeps the vehicle's exact size and heading.
+   */
+  charred(frames: readonly Frame3[], assetId: string): Frame3[] | null {
+    const f0 = frames[0];
+    const img = f0?.tex.image as (CanvasImageSource & { width: number; height: number }) | null | undefined;
+    if (!f0 || !img || typeof img.width !== "number") return null;
+    const t = this.chars.get(`${assetId}#${f0.tex.id}`, img);
+    return t ? frames.map((f) => ({ ...f, tex: t })) : null;
+  }
+
   /** Whole-image texture of a slot for tiling surfaces, or null when not loaded. */
   surface(key: string): { tex: THREE.Texture; tiles: number } | null {
     const t = this.lib.texture(key);
@@ -152,6 +172,8 @@ export class TexBridge {
       e.tex.dispose();
       this.recolored.delete(k);
     }
+    // Charred bakes are cheap to redo; an area change lets them all go.
+    this.chars.clear();
   }
 
   get count(): number {
@@ -175,6 +197,7 @@ export class TexBridge {
     for (const e of this.bySource.values()) e.tex.dispose();
     for (const e of this.recolored.values()) e.tex.dispose();
     for (const t of this.canvases.values()) t.dispose();
+    this.chars.clear();
     this.bySource.clear();
     this.recolored.clear();
     this.canvases.clear();

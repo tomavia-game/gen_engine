@@ -484,6 +484,15 @@ dialogue must end first, declined givers and the places the player stands at.
   objects spaced along the road route; the escort follows with `steer`, waits
   beyond `MISSION.escortWait`, rides along when the player drives, and takes
   contact and shot damage (health `MISSION.escortHp` times the player's).
+- **The stage rule** (`acts.ts`): a mission stage asks for its act after it
+  begins. Each mission stage record gets the mark `c.since`; with it, `talk`
+  counts only an `interact` with the person during the stage (`c.talked`) and
+  `reach` holds only while the player is in the district or at the landmark
+  (`atLandmark` in `logic/index.ts`, the test that marks a landmark seen). An
+  escape from the law named as a faction also needs the stars under the bound.
+  Regional quests, quests without `mission` and records saved without the mark
+  keep `g.d.talked` and `g.d.landmarksSeen`. The full table is in
+  docs/OPENWORLD.md, "What counts in a mission stage".
 - **Dependencies** (`deps.ts`): one function each for what S2 and S3 provide:
   `vehicle`, `wrecked`, `driveTo` (connected to the vehicle system in
   `connect.ts`: `playerVehicle`, `wrecking`, route orders for chase targets),

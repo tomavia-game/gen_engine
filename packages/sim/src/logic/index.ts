@@ -404,14 +404,22 @@ function checkExits(g: Game): void {
   requestTransition(g, inside.toArea, inside.toAnchor);
 }
 
+/** Half the side of the square round a landmark's anchor in which the player is at it. */
+export const LANDMARK_NEAR = 3;
+
+/** Is the player at a landmark of the current area now (the test that marks a landmark seen)? */
+export function atLandmark(g: Game, name: string): boolean {
+  const a = g.area.anchors[name];
+  if (!a || !g.spec.regions.some((r) => r.landmarks.some((l) => l.id === name))) return false;
+  const p = g.player;
+  return Math.abs(a.x - p.x) < LANDMARK_NEAR && Math.abs(a.y - p.y) < LANDMARK_NEAR;
+}
+
 function checkLandmarks(g: Game): void {
   if ((g.d.state.tick & 7) !== 0) return;
-  const p = g.player;
   for (const name in g.area.anchors) {
     if (g.d.landmarksSeen.includes(name)) continue;
-    if (!g.spec.regions.some((r) => r.landmarks.some((l) => l.id === name))) continue;
-    const a = g.area.anchors[name]!;
-    if (Math.abs(a.x - p.x) < 3 && Math.abs(a.y - p.y) < 3) {
+    if (atLandmark(g, name)) {
       g.d.landmarksSeen.push(name);
       g.signal("enter_landmark", name, 0);
     }

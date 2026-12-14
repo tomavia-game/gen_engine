@@ -10,7 +10,7 @@
  * chained), so a drill shifts no later mission, with one real retry more than usual: the drill changes the
  * traffic the bot meets, and a tight clock lost to a parked van is the bot's driving, not Retry.
  *
- * Prints one JSON line per seed: { fixture, seed, runs: [{quest, kind, outcome, seconds, cpuMs, note}], traffic, escapes, ladder, cpuMs, simSeconds, wallMs }.
+ * Prints one JSON line per seed: { fixture, seed, runs: [{quest, kind, outcome, seconds, cpuMs, unplayed, note}], traffic, escapes, ladder, cpuMs, simSeconds, wallMs }.
  */
 import { parseSpec } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
@@ -29,7 +29,7 @@ for (const seed of seeds) {
   const rep = openPlaytests(spec, (s) => buildWorld(spec, s), { seeds: [seed], plan, ...(drill ? { bot: { drill: true, maxRetries: 2 }, extras: false, chain: false } : {}) });
   console.log(JSON.stringify({
     fixture: name, seed, cpuMs: rep.cpuMs, simSeconds: Math.round(rep.simSeconds), wallMs: rep.wallMs,
-    runs: rep.runs.map((r) => ({ quest: r.quest, kind: r.kind, outcome: r.outcome, balanced: !!r.balanced, seconds: r.seconds, cpuMs: r.cpuMs, chained: !!r.chained, deaths: r.deaths, drills: r.drills ?? 0, note: r.stuck ? `${r.stuck.objective}: ${r.stuck.note}` : "" })),
+    runs: rep.runs.map((r) => ({ quest: r.quest, kind: r.kind, outcome: r.outcome, balanced: !!r.balanced, seconds: r.seconds, cpuMs: r.cpuMs, chained: !!r.chained, deaths: r.deaths, drills: r.drills ?? 0, unplayed: r.unplayed ?? [], note: r.stuck ? `${r.stuck.objective}: ${r.stuck.note}` : "" })),
     balance: rep.balance, bosses: rep.bosses.map((b) => ({ ref: b.ref, hp: b.hp, damage: b.damage, inWindow: b.inWindow, before: b.before, after: b.after })),
     traffic: rep.traffic,
     escapes: rep.escapes.map((e) => ({ stars: e.stars, outcome: e.outcome, seconds: e.seconds, note: e.stuck?.note ?? "" })),

@@ -27,6 +27,7 @@ import { bestWeapon, bossAhead, type Purchase } from "./arms";
 import { Chaser } from "./chase";
 import { pushStep } from "../push";
 import { sneakNow } from "./sneak";
+import { StageWatch } from "./unplayed";
 import { eatChoice, starvingFood } from "./eat";
 import { wildSource } from "./wild";
 import type { FightSample } from "../balance";
@@ -187,7 +188,10 @@ export class OpenBot {
       get world() { return real.world; },
       get state() { return real.state; },
       // Sneak is held under every decision the body makes, while the stage and the watchers make it matter.
-      step: (i) => real.step(self.quest && sneakNow(spec, real.state, self.quest) ? { ...i, buttons: i.buttons | Button.Sneak } : i),
+      step: (i) => {
+        real.step(self.quest && sneakNow(spec, real.state, self.quest) ? { ...i, buttons: i.buttons | Button.Sneak } : i);
+        self.stageWatch?.observe(real.state);
+      },
       drainEvents() {
         const ev = real.drainEvents();
         // Events of a forward-model trial (a dodge plan) may be rolled back: not ours to see.
@@ -358,6 +362,8 @@ export class OpenBot {
 
   /** The quest this bot plays (set by the orchestrator; names a boss start's mission). */
   quest = "";
+  /** Stages of that quest seen active after a step, from the start of `run` (unplayed.ts). */
+  private stageWatch: StageWatch | null = null;
 
   private fightSample(won: boolean, left: number): FightSample {
     const st = this.real.state;
@@ -387,6 +393,7 @@ export class OpenBot {
     let onTheWay = !!walkIn;
     const deaths0 = this.state.stats.deaths;
     this.progressT = this.tick;
+    this.stageWatch = this.quest ? new StageWatch(this.spec, this.quest, this.state) : null;
     let outcome: OpenRunResult["outcome"] = "timeout";
     let stuck: OpenStuck | undefined;
     let error: string | undefined;
@@ -446,6 +453,8 @@ export class OpenBot {
       deaths: this.state.stats.deaths - deaths0, retries: this.retries, drove: round1(this.drove), log: this.log,
     };
     if (this.drills) res.drills = this.drills;
+    const unplayed = this.stageWatch?.unplayed() ?? [];
+    if (unplayed.length) res.unplayed = unplayed;
     if (stuck) res.stuck = stuck;
     if (error) res.error = error;
     return res;
@@ -879,6 +888,14 @@ export class OpenBot {
           if (other) {
             const key = goalKey(g);
             if (this.sideFor.key !== key) this.sideFor = { key, t: st.tick };
+            // Wedged beside the target for a while with the prompt on it: press anyway. The sim gives the press to
+            // the target when it is no farther than the vehicle's edge, and closerVehicle errs toward the vehicle
+            // (a giver half a tile nearer than a car parked beside him held a mission back for a minute).
+            if (e.flags & Flag.Interactable && st.tick - this.sideFor.t > 3 * 60 && st.tick - (this.pressT.get(key) ?? -999) > 90) {
+              this.pressT.set(key, st.tick);
+              this.step({ ...NO_INPUT, buttons: Button.Interact });
+              return null;
+            }
             // First a place beside the target from which the press reaches it (nearer than every vehicle's
             // edge and every other person): a giver against a wall with a scooter parked in front of her.
             const clear = g.kind === "board" ? null : this.clearSpot(e, key);

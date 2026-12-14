@@ -27,6 +27,15 @@ export async function writeDraft(deps: ServerDeps, gameId: string, bundle: GameB
 }
 
 /**
+ * How much longer requestShots waits, given how long ago it asked: shotsWaitMs for any sign of the
+ * client, and once the client has said it started rendering, up to shotsSlowWaitMs (never less than
+ * the short wait). Zero or less ends the wait. Pure, so the rule is tested without a clock.
+ */
+export function shotsWaitLeft(config: { shotsWaitMs: number; shotsSlowWaitMs: number }, started: boolean, elapsedMs: number): number {
+  return (started ? Math.max(config.shotsWaitMs, config.shotsSlowWaitMs) : config.shotsWaitMs) - elapsedMs;
+}
+
+/**
  * PipelineHost for one job. Holds the job in memory and is its only writer
  * while the pipeline runs, so writes are plain puts serialised through a queue.
  *
@@ -53,12 +62,18 @@ export class JobHost implements PipelineHost {
     this.intakeCost = job.cost ?? ZERO_COST;
   }
 
+  /**
+   * Revision jobs set this: progress is written only while the stored job is still running,
+   * so a job declared dead (revise/end.ts) is never turned back to running by a slow worker.
+   */
+  onlyWhileRunning = false;
+
   /** Applies a change to the in-memory job and persists it, in order. */
   update(mutate: (job: StoredJob) => void): Promise<void> {
     const run = async () => {
       mutate(this.job);
       this.job.updatedAt = Date.now();
-      await this.deps.storage.putJob(this.job);
+      await this.deps.storage.putJob(this.job, this.onlyWhileRunning ? { ifStatus: "running" } : undefined);
     };
     const next = this.queue.then(run, run);
     this.queue = next.catch(() => undefined);
@@ -144,7 +159,7 @@ export class JobHost implements PipelineHost {
       // Any answer ends the wait, including an empty list (the client could not render).
       if (shots) break;
       started ||= await storage.getShotsStarted(this.job.id);
-      const left = asked + (started ? Math.max(config.shotsWaitMs, config.shotsSlowWaitMs) : config.shotsWaitMs) - Date.now();
+      const left = shotsWaitLeft(config, started, Date.now() - asked);
       if (left <= 0) break;
       await sleep(Math.min(config.shotsPollMs, left));
     }

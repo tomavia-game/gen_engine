@@ -53,6 +53,11 @@ export interface ImageRequest {
   /** 0-100 for webp and jpeg output; lower is smaller. */
   compression?: number;
   timeoutMs: number;
+  /**
+   * An image edit: the picture(s) the new one is made from (the visual plan's state images edit the game's
+   * own sprite so the new pose is the same character). Absent: a plain generation, exactly as before.
+   */
+  images?: ImageInput[];
 }
 
 export interface ImageResult {
@@ -76,6 +81,8 @@ export interface Usage {
   images: number;
   /** Image models: text input tokens and image output tokens are priced separately. */
   imageTokensOut?: number;
+  /** Image edits: the input image's tokens, priced apart from the prompt's text tokens. */
+  imageTokensIn?: number;
 }
 
 /** What every stage talks to. Implemented by the router over real providers, or by a fake in tests. */

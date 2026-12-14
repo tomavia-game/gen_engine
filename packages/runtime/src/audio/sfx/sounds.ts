@@ -10,6 +10,7 @@
 import { arp, bells, env, fm, hz, noise, tone } from "./layers";
 import { OPEN_RECIPES, OPEN_SOUND_NAMES } from "./openSounds";
 import { FLESH_RECIPES, FLESH_SOUND_NAMES } from "./fleshSounds";
+import { DESTRUCT_RECIPES, DESTRUCT_SOUND_NAMES } from "./destructSounds";
 
 export type Wave = "main" | "soft" | OscillatorType;
 
@@ -92,6 +93,7 @@ export const SOUND_NAMES = [
   "ui_move", "ui_select", "ui_back", "pause", "blip",
   ...OPEN_SOUND_NAMES,
   ...FLESH_SOUND_NAMES,
+  ...DESTRUCT_SOUND_NAMES,
 ] as const;
 export type SoundName = (typeof SOUND_NAMES)[number];
 
@@ -115,6 +117,7 @@ type Recipe = (p: SoundParams) => SoundDef;
 const RECIPES: Record<SoundName, Recipe> = {
   ...OPEN_RECIPES,
   ...FLESH_RECIPES,
+  ...DESTRUCT_RECIPES,
   hit: (p) => {
     const s = 0.7 + 0.3 * (p.strength ?? 0.5);
     return { layers: [
@@ -271,6 +274,8 @@ const RECIPES: Record<SoundName, Recipe> = {
       : p.element === "fire" ? [noise("highpass", 2500, 0.5, 0.1, { at: 0.05 })]
       : [];
     return { room: 1.3, layers: [
+      // A short crack ahead of the boom, so a blast has an edge and not only a rumble.
+      noise("highpass", 2600, 0.03, 0.45, { env: env(0.0005, 0.03) }),
       tone("sine", 95, 0.6 * s + 0.1, 0.75, { f2: 30, glide: 0.5 }),
       noise("lowpass", 3200, 0.7 * s, 0.62, { f2: 180 }),
       noise("bandpass", 380, s, 0.24, { q: 0.5 }),
