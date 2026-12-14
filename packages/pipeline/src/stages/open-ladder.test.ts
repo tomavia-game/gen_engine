@@ -5,7 +5,7 @@ import { settleFinale } from "../compile/open/seals";
 const REGIONAL = FIXTURES.top_lanternfox!;
 import { buildWorld, checkOpenWorld } from "@gen/worldgen";
 import { dropUnplayed, finaleHome, finaleStuckOnWay, missionFaults, openStep, openVerdict, openWayStep, stripStatic, surePath } from "./open-ladder";
-import { choiceFix, gateFix, pylonFix, settleCounts, unplayedFix, winFix } from "./repair";
+import { choiceFix, gateFix, pylonFix, settleCounts, winFix } from "./repair";
 import { diffSpecs } from "../revise/diff";
 import { staticCheck } from "@gen/verify";
 
@@ -374,38 +374,36 @@ describe("what any rung leaves has the finale rules settled (code review 5, e3)"
   });
 });
 
-describe("an unplayed stage of a stored game, as a model-free repair", () => {
+describe("an unplayed stage, dropped by the ladder", () => {
   it("is dropped with its actions kept, the mission stays, and the change is one plain line", () => {
-    const s = city();
-    const qi = s.quests.findIndex((q) => q.id === "m4_witness");
-    const q = s.quests[qi]!;
+    const before = city();
+    const qi = before.quests.findIndex((q) => q.id === "m4_witness");
     const k = 1;
-    q.stages[k]!.then = [...q.stages[k]!.then, { do: "set_flag", ref: "witness_met", n: 0, at: "", text: "" }];
-    const before = parseSpec(s);
+    before.quests[qi]!.stages[k]!.then = [...before.quests[qi]!.stages[k]!.then, { do: "set_flag", ref: "witness_met", n: 0, at: "", text: "" }];
     const i: Issue = { code: "playtest.open_stage_unplayed", severity: "error", path: `quests[${qi}].stages[${k}]`, message: "passed in the moment it began" };
-    const r = unplayedFix(report([], [i])).apply(before);
+    const s = structuredClone(before);
+    const changes = dropUnplayed(s, report([], [i]));
     // A first stage that passed as the mission was taken: its actions move to the new first stage's begin.
-    const first = city();
-    const fq = first.quests[qi]!;
     // What is safe to run twice (a flag) goes to its begin, which runs again on every retry; what must happen once
     // (money) stays in its completion actions (code review 5, e1 and B2).
+    const first = city();
+    const fq = first.quests[qi]!;
     fq.stages[0]!.then = [...fq.stages[0]!.then, { do: "set_flag", ref: "witness_first", n: 0, at: "", text: "" }, { do: "give_money", ref: "", n: 2, at: "", text: "" }];
-    const fb = parseSpec(first);
-    const fr = unplayedFix(report([], [{ ...i, path: `quests[${qi}].stages[0]` }])).apply(fb).spec.quests[qi]!;
-    expect((fr.stages[0]!.begin ?? []).some((a) => a.do === "set_flag" && a.ref === "witness_first")).toBe(true);
-    expect((fr.stages[0]!.begin ?? []).some((a) => a.do === "give_money")).toBe(false);
-    expect(fr.stages[0]!.then.filter((a) => a.do === "give_money")).toHaveLength(1);
-    const after = r.spec.quests[qi]!;
+    dropUnplayed(first, report([], [{ ...i, path: `quests[${qi}].stages[0]` }]));
+    expect((fq.stages[0]!.begin ?? []).some((a) => a.do === "set_flag" && a.ref === "witness_first")).toBe(true);
+    expect((fq.stages[0]!.begin ?? []).some((a) => a.do === "give_money")).toBe(false);
+    expect(fq.stages[0]!.then.filter((a) => a.do === "give_money")).toHaveLength(1);
+    const after = s.quests[qi]!;
     expect(after.stages).toHaveLength(before.quests[qi]!.stages.length - 1);
     expect(after.stages[k - 1]!.then.some((a) => a.do === "set_flag" && a.ref === "witness_met")).toBe(true);
-    expect(r.changes).toHaveLength(1);
-    const lines = diffSpecs(before, r.spec);
+    expect(changes).toHaveLength(1);
+    const lines = diffSpecs(before, parseSpec(s));
     expect(lines.length).toBeGreaterThan(0);
     expect(lines.join(" ")).toContain(before.quests[qi]!.title);
-    // Reported as a warning (as it is in Milestone 1): nothing is dropped.
-    expect(unplayedFix(report([], [{ ...i, severity: "warn" }])).apply(before).spec).toBe(before);
-    // Nothing reported: the same spec comes back.
-    expect(unplayedFix(report([], [])).apply(before).spec).toBe(before);
+    // Reported as a warning (as it is now): nothing is dropped.
+    const warned = city();
+    expect(dropUnplayed(warned, report([], [{ ...i, severity: "warn" }]))).toEqual([]);
+    expect(warned).toEqual(city());
   });
 });
 
