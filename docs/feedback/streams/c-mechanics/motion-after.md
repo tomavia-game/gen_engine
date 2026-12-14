@@ -6,23 +6,23 @@ Same script, same drive (packages/runtime/scripts/motion-check.mjs, virtual time
 
 | View | Heading jumps/s turn | Heading jumps/s slalom | Largest apparent heading step (deg) | 50 Hz dup/skip, jitter (rel.) | Camera yaw lag mean / max (deg) | Overshoot (deg) | Camera yaw 2nd diff RMS (deg/frame²) | Delay W (sim/drawn/cam) | Delay A (sim/drawn/cam) |
 |---|---|---|---|---|---|---|---|---|---|
-| chase | 1.16 -> 0.77 | 2.51 -> 0 | 45 -> 45 | 10/10 of 49, 0.84 -> 0/0 of 49, 0 | 98.57 / 130.09 -> 11.5 / 44.76 | 0 -> 0 | 0.28 -> 0.4 | 0/0/0 -> 0/0/0 | 0/0/2 -> 0/0/1 |
-| first | not drawn -> not drawn | not drawn -> not drawn | - -> - | 10/10 of 49, 0.84 -> 0/0 of 49, 0 | 98.57 / 130.09 -> 3.74 / 6.02 | 0 -> 0 | 0.28 -> 0.33 | 0/0/0 -> 0/0/0 | 0/0/2 -> 0/0/0 |
-| overhead | 1.55 -> 1.16 | 2.51 -> 0 | 45 -> 45 | 10/10 of 49, 0.84 -> 0/0 of 49, 0 | 73.14 / 141.65 -> 30.61 / 88.42 | 0 -> 0 | 0.47 -> 0.2 | 0/0/0 -> 0/0/0 | 0/0/2 -> 0/0/2 |
-| 2d | 0 -> 1.37 | 0.33 -> 0 | 10.46 -> 23.18 | 10/10 of 49, 0.85 -> 0/0 of 49, 0 | - -> - | - -> - | - -> - | 0/0/6 -> 0/0/6 | 0/0/- -> 0/0/- |
+| chase | 1.16 -> 0.77 | 2.51 -> 0 | 45 -> 45 | 10/10 of 49, 0.84 -> 0/0 of 49, 0 | 98.57 / 130.09 -> 12.61 / 50.16 | 0 -> 0 | 0.28 -> 0.35 | 0/0/0 -> 0/0/0 | 0/0/2 -> 0/0/1 |
+| first | not drawn -> not drawn | not drawn -> not drawn | - -> - | 10/10 of 49, 0.84 -> 0/0 of 49, 0 | 98.57 / 130.09 -> 5.37 / 41.92 | 0 -> 0 | 0.28 -> 0.36 | 0/0/0 -> 0/0/0 | 0/0/2 -> 0/0/0 |
+| overhead | 1.55 -> 1.16 | 2.51 -> 0 | 45 -> 45 | 10/10 of 49, 0.84 -> 0/0 of 49, 0 | 73.14 / 141.65 -> 31.86 / 89.05 | 0 -> 0 | 0.47 -> 0.19 | 0/0/0 -> 0/0/0 | 0/0/2 -> 0/0/2 |
+| 2d | 0 -> 0 | 0.33 -> 0 | 10.46 -> 9 | 10/10 of 49, 0.85 -> 0/0 of 49, 0 | - -> - | - -> - | - -> - | 0/0/6 -> 0/0/6 | 0/0/- -> 0/0/- |
 
-Crashes during the drive (city walls and traffic; a full-lock turn and a slalom do not fit a street): before 3/3/5/7, after 4/6/3/5 (chase/first/overhead/2d).
+Crashes during the drive (city walls and traffic; a full-lock turn and a slalom do not fit a street): before 3/3/5/7, after 3/3/4/7 (chase/first/overhead/2d).
 
 ## open_saltmarrow (hatchback, seed 7307)
 
 | View | Heading jumps/s turn | Heading jumps/s slalom | Largest apparent heading step (deg) | 50 Hz dup/skip, jitter (rel.) | Camera yaw lag mean / max (deg) | Overshoot (deg) | Camera yaw 2nd diff RMS (deg/frame²) | Delay W (sim/drawn/cam) | Delay A (sim/drawn/cam) |
 |---|---|---|---|---|---|---|---|---|---|
-| chase | 1.83 -> 1.12 | 1.95 -> 0.63 | 45 -> 45 | 10/10 of 49, 0.84 -> 0/0 of 49, 0 | 59.35 / 141.22 -> 12.05 / 44.93 | 0 -> 0 | 0.28 -> 0.47 | 0/0/0 -> 0/0/0 | 0/0/2 -> 0/0/1 |
-| first | not drawn -> not drawn | not drawn -> not drawn | - -> - | 10/10 of 49, 0.84 -> 0/0 of 49, 0 | 59.35 / 141.22 -> 4.17 / 29.59 | 0 -> 0 | 0.28 -> 0.87 | 0/0/0 -> 0/0/0 | 0/0/2 -> 0/0/0 |
-| overhead | 2.29 -> 1.89 | 2.14 -> 1.4 | 45 -> 45 | 10/10 of 49, 0.84 -> 0/0 of 49, 0 | 59.34 / 147.05 -> 36.55 / 109.93 | 0 -> 0 | 0.42 -> 0.24 | 0/0/0 -> 0/0/0 | 0/0/2 -> 0/0/2 |
-| 2d | 2.29 -> 2.29 | 0.28 -> 0.31 | 23.05 -> 23.05 | 10/10 of 49, 0.84 -> 0/0 of 49, 0 | - -> - | - -> - | - -> - | 0/0/6 -> 0/0/6 | 0/0/- -> 0/0/- |
+| chase | 1.83 -> 1.83 | 1.95 -> 0.56 | 45 -> 45 | 10/10 of 49, 0.84 -> 0/0 of 49, 0 | 59.35 / 141.22 -> 13.27 / 50.38 | 0 -> 0 | 0.28 -> 0.42 | 0/0/0 -> 0/0/0 | 0/0/2 -> 0/0/1 |
+| first | not drawn -> not drawn | not drawn -> not drawn | - -> - | 10/10 of 49, 0.84 -> 0/0 of 49, 0 | 59.35 / 141.22 -> 6.31 / 42.14 | 0 -> 0 | 0.28 -> 0.52 | 0/0/0 -> 0/0/0 | 0/0/2 -> 0/0/0 |
+| overhead | 2.29 -> 1.97 | 2.14 -> 1.4 | 45 -> 45 | 10/10 of 49, 0.84 -> 0/3 of 49, 0.32 | 59.34 / 147.05 -> 36.42 / 107.65 | 0 -> 0 | 0.42 -> 0.21 | 0/0/0 -> 0/0/0 | 0/0/2 -> 0/0/2 |
+| 2d | 2.29 -> 0 | 0.28 -> 0 | 23.05 -> 9 | 10/10 of 49, 0.84 -> 0/0 of 49, 0 | - -> - | - -> - | - -> - | 0/0/6 -> 0/0/0 | 0/0/- -> 0/0/- |
 
-Crashes during the drive (city walls and traffic; a full-lock turn and a slalom do not fit a street): before 4/4/4/6, after 6/6/4/6 (chase/first/overhead/2d).
+Crashes during the drive (city walls and traffic; a full-lock turn and a slalom do not fit a street): before 4/4/4/6, after 3/3/4/4 (chase/first/overhead/2d).
 
 ## Captures for blind judging
 
