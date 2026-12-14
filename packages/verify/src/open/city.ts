@@ -97,6 +97,8 @@ export function checkCity(ctx: Ctx): void {
     const o = st.objective;
     const path = `quests[${qi}].stages[${si}].objective.ref`;
     if (o.type === "job" && (o.ref ? !jobIds.has(o.ref) : !jobIds.size)) ctx.add("ref.missing", path, `Stage ${si} of ${q.id} asks for side job ${o.ref || "(any)"}, which is not in the jobs table.`, `Use a job id from the jobs table.`);
+    // Any job at all (issue #77): the line promised deliveries and the sim sent the player to drive fares.
+    else if (o.type === "job" && !o.ref && q.mission) ctx.add("city.job_unnamed", path, `Stage ${si} of ${q.id} asks for a run of any side job, so the job the player is sent to need not be the one its line describes ("${st.text}").`, `Set ref to the job the stage means (${[...jobIds].join(", ")}).`);
     if (o.type === "buy" && !propIds.has(o.ref)) ctx.add("ref.missing", path, `Stage ${si} of ${q.id} asks to buy ${o.ref || "(nothing)"}, which is not in the properties table.`, `Use a property id from the properties table.`);
   }));
   forEachActionList(spec, (arr, path) => arr.forEach((a, i) => {

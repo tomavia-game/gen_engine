@@ -220,6 +220,7 @@ export const CODES = {
 
   /* C1 city depth (src/open/city.ts): side jobs and property. */
   "city.job_invalid": { severity: "error", desc: "A side job that cannot run: an unknown kind, vehicle, place, target or faction, a taxi without a vehicle, a vigilante not working for the law, a vehicle nobody can get." },
+  "city.job_unnamed": { severity: "error", desc: "A mission's job stage names no job, so the sim runs any job, whatever its line says (issue #77)." },
   "city.property_invalid": { severity: "error", desc: "A property whose place is not a district landmark of poi kind property, or whose vehicle does not exist." },
   "city.buy_unaffordable": { severity: "error", desc: "A mission asks the player to buy a property the story money before it cannot pay for (a warning or note when side jobs can earn the rest)." },
 

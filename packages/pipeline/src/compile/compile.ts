@@ -46,6 +46,7 @@ import { settleEndingChoices } from "./open/endings";
 import { elementUse } from "./elements";
 import { animalGives, buildFlesh } from "./open/flesh/build";
 import { settleFlesh } from "./open/flesh/settle";
+import { resolveJobRefs } from "./open/flesh/jobref";
 import { regionOrder, solve } from "./solver";
 import { SHOP_MAX_OPEN } from "./open/closure";
 import { abilityFor, aimFor, archetypeFor, beatFor, biomeFor, elementFor, inOpenMode, isIn, layoutFor, objectTypeFor, vocab, withOpenVocab } from "./view";
@@ -1065,6 +1066,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     },
   };
   // What needs the whole spec: new mission objectives, event kinds, purchases, acts (open/flesh/settle.ts).
+  // A job stage that names no job runs the one its words name (issue #77).
+  if (ow) resolveJobRefs(spec as unknown as GameSpec, fix);
   if (ow) settleFlesh(spec as unknown as GameSpec, oc, fix);
   // One ammo item per gun, and every gun the player can hold can be loaded (open/ammo.ts).
   if (ow) settleAmmo(spec as unknown as GameSpec, fix);

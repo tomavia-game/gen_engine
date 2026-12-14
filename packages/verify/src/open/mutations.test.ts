@@ -45,6 +45,12 @@ const cases: Case[] = [
     mutate: (s) => { delete s.open!.explore; quest(s, "m1_wheels").stages[0]!.objective = { type: "discover", ref: "secret", n: 2, to: "" } as never; },
     want: [{ code: "open.explore_discover", path: "quests[0].stages[0].objective.ref" }],
   },
+  {
+    // Issue #77: "Finish 2 deliveries" with no job named ran taxi fares.
+    name: "city: a job stage that names no job", fixture: S,
+    mutate: (s) => { quest(s, "m2b_loft").stages[0]!.objective.ref = ""; },
+    want: [{ code: "city.job_unnamed", path: "quests[2].stages[0].objective.ref" }],
+  },
   /* ------------------------------------------------- text the final missions keep (promises.ts) */
   {
     name: "a mission that says to stay unseen with nothing failing when seen", fixture: S,

@@ -260,6 +260,16 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Rule:** (part) a game whose text promises a defence of objects and has no defend stage on them is reported; the rule that such a game can be lost is not built yet.
 - **Round C:** (to be replayed)
 
+### #77: "Yard Courier" promises Patch Kit deliveries and sends the player to drive taxi fares
+- **Seen in:** ringside-couriers, round A; severity minor; area pipeline
+- **Symptom:** "Finish 2 deliveries from Gutter Crew Camp"; the engine sent the player to Cab Rank for two Night Fares taxi rides.
+- **Root cause:** the model wrote the job stage with an empty ref; the flesh settle (`settleStages` in `compile/open/flesh/settle.ts`) keeps an empty ref as "any job", and the sim then takes the first job of the game. Nothing compared the stage's words with the job it runs; an empty ref was valid in verify.
+- **Fix:** `resolveJobRefs` (`compile/open/flesh/jobref.ts`, called before `settleFlesh`): a mission's job stage with no job runs the job its words name (its kind in the stage line first, "deliveries" is courier; then its kind or name in the mission's text; then its place; with no fit, the first job), and a line that does not name that job is written from it ("Finish 2 runs for Parcel Run").
+- **Check:** verify `city.job_unnamed` (error, `packages/verify/src/open/city.ts`; mutation case in `open/mutations.test.ts`; fires on the Rain Courier bundle). Compile test `packages/pipeline/src/compile/open/flesh/jobref.test.ts` (fails on the old compile: the ref stays empty).
+- **Rule:** a mission stage names the job it runs; "any job" is never what a mission means.
+- **Not done:** a job the line names at a place where the game has none (a courier job at Gutter Crew Camp) is not added; the mission's description keeps its own words.
+- **Round C:** (to be replayed)
+
 ### #78: A mission opens with a timed "Drive to the Signal Tower" given at the Signal Tower
 - **Seen in:** ringside-couriers, round A; severity minor; area pipeline
 - **Symptom:** Word from the Tower, offered by Tock at the Signal Tower, opened with a timed "Drive to the Signal Tower" the player met by accepting.
