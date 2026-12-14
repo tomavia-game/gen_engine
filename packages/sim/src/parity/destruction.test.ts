@@ -18,19 +18,26 @@ import { Game } from "../game";
 type Destruct = DestructEvent & { t: "destruct" };
 const destructs = (ev: SimEvent[], id?: number) => ev.filter((e): e is Destruct => e.t === "destruct" && (id === undefined || e.id === id));
 
-/** The reference ranges this file holds the sim to. */
+/**
+ * The ranges this file holds the sim to. Sources (docs/feedback/research/mechanics-reference.md, section 2):
+ * only the stage thresholds have a documented source (the vehicle health documentation of a multiplayer mod
+ * of a well-known open-world game, read from search excerpts: smoke from about 65% of health, dark smoke under
+ * about 39%, fire under 25%; ours are VEHICLE.stage). Every range below is CHOSEN HERE from community
+ * convention ([C] in the note: no published measurement was found), sized to this engine's tiles and fairness
+ * floors. They are design targets, not measured reference values.
+ */
 const REF = {
-  /** Seconds from fatal damage to the blast: long enough to bail out, short enough to stay tense. */
+  /** Chosen here: seconds from fatal damage to the blast: long enough to bail out, short enough to stay tense (convention: 3 to 6 s). */
   fuse: [2.5, 6],
-  /** A chain reaction is quicker than a first fire but never under the telegraph floor. */
+  /** Chosen here: a chain reaction is quicker than a first fire but never under the telegraph floor. */
   chainFuse: [FAIR.minTell * 2, 2],
-  /** Blast radius in car lengths (a sedan is 1.9 tiles long). */
+  /** Chosen here: blast radius in car lengths (a sedan is 1.9 tiles long; convention is 2 to 3, kept smaller because streets are two lengths wide). */
   radiusLengths: [1, 2.5],
-  /** Damage at the rim as a share of the centre. */
+  /** Chosen here: damage at the rim as a share of the centre. */
   rimShare: [0.2, 0.6],
-  /** A smoking vehicle keeps this share of its top speed. */
+  /** Chosen here: a smoking vehicle keeps this share of its top speed. */
   smokingTop: [0.7, 0.95],
-  /** Seconds a wreck stays at least. */
+  /** Chosen here: seconds a wreck stays at least (convention: until off screen). */
   linger: [10, 60],
 };
 const within = (v: number, [lo, hi]: readonly number[]) => v >= lo! && v <= hi!;
