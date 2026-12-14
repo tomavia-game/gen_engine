@@ -19,15 +19,17 @@ import { bareRegionsFix, blocking, bossFix, classify, countFix, finalBoss, layou
 import { refreshText } from "../text/stale";
 import { coreFailureReason, coreLost, coreOf, hasCore } from "./core";
 import { creatorChanges } from "./changes";
+import { paceShort } from "./pace";
 import { namedRenames, type NameChange } from "./changes-lost";
 import { dedupeShops, tidyAfterCut } from "./tidy";
+import { openRegionsFix } from "./locks";
 import { CODES, type IssueCode } from "@gen/verify";
 import { SKELETON_PARTS, encountersSchema, narrativeSchema, skeletonSchema, tablesSchema } from "../authoring/schemas";
 import { compile } from "../compile/compile";
 import { elementsOn } from "../elements/switch";
 import { isLibraryBehavior } from "../compile/elements";
 import { pruneDangling } from "../compile/prune";
-import { decideChoices } from "../compile/deciding";
+import { DECIDING_LINE, decideChoices } from "../compile/deciding";
 import { pick, type JsonSchema } from "../schema/builder";
 import { renameProtected } from "../protected";
 import { applyTextFixes } from "../text/keys";
@@ -149,6 +151,12 @@ async function verifyStatic(run: Run, spec: GameSpec) {
 
 /** Rough wall-clock cost of one full verification (static, playtests, injection, balance), with margin. */
 export const FULL_VERIFY_MS = REGIONAL_BUDGET.fullVerifyMs;
+/**
+ * Below this much time left a regional game ships on its static checks alone. Deliberately NOT fullVerifyMs: that
+ * grew to plan rungs that include the human stage, and a game without a boss still verifies in a few seconds, so
+ * the decision to skip the playtests keeps the threshold it had before the human stage existed.
+ */
+export const STATIC_ONLY_MS = 20_000;
 /** The human stage always gets at least this much clock: less cannot measure one fight, and what it cuts is only reported. */
 const HUMAN_CLOCK_FLOOR_MS = 8_000;
 
@@ -297,7 +305,7 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
 
   /* ------------------------------------------------ full verification */
   // Open worlds always play: their story-mission playtests are the product's promise, so their time is reserved.
-  if (!spec.open && !run.deadline.has(FULL_VERIFY_MS)) {
+  if (!spec.open && !run.deadline.has(STATIC_ONLY_MS)) {
     if (blockingErrors(v.report).some((i) => i.code !== "checklist.fail")) {
       ladder.path = "failed";
       const e = new PipelineError("We couldn't make that game playable this time. Please try again, or try a slightly different idea.");
@@ -384,6 +392,8 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
   // Rung 3: the simplification ladder, played even when late (the guarantee outranks the deadline, within a grace period).
   if (!verdict(v.report).pass) {
     const stuck = [...new Set(blocking(v.report).map((i) => regionOf(spec, i)).filter((x): x is string => !!x))];
+    // Where the bots gave up, as well as the regions the issues name: the narrow open acts there first (#67).
+    const stuckHere = [...new Set([...stuck, ...v.report.playtests.map((p) => p.stuck?.area ?? "").filter((a) => spec.regions.some((r) => r.id === a))])];
     // With gameplay elements on, proven library behaviours survive the first cut and go one step later (docs/ELEMENTS.md).
     // Off, the steps are exactly what they were.
     const elements = elementsOn(run.host.env);
@@ -392,6 +402,7 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
     const coreRefused: string[] = [];
     const steps: { fix: Fix; seeds: number; note: string }[] = [
       { fix: elements ? trimFixKeeping(isLibraryBehavior, core) : hasCore(core) ? trimFixKeeping(undefined, core) : trimFix, seeds: 2, note: "Leaving out optional extras" },
+      ...(stuckHere.length ? [{ fix: openRegionsFix(stuckHere), seeds: 2, note: "Opening the locked ways where the test player got stuck" }] : []),
       { fix: openFix, seeds: 2, note: "Opening locked ways" },
       ...(elements ? [{ fix: plainFix, seeds: 1, note: "Giving enemies their plain behaviour" }] : []),
       { fix: layoutFix, seeds: 2, note: "Simplifying the levels" },
@@ -878,6 +889,13 @@ function finishResult(run: Run, v: { spec: GameSpec; report: VerifyReport }, sec
   if (fresh.gone.length) run.notes.push(`text: ${fresh.gone.length} names of removed things (${fresh.gone.slice(0, 6).join(", ")}); ${staleLines} lines naming them rewritten`);
   if (fresh.unkept.length) run.notes.push(`text: ${fresh.unkept.length} things the player cannot get any more (${fresh.unkept.slice(0, 6).join(", ")}) are no longer promised`);
   const changes = creatorChanges(authored, v.spec, { renamed: built.names });
+  // Code repairs the creator should know about (compile/deciding.ts): their plain sentence, once.
+  for (const line of [...built.repairs, ...ladder.fixes.map((f) => f.replace(/^static: /, ""))]) {
+    if (line.startsWith(DECIDING_LINE) && !changes.includes(line)) changes.push(line);
+  }
+  // A game well under the length asked is said, not shipped silently (#94).
+  const pace = paceShort(v.spec, report.playtests);
+  if (pace) (report.issues.push(pace.issue), changes.push(pace.line));
   if (changes.length) run.notes.push(...changes.map((c) => `changed: ${c}`));
   for (const r of fresh.rewrites) report.issues.push({ code: "text.rewrite", severity: "info", path: "", message: r, fixed: true });
   report.issues.push(...fresh.left);

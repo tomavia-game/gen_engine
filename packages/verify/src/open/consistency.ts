@@ -14,7 +14,7 @@
  * `consistencyFindings(spec)` lists everything, `fixFor(spec, finding)` says what to change,
  * `applyFix(spec, fix)` returns a changed copy. `checkConsistency(ctx)` reports the findings.
  */
-import { type Action, type GameSpec, type Objective, type Quest, type Severity } from "@gen/spec";
+import { splitSentences, type Action, type GameSpec, type Objective, type Quest, type Severity } from "@gen/spec";
 import type { Ctx } from "../context";
 import { buildModel, type Source } from "../solver/model";
 import { forEachActionList } from "../view";
@@ -99,7 +99,8 @@ const PROMISE_VERBS: { re: RegExp; word: string; types: Objective["type"][] }[] 
 
 /** Words that send the player somewhere: a place in the same sentence is a destination. */
 const MOVE = /\b(?:go|head|meet|drive|ride|run|walk|reach|bring|take|deliver|carry|come|return|sail|fly|find|visit)\b/i;
-const sentencesOf = (text: string): string[] => text.match(/[^.!?]+[.!?]*\s*/g) ?? [text];
+/** Shared with the text pass so "Mr. Finch" stays one sentence. */
+const sentencesOf = (text: string): string[] => splitSentences(text);
 
 /** Items a line can promise: things the player is sent to get, not tools, goods or materials. */
 const PROMISABLE_ITEMS = new Set(["quest", "key", "collectible"]);
@@ -162,7 +163,7 @@ export function fixDialoguePromise(spec: GameSpec, f: Extract<ConsistencyFinding
   const sentences = sentencesOf(f.text);
   const verb = PROMISE_VERBS.find((v) => v.word === f.word);
   const bad = (s: string) => (f.kind === "step" ? !!verb?.re.test(s.trim()) : mentions(s, f.word));
-  let kept = sentences.filter((s) => !bad(s)).join("").trim();
+  let kept = sentences.filter((s) => !bad(s)).join(" ").trim();
   if (!kept) {
     const first = spec.quests.find((q) => q.id === f.quests[0]);
     const line = first?.stages[0]?.text ?? "";

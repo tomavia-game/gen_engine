@@ -408,7 +408,7 @@ export const SHEET_PLACE: Readonly<Record<SheetId, { group: SheetGroup; help: st
   camera: { group: "World", help: "The camera the game starts in." },
   combat: { group: "Play", help: "Decides the weapons you get and how you aim them." },
   progression: { group: "Play", help: "Decides what you earn as you go: new moves, gear, level-up choices or collectibles." },
-  difficulty: { group: "Play", help: "Sets how forgiving fights and timers are. The game is playtested at this level before you get it." },
+  difficulty: { group: "Play", help: "Sets how forgiving fights and timers are. The game is playtested with this setting before you get it." },
   length: { group: "Play", help: "Sets the play time, and with it the number of places and quests." },
   narrative: { group: "Story", help: "Decides how many characters, conversations and side quests there are." },
   tone: { group: "Story", help: "Sets the look, the music and the mood of the writing." },
@@ -519,6 +519,18 @@ export function sheetFamily(choice: Partial<Record<AxisId, string>>, secondary =
   return openFamilyFor(choice.genre ?? "", secondary) || (choice.structure === "open_world" ? "core" : "");
 }
 
+/** Play time of an open world per length answer; a regional game uses the length option's own range (#117). */
+export const OPEN_LENGTH_MINUTES: Readonly<Record<string, [number, number]>> = { quick: [20, 30], standard: [30, 45], long: [45, 60] };
+
+const MINUTE_WORDS: Readonly<Record<number, string>> = { 20: "twenty", 30: "thirty", 45: "forty-five", 60: "sixty" };
+
+/** The length option's hint for an open world: the open-world range in words. */
+export function openLengthHint(id: string): string | undefined {
+  const r = OPEN_LENGTH_MINUTES[id];
+  if (!r) return undefined;
+  return `About ${MINUTE_WORDS[r[0]] ?? r[0]} to ${MINUTE_WORDS[r[1]] ?? r[1]} minutes in one open world.`;
+}
+
 /** One question of the sheet before intake's wording is applied (the pipeline turns it into an OnboardingQuestion). */
 export interface SheetQuestion {
   id: SheetId;
@@ -591,11 +603,14 @@ export function designSheet(input: SheetInput): SheetQuestion[] {
       });
       continue;
     }
-    const ids = axis.id === "genre" ? genreOptions(choice, family) : axis.options.map((o) => o.id);
+    let ids = axis.id === "genre" ? genreOptions(choice, family) : axis.options.map((o) => o.id);
+    // An open world is a top-view world: a side-view genre is never offered the open-world layout,
+    // and so never the open-world questions below (#119).
+    if (axis.id === "structure" && !family && recipe?.view === "side") ids = ids.filter((id) => id !== "open_world");
     const options = ids
       .map((id) => axis.options.find((o) => o.id === id))
       .filter((o): o is AxisOption => !!o)
-      .map((o) => ({ id: o.id, label: o.label, hint: o.desc }));
+      .map((o) => ({ id: o.id, label: o.label, hint: (axis.id === "length" && family && openLengthHint(o.id)) || o.desc }));
     if (options.length < 2) continue;
     const def = options.some((o) => o.id === choice[axis.id]) ? choice[axis.id] : options[0]!.id;
     out.push({ id: axis.id, kind: "one", ...SHEET_PLACE[axis.id], text: axis.question, options, default: def, advanced: !upFront.has(axis.id) });

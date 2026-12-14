@@ -8,12 +8,12 @@
  * the job and passed back to runPipeline, where the answers are applied.
  */
 import {
-  GENRES, ONBOARDING_AXES, axisById, designSheet, impliedBy, isGenreId, isOpenGenre, namedSandbox, pickOnboardingQuestions, recipeFor, sheetFamily,
+  GENRES, OPEN_LENGTH_MINUTES, ONBOARDING_AXES, axisById, designSheet, impliedBy, isGenreId, isOpenGenre, namedSandbox, pickOnboardingQuestions, recipeFor, sheetFamily,
   type AxisId, type GenreId, type Implies, type OnboardingAxis, type SheetId, type SheetQuestion,
 } from "@gen/design";
 import { CAMERA_MODES, OPEN_FEATURES, PLAN_LIMITS, type CameraMode, type OnboardingQuestion, type OpenFeature, type View } from "@gen/spec";
 import type { IntakeOut } from "./intake";
-import { clip, slug, str } from "../util/text";
+import { clamp, clip, num, slug, str } from "../util/text";
 import { preferenceLines } from "../prompts/preferences";
 import type { PaceSnapshot } from "../providers/pace";
 
@@ -57,6 +57,8 @@ export interface Axes {
    * the result in code (difficulty, minutes, camera, size) instead of the brief's reading.
    */
   decided?: SheetId[];
+  /** The prompt says the player is alone (stages/solitary.ts, #102): compile adds the checklist line. */
+  solitary?: boolean;
   /**
    * Keep permadeath: set by decompile for a game that already has it (its creator chose it).
    * New games get permadeath only from the "Short runs" structure or a roguelite genre (compile deathRule).
@@ -83,6 +85,8 @@ export interface IntakeState {
   known?: Partial<AxisChoice>;
   /** A kind of game the prompt asked for that the engine cannot make (stages/unsupported.ts); absent otherwise. */
   unsupported?: { asked: string; missing: string; closest: string[] };
+  /** The prompt says the player is alone (stages/solitary.ts, #102); absent otherwise. */
+  solitary?: true;
   /** The intake model gave no answer (timeout or error): the sheet's defaults came from the prompt's plain words. */
   fromWords?: boolean;
   /** A slow text model's pace as intake measured it (providers/pace.ts); the run starts from it. SubQ runs only. */
@@ -495,8 +499,8 @@ type Difficulty = Axes["difficulty"];
 const DIFFICULTIES: readonly string[] = ["relaxed", "standard", "tough"];
 const isDecided = (axes: Axes, id: SheetId) => !!axes.decided?.includes(id);
 
-/** Play time of an open world per length answer; a regional game uses the length option's own range. */
-export const OPEN_LENGTH_MINUTES: Readonly<Record<string, [number, number]>> = { quick: [20, 30], standard: [30, 45], long: [45, 60] };
+/** Play time of an open world per length answer (defined beside the sheet that states it, @gen/design). */
+export { OPEN_LENGTH_MINUTES };
 
 /** meta.difficulty: the creator's (or the prompt's) answer when there is one, else the brief's, else the axes'. */
 export function decidedDifficulty(axes: Axes, written: unknown): Difficulty {
@@ -510,6 +514,11 @@ export function decidedMinutes(axes: Axes, written: number, open: boolean): numb
   const range = open ? OPEN_LENGTH_MINUTES[axes.length] : axisById("length").options.find((o) => o.id === axes.length)?.implies.minutes;
   if (!range) return written;
   return Math.min(range[1], Math.max(range[0], written || range[1]));
+}
+
+/** spec.meta.minutes from the brief's figure: what compile writes and the plan shows (#117). */
+export function specMinutes(axes: Axes, written: unknown, open: boolean): number {
+  return decidedMinutes(axes, clamp(num(written, 0) || (axes.implies?.minutes?.[1] ?? 12), 2, 60), open);
 }
 
 /** spec.meta.camera for an open world whose creator chose one; nothing otherwise (absent means overhead). */

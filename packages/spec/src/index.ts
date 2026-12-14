@@ -12,6 +12,7 @@ export * from "./pipeline";
 export * from "./revision";
 export * from "./content";
 export * from "./words";
+export * from "./sentences";
 export * from "./human";
 export * from "./reference";
 export * from "./visuals";

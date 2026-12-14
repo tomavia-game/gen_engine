@@ -107,7 +107,7 @@ The lead reviews and merges each worker's branch, runs the replays and the gate,
 
 #### Spend
 
-$0.00 of $12 so far.
+$1.69 of $12: one local run of the detective prompt on the stand-in models ($0.59), one smoke run of the same prompt with the default models (run 49256127287, $1.10).
 
 #### Log
 
@@ -133,4 +133,54 @@ $0.00 of $12 so far.
 | hotel-heron seed 110167165 | FAIL `choice.decides_nothing` | the game was wrong, the old code could not see it | Every accusation won (#36). The ladder's `deciding` rung repairs the stored spec and it passes. |
 | pumpkin-watch seed 1019838583 | FAIL `playtest.softlock` | (a) winnable; the bot stalls | "Survive 5 waves" is played for the first time. A bot run with default options clears it at 130 s and wins at 145 s; the gate's mid run reports no progress for 90 s. W1 is finding out why (wave pacing against the softlock window, or the boss standing live in the arena, #68). Not accepted until explained. |
 
-Every other stored regional game (20, of which 18 carried the #35 pattern) still passes with its second stage now really played; where the first mid run now loses a boss it used to skip (four seasons, drowned-archive), the balance pass softens it and the rerun wins, as it already did for clockwork-mouse. No stored game became unwinnable (class b): W1 is running the solver over every stored spec to confirm.
+Every other stored regional game (20, most of which carried the #35 pattern) still passes with its second stage now really played; where the first mid run now loses a boss it used to skip (four seasons, drowned-archive), the balance pass softens it and the rerun wins, as it already did for clockwork-mouse. No stored game became unwinnable (class b): W1 is running the solver over every stored spec to confirm.
+
+### Milestone 1, final tip (2026-12-14, about 11:00 UTC)
+
+After the first hand-in (`372a0e1e`) the tip grew to everything that was tested by the freeze, was merged with the integration head `8857f0b1`, and took the rulings of code review 5 (part d). What it holds beyond the four blockers:
+
+| Issue | What changed | Check |
+|---|---|---|
+| #98 | Compile fills a chest that has no item from the unsourced item it names; `object.chest_empty`. After review (d7): every prune mends or removes a chest it emptied, so a ladder step cannot leave the error behind. | `compile/chests.test.ts`, `compile/chests-prune.test.ts` |
+| #99 | The top-view bot's path cost for a hazard is 40 (was 12) and 2 beside one. | `verify/src/dynamic/nav-top.test.ts` |
+| #65, #93 | One sentence splitter that knows titles and initials (`packages/spec/src/sentences.ts`, additive), used by the seven places that split on every full stop; `clip` ends at a sentence or clause; `text.cut_off`. | `spec/src/sentences.test.ts`, `pipeline/src/text/sentences.test.ts` |
+| #92 | A boss who is a character takes no article; an office's possessive takes "the"; a lettered name is pluralised by its noun. Stream K agreed the changed open-world strings. | `spec/src/words.test.ts`, `sim/src/guide/guide.test.ts` |
+| #107 | A protected title that is an ordinary phrase is renamed with a plain stand-in ("Harvest Moon Stag" becomes "Autumn Moon Stag"), never invented syllables. Review ruling (d1): no exemption by position; the title-cased phrase is protected wherever it stands. | `design/src/names.test.ts`, `pipeline/src/units.test.ts` |
+| #118, parts of #120 and #122 | The briefing never repeats the goal; one toast per event; "jump" in a top view is rewritten only where an attack is avoided and never inside a name (d10); a sign does not repeat its banner. | `pipeline/src/text/sentences.test.ts`, `verify/src/text.test.ts` |
+| #68 | In a wave arena a boss whose beat follows the waves is dormant until the last wave is cleared. Review (d5): no contact damage or knockback from any boss until its intro has shown for `FAIR.minTell`. Only pumpkin-watch among the stored games changes. | `worldgen/src/top/arena.test.ts`, `sim/src/logic/waves-boss.test.ts` |
+| #108, #109 | Survive stages add up to their own region's waves (d8: the stage's own region, not every wave region); a wave reward is not also a treasure beat. | `compile/waves.test.ts`, `verify/src/waves-study.test.ts` |
+| #69 | Warning `quest.unguarded` only. The mechanics (a trigger when a defended object falls, wave enemies that go for it, placement in the arena) are built on a worker branch for Milestone 2. | `verify/src/waves-study.test.ts` |
+| #67 | New rung `open_here` before `open`: only the locks of the regions the failure names open; keys and plates whose locks are gone go with them; a request that names keys keeps a key door or the job fails. One sentence per opened lock (stream F's). | `stages/locks.test.ts` |
+| #66 | A door a rule, stage or conversation opens gets a flag gate at compile, so only the story opens it. Review (d6): not when the door's own use is the opener. | `compile/storydoors.test.ts` |
+| #96 | After a cut: unplaced enemies are re-placed or removed, items nothing gives or uses go, a dark region with no light left is no longer dark, lines naming a cut quest are refreshed (not an instruction-shaped title, d10). | `stages/leftovers.test.ts` |
+| #94 | Warning `pace.short` and a line for the creator when the mid bot's time, doubled for a person, is under half the length asked (`PACE` in `tuning.ts`, additive). | `stages/pace.test.ts` |
+| bot | The verify bot with a ranged weapon closes in when a wall blocks its line (it stood firing at a wall), and on a survive stage hunts the nearest wave enemy when none is near. pumpkin-watch: softlock at 146 s before, won at 123 s. | `verify/src/dynamic/waves-hold.test.ts` |
+| #119, #117, #104, #121, #101 | No open-world questions for a side-view genre; an open world's length options say the open-world range and the plan shows the spec's minutes; the plan lists each system once and shows the camera; "detective" is not a police keyword; a plain notice for mystery prompts before anything is spent. | `design/src/onboarding.test.ts`, `pipeline/src/plan.test.ts`, `prompts/mature-keywords.test.ts`, `stages/unsupported.test.ts` |
+
+Rulings taken from code review 5, part d: d1 fixed (above); d2: the "I am alone" detection (#102) is off unless `PIPELINE_SOLITARY=1`, because it put a binding line the creator never chose into the brief; it returns as a sheet answer; d3 fixed: compile removes a conversation's `advance_quest` only from a greeting of the person a talk stage names, and only when every other stage of that quest can pass by its own objective (`compile/spent.test.ts`, four shapes); d5, d6, d7, d8, d10 fixed (above); d9 fixed: the deciding-choice repair makes an option a loss only on a positive signal (an option that already loses, or the win text or a win rule naming another option), never on a word list, and its change is a sentence the creator reads.
+
+Decisions and their reasons:
+
+- **The prompt sentence for deciding choices is not in Milestone 1** (reverted on the tip; commit `fe3a4937` holds it). A smoke run with the default models of round A's detective prompt did not show it producing losing options: the model hung the win on a rule and wrote no `lose`, and one label still carried a bracket. The compile repair and the verify error do the work in Milestone 1.
+- **Identity hashes:** one moved, deliberately: `side_emberwake` requests `e152433034c1f953` to `d155dbf8fb1ad95b` (#119; the three open-world sheet lines leave two requests; `docs/PIPELINE.md` has the lines). Nothing else moved.
+- **Fixed issues stay open on GitHub**: stream J closes an issue when its fix is on `main` and seen in a new or replayed game.
+
+#### The weakness that matters most: a talk-and-search game collapses to its spine
+
+Three real-model runs of round A's detective prompt today (stream D's, our local stand-in run, our smoke run with the default models) all shipped a husk: 2 places, 1 to 3 people, the quest "talk, then reach", no accusation. In all three the first full run failed on a logic fault that no geometry rung can mend, and the ladder ran seed, trim, open, layouts and then the spine. The causes found so far, each fixed on a worker branch with a test and due in Milestone 2:
+
+1. The solver decided a rule's `win` before the stage the same event completes (the sim updates quests first), and fired a game-ending `enter_landmark` rule as soon as the landmark was reachable: it called two winnable games unwinnable while the bot won them. New info issue `verify.solver_disagrees`.
+2. A conversation written for a pair ("bea_and_kit") was attached to nobody, so the flags its options set could never be set.
+3. The verify bot did not meet a conversation's start and option conditions before talking.
+4. A logic rung before `trim` (`stages/logic.ts`) repairs unreachable conditions in code, and geometry rungs are skipped for logic faults.
+5. The core for story games (`stages/core.ts`): a result without the deciding choice, or with fewer than half the people, fails the job with a sentence the creator reads ("We could not make the conversations with all seven people and the final choice work, so we stopped instead of giving you a walk through two places.") instead of shipping.
+
+With 1 to 4 on the worker branches the two stand-in and stream D games replay as `first`, all places and people kept, the bot winning by naming the right guest; the default-model game replays with one code step and 6 of 6 places. On the Milestone 1 tip such a game still ships as a husk with its losses listed for the creator: that is said plainly to the lead.
+
+#### What is left (Milestone 2 order)
+
+1. The detective collapse (above), then one real-model run of the prompt to see the whole game.
+2. #69 mechanics, #64 (clue-showing repair, card and recipe), #70 (voices), #95, the rest of #120, #106 (text fix now; the "home after a stage" field written up), #105 (warning; water in dungeons written up), #102 as a sheet answer, the survive stage in a region whose waves are done.
+3. The prompt and skill sentences as one coordinated re-record: deciding choices; "address the player by name or as you"; a boss never coaches the player (needs the engine's boss hint confirmed first); testimony instead of directions for non-givers.
+4. `verdict` counts only whole runs as proof (stream G's `from` field is in).
+5. Not done and not planned in this round: a regional ending system; evidence boards; water as a dungeon floor feature.
