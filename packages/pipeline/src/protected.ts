@@ -4,7 +4,7 @@
  * same name always becomes the same invented word, preserving capitalisation).
  */
 import type { GameSpec } from "@gen/spec";
-import { CASE_SENSITIVE_NAMES, findProtectedNames } from "@gen/design";
+import { CASE_SENSITIVE_NAMES, COMMON_PHRASE_NAMES, findProtectedNames, standsAlone } from "@gen/design";
 import { hash } from "./util/text";
 
 /** Keys whose string values are player-facing or feed image prompts. Ids and refs are never touched. */
@@ -44,9 +44,24 @@ export function nameRegex(name: string): RegExp {
   return new RegExp(`(?<![\\p{L}\\p{N}])${parts.join("[^\\p{L}\\p{N}]*")}(?![\\p{L}\\p{N}])`, CASE_SENSITIVE_NAMES.includes(name) ? "gu" : "giu");
 }
 
-/** Replace every protected name in a string with its invented stand-in. */
+/** The stand-in for a protected name: the plain one an ordinary phrase has ("Autumn Moon"), else an invented one. */
+export function standIn(name: string): string {
+  return COMMON_PHRASE_NAMES[name] ?? inventName(name);
+}
+
+/**
+ * Replace a protected name in a string. An ordinary-phrase title is replaced
+ * only where it stands as a name of its own, the same test the finder uses, so
+ * "Harvest Moon Stag" keeps its words.
+ */
+function replaceName(s: string, name: string, to: string): string {
+  if (!(name in COMMON_PHRASE_NAMES)) return s.replace(nameRegex(name), to);
+  return s.replace(nameRegex(name), (m: string, index: number) => (standsAlone(s, index, m.length) ? to : m));
+}
+
+/** Replace every protected name in a string with its stand-in. */
 export function scrubText(s: string, find: (t: string) => string[] = findProtectedNames): string {
-  return find(s).reduce((acc, n) => acc.replace(nameRegex(n), inventName(n)), s);
+  return find(s).reduce((acc, n) => replaceName(acc, n, standIn(n)), s);
 }
 
 export function renameProtected(spec: GameSpec, find: (t: string) => string[] = findProtectedNames): RenameResult {
@@ -58,9 +73,9 @@ export function renameProtected(spec: GameSpec, find: (t: string) => string[] = 
     let out = s;
     for (const h of hits.sort((a, b) => b.length - a.length)) {
       const key = h.toLowerCase();
-      if (!map.has(key)) map.set(key, inventName(h));
+      if (!map.has(key)) map.set(key, standIn(h));
       const to = map.get(key)!;
-      out = out.replace(nameRegex(h), to);
+      out = replaceName(out, h, to);
       renamed.push({ from: h, to, path });
     }
     return out;

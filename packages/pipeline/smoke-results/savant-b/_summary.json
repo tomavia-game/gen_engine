@@ -1,0 +1,74 @@
+{
+ "at": "2026-12-14T08:31:50.803Z",
+ "runs": [
+  {
+   "prompt": "a small top-down game about a lighthouse keeper's cat who relights three lamps",
+   "ok": true,
+   "seconds": 624.6,
+   "usd": 0.0351,
+   "axes": {
+    "genre": "top_down_adventure",
+    "view": "top",
+    "combat": "close",
+    "choice": {
+     "view": "top",
+     "genre": "top_down_adventure",
+     "combat": "close",
+     "structure": "stages",
+     "progression": "abilities",
+     "narrative": "some",
+     "tone": "heroic",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 163.9,
+    "brief_extras": 13.3,
+    "encounters": 34.5,
+    "skeleton_fighters": 36.3,
+    "skeleton_people": 36.7,
+    "skeleton_regions": 47.7,
+    "skeleton_logic": 102.6,
+    "skeleton": 102.6,
+    "rules": 22.6,
+    "tables": 35.6,
+    "asset_match": 85.8,
+    "narrative": 206.4,
+    "comprehension": 3.2,
+    "text_repair": 2.4,
+    "verify_static": 0.4,
+    "repair_narrative": 39,
+    "repair_skeleton": 110.4,
+    "verify_full": 10.6
+   },
+   "headline": {
+    "title": "Three Lamps to Morning",
+    "view": "top",
+    "regions": 4,
+    "enemies": 6,
+    "bosses": 1,
+    "npcs": 3,
+    "quests": 2,
+    "dialogueNodes": 6,
+    "rules": 5,
+    "checklist": "8/8"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Relight the three coast lamps before the fog reaches Gullwave Harbor; the title screen also says to defeat the Fog Keeper at Stormbreak Lighthouse, then use the Lighthouse Lamp in the Lamp Room.",
+      "firstStep": "Talk to Maren Keeper.",
+      "where": "Keeper's Cottage, in Gullwave Village.",
+      "confusing": "The title screen says to relight three coast lamps, but the goal shown says to defeat the Fog Keeper at Stormbreak Lighthouse and use the Lighthouse Lamp in the Lamp Room."
+     }
+    }
+   ]
+  }
+ ]
+}

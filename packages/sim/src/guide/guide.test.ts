@@ -116,6 +116,17 @@ describe("instructions", () => {
       text: "Collect 3 Lost Pages in Lowmarsh Village (0 of 3).", label: "the Lost Page",
     }),
     defeat: () => ({ g: setup({ objective: { type: "defeat", ref: "the_unread" }, there: [sp("b", "boss", "the_unread", 12, 3)] }), text: "Defeat the Unread on the Marsh Road. Take the east exit from Lowmarsh Village.", label: "the way to the Marsh Road" }),
+    // A boss who is also a character is a person: no "the" (#92, "Defeat the Victor Krall").
+    "defeat a person": () => ({
+      g: setup({
+        objective: { type: "defeat", ref: "the_unread" }, there: [sp("b", "boss", "the_unread", 12, 3)],
+        mut: (s) => {
+          s.bosses.find((b) => b.id === "the_unread")!.name = "Victor Krall";
+          s.npcs.push({ ...structuredClone(s.npcs[0]!), id: "the_unread", name: "Victor Krall" });
+        },
+      }),
+      text: "Defeat Victor Krall on the Marsh Road. Take the east exit from Lowmarsh Village.", label: "the way to the Marsh Road",
+    }),
     activate: () => ({
       g: setup({
         objective: { type: "activate", ref: "reading_lantern" }, here: [sp("t", "object", "reading_lantern", 9, 3)],
@@ -221,6 +232,20 @@ describe("instructions", () => {
     rat.x -= 1;
     run(g, 1);
     expect(quest(g).target!.x).toBeCloseTo(rat.x);
+  });
+
+  it("a door held shut by enemies that are not the ones asked for: the step is to clear them, and the reason says the door opens then", () => {
+    // From a stored generated game: the last two guards stood behind a door that opens when the room is clear,
+    // one gunner who was no objective target kept it shut, and the guide pointed through the wall at a guard.
+    const other = (s: GameSpec) => { s.enemies.push({ ...s.enemies.find((e) => e.id === "mill_rat")!, id: "bog_rat", name: "Bog Rat" }); };
+    const door = ob("d1", "door", 2, 3, { gate: { kind: "clear", ref: "", n: 1 } });
+    const g = setup({ objective: { type: "defeat", ref: "mill_rat" }, here: [door, sp("h", "enemy", "bog_rat", 4, 3), sp("w", "enemy", "mill_rat", 18, 3)], mut: other });
+    expect(guide(g).instruction).toBe("Defeat the enemies here.");
+    expect(guide(g).reason).toBe("The door opens when the enemies nearby are defeated.");
+    // With one of the wanted enemies among those holding the door, hunting them is clearing it: no detour.
+    const own = setup({ objective: { type: "defeat", ref: "mill_rat" }, here: [door, sp("h", "enemy", "bog_rat", 4, 3), sp("w", "enemy", "mill_rat", 6, 3)], mut: other });
+    expect(guide(own).instruction).toMatch(/Mill Rat/);
+    expect(guide(own).reason).toBe("");
   });
 
   it("clearing a region names its boss once the boss is all that is left", () => {

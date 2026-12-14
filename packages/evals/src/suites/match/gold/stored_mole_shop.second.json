@@ -6,42 +6,42 @@
  "slots": {
   "player": {
    "ok": [],
-   "why": "Neither animal courier is a mole, even though both carry mail."
+   "why": "Neither the fox nor the penguin courier would read as a mole, despite the scarf and mail bag."
   },
   "enemy:dust_beetle": {
    "ok": [
-    "enm_acorn_beetle"
+    "enm_acorn_beetle",
+    "enm_frost_mite"
    ],
-   "why": "The acorn-cap shell preserves the rounded beetle silhouette and walking gait."
+   "why": "The acorn cap gives the walker an earthy beetle shell, and the frost mite also has a small walking beetle silhouette."
   },
   "enemy:sleepy_bat": {
    "ok": [
     "enm_forest_bat",
     "enm_gem_bat"
    ],
-   "why": "The small brown bat best fits the subdued look, while the gem bat is a recognizable bat suited to the crystal cave."
+   "why": "The leaf bat looks most like a small natural bat, while the gem bat remains recognisable and suits the crystal cave."
   },
   "enemy:puddle_toad": {
    "ok": [
+    "enm_mud_toad",
     "enm_bog_frog"
    ],
-   "why": "The bog frog has the plump amphibian shape and hopping gait, unlike the spitting poison toad."
+   "why": "The mud toad has the plump body and wet skin, while the bog frog offers a similar squat hopper silhouette."
   },
   "enemy:root_grabber": {
-   "ok": [],
-   "why": "None of the ambushers resembles tangled roots with grasping tips."
+   "ok": [
+    "enm_root_snapper"
+   ],
+   "why": "Its half-buried root body and curled finger-like tips match the grabber."
   },
   "npc:grandpa_thimble": {
    "ok": [],
-   "why": "The mole wears mining gear and carries a shovel, while the cane-bearing elders are not moles."
-  },
-  "npc:bramble": {
-   "ok": [],
-   "why": "None of the merchants has the spiny silhouette of a hedgehog."
+   "why": "The mouse has the spectacles and cardigan and the owl has the cane, but neither looks like an old mole."
   },
   "npc:wick": {
    "ok": [],
-   "why": "None of the villagers is a bat with wings for hanging from a beam."
+   "why": "None of the NPCs has the large ears and folding wings of a roosting bat."
   },
   "npc:fen": {
    "ok": [
@@ -50,8 +50,11 @@
    "why": "The seated frog villager fits a quiet lily-pad encounter, whereas the armored samurai reads as a fighter."
   },
   "npc:hazel": {
-   "ok": [],
-   "why": "Neither the shawled sheep nor the elderly humans would be recognizable as a badger."
+   "ok": [
+    "npc_badger_postmistress",
+    "npc_badger_shopkeeper"
+   ],
+   "why": "The postmistress is an elderly grey badger with round spectacles, and the shopkeeper also has the distinctive striped badger face."
   },
   "item:thank_you_stamp": {
    "ok": [
@@ -64,7 +67,7 @@
     "itm_lantern_charm",
     "itm_lantern_relic"
    ],
-   "why": "The charm depicts a glowing lantern, and the relic offers a brass lantern silhouette."
+   "why": "The charm depicts a glowing lantern for an ability pickup, while the relic supplies the brass lantern shape."
   },
   "item:pond_flippers": {
    "ok": [
@@ -77,13 +80,13 @@
     "itm_wax_letter",
     "itm_sealed_letter"
    ],
-   "why": "Both read as letters for delivery, whereas a seed pouch would lose the envelope silhouette."
+   "why": "Both read as letters to deliver, even without the twine and spilling seeds."
   },
   "item:wool_parcel": {
    "ok": [
     "itm_hidden_package"
    ],
-   "why": "The brown paper wrapping and string match the parcel even without the ball of wool."
+   "why": "Its brown paper wrapping and tied string identify the parcel even without the wool on top."
   },
   "item:faded_letter": {
    "ok": [
@@ -108,7 +111,28 @@
   },
   "weapon:no_attack": {
    "ok": [],
-   "why": "Every listed sprite would put an object in paws that should be empty."
+   "why": "Even the unarmed paw sprite shows an attacking claw swipe rather than relaxed, empty paws."
   }
- }
+ },
+ "updates": [
+  {
+   "date": "2026-12-14",
+   "promptHash": "2efe5e4284350c95e239a4ee03fde11a28ce15e692e3f729287151309dbaab5d",
+   "slots": [
+    "player",
+    "enemy:dust_beetle",
+    "enemy:sleepy_bat",
+    "enemy:puddle_toad",
+    "enemy:root_grabber",
+    "npc:grandpa_thimble",
+    "npc:wick",
+    "npc:hazel",
+    "item:glowworm_lantern",
+    "item:seed_letter",
+    "item:wool_parcel",
+    "item:faded_letter",
+    "weapon:no_attack"
+   ]
+  }
+ ]
 }

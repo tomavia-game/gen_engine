@@ -5,8 +5,9 @@
  */
 import { parseSpec, type GameSpec, type Issue, type VerifyReport } from "@gen/spec";
 import { buildWorld } from "@gen/worldgen";
-import { smoothDifficulty } from "@gen/verify";
+import { promisesPeace, smoothDifficulty } from "@gen/verify";
 import { pruneDangling } from "../compile/prune";
+import { deadLocks } from "./locks";
 import { keepCoreBeat, NO_CORE, singleAllowed, type Core } from "./core";
 
 export type IssueClass = "nav" | "count" | "boss" | "other";
@@ -16,7 +17,8 @@ const NAV = new Set(["playtest.unreachable", "playtest.softlock", "playtest.time
 /** Something the route needs is missing or too scarce. */
 const COUNT = /^(playtest\.objective_stuck|inject\.quest_stage|progress\.|item\.|quest\.|win\.|.*count)/;
 /** A fight the mid-skill bot cannot win in time. */
-const BOSS = new Set(["inject.boss_phase", "balance.failed", "playtest.lost", "boss.too_tough"]);
+// human.boss_hard: the chosen difficulty's human profile cannot win the fight even after balancing for it (verify's human stage).
+const BOSS = new Set(["inject.boss_phase", "balance.failed", "playtest.lost", "boss.too_tough", "human.boss_hard"]);
 
 export function classify(i: Issue): IssueClass {
   if (BOSS.has(i.code)) return "boss";
@@ -213,10 +215,13 @@ export const lastResortFix: Fix = lastResortFixKeeping();
 /**
  * The player must defeat something but holds nothing that hurts: give the
  * primary weapon a plain swing (or an automatic shot when aiming is automatic).
+ * Never in a game whose brief promises no fighting: there the fights go instead
+ * (`peaceFix` in stages/promises.ts), and arming the player would break the promise.
  */
 export const weaponFix: Fix = {
   name: "weapon",
   apply(spec) {
+    if (promisesPeace(spec)) return { spec, changes: [] };
     const s = clone(spec);
     const w = s.weapons.find((x) => x.id === s.player.primary);
     const kind = s.player.aim === "auto" ? "auto_shot" : "melee_swing";
@@ -287,7 +292,7 @@ export const plainFix: Fix = {
   },
 };
 
-/** Step 2: every gate but a boss gate opens; key-door and puzzle beats go with them. */
+/** Step 2: every gate but a boss gate opens; key-door and puzzle beats go with them, and the keys and plates they leave behind (stages/locks.ts). */
 export const openFix: Fix = {
   name: "open",
   apply(spec) {
@@ -303,7 +308,10 @@ export const openFix: Fix = {
       beats += n - r.beats.length;
     }
     const changes = [...(gates ? [`${gates} gates opened`] : []), ...(beats ? [`${beats} lock and puzzle beats cut`] : [])];
-    return { spec: changes.length ? finish(s) : spec, changes };
+    if (!changes.length) return { spec, changes };
+    // Keys to nothing and plates for doors that open by hand go with their locks (#67).
+    const dead = deadLocks(finish(s), spec);
+    return { spec: dead.spec, changes: [...changes, ...dead.changes] };
   },
 };
 

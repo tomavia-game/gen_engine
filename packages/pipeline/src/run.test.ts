@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { FIXTURES, OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { parseSpec, type GameSpec, type PipelineInput } from "@gen/spec";
-import { runPipelineDetailed, type RunDeps } from "./run";
+import { buildRecordOf, runPipelineDetailed, type RunDeps } from "./run";
 import { intake } from "./stages/intake";
 import { CostMeter } from "./providers/cost";
 import { FakeModels, VirtualClock, fakeActs, fakeHost, fakeIntake, fakeStory, type FakeOptions } from "./testing/fake";
@@ -51,6 +51,39 @@ describe("runPipeline with a fake model layer", () => {
     expect(firstReveal?.stage).toBe("brief");
     expect(h.progress.some((p) => p.reveal?.titleCardUrl)).toBe(true);
     expect(output.report.issues.filter((x) => x.severity === "error")).toEqual([]);
+  });
+
+  it("closes the fill before verification and leaves no stage running at the end (issue #112)", async () => {
+    // Narrative without the checklist's choice, so a repair round runs too.
+    const { h } = await runWith(FIXTURES.side_emberwake!, { answers: { narrative: () => ({ dialogues: [] }) } });
+    const seq = h.progress.filter((p) => p.stage !== "intake").map((p) => `${p.stage}:${p.status}`);
+    const fillDone = seq.lastIndexOf("fill:done");
+    const firstVerify = seq.findIndex((s) => s.startsWith("verify:"));
+    expect(firstVerify).toBeGreaterThan(-1);
+    expect(fillDone).toBeGreaterThan(-1);
+    expect(fillDone).toBeLessThan(firstVerify);
+    expect(seq.lastIndexOf("fill:running")).toBeLessThan(fillDone);
+    // Every stage that ran ends done, and verify and repair end before packaging starts.
+    const last = new Map<string, string>();
+    for (const p of h.progress) last.set(p.stage, p.status);
+    expect([...last].filter(([, st]) => st !== "done")).toEqual([]);
+    const publishStart = seq.indexOf("publish:running");
+    expect(seq.lastIndexOf("verify:done")).toBeLessThan(publishStart);
+    if (seq.includes("repair:running")) expect(seq.lastIndexOf("repair:done")).toBeLessThan(publishStart);
+  });
+
+  it("hands the host a build record: the report, the ladder, the notes and the game as written (issue #47)", async () => {
+    const { output, debug } = await runWith(FIXTURES.side_emberwake!, { answers: { narrative: () => ({ dialogues: [] }) } });
+    const rec = buildRecordOf(output, debug);
+    expect(rec.report).toBe(output.report);
+    expect(rec.repair?.rounds).toBe(1);
+    expect(rec.repair?.ladder).toMatchObject({ path: expect.any(String), runs: expect.any(Array) });
+    expect(rec.sections).toMatchObject({ brief: expect.any(Object), skeleton: expect.any(Object) });
+    expect(rec.notes).toBe(debug.notes);
+    // Plain JSON, with nothing from the environment in it.
+    const json = JSON.stringify(rec);
+    expect(JSON.parse(json).repair.rounds).toBe(1);
+    expect(json).not.toMatch(/routing|PIPELINE_|API_KEY/);
   });
 
   it("writes the design sheet's controls to the final spec, fitted to the kind built", async () => {

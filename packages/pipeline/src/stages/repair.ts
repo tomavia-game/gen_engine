@@ -11,13 +11,17 @@
  */
 import type { GameSpec, Issue, VerifyOptions, VerifyReport } from "@gen/spec";
 import { runVerify } from "../adapters/verify";
+import { playCalibration, withCalibration } from "../calibration";
 import { PipelineError } from "../errors";
 import { sealFinale } from "../compile/open/seals";
 import { bareRegionsFix, blocking, bossFix, classify, countFix, finalBoss, layoutFix, openFix, plainFix, regionFix, regionOf, seedFix, spineFix, trimFix, trimFixKeeping, verdict, weaponFix, type Fix } from "./fixes";
 import { refreshText } from "../text/stale";
 import { coreFailureReason, coreLost, coreOf, hasCore } from "./core";
 import { creatorChanges } from "./changes";
+import { paceShort } from "./pace";
+import { namedRenames, type NameChange } from "./changes-lost";
 import { dedupeShops, tidyAfterCut } from "./tidy";
+import { openRegionsFix } from "./locks";
 import { CODES, type IssueCode } from "@gen/verify";
 import { SKELETON_PARTS, encountersSchema, narrativeSchema, skeletonSchema, tablesSchema } from "../authoring/schemas";
 import { compile } from "../compile/compile";
@@ -38,6 +42,7 @@ import { carryPlaytestIssues, cutFailedSide, cutOptional, optionalCuts, plainFin
 import { REGIONAL_BUDGET, budgetOf } from "../util/budget";
 import { codeConsistency, consistencyFix, settleConsistency } from "./consistency";
 import { textRepair } from "../text/pass";
+import { brokenPromises, coreFailureMessage, coreFailures, keepAbilities, peaceFix, promisedNoFighting, restructured } from "./promises";
 
 type Stage = "skeleton" | "narrative" | "encounters" | "tables";
 type Target = { stage: Stage; key: string };
@@ -46,6 +51,8 @@ export interface Built {
   spec: GameSpec;
   repairs: string[];
   renamed: number;
+  /** The names (not running text) the protected-names pass changed, for the creator's change list. */
+  names: NameChange[];
 }
 
 /**
@@ -58,8 +65,9 @@ export function build(run: Pick<Run, "seed" | "axes"> & Partial<Pick<Run, "textM
   const { spec, repairs } = compile({ seed: run.seed, axes: run.axes, brief: s.brief, skeleton: s.skeleton, narrative: s.narrative, encounters: s.encounters, tables: s.tables, open: s.open, ...(elements ? { elements } : {}) });
   applyTextFixes(spec, s.textFixes);
   const textRewrites = (opts.enforce ?? run.textMode !== "measure") ? enforcePlainText(spec).rewrites : [];
-  const r = renameProtected(parseSpec(spec));
-  return { spec: r.spec, repairs: [...repairs, ...textRewrites.map((t) => `text template: ${t}`)], renamed: r.renamed.length };
+  const parsed = parseSpec(spec);
+  const r = renameProtected(parsed);
+  return { spec: r.spec, repairs: [...repairs, ...textRewrites.map((t) => `text template: ${t}`)], renamed: r.renamed.length, names: namedRenames(parsed, r.spec, r.renamed) };
 }
 
 const CHECK_TARGETS: Record<string, Target[]> = {
@@ -145,7 +153,9 @@ export const FULL_VERIFY_MS = REGIONAL_BUDGET.fullVerifyMs;
 async function verifyFull(run: Run, spec: GameSpec, log: Ladder, after: string, options: VerifyOptions = {}) {
   log.fullRuns++;
   const t0 = run.clock.now();
-  const r = await timed(run, "verify_full", () => runVerify(spec, options));
+  // Play data for the human stage, when the host has any (calibration.ts); otherwise the options as they were.
+  const cal = await playCalibration(run.host);
+  const r = await timed(run, "verify_full", () => runVerify(spec, withCalibration(options, cal)));
   for (const i of r.report.issues) if (i.severity !== "info") log.codes.add(i.code);
   const errs = blocking(r.report);
   log.runs.push(`${after}: ${Math.round((run.clock.now() - t0) / 100) / 10}s, playtests ${r.report.playtests.map((p) => p.outcome).join("/") || "none"}, ${verdict(r.report).pass ? "pass" : "fail"}${errs.length ? `: ${errs.slice(0, 3).map((i) => `${i.code} ${i.message.slice(0, 140)}`).join(" | ")}` : ""}`);
@@ -213,6 +223,16 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
   // Code fixes of static errors, re-applied whenever a model round rebuilds the spec from its sections.
   const staticFixes: Fix[] = [];
   const reapply = (sp: GameSpec) => staticFixes.reduce((x, f) => f.apply(x).spec, sp);
+  // A game that promised no fighting has its fights taken out, never its player armed (stages/promises.ts); re-applied after every model round.
+  if (promisedNoFighting(v.spec)) {
+    const peace = peaceFix(false);
+    staticFixes.push(peace);
+    const p = peace.apply(v.spec);
+    if (p.changes.length) {
+      ladder.fixes.push(...p.changes.map((x) => `peace: ${x}`));
+      v = await verifyStatic(run, p.spec);
+    }
+  }
   // Open worlds: the consistency pass (stages/consistency.ts) fixes blocks that drop tools, counts the world cannot
   // meet and choices nothing sets in code, and drops the promises the text repair left; before any model round.
   if (v.spec.open) {
@@ -262,6 +282,12 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
     if (!d.removed.length) break;
     degraded.push(...d.removed);
     v = await verifyStatic(run, d.spec);
+  }
+  // What the request asked for that a static cut took away (an ability whose quest went) comes back before anything is played.
+  const kept = keepAbilities(authored, v.spec);
+  if (kept.changes.length) {
+    degraded.push(...kept.changes);
+    v = await verifyStatic(run, kept.spec);
   }
   let spec = v.spec;
 
@@ -354,6 +380,8 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
   // Rung 3: the simplification ladder, played even when late (the guarantee outranks the deadline, within a grace period).
   if (!verdict(v.report).pass) {
     const stuck = [...new Set(blocking(v.report).map((i) => regionOf(spec, i)).filter((x): x is string => !!x))];
+    // Where the bots gave up, as well as the regions the issues name: the narrow open acts there first (#67).
+    const stuckHere = [...new Set([...stuck, ...v.report.playtests.map((p) => p.stuck?.area ?? "").filter((a) => spec.regions.some((r) => r.id === a))])];
     // With gameplay elements on, proven library behaviours survive the first cut and go one step later (docs/ELEMENTS.md).
     // Off, the steps are exactly what they were.
     const elements = elementsOn(run.host.env);
@@ -362,6 +390,7 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
     const coreRefused: string[] = [];
     const steps: { fix: Fix; seeds: number; note: string }[] = [
       { fix: elements ? trimFixKeeping(isLibraryBehavior, core) : hasCore(core) ? trimFixKeeping(undefined, core) : trimFix, seeds: 2, note: "Leaving out optional extras" },
+      ...(stuckHere.length ? [{ fix: openRegionsFix(stuckHere), seeds: 2, note: "Opening the locked ways where the test player got stuck" }] : []),
       { fix: openFix, seeds: 2, note: "Opening locked ways" },
       ...(elements ? [{ fix: plainFix, seeds: 1, note: "Giving enemies their plain behaviour" }] : []),
       { fix: layoutFix, seeds: 2, note: "Simplifying the levels" },
@@ -382,6 +411,7 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
         if (step.fix.name === "single" && hasCore(core)) coreRefused.push("single: not offered, the game needs more than its final place");
         continue;
       }
+      for (const c of brokenPromises(cur, r.spec)) ladder.fixes.push(`promise: ${step.fix.name.split(":")[0]} breaks "${c.text}"`);
       // What a cut leaves behind (a shop row twice, a side quest counting chests that went, an altar for nothing),
       // and what the prompt asked for that the step took (stages/tidy.ts), settled before the step is played.
       const tidy = tidyAfterCut(cur, r.spec);
@@ -682,6 +712,11 @@ async function cleanStatic(run: Run, spec: GameSpec): Promise<{ spec: GameSpec; 
     removed.push(...d.removed);
     v = await verifyStatic(run, d.spec);
   }
+  // A quest the degrade cut may have been the only source of an ability the request asked for.
+  if (removed.length) {
+    const kept = keepAbilities(spec, v.spec);
+    if (kept.changes.length) (removed.push(...kept.changes), (v = await verifyStatic(run, kept.spec)));
+  }
   return { spec: v.spec, removed };
 }
 
@@ -792,15 +827,27 @@ function finishResult(run: Run, v: { spec: GameSpec; report: VerifyReport }, sec
   // A shop row written twice sells nothing new (shops do not shape the world, so this is safe after the playtests).
   for (const c of dedupeShops(v.spec)) ladder.fixes.push(`tidy: ${c}`);
   // Text written for the authored game must match the game that ships.
-  const fresh = refreshText(v.spec, authored, { restructured: ladder.steps.includes("spine") || ladder.steps.includes("single") });
+  const fresh = refreshText(v.spec, authored, { restructured: ladder.steps.includes("spine") || ladder.steps.includes("single") || restructured(authored, v.spec) });
   const staleLines = fresh.rewrites.filter((r) => /: dropped |^text\.intro: /.test(r)).length;
   if (fresh.gone.length) run.notes.push(`text: ${fresh.gone.length} names of removed things (${fresh.gone.slice(0, 6).join(", ")}); ${staleLines} lines naming them rewritten`);
   if (fresh.unkept.length) run.notes.push(`text: ${fresh.unkept.length} things the player cannot get any more (${fresh.unkept.slice(0, 6).join(", ")}) are no longer promised`);
-  const changes = creatorChanges(authored, v.spec);
+  const changes = creatorChanges(authored, v.spec, { renamed: built.names });
+  // A game well under the length asked is said, not shipped silently (#94).
+  const pace = paceShort(v.spec, report.playtests);
+  if (pace) (report.issues.push(pace.issue), changes.push(pace.line));
   if (changes.length) run.notes.push(...changes.map((c) => `changed: ${c}`));
   for (const r of fresh.rewrites) report.issues.push({ code: "text.rewrite", severity: "info", path: "", message: r, fixed: true });
   report.issues.push(...fresh.left);
-  for (const i of report.issues) if (i.severity === "error" && i.code === "checklist.fail") i.severity = "warn";
+  // A checklist miss stays an error in the report (the game does not keep it), and the creator is told in
+  // `changes` (stages/promises.ts). A core promise broken (the fights of a game that promised none) fails the job.
+  const core = coreFailures(v.spec);
+  if (core.length) {
+    ladder.path = "failed";
+    run.meter.note(`verification: a core promise is broken (${core.map((c) => c.id).join(", ")})`);
+    const e = new PipelineError(coreFailureMessage(core));
+    e.detail = { spec: v.spec, ladder: { ...ladder, codes: [...ladder.codes] }, issues: core.map((c) => `checklist.fail ${c.id}: ${c.text}`) };
+    throw e;
+  }
   // A stage replay that timed out in a game the bot won in full is a warning (see verdict).
   if (report.playtests.some((p) => p.outcome === "won")) for (const i of report.issues) if (i.severity === "error" && i.code === "inject.quest_stage") i.severity = "warn";
   report.ok = v.spec.open ? openVerdict(v.spec, report).pass : verdict(report).pass;

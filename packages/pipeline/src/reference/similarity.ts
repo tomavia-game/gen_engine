@@ -55,6 +55,20 @@ export const REFERENCE_TUNING = {
   } as Record<string, readonly (readonly [string, string])[]>,
   cosine: { floor: 0.72, span: 0.18 },
   /**
+   * The subject gate (code review 2, item 2). Axes are the design sheet's answers: two games with the same
+   * answers and nothing else in common (a robot in a clock tower, a knight on an ice mountain) scored 0.65
+   * offline and 0.86 with embeddings, both over `useAt`, because the concept line that is embedded is mostly
+   * the axes. Measured 2026-12-14 on six action-platformer requests with identical axes: the two requests
+   * about the same subject had keyword overlap 0.64 and raw cosine 0.975; the fourteen pairs about different
+   * subjects had keyword overlap 0.00 to 0.19 and raw cosine 0.837 to 0.915. So a card counts as the same
+   * subject only with keyword overlap of at least `keywords`, or (both embedded) raw cosine of at least
+   * `cosineRaw`; otherwise its score is held `below` under `useAt`, so nothing of it is reused (its names are
+   * still avoided: that bar is lower). A card written for a game that had no stored request (keywords from
+   * look tags, raw cosine 0.855 to 0.906 against a close request) does not pass: old games are not references
+   * for set-ups or art until a game about the same thing is made after them.
+   */
+  subject: { keywords: 0.25, cosineRaw: 0.94, below: 0.02 },
+  /**
    * Ranking only (never the threshold): among cards that are close enough, a game people finished moves up and
    * one they left moves down, by at most half of `spread` of score (finishedPct 100 and 0). Cards without play data are unmoved.
    */
@@ -119,6 +133,20 @@ export function axesScore(q: ReferenceCard["what"], c: ReferenceCard["what"]): n
   return total ? got / total : 0;
 }
 
+/** Plain cosine of two vectors (0 when they cannot be compared). */
+export function cosineRaw(a: number[], b: number[]): number {
+  if (a.length !== b.length || !a.length) return 0;
+  let dot = 0;
+  let na = 0;
+  let nb = 0;
+  for (let i = 0; i < a.length; i++) {
+    dot += a[i]! * b[i]!;
+    na += a[i]! * a[i]!;
+    nb += b[i]! * b[i]!;
+  }
+  return na && nb ? dot / Math.sqrt(na * nb) : 0;
+}
+
 /** Cosine of two vectors, rescaled (REFERENCE_TUNING.cosine) and clamped to 0..1. */
 export function cosineScore(a: number[], b: number[]): number {
   if (a.length !== b.length || !a.length) return 0;
@@ -151,12 +179,16 @@ export function similarity(query: ReferenceQuery, card: ReferenceCard): number {
   const kw = keywordScore(query.what.keywords, card.what.keywords);
   const qe = query.what.embedding;
   const ce = card.what.embedding;
-  if (qe && ce && qe.model === ce.model && qe.vector.length === ce.vector.length) {
+  const embedded = !!(qe && ce && qe.model === ce.model && qe.vector.length === ce.vector.length);
+  // Same subject, not only the same kind of game: equal sheet answers alone must never be enough.
+  const subject = kw >= REFERENCE_TUNING.subject.keywords || (embedded && cosineRaw(qe!.vector, ce!.vector) >= REFERENCE_TUNING.subject.cosineRaw);
+  const cap = (score: number) => round3(subject ? score : Math.min(score, REFERENCE_TUNING.useAt - REFERENCE_TUNING.subject.below));
+  if (embedded) {
     const w = REFERENCE_TUNING.weights.embedded;
-    return round3(w.cosine * cosineScore(qe.vector, ce.vector) + w.axes * axes + w.keywords * kw);
+    return cap(w.cosine * cosineScore(qe!.vector, ce!.vector) + w.axes * axes + w.keywords * kw);
   }
   const w = REFERENCE_TUNING.weights.offline;
-  return round3(w.axes * axes + w.keywords * kw);
+  return cap(w.axes * axes + w.keywords * kw);
 }
 
 const round3 = (x: number) => Math.round(x * 1000) / 1000;

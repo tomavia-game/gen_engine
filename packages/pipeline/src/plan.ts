@@ -40,9 +40,13 @@ import type { Clock } from "./util/clock";
 export { isPlanState, type PlanState };
 
 export async function runPlanDetailed(input: PipelineInput, host: PipelineHost, deps: RunDeps = {}): Promise<PlanOutput> {
-  const { run, state, meter } = await prepareRun(input, host, deps);
   const before = planStateOf(input);
   const changes = (input.planChanges ?? []).map((c) => c.trim()).filter(Boolean);
+  const revising = !!before && changes.length > 0;
+  // The progress screen shows the job while the plan is written (issue #113): the design stage runs with a plain
+  // note from the start, before the names check and the model calls, and is done when the plan is ready.
+  await planProgress(host, "running", PLAN_PCT.start, revising ? "Revising the plan with your change" : "Writing the plan");
+  const { run, state, meter } = await prepareRun(input, host, deps);
 
   // Revising: the newest change request is checked the way a prompt is. A refused one leaves the plan as it was.
   if (before && changes.length) {
@@ -52,7 +56,9 @@ export async function runPlanDetailed(input: PipelineInput, host: PipelineHost, 
     }
     const brief = await reviseBrief(run, before, changes);
     run.creatorNotes = [run.creatorNotes, ...changes.map((c) => `Change asked for: ${c}`)].filter(Boolean).join("\n");
+    if (run.open) await run.progress("brief", "running", PLAN_PCT.story, { note: "Revising the story" });
     const story = run.open ? await stageStory(run, brief) : null;
+    await run.progress("brief", "done", PLAN_PCT.ready, { note: "Plan ready" });
     const next: PlanState = { ...before, brief, story: story ?? (run.open ? before.story : null), changes: [...before.changes, ...changes.filter((c) => !before.changes.includes(c))] };
     return { ok: true, plan: gamePlanOf(next, run), state: next, cost: addCost(meter.total(), check.cost) };
   }
@@ -67,9 +73,19 @@ export async function runPlanDetailed(input: PipelineInput, host: PipelineHost, 
     run.log(`[brief] failed: ${String((err as Error).message).slice(0, 200)}`);
     brief = await stageBrief(run, "mid");
   }
+  if (run.open) await run.progress("brief", "running", PLAN_PCT.story, { note: "Writing the story" });
   const story = run.open ? await stageStory(run, brief) : null;
+  await run.progress("brief", "done", PLAN_PCT.ready, { note: "Plan ready" });
   const next: PlanState = { v: 1, intake: state, answers: input.answers ?? {}, ...(run.creatorNotes ? { notes: run.creatorNotes } : {}), brief, story, changes: [] };
   return { ok: true, plan: gamePlanOf(next, run), state: next, cost: meter.total() };
+}
+
+/** Overall progress while the plan is written: past intake (5), well short of the build's brief (20). */
+const PLAN_PCT = { start: 8, story: 12, ready: 15 } as const;
+
+/** A progress update that never fails the plan (the host may be down for a moment). */
+async function planProgress(host: PipelineHost, status: "running" | "done", pct: number, note: string): Promise<void> {
+  await host.progress({ stage: "brief", status, pct, note }).catch(() => {});
 }
 
 export const runPlan: RunPlan = (input, host) => runPlanDetailed(input, host);

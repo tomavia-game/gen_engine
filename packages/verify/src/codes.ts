@@ -71,7 +71,12 @@ export const CODES = {
   "quest.choice_flag_unset": { severity: "error", desc: "A choice objective names a flag no dialogue choice sets." },
   "quest.survive_time": { severity: "warn", desc: "A survive objective with a time that is not sensible." },
   "quest.survive_waves": { severity: "warn", desc: "Survive stages ask for more waves than the game's regions run." },
+  "quest.boss_before_waves": { severity: "warn", desc: "A defeat stage follows survive stages in the boss's region, but the boss is in the fight from the start (issue #68)." },
+  "item.wave_and_chest": { severity: "warn", desc: "An item a wave_cleared rule gives is also in a treasure beat or chest, so the wave's reward can be had at once (issue #109)." },
+  "quest.unguarded": { severity: "warn", desc: "The game's goal says to guard or defend something and pylons exist, but no defend stage names one: nothing can be lost (issue #69)." },
   "quest.defend_unthreatened": { severity: "error", desc: "A defend stage whose target nothing can attack, so it cannot be lost." },
+  "pace.short": { severity: "warn", desc: "The mid bot's play time, scaled for a person (PACE), is well under the length the game asks for (meta.minutes)." },
+  "object.story_door_ungated": { severity: "warn", desc: "A door a rule, stage or conversation opens has no gate, so the player opens it by hand before the story does." },
   "quest.action_spent": { severity: "warn", desc: "A conversation's advance_quest on a quest whose talk stage names that person: talking passes the stage, so the engine ignores the action." },
   "quest.stage_unreachable": { severity: "error", desc: "A quest stage can never be completed." },
 
@@ -122,6 +127,10 @@ export const CODES = {
   "text.region_intro": { severity: "warn", desc: "A region banner does not start with the region's name." },
   "text.wordy": { severity: "warn", desc: "Text read during play is over its soft length limit." },
   "text.small_talk": { severity: "warn", desc: "A bark or bystander line gives an instruction; small talk is never where a step is told." },
+  "text.no_such_move": { severity: "warn", desc: "Boss, hint, sign or dialogue text tells the player to jump in a top-view game that has no jump (the dodge is a roll)." },
+  "text.sign_repeats_banner": { severity: "warn", desc: "A sign says a sentence of its region's entry banner again, word for word." },
+  "text.double_toast": { severity: "warn", desc: "A rule toasts on a stage's completion while the stage's own then-actions toast too: two toasts for one event." },
+  "text.cut_off": { severity: "warn", desc: "A goal, intro line, quest title, win or lose text, dialogue line or choice ends mid-phrase (on an article, preposition, conjunction or title): a clip or a dropped sentence broke it." },
   "text.wave_count": { severity: "warn", desc: "Text states a number of waves (or a wave's number) the game does not have." },
   "text.stale_name": { severity: "error", desc: "Text names a region, boss, NPC, item or landmark the game no longer has (repair removed or renamed it)." },
   "text.promise_unkept": { severity: "warn", desc: "Text promises an ability, key, quest item or upgrade the player can never get." },
@@ -242,10 +251,24 @@ export const CODES = {
   "playtest.open_finale_no_win": { severity: "error", desc: "The bot finished the finale mission and the game was not won." },
   "playtest.open_static_only": { severity: "info", desc: "Missions not played for lack of time; they were checked statically only." },
 
+  /* the human stage (dynamic/human/): the game as the chosen difficulty's player meets it */
+  "human.boss_hard": { severity: "error", desc: "The difficulty's human profile does not beat a boss within a person's patience on enough seeds, even after balancing for it." },
+  "human.boss_unmeasured": { severity: "error", desc: "The human stage's outer wall-clock limit ran out before a boss could be fought by the human profile: the game is not proven for its difficulty." },
+  "human.boss_trivial": { severity: "warn", desc: "The difficulty's human profile wins a boss at the first try on every seed losing almost nothing, even after balancing for it." },
+  "human.balanced": { severity: "info", desc: "A boss was brought into the difficulty's window for its human profile (see report.balance)." },
+  "human.region_hard": { severity: "warn", desc: "A region outside a boss fight cost the human profile more falls than the difficulty allows; its enemies' damage was lowered." },
+  "human.jump_tight": { severity: "warn", desc: "A jump on the way was missed repeatedly by the human profile: it needs near-perfect timing." },
+  "human.timer_tight": { severity: "warn", desc: "A timer (the game's time limit, a stage or mission timer, nightfall) runs out on the human profile at a person's pace." },
+  "human.over_budget": { severity: "warn", desc: "The human profile needed much longer than the game's stated length." },
+  "human.stuck": { severity: "warn", desc: "The human profile's whole playthrough did not finish although the mid-skill bot's did." },
+  "human.unproven": { severity: "info", desc: "Part of the human stage did not run for lack of time; what ran is in report.human." },
+  "human.calibrated": { severity: "info", desc: "The difficulty's human profile was adjusted to real play (telemetry/calibration.json); the message lists which parameters moved and by what factor." },
+
   /* checklist and pipeline */
   "checklist.fail": { severity: "error", desc: "A brief checklist requirement is not met." },
   "verify.playtests_skipped": { severity: "info", desc: "No playtest stage ran; the report reflects static checks only." },
   "verify.stage_failed": { severity: "error", desc: "A verification stage threw." },
+
 } as const satisfies Record<string, { severity: Severity; desc: string }>;
 
 export type IssueCode = keyof typeof CODES;

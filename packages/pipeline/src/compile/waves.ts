@@ -15,7 +15,10 @@ const SECONDS_WITHOUT_WAVES = 60;
  * - targets that rise and sum past the waves on offer are read as wave numbers to reach
  *   (3, 5, 9 becomes 3, 2, 4);
  * - then each stage asks for at most the waves still left after the earlier stages, and at
- *   least one.
+ *   least one;
+ * - in a main quest the last survive stage takes the waves still left, so the stages add up to
+ *   the waves the game runs (#108). The stage lines are made to name their own n by verify's
+ *   wave-text fix (text.wave_count).
  * A game whose waves were all removed gets survive stages in seconds again.
  */
 export function fitSurviveStages(regions: Region[], quests: Quest[], fix: (msg: string) => void): void {
@@ -43,5 +46,12 @@ export function fitSurviveStages(regions: Region[], quests: Quest[], fix: (msg: 
       fix(`quest ${q.id}: survive stage asked for ${s.objective.n} waves; now ${n} (the game has ${pool} ${pool === 1 ? "wave" : "waves"} and each stage counts its own)`);
       s.objective.n = n;
     });
+    // The main quest's survive stages play every wave the game runs (issue #108): the last one takes the
+    // waves left over, so "Survive 5" then "Survive 1" in a game of 9 becomes 5 then 4.
+    const last = stages[stages.length - 1]!;
+    if (q.main && left > 0) {
+      fix(`quest ${q.id}: the survive stages covered ${pool - left} of ${pool} waves; the last now asks for ${last.objective.n + left}`);
+      last.objective.n += left;
+    }
   }
 }

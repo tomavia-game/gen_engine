@@ -100,6 +100,12 @@ export class Bot {
   readonly human: Human | null;
   private dangerT = -99;
   private danger = false;
+  /**
+   * With a person at the controls, what the driver of this body knows about the moment beyond nearby foes
+   * (the open-world bot: a target to keep in sight counts as danger; at the wheel or against a clock the
+   * person does not stop to read). Unused without a human.
+   */
+  situation: (() => { danger?: boolean; busy?: boolean }) | null = null;
   private guideText = "";
   private dialogueKey = "";
   private dialogueUntil = -1;
@@ -313,7 +319,8 @@ export class Bot {
       this.dangerT = st.tick;
       this.danger = !!st.boss || st.entities.some((e) => (e.kind === "enemy" || e.kind === "boss" || e.kind === "projectile") && e.hp > 0 && (e.flags & Flag.Hostile) !== 0 && !(e.flags & Flag.Hidden) && Math.abs(e.x - me.x) < 7 && Math.abs(e.y - me.y) < 5);
     }
-    return { hpFrac: st.player.hp / Math.max(1, st.player.maxHp), danger: this.danger, steady: !this.side || (me.flags & Flag.Grounded) !== 0 };
+    const s = this.situation?.();
+    return { hpFrac: st.player.hp / Math.max(1, st.player.maxHp), danger: this.danger || !!s?.danger, steady: (!this.side || (me.flags & Flag.Grounded) !== 0) && !s?.busy };
   }
 
   /** Buttons to hold for a press this tick: a button held last tick is released first. */
@@ -382,6 +389,7 @@ export class Bot {
             f.dmg0 = this.sim.state.stats.damageTaken;
             f.hp0 = this.sim.state.player.maxHp;
             f.attempts++;
+            this.human?.fighting(e.ref, `${e.ref}:${this.opts.seed}:${f.attempts}`);
             this.say(`boss ${e.ref} fight starts (attempt ${f.attempts})`);
           } else if (e.state === "defeated") {
             this.bossesDown.add(e.ref);

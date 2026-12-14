@@ -1,4 +1,5 @@
-import type { AssetManifest, GameRecord, Job, ReferenceCard, RevisionEntry, Shot, ControlsSpec } from "@gen/spec";
+import type { AssetManifest, GameRecord, Job, ReferenceCard, RevisionEntry, Shot, ControlsSpec, TelemetryBatch } from "@gen/spec";
+import { newId } from "../util";
 
 /** A job as stored: the public Job minus the edit token, plus server-only fields. */
 export interface StoredJob extends Omit<Job, "editToken"> {
@@ -52,6 +53,49 @@ export interface StoredGame extends Omit<GameRecord, "revisions"> {
   revisingJobId?: string;
 }
 
+/** One stored telemetry batch. `key` orders batches of a day by arrival. */
+export interface StoredTelemetry {
+  day: string;
+  key: string;
+  receivedAt: number;
+  batch: TelemetryBatch;
+  /**
+   * Set by the route on the first batch of a sender's first session of a game on a UTC day
+   * (TelemetryMeta). One anonymous bit: it cannot link two sessions or name a sender.
+   */
+  newSender?: boolean;
+}
+
+/** What the route may store beside a batch. Nothing in it identifies or links a sender. */
+export interface TelemetryMeta {
+  /** The first session of its sender for this game today (counts distinct people at export). */
+  newSender?: boolean;
+}
+
+/** A UTC day as telemetry is partitioned, e.g. "2026-12-14". */
+export const TELEMETRY_DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * Sort key of a telemetry batch: arrival time in ms, zero-padded to 13 digits, then 8 random
+ * base32 characters so two batches in the same millisecond do not collide. Fixed length, so
+ * string order is arrival order; both adapters use it, so a cursor works on either.
+ */
+export function telemetryKey(receivedAt: number): string {
+  return `${String(Math.max(0, Math.floor(receivedAt))).padStart(13, "0")}#${newId(8)}`;
+}
+
+/** The play-data aggregates as the export last stored them (Storage.putPlayData). */
+export interface PlayData {
+  lessons: unknown;
+  calibration: unknown;
+  index: unknown;
+  /** When the export stored them (ms). */
+  at: number;
+}
+
+/** The names under which the play-data parts are stored, in a fixed order. */
+export const PLAY_DATA_PARTS = ["lessons", "calibration", "index"] as const;
+
 export interface PutOptions {
   contentType: string;
   /** Cache-Control header for the stored object. */
@@ -102,6 +146,13 @@ export interface Storage {
   getShots(jobId: string): Promise<Shot[] | null>;
   /** Clears the shots and the started mark. */
   deleteShots(jobId: string): Promise<void>;
+  /**
+   * The build record of a job (jobs/record.ts, issue #47), as JSON text of at most RECORD_MAX_BYTES.
+   * Operator-only: it holds the game as written, so it is kept with the job records (local db/builds/,
+   * a DynamoDB item on AWS), never under the files the CDN or /api/files serve.
+   */
+  putBuildRecord(jobId: string, json: string): Promise<void>;
+  getBuildRecord(jobId: string): Promise<string | null>;
   /** The client's "I have loaded the draft and am rendering" mark (POST /shots/started); no free text. */
   putShotsStarted(jobId: string): Promise<void>;
   getShotsStarted(jobId: string): Promise<boolean>;
@@ -120,6 +171,46 @@ export interface Storage {
   getReference(gameId: string): Promise<ReferenceCard | null>;
   /** Every stored reference card, in no particular order. */
   listReferences(): Promise<ReferenceCard[]>;
+
+  /**
+   * Stores one validated telemetry batch exactly as given (nothing about the sender), under
+   * the UTC day of `receivedAt`. Raw telemetry is private: never in the public bucket or under
+   * the files served at /api/files/. It expires after TELEMETRY_LIMITS.retentionDays.
+   * `meta.newSender` is stored only when true.
+   */
+  putTelemetry(batch: TelemetryBatch, receivedAt: number, meta?: TelemetryMeta): Promise<void>;
+  /**
+   * Batches received on one UTC day ("2026-12-14"), in arrival order, strictly after
+   * `afterKey` (null = from the start), at most `limit`. Expired or unreadable batches are skipped.
+   */
+  listTelemetry(day: string, afterKey: string | null, limit: number): Promise<StoredTelemetry[]>;
+
+  /**
+   * The export's private memory for games with too few plays to appear in the committed
+   * files (telemetry `pending`): one opaque JSON value per game id, replaced whole. Private
+   * like raw telemetry: never in the bucket, never under /api/files/.
+   */
+  getTelemetryPending(gameId: string): Promise<unknown | null>;
+  putTelemetryPending(gameId: string, value: unknown): Promise<void>;
+  deleteTelemetryPending(gameId: string): Promise<void>;
+
+  /**
+   * A random secret for one UTC day ("2026-12-14"), made on first use (32 random bytes, hex)
+   * and shared by every API instance: the first writer wins a conditional put and the others
+   * read its value. Kept private (never in the bucket) and forgotten after two days. The
+   * telemetry route salts its sender hash with it, so the hash cannot be brute-forced back to
+   * an address from anything in the repository.
+   */
+  getOrCreateDailySecret(day: string): Promise<string>;
+
+  /**
+   * The live copy of the play-data aggregates (telemetry/lessons.json, calibration.json,
+   * index.json) that the export writes and the running pipeline reads through
+   * PipelineHost.playData. Private: never in the bucket. A reader sees a complete set (the
+   * one before a write in progress, or the new one) or null, never a mixture.
+   */
+  putPlayData(data: PlayData): Promise<void>;
+  getPlayData(): Promise<PlayData | null>;
 
   /** Public base URL of the asset library (no trailing slash). */
   libraryBase(): string;

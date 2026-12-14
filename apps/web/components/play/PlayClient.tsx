@@ -7,6 +7,7 @@ import { api, ApiError } from "../../lib/api";
 import { getEditToken, getJobEntryForGame, isGalleryNoteSeen, markGalleryNoteSeen } from "../../lib/creator";
 import { contentNotice, needsContentNotice } from "../../lib/mature";
 import { SAVANT_COPY } from "../../lib/models";
+import { difficultyLabel } from "../../lib/site";
 import { jobNotes, type JobNoteGroup } from "../../lib/notes";
 import { Emblem } from "../Emblem";
 import { Glyph } from "../Glyph";
@@ -19,6 +20,11 @@ import { useFullscreen, useIdle, usePlayLock, usePortraitHint } from "./hooks";
 import styles from "./play.module.css";
 
 type Access = "checking" | "ok" | "private";
+
+/** Play telemetry goes to the site's own API (same origin, so the beacon needs no CORS preflight). */
+const TELEMETRY = { endpoint: "/api/telemetry", build: process.env.NEXT_PUBLIC_GEN_BUILD || undefined };
+
+const TELEMETRY_NOTE = "This game records anonymous play data (where players go, where they get stuck) to improve future games. You can turn it off in the pause menu.";
 
 export function PlayClient({ initial }: { initial: GameRecord }) {
   const [game, setGame] = useState(initial);
@@ -180,6 +186,7 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
             balance={bundle.balance}
             gameId={game.id}
             version={game.published ? String(game.version) : "draft"}
+            telemetry={TELEMETRY}
             onSaveControls={onSaveControls}
             className={styles.player}
           />
@@ -214,6 +221,9 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
               <span className="spinner" aria-hidden="true" /> Unrolling the map…
             </p>
           )}
+          <p className={styles.telemetryNote} data-testid="telemetry-note">
+            {TELEMETRY_NOTE}
+          </p>
         </div>
       ) : null}
 
@@ -236,12 +246,21 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
           <span className={styles.barName}>{game.title}</span>
           {!game.published ? <span className={styles.privateTag}>Private</span> : null}
           {game.mature ? <span className={styles.matureTag}>Mature</span> : null}
+          {difficultyLabel(game.difficulty) ? (
+            <span className={styles.levelTag} title="The difficulty it was made and playtested for" data-testid="difficulty-tag">
+              {difficultyLabel(game.difficulty)}
+            </span>
+          ) : null}
           {savant ? (
             <span className={styles.modelTag} title={SAVANT_COPY.tag} data-testid="model-tag">
               <span className="visually-hidden">Written with </span>
               {SAVANT_COPY.short}
             </span>
           ) : null}
+          {/* Stays in the bar while the game is on screen; the curtain shows the same line in full before play. */}
+          <span className={styles.dataTag} title={TELEMETRY_NOTE} data-testid="telemetry-tag">
+            Anonymous play data is recorded. Turn it off in the pause menu.
+          </span>
         </div>
         <div className={styles.tools}>
           {isCreator && game.published ? (
