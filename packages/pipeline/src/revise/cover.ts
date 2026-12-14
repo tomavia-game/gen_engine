@@ -313,7 +313,7 @@ function covered(lines: string[], c: Change, names: (thing: string) => string[],
   // A world dial a revision turned (dials.ts) is said by that dial's own sentence.
   if (c.thing === "world") {
     const dial = Object.values(DIALS).find((d) => c.path === d.path);
-    if (dial && lines.some((l) => l === dial.up || l === dial.down)) return true;
+    if (dial && lines.some((l) => l === low(dial.up) || l === low(dial.down))) return true;
   }
   if (c.kind === "added" || c.kind === "removed") return isNew(c.thing);
   if (c.thing !== "game" && fresh.has(c.thing) && isNew(c.thing)) return true;

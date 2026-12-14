@@ -81,6 +81,9 @@ export function areasOfPath(path: string): RevisionArea[] | "any" {
   if (/^meta\.(title|tagline|synopsis)$/.test(path)) out.add("text");
   // Auto-balance settles a region's difficulty again when what fights there changed.
   if (/^regions\{[^}]+\}\.difficulty$/.test(path)) out.add("enemies");
+  // The waves of a place are part of that place as much as of what fights there ("make it nine waves" was read as
+  // a change to the place, and refused for touching the enemies).
+  if (/^regions\{[^}]+\}\.waves(\.|$)/.test(path)) out.add("places");
   return out.size ? [...out] : ["places"];
 }
 
