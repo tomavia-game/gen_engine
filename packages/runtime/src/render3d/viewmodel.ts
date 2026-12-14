@@ -107,7 +107,7 @@ varying vec2 vUv;
 void main() {
   vec2 q = (vUv - 0.5 + vec2(uJit, 0.0)) * vec2(uAspect, 1.0);
   float r = length(q) / length(vec2(uAspect, 1.0) * 0.5);
-  float e = smoothstep(0.55, 1.0, r);
+  float e = smoothstep(0.4, 1.0, r);
   gl_FragColor = vec4(uColor, e * uA);
 }`;
 

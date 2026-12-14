@@ -157,11 +157,14 @@ export class Vehicles3 {
   private ownMark(c: Car, base: number, L: number, W: number): void {
     const env = this.env;
     const r = Math.max(L, W) * 0.62;
-    env.glows.pool(c.x, base + 0.05, c.y, r * 1.5, r * 1.5, c.dir, this.ownColor, 0.2);
+    env.glows.pool(c.x, base + 0.05, c.y, r * 1.5, r * 1.5, c.dir, this.ownColor, 0.35);
+    // A soft beacon over the roof, gently bobbing: reads from all three cameras, by day too.
+    const roof = c.kind === "heavy" ? 2.4 : c.kind === "bike" ? 1.6 : 1.8;
+    env.glows.add(c.x, base + roof + 0.12 * Math.sin(this.time * 2.4), c.y, 1.1, this.ownColor, 0.85);
     const last = this.ownPulse.get(c.id) ?? -Infinity;
     if (this.time - last >= OWN_PULSE_S) {
       this.ownPulse.set(c.id, this.time);
-      env.fx.ring(c.x, c.y, 0.07, this.ownColor, r * 0.85, r * 1.35, 1.1, 0.75);
+      env.fx.ring(c.x, c.y, 0.07, this.ownColor, r * 0.8, r * 1.5, OWN_PULSE_S * 0.9, 1);
     }
   }
 

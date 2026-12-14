@@ -15,12 +15,12 @@ export const SKID = {
   holdS: 7,
   fadeS: 5,
   /** Darkness of a fresh mark, 0..1. */
-  alpha: 0.6,
+  alpha: 0.85,
   /** Mark length behind a rear wheel, tiles, at and above `fullSpeed`. */
   len: 2.4,
   fullSpeed: 14,
   /** Width of one tyre's mark, tiles. */
-  width: 0.26,
+  width: 0.32,
 } as const;
 
 export interface SkidMark {
@@ -150,10 +150,10 @@ export interface EdgeTint {
  * seconds of renderer time.
  */
 export function statusEdge(flags: number, stunned: boolean, t: number): EdgeTint | null {
-  if (flags & Flag.Burning) return { color: 0xff7a24, a: 0.42 + 0.12 * Math.sin(t * 17) + 0.06 * Math.sin(t * 41), jitter: 0 };
-  if (stunned) return { color: 0xffe14a, a: 0.32 + 0.1 * (Math.sin(t * 53) > 0 ? 1 : 0), jitter: 0.012 * Math.sin(t * 61) };
-  if (flags & Flag.Poisoned) return { color: 0x7ee04a, a: 0.3 + 0.08 * Math.sin(t * 3.2), jitter: 0 };
-  if (flags & Flag.Chilled) return { color: 0x9fdcff, a: 0.38, jitter: 0 };
+  if (flags & Flag.Burning) return { color: 0xff6a14, a: 0.6 + 0.12 * Math.sin(t * 17) + 0.06 * Math.sin(t * 41), jitter: 0 };
+  if (stunned) return { color: 0xffe14a, a: 0.48 + 0.12 * (Math.sin(t * 53) > 0 ? 1 : 0), jitter: 0.012 * Math.sin(t * 61) };
+  if (flags & Flag.Poisoned) return { color: 0x7ee04a, a: 0.5 + 0.1 * Math.sin(t * 3.2), jitter: 0 };
+  if (flags & Flag.Chilled) return { color: 0x9fdcff, a: 0.58, jitter: 0 };
   return null;
 }
 
