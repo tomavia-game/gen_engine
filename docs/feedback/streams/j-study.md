@@ -274,3 +274,7 @@ A finding that is not on the game's play seed is said as "on two other worlds of
 ### Survival verbs, first live run (Last Light Ice, 20:52 UTC, 640x360)
 
 438 sim s in 12.5 wall min. Through the game's own crafting and build screens: 4 Planks (2 presses), the Workbench, 4 more Planks, the Workbench placed (23 cells tried, 1 move). Stopped at "Make a Salvage Pick at your Workbench.": the craft screen said "Needs a Workbench nearby"; the walk back to the placed Workbench stuck 11 tiles from it and drifted away; gave up at 431.6 s. Stream I's run stopped at "Make 4 Planks." at 216 s. Fix in progress (walk to a free cell next to a placed block); the lead's proof (the first three missions) is not reached yet.
+
+### Survival verbs, second live run (Last Light Ice, 21:20 UTC, first person, 640x360)
+
+900 sim s in 26 wall min (the run's sim limit): 2 quests done (Scrap and Driftwood; Walls Before Dark), 7 quest stages, 0 deaths, 0 stuck points; stopped at the first step of the third mission (Holes in the Ice: "Reach the Fishing Holes in the Drift Fields."). Through the game's own screens: Planks, the Workbench (made and placed twice: the second is a waste, to fix), the Salvage Pick, 4 Plank Walls placed (30 cells tried, 2 moves), 2 Torches made and placed. The lead's proof asked for three missions: two are proven; the third needs a longer run. Data: `docs/study/2026-12-14-b/data/ice-shelf/live-survive/`.
