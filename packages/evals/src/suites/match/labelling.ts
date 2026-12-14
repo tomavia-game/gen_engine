@@ -15,11 +15,15 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Asset, AssetManifest } from "@gen/spec";
-import { askedSlots, type MatchGame } from "./games";
-import type { Gold } from "./score";
+import { askedSlots, libraryManifest, matchGames, type MatchGame } from "./games";
+import { goldCoverage, type Gold } from "./score";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const GOLD_DIR = path.join(here, "gold");
+
+export function loadGold(game: string): Gold {
+  return JSON.parse(readFileSync(path.join(GOLD_DIR, `${game}.json`), "utf8")) as Gold;
+}
 
 /** One slot as both labellers see it: the entity and the shortlist of library assets the asset job offers. */
 export interface LabelSlot {
@@ -162,6 +166,37 @@ export function diffGold(gold: Pick<Gold, "slots">, now: LabelSlot[], previousId
   return out;
 }
 
+/** How much of one game's gold set still answers the question the job asks with this library. */
+export interface GoldFreshness {
+  game: string;
+  /** Slots the job asks now. */
+  asked: number;
+  /** Asked slots with no valid label (see `goldCoverage`). */
+  stale: string[];
+  coverage: number;
+}
+
+/** Per game, the gold set's coverage of the slots the job asks with the given library (default: the current one). */
+export function goldFreshness(m: AssetManifest = libraryManifest()): GoldFreshness[] {
+  return matchGames().map((g) => {
+    const asked = askedSlots(g.spec, m).map(({ need, candidates }) => ({ key: need.key, candidates: candidates.map((c) => c.asset.id) }));
+    const c = goldCoverage(loadGold(g.id), asked);
+    return { game: g.id, asked: asked.length, stale: c.stale, coverage: c.coverage };
+  });
+}
+
+/**
+ * One plain sentence for a run's notes when the library changed since labelling, or undefined when
+ * every asked slot still has a valid label.
+ */
+export function staleSentence(fresh: GoldFreshness[]): string | undefined {
+  const stale = fresh.filter((f) => f.stale.length);
+  if (!stale.length) return undefined;
+  const n = stale.reduce((s, f) => s + f.stale.length, 0);
+  const of = fresh.reduce((s, f) => s + f.asked, 0);
+  return `The art library changed since the gold set was labelled: ${n} of the ${of} slots the job asks across the suite's games (${stale.map((f) => `${f.game} ${f.stale.length} of ${f.asked}`).join(", ")}) are new or now offer a different shortlist, so they were left out of every gold agreement column. Validity, shared sprites, wrong era, time and cost still cover every slot. Relabel them (scripts/gold-diff.ts) before a ranked run.`;
+}
+
 // ------------------------------------------------------------------ agreement
 
 export interface Agreement {
@@ -215,6 +250,15 @@ export function agreementOf(pairs: SlotPair[]): Agreement {
 /** Pairs of acceptable sets for the slots both labellers answered. */
 export function pairsOf(first: Gold, second: SecondGold, slots: LabelSlot[]): SlotPair[] {
   return slots.filter((s) => first.slots[s.key] && second.slots[s.key]).map((s) => ({ first: first.slots[s.key]!.ok, second: second.slots[s.key]!.ok, candidates: s.candidates.map((a) => a.id) }));
+}
+
+/**
+ * Pairs of acceptable sets from the two files alone, over the slots both hold, with each slot's
+ * candidates taken from the shortlist the first labeller recorded: independent of the current
+ * library, so `agreement.json` stays what the two labellers actually said.
+ */
+export function pairsFromFiles(first: Pick<Gold, "slots">, second: Pick<SecondGold, "slots">): SlotPair[] {
+  return Object.keys(first.slots).filter((k) => second.slots[k]).map((k) => ({ first: first.slots[k]!.ok, second: second.slots[k]!.ok, candidates: first.slots[k]!.shortlist ?? [] }));
 }
 
 /** The ids both labellers accept, per slot the second labeller answered (empty where they share none). */

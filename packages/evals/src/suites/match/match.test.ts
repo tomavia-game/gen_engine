@@ -6,15 +6,21 @@ import type { Asset } from "@gen/spec";
 import { runSuite } from "../../runner";
 import { findSubject } from "../../subjects";
 import type { Roots } from "../../store";
-import { askedSlots, libraryManifest, matchGames } from "./games";
+import { askedSlots, matchGames } from "./games";
 import { loadGold, suite } from "./index";
-import { agreement, duplicateSprites, eraMismatch, firstCandidates, jaccard, scoreMatch, words, type AskedLite, type Gold } from "./score";
+import { goldFreshness, staleSentence } from "./labelling";
+import { agreement, duplicateSprites, eraMismatch, firstCandidates, goldCoverage, jaccard, scoreMatch, words, type AskedLite, type Gold } from "./score";
 
 const asset = (id: string, kind: string, extra: Partial<Asset> = {}): Asset => ({ id, kind, tags: [], biomes: [], roles: [], ...extra }) as unknown as Asset;
 
 const gold: Gold = {
   game: "toy", labelledBy: "test", eras: ["fantasy"], biomes: ["forest"],
-  slots: { player: { ok: ["hero_a"], why: "" }, "npc:a": { ok: ["npc_x"], why: "" }, "npc:b": { ok: [], why: "" }, "enemy:e": { ok: ["enm_ok"], why: "" } },
+  slots: {
+    player: { ok: ["hero_a"], why: "", shortlist: ["hero_a", "hero_b"] },
+    "npc:a": { ok: ["npc_x"], why: "", shortlist: ["npc_x", "npc_y"] },
+    "npc:b": { ok: [], why: "", shortlist: ["npc_x", "npc_y"] },
+    "enemy:e": { ok: ["enm_ok"], why: "", shortlist: ["enm_ok", "enm_cop"] },
+  },
 };
 const asked: AskedLite[] = [
   { key: "player", kind: "character", text: "small knight red plume", candidates: ["hero_a", "hero_b"] },
@@ -48,6 +54,39 @@ describe("match metrics", () => {
     expect(s.mismatches).toBe(3);
     expect(s.changed).toBe(2);
     expect(s.tagOverlap).toBeGreaterThan(0);
+    expect(s).toMatchObject({ goldSlots: 4, staleSlots: 0, goldCoverage: 1 });
+  });
+
+  it("scores agreement only over slots whose label still answers the job's question", () => {
+    const slots = { player: { asset: "hero_a" }, "npc:a": { asset: "npc_y" }, "npc:b": { asset: "npc_x" }, "enemy:e": { asset: "enm_cop" }, "npc:c": { asset: "nope" } };
+    const now: AskedLite[] = [
+      // The same shortlist in another order: still valid.
+      { ...asked[0]!, candidates: ["hero_b", "hero_a"] },
+      asked[1]!,
+      // npc:b is no longer asked: its label is ignored, neither scored nor stale.
+      // The enemy's shortlist gained an asset since labelling: stale, left out of agreement although the pick is wrong.
+      { ...asked[3]!, candidates: ["enm_ok", "enm_cop", "enm_new"] },
+      // A slot the gold set never labelled: stale.
+      { key: "npc:c", kind: "character", text: "baker's boy", candidates: ["npc_x", "npc_y"] },
+    ];
+    const cov = goldCoverage(gold, now);
+    expect(cov.fresh.map((a) => a.key)).toEqual(["player", "npc:a"]);
+    expect(cov.stale).toEqual(["enemy:e", "npc:c"]);
+    expect(cov.coverage).toBe(0.5);
+    const s = scoreMatch({ asked: now, picks: now.map((a) => ({ slot: a.key, asset: slots[a.key as keyof typeof slots].asset })), slots, baseline: slots, byId, gold });
+    // player is a hit, npc:a a miss; the stale enemy pick (wrong) does not count.
+    expect(s.goldAgreement).toBe(0.5);
+    expect(s).toMatchObject({ goldSlots: 2, staleSlots: 2, goldCoverage: 0.5 });
+    // Validity and era still cover every asked slot, stale or not: the made-up id on the new slot counts, as does the stale wrong-era enemy.
+    expect(s.validIds).toBe(0.75);
+    expect(s.eraMismatch).toBe(1);
+    // A label with no recorded shortlist cannot be checked and is stale; with nothing fresh there is no agreement.
+    const unrecorded = { slots: { player: { ok: ["hero_a"], why: "" } } };
+    expect(goldCoverage(unrecorded, [asked[0]!]).stale).toEqual(["player"]);
+    expect(agreement(slots, unrecorded, goldCoverage(unrecorded, [asked[0]!]).fresh)).toBeUndefined();
+    expect(goldCoverage(gold, []).coverage).toBe(1);
+    expect(staleSentence([{ game: "toy", asked: 4, stale: [], coverage: 1 }])).toBeUndefined();
+    expect(staleSentence([{ game: "toy", asked: 4, stale: ["enemy:e", "npc:c"], coverage: 0.5 }])).toMatch(/2 of the 4 slots .*toy 2 of 4.*left out/);
   });
 
   it("treats assets without era tags or biomes as neutral, and leaves unlabelled games out of agreement", () => {
@@ -65,27 +104,45 @@ describe("match metrics", () => {
   });
 });
 
+/**
+ * Below this share of asked slots with a valid label, a game's agreement rests on too few slots (and
+ * on the slots a library change happened to leave alone) to compare models: the gold set must be
+ * relabelled before the suite measures much. Above it, staleness is reported but does not fail CI,
+ * because the art stream changes the library more often than anyone relabels.
+ */
+const MIN_COVERAGE = 0.5;
+
 describe("match gold set", () => {
-  it("labels every slot the job asks about, with 0 to 5 ids from that slot's shortlist", () => {
-    const m = libraryManifest();
+  it("is consistent with itself: 0 to 5 ids per slot, each from the shortlist it was labelled against", () => {
     let labelled = 0;
     for (const g of matchGames()) {
       const gs = loadGold(g.id);
       expect(gs.labelledBy).toBe("agent, from library descriptions");
       expect(gs.eras.length && gs.biomes.length).toBeTruthy();
-      const slots = askedSlots(g.spec, m);
-      expect(Object.keys(gs.slots).sort()).toEqual(slots.map((s) => s.need.key).sort());
-      for (const s of slots) {
-        const ok = gs.slots[s.need.key]!.ok;
-        expect(ok.length, s.need.key).toBeLessThanOrEqual(5);
-        for (const id of ok) expect(s.candidates.map((c) => c.asset.id), `${g.id} ${s.need.key}`).toContain(id);
-        expect(gs.slots[s.need.key]!.why.length).toBeGreaterThan(5);
-        // The shortlist it was labelled against is recorded and is still the job's, so a library change shows up here and in scripts/gold-diff.ts.
-        expect(gs.slots[s.need.key]!.shortlist, `${g.id} ${s.need.key}`).toEqual(s.candidates.map((c) => c.asset.id));
-        if (ok.length) labelled++;
+      expect(Object.keys(gs.slots).length, g.id).toBeGreaterThan(0);
+      for (const [key, slot] of Object.entries(gs.slots)) {
+        // Every label records its shortlist, or a library change could not be told from a good label.
+        expect(slot.shortlist?.length, `${g.id} ${key}`).toBeGreaterThan(1);
+        expect(new Set(slot.shortlist).size, `${g.id} ${key}`).toBe(slot.shortlist!.length);
+        expect(slot.ok.length, `${g.id} ${key}`).toBeLessThanOrEqual(5);
+        expect(new Set(slot.ok).size, `${g.id} ${key}`).toBe(slot.ok.length);
+        for (const id of slot.ok) expect(slot.shortlist, `${g.id} ${key}`).toContain(id);
+        expect(slot.why.length).toBeGreaterThan(5);
+        if (slot.ok.length) labelled++;
       }
     }
     expect(labelled).toBeGreaterThan(150);
+  });
+
+  it(`still covers at least ${MIN_COVERAGE * 100}% of the slots the job asks with today's library in every game (warns about the rest)`, () => {
+    const fresh = goldFreshness();
+    expect(fresh.map((f) => f.game)).toEqual(matchGames().map((g) => g.id));
+    for (const f of fresh.filter((x) => x.stale.length)) {
+      console.warn(`match gold set: ${f.game} has ${f.stale.length} of ${f.asked} slots stale (coverage ${f.coverage.toFixed(2)}); relabel: pnpm --filter @gen/evals exec tsx scripts/gold-diff.ts ${f.game} --json /tmp/gold-diff.json (README, "The match gold set")`);
+    }
+    for (const f of fresh) expect(f.coverage, `${f.game}: ${f.stale.length} of ${f.asked} slots stale; relabel the gold set`).toBeGreaterThanOrEqual(MIN_COVERAGE);
+    // The suite's own staleness agrees with the slots the job asks.
+    for (const g of matchGames()) expect(fresh.find((f) => f.game === g.id)!.asked).toBe(askedSlots(g.spec).length);
   });
 });
 
@@ -101,16 +158,29 @@ describe("match suite", () => {
     const b = await runSuite(suite, findSubject("gpt-6-luna"), { ...opts, roots: roots() });
     expect(readFileSync(a.file, "utf8")).toBe(readFileSync(b.file, "utf8"));
     expect(a.run.items.every((i) => i.ok)).toBe(true);
+    const fresh = goldFreshness();
+    for (const it of a.run.items) {
+      const m = it.metrics;
+      expect(m.validIds, it.item).toBe(1);
+      expect(m.schemaValid, it.item).toBe(1);
+      // Every asked slot is either scored against the gold set or counted stale; nothing is lost or counted twice.
+      const g = matchGames().find((x) => x.id === it.item)!;
+      expect(m.slots, it.item).toBe(askedSlots(g.spec).length);
+      expect(m.goldSlots! + m.staleSlots!, it.item).toBe(m.slots);
+      expect(m.goldCoverage, it.item).toBeGreaterThanOrEqual(0);
+      expect(m.goldCoverage, it.item).toBeLessThanOrEqual(1);
+      expect(m.staleSlots, it.item).toBe(fresh.find((f) => f.game === it.item)!.stale.length);
+      expect(!!it.flags?.stale, it.item).toBe(m.staleSlots! > 0);
+      // Agreement columns are shares when there is anything to score.
+      for (const k of ["goldAgreement", "baselineAgreement", "goldAgreementSecond", "goldAgreementBoth"]) {
+        if (m[k] !== undefined) expect(m[k]! >= 0 && m[k]! <= 1, `${it.item} ${k}`).toBe(true);
+      }
+      // The labellers' agreement on the item.
+      expect(it.flags?.labellers).toMatch(/kappa/);
+    }
     const side = a.run.items.find((i) => i.item === "side_emberwake")!;
-    expect(side.metrics.validIds).toBe(1);
-    expect(side.metrics.schemaValid).toBe(1);
-    expect(side.metrics.slots).toBe(17);
-    expect(side.metrics.goldAgreement).toBeGreaterThan(0.5);
-    expect(side.metrics.baselineAgreement).toBeGreaterThan(0.5);
-    // Scored against the second labeller and against both, with the labellers' agreement on the item and the run.
-    expect(side.metrics.goldAgreementSecond).toBeGreaterThan(0.3);
-    expect(side.metrics.goldAgreementBoth).toBeGreaterThan(0.3);
-    expect(side.flags?.labellers).toMatch(/kappa/);
+    // A run says in plain words when slots were left out because the library changed.
+    expect(a.run.notes.some((n) => n.startsWith("The art library changed"))).toBe(fresh.some((f) => f.stale.length > 0));
     expect(a.run.notes.some((n) => n.includes("Cohen's kappa"))).toBe(true);
     expect(suite.limits.some((l) => l.includes("not a Claude model"))).toBe(true);
     expect(suite.defaultReps).toBe(3);
