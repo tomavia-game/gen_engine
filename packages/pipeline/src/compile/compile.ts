@@ -933,8 +933,15 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     for (const [item, n] of need) {
       const repeatable = npcs.some((x) => x.shop.some((s) => s.item === item)) || enemies.some((e) => e.drops.some((d) => d.item === item)) || bosses.some((b) => b.drops.some((d) => d.item === item)) || renewable(item);
       if (repeatable) continue;
+      // The world generator fills a secret with the game's bonus pickup and ignores its ref
+      // (worldgen content.secretItem), so an item a quest or gate needs, written as a secret, would
+      // never be placed: it becomes a treasure in the same place (the smoke detective's Pawn Ticket).
+      for (const r of regions) for (const b of r.beats) if (b.beat === "secret" && b.ref === item) {
+        b.beat = "treasure";
+        fix(`region ${r.id}: secret ${item} is needed by a quest or a gate; now a treasure there, which the world places`);
+      }
       let have = player.items.filter((x) => x.item === item).reduce((s, x) => s + x.n, 0);
-      have += regions.reduce((s, r) => s + r.beats.filter((b) => (b.beat === "treasure" || b.beat === "secret") && b.ref === item).length, 0);
+      have += regions.reduce((s, r) => s + r.beats.filter((b) => b.beat === "treasure" && b.ref === item).length, 0);
       have += objects.filter((o) => o.item === item && ["chest", "pickup", "breakable"].includes(o.type)).length;
       have += acts.filter((x) => (x.do === "give_item" || x.do === "spawn_item") && x.ref === item).reduce((s, x) => s + Math.max(1, x.n), 0);
       if (have >= n) continue;
