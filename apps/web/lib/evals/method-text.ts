@@ -74,14 +74,19 @@ export function findingsText(f: MethodFacts): string[] {
   if (f.games.length) {
     const g = f.games.map((x) => `${x.label} shipped ${of(x.shipped, x.of)}`);
     const failing = f.games.filter((x) => x.failed > 0);
+    const view = (id: string) => (id === "side" ? "side-view game" : id === "top" ? "top-view game" : `game from the "${id}" prompt`);
     const why = failing.map((x) => {
       const failedItems = Object.entries(x.byItem).filter(([, v]) => v.ok < v.of);
-      const which = failedItems.length === 1 ? `one ${failedItems[0]![0] === "side" ? "side-view" : failedItems[0]![0] === "top" ? "top-view" : failedItems[0]![0]} game failing ${numberWords(x.failed)} time${x.failed === 1 ? "" : "s"}` : `${numberWords(x.failed)} failed games`;
-      const engine = x.engineCaused === x.failed ? " on the engine's own generator and checks, not on what the models wrote (a gatehouse sized from the doorway's floor, so the player could go over the top, and a gate whose flag was set only by a choice)" : x.engineCaused ? `, ${numberWords(x.engineCaused)} of them on the engine's own generator and checks` : " on the engine's own generator and checks, as a replay of the stored records found (not on what the models wrote)";
-      return `The ${numberWords(x.failed)} games ${x.label} did not ship were ${which}${engine}; where it failed, the build stopped instead of shipping a stub. That fault is fixed in the Milestone 2 code and the game has not been measured again.`;
+      const times = (n: number) => (n === 1 ? "once" : n === 2 ? "twice" : `${numberWords(n)} times`);
+      const which = failedItems.length === 1 ? `one ${view(failedItems[0]![0])} failing ${times(x.failed)}` : `${numberWords(x.failed)} games on ${numberWords(failedItems.length)} prompts`;
+      const subject = x.failed === 1 ? `The game ${x.label} did not ship was` : `The ${numberWords(x.failed)} games ${x.label} did not ship were`;
+      if (x.engineCaused === x.failed)
+        return `${subject} ${which}, on the engine's own generator and checks, not on what the models wrote (the run file marks ${x.failed === 1 ? "it" : "each"} as caused by the engine); the build stopped instead of shipping a stub. That fault is fixed in the Milestone 2 code, and the game has not been measured again.`;
+      return `${subject} ${which}${x.engineCaused ? `, ${numberWords(x.engineCaused)} of them on the engine's own generator and checks` : ""}; the build stopped instead of shipping a stub.`;
     });
+    const allEngine = failing.length > 0 && failing.every((x) => x.engineCaused === x.failed);
     out.push(
-      `Whole games on two prompts: ${list(g)}.${why.length ? ` ${why.join(" ")} The other line-up passed the same prompt by the chance of its layout, so on these two prompts the suite shows no proven difference between the line-ups.` : ""}`,
+      `Whole games on two prompts: ${list(g)}.${why.length ? ` ${why.join(" ")}` : ""}${allEngine ? " The other line-ups passed the same prompts by the chance of their layouts, so on these two prompts the suite shows no proven difference between the line-ups." : ""}`,
     );
   }
   if (f.vectorBoard.length) {

@@ -106,11 +106,13 @@ export function methodFacts(index: EvalIndex, loadRun: (e: IndexEntry) => EvalRu
   const imgRanked = rankedEntries.filter((e) => e.suite === "image-gen");
   const imgRuns = imgRanked.map((e) => ({ e, run: loadRun(e) }));
   const image = img ? { sheets: img.items.filter((i) => !isEdit(i.id)).length, edits: img.items.filter((i) => isEdit(i.id)).length, editModels: imgRuns.filter((x) => x.run.items.some((i) => isEdit(i.item))).map((x) => x.e.subject.label) } : undefined;
+  // The sheets' validity column: "Passes library checks".
+  const checksId = metricOf(img, (m) => m.category === "validity" && m.scope !== "edits" && !m.id.startsWith("edit."))?.id ?? "checksPassed";
   let imageChecks: MethodFacts["imageChecks"];
   for (const { run } of imgRuns) {
     const sheets = run.items.filter((i) => !isEdit(i.item));
     if (!sheets.length) continue;
-    const passed = sheets.filter((i) => i.metrics.checksPassed === 1).length;
+    const passed = sheets.filter((i) => i.metrics[checksId] === 1).length;
     if (!imageChecks || passed / sheets.length < imageChecks.passed / imageChecks.of) imageChecks = { passed, of: sheets.length };
   }
   const imgLatest = latestRuns(index, "image-gen");
