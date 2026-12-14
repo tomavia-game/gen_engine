@@ -3,6 +3,7 @@
  * (what the pipeline reported) and from `Measured` (engine code run again on it, no models).
  * The `about` sentence of each metric in metrics.ts says what is counted; the code here is the definition.
  */
+import { SLOW_OPEN_CHANGE } from "@gen/pipeline/stages/pace-plan";
 import type { ItemOutcome } from "../../suite";
 import type { Measured } from "./measure";
 import type { GameRaw, RawCall, RawLadder } from "./raw";
@@ -127,6 +128,22 @@ export function reusedWorld(lines: string[]): number {
   return 0;
 }
 
+/** The note the pipeline writes when a slow text model's open world was made regional (run.ts); its creator line is SLOW_OPEN_CHANGE. */
+const SLOW_OPEN_NOTE = /^open world \(\w*\) requested but the text model ran at /;
+
+/**
+ * The lines the build told the creator it changed (output.changes). Records that keep them (`raw.changes`)
+ * are read as they are. Older records and smoke results kept only the notes, from which the list is exact:
+ * output.changes is the slow-model line decided before the build (if any) followed by the repair's lines,
+ * and the repair writes each of those as one note "changed: <line>" (stages/repair.ts, finishResult).
+ */
+export function changesOf(raw: Pick<GameRaw, "changes" | "notes">): string[] {
+  if (raw.changes) return raw.changes;
+  const notes = raw.notes ?? [];
+  const upFront = notes.some((n) => SLOW_OPEN_NOTE.test(n)) ? [SLOW_OPEN_CHANGE] : [];
+  return [...upFront, ...notes.filter((n) => n.startsWith("changed: ")).map((n) => n.slice("changed: ".length))];
+}
+
 export function collect(raw: GameRaw, m: Measured): ItemOutcome {
   const path = pathName(raw);
   const L = raw.repair?.ladder ?? raw.failure?.ladder;
@@ -182,6 +199,8 @@ export function collect(raw: GameRaw, m: Measured): ItemOutcome {
   metrics.cuts = cut.length;
   metrics.staticRemovals = raw.repair?.degraded.length ?? 0;
   if (cut.length) tallies.cuts = tally(cut.map(cutKind));
+  // What the creator is told changed. A failed game ships nothing and tells nothing: unset, not 0 ("shipped" carries the failure).
+  if (raw.ok) metrics.changesTold = changesOf(raw).length;
   const regionsAuthored = L?.authoredRegions || m.authored?.regions;
   if (regionsAuthored) metrics.regionsAuthored = regionsAuthored;
   if (raw.ok && raw.spec) {

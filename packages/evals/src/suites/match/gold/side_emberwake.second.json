@@ -9,7 +9,7 @@
     "chr_knight_pim",
     "chr_shadow_knight"
    ],
-   "why": "The Small Knight has the specified plume and short sword; the Shadow Knight retains the chibi armored-knight silhouette."
+   "why": "Small Knight has the plume and short sword, while Shadow Knight still reads as a chibi armored knight."
   },
   "enemy:frost_mite": {
    "ok": [
@@ -24,21 +24,20 @@
     "enm_gem_bat",
     "enm_forest_bat"
    ],
-   "why": "The Snow Bat has icy wings, the Gem Bat’s crystals can read as ice, and the Leaf Bat keeps a recognizable woodland bat shape."
+   "why": "Snow Bat has icy wings, Gem Bat’s crystals can read as ice, and Leaf Bat retains a recognizable small bat silhouette."
   },
   "enemy:icicle_imp": {
    "ok": [
     "enm_icicle_imp",
     "enm_fire_imp"
    ],
-   "why": "The Icicle Imp shows the exact attack, while the Fire Imp preserves the small spell-throwing imp silhouette."
+   "why": "Icicle Imp depicts the exact thrower, and Fire Imp has the same little imp spell-shooter silhouette."
   },
   "proj:icicle_imp": {
    "ok": [
-    "prj_ice_shard",
-    "prj_ice_arrow"
+    "prj_ice_shard"
    ],
-   "why": "A sharp ice shard reads directly as a thrown icicle, and an ice arrow has a similar pointed profile in flight."
+   "why": "The pointed shard reads as a thrown icicle rather than an arrow or snowball."
   },
   "enemy:frost_wisp": {
    "ok": [
@@ -53,15 +52,13 @@
     "bos_rime_warden",
     "bos_frost_giant"
    ],
-   "why": "The Rime Warden has the crown and knight’s sword, while the Frost Giant preserves the towering armored ice guardian silhouette."
+   "why": "Rime Warden has the frozen crown and sword, while Frost Giant preserves the towering armored ice-guardian silhouette."
   },
   "proj:rime_warden": {
    "ok": [
-    "prj_ice_shard",
-    "prj_snowball",
-    "prj_ice_arrow"
+    "prj_ice_shard"
    ],
-   "why": "A jagged shard best echoes the frozen crown, but a snowball or ice arrow also reads as a frost attack."
+   "why": "Ice Shard depicts the sharp fragment of ice used for the Warden’s shot."
   },
   "npc:old_tamsin": {
    "ok": [
@@ -70,14 +67,14 @@
     "chr_fb_lamplighter",
     "chr_fb_parka_villager"
    ],
-   "why": "The cloaked elders best convey Tamsin’s age, while the lamplighter supplies her lantern and the wool-clad villager fits her winter home."
+   "why": "The hermit and ranger fit the cloaked mountain elder, while the lamplighter supplies the keeper’s lantern and the parka villager fits the wool-clad winter local."
   },
   "item:ember_boots": {
    "ok": [
     "itm_stomp_boots",
-    "itm_winged_boots"
+    "itm_iron_boots"
    ],
-   "why": "The stomp boots keep the clearest boot silhouette, while the brown winged pair still reads as enchanted leather footwear."
+   "why": "Both read as substantial ability boots without wings or springs implying a different power, though neither depicts glowing soles."
   },
   "item:beacon_key": {
    "ok": [
@@ -89,10 +86,9 @@
   "item:heart_berry": {
    "ok": [
     "itm_red_berries",
-    "itm_berries",
-    "itm_red_heart"
+    "itm_berries"
    ],
-   "why": "The berry icons preserve the fruit identity, while the plump red heart preserves the pickup’s distinctive outline and healing cue."
+   "why": "Both depict recognizable berry pickups, with the red berries closest to the requested fruit."
   },
   "item:ember_shard": {
    "ok": [
@@ -107,28 +103,27 @@
    "ok": [
     "itm_tea_cup"
    ],
-   "why": "The Tea Cup depicts steaming tea rather than a different drink or a bowl of food."
+   "why": "The steaming teacup identifies the drink without a takeaway lid or cocoa garnish."
   },
   "weapon:watch_blade": {
    "ok": [
     "wpn_steel_shortsword",
-    "wpn_dagger"
+    "wpn_knight_longsword"
    ],
-   "why": "The steel shortsword is exact, and the dagger offers a similar short melee-blade silhouette."
+   "why": "Steel Shortsword matches exactly, and Knight Longsword retains the conventional metal blade and knightly hilt when scaled down."
   },
   "weapon:ember_shot": {
    "ok": [
     "wpn_spark_orb"
    ],
-   "why": "The Spark Orb depicts the small glowing ember fireball in its held form."
+   "why": "Spark Orb depicts a small ember fireball held ready to cast."
   },
   "proj:ember_shot": {
    "ok": [
     "prj_fireball",
-    "prj_spark_bolt",
-    "prj_sun_orb_shot"
+    "prj_spark_bolt"
    ],
-   "why": "The trailing fireball is exact, while the bright ember bolt and radiant sun orb also read as flying balls of fire magic."
+   "why": "Fireball depicts the shot directly, while Spark Bolt’s glowing core and trailing sparks also read as a flying ember."
   }
  },
  "updates": [
@@ -146,6 +141,25 @@
     "item:ember_boots",
     "item:ember_shard",
     "item:warm_tea",
+    "weapon:ember_shot",
+    "proj:ember_shot"
+   ]
+  },
+  {
+   "date": "2026-12-14",
+   "promptHash": "77e605eb9e582d11671abeda048f3ccc8f2864fa7c7f4e1ae5603d887a35e192",
+   "slots": [
+    "player",
+    "enemy:snow_bat",
+    "enemy:icicle_imp",
+    "proj:icicle_imp",
+    "boss:rime_warden",
+    "proj:rime_warden",
+    "npc:old_tamsin",
+    "item:ember_boots",
+    "item:heart_berry",
+    "item:warm_tea",
+    "weapon:watch_blade",
     "weapon:ember_shot",
     "proj:ember_shot"
    ]

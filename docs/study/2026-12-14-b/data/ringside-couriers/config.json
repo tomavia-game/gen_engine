@@ -1,0 +1,29 @@
+{
+  "order": 1,
+  "round_a": true,
+  "slug": "ringside-couriers",
+  "kind": "Round A's prompt and answers again. city open world, sci-fi, chase camera, plan review with one change",
+  "prompt": "An open-world city game on a rain-soaked orbital ring station. I am a hover-bike courier who smuggles medicine past corporate security. I can take any hover-bike or cargo hauler I find, earn the trust of two rival dock crews, lose the security patrols when they chase me, and at the end break into the Governor's spire to switch the station's medicine supply back on.",
+  "answers": {
+    "structure": "open_world",
+    "camera": "chase",
+    "size": "M",
+    "difficulty": "standard",
+    "narrative": "rich"
+  },
+  "review": true,
+  "changes": [
+    "Make the last mission start with a chase on hover-bikes before the fight in the spire, and give me a companion from one of the dock crews."
+  ],
+  "controls": {
+    "preset": "wasd",
+    "touch": {
+      "stick": "left",
+      "size": "large"
+    }
+  },
+  "revisions": [
+    "Add a hover-bike chase through Neon Mile right before the fight in the Governor's spire.",
+    "Make the security patrols tougher and quicker to notice me."
+  ]
+}

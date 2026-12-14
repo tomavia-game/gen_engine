@@ -19,6 +19,7 @@ import { clearSpares, sparedFoe } from "../logic/quests";
 import { gateOpen, type GateSpec } from "../logic/gates";
 import { handedInLater } from "../logic/quests";
 import { waveRegions } from "../logic/waves";
+import { canWalk, walkMask } from "../world/reach";
 import type { Act, Placement } from "./knowledge";
 import { abilityNoun, bossName, flagOpens, enemyCount, enemyName, itemCount, itemOne, itemPlural, landmarkName, npcName, questName } from "./names";
 import { districtSpot, doorPhrase, type Ctx } from "./places";
@@ -340,11 +341,16 @@ export class Planner {
     // whom is one of those asked for: the step is to defeat them, and the reason says the door opens then.
     // Without it the guide pointed through the wall at a foe in the next room and the player (and the bot: a
     // stored game softlocked there) could not tell why the door was shut.
-    // Only when none of those asked for shares the player's room (without rooms: stands near): with one at hand
-    // (the player's own room, while a later sealed room holds other foes behind its shut door) the step stays
-    // the foe asked for.
-    const proom = this.g.roomOf(c.px, this.g.side ? c.py - 0.1 : c.py);
+    // Only when none of those asked for can be walked to now (world/reach.ts: a flood over the live grid, where
+    // shut doors are solid): with one in reach (the player's own room, or another through an open door, while a
+    // sealed room holds other foes behind its shut door) the step stays the foe asked for. Planning for another
+    // area than the loaded one keeps the old test: sharing the player's room (without rooms: standing near).
+    const loaded = c.area === this.g.area.id;
+    const proom = loaded ? "" : this.g.roomOf(c.px, this.g.side ? c.py - 0.1 : c.py);
+    const mask = walkMask(this.g.player.mask);
+    const ox = Math.floor(c.px), oy = Math.floor(this.g.side ? c.py - 0.1 : c.py);
     const atHand = near.some((n) => {
+      if (loaded) return canWalk(this.g.grid, mask, ox, oy, Math.floor(n.x), Math.floor(n.y));
       const e = this.g.get(n.id);
       return proom ? e?.room === proom : Math.abs(n.x - c.px) < 12 && Math.abs(n.y - c.py) < 9;
     });

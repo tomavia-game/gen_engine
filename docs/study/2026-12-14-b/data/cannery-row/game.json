@@ -1,0 +1,26 @@
+{
+  "id": "rpcrzhsdpczbrktn",
+  "title": "Fog and Rye",
+  "tagline": "Run liquor past the police, shoot out with the Crane Gang, and take your docks back.",
+  "synopsis": "You are Cal Rourke, a bootlegger back from five years in prison. Steal trucks, haul Liquor Crates to Pier Six, and win gunfights against the Crane Gang across the harbour. Use the Foghorn's fog to lose the police, then storm Crane Cannery and defeat Silas Crane.",
+  "view": "top",
+  "render": "3d",
+  "version": 1,
+  "specUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/rpcrzhsdpczbrktn/v1/bundle.json",
+  "assetsUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/rpcrzhsdpczbrktn/v1/assets.json",
+  "thumbUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/rpcrzhsdpczbrktn/a/20af954c1b-titlecard.jpg",
+  "published": true,
+  "createdAt": 1797253188398,
+  "mature": true,
+  "themes": [
+    "violence",
+    "guns",
+    "crime",
+    "police",
+    "gore",
+    "language"
+  ],
+  "open": true,
+  "difficulty": "tough",
+  "contentVersion": 1
+}
