@@ -1,18 +1,19 @@
 # Round A issues
 
-124 GitHub issues; tracking issue [#123](https://github.com/tomavia-game/gen_engine/issues/123). Label `study-2026-12-14`; each also carries `stream:<owner>`, `area:<package>` and `severity:<level>`. Source: `issues-a.json` (filed with `scripts/study/file-issues.mjs`); comments added to existing issues from the real-player passes: `issues-a-additions.json` (49). What to check for each after a deploy: `CHECK-AFTER-DEPLOY.md`.
+135 GitHub issues; tracking issue [#123](https://github.com/tomavia-game/gen_engine/issues/123). Label `study-2026-12-14`; each also carries `stream:<owner>`, `area:<package>` and `severity:<level>`. Source: `issues-a.json` (filed with `scripts/study/file-issues.mjs`); comments added to existing issues from the real-player passes: `issues-a-additions.json` (52). What to check for each after a deploy: `CHECK-AFTER-DEPLOY.md`.
 
 | Owner | Blocker | Major | Minor | Polish | Total |
 |---|---|---|---|---|---|
 | B | 0 | 3 | 1 | 2 | 6 |
-| C | 0 | 0 | 7 | 2 | 9 |
-| D | 0 | 3 | 0 | 4 | 7 |
+| C | 0 | 0 | 8 | 3 | 11 |
+| D | 0 | 3 | 0 | 5 | 8 |
+| E | 0 | 0 | 1 | 1 | 2 |
 | F | 0 | 2 | 0 | 2 | 4 |
-| G | 0 | 6 | 2 | 1 | 9 |
-| I | 0 | 7 | 4 | 0 | 11 |
-| K | 2 | 8 | 23 | 4 | 37 |
+| G | 0 | 7 | 2 | 1 | 10 |
+| I | 0 | 7 | 5 | 1 | 13 |
+| K | 2 | 8 | 26 | 4 | 40 |
 | L | 4 | 8 | 22 | 7 | 41 |
-| **All** | 6 | 37 | 59 | 22 | 124 |
+| **All** | 6 | 38 | 65 | 26 | 135 |
 
 ## Stream B
 
@@ -29,7 +30,7 @@
 
 | Issue | Severity | Area | What | Per-game ids |
 |---|---|---|---|---|
-| [#90](https://github.com/tomavia-game/gen_engine/issues/90) | minor | sim | "Drive to" for a goat you ride: mounts are worded as cars | sky-shepherd-09 |
+| [#90](https://github.com/tomavia-game/gen_engine/issues/90) | minor | sim | "Drive to" for a goat you ride: mounts are worded as cars | sky-shepherd-09, sky-shepherd-27 |
 | [#91](https://github.com/tomavia-game/gen_engine/issues/91) | minor | sim | Riding a mount over a building's doorway takes the rider inside on foot | sky-shepherd-14 |
 | [#130](https://github.com/tomavia-game/gen_engine/issues/130) | minor | sim | The Revolver the story hands over has no rounds, and the tutorial tells the player to fire it | cannery-row-22, ringside-couriers-27 |
 | [#131](https://github.com/tomavia-game/gen_engine/issues/131) | minor | sim | The Beer Truck is no faster than running, so the timed crate run is done on foot | cannery-row-27 |
@@ -38,6 +39,8 @@
 | [#153](https://github.com/tomavia-game/gen_engine/issues/153) | minor | runtime | A companion's orders take the action keys: with Moss beside you the Drip Loft cannot be bought | ringside-couriers-28, cannery-row-31 |
 | [#154](https://github.com/tomavia-game/gen_engine/issues/154) | minor | runtime | A key press meant for the last dialogue restarted the game from the end card: the first win was lost | hotel-heron-23 |
 | [#157](https://github.com/tomavia-game/gen_engine/issues/157) | polish | runtime | The weapon card says "No ammo needed" for the Fire Bottle, a counted throwable | cannery-row-33 |
+| [#158](https://github.com/tomavia-game/gen_engine/issues/158) | minor | runtime | On a mount with library art the rider is not drawn: a saddled horse runs off with nobody on it | sky-shepherd-19 |
+| [#162](https://github.com/tomavia-game/gen_engine/issues/162) | polish | sim | A person standing by the mount takes E: "Get on the Bramble" opens Barley's lines instead | sky-shepherd-23 |
 
 ## Stream D
 
@@ -48,8 +51,16 @@
 | [#114](https://github.com/tomavia-game/gen_engine/issues/114) | polish | verify | verify's flag.unused is false for flags read by barks and endings, so its real warnings get ignored | cannery-row-16 |
 | [#115](https://github.com/tomavia-game/gen_engine/issues/115) | polish | verify | verify false alarms: "Tame" is not a verb, a shop unaffordable in a rich game | sky-shepherd-17 |
 | [#126](https://github.com/tomavia-game/gen_engine/issues/126) | major | runtime | In a side-view boss fight the boss bar and caption cover the floor, hiding the player | clockwork-mouse-15 |
-| [#140](https://github.com/tomavia-game/gen_engine/issues/140) | polish | runtime | Open-world HUD boxes overlap or cut their text: call card over the objective, toast over the chip | cannery-row-28, ringside-couriers-34 |
+| [#140](https://github.com/tomavia-game/gen_engine/issues/140) | polish | runtime | Open-world HUD boxes overlap or cut their text: call card over the objective, toast over the chip | cannery-row-28, ringside-couriers-34, sky-shepherd-28 |
 | [#141](https://github.com/tomavia-game/gen_engine/issues/141) | polish | runtime | The tracker cuts quest titles longer than about 30 letters: "GUARD THE PUMPKIN FIELD TILL D..." | pumpkin-watch-14 |
+| [#161](https://github.com/tomavia-game/gen_engine/issues/161) | polish | runtime | A bark's speech bubble grows to a quarter of the screen when the speaker is near the camera | sky-shepherd-22 |
+
+## Stream E
+
+| Issue | Severity | Area | What | Per-game ids |
+|---|---|---|---|---|
+| [#166](https://github.com/tomavia-game/gen_engine/issues/166) | minor | pipeline | "Make the crows a little slower" left their speed alone and lowered power and aggression instead | pumpkin-watch-live-1 |
+| [#168](https://github.com/tomavia-game/gen_engine/issues/168) | polish | server | A revision of a private draft ends as "published" while the game stays unpublished at version 0 | pumpkin-watch-live-3 |
 
 ## Stream F
 
@@ -73,6 +84,7 @@
 | [#116](https://github.com/tomavia-game/gen_engine/issues/116) | polish | worldgen | "Bigger and bigger waves" are 3 to 7 enemies each, 47 in the whole night | pumpkin-watch-10 |
 | [#124](https://github.com/tomavia-game/gen_engine/issues/124) | major | verify | Tough is not tough: a "tough precision platformer" is won from a fresh start in 37 seconds with no death | clockwork-mouse-04 |
 | [#125](https://github.com/tomavia-game/gen_engine/issues/125) | major | sim | Each fall puts the Stag back to full health while the waves run on: the boss must be won in one life | pumpkin-watch-11 |
+| [#167](https://github.com/tomavia-game/gen_engine/issues/167) | major | pipeline | A one-enemy revision re-balanced the boss: the Stag's health went from x1.46 to x2.31 and its damage from x1.05 to x1.34 | pumpkin-watch-live-2 |
 
 ## Stream I
 
@@ -89,6 +101,8 @@
 | [#89](https://github.com/tomavia-game/gen_engine/issues/89) | minor | assets | A 1930s town gets modern cars and a vending machine: no era axis, no period art | cannery-row-08 |
 | [#129](https://github.com/tomavia-game/gen_engine/issues/129) | minor | pipeline | A landmark is drawn as a fire hydrant as tall as a two-storey house, in the opening view | cannery-row-20, ringside-couriers-30 |
 | [#146](https://github.com/tomavia-game/gen_engine/issues/146) | major | pipeline | The rain-soaked orbital station is drawn as a dry red-brick old town under a blue sky | ringside-couriers-25 |
+| [#163](https://github.com/tomavia-game/gen_engine/issues/163) | polish | pipeline | A safehouse bed inside a cottage is drawn as a whole log cabin | sky-shepherd-24 |
+| [#165](https://github.com/tomavia-game/gen_engine/issues/165) | minor | pipeline | A village district's open ground is indoor wooden floorboards, meeting the meadow in straight seams | sky-shepherd-26 |
 
 ## Stream K
 
@@ -100,7 +114,7 @@
 | [#40](https://github.com/tomavia-game/gen_engine/issues/40) | major | pipeline | The ending choice is never offered, comes after the win, or does nothing it promises | ringside-couriers-02, cannery-row-05, sky-shepherd-13 |
 | [#41](https://github.com/tomavia-game/gen_engine/issues/41) | major | pipeline | Promised seals are not built: the final area is open from the start, keys and bells open nothing | ringside-couriers-03, sky-shepherd-11 |
 | [#42](https://github.com/tomavia-game/gen_engine/issues/42) | major | pipeline | The ladder cuts chases to plain drives, including the hover-bike chase asked for in plan review | ringside-couriers-04 |
-| [#43](https://github.com/tomavia-game/gen_engine/issues/43) | major | pipeline | A "no fighting" open world ships with a sword-swinging crook, a defeat stage and a boss | sky-shepherd-02 |
+| [#43](https://github.com/tomavia-game/gen_engine/issues/43) | major | pipeline | A "no fighting" open world ships with a sword-swinging crook, a defeat stage and a boss | sky-shepherd-02, sky-shepherd-25 |
 | [#44](https://github.com/tomavia-game/gen_engine/issues/44) | major | worldgen | Floating sky islands, rope bridges and wind roads come out as one continuous ground with dirt paths | sky-shepherd-04 |
 | [#45](https://github.com/tomavia-game/gen_engine/issues/45) | major | pipeline | A build that cannot be proven spends ten minutes and the whole model budget before it fails | ice-shelf-03 |
 | [#46](https://github.com/tomavia-game/gen_engine/issues/46) | major | pipeline | ensureTargets puts targets in the wrong place or copies one: stashes at home, "3 Relay Mast As" | cannery-row-03, ringside-couriers-09 |
@@ -131,6 +145,9 @@
 | [#151](https://github.com/tomavia-game/gen_engine/issues/151) | minor | sim | Street events send the player into a district that is still locked: a trader "in the Tar Yards" in act 2 | cannery-row-30 |
 | [#152](https://github.com/tomavia-game/gen_engine/issues/152) | minor | pipeline | The finale is offered 180 m from where the mission before ends, by the Cannery gate the key already opens | cannery-row-32 |
 | [#156](https://github.com/tomavia-game/gen_engine/issues/156) | polish | sim | The "!" job marker hangs over people with no job to offer: a companion, a giver with nothing left | ringside-couriers-31 |
+| [#159](https://github.com/tomavia-game/gen_engine/issues/159) | minor | worldgen | A shop stall is placed on a house's doorway: walking up to the shopkeeper takes the player inside | sky-shepherd-20 |
+| [#160](https://github.com/tomavia-game/gen_engine/issues/160) | minor | runtime | After leaving a building the chase camera is inside the roof or a wall | sky-shepherd-21 |
+| [#164](https://github.com/tomavia-game/gen_engine/issues/164) | minor | sim | The hunger hint is shown in a game with no hunger, and the taming food sits on the eat key | sky-shepherd-25 |
 
 ## Stream L
 

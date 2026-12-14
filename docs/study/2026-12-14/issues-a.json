@@ -170,7 +170,8 @@
     "severity": "major",
     "title": "[K] A \"no fighting\" open world ships with a sword-swinging crook, a defeat stage and a boss",
     "seen": [
-      "sky-shepherd-02"
+      "sky-shepherd-02",
+      "sky-shepherd-25"
     ],
     "games": [
       "sky-shepherd"
@@ -988,7 +989,8 @@
     "severity": "minor",
     "title": "[C] \"Drive to\" for a goat you ride: mounts are worded as cars",
     "seen": [
-      "sky-shepherd-09"
+      "sky-shepherd-09",
+      "sky-shepherd-27"
     ],
     "games": [
       "sky-shepherd"
@@ -1758,7 +1760,8 @@
     "title": "[D] Open-world HUD boxes overlap or cut their text: call card over the objective, toast over the chip",
     "seen": [
       "cannery-row-28",
-      "ringside-couriers-34"
+      "ringside-couriers-34",
+      "sky-shepherd-28"
     ],
     "games": [
       "cannery-row"
@@ -2024,5 +2027,170 @@
     ],
     "body": "**Severity:** polish · **Area:** runtime · **Owner:** stream C · **Seen in:** Fog and Rye (`cannery-row`, game `4i84b8mgvg9kd665`)\n\n## What the player sees\nIn Fog and Rye the weapon card reads \"FIRE BOTTLE No ammo needed\" while its button shows a count badge \"3\".\n\n## Steps to reproduce\nData: `docs/study/2026-12-14/data/cannery-row/bundle.json` (seed `spec.meta.seed` = 735423814, balance `{\"victor_krall.hp\":1.34,\"victor_krall.damage\":0.32}`). Saved states are in each folder's `states.tar.gz`; load one in Node with `sim.load(st.sim)` on `createSim({spec, world: buildWorld(spec, spec.meta.seed), seed: spec.meta.seed, balance})`, or in the play page with `p.sim.load(st.sim); p.loaded()` on `document.querySelector('[data-gen-player]').__genPlayer` (see `data/README.md`). Real-player shots (`live/`, `live-states/`) are in the study's run folders; the evidence images below are copies.\n\n1. Fog and Rye (seed 735423814): after Ike's Back Room, select the Fire Bottle (`states/guns_on_the_pier.json`).\n\n## Evidence\n- Pass 2 `061` to `070`. Doc: [cannery-row.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/cannery-row.md) (`cannery-row-33`).\n\n## Cause\nCONFIRMED that the string is a fallback (checked for this list): `packages/runtime/src/ui/open/OpenHud.tsx` line 283 and `WeaponWheel.tsx` line 57 print \"No ammo needed\" for any weapon without an ammo item; thrown specials are counted by their own item.\n\n## Why the build did not catch it\nNo HUD text check for weapons.\n\n## Expected\n\"3 left\" (or \"Throws: 3\") for counted throwables.\n\n## Check to add\n- Runtime test: the weapon card for a weapon counted by its own item shows the count, not \"No ammo needed\".\n\n## Done when\n- [ ] The fix is in, in the package named above.\n- [ ] The check above exists and fails on today's behaviour (run it on the study bundle before the fix).\n- [ ] Test passes in the HUD and the wheel.\n- [ ] An entry in `docs/study/ROOT-CAUSES.md` under \"runtime\" (symptom, root cause, fix, check).\n- [ ] `pnpm --filter <package> typecheck` and `pnpm vitest run packages/<name>` pass for every package touched (open-world changes: the acceptance run too).",
     "number": 157
+  },
+  {
+    "key": "a-125",
+    "owner": "C",
+    "area": "runtime",
+    "severity": "minor",
+    "title": "[C] On a mount with library art the rider is not drawn: a saddled horse runs off with nobody on it",
+    "seen": [
+      "sky-shepherd-19"
+    ],
+    "games": [
+      "sky-shepherd"
+    ],
+    "body": "**Severity:** minor · **Area:** runtime · **Owner:** stream C · **Seen in:** Woolwind (`sky-shepherd`, game `mzx2mip3axz69yff`)\n\n## What the player sees\nFrom the moment Juniper gets on the Bramble (the \"sky-goat\"), the screen shows a brown horse with an empty saddle and Juniper nowhere. Riding is what the player does most in this game. ![riderless](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/img/sky-shepherd-03-riderless-goat.webp)\n\n## Steps to reproduce\nData: `docs/study/2026-12-14/data/sky-shepherd/bundle.json` (seed `spec.meta.seed`); saved states in `states.tar.gz`, loaded as `data/README.md` says. Real player: pass 1 (`data/sky-shepherd/live/report.md`), 456 s continuous from a fresh start.\n\n1. Fresh start, or `states/over_the_long_rope_bridge-1.json`.\n2. Walk to the Bramble at Home Fold, press E, ride.\n\n## Evidence\n- Pass 1 frames `062` to `067` (340 to 456 s). Doc: [sky-shepherd.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/sky-shepherd.md) (`sky-shepherd-19`).\n\n## Cause\nPartly confirmed in code: `filterEntities` in `packages/runtime/src/render3d/open/OpenWorld3D.ts` drops the player's walker while `Flag.Driving` is set, and `render3d/open/vehicles.ts` draws a mount that has directional art without a rider; the `rider` flag only reaches `buildVehicleGeometry`, the fallback used when there is no art. Library mounts are painted with no rider on purpose.\n\n## Why the build did not catch it\nThe visual check was skipped for this game, and no runtime test draws a mounted player with mount art.\n\n## Expected\nThe player is seen on the mount (the player's card on the saddle, or a mounted sprite), in all three cameras.\n\n## Check to add\n- Runtime test: with a mount that has art and the player riding, the scene holds a rider drawn at the saddle.\n\n## Done when\n- [ ] The fix is in, in the package named above.\n- [ ] The check above exists and fails on today's behaviour.\n- [ ] An entry in `docs/study/ROOT-CAUSES.md` (symptom, root cause, fix, check).\n- [ ] `pnpm --filter <package> typecheck` and `pnpm vitest run packages/<name>` pass for every package touched (open-world changes: the acceptance run too).",
+    "number": 158
+  },
+  {
+    "key": "a-126",
+    "owner": "K",
+    "area": "worldgen",
+    "severity": "minor",
+    "title": "[K] A shop stall is placed on a house's doorway: walking up to the shopkeeper takes the player inside",
+    "seen": [
+      "sky-shepherd-20"
+    ],
+    "games": [
+      "sky-shepherd"
+    ],
+    "body": "**Severity:** minor · **Area:** worldgen · **Owner:** stream K · **Seen in:** Woolwind (`sky-shepherd`, game `mzx2mip3axz69yff`)\n\n## What the player sees\nTamsin's Stall is built into the front of a generated house whose doorway is beside her. Going to Tamsin and again leaving her, the player was taken inside that house (twice in one run), into a room with no visible walls or door and a black minimap, and lost 53 s finding the way out. ![inside](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/img/sky-shepherd-04-house-interior-stuck.webp)\n\n## Steps to reproduce\nData: `docs/study/2026-12-14/data/sky-shepherd/bundle.json` (seed `spec.meta.seed`); saved states in `states.tar.gz`, loaded as `data/README.md` says. Real player: pass 1 (`data/sky-shepherd/live/report.md`), 456 s continuous from a fresh start.\n\n1. Fresh start; follow the guide to Tamsin at Tamsin's Stall (the shop place at tile 230, 258).\n2. Talk, then turn toward the Blossom Terraces.\n\n## Evidence\n- Pass 1: entered `int_b13` at 98.3 s and 129.7 s (frames `028`, `038`), stuck until 182 s (`041`). Doc: [sky-shepherd.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/sky-shepherd.md) (`sky-shepherd-20`). How the inside looks is #144.\n\n## Cause\nGuess: the open-world generator puts `explore.interiors` doors on generated houses (`packages/worldgen/src/open/`) without keeping them clear of a place's NPC spot and the approach to it.\n\n## Why the build did not catch it\nThe bots walk around doorways (`onDoorway` in the open bot), so they never enter a building by mistake.\n\n## Expected\nNo enterable doorway within a few tiles of a shopkeeper's, giver's or objective's spot, or on the straight line from the road to it.\n\n## Check to add\n- World check: for every place with a person or an objective, no building doorway lies within the interact reach plus a margin of that spot; run on seeds 1 to 5 of both reference worlds and on this bundle.\n\n## Done when\n- [ ] The fix is in, in the package named above.\n- [ ] The check above exists and fails on today's behaviour.\n- [ ] An entry in `docs/study/ROOT-CAUSES.md` (symptom, root cause, fix, check).\n- [ ] `pnpm --filter <package> typecheck` and `pnpm vitest run packages/<name>` pass for every package touched (open-world changes: the acceptance run too).",
+    "number": 159
+  },
+  {
+    "key": "a-127",
+    "owner": "K",
+    "area": "runtime",
+    "severity": "minor",
+    "title": "[K] After leaving a building the chase camera is inside the roof or a wall",
+    "seen": [
+      "sky-shepherd-21"
+    ],
+    "games": [
+      "sky-shepherd"
+    ],
+    "body": "**Severity:** minor · **Area:** runtime · **Owner:** stream K · **Seen in:** Woolwind (`sky-shepherd`, game `mzx2mip3axz69yff`)\n\n## What the player sees\nComing out of Wren's Cottage (and out of the house at the stall), the whole frame is red roof tile or a red wall for a second or two of play, once with the prompt \"Go in: walk through the door\" on top. ![roof](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/img/sky-shepherd-05-camera-in-roof.webp)\n\n## Steps to reproduce\nData: `docs/study/2026-12-14/data/sky-shepherd/bundle.json` (seed `spec.meta.seed`); saved states in `states.tar.gz`, loaded as `data/README.md` says. Real player: pass 1 (`data/sky-shepherd/live/report.md`), 456 s continuous from a fresh start.\n\n1. Fresh start; go into Wren's Cottage and come out with the chase camera.\n\n## Evidence\n- Pass 1 frames `022` (42 s), `042` (182.5 s), `043` (186 s), `060` (320 s). Doc: [sky-shepherd.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/sky-shepherd.md) (`sky-shepherd-21`). Related: #148 (the camera inside small rooms), #132 (black world after leaving).\n\n## Cause\nGuess: on the change from an interior to the open area the rig (`packages/runtime/src/render3d/open/rig.ts`) sets the camera at its usual offset behind the player, who faces out of the door, so the camera lands inside the house; the rig does not pull in when a building is between it and the player.\n\n## Why the build did not catch it\nNot checked; the visual check was skipped for this game.\n\n## Expected\nThe camera comes out on the street side of the door, or pulls in until nothing solid is between it and the player.\n\n## Check to add\n- Runtime test of the rig: right after an exit through a door in a wall, the segment from the camera to the player crosses no building box.\n\n## Done when\n- [ ] The fix is in, in the package named above.\n- [ ] The check above exists and fails on today's behaviour.\n- [ ] An entry in `docs/study/ROOT-CAUSES.md` (symptom, root cause, fix, check).\n- [ ] `pnpm --filter <package> typecheck` and `pnpm vitest run packages/<name>` pass for every package touched (open-world changes: the acceptance run too).",
+    "number": 160
+  },
+  {
+    "key": "a-128",
+    "owner": "D",
+    "area": "runtime",
+    "severity": "polish",
+    "title": "[D] A bark's speech bubble grows to a quarter of the screen when the speaker is near the camera",
+    "seen": [
+      "sky-shepherd-22"
+    ],
+    "games": [
+      "sky-shepherd"
+    ],
+    "body": "**Severity:** polish · **Area:** runtime · **Owner:** stream D · **Seen in:** Woolwind (`sky-shepherd`, game `mzx2mip3axz69yff`)\n\n## What the player sees\nBarley's bark \"Snort. Rook is near. I do not like it.\" is drawn in letters about 60 px high across the top of the frame, cut at the left edge, under a giant \"!\" marker. ![bubble](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/img/sky-shepherd-06-giant-bark-bubble.webp)\n\n## Steps to reproduce\nData: `docs/study/2026-12-14/data/sky-shepherd/bundle.json` (seed `spec.meta.seed`); saved states in `states.tar.gz`, loaded as `data/README.md` says. Real player: pass 1 (`data/sky-shepherd/live/report.md`), 456 s continuous from a fresh start.\n\n1. Fresh start; walk past Barley at Home Fold with the chase camera.\n\n## Evidence\n- Pass 1 frames `024`, `025` (60 to 66 s), `061` (336 s). Rain Courier's pass 1 saw a bubble run off the screen's edge. Doc: [sky-shepherd.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/sky-shepherd.md) (`sky-shepherd-22`).\n\n## Cause\nGuess: world-anchored bubbles and markers scale with nearness to the camera without a cap and are not kept inside the screen.\n\n## Why the build did not catch it\nThe harness's DOM pass and the build's checks see HUD boxes, not world sprites.\n\n## Expected\nBubbles and markers keep a capped, readable size and stay on screen in all three cameras.\n\n## Check to add\n- Runtime test: a bark from a speaker 1 m from the chase camera is no taller than a set share of the screen and lies wholly inside it.\n\n## Done when\n- [ ] The fix is in, in the package named above.\n- [ ] The check above exists and fails on today's behaviour.\n- [ ] An entry in `docs/study/ROOT-CAUSES.md` (symptom, root cause, fix, check).\n- [ ] `pnpm --filter <package> typecheck` and `pnpm vitest run packages/<name>` pass for every package touched (open-world changes: the acceptance run too).",
+    "number": 161
+  },
+  {
+    "key": "a-129",
+    "owner": "C",
+    "area": "sim",
+    "severity": "polish",
+    "title": "[C] A person standing by the mount takes E: \"Get on the Bramble\" opens Barley's lines instead",
+    "seen": [
+      "sky-shepherd-23"
+    ],
+    "games": [
+      "sky-shepherd"
+    ],
+    "body": "**Severity:** polish · **Area:** sim · **Owner:** stream C · **Seen in:** Woolwind (`sky-shepherd`, game `mzx2mip3axz69yff`)\n\n## What the player sees\nThe guide says \"Get on the Bramble at Home Fold\". Barley stands beside it, and both times the first E opened Barley's lines; the second E mounted.\n\n## Steps to reproduce\nData: `docs/study/2026-12-14/data/sky-shepherd/bundle.json` (seed `spec.meta.seed`); saved states in `states.tar.gz`, loaded as `data/README.md` says. Real player: pass 1 (`data/sky-shepherd/live/report.md`), 456 s continuous from a fresh start.\n\n1. Fresh start; when the guide says to get on the Bramble, walk to it at Home Fold and press E.\n\n## Evidence\n- Pass 1: 66.3 s (`025`) and 336.3 s (`061`); mounted at 340.2 s. Doc: [sky-shepherd.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/sky-shepherd.md) (`sky-shepherd-23`). Related: #153.\n\n## Cause\nGuess: Barley's spot and the starting vehicle's spot are both Home Fold, and Interact goes to the nearest thing, a person before a vehicle, whatever the current step's target is.\n\n## Why the build did not catch it\nThe bot steps to the far side of a target when a person is closer (`closerPerson` in the open bot), so the bots never meet it.\n\n## Expected\nThe current step's target takes E when it is in reach; or people are not placed on the starting vehicle.\n\n## Check to add\n- Sim test: with a person and the step's target vehicle both in reach, Interact acts on the target.\n\n## Done when\n- [ ] The fix is in, in the package named above.\n- [ ] The check above exists and fails on today's behaviour.\n- [ ] An entry in `docs/study/ROOT-CAUSES.md` (symptom, root cause, fix, check).\n- [ ] `pnpm --filter <package> typecheck` and `pnpm vitest run packages/<name>` pass for every package touched (open-world changes: the acceptance run too).",
+    "number": 162
+  },
+  {
+    "key": "a-130",
+    "owner": "I",
+    "area": "pipeline",
+    "severity": "polish",
+    "title": "[I] A safehouse bed inside a cottage is drawn as a whole log cabin",
+    "seen": [
+      "sky-shepherd-24"
+    ],
+    "games": [
+      "sky-shepherd"
+    ],
+    "body": "**Severity:** polish · **Area:** pipeline · **Owner:** stream I · **Seen in:** Woolwind (`sky-shepherd`, game `mzx2mip3axz69yff`)\n\n## What the player sees\nInside Granny Wren's cottage stands a two-storey log cabin with a porch: the safehouse object \"Wren's Safe Bed\" (look tags \"small cottage bed with patchwork quilt\"). ![cabin](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/img/sky-shepherd-09-cabin-in-cottage.webp)\n\n## Steps to reproduce\nData: `docs/study/2026-12-14/data/sky-shepherd/bundle.json` (seed `spec.meta.seed`); saved states in `states.tar.gz`, loaded as `data/README.md` says. Real player: pass 1 (`data/sky-shepherd/live/report.md`), 456 s continuous from a fresh start.\n\n1. Fresh start; walk into Wren's Cottage.\n\n## Evidence\n- Pass 1 frames `009` to `016`, `054` to `059`; asset table: the object uses `prop_log_cabin`. Rain Courier has the same slot filled with a log cabin. Doc: [sky-shepherd.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/sky-shepherd.md) (`sky-shepherd-24`).\n\n## Cause\nGuess: the safehouse slot (`objtype:safehouse:*`) prefers building props, which suits a safehouse on the street and not one placed inside an interior; the look tags (\"bed\") lose to the role (#60).\n\n## Why the build did not catch it\nThe asset table does not flag building-sized props placed inside interiors.\n\n## Expected\nA bed in a room; a building prop only for a safehouse that stands outdoors.\n\n## Check to add\n- Pipeline test: an object placed inside an interior never resolves to a prop tagged as a building.\n\n## Done when\n- [ ] The fix is in, in the package named above.\n- [ ] The check above exists and fails on today's behaviour.\n- [ ] An entry in `docs/study/ROOT-CAUSES.md` (symptom, root cause, fix, check).\n- [ ] `pnpm --filter <package> typecheck` and `pnpm vitest run packages/<name>` pass for every package touched (open-world changes: the acceptance run too).",
+    "number": 163
+  },
+  {
+    "key": "a-131",
+    "owner": "K",
+    "area": "sim",
+    "severity": "minor",
+    "title": "[K] The hunger hint is shown in a game with no hunger, and the taming food sits on the eat key",
+    "seen": [
+      "sky-shepherd-25"
+    ],
+    "games": [
+      "sky-shepherd"
+    ],
+    "body": "**Severity:** minor · **Area:** sim · **Owner:** stream K · **Seen in:** Woolwind (`sky-shepherd`, game `mzx2mip3axz69yff`)\n\n## What the player sees\nOn Tamsin's free Clover Bundles the game says \"Eat Clover Bundle with F, or from your inventory. Food fills your hunger and heals a little.\" The game has no hunger. The quick slot (F) then holds the 4 Clover Bundles, the very item the next step needs for taming: a person who follows the hint eats the only way to finish the mission.\n\n## Steps to reproduce\nData: `docs/study/2026-12-14/data/sky-shepherd/bundle.json` (seed `spec.meta.seed`); saved states in `states.tar.gz`, loaded as `data/README.md` says. Real player: pass 1 (`data/sky-shepherd/live/report.md`), 456 s continuous from a fresh start.\n\n1. Fresh start; talk to Tamsin at her stall and take the Clover Bundles.\n\n## Evidence\n- `log.jsonl` tick 6635 (112 s); frame `037` on. The spec has no `open.needs`. The attack lesson shown later in the same no-fighting game is #43. Doc: [sky-shepherd.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/sky-shepherd.md) (`sky-shepherd-25`).\n\n## Cause\nConfirmed in code: `WILD_ITEM_KINDS.food.gain` in `packages/sim/src/open/wild/logic.ts` gives the hint in every open world, whether or not `open.needs` is on. The clover is of kind `food` because the authoring schema has no kind for bait.\n\n## Why the build did not catch it\nHints are not checked against the systems the spec turns on.\n\n## Expected\nNo hunger hint without `open.needs`; an item a tame step still needs is not put on the eat key, or eating it is refused with a line that says why.\n\n## Check to add\n- Sim test: in a world without `open.needs`, gaining a food item shows no hunger hint; with a pending tame stage that needs the item, the eat action does not spend the last ones needed.\n\n## Done when\n- [ ] The fix is in, in the package named above.\n- [ ] The check above exists and fails on today's behaviour.\n- [ ] An entry in `docs/study/ROOT-CAUSES.md` (symptom, root cause, fix, check).\n- [ ] `pnpm --filter <package> typecheck` and `pnpm vitest run packages/<name>` pass for every package touched (open-world changes: the acceptance run too).",
+    "number": 164
+  },
+  {
+    "key": "a-132",
+    "owner": "I",
+    "area": "pipeline",
+    "severity": "minor",
+    "title": "[I] A village district's open ground is indoor wooden floorboards, meeting the meadow in straight seams",
+    "seen": [
+      "sky-shepherd-26"
+    ],
+    "games": [
+      "sky-shepherd"
+    ],
+    "body": "**Severity:** minor · **Area:** pipeline · **Owner:** stream I · **Seen in:** Woolwind (`sky-shepherd`, game `mzx2mip3axz69yff`)\n\n## What the player sees\nWide stretches between the village and the Blossom Terraces are orange plank flooring with ruler-straight seams against the green meadow. From the chase camera it reads as a huge wooden deck. ![floorboards](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/img/sky-shepherd-07-hopper-floorboards.webp)\n\n## Steps to reproduce\nData: `docs/study/2026-12-14/data/sky-shepherd/bundle.json` (seed `spec.meta.seed`); saved states in `states.tar.gz`, loaded as `data/README.md` says. Real player: pass 1 (`data/sky-shepherd/live/report.md`), 456 s continuous from a fresh start.\n\n1. Fresh start; walk from Meadowfold toward the Blossom Terraces.\n\n## Evidence\n- Pass 1 frames `044` to `053`; `terrain:village:floor` resolves to `tex_village_floor`, a wooden-floor texture (checked in `library/texture/village/`). Doc: [sky-shepherd.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/sky-shepherd.md) (`sky-shepherd-26`). Related: #59.\n\n## Cause\nGuess: the open-world generator paints a district's open ground with its biome's `floor` material, and the village kit's `floor` is an indoor plank floor; the world slots have no outdoor-ground slot for the village biome.\n\n## Why the build did not catch it\nNo check that a district's ground texture is an outdoor one.\n\n## Expected\nGrass, earth or cobbles outdoors, plank floors indoors, and a soft edge between districts.\n\n## Check to add\n- Pipeline or assets test: every biome an open-world district can use resolves its outdoor ground to a texture tagged outdoor.\n\n## Done when\n- [ ] The fix is in, in the package named above.\n- [ ] The check above exists and fails on today's behaviour.\n- [ ] An entry in `docs/study/ROOT-CAUSES.md` (symptom, root cause, fix, check).\n- [ ] `pnpm --filter <package> typecheck` and `pnpm vitest run packages/<name>` pass for every package touched (open-world changes: the acceptance run too).",
+    "number": 165
+  },
+  {
+    "key": "a-133",
+    "owner": "E",
+    "area": "pipeline",
+    "severity": "minor",
+    "title": "[E] \"Make the crows a little slower\" left their speed alone and lowered power and aggression instead",
+    "seen": [
+      "pumpkin-watch-live-1"
+    ],
+    "games": [
+      "pumpkin-watch"
+    ],
+    "body": "**Severity:** minor · **Area:** pipeline · **Owner:** stream E · **Seen in:** Straw Sentinel (`pumpkin-watch`, game `k292gzkv8j4x2zzn`), on the live site after Milestone 1 (12:55 UTC)\n\n## What the player sees\nThe creator asked: \"Make the crows a little slower.\" The revision finished as published in 35 s and listed \"The Night Crow is easier to fight.\" The Night Crow's speed tier is the same before and after (3); its power went from 2 to 1 and its aggression from 3 to 2. The crows fly as fast as before.\n\n## Steps to reproduce\nData: the bundle before is `docs/study/2026-12-14/data/pumpkin-watch/bundle.json`; the revision's record (job `kjkzz44npksdvp33`) is in the study's run folder (`revisions.json`).\n\n1. On a game with a named enemy, ask the Revise panel to make that enemy \"a little slower\".\n2. Compare the enemy's tiers in the bundle before and after.\n\n## Evidence\n- Before: `night_crow` speed 3, power 2, aggression 3. After: speed 3, power 1, aggression 2. Change list as quoted. Cost $0.0011.\n\n## Cause\nGuess: the revise step maps a request about one enemy onto a general \"easier\" change (power and aggression) and has no path that lowers the speed tier, or the model chose the wrong tiers and nothing compares the request's word (\"slower\") with the field changed.\n\n## Why the build did not catch it\nThe revision's check proves the game still plays; it does not check that the change made is the change asked for.\n\n## Expected\nSpeed goes down one tier and the change list says \"The Night Crow is slower.\"; if speed cannot change, the list says so.\n\n## Check to add\n- Pipeline test with a recorded revise answer: \"slower\" for a named enemy changes that enemy's speed tier and nothing else of it; the change line names speed.\n\n## Done when\n- [ ] The fix is in, in the package named above.\n- [ ] The check above exists and fails on today's behaviour.\n- [ ] An entry in `docs/study/ROOT-CAUSES.md` (symptom, root cause, fix, check).\n- [ ] `pnpm --filter <package> typecheck` and `pnpm vitest run packages/<name>` pass for every package touched (open-world changes: the acceptance run too).",
+    "number": 166
+  },
+  {
+    "key": "a-134",
+    "owner": "G",
+    "area": "pipeline",
+    "severity": "major",
+    "title": "[G] A one-enemy revision re-balanced the boss: the Stag's health went from x1.46 to x2.31 and its damage from x1.05 to x1.34",
+    "seen": [
+      "pumpkin-watch-live-2"
+    ],
+    "games": [
+      "pumpkin-watch"
+    ],
+    "body": "**Severity:** major · **Area:** pipeline · **Owner:** stream G · **Seen in:** Straw Sentinel (`pumpkin-watch`, game `k292gzkv8j4x2zzn`), on the live site after Milestone 1 (12:55 UTC)\n\n## What the player sees\nAfter the revision \"Make the crows a little slower.\" the boss nobody asked about is much tougher: its health multiplier went from 1.46 to 2.31 and its damage multiplier from 1.05 to 1.34. The change list says only \"Playtested for a balanced game: our average player beat Thiadoth Vetreir Stag on the second try and finished in about 4 minutes.\" Before the revision the real-player script already lost its first life to this Stag and won the second with 6 of 100 health (#125).\n\n## Steps to reproduce\nData: `docs/study/2026-12-14/data/pumpkin-watch/bundle.json` (before: balance `harvest_moon_stag.hp` 1.46, `.damage` 1.05); after: 2.31 and 1.34 (the revision's record, job `kjkzz44npksdvp33`).\n\n1. On a game built before Milestone 1, ask for any small supported revision.\n2. Compare `balance` before and after.\n\n## Evidence\n- Balance values as above. The game was built on the engine of that morning, where a greeting skipped the waves (#35); on the new engine the waves are played, so the bots arrive at the boss in another state and auto-balance lands elsewhere.\n\n## Cause\nGuess: every revision reruns auto-balance from scratch on the current engine, so a stored game picks up whatever the new engine and the new difficulty windows give, with no bound on how far a multiplier may move in a revision that did not ask for a difficulty change.\n\n## Why the build did not catch it\nThe revision's playtest accepts any balance inside the window; nothing compares it with the balance the creator had.\n\n## Expected\nA revision that does not ask for a difficulty change keeps the stored balance when the game still passes with it; when it must move, the change list says in plain words that the boss got tougher and by about how much.\n\n## Check to add\n- Pipeline test: a revision that touches one enemy's tiers leaves `balance` as stored when the playtest passes with it; when balance moves, `changes` holds a line naming the boss and the direction.\n\n## Done when\n- [ ] The fix is in, in the package named above.\n- [ ] The check above exists and fails on today's behaviour.\n- [ ] An entry in `docs/study/ROOT-CAUSES.md` (symptom, root cause, fix, check).\n- [ ] `pnpm --filter <package> typecheck` and `pnpm vitest run packages/<name>` pass for every package touched (open-world changes: the acceptance run too).",
+    "number": 167
+  },
+  {
+    "key": "a-135",
+    "owner": "E",
+    "area": "server",
+    "severity": "polish",
+    "title": "[E] A revision of a private draft ends as \"published\" while the game stays unpublished at version 0",
+    "seen": [
+      "pumpkin-watch-live-3"
+    ],
+    "games": [
+      "pumpkin-watch"
+    ],
+    "body": "**Severity:** polish · **Area:** server · **Owner:** stream E · **Seen in:** Straw Sentinel (`pumpkin-watch`, game `k292gzkv8j4x2zzn`), on the live site after Milestone 1 (12:55 UTC)\n\n## What the player sees\nThe revision job of a draft that was never published ends with the outcome \"published\". The game record still says `published: false` and `version: 0`, and the count went from 0 to 1 of 3 used. The bundle did change. A creator (or a script) reading the outcome would think the game is now public, and nothing tells the old and the new bundle apart by version.\n\n## Steps to reproduce\nData: job `kjkzz44npksdvp33` on game `k292gzkv8j4x2zzn`; the game record before and after.\n\n1. Make a game and do not publish it.\n2. Ask for a supported revision; read the job's outcome and the game record.\n\n## Evidence\n- Outcome \"published\", 35.5 s; game record `version` 0, `published` false before and after; revisions used 0 then 1.\n\n## Cause\nGuess: the outcome names the step (the new bundle was written) and not the game's state, and the version counter only moves for published games.\n\n## Why the build did not catch it\nStream E's tests cover published games; the study's drafts are the first unpublished ones revised on the live site.\n\n## Expected\nAn outcome word that fits a draft (for example \"saved\"), and a version that goes up with every stored bundle so two bundles can be told apart.\n\n## Check to add\n- Server test: revising an unpublished game returns an outcome that is not \"published\", leaves `published` false and raises the version.\n\n## Done when\n- [ ] The fix is in, in the package named above.\n- [ ] The check above exists and fails on today's behaviour.\n- [ ] An entry in `docs/study/ROOT-CAUSES.md` (symptom, root cause, fix, check).\n- [ ] `pnpm --filter <package> typecheck` and `pnpm vitest run packages/<name>` pass for every package touched (open-world changes: the acceptance run too).",
+    "number": 168
   }
 ]

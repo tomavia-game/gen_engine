@@ -305,5 +305,29 @@
     "seen_add": [],
     "comment": "**Confirmed on screen in Rain Courier (pass 1):** at Pier Nine, Moss says \"Head on to Neon Mile next, boss! Ride the Tide Docks road to get there.\" (`058`). Brakka speaks the stage line as his own: \"Reach the Pier Nine at the Tide Docks, kid! ...\". Doc: [ringside-couriers.md](https://github.com/tomavia-game/gen_engine/blob/claude/dazzling-turing-xmvez6-study/docs/study/2026-12-14/ringside-couriers.md).",
     "posted": true
+  },
+  {
+    "number": 90,
+    "seen_add": [
+      "sky-shepherd-27"
+    ],
+    "comment": "**Also on the HUD (`sky-shepherd-27`, Woolwind, pass 1 frames `062` to `067`):** the ridden goat has a car's dashboard: the vehicle card reads \"Bramble · YOURS\", a speedometer \"0 / 18 / 33 km/h\" and a \"Condition\" bar. `packages/runtime/src/ui/open/OpenHud.tsx` seems to draw one vehicle card for every kind (guess). Expected for a mount: no km/h, and a gallop or stamina bar in place of \"Condition\".",
+    "posted": true
+  },
+  {
+    "number": 140,
+    "seen_add": [
+      "sky-shepherd-28"
+    ],
+    "comment": "**Same defect in Woolwind (`sky-shepherd-28`, pass 1, 4 DOM findings):** the NEXT panel lies over the region banner \"MEADOWFOLD: GRANNY WREN WAITS...\" (`005`) and \"BLOSSOM TERRACES: THREE LOST LAMBS...\" (`045`); the \"Act 1 of 3\" chip is drawn on every dialogue box and modal (`011`, 11 times); the THEN line \"Over the Long Rope Bridge: Drive to the Long Rope Bridge...\" is cut with an ellipsis (`048`, 9 times; that part is #141).",
+    "posted": true
+  },
+  {
+    "number": 43,
+    "seen_add": [
+      "sky-shepherd-25"
+    ],
+    "comment": "**Seen on screen in Woolwind (`sky-shepherd-25`, pass 1):** at tick 13501 (225 s) the tutorial teaches \"Press J to swing Shepherd's Crook.\" in the game asked to have no fighting. The hint comes from `packages/sim/src/guide/hints.ts` for the melee weapon that the repair added. The hunger hint in the same game is filed on its own.",
+    "posted": true
   }
 ]
