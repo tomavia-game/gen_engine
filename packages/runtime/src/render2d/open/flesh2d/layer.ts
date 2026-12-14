@@ -50,13 +50,19 @@ function heart(): Graphics {
 }
 const RING_TINT: Record<BadgeKind, number> = { ally: COL.ally, down: COL.down, tame: COL.tame };
 
+/** Jagged cracks from an impact point near the middle of a tile (tile-local units). */
 function crackShape(): Graphics {
   const g = new Graphics();
-  const lines = [[0.5, 0.45, 0.2, 0.15], [0.5, 0.45, 0.85, 0.25], [0.5, 0.45, 0.3, 0.75], [0.5, 0.45, 0.75, 0.7], [0.3, 0.75, 0.15, 0.62], [0.85, 0.25, 0.92, 0.45]];
-  for (const [a, b, c, d] of lines) g.moveTo(a! * T, b! * T).lineTo(c! * T, d! * T);
-  g.stroke({ width: 4, color: 0x14100c, alpha: 0.85 });
-  for (const [a, b, c, d] of lines.slice(0, 4)) g.moveTo(a! * T + 2, b! * T + 2).lineTo(c! * T + 2, d! * T + 2);
-  g.stroke({ width: 2, color: 0xffffff, alpha: 0.35 });
+  const c = [0.52, 0.46];
+  const arms = [[[0.36, 0.3], [0.18, 0.12]], [[0.66, 0.34], [0.9, 0.16]], [[0.7, 0.55], [0.92, 0.7]], [[0.44, 0.66], [0.3, 0.9]], [[0.3, 0.52], [0.08, 0.5]]];
+  const path = () => {
+    for (const [m, e] of arms) g.moveTo(c[0]! * T, c[1]! * T).lineTo(m![0]! * T, m![1]! * T).lineTo(e![0]! * T, e![1]! * T);
+  };
+  path();
+  g.stroke({ width: 7, color: 0x120e0a, alpha: 0.9, join: "miter" });
+  g.circle(c[0]! * T, c[1]! * T, T * 0.09).fill({ color: 0x120e0a, alpha: 0.85 });
+  path();
+  g.stroke({ width: 2, color: 0xfff4d8, alpha: 0.45 });
   return g;
 }
 

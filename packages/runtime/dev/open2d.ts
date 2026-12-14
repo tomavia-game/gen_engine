@@ -76,7 +76,7 @@ async function main(): Promise<void> {
     const ve = state.open?.vehicle ? state.entities.find((e) => e.id === state.open!.vehicle!.entity) : undefined;
     if (ve) Object.assign(state.entities[0]!, { x: ve.x, y: ve.y });
     const t0 = performance.now();
-    r.frame(state, flesh && i === frames - 8 ? mockFleshEvents(spec, world, state) : [], 1, 1 / 60);
+    r.frame(state, flesh && i === frames - 5 ? mockFleshEvents(spec, world, state) : [], 1, 1 / 60);
     times.push(performance.now() - t0);
     if (i % 10 === 0) await new Promise((res) => requestAnimationFrame(() => res(null)));
   }

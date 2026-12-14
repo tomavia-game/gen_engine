@@ -110,14 +110,14 @@ export function addFleshMock(spec: GameSpec, world: BuiltWorld, state: SimState,
 export function mockFleshEvents(spec: GameSpec, world: BuiltWorld, state: SimState): SimEvent[] {
   const me = state.entities.find((e) => e.id === state.player.entity)!;
   const x = Math.round(me.x), y = Math.round(me.y);
-  // The two rock or ore cells nearest the player, for a hit and a mined block.
+  // The two rock or ore cells nearest the player (clear of the people around it), for a hit and a mined block.
   const area = world.areas[world.startArea]!;
   const ids = world.blocks ?? [];
   const rocks: { x: number; y: number; d: number; id: string }[] = [];
   for (let cy = y - 10; cy <= y + 10; cy++) for (let cx = x - 12; cx <= x + 12; cx++) {
     const id = ids[area.open?.block[cy * area.w + cx] ?? 0] ?? "";
     const kind = spec.blocks?.find((b) => b.id === id)?.kind;
-    if (kind === "rock" || kind === "ore") rocks.push({ x: cx, y: cy, d: (cx - x) ** 2 + (cy - y) ** 2, id });
+    if ((kind === "rock" || kind === "ore") && (cx - x) ** 2 + (cy - y) ** 2 >= 5) rocks.push({ x: cx, y: cy, d: (cx - x) ** 2 + (cy - y) ** 2, id });
   }
   rocks.sort((a, b) => a.d - b.d);
   const rock = rocks[0] ?? { x: x + 3, y: y - 3, id: "stone_rock" };

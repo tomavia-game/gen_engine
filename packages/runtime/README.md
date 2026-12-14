@@ -137,7 +137,28 @@ Every open-world event has a sound (`src/audio/sfx/openSounds.ts`, mapping in `s
 ```bash
 pnpm --filter @gen/runtime exec tsx scripts/open2d-assets.ts      # resolve library art for the open fixtures
 scripts/heavy.sh --browser node packages/runtime/scripts/open2d-shots.mjs --out /tmp/open2d
+# the fleshed-out systems: flesh=1, plus sneak=1 or roof=1
+scripts/heavy.sh --browser node packages/runtime/scripts/open2d-shots.mjs --out /tmp/open2d --q "city_flesh:game=open_saltmarrow&hour=12&flesh=1"
 ```
+
+The systems of docs/FLESHOUT.md are drawn by `render2d/open/flesh2d/`, simply and cheaply (every shape built once, then moved, tinted and faded):
+
+| What | How it reads in 2D |
+|---|---|
+| `EntityView.say`, `say` | A white bubble with the sim's line over the speaker (at most six, nearest first), fading in and out; above the overlay's lighting so it reads at night |
+| Companions, `Flag.Ally`, `companion` | A green ring at the feet and a green chevron overhead; a red ring and red cross while a companion is down; a burst when one joins or gets up |
+| `Flag.Tame`, `tame` | A pink collar ring and a heart overhead; a burst of pink stars when tamed |
+| `open.stealth`, `stealth` | Sight cones on the ground from amber to red with each watcher's notice, "?" over a watcher that noticed, a pulsing "!" over one that spotted; a marker over a tail target (green, amber when too close or behind) |
+| `Flag.Sneaking` | The body dimmed and crouched |
+| `Flag.Raised`, `climb` | Roofs are painted flat, so a raised body stays on its roof with a small lift, a larger body and a drop shadow to the south-east instead of being drawn its height up the screen; dust and a ring on a climb up or down, a pale streak on a zip, a scuff on a vault |
+| `open.event`, `world_event` | A pulsing blue ring and a "!" marker where the street event is |
+| `building` | A warm flash of light at the door on entering or leaving |
+| `block` | Chips in the block's colour and a crack over the tile that deepens with progress (hit); debris, dust and a small shake (mined); a puff (placed) |
+| `needs.crops`, `grown` | Each crop on tilled soil with stalks by stage (shoots, green heads, gold heads when ripe); a sparkle when grown |
+| `needs.fishing`, `fish` | A line from the player to a bobber that turns red and dips on a bite, with a splash; a burst of droplets and stars on a catch |
+| `race`, `secret` | A gold ring burst at the gate; a glint burst and a light where the secret was |
+
+`plan.ts` (what to draw for a state), `events.ts` (the effects of an event, through the shared `render2d/fx.ts` emitters) and `look.ts` (the top-view look of raised and sneaking bodies, applied by `render2d/entities.ts`) are pure and unit-tested; `layer.ts` draws them. The open scene gets the effects, the HUD overlay and the frame's events from `Renderer2D`. Interiors are separate areas without the layer. `flesh2d/mock.ts` adds one of everything to the mock state; proofs are in `docs/feedback/streams/b-visuals/open2d/`.
 
 ## Open worlds in 3D (`src/render3d/open/`)
 
