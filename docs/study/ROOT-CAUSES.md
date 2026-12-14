@@ -44,6 +44,14 @@ Group entries under the area headings below, in issue order. An issue that stays
 - **Check:** `packages/design/src/names.test.ts` ("protects an ordinary-phrase title only where it stands as a name of its own (#107)") and `packages/pipeline/src/units.test.ts` ("leaves an ordinary-phrase title inside a longer name and gives it a plain stand-in alone (#107)", which also runs the finder over the renamer's output). Both fail on the old matcher and renamer.
 - **Round C:**
 
+### #118: after a big cut the briefing repeats the goal three times
+- **Seen in:** clockwork-mouse, round A; severity polish; area pipeline
+- **Symptom:** Tick Tock Climb's goal and both intro lines were the same sentence, "Defeat the Brass Owl in Clock Face."
+- **Root cause:** `refreshText` with `restructured` (`packages/pipeline/src/text/stale.ts`), its empty-intro fallback and `fallback` for `text.intro[0]` set the intro to `[goalTemplate, firstStep]`; the briefing shows the goal above the intro, so line one always repeated it, and with a one-stage main quest the first step is the goal too. `plainTextIssues` checks each line alone.
+- **Fix:** `briefingIntro(spec)` builds one intro line that differs from the goal: the first step, else where the game starts ("Start in the Clock Face."); all three sites use it, and `refreshText` now drops any intro line that repeats the goal or an earlier line (falling back to `briefingIntro`). Commit "text: the briefing never repeats the goal (#118)" on l-w4.
+- **Check:** `packages/pipeline/src/text/sentences.test.ts`, "briefing after a rebuilt main quest (#118)" on the clockwork-mouse bundle; fails on the old `refreshText`.
+- **Round C:**
+
 ## verify
 
 ## sim

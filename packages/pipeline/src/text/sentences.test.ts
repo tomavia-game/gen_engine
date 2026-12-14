@@ -2,15 +2,17 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { endsCutOff, parseSpec, type GameSpec } from "@gen/spec";
-import { dropStale } from "./stale";
+import { dropStale, refreshText } from "./stale";
 import { goalTemplate, questTitleTemplate, trimToSentences } from "./templates";
 import { clip } from "../util/text";
 
-/** Pearls in the Snow (study 2026-12-14, hotel-heron): the game whose lines were cut at "Mr." (#65). */
-const hotel = (): GameSpec => {
-  const url = new URL("../../../../docs/study/2026-12-14/bundles/hotel-heron.json", import.meta.url);
+/** A stored game of the study of 2026-12-14. */
+const study = (slug: string): GameSpec => {
+  const url = new URL(`../../../../docs/study/2026-12-14/bundles/${slug}.json`, import.meta.url);
   return parseSpec(JSON.parse(readFileSync(fileURLToPath(url), "utf8")).spec);
 };
+/** Pearls in the Snow (hotel-heron): the game whose lines were cut at "Mr." (#65). */
+const hotel = () => study("hotel-heron");
 
 describe("sentences with titles (#65)", () => {
   it("dropStale removes a whole sentence, not the part after Mr.", () => {
@@ -55,5 +57,24 @@ describe("clipped model strings (#93)", () => {
     const pitch = "Hold the ice station through the storm. Find the lost signal while Dag Rusk, the ship's quartermaster, works to be the only one who leaves alive.";
     expect(clip(pitch, 120)).toBe("Hold the ice station through the storm.");
     expect(clip("Give it to Sal (his crew fights beside you in the Cannery, he takes half the money)", 80, { clause: true })).toBe("Give it to Sal (his crew fights beside you in the Cannery)");
+  });
+});
+
+describe("briefing after a rebuilt main quest (#118)", () => {
+  it("intro lines never repeat the goal or each other (Tick Tock Climb: one defeat stage)", () => {
+    const s = study("clockwork-mouse");
+    refreshText(s, structuredClone(s), { restructured: true });
+    const norm = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    const lines = [s.text.goal, ...s.text.intro].map(norm);
+    expect(new Set(lines).size).toBe(lines.length);
+    expect(s.text.intro.length).toBeGreaterThan(0);
+  });
+
+  it("drops an intro line that only repeats the goal", () => {
+    const s = study("clockwork-mouse");
+    s.text.intro = [s.text.goal, s.text.goal];
+    refreshText(s, structuredClone(s));
+    expect(s.text.intro).not.toContain(s.text.goal);
+    expect(s.text.intro.length).toBe(1);
   });
 });

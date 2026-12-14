@@ -9,7 +9,7 @@
  *
  * Deterministic: the same specs always give the same rewrites.
  */
-import { splitSentences, type GameSpec, type Issue } from "@gen/spec";
+import { inPlace, splitSentences, type GameSpec, type Issue } from "@gen/spec";
 import { finalBoss } from "../stages/fixes";
 import { abilityPhrase, goneNames, hasSource, namesPhrase, obtainableAbilities, staleNameIssues, stepsGivenBy, unkeptNames, unkeptOpenings } from "@gen/verify";
 import { clip } from "../util/text";
@@ -34,6 +34,31 @@ function firstStep(spec: Spec): string {
   return st ? `${stepPhrase(spec, st.objective)}.` : "";
 }
 
+const sameLine = (a: string, b: string) => a.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim() === b.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+
+/**
+ * Intro lines rebuilt from the final spec. The briefing shows the goal above
+ * them, so they never repeat it or each other: the first step when it differs
+ * from the goal, else where the game starts (#118: a one-stage main quest gave
+ * the goal three times).
+ */
+export function briefingIntro(spec: Spec): string[] {
+  const goal = spec.text.goal || goalTemplate(spec);
+  const start = spec.regions[0] ? `Start ${inPlace(spec.regions[0].name)}.` : "";
+  const out: string[] = [];
+  for (const line of [firstStep(spec), start]) if (line && !sameLine(line, goal) && !out.some((o) => sameLine(o, line))) out.push(line);
+  return out.slice(0, 1);
+}
+
+/** Intro lines that only repeat the goal or an earlier line are dropped; when none is left, `briefingIntro`. */
+function dedupeIntro(spec: Spec): boolean {
+  const kept: string[] = [];
+  for (const l of spec.text.intro) if (!sameLine(l, spec.text.goal) && !kept.some((k) => sameLine(k, l))) kept.push(l);
+  if (kept.length === spec.text.intro.length) return false;
+  spec.text.intro = kept.length ? kept : briefingIntro(spec);
+  return true;
+}
+
 /** What a line at `path` becomes when nothing of it survives, built from the final spec. */
 function fallback(spec: Spec, path: string): string {
   let m: RegExpMatchArray | null;
@@ -44,7 +69,7 @@ function fallback(spec: Spec, path: string): string {
     return boss ? `You defeated ${bossSay(spec, boss)}. You won!` : `You did it: ${lowerFirst(goalTemplate(spec).replace(/\.$/, ""))}.`;
   }
   if (path === "lose.text") return "You fell. Try again from the last checkpoint.";
-  if ((m = path.match(/^text\.intro\[(\d+)\]$/))) return Number(m[1]) === 0 ? goalTemplate(spec) : Number(m[1]) === 1 ? firstStep(spec) : "";
+  if ((m = path.match(/^text\.intro\[(\d+)\]$/))) return briefingIntro(spec)[Number(m[1])] ?? "";
   if ((m = path.match(/^quests\[(\d+)\]\.title$/))) return questTitleTemplate(spec, Number(m[1]));
   if ((m = path.match(/^quests\[(\d+)\]\.desc$/))) {
     const q = spec.quests[Number(m[1])];
@@ -123,7 +148,7 @@ export function refreshText(spec: Spec, authored: Spec, opts: { restructured?: b
   // where every name in them still exists. They are rebuilt from the final game.
   if (opts.restructured) {
     spec.text.goal = goalTemplate(spec);
-    spec.text.intro = [goalTemplate(spec), firstStep(spec)].filter(Boolean);
+    spec.text.intro = briefingIntro(spec);
     const win = fallback(spec, "win.text");
     if (win) spec.win.text = clip(win, limits(spec).get("win.text") ?? 240);
     rewrites.push("text.goal, text.intro, win.text: rebuilt for the simplified main quest");
@@ -152,9 +177,10 @@ export function refreshText(spec: Spec, authored: Spec, opts: { restructured?: b
     if (emptyIntro.length) {
       spec.text.intro = spec.text.intro.filter((_, k) => !emptyIntro.includes(k));
       rewrites.push(`text.intro: ${emptyIntro.length} lines about removed places dropped`);
-      if (!spec.text.intro.length) spec.text.intro = [goalTemplate(spec), firstStep(spec)].filter(Boolean);
+      if (!spec.text.intro.length) spec.text.intro = briefingIntro(spec);
     }
   }
+  if (dedupeIntro(spec)) rewrites.push("text.intro: lines repeating the goal or each other dropped");
   // Mission text, quoted counts and asks against the final stages (text/final.ts).
   rewrites.push(...finalText(spec, authored));
   rewrites.push(...dropUnkeptPromises(spec));
