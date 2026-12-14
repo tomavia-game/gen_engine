@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CATEGORY_LABELS } from "@gen/evals/record";
-import { EstTag, JudgedTag, kindLabel, modelHref, SubNav, suiteHref } from "../../../../components/evals/parts";
+import { EstTag, JudgedTag, KindTag, kindLabel, modelHref, SubNav, suiteHref } from "../../../../components/evals/parts";
 import styles from "../../../../components/evals/evals.module.css";
-import { expectedSubjects, loadEvals, loadRun } from "../../../../lib/evals/data";
+import { expectedSubjects, loadAgreement, loadEvals, loadRun } from "../../../../lib/evals/data";
+import { methodFacts } from "../../../../lib/evals/facts";
 import { betterWords, formatDate, shortCommit, UNIT_WORDS } from "../../../../lib/evals/format";
-import { FINDINGS_TEXT, JUDGING_TEXT, LIVE_CONTEXT_TEXT, METHOD_INTRO, PRICES_TEXT, RANKING_TEXT } from "../../../../lib/evals/method-text";
+import { findingsText, judgingText, LIVE_CONTEXT_TEXT, methodIntro, PRICES_TEXT, RANKING_TEXT } from "../../../../lib/evals/method-text";
 import { coverage, unrankedRuns } from "../../../../lib/evals/rank";
+import { scopeName } from "../../../../lib/evals/suite";
 
 export const dynamic = "force-static";
 
@@ -18,6 +20,7 @@ export const metadata: Metadata = {
 export default function MethodPage() {
   const { index } = loadEvals();
   const cov = coverage(index, expectedSubjects());
+  const facts = methodFacts(index, loadRun, loadAgreement());
   const label = new Map([...expectedSubjects(), ...index.runs.map((r) => r.subject)].map((s) => [s.id, s.label]));
   return (
     <div className="page">
@@ -36,7 +39,7 @@ export default function MethodPage() {
       <section className={styles.section} aria-labelledby="how">
         <h2 id="how">How a run works</h2>
         <div className={styles.prose}>
-          {METHOD_INTRO.map((p) => (
+          {methodIntro(facts).map((p) => (
             <p key={p}>{p}</p>
           ))}
         </div>
@@ -56,7 +59,7 @@ export default function MethodPage() {
           Judged scores <JudgedTag />
         </h2>
         <div className={styles.prose}>
-          {JUDGING_TEXT.map((p) => (
+          {judgingText(facts).map((p) => (
             <p key={p}>{p}</p>
           ))}
         </div>
@@ -76,7 +79,7 @@ export default function MethodPage() {
       <section className={styles.section} aria-labelledby="findings">
         <h2 id="findings">What the ranked runs found</h2>
         <div className={styles.prose}>
-          {FINDINGS_TEXT.map((p) => (
+          {findingsText(facts).map((p) => (
             <p key={p}>{p}</p>
           ))}
         </div>
@@ -157,7 +160,11 @@ export default function MethodPage() {
                       <td className={`${styles.left} ${styles.wrap}`}>{m.about}</td>
                       <td className={styles.left}>{UNIT_WORDS[m.unit]}</td>
                       <td className={styles.left}>{betterWords(m.better)}</td>
-                      <td className={styles.left}>{m.kind === "judged" ? <JudgedTag /> : "measured in code"}</td>
+                      <td className={styles.left} data-kind={m.kind}>
+                        {m.kind === "measured" ? "measured in code" : <KindTag metric={m} />}
+                        {m.scope ? <span className={styles.provider}>{scopeName(m.scope)}</span> : null}
+                        {m.notRankedFor?.length ? <span className={styles.reason}>Not ranked for {m.notRankedFor.map((id) => label.get(id) ?? id).join(", ")}{m.notRankedWhy ? `: ${m.notRankedWhy}` : ""}</span> : null}
+                      </td>
                       <td className={styles.left}>{m.category ? CATEGORY_LABELS[m.category] : <span className={styles.muted}>–</span>}</td>
                     </tr>
                   ))}

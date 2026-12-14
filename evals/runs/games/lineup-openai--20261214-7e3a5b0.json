@@ -409,265 +409,485 @@
    "mean": 20.4,
    "min": 14,
    "max": 31,
-   "n": 5
+   "n": 5,
+   "reps": 1,
+   "repMin": 20.4,
+   "repMax": 20.4,
+   "items": 5,
+   "itemsKey": "60399352c1a6"
   },
   "checklistPassed": {
    "mean": 0.9556,
    "min": 0.778,
    "max": 1,
-   "n": 5
+   "n": 5,
+   "reps": 1,
+   "repMin": 0.9556,
+   "repMax": 0.9556,
+   "items": 5,
+   "itemsKey": "60399352c1a6"
   },
   "compileRepairs": {
    "mean": 6,
    "min": 0,
    "max": 22,
-   "n": 5
+   "n": 5,
+   "reps": 1,
+   "repMin": 6,
+   "repMax": 6,
+   "items": 5,
+   "itemsKey": "60399352c1a6"
   },
   "comprehensionPassed": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 5
+   "n": 5,
+   "reps": 1,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 5,
+   "itemsKey": "60399352c1a6"
   },
   "cuts": {
    "mean": 4,
    "min": 0,
    "max": 10,
-   "n": 5
+   "n": 5,
+   "reps": 1,
+   "repMin": 4,
+   "repMax": 4,
+   "items": 5,
+   "itemsKey": "60399352c1a6"
   },
   "decorCount": {
    "mean": 766.4,
    "min": 46,
    "max": 1958,
-   "n": 5
+   "n": 5,
+   "reps": 1,
+   "repMin": 766.4,
+   "repMax": 766.4,
+   "items": 5,
+   "itemsKey": "60399352c1a6"
   },
   "decorPer1000Tiles": {
    "mean": 22.377,
    "min": 11.409,
    "max": 31.455,
-   "n": 5
+   "n": 5,
+   "reps": 1,
+   "repMin": 22.377,
+   "repMax": 22.377,
+   "items": 5,
+   "itemsKey": "60399352c1a6"
   },
   "degradedStages": {
    "mean": 0,
    "min": 0,
    "max": 0,
-   "n": 5
+   "n": 5,
+   "reps": 1,
+   "repMin": 0,
+   "repMax": 0,
+   "items": 5,
+   "itemsKey": "60399352c1a6"
   },
   "distinctAssets": {
    "mean": 242.8,
    "min": 115,
    "max": 395,
-   "n": 5
+   "n": 5,
+   "reps": 1,
+   "repMin": 242.8,
+   "repMax": 242.8,
+   "items": 5,
+   "itemsKey": "60399352c1a6"
   },
   "distinctDecorSlots": {
    "mean": 34.4,
    "min": 11,
    "max": 50,
-   "n": 5
+   "n": 5,
+   "reps": 1,
+   "repMin": 34.4,
+   "repMax": 34.4,
+   "items": 5,
+   "itemsKey": "60399352c1a6"
   },
   "entityKinds": {
    "mean": 15.4,
    "min": 7,
    "max": 21,
-   "n": 5
+   "n": 5,
+   "reps": 1,
+   "repMin": 15.4,
+   "repMax": 15.4,
+   "items": 5,
+   "itemsKey": "60399352c1a6"
   },
   "errorsBefore": {
    "mean": 2.2,
    "min": 1,
    "max": 3,
-   "n": 5
+   "n": 5,
+   "reps": 1,
+   "repMin": 2.2,
+   "repMax": 2.2,
+   "items": 5,
+   "itemsKey": "60399352c1a6"
   },
   "errorsShipped": {
    "mean": 0,
    "min": 0,
    "max": 0,
-   "n": 5
+   "n": 5,
+   "reps": 1,
+   "repMin": 0,
+   "repMax": 0,
+   "items": 5,
+   "itemsKey": "60399352c1a6"
   },
   "failedCalls": {
    "mean": 0,
    "min": 0,
    "max": 0,
-   "n": 5
+   "n": 5,
+   "reps": 1,
+   "repMin": 0,
+   "repMax": 0,
+   "items": 5,
+   "itemsKey": "60399352c1a6"
   },
   "firstRunErrors": {
    "mean": 2,
    "min": 1,
    "max": 3,
-   "n": 5
+   "n": 5,
+   "reps": 1,
+   "repMin": 2,
+   "repMax": 2,
+   "items": 5,
+   "itemsKey": "60399352c1a6"
   },
   "fullRuns": {
    "mean": 7.6,
    "min": 2,
    "max": 18,
-   "n": 5
+   "n": 5,
+   "reps": 1,
+   "repMin": 7.6,
+   "repMax": 7.6,
+   "items": 5,
+   "itemsKey": "60399352c1a6"
   },
   "gameSeconds": {
    "mean": 200.2,
    "min": 126.9,
    "max": 306.3,
-   "n": 5
+   "n": 5,
+   "reps": 1,
+   "repMin": 200.2,
+   "repMax": 200.2,
+   "items": 5,
+   "itemsKey": "60399352c1a6"
   },
   "gameUsd": {
    "mean": 0.980192,
    "min": 0.48357,
    "max": 1.85891,
-   "n": 5
+   "n": 5,
+   "reps": 1,
+   "repMin": 0.980192,
+   "repMax": 0.980192,
+   "items": 5,
+   "itemsKey": "60399352c1a6"
   },
   "ladderSteps": {
    "mean": 2.8,
    "min": 0,
    "max": 6,
-   "n": 5
+   "n": 5,
+   "reps": 1,
+   "repMin": 2.8,
+   "repMax": 2.8,
+   "items": 5,
+   "itemsKey": "60399352c1a6"
   },
   "ok": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 5
+   "n": 5,
+   "reps": 1,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 5,
+   "itemsKey": "60399352c1a6"
   },
   "passedFirstTime": {
    "mean": 0,
    "min": 0,
    "max": 0,
-   "n": 5
+   "n": 5,
+   "reps": 1,
+   "repMin": 0,
+   "repMax": 0,
+   "items": 5,
+   "itemsKey": "60399352c1a6"
   },
   "pipelineSeconds": {
    "mean": 195.48,
    "min": 123.7,
    "max": 301.5,
-   "n": 5
+   "n": 5,
+   "reps": 1,
+   "repMin": 195.48,
+   "repMax": 195.48,
+   "items": 5,
+   "itemsKey": "60399352c1a6"
   },
   "regionsAuthored": {
    "mean": 4.4,
    "min": 3,
    "max": 6,
-   "n": 5
+   "n": 5,
+   "reps": 1,
+   "repMin": 4.4,
+   "repMax": 4.4,
+   "items": 5,
+   "itemsKey": "60399352c1a6"
   },
   "regionsKept": {
    "mean": 3.8,
    "min": 1,
    "max": 6,
-   "n": 5
+   "n": 5,
+   "reps": 1,
+   "repMin": 3.8,
+   "repMax": 3.8,
+   "items": 5,
+   "itemsKey": "60399352c1a6"
   },
   "regionsKeptShare": {
    "mean": 0.85,
    "min": 0.25,
    "max": 1,
-   "n": 5
+   "n": 5,
+   "reps": 1,
+   "repMin": 0.85,
+   "repMax": 0.85,
+   "items": 5,
+   "itemsKey": "60399352c1a6"
   },
   "repairRounds": {
    "mean": 0.8,
    "min": 0,
    "max": 2,
-   "n": 5
+   "n": 5,
+   "reps": 1,
+   "repMin": 0.8,
+   "repMax": 0.8,
+   "items": 5,
+   "itemsKey": "60399352c1a6"
   },
   "retries": {
    "mean": 0,
    "min": 0,
    "max": 0,
-   "n": 5
+   "n": 5,
+   "reps": 1,
+   "repMin": 0,
+   "repMax": 0,
+   "items": 5,
+   "itemsKey": "60399352c1a6"
   },
   "schemaSlips": {
    "mean": 0,
    "min": 0,
    "max": 0,
-   "n": 5
+   "n": 5,
+   "reps": 1,
+   "repMin": 0,
+   "repMax": 0,
+   "items": 5,
+   "itemsKey": "60399352c1a6"
   },
   "seconds": {
    "mean": 200.2,
    "min": 126.9,
    "max": 306.3,
-   "n": 5
+   "n": 5,
+   "reps": 1,
+   "repMin": 200.2,
+   "repMax": 200.2,
+   "items": 5,
+   "itemsKey": "60399352c1a6"
   },
   "shipped": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 5
+   "n": 5,
+   "reps": 1,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 5,
+   "itemsKey": "60399352c1a6"
   },
   "slotsGenerated": {
    "mean": 0,
    "min": 0,
    "max": 0,
-   "n": 5
+   "n": 5,
+   "reps": 1,
+   "repMin": 0,
+   "repMax": 0,
+   "items": 5,
+   "itemsKey": "60399352c1a6"
   },
   "slotsMissing": {
    "mean": 0,
    "min": 0,
    "max": 0,
-   "n": 5
+   "n": 5,
+   "reps": 1,
+   "repMin": 0,
+   "repMax": 0,
+   "items": 5,
+   "itemsKey": "60399352c1a6"
   },
   "slotsResolved": {
    "mean": 126.4,
    "min": 44,
    "max": 198,
-   "n": 5
+   "n": 5,
+   "reps": 1,
+   "repMin": 126.4,
+   "repMax": 126.4,
+   "items": 5,
+   "itemsKey": "60399352c1a6"
   },
   "staticRemovals": {
    "mean": 0.2,
    "min": 0,
    "max": 1,
-   "n": 5
+   "n": 5,
+   "reps": 1,
+   "repMin": 0.2,
+   "repMax": 0.2,
+   "items": 5,
+   "itemsKey": "60399352c1a6"
   },
   "storyMissionsAuthored": {
    "mean": 10.5,
    "min": 10,
    "max": 11,
-   "n": 2
+   "n": 2,
+   "reps": 1,
+   "repMin": 10.5,
+   "repMax": 10.5,
+   "items": 2,
+   "itemsKey": "10e35405d9af"
   },
   "storyMissionsKept": {
    "mean": 10,
    "min": 9,
    "max": 11,
-   "n": 2
+   "n": 2,
+   "reps": 1,
+   "repMin": 10,
+   "repMax": 10,
+   "items": 2,
+   "itemsKey": "10e35405d9af"
   },
   "textIssuesAfter": {
    "mean": 0,
    "min": 0,
    "max": 0,
-   "n": 5
+   "n": 5,
+   "reps": 1,
+   "repMin": 0,
+   "repMax": 0,
+   "items": 5,
+   "itemsKey": "60399352c1a6"
   },
   "textIssuesBefore": {
    "mean": 0.4,
    "min": 0,
    "max": 1,
-   "n": 5
+   "n": 5,
+   "reps": 1,
+   "repMin": 0.4,
+   "repMax": 0.4,
+   "items": 5,
+   "itemsKey": "60399352c1a6"
   },
   "tokensOut": {
    "mean": 25293.6,
    "min": 11819,
    "max": 51551,
-   "n": 5
+   "n": 5,
+   "reps": 1,
+   "repMin": 25293.6,
+   "repMax": 25293.6,
+   "items": 5,
+   "itemsKey": "60399352c1a6"
   },
   "truncatedCalls": {
    "mean": 0,
    "min": 0,
    "max": 0,
-   "n": 5
+   "n": 5,
+   "reps": 1,
+   "repMin": 0,
+   "repMax": 0,
+   "items": 5,
+   "itemsKey": "60399352c1a6"
   },
   "usd": {
    "mean": 0.980192,
    "min": 0.48357,
    "max": 1.85891,
-   "n": 5
+   "n": 5,
+   "reps": 1,
+   "repMin": 0.980192,
+   "repMax": 0.980192,
+   "items": 5,
+   "itemsKey": "60399352c1a6"
   },
   "warnsBefore": {
    "mean": 9.4,
    "min": 2,
    "max": 24,
-   "n": 5
+   "n": 5,
+   "reps": 1,
+   "repMin": 9.4,
+   "repMax": 9.4,
+   "items": 5,
+   "itemsKey": "60399352c1a6"
   },
   "warnsShipped": {
    "mean": 11,
    "min": 4,
    "max": 25,
-   "n": 5
+   "n": 5,
+   "reps": 1,
+   "repMin": 11,
+   "repMax": 11,
+   "items": 5,
+   "itemsKey": "60399352c1a6"
   },
   "worldComplexity": {
    "mean": 314.8,
    "min": 144,
    "max": 485,
-   "n": 5
+   "n": 5,
+   "reps": 1,
+   "repMin": 314.8,
+   "repMax": 314.8,
+   "items": 5,
+   "itemsKey": "60399352c1a6"
   }
  },
  "notes": [],

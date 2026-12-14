@@ -38,11 +38,12 @@ const config = loadConfig(process.env);
 const rows = await republishGames({ storage: createStorage(config), pipeline: selectPipeline(config.pipeline) }, ids, { apply, env: process.env, mark });
 for (const r of rows) {
   const verdict = { unchanged: "passes", would_republish: "passes with new numbers", would_repair: "passes after a code repair", republished: "republished", not_proved: "fails", skipped: "skipped" }[r.outcome];
-  console.log(`::notice title=${verdict}::${r.id} "${r.title}": ${r.note}${r.codes?.length ? ` [${r.codes.join(", ")}]` : ""}${r.seconds !== undefined ? ` (${r.seconds} s)` : ""}`);
+  const withConditions = r.conditions?.length && r.outcome !== "not_proved" && r.outcome !== "skipped";
+  console.log(`::notice title=${verdict}${withConditions ? ", with known conditions" : ""}::${r.id} "${r.title}": ${r.note}${withConditions ? `; ${r.conditions!.join(" ")}` : ""}${r.codes?.length ? ` [${r.codes.join(", ")}]` : ""}${r.seconds !== undefined ? ` (${r.seconds} s)` : ""}`);
   for (const n of r.repairs ?? []) console.log(`  repair: ${n}`);
   for (const n of r.notes) console.log(`  ${n}`);
 }
 const count = (o: string) => rows.filter((r) => r.outcome === o).length;
-console.log(`::notice title=Republish ${apply ? "run" : "check"}::${rows.length} games: ${count("unchanged")} pass as they are, ${count("would_republish") + rows.filter((r) => r.outcome === "republished" && !r.repairs?.length).length} pass with new numbers, ${count("would_repair") + rows.filter((r) => r.outcome === "republished" && r.repairs?.length).length} pass after a code repair, ${count("not_proved")} fail, ${count("skipped")} skipped`);
+console.log(`::notice title=Republish ${apply ? "run" : "check"}::${rows.length} games: ${count("unchanged")} pass as they are, ${count("would_republish") + rows.filter((r) => r.outcome === "republished" && !r.repairs?.length).length} pass with new numbers, ${count("would_repair") + rows.filter((r) => r.outcome === "republished" && r.repairs?.length).length} pass after a code repair, ${count("not_proved")} fail, ${count("skipped")} skipped; of those that pass, ${rows.filter((r) => r.conditions?.length && r.outcome !== "not_proved" && r.outcome !== "skipped").length} pass with known conditions`);
 // A check reports; only a run that was asked to publish and could not fails the workflow.
 if (apply && rows.some((r) => r.outcome === "skipped" || r.outcome === "not_proved")) process.exitCode = 1;
