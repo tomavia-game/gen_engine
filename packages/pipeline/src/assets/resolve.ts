@@ -91,6 +91,12 @@ export type ImageKind = keyof typeof IMAGE_CALLS;
  * flat $0.06, which was under the title card's real cost (about $0.066).
  */
 export const imageHold = (kind: ImageKind): number => imageHoldUsd(IMAGE_CALLS[kind]);
+/**
+ * What taking one image holds: the picture's hold, and for a sprite the judge's too (`JUDGE_HOLD_USD`), so the
+ * cap never makes a sprite and then leaves its judge no room (stream B, m2 item 2d). Each part is released when
+ * it settles (`settleImage`, `settleJudge`).
+ */
+export const takeHold = (kind: ImageKind): number => imageHold(kind) + (kind === "sprite" ? JUDGE_HOLD_USD : 0);
 
 /** A fit that marks a slot for a custom sprite. */
 /** Whether an asset's name or tags carry the word (or its plural or singular). */
@@ -115,6 +121,8 @@ export class AssetJob {
   imagesUsed = 0;
   /** Releases of the meter holds of images taken and not yet settled, by kind (`takeImage`, `settleImage`). */
   private holds = new Map<ImageKind, (() => void)[]>();
+  /** Releases of the judge's part of each sprite taken and not yet judged (`takeImage`, `settleJudge`). */
+  private judgeHolds: (() => void)[] = [];
   /** What became of each slot queued for a sprite (the visual plan's record: visuals/base.ts `SpriteOutcome`). */
   private outcomes = new Map<string, SpriteOutcome>();
   /** What came from published games close to this one (run.references): `reference.counts(resolved)`. */
@@ -149,14 +157,14 @@ export class AssetJob {
    */
   private canGenerate(kind: ImageKind = "sprite"): boolean {
     if (this.run.host.env.PIPELINE_NO_IMAGES === "1") return false;
-    return this.imagesUsed < this.maxImages() && this.run.meter.committed + imageHold(kind) <= this.maxUsd();
+    return this.imagesUsed < this.maxImages() && this.run.meter.committed + takeHold(kind) <= this.maxUsd();
   }
 
   /** Why `takeImage` refused: the switch, the count cap or the dollar cap. */
   noImageOutcome(kind: ImageKind = "sprite"): SpriteOutcome {
     if (this.run.host.env.PIPELINE_NO_IMAGES === "1") return { outcome: "images_off", why: "images are switched off for this job" };
     if (this.imagesUsed >= this.maxImages()) return { outcome: "allowance", why: `the game's image allowance (${this.maxImages()}) went to slots ranked above it` };
-    if (this.run.meter.committed + imageHold(kind) > this.maxUsd()) return { outcome: "dollar_cap", why: "the game's spend cap left no room for its image" };
+    if (this.run.meter.committed + takeHold(kind) > this.maxUsd()) return { outcome: "dollar_cap", why: "the game's spend cap left no room for its image" };
     return { outcome: "not_asked", why: "no image was asked for" };
   }
 
@@ -406,6 +414,8 @@ export class AssetJob {
     // Released once, when the call settles or when anything before it threw (stream B c2).
     let settled = false;
     const settle = () => void (!settled && ((settled = true), this.settleImage("sprite")));
+    let judgeSettled = false;
+    const settleJudge = () => void (!judgeSettled && ((judgeSettled = true), this.settleJudge()));
     try {
       const view = spec.meta.view === "side" ? "seen from the side, facing right, full body" : "three-quarter top-down view, full body, facing the viewer slightly right";
       const prompt = `${STYLE_BIBLE} A single game sprite on a fully transparent background, ${view}, centred with a little padding, nothing cropped: ${n.text}.${n.kind === "boss" ? " Large, imposing, readable from far away." : ""}`;
@@ -420,20 +430,21 @@ export class AssetJob {
       // Loaded on demand: sprite processing needs sharp, which searching never does.
       const { processSprite } = await import("@gen/assets/process");
       const processed = await processSprite(img.bytes, { kind: n.kind, id, name: n.text.slice(0, 60), tags: n.text.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).slice(0, 12), roles: n.prefer });
-      const verdict = await judgeSprite(this.run, spec, n, processed.file, () => this.run.meter.committed + JUDGE_HOLD_USD <= this.maxUsd());
+      const verdict = await judgeSprite(this.run, spec, n, processed.file, () => true, { held: true }).finally(settleJudge);
       if (!verdict.ok) return this.reject(n.key, verdict.rejected);
       const ext = processed.file[0] === 0x89 ? "png" : "webp";
       const url = await this.run.host.putAsset(this.run.gameId, `${slug(n.key)}.${ext}`, processed.file, ext === "png" ? "image/png" : "image/webp");
       const asset = { ...processed.asset, id, file: url };
       this.generated.set(n.key, { slot: { asset: id, url }, asset });
       this.spriteFiles.set(n.key, processed.file);
-      this.note(n.key, verdict.judged === "passed" ? { outcome: "generated", why: "made and judged the right kind", judged: "passed" } : { outcome: "generated", why: `made; not judged: ${verdict.why}`, judged: "not_judged" });
+      this.note(n.key, verdict.judged === "passed" ? { outcome: "generated", why: "made and judged the right kind", judged: "passed" } : { outcome: "generated", why: `made; not judged: ${verdict.why}`, judged: "not_judged", cause: verdict.cause });
       if (verdict.judged === "not_judged") this.run.log(`[sprite ${n.key}] kept on the mechanical checks, not judged: ${verdict.why}`);
     } catch (err) {
       this.run.log(`[sprite ${n.key}] failed: ${String((err as Error).message).slice(0, 200)}`);
       this.note(n.key, { outcome: "failed", why: "its image failed or was refused" });
     } finally {
       settle();
+      settleJudge();
     }
   }
 
@@ -520,12 +531,18 @@ export class AssetJob {
     const list = this.holds.get(kind) ?? [];
     list.push(this.run.meter.reserve(imageHold(kind)));
     this.holds.set(kind, list);
+    if (kind === "sprite") this.judgeHolds.push(this.run.meter.reserve(JUDGE_HOLD_USD));
     return true;
   }
 
   /** An image call taken with `takeImage` has settled (its real cost is on the meter): release one hold of its kind. Holds of a kind are alike. */
   settleImage(kind: ImageKind = "sprite"): void {
     this.holds.get(kind)?.shift()?.();
+  }
+
+  /** A sprite's judge has settled or was skipped: release the judge's part of its hold (`takeImage`). */
+  settleJudge(): void {
+    this.judgeHolds.shift()?.();
   }
 
   /** Make a custom sprite for each need (images already taken with `takeImage`), as the early pass does; returns the ones made. */

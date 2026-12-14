@@ -125,6 +125,13 @@ function baseLines(v: Visuals): string[] {
     const shown = [...new Set(list)].slice(0, 3);
     out.push(`Made ${pictures(made)} for this game${shown.length ? `: ${withMore(shown, made)}` : ""}.`);
   }
+  // Pictures the judge could not look at (it failed, timed out or had no time or money left) are kept on the
+  // measured checks alone: the creator hears so, with the things named when the record marks them.
+  const unchecked = b.judged?.notJudged ?? 0;
+  if (unchecked > 0) {
+    const shown = names((b.made ?? []).filter((r) => r.checked === false));
+    out.push(`${pictures(unchecked)} could not be checked and ${unchecked === 1 ? "is" : "are"} used as drawn${shown.length ? `: ${withMore(shown, unchecked)}` : ""}.`);
+  }
   const poorRows = b.items.filter((r) => r.how === "poor" || r.how === "wrong_kind");
   const poor = b.poor + (b.wrong_kind ?? 0);
   if (poor > 0) {

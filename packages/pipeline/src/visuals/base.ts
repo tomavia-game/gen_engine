@@ -22,6 +22,7 @@ import { ineligible, ineligibleKind, onScreen } from "../assets/onscreen";
 import { cardHeroMismatch } from "../assets/cardhero";
 import { slotName } from "./names";
 import { tradeMismatch } from "./trade";
+import type { JudgeSkip } from "./judge";
 
 /** As the asset job left the pick (resolve.ts `PickFit`): `wrong_kind` is the picker's own verdict. */
 export type Fit = "good" | "ok" | "poor" | "wrong_kind" | "none";
@@ -68,6 +69,8 @@ export interface SpriteOutcome {
   why: string;
   /** With `generated`: whether the judge of kind passed the image or could not run (then the mechanical checks alone held it). */
   judged?: "passed" | "not_judged";
+  /** With `not_judged`: why the judge could not run, by class (visuals/judge.ts `JudgeSkip`). */
+  cause?: JudgeSkip;
 }
 
 export interface BaseInput {
@@ -131,7 +134,8 @@ export function baseCoverage(spec: GameSpec, resolved: ResolvedAssets, manifest:
       else if (j === "not_judged") notJudged++;
     }
     if (c.how === "generated" || c.how === "reused" || c.how === "matched") {
-      all.push({ ...base, how: c.how, ...(id ? { asset: id } : {}) });
+      const j = c.how === "generated" ? input.outcomes?.get(n.key)?.judged : undefined;
+      all.push({ ...base, how: c.how, ...(id ? { asset: id } : {}), ...(j ? { checked: j === "passed" } : {}) });
       continue;
     }
     const w = whyNoImage(spec, n, input);
@@ -140,8 +144,8 @@ export function baseCoverage(spec: GameSpec, resolved: ResolvedAssets, manifest:
   }
   all.sort((a, b) => b.prominence - a.prominence || a.slot.localeCompare(b.slot));
   const count = (h: VisualBaseHow) => all.filter((x) => x.how === h).length;
-  const row = ({ slot, how, look, asset, why, outcome, name }: BaseResult["all"][number]): VisualBaseItem =>
-    ({ slot, how, look, ...(asset ? { asset } : {}), ...(why ? { why } : {}), ...(outcome ? { outcome } : {}), ...(name ? { name } : {}) });
+  const row = ({ slot, how, look, asset, why, outcome, name, checked }: BaseResult["all"][number]): VisualBaseItem =>
+    ({ slot, how, look, ...(asset ? { asset } : {}), ...(why ? { why } : {}), ...(outcome ? { outcome } : {}), ...(name ? { name } : {}), ...(checked !== undefined ? { checked } : {}) });
   const items = all.filter((x) => x.how === "poor" || x.how === "wrong_kind" || x.how === "none").slice(0, 40).map(row);
   const made = all.filter((x) => x.how === "generated").slice(0, 10).map(row);
   const rejected = all.filter((x) => x.outcome === "rejected").length;

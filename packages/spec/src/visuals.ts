@@ -249,7 +249,11 @@ export interface VisualBaseItem {
   /** What became of the image the slot wanted: one outcome per `poor`, `wrong_kind` or `none` row. Absent in reports made before it. */
   outcome?: VisualBaseOutcome;
   /** The thing's name in the game (an enemy's, an item's, a character's), for the creator's page. Absent in reports made before it. */
-  name?: string;
+  name?: string;  /**
+   * On a `made` row: false when the judge of kind could not run on the picture (it is used on the measured checks
+   * alone), true when it judged it. Absent in reports made before it and on other rows.
+   */
+  checked?: boolean;
 }
 
 /**
