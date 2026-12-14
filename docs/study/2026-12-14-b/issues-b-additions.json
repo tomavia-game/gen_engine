@@ -94,76 +94,91 @@
   {
     "number": 50,
     "seen_add": "ringside-couriers-b",
-    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): still. \"That leader joins you for the finale\" (no recruit; both leaders follow anyway); the Koi Charm Hunt says \"Find 5 hidden stashes\" and counts 3; Doc Juno's first line says \"Reach Dex's Armory ... Dex gives you a Stun Pistol\", while the mission is to steal a bike at Nix's Loft and the Stun Pistol is Juno's own reward."
+    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): still. \"That leader joins you for the finale\" (no recruit; both leaders follow anyway); the Koi Charm Hunt says \"Find 5 hidden stashes\" and counts 3; Doc Juno's first line says \"Reach Dex's Armory ... Dex gives you a Stun Pistol\", while the mission is to steal a bike at Nix's Loft and the Stun Pistol is Juno's own reward.",
+    "posted": true
   },
   {
     "number": 62,
     "seen_add": "ringside-couriers-b (fixed)",
-    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): fixed for this game. The generated Warden Kessler is used for the boss, the NPC and the portrait (flagged \"kind: boss asset for a character slot\", which is the intended reuse)."
+    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): fixed for this game. The generated Warden Kessler is used for the boss, the NPC and the portrait (flagged \"kind: boss asset for a character slot\", which is the intended reuse).",
+    "posted": true
   },
   {
     "number": 70,
     "seen_add": "ringside-couriers-b",
-    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): still. Kessler: \"Warden Kessler waits here at the Governor's Spire. Be ready. Dock Brawlers rush in a line...\"; Doc Juno: \"Talk to Doc Juno at the Night Clinic. That is me, so you are in the right place.\"; Ivo, the antagonist: \"Head on to the Coil Yards next. That is the protocol for couriers like you.\""
+    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): still. Kessler: \"Warden Kessler waits here at the Governor's Spire. Be ready. Dock Brawlers rush in a line...\"; Doc Juno: \"Talk to Doc Juno at the Night Clinic. That is me, so you are in the right place.\"; Ivo, the antagonist: \"Head on to the Coil Yards next. That is the protocol for couriers like you.\"",
+    "posted": true
   },
   {
     "number": 72,
     "seen_add": "ringside-couriers-b",
-    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): still. Doc Juno before and during the finale: \"Catch the Lockdown Skimmer before it reaches the Spire Gate in the Glass Mile\", for a stage that is now a plain drive."
+    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): still. Doc Juno before and during the finale: \"Catch the Lockdown Skimmer before it reaches the Spire Gate in the Glass Mile\", for a stage that is now a plain drive.",
+    "posted": true
   },
   {
     "number": 74,
     "seen_add": "ringside-couriers-b",
-    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): still. Witness Run stage 4: \"Talk to Pell at Skybridge Plaza in the Glass Mile\" after Pell was taken to the Tide Crew Den (bot log at 51.5 s; `inspect.md`)."
+    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): still. Witness Run stage 4: \"Talk to Pell at Skybridge Plaza in the Glass Mile\" after Pell was taken to the Tide Crew Den (bot log at 51.5 s; `inspect.md`).",
+    "posted": true
   },
   {
     "number": 76,
     "seen_add": "ringside-couriers-b",
-    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): still. Captain Rook's offer line: \"Defeat 3 Dock Brawlers at the Governor's Spire\", for brawlers at Pier Nine."
+    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): still. Captain Rook's offer line: \"Defeat 3 Dock Brawlers at the Governor's Spire\", for brawlers at Pier Nine.",
+    "posted": true
   },
   {
     "number": 87,
     "seen_add": "ringside-couriers-b (fixed)",
-    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): fixed for this game. Rain Skimmer `veh_hover_bike`, Viper `veh_fb_racing_hover_bike`, Cab Pod `veh_taxi`, Cargo Hauler `veh_delivery_van`, Patrol Cruiser `veh_fb_highway_patrol_car`, Dock Barge `veh_fb_harbour_ferry`; on screen the Rain Skimmer is a hover-bike and the Cab Pod a taxi (`live/009`, `029`, `033`)."
+    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): fixed for this game. Rain Skimmer `veh_hover_bike`, Viper `veh_fb_racing_hover_bike`, Cab Pod `veh_taxi`, Cargo Hauler `veh_delivery_van`, Patrol Cruiser `veh_fb_highway_patrol_car`, Dock Barge `veh_fb_harbour_ferry`; on screen the Rain Skimmer is a hover-bike and the Cab Pod a taxi (`live/009`, `029`, `033`).",
+    "posted": true
   },
   {
     "number": 92,
     "seen_add": "ringside-couriers-b",
-    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): a new form. Hauler at Pier Nine stage 4 (`drive heavy -> night_clinic`) reads \"Drive to Night Clinic in Lantern Row. Get in a heavy first.\": the vehicle kind is used as a noun."
+    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): a new form. Hauler at Pier Nine stage 4 (`drive heavy -> night_clinic`) reads \"Drive to Night Clinic in Lantern Row. Get in a heavy first.\": the vehicle kind is used as a noun.",
+    "posted": true
   },
   {
     "number": 113,
     "seen_add": "ringside-couriers-b (fixed)",
-    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): fixed. During the plan the timeline shows \"Writing the plan\", \"Writing the story\", \"Revising the plan with your change\", \"Revising the story\" at 8 to 15%."
+    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): fixed. During the plan the timeline shows \"Writing the plan\", \"Writing the story\", \"Revising the plan with your change\", \"Revising the story\" at 8 to 15%.",
+    "posted": true
   },
   {
     "number": 117,
     "seen_add": "ringside-couriers-b",
-    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): still, larger: `meta.minutes: 40` for `length: standard` (\"about ten to fifteen minutes\"); round A's game had 30."
+    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): still, larger: `meta.minutes: 40` for `length: standard` (\"about ten to fifteen minutes\"); round A's game had 30.",
+    "posted": true
   },
   {
     "number": 132,
     "seen_add": "ringside-couriers-b",
-    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): still. Out of the Night Clinic at 65 s the 3D view is black, HUD only, at 65.0 s and 68.9 s (`live/022`, `023`; doc image `img/ringside-couriers-05-black-after-clinic.webp`)."
+    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): still. Out of the Night Clinic at 65 s the 3D view is black, HUD only, at 65.0 s and 68.9 s (`live/022`, `023`; doc image `img/ringside-couriers-05-black-after-clinic.webp`).",
+    "posted": true
   },
   {
     "number": 134,
     "seen_add": "ringside-couriers-b",
-    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): still. Two arrests (160.5 s, 189.8 s), each with \"Busted. You kept your gear.\" and \"You went down. You woke up at ...\" and no card (`live/035`, `045`)."
+    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): still. Two arrests (160.5 s, 189.8 s), each with \"Busted. You kept your gear.\" and \"You went down. You woke up at ...\" and no card (`live/035`, `045`).",
+    "posted": true
   },
   {
     "number": 140,
     "seen_add": "ringside-couriers-b",
-    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): still. The \"Act 1 of 3\" chip over What now (5 times); the title synopsis cut with an ellipsis (`live/002`); \"Rain Skimmer\" cut in the vehicle card (`live/009`)."
+    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): still. The \"Act 1 of 3\" chip over What now (5 times); the title synopsis cut with an ellipsis (`live/002`); \"Rain Skimmer\" cut in the vehicle card (`live/009`).",
+    "posted": true
   },
   {
     "number": 146,
     "seen_add": "ringside-couriers-b",
-    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): still. Lantern Row's facades are `tex_fb_facade_old_town_brick`: brick terraces, cobbles and gas lamps by night and by day (`live/007`, `094`). The new title card shows a sci-fi ring with a spire, so the card and the world now differ more."
+    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): still. Lantern Row's facades are `tex_fb_facade_old_town_brick`: brick terraces, cobbles and gas lamps by night and by day (`live/007`, `094`). The new title card shows a sci-fi ring with a spire, so the card and the world now differ more.",
+    "posted": true
   },
   {
     "number": 148,
     "seen_add": "ringside-couriers-b",
-    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): still. In the Night Clinic the chase camera shows brick walls and the back of Nix's head for 45 s at a time (`live/052`, `057`–`059`)."
+    "comment": "Round B, `ringside-couriers` (Rain Ring Courier, game `py2vam2ki6zbnduu`, round A's prompt again): still. In the Night Clinic the chase camera shows brick walls and the back of Nix's head for 45 s at a time (`live/052`, `057`–`059`).",
+    "posted": true
   }
 ]

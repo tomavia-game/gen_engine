@@ -1,0 +1,42 @@
+# Round B issues
+
+11 GitHub issues; tracking issue [#180](https://github.com/tomavia-game/gen_engine/issues/180). Label `study-2026-12-14`; each also carries `stream:<owner>`, `area:<package>` and `severity:<level>`. Source: `issues-b.json` (filed with `scripts/study/file-issues.mjs`); comments added to existing issues from the real-player passes: `issues-b-additions.json` (30). What to check for each after a deploy: `CHECK-AFTER-DEPLOY.md`.
+
+| Owner | Blocker | Major | Minor | Polish | Total |
+|---|---|---|---|---|---|
+| F | 0 | 1 | 0 | 0 | 1 |
+| I | 0 | 3 | 0 | 0 | 3 |
+| K | 1 | 0 | 2 | 0 | 3 |
+| L | 1 | 0 | 3 | 0 | 4 |
+| **All** | 2 | 4 | 5 | 0 | 11 |
+
+## Stream F
+
+| Issue | Severity | Area | What | Per-game ids |
+|---|---|---|---|---|
+| [#171](https://github.com/tomavia-game/gen_engine/issues/171) | major | server | Round B: an open world that cannot be proven still tells the creator only "Something went wrong" | sky-shepherd-b-02 |
+
+## Stream I
+
+| Issue | Severity | Area | What | Per-game ids |
+|---|---|---|---|---|
+| [#176](https://github.com/tomavia-game/gen_engine/issues/176) | major | pipeline | The hero pick does not fit the game: the archive's scribe-rescuer is drawn as a cook (chr_chef) | drowned-archive-b-lead-1, drowned-archive-b-06 |
+| [#177](https://github.com/tomavia-game/gen_engine/issues/177) | major | assets | Library pictures were replaced under their old file names: stored games cut the new sheet with their old frame lists | drowned-archive-b-lead-2, sky-shepherd-b-lead-2 |
+| [#179](https://github.com/tomavia-game/gen_engine/issues/179) | major | pipeline | The live asset job matched the bare slot list while every audit used the refined needs: a revolver drawn as a ray gun | cannery-row-b-lead-4, ringside-couriers-b-lead-4 |
+
+## Stream K
+
+| Issue | Severity | Area | What | Per-game ids |
+|---|---|---|---|---|
+| [#169](https://github.com/tomavia-game/gen_engine/issues/169) | blocker | pipeline | Round B: the sky-islands open world fails to build on the Milestone 1 site after 453 s and $2.13 | sky-shepherd-b-01 |
+| [#182](https://github.com/tomavia-game/gen_engine/issues/182) | minor | sim | Round B: off their own Rain Skimmer, the guide sends the player 25 m back to "the Rain Skimmer at Nix's Loft", and taking that one is a theft | ringside-couriers-b-01 |
+| [#183](https://github.com/tomavia-game/gen_engine/issues/183) | minor | sim | Round B: a giver with two activities only ever offers the first: Parcel Run can never be taken while Dex has the Koi Charm Hunt | ringside-couriers-b-02 |
+
+## Stream L
+
+| Issue | Severity | Area | What | Per-game ids |
+|---|---|---|---|---|
+| [#170](https://github.com/tomavia-game/gen_engine/issues/170) | blocker | pipeline | Round B: the no-fighting hotel mystery fails to build on the Milestone 1 site (softlock, core lost) | hotel-heron-b-01 |
+| [#172](https://github.com/tomavia-game/gen_engine/issues/172) | minor | pipeline | Round B: the failure sentence blames "the hazards in Wine Cellar" in a game asked to have no fighting | hotel-heron-b-02 |
+| [#181](https://github.com/tomavia-game/gen_engine/issues/181) | minor | sim | Round B: the plate step marks the plate, not the block, and moves on to the next step while the player only stands on a hold plate | drowned-archive-b-05 |
+| [#178](https://github.com/tomavia-game/gen_engine/issues/178) | minor | pipeline | Straw Sentinel promises a level bar filled by collecting seeds; experience comes only from kills and nothing spends the seed | pumpkin-watch-b-lead-3 |
