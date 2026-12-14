@@ -95,3 +95,21 @@ describe("replaceRetiredFiles", () => {
     expect(replaceRetiredFiles(empty)).toBe(empty);
   });
 });
+
+import { readFileSync as readLibraryFile } from "node:fs";
+import nodePath from "node:path";
+import { fileURLToPath as toPath } from "node:url";
+
+describe("the retired-file table against the library", () => {
+  it("every replacement is the manifest's entry for a file the library holds, and the old file is no entry's file", () => {
+    const library = nodePath.resolve(nodePath.dirname(toPath(import.meta.url)), "../../../../library");
+    const manifest = JSON.parse(readLibraryFile(nodePath.join(library, "manifest.json"), "utf8")) as { assets: { file: string; w: number; h: number; frames: unknown }[] };
+    for (const [old, entry] of Object.entries(RETIRED_FILES)) {
+      const now = manifest.assets.find((a) => a.file === entry.file);
+      expect(now, entry.file).toBeDefined();
+      expect({ w: now!.w, h: now!.h, frames: now!.frames }).toEqual({ w: entry.w, h: entry.h, frames: entry.frames });
+      expect(manifest.assets.some((a) => a.file === old), old).toBe(false);
+      expect(() => readLibraryFile(nodePath.join(library, entry.file))).not.toThrow();
+    }
+  });
+});

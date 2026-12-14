@@ -92,6 +92,12 @@ scripts/deploy-vercel.sh --preview  # preview deployment
 
 The script deploys a `git archive` export of `HEAD` without `library/` and `docs/`, because the Vercel Hobby plan blocks deployments whose git author is not the account owner, and an export has no git metadata; it also guarantees only committed files ship. In the build workspace the Vercel token is injected by the proxy. If the AWS outputs changed, redeploy Vercel so the new `infra/outputs.json` is baked into the build.
 
+## Library files are immutable
+
+The deploy uploads `library/` to the CDN as immutable for a year, and every published game carries its own copy of each picture's frame list. A library file therefore never changes its bytes and never disappears once it is in `library/files.lock`; a redraw keeps its asset id and gets a new file name (`<id>_r1.webp`), which `gen --redo` does by itself. `packages/assets/src/lock.test.ts` checks every file against the lock in the normal test run, and `pnpm --filter @gen/assets gen --lock` adds new files before a hand-in. See `packages/assets/README.md`, "A shipped file never changes".
+
+When a picture has to be taken out of circulation (it resembles an existing character or mark): draw it again under a new file name, add a line to `packages/runtime/src/assets/retired.ts` so stored games load the new file with the new frames, deploy, and then the owner may invalidate the old path at the CDN (CloudFront, the `/lib/<old path>` object) so cached copies of the old picture go too. Nothing in the repo does that invalidation. `character/chr_chef.webp` (2026-12-14) is the one case so far.
+
 ## Checking health
 
 ```bash
