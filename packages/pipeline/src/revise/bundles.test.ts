@@ -13,9 +13,10 @@ import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { parseSpec, type GameSpec } from "@gen/spec";
-import { build, type RepairResult } from "../stages/repair";
+import { build, STORED_SETTLES, type RepairResult } from "../stages/repair";
 import { decompile } from "../compile/decompile";
 import { diffById, areasOfPath } from "./confine";
+import { settleStored } from "./settle";
 import { rebuildGate, runRevisionDetailed, sectionsOf } from "./run";
 import { reviseSetup, triageOut, type EditAnswer } from "./testkit";
 import type { CheckBossFight } from "./confirm";
@@ -23,6 +24,7 @@ import type { CheckBossFight } from "./confirm";
 const dir = path.join(__dirname, "../../../../docs/study/2026-12-14-b/bundles");
 const files = readdirSync(dir).filter((f) => f.endsWith(".json")).sort();
 const load = (f: string) => JSON.parse(readFileSync(path.join(dir, f), "utf8")) as { spec: unknown; balance?: Record<string, number> };
+const SETTLE_LINES = new Set(STORED_SETTLES.map((x) => x.line));
 const CLOSED = /add or remove things in this game|older version of the engine/;
 const unmeasured: CheckBossFight = (spec) => ({ measured: false, pass: false, difficulty: spec.meta.difficulty, profile: "average" });
 
@@ -80,9 +82,13 @@ describe("round B's stored games take every kind of request (no game ends at the
         {
           const after = r.output.bundle!.spec;
           expect(after.enemies.some((e) => e.id === "frost_wolf")).toBe(true);
-          // Everything the ladder or compile had changed in the stored game is still as stored.
-          const moved = diffById(spec, after).map((d) => d.path).filter((p) => areasOfPath(p) !== "any" && !/^enemies\{frost_wolf\}/.test(p) && !/^regions\{[^}]+\}\.(enemies|waves)/.test(p));
+          // Everything the ladder or compile had changed in the stored game is still as stored, except what the
+          // settles of the stored game's own compile-settled conditions wrote (settle.ts), each named in the change list.
+          const settled = await settleStored(spec);
+          const wrote = new Set(settled.paths);
+          const moved = diffById(spec, after).map((d) => d.path).filter((p) => areasOfPath(p) !== "any" && !wrote.has(p) && !/^enemies\{frost_wolf\}/.test(p) && !/^regions\{[^}]+\}\.(enemies|waves)/.test(p));
           expect(moved).toEqual([]);
+          expect(r.output.changes.filter((l) => SETTLE_LINES.has(l))).toEqual(settled.lines);
         }
       }, 240_000);
 
