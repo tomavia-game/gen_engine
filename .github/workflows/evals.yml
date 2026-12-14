@@ -104,6 +104,9 @@ jobs:
       - name: Commit results
         if: always() && steps.plan.outputs.runs != '0'
         run: |
+          # The index is derived from the run files and is rebuilt wherever results are merged
+          # (pnpm --filter @gen/evals index); committing it here would conflict with runs made elsewhere meanwhile.
+          git checkout -- evals/index.json 2>/dev/null || rm -f evals/index.json
           if [ -z "$(git status --porcelain -- evals apps/web/public/eval-samples)" ]; then
             echo "no results to commit"
             exit 0

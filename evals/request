@@ -13,3 +13,14 @@
 # Examples (remove the leading "# " to run one):
 # vector claude-opus-5-5
 # games claude --items side,top
+
+# 2026-12-14, run 1: the three text suites on the three Claude models (default repetitions).
+vector claude-haiku-5-5
+vector claude-sonnet-5-5
+vector claude-opus-5-5
+match claude-haiku-5-5
+match claude-sonnet-5-5
+match claude-opus-5-5
+elements claude-haiku-5-5
+elements claude-sonnet-5-5
+elements claude-opus-5-5
