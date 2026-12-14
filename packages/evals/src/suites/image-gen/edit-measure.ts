@@ -9,6 +9,8 @@
  *   - The suite's independent checks, always measured:
  *       background  the slicer finds no opaque background and at least `MIN_BORDER_CLEAR` of the border ring is clear;
  *       one figure  the library's slicer finds exactly one sprite, not cut off by the picture's edge;
+ *       size        the figure's box is between `MIN_SIZE_RATIO` and `MAX_SIZE_RATIO` times the base's, in each direction
+ *                   on average (the square root of the box areas' ratio): not a tiny figure, not one blown up;
  *       shape       the figure's height-to-width ratio is within `MAX_HEIGHT_RATIO` of the base's (either way);
  *       foot        after scaling to the base's height and bottom-aligning (as the atlas draws it), the feet sit
  *                   within `MAX_FOOT_OFFSET` base widths of where the base's feet sit relative to the figure's centre;
@@ -26,15 +28,34 @@ import { blank, blit, components, decode, fit, sliceSheet, trim, type Raster } f
 import { borderClearShare, colorHistogram, histogramDistance, OPAQUE } from "../../metrics/image";
 import { paletteDistance, poolStats, spriteStats } from "./palette";
 
+// Every threshold says what it was set from. "Ranked pictures": the 36 edits of the two ranked 2.6 runs of
+// 14 December (all re-measured from their stored PNGs). "Dry stand-in": syntheticEdit on the three bases.
+// "Sanity pictures": the hand-made figures of edits.test.ts.
+
+/** Basis: the library's own sheet check (the same ring and bar as a sheet's backgroundClean); the ranked pictures sit at 0.988 to 1. */
 export const MIN_BORDER_CLEAR = 0.9;
+/** Basis: set before the ranked runs from B's wind-up poses (a crouch or a lean changes proportions by up to about a third); the ranked pictures span 0.80 to 1.54, and the one over 1.5 (a wolf's hurt pose) is the only shape failure. */
 export const MAX_HEIGHT_RATIO = 1.5;
+/** Basis: a quarter of the base's width is where a figure drawn on the base's foot line visibly slides sideways in the game; the ranked pictures that pass sit at 0.01 to 0.23, the three foot failures at 0.27 to 0.35. */
 export const MAX_FOOT_OFFSET = 0.25;
+/** Basis: the sanity pictures (a recoloured figure is far above it) and the dry stand-in, whose tint alone gives 0.38 to 0.53; the ranked pictures span 0.11 to 0.36, so no ranked edit fails on it. */
 export const MAX_BASE_HISTOGRAM = 0.6;
-/** Below this share of differing figure pixels the result is the input handed back (resampling alone moves about 0.02 to 0.05). */
+/** Below this share of differing figure pixels the result is the input handed back. Basis: resampling alone moves about 0.02 to 0.05 on the sanity pictures; the ranked pictures are all above 0.55. */
 export const MIN_CHANGED_SHARE = 0.1;
-/** A pixel of the aligned figures differs when its opacity differs or a colour channel moves by more than this. */
+/**
+ * The size check: the figure's box over the base's box, as a linear scale (square root of the area ratio).
+ * Lower bound, basis: the atlas only ever scales a pose down to the base's height (`fit` never enlarges), so a
+ * figure smaller than the base is drawn smaller than the character beside it; a 32x32 picture of a 300 px base is
+ * at about 0.1. Upper bound, basis: the ranked pictures sit at 2.7 to 3.5 and the dry stand-in at 2.1 to 2.4
+ * (a 1024 picture cannot hold much more than 3.6 times these 240 to 320 px bases), and the dry stand-in on the
+ * 120 px sanity figure at about 7; ten leaves room for smaller bases and fires only when a figure would be shrunk
+ * more than ten times to sit beside its base.
+ */
+export const MIN_SIZE_RATIO = 1;
+export const MAX_SIZE_RATIO = 10;
+/** A pixel of the aligned figures differs when its opacity differs or a colour channel moves by more than this. Basis: the sanity pictures (the dry stand-in's tint of 16 must not count, a recolour must). */
 const CHANNEL_STEP = 48;
-/** Bottom share of the figure's rows whose opaque pixels make the foot centre. */
+/** Bottom share of the figure's rows whose opaque pixels make the foot centre. Basis: the sanity pictures' legs (about the lowest 6% of a figure is feet). */
 const FOOT_BAND = 0.06;
 
 export type ProductCheck = (pose: Uint8Array, baseFile: Uint8Array) => Promise<{ rejected?: string }>;
@@ -232,6 +253,10 @@ export async function measureEdit(png: Uint8Array, baseFile: Uint8Array, check?:
   let preview: Raster = base;
   if (pose) {
     const p = trim(pose, 0, 16);
+    // Size is read on the picture as the model drew it, before the atlas's scaling.
+    const fig = trim(raw, 0, 16);
+    m.sizeRatio = r4(Math.sqrt((fig.w * fig.h) / (b.w * b.h)));
+    if (!(m.sizeRatio >= MIN_SIZE_RATIO && m.sizeRatio <= MAX_SIZE_RATIO)) problems.push("size");
     m.heightRatio = r4(p.h / p.w / (b.h / b.w));
     if (!(m.heightRatio <= MAX_HEIGHT_RATIO && m.heightRatio >= 1 / MAX_HEIGHT_RATIO)) problems.push("shape");
     m.footOffset = r4(Math.abs(footOffsetPx(p) - footOffsetPx(b)) / b.w);

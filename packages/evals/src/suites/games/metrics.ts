@@ -7,7 +7,7 @@ const m = (id: string, label: string, unit: MetricDef["unit"], better: MetricDef
 
 export const METRICS: MetricDef[] = [
   // Overview entries.
-  m("shipped", "Verified game shipped", "share", "higher", "Share of prompts that ended in a game the pipeline's own playtest bots finished and shipped; refusals, deadlines and failed repair ladders count as 0.", "validity"),
+  m("shipped", "Verified game shipped", "share", "higher", "Share of prompts that ended in a game the pipeline's own playtest bots finished and shipped; refusals, deadlines and failed repair ladders count as 0. A game that did not ship may have failed on the engine (its generator or checks) rather than on what the models wrote; the item's cause flag says so where it is known, so a difference here is not by itself a difference between line-ups.", "validity"),
   m("gameUsd", "Dollars per game", "usd", "lower", "Metered model spend for the intake and the whole pipeline of one prompt at list prices, failed games included (the same number as the usd column, as this suite's cost entry).", "cost"),
   m("gameSeconds", "Seconds per game", "seconds", "lower", "Wall-clock seconds from the intake call to the finished bundle or the failure, failed games included (the same number as the seconds column, as this suite's speed entry).", "speed_generation"),
   m("errorsBefore", "Bugs in what the models wrote (before repair)", "count", "lower", "Blocking errors in the game as the models wrote it, before any repair: static checks run again on the authored sections, plus the errors the first playtest run listed (at most three); a lower bound when a model repair round rewrote the sections before the playtests.", "bugs"),
@@ -30,7 +30,7 @@ export const METRICS: MetricDef[] = [
 
   // What was cut.
   m("cuts", "Things cut", "count", "lower", "Lines in the repair ladder's list of what it cut or changed to make the game playable, plus things static degradation removed before the playtests."),
-  m("changesTold", "Changes the creator is told", "count", "lower", "Lines the build told the creator it changed from the game as written (the job's list of changes: places, missions or steps cut, missions made simpler, gates opened, a game shorter than asked, an open world made regional); 0 when there were none; shipped games only, since a failed game ships nothing."),
+  m("changesTold", "Changes the creator is told", "count", "lower", "Lines the build told the creator it changed from the game as written (the job's list of changes: places, missions or steps cut, missions made simpler, gates opened, a game shorter than asked, an open world made regional); 0 when there were none; shipped games only, since a failed game ships nothing. The column was added after some runs and backfilled from their raw records; an empty cell means that run's raw records were not available for the backfill, not that nothing changed."),
   m("staticRemovals", "Removed before playtests", "count", "lower", "Broken pieces (a quest, a rule, a shop row) static degradation removed before any playtest because no repair fixed them."),
   m("regionsAuthored", "Regions written", "count", "none", "Regions (districts in an open world) of the game as the models wrote it."),
   m("regionsKept", "Regions shipped", "count", "none", "Regions of the shipped game; shipped games only."),
@@ -41,7 +41,7 @@ export const METRICS: MetricDef[] = [
   // Text.
   m("textIssuesBefore", "Text problems before", "count", "lower", "Plain-text check problems (no verb, too wordy, cryptic) in the models' game text before the text pass repaired it."),
   m("textIssuesAfter", "Text problems after", "count", "lower", "Plain-text check problems left after the text pass's rewrites and templates."),
-  m("comprehensionPassed", "Comprehension passed", "share", "higher", "Share of the text pass's comprehension checks (a small model reading the opening cold: goal, first step, place) that passed; usually a first look and, after a repair, a second."),
+  { ...m("comprehensionPassed", "Comprehension passed", "share", "higher", "A small model's verdict, not a measurement: share of the text pass's comprehension checks that passed, where a small model reads the game's opening cold and answers three questions (the goal, the first step, the place). It is the pipeline's own check, not a blind judge; usually a first look and, after a repair, a second."), kind: "judged" },
 
   // Model calls.
   m("calls", "Model calls", "count", "none", "Text, vision and moderation calls the intake and the pipeline made, retries included."),
