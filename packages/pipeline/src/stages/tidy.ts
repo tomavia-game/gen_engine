@@ -20,6 +20,7 @@ import { obtainableAbilities, scatteredItems, staticSupply } from "@gen/verify";
 import { pruneDangling } from "../compile/prune";
 import { parseSpec } from "@gen/spec";
 import { deadLocks } from "./locks";
+import { tidyLeftovers } from "./leftovers";
 
 type Spec = GameSpec;
 
@@ -144,5 +145,7 @@ export function tidyAfterCut(before: Spec, spec: Spec): { spec: Spec; changes: s
   }
   // A step that removed locks (spine drops every gate and door) leaves keys and plates to nothing (#67).
   const dead = deadLocks(out, before);
-  return { spec: dead.spec, changes: [...changes, ...dead.changes] };
+  // Enemies, items and dark places the cut left without a use or a source (#96).
+  const left = tidyLeftovers(dead.spec, before);
+  return { spec: left.spec, changes: [...changes, ...dead.changes, ...left.changes] };
 }
