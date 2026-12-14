@@ -56,7 +56,8 @@ describe("diffSpecs: what a revision changed, in plain words", () => {
     const lines = diffSpecs({ ...top, meta: { ...top.meta, difficulty: "standard" } }, softer);
     expect(lines.some((l) => /is easier to beat\.$/.test(l))).toBe(true);
     expect(lines).toContain("The whole game is easier now.");
-    expect(lines.some((l) => /enemies are harder to fight|is harder to fight/.test(l))).toBe(true);
+    // Only their power moved: said as how hard they hit (dials.ts, "hit harder").
+    expect(lines.some((l) => /enemies are harder to fight|is harder to fight|hits? harder now/.test(l))).toBe(true);
     // Counts of things may appear ("7 enemies are harder to fight"); amounts of change never do.
     for (const l of lines.filter((x) => /easier|harder/.test(x))) {
       expect(l, l).not.toMatch(/\b(tiers?|toughness|power|percent)\b|%|[+-]\d/);
