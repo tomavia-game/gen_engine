@@ -36,9 +36,10 @@ import { CALM_LINE, GUARD_LINE } from "./calm";
 import { SPENT_LINE } from "../compile/spent";
 import { STORY_DOOR_LINE } from "../compile/storydoors";
 import { CLUE_LINE } from "../compile/clues";
+import { ACCUSATION_LINE } from "../compile/accusation";
 
 /** Openings of compile repairs' creator lines (a repair that changes what the player can do says so in Job.changes). */
-const CREATOR_LINES = [DECIDING_LINE, STORY_DOOR_LINE, CLUE_LINE, CALM_LINE];
+const CREATOR_LINES = [ACCUSATION_LINE, DECIDING_LINE, STORY_DOOR_LINE, CLUE_LINE, CALM_LINE];
 import { pick, type JsonSchema } from "../schema/builder";
 import { renameProtected } from "../protected";
 import { applyTextFixes } from "../text/keys";
@@ -891,6 +892,9 @@ export function choiceFix(paths: string[]): Fix {
         const q = m ? s.quests[Number(m[1])] : undefined;
         const st = q?.stages[Number(m![2])];
         if (!q || !st || st.objective.type !== "choice") continue;
+        // The deciding choice of the winning quest is never quietly made a talk: compile attaches it to a
+        // conversation (compile/accusation.ts) or says loudly why it could not, and the error stays.
+        if ((s.win.kind === "quest" ? s.win.ref === q.id : q.main) && Number(m![2]) === q.stages.length - 1) continue;
         const npc = q.mission?.giver || q.stages.map((x) => x.objective).find((o) => (o.type === "talk" || o.type === "escort") && s.npcs.some((n) => n.id === o.ref))?.ref || "";
         if (!npc) continue;
         st.objective = { type: "talk", ref: npc, to: "", n: 1 };

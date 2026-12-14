@@ -33,6 +33,8 @@ export const CHALLENGE = ["platforming", "hazards", "gauntlet", "combat_room", "
 
 /** Challenge beats that are fights: never core in a game that promised no fighting. */
 const FIGHT_KINDS = new Set(["combat_room", "waves", "gauntlet"]);
+/** Genres whose challenge is the story (people, clues, choices), not the beats a recipe sprinkles in. */
+const STORY_GENRES = new Set(["story_adventure", "cozy_exploration"]);
 
 export interface Core {
   /** The genre recipe the core was read from ("" when none). */
@@ -105,7 +107,9 @@ export function coreOf(authored: GameSpec, axes?: { genre?: string; structure?: 
   // named); a game that promised no fighting has no fights in its core either (its jumps and hazards stay).
   const story = storyCoreOf(authored);
   const peace = promisesPeace(authored);
-  const genreBeats = story ? [] : (CHALLENGE.filter((b) => asked.has(b) && !(peace && FIGHT_KINDS.has(b))) as string[]);
+  // A story game: one that ends in a deciding choice, or whose genre is a story genre.
+  const storyGame = !!story?.choice || STORY_GENRES.has(recipe.id);
+  const genreBeats = storyGame ? [] : (CHALLENGE.filter((b) => asked.has(b) && !(peace && FIGHT_KINDS.has(b))) as string[]);
   const regions: Record<string, string[]> = {};
   for (const r of authored.regions) {
     const have = genreBeats.filter((b) => r.beats.some((x) => x.beat === b));

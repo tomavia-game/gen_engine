@@ -17,6 +17,9 @@ type Action = Node["do"][number];
 const act = (a: Partial<Action> & { do: string }): Action => ({ ref: "", n: 0, at: "", text: "", ...a }) as Action;
 const sets = (list: Action[] | undefined, flag: string) => (list ?? []).some((a) => a.do === "set_flag" && a.ref === flag);
 
+/** How the creator's line about this repair opens (stages/repair.ts finds it by these words, like compile/deciding.ts). */
+export const ACCUSATION_LINE = "The final accusation is asked by";
+
 export function buildAccusation(spec: GameSpec, fix: (msg: string) => void): void {
   if (spec.open) return;
   const q = (spec.win.kind === "quest" ? spec.quests.find((x) => x.id === spec.win.ref) : undefined) ?? spec.quests.find((x) => x.main);
@@ -29,9 +32,12 @@ export function buildAccusation(spec: GameSpec, fix: (msg: string) => void): voi
   const choiceRegion = spec.regions.find((r) => r.beats.some((b) => b.beat === "choice"))?.id;
   const host = spec.npcs.find((n) => n.region === choiceRegion && n.dialogue && n.id !== giver) ?? spec.npcs.find((n) => n.id === giver && n.dialogue);
   const d = host ? spec.dialogues.find((x) => x.id === host.dialogue) : undefined;
-  if (!host || !d) return;
-  const suspects = spec.npcs.filter((n) => n.id !== host.id && n.id !== giver && n.dialogue);
-  if (suspects.length < 2) return;
+  const suspects = spec.npcs.filter((n) => n.id !== host?.id && n.id !== giver && n.dialogue);
+  if (!host || !d || suspects.length < 2) {
+    // Loud, not quiet: the stage keeps its choice and its static error (quest.choice_flag_unset) blocks the build.
+    fix(`quest ${q.id}: the final choice (${flag}) is offered by no conversation and could not be attached: ${!host || !d ? `nobody with a conversation in ${choiceRegion ?? "the choice's region"} or as the giver` : `only ${suspects.map((n) => n.id).join(", ") || "no one"} to name`}`);
+    return;
+  }
   // Outcomes the rules already react to: chose_<person> for the right name, a "wrong" flag for the others.
   const read = new Set(spec.rules.flatMap((r) => [r.on === "flag_set" ? r.ref : "", ...r.if.filter((c) => c.test === "flag").map((c) => c.ref)]).filter(Boolean));
   const right = suspects.filter((n) => read.has(`chose_${n.id}`));
@@ -60,4 +66,5 @@ export function buildAccusation(spec: GameSpec, fix: (msg: string) => void): voi
   const done = d.starts.findIndex((s) => s.if.some((c) => c.test === "quest" && c.op === "done"));
   d.starts.splice(done + 1, 0, { node: id, if: [cond, { test: "flag", ref: flag, op: "not", n: 0 }] } as Dialogue["starts"][number]);
   fix(`quest ${q.id}: the final choice (${flag}) was offered by no conversation; ${host.id} now asks who it was, ${named.length} names${decided ? `, ${right[0]!.id} right` : ""}`);
+  fix(`${ACCUSATION_LINE} ${host.name}: name the culprit to them once ${prevFlag ? "the last clue is found" : "you are ready"}${decided ? "; a wrong name loses" : ""}.`);
 }

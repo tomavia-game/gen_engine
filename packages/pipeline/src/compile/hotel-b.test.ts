@@ -52,3 +52,22 @@ describe("round B's detective hotel: the core is the story, not hazards", () => 
     expect(coreLost(core, s)).toEqual([]);
   });
 });
+
+describe("round B's detective hotel: never a quiet talk", () => {
+  it("with nobody to hold it, the accusation is not attached, compile says why, and the choice stage stays a choice", () => {
+    const a = authored();
+    // No conversation anywhere but the giver's: no person in the Dining Room, no suspects to name.
+    const sk = a.skeleton as unknown as { npcs: { id: string; region: string }[] };
+    const keep = new Set(["mrs_gray"]);
+    sk.npcs = sk.npcs.filter((n) => keep.has(n.id));
+    const r = compile(a);
+    expect(r.repairs.some((x) => /the final choice \(accusation_made\) is offered by no conversation and could not be attached/.test(x))).toBe(true);
+    const q = r.spec.quests.find((x) => x.id === "find_pearls")!;
+    expect(q.stages[q.stages.length - 1]!.objective.type).toBe("choice");
+  });
+
+  it("the creator is told who now asks for the accusation", () => {
+    const r = compile(authored());
+    expect(r.repairs).toContain("The final accusation is asked by Ada Finch: name the culprit to them once the last clue is found; a wrong name loses.");
+  });
+});
