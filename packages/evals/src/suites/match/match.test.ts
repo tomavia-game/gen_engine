@@ -80,6 +80,8 @@ describe("match gold set", () => {
         expect(ok.length, s.need.key).toBeLessThanOrEqual(5);
         for (const id of ok) expect(s.candidates.map((c) => c.asset.id), `${g.id} ${s.need.key}`).toContain(id);
         expect(gs.slots[s.need.key]!.why.length).toBeGreaterThan(5);
+        // The shortlist it was labelled against is recorded and is still the job's, so a library change shows up here and in scripts/gold-diff.ts.
+        expect(gs.slots[s.need.key]!.shortlist, `${g.id} ${s.need.key}`).toEqual(s.candidates.map((c) => c.asset.id));
         if (ok.length) labelled++;
       }
     }
@@ -102,7 +104,7 @@ describe("match suite", () => {
     const side = a.run.items.find((i) => i.item === "side_emberwake")!;
     expect(side.metrics.validIds).toBe(1);
     expect(side.metrics.schemaValid).toBe(1);
-    expect(side.metrics.slots).toBe(18);
+    expect(side.metrics.slots).toBe(17);
     expect(side.metrics.goldAgreement).toBeGreaterThan(0.5);
     expect(side.metrics.baselineAgreement).toBeGreaterThan(0.5);
     // Scored against the second labeller and against both, with the labellers' agreement on the item and the run.

@@ -15,6 +15,7 @@ import { CAMERA_MODES, OPEN_FEATURES, PLAN_LIMITS, type CameraMode, type Onboard
 import type { IntakeOut } from "./intake";
 import { clip, slug, str } from "../util/text";
 import { preferenceLines } from "../prompts/preferences";
+import type { PaceSnapshot } from "../providers/pace";
 
 /** Chosen option id per onboarding axis ("tone" is the mood option; the free-text tone is `tone`). */
 export type AxisChoice = Record<AxisId, string>;
@@ -82,6 +83,15 @@ export interface IntakeState {
   known?: Partial<AxisChoice>;
   /** A kind of game the prompt asked for that the engine cannot make (stages/unsupported.ts); absent otherwise. */
   unsupported?: { asked: string; missing: string; closest: string[] };
+  /** The intake model gave no answer (timeout or error): the sheet's defaults came from the prompt's plain words. */
+  fromWords?: boolean;
+  /** A slow text model's pace as intake measured it (providers/pace.ts); the run starts from it. SubQ runs only. */
+  pace?: PaceSnapshot;
+  /**
+   * A slow model's run decided an open world would not fit (stages/pace-plan.ts) and planned a regional
+   * game; a reviewed plan's build keeps that decision rather than taking it again.
+   */
+  slowRegional?: boolean;
 }
 
 export const AXIS_IDS = ONBOARDING_AXES.map((a) => a.id);
@@ -126,6 +136,48 @@ export function choiceFromPrompt(prompt: string, read: { known: Partial<AxisChoi
     if (optionIds(axis).includes(value)) set[axis] = value;
   }
   return { known: { ...read.known, ...set }, choice: { ...read.choice, ...set } };
+}
+
+/** A view named in plain words. "Overhead" alone is not read: it is also an everyday word. */
+const TOP_VIEW_WORDS = /\btop[- ]?down\b|\bfrom above\b|\btop[- ]view\b|\boverhead (view|camera)\b|\bbird'?s[- ]eye\b/i;
+const SIDE_VIEW_WORDS = /\bside[- ]?scroll(ing|er|ers)?\b|\bside[- ]view\b|\bfrom the side\b|\bplatform(er|ers|ing)\b/i;
+
+/** Kinds of game named in plain words, most specific first. */
+const GENRE_WORDS: readonly [RegExp, GenreId][] = [
+  [/\bprecision platform(er|ing)\b/i, "precision_platformer"],
+  [/\bmetroidvania\b/i, "metroidvania_lite"],
+  [/\brun[- ]and[- ]gun\b/i, "run_and_gun"],
+  [/\bcollect[- ]?a[- ]?thon\b/i, "collectathon"],
+  [/\bplatform(er|ers|ing)\b|\bside[- ]?scroll(ing|er|ers)?\b/i, "action_platformer"],
+  [/\bdungeon[- ]?crawl(er|ing)?\b|\bdungeons?\b/i, "dungeon_crawler"],
+  [/\brogue[- ]?(like|lite)\b/i, "roguelite_chambers"],
+  [/\btwin[- ]?stick\b/i, "twin_stick_shooter"],
+  [/\bboss[- ]rush\b/i, "boss_rush"],
+  [/\bstealth\b/i, "stealth_puzzle"],
+];
+
+/**
+ * The view and the kind of game a prompt names in plain words, for when the intake model gave no
+ * answer: without it a prompt that says "top-down" got the side-view platformer every axis falls back
+ * to. A view in words is settled (`known`); with a top view and no kind of game named, the choice
+ * becomes a top-down adventure, since the fallback genre's recipe would force the side view back.
+ * Never used when the model answers.
+ */
+export function choiceFromWords(prompt: string, read: { known: Partial<AxisChoice>; choice: AxisChoice }): { known: Partial<AxisChoice>; choice: AxisChoice } {
+  const known = { ...read.known };
+  const choice = { ...read.choice };
+  const top = TOP_VIEW_WORDS.test(prompt);
+  const side = !top && SIDE_VIEW_WORDS.test(prompt);
+  const view: View | undefined = top ? "top" : side ? "side" : undefined;
+  const fits = (g: GenreId) => {
+    const v = recipeView(g);
+    return optionIds("genre").includes(g) && (!view || !v || v === view);
+  };
+  const named = GENRE_WORDS.find(([re, g]) => re.test(prompt) && fits(g))?.[1];
+  if (view && optionIds("view").includes(view)) known.view = choice.view = view;
+  if (named) known.genre = choice.genre = named;
+  else if (view && !fits(choice.genre as GenreId)) choice.genre = view === "top" ? "top_down_adventure" : "action_platformer";
+  return { known, choice };
 }
 
 /**

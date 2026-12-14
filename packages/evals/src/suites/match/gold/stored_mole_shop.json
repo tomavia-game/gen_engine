@@ -1,147 +1,29 @@
 {
  "game": "stored_mole_shop",
  "labelledBy": "agent, from library descriptions",
- "eras": [
-  "fantasy",
-  "medieval"
- ],
- "biomes": [
-  "village",
-  "cave",
-  "crystal_cave",
-  "ruins",
-  "forest",
-  "meadow",
-  "autumn_woods",
-  "farm",
-  "mountain",
-  "temple",
-  "swamp",
-  "library"
- ],
+ "relabelled": "2026-12-14",
+ "library": 3049,
+ "eras": ["fantasy", "medieval"],
+ "biomes": ["village", "cave", "crystal_cave", "ruins", "forest", "meadow", "autumn_woods", "farm", "mountain", "temple", "swamp", "library"],
  "slots": {
-  "player": {
-   "ok": [
-    "chr_fox_courier",
-    "chr_penguin_courier"
-   ],
-   "why": "No mole hero; a small animal courier with a scarf and satchel is the closest figure and role."
-  },
-  "enemy:dust_beetle": {
-   "ok": [
-    "enm_acorn_beetle"
-   ],
-   "why": "The only beetle; the turtle and crab are other animals."
-  },
-  "enemy:sleepy_bat": {
-   "ok": [
-    "enm_gem_bat",
-    "enm_forest_bat",
-    "enm_snow_bat",
-    "enm_gumdrop_bat"
-   ],
-   "why": "Any small bat; the flaming bat is too fierce for a cosy cave. Not the spider."
-  },
-  "enemy:puddle_toad": {
-   "ok": [
-    "enm_bog_frog",
-    "enm_poison_toad"
-   ],
-   "why": "A toad: the fat bog frog is exact in form; the poison toad is a toad. Slimes are not."
-  },
-  "enemy:root_grabber": {
-   "ok": [],
-   "why": "No root or plant creature in the shortlist; snakes, scorpions, worms and mimics are other things."
-  },
-  "npc:grandpa_thimble": {
-   "ok": [
-    "npc_mole_digger",
-    "npc_owl_mentor"
-   ],
-   "why": "The only mole; the owl mentor with a cane is a fair second for an elderly animal mentor."
-  },
-  "npc:bramble": {
-   "ok": [
-    "npc_cat_shopkeeper"
-   ],
-   "why": "No hedgehog; an animal shopkeeper with an apron is the closest. The human merchants break the all-animal cast."
-  },
-  "npc:wick": {
-   "ok": [],
-   "why": "No bat character in the shortlist."
-  },
-  "npc:fen": {
-   "ok": [
-    "npc_frog_sage"
-   ],
-   "why": "A frog villager; the samurai frog is a hero with a katana."
-  },
-  "npc:hazel": {
-   "ok": [
-    "npc_sheep_farmer"
-   ],
-   "why": "No badger; the shawled sheep villager is the only elderly-looking animal. Humans break the cast."
-  },
-  "item:thank_you_stamp": {
-   "ok": [
-    "itm_stamp"
-   ],
-   "why": "Exact match: a postage stamp."
-  },
-  "item:glowworm_lantern": {
-   "ok": [
-    "itm_lantern_relic",
-    "itm_lantern_charm"
-   ],
-   "why": "A lantern: the brass lantern, or the glowing lantern charm."
-  },
-  "item:pond_flippers": {
-   "ok": [
-    "itm_swim_flippers"
-   ],
-   "why": "Exact match: flippers (hue can turn them green)."
-  },
-  "item:seed_letter": {
-   "ok": [
-    "itm_wax_letter",
-    "itm_sealed_letter"
-   ],
-   "why": "An envelope; seed pouches are not letters."
-  },
-  "item:wool_parcel": {
-   "ok": [
-    "itm_hidden_package"
-   ],
-   "why": "Exact match: brown paper parcel tied with string."
-  },
-  "item:faded_letter": {
-   "ok": [
-    "itm_wax_letter",
-    "itm_sealed_letter"
-   ],
-   "why": "An envelope with a wax seal."
-  },
-  "item:button": {
-   "ok": [
-    "itm_gear_token",
-    "itm_copper_coin",
-    "itm_gold_coin"
-   ],
-   "why": "A small round brass disc used as money: brass token or coins. Not rifle rounds or a gold bar."
-  },
-  "item:clover_tea": {
-   "ok": [
-    "itm_tea_cup"
-   ],
-   "why": "Exact match: steaming cup of tea."
-  },
-  "item:stout_satchel": {
-   "ok": [],
-   "why": "No leather bag that is not stuffed with banknotes; armour and runes are other things."
-  },
-  "weapon:no_attack": {
-   "ok": [],
-   "why": "Empty paws: every candidate is a weapon, so none is right."
-  }
+  "player": { "ok": ["chr_fox_courier", "chr_penguin_courier"], "why": "No mole hero; a small animal courier with a scarf and satchel is the closest figure and role. The new goblin bookkeeper has spectacles but is a goblin, not an animal.", "shortlist": ["chr_fox_courier", "chr_goblin_bookkeeper", "chr_bear_warrior", "chr_druid", "chr_bard", "chr_chef", "chr_ranger_girl", "chr_penguin_courier"] },
+  "enemy:dust_beetle": { "ok": ["enm_acorn_beetle", "enm_horned_beetle"], "why": "A round shelled beetle: the acorn beetle, and the new horned beetle with thick shell plates. Moths, aphids, spiders, clockwork, ice and bomb beetles do not suit a dusty cave beetle.", "shortlist": ["enm_dusty_moth", "enm_horned_beetle", "enm_acorn_beetle", "enm_windup_beetle", "enm_frost_mite", "enm_cave_spider", "enm_aphid", "enm_bomb_beetle"] },
+  "enemy:sleepy_bat": { "ok": ["enm_gem_bat", "enm_forest_bat", "enm_snow_bat", "enm_gumdrop_bat"], "why": "Any small bat; the flaming bat is too fierce for a cosy cave and the new street thug is not a bat.", "shortlist": ["enm_gem_bat", "enm_ember_bat", "enm_forest_bat", "enm_snow_bat", "enm_gumdrop_bat", "enm_fb_street_thug"] },
+  "enemy:puddle_toad": { "ok": ["enm_mud_toad", "enm_bog_frog", "enm_poison_toad"], "why": "The new plump warty toad with a pale belly and wet skin is exact; the fat bog frog and the poison toad are toads too. The lava toad is a fire creature.", "shortlist": ["enm_mud_toad", "enm_lava_toad", "enm_bog_frog", "enm_poison_toad"] },
+  "enemy:root_grabber": { "ok": ["enm_root_snapper"], "why": "The new root snapper is a twisted brown root with curled finger-like tips, exact; a stump, a statue, a seed pod, snakes and mimics are other things.", "shortlist": ["enm_root_snapper", "enm_rotten_stump", "enm_stone_statue", "enm_seed_pod", "enm_coffin_mimic", "enm_jungle_snake", "enm_sand_scorpion", "enm_sand_worm"] },
+  "npc:grandpa_thimble": { "ok": ["npc_mouse_clerk", "npc_owl_mentor"], "why": "No mole now; the new old grey mouse with round spectacles and a cardigan and the old owl mentor with a cane fit an elderly animal mentor. Humans break the animal cast.", "shortlist": ["npc_owl_mentor", "chr_fb_prospector", "npc_old_fisher", "npc_mouse_clerk", "npc_hermit_woman", "npc_goblin_clerk", "npc_old_ranger", "npc_ghost_child"] },
+  "npc:wick": { "ok": [], "why": "No bat character: goblins, badgers, a hedgehog, a sparrow, a dragon, an imp, a miner and a mole.", "shortlist": ["npc_goblin_merchant", "npc_badger_shopkeeper", "npc_hedgehog_shopkeeper", "npc_sparrow_courier", "npc_miner", "npc_mole_digger", "npc_scholar_dragon", "npc_soot_imp"] },
+  "npc:fen": { "ok": ["npc_frog_sage"], "why": "A frog villager; the samurai frog is a hero with a katana.", "shortlist": ["npc_frog_sage", "chr_frog_samurai"] },
+  "npc:hazel": { "ok": ["npc_badger_postmistress", "npc_badger_shopkeeper"], "why": "The new old grey badger with round spectacles is exact; the new grey badger shopkeeper fits too.", "shortlist": ["npc_badger_postmistress", "npc_badger_shopkeeper"] },
+  "item:thank_you_stamp": { "ok": ["itm_stamp"], "why": "Exact match: a postage stamp.", "shortlist": ["itm_stamp", "itm_golden_heart", "itm_vinyl_record", "itm_red_heart", "itm_golden_leaf", "itm_half_heart", "itm_hidden_package", "itm_music_note"] },
+  "item:glowworm_lantern": { "ok": ["itm_lantern_relic", "itm_lantern_charm"], "why": "A lantern: the brass lantern, or the glowing lantern charm; the new fire flask is a bomb.", "shortlist": ["itm_lantern_charm", "itm_lantern_relic", "itm_night_goggles", "itm_brass_bird", "itm_fire_flask", "itm_glass_pane", "itm_magic_seed", "itm_climbing_gloves"] },
+  "item:pond_flippers": { "ok": ["itm_swim_flippers"], "why": "Exact match: flippers (hue can turn them green).", "shortlist": ["itm_swim_flippers", "itm_rubber_duck", "itm_fairy_wings", "itm_wall_claws", "itm_night_goggles", "itm_banknote_roll", "itm_corn_cob", "itm_yellow_tonic"] },
+  "item:seed_letter": { "ok": ["itm_wax_letter", "itm_sealed_letter"], "why": "An envelope; seed pouches and the new velvet purse are not letters.", "shortlist": ["itm_wax_letter", "itm_sealed_letter", "itm_seed_pouch_2", "itm_wheat_seed_pouch", "itm_seed_pouch", "itm_ice_cream", "itm_velvet_purse", "itm_carrot_seed_packet"] },
+  "item:wool_parcel": { "ok": ["itm_hidden_package"], "why": "Exact match: brown paper parcel tied with string; the new warm coat is clothing.", "shortlist": ["itm_hidden_package", "itm_clay_ball", "itm_warm_coat", "itm_city_map", "itm_parking_ticket", "itm_wooden_key", "itm_sunkey", "itm_rice_ball"] },
+  "item:faded_letter": { "ok": ["itm_wax_letter", "itm_sealed_letter"], "why": "An envelope with a wax seal; maps, photographs, a seal stamp and a gear are not letters.", "shortlist": ["itm_wax_letter", "itm_sealed_letter", "itm_royal_seal", "itm_old_map", "itm_photograph", "itm_lantern_relic", "itm_photo_frame", "itm_ancient_gear"] },
+  "item:button": { "ok": ["itm_gear_token", "itm_copper_coin", "itm_gold_coin"], "why": "A small round brass disc used as money: brass token or coins. Not rifle rounds or a gold bar.", "shortlist": ["itm_copper_coin", "itm_sniper_rounds", "itm_four_leaf_clover", "itm_gold_bar_2", "itm_gold_coin", "itm_gear_token", "itm_brass_bird", "itm_round_bomb"] },
+  "item:clover_tea": { "ok": ["itm_tea_cup"], "why": "Exact match: steaming cup of tea.", "shortlist": ["itm_tea_cup", "itm_four_leaf_clover", "itm_soup_bowl", "itm_green_apple", "itm_leaf_key", "itm_health_pack", "itm_luck_token", "itm_orange"] },
+  "item:stout_satchel": { "ok": [], "why": "No leather bag that is not stuffed with banknotes; armour and runes are other things.", "shortlist": ["itm_leather_armour", "itm_cash_satchel", "itm_leather", "itm_brass_bird", "itm_ballistic_vest", "itm_ancient_rune", "itm_area_token", "itm_armor_token"] },
+  "weapon:no_attack": { "ok": ["wpn_paw_claws"], "why": "Empty paws: the new paw with claws out is exactly an animal's bare paw; every other candidate is a held weapon.", "shortlist": ["wpn_paw_claws", "wpn_baseball_bat", "wpn_battle_axe", "wpn_crowbar", "wpn_crystal_blade", "wpn_dagger", "wpn_flame_sword", "wpn_frying_pan"] }
  }
 }

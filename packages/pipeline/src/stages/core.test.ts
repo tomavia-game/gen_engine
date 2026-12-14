@@ -153,7 +153,7 @@ describe("the ladder fails honestly rather than ship another game", () => {
     const e = err as PipelineError;
     // The fights went first, to keep the promise, so no boss is left for the reason to name.
     expect((e.detail?.ladder as { fixes: string[] } | undefined)?.fixes.join("\n")).toMatch(/^peace: bosses removed: the_blaze$/m);
-    expect(e.detail?.spec?.bosses).toEqual([]);
+    expect((e.detail?.spec as GameSpec | undefined)?.bosses).toEqual([]);
     expect(e.message).toMatch(/^We could not make the .+ in .+ playable, so we stopped instead of giving you a single Bell Tower\. Try again, or ask for a shorter or easier game\.$/);
     expect(e.detail?.code).toBe("structure.core_lost");
     expect(e.detail?.tried).toContain("spine");

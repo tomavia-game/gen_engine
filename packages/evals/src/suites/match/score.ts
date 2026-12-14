@@ -9,11 +9,20 @@ export interface GoldSlot {
   /** Acceptable asset ids; empty when nothing in the shortlist is acceptable (excluded from agreement). */
   ok: string[];
   why: string;
+  /**
+   * The slot's shortlist ids, best first, when it was labelled. Recorded since the relabelling of
+   * 2026-12-14 so that `scripts/gold-diff.ts` can tell exactly which slots a library change touched.
+   */
+  shortlist?: string[];
 }
 
 export interface Gold {
   game: string;
   labelledBy: string;
+  /** ISO date of the last relabelling after a library change, if any. */
+  relabelled?: string;
+  /** Library assets in `library/manifest.json` when the file was last labelled. */
+  library?: number;
   /** Era and setting tags an asset may carry in this game (an asset with none of ERA_TAGS is neutral). */
   eras: string[];
   /** Biomes whose art fits this game (an asset with no biomes is neutral). */
