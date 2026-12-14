@@ -103,13 +103,14 @@ describe("privacy", () => {
   });
 
   it("downsamples the heat grid to coarse levels", () => {
-    const big: SynthGame = { ...GAME, id: "gamebig01", area: { id: "wide", w: 600, h: 200, cs: 8 } };
+    const big: SynthGame = { ...GAME, id: "gamebig01", area: { id: "wide", w: 600, h: 200 } };
     const s = summarizeGame(accOf(big, 30, 6).acc, NOW);
     const h = s.heat[0]!;
     expect(Math.max(h.w, h.h)).toBeLessThanOrEqual(32);
     expect(h.rows.length).toBe(h.h);
     for (const row of h.rows) expect(row).toMatch(/^[.1-9]+$/);
     expect(h.rows.join("")).toContain("9");
-    expect(h.size).toBe(24);
+    // The recorder's shape for 600 by 200 tiles is 13-tile cells, 47 by 16; two cells a side make one.
+    expect(h.size).toBe(26);
   });
 });

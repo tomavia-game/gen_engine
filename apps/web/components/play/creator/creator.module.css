@@ -225,7 +225,18 @@
 }
 .actions {
   display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
   gap: 10px;
+}
+.before {
+  flex: 1 1 14rem;
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+.before p {
+  margin: 0;
 }
 
 .running,

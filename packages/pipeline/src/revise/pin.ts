@@ -16,6 +16,7 @@
 import type { GameSpec } from "@gen/spec";
 import { collectText } from "@gen/verify";
 import type { Sections } from "../stages/context";
+import { applyControls } from "../compile/controls";
 import { getText, keyForPath, pathForKey } from "../text/keys";
 
 type Rec = Record<string, unknown>;
@@ -62,6 +63,51 @@ function sameElement(before: GameSpec, built: GameSpec, key: string, pb: string,
   return true;
 }
 
+/** Spec tables by the names the sections use for them (an open world writes its quests as missions). */
+const ALIASES: Record<string, string[]> = { quests: ["quests", "missions"] };
+/** Fields that name an entry in a section list (encounters name a boss by `boss`, a region by `region`). */
+const ENTRY_KEYS = ["id", "boss", "region", "landmark", "npc"] as const;
+
+const entryIs = (x: unknown, id: string) => !!x && typeof x === "object" && ENTRY_KEYS.some((k) => (x as Rec)[k] === id);
+
+/**
+ * The strings at a key's own location in the authoring sections: the field the key maps to
+ * (`quests{m1}.title` is the title of the quest, or open-world mission, m1 wherever a section
+ * lists it). Returns null when the key cannot be mapped to a section field (then the line's
+ * location is unknown and the caller falls back to searching all sections).
+ */
+export function sectionTextAt(sections: Sections, key: string): string[] | null {
+  const segs = key.split(".").map((x) => SEG.exec(x));
+  if (segs.some((m) => !m)) return null;
+  const [head, ...rest] = segs as RegExpExecArray[];
+  // The head names a spec table by id: every section list of that name (or alias) holds candidates.
+  const id = head[3];
+  if (id === undefined) return null;
+  const names = ALIASES[head[1]!] ?? [head[1]!];
+  const starts: unknown[] = [];
+  const walk = (x: unknown, depth: number) => {
+    if (!x || typeof x !== "object" || depth > 4) return;
+    for (const [k, v] of Object.entries(x as Rec)) {
+      if (k === "textFixes") continue;
+      if (Array.isArray(v) && names.includes(k)) for (const e of v) if (entryIs(e, id)) starts.push(e);
+      if (v && typeof v === "object") walk(v, depth + 1);
+    }
+  };
+  walk(sections, 0);
+  const out: string[] = [];
+  for (const start of starts) {
+    let cur: unknown = start;
+    for (const m of rest) {
+      cur = (cur as Rec | undefined)?.[m[1]!];
+      if (m[2] !== undefined) cur = Array.isArray(cur) ? cur[Number(m[2])] : undefined;
+      else if (m[3] !== undefined) cur = Array.isArray(cur) ? cur.find((e) => entryIs(e, m[3]!)) : undefined;
+      if (cur === undefined) break;
+    }
+    if (typeof cur === "string") out.push(cur);
+  }
+  return out.length ? out : null;
+}
+
 /** Names the game before had and the rebuilt game no longer has (lower case, without "the"): text that says them is stale. */
 function goneNames(before: GameSpec, built: GameSpec): string[] {
   const names = (s: GameSpec) =>
@@ -81,8 +127,9 @@ function goneNames(before: GameSpec, built: GameSpec): string[] {
  *
  * A line is carried over only when
  * - its key (text/keys.ts) names the same element in both games (by id, or by index with nothing else changed),
- * - the line as published is still in the sections word for word (the rewrite left it alone: a line the
- *   model rewrote, or an entity it replaced, is not there any more), and
+ * - the line as published is still in the sections word for word, at the line's own place (the field its
+ *   key maps to, sectionTextAt; anywhere only when the key maps to no field): a line the model rewrote, or
+ *   an entity it replaced, is not there any more, and
  * - it names nothing the revision renamed or removed (an engine-written stage line such as "Defeat the Crab
  *   King" must follow the boss's new name).
  * Stored rewrites already in the sections win over pinned ones. The build still applies the plain-text rules
@@ -99,7 +146,11 @@ export function pinText(before: GameSpec, sections: Sections, built: GameSpec): 
     if (!pn) continue;
     const now = getText(built, pn);
     if (now === undefined || now === t.text) continue;
-    if (!written.includes(JSON.stringify(t.text).slice(1, -1))) continue;
+    // Untouched means: still there, word for word, at the line's own place in the sections. Only a key that
+    // maps to no section field is looked for anywhere (an open world's story copy quotes mission titles, so
+    // "anywhere" would pin a title the rewrite changed back to the old one).
+    const here = sectionTextAt(sections, key);
+    if (here ? !here.includes(t.text) : !written.includes(JSON.stringify(t.text).slice(1, -1))) continue;
     if (gone.some((n) => t.text.toLowerCase().includes(n))) continue;
     if (!sameElement(before, built, key, t.path, pn)) continue;
     pins[key] = t.text;
@@ -108,12 +159,20 @@ export function pinText(before: GameSpec, sections: Sections, built: GameSpec): 
   return { ...sections, textFixes: { ...pins, ...(sections.textFixes ?? {}) } };
 }
 
-/** The revised spec with what the run adds after compile carried over from the game before (the mature content notice). */
+/**
+ * The revised spec with what the run adds after compile carried over from the game before: the mature
+ * content notice, and the creator's saved controls (stream D: applyControls fits them again to the game
+ * that was built, as a new job does).
+ */
 export function carryOver(before: GameSpec, after: GameSpec): GameSpec {
-  if (!before.meta.mature || after.meta.mature) return after;
-  return {
-    ...after,
-    meta: { ...after.meta, mature: true, ...(before.meta.themes ? { themes: [...before.meta.themes] } : {}) },
-    look: { ...after.look, ...(before.look.gore ? { gore: true } : {}) },
-  };
+  let out = after;
+  if (before.meta.mature && !after.meta.mature) {
+    out = {
+      ...out,
+      meta: { ...out.meta, mature: true, ...(before.meta.themes ? { themes: [...before.meta.themes] } : {}) },
+      look: { ...out.look, ...(before.look.gore ? { gore: true } : {}) },
+    };
+  }
+  if (before.controls && JSON.stringify(before.controls) !== JSON.stringify(out.controls)) out = applyControls(out, before.controls);
+  return out;
 }

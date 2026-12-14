@@ -1,0 +1,422 @@
+{
+  "reachable": 48,
+  "matched": 28,
+  "derived": 17,
+  "generated": 3,
+  "missing": 0,
+  "items": [
+    {
+      "state": "player.hurt",
+      "subject": "player",
+      "how": "generated",
+      "slot": "player"
+    },
+    {
+      "state": "enemy.hurt",
+      "subject": "bow_bat",
+      "how": "matched",
+      "slot": "enemy:bow_bat"
+    },
+    {
+      "state": "enemy.hurt",
+      "subject": "lid_lad",
+      "how": "derived"
+    },
+    {
+      "state": "enemy.hurt",
+      "subject": "nib_finch",
+      "how": "derived"
+    },
+    {
+      "state": "enemy.hurt",
+      "subject": "parcel_ram",
+      "how": "derived"
+    },
+    {
+      "state": "enemy.hurt",
+      "subject": "paste_pot",
+      "how": "generated",
+      "slot": "enemy:paste_pot"
+    },
+    {
+      "state": "enemy.hurt",
+      "subject": "spool_bug",
+      "how": "matched",
+      "slot": "enemy:spool_bug"
+    },
+    {
+      "state": "enemy.dead",
+      "subject": "bow_bat",
+      "how": "derived"
+    },
+    {
+      "state": "enemy.dead",
+      "subject": "lid_lad",
+      "how": "derived"
+    },
+    {
+      "state": "enemy.dead",
+      "subject": "nib_finch",
+      "how": "derived"
+    },
+    {
+      "state": "enemy.dead",
+      "subject": "parcel_ram",
+      "how": "derived"
+    },
+    {
+      "state": "enemy.dead",
+      "subject": "paste_pot",
+      "how": "derived"
+    },
+    {
+      "state": "enemy.dead",
+      "subject": "spool_bug",
+      "how": "derived"
+    },
+    {
+      "state": "enemy.tell",
+      "subject": "bow_bat",
+      "how": "matched",
+      "slot": "enemy:bow_bat"
+    },
+    {
+      "state": "enemy.tell",
+      "subject": "lid_lad",
+      "how": "derived"
+    },
+    {
+      "state": "enemy.tell",
+      "subject": "nib_finch",
+      "how": "derived"
+    },
+    {
+      "state": "enemy.tell",
+      "subject": "parcel_ram",
+      "how": "generated",
+      "slot": "enemy:parcel_ram"
+    },
+    {
+      "state": "enemy.tell",
+      "subject": "paste_pot",
+      "how": "derived"
+    },
+    {
+      "state": "boss.hurt",
+      "subject": "late_edition",
+      "how": "matched",
+      "slot": "boss:late_edition"
+    },
+    {
+      "state": "boss.tell",
+      "subject": "late_edition",
+      "how": "matched",
+      "slot": "boss:late_edition"
+    },
+    {
+      "state": "world.explosion",
+      "subject": "*",
+      "how": "matched",
+      "slot": "fx:explosion"
+    },
+    {
+      "state": "player.dead",
+      "subject": "player",
+      "how": "derived"
+    },
+    {
+      "state": "boss.burning",
+      "subject": "*",
+      "how": "derived"
+    },
+    {
+      "state": "boss.dead",
+      "subject": "late_edition",
+      "how": "derived"
+    },
+    {
+      "state": "boss.phase",
+      "subject": "late_edition",
+      "how": "derived"
+    },
+    {
+      "state": "enemy.burning",
+      "subject": "*",
+      "how": "derived"
+    },
+    {
+      "state": "object.closed",
+      "subject": "brass_key_chest",
+      "how": "matched",
+      "slot": "object:brass_key_chest"
+    },
+    {
+      "state": "object.closed",
+      "subject": "cabinet_door",
+      "how": "matched",
+      "slot": "object:cabinet_door"
+    },
+    {
+      "state": "object.closed",
+      "subject": "cottage_door",
+      "how": "matched",
+      "slot": "object:cottage_door"
+    },
+    {
+      "state": "object.closed",
+      "subject": "crown_door",
+      "how": "matched",
+      "slot": "object:crown_door"
+    },
+    {
+      "state": "object.closed",
+      "subject": "flea_bell_chest",
+      "how": "matched",
+      "slot": "object:flea_bell_chest"
+    },
+    {
+      "state": "object.closed",
+      "subject": "loft_door",
+      "how": "matched",
+      "slot": "object:loft_door"
+    },
+    {
+      "state": "object.closed",
+      "subject": "parcel_lift_door",
+      "how": "matched",
+      "slot": "object:parcel_lift_door"
+    },
+    {
+      "state": "object.on",
+      "subject": "cabinet_lantern",
+      "how": "matched",
+      "slot": "object:cabinet_lantern"
+    },
+    {
+      "state": "object.on",
+      "subject": "festival_lamp_torch",
+      "how": "matched",
+      "slot": "object:festival_lamp_torch"
+    },
+    {
+      "state": "object.on",
+      "subject": "kitchen_lantern",
+      "how": "matched",
+      "slot": "object:kitchen_lantern"
+    },
+    {
+      "state": "object.on",
+      "subject": "porch_lantern",
+      "how": "matched",
+      "slot": "object:porch_lantern"
+    },
+    {
+      "state": "object.open",
+      "subject": "brass_key_chest",
+      "how": "matched",
+      "slot": "object:brass_key_chest"
+    },
+    {
+      "state": "object.open",
+      "subject": "cabinet_door",
+      "how": "matched",
+      "slot": "object:cabinet_door"
+    },
+    {
+      "state": "object.open",
+      "subject": "cottage_door",
+      "how": "matched",
+      "slot": "object:cottage_door"
+    },
+    {
+      "state": "object.open",
+      "subject": "crown_door",
+      "how": "matched",
+      "slot": "object:crown_door"
+    },
+    {
+      "state": "object.open",
+      "subject": "flea_bell_chest",
+      "how": "matched",
+      "slot": "object:flea_bell_chest"
+    },
+    {
+      "state": "object.open",
+      "subject": "loft_door",
+      "how": "matched",
+      "slot": "object:loft_door"
+    },
+    {
+      "state": "object.open",
+      "subject": "parcel_lift_door",
+      "how": "matched",
+      "slot": "object:parcel_lift_door"
+    },
+    {
+      "state": "object.off",
+      "subject": "cabinet_lantern",
+      "how": "matched",
+      "slot": "object:cabinet_lantern"
+    },
+    {
+      "state": "object.off",
+      "subject": "festival_lamp_torch",
+      "how": "matched",
+      "slot": "object:festival_lamp_torch"
+    },
+    {
+      "state": "object.off",
+      "subject": "kitchen_lantern",
+      "how": "matched",
+      "slot": "object:kitchen_lantern"
+    },
+    {
+      "state": "object.off",
+      "subject": "porch_lantern",
+      "how": "matched",
+      "slot": "object:porch_lantern"
+    }
+  ],
+  "ms": 0.67,
+  "base": {
+    "matched": 9,
+    "poor": 9,
+    "wrong_kind": 1,
+    "generated": 6,
+    "reused": 0,
+    "none": 0,
+    "items": [
+      {
+        "slot": "npc:pip",
+        "how": "poor",
+        "look": "Short mint paper mouse, ticket-punch ears, striped vest, spool belt, oversized lift crank. Lift keeper",
+        "asset": "chr_mouse_knight",
+        "why": "its image failed or was refused"
+      },
+      {
+        "slot": "weapon:glow_flea",
+        "how": "wrong_kind",
+        "look": "Glow Flea One round mint-green flea with gold foil wings and a tiny brass bell",
+        "asset": "wpn_star_wand",
+        "why": "a bell drawn as a staff; never generated at this priority (only the hero, bosses and three signature enemies are)"
+      },
+      {
+        "slot": "weapon:wax_pea",
+        "how": "poor",
+        "look": "Wax Pea Round butter-yellow wax bead with a short cream streak",
+        "asset": "wpn_bubble_gun",
+        "why": "never generated at this priority (only the hero, bosses and three signature enemies are)"
+      },
+      {
+        "slot": "weapon:wick_whip",
+        "how": "poor",
+        "look": "Wick Whip Braided cotton wick with a bright orange tip and a curved trail of gold sparks",
+        "asset": "wpn_star_wand",
+        "why": "never generated at this priority (only the hero, bosses and three signature enemies are)"
+      },
+      {
+        "slot": "item:flea_bell",
+        "how": "poor",
+        "look": "Flea Bell Gold thimble bell tied with pink thread, with a bright flea peeking from its rim.",
+        "asset": "itm_trident",
+        "why": "never generated at this priority (only the hero, bosses and three signature enemies are)"
+      },
+      {
+        "slot": "item:skate_soles",
+        "how": "poor",
+        "look": "Skate Soles Pair of mint tin soles with upturned toes and peach ribbon straps.",
+        "asset": "itm_fairy_wings",
+        "why": "never generated at this priority (only the hero, bosses and three signature enemies are)"
+      },
+      {
+        "slot": "item:wax_button",
+        "how": "poor",
+        "look": "Wax Button Butter-yellow wax disk with two blue thread holes and a soft shine.",
+        "asset": "itm_cheese_wedge",
+        "why": "never generated at this priority (only the hero, bosses and three signature enemies are)"
+      },
+      {
+        "slot": "item:wing_comb",
+        "how": "poor",
+        "look": "Wing Comb Ivory comb with wide rounded teeth and wax caught between them.",
+        "asset": "itm_fairy_wings",
+        "why": "never generated at this priority (only the hero, bosses and three signature enemies are)"
+      },
+      {
+        "slot": "proj:late_edition",
+        "how": "poor",
+        "look": "none projectile Giant origami crane with yellowed newsprint wings, a long folded beak and a red CANCELED stamp across it",
+        "asset": "prj_laser_bolt",
+        "why": "never generated at this priority (only the hero, bosses and three signature enemies are)"
+      },
+      {
+        "slot": "proj:paste_pot",
+        "how": "poor",
+        "look": "none projectile Squat mint paste jar with a torn cream label and a wooden spoon full of white paste",
+        "asset": "prj_wooden_arrow",
+        "why": "never generated at this priority (only the hero, bosses and three signature enemies are)"
+      }
+    ]
+  },
+  "stateImages": [
+    {
+      "state": "enemy.hurt",
+      "subject": "lid_lad",
+      "slot": "enemy:lid_lad",
+      "how": "deadline"
+    },
+    {
+      "state": "enemy.hurt",
+      "subject": "nib_finch",
+      "slot": "enemy:nib_finch",
+      "how": "deadline"
+    },
+    {
+      "state": "enemy.tell",
+      "subject": "lid_lad",
+      "slot": "enemy:lid_lad",
+      "how": "deadline"
+    },
+    {
+      "state": "enemy.tell",
+      "subject": "nib_finch",
+      "slot": "enemy:nib_finch",
+      "how": "deadline"
+    },
+    {
+      "state": "enemy.tell",
+      "subject": "paste_pot",
+      "slot": "enemy:paste_pot",
+      "how": "deadline"
+    },
+    {
+      "state": "enemy.hurt",
+      "subject": "parcel_ram",
+      "slot": "enemy:parcel_ram",
+      "how": "failed"
+    },
+    {
+      "state": "player.hurt",
+      "subject": "player",
+      "slot": "player",
+      "how": "made",
+      "frame": "gen:player hurt"
+    },
+    {
+      "state": "enemy.hurt",
+      "subject": "paste_pot",
+      "slot": "enemy:paste_pot",
+      "how": "made",
+      "frame": "gen:enemy:paste_pot hurt"
+    },
+    {
+      "state": "enemy.tell",
+      "subject": "parcel_ram",
+      "slot": "enemy:parcel_ram",
+      "how": "made",
+      "frame": "gen:enemy:parcel_ram tell"
+    }
+  ],
+  "needsNewArt": 16,
+  "madeNewArt": 9
+}

@@ -21,8 +21,8 @@ import type { Baselines } from "./baseline";
 import { clampRatio, playedGames, type PlayedGame } from "./calibration";
 import type { EpochMap } from "./epoch";
 import { histQuantile } from "./hist";
-import { bossStats, finished, firstStage, minutesPerSession, stageRefs, type Difficulty } from "./summary";
-import { isoTime, listQuantile, ratio, sig3 } from "./util";
+import { bossStats, endsOf, finished, firstStage, minutesPerSession, stageRefs, type Difficulty } from "./summary";
+import { getOwn, isoTime, listQuantile, ratio, sig3 } from "./util";
 
 /** Below these a finding is not reported at all. */
 export const LESSON_FLOOR = { sessions: 20, games: 2 } as const;
@@ -196,7 +196,7 @@ function objectiveLessons(games: PlayedGame[]): Candidate[] {
       const normDrop = med(others);
       const r = med(ratios);
       const r0 = med(otherRatios);
-      const verb = OBJECTIVE_VERB[k] ?? "complete a step of that kind";
+      const verb = getOwn(OBJECTIVE_VERB, k) ?? "complete a step of that kind";
       const numbers = {
         dropRate: drop, groupDropRate: normDrop, reached: reach, finished: done,
         timeVsBot: r, groupTimeVsBot: r0, stuckPer: ratio(stuck, reach), helpPer: ratio(help, reach),
@@ -260,7 +260,7 @@ function bossLessons(games: PlayedGame[]): Candidate[] {
   return out;
 }
 
-const winRate = (p: PlayedGame) => Math.min(p.v.won, p.v.began) / p.v.began;
+const winRate = (p: PlayedGame) => endsOf(p.v).won / p.v.began;
 
 function difficultyLessons(games: PlayedGame[]): Candidate[] {
   const out: Candidate[] = [];
@@ -316,7 +316,7 @@ function onboardingLessons(games: PlayedGame[]): Candidate[] {
 
 function causeOf(by: string, bosses: Record<string, unknown>): string {
   if (PLAIN_CAUSES.has(by)) return by;
-  if (by in bosses) return "boss";
+  if (Object.prototype.hasOwnProperty.call(bosses, by)) return "boss";
   return "enemy";
 }
 
@@ -352,7 +352,7 @@ function mechanicLessons(games: PlayedGame[]): Candidate[] {
       const r = rateOf(x.rates, cause)!;
       const r0 = rateOf(otherRates, cause)!;
       if (r <= r0 || r0 <= 0 || !rateDiffers(r * x.minutes, x.minutes, r0)) continue;
-      const main = `In ${KIND_LABEL[kind]}, players are knocked down by ${CAUSE_LABEL[cause] ?? "other things"} ${times(r * 10)} times per ten minutes of play, against ${times(r0 * 10)} in other kinds of game ${sample(x.rates.length, x.sessions)}`;
+      const main = `In ${KIND_LABEL[kind]}, players are knocked down by ${getOwn(CAUSE_LABEL, cause) ?? "other things"} ${times(r * 10)} times per ten minutes of play, against ${times(r0 * 10)} in other kinds of game ${sample(x.rates.length, x.sessions)}`;
       out.push(lesson("mechanic", cause, kind, main, null, { per10min: r * 10, groupPer10min: r0 * 10, falls: x.falls.get(cause)!, minutes: x.minutes }, x.sessions, x.rates.length, Math.abs(r - r0) / (r + r0)));
     }
   }

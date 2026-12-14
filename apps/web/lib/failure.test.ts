@@ -23,4 +23,10 @@ describe("failureLine", () => {
     expect(failureLine(failed({ ...f("internal"), kind: "new_kind" as never }, "The server's sentence."))).toBe("The server's sentence.");
     expect(failureLine({ status: "done", failure: f("internal") })).toBeUndefined();
   });
+
+  it("shows the engine's own sentence when the failure has one, and a sentence for a code that has one", () => {
+    const told = "We could not make the jumps in Pendulum Hall playable, so we stopped. Try again, or ask for a shorter or easier game.";
+    expect(failureLine(failed({ ...f("unproven"), told: true }, told))).toBe(told);
+    expect(failureLine(failed({ ...f("unproven"), codes: ["playtest.stuck", "choice.decides_nothing"] }))).toMatch(/final choice did not change how it ends/);
+  });
 });

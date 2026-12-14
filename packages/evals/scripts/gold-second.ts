@@ -25,7 +25,7 @@ import { S } from "@gen/pipeline/schema/builder";
 import { libraryManifest, matchGames } from "../src/suites/match/games";
 import { loadGold } from "../src/suites/match/index";
 import {
-  AGREEMENT_ABOUT, agreementOf, cleanReply, GOLD_DIR, labelSlots, loadSecond, pairsOf, promptHash, SECOND_SYSTEM, secondRequest,
+  AGREEMENT_ABOUT, agreementOf, cleanReply, GOLD_DIR, labelSlots, loadSecond, pairsFromFiles, promptHash, SECOND_SYSTEM, secondRequest,
   type AgreementFile, type SecondGold, type SlotPair,
 } from "../src/suites/match/labelling";
 import { REPO } from "../src/store";
@@ -97,7 +97,8 @@ if (!args.includes("--agreement")) {
   console.log(`spend: $${meter.usd.toFixed(4)} over ${meter.calls.length} calls (${meter.calls.filter((c) => !c.ok).length} failed)`);
 }
 
-// Agreement over every game that has both files.
+// Agreement over every game that has both files, from the files alone (each slot's candidates are the
+// shortlist the first labeller recorded), so it does not move when the library does.
 const perGame: AgreementFile["games"] = {};
 const all: SlotPair[] = [];
 let second = "";
@@ -105,7 +106,7 @@ for (const g of matchGames()) {
   const s = loadSecond(g.id);
   if (!s) continue;
   second = s.labelledBy;
-  const pairs = pairsOf(loadGold(g.id), s, labelSlots(g, m));
+  const pairs = pairsFromFiles(loadGold(g.id), s);
   perGame[g.id] = agreementOf(pairs);
   all.push(...pairs);
 }

@@ -234,6 +234,19 @@ Getting out picks the left door, the right, behind, ahead, then the nearest
 standable tile (`exitSpot`), so nobody is trapped; a boat far from shore refuses
 unless it burns (then the rider lands on the nearest shore). Death, an area change,
 an explosion or a position injection gets the player out at once.
+Doors are for walkers: `checkExits` (logic/index.ts) does not take an exit while the
+player has the `Driving` flag, of any vehicle kind; it says to get out (or off) and
+holds the exit guard until the player leaves the doorway, so a rider who stops on a
+doorstep and gets off goes in only by stepping off and back on. The guide's
+`step:enter` line tells a rider to get off first.
+
+**Words** (`guide/ride.ts`, over `VEHICLE_WORDS` in `@gen/spec`): every line the sim
+writes about vehicles (mission instructions and fails, how lines, side jobs, the
+driving lesson, vehicle hints and toasts) takes its verbs from the vehicle it is about,
+or, when it names none, from the one the player is in, else from what the game has: a
+car is driven and got into, a mount or bike ridden and got on, a boat sailed
+(`gameVehicleWords` says how a game with mixed kinds is read). The pipeline's stage
+template and the HUD prompt use the same table.
 
 **Contacts** (`collide.ts`, in the `world` hook after everyone moved). Vehicle pairs
 separate and exchange momentum by mass; each takes `crashDamage` per tile/s of
@@ -471,6 +484,15 @@ dialogue must end first, declined givers and the places the player stands at.
   objects spaced along the road route; the escort follows with `steer`, waits
   beyond `MISSION.escortWait`, rides along when the player drives, and takes
   contact and shot damage (health `MISSION.escortHp` times the player's).
+- **The stage rule** (`acts.ts`): a mission stage asks for its act after it
+  begins. Each mission stage record gets the mark `c.since`; with it, `talk`
+  counts only an `interact` with the person during the stage (`c.talked`) and
+  `reach` holds only while the player is in the district or at the landmark
+  (`atLandmark` in `logic/index.ts`, the test that marks a landmark seen). An
+  escape from the law named as a faction also needs the stars under the bound.
+  Regional quests, quests without `mission` and records saved without the mark
+  keep `g.d.talked` and `g.d.landmarksSeen`. The full table is in
+  docs/OPENWORLD.md, "What counts in a mission stage".
 - **Dependencies** (`deps.ts`): one function each for what S2 and S3 provide:
   `vehicle`, `wrecked`, `driveTo` (connected to the vehicle system in
   `connect.ts`: `playerVehicle`, `wrecking`, route orders for chase targets),
