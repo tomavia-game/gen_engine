@@ -490,6 +490,12 @@ dialogue must end first, declined givers and the places the player stands at.
   `reach` holds only while the player is in the district or at the landmark
   (`atLandmark` in `logic/index.ts`, the test that marks a landmark seen). An
   escape from the law named as a faction also needs the stars under the bound.
+  A `collect` of something spent or used up counts copies gained since the
+  stage began (`c.fresh`, `c.got`; the `gained` signal from `giveItem` and
+  `giveMoney`) when the stage puts down enough or the world renews the item
+  (`fresh.ts`, `freshFrom`, read from the spec alone); otherwise what is held.
+  A `deliver` takes only hand-ins made during the stage (`lastTaking` in
+  `logic/quests.ts`), and an escort arrives only with the player there too.
   Regional quests, quests without `mission` and records saved without the mark
   keep `g.d.talked` and `g.d.landmarksSeen`. The full table is in
   docs/OPENWORLD.md, "What counts in a mission stage".
