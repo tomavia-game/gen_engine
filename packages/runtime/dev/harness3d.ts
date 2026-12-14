@@ -10,6 +10,7 @@
  */
 import type { Area, BuiltWorld, GameSpec, ResolvedAssets, Sim, SimEvent } from "@gen/spec";
 import { Renderer3D } from "../src/render3d";
+import { replaceRetiredFiles } from "../src/assets/retired";
 import { resolveCreateSim } from "../src/player/deps";
 import { scriptedInput } from "../src/player/shots";
 
@@ -40,7 +41,7 @@ async function main(): Promise<void> {
   const canvas = document.getElementById("c") as HTMLCanvasElement;
   const r = new Renderer3D();
   window.__r3 = r;
-  await r.init({ canvas, spec, world, assets, quality: (q.get("quality") as "high" | "low") ?? "high" });
+  await r.init({ canvas, spec, world, assets: replaceRetiredFiles(assets), quality: (q.get("quality") as "high" | "low") ?? "high" });
   const createSim = resolveCreateSim();
   if (!createSim) throw new Error("createSim is not available");
   const sim: Sim = createSim({ spec, world, seed: Number(q.get("seed") ?? "1"), autostart: true });
