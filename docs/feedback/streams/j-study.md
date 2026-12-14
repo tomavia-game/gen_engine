@@ -264,3 +264,9 @@ A container restart at about 14:50 UTC stopped this session for five hours; the 
 ### Wording rule (lead, 20:44 UTC)
 
 A finding that is not on the game's play seed is said as "on two other worlds of this spec" (or "on seed N, not the shipped world") in every summary, never as if on the shipped game: a fault on the world people get is a blocker, one on a world nobody gets is a robustness note. (Occasion: Tick Tock Climb v2's Gear Blade, which stops every bot on seeds 1 and 2 only, was summarised to the lead without the qualifier.)
+
+### Live confirmation of the harness fixes (20:05 to 21:00 UTC)
+
+- **Getting off for an on-foot step (Woolwind, from `a_goat_named_barley-3`, 30 min):** the sheep was tamed and "A Goat Named Barley" finished at 137 sim s (the first live pass sat mounted beside the sheep for 80 s and gave up). New fault found right after: on the way to Granny Wren a stall dismount at 14.6 tiles was followed by a ride fetch, 76 mount/dismount rounds at Wren's Cottage. Fixed in `act.mjs` (once off for a target, walk the rest), with a check in `act-check.mjs`; not yet rerun live.
+- **The walker (Rain Courier, `word_from_the_tower` and `two_crews_one_route`, 90 s each):** 0 stuck points (the stitched pass had 2 at the same missions, at Tock and Vesh); neither mission passed inside its 90 s; no back-off was needed. Counted as fixed for the stuck case.
+- **Play size:** 2.65x more play per wall minute at 640x360 than at 1280x720 overall (2.8x while playing); recommended for every coverage run.
