@@ -66,6 +66,11 @@ export interface OracleOpts {
   every?: number;
   /** Preferred distance from the boss (or nearest hostile). */
   keep?: number;
+  /**
+   * Among plans hit at the same moment, prefer the one that leaves the danger soonest (default on). Off gives
+   * the oracle as it was before the tall-boss proof; oracle-tiebreak.test.ts runs the old suite both ways.
+   */
+  tieBreak?: boolean;
 }
 
 export class Oracle {
@@ -80,6 +85,7 @@ export class Oracle {
   readonly horizon: number;
   readonly every: number;
   readonly keep: number;
+  readonly tieBreak: boolean;
   /** Last decision's verdict, for debugging. */
   lastHitAt = Infinity;
 
@@ -87,6 +93,7 @@ export class Oracle {
     this.horizon = o.horizon ?? 36;
     this.every = o.every ?? 3;
     this.keep = o.keep ?? (g.side ? 7 : 5.5);
+    this.tieBreak = o.tieBreak ?? true;
     this.ghost = new Game({ spec: g.spec, world: g.world, seed: 7, autostart: true });
   }
 
@@ -212,7 +219,7 @@ export class Oracle {
     for (let k = 0; k < boxes.length; k += 3) soft += danger.soft(boxes[k]!, (k + 1) / 60);
     // Among plans hit at the same moment, prefer the one that leaves the danger soonest: the prediction of
     // when an attack lands can be early, and walking out is then the dodge.
-    if (hit !== Infinity) for (let k = hit; k < boxes.length && !boxes[k]!.safe && danger(boxes[k]!, (k + 1) / 60); k++) soft += 0.5;
+    if (hit !== Infinity && this.tieBreak) for (let k = hit; k < boxes.length && !boxes[k]!.safe && danger(boxes[k]!, (k + 1) / 60); k++) soft += 0.5;
     // A dash is a scarce escape: only spend it when it buys real time over walking.
     if (hit !== Infinity && effort >= 0.4) hit -= 8;
     return { hit, cost: this.cost(boxes[boxes.length - 1]!) + soft + effort };
