@@ -1,7 +1,7 @@
 {
  "version": 1,
  "style": "Hand-painted storybook 2D game art: soft gouache and watercolor texture, clean readable silhouette, thin dark warm-brown ink outline of even weight, gentle three-tone shading with light from the upper left, rich slightly muted colors. No text, no watermark, no ground shadow, no scenery.",
- "generatedAt": "2026-12-14T07:40:34.917Z",
+ "generatedAt": "2026-12-14T07:42:17.623Z",
  "assets": [
   {
    "id": "chr_alien_kid",
@@ -5216,76 +5216,76 @@
     "jungle"
    ],
    "file": "character/chr_fb_pearl_diver.webp",
-   "w": 973,
-   "h": 330,
+   "w": 852,
+   "h": 329,
    "frames": {
     "idle": [
      {
       "x": 0,
-      "y": 10,
-      "w": 112,
+      "y": 9,
+      "w": 97,
       "h": 320,
-      "px": 64,
+      "px": 52,
       "py": 320
      }
     ],
     "walk": [
      {
-      "x": 114,
-      "y": 12,
-      "w": 172,
-      "h": 318,
-      "px": 86,
-      "py": 318
+      "x": 99,
+      "y": 14,
+      "w": 162,
+      "h": 315,
+      "px": 80,
+      "py": 315
      },
      {
-      "x": 288,
-      "y": 12,
-      "w": 179,
-      "h": 318,
-      "px": 91,
-      "py": 318
+      "x": 263,
+      "y": 14,
+      "w": 168,
+      "h": 315,
+      "px": 84,
+      "py": 315
      }
     ],
     "cast": [
      {
-      "x": 469,
-      "y": 5,
-      "w": 173,
-      "h": 325,
-      "px": 67,
-      "py": 325
+      "x": 433,
+      "y": 9,
+      "w": 150,
+      "h": 320,
+      "px": 52,
+      "py": 320
      },
      {
-      "x": 644,
+      "x": 585,
       "y": 0,
-      "w": 163,
-      "h": 330,
-      "px": 65,
-      "py": 330
+      "w": 134,
+      "h": 329,
+      "px": 52,
+      "py": 329
      }
     ],
     "hurt": [
      {
-      "x": 809,
-      "y": 7,
-      "w": 164,
-      "h": 323,
-      "px": 94,
-      "py": 323
+      "x": 721,
+      "y": 16,
+      "w": 131,
+      "h": 313,
+      "px": 67,
+      "py": 313
      }
     ]
    },
    "tiles": 1.6,
    "facing": "right",
-   "hue": 29,
-   "hueShare": 0.749,
+   "hue": 28,
+   "hueShare": 0.651,
    "colors": [
-    "#eca866",
-    "#ca854a",
-    "#578777",
-    "#29241a",
-    "#593619"
+    "#486767",
+    "#e3a66a",
+    "#b87847",
+    "#344a49",
+    "#684629"
    ],
    "roles": [
     "npc",
@@ -5295,7 +5295,7 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_chr_pearl_diver#1",
+    "sheet": "fb_chr_pearl_diver#2",
     "batch": "fb_folk_tropical"
    }
   },
@@ -179614,6 +179614,7 @@
     "desert",
     "wall",
     "building",
+    "storey",
     "frontier",
     "warm",
     "ochre",
@@ -179640,27 +179641,28 @@
    },
    "tiles": 1,
    "facing": "none",
-   "hue": 33,
+   "hue": 31,
    "hueShare": 1,
    "colors": [
-    "#f4a53b",
-    "#d8872c",
-    "#573923",
-    "#a96728",
-    "#f7ba63"
+    "#e69a47",
+    "#674934",
+    "#a76938",
+    "#f2b564",
+    "#bc8453"
    ],
    "roles": [
     "facade",
     "terrain",
     "wall",
     "building",
+    "storey",
     "adobe",
     "frontier",
     "desert"
    ],
    "source": {
     "model": "gpt-image-2.6-flare",
-    "sheet": "fb_street_facade_adobe#0",
+    "sheet": "fb_street_facade_adobe#1",
     "batch": "fb_street"
    },
    "tile": "xy"
@@ -179679,6 +179681,7 @@
     "downtown",
     "wall",
     "building",
+    "storey",
     "apartments",
     "depth",
     "modern",
@@ -179706,20 +179709,21 @@
    },
    "tiles": 1,
    "facing": "none",
-   "hue": 57,
-   "hueShare": 0.005,
+   "hue": 31,
+   "hueShare": 0.022,
    "colors": [
-    "#d3c7b9",
-    "#979997",
-    "#787876",
-    "#aab3ba",
-    "#5d5e62"
+    "#cab9a8",
+    "#889698",
+    "#766c63",
+    "#5b534c",
+    "#e7d7c5"
    ],
    "roles": [
     "facade",
     "terrain",
     "wall",
     "building",
+    "storey",
     "apartments",
     "balcony",
     "tower",
@@ -179727,7 +179731,7 @@
    ],
    "source": {
     "model": "gpt-image-2.6-flare",
-    "sheet": "fb_street_facade_balcony_tower#1",
+    "sheet": "fb_street_facade_balcony_tower#2",
     "batch": "fb_street"
    },
    "tile": "xy"
@@ -179745,6 +179749,7 @@
     "street",
     "wall",
     "building",
+    "storey",
     "tropical",
     "hut",
     "upright",
@@ -179772,27 +179777,28 @@
    },
    "tiles": 1,
    "facing": "none",
-   "hue": 54,
-   "hueShare": 0.883,
+   "hue": 41,
+   "hueShare": 0.996,
    "colors": [
-    "#b7a757",
-    "#888749",
-    "#586946",
-    "#d9c477",
-    "#47482d"
+    "#c6a66a",
+    "#98865a",
+    "#655b46",
+    "#d9c28a",
+    "#433e37"
    ],
    "roles": [
     "facade",
     "terrain",
     "wall",
     "building",
+    "storey",
     "bamboo",
     "tropical",
     "hut"
    ],
    "source": {
     "model": "gpt-image-2.6-flare",
-    "sheet": "fb_street_facade_beach_bamboo#0",
+    "sheet": "fb_street_facade_beach_bamboo#1",
     "batch": "fb_street"
    },
    "tile": "xy"
@@ -179810,13 +179816,13 @@
     "street",
     "wall",
     "building",
+    "storey",
     "wood",
     "tropical",
     "white",
     "turquoise",
     "painted",
-    "wooden",
-    "front view"
+    "wooden"
    ],
    "desc": "Seamless facade texture for beach: a pastel turquoise painted wooden plank wall: one storey with one white-shuttered window and a raised white plank ledge along the bottom.",
    "biomes": [
@@ -179839,27 +179845,28 @@
    },
    "tiles": 1,
    "facing": "none",
-   "hue": 165,
-   "hueShare": 0.652,
+   "hue": 169,
+   "hueShare": 0.616,
    "colors": [
-    "#88c7b9",
-    "#e8e4d8",
-    "#b7d7c8",
-    "#77a79a",
-    "#578a85"
+    "#8ac4b9",
+    "#eae5d8",
+    "#b8c8b9",
+    "#568986",
+    "#6baaa4"
    ],
    "roles": [
     "facade",
     "terrain",
     "wall",
     "building",
+    "storey",
     "wood",
     "pastel",
     "tropical"
    ],
    "source": {
     "model": "gpt-image-2.6-flare",
-    "sheet": "fb_street_facade_beach_pastel#0",
+    "sheet": "fb_street_facade_beach_pastel#1",
     "batch": "fb_street"
    },
    "tile": "xy"
@@ -179877,6 +179884,7 @@
     "street",
     "wall",
     "building",
+    "storey",
     "stone",
     "medieval",
     "pale",
@@ -179904,27 +179912,28 @@
    },
    "tiles": 1,
    "facing": "none",
-   "hue": 35,
-   "hueShare": 0.27,
+   "hue": 34,
+   "hueShare": 0.129,
    "colors": [
-    "#d9c8b5",
-    "#b8a998",
-    "#978978",
-    "#f5e7d5",
-    "#676a75"
+    "#c8baa8",
+    "#a79a88",
+    "#e3d3bb",
+    "#555a5a",
+    "#857a6b"
    ],
    "roles": [
     "facade",
     "terrain",
     "wall",
     "building",
+    "storey",
     "stone",
     "castle",
     "medieval"
    ],
    "source": {
     "model": "gpt-image-2.6-flare",
-    "sheet": "fb_street_facade_castle_ashlar#0",
+    "sheet": "fb_street_facade_castle_ashlar#1",
     "batch": "fb_street"
    },
    "tile": "xy"
@@ -179942,6 +179951,7 @@
     "street",
     "wall",
     "building",
+    "storey",
     "stone",
     "medieval",
     "tall",
@@ -179968,27 +179978,28 @@
    },
    "tiles": 1,
    "facing": "none",
-   "hue": 39,
-   "hueShare": 0.524,
+   "hue": 30,
+   "hueShare": 0.836,
    "colors": [
-    "#a89a86",
-    "#867a68",
-    "#69664a",
-    "#c4b49a",
-    "#494846"
+    "#c5a98a",
+    "#998776",
+    "#786859",
+    "#586577",
+    "#dcc3a5"
    ],
    "roles": [
     "facade",
     "terrain",
     "wall",
     "building",
+    "storey",
     "stone",
     "townhouse",
     "medieval"
    ],
    "source": {
     "model": "gpt-image-2.6-flare",
-    "sheet": "fb_street_facade_castle_townhouse#0",
+    "sheet": "fb_street_facade_castle_townhouse#1",
     "batch": "fb_street"
    },
    "tile": "xy"
@@ -180008,11 +180019,11 @@
     "city",
     "wall",
     "building",
+    "storey",
     "stone",
     "depth",
     "brown",
-    "old",
-    "high"
+    "old"
    ],
    "desc": "Seamless facade texture: an old brown stone high-rise wall: one storey with two arched windows between fluted pilasters and a heavy carved cornice with a deep shadow along the top.",
    "biomes": [
@@ -180037,19 +180048,20 @@
    "tiles": 1,
    "facing": "none",
    "hue": 26,
-   "hueShare": 0.929,
+   "hueShare": 0.954,
    "colors": [
-    "#966949",
+    "#966a48",
     "#684a35",
-    "#b4845b",
-    "#696359",
-    "#3d3229"
+    "#b6845a",
+    "#3a3738",
+    "#d6a576"
    ],
    "roles": [
     "facade",
     "terrain",
     "wall",
     "building",
+    "storey",
     "stone",
     "cornice",
     "tower",
@@ -180057,7 +180069,7 @@
    ],
    "source": {
     "model": "gpt-image-2.6-flare",
-    "sheet": "fb_street_facade_cornice_tower#0",
+    "sheet": "fb_street_facade_cornice_tower#1",
     "batch": "fb_street"
    },
    "tile": "xy"
@@ -180077,11 +180089,11 @@
     "downtown",
     "wall",
     "building",
+    "storey",
     "office",
     "stone",
     "depth",
-    "pale",
-    "front view"
+    "pale"
    ],
    "desc": "Seamless facade texture for downtown: a pale stone office tower wall: one storey of two tall windows set deep in thick stone reveals with painted shadow inside each reveal, a projecting ledge with a shadow under it along the bottom.",
    "biomes": [
@@ -180104,20 +180116,21 @@
    },
    "tiles": 1,
    "facing": "none",
-   "hue": 213,
-   "hueShare": 0.011,
+   "hue": 34,
+   "hueShare": 0.086,
    "colors": [
-    "#c4b9ab",
-    "#888787",
-    "#686968",
-    "#dbd3c8",
-    "#9ca2a9"
+    "#cabaa6",
+    "#6b747b",
+    "#a6998b",
+    "#e2d2bb",
+    "#5d5c5c"
    ],
    "roles": [
     "facade",
     "terrain",
     "wall",
     "building",
+    "storey",
     "office",
     "stone",
     "tower",
@@ -180125,7 +180138,7 @@
    ],
    "source": {
     "model": "gpt-image-2.6-flare",
-    "sheet": "fb_street_facade_deep_window_tower#0",
+    "sheet": "fb_street_facade_deep_window_tower#1",
     "batch": "fb_street"
    },
    "tile": "xy"
@@ -180143,6 +180156,7 @@
     "street",
     "wall",
     "building",
+    "storey",
     "industrial",
     "red",
     "blue",
@@ -180171,26 +180185,27 @@
    "tiles": 1,
    "facing": "none",
    "hue": 16,
-   "hueShare": 0.688,
+   "hueShare": 0.728,
    "colors": [
-    "#676867",
-    "#875747",
-    "#a77a65",
-    "#b55b45",
-    "#584b45"
+    "#a85a44",
+    "#575859",
+    "#784a39",
+    "#987a65",
+    "#b7947a"
    ],
    "roles": [
     "facade",
     "terrain",
     "wall",
     "building",
+    "storey",
     "factory",
     "brick",
     "industrial"
    ],
    "source": {
     "model": "gpt-image-2.6-flare",
-    "sheet": "fb_street_facade_factory_brick#0",
+    "sheet": "fb_street_facade_factory_brick#1",
     "batch": "fb_street"
    },
    "tile": "xy"
@@ -180208,6 +180223,7 @@
     "street",
     "wall",
     "building",
+    "storey",
     "wood",
     "red",
     "white",
@@ -180235,27 +180251,28 @@
    },
    "tiles": 1,
    "facing": "none",
-   "hue": 6,
-   "hueShare": 0.849,
+   "hue": 9,
+   "hueShare": 0.932,
    "colors": [
-    "#a74d46",
-    "#c5b8aa",
-    "#59544c",
-    "#b67567",
-    "#a99888"
+    "#ab5349",
+    "#c5b6a6",
+    "#5a4b43",
+    "#c59988",
+    "#b47765"
    ],
    "roles": [
     "facade",
     "terrain",
     "wall",
     "building",
+    "storey",
     "barn",
     "farm",
     "wood"
    ],
    "source": {
     "model": "gpt-image-2.6-flare",
-    "sheet": "fb_street_facade_farm_barn#0",
+    "sheet": "fb_street_facade_farm_barn#1",
     "batch": "fb_street"
    },
    "tile": "xy"
@@ -180273,13 +180290,13 @@
     "street",
     "wall",
     "building",
+    "storey",
     "farmhouse",
     "rustic",
     "green",
     "white",
     "cream",
-    "painted",
-    "front view"
+    "painted"
    ],
    "desc": "Seamless facade texture for farm: a cream painted farmhouse wall: one storey with two small white windows with green shutters and a stone plinth along the bottom.",
    "biomes": [
@@ -180302,27 +180319,28 @@
    },
    "tiles": 1,
    "facing": "none",
-   "hue": 43,
-   "hueShare": 0.429,
+   "hue": 36,
+   "hueShare": 0.317,
    "colors": [
-    "#e4d5b9",
-    "#c7b898",
-    "#979a77",
-    "#747c74",
-    "#e3c578"
+    "#e9d7ba",
+    "#c8b59a",
+    "#a8a886",
+    "#79838b",
+    "#676967"
    ],
    "roles": [
     "facade",
     "terrain",
     "wall",
     "building",
+    "storey",
     "farmhouse",
     "farm",
     "rustic"
    ],
    "source": {
     "model": "gpt-image-2.6-flare",
-    "sheet": "fb_street_facade_farm_cottage#0",
+    "sheet": "fb_street_facade_farm_cottage#1",
     "batch": "fb_street"
    },
    "tile": "xy"
@@ -180341,12 +180359,12 @@
     "downtown",
     "wall",
     "building",
+    "storey",
     "glass",
     "fins",
     "depth",
     "dark",
-    "skyscraper",
-    "front view"
+    "skyscraper"
    ],
    "desc": "Seamless facade texture for downtown: a dark glass skyscraper wall: one storey of glass behind deep vertical steel fins that throw soft shadows, with a thin shadowed ledge along the bottom.",
    "biomes": [
@@ -180369,20 +180387,21 @@
    },
    "tiles": 1,
    "facing": "none",
-   "hue": 204,
-   "hueShare": 0.757,
+   "hue": 211,
+   "hueShare": 0.869,
    "colors": [
-    "#354956",
-    "#1c2c37",
-    "#5b626a",
-    "#959799",
-    "#777d82"
+    "#333d49",
+    "#535c67",
+    "#1c232b",
+    "#767c83",
+    "#919496"
    ],
    "roles": [
     "facade",
     "terrain",
     "wall",
     "building",
+    "storey",
     "glass",
     "fins",
     "tower",
@@ -180390,7 +180409,7 @@
    ],
    "source": {
     "model": "gpt-image-2.6-flare",
-    "sheet": "fb_street_facade_fin_tower#0",
+    "sheet": "fb_street_facade_fin_tower#1",
     "batch": "fb_street"
    },
    "tile": "xy"
@@ -180409,12 +180428,12 @@
     "desert",
     "wall",
     "building",
+    "storey",
     "wood",
     "western",
     "sun",
     "faded",
-    "wooden",
-    "false"
+    "wooden"
    ],
    "desc": "Seamless facade texture for desert: a sun-faded wooden false-front wall of horizontal boards: one storey with one tall window and a plank ledge along the bottom.",
    "biomes": [
@@ -180438,26 +180457,27 @@
    "tiles": 1,
    "facing": "none",
    "hue": 36,
-   "hueShare": 0.799,
+   "hueShare": 0.916,
    "colors": [
-    "#d9c6a8",
-    "#b8a68a",
-    "#978a75",
-    "#766a5a",
-    "#ebe1cb"
+    "#e5b868",
+    "#c69b59",
+    "#757879",
+    "#e8c897",
+    "#987549"
    ],
    "roles": [
     "facade",
     "terrain",
     "wall",
     "building",
+    "storey",
     "wood",
     "frontier",
     "western"
    ],
    "source": {
     "model": "gpt-image-2.6-flare",
-    "sheet": "fb_street_facade_frontier_clapboard#0",
+    "sheet": "fb_street_facade_frontier_clapboard#1",
     "batch": "fb_street"
    },
    "tile": "xy"
@@ -180476,6 +180496,7 @@
     "street",
     "wall",
     "building",
+    "storey",
     "depth",
     "dark",
     "old",
@@ -180502,27 +180523,28 @@
    },
    "tiles": 1,
    "facing": "none",
-   "hue": 20,
-   "hueShare": 0.867,
+   "hue": 21,
+   "hueShare": 0.918,
    "colors": [
-    "#57453c",
-    "#352c29",
-    "#786555",
-    "#9a836a",
-    "#a3684a"
+    "#58453a",
+    "#865945",
+    "#352c26",
+    "#977a62",
+    "#b6987a"
    ],
    "roles": [
     "facade",
     "terrain",
     "wall",
     "building",
+    "storey",
     "warehouse",
     "brick",
     "depth"
    ],
    "source": {
     "model": "gpt-image-2.6-flare",
-    "sheet": "fb_street_facade_harbor_brick_warehouse#0",
+    "sheet": "fb_street_facade_harbor_brick_warehouse#1",
     "batch": "fb_street"
    },
    "tile": "xy"
@@ -180542,11 +180564,11 @@
     "beach",
     "wall",
     "building",
+    "storey",
     "depth",
     "black",
     "tarred",
-    "fish",
-    "front view"
+    "fish"
    ],
    "desc": "Seamless facade texture: a tarred black timber fish shed wall: one storey of overlapping boards with one shuttered window under a projecting little canopy with a shadow below.",
    "biomes": [
@@ -180570,27 +180592,28 @@
    },
    "tiles": 1,
    "facing": "none",
-   "hue": 31,
-   "hueShare": 0.026,
+   "hue": 28,
+   "hueShare": 0.008,
    "colors": [
-    "#474646",
-    "#282828",
-    "#69635a",
-    "#968777",
-    "#0d0d0e"
+    "#464647",
+    "#272829",
+    "#645c57",
+    "#85766a",
+    "#0f1111"
    ],
    "roles": [
     "facade",
     "terrain",
     "wall",
     "building",
+    "storey",
     "timber",
     "shed",
     "depth"
    ],
    "source": {
     "model": "gpt-image-2.6-flare",
-    "sheet": "fb_street_facade_harbor_timber_shed#0",
+    "sheet": "fb_street_facade_harbor_timber_shed#1",
     "batch": "fb_street"
    },
    "tile": "xy"
@@ -180608,13 +180631,13 @@
     "street",
     "wall",
     "building",
+    "storey",
     "wood",
     "gothic",
     "spooky",
     "grey",
     "dark",
-    "peeling",
-    "front view"
+    "peeling"
    ],
    "desc": "Seamless facade texture for haunted: a peeling dark grey clapboard wall: one storey with one tall narrow window with a crooked shutter and a sagging board along the bottom.",
    "biomes": [
@@ -180638,26 +180661,27 @@
    "tiles": 1,
    "facing": "none",
    "hue": 33,
-   "hueShare": 0.029,
+   "hueShare": 0.074,
    "colors": [
-    "#595756",
-    "#393838",
-    "#79736b",
-    "#968d83",
-    "#b3a89b"
+    "#585757",
+    "#3a3937",
+    "#787369",
+    "#968878",
+    "#b5a998"
    ],
    "roles": [
     "facade",
     "terrain",
     "wall",
     "building",
+    "storey",
     "wood",
     "gothic",
     "spooky"
    ],
    "source": {
     "model": "gpt-image-2.6-flare",
-    "sheet": "fb_street_facade_haunted_clapboard#0",
+    "sheet": "fb_street_facade_haunted_clapboard#1",
     "batch": "fb_street"
    },
    "tile": "xy"
@@ -180675,13 +180699,13 @@
     "street",
     "wall",
     "building",
+    "storey",
     "gothic",
     "spooky",
     "green",
     "dark",
     "glowing",
-    "soot",
-    "front view"
+    "soot"
    ],
    "desc": "Seamless facade texture for haunted: a soot-dark stone wall with ivy: one storey with one pointed arched window glowing faint green and a stone ledge along the bottom.",
    "biomes": [
@@ -180704,27 +180728,28 @@
    },
    "tiles": 1,
    "facing": "none",
-   "hue": 86,
-   "hueShare": 0.351,
+   "hue": 72,
+   "hueShare": 0.275,
    "colors": [
-    "#373a35",
-    "#54584a",
-    "#757768",
-    "#88a45a",
-    "#969685"
+    "#45463a",
+    "#2c2c28",
+    "#666658",
+    "#87935c",
+    "#a7ab73"
    ],
    "roles": [
     "facade",
     "terrain",
     "wall",
     "building",
+    "storey",
     "stone",
     "gothic",
     "spooky"
    ],
    "source": {
     "model": "gpt-image-2.6-flare",
-    "sheet": "fb_street_facade_haunted_stone#0",
+    "sheet": "fb_street_facade_haunted_stone#1",
     "batch": "fb_street"
    },
    "tile": "xy"
@@ -180742,6 +180767,7 @@
     "street",
     "wall",
     "building",
+    "storey",
     "planks",
     "tropical",
     "hut",
@@ -180770,27 +180796,28 @@
    },
    "tiles": 1,
    "facing": "none",
-   "hue": 32,
-   "hueShare": 0.926,
+   "hue": 29,
+   "hueShare": 0.954,
    "colors": [
-    "#574939",
-    "#7a6446",
-    "#342d26",
-    "#a68557",
-    "#b7a876"
+    "#594739",
+    "#876747",
+    "#352b23",
+    "#b58956",
+    "#d6a568"
    ],
    "roles": [
     "facade",
     "terrain",
     "wall",
     "building",
+    "storey",
     "planks",
     "tropical",
     "hut"
    ],
    "source": {
     "model": "gpt-image-2.6-flare",
-    "sheet": "fb_street_facade_jungle_stilt#0",
+    "sheet": "fb_street_facade_jungle_stilt#1",
     "batch": "fb_street"
    },
    "tile": "xy"
@@ -180808,6 +180835,7 @@
     "street",
     "wall",
     "building",
+    "storey",
     "temple",
     "tropical",
     "old",
@@ -180836,27 +180864,28 @@
    },
    "tiles": 1,
    "facing": "none",
-   "hue": 62,
-   "hueShare": 0.967,
+   "hue": 54,
+   "hueShare": 0.996,
    "colors": [
-    "#676847",
-    "#888658",
-    "#a59b76",
-    "#474b35",
-    "#c5b889"
+    "#8a8459",
+    "#464735",
+    "#696745",
+    "#a79c73",
+    "#c4b689"
    ],
    "roles": [
     "facade",
     "terrain",
     "wall",
     "building",
+    "storey",
     "stone",
     "temple",
     "tropical"
    ],
    "source": {
     "model": "gpt-image-2.6-flare",
-    "sheet": "fb_street_facade_jungle_stone#0",
+    "sheet": "fb_street_facade_jungle_stone#1",
     "batch": "fb_street"
    },
    "tile": "xy"
@@ -180874,6 +180903,7 @@
     "street",
     "wall",
     "building",
+    "storey",
     "modern",
     "blue",
     "white",
@@ -180901,27 +180931,28 @@
    },
    "tiles": 1,
    "facing": "none",
-   "hue": 194,
-   "hueShare": 0.81,
+   "hue": 199,
+   "hueShare": 0.316,
    "colors": [
-    "#69a5b7",
-    "#dad7d3",
-    "#4b8ca5",
-    "#b6babb",
-    "#f4f2ed"
+    "#dad7d2",
+    "#86abba",
+    "#b7b9ba",
+    "#7b838a",
+    "#5e6b75"
    ],
    "roles": [
     "facade",
     "terrain",
     "wall",
     "building",
+    "storey",
     "glass",
     "lab",
     "modern"
    ],
    "source": {
     "model": "gpt-image-2.6-flare",
-    "sheet": "fb_street_facade_lab_glass#0",
+    "sheet": "fb_street_facade_lab_glass#1",
     "batch": "fb_street"
    },
    "tile": "xy"
@@ -180939,6 +180970,7 @@
     "street",
     "wall",
     "building",
+    "storey",
     "panels",
     "scifi",
     "teal",
@@ -180967,27 +180999,28 @@
    },
    "tiles": 1,
    "facing": "none",
-   "hue": 181,
-   "hueShare": 0.06,
+   "hue": 188,
+   "hueShare": 0.036,
    "colors": [
-    "#eae9e7",
-    "#b6cbcb",
-    "#84b9b9",
-    "#a7a9ab",
-    "#869698"
+    "#ebe7e3",
+    "#b7cac7",
+    "#7ab4b7",
+    "#a7aaab",
+    "#87959a"
    ],
    "roles": [
     "facade",
     "terrain",
     "wall",
     "building",
+    "storey",
     "panels",
     "lab",
     "scifi"
    ],
    "source": {
     "model": "gpt-image-2.6-flare",
-    "sheet": "fb_street_facade_lab_panel#0",
+    "sheet": "fb_street_facade_lab_panel#1",
     "batch": "fb_street"
    },
    "tile": "xy"
@@ -181005,6 +181038,7 @@
     "street",
     "wall",
     "building",
+    "storey",
     "rustic",
     "grey",
     "rough",
@@ -181031,27 +181065,28 @@
    },
    "tiles": 1,
    "facing": "none",
-   "hue": 38,
-   "hueShare": 0.312,
+   "hue": 31,
+   "hueShare": 0.043,
    "colors": [
-    "#7a7469",
-    "#a59a88",
-    "#58554a",
-    "#c5b8a6",
-    "#383b37"
+    "#7a7776",
+    "#9a938a",
+    "#595958",
+    "#b6aca2",
+    "#785738"
    ],
    "roles": [
     "facade",
     "terrain",
     "wall",
     "building",
+    "storey",
     "stone",
     "mountain",
     "rustic"
    ],
    "source": {
     "model": "gpt-image-2.6-flare",
-    "sheet": "fb_street_facade_mountain_stone#0",
+    "sheet": "fb_street_facade_mountain_stone#1",
     "batch": "fb_street"
    },
    "tile": "xy"
@@ -181069,6 +181104,7 @@
     "street",
     "wall",
     "building",
+    "storey",
     "chalet",
     "dark",
     "front view"
@@ -181095,26 +181131,27 @@
    "tiles": 1,
    "facing": "none",
    "hue": 26,
-   "hueShare": 0.9,
+   "hueShare": 0.947,
    "colors": [
-    "#664a37",
-    "#886448",
-    "#382c23",
-    "#988369",
-    "#4b535a"
+    "#664936",
+    "#786855",
+    "#392c24",
+    "#998369",
+    "#c4986a"
    ],
    "roles": [
     "facade",
     "terrain",
     "wall",
     "building",
+    "storey",
     "timber",
     "mountain",
     "chalet"
    ],
    "source": {
     "model": "gpt-image-2.6-flare",
-    "sheet": "fb_street_facade_mountain_timber#0",
+    "sheet": "fb_street_facade_mountain_timber#1",
     "batch": "fb_street"
    },
    "tile": "xy"
@@ -181133,6 +181170,7 @@
     "factory",
     "wall",
     "building",
+    "storey",
     "pipes",
     "industrial",
     "stained",
@@ -181159,27 +181197,28 @@
    },
    "tiles": 1,
    "facing": "none",
-   "hue": 40,
-   "hueShare": 0.675,
+   "hue": 35,
+   "hueShare": 0.585,
    "colors": [
-    "#a89a85",
-    "#867b67",
-    "#c3b39b",
-    "#696649",
-    "#4a463a"
+    "#b9a995",
+    "#988a77",
+    "#756a5a",
+    "#474947",
+    "#d5c7b5"
    ],
    "roles": [
     "facade",
     "terrain",
     "wall",
     "building",
+    "storey",
     "concrete",
     "pipes",
     "industrial"
    ],
    "source": {
     "model": "gpt-image-2.6-flare",
-    "sheet": "fb_street_facade_plant_concrete#0",
+    "sheet": "fb_street_facade_plant_concrete#1",
     "batch": "fb_street"
    },
    "tile": "xy"
@@ -181197,6 +181236,7 @@
     "street",
     "wall",
     "building",
+    "storey",
     "wood",
     "red",
     "white",
@@ -181225,27 +181265,28 @@
    },
    "tiles": 1,
    "facing": "none",
-   "hue": 12,
-   "hueShare": 0.738,
+   "hue": 9,
+   "hueShare": 0.777,
    "colors": [
-    "#b85646",
-    "#cbbba6",
-    "#b97865",
-    "#894537",
-    "#576b75"
+    "#a8544a",
+    "#c2b6a8",
+    "#977869",
+    "#a99687",
+    "#656a6b"
    ],
    "roles": [
     "facade",
     "terrain",
     "wall",
     "building",
+    "storey",
     "wood",
     "chalet",
     "snow"
    ],
    "source": {
     "model": "gpt-image-2.6-flare",
-    "sheet": "fb_street_facade_snow_chalet#0",
+    "sheet": "fb_street_facade_snow_chalet#1",
     "batch": "fb_street"
    },
    "tile": "xy"
@@ -181263,6 +181304,7 @@
     "street",
     "wall",
     "building",
+    "storey",
     "logs",
     "cabin",
     "dark",
@@ -181290,26 +181332,27 @@
    "tiles": 1,
    "facing": "none",
    "hue": 22,
-   "hueShare": 0.877,
+   "hueShare": 0.986,
    "colors": [
-    "#664a38",
-    "#382c29",
-    "#896347",
-    "#e7a639",
-    "#877977"
+    "#684836",
+    "#3a2b24",
+    "#966847",
+    "#db8837",
+    "#edb757"
    ],
    "roles": [
     "facade",
     "terrain",
     "wall",
     "building",
+    "storey",
     "logs",
     "cabin",
     "snow"
    ],
    "source": {
     "model": "gpt-image-2.6-flare",
-    "sheet": "fb_street_facade_snow_log#0",
+    "sheet": "fb_street_facade_snow_log#1",
     "batch": "fb_street"
    },
    "tile": "xy"
@@ -181328,12 +181371,12 @@
     "space station",
     "wall",
     "building",
+    "storey",
     "scifi",
     "metal",
     "blue",
     "white",
-    "grey",
-    "glowing"
+    "grey"
    ],
    "desc": "Seamless facade texture for space_station: a white and grey spaceship hull wall: one storey of curved panels with one round porthole window and a thin glowing blue trim line along the bottom.",
    "biomes": [
@@ -181356,27 +181399,28 @@
    },
    "tiles": 1,
    "facing": "none",
-   "hue": 205,
-   "hueShare": 0.079,
+   "hue": 204,
+   "hueShare": 0.076,
    "colors": [
-    "#d8d6d6",
-    "#b7b7b9",
-    "#96969a",
-    "#6b8ba3",
-    "#77777b"
+    "#dbd7d3",
+    "#b8b7b8",
+    "#657888",
+    "#96979a",
+    "#c4edf1"
    ],
    "roles": [
     "facade",
     "terrain",
     "wall",
     "building",
+    "storey",
     "hull",
     "scifi",
     "metal"
    ],
    "source": {
     "model": "gpt-image-2.6-flare",
-    "sheet": "fb_street_facade_station_hull#0",
+    "sheet": "fb_street_facade_station_hull#1",
     "batch": "fb_street"
    },
    "tile": "xy"
@@ -181395,12 +181439,12 @@
     "space station",
     "wall",
     "building",
+    "storey",
     "scifi",
     "metal",
     "yellow",
     "black",
-    "grey",
-    "modular"
+    "grey"
    ],
    "desc": "Seamless facade texture for space_station: a grey modular habitat wall: one storey with one wide rectangular viewport, small vents and a yellow and black hazard stripe along the bottom.",
    "biomes": [
@@ -181423,27 +181467,28 @@
    },
    "tiles": 1,
    "facing": "none",
-   "hue": 38,
-   "hueShare": 0.043,
+   "hue": 41,
+   "hueShare": 0.04,
    "colors": [
-    "#8a8686",
-    "#58575a",
-    "#b69964",
-    "#677377",
-    "#39383a"
+    "#999695",
+    "#57585a",
+    "#787777",
+    "#c9a654",
+    "#bbb7b4"
    ],
    "roles": [
     "facade",
     "terrain",
     "wall",
     "building",
+    "storey",
     "module",
     "scifi",
     "metal"
    ],
    "source": {
     "model": "gpt-image-2.6-flare",
-    "sheet": "fb_street_facade_station_module#0",
+    "sheet": "fb_street_facade_station_module#1",
     "batch": "fb_street"
    },
    "tile": "xy"
@@ -181461,6 +181506,7 @@
     "street",
     "wall",
     "building",
+    "storey",
     "cottage",
     "rustic",
     "rough",
@@ -181488,27 +181534,28 @@
    },
    "tiles": 1,
    "facing": "none",
-   "hue": 35,
-   "hueShare": 0.936,
+   "hue": 32,
+   "hueShare": 0.929,
    "colors": [
-    "#998567",
-    "#c5ab86",
-    "#786749",
-    "#584936",
-    "#d9c4a6"
+    "#c6aa88",
+    "#998975",
+    "#88664a",
+    "#555959",
+    "#b58559"
    ],
    "roles": [
     "facade",
     "terrain",
     "wall",
     "building",
+    "storey",
     "stone",
     "cottage",
     "rustic"
    ],
    "source": {
     "model": "gpt-image-2.6-flare",
-    "sheet": "fb_street_facade_village_stone#0",
+    "sheet": "fb_street_facade_village_stone#1",
     "batch": "fb_street"
    },
    "tile": "xy"
@@ -181526,6 +181573,7 @@
     "street",
     "wall",
     "building",
+    "storey",
     "cottage",
     "medieval",
     "dark",
@@ -181554,27 +181602,28 @@
    },
    "tiles": 1,
    "facing": "none",
-   "hue": 30,
-   "hueShare": 0.411,
+   "hue": 28,
+   "hueShare": 0.269,
    "colors": [
-    "#c9b9a7",
-    "#887666",
-    "#a89887",
-    "#675c54",
-    "#dad1c5"
+    "#d7cab9",
+    "#88776a",
+    "#baa997",
+    "#969698",
+    "#b67966"
    ],
    "roles": [
     "facade",
     "terrain",
     "wall",
     "building",
+    "storey",
     "wattle",
     "cottage",
     "medieval"
    ],
    "source": {
     "model": "gpt-image-2.6-flare",
-    "sheet": "fb_street_facade_village_wattle#0",
+    "sheet": "fb_street_facade_village_wattle#1",
     "batch": "fb_street"
    },
    "tile": "xy"

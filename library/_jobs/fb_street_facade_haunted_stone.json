@@ -1,0 +1,77 @@
+{
+ "job": "fb_street_facade_haunted_stone",
+ "group": "fb_street",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_fb_facade_haunted_stone",
+   "kind": "texture",
+   "name": "Haunted Stone Facade",
+   "tags": [
+    "haunted",
+    "stone",
+    "facade",
+    "texture",
+    "seamless",
+    "street",
+    "wall",
+    "building",
+    "storey",
+    "gothic",
+    "spooky",
+    "green",
+    "dark",
+    "glowing",
+    "soot"
+   ],
+   "desc": "Seamless facade texture for haunted: a soot-dark stone wall with ivy: one storey with one pointed arched window glowing faint green and a stone ledge along the bottom.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "texture/haunted/tex_fb_facade_haunted_stone.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 72,
+   "hueShare": 0.275,
+   "colors": [
+    "#45463a",
+    "#2c2c28",
+    "#666658",
+    "#87935c",
+    "#a7ab73"
+   ],
+   "roles": [
+    "facade",
+    "terrain",
+    "wall",
+    "building",
+    "storey",
+    "stone",
+    "gothic",
+    "spooky"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_street_facade_haunted_stone#1",
+    "batch": "fb_street"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-14T07:40:58.027Z"
+}

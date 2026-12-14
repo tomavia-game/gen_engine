@@ -13,13 +13,16 @@
 import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import sharp from "sharp";
+import { createRequire } from "node:module";
+import type Sharp from "sharp";
 import { parseSpec, type Asset, type AssetManifest, type GameSpec } from "@gen/spec";
 import { FIXTURES, OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { allNeeds, resolveNeeds } from "../src/assets/offline";
 import { settingOf } from "../src/assets/setting";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
+// sharp is a dependency of @gen/assets, not of this package: load the copy that package installs.
+const sharp = createRequire(path.resolve(here, "../../assets/package.json"))("sharp") as typeof Sharp;
 const library = path.resolve(here, "../../../library");
 const args = process.argv.slice(2);
 const opt = (name: string, d: number) => { const i = args.indexOf(`--${name}`); return i >= 0 ? Number(args[i + 1]) : d; };
@@ -105,7 +108,7 @@ const sheets: Record<string, string[]> = {};
 for (let s = 0; s * PER_SHEET < pairs.length; s++) {
   const page = pairs.slice(s * PER_SHEET, (s + 1) * PER_SHEET);
   const W = COLS * (CELL * 2 + 24), H = Math.ceil(page.length / COLS) * ROW;
-  const comp: sharp.OverlayOptions[] = [];
+  const comp: Sharp.OverlayOptions[] = [];
   let svg = "";
   for (let i = 0; i < page.length; i++) {
     const p = page[i]!;

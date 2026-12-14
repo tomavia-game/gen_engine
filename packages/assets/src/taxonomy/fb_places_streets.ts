@@ -145,6 +145,12 @@ export const FB_DEEP_FACADES: [string, string, string, string[]][] = [
   ["balcony tower", "a modern apartment tower wall: one storey with two glass doors behind projecting concrete balconies with glass railings, each balcony casting a soft shadow below", "apartments,balcony,tower,depth", ["downtown"]],
   ["cornice tower", "an old brown stone high-rise wall: one storey with two arched windows between fluted pilasters and a heavy carved cornice with a deep shadow along the top", "stone,cornice,tower,depth", ["downtown", "city"]],
   ["fin tower", "a dark glass skyscraper wall: one storey of glass behind deep vertical steel fins that throw soft shadows, with a thin shadowed ledge along the bottom", "glass,fins,tower,depth", ["downtown"]],
+  // The old town and the suburbs had only facades from before the seam repair was fixed (a faint second row of windows).
+  ["old town plaster", "an old town house wall: one storey of warm cream plaster with one tall sash window with a stone sill and painted green shutters", "plaster,townhouse,old", ["city"]],
+  ["old town brick", "an old town terrace wall: one storey of soft red brick with one tall window under a flat stone lintel", "brick,terrace,old", ["city"]],
+  ["suburb siding", "a suburban house wall: one storey of pale blue horizontal siding with one white-framed window", "siding,house,wood", ["suburbs"]],
+  ["suburb stucco", "a suburban house wall: one storey of cream stucco with one wide window with a brown frame", "stucco,house", ["suburbs"]],
+  ["downtown office", "a modern office block wall: one storey of pale concrete panels with one wide tinted window", "office,concrete,modern", ["downtown"]],
   ["harbor brick warehouse", "an old dark brick harbor warehouse wall: one storey with one tall arched loading door set deep in the wall, an iron hoist beam above and a stone sill along the bottom", "warehouse,brick,depth", ["harbor"]],
   ["harbor timber shed", "a tarred black timber fish shed wall: one storey of overlapping boards with one shuttered window under a projecting little canopy with a shadow below", "timber,shed,depth", ["harbor", "beach"]],
 ];
