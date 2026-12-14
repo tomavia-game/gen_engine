@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clipText, endsCutOff, firstSentence, splitSentences } from "./sentences";
+import { MIN_SENTENCE_SHARE, clipText, endsCutOff, firstSentence, splitSentences } from "./sentences";
 
 describe("splitSentences", () => {
   it("does not end a sentence at a title (hotel-heron, #65)", () => {
@@ -70,3 +70,23 @@ describe("clipText (#65, #93)", () => {
     expect(endsCutOff("The cold closes in")).toBe(true);
   });
 });
+
+describe("clipText keeps a fair share (code review B4)", () => {
+  const line = "Listen. Take the Ember Key to the Warden at the North Gate before the bell tolls.";
+  it("does not shrink an instruction to a short first sentence", () => {
+    const t = clipText(line, 70);
+    expect(t).toBe("Listen. Take the Ember Key to the Warden at the North Gate");
+    expect(t.length).toBeGreaterThanOrEqual(70 * MIN_SENTENCE_SHARE);
+    expect(endsCutOff(t)).toBe(false);
+  });
+  it("keeps whole sentences when they fill at least MIN_SENTENCE_SHARE of max", () => {
+    const two = "Take the Ember Key to the Warden at the North Gate. Hurry before the bell tolls at dusk.";
+    expect(clipText(two, 70)).toBe("Take the Ember Key to the Warden at the North Gate.");
+  });
+  it("with longest, keeps whichever result has more of the creator's words", () => {
+    const notes = "Make it rain. The courier should feel small against the city, but brave and quick on the rooftops.";
+    expect(clipText(notes, 60, { longest: true })).toBe("Make it rain. The courier should feel small against the city");
+    expect(clipText("A long first sentence about the rainy city and its couriers. Short.", 64, { longest: true })).toBe("A long first sentence about the rainy city and its couriers.");
+  });
+});
+

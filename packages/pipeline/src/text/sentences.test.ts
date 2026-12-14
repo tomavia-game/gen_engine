@@ -57,7 +57,8 @@ describe("clipped model strings (#93)", () => {
     for (const [tone, want] of tones) expect(clip(tone, 80)).toBe(want);
     expect(endsCutOff(clip("Soft ticking, sudden mechanical shocks and a brave little mouse", 30))).toBe(false);
     const pitch = "Hold the ice station through the storm. Find the lost signal while Dag Rusk, the ship's quartermaster, works to be the only one who leaves alive.";
-    expect(clip(pitch, 120)).toBe("Hold the ice station through the storm.");
+    // One short sentence is under MIN_SENTENCE_SHARE of 120, so the clip keeps words up to the last clause.
+    expect(clip(pitch, 120)).toBe("Hold the ice station through the storm. Find the lost signal while Dag Rusk, the ship's quartermaster");
     expect(clip("Give it to Sal (his crew fights beside you in the Cannery, he takes half the money)", 80, { clause: true })).toBe("Give it to Sal (his crew fights beside you in the Cannery)");
   });
 });

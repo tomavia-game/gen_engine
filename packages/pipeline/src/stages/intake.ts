@@ -97,7 +97,7 @@ export async function intake(prompt: string, host: PipelineHost, deps: IntakeDep
     q.text = scrub(q.text);
     for (const o of q.options) (o.label = scrub(o.label)), o.hint && (o.hint = scrub(o.hint));
   }
-  const summary = scrub(clip(out.summary || prompt, 200));
+  const summary = scrub(clip(out.summary || prompt, 200, { longest: true }));
   let notice = "";
   if (unsupported) {
     ({ questions, notice } = applyUnsupported(unsupported, choice, questions));
