@@ -1,0 +1,16 @@
+{
+  "id": "jxkh2ypzuwx9u2r3",
+  "title": "Straw Sentinel",
+  "tagline": "Hold a pumpkin field all night as a living scarecrow while your attacks fire on their own.",
+  "synopsis": "You are Hollow Jack, a straw scarecrow who wakes when the autumn moon rises. Survive 8 waves of crows, beetles and rats in the Pumpkin Patch, moving constantly and collecting Harvest Seeds to level up. Then climb Stag Hill and defeat the Autumn Moon Stag.",
+  "view": "top",
+  "render": "2d",
+  "version": 1,
+  "specUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/jxkh2ypzuwx9u2r3/v1/bundle.json",
+  "assetsUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/jxkh2ypzuwx9u2r3/v1/assets.json",
+  "thumbUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/jxkh2ypzuwx9u2r3/a/8e4049561d-titlecard.jpg",
+  "published": true,
+  "createdAt": 1797253917722,
+  "difficulty": "standard",
+  "contentVersion": 1
+}

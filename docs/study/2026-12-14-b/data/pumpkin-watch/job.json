@@ -1,0 +1,639 @@
+{
+  "id": "iwgprd7tzkm4bisy",
+  "status": "done",
+  "prompt": "A survivor arena game. I am a scarecrow who has come alive to defend a pumpkin field through one long night. Crows, beetles and field rats come in bigger and bigger waves, my attacks fire by themselves, I pick one of three upgrades each time I level up, and the Harvest Moon Stag comes in the last wave.",
+  "summary": "A scarecrow that has come alive defends a pumpkin field through one long night against growing waves of crows, beetles and rats, then faces a huge stag in the final wave.",
+  "questions": [
+    {
+      "id": "view",
+      "text": "How should we look at the world?",
+      "options": [
+        {
+          "id": "side",
+          "label": "From the side",
+          "hint": "Run and jump across platforms, like a storybook seen edge-on."
+        },
+        {
+          "id": "top",
+          "label": "From above",
+          "hint": "Roam in every direction through towns, fields and dungeons."
+        }
+      ],
+      "default": "top",
+      "kind": "one",
+      "group": "World",
+      "help": "Side view means jumping across stages; top view means roaming in every direction.",
+      "advanced": true
+    },
+    {
+      "id": "genre",
+      "text": "What kind of game should it be?",
+      "options": [
+        {
+          "id": "survivor_arena",
+          "label": "Survive the horde",
+          "hint": "Your weapons fire on their own; level up and outlast waves of enemies."
+        },
+        {
+          "id": "action_platformer",
+          "label": "Run, jump and fight",
+          "hint": "Bright stages, satisfying jumps and a boss at the top."
+        },
+        {
+          "id": "precision_platformer",
+          "label": "Tricky jumping challenge",
+          "hint": "Tight, tough jumps with instant retries and a summit to reach."
+        },
+        {
+          "id": "metroidvania_lite",
+          "label": "Explore a connected world",
+          "hint": "Find new powers that open paths you saw earlier."
+        },
+        {
+          "id": "run_and_gun",
+          "label": "Blast your way forward",
+          "hint": "Non-stop shooting through stages that end in huge bosses."
+        },
+        {
+          "id": "top_down_adventure",
+          "label": "Classic adventure",
+          "hint": "A village, the wilds beyond and a dungeon with a monster at the bottom."
+        }
+      ],
+      "default": "survivor_arena",
+      "kind": "one",
+      "group": "World",
+      "help": "Decides the kind of game: how it is laid out, the enemies and the bosses.",
+      "advanced": true
+    },
+    {
+      "id": "length",
+      "text": "How long should one playthrough be?",
+      "options": [
+        {
+          "id": "quick",
+          "label": "A quick game",
+          "hint": "About five to eight minutes: a coffee-break adventure."
+        },
+        {
+          "id": "standard",
+          "label": "An evening snack",
+          "hint": "About ten to fifteen minutes with a proper ending."
+        },
+        {
+          "id": "long",
+          "label": "Something to sink into",
+          "hint": "Twenty to thirty minutes with more places and secrets."
+        }
+      ],
+      "default": "standard",
+      "kind": "one",
+      "group": "Play",
+      "help": "Sets the play time, and with it the number of places and quests.",
+      "advanced": true
+    },
+    {
+      "id": "difficulty",
+      "text": "How challenging should it be?",
+      "options": [
+        {
+          "id": "relaxed",
+          "label": "Relaxed",
+          "hint": "For someone new to games. Gentle enemies, plenty of second chances."
+        },
+        {
+          "id": "standard",
+          "label": "Balanced",
+          "hint": "For someone who plays now and then. A fair challenge most players finish."
+        },
+        {
+          "id": "tough",
+          "label": "Tough",
+          "hint": "For practised players. Hard fights and tricky jumps."
+        }
+      ],
+      "default": "standard",
+      "kind": "one",
+      "group": "Play",
+      "help": "Sets how forgiving fights and timers are. The game is playtested with this setting before you get it."
+    },
+    {
+      "id": "tone",
+      "text": "What should it feel like?",
+      "options": [
+        {
+          "id": "heroic",
+          "label": "Bright and heroic",
+          "hint": "Sunny skies, brave music and a big adventure."
+        },
+        {
+          "id": "cozy",
+          "label": "Warm and cosy",
+          "hint": "Soft colours, gentle music and friendly faces."
+        },
+        {
+          "id": "playful",
+          "label": "Silly and playful",
+          "hint": "Bouncy music, bold colours and things that make you smile."
+        },
+        {
+          "id": "mysterious",
+          "label": "Mysterious",
+          "hint": "Fog, ruins and quiet places that hide secrets."
+        },
+        {
+          "id": "spooky",
+          "label": "Spooky",
+          "hint": "Lanterns in the dark, creaking crypts and things that go bump."
+        },
+        {
+          "id": "intense",
+          "label": "Tense and intense",
+          "hint": "Danger everywhere, pounding music and fights that test you."
+        },
+        {
+          "id": "bittersweet",
+          "label": "Bittersweet",
+          "hint": "A quiet, wistful journey with a hopeful ending."
+        },
+        {
+          "id": "retro_scifi",
+          "label": "Neon sci-fi",
+          "hint": "Glowing cities, space stations and synth music."
+        }
+      ],
+      "default": "spooky",
+      "kind": "one",
+      "group": "Story",
+      "help": "Sets the look, the music and the mood of the writing.",
+      "advanced": true
+    },
+    {
+      "id": "notes",
+      "text": "Anything else we should know?",
+      "options": [],
+      "default": "",
+      "kind": "text",
+      "max": 600,
+      "group": "Story",
+      "help": "A character, a place, a rule, a twist: we follow it where it fits the game."
+    }
+  ],
+  "stages": [
+    {
+      "id": "intake",
+      "label": "Reading your idea",
+      "status": "done",
+      "ms": 3228
+    },
+    {
+      "id": "brief",
+      "label": "Designing the game",
+      "status": "done",
+      "note": "Building the plan you approved",
+      "ms": 8
+    },
+    {
+      "id": "skeleton",
+      "label": "Planning the world",
+      "status": "done",
+      "note": "Building the world",
+      "ms": 11863
+    },
+    {
+      "id": "fill",
+      "label": "Writing, casting and painting",
+      "status": "done",
+      "note": "Checking the game's text",
+      "ms": 10325
+    },
+    {
+      "id": "assets",
+      "label": "Choosing the art",
+      "status": "done",
+      "note": "Finding art",
+      "ms": 23964
+    },
+    {
+      "id": "verify",
+      "label": "Playtesting",
+      "status": "done",
+      "note": "Playing the game",
+      "ms": 13076
+    },
+    {
+      "id": "repair",
+      "label": "Fixing what the playtest found",
+      "status": "done",
+      "note": "Playtested",
+      "ms": 12664
+    },
+    {
+      "id": "publish",
+      "label": "Packaging",
+      "status": "done",
+      "note": "Ready",
+      "ms": 26314
+    }
+  ],
+  "pct": 100,
+  "reveal": {
+    "title": "Straw Sentinel",
+    "tagline": "Guard a pumpkin field all night as a living scarecrow while your attacks fire on their own.",
+    "cast": [
+      "Hollow Jack",
+      "Granny Thistle",
+      "Pip"
+    ],
+    "regions": [
+      "Pumpkin Patch",
+      "Stag Hill"
+    ],
+    "notes": [
+      "Each wave you survive lights a new jack-o'-lantern",
+      "Rot Beetles burst, so never stand still for long",
+      "Beat the Iron Beetle to earn the Lantern Glow"
+    ],
+    "titleCardUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/jxkh2ypzuwx9u2r3/a/8e4049561d-titlecard.jpg"
+  },
+  "cost": {
+    "usd": 0.7513000000000001,
+    "tokensIn": 224686,
+    "tokensOut": 16403,
+    "images": 1
+  },
+  "createdAt": 1797253821419,
+  "updatedAt": 1797253917814,
+  "answers": {
+    "view": "top",
+    "genre": "survivor_arena",
+    "length": "quick",
+    "difficulty": "standard",
+    "tone": "spooky",
+    "notes": ""
+  },
+  "review": true,
+  "gameId": "jxkh2ypzuwx9u2r3",
+  "plan": {
+    "title": "Straw Sentinel",
+    "pitch": "Guard a pumpkin field all night as a living scarecrow while your attacks fire on their own. You are a stitched scarecrow come alive, the last guardian standing between the night and the pumpkin field.",
+    "loop": "Weave through crows, beetles and rats while your weapons fire, scoop up Harvest Seeds, and pick one of three upgrades each level.",
+    "view": "top",
+    "places": [
+      {
+        "name": "Pumpkin Patch",
+        "about": "Survive 8 growing waves; each cleared wave lights a jack-o'-lantern and brightens the field."
+      },
+      {
+        "name": "Stag Hill",
+        "about": "Final duel under the Autumn Moon against the Stag and its crow summons."
+      }
+    ],
+    "cast": [
+      {
+        "name": "Hollow Jack",
+        "role": "You",
+        "about": "A straw scarecrow stitched by Granny Thistle who wakes when the Autumn Moon rises."
+      },
+      {
+        "name": "Granny Thistle",
+        "role": "mentor",
+        "about": "Kind old farmer who stitched you; she asks you to hold the Pumpkin Patch until dawn."
+      },
+      {
+        "name": "Pip",
+        "role": "comic relief",
+        "about": "A brave field mouse who warns you before each new threat, secretly scared of the Stag."
+      }
+    ],
+    "story": [
+      {
+        "title": "Part 1",
+        "about": "The Autumn Moon rises and Hollow Jack wakes on his post."
+      },
+      {
+        "title": "Part 2",
+        "about": "Granny Thistle asks you to guard the Pumpkin Patch until dawn."
+      },
+      {
+        "title": "Part 3",
+        "about": "Jack-o'-lanterns light one by one as the waves grow."
+      },
+      {
+        "title": "Part 4",
+        "about": "The Iron Beetle crashes in at midnight."
+      },
+      {
+        "title": "Part 5",
+        "about": "The Autumn Moon Stag calls you to Stag Hill."
+      },
+      {
+        "title": "Part 6",
+        "about": "Beat the Stag and dawn breaks over the saved field."
+      }
+    ],
+    "systems": [],
+    "minutes": 7
+  },
+  "planRound": 0,
+  "changes": [
+    "The boss now called \"Autumn Moon Stag\" was renamed, because the name first written for it belongs to an existing game."
+  ],
+  "visuals": {
+    "reachable": 45,
+    "matched": 31,
+    "derived": 14,
+    "generated": 0,
+    "missing": 0,
+    "items": [
+      {
+        "state": "player.hurt",
+        "subject": "player",
+        "how": "matched",
+        "slot": "player"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "field_rat",
+        "how": "matched",
+        "slot": "enemy:field_rat"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "iron_beetle",
+        "how": "matched",
+        "slot": "enemy:iron_beetle"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "night_crow",
+        "how": "matched",
+        "slot": "enemy:night_crow"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "rat_burrow",
+        "how": "matched",
+        "slot": "enemy:rat_burrow"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "rot_beetle",
+        "how": "matched",
+        "slot": "enemy:rot_beetle"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "seed_spitter",
+        "how": "matched",
+        "slot": "enemy:seed_spitter"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "field_rat",
+        "how": "derived"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "iron_beetle",
+        "how": "derived"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "night_crow",
+        "how": "derived"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "rat_burrow",
+        "how": "derived"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "rot_beetle",
+        "how": "derived"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "seed_spitter",
+        "how": "derived"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "iron_beetle",
+        "how": "matched",
+        "slot": "enemy:iron_beetle"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "night_crow",
+        "how": "matched",
+        "slot": "enemy:night_crow"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "rat_burrow",
+        "how": "matched",
+        "slot": "enemy:rat_burrow"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "rot_beetle",
+        "how": "matched",
+        "slot": "enemy:rot_beetle"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "seed_spitter",
+        "how": "matched",
+        "slot": "enemy:seed_spitter"
+      },
+      {
+        "state": "boss.hurt",
+        "subject": "harvest_moon_stag",
+        "how": "matched",
+        "slot": "boss:harvest_moon_stag"
+      },
+      {
+        "state": "boss.tell",
+        "subject": "harvest_moon_stag",
+        "how": "matched",
+        "slot": "boss:harvest_moon_stag"
+      },
+      {
+        "state": "world.explosion",
+        "subject": "*",
+        "how": "derived"
+      },
+      {
+        "state": "player.dead",
+        "subject": "player",
+        "how": "derived"
+      },
+      {
+        "state": "boss.burning",
+        "subject": "*",
+        "how": "derived"
+      },
+      {
+        "state": "boss.dead",
+        "subject": "harvest_moon_stag",
+        "how": "derived"
+      },
+      {
+        "state": "boss.enraged",
+        "subject": "harvest_moon_stag",
+        "how": "derived"
+      },
+      {
+        "state": "boss.phase",
+        "subject": "harvest_moon_stag",
+        "how": "derived"
+      },
+      {
+        "state": "enemy.burning",
+        "subject": "*",
+        "how": "derived"
+      },
+      {
+        "state": "player.poisoned",
+        "subject": "player",
+        "how": "derived"
+      },
+      {
+        "state": "object.on",
+        "subject": "stag_portal",
+        "how": "matched",
+        "slot": "object:stag_portal"
+      },
+      {
+        "state": "object.on",
+        "subject": "torch_1",
+        "how": "matched",
+        "slot": "object:torch_1"
+      },
+      {
+        "state": "object.on",
+        "subject": "torch_2",
+        "how": "matched",
+        "slot": "object:torch_2"
+      },
+      {
+        "state": "object.on",
+        "subject": "torch_3",
+        "how": "matched",
+        "slot": "object:torch_3"
+      },
+      {
+        "state": "object.on",
+        "subject": "torch_4",
+        "how": "matched",
+        "slot": "object:torch_4"
+      },
+      {
+        "state": "object.on",
+        "subject": "torch_5",
+        "how": "matched",
+        "slot": "object:torch_5"
+      },
+      {
+        "state": "object.on",
+        "subject": "torch_6",
+        "how": "matched",
+        "slot": "object:torch_6"
+      },
+      {
+        "state": "object.on",
+        "subject": "torch_7",
+        "how": "matched",
+        "slot": "object:torch_7"
+      },
+      {
+        "state": "object.on",
+        "subject": "torch_8",
+        "how": "matched",
+        "slot": "object:torch_8"
+      },
+      {
+        "state": "object.off",
+        "subject": "torch_1",
+        "how": "matched",
+        "slot": "object:torch_1"
+      },
+      {
+        "state": "object.off",
+        "subject": "torch_2",
+        "how": "matched",
+        "slot": "object:torch_2"
+      },
+      {
+        "state": "object.off",
+        "subject": "torch_3",
+        "how": "matched",
+        "slot": "object:torch_3"
+      },
+      {
+        "state": "object.off",
+        "subject": "torch_4",
+        "how": "matched",
+        "slot": "object:torch_4"
+      },
+      {
+        "state": "object.off",
+        "subject": "torch_5",
+        "how": "matched",
+        "slot": "object:torch_5"
+      },
+      {
+        "state": "object.off",
+        "subject": "torch_6",
+        "how": "matched",
+        "slot": "object:torch_6"
+      },
+      {
+        "state": "object.off",
+        "subject": "torch_7",
+        "how": "matched",
+        "slot": "object:torch_7"
+      },
+      {
+        "state": "object.off",
+        "subject": "torch_8",
+        "how": "matched",
+        "slot": "object:torch_8"
+      }
+    ],
+    "ms": 1.15,
+    "base": {
+      "matched": 20,
+      "poor": 2,
+      "wrong_kind": 0,
+      "generated": 0,
+      "reused": 0,
+      "none": 0,
+      "items": [
+        {
+          "slot": "weapon:sickle_ring",
+          "how": "poor",
+          "look": "Sickle Ring three curved steel sickles with wooden handles circling in a ring, silver glint",
+          "asset": "wpn_throwing_sickle",
+          "why": "never generated at this priority (only the hero, bosses and three signature enemies are)"
+        },
+        {
+          "slot": "item:moon_pumpkin",
+          "how": "poor",
+          "look": "Moon Pumpkin small orange jack-o'-lantern, carved grin, candle glow inside",
+          "asset": "itm_pumpkin_seeds",
+          "why": "never generated at this priority (only the hero, bosses and three signature enemies are)"
+        }
+      ]
+    },
+    "stateImages": [],
+    "needsNewArt": 2,
+    "madeNewArt": 0
+  },
+  "playtest": {
+    "difficulty": "standard",
+    "line": "Playtested for a balanced game: our average player beat Autumn Moon Stag on the first try and finished in about 3 minutes."
+  }
+}

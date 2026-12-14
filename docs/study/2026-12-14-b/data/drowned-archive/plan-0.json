@@ -1,0 +1,87 @@
+{
+  "plan": {
+    "title": "The Drowned Archive",
+    "pitch": "Dive under your town's flooded archive, rescue three scribes and defeat the Ink Warden. You are a brave young librarian with a lantern and a quill-sword, reclaiming the archive your town forgot.",
+    "loop": "Swing and dodge through ink creatures, push bookcases onto plates to open doors, and find Brass Keys. Spend coins in town on gear, then go deeper.",
+    "view": "top",
+    "places": [
+      {
+        "name": "Inkwell Town",
+        "about": "Safe hub: meet Mara, shop at Tolly's, return between floors as scribes come home."
+      },
+      {
+        "name": "Upper Stacks",
+        "about": "Teaches combat and pushing bookcases onto plates; rescue Pell past a Bookend Guard miniboss."
+      },
+      {
+        "name": "Drowned Stacks",
+        "about": "Dark flooded shelves; light torches, find two Brass Keys, rescue Ivo."
+      },
+      {
+        "name": "Deep Vault",
+        "about": "Swim between sealed rooms, hold plates under pressure, free Dara, beat the Ink Warden."
+      }
+    ],
+    "cast": [
+      {
+        "name": "Wren",
+        "role": "You",
+        "about": "A young town librarian who knows every shelf above ground and none below."
+      },
+      {
+        "name": "Mara",
+        "role": "mentor",
+        "about": "The old Head Librarian asks you to rescue three scribes; she secretly sealed the vault years ago."
+      },
+      {
+        "name": "Tolly",
+        "role": "shopkeeper",
+        "about": "A cheerful lamp seller who stocks new gear each time a scribe comes home."
+      },
+      {
+        "name": "Pell",
+        "role": "lost scribe",
+        "about": "A nervous scribe who warns that Bookend Guards only fight near their shelves."
+      },
+      {
+        "name": "Ivo",
+        "role": "lost scribe",
+        "about": "A calm scribe who warns that Ink Lurkers hide in dark corners until you get close."
+      },
+      {
+        "name": "Dara",
+        "role": "lost scribe",
+        "about": "A bold scribe who tells you to bomb the inkwell pylons when the Ink Warden shields."
+      }
+    ],
+    "story": [
+      {
+        "title": "Part 1",
+        "about": "Mara asks you to find three scribes lost in the flooded archive."
+      },
+      {
+        "title": "Part 2",
+        "about": "You free Pell; back in town, Tolly now sells Lantern Oil."
+      },
+      {
+        "title": "Part 3",
+        "about": "Your lantern lights the Drowned Stacks; you rescue Ivo from his raft."
+      },
+      {
+        "title": "Part 4",
+        "about": "Cork Boots carry you to the Deep Vault and Dara's Cell."
+      },
+      {
+        "title": "Part 5",
+        "about": "Mara admits she sealed the Ink Warden below years ago."
+      },
+      {
+        "title": "Part 6",
+        "about": "You defeat the Ink Warden and the archive drains to daylight."
+      }
+    ],
+    "systems": [],
+    "minutes": 14
+  },
+  "planRound": 0
+}
