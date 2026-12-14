@@ -220,3 +220,18 @@ export function dropUnkeptPromises(spec: Spec): string[] {
   }
   return out;
 }
+
+/**
+ * The leftovers a report does not hold yet, by code, path and message. Verification's static stage reports a
+ * mechanic promise the text pass then leaves as a warning, and its world stage reports one with the seed's
+ * label in front, so the same sentence would otherwise be listed two or three times.
+ */
+export function notReported(left: readonly Issue[], reported: readonly Issue[]): Issue[] {
+  const seen = new Set<string>();
+  return left.filter((l) => {
+    const key = `${l.code}\u0000${l.path}\u0000${l.message}`;
+    if (seen.has(key) || reported.some((i) => i.code === l.code && i.path === l.path && i.message.endsWith(l.message))) return false;
+    seen.add(key);
+    return true;
+  });
+}
