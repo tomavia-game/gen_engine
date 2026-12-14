@@ -138,6 +138,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 Reproduction for every issue: the bundle above on seed `1321390350` with the bundle's balance; `scripts/heavy.sh node_modules/.bin/tsx scripts/study/botplay.ts study-runs/a/ringside-couriers` writes the states named below.
 
 ### ringside-couriers-01: "Talk to" and "Reach" stages finish the moment they begin when the player has ever talked to that person or seen that place, so several stages, two stealth stages among them, never happen
+- **GitHub:** [#39](https://github.com/tomavia-game/gen_engine/issues/39)
 - **Severity / area:** major / sim
 - **Evidence:** the trace of every story mission: Borrowed Wheels stage 3 (talk Doc Ilsa), Word from the Tower stage 2 (talk Tock), Catch the Hauler stage 1 (reach Security Station, seen in the mission before), Nell's Way Out stage 1 (talk Brakka), The Coolant Key stages 1 and 2 in one tick (the second is "Reach the Coolant Pump in Rust Yards unseen" with `fail: spotted spire_security`; its `spawn_enemy security_gunner x2` fires after the stage is over), Two Crews, One Route stages 1, 2 and 3 in the tick it is accepted (`[443.8s] quest two_crews_one_route started` then advanced, advanced, done in the same tenth of a second). `botplay.md` lists these as "Stages never seen active".
 - **Reproduce:** load `states/the_coolant_key.json` or `states/two_crews_one_route.json`, accept the mission from its giver, watch the tracker.
@@ -146,6 +147,7 @@ Reproduction for every issue: the bundle above on seed `1321390350` with the bun
 - **Why the build did not catch it:** the open-world bot passes these missions (a stage that passes by itself is a pass); no verify check flags a mission stage that completes in the tick it begins. The study's botplay flags it; verify has nothing like it.
 
 ### ringside-couriers-02: the crew choice, the "choice that changes the ending" the creator asked for, can never be made; every game ends on the Gutter Route
+- **GitHub:** [#40](https://github.com/tomavia-game/gen_engine/issues/40)
 - **Severity / area:** major / sim (with verify)
 - **Evidence:** Doc Ilsa's dialogue offers the choice only in the entry `[quest two_crews_one_route active & flag chose_tide_route not & flag chose_gutter_route not] -> route_choice`. The mission is completed in the tick it is accepted (01), so it is never active when the player can talk. The endings are `tide_route` if `chose_tide_route`, else `gutter_route` (no condition). The skip run ended with `ending:gutter_route` set without any choice.
 - **Reproduce:** `states/two_crews_one_route.json`: talk to Doc Ilsa, accept, talk again: "The route is set. Go to the Security Station in Neon Mile, then drive to the Spire Gate..." (`route_after`).
@@ -154,6 +156,7 @@ Reproduction for every issue: the bundle above on seed `1321390350` with the bun
 - **Why the build did not catch it:** the brief's checklist item `c_has_choice_5` ("You choose Brakka or Vesh to run the medicine route, and the ending changes") is a static check (`has_choice`: some dialogue has choices) and passes. No bot looks for the choice nodes it never reached, and no check asks whether more than one ending is reachable.
 
 ### ringside-couriers-03: the Governor's Spire is open from the first minute, the Spire Keycard opens nothing, and the game can be won without doing a single mission
+- **GitHub:** [#41](https://github.com/tomavia-game/gen_engine/issues/41)
 - **Severity / area:** major / pipeline (with verify)
 - **Evidence:** no region connection has a gate (`neon_mile -> governors_spire` is `{"to":"governors_spire"}`); the only gate in the spec is the Med Valve Lever's `{kind:"boss", ref:"governor_calder"}`. Verify's own warnings: `item.key_unused` "Key spire_keycard opens nothing: no gate names it" and `flag.unused` for `spire_open` (set by The Coolant Key, read by nothing). The world's exit `to_governors_spire` at (123.5, 118) in Neon Mile is open; the boss and eight guards are there from the start. The skip run (fresh game, nothing done, god mode): entered, cleared, beat Calder, pulled the lever, won in 130 simulated seconds, with the Gutter Route ending. The win condition is `{kind:"flag", ref:"med_valve_on"}`, which the lever sets. The Keycard's own text: "Opens the door to the Governor's Spire in Neon Mile."
 - **Reproduce:** new game; ride to the Spire Gate in Neon Mile (the "Spire Gate" landmark at 124, 115) and walk in.
@@ -162,6 +165,7 @@ Reproduction for every issue: the bundle above on seed `1321390350` with the bun
 - **Why the build did not catch it:** `item.key_unused` and `flag.unused` are warnings and do not block. Verify plays missions in story order; nothing tries to reach the finale's region or the win before the finale, and the brief's checklist has no "the Spire is locked until the Keycard" item.
 
 ### ringside-couriers-04: the hover-bike chase the creator asked for in the plan review was cut, and so was the hauler chase; the creator was told only that the missions were "made simpler"
+- **GitHub:** [#42](https://github.com/tomavia-game/gen_engine/issues/42), [#48](https://github.com/tomavia-game/gen_engine/issues/48)
 - **Severity / area:** major / pipeline (with verify)
 - **Evidence:** plan 1: "Juno and Moss chase Roan's Interceptor on hover-bikes through Neon Mile to the Spire Gate". Shipped finale stage 1: `{"text":"Drive to the Spire Gate in Neon Mile","objective":{"type":"drive","ref":"","to":"spire_gate"},"begin":[],"fail":[]}`, the exact shape `simplify` leaves when a chase becomes a drive. Catch the Hauler stage 2 is the same. The notice: "\"Spire Gate Run\" was made simpler to be playable: Drive to the Spire Gate in Neon Mile; Clear the Spire Guards in Guard Hall; ...". The reconstructed chase (above) softlocks when the bot takes the Drizzle (speed 2) after the Interceptor (speed 5), and passes on a Comet (speed 5).
 - **Reproduce:** read the shipped stages; for the chase itself, put the stage back as above and run `trace` from `states/spire_gate_run.json`.
@@ -170,6 +174,7 @@ Reproduction for every issue: the bundle above on seed `1321390350` with the bun
 - **Why the build did not catch it:** the ladder did what it is built to do; nothing compares the shipped finale with the approved plan or with the review's change request. The chase bot takes the nearest vehicle, not the fastest it can get, so it may fail chases a person would win by picking a Comet.
 
 ### ringside-couriers-05: "Escape the Spire Security" passes 0.1 s after it begins, with 3 wanted stars still on, in a stage whose fail condition is "reach 3 stars"
+- **GitHub:** [#71](https://github.com/tomavia-game/gen_engine/issues/71)
 - **Severity / area:** minor / sim (with pipeline)
 - **Evidence:** Catch the Hauler stage 3: `objective {"type":"escape","ref":"spire_security"}`, `begin add_wanted 2`, `fail wanted 3`. Trace: `t=175.4s ... active:2:0/1 | Get out of sight of the Spire Security. | wanted 3` then `t=175.5s ... done | wanted 3`. The next mission then waits 62 s for the 3 stars to go.
 - **Reproduce:** `states/catch_the_hauler-3.json`.
@@ -178,6 +183,7 @@ Reproduction for every issue: the bundle above on seed `1321390350` with the bun
 - **Why the build did not catch it:** the bot passes; no check for an escape stage finishing with stars on, or for a begin action that meets its own stage's fail condition.
 
 ### ringside-couriers-06: the text still describes the missions the ladder removed: "Chase Roan's security hauler ... and wreck it", "Heard you wrecked a hauler"
+- **GitHub:** [#72](https://github.com/tomavia-game/gen_engine/issues/72)
 - **Severity / area:** minor / pipeline
 - **Evidence:** Catch the Hauler description: "Reach the Security Station in Neon Mile, then escape the Spire Security. Chase Roan's security hauler through Neon Mile and wreck it to get Doc Ilsa's medicine back." Ilsa while it is active: "The hauler is heavy, so wreck it and get out clean." Brakka's call after: "Heard you wrecked a hauler. Nice." The finale description ends "Reach the Glass Plaza in Neon Mile and meet Moss", which no stage asks for; Calder's call before the finale: "Roan's Interceptor now guards my gate".
 - **Reproduce:** the quest log and calls in play, or `inspect.md`.
@@ -186,6 +192,7 @@ Reproduction for every issue: the bundle above on seed `1321390350` with the bun
 - **Why the build did not catch it:** `plainTextIssues` checks style, not whether text matches the stages; the "fresh text" pass reported nothing.
 
 ### ringside-couriers-07: the boss fight happens under "Clear the Spire Guards in Guard Hall"; "Defeat Governor Calder" is never shown as a step
+- **GitHub:** [#73](https://github.com/tomavia-game/gen_engine/issues/73)
 - **Severity / area:** minor / sim (with pipeline)
 - **Evidence:** finale stage 2 is `clear governors_spire`; `regionCleared` (`packages/sim/src/logic/quests.ts`) counts spawns of kind `enemy` or `boss`, so Calder must die for it to finish, and stage 3 (`defeat governor_calder`) passes in the tick it begins. The bot's log during the fight alternates "Defeat every enemy at Governor's Spire (1 left)" and "(2 left)" as Calder summons guards.
 - **Reproduce:** `states/spire_gate_run-2.json`.
@@ -194,6 +201,7 @@ Reproduction for every issue: the bundle above on seed `1321390350` with the bun
 - **Why the build did not catch it:** the bot passes; no check that a stage after a clear of the same region can still be meaningful.
 
 ### ringside-couriers-08: after the escort the guide sends the player to the wrong district: "Talk to Nell at the Glass Plaza in Neon Mile" while Nell stands at the Drip Loft in Lantern Ring
+- **GitHub:** [#74](https://github.com/tomavia-game/gen_engine/issues/74)
 - **Severity / area:** minor / sim
 - **Evidence:** trace at 258.2 s: player at (194.8, 187.3) beside the Drip Loft, instruction "Talk to Nell at the Glass Plaza in Neon Mile." The bot (which follows the target, not the words) finished it in 1.9 s; a person reading the tracker would ride 90 tiles back to Neon Mile.
 - **Reproduce:** `states/nells_way_out-4.json`, read the tracker.
@@ -202,6 +210,7 @@ Reproduction for every issue: the bundle above on seed `1321390350` with the bun
 - **Why the build did not catch it:** the bot steers by the target position; no check compares the words of the guide with where the target actually is.
 
 ### ringside-couriers-09: "Destroy 3 Relay Mast As"; the masts named B and C are in the world but do not count
+- **GitHub:** [#46](https://github.com/tomavia-game/gen_engine/issues/46), [#92](https://github.com/tomavia-game/gen_engine/issues/92)
 - **Severity / area:** minor / pipeline
 - **Evidence:** stage `destroy relay_box_a x3`, text "Destroy 3 Relay Mast As at the Relay Masts in the Rust Yards", engine line "Smash 3 Relay Mast As ... (0 of 3)". Objects: `relay_box_a` "Relay Mast A", `relay_box_b` "Relay Mast B" at the Relay Masts, `relay_box_c` "Relay Mast C" at the Coolant Pump, plus `relay_box_a_b` and `relay_box_a_c`, both named "Relay Mast A". A player who smashes B (beside A) sees no progress; C sits at the Coolant Pump, a mission away.
 - **Reproduce:** `states/masts_down-2.json`.
@@ -210,6 +219,7 @@ Reproduction for every issue: the bundle above on seed `1321390350` with the bun
 - **Why the build did not catch it:** `plainTextIssues` has no rule for plurals of names ending in a single capital letter or digit; nothing flags breakables no stage counts.
 
 ### ringside-couriers-10: Bounty Board's four Security Gunners spawn on top of the player and the activity is over in 1.3 s; its offer card names the wrong district
+- **GitHub:** [#75](https://github.com/tomavia-game/gen_engine/issues/75), [#76](https://github.com/tomavia-game/gen_engine/issues/76)
 - **Severity / area:** minor / sim
 - **Evidence:** trace from `states/a2_bounty_board.json`: accepted at (141.5, 122.5) beside the Security Station; kills at 1.0, 1.1 and 1.3 s; "Reach the Security Station" passes at once (01). Offer card: "Defeat 4 Security Gunners in the Rust Yards (0 of 4)"; after accepting: "in Neon Mile". The same spawn rule puts Borrowed Wheels' two drones on the player as they arrive at the clinic.
 - **Reproduce:** `states/a2_bounty_board.json`, accept at the Security Station.
@@ -218,6 +228,7 @@ Reproduction for every issue: the bundle above on seed `1321390350` with the bun
 - **Why the build did not catch it:** the bot passes; the study's 1.3 s note is the only flag. No verify check for mission spawns in sight.
 
 ### ringside-couriers-11: "Yard Courier" promises Patch Kit deliveries from Gutter Crew Camp and sends the player to drive taxi fares in Lantern Ring
+- **GitHub:** [#77](https://github.com/tomavia-game/gen_engine/issues/77)
 - **Severity / area:** minor / pipeline
 - **Evidence:** stage `{"type":"job","ref":""}`, text "Finish 2 deliveries from Gutter Crew Camp", description "Carry Patch Kits from Gutter Crew Camp to clinics in the ring"; engine line "Go to Cab Rank in Lantern Ring to start Night Fares (0 of 2)"; the bot drove from the Rust Yards to Lantern Ring and did two taxi fares. The game has a courier job (Parcel Run at Dock Depot), and no job at Gutter Crew Camp.
 - **Reproduce:** `states/a3_yard_courier.json`.
@@ -226,6 +237,7 @@ Reproduction for every issue: the bundle above on seed `1321390350` with the bun
 - **Why the build did not catch it:** an empty job ref is valid; no text check compares the stage line with the job it runs.
 
 ### ringside-couriers-12: "Word from the Tower" starts with a timed "Drive to the Signal Tower" given at the Signal Tower; the description says "Climb the Signal Tower"
+- **GitHub:** [#78](https://github.com/tomavia-game/gen_engine/issues/78)
 - **Severity / area:** minor / pipeline
 - **Evidence:** Tock stands at `signal_tower`; stage 1 `drive -> signal_tower`, timer tier 2, `fail time_out`, call "Come up and I'll sell you the good parts." The bot was 1.3 tiles from the tower when the stage began and needed 5 s only to get into a vehicle. Nothing is climbed.
 - **Reproduce:** `states/word_from_the_tower.json`.
@@ -234,6 +246,7 @@ Reproduction for every issue: the bundle above on seed `1321390350` with the bun
 - **Why the build did not catch it:** the bot passes; no check for a travel stage whose destination is the start.
 
 ### ringside-couriers-13: two different places called "Drip Loft" in Lantern Ring, 33 tiles apart
+- **GitHub:** [#79](https://github.com/tomavia-game/gen_engine/issues/79)
 - **Severity / area:** minor / pipeline
 - **Evidence:** world POIs: `drip_loft` (safehouse, 197.5, 182) and `drip_loft_2` (property, 173.5, 200), both named "Drip Loft". The property for sale sits at `drip_loft_2`; "A Roof in the Rain" stage 2 "Reach the Drip Loft" and the home are `drip_loft`.
 - **Reproduce:** the map in the real player; `inspect.md` landmarks.
@@ -242,6 +255,7 @@ Reproduction for every issue: the bundle above on seed `1321390350` with the bun
 - **Why the build did not catch it:** no duplicate-landmark-name check.
 
 ### ringside-couriers-14: lines in the wrong mouths and engine grammar: the villain tells you where he waits, the security chief and the whistleblower give directions, people talk about themselves in the third person
+- **GitHub:** [#50](https://github.com/tomavia-game/gen_engine/issues/50), [#70](https://github.com/tomavia-game/gen_engine/issues/70), [#92](https://github.com/tomavia-game/gen_engine/issues/92)
 - **Severity / area:** minor / pipeline
 - **Evidence:** Calder: "The Governor Calder waits here at Governor's Spire. Be ready. Dock Bruisers charge in straight lines, little courier; sidestep, then strike." Roan (antagonist): "Head on to the Rust Yards next, if you can." Nell before you meet her: "Head on to the Rust Yards next, courier." Brakka: "Talk to Brakka at the Tide Crew Hangout. That is me, kid!" Doc Ilsa: "Talk to Doc Ilsa at Ilsa's Clinic once more when you are ready" and, at her clinic, "Reach Ilsa's Clinic in Lantern Ring, and we pick a crew". Engine lines: "Defeat the Governor Calder at Governor's Spire", finale description "defeat the Governor Calder". Boss text: phase 3 "Run the other way and jump the gap!" (top view, no gap); lose text "Hit him from behind when his shield is down" against the bark "Beat my guards to break it".
 - **Reproduce:** talk to each in play; `inspect.md` "Conversations".
@@ -250,6 +264,7 @@ Reproduction for every issue: the bundle above on seed `1321390350` with the bun
 - **Why the build did not catch it:** `plainTextIssues` checks length and plainness, not speaker role or self-reference.
 
 ### ringside-couriers-15: promises the game does not keep
+- **GitHub:** [#50](https://github.com/tomavia-game/gen_engine/issues/50)
 - **Severity / area:** minor / pipeline
 - **Evidence:** "That crew rides with you to the Spire" (no crew in the finale; 02); "Vesh helps" (Masts Down: Vesh stays in camp); loop "each delivery wins trust that opens new districts" and Vesh's call "Nell is safe, so the Rust Yards are open" (every district is open from the start); act 3 "Pier Nine is locked down" (it is not); Spire Keycard "Opens the door to the Governor's Spire" (03); Quiet Boots "A gift from the Tide Crew at Pier Nine" (Brakka gives them in Nell's Way Out, at the Hangout, and the player has `sneak` from the start); Dart Pistol "Doc Ilsa gives it to you after your first story mission" and her call "Use the Dart Pistol from range" during that mission (it is the player's secondary weapon from the start); Doc Ilsa before the finale: "Go to the Security Station in Neon Mile, then drive to the Spire Gate" (the finale has no Security Station stage); Nell "can be lost or saved" (failing the escort retries it; no ending reads it).
 - **Reproduce:** `inspect.md` "Player-facing text".
@@ -258,6 +273,7 @@ Reproduction for every issue: the bundle above on seed `1321390350` with the bun
 - **Why the build did not catch it:** no check that a gift, a gate or a follower a line promises exists.
 
 ### ringside-couriers-16: vehicles are drawn as other vehicles: the Comet hover-bike as a bubble car, the Cargo Hauler as a rusty pickup, the law's cruisers as civilian sports cars, the Dock Skiff as a pirate sloop
+- **GitHub:** [#87](https://github.com/tomavia-game/gen_engine/issues/87)
 - **Severity / area:** minor / pipeline (asset choice)
 - **Evidence:** ![vehicles](img/ringside-couriers-01-vehicles.webp) Rows from the top: `veh_hover_car` for the Comet ("low magenta hover-bike, long swept body"), `veh_hover_bike` for the Drizzle, `veh_pickup` for the Cargo Hauler ("wide grey cargo truck, stacked crate bed"), `veh_muscle_car` (orange, black stripes, no light bar) for the Interceptor ("black low interceptor, red light bar, gold Spire crest"), `veh_sports_coupe` (red, white stripe) for the Patrol Cruiser ("white and navy sleek cruiser, blue light bar"), `veh_pirate_sloop` (patched sail, crow's nest) for the Dock Skiff. The library has `veh_box_truck`, `veh_police_cruiser` (roles `police`, `law`, `siren`) and `veh_taxi`; the Ring Cab got the plain `veh_hatchback`.
 - **Reproduce:** `assets.json` slots `vehicle:*`; library files under `library/vehicle/`.
@@ -266,6 +282,7 @@ Reproduction for every issue: the bundle above on seed `1321390350` with the bun
 - **Why the build did not catch it:** the asset table's "poor match" flag is informational; no check that two vehicles of the same kind keep their shape, or that siren vehicles get police art.
 
 ### ringside-couriers-17: item icons that are other things: the Comet Bike is a crystal shard, the Dart Pistol a golden sword, Static Grenades a firebomb bottle
+- **GitHub:** [#55](https://github.com/tomavia-game/gen_engine/issues/55), [#88](https://github.com/tomavia-game/gen_engine/issues/88)
 - **Severity / area:** polish / pipeline (asset choice)
 - **Evidence:** ![icons](img/ringside-couriers-02-item-icons.webp) Left to right: Comet Bike (`itm_comet_shard`), Dart Pistol item (`itm_sunsteel_sword`), Static Grenades ammo (`itm_firebomb`, fire, not electric), Static Grenade item (`itm_round_bomb`), Rain Charms (`itm_silver_star`), Rain Charm (`itm_lantern_charm`: one collectible, two icons, neither a raindrop), Med Crate (`itm_health_pack`, fine), and the Static Grenade *weapon* held in the hand: `wpn_blaster`, a ray gun, for a thrown canister; `wpn_pistol` for the Dart Pistol is fine.
 - **Reproduce:** `assets.json`, `library/item/`, `library/weapon/`.
@@ -274,6 +291,7 @@ Reproduction for every issue: the bundle above on seed `1321390350` with the bun
 - **Why the build did not catch it:** flagged as poor match in only two of these; not blocking.
 
 ### ringside-couriers-18: one character, two looks, two art styles: Calder is a chibi mad scientist when you talk to him and a white-and-gold paladin when you fight him
+- **GitHub:** [#55](https://github.com/tomavia-game/gen_engine/issues/55), [#57](https://github.com/tomavia-game/gen_engine/issues/57), [#62](https://github.com/tomavia-game/gen_engine/issues/62)
 - **Severity / area:** polish / pipeline (asset choice)
 - **Evidence:** ![cast](img/ringside-couriers-03-cast.webp) Left to right: Vesh (`chr_steam_mechanic`, a chibi girl with a giant wrench among an otherwise realistic cast), Roan the security chief (`chr_m_clerk`, a clerk in a green visor holding a coffee), Governor Calder as an NPC (`npc_scientist`, chibi, wild white hair, beaker), Governor Calder as the boss (generated, armoured paladin with a glass shield), Pim (`chr_m_mechanic`, an old bearded man; the text calls Pim "her"). Spire Guard and Riot Warden share `enm_m_riot_officer`. The Rain Commuter ped ("clear hooded raincoat, glowing umbrella") is `chr_m_businesswoman` on a phone.
 - **Reproduce:** `assets.json` slots `npc:*`, `boss:*`, `enemy:*`, `ped:*`.
@@ -282,6 +300,7 @@ Reproduction for every issue: the bundle above on seed `1321390350` with the bun
 - **Why the build did not catch it:** only "shared" is flagged; no check for the same character in two slots.
 
 ### ringside-couriers-19: the map legend calls Spire Security "the police"
+- **GitHub:** [#103](https://github.com/tomavia-game/gen_engine/issues/103)
 - **Severity / area:** minor / runtime (to confirm in the real player)
 - **Evidence:** `packages/runtime/src/ui/open/markers.ts` hard-codes "Police chasing you", "Garage (repair, lose the police)" and "Police station" (the Security Station is a `station` POI). The wanted advice (`ui/open/status.ts`) uses the faction name, so the HUD and the legend will disagree.
 - **Reproduce:** open the map with a wanted level (real player, part 2).
@@ -290,6 +309,7 @@ Reproduction for every issue: the bundle above on seed `1321390350` with the bun
 - **Why the build did not catch it:** no text check on runtime labels.
 
 ### ringside-couriers-20: the shop sells "Static Grenade" (150) and "Static Grenades" (20), and Pim says "Static Grenade and Static Grenades stun crowds"
+- **GitHub:** [#111](https://github.com/tomavia-game/gen_engine/issues/111)
 - **Severity / area:** polish / pipeline
 - **Evidence:** items `static_grenade_item` (weapon, "Static Grenade") and `static_grenades` (ammo, "Static Grenades"); Pim's shop line.
 - **Expected:** the ammo is called something else ("Grenade Pack", "3 Static Grenades").
@@ -297,6 +317,7 @@ Reproduction for every issue: the bundle above on seed `1321390350` with the bun
 - **Why the build did not catch it:** no near-duplicate name check across items.
 
 ### ringside-couriers-21: the change notice is wrong about Pier Nine and silent about what each simplification removed
+- **GitHub:** [#48](https://github.com/tomavia-game/gen_engine/issues/48)
 - **Severity / area:** minor / pipeline
 - **Evidence:** "\"Pier Nine Pickup\" was made simpler to be playable (what was caught or grown is now found on the spot)": this game has no creatures and no crops. All four entries list the new stage lines and never the lost thing (a chase, a timer, a fail condition).
 - **Expected:** "Pier Nine Pickup: the delivery no longer fails when [condition]"; "Spire Gate Run: the hover-bike chase that opened it was removed".
@@ -304,6 +325,7 @@ Reproduction for every issue: the bundle above on seed `1321390350` with the bun
 - **Why the build did not catch it:** `changes.ts` has tests for the cases it names, not for a collect-then-deliver mission.
 
 ### ringside-couriers-22: truncated and contradictory metadata: the sheet summary ends "to restore the", `meta.tone` ends "against a", `meta.minutes` is 30 for a 10 to 15 minute game
+- **GitHub:** [#93](https://github.com/tomavia-game/gen_engine/issues/93), [#117](https://github.com/tomavia-game/gen_engine/issues/117)
 - **Severity / area:** polish / server (intake summary) and pipeline (meta)
 - **Evidence:** intake `summary` (shown on the sheet); `meta.tone` "Rainy, neon-lit and tense, with a hopeful heart: small kindnesses against a"; `meta.minutes: 30` while the sheet said `standard` and both plans said 15.
 - **Expected:** whole sentences; minutes from the chosen length.
@@ -311,6 +333,7 @@ Reproduction for every issue: the bundle above on seed `1321390350` with the bun
 - **Why the build did not catch it:** no check on cut-off strings outside the player-facing text set.
 
 ### ringside-couriers-23: while the plan is written (twice, 3.3 minutes) the progress screen shows 5% and every stage pending
+- **GitHub:** [#113](https://github.com/tomavia-game/gen_engine/issues/113)
 - **Severity / area:** polish / server
 - **Evidence:** `timeline.jsonl` from 06:49:23 to 06:51:15 and 06:51:30 to 06:52:55: `pct 5`, `brief:pending`, no note.
 - **Expected:** "Designing the game" running, with a note ("Writing the plan", "Revising the plan with your change").
@@ -318,6 +341,7 @@ Reproduction for every issue: the bundle above on seed `1321390350` with the bun
 - **Why the build did not catch it:** no test on stage notes during review.
 
 ### ringside-couriers-24: the Ring Race is six seconds long
+- **GitHub:** [#110](https://github.com/tomavia-game/gen_engine/issues/110)
 - **Severity / area:** polish / pipeline
 - **Evidence:** six checkpoints between (116, 195) and Pier Nine (120, 236), passed at 0, 2.4, 3.4, 4.4, 5.3 and 6.0 s by the bot on the Comet the stage gives.
 - **Expected:** a race worth a reward: the route through other streets or districts, a minute or more.
