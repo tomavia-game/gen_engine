@@ -73,7 +73,11 @@ export interface BlastVehicle {
  * a flipbook, `fx:debris_metal` frames as chunks). Absent or false: the procedural stand-in.
  */
 export interface FxArtSink {
-  has(name: "explosion" | "debris"): boolean;
+  has(name: "explosion" | "debris" | "fire" | "smoke"): boolean;
+  /** One painted flame standing this frame (`fx:fire`), foot at world height `z`, `h` tiles tall, loop phase 0..1. */
+  flame(x: number, y: number, z: number, h: number, phase: number, alpha?: number): void;
+  /** One painted smoke puff (`fx:smoke`), the same arguments as Fx3.puff. */
+  puff(x: number, y: number, z: number, size: number, rise: number, life: number, color: number, alpha: number, vx?: number, vy?: number): void;
   /** Play a flipbook once at a point (`z` above the ground), `size` tiles wide over `life` seconds. */
   flipbook(name: "explosion", x: number, y: number, z: number, size: number, holdMs: readonly number[]): void;
   /** One thrown chunk with gravity and one bounce. */
@@ -107,6 +111,8 @@ export class Fx3 {
   number: ((x: number, y: number, z: number, v: number, c: number, big: boolean) => void) | null = null;
   /** Scorch mark sink (x, y, radius): the open world's decal layer. */
   onScorch: ((x: number, y: number, r: number) => void) | null = null;
+  /** Where water is not drawn although the sim says water (open sky between islands): no splash there. */
+  noWater: ((x: number, y: number) => boolean) | null = null;
   /**
    * The vehicle an explosion at (x, y) belongs to, from the renderer's own record (a car that was
    * burning there; `id` when the event names it), or null for any other explosion.
@@ -271,7 +277,7 @@ export class Fx3 {
         cell: PCELL.smoke, x: x + Math.cos(a) * R * 0.2, y: y + Math.sin(a) * R * 0.2, z: R * (0.25 + e * 0.4),
         vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, vz: 1.2 + e * 2.4, max: BLAST.fireballLife * (hot ? 0.55 : 0.8 + this.r() * 0.4),
         size: R * (hot ? 0.7 : 0.9), size1: R * (hot ? 1.2 : 1.9), color: hot ? 0xffe2a0 : mix(color, 0xff5a10, this.r() * 0.5),
-        alpha: 1, alpha1: 0, drag: 3.2, gravity: 0, rot: this.r() * 6, vr: (this.r() - 0.5) * 2, add: true, flat: false,
+        alpha: 1, alpha1: 0, drag: 3.2, gravity: 0, rot: this.r() * 6, vr: (this.r() - 0.5) * 2, add: true, flat: false, smoke: false,
       });
       this.ps.emit(o);
     }
@@ -281,7 +287,7 @@ export class Fx3 {
       Object.assign(o, {
         cell: PCELL.smoke, x: x + Math.cos(a) * R * 0.5, y: y + Math.sin(a) * R * 0.5, z: R * 0.6,
         vx: Math.cos(a) * R * 1.5, vy: Math.sin(a) * R * 1.5, vz: 2 + this.r() * 1.5, max: 0.9 + this.r() * 0.4,
-        size: R * 0.8, size1: R * 1.8, color: 0x2a2220, alpha: 0.55, alpha1: 0, drag: 3, gravity: 0, rot: this.r() * 6, vr: 0.8, add: false, flat: false,
+        size: R * 0.8, size1: R * 1.8, color: 0x2a2220, alpha: 0.55, alpha1: 0, drag: 3, gravity: 0, rot: this.r() * 6, vr: 0.8, add: false, flat: false, smoke: true,
       });
       this.ps.emit(o);
     }
@@ -302,9 +308,15 @@ export class Fx3 {
     const o = this.ps.make();
     Object.assign(o, {
       cell: PCELL.smoke, x, y, z, vx: vx + (this.r() - 0.5) * 0.5, vy: vy + (this.r() - 0.5) * 0.5, vz: rise * (0.7 + this.r() * 0.6),
-      max: life, size, size1: size * 2.4, color, alpha, alpha1: 0, drag: 0.6, gravity: 0, rot: this.r() * 6, vr: (this.r() - 0.5) * 1.2, add: false, flat: false, upright: true,
+      max: life, size, size1: size * 2.4, color, alpha, alpha1: 0, drag: 0.6, gravity: 0, rot: this.r() * 6, vr: (this.r() - 0.5) * 1.2, add: false, flat: false, upright: true, smoke: true,
     });
     this.ps.emit(o);
+  }
+
+  /** A vehicle stage's smoke puff: the painted sequence when the bundle has `fx:smoke`, the procedural puff otherwise. */
+  stagePuff(x: number, y: number, z: number, size: number, rise: number, life: number, color: number, alpha: number): void {
+    if (this.art?.has("smoke")) this.art.puff(x, y, z, size, rise, life, color, alpha);
+    else this.puff(x, y, z, size, rise, life, color, alpha);
   }
 
   /** Chunks thrown by a blast: painted debris when the bundle has it, dark shards otherwise. They fall and bounce. */
@@ -467,6 +479,7 @@ export class Fx3 {
             this.addTrauma(0.45);
             break;
           case "splash":
+            if (this.noWater?.(ev.x, ev.y)) break;
             this.droplets(ev.x, ev.y, lighten(this.look.water, 0.4), 12);
             this.ring(ev.x, ev.y, -0.18, 0xffffff, 0.2, 1, 0.4, 0.6);
             break;

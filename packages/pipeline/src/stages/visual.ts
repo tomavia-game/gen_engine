@@ -4,11 +4,11 @@
  * rubric, and simple fixes (palette, lighting, rematch) are applied in code.
  * One round at most; skipped when the host returns null or time is short.
  */
-import { LIGHTING, type GameBundle } from "@gen/spec";
+import { LIGHTING, type AssetManifest, type GameBundle } from "@gen/spec";
 import { PALETTE_IDS } from "@gen/design";
 import { visualSchema, type VisualOut } from "../authoring/schemas";
 import { VISUAL_SYSTEM } from "../prompts/stages";
-import { AssetJob } from "../assets/resolve";
+import { judgedRematch } from "../visuals/rematch";
 import type { ImageInput } from "../providers/types";
 import { isIn } from "../compile/view";
 import { timed, type Run } from "./context";
@@ -65,11 +65,16 @@ export async function visualCheck(run: Run, bundle: GameBundle): Promise<VisualR
   } catch (err) {
     return { applied: [], skipped: `vision model failed: ${String((err as Error).message).slice(0, 120)}` };
   }
-  return { verdict, applied: applyVisualFixes(bundle, verdict) };
+  // The library, for judging a rematch (visuals/rematch.ts); without it the bundle's own asset entries are used.
+  const library = await run.host.loadLibrary().catch(() => undefined);
+  return { verdict, applied: applyVisualFixes(bundle, verdict, library) };
 }
 
-/** Apply up to three fixes in place on the bundle. */
-export function applyVisualFixes(bundle: GameBundle, v: VisualOut): string[] {
+/**
+ * Apply up to three fixes in place on the bundle. A rematch is judged first (visuals/rematch.ts): the slot moves
+ * only to an alternate the plan rates at least as well, and the spec's look refs follow.
+ */
+export function applyVisualFixes(bundle: GameBundle, v: VisualOut, library?: AssetManifest): string[] {
   const applied: string[] = [];
   for (const f of (v.fixes ?? []).slice(0, 3)) {
     const region = bundle.spec.regions.find((r) => r.id === f.target);
@@ -79,8 +84,10 @@ export function applyVisualFixes(bundle: GameBundle, v: VisualOut): string[] {
     } else if (f.kind === "lighting" && region && isIn(LIGHTING, f.value) && region.lighting !== f.value) {
       region.lighting = f.value as typeof region.lighting;
       applied.push(`lighting of ${region.id} -> ${f.value}`);
-    } else if (f.kind === "rematch" && AssetJob.rematch(bundle.assets, f.target)) {
-      applied.push(`rematched ${f.target}`);
+    } else if (f.kind === "rematch") {
+      const r = judgedRematch(bundle, f.target, library);
+      if (r.swapped) applied.push(`rematched ${f.target}`);
+      else if (r.refused) applied.push(`kept ${f.target}: ${r.refused}`);
     }
   }
   return applied;

@@ -1,0 +1,740 @@
+{
+ "commit": "031cbfca",
+ "veh": "street_sedan",
+ "tag": "after",
+ "runs": {
+  "overhead_night": {
+   "info0": {
+    "veh": "street_sedan",
+    "kind": "car",
+    "id": 24,
+    "at": {
+     "x": 78.62293491784143,
+     "y": 176.71792747981942
+    },
+    "heading": -0.6780972450961715,
+    "hp": 300,
+    "maxHp": 300,
+    "alive": true,
+    "inSim": true,
+    "hour": 1.087,
+    "spot": "dark",
+    "light": 0.03,
+    "lampsLoaded": 124,
+    "calls": 58,
+    "tick": 130
+   },
+   "info1": {
+    "veh": "street_sedan",
+    "kind": "car",
+    "id": 24,
+    "at": {
+     "x": 78.62293491784143,
+     "y": 176.71792747981942
+    },
+    "heading": -0.6780972450961715,
+    "hp": 0,
+    "maxHp": 300,
+    "alive": false,
+    "inSim": false,
+    "hour": 3.607,
+    "spot": "dark",
+    "light": 0.03,
+    "lampsLoaded": 124,
+    "calls": 58,
+    "tick": 3911
+   },
+   "tile": {
+    "x": 365,
+    "y": 65,
+    "w": 160,
+    "h": 170
+   },
+   "events": {
+    "dented": [
+     "dented"
+    ],
+    "smoking": [
+     "smoking"
+    ],
+    "burning": [
+     "burning"
+    ],
+    "afterBlast": [
+     {
+      "stage": "gone",
+      "s": 44.97
+     }
+    ],
+    "huskGoneAt": 45
+   },
+   "blast": {
+    "frame": 180,
+    "tick": 314,
+    "lum": [
+     218.3,
+     197.3,
+     186.3,
+     177.9
+    ],
+    "kept": 0,
+    "burning": 102.9
+   },
+   "seq": [
+    {
+     "pair": "whole/dented",
+     "body": 21.6,
+     "bodyX": 6.41,
+     "above": 15.8,
+     "aboveX": 4.59,
+     "ok": true
+    },
+    {
+     "pair": "dented/smoking",
+     "body": 14.5,
+     "bodyX": 4.3,
+     "above": 16.3,
+     "aboveX": 4.71,
+     "ok": true
+    },
+    {
+     "pair": "smoking/burning",
+     "body": 114.9,
+     "bodyX": 25.28,
+     "above": 51,
+     "aboveX": 3.65,
+     "ok": true
+    },
+    {
+     "pair": "burning/blast",
+     "body": 104.9,
+     "bodyX": 23.08,
+     "above": 148.8,
+     "aboveX": 10.63,
+     "ok": true
+    },
+    {
+     "pair": "blast/husk",
+     "body": 188.3,
+     "bodyX": 24.54,
+     "above": 189.7,
+     "aboveX": 10.5,
+     "ok": true
+    },
+    {
+     "pair": "husk/minute",
+     "body": 59.7,
+     "bodyX": 7.78,
+     "above": 41.9,
+     "aboveX": 2.32,
+     "ok": true
+    }
+   ],
+   "husk": {
+    "diff": 50.4,
+    "share": 1.33,
+    "axisDelta": 2.2
+   },
+   "readability": {
+    "wholeBody": {
+     "body": 32.4,
+     "ground": 45.5,
+     "contrast": 13.1,
+     "px": 390
+    },
+    "huskBody": {
+     "body": 87.1,
+     "ground": 26.8,
+     "contrast": 60.3,
+     "px": 520
+    },
+    "husk30Body": {
+     "body": 30.4,
+     "ground": 14.3,
+     "contrast": 16.2,
+     "px": 391
+    },
+    "minuteBody": null,
+    "smokeDented": {
+     "mean": 16,
+     "p90": 70.9
+    },
+    "smokeSmoking": {
+     "mean": 20.1,
+     "p90": 56.4
+    },
+    "smokeBurning": {
+     "mean": 76.3,
+     "p90": 151.8
+    },
+    "smokeHusk": {
+     "mean": 36.2,
+     "p90": 68.5
+    },
+    "smokeHusk30": {
+     "mean": 10.7,
+     "p90": 24.5
+    },
+    "smokeMinute": {
+     "mean": 13.9,
+     "p90": 26.5
+    },
+    "noiseAbove": {
+     "whole": 0,
+     "smoking": 2.4
+    }
+   },
+   "seconds": 169
+  },
+  "chase_night": {
+   "info0": {
+    "veh": "street_sedan",
+    "kind": "car",
+    "id": 29,
+    "at": {
+     "x": 96.52086784529345,
+     "y": 201.44976924149233
+    },
+    "heading": 3.641592653589793,
+    "hp": 300,
+    "maxHp": 300,
+    "alive": true,
+    "inSim": true,
+    "hour": 1.087,
+    "spot": "dark",
+    "light": 0.03,
+    "lampsLoaded": 126,
+    "calls": 52,
+    "tick": 130
+   },
+   "info1": {
+    "veh": "street_sedan",
+    "kind": "car",
+    "id": 29,
+    "at": {
+     "x": 96.52086784529345,
+     "y": 201.44976924149233
+    },
+    "heading": 3.641592653589793,
+    "hp": 0,
+    "maxHp": 300,
+    "alive": false,
+    "inSim": false,
+    "hour": 3.607,
+    "spot": "dark",
+    "light": 0.03,
+    "lampsLoaded": 126,
+    "calls": 54,
+    "tick": 3911
+   },
+   "tile": {
+    "x": 206,
+    "y": 42,
+    "w": 198,
+    "h": 211
+   },
+   "events": {
+    "dented": [
+     "dented"
+    ],
+    "smoking": [
+     "smoking"
+    ],
+    "burning": [
+     "burning"
+    ],
+    "afterBlast": [
+     {
+      "stage": "gone",
+      "s": 44.97
+     }
+    ],
+    "huskGoneAt": 45
+   },
+   "blast": {
+    "frame": 180,
+    "tick": 314,
+    "lum": [
+     189.8,
+     166.3,
+     155.2,
+     148.7
+    ],
+    "kept": 0,
+    "burning": 82.6
+   },
+   "seq": [
+    {
+     "pair": "whole/dented",
+     "body": 14.6,
+     "bodyX": 7.24,
+     "above": 34.1,
+     "aboveX": 6.1,
+     "ok": true
+    },
+    {
+     "pair": "dented/smoking",
+     "body": 12.6,
+     "bodyX": 6.23,
+     "above": 24.5,
+     "aboveX": 4.39,
+     "ok": true
+    },
+    {
+     "pair": "smoking/burning",
+     "body": 122.4,
+     "bodyX": 8.3,
+     "above": 38.9,
+     "aboveX": 2.23,
+     "ok": true
+    },
+    {
+     "pair": "burning/blast",
+     "body": 100.5,
+     "bodyX": 6.81,
+     "above": 143.9,
+     "aboveX": 8.23,
+     "ok": true
+    },
+    {
+     "pair": "blast/husk",
+     "body": 181.4,
+     "bodyX": 31.21,
+     "above": 174.1,
+     "aboveX": 15.91,
+     "ok": true
+    },
+    {
+     "pair": "husk/minute",
+     "body": 48.6,
+     "bodyX": 8.35,
+     "above": 36.7,
+     "aboveX": 3.35,
+     "ok": true
+    }
+   ],
+   "husk": {
+    "diff": 50,
+    "share": 1.39,
+    "axisDelta": 5.3
+   },
+   "readability": {
+    "wholeBody": {
+     "body": 27.9,
+     "ground": 51.1,
+     "contrast": 23.2,
+     "px": 549
+    },
+    "huskBody": {
+     "body": 87.8,
+     "ground": 31,
+     "contrast": 56.8,
+     "px": 765
+    },
+    "husk30Body": {
+     "body": 17.8,
+     "ground": 27.6,
+     "contrast": 9.8,
+     "px": 302
+    },
+    "minuteBody": {
+     "body": 48.5,
+     "ground": 34,
+     "contrast": 14.5,
+     "px": 68
+    },
+    "smokeDented": {
+     "mean": 34.2,
+     "p90": 107.6
+    },
+    "smokeSmoking": {
+     "mean": 41.4,
+     "p90": 94
+    },
+    "smokeBurning": {
+     "mean": 78.1,
+     "p90": 151.6
+    },
+    "smokeHusk": {
+     "mean": 45.9,
+     "p90": 91.8
+    },
+    "smokeHusk30": {
+     "mean": 13.3,
+     "p90": 30.5
+    },
+    "smokeMinute": {
+     "mean": 29.2,
+     "p90": 70
+    },
+    "noiseAbove": {
+     "whole": 0,
+     "smoking": 2.8
+    }
+   },
+   "seconds": 154
+  },
+  "overhead_lamp": {
+   "info0": {
+    "veh": "street_sedan",
+    "kind": "car",
+    "id": 22,
+    "at": {
+     "x": 60.75,
+     "y": 184.5
+    },
+    "heading": 4.034291735288515,
+    "hp": 300,
+    "maxHp": 300,
+    "alive": true,
+    "inSim": true,
+    "hour": 1.087,
+    "spot": "lamp",
+    "light": 1,
+    "lampsLoaded": 114,
+    "calls": 56,
+    "tick": 130
+   },
+   "info1": {
+    "veh": "street_sedan",
+    "kind": "car",
+    "id": 22,
+    "at": {
+     "x": 60.54489816041578,
+     "y": 181.21985949532956
+    },
+    "heading": 4.034291735288515,
+    "hp": 0,
+    "maxHp": 300,
+    "alive": false,
+    "inSim": false,
+    "hour": 3.607,
+    "spot": "lamp",
+    "light": 0.56,
+    "lampsLoaded": 114,
+    "calls": 56,
+    "tick": 3911
+   },
+   "tile": {
+    "x": 365,
+    "y": 65,
+    "w": 160,
+    "h": 170
+   },
+   "events": {
+    "dented": [
+     "dented"
+    ],
+    "smoking": [
+     "smoking"
+    ],
+    "burning": [
+     "burning"
+    ],
+    "afterBlast": [
+     {
+      "stage": "gone",
+      "s": 44.97
+     }
+    ],
+    "huskGoneAt": 45
+   },
+   "blast": {
+    "frame": 180,
+    "tick": 314,
+    "lum": [
+     213.2,
+     193.2,
+     182.4,
+     174.1
+    ],
+    "kept": 0,
+    "burning": 92.5
+   },
+   "seq": [
+    {
+     "pair": "whole/dented",
+     "body": 19.7,
+     "bodyX": 7.56,
+     "above": 16.2,
+     "aboveX": 6.01,
+     "ok": true
+    },
+    {
+     "pair": "dented/smoking",
+     "body": 12.5,
+     "bodyX": 4.81,
+     "above": 16.7,
+     "aboveX": 6.22,
+     "ok": true
+    },
+    {
+     "pair": "smoking/burning",
+     "body": 108.6,
+     "bodyX": 9.51,
+     "above": 50.4,
+     "aboveX": 3.13,
+     "ok": true
+    },
+    {
+     "pair": "burning/blast",
+     "body": 119.4,
+     "bodyX": 10.46,
+     "above": 150.1,
+     "aboveX": 9.31,
+     "ok": true
+    },
+    {
+     "pair": "blast/husk",
+     "body": 188.5,
+     "bodyX": 29.31,
+     "above": 191,
+     "aboveX": 12.46,
+     "ok": true
+    },
+    {
+     "pair": "husk/minute",
+     "body": 57.3,
+     "bodyX": 8.91,
+     "above": 41.2,
+     "aboveX": 2.69,
+     "ok": true
+    }
+   ],
+   "husk": {
+    "diff": 51.1,
+    "share": 1.65,
+    "axisDelta": 4.3
+   },
+   "readability": {
+    "wholeBody": {
+     "body": 23.1,
+     "ground": 43,
+     "contrast": 19.9,
+     "px": 318
+    },
+    "huskBody": {
+     "body": 82.9,
+     "ground": 28.8,
+     "contrast": 54.1,
+     "px": 526
+    },
+    "husk30Body": null,
+    "minuteBody": null,
+    "smokeDented": {
+     "mean": 16.5,
+     "p90": 75.7
+    },
+    "smokeSmoking": {
+     "mean": 19.7,
+     "p90": 57.5
+    },
+    "smokeBurning": {
+     "mean": 75.7,
+     "p90": 157.3
+    },
+    "smokeHusk": {
+     "mean": 36.8,
+     "p90": 73.1
+    },
+    "smokeHusk30": {
+     "mean": 12.5,
+     "p90": 24
+    },
+    "smokeMinute": {
+     "mean": 13.9,
+     "p90": 24
+    },
+    "noiseAbove": {
+     "whole": 0,
+     "smoking": 2.2
+    }
+   },
+   "seconds": 205
+  },
+  "chase_lamp": {
+   "info0": {
+    "veh": "street_sedan",
+    "kind": "car",
+    "id": 23,
+    "at": {
+     "x": 60.75,
+     "y": 184.5
+    },
+    "heading": -0.6780972450961733,
+    "hp": 300,
+    "maxHp": 300,
+    "alive": true,
+    "inSim": true,
+    "hour": 1.087,
+    "spot": "lamp",
+    "light": 1,
+    "lampsLoaded": 114,
+    "calls": 49,
+    "tick": 130
+   },
+   "info1": {
+    "veh": "street_sedan",
+    "kind": "car",
+    "id": 23,
+    "at": {
+     "x": 60.415807367556596,
+     "y": 177.9601341687781
+    },
+    "heading": -0.6780972450961733,
+    "hp": 0,
+    "maxHp": 300,
+    "alive": false,
+    "inSim": false,
+    "hour": 3.607,
+    "spot": "lamp",
+    "light": 0.17,
+    "lampsLoaded": 114,
+    "calls": 49,
+    "tick": 3911
+   },
+   "tile": {
+    "x": 207,
+    "y": 46,
+    "w": 195,
+    "h": 207
+   },
+   "events": {
+    "dented": [
+     "dented"
+    ],
+    "smoking": [
+     "smoking"
+    ],
+    "burning": [
+     "burning"
+    ],
+    "afterBlast": [
+     {
+      "stage": "gone",
+      "s": 44.97
+     }
+    ],
+    "huskGoneAt": 45
+   },
+   "blast": {
+    "frame": 180,
+    "tick": 314,
+    "lum": [
+     191.2,
+     167.6,
+     156.4,
+     152.5
+    ],
+    "kept": 0,
+    "burning": 102.4
+   },
+   "seq": [
+    {
+     "pair": "whole/dented",
+     "body": 22.6,
+     "bodyX": 22.3,
+     "above": 32,
+     "aboveX": 6.08,
+     "ok": true
+    },
+    {
+     "pair": "dented/smoking",
+     "body": 16.6,
+     "bodyX": 10.84,
+     "above": 28,
+     "aboveX": 5.32,
+     "ok": true
+    },
+    {
+     "pair": "smoking/burning",
+     "body": 84.7,
+     "bodyX": 14.29,
+     "above": 27.5,
+     "aboveX": 2,
+     "ok": true
+    },
+    {
+     "pair": "burning/blast",
+     "body": 77.7,
+     "bodyX": 13.1,
+     "above": 137.3,
+     "aboveX": 10,
+     "ok": true
+    },
+    {
+     "pair": "blast/husk",
+     "body": 142.6,
+     "bodyX": 25.96,
+     "above": 157.8,
+     "aboveX": 10.13,
+     "ok": true
+    },
+    {
+     "pair": "husk/minute",
+     "body": 51.9,
+     "bodyX": 9.45,
+     "above": 49.2,
+     "aboveX": 3.16,
+     "ok": true
+    }
+   ],
+   "husk": {
+    "diff": 52.9,
+    "share": 1.04,
+    "axisDelta": 16.9
+   },
+   "readability": {
+    "wholeBody": {
+     "body": 85.9,
+     "ground": 95.7,
+     "contrast": 9.8,
+     "px": 753
+    },
+    "huskBody": {
+     "body": 97.9,
+     "ground": 50,
+     "contrast": 47.9,
+     "px": 780
+    },
+    "husk30Body": {
+     "body": 31.5,
+     "ground": 96.1,
+     "contrast": 64.6,
+     "px": 255
+    },
+    "minuteBody": null,
+    "smokeDented": {
+     "mean": 31.9,
+     "p90": 97.3
+    },
+    "smokeSmoking": {
+     "mean": 38.7,
+     "p90": 79.9
+    },
+    "smokeBurning": {
+     "mean": 64.1,
+     "p90": 113.1
+    },
+    "smokeHusk": {
+     "mean": 47.8,
+     "p90": 89.6
+    },
+    "smokeHusk30": {
+     "mean": 54.3,
+     "p90": 85
+    },
+    "smokeMinute": {
+     "mean": 27.7,
+     "p90": 56
+    },
+    "noiseAbove": {
+     "whole": 0.1,
+     "smoking": 3.1
+    }
+   },
+   "seconds": 151
+  }
+ },
+ "seconds": 681
+}

@@ -110,7 +110,7 @@ function drawChunk(env: PaintEnv, world: Container, rx: number, ry: number, n: n
     const e = (x: number, y: number) => elev[Math.max(0, Math.min(grid.h - 1, y)) * grid.w + Math.max(0, Math.min(grid.w - 1, x))] ?? 0;
     for (let y = ry; y < ry + n; y++) for (let x = rx; x < rx + n; x++) {
       const k = kindAt(grid, x, y);
-      if (k === Cell.Water || k === Cell.Building) continue;
+      if (k === Cell.Water || k === Cell.Sky || k === Cell.Building) continue;
       const s = (e(x - 1, y - 1) - e(x + 1, y + 1)) * 0.5;
       const a = Math.min(0.22, Math.abs(s) * 0.16);
       if (a < 0.02) continue;
@@ -177,6 +177,10 @@ function drawChunk(env: PaintEnv, world: Container, rx: number, ry: number, n: n
       waterGfx.poly(loop).stroke({ width: 0.08 * T, color: 0xffffff, alpha: 0.55, alignment: hole ? 0 : 1, join: "round" });
     }
   }
+
+  // 4b. Open sky between floating islands: no water, a sky with soft clouds, a dark rim on the
+  // island's edge and the island's own rock face hanging over the void on its south side.
+  drawSky(world, env, rx, ry, n, shapes, poly, (x, y) => biomeOf(district(x, y)));
 
   // 5. Cliffs and rough ground, low fences.
   const rock = new Graphics();
@@ -428,6 +432,81 @@ function asphaltCanvas(base: number, size: number): HTMLCanvasElement {
   g.moveTo(0, r() * size);
   for (let x = 0; x <= size; x += 16) g.lineTo(x, size * 0.3 + Math.sin(x * 0.05) * 12);
   g.stroke();
+  return c;
+}
+
+/** Depth of an island's rock face drawn over the sky south of it, in tiles. */
+export const SKY_FACE = 0.75;
+
+function drawSky(
+  world: Container, env: PaintEnv, rx: number, ry: number, n: number,
+  shapes: (pred: (x: number, y: number) => boolean) => ReturnType<typeof toShapes>,
+  poly: (loop: { x: number; y: number }[], r: number) => number[],
+  biomeAt: (x: number, y: number) => string,
+): void {
+  const { grid, ctx } = env;
+  const isSky = (x: number, y: number) => kindAt(grid, x, y) === Cell.Sky;
+  let any = false;
+  for (let y = ry; y < ry + n && !any; y++) for (let x = rx; x < rx + n; x++) if (isSky(x, y)) { any = true; break; }
+  if (!any) return;
+  const g = new Graphics();
+  world.addChild(g);
+  const look = openBiomeLook(biomeAt(rx + Math.floor(n / 2), ry + Math.floor(n / 2)));
+  // One sky for the whole world, whichever district owns the channel tile: the airy biome's azure.
+  const skyCol = skyColor(openBiomeLook(SKY_BIOME).water);
+  const st = ctx.lib.canvasTexture(`ow-sky:${skyCol}`, () => skyCanvas(skyCol));
+  const rim = darken(look.rock, 0.55);
+  for (const s of shapes(isSky)) {
+    const outer = poly(s.outer, 0.5);
+    const holes = s.holes.map((h) => poly(h, 0.5));
+    g.poly(outer).fill({ texture: st, matrix: new Matrix().scale((8 * T) / 256, (8 * T) / 256), textureSpace: "global" });
+    if (holes.length) {
+      for (const h of holes) g.poly(h);
+      g.cut();
+    }
+    // The island's shadow falls into the sky all round its edge, then a dark rock rim right at it.
+    for (const loop of [outer, ...holes]) {
+      const al = loop !== outer ? 0 : 1;
+      g.poly(loop).stroke({ width: 0.9 * T, color: darken(skyCol, 0.35), alpha: 0.28, alignment: al, join: "round" });
+      g.poly(loop).stroke({ width: 0.22 * T, color: rim, alpha: 0.85, alignment: al, join: "round" });
+    }
+  }
+  // South faces: where an island lies north of the sky, its rock side shows below its edge (the
+  // view is top-down and north-up, so a raised thing shows its south face, as buildings do).
+  for (let y = ry; y < ry + n; y++) for (let x = rx; x < rx + n; x++) {
+    if (!isSky(x, y) || isSky(x, y - 1) || y - 1 < 0) continue;
+    const rock = openBiomeLook(biomeAt(x, y - 1)).rock;
+    g.rect(x * T, y * T, T, SKY_FACE * T).fill({ color: darken(rock, 0.25), alpha: 0.95 });
+    g.rect(x * T, y * T, T, 0.12 * T).fill({ color: lighten(rock, 0.15), alpha: 0.9 });
+    g.rect(x * T, (y + SKY_FACE) * T, T, 0.35 * T).fill({ color: darken(rock, 0.6), alpha: 0.35 });
+  }
+}
+
+/** The biome whose look gives the void its colour. */
+const SKY_BIOME = "sky_islands";
+
+/** The sky's colour in the void: the airy biome's water hue (an azure), lifted. */
+export function skyColor(water: number): number {
+  return lighten(water, 0.22);
+}
+
+/** A tileable sky with soft clouds, from a fixed seed (the same every run). */
+function skyCanvas(col: number): HTMLCanvasElement {
+  const S = 256;
+  const [c, g] = makeCanvas(S, S);
+  g.fillStyle = css(col);
+  g.fillRect(0, 0, S, S);
+  const r = rng(11);
+  for (let i = 0; i < 14; i++) {
+    const x0 = r() * S, y0 = r() * S, rad = 14 + r() * 30, a = 0.18 + r() * 0.22;
+    for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) {
+      const gr = g.createRadialGradient(x0 + ox, y0 + oy, 0, x0 + ox, y0 + oy, rad);
+      gr.addColorStop(0, css(0xffffff, a));
+      gr.addColorStop(1, css(0xffffff, 0));
+      g.fillStyle = gr;
+      g.fillRect(x0 + ox - rad, y0 + oy - rad, rad * 2, rad * 2);
+    }
+  }
   return c;
 }
 

@@ -25,6 +25,11 @@ export interface OpenExtraCtx {
   ground(x: number, y: number): number;
   stand(x: number, y: number): number;
   /**
+   * True inside a building, a solid block, a rock or under the ground at (x, height, sim y): what
+   * the chase camera collides with. Layers use it for sightlines (a sign behind a building).
+   */
+  solid?(x: number, h: number, y: number): boolean;
+  /**
    * The camera: the point it follows, its heading in radians and the three.js camera.
    * F1: `mode` is "overhead", "chase" or "first"; `pitch` the tilt in radians in chase and
    * first person (positive up, 0 overhead). In chase and first person the camera stands at

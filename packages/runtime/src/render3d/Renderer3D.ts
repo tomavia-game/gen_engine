@@ -404,6 +404,8 @@ export class Renderer3D implements Renderer {
     if (!this.cur || this.destroyed || this.lost) return;
     dt = Math.min(0.1, Math.max(0, dt));
     this.time += dt;
+    // Charred wreck bakes asked for ahead (a vehicle that started smoking) get a few ms of this frame.
+    this.tex.pumpChars();
     const ts = state.timeScale ?? 1;
     const animDt = dt * Math.max(0.08, Math.min(1, ts));
     const area = this.cur.area;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ALPHA_GLASS, ALPHA_PLAIN, ALPHA_WALL, glassFacade, glassMask, writeGlassAlpha } from "./glass";
+import { ALPHA_GLASS, ALPHA_GLASS_MIN, ALPHA_PLAIN, ALPHA_WALL, glassFacade, glassMask, writeGlassAlpha } from "./glass";
 
 /** A square RGBA facade: `wall` everywhere, `win` inside the windows, pale frames around them, some noise. */
 function facade(size: number, wall: number[], win: number[] | null): Uint8ClampedArray {
@@ -96,6 +96,9 @@ describe("facade glass masks", () => {
     return { px, at: (cx, cy) => px[((cy * k + 2) * s + cx * k + 2) * 4 + 3]! };
   }
 
+  /** Punched glass is ALPHA_GLASS minus its window's id (windowIds): any value down to ALPHA_GLASS_MIN is glass. */
+  const isGlass = (a: number) => a <= ALPHA_GLASS && a >= ALPHA_GLASS_MIN;
+
   it("keeps two windows a few cells apart two: the brick pier between them stays wall (review A4)", () => {
     for (const gap of [4, 5]) {
       // Two sash windows side by side, each crossed by a pale glazing bar, a pier of brick `gap` cells wide between.
@@ -106,7 +109,9 @@ describe("facade glass masks", () => {
         return null;
       });
       // Each window is whole, bar included...
-      for (const cx of [20, right[0]! + 6]) for (const cy of [22, 31, 40]) expect(at(cx, cy), `gap ${gap}: ${cx},${cy}`).toBe(ALPHA_GLASS);
+      for (const cx of [20, right[0]! + 6]) for (const cy of [22, 31, 40]) expect(isGlass(at(cx, cy)), `gap ${gap}: ${cx},${cy} is ${at(cx, cy)}`).toBe(true);
+      // ...and they are two windows, not one: each carries its own id (windowIds), so each lights on its own.
+      expect(at(20, 22), `gap ${gap}: two ids`).not.toBe(at(right[0]! + 6, 22));
       // ...and the pier is wall, top to bottom.
       for (let cx = left[1]! + 1; cx < right[0]!; cx++) for (const cy of [22, 31, 40]) expect(at(cx, cy), `gap ${gap}: pier ${cx},${cy}`).toBe(ALPHA_WALL);
     }
@@ -121,7 +126,7 @@ describe("facade glass masks", () => {
       if ((cx >= 17 && cx <= 23) || (cx >= 40 && cx <= 46)) return [40, 90, 50];
       return null;
     });
-    for (const cx of [28, 32, 36]) expect(at(cx, 30), `pane ${cx}`).toBe(ALPHA_GLASS);
+    for (const cx of [28, 32, 36]) expect(isGlass(at(cx, 30)), `pane ${cx} is ${at(cx, 30)}`).toBe(true);
     for (const cx of [24, 25, 38, 39]) for (const cy of [22, 30, 40]) expect(at(cx, cy), `frame ${cx},${cy}`).toBe(ALPHA_WALL);
   });
 });
