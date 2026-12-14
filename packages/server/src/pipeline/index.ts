@@ -7,9 +7,9 @@
  * PIPELINE=real fails loudly if they are missing.
  */
 import * as realModule from "@gen/pipeline";
-import type { CheckNotes, RunIntake, RunPipeline, RunPlan } from "@gen/spec";
+import type { CheckNotes, GameBundle, ReferenceCard, RunIntake, RunPipeline, RunPlan } from "@gen/spec";
 import type { Config } from "../config";
-import { fakeCheckNotes, fakeRunIntake, fakeRunPipeline, fakeRunPlan } from "./fake";
+import { fakeBuildReference, fakeCheckNotes, fakeRunIntake, fakeRunPipeline, fakeRunPlan } from "./fake";
 
 export interface PipelineImpl {
   name: "real" | "fake";
@@ -19,9 +19,16 @@ export interface PipelineImpl {
   runPlan: RunPlan;
   /** Checks a creator's note or change request the way intake checks a prompt. */
   checkNotes: CheckNotes;
+  /**
+   * The reference card of a stored bundle (gameId and version unset), for published games
+   * that have none yet (references.ts). Absent from a pipeline that writes no cards.
+   */
+  buildReference?: BuildReference;
 }
 
-export const fakePipeline: PipelineImpl = { name: "fake", runIntake: fakeRunIntake, runPipeline: fakeRunPipeline, runPlan: fakeRunPlan, checkNotes: fakeCheckNotes };
+export type BuildReference = (bundle: GameBundle, env: Record<string, string | undefined>) => Promise<ReferenceCard>;
+
+export const fakePipeline: PipelineImpl = { name: "fake", runIntake: fakeRunIntake, runPipeline: fakeRunPipeline, runPlan: fakeRunPlan, checkNotes: fakeCheckNotes, buildReference: fakeBuildReference };
 
 /** Without a plan phase the worker builds straight away (jobs/run.ts falls back when runPlan throws). */
 const noPlan: RunPlan = async () => {
@@ -31,7 +38,7 @@ const ZERO = { usd: 0, tokensIn: 0, tokensOut: 0, images: 0 };
 
 function realPipeline(): PipelineImpl | null {
   // Read through a widened view: the module may not export these yet.
-  const mod = realModule as Partial<{ runIntake: RunIntake; runPipeline: RunPipeline; runPlan: RunPlan; checkNotes: CheckNotes }>;
+  const mod = realModule as Partial<{ runIntake: RunIntake; runPipeline: RunPipeline; runPlan: RunPlan; checkNotes: CheckNotes; buildReference: BuildReference }>;
   if (typeof mod.runIntake === "function" && typeof mod.runPipeline === "function") {
     return {
       name: "real",
@@ -40,6 +47,7 @@ function realPipeline(): PipelineImpl | null {
       runPlan: typeof mod.runPlan === "function" ? mod.runPlan : noPlan,
       // A pipeline without a notes check still takes notes: the brief's content rules hold for them like for the prompt.
       checkNotes: typeof mod.checkNotes === "function" ? mod.checkNotes : async () => ({ ok: true, cost: ZERO }),
+      ...(typeof mod.buildReference === "function" ? { buildReference: mod.buildReference } : {}),
     };
   }
   return null;
