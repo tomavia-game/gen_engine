@@ -11,6 +11,7 @@ import type { PlanHints } from "../brain";
 import { WorldKnowledge } from "../knowledge";
 import type { SkillLevel } from "../skill";
 import { Human } from "./human";
+import { hurtByAttack } from "./plain";
 import { hurtTally, type HurtSplit } from "./split";
 
 /** The temperament (aggression, when to heal, whether a dash is used to dodge) under each profile. */
@@ -25,6 +26,10 @@ export interface HumanAttempt {
   hurt?: HurtSplit;
   /** Seconds of the attempt the boss spent behind a shield (its minions or pylons alive), sampled every tenth of a second. */
   shieldSeconds?: number;
+  /** With `FightOptions.label`: health points taken by the boss attack under way (plain.ts `hurtByAttack`). */
+  byAttack?: Record<string, number>;
+  /** With `FightOptions.label`: attack presses that reached the game. */
+  presses?: number;
 }
 
 export interface HumanFight {
@@ -62,6 +67,10 @@ export interface FightOptions {
   hopeless?: number;
   /** Open-world arsenal: fight with the gun in hand. */
   gunner?: boolean;
+  /** Fight as a person who cannot plan (human/plain.ts). Off by default. */
+  plain?: boolean;
+  /** Record where the damage came from and the attack presses (diagnostics; changes nothing in the fight). */
+  label?: boolean;
 }
 
 export function humanAttempt(spec: GameSpec, world: BuiltWorld, ref: string, start: Injection, balance: Record<string, number>, human: Human, seed: number, hints: PlanHints, o: FightOptions = {}): HumanAttempt {
@@ -72,7 +81,16 @@ export function humanAttempt(spec: GameSpec, world: BuiltWorld, ref: string, sta
   sim.inject({ ...start, area: pl.area, hpPct: 100 });
   sim.drainEvents();
   const tally = hurtTally(sim);
-  const bot = new Bot(sim, spec, { seed, hints, maxBossAttempts: 1, skill: TEMPER[human.profile.id], human, gunner: o.gunner, onEvents: tally.take });
+  const lab = o.label ? hurtByAttack(sim, spec) : null;
+  let presses = 0;
+  const onEvents = lab
+    ? (ev: Parameters<typeof tally.take>[0]) => {
+        tally.take(ev);
+        lab.take(ev);
+        for (const x of ev) if (x.t === "attack" && x.id === sim.state.player.entity) presses++;
+      }
+    : tally.take;
+  const bot = new Bot(sim, spec, { seed, hints, maxBossAttempts: 1, skill: TEMPER[human.profile.id], human, gunner: o.gunner, onEvents });
   // The fight may already have begun when the situation was recreated (its intro is not seen again).
   human.fighting(ref, `${ref}:${seed}:1`);
   const dmg0 = sim.state.stats.damageTaken;
@@ -88,11 +106,11 @@ export function humanAttempt(spec: GameSpec, world: BuiltWorld, ref: string, sta
     return bot.bossesDown.has(ref) || sim.state.stats.deaths > deaths0;
   }, cap, { kind: "boss", area: pl.area, ref, x: pl.spawn.x, y: pl.spawn.y, why: `fight ${ref}` });
   const won = bot.bossesDown.has(ref);
-  return { won, seconds: t0 < 0 ? cap : (sim.state.tick - t0) / 60, hpLostPct: (100 * (sim.state.stats.damageTaken - dmg0)) / Math.max(1, sim.state.player.maxHp), bossLeftPct: won ? 0 : left, hurt: tally.split, shieldSeconds: Math.round(shielded * 10) / 10 };
+  return { won, seconds: t0 < 0 ? cap : (sim.state.tick - t0) / 60, hpLostPct: (100 * (sim.state.stats.damageTaken - dmg0)) / Math.max(1, sim.state.player.maxHp), bossLeftPct: won ? 0 : left, hurt: tally.split, shieldSeconds: Math.round(shielded * 10) / 10, ...(lab ? { byAttack: lab.byAttack, presses } : {}) };
 }
 
 export function humanFight(spec: GameSpec, world: BuiltWorld, ref: string, start: Injection, balance: Record<string, number>, profile: HumanProfile, seed: number, hints: PlanHints, o: FightOptions = {}): HumanFight {
-  const human = new Human(profile, seed, { minutesPlayed: o.minutesPlayed });
+  const human = new Human(profile, seed, { minutesPlayed: o.minutesPlayed, ...(o.plain ? { plain: true } : {}) });
   const attempts: HumanAttempt[] = [];
   const tries = o.tries ?? profile.bossTries;
   let cut: HumanFight["cut"];
@@ -115,4 +133,13 @@ export function humanFight(spec: GameSpec, world: BuiltWorld, ref: string, start
     if (o.hopeless !== undefined && i >= 1 && a.bossLeftPct > o.hopeless && attempts[i - 1]!.bossLeftPct > o.hopeless) break;
   }
   return { ref, won: attempts[attempts.length - 1]?.won ?? false, tries: attempts.length, attempts, human, ...(cut ? { cut } : {}) };
+}
+
+/**
+ * `humanFight` by a person who cannot plan (human/plain.ts): the same chain of attempts and the same result shape,
+ * with dodges that step out of a warning the shortest way instead of trying inputs on a copy of the game. Not part
+ * of the human stage's verdict yet; for measuring how far the planning profile flatters a fight.
+ */
+export function plainFight(spec: GameSpec, world: BuiltWorld, ref: string, start: Injection, balance: Record<string, number>, profile: HumanProfile, seed: number, hints: PlanHints, o: FightOptions = {}): HumanFight {
+  return humanFight(spec, world, ref, start, balance, profile, seed, hints, { ...o, plain: true });
 }
