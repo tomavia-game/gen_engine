@@ -1,0 +1,258 @@
+{
+ "scores": {
+  "backdrop-r1": {
+   "A": {
+    "style": 4,
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "B": {
+    "style": 4,
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "C": {
+    "style": 4,
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "D": {
+    "style": 4,
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "E": {
+    "style": 3,
+    "readability": 3,
+    "faithfulness": 3
+   }
+  },
+  "boss-r1": {
+   "A": {
+    "style": 3,
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "B": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 4
+   },
+   "C": {
+    "style": 3,
+    "readability": 3,
+    "faithfulness": 4
+   },
+   "D": {
+    "style": 2,
+    "readability": 3,
+    "faithfulness": 2
+   },
+   "E": {
+    "style": 3,
+    "readability": 4,
+    "faithfulness": 4
+   }
+  },
+  "character-r1": {
+   "A": {
+    "style": 4,
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "B": {
+    "style": 4,
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "C": {
+    "style": 4,
+    "readability": 4,
+    "faithfulness": 5
+   },
+   "D": {
+    "style": 4,
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "E": {
+    "style": 3,
+    "readability": 3,
+    "faithfulness": 3
+   }
+  },
+  "effects-r1": {
+   "A": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 3
+   },
+   "B": {
+    "style": 3,
+    "readability": 4,
+    "faithfulness": 3
+   },
+   "C": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 3
+   },
+   "D": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 3
+   },
+   "E": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 3
+   }
+  },
+  "enemy-r1": {
+   "A": {
+    "style": 4,
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "B": {
+    "style": 3,
+    "readability": 4,
+    "faithfulness": 5
+   },
+   "C": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 5
+   },
+   "D": {
+    "style": 3,
+    "readability": 3,
+    "faithfulness": 3
+   },
+   "E": {
+    "style": 4,
+    "readability": 4,
+    "faithfulness": 4
+   }
+  },
+  "items-r1": {
+   "A": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 3
+   },
+   "B": {
+    "style": 4,
+    "readability": 4,
+    "faithfulness": 3
+   },
+   "C": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 3
+   },
+   "D": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 3
+   },
+   "E": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 3
+   }
+  },
+  "props-r1": {
+   "A": {
+    "style": 3,
+    "readability": 4,
+    "faithfulness": 3
+   },
+   "B": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 3
+   },
+   "C": {
+    "style": 2,
+    "readability": 3,
+    "faithfulness": 3
+   },
+   "D": {
+    "style": 3,
+    "readability": 4,
+    "faithfulness": 3
+   },
+   "E": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 3
+   }
+  },
+  "texture-r1": {
+   "A": {
+    "style": 4,
+    "readability": 4,
+    "faithfulness": 5
+   },
+   "B": {
+    "style": 3,
+    "readability": 4,
+    "faithfulness": 3
+   },
+   "C": {
+    "style": 3,
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "D": {
+    "style": 3,
+    "readability": 3,
+    "faithfulness": 3
+   },
+   "E": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 4
+   }
+  },
+  "vehicle-r1": {
+   "A": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 4
+   },
+   "B": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 5
+   },
+   "C": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 5
+   },
+   "D": {
+    "style": 4,
+    "readability": 4,
+    "faithfulness": 3
+   },
+   "E": {
+    "style": 3,
+    "readability": 4,
+    "faithfulness": 3
+   }
+  }
+ },
+ "notes": {
+  "backdrop-r1": "A to D are similar transparent terraced tea-hill layers with huts and trees; E is baked onto a checkerboard with no transparency.",
+  "boss-r1": "All show four tortoise poses; B's clean outline and bell tower sit closest to the references, the others are more heavily rendered, and D is on a baked checkerboard with open eyes in the hurt pose.",
+  "character-r1": "All six poses are present in every attempt; C has the clearest lighting pole, tucked jump and attack, and E is on a baked checkerboard instead of transparent.",
+  "effects-r1": "All nine effects are present everywhere but no attempt is transparent (flat cream or checkerboard), which caps faithfulness; B also lacks the ink outline of the references.",
+  "enemy-r1": "B and C have rivet eyes and six distinct poses, A and E have weaker eyes or wind-up, and D is rendered more realistically on a baked checkerboard.",
+  "items-r1": "Every attempt shows all sixteen items in order and in a fitting style, but all are on an opaque cream or checkerboard background rather than transparent.",
+  "props-r1": "All nine props are present in every attempt but none is transparent; B and E are softest and closest to the references, C is the most realistic and on a checkerboard.",
+  "texture-r1": "A and E are calm, clearly tiled terracotta with grass tufts in the joints; B and D lose the tufts and cracks, and C and D are oversaturated and busier.",
+  "vehicle-r1": "B and C give six correct views of a mint scooter with wicker box; A is a darker green, D adds a cab roof and windscreen, and E is on a baked checkerboard."
+ }
+}

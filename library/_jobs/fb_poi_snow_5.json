@@ -1,0 +1,140 @@
+{
+ "job": "fb_poi_snow_5",
+ "group": "fb_poi_snow",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_windbreak_camp",
+   "kind": "prop",
+   "name": "Windbreak Camp",
+   "tags": [
+    "windbreak",
+    "camp",
+    "poi",
+    "structure",
+    "building",
+    "snow",
+    "covered",
+    "tents",
+    "behind"
+   ],
+   "desc": "Snow-covered tents behind a windbreak of stacked snow blocks around a fire.",
+   "biomes": [
+    "snow"
+   ],
+   "file": "prop/snow/prop_poi_windbreak_camp.webp",
+   "w": 512,
+   "h": 460,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 460,
+      "px": 256,
+      "py": 460
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.527,
+   "colors": [
+    "#d8c7c5",
+    "#fae4cb",
+    "#a8a4b7",
+    "#f7ca96",
+    "#888ba5"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "snow",
+    "camp"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_snow_5#0",
+    "batch": "fb_poi_snow"
+   }
+  },
+  {
+   "id": "prop_poi_sled_shed",
+   "kind": "prop",
+   "name": "Sled Shed",
+   "tags": [
+    "sled",
+    "shed",
+    "poi",
+    "structure",
+    "building",
+    "snow",
+    "garage",
+    "open",
+    "wooden",
+    "dog",
+    "sleds"
+   ],
+   "desc": "An open shed with two wooden dog sleds and hanging harnesses.",
+   "biomes": [
+    "snow"
+   ],
+   "file": "prop/snow/prop_poi_sled_shed.webp",
+   "w": 512,
+   "h": 480,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 480,
+      "px": 256,
+      "py": 480
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.864,
+   "colors": [
+    "#583826",
+    "#c9854a",
+    "#a76838",
+    "#361a09",
+    "#fae9d5"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "snow",
+    "garage",
+    "sled"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_snow_5#0",
+    "batch": "fb_poi_snow"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:06:03.359Z"
+}

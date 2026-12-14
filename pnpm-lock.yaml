@@ -32,6 +32,9 @@ importers:
       '@gen/design':
         specifier: workspace:*
         version: link:../../packages/design
+      '@gen/evals':
+        specifier: workspace:*
+        version: link:../../packages/evals
       '@gen/runtime':
         specifier: workspace:*
         version: link:../../packages/runtime
@@ -78,6 +81,33 @@ importers:
       '@gen/spec':
         specifier: workspace:*
         version: link:../spec
+
+  packages/evals:
+    dependencies:
+      '@gen/assets':
+        specifier: workspace:*
+        version: link:../assets
+      '@gen/design':
+        specifier: workspace:*
+        version: link:../design
+      '@gen/pipeline':
+        specifier: workspace:*
+        version: link:../pipeline
+      '@gen/spec':
+        specifier: workspace:*
+        version: link:../spec
+      '@gen/verify':
+        specifier: workspace:*
+        version: link:../verify
+      '@gen/worldgen':
+        specifier: workspace:*
+        version: link:../worldgen
+      sharp:
+        specifier: ^0.35.6
+        version: 0.35.6(@types/node@22.20.7)
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
 
   packages/pipeline:
     dependencies:

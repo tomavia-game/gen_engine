@@ -1,0 +1,95 @@
+{
+ "job": "fb_walk_snow_hare",
+ "group": "fb_animals_walk",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "crt_snow_hare_w",
+   "kind": "creature",
+   "name": "Snow Hare",
+   "tags": [
+    "snow",
+    "hare",
+    "animal",
+    "creature",
+    "prey",
+    "mammal",
+    "rabbit",
+    "cold",
+    "small",
+    "white",
+    "long",
+    "ears",
+    "animated",
+    "walking"
+   ],
+   "desc": "Animal (prey): a white snow hare with long ears, side view facing right, with two walk frames.",
+   "biomes": [
+    "snow",
+    "mountain"
+   ],
+   "file": "creature/crt_snow_hare_w.webp",
+   "w": 498,
+   "h": 200,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 130,
+      "h": 200,
+      "px": 54,
+      "py": 200
+     }
+    ],
+    "walk": [
+     {
+      "x": 132,
+      "y": 25,
+      "w": 204,
+      "h": 175,
+      "px": 16,
+      "py": 175
+     },
+     {
+      "x": 338,
+      "y": 35,
+      "w": 160,
+      "h": 165,
+      "px": 76,
+      "py": 165
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.265,
+   "colors": [
+    "#e8d7c5",
+    "#c7bbb6",
+    "#54351b",
+    "#b8a598",
+    "#765a46"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "prey",
+    "mammal",
+    "hare",
+    "rabbit",
+    "cold",
+    "small",
+    "animated"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_walk_snow_hare#0",
+    "batch": "fb_animals_walk"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:33:41.431Z"
+}

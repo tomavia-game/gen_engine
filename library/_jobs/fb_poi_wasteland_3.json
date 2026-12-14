@@ -1,0 +1,142 @@
+{
+ "job": "fb_poi_wasteland_3",
+ "group": "fb_poi_wasteland",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_bus_camp",
+   "kind": "prop",
+   "name": "Bus Camp",
+   "tags": [
+    "bus",
+    "camp",
+    "poi",
+    "structure",
+    "building",
+    "wasteland",
+    "rusted",
+    "wrecked",
+    "tarps",
+    "stretched"
+   ],
+   "desc": "A rusted wrecked bus with tarps stretched out from its side and a fire barrel.",
+   "biomes": [
+    "desert",
+    "ruins"
+   ],
+   "file": "prop/prop_poi_bus_camp.webp",
+   "w": 512,
+   "h": 356,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 356,
+      "px": 256,
+      "py": 356
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.838,
+   "colors": [
+    "#472916",
+    "#774828",
+    "#c56a45",
+    "#e9c797",
+    "#986538"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "wasteland",
+    "camp"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_wasteland_3#0",
+    "batch": "fb_poi_wasteland"
+   }
+  },
+  {
+   "id": "prop_poi_patched_radio_tower",
+   "kind": "prop",
+   "name": "Patched Radio Tower",
+   "tags": [
+    "patched",
+    "radio",
+    "tower",
+    "poi",
+    "structure",
+    "building",
+    "wasteland",
+    "leaning",
+    "wind"
+   ],
+   "desc": "A leaning patched radio tower with a small wind turbine.",
+   "biomes": [
+    "desert",
+    "ruins",
+    "volcano"
+   ],
+   "file": "prop/prop_poi_patched_radio_tower.webp",
+   "w": 304,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 304,
+      "h": 512,
+      "px": 152,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.871,
+   "colors": [
+    "#482816",
+    "#774729",
+    "#a76838",
+    "#b88657",
+    "#e9b976"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "wasteland",
+    "tower",
+    "radio"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_wasteland_3#0",
+    "batch": "fb_poi_wasteland"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:07:33.480Z"
+}

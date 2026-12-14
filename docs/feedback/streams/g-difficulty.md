@@ -250,19 +250,19 @@ Updated at each milestone. "Run" is the command; all are deterministic and need 
 | 6.1 how the profiles fare on the reference games | `tsx packages/verify/scripts/human-table.ts` | The table under "Measured"; regional done, open worlds pending | this doc |
 | 6.2 the cause, with numbers | `tsx packages/verify/scripts/bitbounce-repro.ts 10` | Finding 1 and the table "The Bit Bounce boss with the human profiles" | this doc |
 | 6.2 a test holds the balance pass to the human profile | `bitbounce.test.ts` | As shipped: verdict hard for the standard profile. Re-verified: no boss multipliers, verdict ok, usual winning try within 1 to 3 | `human/bitbounce.test.ts` |
-| 6.2 the live game re-balanced and replayed | pending: tool and local proof with a worker; the live run needs the Milestone 1 deploy | | |
+| 6.2 the live game re-balanced and replayed | Local end to end: the live v1 bundle seeded as an old-style record, re-verified and published through `publishVersion` (reason `rebalanced`) | Version 1 became version 2 with no Metastable multiplier and a `human` record; a second run changed nothing. On the live site: stream F's republish request (`"republish": ["z3kzksdssb3vbgi4"], "republishApply": true` in `infra/ops-request.json`) calls `reverify` from `@gen/pipeline` after the Milestone 1 deploy. The scripted fight in the real player: see "Deliverable 7"; not yet won | `packages/pipeline/src/rebalance.ts` |
 | 6.3 the sheet asks before generation | design, pipeline, server and web tests (621 pass); headless browser screenshots with the fixture pipeline | The question is on every sheet, the answer reaches `spec.meta.difficulty`, the label and the playtest line are shown | `g-shots/sheet-difficulty.png`, `progress-playtest-line.png`, `play-difficulty-tag.png`, `gallery-card-difficulty.png` |
 | 6.3 a real-model run | `pnpm --filter @gen/pipeline gen "<a side-view platformer ... for my little sister who is new to games>" --no-images --answer difficulty=relaxed` (OpenAI stand-ins, $0.63, 145 s) | `meta.difficulty` relaxed; `bundle.human`: newcomer beat the boss on the first try in 49 s losing 52%, whole game 2.3 minutes, human stage 1.1 s. (The ladder simplified this game to its main path for navigation reasons of its own.) | scratch output, not committed |
 | 6.4 the pass follows the difficulty | `bitbounce.test.ts` ("judges the same fight differently for each difficulty") and `fixtures.test.ts` | The shipped fight passes a relaxed game (the newcomer, with the engine's relaxed multipliers) and fails a standard and a tough one; both regional fixtures pass at all three with different multipliers | `human/` |
 | 7.4 a reader of the telemetry files | `scripts/heavy.sh pnpm vitest run packages/pipeline/src/calibration.test.ts packages/verify/src/dynamic/human/calibrate.test.ts packages/verify/src/dynamic/human/calibrated.test.ts` | A non-empty file of H's shape moves detour, learning and timing error the right way and verify reports `human.calibrated`; the empty file returns the very same profile. The test against H's own aggregator output is in place and skipped until H's sample file is on the integration branch (it passed in a throwaway checkout of H's branch: 6 passed) | `packages/pipeline/src/calibration.ts`, `packages/verify/src/dynamic/human/calibrate.ts` |
-| Review 8: same answer on a slow machine | `bitbounce.test.ts` ("finds the same numbers whatever the wall-clock budget") | Steering is budgeted in simulated seconds; a budget of 10,000 s of clock gives identical balance and report; a clock already run out gives the error `human.boss_unmeasured`, never a pass. Open worlds: pending (worker) | |
+| Review 8: same answer on a slow machine | `bitbounce.test.ts` ("finds the same numbers whatever the wall-clock budget"), `open/human.test.ts` (the same for the open-world pass) | Steering is budgeted in simulated seconds in both; the clock is an outer abort (20 times the nominal budget for regional games, 8 times for open worlds) and a measurement it cuts is the error `human.boss_unmeasured`, never a verdict. Found the hard way: under full-suite load a limit of 4 times still cut measurements and produced wrong verdicts | |
 | Review 9: stored results before and after | `PIPELINE_HUMAN=0 tsx packages/pipeline/scripts/replay.ts packages/pipeline/smoke-results/a_*.json <new bundle> --ladder`, then the same without the switch | 6 stored regional results with specs: the same ladder path for each before and after (5 pass at the first run, the lighthouse cat goes to the last resort both times). Ladder time 26.9, 2.8, 7.6, 10.8, 1.7, 1.4 s before; 25.9, 3.7, 15.7, 9.9, 1.8, 1.6 s after | |
 | Review 2: E's balance edits judged by the harness | `checkBossFight(spec, boss, balance)` exported from `@gen/verify`, tested in `bitbounce.test.ts` | E calls it; fails the shipped multipliers, passes none | `human/check.ts` |
 | Review 3 and 22: one calibration type, through the host seam | same tests | `PlayCalibration` is removed; the reader takes H's `Calibration` (the blocks `pace`, `paceByDifficulty`, `bossesByDifficulty`, `fallsByDifficulty`); it reaches verify through `PipelineHost.playData?()` and `PIPELINE_TELEMETRY=0` switches it off; a host without the method (the identity test's) changes nothing | |
 | Finding 6 of study round A | `human/tough.test.ts` | See Finding 2 | |
 | The browser flow (rows 6.3 and 6.4 as a person sees them) | `scripts/heavy.sh --browser node apps/web/scripts/difficulty-flow.mjs --base <site with PIPELINE=fake> --out <dir>` | 5 of 5 steps pass on the merged code, about one minute | `g-shots/` |
-| The replay gate | `scripts/replay-gate.sh run` and `compare` against `docs/feedback/replay/main-before.tsv` | First reading (with the first open-world pass, wall-clock budget, loaded machine): 25 unchanged, 1 fixed (the fox courier, seed 1234), 2 broken: two stored survival open worlds end with `human.boss_hard`. Being fixed with the open-world pass; the gate is re-run before hand-in | |
-| Review 18: republish action | pending with the re-balance worker (`rebalanceBundle`, `rebalanceGame`, a request handled by the ops workflow) | | |
+| The replay gate | `scripts/replay-gate.sh run <out>` then `compare docs/feedback/replay/main-before.tsv <out>` | Milestone 1 commit (regional stage on, open-world pass opt-in): "34 unchanged, 1 fixed, 0 broken, 0 missing", exit 0; the fixed line is the fox courier on seed 1234 (was `playtest.timeout,balance.failed`). An earlier reading with the first open-world pass (wall-clock budget, loaded machine) broke two stored survival games with `human.boss_hard`; with the simulated-time budget both pass. Milestone 2 commit: see the hand-in note below | |
+| Review 18: republish action | `packages/pipeline/src/rebalance.test.ts`, `rebalance.refuse.test.ts` (19 tests) | `rebalanceBundle(bundle, { difficulty? })` and `reverify(bundle, env)` (F's signature, with `codes` on failure) exported from `@gen/pipeline`: spec and assets byte-identical, new `balance` and `human`, `bias.*` keys carried, a refusal instead of a throw when the game would not ship. F's `republish.ts` and ops request do the publishing | |
 | Review 26: PIPELINE.md says where the difficulty comes from | `docs/PIPELINE.md` | Done with the sheet work | |
 
 ### Open worlds (worker g-open, 2026-12-14)
@@ -292,6 +292,31 @@ Decisions:
 - 2026-12-14: tails and escapes are paced by their target and the law, not the player; the estimate keeps the bot's seconds for them.
 - 2026-12-14: a chain is played to one try past the difficulty's range, not to the profile's full patience (a practised player's ten tries would cost ten seconds a seed); a seed not won by then counts as not won within the patience.
 - 2026-12-14: the budget is 20 s, not a third of `HUMAN_BUDGET_MS`: one judged boss alone takes 3 to 12 s.
+
+Second round (2026-12-14, worker g-open):
+
+- The pass is bounded by simulated time only: `HUMAN_OPEN.fightSeconds` (1,000 s of boss fighting per game, split as the regional stage splits `HUMAN_FIGHT_SECONDS`), fixed seeds and rounds, and a replay only for a mission a person finishes within `HUMAN_OPEN.replaySeconds` (180 s) by the estimate. The clock aborts at `abortFactor` (4) times `budgetMs` (25 s): a boss it cuts is `human.boss_unmeasured` (error), anything else `human.unproven`. Tested: identical balance and HumanReport at the default budget and at 100 times it; a zero budget gives `human.boss_unmeasured`.
+- Judging and steering are the regional ones (`human/judge.ts`, moved out of `stage.ts` to break an import cycle), lean steering included. The mid bot no longer vetoes a boss made harder for the profile.
+- The open ladder classes `human.boss_hard` and `human.boss_unmeasured` with `playtest.open_mission_lost` (soften the boss); `human.timer_tight` does not block.
+- The two stored survival games the replay gate saw break (`make_minecraft.json`, `a_survival_game_on_a_frozen_island_where_you_hun.json`, flesh-d, seed 9153): the first pass's wall-clock budget cut steering after the first measurement on a loaded machine (both bosses measured "hard, usual try 5" before steering; the frozen island's second chain was cut by the clock). On an idle machine the old code passed them (Gloom King x0.64/x0.24, Pale Warden x1.05/x0.62). With the simulated budget both pass: Gloom King health x1.13, damage x0.25, usual try 2; Pale Warden x1.58/x0.88 (the mid-bot balance), usual try 1.5.
+
+Pass wall clock after the change (plain Node, fixture's seed; fighting seconds used of 1,000):
+
+| Game | Relaxed | Standard | Tough |
+|---|---|---|---|
+| City | 8.0 s (206) | 3.3 s (94) | 7.0 s (270) |
+| Survival | 10.2 s (139) | 9.4 s (175) | 8.1 s (196) |
+
+Cannery-row ("Fog and Rye", round A finding 6; `scripts/cannery-row.ts`):
+
+| Row | Mid-bot balance | After the pass | Profile: tries, first-try share, health lost | 
+|---|---|---|---|
+| Shipped (tough, practised, no steering) | hp 1.34, dmg 0.32 | same | 1, 1.0, 83% (ok, leans easy: first-try share above 0.4) |
+| Tough (practised) | 1.34, 0.32 | 1.34, 0.32 | 1, 1.0, 83% |
+| Standard (average) | 1.38, 0.67 | 1.38, 0.87 | 1, 0.67, 359% |
+| Relaxed (newcomer) | 1.92, 2.0 | 0.31, 0.43 | 1, 1.0, 62% |
+
+Tough could not be made harder by multipliers: steering raised Victor Krall's damage x0.32 → 0.42 → 0.54 → 0.70 → 0.91 and the practised player still won every first try, losing 104% → 264% of their health (it heals through the fight with what it carries), so every step was the same miss and `steerHumanBoss` kept the first. What would: fewer or dearer heals before the finale, or a tie-break toward the last step in the lean's direction.
 
 Open: the pipeline's reaction to `human.boss_hard` on an open world (the open repair ladder does not know it yet; the pass runs by default on every open-world verify); per-step pace calibration from H's file; regions outside boss fights are not measured with the profile in open worlds.
 

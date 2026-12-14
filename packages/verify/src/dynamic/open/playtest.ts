@@ -24,7 +24,7 @@ import { balanceOpenBosses, OPEN_TARGETS } from "./balance";
 import type { BossBalance } from "../balance";
 import { missionDirector, quiet } from "./director";
 import { LADDER_CAP, ladderHeld, ladderIssues, ladderTools, type LadderRun } from "./ladder";
-import type { OpenRunResult } from "./types";
+import type { OpenRunResult, OpenStuck } from "./types";
 import { escapeIssues, escapeProbes, type EscapeRun } from "./escape";
 import { PaceLog, type HungerTrace, type StageTime } from "./pace";
 
@@ -41,6 +41,8 @@ export interface MissionRun extends OpenRunResult {
   bossStarts?: BossStart[];
   /** Finished with the auto-balance multipliers (re-played from its boss fight after a lost or unbalanced fight). */
   balanced?: boolean;
+  /** The finale's quest was finished and the game was not won (the win condition names something else). */
+  noWin?: boolean;
   quest: string;
   kind: MissionStart["kind"];
   order: number;
@@ -144,16 +146,24 @@ export function playMission(spec: GameSpec, world: BuiltWorld, seed: number, sta
     stuck: { area: "", x: 0, y: 0, district: "", objective: `${start.quest}: take the mission`, note: `neither the giver ${start.giver || "-"} nor the place ${start.at || "-"} is in the built world` },
   };
   // Finishing the finale wins the game; that is the mission passing.
-  const outcome = res.outcome === "won" && done() ? "done" : res.outcome;
+  let outcome = res.outcome === "won" && done() ? "done" : res.outcome;
+  // And only that: a finale the bot finished in a game that then goes on is not a pass (study round A,
+  // sky-shepherd-01: the win was a boss the finale never fought, and the game could not be won).
+  let noWin: OpenStuck | undefined;
+  if (start.kind === "finale" && outcome === "done" && place) {
+    for (let i = 0; i < WIN_TICKS && sim.state.mode === "playing"; i++) bot.idle();
+    if (sim.state.mode !== "won") {
+      outcome = "softlock";
+      const p = sim.state.entities.find((e) => e.id === sim.state.player.entity);
+      noWin = { area: sim.state.areaId, x: Math.round(p?.x ?? 0), y: Math.round(p?.y ?? 0), district: "", objective: `${start.quest}: win the game`, note: `the finale is finished and the game is not won: the win condition is ${spec.win.kind}${spec.win.ref ? ` ${spec.win.ref}` : ""}` };
+    }
+  }
   pace.finish(spec, sim.state);
-  return {
-    bot, sim,
-    run: {
-      ...res, outcome, quest: start.quest, kind: start.kind, order: start.order, seed, chained: !!from, ...(bot.bossStarts.length ? { bossStarts: bot.bossStarts } : {}), ...(traffic.count.cars ? { traffic: traffic.count } : {}),
-      ...(pace.stages.length ? { stages: pace.stages } : {}), ...(pace.hunger ? { hunger: pace.hunger } : {}),
-    },
-  };
+  return { bot, sim, run: { ...res, outcome, ...(noWin ? { stuck: noWin, noWin: true } : {}), quest: start.quest, kind: start.kind, order: start.order, seed, chained: !!from, ...(bot.bossStarts.length ? { bossStarts: bot.bossStarts } : {}), ...(traffic.count.cars ? { traffic: traffic.count } : {}) , ...(pace.stages.length ? { stages: pace.stages } : {}), ...(pace.hunger ? { hunger: pace.hunger } : {}) } };
 }
+
+/** Ticks a finished finale is given to end the game (the win is judged once a tick; rewards and an ending rule may take a few). */
+const WIN_TICKS = 30;
 
 /**
  * Finish a mission from one of its boss fights with balance multipliers: load the sim
@@ -383,6 +393,10 @@ export function missionIssues(spec: GameSpec, run: MissionRun): Issue[] {
   const tag = `Mission "${title}" (${run.quest}, ${run.kind}, seed ${run.seed})`;
   const main = run.kind === "story" || run.kind === "finale";
   const sev = main ? undefined : "warn";
+  if (run.noWin) {
+    return [issue("playtest.open_finale_no_win", "win", `${tag}: the bot finished the last mission and the game went on: ${st?.note ?? "the game was not won"}.`,
+      `Set win to { kind: "quest", ref: "${run.quest}" } so finishing the finale wins; if a boss ends the story, make defeating it the finale's last stage.`)];
+  }
   switch (run.outcome) {
     case "error":
       return [issue("playtest.open_bot_error", path, `${tag}: the playtest crashed: ${(run.error ?? "").split("\n")[0]}.`, "This is an engine bug, not a spec problem; report it.")];

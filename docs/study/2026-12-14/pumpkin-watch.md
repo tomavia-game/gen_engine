@@ -114,6 +114,7 @@ Severity: **blocker** (cannot finish, or the game is not what was asked for at a
 Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 
 ### pumpkin-watch-01: Old Tobin's greeting skips "Survive 5 waves": the game is one wave and a boss, won in 47 seconds, before the first level-up
+- **GitHub:** [#35](https://github.com/tomavia-game/gen_engine/issues/35)
 - **Severity / area:** blocker / pipeline (with verify); same cause as drowned-archive-01
 - **Evidence:** quest `guard_the_field` stages: talk old_tobin, survive 5, survive 1 (text "Survive 9 waves"), defeat harvest_moon_stag; reward `win`. Old Tobin's `first` node carries `{ do: "advance_quest", ref: "guard_the_field" }`. Event replay (mid, play-page seed): at 0.6 s stage 1 and stage 2 pass in the same tick; wave 1 cleared at 11.7 s passes stage 3; the Stag dies at 47.1 s and the game is won. Player at the end: level 1, 18 of 20 XP, Straw Darts only. botplay: 9 of 9 won in 0:47 to 1:50, no death. A survivor arena whose waves and level-up draft are the whole point ends before either is seen.
 - **Reproduce:** game `k292gzkv8j4x2zzn`, seed 1019838583, `states/start.json`; talk to Old Tobin (33.5,63.5) and read the tracker.
@@ -122,6 +123,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** the solver and the bot treat the skip as a legal path; no verify code flags a survive stage completed by an action rather than by waves, or a game won before any level-up in a game with a draft; nothing compares the bot's 47 s with `meta.minutes: 7`.
 
 ### pumpkin-watch-02: The Stag is in the arena from the start, not in the last wave; it is fought during wave 1 and 2, and even as written the game ends at wave 7 of 9
+- **GitHub:** [#68](https://github.com/tomavia-game/gen_engine/issues/68)
 - **Severity / area:** major / worldgen (with pipeline)
 - **Evidence:** world: `boss harvest_moon_stag` spawned at 37.5,21.5 in room `arena_3`, the same room as all 47 dormant wave enemies (`w1_e1` ... `w9_*`). Boss intro at 2.4 s, before wave 1 starts (3.9 s). Every bot run fights it during the first waves (boss fight 43 to 53 s of a 47 to 110 s game). As written (pumpkin-watch-01 removed): the Stag dies at 47 s during wave 2, the waves go on, stage 3 ends with wave 7 and stage 4 "Defeat the Stag at the Moon Stone Circle" passes the tick it begins, so the win comes at wave 7 of 9 with waves 8 and 9 never played. The stage 3 banner "The Thiadoth Vetreir Stag arrives. Dodge its charges." plays after it has been fighting for 9 s (or 98 s after it died, as written). The brief's own checklist line "The Stag arrives after the last wave as the final boss" passes as `has_boss`. The Moon Stone Circle, where the stage says to fight it, is a grain silo in the yard, not the arena (pumpkin-watch-04).
 - **Reproduce:** `states/start.json`, walk north through the arena door (37.5,56.5).
@@ -130,6 +132,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** the bot wins; no check compares when a boss is met with the stage that names it, or flags a defeat stage that is already complete when it begins.
 
 ### pumpkin-watch-03: There is nothing to defend: the Lantern Pumpkins are pylons nothing attacks, the game cannot be lost, and a toast says a beetle smashed a pumpkin whatever happens
+- **GitHub:** [#50](https://github.com/tomavia-game/gen_engine/issues/50), [#69](https://github.com/tomavia-game/gen_engine/issues/69)
 - **Severity / area:** major / pipeline (with sim)
 - **Evidence:** objects `lantern_pumpkin_west/east/north`, type `pylon` ("A destructible object tied to a boss shield phase or a defend objective"), placed in the yard at y 64.5 beside the start, outside the arena where the waves are; no quest stage is `defend`; the Stag has no `shield_phase`. `lose: { death: "respawn" }`, no time limit: a death respawns at the Harvest Fire and nothing else can end the game, yet the lose text reads "The Lantern Pumpkins went dark and the night closed in before dawn." Rule `pumpkin_lost_darkness` on `wave_cleared` n 5: toast "The Plough Beetle smashed a Lantern Pumpkin. The field is darker. Guard the rest." and `set_lighting night`, scripted, with no pumpkin touched; and `night` ("dark blue ambience") is lighter than the region's starting `dark` ("near black"), so "darker" is likely brighter (guess, part 2). Text everywhere promises the defence: goal "keep the Lantern Pumpkins safe until dawn", sign "Guard the 3 Lantern Pumpkins", Tobin "If a Lantern Pumpkin falls, the field goes dark", the brief's twist "guard them, because when they fall the night closes in".
 - **Reproduce:** `states/start.json`; stand by the pumpkins through a wave; die once.
@@ -138,6 +141,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** the brief's checklist has no line for the defence (its twist is prose); `plainTextIssues` does not compare a lose text with the lose rule; no check for rules whose toast describes an event the rule does not cause.
 
 ### pumpkin-watch-04: The scarecrow is a farm girl, the pumpkins are stone obelisks, the crows are gargoyles: the field has no pumpkin and no scarecrow in it
+- **GitHub:** [#55](https://github.com/tomavia-game/gen_engine/issues/55), [#58](https://github.com/tomavia-game/gen_engine/issues/58), [#60](https://github.com/tomavia-game/gen_engine/issues/60), [#61](https://github.com/tomavia-game/gen_engine/issues/61), [#63](https://github.com/tomavia-game/gen_engine/issues/63)
 - **Severity / area:** major / pipeline (asset choice; assets for the missing scarecrow and crow)
 - **Evidence:** ![art](img/pumpkin-watch-01-art.webp) Hollis ("straw scarecrow, burlap sack head with stitched grin, patched brown coat, tattered straw hat, glowing orange eyes") = `chr_farm_girl`, a red-haired girl in overalls with a pitchfork (text score 6.6, so not flagged); Old Tobin ("ghostly lantern on a crooked wooden pole, faded green farmer's cap") = `npc_farmer`, an old man in a straw hat with a pitchfork: player and mentor look like grandchild and grandfather. Lantern Pumpkins = `obj_pylon_wood`, a stone obelisk with a blue crystal; landmark Lantern Pumpkins = `prop_farm_barn_lantern`; the farm props are cabbage rows, carrots and apple trees: no pumpkin is drawn anywhere, although the library holds `prop_farm_pumpkin_vine`, `prop_haunted_big_pumpkin`, `prop_autumn_woods_pumpkin_lantern` and `prop_farm_scarecrow`. Night Crow = `enm_gargoyle` (purple stone gargoyle; flagged poor, 1.3), Crow Nest = `enm_beehive_nest` (a beehive with bees), Gourd Mite = `enm_cherry_bomb` (a frosted cherry bomb), Bore Beetle and Plough Beetle the same `enm_acorn_beetle` (hue -10 for the brute). Moon Stone Circle ("ring of tall grey standing stones") = `prop_farm_grain_silo`. Straw Darts = `wpn_crossbow` firing `prj_fire_arrow`; Sickle Whirl = `wpn_bone_wand`, item icon an iron sword; Ember Husk item = a sack of gold corn; the Stag's shot = a bone. The generated Stag (pale stag, glowing antlers) is exactly right. Title card ![title](img/pumpkin-watch-00-titlecard.webp): a human farm girl with a pitchfork defends glowing pumpkins against a horde of scarecrows, under a moon with the stag: the picture inverts the premise (the scarecrows are the enemy).
 - **Reproduce:** `assets.json` slots `player`, `npc:old_tobin`, `object:lantern_pumpkin_*`, `enemy:*`, `landmark:*`, `weapon:*`, `proj:*`.
@@ -146,6 +150,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** the player's text score is above the poor line; inspect's four poor flags are not a build check; the visual check was skipped.
 
 ### pumpkin-watch-05: "Harvest Moon Stag" became "Thiadoth Vetreir Stag" in the title-screen goal, the intro, every banner and the tracker
+- **GitHub:** [#48](https://github.com/tomavia-game/gen_engine/issues/48), [#107](https://github.com/tomavia-game/gen_engine/issues/107)
 - **Severity / area:** minor / pipeline
 - **Evidence:** boss `harvest_moon_stag`, name "Thiadoth Vetreir Stag"; goal "Defeat the Thiadoth Vetreir Stag in Pumpkin Field..."; intro "The Thiadoth Vetreir Stag is coming to claim the harvest."; stage 4, sign, banners, enrage banner, win text. `Job.changes` empty. "Harvest Moon" is on the protected list in `packages/design/src/names.ts` (a farming game's title), and it is also the ordinary English name of the full moon of the harvest season, which is what the prompt meant.
 - **Reproduce:** `inspect.md`, "Player-facing text".
@@ -154,6 +159,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** the rename is logged as a fixed info issue (`names.protected`) and is not a creator change; `plainTextIssues` does not judge invented words.
 
 ### pumpkin-watch-06: Wave counts disagree: "Survive nine waves" in the tagline, the sign and stage 3; "Survive 1 wave" in the tracker; the game ends after wave 1 (shipped) or wave 7 (as written)
+- **GitHub:** [#108](https://github.com/tomavia-game/gen_engine/issues/108)
 - **Severity / area:** minor / pipeline
 - **Evidence:** region `waves: { count: 9, seconds: 35 }`; stage 2 `survive n 5` ("Survive 5 waves in the Pumpkin Field"), stage 3 `survive n 1` with model text "Survive 9 waves in the Pumpkin Field", engine instruction "Survive 1 wave in Pumpkin Field."; tagline "Survive nine waves"; sign "Survive 9 waves, then face the Stag"; synopsis "through nine waves". The HUD's wave counter will read "of 9" (event `wave n 1 of 9`).
 - **Reproduce:** `inspect.md` quest table; play past stage 2 as written.
@@ -162,6 +168,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** `text.wave_count` checks numbers against the region's count, not against the stage's own n.
 
 ### pumpkin-watch-07: The wave rewards are in chests beside the start: Sickle Whirl, Crow Charm and Ember Husk can be had in the first ten seconds
+- **GitHub:** [#109](https://github.com/tomavia-game/gen_engine/issues/109)
 - **Severity / area:** minor / pipeline (with worldgen)
 - **Evidence:** world: chests at 37.5,62.5 (`sickle_whirl`), 39.5,62.5 (`crow_charm`), 43.5,62.5 (`ember_husk`), 2 to 10 tiles from Old Tobin at 33.5,63.5; region beats `treasure sickle_whirl`, `treasure crow_charm`, `treasure ember_husk`. The same three are also given by `wave_cleared` rules at waves 3, 4 and 6 with toasts "You got Sickle Whirl." and so on; item texts "You get it at wave 3", "at wave 4", "at wave 6".
 - **Reproduce:** `states/start.json`; open the three chests by the barn.
@@ -170,6 +177,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** two sources are not an error; nothing reads "You get it at wave 3" against the item's sources.
 
 ### pumpkin-watch-08: Moon Seeds do nothing: experience comes only from kills, so "pick up Moon Seeds to grow stronger", the Crow Charm and the Seed Sense upgrade are empty promises
+- **GitHub:** [#50](https://github.com/tomavia-game/gen_engine/issues/50)
 - **Severity / area:** minor / pipeline (with sim)
 - **Evidence:** `progression.currency: moon_seed`, `progression.xp: true`; Moon Seed (currency) "Fills your level bar when you collect it ... Dropped by enemies"; no shop in the game. `grantXp` is called only from `onEnemyKilled` (`packages/sim/src/logic/progression.ts`); picking up a seed adds one to a currency nothing spends (the mid bot ends with 1 seed and 18 XP). Old Tobin: "Pick up Moon Seeds to grow stronger"; Crow Charm ("Pulls Moon Seeds toward you", ability `magnet`), upgrade Seed Sense ("Moon Seeds are drawn to you from farther away") act on that empty pickup.
 - **Reproduce:** `states/start.json`; kill, collect seeds, watch the XP bar.
@@ -178,6 +186,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** no check for a currency without a sink, or for item text claiming an effect the item kind does not have.
 
 ### pumpkin-watch-09: The build shipped a boss its own check calls too easy
+- **GitHub:** [#52](https://github.com/tomavia-game/gen_engine/issues/52)
 - **Severity / area:** minor / verify (with pipeline)
 - **Evidence:** verify warning `balance.boss_window`: won in 45 s at 15% health lost after auto-balance (hp x1.46, damage x1.05), target 30 to 70%; hint "Raise harvest_moon_stag's attack power or speed." Shipped as is. botplay: mid loses 15 to 34% in 44 to 52 s, high 0 to 45%, no death in nine runs. The fight runs inside wave 1 and 2 (pumpkin-watch-02), so the balance measured a fight with wave enemies around.
 - **Reproduce:** `states/boss-harvest_moon_stag.json` with the bundle balance.
@@ -186,6 +195,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** it did, as a warning; warnings do not block or trigger a repair.
 
 ### pumpkin-watch-10: The "bigger and bigger waves" are 3 to 7 enemies each, 47 in the whole night
+- **GitHub:** [#116](https://github.com/tomavia-game/gen_engine/issues/116)
 - **Severity / area:** polish / worldgen
 - **Evidence:** dormant wave spawns by wave: 3, 4, 4, 5, 5, 6, 6, 7, 7. Crows first appear in wave 5; the first Plough Beetle (the brute) in wave 2. As written, the mid bot clears a wave in 12 to 22 s of its 35 (wave 4: 82.8 to 97.5 s).
 - **Reproduce:** `buildWorld(spec, 1019838583)`, count enemy spawns by the `w<n>_` prefix of their uid.

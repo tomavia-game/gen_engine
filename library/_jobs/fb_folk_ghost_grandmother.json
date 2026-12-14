@@ -1,0 +1,124 @@
+{
+ "job": "fb_folk_ghost_grandmother",
+ "group": "fb_folk_regional",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_ghost_grandmother",
+   "kind": "character",
+   "name": "Ghost Grandmother",
+   "tags": [
+    "ghost",
+    "grandmother",
+    "npc",
+    "villager",
+    "haunted",
+    "village",
+    "granny",
+    "spirit",
+    "elder",
+    "plump",
+    "soft",
+    "lilac",
+    "glow",
+    "chibi",
+    "character"
+   ],
+   "desc": "NPC: a plump ghost grandmother with a soft lilac glow, a knitted shawl and giant knitting needles.",
+   "biomes": [
+    "haunted",
+    "village"
+   ],
+   "file": "character/npc_ghost_grandmother.webp",
+   "w": 1381,
+   "h": 323,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 3,
+      "w": 206,
+      "h": 320,
+      "px": 89,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 208,
+      "y": 0,
+      "w": 215,
+      "h": 323,
+      "px": 119,
+      "py": 323
+     },
+     {
+      "x": 425,
+      "y": 4,
+      "w": 204,
+      "h": 319,
+      "px": 91,
+      "py": 319
+     }
+    ],
+    "jump": [
+     {
+      "x": 631,
+      "y": 16,
+      "w": 224,
+      "h": 307,
+      "px": 97,
+      "py": 307
+     }
+    ],
+    "cast": [
+     {
+      "x": 857,
+      "y": 1,
+      "w": 260,
+      "h": 322,
+      "px": 100,
+      "py": 322
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1119,
+      "y": 6,
+      "w": 262,
+      "h": 317,
+      "px": 135,
+      "py": 317
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 4,
+   "hueShare": 0.265,
+   "colors": [
+    "#f3d9e6",
+    "#c6a8c9",
+    "#a889b5",
+    "#b96568",
+    "#f6d8b8"
+   ],
+   "light": {
+    "r": 2,
+    "color": "#bfe6ff"
+   },
+   "roles": [
+    "npc",
+    "spirit",
+    "elder"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_ghost_grandmother#0",
+    "batch": "fb_folk_regional"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:31:44.530Z"
+}

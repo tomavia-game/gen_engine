@@ -1,0 +1,143 @@
+{
+ "job": "fb_poi_wilds_1",
+ "group": "fb_poi_wilds",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_stone_beacon_tower",
+   "kind": "prop",
+   "name": "Stone Beacon Tower",
+   "tags": [
+    "stone",
+    "beacon",
+    "tower",
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "glowing",
+    "round",
+    "signal"
+   ],
+   "desc": "A round stone signal tower with a beacon brazier glowing on top.",
+   "biomes": [
+    "mountain"
+   ],
+   "file": "prop/mountain/prop_poi_stone_beacon_tower.webp",
+   "w": 316,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 316,
+      "h": 512,
+      "px": 158,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.844,
+   "colors": [
+    "#eab578",
+    "#b68a67",
+    "#876957",
+    "#382617",
+    "#584637"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "tower",
+    "beacon"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_wilds_1#0",
+    "batch": "fb_poi_wilds"
+   }
+  },
+  {
+   "id": "prop_poi_timber_lookout",
+   "kind": "prop",
+   "name": "Timber Lookout",
+   "tags": [
+    "timber",
+    "lookout",
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "tower",
+    "tall",
+    "ladder"
+   ],
+   "desc": "A tall timber lookout tower with a ladder and a roofed platform.",
+   "biomes": [
+    "forest",
+    "autumn_woods",
+    "swamp",
+    "meadow"
+   ],
+   "file": "prop/prop_poi_timber_lookout.webp",
+   "w": 301,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 301,
+      "h": 512,
+      "px": 151,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.966,
+   "colors": [
+    "#482816",
+    "#aa642a",
+    "#784524",
+    "#e46837",
+    "#987958"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "tower",
+    "lookout"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_wilds_1#0",
+    "batch": "fb_poi_wilds"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:04:30.237Z"
+}

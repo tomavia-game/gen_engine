@@ -1,0 +1,111 @@
+{
+ "job": "fb_boss_season_spirit",
+ "group": "fb_bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_season_spirit",
+   "kind": "boss",
+   "name": "Season Spirit",
+   "tags": [
+    "season",
+    "spirit",
+    "masks",
+    "wheel",
+    "boss",
+    "sky",
+    "flying",
+    "giant",
+    "floating",
+    "masked",
+    "ring",
+    "charge",
+    "wall",
+    "monster"
+   ],
+   "desc": "A sky boss, a giant floating masked spirit in a robe of petals, flames, leaves and snow, ringed by four season masks; suits ring, charge, wall attack patterns.",
+   "biomes": [
+    "sky_islands",
+    "mountain",
+    "meadow",
+    "temple"
+   ],
+   "file": "boss/bos_season_spirit.webp",
+   "w": 1921,
+   "h": 989,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 531,
+      "h": 499,
+      "px": 268,
+      "py": 499
+     }
+    ],
+    "tell": [
+     {
+      "x": 533,
+      "y": 0,
+      "w": 634,
+      "h": 499,
+      "px": 325,
+      "py": 499
+     }
+    ],
+    "attack": [
+     {
+      "x": 1169,
+      "y": 20,
+      "w": 752,
+      "h": 479,
+      "px": 280,
+      "py": 479
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 501,
+      "w": 620,
+      "h": 488,
+      "px": 333,
+      "py": 488
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 16,
+   "hueShare": 0.505,
+   "colors": [
+    "#f9d7b9",
+    "#888699",
+    "#686986",
+    "#f7a9a6",
+    "#494b66"
+   ],
+   "light": {
+    "r": 2,
+    "color": "#ffa040"
+   },
+   "roles": [
+    "boss",
+    "spirit",
+    "flying",
+    "giant",
+    "ring",
+    "charge",
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_boss_season_spirit#0",
+    "batch": "fb_bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:27:11.124Z"
+}

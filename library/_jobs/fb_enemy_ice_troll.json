@@ -1,0 +1,122 @@
+{
+ "job": "fb_enemy_ice_troll",
+ "group": "fb_enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_ice_troll",
+   "kind": "enemy",
+   "name": "Ice Troll",
+   "tags": [
+    "ice",
+    "troll",
+    "ogre",
+    "frost",
+    "enemy",
+    "brute",
+    "lobber",
+    "chaser",
+    "humanoid",
+    "blue",
+    "grey",
+    "hulking",
+    "monster"
+   ],
+   "desc": "A ice enemy, a hulking blue-grey ice troll with icicle spikes on its back, rocky shoulders and chunks of ice in its fists; suits the brute, lobber, chaser archetypes.",
+   "biomes": [
+    "snow",
+    "mountain",
+    "cave",
+    "crystal_cave",
+    "dungeon"
+   ],
+   "file": "enemy/enm_ice_troll.webp",
+   "w": 1719,
+   "h": 681,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 33,
+      "w": 301,
+      "h": 320,
+      "px": 142,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 303,
+      "y": 38,
+      "w": 349,
+      "h": 315,
+      "px": 145,
+      "py": 315
+     },
+     {
+      "x": 654,
+      "y": 42,
+      "w": 291,
+      "h": 311,
+      "px": 142,
+      "py": 311
+     }
+    ],
+    "tell": [
+     {
+      "x": 947,
+      "y": 0,
+      "w": 329,
+      "h": 353,
+      "px": 152,
+      "py": 353
+     }
+    ],
+    "attack": [
+     {
+      "x": 1278,
+      "y": 32,
+      "w": 441,
+      "h": 321,
+      "px": 207,
+      "py": 321
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 355,
+      "w": 346,
+      "h": 326,
+      "px": 156,
+      "py": 326
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.226,
+   "colors": [
+    "#596676",
+    "#37251b",
+    "#454b58",
+    "#798895",
+    "#a6a8a8"
+   ],
+   "roles": [
+    "humanoid",
+    "brute",
+    "lobber",
+    "chaser"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_ice_troll#0",
+    "batch": "fb_enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:58:21.052Z"
+}

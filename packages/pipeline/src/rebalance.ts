@@ -27,6 +27,8 @@ import { parseSpec, type Difficulty, type GameBundle, type GameSpec, type HumanO
 import { runVerify } from "./adapters/verify";
 import { blocking, verdict } from "./stages/fixes";
 import { openVerdict } from "./stages/open-ladder";
+import { gateFix, winFix } from "./stages/repair";
+import { diffSpecs } from "./revise/diff";
 
 export interface RebalanceOptions {
   /** Balance for this difficulty instead of the one the game was made for (changes spec.meta.difficulty). */
@@ -111,6 +113,18 @@ export interface ReverifyResult {
   bundle?: GameBundle;
   /** Plain lines: why it failed, or the profile's result and each boss's multipliers before and after. */
   notes: string[];
+  /**
+   * When not ok: the blocking verification issue codes, most frequent first, at most 8 (the shape of
+   * Job.failure.codes), e.g. "human.boss_hard"; "rebalance.spec_changed" when verify's own fixes would
+   * change the stored spec.
+   */
+  codes?: string[];
+  /**
+   * When ok and the stored spec needed the engine's own deterministic repair to be proven (verification's
+   * code-first fixes): one plain line per change, at most 12. The bundle then carries the REPAIRED spec.
+   * Absent when the stored spec passed as it was.
+   */
+  repaired?: string[];
 }
 
 /**
@@ -122,7 +136,13 @@ export interface ReverifyResult {
 export async function reverify(bundle: GameBundle, env: Record<string, string | undefined>): Promise<ReverifyResult> {
   void env;
   try {
-    const out = await rebalanceBundle(bundle);
+    // A stored spec today's code fixes itself is run on with the fixed spec: proven then, it passes "after a code repair".
+    // An open world first gets the model-free static repair of its gates and its win (stages/repair.ts), which
+    // verification reports as errors and does not apply by itself.
+    const gated = gateFix.apply(bundle.spec);
+    const stored = winFix.apply(gated.spec).spec;
+    const out = await rebalanceBundle(stored === bundle.spec ? bundle : { ...bundle, spec: stored }, { acceptSpecFixes: true });
+    const repaired = out.bundle.spec === bundle.spec ? [] : repairLines(bundle.spec, out.bundle.spec, out.report);
     const notes: string[] = [];
     if (out.bundle.human) notes.push(out.bundle.human.line);
     for (const ref of bossRefs(bundle, out.bundle)) {
@@ -130,11 +150,32 @@ export async function reverify(bundle: GameBundle, env: Record<string, string | 
       notes.push(`${ref}: before ${multipliers(bundle.balance, ref)}, after ${multipliers(out.bundle.balance, ref)}${h ? ` (${out.bundle.human!.profile} player: ${h.verdict}, usually won at try ${h.tries})` : ""}`);
     }
     if (!out.changed) notes.push("The balance came out the same as before.");
-    return { ok: true, bundle: out.bundle, notes };
+    return { ok: true, bundle: out.bundle, notes, ...(repaired.length ? { repaired } : {}) };
   } catch (err) {
     if (!(err instanceof RebalanceError)) throw err;
-    return { ok: false, notes: [err.message] };
+    return { ok: false, notes: [err.message], codes: failureCodes(err) };
   }
+}
+
+/** What verification's code fixes changed in a stored spec, one plain line each (the fixed issues' own sentences). */
+function repairLines(before: GameSpec, after: GameSpec, report: VerifyReport): string[] {
+  // What a creator would see changed, in the revision diff's plain words; failing that, the fixed issues' own sentences.
+  let lines: string[] = [];
+  try {
+    lines = diffSpecs(before, after);
+  } catch {
+    lines = [];
+  }
+  if (!lines.length) lines = [...new Set(report.issues.filter((i) => i.fixed).map((i) => i.message.trim()).filter(Boolean))];
+  return (lines.length ? lines : ["The stored game was brought up to the current build's form; nothing a player sees changed."]).slice(0, 12);
+}
+
+/** The blocking issue codes behind a refusal, most frequent first; the refusal's own code when verification named none. */
+function failureCodes(err: RebalanceError): string[] {
+  const count = new Map<string, number>();
+  for (const i of err.report?.issues ?? []) if (i.severity === "error" && !i.fixed && i.code !== "checklist.fail") count.set(i.code, (count.get(i.code) ?? 0) + 1);
+  const codes = [...count.entries()].sort((a, b) => b[1] - a[1]).map(([c]) => c);
+  return (codes.length ? codes : [`rebalance.${err.code}`]).slice(0, 8);
 }
 
 function bossRefs(a: GameBundle, b: GameBundle): string[] {

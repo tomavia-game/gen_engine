@@ -6,13 +6,16 @@
  * throws, or an empty library returns null before any model call. The query's concept is
  * embedded only when at least one card both has an embedding and passes the cheap offline
  * pre-filter (kind, view, the mature rule); when that call fails the offline score is used.
+ * How people fared comes from `host.playData` (people.ts) and only reorders cards already close.
+ *
+ * The caller decides whether to run it at all: run.ts skips it under PIPELINE_REFERENCES=0 (mode.ts).
  */
 import type { PipelineHost, ReferenceCard, ReferencePack } from "@gen/spec";
 import { embedText } from "./embed";
 import { buildPack } from "./pack";
 import { queryOf } from "./query";
 import { admissible } from "./similarity";
-import { withPeople } from "./people";
+import { playIndex, withPeople } from "./people";
 
 export async function referenceCheck(input: {
   host: PipelineHost;
@@ -22,8 +25,6 @@ export async function referenceCheck(input: {
   mature: boolean;
   log?: (s: string) => void;
   timeoutMs?: number;
-  /** Tests: a telemetry index in place of the bundled `telemetry/index.json`. */
-  telemetry?: unknown;
   /** Tests: the fetch the embedding call uses. */
   fetch?: typeof fetch;
 }): Promise<ReferencePack | null> {
@@ -38,7 +39,7 @@ export async function referenceCheck(input: {
   }
   if (!Array.isArray(cards) || !cards.length) return null;
   const query = queryOf(input);
-  cards = withPeople(cards, input.telemetry);
+  cards = withPeople(cards, await playIndex(input.host, log));
   const usable = cards.filter((c) => c?.what && admissible(query, c));
   if (!usable.length) return null;
   if (usable.some((c) => c.what.embedding)) {

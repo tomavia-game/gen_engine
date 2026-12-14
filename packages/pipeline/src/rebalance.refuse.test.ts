@@ -58,7 +58,19 @@ describe("rebalanceBundle refuses", () => {
     const out = await rebalanceBundle(bundle, { acceptSpecFixes: true });
     expect(out.bundle.spec.meta.minutes).toBe(spec.meta.minutes + 1);
     expect(out.changed).toBe(true);
+    // reverify runs on with the repaired spec and says what the repair was ("passes after a code repair").
+    next.report = report({ issues: [{ code: "ramp.step", severity: "warn", path: "regions[1]", message: "The second region was far harder than the first; its difficulty was lowered.", fixed: true }] });
+    const re = await reverify(bundle, {});
+    expect(re.ok).toBe(true);
+    expect(re.bundle!.spec.meta.minutes).toBe(spec.meta.minutes + 1);
+    expect(re.repaired).toEqual(["The second region was far harder than the first; its difficulty was lowered."]);
+    // Still not proven after the repair: a refusal with codes, as for any game.
+    next.report = report({ playtests: [{ outcome: "softlock" } as unknown as VerifyReport["playtests"][number]] });
+    expect((await reverify(bundle, {})).ok).toBe(false);
+    // Nothing needed repairing: no `repaired`.
     next.spec = undefined;
+    next.report = report();
+    expect((await reverify(bundle, {})).repaired).toBeUndefined();
   });
 
   it("nothing when the balance and the record come out the same (apart from the time taken)", async () => {
@@ -86,6 +98,11 @@ describe("rebalanceBundle refuses", () => {
     expect(hard.ok).toBe(false);
     expect(hard.bundle).toBeUndefined();
     expect(hard.notes[0]).toMatch(/still finds boss too hard/);
+    // Codes for the republish report: verification's own blocking codes, or the refusal's when it named none.
+    expect(hard.codes!.length).toBeGreaterThan(0);
+    expect(hard.codes!.every((c) => /^[a-z_]+\.[a-z_.]+$/.test(c))).toBe(true);
+    next.report = report({ human: human("hard"), issues: [{ code: "human.boss_hard", severity: "error", path: "bosses[0]", message: "too hard" }] });
+    expect((await reverify(bundle, {})).codes).toEqual(["human.boss_hard"]);
     next.report = report({ playtests: [{ outcome: "softlock" } as unknown as VerifyReport["playtests"][number]] });
     expect((await reverify(bundle, {})).ok).toBe(false);
   });

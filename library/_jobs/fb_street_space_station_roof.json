@@ -1,0 +1,68 @@
+{
+ "job": "fb_street_space_station_roof",
+ "group": "fb_street",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_fb_space_station_roof",
+   "kind": "texture",
+   "name": "Space Station Roof",
+   "tags": [
+    "space",
+    "station",
+    "roof",
+    "texture",
+    "seamless",
+    "street",
+    "space station",
+    "white",
+    "composite",
+    "hull",
+    "panels",
+    "top view"
+   ],
+   "desc": "Seamless roof texture for space_station: white composite hull panels with thin seams and small vent grilles.",
+   "biomes": [
+    "space_station"
+   ],
+   "file": "texture/space_station/tex_fb_space_station_roof.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 38,
+   "hueShare": 0.002,
+   "colors": [
+    "#e9e4dc",
+    "#ccc9c4",
+    "#aaa8a5",
+    "#888888",
+    "#66686b"
+   ],
+   "roles": [
+    "roof",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_street_space_station_roof#0",
+    "batch": "fb_street"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-14T07:09:45.090Z"
+}

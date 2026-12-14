@@ -109,6 +109,15 @@ export const FAIR = {
   minGapBodies: 2.2,
   /** Max live minions a boss may have. */
   maxMinions: 4,
+  /**
+   * Side view, a boss that stands on the ground and is tall for the player: when 0.9 of its height is more
+   * than `sideBodyTall` of the player's own jump height, its body harms only within `sideBodyClear` of that
+   * jump height above its feet. So a jump from the floor clears any body charge, however large the boss is
+   * drawn and whatever abilities the player has (a boss drawn at twice the size was 4.7 tiles of harm against
+   * a 3.6-tile jump: the Bit Bounce boss, which no floor jump could clear). Smaller bosses are untouched.
+   */
+  sideBodyTall: 0.8,
+  sideBodyClear: 0.5,
 } as const;
 
 /** Enemy stat multiplier for region difficulty 1..10. */
@@ -186,10 +195,15 @@ export const HUMAN: Record<HumanProfileId, HumanProfile> = {
   },
 };
 
-/** When a game is right for its difficulty, as its profile plays it. */
+/**
+ * When a game is right for its difficulty, as its profile plays it. `firstTry` for standard has no upper
+ * bound on purpose: a balanced game is never made harder only because the average profile wins at once
+ * (a scripted, clumsier-than-the-profile fight in the real player lost the Bit Bounce boss as written,
+ * docs/feedback/streams/g-difficulty.md), while a tough game is.
+ */
 export const HUMAN_PASS: Record<Difficulty, HumanPass> = {
   relaxed: { tries: [1, 2], seconds: [20, 90], winShare: 0.66, trivialHpLost: 10, firstTry: [0.6, 1], firstLoss: 55, regionFalls: 0.5 },
-  standard: { tries: [1, 3], seconds: [25, 110], winShare: 0.66, trivialHpLost: 20, firstTry: [0.3, 0.7], firstLoss: 80, regionFalls: 1 },
+  standard: { tries: [1, 3], seconds: [25, 110], winShare: 0.66, trivialHpLost: 20, firstTry: [0.3, 1], firstLoss: 80, regionFalls: 1 },
   tough: { tries: [1, 5], seconds: [30, 130], winShare: 0.66, trivialHpLost: 35, firstTry: [0, 0.4], firstLoss: 105, regionFalls: 2 },
 };
 
@@ -205,12 +219,19 @@ export const HUMAN_FIGHT_SECONDS = 3000;
  */
 export const HUMAN_OPEN = {
   /**
-   * Wall-clock budget of the pass for one verify call (ms). Measured on the two reference games in plain Node:
-   * an attempt at a boss costs 0.7 to 1.5 s (about 2 ms a tick, a third of it the forward model's save and load),
-   * a judged boss 3 to 12 s, a steering round 2 to 5 s, a replayed mission 1 to 4 s. With 15 s the survival game's
-   * boss was judged but rarely steered; what does not fit is reported as unproven.
+   * Simulated seconds of boss fighting the pass may spend, all bosses of a game together (measuring and steering);
+   * what it measures depends on this, never on the clock. An open-world attempt costs about 25 ms of wall clock per
+   * simulated second (2 ms a tick), so this is about 20 to 30 s of wall clock at most.
    */
-  budgetMs: 20_000,
+  fightSeconds: 1000,
+  /** A mission is replayed with a person only when the estimate says a person finishes it within this (simulated seconds). */
+  replaySeconds: 180,
+  /**
+   * Nominal wall-clock cost of the pass (ms; VerifyOptions.human.budgetMs overrides it). The clock only aborts, at
+   * `abortFactor` times this: a boss it cuts is human.boss_unmeasured, anything else human.unproven.
+   */
+  budgetMs: 25_000,
+  abortFactor: 8,
   /** Simulated seconds one attempt at a boss may last. */
   fightCap: 180,
   /** Seconds between the bot's attack presses while fighting when its run pressed too few times to measure (fewer than `minPresses`). */
@@ -221,26 +242,9 @@ export const HUMAN_OPEN = {
   /** A wrong first turn costs the way out and back; only on stages with at least this much travel (seconds). */
   wrongWayLegs: 2,
   minTravelForWrongWay: 5,
-  /** Over this many times its budget, the pass reports human.over_budget (one attempt cannot be cut short). */
-  overBudget: 1.25,
-  /** Share of the pass's budget the boss fights may take (the rest is for the replay of one mission). */
-  bossShare: 0.8,
-  /** Least wall-clock time given to one boss, and needed to start the replay (ms). */
-  minBossMs: 1500,
-  minReplayMs: 2500,
   steer: {
-    rounds: 3,
-    /** Seeds per steering round (the first measurement uses HUMAN_SEEDS). */
-    seeds: 2,
-    /** Damage multiplier factor per round for a boss that is too hard or too easy for the profile. */
-    hardDamage: 0.7,
-    trivialDamage: 1.3,
-    /** Health is steered toward this point of the profile's seconds window (0 = its short end). */
-    secondsAt: 0.35,
-    /** Per round health changes by at most these factors; multipliers stay within these bounds (as steerBoss). */
-    hpStep: [0.5, 2],
-    hp: [0.15, 6],
-    damage: [0.1, 4],
+    /** Steering rounds per boss (the regional steering, human/stage.ts steerHumanBoss). */
+    rounds: 4,
   },
 } as const;
 

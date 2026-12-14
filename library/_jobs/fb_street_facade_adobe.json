@@ -1,0 +1,75 @@
+{
+ "job": "fb_street_facade_adobe",
+ "group": "fb_street",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_fb_facade_adobe",
+   "kind": "texture",
+   "name": "Adobe Facade",
+   "tags": [
+    "adobe",
+    "facade",
+    "texture",
+    "seamless",
+    "street",
+    "desert",
+    "wall",
+    "building",
+    "storey",
+    "frontier",
+    "warm",
+    "ochre",
+    "front view"
+   ],
+   "desc": "Seamless facade texture for desert: a warm ochre adobe wall: one storey with one small deep window with a wooden lintel and protruding round roof beam ends at the top.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "texture/desert/tex_fb_facade_adobe.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 31,
+   "hueShare": 1,
+   "colors": [
+    "#e69a47",
+    "#674934",
+    "#a76938",
+    "#f2b564",
+    "#bc8453"
+   ],
+   "roles": [
+    "facade",
+    "terrain",
+    "wall",
+    "building",
+    "storey",
+    "adobe",
+    "frontier",
+    "desert"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_street_facade_adobe#1",
+    "batch": "fb_street"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-14T07:40:50.537Z"
+}

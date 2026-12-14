@@ -1,0 +1,122 @@
+{
+ "job": "fb_enemy_giant_clam",
+ "group": "fb_enemies",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_giant_clam",
+   "kind": "enemy",
+   "name": "Giant Clam",
+   "tags": [
+    "giant",
+    "clam",
+    "pearl",
+    "shell",
+    "coral",
+    "enemy",
+    "sea",
+    "turret",
+    "ambusher",
+    "spawner",
+    "aquatic",
+    "construct",
+    "white",
+    "grey",
+    "ridged"
+   ],
+   "desc": "A sea enemy, a giant ridged grey clam shell with barnacles, opening to show a white pearl; suits the turret, ambusher, spawner archetypes.",
+   "biomes": [
+    "beach",
+    "underwater"
+   ],
+   "file": "enemy/enm_giant_clam.webp",
+   "w": 1944,
+   "h": 329,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 34,
+      "w": 315,
+      "h": 295,
+      "px": 130,
+      "py": 295
+     }
+    ],
+    "walk": [
+     {
+      "x": 317,
+      "y": 31,
+      "w": 320,
+      "h": 298,
+      "px": 140,
+      "py": 298
+     },
+     {
+      "x": 639,
+      "y": 35,
+      "w": 318,
+      "h": 294,
+      "px": 174,
+      "py": 294
+     }
+    ],
+    "tell": [
+     {
+      "x": 959,
+      "y": 0,
+      "w": 314,
+      "h": 329,
+      "px": 146,
+      "py": 329
+     }
+    ],
+    "attack": [
+     {
+      "x": 1275,
+      "y": 42,
+      "w": 333,
+      "h": 287,
+      "px": 156,
+      "py": 287
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1610,
+      "y": 6,
+      "w": 334,
+      "h": 323,
+      "px": 115,
+      "py": 323
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.556,
+   "colors": [
+    "#382518",
+    "#655b57",
+    "#988579",
+    "#b8a598",
+    "#d7bca5"
+   ],
+   "roles": [
+    "aquatic",
+    "construct",
+    "turret",
+    "ambusher",
+    "spawner"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_giant_clam#1",
+    "batch": "fb_enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:57:55.751Z"
+}

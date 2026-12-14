@@ -1,0 +1,140 @@
+{
+ "job": "fb_poi_wasteland_9",
+ "group": "fb_poi_wasteland",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_buried_statue_head",
+   "kind": "prop",
+   "name": "Buried Statue Head",
+   "tags": [
+    "buried",
+    "statue",
+    "head",
+    "poi",
+    "structure",
+    "building",
+    "wasteland",
+    "landmark",
+    "giant",
+    "cracked",
+    "stone"
+   ],
+   "desc": "A giant cracked stone statue head half buried in sand.",
+   "biomes": [
+    "desert",
+    "ruins"
+   ],
+   "file": "prop/prop_poi_buried_statue_head.webp",
+   "w": 512,
+   "h": 485,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 485,
+      "px": 256,
+      "py": 485
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 1,
+   "colors": [
+    "#e4ba88",
+    "#e6a858",
+    "#896546",
+    "#b78759",
+    "#774829"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "wasteland",
+    "landmark",
+    "statue"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_wasteland_9#0",
+    "batch": "fb_poi_wasteland"
+   }
+  },
+  {
+   "id": "prop_poi_barrel_race_start",
+   "kind": "prop",
+   "name": "Barrel Race Start",
+   "tags": [
+    "barrel",
+    "race",
+    "start",
+    "poi",
+    "structure",
+    "building",
+    "wasteland",
+    "scrap",
+    "burning",
+    "barrels"
+   ],
+   "desc": "A scrap race start of two burning barrels and a tattered flag line.",
+   "biomes": [
+    "desert",
+    "ruins"
+   ],
+   "file": "prop/prop_poi_barrel_race_start.webp",
+   "w": 512,
+   "h": 444,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 444,
+      "px": 256,
+      "py": 444
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.965,
+   "colors": [
+    "#5a4736",
+    "#37180a",
+    "#d8a877",
+    "#eac598",
+    "#885837"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "wasteland",
+    "race_start",
+    "race"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_wasteland_9#0",
+    "batch": "fb_poi_wasteland"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:07:54.386Z"
+}

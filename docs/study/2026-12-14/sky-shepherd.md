@@ -125,6 +125,7 @@ Severity: **blocker** (cannot finish, or the game is not what was asked for at a
 Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 
 ### sky-shepherd-01: Calming the storm does not end the game; you must then beat Rumble in a fight
+- **GitHub:** [#33](https://github.com/tomavia-game/gen_engine/issues/33)
 - **Severity / area:** blocker / pipeline (and verify)
 - **Evidence:** `spec.win = { kind: "boss", ref: "rumble", text: "You defeated Rumble and calmed the storm on Storm Crown..." }`. The finale `calm_the_storm_crown` has no defeat stage: reach Thunder Peak, activate `calm_bell_a` x3, survive 30 s, rewards `[]`. After the bot finished it, the sim state was `mode: "playing"`, `area: storm_crown`, boss `rumble` at 672 HP with flags Hostile, Flying, Elite, and the guide `{"instruction":"Defeat Rumble at Storm Crown.","how":"Hit it with {attack}. Keep moving with {move} so you are hard to hit."}`. Rumble's phases: ring, rain, summon; then wall, laser sweep, ring. The OpenBot, sent at the boss, died at 30% boss health in phase 2 and respawned at Home Fold, the opposite corner of the map from Storm Crown. The intro line also says "Defeat Rumble at Storm Crown to calm the storm", and the goal on the title screen is "Defeat Rumble at Storm Crown."
 - **Reproduce:** game `mzx2mip3axz69yff`, seed 1719460051. Load `study-runs/a/sky-shepherd/states/calm_the_storm_crown-3.json` (the survive stage), wait 30 s and read `state.mode` and `state.guide`. In Node: chain the story with `playMission` and read the sim after the finale.
@@ -133,6 +134,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** the open-world playtest counts a mission as passed when its quest is `done` (`playMission` in `packages/verify/src/dynamic/open/playtest.ts`: "Finishing the finale wins the game; that is the mission passing"), which is not true here; nothing checks `state.mode === "won"` after the finale. The static plan solver (`packages/verify/src/open/plan.ts`) treats the boss as beatable on paper. No check ties `win.kind: boss` to a defeat stage in the finale, or a peaceful sheet to a win without a fight.
 
 ### sky-shepherd-02: The "no fighting" game has fighting
+- **GitHub:** [#43](https://github.com/tomavia-game/gen_engine/issues/43), [#48](https://github.com/tomavia-game/gen_engine/issues/48)
 - **Severity / area:** major / pipeline
 - **Evidence:** sheet `combat: none`, brief checklist `c_uses_weapon_kind_none` "No fighting: Juniper carries only the Shepherd's Crook and never attacks." Shipped: `weapons[0] = { id: "shepherds_crook", kind: "melee_swing", damage: 2 }` drawn as `wpn_steel_shortsword` (a steel sword, [img](img/sky-shepherd-01-cast.webp)); stage "Defeat the 2 Gust Sprites at the Great Windmill" (`defeat gust_sprite x2`) while Pip says "Dodge the Gust Sprites!"; enemies in Blossom Terraces, Windmill Reach, Mistpine Isle and Storm Crown (Thistle Hopper, Gust Sprite, Storm Wisp, Hail Cloud lobbing ice, Spark Puff turrets); `open.life.companions` Barley and Dot with `role: "fighter"`; prey animals (hare, quail, boar) whose meat drops only when they are killed; the boss fight of sky-shepherd-01. `Job.changes` line 1 says only "Cut to make the game playable: No fighting: ...".
 - **Reproduce:** read `bundle.json` `.spec.weapons`, `.spec.quests[5].stages[1]`, `.spec.regions[*].enemies`, `.spec.open.life.companions`.
@@ -141,6 +143,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** `checklist.fail` never blocks (sky-shepherd-03). Nothing checks `combat: none` against defeat stages, a boss win or weapons that damage.
 
 ### sky-shepherd-03: The game shipped with a verify error
+- **GitHub:** [#49](https://github.com/tomavia-game/gen_engine/issues/49)
 - **Severity / area:** major / pipeline
 - **Evidence:** `verify()` on the shipped spec, static and full: `error checklist.fail brief.checklist[2]: Brief requirement "No fighting: ..." is not met: 0 none weapon the player can uses (need 1).` (also note the message's grammar, "can uses").
 - **Reproduce:** `node_modules/.bin/tsx scripts/study/inspect.ts study-runs/a/sky-shepherd` (or `verify(spec)` on the bundle).
@@ -149,6 +152,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** it saw it and let it through; the only trace is line 1 of `Job.changes`.
 
 ### sky-shepherd-04: No sky islands, rope bridges or wind roads: one continuous ground
+- **GitHub:** [#44](https://github.com/tomavia-game/gen_engine/issues/44)
 - **Severity / area:** major / worldgen (and pipeline)
 - **Evidence:** `buildWorld(spec, 1719460051)`: area `open` 320 x 320, four districts as quadrants (`meadowfold` {144,144,172,172}, `blossom_terraces` {4,152,164,164}, `windmill_reach` {144,4,172,164}, `mistpine_isle` {4,4,164,164}); tile census: floor 91,337, wall 7,757, path 1,300, roof 2,006, no void or water; reach 89,924 tiles with every gate closed, 89,925 with gates open. The only gate in the whole world is the Wind Chime door to Storm Crown. "Long Rope Bridge" is a landmark drawn with `obj_moving_platform_wood` (a plank bench, [img](img/sky-shepherd-02-enemies-props.webp)); roads are 156 path, 7 street and 8 avenue edges. Text that promises islands: the tagline, synopsis ("rides woolly sky-goats between floating islands"), Granny ("The bridge sways, so ride slow"), the Goat Hop Charm ("Lets you vault over island gaps"; there are none), Pip ("hop gaps with the Goat Hop Charm"). The title card shows floating islands, a stone bridge and wind streams.
 - **Reproduce:** `buildWorld` on the bundle's spec and seed; count tiles and reach (inspect.md "World").
@@ -157,6 +161,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** no check compares the prompt's geography with the built world; the checklist had `min_regions` 5 and a `manual` "tame and ride sky-goats" entry, which always passes.
 
 ### sky-shepherd-05: The sky-goats you ride are horses, and Barley the goat is an old king
+- **GitHub:** [#57](https://github.com/tomavia-game/gen_engine/issues/57), [#58](https://github.com/tomavia-game/gen_engine/issues/58), [#61](https://github.com/tomavia-game/gen_engine/issues/61), [#62](https://github.com/tomavia-game/gen_engine/issues/62)
 - **Severity / area:** major / assets (and pipeline)
 - **Evidence:** asset table: `vehicle:bramble` (cream woolly sky-goat) and `vehicle:cloudhorn` (large grey-blue woolly sky-goat) are `veh_brown_horse` and `veh_grey_horse`; `vehicle:breeze_skiff` (wooden skimmer with a sail) is `veh_hover_bike`; `npc:barley` ("ally, Juniper's first sky-goat") is `npc_king` (a crowned old man in a cape); `npc:dot` (the smallest lamb) is `npc_sheep_farmer` (a sheep villager in a shawl, acceptable); Rumble is `npc_ghost_lady` as a person and `bos_shadow_lord` (a towering horned shadow lord) as the boss, two looks for one spirit, neither a storm. Pictures checked in `library/`: [img/sky-shepherd-01-cast.webp](img/sky-shepherd-01-cast.webp). The library has no goat mount (mounts are `veh_brown_horse`, `veh_grey_horse`, `veh_riding_lizard`); it has goats as creatures (`crt_white_goat`, `crt_mountain_goat`), a `bos_storm_roc` and a `chr_spirit_wisp` (the inspect table's best text match for Rumble, 6.2 against 1.0).
 - **Reproduce:** `study-runs/a/sky-shepherd/assets.json` slots; the files in `library/vehicle/`, `library/character/`, `library/boss/`.
@@ -165,6 +170,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** the asset table flags only `text < 2` or shared slots; the horses scored 2.5 and 4.9, Barley 3.1. No check asks whether a mount's picture is the animal its tags name.
 
 ### sky-shepherd-06: A "Talk to ..." stage passes on the spot if you ever talked to that person
+- **GitHub:** [#39](https://github.com/tomavia-game/gen_engine/issues/39)
 - **Severity / area:** major / sim
 - **Evidence:** bot log, Fix the Sails: `[276.8s] quest pips_mill started ... advanced: Collect 3 Wool Tufts (3 of 3) ... advanced: Talk to Pip ... quest pips_mill done` in one tick. Dot in the Mist: the last stage "Talk to Old Moss at the Moss Shrine" was never active, so the Wind Chime (the key to the finale) is handed over with no conversation. Three Bells Ringing stage 3 (Granny) and Old Moss Listens stages 1 to 2 the same. `packages/sim/src/logic/quests.ts`: `talk: { progress: (g, o) => (g.d.talked.includes(o.ref) ? 1 : 0) }`, and `g.d.talked` (`logic/dialogue.ts`) is a list of everyone ever talked to, never reset per stage.
 - **Reproduce:** load `states/dot_in_the_mist-3.json`, finish the escort, watch the quest complete without Old Moss being spoken to.
@@ -173,6 +179,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** the mission bot counts "done" however fast; `botplay.md` lists "stages never seen active" but nothing in verify treats a stage satisfied before the player does anything as a fault.
 
 ### sky-shepherd-07: Taming is muddled: the tame stage tames a sheep, and you already own the goat
+- **GitHub:** [#82](https://github.com/tomavia-game/gen_engine/issues/82)
 - **Severity / area:** minor / pipeline
 - **Evidence:** "A Goat Named Barley": "Feed it to Barley to tame your first sky-goat"; stage 4 text "Tame an animal" (`tame`, empty ref), engine instruction "Tame a Cloud Sheep in the Blossom Terraces: feed it Clover Bundle." The mission's reward `give_vehicle bramble`, but `open.startVehicle` is already `bramble`. The call afterwards: "Now ride Barley to the Long Rope Bridge" (Barley is an NPC; the mount is Bramble). The creature `wild_sky_goat` (kind `steed`, `vehicle: bramble`) exists and nothing asks for it. Granny: "Buy a Clover Bundle there"; Tamsin gives it free, and the player starts with 2.
 - **Reproduce:** `quests[0]`, `open.startVehicle`, `creatures[6]`, Granny's and Tamsin's dialogue.
@@ -181,6 +188,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** `text.no_verb` fired on "Tame an animal" for the wrong reason (sky-shepherd-17); nothing checks that a tame stage names a steed when the story says the tamed animal is the ride.
 
 ### sky-shepherd-08: Fix the Sails asks for "3 Wool Tufts at Storm Crown", which the player already has
+- **GitHub:** [#76](https://github.com/tomavia-game/gen_engine/issues/76), [#83](https://github.com/tomavia-game/gen_engine/issues/83)
 - **Severity / area:** minor / pipeline
 - **Evidence:** stage 2 "Find 3 Wool Tufts at Storm Crown" (`collect wool_tufts x3`, `spawn_item wool_tufts 3 at great_windmill`): Storm Crown is the locked finale arena; the tufts lie at the Great Windmill. Wool Tufts are also the currency (`progression.currency`), and the player holds 3 from Granny's first stage and 120 to 1,000 from each mission reward (224 when the mission starts in the bot's chain), so the stage is satisfied at once (sky-shepherd-06). The bot's instruction read "Collect Wool Tufts from your Cloud Sheep in Pip's Mill in Windmill Reach." The Goat Hop Charm is given twice (stage 3 and rewards).
 - **Reproduce:** `quests[5]`; bot log of `pips_mill`.
@@ -189,6 +197,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** no check for a collect stage of the currency or of an item already held, or for a stage line naming a place other than the target's.
 
 ### sky-shepherd-09: "Drive to" for a goat you ride
+- **GitHub:** [#90](https://github.com/tomavia-game/gen_engine/issues/90)
 - **Severity / area:** minor / sim (and pipeline)
 - **Evidence:** stage lines "Drive to the Long Rope Bridge in the Blossom Terraces", "Drive to Home Fold in Meadowfold", "Drive to Pip's Mill in Windmill Reach"; engine instructions "Drive to the Long Rope Bridge in the Blossom Terraces. Get in a vehicle first."; dialogue (Granny "Drive to the Long Rope Bridge", Pip "Drive to Pip's Mill", "Drive to the Great Windmill"). Every vehicle in reach is a `mount` or a `cart`.
 - **Reproduce:** inspect.md stage tables; `quests[1].stages[0]`.
@@ -197,6 +206,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** `plainTextIssues` has no verb-against-vehicle-kind rule.
 
 ### sky-shepherd-10: "Ring the 3 Calm Bells" is one bell rung three times
+- **GitHub:** [#84](https://github.com/tomavia-game/gen_engine/issues/84)
 - **Severity / area:** minor / pipeline
 - **Evidence:** finale stage 2 `activate calm_bell_a x3`; engine "Use the First Calm Bell at Storm Crown (0 of 3)". `calm_bell_b` and `calm_bell_c` (gated on the first and second) are never needed. The bot pressed the first bell three times in 1.3 s. The rule `crown_first_bell` shows "Rumble roars. Ring the other 2 Calm Bells." while the guide keeps pointing at the first bell. The mission description says "use the First Calm Bell at the Calm Bells, then survive until the end".
 - **Reproduce:** `states/calm_the_storm_crown-2.json`; press Interact three times at the first bell.
@@ -205,6 +215,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** no check for `activate` with n greater than 1 on a single switch while sibling objects exist.
 
 ### sky-shepherd-11: Lamb Bells open nothing, and the lost lambs are one lamb
+- **GitHub:** [#41](https://github.com/tomavia-game/gen_engine/issues/41)
 - **Severity / area:** minor / pipeline
 - **Evidence:** text: Meadowfold sign "3 Lamb Bells open Windmill Reach", Lamb Bell item "Gather 3 to open Windmill Reach and 6 to open Mistpine Isle", toasts "The wind road to Windmill Reach is open" and "Mistpine Isle is open", synopsis "earn Lamb Bells to open new islands", the brief's twist "returned lambs open the wind roads". Built: no district connection has a gate except Storm Crown (inspect "Districts"), and verify warns that the flags these set (`windmill_road_open`, `windmill_reach_open`, `mistpine_open`, `lambs_home_six`, `storm_crown_open`) are never read. Lambs: Dot is escorted home in "Over the Long Rope Bridge", again in "Three Bells Ringing" ("Herd two more lambs"), escorted again in "Wind Road Roundup", then kidnapped and rescued. The player ends with 10 Lamb Bells and 15 more lie in stashes.
 - **Reproduce:** inspect.md "Districts" and "Regions"; `rules[0..1]`.
@@ -213,6 +224,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** `flag.unused` is a warning; no check compares "X opens Y" text with real gates.
 
 ### sky-shepherd-12: Lines that name the wrong place, a cut stage, or things that are not there
+- **GitHub:** [#50](https://github.com/tomavia-game/gen_engine/issues/50), [#70](https://github.com/tomavia-game/gen_engine/issues/70), [#72](https://github.com/tomavia-game/gen_engine/issues/72), [#76](https://github.com/tomavia-game/gen_engine/issues/76)
 - **Severity / area:** minor / pipeline
 - **Evidence:**
   - "Talk to Rook at the Long Rope Bridge"; Rook stands at the Petal Shrine (engine: "Talk to Rook at Petal Shrine").
@@ -233,6 +245,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** `plainTextIssues` checks form, not whether a line's place matches the stage's target or names a stage that no longer exists.
 
 ### sky-shepherd-13: The ending choice is hidden, and two Rumbles stand on Storm Crown
+- **GitHub:** [#40](https://github.com/tomavia-game/gen_engine/issues/40)
 - **Severity / area:** minor / pipeline
 - **Evidence:** endings `guardian_of_the_herds` (needs flag `chose_rumble_stays`) and `clear_blue_skies` (default). The flag is set only in Rumble's (the NPC's) `after` node, offered once `calm_the_storm_crown` is done, which is while the boss Rumble is still fighting (sky-shepherd-01); the NPC `rumble` stood at (26.5, 53.5) and the boss at (30.5, 18.5) in the same arena. Rules `crown_guardian_end` and `crown_sleep_end` test flags `chose_guardian` and `chose_sleep`, which nothing sets (verify `flag.never_set`), so their toasts never show. Nothing tells the player there is a choice to make.
 - **Reproduce:** `open.story.endings`, `rules[3..4]`, `dialogues[8]`.
@@ -241,6 +254,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** `flag.never_set` is a warning; the `has_choice` checklist entry passes because a choice exists somewhere.
 
 ### sky-shepherd-14: Wind Road Race: riding past Pip's Mill takes you inside
+- **GitHub:** [#91](https://github.com/tomavia-game/gen_engine/issues/91)
 - **Severity / area:** minor / sim (and worldgen, verify)
 - **Evidence:** the race gives Cloudhorn at Pip's Mill (`give_vehicle cloudhorn at pips_mill`); the mill is a 4 x 3 building at (237, 139) with its door at x 238.5 to 240.5, y 142 to 143.4; checkpoint 1 is at (233, 141), west, past the door. Guide trace: `3.25 s open me=240,143 drv=true` then `3.50 s int_pips_mill me=9,11 drv=false`: riding the goat over the doorway put the rider inside the mill on foot. The bot did this about 150 times in 210 s and failed twice on "Time ran out."
 - **Reproduce:** `node_modules/.bin/tsx` with a bot on `a2_wind_road_race` from `states/a2_wind_road_race.json`; or in the player: take the race, ride straight west.
@@ -249,6 +263,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** activities are not part of the build's proof; the bot's failure is visible only in the study's bot run. A person may steer around it; to be checked in the real player.
 
 ### sky-shepherd-15: The bot cannot deliver to Fennel, and side activities are not part of the build's proof
+- **GitHub:** [#85](https://github.com/tomavia-game/gen_engine/issues/85)
 - **Severity / area:** minor / verify
 - **Evidence:** Tamsin's Bun Run: from 8.3 s the bot alternated `goal talk` (dismount, walk) and `goal go` (board Bramble) every 0.5 to 1.5 s, about 65 tiles from Fennel, until the 40 s timer ran out, twice. The guide's target gained and lost `entity` as Fennel was streamed in and out (`target.entity` 24, gone, 36, gone, 40), and `guideGoal` (`packages/verify/src/dynamic/open/director.ts`) turns a target with an NPC entity into a `talk` goal that is walked on foot (`travel(..., true)`), however far away. A person would ride to Fennel; the stage is probably fine.
 - **Reproduce:** a bot on `a1_buns_for_tamsin` from `states/a1_buns_for_tamsin.json`, logging `state.guide` every 0.25 s.
@@ -257,6 +272,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** the pipeline plays story missions and the finale only; both failing activities shipped unplayed.
 
 ### sky-shepherd-16: Enemies and places drawn with the wrong pictures
+- **GitHub:** [#55](https://github.com/tomavia-game/gen_engine/issues/55), [#56](https://github.com/tomavia-game/gen_engine/issues/56), [#59](https://github.com/tomavia-game/gen_engine/issues/59)
 - **Severity / area:** minor / pipeline (asset choice; and assets)
 - **Evidence ([img/sky-shepherd-02-enemies-props.webp](img/sky-shepherd-02-enemies-props.webp), checked in `library/`):** Thistle Hopper is `enm_alien_blob`, a purple space blob with antennae (biomes alien, space station), when `enm_moss_slime` scored 11.2 against 1.3; Storm Wisp, Hail Cloud and Spark Puff all use `enm_cloud_puff` (a good storm cloud, but three enemies look the same; the library has `enm_thunder_bird`); Cliff Quail is `crt_hover_ray` (a glowing alien manta); Pine Marten is `crt_bear_cub`; Home Fold is `obj_laser_gate_wood` (crystal posts with a laser beam); the Calm Bells are `obj_switch_wood` (levers); the Storm Crown way in, `poi_1`, is `prop_black_spire_gate` (a black spire with glowing orange cracks); Tamsin's Stall's POI is a pawn shop and the three hangouts are chrome neon diners; the village and sky roofs are `tex_city_roof`, the village pavement `tex_city_sidewalk`; Hermit's Hut is a pine tree.
 - **Reproduce:** `assets.json` slots; inspect.md asset table.
@@ -265,12 +281,14 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Why the build did not catch it:** the asset flags are informational; no image was generated for a poor match.
 
 ### sky-shepherd-17: Two verify false alarms, and an economy with nothing to buy
+- **GitHub:** [#86](https://github.com/tomavia-game/gen_engine/issues/86), [#115](https://github.com/tomavia-game/gen_engine/issues/115)
 - **Severity / area:** polish / verify
 - **Evidence:** `world.shop_unaffordable`: "tamsin sells clover_bundle for 20 wool_tufts, but the player never holds more than 1": in play Granny gives 3 in the first stage and mission rewards pay 120 (tier 2), 250 (tier 3) and 1,000 (finale); the bot held 1,205 at the end. The check (`packages/verify/src/dynamic/world.ts`) counts world pickups only, not open-world mission rewards or herd produce (Cloud Sheep give Wool Tufts). `text.no_verb`: "Tame an animal does not start with a verb": "Tame" is the verb (the line's fault is that it names no target). With 1,205 tufts and a shop that sells two items, money means nothing.
 - **Expected:** the shop check counts mission currency rewards; the verb check knows "tame"; prices that matter.
 - **First guess at the cause:** as above. **Why the build did not catch it:** these are the checks.
 
 ### sky-shepherd-18: The progress screen and Job.changes do not say what is happening or what changed
+- **GitHub:** [#48](https://github.com/tomavia-game/gen_engine/issues/48), [#112](https://github.com/tomavia-game/gen_engine/issues/112)
 - **Severity / area:** polish / server (and pipeline)
 - **Evidence:** the timeline: "fill: Checking the game's text" stayed the first running stage from 06:58:50 to 07:00:57 while verify ("Playing the game") and repair ("Trying another world", "Simplifying a mission...") ran; `verify` never got a duration. `Job.changes` lines 2 to 7 list a mission's new stages but not what was taken out (an escort that became a drive, three bells that became one).
 - **Expected:** the screen shows the latest running stage; each change says what was lost ("the escort of Dot became a ride to Home Fold").

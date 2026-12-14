@@ -1,0 +1,545 @@
+{
+ "job": "fb_spooky_ground",
+ "group": "fb_spooky",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_haunted_thorn_thicket",
+   "kind": "prop",
+   "name": "Thorn Thicket",
+   "tags": [
+    "thorn",
+    "thicket",
+    "haunted",
+    "bush",
+    "spooky",
+    "dark forest",
+    "black",
+    "eerie",
+    "foliage",
+    "dense",
+    "long"
+   ],
+   "desc": "A dense black thicket of long curved thorns, a bush prop for haunted scenes.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "prop/haunted/prop_haunted_thorn_thicket.webp",
+   "w": 310,
+   "h": 278,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 310,
+      "h": 278,
+      "px": 155,
+      "py": 278
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 356,
+   "hueShare": 0.158,
+   "colors": [
+    "#352c35",
+    "#564b56",
+    "#1c161b",
+    "#75656a",
+    "#94858a"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_spooky_ground#0",
+    "batch": "fb_spooky"
+   }
+  },
+  {
+   "id": "prop_haunted_ghost_ferns",
+   "kind": "prop",
+   "name": "Ghost Ferns",
+   "tags": [
+    "ghost",
+    "ferns",
+    "haunted",
+    "bush",
+    "spooky",
+    "dark forest",
+    "white",
+    "silver",
+    "pale",
+    "eerie",
+    "foliage",
+    "clump"
+   ],
+   "desc": "A clump of pale silver-white ferns with drooping fronds, a bush prop for haunted scenes.",
+   "biomes": [
+    "haunted",
+    "swamp"
+   ],
+   "file": "prop/prop_haunted_ghost_ferns.webp",
+   "w": 325,
+   "h": 292,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 325,
+      "h": 292,
+      "px": 163,
+      "py": 292
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 6,
+   "hueShare": 0.106,
+   "colors": [
+    "#c6c6ca",
+    "#9998a6",
+    "#473738",
+    "#696777",
+    "#e5e5e4"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_spooky_ground#0",
+    "batch": "fb_spooky"
+   }
+  },
+  {
+   "id": "prop_haunted_black_bramble",
+   "kind": "prop",
+   "name": "Black Bramble",
+   "tags": [
+    "black",
+    "bramble",
+    "haunted",
+    "bush",
+    "spooky",
+    "dark forest",
+    "pale",
+    "eerie",
+    "foliage",
+    "low",
+    "tangle"
+   ],
+   "desc": "A low tangle of black bramble with a few pale berries, a bush prop for haunted scenes.",
+   "biomes": [
+    "haunted",
+    "swamp"
+   ],
+   "file": "prop/prop_haunted_black_bramble.webp",
+   "w": 308,
+   "h": 242,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 308,
+      "h": 242,
+      "px": 154,
+      "py": 242
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 354,
+   "hueShare": 0.156,
+   "colors": [
+    "#675768",
+    "#463b47",
+    "#2b232a",
+    "#887686",
+    "#a89799"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_spooky_ground#0",
+    "batch": "fb_spooky"
+   }
+  },
+  {
+   "id": "prop_haunted_cobwebbed_stump",
+   "kind": "prop",
+   "name": "Cobwebbed Stump",
+   "tags": [
+    "cobwebbed",
+    "stump",
+    "haunted",
+    "rock",
+    "spooky",
+    "dark forest",
+    "grey",
+    "dark",
+    "eerie",
+    "obstacle",
+    "solid",
+    "rotten",
+    "tree"
+   ],
+   "desc": "A rotten dark tree stump wrapped in grey cobwebs, a rock prop for haunted scenes.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "prop/haunted/prop_haunted_cobwebbed_stump.webp",
+   "w": 328,
+   "h": 292,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 328,
+      "h": 292,
+      "px": 164,
+      "py": 292
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 4,
+   "hueShare": 0.117,
+   "colors": [
+    "#45383a",
+    "#665659",
+    "#251d23",
+    "#7b7684",
+    "#98939b"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_spooky_ground#0",
+    "batch": "fb_spooky"
+   }
+  },
+  {
+   "id": "prop_haunted_fallen_hollow_log",
+   "kind": "prop",
+   "name": "Fallen Hollow Log",
+   "tags": [
+    "fallen",
+    "hollow",
+    "log",
+    "haunted",
+    "rock",
+    "spooky",
+    "dark forest",
+    "black",
+    "eerie",
+    "obstacle",
+    "solid",
+    "mossy"
+   ],
+   "desc": "A fallen mossy black log with a hollow end, a rock prop for haunted scenes.",
+   "biomes": [
+    "haunted",
+    "swamp"
+   ],
+   "file": "prop/prop_haunted_fallen_hollow_log.webp",
+   "w": 352,
+   "h": 212,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 352,
+      "h": 212,
+      "px": 176,
+      "py": 212
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 47,
+   "hueShare": 0.106,
+   "colors": [
+    "#3a3339",
+    "#665758",
+    "#1a161b",
+    "#857b59",
+    "#a69868"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_spooky_ground#0",
+    "batch": "fb_spooky"
+   }
+  },
+  {
+   "id": "prop_haunted_root_tangle",
+   "kind": "prop",
+   "name": "Root Tangle",
+   "tags": [
+    "root",
+    "tangle",
+    "haunted",
+    "rock",
+    "spooky",
+    "dark forest",
+    "black",
+    "eerie",
+    "obstacle",
+    "solid",
+    "knot",
+    "twisted",
+    "roots"
+   ],
+   "desc": "A knot of twisted black roots rising out of the ground, a rock prop for haunted scenes.",
+   "biomes": [
+    "haunted",
+    "swamp"
+   ],
+   "file": "prop/prop_haunted_root_tangle.webp",
+   "w": 335,
+   "h": 281,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 335,
+      "h": 281,
+      "px": 168,
+      "py": 281
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 357,
+   "hueShare": 0.086,
+   "colors": [
+    "#39333b",
+    "#554b56",
+    "#1a161a",
+    "#74676a",
+    "#8a8386"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_spooky_ground#0",
+    "batch": "fb_spooky"
+   }
+  },
+  {
+   "id": "prop_haunted_pale_toadstools",
+   "kind": "prop",
+   "name": "Pale Toadstools",
+   "tags": [
+    "pale",
+    "toadstools",
+    "haunted",
+    "small",
+    "spooky",
+    "dark forest",
+    "white",
+    "eerie",
+    "detail",
+    "ground",
+    "ring"
+   ],
+   "desc": "A small ring of pale white toadstools, a small prop for haunted scenes.",
+   "biomes": [
+    "haunted",
+    "swamp"
+   ],
+   "file": "prop/prop_haunted_pale_toadstools.webp",
+   "w": 312,
+   "h": 255,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 312,
+      "h": 255,
+      "px": 156,
+      "py": 255
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 6,
+   "hueShare": 0.108,
+   "colors": [
+    "#d8c8c6",
+    "#595657",
+    "#473938",
+    "#b7a6aa",
+    "#998a95"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_spooky_ground#0",
+    "batch": "fb_spooky"
+   }
+  },
+  {
+   "id": "prop_haunted_dead_leaf_pile",
+   "kind": "prop",
+   "name": "Dead Leaf Pile",
+   "tags": [
+    "dead",
+    "leaf",
+    "pile",
+    "haunted",
+    "small",
+    "spooky",
+    "dark forest",
+    "grey",
+    "brown",
+    "eerie",
+    "detail",
+    "ground",
+    "dry"
+   ],
+   "desc": "A small pile of dry grey and brown dead leaves and twigs, a small prop for haunted scenes.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "prop/haunted/prop_haunted_dead_leaf_pile.webp",
+   "w": 342,
+   "h": 214,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 342,
+      "h": 214,
+      "px": 171,
+      "py": 214
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 8,
+   "hueShare": 0.446,
+   "colors": [
+    "#372728",
+    "#574648",
+    "#786568",
+    "#988588",
+    "#b4a5a8"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_spooky_ground#0",
+    "batch": "fb_spooky"
+   }
+  },
+  {
+   "id": "prop_haunted_stick_charm",
+   "kind": "prop",
+   "name": "Stick Charm",
+   "tags": [
+    "stick",
+    "charm",
+    "haunted",
+    "small",
+    "spooky",
+    "dark forest",
+    "eerie",
+    "detail",
+    "ground",
+    "hanging",
+    "crossed",
+    "sticks"
+   ],
+   "desc": "A small hanging charm of crossed sticks and twine stuck in the ground, a small prop for haunted scenes.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "prop/haunted/prop_haunted_stick_charm.webp",
+   "w": 242,
+   "h": 339,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 242,
+      "h": 339,
+      "px": 121,
+      "py": 339
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 9,
+   "hueShare": 0.516,
+   "colors": [
+    "#493737",
+    "#5b5567",
+    "#856c64",
+    "#a4897a",
+    "#2b1a1a"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_spooky_ground#0",
+    "batch": "fb_spooky"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:34:30.108Z"
+}

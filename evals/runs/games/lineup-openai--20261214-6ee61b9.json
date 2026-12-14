@@ -1,0 +1,384 @@
+{
+ "schema": 1,
+ "id": "games--lineup-openai--20261214-6ee61b9",
+ "suite": "games",
+ "subject": {
+  "kind": "lineup",
+  "id": "lineup-openai",
+  "label": "OpenAI (Luna, 6.2 Sol, 6.2 Astra)",
+  "provider": "openai",
+  "models": {
+   "small": "openai:gpt-6-luna",
+   "mid": "openai:gpt-6.2-sol",
+   "top": "openai:gpt-6.2-astra"
+  }
+ },
+ "commit": "6ee61b95981fb629dfa10848148d8c5bba1e47a6",
+ "date": "2026-12-14T07:26:08.101Z",
+ "runner": "workspace",
+ "inputs": {
+  "items": [
+   "side"
+  ],
+  "hash": "572b2bccdf5b19eda4927c35fd4d389962731f5e889524992686b99105d1d514",
+  "seeds": [
+   1234
+  ]
+ },
+ "reps": 1,
+ "spendUsd": 0.5991,
+ "seconds": 135.3,
+ "complete": true,
+ "items": [
+  {
+   "item": "side",
+   "rep": 1,
+   "ok": true,
+   "seconds": 135.2,
+   "usd": 0.59914,
+   "metrics": {
+    "shipped": 1,
+    "gameUsd": 0.59914,
+    "gameSeconds": 135.2,
+    "pipelineSeconds": 129,
+    "passedFirstTime": 0,
+    "fullRuns": 19,
+    "ladderSteps": 7,
+    "repairRounds": 1,
+    "compileRepairs": 1,
+    "errorsBefore": 2,
+    "warnsBefore": 1,
+    "firstRunErrors": 2,
+    "errorsShipped": 0,
+    "warnsShipped": 9,
+    "cuts": 12,
+    "staticRemovals": 0,
+    "regionsAuthored": 4,
+    "regionsKept": 1,
+    "regionsKeptShare": 0.25,
+    "textIssuesBefore": 0,
+    "textIssuesAfter": 0,
+    "comprehensionPassed": 1,
+    "calls": 16,
+    "failedCalls": 0,
+    "schemaSlips": 0,
+    "retries": 0,
+    "truncatedCalls": 0,
+    "tokensOut": 15493,
+    "degradedStages": 0,
+    "slotsResolved": 43,
+    "slotsGenerated": 0,
+    "slotsMissing": 0,
+    "distinctAssets": 109,
+    "entityKinds": 7,
+    "decorCount": 77,
+    "distinctDecorSlots": 13,
+    "decorPer1000Tiles": 16.481,
+    "worldComplexity": 145,
+    "checklistPassed": 0.778
+   },
+   "flags": {
+    "path": "sure path",
+    "beforeBasis": "after model repair",
+    "view": "side",
+    "genre": "action_platformer"
+   },
+   "tallies": {
+    "issues": {
+     "quest.item_unobtainable": 1,
+     "playtest.unreachable": 1,
+     "inject.quest_stage": 1,
+     "checklist.fail": 1,
+     "dialogue.unreachable_node": 1,
+     "enemy.unused": 1,
+     "flag.unused": 1,
+     "item.key_unused": 1,
+     "item.unobtainable": 1,
+     "playtest.softlock": 1,
+     "progress.teach_order": 1,
+     "text.promise_unkept": 1,
+     "text.quest_giver_vague": 1
+    },
+    "cuts": {
+     "side quests cut: <id>": 1,
+     "N optional beats cut": 1,
+     "N hidden objects shown": 1,
+     "N gates opened": 1,
+     "region <id>: <id> -> <id>": 1,
+     "boss hush: toughness N, attacks one tier softer, N phases": 1,
+     "region <id>: N beats cut": 1,
+     "spine only: <id> -> twelve; regions cut: <id>, <id>; main quest talk -> defeat; ": 1,
+     "<id> (<id>), which the prompt asked for, kept: now in a chest in <id>": 1,
+     "single region: twelve; regions cut: <id>; main quest defeat": 1,
+     "<id> (dash), which the prompt asked for, kept: now in a chest in twelve": 1,
+     "<id> (<id>), which the prompt asked for, kept: now in a chest in twelve": 1
+    }
+   },
+   "excerpt": "The Unlit Hour (side): 1/4 regions, 1 quests, 4 enemies, 0 people, path sure path\nsimplified to make it playable: side quests cut: collect_glass_drops; 2 optional beats cut; 3 hidden objects shown; 2 gates opened; region weight_well: side_vertical -> side_linear; boss hush: toughne\nchanged: Cut to make the game playable: Ask Fen for the Wick Moth to guard you, or leave it guarding the bakery for a Bakery Roll.\nchanged: Cut to make the game playable: Light the Dawn Lamp at Twelve after you defeat Hush to bring morning back to Wick Row."
+  }
+ ],
+ "summary": {
+  "calls": {
+   "mean": 16,
+   "min": 16,
+   "max": 16,
+   "n": 1
+  },
+  "checklistPassed": {
+   "mean": 0.778,
+   "min": 0.778,
+   "max": 0.778,
+   "n": 1
+  },
+  "compileRepairs": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 1
+  },
+  "comprehensionPassed": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 1
+  },
+  "cuts": {
+   "mean": 12,
+   "min": 12,
+   "max": 12,
+   "n": 1
+  },
+  "decorCount": {
+   "mean": 77,
+   "min": 77,
+   "max": 77,
+   "n": 1
+  },
+  "decorPer1000Tiles": {
+   "mean": 16.481,
+   "min": 16.481,
+   "max": 16.481,
+   "n": 1
+  },
+  "degradedStages": {
+   "mean": 0,
+   "min": 0,
+   "max": 0,
+   "n": 1
+  },
+  "distinctAssets": {
+   "mean": 109,
+   "min": 109,
+   "max": 109,
+   "n": 1
+  },
+  "distinctDecorSlots": {
+   "mean": 13,
+   "min": 13,
+   "max": 13,
+   "n": 1
+  },
+  "entityKinds": {
+   "mean": 7,
+   "min": 7,
+   "max": 7,
+   "n": 1
+  },
+  "errorsBefore": {
+   "mean": 2,
+   "min": 2,
+   "max": 2,
+   "n": 1
+  },
+  "errorsShipped": {
+   "mean": 0,
+   "min": 0,
+   "max": 0,
+   "n": 1
+  },
+  "failedCalls": {
+   "mean": 0,
+   "min": 0,
+   "max": 0,
+   "n": 1
+  },
+  "firstRunErrors": {
+   "mean": 2,
+   "min": 2,
+   "max": 2,
+   "n": 1
+  },
+  "fullRuns": {
+   "mean": 19,
+   "min": 19,
+   "max": 19,
+   "n": 1
+  },
+  "gameSeconds": {
+   "mean": 135.2,
+   "min": 135.2,
+   "max": 135.2,
+   "n": 1
+  },
+  "gameUsd": {
+   "mean": 0.59914,
+   "min": 0.59914,
+   "max": 0.59914,
+   "n": 1
+  },
+  "ladderSteps": {
+   "mean": 7,
+   "min": 7,
+   "max": 7,
+   "n": 1
+  },
+  "ok": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 1
+  },
+  "passedFirstTime": {
+   "mean": 0,
+   "min": 0,
+   "max": 0,
+   "n": 1
+  },
+  "pipelineSeconds": {
+   "mean": 129,
+   "min": 129,
+   "max": 129,
+   "n": 1
+  },
+  "regionsAuthored": {
+   "mean": 4,
+   "min": 4,
+   "max": 4,
+   "n": 1
+  },
+  "regionsKept": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 1
+  },
+  "regionsKeptShare": {
+   "mean": 0.25,
+   "min": 0.25,
+   "max": 0.25,
+   "n": 1
+  },
+  "repairRounds": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 1
+  },
+  "retries": {
+   "mean": 0,
+   "min": 0,
+   "max": 0,
+   "n": 1
+  },
+  "schemaSlips": {
+   "mean": 0,
+   "min": 0,
+   "max": 0,
+   "n": 1
+  },
+  "seconds": {
+   "mean": 135.2,
+   "min": 135.2,
+   "max": 135.2,
+   "n": 1
+  },
+  "shipped": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 1
+  },
+  "slotsGenerated": {
+   "mean": 0,
+   "min": 0,
+   "max": 0,
+   "n": 1
+  },
+  "slotsMissing": {
+   "mean": 0,
+   "min": 0,
+   "max": 0,
+   "n": 1
+  },
+  "slotsResolved": {
+   "mean": 43,
+   "min": 43,
+   "max": 43,
+   "n": 1
+  },
+  "staticRemovals": {
+   "mean": 0,
+   "min": 0,
+   "max": 0,
+   "n": 1
+  },
+  "textIssuesAfter": {
+   "mean": 0,
+   "min": 0,
+   "max": 0,
+   "n": 1
+  },
+  "textIssuesBefore": {
+   "mean": 0,
+   "min": 0,
+   "max": 0,
+   "n": 1
+  },
+  "tokensOut": {
+   "mean": 15493,
+   "min": 15493,
+   "max": 15493,
+   "n": 1
+  },
+  "truncatedCalls": {
+   "mean": 0,
+   "min": 0,
+   "max": 0,
+   "n": 1
+  },
+  "usd": {
+   "mean": 0.59914,
+   "min": 0.59914,
+   "max": 0.59914,
+   "n": 1
+  },
+  "warnsBefore": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 1
+  },
+  "warnsShipped": {
+   "mean": 9,
+   "min": 9,
+   "max": 9,
+   "n": 1
+  },
+  "worldComplexity": {
+   "mean": 145,
+   "min": 145,
+   "max": 145,
+   "n": 1
+  }
+ },
+ "notes": [],
+ "limits": [
+  "One game per prompt per line-up: whole games vary a lot between runs of the same prompt on the same models (three runs of the same ten prompts with Claude shipped 8, 9 and 10 of 10 in docs/STATUS.md), so a difference of one game is noise.",
+  "Image generation is off: art comes only from the library, so the numbers show the text models and the library, not generated sprites.",
+  "No visual check and no screenshots: nothing here looks at the game in a browser, so draw calls and how the game reads on screen are not measured; visual complexity counts assets, decor and entity kinds in code.",
+  "Bugs before repair are counted from the game as written, checked statically again after the run, plus the errors the first playtest run listed (it lists at most three); when a model repair round ran before the playtests, only the repaired text is kept by the pipeline, so the count is a lower bound for that game.",
+  "SubQ Savant runs under a longer deadline and call caps (about 1.8 times the deadline, docs/PIPELINE.md), so its seconds are not held to the same limit as the other line-ups.",
+  "Dollars are the pipeline's metered list prices for intake and generation; models without a list price use their tier's fallback price and are marked estimated.",
+  "A partial run: 1 of the suite's 5 items."
+ ]
+}

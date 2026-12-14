@@ -1,0 +1,149 @@
+{
+ "job": "fb_poi_wilds_8",
+ "group": "fb_poi_wilds",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_lean_to_camp",
+   "kind": "prop",
+   "name": "Lean-To Camp",
+   "tags": [
+    "lean",
+    "camp",
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "branches",
+    "bedroll",
+    "beside",
+    "stone"
+   ],
+   "desc": "A lean-to of branches over a bedroll beside a stone fire ring.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "mountain"
+   ],
+   "file": "prop/prop_poi_lean_to_camp.webp",
+   "w": 512,
+   "h": 495,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 495,
+      "px": 256,
+      "py": 495
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.833,
+   "colors": [
+    "#372814",
+    "#774826",
+    "#a76738",
+    "#877827",
+    "#c88649"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "camp"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_wilds_8#0",
+    "batch": "fb_poi_wilds"
+   }
+  },
+  {
+   "id": "prop_poi_raider_camp",
+   "kind": "prop",
+   "name": "Raider Camp",
+   "tags": [
+    "raider",
+    "camp",
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "dark",
+    "hide",
+    "tents",
+    "behind"
+   ],
+   "desc": "A camp of dark hide tents behind a sharpened stake fence with a smoky fire.",
+   "biomes": [
+    "forest",
+    "mountain",
+    "swamp"
+   ],
+   "file": "prop/prop_poi_raider_camp.webp",
+   "w": 465,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 465,
+      "h": 512,
+      "px": 233,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.888,
+   "colors": [
+    "#583826",
+    "#885735",
+    "#b77846",
+    "#29170c",
+    "#d89659"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "camp",
+    "raider"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_wilds_8#0",
+    "batch": "fb_poi_wilds"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:05:04.954Z"
+}

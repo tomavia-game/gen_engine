@@ -1,0 +1,139 @@
+{
+ "job": "fb_poi_snow_1",
+ "group": "fb_poi_snow",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_timber_lodge",
+   "kind": "prop",
+   "name": "Timber Lodge",
+   "tags": [
+    "timber",
+    "lodge",
+    "poi",
+    "structure",
+    "building",
+    "snow",
+    "hangout",
+    "large",
+    "roofed"
+   ],
+   "desc": "A large snow-roofed timber lodge with a stone chimney and warm lit windows.",
+   "biomes": [
+    "snow",
+    "mountain"
+   ],
+   "file": "prop/prop_poi_timber_lodge.webp",
+   "w": 497,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 497,
+      "h": 512,
+      "px": 249,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.648,
+   "colors": [
+    "#e7d9d9",
+    "#975729",
+    "#683519",
+    "#391707",
+    "#a8a7c5"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "snow",
+    "hangout",
+    "lodge"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_snow_1#0",
+    "batch": "fb_poi_snow"
+   }
+  },
+  {
+   "id": "prop_poi_ice_fishing_hut",
+   "kind": "prop",
+   "name": "Ice Fishing Hut",
+   "tags": [
+    "ice",
+    "fishing",
+    "hut",
+    "poi",
+    "structure",
+    "building",
+    "snow",
+    "red",
+    "wooden"
+   ],
+   "desc": "A small red wooden ice fishing hut on a frozen lake beside a hole and a rod.",
+   "biomes": [
+    "snow"
+   ],
+   "file": "prop/snow/prop_poi_ice_fishing_hut.webp",
+   "w": 432,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 432,
+      "h": 512,
+      "px": 216,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 15,
+   "hueShare": 0.47,
+   "colors": [
+    "#a7b9c8",
+    "#b94a33",
+    "#f4eae4",
+    "#d8ba98",
+    "#893427"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "snow",
+    "fishing"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_snow_1#0",
+    "batch": "fb_poi_snow"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:05:40.037Z"
+}

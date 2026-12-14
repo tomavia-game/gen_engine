@@ -41,6 +41,7 @@ export function posePrompt(opts: { subject: string; cols: number; rows: number; 
     STYLE_BIBLE,
     `Subject: a character pose sheet of the SAME character drawn ${num(n)} times in a clean ${num(opts.cols)} by ${num(opts.rows)} grid with wide even gaps, side view facing right, identical size, proportions and colors in every cell, each pose fully separated and not touching the others or the image edge: ${opts.subject}${opts.scale ? `, ${opts.scale}` : ", chibi proportions with a compact body and large head"}.`,
     `Poses in reading order: ${opts.poses.map((p, i) => `${i + 1}) ${p}`).join("; ")}.`,
+    "Anything held or worn stays the same and stays in the same hand in every pose. No motion lines, no emphasis or surprise marks, no sparkles, no glow painted around lights.",
     "Transparent background.",
   ].join(" ");
 }

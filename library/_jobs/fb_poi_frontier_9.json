@@ -1,0 +1,142 @@
+{
+ "job": "fb_poi_frontier_9",
+ "group": "fb_poi_frontier",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_rodeo_gate",
+   "kind": "prop",
+   "name": "Rodeo Gate",
+   "tags": [
+    "rodeo",
+    "gate",
+    "poi",
+    "structure",
+    "building",
+    "frontier",
+    "race",
+    "arena",
+    "wooden",
+    "fence"
+   ],
+   "desc": "A rodeo arena gate of wooden fence rails with pennant flags.",
+   "biomes": [
+    "desert",
+    "farm"
+   ],
+   "file": "prop/prop_poi_rodeo_gate.webp",
+   "w": 512,
+   "h": 478,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 478,
+      "px": 256,
+      "py": 478
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.977,
+   "colors": [
+    "#784726",
+    "#a86836",
+    "#f5b668",
+    "#381808",
+    "#ca8447"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "frontier",
+    "race_start",
+    "rodeo",
+    "race"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_frontier_9#0",
+    "batch": "fb_poi_frontier"
+   }
+  },
+  {
+   "id": "prop_poi_river_landing",
+   "kind": "prop",
+   "name": "River Landing",
+   "tags": [
+    "river",
+    "landing",
+    "poi",
+    "structure",
+    "building",
+    "frontier",
+    "dock",
+    "fishing",
+    "ferry",
+    "wooden",
+    "flat"
+   ],
+   "desc": "A wooden river landing with a flat ferry raft and a fishing pole rest.",
+   "biomes": [
+    "desert",
+    "farm"
+   ],
+   "file": "prop/prop_poi_river_landing.webp",
+   "w": 512,
+   "h": 435,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 435,
+      "px": 256,
+      "py": 435
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.894,
+   "colors": [
+    "#d99656",
+    "#784926",
+    "#a76937",
+    "#482a16",
+    "#688479"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "frontier",
+    "dock",
+    "fishing",
+    "ferry"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_frontier_9#0",
+    "batch": "fb_poi_frontier"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:04:33.096Z"
+}

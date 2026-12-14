@@ -13,7 +13,7 @@ import { BudgetExceeded, type ImageClient } from "./client";
 import { buildManifest, validateManifest } from "./manifest";
 import { MAX_SIZE, assetFrom, footCenter, pivotOf, processRaster } from "./process";
 import { type Box, type Raster, alphaBox, blank, blit, crop, decode, encodeWebp, fit, resize, trim } from "./raster";
-import { calm, checkSeams, repairAxis } from "./seams";
+import { calm, checkSeams, matchEdges, repairAxis } from "./seams";
 import { describeProblems, sliceSheet } from "./slice";
 import type { Entry, Job } from "./taxonomy/jobs";
 
@@ -240,7 +240,7 @@ async function processTexture(img: Raster, job: Job, attempt: number): Promise<P
   const { img: calmed, std } = calm(img, 0.11);
   if (std > 0.2) soft.push(`busy texture (std ${std.toFixed(2)})`);
   // Always repair: a texture can pass at full size and still show a seam after downscaling.
-  const fixed = repairAxis(repairAxis(calmed, "x", 0.35), "y", 0.35);
+  const fixed = job.seam === "match" ? matchEdges(matchEdges(calmed, "x"), "y") : repairAxis(repairAxis(calmed, "x", 0.35), "y", 0.35);
   const small = await resize(fixed, 512, 512);
   const after = checkSeams(small, "xy", 1.6);
   if (!after.ok) hard.push(`seams x ${after.x.toFixed(2)} y ${after.y?.toFixed(2)}`);
@@ -289,8 +289,18 @@ async function processBackdrop(img: Raster, job: Job, attempt: number): Promise<
   return { outputs: [{ asset, file: await encodeWebp(out, 72) }], hard, soft };
 }
 
+/** Alpha below this is backdrop residue, not paint. */
+export const FAINT_ALPHA = 20;
+
+function clearFaint(img: Raster): void {
+  for (let i = 3; i < img.data.length; i += 4) if (img.data[i] < FAINT_ALPHA) img.data[i] = 0;
+}
+
 export async function processJobImage(png: Uint8Array, job: Job, attempt: number): Promise<Processed> {
   const img = await decode(png);
+  // The image model sometimes leaves a barely visible wash of its backdrop behind a drawing
+  // (alpha 1 to 40 over a third of the frame): it shows as a pale box on dark ground. Cut it.
+  if (job.type !== "texture") clearFaint(img);
   switch (job.type) {
     case "sheet": return processSheet(img, job, attempt);
     case "poses": return processPoses(img, job, attempt);

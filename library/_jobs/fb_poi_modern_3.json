@@ -1,0 +1,143 @@
+{
+ "job": "fb_poi_modern_3",
+ "group": "fb_poi_modern",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_body_shop",
+   "kind": "prop",
+   "name": "Body Shop",
+   "tags": [
+    "body",
+    "shop",
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "garage",
+    "bay",
+    "repair",
+    "roll",
+    "doors"
+   ],
+   "desc": "A two-bay repair garage with roll-up doors, stacked tyres and a car lift inside.",
+   "biomes": [
+    "city",
+    "downtown",
+    "suburbs"
+   ],
+   "file": "prop/prop_poi_body_shop.webp",
+   "w": 512,
+   "h": 395,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 395,
+      "px": 256,
+      "py": 395
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.882,
+   "colors": [
+    "#e7c7a9",
+    "#574739",
+    "#d67857",
+    "#786558",
+    "#382519"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "garage",
+    "shop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_modern_3#0",
+    "batch": "fb_poi_modern"
+   }
+  },
+  {
+   "id": "prop_poi_boatyard_shed",
+   "kind": "prop",
+   "name": "Boatyard Shed",
+   "tags": [
+    "boatyard",
+    "shed",
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "garage",
+    "workshop",
+    "harbor",
+    "tall",
+    "corrugated",
+    "boat"
+   ],
+   "desc": "A tall corrugated boatyard shed with a boat on a cradle and a winch.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_poi_boatyard_shed.webp",
+   "w": 430,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 430,
+      "h": 512,
+      "px": 215,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.617,
+   "colors": [
+    "#3b3736",
+    "#a86938",
+    "#657c84",
+    "#664a36",
+    "#f5d5a8"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "garage",
+    "workshop",
+    "harbor"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_modern_3#0",
+    "batch": "fb_poi_modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:02:30.783Z"
+}

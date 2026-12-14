@@ -1,0 +1,128 @@
+{
+ "job": "fb_enm_shield_trooper",
+ "group": "fb_foes_scifi",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_fb_shield_trooper",
+   "kind": "enemy",
+   "name": "Shield Trooper",
+   "tags": [
+    "shield",
+    "trooper",
+    "enemy",
+    "scifi",
+    "shielded",
+    "guard",
+    "security",
+    "soldier",
+    "armoured",
+    "blue",
+    "grey",
+    "glowing",
+    "adult",
+    "colony"
+   ],
+   "desc": "A scifi enemy, an adult colony security trooper in grey armour behind a tall glowing blue energy shield holding a stun baton; suits the shielded, guard archetypes.",
+   "biomes": [
+    "space_station",
+    "lab",
+    "alien"
+   ],
+   "file": "enemy/enm_fb_shield_trooper.webp",
+   "w": 1298,
+   "h": 306,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 2,
+      "w": 168,
+      "h": 304,
+      "px": 82,
+      "py": 304
+     }
+    ],
+    "walk": [
+     {
+      "x": 170,
+      "y": 12,
+      "w": 187,
+      "h": 294,
+      "px": 92,
+      "py": 294
+     },
+     {
+      "x": 359,
+      "y": 15,
+      "w": 171,
+      "h": 291,
+      "px": 92,
+      "py": 291
+     }
+    ],
+    "tell": [
+     {
+      "x": 532,
+      "y": 0,
+      "w": 223,
+      "h": 306,
+      "px": 101,
+      "py": 306
+     }
+    ],
+    "attack": [
+     {
+      "x": 757,
+      "y": 36,
+      "w": 327,
+      "h": 270,
+      "px": 102,
+      "py": 270
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1086,
+      "y": 29,
+      "w": 212,
+      "h": 277,
+      "px": 127,
+      "py": 277
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 18,
+   "hueShare": 0.323,
+   "colors": [
+    "#494648",
+    "#39241b",
+    "#776a67",
+    "#988985",
+    "#b5a59b"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#7fd8ff"
+   },
+   "roles": [
+    "humanoid",
+    "security",
+    "soldier",
+    "armoured",
+    "scifi",
+    "shielded",
+    "guard"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enm_shield_trooper#0",
+    "batch": "fb_foes_scifi"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:17:43.377Z"
+}

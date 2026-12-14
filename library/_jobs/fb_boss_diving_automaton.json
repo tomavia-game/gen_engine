@@ -1,0 +1,115 @@
+{
+ "job": "fb_boss_diving_automaton",
+ "group": "fb_bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_diving_automaton",
+   "kind": "boss",
+   "name": "Diving Automaton",
+   "tags": [
+    "diving",
+    "automaton",
+    "suit",
+    "helmet",
+    "brass",
+    "boss",
+    "sea",
+    "robot",
+    "construct",
+    "giant",
+    "green",
+    "teal",
+    "glowing",
+    "charge",
+    "slam"
+   ],
+   "desc": "A sea boss, a giant diving-suit automaton with a green-brass riveted hull, a round glass helmet glowing teal and dripping hoses; suits charge, slam, aimed_burst attack patterns.",
+   "biomes": [
+    "beach",
+    "underwater",
+    "factory",
+    "lab",
+    "space_station",
+    "city",
+    "sewer"
+   ],
+   "file": "boss/bos_diving_automaton.webp",
+   "w": 1722,
+   "h": 972,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 2,
+      "w": 435,
+      "h": 480,
+      "px": 223,
+      "py": 480
+     }
+    ],
+    "tell": [
+     {
+      "x": 437,
+      "y": 2,
+      "w": 560,
+      "h": 480,
+      "px": 322,
+      "py": 480
+     }
+    ],
+    "attack": [
+     {
+      "x": 999,
+      "y": 0,
+      "w": 723,
+      "h": 482,
+      "px": 301,
+      "py": 482
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 484,
+      "w": 596,
+      "h": 488,
+      "px": 249,
+      "py": 488
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 31,
+   "hueShare": 0.84,
+   "colors": [
+    "#473629",
+    "#785637",
+    "#281b17",
+    "#a87539",
+    "#c89756"
+   ],
+   "light": {
+    "r": 2,
+    "color": "#a0d8ff"
+   },
+   "roles": [
+    "boss",
+    "robot",
+    "construct",
+    "giant",
+    "charge",
+    "slam",
+    "aimed_burst"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_boss_diving_automaton#0",
+    "batch": "fb_bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:26:29.252Z"
+}

@@ -19,7 +19,7 @@ import { EMPTY_MANIFEST, type PutOptions, type Storage, type StoredGame, type St
  *   job#<id>      / job        doc (JSON string), status, ttl 30 days
  *   game#<id>     / game       doc (JSON string); published games also carry
  *                              gsi1pk="published", gsi1sk=publishedAt for the library listing,
- *                              and ver (the version number) for conditional publishes
+ *                              with ver (the version number, for reading) and rev (the write counter every write is conditional on)
  *   refs          / <gameId>   doc (JSON string): the game's reference card; one Query reads them all
  *   ctr#<name>    / ctr        n (number), ttl          per-IP daily jobs, daily spend
  *   shots#<jobId> / s<index>   label, dataUrl, ttl 1 day  one item per shot (each < 400 KB),
@@ -94,40 +94,41 @@ export class AwsStorage implements Storage {
   }
 
   async getGame(id: string): Promise<StoredGame | null> {
-    const res = await this.ddb.send(new GetCommand({ TableName: this.table, Key: { pk: `game#${id}`, sk: "game" } }));
+    // Consistent: a writer must never condition its write on, or copy fields from, an older copy.
+    const res = await this.ddb.send(new GetCommand({ TableName: this.table, Key: { pk: `game#${id}`, sk: "game" }, ConsistentRead: true }));
     return res.Item ? (JSON.parse(res.Item.doc as string) as StoredGame) : null;
   }
 
-  private gameItem(game: StoredGame) {
+  private gameItem(game: StoredGame, rev: number) {
     return {
       pk: `game#${game.id}`,
       sk: "game",
       ver: game.version,
-      doc: JSON.stringify(game),
+      rev,
+      doc: JSON.stringify({ ...game, rev }),
       ...(game.published ? { gsi1pk: "published", gsi1sk: game.publishedAt ?? game.createdAt } : {}),
     };
   }
 
   async putGame(game: StoredGame): Promise<void> {
-    await this.ddb.send(new PutCommand({ TableName: this.table, Item: this.gameItem(game) }));
+    const rev = (game.rev ?? 0) + 1;
+    await this.ddb.send(new PutCommand({ TableName: this.table, Item: this.gameItem(game, rev) }));
+    game.rev = rev;
   }
 
-  async putGameIf(game: StoredGame, expectedVersion: number | null): Promise<boolean> {
+  async putGameIf(game: StoredGame, expected: StoredGame | null): Promise<boolean> {
+    const rev = (expected?.rev ?? 0) + 1;
+    // The condition is on the write counter alone. A record written before the counter existed has no
+    // `rev` attribute; its reader saw none either, and the first conditional write gives it one.
+    const condition =
+      expected === null
+        ? { ConditionExpression: "attribute_not_exists(pk)" }
+        : expected.rev === undefined
+          ? { ConditionExpression: "attribute_exists(pk) AND attribute_not_exists(#r)", ExpressionAttributeNames: { "#r": "rev" } }
+          : { ConditionExpression: "#r = :r", ExpressionAttributeNames: { "#r": "rev" }, ExpressionAttributeValues: { ":r": expected.rev } };
     try {
-      await this.ddb.send(
-        new PutCommand({
-          TableName: this.table,
-          Item: this.gameItem(game),
-          // Records written before `ver` existed carry none: they are all version 0 drafts or
-          // hand-published games, and the first conditional write gives them the attribute.
-          ...(expectedVersion === null
-            ? { ConditionExpression: "attribute_not_exists(pk)" }
-            : {
-                ConditionExpression: "attribute_exists(pk) AND (ver = :v OR attribute_not_exists(ver))",
-                ExpressionAttributeValues: { ":v": expectedVersion },
-              }),
-        }),
-      );
+      await this.ddb.send(new PutCommand({ TableName: this.table, Item: this.gameItem(game, rev), ...condition }));
+      game.rev = rev;
       return true;
     } catch (err) {
       if (err instanceof ConditionalCheckFailedException || (err as { name?: string }).name === "ConditionalCheckFailedException") return false;

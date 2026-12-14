@@ -1,0 +1,123 @@
+{
+ "job": "fb_veh_pack_mule",
+ "group": "fb_vehicles",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_fb_pack_mule",
+   "kind": "vehicle",
+   "name": "Pack Mule",
+   "tags": [
+    "pack",
+    "mule",
+    "vehicle",
+    "mount",
+    "frontier",
+    "rural",
+    "medieval",
+    "cargo",
+    "grey",
+    "brown",
+    "long",
+    "ears",
+    "directional"
+   ],
+   "desc": "Mount: grey-brown pack mule with long ears carrying saddlebags, a bedroll and a cooking pot, no rider. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_pack_mule.webp",
+   "w": 1579,
+   "h": 384,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 50,
+      "w": 190,
+      "h": 334,
+      "px": 95,
+      "py": 334
+     },
+     {
+      "x": 192,
+      "y": 55,
+      "w": 219,
+      "h": 329,
+      "px": 110,
+      "py": 329
+     },
+     {
+      "x": 413,
+      "y": 79,
+      "w": 364,
+      "h": 305,
+      "px": 182,
+      "py": 305
+     },
+     {
+      "x": 779,
+      "y": 3,
+      "w": 231,
+      "h": 381,
+      "px": 116,
+      "py": 381
+     },
+     {
+      "x": 1012,
+      "y": 0,
+      "w": 181,
+      "h": 384,
+      "px": 91,
+      "py": 384
+     }
+    ],
+    "top": [
+     {
+      "x": 1195,
+      "y": 164,
+      "w": 384,
+      "h": 220,
+      "px": 192,
+      "py": 110
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 50,
+      "w": 190,
+      "h": 334,
+      "px": 95,
+      "py": 334
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.948,
+   "colors": [
+    "#896856",
+    "#37241a",
+    "#674938",
+    "#a98469",
+    "#e7ba86"
+   ],
+   "roles": [
+    "mount",
+    "vehicle",
+    "frontier",
+    "rural",
+    "medieval",
+    "mule"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_pack_mule#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-14T07:23:10.002Z"
+}

@@ -1,0 +1,121 @@
+{
+ "job": "fb_chr_farmhand",
+ "group": "fb_folk_rural",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_farmhand",
+   "kind": "character",
+   "name": "Farmhand",
+   "tags": [
+    "farmhand",
+    "npc",
+    "adult",
+    "man",
+    "rural",
+    "pedestrian",
+    "farm",
+    "worker",
+    "countryside",
+    "blue",
+    "sunburnt",
+    "straw",
+    "hat",
+    "character"
+   ],
+   "desc": "NPC and passer-by of a rural place: a sunburnt adult man farmhand with a straw hat, a faded blue work shirt, canvas trousers and dusty boots carrying a pitchfork.",
+   "biomes": [
+    "farm",
+    "meadow",
+    "village",
+    "suburbs"
+   ],
+   "file": "character/chr_fb_farmhand.webp",
+   "w": 1051,
+   "h": 338,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 18,
+      "w": 120,
+      "h": 320,
+      "px": 70,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 122,
+      "y": 21,
+      "w": 185,
+      "h": 317,
+      "px": 94,
+      "py": 317
+     },
+     {
+      "x": 309,
+      "y": 22,
+      "w": 185,
+      "h": 316,
+      "px": 94,
+      "py": 316
+     }
+    ],
+    "cast": [
+     {
+      "x": 496,
+      "y": 9,
+      "w": 187,
+      "h": 329,
+      "px": 76,
+      "py": 329
+     },
+     {
+      "x": 685,
+      "y": 0,
+      "w": 183,
+      "h": 338,
+      "px": 77,
+      "py": 338
+     }
+    ],
+    "hurt": [
+     {
+      "x": 870,
+      "y": 15,
+      "w": 181,
+      "h": 323,
+      "px": 96,
+      "py": 323
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 28,
+   "hueShare": 0.855,
+   "colors": [
+    "#886647",
+    "#d4ab76",
+    "#472a17",
+    "#b68958",
+    "#67452a"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "rural",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_farmhand#1",
+    "batch": "fb_folk_rural"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:16:01.600Z"
+}

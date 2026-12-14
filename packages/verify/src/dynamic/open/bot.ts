@@ -85,6 +85,9 @@ export interface BossStart {
 /** What to do next, with a label for reports ("m1_wheels stage 1: ..."). */
 export type Director = (bot: OpenBot) => { goal: Goal; label: string };
 
+/** Ticks a hunt keeps clearing whatever else is hostile in the area after finding no way to its own targets. */
+const SWEEP_TICKS = 15 * 60;
+
 export class OpenBot {
   readonly body: Bot;
   readonly sim: Sim;
@@ -448,6 +451,9 @@ export class OpenBot {
     return res;
   }
 
+  /** Hunting everything hostile in the area for a while, after no way was found to the enemies a hunt goal names. */
+  private sweep = { key: "", until: 0 };
+
   stuckInfo(note: string): OpenStuck {
     const p = this.me();
     const a = this.area();
@@ -570,18 +576,11 @@ export class OpenBot {
     const text = g ? `${g.instruction} ${g.reason ?? ""} ${g.how ?? ""}`.trim() : "";
     if (text && text !== this.guideText) {
       this.guideText = text;
-      // Counters and distances tick in the text ("Place 3 more planks"): a person reads an instruction once,
-      // and a glance does for one they have read before.
-      const gist = text.replace(/\d+(\.\d+)?/g, "#");
-      if (!this.readTexts.has(gist)) {
-        this.readTexts.add(gist);
-        // Under pressure (at the wheel, against a clock, keeping something in sight) it is read on the move.
-        if (this.humanSituation().danger) h.tally.readSeconds += h.readFor(text);
-        else h.pause(h.readFor(text));
-      }
+      // A new instruction, its reason and (the first time) its how line; under pressure it is read on the move
+      // (Human.filter pays what is owed off while moving).
+      h.pause(h.readGuide(g!.instruction, g!.reason ?? "", g!.how ?? ""));
     }
   }
-  private readonly readTexts = new Set<string>();
   /**
    * The moment as the person's hands see it (Bot.situation). Under pressure they do not stop to read or look
    * around, and a pause owed is not taken until it is over: following something they must keep in sight (a tail,
@@ -1079,7 +1078,15 @@ export class OpenBot {
       }
       case "hunt":
       case "boss": {
-        const f = this.body.combat.update(null, { boss: g.kind === "boss" ? g.ref : undefined, huntRefs: g.kind === "hunt" ? g.refs : undefined, provoke: true, engageR: 14 });
+        // No way to the enemies asked for while others still stand here: a room that stays shut until it is
+        // cleared (a `clear` gate on its door) opens only when those are down, so they are hunted first, as a
+        // person told "defeat every enemy here" by the guide would (the "make GTA" finale, seed 9153: one
+        // gunner at 9 hp kept the bot from the last two guards in the next room).
+        if (g.kind === "hunt" && this.nav().lastNote.startsWith("no walkable path")) this.sweep = { key: goalKey(g), until: st.tick + SWEEP_TICKS };
+        const sweeping = g.kind === "hunt" && this.sweep.key === goalKey(g) && st.tick < this.sweep.until;
+        const others = sweeping ? [...new Set(st.entities.filter((e) => e.kind === "enemy" && e.hp > 0 && (e.flags & Flag.Hostile) !== 0 && !(e.flags & Flag.Hidden)).map((e) => e.ref))] : [];
+        const hunted = g.kind === "hunt" ? (others.length ? [...new Set([...g.refs, ...others])] : g.refs) : [];
+        const f = this.body.combat.update(null, { boss: g.kind === "boss" ? g.ref : undefined, huntRefs: g.kind === "hunt" ? hunted : undefined, provoke: true, engageR: 14 });
         if (f.engaged && this.driving()) {
           this.driver.getOut();
           return null;
@@ -1105,11 +1112,13 @@ export class OpenBot {
         let foe = this.body.combat.target;
         // Hunting foes that hide until approached (ambushers): walk up to the nearest one, as a person
         // searching the place would, so it shows itself.
-        if (g.kind === "hunt" && !(foe && foe.hp > 0 && g.refs.includes(foe.ref))) {
+        if (g.kind === "hunt" && !(foe && foe.hp > 0 && hunted.includes(foe.ref))) {
           const me = this.me();
           let bd = Infinity;
           for (const e of st.entities) {
-            if (e.kind !== "enemy" || e.hp <= 0 || !g.refs.includes(e.ref)) continue;
+            if (e.kind !== "enemy" || e.hp <= 0) continue;
+            // While sweeping the room, the enemies in the way come first: the ones asked for cannot be reached yet.
+            if (sweeping && others.length ? g.refs.includes(e.ref) || !others.includes(e.ref) || !(e.flags & Flag.Hostile) : !g.refs.includes(e.ref)) continue;
             const d = Math.hypot(e.x - me.x, e.y - me.y);
             if (d < bd) (bd = d), (foe = e);
           }

@@ -1,0 +1,120 @@
+{
+ "job": "fb_chr_ferryman",
+ "group": "fb_folk_haunted",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_ferryman",
+   "kind": "character",
+   "name": "Ferryman",
+   "tags": [
+    "ferryman",
+    "npc",
+    "adult",
+    "man",
+    "haunted",
+    "pedestrian",
+    "river",
+    "swamp",
+    "boat",
+    "spooky",
+    "dark",
+    "tall",
+    "thin",
+    "old",
+    "long"
+   ],
+   "desc": "NPC and passer-by of a haunted open world: a tall thin old man ferryman in a long dark coat with a punt pole and a small hanging lantern.",
+   "biomes": [
+    "haunted",
+    "swamp",
+    "crypt"
+   ],
+   "file": "character/chr_fb_ferryman.webp",
+   "w": 953,
+   "h": 326,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 6,
+      "w": 124,
+      "h": 320,
+      "px": 54,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 126,
+      "y": 8,
+      "w": 172,
+      "h": 318,
+      "px": 86,
+      "py": 318
+     },
+     {
+      "x": 300,
+      "y": 11,
+      "w": 182,
+      "h": 315,
+      "px": 91,
+      "py": 315
+     }
+    ],
+    "cast": [
+     {
+      "x": 484,
+      "y": 0,
+      "w": 155,
+      "h": 326,
+      "px": 46,
+      "py": 326
+     },
+     {
+      "x": 641,
+      "y": 0,
+      "w": 153,
+      "h": 326,
+      "px": 50,
+      "py": 326
+     }
+    ],
+    "hurt": [
+     {
+      "x": 796,
+      "y": 5,
+      "w": 157,
+      "h": 321,
+      "px": 72,
+      "py": 321
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 28,
+   "hueShare": 0.871,
+   "colors": [
+    "#5b534b",
+    "#865a36",
+    "#583a24",
+    "#e8a36a",
+    "#987755"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "haunted"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_ferryman#1",
+    "batch": "fb_folk_haunted"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:43:45.712Z"
+}

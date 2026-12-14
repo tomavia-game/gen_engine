@@ -1,0 +1,140 @@
+{
+ "job": "fb_poi_frontier_5",
+ "group": "fb_poi_frontier",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_ranch_house",
+   "kind": "prop",
+   "name": "Ranch House",
+   "tags": [
+    "ranch",
+    "house",
+    "poi",
+    "structure",
+    "building",
+    "frontier",
+    "home",
+    "safehouse",
+    "low",
+    "long",
+    "porch"
+   ],
+   "desc": "A low ranch house with a long porch, a rocking chair and a windmill pump behind.",
+   "biomes": [
+    "desert",
+    "farm"
+   ],
+   "file": "prop/prop_poi_ranch_house.webp",
+   "w": 468,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 468,
+      "h": 512,
+      "px": 234,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.84,
+   "colors": [
+    "#381907",
+    "#996538",
+    "#673719",
+    "#c7663b",
+    "#d88757"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "frontier",
+    "home",
+    "safehouse",
+    "ranch"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_frontier_5#0",
+    "batch": "fb_poi_frontier"
+   }
+  },
+  {
+   "id": "prop_poi_adobe_house",
+   "kind": "prop",
+   "name": "Adobe House",
+   "tags": [
+    "adobe",
+    "house",
+    "poi",
+    "structure",
+    "building",
+    "frontier",
+    "property",
+    "walled",
+    "yard",
+    "blank"
+   ],
+   "desc": "An adobe house with a small walled yard and a blank board by the gate.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "prop/desert/prop_poi_adobe_house.webp",
+   "w": 512,
+   "h": 435,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 435,
+      "px": 256,
+      "py": 435
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.855,
+   "colors": [
+    "#e8985a",
+    "#f7b778",
+    "#b66938",
+    "#884a26",
+    "#673619"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "frontier",
+    "property",
+    "adobe"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_frontier_5#0",
+    "batch": "fb_poi_frontier"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:04:22.444Z"
+}

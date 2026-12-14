@@ -15,8 +15,11 @@
  * - open.supply_short: abundance is raised on the blocks that supply a short item.
  * - open.gate_promise: a story mission that says it opens a district, and sets a flag nothing reads, seals
  *   that district behind the flag (sealPromised), when nothing that comes before it needs the district.
+ * - open.finale_open, open.key_opens_nothing: the special region the finale ends in is shut behind the key or
+ *   flag the story hands out, else behind the mission before the finale (sealFinale); a key that still opens
+ *   nothing becomes a plain story item.
  */
-import { openingDistricts, sealedDistricts, supplyEstimate } from "@gen/verify";
+import { finaleSeal, idleKeys, openingDistricts, sealedDistricts, supplyEstimate } from "@gen/verify";
 import type { GameSpec, Gate, Item, Npc, Quest, Region } from "@gen/spec";
 import { regionOrder } from "../solver";
 
@@ -185,5 +188,24 @@ export function sealPromised(regions: Region[], start: string, quests: Quest[], 
         break;
       }
     }
+  }
+}
+
+/**
+ * Study round A (ringside-couriers-03): the place the story ends in stood open from the first minute and its
+ * key opened nothing. The rule is `finaleSeal` in @gen/verify (which gate, and when the place is open on
+ * purpose); here it is applied. Works on compile's parts and on a whole spec (the static repair).
+ */
+export function sealFinale(s: Parameters<typeof finaleSeal>[0] & Pick<GameSpec, "items">, fix: (m: string) => void): void {
+  const seal = finaleSeal(s);
+  if (seal) {
+    for (const w of seal.ways) s.regions[w.from]!.connections[w.conn]!.gate = { ...seal.gate };
+    const what = seal.by === "key" ? `the key ${seal.gate.ref} the story hands out` : seal.by === "flag" ? `the flag ${seal.gate.ref} a story mission sets` : `the mission before the finale (${seal.gate.ref})`;
+    fix(`open world: ${seal.region}, where the story ends, was open from the start; the way in is shut behind ${what}`);
+  }
+  for (const id of idleKeys(s)) {
+    const it = s.items.find((i) => i.id === id)!;
+    it.kind = "quest";
+    fix(`open world: key ${id} opened nothing; it is a plain story item now`);
   }
 }

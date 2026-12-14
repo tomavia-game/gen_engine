@@ -1,0 +1,67 @@
+{
+ "job": "fb_street_jungle_sidewalk",
+ "group": "fb_street",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_fb_jungle_sidewalk",
+   "kind": "texture",
+   "name": "Jungle Sidewalk",
+   "tags": [
+    "jungle",
+    "sidewalk",
+    "texture",
+    "seamless",
+    "street",
+    "dark",
+    "raised",
+    "path",
+    "edge",
+    "split",
+    "top view"
+   ],
+   "desc": "Seamless sidewalk texture for jungle: a raised path edge of split bamboo poles laid crosswise on dark earth.",
+   "biomes": [
+    "jungle"
+   ],
+   "file": "texture/jungle/tex_fb_jungle_sidewalk.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 43,
+   "hueShare": 0.934,
+   "colors": [
+    "#b69959",
+    "#675847",
+    "#898548",
+    "#ccb275",
+    "#433e3a"
+   ],
+   "roles": [
+    "sidewalk",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_street_jungle_sidewalk#0",
+    "batch": "fb_street"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-14T07:10:36.710Z"
+}

@@ -50,8 +50,8 @@ export function openPlaytestStage(ctx: StageContext): void {
   for (const r of rep.runs) ctx.report.playtests.push(asPlaytest(r));
   ctx.report.issues.push(...openIssues(ctx.spec, rep));
   // Stream G: the difficulty's profile, once the mid bot has proved the missions (open/human.ts).
-  // Opt-in until its budget is deterministic and the stored open worlds pass with it (HumanOptions.open).
-  if (ctx.options.human?.off !== true && ctx.options.human?.open === true) {
+  // On unless switched off (HumanOptions.open: false, or the whole stage with human.off).
+  if (ctx.options.human?.off !== true && ctx.options.human?.open !== false) {
     const h = openHumanForStage(ctx.spec, rep, (seed) => worldFor(ctx, seed), plan, { budgetMs: ctx.options.human?.budgetMs, seeds: ctx.options.human?.seeds });
     ctx.report.issues.push(...h.issues);
     if (h.result) {

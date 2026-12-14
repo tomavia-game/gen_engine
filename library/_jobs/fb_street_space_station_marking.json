@@ -1,0 +1,63 @@
+{
+ "job": "fb_street_space_station_marking",
+ "group": "fb_street",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_fb_space_station_marking",
+   "kind": "texture",
+   "name": "Space Station Lane Marking",
+   "tags": [
+    "lane",
+    "marking",
+    "road",
+    "strip",
+    "space station",
+    "cyan",
+    "glowing",
+    "paint",
+    "dashes",
+    "street",
+    "top view"
+   ],
+   "desc": "Lane marking strip for space_station roads, tiles along the road: a single row of evenly spaced short glowing cyan light strips.",
+   "biomes": [
+    "space_station"
+   ],
+   "file": "texture/space_station/tex_fb_space_station_marking.webp",
+   "w": 1024,
+   "h": 12,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 12,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.25,
+   "facing": "none",
+   "hue": 181,
+   "hueShare": 1,
+   "colors": [
+    "#00f7fb"
+   ],
+   "roles": [
+    "marking",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_street_space_station_marking#1",
+    "batch": "fb_street"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-14T07:40:22.433Z"
+}

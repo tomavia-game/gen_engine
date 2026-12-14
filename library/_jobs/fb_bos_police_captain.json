@@ -1,0 +1,109 @@
+{
+ "job": "fb_bos_police_captain",
+ "group": "fb_bosses_open",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_fb_police_captain",
+   "kind": "boss",
+   "name": "Police Captain",
+   "tags": [
+    "police",
+    "captain",
+    "boss",
+    "modern",
+    "man",
+    "law",
+    "gun",
+    "summon",
+    "aimed burst",
+    "charge",
+    "white",
+    "black",
+    "tall",
+    "adult"
+   ],
+   "desc": "A modern boss, a tall adult man police captain with greying hair, a long black coat over a white dress shirt and a peaked cap holding a pistol; suits summon, aimed_burst, charge attack patterns.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "boss/bos_fb_police_captain.webp",
+   "w": 1735,
+   "h": 508,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 245,
+      "h": 508,
+      "px": 120,
+      "py": 508
+     }
+    ],
+    "tell": [
+     {
+      "x": 247,
+      "y": 27,
+      "w": 469,
+      "h": 481,
+      "px": 253,
+      "py": 481
+     }
+    ],
+    "attack": [
+     {
+      "x": 718,
+      "y": 63,
+      "w": 646,
+      "h": 445,
+      "px": 264,
+      "py": 445
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1366,
+      "y": 11,
+      "w": 369,
+      "h": 497,
+      "px": 208,
+      "py": 497
+     }
+    ]
+   },
+   "tiles": 3.2,
+   "facing": "right",
+   "hue": 11,
+   "hueShare": 0.848,
+   "colors": [
+    "#483836",
+    "#291b17",
+    "#66524b",
+    "#dcaa85",
+    "#e3cbba"
+   ],
+   "roles": [
+    "boss",
+    "humanoid",
+    "law",
+    "police",
+    "gun",
+    "modern",
+    "summon",
+    "aimed_burst",
+    "charge"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_bos_police_captain#0",
+    "batch": "fb_bosses_open"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:20:29.790Z"
+}

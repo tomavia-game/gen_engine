@@ -34,12 +34,21 @@ export interface SlotNeed {
 /** Words of a modern, neon or science-fiction game: its streets are the modern city's, not the old town's. */
 const MODERN = /\b(neon|cyber\w*|sci-?fi|science fiction|futur\w*|hologram\w*|holo|synthwave|megacity|mega-city|corporate|corporation|android|androids|modern|skyscraper\w*|high-tech|hi-tech)\b/;
 
+const WOODS = new Set(["forest", "autumn_woods"]);
+const SPOOKY = /\b(haunted|spooky|cursed|ghostly|eerie)\b/;
+
 /**
  * The art set a biome should draw from for this game's theme. The old-town `city` art (cobbles, gas lamps)
  * is the only street a regional game can name (the modern biomes are open-world vocabulary), so a neon hub was drawn as a Victorian lane (issue #27);
  * a modern or neon game's city draws the modern downtown set, which covers every world slot of it.
  */
 export function themeArtBiome(spec: GameSpec, biome: string): string | undefined {
+  // A wood the game itself calls haunted (in its title, its tagline or the region's name) draws the dark
+  // forest set, not the sunny one: "a haunted forest" used to come out as a meadow by day.
+  if (WOODS.has(biome)) {
+    const named = [spec.meta.title, spec.meta.tagline, ...spec.regions.filter((r) => r.biome === biome).map((r) => r.name)].join(" ").toLowerCase();
+    return SPOOKY.test(named) ? "haunted" : undefined;
+  }
   // Open worlds name the modern biomes themselves; their `city` districts are old towns on purpose.
   if (biome !== "city" || spec.open) return undefined;
   const words = [spec.meta.title, spec.meta.tagline, spec.meta.synopsis, spec.meta.tone, spec.player.look.tags, ...spec.regions.map((r) => r.name)].join(" ").toLowerCase();
@@ -66,7 +75,7 @@ export function entitySlots(spec: GameSpec): SlotNeed[] {
   const finalBoss = spec.win.kind === "boss" ? spec.win.ref : spec.regions.map((r) => r.boss).filter(Boolean).pop();
   const startBiome = spec.regions.find((r) => r.id === spec.start)?.biome;
 
-  out.push({ key: slot.player(), kind: "character", text: spec.player.look.tags, biome: startBiome, prefer: ["hero"], world: false, genPriority: 100 });
+  out.push({ key: slot.player(), kind: "character", text: spec.player.look.tags, biome: startBiome, role: "hero", prefer: ["hero"], world: false, genPriority: 100 });
   out.push({ key: slot.portrait("player"), kind: "character", text: spec.player.look.tags, prefer: [], world: false, genPriority: 0, sameAs: slot.player() });
 
   // Signature enemies: the ones that appear most across regions, then the toughest.

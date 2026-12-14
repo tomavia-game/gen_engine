@@ -1,0 +1,124 @@
+{
+ "job": "fb_enm_loader_robot",
+ "group": "fb_foes_scifi",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_fb_loader_robot",
+   "kind": "enemy",
+   "name": "Rogue Loader",
+   "tags": [
+    "rogue",
+    "loader",
+    "enemy",
+    "scifi",
+    "brute",
+    "charger",
+    "robot",
+    "machine",
+    "giant",
+    "construct",
+    "yellow",
+    "black",
+    "hulking",
+    "cargo"
+   ],
+   "desc": "A scifi enemy, a hulking yellow cargo loader robot with big clamp arms and black and yellow hazard stripes; suits the brute, charger archetypes.",
+   "biomes": [
+    "space_station",
+    "lab",
+    "alien"
+   ],
+   "file": "enemy/enm_fb_loader_robot.webp",
+   "w": 1776,
+   "h": 670,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 33,
+      "w": 334,
+      "h": 320,
+      "px": 130,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 336,
+      "y": 34,
+      "w": 335,
+      "h": 319,
+      "px": 100,
+      "py": 319
+     },
+     {
+      "x": 673,
+      "y": 35,
+      "w": 345,
+      "h": 318,
+      "px": 141,
+      "py": 318
+     }
+    ],
+    "tell": [
+     {
+      "x": 1020,
+      "y": 0,
+      "w": 335,
+      "h": 353,
+      "px": 144,
+      "py": 353
+     }
+    ],
+    "attack": [
+     {
+      "x": 1357,
+      "y": 47,
+      "w": 419,
+      "h": 306,
+      "px": 130,
+      "py": 306
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 355,
+      "w": 358,
+      "h": 315,
+      "px": 142,
+      "py": 315
+     }
+    ]
+   },
+   "tiles": 1.8,
+   "facing": "right",
+   "hue": 33,
+   "hueShare": 1,
+   "colors": [
+    "#664729",
+    "#47250a",
+    "#876947",
+    "#eaa515",
+    "#985705"
+   ],
+   "roles": [
+    "robot",
+    "machine",
+    "giant",
+    "construct",
+    "scifi",
+    "brute",
+    "charger"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enm_loader_robot#0",
+    "batch": "fb_foes_scifi"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:18:00.572Z"
+}
