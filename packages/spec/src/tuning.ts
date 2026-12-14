@@ -179,6 +179,11 @@ export const HUMAN_BUDGET_MS = 12_000;
 
 /** Calibration from real play: entries with fewer samples are ignored; no value moves by more than `maxShift` times. */
 export const HUMAN_CALIBRATION = { minSamples: 30, maxShift: 1.5 } as const;
+/**
+ * Falls outside boss fights per ten minutes that each difficulty's profile is balanced to: the yardstick
+ * real players' falls are compared with (estimate: HUMAN_PASS.regionFalls over about ten minutes of play).
+ */
+export const HUMAN_FALLS_PER_10MIN: Record<Difficulty, number> = { relaxed: 0.5, standard: 1, tough: 2 };
 
 export const XP = {
   /** XP needed to go from level n to n+1. */

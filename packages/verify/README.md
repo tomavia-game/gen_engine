@@ -117,6 +117,28 @@ GEN_OPEN_ACCEPTANCE=1 pnpm vitest run packages/verify/src/dynamic/open          
 pnpm --filter @gen/verify exec tsx scripts/open-acceptance.ts open_saltmarrow 1,2,3 drill          # one fixture's acceptance rows; `drill` fails and retries every failable story stage
 ```
 
+## Calibration from real play
+
+The human profiles (`HUMAN` in `@gen/spec` tuning; the model in `src/dynamic/human/`) come from research. When the telemetry export has written a calibration file from real play, `calibrate(profile, difficulty, cal)` in `src/dynamic/human/calibrate.ts` nudges the difficulty's profile toward what people did. The file is optional: without it, or with nothing usable in it, `calibrate` returns the profile it was given. Verify reads no files: the caller parses the JSON and passes it through `loadCalibration(json)`, which returns `undefined` (never throws) for anything that is not a version 1 calibration and drops single malformed entries or unknown keys.
+
+The shape is `PlayCalibration` in `packages/spec/src/human.ts`:
+
+```ts
+{ version: 1, sessions: 412,
+  pace:   { go: { ratio: 1.2, n: 80 }, talk: { ratio: 0.9, n: 40 }, boss: { ratio: 1.3, n: 35 } },  // people's time / the profile's, per kind of step
+  bosses: { standard: { wonByAttempt: [0.3, 0.3, 0.2], quit: 0.2, n: 55 } },                         // share of boss fights won at try 1, 2, 3..., and abandoned
+  falls:  { relaxed: { per10min: 0.7, n: 33 } } }                                                     // falls outside boss fights per ten minutes
+```
+
+The kind of step of a quest stage is `paceKind(objectiveType, { boss })` from `@gen/spec` (every objective type maps onto one of nine kinds). The rules:
+
+- An entry with fewer than `HUMAN_CALIBRATION.minSamples` samples is ignored. A parameter's factors are multiplied and clamped, so no value moves more than `HUMAN_CALIBRATION.maxShift` times from the profile passed in (pass the researched one).
+- `pace.go` scales `detour` (never under 1); `pace.talk` divides `readWordsPerSecond` and multiplies `readOrient`; `pace.boss` and `pace.defeat` together (geometric mean weighted by samples) scale `pressGap` and `reaction` by the square root of the ratio. The other kinds move no profile value; `paceFactor(cal, kind)` hands them, clamped, to whatever checks a timer against a person's pace.
+- `bosses[difficulty]`: the mean tries people took (an abandoned fight counts as the profile's patience plus one) over the middle of `HUMAN_PASS[difficulty].tries`. Its square root multiplies `learnExposures` and divides the first-sight `notice` and `dodgeSkill` (never above the learned values).
+- `falls[difficulty]`: people's falls over `HUMAN_FALLS_PER_10MIN[difficulty]`; its square root scales `timingSd` and `lapsePerMinute`.
+
+Every rule is monotonic: people slower or worse than the profile make it slower or worse. Tests: `calibrate.test.ts`.
+
 ## Commands
 
 ```bash
