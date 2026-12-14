@@ -1,7 +1,7 @@
 {
  "version": 1,
  "style": "Hand-painted storybook 2D game art: soft gouache and watercolor texture, clean readable silhouette, thin dark warm-brown ink outline of even weight, gentle three-tone shading with light from the upper left, rich slightly muted colors. No text, no watermark, no ground shadow, no scenery.",
- "generatedAt": "2026-12-14T13:08:09.384Z",
+ "generatedAt": "2026-12-14T19:48:49.621Z",
  "assets": [
   {
    "id": "chr_alien_kid",
@@ -912,7 +912,7 @@
    "biomes": [
     "village"
    ],
-   "file": "character/chr_chef.webp",
+   "file": "character/chr_chef_r1.webp",
    "w": 1258,
    "h": 320,
    "frames": {
@@ -196011,7 +196011,7 @@
    "biomes": [
     "haunted"
    ],
-   "file": "texture/haunted/tex_road_haunted_trail.webp",
+   "file": "texture/haunted/tex_road_haunted_trail_r1.webp",
    "w": 512,
    "h": 512,
    "frames": {
@@ -212589,7 +212589,7 @@
    ],
    "desc": "Mount: tall powerful black war horse with a flowing mane, feathered hooves and a black leather saddle with silver studs, no rider. Directional sprite set: five angled views and a top view.",
    "biomes": [],
-   "file": "vehicle/veh_fb_war_horse.webp",
+   "file": "vehicle/veh_fb_war_horse_r1.webp",
    "w": 1388,
    "h": 347,
    "frames": {
