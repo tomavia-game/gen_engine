@@ -1,0 +1,119 @@
+{
+ "job": "fb_chr_ranch_hand",
+ "group": "fb_folk_rural",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_ranch_hand",
+   "kind": "character",
+   "name": "Ranch Hand",
+   "tags": [
+    "ranch",
+    "hand",
+    "npc",
+    "adult",
+    "woman",
+    "rural",
+    "pedestrian",
+    "farm",
+    "countryside",
+    "cheerful",
+    "young",
+    "character"
+   ],
+   "desc": "NPC and passer-by of a rural place: a cheerful young adult woman ranch hand with a straw hat, patched denim overalls and work gloves carrying a hay bale.",
+   "biomes": [
+    "farm",
+    "meadow",
+    "village",
+    "suburbs"
+   ],
+   "file": "character/chr_fb_ranch_hand.webp",
+   "w": 979,
+   "h": 333,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 13,
+      "w": 123,
+      "h": 320,
+      "px": 60,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 125,
+      "y": 18,
+      "w": 178,
+      "h": 315,
+      "px": 90,
+      "py": 315
+     },
+     {
+      "x": 305,
+      "y": 18,
+      "w": 185,
+      "h": 315,
+      "px": 96,
+      "py": 315
+     }
+    ],
+    "cast": [
+     {
+      "x": 492,
+      "y": 7,
+      "w": 161,
+      "h": 326,
+      "px": 59,
+      "py": 326
+     },
+     {
+      "x": 655,
+      "y": 0,
+      "w": 162,
+      "h": 333,
+      "px": 63,
+      "py": 333
+     }
+    ],
+    "hurt": [
+     {
+      "x": 819,
+      "y": 7,
+      "w": 160,
+      "h": 326,
+      "px": 89,
+      "py": 326
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.788,
+   "colors": [
+    "#572a16",
+    "#864929",
+    "#5a5a65",
+    "#f9b887",
+    "#c98645"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "rural",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_ranch_hand#0",
+    "batch": "fb_folk_rural"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:15:44.119Z"
+}

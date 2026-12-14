@@ -1,0 +1,113 @@
+{
+ "job": "fb_bos_spine_crawler",
+ "group": "fb_bosses_open",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_fb_spine_crawler",
+   "kind": "boss",
+   "name": "Spine Crawler",
+   "tags": [
+    "spine",
+    "crawler",
+    "boss",
+    "scifi",
+    "alien",
+    "giant",
+    "beast",
+    "creature",
+    "charge",
+    "spikes",
+    "leap",
+    "green",
+    "purple",
+    "glowing",
+    "six"
+   ],
+   "desc": "A scifi boss, a giant six-legged alien beast with a purple armoured back of crystal spines and glowing green eyes; suits charge, spikes, leap attack patterns.",
+   "biomes": [
+    "space_station",
+    "lab",
+    "alien"
+   ],
+   "file": "boss/bos_fb_spine_crawler.webp",
+   "w": 1397,
+   "h": 951,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 47,
+      "w": 642,
+      "h": 442,
+      "px": 321,
+      "py": 442
+     }
+    ],
+    "tell": [
+     {
+      "x": 644,
+      "y": 0,
+      "w": 662,
+      "h": 489,
+      "px": 265,
+      "py": 489
+     }
+    ],
+    "attack": [
+     {
+      "x": 0,
+      "y": 544,
+      "w": 824,
+      "h": 407,
+      "px": 357,
+      "py": 407
+     }
+    ],
+    "hurt": [
+     {
+      "x": 826,
+      "y": 491,
+      "w": 571,
+      "h": 460,
+      "px": 263,
+      "py": 460
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 315,
+   "hueShare": 0.455,
+   "colors": [
+    "#674757",
+    "#876659",
+    "#895687",
+    "#462b36",
+    "#a98578"
+   ],
+   "light": {
+    "r": 2,
+    "color": "#90ff90"
+   },
+   "roles": [
+    "boss",
+    "alien",
+    "giant",
+    "beast",
+    "creature",
+    "scifi",
+    "charge",
+    "spikes",
+    "leap"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_bos_spine_crawler#0",
+    "batch": "fb_bosses_open"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:20:14.941Z"
+}

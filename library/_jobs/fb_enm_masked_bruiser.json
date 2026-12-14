@@ -1,0 +1,124 @@
+{
+ "job": "fb_enm_masked_bruiser",
+ "group": "fb_foes_wasteland",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_fb_masked_bruiser",
+   "kind": "enemy",
+   "name": "Masked Bruiser",
+   "tags": [
+    "masked",
+    "bruiser",
+    "enemy",
+    "wasteland",
+    "brute",
+    "charger",
+    "raider",
+    "bandit",
+    "scrap",
+    "black",
+    "huge",
+    "adult",
+    "welding"
+   ],
+   "desc": "A wasteland enemy, a huge adult wasteland brute in a welding mask and a black rubber apron swinging a sledgehammer; suits the brute, charger archetypes.",
+   "biomes": [
+    "desert",
+    "ruins",
+    "volcano",
+    "factory"
+   ],
+   "file": "enemy/enm_fb_masked_bruiser.webp",
+   "w": 1565,
+   "h": 326,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 6,
+      "w": 213,
+      "h": 320,
+      "px": 84,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 215,
+      "y": 12,
+      "w": 247,
+      "h": 314,
+      "px": 97,
+      "py": 314
+     },
+     {
+      "x": 464,
+      "y": 14,
+      "w": 243,
+      "h": 312,
+      "px": 117,
+      "py": 312
+     }
+    ],
+    "tell": [
+     {
+      "x": 709,
+      "y": 0,
+      "w": 257,
+      "h": 326,
+      "px": 142,
+      "py": 326
+     }
+    ],
+    "attack": [
+     {
+      "x": 968,
+      "y": 39,
+      "w": 344,
+      "h": 287,
+      "px": 128,
+      "py": 287
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1314,
+      "y": 15,
+      "w": 251,
+      "h": 311,
+      "px": 154,
+      "py": 311
+     }
+    ]
+   },
+   "tiles": 1.8,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.998,
+   "colors": [
+    "#664938",
+    "#3a2519",
+    "#e4a779",
+    "#966749",
+    "#c78966"
+   ],
+   "roles": [
+    "humanoid",
+    "raider",
+    "bandit",
+    "scrap",
+    "wasteland",
+    "brute",
+    "charger"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enm_masked_bruiser#0",
+    "batch": "fb_foes_wasteland"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:16:38.522Z"
+}

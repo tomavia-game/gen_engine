@@ -1,0 +1,123 @@
+{
+ "job": "fb_enm_car_door_shield",
+ "group": "fb_foes_wasteland",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_fb_car_door_shield",
+   "kind": "enemy",
+   "name": "Scavenger Shield",
+   "tags": [
+    "scavenger",
+    "shield",
+    "enemy",
+    "wasteland",
+    "shielded",
+    "guard",
+    "raider",
+    "scrap",
+    "adult",
+    "goggles",
+    "hood",
+    "behind"
+   ],
+   "desc": "A wasteland enemy, an adult scavenger in goggles and a hood behind a big shield made from a dented car door; suits the shielded, guard archetypes.",
+   "biomes": [
+    "desert",
+    "ruins",
+    "volcano",
+    "factory"
+   ],
+   "file": "enemy/enm_fb_car_door_shield.webp",
+   "w": 1373,
+   "h": 304,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 166,
+      "h": 304,
+      "px": 75,
+      "py": 304
+     }
+    ],
+    "walk": [
+     {
+      "x": 168,
+      "y": 6,
+      "w": 189,
+      "h": 298,
+      "px": 85,
+      "py": 298
+     },
+     {
+      "x": 359,
+      "y": 9,
+      "w": 191,
+      "h": 295,
+      "px": 102,
+      "py": 295
+     }
+    ],
+    "tell": [
+     {
+      "x": 552,
+      "y": 4,
+      "w": 245,
+      "h": 300,
+      "px": 129,
+      "py": 300
+     }
+    ],
+    "attack": [
+     {
+      "x": 799,
+      "y": 36,
+      "w": 314,
+      "h": 268,
+      "px": 115,
+      "py": 268
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1115,
+      "y": 16,
+      "w": 258,
+      "h": 288,
+      "px": 156,
+      "py": 288
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.862,
+   "colors": [
+    "#382518",
+    "#674a35",
+    "#886646",
+    "#a98755",
+    "#79736a"
+   ],
+   "roles": [
+    "humanoid",
+    "raider",
+    "scavenger",
+    "scrap",
+    "wasteland",
+    "shielded",
+    "guard"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enm_car_door_shield#0",
+    "batch": "fb_foes_wasteland"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:16:43.924Z"
+}

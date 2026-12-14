@@ -1,0 +1,119 @@
+{
+ "job": "fb_chr_lamplighter",
+ "group": "fb_folk_haunted",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_lamplighter",
+   "kind": "character",
+   "name": "Lamplighter",
+   "tags": [
+    "lamplighter",
+    "npc",
+    "adult",
+    "woman",
+    "haunted",
+    "pedestrian",
+    "night",
+    "lantern",
+    "town",
+    "spooky",
+    "orange",
+    "young",
+    "burnt",
+    "character"
+   ],
+   "desc": "NPC and passer-by of a haunted open world: a young adult woman lamplighter in a burnt-orange coat with a long hooked lamp pole and a lit lantern.",
+   "biomes": [
+    "haunted",
+    "swamp",
+    "crypt"
+   ],
+   "file": "character/chr_fb_lamplighter.webp",
+   "w": 1287,
+   "h": 330,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 10,
+      "w": 188,
+      "h": 320,
+      "px": 66,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 190,
+      "y": 13,
+      "w": 227,
+      "h": 317,
+      "px": 96,
+      "py": 317
+     },
+     {
+      "x": 419,
+      "y": 11,
+      "w": 224,
+      "h": 319,
+      "px": 100,
+      "py": 319
+     }
+    ],
+    "cast": [
+     {
+      "x": 645,
+      "y": 4,
+      "w": 195,
+      "h": 326,
+      "px": 62,
+      "py": 326
+     },
+     {
+      "x": 842,
+      "y": 0,
+      "w": 232,
+      "h": 330,
+      "px": 93,
+      "py": 330
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1076,
+      "y": 8,
+      "w": 211,
+      "h": 322,
+      "px": 95,
+      "py": 322
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.984,
+   "colors": [
+    "#472a17",
+    "#a95626",
+    "#684529",
+    "#886543",
+    "#b68857"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "haunted"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_lamplighter#0",
+    "batch": "fb_folk_haunted"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:15:01.872Z"
+}

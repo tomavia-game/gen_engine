@@ -1,0 +1,121 @@
+{
+ "job": "fb_veh_hover_truck",
+ "group": "fb_vehicles",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_fb_hover_truck",
+   "kind": "vehicle",
+   "name": "Hover Truck",
+   "tags": [
+    "hover",
+    "truck",
+    "vehicle",
+    "scifi",
+    "future",
+    "cargo",
+    "colony",
+    "orange",
+    "cyan",
+    "white",
+    "glowing",
+    "boxy",
+    "wheels",
+    "directional"
+   ],
+   "desc": "Vehicle: boxy hover cargo truck with no wheels, white and orange panels, an open cargo bed and four glowing cyan thruster pads underneath. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_hover_truck.webp",
+   "w": 1858,
+   "h": 334,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 220,
+      "h": 334,
+      "px": 110,
+      "py": 334
+     },
+     {
+      "x": 222,
+      "y": 30,
+      "w": 315,
+      "h": 304,
+      "px": 158,
+      "py": 304
+     },
+     {
+      "x": 539,
+      "y": 86,
+      "w": 377,
+      "h": 248,
+      "px": 189,
+      "py": 248
+     },
+     {
+      "x": 918,
+      "y": 10,
+      "w": 330,
+      "h": 324,
+      "px": 165,
+      "py": 324
+     },
+     {
+      "x": 1250,
+      "y": 3,
+      "w": 222,
+      "h": 331,
+      "px": 111,
+      "py": 331
+     }
+    ],
+    "top": [
+     {
+      "x": 1474,
+      "y": 97,
+      "w": 384,
+      "h": 237,
+      "px": 192,
+      "py": 119
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 220,
+      "h": 334,
+      "px": 110,
+      "py": 334
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "none",
+   "hue": 24,
+   "hueShare": 0.815,
+   "colors": [
+    "#c7a68a",
+    "#775946",
+    "#997559",
+    "#392a24",
+    "#f4dcc4"
+   ],
+   "roles": [
+    "hover",
+    "vehicle",
+    "scifi"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_hover_truck#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-14T07:23:43.320Z"
+}

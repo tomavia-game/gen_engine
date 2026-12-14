@@ -1,0 +1,121 @@
+{
+ "job": "fb_enm_rattlesnake",
+ "group": "fb_foes_frontier",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_fb_rattlesnake",
+   "kind": "enemy",
+   "name": "Giant Rattlesnake",
+   "tags": [
+    "giant",
+    "rattlesnake",
+    "enemy",
+    "frontier",
+    "ambusher",
+    "charger",
+    "serpent",
+    "animal",
+    "desert",
+    "brown",
+    "tan",
+    "diamond",
+    "backed"
+   ],
+   "desc": "A frontier enemy, a big tan and brown diamond-backed rattlesnake coiled to strike with its rattle raised; suits the ambusher, charger archetypes.",
+   "biomes": [
+    "desert",
+    "village"
+   ],
+   "file": "enemy/enm_fb_rattlesnake.webp",
+   "w": 1983,
+   "h": 313,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 45,
+      "w": 295,
+      "h": 268,
+      "px": 136,
+      "py": 268
+     }
+    ],
+    "walk": [
+     {
+      "x": 297,
+      "y": 79,
+      "w": 347,
+      "h": 234,
+      "px": 133,
+      "py": 234
+     },
+     {
+      "x": 646,
+      "y": 101,
+      "w": 373,
+      "h": 212,
+      "px": 151,
+      "py": 212
+     }
+    ],
+    "tell": [
+     {
+      "x": 1021,
+      "y": 8,
+      "w": 284,
+      "h": 305,
+      "px": 129,
+      "py": 305
+     }
+    ],
+    "attack": [
+     {
+      "x": 1307,
+      "y": 72,
+      "w": 388,
+      "h": 241,
+      "px": 125,
+      "py": 241
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1697,
+      "y": 0,
+      "w": 286,
+      "h": 313,
+      "px": 150,
+      "py": 313
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.999,
+   "colors": [
+    "#693825",
+    "#d89659",
+    "#aa6437",
+    "#e9b579",
+    "#3a1c13"
+   ],
+   "roles": [
+    "serpent",
+    "animal",
+    "desert",
+    "frontier",
+    "ambusher",
+    "charger"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enm_rattlesnake#0",
+    "batch": "fb_foes_frontier"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:16:05.490Z"
+}

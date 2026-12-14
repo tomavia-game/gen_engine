@@ -1,0 +1,124 @@
+{
+ "job": "fb_enm_outlaw_gunslinger",
+ "group": "fb_foes_frontier",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_fb_outlaw_gunslinger",
+   "kind": "enemy",
+   "name": "Outlaw Gunslinger",
+   "tags": [
+    "outlaw",
+    "gunslinger",
+    "enemy",
+    "frontier",
+    "shooter",
+    "bandit",
+    "criminal",
+    "gun",
+    "western",
+    "red",
+    "black",
+    "adult",
+    "hat",
+    "tan"
+   ],
+   "desc": "A frontier enemy, an adult outlaw in a black hat, a tan vest and a red scarf over the mouth aiming a revolver; suits the shooter archetype.",
+   "biomes": [
+    "desert",
+    "village"
+   ],
+   "file": "enemy/enm_fb_outlaw_gunslinger.webp",
+   "w": 1496,
+   "h": 316,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 12,
+      "w": 235,
+      "h": 304,
+      "px": 88,
+      "py": 304
+     }
+    ],
+    "walk": [
+     {
+      "x": 237,
+      "y": 15,
+      "w": 240,
+      "h": 301,
+      "px": 78,
+      "py": 301
+     },
+     {
+      "x": 479,
+      "y": 22,
+      "w": 240,
+      "h": 294,
+      "px": 69,
+      "py": 294
+     }
+    ],
+    "tell": [
+     {
+      "x": 721,
+      "y": 0,
+      "w": 206,
+      "h": 316,
+      "px": 98,
+      "py": 316
+     }
+    ],
+    "attack": [
+     {
+      "x": 929,
+      "y": 19,
+      "w": 316,
+      "h": 297,
+      "px": 97,
+      "py": 297
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1247,
+      "y": 9,
+      "w": 249,
+      "h": 307,
+      "px": 131,
+      "py": 307
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.985,
+   "colors": [
+    "#774627",
+    "#472816",
+    "#aa7437",
+    "#d5b78a",
+    "#a6442d"
+   ],
+   "roles": [
+    "humanoid",
+    "outlaw",
+    "bandit",
+    "criminal",
+    "gun",
+    "western",
+    "frontier",
+    "shooter"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enm_outlaw_gunslinger#0",
+    "batch": "fb_foes_frontier"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:15:49.655Z"
+}

@@ -1,0 +1,125 @@
+{
+ "job": "fb_enm_lantern_cultist",
+ "group": "fb_foes_haunted",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_fb_lantern_cultist",
+   "kind": "enemy",
+   "name": "Lantern Cultist",
+   "tags": [
+    "lantern",
+    "cultist",
+    "enemy",
+    "haunted",
+    "lobber",
+    "healer",
+    "caster",
+    "red",
+    "green",
+    "dark",
+    "adult",
+    "hooded"
+   ],
+   "desc": "A haunted enemy, an adult cultist in a hooded dark red robe holding a lantern that burns with green fire; suits the lobber, healer archetypes.",
+   "biomes": [
+    "haunted",
+    "swamp",
+    "crypt"
+   ],
+   "file": "enemy/enm_fb_lantern_cultist.webp",
+   "w": 1277,
+   "h": 304,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 142,
+      "h": 304,
+      "px": 55,
+      "py": 304
+     }
+    ],
+    "walk": [
+     {
+      "x": 144,
+      "y": 8,
+      "w": 194,
+      "h": 296,
+      "px": 80,
+      "py": 296
+     },
+     {
+      "x": 340,
+      "y": 8,
+      "w": 181,
+      "h": 296,
+      "px": 85,
+      "py": 296
+     }
+    ],
+    "tell": [
+     {
+      "x": 523,
+      "y": 13,
+      "w": 241,
+      "h": 291,
+      "px": 106,
+      "py": 291
+     }
+    ],
+    "attack": [
+     {
+      "x": 766,
+      "y": 35,
+      "w": 307,
+      "h": 269,
+      "px": 94,
+      "py": 269
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1075,
+      "y": 25,
+      "w": 202,
+      "h": 279,
+      "px": 119,
+      "py": 279
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 12,
+   "hueShare": 0.924,
+   "colors": [
+    "#88372c",
+    "#582824",
+    "#361a0c",
+    "#a65a3a",
+    "#eba974"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#90ff90"
+   },
+   "roles": [
+    "humanoid",
+    "cultist",
+    "caster",
+    "haunted",
+    "lobber",
+    "healer"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enm_lantern_cultist#0",
+    "batch": "fb_foes_haunted"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:18:13.541Z"
+}

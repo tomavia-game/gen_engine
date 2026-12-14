@@ -1,0 +1,121 @@
+{
+ "job": "fb_veh_patched_skiff",
+ "group": "fb_vehicles",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_fb_patched_skiff",
+   "kind": "vehicle",
+   "name": "Patched Skiff",
+   "tags": [
+    "patched",
+    "skiff",
+    "vehicle",
+    "boat",
+    "rustic",
+    "water",
+    "fishing",
+    "tropical",
+    "small",
+    "yellow",
+    "wooden",
+    "short",
+    "mast",
+    "directional"
+   ],
+   "desc": "Vehicle: small yellow wooden skiff with a short mast, one patched cream sail and a fishing net in the bottom. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_patched_skiff.webp",
+   "w": 1724,
+   "h": 375,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 217,
+      "h": 375,
+      "px": 109,
+      "py": 375
+     },
+     {
+      "x": 219,
+      "y": 11,
+      "w": 251,
+      "h": 364,
+      "px": 126,
+      "py": 364
+     },
+     {
+      "x": 472,
+      "y": 59,
+      "w": 376,
+      "h": 316,
+      "px": 188,
+      "py": 316
+     },
+     {
+      "x": 850,
+      "y": 17,
+      "w": 288,
+      "h": 358,
+      "px": 144,
+      "py": 358
+     },
+     {
+      "x": 1140,
+      "y": 2,
+      "w": 198,
+      "h": 373,
+      "px": 99,
+      "py": 373
+     }
+    ],
+    "top": [
+     {
+      "x": 1340,
+      "y": 150,
+      "w": 384,
+      "h": 225,
+      "px": 192,
+      "py": 113
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 217,
+      "h": 375,
+      "px": 109,
+      "py": 375
+     }
+    ]
+   },
+   "tiles": 2.6,
+   "facing": "none",
+   "hue": 29,
+   "hueShare": 0.96,
+   "colors": [
+    "#774826",
+    "#a76737",
+    "#f6d6a8",
+    "#492916",
+    "#f7b956"
+   ],
+   "roles": [
+    "boat",
+    "vehicle",
+    "tropical"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_patched_skiff#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-14T07:21:34.398Z"
+}

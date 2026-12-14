@@ -1,0 +1,130 @@
+{
+ "job": "fb_enm_grey_wolf",
+ "group": "fb_foes_rural",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_fb_grey_wolf",
+   "kind": "enemy",
+   "name": "Grey Wolf",
+   "tags": [
+    "grey",
+    "wolf",
+    "enemy",
+    "rural",
+    "chaser",
+    "charger",
+    "swarm",
+    "quadruped",
+    "animal",
+    "canine",
+    "forest",
+    "amber",
+    "timber",
+    "thick",
+    "ruff"
+   ],
+   "desc": "A rural enemy, a big grey timber wolf with a thick ruff, bared teeth and amber eyes; suits the chaser, charger, swarm archetypes.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "mountain",
+    "farm",
+    "autumn_woods",
+    "village"
+   ],
+   "file": "enemy/enm_fb_grey_wolf.webp",
+   "w": 1788,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 343,
+      "h": 241,
+      "px": 162,
+      "py": 241
+     }
+    ],
+    "walk": [
+     {
+      "x": 345,
+      "y": 0,
+      "w": 343,
+      "h": 242,
+      "px": 150,
+      "py": 242
+     },
+     {
+      "x": 690,
+      "y": 9,
+      "w": 345,
+      "h": 233,
+      "px": 193,
+      "py": 233
+     }
+    ],
+    "tell": [
+     {
+      "x": 1037,
+      "y": 3,
+      "w": 340,
+      "h": 239,
+      "px": 163,
+      "py": 239
+     }
+    ],
+    "attack": [
+     {
+      "x": 1379,
+      "y": 4,
+      "w": 409,
+      "h": 238,
+      "px": 85,
+      "py": 238
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 244,
+      "w": 312,
+      "h": 268,
+      "px": 129,
+      "py": 268
+     }
+    ]
+   },
+   "tiles": 0.9,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.892,
+   "colors": [
+    "#e9c9a5",
+    "#8a746a",
+    "#b99477",
+    "#4a3327",
+    "#695957"
+   ],
+   "roles": [
+    "quadruped",
+    "animal",
+    "wolf",
+    "canine",
+    "forest",
+    "rural",
+    "chaser",
+    "charger",
+    "swarm"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enm_grey_wolf#1",
+    "batch": "fb_foes_rural"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:19:00.779Z"
+}

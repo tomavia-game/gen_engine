@@ -1,0 +1,120 @@
+{
+ "job": "fb_enm_ice_ogre",
+ "group": "fb_foes_snow",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_fb_ice_ogre",
+   "kind": "enemy",
+   "name": "Ice Ogre",
+   "tags": [
+    "ice",
+    "ogre",
+    "enemy",
+    "snow",
+    "brute",
+    "guard",
+    "giant",
+    "troll",
+    "blue",
+    "grey",
+    "hulking"
+   ],
+   "desc": "A snow enemy, a hulking blue-grey ice ogre with slabs of blue ice armour on rocky shoulders and a frozen log club; suits the brute, guard archetypes.",
+   "biomes": [
+    "snow",
+    "mountain"
+   ],
+   "file": "enemy/enm_fb_ice_ogre.webp",
+   "w": 2016,
+   "h": 381,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 61,
+      "w": 317,
+      "h": 320,
+      "px": 114,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 319,
+      "y": 66,
+      "w": 309,
+      "h": 315,
+      "px": 114,
+      "py": 315
+     },
+     {
+      "x": 630,
+      "y": 67,
+      "w": 322,
+      "h": 314,
+      "px": 143,
+      "py": 314
+     }
+    ],
+    "tell": [
+     {
+      "x": 954,
+      "y": 0,
+      "w": 290,
+      "h": 381,
+      "px": 151,
+      "py": 381
+     }
+    ],
+    "attack": [
+     {
+      "x": 1246,
+      "y": 68,
+      "w": 437,
+      "h": 313,
+      "px": 130,
+      "py": 313
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1685,
+      "y": 60,
+      "w": 331,
+      "h": 321,
+      "px": 161,
+      "py": 321
+     }
+    ]
+   },
+   "tiles": 1.8,
+   "facing": "right",
+   "hue": 20,
+   "hueShare": 0.354,
+   "colors": [
+    "#462919",
+    "#584747",
+    "#888997",
+    "#6a6676",
+    "#d7c7b8"
+   ],
+   "roles": [
+    "humanoid",
+    "giant",
+    "ice",
+    "troll",
+    "snow",
+    "brute",
+    "guard"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enm_ice_ogre#0",
+    "batch": "fb_foes_snow"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:17:12.477Z"
+}

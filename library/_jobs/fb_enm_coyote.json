@@ -1,0 +1,122 @@
+{
+ "job": "fb_enm_coyote",
+ "group": "fb_foes_frontier",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_fb_coyote",
+   "kind": "enemy",
+   "name": "Coyote",
+   "tags": [
+    "coyote",
+    "enemy",
+    "frontier",
+    "chaser",
+    "swarm",
+    "quadruped",
+    "animal",
+    "canine",
+    "desert",
+    "black",
+    "lean",
+    "tawny",
+    "pointed"
+   ],
+   "desc": "A frontier enemy, a lean tawny desert coyote with big pointed ears and a bushy black-tipped tail; suits the chaser, swarm archetypes.",
+   "biomes": [
+    "desert",
+    "village"
+   ],
+   "file": "enemy/enm_fb_coyote.webp",
+   "w": 1837,
+   "h": 252,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 11,
+      "w": 303,
+      "h": 241,
+      "px": 147,
+      "py": 241
+     }
+    ],
+    "walk": [
+     {
+      "x": 305,
+      "y": 15,
+      "w": 307,
+      "h": 237,
+      "px": 138,
+      "py": 237
+     },
+     {
+      "x": 614,
+      "y": 20,
+      "w": 317,
+      "h": 232,
+      "px": 168,
+      "py": 232
+     }
+    ],
+    "tell": [
+     {
+      "x": 933,
+      "y": 36,
+      "w": 288,
+      "h": 216,
+      "px": 150,
+      "py": 216
+     }
+    ],
+    "attack": [
+     {
+      "x": 1223,
+      "y": 43,
+      "w": 358,
+      "h": 209,
+      "px": 55,
+      "py": 209
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1583,
+      "y": 0,
+      "w": 254,
+      "h": 252,
+      "px": 142,
+      "py": 252
+     }
+    ]
+   },
+   "tiles": 0.9,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.984,
+   "colors": [
+    "#d68a45",
+    "#361a0c",
+    "#975a35",
+    "#f3d4a9",
+    "#674939"
+   ],
+   "roles": [
+    "quadruped",
+    "animal",
+    "canine",
+    "desert",
+    "frontier",
+    "chaser",
+    "swarm"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enm_coyote#0",
+    "batch": "fb_foes_frontier"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:16:07.928Z"
+}

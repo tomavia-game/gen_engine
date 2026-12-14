@@ -1,0 +1,124 @@
+{
+ "job": "fb_veh_rickshaw",
+ "group": "fb_vehicles",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_fb_rickshaw",
+   "kind": "vehicle",
+   "name": "Rickshaw",
+   "tags": [
+    "rickshaw",
+    "vehicle",
+    "cart",
+    "city",
+    "tropical",
+    "civilian",
+    "taxi",
+    "red",
+    "black",
+    "hand",
+    "pulled",
+    "tall",
+    "thin",
+    "wheels",
+    "directional"
+   ],
+   "desc": "Vehicle: hand-pulled rickshaw with two tall thin wheels, a red cushioned seat under a folding black hood and two long pulling poles at the front, no puller. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_rickshaw.webp",
+   "w": 1712,
+   "h": 365,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 188,
+      "h": 365,
+      "px": 94,
+      "py": 365
+     },
+     {
+      "x": 190,
+      "y": 7,
+      "w": 281,
+      "h": 358,
+      "px": 141,
+      "py": 358
+     },
+     {
+      "x": 473,
+      "y": 45,
+      "w": 373,
+      "h": 320,
+      "px": 187,
+      "py": 320
+     },
+     {
+      "x": 848,
+      "y": 36,
+      "w": 276,
+      "h": 329,
+      "px": 138,
+      "py": 329
+     },
+     {
+      "x": 1126,
+      "y": 47,
+      "w": 200,
+      "h": 318,
+      "px": 100,
+      "py": 318
+     }
+    ],
+    "top": [
+     {
+      "x": 1328,
+      "y": 145,
+      "w": 384,
+      "h": 220,
+      "px": 192,
+      "py": 110
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 188,
+      "h": 365,
+      "px": 94,
+      "py": 365
+     }
+    ]
+   },
+   "tiles": 2.2,
+   "facing": "none",
+   "hue": 16,
+   "hueShare": 0.897,
+   "colors": [
+    "#483937",
+    "#271c17",
+    "#67534b",
+    "#872b25",
+    "#866958"
+   ],
+   "roles": [
+    "cart",
+    "vehicle",
+    "tropical",
+    "civilian",
+    "taxi"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_rickshaw#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-14T07:22:07.954Z"
+}

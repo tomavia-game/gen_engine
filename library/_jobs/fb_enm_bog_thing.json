@@ -1,0 +1,129 @@
+{
+ "job": "fb_enm_bog_thing",
+ "group": "fb_foes_haunted",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_fb_bog_thing",
+   "kind": "enemy",
+   "name": "Bog Thing",
+   "tags": [
+    "bog",
+    "thing",
+    "enemy",
+    "haunted",
+    "brute",
+    "walker",
+    "swamp",
+    "creature",
+    "mud",
+    "plant",
+    "yellow",
+    "black",
+    "glowing",
+    "hunched",
+    "dripping"
+   ],
+   "desc": "A haunted enemy, a hunched bog creature of dripping black mud and reeds with glowing yellow eyes; suits the brute, walker archetypes.",
+   "biomes": [
+    "haunted",
+    "swamp",
+    "crypt"
+   ],
+   "file": "enemy/enm_fb_bog_thing.webp",
+   "w": 1881,
+   "h": 326,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 6,
+      "w": 263,
+      "h": 320,
+      "px": 127,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 265,
+      "y": 0,
+      "w": 303,
+      "h": 326,
+      "px": 107,
+      "py": 326
+     },
+     {
+      "x": 570,
+      "y": 8,
+      "w": 267,
+      "h": 318,
+      "px": 123,
+      "py": 318
+     }
+    ],
+    "tell": [
+     {
+      "x": 839,
+      "y": 7,
+      "w": 309,
+      "h": 319,
+      "px": 120,
+      "py": 319
+     }
+    ],
+    "attack": [
+     {
+      "x": 1150,
+      "y": 17,
+      "w": 436,
+      "h": 309,
+      "px": 131,
+      "py": 309
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1588,
+      "y": 17,
+      "w": 293,
+      "h": 309,
+      "px": 178,
+      "py": 309
+     }
+    ]
+   },
+   "tiles": 1.8,
+   "facing": "right",
+   "hue": 31,
+   "hueShare": 0.944,
+   "colors": [
+    "#46372a",
+    "#877638",
+    "#67582a",
+    "#281d13",
+    "#977c62"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#ffa040"
+   },
+   "roles": [
+    "swamp",
+    "creature",
+    "mud",
+    "plant",
+    "haunted",
+    "brute",
+    "walker"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enm_bog_thing#0",
+    "batch": "fb_foes_haunted"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:18:06.421Z"
+}

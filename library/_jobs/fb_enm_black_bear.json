@@ -1,0 +1,126 @@
+{
+ "job": "fb_enm_black_bear",
+ "group": "fb_foes_rural",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_fb_black_bear",
+   "kind": "enemy",
+   "name": "Black Bear",
+   "tags": [
+    "black",
+    "bear",
+    "enemy",
+    "rural",
+    "brute",
+    "charger",
+    "quadruped",
+    "animal",
+    "forest",
+    "brown",
+    "pale",
+    "rearing",
+    "hind",
+    "legs"
+   ],
+   "desc": "A rural enemy, a big black bear rearing up on its hind legs with long claws and a pale brown snout; suits the brute, charger archetypes.",
+   "biomes": [
+    "forest",
+    "mountain",
+    "autumn_woods",
+    "farm",
+    "meadow"
+   ],
+   "file": "enemy/enm_fb_black_bear.webp",
+   "w": 1781,
+   "h": 342,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 22,
+      "w": 236,
+      "h": 320,
+      "px": 92,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 238,
+      "y": 37,
+      "w": 280,
+      "h": 305,
+      "px": 113,
+      "py": 305
+     },
+     {
+      "x": 520,
+      "y": 53,
+      "w": 307,
+      "h": 289,
+      "px": 127,
+      "py": 289
+     }
+    ],
+    "tell": [
+     {
+      "x": 829,
+      "y": 0,
+      "w": 295,
+      "h": 342,
+      "px": 117,
+      "py": 342
+     }
+    ],
+    "attack": [
+     {
+      "x": 1126,
+      "y": 31,
+      "w": 383,
+      "h": 311,
+      "px": 131,
+      "py": 311
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1511,
+      "y": 25,
+      "w": 270,
+      "h": 317,
+      "px": 164,
+      "py": 317
+     }
+    ]
+   },
+   "tiles": 1.8,
+   "facing": "right",
+   "hue": 11,
+   "hueShare": 0.695,
+   "colors": [
+    "#463738",
+    "#2a1b16",
+    "#77574a",
+    "#9b725a",
+    "#c99a75"
+   ],
+   "roles": [
+    "quadruped",
+    "animal",
+    "bear",
+    "forest",
+    "rural",
+    "brute",
+    "charger"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enm_black_bear#0",
+    "batch": "fb_foes_rural"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:18:42.334Z"
+}
