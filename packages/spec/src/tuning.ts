@@ -257,6 +257,39 @@ export const HUMAN_ADDS = {
   bossFloor: { hp: 0.4, damage: 0.25 },
 } as const;
 
+/**
+ * Shop prices against what the difficulty's profile has earned (study issue #86; verify human/shops.ts). Shares of
+ * the currency the profile's whole playthrough held or took in, never raw prices: prices are the spec's own.
+ *
+ * - `need`: a good the way needs (a key, a weapon or ability a gate asks for) should cost at most this share of
+ *   what the profile has in hand when it first needs it; above it the price is lowered to it. Relaxed leaves a
+ *   newcomer change for a heal; tough asks only that it can be paid.
+ * - `named`: a good the brief names (the prompt's own purchase) should cost at most this share of all the currency
+ *   the profile took in before the next boss after it first reached the shop (or by the end of the run).
+ * - `rich`: the profile ending a won game having taken in more than this many times the price of everything every
+ *   shop sells together is a game whose money buys nothing worth having (a warning; prices are not raised).
+ */
+export const HUMAN_SHOP: Record<Difficulty, { need: number; named: number; rich: number }> = {
+  relaxed: { need: 0.7, named: 0.6, rich: 10 },
+  standard: { need: 0.85, named: 0.8, rich: 10 },
+  tough: { need: 1, named: 1, rich: 10 },
+};
+
+/**
+ * Waves as the difficulty's profile meets them (study issue #116; verify human/waves.ts), judged on the late waves
+ * (the last third of those its whole playthrough met in a region):
+ * - `clear`: share of a wave's own time the profile should spend clearing it;
+ * - `hpLost`: health lost per wave, percent of max health.
+ * Under both lower ends the waves are thin for the difficulty (`human.waves_thin`); over the health end, or with
+ * more falls in the waves than HUMAN_PASS.regionFalls, they are too hard (`human.waves_hard`, the wave enemies'
+ * damage eased once).
+ */
+export const HUMAN_WAVES: Record<Difficulty, { clear: [number, number]; hpLost: [number, number] }> = {
+  relaxed: { clear: [0.2, 0.9], hpLost: [2, 30] },
+  standard: { clear: [0.35, 0.95], hpLost: [5, 40] },
+  tough: { clear: [0.5, 1], hpLost: [10, 55] },
+};
+
 /** Bot seeds per measured fight, and the wall-clock budget of the human stage (ms). */
 export const HUMAN_SEEDS = 3;
 export const HUMAN_BUDGET_MS = 12_000;
