@@ -59,6 +59,49 @@ A game here is a spec, not code, so "in place" means: the same game, the same ad
 
 **The worker.** `runJob` sees `job.revision` and calls `runRevisionJob` (`packages/server/src/jobs/revise.ts`): load the game and its current bundle (`draftKey`), call `pipeline.runRevision`, and on `published`: write the bundle, call stream F's publish function for a published game (for an old unpublished draft the draft is replaced and the game stays private), then write `revisions` (used + 1, a history entry with the request, the version and the changes) on the game record. On any other outcome the game record and its files are not touched; the job ends `failed` with the plain reason in `error` and `revision.outcome` and `revision.suggestions` set. It never throws.
 
+**Publishing is stream F's function.** The revision job calls `publishVersion(deps, { gameId, bundle, reason: "revised", mature? })` from `packages/server/src/publish.ts` (stream F, merged into this branch at `0bcc11c` on 2026-12-14). It claims the next version with a conditional write, writes `games/<id>/v<n>/` and updates the record from the bundle. This stream writes no publish code of its own; it only adds `revisions` to the record afterwards. (The first plan, extracting today's handler into a function here, was dropped before anything was pushed.)
+
+**The revision pipeline**: read the request against the current game; refuse what breaks the content limits (as notes are refused); sort it into what it touches (text and dialogue, difficulty and balance, enemies and bosses, items and shops, missions and quests, regions and districts, look and music; several at once is normal); decompile; have the model rewrite only the sections it touches, merged by id; compile; verify with playtests; repair with the existing ladders; resolve art for new slots; produce a bundle and a plain list of what changed. Keep everything the request did not ask to change: names, story, places, art choices, seed unless the change needs another.
+3. **Never ship a worse game.** If the revised game cannot be proved, the current version stays and the creator is told why in plain words, with what they could ask for instead. A request the engine cannot do (a kind of game it does not make, a mechanic outside the vocabulary) is answered the same way, at once, without spending the attempt. Decide and document whether a failed attempt counts against the three; the default is that only a published revision counts.
+4. **Server**: the route, the limit enforced under concurrency (two requests at once must not both pass), the spend guards that apply to new games, a revision job that runs on the worker within its limits, and the new version published through stream F's publish function.
+5. **The play page** for the creator: a Revise box with the count left ("2 of 3 edits left"), the request's progress, and a clear notice when it is done: a banner on the page, the tab title, and a browser notification when the creator allowed one. Then the new version loads. A short history shows each edit and what changed. Players who are not the creator see none of it. Say plainly that a new version starts players fresh (open-world saves are per game and version).
+6. **Tests and proof**: handler tests with the fixture pipeline (limit, token, concurrency, refusal); revision tests on the four fixture games with a fake model; one real-model round on a handful of requests of different kinds against stored games, with what happened written in this doc.
+
+## Interfaces
+
+- **F (gallery)** owns the publish function and automatic publishing; build against its shape from the first day and merge its branch as soon as the lead integrates it.
+- **D (controls)** saves creator controls as a version without a model call; share one creator area on the play page with D.
+- **G (difficulty)** will want "make the boss easier" to work well: a balance-only revision should re-run the balance step for the chosen difficulty and not rewrite the game.
+- **A (evals)** will measure revision success per model; keep the revision's result record typed and small.
+
+## Acceptance
+
+- In the web flow with the fixture pipeline: make a game, revise it three times, see each notice, see the fourth refused with a plain message, and see the history. Checked in a headless browser.
+- A revision that fails verification leaves the published version untouched (test).
+- Real-model round: at least six requests across kinds; for each, what changed, what was kept, time and cost.
+
+## Notes and log
+
+### Design (2026-12-14, first hour)
+
+**The contract** is `packages/spec/src/revision.ts` (new) plus three single additions elsewhere: `Job.revision?: JobRevision`, `GameRecord.revisions?: RevisionInfo`, and `export * from "./revision"` in `index.ts`. The seam function is `RunRevision = (input: RevisionInput, host: PipelineHost) => Promise<RevisionOutput>`; the server reaches it through `PipelineImpl.runRevision` in `packages/server/src/pipeline/index.ts` (the fixture pipeline gets one too). Constants: `REVISION_LIMITS` (`perGame: 3`, `promptChars: 400`, `attemptsPerDay: 8`). A game without `revisions` and a job without `revision` behave as before.
+
+**How a request ends** (`RevisionOutcome`): `published`, `refused` (content limits), `unsupported` (the engine cannot do it), `unchanged` (the game already is that way), `unproven` (the changed game could not be proved), `failed` (our fault). Only `published` uses one of the three. Every other outcome leaves the game exactly as it was and tells the creator why, with what they could ask for instead (`JobRevision.suggestions`).
+
+**Decision: a failed attempt does not count against the three.** Reason: the creator did not get an edit, and the owner's limit is on edit prompts that edit. To keep failed attempts from being repeated without end (each costs model calls), every request counts against `attemptsPerDay` (8 per game per UTC day) whatever its outcome, and the daily spend cap applies as for new games. The per-IP games-per-day slot is not taken (a revision is bounded per game, and the game already took a slot); the access code is not asked for again (the edit token is proof of the creator who passed it).
+
+**The route.** `POST /api/games/:id/revise { editToken, prompt }`:
+1. 401 without a token, 403 with a wrong one, 404 for no game, 400 for an empty or too-long prompt.
+2. 409 `revision_limit` when `used >= 3` ("You have used all 3 edits for this game."); 429 when the day's attempts are used up; 503 over the daily budget.
+3. The lock (below); 409 `revision_running` when another revision of this game is in flight.
+4. `checkNotes(prompt)` in the request, as for design-sheet notes and plan changes: a refusal is a 422 with the reason, costs no attempt of the three and releases the lock.
+5. A job is written (`status: "running"`, `revision: { gameId, n }`, `prompt`, the game's edit-token hash, the game's model choice) and the worker is launched. The answer is `{ job, game }`.
+`GET /api/games/:id` returns `revisions` (used, limit, history, `activeJobId`) only when the edit token is presented in `x-edit-token`; anyone else gets the record as before.
+
+**The limit under concurrency.** No storage interface change: the lock is an atomic counter (`Storage.addToCounter`, already atomic in both adapters). A request adds 1 to `revlock#<gameId>#<bucket>` where the bucket is the current 20-minute window; if the result is not 1, or the previous bucket's counter is above 0, it takes its 1 back and answers 409. The worker gives the lock back when the job ends. A worker that dies leaves a lock that stops mattering after at most two buckets (the counter is keyed by time, so nothing depends on DynamoDB's lazy TTL deletion). The hard guarantee is at publish: the worker re-reads the game and publishes only when `revisions.used === n - 1`; otherwise the result is dropped. So two requests at once cannot both pass, and even a leaked lock cannot produce a fourth revision.
+
+**The worker.** `runJob` sees `job.revision` and calls `runRevisionJob` (`packages/server/src/jobs/revise.ts`): load the game and its current bundle (`draftKey`), call `pipeline.runRevision`, and on `published`: write the bundle, call stream F's publish function for a published game (for an old unpublished draft the draft is replaced and the game stays private), then write `revisions` (used + 1, a history entry with the request, the version and the changes) on the game record. On any other outcome the game record and its files are not touched; the job ends `failed` with the plain reason in `error` and `revision.outcome` and `revision.suggestions` set. It never throws.
+
 **Publishing is stream F's function.** Until F's branch is integrated, `packages/server/src/publish.ts` holds `publishVersion(deps, game, keys)`: the body of today's `publishGame` handler moved into a function, which the handler and the revision job both call. It is the existing path extracted, not a second one; when F lands its function this file is replaced by F's and the two call sites adapt. Shape assumed: it takes the stored game and a finished bundle (or its draft keys) and returns the stored game with the next version.
 
 **The revision pipeline** (`packages/pipeline/src/revise/`, entry `runRevision`):
@@ -100,3 +143,4 @@ Running total: $0.00 of $12.
 
 - 2026-12-14: contract and design written and pushed.
 - 2026-12-14: stubs with the final signatures of `revise/diff.ts`, `accept.ts` and `assets.ts` committed (`ba796be`); four workers started off that commit in their own worktrees (local branches `revise-w1` to `revise-w4`). The lead was told the design is up.
+- 2026-12-14: roster received. F pushed the publish function; its branch is merged here and the server worker builds on it. Agreed with D: one creator drawer owned by this stream, D's "Save as this game's controls" becomes a section in it; this stream's hook exposes `reloadGame()` for any feature that makes a new version.
