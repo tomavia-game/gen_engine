@@ -1,0 +1,16 @@
+{
+  "id": "pkui4nxjqzkerj8t",
+  "title": "Tick Tock Climb",
+  "tagline": "Wall jump and dash up a giant clock, then knock down the Brass Owl at the top.",
+  "synopsis": "You are Whit, a tiny clockwork mouse who wants to see the top of the giant clock. Climb through the Gear Works and the Pendulum Shaft, timing wall jumps, dashes and double jumps past swinging pendulums and falling weights. At the top, defeat the Brass Owl in the Clock Face with Coil Springs.",
+  "view": "side",
+  "render": "2d",
+  "version": 1,
+  "specUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/pkui4nxjqzkerj8t/v1/bundle.json",
+  "assetsUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/pkui4nxjqzkerj8t/v1/assets.json",
+  "thumbUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/pkui4nxjqzkerj8t/a/c01b234b4b-titlecard.jpg",
+  "published": true,
+  "createdAt": 1797254130028,
+  "difficulty": "tough",
+  "contentVersion": 1
+}

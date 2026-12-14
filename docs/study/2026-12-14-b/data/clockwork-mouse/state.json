@@ -1,0 +1,242 @@
+{
+  "slug": "clockwork-mouse",
+  "site": "https://gen-engine-ten.vercel.app",
+  "via": "web",
+  "model": "default",
+  "startedAt": 1797253993144,
+  "modelOffered": true,
+  "modelSent": "default",
+  "intakeStatus": 201,
+  "jobId": "n5rrjjfciihijgsj",
+  "intakeMs": 4886,
+  "notice": null,
+  "difficultyOffered": true,
+  "matureAsked": false,
+  "controls": {
+    "asked": {
+      "preset": "arrows",
+      "rebind": {
+        "jump": "KeyZ",
+        "dash": "KeyX"
+      }
+    },
+    "steps": [
+      {
+        "did": "keyboard layout arrows",
+        "status": "Arrow keys: Move with the arrows; attacks on A, S and D."
+      },
+      {
+        "did": "rebind jump[0] to KeyZ",
+        "before": "Space",
+        "after": "Z",
+        "status": "Jump is now Z. Undo"
+      },
+      {
+        "did": "rebind dash[0] to KeyX",
+        "before": "Left Shift",
+        "after": "X",
+        "status": "Dash or sprint is now X and Right Shift. Undo"
+      }
+    ],
+    "kind": "side",
+    "summary": "Arrow keys, 2 changes",
+    "status": "Dash or sprint is now X and Right Shift. Undo",
+    "issues": null
+  },
+  "answersNotOffered": [
+    "no question \"view\""
+  ],
+  "answers": {
+    "combat": "mixed",
+    "difficulty": "tough",
+    "tone": "mysterious",
+    "genre": "precision_platformer",
+    "structure": "stages",
+    "progression": "abilities",
+    "length": "quick",
+    "narrative": "light"
+  },
+  "buildStartedAt": 1797254003130,
+  "startBody": {
+    "answers": {
+      "genre": "precision_platformer",
+      "structure": "stages",
+      "combat": "mixed",
+      "progression": "abilities",
+      "length": "quick",
+      "difficulty": "tough",
+      "narrative": "light",
+      "tone": "mysterious"
+    },
+    "review": true,
+    "controls": {
+      "keyboard": {
+        "move_up": [
+          "ArrowUp"
+        ],
+        "move_down": [
+          "ArrowDown"
+        ],
+        "move_left": [
+          "ArrowLeft"
+        ],
+        "move_right": [
+          "ArrowRight"
+        ],
+        "jump": [
+          "KeyZ"
+        ],
+        "attack": [
+          "KeyA",
+          "Mouse0"
+        ],
+        "secondary": [
+          "KeyS",
+          "Mouse2"
+        ],
+        "special": [
+          "KeyD",
+          "KeyQ"
+        ],
+        "dash": [
+          "KeyX",
+          "ShiftRight"
+        ]
+      }
+    }
+  },
+  "controlsSent": {
+    "keyboard": {
+      "move_up": [
+        "ArrowUp"
+      ],
+      "move_down": [
+        "ArrowDown"
+      ],
+      "move_left": [
+        "ArrowLeft"
+      ],
+      "move_right": [
+        "ArrowRight"
+      ],
+      "jump": [
+        "KeyZ"
+      ],
+      "attack": [
+        "KeyA",
+        "Mouse0"
+      ],
+      "secondary": [
+        "KeyS",
+        "Mouse2"
+      ],
+      "special": [
+        "KeyD",
+        "KeyQ"
+      ],
+      "dash": [
+        "KeyX",
+        "ShiftRight"
+      ]
+    }
+  },
+  "changesSent": 1,
+  "changesShown": null,
+  "play": {
+    "playNowShown": false,
+    "titleShown": true,
+    "titleMs": 1679,
+    "creator": {
+      "reviseButton": true,
+      "controlsSave": true,
+      "inGallery": true,
+      "galleryNote": false,
+      "contentNotice": false,
+      "privateTag": false
+    },
+    "reviseLabel": "Edit game, 3 of 3 edits left",
+    "published": true,
+    "version": 1
+  },
+  "published": true,
+  "version": 1,
+  "finishedAt": 1797254147822,
+  "shots": {
+    "asked": 1,
+    "uploaded": 1,
+    "status": [
+      200
+    ],
+    "askedAt": 1797254101866,
+    "started": {
+      "status": 200,
+      "afterAskMs": 698
+    }
+  },
+  "status": "done",
+  "gameId": "pkui4nxjqzkerj8t",
+  "cost": {
+    "usd": 0.7444000000000001,
+    "tokensIn": 202420,
+    "tokensOut": 14788,
+    "images": 2
+  },
+  "stages": [
+    {
+      "id": "intake",
+      "label": "Reading your idea",
+      "status": "done",
+      "ms": 4326
+    },
+    {
+      "id": "brief",
+      "label": "Designing the game",
+      "status": "done",
+      "note": "Building the plan you approved",
+      "ms": 9
+    },
+    {
+      "id": "skeleton",
+      "label": "Planning the world",
+      "status": "done",
+      "note": "Building the world",
+      "ms": 11517
+    },
+    {
+      "id": "fill",
+      "label": "Writing, casting and painting",
+      "status": "done",
+      "note": "Checking the game's text",
+      "ms": 9255
+    },
+    {
+      "id": "assets",
+      "label": "Choosing the art",
+      "status": "done",
+      "note": "Finding art",
+      "ms": 53274
+    },
+    {
+      "id": "verify",
+      "label": "Playtesting",
+      "status": "done",
+      "note": "Playing the game",
+      "ms": 41600
+    },
+    {
+      "id": "repair",
+      "label": "Fixing what the playtest found",
+      "status": "done",
+      "note": "Playtested"
+    },
+    {
+      "id": "publish",
+      "label": "Packaging",
+      "status": "done",
+      "note": "Ready",
+      "ms": 28760
+    }
+  ],
+  "jobModel": "default",
+  "buildMs": 144692
+}
