@@ -1,0 +1,124 @@
+{
+ "job": "fb_veh_hay_cart",
+ "group": "fb_vehicles",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_fb_hay_cart",
+   "kind": "vehicle",
+   "name": "Hay Cart",
+   "tags": [
+    "hay",
+    "cart",
+    "vehicle",
+    "rural",
+    "farm",
+    "medieval",
+    "frontier",
+    "cargo",
+    "gold",
+    "brown",
+    "wheel",
+    "wooden",
+    "piled",
+    "golden",
+    "directional"
+   ],
+   "desc": "Vehicle: two-wheel wooden cart piled with golden hay, with big spoked wooden wheels, pulled by one small brown donkey in harness, no driver. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_hay_cart.webp",
+   "w": 1667,
+   "h": 331,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 21,
+      "w": 185,
+      "h": 310,
+      "px": 93,
+      "py": 310
+     },
+     {
+      "x": 187,
+      "y": 46,
+      "w": 242,
+      "h": 285,
+      "px": 121,
+      "py": 285
+     },
+     {
+      "x": 431,
+      "y": 105,
+      "w": 364,
+      "h": 226,
+      "px": 182,
+      "py": 226
+     },
+     {
+      "x": 797,
+      "y": 15,
+      "w": 279,
+      "h": 316,
+      "px": 140,
+      "py": 316
+     },
+     {
+      "x": 1078,
+      "y": 0,
+      "w": 203,
+      "h": 331,
+      "px": 102,
+      "py": 331
+     }
+    ],
+    "top": [
+     {
+      "x": 1283,
+      "y": 124,
+      "w": 384,
+      "h": 207,
+      "px": 192,
+      "py": 104
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 21,
+      "w": 185,
+      "h": 310,
+      "px": 93,
+      "py": 310
+     }
+    ]
+   },
+   "tiles": 2.2,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.989,
+   "colors": [
+    "#47291a",
+    "#a86536",
+    "#d99637",
+    "#784527",
+    "#f5b648"
+   ],
+   "roles": [
+    "cart",
+    "vehicle",
+    "rural",
+    "medieval",
+    "frontier"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_hay_cart#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-14T07:22:05.030Z"
+}

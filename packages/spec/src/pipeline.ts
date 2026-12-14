@@ -29,6 +29,9 @@ export interface PipelineHost {
    *                                       The host sets it per job from the job's ModelChoice.
    *   MODEL_IMAGE, MODEL_IMAGE_FAST       OpenAI image model ids
    *   MAX_IMAGES_PER_GAME, MAX_USD_PER_GAME
+   *   PIPELINE_REFERENCES                 "0"/"off": no reference check; "art" (default): art reuse only;
+   *                                       "all": art and proven set-ups for the writing stages (docs/REFERENCES.md)
+   *   PIPELINE_TELEMETRY                  "0": ignore `playData` (play data from real players)
    */
   env: Record<string, string | undefined>;
   /** Public base URL of the library on the CDN (no trailing slash). */

@@ -1,0 +1,146 @@
+{
+ "job": "fb_poi_modern_4",
+ "group": "fb_poi_modern",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_gun_shop",
+   "kind": "prop",
+   "name": "Gun Shop",
+   "tags": [
+    "gun",
+    "shop",
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "armory",
+    "shuttered",
+    "front",
+    "barred",
+    "windows"
+   ],
+   "desc": "A small shop with a shuttered front, barred windows and a round target sign over the door.",
+   "biomes": [
+    "city",
+    "downtown",
+    "suburbs"
+   ],
+   "file": "prop/prop_poi_gun_shop.webp",
+   "w": 482,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 482,
+      "h": 512,
+      "px": 241,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.944,
+   "colors": [
+    "#98572a",
+    "#361b0a",
+    "#f7ca96",
+    "#c65a38",
+    "#67381b"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "armory",
+    "shop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_modern_4#0",
+    "batch": "fb_poi_modern"
+   }
+  },
+  {
+   "id": "prop_poi_surplus_store",
+   "kind": "prop",
+   "name": "Surplus Store",
+   "tags": [
+    "surplus",
+    "store",
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "armory",
+    "shop",
+    "industrial",
+    "corrugated",
+    "metal",
+    "shed",
+    "camouflage",
+    "netting"
+   ],
+   "desc": "A corrugated metal shed with camouflage netting over the door and olive crates stacked outside.",
+   "biomes": [
+    "harbor",
+    "factory"
+   ],
+   "file": "prop/prop_poi_surplus_store.webp",
+   "w": 510,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 510,
+      "h": 512,
+      "px": 255,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 36,
+   "hueShare": 0.863,
+   "colors": [
+    "#382816",
+    "#685728",
+    "#6a6657",
+    "#897438",
+    "#a79678"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "armory",
+    "shop",
+    "industrial"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_modern_4#0",
+    "batch": "fb_poi_modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:02:28.256Z"
+}

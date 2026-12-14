@@ -1,0 +1,68 @@
+{
+ "job": "fb_street_space_station_sidewalk",
+ "group": "fb_street",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_fb_space_station_sidewalk",
+   "kind": "texture",
+   "name": "Space Station Sidewalk",
+   "tags": [
+    "space",
+    "station",
+    "sidewalk",
+    "texture",
+    "seamless",
+    "street",
+    "space station",
+    "grey",
+    "light",
+    "metal",
+    "floor",
+    "top view"
+   ],
+   "desc": "Seamless sidewalk texture for space_station: light grey metal floor grating panels with small rivets.",
+   "biomes": [
+    "space_station"
+   ],
+   "file": "texture/space_station/tex_fb_space_station_sidewalk.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 0,
+   "hueShare": 0,
+   "colors": [
+    "#a9a8a6",
+    "#767878",
+    "#57595a",
+    "#c8c6c3",
+    "#91918e"
+   ],
+   "roles": [
+    "sidewalk",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_street_space_station_sidewalk#0",
+    "batch": "fb_street"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-14T07:09:42.190Z"
+}

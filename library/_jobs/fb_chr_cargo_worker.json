@@ -1,0 +1,118 @@
+{
+ "job": "fb_chr_cargo_worker",
+ "group": "fb_folk_scifi",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_cargo_worker",
+   "kind": "character",
+   "name": "Cargo Worker",
+   "tags": [
+    "cargo",
+    "worker",
+    "npc",
+    "adult",
+    "man",
+    "scifi",
+    "pedestrian",
+    "colony",
+    "future",
+    "orange",
+    "grey",
+    "broad",
+    "character"
+   ],
+   "desc": "NPC and passer-by of a scifi open world: a broad adult man cargo worker in grey overalls with a bulky orange lifting harness on the back and arms.",
+   "biomes": [
+    "space_station",
+    "lab",
+    "alien"
+   ],
+   "file": "character/chr_fb_cargo_worker.webp",
+   "w": 1145,
+   "h": 322,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 2,
+      "w": 128,
+      "h": 320,
+      "px": 70,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 130,
+      "y": 4,
+      "w": 202,
+      "h": 318,
+      "px": 98,
+      "py": 318
+     },
+     {
+      "x": 334,
+      "y": 5,
+      "w": 217,
+      "h": 317,
+      "px": 102,
+      "py": 317
+     }
+    ],
+    "cast": [
+     {
+      "x": 553,
+      "y": 3,
+      "w": 210,
+      "h": 319,
+      "px": 85,
+      "py": 319
+     },
+     {
+      "x": 765,
+      "y": 0,
+      "w": 186,
+      "h": 322,
+      "px": 81,
+      "py": 322
+     }
+    ],
+    "hurt": [
+     {
+      "x": 953,
+      "y": 11,
+      "w": 192,
+      "h": 311,
+      "px": 101,
+      "py": 311
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.966,
+   "colors": [
+    "#77665a",
+    "#76492b",
+    "#e9a66a",
+    "#482917",
+    "#e6c599"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "scifi"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_cargo_worker#1",
+    "batch": "fb_folk_scifi"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:14:54.746Z"
+}

@@ -55,6 +55,11 @@ export interface Run {
    * enough; then no prompt byte, asset pick or output field changes.
    */
   references?: ReferencePack | null;
+  /**
+   * Names published games close to this one already took (reference/names.ts, ruling 21), loaded
+   * by prepareRun before the brief. Empty or absent: no stage request changes by a byte.
+   */
+  takenNames?: string[];
   log: (line: string) => void;
   /** Wall-clock ms per stage, for the dev script and reports. */
   timings: Record<string, number>;

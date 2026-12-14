@@ -1,0 +1,120 @@
+{
+ "job": "fb_chr_lodge_cook",
+ "group": "fb_folk_snow",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_lodge_cook",
+   "kind": "character",
+   "name": "Lodge Cook",
+   "tags": [
+    "lodge",
+    "cook",
+    "npc",
+    "adult",
+    "man",
+    "snow",
+    "pedestrian",
+    "inn",
+    "food",
+    "winter",
+    "red",
+    "white",
+    "round",
+    "cheerful",
+    "wool"
+   ],
+   "desc": "NPC and passer-by of a snow open world: a round cheerful man with a red wool hat and a fur-trimmed vest over a white cook apron holding a steaming mug.",
+   "biomes": [
+    "snow",
+    "mountain"
+   ],
+   "file": "character/chr_fb_lodge_cook.webp",
+   "w": 1230,
+   "h": 335,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 15,
+      "w": 177,
+      "h": 320,
+      "px": 80,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 179,
+      "y": 18,
+      "w": 209,
+      "h": 317,
+      "px": 106,
+      "py": 317
+     },
+     {
+      "x": 390,
+      "y": 16,
+      "w": 212,
+      "h": 319,
+      "px": 99,
+      "py": 319
+     }
+    ],
+    "cast": [
+     {
+      "x": 604,
+      "y": 6,
+      "w": 214,
+      "h": 329,
+      "px": 86,
+      "py": 329
+     },
+     {
+      "x": 820,
+      "y": 0,
+      "w": 189,
+      "h": 335,
+      "px": 85,
+      "py": 335
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1011,
+      "y": 15,
+      "w": 219,
+      "h": 320,
+      "px": 127,
+      "py": 320
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.91,
+   "colors": [
+    "#ebcca5",
+    "#67391c",
+    "#371b0b",
+    "#dbb488",
+    "#95572b"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "snow",
+    "merchant"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_lodge_cook#0",
+    "batch": "fb_folk_snow"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:14:00.025Z"
+}

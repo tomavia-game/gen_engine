@@ -1,0 +1,145 @@
+{
+ "job": "fb_poi_scifi_3",
+ "group": "fb_poi_scifi",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_med_bay",
+   "kind": "prop",
+   "name": "Med Bay",
+   "tags": [
+    "med",
+    "bay",
+    "poi",
+    "structure",
+    "building",
+    "scifi",
+    "clinic",
+    "medical",
+    "green",
+    "white",
+    "glowing",
+    "modular"
+   ],
+   "desc": "A white modular med bay with a glowing green cross and a sliding door.",
+   "biomes": [
+    "space_station",
+    "lab"
+   ],
+   "file": "prop/prop_poi_med_bay.webp",
+   "w": 512,
+   "h": 496,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 496,
+      "px": 256,
+      "py": 496
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.396,
+   "colors": [
+    "#e8d3ba",
+    "#978678",
+    "#95b99b",
+    "#cab39b",
+    "#fbfae6"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#9fd8ff"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "scifi",
+    "clinic",
+    "medical"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_scifi_3#0",
+    "batch": "fb_poi_scifi"
+   }
+  },
+  {
+   "id": "prop_poi_hangar",
+   "kind": "prop",
+   "name": "Hangar",
+   "tags": [
+    "hangar",
+    "poi",
+    "structure",
+    "building",
+    "scifi",
+    "garage",
+    "curved",
+    "roof",
+    "open",
+    "bay"
+   ],
+   "desc": "A big hangar with a curved roof and an open bay door, a hover vehicle inside.",
+   "biomes": [
+    "space_station",
+    "alien"
+   ],
+   "file": "prop/prop_poi_hangar.webp",
+   "w": 512,
+   "h": 476,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 476,
+      "px": 256,
+      "py": 476
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.54,
+   "colors": [
+    "#484847",
+    "#e3c9ab",
+    "#a58c77",
+    "#786557",
+    "#bba696"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "scifi",
+    "garage",
+    "hangar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_scifi_3#0",
+    "batch": "fb_poi_scifi"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:06:56.613Z"
+}

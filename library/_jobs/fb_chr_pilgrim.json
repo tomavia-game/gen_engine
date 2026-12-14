@@ -1,0 +1,117 @@
+{
+ "job": "fb_chr_pilgrim",
+ "group": "fb_folk_medieval",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_pilgrim",
+   "kind": "character",
+   "name": "Pilgrim",
+   "tags": [
+    "pilgrim",
+    "npc",
+    "adult",
+    "man",
+    "medieval",
+    "pedestrian",
+    "travel",
+    "road",
+    "kingdom",
+    "brown",
+    "thin",
+    "hooded",
+    "character"
+   ],
+   "desc": "NPC and passer-by of a medieval open world: a thin adult man pilgrim in a hooded brown robe with a wooden staff and a cloth satchel.",
+   "biomes": [
+    "castle",
+    "village"
+   ],
+   "file": "character/chr_fb_pilgrim.webp",
+   "w": 1016,
+   "h": 326,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 6,
+      "w": 136,
+      "h": 320,
+      "px": 68,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 138,
+      "y": 13,
+      "w": 174,
+      "h": 313,
+      "px": 88,
+      "py": 313
+     },
+     {
+      "x": 314,
+      "y": 15,
+      "w": 184,
+      "h": 311,
+      "px": 94,
+      "py": 311
+     }
+    ],
+    "cast": [
+     {
+      "x": 500,
+      "y": 3,
+      "w": 176,
+      "h": 323,
+      "px": 60,
+      "py": 323
+     },
+     {
+      "x": 678,
+      "y": 0,
+      "w": 172,
+      "h": 326,
+      "px": 61,
+      "py": 326
+     }
+    ],
+    "hurt": [
+     {
+      "x": 852,
+      "y": 5,
+      "w": 164,
+      "h": 321,
+      "px": 74,
+      "py": 321
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.973,
+   "colors": [
+    "#77482a",
+    "#472a17",
+    "#9a6439",
+    "#d8a975",
+    "#b98756"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "medieval"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_pilgrim#0",
+    "batch": "fb_folk_medieval"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:12:57.800Z"
+}

@@ -1,0 +1,143 @@
+{
+ "job": "fb_poi_medieval_8",
+ "group": "fb_poi_medieval",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_jousting_list",
+   "kind": "prop",
+   "name": "Jousting List",
+   "tags": [
+    "jousting",
+    "list",
+    "poi",
+    "structure",
+    "building",
+    "medieval",
+    "joust",
+    "race",
+    "start",
+    "striped",
+    "pavilion"
+   ],
+   "desc": "A jousting list start with a striped pavilion tent and a wooden barrier hung with pennants.",
+   "biomes": [
+    "castle",
+    "meadow"
+   ],
+   "file": "prop/prop_poi_jousting_list.webp",
+   "w": 455,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 455,
+      "h": 512,
+      "px": 228,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 18,
+   "hueShare": 0.846,
+   "colors": [
+    "#b84834",
+    "#57251a",
+    "#9a6436",
+    "#774a28",
+    "#fce9b6"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "medieval",
+    "race_start",
+    "joust",
+    "race"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_medieval_8#0",
+    "batch": "fb_poi_medieval"
+   }
+  },
+  {
+   "id": "prop_poi_river_wharf",
+   "kind": "prop",
+   "name": "River Wharf",
+   "tags": [
+    "river",
+    "wharf",
+    "poi",
+    "structure",
+    "building",
+    "medieval",
+    "dock",
+    "fishing",
+    "stone",
+    "timber",
+    "moored"
+   ],
+   "desc": "A stone and timber river wharf with a moored rowing boat, a rope winch and a fishing net drying.",
+   "biomes": [
+    "village",
+    "castle"
+   ],
+   "file": "prop/prop_poi_river_wharf.webp",
+   "w": 503,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 503,
+      "h": 512,
+      "px": 252,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.905,
+   "colors": [
+    "#573a25",
+    "#996536",
+    "#a78769",
+    "#685747",
+    "#29170b"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "medieval",
+    "dock",
+    "fishing",
+    "wharf"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_medieval_8#0",
+    "batch": "fb_poi_medieval"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:03:43.813Z"
+}

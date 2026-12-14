@@ -37,8 +37,10 @@ function fakeDynamo() {
             if (!cur || cur.status !== input.ExpressionAttributeValues[":s"]) fail();
           } else if (input.ConditionExpression === "attribute_not_exists(pk)") {
             if (cur) fail();
-          } else if (input.ConditionExpression === "attribute_exists(pk) AND (ver = :v OR attribute_not_exists(ver))") {
-            if (!cur || (cur.ver !== undefined && cur.ver !== input.ExpressionAttributeValues[":v"])) fail();
+          } else if (input.ConditionExpression === "#r = :r") {
+            if (!cur || cur.rev !== input.ExpressionAttributeValues[":r"]) fail();
+          } else if (input.ConditionExpression === "attribute_exists(pk) AND attribute_not_exists(#r)") {
+            if (!cur || cur.rev !== undefined) fail();
           } else if (input.ConditionExpression) throw new Error(`fake dynamo: unexpected condition ${input.ConditionExpression}`);
           items.set(key(input.Item), clone(input.Item));
           return {};

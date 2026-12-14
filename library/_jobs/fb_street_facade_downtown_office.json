@@ -1,0 +1,76 @@
+{
+ "job": "fb_street_facade_downtown_office",
+ "group": "fb_street",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_fb_facade_downtown_office",
+   "kind": "texture",
+   "name": "Downtown Office Facade",
+   "tags": [
+    "downtown",
+    "office",
+    "facade",
+    "texture",
+    "seamless",
+    "street",
+    "wall",
+    "building",
+    "storey",
+    "concrete",
+    "modern",
+    "pale",
+    "block",
+    "front view"
+   ],
+   "desc": "Seamless facade texture for downtown: a modern office block wall: one storey of pale concrete panels with one wide tinted window.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "texture/downtown/tex_fb_facade_downtown_office.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 193,
+   "hueShare": 0.024,
+   "colors": [
+    "#ccc2b7",
+    "#7c9497",
+    "#6a7379",
+    "#aba39b",
+    "#585a5d"
+   ],
+   "roles": [
+    "facade",
+    "terrain",
+    "wall",
+    "building",
+    "storey",
+    "office",
+    "concrete",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_street_facade_downtown_office#0",
+    "batch": "fb_street"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-14T08:01:00.801Z"
+}

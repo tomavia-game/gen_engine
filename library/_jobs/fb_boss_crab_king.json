@@ -1,0 +1,107 @@
+{
+ "job": "fb_boss_crab_king",
+ "group": "fb_bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_crab_king",
+   "kind": "boss",
+   "name": "Crab King",
+   "tags": [
+    "crab",
+    "king",
+    "claws",
+    "barnacle",
+    "shell",
+    "boss",
+    "sea",
+    "animal",
+    "aquatic",
+    "giant",
+    "red",
+    "brown",
+    "charge",
+    "slam",
+    "sweep melee"
+   ],
+   "desc": "A sea boss, a giant red-brown crab with a crown of shells, huge barnacled claws and a rusted ship's bell for a shell; suits charge, slam, sweep_melee attack patterns.",
+   "biomes": [
+    "beach",
+    "underwater",
+    "ruins"
+   ],
+   "file": "boss/bos_crab_king.webp",
+   "w": 1483,
+   "h": 940,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 670,
+      "h": 483,
+      "px": 340,
+      "py": 483
+     }
+    ],
+    "tell": [
+     {
+      "x": 672,
+      "y": 1,
+      "w": 678,
+      "h": 482,
+      "px": 302,
+      "py": 482
+     }
+    ],
+    "attack": [
+     {
+      "x": 0,
+      "y": 485,
+      "w": 807,
+      "h": 455,
+      "px": 281,
+      "py": 455
+     }
+    ],
+    "hurt": [
+     {
+      "x": 809,
+      "y": 491,
+      "w": 674,
+      "h": 449,
+      "px": 251,
+      "py": 449
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 21,
+   "hueShare": 0.94,
+   "colors": [
+    "#67372a",
+    "#974a37",
+    "#38241a",
+    "#c86647",
+    "#e8b887"
+   ],
+   "roles": [
+    "boss",
+    "animal",
+    "aquatic",
+    "giant",
+    "charge",
+    "slam",
+    "sweep_melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_boss_crab_king#0",
+    "batch": "fb_bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:26:31.663Z"
+}

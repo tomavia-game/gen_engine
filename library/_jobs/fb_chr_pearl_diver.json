@@ -1,0 +1,119 @@
+{
+ "job": "fb_chr_pearl_diver",
+ "group": "fb_folk_tropical",
+ "attempt": 2,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_pearl_diver",
+   "kind": "character",
+   "name": "Pearl Diver",
+   "tags": [
+    "pearl",
+    "diver",
+    "npc",
+    "adult",
+    "woman",
+    "tropical",
+    "pedestrian",
+    "diving",
+    "sea",
+    "island",
+    "teal",
+    "black",
+    "young",
+    "tied",
+    "character"
+   ],
+   "desc": "NPC and passer-by of a tropical open world: a young adult woman pearl diver with tied-back black hair, a teal short-sleeved swim shirt and shorts, goggles on the forehead and a net bag of shells.",
+   "biomes": [
+    "beach",
+    "jungle"
+   ],
+   "file": "character/chr_fb_pearl_diver.webp",
+   "w": 852,
+   "h": 329,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 9,
+      "w": 97,
+      "h": 320,
+      "px": 52,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 99,
+      "y": 14,
+      "w": 162,
+      "h": 315,
+      "px": 80,
+      "py": 315
+     },
+     {
+      "x": 263,
+      "y": 14,
+      "w": 168,
+      "h": 315,
+      "px": 84,
+      "py": 315
+     }
+    ],
+    "cast": [
+     {
+      "x": 433,
+      "y": 9,
+      "w": 150,
+      "h": 320,
+      "px": 52,
+      "py": 320
+     },
+     {
+      "x": 585,
+      "y": 0,
+      "w": 134,
+      "h": 329,
+      "px": 52,
+      "py": 329
+     }
+    ],
+    "hurt": [
+     {
+      "x": 721,
+      "y": 16,
+      "w": 131,
+      "h": 313,
+      "px": 67,
+      "py": 313
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 28,
+   "hueShare": 0.651,
+   "colors": [
+    "#486767",
+    "#e3a66a",
+    "#b87847",
+    "#344a49",
+    "#684629"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "tropical"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_pearl_diver#2",
+    "batch": "fb_folk_tropical"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:42:17.593Z"
+}

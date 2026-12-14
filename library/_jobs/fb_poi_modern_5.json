@@ -1,0 +1,143 @@
+{
+ "job": "fb_poi_modern_5",
+ "group": "fb_poi_modern",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_start_gantry",
+   "kind": "prop",
+   "name": "Start Gantry",
+   "tags": [
+    "start",
+    "gantry",
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "race",
+    "steel",
+    "scaffolding"
+   ],
+   "desc": "A race start gantry of steel scaffolding with a row of round start lights over a chequered painted grid.",
+   "biomes": [
+    "harbor",
+    "downtown",
+    "factory"
+   ],
+   "file": "prop/prop_poi_start_gantry.webp",
+   "w": 450,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 450,
+      "h": 512,
+      "px": 225,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.749,
+   "colors": [
+    "#574739",
+    "#e5c9a8",
+    "#382517",
+    "#8b837a",
+    "#b89775"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "race_start",
+    "race"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_modern_5#0",
+    "batch": "fb_poi_modern"
+   }
+  },
+  {
+   "id": "prop_poi_corner_bar",
+   "kind": "prop",
+   "name": "Corner Bar",
+   "tags": [
+    "corner",
+    "bar",
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "hangout",
+    "green",
+    "dark",
+    "painted"
+   ],
+   "desc": "A dark green painted corner bar with a warm lit window and a lamp over the door.",
+   "biomes": [
+    "city",
+    "downtown"
+   ],
+   "file": "prop/prop_poi_corner_bar.webp",
+   "w": 428,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 428,
+      "h": 512,
+      "px": 214,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.484,
+   "colors": [
+    "#394629",
+    "#676735",
+    "#1d2416",
+    "#69350c",
+    "#b86617"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "modern",
+    "hangout",
+    "bar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_modern_5#0",
+    "batch": "fb_poi_modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:02:33.312Z"
+}

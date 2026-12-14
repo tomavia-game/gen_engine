@@ -1,0 +1,140 @@
+{
+ "job": "fb_poi_medieval_9",
+ "group": "fb_poi_medieval",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_water_mill",
+   "kind": "prop",
+   "name": "Water Mill",
+   "tags": [
+    "water",
+    "mill",
+    "poi",
+    "structure",
+    "building",
+    "medieval",
+    "workshop",
+    "timber",
+    "turning",
+    "wooden"
+   ],
+   "desc": "A timber water mill with a turning wooden wheel beside a stream.",
+   "biomes": [
+    "village",
+    "farm"
+   ],
+   "file": "prop/prop_poi_water_mill.webp",
+   "w": 428,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 428,
+      "h": 512,
+      "px": 214,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.815,
+   "colors": [
+    "#975929",
+    "#67381a",
+    "#b97439",
+    "#371a0a",
+    "#977758"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "medieval",
+    "workshop",
+    "mill"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_medieval_9#0",
+    "batch": "fb_poi_medieval"
+   }
+  },
+  {
+   "id": "prop_poi_ruined_chapel",
+   "kind": "prop",
+   "name": "Ruined Chapel",
+   "tags": [
+    "ruined",
+    "chapel",
+    "poi",
+    "structure",
+    "building",
+    "medieval",
+    "ruin",
+    "roofless",
+    "stone",
+    "tall"
+   ],
+   "desc": "A roofless ruined stone chapel with a tall arched window and ivy.",
+   "biomes": [
+    "village",
+    "castle",
+    "meadow"
+   ],
+   "file": "prop/prop_poi_ruined_chapel.webp",
+   "w": 438,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 438,
+      "h": 512,
+      "px": 219,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 39,
+   "hueShare": 0.863,
+   "colors": [
+    "#977858",
+    "#c9a479",
+    "#676717",
+    "#484815",
+    "#e5c49a"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "medieval",
+    "ruin",
+    "chapel"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_medieval_9#0",
+    "batch": "fb_poi_medieval"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:04:01.706Z"
+}

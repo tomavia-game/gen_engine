@@ -1,0 +1,76 @@
+{
+ "job": "fb_street_facade_old_town_brick",
+ "group": "fb_street",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_fb_facade_old_town_brick",
+   "kind": "texture",
+   "name": "Old Town Brick Facade",
+   "tags": [
+    "old",
+    "town",
+    "brick",
+    "facade",
+    "texture",
+    "seamless",
+    "street",
+    "city",
+    "wall",
+    "building",
+    "storey",
+    "terrace",
+    "red",
+    "front view"
+   ],
+   "desc": "Seamless facade texture for city: an old town terrace wall: one storey of soft red brick with one tall window under a flat stone lintel.",
+   "biomes": [
+    "city"
+   ],
+   "file": "texture/city/tex_fb_facade_old_town_brick.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 18,
+   "hueShare": 0.926,
+   "colors": [
+    "#c86649",
+    "#c78966",
+    "#677777",
+    "#d6aa84",
+    "#e9caa6"
+   ],
+   "roles": [
+    "facade",
+    "terrain",
+    "wall",
+    "building",
+    "storey",
+    "brick",
+    "terrace",
+    "old"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_street_facade_old_town_brick#0",
+    "batch": "fb_street"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-14T08:01:00.001Z"
+}

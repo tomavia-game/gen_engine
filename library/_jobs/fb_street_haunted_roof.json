@@ -1,0 +1,66 @@
+{
+ "job": "fb_street_haunted_roof",
+ "group": "fb_street",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_fb_haunted_roof",
+   "kind": "texture",
+   "name": "Haunted Roof",
+   "tags": [
+    "haunted",
+    "roof",
+    "texture",
+    "seamless",
+    "street",
+    "dark",
+    "warped",
+    "wooden",
+    "shingles",
+    "top view"
+   ],
+   "desc": "Seamless roof texture for haunted: dark warped wooden shingles with moss patches in uneven rows.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "texture/haunted/tex_fb_haunted_roof.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 41,
+   "hueShare": 0.764,
+   "colors": [
+    "#3a3529",
+    "#665845",
+    "#1b1a15",
+    "#867558",
+    "#887b2e"
+   ],
+   "roles": [
+    "roof",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_street_haunted_roof#0",
+    "batch": "fb_street"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-14T07:09:51.346Z"
+}

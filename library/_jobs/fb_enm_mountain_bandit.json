@@ -1,0 +1,121 @@
+{
+ "job": "fb_enm_mountain_bandit",
+ "group": "fb_foes_snow",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_fb_mountain_bandit",
+   "kind": "enemy",
+   "name": "Mountain Bandit",
+   "tags": [
+    "mountain",
+    "bandit",
+    "enemy",
+    "snow",
+    "chaser",
+    "charger",
+    "outlaw",
+    "criminal",
+    "white",
+    "grey",
+    "adult",
+    "fur"
+   ],
+   "desc": "A snow enemy, an adult mountain bandit in a white fur cloak and a grey fur hood swinging an iron hatchet; suits the chaser, charger archetypes.",
+   "biomes": [
+    "snow",
+    "mountain"
+   ],
+   "file": "enemy/enm_fb_mountain_bandit.webp",
+   "w": 1462,
+   "h": 330,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 26,
+      "w": 167,
+      "h": 304,
+      "px": 101,
+      "py": 304
+     }
+    ],
+    "walk": [
+     {
+      "x": 169,
+      "y": 27,
+      "w": 236,
+      "h": 303,
+      "px": 133,
+      "py": 303
+     },
+     {
+      "x": 407,
+      "y": 27,
+      "w": 220,
+      "h": 303,
+      "px": 138,
+      "py": 303
+     }
+    ],
+    "tell": [
+     {
+      "x": 629,
+      "y": 0,
+      "w": 254,
+      "h": 330,
+      "px": 130,
+      "py": 330
+     }
+    ],
+    "attack": [
+     {
+      "x": 885,
+      "y": 53,
+      "w": 319,
+      "h": 277,
+      "px": 104,
+      "py": 277
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1206,
+      "y": 37,
+      "w": 256,
+      "h": 293,
+      "px": 186,
+      "py": 293
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.982,
+   "colors": [
+    "#573928",
+    "#e7c9a7",
+    "#c9a787",
+    "#977967",
+    "#77533a"
+   ],
+   "roles": [
+    "humanoid",
+    "bandit",
+    "outlaw",
+    "criminal",
+    "snow",
+    "chaser",
+    "charger"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enm_mountain_bandit#0",
+    "batch": "fb_foes_snow"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:17:00.115Z"
+}

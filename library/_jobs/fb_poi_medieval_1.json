@@ -1,0 +1,151 @@
+{
+ "job": "fb_poi_medieval_1",
+ "group": "fb_poi_medieval",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_timber_inn",
+   "kind": "prop",
+   "name": "Timber Inn",
+   "tags": [
+    "timber",
+    "inn",
+    "poi",
+    "structure",
+    "building",
+    "medieval",
+    "hangout",
+    "storey",
+    "framed",
+    "hanging"
+   ],
+   "desc": "A two-storey timber-framed inn with a hanging blank sign, a lantern by the door and barrels outside.",
+   "biomes": [
+    "village",
+    "castle"
+   ],
+   "file": "prop/prop_poi_timber_inn.webp",
+   "w": 432,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 432,
+      "h": 512,
+      "px": 216,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.948,
+   "colors": [
+    "#985528",
+    "#381709",
+    "#683519",
+    "#c65a37",
+    "#f7c996"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "medieval",
+    "hangout",
+    "inn"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_medieval_1#1",
+    "batch": "fb_poi_medieval"
+   }
+  },
+  {
+   "id": "prop_poi_village_smithy",
+   "kind": "prop",
+   "name": "Village Smithy",
+   "tags": [
+    "village",
+    "smithy",
+    "poi",
+    "structure",
+    "building",
+    "medieval",
+    "armory",
+    "workshop",
+    "glowing",
+    "open",
+    "fronted",
+    "stone",
+    "anvil"
+   ],
+   "desc": "An open-fronted stone smithy with an anvil, a glowing forge and racks of swords and shields.",
+   "biomes": [
+    "village",
+    "castle"
+   ],
+   "file": "prop/prop_poi_village_smithy.webp",
+   "w": 488,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 488,
+      "h": 512,
+      "px": 244,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.841,
+   "colors": [
+    "#482717",
+    "#a96535",
+    "#b99479",
+    "#1a0a04",
+    "#874a26"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "medieval",
+    "armory",
+    "workshop",
+    "smithy"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_medieval_1#1",
+    "batch": "fb_poi_medieval"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:03:37.616Z"
+}

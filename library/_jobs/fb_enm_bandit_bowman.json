@@ -1,0 +1,121 @@
+{
+ "job": "fb_enm_bandit_bowman",
+ "group": "fb_foes_snow",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_fb_bandit_bowman",
+   "kind": "enemy",
+   "name": "Bandit Bowman",
+   "tags": [
+    "bandit",
+    "bowman",
+    "enemy",
+    "snow",
+    "shooter",
+    "sniper",
+    "archer",
+    "bow",
+    "grey",
+    "adult",
+    "fur",
+    "coat"
+   ],
+   "desc": "A snow enemy, an adult bandit in a grey fur coat and a scarf mask holding a short bow; suits the shooter, sniper archetypes.",
+   "biomes": [
+    "snow",
+    "mountain"
+   ],
+   "file": "enemy/enm_fb_bandit_bowman.webp",
+   "w": 1292,
+   "h": 304,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 148,
+      "h": 304,
+      "px": 69,
+      "py": 304
+     }
+    ],
+    "walk": [
+     {
+      "x": 150,
+      "y": 3,
+      "w": 186,
+      "h": 301,
+      "px": 81,
+      "py": 301
+     },
+     {
+      "x": 338,
+      "y": 8,
+      "w": 207,
+      "h": 296,
+      "px": 119,
+      "py": 296
+     }
+    ],
+    "tell": [
+     {
+      "x": 547,
+      "y": 12,
+      "w": 258,
+      "h": 292,
+      "px": 127,
+      "py": 292
+     }
+    ],
+    "attack": [
+     {
+      "x": 807,
+      "y": 12,
+      "w": 256,
+      "h": 292,
+      "px": 133,
+      "py": 292
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1065,
+      "y": 8,
+      "w": 227,
+      "h": 296,
+      "px": 140,
+      "py": 296
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.982,
+   "colors": [
+    "#483627",
+    "#987b63",
+    "#695548",
+    "#2a190c",
+    "#d8ba97"
+   ],
+   "roles": [
+    "humanoid",
+    "bandit",
+    "archer",
+    "bow",
+    "snow",
+    "shooter",
+    "sniper"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enm_bandit_bowman#0",
+    "batch": "fb_foes_snow"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:17:09.311Z"
+}

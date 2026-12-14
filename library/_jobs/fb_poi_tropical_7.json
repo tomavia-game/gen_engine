@@ -1,0 +1,144 @@
+{
+ "job": "fb_poi_tropical_7",
+ "group": "fb_poi_tropical",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_hammock_camp",
+   "kind": "prop",
+   "name": "Hammock Camp",
+   "tags": [
+    "hammock",
+    "camp",
+    "poi",
+    "structure",
+    "building",
+    "tropical",
+    "hammocks",
+    "tarp",
+    "around",
+    "fire"
+   ],
+   "desc": "A camp of hammocks under a tarp around a small fire.",
+   "biomes": [
+    "jungle",
+    "beach"
+   ],
+   "file": "prop/prop_poi_hammock_camp.webp",
+   "w": 512,
+   "h": 505,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 505,
+      "px": 256,
+      "py": 505
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.796,
+   "colors": [
+    "#875729",
+    "#f5d6a5",
+    "#583719",
+    "#b77739",
+    "#89958a"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "tropical",
+    "camp"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_tropical_7#0",
+    "batch": "fb_poi_tropical"
+   }
+  },
+  {
+   "id": "prop_poi_coast_guard_hut",
+   "kind": "prop",
+   "name": "Coast Guard Hut",
+   "tags": [
+    "coast",
+    "guard",
+    "hut",
+    "poi",
+    "structure",
+    "building",
+    "tropical",
+    "station",
+    "job",
+    "coastguard",
+    "red",
+    "roof"
+   ],
+   "desc": "A coast guard hut with a red roof, a life ring and a signal mast.",
+   "biomes": [
+    "beach"
+   ],
+   "file": "prop/beach/prop_poi_coast_guard_hut.webp",
+   "w": 378,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 378,
+      "h": 512,
+      "px": 189,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.739,
+   "colors": [
+    "#e7c69a",
+    "#566b75",
+    "#382616",
+    "#394449",
+    "#b85638"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "tropical",
+    "station",
+    "job",
+    "coastguard"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_tropical_7#0",
+    "batch": "fb_poi_tropical"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:06:36.260Z"
+}

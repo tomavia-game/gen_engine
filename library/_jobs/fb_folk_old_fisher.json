@@ -1,0 +1,122 @@
+{
+ "job": "fb_folk_old_fisher",
+ "group": "fb_folk_regional",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_old_fisher",
+   "kind": "character",
+   "name": "Old Fisher",
+   "tags": [
+    "old",
+    "fisher",
+    "npc",
+    "villager",
+    "beach",
+    "village",
+    "snow",
+    "fisherman",
+    "fishing",
+    "rod",
+    "hermit",
+    "humanoid",
+    "elder",
+    "merchant",
+    "grey"
+   ],
+   "desc": "NPC: an old man fisher with a knitted cap, a grey beard, a long fishing rod and a bucket of fish.",
+   "biomes": [
+    "beach",
+    "village",
+    "snow"
+   ],
+   "file": "character/npc_old_fisher.webp",
+   "w": 1543,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 249,
+      "h": 320,
+      "px": 88,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 251,
+      "y": 4,
+      "w": 250,
+      "h": 316,
+      "px": 96,
+      "py": 316
+     },
+     {
+      "x": 503,
+      "y": 1,
+      "w": 247,
+      "h": 319,
+      "px": 95,
+      "py": 319
+     }
+    ],
+    "jump": [
+     {
+      "x": 752,
+      "y": 20,
+      "w": 271,
+      "h": 300,
+      "px": 107,
+      "py": 300
+     }
+    ],
+    "cast": [
+     {
+      "x": 1025,
+      "y": 3,
+      "w": 248,
+      "h": 317,
+      "px": 99,
+      "py": 317
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1275,
+      "y": 5,
+      "w": 268,
+      "h": 315,
+      "px": 155,
+      "py": 315
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.837,
+   "colors": [
+    "#382517",
+    "#583a27",
+    "#b95537",
+    "#f2b986",
+    "#873b29"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "elder",
+    "merchant"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_old_fisher#0",
+    "batch": "fb_folk_regional"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:30:41.773Z"
+}

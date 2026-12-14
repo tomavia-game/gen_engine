@@ -1,0 +1,121 @@
+{
+ "job": "fb_folk_crab_merchant",
+ "group": "fb_folk_regional",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_crab_merchant",
+   "kind": "character",
+   "name": "Crab Merchant",
+   "tags": [
+    "crab",
+    "merchant",
+    "npc",
+    "villager",
+    "beach",
+    "village",
+    "underwater",
+    "hermit",
+    "shell",
+    "animal",
+    "orange",
+    "brass",
+    "monocle",
+    "coin",
+    "chibi"
+   ],
+   "desc": "NPC: an orange crab merchant with a brass monocle and a coin purse in one claw.",
+   "biomes": [
+    "beach",
+    "village",
+    "underwater"
+   ],
+   "file": "character/npc_crab_merchant.webp",
+   "w": 1956,
+   "h": 323,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 3,
+      "w": 318,
+      "h": 320,
+      "px": 142,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 320,
+      "y": 8,
+      "w": 315,
+      "h": 315,
+      "px": 150,
+      "py": 315
+     },
+     {
+      "x": 637,
+      "y": 8,
+      "w": 315,
+      "h": 315,
+      "px": 142,
+      "py": 315
+     }
+    ],
+    "jump": [
+     {
+      "x": 954,
+      "y": 14,
+      "w": 334,
+      "h": 309,
+      "px": 153,
+      "py": 309
+     }
+    ],
+    "cast": [
+     {
+      "x": 1290,
+      "y": 0,
+      "w": 328,
+      "h": 323,
+      "px": 151,
+      "py": 323
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1620,
+      "y": 5,
+      "w": 336,
+      "h": 318,
+      "px": 189,
+      "py": 318
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.843,
+   "colors": [
+    "#e66a34",
+    "#f5c888",
+    "#373827",
+    "#a74524",
+    "#673a1a"
+   ],
+   "roles": [
+    "npc",
+    "animal",
+    "merchant"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_crab_merchant#0",
+    "batch": "fb_folk_regional"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:31:33.988Z"
+}

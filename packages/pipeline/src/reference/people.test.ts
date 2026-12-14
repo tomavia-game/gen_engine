@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ReferenceCard } from "@gen/spec";
+import type { PipelineHost, ReferenceCard } from "@gen/spec";
 import { withPeople } from "./people";
 import { referenceCheck } from "./check";
 import { closest } from "./similarity";
@@ -12,7 +12,7 @@ const row = (game: string, over: Record<string, unknown> = {}) => ({
 });
 const index = (...games: unknown[]) => ({ v: 1, generatedAt: "2026-12-14T00:00:00Z", sessions: 80, games });
 
-describe("how people fared, from telemetry/index.json", () => {
+describe("how people fared, from the host's play data", () => {
   const base = fixtureCard("side_emberwake", { withRequest: true });
   const a: ReferenceCard = { ...base, gameId: "aaaa" };
   const b: ReferenceCard = { ...base, gameId: "bbbb" };
@@ -41,11 +41,22 @@ describe("how people fared, from telemetry/index.json", () => {
     expect(closest(q, withPeople([far], index(row("cccc", { winRate: 1 }))))).toEqual([]);
   });
 
-  it("the reference check reads the file: the pack's sources follow how people fared", async () => {
-    const host = referenceHost(async () => [a, b]);
-    const without = await referenceCheck({ host, ...request });
-    expect(without!.sources.map((s) => s.gameId)).toEqual(["aaaa", "bbbb"]);
-    const withData = await referenceCheck({ host, ...request, telemetry: index(row("aaaa", { winRate: 0.1 }), row("bbbb", { winRate: 0.9 })) });
-    expect(withData!.sources.map((s) => s.gameId)).toEqual(["bbbb", "aaaa"]);
+  it("the reference check reads the host's play data: the pack's sources follow how people fared", async () => {
+    const data = index(row("aaaa", { winRate: 0.1 }), row("bbbb", { winRate: 0.9 }));
+    const plain = ["aaaa", "bbbb"];
+    // No method: the plain ranking.
+    expect((await referenceCheck({ host: referenceHost(async () => [a, b]), ...request }))!.sources.map((s) => s.gameId)).toEqual(plain);
+    // With the data: the ranking follows it.
+    const host: PipelineHost = { ...referenceHost(async () => [a, b]), playData: async () => ({ index: data }) };
+    expect((await referenceCheck({ host, ...request }))!.sources.map((s) => s.gameId)).toEqual(["bbbb", "aaaa"]);
+    // PIPELINE_TELEMETRY=0: the method is not even called.
+    let called = 0;
+    const off: PipelineHost = { ...host, env: { ...host.env, PIPELINE_TELEMETRY: "0" }, playData: async () => (called++, { index: data }) };
+    expect((await referenceCheck({ host: off, ...request }))!.sources.map((s) => s.gameId)).toEqual(plain);
+    expect(called).toBe(0);
+    // Null, a missing index, or a method that throws: no data, no failure.
+    for (const playData of [async () => null, async () => ({ lessons: [] }), async () => Promise.reject(new Error("down"))]) {
+      expect((await referenceCheck({ host: { ...host, playData }, ...request }))!.sources.map((s) => s.gameId)).toEqual(plain);
+    }
   });
 });
