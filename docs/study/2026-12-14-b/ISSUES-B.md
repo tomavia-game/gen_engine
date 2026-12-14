@@ -1,6 +1,6 @@
 # Round B issues
 
-33 GitHub issues; tracking issue [#180](https://github.com/tomavia-game/gen_engine/issues/180). Label `study-2026-12-14`; each also carries `stream:<owner>`, `area:<package>` and `severity:<level>`. Source: `issues-b.json` (filed with `scripts/study/file-issues.mjs`); comments added to existing issues from the real-player passes: `issues-b-additions.json` (93). What to check for each after a deploy: `CHECK-AFTER-DEPLOY.md`.
+34 GitHub issues; tracking issue [#180](https://github.com/tomavia-game/gen_engine/issues/180). Label `study-2026-12-14`; each also carries `stream:<owner>`, `area:<package>` and `severity:<level>`. Source: `issues-b.json` (filed with `scripts/study/file-issues.mjs`); comments added to existing issues from the real-player passes: `issues-b-additions.json` (93). What to check for each after a deploy: `CHECK-AFTER-DEPLOY.md`.
 
 | Owner | Blocker | Major | Minor | Polish | Total |
 |---|---|---|---|---|---|
@@ -9,9 +9,9 @@
 | E | 0 | 5 | 6 | 1 | 12 |
 | F | 0 | 1 | 1 | 0 | 2 |
 | I | 0 | 3 | 0 | 0 | 3 |
-| K | 1 | 1 | 5 | 0 | 7 |
+| K | 1 | 1 | 6 | 0 | 8 |
 | L | 1 | 0 | 5 | 1 | 7 |
-| **All** | 2 | 10 | 19 | 2 | 33 |
+| **All** | 2 | 10 | 20 | 2 | 34 |
 
 ## Stream C
 
@@ -68,6 +68,7 @@
 | [#196](https://github.com/tomavia-game/gen_engine/issues/196) | major | pipeline | Round B: the arctic survival game's tool ladder has no first rung: the Salvage Pick that opens the Ice Wall is made from driftwood in 14 s, and the Iron Pick is never named | ice-shelf-b-01 |
 | [#197](https://github.com/tomavia-game/gen_engine/issues/197) | minor | pipeline | Round B: the Peak Path portal at the Radio Mast leads into the sealed Storm Peak arena with no gate; the finale's guide walks the player 68 tiles to the other entrance | ice-shelf-b-02 |
 | [#198](https://github.com/tomavia-game/gen_engine/issues/198) | minor | pipeline | Round B: "Survive the first night at Camp Clearing" is a 40-second timer passed at noon, and the text promises nights that grow longer and colder | ice-shelf-b-03 |
+| [#210](https://github.com/tomavia-game/gen_engine/issues/210) | minor | sim | Round B: a build stage counts only blocks placed while it is active, so the guide has the player make and place a second Workbench | ice-shelf-b-06 |
 
 ## Stream L
 

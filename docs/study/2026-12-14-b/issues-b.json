@@ -557,5 +557,20 @@
     "title": "[C] A boss's phase-1 bark is never shown: the fight opens with the intro and barks play only on a phase change, so an edit that rewrites it changes nothing a player sees",
     "body": "**Severity:** minor · **Area:** sim (found through revise) · **Owner:** stream C · **Seen in:** Fog and Rye (`cannery-row`, game `rpcrzhsdpczbrktn`), versions 1 and 2\n\n## What the player sees\nSilas Crane's fight shows his intro, then the phase 2 and phase 3 barks. His phase-1 bark (v1 \"My boys shoot where you stand. Keep moving and the bullets miss you!\", v2 \"Nell sent you to die, Cal. My boys shoot where you stand, so keep moving!\") never appears. It is the line that teaches phase 1's dodge. Edit 2 rewrote it, and the page counted it among the \"4 other lines\".\n\n## Steps to reproduce\nData: `docs/study/2026-12-14-b/data/cannery-row/bundle-v2.json` (seed 1511842571). Chain the ten story missions with `playMission` and log `boss` events: intro at 650.6 s (`state: \"intro\", phase: 1`, bark = `intro`), phase 2 at 669.9 s, phase 3 at 686.3 s, defeated at 700.9 s. No event carries `phases[0].bark`.\n\n## Cause\n`packages/sim/src/boss/machine.ts`: the fight start emits `{ t: \"boss\", state: \"intro\", phase: 1, bark: def.intro }` (line 114). A phase change emits `def.phases[n].bark` for phase `n + 1` (line 264). `phases[0].bark` is read nowhere in the sim or the runtime. This holds for every boss in every game.\n\n## Expected\nThe phase-1 bark is shown after the intro (or merged into it), or the schema and prompts stop asking for a line that is never shown, and the revise step does not count it as a change.\n\n## Check to add\nA sim test that every non-empty bark of a fixture boss reaches a `boss` event over a full fight.\n\n## Done when\n- [ ] Fix and a check that fails on today's behaviour.\n- [ ] Seen right on the live site: a boss fight shows its phase-1 bark.\n- [ ] An entry in `docs/study/ROOT-CAUSES.md`.\n",
     "number": 208
+  },
+  {
+    "key": "b-ice-workbench-twice",
+    "owner": "K",
+    "area": "sim",
+    "severity": "minor",
+    "seen": [
+      "ice-shelf-b-06"
+    ],
+    "games": [
+      "ice-shelf"
+    ],
+    "title": "[K] Round B: a build stage counts only blocks placed while it is active, so the guide has the player make and place a second Workbench",
+    "body": "**Severity:** minor · **Area:** sim (missions, guide) · **Owner:** stream K · **Seen in:** round B, Last Light Ice (`aga5muf6ksydf9gb`), in the real player and in Node\n\n## What the player sees\nIn the first mission, at step 2 (\"Mine 3 Scrap Metal\"), the guide works back from the Salvage Pick and sends the player to make and place a Workbench at Camp Clearing. Step 3 is then \"Place the Workbench at Camp Clearing\", and the bench already standing there does not count: the guide asks for a second Workbench, which the player makes and places again.\n\n## Evidence\n- Real player, 21:20 UTC, first person (`docs/study/2026-12-14-b/data/ice-shelf/live-survive/`, log `craft` and `place` lines): Workbench made at tick 7049 and placed at 9499 (102,60); made again at 13615 and placed at 15294 (108,60).\n- The study harness worker reproduced it in Node with the same guide steps.\n\n## Cause (confirmed in code)\n`packages/sim/src/open/missions/objectives.ts`: `build: counter(g, q, \"placed\")` counts only placements made while the stage is active. The guide (`packages/sim/src/guide/`) plans the earlier stage's prerequisite through the same block.\n\n## Expected\nA build stage counts a matching block already standing at its place when the stage begins (or the guide does not build it for the earlier step).\n\n## Check to add\n- Sim test: a Workbench placed at Camp Clearing during step 2 completes step 3 the tick it begins.\n\n## Done when\n- [ ] Fix and check in; an entry in `docs/study/ROOT-CAUSES.md`.\n- [ ] Seen in a real-player run of a survival world: one Workbench only.",
+    "number": 210
   }
 ]
