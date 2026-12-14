@@ -5,7 +5,7 @@
 import type { Injection } from "@gen/spec";
 import type { Entity } from "./entity";
 import type { Game } from "./game";
-import { loadArea, memory } from "./area";
+import { loadArea, memory, spawnFrom } from "./area";
 import { startFight, enterPhase } from "./boss/machine";
 import { bossDef } from "./boss/helpers";
 import { grantAbility, refreshQuickItem } from "./logic/items";
@@ -79,7 +79,13 @@ export function doInject(g: Game, inj: Injection): void {
     for (const sp of g.area.spawns) if (sp.kind === "enemy" && !mem.gone.includes(sp.uid)) mem.gone.push(sp.uid);
   }
   if (inj.bossPhase) {
-    const b = (s.entities as Entity[]).find((e) => e.kind === "boss" && e.ref === inj.bossPhase!.ref && e.alive);
+    let b = (s.entities as Entity[]).find((e) => e.kind === "boss" && e.ref === inj.bossPhase!.ref && e.alive);
+    // A boss held back until the waves are done (#68): the injected situation is the one after the last wave.
+    const held = b ? undefined : g.area.spawns.find((sp) => sp.kind === "boss" && sp.ref === inj.bossPhase!.ref && sp.dormant);
+    if (held) {
+      (memory(g, g.area.id).objs.waves ??= {}).done = true;
+      b = spawnFrom(g, held, true) ?? undefined;
+    }
     if (!b) throw new Error(`inject: boss "${inj.bossPhase.ref}" not in the current area`);
     const def = bossDef(g, b);
     const n = Math.max(0, Math.min(def.phases.length - 1, inj.bossPhase.phase));

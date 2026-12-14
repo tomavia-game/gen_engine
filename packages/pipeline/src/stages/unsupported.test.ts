@@ -87,6 +87,15 @@ describe("intake: an unsupported genre is told to the creator before the build",
     expect((r.state as IntakeState).unsupported).toBeUndefined();
   });
 
+  it("a mystery is made in part: a plain notice before anything is spent, the genre and the state unchanged (#101)", async () => {
+    const pearls = "A detective mystery with no fighting at all. I am an inspector snowed in at a seaside hotel where the owner's pearl necklace has vanished. Question six guests, search their rooms for clues, and accuse one of them.";
+    const r = await runIntake(pearls, "story_adventure");
+    expect(r.notice).toBe("A mystery is made as a story adventure. Questioning someone is talking to them and choosing what to say, and clues are items you find and show or hand over. There is no evidence board, and the ending is a win or a loss.");
+    expect((r.state as IntakeState).unsupported).toBeUndefined();
+    expect((r.state as IntakeState).choice.genre).toBe("story_adventure");
+    expect((await runIntake("not a mystery: a fox courier in a haunted marsh")).notice).toBeUndefined();
+  });
+
   it("the run records the substitution in the job's report and tells the brief", async () => {
     const clock = new VirtualClock();
     const meter = new CostMeter();

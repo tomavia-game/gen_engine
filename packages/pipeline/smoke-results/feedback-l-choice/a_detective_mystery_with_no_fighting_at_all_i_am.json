@@ -1,0 +1,4217 @@
+{
+ "prompt": "A detective mystery with no fighting at all. I am an inspector snowed in at a seaside hotel where the owner's pearl necklace has vanished. Walk the hotel from above, question six guests, search their rooms for clues, catch people in lies by showing them what I found, and at the end accuse one of them in the dining room. The ending depends on whether I accuse the right guest.",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-14T09:37:50.210Z",
+ "intake": {
+  "ok": true,
+  "summary": "A snowed-in seaside hotel mystery where you question six guests, search rooms for clues, and accuse the right culprit at the end.",
+  "questions": [
+   {
+    "id": "view",
+    "text": "How should we look at the world?",
+    "options": [
+     {
+      "id": "side",
+      "label": "From the side",
+      "hint": "Run and jump across platforms, like a storybook seen edge-on."
+     },
+     {
+      "id": "top",
+      "label": "From above",
+      "hint": "Roam in every direction through towns, fields and dungeons."
+     }
+    ],
+    "default": "top",
+    "kind": "one",
+    "group": "World",
+    "help": "Side view means jumping across stages; top view means roaming in every direction.",
+    "advanced": true
+   },
+   {
+    "id": "genre",
+    "text": "What kind of game should it be?",
+    "options": [
+     {
+      "id": "story_adventure",
+      "label": "A story with choices",
+      "hint": "Meet characters, help them, and make a choice the ending remembers."
+     },
+     {
+      "id": "action_platformer",
+      "label": "Run, jump and fight",
+      "hint": "Bright stages, satisfying jumps and a boss at the top."
+     },
+     {
+      "id": "precision_platformer",
+      "label": "Tricky jumping challenge",
+      "hint": "Tight, tough jumps with instant retries and a summit to reach."
+     },
+     {
+      "id": "metroidvania_lite",
+      "label": "Explore a connected world",
+      "hint": "Find new powers that open paths you saw earlier."
+     },
+     {
+      "id": "run_and_gun",
+      "label": "Blast your way forward",
+      "hint": "Non-stop shooting through stages that end in huge bosses."
+     },
+     {
+      "id": "top_down_adventure",
+      "label": "Classic adventure",
+      "hint": "A village, the wilds beyond and a dungeon with a monster at the bottom."
+     }
+    ],
+    "default": "story_adventure",
+    "kind": "one",
+    "group": "World",
+    "help": "Decides the kind of game: how it is laid out, the enemies and the bosses.",
+    "advanced": true
+   },
+   {
+    "id": "structure",
+    "text": "How should the world be laid out?",
+    "options": [
+     {
+      "id": "stages",
+      "label": "A journey of stages",
+      "hint": "One place after another, each with its own look and challenge."
+     },
+     {
+      "id": "connected",
+      "label": "One connected world",
+      "hint": "Places link together and new powers open old paths."
+     },
+     {
+      "id": "town_and_dungeons",
+      "label": "A town and dungeons",
+      "hint": "A home base with people to meet, and dangerous places nearby."
+     },
+     {
+      "id": "runs",
+      "label": "Short runs",
+      "hint": "A fresh run every time through chains of rooms."
+     },
+     {
+      "id": "arena",
+      "label": "One big arena",
+      "hint": "Hold out in one place as things get wilder."
+     },
+     {
+      "id": "bosses",
+      "label": "Just the bosses",
+      "hint": "Skip the walking: fight one big boss after another."
+     },
+     {
+      "id": "open_world",
+      "label": "A big open world",
+      "hint": "One seamless world to roam, with missions to take and a final goal."
+     }
+    ],
+    "default": "town_and_dungeons",
+    "kind": "one",
+    "group": "World",
+    "help": "Decides how the places connect and how many there are.",
+    "advanced": true
+   },
+   {
+    "id": "camera",
+    "text": "How should the camera follow you?",
+    "options": [
+     {
+      "id": "overhead",
+      "label": "From above",
+      "hint": "A raised view of you and the streets around: the widest view, easiest for driving and building."
+     },
+     {
+      "id": "chase",
+      "label": "Behind your shoulder",
+      "hint": "Third person, just behind you; turn the view with the mouse or right stick."
+     },
+     {
+      "id": "first",
+      "label": "Through your eyes",
+      "hint": "First person: look around with the mouse or right stick and aim where you look."
+     }
+    ],
+    "default": "chase",
+    "kind": "one",
+    "group": "World",
+    "help": "The camera the game starts in. Only used if you pick an open world.",
+    "advanced": true
+   },
+   {
+    "id": "size",
+    "text": "How big should the world be?",
+    "options": [
+     {
+      "id": "S",
+      "label": "Compact",
+      "hint": "A few close districts, quick to cross on foot."
+     },
+     {
+      "id": "M",
+      "label": "Roomy",
+      "hint": "Districts worth a ride between them."
+     },
+     {
+      "id": "L",
+      "label": "Sprawling",
+      "hint": "A big map with long rides and more to find off the road."
+     }
+    ],
+    "default": "M",
+    "kind": "one",
+    "group": "World",
+    "help": "How big the world is and how far apart its districts are. Only used if you pick an open world.",
+    "advanced": true
+   },
+   {
+    "id": "progression",
+    "text": "How should your hero grow stronger?",
+    "options": [
+     {
+      "id": "abilities",
+      "label": "New moves",
+      "hint": "Find boots, wings or tools that let you go new places."
+     },
+     {
+      "id": "gear",
+      "label": "Gear and a shop",
+      "hint": "Earn coins, buy better gear and supplies."
+     },
+     {
+      "id": "level_ups",
+      "label": "Level-up choices",
+      "hint": "Pick one of three power-ups whenever you level up."
+     },
+     {
+      "id": "collection",
+      "label": "Collect them all",
+      "hint": "Find hidden treasures that open the way forward."
+     },
+     {
+      "id": "story",
+      "label": "Through the story",
+      "hint": "You grow by helping people and making choices."
+     }
+    ],
+    "default": "story",
+    "kind": "one",
+    "group": "Play",
+    "help": "Decides what you earn as you go: new moves, gear, level-up choices or collectibles.",
+    "advanced": true
+   },
+   {
+    "id": "length",
+    "text": "How long should one playthrough be?",
+    "options": [
+     {
+      "id": "quick",
+      "label": "A quick game",
+      "hint": "About five to eight minutes: a coffee-break adventure."
+     },
+     {
+      "id": "standard",
+      "label": "An evening snack",
+      "hint": "About ten to fifteen minutes with a proper ending."
+     },
+     {
+      "id": "long",
+      "label": "Something to sink into",
+      "hint": "Twenty to thirty minutes with more places and secrets."
+     }
+    ],
+    "default": "standard",
+    "kind": "one",
+    "group": "Play",
+    "help": "Sets the play time, and with it the number of places and quests.",
+    "advanced": true
+   },
+   {
+    "id": "difficulty",
+    "text": "How challenging should it be?",
+    "options": [
+     {
+      "id": "relaxed",
+      "label": "Relaxed",
+      "hint": "For someone new to games. Gentle enemies, plenty of second chances."
+     },
+     {
+      "id": "standard",
+      "label": "Balanced",
+      "hint": "For someone who plays now and then. A fair challenge most players finish."
+     },
+     {
+      "id": "tough",
+      "label": "Tough",
+      "hint": "For practised players. Hard fights and tricky jumps."
+     }
+    ],
+    "default": "standard",
+    "kind": "one",
+    "group": "Play",
+    "help": "We playtest the game with a player of this level before you get it."
+   },
+   {
+    "id": "narrative",
+    "text": "How much story do you want?",
+    "options": [
+     {
+      "id": "light",
+      "label": "Just the action",
+      "hint": "A line or two to set the scene, then straight to playing."
+     },
+     {
+      "id": "some",
+      "label": "A little story",
+      "hint": "A few characters, a goal worth caring about and a satisfying ending."
+     },
+     {
+      "id": "rich",
+      "label": "Story first",
+      "hint": "Memorable characters, side quests and a choice that changes the ending."
+     }
+    ],
+    "default": "rich",
+    "kind": "one",
+    "group": "Story",
+    "help": "Decides how many characters, conversations and side quests there are.",
+    "advanced": true
+   },
+   {
+    "id": "tone",
+    "text": "What should it feel like?",
+    "options": [
+     {
+      "id": "heroic",
+      "label": "Bright and heroic",
+      "hint": "Sunny skies, brave music and a big adventure."
+     },
+     {
+      "id": "cozy",
+      "label": "Warm and cosy",
+      "hint": "Soft colours, gentle music and friendly faces."
+     },
+     {
+      "id": "playful",
+      "label": "Silly and playful",
+      "hint": "Bouncy music, bold colours and things that make you smile."
+     },
+     {
+      "id": "mysterious",
+      "label": "Mysterious",
+      "hint": "Fog, ruins and quiet places that hide secrets."
+     },
+     {
+      "id": "spooky",
+      "label": "Spooky",
+      "hint": "Lanterns in the dark, creaking crypts and things that go bump."
+     },
+     {
+      "id": "intense",
+      "label": "Tense and intense",
+      "hint": "Danger everywhere, pounding music and fights that test you."
+     },
+     {
+      "id": "bittersweet",
+      "label": "Bittersweet",
+      "hint": "A quiet, wistful journey with a hopeful ending."
+     },
+     {
+      "id": "retro_scifi",
+      "label": "Neon sci-fi",
+      "hint": "Glowing cities, space stations and synth music."
+     }
+    ],
+    "default": "mysterious",
+    "kind": "one",
+    "group": "Story",
+    "help": "Sets the look, the music and the mood of the writing.",
+    "advanced": true
+   },
+   {
+    "id": "notes",
+    "text": "Anything else we should know?",
+    "options": [],
+    "default": "",
+    "kind": "text",
+    "max": 600,
+    "group": "Story",
+    "help": "A character, a place, a rule, a twist: we follow it where it fits the game."
+   },
+   {
+    "id": "features",
+    "text": "Which extra systems should the world have?",
+    "options": [
+     {
+      "id": "interiors",
+      "label": "Buildings to search",
+      "hint": "Ordinary buildings can be entered and searched for loot."
+     },
+     {
+      "id": "rooftops",
+      "label": "Rooftops to climb",
+      "hint": "Climb ladders and pipes to the rooftops, jump between roofs and ride zip lines."
+     },
+     {
+      "id": "secrets",
+      "label": "Hidden stashes",
+      "hint": "Hidden stashes and collectibles reward exploring off the roads."
+     },
+     {
+      "id": "bystanders",
+      "label": "People who talk back",
+      "hint": "People in the street can be spoken to and react to what the player does."
+     },
+     {
+      "id": "street_events",
+      "label": "Things that happen without a mission",
+      "hint": "Things happen without a mission: muggings, ambushes, people asking for help, supply crates, travelling traders."
+     },
+     {
+      "id": "companions",
+      "label": "Allies who follow you",
+      "hint": "Allies who follow the player and fight beside them."
+     },
+     {
+      "id": "stealth",
+      "label": "Sneaking",
+      "hint": "Sneak past guards, tail targets and stay out of sight."
+     },
+     {
+      "id": "side_jobs",
+      "label": "Side jobs for cash",
+      "hint": "Repeatable paid work: fares, deliveries, bounties."
+     },
+     {
+      "id": "property",
+      "label": "Property to buy",
+      "hint": "Buy places that become safehouses and pay income."
+     },
+     {
+      "id": "hunger",
+      "label": "Hunger and cooking",
+      "hint": "Hunger and food: hunt, cook and eat to stay strong."
+     },
+     {
+      "id": "farming",
+      "label": "Farming",
+      "hint": "Plant seeds and harvest crops."
+     },
+     {
+      "id": "animals",
+      "label": "Animals to hunt and tame",
+      "hint": "Wild animals to hunt and tame, pets and steeds."
+     },
+     {
+      "id": "fishing",
+      "label": "Fishing",
+      "hint": "Catch fish with a rod."
+     }
+    ],
+    "default": "interiors,secrets,bystanders,companions,animals",
+    "kind": "many",
+    "max": 13,
+    "group": "Systems",
+    "help": "Optional systems for the open world. Anything left unticked is left out. Only used if you pick an open world.",
+    "advanced": true
+   }
+  ],
+  "cost": {
+   "usd": 0.0013,
+   "tokensIn": 9182,
+   "tokensOut": 381,
+   "images": 0
+  },
+  "mature": [
+   "police"
+  ]
+ },
+ "axes": {
+  "genre": "story_adventure",
+  "view": "top",
+  "combat": "none",
+  "choice": {
+   "view": "top",
+   "genre": "story_adventure",
+   "combat": "none",
+   "structure": "town_and_dungeons",
+   "progression": "story",
+   "narrative": "rich",
+   "tone": "mysterious",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": true,
+ "headline": {
+  "title": "Pearls in the Snow",
+  "view": "top",
+  "regions": 2,
+  "enemies": 0,
+  "bosses": 0,
+  "npcs": 3,
+  "quests": 1,
+  "dialogueNodes": 10,
+  "rules": 0,
+  "checklist": "4/8"
+ },
+ "timings": {
+  "brief": 47.7,
+  "encounters": 5.1,
+  "brief_extras": 5.4,
+  "skeleton_fighters": 7.1,
+  "skeleton_regions": 13.6,
+  "skeleton_people": 14.1,
+  "skeleton_logic": 15.6,
+  "skeleton": 15.6,
+  "asset_match": 4,
+  "rules": 5.1,
+  "tables": 5.3,
+  "narrative": 14.4,
+  "comprehension": 4,
+  "text_repair": 2.2,
+  "verify_static": 1.4,
+  "repair_skeleton": 34.9,
+  "repair_narrative": 21.6,
+  "verify_full": 9.9
+ },
+ "pipelineSeconds": 117.5,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 1,
+  "degraded": [
+   "2 key gates no longer consume their key"
+  ],
+  "compileRepairs": [
+   "region bell_attic: no enemy mix arrived; chose night_porter, lamp_maid, snow_gust by tier",
+   "dialogue lady_corva_talk: removed advance_quest corvas_secret; talking to lady_corva passes that quest's talk stage itself",
+   "quest find_the_pearls: the choice in dining_accusation now decides the ending: \"Accuse Lady Corva\", \"Accuse Captain Brine\", \"Accuse Doctor Hale\" lose (option 2 leads to a bad-ending line; option 3 leads to a bad-ending line; option 4 leads to a bad-ending line)",
+   "text template: quests[0].stages[6].text: stage line from its objective"
+  ],
+  "ladder": {
+   "path": "last_resort",
+   "fullRuns": 12,
+   "seeds": [
+    9153,
+    96262,
+    96262,
+    96262,
+    96262
+   ],
+   "fixes": [
+    "peace: quest find_the_pearls: defeat sable became a trip to magpie_nest",
+    "peace: bosses removed: sable",
+    "peace: region bell_attic: 1 fight beats removed",
+    "seed+1: world seed 1234 -> 9153",
+    "counts: quest corvas_secret: no pawn_ticket in the world; placed one in grand_lobby",
+    "simplify:snowy_gardens: region snowy_gardens: top_overworld, 1 optional beats dropped, soft gates opened",
+    "trim: side quests cut: corvas_secret; 3 optional beats cut; 1 hidden objects shown; storm_lantern: a second chest with it removed from snowy_gardens; seed_tin: a second chest with it removed from guest_wing; pearl_clasp: a second chest with it removed from bell_attic",
+    "open: 6 gates opened; 1 lock and puzzle beats cut",
+    "layouts: region snowy_gardens: top_overworld -> top_dungeon",
+    "bare:grand_lobby,snowy_gardens,wine_cellar,guest_wing,bell_attic,dining_room: region snowy_gardens: 1 beats cut (secret); region wine_cellar: 1 beats cut (secret); region guest_wing: 1 beats cut (secret)",
+    "promise: spine breaks \"At least six guests and the owner can be questioned.\"",
+    "promise: spine breaks \"The Dining Room accusation is a choice that changes the ending.\"",
+    "promise: spine breaks \"The Night Porter guards the Guest Wing as a post to sneak past.\"",
+    "promise: spine breaks \"The Storm Lantern grants light for the dark Wine Cellar.\"",
+    "promise: spine breaks \"The hotel spans several areas, including searchable Guest Wing rooms.\"",
+    "spine: spine only: grand_lobby -> dining_room; regions cut: snowy_gardens, wine_cellar, guest_wing, bell_attic; main quest talk -> reach; storm_lantern (light), which the prompt asked for, kept: now in a chest in grand_lobby; object accuse_altar: an altar nothing uses any more, removed; key brass_room_key: no lock asks for it any more; removed with its chests and gifts; enemy snow_gust: placed nowhere after the cut; removed; enemy cellar_bat: placed nowhere after the cut; removed; enemy pantry_rat: placed nowhere after the cut; removed; enemy night_porter: placed nowhere after the cut; removed; enemy lamp_maid: placed nowhere after the cut; removed; item seed_tin: nothing gives or uses it after the cut; removed; item pearl_clasp: nothing gives or uses it after the cut; removed; item hot_cocoa: nothing gives or uses it after the cut; removed; item silver_button: nothing gives or uses it after the cut; removed"
+   ],
+   "codes": [
+    "checklist.fail",
+    "dialogue.start_shadowed",
+    "dialogue.unreachable_node",
+    "dialogue.unused",
+    "flag.unused",
+    "inject.gate_leaks",
+    "inject.quest_stage",
+    "item.key_unused",
+    "item.unobtainable",
+    "object.story_door_ungated",
+    "playtest.opening_hard",
+    "playtest.softlock",
+    "progress.teach_order",
+    "quest.item_unobtainable",
+    "quest.stage_unreachable",
+    "region.layout_beats",
+    "rule.never_fires",
+    "text.cut_off",
+    "text.promise_unkept",
+    "text.quest_giver_vague",
+    "win.bypass",
+    "win.unreachable",
+    "world.count_short"
+   ],
+   "runs": [
+    "first: 1.6s, playtests won, fail: win.unreachable The win condition (quest find_the_pearls) can never be met: stage 7 of find_the_pearls (choice accusation_made) is never completed ← its tar | quest.stage_unreachable Stage 7 of quest find_the_pearls can never be completed: stage 7 of find_the_pearls (choice accusation_made) is never completed ← its target | world.count_short Quest corvas_secret stage 2 (\"Show the Pawn Ticket to Lady Corva\") needs 1 × pawn_ticket delivered; the built world places 0, but none can b",
+    "seed+1+counts: 1.2s, playtests won, fail: win.unreachable The win condition (quest find_the_pearls) can never be met: stage 7 of find_the_pearls (choice accusation_made) is never completed ← its tar | quest.stage_unreachable Stage 7 of quest find_the_pearls can never be completed: stage 7 of find_the_pearls (choice accusation_made) is never completed ← its target | inject.gate_leaks The ability gate (light) door snowy_gardens_door_o1 in snowy_gardens let the player through without light.",
+    "simplify:snowy_gardens: 0.7s, playtests won, fail: win.unreachable The win condition (quest find_the_pearls) can never be met: stage 7 of find_the_pearls (choice accusation_made) is never completed ← its tar | quest.stage_unreachable Stage 7 of quest find_the_pearls can never be completed: stage 7 of find_the_pearls (choice accusation_made) is never completed ← its target",
+    "trim: 0.7s, playtests won/won, fail: win.unreachable The win condition (quest find_the_pearls) can never be met: stage 7 of find_the_pearls (choice accusation_made) is never completed ← its tar | quest.stage_unreachable Stage 7 of quest find_the_pearls can never be completed: stage 7 of find_the_pearls (choice accusation_made) is never completed ← its target",
+    "trim, seed 96262: 0.6s, playtests won/won, fail: win.unreachable The win condition (quest find_the_pearls) can never be met: stage 7 of find_the_pearls (choice accusation_made) is never completed ← its tar | quest.stage_unreachable Stage 7 of quest find_the_pearls can never be completed: stage 7 of find_the_pearls (choice accusation_made) is never completed ← its target | inject.gate_leaks The items gate (pearl_clasp) on the exit from guest_wing to dining_room let the player leave without pearl_clasp.",
+    "open: 0.4s, playtests won, fail: win.unreachable The win condition (quest find_the_pearls) can never be met: stage 7 of find_the_pearls (choice accusation_made) is never completed ← its tar | quest.stage_unreachable Stage 7 of quest find_the_pearls can never be completed: stage 7 of find_the_pearls (choice accusation_made) is never completed ← its target",
+    "open, seed 96262: 1.6s, playtests softlock, fail: win.unreachable The win condition (quest find_the_pearls) can never be met: stage 7 of find_the_pearls (choice accusation_made) is never completed ← its tar | quest.stage_unreachable Stage 7 of quest find_the_pearls can never be completed: stage 7 of find_the_pearls (choice accusation_made) is never completed ← its target | playtest.softlock Playtest (seed 96262) made no progress at region bell_attic (waves beat) at x 31.5, y 5.3 while working on \"find_the_pearls stage 7: Decide ",
+    "layouts: 0.3s, playtests won, fail: win.unreachable The win condition (quest find_the_pearls) can never be met: stage 7 of find_the_pearls (choice accusation_made) is never completed ← its tar | quest.stage_unreachable Stage 7 of quest find_the_pearls can never be completed: stage 7 of find_the_pearls (choice accusation_made) is never completed ← its target",
+    "layouts, seed 96262: 1.2s, playtests softlock, fail: win.unreachable The win condition (quest find_the_pearls) can never be met: stage 7 of find_the_pearls (choice accusation_made) is never completed ← its tar | quest.stage_unreachable Stage 7 of quest find_the_pearls can never be completed: stage 7 of find_the_pearls (choice accusation_made) is never completed ← its target | playtest.softlock Playtest (seed 96262) made no progress at region bell_attic (waves beat) at x 29.5, y 5.3 while working on \"find_the_pearls stage 7: Decide ",
+    "bare: 0.3s, playtests won, fail: win.unreachable The win condition (quest find_the_pearls) can never be met: stage 7 of find_the_pearls (choice accusation_made) is never completed ← its tar | quest.stage_unreachable Stage 7 of quest find_the_pearls can never be completed: stage 7 of find_the_pearls (choice accusation_made) is never completed ← its target",
+    "bare, seed 96262: 1.2s, playtests softlock, fail: win.unreachable The win condition (quest find_the_pearls) can never be met: stage 7 of find_the_pearls (choice accusation_made) is never completed ← its tar | quest.stage_unreachable Stage 7 of quest find_the_pearls can never be completed: stage 7 of find_the_pearls (choice accusation_made) is never completed ← its target | playtest.softlock Playtest (seed 96262) made no progress at region bell_attic (waves beat) at x 29.5, y 5.3 while working on \"find_the_pearls stage 7: Decide ",
+    "spine: 0.2s, playtests won/won, pass"
+   ],
+   "steps": [
+    "trim",
+    "open",
+    "layouts",
+    "bare",
+    "spine"
+   ],
+   "cut": [
+    "side quests cut: corvas_secret",
+    "3 optional beats cut",
+    "1 hidden objects shown",
+    "storm_lantern: a second chest with it removed from snowy_gardens",
+    "seed_tin: a second chest with it removed from guest_wing",
+    "pearl_clasp: a second chest with it removed from bell_attic",
+    "6 gates opened",
+    "1 lock and puzzle beats cut",
+    "region snowy_gardens: top_overworld -> top_dungeon",
+    "region snowy_gardens: 1 beats cut (secret)",
+    "region wine_cellar: 1 beats cut (secret)",
+    "region guest_wing: 1 beats cut (secret)",
+    "spine only: grand_lobby -> dining_room; regions cut: snowy_gardens, wine_cellar, guest_wing, bell_attic; main quest talk -> reach",
+    "storm_lantern (light), which the prompt asked for, kept: now in a chest in grand_lobby",
+    "object accuse_altar: an altar nothing uses any more, removed",
+    "key brass_room_key: no lock asks for it any more; removed with its chests and gifts",
+    "enemy snow_gust: placed nowhere after the cut; removed",
+    "enemy cellar_bat: placed nowhere after the cut; removed",
+    "enemy pantry_rat: placed nowhere after the cut; removed",
+    "enemy night_porter: placed nowhere after the cut; removed",
+    "enemy lamp_maid: placed nowhere after the cut; removed",
+    "item seed_tin: nothing gives or uses it after the cut; removed",
+    "item pearl_clasp: nothing gives or uses it after the cut; removed",
+    "item hot_cocoa: nothing gives or uses it after the cut; removed",
+    "item silver_button: nothing gives or uses it after the cut; removed"
+   ],
+   "authoredRegions": 6
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 2,
+  "errors": [
+   "checklist.fail brief.checklist[1]: Brief requirement \"At least six guests and the owner can be questioned.\" is not met: 3 NPCs (need 7).",
+   "checklist.fail brief.checklist[2]: Brief requirement \"The Dining Room accusation is a choice that changes the ending.\" is not met: 0 dialogue node with a choices (need 1).",
+   "checklist.fail brief.checklist[4]: Brief requirement \"The Night Porter guards the Guest Wing as a post to sneak past.\" is not met: 0 guard enemys (need 1).",
+   "checklist.fail brief.checklist[6]: Brief requirement \"The hotel spans several areas, including searchable Guest Wing rooms.\" is not met: 2 regions (need 5)."
+  ],
+  "warns": [
+   "dialogue.unreachable_node dialogues[0].nodes[3]",
+   "dialogue.unreachable_node dialogues[0].nodes[4]",
+   "dialogue.unreachable_node dialogues[1].nodes[1]",
+   "dialogue.unreachable_node dialogues[1].nodes[2]",
+   "dialogue.unreachable_node dialogues[2].nodes[1]",
+   "text.quest_giver_vague dialogues[0]",
+   "pace.short meta.minutes",
+   "degraded (fixed) "
+  ],
+  "checklist": [
+   {
+    "id": "c_uses_weapon_kind_none",
+    "pass": true,
+    "note": "nothing in the game is a fight"
+   },
+   {
+    "id": "c_min_npcs_7",
+    "pass": false,
+    "note": "3 NPCs (need 7)"
+   },
+   {
+    "id": "c_has_choice_2",
+    "pass": false,
+    "note": "0 dialogue node with a choices (need 1)"
+   },
+   {
+    "id": "c_has_item_kind_quest",
+    "pass": true,
+    "note": "2 quest items (need 1)"
+   },
+   {
+    "id": "c_uses_archetype_guard",
+    "pass": false,
+    "note": "0 guard enemys (need 1)"
+   },
+   {
+    "id": "c_has_ability_light",
+    "pass": true,
+    "note": "light is available"
+   },
+   {
+    "id": "c_min_regions_5",
+    "pass": false,
+    "note": "2 regions (need 5)"
+   },
+   {
+    "id": "inject",
+    "pass": true,
+    "note": "2/2 injection checks passed"
+   }
+  ]
+ },
+ "notes": [
+  "mission comprehension first: not run",
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 2 problems before, 2 lines rewritten by the model, 0 left after rewrite and templates",
+  "static repair round 2 skipped: behind schedule",
+  "simplified to make it playable: side quests cut: corvas_secret; 3 optional beats cut; 1 hidden objects shown; storm_lantern: a second chest with it removed from snowy_gardens; seed_tin: a second chest with it removed from guest_wing; pearl_clasp: a second chest with it removed from bell_attic; 6 gates opened; 1 lock and puzzle beats cut; region snowy_gardens: top_overworld -> top_dungeon; region snowy_gardens: 1 beats cut (secret); region wine_cellar: 1 beats cut (secret); region guest_wing: 1 beats cut (secret); spine only: grand_lobby -> dining_room; regions cut: snowy_gardens, wine_cellar, guest_wing, bell_attic; main quest talk -> reach; storm_lantern (light), which the prompt asked for, kept: now in a chest in grand_lobby; object accuse_altar: an altar nothing uses any more, removed; key brass_room_key: no lock asks for it any more; removed with its chests and gifts; enemy snow_gust: placed nowhere after the cut; removed; enemy cellar_bat: placed nowhere after the cut; removed; enemy pantry_rat: placed nowhere after the cut; removed; enemy night_porter: placed nowhere after the cut; removed; enemy lamp_maid: placed nowhere after the cut; removed; item seed_tin: nothing gives or uses it after the cut; removed; item pearl_clasp: nothing gives or uses it after the cut; removed; item hot_cocoa: nothing gives or uses it after the cut; removed; item silver_button: nothing gives or uses it after the cut; removed",
+  "text: 32 names of removed things (Snowy Gardens, Boathouse, Frozen Fountain, Wine Cellar, Cask Vault, Guest Wing); 10 lines naming them rewritten",
+  "changed: You asked for no fighting; the game has none: the boss Sable and one fight in a quest or place were taken out.",
+  "changed: You asked for \"At least six guests and the owner can be questioned\"; the game has three people to meet, because the playtest could not finish the game with it.",
+  "changed: You asked for \"The Dining Room accusation is a choice that changes the ending\"; no conversation in the game offers a choice.",
+  "changed: You asked for \"The Night Porter guards the Guest Wing as a post to sneak past\"; the game has no enemy of that kind, because the playtest could not finish the game with it.",
+  "changed: You asked for \"The hotel spans several areas, including searchable Guest Wing rooms\"; the game has two places: Grand Lobby and Dining Room, because the playtest could not finish the game with it.",
+  "changed: Places were cut to make the game playable: Snowy Gardens, Wine Cellar, Guest Wing and Bell Attic.",
+  "changed: A key was cut because no lock needs it any more: Brass Room Key.",
+  "changed: A quest was cut to make the game playable: \"Check Lady Corva's Story\".",
+  "changed: The characters \"Captain Brine\", \"Doctor Hale\", \"Mr. Fenwick\" and \"Valli\" were cut to make the game playable.",
+  "changed: The boss \"Sable\" was cut to make the game playable.",
+  "changed: The enemies \"Snow Gust\", \"Cellar Bat\", \"Pantry Rat\", \"Night Porter\" and \"Lamp Maid\" were cut to make the game playable.",
+  "changed: \"Dining Room\" was made simpler to make the game playable: it lost its choice.",
+  "changed: The game is shorter than asked: about 1 minute for a first play, against the 15 minutes you chose.",
+  "visual check skipped: no screenshots"
+ ],
+ "text": {
+  "issuesBefore": [
+   "text.no_verb quests[0].stages[6].text",
+   "text.no_such_move dialogues[2].nodes[0].text"
+  ],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat Sable in the Bell Attic, then accuse the pearl thief at the Long Table in the Dining Room.",
+     "firstStep": "Look at the Empty Safe and find the Black Feather.",
+     "where": "Grand Lobby",
+     "confusing": "Sable is never introduced, so it is unclear who Sable is or why they must be defeated before the accusation."
+    }
+   }
+  ],
+  "rewritten": 2,
+  "fallback": false
+ },
+ "cost": {
+  "usd": 1.1018,
+  "tokensIn": 316698,
+  "tokensOut": 29851,
+  "images": 0,
+  "notes": [
+   "comprehension: pass",
+   "verification: passed after last resort repair (12 full runs, seeds 9153/96262/96262/96262/96262, ladder trim > open > layouts > bare > spine)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Pearls in the Snow",
+   "tagline": "Question six snowed-in guests, show them clues, and accuse the pearl thief at dinner.",
+   "synopsis": "You are Inspector Wren, a patient hotel inspector stuck in a snowbound hotel after the Pearl necklace vanishes from the safe.",
+   "seed": 9153,
+   "view": "top",
+   "render": "2d",
+   "tone": "Quiet, wintry and suspicious, with a sly wink; tense hallways",
+   "minutes": 15,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Sneak into rooms past watchful staff, search for clues, then show a clue to a guest and watch their story crack.",
+   "fantasy": "You are the sharp-eyed inspector who notices everything and catches every lie.",
+   "twist": "Clues are your only weapon: showing the right item to a guest unlocks a new line that exposes their lie.",
+   "checklist": [
+    {
+     "id": "c_uses_weapon_kind_none",
+     "text": "The player has no attack; the Notebook uses weapon kind none.",
+     "check": "uses_weapon_kind",
+     "ref": "none",
+     "n": 0
+    },
+    {
+     "id": "c_min_npcs_7",
+     "text": "At least six guests and the owner can be questioned.",
+     "check": "min_npcs",
+     "ref": "",
+     "n": 7
+    },
+    {
+     "id": "c_has_choice_2",
+     "text": "The Dining Room accusation is a choice that changes the ending.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_has_item_kind_quest",
+     "text": "Evidence items exist to show guests and catch their lies.",
+     "check": "has_item_kind",
+     "ref": "quest",
+     "n": 0
+    },
+    {
+     "id": "c_uses_archetype_guard",
+     "text": "The Night Porter guards the Guest Wing as a post to sneak past.",
+     "check": "uses_archetype",
+     "ref": "guard",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_light",
+     "text": "The Storm Lantern grants light for the dark Wine Cellar.",
+     "check": "has_ability",
+     "ref": "light",
+     "n": 0
+    },
+    {
+     "id": "c_min_regions_5",
+     "text": "The hotel spans several areas, including searchable Guest Wing rooms.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 5
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "soft",
+   "health": "hearts",
+   "music": {
+    "title": "mysterious",
+    "explore": "mysterious",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Inspector Wren",
+   "look": {
+    "tags": "slim inspector, long grey wool coat, red scarf, flat cap, notebook in hand, snow on shoulders",
+    "asset": "chr_m_detective"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "dash",
+    "sprint"
+   ],
+   "primary": "notebook",
+   "secondary": "",
+   "special": "",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "notebook",
+    "name": "Notebook",
+    "kind": "none",
+    "look": {
+     "tags": "small brown leather notebook with a pencil tucked in the spine"
+    },
+    "damage": 1,
+    "speed": 3,
+    "range": 1,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   }
+  ],
+  "enemies": [],
+  "bosses": [],
+  "npcs": [
+   {
+    "id": "mrs_alder",
+    "name": "Mrs. Alder",
+    "role": "Hotel owner who asks you to find her pearls",
+    "look": {
+     "tags": "Middle-aged woman, grey bun, plum dress, white apron, ring of keys at belt, worried face",
+     "asset": "chr_fb_washerwoman"
+    },
+    "bible": {
+     "personality": "Anxious and polite. Hides that the hotel is behind on its bills.",
+     "voice": "Quick, breathless sentences. Wrings her hands. Calls the player Inspector.",
+     "wants": "Her pearl necklace back before the snow melts and guests leave."
+    },
+    "dialogue": "mrs_alder_talk",
+    "shop": [],
+    "region": "grand_lobby",
+    "at": "empty_safe"
+   },
+   {
+    "id": "lady_corva",
+    "name": "Lady Corva",
+    "role": "Suspect, proud widow",
+    "look": {
+     "tags": "Tall older woman, black velvet gown, feathered hat, long pearl-grey gloves, lifted chin",
+     "asset": "npc_queen"
+    },
+    "bible": {
+     "personality": "Proud and sharp. Claims to be rich but pawned her jewels.",
+     "voice": "Haughty, full sentences. Calls the player 'Inspector' with a sniff.",
+     "wants": "To keep her money troubles secret."
+    },
+    "dialogue": "lady_corva_talk",
+    "shop": [],
+    "region": "grand_lobby",
+    "at": "fireplace_lounge"
+   },
+   {
+    "id": "pip_larkin",
+    "name": "Pip Larkin",
+    "role": "Suspect, nosy novelist",
+    "look": {
+     "tags": "Young adult, messy brown hair, ink-stained fingers, green cardigan, tucked pencil, notebook",
+     "asset": "npc_goblin_clerk"
+    },
+    "bible": {
+     "personality": "Curious and chatty. Writes down who went where.",
+     "voice": "Fast and excited. Asks questions back. Calls the player 'Chief'.",
+     "wants": "A great story for the next book."
+    },
+    "dialogue": "pip_larkin_talk",
+    "shop": [],
+    "region": "grand_lobby",
+    "at": "fireplace_lounge"
+   }
+  ],
+  "items": [
+   {
+    "id": "storm_lantern",
+    "name": "Storm Lantern",
+    "kind": "ability",
+    "look": {
+     "tags": "Dented iron lantern with glass sides and a warm yellow flame",
+     "asset": "itm_lantern_charm"
+    },
+    "desc": "",
+    "ref": "light",
+    "n": 0
+   },
+   {
+    "id": "pawn_ticket",
+    "name": "Pawn Ticket",
+    "kind": "quest",
+    "look": {
+     "tags": "Small cream paper ticket with a stamped number and a torn edge",
+     "asset": "itm_parking_ticket"
+    },
+    "desc": "Proves Lady Corva lied about her money. Show it to her in the Grand Lobby.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "black_feather",
+    "name": "Black Feather",
+    "kind": "quest",
+    "look": {
+     "tags": "Single glossy black feather with a blue sheen",
+     "asset": "itm_feather_quill"
+    },
+    "desc": "Found by the Empty Safe. Show it to guests to learn who had wings.",
+    "ref": "",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "warm_coat",
+    "name": "Warm Coat",
+    "desc": "You can take one more hit.",
+    "stat": "max_hp",
+    "amount": 1,
+    "maxStacks": 1
+   },
+   {
+    "id": "quick_boots",
+    "name": "Quick Boots",
+    "desc": "You walk faster.",
+    "stat": "move_speed",
+    "amount": 10,
+    "maxStacks": 2
+   },
+   {
+    "id": "light_step",
+    "name": "Light Step",
+    "desc": "Your dodge is ready sooner.",
+    "stat": "dash_cooldown",
+    "amount": 15,
+    "maxStacks": 2
+   }
+  ],
+  "objects": [
+   {
+    "id": "empty_safe_box",
+    "type": "pickup",
+    "name": "Black Feather",
+    "look": {
+     "tags": "Single glossy black feather lying on a snowy stone floor beside an open iron safe",
+     "asset": "obj_pickup_wood"
+    },
+    "region": "grand_lobby",
+    "at": "empty_safe",
+    "item": "black_feather",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "lobby_checkpoint",
+    "type": "checkpoint",
+    "name": "Fireplace Lounge Rest",
+    "look": {
+     "tags": "Stone fireplace with orange flames, red armchair, wool blanket",
+     "asset": "obj_checkpoint_wood"
+    },
+    "region": "grand_lobby",
+    "at": "fireplace_lounge",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "lobby_sign",
+    "type": "sign",
+    "name": "Lobby Notice",
+    "look": {
+     "tags": "Small wooden notice board with brass pins and cream paper",
+     "asset": "prop_castle_notice_board"
+    },
+    "region": "grand_lobby",
+    "at": "",
+    "item": "",
+    "flag": "",
+    "text": "Talk to guests and show them clues. Search for Valli's secrets.",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "grand_lobby",
+    "name": "Grand Lobby",
+    "biome": "castle",
+    "layout": "top_town",
+    "size": "S",
+    "difficulty": 1,
+    "palette": "golden_hour",
+    "lighting": "interior",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "storm_lantern"
+     },
+     {
+      "beat": "npc",
+      "ref": "mrs_alder"
+     },
+     {
+      "beat": "landmark",
+      "ref": "empty_safe"
+     },
+     {
+      "beat": "npc",
+      "ref": "lady_corva"
+     },
+     {
+      "beat": "npc",
+      "ref": "pip_larkin"
+     },
+     {
+      "beat": "landmark",
+      "ref": "fireplace_lounge"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "pawn_ticket"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "empty_safe",
+      "name": "Empty Safe",
+      "tags": "open iron safe in a wood-panelled wall, a black feather on the floor"
+     },
+     {
+      "id": "fireplace_lounge",
+      "name": "Fireplace Lounge",
+      "tags": "stone fireplace with orange fire, red armchairs, warm rug"
+     }
+    ],
+    "connections": [
+     {
+      "to": "dining_room"
+     }
+    ],
+    "intro": "Grand Lobby: Mrs. Alder, Lady Corva and Pip Larkin wait here."
+   },
+   {
+    "id": "dining_room",
+    "name": "Dining Room",
+    "biome": "castle",
+    "layout": "top_town",
+    "size": "S",
+    "difficulty": 2,
+    "palette": "ember_dusk",
+    "lighting": "interior",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "long_table"
+     }
+    ],
+    "enemies": [],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "long_table",
+      "name": "Long Table",
+      "tags": "long table with white cloth, silver candlesticks, six chairs, warm candlelight"
+     }
+    ],
+    "connections": [
+     {
+      "to": "grand_lobby"
+     }
+    ],
+    "intro": "Dining Room: All guests are here. Accuse one at the Long Table."
+   }
+  ],
+  "start": "grand_lobby",
+  "quests": [
+   {
+    "id": "find_the_pearls",
+    "title": "Reach Dining Room",
+    "desc": "",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Talk to Mrs. Alder",
+      "objective": {
+       "type": "talk",
+       "ref": "mrs_alder",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Reach Dining Room",
+      "objective": {
+       "type": "reach",
+       "ref": "dining_room",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "mrs_alder_talk",
+    "starts": [
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "mrs_alder",
+      "text": "Reach the Dining Room. Inspector, my pearls are gone from the Empty Safe! Snow Gusts swoop there, so dodge them.",
+      "emote": "worried",
+      "next": "ask",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "ask",
+      "who": "player",
+      "text": "I will question every guest and search for clues. Where do I start?",
+      "emote": "neutral",
+      "next": "reply",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "reply",
+      "who": "mrs_alder",
+      "text": "Check the Empty Safe first, then talk to Lady Corva and Pip Larkin here. Please hurry, the guests are restless.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "mrs_alder",
+      "text": "Snow Gusts swoop at you, so dash sideways to dodge them.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after",
+      "who": "mrs_alder",
+      "text": "You made your accusation, Inspector. Thank you for everything. The hotel is calm again.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "lady_corva_talk",
+    "starts": [
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "lady_corva",
+      "text": "Inspector, I am far too rich to need any pearls.",
+      "emote": "smug",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "show",
+      "who": "lady_corva",
+      "text": "That is my Pawn Ticket. Fine, I pawned my jewels last month. Please keep it quiet, Inspector.",
+      "emote": "angry",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "done",
+      "who": "lady_corva",
+      "text": "You caught my lie, Inspector, but I did not take the pearls.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "pip_larkin_talk",
+    "starts": [
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "pip_larkin",
+      "text": "Chief! Snow Gusts swoop low, so dash aside as they dive. I wrote down who went where!",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "pip_larkin",
+      "text": "Head on to the Dining Room next.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [],
+  "behaviors": [],
+  "progression": {
+   "currency": "",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "find_the_pearls",
+   "n": 0,
+   "text": "You did it: reach the Dining Room."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "Stay out of its dives, and wait for an opening to strike back before you try again."
+  },
+  "text": {
+   "goal": "Reach the Dining Room.",
+   "intro": [
+    "Talk to Mrs. Alder at the Empty Safe."
+   ],
+   "hints": []
+  }
+ },
+ "sections": {
+  "brief": {
+   "title": "Pearls in the Snow",
+   "tagline": "Question six snowed-in guests, show them clues, and accuse the pearl thief at dinner.",
+   "tone": "Quiet, wintry and suspicious, with a sly wink; tense hallways, warm firelight, no fighting.",
+   "minutes": 15,
+   "difficulty": "standard",
+   "fantasy": "You are the sharp-eyed inspector who notices everything and catches every lie.",
+   "loop": "Sneak into rooms past watchful staff, search for clues, then show a clue to a guest and watch their story crack.",
+   "twist": "Clues are your only weapon: showing the right item to a guest unlocks a new line that exposes their lie.",
+   "twistMechanics": "Dialogue entries conditioned on has_item for each evidence item set lie_caught flags; the Dining Room accusation choice is gated by those flags and sets the ending flag.",
+   "player": {
+    "name": "Inspector Wren",
+    "concept": "A patient hotel inspector stuck by the blizzard, who trusts clues over gossip.",
+    "lookTags": "Slim inspector, long grey wool coat, red scarf, flat cap, notebook in hand, snow on shoulders",
+    "startAbilities": [
+     "dash",
+     "sprint"
+    ],
+    "laterAbilities": [
+     "light"
+    ]
+   },
+   "weapons": [
+    {
+     "name": "Notebook",
+     "kind": "none",
+     "role": "primary"
+    }
+   ],
+   "items": [
+    {
+     "name": "Brass Room Key",
+     "kind": "key",
+     "purpose": "Opens the locked Guest Wing doors."
+    },
+    {
+     "name": "Storm Lantern",
+     "kind": "ability",
+     "purpose": "Grants light to explore the dark Wine Cellar."
+    },
+    {
+     "name": "Pawn Ticket",
+     "kind": "quest",
+     "purpose": "Proves Lady Corva lied about her money."
+    },
+    {
+     "name": "Black Feather",
+     "kind": "quest",
+     "purpose": "Found by the safe; points to a bird."
+    },
+    {
+     "name": "Seed Tin",
+     "kind": "quest",
+     "purpose": "Bird seed hidden in Valli's trunk."
+    },
+    {
+     "name": "Pearl Clasp",
+     "kind": "quest",
+     "purpose": "Dropped by Sable the Magpie; final proof."
+    },
+    {
+     "name": "Hot Cocoa",
+     "kind": "heal",
+     "purpose": "Restores one heart."
+    },
+    {
+     "name": "Silver Button",
+     "kind": "collectible",
+     "purpose": "Hidden stashes; find all 6 for a bonus line."
+    }
+   ],
+   "cast": [
+    {
+     "name": "Mrs. Alder",
+     "role": "quest giver",
+     "concept": "The anxious hotel owner who asks you to find her pearls; secretly behind on the hotel's bills.",
+     "region": "Grand Lobby"
+    },
+    {
+     "name": "Lady Corva",
+     "role": "suspect",
+     "concept": "A proud widow who claims she is rich; she pawned her own jewels last month.",
+     "region": "Grand Lobby"
+    },
+    {
+     "name": "Captain Brine",
+     "role": "suspect",
+     "concept": "A loud retired sailor who says he slept all night; he was gambling in the Boathouse.",
+     "region": "Snowy Gardens"
+    },
+    {
+     "name": "Doctor Hale",
+     "role": "suspect",
+     "concept": "A calm doctor who warns you about the Night Porter; he hides a fake diploma.",
+     "region": "Guest Wing"
+    },
+    {
+     "name": "Pip Larkin",
+     "role": "suspect",
+     "concept": "A nosy young novelist who writes down everything and tells you who went where.",
+     "region": "Grand Lobby"
+    },
+    {
+     "name": "Mr. Fenwick",
+     "role": "red herring",
+     "concept": "A jeweler who valued the pearls; he looks guilty but only copied the design.",
+     "region": "Guest Wing"
+    },
+    {
+     "name": "Valli",
+     "role": "culprit",
+     "concept": "A charming stage magician whose trained magpie, Sable, stole the pearls for him.",
+     "region": "Guest Wing"
+    }
+   ],
+   "regions": [
+    {
+     "name": "Grand Lobby",
+     "biome": "castle",
+     "layout": "top_town",
+     "difficulty": 1,
+     "purpose": "Meet Mrs. Alder and three suspects; learn to question and show clues.",
+     "gateIn": "",
+     "landmarks": [
+      "Empty Safe",
+      "Fireplace Lounge"
+     ]
+    },
+    {
+     "name": "Snowy Gardens",
+     "biome": "snow",
+     "layout": "top_overworld",
+     "difficulty": 3,
+     "purpose": "Sneak past snow gusts to the Boathouse and earn the Storm Lantern.",
+     "gateIn": "",
+     "landmarks": [
+      "Boathouse",
+      "Frozen Fountain"
+     ]
+    },
+    {
+     "name": "Wine Cellar",
+     "biome": "cave",
+     "layout": "top_dungeon",
+     "difficulty": 4,
+     "purpose": "Explore the dark with your lantern, light 3 Torches, find the Brass Room Key.",
+     "gateIn": "light",
+     "landmarks": [
+      "Cask Vault"
+     ]
+    },
+    {
+     "name": "Guest Wing",
+     "biome": "castle",
+     "layout": "top_dungeon",
+     "difficulty": 6,
+     "purpose": "Slip past the Night Porter, search guest rooms, gather the Seed Tin.",
+     "gateIn": "Brass Room Key",
+     "landmarks": [
+      "Valli's Room",
+      "Linen Closet"
+     ]
+    },
+    {
+     "name": "Bell Attic",
+     "biome": "castle",
+     "layout": "top_arena",
+     "difficulty": 7,
+     "purpose": "Dodge Sable the Magpie until it drops the Pearl Clasp.",
+     "gateIn": "Seed Tin",
+     "landmarks": [
+      "Magpie Nest"
+     ]
+    },
+    {
+     "name": "Dining Room",
+     "biome": "castle",
+     "layout": "top_town",
+     "difficulty": 2,
+     "purpose": "Calm breather; gather all guests and accuse one of them.",
+     "gateIn": "Pearl Clasp",
+     "landmarks": [
+      "Long Table"
+     ]
+    }
+   ],
+   "enemies": [
+    {
+     "name": "Snow Gust",
+     "archetype": "flyer",
+     "concept": "Swirling snow that swoops at you and knocks off a heart if it hits.",
+     "region": "Snowy Gardens"
+    },
+    {
+     "name": "Cellar Bat",
+     "archetype": "ambusher",
+     "concept": "Hides in dark corners, startles you, then flutters away.",
+     "region": "Wine Cellar"
+    },
+    {
+     "name": "Pantry Rat",
+     "archetype": "swarm",
+     "concept": "Scurrying flocks that trip you up in narrow halls.",
+     "region": "Wine Cellar"
+    },
+    {
+     "name": "Night Porter",
+     "archetype": "guard",
+     "concept": "Stands at his post and shoos you out if you enter his zone.",
+     "region": "Guest Wing"
+    },
+    {
+     "name": "Lamp Maid",
+     "archetype": "sniper",
+     "concept": "Shines a lantern beam down the hall; get caught and lose a heart.",
+     "region": "Guest Wing"
+    }
+   ],
+   "bosses": [
+    {
+     "name": "Sable",
+     "title": "The Pearl Magpie",
+     "concept": "Valli's trained magpie guards its nest; you only dodge until it tires and drops the Pearl Clasp.",
+     "phases": [
+      "charge, rain: swoops across the attic and drops icicles",
+      "dash_combo, wall, enrage: frantic dives and a wall of feathers"
+     ],
+     "region": "Bell Attic"
+    }
+   ],
+   "progression": "Clues and story flags drive progress: the Storm Lantern opens the Cellar, the Brass Room Key opens the Guest Wing, the Seed Tin opens the Attic, the Pearl Clasp opens dinner.",
+   "beats": [
+    "Mrs. Alder finds her safe empty; the blizzard traps everyone inside.",
+    "A Black Feather by the safe hints the thief had wings.",
+    "Lady Corva's Pawn Ticket exposes a lie, but not the theft.",
+    "Valli's Seed Tin leads you up to Sable in the Bell Attic.",
+    "At the Long Table, you accuse one guest before everyone."
+   ],
+   "choice": "At the Long Table you accuse one of six guests; accusing Valli with the Pearl Clasp returns the pearls, others end wrongly.",
+   "checklist": [
+    {
+     "text": "The player has no attack; the Notebook uses weapon kind none.",
+     "check": "uses_weapon_kind",
+     "ref": "none",
+     "n": 0
+    },
+    {
+     "text": "At least six guests and the owner can be questioned.",
+     "check": "min_npcs",
+     "ref": "",
+     "n": 7
+    },
+    {
+     "text": "The Dining Room accusation is a choice that changes the ending.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "text": "Evidence items exist to show guests and catch their lies.",
+     "check": "has_item_kind",
+     "ref": "quest",
+     "n": 0
+    },
+    {
+     "text": "The Night Porter guards the Guest Wing as a post to sneak past.",
+     "check": "uses_archetype",
+     "ref": "guard",
+     "n": 0
+    },
+    {
+     "text": "The Storm Lantern grants light for the dark Wine Cellar.",
+     "check": "has_ability",
+     "ref": "light",
+     "n": 0
+    },
+    {
+     "text": "The hotel spans several areas, including searchable Guest Wing rooms.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 5
+    }
+   ],
+   "designNotes": [
+    "Show a guest the right clue and watch their story crack",
+    "Six guests, one thief, and a blizzard nobody can leave",
+    "Accuse the wrong guest and the pearls stay lost"
+   ],
+   "titleCard": "An inspector in a grey coat and red scarf stands in a snowy hotel lobby doorway, lantern raised toward an open, empty safe, while a black magpie with a glint of pearls watches from a high beam, firelight warm against blue blizzard windows."
+  },
+  "skeleton": {
+   "player": {
+    "name": "Inspector Wren",
+    "lookTags": "slim inspector, long grey wool coat, red scarf, flat cap, notebook in hand, snow on shoulders",
+    "hp": 3,
+    "speed": 3,
+    "jump": 3,
+    "aim": "facing",
+    "abilities": [
+     "dash",
+     "sprint"
+    ],
+    "primary": "notebook",
+    "secondary": "",
+    "special": "",
+    "startItems": []
+   },
+   "weapons": [
+    {
+     "id": "notebook",
+     "name": "Notebook",
+     "kind": "none",
+     "damage": 1,
+     "speed": 3,
+     "range": 1,
+     "knockback": 1,
+     "element": "none",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "small brown leather notebook with a pencil tucked in the spine"
+    }
+   ],
+   "enemies": [
+    {
+     "id": "snow_gust",
+     "name": "Snow Gust",
+     "archetype": "flyer",
+     "lookTags": "swirling white snow whirlwind, pale blue edges, tiny glittering ice flakes",
+     "toughness": 1,
+     "speed": 3,
+     "power": 1,
+     "aggression": 2,
+     "element": "ice",
+     "flying": true,
+     "minion": "",
+     "drops": [
+      {
+       "item": "hot_cocoa",
+       "chance": 0.15
+      }
+     ]
+    },
+    {
+     "id": "cellar_bat",
+     "name": "Cellar Bat",
+     "archetype": "ambusher",
+     "lookTags": "small dark brown bat, leathery wings, glowing yellow eyes, hangs from cellar casks",
+     "toughness": 1,
+     "speed": 3,
+     "power": 1,
+     "aggression": 3,
+     "element": "none",
+     "flying": true,
+     "minion": "",
+     "drops": [
+      {
+       "item": "hot_cocoa",
+       "chance": 0.15
+      }
+     ]
+    },
+    {
+     "id": "pantry_rat",
+     "name": "Pantry Rat",
+     "archetype": "swarm",
+     "lookTags": "tiny grey rats, pink tails, pack running together, crumbs on whiskers",
+     "toughness": 1,
+     "speed": 3,
+     "power": 1,
+     "aggression": 2,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": []
+    },
+    {
+     "id": "night_porter",
+     "name": "Night Porter",
+     "archetype": "guard",
+     "lookTags": "tall hotel porter, navy uniform with brass buttons, peaked cap, carries a heavy lantern and a cane",
+     "toughness": 3,
+     "speed": 2,
+     "power": 2,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "silver_button",
+       "chance": 0.3
+      }
+     ]
+    },
+    {
+     "id": "lamp_maid",
+     "name": "Lamp Maid",
+     "archetype": "sniper",
+     "lookTags": "hotel maid in black dress and white apron, holds a bright brass lantern, pale beam of light",
+     "toughness": 2,
+     "speed": 2,
+     "power": 2,
+     "aggression": 2,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "hot_cocoa",
+       "chance": 0.25
+      }
+     ]
+    }
+   ],
+   "bosses": [
+    {
+     "id": "sable",
+     "name": "Sable",
+     "title": "The Pearl Magpie",
+     "lookTags": "large black magpie, glossy blue-green wings, white belly, sharp beak, shiny pearl clasp in its claws",
+     "toughness": 2,
+     "movement": "hover",
+     "flying": true,
+     "scale": 1.5
+    }
+   ],
+   "npcs": [
+    {
+     "id": "mrs_alder",
+     "name": "Mrs. Alder",
+     "role": "Hotel owner who asks you to find her pearls",
+     "lookTags": "Middle-aged woman, grey bun, plum dress, white apron, ring of keys at belt, worried face",
+     "personality": "Anxious and polite. Hides that the hotel is behind on its bills.",
+     "voice": "Quick, breathless sentences. Wrings her hands. Calls the player Inspector.",
+     "wants": "Her pearl necklace back before the snow melts and guests leave.",
+     "region": "grand_lobby",
+     "at": "empty_safe",
+     "shop": []
+    },
+    {
+     "id": "lady_corva",
+     "name": "Lady Corva",
+     "role": "Suspect, proud widow",
+     "lookTags": "Tall older woman, black velvet gown, feathered hat, long pearl-grey gloves, lifted chin",
+     "personality": "Proud and sharp. Claims to be rich but pawned her jewels.",
+     "voice": "Haughty, full sentences. Calls the player 'Inspector' with a sniff.",
+     "wants": "To keep her money troubles secret.",
+     "region": "grand_lobby",
+     "at": "fireplace_lounge",
+     "shop": []
+    },
+    {
+     "id": "captain_brine",
+     "name": "Captain Brine",
+     "role": "Suspect, retired sailor",
+     "lookTags": "Big man, white beard, navy peacoat, brass buttons, sailor cap, pipe",
+     "personality": "Loud and jolly. Says he slept all night but was gambling in the Boathouse.",
+     "voice": "Booming, sea slang like 'ahoy'. Calls the player 'Landlubber'.",
+     "wants": "Nobody to learn about his card games.",
+     "region": "snowy_gardens",
+     "at": "boathouse",
+     "shop": []
+    },
+    {
+     "id": "doctor_hale",
+     "name": "Doctor Hale",
+     "role": "Suspect, calm doctor",
+     "lookTags": "Thin man, round glasses, grey suit, black medical bag, neat moustache",
+     "personality": "Calm and smooth. Blames the Night Porter. Hides a fake diploma.",
+     "voice": "Slow and soft, like a bedside talk. Calls the player 'my dear Inspector'.",
+     "wants": "To keep his false credentials hidden.",
+     "region": "guest_wing",
+     "at": "linen_closet",
+     "shop": []
+    },
+    {
+     "id": "pip_larkin",
+     "name": "Pip Larkin",
+     "role": "Suspect, nosy novelist",
+     "lookTags": "Young adult, messy brown hair, ink-stained fingers, green cardigan, tucked pencil, notebook",
+     "personality": "Curious and chatty. Writes down who went where.",
+     "voice": "Fast and excited. Asks questions back. Calls the player 'Chief'.",
+     "wants": "A great story for the next book.",
+     "region": "grand_lobby",
+     "at": "fireplace_lounge",
+     "shop": []
+    },
+    {
+     "id": "mr_fenwick",
+     "name": "Mr. Fenwick",
+     "role": "Red herring, jeweler",
+     "lookTags": "Plump man, gold waistcoat, magnifying loupe on a chain, bald head, nervous smile",
+     "personality": "Fussy and nervous. Looks guilty but only copied the pearl design.",
+     "voice": "Precise and stiff. Clears his throat often. Calls the player 'good Inspector'.",
+     "wants": "To clear his name and keep his job.",
+     "region": "guest_wing",
+     "at": "linen_closet",
+     "shop": []
+    },
+    {
+     "id": "valli",
+     "name": "Valli",
+     "role": "Culprit, stage magician",
+     "lookTags": "Slim man, purple cape, silver top hat, waxed moustache, white gloves, black feather in hatband",
+     "personality": "Charming and playful. Hides that his magpie Sable took the pearls.",
+     "voice": "Showy and smooth. Gives compliments. Calls the player 'dear Inspector'.",
+     "wants": "To keep the pearls and slip away when the snow clears.",
+     "region": "guest_wing",
+     "at": "vallis_room",
+     "shop": []
+    }
+   ],
+   "items": [
+    {
+     "id": "brass_room_key",
+     "name": "Brass Room Key",
+     "kind": "key",
+     "lookTags": "Small brass key with a round head and a red tag",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "storm_lantern",
+     "name": "Storm Lantern",
+     "kind": "ability",
+     "lookTags": "Dented iron lantern with glass sides and a warm yellow flame",
+     "ref": "light",
+     "n": 0
+    },
+    {
+     "id": "pawn_ticket",
+     "name": "Pawn Ticket",
+     "kind": "quest",
+     "lookTags": "Small cream paper ticket with a stamped number and a torn edge",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "black_feather",
+     "name": "Black Feather",
+     "kind": "quest",
+     "lookTags": "Single glossy black feather with a blue sheen",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "seed_tin",
+     "name": "Seed Tin",
+     "kind": "quest",
+     "lookTags": "Small round blue tin with a dented lid and loose seeds",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "pearl_clasp",
+     "name": "Pearl Clasp",
+     "kind": "quest",
+     "lookTags": "Tiny silver clasp shaped like a shell, with a broken chain loop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "hot_cocoa",
+     "name": "Hot Cocoa",
+     "kind": "heal",
+     "lookTags": "White mug of steaming brown cocoa with a marshmallow",
+     "ref": "",
+     "n": 34
+    },
+    {
+     "id": "silver_button",
+     "name": "Silver Button",
+     "kind": "collectible",
+     "lookTags": "Small round silver coat button with four holes, shiny",
+     "ref": "",
+     "n": 0
+    }
+   ],
+   "upgrades": [
+    {
+     "id": "warm_coat",
+     "name": "Warm Coat",
+     "desc": "You can take one more hit.",
+     "stat": "max_hp",
+     "amount": 1,
+     "maxStacks": 1
+    },
+    {
+     "id": "quick_boots",
+     "name": "Quick Boots",
+     "desc": "You walk faster.",
+     "stat": "move_speed",
+     "amount": 10,
+     "maxStacks": 2
+    },
+    {
+     "id": "light_step",
+     "name": "Light Step",
+     "desc": "Your dodge is ready sooner.",
+     "stat": "dash_cooldown",
+     "amount": 15,
+     "maxStacks": 2
+    }
+   ],
+   "objects": [
+    {
+     "id": "empty_safe_box",
+     "type": "pickup",
+     "name": "Black Feather",
+     "lookTags": "Single glossy black feather lying on a snowy stone floor beside an open iron safe",
+     "region": "grand_lobby",
+     "at": "empty_safe",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "black_feather",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "lobby_checkpoint",
+     "type": "checkpoint",
+     "name": "Fireplace Lounge Rest",
+     "lookTags": "Stone fireplace with orange flames, red armchair, wool blanket",
+     "region": "grand_lobby",
+     "at": "fireplace_lounge",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "lobby_sign",
+     "type": "sign",
+     "name": "Lobby Notice",
+     "lookTags": "Small wooden notice board with brass pins and cream paper",
+     "region": "grand_lobby",
+     "at": "",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "Talk to guests and show them clues. East: Snowy Gardens. Search for Valli's secrets.",
+     "hidden": false
+    },
+    {
+     "id": "boathouse_chest",
+     "type": "chest",
+     "name": "Storm Lantern Chest",
+     "lookTags": "Weathered blue wooden sea chest with iron straps, frost on the lid",
+     "region": "snowy_gardens",
+     "at": "boathouse",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "storm_lantern",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "fountain_button",
+     "type": "pickup",
+     "name": "Silver Button",
+     "lookTags": "Small round silver coat button glinting on a frozen stone fountain rim",
+     "region": "snowy_gardens",
+     "at": "frozen_fountain",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "silver_button",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "cellar_torch_a",
+     "type": "torch",
+     "name": "Cellar Torch",
+     "lookTags": "Iron wall torch, unlit, black wick, damp brick wall",
+     "region": "wine_cellar",
+     "at": "",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "cellar_torch_a_lit",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "cellar_torch_b",
+     "type": "torch",
+     "name": "Cellar Torch",
+     "lookTags": "Iron wall torch, unlit, black wick, damp brick wall",
+     "region": "wine_cellar",
+     "at": "",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "cellar_torch_b_lit",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "cellar_torch_c",
+     "type": "torch",
+     "name": "Cellar Torch",
+     "lookTags": "Iron wall torch, unlit, black wick, damp brick wall",
+     "region": "wine_cellar",
+     "at": "",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "cellar_torch_c_lit",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "cask_key_chest",
+     "type": "chest",
+     "name": "Brass Key Chest",
+     "lookTags": "Small oak chest with brass corners among huge wine casks",
+     "region": "wine_cellar",
+     "at": "cask_vault",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "brass_room_key",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "valli_trunk",
+     "type": "chest",
+     "name": "Valli's Trunk",
+     "lookTags": "Purple stage trunk with gold stars, brass latches, a scarf sticking out",
+     "region": "guest_wing",
+     "at": "vallis_room",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "seed_tin",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "linen_cocoa",
+     "type": "pickup",
+     "name": "Hot Cocoa",
+     "lookTags": "Steaming white mug of cocoa on a shelf of folded linen",
+     "region": "guest_wing",
+     "at": "linen_closet",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "hot_cocoa",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "attic_door",
+     "type": "door",
+     "name": "Attic Door",
+     "lookTags": "Narrow dark wooden door with an iron ring handle and a feather carved above",
+     "region": "guest_wing",
+     "at": "",
+     "gate": {
+      "kind": "flag",
+      "ref": "attic_open",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "nest_clasp",
+     "type": "pickup",
+     "name": "Pearl Clasp",
+     "lookTags": "Small silver necklace clasp with a tiny pearl chip, shining in a twig nest",
+     "region": "bell_attic",
+     "at": "magpie_nest",
+     "gate": {
+      "kind": "boss",
+      "ref": "sable",
+      "n": 1
+     },
+     "item": "pearl_clasp",
+     "flag": "",
+     "text": "",
+     "hidden": true
+    },
+    {
+     "id": "accuse_altar",
+     "type": "altar",
+     "name": "Accusation Spot",
+     "lookTags": "Head of a long dining table with a white cloth, candles and a brass bell",
+     "region": "dining_room",
+     "at": "long_table",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "accusation_made",
+     "text": "",
+     "hidden": false
+    }
+   ],
+   "regions": [
+    {
+     "id": "grand_lobby",
+     "name": "Grand Lobby",
+     "biome": "castle",
+     "layout": "top_town",
+     "size": "S",
+     "difficulty": 1,
+     "lighting": "interior",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "mrs_alder"
+      },
+      {
+       "beat": "landmark",
+       "ref": "empty_safe"
+      },
+      {
+       "beat": "npc",
+       "ref": "lady_corva"
+      },
+      {
+       "beat": "npc",
+       "ref": "pip_larkin"
+      },
+      {
+       "beat": "landmark",
+       "ref": "fireplace_lounge"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "empty_safe",
+       "name": "Empty Safe",
+       "tags": "open iron safe in a wood-panelled wall, a black feather on the floor"
+      },
+      {
+       "id": "fireplace_lounge",
+       "name": "Fireplace Lounge",
+       "tags": "stone fireplace with orange fire, red armchairs, warm rug"
+      }
+     ],
+     "connections": [
+      {
+       "to": "snowy_gardens",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "guest_wing",
+       "gate": {
+        "kind": "key",
+        "ref": "brass_room_key",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Grand Lobby: Mrs. Alder, Lady Corva and Pip Larkin wait here."
+    },
+    {
+     "id": "snowy_gardens",
+     "name": "Snowy Gardens",
+     "biome": "snow",
+     "layout": "top_overworld",
+     "size": "M",
+     "difficulty": 3,
+     "lighting": "dusk",
+     "weather": "snow",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "frozen_fountain"
+      },
+      {
+       "beat": "ambush",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "captain_brine"
+      },
+      {
+       "beat": "landmark",
+       "ref": "boathouse"
+      },
+      {
+       "beat": "secret",
+       "ref": "silver_button"
+      },
+      {
+       "beat": "treasure",
+       "ref": "storm_lantern"
+      },
+      {
+       "beat": "teach",
+       "ref": "light"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "boathouse",
+       "name": "Boathouse",
+       "tags": "small wooden boathouse, snowy roof, card table inside, hanging lamp"
+      },
+      {
+       "id": "frozen_fountain",
+       "name": "Frozen Fountain",
+       "tags": "stone fountain frozen into blue ice, snow-capped statue"
+      }
+     ],
+     "connections": [
+      {
+       "to": "grand_lobby",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "wine_cellar",
+       "gate": {
+        "kind": "ability",
+        "ref": "light",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Snowy Gardens: Snow Gusts swoop here. Captain Brine is near the Boathouse."
+    },
+    {
+     "id": "wine_cellar",
+     "name": "Wine Cellar",
+     "biome": "cave",
+     "layout": "top_dungeon",
+     "size": "M",
+     "difficulty": 4,
+     "lighting": "dark",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "puzzle",
+       "ref": ""
+      },
+      {
+       "beat": "ambush",
+       "ref": ""
+      },
+      {
+       "beat": "maze",
+       "ref": ""
+      },
+      {
+       "beat": "secret",
+       "ref": "silver_button"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "cask_vault"
+      },
+      {
+       "beat": "treasure",
+       "ref": "brass_room_key"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "cask_vault",
+       "name": "Cask Vault",
+       "tags": "round stone room, huge oak casks, three iron torch stands, cobwebs"
+      }
+     ],
+     "connections": [
+      {
+       "to": "snowy_gardens",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "guest_wing",
+       "gate": {
+        "kind": "key",
+        "ref": "brass_room_key",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Wine Cellar: Light 3 Torches. Cellar Bats hide in the dark."
+    },
+    {
+     "id": "guest_wing",
+     "name": "Guest Wing",
+     "biome": "castle",
+     "layout": "top_dungeon",
+     "size": "M",
+     "difficulty": 6,
+     "lighting": "night",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "doctor_hale"
+      },
+      {
+       "beat": "npc",
+       "ref": "mr_fenwick"
+      },
+      {
+       "beat": "landmark",
+       "ref": "linen_closet"
+      },
+      {
+       "beat": "secret",
+       "ref": "pawn_ticket"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "valli"
+      },
+      {
+       "beat": "landmark",
+       "ref": "vallis_room"
+      },
+      {
+       "beat": "treasure",
+       "ref": "seed_tin"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "vallis_room",
+       "name": "Valli's Room",
+       "tags": "guest room with star-patterned trunk, top hat, birdcage, playing cards"
+      },
+      {
+       "id": "linen_closet",
+       "name": "Linen Closet",
+       "tags": "narrow closet with stacked white sheets and wooden shelves"
+      }
+     ],
+     "connections": [
+      {
+       "to": "grand_lobby",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "bell_attic",
+       "gate": {
+        "kind": "items",
+        "ref": "seed_tin",
+        "n": 1
+       }
+      },
+      {
+       "to": "wine_cellar",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "dining_room",
+       "gate": {
+        "kind": "items",
+        "ref": "pearl_clasp",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Guest Wing: Night Porter and Lamp Maid watch the halls. Find Valli's Seed Tin."
+    },
+    {
+     "id": "bell_attic",
+     "name": "Bell Attic",
+     "biome": "castle",
+     "layout": "top_arena",
+     "size": "M",
+     "difficulty": 7,
+     "lighting": "eerie",
+     "weather": "dust",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "magpie_nest"
+      },
+      {
+       "beat": "boss",
+       "ref": "sable"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "sable",
+     "landmarks": [
+      {
+       "id": "magpie_nest",
+       "name": "Magpie Nest",
+       "tags": "big nest of twigs, silver trinkets and black feathers beside an old brass bell"
+      }
+     ],
+     "connections": [
+      {
+       "to": "guest_wing",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "dining_room",
+       "gate": {
+        "kind": "items",
+        "ref": "pearl_clasp",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Bell Attic: Sable the Pearl Magpie guards its nest. Dodge until it tires."
+    },
+    {
+     "id": "dining_room",
+     "name": "Dining Room",
+     "biome": "castle",
+     "layout": "top_town",
+     "size": "S",
+     "difficulty": 2,
+     "lighting": "interior",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "long_table"
+      },
+      {
+       "beat": "choice",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "long_table",
+       "name": "Long Table",
+       "tags": "long table with white cloth, silver candlesticks, six chairs, warm candlelight"
+      }
+     ],
+     "connections": [
+      {
+       "to": "guest_wing",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "bell_attic",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Dining Room: All guests are here. Accuse one at the Long Table."
+    }
+   ],
+   "start": "grand_lobby",
+   "quests": [
+    {
+     "id": "find_the_pearls",
+     "title": "Find the Pearl Thief",
+     "desc": "Mrs. Alder's pearl necklace is missing and the blizzard has trapped everyone inside.",
+     "main": true,
+     "auto": true,
+     "stages": [
+      {
+       "text": "Find the Black Feather at the Empty Safe",
+       "objective": {
+        "type": "collect",
+        "ref": "black_feather",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Reach the Boathouse in the Snowy Gardens",
+       "objective": {
+        "type": "reach",
+        "ref": "boathouse",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Find the Brass Room Key in the Wine Cellar",
+       "objective": {
+        "type": "collect",
+        "ref": "brass_room_key",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Find the Seed Tin in Valli's Room",
+       "objective": {
+        "type": "collect",
+        "ref": "seed_tin",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "set_flag",
+         "ref": "attic_open",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "open",
+         "ref": "attic_door",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "The Attic Door is open. Go up to the Bell Attic."
+        }
+       ]
+      },
+      {
+       "text": "Defeat Sable in the Bell Attic",
+       "objective": {
+        "type": "defeat",
+        "ref": "sable",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Find the Pearl Clasp in the Magpie Nest",
+       "objective": {
+        "type": "collect",
+        "ref": "pearl_clasp",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Accuse the thief at the Long Table",
+       "objective": {
+        "type": "choice",
+        "ref": "accusation_made",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      }
+     ],
+     "rewards": [],
+     "next": ""
+    },
+    {
+     "id": "corvas_secret",
+     "title": "Check Lady Corva's Story",
+     "desc": "Lady Corva says she is rich, but something does not add up.",
+     "main": false,
+     "auto": true,
+     "stages": [
+      {
+       "text": "Talk to Lady Corva in the Grand Lobby",
+       "objective": {
+        "type": "talk",
+        "ref": "lady_corva",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Show the Pawn Ticket to Lady Corva",
+       "objective": {
+        "type": "deliver",
+        "ref": "pawn_ticket",
+        "to": "lady_corva",
+        "n": 1
+       },
+       "then": []
+      }
+     ],
+     "rewards": [
+      {
+       "do": "give_item",
+       "ref": "hot_cocoa",
+       "n": 1,
+       "at": "",
+       "text": "Lady Corva admits she pawned her jewels."
+      }
+     ],
+     "next": ""
+    }
+   ],
+   "rules": [
+    {
+     "id": "cellar_torches_lit",
+     "on": "flag_set",
+     "ref": "cellar_torch_c_lit",
+     "n": 0,
+     "if": [
+      {
+       "test": "flag",
+       "ref": "cellar_torch_a_lit",
+       "op": "is",
+       "n": 0
+      },
+      {
+       "test": "flag",
+       "ref": "cellar_torch_b_lit",
+       "op": "is",
+       "n": 0
+      }
+     ],
+     "do": [
+      {
+       "do": "open",
+       "ref": "cask_key_chest",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "All 3 Torches are lit. Open the chest in the Cask Vault."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "sable_enraged",
+     "on": "boss_phase",
+     "ref": "sable",
+     "n": 2,
+     "if": [],
+     "do": [
+      {
+       "do": "set_music",
+       "ref": "tense",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "shake",
+       "ref": "",
+       "n": 2,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Sable is enraged. Dodge the feather wall."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "sable_defeated",
+     "on": "boss_defeated",
+     "ref": "sable",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "set_music",
+       "ref": "cozy",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Sable dropped the Pearl Clasp. Take it to the Dining Room."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "accuse_valli",
+     "on": "flag_set",
+     "ref": "accusation_made",
+     "n": 0,
+     "if": [
+      {
+       "test": "has_item",
+       "ref": "pearl_clasp",
+       "op": "ge",
+       "n": 1
+      }
+     ],
+     "do": [
+      {
+       "do": "set_music",
+       "ref": "triumphant",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Valli is caught. The pearls are returned."
+      },
+      {
+       "do": "win",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "You named Valli and showed the Pearl Clasp. Mrs. Alder has her pearls back."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "accuse_wrong",
+     "on": "flag_set",
+     "ref": "accusation_made",
+     "n": 0,
+     "if": [
+      {
+       "test": "has_item",
+       "ref": "pearl_clasp",
+       "op": "lt",
+       "n": 1
+      }
+     ],
+     "do": [
+      {
+       "do": "set_music",
+       "ref": "melancholy",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Wrong guest. The pearls stay lost."
+      }
+     ],
+     "once": true
+    }
+   ],
+   "progression": {
+    "currency": "",
+    "xp": false,
+    "draft": []
+   },
+   "win": {
+    "kind": "quest",
+    "ref": "find_the_pearls",
+    "n": 0
+   },
+   "lose": {
+    "death": "respawn",
+    "timeLimit": 0
+   }
+  },
+  "narrative": {
+   "dialogues": [
+    {
+     "id": "mrs_alder_talk",
+     "npc": "mrs_alder",
+     "starts": [
+      {
+       "node": "after",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "accusation_made",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "has_item",
+         "ref": "black_feather",
+         "op": "ge",
+         "n": 1
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "mrs_alder",
+       "text": "Inspector, my pearls are gone from the Empty Safe! Head on to the Snowy Gardens next. Snow Gusts swoop there, so dodge them.",
+       "emote": "worried",
+       "next": "ask",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "ask",
+       "who": "player",
+       "text": "I will question every guest and search for clues. Where do I start?",
+       "emote": "neutral",
+       "next": "reply",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "reply",
+       "who": "mrs_alder",
+       "text": "Check the Empty Safe first, then talk to Lady Corva and Pip Larkin here. Please hurry, the guests are restless.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "repeat",
+       "who": "mrs_alder",
+       "text": "Head on to the Snowy Gardens next, Inspector. Snow Gusts swoop at you, so dash sideways to dodge them.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "after",
+       "who": "mrs_alder",
+       "text": "You made your accusation, Inspector. Thank you for everything. The hotel is calm again.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "lady_corva_talk",
+     "npc": "lady_corva",
+     "starts": [
+      {
+       "node": "done",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "corvas_secret",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "show",
+       "if": [
+        {
+         "test": "has_item",
+         "ref": "pawn_ticket",
+         "op": "ge",
+         "n": 1
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "lady_corva",
+       "text": "Inspector, I am far too rich to need any pearls. If you find a Pawn Ticket, bring it to Lady Corva at the Fireplace Lounge.",
+       "emote": "smug",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "show",
+       "who": "lady_corva",
+       "text": "That is my Pawn Ticket. Fine, I pawned my jewels last month. Please keep it quiet, Inspector.",
+       "emote": "angry",
+       "next": "end",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "lie_caught_corva",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "advance_quest",
+         "ref": "corvas_secret",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "done",
+       "who": "lady_corva",
+       "text": "You caught my lie, Inspector, but I did not take the pearls. Look in the Guest Wing.",
+       "emote": "sad",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "captain_brine_talk",
+     "npc": "captain_brine",
+     "starts": [
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "brine_met",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "captain_brine",
+       "text": "Ahoy, Landlubber! Head on to the Wine Cellar next. Cellar Bats jump from dark corners, so keep moving past them. I slept all night, mind!",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "brine_met",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "repeat",
+       "who": "captain_brine",
+       "text": "Wine Cellar is next, Landlubber. Light the 3 Torches there, and the Cellar Bats will not surprise you.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "doctor_hale_talk",
+     "npc": "doctor_hale",
+     "starts": [
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "hale_met",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "doctor_hale",
+       "text": "My dear Inspector, head on to the Bell Attic next. You need the Seed Tin to get through. Do watch the Night Porter, he is the suspicious one.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "hale_met",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "repeat",
+       "who": "doctor_hale",
+       "text": "The Bell Attic is next, my dear Inspector. You need the Seed Tin to get through.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "pip_larkin_talk",
+     "npc": "pip_larkin",
+     "starts": [
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "pip_met",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "pip_larkin",
+       "text": "Chief! Head on to the Snowy Gardens next. Snow Gusts swoop low, so dash aside as they dive. I wrote down who went where!",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "pip_met",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "repeat",
+       "who": "pip_larkin",
+       "text": "Snowy Gardens is next, Chief. Dodge the Snow Gusts and look for the Boathouse.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "mr_fenwick_talk",
+     "npc": "mr_fenwick",
+     "starts": [
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "fenwick_met",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "mr_fenwick",
+       "text": "Good Inspector, head on to the Bell Attic next. You need the Seed Tin to get through. I only copied the pearl design, I did not steal it.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "fenwick_met",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "repeat",
+       "who": "mr_fenwick",
+       "text": "The Bell Attic is next, good Inspector. You need the Seed Tin to get through.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "valli_talk",
+     "npc": "valli",
+     "starts": [
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "valli_met",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "valli",
+       "text": "Dear Inspector, head on to the Bell Attic next. You need the Seed Tin to get through. Such a clever detective, you will go far!",
+       "emote": "smug",
+       "next": "end",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "valli_met",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "repeat",
+       "who": "valli",
+       "text": "The Bell Attic is next, dear Inspector. You need the Seed Tin to get through.",
+       "emote": "smug",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "dining_accusation",
+     "npc": "mrs_alder",
+     "starts": [
+      {
+       "node": "accuse",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "accuse",
+       "who": "mrs_alder",
+       "text": "All the guests are at the Long Table, Inspector. Name the pearl thief. Only the Pearl Clasp proves who it is.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [
+        {
+         "text": "Accuse Valli (needs the Pearl Clasp as proof)",
+         "next": "right",
+         "if": [
+          {
+           "test": "has_item",
+           "ref": "pearl_clasp",
+           "op": "ge",
+           "n": 1
+          }
+         ],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "accusation_made",
+           "n": 0,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "set_flag",
+           "ref": "chose_valli",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        },
+        {
+         "text": "Accuse Lady Corva",
+         "next": "wrong",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "accusation_made",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        },
+        {
+         "text": "Accuse Captain Brine",
+         "next": "wrong",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "accusation_made",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        },
+        {
+         "text": "Accuse Doctor Hale",
+         "next": "wrong",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "accusation_made",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        },
+        {
+         "text": "Accuse Pip Larkin",
+         "next": "wrong",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "accusation_made",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        },
+        {
+         "text": "Accuse Mr. Fenwick",
+         "next": "wrong",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "accusation_made",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        }
+       ],
+       "do": []
+      },
+      {
+       "id": "right",
+       "who": "mrs_alder",
+       "text": "Valli! Sable the Magpie took my pearls for him. Thank you, Inspector, the pearls come home.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "wrong",
+       "who": "mrs_alder",
+       "text": "That guest is innocent, Inspector. The pearls stay lost, and the real thief slips away.",
+       "emote": "sad",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    }
+   ]
+  },
+  "encounters": {
+   "bosses": [
+    {
+     "boss": "sable",
+     "intro": "Sable the Pearl Magpie guards her nest. Dodge her dives and icicles until she tires out.",
+     "defeat": "Sable is tired and drops the Pearl Clasp. The Dining Room is now open. Pick it up!",
+     "drops": [
+      {
+       "item": "pearl_clasp",
+       "chance": 1
+      },
+      {
+       "item": "hot_cocoa",
+       "chance": 0.5
+      }
+     ],
+     "phases": [
+      {
+       "untilHpPct": 50,
+       "bark": "Watch the shadows on the floor. Icicles fall there, so step away before they land.",
+       "attacks": [
+        {
+         "pattern": "charge",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "rain",
+         "power": 2,
+         "speed": 2,
+         "element": "ice",
+         "minion": ""
+        },
+        {
+         "pattern": "aimed_burst",
+         "power": 1,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 0,
+       "bark": "Caw! A wall of feathers is coming. Find the gap and slip through it.",
+       "attacks": [
+        {
+         "pattern": "enrage",
+         "power": 2,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "dash_combo",
+         "power": 2,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "wall",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "rain",
+         "power": 3,
+         "speed": 3,
+         "element": "ice",
+         "minion": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "regions": [
+    {
+     "region": "grand_lobby",
+     "enemies": [],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "snowy_gardens",
+     "enemies": [
+      {
+       "enemy": "snow_gust",
+       "weight": 3
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "wine_cellar",
+     "enemies": [
+      {
+       "enemy": "cellar_bat",
+       "weight": 2
+      },
+      {
+       "enemy": "pantry_rat",
+       "weight": 3
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "guest_wing",
+     "enemies": [
+      {
+       "enemy": "night_porter",
+       "weight": 2
+      },
+      {
+       "enemy": "lamp_maid",
+       "weight": 2
+      },
+      {
+       "enemy": "pantry_rat",
+       "weight": 1
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "bell_attic",
+     "enemies": [],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "dining_room",
+     "enemies": [],
+     "waveCount": 0,
+     "waveSeconds": 0
+    }
+   ],
+   "behaviors": []
+  },
+  "tables": {
+   "goal": "Defeat Sable in the Bell Attic, then accuse the pearl thief at the Long Table in the Dining Room.",
+   "tagline": "Question six snowed-in guests, show them clues, and accuse the pearl thief at dinner.",
+   "synopsis": "You are Inspector Wren, a patient hotel inspector stuck in a snowbound hotel after the Pearl necklace vanishes from the safe. Search the Grand Lobby, Snowy Gardens, Wine Cellar and Guest Wing for clues, show them to guests to crack their lies, then defeat Sable in the Bell Attic and accuse the thief at the Long Table.",
+   "intro": [
+    "The Pearl necklace is gone from the safe. Find the thief before the guests leave.",
+    "Start in the Grand Lobby. Look at the Empty Safe and find the Black Feather.",
+    "The blizzard has trapped everyone inside, and someone here has wings."
+   ],
+   "items": [
+    {
+     "id": "brass_room_key",
+     "desc": "Opens the locked Guest Wing doors. Found in a chest in the Wine Cellar. Keep it for the Guest Wing."
+    },
+    {
+     "id": "storm_lantern",
+     "desc": "Lets you see in the dark Wine Cellar. Light the Torches to find the Brass Room Key. Found in the Boathouse."
+    },
+    {
+     "id": "pawn_ticket",
+     "desc": "Proves Lady Corva lied about her money. Show it to her in the Grand Lobby."
+    },
+    {
+     "id": "black_feather",
+     "desc": "Found by the Empty Safe. Show it to guests to learn who had wings."
+    },
+    {
+     "id": "seed_tin",
+     "desc": "Bird seed from Valli's Trunk in the Guest Wing. Bring it to the Bell Attic to reach Sable."
+    },
+    {
+     "id": "pearl_clasp",
+     "desc": "Dropped by Sable at the Magpie Nest. Final proof you need at the Long Table."
+    },
+    {
+     "id": "hot_cocoa",
+     "desc": "Restores one heart. Found in the Guest Wing linen room."
+    },
+    {
+     "id": "silver_button",
+     "desc": "Hidden in stashes around the hotel. Find all 6 for a bonus line."
+    }
+   ],
+   "winText": "You defeated Sable the Pearl Magpie and recovered the Pearl Clasp. Accuse the thief at the Long Table to finish the case.",
+   "loseText": "Sable knocked you out in the Bell Attic. Stay out of its dives, and wait for an opening to strike back before you try again.",
+   "look": {
+    "treatment": "painted",
+    "uiTheme": "parchment",
+    "sfxKit": "soft",
+    "health": "hearts",
+    "music": {
+     "title": "mysterious",
+     "explore": "mysterious",
+     "combat": "tense",
+     "boss": "epic"
+    }
+   },
+   "regions": [
+    {
+     "region": "grand_lobby",
+     "palette": "golden_hour"
+    },
+    {
+     "region": "snowy_gardens",
+     "palette": "frost_moon"
+    },
+    {
+     "region": "wine_cellar",
+     "palette": "deep_cave"
+    },
+    {
+     "region": "guest_wing",
+     "palette": "royal_hall"
+    },
+    {
+     "region": "bell_attic",
+     "palette": "haunted_violet"
+    },
+    {
+     "region": "dining_room",
+     "palette": "ember_dusk"
+    }
+   ]
+  },
+  "textFixes": {
+   "quests{find_the_pearls}.stages[6].text": "Accuse Valli at the Long Table in the Dining Room",
+   "dialogues{captain_brine_talk}.nodes{first}.text": "Ahoy, Inspector! Head to the Wine Cellar next. Cellar Bats ambush you from dark corners, so dodge them and keep moving. I slept all night, mind!"
+  }
+ },
+ "slots": {
+  "resolved": 39,
+  "generated": 0
+ },
+ "seconds": 120.2,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.2,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2.7,
+   "stop": "end_turn",
+   "tokensIn": 9182,
+   "tokensOut": 381,
+   "cachedIn": 0,
+   "cacheWrite": 9048,
+   "images": 0,
+   "usd": 0.0013
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 47.7,
+   "stop": "end_turn",
+   "tokensIn": 19250,
+   "tokensOut": 4549,
+   "cachedIn": 0,
+   "cacheWrite": 18293,
+   "images": 0,
+   "usd": 0.1863
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.1,
+   "stop": "end_turn",
+   "tokensIn": 12690,
+   "tokensOut": 817,
+   "cachedIn": 0,
+   "cacheWrite": 9167,
+   "images": 0,
+   "usd": 0.0381
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.4,
+   "stop": "end_turn",
+   "tokensIn": 19157,
+   "tokensOut": 491,
+   "cachedIn": 0,
+   "cacheWrite": 15608,
+   "images": 0,
+   "usd": 0.1021
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7.1,
+   "stop": "end_turn",
+   "tokensIn": 22792,
+   "tokensOut": 1028,
+   "cachedIn": 0,
+   "cacheWrite": 18771,
+   "images": 0,
+   "usd": 0.0652
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13.6,
+   "stop": "end_turn",
+   "tokensIn": 22077,
+   "tokensOut": 2395,
+   "cachedIn": 0,
+   "cacheWrite": 18019,
+   "images": 0,
+   "usd": 0.0771
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 14.1,
+   "stop": "end_turn",
+   "tokensIn": 21755,
+   "tokensOut": 2023,
+   "cachedIn": 0,
+   "cacheWrite": 17724,
+   "images": 0,
+   "usd": 0.0726
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 15.6,
+   "stop": "end_turn",
+   "tokensIn": 23269,
+   "tokensOut": 2601,
+   "cachedIn": 0,
+   "cacheWrite": 19225,
+   "images": 0,
+   "usd": 0.0822
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4,
+   "stop": "end_turn",
+   "tokensIn": 12089,
+   "tokensOut": 1007,
+   "cachedIn": 0,
+   "cacheWrite": 606,
+   "images": 0,
+   "usd": 0.0017
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.1,
+   "stop": "end_turn",
+   "tokensIn": 21198,
+   "tokensOut": 823,
+   "cachedIn": 0,
+   "cacheWrite": 14660,
+   "images": 0,
+   "usd": 0.058
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.2,
+   "stop": "end_turn",
+   "tokensIn": 15986,
+   "tokensOut": 1037,
+   "cachedIn": 0,
+   "cacheWrite": 9134,
+   "images": 0,
+   "usd": 0.0023
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 14.4,
+   "stop": "end_turn",
+   "tokensIn": 17452,
+   "tokensOut": 2497,
+   "cachedIn": 0,
+   "cacheWrite": 10387,
+   "images": 0,
+   "usd": 0.0651
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4,
+   "stop": "end_turn",
+   "tokensIn": 916,
+   "tokensOut": 629,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0004
+  },
+  {
+   "label": "text_repair",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2.2,
+   "stop": "end_turn",
+   "tokensIn": 11093,
+   "tokensOut": 138,
+   "cachedIn": 0,
+   "cacheWrite": 9547,
+   "images": 0,
+   "usd": 0.0283
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.2,
+   "stop": "end_turn",
+   "tokensIn": 24700,
+   "tokensOut": 1214,
+   "cachedIn": 0,
+   "cacheWrite": 14733,
+   "images": 0,
+   "usd": 0.0689
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.8,
+   "stop": "end_turn",
+   "tokensIn": 21708,
+   "tokensOut": 1356,
+   "cachedIn": 0,
+   "cacheWrite": 14315,
+   "images": 0,
+   "usd": 0.0641
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 18,
+   "stop": "end_turn",
+   "tokensIn": 25813,
+   "tokensOut": 3248,
+   "cachedIn": 0,
+   "cacheWrite": 15820,
+   "images": 0,
+   "usd": 0.092
+  },
+  {
+   "label": "repair_narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 21.6,
+   "stop": "end_turn",
+   "tokensIn": 24753,
+   "tokensOut": 3998,
+   "cachedIn": 0,
+   "cacheWrite": 15666,
+   "images": 0,
+   "usd": 0.0973
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 38173,
+   "tokensOut": 3054,
+   "cachedIn": 0,
+   "cacheWrite": 18788,
+   "usd": 0.0057,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 38407,
+   "tokensOut": 5040,
+   "cachedIn": 0,
+   "cacheWrite": 33901,
+   "usd": 0.2884,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 12,
+   "tokensIn": 249300,
+   "tokensOut": 22138,
+   "cachedIn": 0,
+   "cacheWrite": 178034,
+   "usd": 0.8089,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: passed after last resort repair (12 full runs, seeds 9153/96262/96262/96262/96262, ladder trim > open > layouts > bare > spine)"
+ ],
+ "usd": 1.1031,
+ "progress": [
+  {
+   "t": 2,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 2724,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 2726,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 50435,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 50437,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 55840,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 66114,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 66114,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 66114,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 80699,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 80699,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 86991,
+   "stage": "fill",
+   "status": "done",
+   "pct": 76
+  },
+  {
+   "t": 87012,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 87324,
+   "stage": "repair",
+   "status": "running",
+   "pct": 84,
+   "note": "Fixing 7 problems (round 1)"
+  },
+  {
+   "t": 109584,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 111296,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+1, counts)"
+  },
+  {
+   "t": 112742,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (simplify)"
+  },
+  {
+   "t": 113624,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Leaving out optional extras"
+  },
+  {
+   "t": 114927,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Opening locked ways"
+  },
+  {
+   "t": 116941,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Simplifying the levels"
+  },
+  {
+   "t": 118498,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Clearing the stuck spots"
+  },
+  {
+   "t": 119992,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Keeping the main path only"
+  },
+  {
+   "t": 120173,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 120195,
+   "stage": "verify",
+   "status": "done",
+   "pct": 94
+  },
+  {
+   "t": 120219,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 120219,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 120220,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}

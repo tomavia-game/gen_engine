@@ -19,6 +19,8 @@ import type { GameSpec } from "@gen/spec";
 import { obtainableAbilities, scatteredItems, staticSupply } from "@gen/verify";
 import { pruneDangling } from "../compile/prune";
 import { parseSpec } from "@gen/spec";
+import { deadLocks } from "./locks";
+import { tidyLeftovers } from "./leftovers";
 
 type Spec = GameSpec;
 
@@ -136,7 +138,14 @@ export function keepPromised(before: Spec, spec: Spec): string[] {
 export function tidyAfterCut(before: Spec, spec: Spec): { spec: Spec; changes: string[] } {
   const s: Spec = structuredClone(spec);
   const changes = [...keepPromised(before, s), ...dedupeShops(s), ...sideCounts(s), ...inertAltars(s), ...surplusChests(s)];
-  if (!changes.length) return { spec, changes };
-  pruneDangling(s, () => {});
-  return { spec: parseSpec(s), changes };
+  let out: Spec = spec;
+  if (changes.length) {
+    pruneDangling(s, () => {});
+    out = parseSpec(s);
+  }
+  // A step that removed locks (spine drops every gate and door) leaves keys and plates to nothing (#67).
+  const dead = deadLocks(out, before);
+  // Enemies, items and dark places the cut left without a use or a source (#96).
+  const left = tidyLeftovers(dead.spec, before);
+  return { spec: left.spec, changes: [...changes, ...dead.changes, ...left.changes] };
 }
