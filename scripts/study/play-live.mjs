@@ -28,8 +28,13 @@
 //                      order botplay wrote them), a comma list, or names under <run-dir>/states/ ("hot_crates",
 //                      "missions" for every mission start, "all"). With several, each is played for
 //                      --per-state SEC sim seconds (default 90) or until its mission passes, then the next.
-//   --mode guide|tour  guide: play like a person and stop where stuck; tour: when stuck, jump ahead by
-//                      injection (logged as an injected jump) so every part of the game gets seen
+//   --mode guide|tour|passive  guide: play like a person and stop where stuck; tour: when stuck, jump ahead by
+//                      injection (logged as an injected jump) so every part of the game gets seen; passive: a
+//                      player who never attacks: pass the intro, dialogue and cards as guide mode does, then
+//                      wait at the spot farthest from what the game asks to look after (defend targets, else
+//                      the marker), step out of telegraphs and run from foes, until the game ends or the
+//                      budget runs out (no stuck beats). A weapon that fires by itself still fires.
+//   --passive-spot X,Y passive mode: wait here (tiles, in the area play starts in) instead of the computed spot
 //   --touch            a phone: touch emulated (the HUD's touch layout); input is still keys
 //   --shot-every SEC   a periodic screenshot every SEC sim seconds (default 30)
 //   --max-shots N      cap on screenshots (default 300)
@@ -70,7 +75,7 @@ const arg = (name, def) => {
   return i >= 0 ? argv[i + 1] : def;
 };
 const flag = (name) => argv.includes(`--${name}`);
-const valued = new Set(["url", "game-id", "site", "out", "budget", "size", "play-size", "camera", "renderer", "from-state", "mode", "shot-every", "max-shots", "stuck", "choice", "sim-limit", "per-state", "scenario", "wreck-cameras", "wreck-start-hp", "react", "with-save-sec"]);
+const valued = new Set(["url", "game-id", "site", "out", "budget", "size", "play-size", "camera", "renderer", "from-state", "mode", "shot-every", "max-shots", "stuck", "choice", "sim-limit", "per-state", "scenario", "wreck-cameras", "wreck-start-hp", "react", "with-save-sec", "passive-spot"]);
 const positional = argv.filter((a, i) => !a.startsWith("--") && !(i > 0 && valued.has(argv[i - 1].replace(/^--/, ""))));
 const runDir = positional[0] ? resolve(positional[0]) : "";
 const site = (arg("site", process.env.STUDY_SITE ?? "https://gen-engine-ten.vercel.app")).replace(/\/$/, "");
@@ -97,6 +102,16 @@ const camera = arg("camera", "");
 const renderer = arg("renderer", "3d");
 const fromState = arg("from-state", "");
 const mode = arg("mode", "guide");
+if (!["guide", "tour", "passive"].includes(mode)) {
+  console.error(`unknown --mode ${mode} (guide, tour or passive)`);
+  process.exit(2);
+}
+const passiveSpot = (() => {
+  const v = arg("passive-spot", "");
+  if (!v) return null;
+  const [x, y] = v.split(",").map(Number);
+  return Number.isFinite(x) && Number.isFinite(y) ? { x, y } : null;
+})();
 const touch = flag("touch");
 const shotEvery = Number(arg("shot-every", "30"));
 const maxShots = Number(arg("max-shots", "300"));
@@ -377,7 +392,7 @@ const h = {
     await sizer.mark({ ticks: false });
     return r;
   },
-  opts: { mode, stuckSec, choice, shotEvery, touch, W, H, simLimit, trace: flag("trace"), react: Number(arg("react", "0.35")), bossTouch: !flag("no-boss-touch") },
+  opts: { mode, stuckSec, choice, shotEvery, touch, W, H, simLimit, trace: flag("trace"), react: Number(arg("react", "0.35")), bossTouch: !flag("no-boss-touch") && mode !== "passive", passiveSpot },
 };
 
 // ---------------------------------------------------------------- the run

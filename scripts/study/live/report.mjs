@@ -26,6 +26,7 @@ export function writeReport(run, out) {
   L.push(`- View: ${run.view}${run.open ? `, open world (${run.family})` : ""}; renderer ${run.renderers.map((r) => r.kind + (r.fallback ? " (fallback)" : "")).join(" -> ") || "?"}; camera ${run.camera}; size ${run.size}${run.playSize ? ` (played at ${run.playSize})` : ""}${run.touch ? " (touch)" : ""}`);
   if (run.bindings) L.push(`- Key bindings (${run.bindings.source}): ${Object.keys(run.bindings.changed).length ? Object.entries(run.bindings.changed).map(([a, c]) => `${a} pressed as ${c || "(unbound)"}`).join(", ") : "the defaults"}`);
   L.push(`- Mode: ${run.mode}${run.fromState ? `; started from ${run.fromState}` : ""}; started ${run.startedAt}`);
+  if (run.passive?.length) L.push(`- Passive: never attacked; waited at ${run.passive.map((p) => `${p.area} ${p.x},${p.y} (away from ${p.from.join(", ") || "?"})`).join("; ")}`);
   L.push(`- Played ${simSec.toFixed(0)} sim seconds in ${(wall / 60).toFixed(1)} wall minutes (${wall ? (simSec / wall).toFixed(2) : "?"} sim s per wall s)${segs.length ? ` over ${segs.length} saved state(s)` : ""}${run.budgetHit ? "; stopped by the budget" : ""}${run.stopped ? `; stopped from outside (${run.stopped})` : ""}${run.crash ? "; the script crashed (see below)" : ""}`);
   L.push(...sizeLines(run.sizes));
   const fps = run.beats.map((b) => b.fps).filter((x) => x > 0).sort((a, b) => a - b);

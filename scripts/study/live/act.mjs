@@ -55,6 +55,90 @@ export function escapeFrom(t, px, py, pad = 0.6) {
   }
 }
 
+/** --mode passive: foes closer than this (tiles) are run from. */
+export const PASSIVE_KEEP = 4;
+
+/**
+ * --mode passive: the spot to wait at, worked out in the page from the built world (like nav.mjs routeTop):
+ * the floor cell reachable from the player inside an open 5x5 patch (a room, not a corridor or a doorway),
+ * farthest from what the game asks the player to look after: the targets of active defend steps, else the
+ * guide's marker, else where the player stands. `fixed` ({x, y}, --passive-spot) is used as given.
+ * Returns { x, y, from } or null when the area is not known.
+ */
+export function hideSpot(args) {
+  const [px, py, fixed] = args ?? [];
+  const c = document.querySelector("[data-gen-player]")?.__genPlayer;
+  const s = c?.state;
+  const area = c?.builtWorld?.areas?.[s?.areaId];
+  if (!area) return null;
+  if (fixed) return { x: fixed.x, y: fixed.y, from: [] };
+  const W = area.w, H = area.h;
+  const solid = (x, y) => x < 0 || y < 0 || x >= W || y >= H || (c.sim?.solidAt ? c.sim.solidAt(x + 0.5, y + 0.5) : area.tiles[y * W + x] !== 0);
+  const from = [];
+  for (const q of s.quests ?? []) {
+    if (q.state !== "active") continue;
+    const o = c.spec?.quests?.find((x) => x.id === q.id)?.stages?.[q.stage]?.objective;
+    if (o?.type !== "defend") continue;
+    const e = (s.entities ?? []).find((x) => x.kind === "object" && x.ref === o.ref);
+    if (e) from.push({ x: e.x, y: e.y, ref: o.ref });
+  }
+  const g = s.guide?.target;
+  if (!from.length && g && g.area === s.areaId) from.push({ x: g.x, y: g.y, ref: "guide marker" });
+  if (!from.length) from.push({ x: px, y: py, ref: "start" });
+  const sx = Math.floor(px), sy = Math.floor(py);
+  if (solid(sx, sy)) return null;
+  const seen = new Uint8Array(W * H);
+  const queue = [sx + sy * W];
+  seen[sx + sy * W] = 1;
+  let best = null, bestD = -1;
+  for (let i = 0; i < queue.length; i++) {
+    const x = queue[i] % W, y = Math.floor(queue[i] / W);
+    let open = true;
+    for (let dy = -2; dy <= 2 && open; dy++) for (let dx = -2; dx <= 2 && open; dx++) if (solid(x + dx, y + dy)) open = false;
+    if (open) {
+      const d = Math.min(...from.map((f) => Math.hypot(x + 0.5 - f.x, y + 0.5 - f.y)));
+      if (d > bestD) {
+        bestD = d;
+        best = { x: x + 0.5, y: y + 0.5 };
+      }
+    }
+    for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) {
+      if (nx < 0 || ny < 0 || nx >= W || ny >= H || seen[nx + ny * W] || solid(nx, ny)) continue;
+      seen[nx + ny * W] = 1;
+      queue.push(nx + ny * W);
+    }
+  }
+  return best ? { ...best, from } : null;
+}
+
+/**
+ * --mode passive: which way to run from the foes close by: away from each, the nearest counting most,
+ * with a pull toward the waiting spot when that does not lead back toward them. A unit vector.
+ */
+export function fleeVector(px, py, foes, spot) {
+  let vx = 0, vy = 0;
+  for (const f of foes) {
+    const dx = px - f.x, dy = py - f.y, d = Math.max(0.3, Math.hypot(dx, dy));
+    vx += dx / (d * d * d);
+    vy += dy / (d * d * d);
+  }
+  let n = Math.hypot(vx, vy);
+  if (n < 1e-9) return { x: 1, y: 0 };
+  vx /= n;
+  vy /= n;
+  if (spot) {
+    const hx = spot.x - px, hy = spot.y - py, hd = Math.hypot(hx, hy);
+    if (hd > 0.5 && (hx * vx + hy * vy) / hd > 0) {
+      vx += (0.4 * hx) / hd;
+      vy += (0.4 * hy) / hd;
+      n = Math.hypot(vx, vy);
+      vx /= n;
+      vy /= n;
+    }
+  }
+  return { x: vx, y: vy };
+}
+
 export class Player {
   constructor(h) {
     this.h = h;
@@ -173,7 +257,8 @@ export class Player {
       switch (s.mode) {
         case "playing":
         case "transition":
-          await this.act(s);
+          if (h.opts.mode === "passive") await this.passive(s);
+          else await this.act(s);
           break;
         case "dialogue":
           await this.dialogue(s);
@@ -220,7 +305,8 @@ export class Player {
         default:
           await h.page.waitForTimeout(500);
       }
-      await this.checkStuck(await h.S());
+      // Passive play makes no progress on purpose: it waits for the game to end or the budget to run out.
+      if (h.opts.mode !== "passive") await this.checkStuck(await h.S());
       await this.periodic();
     }
   }
@@ -605,6 +691,44 @@ export class Player {
     // No marker: hunt the nearest foe (a clear-the-room step), else look around.
     if (foe) return s.view === "side" ? this.sideMove(s, foe) : this.walk(s, foe);
     return this.wander(s);
+  }
+
+  /**
+   * --mode passive: a player who never attacks. Wait at the spot farthest from what the game asks to look
+   * after (hideSpot), step out of telegraphs as in guide mode, and run from any foe within PASSIVE_KEEP
+   * tiles (turning along the wall when pinned). No attack key is ever pressed; a weapon that fires by
+   * itself still fires, as it would for a person standing still.
+   */
+  async passive(s) {
+    const { h } = this;
+    if (s.x === undefined) return h.waitTicks(SLICE);
+    if (!this.spot || this.spot.area !== s.area) {
+      const spot = await h.page.evaluate(hideSpot, [s.x, s.y, h.opts.passiveSpot ?? null]);
+      this.spot = spot ? { ...spot, area: s.area } : { area: s.area, x: s.x, y: s.y, from: [] };
+      h.log({ kind: "passive-spot", ...this.spot, tick: s.tick });
+      h.run.passive ??= [];
+      h.run.passive.push({ area: s.area, x: +this.spot.x.toFixed(1), y: +this.spot.y.toFixed(1), from: this.spot.from.map((f) => f.ref), tick: s.tick });
+    }
+    const th = this.threat(s);
+    if (th) return this.evade(s, th);
+    const foes = s.near.filter((n) => (n.kind === "enemy" || n.kind === "boss") && n.hp > 0 && n.d < PASSIVE_KEEP);
+    if (foes.length) {
+      let v = fleeVector(s.x, s.y, foes, this.spot);
+      // Pinned against a wall since the last look: run along it instead, alternating the side.
+      if (this.lastFlee && Math.hypot(this.lastFlee.x - s.x, this.lastFlee.y - s.y) < 0.05) {
+        this.fleeTurn = -(this.fleeTurn ?? 1);
+        v = { x: -v.y * this.fleeTurn, y: v.x * this.fleeTurn };
+      }
+      this.lastFlee = { x: s.x, y: s.y };
+      if (h.opts.trace) h.log({ kind: "flee", from: foes.map((f) => `${f.ref}@${f.d}`), dir: [+v.x.toFixed(2), +v.y.toFixed(2)], tick: s.tick });
+      await h.keys.hold(s.view === "side" ? [v.x > 0 ? "KeyD" : "KeyA"] : this.dirKeys(s, v.x, v.y));
+      return h.waitTicks(WALK_SLICE);
+    }
+    this.lastFlee = null;
+    const tgt = { area: s.area, x: this.spot.x, y: this.spot.y };
+    if (Math.hypot(tgt.x - s.x, tgt.y - s.y) > 1) return s.view === "side" ? this.sideMove(s, tgt) : this.walk(s, tgt);
+    await h.keys.release();
+    return h.waitTicks(SLICE);
   }
 
   /**
