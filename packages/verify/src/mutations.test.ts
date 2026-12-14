@@ -520,6 +520,14 @@ const cases: Case[] = [
     ],
   },
   {
+    // #35: the greeting of the person a talk stage names carries advance_quest; talking already passes the stage.
+    name: "advance_quest in the conversation of a talk stage's person", fixture: L,
+    mutate: (s) => {
+      s.dialogues.find((d) => d.id === "ode_talk")!.nodes[0]!.do.push(make.action({ do: "advance_quest", ref: "the_route" }));
+    },
+    want: [{ code: "quest.action_spent", severity: "warn", path: "dialogues[0].nodes[0].do[0]" }],
+  },
+  {
     name: "main stage behind a gate nothing opens", fixture: E,
     mutate: (s) => {
       // A quest item: the generator never scatters those, so the spec's count is exact.
