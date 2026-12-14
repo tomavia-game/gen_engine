@@ -13,7 +13,7 @@ export interface QueuedCall {
   from: string;
   name: string;
   text: string;
-  /** A stage's begin call: "quest:stage" and the tick it was queued, so it is dropped when that stage passes in the same tick. */
+  /** A stage's begin call: "quest:stage" and the tick it was queued, so it is dropped when its mission ends in that tick (dropBeginCalls). */
   stage?: string;
   tick?: number;
 }

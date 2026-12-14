@@ -25,13 +25,12 @@ export const missionSystem: OpenSystem = {
   },
 
   stage(g, q) {
-    // The stage before this one has just passed: begin calls of a stage that passed the tick it began are dropped.
-    dropBeginCalls(g, q.id, q.stage - 1);
     beginRecord(g, q);
   },
 
   signal(g, type, ref, n) {
-    if (type === "quest_done") dropBeginCalls(g, ref, g.d.quests.find((x) => x.id === ref)?.stage ?? -1);
+    // Begin calls of stages that passed in this tick, the mission ending with them, are not played after its end.
+    if (type === "quest_done") dropBeginCalls(g, ref);
     if (type === "interact") onInteract(g, ref);
     else if (type === "dialogue_ended") onDialogueEnded(g, ref);
     for (const q of g.d.quests) {

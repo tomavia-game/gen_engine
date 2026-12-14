@@ -1,10 +1,11 @@
 /**
  * A finale written "clear the boss's building, then defeat the boss" (issue #73): the clear
- * stage counts the guards only, so the boss is fought under his own stage, and a begin call of
- * a stage that passes the tick it begins is never played after the fact.
+ * stage counts the guards only, so the boss is fought under his own stage; a begin call is not
+ * played after the fact: not after the mission it belongs to ended in the tick the call's stage
+ * began, nor from a boss who is down.
  */
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { districtAt, type SimEvent } from "@gen/spec";
+import { districtAt, type GameSpec, type SimEvent } from "@gen/spec";
 import { memory } from "../../area";
 import type { Entity } from "../../entity";
 import type { Game } from "../../game";
@@ -26,9 +27,10 @@ const TOWER = "nightjar_tower";
 const TAUNT = "So you came all the way up. Good.";
 
 /** Saltmarrow with two guards placed in the tower (the test world puts Madame Orrin there), and these quests. */
-function towerGame(quests: Record<string, unknown>[]): Game {
+function towerGame(quests: Record<string, unknown>[], mut?: (s: GameSpec) => void): Game {
   const spec = openSpec("open_saltmarrow", true, (s) => {
     s.quests = quests.map((q) => quest(q));
+    mut?.(s);
   });
   const world = openTestWorld(spec, 1);
   world.areas[TOWER]!.spawns.push(
@@ -140,9 +142,22 @@ describe("a mission's clear stage before the defeat of the area's boss (#73)", (
   });
 });
 
-describe("a begin call of a stage that passes the tick it begins (#73)", () => {
-  it("is not played", () => {
-    // Stage 1 is already done when the mission starts inside the tower: its call would ring for a stage never seen.
+describe("begin calls and a stage that passes the tick it begins (#73)", () => {
+  it("the calls of a mission that is over in the tick its last stages began are not played after it", () => {
+    // Already inside the tower when the mission starts: it is done at once, and its call would ring after the end.
+    const g = towerGame([finale([
+      { text: "Enter the Nightjar Tower", objective: { type: "reach", ref: TOWER }, begin: [{ do: "call", ref: "vesper_kade", text: TAUNT }] },
+    ])]);
+    g.inject({ area: TOWER });
+    run(g, 2);
+    startQuest(g, "fin");
+    const ev = run(g, 200);
+    expect(qstate(g).state).toBe("done");
+    expect(ev.some((e: SimEvent) => e.t === "call" && e.text === TAUNT)).toBe(false);
+    expect(story(g).queue.some((c) => c.text === TAUNT)).toBe(false);
+  });
+
+  it("with the mission still on, the call of a stage passed at once still introduces what comes next", () => {
     const g = towerGame([finale([
       { text: "Enter the Nightjar Tower", objective: { type: "reach", ref: TOWER }, begin: [{ do: "call", ref: "vesper_kade", text: TAUNT }] },
       { text: "Defeat Madame Orrin", objective: { type: "defeat", ref: "glass_queen" } },
@@ -152,8 +167,18 @@ describe("a begin call of a stage that passes the tick it begins (#73)", () => {
     startQuest(g, "fin");
     const ev = run(g, 200);
     expect(qstate(g).stage).toBe(1);
+    expect(ev.some((e: SimEvent) => e.t === "call" && e.text === TAUNT)).toBe(true);
+  });
+
+  it("a boss's own call does not ring once he is down", () => {
+    // The study game's boss was also an NPC with a pre-fight call; it rang after he died.
+    const g = towerGame([finale(clearThenBoss.map((st, i) => (i === 1 ? { ...st, begin: [{ do: "call", ref: "glass_queen", text: TAUNT }] } : st)))], (s) => {
+      s.npcs.push({ ...structuredClone(s.npcs.find((n) => n.id === "vesper_kade")!), id: "glass_queen", name: "Madame Orrin" });
+    });
+    enter(g);
+    g.d.bossesDown.push("glass_queen");
+    const ev = [...killGuards(g), ...run(g, 200)];
     expect(ev.some((e: SimEvent) => e.t === "call" && e.text === TAUNT)).toBe(false);
-    expect(story(g).queue.some((c) => c.text === TAUNT)).toBe(false);
   });
 
   it("is played when the stage is still on after its first tick", () => {

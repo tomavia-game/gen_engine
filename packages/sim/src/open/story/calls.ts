@@ -15,8 +15,10 @@ import type { Game } from "../../game";
 import { questDef } from "../missions/data";
 import { story, type QueuedCall } from "./data";
 
-/** Is this NPC dead: a live entity of theirs is down, or one of their spawns was killed for good? */
+/** Is this NPC dead: a live entity of theirs is down, one of their spawns was killed for good, or they are also a boss and down? */
 export function npcDead(g: Game, ref: string): boolean {
+  // A boss who is also an NPC (a pre-fight call from the boss) is dead once his fight is won (issue #73).
+  if (g.d.bossesDown.includes(ref)) return true;
   for (const e of g.d.state.entities as Entity[]) if (e.kind === "npc" && e.ref === ref && !e.gone && !e.alive) return true;
   for (const aid in g.world.areas) {
     const gone = g.d.areas[aid]?.gone;
@@ -52,15 +54,15 @@ export function callAction(g: Game, a: Action): void {
 }
 
 /**
- * A stage passed (called by the missions system as a stage ends). One that passed in the tick it began
- * (its goal was already met) was never seen: its begin calls, still waiting in the queue, are dropped rather than played after the fact (issue #73: a boss's
- * pre-fight call rang after he died, when the clear before it had needed him dead).
+ * A mission just ended (called by the missions system on `quest_done`). Begin calls of its stages queued in
+ * this same tick belong to stages that passed the tick they began, the last of them ending the mission: they
+ * are dropped rather than played after the end (issue #73: a finale's pre-fight call rang after the boss
+ * died and the mission was won). With the mission still on, such a call still introduces what comes next.
  */
-export function dropBeginCalls(g: Game, quest: string, stage: number): void {
+export function dropBeginCalls(g: Game, quest: string): void {
   const d = story(g);
-  const key = `${quest}:${stage}`;
   const now = g.d.state.tick;
-  const stale = (c: QueuedCall) => c.stage === key && c.tick === now;
+  const stale = (c: QueuedCall) => c.tick === now && !!c.stage && c.stage.slice(0, c.stage.lastIndexOf(":")) === quest;
   if (d.queue.some(stale)) d.queue = d.queue.filter((c) => !stale(c));
 }
 
