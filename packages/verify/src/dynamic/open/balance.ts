@@ -59,6 +59,27 @@ export function steerOpenBoss(ref: string, base: Record<string, number>, attempt
 const r2 = (v: number) => Math.round(v * 100) / 100;
 
 /**
+ * One easing step (OPEN_CONFIRM's) on these bosses in a playtest's balance and boss rows, not below the steering
+ * floors; false when none of them could move.
+ */
+export function easeBosses(out: { balance: Record<string, number>; bosses: BossBalance[] }, refs: readonly string[], c: { damage: number; hp: number } = OPEN_CONFIRM): boolean {
+  let moved = false;
+  for (const ref of refs) {
+    const hp0 = out.balance[`${ref}.hp`] ?? 1;
+    const dmg0 = out.balance[`${ref}.damage`] ?? 1;
+    const hp = r2(Math.max(HUMAN_STEER.hp[0], hp0 * c.hp));
+    const damage = r2(Math.max(HUMAN_STEER.damage[0], dmg0 * c.damage));
+    if (hp === hp0 && damage === dmg0) continue;
+    moved = true;
+    out.balance[`${ref}.hp`] = hp;
+    out.balance[`${ref}.damage`] = damage;
+    const row = out.bosses.find((x) => x.ref === ref);
+    if (row) Object.assign(row, { hp, damage });
+  }
+  return moved;
+}
+
+/**
  * One attempt at a boss from its saved start, with these multipliers: ends at the boss's defeat or the player's first
  * death. `drill`: the stage is first failed on purpose and retried, and the fight is the one after the retry.
  */
