@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDate, formatValue, ordinal } from "./format";
+import { formatDate, formatValue, ordinal, placeText, rankText, spreadText } from "./format";
 
 describe("formatValue", () => {
   it("writes dollars so small amounts keep their digits", () => {
@@ -47,5 +47,23 @@ describe("formatDate", () => {
   it("prints the UTC day", () => {
     expect(formatDate("2026-12-14T23:30:00.000Z")).toBe("14 Dec 2026");
     expect(formatDate("not a date")).toBe("not a date");
+  });
+});
+
+describe("ranks and spreads", () => {
+  it("writes ties with '=' and unranked places with the reason", () => {
+    expect(rankText(2, true)).toBe("=2");
+    expect(rankText(3, false)).toBe("3");
+    expect(placeText({ rank: 2, tied: true, of: 7 })).toBe("=2nd of 7");
+    expect(placeText({ rank: 1, tied: false, of: 3 })).toBe("1st of 3");
+    expect(placeText({ reason: "fewer than three repetitions" })).toBe("not ranked: fewer than three repetitions");
+  });
+
+  it("writes the spread across repetitions, and nothing for old files", () => {
+    expect(spreadText({ mean: 0.5, min: 0, max: 1, n: 9, reps: 3, repMin: 0.4, repMax: 0.6 }, "share")).toBe("40% to 60% across 3 repetitions");
+    expect(spreadText({ mean: 2, min: 2, max: 2, n: 3, reps: 3, repMin: 2, repMax: 2 }, "count")).toBe("2 in all 3 repetitions");
+    expect(spreadText({ mean: 2, min: 2, max: 2, n: 3, reps: 1, repMin: 2, repMax: 2 }, "count")).toBe("2 in 1 repetition");
+    expect(spreadText({ mean: 0.0012, min: 0, max: 1, n: 3, reps: 3, repMin: 0.00118, repMax: 0.00122 }, "usd")).toBe("$0.0012 in all 3 repetitions");
+    expect(spreadText({ mean: 2, min: 2, max: 2, n: 3 }, "count")).toBeNull();
   });
 });

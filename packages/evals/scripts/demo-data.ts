@@ -17,7 +17,7 @@ import sharp from "sharp";
 import { EvalIndex, EvalRun, SCHEMA_VERSION, type EvalItem, type MetricDef, type SuiteId, type SuiteInfo } from "../src/record";
 import { COMMON_METRICS } from "../src/catalogue";
 import { buildIndex, runFile } from "../src/store";
-import { judged as judgedOf, summarise } from "../src/summary";
+import { judged as judgedOf, summariseWith } from "../src/summary";
 import { SUBJECTS, type SubjectDef } from "../src/subjects";
 import type { Suite } from "../src/suite";
 
@@ -63,7 +63,7 @@ const items = (id: SuiteId) => ITEMS[id].map(([i, label]) => ({ id: i!, label: l
 
 const SUITES: DemoSuite[] = [
   {
-    reps: 1,
+    reps: 3,
     info: {
       id: "image-gen", title: "Creating visuals with image models", subjectKind: "image",
       about: "Each image model draws nine asset briefs, one per library category, through the same prompts and processing the art library uses. The library's own checks and image measures are applied to every result.",
@@ -106,7 +106,7 @@ const SUITES: DemoSuite[] = [
     },
   },
   {
-    reps: 2,
+    reps: 3,
     info: {
       id: "vector", title: "Creating visuals with text models", subjectKind: "text",
       about: "Each text model draws eight small pieces of art the engine otherwise draws in code, answered as one SVG in a fixed box. The SVG is parsed, rendered and measured.",
@@ -137,7 +137,7 @@ const SUITES: DemoSuite[] = [
     },
   },
   {
-    reps: 2,
+    reps: 3,
     info: {
       id: "match", title: "Combining existing visuals", subjectKind: "text",
       about: "Each text model picks library art for every entity of six fixed games, through the pipeline's asset job. Picks are checked against a gold set of acceptable assets per slot.",
@@ -173,7 +173,7 @@ const SUITES: DemoSuite[] = [
     },
   },
   {
-    reps: 2,
+    reps: 3,
     info: {
       id: "elements", title: "Combining gameplay elements", subjectKind: "text",
       about: "Each text model writes the encounters of four games with the gameplay-element library switched on. Its picks are compiled and the bots play the result.",
@@ -196,7 +196,7 @@ const SUITES: DemoSuite[] = [
     },
   },
   {
-    reps: 1,
+    reps: 3,
     info: {
       id: "games", title: "Whole games", subjectKind: "lineup",
       about: "Each line-up of three text models writes five whole games from fixed prompts, through the same pipeline the site uses, with images off. The numbers come from what the pipeline reports.",
@@ -206,7 +206,8 @@ const SUITES: DemoSuite[] = [
         m("usd_game", "Dollars per game", "usd", "lower", "Metered spend of the whole pipeline for one game.", { category: "cost" }),
         m("seconds_game", "Seconds per game", "seconds", "lower", "Seconds from the prompt to a verified game.", { category: "speed_generation" }),
         m("finished", "Verified game", "share", "higher", "Share of prompts that produced a playable, verified game.", { category: "validity" }),
-        m("issues", "Issues before repair", "count", "lower", "Verify issues found before any repair, all severities.", { category: "bugs" }),
+        m("issues", "Bugs in what the models wrote", "count", "lower", "Verify issues found before any repair, all severities.", { category: "bugs" }),
+        m("issues_shipped", "Bugs left in what ships", "count", "lower", "Errors and warnings left in the shipped game; a failed game ships nothing and reports none.", { category: "bugs" }),
         m("text_issues", "Text issues", "count", "lower", "Plain-text issues found before the text pass."),
         m("schema_slips", "Schema slips", "count", "lower", "Replies that did not match the schema and were retried."),
         m("distinct_assets", "Distinct assets", "count", "higher", "Different art assets in the built world.", { category: "complexity" }),
@@ -235,7 +236,7 @@ const SUITES: DemoSuite[] = [
           usd_game: r6(between(key + "u", 0.15, 0.4) * (s.id.includes("claude") ? 1.4 : s.id.includes("savant") ? 0.15 : 1)),
           seconds_game: r3(between(key + "s", 180, 520) * (s.id.includes("savant") ? 1.8 : 1)),
           finished: fin ? 1 : 0,
-          issues, text_issues: Math.round(between(key + "t", 0, 6) * (1 - k)), schema_slips: Math.round(between(key + "x", 0, 3) * (1 - k)),
+          issues, ...(fin ? { issues_shipped: Math.round(between(key + "is", 0, 3) * (1.1 - k)) } : {}), text_issues: Math.round(between(key + "t", 0, 6) * (1 - k)), schema_slips: Math.round(between(key + "x", 0, 3) * (1 - k)),
           distinct_assets: Math.round(between(key + "a", 20, 40) + 30 * k), slots_matched: r3(0.6 + 0.35 * k),
         },
         flags: { verify_path: vpath },
@@ -278,12 +279,18 @@ async function sample(suite: SuiteId, subject: string, item: string, k: number):
   return `/eval-samples/${rel.split(path.sep).join("/")}`;
 }
 
-async function makeRun(suite: DemoSuite, subject: SubjectDef, date: string, commit: string, opts: { complete?: boolean; strengthShift?: number; onlyItems?: number } = {}): Promise<EvalRun> {
+/** The code and art library most demo runs share; some runs differ on purpose to show each reason a run is not ranked. */
+const CODE = "demo0000000000000000000000000000000tree2";
+const LIBRARY = "demo-library-manifest-sha256-1";
+
+interface MakeOpts { complete?: boolean; strengthShift?: number; onlyItems?: number; reps?: number; code?: string | null; library?: string; dirty?: boolean }
+
+async function makeRun(suite: DemoSuite, subject: SubjectDef, date: string, commit: string, opts: MakeOpts = {}): Promise<EvalRun> {
   const k = Math.max(0, Math.min(1, (STRENGTH[subject.id] ?? 0.5) + (opts.strengthShift ?? 0)));
   const list = suite.info.items.slice(0, opts.onlyItems ?? suite.info.items.length);
   const out: EvalItem[] = [];
   for (const it of list) {
-    for (let rep = 1; rep <= suite.reps; rep++) {
+    for (let rep = 1; rep <= (opts.reps ?? suite.reps); rep++) {
       // One item fails outright, to show how a failure looks.
       if (suite.info.id === "vector" && subject.id === "gpt-6-luna" && it.id === "padlock" && rep === 2) {
         out.push({ item: it.id, rep, ok: false, seconds: 30, usd: 0.0003, metrics: { valid: 0 }, error: "timed out after 30 s" });
@@ -307,18 +314,35 @@ async function makeRun(suite: DemoSuite, subject: SubjectDef, date: string, comm
     schema: SCHEMA_VERSION, id: `${suite.info.id}--${subject.id}--${ymd}-${commit.slice(0, 7)}`, suite: suite.info.id,
     subject: { kind: subject.kind, id: subject.id, label: subject.label, provider: subject.provider, models: subject.models },
     commit, date, runner: subject.provider === "anthropic" || subject.id === "lineup-claude" ? "actions" : "workspace",
-    inputs: { items: list.map((i) => i.id), hash: "demo" + hash(suite.info.id).toString(16).slice(2, 12), seeds: [1, 2] },
-    reps: suite.reps, spendUsd: spend, ...(UNPRICED.has(subject.id) ? { usdEstimated: true } : {}), seconds: r3(out.reduce((s, i) => s + i.seconds, 0)),
-    complete, items: out, summary: summarise(out), notes, limits,
+    inputs: {
+      items: list.map((i) => i.id), hash: "demo" + hash(suite.info.id).toString(16).slice(2, 12), seeds: [1, 2],
+      // null: a file written before code and library were recorded.
+      ...(opts.code === null ? {} : { code: opts.code ?? CODE, library: opts.library ?? LIBRARY }), ...(opts.dirty ? { dirty: true } : {}),
+    },
+    reps: opts.reps ?? suite.reps, spendUsd: spend, ...(UNPRICED.has(subject.id) ? { usdEstimated: true } : {}), seconds: r3(out.reduce((s, i) => s + i.seconds, 0)),
+    complete, items: out, summary: summariseWith([], out), notes, limits,
   });
 }
 
 rmSync(path.join(out, "runs"), { recursive: true, force: true });
 rmSync(path.join(sampleRoot, "demo"), { recursive: true, force: true });
 const runs: EvalRun[] = [];
+/** Runs that show each reason a run is not ranked (suite, subject, what differs). */
+const ODD: Record<string, { date?: string; opts: MakeOpts }> = {
+  "vector|gpt-6-luna": { date: "2026-12-13T10:00:00.000Z", opts: { code: "demo0000000000000000000000000000000tree1" } },
+  "vector|subq-savant-1.4": { date: "2026-12-15T12:00:00.000Z", opts: { dirty: true, code: "demo0000000000000000000000000000000tree3" } },
+  "vector|gpt-6.1-terra": { opts: { reps: 2 } },
+  "match|gpt-6-luna": { opts: { library: "demo-library-manifest-sha256-0" } },
+  "match|claude-haiku-5-5": { date: "2026-12-12T10:00:00.000Z", opts: { code: null } },
+  "image-gen|gpt-image-2.5-flare": { opts: { reps: 1 } },
+  "games|lineup-savant": { opts: { reps: 2 } },
+};
 for (const suite of SUITES) {
   const subjects = SUBJECTS.filter((s) => s.kind === suite.info.subjectKind && !SKIP[suite.info.id]?.includes(s.id));
-  for (const s of subjects) runs.push(await makeRun(suite, s, "2026-12-15T10:00:00.000Z", "3accfd1e0000000000000000000000000000beef"));
+  for (const s of subjects) {
+    const odd = ODD[`${suite.info.id}|${s.id}`];
+    runs.push(await makeRun(suite, s, odd?.date ?? "2026-12-15T10:00:00.000Z", "3accfd1e0000000000000000000000000000beef", odd?.opts));
+  }
 }
 // Two runs of one subject: the newer one is the one leaderboards use.
 const vector = SUITES.find((s) => s.info.id === "vector")!;

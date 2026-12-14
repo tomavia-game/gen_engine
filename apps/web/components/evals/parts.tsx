@@ -42,11 +42,15 @@ export function Value({ value, n, metric, estimated, block = true }: { value: nu
   );
 }
 
-/** Bars repeat the number next to them, so they are hidden from screen readers. */
-export function Bar({ fraction, judged }: { fraction: number; judged?: boolean }) {
+/** Bars repeat the numbers next to them (the mean, and the spread in words), so they are hidden from screen readers. */
+export function Bar({ fraction, judged, range }: { fraction: number; judged?: boolean; range?: readonly [number, number] }) {
   return (
-    <div className={styles.track} aria-hidden="true">
-      <div className={judged ? styles.fillJudged : styles.fill} style={{ width: `${(fraction * 100).toFixed(1)}%` }} />
+    <div className={styles.barWrap} aria-hidden="true">
+      <div className={styles.track}>
+        <div className={judged ? styles.fillJudged : styles.fill} style={{ width: `${(fraction * 100).toFixed(1)}%` }} />
+      </div>
+      {/* The spread across repetitions: lowest to highest repetition mean, drawn over the bar. */}
+      {range ? <div className={styles.range} style={{ left: `${(range[0] * 100).toFixed(1)}%`, width: `${((range[1] - range[0]) * 100).toFixed(1)}%` }} /> : null}
     </div>
   );
 }

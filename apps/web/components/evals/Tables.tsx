@@ -1,18 +1,18 @@
 /** The suite page's tables: results, flags, tallies, and the per-item sample cards. */
 import Link from "next/link";
-import type { EvalItem, EvalRun, IndexEntry, MetricDef } from "@gen/evals/record";
-import { formatValue } from "../../lib/evals/format";
+import type { EvalItem, EvalRun, IndexEntry, MetricDef, Stat } from "@gen/evals/record";
+import { formatValue, spreadText } from "../../lib/evals/format";
 import { isEstimated } from "../../lib/evals/rank";
 import { humanize, type FlagTable, type TallyTable } from "../../lib/evals/suite";
 import { EstTag, JudgedTag, MetricHeading, modelHref, providerLabel, Value } from "./parts";
 import styles from "./evals.module.css";
 
 /** Rows are subjects, columns every metric a latest run reports; the best value per column is marked. */
-export function ResultsTable({ entries, metrics, best, caption }: { entries: IndexEntry[]; metrics: MetricDef[]; best: Map<string, Set<string>>; caption: string }) {
+export function ResultsTable({ entries, metrics, best, caption, unranked }: { entries: IndexEntry[]; metrics: MetricDef[]; best: Map<string, Set<string>>; caption: string; unranked?: Map<string, string[]> }) {
   return (
     <div className={styles.scroller} tabIndex={0} role="region" aria-label={caption}>
       <table className={styles.table}>
-        <caption className="visually-hidden">{caption}. The best value in each ranked column is marked “best”.</caption>
+        <caption className="visually-hidden">{caption}. Under each mean: n, then the lowest to the highest repetition mean. The best value in each ranked column is marked “best”.</caption>
         <thead>
           <tr>
             <th scope="col" className={`${styles.rowHead} ${styles.left}`}>
@@ -31,6 +31,7 @@ export function ResultsTable({ entries, metrics, best, caption }: { entries: Ind
               <th scope="row" className={styles.rowHead}>
                 <Link href={modelHref(e.subject.id)}>{e.subject.label}</Link>
                 <span className={styles.provider}>{providerLabel(e.subject.provider)}</span>
+                {unranked?.get(e.subject.id) ? <span className={styles.reason}>Not ranked: {unranked.get(e.subject.id)!.join("; ")}</span> : null}
               </th>
               {metrics.map((m) => {
                 const s = e.summary[m.id];
@@ -41,6 +42,7 @@ export function ResultsTable({ entries, metrics, best, caption }: { entries: Ind
                     {s ? (
                       <>
                         <Value value={s.mean} n={s.n} metric={m} estimated={isEstimated(m, e)} />
+                        <CellSpread stat={s} metric={m} />
                         {isBest ? <span className="visually-hidden"> (best)</span> : null}
                       </>
                     ) : (
@@ -56,6 +58,19 @@ export function ResultsTable({ entries, metrics, best, caption }: { entries: Ind
         </tbody>
       </table>
     </div>
+  );
+}
+
+/** The spread across repetitions in a table cell: short, with the full sentence as its title. */
+function CellSpread({ stat, metric }: { stat: Stat; metric: MetricDef }) {
+  const full = spreadText(stat, metric.unit);
+  if (!full || stat.repMin === undefined || stat.repMax === undefined) return null;
+  const short = stat.reps === 1 ? "1 rep" : formatValue(stat.repMin, metric.unit) === formatValue(stat.repMax, metric.unit) ? `${stat.reps} reps, same` : `${formatValue(stat.repMin, metric.unit)}–${formatValue(stat.repMax, metric.unit)}, ${stat.reps} reps`;
+  return (
+    <span className={styles.cellSpread} title={full}>
+      <span className="visually-hidden">{full}</span>
+      <span aria-hidden="true">{short}</span>
+    </span>
   );
 }
 

@@ -225,6 +225,69 @@
   }
 }
 
+/* The bar and the spread mark over it: the mark is a bracket from the lowest to the highest repetition mean. */
+.barWrap {
+  position: relative;
+  height: 16px;
+  display: flex;
+  align-items: center;
+}
+.barWrap > .track {
+  flex: 1;
+}
+.range {
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  min-width: 2px;
+  box-sizing: content-box;
+  margin-left: -1px;
+  border-left: 2px solid var(--text);
+  border-right: 2px solid var(--text);
+  background: linear-gradient(var(--text), var(--text)) center / 100% 2px no-repeat;
+  opacity: 0.85;
+}
+.spread {
+  display: block;
+  color: var(--text-faint);
+  font-size: 0.76rem;
+  font-weight: 450;
+}
+.reason {
+  display: block;
+  color: var(--parchment-300, var(--text-faint));
+  font-size: 0.78rem;
+  font-weight: 500;
+  font-style: italic;
+}
+.unrankedHead {
+  padding-top: 14px !important;
+  color: var(--text-faint);
+  font-size: 0.74rem !important;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: left;
+  border-top: 1px dashed rgba(255, 255, 255, 0.18) !important;
+}
+.unrankedRow > * {
+  opacity: 0.72;
+}
+.unrankedRow .rankCell {
+  color: var(--text-faint);
+}
+.cellSpread {
+  display: block;
+  color: var(--text-faint);
+  font-size: 0.72rem;
+  font-weight: 450;
+  white-space: nowrap;
+}
+.noneRanked {
+  color: var(--text-faint);
+  font-size: 0.86rem;
+}
+
 /* A thin rule on a faint track. Judged bars are hatched so they read differently without colour. */
 .track {
   position: relative;

@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { betterWords } from "../../lib/evals/format";
+import type { IndexEntry, MetricDef, Stat } from "@gen/evals/record";
+import { betterWords, rankText, spreadText } from "../../lib/evals/format";
 import { barFraction, isEstimated, type Leaderboard as Board, type LeaderboardBlock } from "../../lib/evals/rank";
 import { Bar, JudgedTag, modelHref, providerLabel, suiteHref, Value } from "./parts";
 import styles from "./evals.module.css";
@@ -7,9 +8,9 @@ import styles from "./evals.module.css";
 /** One category: a block per suite metric that counts toward it, or a plain "No runs yet". */
 export function Leaderboard({ board }: { board: Board }) {
   const id = `cat-${board.category}`;
-  const hasRows = board.blocks.some((b) => b.rows.length > 0);
+  const hasRows = board.blocks.some((b) => b.ranked.length + b.unranked.length > 0);
   return (
-    <section className={styles.section} aria-labelledby={id}>
+    <section className={styles.section} aria-labelledby={id} data-category={board.category}>
       <h2 id={id}>{board.label}</h2>
       {!hasRows ? (
         <p className={styles.empty}>
@@ -28,10 +29,11 @@ export function Leaderboard({ board }: { board: Board }) {
 }
 
 function Block({ block }: { block: LeaderboardBlock }) {
-  const { suite, metric, rows, max } = block;
+  const { suite, metric, ranked, unranked, max } = block;
   const judged = metric.kind === "judged";
+  const empty = ranked.length + unranked.length === 0;
   return (
-    <div className={styles.panel}>
+    <div className={styles.panel} data-board={`${suite.id}:${metric.id}`}>
       <div className={styles.panelHead}>
         <h3>
           <Link href={suiteHref(suite.id)}>{suite.title}</Link>
@@ -41,12 +43,12 @@ function Block({ block }: { block: LeaderboardBlock }) {
           {judged ? <JudgedTag /> : null}, {betterWords(metric.better)}
         </p>
       </div>
-      {rows.length === 0 ? (
+      {empty ? (
         <p className={styles.empty}>No runs yet.</p>
       ) : (
         <table className={styles.board}>
           <caption className="visually-hidden">
-            {suite.title}: {metric.label}, {betterWords(metric.better)}
+            {suite.title}: {metric.label}, {betterWords(metric.better)}. Rows with “=” share a rank because their spreads across repetitions overlap; rows under “Not ranked” say why.
           </caption>
           <thead>
             <tr>
@@ -55,32 +57,61 @@ function Block({ block }: { block: LeaderboardBlock }) {
               </th>
               <th scope="col">Model</th>
               <th scope="col" className={styles.valueCell}>
-                Value
+                Mean
               </th>
               <th scope="col" className={styles.barCell}>
-                <span className="visually-hidden">Bar</span>
+                <span className="visually-hidden">Bar with the spread across repetitions</span>
               </th>
             </tr>
           </thead>
           <tbody>
-            {rows.map((r) => (
-              <tr key={r.item.id}>
-                <td className={styles.rankCell}>{r.rank ?? "–"}</td>
-                <th scope="row" className={styles.modelCell} style={{ fontWeight: "inherit" }}>
-                  <Link href={modelHref(r.item.subject.id)}>{r.item.subject.label}</Link>
-                  <span className={styles.provider}>{providerLabel(r.item.subject.provider)}</span>
-                </th>
-                <td className={styles.valueCell}>
-                  <Value value={r.stat.mean} n={r.stat.n} metric={metric} estimated={isEstimated(metric, r.item)} />
-                </td>
-                <td className={styles.barCell}>
-                  <Bar fraction={barFraction(r.stat.mean, max)} judged={judged} />
+            {ranked.length === 0 ? (
+              <tr>
+                <td colSpan={4} className={styles.noneRanked}>
+                  Nothing ranked yet: no run meets the rule (three repetitions, on the newest code and art library).
                 </td>
               </tr>
+            ) : null}
+            {ranked.map((r) => (
+              <Row key={r.entry.id} entry={r.entry} stat={r.stat} metric={metric} max={max} rank={rankText(r.rank, r.tied)} />
             ))}
           </tbody>
+          {unranked.length ? (
+            <tbody className={styles.unrankedBody}>
+              <tr>
+                <th scope="colgroup" colSpan={4} className={styles.unrankedHead}>
+                  Not ranked
+                </th>
+              </tr>
+              {unranked.map((r) => (
+                <Row key={r.entry.id} entry={r.entry} stat={r.stat} metric={metric} max={max} reason={r.reason} />
+              ))}
+            </tbody>
+          ) : null}
         </table>
       )}
     </div>
+  );
+}
+
+function Row({ entry, stat, metric, max, rank, reason }: { entry: IndexEntry; stat: Stat; metric: MetricDef; max: number; rank?: string; reason?: string }) {
+  const spread = spreadText(stat, metric.unit);
+  const range = stat.repMin !== undefined && stat.repMax !== undefined && (stat.reps ?? 0) > 1 ? ([barFraction(stat.repMin, max), barFraction(stat.repMax, max)] as const) : undefined;
+  return (
+    <tr className={reason ? styles.unrankedRow : undefined} data-row={reason ? "unranked" : "ranked"}>
+      <td className={styles.rankCell}>{rank ?? <span aria-label="not ranked">–</span>}</td>
+      <th scope="row" className={styles.modelCell} style={{ fontWeight: "inherit" }}>
+        <Link href={modelHref(entry.subject.id)}>{entry.subject.label}</Link>
+        <span className={styles.provider}>{providerLabel(entry.subject.provider)}</span>
+        {spread ? <span className={styles.spread}>{spread}</span> : null}
+        {reason ? <span className={styles.reason}>Not ranked: {reason}</span> : null}
+      </th>
+      <td className={styles.valueCell} data-value>
+        <Value value={stat.mean} n={stat.n} metric={metric} estimated={isEstimated(metric, entry)} />
+      </td>
+      <td className={styles.barCell}>
+        <Bar fraction={barFraction(stat.mean, max)} judged={metric.kind === "judged"} range={range} />
+      </td>
+    </tr>
   );
 }

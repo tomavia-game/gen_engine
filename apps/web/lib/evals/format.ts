@@ -2,7 +2,7 @@
  * How eval numbers are written on the site. Every value is formatted from its metric's `unit`,
  * so a metric added later by a suite reads correctly without code here knowing it.
  */
-import type { MetricDef } from "@gen/evals/record";
+import type { MetricDef, Stat } from "@gen/evals/record";
 
 export type Unit = MetricDef["unit"];
 
@@ -110,3 +110,20 @@ export const UNIT_WORDS: Record<Unit, string> = {
   bytes: "bytes",
   ratio: "ratio",
 };
+
+/** A rank as the leaderboards print it: "3", or "=3" when the row shares its rank with another. */
+export const rankText = (rank: number, tied: boolean) => `${tied ? "=" : ""}${rank}`;
+
+/** A place as the model page prints it: "=2nd of 7", or "not ranked: fewer than three repetitions". */
+export function placeText(place: { rank: number; tied: boolean; of: number } | { reason: string }): string {
+  return "reason" in place ? `not ranked: ${place.reason}` : `${place.tied ? "=" : ""}${ordinal(place.rank)} of ${place.of}`;
+}
+
+/** The spread across repetitions in words: "0.4 to 0.6 across 3 repetitions"; null for files written before it was recorded. */
+export function spreadText(s: Stat, unit: Unit): string | null {
+  if (s.reps === undefined || s.repMin === undefined || s.repMax === undefined) return null;
+  if (s.reps === 1) return `${formatValue(s.repMin, unit)} in 1 repetition`;
+  // Equal once rounded for display: "$0.0012 to $0.0012" would only look like a typo.
+  if (formatValue(s.repMin, unit) === formatValue(s.repMax, unit)) return `${formatValue(s.repMin, unit)} in all ${s.reps} repetitions`;
+  return `${formatValue(s.repMin, unit)} to ${formatValue(s.repMax, unit)} across ${s.reps} repetitions`;
+}
