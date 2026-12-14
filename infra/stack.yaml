@@ -56,6 +56,10 @@ Parameters:
     Type: Number
     Default: 8
     MinValue: 0
+  MaxRevisionsPerIpPerDay:
+    Type: Number
+    Default: 12
+    MinValue: 0
   DailySpendCapUsd:
     Type: Number
     Default: 50
@@ -497,6 +501,7 @@ Resources:
           MODEL_MID: !Ref ModelMid
           MODEL_TOP: !Ref ModelTop
           MAX_JOBS_PER_IP_PER_DAY: !Ref MaxJobsPerIpPerDay
+          MAX_REVISIONS_PER_IP_PER_DAY: !Ref MaxRevisionsPerIpPerDay
           DAILY_SPEND_CAP_USD: !Ref DailySpendCapUsd
           CREATE_ACCESS_CODE: !Ref CreateAccessCode
           MAX_PROMPT_CHARS: !Ref MaxPromptChars

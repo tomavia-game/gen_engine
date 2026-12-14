@@ -3,7 +3,8 @@
 // before sending, ask for an edit the engine cannot make (uses no edit) and one that cannot be
 // proved (uses one, design-review-1 ruling 17), then two published edits (each time: the
 // banner, the tab title, the new version loading), see the fourth refused, see the history of
-// counted edits, and check that a fresh browser (no localStorage) gets no creator area.
+// counted edits, and check that a fresh browser (no localStorage) gets no creator area. Last, on a
+// second game, a request refused after the rewrite and the playtest uses an edit (code review 5).
 //
 // Usage (from the repo root; Playwright resolves from the machine's global NODE_PATH):
 //   scripts/heavy.sh --browser node apps/web/scripts/revise-flow.mjs --serve fake
@@ -153,37 +154,40 @@ try {
   page.on("pageerror", (e) => errors.push(e.message));
 
   // 1. Make a game through the UI.
-  let gameId = "";
-  const made = await check("make a game through the UI", async () => {
-    const t0 = Date.now();
-    await page.goto(`${base}/`, { waitUntil: "domcontentloaded" });
+  /** Makes a game through the UI on `p` and returns its id once its play page is open. */
+  async function makeGameThroughUI(p, idea) {
+    await p.goto(`${base}/`, { waitUntil: "domcontentloaded" });
     // A cold dev server compiles the page on first load: wait until it is interactive before typing.
-    await page.waitForLoadState("networkidle", { timeout: 120_000 }).catch(() => {});
+    await p.waitForLoadState("networkidle", { timeout: 120_000 }).catch(() => {});
     // A cold dev server can hydrate after the first fill and clear it: type until the text sticks and the button is ready.
-    const idea = "A tiny knight climbs a frozen mountain to ring the bell at the top";
-    const submit = page.locator("form button[type=submit]").first();
+    const submit = p.locator("form button[type=submit]").first();
     for (let tries = 0; ; tries++) {
-      await page.fill("#prompt", idea);
-      await page.waitForTimeout(1000);
-      if ((await page.inputValue("#prompt")) === idea && (await submit.isEnabled())) break;
+      await p.fill("#prompt", idea);
+      await p.waitForTimeout(1000);
+      if ((await p.inputValue("#prompt")) === idea && (await submit.isEnabled())) break;
       assert(tries < 60, "the idea box never kept its text");
     }
     await submit.click();
-    await page.waitForURL(/\/make\//, { timeout: 60_000 });
-    await page.getByRole("button", { name: /Surprise me/ }).click({ timeout: 120_000 });
+    await p.waitForURL(/\/make\//, { timeout: 60_000 });
+    await p.getByRole("button", { name: /Surprise me/ }).click({ timeout: 120_000 });
     // With "Show me the plan first" (the default) the plan comes first; then the build.
     const deadline = Date.now() + makeTimeout;
-    while (!/\/g\//.test(page.url())) {
+    while (!/\/g\//.test(p.url())) {
       assert(Date.now() < deadline, "the game was not ready in time");
-      const build = page.getByRole("button", { name: /Build this game/ });
+      const build = p.getByRole("button", { name: /Build this game/ });
       if (await build.isVisible().catch(() => false)) await build.click().catch(() => {});
-      const play = page.getByRole("link", { name: /Play now/ }).or(page.getByRole("button", { name: /Play now/ }));
+      const play = p.getByRole("link", { name: /Play now/ }).or(p.getByRole("button", { name: /Play now/ }));
       if (await play.first().isVisible().catch(() => false)) await play.first().click().catch(() => {});
-      const failedText = await page.getByText(/The build stopped/).isVisible().catch(() => false);
+      const failedText = await p.getByText(/The build stopped/).isVisible().catch(() => false);
       assert(!failedText, "the build failed");
-      await page.waitForTimeout(1000);
+      await p.waitForTimeout(1000);
     }
-    gameId = decodeURIComponent(new URL(page.url()).pathname.split("/")[2]);
+    return decodeURIComponent(new URL(p.url()).pathname.split("/")[2]);
+  }
+  let gameId = "";
+  const made = await check("make a game through the UI", async () => {
+    const t0 = Date.now();
+    gameId = await makeGameThroughUI(page, "A tiny knight climbs a frozen mountain to ring the bell at the top");
     return `${gameId} in ${Math.round((Date.now() - t0) / 1000)} s`;
   });
   if (!made) throw new Error("no game to revise");
@@ -397,6 +401,37 @@ try {
     assert(buttons === 0 && drawers === 0, `${buttons} buttons, ${drawers} drawers`);
     assert(tokenRequests.length === 0, `requests with the token: ${tokenRequests.join(", ")}`);
     return `version ${v} for players; base title "${baseTitle}"`;
+  });
+
+  // 10. Code review 5, finding 1: a request refused by the whole-game content check after the rewrite and the
+  // playtest ran ("latelimit", the fixture pipeline's and the mock's hook) uses an edit, says so, and is listed.
+  await check("a refusal after the rewrite and the playtest uses an edit", async () => {
+    const p3 = await ctx.newPage();
+    current = p3;
+    try {
+      const id = await makeGameThroughUI(p3, "A small crab guards a tide pool from greedy gulls");
+      await p3.waitForSelector("[data-testid=creator-button]", { timeout: 60_000 });
+      await p3.click("[data-testid=creator-button]");
+      await p3.waitForSelector("[data-testid=creator-drawer][open]");
+      const before = await p3.textContent("[data-testid=revise-count]");
+      assert(before === "3 of 3 edits left", `count says "${before}"`);
+      await p3.keyboard.type("A latelimit change to the gulls");
+      await p3.click("[data-testid=revise-submit]");
+      const banner = p3.locator("[data-testid=revise-banner]");
+      await banner.waitFor({ timeout: editTimeout });
+      const outcome = await banner.getAttribute("data-outcome");
+      assert(outcome !== "published", `outcome ${outcome}`);
+      const said = (await p3.textContent("[data-testid=revise-count-line]").catch(() => "")) ?? "";
+      assert(said.endsWith("That used one of your edits. Your game is unchanged."), `panel says "${said}"`);
+      await p3.waitForFunction(() => document.querySelector("[data-testid=revise-count]")?.textContent === "2 of 3 edits left", null, { timeout: 30_000 });
+      const listed = await p3.locator("[data-testid=revise-history-outcome]").evaluateAll((els) => els.map((e) => e.getAttribute("data-outcome")));
+      assert(JSON.stringify(listed) === JSON.stringify(["refused"]), `history ${JSON.stringify(listed)}`);
+      await shot(p3, "late-refusal");
+      return `${id}: "${said}"; 3 -> 2 left; history ${listed.join(", ")}`;
+    } finally {
+      await p3.close();
+      current = page;
+    }
   });
 
   if (errors.length) console.log(`page errors (${errors.length}): ${errors.slice(0, 5).join(" | ")}`);
