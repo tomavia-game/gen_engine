@@ -241,16 +241,16 @@ const EVENT_ROWS: Row[] = [
   ev("vehicle", "wreck", {
     r2d: REG, r3d: REG,
     open3d: S(VEH3, /stage === "burning"/, "the body chars in place in a burst of flame, keeping its heading; large flames, a smoke column and a fire light follow"),
-    open2d: G("draws the legacy three-quarter wreck art upright in a top-down world, darkened, with a flicker light; needs the derived top-down char, flames and a smoke column (P4)"),
+    open2d: S(VEH2, /charredArt\(e\.ref, art\)/, "the body chars in place in its heading (its own top frame baked by assets/derive.ts), large flames, dark smoke, a flickering fire light"),
     audio: A, hud: W("the burning car and its alarm sound carry it; the sim's telegraph circle shows the blast radius"),
   }),
   ev("vehicle", "horn", { r2d: REG, r3d: REG, open3d: W("a sound: a horn has no picture"), open2d: W("a sound: a horn has no picture"), audio: A, hud: IN_WORLD }),
   ...(["siren_on", "siren_off"] as const).map((s) => ev("vehicle", s, { r2d: REG, r3d: REG, open3d: S(VEH3, /Flag\.Siren/, "light bar flashes while the flag is on"), open2d: S(VEH2, /Flag\.Siren/, "red and blue lights while the flag is on"), audio: A, hud: IN_WORLD })),
-  ev("vehicle", "skid", { r2d: REG, r3d: REG, open3d: G("no tyre smoke or skid marks on a skid"), open2d: G("no tyre smoke or skid marks on a skid"), audio: A, hud: IN_WORLD }),
+  ev("vehicle", "skid", { r2d: REG, r3d: REG, open3d: G("no tyre smoke or skid marks on a skid"), open2d: P("veh2d", "tyre smoke and two dark skid marks at the rear wheels, fading (decal pool)"), audio: A, hud: IN_WORLD }),
   ev("crash", null, {
     r2d: REG, r3d: REG,
     open3d: P("fx3", "sparks and dust at the impact, scaled by speed"),
-    open2d: G("a crash shows nothing at the impact (render2d Fx has no crash case): add sparks, dust and shake scaled by speed"),
+    open2d: P("veh2d", "sparks off the surface hit (crash.nx, ny) and dust at the impact, shake on a hard one, scaled by speed"),
     audio: A, hud: IN_WORLD,
   }),
   ev("wanted", null, { ...NW4, audio: A, hud: S(OHUD, /state\.open\?\.wanted/, "the wanted stars follow state") }),
@@ -343,6 +343,15 @@ const DESTRUCT3: Record<(typeof DESTRUCT_STAGES)[number], Cell> = {
   gone: S(VEH3, /GHOST_S/, "the husk sinks away over about a second instead of popping"),
 };
 
+/** What the 2D fallback adds at each change of stage (render2d/open/vehfx.ts); the lasting look is vehicles.ts's. */
+const DESTRUCT2: Record<"dented" | "smoking" | "burning" | "wreck" | "gone", string> = {
+  dented: "a light grey puff and a few sparks; light wisps from the engine end after",
+  smoking: "a dark puff and a spark burst; dark smoke, sparks and a small flicker after",
+  burning: "a burst of flame over the body and a pop of light; the body chars in place",
+  wreck: "the blast once (with the explosion of the same tick): flash, fireball or fx:explosion flipbook, rings, sparks, 6 to 10 debris pieces, smoke column, light, shake, scorch",
+  gone: "dust as the husk fades out over a second",
+};
+
 /** Stream C's destruction stages (destruction.ts; in sim.ts since C's commit 12f3ef1). */
 const DESTRUCT_STAGES = ["intact", "dented", "smoking", "burning", "wreck", "gone"] as const;
 /** Only open worlds spawn vehicles (packages/sim/src/open/vehicles/), so a regional renderer never draws one. */
@@ -352,7 +361,7 @@ const DESTRUCT_ROWS: Row[] = [
     id: `event:destruct:${stage}`, family: "event", sample: { ...SAMPLES.destruct, stage },
     cells: {
       r2d: VEH_ONLY, r3d: VEH_ONLY,
-      open3d: DESTRUCT3[stage], open2d: G(`planned: show the ${stage} stage change (P4)`),
+      open3d: DESTRUCT3[stage], open2d: stage === "intact" ? W("returning to intact: the body's look follows hp (vehicles.ts), no one-shot cue") : P("veh2d", DESTRUCT2[stage]),
       audio: stage === "intact" ? W("returning to intact needs no cue") : stage === "gone" ? W("a husk taken away out of sight needs no sound") : A,
       hud: W("a change in the world, not HUD news"),
     },
@@ -396,11 +405,11 @@ const FLAG_ROWS: Row[] = [
   flag("Pursuing", { r2d: REG, r3d: REG, open3d: W("pursuers look like themselves; the pursuit shows through sirens and the wanted meter"), open2d: W("as open3d"), audio: W("sirens carry it"), hud: S(OHUD, /state\.open\?\.wanted/, "the wanted meter") }),
   flag("Neutral", { ...ENT(/Flag\.Hostile/, "neutral shows as no red outline and no health bar"), audio: LOOK, hud: NOHUD }),
   flag("Owned", { r2d: REG, r3d: REG, open3d: G("the player's own vehicle is not marked in 3D (the 2D fallback lights its headlights at night)"), open2d: S(VEH2, /Flag\.Owned/, "headlights at night"), audio: LOOK, hud: W("the map marks the player's vehicle") }),
-  flag("Wrecked", { r2d: VEH_ONLY, r3d: VEH_ONLY, open3d: S(WPLAN3, /case "wreck":/, "the husk: charred and crumpled in its heading, thin smoke dying over 20 s, a scorch mark"), open2d: G("planned: as open3d in the 2D fallback (P4)"), audio: W("a silent hulk"), hud: W("a thing in the world") }),
+  flag("Wrecked", { r2d: VEH_ONLY, r3d: VEH_ONLY, open3d: S(WPLAN3, /case "wreck":/, "the husk: charred and crumpled in its heading, thin smoke dying over 20 s, a scorch mark"), open2d: P("stage2d", "the husk: charred, a little shrunken, in its heading, thin smoke dying over 20 s, lamps off, a scorch mark"), audio: W("a silent hulk"), hud: W("a thing in the world")  }, { ...SAMPLE_ENTITY, id: 35, kind: "vehicle", ref: "courier_van", hp: 0, maxHp: 40, flags: Flag.Wrecked, anim: "dead" }),
   flag("Wrecking", {
     r2d: REG, r3d: REG,
     open3d: S(WPLAN3, /case "burning":/, "charred body in its heading, large flames, a dark smoke column, a flickering light, the ground darkening"),
-    open2d: G("the fuse: legacy upright wreck art, darkened, a flicker light; needs top-down char, flames, smoke (P4)"),
+    open2d: P("stage2d", "the body charred in place in its heading, large flames, dark smoke, a flickering fire light, lamps off"),
     audio: P("fuseLoop"), hud: W("the sim's telegraph circle shows the blast radius in the world"),
   }, FUSE_CAR),
   flag("Ally", { r2d: REG, r3d: REG, open3d: S(LIFE3, /state\.open\?\.companions/, "a marker over companions"), open2d: P("look2d", "a green ring and chevron"), audio: LOOK, hud: S(LIFEH, /state\.open\?\.companions/, "the companion list") }, { ...SAMPLE_ENTITY, id: 31, kind: "npc", ref: "rook", flags: Flag.Ally }),
@@ -427,7 +436,7 @@ const ANIM_ROWS: Row[] = [
     cells: {
       r2d: REG, r3d: REG,
       open3d: S(WPLAN3, /e\.anim === "dead"/, "a dead vehicle draws as the husk, also from saves before Flag.Wrecked"),
-      open2d: G("the hulk draws the legacy three-quarter wreck art upright; needs the derived top-down char and a scorch decal (P4)"),
+      open2d: S("render2d/open/wreck2d.ts", /e\.anim === "dead"|vehicleStage/, "a dead vehicle draws as the husk (wreckPlan.vehicleStage), also from saves before Flag.Wrecked"),
       audio: W("a silent hulk"), hud: NOHUD,
     },
   },
@@ -518,26 +527,26 @@ const VISUAL_SAMPLES: Record<string, SimEvent> = {
 
 /** Cells for a `VISUAL_STATES` row by its id. A row without an entry here is a gap everywhere until one is written. */
 const VISUAL_CELLS: Record<string, Cells> = (() => {
-  const veh = (o3: string | Cell, o2: string, audio: Cell): Cells => ({ r2d: REG, r3d: REG, open3d: typeof o3 === "string" ? G(o3) : o3, open2d: G(o2), audio, hud: S(OHUD, /v\.hp \/ v\.maxHp/, "the vehicle's condition bar (own vehicle only)") });
+  const veh = (o3: string | Cell, o2: string | Cell, audio: Cell): Cells => ({ r2d: REG, r3d: REG, open3d: typeof o3 === "string" ? G(o3) : o3, open2d: typeof o2 === "string" ? G(o2) : o2, audio, hud: S(OHUD, /v\.hp \/ v\.maxHp/, "the vehicle's condition bar (own vehicle only)") });
   const W3 = "render3d/open/wreckPlan.ts";
   const smoke = veh(
     "no smoke from the engine end below half health: add a grey plume that thickens as hp falls (P3)",
-    "no smoke below half health in the 2D fallback (P4)",
+    P("stage2d", "light grey smoke from the engine end, darkening as hp falls"),
     W("a look; crashes and hits sound"),
   );
   return {
     "vehicle.damaged": smoke,
-    "vehicle.smoking": { ...veh(S(W3, /case "smoking":/, "dark smoke from the engine end, sparks, a small flicker; on time, nearest four vehicles in full"), "no dark smoke below the smoking share in the 2D fallback (P4)", W("a look")), audio: P("sputter", "the driven vehicle's engine misses; other cars are a look") },
-    "vehicle.dented": veh(S(W3, /case "dented":/, "light grey smoke wisps from the engine end, thickening and darkening as hp falls"), "no dents or scuffs in the 2D fallback (P4)", W("a look; crashes sound")),
+    "vehicle.smoking": { ...veh(S(W3, /case "smoking":/, "dark smoke from the engine end, sparks, a small flicker; on time, nearest four vehicles in full"), P("stage2d", "dark smoke from the engine end, sparks, a small flicker; on time, nearest four vehicles in full"), W("a look")), audio: P("sputter", "the driven vehicle's engine misses; other cars are a look") },
+    "vehicle.dented": veh(S(W3, /case "dented":/, "light grey smoke wisps from the engine end, thickening and darkening as hp falls"), P("stage2d", "the paint dulls and light grey wisps rise from the engine end"), W("a look; crashes sound")),
     "vehicle.burning": veh(
       S(W3, /case "burning":/, "the body charred in place in its heading, large flames, a dark smoke column, a flickering fire light"),
-      "legacy upright wreck art, darkened; needs top-down char, flames, smoke (P4)",
+      P("stage2d", "the body charred in place in its heading, large flames, dark smoke, a flickering light"),
       P("fuseLoop"),
     ),
     "vehicle.explode": {
       ...veh(
         S("render3d/fx.ts", /vehicleBlast\(x: number/, "white flash, fireball (or the fx:explosion flipbook), shock ring, debris with one bounce, smoke column, light, shake by camera, scorch mark"),
-        "only the generic explosion: no fireball, debris or scorch (P4)",
+        S("render2d/open/vehfx.ts", /export function vehicleBlast\(/, "flash, fireball (or the fx:explosion flipbook), shock ring, sparks, 6 to 10 debris pieces that stop, smoke column, light, shake, scorch mark"),
         P("vehicleBlast"),
       ),
       hud: W("a blast in the world"),
@@ -545,7 +554,7 @@ const VISUAL_CELLS: Record<string, Cells> = (() => {
     "vehicle.wreck": {
       ...veh(
         S("render3d/open/vehicles.ts", /crumpleOf\(c\.id\)/, "a charred, crumpled body in its heading (wreck art with five views, else the vehicle's own frames charred), a scorch mark, thin smoke dying over 20 s"),
-        "as open3d in the 2D fallback (P4)",
+        S("render2d/open/vehicles.ts", /WRECK_SHRINK/, "the charred, slightly shrunken body in its heading (#wreck or class wreck top frame, else its own top frame charred), a scorch mark, thin smoke dying over 20 s"),
         W("a silent hulk"),
       ),
       hud: W("a thing in the world"),
@@ -558,6 +567,9 @@ const VISUAL_CELLS: Record<string, Cells> = (() => {
 const VISUAL_ENTITIES: Record<string, EntityView> = {
   "vehicle.smoking": { ...SAMPLE_ENTITY, id: 32, kind: "vehicle", ref: "courier_van", hp: 10, maxHp: 40 },
   "vehicle.burning": FUSE_CAR,
+  "vehicle.dented": { ...SAMPLE_ENTITY, id: 36, kind: "vehicle", ref: "courier_van", hp: 20, maxHp: 40 },
+  "vehicle.damaged": { ...SAMPLE_ENTITY, id: 36, kind: "vehicle", ref: "courier_van", hp: 20, maxHp: 40 },
+  "vehicle.wreck": { ...SAMPLE_ENTITY, id: 37, kind: "vehicle", ref: "courier_van", hp: 0, maxHp: 40, flags: Flag.Wrecked, anim: "dead" },
   "vehicle.explode": { ...SAMPLE_ENTITY, id: 33, kind: "vehicle", ref: "courier_van", hp: 0, maxHp: 40, flags: Flag.Wrecking },
   "enemy.burning": { ...SAMPLE_ENTITY, flags: Flag.Burning | Flag.Hostile },
   "boss.burning": { ...SAMPLE_ENTITY, id: 21, kind: "boss", ref: "b", flags: Flag.Burning | Flag.Hostile },

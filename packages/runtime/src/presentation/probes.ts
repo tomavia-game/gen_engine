@@ -27,6 +27,8 @@ import { fleshEvent, type FleshFx } from "../render2d/open/flesh2d/events";
 import { emptyPlan, planFlesh } from "../render2d/open/flesh2d/plan";
 import { topLook, topLookInit } from "../render2d/open/flesh2d/look";
 import { mockOpenState, mockOpenWorld } from "../render2d/open/mock";
+import { vehEvent, type VehSink } from "../render2d/open/vehfx";
+import { BlastClaims, vehLook } from "../render2d/open/wreck2d";
 
 export interface ProbeResult {
   shown: boolean;
@@ -220,7 +222,33 @@ export const look2d: EntityProbe = (e) => {
   ]);
 };
 
-export const EVENT_PROBES = { fx2, fx3, audio, hud, flesh2d } as const;
-export const ENTITY_PROBES = { sirenLoop, fireLoop, fuseLoop, sputter, vehicleBlast, look2d } as const;
+/**
+ * The 2D open-world fallback's vehicle effects (render2d/open/vehfx.ts): the event through a
+ * recording sink, with a vehicle of the layer's at the event's place (an explosion's `source`).
+ */
+export const veh2d: EventProbe = (ev) => {
+  const calls: Record<string, number> = {};
+  const c = (n: string) => () => void (calls[n] = (calls[n] ?? 0) + 1);
+  const lights: VehSink["lights"] = [];
+  const s: VehSink = {
+    lights, dust: c("dust"), sparks: c("sparks"), ring: c("ring"), glow: c("glow"), flame: c("flame"), puff: c("smoke"), flash: c("flash"), handle: c("shake"),
+    flipbook: () => false, piece: c("debris"), column: c("smoke column"), scorch: c("scorch"), skid: c("skid mark"),
+  };
+  const x = "x" in ev ? (ev.x as number) : 0, y = "y" in ev ? (ev.y as number) : 0;
+  vehEvent(s, ev.t === "explosion" ? { ...ev, source: ev.source ?? 1 } : ev, () => ({ x, y, dir: 0.4, len: 1.9, wid: 1, speed: 10 }), new BlastClaims(), "high");
+  return summary([...Object.entries(calls), ["temporary light", lights.length]]);
+};
+
+/** How the 2D fallback draws a vehicle entity (render2d/open/wreck2d.vehLook): body mode, smoke, flames, fire light, lamps. */
+export const stage2d: EntityProbe = (e) => {
+  const l = vehLook(e, 0, "high");
+  return summary([
+    [`${l.stage} body (${l.mode})`, l.mode !== "paint" || l.tint !== 0xffffff], ["smoke/s", Math.round(l.fx.smoke)], ["flames/s", Math.round(l.fx.flames)],
+    ["sparks", l.fx.sparks > 0], ["fire light", l.fx.light > 0], ["lamps off", !l.fx.lamps],
+  ]);
+};
+
+export const EVENT_PROBES = { fx2, fx3, audio, hud, flesh2d, veh2d } as const;
+export const ENTITY_PROBES = { sirenLoop, fireLoop, fuseLoop, sputter, vehicleBlast, look2d, stage2d } as const;
 export type EventProbeName = keyof typeof EVENT_PROBES;
 export type EntityProbeName = keyof typeof ENTITY_PROBES;
