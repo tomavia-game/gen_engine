@@ -7,17 +7,18 @@ import { describe, expect, it, vi } from "vitest";
 import { FIXTURES } from "@gen/spec/fixtures";
 import type { GameSpec } from "@gen/spec";
 import { runRevisionDetailed, sectionsOf } from "./run";
-import { reviseSetup, triageOut, type EditAnswer } from "./testkit";
+import { reviseSetup, settle, triageOut, type EditAnswer } from "./testkit";
 import type { RepairResult } from "../stages/repair";
 import { build } from "../stages/repair";
 import { PipelineError } from "../errors";
 
 vi.setConfig({ testTimeout: 240_000 });
 
-const ember = FIXTURES.side_emberwake!;
-const fox = FIXTURES.top_lanternfox!;
-const salt = FIXTURES.open_saltmarrow!;
-const vale = FIXTURES.open_sundered_vale!;
+// As published games are: built once (only a game that rebuilds to itself takes the section path).
+const ember = settle(FIXTURES.side_emberwake!);
+const fox = settle(FIXTURES.top_lanternfox!);
+const salt = settle(FIXTURES.open_saltmarrow!);
+const vale = settle(FIXTURES.open_sundered_vale!);
 
 async function revise(spec: GameSpec, prompt: string, tri: Parameters<typeof reviseSetup>[2], edits: Record<string, EditAnswer> = {}, o: Parameters<typeof reviseSetup>[4] & { verify?: (run: never, s: never) => Promise<RepairResult> } = {}) {
   const s = reviseSetup(spec, prompt, tri, edits, o);
@@ -72,7 +73,7 @@ describe("runRevision on the fixture games", () => {
     expect(b.balance["bias.the_unread.hp"]).toBeCloseTo(0.64, 3);
     expect(b.balance["bias.the_unread.damage"]).toBeCloseTo(0.5625, 3);
     expect(b.balance["the_unread.hp"]).toBeDefined();
-    expect(r.debug.balance.confirm?.[0]).toMatch(/: won/);
+    expect(r.debug.balance.confirm?.some((l) => /: won/.test(l))).toBe(true);
     expect(r.output.changes.join(" ")).toMatch(/The Unread is easier to beat/);
     console.log(`boss easier (top_lanternfox): ${r.ms} ms`);
   });
@@ -198,7 +199,8 @@ describe("runRevision on the fixture games", () => {
     expect(e.output.outcome).toBe("published");
     expect(e.output.stats!.editCalls).toBe(0);
     expect(e.output.bundle!.spec.meta.difficulty).toBe("relaxed");
-    expect(e.output.bundle!.balance["bias.hollow_king.hp"]).toBeCloseTo(0.8, 3);
+    // The whole game is its difficulty setting, proved by verifying again: no boss gets a bias of its own.
+    expect(Object.keys(e.output.bundle!.balance).filter((k) => k.startsWith("bias."))).toEqual([]);
   });
 });
 

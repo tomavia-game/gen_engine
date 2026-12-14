@@ -33,8 +33,8 @@ import { getText, keyForPath, pathForKey, setText } from "../text/keys";
 import { enforcePlainText } from "../text/templates";
 import { RefusalError } from "../util/retry";
 import { clip } from "../util/text";
-import { applyBalanceOps, biasBalance, biasFor, carriedBias, combineBias, harderBias, softenBias, type BossBias } from "./balance";
-import { confirmBalance } from "./confirm";
+import { applyBalanceOps, backOffBias, biasBalance, biasFor, carriedBias, combineBias, type BossBias } from "./balance";
+import { checkBossFight, confirmBalance, fits, type BossCheck, type CheckBossFight } from "./confirm";
 import type { Triage } from "./triage";
 
 /** Areas the direct path serves. Any other area takes the section path (run.ts). */
@@ -306,20 +306,26 @@ export interface DirectProof {
   bias: BossBias;
   /** Lines of the confirming playtests, for the debug record. */
   confirm: string[];
+  /** The accepted judgement of each boss whose bias moved, for the game's own players. */
+  checks?: Record<string, BossCheck>;
   /** Why it is not proved, in plain words, when it is not. */
   failed?: string;
 }
 
 /**
  * Prove a directly edited game: nothing newly blocking in the static checks, then the
- * confirming playtest with the multipliers that ship. A balance change gets auto-balance's
- * numbers from a full verification first, then the bias (backed off a step at a time while
- * the bot cannot win with a harder one).
+ * confirming playtest with the multipliers that ship (an open world's story missions and finale,
+ * in either direction). A balance change gets verification's fresh numbers first (auto-balance,
+ * and the human report where verification writes one), then the bias: each boss whose bias moved
+ * is judged for the game's own players (confirm.ts checkBossFight and fits) and backed off a step
+ * at a time while it does not fit. A bias backed off to nothing is no change: not proved.
  */
 export async function proveDirect(
-  run: Run, before: GameSpec, after: GameSpec, o: { balance: Record<string, number>; bias: BossBias; balanced: boolean; confirm?: typeof confirmBalance },
+  run: Run, before: GameSpec, after: GameSpec,
+  o: { balance: Record<string, number>; bias: BossBias; carried: BossBias; balanced: boolean; confirm?: typeof confirmBalance; check?: CheckBossFight },
 ): Promise<DirectProof> {
   const confirm = o.confirm ?? confirmBalance;
+  const check = o.check ?? checkBossFight;
   const [was, now] = await Promise.all([
     timed(run, "verify_static_before", () => runVerify(before, { staticOnly: true })),
     timed(run, "verify_static", () => runVerify(after, { staticOnly: true })),
@@ -337,25 +343,54 @@ export async function proveDirect(
     const full = await timed(run, "verify_full", () => runVerify(after, {}));
     report = full.report;
     base = full.report.balance ?? {};
+    const hard = blocking(full.report).find((i) => i.code.startsWith("human."));
+    if (hard) return { report, balance: base, bias: o.bias, confirm: [], failed: TOO_HARD };
   }
   const lines: string[] = [];
   let b = o.bias;
-  for (let tries = 0; ; tries++) {
-    // Auto-balance ran again: the bias goes on its fresh numbers. Otherwise the balance that shipped already carries it.
+  const moved = (x: BossBias) => Object.keys({ ...x, ...o.carried }).filter((id) => JSON.stringify(x[id]) !== JSON.stringify(o.carried[id]));
+  const asked = moved(b);
+  const harder = asked.some((id) => (b[id]?.hp ?? 1) * (b[id]?.damage ?? 1) > (o.carried[id]?.hp ?? 1) * (o.carried[id]?.damage ?? 1));
+  for (let tries = 0; tries < 6; tries++) {
+    // Verification ran again: the bias goes on its fresh numbers. Otherwise the balance that shipped already carries it.
     const candidate = o.balanced && Object.keys(b).length ? biasBalance(base, b) : base;
     await run.progress("verify", "running", 80, { note: "Playtesting the new version" });
-    const c = await timed(run, "verify_confirm", () => confirm(after, candidate));
-    lines.push(`${JSON.stringify(b)}: ${c.won ? "won" : "not won"} (${c.note})`);
-    if (c.won) {
-      report.issues.push({ code: "revision.confirm", severity: "info", path: "", message: `confirming playtest: ${c.note}` });
-      return { report, balance: candidate, bias: b, confirm: lines };
+    // Each boss whose bias moved, for the game's own players.
+    const unfit: string[] = [];
+    const checks: Record<string, BossCheck> = {};
+    for (const id of moved(b)) {
+      const f = b[id] ?? { hp: 1, damage: 1 };
+      const c0 = o.carried[id] ?? { hp: 1, damage: 1 };
+      const dir = f.hp * f.damage < c0.hp * c0.damage ? "easier" : "harder";
+      const c = await timed(run, "verify_human", async () => check(after, id, candidate));
+      lines.push(`${id} ${JSON.stringify(f)}: ${c.measured ? `${c.result!.verdict} (${c.result!.tries} tries, ${Math.round(c.result!.seconds)}s, ${c.profile})` : "not measured"}`);
+      if (!fits(c, dir)) unfit.push(id);
+      else checks[id] = c;
     }
-    const softer = softenBias(b);
-    const canSoften = harderBias(b) && tries < 2 && JSON.stringify(softer) !== JSON.stringify(b);
-    if (!canSoften) return { report, balance: candidate, bias: b, confirm: lines, failed: "it could not reach the end" };
-    b = softer;
+    if (!unfit.length) {
+      const c = await timed(run, "verify_confirm", () => confirm(after, candidate));
+      lines.push(`${JSON.stringify(b)}: ${c.won ? "won" : "not won"} (${c.note})`);
+      if (c.won) {
+        report.issues.push({ code: "revision.confirm", severity: "info", path: "", message: `confirming playtest: ${c.note}` });
+        return { report, balance: candidate, bias: b, confirm: lines, checks };
+      }
+      // The whole game could not be finished: every moved boss backs off.
+      unfit.push(...moved(b));
+    }
+    const next = backOffBias(b, o.carried, unfit);
+    if (JSON.stringify(next) === JSON.stringify(b)) return { report, balance: candidate, bias: b, confirm: lines, failed: "it could not reach the end" };
+    b = next;
+    // Backed off all the way: what the creator asked for cannot be had for this game's players.
+    if (asked.length && !moved(b).length) return { report, balance: base, bias: b, confirm: lines, failed: harder ? TOO_HARD : NO_FIT };
   }
+  return { report, balance: base, bias: b, confirm: lines, failed: "it could not reach the end" };
 }
+
+/** The plain reason when no easier step of a boss fits the game's players either. */
+export const NO_FIT = "We could not make that fight fit the players this game was made for.";
+
+/** The plain reason when no step of a boss bias fits the game's players. */
+export const TOO_HARD = "That would make the fight too hard for the difficulty this game was made for. Ask to change the game's difficulty instead.";
 
 /* -------------------------------------------------------------------- run */
 
@@ -375,6 +410,7 @@ export interface DirectResult {
   renamed: [string, string][];
   look: string[];
   confirm: string[];
+  checks?: Record<string, BossCheck>;
 }
 
 /**
@@ -382,7 +418,7 @@ export interface DirectResult {
  * `prove` false skips the proof (tests of the edit alone); `review` is the content review of a mature game.
  */
 export async function reviseDirect(
-  run: Run, input: RevisionInput, tri: Triage, o: { confirm?: typeof confirmBalance; prove?: boolean; review?: (spec: GameSpec) => Promise<GameSpec> } = {},
+  run: Run, input: RevisionInput, tri: Triage, o: { confirm?: typeof confirmBalance; check?: CheckBossFight; prove?: boolean; review?: (spec: GameSpec) => Promise<GameSpec> } = {},
 ): Promise<DirectResult> {
   const before = input.bundle.spec;
   const earlier = input.earlier ?? [];
@@ -399,7 +435,8 @@ export async function reviseDirect(
   /* balance */
   if (tri.balance.length) {
     spec = applyBalanceOps(spec, tri.balance).spec;
-    bias = combineBias(carried, biasFor(before, tri.balance));
+    // The whole game one step easier or harder is its difficulty setting, proved by verifying again; bosses get a bias only when named.
+    bias = combineBias(carried, biasFor(before, tri.balance.filter((op) => op.target !== "game")));
   }
 
   /* text */
@@ -456,11 +493,12 @@ export async function reviseDirect(
   if (o.review) spec = await o.review(spec);
   if (o.prove === false) return res({ outcome: "edited", rewritten, renamed, look });
 
-  const proof = await proveDirect(run, before, spec, { balance: input.bundle.balance, bias, balanced: tri.balance.length > 0, ...(o.confirm ? { confirm: o.confirm } : {}) });
+  const proof = await proveDirect(run, before, spec, { balance: input.bundle.balance, bias, carried, balanced: tri.balance.length > 0, ...(o.confirm ? { confirm: o.confirm } : {}), ...(o.check ? { check: o.check } : {}) });
   if (proof.failed) {
-    return res({ outcome: "unproven", report: proof.report, reason: `The new version could not be finished by our playtest: ${proof.failed}. Your game is unchanged.`, rewritten, renamed, look, confirm: proof.confirm });
+    const reason = proof.failed === TOO_HARD || proof.failed === NO_FIT ? `${proof.failed} Your game is unchanged.` : `The new version could not be finished by our playtest: ${proof.failed}. Your game is unchanged.`;
+    return res({ outcome: "unproven", report: proof.report, reason, rewritten, renamed, look, confirm: proof.confirm });
   }
-  return res({ outcome: "edited", report: proof.report, balance: proof.balance, bias: proof.bias, rewritten, renamed, look, confirm: proof.confirm });
+  return res({ outcome: "edited", report: proof.report, balance: proof.balance, bias: proof.bias, rewritten, renamed, look, confirm: proof.confirm, ...(proof.checks ? { checks: proof.checks } : {}) });
 }
 
 /** The plain reason of a revision whose rewriting did not finish (a model call failed after its retry). */

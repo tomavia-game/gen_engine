@@ -11,6 +11,9 @@ import { Deadline } from "../util/clock";
 import { decompile } from "../compile/decompile";
 import { FakeModels, VirtualClock, fakeHost } from "../testing/fake";
 import type { TriageOut } from "./triage";
+import { sectionsOf } from "./run";
+import { carryOver, pinText } from "./pin";
+import { build } from "../stages/repair";
 
 /** The current entries a revision call was given (prompts/revise.ts reviseUser). */
 export function currentOf(req: JsonRequest): Record<string, unknown> {
@@ -101,3 +104,15 @@ export function diffPaths(a: unknown, b: unknown, p = ""): string[] {
 
 /** Paths the art stage writes (asset ids, recolours, the title card): never the creator's change. */
 export const ART_PATH = /\.look\.(asset|hue|tint|scale)$|^look\.titleCard$/;
+
+/**
+ * A fixture after one build, as a published game is (decompile, build with its text pinned, carry
+ * over): the hand-written fixtures settle what compile owns in their first build, and only a game
+ * that rebuilds to itself takes the section path (run.ts rebuildsToItself).
+ */
+export function settle(fixture: GameSpec): GameSpec {
+  const sec = sectionsOf(fixture);
+  const d = decompile(fixture);
+  const run = { seed: fixture.meta.seed, axes: d.axes };
+  return carryOver(fixture, build(run, pinText(fixture, sec, build(run, sec).spec)).spec);
+}

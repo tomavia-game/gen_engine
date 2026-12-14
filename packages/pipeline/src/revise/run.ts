@@ -35,8 +35,9 @@ import type { RunDeps } from "../run";
 import { acceptRevision } from "./accept";
 import { reviseAssets } from "./assets";
 import { diffSpecs, type DiffOptions } from "./diff";
+import { areasOfPath, confineCheck, diffById } from "./confine";
 import { applyBalanceOps, biasBalance, biasFor, carriedBias, combineBias, harderBias, softenBias, type BossBias } from "./balance";
-import { confirmBalance } from "./confirm";
+import { confirmBalance, type BossCheck, type CheckBossFight } from "./confirm";
 import { COULD_NOT_FINISH, isDirect, reviseDirect } from "./direct";
 import { carryOver, pinText } from "./pin";
 import { editSections, type EditResult } from "./edit";
@@ -47,6 +48,8 @@ export interface RevisionDeps extends RunDeps {
   verify?: (run: Run, sections: Sections) => Promise<RepairResult>;
   /** Replace the confirming playtest of a balance bias (tests). */
   confirm?: typeof confirmBalance;
+  /** Replace the judgement of a biased boss for the game's players (tests). */
+  check?: CheckBossFight;
 }
 
 export interface RevisionDebug {
@@ -57,8 +60,10 @@ export interface RevisionDebug {
   /** "direct" (the spec edited in place, direct.ts) or "sections" (decompile, rewrite, compile). */
   path?: "direct" | "sections";
   direct?: { rewritten: string[]; renamed: [string, string][]; look: string[] };
-  /** What rebuilding the unedited game changed (an older game meets today's engine), when anything. */
+  /** Where rebuilding the unedited game differs from it (an older game: no section path), when it does. */
   engine?: string[];
+  /** Changes outside the request's areas that stopped a publish (confine.ts). */
+  outside?: { path: string; areas: RevisionArea[] }[];
   balance: { notes: string[]; bias: BossBias; confirm?: string[] };
   ladder?: string;
   breakdown: ReturnType<CostMeter["breakdown"]>;
@@ -171,28 +176,28 @@ function bossFeel(bias: BossBias, before: BossBias): NonNullable<DiffOptions["bo
 }
 
 /**
- * What rebuilding the unedited game changes: an older game rebuilt by today's engine. Empty when the
- * rebuild is the published game (beyond its text, which pinText keeps) and passes the static checks.
+ * Whether the unedited game rebuilds to itself (decompile, build with its text pinned, carry over; the
+ * normalisation of roundtrip.test.ts, art ignored). Only such a game may take the section path: an older
+ * game would come back changed by today's engine in ways the creator never asked for (design review 1,
+ * ruling 16).
  */
-async function engineFixes(run: Run, before: GameSpec, original: Sections): Promise<{ baseline: GameSpec; lines: string[] }> {
+export async function rebuildsToItself(run: Pick<Run, "seed" | "axes">, before: GameSpec, original: Sections): Promise<{ ok: boolean; paths: string[] }> {
   try {
     const first = build(run, original).spec;
     const baseline = carryOver(before, build(run, pinText(before, original, first)).spec);
-    const lines = diffSpecs(before, baseline).filter((l) => !/^Rewrote /.test(l));
-    const st = await runVerify(baseline, { staticOnly: true });
-    const was = await runVerify(before, { staticOnly: true });
+    const paths = diffById(before, baseline).map((d) => d.path).filter((p) => areasOfPath(p) !== "any");
+    // A rebuild with blocking problems the game did not have would be repaired, and the repair changes the game too.
+    const [was, now] = await Promise.all([runVerify(before, { staticOnly: true }), runVerify(baseline, { staticOnly: true })]);
     const had = new Set(blocking(was.report).map((i) => `${i.code}|${i.path}`));
-    const broken = blocking(st.report).some((i) => !had.has(`${i.code}|${i.path}`));
-    if (!lines.length && !broken) return { baseline, lines: [] };
-    return { baseline, lines: lines.length ? lines : ["checks that keep the game playable"] };
+    const broken = blocking(now.report).filter((i) => !had.has(`${i.code}|${i.path}`)).map((i) => `static ${i.code} ${i.path}`);
+    return { ok: !paths.length && !broken.length, paths: [...paths, ...broken] };
   } catch (err) {
-    run.log(`[revise] baseline build failed: ${String((err as Error).message).slice(0, 160)}`);
-    return { baseline: before, lines: [] };
+    return { ok: false, paths: [`build: ${String((err as Error).message).slice(0, 120)}`] };
   }
 }
 
-/** The one line that says an older game also took today's engine fixes. */
-export const engineLine = (lines: string[]) => clip(`This game was made with an older version of the engine, so the new version also has engine fixes: ${lines.map((l) => l.replace(/[.]+$/, "")).join("; ")}.`, REVISION_LIMITS.changeChars);
+const OLDER_GAME = "This game was made with an older version of the engine, so we can't add or remove things in it. You can still change its text, its difficulty and how it looks.";
+
 
 export async function runRevisionDetailed(input: RevisionInput, host: PipelineHost, deps: RevisionDeps = {}): Promise<{ output: RevisionOutput; debug: RevisionDebug }> {
   const { run, meter, deadline, policy, asked } = prepare(input, host, deps);
@@ -228,7 +233,7 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   /* ------------------------------- no structure changes: edit the spec in place */
   if (isDirect(tri)) {
     debug.path = "direct";
-    const d = await reviseDirect(run, input, tri, { ...(deps.confirm ? { confirm: deps.confirm } : {}), review: async (s) => markMature((await contentReview(run, s, policy)).spec, policy) });
+    const d = await reviseDirect(run, input, tri, { ...(deps.confirm ? { confirm: deps.confirm } : {}), ...(deps.check ? { check: deps.check } : {}), review: async (s) => markMature((await contentReview(run, s, policy)).spec, policy) });
     editCalls = d.editCalls;
     debug.direct = { rewritten: d.rewritten, renamed: d.renamed, look: d.look };
     debug.balance.bias = d.bias;
@@ -240,10 +245,15 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
     const art = await reviseAssets(run, input.bundle, d.spec);
     await run.progress("assets", "done", 95);
     const after = parseSpec(art.spec);
-    const changes = capLines(diffSpecs(before, after, { bossFeel: bossFeel(d.bias, d.carried) }));
+    const changes = capLines([...diffSpecs(before, after, { bossFeel: bossFeel(d.bias, d.carried) }), ...(tri.balance.length ? proofLines(after, d.report, d.checks) : [])]);
     if (!changes.length) return done({ outcome: "unchanged", reason: "Your game already works that way, so nothing was changed.", suggestions: [...SUGGEST.unchanged] }, { ladder: "direct" });
     for (const n of run.notes) d.report!.issues.push({ code: "pipeline.note", severity: "info", path: "", message: n });
-    return done({ outcome: "published", bundle: carryHuman(input.bundle, { spec: after, assets: art.resolved, balance: d.balance }, tri.balance.length === 0), report: d.report!, changes }, { ladder: "direct", newSlots: art.newSlots });
+    const outside = confineCheck(before, after, areas);
+    if (!outside.ok) {
+      debug.outside = outside.outside.slice(0, 20);
+      return done({ outcome: "unproven", reason: OUTSIDE, suggestions: [...SUGGEST.smaller] }, { ladder: "direct" });
+    }
+    return done({ outcome: "published", bundle: finishBundle(input.bundle, { spec: after, assets: art.resolved, balance: d.balance }, d.report, tri.balance.length > 0), report: d.report!, changes }, { ladder: "direct", newSlots: art.newSlots });
   }
   debug.path = "sections";
 
@@ -260,9 +270,12 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   debug.balance.bias = bias;
   const original = sectionsOf(before);
   let sections = spec === before ? structuredClone(original) : sectionsOf(spec);
-  // An older game rebuilt by today's engine changes by itself: that is said once, apart from the creator's changes.
-  const engine = await engineFixes(run, before, original);
-  if (engine.lines.length) debug.engine = engine.lines;
+  // An older game rebuilt by today's engine changes by itself: it does not take this path at all.
+  const same = await rebuildsToItself(run, before, original);
+  if (!same.ok) {
+    debug.engine = same.paths.slice(0, 20);
+    return done({ outcome: "unsupported", reason: OLDER_GAME, suggestions: ["Change a name or a line of dialogue.", "Make the game or a boss easier or harder.", "Change how a character or a place looks."] });
+  }
 
   /* -------------------------------------------------- rewrite what is touched */
   const editAreas = tri.areas.filter((a) => a !== "balance");
@@ -362,27 +375,41 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
 
   /* ---------------------------------------------------------- what changed */
   const feel = { bossFeel: bossFeel(bias, carried) };
-  // Auto-balance on today's code retunes a region the rewrite left alone (an older game's numbers): an engine fix too.
-  const retuned = after.regions.filter((r) => {
-    const was = before.regions.find((x) => x.id === r.id);
-    const wrote = written.regions.find((x) => x.id === r.id);
-    return was && wrote && wrote.difficulty === was.difficulty && r.difficulty !== was.difficulty;
-  });
-  const fixes = [...engine.lines, ...retuned.map((r) => `${placeInSentence(r.name).replace(/^./, (c) => c.toUpperCase())} got ${r.difficulty < before.regions.find((x) => x.id === r.id)!.difficulty ? "easier" : "harder"}.`)];
-  const asCreator = retuned.length ? { ...after, regions: after.regions.map((r) => (retuned.includes(r) ? { ...r, difficulty: before.regions.find((x) => x.id === r.id)!.difficulty } : r)) } : after;
-  const own = diffSpecs(engine.lines.length ? engine.baseline : before, asCreator, feel);
-  // Nothing of the creator's own changed (only what the engine fixes would): that is no revision.
-  if (fixes.length) debug.engine = fixes;
-  const changes = capLines(own.length && fixes.length ? [engineLine(fixes), ...own] : own);
+  const changes = capLines(diffSpecs(before, after, feel));
   if (!changes.length) return done({ outcome: "unchanged", reason: "Your game already works that way, so nothing was changed.", suggestions: [...SUGGEST.unchanged] }, { ladder: rr.ladder.path });
   for (const n of run.notes) rr.report.issues.push({ code: "pipeline.note", severity: "info", path: "", message: n });
-  const bundle: GameBundle = carryHuman(input.bundle, { spec: after, assets: art.resolved, balance }, false);
+  const outside = confineCheck(before, after, areas);
+  if (!outside.ok) {
+    debug.outside = outside.outside.slice(0, 20);
+    return done({ outcome: "unproven", reason: OUTSIDE, suggestions: [...SUGGEST.smaller], report: rr.report }, { ladder: rr.ladder.path });
+  }
+  const bundle: GameBundle = finishBundle(input.bundle, { spec: after, assets: art.resolved, balance }, rr.report, areas.includes("balance"));
   return done({ outcome: "published", bundle, report: rr.report, changes }, { ladder: rr.ladder.path, newSlots: art.newSlots });
 }
 
-/** The bundle a revision publishes (item 6 is decided in carryHuman). */
-function carryHuman(_before: GameBundle, next: GameBundle, _keep: boolean): GameBundle {
-  return next;
+/** The plain reason when a revision also changed what the request did not touch (confine.ts). */
+const OUTSIDE = "The new version also changed parts of the game you did not ask about, so we did not publish it. Your game is unchanged.";
+
+/**
+ * What the published bundle carries beyond spec, art and balance (design review 1, ruling 1, until one
+ * finishing function serves new games and revisions): the human report verification wrote for this
+ * version when it wrote one (as run.ts does), else the bundle's own unless balance changed (then it no
+ * longer describes the game). The saved controls are on the spec (carryOver on the section path; the
+ * direct path never touches them) and state slots are in the art (reviseAssets keeps them).
+ */
+export function finishBundle(before: GameBundle, next: GameBundle, report: { human?: GameBundle["human"] } | undefined, balanced: boolean): GameBundle {
+  const human = report?.human ?? (balanced ? undefined : before.human);
+  return { ...next, ...(human ? { human } : {}) };
+}
+
+/** The proof of a balance edit in the creator's words: the human report's line, else the fight check of each biased boss. */
+function proofLines(spec: GameSpec, report: { human?: { line?: string } } | undefined, checks: Record<string, BossCheck> | undefined): string[] {
+  if (report?.human?.line) return [report.human.line];
+  return Object.entries(checks ?? {}).filter(([, c]) => c.measured && c.result).map(([id, c]) => {
+    const name = spec.bosses.find((b) => b.id === id)?.name ?? id;
+    const t = Math.max(1, Math.round(c.result!.tries));
+    return `Checked for this game's players: ${name} is beaten in about ${t} ${t === 1 ? "try" : "tries"}.`;
+  });
 }
 
 export async function runRevision(input: RevisionInput, host: PipelineHost): Promise<RevisionOutput> {

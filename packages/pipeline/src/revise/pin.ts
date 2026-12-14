@@ -16,6 +16,7 @@
 import type { GameSpec } from "@gen/spec";
 import { collectText } from "@gen/verify";
 import type { Sections } from "../stages/context";
+import { applyControls } from "../compile/controls";
 import { getText, keyForPath, pathForKey } from "../text/keys";
 
 type Rec = Record<string, unknown>;
@@ -158,12 +159,20 @@ export function pinText(before: GameSpec, sections: Sections, built: GameSpec): 
   return { ...sections, textFixes: { ...pins, ...(sections.textFixes ?? {}) } };
 }
 
-/** The revised spec with what the run adds after compile carried over from the game before (the mature content notice). */
+/**
+ * The revised spec with what the run adds after compile carried over from the game before: the mature
+ * content notice, and the creator's saved controls (stream D: applyControls fits them again to the game
+ * that was built, as a new job does).
+ */
 export function carryOver(before: GameSpec, after: GameSpec): GameSpec {
-  if (!before.meta.mature || after.meta.mature) return after;
-  return {
-    ...after,
-    meta: { ...after.meta, mature: true, ...(before.meta.themes ? { themes: [...before.meta.themes] } : {}) },
-    look: { ...after.look, ...(before.look.gore ? { gore: true } : {}) },
-  };
+  let out = after;
+  if (before.meta.mature && !after.meta.mature) {
+    out = {
+      ...out,
+      meta: { ...out.meta, mature: true, ...(before.meta.themes ? { themes: [...before.meta.themes] } : {}) },
+      look: { ...out.look, ...(before.look.gore ? { gore: true } : {}) },
+    };
+  }
+  if (before.controls && JSON.stringify(before.controls) !== JSON.stringify(out.controls)) out = applyControls(out, before.controls);
+  return out;
 }

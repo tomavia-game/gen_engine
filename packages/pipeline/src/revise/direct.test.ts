@@ -11,8 +11,10 @@ import { FIXTURES } from "@gen/spec/fixtures";
 import { parseSpec, type GameSpec } from "@gen/spec";
 import { runRevisionDetailed } from "./run";
 import { applyRenames, concernedLines } from "./direct";
-import { ART_PATH, diffPaths, offeredLines, reviseSetup, triageOut, type EditAnswer } from "./testkit";
+import { ART_PATH, diffPaths, offeredLines, reviseSetup, settle, triageOut, type EditAnswer } from "./testkit";
+import { allNeeds } from "../assets/offline";
 import { pathForKey } from "../text/keys";
+import { checkBossFight, type CheckBossFight } from "./confirm";
 
 vi.setConfig({ testTimeout: 240_000 });
 
@@ -22,9 +24,12 @@ const stored = (f: string): GameSpec => parseSpec(JSON.parse(readFileSync(path.j
 const bossRush = stored("a_boss_rush_against_the_four_seasons");
 const mole = stored("a_cosy_story_adventure_about_a_mole_who_runs_a_t");
 
-async function revise(spec: GameSpec, prompt: string, tri: Parameters<typeof reviseSetup>[2], edits: Record<string, EditAnswer> = {}) {
+/** The fight check that does not measure (tests of the edit, not of the judgement; the judgement has its own test). */
+const unmeasured: CheckBossFight = (spec) => ({ measured: false, pass: false, difficulty: spec.meta.difficulty, profile: "average" });
+
+async function revise(spec: GameSpec, prompt: string, tri: Parameters<typeof reviseSetup>[2], edits: Record<string, EditAnswer> = {}, o: { check?: CheckBossFight } = {}) {
   const s = reviseSetup(spec, prompt, tri, edits);
-  const r = await runRevisionDetailed(s.input, s.h.host, { models: s.models, meter: s.meter, clock: s.clock });
+  const r = await runRevisionDetailed(s.input, s.h.host, { models: s.models, meter: s.meter, clock: s.clock, check: o.check ?? unmeasured });
   const after = r.output.bundle?.spec;
   const paths = after ? diffPaths(spec, after).filter((p) => !ART_PATH.test(p)) : [];
   return { ...r, ...s, paths };
@@ -115,22 +120,71 @@ describe("direct revisions edit the spec in place", () => {
 });
 
 describe("a structural revision of an older game", () => {
-  it("says once that the engine's own fixes came along, and lists the creator's change apart from them", async () => {
-    const base = bossRush.enemies[0]!;
-    const r = await revise(bossRush, "Add a frost bat enemy", triageOut({ areas: ["enemies"], adds: true }), {
-      revise_skeleton_fighters: () => ({ enemies: [{ id: "frost_bat", name: "Frost Bat", archetype: base.archetype, lookTags: "small pale blue bat", toughness: 1, speed: 3, power: 1, aggression: 2, element: "ice", flying: true, minion: "", drops: [] }] }),
-    });
+  it("is answered plainly: an older game whose rebuild differs from itself does not take the section path", async () => {
+    // Rebuilt by today's engine, this stored game's reading room comes back with other beats and enemies.
+    const boat = stored("a_paper_boat_saves_the_books_of_a_library_that_i");
+    const r = await revise(boat, "Add a grumpy beetle enemy", triageOut({ areas: ["enemies"], adds: true }));
     expect(r.debug.path).toBe("sections");
-    expect(r.output.outcome).toBe("published");
-    const changes = r.output.changes;
-    expect(changes.some((l) => /Frost Bat/.test(l))).toBe(true);
-    // This game's numbers are retuned by today's auto-balance: said once, first, and not again as the creator's change.
-    expect(r.debug.engine?.length).toBeGreaterThan(0);
-    expect(changes[0]).toMatch(/^This game was made with an older version of the engine/);
-    for (const l of r.debug.engine!) expect(changes.slice(1)).not.toContain(l);
-    expect(changes[1]).toBe("Added an enemy: the Frost Bat.");
-    console.log(`engine fixes on the stored boss rush: ${JSON.stringify(r.debug.engine ?? [])}; changes ${JSON.stringify(changes)}`);
+    expect(r.output.outcome).toBe("unsupported");
+    expect(r.output.reason).toMatch(/older version of the engine/);
+    expect(r.output.suggestions!.length).toBeGreaterThan(0);
+    expect(r.debug.engine!.length).toBeGreaterThan(0);
+    // No model call was made for it.
+    expect(r.models.calls.filter((c) => c !== "revise_triage")).toEqual([]);
   });
+});
+
+describe("a boss bias is judged for the game's own players", () => {
+  const fx = JSON.parse(readFileSync(path.join(__dirname, "../../../verify/src/dynamic/human/fixtures/bitbounce.v1.json"), "utf8")) as { spec: unknown; balance: Record<string, number> };
+  const bit = parseSpec(fx.spec);
+  const boss = bit.bosses.find((b) => b.id === bit.win.ref) ?? bit.bosses[bit.bosses.length - 1]!;
+
+  it("Bit Bounce: \"make the boss harder\" never ships a boss the standard profile cannot beat", async () => {
+    const s = reviseSetup(bit, "Make the boss a lot harder", triageOut({ areas: ["balance"], balance: [{ target: "boss", ref: boss.id, direction: "harder", amount: "a_lot" }] }), {}, { balance: fx.balance });
+    const r = await runRevisionDetailed(s.input, s.h.host, { models: s.models, meter: s.meter, clock: s.clock });
+    console.log(`bit bounce harder: ${r.output.outcome} ${r.output.reason ?? ""} ${JSON.stringify(r.debug.balance.confirm)}`);
+    if (r.output.outcome === "published") {
+      const c = await checkBossFight(r.output.bundle!.spec, boss.id, r.output.bundle!.balance);
+      expect(c.measured).toBe(true);
+      expect(c.result!.verdict).toBe("ok");
+    } else {
+      expect(r.output.outcome).toBe("unproven");
+      expect(r.output.reason).toMatch(/too hard for the difficulty this game was made for/);
+    }
+    // Every step the judge looked at that was "hard" was backed off, never shipped.
+    expect(r.debug.balance.confirm!.filter((l) => /: hard/.test(l)).length).toBeLessThanOrEqual(2);
+  });
+});
+
+describe("what the bundle carried survives a revision", () => {
+  /** A bundle with saved controls, a human report and state slots. */
+  const rich = (spec: GameSpec) => {
+    const s = structuredClone(spec);
+    s.controls = { keyboard: { jump: ["KeyZ"] }, touch: { stick: "right" } };
+    return s;
+  };
+  const human = { version: 1, difficulty: "standard", profile: "average", seeds: 3, bosses: [], regions: [], stages: {}, tightJumps: 0, minutes: 12, verdict: "ok", line: "A typical player finishes in about 12 minutes." } as never;
+
+  for (const [name, prompt, tri, edits] of [
+    ["direct (text)", "Reword the goal", triageOut({ areas: ["text"] }), { revise_text: () => ({ rewrites: [{ key: "text.goal", text: "Climb the mountain and put out the Rime Warden's frost." }], renames: [] }) }],
+    ["sections (enemies)", "Add a frost wolf enemy", triageOut({ areas: ["enemies"], adds: true }), { revise_skeleton_fighters: () => ({ enemies: [{ id: "frost_wolf", name: "Frost Wolf", archetype: "charger", lookTags: "grey wolf with frosted fur", toughness: 2, speed: 3, power: 2, aggression: 3, element: "ice", flying: false, minion: "", drops: [] }] }) }],
+  ] as const) {
+    it(`${name}: saved controls, the human report and state slots`, async () => {
+      const spec = rich(settle(ember));
+      const s = reviseSetup(spec, prompt, tri, edits as Record<string, EditAnswer>);
+      // The hero's sprite and a state slot of it ("<base>#<state>", stream B), as a published bundle holds them.
+      const base = allNeeds(spec).needs.find((n) => !n.world)!.key;
+      const slot = { asset: "test_sprite", alts: [] } as never;
+      s.input.bundle = { spec, assets: { base: "", slots: { [base]: slot, [`${base}#hurt`]: { asset: "test_sprite_hurt" } as never }, assets: {} }, balance: {}, human };
+      const r = await runRevisionDetailed(s.input, s.h.host, { models: s.models, meter: s.meter, clock: s.clock, check: unmeasured });
+      expect(r.output.outcome).toBe("published");
+      const b = r.output.bundle!;
+      expect(b.spec.controls).toEqual(spec.controls);
+      expect(b.assets.slots[`${base}#hurt`]).toEqual(s.input.bundle.assets.slots[`${base}#hurt`]);
+      // Verification on this base writes no human report: the bundle's own is kept (nothing balance-relevant changed).
+      expect(b.human).toEqual(human);
+    });
+  }
 });
 
 describe("pieces of the direct path", () => {
