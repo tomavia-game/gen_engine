@@ -264,6 +264,33 @@
      "unit": "score",
      "better": "lower",
      "kind": "measured"
+    },
+    {
+     "id": "judged.style",
+     "label": "Fit with the painted storybook family",
+     "about": "Scored 1 to 5 by blind judges who see the brief and unnamed outputs. Compare with the reference pictures from the game's library (the files named ref-*). 1: a different medium (flat vector, pixel art, photo, 3D render) or a clashing palette. 3: painterly but visibly a different hand: other outlines, shading or saturation. 5: it could sit in the same game beside the references without standing out.",
+     "unit": "score",
+     "better": "higher",
+     "kind": "judged",
+     "category": "judged"
+    },
+    {
+     "id": "judged.readability",
+     "label": "Readability at game size",
+     "about": "Scored 1 to 5 by blind judges who see the brief and unnamed outputs. Look at the picture as small as a game draws it (about a thumbnail). 1: you cannot tell what it is. 3: you can tell what it is, but the silhouette or the important parts blur together. 5: instantly recognisable, a clear silhouette, the parts that matter (a face, a weapon, a direction) read at once.",
+     "unit": "score",
+     "better": "higher",
+     "kind": "judged",
+     "category": "judged"
+    },
+    {
+     "id": "judged.faithfulness",
+     "label": "Faithfulness to the brief",
+     "about": "Scored 1 to 5 by blind judges who see the brief and unnamed outputs. Compare with the brief only. 1: a different subject, or most of what was asked for is missing (wrong number of poses or views, wrong object). 3: the right subject with clear omissions or additions. 5: everything the brief asked for is there and nothing that contradicts it.",
+     "unit": "score",
+     "better": "higher",
+     "kind": "judged",
+     "category": "judged"
     }
    ],
    "limits": [
@@ -488,6 +515,24 @@
      "better": "lower",
      "kind": "measured",
      "category": "cost"
+    },
+    {
+     "id": "judged.readability",
+     "label": "Readability at game size",
+     "about": "Scored 1 to 5 by blind judges who see the brief and unnamed outputs. Look at the picture as small as a game draws it (about a thumbnail). 1: you cannot tell what it is. 3: you can tell what it is, but the silhouette or the important parts blur together. 5: instantly recognisable, a clear silhouette, the parts that matter (a face, a weapon, a direction) read at once.",
+     "unit": "score",
+     "better": "higher",
+     "kind": "judged",
+     "category": "judged"
+    },
+    {
+     "id": "judged.faithfulness",
+     "label": "Faithfulness to the brief",
+     "about": "Scored 1 to 5 by blind judges who see the brief and unnamed outputs. Compare with the brief only. 1: a different subject, or most of what was asked for is missing (wrong number of poses or views, wrong object). 3: the right subject with clear omissions or additions. 5: everything the brief asked for is there and nothing that contradicts it.",
+     "unit": "score",
+     "better": "higher",
+     "kind": "judged",
+     "category": "judged"
     }
    ],
    "limits": [
@@ -1222,6 +1267,284 @@
  ],
  "runs": [
   {
+   "id": "games--lineup-openai--20261214-6ee61b9",
+   "file": "runs/games/lineup-openai--20261214-6ee61b9.json",
+   "suite": "games",
+   "subject": {
+    "kind": "lineup",
+    "id": "lineup-openai",
+    "label": "OpenAI (Luna, 6.2 Sol, 6.2 Astra)",
+    "provider": "openai",
+    "models": {
+     "small": "openai:gpt-6-luna",
+     "mid": "openai:gpt-6.2-sol",
+     "top": "openai:gpt-6.2-astra"
+    }
+   },
+   "date": "2026-12-14T07:26:08.101Z",
+   "commit": "6ee61b95981fb629dfa10848148d8c5bba1e47a6",
+   "runner": "workspace",
+   "reps": 1,
+   "items": 1,
+   "okItems": 1,
+   "spendUsd": 0.5991,
+   "latest": true,
+   "summary": {
+    "calls": {
+     "mean": 16,
+     "min": 16,
+     "max": 16,
+     "n": 1
+    },
+    "checklistPassed": {
+     "mean": 0.778,
+     "min": 0.778,
+     "max": 0.778,
+     "n": 1
+    },
+    "compileRepairs": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 1
+    },
+    "comprehensionPassed": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 1
+    },
+    "cuts": {
+     "mean": 12,
+     "min": 12,
+     "max": 12,
+     "n": 1
+    },
+    "decorCount": {
+     "mean": 77,
+     "min": 77,
+     "max": 77,
+     "n": 1
+    },
+    "decorPer1000Tiles": {
+     "mean": 16.481,
+     "min": 16.481,
+     "max": 16.481,
+     "n": 1
+    },
+    "degradedStages": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 1
+    },
+    "distinctAssets": {
+     "mean": 109,
+     "min": 109,
+     "max": 109,
+     "n": 1
+    },
+    "distinctDecorSlots": {
+     "mean": 13,
+     "min": 13,
+     "max": 13,
+     "n": 1
+    },
+    "entityKinds": {
+     "mean": 7,
+     "min": 7,
+     "max": 7,
+     "n": 1
+    },
+    "errorsBefore": {
+     "mean": 2,
+     "min": 2,
+     "max": 2,
+     "n": 1
+    },
+    "errorsShipped": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 1
+    },
+    "failedCalls": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 1
+    },
+    "firstRunErrors": {
+     "mean": 2,
+     "min": 2,
+     "max": 2,
+     "n": 1
+    },
+    "fullRuns": {
+     "mean": 19,
+     "min": 19,
+     "max": 19,
+     "n": 1
+    },
+    "gameSeconds": {
+     "mean": 135.2,
+     "min": 135.2,
+     "max": 135.2,
+     "n": 1
+    },
+    "gameUsd": {
+     "mean": 0.59914,
+     "min": 0.59914,
+     "max": 0.59914,
+     "n": 1
+    },
+    "ladderSteps": {
+     "mean": 7,
+     "min": 7,
+     "max": 7,
+     "n": 1
+    },
+    "ok": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 1
+    },
+    "passedFirstTime": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 1
+    },
+    "pipelineSeconds": {
+     "mean": 129,
+     "min": 129,
+     "max": 129,
+     "n": 1
+    },
+    "regionsAuthored": {
+     "mean": 4,
+     "min": 4,
+     "max": 4,
+     "n": 1
+    },
+    "regionsKept": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 1
+    },
+    "regionsKeptShare": {
+     "mean": 0.25,
+     "min": 0.25,
+     "max": 0.25,
+     "n": 1
+    },
+    "repairRounds": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 1
+    },
+    "retries": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 1
+    },
+    "schemaSlips": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 1
+    },
+    "seconds": {
+     "mean": 135.2,
+     "min": 135.2,
+     "max": 135.2,
+     "n": 1
+    },
+    "shipped": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 1
+    },
+    "slotsGenerated": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 1
+    },
+    "slotsMissing": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 1
+    },
+    "slotsResolved": {
+     "mean": 43,
+     "min": 43,
+     "max": 43,
+     "n": 1
+    },
+    "staticRemovals": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 1
+    },
+    "textIssuesAfter": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 1
+    },
+    "textIssuesBefore": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 1
+    },
+    "tokensOut": {
+     "mean": 15493,
+     "min": 15493,
+     "max": 15493,
+     "n": 1
+    },
+    "truncatedCalls": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 1
+    },
+    "usd": {
+     "mean": 0.59914,
+     "min": 0.59914,
+     "max": 0.59914,
+     "n": 1
+    },
+    "warnsBefore": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 1
+    },
+    "warnsShipped": {
+     "mean": 9,
+     "min": 9,
+     "max": 9,
+     "n": 1
+    },
+    "worldComplexity": {
+     "mean": 145,
+     "min": 145,
+     "max": 145,
+     "n": 1
+    }
+   }
+  },
+  {
    "id": "image-gen--gpt-image-2--20261214-cc776ec",
    "file": "runs/image-gen/gpt-image-2--20261214-cc776ec.json",
    "suite": "image-gen",
@@ -1308,6 +1631,24 @@
      "mean": 46.712222,
      "min": 28.83,
      "max": 85.09,
+     "n": 9
+    },
+    "judged.faithfulness": {
+     "mean": 2.5,
+     "min": 2,
+     "max": 3,
+     "n": 9
+    },
+    "judged.readability": {
+     "mean": 3.444444,
+     "min": 3,
+     "max": 4,
+     "n": 9
+    },
+    "judged.style": {
+     "mean": 2.888889,
+     "min": 2,
+     "max": 4,
      "n": 9
     },
     "ok": {
@@ -1491,6 +1832,24 @@
      "max": 0.2605,
      "n": 4
     },
+    "judged.faithfulness": {
+     "mean": 4.055556,
+     "min": 3,
+     "max": 5,
+     "n": 9
+    },
+    "judged.readability": {
+     "mean": 4.277778,
+     "min": 3,
+     "max": 5,
+     "n": 9
+    },
+    "judged.style": {
+     "mean": 3.777778,
+     "min": 3,
+     "max": 4.5,
+     "n": 9
+    },
     "ok": {
      "mean": 1,
      "min": 1,
@@ -1672,6 +2031,24 @@
      "max": 0.3047,
      "n": 3
     },
+    "judged.faithfulness": {
+     "mean": 3.888889,
+     "min": 3,
+     "max": 5,
+     "n": 9
+    },
+    "judged.readability": {
+     "mean": 4.333333,
+     "min": 3.5,
+     "max": 5,
+     "n": 9
+    },
+    "judged.style": {
+     "mean": 3.777778,
+     "min": 3,
+     "max": 4.5,
+     "n": 9
+    },
     "ok": {
      "mean": 0.888889,
      "min": 0,
@@ -1852,6 +2229,24 @@
      "max": 0.2434,
      "n": 4
     },
+    "judged.faithfulness": {
+     "mean": 3.777778,
+     "min": 3,
+     "max": 4.5,
+     "n": 9
+    },
+    "judged.readability": {
+     "mean": 4.5,
+     "min": 4,
+     "max": 5,
+     "n": 9
+    },
+    "judged.style": {
+     "mean": 3.888889,
+     "min": 3,
+     "max": 4.5,
+     "n": 9
+    },
     "ok": {
      "mean": 1,
      "min": 1,
@@ -2031,6 +2426,24 @@
      "min": 0.0143,
      "max": 0.1911,
      "n": 4
+    },
+    "judged.faithfulness": {
+     "mean": 3.444444,
+     "min": 3,
+     "max": 4,
+     "n": 9
+    },
+    "judged.readability": {
+     "mean": 4.277778,
+     "min": 3,
+     "max": 5,
+     "n": 9
+    },
+    "judged.style": {
+     "mean": 4.166667,
+     "min": 3,
+     "max": 4.5,
+     "n": 9
     },
     "ok": {
      "mean": 1,
@@ -2881,7 +3294,163 @@
      "n": 16
     }
    }
+  },
+  {
+   "id": "vector--subq-savant-1.4--20261214-6ee61b9",
+   "file": "runs/vector/subq-savant-1.4--20261214-6ee61b9.json",
+   "suite": "vector",
+   "subject": {
+    "kind": "text",
+    "id": "subq-savant-1.4",
+    "label": "SubQ Savant 1.4",
+    "provider": "subq",
+    "models": {
+     "model": "subq-savant-1.4"
+    }
+   },
+   "date": "2026-12-14T07:25:38.319Z",
+   "commit": "6ee61b95981fb629dfa10848148d8c5bba1e47a6",
+   "runner": "workspace",
+   "reps": 2,
+   "items": 8,
+   "okItems": 8,
+   "spendUsd": 0.0241,
+   "latest": false,
+   "summary": {
+    "bytes": {
+     "mean": 1339.5,
+     "min": 1000,
+     "max": 2800,
+     "n": 8
+    },
+    "colours": {
+     "mean": 4.5,
+     "min": 3,
+     "max": 6,
+     "n": 8
+    },
+    "complexity": {
+     "mean": 0.6943,
+     "min": 0.5214,
+     "max": 0.7784,
+     "n": 8
+    },
+    "dollars": {
+     "mean": 0.00301,
+     "min": 0.001109,
+     "max": 0.006814,
+     "n": 8
+    },
+    "edgeDensity": {
+     "mean": 0.60005,
+     "min": 0.2346,
+     "max": 0.8373,
+     "n": 8
+    },
+    "elements": {
+     "mean": 19,
+     "min": 11,
+     "max": 35,
+     "n": 8
+    },
+    "entropy": {
+     "mean": 4.890938,
+     "min": 4.2232,
+     "max": 5.873,
+     "n": 8
+    },
+    "genSeconds": {
+     "mean": 73.768375,
+     "min": 23.028,
+     "max": 160.394,
+     "n": 8
+    },
+    "insideShare": {
+     "mean": 0.985212,
+     "min": 0.9136,
+     "max": 1,
+     "n": 8
+    },
+    "nonEmpty": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 8
+    },
+    "ok": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 8
+    },
+    "opaqueShare": {
+     "mean": 0.369388,
+     "min": 0.2085,
+     "max": 0.6097,
+     "n": 8
+    },
+    "paletteDistance": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 8
+    },
+    "parses": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 8
+    },
+    "pathCommands": {
+     "mean": 25.875,
+     "min": 7,
+     "max": 62,
+     "n": 8
+    },
+    "renderColours": {
+     "mean": 53,
+     "min": 24,
+     "max": 74,
+     "n": 8
+    },
+    "renders": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 8
+    },
+    "schemaValid": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 8
+    },
+    "seconds": {
+     "mean": 73.79125,
+     "min": 23.05,
+     "max": 160.41,
+     "n": 8
+    },
+    "usd": {
+     "mean": 0.00301,
+     "min": 0.00111,
+     "max": 0.00681,
+     "n": 8
+    },
+    "valid": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 8
+    },
+    "validRenders": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 8
+    }
+   }
   }
  ],
- "totalSpendUsd": 2.5498
+ "totalSpendUsd": 3.173
 }

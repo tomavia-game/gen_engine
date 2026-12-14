@@ -4,6 +4,7 @@ import { METRICS as vector } from "./suites/vector/metrics";
 import { METRICS as match } from "./suites/match/metrics";
 import { METRICS as elements } from "./suites/elements/metrics";
 import { METRICS as games } from "./suites/games/metrics";
+import { RUBRIC } from "./judge/rubric";
 
 /** Columns every suite has, written by the runner. */
 export const COMMON_METRICS: MetricDef[] = [
@@ -14,4 +15,11 @@ export const COMMON_METRICS: MetricDef[] = [
 
 export const SUITE_METRICS: Record<SuiteId, MetricDef[]> = { "image-gen": imageGen, vector, match, elements, games };
 
-export const metricsOf = (suite: SuiteId): MetricDef[] => [...COMMON_METRICS, ...SUITE_METRICS[suite]];
+/** One judged column per criterion of a suite's rubric: the mean of the blind judges' 1 to 5 scores. */
+export const judgedMetrics = (suite: SuiteId): MetricDef[] =>
+  (RUBRIC[suite] ?? []).map((c) => ({
+    id: `judged.${c.id}`, label: c.label, about: `Scored 1 to 5 by blind judges who see the brief and unnamed outputs. ${c.scale}`,
+    unit: "score" as const, better: "higher" as const, kind: "judged" as const, category: "judged" as const,
+  }));
+
+export const metricsOf = (suite: SuiteId): MetricDef[] => [...COMMON_METRICS, ...SUITE_METRICS[suite], ...judgedMetrics(suite)];

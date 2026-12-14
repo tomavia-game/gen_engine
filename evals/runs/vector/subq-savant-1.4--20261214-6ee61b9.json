@@ -29,8 +29,8 @@
   "seeds": []
  },
  "reps": 2,
- "spendUsd": 0.0039,
- "seconds": 62.3,
+ "spendUsd": 0.0241,
+ "seconds": 198.9,
  "complete": false,
  "items": [
   {
@@ -96,140 +96,332 @@
     "/eval-samples/vector/subq-savant-1.4/crop_stage-2.webp"
    ],
    "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><path d=\"M 26 116 C 36 96 92 96 102 116 C 88 122 40 122 26 116 Z\" fill=\"#23405a\"/><path d=\"M 33 112 C 43 99 85 99 95 112\" fill=\"none\" stroke=\"#5f9f7a\" stroke-width=\"3\" stroke-linecap=\"round\" opacity=\"0.45\"/><path d=\"M 54 92 C 40 88 28 78 22 63 C 34 71 47 80 54 88 Z\" fill=\"#5f9f7a\"/><path d=\"M 74 90 C 88 86 98 76 104 61 C 92 72 82 80 74 86 Z\" fill=\"#2f6b4f\"/><path d=\"M 64 74 C 52 70 44 62 40 49 C 50 58 58 64 64 70 Z\" fill=\"#9cc6b0\"/><path d=\"M 64 66 C 74 62 81 54 85 43 C 77 54 70 60 64 62 Z\" fill=\"#5f9f7a\"/><path d=\"M 44 112 C 42 94 …"
+  },
+  {
+   "item": "held_tool",
+   "rep": 1,
+   "ok": true,
+   "seconds": 139.03,
+   "usd": 0.0053,
+   "metrics": {
+    "genSeconds": 139.019,
+    "dollars": 0.005303,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 1109,
+    "elements": 11,
+    "pathCommands": 16,
+    "colours": 5,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 0.9681,
+    "opaqueShare": 0.2221,
+    "nonEmpty": 1,
+    "edgeDensity": 0.8373,
+    "entropy": 5.873,
+    "renderColours": 70,
+    "complexity": 0.7557,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/subq-savant-1.4/held_tool-1.webp"
+   ],
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><polygon points=\"127,117 63,53 53,63 117,127\" fill=\"#a05a32\" stroke=\"#5c2f1f\" stroke-width=\"3\" stroke-linejoin=\"round\"/><line x1=\"118\" y1=\"118\" x2=\"62\" y2=\"62\" stroke=\"#c98f5a\" stroke-width=\"3\" stroke-linecap=\"round\"/><polygon points=\"16,18 41,21 61,34 76,49 72,55 52,51 31,38\" fill=\"#c98f5a\" stroke=\"#3b2640\" stroke-width=\"3\" stroke-linejoin=\"round\"/><polygon points=\"22,22 44,25 60,36 50,37 34,30\" fill=\"#ffcf7a\"/><line x1=\"52\" y1=\"64\" x2=\"66\" y2=\"50\" stroke=\"#5c2f1f\" stroke-width=\"6\" stroke-linecap=\"round\"/><line x1=\"110\" y1=\"110\" x2…"
+  },
+  {
+   "item": "held_tool",
+   "rep": 2,
+   "ok": true,
+   "seconds": 160.41,
+   "usd": 0.00681,
+   "metrics": {
+    "genSeconds": 160.394,
+    "dollars": 0.006814,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 1238,
+    "elements": 12,
+    "pathCommands": 21,
+    "colours": 5,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 0.9136,
+    "opaqueShare": 0.2574,
+    "nonEmpty": 1,
+    "edgeDensity": 0.6327,
+    "entropy": 5.6646,
+    "renderColours": 74,
+    "complexity": 0.7198,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/subq-savant-1.4/held_tool-2.webp"
+   ],
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><polygon points=\"110,90 140,120 120,140 90,110\" fill=\"#c98f5a\" stroke=\"#5c2f1f\" stroke-width=\"3\" stroke-linejoin=\"round\"/><polygon points=\"130,123 40,21 28,31 118,133\" fill=\"#a05a32\" stroke=\"#5c2f1f\" stroke-width=\"3\" stroke-linejoin=\"round\"/><line x1=\"118\" y1=\"119\" x2=\"42\" y2=\"31\" stroke=\"#c98f5a\" stroke-width=\"3\" opacity=\"0.6\" stroke-linecap=\"round\"/><polygon points=\"4,26 28,4 50,12 54,28 40,42 22,36\" fill=\"#3b2640\"/><polygon points=\"4,26 28,4 36,9 16,27\" fill=\"#c98f5a\" opacity=\"0.3\"/><polygon points=\"10,22 18,16 16,23\" fill=\"#ffcf…"
+  },
+  {
+   "item": "placed_bed",
+   "rep": 1,
+   "ok": true,
+   "seconds": 42.03,
+   "usd": 0.00165,
+   "metrics": {
+    "genSeconds": 42.014,
+    "dollars": 0.001648,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 1000,
+    "elements": 16,
+    "pathCommands": 36,
+    "colours": 6,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 1,
+    "opaqueShare": 0.6097,
+    "nonEmpty": 1,
+    "edgeDensity": 0.6743,
+    "entropy": 4.2232,
+    "renderColours": 49,
+    "complexity": 0.7255,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/subq-savant-1.4/placed_bed-1.webp"
+   ],
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><ellipse cx=\"64\" cy=\"118\" rx=\"52\" ry=\"6\" fill=\"#4a2a4f\" opacity=\"0.25\"/><rect x=\"20\" y=\"8\" width=\"88\" height=\"20\" rx=\"6\" fill=\"#5e3724\"/><rect x=\"25\" y=\"11\" width=\"78\" height=\"7\" rx=\"3\" fill=\"#a8663f\"/><rect x=\"20\" y=\"104\" width=\"9\" height=\"14\" rx=\"2\" fill=\"#5e3724\"/><rect x=\"99\" y=\"104\" width=\"9\" height=\"14\" rx=\"2\" fill=\"#5e3724\"/><polygon points=\"22,30 106,30 112,96 16,96\" fill=\"#d99a6c\"/><polygon points=\"16,96 112,96 108,108 20,108\" fill=\"#a8663f\"/><rect x=\"36\" y=\"34\" width=\"56\" height=\"16\" rx=\"8\" fill=\"#fff17a\"/><polygon points=…"
+  },
+  {
+   "item": "placed_bed",
+   "rep": 2,
+   "ok": true,
+   "seconds": 94.59,
+   "usd": 0.00387,
+   "metrics": {
+    "genSeconds": 94.574,
+    "dollars": 0.003868,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 1010,
+    "elements": 17,
+    "pathCommands": 62,
+    "colours": 6,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 1,
+    "opaqueShare": 0.5387,
+    "nonEmpty": 1,
+    "edgeDensity": 0.6661,
+    "entropy": 4.5383,
+    "renderColours": 58,
+    "complexity": 0.7553,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/subq-savant-1.4/placed_bed-2.webp"
+   ],
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><ellipse cx=\"64\" cy=\"112\" rx=\"50\" ry=\"8\" fill=\"#4a2a4f\" opacity=\"0.22\"/><path d=\"M28 30 L100 30 L100 22 Q100 14 92 14 L36 14 Q28 14 28 22 Z\" fill=\"#5e3724\"/><rect x=\"36\" y=\"20\" width=\"56\" height=\"5\" rx=\"2.5\" fill=\"#a8663f\"/><polygon points=\"26,30 102,30 110,100 18,100\" fill=\"#a8663f\"/><polygon points=\"18,100 110,100 106,110 22,110\" fill=\"#5e3724\"/><polygon points=\"32,36 96,36 104,96 24,96\" fill=\"#4a2a4f\"/><g fill=\"#ffc46b\"><polygon points=\"40,67 47,74 40,81 33,74\"/><polygon points=\"64,67 71,74 64,81 57,74\"/><polygon points=\"88,67 95…"
+  },
+  {
+   "item": "padlock_beacon",
+   "rep": 1,
+   "ok": true,
+   "seconds": 33.99,
+   "usd": 0.00142,
+   "metrics": {
+    "genSeconds": 33.967,
+    "dollars": 0.001415,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 1015,
+    "elements": 16,
+    "pathCommands": 7,
+    "colours": 3,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 1,
+    "opaqueShare": 0.4204,
+    "nonEmpty": 1,
+    "edgeDensity": 0.2346,
+    "entropy": 4.3196,
+    "renderColours": 28,
+    "complexity": 0.5214,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/subq-savant-1.4/padlock_beacon-1.webp"
+   ],
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><defs><radialGradient id=\"glow\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\"0%\" stop-color=\"#ffcf7a\" stop-opacity=\"0.5\"/><stop offset=\"55%\" stop-color=\"#ffb347\" stop-opacity=\"0.16\"/><stop offset=\"100%\" stop-color=\"#ffb347\" stop-opacity=\"0\"/></radialGradient><linearGradient id=\"lock\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0%\" stop-color=\"#ffcf7a\"/><stop offset=\"100%\" stop-color=\"#ffb347\"/></linearGradient></defs><circle cx=\"64\" cy=\"62\" r=\"54\" fill=\"url(#glow)\"/><circle cx=\"64\" cy=\"62\" r=\"48\" fill=\"none\" stroke=\"#ffcf7a\" stroke-width=\"…"
+  },
+  {
+   "item": "padlock_beacon",
+   "rep": 2,
+   "ok": true,
+   "seconds": 23.05,
+   "usd": 0.00111,
+   "metrics": {
+    "genSeconds": 23.028,
+    "dollars": 0.001109,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 1357,
+    "elements": 21,
+    "pathCommands": 8,
+    "colours": 3,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 1,
+    "opaqueShare": 0.4545,
+    "nonEmpty": 1,
+    "edgeDensity": 0.2638,
+    "entropy": 4.5215,
+    "renderColours": 24,
+    "complexity": 0.5522,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/subq-savant-1.4/padlock_beacon-2.webp"
+   ],
+   "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><defs><radialGradient id=\"glow\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\"0\" stop-color=\"#ffcf7a\" stop-opacity=\"0.55\"/><stop offset=\"0.45\" stop-color=\"#ffb347\" stop-opacity=\"0.22\"/><stop offset=\"1\" stop-color=\"#ffb347\" stop-opacity=\"0\"/></radialGradient><linearGradient id=\"lockBody\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ffcf7a\"/><stop offset=\"1\" stop-color=\"#ffb347\"/></linearGradient></defs><circle cx=\"64\" cy=\"64\" r=\"58\" fill=\"url(#glow)\"/><circle cx=\"64\" cy=\"64\" r=\"40\" fill=\"none\" stroke=\"#ffb347\" stroke-width=\"2\"…"
   }
  ],
  "summary": {
   "bytes": {
-   "mean": 1993.5,
-   "min": 1187,
+   "mean": 1339.5,
+   "min": 1000,
    "max": 2800,
-   "n": 2
+   "n": 8
   },
   "colours": {
-   "mean": 4,
-   "min": 4,
-   "max": 4,
-   "n": 2
+   "mean": 4.5,
+   "min": 3,
+   "max": 6,
+   "n": 8
   },
   "complexity": {
-   "mean": 0.76225,
-   "min": 0.7461,
+   "mean": 0.6943,
+   "min": 0.5214,
    "max": 0.7784,
-   "n": 2
+   "n": 8
   },
   "dollars": {
-   "mean": 0.001964,
-   "min": 0.001303,
-   "max": 0.002624,
-   "n": 2
+   "mean": 0.00301,
+   "min": 0.001109,
+   "max": 0.006814,
+   "n": 8
   },
   "edgeDensity": {
-   "mean": 0.7458,
-   "min": 0.7301,
-   "max": 0.7615,
-   "n": 2
+   "mean": 0.60005,
+   "min": 0.2346,
+   "max": 0.8373,
+   "n": 8
   },
   "elements": {
-   "mean": 29.5,
-   "min": 24,
+   "mean": 19,
+   "min": 11,
    "max": 35,
-   "n": 2
+   "n": 8
   },
   "entropy": {
-   "mean": 4.99365,
-   "min": 4.9688,
-   "max": 5.0185,
-   "n": 2
+   "mean": 4.890938,
+   "min": 4.2232,
+   "max": 5.873,
+   "n": 8
   },
   "genSeconds": {
-   "mean": 48.5755,
-   "min": 34.893,
-   "max": 62.258,
-   "n": 2
+   "mean": 73.768375,
+   "min": 23.028,
+   "max": 160.394,
+   "n": 8
   },
   "insideShare": {
-   "mean": 1,
-   "min": 1,
+   "mean": 0.985212,
+   "min": 0.9136,
    "max": 1,
-   "n": 2
+   "n": 8
   },
   "nonEmpty": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 2
+   "n": 8
   },
   "ok": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 2
+   "n": 8
   },
   "opaqueShare": {
-   "mean": 0.22615,
+   "mean": 0.369388,
    "min": 0.2085,
-   "max": 0.2438,
-   "n": 2
+   "max": 0.6097,
+   "n": 8
   },
   "paletteDistance": {
    "mean": 0,
    "min": 0,
    "max": 0,
-   "n": 2
+   "n": 8
   },
   "parses": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 2
+   "n": 8
   },
   "pathCommands": {
-   "mean": 28.5,
-   "min": 25,
-   "max": 32,
-   "n": 2
+   "mean": 25.875,
+   "min": 7,
+   "max": 62,
+   "n": 8
   },
   "renderColours": {
-   "mean": 60.5,
-   "min": 55,
-   "max": 66,
-   "n": 2
+   "mean": 53,
+   "min": 24,
+   "max": 74,
+   "n": 8
   },
   "renders": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 2
+   "n": 8
   },
   "schemaValid": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 2
+   "n": 8
   },
   "seconds": {
-   "mean": 48.615,
-   "min": 34.94,
-   "max": 62.29,
-   "n": 2
+   "mean": 73.79125,
+   "min": 23.05,
+   "max": 160.41,
+   "n": 8
   },
   "usd": {
-   "mean": 0.00196,
-   "min": 0.0013,
-   "max": 0.00262,
-   "n": 2
+   "mean": 0.00301,
+   "min": 0.00111,
+   "max": 0.00681,
+   "n": 8
   },
   "valid": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 2
+   "n": 8
   },
   "validRenders": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 2
+   "n": 8
   }
  },
  "notes": [],

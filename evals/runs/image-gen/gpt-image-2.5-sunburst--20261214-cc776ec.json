@@ -73,7 +73,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.5-sunburst/character-r1.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "enemy",
@@ -113,7 +142,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.5-sunburst/enemy-r1.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      5,
+      4
+     ],
+     "mean": 4.5,
+     "n": 2,
+     "spread": 1
+    },
+    "readability": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "boss",
@@ -150,6 +208,35 @@
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.5-sunburst/boss-r1.webp"
    ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      3,
+      4
+     ],
+     "mean": 3.5,
+     "n": 2,
+     "spread": 1
+    }
+   },
    "error": "library checks failed: count 3/4; touching #0"
   },
   {
@@ -190,7 +277,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.5-sunburst/vehicle-r1.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "props",
@@ -226,7 +342,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.5-sunburst/props-r1.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      3,
+      4
+     ],
+     "mean": 3.5,
+     "n": 2,
+     "spread": 1
+    }
+   }
   },
   {
    "item": "texture",
@@ -263,7 +408,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.5-sunburst/texture-r1.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      5
+     ],
+     "mean": 4.5,
+     "n": 2,
+     "spread": 1
+    },
+    "readability": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      4,
+      5
+     ],
+     "mean": 4.5,
+     "n": 2,
+     "spread": 1
+    }
+   }
   },
   {
    "item": "effects",
@@ -299,7 +473,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.5-sunburst/effects-r1.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      5,
+      4
+     ],
+     "mean": 4.5,
+     "n": 2,
+     "spread": 1
+    },
+    "style": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "items",
@@ -335,7 +538,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.5-sunburst/items-r1.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      5,
+      5
+     ],
+     "mean": 5,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   }
   },
   {
    "item": "backdrop",
@@ -373,7 +605,36 @@
    },
    "samples": [
     "/eval-samples/image-gen/gpt-image-2.5-sunburst/backdrop-r1.webp"
-   ]
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      4,
+      3
+     ],
+     "mean": 3.5,
+     "n": 2,
+     "spread": 1
+    },
+    "style": {
+     "scores": [
+      4,
+      3
+     ],
+     "mean": 3.5,
+     "n": 2,
+     "spread": 1
+    }
+   }
   }
  ],
  "summary": {
@@ -467,6 +728,24 @@
    "max": 0.3047,
    "n": 3
   },
+  "judged.faithfulness": {
+   "mean": 3.888889,
+   "min": 3,
+   "max": 5,
+   "n": 9
+  },
+  "judged.readability": {
+   "mean": 4.333333,
+   "min": 3.5,
+   "max": 5,
+   "n": 9
+  },
+  "judged.style": {
+   "mean": 3.777778,
+   "min": 3,
+   "max": 4.5,
+   "n": 9
+  },
   "ok": {
    "mean": 0.888889,
    "min": 0,
@@ -536,7 +815,8 @@
  },
  "notes": [
   "A model in this run has no list price in the pipeline's table; its dollars use the price of its tier's most expensive known model.",
-  "1 of 9 items did not finish; they count as failures in \"ok\" and report no other metric unless the suite wrote one."
+  "1 of 9 items did not finish; they count as failures in \"ok\" and report no other metric unless the suite wrote one.",
+  "Judged columns: 2 blind judges per item at most, scores 1 to 5 on a written rubric; see each item for every score."
  ],
  "limits": [
   "One image per brief and one repetition per model: a single unlucky or lucky picture moves a model's numbers a lot.",
