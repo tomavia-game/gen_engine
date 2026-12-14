@@ -393,6 +393,11 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
     if (!game) throw notFound("That game does not exist.");
     const header = request.headers.get("x-edit-token");
     const token = header ? header : undefined;
+    // A page loaded before this route took the token from the header only still sends it in the
+    // body: it gets a line the creator can act on, never a silent failure.
+    if (!token && typeof body.editToken === "string" && body.editToken) {
+      throw new HttpError(401, "unauthorized", "This page is out of date. Reload it, then save the controls again.");
+    }
     if (!token) throw new HttpError(401, "unauthorized", "Saving the game's controls needs the edit token in the x-edit-token header.");
     if (!tokenMatches(token, game.editTokenHash)) throw new HttpError(403, "forbidden", "That edit token does not match this game.");
     return json(200, { game: publicGame(await saveGameControls(deps, game, body.controls)) });

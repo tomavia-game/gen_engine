@@ -117,7 +117,8 @@ describe("POST /api/games/:id/controls", () => {
     const controls = { keyboard: { jump: ["KeyZ"] } };
     const inBody = await handler(req("POST", `/api/games/${game.id}/controls`, { editToken: token, controls }));
     expect(inBody.status).toBe(401);
-    expect((await body<{ error: string }>(inBody)).error).toMatch(/x-edit-token header/);
+    // A page loaded before the change still sends the token in the body: it is told to reload, plainly.
+    expect((await body<{ error: string }>(inBody)).error).toBe("This page is out of date. Reload it, then save the controls again.");
     expect((await handler(req("POST", `/api/games/${game.id}/controls?editToken=${encodeURIComponent(token)}`, { controls }))).status).toBe(401);
     // A wrong token in the body does not spoil a right one in the header: the body is not read for it.
     const both = await handler(req("POST", `/api/games/${game.id}/controls`, { editToken: "wrong-token", controls }, { "x-edit-token": token }));
