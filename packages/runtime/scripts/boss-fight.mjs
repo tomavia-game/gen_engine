@@ -44,8 +44,10 @@
 // measured: the sim's body contact needs the two collider boxes to overlap with 20% shrink (combat/damage.ts
 // `overlap`, before the tall-boss band and width floors narrow it further), so a boss hit with no such
 // overlap is measured as not the body; it is a shot or area (a projectile or zone of the boss's within 1.5
-// tiles) or the attack pattern under way. A boss hit with the boxes overlapping is the body or the
-// pattern; that split stays a guess ("body?" with no attack under way, "pattern or body" during one).
+// tiles) or the attack pattern under way. A boss hit with the boxes overlapping is the body when the damage
+// equals the body's contact damage at that moment (the boss entity's dmg; Bit Bounce's attacks deal a
+// different amount), else the pattern under way. Measured, with one caveat: a pattern whose damage equals
+// the body's would be counted as the body.
 // Labels start "boss:", "minion:", "object:" or "world"; a label starting "guess:" is the old guess from
 // what was nearby, used only when the event carries no `src` (an older sim).
 //
@@ -178,8 +180,10 @@ const tapHurts = (page) =>
           else if (who.kind === "object") label = `object: ${who.ref}`;
           else if (who.kind === "boss") {
             const own = ents.some((x) => (x.kind === "projectile" || x.kind === "zone") && x.owner === who.id && Math.abs(x.x - e.x) < 1.5 && Math.abs(x.y - e.y) < 1.5);
+            // The body deals the boss's contact damage (its entity's dmg); patterns and shots deal the attack's.
             const body = me && box(me, who, 0.2);
-            label = body ? (pattern ? `boss: ${pattern} or body` : "boss: body?") : own ? `boss: shot or area${pattern ? ` (${pattern})` : ""}` : pattern ? `boss: ${pattern}` : "boss: not the body, no attack under way";
+            const bodyDmg = who.dmg > 0 && e.dmg === who.dmg;
+            label = body ? (bodyDmg ? (pattern ? `boss: body (during ${pattern})` : "boss: body") : `boss: ${pattern || "attack"} (touching)`) : own ? `boss: shot or area${pattern ? ` (${pattern})` : ""}` : pattern ? `boss: ${pattern}` : "boss: not the body, no attack under way";
           } else label = `${who.kind}: ${who.ref}`;
           window.__hurts.push({ label, dmg: e.dmg });
           continue;
