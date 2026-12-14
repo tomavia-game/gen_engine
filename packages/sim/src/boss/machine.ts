@@ -170,6 +170,9 @@ export function updateBoss(g: Game, e: Entity): void {
   switch (b.st) {
     case "dormant": {
       b.invuln = true;
+      // Dormant and through its intro the body is harmless, without condition (FAIR.minTell, #68 and review B1):
+      // this is the one place the rule lives with the intro below; FEEL.bossCalm governs phase changes only.
+      e.dmg = 0;
       setAnim(e, "idle");
       const p = g.player;
       const near = Math.hypot(p.x - e.x, p.y - e.y) < FEEL.bossWakeRange;
@@ -178,8 +181,8 @@ export function updateBoss(g: Game, e: Entity): void {
     }
     case "intro":
       b.invuln = true;
-      // The intro and phase changes hurt nobody: the boss's body is harmless until it fights (research note 7.3 #5).
-      if (FEEL.bossCalm) e.dmg = 0;
+      // The intro hurts nobody: the boss's body is harmless until it fights (research note 7.3 #5), at least FAIR.minTell.
+      e.dmg = 0;
       e.vx = 0;
       e.facing = e.ai.pdx >= 0 ? 1 : -1;
       setAnim(e, "tell");
@@ -187,7 +190,7 @@ export function updateBoss(g: Game, e: Entity): void {
         b.st = "idle";
         b.invuln = false;
         b.rec = 0.6;
-        if (FEEL.bossCalm) e.dmg = b.contact;
+        e.dmg = b.contact;
       }
       break;
     case "transition":
@@ -308,6 +311,8 @@ export function resetBoss(g: Game): void {
   }
   b.minions = [];
   b.st = "dormant";
+  // endAttack above restored contact; a dormant boss (and its second intro) is harmless again.
+  e.dmg = 0;
   // A shield raised before the player died must not outlive the fight (its pylons crumble).
   shieldTick(e, g);
   b.phase = 0;
