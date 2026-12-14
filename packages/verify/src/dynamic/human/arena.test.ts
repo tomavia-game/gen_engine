@@ -2,8 +2,9 @@
  * Code review 5, B1 follow-up (stream L's evidence run, a job that failed 15 times): a scarecrow arena whose boss wakes
  * only after the last of twelve waves (#68). The main run's boss start is taken when the Stag wakes, but an injection
  * carries no wave state, so every try of the human stage replayed the waves, ran into its time cap with the Stag asleep
- * at full health, and was counted as a lost fight: human.boss_hard. Now a try starts at the fight (fight.ts wakes a
- * boss held behind its waves), and a try that never fights the boss is cut, not lost (steer.test.ts).
+ * at full health, and was counted as a lost fight: human.boss_hard. Now a try starts at the fight (stream L's bot.ts
+ * records a held boss's start with the sim's `bossPhase` injection), and a try that never fights the boss is cut, not
+ * lost (fight.ts `idle`, steer.test.ts).
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
