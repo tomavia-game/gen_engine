@@ -6,21 +6,25 @@ Ceiling: **$300** for model and image calls (owner's decision, 2026-12-14). Ever
 
 | Stream | Share | Reported so far | Notes |
 |---|---|---|---|
-| A evals | $70 | $0 | Whole-game runs on several model line-ups are the largest part |
+| A evals | $70 | $2.00 | Whole-game runs on several model line-ups are the largest part |
 | B visuals | $15 | $0 | Pipeline runs that generate state visuals |
 | C mechanics | $5 | $0 | |
 | D controls | $2 | $0 | |
-| E revise | $12 | $0 | Real-model revision round |
-| F gallery | $10 | $0 | Real-model reuse runs, embeddings |
+| E revise | $12 | $1.11 | Real-model revision round |
+| F gallery | $10 | $2.46 | Real-model reuse runs, embeddings |
 | G difficulty | $8 | $0 | |
 | H telemetry | $1 | $0 | |
-| I art | $60 | $0 | Images; each one is also in `library/ledger.jsonl` |
-| J study | $100 | $0 | Rounds A, B and C on the live site |
-| Reserve | $17 | $0 | Held by the lead session |
-| **Total** | **$300** | **$0** | |
+| I art | $60 | $18.90 | Images; each one is also in `library/ledger.jsonl` |
+| J study | $100 | $11.28 | Rounds A, B and C on the live site |
+| K open worlds | $10 | $0 | Added 07:45 UTC from the reserve; real-model checks of open-world fixes |
+| Reserve | $7 | $0 | Held by the lead session |
+| **Total** | **$300** | **$35.75** | |
 
 ## Log
 
 Newest last: date, stream, what, dollars.
 
 - 2026-12-14, lead: two calls to check the rotated SubQ key, under $0.01.
+- 2026-12-14 07:25 UTC, as reported by the streams: A about $2.00 (image evals on five image models, text suites started), E $0.24 (first real-model revisions), I $0.73 (14 state-visual assets), B, C, D, F, G, H $0. J has not reported round A's cost yet (eight games on the live site; the failed Savant job cost $0).
+- 2026-12-14 07:45 UTC, as reported: J $11.28 (round A on the live site: eight jobs, seven games), F $2.46, E $1.11, A about $2.00, I $0.73. Total $17.58.
+- 2026-12-14 08:00 UTC, as reported: I $18.90 (653 new library assets, about 80 pictures being redone). Others unchanged. Total $35.75.

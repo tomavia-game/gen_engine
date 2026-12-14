@@ -68,6 +68,43 @@ export const VISUAL_STATES: readonly VisualStateDef[] = [
   { id: "vehicle.burning", family: "vehicle", state: "burning", shows: "The body chars in place, large flames, a smoke column.", fx: ["fire", "smoke"], standIn: "char" },
   { id: "vehicle.explode", family: "vehicle", state: "explode", shows: "Flash, fireball, shock ring, debris, rising smoke, shake.", fx: ["explosion", "debris_metal", "smoke"], standIn: "procedural" },
   { id: "vehicle.wreck", family: "vehicle", state: "wreck", shows: "A burnt, crumpled hulk in the vehicle's heading on a scorch mark.", fx: ["scorch", "smoke"], standIn: "char" },
+  // Added by the visual plan (stream B, P5). Each stand-in was checked against render2d and render3d
+  // (which the open-world layers share for entities and effects); rows the runtime does not yet show
+  // everywhere are listed in docs/PIPELINE.md ("The visual plan") as runtime gaps.
+  /** A bomb, a lobbed shot, an exploder, a bomb_lob or rain pattern, a behaviour's `explode` step. */
+  { id: "world.explosion", family: "world", state: "explosion", shows: "Flash, fireball, shock ring and smoke where the blast lands.", fx: ["explosion", "smoke"], standIn: "procedural" },
+  /** A breakable or pylon destroyed, or a weak wall tile broken by a blast or a ground pound. */
+  { id: "object.broken", family: "object", state: "broken", shows: "The object bursts into debris and dust and is gone.", fx: ["debris_wood"], standIn: "procedural" },
+  { id: "object.open", family: "object", state: "open", shows: "A chest or door stands open.", fx: [], standIn: "frame" },
+  { id: "object.closed", family: "object", state: "closed", shows: "A chest or door stands shut.", fx: [], standIn: "frame" },
+  { id: "object.on", family: "object", state: "on", shows: "A switch, plate, torch, beam or jet is on (lit, pressed, firing).", fx: [], standIn: "frame" },
+  { id: "object.off", family: "object", state: "off", shows: "A switch, plate, torch, beam or jet is off.", fx: [], standIn: "frame" },
+  /** Open worlds: a block being chopped, mined or dug. */
+  { id: "block.cracked", family: "block", state: "cracked", shows: "Cracks deepen on the block with each hit, with a ring that fills toward the break.", fx: [], standIn: "procedural" },
+  { id: "block.mined", family: "block", state: "mined", shows: "The block breaks into chips and dust and is gone; a felled tree falls.", fx: ["debris_stone"], standIn: "procedural" },
+  { id: "enemy.hurt", family: "enemy", state: "hurt", shows: "A white flash and a recoil when hit.", fx: [], standIn: "frame" },
+  { id: "enemy.tell", family: "enemy", state: "tell", shows: "The wind-up before an attack: a pulsing tint, then the telegraph.", fx: [], standIn: "frame" },
+  { id: "enemy.dead", family: "enemy", state: "dead", shows: "The body fades out in a burst of light and dust.", fx: [], standIn: "frame" },
+  { id: "enemy.burning", family: "enemy", state: "burning", shows: "Orange tint and small flames while fire burns it.", fx: ["fire"], standIn: "tint" },
+  { id: "enemy.chilled", family: "enemy", state: "chilled", shows: "Pale blue tint while ice slows it.", fx: [], standIn: "tint" },
+  { id: "enemy.poisoned", family: "enemy", state: "poisoned", shows: "Green tint and rising drops while poison hurts it.", fx: [], standIn: "tint" },
+  { id: "enemy.shocked", family: "enemy", state: "shocked", shows: "A stunned wobble after an electric hit.", fx: [], standIn: "frame" },
+  { id: "boss.hurt", family: "boss", state: "hurt", shows: "A white flash when hit.", fx: [], standIn: "frame" },
+  { id: "boss.tell", family: "boss", state: "tell", shows: "The wind-up before each attack, with its telegraph.", fx: [], standIn: "frame" },
+  { id: "boss.dead", family: "boss", state: "dead", shows: "A large burst, a shake and the body fading out.", fx: [], standIn: "frame" },
+  /** A boss with more than one phase. */
+  { id: "boss.phase", family: "boss", state: "phase", shows: "A white flash and a shake as the next phase begins.", fx: [], standIn: "procedural" },
+  /** The `enrage` pattern. */
+  { id: "boss.enraged", family: "boss", state: "enraged", shows: "A pulsing red tint while enraged.", fx: [], standIn: "tint" },
+  { id: "boss.burning", family: "boss", state: "burning", shows: "Orange tint and small flames while fire burns it.", fx: ["fire"], standIn: "tint" },
+  { id: "boss.chilled", family: "boss", state: "chilled", shows: "Pale blue tint while ice slows it.", fx: [], standIn: "tint" },
+  { id: "boss.poisoned", family: "boss", state: "poisoned", shows: "Green tint and rising drops while poison hurts it.", fx: [], standIn: "tint" },
+  { id: "player.hurt", family: "player", state: "hurt", shows: "A red screen flash, sparks, a shake and a flicker while invulnerable.", fx: [], standIn: "frame" },
+  { id: "player.dead", family: "player", state: "dead", shows: "The hero fades out; a ring shows where they come back.", fx: [], standIn: "frame" },
+  { id: "player.burning", family: "player", state: "burning", shows: "Orange tint and small flames while fire burns the hero.", fx: ["fire"], standIn: "tint" },
+  { id: "player.chilled", family: "player", state: "chilled", shows: "Pale blue tint while ice slows the hero.", fx: [], standIn: "tint" },
+  { id: "player.poisoned", family: "player", state: "poisoned", shows: "Green tint and rising drops while poison hurts the hero.", fx: [], standIn: "tint" },
+  { id: "player.shocked", family: "player", state: "shocked", shows: "The hero is stunned for a moment after an electric hit.", fx: [], standIn: "frame" },
 ];
 
 /** What the visual plan found for one game. Small and typed: the evals read it as a metric. */

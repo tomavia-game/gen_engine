@@ -15,6 +15,10 @@ export type ErrorCode =
   | "budget_exhausted"
   /** A creator's note or change request was refused for the content limits; the job did not move. */
   | "refused"
+  /** The game has used all REVISION_LIMITS.perGame revisions (POST /api/games/:id/revise). */
+  | "revision_limit"
+  /** Another revision of this game is running; wait for it to finish. */
+  | "revision_running"
   | "internal";
 
 export interface ApiErrorBody {

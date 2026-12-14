@@ -234,6 +234,9 @@ export const CODES = {
   "playtest.open_finale_home": { severity: "info", desc: "The finale was played from its planned start at home after getting stuck on the way from the previous mission's end (the repair ladder's last rung)." },
   "playtest.open_static_only": { severity: "info", desc: "Missions not played for lack of time; they were checked statically only." },
 
+  /* visual states (the visual plan, docs/PIPELINE.md) */
+  "visual.state_uncovered": { severity: "warn", desc: "A state the game's mechanics can reach (a wreck, an explosion, a status, a broken object) that has neither a runtime stand-in nor art." },
+
   /* checklist and pipeline */
   "checklist.fail": { severity: "error", desc: "A brief checklist requirement is not met." },
   "verify.playtests_skipped": { severity: "info", desc: "No playtest stage ran; the report reflects static checks only." },

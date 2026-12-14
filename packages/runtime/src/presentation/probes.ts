@@ -9,7 +9,7 @@
  * (coverage.test.ts checks those call sites), so `fx2` and `fx3` probe all four renderers'
  * event effects. What only the open layers add is held to source checks.
  */
-import type { EntityView, GameSpec, SimEvent, SimState } from "@gen/spec";
+import { Flag, type EntityView, type GameSpec, type SimEvent, type SimState } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { PALETTES } from "@gen/design";
 import { biomeLook } from "../assets/biomes";
@@ -18,10 +18,15 @@ import { Fx } from "../render2d/fx";
 import { Fx3 } from "../render3d/fx";
 import type { Particles as Particles3 } from "../render3d/particles";
 import { EventMapper } from "../audio/sfx/mapping";
-import { nearestSiren } from "../audio/open/loops";
+import { engineSputters, nearestSiren } from "../audio/open/loops";
+import { nearestFire, nearestFuse } from "../audio/fire";
 import { enemy, entity, testState } from "../audio/testkit";
 import { Notices } from "../ui/notices";
 import { handleOpenEvents, lastMoney } from "../ui/open/status";
+import { fleshEvent, type FleshFx } from "../render2d/open/flesh2d/events";
+import { emptyPlan, planFlesh } from "../render2d/open/flesh2d/plan";
+import { topLook, topLookInit } from "../render2d/open/flesh2d/look";
+import { mockOpenState, mockOpenWorld } from "../render2d/open/mock";
 
 export interface ProbeResult {
   shown: boolean;
@@ -106,7 +111,116 @@ export const sirenLoop: EntityProbe = (e) => {
   return { shown: !!s, what: s ? "siren loop" : "silent" };
 };
 
-export const EVENT_PROBES = { fx2, fx3, audio, hud } as const;
-export const ENTITY_PROBES = { sirenLoop } as const;
+/** The fire crackle loop for anything burning near the camera (audio/fire.ts). */
+export const fireLoop: EntityProbe = (e) => {
+  const f = nearestFire({ ...audioState, entities: [entity({}), e] });
+  return { shown: !!f, what: f ? "fire crackle loop" : "silent" };
+};
+
+/** The burning-vehicle loop for the fuse: crackle and a hiss rising to the blast (audio/fire.ts). */
+export const fuseLoop: EntityProbe = (e) => {
+  const f = nearestFuse({ ...audioState, entities: [entity({}), e] });
+  return { shown: !!f, what: f ? `fuse loop (crackle, hiss at ${Math.round(f.fuse * 100)}%)` : "silent" };
+};
+
+/** The engine of the vehicle the player drives, sputtering at the smoking stage (audio/open/loops.ts). */
+export const sputter: EntityProbe = (e) => {
+  const vehicle = { entity: e.id, ref: e.ref, name: "", kind: "car", hp: e.hp, maxHp: e.maxHp, speed: 4, maxSpeed: 10, owned: true, weapon: "" };
+  const st = { ...audioState, entities: [entity({}), e], open: { vehicle } } as unknown as SimState;
+  const on = engineSputters(st);
+  return { shown: on, what: on ? "engine sputter" : "steady engine" };
+};
+
+/** A vehicle going up: the sim's tick (explosion with source, destruct to wreck) through the real mapper. */
+export const vehicleBlast: EntityProbe = (e) => {
+  const tick: SimEvent[] = [
+    { t: "explosion", x: e.x, y: e.y, r: 2.5, element: "fire", source: e.id },
+    { t: "destruct", id: e.id, kind: "vehicle", ref: e.ref, stage: "wreck", from: "burning", x: e.x, y: e.y, dir: 0, cause: "blast" },
+  ];
+  const calls = new EventMapper(spec).map(tick, audioState, 0);
+  const blast = calls.some((c) => c.sound === "veh_blast" && c.duck);
+  return { shown: blast, what: calls.map((c) => `${c.sound}${c.duck ? " (ducks the rest)" : ""}`).join(", ") || "silent" };
+};
+
+/* ------------------------------------------------- the 2D open-world flesh layer */
+
+const valeSpec: GameSpec = OPEN_FIXTURES.open_sundered_vale!;
+let fleshBase: { city: SimState; vale: SimState } | null = null;
+/** A state of the mock open world (render2d/open/mock.ts), built once and cloned per probe. */
+function fleshState(survival: boolean): SimState {
+  fleshBase ??= {
+    city: mockOpenState(spec, mockOpenWorld(spec), 12),
+    vale: mockOpenState(valeSpec, mockOpenWorld(valeSpec), 12),
+  };
+  return structuredClone(survival ? fleshBase.vale : fleshBase.city);
+}
+
+/** The state an event leaves behind for the layer to draw: the speaker's line, the companion, the watchers, the line out. */
+function stateAfter(ev: SimEvent, st: SimState): void {
+  const o = st.open!;
+  const me = st.entities.find((e) => e.id === st.player.entity)!;
+  const ents = st.entities as EntityView[];
+  const npc = (over: Partial<EntityView>): EntityView => {
+    const e: EntityView = { ...me, id: 900 + ents.length, kind: "npc", ref: "x", x: me.x + 2, y: me.y + 1, flags: 0, ...over };
+    ents.push(e);
+    return e;
+  };
+  switch (ev.t) {
+    case "say": npc({ id: ev.id, say: ev.text }); break;
+    case "world_event": if (ev.state === "start") o.event = { kind: ev.kind, text: ev.text, x: ev.x, y: ev.y, timeLeft: 20 }; break;
+    case "companion": {
+      const e = npc({ ref: ev.npc, flags: ev.state === "left" ? 0 : Flag.Ally });
+      if (ev.state === "left") break;
+      o.companions = [{ npc: ev.npc, name: ev.npc, entity: e.id, hp: 10, maxHp: 10, state: ev.state === "down" ? "down" : "follow" }];
+      break;
+    }
+    case "stealth": {
+      const notice = ev.state === "spotted" ? 1 : ev.state === "noticed" ? 0.6 : 0;
+      const w = npc({ kind: "enemy" });
+      o.stealth = { sneaking: true, notice, watchers: [{ entity: w.id, x: w.x, y: w.y, dir: Math.PI, range: 6, cone: 60, notice }] };
+      break;
+    }
+    case "tame": npc({ kind: "creature", ref: ev.creature, flags: Flag.Tame | Flag.Ally }); break;
+    case "grown": o.needs = { crops: [ev.x, ev.y, 3, 3] }; break;
+    case "fish": if (ev.state === "cast" || ev.state === "bite") o.needs = { fishing: { state: ev.state === "bite" ? "bite" : "wait", x: me.x + 3, y: me.y } }; break;
+  }
+}
+
+/**
+ * The 2D open-world fallback's layer for the fleshed-out systems (render2d/open/flesh2d/): the
+ * event's one-shot effects through a recording sink, and what the layer's plan draws for the state
+ * the event leaves behind (bubbles, badges, cones, the event beacon, the fishing line, crops).
+ */
+export const flesh2d: EventProbe = (ev) => {
+  const survival = ev.t === "tame" || ev.t === "grown" || ev.t === "fish" || ev.t === "block";
+  const st = fleshState(survival);
+  stateAfter(ev, st);
+  let calls = 0;
+  const lights: FleshFx["lights"] = [];
+  const count = () => void calls++;
+  const sink: FleshFx = { dust: count, sparks: count, ring: count, glow: count, stars: count, debris: count, droplets: count, handle: count, lights };
+  fleshEvent(sink, ev, { state: st, spec: survival ? valeSpec : spec, water: 0x3a7ab0, bobber: null });
+  const p = planFlesh(st, emptyPlan());
+  return summary([
+    ["effects", calls], ["temporary light", lights.length],
+    ["bubble", p.nBubbles], ["badge", p.nBadges], ["sight cone", p.nCones], ["alert", p.cones.slice(0, p.nCones).filter((c) => c.alert).length],
+    ["event beacon", p.beacon.on], ["fishing line", p.line.on], ["crop", p.crops.length / 4],
+  ]);
+};
+
+/** How the 2D open-world fallback draws an entity with a flag: its badge in the flesh plan, and its top-view look (lift, dimming). */
+export const look2d: EntityProbe = (e) => {
+  const st = fleshState(false);
+  (st.entities as EntityView[]).push(e);
+  const p = planFlesh(st, emptyPlan());
+  const badge = p.badges.slice(0, p.nBadges).find((b) => b.id === e.id);
+  const l = topLook(e.flags, e.z, topLookInit());
+  return summary([
+    [`badge ${badge?.kind ?? ""}`.trim(), !!badge], ["roof lift and drop shadow", l.shadowDx > 0 && l.z < e.z], ["dimmed and crouched", l.alpha < 1 && l.squash < 0],
+  ]);
+};
+
+export const EVENT_PROBES = { fx2, fx3, audio, hud, flesh2d } as const;
+export const ENTITY_PROBES = { sirenLoop, fireLoop, fuseLoop, sputter, vehicleBlast, look2d } as const;
 export type EventProbeName = keyof typeof EVENT_PROBES;
 export type EntityProbeName = keyof typeof ENTITY_PROBES;

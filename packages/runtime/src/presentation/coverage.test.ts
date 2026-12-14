@@ -55,12 +55,14 @@ describe("presentation coverage: the table follows the sim contract", () => {
   });
 
   it("skips planned rows until their kind lands, then holds them like any other", () => {
-    // destruct and Flag.Wrecked were written as planned rows before stream C landed them.
-    const before = parseSimContract(simText.replace(/\|\s*\{ t: "destruct";[^{}]*\}/, "").replace(/Wrecked:\s*1\s*<<\s*\d+,/, ""));
-    const waiting = checkContract(before, table).waiting;
-    expect(waiting).toContain("event:destruct:gone");
-    expect(waiting).toContain("flag:Wrecked");
-    expect(checkContract(before, table).stale).toEqual([]);
+    // destruct and Flag.Wrecked were written as planned rows before stream C landed them; they are normal rows now.
+    expect(table.filter((r) => r.planned).map((r) => r.id)).toEqual([]);
+    const soon = [...table, { id: "event:zz_soon:a", planned: "a later stream" }, { id: "flag:ZzSoon", planned: "a later stream" }];
+    const before = checkContract(ev.contract, soon);
+    expect(before.waiting).toEqual(["event:zz_soon:a", "flag:ZzSoon"]);
+    expect(before.stale).toEqual([]);
+    const landed = checkContract(parseSimContract(withFlag("ZzSoon")), soon);
+    expect(landed.waiting).toEqual(["event:zz_soon:a"]);
     expect(ev.check.waiting).toEqual([]);
     expect(requiredRowIds(ev.contract).events).toContain("event:destruct:gone");
   });
@@ -105,6 +107,15 @@ describe("presentation coverage: rules of the table", () => {
   it("probes the open worlds through the shared effect handlers, which both renderers call for every event", () => {
     expect(codeOf("render2d/Renderer2D.ts")).toMatch(/for \(const ev of events\) \{\s*this\.fx\.handle\(ev\);/);
     expect(codeOf("render3d/Renderer3D.ts")).toMatch(/for \(const ev of events\) \{\s*this\.fx\.handle\(ev\);/);
+  });
+
+  it("runs the 2D open-world flesh layer that the flesh2d and look2d probes test", () => {
+    // Renderer2D hands the open scene its effects, overlay and events; the scene runs the layer; the entity layer applies topLook.
+    expect(codeOf("render2d/Renderer2D.ts")).toMatch(/buildOpenScene\([^)]*\{ fx: this\.fx, overlay: this\.entities\.overlay \}\)/);
+    expect(codeOf("render2d/Renderer2D.ts")).toMatch(/this\.cur\.open\?\.frame\([^)]*, events\)/);
+    expect(codeOf("render2d/open/index.ts")).toMatch(/fl\.frame\(state, events, dt, flesh\?\.fx/);
+    expect(codeOf("render2d/open/flesh2d/layer.ts")).toMatch(/fleshEvent\(fx, ev, w\)[\s\S]*planFlesh\(state, this\.plan\)/);
+    expect(codeOf("render2d/entities.ts")).toMatch(/topLook\(top \? e\.flags : 0/);
   });
 });
 

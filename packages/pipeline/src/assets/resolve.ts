@@ -20,6 +20,7 @@ import { timed, type Run } from "../stages/context";
 import { entitySlots, type SlotNeed } from "./slots";
 import { allNeeds, referencedAssets, resolveNeeds, type Candidate } from "./offline";
 import { figureOf, fitsFigure, isCastSlot } from "./figure";
+import { resolveStateSlots } from "./states";
 
 export const STYLE_BIBLE =
   "Hand-painted storybook 2D game art: soft gouache and watercolor texture, clean readable silhouette, thin dark warm-brown ink outline of even weight, gentle three-tone shading with light from the upper left, rich slightly muted colors. No text, no watermark, no ground shadow, no scenery.";
@@ -113,12 +114,23 @@ export class AssetJob {
     return this.titleHero;
   }
 
-  /** Match entity slots and generate the priority sprites from the preview spec, in the background. */
-  startEarly(preview: GameSpec): void {
+  /**
+   * Slots already decided (a revision keeps the art the game had, revise/assets.ts): matching and finish()
+   * leave them exactly as given, and other characters are matched around them.
+   */
+  keep(slots: ResolvedAssets["slots"]): void {
+    for (const [k, slot] of Object.entries(slots)) this.picks.set(k, { slot, fit: "good", candidates: [] });
+  }
+
+  /**
+   * Match entity slots and generate the priority sprites from the preview spec, in the background.
+   * `sprites: false` matches only (no images are generated: a revision costs text calls only).
+   */
+  startEarly(preview: GameSpec, opts: { sprites?: boolean } = {}): void {
     this.early = (async () => {
       await this.loadLibrary();
       await this.matchEntities(preview);
-      await this.generateSprites(preview);
+      if (opts.sprites !== false) await this.generateSprites(preview);
     })().catch((err) => this.run.log(`[assets] early pass failed: ${String((err as Error).message).slice(0, 200)}`));
   }
 
@@ -288,6 +300,8 @@ export class AssetJob {
       slots.titlecard = tc.slot;
       extra.push(tc.asset);
     }
+    // State visuals (stream B): fx:* and the directional class wrecks, offline, after every other slot.
+    resolveStateSlots(spec, this.manifest, slots);
     const resolved: ResolvedAssets = { base: this.run.host.cdnBase, slots, assets: referencedAssets(this.manifest, slots, extra) };
     if (worldError) this.run.notes.push(`world slots unavailable: buildWorld failed (${worldError})`);
     return { resolved, spec: applyToSpec(spec, resolved), ...(worldError ? { worldError } : {}) };

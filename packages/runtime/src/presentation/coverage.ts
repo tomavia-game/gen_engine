@@ -64,6 +64,8 @@ const LOOK = W("a look, not a sound");
 const IN_WORLD = W("shown in the world, not HUD news");
 
 const F2 = P("fx2"), F3 = P("fx3"), A = P("audio"), H = P("hud");
+/** The 2D open-world fallback's flesh layer (render2d/open/flesh2d/): event effects and what its plan draws. */
+const FL2 = (note: string) => P("flesh2d", note);
 
 // Files, relative to packages/runtime/src.
 const R2D = "render2d/Renderer2D.ts", R3D = "render3d/Renderer3D.ts";
@@ -73,6 +75,8 @@ const VEH3 = "render3d/open/vehicles.ts", VEH2 = "render2d/open/vehicles.ts", OP
 const LIFE3 = "render3d/open/flesh/life.ts", STORY3 = "render3d/open/flesh/story.ts", WILD3 = "render3d/open/flesh/wild.ts";
 const EXPL3 = "render3d/open/flesh/explore.ts", CITY3 = "render3d/open/flesh/city.ts", ITEMS3 = "render3d/open/flesh/items.ts";
 const OHUD = "ui/open/OpenHud.tsx", STORYH = "ui/open/flesh/StoryHud.tsx", LIFEH = "ui/open/flesh/LifeHud.tsx", WILDH = "ui/open/flesh/WildHud.tsx";
+/** The sim writes the tame toast itself (path relative to packages/runtime/src). */
+const TAME_SIM = "../../sim/src/open/wild/tame.ts";
 const CITYH = "ui/open/flesh/CityHud.tsx", EXPLH = "ui/open/flesh/ExploreHud.tsx", CLARH = "ui/open/flesh/ClarityHud.tsx";
 
 /** All four renderers by the shared effect handlers (both open renderers run them too; see probes.ts). */
@@ -121,7 +125,7 @@ export const SAMPLES: { [K in SimEvent["t"]]: Extract<SimEvent, { t: K }> } = {
   crime: { t: "crime", crime: "theft", x: 11, y: 5 },
   weapon: { t: "weapon", weapon: "pistol", state: "reload" },
   money: { t: "money", n: 50, total: 120 },
-  rep: { t: "rep", faction: "f", value: 40, attitude: "friendly" },
+  rep: { t: "rep", faction: "nightjar", value: -35, attitude: "hostile" },
   mission: { t: "mission", quest: "q", state: "passed", title: "Q", text: "", reward: 50 },
   race: { t: "race", quest: "q", i: 1, of: 6, x: 11, y: 5 },
   clock: { t: "clock", phase: "night", day: 1 },
@@ -176,7 +180,7 @@ const EVENT_ROWS: Row[] = [
   ev("spawn", null, { ...FX4, audio: A, hud: IN_WORLD }),
   ...MOVE_FX.map((fx) => ev("move_fx", fx, {
     r2d: F2,
-    r3d: fx === "wall_jump" ? G("render3d/fx.ts has no wall_jump case (falls to default) and Renderer3D does not call onJump for it: add dust at the wall and the jump squash") : F3,
+    r3d: F3,
     open3d: fx === "wall_jump" ? W("side view only: open worlds are top view") : F3,
     open2d: fx === "wall_jump" ? W("side view only: open worlds are top view") : F2,
     audio: A,
@@ -263,7 +267,7 @@ const EVENT_ROWS: Row[] = [
   })),
   ...(["empty", "pickup"] as const).map((s) => ev("weapon", s, { ...NW4, audio: A, hud: H })),
   ev("money", null, { ...NW4, audio: A, hud: H }),
-  ev("rep", null, { ...NW4, audio: A, hud: G("no notice when a faction's standing or attitude changes (hostile, neutral, friendly): add a small card naming the faction and what it means") }),
+  ev("rep", null, { ...NW4, audio: A, hud: H }),
   ev("mission", "offered", { ...NW4, audio: A, hud: S("ui/open/MissionCards.tsx", /state\.open\?\.offer/, "the offer card follows mode offer") }),
   ev("mission", "started", { ...NW4, audio: A, hud: W("the quest event of the same tick shows the New objective card") }),
   ev("mission", "passed", { ...NW4, audio: A, hud: H }),
@@ -271,7 +275,7 @@ const EVENT_ROWS: Row[] = [
   ...(["retry", "abandoned"] as const).map((s) => ev("mission", s, { ...NW4, audio: A, hud: H })),
   ev("race", null, {
     r2d: REG, r3d: REG,
-    open3d: G("passing a race gate shows nothing at the gate: add a burst and a ring at x, y"), open2d: G("passing a race gate shows nothing at the gate: add a burst and a ring at x, y"),
+    open3d: G("passing a race gate shows nothing at the gate: add a burst and a ring at x, y"), open2d: FL2("a gold ring burst, stars and a light at the gate"),
     audio: A, hud: H,
   }),
   ...(["dawn", "day", "dusk", "night"] as const).map((p) => ev("clock", p, {
@@ -280,47 +284,47 @@ const EVENT_ROWS: Row[] = [
   }, "phase")),
   ev("discover", null, { ...NW4, audio: A, hud: H }),
   ev("save", null, { ...NW4, audio: A, hud: W("the shell shows 'Saved' once the browser write succeeded") }),
-  ev("block", "hit", { r2d: REG, r3d: REG, open3d: S(OW3, /ev\.t === "block"/, "crack overlay and chips"), open2d: G("a block being mined shows nothing until it is gone: add chips and a crack (render2d has no block case)"), audio: A, hud: IN_WORLD }),
-  ev("block", "mined", { r2d: REG, r3d: REG, open3d: S(OW3, /ev\.t === "block"/, "the block clears with dust"), open2d: G("the cell just clears through edits: add debris and dust in the block's colour"), audio: A, hud: IN_WORLD }),
-  ev("block", "placed", { r2d: REG, r3d: REG, open3d: S(OW3, /ev\.t === "block"/, "the block appears with a puff"), open2d: S(OPEN2, /applyEdits\(area/, "the cell is redrawn with the block; no puff"), audio: A, hud: IN_WORLD }),
+  ev("block", "hit", { r2d: REG, r3d: REG, open3d: S(OW3, /ev\.t === "block"/, "crack overlay and chips"), open2d: FL2("chips in the block's colour, a flash and a crack over the tile that deepens with progress"), audio: A, hud: IN_WORLD }),
+  ev("block", "mined", { r2d: REG, r3d: REG, open3d: S(OW3, /ev\.t === "block"/, "the block clears with dust"), open2d: FL2("debris in the block's colour, dust, a ring and a small shake; the cell clears through edits"), audio: A, hud: IN_WORLD }),
+  ev("block", "placed", { r2d: REG, r3d: REG, open3d: S(OW3, /ev\.t === "block"/, "the block appears with a puff"), open2d: FL2("the cell is redrawn with the block and a puff of dust"), audio: A, hud: IN_WORLD }),
   ev("craft", null, { ...NW4, audio: A, hud: H }),
-  ev("say", null, { r2d: REG, r3d: REG, open3d: S(LIFE3, /e\.say/, "a speech bubble over the speaker"), open2d: G("no speech bubbles in the 2D fallback: draw EntityView.say over the speaker"), audio: A, hud: W("drawn in the world over the speaker") }),
-  ev("world_event", "start", { r2d: REG, r3d: REG, open3d: S(LIFE3, /state\.open\?\.event/, "a marker over the street event"), open2d: G("no street event marker in the 2D fallback"), audio: A, hud: S(LIFEH, /state\.open\?\.event|open\.event/, "the street event card") }),
+  ev("say", null, { r2d: REG, r3d: REG, open3d: S(LIFE3, /e\.say/, "a speech bubble over the speaker"), open2d: FL2("a speech bubble with the line over the speaker, fading in and out"), audio: A, hud: W("drawn in the world over the speaker") }),
+  ev("world_event", "start", { r2d: REG, r3d: REG, open3d: S(LIFE3, /state\.open\?\.event/, "a marker over the street event"), open2d: FL2("a pulsing blue ring and a \"!\" marker where the event is, gone with the event"), audio: A, hud: S(LIFEH, /state\.open\?\.event|open\.event/, "the street event card") }),
   ...(["done", "missed"] as const).map((s) => ev("world_event", s, { r2d: REG, r3d: REG, open3d: W("the result is a HUD card; the marker leaves with the event"), open2d: W("the result is a HUD card"), audio: A, hud: H })),
   ...(["joined", "left", "down", "up"] as const).map((s) => ev("companion", s, {
     r2d: REG, r3d: REG,
     open3d: S(LIFE3, /state\.open\?\.companions/, s === "down" ? "a cross over a downed companion" : "a marker over each companion"),
-    open2d: G("companions are not marked in the 2D fallback (no ally ring, no down cross)"),
+    open2d: FL2(s === "down" ? "a red ring and a red cross over the downed companion" : s === "left" ? "a puff where the companion leaves; the ring goes" : "a green ring at the feet and a chevron overhead, with a burst"),
     audio: A, hud: S(LIFEH, /state\.open\?\.companions/, "the companion list"),
   })),
   ev("call", null, { ...NW4, audio: A, hud: S(STORYH, /CallView|\.call\b/, "the call card") }),
   ev("act", null, { ...NW4, audio: A, hud: H }),
   ...(["hidden", "noticed", "spotted"] as const).map((s) => ev("stealth", s, {
-    r2d: REG, r3d: REG, open3d: S(STORY3, /state\.open\?\.stealth/, "sight cones fill with notice"), open2d: G("no sight cones or notice in the world in the 2D fallback"),
+    r2d: REG, r3d: REG, open3d: S(STORY3, /state\.open\?\.stealth/, "sight cones fill with notice"), open2d: FL2(s === "hidden" ? "amber sight cones on the ground" : s === "noticed" ? "cones warm toward red and a \"?\" over the watcher" : "red cones and a pulsing \"!\" over the watcher"),
     audio: A, hud: S(STORYH, /state\.open\?\.stealth/, "the notice meter"),
   })),
   ...(["up", "down", "zip", "vault"] as const).map((s) => ev("climb", s, {
     r2d: REG, r3d: REG, open3d: S(VM, /ev\.t === "climb"/, "the hands reach; the body is drawn at roof height (Flag.Raised)"),
-    open2d: G("render2d ignores Flag.Raised and climb events: the player on a roof is drawn at street level and a climb, zip or vault shows nothing"),
+    open2d: FL2(s === "zip" ? "a pale streak of sparks and a ring" : s === "vault" ? "a scuff of dust" : "dust at the wall and a pale ring; the body lifts onto the roof (Flag.Raised)"),
     audio: A, hud: IN_WORLD,
   })),
   ev("secret", null, {
     r2d: REG, r3d: REG,
     open3d: G("the secret's glint just goes out (explore.ts foundIds): add a burst and a light where it was found"),
-    open2d: G("the glint just goes out (marks.ts): add a burst where it was found"),
+    open2d: FL2("a burst of glints, a glow and a light where it was; the glint goes out"),
     audio: A, hud: S(EXPLH, /v\.found/, "the found counter"),
   }),
   ...(["enter", "leave"] as const).map((s) => ev("building", s, {
-    r2d: REG, r3d: REG, open3d: G("going in or out of an ordinary building shows nothing at the door (no door swing, no fade)"), open2d: G("as open3d"),
+    r2d: REG, r3d: REG, open3d: G("going in or out of an ordinary building shows nothing at the door (no door swing, no fade)"), open2d: FL2("a warm flash of light at the door"),
     audio: A, hud: IN_WORLD,
   })),
   ...(["low", "empty"] as const).map((s) => ev("need", s, { ...NW4, audio: A, hud: S(WILDH, /hunger/, "the needs bars, red below a third") })),
   ev("need", "ok", { ...NW4, audio: W("recovering needs no cue"), hud: S(WILDH, /hunger/, "the needs bars") }),
   ev("eat", null, { ...NW4, open3d: S(VM, /showFood\(/, "the hands show the food"), audio: A, hud: S(WILDH, /hunger/, "the needs bar refills") }),
-  ev("tame", null, { ...NW4, open3d: S(WILD3, /Flag\.Tame/, "a tamed animal gets its collar"), open2d: G("a tamed animal looks the same as a wild one in the 2D fallback"), audio: A, hud: G("no HUD notice of its own: relies on the sim's toast; add a card naming the animal and what it does now") }),
-  ev("grown", null, { r2d: REG, r3d: REG, open3d: S(WILD3, /needs\?\.crops/, "crop cards grow by stage"), open2d: G("crops are not drawn by stage in the 2D fallback: a ripe crop looks like a seedling"), audio: A, hud: IN_WORLD }),
-  ...(["cast", "bite", "miss"] as const).map((s) => ev("fish", s, { ...NW4, open3d: S(WILD3, /needs\?\.fishing/, "the line and bobber, red on a bite"), open2d: G("no fishing line or bobber in the 2D fallback"), audio: A, hud: S("input/prompts.ts", /needs\?\.fishing\?\.state === "bite"/, "the prompt stack shows the fishing prompt, urgent on a bite") })),
-  ev("fish", "catch", { ...NW4, open3d: S(ITEMS3, /ev\.t === "fish"/, "the caught fish is held up"), open2d: G("a catch shows nothing in the 2D fallback"), audio: A, hud: S("input/prompts.ts", /needs\?\.fishing\?\.state === "bite"/, "the prompt stack shows the fishing prompt, urgent on a bite") }),
+  ev("tame", null, { ...NW4, open3d: S(WILD3, /Flag\.Tame/, "a tamed animal gets its collar"), open2d: FL2("a burst of pink stars and a ring; then a heart overhead and a pink collar ring"), audio: A, hud: S(TAME_SIM, /g\.emit\(\{ t: "toast", text \}\);\s*\}\s*g\.emit\(\{ t: "tame"/, "the sim's toast of the same tick names the animal and what it does now (follows you, stays, gives an item); a card would say it twice") }),
+  ev("grown", null, { r2d: REG, r3d: REG, open3d: S(WILD3, /needs\?\.crops/, "crop cards grow by stage"), open2d: FL2("crops drawn by stage on tilled soil (shoots, green heads, gold heads) and a sparkle when grown"), audio: A, hud: IN_WORLD }),
+  ...(["cast", "bite", "miss"] as const).map((s) => ev("fish", s, { ...NW4, open3d: S(WILD3, /needs\?\.fishing/, "the line and bobber, red on a bite"), open2d: FL2(s === "miss" ? "a ripple where the bobber was" : "the line and bobber from the player, red and dipping on a bite, with a splash"), audio: A, hud: S("input/prompts.ts", /needs\?\.fishing\?\.state === "bite"/, "the prompt stack shows the fishing prompt, urgent on a bite") })),
+  ev("fish", "catch", { ...NW4, open3d: S(ITEMS3, /ev\.t === "fish"/, "the caught fish is held up"), open2d: FL2("a splash of droplets at the bobber and stars over the player"), audio: A, hud: S("input/prompts.ts", /needs\?\.fishing\?\.state === "bite"/, "the prompt stack shows the fishing prompt, urgent on a bite") }),
   ...(["start", "step", "done", "failed"] as const).map((s) => ev("job", s, { ...NW4, open3d: S(CITY3, /o\?\.job/, "the job's target marker"), audio: A, hud: S(CITYH, /\.job\b/, "the job panel") })),
   ...(["bought", "income"] as const).map((s) => ev("property", s, { ...NW4, open3d: S(CITY3, /o\?\.properties/, "the property sign turns owned"), audio: A, hud: S(CITYH, /propert/, "the property prompt and bank") })),
   ev("busted", null, { ...NW4, audio: A, hud: H }),
@@ -339,25 +343,29 @@ const DESTRUCT3: Record<(typeof DESTRUCT_STAGES)[number], Cell> = {
   gone: S(VEH3, /GHOST_S/, "the husk sinks away over about a second instead of popping"),
 };
 
-/** Rows written ahead of stream C's sim contract (agreed 2026-12-14; in sim.ts since C's commit 12f3ef1). */
+/** Stream C's destruction stages (destruction.ts; in sim.ts since C's commit 12f3ef1). */
 const DESTRUCT_STAGES = ["intact", "dented", "smoking", "burning", "wreck", "gone"] as const;
-const PLANNED_ROWS: Row[] = [
+/** Only open worlds spawn vehicles (packages/sim/src/open/vehicles/), so a regional renderer never draws one. */
+const VEH_ONLY = W("vehicles exist only in open worlds: a regional game has none to damage or wreck");
+const DESTRUCT_ROWS: Row[] = [
   ...DESTRUCT_STAGES.map((stage): Row => ({
-    id: `event:destruct:${stage}`, family: "event", planned: "stream C: {t:\"destruct\", stage}",
+    id: `event:destruct:${stage}`, family: "event", sample: { ...SAMPLES.destruct, stage },
     cells: {
-      r2d: G("planned destruct stage: no presenter reads it yet"), r3d: REG,
+      r2d: VEH_ONLY, r3d: VEH_ONLY,
       open3d: DESTRUCT3[stage], open2d: G(`planned: show the ${stage} stage change (P4)`),
-      audio: stage === "intact" ? W("returning to intact needs no cue") : G(`planned: a sound for the ${stage} stage (P6)`),
+      audio: stage === "intact" ? W("returning to intact needs no cue") : stage === "gone" ? W("a husk taken away out of sight needs no sound") : A,
       hud: W("a change in the world, not HUD news"),
     },
   })),
-  {
-    id: "flag:Wrecked", family: "flag", planned: "stream C: Flag.Wrecked (1 << 23)",
-    cells: { r2d: REG, r3d: REG, open3d: S(WPLAN3, /case "wreck":/, "the husk: charred and crumpled in its heading, thin smoke dying over 20 s, a scorch mark"), open2d: G("planned: as open3d in the 2D fallback (P4)"), audio: W("a silent hulk"), hud: W("a thing in the world") },
-  },
 ];
 
 /* --------------------------------------------------------------- flag rows */
+
+/** A vehicle on its fuse: 0 hp, `Flag.Wrecking`, the blast circle half way. */
+const FUSE_CAR: EntityView = {
+  ...SAMPLE_ENTITY, id: 31, kind: "vehicle", ref: "courier_van", hp: 0, maxHp: 40, flags: Flag.Wrecking,
+  telegraphs: [{ shape: "circle", x: 12, y: 5, r: 2.5, w: 0, dir: 0, t: 0.5 }],
+};
 
 function flag(key: string, cells: Cells, entity?: EntityView): Row {
   return { id: `flag:${key}`, family: "flag", cells, ...(entity ? { entity } : {}) };
@@ -369,10 +377,10 @@ const NOHUD = W("a look on the entity");
 const FLAG_ROWS: Row[] = [
   flag("Invulnerable", { ...ENT(/Flag\.Invulnerable/, "the player blinks"), audio: LOOK, hud: NOHUD }),
   flag("Grounded", { r2d: S(E2, /Flag\.Grounded/, "landing squash and shadow"), r3d: W("physics state: the shadow follows the height"), open3d: W("physics state"), open2d: S(E2, /Flag\.Grounded/, "as r2d"), audio: W("landing sounds come from move_fx"), hud: W("physics state") }),
-  flag("Burning", { ...ENT(/Flag\.Burning/, "tint and flame particles"), audio: G("no crackle on a burning entity: add a quiet fire loop near the camera"), hud: NOHUD }),
+  flag("Burning", { ...ENT(/Flag\.Burning/, "tint and flame particles"), audio: P("fireLoop"), hud: NOHUD }, { ...SAMPLE_ENTITY, flags: Flag.Burning }),
   flag("Chilled", { ...ENT(/Flag\.Chilled/, "blue tint"), audio: LOOK, hud: NOHUD }),
   flag("Poisoned", { ...ENT(/Flag\.Poisoned/, "green tint and bubbles"), audio: LOOK, hud: NOHUD }),
-  flag("Stunned", { ...ENT(/e\.anim === "stun"/, "read through anim stun: the body wobbles"), audio: LOOK, hud: NOHUD }),
+  flag("Stunned", { ...ENT(/const stunned = \w+ && isStunned\(e\)/, "a foe's anim stun or the player's flag: the body wobbles under circling stars (assets/stateLook.ts)"), audio: LOOK, hud: NOHUD }),
   flag("Shielded", { ...ENT(/Flag\.Shielded/, "a shield bubble"), audio: LOOK, hud: NOHUD }),
   flag("Hidden", { ...ENT(/Flag\.Hidden/, "not drawn"), audio: W("hidden things are silent"), hud: NOHUD }),
   flag("Flying", { ...ENT(/Flag\.Flying/, "hover bob and a detached shadow"), audio: LOOK, hud: NOHUD }),
@@ -388,16 +396,17 @@ const FLAG_ROWS: Row[] = [
   flag("Pursuing", { r2d: REG, r3d: REG, open3d: W("pursuers look like themselves; the pursuit shows through sirens and the wanted meter"), open2d: W("as open3d"), audio: W("sirens carry it"), hud: S(OHUD, /state\.open\?\.wanted/, "the wanted meter") }),
   flag("Neutral", { ...ENT(/Flag\.Hostile/, "neutral shows as no red outline and no health bar"), audio: LOOK, hud: NOHUD }),
   flag("Owned", { r2d: REG, r3d: REG, open3d: G("the player's own vehicle is not marked in 3D (the 2D fallback lights its headlights at night)"), open2d: S(VEH2, /Flag\.Owned/, "headlights at night"), audio: LOOK, hud: W("the map marks the player's vehicle") }),
+  flag("Wrecked", { r2d: VEH_ONLY, r3d: VEH_ONLY, open3d: S(WPLAN3, /case "wreck":/, "the husk: charred and crumpled in its heading, thin smoke dying over 20 s, a scorch mark"), open2d: G("planned: as open3d in the 2D fallback (P4)"), audio: W("a silent hulk"), hud: W("a thing in the world") }),
   flag("Wrecking", {
     r2d: REG, r3d: REG,
     open3d: S(WPLAN3, /case "burning":/, "charred body in its heading, large flames, a dark smoke column, a flickering light, the ground darkening"),
     open2d: G("the fuse: legacy upright wreck art, darkened, a flicker light; needs top-down char, flames, smoke (P4)"),
-    audio: G("no fire crackle or hiss while the fuse burns: add a loop that rises to the blast"), hud: W("the sim's telegraph circle shows the blast radius in the world"),
-  }),
-  flag("Ally", { r2d: REG, r3d: REG, open3d: S(LIFE3, /state\.open\?\.companions/, "a marker over companions"), open2d: G("allies are not marked in the 2D fallback"), audio: LOOK, hud: S(LIFEH, /state\.open\?\.companions/, "the companion list") }),
-  flag("Tame", { r2d: REG, r3d: REG, open3d: S(WILD3, /Flag\.Tame/, "a collar on a tamed animal"), open2d: G("a tamed animal looks wild in the 2D fallback"), audio: LOOK, hud: NOHUD }),
-  flag("Sneaking", { r2d: REG, r3d: REG, open3d: G("the sneaking player looks the same: add a crouch (lower, slower bob) or a dimmed body"), open2d: G("as open3d"), audio: W("quiet by nature"), hud: S(STORYH, /sneaking/, "the notice meter says Sneaking") }),
-  flag("Raised", { r2d: REG, r3d: REG, open3d: S(E3, /Flag\.Raised/, "drawn at roof height"), open2d: G("render2d ignores Flag.Raised: a player or foe on a roof is drawn at street level; add a lift and a drop shadow"), audio: LOOK, hud: NOHUD }),
+    audio: P("fuseLoop"), hud: W("the sim's telegraph circle shows the blast radius in the world"),
+  }, FUSE_CAR),
+  flag("Ally", { r2d: REG, r3d: REG, open3d: S(LIFE3, /state\.open\?\.companions/, "a marker over companions"), open2d: P("look2d", "a green ring and chevron"), audio: LOOK, hud: S(LIFEH, /state\.open\?\.companions/, "the companion list") }, { ...SAMPLE_ENTITY, id: 31, kind: "npc", ref: "rook", flags: Flag.Ally }),
+  flag("Tame", { r2d: REG, r3d: REG, open3d: S(WILD3, /Flag\.Tame/, "a collar on a tamed animal"), open2d: P("look2d", "a heart overhead and a pink collar ring"), audio: LOOK, hud: NOHUD }, { ...SAMPLE_ENTITY, id: 32, kind: "creature", ref: "fox_pup", flags: Flag.Tame | Flag.Ally }),
+  flag("Sneaking", { r2d: REG, r3d: REG, open3d: G("the sneaking player looks the same: add a crouch (lower, slower bob) or a dimmed body"), open2d: P("look2d", "dimmed and crouched (entities.ts applies topLook)"), audio: W("quiet by nature"), hud: S(STORYH, /sneaking/, "the notice meter says Sneaking") }, { ...SAMPLE_ENTITY, id: 33, kind: "player", ref: "player", flags: Flag.Sneaking }),
+  flag("Raised", { r2d: REG, r3d: REG, open3d: S(E3, /Flag\.Raised/, "drawn at roof height"), open2d: P("look2d", "on the flat-painted roof: a small lift, larger, a drop shadow to the south-east, sorted over street props (entities.ts applies topLook)"), audio: LOOK, hud: NOHUD }, { ...SAMPLE_ENTITY, id: 34, kind: "player", ref: "player", z: 5.8, flags: Flag.Raised }),
 ];
 
 /* --------------------------------------------------------------- anim rows */
@@ -424,11 +433,88 @@ const ANIM_ROWS: Row[] = [
   },
   { id: "anim:dead@enemy", family: "anim", cells: { ...ENT(/e\.anim === "dead"/, "fades out over half a second after the death burst"), audio: W("the death event sounds"), hud: NOHUD } },
   { id: "anim:tell@boss", family: "anim", cells: { ...ENT(/e\.anim === "tell"/, "accent tint and flash on the body; the telegraph shape shows where"), audio: W("the tell event sounds"), hud: NOHUD } },
-  { id: "anim:open@object", family: "anim", cells: { ...ENT(/objType === "door" && e\.anim === "open"/, "a door without an open frame fades to a ghost"), audio: W("the object event sounds"), hud: NOHUD } },
+  { id: "anim:open@object", family: "anim", cells: { ...ENT(/objectStandIn\(objType, e\.anim/, "without an open frame a door is drawn ajar and a chest darkened and lit inside (assets/stateLook.ts)"), audio: W("the object event sounds"), hud: NOHUD } },
   { id: "anim:on@object", family: "anim", cells: { ...ENT(/e\.anim === "on"/, "torches and fires light up"), audio: W("the object event sounds"), hud: NOHUD } },
 ];
 
 /* ------------------------------------------------------------- visual rows */
+
+/* Cells of the visual states added by the visual plan (P5); classed 2026-12-14 against the code. */
+const NOBLOCK = W("blocks exist only in open worlds: a regional game has none to mine");
+const BODY = W("a look on the body, drawn in the world");
+const TINT = W("a tint needs no sound");
+const WIDGETS = "ui/play/Widgets.tsx";
+/** First person hides the hero's own body (render3d/entities.ts `self`), so a status look on it shows only in the overhead and chase cameras. */
+const FIRST_PERSON_BLIND = (what: string) => G(`${what}: drawn on the body in the overhead and chase cameras, but in first person the body is hidden and nothing shows it: add a screen-edge tint or tint the hands (render3d/viewmodel.ts)`);
+/** A status look on a body: the same site in both entity layers. */
+const STATUS = (flag: "Burning" | "Chilled" | "Poisoned" | "Enraged", note: string) => ENT(new RegExp(`if \\(e\\.flags & Flag\\.${flag}\\) tint = mix\\(`), note);
+const HURT_FLASH = ENT(/let fl = e\.hurtT >= 0 && e\.hurtT < 9/, "a white flash for 9 ticks after a hit and a squash (onHit); sparks come from the hit event");
+const TELL_LOOK = ENT(/if \(e\.anim === "tell"\) tint = mix\(/, "the accent tint pulses with a flash and a shiver; the telegraph shape is drawn from e.telegraphs");
+const STUN_LOOK = ENT(/const stunned = \w+ && isStunned\(e\)/, "the body wobbles under circling stars (assets/stateLook.ts isStunned)");
+const OBJ_STANDIN = (note: string) => ENT(/objectStandIn\(objType, e\.anim/, note);
+
+const STATE_CELLS: Record<string, Cells> = {
+  "world.explosion": { ...FX4, audio: A, hud: IN_WORLD },
+  "object.broken": { ...FX4, audio: A, hud: IN_WORLD },
+  "object.open": { ...OBJ_STANDIN("its open frame when the art has one (the placeholders do); else a chest darkened and lit inside, a door drawn ajar; stars burst on the event"), audio: A, hud: IN_WORLD },
+  "object.closed": { ...ENT(/closed: \[\s*"closed"/, "its closed frame, else the base picture, which is the shut look"), audio: A, hud: IN_WORLD },
+  "object.on": { ...OBJ_STANDIN("its on frame; without one a switch is lit, a plate pressed, a light glows; torches and fires also flame and light up"), audio: A, hud: IN_WORLD },
+  "object.off": { ...OBJ_STANDIN("its off frame; without one a light goes dark, a switch or plate shows its base picture"), audio: A, hud: IN_WORLD },
+  "block.cracked": {
+    r2d: NOBLOCK, r3d: NOBLOCK,
+    open3d: S(OW3, /this\.build\.hit\(ev\.x, ev\.y, ev\.block, ev\.progress\)/, "a crack overlay by progress, a ring that fills toward the break (build.ts), chips"),
+    open2d: FL2("chips, a flash and a crack over the tile that deepens with progress"),
+    audio: A, hud: IN_WORLD,
+  },
+  "block.mined": {
+    r2d: NOBLOCK, r3d: NOBLOCK,
+    open3d: S(OW3, /this\.build\.clearAt\(ev\.x, ev\.y\)/, "the block clears with dust; a felled tree vanishes in the dust and does not fall"),
+    open2d: FL2("debris in the block's colour, dust, a ring and a small shake"),
+    audio: A, hud: IN_WORLD,
+  },
+  "enemy.hurt": { ...HURT_FLASH, audio: A, hud: W("the foe's health bar is drawn in the world") },
+  "enemy.tell": { ...TELL_LOOK, audio: A, hud: IN_WORLD },
+  "enemy.dead": { ...FX4, audio: A, hud: IN_WORLD },
+  "enemy.shocked": { ...STUN_LOOK, audio: W("the electric hit that stuns it sounds"), hud: BODY },
+  "enemy.burning": { ...STATUS("Burning", "orange tint; small flames at high quality"), audio: P("fireLoop"), hud: BODY },
+  "enemy.chilled": { ...STATUS("Chilled", "pale blue tint"), audio: TINT, hud: BODY },
+  "enemy.poisoned": { ...STATUS("Poisoned", "green tint; rising drops at high quality"), audio: TINT, hud: BODY },
+  "boss.hurt": { ...HURT_FLASH, audio: A, hud: S(WIDGETS, /b\.hp \/ b\.maxHp/, "the boss bar drops and its trail follows") },
+  "boss.tell": { ...TELL_LOOK, audio: A, hud: IN_WORLD },
+  "boss.dead": { ...FX4, audio: S("audio/sfx/mapping.ts", /: "boss_defeat"/, "the boss event's defeat sting of the same tick (the death event itself is silent for a boss)"), hud: S(WIDGETS, /const b = state\.boss;\s*if \(!b\) return null/, "the boss bar goes; the boss event's defeated card names the win") },
+  "boss.phase": { ...FX4, audio: A, hud: H },
+  "boss.enraged": { ...STATUS("Enraged", "a pulsing red tint"), audio: W("the enrage pattern's tell sounds; the tint is a look"), hud: BODY },
+  "boss.burning": { ...STATUS("Burning", "orange tint; small flames at high quality"), audio: P("fireLoop"), hud: BODY },
+  "boss.chilled": { ...STATUS("Chilled", "pale blue tint"), audio: TINT, hud: BODY },
+  "boss.poisoned": { ...STATUS("Poisoned", "green tint; rising drops at high quality"), audio: TINT, hud: BODY },
+  "player.hurt": { ...FX4, audio: A, hud: H },
+  "player.dead": { ...FX4, audio: A, hud: S("ui/screens/Menus.tsx", /deathScreenText\(/, "the fallen screen with the death line") },
+  "player.burning": { ...STATUS("Burning", "orange tint; small flames at high quality"), open3d: FIRST_PERSON_BLIND("the burning tint"), audio: P("fireLoop"), hud: W("the crackle loop and the falling health carry it") },
+  "player.chilled": { ...STATUS("Chilled", "pale blue tint"), open3d: FIRST_PERSON_BLIND("the chill tint"), audio: TINT, hud: BODY },
+  "player.poisoned": { ...STATUS("Poisoned", "green tint; rising drops at high quality"), open3d: FIRST_PERSON_BLIND("the poison tint"), audio: TINT, hud: W("a look on the body; the falling health carries the damage") },
+  "player.shocked": { ...STUN_LOOK, open3d: FIRST_PERSON_BLIND("the stun wobble and stars"), audio: W("the electric hit that stuns the hero sounds"), hud: BODY },
+};
+
+/** Events that put a body into a visual state, for the event probes of its row. */
+const VISUAL_SAMPLES: Record<string, SimEvent> = {
+  "world.explosion": SAMPLES.explosion,
+  "object.broken": { ...SAMPLES.object, state: "break", type: "breakable" },
+  "object.open": SAMPLES.object,
+  "object.closed": { ...SAMPLES.object, state: "close" },
+  "object.on": { ...SAMPLES.object, state: "on", type: "switch" },
+  "object.off": { ...SAMPLES.object, state: "off", type: "switch" },
+  "block.cracked": { ...SAMPLES.block, state: "hit", progress: 0.6 },
+  "block.mined": SAMPLES.block,
+  "enemy.hurt": SAMPLES.hit,
+  "enemy.tell": SAMPLES.tell,
+  "enemy.dead": SAMPLES.death,
+  "boss.hurt": { ...SAMPLES.hit, target: 7 },
+  "boss.tell": { ...SAMPLES.tell, id: 7 },
+  "boss.dead": { ...SAMPLES.death, id: 7, kind: "boss", ref: "b" },
+  "boss.phase": { ...SAMPLES.boss, state: "phase", phase: 1 },
+  "player.hurt": SAMPLES.player_hurt,
+  "player.dead": { ...SAMPLES.death, id: 1, kind: "player", ref: "player" },
+};
 
 /** Cells for a `VISUAL_STATES` row by its id. A row without an entry here is a gap everywhere until one is written. */
 const VISUAL_CELLS: Record<string, Cells> = (() => {
@@ -441,19 +527,18 @@ const VISUAL_CELLS: Record<string, Cells> = (() => {
   );
   return {
     "vehicle.damaged": smoke,
-    "vehicle.smoking": veh(S(W3, /case "smoking":/, "dark smoke from the engine end, sparks, a small flicker; on time, nearest four vehicles in full"), "no dark smoke below the smoking share in the 2D fallback (P4)", W("a look; crashes and hits sound")),
+    "vehicle.smoking": { ...veh(S(W3, /case "smoking":/, "dark smoke from the engine end, sparks, a small flicker; on time, nearest four vehicles in full"), "no dark smoke below the smoking share in the 2D fallback (P4)", W("a look")), audio: P("sputter", "the driven vehicle's engine misses; other cars are a look") },
     "vehicle.dented": veh(S(W3, /case "dented":/, "light grey smoke wisps from the engine end, thickening and darkening as hp falls"), "no dents or scuffs in the 2D fallback (P4)", W("a look; crashes sound")),
-    "vehicle.critical": veh("no dark smoke, small flames or sparks below a quarter health (P3)", "no dark smoke or flames below a quarter health (P4)", G("no sputtering engine or crackle when critical")),
     "vehicle.burning": veh(
       S(W3, /case "burning":/, "the body charred in place in its heading, large flames, a dark smoke column, a flickering fire light"),
       "legacy upright wreck art, darkened; needs top-down char, flames, smoke (P4)",
-      G("no fire loop while the fuse burns"),
+      P("fuseLoop"),
     ),
     "vehicle.explode": {
       ...veh(
         S("render3d/fx.ts", /vehicleBlast\(x: number/, "white flash, fireball (or the fx:explosion flipbook), shock ring, debris with one bounce, smoke column, light, shake by camera, scorch mark"),
         "only the generic explosion: no fireball, debris or scorch (P4)",
-        S("audio/sfx/mapping.ts", /explosion: \(e, c\)/, "the explosion event's sound"),
+        P("vehicleBlast"),
       ),
       hud: W("a blast in the world"),
     },
@@ -465,13 +550,26 @@ const VISUAL_CELLS: Record<string, Cells> = (() => {
       ),
       hud: W("a thing in the world"),
     },
+    ...STATE_CELLS,
   };
 })();
+
+/** Entities for the entity probes of visual rows. */
+const VISUAL_ENTITIES: Record<string, EntityView> = {
+  "vehicle.smoking": { ...SAMPLE_ENTITY, id: 32, kind: "vehicle", ref: "courier_van", hp: 10, maxHp: 40 },
+  "vehicle.burning": FUSE_CAR,
+  "vehicle.explode": { ...SAMPLE_ENTITY, id: 33, kind: "vehicle", ref: "courier_van", hp: 0, maxHp: 40, flags: Flag.Wrecking },
+  "enemy.burning": { ...SAMPLE_ENTITY, flags: Flag.Burning | Flag.Hostile },
+  "boss.burning": { ...SAMPLE_ENTITY, id: 21, kind: "boss", ref: "b", flags: Flag.Burning | Flag.Hostile },
+  "player.burning": { ...SAMPLE_ENTITY, id: 1, kind: "player", ref: "player", flags: Flag.Burning },
+};
 
 function visualRows(): Row[] {
   return VISUAL_STATES.map((v): Row => ({
     id: `visual:${v.id}`,
     family: "visual",
+    ...(VISUAL_ENTITIES[v.id] ? { entity: VISUAL_ENTITIES[v.id] } : {}),
+    ...(VISUAL_SAMPLES[v.id] ? { sample: VISUAL_SAMPLES[v.id] } : {}),
     cells: VISUAL_CELLS[v.id] ?? Object.fromEntries(PRESENTERS.map((p) => [p, G(`new visual state ${v.id}: no presentation decided`)])) as Cells,
   }));
 }
@@ -479,7 +577,7 @@ function visualRows(): Row[] {
 /* ------------------------------------------------------------------- table */
 
 export function coverageTable(): Row[] {
-  return [...EVENT_ROWS, ...PLANNED_ROWS, ...FLAG_ROWS, ...ANIM_ROWS, ...visualRows()];
+  return [...EVENT_ROWS, ...DESTRUCT_ROWS, ...FLAG_ROWS, ...ANIM_ROWS, ...visualRows()];
 }
 
 export function isStrict(env: Record<string, string | undefined> = typeof process !== "undefined" ? process.env : {}): boolean {

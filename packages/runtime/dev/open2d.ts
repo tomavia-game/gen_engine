@@ -6,11 +6,14 @@
  *
  * Query: game=open_saltmarrow|open_sundered_vale  hour=0..24  drive=1  at=x,y
  *        assets=none  quality=low  world=real  edits=1  frames=<n>
+ *        flesh=1 (companions, bubbles, cones, pets, crops, fishing, and one of each event near the end)
+ *        sneak=1  roof=1
  */
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { Tile, type BuiltWorld, type ResolvedAssets } from "@gen/spec";
 import { Renderer2D } from "../src/render2d/Renderer2D";
 import { mockOpenState, mockOpenWorld } from "../src/render2d/open";
+import { addFleshMock, mockFleshEvents } from "../src/render2d/open/flesh2d/mock";
 import { resolveBuildWorld } from "../src/player/deps";
 
 declare global {
@@ -54,6 +57,8 @@ async function main(): Promise<void> {
     }
     state.open!.edits = { rev: 1, cells };
   }
+  const flesh = q.get("flesh") === "1";
+  if (flesh) addFleshMock(spec, world, state, { sneak: q.get("sneak") === "1", roof: q.get("roof") === "1" });
   const canvas = document.getElementById("c") as HTMLCanvasElement;
   const r = new Renderer2D();
   await r.init({ canvas, spec, world, assets, quality: q.get("quality") === "low" ? "low" : "high" });
@@ -71,7 +76,7 @@ async function main(): Promise<void> {
     const ve = state.open?.vehicle ? state.entities.find((e) => e.id === state.open!.vehicle!.entity) : undefined;
     if (ve) Object.assign(state.entities[0]!, { x: ve.x, y: ve.y });
     const t0 = performance.now();
-    r.frame(state, [], 1, 1 / 60);
+    r.frame(state, flesh && i === frames - 5 ? mockFleshEvents(spec, world, state) : [], 1, 1 / 60);
     times.push(performance.now() - t0);
     if (i % 10 === 0) await new Promise((res) => requestAnimationFrame(() => res(null)));
   }

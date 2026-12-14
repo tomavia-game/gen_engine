@@ -56,6 +56,19 @@ A first-time player must always see the goal, the next step and which way to go.
 
 The HUD dev page (`node packages/runtime/dev-ui/build.mjs`, then open `packages/runtime/dev-ui/index.html`) has a scenario for each: `guide`, `marker`, `briefing`, `help`, `objective`, `dlgquest`, `hints`. `node packages/runtime/dev-ui/flows.cjs` drives them with keyboard, a fake gamepad and touch; `dev-ui/shoot.cjs` takes screenshots.
 
+## Pause, Controls (docs/feedback/streams/d-controls.md)
+
+When the shell passes `HudProps.controls` (a `ControlsChoice`), the pause menu gains a **Controls** button (`data-gx-controls-open`); without it the pause menu is unchanged. The button opens `ui/screens/Controls.tsx`:
+
+- Tabs for Keyboard and mouse, Controller and Touch (`data-gx-ctl-tab`), opening on the device in use. The rows are the action table's actions of the game's kind (`controlRows` in `ui/controlsEdit.ts`), grouped Move, Actions, Menus, Camera, Driving, Building, with their inputs as key caps or pad buttons. Rows a game cannot use are left out where that is cheap to know (`usedActions`: classic buttons by the HUD's button mask and the spec; open worlds without vehicles, blocks or an arsenal). Derived rows (Accelerate, Get out, Place...) are read-only and say which action they follow; a pad's stick, Start and Back rows are read-only.
+- **Change** (`data-gx-ctl-change`) and **+** (`data-gx-ctl-add`, a second or third key) start `controls.capture(device)`: the row shows "Press a key" (`data-gx-ctl-capture` on the panel), the press is placed with `assignInput`, and the status line (`data-gx-ctl-status`, `ok` or `bad`) says what moved ("Jump is now E. Talk and use moved to Space."). Escape (Start on a pad) stops. **x** (`data-gx-ctl-remove="action:input"`) takes a key off. An edit with issues changes nothing and shows the first issue's message.
+- Presets of the device (`data-gx-ctl-preset`, the matching one pressed), **Reset to this game's controls** (`data-gx-ctl-reset`, `set({})`), the Touch tab's stick side (`data-gx-ctl-stick`) and button size (`data-gx-ctl-size`), and for the game's creator (`controls.saveAsGame`) **Save as this game's controls** (`data-gx-ctl-save`, `busy` while saving; the answer in `data-gx-ctl-saved`). **Back** is `data-gx-ctl-back`.
+- The screen edits the merged set (game, then player) with the `@gen/spec` helpers and hands `set` the player's layer that reproduces it on top of the game's (`playerLayer`).
+
+Touch options: `TouchControls.tsx` and `open/OpenTouch.tsx` read `controls.resolved().touch` (`useTouchOptions`). With the stick on the right the move stick zone and the button cluster swap sides (twin-stick games swap the two sticks; the build layout's tap-to-target layer moves with the buttons); small and large scale the button slots and the buttons by 0.85 and 1.2 (`touchPlace.ts`, so spacing keeps its proportions). Left and medium give the old inline styles exactly.
+
+Tests: `ui/controlsEdit.test.ts`, `ui/touchPlace.test.ts`, `ui/screens/controls.test.ts`, against the in-memory `ControlsChoice` in `dev-ui/controlsMock.ts`. On the HUD dev page add `&controls=1` (or `&controls=creator`) and open the pause menu (`?state=pause&controls=1`).
+
 ## Open-world HUD and saves (U1)
 
 Games with `spec.open` (docs/OPENWORLD.md) get an extra layer, all in `src/ui/open/`; a game without `state.open` renders exactly the HUD above. Every word about what to do still comes from the sim (`QuestView.instruction`, `fails`, `timeLeft`, `MissionOfferView`, `OpenView.failed.why`); the HUD places it.
@@ -126,6 +139,30 @@ The horn rides on the `Jump` bit. On foot `readFrame` keeps Jump only in games w
 
 **One prompt stack (G2).** Every system's "what you can do here" (the core's interact target, the explore prompt, the wild prompt, the nearby acts, the city's buy, start and stop) is one ordered list, `promptStack` (`src/input/prompts.ts`), which the input layer and the HUD (`ui/open/flesh/PromptStack.tsx`) both read, so each control has at most one owner and the screen shows which: Interact goes to the first claim in the order the sim serves a press, Jump to the explore prompt, and the next two lines to the second and third choices (T and U; X and Y on a pad, which keep Attack and Special when no choice is shown and while driving). Further lines are buttons only. `readFrame` hands the stack's context (`jump`, `padOptions`) to the input core with `setPromptContext` every tick. Touch layouts are data (`src/input/touch.ts`: foot, drive and build, with slot positions, bits, drive controls and intents); the HUD draws them through `GameInput.touch` (`tap`, `drive`, `intent` are new). The controls list for "What now?" is `openControlGroups` (`src/input/reference.ts`), grouped On foot, Driving, Building, Menus, current situation first; glyphs and hint tokens for the new actions come from `controlLabel(action, kind, view, input.profile)`.
 
+### Controls a player can change (docs/feedback/streams/d-controls.md)
+
+Bindings are data. `@gen/spec` controls.ts holds the action table and the defaults of each
+kind (side, top, open); `input/compiled.ts` `compileBindings(resolved)` turns the bindings in
+force into the tables `InputCore` and `readPads` act on. Compiling the defaults gives the old
+static tables exactly (`compiled.test.ts`), so a game without `spec.controls` plays as before.
+The shared inputs come from the data too: a key or pad button bound to Jump and Dash is Dash,
+and Jump while the prompt offers a jump; a pad button bound to a prompt choice and Attack or
+Special is the choice while the prompt shows it. Escape, Tab, Enter, the number keys, the
+wheel, Start, Back, the pedals and the horn on the right stick click are fixed.
+
+- `GameInput.bindings` / `setBindings(resolved | null)` / `capture(device, fn)`: the
+  rebinding screen gets the next key, mouse button (only on the game surface, never on HUD
+  UI) or fresh pad button as an input string; Escape or Start cancels with null.
+- `input/inForce.ts`: the bindings in force for the labels (module state, set by the player
+  shell). `controlLabel` returns the old labels for actions at their default and derives the
+  rest from what is bound (Accelerate from Move up, Handbrake from Dash, Get out from
+  Interact...). The weapon-wheel hold and the "What now?" keys follow `next` and `help`.
+- `player/controls.ts` `PlayerControls`: the game's layer (`spec.controls`, fitted) and the
+  player's (localStorage `gx.controls:<saveKey>`, fitted on load against the game's; the
+  player's clashing entries are dropped, never the game's). It implements `ControlsChoice`
+  (`HudProps.controls`); `saveAsGame` exists only with `GamePlayerProps.onSaveControls`.
+  `PlayerController.controlsSummary()` says which actions were rebound, without keys.
+
 ### Audio
 
 Every open-world event has a sound (`src/audio/sfx/openSounds.ts`, mapping in `sfx/mapping.ts`): vehicle enter, exit, wreck, horn, siren on and off, skid; crashes by speed; wanted up and down; crimes; gunshots for guns with ammo (enemy guns too in arsenal games), automatic and spray guns, weapon switch, reload, reloaded, empty; cash in and out; reputation; mission offer, start, pass, fail, retry; race gates and finish; dawn, day, dusk and night; discoveries; saves; mining hits, breaks and placing by block material (`sfx/materials.ts`); crafting; pickups of tools, blocks, materials, ammo, keys and blueprints. Continuous sounds follow state (`src/audio/open/loops.ts`): the engine of the vehicle driven (through the gears, voiced per vehicle kind), the nearest siren panned and faded by distance, crickets outdoors at night.
@@ -137,7 +174,28 @@ Every open-world event has a sound (`src/audio/sfx/openSounds.ts`, mapping in `s
 ```bash
 pnpm --filter @gen/runtime exec tsx scripts/open2d-assets.ts      # resolve library art for the open fixtures
 scripts/heavy.sh --browser node packages/runtime/scripts/open2d-shots.mjs --out /tmp/open2d
+# the fleshed-out systems: flesh=1, plus sneak=1 or roof=1
+scripts/heavy.sh --browser node packages/runtime/scripts/open2d-shots.mjs --out /tmp/open2d --q "city_flesh:game=open_saltmarrow&hour=12&flesh=1"
 ```
+
+The systems of docs/FLESHOUT.md are drawn by `render2d/open/flesh2d/`, simply and cheaply (every shape built once, then moved, tinted and faded):
+
+| What | How it reads in 2D |
+|---|---|
+| `EntityView.say`, `say` | A white bubble with the sim's line over the speaker (at most six, nearest first), fading in and out; above the overlay's lighting so it reads at night |
+| Companions, `Flag.Ally`, `companion` | A green ring at the feet and a green chevron overhead; a red ring and red cross while a companion is down; a burst when one joins or gets up |
+| `Flag.Tame`, `tame` | A pink collar ring and a heart overhead; a burst of pink stars when tamed |
+| `open.stealth`, `stealth` | Sight cones on the ground from amber to red with each watcher's notice, "?" over a watcher that noticed, a pulsing "!" over one that spotted; a marker over a tail target (green, amber when too close or behind) |
+| `Flag.Sneaking` | The body dimmed and crouched |
+| `Flag.Raised`, `climb` | Roofs are painted flat, so a raised body stays on its roof with a small lift, a larger body and a drop shadow to the south-east instead of being drawn its height up the screen; dust and a ring on a climb up or down, a pale streak on a zip, a scuff on a vault |
+| `open.event`, `world_event` | A pulsing blue ring and a "!" marker where the street event is |
+| `building` | A warm flash of light at the door on entering or leaving |
+| `block` | Chips in the block's colour and a crack over the tile that deepens with progress (hit); debris, dust and a small shake (mined); a puff (placed) |
+| `needs.crops`, `grown` | Each crop on tilled soil with stalks by stage (shoots, green heads, gold heads when ripe); a sparkle when grown |
+| `needs.fishing`, `fish` | A line from the player to a bobber that turns red and dips on a bite, with a splash; a burst of droplets and stars on a catch |
+| `race`, `secret` | A gold ring burst at the gate; a glint burst and a light where the secret was |
+
+`plan.ts` (what to draw for a state), `events.ts` (the effects of an event, through the shared `render2d/fx.ts` emitters) and `look.ts` (the top-view look of raised and sneaking bodies, applied by `render2d/entities.ts`) are pure and unit-tested; `layer.ts` draws them. The open scene gets the effects, the HUD overlay and the frame's events from `Renderer2D`. Interiors are separate areas without the layer. `flesh2d/mock.ts` adds one of everything to the mock state; proofs are in `docs/feedback/streams/b-visuals/open2d/`.
 
 ## Open worlds in 3D (`src/render3d/open/`)
 

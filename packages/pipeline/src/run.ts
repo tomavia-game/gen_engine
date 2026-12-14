@@ -14,6 +14,7 @@ import { applyAnswers, isIntakeState, type IntakeState } from "./authoring/axes"
 import type { BriefOut, SkeletonOut } from "./authoring/schemas";
 import { AssetJob } from "./assets/resolve";
 import { compile } from "./compile/compile";
+import { applyControls } from "./compile/controls";
 import { decompile } from "./compile/decompile";
 import { CostMeter } from "./providers/cost";
 import { createModels, timeProfile } from "./providers/router";
@@ -37,6 +38,7 @@ import { contentReview } from "./stages/review";
 import { stageStory, withStoryCast } from "./stages/story";
 import { isPlanState, type PlanState } from "./stages/plan-state";
 import { OPEN_BUDGET, REGIONAL_BUDGET, budgetOf } from "./util/budget";
+import { planVisuals, reconcileVisualIssues, stateImageCandidates } from "./visuals/plan";
 
 /**
  * The default deadline of an open world (about six minutes); regional games keep
@@ -254,12 +256,20 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
   const bundle: GameBundle = { spec: fin.spec, assets: fin.resolved, balance: rr.report.balance ?? {} };
   const visual = await visualCheck(run, bundle);
   if (visual.applied.length) bundle.spec = parseSpec(bundle.spec);
+  // The design sheet's controls, once, on the final spec (after repair and the visual check, so nothing recompiles them away).
+  bundle.spec = applyControls(bundle.spec, input.controls);
   if (visual.skipped) run.notes.push(`visual check skipped: ${visual.skipped}`);
+  // The visual plan (no model call): which states the mechanics reach and how each is drawn, after the visual
+  // check's rematches so it describes the bundle that ships.
+  const visuals = planVisuals(bundle.spec, bundle.assets, { version: 1, style: "", generatedAt: "", assets: Object.values(bundle.assets.assets) }, { env: run.host.env });
+  rr.report.issues = reconcileVisualIssues(rr.report.issues, visuals);
+  const stateImages = stateImageCandidates(bundle.spec, visuals, run.host.env, 2);
+  if (stateImages.length) run.log(`[visuals] state images are off; would make: ${stateImages.map((n) => `${n.state} ${n.subject}`).join(", ")}`);
   for (const n of run.notes) rr.report.issues.push({ code: "pipeline.note", severity: "info", path: "", message: n });
   const cost = meter.total();
   await run.progress("publish", "done", 100, { note: "Ready" });
 
-  const output: PipelineOutput = { bundle, report: rr.report, cost, ...(thumbUrl ? { thumbUrl } : {}), ...(rr.changes.length ? { changes: rr.changes } : {}) };
+  const output: PipelineOutput = { bundle, report: rr.report, cost, ...(thumbUrl ? { thumbUrl } : {}), ...(rr.changes.length ? { changes: rr.changes } : {}), visuals };
   return {
     output,
     debug: {
