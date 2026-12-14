@@ -27,8 +27,8 @@
   ]
  },
  "reps": 2,
- "spendUsd": 0.0051,
- "seconds": 89.8,
+ "spendUsd": 0.0062,
+ "seconds": 110.8,
  "complete": false,
  "items": [
   {
@@ -175,104 +175,137 @@
     }
    },
    "excerpt": "offered: swing_feint, lantern_stalker, brood_husk, backpedal_barrage, reload_rush, tithe\npicked swing_feint on reed_lurker (ambusher)\npicked lantern_stalker on grave_lantern (shooter)\nverified: yes; control: yes"
+  },
+  {
+   "item": "stored_fox_courier",
+   "rep": 2,
+   "ok": true,
+   "seconds": 20.94,
+   "usd": 0.00111,
+   "metrics": {
+    "genSeconds": 4.88,
+    "dollars": 0.001114,
+    "offered": 6,
+    "schemaValid": 1,
+    "picks": 2,
+    "customBehaviors": 0,
+    "validPicks": 1,
+    "archetypeFit": 0.5,
+    "picksKept": 0.5,
+    "verified": 1,
+    "controlVerified": 1,
+    "unproven": 0,
+    "picksProven": 1
+   },
+   "flags": {
+    "verify": "passed",
+    "control": "passed",
+    "playtests": "won,won"
+   },
+   "tallies": {
+    "dropped": {
+     "library behaviour … is not proven on a shooter (…); dropped": 1
+    }
+   },
+   "excerpt": "offered: swing_feint, lantern_stalker, brood_husk, backpedal_barrage, reload_rush, tithe\npicked swing_feint on reed_lurker (ambusher)\npicked lantern_stalker on grave_lantern (shooter)\nverified: yes; control: yes"
   }
  ],
  "summary": {
   "archetypeFit": {
-   "mean": 0.9,
+   "mean": 0.833333,
    "min": 0.5,
    "max": 1,
-   "n": 5
+   "n": 6
   },
   "controlVerified": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 5
+   "n": 6
   },
   "customBehaviors": {
    "mean": 0,
    "min": 0,
    "max": 0,
-   "n": 5
+   "n": 6
   },
   "dollars": {
-   "mean": 0.001013,
+   "mean": 0.00103,
    "min": 0.000945,
    "max": 0.001116,
-   "n": 5
+   "n": 6
   },
   "genSeconds": {
-   "mean": 4.806,
+   "mean": 4.818333,
    "min": 3.89,
    "max": 5.82,
-   "n": 5
+   "n": 6
   },
   "offered": {
    "mean": 6,
    "min": 6,
    "max": 6,
-   "n": 5
+   "n": 6
   },
   "ok": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 5
+   "n": 6
   },
   "picks": {
-   "mean": 1.6,
+   "mean": 1.666667,
    "min": 1,
    "max": 2,
-   "n": 5
+   "n": 6
   },
   "picksKept": {
-   "mean": 0.9,
+   "mean": 0.833333,
    "min": 0.5,
    "max": 1,
-   "n": 5
+   "n": 6
   },
   "picksProven": {
-   "mean": 1.4,
+   "mean": 1.333333,
    "min": 1,
    "max": 2,
-   "n": 5
+   "n": 6
   },
   "schemaValid": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 5
+   "n": 6
   },
   "seconds": {
-   "mean": 17.966,
+   "mean": 18.461667,
    "min": 14.71,
    "max": 21.91,
-   "n": 5
+   "n": 6
   },
   "unproven": {
    "mean": 0,
    "min": 0,
    "max": 0,
-   "n": 5
+   "n": 6
   },
   "usd": {
-   "mean": 0.001012,
+   "mean": 0.001028,
    "min": 0.00094,
    "max": 0.00112,
-   "n": 5
+   "n": 6
   },
   "validPicks": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 5
+   "n": 6
   },
   "verified": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 5
+   "n": 6
   }
  },
  "notes": [],
