@@ -1,0 +1,323 @@
+// Acceptance flow for revising a game (docs/feedback/streams/e-revise.md, "Acceptance"), in
+// headless Chromium: make a game through the UI, open its play page, revise it three times
+// (each time: the banner, the tab title, the new version loading), see the fourth refused,
+// see the history, and check that a fresh browser (no localStorage) gets no creator area.
+//
+// Usage (from the repo root; Playwright resolves from the machine's global NODE_PATH):
+//   scripts/heavy.sh --browser node apps/web/scripts/revise-flow.mjs --serve fake
+//   scripts/heavy.sh --browser node apps/web/scripts/revise-flow.mjs --serve mock
+//   node apps/web/scripts/revise-flow.mjs --base http://localhost:3000     # a server already running
+// Flags:
+//   --serve fake|mock|none   start `next dev` itself: fake = the real API in process with the
+//                            fixture pipeline (PIPELINE=fake), mock = lib/mockApi.ts; none (default)
+//                            uses the server at --base
+//   --port N                 port for --serve (default 3100)
+//   --base URL               the site (default http://localhost:<port>)
+//   --out DIR                screenshots (default apps/web/scripts/out/revise-flow, git-ignored)
+//   --make-timeout MS        making the game (default 900000)
+//   --edit-timeout MS        each revision (default 300000)
+//   --step-ms MS             FAKE_PIPELINE_STEP_MS for --serve fake (default 400)
+import { spawn } from "node:child_process";
+import { createRequire } from "node:module";
+import { mkdir } from "node:fs/promises";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const require = createRequire(import.meta.url);
+const { chromium } = require("playwright");
+
+const here = dirname(fileURLToPath(import.meta.url));
+const webDir = resolve(here, "..");
+const arg = (name, def) => {
+  const i = process.argv.indexOf(`--${name}`);
+  return i >= 0 ? process.argv[i + 1] : def;
+};
+const serve = arg("serve", "none");
+const port = Number(arg("port", "3100"));
+const base = arg("base", `http://localhost:${port}`).replace(/\/+$/, "");
+const out = resolve(arg("out", join(here, "out", "revise-flow")));
+const makeTimeout = Number(arg("make-timeout", "900000"));
+const editTimeout = Number(arg("edit-timeout", "300000"));
+const stepMs = arg("step-ms", "400");
+
+const results = [];
+/** The page a failed step screenshots. */
+let current;
+let failed = false;
+function pass(step, detail = "") {
+  results.push({ step, ok: true, detail });
+  console.log(`PASS ${step}${detail ? ` (${detail})` : ""}`);
+}
+function fail(step, detail) {
+  results.push({ step, ok: false, detail });
+  failed = true;
+  console.log(`FAIL ${step}: ${detail}`);
+}
+async function check(step, fn) {
+  try {
+    const detail = await fn();
+    pass(step, typeof detail === "string" ? detail : "");
+    return true;
+  } catch (err) {
+    fail(step, err instanceof Error ? err.message.split("\n")[0] : String(err));
+    if (current) {
+      const f = join(out, `fail-${results.length}.png`);
+      await current.screenshot({ path: f }).catch(() => {});
+      const said = await current.locator("[role=alert], [role=status]").allTextContents().catch(() => []);
+      console.log(`  screenshot ${f}; on the page: ${JSON.stringify(said).slice(0, 400)}`);
+    }
+    return false;
+  }
+}
+const assert = (cond, msg) => {
+  if (!cond) throw new Error(msg);
+};
+
+/* ------------------------------------------------------------ the server */
+
+let server;
+async function startServer() {
+  if (serve === "none") return;
+  const env = { ...process.env, PORT: String(port) };
+  if (serve === "mock") env.NEXT_PUBLIC_MOCK_API = "1";
+  else {
+    env.PIPELINE = "fake";
+    env.FAKE_PIPELINE_STEP_MS = stepMs;
+    delete env.NEXT_PUBLIC_MOCK_API;
+  }
+  server = spawn("pnpm", ["exec", "next", "dev", "-p", String(port)], { cwd: webDir, env, stdio: ["ignore", "pipe", "pipe"], detached: true });
+  const log = [];
+  server.stdout.on("data", (d) => log.push(String(d)));
+  server.stderr.on("data", (d) => log.push(String(d)));
+  const t0 = Date.now();
+  while (Date.now() - t0 < 180_000) {
+    try {
+      const res = await fetch(`${base}/api/health`);
+      if (res.ok) {
+        console.log(`server up (${serve}) in ${Math.round((Date.now() - t0) / 1000)} s: ${JSON.stringify(await res.json())}`);
+        return;
+      }
+    } catch {
+      /* not yet */
+    }
+    await new Promise((r) => setTimeout(r, 1000));
+  }
+  console.log(log.join("").slice(-3000));
+  throw new Error("the dev server did not start");
+}
+function stopServer() {
+  if (!server) return;
+  try {
+    process.kill(-server.pid, "SIGTERM");
+  } catch {
+    /* gone */
+  }
+}
+
+/* ------------------------------------------------------------------ flow */
+
+await mkdir(out, { recursive: true });
+await startServer();
+const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+const shot = async (page, name) => {
+  const f = join(out, `${name}.png`);
+  await page.screenshot({ path: f });
+  return f;
+};
+
+try {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  await ctx.grantPermissions(["notifications"], { origin: base });
+  // Count notifications the page sends (headless Chromium shows none).
+  await ctx.addInitScript(() => {
+    const Real = window.Notification;
+    if (!Real) return;
+    window.__notes = [];
+    const Fake = function (title, opts) {
+      window.__notes.push({ title, body: opts?.body ?? "" });
+      return { close() {}, set onclick(_f) {} };
+    };
+    Fake.requestPermission = () => Promise.resolve("granted");
+    Object.defineProperty(Fake, "permission", { get: () => "granted" });
+    window.Notification = Fake;
+  });
+  const page = await ctx.newPage();
+  current = page;
+  const errors = [];
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  page.on("pageerror", (e) => errors.push(e.message));
+
+  // 1. Make a game through the UI.
+  let gameId = "";
+  const made = await check("make a game through the UI", async () => {
+    const t0 = Date.now();
+    await page.goto(`${base}/`, { waitUntil: "domcontentloaded" });
+    await page.fill("#prompt", "A tiny knight climbs a frozen mountain to ring the bell at the top");
+    await page.locator("form button[type=submit]").first().click();
+    await page.waitForURL(/\/make\//, { timeout: 60_000 });
+    await page.getByRole("button", { name: /Surprise me/ }).click({ timeout: 120_000 });
+    // With "Show me the plan first" (the default) the plan comes first; then the build.
+    const deadline = Date.now() + makeTimeout;
+    while (!/\/g\//.test(page.url())) {
+      assert(Date.now() < deadline, "the game was not ready in time");
+      const build = page.getByRole("button", { name: /Build this game/ });
+      if (await build.isVisible().catch(() => false)) await build.click().catch(() => {});
+      const play = page.getByRole("link", { name: /Play now/ }).or(page.getByRole("button", { name: /Play now/ }));
+      if (await play.first().isVisible().catch(() => false)) await play.first().click().catch(() => {});
+      const failedText = await page.getByText(/The build stopped/).isVisible().catch(() => false);
+      assert(!failedText, "the build failed");
+      await page.waitForTimeout(1000);
+    }
+    gameId = decodeURIComponent(new URL(page.url()).pathname.split("/")[2]);
+    return `${gameId} in ${Math.round((Date.now() - t0) / 1000)} s`;
+  });
+  if (!made) throw new Error("no game to revise");
+
+  // 2. The play page: publish (until stream F publishes automatically), the creator button.
+  await page.waitForSelector("[data-testid=creator-button]", { timeout: 60_000 });
+  const publish = page.getByRole("button", { name: /^Publish$/ });
+  if (await publish.isVisible().catch(() => false)) {
+    await publish.click();
+    await page.getByRole("button", { name: /Publish it/ }).click();
+    await page.waitForSelector("text=Published.", { timeout: 30_000 }).catch(() => {});
+  }
+  const version0 = Number(await page.getAttribute("[data-version]", "data-version"));
+  const baseTitle = await page.title();
+  await check("creator button shows the count", async () => {
+    const t = await page.textContent("[data-testid=creator-button]");
+    assert(/3 left/.test(t ?? ""), `button says "${t}"`);
+    return (t ?? "").trim();
+  });
+
+  // 3. Three revisions.
+  const requests = ["Make the last boss easier", "Rename the shopkeeper to Maro", "Add a second kind of enemy to the caves"];
+  let version = version0;
+  for (let i = 0; i < 3; i++) {
+    const n = i + 1;
+    await check(`edit ${n}: ask in the drawer`, async () => {
+      await page.click("[data-testid=creator-button]");
+      await page.waitForSelector("[data-testid=creator-drawer][open]");
+      const count = await page.textContent("[data-testid=revise-count]");
+      assert(count === `${3 - i} of 3 edits left`, `count says "${count}"`);
+      const focused = await page.evaluate(() => document.activeElement?.tagName);
+      assert(focused === "TEXTAREA", `focus is on ${focused}`);
+      await page.keyboard.type(requests[i]);
+      const box = page.getByLabel("Tell me when it is done");
+      if (i === 0 && !(await box.isChecked())) await box.check();
+      await shot(page, `edit${n}-request`);
+      await page.click("[data-testid=revise-submit]");
+      // A fast fixture pipeline can finish before the first poll shows the stages.
+      await page.waitForSelector("[data-testid=revise-running], [data-testid=revise-banner]", { timeout: 30_000 });
+      const sawRunning = await page.locator("[data-testid=revise-running]").isVisible().catch(() => false);
+      if (sawRunning) await shot(page, `edit${n}-running`);
+      // Close the drawer and keep playing meanwhile.
+      await page.keyboard.press("Escape");
+      await page.waitForSelector("[data-testid=creator-drawer]:not([open])", { state: "attached" });
+      const after = await page.evaluate(() => document.activeElement === document.body);
+      assert(after, "focus did not return to the page after closing");
+      return `count was "${count}"${sawRunning ? ", stages shown while running" : ", ended before the first poll"}`;
+    });
+    await check(`edit ${n}: done notice, title and the new version`, async () => {
+      const banner = page.locator("[data-testid=revise-banner]");
+      await banner.waitFor({ timeout: editTimeout });
+      const outcome = await banner.getAttribute("data-outcome");
+      const text = (await banner.textContent()) ?? "";
+      assert(outcome === "published", `outcome ${outcome}: ${text}`);
+      assert(text.includes("Your edit is done."), `banner says "${text}"`);
+      const title = await page.title();
+      assert(title.startsWith("Edit done · "), `title is "${title}"`);
+      await shot(page, `edit${n}-done`);
+      await page.click("[data-testid=play-new-version]");
+      await page.waitForFunction((v) => Number(document.querySelector("[data-version]")?.getAttribute("data-version")) > v, version, { timeout: 60_000 });
+      const v = Number(await page.getAttribute("[data-version]", "data-version"));
+      const restored = await page.title();
+      assert(!restored.startsWith("Edit done"), `title still "${restored}"`);
+      await page.waitForTimeout(1500);
+      await shot(page, `edit${n}-new-version`);
+      const detail = `version ${version} -> ${v}; title "${title}" -> "${restored}"`;
+      version = v;
+      return detail;
+    });
+  }
+  await check("a notification was sent for the first edit (asked for, drawer closed)", async () => {
+    const notes = await page.evaluate(() => window.__notes ?? []);
+    assert(notes.length >= 1, "no notification");
+    return `${notes.length}: ${notes[0].title}`;
+  });
+
+  // 4. The fourth: the panel says none are left, the server refuses plainly.
+  await check("fourth edit refused plainly", async () => {
+    await page.click("[data-testid=creator-button]");
+    await page.waitForSelector("[data-testid=creator-drawer][open]");
+    const count = await page.textContent("[data-testid=revise-count]");
+    assert(count === "You have used all 3 edits for this game.", `count says "${count}"`);
+    assert((await page.locator("[data-testid=revise-submit]").count()) === 0, "the request box is still offered");
+    const tag = await page.textContent("[data-testid=creator-button]");
+    assert(/none left/.test(tag ?? ""), `button says "${tag}"`);
+    const res = await page.evaluate(async (id) => {
+      const token = JSON.parse(localStorage.getItem("gen.games.v1") ?? "{}")[id];
+      const r = await fetch(`/api/games/${encodeURIComponent(id)}/revise`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ editToken: token, prompt: "One more change please" }),
+      });
+      return { status: r.status, body: await r.json() };
+    }, gameId);
+    assert(res.status === 409, `status ${res.status}`);
+    assert(/used all 3 edits/.test(res.body.error ?? ""), `message "${res.body.error}"`);
+    await shot(page, "fourth-refused");
+    return `${count} / server ${res.status}: ${res.body.error}`;
+  });
+
+  // 5. The history.
+  await check("history lists three edits, newest first", async () => {
+    const items = page.locator("[data-testid=revise-history] > li");
+    const n = await items.count();
+    assert(n === 3, `${n} entries`);
+    const first = (await items.nth(0).textContent()) ?? "";
+    assert(first.includes("Edit 3") && first.includes(requests[2]), `first entry "${first}"`);
+    await page.locator("[data-testid=revise-history]").scrollIntoViewIfNeeded();
+    await shot(page, "history");
+    return `${n} entries`;
+  });
+  await page.keyboard.press("Escape");
+
+  // 6. A reload keeps the count (from the server, with the token).
+  await check("reload: the creator still sees the count", async () => {
+    await page.reload();
+    await page.waitForSelector("[data-testid=creator-button]");
+    await page.waitForFunction(() => /none left/.test(document.querySelector("[data-testid=creator-button]")?.textContent ?? ""), null, { timeout: 30_000 });
+    return `title "${await page.title()}"`;
+  });
+
+  // 7. Someone else: no creator button, no drawer, no request for revisions.
+  await check("a fresh browser sees no creator area", async () => {
+    const other = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const p2 = await other.newPage();
+    const tokenRequests = [];
+    p2.on("request", (r) => {
+      if (r.headers()["x-edit-token"] || /\/revise$/.test(r.url())) tokenRequests.push(r.url());
+    });
+    await p2.goto(`${base}/g/${encodeURIComponent(gameId)}`, { waitUntil: "domcontentloaded" });
+    await p2.waitForSelector("[data-version]", { timeout: 60_000 });
+    await p2.waitForTimeout(3000);
+    const buttons = await p2.locator("[data-testid=creator-button]").count();
+    const drawers = await p2.locator("[data-testid=creator-drawer]").count();
+    const v = await p2.getAttribute("[data-version]", "data-version");
+    await shot(p2, "fresh-browser");
+    await other.close();
+    assert(buttons === 0 && drawers === 0, `${buttons} buttons, ${drawers} drawers`);
+    assert(tokenRequests.length === 0, `requests with the token: ${tokenRequests.join(", ")}`);
+    return `version ${v} for players; base title "${baseTitle}"`;
+  });
+
+  if (errors.length) console.log(`page errors (${errors.length}): ${errors.slice(0, 5).join(" | ")}`);
+} catch (err) {
+  fail("flow", err instanceof Error ? err.message : String(err));
+} finally {
+  await browser.close();
+  stopServer();
+}
+
+console.log(`\n${results.filter((r) => r.ok).length} passed, ${results.filter((r) => !r.ok).length} failed. Screenshots in ${out}`);
+process.exit(failed ? 1 : 0);

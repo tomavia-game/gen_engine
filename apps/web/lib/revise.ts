@@ -1,0 +1,167 @@
+/**
+ * Pure logic of the creator's Revise panel (docs/feedback/streams/e-revise.md, "The play
+ * page"): the count of edits left in words, what to say when a revision ends, the tab
+ * title while a finished edit waits to be seen, and when to send a browser notification.
+ * Free of React and the DOM so it can be unit tested.
+ */
+import { ApiError } from "./api";
+import { REVISION_LIMITS, type Job, type RevisionEntry, type RevisionInfo, type RevisionOutcome } from "@gen/spec";
+
+/** What the panel shows when the server sent no `revisions` (an older server, or none used yet). */
+export function revisionInfoOrEmpty(info: RevisionInfo | undefined): RevisionInfo {
+  return info ?? { used: 0, limit: REVISION_LIMITS.perGame, history: [] };
+}
+
+export function editsLeft(info: Pick<RevisionInfo, "used" | "limit">): number {
+  return Math.max(0, info.limit - info.used);
+}
+
+/** "3 of 3 edits left", "1 of 3 edits left", "You have used all 3 edits for this game." */
+export function editsLeftText(info: Pick<RevisionInfo, "used" | "limit">): string {
+  const left = editsLeft(info);
+  const noun = info.limit === 1 ? "edit" : "edits";
+  if (left === 0) return info.limit === 1 ? "You have used the 1 edit for this game." : `You have used all ${info.limit} edits for this game.`;
+  return `${left} of ${info.limit} ${noun} left`;
+}
+
+/** The small tag on the bar button: "2 left", "none left". */
+export function editsTag(info: Pick<RevisionInfo, "used" | "limit">): string {
+  const left = editsLeft(info);
+  return left === 0 ? "none left" : `${left} left`;
+}
+
+/** Why the request box cannot be sent as it is, in plain words; undefined when it can. */
+export function promptProblem(text: string): string | undefined {
+  const t = text.trim();
+  if (!t) return "Write what you want to change first.";
+  if (t.length > REVISION_LIMITS.promptChars) return `Keep it under ${REVISION_LIMITS.promptChars} characters: you have ${t.length}.`;
+  return undefined;
+}
+
+/** "123 / 400" under the box. */
+export function charCount(text: string): string {
+  return `${text.trim().length} / ${REVISION_LIMITS.promptChars}`;
+}
+
+/** Example requests shown as hints under the box. */
+export const REVISE_EXAMPLES = ["Make the last boss easier", "Rename the shopkeeper to Maro", "Add a second kind of enemy to the caves"] as const;
+
+/** The one sentence that a new version starts players fresh (saves belong to a version). */
+export const FRESH_START =
+  "A new version starts every player from the beginning: progress saved in the current version does not carry over.";
+
+export function isRevisionJob(job: Pick<Job, "revision"> | undefined): boolean {
+  return !!job?.revision;
+}
+
+export function revisionEnded(job: Pick<Job, "status">): boolean {
+  return job.status === "done" || job.status === "failed";
+}
+
+/** The outcome of an ended revision job. A done job without one counts as published (the contract's only done outcome). */
+export function revisionOutcome(job: Pick<Job, "status" | "revision">): RevisionOutcome | undefined {
+  if (!revisionEnded(job)) return undefined;
+  return job.revision?.outcome ?? (job.status === "done" ? "published" : "failed");
+}
+
+/** What the creator is told when a revision ends. */
+export interface RevisionNotice {
+  published: boolean;
+  /** The headline: "Your edit is done." or "Your edit could not be made." */
+  title: string;
+  /** Plain reason (job.error) when it did not publish. */
+  reason?: string;
+  /** What changed (published) or nothing. */
+  changes: string[];
+  /** What the creator could ask for instead (not published). */
+  suggestions: string[];
+  /** Always true for anything but published: the game and the count are as they were. */
+  unchanged: boolean;
+  /** The version it made, when published. */
+  version?: number;
+}
+
+const OUTCOME_REASON: Record<Exclude<RevisionOutcome, "published">, string> = {
+  refused: "We can't add that to a game.",
+  unsupported: "The engine can't make that change.",
+  unchanged: "The game already works that way, so there was nothing to change.",
+  unproven: "Our playtest bots could not finish the changed game, so we kept the version you have.",
+  failed: "Something went wrong on our side while making the edit.",
+};
+
+export function revisionNotice(job: Pick<Job, "status" | "revision" | "error">): RevisionNotice | undefined {
+  const outcome = revisionOutcome(job);
+  if (!outcome) return undefined;
+  const clean = (xs: readonly string[] | undefined) => [...new Set((xs ?? []).map((x) => x.trim()).filter(Boolean))];
+  if (outcome === "published") {
+    return {
+      published: true,
+      title: "Your edit is done.",
+      changes: clean(job.revision?.changes).slice(0, REVISION_LIMITS.changeLines),
+      suggestions: [],
+      unchanged: false,
+      ...(job.revision?.version !== undefined ? { version: job.revision.version } : {}),
+    };
+  }
+  return {
+    published: false,
+    title: "Your edit could not be made.",
+    reason: job.error?.trim() || OUTCOME_REASON[outcome],
+    changes: [],
+    suggestions: clean(job.revision?.suggestions).slice(0, 4),
+    unchanged: true,
+  };
+}
+
+/** The tab title while a finished edit waits to be seen. */
+export const DONE_TITLE_PREFIX = "Edit done · ";
+
+export function doneTitle(base: string, pending: boolean): string {
+  const clean = base.startsWith(DONE_TITLE_PREFIX) ? base.slice(DONE_TITLE_PREFIX.length) : base;
+  return pending ? `${DONE_TITLE_PREFIX}${clean}` : clean;
+}
+
+/**
+ * Whether to send a browser notification when a revision ends: only when the creator asked,
+ * the browser granted it, and they are not already looking at the panel (the tab is hidden
+ * or the drawer is closed).
+ */
+export function shouldNotify(o: { asked: boolean; permission: NotificationPermission | "unsupported"; hidden: boolean; drawerOpen: boolean }): boolean {
+  return o.asked && o.permission === "granted" && (o.hidden || !o.drawerOpen);
+}
+
+/** What the checkbox says about notifications in this browser, when it cannot simply be ticked. */
+export function notifyHelp(permission: NotificationPermission | "unsupported"): string | undefined {
+  if (permission === "unsupported") return "This browser can't show notifications. Keep this tab open: the page itself will tell you when the edit is done.";
+  if (permission === "denied") return "Notifications are blocked for this site, so the page itself will tell you when the edit is done.";
+  return undefined;
+}
+
+/** The message shown next to the box when asking for a revision fails. */
+export function postErrorMessage(err: unknown): string {
+  if (err instanceof ApiError) {
+    if ((err.status === 401 || err.status === 403) && !err.message) return "Only the game's creator can edit it, from the browser that made it.";
+    // The server's message is already plain (limit used, another edit running, refused, too many tries, budget).
+    if (err.message) return err.message;
+  }
+  return "We couldn't send your request. Please try again.";
+}
+
+/** Published edits, newest first, for the history list. */
+export function historyNewestFirst(info: Pick<RevisionInfo, "history"> | undefined): RevisionEntry[] {
+  return [...(info?.history ?? [])].sort((a, b) => b.n - a.n || b.at - a.at);
+}
+
+/** "just now", "5 minutes ago", "3 hours ago", "yesterday", or a date. */
+export function whenText(at: number, now: number): string {
+  const s = Math.max(0, Math.round((now - at) / 1000));
+  if (s < 60) return "just now";
+  const m = Math.round(s / 60);
+  if (m < 60) return `${m} minute${m === 1 ? "" : "s"} ago`;
+  const h = Math.round(m / 60);
+  if (h < 24) return `${h} hour${h === 1 ? "" : "s"} ago`;
+  const d = Math.round(h / 24);
+  if (d === 1) return "yesterday";
+  if (d < 7) return `${d} days ago`;
+  return new Date(at).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+}
