@@ -39,7 +39,7 @@ import { reviseAssets } from "./assets";
 import { diffSpecs, type DiffOptions } from "./diff";
 import { changesOf, coverParts } from "./cover";
 import { foldNeverCut, keptLine } from "./fold";
-import { holdDirection } from "./direction";
+import { holdDirection, wrongWay } from "./direction";
 import { alreadyLines } from "./already";
 import { areasOfPath, confineCheck, diffById, type DiffEntry } from "./confine";
 import { keepsOf, type Keep } from "./keep";
@@ -332,26 +332,23 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   };
 
   /**
-   * A game ships only when it was proven (review of the tip, second reading, item 1). On a "harder" request the
-   * direction rule may put a multiplier back UP to the stored one, after the playtest had lowered it because the
-   * test player could not finish at that strength: the numbers that would ship were then never played. So they are
-   * played once more; when that playtest is lost, or there is no time for it, the edit is not published. On "easier"
-   * a put-back only lowers a number below the proven fight, and needs no playtest. Returns the creator's reason
-   * when the edit must stop.
+   * A game ships only when it was proven, and numbers the test player found too hard never ship (reviews of the
+   * tip, second and third reading). On a "harder" request the playtest may have LOWERED a number of the thing below
+   * its stored value, because the test player could not finish at that strength. The direction rule must not put
+   * such a number back up: nobody proved it. So the request could not be met, the edit is not published, and the
+   * creator reads that, naming a thing the request asked to make harder. (On "easier" a put-back only lowers a
+   * number below the proven fight, and stands.) Returns the creator's reason when the edit must stop.
    */
-  const confirmHeld = async (stored: GameSpec, edited: GameSpec, held: { restored: string[]; balance: Record<string, number> }): Promise<string | undefined> => {
-    if (!held.restored.length) return undefined;
+  const confirmHeld = async (stored: GameSpec, edited: GameSpec, proven: Record<string, number>): Promise<string | undefined> => {
     const harder = resolveOps(stored, tri?.balance ?? []).filter((o) => o.direction === "harder" && o.aspect !== "speed");
     if (!harder.length) return undefined;
-    const c = run.deadline.has(budgetOf(run).fullVerifyMs)
-      ? await timed(run, "verify_confirm", () => (deps.confirm ?? confirmBalance)(edited, held.balance))
-      : { won: false, note: "no time left for the playtest" };
-    debug.balance.confirm = [...(debug.balance.confirm ?? []), `held at the stored strength (${held.restored.join(", ")}): ${c.won ? "won" : "not won"} (${c.note})`];
-    if (c.won) return undefined;
-    const id = held.restored[0]!.replace(/\.(hp|damage)$/, "");
-    const named = harder.some((o) => o.target === "game") ? undefined : [...edited.bosses, ...edited.enemies].find((x) => x.id === id);
-    const who = named ? bossInSentence(named.name, { person: edited.npcs.some((n) => n.name.trim() === named.name.trim()) }) : "the game";
-    return `We could not make ${who} harder in a way our test player could still beat, so we did not publish it. Your game is unchanged.`;
+    const miss = wrongWay(stored, edited, harder, input.bundle.balance ?? {}, proven).filter((m) => m.paths.some((p) => p.startsWith("balance.")));
+    if (!miss.length) return undefined;
+    debug.balance.confirm = [...(debug.balance.confirm ?? []), `not harder than stored after the playtest: ${miss.map((m) => `${m.name} (${m.paths.join(", ")})`).join("; ")}`];
+    const whole = harder.some((o) => o.target === "game");
+    const m = miss[0]!;
+    const who = whole ? "the game" : bossInSentence(m.name, { person: edited.npcs.some((n) => n.name.trim() === m.name.trim()) });
+    return `We could not make ${who} harder: our test player could not get through it any stronger than it is now, so we did not publish it. Your game is unchanged.`;
   };
 
   /* ------------------------------------------------------------ read */
@@ -405,7 +402,7 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
     const fixedByTruth = carriedPaths(edited, after);
     const held = holdDirection(before, after, tri.balance, input.bundle.balance ?? {}, d.balance);
     if (held.reason) return done({ outcome: "unproven", reason: held.reason, suggestions: [...SUGGEST.smaller], ...(d.report ? { report: d.report } : {}) }, { ladder: "direct" });
-    const heldDirect = await confirmHeld(before, after, held);
+    const heldDirect = await confirmHeld(before, after, d.balance);
     if (heldDirect) return done({ outcome: "unproven", reason: heldDirect, suggestions: [...SUGGEST.smaller], ...(d.report ? { report: d.report } : {}) }, { ladder: "direct" });
     const { changes } = changeList(before, after, {
       said: [...told.first, ...already], always: [...truth.lines, ...told.last, ...also, ...retunedLines(after, d.retuned), ...reviewLine()],
@@ -615,7 +612,7 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   Object.assign(after, truth.spec);
   const held = holdDirection(base, after, tri.balance, input.bundle.balance ?? {}, balance);
   if (held.reason) return done({ outcome: "unproven", reason: held.reason, suggestions: [...SUGGEST.smaller], report: rr.report }, { ladder: rr.ladder.path });
-  const heldRebuilt = await confirmHeld(base, after, held);
+  const heldRebuilt = await confirmHeld(base, after, balance);
   if (heldRebuilt) return done({ outcome: "unproven", reason: heldRebuilt, suggestions: [...SUGGEST.smaller], report: rr.report }, { ladder: rr.ladder.path });
   // Each settle that changed the stored game is named, never folded by the cap; the list is capped once, here.
   const listed = changeList(base, after, { said: [...told.first, ...already], always: [...truth.lines, ...told.last, ...reviewLine()], own: diffSpecs(base, after, feel), tail: [], settled: settled.lines }, { before: input.bundle.balance ?? {}, after: held.balance });

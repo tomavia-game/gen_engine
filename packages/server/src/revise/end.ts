@@ -60,7 +60,12 @@ async function slotsUsed(storage: Storage, gameId: string): Promise<number> {
  */
 export async function editsUsed(storage: Storage, game: Pick<StoredGame, "id" | "revisions">): Promise<number> {
   const legacy = Math.max(await storage.getCounter(usedCounter(game.id)), game.revisions?.used ?? 0);
-  return legacy + (await slotsUsed(storage, game.id));
+  // One rule for old entries too (2026-12-14): an edit that did not publish holds no edit, whenever it was made.
+  // Under the rule deployed until then an unproven or unchanged edit kept its slot and was listed in the history
+  // with its outcome; each such entry is one held count that is taken off here. Since then an edit that does not
+  // publish gives its slot back and is not listed, so nothing is taken off twice.
+  const oldUnpublished = (game.revisions?.history ?? []).filter((h) => h.outcome !== undefined && h.outcome !== "published").length;
+  return Math.max(0, legacy + (await slotsUsed(storage, game.id)) - oldUnpublished);
 }
 
 /**

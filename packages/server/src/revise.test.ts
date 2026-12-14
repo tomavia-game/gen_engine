@@ -297,6 +297,29 @@ describe("revise a game", () => {
     expect((await getGame(handler, gameId, token)).revisions!.history.map((h) => h.n)).toEqual([1, 2, 3]);
   });
 
+  // Second reading of the tip, MUST 4: the build deployed until 2026-12-14 counted unproven and unchanged edits and
+  // listed them in the history. One rule for those too: an edit that did not publish holds no edit.
+  it("a stored game with one published and two unproven edits from the old rule has used one edit, and can publish two more", async () => {
+    const { handler, deps } = makeTestServer({ SHOTS_WAIT_MS: "0" });
+    const { gameId, token } = await makeGame(handler);
+    const g = (await deps.storage.getGame(gameId))!;
+    // As Straw Sentinel after that day's edits: three jobs, each holding its slot, one of them published.
+    await deps.storage.addToCounter(jobsCounter(gameId), 3, 1000);
+    for (const slot of [1, 2, 3]) await deps.storage.addToCounter(slotCounter(gameId, slot), 1, 1000);
+    await deps.storage.putGame({ ...g, revisions: { used: 0, history: [
+      { n: 1, at: 1, prompt: "a", version: 2, changes: ["x"] },
+      { n: 2, at: 2, prompt: "b", version: 2, changes: [], outcome: "unproven", reason: "r" },
+      { n: 3, at: 3, prompt: "c", version: 2, changes: [], outcome: "unchanged", reason: "r" },
+    ] } });
+    expect(await usedOf(deps, gameId)).toBe(1);
+    const info = (await getGame(handler, gameId, token)).revisions!;
+    expect(info).toMatchObject({ used: 1, limit: 3 });
+    expect((await reviseAndWait(handler, gameId, token, "The second published change.")).revision!.outcome).toBe("published");
+    expect((await reviseAndWait(handler, gameId, token, "The third published change.")).revision!.outcome).toBe("published");
+    expect(await usedOf(deps, gameId)).toBe(3);
+    expect((await revise(handler, gameId, token, "A fourth.")).status).toBe(409);
+  });
+
   // Code review 6, item 6: attempts are bounded apart from edits, and the creator is told so plainly.
   it("nine attempts of which two published: the tenth is refused with the attempts sentence, and GET shows 9 of 9", async () => {
     const { handler, deps } = makeTestServer({ SHOTS_WAIT_MS: "0", FAKE_PIPELINE_STEP_MS: "1" });

@@ -11,43 +11,56 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { parseSpec, type GameSpec } from "@gen/spec";
+import { build, type RepairResult } from "../stages/repair";
 import { runRevisionDetailed } from "./run";
 import { reviseSetup, settle, triageOut } from "./testkit";
 import type { CheckBossFight, confirmBalance } from "./confirm";
 
 const unmeasured: CheckBossFight = (spec) => ({ measured: false, pass: false, difficulty: spec.meta.difficulty, profile: "average" });
 
-describe("numbers put back up on a harder request are proven before they ship", () => {
+describe("on a harder request, numbers the playtest lowered are never put back up", () => {
   const spec = settle(FIXTURES.side_emberwake!);
-  // Far above anything verification finds for this game: the playtest lowers it, the direction rule puts it back.
+  const boss = spec.bosses.find((b) => b.id === spec.win.ref) ?? spec.bosses[spec.bosses.length - 1]!;
+  // Far above anything verification finds for this game: the playtest's numbers come out lower than the stored ones.
   const stored = Object.fromEntries(spec.bosses.map((b) => [`${b.id}.hp`, 3]));
-  const harder = triageOut({ areas: ["balance"], balance: [{ target: "game", ref: "", direction: "harder", amount: "a_little" }] });
-  const run = async (won: boolean) => {
-    const s = reviseSetup(spec, "Make the game harder", harder, {}, { balance: stored });
-    let played: Record<string, number> | undefined;
-    const confirm = (async (_g: GameSpec, balance: Record<string, number>) => {
-      played = balance;
-      return { won, note: won ? "fake: won" : "fake: lost to the boss" };
-    }) as unknown as typeof confirmBalance;
-    const r = await runRevisionDetailed(s.input, s.h.host, { models: s.models, meter: s.meter, clock: s.clock, check: unmeasured, confirm });
-    return { r, played };
-  };
+  /** A confirming playtest by the mid-skill bot that always wins: it must not be what publishes held numbers. */
+  const botWins = (calls: { n: number }) => (async () => {
+    calls.n++;
+    return { won: true, note: "fake: the bot won" };
+  }) as unknown as typeof confirmBalance;
 
-  it("the held numbers are played; a lost playtest stops the edit with the true sentence, and it is not counted", async () => {
-    const { r, played } = await run(false);
-    // The playtest got the numbers that would have shipped: the stored ones, put back.
-    for (const b of spec.bosses) expect(played![`${b.id}.hp`]).toBe(3);
+  it("the whole game: the edit stops with the true sentence; no bot's win publishes the stored numbers", async () => {
+    const calls = { n: 0 };
+    const s = reviseSetup(spec, "Make the game harder", triageOut({ areas: ["balance"], balance: [{ target: "game", ref: "", direction: "harder", amount: "a_little" }] }), {}, { balance: stored });
+    const r = await runRevisionDetailed(s.input, s.h.host, { models: s.models, meter: s.meter, clock: s.clock, check: unmeasured, confirm: botWins(calls) });
     expect(r.output.outcome).toBe("unproven");
-    expect(r.output.reason).toBe("We could not make the game harder in a way our test player could still beat, so we did not publish it. Your game is unchanged.");
+    expect(r.output.reason).toBe("We could not make the game harder: our test player could not get through it any stronger than it is now, so we did not publish it. Your game is unchanged.");
     expect(r.output.uncounted).toBe(true);
     expect(r.output.bundle).toBeUndefined();
+    expect(r.debug.balance.confirm!.some((l) => /^not harder than stored after the playtest/.test(l))).toBe(true);
   }, 300_000);
 
-  it("a won playtest publishes them, and the record says they were played", async () => {
-    const { r } = await run(true);
-    expect(r.output.outcome).toBe("published");
-    for (const b of spec.bosses) expect(r.output.bundle!.balance[`${b.id}.hp`]).toBe(3);
-    expect(r.debug.balance.confirm!.some((l) => /^held at the stored strength .*: won/.test(l))).toBe(true);
+  it("the rebuilt path, with a named boss: the sentence names the boss the request asked to make harder", async () => {
+    const calls = { n: 0 };
+    const wolf = { revise_skeleton_fighters: () => ({ enemies: [{ id: "frost_wolf", name: "Frost Wolf", archetype: "charger", lookTags: "grey wolf with frosted fur", toughness: 2, speed: 3, power: 2, aggression: 3, element: "ice", flying: false, minion: "", drops: [] }] }) };
+    const other = spec.enemies[0]!;
+    const tri = triageOut({ areas: ["enemies", "balance"], adds: true, balance: [{ target: "enemy", ref: other.id, direction: "easier", amount: "a_little" }, { target: "boss", ref: boss.id, direction: "harder", amount: "a_little" }] });
+    const s = reviseSetup(spec, `Add a frost wolf, make ${other.name} easier and ${boss.name} harder`, tri, wolf as never, { balance: stored });
+    // Verification replaced: the rebuilt game passes with fresh numbers (none), far below the stored ones.
+    const verify = async (run: Parameters<typeof build>[0], sections: Parameters<typeof build>[1]): Promise<RepairResult> => {
+      const out = build(run, sections).spec;
+      return {
+        spec: out, sections, rounds: 0, degraded: [], compileRepairs: [], changes: [],
+        report: { ok: true, issues: [], playtests: [{ seed: 1, outcome: "won", seconds: 60, kills: 0, damageTaken: 0, questsDone: out.quests.map((x) => x.id), regionsVisited: out.regions.map((x) => x.id), bossFights: {} } as never], balance: {}, checklist: [], ms: 0 },
+        ladder: { path: "first", fullRuns: 1, seeds: [], fixes: [], codes: new Set(), runs: [], steps: [], cut: [], authoredRegions: out.regions.length },
+      } as unknown as RepairResult;
+    };
+    const r = await runRevisionDetailed(s.input, s.h.host, { models: s.models, meter: s.meter, clock: s.clock, check: unmeasured, confirm: botWins(calls), verify: verify as never, storedFails: async () => false });
+    expect(r.debug.path).toBe("sections");
+    expect(r.output.outcome).toBe("unproven");
+    expect(r.output.reason).toMatch(new RegExp(`^We could not make (the )?${boss.name.replace(/^The /, "")} harder: our test player could not get through it any stronger than it is now`));
+    expect(r.output.reason).not.toContain(other.name);
+    expect(r.output.bundle).toBeUndefined();
   }, 300_000);
 });
 

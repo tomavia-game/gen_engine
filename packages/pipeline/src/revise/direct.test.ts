@@ -236,18 +236,18 @@ describe("a boss bias is judged for the game's own players", () => {
   });
 
   it("the rebuild path: a harder boss inside the window ships with its bias and a fresh human report when verification wrote one", async () => {
-    const s = reviseSetup(settle(ember), "Add a frost wolf enemy and make the boss harder", harderAndWolf, wolf as Record<string, EditAnswer>);
+    // A published game carries its verification's numbers; these are low enough that the harder boss ends above them
+    // (with none stored, every number below 1 would read as "not harder than before" and stop the edit).
+    const published = { [`${emberBoss.id}.hp`]: 0.2, [`${emberBoss.id}.damage`]: 0.2 };
+    const s = reviseSetup(settle(ember), "Add a frost wolf enemy and make the boss harder", harderAndWolf, wolf as Record<string, EditAnswer>, { balance: published });
     const r = await runRevisionDetailed(s.input, s.h.host, { models: s.models, meter: s.meter, clock: s.clock, check: judge("ok") });
     expect(r.output.outcome).toBe("published");
     const b = r.output.bundle!;
     expect(b.balance[`bias.${emberBoss.id}.hp`]).toBeGreaterThan(1);
     expect(b.spec.enemies.some((e) => e.id === "frost_wolf")).toBe(true);
     // The fight changed, so a human report is never the copied old one: it is the one this verification wrote, or none.
-    // The proof of what ships: verification's own report of the fight; or, when the direction rule put a multiplier
-    // back up to the stored one, the playtest of exactly those numbers (run.ts confirmHeld), with no report of a
-    // fight that does not ship.
-    if (b.human) expect(b.human).toEqual(r.output.report!.human);
-    else expect(r.debug.balance.confirm!.some((l) => /^held at the stored strength .*: won/.test(l))).toBe(true);
+    // The proof of what ships: verification's own report of the fight.
+    expect(b.human).toEqual(r.output.report!.human);
   });
 
   // The bias loops stop at the job's deadline (code review 5, finding 5): a try that there is no time for is not started.
