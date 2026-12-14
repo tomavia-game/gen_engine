@@ -11,6 +11,7 @@ import { dynForDebug } from "../src/dynamic/shared";
 
 const args = process.argv.slice(2).filter((a) => !a.startsWith("--"));
 const off = process.argv.includes("--off");
+const fight = Number(process.argv.find((a) => a.startsWith("--fight="))?.split("=")[1] ?? 0);
 const only = process.argv.find((a) => a.startsWith("--difficulty="))?.split("=")[1] as Difficulty | undefined;
 const bit = () => parseSpec(JSON.parse(readFileSync(new URL("../src/dynamic/human/fixtures/bitbounce.v1.json", import.meta.url), "utf8")).spec);
 const games: [string, GameSpec][] = args.length
@@ -23,11 +24,11 @@ for (const [name, base] of games) {
     const spec = structuredClone(base);
     spec.meta.difficulty = difficulty;
     const t = performance.now();
-    const { report } = await verify(spec, { human: { off } });
+    const { report } = await verify(spec, { human: { off, ...(fight ? { fightSeconds: fight } : {}) } });
     const ms = Math.round(performance.now() - t);
     const h = report.human;
     const stage = dynForDebug()?.stageMs ?? {};
-    const mult = (ref: string) => `hp x${report.balance[`${ref}.hp`] ?? 1}, dmg x${report.balance[`${ref}.damage`] ?? 1}`;
+    const mult = (ref: string) => `hp x${report.balance[`${ref}.hp`] ?? 1}, dmg x${report.balance[`${ref}.damage`] ?? 1}${report.balance[`${ref}.minions`] !== undefined ? `, minions x${report.balance[`${ref}.minions`]}` : ""}`;
     if (!h) console.log(`| ${name} | ${difficulty} | - | - | - | - | - | - | - | ${report.ok ? "no human report" : "verify failed"} | ${JSON.stringify(report.balance)} | - | ${stage.human ?? "-"} | ${ms} |`);
     else if (!h.bosses.length) console.log(`| ${name} | ${difficulty} | ${h.profile} | (none) | - | - | - | - | - | ${h.verdict} | - | ${h.minutes} | ${h.ms} | ${ms} |`);
     for (const b of h?.bosses ?? []) console.log(`| ${name} | ${difficulty} | ${h!.profile} | ${b.ref} | ${b.tries} | ${Math.round(b.wonShare * 100)}% | ${Math.round(b.firstTryShare * 100)}% | ${b.seconds} | ${b.hpLostPct}% | ${b.verdict} | ${mult(b.ref)} | ${h!.minutes} | ${h!.ms} | ${ms} |`);

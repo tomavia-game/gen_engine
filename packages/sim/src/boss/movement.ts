@@ -3,7 +3,10 @@ import type { Entity } from "../entity";
 import { setAnim } from "../entity";
 import type { Game } from "../game";
 import { centerY, halt, steer, walkSide } from "../ai/helpers";
-import { bossSpeed } from "./helpers";
+import { FAIR } from "@gen/spec";
+import { bossDef, bossSpeed, harmBand } from "./helpers";
+import { sweepR } from "./patterns/sweep_melee";
+import { burstR } from "./patterns/shield_phase";
 import { HIT_L, HIT_R } from "../world/collide";
 
 export type BossMove = (b: Entity, g: Game) => void;
@@ -26,11 +29,48 @@ function arena(b: Entity, g: Game) {
   return b.boss!.arena ?? { x: 0, y: 0, w: g.area.w, h: g.area.h };
 }
 
+/**
+ * Side view, a tall grounded boss (the `harmBand` floor applies) with a body-centred strike (sweep_melee,
+ * shield_phase) in any phase: how far across the floor from the player it stops when the player is cornered
+ * (see `cornered`), so a standing player is out of that strike's reach by FAIR.sideStalkClear. 0 for every
+ * other boss (it keeps its usual distance).
+ */
+export function stalkClear(b: Entity, g: Game): number {
+  if (harmBand(g, b) === Infinity) return 0;
+  let r = 0;
+  for (const ph of bossDef(g, b).phases) {
+    for (const a of ph.attacks) {
+      if (a.pattern === "sweep_melee") r = Math.max(r, sweepR(b));
+      else if (a.pattern === "shield_phase") r = Math.max(r, burstR(b));
+    }
+  }
+  if (r === 0) return 0;
+  const p = g.player;
+  // strike() reaches a player whose centre is within r plus this of the boss's centre.
+  const reach = r + Math.max(p.w, p.h) * 0.4 + FAIR.sideStalkClear;
+  const dy = b.h / 2 - p.h / 2;
+  return Math.sqrt(Math.max(0, reach * reach - dy * dy));
+}
+
+/**
+ * `clear` when the player has less room behind them (away from the boss, to the arena's wall) than that: a
+ * cornered player could not step out of the strike's reach in its warning. 0 otherwise, so a player in the
+ * open is walked up to as before and must step back, and the boss is never harmless to one who stands still.
+ */
+function cornered(b: Entity, g: Game, clear: number): number {
+  if (clear <= 0) return 0;
+  const a = arena(b, g);
+  const p = g.player;
+  const room = b.ai.pdx >= 0 ? a.x + a.w - p.x : p.x - a.x;
+  return room < clear ? clear : 0;
+}
+
 export const BOSS_MOVES: Record<string, BossMove> = {
   stalk(b, g) {
     const p = g.player;
     const d = Math.hypot(b.ai.pdx, b.ai.pdy);
-    if (d < 2.5 + b.w * 0.5) {
+    const clear = cornered(b, g, stalkClear(b, g));
+    if (clear > 0 ? Math.abs(b.ai.pdx) < Math.max(clear, 2.5 + b.w * 0.5) : d < 2.5 + b.w * 0.5) {
       halt(b, g);
       b.facing = b.ai.pdx >= 0 ? 1 : -1;
       setAnim(b, "idle");

@@ -20,6 +20,8 @@ export interface DynState {
   runs: PlaytestRun[];
   injectChecks?: { kind: string; what: string; pass: boolean; note: string }[];
   balance?: import("./balance").BalanceOutcome;
+  /** The human stage's whole playthrough by the difficulty's profile (its wallet and waves; human/stage.ts). */
+  person?: { bot: Bot; run: PlaytestRun };
   /** Wall-clock milliseconds per dynamic stage (reports and the CLI). */
   stageMs: Record<string, number>;
   /** Wall-clock start of the dynamic stages (ms), for the budget. */

@@ -588,18 +588,11 @@ export class OpenBot {
     const text = g ? `${g.instruction} ${g.reason ?? ""} ${g.how ?? ""}`.trim() : "";
     if (text && text !== this.guideText) {
       this.guideText = text;
-      // Counters and distances tick in the text ("Place 3 more planks"): a person reads an instruction once,
-      // and a glance does for one they have read before.
-      const gist = text.replace(/\d+(\.\d+)?/g, "#");
-      if (!this.readTexts.has(gist)) {
-        this.readTexts.add(gist);
-        // Under pressure (at the wheel, against a clock, keeping something in sight) it is read on the move.
-        if (this.humanSituation().danger) h.tally.readSeconds += h.readFor(text);
-        else h.pause(h.readFor(text));
-      }
+      // A new instruction, its reason and (the first time) its how line; under pressure it is read on the move
+      // (Human.filter pays what is owed off while moving).
+      h.pause(h.readGuide(g!.instruction, g!.reason ?? "", g!.how ?? ""));
     }
   }
-  private readonly readTexts = new Set<string>();
   /**
    * The moment as the person's hands see it (Bot.situation). Under pressure they do not stop to read or look
    * around, and a pause owed is not taken until it is over: following something they must keep in sight (a tail,

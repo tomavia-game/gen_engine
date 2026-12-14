@@ -48,6 +48,24 @@ export function ballistic(sx: number, sy: number, tx: number, ty: number, grav: 
   return fit ?? slowest;
 }
 
+/**
+ * Side view: the x nearest `tx` (stepping toward the thrower) that `lobBomb` can land a bomb on with an arc
+ * under the speed cap, the floor there given by `floorAt`. A target beyond reach would get a clamped launch
+ * speed and land short of its mark; a mark placed here is where the bomb really lands.
+ */
+export function lobReachX(e: Entity, g: Game, tx: number, floorAt: (x: number) => number): number {
+  const cap = Math.min(e.shotSpeed, maxShotSpeed(g));
+  let x = tx;
+  for (let i = 0; i < 80; i++) {
+    const [vx, vy] = ballistic(e.x, e.y - e.h * 0.8, x, floorAt(x) - 0.25, LOB_GRAVITY, cap);
+    if (Math.hypot(vx, vy) <= cap) return x;
+    const step = Math.min(0.25, Math.abs(x - e.x));
+    if (step <= 0) return x;
+    x -= Math.sign(x - e.x) * step;
+  }
+  return x;
+}
+
 export function lobBomb(e: Entity, g: Game, tx: number, ty: number, blast: number, o: { dmg?: number; element?: string; linger?: string; variant?: string } = {}): number {
   if (g.side) {
     const sx = e.x;

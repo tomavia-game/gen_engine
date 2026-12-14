@@ -49,6 +49,8 @@ export class Brain {
   readonly model: Model;
   /** Item the bot is currently trying to buy, for the shop mode. */
   wantBuy = "";
+  /** The shop good the last plan (next()) went to a shop for, earning its price first or buying it (the wallet's `want` marks). */
+  shopNeed: { item: string; npc: string; price: number } | null = null;
   private visiting = new Set<string>();
 
   constructor(readonly spec: GameSpec, readonly host: BrainHost, readonly hints: PlanHints) {
@@ -115,6 +117,7 @@ export class Brain {
     const obj = this.objective();
     if (!obj) return { task: { kind: "stuck", why: "no objective", note: "No active main quest stage and no actionable win condition." }, label: "none" };
     this.visiting.clear();
+    this.shopNeed = null;
     const t = this.forObjective(obj.o, 0);
     return { task: t, label: obj.label };
   }
@@ -322,6 +325,7 @@ export class Brain {
         if (s.type === "shop") {
           const price = s.price;
           const cur = this.spec.progression.currency;
+          this.shopNeed ??= { item, npc: s.npc, price };
           if (cur && !this.has(cur, price)) return this.acquire(cur, price, depth + 1, `${why}: earn ${price} ${cur}`);
           this.wantBuy = item;
           const pl2 = this.nearest(know.placements(s.npc, "npc"));

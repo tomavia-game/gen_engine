@@ -22,6 +22,9 @@ interface Plan {
   attack: boolean;
 }
 
+/** With a person at the controls: the chance, per dodge, that they try a way out they have not yet seen work. */
+const DODGE_TRY = 0.12;
+
 const LEN = 22;
 const KEEP = 18;
 
@@ -90,21 +93,46 @@ export function planDodge(bot: Bot, fight: CombatOut): boolean {
       best = p;
     }
   }
+  const human = bot.human;
+  // A person does not run the game forward in their head. They start with the answers instinct offers
+  // (get away from it, jump, stand); any other way out (towards the foe, under it, a dash through) is
+  // theirs only once they have tried it against this foe and seen it work. Now and then they try one.
+  // Found on the Bit Bounce boss, whose charge the bot escaped by routes no newcomer would see.
+  const foe = bot.combat.target;
+  const toFoe = foe ? { x: Math.sign(foe.x - me.x), y: side ? 0 : Math.sign(foe.y - me.y) } : { x: 0, y: 0 };
+  const kindOf = (p: Plan): string => {
+    const along = p.mx * toFoe.x + p.my * toFoe.y;
+    return `${along > 0.3 ? "in" : along < -0.3 ? "out" : p.mx || p.my ? "aside" : "stay"}${p.jump ? "+jump" : ""}${p.dash >= 0 ? "+dash" : ""}`;
+  };
+  const instinct = (p: Plan): boolean => p.dash < 0 && p.mx * toFoe.x + p.my * toFoe.y <= 0.3;
+  const foeKey = foe ? foe.ref : "";
+  if (human) {
+    const trying = human.rng.next() < DODGE_TRY;
+    const open = scored.filter((x) => trying || instinct(x.p) || human.knowsDodge(foeKey, kindOf(x.p)));
+    if (!open.length) return false;
+    open.sort((a, b) => a.score - b.score);
+    best = open[0]!.p;
+    bs = open[0]!.score;
+    scored.length = 0;
+    scored.push(...open);
+  }
   if (!best || (bs >= stay - 0.5 && stay < 5)) return false;
   // A human sometimes sees the danger and still does not get out of it.
   if (bot.rng.next() < sk.slip) return false;
-  const human = bot.human;
   if (human && human.rng.next() > human.dodgeSkill(bot.combat.familiar)) {
     // A person who does not know this attack yet moves, but not always the best way: one of the
     // other plausible plans (never one that plainly dies when a better one was on offer).
     const others = scored.filter((x) => x.p !== best && x.score < 1e5).sort((a, b) => a.score - b.score).slice(0, 2);
     if (others.length) best = others[Math.floor(human.rng.next() * others.length)]!.p;
   }
+  const hurt0 = bot.state.stats.damageTaken;
   // Play the first part of the best plan for real; the bot decides again after.
   for (let k = 0; k < KEEP; k++) {
     if (bot.state.mode !== "playing") break;
     bot.step(frame(heldJump, best, k, fight.aim));
   }
+  // An answer that got them out unhurt is one they have now.
+  if (human && bot.state.stats.damageTaken === hurt0) human.learnDodge(foeKey, kindOf(best));
   void Flag;
   return true;
 }

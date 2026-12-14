@@ -21,14 +21,21 @@
  *
  * Keys of the old balance that begin with `bias.` (a creator's "make this boss easier or
  * harder", written by stream E's revise as `bias.<boss>.hp` and `bias.<boss>.damage`) are
- * not verify's to set: they are carried over unchanged.
+ * not verify's to set: they are carried over unchanged, and applied again to the fresh
+ * numbers (revise/balance.ts `biasBalance`), so a republish never drops a creator's bias.
+ * Verification starts from no stored balance, so the bias already multiplied into the
+ * stored `<boss>.hp|damage` is not measured twice: the fresh numbers are unbiased, the
+ * bias goes back on after, and a second re-balance gives the same balance.
  */
-import { parseSpec, type Difficulty, type GameBundle, type GameSpec, type HumanOptions, type HumanReport, type VerifyReport } from "@gen/spec";
+import { parseSpec, type Difficulty, type GameBundle, type GameSpec, type HumanOptions, type HumanReport, type PipelineHost, type VerifyReport } from "@gen/spec";
 import { runVerify } from "./adapters/verify";
+import { playCalibration } from "./calibration";
+import { budgetOf } from "./util/budget";
 import { blocking, verdict } from "./stages/fixes";
 import { openVerdict } from "./stages/open-ladder";
 import { gateFix, pylonFix, settleByCode, SOURCE_CODES, sourceFix, winFix } from "./stages/repair";
 import { diffSpecs } from "./revise/diff";
+import { biasBalance, carriedBias } from "./revise/balance";
 
 export interface RebalanceOptions {
   /** Balance for this difficulty instead of the one the game was made for (changes spec.meta.difficulty). */
@@ -44,7 +51,15 @@ export interface RebalanceOptions {
 export interface RebalanceResult {
   bundle: GameBundle;
   report: VerifyReport;
-  /** Whether the balance, the human record or the spec differ from the bundle given. */
+  /**
+   * Keys whose published number was kept because the fresh one was harder (R1: a re-balance never ships a boss or an
+   * enemy harder than published unless a harder difficulty was asked for), sorted. Empty when nothing was kept.
+   */
+  kept: string[];
+  /**
+   * Whether the balance, the human record or the spec differ from the bundle given. A human record that differs only
+   * because it was measured at the fresh, harder numbers the re-balance did not ship does not count.
+   */
   changed: boolean;
 }
 
@@ -83,15 +98,63 @@ export async function rebalanceBundle(bundle: GameBundle, options: RebalanceOpti
   }
 
   const spec = specFixed ? verified : raw;
-  const next: GameBundle = { spec, assets: bundle.assets, balance: { ...report.balance, ...creatorBias(bundle.balance) }, ...(report.human ? { human: report.human } : {}) };
-  const changed = spec !== bundle.spec || !sameBalance(bundle.balance, next.balance) || !sameHuman(bundle.human, next.human);
-  return { bundle: next, report, changed };
+  const harderAsked = !!options.difficulty && RANK[options.difficulty] > RANK[bundle.spec.meta.difficulty ?? "standard"];
+  const { balance: fresh, kept } = harderAsked ? { balance: report.balance, kept: [] } : neverHarder(report.balance, bundle.balance, spec);
+  // The human record stays what was measured: at the fresh numbers, which are at least as hard as those shipped.
+  const next: GameBundle = { spec, assets: bundle.assets, balance: withCreatorBias(fresh, bundle.balance, spec), ...(report.human ? { human: report.human } : {}) };
+  const balanceChanged = !sameBalance(bundle.balance, next.balance);
+  const changed = spec !== bundle.spec || balanceChanged || (!sameHuman(bundle.human, next.human) && !(kept.length && !balanceChanged));
+  return { bundle: next, report, changed, kept };
+}
+
+const RANK: Record<Difficulty, number> = { relaxed: 0, standard: 1, tough: 2 };
+
+/**
+ * R1: a re-balance of a published game never ships a number harder than the published one. Every key of the balance
+ * is a multiplier where lower is easier (a boss's `.hp`, `.damage` and `.minions`, an enemy's or a group's `.damage`
+ * and `.hp`, a region's numbers), so per key the lower of published and fresh is kept; an absent key is x1. The
+ * comparison is on numbers without the creator's bias: the published `<boss>.hp|damage` have it multiplied in, so it
+ * is divided out here and put back on afterwards (withCreatorBias). Returns the fresh balance with the kept numbers,
+ * and the keys kept.
+ */
+export function neverHarder(fresh: Record<string, number>, stored: Record<string, number> | undefined, spec: GameSpec): { balance: Record<string, number>; kept: string[] } {
+  const bias = carriedBias(stored, spec);
+  const published: Record<string, number> = {};
+  for (const [k, v] of Object.entries(stored ?? {})) {
+    if (k.startsWith(BIAS_PREFIX)) continue;
+    const m = /^(.+)\.(hp|damage)$/.exec(k);
+    const b = m ? bias[m[1]!]?.[m[2] as "hp" | "damage"] : undefined;
+    published[k] = b ? Math.round((v / b) * 1000) / 1000 : v;
+  }
+  const out: Record<string, number> = { ...fresh };
+  const kept: string[] = [];
+  for (const k of new Set([...Object.keys(published), ...Object.keys(fresh)])) {
+    const p = published[k] ?? 1;
+    const f = fresh[k] ?? 1;
+    // Equal within rounding (a bias divided out): the fresh number stands.
+    if (p < f - 1e-3) {
+      out[k] = p;
+      kept.push(k);
+    }
+  }
+  return { balance: out, kept: kept.sort() };
 }
 
 /** The creator's own adjustments in a balance record, which a re-balance keeps. */
 export const BIAS_PREFIX = "bias.";
 function creatorBias(balance: Record<string, number> | undefined): Record<string, number> {
   return Object.fromEntries(Object.entries(balance ?? {}).filter(([k]) => k.startsWith(BIAS_PREFIX)));
+}
+
+/**
+ * Verify's fresh multipliers with the creator's bias of the stored balance applied again: each boss the spec still has
+ * gets its `bias.<boss>.hp|damage` multiplied into `<boss>.hp|damage` (as revise does after its own auto-balance), and
+ * every `bias.*` key of the stored balance is kept as it was, a removed boss's included.
+ */
+export function withCreatorBias(fresh: Record<string, number>, stored: Record<string, number> | undefined, spec: GameSpec): Record<string, number> {
+  // biasBalance also writes the bias keys (both stats of a boss); only the stored ones are kept, exactly as they were.
+  const scaled = Object.fromEntries(Object.entries(biasBalance(fresh, carriedBias(stored, spec))).filter(([k]) => !k.startsWith(BIAS_PREFIX)));
+  return { ...scaled, ...creatorBias(stored) };
 }
 
 /** Multipliers equal key for key (order does not matter). */
@@ -146,13 +209,34 @@ export interface ReverifyResult {
 const KNOWN_IN_STORED: ReadonlySet<string> = new Set(["open.ending_unreachable", "open.companion_early", "open.faction_shared_member", "open.key_early", "city.job_unnamed"]);
 
 /**
+ * The human stage's clock on a republish check, which has no job deadline: what a build's full verification has when
+ * it starts with one full verification's worth of time left before its deadline (fullVerifyMs, plus the half of the
+ * ladder's grace the build's own clock adds; stages/verify-options.ts). What it cuts is reported, never judged.
+ */
+export const reverifyClockMs = (spec: GameSpec): number => {
+  const b = budgetOf(spec.open ? { open: spec.open.family } : {});
+  return b.fullVerifyMs + b.ladderGraceMs / 2;
+};
+
+/**
+ * The verification options of a republish check: those a build uses (stages/verify-options.ts), from the host's
+ * environment and play data rather than a run: the human stage's off switch (PIPELINE_HUMAN), its clock and the play
+ * calibration (code review 5, h11: a check without the calibration every build has would report new numbers for
+ * every game once the calibration file has data, and applying them would remove it).
+ */
+export async function reverifyHuman(spec: GameSpec, env: Record<string, string | undefined>, play?: Pick<PipelineHost, "playData">): Promise<HumanOptions> {
+  if (env.PIPELINE_HUMAN === "0") return { off: true };
+  const cal = await playCalibration({ env, ...(play?.playData ? { playData: () => play.playData!() } : {}) });
+  return { clockMs: reverifyClockMs(spec), ...(cal ? { calibration: cal } : {}) };
+}
+
+/**
  * The republish action's verification (stream F's server seam `PipelineImpl.reverify`): re-balance a stored
  * bundle on the current build with rebalanceBundle. Never throws for a game that would not ship or a boss
- * that is too hard: those come back as ok:false with the reason. `env` is the host's environment; the
- * re-balance calls no model, so nothing in it is needed today.
+ * that is too hard: those come back as ok:false with the reason. `env` is the host's environment and `play` the
+ * host's play data (PipelineHost.playData): the check is verified with the same switch and calibration as a build.
  */
-export async function reverify(bundle: GameBundle, env: Record<string, string | undefined>): Promise<ReverifyResult> {
-  void env;
+export async function reverify(bundle: GameBundle, env: Record<string, string | undefined>, play?: Pick<PipelineHost, "playData">): Promise<ReverifyResult> {
   // A stored spec today's code fixes itself is run on with the fixed spec: proven then, it passes "after a code repair".
   // An open world first gets the model-free static repair of its gates and its win (stages/repair.ts), which
   // verification reports as errors and does not apply by itself.
@@ -168,33 +252,45 @@ export async function reverify(bundle: GameBundle, env: Record<string, string | 
     forward = settleByCode(base, codes).spec;
     if ([...codes].some((c) => SOURCE_CODES.has(c))) forward = sourceFix.apply(forward).spec;
   }
-  const first = await reverifyOne(bundle, forward);
+  const first = await reverifyOne(bundle, forward, env, play);
   if (first.ok || forward === base) return first;
   // The game brought forward did not pass where the game as stored may (a settle moves who stands where, and the
   // playtest meets a different world): the stored game is played with what the settles would have repaired carried
   // as known conditions, and the creator is told the repair was not kept.
-  const kept = await reverifyOne(bundle, base);
+  const kept = await reverifyOne(bundle, base, env, play);
   if (!kept.ok) return first;
   kept.repairsNotKept = true;
   kept.notes.push(`The code repairs of the newer checks were not kept: with them the playtest failed (${(first.codes ?? []).join(", ")}).`);
   return kept;
 }
 
-async function reverifyOne(bundle: GameBundle, stored: GameSpec): Promise<ReverifyResult> {
+async function reverifyOne(bundle: GameBundle, stored: GameSpec, env: Record<string, string | undefined>, play?: Pick<PipelineHost, "playData">): Promise<ReverifyResult> {
   try {
     // A stored game is never refused for a condition it already had: what the newer checks still find in the game
     // (one no fix could settle, or the game as stored when the repaired one failed) is carried as known, so the
     // playtests run and decide.
     const known = stored.open ? blocking((await runVerify(stored, { staticOnly: true })).report).filter((i) => KNOWN_IN_STORED.has(i.code)) : [];
-    const out = await rebalanceBundle(stored === bundle.spec ? bundle : { ...bundle, spec: stored }, { acceptSpecFixes: true, known: known.map((i) => `${i.code}|${i.path}`) });
+    const human = await reverifyHuman(stored, env, play);
+    const out = await rebalanceBundle(stored === bundle.spec ? bundle : { ...bundle, spec: stored }, { acceptSpecFixes: true, known: known.map((i) => `${i.code}|${i.path}`), human });
     const repaired = out.bundle.spec === bundle.spec ? [] : repairLines(bundle.spec, out.bundle.spec, out.report);
     const notes: string[] = [];
     if (out.bundle.human) notes.push(out.bundle.human.line);
+    // Said when play data moved the profile, as a build's report says it (human.calibrated).
+    const cal = out.report.issues.find((i) => i.code === "human.calibrated");
+    if (cal) notes.push(cal.message);
     for (const ref of bossRefs(bundle, out.bundle)) {
       const h = out.bundle.human?.bosses.find((b) => b.ref === ref);
       notes.push(`${ref}: before ${multipliers(bundle.balance, ref)}, after ${multipliers(out.bundle.balance, ref)}${h ? ` (${out.bundle.human!.profile} player: ${h.verdict}, usually won at try ${h.tries})` : ""}`);
     }
     if (known.length) notes.push(`Known conditions of this game as published, listed and not repaired: ${[...new Set(known.map((i) => i.code))].join(", ")}.`);
+    // R1: numbers kept as published because the fresh ones were harder, per boss or enemy.
+    const keptBy = new Map<string, string[]>();
+    for (const k of out.kept) {
+      const i = k.lastIndexOf(".");
+      const ref = k.slice(0, i);
+      keptBy.set(ref, [...(keptBy.get(ref) ?? []), `${k.slice(i + 1)} x${out.bundle.balance[k]}`]);
+    }
+    for (const [ref, what] of keptBy) notes.push(`${ref}: kept as published: ${what.join(", ")} (the new measurement, at numbers at least as hard, is the record).`);
     if (!out.changed) notes.push("The balance came out the same as before.");
     return { ok: true, bundle: out.bundle, notes, ...(repaired.length ? { repaired } : {}), ...(known.length ? { conditions: [...new Set(known.map((i) => i.code))] } : {}) };
   } catch (err) {

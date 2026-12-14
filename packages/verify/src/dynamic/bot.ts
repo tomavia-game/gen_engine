@@ -18,7 +18,7 @@ import { WorldKnowledge } from "./knowledge";
 import { TopNav, type DoorCell } from "./nav-top";
 import { SideNav } from "./nav-side";
 import { BotRng, SKILLS, type Skill, type SkillLevel } from "./skill";
-import type { Human } from "./human/human";
+import type { Human, Moment } from "./human/human";
 import type { Drive, RegionStats, Task, TracePoint } from "./types";
 
 export interface BotOptions {
@@ -53,6 +53,17 @@ export interface BotOptions {
    * fighting uses what they have learned so far. Absent: the bot plays exactly as before.
    */
   human?: Human;
+  /**
+   * Sees every batch of events the bot takes as real (each tick's, and those of a trial it kept; never a discarded
+   * trial's). For measurements that need more than the run's totals, such as who dealt the damage (human/split.ts).
+   */
+  onEvents?: (events: readonly SimEvent[]) => void;
+  /**
+   * Wall-clock end (performance.now()) of `run()`: past it the run stops as a "timeout" and `clockCut` is set. A
+   * safety for callers with a deadline (the human stage); what it cuts is reported as not played, never judged.
+   * Absent: the run is bounded by simulated time only, as before.
+   */
+  deadline?: number;
 }
 
 export interface PlaytestRun {
@@ -82,11 +93,48 @@ export interface Fight {
   firstLeftPct?: number;
 }
 
-/** Currency over a run (shop prices are checked against it, see playtest.ts `shopIssues`). */
+/** Currency over a run (shop prices are checked against it, see playtest.ts `shopIssues` and human/shops.ts). */
 export interface Wallet {
   currency: string;
   peak: number;
-  marks: { kind: "region" | "boss"; id: string; peak: number }[];
+  /** All currency taken in so far (every rise of the count: drops, pickups, rewards), purchases not subtracted. */
+  earned?: number;
+  /**
+   * In order: the peak (and what was earned) at each first region entry and first boss fight, and a `want` the
+   * first time the plan needed a shop good (`id` the item, `held` what was in hand then, `price`, `npc`).
+   */
+  marks: WalletMark[];
+}
+
+export interface WalletMark {
+  kind: "region" | "boss" | "want";
+  id: string;
+  peak: number;
+  earned?: number;
+  held?: number;
+  price?: number;
+  npc?: string;
+  seconds?: number;
+}
+
+/** One wave of a waves region as the run met it (human/waves.ts judges them). */
+export interface WaveStat {
+  region: string;
+  n: number;
+  of: number;
+  /** Enemies the wave brought. */
+  size: number;
+  /** Seconds the wave allows before the next one comes anyway. */
+  limit: number;
+  /** Seconds from the wave's start to its last enemy down (the limit when the next wave came first). */
+  seconds: number;
+  /** Health lost during the wave, percent of max health. */
+  hpLostPct: number;
+  falls: number;
+  cleared: boolean;
+  start: number;
+  dmg0: number;
+  deaths0: number;
 }
 
 export class Bot {
@@ -96,7 +144,9 @@ export class Bot {
   readonly brain: Brain;
   readonly combat: Combat;
   readonly side: boolean;
-  readonly opts: Required<Omit<BotOptions, "hints" | "human">> & { hints?: PlanHints };
+  readonly opts: Required<Omit<BotOptions, "hints" | "human" | "onEvents" | "deadline">> & { hints?: PlanHints; deadline?: number };
+  /** `run()` stopped at `BotOptions.deadline` (wall clock), not on its own terms. */
+  clockCut = false;
   readonly human: Human | null;
   private dangerT = -99;
   private danger = false;
@@ -129,7 +179,11 @@ export class Bot {
   readonly stageStarts: { quest: string; stage: number; at: Injection; seconds: number }[] = [];
   readonly bossStarts: { ref: string; at: Injection; seconds: number }[] = [];
   /** The game's currency: the most held so far, and that peak at each first region entry and first boss fight, in order. */
-  readonly wallet: Wallet = { currency: "", peak: 0, marks: [] };
+  readonly wallet: Wallet = { currency: "", peak: 0, earned: 0, marks: [] };
+  /** The count of currency at the last committed tick (for `wallet.earned`). */
+  private purse = 0;
+  /** Every wave met, in order. */
+  readonly waves: WaveStat[] = [];
   private pendingStages: { quest: string; stage: number }[] = [];
   /** A task that overrides the brain (state injection tests, balance fights). */
   forced: Task | null = null;
@@ -147,6 +201,7 @@ export class Bot {
   /** Set by the navigator when the last route failed, for stuck reports. */
   navNote = "";
 
+  private readonly onEvents: BotOptions["onEvents"];
   private prevButtons = 0;
   private trialDepth = 0;
   private trialEvents: SimEvent[] = [];
@@ -168,10 +223,12 @@ export class Bot {
     this.opts = {
       seed: opts.seed, skill: opts.skill ?? "mid", maxSeconds: opts.maxSeconds ?? 1800, softlockSeconds: opts.softlockSeconds ?? 90,
       trace: opts.trace ?? false, maxTrials: opts.maxTrials ?? 6000, hints: opts.hints, debug: opts.debug ?? false, maxBossAttempts: opts.maxBossAttempts ?? 6, maxDodges: opts.maxDodges ?? 1500, fearless: opts.fearless ?? false, gunner: opts.gunner ?? false,
+      ...(opts.deadline !== undefined ? { deadline: opts.deadline } : {}),
     };
     this.know = new WorldKnowledge(spec, sim.world);
     this.wallet.currency = spec.progression.currency || spec.items.find((i) => i.kind === "currency")?.id || "";
     this.human = opts.human ?? null;
+    this.onEvents = opts.onEvents;
     // With a person at the controls their hands set the press rate and the slips (human.filter), and
     // what they have learned sets the dodging (combat.ts, dodge.ts): the skill row keeps only its temperament.
     this.skill = this.human ? { ...SKILLS[this.opts.skill], attackGap: 0, fumble: 0, slip: 0 } : SKILLS[this.opts.skill];
@@ -312,7 +369,7 @@ export class Bot {
   }
 
   /** What the person's hands need to know about this tick. */
-  private moment(): { hpFrac: number; danger: boolean; steady: boolean } {
+  private moment(): Moment {
     const st = this.sim.state;
     const me = this.me();
     if (st.tick - this.dangerT >= 6) {
@@ -320,7 +377,9 @@ export class Bot {
       this.danger = !!st.boss || st.entities.some((e) => (e.kind === "enemy" || e.kind === "boss" || e.kind === "projectile") && e.hp > 0 && (e.flags & Flag.Hostile) !== 0 && !(e.flags & Flag.Hidden) && Math.abs(e.x - me.x) < 7 && Math.abs(e.y - me.y) < 5);
     }
     const s = this.situation?.();
-    return { hpFrac: st.player.hp / Math.max(1, st.player.maxHp), danger: this.danger || !!s?.danger, steady: (!this.side || (me.flags & Flag.Grounded) !== 0) && !s?.busy };
+    // No foe near and none targeted: an attack press is work (a rock, a tree, a crate), not a fight.
+    const work = !this.danger && !this.combat.target;
+    return { hpFrac: st.player.hp / Math.max(1, st.player.maxHp), danger: this.danger || !!s?.danger, steady: (!this.side || (me.flags & Flag.Grounded) !== 0) && !s?.busy, work };
   }
 
   /** Buttons to hold for a press this tick: a button held last tick is released first. */
@@ -368,6 +427,7 @@ export class Bot {
   }
 
   private process(events: SimEvent[]): void {
+    this.onEvents?.(events);
     const me = this.meCache;
     for (const e of events) {
       switch (e.t) {
@@ -386,7 +446,7 @@ export class Bot {
               // first. The sim's bossPhase injection of a held boss marks the waves done and brings it in.
               const held = this.sim.world.areas[this.sim.state.areaId]?.spawns.some((sp) => sp.kind === "boss" && sp.ref === e.ref && sp.dormant);
               this.bossStarts.push({ ref: e.ref, at: { ...this.snapshot(), ...(held ? { bossPhase: { ref: e.ref, phase: 0 } } : {}) }, seconds: this.tick / 60 });
-              this.wallet.marks.push({ kind: "boss", id: e.ref, peak: this.wallet.peak });
+              this.wallet.marks.push({ kind: "boss", id: e.ref, peak: this.wallet.peak, earned: this.wallet.earned });
             }
             const f = (this.fights[e.ref] ??= { start: this.tick, hp0: 0, dmg0: 0, attempts: 0, won: false, seconds: 0, hpLostPct: 0 });
             f.start = this.tick;
@@ -407,6 +467,28 @@ export class Bot {
             this.progress();
           } else if (e.state === "phase") this.progress();
           break;
+        case "wave": {
+          const st = this.sim.state;
+          const region = this.know.regionOf(st.areaId);
+          const close = (w: WaveStat, cleared: boolean) => {
+            w.cleared = cleared;
+            w.seconds = cleared ? (this.tick - w.start) / 60 : w.limit;
+            w.hpLostPct = (100 * (st.stats.damageTaken - w.dmg0)) / Math.max(1, st.player.maxHp);
+            w.falls = st.stats.deaths - w.deaths0;
+          };
+          if (e.state === "start") {
+            // A wave still open when the next one comes was not cleared in its time.
+            for (const w of this.waves) if (w.region === region && w.start >= 0 && !w.cleared && w.seconds < 0) close(w, false);
+            const limit = this.spec.regions.find((x) => x.id === region)?.waves?.seconds ?? 0;
+            // The wave's own enemies: the generator lists them as "w<n>_" spawns; without a list, what is on the field now.
+            const listed = this.sim.world.areas[st.areaId]?.spawns.filter((sp) => sp.kind === "enemy" && sp.uid.startsWith(`w${e.n}_`)).length ?? 0;
+            this.waves.push({ region, n: e.n, of: e.of, size: listed || (st.wave?.remaining ?? 0), limit, seconds: -1, hpLostPct: 0, falls: 0, cleared: false, start: this.tick, dmg0: st.stats.damageTaken, deaths0: st.stats.deaths });
+          } else if (e.state === "cleared") {
+            const w = this.waves.find((x) => x.region === region && x.n === e.n && x.seconds < 0);
+            if (w) close(w, true);
+          }
+          break;
+        }
         case "player_hurt":
           if (this.opts.debug) {
             const p = this.me();
@@ -461,6 +543,14 @@ export class Bot {
     void me;
   }
 
+  /** The first time the plan goes to a shop for a good: what was in hand and earned by then (human/shops.ts). */
+  private noteWant(): void {
+    const need = this.brain.shopNeed;
+    const w = this.wallet;
+    if (!need || !w.currency || w.marks.some((m) => m.kind === "want" && m.id === need.item)) return;
+    w.marks.push({ kind: "want", id: need.item, npc: need.npc, price: need.price, peak: w.peak, earned: w.earned, held: this.sim.state.player.inventory[w.currency] ?? 0, seconds: this.tick / 60 });
+  }
+
   private progress(): void {
     this.progressT = this.tick;
     this.dirty = true;
@@ -472,11 +562,16 @@ export class Bot {
     const region = this.know.regionOf(st.areaId);
     const r = (this.regions[region] ??= { seconds: 0, damage: 0, deaths: 0, maxHp: st.player.maxHp, entered: 0 });
     const w = this.wallet;
-    if (w.currency) w.peak = Math.max(w.peak, st.player.inventory[w.currency] ?? 0);
+    if (w.currency) {
+      const now = st.player.inventory[w.currency] ?? 0;
+      w.peak = Math.max(w.peak, now);
+      if (now > this.purse) w.earned = (w.earned ?? 0) + now - this.purse;
+      this.purse = now;
+    }
     if (!this.regionsVisited.includes(region)) {
       this.regionsVisited.push(region);
       r.entered++;
-      w.marks.push({ kind: "region", id: region, peak: w.peak });
+      w.marks.push({ kind: "region", id: region, peak: w.peak, earned: w.earned });
     }
     const dt = st.tick - this.lastAcc.tick;
     if (st.mode === "playing" || st.mode === "dead" || st.mode === "transition") r.seconds += dt / 60;
@@ -563,6 +658,12 @@ export class Bot {
         if (st.tick / 60 >= this.opts.maxSeconds) {
           outcome = "timeout";
           stuck = this.stuckInfo("time limit reached");
+          break;
+        }
+        if (this.opts.deadline !== undefined && st.tick % 60 === 0 && performance.now() > this.opts.deadline) {
+          outcome = "timeout";
+          this.clockCut = true;
+          stuck = this.stuckInfo("the verification clock ran out");
           break;
         }
         if ((this.tick - this.progressT) / 60 > this.opts.softlockSeconds) {
@@ -722,12 +823,13 @@ export class Bot {
       const text = g ? `${g.instruction} ${g.reason ?? ""} ${g.how ?? ""}`.trim() : "";
       if (text && text !== this.guideText) {
         this.guideText = text;
-        this.human.pause(this.human.readFor(text));
+        this.human.pause(this.human.readGuide(g!.instruction, g!.reason ?? "", g!.how ?? ""));
       }
     }
     if (this.dirty || st.tick - this.taskT > 30) {
       const prevKey = taskKey(this.task);
       const n = this.forced ? { task: this.forced, label: "forced" } : this.brain.next();
+      if (!this.forced) this.noteWant();
       this.task = n.task;
       this.taskLabel = n.label;
       this.dirty = false;
