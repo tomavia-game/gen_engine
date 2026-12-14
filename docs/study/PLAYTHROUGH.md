@@ -37,3 +37,8 @@ You are the first person to play this game. The creator typed a prompt and expec
 ## Area
 
 The package that has to change: `pipeline` (what the models were asked, compile, repair, the ladder, asset choice), `verify` (a check or a bot that should have caught it), `sim`, `worldgen`, `runtime` (renderers, HUD, input, audio), `assets` (the library lacks the picture), `web`, `server`. When two are involved, name the one where the fix belongs and mention the other.
+
+
+## The first frame (rule from 2026-12-14, lead)
+
+Before any key is pressed, the first frame of every game is looked at as a picture and the answer is written in the game's doc: can I see who I am, who to talk to, and where the goal text is? (Occasion: The Drowned Archive in round B, whose hero stands behind a boundary bush at the start with only the hat's tip showing, #209; no study pass looked at that frame as a picture.)

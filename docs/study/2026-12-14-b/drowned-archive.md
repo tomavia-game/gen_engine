@@ -175,3 +175,9 @@ One continuous run, guide mode, 60 minutes of wall time on the live page (`data/
 | Real player: deaths / boss reached | 0 / no |
 | Console errors / failed requests / HUD findings | 0 / 0 / 1 (title synopsis cut) |
 | New findings / comments | 2 new (b-05, b-06) / 9 comments (three of them record fixes) |
+
+### drowned-archive-b-lead: at the first frame the hero stands behind a boundary bush; only the tip of the hat shows
+- **GitHub:** [#209](https://github.com/tomavia-game/gen_engine/issues/209) (stream B; found by the lead from the round B frames)
+- **Severity / area:** minor / runtime
+- **Evidence:** the round B real player's first play frame (`data/drowned-archive/live/`): the hero is hidden by a bush on the area's boundary; only the hat's tip is visible.
+- **First guess at the cause (the lead's reading):** top-view boundary plants sort in front of whoever stands north of them; nothing fades them or keeps them off the start; the engine's only answer is a 0.3-alpha ghost.
