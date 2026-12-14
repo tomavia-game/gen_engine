@@ -8,6 +8,7 @@ import { FakeModels, VirtualClock, fakeActs, fakeHost, fakeIntake, fakeStory, ty
 import { NARRATIVE_GROUP } from "./stages/fill";
 import { decompile } from "./compile/decompile";
 import { staticCheck } from "@gen/verify";
+import { buildWorld, checkWorld, islandsJoined } from "@gen/worldgen";
 
 async function runWith(spec: GameSpec, opts: FakeOptions, hostOpts: Parameters<typeof fakeHost>[0] = {}, deps: Pick<RunDeps, "stopAfter"> = {}, extra: Partial<PipelineInput> = {}) {
   const clock = new VirtualClock();
@@ -230,6 +231,22 @@ describe("runPipeline for open worlds (docs/OPENWORLD.md)", () => {
       expect(staticCheck(spec).issues.filter((i) => i.severity === "error").map((i) => `${i.code} ${i.path}`)).toEqual([]);
     });
   }
+
+  it("a brief that chooses islands builds a world of islands joined by bridges (issue #44)", async () => {
+    const asked = structuredClone(OPEN_FIXTURES.open_saltmarrow!);
+    asked.open!.layout = "islands";
+    const { output, models } = await runWith(asked, {}, OPEN, { stopAfter: "static" });
+    const spec = output.bundle.spec;
+    expect(models.requests.find((r) => r.label === "brief_open")!.system).toMatch(/floating islands/);
+    expect(spec.open!.layout).toBe("islands");
+    const world = buildWorld(spec, spec.meta.seed);
+    expect(islandsJoined(spec, world)).toEqual([]);
+    expect(checkWorld(spec, world).ok).toBe(true);
+    // The same world checked as land would be told apart: on land the districts share one ground.
+    const land = structuredClone(spec);
+    delete land.open!.layout;
+    expect(islandsJoined(spec, buildWorld(land, spec.meta.seed)).length).toBeGreaterThan(0);
+  });
 
   it("keeps the other acts when one act's missions call fails, and splits a large cast's conversations", async () => {
     const fixture = OPEN_FIXTURES.open_saltmarrow!;

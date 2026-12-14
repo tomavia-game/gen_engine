@@ -86,6 +86,23 @@ describe("open-world round trip", () => {
     });
   }
 
+  it("an authored islands layout comes out as open.layout islands and round-trips; land stays absent", () => {
+    const fixture = clone(OPEN_FIXTURES.open_saltmarrow!);
+    fixture.open!.layout = "islands";
+    const a = fromFixture(fixture);
+    expect(a.open!.briefOpen!.layout).toBe("islands");
+    const out = compile(a).spec;
+    expect(out.open!.layout).toBe("islands");
+    expect(compile(fromFixture(out)).spec.open!.layout).toBe("islands");
+    // Land (written or left out) keeps the field absent: land games are byte-identical to before.
+    const land = fromFixture(OPEN_FIXTURES.open_saltmarrow!);
+    expect(land.open!.briefOpen!.layout).toBe("land");
+    expect("layout" in compile(land).spec.open!).toBe(false);
+    const missing = fromFixture(OPEN_FIXTURES.open_saltmarrow!);
+    delete (missing.open!.briefOpen as { layout?: string }).layout;
+    expect("layout" in compile(missing).spec.open!).toBe(false);
+  });
+
   it("keeps every regional game exactly as before (no open block, 2D)", () => {
     for (const spec of Object.values(REGIONAL_FIXTURES)) {
       const d = decompile(spec);
