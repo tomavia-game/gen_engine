@@ -107,3 +107,22 @@ describe("rebalanceBundle refuses", () => {
     expect((await reverify(bundle, {})).ok).toBe(false);
   });
 });
+
+describe("reverify repairs a stored open world before it verifies", () => {
+  it("an open world whose win is not its finale is verified, and returned, with the finale as its win", async () => {
+    const open = parseSpec(structuredClone(Object.values(FIXTURES).find((s) => s.open)!));
+    const finale = open.quests.find((q) => q.mission?.kind === "finale")!;
+    const other = open.quests.find((q) => q.id !== finale.id)!;
+    const broken: GameSpec = { ...open, win: { ...open.win, kind: "quest", ref: other.id } };
+    let seen: GameSpec | undefined;
+    next.spec = (s) => ((seen = s), s);
+    next.report = report({ human: undefined, playtests: [{ outcome: "won", questsDone: open.quests.map((q) => q.id), stagesDone: {} } as unknown as VerifyReport["playtests"][number]] });
+    const re = await reverify({ ...bundle, spec: broken, balance: {} }, {});
+    next.spec = undefined;
+    // Verification got the repaired spec, not the stored one.
+    expect(seen!.win.ref).toBe(finale.id);
+    expect(re.ok).toBe(true);
+    expect(re.bundle!.spec.win.ref).toBe(finale.id);
+    expect(re.repaired?.length).toBeGreaterThan(0);
+  });
+});
