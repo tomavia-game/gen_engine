@@ -6,6 +6,7 @@
  * slots.ts, eraOf in setting.ts, the object-by-name rule in offline.ts).
  * Jobs are appended after every older job (see jobs_fb.ts), so no existing id changes.
  */
+import { blockSheet, type BiomeRow } from "./fb_survival";
 import type { CharacterDef } from "./characters";
 import { heldSheet } from "./fb_regional";
 import type { AnimalDef } from "./flesh";
@@ -90,6 +91,20 @@ const ROUND_B_CAST: [CharacterDef, boolean][] = [
 /** Round B's job records: a heroine for snow worlds (the snow heroes were men or children). */
 const RECUR_CAST: [CharacterDef, boolean][] = [
   [{ id: "chr_fb_parka_heroine", name: "Parka Heroine", subject: "an adult woman polar explorer in a red parka with a fur-trimmed hood, snow goggles pushed up on her forehead, orange gloves and an ice axe held ready", themes: ["snow", "arctic", "explorer", "survivor", "parka", "expedition"], roles: ["humanoid", "hero", "snow", "melee"] }, false],
+];
+
+/**
+ * Gathering blocks of cold places (issues #194, #195: Last Light Ice's Frost Moss was the Tall Pale Grass, so an
+ * ice shelf grew warm grass tufts, and its Driftwood Pile a grove of dead trees). Plants carry `plant`, the piles
+ * `tree` (the role tree blocks look for) and not `tall`, so decor never draws them.
+ */
+const COLD_BLOCKS: BiomeRow[] = [
+  ["frost moss: a low round cushion of pale grey-green moss dusted with white frost", "plant,moss,frost,tundra", ["snow", "mountain"]],
+  ["lichen tuft: a small flat grey stone covered in pale green and orange lichen with a rim of snow", "plant,lichen,tundra,stone", ["snow", "mountain"]],
+  ["arctic willow: a low creeping shrub with tiny grey-green leaves frosted white, hugging the snow", "plant,bush,willow,tundra", ["snow", "mountain"]],
+  ["snowy berry shrub: a low dark shrub with small red berries and caps of snow on its twigs", "plant,bush,berries,food", ["snow", "mountain"]],
+  ["driftwood pile: a low stack of pale grey bleached driftwood logs and branches half covered in snow", "tree,driftwood,log,wood,pile", ["snow", "beach", "mountain"]],
+  ["wreck timbers: broken dark ship timbers and a snapped mast stump sticking out of ice, with a rusty iron band", "tree,wreck,timber,wood,ship", ["snow", "beach"]],
 ];
 
 /** Round B's job records: icons several games asked for. First role = the item kind. */
@@ -177,6 +192,10 @@ export function fbStudyJobs(uid: Uid): Job[] {
     jobs.push({ ...job, id: `fb_recur_${c.id.replace("chr_fb_", "")}`, group: "fb_recur_cast" });
   }
   jobs.push({ ...iconSheet(uid, "fb_recur_icons", RECUR_ICONS, 4), group: "fb_recur_items" });
+  jobs.push(blockSheet(uid, "fb_blocks_cold", "fb_blocks_cold", COLD_BLOCKS, 3, 2, "plants and wood to gather on snow and sea ice", {
+    base: ["block"], tagWords: ["block", "harvest", "cold", "snow"], tiles: (r) => (/moss|lichen/.test(r[0]) ? 0.6 : /willow|shrub/.test(r[0]) ? 0.8 : 1),
+    extra: "Each drawn complete, low to the ground, seen from the front and a little above. No ground beyond a thin shadow, no lettering.",
+  }));
   jobs.push({ ...propSheet(uid, "fb_roundb_siege", "fb_roundb_props", SIEGE, 2, 2, "1536x1024", "street barricades and supplies", { roles: ["modern"], biomes: ["downtown", "harbor", "city", "suburbs"], tiles: tall, tagWords: ["barricade", "siege", "street", "survival"] }, "Each stands on the ground, drawn complete. No lettering, no logos.") });
   return jobs;
 }
