@@ -79,7 +79,7 @@ async function remeasureEdits(run: EvalRun): Promise<{ items: EvalItem[]; touche
 const ENGINE_CAUSE: Record<string, { items: string[]; note: string }> = {
   "games--lineup-openai--20261214-a59dc7e": {
     items: ["side#1", "side#2", "side#3"],
-    note: "The three side-view games that did not ship failed on the engine's own generator and checks (stream L, 2026-12-14), not on what the models wrote; the fix is in the Milestone 2 code and the games have not been measured again.",
+    note: "The three side-view games that did not ship were replayed without a model by the regional stream; its write-up is docs/feedback/streams/l-regional.md, under \"Stream A's three failed side-view games: what stopped each\" (the longer entry is in docs/study/ROOT-CAUSES.md). What it shows: the climbs the failure sentence named were the cause in none of the three. Common to all three was a check (inject.gate_leaks) on a generated key door the player can get over, which the Milestone 1 repair ladder answered with cuts that could not mend it; repetition 1 also had a gate on a flag only a conversation choice sets, and repetition 3 also stalls on its first world for a reason that is not settled. The Milestone 2 code changes the check and the ladder, and on it the three records replay to shipped games; the generator's gate tower is not changed yet. These are replays, not new builds with models, so nothing here has been measured again.",
   },
 };
 
