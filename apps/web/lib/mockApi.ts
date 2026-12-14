@@ -320,7 +320,7 @@ function questionsFor(view: "side" | "top", prompt = ""): OnboardingQuestion[] {
       id: "difficulty",
       kind: "one",
       group: "Play",
-      help: "We playtest the game with a player of this level before you get it.",
+      help: "Sets how forgiving fights and timers are. The game is playtested at this level before you get it.",
       text: "How challenging should it be?",
       options: [
         { id: "relaxed", label: "Relaxed", hint: "For someone new to games. Gentle enemies, plenty of second chances." },
