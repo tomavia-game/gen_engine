@@ -1,0 +1,23 @@
+{
+  "order": 2,
+  "round_a": true,
+  "slug": "cannery-row",
+  "kind": "Round A's prompt and answers again. city open world, 1930s crime, mature confirmed, overhead camera, compact, tough",
+  "prompt": "A crime sandbox in a foggy 1930s harbour town. I am a bootlegger just out of prison: steal trucks, run crates of liquor past the police, shoot it out with the rival gang that took my docks, buy back my old warehouse, and finally kill the gang boss in his cannery. Gritty, violent, strong language.",
+  "answers": {
+    "structure": "open_world",
+    "camera": "overhead",
+    "size": "S",
+    "difficulty": "tough",
+    "tone": "intense"
+  },
+  "mature": true,
+  "controls": {
+    "preset": "arrows"
+  },
+  "revisions": [
+    "The fights are too easy for a tough game. Make the gang gunmen and the boss hit harder.",
+    "Rename the rival gang boss to Silas Crane and make him talk more before the last fight.",
+    "Add a mission where I burn the rival gang's liquor stash at their depot."
+  ]
+}

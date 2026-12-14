@@ -1,0 +1,125 @@
+{
+  "slug": "hotel-heron",
+  "site": "https://gen-engine-ten.vercel.app",
+  "via": "web",
+  "model": "default",
+  "startedAt": 1797253959792,
+  "modelOffered": true,
+  "modelSent": "default",
+  "intakeStatus": 201,
+  "jobId": "8spgc25rcdqj69pp",
+  "intakeMs": 4365,
+  "notice": "A mystery is made as a story adventure. Questioning someone is talking to them and choosing what to say, and clues are items you find and show or hand over. There is no evidence board, and the ending is a win or a loss.\n\n1\nWhat kind of game should it be?\n\nDecides the kind of game: how it is laid out, the enemies and the bosses.\n\nSneak and solve\nSlip past guards and solve rooms of switches and blocks.\nClassic adventure\nA village, the wilds beyond and a dungeon with a monster at the bottom.\nDungeon delve\nLocked doors, keys, traps and treasure, deeper and deeper.\nOne more run\nFight room to room, pick a power-up after each; dying starts a fresh run.\nSurvive the horde\nYour weapons fire on their own; level up and outlast waves of enemies.\nAim and shoot\nMove one way, shoot another, and dodge through bullet patterns.",
+  "difficultyOffered": true,
+  "matureAsked": false,
+  "controls": {
+    "asked": {
+      "preset": "wasd"
+    },
+    "steps": [
+      {
+        "did": "keyboard layout wasd",
+        "status": ""
+      }
+    ],
+    "kind": "top",
+    "summary": "The usual controls",
+    "status": "",
+    "issues": null
+  },
+  "answersNotOffered": [
+    "no question \"view\"",
+    "no question \"combat\""
+  ],
+  "answers": {
+    "genre": "stealth_puzzle",
+    "length": "standard",
+    "difficulty": "relaxed",
+    "progression": "story",
+    "narrative": "rich",
+    "tone": "mysterious"
+  },
+  "buildStartedAt": 1797253968447,
+  "startBody": {
+    "answers": {
+      "genre": "stealth_puzzle",
+      "progression": "story",
+      "length": "standard",
+      "difficulty": "relaxed",
+      "narrative": "rich",
+      "tone": "mysterious"
+    },
+    "review": true
+  },
+  "controlsSent": null,
+  "changesSent": 1,
+  "finishedAt": 1797254113853,
+  "shots": {
+    "asked": 0,
+    "uploaded": 0,
+    "status": []
+  },
+  "status": "failed",
+  "gameId": "es62ctaxaytmpsah",
+  "cost": {
+    "usd": 0.8158,
+    "tokensIn": 371555,
+    "tokensOut": 33572,
+    "images": 2
+  },
+  "error": "We could not make the hazards in Wine Cellar playable, so we stopped instead of giving you a single Dining Room. Try again, or ask for a shorter or easier game.",
+  "stages": [
+    {
+      "id": "intake",
+      "label": "Reading your idea",
+      "status": "done",
+      "ms": 3785
+    },
+    {
+      "id": "brief",
+      "label": "Designing the game",
+      "status": "done",
+      "note": "Building the plan you approved",
+      "ms": 9
+    },
+    {
+      "id": "skeleton",
+      "label": "Planning the world",
+      "status": "done",
+      "note": "Building the world",
+      "ms": 12924
+    },
+    {
+      "id": "fill",
+      "label": "Writing, casting and painting",
+      "status": "done",
+      "note": "Checking the game's text",
+      "ms": 21180
+    },
+    {
+      "id": "assets",
+      "label": "Choosing the art",
+      "status": "failed",
+      "note": "Finding art"
+    },
+    {
+      "id": "verify",
+      "label": "Playtesting",
+      "status": "failed",
+      "note": "Playing the game"
+    },
+    {
+      "id": "repair",
+      "label": "Fixing what the playtest found",
+      "status": "failed",
+      "note": "Opening locked ways"
+    },
+    {
+      "id": "publish",
+      "label": "Packaging",
+      "status": "pending"
+    }
+  ],
+  "jobModel": "default",
+  "buildMs": 145406
+}
