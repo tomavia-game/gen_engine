@@ -15,6 +15,9 @@ async function setup(env: Record<string, string> = {}) {
   return server;
 }
 
+/** A distinct valid session id per number. */
+const sid = (n: number) => `sess${String(n).padStart(16, "0")}`;
+
 const post = (body: unknown, headers: Record<string, string> = {}) => req("POST", "/api/telemetry", body, headers);
 
 async function code(res: Response): Promise<string> {
@@ -60,9 +63,11 @@ describe("POST /api/telemetry", () => {
 
     // The stored record holds the batch and its arrival time: nothing about the sender.
     const raw = readFileSync(join(dataDir, "telemetry", day, files[0][1]), "utf8");
-    const rec = JSON.parse(raw) as { receivedAt: number; batch: TelemetryBatch };
-    expect(Object.keys(rec).sort()).toEqual(["batch", "receivedAt"]);
-    const stored = [rec.batch, JSON.parse(readFileSync(join(dataDir, "telemetry", day, files[1][1]), "utf8")).batch];
+    const recs = files.map(([, f]) => JSON.parse(readFileSync(join(dataDir, "telemetry", day, f), "utf8")) as { receivedAt: number; batch: TelemetryBatch; newSender?: true });
+    // The batch, its arrival time and one bit: this sender's first session of the game today (on its first batch only).
+    for (const rec of recs) expect(Object.keys(rec).sort()).toEqual(rec.batch.seq === 0 ? ["batch", "newSender", "receivedAt"] : ["batch", "receivedAt"]);
+    expect(recs.find((r) => r.batch.seq === 0)!.newSender).toBe(true);
+    const stored = recs.map((r) => r.batch);
     for (const s of stored) expect(Object.keys(s).sort()).toEqual(Object.keys(a).sort());
     expect(raw).not.toContain("203.0.113.7");
     expect(raw.toLowerCase()).not.toContain("user-agent");
@@ -80,8 +85,8 @@ describe("POST /api/telemetry", () => {
 
     // Published since the cache learned version 1: the route looks again before refusing.
     await putTestGame(deps.storage, GAME, 2);
-    expect((await handler(post(sampleTelemetryBatch({ gv: 2 })))).status).toBe(204);
-    expect((await handler(post(sampleTelemetryBatch({ gv: 1 })))).status).toBe(204);
+    expect((await handler(post(sampleTelemetryBatch({ gv: 2, s: sid(1) })))).status).toBe(204);
+    expect((await handler(post(sampleTelemetryBatch({ gv: 1, s: sid(2) })))).status).toBe(204);
     expect(storedFiles(dataDir)).toHaveLength(2);
   });
 
@@ -154,7 +159,7 @@ describe("POST /api/telemetry", () => {
     const third = await from("198.51.100.1", 2);
     expect(third.status).toBe(429);
     expect(await code(third)).toBe("rate_limited");
-    expect((await from("198.51.100.2", 0)).status).toBe(204);
+    expect((await handler(post(sampleTelemetryBatch({ s: sid(9) }), { "x-forwarded-for": "198.51.100.2" }))).status).toBe(204);
     expect(storedFiles(dataDir)).toHaveLength(3);
     // The counter is keyed by a hash: no IP appears anywhere in the data directory's names.
     const counters = readdirSync(join(dataDir, "db", "counters"));
@@ -164,10 +169,10 @@ describe("POST /api/telemetry", () => {
 
   it("limits batches from everyone per day", async () => {
     const { handler, dataDir } = await setup({ TELEMETRY_MAX_BATCHES_PER_DAY: "2" });
-    const from = (ip: string) => handler(post(sampleTelemetryBatch(), { "x-forwarded-for": ip }));
-    expect((await from("198.51.100.1")).status).toBe(204);
-    expect((await from("198.51.100.2")).status).toBe(204);
-    const third = await from("198.51.100.3");
+    const from = (ip: string, n: number) => handler(post(sampleTelemetryBatch({ s: sid(n) }), { "x-forwarded-for": ip }));
+    expect((await from("198.51.100.1", 1)).status).toBe(204);
+    expect((await from("198.51.100.2", 2)).status).toBe(204);
+    const third = await from("198.51.100.3", 3);
     expect(third.status).toBe(429);
     expect(await code(third)).toBe("rate_limited");
     expect(storedFiles(dataDir)).toHaveLength(2);
@@ -334,23 +339,105 @@ describe("POST /api/telemetry hardening (design review rulings 7 and 27)", () =>
     expect(counters.some((n) => n.startsWith("telall#") || n.startsWith("telses#"))).toBe(false);
   });
 
-  it("lets one sender start a bounded number of sessions per game per day", async () => {
-    const { handler, deps, dataDir } = await setup({ TELEMETRY_MAX_SESSIONS_PER_SENDER_PER_GAME_PER_DAY: "2" });
+  it("records two sessions per sender per game per day; later ones, their batches and invented sessions are dropped with 204", async () => {
+    const { handler, deps, dataDir } = await setup();
     await putTestGame(deps.storage, "othergame001", 1);
-    const from = (ip: string, seq: number, g = GAME) => handler(post(sampleTelemetryBatch({ g, seq }), { "x-forwarded-for": ip }));
-    expect((await from("198.51.100.1", 0)).status).toBe(204);
-    expect((await from("198.51.100.1", 0)).status).toBe(204);
-    const third = await from("198.51.100.1", 0);
-    expect(third.status).toBe(429);
-    expect(await code(third)).toBe("rate_limited");
-    // Later batches of a session are not counted by this cap; another game and another sender have their own.
-    expect((await from("198.51.100.1", 5)).status).toBe(204);
-    expect((await from("198.51.100.1", 0, "othergame001")).status).toBe(204);
-    expect((await from("198.51.100.2", 0)).status).toBe(204);
-    expect(storedFiles(dataDir)).toHaveLength(5);
+    const from = (ip: string, n: number, seq: number, extra: Partial<TelemetryBatch> = {}) =>
+      handler(post(sampleTelemetryBatch({ s: sid(n), seq, ...extra }), { "x-forwarded-for": ip }));
+    const stored = async () => (await deps.storage.listTelemetry(dayKey(), null, 100)).map((t) => ({ s: t.batch.s, g: t.batch.g, seq: t.batch.seq, auto: !!t.batch.auto, ns: t.newSender }));
+    const A = "198.51.100.1";
+    expect((await from(A, 1, 0)).status).toBe(204);
+    expect((await from(A, 1, 1)).status).toBe(204);
+    expect((await from(A, 2, 0)).status).toBe(204);
+    expect((await from(A, 2, 1)).status).toBe(204);
+    // The third session: 204, nothing of it stored, including its later batches.
+    expect((await from(A, 3, 0)).status).toBe(204);
+    expect((await from(A, 3, 1)).status).toBe(204);
+    expect((await from(A, 3, 2)).status).toBe(204);
+    // A later batch of a session that never sent its first one, and a repeated first batch.
+    expect((await from(A, 4, 1)).status).toBe(204);
+    expect((await from(A, 1, 0)).status).toBe(204);
+    // Another game and another sender have their own two.
+    expect((await from(A, 5, 0, { g: "othergame001" })).status).toBe(204);
+    expect((await from("198.51.100.2", 6, 0)).status).toBe(204);
+    expect((await from("198.51.100.2", 7, 0)).status).toBe(204);
+    const rows = await stored();
+    const key = (r: { s: string; seq: number }) => `${r.s}:${r.seq}`;
+    expect(rows.map(key).sort()).toEqual([`${sid(1)}:0`, `${sid(1)}:1`, `${sid(2)}:0`, `${sid(2)}:1`, `${sid(5)}:0`, `${sid(6)}:0`, `${sid(7)}:0`].sort());
+    // newSender on exactly each sender's first session of a game, first batch only.
+    expect(rows.filter((r) => r.ns).map(key).sort()).toEqual([`${sid(1)}:0`, `${sid(5)}:0`, `${sid(6)}:0`].sort());
+    expect(storedFiles(dataDir)).toHaveLength(7);
     const names = readdirSync(join(dataDir, "db", "counters")).map(decodeURIComponent).join(" ");
     expect(names).toContain("telses#");
     expect(names).not.toContain("198.51.100");
+  });
+
+  it("gives automated sessions their own cap and never the newSender bit, which a later person's session still gets once", async () => {
+    const { handler, deps } = await setup({ TELEMETRY_MAX_AUTO_SESSIONS_PER_SENDER_PER_GAME_PER_DAY: "3" });
+    const A = "198.51.100.3";
+    const from = (n: number, seq: number, auto: boolean) =>
+      handler(post(sampleTelemetryBatch({ s: sid(n), seq, ...(auto ? { auto: true as const } : {}) }), { "x-forwarded-for": A }));
+    // The sender's first session of the day is automated: stored, no bit.
+    for (const n of [1, 2, 3, 4]) {
+      expect((await from(n, 0, true)).status).toBe(204);
+      expect((await from(n, 1, true)).status).toBe(204);
+    }
+    // A session accepted as automated cannot carry batches as people's play.
+    expect((await from(1, 2, false)).status).toBe(204);
+    // People's sessions: their own two, the first with the bit.
+    for (const n of [10, 11, 12]) expect((await from(n, 0, false)).status).toBe(204);
+    const rows = (await deps.storage.listTelemetry(dayKey(), null, 100)).map((t) => ({ s: t.batch.s, seq: t.batch.seq, auto: !!t.batch.auto, ns: t.newSender === true }));
+    expect(rows.filter((r) => r.auto).map((r) => `${r.s}:${r.seq}`).sort()).toEqual([1, 2, 3].flatMap((n) => [`${sid(n)}:0`, `${sid(n)}:1`]).sort());
+    expect(rows.filter((r) => !r.auto).map((r) => r.s).sort()).toEqual([sid(10), sid(11)]);
+    expect(rows.filter((r) => r.ns).map((r) => r.s)).toEqual([sid(10)]);
+  });
+
+  it("keeps the sender out of every stored record, counter key and log line, on accepted, dropped and failing requests", async () => {
+    const { handler, deps, dataDir } = await setup();
+    const ip = "198.51.100.77";
+    const day = dayKey();
+    const lines: string[] = [];
+    const orig = { error: console.error, log: console.log, warn: console.warn, info: console.info };
+    const capture = (...a: unknown[]) => void lines.push(a.map(String).join(" "));
+    Object.assign(console, { error: capture, log: capture, warn: capture, info: capture });
+    try {
+      const send = (n: number, seq: number) => handler(post(sampleTelemetryBatch({ s: sid(n), seq }), { "x-forwarded-for": ip }));
+      expect((await send(1, 0)).status).toBe(204); // accepted
+      expect((await send(1, 1)).status).toBe(204);
+      expect((await send(2, 0)).status).toBe(204);
+      expect((await send(3, 0)).status).toBe(204); // over the cap: dropped
+      expect((await send(4, 1)).status).toBe(204); // no first batch: dropped
+      const put = deps.storage.putTelemetry.bind(deps.storage);
+      deps.storage.putTelemetry = async () => {
+        throw new Error("disk on fire");
+      };
+      expect((await send(5, 0)).status).toBe(204); // still over the cap: dropped before storage
+      expect((await handler(post(sampleTelemetryBatch({ s: sid(6) }), { "x-forwarded-for": "198.51.100.78" }))).status).toBe(503); // failing
+      deps.storage.putTelemetry = put;
+    } finally {
+      Object.assign(console, orig);
+    }
+    const counters = readdirSync(join(dataDir, "db", "counters")).map(decodeURIComponent);
+    const hashes = counters.filter((n) => n.startsWith("tel#")).map((n) => n.split("#")[1]!);
+    expect(hashes).toHaveLength(2);
+    for (const h of hashes) expect(h).toMatch(/^[0-9a-f]{16}$/);
+    // (a) No counter key and no stored record holds the address.
+    const records = storedFiles(dataDir).map(([d, f]) => readFileSync(join(dataDir, "telemetry", d, f), "utf8"));
+    for (const text of [...counters, ...records]) expect(text).not.toContain("198.51.100");
+    // (b) What the export reads holds nothing about the sender but the boolean.
+    const listed = await deps.storage.listTelemetry(day, null, 100);
+    expect(listed).toHaveLength(3);
+    for (const t of listed) {
+      expect(Object.keys(t).sort()).toEqual(t.newSender === undefined ? ["batch", "day", "key", "receivedAt"] : ["batch", "day", "key", "newSender", "receivedAt"]);
+      for (const h of hashes) expect(JSON.stringify(t)).not.toContain(h);
+    }
+    for (const text of records) for (const h of hashes) expect(text).not.toContain(h);
+    // (c) Neither the address nor its hash in any log line (the failure logged one line).
+    expect(lines.some((l) => l.includes("disk on fire"))).toBe(true);
+    for (const l of lines) {
+      expect(l).not.toContain("198.51.100");
+      for (const h of hashes) expect(l).not.toContain(h);
+    }
   });
 
   it("salts the sender hash with a random daily secret from storage, not with anything in the repository", async () => {

@@ -117,7 +117,8 @@ The export (`scripts/telemetry-export.ts`) writes the aggregate files to `teleme
 | `TELEMETRY` | on | `0` switches play telemetry off: the route answers `204` and stores nothing, health stops reporting it |
 | `TELEMETRY_MAX_BATCHES_PER_SENDER_PER_DAY` | 3000 | Telemetry batches one sender (daily IP hash) may send per UTC day |
 | `TELEMETRY_MAX_BATCHES_PER_DAY` | 300000 | Telemetry batches stored per UTC day from everyone |
-| `TELEMETRY_MAX_SESSIONS_PER_SENDER_PER_GAME_PER_DAY` | 20 | Plays (batches with `seq` 0) one sender may start per game per UTC day |
+| `TELEMETRY_MAX_SESSIONS_PER_SENDER_PER_GAME_PER_DAY` | 2 | Plays (batches with `seq` 0, not `auto`) recorded per sender per game per UTC day; later plays are answered 204 and not stored, nor are their later batches |
+| `TELEMETRY_MAX_AUTO_SESSIONS_PER_SENDER_PER_GAME_PER_DAY` | 40 | The same for plays marked `auto`, on a separate counter |
 | `TELEMETRY_SALT` | unset | Optional deploy-time secret mixed into the sender hash's salt, on top of the random daily secret |
 | `SUBQ_API_KEY` | unset | When set and not blank, the server offers the `savant` model choice (see below). Under the build workspace's proxy the placeholder `proxy-injected` is enough; the same rule holds with `PIPELINE=fake` |
 
