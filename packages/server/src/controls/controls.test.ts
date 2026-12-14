@@ -152,9 +152,32 @@ describe("POST /api/games/:id/controls", () => {
     // v1 stays as it was.
     expect("controls" in (await bundleOf(handler, pub.game.specUrl)).spec).toBe(false);
 
+    // The same controls again: no new version.
+    const same = (await body<{ game: GameRecord }>(await save(handler, game.id, { editToken: token, controls }))).game;
+    expect(same.version).toBe(2);
+    expect(same.specUrl).toBe(g2.specUrl);
+
     const g3 = (await body<{ game: GameRecord }>(await save(handler, game.id, { editToken: token, controls: {} }))).game;
     expect(g3.version).toBe(3);
     expect(await bundleOf(handler, g3.specUrl)).toEqual(v1);
+  });
+
+  it("publishes nothing when the game has no controls and none are sent, and waits for a running revision", async () => {
+    const { handler, deps } = makeTestServer({ SHOTS_WAIT_MS: "30" });
+    const storage = deps.storage;
+    const { game, token } = await makeGame(handler, { answers: { view: "side" } });
+    const none = (await body<{ game: GameRecord }>(await save(handler, game.id, { editToken: token, controls: {} }))).game;
+    expect(none.version).toBe(game.version);
+    // Defaults spelled out are no change either.
+    const spelled = (await body<{ game: GameRecord }>(await save(handler, game.id, { editToken: token, controls: { keyboard: { jump: ["Space"] } } }))).game;
+    expect(spelled.version).toBe(game.version);
+
+    const stored = (await storage.getGame(game.id))!;
+    await storage.putGame({ ...stored, revisingJobId: "job-being-revised" });
+    const busy = await save(handler, game.id, { editToken: token, controls: { keyboard: { jump: ["KeyZ"] } } });
+    expect(busy.status).toBe(409);
+    expect((await body<{ error: string }>(busy)).error).toMatch(/being revised/);
+    expect((await storage.getGame(game.id))!.version).toBe(game.version);
   });
 
   it("parseControls returns the sparse set or undefined", () => {
