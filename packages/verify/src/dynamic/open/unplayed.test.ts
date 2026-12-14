@@ -1,0 +1,51 @@
+import { describe, expect, it } from "vitest";
+import type { GameSpec, SimState } from "@gen/spec";
+import { OPEN_FIXTURES } from "@gen/spec/fixtures";
+import { StageWatch } from "./unplayed";
+import { unplayedIssues, type MissionRun } from "./playtest";
+
+const spec = (stages: number): GameSpec =>
+  ({ quests: [{ id: "m", title: "Job", stages: Array.from({ length: stages }, (_, i) => ({ text: `Step ${i + 1}`, objective: { type: "talk", ref: "x", to: "", n: 1 }, then: [] })) }] }) as unknown as GameSpec;
+
+const at = (state: "inactive" | "active" | "done", stage: number): SimState => ({ quests: [{ id: "m", state, stage }] }) as unknown as SimState;
+
+describe("StageWatch", () => {
+  it("stages that began and passed within one step are unplayed; stages seen active are played", () => {
+    const w = new StageWatch(spec(5), "m", at("inactive", 0));
+    w.observe(at("inactive", 0));
+    // Accepting the offer ran stages 1 and 2 through in the same step.
+    w.observe(at("active", 2));
+    w.observe(at("active", 2));
+    w.observe(at("active", 3));
+    // Stage 4 began and the mission passed in one step: stage 5 never showed either.
+    w.observe(at("done", 4));
+    expect(w.unplayed()).toEqual([0, 1, 4]);
+  });
+
+  it("a mission injected at a later stage is judged from there; abandoning starts over", () => {
+    const w = new StageWatch(spec(3), "m", at("active", 1));
+    w.observe(at("active", 1));
+    w.observe(at("inactive", 0));
+    w.observe(at("active", 0));
+    w.observe(at("active", 1));
+    w.observe(at("active", 2));
+    w.observe(at("done", 2));
+    expect(w.unplayed()).toEqual([]);
+  });
+});
+
+describe("unplayedIssues", () => {
+  it("one error per stage of a story mission or the finale, with every seed it happened on; side missions are not judged", () => {
+    const s = structuredClone(OPEN_FIXTURES.open_saltmarrow!);
+    const story = s.quests.find((q) => q.mission?.kind === "story")!;
+    const side = s.quests.find((q) => q.mission && q.mission.kind !== "story" && q.mission.kind !== "finale");
+    const qi = s.quests.indexOf(story);
+    const run = (quest: string, kind: MissionRun["kind"], seed: number, unplayed: number[]): MissionRun =>
+      ({ quest, kind, seed, order: 0, outcome: "done", seconds: 1, cpuMs: 1, deaths: 0, retries: 0, drove: 0, log: [], unplayed }) as MissionRun;
+    const runs = [run(story.id, "story", 1, [0]), run(story.id, "story", 2, [0]), ...(side ? [run(side.id, side.mission!.kind, 1, [0])] : [])];
+    const out = unplayedIssues(s, runs);
+    expect(out).toHaveLength(1);
+    expect(out[0]).toMatchObject({ code: "playtest.open_stage_unplayed", severity: "warn", path: `quests[${qi}].stages[0]` });
+    expect(out[0]!.message).toMatch(/seed 1, 2/);
+  });
+});

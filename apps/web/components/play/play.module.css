@@ -250,6 +250,19 @@
   color: var(--brass-300);
 }
 
+/* The difficulty the game was made and playtested for (GameRecord.difficulty). */
+.levelTag {
+  flex: none;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(236, 208, 143, 0.35);
+  color: var(--parchment-200);
+}
+
 /* Only in the creator's browser, for a game SubQ Savant wrote. */
 .modelTag {
   flex: none;
@@ -446,19 +459,73 @@
   opacity: 0.85;
 }
 
-/* The same notice while the game is on screen: one quiet line in the bar, dropped where the bar is narrow. */
+/* The notice's short label in the bar: it never shrinks or clips; the sentence itself is the card below. */
 .dataTag {
+  flex: none;
   margin-left: 6px;
+  padding: 2px 8px;
+  border: 1px solid rgba(216, 177, 105, 0.3);
+  border-radius: 999px;
+  background: transparent;
   color: var(--text-muted);
+  font: inherit;
   font-size: 0.72rem;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  opacity: 0.8;
+  cursor: pointer;
 }
+/* A narrow bar (a phone, more so with the creator's buttons) has no room for it: there the notice is the card
+   before play, and the pause menu's own row says the same and holds the switch. */
 @media (max-width: 760px) {
   .dataTag {
     display: none;
+  }
+}
+/* The whole notice, wrapped, in the band at the top of the stage under the bar: the title screen's goal box and
+   buttons are in the middle and below, and the card is gone with the first press, before play. */
+.dataCard {
+  position: absolute;
+  left: 50%;
+  top: 64px;
+  transform: translateX(-50%);
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(720px, calc(100vw - 24px));
+  box-sizing: border-box;
+  padding: 6px 10px;
+  border-radius: var(--radius);
+  background: rgba(8, 13, 25, 0.92);
+  border: 1px solid rgba(216, 177, 105, 0.3);
+  color: var(--text);
+  font-size: 0.78rem;
+  line-height: 1.35;
+  box-shadow: var(--shadow-lift);
+}
+.dataCard p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.dataCardClose {
+  flex: none;
+  padding: 4px 10px;
+  border: 1px solid rgba(216, 177, 105, 0.4);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+/* Where the bar is tucked away (full screen, short windows) the card sits at the very top of the stage. */
+.root[data-fs] .dataCard {
+  top: 8px;
+}
+@media (max-height: 540px) {
+  .dataCard {
+    top: 8px;
   }
 }
 

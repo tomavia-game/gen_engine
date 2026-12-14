@@ -63,7 +63,21 @@ export function keptSlots(before: GameBundle, spec: GameSpec): { kept: ResolvedA
     }
   }
   if (old.titlecard?.asset) kept.titlecard = old.titlecard;
+  // State slots (stream B, "<base>#<state>": a wreck, a lit torch) follow their base sprite: kept while it is.
+  for (const [k, v] of Object.entries(old)) {
+    const i = k.indexOf("#");
+    if (i > 0 && kept[k.slice(0, i)] && !(k in kept)) kept[k] = v;
+  }
   return { kept, fresh };
+}
+
+/**
+ * The seam for stream B's state slots: once `resolveStateSlots(spec, manifest, slots)` exists in
+ * assets/states.ts (pure, idempotent), call it here on the final slots. This base has no state
+ * resolution, so the slots are returned as they are (kept state slots included).
+ */
+function stateSlots(_spec: GameSpec, slots: ResolvedAssets["slots"]): ResolvedAssets["slots"] {
+  return slots;
 }
 
 export async function reviseAssets(run: Run, before: GameBundle, spec: GameSpec): Promise<RevisedArt> {
@@ -76,7 +90,7 @@ export async function reviseAssets(run: Run, before: GameBundle, spec: GameSpec)
     job.startEarly(spec, { sprites: false });
   }
   const fin = await job.finish(spec);
-  const slots: ResolvedAssets["slots"] = { ...fin.resolved.slots, ...kept };
+  const slots: ResolvedAssets["slots"] = stateSlots(spec, { ...fin.resolved.slots, ...kept });
   // Manifest entries of kept slots exactly as the bundle embedded them (they may be gone from today's library,
   // or be this game's own sprites); new slots bring theirs from the library.
   const embedded: Record<string, Asset> = {};

@@ -14,16 +14,24 @@
  * - World slots: a world slot key the close game also had takes its choice first, when that
  *   asset is already among the slot's suitable candidates.
  *
+ * Reused art never overrides what the creator asked for (code review 2, item 3): on top of the
+ * look thresholds below, a slot whose look names a colour, element, size or material is matched
+ * only to art whose look names the same one (reference/attributes.ts), and a proven pick carries
+ * its source game's hue only when both looks name the same colour or neither names one.
+ *
  * With no pack every method returns at once and changes nothing. The same guards hold as for
  * any pick: the asset is in the loaded manifest and of the slot's kind, a cast slot's asset
  * fits what its look tags say the character is (figure.ts), and no asset another member of the
  * slot's group already holds is taken.
  */
+import { createHash } from "node:crypto";
 import type { Asset, AssetManifest, GameSpec, PackArt, PackSprite, PipelineHost, ReferencePack, ReferenceRole, ResolvedAssets } from "@gen/spec";
 import { slug } from "../util/text";
 import { entitySlots, type SlotNeed } from "./slots";
 import type { Candidate } from "./offline";
 import { figureOf, fitsFigure, isCastSlot } from "./figure";
+import { fitsKind, kindOf } from "./kind";
+import { attributesAgree, coloursAgree } from "../reference/attributes";
 
 /** Proven art: the share of look words two descriptions have in common (Dice), and at least this many shared words. */
 export const ART_LOOK_MIN = 0.5;
@@ -33,7 +41,7 @@ export const SPRITE_LOOK_MIN = 0.7;
 export const SPRITE_SHARED_MIN = 3;
 
 type Slot = ResolvedAssets["slots"][string];
-type Fit = "good" | "ok" | "poor" | "none";
+type Fit = "good" | "ok" | "poor" | "wrong_kind" | "none";
 export interface PickLike {
   slot: Slot;
   fit: Fit;
@@ -164,15 +172,18 @@ export class ReferenceUse {
       if (!role) continue;
       const proven = this.provenFor(pack.art, need, role, vocabOfSlot(spec, need.key), needs, picks, byId, taken);
       if (!proven) continue;
-      taken.add(proven.art.asset);
       const cur = picks.get(need.key);
+      // A proven asset of another kind than the look names never takes the slot (issue #56: nothing clears a wrong kind but the right kind).
+      const kind = kindOf(need);
+      if (kind && !fitsKind(proven.asset, kind) && cur?.slot.asset) continue;
+      taken.add(proven.art.asset);
       const own = cur?.candidates.find((c) => c.asset.id === proven.asset.id);
       const first: Candidate = own ?? { asset: proven.asset, text: cur?.candidates[0]?.text ?? 0, score: cur?.candidates[0]?.score ?? 0 };
       const candidates = [first, ...(cur?.candidates ?? []).filter((c) => c !== own)];
-      if (!cur || !cur.slot.asset || cur.fit === "poor" || cur.fit === "none") {
-        // A poor or missing pick: the proven asset takes the slot, with its proven hue; the old pick stays as an alternate.
+      if (!cur || !cur.slot.asset || cur.fit === "poor" || cur.fit === "wrong_kind" || cur.fit === "none") {
+        // A poor, wrong-kind or missing pick: the proven asset takes the slot, with its proven hue when the looks agree on colour; the old pick stays as an alternate.
         const alts = [cur?.slot.asset ?? "", ...candidates.map((c) => c.asset.id)].filter((id, i, all) => id && id !== proven.asset.id && all.indexOf(id) === i).slice(0, 3);
-        const hue = Math.max(-180, Math.min(180, Math.round(proven.art.hue ?? 0)));
+        const hue = coloursAgree(need.text, proven.art.look) ? Math.max(-180, Math.min(180, Math.round(proven.art.hue ?? 0))) : 0;
         picks.set(need.key, { slot: { asset: proven.asset.id, ...(alts.length ? { alts } : {}), ...(hue ? { hue } : {}) }, fit: "ok", candidates });
         // Portraits follow their character.
         for (const p of needs) if (p.sameAs === need.key) picks.set(p.key, { slot: { asset: proven.asset.id, ...(hue ? { hue } : {}) }, fit: "ok", candidates });
@@ -189,7 +200,7 @@ export class ReferenceUse {
   ): { art: PackArt; asset: Asset } | undefined {
     const ranked = art
       .map((a, i) => ({ a, i, m: lookOverlap(need.text, a.look) }))
-      .filter((x) => compatible(x.a, role, vocab) && x.m.score >= ART_LOOK_MIN && x.m.shared >= ART_SHARED_MIN)
+      .filter((x) => compatible(x.a, role, vocab) && x.m.score >= ART_LOOK_MIN && x.m.shared >= ART_SHARED_MIN && attributesAgree(need.text, x.a.look))
       .sort((x, y) => y.m.score - x.m.score || y.a.score - x.a.score || x.i - y.i);
     const group = groupOf(need);
     const fig = isCastSlot(need.key) ? figureOf(need.text) : undefined;
@@ -212,12 +223,12 @@ export class ReferenceUse {
    */
   async reuseSprites(pack: ReferencePack | null | undefined, spec: GameSpec, picks: Map<string, PickLike>, generated: Map<string, { slot: Slot; asset: Asset }>, target: SpriteCopyTarget): Promise<void> {
     if (!pack?.sprites.length) return;
-    const chosen: { key: string; s: PackSprite; i: number }[] = [];
+    const chosen: { key: string; s: PackSprite }[] = [];
     const needs = entitySlots(spec)
       .filter((n) => n.genPriority > 0 && !generated.has(n.key))
       .filter((n) => {
         const p = picks.get(n.key);
-        return !p || p.fit === "poor" || p.fit === "none";
+        return !p || p.fit === "poor" || p.fit === "wrong_kind" || p.fit === "none";
       })
       .sort((a, b) => b.genPriority - a.genPriority);
     const usedSprites = new Set<PackSprite>();
@@ -229,31 +240,41 @@ export class ReferenceUse {
       const best = pack.sprites
         .map((s, i) => ({ s, i, m: lookOverlap(need.text, s.look) }))
         .filter((x) => !usedSprites.has(x.s) && compatible(x.s, role, vocab) && x.m.score >= SPRITE_LOOK_MIN && x.m.shared >= SPRITE_SHARED_MIN && !!x.s.url)
+        .filter((x) => attributesAgree(need.text, x.s.look))
         .filter((x) => !fig || fitsFigure(x.s.asset, fig))
         .sort((x, y) => y.m.score - x.m.score || y.s.score - x.s.score || x.i - y.i)[0];
       if (!best) continue;
       usedSprites.add(best.s);
-      chosen.push({ key: need.key, s: best.s, i: best.i });
+      chosen.push({ key: need.key, s: best.s });
     }
     const doFetch = this.opts.fetch ?? globalThis.fetch;
-    await Promise.all(chosen.map(async ({ key, s, i }) => {
+    const copied = await Promise.all(chosen.map(async ({ key, s }) => {
       const got = await fetchSprite(s.url, doFetch);
       if ("reason" in got) {
         target.log?.(`[references] sprite for ${key} not reused (${got.reason}); it will be drawn new`);
-        return;
+        return undefined;
       }
       let url: string;
       try {
         url = await target.host.putAsset(target.gameId, `${slug(key)}.${got.ext}`, got.bytes, got.type);
       } catch (err) {
         target.log?.(`[references] sprite for ${key} not reused (store failed: ${String((err as Error)?.message ?? err).slice(0, 120)})`);
-        return;
+        return undefined;
       }
-      if (!url) return;
-      const id = refId(s, i);
-      generated.set(key, { slot: { asset: id, url }, asset: { ...s.asset, id, file: url } });
-      this.sprites.set(key, { asset: id, from: s.from });
+      return url ? { key, s, url, hash: refId(got.bytes) } : undefined;
     }));
+    // Ids are given in slot order once every copy is stored, so they do not depend on which fetch
+    // finished first; two slots whose copies have the same bytes (each stored under its own file)
+    // get `-2`, `-3` after the hash so neither manifest entry replaces the other.
+    const ids = new Set<string>();
+    for (const c of copied) {
+      if (!c) continue;
+      let id = c.hash;
+      for (let n = 2; ids.has(id) || [...generated.values()].some((g) => g.asset.id === id); n++) id = `${c.hash}-${n}`;
+      ids.add(id);
+      generated.set(c.key, { slot: { asset: id, url: c.url }, asset: { ...c.s.asset, id, file: c.url } });
+      this.sprites.set(c.key, { asset: id, from: c.s.from });
+    }
   }
 
   /**
@@ -295,7 +316,12 @@ export class ReferenceUse {
   }
 }
 
-/** A reused sprite's asset id, namespaced by its source game: `ref:<gameId>:<n>`. */
-function refId(s: PackSprite, i: number): string {
-  return s.asset.id.startsWith(`ref:${s.from}:`) ? s.asset.id : `ref:${s.from}:${i}`;
+/**
+ * A reused sprite's asset id in the new game's bundle: `ref:` and the first 12 hex digits of the
+ * copied bytes' SHA-256 (code review 2, item 12). The bundle is public, so the id never names the
+ * game the sprite was drawn for; that game stays known only inside this run (`Used.from`, for the
+ * reuse note's count of games). The same picture copied twice gets the same id.
+ */
+export function refId(bytes: Uint8Array): string {
+  return `ref:${createHash("sha256").update(bytes).digest("hex").slice(0, 12)}`;
 }

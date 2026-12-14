@@ -19,23 +19,28 @@
 import {
   TELEMETRY_LIMITS, TelemetryBatch, parseGameSummary, type Calibration, type Lessons, type TelemetryIndex,
 } from "@gen/spec";
-import { autoSessions, beganSessions, canonical, foldBatch, isGameAcc, newGameAcc, type GameAcc } from "./acc";
+import { autoSessions, beganSessions, canonical, foldBatch, isGameAcc, loadAcc, newGameAcc, peopleOf, type GameAcc } from "./acc";
 import type { Baseline, Baselines } from "./baseline";
 import { baselineKey } from "./baseline";
 import { buildCalibration, type CalibrationOptions } from "./calibration";
 import { buildIndex } from "./catalog";
 import { sanitizeBatch, type ClosedSet } from "./closed";
+import { SessionGuard } from "./session";
 import { ONE_EPOCH, humanView, type EpochMap } from "./epoch";
 import { buildLessons, lessonsMarkdown } from "./lessons";
-import { summarizeGame, type ExportCursor } from "./summary";
-import { isoTime, stableJson } from "./util";
+import { humanAtFloor, summarizeGame, type ExportCursor } from "./summary";
+import { dict, isoTime, stableJson } from "./util";
 
-/** Raw batches of one UTC day in arrival order after a key (exclusive). The server's Storage.listTelemetry has this shape. */
+/**
+ * Raw batches of one UTC day in arrival order after a key (exclusive). The server's
+ * Storage.listTelemetry has this shape. `newSender` is the route's one anonymous bit: the
+ * first session of its sender for this game that day (counts people).
+ */
 export type RawSource = (
   day: string,
   afterKey: string | null,
   limit: number,
-) => Promise<{ day: string; key: string; receivedAt: number; batch: TelemetryBatch }[]>;
+) => Promise<{ day: string; key: string; receivedAt: number; batch: TelemetryBatch; newSender?: boolean }[]>;
 
 /** The few file operations the export needs; paths are joined with "/". */
 export interface ExportFs {
@@ -51,8 +56,10 @@ export interface ExportFs {
 
 /**
  * Private storage for the accumulators of games under the floor (fewer than
- * TELEMETRY_LIMITS.minSessionsForPositions sessions that began play), which must not appear in
- * any committed file. A save replaces the whole entry, so repeating one is safe. Production
+ * TELEMETRY_LIMITS.minSessionsForPositions sessions that began play, or fewer than
+ * minPeopleForGame people), which must not appear in any committed file. A game whose file
+ * exists for its automated play while people's play is under the floor keeps only its people's
+ * versions here (no `auto`). A save replaces the whole entry, so repeating one is safe. Production
  * backs it with the private table; without one, runExport keeps them in `dir/pending/`, which
  * is for tests and local use only (that folder must never be committed).
  */
@@ -96,6 +103,18 @@ export interface ExportOptions {
   fs?: ExportFs;
   /** Where games under the floor are kept (default: files in `dir/pending/`, for tests and local use). */
   pending?: PendingStore;
+  /**
+   * Where the per-session guard's state (session.ts) is kept between runs, since a session can
+   * straddle two runs. It holds session ids, so it is private like the pending store. Default:
+   * `dir/pending/sessions.json` through `fs` (that folder is never committed).
+   */
+  sessions?: SessionStateStore;
+}
+
+/** Private storage for the SessionGuard's state (session ids inside: never a committed file). */
+export interface SessionStateStore {
+  load(): Promise<unknown | null>;
+  save(state: unknown): Promise<void>;
 }
 
 export interface ExportReport {
@@ -105,7 +124,11 @@ export interface ExportReport {
   /** Of the skipped: batches of unpublished drafts (version 0), and of versions without a closed set. */
   drafts: number;
   unknown: number;
-  /** Events dropped by the closed-set check because they named something the game does not have. */
+  /**
+   * Events dropped by the closed-set check because they named something the game does not have,
+   * and by the per-session guard (a repeated batch number, a first reach or finish the session
+   * already sent, a per-session cap).
+   */
   dropped: number;
   /** Games whose file was rewritten, sorted. */
   games: string[];
@@ -162,6 +185,8 @@ interface Loaded {
   fromFile: boolean;
   /** The cursor the file was written at: batches at or before it are already in `acc`. */
   seen: ExportCursor | null;
+  /** People's versions came from the pending store beside a file (people's play under the floor). */
+  heldHuman?: boolean;
 }
 
 /** A game file's accumulator, or a fresh one with a note when the file is unreadable. */
@@ -174,7 +199,7 @@ function loadGame(text: string | null, game: string, problems: string[]): Loaded
     raw = null;
   }
   const s = parseGameSummary(raw);
-  if (s && isGameAcc(s.acc, game)) return { acc: structuredClone(s.acc), seen: s.cursor ?? null, fromFile: true };
+  if (s && isGameAcc(s.acc, game)) return { acc: loadAcc(s.acc), seen: s.cursor ?? null, fromFile: true };
   problems.push(`games/${game}.json could not be read; the game's numbers start over from this run.`);
   return { acc: newGameAcc(game), seen: null, fromFile: true };
 }
@@ -205,7 +230,7 @@ async function loadPending(pending: PendingStore, game: string, problems: string
     problems.push(`The held-back numbers of ${game} could not be read; they start over from this run.`);
     return { acc: newGameAcc(game), seen: null, fromFile: false };
   }
-  const { seen, ...rest } = structuredClone(acc);
+  const { seen, ...rest } = loadAcc(acc);
   return { acc: rest, seen: seen ?? null, fromFile: false };
 }
 
@@ -250,6 +275,13 @@ export async function runExport(opts: ExportOptions): Promise<ExportReport> {
   const page = opts.pageSize ?? 500;
   const problems: string[] = [];
   const pending = opts.pending ?? filePending(fs, dir);
+  const sessionStore: SessionStateStore = opts.sessions ?? {
+    load: async () => {
+      const text = await fs.read(`${dir}/pending/sessions.json`);
+      return text === null ? null : (JSON.parse(text) as unknown);
+    },
+    save: (state) => fs.write(`${dir}/pending/sessions.json`, stableJson(state)),
+  };
   const floor = TELEMETRY_LIMITS.minSessionsForPositions;
 
   /* where to start */
@@ -261,6 +293,15 @@ export async function runExport(opts: ExportOptions): Promise<ExportReport> {
     if (!l) {
       const text = fileText.has(game) ? fileText.get(game)! : await fs.read(`${dir}/games/${game}.json`);
       l = text === null ? await loadPending(pending, game, problems) : loadGame(text, game, problems);
+      if (text !== null && Object.keys(l.acc.versions).length === 0) {
+        // A file written with people's play held back: those versions wait in the pending store,
+        // saved at the same cursor as the file.
+        const held = await loadPending(pending, game, problems);
+        if (Object.keys(held.acc.versions).length > 0) {
+          l.acc.versions = held.acc.versions;
+          l.heldHuman = true;
+        }
+      }
       loaded.set(game, l);
     }
     return l;
@@ -281,6 +322,13 @@ export async function runExport(opts: ExportOptions): Promise<ExportReport> {
     state = { v: 1, cursor, exports: 0, lastExportAt: null };
   }
   const start = state.cursor;
+  let guardState: unknown = null;
+  try {
+    guardState = await sessionStore.load();
+  } catch {
+    problems.push("The per-session state could not be read; sessions in progress start over from this run.");
+  }
+  const guard = SessionGuard.from(guardState, opts.now);
 
   /* walk the days */
   const today = utcDay(opts.now);
@@ -329,10 +377,16 @@ export async function runExport(opts: ExportOptions): Promise<ExportReport> {
           } else {
             const clean = sanitizeBatch(parsed.data, closed);
             dropped += clean.dropped;
-            foldBatch(l.acc, clean.batch);
-            touched.add(parsed.data.g);
-            read++;
-            if (parsed.data.seq === 0) sessions++;
+            // Per session: each first reach, first finish and boss attempt once (session.ts).
+            const admitted = guard.admit(clean.batch, row.receivedAt);
+            if (admitted) {
+              foldBatch(l.acc, admitted, { newSender: row.newSender === true });
+              touched.add(parsed.data.g);
+              read++;
+              if (parsed.data.seq === 0) sessions++;
+            } else {
+              skipped++;
+            }
           }
         }
         cursor = here;
@@ -343,13 +397,19 @@ export async function runExport(opts: ExportOptions): Promise<ExportReport> {
     day = nextDay(day);
   }
 
-  // A game appears in the committed files only from the floor on (people's sessions, or
-  // automated ones for a file that proves the export); under it, it stays private.
-  const atFloor = (acc: GameAcc) => beganSessions(acc) >= floor || autoSessions(acc) >= floor;
+  // A game appears in the committed files only from the floor on (people's sessions and
+  // people over every version, or automated sessions for a file that proves the export); under
+  // it, it stays private. Counted over every version, so a file once written stays.
+  const people = (acc: GameAcc) => Object.values(acc.versions).reduce((n, v) => n + peopleOf(v), 0);
+  const atFloor = (acc: GameAcc) =>
+    (beganSessions(acc) >= floor && people(acc) >= TELEMETRY_LIMITS.minPeopleForGame) || autoSessions(acc) >= floor;
+  // People's play in the file only when its latest epoch is over both floors (humanAtFloor);
+  // otherwise the file's people's sections are empty and the versions stay in the pending store.
+  const withheld = new Set<string>();
   const promoted = [...touched].filter((g) => atFloor(loaded.get(g)!.acc)).sort();
   const held = [...touched].filter((g) => !promoted.includes(g)).sort();
   const report: ExportReport = {
-    read, skipped, drafts, unknown, dropped, games: promoted, pending: held, sessions, cursor, unsettled, wrote: [], problems,
+    read, skipped, drafts, unknown, dropped: dropped + guard.dropped, games: promoted, pending: held, sessions, cursor, unsettled, wrote: [], problems,
     live: null,
   };
   const nextState: ExportState = { v: 1, cursor, exports: state.exports + 1, lastExportAt: isoTime(opts.now) };
@@ -364,11 +424,14 @@ export async function runExport(opts: ExportOptions): Promise<ExportReport> {
   }
 
   /* every file in memory first */
-  const epochs: EpochMap = {};
+  const epochs: EpochMap = dict();
   const epochsOf = async (game: string) => (epochs[game] ??= opts.epochs ? [...(await opts.epochs(game))].sort((a, b) => a - b) : ONE_EPOCH);
   const out = new Map<string, string>();
   for (const game of promoted) {
-    out.set(`games/${game}.json`, stableJson(summarizeGame(loaded.get(game)!.acc, opts.now, cursor, await epochsOf(game))));
+    const acc = loaded.get(game)!.acc;
+    const hv = humanView(acc, await epochsOf(game));
+    if (hv && !humanAtFloor(hv.v)) withheld.add(game);
+    out.set(`games/${game}.json`, stableJson(summarizeGame(acc, opts.now, cursor, await epochsOf(game), { withholdHuman: withheld.has(game) })));
   }
   if (promoted.length) {
     // People's play only, and only games with the floor of people's sessions in their latest epoch.
@@ -379,13 +442,15 @@ export async function runExport(opts: ExportOptions): Promise<ExportReport> {
       if (!touched.has(game)) candidates.push((await readGame(game)).acc);
     }
     for (const game of promoted) candidates.push(loaded.get(game)!.acc);
+    // Over the game floor (sessions and people): the index lists these with their confidence;
+    // lessons and calibration take only the "ok" ones (playedGames in calibration.ts).
     for (const acc of candidates) {
       const view = humanView(acc, await epochsOf(acc.game));
-      if (view && view.v.began >= floor) accs.push(acc);
+      if (view && humanAtFloor(view.v)) accs.push(acc);
     }
     accs.sort((a, b) => (a.game < b.game ? -1 : 1));
 
-    const baselines: Baselines = {};
+    const baselines: Baselines = dict();
     if (opts.baselines) {
       for (const acc of accs) {
         // The newest version in the epoch that has a baseline.
@@ -421,7 +486,14 @@ export async function runExport(opts: ExportOptions): Promise<ExportReport> {
       report.wrote.push(`games/${game}.json (removed)`);
     }
   }
-  for (const game of promoted) if (!loaded.get(game)!.fromFile) await pending.remove(game);
+  for (const game of promoted) {
+    const l = loaded.get(game)!;
+    if (withheld.has(game)) await pending.save(game, { v: l.acc.v, game, versions: l.acc.versions, seen: cursor });
+    else if (!l.fromFile || l.heldHuman) await pending.remove(game);
+  }
+  // Before state.json, like the pending store: a run that fails after this reads the same
+  // batches again, and the game files' cursors skip them before they reach the guard.
+  await sessionStore.save(guard.toJSON());
   await writeState();
   return report;
 }

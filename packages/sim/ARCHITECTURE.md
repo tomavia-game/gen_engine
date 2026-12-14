@@ -78,6 +78,7 @@ Events are pushed with `g.emit` and returned by `drainEvents()`.
 | Wayfinding | `guide/index.ts` (refresh, quest instructions, the guide, no-progress hint), `guide/plan.ts` (the planner), `guide/places.ts` (liveness, routes, exits, door flood), `guide/knowledge.ts` (static index), `guide/names.ts`, `guide/words.ts`, `guide/hints.ts` |
 | Open world | `open/systems.ts` (seam), `open/impls.ts`, `open/register.ts`, `open/core/*` (S1: streaming, districts, clock, ambient, map, respawn, saves); other systems in `open/<system>/` |
 | Testing | `testing.ts` (`@gen/sim/testing`): `asciiWorld`, `asciiArea`, `run`, `until`, `tap`, `input`, `stateHash` |
+| Parity | `parity/*.test.ts`: the reference behaviours of shipped games (docs/feedback/research/mechanics-reference.md) as assertions, one file per mechanic family, each with its thresholds in an exported table at the top |
 
 Every vocabulary id is implemented through a table keyed by id, which the
 coverage test (`coverage.test.ts`) checks against `vocab.ts`:
@@ -181,15 +182,30 @@ already rotated them by the camera yaw), so keyboard, stick and touch all drive 
 no separate throttle; Dash is the handbrake (a gallop on mounts), Jump the horn
 (toggles the siren on vehicles with one), Interact gets out. `steer(g, v, input)`
 turns the heading toward the direction at `turnRateAt(stats, speedShare)` (a pivot
-share at a standstill, peaking at low speed, about 0.75 at top speed, so the turning
-radius grows with speed), accelerates toward `top * magnitude`, slows by itself for
-stick angles past 20 degrees (up to `VEHICLE.cornerSlow`), brakes and then reverses
-(`VEHICLE.reverse` of top) when the stick is more than `VEHICLE.reverseAngle`
+share at a standstill, peaking at `VEHICLE.turnPeakShare` of top speed, then falling
+to `turnAtTop` of the peak at top speed, so a car is nimble in town and calm at
+speed; the handbrake skips that fall-off and turns `handbrakeYaw` times faster),
+accelerates toward `top * magnitude` with front-loaded thrust (`thrustAt`: strong off
+the line, tapering near the top, `thrustPeak`/`thrustExp`/`thrustFloor`), slows by
+itself for stick angles past 20 degrees (up to `VEHICLE.cornerSlow`), brakes and then
+reverses (`VEHICLE.reverse` of top) when the stick is more than `VEHICLE.reverseAngle`
 behind, and removes `grip` (handling tier times the kind's `slide`) of the sideways
-velocity per second, a quarter of it with the handbrake. `integrate(g, v)` sweeps
-the collider against the tiles the kind may not enter (`kinds.ts`: wheels stop at
-water, Low tiles, pits and hazards; mounts hop Low; boats need water; hover crosses
-water) and returns the wall impact speed.
+velocity per second, a quarter of it with the handbrake or while spinning. With the
+stick let go the player's vehicle rolls (`DriveInput.roll`: drag `rollDrag` of the
+kind's `coast`, strong at speed and `rollFloor` of it near a stop, about 4.5 s from a
+car's top speed); easing off with the stick still pushed, AI drivers and driverless
+vehicles keep the full `coast`, so traffic and route timing are unchanged.
+`integrate(g, v)` sweeps the collider against the tiles the kind may not enter
+(`kinds.ts`: wheels stop at water, Low tiles, pits and hazards; mounts hop Low; boats
+need water; hover crosses water) and returns the wall impact speed (the speed into the
+wall). A contact on one axis under `VEHICLE.glanceAngle` between the velocity and the
+wall is a glance: the speed into the wall is removed, the speed along it loses only
+`glanceFriction` times that, and the heading swings `glanceAlign` of the way along the
+wall each tick of contact (when it points within 60 degrees of the wall's line), so a
+car scraping a wall slides along it instead of grinding nose-in. Steeper hits and
+corners stop the car with a 0.2 bounce as before. A spin (`v.ai.spin`, rad/s, saved)
+from an off-centre vehicle hit turns the heading each tick and decays by `spinDamp`
+per second; AI drivers steer out of it with their normal steering.
 
 Per kind (sedan-like tiers 3/3/3 unless noted; numbers from `VEHICLE`):
 
@@ -218,18 +234,52 @@ Getting out picks the left door, the right, behind, ahead, then the nearest
 standable tile (`exitSpot`), so nobody is trapped; a boat far from shore refuses
 unless it burns (then the rider lands on the nearest shore). Death, an area change,
 an explosion or a position injection gets the player out at once.
+Doors are for walkers: `checkExits` (logic/index.ts) does not take an exit while the
+player has the `Driving` flag, of any vehicle kind; it says to get out (or off) and
+holds the exit guard until the player leaves the doorway, so a rider who stops on a
+doorstep and gets off goes in only by stepping off and back on. The guide's
+`step:enter` line tells a rider to get off first.
+
+**Words** (`guide/ride.ts`, over `VEHICLE_WORDS` in `@gen/spec`): every line the sim
+writes about vehicles (mission instructions and fails, how lines, side jobs, the
+driving lesson, vehicle hints and toasts) takes its verbs from the vehicle it is about,
+or, when it names none, from the one the player is in, else from what the game has: a
+car is driven and got into, a mount or bike ridden and got on, a boat sailed
+(`gameVehicleWords` says how a game with mixed kinds is read). The pipeline's stage
+template and the HUD prompt use the same table.
 
 **Contacts** (`collide.ts`, in the `world` hook after everyone moved). Vehicle pairs
 separate and exchange momentum by mass; each takes `crashDamage` per tile/s of
-closing speed over `crashSpeed`, scaled by the other's mass. Walkers are shoved out
+closing speed over `crashSpeed`, scaled by the other's mass. The impulse also spins
+each vehicle by its lever about the centre: the contact point (between the faces,
+mid-overlap across them) measured along the vehicle's drawn length and width, over
+the moment of inertia of its drawn box, times `VEHICLE.spinGain` (capped at
+`spinMax`): a side tap on a car's rear quarter turns it round, a centred hit turns no
+one, a van turns far less than a car. The player's vehicle takes damage and spin only
+from the part of the closing speed its own motion brought, unless the other vehicle
+is the player's or inside an armed ram window: ramming a parked car hurts the
+player's car, traffic driving into a still player does nothing to them. Walkers are shoved out
 (a wedged walker stops the vehicle instead); above `ramSpeed` they take `ramDamage`
 per tile/s. Fairness in code: an AI vehicle hurts the player (on foot or the
 vehicle they drive) only inside the `e.armedT` window that a completed ram telegraph
 opens; mounts never hurt; NPCs are only shoved. Player shots hit vehicles (not their
-own) and pedestrians. At 0 hp a vehicle burns for `wreckDelay` with a circle
-telegraph of the blast, its crew bails out, then it explodes (`explodeDamagePct` of
-the player's health within `explodeRadius`, `explodeDamage` to others, chain
-reactions) and is gone for good (a world spawn's uid joins `gone`).
+own) and pedestrians. Damage stages (`@gen/spec` `destruction.ts`, `damageStage`)
+are derived from hit points and flags: intact, dented, smoking (`damageTop` lowers
+the top speed), burning, wreck; `syncStage` fires one `destruct` event per change
+(`e.ai.stg` is the stage last announced and exists only once a vehicle was damaged,
+so an untouched world's state is unchanged; `e.ai.cause` is what did the last
+damage). At 0 hp a vehicle burns for `wreckDelay` with a circle telegraph of the
+blast, its crew bails out, then it explodes: `explodeDamagePct` of the player's
+health and `explodeDamage` to others, scaled by `blastShare` (full in the core,
+`explodeEdge` at the rim), a push outward on vehicles near it, and the shorter
+`chainDelay` fuse on a vehicle the blast finishes off. The entity then stays as a
+burnt wreck (`husk`: `Flag.Wrecked`, `wreckT` 0, `huskT` counting up, `alive`, no
+crew, orders or owner): `wrecking(v)` is still true for it, so everything that
+refuses a burning vehicle (getting in, damage, AI driving, mission targets)
+refuses a wreck; contacts treat it as a lighter body (`bodyMass`). It left the
+books at the blast (a world spawn's uid joins `gone`, a dynamic record is dropped)
+and `tickHusk` removes the entity after `wreckLinger` once out of the player's
+view, with a `destruct` event of stage `gone`.
 
 **AI drivers** (`ai.ts`; orders in `e.ai.c`). `park(v)`, `joinTraffic(g, v)`,
 `pursue(v, targetId, ram)`, `driveTo(g, v, x, y, share)` (then `arrived(v)`),
@@ -285,7 +335,7 @@ How other systems use it:
 | Crew out | `unloadCrew(g, v)` (enemies spawn district-scaled beside it; returns them). |
 | Who drives what | `playerVehicle(g)`, `isDriving(g)`, `inVehicle(g, idOrKind)`, `ownsVehicle(g, idOrKind)`, `v.ai.drv`, `v.ai.crew`. |
 | Give or take | `giveVehicle(g, ref, landmarkOrPoint?, key)` (owned, parked at a kerb; same key replaces), `enterVehicle(g, v, instant)`, `exitVehicle(g, force)`, `removeVehicle(g, v)`, `pinDyn(g, v.ai.dv, owner)`; `vdata(g).lastSpawned` lists the entity ids the last give or spawn action made. |
-| Damage | `damageVehicle(g, v, amount, sourceId)`, `wreck(g, v, sourceId)`; `hurtPed(g, ped, amount, sourceId, dirX, dirY)`. |
+| Damage | `damageVehicle(g, v, amount, sourceId, cause?)`, `wrecked(v)`, `damageTop(v)`, `wreck(g, v, sourceId)`; `hurtPed(g, ped, amount, sourceId, dirX, dirY)`. |
 | Witnesses | `pedsNear(g, x, y, r)`; `panicAround(g, x, y)`. |
 | Reacting | `addVehicleListener({ theft, ran, damaged, wrecked, pedKilled, driver })`: S3 turns thefts, run-over pedestrians and wrecked law cars into crimes. |
 | Bots | `forwardSpeed(v)` / `playerSpeed(g)`, `v.dir`, `statsOf(g, v)` (top, acc, turn, grip, size), `turnRateAt`, `obstacleAhead(g, v, len)`; road graph: `roadNet(g)`, `nearestEdge`, `nearestNode`, `nodePath`, `routePoints`, `lanePoint`. The driving model is deterministic and identical for bots and players. |
@@ -434,6 +484,15 @@ dialogue must end first, declined givers and the places the player stands at.
   objects spaced along the road route; the escort follows with `steer`, waits
   beyond `MISSION.escortWait`, rides along when the player drives, and takes
   contact and shot damage (health `MISSION.escortHp` times the player's).
+- **The stage rule** (`acts.ts`): a mission stage asks for its act after it
+  begins. Each mission stage record gets the mark `c.since`; with it, `talk`
+  counts only an `interact` with the person during the stage (`c.talked`) and
+  `reach` holds only while the player is in the district or at the landmark
+  (`atLandmark` in `logic/index.ts`, the test that marks a landmark seen). An
+  escape from the law named as a faction also needs the stars under the bound.
+  Regional quests, quests without `mission` and records saved without the mark
+  keep `g.d.talked` and `g.d.landmarksSeen`. The full table is in
+  docs/OPENWORLD.md, "What counts in a mission stage".
 - **Dependencies** (`deps.ts`): one function each for what S2 and S3 provide:
   `vehicle`, `wrecked`, `driveTo` (connected to the vehicle system in
   `connect.ts`: `playerVehicle`, `wrecking`, route orders for chase targets),
@@ -584,9 +643,30 @@ Numbers from `tuning.ts` are used as is (`SIDE`, `TOP`, tier tables, `FAIR`).
 Everything else lives in `feel.ts` (`FEEL`): buffers, combo window, lunge,
 arcs, hit-stop and shake amounts, spawn grace, stagger, perfect block window.
 `g.hitstop(ticks)`, `g.shake(tiles)`, `g.slowMo(scale, seconds)` emit the
-matching events. In the top view (regional games only) a body pushing straight
+matching events. Top-view aim in the `facing` and `twin_stick` modes has a soft
+lock (`softLock` in `combat/aim.ts`): an attack aimed within `FEEL.aimAssistDeg`
+of a hostile in sight and in range goes to the one nearest the aim line, unless
+the aim line already meets something the attack can hit (an enemy, a hittable
+object such as a pylon, a vehicle, a passer-by). Side view keeps its eight-way
+aim, `auto` already locks, and the chase and first-person cameras use
+`CAMERA.assist` (`lookAim`). In the top view (regional games only) a body pushing straight
 into a corner it only clips, by up to `FEEL.cornerSlide`, slides round it
 instead of snagging (`world/collide.ts`). Shake amounts are tiles of maximum camera displacement.
+
+Movement forgiveness, side view (`player/side.ts`, numbers in `SIDE`): coyote time and the jump
+buffer; apex hang (lower gravity near the top while jump is held) and a heavier fall; a ceiling
+corner the head clips by up to `cornerCorrection` is slid round; a dash that clips a ledge's lip by up
+to `dashLedgeSnap` pops onto it (`snapOntoLedge`); the same step-up for a fall a few pixels short of a
+ledge (`ledgeSnap`) is implemented but set to 0 until the verify bot drops through one-way platforms to
+reach a boss below it; a wall jump fires up to `wallJumpReach` off the wall. None
+of these change `sideEnvelope`: they only add reach on top of what the generator assumes. Top view
+(`player/top.ts`, `TOP`): dodge cooldown `TOP.dashCooldown`; in regional games a hit's knockback keeps
+its speed for `TOP.knockbackHold` so it carries the player about a body width clear.
+
+Parity tests (`src/parity/`) drive the controllers with scripted input and hold each measured
+behaviour to a range in `parity/reference.ts`, taken from
+`docs/feedback/research/mechanics-reference.md`; behaviours that would change `sideEnvelope`, shorten
+the dodge or move what the bots plan with are `it.todo`s that state the measured value.
 
 ## Fairness (enforced in code)
 
@@ -599,7 +679,8 @@ instead of snagging (`world/collide.ts`). Shake amounts are tiles of maximum cam
   warning per archetype). So an attack cannot exist without a completed tell.
 - Enemy projectile speed is capped by `fairShotSpeed` (`FAIR.maxProjectileSpeedRatio`).
 - Bosses: `FAIR.minRecovery` after every attack (machine), `FAIR.maxMinions`
-  via `spawnMinion`, phase transitions clear the boss's projectiles.
+  via `spawnMinion`, phase transitions clear the boss's projectiles, and during
+  the intro and a phase transition the boss's body does no contact damage.
 - Enemies spawn with `spawnT = FEEL.enemySpawnTime`: no contact damage, no damage taken.
 
 ## How to add an enemy archetype
@@ -734,8 +815,16 @@ phase 1 when the fight starts.
   is already satisfied completes as soon as it becomes active. `collect`
   counts what is held when evaluated, plus what was gained and used up on the
   spot (armour that is worn, a heart, a blueprint: `GameData.gained`, written by
-  `giveItem` for items that never enter the inventory); once a stage completes
-  it never reverts. `activate` counts uses by object id and by type
+  `giveItem` for items that never enter the inventory), plus copies already
+  handed in for a later `deliver` stage of the same quest and item (a player
+  may hand over early what a later stage asks for: `tryDeliver`); once a stage
+  completes it never reverts. A conversation's `advance_quest` (a node's or a
+  choice's `do`) completes only the stage that was current when the
+  conversation opened (noted in `GameData.dialogue.at` before talking and
+  hand-ins run; a quest started in the conversation counts from stage 0), so a
+  greeting from the person a talk stage names passes that stage once, and it
+  never completes a `defeat`, `survive`, `defend` or `clear` stage. Rules,
+  stage `then` lists and rewards run `advance_quest` unchanged. `activate` counts uses by object id and by type
   (`g.d.used`). Every object the player can use counts: a switch, plate or
   torch as before, and also a chest opened, a sign read, a door unlocked with
   its key, a portal taken, a campfire rested at, a checkpoint touched (it has

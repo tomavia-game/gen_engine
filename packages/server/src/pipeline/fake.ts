@@ -1,11 +1,14 @@
 import { FIXTURES } from "@gen/spec/fixtures";
 import {
   PLAN_LIMITS,
+  PROFILE_FOR,
   parseSpec,
   controlKind,
   controlsEmpty,
   fitControls,
   type CheckNotes,
+  type Difficulty,
+  type HumanReport,
   type GameBundle,
   type GamePlan,
   type GameSpec,
@@ -31,7 +34,8 @@ import {
  * fixture output, simulated progress.
  *
  * Test hooks (in the prompt): "refuse" makes intake refuse, "explode" makes
- * the pipeline (and the plan) throw, and a few obvious words (gun, police, crime,
+ * the pipeline (and the plan) throw, "unplayable" makes the build fail as the ladder's verdict
+ * with a detail (the record the server keeps, jobs/record.ts), and a few obvious words (gun, police, crime,
  * drugs, gore, swearing) are reported as mature themes. In a design-sheet note or a
  * plan change request, "refuse" makes checkNotes refuse it; a change request with
  * "veto" passes the check and is refused by runPlan, which keeps the earlier plan. A started job with a confirmed
@@ -70,6 +74,31 @@ const FAKE_CITY = /\b(city|cars?|driv\w*|crime|gangs?|police|cops?|heist|streets
 /** A prompt that asks for an open world gets that as the default of the fake sheet's first question. */
 const FAKE_OPEN = /\b(open[- ]?world|sandbox|free[- ]?roam\w*)\b/i;
 
+const FAKE_HARD = /\b(hard|brutal|punishing|challenging)\b/i;
+const FAKE_EASY = /\b(easy|relaxing|cosy|cozy|for (a |my )?(kid|child))\b/i;
+
+const DIFFICULTIES: readonly Difficulty[] = ["relaxed", "standard", "tough"];
+const LEVEL_WORD: Record<Difficulty, string> = { relaxed: "relaxed", standard: "balanced", tough: "tough" };
+const PLAYER_WORD: Record<Difficulty, string> = { relaxed: "our newcomer", standard: "our average player", tough: "our practised player" };
+
+/**
+ * A stand-in for what the human stage of verification reports (VerifyReport.human), so the bundle, the
+ * job's playtest line and the progress screen can be exercised without the real stage.
+ */
+export function fakeHumanReport(spec: GameSpec): HumanReport {
+  const difficulty = spec.meta.difficulty;
+  const boss = spec.bosses[spec.bosses.length - 1];
+  const tries = difficulty === "relaxed" ? 1 : difficulty === "standard" ? 2 : 3;
+  const line = boss
+    ? `Playtested for a ${LEVEL_WORD[difficulty]} game: ${PLAYER_WORD[difficulty]} beat ${boss.name} on the ${["first", "second", "third"][tries - 1]} try and finished in about ${spec.meta.minutes} minutes.`
+    : `Playtested for a ${LEVEL_WORD[difficulty]} game: ${PLAYER_WORD[difficulty]} finished in about ${spec.meta.minutes} minutes.`;
+  return {
+    version: 1, difficulty, profile: PROFILE_FOR[difficulty], seeds: 3,
+    bosses: boss ? [{ ref: boss.id, tries, wonShare: 1, firstTryShare: tries === 1 ? 1 : 0, seconds: 60, hpLostPct: 50, verdict: "ok" }] : [],
+    regions: [], stages: {}, tightJumps: 0, minutes: spec.meta.minutes, verdict: "ok", line, ms: 1,
+  };
+}
+
 /**
  * The fake design sheet: one question of each kind and every group, so the web app's sheet
  * can be exercised without model calls. The camera question lists every mode, enabled or
@@ -97,6 +126,17 @@ function fakeSheet(prompt: string): OnboardingQuestion[] {
         { id: "first", label: "Through your eyes", hint: "First person: look around and aim where you look." },
       ],
       default: "chase",
+    },
+    {
+      // Always asked, up front, like the real sheet (@gen/design DIFFICULTY_SHEET); "hard" or "for my kid" in the prompt sets the default.
+      id: "difficulty", kind: "one", group: "Play", help: "Sets how forgiving fights and timers are. The game is playtested with this setting before you get it.",
+      text: "How challenging should it be?",
+      options: [
+        { id: "relaxed", label: "Relaxed", hint: "For someone new to games. Gentle enemies, plenty of second chances." },
+        { id: "standard", label: "Balanced", hint: "For someone who plays now and then. A fair challenge most players finish." },
+        { id: "tough", label: "Tough", hint: "For practised players. Hard fights and tricky jumps." },
+      ],
+      default: FAKE_HARD.test(prompt) ? "tough" : FAKE_EASY.test(prompt) ? "relaxed" : "standard",
     },
     {
       id: "length", kind: "one", group: "Play", help: "Sets the play time.", advanced: true,
@@ -191,7 +231,7 @@ export const fakeRunPlan: RunPlan = async (input, host) => {
   const step = Number(host.env.FAKE_PIPELINE_STEP_MS ?? 400);
   const changes = input.planChanges ?? [];
   const last = changes[changes.length - 1];
-  await host.progress({ stage: "brief", status: "running", pct: 8, note: changes.length ? "Changing the plan" : "Writing the plan" });
+  await host.progress({ stage: "brief", status: "running", pct: 8, note: changes.length ? "Revising the plan with your change" : "Writing the plan" });
   await sleep(step);
   if (/\bexplode\b/i.test(input.prompt)) throw new Error("fake plan exploded on purpose");
   if (last && /\bveto\b/i.test(last)) {
@@ -207,13 +247,28 @@ export const fakeRunPipeline: RunPipeline = async (input, host) => {
   const step = Number(host.env.FAKE_PIPELINE_STEP_MS ?? 400);
   const fixture = fixtureFor(input);
   const themes = ((input.intake as { mature?: MatureTheme[] } | null)?.mature ?? []);
-  const themed = input.mature && themes.length ? { ...fixture, meta: { ...fixture.meta, mature: true, themes } } : fixture;
+  const chosen = (DIFFICULTIES as readonly string[]).includes(input.answers.difficulty ?? "") ? (input.answers.difficulty as Difficulty) : fixture.meta.difficulty;
+  const meta = { ...fixture.meta, difficulty: chosen, ...(input.mature && themes.length ? { mature: true, themes } : {}) };
+  const themed: GameSpec = chosen !== fixture.meta.difficulty || (input.mature && themes.length) ? { ...fixture, meta } : fixture;
   // As the real pipeline's applyControls: the sheet's controls, fitted to the kind of game built, only when something is left.
   const fitted = input.controls ? fitControls(controlKind(themed), input.controls) : {};
   const spec: GameSpec = controlsEmpty(fitted) ? themed : { ...themed, controls: fitted };
   if (/\bexplode\b/i.test(input.prompt)) {
     await host.progress({ stage: "brief", status: "running", pct: 5 });
     throw new Error("fake pipeline exploded on purpose");
+  }
+  if (/\bunplayable\b/i.test(input.prompt)) {
+    // As the real ladder's verdict (stages/repair.ts): a PipelineError whose detail carries the run's record.
+    await host.progress({ stage: "verify", status: "running", pct: 80, note: "Playing the game" });
+    throw Object.assign(new Error("We couldn't make that game playable this time."), {
+      name: "PipelineError",
+      detail: {
+        notes: ["simplified to make it playable: side quests cut"],
+        issues: ["playtest.softlock regions[1]: the bot could not reach the exit"],
+        ladder: { path: "failed", steps: ["trim", "open"], runs: ["first: playtest.softlock"] },
+        sections: { brief: { title: spec.meta.title } },
+      },
+    });
   }
 
   let usd = 0;
@@ -237,10 +292,12 @@ export const fakeRunPipeline: RunPipeline = async (input, host) => {
   }
 
   await host.loadLibrary();
+  const human = fakeHumanReport(spec);
   const bundle: GameBundle = {
     spec,
     assets: { base: host.cdnBase, slots: {}, assets: {} },
     balance: {},
+    human,
   };
 
   await host.progress({ stage: "verify", status: "running", pct: 92, note: "Visual check" });
@@ -249,10 +306,12 @@ export const fakeRunPipeline: RunPipeline = async (input, host) => {
 
   // The real pipeline's note for a check without screenshots (run.ts), which jobs/run.ts logs.
   const issues: VerifyReport["issues"] = shots ? [] : [{ code: "pipeline.note", severity: "info", path: "", message: "visual check skipped: no screenshots" }];
-  const report: VerifyReport = { ok: true, issues, playtests: [], balance: {}, checklist: [], ms: 1 };
+  const report: VerifyReport = { ok: true, issues, playtests: [], balance: {}, checklist: [], ms: 1, human };
   const reference = fakeCard(spec, !!spec.meta.mature);
   const reuse = fakeReuse(reference, (await host.loadReferences?.()) ?? []);
-  const out: PipelineOutput = { bundle, report, cost: cost(usd), thumbUrl, reference, ...(reuse ? { reuse } : {}) };
+  // A small build record, as the real pipeline's (run.ts buildRecordOf): what the server keeps for operators.
+  const record = { notes: ["fake pipeline: fixture game"], report, repair: { rounds: 0 }, sections: { brief: { title: spec.meta.title } } };
+  const out: PipelineOutput = { bundle, report, cost: cost(usd), thumbUrl, reference, ...(reuse ? { reuse } : {}), record };
   return out;
 };
 
@@ -293,8 +352,12 @@ export const fakeRunRevision: RunRevision = async (input, host) => {
   const spec = parseSpec(JSON.parse(JSON.stringify({ ...old, meta: { ...old.meta, tagline: old.meta.tagline.slice(0, 120 - marker.length) + marker } })));
   const bundle: GameBundle = { ...input.bundle, spec };
   const report: VerifyReport = { ok: true, issues: [], playtests: [], balance: {}, checklist: [], ms: 1 };
+  // The revised game's card, marked so a test can tell it from the card of the version before.
+  const card = fakeCard(spec, !!spec.meta.mature);
+  // The marker sits in what the game is made of (the revision's to describe) and in the keywords (which the host keeps from the original card).
+  const reference: ReferenceCard = { ...card, made: { ...card.made, systems: [`edit-${input.n}`] }, what: { ...card.what, keywords: [`edit-${input.n}`] } };
   return {
-    outcome: "published", areas: ["text"], bundle, report, cost: cost(usd),
+    outcome: "published", areas: ["text"], bundle, report, reference, cost: cost(usd),
     changes: [`Changed the game as you asked: "${p.slice(0, 120)}".`, `The tagline now ends with "${marker.trim()}".`],
   };
 };

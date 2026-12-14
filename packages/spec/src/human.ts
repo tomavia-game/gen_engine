@@ -7,6 +7,8 @@
  * in `@gen/verify` (`src/dynamic/human/`). Everything here is optional on the things that carry it: a
  * game, report or bundle without it behaves exactly as before.
  */
+import type { Calibration } from "./telemetry";
+import type { ObjectiveType } from "./vocab";
 
 export type Difficulty = "relaxed" | "standard" | "tough";
 export type HumanProfileId = "newcomer" | "average" | "practised";
@@ -80,6 +82,14 @@ export interface HumanPass {
   winShare: number;
   /** Trivial: every seed wins at the first try losing less than this share of health (percent). */
   trivialHpLost: number;
+  /**
+   * Share of seeds that should win at the very first try. Inside the window above a fight can still lean easy
+   * or hard; balance keeps steering toward this range so that a tough game is plainly harder than a balanced
+   * one and a relaxed one is usually won at once. Missing it is not a failure, only a direction.
+   */
+  firstTry: readonly [number, number];
+  /** Share of health (percent) the first attempt should cost, which balance steers the boss's damage toward. */
+  firstLoss: number;
   /** A region outside a boss fight may cost the profile at most this many falls on average. */
   regionFalls: number;
 }
@@ -97,6 +107,14 @@ export interface HumanBossResult {
   seconds: number;
   hpLostPct: number;
   verdict: HumanVerdict;
+  /**
+   * True when balance made this fight easier than it was written because the difficulty's profile could not
+   * beat it as written. The creator is told (the report's line): a game asked to be tough that had to be eased
+   * should not pass silently for the game that was asked for.
+   */
+  eased?: boolean;
+  /** Seeds whose chain of attempts ran to its end and was judged; fewer than the seeds asked for when the budget cut some. Absent in older reports. */
+  judged?: number;
 }
 
 export interface HumanRegionResult {
@@ -130,31 +148,76 @@ export interface HumanReport {
 
 /** Kinds of step whose pace is compared between people and the profile. */
 export type PaceKind = "go" | "talk" | "use" | "collect" | "defeat" | "boss" | "drive" | "craft" | "build";
+export const PACE_KINDS: readonly PaceKind[] = ["go", "talk", "use", "collect", "defeat", "boss", "drive", "craft", "build"];
 
 /**
- * Calibration from real play (written by the telemetry export into `telemetry/calibration.json`, read by
- * `@gen/verify`). Optional everywhere: with no file the researched profiles are used as they are. An entry
- * with too few samples is ignored and every adjustment is clamped (HUMAN_CALIBRATION in tuning.ts).
+ * The kind of step each quest objective is, for comparing people's pace with the profile's (the
+ * telemetry export and the calibration reader both key on it). Typed against every objective id, so
+ * a new objective cannot be added without choosing its kind.
+ *
+ * go: travelling on foot to a place; talk: reading and answering; use: working objects in place;
+ * collect: picking things up; defeat: fighting foes; boss: a boss fight (a `defeat` whose ref is a
+ * boss); drive: travelling or pursuing in a vehicle; craft and build: the survival loop.
  */
-export interface PlayCalibration {
-  version: 1;
-  /** Play sessions behind the file. */
-  sessions: number;
-  /** People's median time for a step of this kind over the proving profile's time for the same step. */
-  pace: Partial<Record<PaceKind, { ratio: number; n: number }>>;
-  /** Boss fights by the game's difficulty: the share won at attempt 1, 2, 3..., the share abandoned, the fights counted. */
-  bosses: Partial<Record<Difficulty, { wonByAttempt: number[]; quit: number; n: number }>>;
-  /** Falls outside boss fights per ten minutes of play. */
-  falls: Partial<Record<Difficulty, { per10min: number; n: number }>>;
+const PACE_OF: Record<ObjectiveType, PaceKind> = {
+  reach: "go",
+  defeat: "defeat",
+  collect: "collect",
+  talk: "talk",
+  deliver: "go", // carrying the items to someone: the walk is the step
+  activate: "use",
+  survive: "defeat",
+  choice: "talk",
+  defend: "defeat",
+  clear: "defeat",
+  escape: "drive", // losing the wanted level is mostly done at the wheel
+  chase: "drive",
+  race: "drive",
+  escort: "go",
+  steal: "drive",
+  destroy: "defeat",
+  gather: "collect",
+  craft: "craft",
+  build: "build",
+  drive: "drive",
+  tail: "drive",
+  discover: "go",
+  tame: "use",
+  job: "drive", // fares and deliveries are driven
+  buy: "use",
+};
+
+/** The kind of step an objective is; `boss` when a `defeat` targets a boss. Unknown types count as travel. */
+export function paceKind(objectiveType: string, o: { boss?: boolean } = {}): PaceKind {
+  const k = (PACE_OF as Record<string, PaceKind | undefined>)[objectiveType] ?? "go";
+  return k === "defeat" && o.boss && objectiveType === "defeat" ? "boss" : k;
 }
 
 /** Options of the human stage of verification. */
 export interface HumanOptions {
   /** Skip the human stage (the cheap proofs still run). */
   off?: boolean;
-  calibration?: PlayCalibration;
-  /** Wall-clock budget for the stage in milliseconds (default HUMAN_BUDGET_MS). */
+  /**
+   * Calibration from real play: stream H's `telemetry/calibration.json` (`Calibration` in telemetry.ts), as
+   * parsed by `parseCalibration`. Optional: without it, or with nothing usable in it, the researched profiles
+   * are used as they are. `@gen/verify` (`dynamic/human/calibrate.ts`) reads it; rows with few samples or a
+   * confidence other than "ok" are ignored and every adjustment is clamped (HUMAN_CALIBRATION in tuning.ts).
+   */
+  calibration?: Calibration;
+  /** Wall-clock budget for the stage in milliseconds (default HUMAN_BUDGET_MS). What is measured is bounded by `fightSeconds`; the clock only stops a run on a machine several times slower than expected. */
   budgetMs?: number;
+  /**
+   * The most wall-clock milliseconds the stage may take, when the caller knows (the time left on a job's
+   * deadline). The stage never judges by the clock: what it cuts is reported as unproven. Default: the outer limit.
+   */
+  clockMs?: number;
+  /** Simulated seconds of boss fighting the stage may spend on steering, all bosses together (default HUMAN_FIGHT_SECONDS). */
+  fightSeconds?: number;
+  /**
+   * Open worlds: run the human pass after the mission playtests (off by default for now: an open world
+   * is verified as before unless this is set).
+   */
+  open?: boolean;
   /** Bot seeds per fight (default HUMAN_SEEDS). */
   seeds?: number;
 }

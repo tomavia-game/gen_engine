@@ -39,6 +39,14 @@ describe("diffSpecs: what a revision changed, in plain words", () => {
     expect(lines).toContain(`"${top.bosses[0]!.name}" is now called "Ink King".`);
   });
 
+  it("names a place that is locked now, or open now, in plain words", () => {
+    const open = edit(city, (s) => { for (const r of s.regions) for (const c of r.connections) if (c.to === "nightjar_tower") delete c.gate; });
+    expect(diffSpecs(open, city)).toEqual(["The Nightjar Tower is locked now: the story opens it."]);
+    expect(diffSpecs(city, open)).toEqual(["The Nightjar Tower is open from the start now."]);
+    const keyed = edit(city, (s) => { for (const r of s.regions) for (const c of r.connections) if (c.to === "nightjar_tower") c.gate = { kind: "quest", ref: "m5_relays", n: 1 }; });
+    expect(diffSpecs(open, keyed)[0]).toMatch(/^The Nightjar Tower is locked now: it opens when you finish "/);
+  });
+
   it("says easier or harder in words, never numbers", () => {
     const softer = edit(top, (s) => {
       s.bosses[0]!.toughness = Math.max(1, s.bosses[0]!.toughness - 1);
@@ -96,5 +104,19 @@ describe("diffSpecs: what a revision changed, in plain words", () => {
     expect(a.length).toBeLessThanOrEqual(12);
     for (const l of a) expect(l.length).toBeLessThanOrEqual(REVISION_LIMITS.changeChars);
     expect(a[0]).toBe('The game is now called "Another City".');
+  });
+
+  it("says one line per biased boss, in the bias's direction, and never puts an article before a person's name", () => {
+    const boss = side.bosses[0]!;
+    // Tiers say harder (a rebuild drift), the bias says easier: the bias is what the player feels.
+    const after = edit(side, (s) => { s.bosses[0]!.toughness = Math.min(5, boss.toughness + 1); });
+    const lines = diffSpecs(side, after, { bossFeel: { [boss.id]: "easier" } });
+    expect(lines.filter((l) => l.includes("to beat"))).toHaveLength(1);
+    expect(lines.join(" ")).toMatch(/easier to beat/);
+    expect(lines.join(" ")).not.toMatch(/harder/);
+    // A boss who is also a character of the game is a person: "Silas Crane", not "the Silas Crane".
+    const person = edit(side, (s) => { s.bosses[0]!.name = "Silas Crane"; s.npcs[0]!.name = "Silas Crane"; });
+    const harder = edit(person, (s) => { s.bosses[0]!.toughness = Math.min(5, boss.toughness + 1); });
+    expect(diffSpecs(person, harder, { bossFeel: { [boss.id]: "harder" } })).toContain("Silas Crane is harder to beat.");
   });
 });

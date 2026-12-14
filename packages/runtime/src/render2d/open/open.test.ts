@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { Tile } from "@gen/spec";
+import { PAINTED_ROAD_STYLES, Tile, districtAt } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { Cell, applyEdits, chunksFor, classifyArea, roadMarkings, surfaceOf } from "./classify";
 import { clockPreset, nightness } from "./daynight";
 import { vehiclePaint, vehicleTrim } from "./looks";
 import { mockClock, mockOpenState, mockOpenWorld } from "./mock";
 import { paletteById } from "@gen/design";
+import { buildWorld } from "@gen/worldgen";
 
 const city = OPEN_FIXTURES.open_saltmarrow!;
 const vale = OPEN_FIXTURES.open_sundered_vale!;
@@ -99,5 +100,22 @@ describe("vehicle paint", () => {
     expect(vehicleTrim("navy and white police car with a light bar")).toBe(0xe8e6e0);
     expect(vehicleTrim("white delivery van with a parcel logo")).toBeNull();
     expect(vehiclePaint("battered wagon", "a")).toBe(vehiclePaint("battered wagon", "a"));
+  });
+});
+
+describe("lane paint follows the district's style", () => {
+  it("paints roads of modern districts only: a village or old-town road is bare", () => {
+    for (const spec of Object.values(OPEN_FIXTURES)) {
+      const area = Object.values(buildWorld(spec!, spec!.meta.seed).areas).find((a) => a.open)!;
+      const styleAt = (x: number, y: number) => area.open!.districts.find((d) => d.regionId === districtAt(area, x, y))?.style ?? "";
+      const marks = roadMarkings(area);
+      // A road may cross a district border, so a painted stretch only has to touch a modern district.
+      for (const m of marks) {
+        const touches = [[m.x0, m.y0], [(m.x0 + m.x1) / 2, (m.y0 + m.y1) / 2], [m.x1, m.y1]].some(([x, y]) => PAINTED_ROAD_STYLES.has(styleAt(x!, y!)));
+        expect(touches).toBe(true);
+      }
+      const anyModern = area.open!.districts.some((d) => PAINTED_ROAD_STYLES.has(d.style));
+      if (!anyModern) expect(marks.length).toBe(0);
+    }
   });
 });

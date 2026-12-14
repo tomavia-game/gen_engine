@@ -104,4 +104,24 @@ describe("what a request touches", () => {
     expect(keywordTriage(fox, "Add a voice acted intro").supported).toBe(false);
     expect(keywordTriage(fox, "Add a new enemy to the marsh road").areas).toEqual(["enemies"]);
   });
+
+  it.each([
+    ["The final boss is too hard", { areas: ["balance"], balance: [{ target: "boss", direction: "easier", steps: 1 }] }],
+    ["Make the whole game much harder", { areas: ["balance"], balance: [{ target: "game", direction: "harder", steps: 2 }] }],
+    ["Make the marsh slime weaker", { areas: ["balance"], balance: [{ target: "enemy", ref: "marsh_slime", direction: "easier" }] }],
+    ["Rename Fen to Bram", { areas: ["text"], rename: true, renames: [["Fen", "Bram"]], renameOnly: true }],
+    ["Change the colours of the marsh to something darker", { areas: ["look"] }],
+    ["Give the hero a red cloak and new music", { areas: ["look"] }],
+    ["Add a new side quest to deliver bread", { areas: ["missions"], adds: true }],
+    ["Make the second mission have fewer steps", { areas: ["missions"] }],
+  ] as const)("keyword reading: %s", (request, want) => {
+    expect(keywordTriage(fox, request)).toMatchObject(want as never);
+  });
+
+  it.each(["Add online leaderboards", "Make the crates use real physics", "Add a level editor", "Turn it into a card game"])("refuses plainly what the sections cannot express: %s", (request) => {
+    const t = keywordTriage(fox, request);
+    expect(t.supported).toBe(false);
+    expect(t.reason).toMatch(/can't/);
+    expect(t.suggestions.length).toBeGreaterThan(0);
+  });
 });

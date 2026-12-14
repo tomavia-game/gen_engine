@@ -36,11 +36,27 @@ The seven study games are different: they pass today although the study showed s
 
 ## Accepted changes
 
-None yet.
+On the tree that goes to `main` as Milestone 1, 11 lines are `BROKEN` and 3 `CHANGED` against the baseline. Each is a stored game that was wrong in a way the old code could not see; none is a playtest that used to pass and now fails for a reason of the new code. The counts and the run are in "Runs" below.
+
+| Line | Codes on this tree | Why the game was wrong | What happens to it |
+|---|---|---|---|
+| Eight stored open worlds from earlier rounds: frozen island 24991 #1 and #2 and 9153 #1, neon city courier 9153 #1, `make_gta` 9153 #2, `make_minecraft` 9153 #2 and #3, rainy harbour 9153 #1 | `open.finale_open`; three of them also `open.key_opens_nothing` | The finale rules of this round: the last fight can be had before the story reaches it, or a key the story hands out opens nothing | Stored results of old builds; none is published. Rebuilt, the ladder's deterministic repair mends each (the table in `streams/k-openworld.md`: all end proved with every district kept) |
+| Frozen island 24991 #1, in addition | `playtest.open_mission_timeout` on one story mission | Under the stage rule (a reach stage needs the act after the stage begins) the bot's stored route for that mission no longer fits its time | Fixed on the open-world stream's second tree, which is not in this milestone |
+| `ringside-couriers` and `sky-shepherd`, study games published on the live site | `open.win_not_finale` with `open.finale_open`, and with `playtest.open_finale_no_win` | Found by playing in round A: one is won by a flag that the finale's end does not set, the other by a boss while its finale ends on a survive stage | Republished after the deploy through the named republish; the check's own repair mends the win and the finale's door |
+| `hotel-heron`, a study game published on the live site | `choice.decides_nothing` | Found by playing in round A (issue #36): its deciding choice decides nothing | The republish path does not run the compile repair that mends it; it needs a revision by its creator. New games with this fault are repaired at compile and blocked by verify |
+| `make_gta` 24991 #1, neon city courier 24991 #1 (failing on `main` already) | gain `open.finale_open` or `open.key_opens_nothing` | The same rules | As the eight above |
+| Frontier valley 9153 #1 (failing on `main` already) | loses `playtest.open_mission_timeout`, keeps `open.ammo_split` | An improvement | |
+
+Two more that are not accepted changes but are worth their line here:
+
+- Fox courier, seed 1234, is `FIXED`: its boss can be beaten after the regional fixes.
+- `drowned-archive` passes with a note. Its replay prints `inject.quest_stage` on the stage of its last boss and excuses it, because the first whole run is lost at that boss and the human stage then tunes the fight (health 0.4, damage 0.7 of what was written) until the model of an average player wins. The creator is told so in one sentence. Whether a fight eased that far is still a fight is a calibration question for Milestone 2.
 
 ## Known unstable line
 
 `make_gta.json seed 9153 #1` (the stored result in `flesh-b`) can land on either side of a latent bot fault: in the finale the bot hunts the tower guards and reports "no walkable path" while one enemy that is not part of the objective keeps the room it stands in sealed. It passes on `main` and on the integration branch and failed once on a stream's branch; stream C showed the same softlock at the round's opening commit when the finale is played on its own. Until stream K's fix (a scene test and the hunt goal clearing such a room) is merged, a `BROKEN` on this one line is re-run before it is judged.
+
+Stream K's fix is in Milestone 1 (the guide's step for a door held shut by other enemies, `d37d7016`, narrowed by `c77ebdaf`): the line has passed in every run since `a79490b2`, the last four included.
 
 ## Runs
 
@@ -49,3 +65,29 @@ None yet.
 | 2026-12-14 07:35 | `main` `b9869a3` | 20 pass, 8 fail (the baseline) |
 | 2026-12-14 07:55 | integration `bc424e18` (controls and revise merged) | 28 unchanged, 0 broken |
 | 2026-12-14 07:57 | `main` `b9869a3`, the seven study games | 7 pass (added to the baseline) |
+| 2026-12-14 09:39 | integration `a79490b2` (every stream's first freeze hand-in) | 18 unchanged, 1 fixed, 13 broken, 4 failing games with changed reasons; each line has an owner in "The run on `a79490b2`" below |
+| 2026-12-14 10:38 | stack `992a46d6` (the pushed head `8857f0b1` plus the study and telemetry merges) | 17 unchanged, 1 fixed, 14 broken, 3 changed. New against the 09:39 run: `drowned-archive` and `pumpkin-watch` broken (see "Two games whose fights were never played on `main`" below); a stealth stage of a stored neon city failed (the mechanics stream's two edits in the open-world bot, dropped in the next run); `clockwork-mouse` and the "Burn Notice" mission pass again |
+| 2026-12-14 11:01 | stack `ade70df0` (plus the mechanics, open-world and regional follow-up tips) | 18 unchanged, 1 fixed, 13 broken, 3 changed. `pumpkin-watch` and the boss rush pass again, the neon city's stealth stage too; one stored fantasy kingdom is newly stuck at its finale (an arena boss held for waves that an open world never starts: the regional stream found it itself and fixed it in `cd8ca2c1`). **This run is void for boss fights**: the tree had the merge fault of code review 5, g1 (no boss harms by touch until its first attack ends); the run on the final tree replaces it |
+
+## The run on `a79490b2`
+
+The first run with every stream's freeze hand-in merged (seven minutes). Each line that is not "unchanged" has an owner. Where two merges could have caused a line, the file was verified again at each merge commit (`scripts/replay.ts <file>` in a checkout of that commit), so the owner below is measured, not guessed.
+
+| Line | Result | Cause, and how it was found | Owner |
+|---|---|---|---|
+| fox courier, seed 1234 | FIXED (was a timeout and a failed balance) | The boss can now be beaten after the regional fixes | L |
+| eight stored open worlds (`open.finale_open`, `open.key_opens_nothing`), `ringside-couriers` (`open.win_not_finale`, `open.finale_open`), `sky-shepherd` (`open.win_not_finale`, `playtest.open_finale_no_win`); two already failing games gain the same codes | BROKEN or CHANGED | The finale rules: on these stored specs the last fight can be had before the story reaches it, a key opens nothing, or finishing the finale does not win. The old code could not see it. The ladder's answer for each is in K's table (all end proved with every district kept) | K |
+| `hotel-heron`, seed 110167165 | BROKEN, `choice.decides_nothing` | The new error for a deciding choice that decides nothing (issue #36): the fault the study found by playing | L |
+| boss rush of the four seasons, seed 1234 | BROKEN, `inject.quest_stage` on "Defeat Verdance, Spring" | Passes at `dba94bf9`, at C's merge and at K's; fails from `6703e79c`, the merge of the regional stream. Either the quest-skip fix now sees a stage that was never really proved, or the stage check regressed: L answers which, with the ladder's result | L |
+| `clockwork-mouse` (Tick Tock Climb), seed 1257617179 | BROKEN, `inject.boss_phase` on both phases, `inject.quest_stage` | Passes at `dba94bf9`; fails from `3bef31e5`, the merge of the mechanics stream: the boss cannot be beaten within 120 s even with the player invulnerable. A regression of the on-foot changes; it must pass again before the push to `main` | C |
+| `flesh-f/make_gta`, seed 1234 | CHANGED: gains `playtest.open_mission_stuck` on the story mission "Burn Notice" | Every mission is won at `dba94bf9`; from `3bef31e5`, the merge of the mechanics stream, the bot cannot take the mission from its giver (no progress for 60 s at the giver's place). A regression; it must pass again before the push to `main` | C |
+
+The rule the bisect followed is worth keeping: a line that breaks on the merged tree is first given to the stream whose merge commit it starts at, never to the stream whose area it "looks like".
+
+## Two games whose fights were never played on `main`
+
+`drowned-archive` (seed 549841249) and `pumpkin-watch` (seed 1019838583) are study games that the live site made and published on `main`'s code. Both pass on `main`; the bot "wins" them in 76 s and 35 s. They do so because a conversation passed their fight stages (the quest-skip fault, issue #35): the bosses were never fought, so they were never balanced either.
+
+How the breaking commit was found, since the first bisect pointed at the wrong stream. Both games pass at every commit up to `5d678368` and fail from `1045de8d`, the merge in which the mechanics stream switched its on-foot changes off. That merge did not break them. With the two bundles copied outside the tree and the switch-off applied by patch at older commits (`git diff 69348454^ 69348454` and `45b1f353^ 45b1f353` over `packages/`), both pass on `main`, before the mechanics merge, after it and after the open-world merge, and both fail at `6703e79c`, the first merge of the regional stream, which made a conversation unable to pass a fight. The mechanics stream's calm boss body (no harm from a boss's touch during its intro and its phase changes) had made the now-real fights winnable for the bot; switching it off showed what the regional fix had exposed. On `992a46d6`, `FEEL.bossCalm` on alone gives `drowned-archive` three wins (287 s, 75 s, 344 s); aim assist on alone does not.
+
+The lesson for the next bisect: when a line breaks at a commit that only switches something off, apply the switch-off at older commits too before naming an owner.

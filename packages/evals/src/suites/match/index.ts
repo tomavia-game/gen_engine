@@ -11,7 +11,6 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import type { PipelineHost } from "@gen/spec";
 import { CostMeter } from "@gen/pipeline";
 import { AssetJob } from "@gen/pipeline/assets/resolve";
@@ -25,15 +24,12 @@ import type { Suite, SuiteItem } from "../../suite";
 import { METRICS } from "./metrics";
 import { askedSlots, libraryManifest, matchGames, REPO } from "./games";
 import { replyCheck, watchLabel } from "./reply";
-import { agreement, firstCandidates, scoreMatch, type AskedLite, type Gold, type RawPick } from "./score";
-import { agreementSentence, bothGold, loadAgreement, loadSecond } from "./labelling";
+import { agreement, firstCandidates, goldCoverage, scoreMatch, type AskedLite, type RawPick } from "./score";
+import { agreementSentence, bothGold, GOLD_DIR, goldFreshness, loadAgreement, loadGold, loadSecond, staleSentence } from "./labelling";
 
-const here = path.dirname(fileURLToPath(import.meta.url));
+export { loadGold } from "./labelling";
+
 const LABEL = "asset_match";
-
-export function loadGold(game: string): Gold {
-  return JSON.parse(readFileSync(path.join(here, "gold", `${game}.json`), "utf8")) as Gold;
-}
 
 const manifestHash = () => createHash("sha256").update(readFileSync(path.join(REPO, "library/manifest.json"))).digest("hex");
 
@@ -44,7 +40,7 @@ function items(): SuiteItem[] {
     id: g.id,
     label: g.label,
     // What the model sees is a function of the prompt, the schema, the spec and the library; what it is scored against is the gold set.
-    input: [ASSET_MATCH_SYSTEM, schema, `library ${lib}`, JSON.stringify(g.spec), readFileSync(path.join(here, "gold", `${g.id}.json`), "utf8"), JSON.stringify(loadSecond(g.id) ?? null)].join("\n"),
+    input: [ASSET_MATCH_SYSTEM, schema, `library ${lib}`, JSON.stringify(g.spec), readFileSync(path.join(GOLD_DIR, `${g.id}.json`), "utf8"), JSON.stringify(loadSecond(g.id) ?? null)].join("\n"),
   }));
 }
 
@@ -69,9 +65,13 @@ export const suite: Suite = {
     "The gold set was labelled by an agent reading the library's descriptions and tags, not by a person; only ids from each slot's shortlist were accepted, and slots with no acceptable candidate are left out of agreement.",
     LABELLERS,
     "The model is shown six candidates per slot; the job's own checks (figure fit, one sprite per named character) can overrule a pick, so agreement measures the job with this model, not the model alone.",
-    "Three repetitions per game by default; agreement is a share over 16 to 45 labelled slots per game.",
+    "Three repetitions per game by default; agreement is a share over the labelled slots of each game whose shortlist is still the one they were labelled against (17 to 45 per game when labelled).",
   ],
-  notes: [LABELLERS],
+  // Read once when a run starts: the labellers' agreement, and how many slots the library has made stale since labelling.
+  get notes() {
+    const stale = staleSentence(goldFreshness());
+    return stale ? [LABELLERS, stale] : [LABELLERS];
+  },
   concurrency: () => 2,
   async run(ctx, item, rep) {
     const game = matchGames().find((g) => g.id === item.id)!;
@@ -107,12 +107,15 @@ export const suite: Suite = {
     const usd = meter.usd;
     const score = (picks: RawPick[], slots: typeof baseline) => scoreMatch({ asked, picks, slots, baseline, byId, gold });
     const base = score([], baseline).baselineAgreement;
-    const common = { slots: asked.length, modelSeconds, dollars: Math.round(usd * 1e6) / 1e6, ...(base === undefined ? {} : { baselineAgreement: r4(base) }) };
+    // Gold agreement of every labeller is scored only over slots whose label is still valid for this library.
+    const cov = goldCoverage(gold, asked);
+    const staleFlag: Record<string, string> = cov.stale.length ? { stale: `${cov.stale.length} of ${asked.length} slots left out of gold agreement: the art library changed since they were labelled` } : {};
+    const common = { slots: asked.length, goldSlots: cov.fresh.length, staleSlots: cov.stale.length, goldCoverage: r4(cov.coverage), modelSeconds, dollars: Math.round(usd * 1e6) / 1e6, ...(base === undefined ? {} : { baselineAgreement: r4(base) }) };
     if (seen.req) await ctx.saveRaw(`${item.id}-${rep}.request.txt`, seen.req.user);
     if (!seen.req) return { ok: false, usd, metrics: { ...common, validIds: 0, schemaValid: 0 }, error: `the asset job did not ask the model: ${run.notes.join("; ") || "no slot had a choice"}` };
     if (seen.error || seen.reply === undefined) {
       // The job kept its offline picks: for this suite that is the model failing, not the harness.
-      return { ok: false, usd, metrics: { ...common, validIds: 0, schemaValid: 0 }, flags: { fallback: "offline picks" }, error: `model failed, offline picks used: ${seen.error ?? "no reply"}` };
+      return { ok: false, usd, metrics: { ...common, validIds: 0, schemaValid: 0 }, flags: { fallback: "offline picks", ...staleFlag }, error: `model failed, offline picks used: ${seen.error ?? "no reply"}` };
     }
     await ctx.saveRaw(`${item.id}-${rep}.reply.json`, JSON.stringify(seen.reply, null, 1));
     const check = replyCheck(meter, LABEL, seen.reply, assetMatchSchema().json);
@@ -121,12 +124,13 @@ export const suite: Suite = {
     const sentKeys = [...seen.req.user.matchAll(/^## ([^:\s]+(?::[^:\s]+)*): /gm)].map((m) => m[1]!);
     const flags: Record<string, string> = {};
     if (pair) flags.labellers = `the two labellers share an acceptable asset on ${pct(pair.overlap)} of ${pair.slots} slots, kappa ${pair.kappa.toFixed(2)}`;
-    const againstSecond = second ? agreement(resolved.slots, second, asked) : undefined;
-    const both = second ? agreement(resolved.slots, bothGold(gold, second), asked) : undefined;
+    Object.assign(flags, staleFlag);
+    const againstSecond = second ? agreement(resolved.slots, second, cov.fresh) : undefined;
+    const both = second ? agreement(resolved.slots, bothGold(gold, second), cov.fresh) : undefined;
     if (sentKeys.join(",") !== asked.map((a) => a.key).join(",")) flags.asked = `the job sent ${sentKeys.length} slots, the suite scored ${asked.length}`;
     const excerpt = asked.slice(0, 8).map((a) => {
       const id = resolved.slots[a.key]?.asset ?? "";
-      const g = gold.slots[a.key]?.ok ?? [];
+      const g = cov.fresh.includes(a) ? gold.slots[a.key]?.ok ?? [] : [];
       return `${a.key} -> ${id || "(none)"}${g.length ? (g.includes(id) ? " (gold)" : " (not gold)") : ""}`;
     }).join("\n");
     return {

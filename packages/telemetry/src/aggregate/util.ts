@@ -96,3 +96,35 @@ function write(value: unknown, indent: string): string {
   }
   return `{\n${entries.map(([k, v]) => `${inner}${JSON.stringify(k)}: ${write(v, inner)}`).join(",\n")}\n${indent}}`;
 }
+
+/**
+ * A map keyed by ids from a spec or a batch. Ids such as `constructor` or `toString` are valid
+ * spec ids; on a plain object `r[id] ??= x` would find Object.prototype's member instead, so
+ * every id-keyed record in the aggregator has no prototype.
+ */
+export function dict<T>(): Record<string, T> {
+  return Object.create(null) as Record<string, T>;
+}
+
+/** `r[k]` when `r` has it as its own property, else undefined (never a prototype member). */
+export function getOwn<T>(r: Readonly<Record<string, T>> | null | undefined, k: string): T | undefined {
+  return r && Object.prototype.hasOwnProperty.call(r, k) ? r[k] : undefined;
+}
+
+/**
+ * A deep copy of parsed JSON with every object re-homed into a null-prototype map, and any
+ * `__proto__` key left out (no closed set admits that id). Every path that loads an
+ * accumulator (game files, the pending store) goes through this.
+ */
+export function rehome<T>(value: T): T {
+  if (Array.isArray(value)) return value.map((x) => rehome(x)) as T;
+  if (value && typeof value === "object") {
+    const out = dict<unknown>();
+    for (const k of Object.keys(value)) {
+      if (k === "__proto__") continue;
+      out[k] = rehome((value as Record<string, unknown>)[k]);
+    }
+    return out as T;
+  }
+  return value;
+}

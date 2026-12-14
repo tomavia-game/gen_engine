@@ -1,4 +1,5 @@
-/** Small, dependency-free text and id helpers shared by compile and the stages. */
+/** Small text and id helpers shared by compile and the stages. */
+import { clipText, type ClipOptions } from "@gen/spec";
 
 /** lower_snake_case id that satisfies the spec's Id regex (^[a-z][a-z0-9_]{0,47}$). */
 export function slug(input: unknown, fallback = "x"): string {
@@ -16,14 +17,13 @@ export function slug(input: unknown, fallback = "x"): string {
   return out;
 }
 
-/** Truncate to max characters, preferring a word boundary, without dangling punctuation. */
-export function clip(input: unknown, max: number): string {
-  const s = String(input ?? "").replace(/\s+/g, " ").trim();
-  if (s.length <= max) return s;
-  const cut = s.slice(0, max);
-  const sp = cut.lastIndexOf(" ");
-  const base = sp > max * 0.4 ? cut.slice(0, sp) : cut;
-  return base.replace(/[\s,;:–—-]+$/, "");
+/**
+ * Truncate to max characters without cutting a sentence, a word or a title off
+ * its name: whole sentences when they fit, else the last whole word with no
+ * dangling "the", "of" or "Mr." (see `clipText` in @gen/spec).
+ */
+export function clip(input: unknown, max: number, opts?: ClipOptions): string {
+  return clipText(input, max, opts);
 }
 
 export function words(s: string): string[] {

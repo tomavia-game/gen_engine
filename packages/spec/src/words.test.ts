@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bossInSentence, personInSentence, placeInSentence, plural } from "./words";
+import { bossInSentence, bossIsPerson, personInSentence, placeInSentence, plural } from "./words";
 
 describe("names inside sentences", () => {
   it("gives descriptive boss titles an article and leaves personal names alone", () => {
@@ -67,5 +67,31 @@ describe("plural", () => {
     expect(plural("Letter for Fen")).toBe("Letters for Fen");
     expect(plural("Ember Boots")).toBe("Ember Boots");
     expect(plural("Torch")).toBe("Torches");
+  });
+});
+
+describe("names from the study (#92)", () => {
+  it("leaves a boss who is a person without an article", () => {
+    expect(bossInSentence("Victor Krall", { person: true })).toBe("Victor Krall");
+    expect(bossIsPerson({ id: "victor_krall", name: "Victor Krall" }, [{ id: "victor_krall", name: "Victor Krall" }])).toBe(true);
+    expect(bossIsPerson({ id: "brass_owl", name: "Brass Owl" }, [{ id: "maren", name: "Maren" }])).toBe(false);
+    expect(bossInSentence("Governor Calder")).toBe("Governor Calder");
+    expect(bossInSentence("Brass Owl")).toBe("the Brass Owl");
+    expect(bossInSentence("Ink Warden")).toBe("the Ink Warden");
+  });
+
+  it("gives descriptive places and an office's places an article", () => {
+    expect(placeInSentence("Clock Face")).toBe("the Clock Face");
+    expect(placeInSentence("Warden's Vault")).toBe("the Warden's Vault");
+    expect(placeInSentence("Governor's Spire")).toBe("the Governor's Spire");
+    expect(placeInSentence("Gutting Floor")).toBe("the Gutting Floor");
+    expect(placeInSentence("Krall Cannery")).toBe("Krall Cannery");
+    expect(placeInSentence("Bram's Dock")).toBe("Bram's Dock");
+  });
+
+  it("plurals a name ending in a label by its noun", () => {
+    expect(plural("Relay Mast A")).toBe("Relay Masts");
+    expect(plural("Pump 2")).toBe("Pumps");
+    expect(plural("Letter for Fen")).toBe("Letters for Fen");
   });
 });

@@ -1,0 +1,110 @@
+{
+ "job": "fb_boss_paper_dragon",
+ "group": "fb_bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_paper_dragon",
+   "kind": "boss",
+   "name": "Paper Dragon",
+   "tags": [
+    "paper",
+    "dragon",
+    "origami",
+    "folded",
+    "boss",
+    "library",
+    "construct",
+    "flying",
+    "giant",
+    "red",
+    "gold",
+    "long",
+    "spiral",
+    "fan",
+    "dash combo"
+   ],
+   "desc": "A library boss, a long folded origami dragon of red and gold paper with sharp creased wings and a tail of paper chains; suits spiral, fan, dash_combo attack patterns.",
+   "biomes": [
+    "library",
+    "castle",
+    "dungeon",
+    "village",
+    "city",
+    "temple"
+   ],
+   "file": "boss/bos_paper_dragon.webp",
+   "w": 1395,
+   "h": 953,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 13,
+      "w": 672,
+      "h": 470,
+      "px": 355,
+      "py": 470
+     }
+    ],
+    "tell": [
+     {
+      "x": 674,
+      "y": 0,
+      "w": 650,
+      "h": 483,
+      "px": 294,
+      "py": 483
+     }
+    ],
+    "attack": [
+     {
+      "x": 0,
+      "y": 499,
+      "w": 785,
+      "h": 454,
+      "px": 321,
+      "py": 454
+     }
+    ],
+    "hurt": [
+     {
+      "x": 787,
+      "y": 485,
+      "w": 608,
+      "h": 468,
+      "px": 306,
+      "py": 468
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 11,
+   "hueShare": 0.899,
+   "colors": [
+    "#b9453a",
+    "#872b25",
+    "#582717",
+    "#eaa657",
+    "#c67938"
+   ],
+   "roles": [
+    "boss",
+    "construct",
+    "flying",
+    "giant",
+    "spiral",
+    "fan",
+    "dash_combo"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_boss_paper_dragon#0",
+    "batch": "fb_bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T09:52:16.856Z"
+}

@@ -20,6 +20,7 @@
       "pastFirst": 1,
       "quitAt": "m_ride#1",
       "quitShare": 0.55,
+      "people": 40,
       "confidence": "ok"
     },
     {
@@ -39,6 +40,7 @@
       "pastFirst": 1,
       "quitAt": "m_ride#1",
       "quitShare": 0.4,
+      "people": 40,
       "confidence": "ok"
     },
     {
@@ -58,6 +60,7 @@
       "pastFirst": 1,
       "quitAt": "m_ride#1",
       "quitShare": 0.5,
+      "people": 40,
       "confidence": "ok"
     },
     {
@@ -77,6 +80,7 @@
       "pastFirst": 0.625,
       "quitAt": "q_climb#0",
       "quitShare": 0.375,
+      "people": 40,
       "confidence": "ok"
     },
     {
@@ -96,6 +100,7 @@
       "pastFirst": 0.75,
       "quitAt": "q_climb#0",
       "quitShare": 0.25,
+      "people": 40,
       "confidence": "ok"
     },
     {
@@ -115,6 +120,7 @@
       "pastFirst": 0.65,
       "quitAt": "q_climb#0",
       "quitShare": 0.35,
+      "people": 40,
       "confidence": "ok"
     },
     {
@@ -134,6 +140,7 @@
       "pastFirst": 1,
       "quitAt": "q_wood#1",
       "quitShare": 0.15,
+      "people": 40,
       "confidence": "ok"
     },
     {
@@ -153,6 +160,7 @@
       "pastFirst": 1,
       "quitAt": "q_wood#1",
       "quitShare": 0.125,
+      "people": 40,
       "confidence": "ok"
     },
     {
@@ -172,6 +180,7 @@
       "pastFirst": 1,
       "quitAt": "q_wood#1",
       "quitShare": 0.05,
+      "people": 40,
       "confidence": "ok"
     }
   ]

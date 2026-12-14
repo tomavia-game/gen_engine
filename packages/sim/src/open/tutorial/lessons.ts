@@ -11,6 +11,7 @@
  * the control tokens hints use.
  */
 import type { Game } from "../../game";
+import { rideWords } from "../../guide/ride";
 import { definite, indefinite } from "../../guide/words";
 import { mineVerb } from "../../guide/open";
 import type { TutorialData } from "./data";
@@ -104,7 +105,8 @@ const DRIVE: Lesson = {
   text: (g) => {
     const v = vehicles(g)[0];
     const what = indefinite(!v || v.kind === "car" || v.kind === "fast_car" || v.kind === "heavy" ? "car" : v.kind === "bike" ? "bike" : v.name);
-    return `Walk up to ${what} and press {interact} to get in. Steer with {move}; press {exit} to get out.`;
+    const w = rideWords(g, v?.id ?? "");
+    return `Walk up to ${what} and press {interact} to ${w.getIn}. Steer with {move}; press {exit} to ${w.getOut}.`;
   },
   done: (g) => driving(g),
 };

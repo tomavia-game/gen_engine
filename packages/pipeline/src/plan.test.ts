@@ -61,6 +61,10 @@ describe("the plan phase", () => {
     expect(out.plan.systems).toEqual(expect.arrayContaining(["Buildings you can go into and search", "Side jobs for cash: fares, deliveries and bounties"]));
     expect(out.plan.cast[0]!.role).toBe("You");
     expect(out.plan.cast.length).toBeGreaterThan(2);
+    // The loop has its own line, not a second one among the systems (#104); the camera is shown.
+    expect(out.plan.loop).toBeTruthy();
+    expect(out.plan.systems.filter((x) => x === out.plan.loop || out.plan.loop.startsWith(x))).toEqual([]);
+    expect(out.plan.camera).toMatch(/^(overhead|chase|first)$/);
   });
 
   it("revises a plan from change requests, and keeps it when a change is refused", async () => {
@@ -81,6 +85,26 @@ describe("the plan phase", () => {
     expect(models.calls.slice(m)).toEqual(["intake"]);
   });
 
+  it("shows the design stage running with a plain note while the plan is written and revised (issue #113)", async () => {
+    const { h, input, deps } = await setup(OPEN_FIXTURES.open_saltmarrow!, {}, OPEN);
+    const from = h.progress.length;
+    const first = await runPlanDetailed(input(), h.host, deps);
+    const writing = h.progress.slice(from).filter((p) => p.stage !== "intake");
+    expect(writing[0]).toMatchObject({ stage: "brief", status: "running", note: "Writing the plan" });
+    expect(writing[0]!.pct).toBeGreaterThan(5);
+    expect(writing.some((p) => p.note === "Writing the story")).toBe(true);
+    expect(writing[writing.length - 1]).toMatchObject({ stage: "brief", status: "done", note: "Plan ready" });
+    const pcts = writing.map((p) => p.pct);
+    expect([...pcts].sort((a, b) => a - b)).toEqual(pcts);
+    expect(pcts[pcts.length - 1]).toBeLessThan(20);
+
+    const at = h.progress.length;
+    await runPlanDetailed(input({ plan: { state: first.state }, planChanges: ["Set it by a frozen harbour."] }), h.host, deps);
+    const revising = h.progress.slice(at).filter((p) => p.stage !== "intake");
+    expect(revising[0]).toMatchObject({ stage: "brief", status: "running", note: "Revising the plan with your change" });
+    expect(revising[revising.length - 1]).toMatchObject({ stage: "brief", status: "done" });
+  });
+
   it("builds the reviewed plan without writing a new brief or bible", async () => {
     const { models, h, input, deps } = await setup(OPEN_FIXTURES.open_saltmarrow!, {}, OPEN);
     const planned = await runPlanDetailed(input(), h.host, deps);
@@ -95,6 +119,9 @@ describe("the plan phase", () => {
     expect(() => parseSpec(spec)).not.toThrow();
     expect(spec.open?.story?.acts.map((a) => a.title)).toEqual(CITY_ACTS);
     expect(spec.meta.title).toBe((planned.state as { brief: { title: string } }).brief.title);
+    // The plan states the play time and camera the spec ships (#117, #104).
+    expect(planned.plan.minutes).toBe(spec.meta.minutes);
+    expect(planned.plan.camera).toBe(spec.meta.camera ?? "overhead");
   });
 
   it("checks free text the way intake checks a prompt, and never rewrites it", async () => {

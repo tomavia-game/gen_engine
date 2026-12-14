@@ -5,6 +5,7 @@ import { IdTable } from "./ids";
 import { recipeOutput } from "./open/tables";
 import { compile, type Authoring } from "./compile";
 import { settleRecipeInputs, settleStages } from "./open/missions";
+import { settleHeldCollects } from "./open/sense";
 import { breakToolCycles, priceTier } from "./open/closure";
 import { decompile } from "./decompile";
 import { collectRefs, refExists } from "./refs";
@@ -515,6 +516,40 @@ describe("open-world compile fills what the design says code owns", () => {
     expect(repairs.some((r) => /m2_hot_cargo: its first stage asked to talk to its own giver/.test(r))).toBe(true);
   });
 
+  it("a first stage that reaches the place the mission is taken at is dropped (the player is there)", () => {
+    const a = city();
+    const m2 = a.open!.missions!.missions.find((m) => m.id === "m2_hot_cargo")!;
+    const n = m2.stages.length;
+    m2.stages.unshift({ ...m2.stages[0]!, text: "Go to Rook's Garage", type: "reach", ref: "rooks_garage", to: "", n: 1, timer: 2, fail: "", failRef: "", begin: { do: "call", ref: "rook_tamsin", n: 0, at: "", text: "Meet me at the garage." }, then: [] });
+    const { spec, repairs } = compile(a);
+    const q = spec.quests.find((x) => x.id === "m2_hot_cargo")!;
+    expect(q.stages).toHaveLength(n);
+    expect(q.stages[0]!.objective.type).not.toBe("reach");
+    // Its call rides along with the stage that now begins when the mission is taken.
+    expect(q.stages[0]!.begin?.some((b) => b.do === "call" && b.ref === "rook_tamsin")).toBe(true);
+    expect(repairs.some((r) => /m2_hot_cargo: its first stage (asked to reach|went to) rooks_garage, where the mission is (taken|offered); dropped/.test(r))).toBe(true);
+  });
+
+  it("a stage that repeats the one before it (same objective and place) is merged into it", () => {
+    const a = city();
+    const m2 = a.open!.missions!.missions.find((m) => m.id === "m2_hot_cargo")!;
+    const n = m2.stages.length;
+    const base = { ...m2.stages[0]!, to: "", n: 1, timer: 0, fail: "", failRef: "", begin: { do: "", ref: "", n: 0, at: "", text: "" }, then: [] };
+    m2.stages.unshift(
+      { ...base, text: "Go to Pier Four", type: "reach", ref: "pier_four" },
+      { ...base, text: "Reach Pier Four unseen", type: "reach", ref: "pier_four", begin: { do: "spawn_enemy", ref: "nightjar_thug", n: 2, at: "pier_four", text: "" } },
+    );
+    const { spec, repairs } = compile(a);
+    const q = spec.quests.find((x) => x.id === "m2_hot_cargo")!;
+    expect(q.stages).toHaveLength(n + 1);
+    expect(q.stages[0]!.objective).toMatchObject({ type: "reach", ref: "pier_four" });
+    // The later stage carries what the step asks (its begin actions): its text and actions stay.
+    expect(q.stages[0]!.text).toMatch(/unseen/i);
+    expect(q.stages[0]!.begin?.some((b) => b.do === "spawn_enemy" && b.ref === "nightjar_thug")).toBe(true);
+    expect(q.stages[1]!.objective.type).not.toBe("reach");
+    expect(repairs.some((r) => /m2_hot_cargo stage 2: repeated stage 1 \(reach pier_four\); the two are one stage/.test(r))).toBe(true);
+  });
+
   it("a choice stage no dialogue offers becomes a talk with the giver", () => {
     const a = city();
     const m3 = a.open!.missions!.missions.find((m) => m.id === "m3_runner")!;
@@ -541,6 +576,175 @@ describe("open-world compile fills what the design says code owns", () => {
     oq.connections!.find((c) => c.to === "harbor_row")!.gate = { kind: "flag", ref: "harbor_pass", n: 1 };
     res = compile(b);
     expect(res.spec.regions.find((r) => r.id === "old_quarter")!.connections.find((c) => c.to === "harbor_row")!.gate).toBeUndefined();
+  });
+
+  // Issue #46 (cannery-row-03, ringside-couriers-09): targets nobody wrote went to the first district after the
+  // start, and "destroy relay_box_a x3" beside relay_box_b and _c made two more Relay Mast As.
+  it("destroy targets nobody wrote stand where the mission is, not in a fallback district (#46)", () => {
+    const a = city();
+    a.skeleton!.objects = a.skeleton!.objects!.filter((o) => !o.id.startsWith("relay_box"));
+    const relays = a.open!.missions!.missions.find((m) => m.id === "m5_relays")!;
+    // The stage before reaches Palm Heights; the destroy stage names no place.
+    relays.stages.unshift({ ...relays.stages[1]!, type: "reach", ref: "palm_heights", to: "", n: 1, text: "Reach Palm Heights", begin: [] } as never);
+    relays.stages[1] = { ...relays.stages[1]!, ref: "krall_stash", text: "Burn the three stashes", timer: 0 } as never;
+    let spec = compile(a).spec;
+    const made = spec.objects.filter((o) => o.id.startsWith("krall_stash"));
+    expect(made).toHaveLength(3);
+    expect(new Set(made.map((o) => o.region))).toEqual(new Set(["palm_heights"]));
+    // A place the stage line names wins over the other stages.
+    relays.stages[1] = { ...relays.stages[1]!, text: "Burn the three stashes at the Parcel Lockers" } as never;
+    spec = compile(a).spec;
+    expect(spec.objects.filter((o) => o.id.startsWith("krall_stash")).map((o) => o.at)).toEqual(["parcel_lockers", "parcel_lockers", "parcel_lockers"]);
+  });
+
+  it("breakables standing at the mission's place that the stage names are its targets; only the shortfall is added (#46)", () => {
+    const a = city();
+    a.skeleton!.objects = a.skeleton!.objects!.filter((o) => !o.id.startsWith("relay_box"));
+    const barrel = { type: "breakable", lookTags: "stack of oak liquor barrels, stencilled K", region: "palm_heights", at: "parcel_lockers", item: "", flag: "", text: "", hidden: false };
+    a.skeleton!.objects!.push({ ...barrel, id: "liquor_cask_a", name: "Stash Barrel A" } as never, { ...barrel, id: "liquor_cask_b", name: "Stash Barrel B" } as never);
+    const relays = a.open!.missions!.missions.find((m) => m.id === "m5_relays")!;
+    relays.stages[0] = { ...relays.stages[0]!, ref: "krall_stash", text: "Burn the Krall Stash at the Parcel Lockers" } as never;
+    const { spec } = compile(a);
+    const st = spec.quests.find((q) => q.id === "m5_relays")!.stages[0]!.objective;
+    expect(st.ref).toBe("liquor_cask");
+    expect(spec.objects.filter((o) => o.id.startsWith("krall_stash"))).toEqual([]);
+    const casks = spec.objects.filter((o) => o.id.startsWith("liquor_cask_"));
+    expect(casks.map((o) => [o.id, o.name, o.at])).toEqual([
+      ["liquor_cask_a", "Stash Barrel A", "parcel_lockers"], ["liquor_cask_b", "Stash Barrel B", "parcel_lockers"], ["liquor_cask_c", "Stash Barrel C", "parcel_lockers"],
+    ]);
+  });
+
+  it("a destroy stage naming one of a lettered family counts the family and copies none (#46)", () => {
+    const a = city();
+    const relays = a.open!.missions!.missions.find((m) => m.id === "m5_relays")!;
+    relays.stages[0]!.ref = "relay_box_a";
+    const { spec } = compile(a);
+    expect(spec.quests.find((q) => q.id === "m5_relays")!.stages[0]!.objective).toMatchObject({ type: "destroy", ref: "relay_box", n: 3 });
+    expect(spec.objects.filter((o) => o.id.startsWith("relay_box")).map((o) => o.id)).toEqual(["relay_box_a", "relay_box_b", "relay_box_c"]);
+  });
+
+  // Issue #84 (sky-shepherd-10): "Ring the 3 Calm Bells" was the first bell (a switch) used three times.
+  it("an activate stage asking for n uses of one of a lettered family asks for each sibling once (#84)", () => {
+    const a = city();
+    const bell = { type: "switch", lookTags: "large bronze bell on a wooden frame", region: "palm_heights", at: "palm_gazebo", item: "", text: "", hidden: false };
+    a.skeleton!.objects!.push(
+      { ...bell, id: "calm_bell_a", name: "First Calm Bell", flag: "bell_a_rung" } as never,
+      { ...bell, id: "calm_bell_b", name: "Second Calm Bell", flag: "bell_b_rung" } as never,
+      { ...bell, id: "calm_bell_c", name: "Third Calm Bell", flag: "bell_c_rung" } as never,
+    );
+    const relays = a.open!.missions!.missions.find((m) => m.id === "m5_relays")!;
+    relays.stages.splice(1, 0, { ...relays.stages[1]!, type: "activate", ref: "calm_bell_a", to: "", n: 3, text: "Ring the 3 Calm Bells at the Palm Gazebo", begin: [] } as never);
+    const { spec, repairs } = compile(a);
+    const q = spec.quests.find((x) => x.id === "m5_relays")!;
+    expect(q.stages.filter((s) => s.objective.type === "activate").map((s) => [s.objective.ref, s.objective.n, s.text])).toEqual([
+      ["calm_bell_a", 1, "Ring the First Calm Bell at the Palm Gazebo"],
+      ["calm_bell_b", 1, "Ring the Second Calm Bell at the Palm Gazebo"],
+      ["calm_bell_c", 1, "Ring the Third Calm Bell at the Palm Gazebo"],
+    ]);
+    expect(repairs.some((r) => /one stage for each of calm_bell_a, calm_bell_b, calm_bell_c/.test(r))).toBe(true);
+  });
+
+  // Issue #78 (ringside-couriers-12): Tock, at the Signal Tower, opened with a timed "Drive to the Signal Tower".
+  // Code review 5, e1: the dropped first stage was done as the mission was taken, so what it did then must
+  // happen when the new first stage BEGINS; prepended to that stage's `then` it came after the stage it was for.
+  it("a dropped first stage's completion actions run as the new first stage begins, not when it ends", () => {
+    const a = city();
+    const m2 = a.open!.missions!.missions.find((m) => m.id === "m2_hot_cargo")!;
+    m2.stages.unshift({ ...m2.stages[0]!, text: "Go to Rook's Garage", type: "reach", ref: "rooks_garage", to: "", n: 1, timer: 0, fail: "", failRef: "", begin: { do: "", ref: "", n: 0, at: "", text: "" }, then: [{ do: "set_flag", ref: "garage_seen", n: 0, at: "", text: "" }, { do: "give_money", ref: "", n: 2, at: "", text: "" }] } as never);
+    const q = compile(a).spec.quests.find((x) => x.id === "m2_hot_cargo")!;
+    expect(q.stages[0]!.objective.type).not.toBe("reach");
+    expect((q.stages[0]!.begin ?? []).some((b) => b.do === "set_flag" && b.ref === "garage_seen")).toBe(true);
+    expect(q.stages[0]!.then.some((b) => b.do === "set_flag" && b.ref === "garage_seen")).toBe(false);
+    // Money is paid once: `begin` runs again on every retry of the stage, so a payment never moves there (B2).
+    expect((q.stages[0]!.begin ?? []).some((b) => b.do === "give_money")).toBe(false);
+  });
+
+  it("a first stage that goes where the mission is offered is dropped (#78)", () => {
+    const a = city();
+    const relays = a.open!.missions!.missions.find((m) => m.id === "m5_relays")!;
+    // captain_marrow gives it, standing at Gull Hall.
+    relays.stages.unshift({ ...relays.stages[0]!, type: "drive", ref: "", to: "gull_hall", n: 1, timer: 2, text: "Drive to Gull Hall", begin: [] } as never);
+    // The player starts with more than the stage asks for: it is met before it begins.
+    const purse = a.skeleton!.player as { startItems: { item: string; n: number }[] };
+    purse.startItems = [...purse.startItems.filter((x) => x.item !== "chits"), { item: "chits", n: 10 }];
+    let { spec, repairs } = compile(a);
+    let q = spec.quests.find((x) => x.id === "m5_relays")!;
+    expect(q.stages.map((s) => s.objective.type)).toEqual(["destroy", "escape"]);
+    expect(repairs.some((r) => /m5_relays: its first stage went to gull_hall/.test(r))).toBe(true);
+    // A reach of the giver's own district is over before it starts too; a reach elsewhere stays.
+    relays.stages[0] = { ...relays.stages[0]!, type: "reach", ref: "harbor_row", to: "", timer: 0, text: "Reach Harbor Row" } as never;
+    q = compile(a).spec.quests.find((x) => x.id === "m5_relays")!;
+    expect(q.stages.map((s) => s.objective.type)).toEqual(["destroy", "escape"]);
+    relays.stages[0] = { ...relays.stages[0]!, ref: "palm_heights", text: "Reach Palm Heights" } as never;
+    ({ spec, repairs } = compile(a));
+    q = spec.quests.find((x) => x.id === "m5_relays")!;
+    expect(q.stages.map((s) => s.objective.type)).toEqual(["reach", "destroy", "escape"]);
+  });
+
+  // Issue #83 (sky-shepherd-08): "Find 3 Wool Tufts" in a game paid in Wool Tufts passed before it began.
+  it("a collect stage of the currency, or of a starting item never lost, is dropped; a reward a stage gave is not given twice (#83)", () => {
+    const a = city();
+    const relays = a.open!.missions!.missions.find((m) => m.id === "m5_relays")!;
+    relays.stages.splice(1, 0, { ...relays.stages[1]!, type: "collect", ref: "chits", to: "", n: 3, text: "Find 3 Chits", begin: [{ do: "spawn_item", ref: "chits", n: 3, at: "relay_yard" }] } as never);
+    let { spec, repairs } = compile(a);
+    let q = spec.quests.find((x) => x.id === "m5_relays")!;
+    expect(q.stages.map((s) => s.objective.type)).toEqual(["destroy", "escape"]);
+    expect(q.stages.flatMap((s) => s.begin ?? []).some((b) => b.ref === "chits")).toBe(false);
+    expect(repairs.some((r) => /collect 3 chits was met before it began/.test(r))).toBe(true);
+    // "Earn a sum" the player does not start with is a real stage and stays (code review 5, e7): on the spec
+    // itself, since compile first lowers a currency count to what the story pays.
+    const earn = clone(OPEN_FIXTURES.open_saltmarrow!);
+    const eq = earn.quests.find((x) => x.id === "m5_relays")!;
+    const held = earn.player.items.find((x) => x.item === "chits")!.n;
+    eq.stages.splice(1, 0, { text: "Earn the money", objective: { type: "collect", ref: "chits", to: "", n: held + 400 }, then: [] } as never);
+    settleHeldCollects(earn, () => {});
+    expect(eq.stages.some((st) => st.objective.type === "collect" && st.objective.ref === "chits")).toBe(true);
+    eq.stages.find((st) => st.objective.type === "collect")!.objective.n = held;
+    settleHeldCollects(earn, () => {});
+    expect(eq.stages.some((st) => st.objective.type === "collect" && st.objective.ref === "chits")).toBe(false);
+    // A tool the player starts with and nothing uses up: met before it begins too.
+    const v = survival();
+    const q1 = v.open!.missions!.missions[0]!;
+    const tool = { id: "fishing_rod" };
+    const pl = v.skeleton!.player as { startItems: { item: string; n: number }[] };
+    pl.startItems = [...pl.startItems, { item: tool.id, n: 1 }];
+    q1.stages.push({ ...q1.stages[0]!, type: "collect", ref: tool.id, to: "", n: 1, text: "Get the tool", begin: [], then: [{ do: "give_item", ref: "berries", n: 1 }] } as never);
+    q1.rewards = [...(q1.rewards ?? []), { do: "give_item", ref: "berries", n: 1 }] as never;
+    ({ spec, repairs } = compile(v));
+    q = spec.quests.find((x) => x.id === spec.quests.find((y) => y.mission)!.id)!;
+    expect(q.stages.some((s) => s.objective.type === "collect" && s.objective.ref === tool.id)).toBe(false);
+    // Berries a stage handed over are not handed over again as the reward.
+    expect(q.stages.some((s) => s.then.some((x) => x.ref === "berries"))).toBe(true);
+    expect(q.rewards.some((x) => x.do === "give_item" && x.ref === "berries")).toBe(false);
+    // Something the player may have eaten stays asked for: telling picked up from held needs the sim.
+    const w = survival();
+    const w1 = w.open!.missions!.missions[0]!;
+    w1.stages.push({ ...w1.stages[0]!, type: "collect", ref: "berries", to: "", n: 2, text: "Pick 2 berries", begin: [] } as never);
+    const ws = compile(w).spec;
+    expect(ws.quests.find((x) => x.mission)!.stages.some((s) => s.objective.type === "collect" && s.objective.ref === "berries")).toBe(true);
+  });
+
+  // Issue #79 (ringside-couriers-13): the home "Drip Loft" was for sale at a second "Drip Loft" 33 tiles away.
+  it("a place to buy that is the home is bought at the home's door; two places never share a name (#79)", () => {
+    const a = city();
+    const props = (a.open!.streets as { properties: Record<string, unknown>[] }).properties;
+    props[0] = { ...props[0], id: "junos_loft", name: "Juno's Loft", at: "safehouse_loft" };
+    // A place to buy written with only the name of a place standing in its district: that place.
+    props[1] = { ...props[1], id: "point_house", name: "Lighthouse Point", at: "", region: "harbor_row" };
+    let { spec } = compile(a);
+    const lms = spec.regions.flatMap((r) => r.landmarks);
+    expect(spec.properties!.filter((p) => p.id !== "quay_loft").map((p) => [p.id, p.at])).toEqual([["junos_loft", "safehouse_loft"], ["point_house", "lighthouse_point"]]);
+    expect(lms.filter((l) => l.name === "Juno's Loft" || l.name === "Lighthouse Point").map((l) => l.id)).toEqual(["safehouse_loft", "lighthouse_point"]);
+    // The home stays the safehouse it was.
+    expect(lms.find((l) => l.id === "safehouse_loft")!.poi).toBe("safehouse");
+    // Two landmarks of one name that are different places are told apart.
+    const b = city();
+    const sk = b.skeleton!.regions!.find((r) => r.id === "palm_heights")!;
+    sk.landmarks!.find((l) => l.id === "palm_gazebo")!.name = "Pier Four";
+    ({ spec } = compile(b));
+    const names = spec.regions.flatMap((r) => r.landmarks.map((l) => l.name));
+    expect(names.filter((n) => n === "Pier Four")).toHaveLength(1);
+    expect(spec.regions.find((r) => r.id === "palm_heights")!.landmarks.find((l) => l.id === "palm_gazebo")!.name).toBe("Palm Heights Pier Four");
   });
 
   it("a timed destroy stage keeps its timer only with its targets together", () => {

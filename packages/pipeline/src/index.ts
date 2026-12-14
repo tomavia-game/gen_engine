@@ -12,7 +12,7 @@ export const runIntake: RunIntake = (prompt, host) => intake(prompt, host);
 export const runPipeline: RunPipeline = (input, host) => run(input, host);
 export const runRevision: RunRevision = (input, host) => revise(input, host);
 export { runRevisionDetailed, type RevisionDeps, type RevisionDebug } from "./revise/run";
-export { applyBalanceOps, type BalanceOp } from "./revise/balance";
+export { applyBalanceOps, biasBalance, carriedBias, type BalanceOp, type BossBias } from "./revise/balance";
 export { runPlan, checkNotes } from "./plan";
 
 export { runPipelineDetailed, PipelineError, DEFAULT_DEADLINE_MS, type RunDeps, type PipelineDebug } from "./run";
@@ -33,3 +33,4 @@ export async function buildReference(bundle: GameBundle, env: Record<string, str
   return withEmbedding(buildReferenceCard({ bundle }), env);
 }
 export { buildReferenceCard, referenceCheck, buildPack, queryOf, similarity, closest, REFERENCE_TUNING } from "./reference/index";
+export { rebalanceBundle, reverify, RebalanceError, BIAS_PREFIX, type ReverifyResult, sameBalance, sameHuman, type RebalanceOptions, type RebalanceResult, type RebalanceCode } from "./rebalance";

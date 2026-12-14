@@ -28,7 +28,11 @@ FLOWS=(
   "gallery|node apps/web/scripts/auto-gallery-check.mjs --base {base} --out {out}/gallery"
   "revise|node apps/web/scripts/revise-flow.mjs --base {base} --out {out}/revise"
   "evals|node apps/web/scripts/evals-check.mjs --base {base} --out {out}/evals"
-  "telemetry|node apps/web/scripts/telemetry-e2e.mjs --base {base} --out {out}/telemetry --data {out}/data"
+  "state|node packages/runtime/scripts/state-flow.mjs --base {base} --out {out}/state"
+  "telemetry|node apps/web/scripts/telemetry-e2e.mjs --base {base} --out {out}/telemetry --data {out}/data --shots"
+  "difficulty|node apps/web/scripts/difficulty-flow.mjs --base {base} --out {out}/difficulty"
+  "model|node apps/web/scripts/model-choice-flow.mjs --base {base} --out {out}/model"
+  "controls|node apps/web/scripts/controls-flow.mjs --base {base} --out {out}/controls"
 )
 
 mkdir -p "$out"
@@ -52,8 +56,9 @@ if [ -z "${FLOWS_BASE:-}" ]; then
     cd "$root/apps/web"
     # The API in process with the fixture pipeline; SUBQ_API_KEY set so the model switch is shown
     # (the fixture pipeline calls no model whatever the choice).
+    # Every flow makes games from this one address: the daily limit per address is lifted for the run.
     exec env -u NEXT_PUBLIC_MOCK_API PIPELINE=fake FAKE_PIPELINE_STEP_MS="${FLOWS_STEP_MS:-400}" \
-      DATA_DIR="$data" PORT="$port" SUBQ_API_KEY=proxy-injected \
+      DATA_DIR="$data" PORT="$port" SUBQ_API_KEY=proxy-injected MAX_JOBS_PER_IP_PER_DAY=100 \
       setsid pnpm exec next dev -p "$port"
   ) > "$out/server.log" 2>&1 &
   server_pid=$!

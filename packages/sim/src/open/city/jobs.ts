@@ -14,9 +14,11 @@
  * mission: missions and jobs never run together, except a mission whose current stage
  * is a `job` objective for this very job.
  */
-import { JOBS, TOP, missionTimer, type SideJob } from "@gen/spec";
+import { Flag, JOBS, TOP, missionTimer, type SideJob } from "@gen/spec";
 import type { Entity } from "../../entity";
 import type { Game } from "../../game";
+import { rideWords } from "../../guide/ride";
+import { capitalize } from "../../guide/words";
 import { spawnEnemy } from "../../spawn";
 import { openArea, pin, scaleToDistrict, unpin, onScreen } from "../core";
 import { classify } from "../crime/factions";
@@ -108,7 +110,7 @@ export function startJob(g: Game, id: string): string {
   if (offer?.id !== id) {
     const at = jobPlace(g, job);
     if (at) return `Go to ${at.name} to start ${job.name}.`;
-    return job.vehicle ? `Get in ${article(vehicleName(g, job.vehicle))} to start ${job.name}.` : `You cannot start ${job.name} here.`;
+    return job.vehicle ? `${capitalize(rideWords(g, job.vehicle).getIn)} ${article(vehicleName(g, job.vehicle))} to start ${job.name}.` : `You cannot start ${job.name} here.`;
   }
   const run: JobRun = { job: id, done: 0, earned: 0, step: emptyStep("board"), carried: 0, boarded: false, outT: 0, ents: [] };
   d.run = run;
@@ -236,7 +238,8 @@ export function spawnTarget(g: Game, run: JobRun, ref: string, x: number, y: num
 export function liveEntity(g: Game, id: number): Entity | undefined {
   if (!id) return undefined;
   const e = g.get(id);
-  return e && !e.gone ? e : undefined;
+  // A burning vehicle or a burnt wreck is not a live job vehicle.
+  return e && !e.gone && !(e.kind === "vehicle" && e.flags & (Flag.Wrecking | Flag.Wrecked)) ? e : undefined;
 }
 
 /** Remove what a run spawned: out of sight at once, in sight once the player looks away. */
@@ -321,7 +324,7 @@ export function tickJob(g: Game): void {
 
 function outOfVehicle(g: Game, job: SideJob, run: JobRun): void {
   run.outT += g.dt;
-  if (run.outT > JOBS.outSeconds) endJob(g, "failed", `you left the ${vehicleName(g, job.vehicle) || "vehicle"}.`);
+  if (run.outT > JOBS.outSeconds) endJob(g, "failed", `you left the ${vehicleName(g, job.vehicle) || rideWords(g, job.vehicle).noun}.`);
 }
 
 /** Instruction for the running job's current step (engine-written). */
@@ -332,12 +335,13 @@ export function jobInstruction(g: Game): string {
   if (!run || !job || !impl) return "";
   if (impl.drives(job)) {
     const vname = vehicleName(g, job.vehicle);
+    const w = rideWords(g, job.vehicle);
     if (!inJobVehicle(g, job)) {
-      if (run.boarded) return `Get back in the ${vname || "vehicle"} within ${Math.max(0, Math.ceil(JOBS.outSeconds - run.outT))} seconds.`;
+      if (run.boarded) return `Get back ${w.on} the ${vname || w.noun} within ${Math.max(0, Math.ceil(JOBS.outSeconds - run.outT))} seconds.`;
       const v = liveEntity(g, run.step.ent);
       const at = jobPlace(g, job);
-      if (v && at) return `Get in the ${vname} outside ${at.name}.`;
-      return vname ? `Get in ${article(vname)} to start ${job.name}.` : `Get in a vehicle to start ${job.name}.`;
+      if (v && at) return `${capitalize(w.getIn)} the ${vname} outside ${at.name}.`;
+      return `${capitalize(w.getIn)} ${vname ? article(vname) : `a ${w.noun}`} to start ${job.name}.`;
     }
   }
   return impl.say(g, job, run);
@@ -380,7 +384,7 @@ function lastVehicle(g: Game, job: SideJob): Entity | undefined {
   let best: Entity | undefined;
   let bd = Infinity;
   for (const e of g.d.state.entities as Entity[]) {
-    if (e.kind !== "vehicle" || !e.alive || e.gone || (job.vehicle && e.ref !== job.vehicle)) continue;
+    if (e.kind !== "vehicle" || !e.alive || e.gone || e.flags & (Flag.Wrecking | Flag.Wrecked) || (job.vehicle && e.ref !== job.vehicle)) continue;
     const dd = (e.x - g.player.x) ** 2 + (e.y - g.player.y) ** 2;
     if (dd < bd && dd < 30 * 30) (bd = dd), (best = e);
   }

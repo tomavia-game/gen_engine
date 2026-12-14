@@ -42,6 +42,19 @@ export const TELEMETRY_LIMITS = {
   /** Below this many sessions a summary or a lesson is marked low confidence. */
   minSessionsForConfidence: 10,
   /**
+   * People: distinct senders, each counted once per game per UTC day (the route's one-bit
+   * `newSender`; nothing that links sessions is stored). A game's human numbers appear in the
+   * committed files only from `minPeopleForGame`, and are "ok" (used in the index's ok rows,
+   * lessons and calibration) only from `minPeopleForConfidence` as well as the session floor.
+   *
+   * Why one sender cannot move a game's summary alone: the route records at most two sessions
+   * per sender per game per day, so with five senders needed one sender is at most 2 of 6
+   * sessions, under half, and a median stays inside the range of the honest plays. A sender
+   * who returns on several days or from several addresses counts as several.
+   */
+  minPeopleForGame: 3,
+  minPeopleForConfidence: 5,
+  /**
    * A lesson or a calibration row is "ok" only with play from at least this many distinct
    * games, and the blocks stream G acts on (`pace`, `paceByDifficulty`, `bossesByDifficulty`,
    * `fallsByDifficulty`) leave a key out below it, so one game (or one sender flooding it)
@@ -189,9 +202,11 @@ export const TelemetryBatch = z.object({
   r: z.enum(["2d", "3d"]),
   cam: z.enum(["overhead", "chase", "first"]).optional(),
   /**
-   * Set by the collector when the browser is driven by automation (navigator.webdriver): the
-   * study's harness and the end-to-end proof play this way. The export keeps such sessions in
-   * a section of their own; they never reach the index, lessons or calibration.
+   * Set by the collector when the browser reports automation (navigator.webdriver): the study's
+   * harness and the end-to-end proof play this way. It is a label the client sets, not proof
+   * that a session was scripted, and it is trusted only to lower what a session counts for: the
+   * export keeps such sessions in a section of their own, never counted as people, and they
+   * never reach the index, lessons or calibration.
    */
   auto: z.literal(true).optional(),
   /**
@@ -221,7 +236,7 @@ export function parseTelemetryBatch(value: unknown): TelemetryBatch | null {
 
 /* ------------------------------------------------------------------ files */
 
-/** How much to trust a number: "none" = no data, "low" = under TELEMETRY_LIMITS.minSessionsForConfidence sessions. */
+/** How much to trust a number: "none" = no data, "low" = under TELEMETRY_LIMITS.minSessionsForConfidence sessions (for a game, also under minPeopleForConfidence people). */
 export const Confidence = z.enum(["none", "low", "ok"]);
 export type Confidence = z.infer<typeof Confidence>;
 
@@ -368,6 +383,8 @@ export const GameFared = z.object({
   /** The stage most sessions stopped at without winning, as "<quest>#<stage>", and the share that stopped there. */
   quitAt: z.string().nullable(),
   quitShare: z.number(),
+  /** Distinct senders, each counted once per day (absent in files written before it existed). */
+  people: z.number().int().optional(),
   confidence: Confidence,
 });
 export type GameFared = z.infer<typeof GameFared>;

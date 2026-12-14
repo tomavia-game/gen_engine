@@ -105,8 +105,26 @@ describe("controls on the design sheet", () => {
 });
 
 describe("POST /api/games/:id/controls", () => {
-  const save = (handler: ApiHandler, id: string, b: Record<string, unknown>, headers: Record<string, string> = {}) =>
-    handler(req("POST", `/api/games/${id}/controls`, b, headers));
+  /** A save with the edit token in the x-edit-token header (the only place the route reads it). */
+  const save = (handler: ApiHandler, id: string, b: Record<string, unknown>, headers: Record<string, string> = {}) => {
+    const { editToken, ...rest } = b;
+    return handler(req("POST", `/api/games/${id}/controls`, rest, typeof editToken === "string" ? { "x-edit-token": editToken, ...headers } : headers));
+  };
+
+  it("takes the edit token from the x-edit-token header only, never from the body or the query", async () => {
+    const { handler } = makeTestServer({ SHOTS_WAIT_MS: "30" });
+    const { game, token } = await makeGame(handler, { answers: { view: "side" } });
+    const controls = { keyboard: { jump: ["KeyZ"] } };
+    const inBody = await handler(req("POST", `/api/games/${game.id}/controls`, { editToken: token, controls }));
+    expect(inBody.status).toBe(401);
+    // A page loaded before the change still sends the token in the body: it is told to reload, plainly.
+    expect((await body<{ error: string }>(inBody)).error).toBe("This page is out of date. Reload it, then save the controls again.");
+    expect((await handler(req("POST", `/api/games/${game.id}/controls?editToken=${encodeURIComponent(token)}`, { controls }))).status).toBe(401);
+    // A wrong token in the body does not spoil a right one in the header: the body is not read for it.
+    const both = await handler(req("POST", `/api/games/${game.id}/controls`, { editToken: "wrong-token", controls }, { "x-edit-token": token }));
+    expect(both.status).toBe(200);
+    expect((await body<{ game: GameRecord }>(both)).game.version).toBe(game.version + 1);
+  });
 
   it("needs the edit token, validates against the game's kind and changes only spec.controls", async () => {
     const { handler } = makeTestServer({ SHOTS_WAIT_MS: "30" });
@@ -172,12 +190,22 @@ describe("POST /api/games/:id/controls", () => {
     const spelled = (await body<{ game: GameRecord }>(await save(handler, game.id, { editToken: token, controls: { keyboard: { jump: ["Space"] } } }))).game;
     expect(spelled.version).toBe(game.version);
 
+    // A revision really running on the game (its job exists and is running) refuses the save.
     const stored = (await storage.getGame(game.id))!;
-    await storage.putGame({ ...stored, revisingJobId: "job-being-revised" });
+    const now = Date.now();
+    await storage.putJob({ id: "jobbeingrevised01", status: "running", prompt: "make it harder", revision: { gameId: game.id, n: 1 }, gameId: game.id, stages: [], pct: 10, reveal: {}, createdAt: now, updatedAt: now, ip: "test" });
+    await storage.putGame({ ...stored, revisingJobId: "jobbeingrevised01" });
     const busy = await save(handler, game.id, { editToken: token, controls: { keyboard: { jump: ["KeyZ"] } } });
     expect(busy.status).toBe(409);
     expect((await body<{ error: string }>(busy)).error).toMatch(/being revised/);
     expect((await storage.getGame(game.id))!.version).toBe(game.version);
+
+    // A `revisingJobId` left behind by a job that is gone does not refuse saves for good (code review 5, finding 7):
+    // the route asks activeRevision, which clears it.
+    await storage.putGame({ ...(await storage.getGame(game.id))!, revisingJobId: "jobthatisgone0001" });
+    const free = await save(handler, game.id, { editToken: token, controls: { keyboard: { jump: ["KeyZ"] } } });
+    expect(free.status).toBe(200);
+    expect((await storage.getGame(game.id))!.revisingJobId).toBeUndefined();
   });
 
   it("an old private draft stays private, and a save that started from an older version is refused", async () => {

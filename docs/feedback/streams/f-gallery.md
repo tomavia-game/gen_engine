@@ -127,6 +127,51 @@ No story text by construction: the card type has no field for a name or a line. 
 | Study finding 9, what was cut | K and D have the shape for plain `Job.changes` entries; the list shows them first. | messages to K and D, 2026-12-14 |
 | Browser flow for the lead's combined run | `apps/web/scripts/auto-gallery-check.mjs` now also makes a second game and checks its creator is told what it built on. 17 steps pass on a fresh dev server. A stale `.next/dev` left by a killed dev server makes the home page reload in a loop; delete it before starting. | run of 2026-12-14 on port 3130 |
 
+### Code reviews 1 and 2, and study issues (what was done for each item)
+
+| Item | Result | Proof |
+|---|---|---|
+| Review 1, major 3: record writes | Every write of a game record is conditional on a write counter (`StoredGame.rev`, set by the adapters); `getGame` is a consistent read; `updateGame` (`packages/server/src/games.ts`) is the shared read-change-write loop. A writer holding an older copy at the same version loses. | `publish.test.ts`, "one conditional write path for the game record" |
+| Review 1, major 5: revision failures | A revision job that throws records `Job.failure`; endings the pipeline chose carry none. | `revise.test.ts`, the per-outcome test |
+| Review 1, major 6: ops workflow | AWS keys only on the three steps that call AWS; install without them and with package scripts off; only what changed in the request since the previous commit is acted on (`infra/ops-plan.mjs`); publishing every old draft needs the dry run's count; `--only` before the limit. Never run in Actions in this form. | `ops-plan.test.ts`, `backfill.test.ts` |
+| Lead: the create form | Begin cannot be pressed before the page's script has loaded and keeps its look; text typed before it is kept. | browser flow, five steps with scripts held back (22 of 22 pass) |
+| Lead: check of live games | `republish` without apply writes nothing and reports per game: passes, passes with new numbers, fails (with codes when the pipeline gives them), skipped, with seconds; `"all"` checks every published game and can never publish. Not yet run against the real verification (G's `reverify` is not integrated at the time of writing), so its duration is unknown. | `republish.test.ts` |
+| Review 2, item 2: same subject | A card is used only with keyword overlap of at least 0.25 or plain cosine of at least 0.94. Measured: same subject 0.64 and 0.975; different subjects with identical axes 0.00 to 0.19 and 0.837 to 0.915. Cards back-filled for older games do not pass, so the two live games lend nothing until a game about the same thing is made. | `reference/subject.test.ts` |
+| Review 2, item 3: the creator's colour | A slot whose look names a colour, element, size or material is not matched to art whose look lacks or contradicts it; hue is carried only when the looks agree on colour. | `assets/reference.test.ts` (the red and blue dragon pair), `reference/attributes.test.ts` |
+| Review 2, items 4 and 10: the creator's names | A taken name the creator wrote (prompt, note, text answers, plan changes) is never avoided; a taken name over four words or thirty characters, or with other than letters, digits, spaces, apostrophes and hyphens, is dropped when stored and when read; the block is cut to 900 characters. | `reference/names.test.ts` |
+| Review 2, item 8: mixes | The encounters block read a pack-wide index into a per-card list; fixed. | `reference/subject.test.ts`, three cards |
+| Review 2, item 12 | A reused sprite's id is a hash of its bytes, not the source game's id; two- and three-letter names are stripped from look tags. | `assets/reference.test.ts`, `card.test.ts` |
+| Review 2, item 11: removed games | A card whose game is gone or unpublished is left out of every load; a back-filled card is written only after re-checking the game at the moment of writing. | `packages/server/src/references-removed.test.ts` |
+| Review 2, items 6, 9, 5 | Cards are loaded once per job and the check gives up on a library that does not answer in 6 s; a publish that fails after the version is claimed no longer fails the job (the game stays playable from its stored copy); a republish rebuilds the card from the new bundle and keeps the stored request. Not done from item 6: a marker for cards that cannot be built. | same file; `reference/check.test.ts` |
+| Study #112, #113, #48, #47 | The fill stage is closed before verification; the plan phase shows a running stage with a note; the changes list names opened locks, lost parts of places, cut cast, eased fights and renames; every job leaves a build record (a table item `build#<jobId>`, 30 days, operator-only). | `run.test.ts`, `review.test.ts`, `stages/changes.test.ts`, `jobs/record.test.ts`; entries in `docs/study/ROOT-CAUSES.md` |
+
+### The on/off measurement of reuse (ruling 20), run by stream A on 2026-12-14
+
+Set-up: the OpenAI line-up, one side and one top prompt of the games suite, images off, a library of two cards made from the same two prompts (similarity 0.94 to 0.98), two repetitions per arm, four games per arm. Files: `docs/feedback/streams/a-refs-measurement/` on the evals branch.
+
+| | `PIPELINE_REFERENCES=0` | `all` |
+|---|---|---|
+| shipped | 3 of 4 (one boss-stage softlock no ladder step fixed) | 4 of 4 |
+| errors in what the model wrote | 3.0 | 1.5 |
+| errors shipped | 0 | 0 |
+| warnings shipped | 19.3 | 10.3 |
+| cuts | 8.25 | 5.5 |
+| seconds | 154.7 | 134.5 |
+| dollars | 0.606 | 0.577 |
+
+What this shows and what it does not. The "Proven in similar games" set-ups were never offered in the `all` arm: neither library card carried a human verdict, because the build measured produced no human report in the bundle, and set-ups come only from cards with verdict `ok`. So the `all` arm differed from `0` only by world art reuse (0, 56, 36 and 57 slots in the four games, and one character once) and the names-already-used block. With four games per arm only differences of about 8 cuts, 7 to 10 warnings, 45 s or $0.06 could show, and every difference above is inside that. Reading: art reuse and avoided names did no large harm; set-ups in prompts are still unmeasured.
+
+Decision: the default stays `PIPELINE_REFERENCES=art`. `all` may be considered only after an `all` arm runs against a library whose cards have a human verdict of `ok` (A's command for it is in its README, about $2.30); this stream's share cannot pay for that run any more (see Spend).
+
+### The gallery with many games (asked by the lead before round B)
+
+One headless pass on the merged tree with the fixture pipeline, 52 games made through the API in a minute (regional side and top, open worlds, mature games) and one failed job.
+
+- Found: the gallery page showed the newest 48 games and the API refused a limit over 50, so with every finished game published the older ones could no longer be reached from the gallery at all. Fixed: `GET /api/games?limit=n&before=t` returns `next` while older games exist (`Storage.listPublishedGames(limit, before)`; the AWS adapter also follows query pages now, which the reference library's check of live games needs past 1 MB), and the gallery shows 24 games a page with "Older games" and "Newest games" links. Checked in the browser: 24, 24 and 4 cards over three pages, 52 games reached, none twice.
+- Order is newest first by first publish, so a revision does not move a game. Cards show the view, the Mature tag (9 of 52 here), the difficulty label (all 52) and the writer's tag only for a non-default model. No broken images.
+- A failed job leaves no game, no listing and no card. Its job record still carries the `gameId` it was given at the start, which points at nothing; the page does not link to it.
+- Two games first published in the same millisecond at a page boundary could put one of them on neither page (the cursor is a time). It stays reachable by its link.
+
 ### What is proven, what is weak, what was not done
 
 Proven: the table above. Weak or open:
@@ -145,4 +190,5 @@ Proven: the table above. Weak or open:
 | 2026-12-14 | Real-model pair on the OpenAI stand-ins: game A $0.63, game B $0.72, game C $0.60, control run of B without a library $0.50 | 2.45 |
 | 2026-12-14 | About 15 embedding calls (worker's measurements and the pair) | under 0.01 |
 | 2026-12-14 | Re-run of game B with taken names (ruling 21) | 0.53 |
-| | running total (A's on/off measurement, up to $5, is still to come) | 2.99 |
+| 2026-12-14 | Stream A's on/off measurement of reuse, charged here as agreed (library $1.11, off $2.42, all $2.31) | 5.84 |
+| | running total (about 30 embedding calls on top, under a cent) | 8.83 |

@@ -1,0 +1,124 @@
+{
+ "job": "fb_folk_shrimp_shopkeeper",
+ "group": "fb_folk_regional",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_shrimp_shopkeeper",
+   "kind": "character",
+   "name": "Shrimp Shopkeeper",
+   "tags": [
+    "shrimp",
+    "shopkeeper",
+    "npc",
+    "villager",
+    "beach",
+    "underwater",
+    "cave",
+    "sea",
+    "prawn",
+    "tide",
+    "shop",
+    "animal",
+    "merchant",
+    "green",
+    "pink"
+   ],
+   "desc": "NPC: a pink shrimp shopkeeper standing alone with long whiskers, round spectacles and a kelp-green apron, a small shell basket in one hand.",
+   "biomes": [
+    "beach",
+    "underwater",
+    "cave",
+    "crystal_cave",
+    "mountain",
+    "dungeon"
+   ],
+   "file": "character/npc_shrimp_shopkeeper.webp",
+   "w": 1654,
+   "h": 328,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 8,
+      "w": 277,
+      "h": 320,
+      "px": 105,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 279,
+      "y": 14,
+      "w": 282,
+      "h": 314,
+      "px": 107,
+      "py": 314
+     },
+     {
+      "x": 563,
+      "y": 12,
+      "w": 279,
+      "h": 316,
+      "px": 112,
+      "py": 316
+     }
+    ],
+    "jump": [
+     {
+      "x": 844,
+      "y": 14,
+      "w": 278,
+      "h": 314,
+      "px": 103,
+      "py": 314
+     }
+    ],
+    "cast": [
+     {
+      "x": 1124,
+      "y": 4,
+      "w": 271,
+      "h": 324,
+      "px": 104,
+      "py": 324
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1397,
+      "y": 0,
+      "w": 257,
+      "h": 328,
+      "px": 143,
+      "py": 328
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 16,
+   "hueShare": 0.817,
+   "colors": [
+    "#88773b",
+    "#e77b65",
+    "#f8cba5",
+    "#682815",
+    "#f5a687"
+   ],
+   "roles": [
+    "npc",
+    "animal",
+    "merchant"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_shrimp_shopkeeper#1",
+    "batch": "fb_folk_regional"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T09:59:14.029Z"
+}

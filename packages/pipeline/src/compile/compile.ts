@@ -20,23 +20,31 @@ import {
 import { PALETTE_IDS } from "@gen/design";
 import { playerHitDamage } from "@gen/verify/fairness";
 import { BOSS_HP, DIFFICULTY_SETTING, ENEMY_HP, difficultyHpMul, t5 } from "@gen/spec";
-import { decidedCamera, decidedDifficulty, decidedMinutes, type Axes } from "../authoring/axes";
+import { decidedCamera, decidedDifficulty, specMinutes, type Axes } from "../authoring/axes";
 import type { BriefOut, EncountersOut, NarrativeOut, SkeletonOut, TablesOut } from "../authoring/schemas";
 import { CHECK_KINDS } from "../authoring/schemas";
 import type { OpenSections } from "../authoring/open";
 import { openContext, registerOpen, type OpenCtx } from "./open/context";
 import { buildBlocks, buildFactions, buildPeds, buildRecipes, buildVehicles, openItemFields } from "./open/tables";
 import { districtFor, ensureHome, openBlock, openLayout, placeFor } from "./open/world";
-import { closeMissions, missionMeta, missionQuests, openOrphanGates, openStageText, settleChoices, settleMissionItems, settleRecipeInputs, settleStages, stageExtras } from "./open/missions";
+import { closeMissions, finaleOnlyWins, missionMeta, missionQuests, openOrphanGates, openStageText, settleChoices, settleMissionItems, settleRecipeInputs, settleStages, stageExtras } from "./open/missions";
 import { carryShopHeals, closeSandbox, closeSurvival, tierPrice } from "./open/closure";
 import { settleAmmo } from "./open/ammo";
+import { dropRouteToGiver, settleHeldCollects, splitSiblingActivates } from "./open/sense";
+import { settleItemNames, settlePlaceNames } from "./open/names";
 import { fixSeals, raiseSupply, sealFinale, sealPromised } from "./open/seals";
+import { alignToolLadder } from "./open/tiers";
 import { buildBarks, buildStory, registerEndings } from "./open/story";
 import { arr, bool, clamp, clip, hash, int, num, slug, str, tier, titleCase, uniq, uniqueSlug } from "../util/text";
 import { defaultLook, defaultPhases, paletteFor } from "./defaults";
 import { fitSurviveStages } from "./waves";
 import { newTables, normActions, normConds, normGate, normObjective, normTrigger, resolveRef, type Ctx } from "./logic";
-import { pruneDangling } from "./prune";
+import { lightPylons, pruneDangling } from "./prune";
+import { dropSpentAdvances } from "./spent";
+import { fillEmptyChests } from "./chests";
+import { SOLITARY_CHECK } from "../stages/solitary";
+import { gateStoryDoors } from "./storydoors";
+import { decideChoices } from "./deciding";
 import { elementUse } from "./elements";
 import { animalGives, buildFlesh } from "./open/flesh/build";
 import { settleFlesh } from "./open/flesh/settle";
@@ -739,6 +747,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     if (c.family === "survival" || c.family === "both") closeSurvival(ctx, s, addItem, fix);
     const home = ensureHome(c, ctx, regions, start, fix);
     const open = openBlock(c, ctx, { vehicles, factions }, home);
+    // A mission that opens by going where it is offered loses that stage (issue #78).
+    dropRouteToGiver(quests, { npcs, regions }, fix);
     closeMissions(quests, ctx, { spec: { npcs, regions, items, enemies, bosses, objects, start, player, vehicles, dialogues }, home, startVehicle: open.startVehicle,
       ...(blocks.length ? { drops: new Set(blocks.filter((b) => b.abundance > 0).flatMap((b) => b.drops.map((d) => d.item))), crafted: new Set(recipes.map((r) => r.item)) } : {}) }, fix);
     // A district the story says a mission opens is sealed behind the flag that mission sets (issue #22).
@@ -750,6 +760,11 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     settleMissionItems({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks }, home, fix, animalGives(c, ctx, items, true));
     settleChoices({ quests, npcs, dialogues } as Parameters<typeof settleChoices>[0], fix);
     settleStages({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks, factions, vehicles, dialogues, open } as Parameters<typeof settleStages>[0], fix);
+    // The survival tool ladder meets rung by rung once the seals are final: each needed tool can be made from what
+    // the tier below mines in the districts open by then (issue #34; the closure only broke the first rung).
+    if (blocks.length) for (const m of alignToolLadder({ items, npcs, quests, player, start, regions, blocks, recipes, rules, objects })) fix(m);
+    // "Ring the 3 Calm Bells" is each bell once, not the first bell three times (issue #84).
+    splitSiblingActivates(quests, objects, fix);
     // Gates nothing opens: the opener goes to the mission before the first one that needs the way, or the gate goes.
     openOrphanGates({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks, dialogues, rules } as Parameters<typeof openOrphanGates>[0], fix);
     // The place the story ends in is shut until the story opens it; a key opens something or is a plain item.
@@ -762,6 +777,9 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     buildBarks(narr.barks, ctx, npcs, quests, fix, open.story?.acts.length ?? 0);
     return { vehicles, factions, peds, blocks, recipes, open, ...flesh };
   }
+
+  // "Light the braziers" written with pylons: a pylon cannot be used, so the stage could never be done.
+  lightPylons({ quests, objects }, fix);
 
   /* --------------------------------------------------------- win and lose */
 
@@ -833,6 +851,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
       fix(`main quest ${mainQuest.id} never asked for the final boss ${finalBoss}; added a stage`);
     }
   }
+  // After the boss stage: a win action before the finale's last stage would skip it.
+  if (openFinale) finaleOnlyWins(quests, fix);
 
   // Quests must be startable: auto, chained, or started by an action somewhere.
   const started = new Set<string>();
@@ -875,6 +895,18 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
       } else dropGate(lock, regions, objects, fix);
     } else {
       dropGate(lock, regions, objects, fix);
+    }
+  }
+
+  /* ------------------------------------------------ wave rewards (#109) */
+
+  // An item a wave_cleared rule gives is that wave's reward: a treasure beat of it as well puts it in a chest by the start.
+  {
+    const waveGifts = new Set(rules.filter((r) => r.on === "wave_cleared").flatMap((r) => r.do).filter((x) => x.do === "give_item" && x.ref).map((x) => x.ref));
+    if (!oc && waveGifts.size) for (const r of regions) {
+      const before = r.beats.length;
+      r.beats = r.beats.filter((b) => !(b.beat === "treasure" && waveGifts.has(b.ref)));
+      if (r.beats.length < before) fix(`region ${r.id}: ${before - r.beats.length} treasure of wave rewards removed; a wave_cleared rule gives them`);
     }
   }
 
@@ -979,6 +1011,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     checklist.push({ ...item, id });
   }
 
+  // The prompt says the player is alone (#102): a manual line the review reads.
+  if (a.axes.solitary && checklist.length < 16) checklist.push({ id: uniqueSlug("c_solitary", usedCheck), text: SOLITARY_CHECK, check: "manual", ref: "", n: 0 });
   // Engagement floor for games with fighting: enemies to face, and a boss where the genre's climax is one.
   if (combatOn) {
     const has = (check: string) => checklist.some((c) => c.check === check);
@@ -1008,7 +1042,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
       render: oc ? "3d" : "2d",
       tone: clip(brief.tone || a.axes.tone, 80),
       // The design sheet's answers decide length, difficulty and camera in code (authoring/axes.ts).
-      minutes: decidedMinutes(a.axes, clamp(num(brief.minutes, 0) || (a.axes.implies?.minutes?.[1] ?? 12), 2, 60), !!oc),
+      minutes: specMinutes(a.axes, brief.minutes, !!oc),
       difficulty: decidedDifficulty(a.axes, brief.difficulty),
       ...decidedCamera(a.axes, !!oc),
     },
@@ -1048,7 +1082,21 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   if (ow) settleFlesh(spec as unknown as GameSpec, oc, fix);
   // One ammo item per gun, and every gun the player can hold can be loaded (open/ammo.ts).
   if (ow) settleAmmo(spec as unknown as GameSpec, fix);
+  // A collect stage met before it begins (the currency, an item held from the start) is dropped (issue #83).
+  if (ow) settleHeldCollects(spec as unknown as GameSpec, fix);
+  // Two places of one game never share a name (issue #79).
+  if (ow) settlePlaceNames(spec as unknown as GameSpec, fix);
+  // Two items never share a name in singular and plural (issue #111).
+  if (ow) settleItemNames(spec as unknown as GameSpec, fix);
   pruneDangling(spec as unknown as GameSpec, fix);
+  // A conversation's advance_quest on the stage that talking to that person already passes (#35).
+  dropSpentAdvances(spec as unknown as GameSpec, fix);
+  // A chest with no item gives nothing; fill it from the unsourced item it names (#98).
+  fillEmptyChests(spec as unknown as GameSpec, fix);
+  // Regional games: a door the story opens is shut until it does (#66).
+  if (!ow) gateStoryDoors(spec as unknown as GameSpec, fix);
+  // Regional games: a final choice whose options were meant to matter but all win gets a lose on its wrong options (#36).
+  if (!ow) decideChoices(spec as unknown as GameSpec, fix);
   if (ow) raiseSupply(spec as unknown as GameSpec, fix);
   return { spec: parseSpec(spec), repairs: ctx.repairs };
 }
@@ -1308,7 +1356,7 @@ function normDialogue(d: Rec, id: string, ctx: Ctx, winText: string): Dialogue |
     const whoRaw = str(nd.who).toLowerCase();
     const who = whoRaw === "player" || whoRaw === "narrator" ? whoRaw : ctx.t.npc.resolve(nd.who) || owner || "narrator";
     const choices = list(nd.choices)
-      .map((c) => ({ text: clip(c.text, 80), next: target(c.next), if: normConds(c.if, ctx), do: normActions(c.do, ctx, 6, { winText }) }))
+      .map((c) => ({ text: clip(c.text, 80, { clause: true }), next: target(c.next), if: normConds(c.if, ctx), do: normActions(c.do, ctx, 6, { winText }) }))
       .filter((c) => c.text)
       .slice(0, 4);
     // Choices hidden by conditions must leave at least one always-available option.

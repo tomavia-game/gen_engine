@@ -20,6 +20,7 @@
 import type { TelemetryEvent, TelemetryGrid } from "@gen/spec";
 import type { SanitizedBatch } from "./closed";
 import { histAdd, histMerge, type Hist } from "./hist";
+import { dict, rehome } from "./util";
 
 export const ACC_VERSION = 1;
 /** Boss attempt slots: attempts 1 to 8 each, then one slot for 9 and over. */
@@ -28,6 +29,14 @@ export const ATTEMPT_SLOTS = 9;
 export const HOT_CELL = 8;
 /** "What now?" opens before this many seconds of a session count as onboarding help. */
 export const EARLY_HELP_S = 180;
+/**
+ * Caps on keys an accumulator can gain from positions: distinct stuck hot cells per area, and
+ * guide-target cells per hot cell. Once a cap is reached new keys are not added (existing ones
+ * still count), so no stream of batches can grow a game file without bound. Fall areas and
+ * causes need no cap: they are closed sets.
+ */
+export const MAX_HOT_CELLS = 400;
+export const MAX_GUIDE_CELLS = 8;
 
 export interface StageAcc {
   /** Objective type (vocabulary id); "" until an event names it. */
@@ -45,7 +54,10 @@ export interface StageAcc {
   done: number;
   starts: number;
   dones: number;
-  /** Simulated seconds of each finish; session seconds at each finish. */
+  /**
+   * Simulated seconds of each first finish (stage_done n <= 1, at most one per session after the
+   * export's SessionGuard): medians are over sessions, not over finishes. Session seconds at each finish.
+   */
   dt: Hist;
   tDone: Hist;
   falls: number;
@@ -58,6 +70,8 @@ export interface StageAcc {
   fail: number;
   abandon: number;
   retry: number;
+  /** Finishes of a replay (stage_done n > 1), kept out of `dt`. Absent (read as 0) in accumulators stored before it existed. */
+  replays?: number;
 }
 
 export interface QuestAcc {
@@ -101,6 +115,12 @@ export interface GridAcc {
 
 export interface VerAcc {
   batches: number;
+  /**
+   * People: sessions the route marked `newSender` (a sender's first session of this game on a
+   * UTC day), so distinct senders counted once per day. People's section only; automated
+   * sessions never add. Absent (read as 0) in accumulators stored before it existed.
+   */
+  people?: number;
   /** Sessions (seq 0 seen), sessions that began play, games won and lost (end events), restarts. */
   ses: number;
   began: number;
@@ -157,8 +177,10 @@ export interface GameAcc {
   /** People's play, per published version. */
   versions: Record<string, VerAcc>;
   /**
-   * Sessions played by automation (the header's `auto`), per version, kept apart: they prove
-   * the export works and never count toward the index, lessons, calibration or confidence.
+   * Sessions whose header carries `auto`, per version, kept apart. `auto` is a label the client
+   * sets, so it proves nothing about how a session was played; it is trusted only to lower what a
+   * session counts for: these never count toward people, the index, lessons, calibration or
+   * confidence (they show that the export works).
    * Absent until the first such batch (and in accumulators stored before it existed).
    */
   auto?: Record<string, VerAcc>;
@@ -174,35 +196,40 @@ export function beganSessions(acc: GameAcc): number {
   return Object.values(acc.versions).reduce((s, v) => s + v.began, 0);
 }
 
+/** People (distinct senders, once per day) of a version; 0 for accumulators stored before the count existed. */
+export function peopleOf(v: VerAcc): number {
+  return v.people ?? 0;
+}
+
 /** Automated sessions that began play, over every version. */
 export function autoSessions(acc: GameAcc): number {
   return Object.values(acc.auto ?? {}).reduce((s, v) => s + v.began, 0);
 }
 
 export function newGameAcc(game: string): GameAcc {
-  return { v: ACC_VERSION, game, versions: {} };
+  return { v: ACC_VERSION, game, versions: dict() };
 }
 
 export function newVerAcc(): VerAcc {
   return {
-    batches: 0, ses: 0, began: 0, won: 0, lost: 0, restarts: 0, played10: 0, wall10: 0,
+    batches: 0, people: 0, ses: 0, began: 0, won: 0, lost: 0, restarts: 0, played10: 0, wall10: 0,
     quits: 0, resumes: 0, resumesBare: 0, quitHist: {}, endWon: {}, endLost: {},
-    help: 0, helpEarly: 0, stuck: 0, stuckBy: {}, falls: 0, fallsBoss: 0, fallBy: {}, fallArea: {},
-    kind: {}, diff: {}, dev: {}, inp: {}, r: {}, cam: {},
-    stages: {}, quests: {}, bosses: {}, hot: {}, grid: {}, gridDrop: 0, posHeld: 0,
-    again: {}, fps: [0, 0, 0, 0, 0], acts: {}, rebound: {},
+    help: 0, helpEarly: 0, stuck: 0, stuckBy: dict(), falls: 0, fallsBoss: 0, fallBy: dict(), fallArea: dict(),
+    kind: dict(), diff: dict(), dev: dict(), inp: dict(), r: dict(), cam: dict(),
+    stages: dict(), quests: dict(), bosses: dict(), hot: dict(), grid: dict(), gridDrop: 0, posHeld: 0,
+    again: dict(), fps: [0, 0, 0, 0, 0], acts: dict(), rebound: dict(),
   };
 }
 
 function newStage(k: string): StageAcc {
   return {
-    k, main: false, reach: 0, done: 0, starts: 0, dones: 0, dt: {}, tDone: {}, falls: 0, stuck: {},
+    k, main: false, reach: 0, done: 0, starts: 0, dones: 0, dt: {}, tDone: {}, falls: 0, stuck: dict(),
     help: 0, quits: 0, restarts: 0, fail: 0, abandon: 0, retry: 0,
   };
 }
 
 function newQuest(): QuestAcc {
-  return { done: 0, dt: {}, ms: {}, mk: "" };
+  return { done: 0, dt: {}, ms: dict(), mk: "" };
 }
 
 function newBoss(): BossAcc {
@@ -253,10 +280,28 @@ export function attemptSlot(n: number): number {
   return Math.min(ATTEMPT_SLOTS, Math.max(1, n)) - 1;
 }
 
-function foldEvent(acc: VerAcc, ev: TelemetryEvent): void {
+const newHotCell = (): HotCellAcc => ({ n: 0, how: dict(), dt10: 0, g: dict() });
+
+/** The hot cell `key` of an area, or null when it is new and the area is at MAX_HOT_CELLS. */
+function hotCell(acc: VerAcc, area: string, key: string): HotCellAcc | null {
+  const cells = (acc.hot[area] ??= dict());
+  const have = cells[key];
+  if (have) return have;
+  if (Object.keys(cells).length >= MAX_HOT_CELLS) return null;
+  return (cells[key] = newHotCell());
+}
+
+/** Adds to a guide-target cell unless it is new and the hot cell is at MAX_GUIDE_CELLS. */
+function incGuide(g: Record<string, number>, key: string, by = 1): void {
+  if (g[key] === undefined && Object.keys(g).length >= MAX_GUIDE_CELLS) return;
+  inc(g, key, by);
+}
+
+function foldEvent(acc: VerAcc, ev: TelemetryEvent, seq: number): void {
   switch (ev.e) {
     case "begin":
-      acc.began++;
+      // A session begins once, in its first batch (sanitizeBatch keeps one begin, only at seq 0).
+      if (seq === 0) acc.began++;
       return;
     case "stage": {
       const s = stageOf(acc, ev.q, ev.i, ev.k);
@@ -269,7 +314,9 @@ function foldEvent(acc: VerAcc, ev: TelemetryEvent): void {
       const s = stageOf(acc, ev.q, ev.i, ev.k);
       s.dones++;
       s.done++;
-      histAdd(s.dt, ev.dt);
+      // Only a first finish feeds the stage-time histogram; replays are counted apart.
+      if (ev.n <= 1) histAdd(s.dt, ev.dt);
+      else s.replays = (s.replays ?? 0) + 1;
       histAdd(s.tDone, ev.t);
       return;
     }
@@ -308,14 +355,13 @@ function foldEvent(acc: VerAcc, ev: TelemetryEvent): void {
       inc(acc.stuckBy, ev.how);
       const s = stageAt(acc, ev);
       if (s) inc(s.stuck, ev.how);
-      const area = (acc.hot[ev.a] ??= {});
-      const key = `${Math.floor(ev.x / HOT_CELL)},${Math.floor(ev.y / HOT_CELL)}`;
-      const cell = (area[key] ??= { n: 0, how: {}, dt10: 0, g: {} });
+      const cell = hotCell(acc, ev.a, `${Math.floor(ev.x / HOT_CELL)},${Math.floor(ev.y / HOT_CELL)}`);
+      if (!cell) return;
       cell.n++;
       inc(cell.how, ev.how);
       cell.dt10 += tenths(ev.dt);
       if (ev.gx !== undefined && ev.gy !== undefined) {
-        inc(cell.g, `${Math.floor(ev.gx / HOT_CELL)},${Math.floor(ev.gy / HOT_CELL)}`);
+        incGuide(cell.g, `${Math.floor(ev.gx / HOT_CELL)},${Math.floor(ev.gy / HOT_CELL)}`);
       }
       return;
     }
@@ -383,24 +429,16 @@ function foldEvent(acc: VerAcc, ev: TelemetryEvent): void {
   }
 }
 
-function shapeLess(a: { cs: number; w: number; h: number }, b: { cs: number; w: number; h: number }): boolean {
-  if (a.cs !== b.cs) return a.cs < b.cs;
-  if (a.w !== b.w) return a.w < b.w;
-  return a.h < b.h;
-}
-
 /**
- * Adds one grid (of `n` batch grids) to an area. When shapes disagree the smallest shape
- * (cell size, then width, then height) is kept and the others are counted as dropped: a rule
- * that gives the same result in any order, unlike "keep the first".
+ * Adds one grid (of `n` batch grids) to an area. Only grids of the area's one allowed shape
+ * (the recorder's rule, checked by sanitizeBatch) reach the fold, so within a version the shape
+ * never differs. It can differ between versions of one content epoch merged in ascending order
+ * (the world was rebuilt), or against a file written before shapes were checked: the incoming
+ * grid then replaces what was there, which is counted as dropped.
  */
 function addGrid(acc: VerAcc, area: string, g: GridAcc): void {
   const have = acc.grid[area];
-  if (!have) {
-    acc.grid[area] = { cs: g.cs, w: g.w, h: g.h, n: g.n, c: { ...g.c } };
-    return;
-  }
-  if (have.cs === g.cs && have.w === g.w && have.h === g.h) {
+  if (have && have.cs === g.cs && have.w === g.w && have.h === g.h) {
     have.n += g.n;
     for (const k of Object.keys(g.c)) {
       const i = Number(k);
@@ -408,12 +446,8 @@ function addGrid(acc: VerAcc, area: string, g: GridAcc): void {
     }
     return;
   }
-  if (shapeLess(g, have)) {
-    acc.gridDrop += have.n;
-    acc.grid[area] = { cs: g.cs, w: g.w, h: g.h, n: g.n, c: { ...g.c } };
-  } else {
-    acc.gridDrop += g.n;
-  }
+  if (have) acc.gridDrop += have.n;
+  acc.grid[area] = { cs: g.cs, w: g.w, h: g.h, n: g.n, c: { ...g.c } };
 }
 
 function gridFromBatch(g: TelemetryGrid): GridAcc {
@@ -432,14 +466,22 @@ export function verOf(acc: GameAcc, version: number | string): VerAcc {
   return (acc.versions[String(version)] ??= newVerAcc());
 }
 
+/** What the raw store keeps beside a batch (the route's one anonymous bit). */
+export interface FoldMeta {
+  /** The first session of its sender for this game that day. */
+  newSender?: boolean;
+}
+
 /**
  * Folds one sanitised batch into the game's accumulator (people's section, or the automated
- * one when the header says so). The batch must be of this game.
+ * one when the header says so). The batch must be of this game. `meta.newSender` on a first
+ * batch adds one person (people's section only).
  */
-export function foldBatch(acc: GameAcc, batch: SanitizedBatch): void {
+export function foldBatch(acc: GameAcc, batch: SanitizedBatch, meta?: FoldMeta): void {
   if (batch.g !== acc.game) throw new Error(`batch of game ${batch.g} folded into ${acc.game}`);
-  const v = batch.auto ? ((acc.auto ??= {})[String(batch.gv)] ??= newVerAcc()) : verOf(acc, batch.gv);
+  const v = batch.auto ? ((acc.auto ??= dict())[String(batch.gv)] ??= newVerAcc()) : verOf(acc, batch.gv);
   v.batches++;
+  if (meta?.newSender && batch.seq === 0 && !batch.auto) v.people = peopleOf(v) + 1;
   v.played10 += tenths(batch.played);
   v.wall10 += tenths(batch.wall);
   if (batch.seq === 0) {
@@ -451,7 +493,7 @@ export function foldBatch(acc: GameAcc, batch: SanitizedBatch): void {
     inc(v.r, batch.r);
     if (batch.cam) inc(v.cam, batch.cam);
   }
-  for (const ev of batch.ev) foldEvent(v, ev);
+  for (const ev of batch.ev) foldEvent(v, ev, batch.seq);
   for (const g of batch.grid ?? []) addGrid(v, g.a, gridFromBatch(g));
   if (batch.fps) batch.fps.forEach((s, i) => (v.fps[i] = (v.fps[i] ?? 0) + s));
   for (const [a, n] of Object.entries(batch.acts ?? {})) inc(v.acts, a, n);
@@ -485,6 +527,7 @@ function mergeStage(a: StageAcc, b: StageAcc): void {
   a.fail += b.fail;
   a.abandon += b.abandon;
   a.retry += b.retry;
+  if (b.replays) a.replays = (a.replays ?? 0) + b.replays;
 }
 
 export function mergeVer(a: VerAcc, b: VerAcc): void {
@@ -493,6 +536,7 @@ export function mergeVer(a: VerAcc, b: VerAcc): void {
     "resumesBare", "help", "helpEarly", "stuck", "falls", "fallsBoss", "gridDrop", "posHeld",
   ] as const;
   for (const k of sums) a[k] += b[k];
+  a.people = peopleOf(a) + peopleOf(b);
   for (const k of ["quitHist", "endWon", "endLost"] as const) histMerge(a[k], b[k]);
   for (const k of ["stuckBy", "fallBy", "fallArea", "kind", "diff", "dev", "inp", "r", "cam", "acts", "rebound"] as const) {
     addRec(a[k], b[k]);
@@ -521,13 +565,13 @@ export function mergeVer(a: VerAcc, b: VerAcc): void {
     have.falls += x.falls;
   }
   for (const [area, cells] of Object.entries(b.hot)) {
-    const into = (a.hot[area] ??= {});
     for (const [key, c] of Object.entries(cells)) {
-      const have = (into[key] ??= { n: 0, how: {}, dt10: 0, g: {} });
+      const have = hotCell(a, area, key);
+      if (!have) continue;
       have.n += c.n;
       addRec(have.how, c.how);
       have.dt10 += c.dt10;
-      addRec(have.g, c.g);
+      for (const [gk, n] of Object.entries(c.g)) incGuide(have.g, gk, n);
     }
   }
   for (const [area, g] of Object.entries(b.grid)) addGrid(a, area, g);
@@ -542,7 +586,7 @@ export function mergeVer(a: VerAcc, b: VerAcc): void {
 export function mergeAcc(a: GameAcc, b: GameAcc): GameAcc {
   if (a.game !== b.game) throw new Error(`cannot merge ${b.game} into ${a.game}`);
   for (const [ver, v] of Object.entries(b.versions)) mergeVer(verOf(a, ver), v);
-  for (const [ver, v] of Object.entries(b.auto ?? {})) mergeVer(((a.auto ??= {})[ver] ??= newVerAcc()), v);
+  for (const [ver, v] of Object.entries(b.auto ?? {})) mergeVer(((a.auto ??= dict())[ver] ??= newVerAcc()), v);
   return a;
 }
 
@@ -572,6 +616,15 @@ export function withoutEarlyPositions(acc: GameAcc, minSessions: number): GameAc
     v.hot = {};
   }
   return out;
+}
+
+/**
+ * An accumulator read back from JSON (a game file, the pending store), with every map
+ * re-homed into a null-prototype map so ids such as `constructor` index only their own entry.
+ * The one function every load path uses.
+ */
+export function loadAcc(value: GameAcc): GameAcc {
+  return rehome(value);
 }
 
 /** Light shape check of an accumulator read back from a file. */

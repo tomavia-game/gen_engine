@@ -15,6 +15,7 @@ import {
   type ReferenceOpen, type ReferenceRegion, type ReferenceRole, type ReferenceSprite, type ReferenceTaken, type ReferenceWorldArt, type VerifyReport,
 } from "@gen/spec";
 import { cleanAxes, inferAxes } from "./axes";
+import { admissibleTakenName } from "./names";
 import { conceptLine, keywordsOf, MAX_KEYWORDS, withoutNames } from "./keywords";
 
 export interface CardInput {
@@ -66,9 +67,13 @@ export function properNames(spec: GameSpec): string[] {
 /** Most names kept per list of `taken`: enough for any game the pipeline writes, bounded for a hostile one. */
 const TAKEN_PER_LIST = 16;
 
-/** A name as `taken` stores it: one line, letters, digits and the punctuation names use, at most 60 characters. */
+/**
+ * A name as `taken` stores it, or "" when it is not stored at all (code review 2, item 10): the
+ * rules of `admissibleTakenName` (letters, digits, spaces, apostrophes and hyphens; at most four
+ * words and thirty characters), so a quest title written as an instruction never reaches a card.
+ */
 export function takenName(s: unknown): string {
-  return String(s ?? "").normalize("NFKC").replace(/[^\p{L}\p{N} '\-.&]+/gu, " ").replace(/\s+/g, " ").trim().slice(0, 60).trim();
+  return admissibleTakenName(s);
 }
 
 function takenList(xs: unknown[]): string[] {
@@ -109,7 +114,8 @@ export function cleanLook(tags: string, names: string[]): string {
   let s = norm(tags ?? "");
   for (const n of [...names, ...findProtectedNames(s)].sort((a, b) => b.length - a.length)) {
     const needle = norm(n).trim();
-    if (needle.length < 3) continue;
+    // Short names ("Nib", "Fen", "Bo") are stripped like long ones; \b keeps "fen" in "fence".
+    if (needle.length < 2) continue;
     s = s.replace(new RegExp(`\\b${needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}('s)?\\b`, "gi"), " ");
   }
   // A capitalised word that does not start the text or a sentence is written like a name.

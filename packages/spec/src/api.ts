@@ -11,7 +11,8 @@
  *   GET  /api/games/:id                                        -> { game }
  *   POST /api/games/:id/publish    { editToken }              -> { game }
  *   POST /api/games/:id/revise     { editToken, prompt }      -> { job, game }  revise a finished game (revision.ts)
- *   GET  /api/games?limit=n                                    -> { games } recently published
+ *   GET  /api/games?limit=n&before=t                           -> { games, next? } published games, newest first;
+ *                                                                 `next` (when older games exist) is the `before` of the next page
  *   GET  /api/health                                           -> ApiHealth
  */
 
@@ -205,7 +206,11 @@ export interface StartJobRequest {
  * call, and it is not one of the game's revisions.
  */
 export interface SaveControlsRequest {
-  editToken: string;
+  /**
+   * Sent in the `x-edit-token` header; a body value is ignored (code review 5: the token stays
+   * out of logged request bodies and URLs). Optional and kept only so older callers still type.
+   */
+  editToken?: string;
   /** Sparse, as `GameSpec.controls`; an empty object puts the game back on the engine's defaults. */
   controls: import("./controls").ControlsSpec;
 }
@@ -233,6 +238,12 @@ export interface JobFailure {
   error: string;
   /** Seconds from the start of the run to the failure. */
   seconds: number;
+  /**
+   * True when `Job.error` is a sentence the engine wrote for this game's creator about this
+   * failure (which parts could not be made playable), not the general one. The page then
+   * shows `Job.error` as it is. The sentence itself is never copied into this record.
+   */
+  told?: boolean;
 }
 
 export interface Job {
@@ -291,6 +302,8 @@ export interface Job {
    * (PipelineOutput.changes). Absent when nothing was.
    */
   changes?: string[];
+  /** Once done: the visual plan's coverage report (PipelineOutput.visuals). Absent for jobs made before it. */
+  visuals?: import("./visuals").VisualCoverage;
   /**
    * What the game reused from published games that are close to it (art that worked, proven
    * combinations), in plain words for the progress screen. Absent when nothing was close enough.
@@ -302,6 +315,11 @@ export interface Job {
   mature?: MatureInfo;
   /** This job revises an existing game (revision.ts); `prompt` is the creator's change request. Absent for a job that makes a game. */
   revision?: import("./revision").JobRevision;
+  /**
+   * Once done: what the playtests found for the difficulty the creator chose (from VerifyReport.human;
+   * `line` is HumanReport.line, one plain sentence shown as is). Absent when the human stage did not run.
+   */
+  playtest?: { difficulty: import("./human").Difficulty; line: string };
   createdAt: number;
   updatedAt: number;
 }
@@ -348,6 +366,8 @@ export interface GameRecord {
   contentVersion?: number;
   /** The game's revisions (revision.ts). Returned only to the holder of the edit token. */
   revisions?: import("./revision").RevisionInfo;
+  /** The difficulty the game was made and playtested for (spec.meta.difficulty), for the game card and play page. Absent in older records. */
+  difficulty?: import("./human").Difficulty;
 }
 
 /** What the play page fetches from specUrl: everything needed to run the game. */

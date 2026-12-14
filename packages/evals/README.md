@@ -30,6 +30,16 @@ OPENAI_API_KEY=proxy-injected NODE_USE_ENV_PROXY=1 pnpm --filter @gen/evals exec
 pnpm --filter @gen/evals exec tsx scripts/gold-second.ts --agreement   # recompute agreement.json only
 ```
 
+A gold label is valid for a slot only while the job still asks about that slot and offers the same set of shortlist ids it was labelled against (the recorded `shortlist`). When the library or the resolver's rules change:
+
+- CI does not break. Runs score every gold agreement column only over slots with a valid label, report `goldSlots`, `staleSlots` and `goldCoverage`, flag the item (`stale`) and say in the run's notes how many slots were left out; validity, shared sprites, wrong era, time and cost still cover every slot. The tests check the gold files against themselves (ids from the recorded shortlist, the second labeller answering the same slots, `agreement.json` recomputed from the files), and one test warns per stale game without failing. A ranked run is where a stale gold set is refused (`scripts/ranked.sh`).
+- A ranked run needs a fresh gold set: `scripts/ranked.sh` runs `gold-diff.ts --strict` first and skips `match` while any slot is stale (`EVALS_ALLOW_STALE=1` runs it anyway; its agreement columns then cover fewer slots than older runs, so compare them only at equal `goldCoverage`).
+- To relabel:
+
+   1. `pnpm --filter @gen/evals exec tsx scripts/gold-diff.ts --json /tmp/gold-diff.json` lists, per game, the slots the job no longer asks, the new ones and those whose shortlist changed (every gold slot records the `shortlist` it was labelled against), with the candidates marked new; its last line is the verdict (fresh, or N of M slots stale).
+   2. Relabel the added and changed slots in `gold/<game>.json` by the same rule (re-judge the whole shortlist, 0 to 5 ids, a reason each), drop the removed ones, update each slot's `shortlist`, `relabelled` and `library`; leave unchanged slots alone.
+   3. Rerun the second labeller on those slots only: `gold-second.ts --slots /tmp/gold-diff.json` (it rewrites `agreement.json`); rerun it without `--slots` when the model changes.
+
 ## image-gen
 
 Nine fixed briefs (`src/suites/image-gen/briefs.ts`), one per library category, each a `Job` of the library's own shape: hero, enemy and boss pose sheets, a vehicle direction sheet, a prop sheet, a seamless texture, an effect sheet, an item icon sheet and a backdrop, at the size and quality the library uses for that kind of job. A run sends the library's request with `ImageClient` (its ledger goes to the run's raw folder) and processes the picture with `processJobImage`; nothing is written to `library/`.
@@ -41,6 +51,26 @@ Nine fixed briefs (`src/suites/image-gen/briefs.ts`), one per library category, 
 ## The `games` suite
 
 Whole games per line-up (`--lineup claude|openai|openai-next|savant`): five fixed prompts in `src/suites/games/prompts.ts` (side view, top view, open city, open survival, and a sky-islands setting the library is thin on), seed 1234, images off. Each item runs the intake and `runPipelineDetailed` with a host like the smoke script's and writes the whole record in smoke's shape to `out/raw/games/<line-up>/<item>--rep<N>.json` (replayable with `packages/pipeline/scripts/replay.ts`). `collect.ts` turns a record into the numbers (pure); `measure.ts` runs engine code on it without models (static checks of the game as written, `buildWorld`, the slot list). `metrics.ts` says what each number counts. A dry run stands the four fixture games in for generated ones, with real offline art resolution and world building. A full line-up takes about 20 minutes with Claude or OpenAI and about 40 with Savant.
+
+### References on and off (stream F)
+
+Reuse of earlier games (`docs/REFERENCES.md`) is measured with a fixed library of cards and two arms (`src/suites/games/refs.ts`):
+
+```bash
+D=/tmp/refs   # any folder outside the repository
+# 1. Library pass: games made with references off leave their cards in $D/cards.
+EVALS_DIR=$D/library EVALS_REFS_SAVE=$D/cards PIPELINE_REFERENCES=0 OPENAI_API_KEY=proxy-injected \
+  pnpm --filter @gen/evals eval games --lineup openai --items side,top --reps 1
+# 2. The arms, on the same library (read only: a measured run never writes into EVALS_REFS).
+EVALS_DIR=$D/off EVALS_REFS=$D/cards PIPELINE_REFERENCES=0   OPENAI_API_KEY=proxy-injected pnpm --filter @gen/evals eval games --lineup openai --items side,top --reps 2
+EVALS_DIR=$D/all EVALS_REFS=$D/cards PIPELINE_REFERENCES=all OPENAI_API_KEY=proxy-injected pnpm --filter @gen/evals eval games --lineup openai --items side,top --reps 2
+```
+
+- `EVALS_REFS=<dir>` gives the host `loadReferences()` with every `.json` card in the folder (as `gen.ts --refs` reads them); unset, the host has no reference methods. `EVALS_REFS_SAVE=<dir>` also writes each game's own card there (gameId `evals-<line-up>-<item>-rep<N>-<time>`, version 1); every card is kept beside the raw record as `<item>--rep<N>.reference.json` either way.
+- Set-ups ("Proven in similar games") are offered only from cards whose `outcome.human.verdict` is `ok`; check the library's cards before reading the `all` arm.
+- Columns: `refsLibrary`, `referencesOffered` (0 under `PIPELINE_REFERENCES=0`), `reuseGames`, `reusedArt`, `reusedWorldArt`, `reusedSprites`, `setupsOffered` (from the pipeline's reuse note), `humanOk` with the flag `humanVerdict`; the flag `references` is the switch (`default` when unset). Dry runs and older results have none of them.
+- The run's `inputs.hash` takes the switch and a hash of the library's card ids when either is set, so the two arms are never resumed into each other; with neither set the hash is as before.
+- Compare the arms on `errorsShipped`, `warnsShipped`, `cuts`, `shipped`, seconds and dollars. The measurement of December 2026 is in `docs/feedback/streams/a-refs-measurement/`.
 
 ## Claude runs: the `evals` workflow
 

@@ -7,7 +7,7 @@
 import type { GameSpec, Region } from "@gen/spec";
 import type { Entity } from "../entity";
 import type { Game } from "../game";
-import { memory } from "../area";
+import { memory, spawnFrom } from "../area";
 import { spawnEnemy } from "../spawn";
 import { findSpot } from "./index";
 import { RANGED_ARCHETYPES, waveAllows, waveRoster } from "./roster";
@@ -60,6 +60,13 @@ export function updateWaves(g: Game): void {
         (mem.objs.waves ??= {}).done = true;
         d.wave = null;
         s.wave = null;
+        // A boss that comes after the last wave (a dormant boss spawn, #68) arrives now; its intro plays as it wakes.
+        for (const sp of g.area.spawns) {
+          if (!sp.dormant || sp.kind !== "boss" || mem.gone.includes(sp.uid) || mem.woke?.includes(sp.uid)) continue;
+          // Never a second one: a held boss already in play (woken some other way) stays the only one.
+          if ((g.d.state.entities as Entity[]).some((e) => e.alive && e.uid === sp.uid)) continue;
+          spawnFrom(g, sp, true);
+        }
         return;
       }
       w.active = false;

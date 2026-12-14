@@ -1,4 +1,4 @@
-import type { GameBundle, JobCost, PipelineHost, ProgressUpdate, Shot, StageId } from "@gen/spec";
+import type { GameBundle, JobCost, PipelineHost, ProgressUpdate, ReferenceCard, Shot, StageId } from "@gen/spec";
 import type { ServerDeps } from "../deps";
 import { recordSpend } from "../guards";
 import { jobEnv } from "../models";
@@ -24,6 +24,15 @@ export async function writeDraft(deps: ServerDeps, gameId: string, bundle: GameB
   await deps.storage.putFile(keys.bundle, bytes, json);
   await deps.storage.putFile(keys.assets, new TextEncoder().encode(JSON.stringify(bundle.assets)), json);
   return keys;
+}
+
+/**
+ * How much longer requestShots waits, given how long ago it asked: shotsWaitMs for any sign of the
+ * client, and once the client has said it started rendering, up to shotsSlowWaitMs (never less than
+ * the short wait). Zero or less ends the wait. Pure, so the rule is tested without a clock.
+ */
+export function shotsWaitLeft(config: { shotsWaitMs: number; shotsSlowWaitMs: number }, started: boolean, elapsedMs: number): number {
+  return (started ? Math.max(config.shotsWaitMs, config.shotsSlowWaitMs) : config.shotsWaitMs) - elapsedMs;
 }
 
 /**
@@ -53,12 +62,18 @@ export class JobHost implements PipelineHost {
     this.intakeCost = job.cost ?? ZERO_COST;
   }
 
+  /**
+   * Revision jobs set this: progress is written only while the stored job is still running,
+   * so a job declared dead (revise/end.ts) is never turned back to running by a slow worker.
+   */
+  onlyWhileRunning = false;
+
   /** Applies a change to the in-memory job and persists it, in order. */
   update(mutate: (job: StoredJob) => void): Promise<void> {
     const run = async () => {
       mutate(this.job);
       this.job.updatedAt = Date.now();
-      await this.deps.storage.putJob(this.job);
+      await this.deps.storage.putJob(this.job, this.onlyWhileRunning ? { ifStatus: "running" } : undefined);
     };
     const next = this.queue.then(run, run);
     this.queue = next.catch(() => undefined);
@@ -69,14 +84,17 @@ export class JobHost implements PipelineHost {
     return this.deps.storage.loadLibrary();
   }
 
-  /** The reference cards of published games; a storage failure gives a run without references. */
-  async loadReferences() {
-    try {
-      return await loadReferenceCards(this.deps, this.env);
-    } catch (err) {
+  private references?: Promise<ReferenceCard[]>;
+
+  /**
+   * The reference cards of published games, loaded once per job (the names list and the reference
+   * check both ask); a storage failure gives a run without references.
+   */
+  loadReferences(): Promise<ReferenceCard[]> {
+    return (this.references ??= loadReferenceCards(this.deps, this.env).catch((err) => {
       console.error(`[gen/server] job ${this.job.id}: reference cards failed to load`, err);
       return [];
-    }
+    }));
   }
 
   /**
@@ -141,7 +159,7 @@ export class JobHost implements PipelineHost {
       // Any answer ends the wait, including an empty list (the client could not render).
       if (shots) break;
       started ||= await storage.getShotsStarted(this.job.id);
-      const left = asked + (started ? Math.max(config.shotsWaitMs, config.shotsSlowWaitMs) : config.shotsWaitMs) - Date.now();
+      const left = shotsWaitLeft(config, started, Date.now() - asked);
       if (left <= 0) break;
       await sleep(Math.min(config.shotsPollMs, left));
     }

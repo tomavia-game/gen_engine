@@ -52,3 +52,61 @@ describe("text", () => {
     expect((await v(s)).report.ok).toBe(false);
   });
 });
+
+describe("cut-off lines (#65, #93)", () => {
+  it("flags a goal, title, win text or choice that ends mid-phrase, and nothing in the fixtures", async () => {
+    const { plainTextIssues } = await import("./text");
+    for (const [name, spec] of Object.entries(FIXTURES)) expect(plainTextIssues(spec).filter((i) => i.code === "text.cut_off"), name).toEqual([]);
+    const s = structuredClone(FIXTURES.top_lanternfox!);
+    s.quests[0]!.title = "Find the Ledger Page at the Room of Mr.";
+    s.win.text = "A courier ends up breaking into the spire to restore the";
+    s.dialogues[3]!.nodes[1]!.choices[1]!.text = "Give it to Sal (his crew fights beside you, he takes half the";
+    const cut = plainTextIssues(s).filter((i) => i.code === "text.cut_off").map((i) => i.path);
+    expect(cut).toEqual(["quests[0].title", "win.text", "dialogues[3].nodes[1].choices[1].text"]);
+  });
+});
+
+describe("moves the game has and signs that add something (#122)", () => {
+  it("flags jump in a top-view game without vault and a sign repeating its banner; fixtures are clean", async () => {
+    const { plainTextIssues } = await import("./text");
+    const codes = new Set(["text.no_such_move", "text.sign_repeats_banner"]);
+    for (const [name, spec] of Object.entries(FIXTURES)) expect(plainTextIssues(spec).filter((i) => codes.has(i.code)), name).toEqual([]);
+    const s = structuredClone(FIXTURES.top_lanternfox!);
+    s.player.abilities = s.player.abilities.filter((a) => a !== "vault");
+    s.items = s.items.filter((i) => !(i.kind === "ability" && i.ref === "vault"));
+    s.bosses[0]!.phases[0]!.bark = "No more games. Jump out of the way when I slam!";
+    const r = s.regions[0]!;
+    r.intro = `${r.name}: Beat the Archive Golem for the Vault Key.`;
+    s.objects.push({ id: "repeat_sign", type: "sign", name: "Sign", region: r.id, at: "", item: "", flag: "", text: "Beat the Archive Golem for the Vault Key. The Warden's door needs it.", hidden: false });
+    const got = plainTextIssues(s).filter((i) => codes.has(i.code)).map((i) => `${i.code} ${i.path}`);
+    expect(got).toEqual(["text.no_such_move bosses[0].phases[0].bark", `text.sign_repeats_banner objects[${s.objects.length - 1}].text`]);
+    const side = structuredClone(FIXTURES.side_emberwake!);
+    side.bosses[0]!.phases[0]!.bark = "Jump over my shockwave!";
+    expect(plainTextIssues(side).filter((i) => i.code === "text.no_such_move")).toEqual([]);
+  });
+});
+
+describe("one toast per event (#120)", () => {
+  it("flags a rule toast on the same stage completion as the stage's own toast", async () => {
+    const { plainTextIssues } = await import("./text");
+    for (const [name, spec] of Object.entries(FIXTURES)) expect(plainTextIssues(spec).filter((i) => i.code === "text.double_toast"), name).toEqual([]);
+    const s = structuredClone(FIXTURES.top_lanternfox!);
+    const q = s.quests[0]!;
+    q.stages[0]!.then.push({ do: "toast", ref: "", n: 0, at: "", text: "Lady Vane lied. Her door is open." });
+    s.rules.push({ ...structuredClone(s.rules[0]!), id: "vane_lie_broken", on: "quest_stage", ref: q.id, n: 1, if: [], once: true,
+      do: [{ do: "toast", ref: "", n: 0, at: "", text: "Lady Vane's lie is broken. Her room is open." }] });
+    expect(plainTextIssues(s).filter((i) => i.code === "text.double_toast").map((i) => i.path)).toEqual([`rules[${s.rules.length - 1}].do[0].text`]);
+  });
+});
+
+describe("cut-off lines and finished sentences (code review B5)", () => {
+  it("no text.cut_off for the reader's four lines; the #93 cuts are still flagged", async () => {
+    const { plainTextIssues } = await import("./text");
+    const s = structuredClone(FIXTURES.top_lanternfox!);
+    const nodes = s.dialogues.flatMap((d) => d.nodes.filter((n) => n.who !== "player"));
+    ["Thank you, Captain.", "Yes, sir.", "I think so.", "The answer is no."].forEach((t, i) => (nodes[i]!.text = t));
+    expect(plainTextIssues(s).filter((i) => i.code === "text.cut_off")).toEqual([]);
+    nodes[0]!.text = "Small kindnesses against a";
+    expect(plainTextIssues(s).filter((i) => i.code === "text.cut_off").length).toBe(1);
+  });
+});

@@ -1,0 +1,121 @@
+{
+ "job": "fb_roundb_security_chief",
+ "group": "fb_roundb_cast",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_security_chief",
+   "kind": "character",
+   "name": "Security Chief",
+   "tags": [
+    "security",
+    "chief",
+    "npc",
+    "modern",
+    "adult",
+    "scifi",
+    "station",
+    "corporate",
+    "guard",
+    "humanoid",
+    "orange",
+    "grey",
+    "dark",
+    "stern",
+    "woman"
+   ],
+   "desc": "NPC: a stern adult woman security chief in a dark grey uniform with an orange shoulder stripe, a headset and a tablet held in her far hand in every pose.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_fb_security_chief.webp",
+   "w": 923,
+   "h": 338,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 18,
+      "w": 125,
+      "h": 320,
+      "px": 53,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 127,
+      "y": 22,
+      "w": 174,
+      "h": 316,
+      "px": 88,
+      "py": 316
+     },
+     {
+      "x": 303,
+      "y": 23,
+      "w": 187,
+      "h": 315,
+      "px": 92,
+      "py": 315
+     }
+    ],
+    "cast": [
+     {
+      "x": 492,
+      "y": 14,
+      "w": 133,
+      "h": 324,
+      "px": 54,
+      "py": 324
+     },
+     {
+      "x": 627,
+      "y": 0,
+      "w": 146,
+      "h": 338,
+      "px": 68,
+      "py": 338
+     }
+    ],
+    "hurt": [
+     {
+      "x": 775,
+      "y": 22,
+      "w": 148,
+      "h": 316,
+      "px": 79,
+      "py": 316
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.9,
+   "colors": [
+    "#463a35",
+    "#675749",
+    "#2b1b14",
+    "#ebb579",
+    "#b77748"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "npc",
+    "scifi"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_roundb_security_chief#1",
+    "batch": "fb_roundb_cast"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T09:59:25.127Z"
+}

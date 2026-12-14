@@ -54,16 +54,22 @@ describe("fold", () => {
     expect(v.quits - v.resumes + v.won).toBe(40);
   });
 
-  it("keeps the smallest grid shape whatever the order and counts the others", () => {
+  it("keeps only grids of the area's one allowed shape, so a hostile shape cannot displace honest grids", () => {
     const base = batches.slice(0, 3);
-    const odd = { ...base[1]!, grid: [{ ...base[1]!.grid![0]!, cs: 4, w: 30, h: 20 }] };
+    const tiny = { ...base[1]!, grid: [{ ...base[1]!.grid![0]!, cs: 1, w: 1, h: 1, c: [0, 5] }] };
+    expect(sanitizeBatch(tiny, CLOSED).batch.grid).toBeUndefined();
     const one = newGameAcc(GAME.id);
-    [base[0]!, odd, base[2]!].forEach((b) => foldBatch(one, b));
+    [base[0]!, tiny, base[2]!].forEach((b) => foldBatch(one, b));
     const two = newGameAcc(GAME.id);
-    [base[2]!, base[0]!, odd].forEach((b) => foldBatch(two, b));
+    [base[2]!, base[0]!, tiny].forEach((b) => foldBatch(two, b));
     expect(canonical(one)).toEqual(canonical(two));
-    expect(one.versions["1"]!.grid.field!.cs).toBe(4);
-    expect(one.versions["1"]!.gridDrop).toBe(2);
+    const g = one.versions["1"]!.grid.field!;
+    expect({ cs: g.cs, w: g.w, h: g.h }).toEqual({ cs: base[0]!.grid![0]!.cs, w: base[0]!.grid![0]!.w, h: base[0]!.grid![0]!.h });
+    expect(g.n).toBe(2);
+    expect(one.versions["1"]!.gridDrop).toBe(0);
+    // Cell indices outside the grid go too.
+    const outside = { ...base[0]!, grid: [{ ...base[0]!.grid![0]!, c: [g.w * g.h, 7, 0, 3] }] };
+    expect(sanitizeBatch(outside, CLOSED).batch.grid![0]!.c).toEqual([0, 3]);
   });
 
   it("holds positions back below the session floor", () => {
@@ -108,5 +114,41 @@ describe("fold", () => {
     });
     const st = summarizeGame(acc, 0).stages.find((x) => x.quest === "m_x")!;
     expect(st).toMatchObject({ reached: 1, finished: 1, retries: 1, fails: 1 });
+  });
+});
+
+describe("people", () => {
+  const batches = synthSessions(GAME, 12, 5);
+  const fold = (acc: GameAcc, b: TelemetryBatch, newSender: boolean) => foldSanitized(acc, sanitizeBatch(b, CLOSED).batch, { newSender });
+
+  it("count first batches marked newSender, in people's section only, and merge by adding", () => {
+    const whole = newGameAcc(GAME.id);
+    const halves = [newGameAcc(GAME.id), newGameAcc(GAME.id)];
+    let s = 0;
+    for (const b of batches) {
+      if (b.seq === 0) s++;
+      // Every other session is a new sender; a later batch marked newSender adds nothing.
+      const mark = b.seq === 0 ? s % 2 === 1 : true;
+      fold(whole, b, mark);
+      fold(halves[s % 2]!, b, mark);
+    }
+    expect(whole.versions["1"]!.people).toBe(6);
+    expect(canonical(mergeAcc(structuredClone(halves[0]!), halves[1]!))).toEqual(canonical(whole));
+    // Automated sessions never add a person.
+    const auto = newGameAcc(GAME.id);
+    for (const b of batches) fold(auto, { ...b, auto: true }, b.seq === 0);
+    expect(auto.auto!["1"]!.people).toBe(0);
+    expect(auto.versions).toEqual({});
+  });
+
+  it("read as 0 in accumulators stored before the count existed", () => {
+    const old = newGameAcc(GAME.id);
+    for (const b of batches) fold(old, b, false);
+    delete old.versions["1"]!.people;
+    const merged = mergeAcc(structuredClone(old), old);
+    expect(merged.versions["1"]!.people).toBe(0);
+    const s = summarizeGame(old, 0);
+    expect(s.fared.people).toBe(0);
+    expect(s.fared.confidence).toBe("low");
   });
 });

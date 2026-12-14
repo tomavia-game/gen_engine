@@ -30,7 +30,7 @@ describe("full flow", () => {
     expect(started.status).toBe(200);
     const { job: j1 } = await body<{ job: Job }>(started);
     expect(j1.status).toBe("running");
-    expect(j1.answers).toEqual({ view: "top", camera: "chase", length: "standard", features: "interiors,bystanders", notes: "" });
+    expect(j1.answers).toEqual({ view: "top", camera: "chase", difficulty: "standard", length: "standard", features: "interiors,bystanders", notes: "" });
     const token = j1.editToken!;
     expect(token).toMatch(/^[A-Za-z0-9_-]{20,}$/);
 
@@ -61,8 +61,11 @@ describe("full flow", () => {
     // Only the creator (holding the token) sees it on the job.
     const mine = await body<{ job: Job }>(await handler(req("GET", `/api/jobs/${j0.id}`, undefined, { "x-edit-token": token })));
     expect(mine.job.editToken).toBe(token);
-    const wrong = await body<{ job: Job }>(await handler(req("GET", `/api/jobs/${j0.id}?editToken=nope`)));
+    const wrong = await body<{ job: Job }>(await handler(req("GET", `/api/jobs/${j0.id}`, undefined, { "x-edit-token": "nope" })));
     expect(wrong.job.editToken).toBeUndefined();
+    // A token in the query string is ignored, even the right one: it must never travel in a URL.
+    const inUrl = await body<{ job: Job }>(await handler(req("GET", `/api/jobs/${j0.id}?editToken=${encodeURIComponent(token)}`)));
+    expect(inUrl.job.editToken).toBeUndefined();
 
     const gameId = done.gameId!;
     const g0 = await body<{ game: GameRecord }>(await handler(req("GET", `/api/games/${gameId}`)));
@@ -70,7 +73,7 @@ describe("full flow", () => {
     expect(g0.game).toMatchObject({ id: gameId, published: true, version: 1, title: "The Last Lantern Route", view: "top" });
     expect(g0.game.thumbUrl).toMatch(/\/api\/files\/games\/.+\/a\/[0-9a-f]{10}-titlecard\.png$/);
     expect(Object.keys(g0.game).sort()).toEqual(
-      ["assetsUrl", "contentVersion", "createdAt", "id", "published", "render", "specUrl", "synopsis", "tagline", "thumbUrl", "title", "version", "view"],
+      ["assetsUrl", "contentVersion", "createdAt", "difficulty", "id", "published", "render", "specUrl", "synopsis", "tagline", "thumbUrl", "title", "version", "view"],
     );
     const thumb = await handler(req("GET", pathOf(g0.game.thumbUrl)));
     expect(thumb.headers.get("content-type")).toBe("image/png");
@@ -169,6 +172,60 @@ describe("full flow", () => {
     expect(await deps.storage.getReference("oldgame000000005")).toMatchObject({ version: 1, what: { kind: "regional" } });
   });
 
+  it("no API route returns a build record: it is for operators only", async () => {
+    const { handler, deps } = makeTestServer({ SHOTS_WAIT_MS: "20" });
+    const { job } = await body<{ job: Job }>(await handler(req("POST", "/api/jobs", { prompt: "knight climbs a frozen mountain" })));
+    const started = await body<{ job: Job }>(await handler(req("POST", `/api/jobs/${job.id}/start`, {})));
+    const done = await pollJob(handler, job.id, (j) => j.status === "done" || j.status === "failed");
+    // The record exists in storage... It is written just after the job is marked done (it must never
+    // delay the creator), so a poll that saw "done" can be ahead of it on a busy machine: wait for it.
+    let record: string | null = null;
+    for (let i = 0; i < 150 && !record; i++) {
+      record = await deps.storage.getBuildRecord(job.id);
+      if (!record) await new Promise((r) => setTimeout(r, 20));
+    }
+    expect(record).toBeTruthy();
+    const fields = Object.keys(JSON.parse(record!)).filter((k) => !["v", "jobId", "gameId", "outcome", "cost", "changes", "failure"].includes(k));
+    expect(fields.length).toBeGreaterThan(0);
+    // ...and neither the job (also for its creator) nor the game carries it or any of its own fields.
+    const token = started.job.editToken!;
+    const views = [
+      await body<{ job: Record<string, unknown> }>(await handler(req("GET", `/api/jobs/${job.id}`))).then((b) => b.job),
+      await body<{ job: Record<string, unknown> }>(await handler(req("GET", `/api/jobs/${job.id}`, undefined, { "x-edit-token": token }))).then((b) => b.job),
+      await body<{ game: Record<string, unknown> }>(await handler(req("GET", `/api/games/${done.gameId}`))).then((b) => b.game),
+      await body<{ game: Record<string, unknown> }>(await handler(req("GET", `/api/games/${done.gameId}`, undefined, { "x-edit-token": token }))).then((b) => b.game),
+    ];
+    for (const view of views) {
+      for (const k of ["record", "build", "sections", "ladder", "repair", "report", "breakdown", "timings"]) expect(view).not.toHaveProperty(k);
+    }
+    // There is no route for it either.
+    for (const path of [`/api/builds/${job.id}`, `/api/jobs/${job.id}/build`, `/api/jobs/${job.id}/record`, `/api/files/builds/${job.id}.json`, `/api/files/db/builds/${job.id}.json`]) {
+      expect((await handler(req("GET", path))).status).toBe(404);
+    }
+  });
+
+  it("pages the gallery: newest first, `next` while older games exist, every game reachable once", async () => {
+    const { handler, deps } = makeTestServer();
+    for (let n = 1; n <= 7; n++) {
+      await deps.storage.putGame({ id: `pagegame0000000${n}`, title: `G${n}`, tagline: "", synopsis: "", view: "side", render: "2d", version: 1, specUrl: "", assetsUrl: "", thumbUrl: "", published: true, createdAt: n, publishedAt: 1000 + n, editTokenHash: "", jobId: "", draftKey: "", draftAssetsKey: "" });
+    }
+    const seen: string[] = [];
+    let before: number | undefined;
+    let pages = 0;
+    for (;;) {
+      const page = await body<{ games: GameRecord[]; next?: number }>(await handler(req("GET", `/api/games?limit=3${before ? `&before=${before}` : ""}`)));
+      seen.push(...page.games.map((g) => g.title));
+      pages++;
+      if (!page.next) break;
+      before = page.next;
+    }
+    expect(seen).toEqual(["G7", "G6", "G5", "G4", "G3", "G2", "G1"]);
+    expect(pages).toBe(3);
+    // Exactly a full last page has no `next`.
+    expect((await body<{ next?: number }>(await handler(req("GET", "/api/games?limit=7")))).next).toBeUndefined();
+    expect((await handler(req("GET", "/api/games?before=soon"))).status).toBe(400);
+  });
+
   it("a failed job makes no game", async () => {
     const { handler, deps } = makeTestServer();
     const orig = console.error;
@@ -185,6 +242,28 @@ describe("full flow", () => {
     } finally {
       console.error = orig;
     }
+  });
+
+  it("the difficulty answer reaches the spec, the game card and the playtest line", async () => {
+    const { handler } = makeTestServer({ SHOTS_WAIT_MS: "50" });
+    const { job } = await body<{ job: Job }>(await handler(req("POST", "/api/jobs", { prompt: "a knight climbs a frozen mountain" })));
+    const q = job.questions!.find((x) => x.id === "difficulty")!;
+    expect(q).toMatchObject({ group: "Play", default: "standard" });
+    expect(q.advanced).toBeUndefined();
+    expect(q.options.map((o) => o.label)).toEqual(["Relaxed", "Balanced", "Tough"]);
+    const hard = await body<{ job: Job }>(await handler(req("POST", "/api/jobs", { prompt: "a really hard climb up a frozen mountain" })));
+    expect(hard.job.questions!.find((x) => x.id === "difficulty")!.default).toBe("tough");
+
+    // While it runs there is no line; once done the job carries the human report's sentence as is.
+    await handler(req("POST", `/api/jobs/${job.id}/start`, { answers: { difficulty: "tough" } }));
+    const done = await pollJob(handler, job.id, (j) => j.status === "done" || j.status === "failed");
+    expect(done.status).toBe("done");
+    expect(done.playtest).toEqual({ difficulty: "tough", line: expect.stringMatching(/^Playtested for a tough game: our practised player beat .+ on the third try and finished in about \d+ minutes\.$/) });
+    const { game } = await body<{ game: GameRecord }>(await handler(req("GET", `/api/games/${done.gameId}`)));
+    expect(game.difficulty).toBe("tough");
+    const bundle = await body<GameBundle>(await handler(req("GET", pathOf(game.specUrl))));
+    expect(bundle.spec.meta.difficulty).toBe("tough");
+    expect(bundle.human?.line).toBe(done.playtest!.line);
   });
 
   it("finishes without shots when the client never sends them", async () => {

@@ -2,6 +2,7 @@
  * GamePlayer dev page. Mounts the real player shell on a fixture spec.
  *
  *   ?game=side_emberwake|top_lanternfox
+ *   ?bundle=<name>     dist/games/<name>.json: a spec with its assets, and its balance multipliers when the file has them
  *   ?engine=scripted   use the scripted sim and hand-built world instead of @gen/sim and @gen/worldgen
  *   ?scene=<harness scene> (scripted engine only)
  *   ?shots=1           verification mode: run onShots and show the captured images
@@ -10,6 +11,8 @@
  *   ?renderer=auto|2d|3d  open worlds: force a renderer (3d also turns off the slow-frame fallback)
  *   ?quality=low|high  rendering quality (default: guessed from the device)
  *   ?flesh=1           open-world fixtures with every fleshing-out system switched on (dev/flesh.ts)
+ *   ?controls=<url-encoded JSON>  the game's own controls (`spec.controls`, a ControlsSpec), as a creator
+ *                      would ship them: dev harness only (scripts/controls-check.mjs)
  *   ?fakeart=1         D2: resolve every `creature:<id>` slot the game has no art for to a quadruped from the
  *                      library (a boar, a wolf, a hound, a horse), standing in for the art A2 generates
  */
@@ -33,10 +36,12 @@ declare global {
 
 const q = new URLSearchParams(location.search);
 const game = q.get("game") ?? "side_emberwake";
-// bundle=<name>: a game from scripts/build-games.ts (spec and library assets); the shell builds its own world.
-const bundle = q.get("bundle") ? ((await (await fetch(`./dist/games/${q.get("bundle")}.json`)).json()) as { spec: GameSpec; assets: ResolvedAssets }) : null;
+// bundle=<name>: a game from scripts/build-games.ts (spec and library assets), or a stored GameBundle with its balance
+// (scripts/boss-fight.mjs); the shell builds its own world.
+const bundle = q.get("bundle") ? ((await (await fetch(`./dist/games/${q.get("bundle")}.json`)).json()) as { spec: GameSpec; assets: ResolvedAssets; balance?: Record<string, number> }) : null;
 const picked = bundle?.spec ?? FIXTURES[game] ?? FIXTURES.side_emberwake!;
-const spec = q.get("flesh") === "1" ? fleshVariant(picked) : picked;
+const fleshed = q.get("flesh") === "1" ? fleshVariant(picked) : picked;
+const spec: GameSpec = q.get("controls") ? { ...fleshed, controls: JSON.parse(q.get("controls")!) as GameSpec["controls"] } : fleshed;
 const assets0: ResolvedAssets = q.get("assets") === "none" ? { base: "/library/", slots: {}, assets: {} } : bundle?.assets ?? spikeAssets("/library/");
 const assets: ResolvedAssets = q.get("fakeart") === "1" ? await fakeCreatureArt(spec, assets0) : assets0;
 
@@ -110,6 +115,7 @@ function App() {
         spec={spec}
         assets={assets}
         seed={q.has("seed") ? Number(q.get("seed")) : undefined}
+        balance={bundle?.balance}
         renderer={(q.get("renderer") as "auto" | "2d" | "3d" | null) ?? undefined}
         quality={(q.get("quality") as "low" | "high" | null) ?? undefined}
         onEnd={(r) => (window.__ended = r)}

@@ -140,7 +140,12 @@ export interface GameData {
   quests: QuestData[];
   rulesFired: string[];
   ruleTimers: Record<string, number>;
-  dialogue: { id: string; node: string; npc?: string } | null;
+  /**
+   * The open conversation. `at` is the stage index of every quest active when it opened, taken
+   * before the talk objective and hand-ins ran: an advance_quest the conversation runs completes
+   * only that stage (logic/dialogue.ts). Absent in saves made before it existed.
+   */
+  dialogue: { id: string; node: string; npc?: string; at?: Record<string, number> } | null;
   introLine: number;
   /** Pending level-up drafts. */
   drafts: number;
@@ -179,6 +184,8 @@ export interface GameData {
   wavesCleared: number;
   /** Ignore exits until the player has stepped off the one they arrived on. */
   exitGuard: boolean;
+  /** Id of the exit the player is riding or driving over right now (the "get off to go in" hint was shown for it); getting off there goes in. Absent in old saves. */
+  exitRide?: string;
   /** Guide: recompute instructions and the guide at the end of this step. */
   guideDirty?: boolean;
   /** Guide: tick of the last recompute. */

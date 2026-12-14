@@ -14,6 +14,10 @@ import { checkDialogue, fixDialogue } from "./dialogue";
 import { checkFairness, fixBossPhases } from "./fairness";
 import { checkWaves, fixWaveText } from "./waves";
 import { checkQuests } from "./quests";
+import { checkChoices } from "./choices";
+import { checkSpentAdvances } from "./spent";
+import { checkChests } from "./chests";
+import { checkStoryDoors } from "./storydoors";
 import { checkRules } from "./rules";
 import { checkPlainTextRules, checkTextRules } from "./text";
 import { checkPromises } from "./promises";
@@ -22,6 +26,7 @@ import { checkWinLose } from "./winlose";
 import { evaluateChecklist } from "./checklist";
 import { checkContentLimits, checkOpen, checkOpenProgress } from "./open";
 import { fixDifficultySteps } from "./ramp";
+import { checkVisualStates } from "./visuals/check";
 
 export interface Pass {
   name: string;
@@ -48,6 +53,10 @@ export const CHECK_PASSES: Pass[] = [
   { name: "limits", run: checkContentLimits },
   { name: "dialogue", run: checkDialogue },
   { name: "quests", run: checkQuests },
+  { name: "choices", run: checkChoices },
+  { name: "spent", run: checkSpentAdvances },
+  { name: "chests", run: checkChests },
+  { name: "story_doors", run: checkStoryDoors },
   { name: "waves", run: checkWaves },
   { name: "rules", run: checkRules },
   { name: "open", run: checkOpen },
@@ -57,6 +66,7 @@ export const CHECK_PASSES: Pass[] = [
   { name: "open_progress", run: checkOpenProgress },
   { name: "checklist", run: checklistIssues },
   { name: "promises", run: checkPromises },
+  { name: "visuals", run: checkVisualStates },
   // Last, so its warnings on stage text never stand in for a progress finding on the same stage.
   { name: "plain_text", run: checkPlainTextRules },
 ];

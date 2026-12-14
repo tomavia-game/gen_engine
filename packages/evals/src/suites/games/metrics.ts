@@ -62,5 +62,15 @@ export const METRICS: MetricDef[] = [
   m("decorPer1000Tiles", "Decor density", "ratio", "higher", "Decor pieces per 1000 tiles of the built world's areas; shipped games only."),
   m("distinctDecorSlots", "Decor kinds", "count", "higher", "Distinct decor slot keys in the built world; shipped games only."),
   m("entityKinds", "Entity kinds", "count", "higher", "Enemy, person and boss types plus distinct object types in the shipped spec; shipped games only."),
+  // References (stream F; refs.ts). Real runs since references existed only: absent from dry runs and older results.
+  m("refsLibrary", "Reference library", "count", "none", "Reference cards in the folder the run was given (EVALS_REFS); 0 without one. The flag \"references\" says what the switch PIPELINE_REFERENCES was (\"default\" when unset)."),
+  m("referencesOffered", "Reference cards offered", "count", "none", "Cards the host handed the pipeline's reference check; 0 when it never asked (PIPELINE_REFERENCES=0) or had no library."),
+  m("reuseGames", "Similar games used", "count", "none", "Earlier games close enough that the pipeline drew on them (its reuse note); 0 when none was close enough."),
+  m("reusedArt", "Art reused", "count", "none", "Art choices (library assets for characters, objects, world slots) the pipeline took from similar games, by its reuse note."),
+  m("reusedWorldArt", "World art reused", "count", "none", "World slots (ground and scenery) whose art the pipeline took from similar games, read from its reuse note's line about them."),
+  m("reusedSprites", "Sprites reused", "count", "none", "Sprites generated for earlier games that this game reused as they were, by the pipeline's reuse note (0 here while images are off and the library pass makes none)."),
+  m("setupsOffered", "Proven set-ups offered", "count", "none", "Proven set-ups (enemies, bosses, regions) offered to the writing stages in the \"Proven in similar games\" block, by the reuse note; only PIPELINE_REFERENCES=all offers them, and only from games whose human check said \"ok\"."),
+  m("humanOk", "Human check ok", "share", "higher", "1 when the human profile of the game's difficulty found it right (verdict \"ok\"; the flag humanVerdict has the verdict: ok, hard, trivial or unproven); games whose bundle carries the human report only."),
+
   m("checklistPassed", "Design checklist", "share", "higher", "Share of the brief's design checklist items the shipped game meets; shipped games only."),
 ];

@@ -1,0 +1,192 @@
+/**
+ * Re-balance a finished game without a model call (stream G, deliverable 7; stream E's
+ * "make it easier"). The bundle's spec is verified again by the pipeline's own verify, so
+ * the human stage measures its fights with the profile of the game's difficulty, and the
+ * bundle comes back with the new `balance` and `human` record and the same assets.
+ *
+ * The spec is kept byte for byte: verification of a shipped spec normally changes nothing
+ * (the pipeline already shipped verify's output), and the browser rebuilds the world from
+ * (spec, seed), so a spec that quietly changed would be a different game from the one the
+ * assets were resolved for. When verify's code-first fixes do change it, the re-balance is
+ * refused (`spec_changed`) unless the caller accepts the fixed spec (`acceptSpecFixes`),
+ * which is then shipped, as runPipeline ships verify's spec.
+ *
+ * A `difficulty` override (stream E: "make it easier") does change the spec: it sets
+ * `spec.meta.difficulty` before verifying, so the game is balanced for that difficulty's
+ * profile and the play page and card show the new difficulty. Nothing else is touched.
+ *
+ * It refuses (RebalanceError) a game the pipeline would not ship: blocking errors or a bot
+ * that never won (stages/fixes.ts `verdict`; open worlds: `openVerdict`), no playtests at
+ * all, or a boss the human profile still finds too hard after balancing.
+ *
+ * Keys of the old balance that begin with `bias.` (a creator's "make this boss easier or
+ * harder", written by stream E's revise as `bias.<boss>.hp` and `bias.<boss>.damage`) are
+ * not verify's to set: they are carried over unchanged.
+ */
+import { parseSpec, type Difficulty, type GameBundle, type GameSpec, type HumanOptions, type HumanReport, type VerifyReport } from "@gen/spec";
+import { runVerify } from "./adapters/verify";
+import { blocking, verdict } from "./stages/fixes";
+import { openVerdict } from "./stages/open-ladder";
+import { gateFix, pylonFix, winFix } from "./stages/repair";
+import { diffSpecs } from "./revise/diff";
+
+export interface RebalanceOptions {
+  /** Balance for this difficulty instead of the one the game was made for (changes spec.meta.difficulty). */
+  difficulty?: Difficulty;
+  /** Ship verify's fixed spec when its code-first fixes changed the stored one (default: refuse). */
+  acceptSpecFixes?: boolean;
+  /** Passed to the human stage (calibration from real play, budgets). */
+  human?: HumanOptions;
+}
+
+export interface RebalanceResult {
+  bundle: GameBundle;
+  report: VerifyReport;
+  /** Whether the balance, the human record or the spec differ from the bundle given. */
+  changed: boolean;
+}
+
+export type RebalanceCode = "unplayable" | "not_played" | "boss_hard" | "spec_changed";
+
+export class RebalanceError extends Error {
+  constructor(
+    readonly code: RebalanceCode,
+    message: string,
+    readonly report?: VerifyReport,
+  ) {
+    super(message);
+    this.name = "RebalanceError";
+  }
+}
+
+export async function rebalanceBundle(bundle: GameBundle, options: RebalanceOptions = {}): Promise<RebalanceResult> {
+  const raw: GameSpec = options.difficulty && bundle.spec.meta.difficulty !== options.difficulty ? { ...bundle.spec, meta: { ...bundle.spec.meta, difficulty: options.difficulty } } : bundle.spec;
+  const input = parseSpec(raw);
+  const { spec: verified, report } = await runVerify(input, options.human ? { human: options.human } : {});
+
+  const specFixed = JSON.stringify(verified) !== JSON.stringify(input);
+  if (specFixed && !options.acceptSpecFixes) {
+    const fixes = report.issues.filter((i) => i.fixed).map((i) => i.code);
+    throw new RebalanceError("spec_changed", `Verification changed the stored spec (${[...new Set(fixes)].join(", ") || "normalised"}); pass acceptSpecFixes to ship the fixed spec.`, report);
+  }
+  if (!report.playtests.length) throw new RebalanceError("not_played", "No playtests ran, so there is nothing to balance against.", report);
+  const pass = verified.open ? openVerdict(verified, report).pass : verdict(report).pass;
+  if (!pass) {
+    const errs = blocking(report).map((i) => `${i.code}: ${i.message.slice(0, 120)}`);
+    throw new RebalanceError("unplayable", `The re-verified game would not ship: ${errs.slice(0, 3).join(" | ") || "the bot did not win"}`, report);
+  }
+  const hard = report.human?.bosses.filter((b) => b.verdict === "hard") ?? [];
+  if (hard.length) {
+    throw new RebalanceError("boss_hard", `The ${report.human!.profile} profile still finds ${hard.map((b) => b.ref).join(", ")} too hard after balancing.`, report);
+  }
+
+  const spec = specFixed ? verified : raw;
+  const next: GameBundle = { spec, assets: bundle.assets, balance: { ...report.balance, ...creatorBias(bundle.balance) }, ...(report.human ? { human: report.human } : {}) };
+  const changed = spec !== bundle.spec || !sameBalance(bundle.balance, next.balance) || !sameHuman(bundle.human, next.human);
+  return { bundle: next, report, changed };
+}
+
+/** The creator's own adjustments in a balance record, which a re-balance keeps. */
+export const BIAS_PREFIX = "bias.";
+function creatorBias(balance: Record<string, number> | undefined): Record<string, number> {
+  return Object.fromEntries(Object.entries(balance ?? {}).filter(([k]) => k.startsWith(BIAS_PREFIX)));
+}
+
+/** Multipliers equal key for key (order does not matter). */
+export function sameBalance(a: Record<string, number> | undefined, b: Record<string, number> | undefined): boolean {
+  const ka = Object.keys(a ?? {}).sort();
+  const kb = Object.keys(b ?? {}).sort();
+  return ka.length === kb.length && ka.every((k, i) => k === kb[i] && a![k] === b![k]);
+}
+
+/** Human records equal apart from the wall-clock time the runs took. */
+export function sameHuman(a: HumanReport | undefined, b: HumanReport | undefined): boolean {
+  if (!a || !b) return !a && !b;
+  const strip = ({ ms: _ms, ...rest }: HumanReport) => rest;
+  return JSON.stringify(strip(a)) === JSON.stringify(strip(b));
+}
+
+export interface ReverifyResult {
+  /** True when the game is playable on this build and no boss is too hard for its difficulty's profile. */
+  ok: boolean;
+  /** The re-balanced bundle (same spec and assets) when ok. */
+  bundle?: GameBundle;
+  /** Plain lines: why it failed, or the profile's result and each boss's multipliers before and after. */
+  notes: string[];
+  /**
+   * When not ok: the blocking verification issue codes, most frequent first, at most 8 (the shape of
+   * Job.failure.codes), e.g. "human.boss_hard"; "rebalance.spec_changed" when verify's own fixes would
+   * change the stored spec.
+   */
+  codes?: string[];
+  /**
+   * When ok and the stored spec needed the engine's own deterministic repair to be proven (verification's
+   * code-first fixes): one plain line per change, at most 12. The bundle then carries the REPAIRED spec.
+   * Absent when the stored spec passed as it was.
+   */
+  repaired?: string[];
+}
+
+/**
+ * The republish action's verification (stream F's server seam `PipelineImpl.reverify`): re-balance a stored
+ * bundle on the current build with rebalanceBundle. Never throws for a game that would not ship or a boss
+ * that is too hard: those come back as ok:false with the reason. `env` is the host's environment; the
+ * re-balance calls no model, so nothing in it is needed today.
+ */
+export async function reverify(bundle: GameBundle, env: Record<string, string | undefined>): Promise<ReverifyResult> {
+  void env;
+  try {
+    // A stored spec today's code fixes itself is run on with the fixed spec: proven then, it passes "after a code repair".
+    // An open world first gets the model-free static repair of its gates and its win (stages/repair.ts), which
+    // verification reports as errors and does not apply by itself.
+    const gated = gateFix.apply(bundle.spec);
+    // Order as the open-world repair applies them: the gates, the win, then an activate stage that points at a pylon.
+    const stored = pylonFix.apply(winFix.apply(gated.spec).spec).spec;
+    const out = await rebalanceBundle(stored === bundle.spec ? bundle : { ...bundle, spec: stored }, { acceptSpecFixes: true });
+    const repaired = out.bundle.spec === bundle.spec ? [] : repairLines(bundle.spec, out.bundle.spec, out.report);
+    const notes: string[] = [];
+    if (out.bundle.human) notes.push(out.bundle.human.line);
+    for (const ref of bossRefs(bundle, out.bundle)) {
+      const h = out.bundle.human?.bosses.find((b) => b.ref === ref);
+      notes.push(`${ref}: before ${multipliers(bundle.balance, ref)}, after ${multipliers(out.bundle.balance, ref)}${h ? ` (${out.bundle.human!.profile} player: ${h.verdict}, usually won at try ${h.tries})` : ""}`);
+    }
+    if (!out.changed) notes.push("The balance came out the same as before.");
+    return { ok: true, bundle: out.bundle, notes, ...(repaired.length ? { repaired } : {}) };
+  } catch (err) {
+    if (!(err instanceof RebalanceError)) throw err;
+    return { ok: false, notes: [err.message], codes: failureCodes(err) };
+  }
+}
+
+/** What verification's code fixes changed in a stored spec, one plain line each (the fixed issues' own sentences). */
+function repairLines(before: GameSpec, after: GameSpec, report: VerifyReport): string[] {
+  // What a creator would see changed, in the revision diff's plain words; failing that, the fixed issues' own sentences.
+  let lines: string[] = [];
+  try {
+    lines = diffSpecs(before, after);
+  } catch {
+    lines = [];
+  }
+  if (!lines.length) lines = [...new Set(report.issues.filter((i) => i.fixed).map((i) => i.message.trim()).filter(Boolean))];
+  return (lines.length ? lines : ["The stored game was brought up to the current build's form; nothing a player sees changed."]).slice(0, 12);
+}
+
+/** The blocking issue codes behind a refusal, most frequent first; the refusal's own code when verification named none. */
+function failureCodes(err: RebalanceError): string[] {
+  const count = new Map<string, number>();
+  for (const i of err.report?.issues ?? []) if (i.severity === "error" && !i.fixed && i.code !== "checklist.fail") count.set(i.code, (count.get(i.code) ?? 0) + 1);
+  const codes = [...count.entries()].sort((a, b) => b[1] - a[1]).map(([c]) => c);
+  return (codes.length ? codes : [`rebalance.${err.code}`]).slice(0, 8);
+}
+
+function bossRefs(a: GameBundle, b: GameBundle): string[] {
+  const refs = new Set<string>([...(a.spec.bosses ?? []).map((x) => x.id), ...(b.human?.bosses.map((x) => x.ref) ?? [])]);
+  return [...refs];
+}
+
+/** "hp x3.76, damage x0.5" or "none": the multipliers of one entity, creator bias included. */
+function multipliers(balance: Record<string, number> | undefined, ref: string): string {
+  const own = Object.entries(balance ?? {}).filter(([k]) => k.startsWith(`${ref}.`)).map(([k, v]) => `${k.slice(ref.length + 1)} x${v}`);
+  const bias = Object.entries(balance ?? {}).filter(([k]) => k.startsWith(`${BIAS_PREFIX}${ref}.`)).map(([k, v]) => `creator ${k.slice(BIAS_PREFIX.length + ref.length + 1)} x${v}`);
+  return [...own, ...bias].join(", ") || "none";
+}

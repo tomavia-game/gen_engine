@@ -1,0 +1,138 @@
+{
+ "job": "fb_study_named",
+ "group": "fb_study_props",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_heavy_bookcase",
+   "kind": "prop",
+   "name": "Heavy Bookcase",
+   "tags": [
+    "heavy",
+    "bookcase",
+    "named",
+    "object",
+    "books",
+    "wood",
+    "sturdy",
+    "square",
+    "wooden",
+    "wide"
+   ],
+   "desc": "A sturdy square wooden bookcase as wide as it is tall, packed with old books, standing on small iron rollers.",
+   "biomes": [
+    "library",
+    "castle",
+    "farm",
+    "meadow"
+   ],
+   "file": "prop/objects/prop_heavy_bookcase.webp",
+   "w": 466,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 466,
+      "h": 512,
+      "px": 233,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 19,
+   "hueShare": 0.74,
+   "colors": [
+    "#190a04",
+    "#b76837",
+    "#894726",
+    "#572817",
+    "#d78748"
+   ],
+   "roles": [
+    "object",
+    "push_block",
+    "bookcase",
+    "books",
+    "wood"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_study_named#0",
+    "batch": "fb_study_props"
+   }
+  },
+  {
+   "id": "prop_stone_circle",
+   "kind": "prop",
+   "name": "Stone Circle",
+   "tags": [
+    "stone",
+    "circle",
+    "named",
+    "object",
+    "structure",
+    "landmark",
+    "standing",
+    "ring",
+    "seven",
+    "weathered",
+    "stones"
+   ],
+   "desc": "A small ring of seven weathered standing stones, one carved with a crescent moon.",
+   "biomes": [
+    "library",
+    "castle",
+    "farm",
+    "meadow"
+   ],
+   "file": "prop/prop_stone_circle.webp",
+   "w": 512,
+   "h": 469,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 469,
+      "px": 256,
+      "py": 469
+     }
+    ]
+   },
+   "tiles": 3,
+   "facing": "front",
+   "hue": 34,
+   "hueShare": 0.705,
+   "colors": [
+    "#b69878",
+    "#595756",
+    "#897766",
+    "#585628",
+    "#281708"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "structure",
+    "landmark",
+    "stone",
+    "circle",
+    "standing"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_study_named#0",
+    "batch": "fb_study_props"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T08:56:19.697Z"
+}

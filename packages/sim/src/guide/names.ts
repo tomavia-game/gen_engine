@@ -2,7 +2,7 @@
  * Names of spec things as they read inside a sentence. Every name comes from
  * the spec (or a readable form of a vocabulary id); nothing is invented.
  */
-import { bossInSentence, placeInSentence } from "@gen/spec";
+import { bossInSentence, bossIsPerson, placeInSentence } from "@gen/spec";
 import type { Knowledge } from "./knowledge";
 import { count, definite, indefinite, plural, proper } from "./words";
 
@@ -16,7 +16,8 @@ export function npcName(k: Knowledge, id: string): string {
 }
 
 export function bossName(k: Knowledge, id: string): string {
-  return bossInSentence(k.bosses.get(id)?.name || readable(id));
+  const b = k.bosses.get(id);
+  return bossInSentence(b?.name || readable(id), { person: !!b && bossIsPerson(b, [...k.npcs.values()]) });
 }
 
 export function enemyName(k: Knowledge, id: string): string {
