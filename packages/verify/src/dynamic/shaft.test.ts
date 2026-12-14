@@ -6,8 +6,11 @@
  * `hazards` first (recon-noshaft, recon-v2) or with a `teach wall_jump` shaft (recon-shaft_forced)
  * plays through.
  *
- * The disagreement is still live on this branch (2026-12-14 13:00): the cases below are marked
- * `fails` and flip to plain tests when the checker and the bot agree.
+ * Cause: the side navigator's wall-jump column (nav-side.ts `wallColumn`) asked every row above 70% of
+ * a plain jump to be in a shaft or beside a wall. The shaft is entered at floor level, so its mouth
+ * (open on both sides for a row or two above the floor) failed that test in the inner columns, and the
+ * column against the outer wall was blocked by a one-tile foothold in it: no column, no route, 0 jumps.
+ * Fails on the round's base f6758bc6 and on this branch before the fix.
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -34,9 +37,8 @@ describe("wall-jump shaft after a landing (#97): checkWorld and the high bot agr
     expect(agree("recon-shaft_forced")).toEqual({ checked: true, crossed: true });
   }, 120_000);
 
-  // Live disagreement: checkWorld passes, the bot finds no jump route off the opening landing.
   for (const f of ["recon-v1", "recon-v3", "recon-shaft_only"]) {
-    it.fails(`${f} (vertical beat right after the landing): both pass`, () => {
+    it(`${f} (vertical beat right after the landing): both pass`, () => {
       expect(agree(f)).toEqual({ checked: true, crossed: true });
     }, 120_000);
   }

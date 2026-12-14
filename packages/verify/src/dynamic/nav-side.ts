@@ -271,7 +271,7 @@ export class SideNav {
    */
   private wallColumn(A: Seg, B: Seg): number {
     const env = this.env;
-    const plain = A.y - 1 - Math.floor(env.jumpHeight * 0.7);
+    const plain = A.y - 1 - Math.floor(env.jumpHeight * 0.9);
     const x0 = Math.max(0, Math.max(A.x0, B.x0 - 3) - 2);
     const x1 = Math.min(this.grid.w - 1, Math.min(A.x1, B.x1 + 3) + 2);
     for (let c = x0; c <= x1; c++) {
