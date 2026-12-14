@@ -8,7 +8,9 @@
 import { Container, Graphics, Sprite, type Texture } from "pixi.js";
 import { Flag, type Anim, type AnimName, type EntityView, type GameSpec } from "@gen/spec";
 import type { Palette } from "@gen/design";
-import { elementColor, hex, lighten, mix } from "../assets/color";
+import { elementColor, hex, lighten, mix, mul } from "../assets/color";
+import { flashMemo, flashStep, ghostLook, hitFlash, sizeK, tintedLuma, TICK } from "../assets/hitFlash";
+import { spriteLuma } from "../assets/spriteLuma";
 import { interactBubble } from "../ui/labels";
 import { creatureArt, itemArt, objectArt, weaponArt } from "../assets/placeholders";
 import { makeCanvas, poolCanvas } from "../assets/procedural";
@@ -125,6 +127,14 @@ class EntityGfx {
   /** Seconds to the next stun star. */
   starT = 0;
   e: EntityView | null = null;
+  /** Hurt flash memory (assets/hitFlash.ts): tells a new hit from the same one and keeps its peak. */
+  memo = flashMemo();
+  /** Mean luminance of the drawn frame with its tint, and the frame it was measured on. */
+  luma = 0.5;
+  lumaTex: Texture | null = null;
+  lumaTint = -1;
+  /** The body's sprite box over the view's area, from the last draw. */
+  share = 0;
 
   constructor(readonly id: number, env: EntityEnv) {
     this.shadow = new Sprite(env.tex.shadow);
@@ -279,6 +289,8 @@ export class EntityLayer {
         g.spawnT = 1;
       }
     }
+    const pg = this.gfx.get(playerId);
+    if (pg && pg.e && pg.seen && this.env.view === "top") this.drawGhost(pg, pg.root.visible ? this.occluder(pg) : null);
     // Entities that left the state: play out death or fade, then free.
     for (const [id, g] of this.gfx) {
       if (g.seen) continue;
@@ -508,10 +520,27 @@ export class EntityLayer {
     if (e.anim === "tell") tint = mix(tint, hex(env.palette.accent), 0.25 + 0.2 * Math.sin(this.time * 24));
     if (so && so.dim < 1) tint = mix(tint, 0x000000, 1 - so.dim);
     g.sprite.tint = tint;
-    let fl = e.hurtT >= 0 && e.hurtT < 9 ? 1 - e.hurtT / 9 : 0;
-    if (so) fl = Math.max(fl, so.lit);
-    if (e.anim === "tell") fl = Math.max(fl, 0.18 + 0.18 * Math.sin(this.time * 24));
-    g.flash.alpha = fl * 0.9;
+    // Hurt flash (assets/hitFlash.ts, #142): capped and shortened for a body that fills much of
+    // the screen (then an outline flash carries the hit), warm instead of white on pale art, and
+    // not re-armed to full by hits inside the refractory time.
+    const wTiles = (f.tex.width * Math.abs(sx) * tl.scale) / T;
+    const share = (wTiles * ((f.tex.height * sy * tl.scale) / T)) / Math.max(1, env.cam.viewW * env.cam.viewH);
+    g.share = share;
+    const luma = this.lumaOf(g, f.tex, tint);
+    const hf = hitFlash({ share, since: e.hurtT * TICK, luma, peak: flashStep(g.memo, e.hurtT, this.time, share) });
+    let fl = hf.strength;
+    let flashTint = hf.mode === "tint" ? mul(hf.color, tint) : 0xffffff;
+    let flashAdd = hf.mode === "add";
+    const lit = so ? so.lit : 0;
+    const tellFl = e.anim === "tell" ? 0.18 + 0.18 * Math.sin(this.time * 24) : 0;
+    if (Math.max(lit, tellFl) > fl) {
+      fl = Math.max(lit, tellFl) * 0.9;
+      flashTint = 0xffffff;
+      flashAdd = true;
+    }
+    g.flash.tint = flashTint;
+    g.flash.blendMode = flashAdd ? "add" : "normal";
+    g.flash.alpha = fl;
     g.flash.visible = fl > 0.01;
     let a = 1;
     if (e.kind === "player" && e.flags & Flag.Invulnerable && e.hurtT >= 0 && e.hurtT < 60) a = Math.floor(this.time * 20) % 2 ? 0.35 : 1;
@@ -525,7 +554,8 @@ export class EntityLayer {
       g.rim.visible = true;
       if (g.rim.texture !== f.tex) g.rim.texture = f.tex;
       g.rim.anchor.set(0.5);
-      const grow = 1 + 0.09 / Math.max(0.6, hTiles);
+      // A large body's hit shows as an outline flash: the rim grows to a visible edge in the flash colour.
+      const grow = 1 + 0.09 / Math.max(0.6, hTiles) + 0.035 * hf.rim;
       g.rim.scale.set(sx * grow, sy * (1 + (grow - 1) * 0.7));
       g.rim.position.set((0.5 - f.ax) * f.tex.width * sx, (0.5 - f.ay) * f.tex.height * sy);
       const hostile = (e.flags & Flag.Hostile) !== 0;
@@ -536,6 +566,11 @@ export class EntityLayer {
       g.rim.alpha = e.kind === "player" ? (sil ? 1 : 0.55) : hostile ? (dim ? (sil ? 0.75 : 0.4) : 0.7) : 0.4;
       if (sil && e.kind === "player") g.rim.tint = hex(env.palette.key);
       g.rim.blendMode = e.kind === "player" || (hostile && dim) ? "add" : "normal";
+      if (hf.rim > 0.05) {
+        g.rim.tint = hf.mode === "tint" ? hf.color : 0xffffff;
+        g.rim.alpha = Math.max(g.rim.alpha, hf.rim);
+        g.rim.blendMode = "normal";
+      }
     } else g.rim.visible = false;
 
     // Aura: elites glow, the player gets a faint backlight in dark scenes so it stays the clearest thing.
@@ -581,7 +616,7 @@ export class EntityLayer {
 
     this.drawSwing(g, hTiles, dt);
     if (e.kind === "player" && env.view === "top") {
-      this.drawGhost(g);
+      // The see-through copy is drawn after every body is placed (sync), so it knows what covers the player.
       // A soft ring at the feet marks the player among busy painted scenery.
       if (!g.ring) {
         g.ring = new Sprite(env.tex.particle.ring);
@@ -696,7 +731,42 @@ export class EntityLayer {
     b.fill.tint = frac > 0.5 ? mix(0xf2d34a, 0x6ae06a, (frac - 0.5) * 2) : mix(0xe2483a, 0xf2d34a, frac * 2);
   }
 
-  private drawGhost(g: EntityGfx): void {
+  /** Mean luminance of a body's frame with its tint, measured when the frame or tint changes. */
+  private lumaOf(g: EntityGfx, tex: Texture, tint: number): number {
+    if (g.lumaTex !== tex || g.lumaTint !== tint) {
+      const m = spriteLuma(tex.source?.resource, tex.frame);
+      if (m === null) return g.luma;
+      g.luma = tintedLuma(m, tint);
+      g.lumaTex = tex;
+      g.lumaTint = tint;
+    }
+    return g.luma;
+  }
+
+  /**
+   * #142: the luminance of the largest foe drawn in front of the player that covers it (top view:
+   * a body further down the screen is in front), or null when nothing does. A boss twice the
+   * player's height standing just below it hides it; the ghost then shows through with contrast.
+   */
+  private occluder(pg: EntityGfx): number | null {
+    const pb = pg.body.getBounds();
+    if (pb.width <= 0) return null;
+    let best: EntityGfx | null = null, area = 0;
+    for (const g of this.gfx.values()) {
+      const k = g.e?.kind;
+      if (g === pg || !g.seen || !g.root.visible || (k !== "boss" && k !== "enemy" && k !== "creature" && k !== "npc") || g.root.zIndex <= pg.root.zIndex) continue;
+      // Only bodies standing near and below the player can cover it (cheap test before bounds).
+      if (Math.abs(g.cx - pg.cx) > 8 || g.cy < pg.cy || g.cy - pg.cy > 6) continue;
+      const b = g.body.getBounds();
+      const ix = Math.min(b.maxX, pb.maxX) - Math.max(b.minX, pb.minX), iy = Math.min(b.maxY, pb.maxY) - Math.max(b.minY, pb.minY);
+      // Covers at least a third of the player's box.
+      if (ix <= 0 || iy <= 0 || ix * iy < pb.width * pb.height * 0.33) continue;
+      if (b.width * b.height > area) (best = g), (area = b.width * b.height);
+    }
+    return best ? best.luma : null;
+  }
+
+  private drawGhost(g: EntityGfx, occluderLuma: number | null = null): void {
     if (!g.ghost) {
       g.ghost = new Sprite(g.sprite.texture);
       this.overlay.addChildAt(g.ghost, 0);
@@ -707,9 +777,11 @@ export class EntityLayer {
     s.position.set(g.root.x + g.body.x, g.root.y + g.body.y);
     s.scale.set(g.body.scale.x * g.sprite.scale.x, g.body.scale.y * g.sprite.scale.y);
     s.rotation = g.body.rotation;
-    s.tint = 0xe8f0ff;
-    // Drawn over itself it changes nothing visible; behind a wall or canopy it shows a soft figure.
-    s.alpha = 0.3 * g.body.alpha;
+    // Drawn over itself it changes nothing visible; behind a wall or canopy it shows a soft figure;
+    // under a body drawn in front of it (a boss), a stronger copy in the colour that contrasts with that body.
+    const look = ghostLook(occluderLuma);
+    s.tint = look.tint;
+    s.alpha = look.alpha * g.body.alpha;
     s.visible = g.root.visible;
   }
 
@@ -843,7 +915,10 @@ export class EntityLayer {
     g.body.scale.set(Math.sign(g.body.scale.x || 1) * Math.max(0, s) * (1 + t * 0.3), Math.max(0, s) * (1 - t * 0.2));
     g.body.alpha = 1 - t;
     g.flash.visible = true;
-    g.flash.alpha = t < 0.3 ? 1 : 1 - t;
+    g.flash.tint = 0xffffff;
+    g.flash.blendMode = "add";
+    // A large body's death pop stays a partial flash too (#142).
+    g.flash.alpha = (t < 0.3 ? 1 : 1 - t) * (1 - 0.55 * sizeK(g.share));
     g.shadow.alpha *= 0.9;
     g.aura.alpha *= 0.85;
     if (g.bar) g.bar.c.visible = false;
