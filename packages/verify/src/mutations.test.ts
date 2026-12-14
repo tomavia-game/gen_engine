@@ -520,6 +520,20 @@ const cases: Case[] = [
     ],
   },
   {
+    // Ice-shelf (study round A): "Bring the Mast Coil to the Ridge Seal", a door. Only people and altars take items
+    // in the sim; V1 accepted any usable object, and the mission softlocked in play.
+    name: "deliver to a door", fixture: L,
+    mutate: (s) => {
+      s.objects.push(make.object({ id: "rusted_gate", type: "door", region: "marsh_road" }));
+      s.quests.push(make.quest({
+        id: "gate_offering", title: "Gate Offering", auto: true, stages: [
+          { text: "Bring it to the gate", objective: { type: "deliver", ref: s.items[0]!.id, to: "rusted_gate", n: 1 } },
+        ],
+      }));
+    },
+    want: [{ code: "quest.activate_invalid", path: "quests[1].stages[0].objective.to" }],
+  },
+  {
     name: "main stage behind a gate nothing opens", fixture: E,
     mutate: (s) => {
       // A quest item: the generator never scatters those, so the spec's count is exact.
