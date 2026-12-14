@@ -38,6 +38,7 @@ export interface PaceSnapshot {
 export class Pace {
   private samples: PaceSample[] = [];
   private bound: number | undefined;
+  private peak = 1;
   private readonly listeners: (() => void)[] = [];
   readonly minTokens: number;
   readonly window: number;
@@ -98,6 +99,17 @@ export class Pace {
     return Math.min(this.maxFactor, Math.max(1, f));
   }
 
+  /**
+   * The stretch for the deadline and the caps: the assumed factor until something is known, then the
+   * largest measured factor so far. It never shrinks once measured. Savant's calls are not steady (on
+   * 2026-12-14 one job's calls ran at 48 to 57 and at 135 to 140 tokens a second), so a few fast calls
+   * lift the running figure. A deadline that followed it back down fell below the time already spent
+   * and cut every later stage. A longer deadline only lets work that is still running finish.
+   */
+  stretch(): number {
+    return this.known() ? this.peak : this.factor();
+  }
+
   snapshot(): PaceSnapshot {
     return { samples: this.samples.map((s) => ({ ...s })), ...(this.bound !== undefined ? { boundTokS: this.bound } : {}) };
   }
@@ -114,6 +126,7 @@ export class Pace {
   }
 
   private changed(): void {
+    if (this.known()) this.peak = Math.max(this.peak, this.factor());
     for (const fn of this.listeners) fn();
   }
 }

@@ -156,8 +156,8 @@ export async function prepareRun(input: PipelineInput, host: PipelineHost, deps:
     // The stretched deadline leaves room before the wall for the ladder's grace and the review's floor.
     const maxTotalMs = wall - budget.ladderGraceMs - budget.reviewFloorMs - 30_000 - (clock.now() - jobStart);
     return new Deadline(clock, base, scales.callScale, {
-      call: () => (ps.fixedCall ? 1 : pace.factor()),
-      deadline: () => (ps.fixedDeadline || explicitMs !== undefined ? 1 : pace.factor()),
+      call: () => (ps.fixedCall ? 1 : pace.stretch()),
+      deadline: () => (ps.fixedDeadline || explicitMs !== undefined ? 1 : pace.stretch()),
       maxTotalMs,
     });
   };
@@ -232,7 +232,7 @@ async function checkAfterBrief(run: Run, pace: Pace | undefined, jobStartMs: num
   const leftS = (wallMs(run.host.env) - WALL_MARGIN_MS - (run.clock.now() - jobStartMs)) / 1000;
   const needS = projectSeconds(run.open ? "open" : "regional", pace.tokS(), ["brief"]);
   const stop = pace.known() && !run.open && needS > leftS;
-  say(`[models] subq pace=${Math.round(pace.tokS())} tok/s${pace.known() ? "" : " (assumed)"} after the brief: scale=${pace.factor().toFixed(1)} deadline=${Math.round(run.deadline.totalMs / 1000)} s, ${run.open ? "open world" : "regional"} needs ~${Math.round(needS)} s more, ${Math.round(leftS)} s left${stop ? "; stopping" : ""}`);
+  say(`[models] subq pace=${Math.round(pace.tokS())} tok/s${pace.known() ? "" : " (assumed)"} after the brief: scale=${pace.stretch().toFixed(1)} deadline=${Math.round(run.deadline.totalMs / 1000)} s, ${run.open ? "open world" : "regional"} needs ~${Math.round(needS)} s more, ${Math.round(leftS)} s left${stop ? "; stopping" : ""}`);
   if (!stop) return;
   await run.progress("brief", "failed", 100, { note: "Out of time" });
   throw new PipelineError(SLOW_FAIL);

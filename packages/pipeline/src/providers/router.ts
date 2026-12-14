@@ -255,9 +255,9 @@ export function createModels(opts: RouterOptions): Models {
   function streamLimit(profile: ProviderProfile, r: JsonRequest): StreamLimit | undefined {
     if (!profile.pace) return undefined;
     const pace = opts.pace;
-    const f0 = pace?.factor() ?? 1;
+    const f0 = pace?.stretch() ?? 1;
     const t0 = clock.now();
-    const thinkMs = () => r.timeoutMs * ((pace?.factor() ?? 1) / f0);
+    const thinkMs = () => r.timeoutMs * ((pace?.stretch() ?? 1) / f0);
     return {
       thinkMs,
       idleMs: profile.pace.idleMs,
