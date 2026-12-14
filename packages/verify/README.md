@@ -27,6 +27,8 @@ Dynamic stages (3 to 8) are skipped with `staticOnly`; balance and human also wi
 | `src/static.ts` and the check modules beside it | Fix and check passes |
 | `src/solver/` | Abstract progression model and search |
 | `src/dynamic/` | Bot (`bot.ts`, `brain.ts`, `combat.ts`, `nav-side.ts`, `nav-top.ts`), the playtest, inject and balance stages |
+| `src/dynamic/solver-replay.ts` | Plays the solver's `progress.softlock` path in the sim and asks the bot to complete the named stage from where it ends |
+| `src/outrank.ts` | When every whole playthrough won, turns the solver's `win.unreachable`, `quest.stage_unreachable` (named quest completed in every won run) and `progress.softlock` (only when its path, played in the sim, completes the stage) into the warning `verify.solver_disagrees`; run where the report is assembled |
 | `src/codes.ts` | Issue codes |
 
 ## Open worlds (V1)
