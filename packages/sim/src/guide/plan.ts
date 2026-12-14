@@ -873,7 +873,10 @@ export class Planner {
     if (n > 1) src.progress = { n: Math.min(got, n), of: n };
     else delete src.progress;
     if (this.guiding) return src;
-    return { text: line, reason: "", spot: src.spot, ...(src.progress ? { progress: src.progress } : {}) };
+    // As collectMany says it: the source follows the count when it is another act ("Mine Coal Seams in ..."),
+    // not when it is the same pickup again.
+    const more = /^(Collect|Pick up) /.test(src.text) ? "" : ` ${src.text}`;
+    return { text: `${line}${more}`, reason: "", spot: src.spot, ...(src.progress ? { progress: src.progress } : {}) };
   }
 
   /** "Collect 5 Ember Shards in the Pinewood (2 of 5)." and where more come from when none lie around. */

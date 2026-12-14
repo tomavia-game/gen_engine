@@ -84,6 +84,9 @@ describe("money in a mission stage", () => {
     run(g, 2);
     expect(qstate(g, "m")).toMatchObject({ state: "active", progress: 30 });
     expect(view(g, "m").instruction).toMatch(/Collect 20 more Chits \(30 of 50\)/);
+    // The next step is where more come from, with the stage's own count.
+    expect(g.state.guide).toMatchObject({ progress: { n: 30, of: 50 } });
+    expect(g.state.guide?.instruction).toMatch(/drop Chits/);
     // Spending during the stage does not take back what was gained.
     takeItem(g, "chits", 150);
     run(g, 2);
@@ -184,7 +187,8 @@ describe("materials in a survival mission", () => {
     start(g, "m");
     run(g, 2);
     expect(qstate(g, "m").state).toBe("active");
-    expect(view(g, "m").instruction).toMatch(/^Collect 3 more /);
+    // The line says how many more and where they come from.
+    expect(view(g, "m").instruction).toMatch(/^Collect 3 more \w+ \(0 of 3\)\. Mine /);
     giveItem(g, mined, 3);
     run(g, 2);
     expect(qstate(g, "m").state).toBe("done");
