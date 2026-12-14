@@ -10,6 +10,7 @@ import { REVISION_LIMITS } from "@gen/spec";
 import { displayPct } from "../../../lib/progress";
 import {
   charCount,
+  checkLine,
   editsLeft,
   editsLeftText,
   freshStartText,
@@ -73,6 +74,11 @@ export function RevisePanel({ revision }: { revision: RevisionState }) {
 
   return (
     <div className={styles.revise}>
+      {checkLine(revision.check) ? (
+        <p className={styles.small} role="note" data-testid="revise-check">
+          {checkLine(revision.check)}
+        </p>
+      ) : null}
       <p className={styles.count} data-testid="revise-count" aria-live="polite">
         {editsLeftText(info)}
       </p>

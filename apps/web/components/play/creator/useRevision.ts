@@ -9,7 +9,7 @@
  * With no edit token it does nothing and asks the server for nothing.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { GameRecord, Job, RevisionInfo } from "@gen/spec";
+import type { GameCheck, GameRecord, Job, RevisionInfo } from "@gen/spec";
 import { api, ApiError } from "../../../lib/api";
 import { clearRunningRevision, getRunningRevision, saveRunningRevision } from "../../../lib/creator";
 import { nextPollDelay } from "../../../lib/progress";
@@ -38,6 +38,8 @@ interface Active {
 }
 
 export interface RevisionState {
+  /** What the last check of this version on a newer engine found, when the server has one (creator only). */
+  check?: GameCheck;
   /** Count and history; an empty count until the first answer. */
   info: RevisionInfo;
   /** The server sent `revisions` for this game: editing is offered. Until then, and when it never does, the creator area is hidden. */
@@ -77,6 +79,7 @@ export function useRevision(opts: {
   const { game, editToken } = opts;
   const gameId = game.id;
   const [info, setInfo] = useState<RevisionInfo>();
+  const [check, setCheck] = useState<GameCheck>();
   const [loaded, setLoaded] = useState(false);
   const [broken, setBroken] = useState(false);
   const [active, setActive] = useState<Active>();
@@ -100,6 +103,7 @@ export function useRevision(opts: {
       const g = await api.getGame(gameId, { editToken });
       // Absent `revisions` means this server offers no editing (REVISIONS=0, or an older server): the area stays hidden.
       setInfo(g.revisions);
+      setCheck(g.check);
       return g;
     } catch {
       return undefined;
@@ -273,6 +277,7 @@ export function useRevision(opts: {
 
   return {
     info: revisionInfoOrEmpty(info),
+    ...(check ? { check } : {}),
     available: creatorAreaShown(editToken, info),
     broken,
     open: !!game.open,

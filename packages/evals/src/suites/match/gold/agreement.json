@@ -10,51 +10,51 @@
   "side_emberwake": {
    "slots": 17,
    "overlap": 1,
-   "jaccard": 0.651,
-   "kappa": 0.66,
-   "decisions": 133
+   "jaccard": 0.598,
+   "kappa": 0.618,
+   "decisions": 129
   },
   "top_lanternfox": {
-   "slots": 28,
-   "overlap": 0.821,
-   "jaccard": 0.589,
-   "kappa": 0.594,
-   "decisions": 206
+   "slots": 27,
+   "overlap": 0.852,
+   "jaccard": 0.625,
+   "kappa": 0.629,
+   "decisions": 187
   },
   "open_saltmarrow": {
    "slots": 52,
    "overlap": 0.981,
-   "jaccard": 0.917,
-   "kappa": 0.897,
-   "decisions": 414
+   "jaccard": 0.92,
+   "kappa": 0.928,
+   "decisions": 378
   },
   "open_sundered_vale": {
-   "slots": 52,
-   "overlap": 0.923,
-   "jaccard": 0.785,
-   "kappa": 0.766,
-   "decisions": 412
+   "slots": 51,
+   "overlap": 0.961,
+   "jaccard": 0.832,
+   "kappa": 0.822,
+   "decisions": 390
   },
   "stored_mole_shop": {
-   "slots": 19,
-   "overlap": 0.789,
-   "jaccard": 0.711,
-   "kappa": 0.689,
-   "decisions": 134
+   "slots": 16,
+   "overlap": 0.813,
+   "jaccard": 0.646,
+   "kappa": 0.696,
+   "decisions": 110
   },
   "stored_open_city": {
-   "slots": 44,
-   "overlap": 0.955,
-   "jaccard": 0.815,
-   "kappa": 0.814,
-   "decisions": 350
+   "slots": 43,
+   "overlap": 1,
+   "jaccard": 0.876,
+   "kappa": 0.877,
+   "decisions": 322
   }
  },
  "overall": {
-  "slots": 212,
-  "overlap": 0.925,
-  "jaccard": 0.78,
-  "kappa": 0.759,
-  "decisions": 1649
+  "slots": 206,
+  "overlap": 0.951,
+  "jaccard": 0.802,
+  "kappa": 0.802,
+  "decisions": 1516
  }
 }

@@ -37,6 +37,7 @@ pnpm vitest run packages/pipeline            # offline: fake models on a virtual
 pnpm --filter @gen/pipeline gen "a raccoon heist in a mansion" --no-images   # one real generation, output in out/<slug>/
 pnpm --filter @gen/pipeline gen "a raccoon heist in a mansion" --no-images --savant   # the same with every text stage on SubQ Savant
 pnpm --filter @gen/pipeline gen "an open world crime city" --no-images --open --static   # an open world before the engine plays them, stopped after static checks
+pnpm --filter @gen/pipeline ref-probe --bundles DIR "a prompt"   # which published game a prompt would be compared with, and the parts of each score (docs/REFERENCES.md); makes no game
 pnpm --filter @gen/pipeline exec tsx scripts/smoke-report.ts smoke-results
 pnpm --filter @gen/pipeline skills                # regenerate src/skills/bundle.gen.ts after editing skills/*/SKILL.md
 pnpm --filter @gen/pipeline exec tsx scripts/text-dump.ts smoke-results/<run>   # every game's text as a readable file

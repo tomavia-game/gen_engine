@@ -10,6 +10,11 @@
  *
  * Unset (or any other value) is "art": the one measurement so far with real models was mixed,
  * so set-ups stay off until a measurement over the evals suite shows they do not make games worse.
+ *
+ * In every mode, "off" included, the game's own card is still built and, for a host that keeps a
+ * library, embedded with one small call (embed.ts): that is how the library grows. The call runs
+ * after the creator has been told the game is ready, is bounded at four seconds, and a failure
+ * leaves a card that is compared by axes and keywords.
  */
 import type { ReferencePack } from "@gen/spec";
 
