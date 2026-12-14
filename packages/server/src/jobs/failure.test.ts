@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { classifyFailure } from "./failure";
+import { classifyFailure, creatorReason } from "./failure";
 import { PublishError } from "../publish";
 
 const named = (name: string, message = "secret prompt text and sk-key", extra: Record<string, unknown> = {}) => Object.assign(new Error(message), { name }, extra);
@@ -30,5 +30,17 @@ describe("classifyFailure", () => {
     expect(classifyFailure(named("weird name; DROP"), "assets", 0, 0).error).toBe("Error");
     // A class name the server does not know is not copied, even a harmless-looking one.
     expect(classifyFailure(named("TheCreatorsPromptAsAClassName"), "assets", 0, 0).error).toBe("Error");
+  });
+
+  it("passes on the engine's own sentence for a failure it can explain, and nothing else", () => {
+    const reason = "We could not make the jumps and climbs in Pendulum Hall playable, so we stopped instead of giving you a single Clock Face. Try again, or ask for a shorter or easier game.";
+    const err = named("PipelineError", "x", { detail: { code: "structure.core_lost", reason: `${reason}\n`, issues: ["structure.core_lost regions: the core was lost"] } });
+    expect(creatorReason(err)).toBe(reason);
+    expect(classifyFailure(err, "repair", 0, 0)).toMatchObject({ kind: "unproven", codes: ["structure.core_lost"] });
+    // An unknown code, another error class, a missing or tiny reason: the general sentence stands.
+    expect(creatorReason(named("PipelineError", "x", { detail: { code: "something.else", reason } }))).toBeUndefined();
+    expect(creatorReason(named("TypeError", "x", { detail: { code: "structure.core_lost", reason } }))).toBeUndefined();
+    expect(creatorReason(named("PipelineError", "x", { detail: { code: "structure.core_lost", reason: "no" } }))).toBeUndefined();
+    expect(creatorReason(named("PipelineError", "x", { detail: { code: "structure.core_lost", reason: "y".repeat(900) } }))!.length).toBe(400);
   });
 });

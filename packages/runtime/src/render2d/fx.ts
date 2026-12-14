@@ -56,6 +56,11 @@ export class Fx {
   private flashDecay = 4;
   /** Called with the world position of a broken object so terrain can update. */
   onBreak: ((x: number, y: number) => void) | null = null;
+  /**
+   * Asked first on every `explosion`: true when a scene layer drew it itself (the 2D open world's
+   * vehicle blast, render2d/open/vehfx.ts), so the generic burst is not drawn over it.
+   */
+  claimExplosion: ((ev: Extract<SimEvent, { t: "explosion" }>) => boolean) | null = null;
 
   constructor(private ps: Particles, private tex: SharedTextures, private palette: Palette, private look: BiomeLook, private cam: Camera, private view: "side" | "top") {
     installFont();
@@ -253,6 +258,27 @@ export class Fx {
     this.ps.emit(o);
   }
 
+  /** A soft puff of smoke in any colour (normal blending), growing from `size` to `size1` as it drifts. */
+  puff(x: number, y: number, color: number, size: number, size1: number, life: number, alpha: number, vx = 0, vy = 0): void {
+    const o = this.ps.reset();
+    o.tex = this.tex.particle.smoke;
+    o.x = x + (this.r() - 0.5) * size * 0.4;
+    o.y = y + (this.r() - 0.5) * size * 0.4;
+    o.vx = vx + (this.r() - 0.5) * 0.4;
+    o.vy = vy;
+    o.life = life * (0.8 + this.r() * 0.4);
+    o.size = size;
+    o.size1 = size1;
+    o.color = color;
+    o.alpha = alpha;
+    o.alpha1 = 0;
+    o.drag = 0.6;
+    o.rot = this.r() * 6;
+    o.vr = (this.r() - 0.5) * 1.2;
+    o.add = false;
+    this.ps.emit(o);
+  }
+
   explosion(x: number, y: number, r: number, element: string): void {
     const col = element && element !== "none" ? elementColor(element) : 0xffa040;
     this.glow(x, y, lighten(col, 0.5), r * 1.3, 0.3, 1);
@@ -388,6 +414,7 @@ export class Fx {
         this.stars(ev.x, ev.y - 1, hex(this.palette.accent), 3, 0.3, 0.5);
         break;
       case "explosion":
+        if (this.claimExplosion?.(ev)) break;
         this.explosion(ev.x, ev.y, ev.r, ev.element);
         break;
       case "pickup":

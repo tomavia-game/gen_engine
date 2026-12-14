@@ -87,6 +87,8 @@ Everything stored data adds to a prompt goes through `storedContext(run, stage)`
 
 ## Limits and what is next
 
+- **Set-ups in prompts are off by default and unmeasured.** The one on/off measurement (four games per arm, 2026-12-14) offered no set-ups, because no library card had a human verdict yet; it showed only that art reuse and avoided names did no large harm. `PIPELINE_REFERENCES=all` stays an opt-in until an `all` arm is measured against cards with verdict `ok` (the numbers are in `docs/feedback/streams/f-gallery.md`).
+
 - All cards are read with one query per job. Fine for thousands of games; beyond that the listing should move behind an index, which the `loadReferences` seam allows without touching the pipeline.
 - A removed game's card is deleted by the ops workflow. Games made after sprite copying hold their own copy of every reused sprite; games made before it (the gallery stream's first deploy) may still point at another game's sprite URL, so check the card's game id in other bundles before removing a game made before then.
 - Mission outcomes on a card are coarse (every surviving mission is "proven" when verification passed), and recipe stations are recorded only as "station".

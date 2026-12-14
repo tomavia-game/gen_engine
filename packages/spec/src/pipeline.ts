@@ -141,6 +141,8 @@ export interface PipelineOutput {
    * simpler). Absent or empty when nothing was.
    */
   changes?: string[];
+  /** The visual plan: which states the game's mechanics reach and how each is drawn (docs/PIPELINE.md, "The visual plan"). */
+  visuals?: import("./visuals").VisualCoverage;
   /**
    * The game's reference card (reference.ts), `version` left at 0: the host sets the version
    * and stores the card when it publishes. Absent from hosts and pipelines that write none.

@@ -16,12 +16,19 @@
  * speed, a swing for melee attacks and mining hits (also when the player's sprite starts an
  * attack without an event), a kick and a muzzle flash for shots, a dip when the held thing
  * changes, hands reaching hand over hand up a ladder, both hands on the handle of a zip
- * line, a bite when eating, and the wheel turning with the steering.
+ * line, a bite when eating, the wheel turning with the steering, and a reload: the hands
+ * dip and tilt the weapon toward the body, hold while it reloads and come back up.
+ *
+ * The player's own body is hidden in first person, so its status looks (burning, chilled,
+ * poisoned, stunned) show as a soft tint at the edge of the screen instead (`statusEdge`),
+ * drawn last in this overlay scene: one extra draw only while a status is on.
  */
 import * as THREE from "three";
 import type { GameSpec, SimEvent, SimState } from "@gen/spec";
 import type { Palette } from "@gen/design";
 import { hex, mix } from "../assets/color";
+import { isStunned } from "../assets/stateLook";
+import { reloadDip, statusEdge } from "./open/feedback";
 
 export type HeldKind = "fists" | "pistol" | "rifle" | "bow" | "throw" | "blade" | "club" | "bomb" | "pick" | "axe" | "shovel" | "rod" | "wheel";
 
@@ -88,6 +95,22 @@ const post = (r: number, y0: number, y1: number, r2 = r, seg = 8, x = 0, z = 0):
 /** A library picture of an item for the hand (food), or null to draw one in code. */
 export type ItemArt = (id: string) => { tex: THREE.Texture; uv: THREE.Vector4; w: number; h: number } | null;
 
+const EDGE_VERT = /* glsl */ `
+varying vec2 vUv;
+void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
+
+/** Clear in the middle, the status colour rising toward the edges and corners; the shock jitters it sideways. */
+const EDGE_FRAG = /* glsl */ `
+uniform vec3 uColor;
+uniform float uA, uJit, uAspect;
+varying vec2 vUv;
+void main() {
+  vec2 q = (vUv - 0.5 + vec2(uJit, 0.0)) * vec2(uAspect, 1.0);
+  float r = length(q) / length(vec2(uAspect, 1.0) * 0.5);
+  float e = smoothstep(0.4, 1.0, r);
+  gl_FragColor = vec4(uColor, e * uA);
+}`;
+
 export class ViewModel {
   readonly scene = new THREE.Scene();
   readonly camera = new THREE.PerspectiveCamera(60, 16 / 9, 0.01, 10);
@@ -109,6 +132,11 @@ export class ViewModel {
   private kickT = 0;
   private dipT = 0;
   private eatT = 0;
+  /** Seconds since the reload started (Infinity when none) and since it ended (null while reloading). */
+  private reloadAge = Infinity;
+  private reloadDone: number | null = null;
+  private edge: THREE.Mesh;
+  private edgeU = { uColor: { value: new THREE.Color() }, uA: { value: 0 }, uJit: { value: 0 }, uAspect: { value: 16 / 9 } };
   private walk = 0;
   private sway = 0;
   private time = 0;
@@ -157,6 +185,17 @@ export class ViewModel {
     this.rig.add(this.right, this.left, this.held);
     // The food is not in the rig: the rig lowers the held thing while eating, the food rises.
     this.scene.add(this.food);
+    // The status tint: a full-screen quad in clip space, strongest at the edges, over the hands.
+    const em = new THREE.ShaderMaterial({
+      vertexShader: EDGE_VERT, fragmentShader: EDGE_FRAG, uniforms: this.edgeU,
+      transparent: true, depthTest: false, depthWrite: false,
+    });
+    this.mats.push(em);
+    this.edge = new THREE.Mesh(this.geo(new THREE.PlaneGeometry(2, 2)), em);
+    this.edge.frustumCulled = false;
+    this.edge.renderOrder = 10;
+    this.edge.visible = false;
+    this.scene.add(this.edge);
   }
 
   private geo<T extends THREE.BufferGeometry>(g: T): T {
@@ -356,6 +395,7 @@ export class ViewModel {
   resize(aspect: number, fov: number): void {
     if (this.camera.aspect === aspect && this.camera.fov === fov) return;
     this.camera.aspect = aspect;
+    this.edgeU.uAspect.value = aspect;
     this.camera.fov = fov;
     this.camera.updateProjectionMatrix();
   }
@@ -403,6 +443,10 @@ export class ViewModel {
         this.act = ev.state;
         this.actAge = 0;
       } else if (ev.t === "eat") this.showFood(ev.item);
+      else if (ev.t === "weapon" && ev.state === "reload") {
+        this.reloadAge = 0;
+        this.reloadDone = null;
+      } else if (ev.t === "weapon" && ev.state === "reloaded" && this.reloadAge !== Infinity) this.reloadDone = 0;
     }
     // A swing the sprite shows without an attack event (an act, a shove) still moves the hands.
     const pe = state.entities.find((e) => e.id === me);
@@ -432,12 +476,15 @@ export class ViewModel {
     this.kickT = Math.max(0, this.kickT - dt / 0.16);
     this.dipT = Math.max(0, this.dipT - dt / 0.3);
     this.eatT = Math.max(0, this.eatT - dt / 1.1);
+    this.reloadAge += dt;
+    if (this.reloadDone !== null) this.reloadDone += dt;
+    const rl = this.reloadAge === Infinity || this.kind === "wheel" ? 0 : reloadDip(this.reloadAge, this.reloadDone);
     const s = Math.sin((1 - this.swingT) * Math.PI) * (this.swingT > 0 ? 1 : 0);
     const idle = Math.sin(this.time * 1.7) * 0.004;
     // The held thing lowers out of sight while the hands climb or hold a zip line, and while eating.
     const away = pose === "climb" || pose === "zip" ? 1 : 0;
-    this.rig.position.set(bx, RAISE + by - this.dipT * 0.25 + idle - away * 0.35, this.kickT * (this.kind === "rifle" ? 0.07 : 0.05));
-    this.rig.rotation.set(this.kickT * (this.kind === "rifle" ? 0.08 : 0.14), 0, -bx * 1.5 * this.sway);
+    this.rig.position.set(bx + rl * 0.04, RAISE + by - this.dipT * 0.25 + idle - away * 0.35 - rl * 0.16, this.kickT * (this.kind === "rifle" ? 0.07 : 0.05) + rl * 0.05);
+    this.rig.rotation.set(this.kickT * (this.kind === "rifle" ? 0.08 : 0.14) - rl * 0.35, 0, -bx * 1.5 * this.sway + rl * 0.45);
     this.held.rotation.set(-s * 1.1, s * 0.35, s * 0.4);
     this.held.position.set(-s * 0.08, s * 0.05, -s * 0.1);
     if (this.eatT > 0) this.held.position.y -= 0.35;
@@ -486,6 +533,18 @@ export class ViewModel {
     (this.flash.material as THREE.MeshBasicMaterial).opacity = this.kickT > 0.6 ? 1 : 0;
     this.flash.scale.setScalar(1 + this.kickT * 1.5);
     this.flash.rotation.z = this.time * 40;
+    const tint = pe ? statusEdge(pe.flags, isStunned(pe), this.time) : null;
+    this.edge.visible = !!tint;
+    if (tint) {
+      this.edgeU.uColor.value.set(tint.color);
+      this.edgeU.uA.value = tint.a;
+      this.edgeU.uJit.value = tint.jitter;
+    }
+  }
+
+  /** The status tint showing at the screen edge now (tests and the coverage probe), or null. */
+  get edgeTint(): { color: number; a: number } | null {
+    return this.edge.visible ? { color: this.edgeU.uColor.value.getHex(), a: this.edgeU.uA.value } : null;
   }
 
   dispose(): void {

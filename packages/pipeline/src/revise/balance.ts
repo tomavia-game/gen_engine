@@ -206,3 +206,25 @@ export function softenBias(bias: BossBias): BossBias {
   }
   return out;
 }
+
+/**
+ * One step of the named bosses' bias backed off toward the bias they had before (`from`): a step
+ * the game's players could not take (confirm.ts fits). A boss back at `from` keeps that bias.
+ */
+export function backOffBias(bias: BossBias, from: BossBias, ids: readonly string[]): BossBias {
+  const out: BossBias = structuredClone(bias);
+  for (const id of ids) {
+    const f = out[id];
+    if (!f) continue;
+    const base = from[id] ?? { hp: 1, damage: 1 };
+    const step = (v: number, b: number, k: "hp" | "damage") => {
+      if (Math.abs(v - b) <= 0.01) return b;
+      const back = v > b ? v / REVISION_BALANCE.harder[k] : v / REVISION_BALANCE.easier[k];
+      return (v > b ? back < b : back > b) || Math.abs(back - b) <= 0.01 ? b : r3(back);
+    };
+    const next = { hp: step(f.hp, base.hp, "hp"), damage: step(f.damage, base.damage, "damage") };
+    if (Math.abs(next.hp - 1) <= 0.01 && Math.abs(next.damage - 1) <= 0.01) delete out[id];
+    else out[id] = next;
+  }
+  return out;
+}

@@ -132,7 +132,13 @@ export class OrbitCam extends Cam3 {
       // shoved barely turns it (the follow fades out under MOTION.followSpeed).
       const want = yawFor(d.speed < -0.5 ? d.heading + Math.PI : d.heading);
       this.follow.v = this.yaw;
-      if (this.manualT > 0) this.follow.rate = 0;
+      if (!MOTION.overheadFollow) {
+        // The view from above trails the heading as it always did (faster when moving): blind judges preferred
+        // this looser view to the damped follow (docs/feedback/streams/c-mechanics/motion-judging.md).
+        const k = this.manualT > 0 ? 0 : Math.min(1, Math.abs(d.speed) / 3) * 2.6;
+        this.yaw += angleTo(this.yaw, want) * (1 - Math.exp(-dt * k));
+        this.follow.rate = 0;
+      } else if (this.manualT > 0) this.follow.rate = 0;
       else {
         const gate = Math.min(1, Math.abs(d.speed) / MOTION.followSpeed);
         const err = Math.abs(wrapAngle(want - this.yaw));

@@ -149,13 +149,17 @@ async function verifyStatic(run: Run, spec: GameSpec) {
 
 /** Rough wall-clock cost of one full verification (static, playtests, injection, balance), with margin. */
 export const FULL_VERIFY_MS = REGIONAL_BUDGET.fullVerifyMs;
+/** The human stage always gets at least this much clock: less cannot measure one fight, and what it cuts is only reported. */
+const HUMAN_CLOCK_FLOOR_MS = 8_000;
 
 async function verifyFull(run: Run, spec: GameSpec, log: Ladder, after: string, options: VerifyOptions = {}) {
   log.fullRuns++;
   const t0 = run.clock.now();
   // Play data for the human stage, when the host has any (calibration.ts); otherwise the options as they were.
   const cal = await playCalibration(run.host);
-  const r = await timed(run, "verify_full", () => runVerify(spec, withCalibration(options, cal)));
+  // The human stage gets what is left of the job's clock (and the grace the ladder has), and the host's off switch.
+  const human = options.staticOnly || options.human?.off ? options.human : { ...options.human, ...(run.host.env.PIPELINE_HUMAN === "0" ? { off: true } : {}), clockMs: Math.max(HUMAN_CLOCK_FLOOR_MS, run.deadline.remaining() + budgetOf(run).ladderGraceMs / 2) };
+  const r = await timed(run, "verify_full", () => runVerify(spec, withCalibration(human ? { ...options, human } : options, cal)));
   for (const i of r.report.issues) if (i.severity !== "info") log.codes.add(i.code);
   const errs = blocking(r.report);
   log.runs.push(`${after}: ${Math.round((run.clock.now() - t0) / 100) / 10}s, playtests ${r.report.playtests.map((p) => p.outcome).join("/") || "none"}, ${verdict(r.report).pass ? "pass" : "fail"}${errs.length ? `: ${errs.slice(0, 3).map((i) => `${i.code} ${i.message.slice(0, 140)}`).join(" | ")}` : ""}`);

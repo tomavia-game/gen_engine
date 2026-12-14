@@ -41,3 +41,12 @@
 .empty p {
   color: var(--sepia-700);
 }
+
+/* Older and newest: the gallery is read a page at a time. */
+.pages {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 40px;
+}
