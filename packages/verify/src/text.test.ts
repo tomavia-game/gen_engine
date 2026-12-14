@@ -98,3 +98,15 @@ describe("one toast per event (#120)", () => {
     expect(plainTextIssues(s).filter((i) => i.code === "text.double_toast").map((i) => i.path)).toEqual([`rules[${s.rules.length - 1}].do[0].text`]);
   });
 });
+
+describe("cut-off lines and finished sentences (code review B5)", () => {
+  it("no text.cut_off for the reader's four lines; the #93 cuts are still flagged", async () => {
+    const { plainTextIssues } = await import("./text");
+    const s = structuredClone(FIXTURES.top_lanternfox!);
+    const nodes = s.dialogues.flatMap((d) => d.nodes.filter((n) => n.who !== "player"));
+    ["Thank you, Captain.", "Yes, sir.", "I think so.", "The answer is no."].forEach((t, i) => (nodes[i]!.text = t));
+    expect(plainTextIssues(s).filter((i) => i.code === "text.cut_off")).toEqual([]);
+    nodes[0]!.text = "Small kindnesses against a";
+    expect(plainTextIssues(s).filter((i) => i.code === "text.cut_off").length).toBe(1);
+  });
+});
