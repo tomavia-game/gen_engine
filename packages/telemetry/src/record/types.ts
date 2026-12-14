@@ -1,7 +1,7 @@
 import type { BuiltWorld, GameSpec, InputFrame, SimEvent, SimState, TelemetryBatch } from "@gen/spec";
 
 /** What the host knows about the session and the recorder cannot see in the sim. */
-export type SessionHeader = Pick<TelemetryBatch, "s" | "g" | "gv" | "dev" | "inp" | "kind" | "diff" | "r" | "cam" | "build">;
+export type SessionHeader = Pick<TelemetryBatch, "s" | "g" | "gv" | "dev" | "inp" | "kind" | "diff" | "r" | "cam" | "build" | "auto">;
 
 export interface RecorderOptions {
   spec: GameSpec;

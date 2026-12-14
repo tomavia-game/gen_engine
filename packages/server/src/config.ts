@@ -59,6 +59,25 @@ export interface Config {
    * creator gets no `revisions`, so the page shows no edit button.
    */
   revisions: boolean;
+  /**
+   * Play telemetry (POST /api/telemetry). Off (TELEMETRY=0): the route answers 204 and stores
+   * nothing, and health stops advertising it, so collection stops without a client change.
+   */
+  telemetry: boolean;
+  /** Telemetry batches one sender (a daily hash of the IP, never stored) may send per UTC day. */
+  telemetryMaxPerSenderPerDay: number;
+  /** Telemetry batches stored per UTC day from everyone: caps the table's cost. */
+  telemetryMaxPerDay: number;
+  /**
+   * Play sessions (batches with seq 0) one sender may start per game per UTC day, so one
+   * sender cannot fill a game's numbers with invented sessions (design review ruling 7).
+   */
+  telemetryMaxSessionsPerSenderPerGamePerDay: number;
+  /**
+   * Optional deploy-time secret mixed into the sender hash's salt on top of the random daily
+   * secret held in storage. Never in the repository.
+   */
+  telemetrySalt?: string;
 
   /** Passed through to the pipeline as PipelineHost.env (per job, through jobEnv in models.ts). */
   env: Record<string, string | undefined>;
@@ -125,6 +144,11 @@ export function loadConfig(env: Env = process.env): Config {
     workerFunctionName: env.WORKER_FUNCTION_NAME?.trim() || undefined,
     models: env.SUBQ_API_KEY?.trim() ? ["savant"] : [],
     revisions: !["0", "off", "false", "no"].includes((env.REVISIONS ?? "").trim().toLowerCase()),
+    telemetry: bool(env, "TELEMETRY", true),
+    telemetryMaxPerSenderPerDay: num(env, "TELEMETRY_MAX_BATCHES_PER_SENDER_PER_DAY", 3000),
+    telemetryMaxPerDay: num(env, "TELEMETRY_MAX_BATCHES_PER_DAY", 300_000),
+    telemetryMaxSessionsPerSenderPerGamePerDay: num(env, "TELEMETRY_MAX_SESSIONS_PER_SENDER_PER_GAME_PER_DAY", 20),
+    telemetrySalt: env.TELEMETRY_SALT?.trim() || undefined,
     env,
   };
   if (storage === "aws") {

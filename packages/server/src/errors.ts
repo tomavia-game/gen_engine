@@ -15,6 +15,12 @@ export type ErrorCode =
   | "budget_exhausted"
   /** A creator's note or change request was refused for the content limits; the job did not move. */
   | "refused"
+  /** POST /api/telemetry: the batch does not match the telemetry schema. */
+  | "invalid_telemetry"
+  /** POST /api/telemetry: no such game, or a version newer than the game's. */
+  | "unknown_game"
+  /** Storage could not take the request right now; try again later. */
+  | "unavailable"
   /** The game has used all REVISION_LIMITS.perGame revisions (POST /api/games/:id/revise). */
   | "revision_limit"
   /** Another revision of this game is running; wait for it to finish. */

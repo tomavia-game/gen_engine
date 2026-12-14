@@ -6,6 +6,7 @@ import { assetKey, draftKeys } from "../keys";
 import { IMMUTABLE, type StoredJob } from "../storage/types";
 import { sleep } from "../util";
 import { loadReferenceCards } from "../references";
+import { readPlayData } from "../playData";
 
 export const ZERO_COST: JobCost = { usd: 0, tokensIn: 0, tokensOut: 0, images: 0 };
 
@@ -82,6 +83,14 @@ export class JobHost implements PipelineHost {
       console.error(`[gen/server] job ${this.job.id}: reference cards failed to load`, err);
       return [];
     }
+  }
+
+  /**
+   * The live play data (playData.ts): the export's private copy, at most ten minutes stale;
+   * null on any failure. Whether the pipeline uses it is its own switch (PIPELINE_TELEMETRY=0).
+   */
+  playData() {
+    return readPlayData(this.deps.storage);
   }
 
   async putAsset(gameId: string, name: string, bytes: Uint8Array, contentType: string): Promise<string> {
