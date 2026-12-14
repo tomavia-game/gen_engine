@@ -43,6 +43,6 @@ for (const r of rows) {
   for (const n of r.notes) console.log(`  ${n}`);
 }
 const count = (o: string) => rows.filter((r) => r.outcome === o).length;
-console.log(`::notice title=Republish ${apply ? "run" : "check"}::${rows.length} games: ${count("unchanged")} pass as they are, ${count("would_republish") + count("republished")} pass with new numbers, ${count("would_repair")} pass after a code repair, ${count("not_proved")} fail, ${count("skipped")} skipped`);
+console.log(`::notice title=Republish ${apply ? "run" : "check"}::${rows.length} games: ${count("unchanged")} pass as they are, ${count("would_republish") + rows.filter((r) => r.outcome === "republished" && !r.repairs?.length).length} pass with new numbers, ${count("would_repair") + rows.filter((r) => r.outcome === "republished" && r.repairs?.length).length} pass after a code repair, ${count("not_proved")} fail, ${count("skipped")} skipped`);
 // A check reports; only a run that was asked to publish and could not fails the workflow.
 if (apply && rows.some((r) => r.outcome === "skipped" || r.outcome === "not_proved")) process.exitCode = 1;
