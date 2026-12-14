@@ -1,7 +1,7 @@
 {
  "job": "fb_street_facade_snow_chalet",
  "group": "fb_street",
- "attempt": 0,
+ "attempt": 1,
  "problems": [],
  "assets": [
   {
@@ -17,6 +17,7 @@
     "street",
     "wall",
     "building",
+    "storey",
     "wood",
     "red",
     "white",
@@ -45,31 +46,32 @@
    },
    "tiles": 1,
    "facing": "none",
-   "hue": 12,
-   "hueShare": 0.738,
+   "hue": 9,
+   "hueShare": 0.777,
    "colors": [
-    "#b85646",
-    "#cbbba6",
-    "#b97865",
-    "#894537",
-    "#576b75"
+    "#a8544a",
+    "#c2b6a8",
+    "#977869",
+    "#a99687",
+    "#656a6b"
    ],
    "roles": [
     "facade",
     "terrain",
     "wall",
     "building",
+    "storey",
     "wood",
     "chalet",
     "snow"
    ],
    "source": {
     "model": "gpt-image-2.6-flare",
-    "sheet": "fb_street_facade_snow_chalet#0",
+    "sheet": "fb_street_facade_snow_chalet#1",
     "batch": "fb_street"
    },
    "tile": "xy"
   }
  ],
- "finishedAt": "2026-12-14T07:09:31.008Z"
+ "finishedAt": "2026-12-14T07:40:49.769Z"
 }

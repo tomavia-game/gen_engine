@@ -1,7 +1,7 @@
 {
  "job": "fb_street_factory_sidewalk",
  "group": "fb_street",
- "attempt": 0,
+ "attempt": 1,
  "problems": [],
  "assets": [
   {
@@ -41,14 +41,14 @@
    },
    "tiles": 1,
    "facing": "none",
-   "hue": 29,
-   "hueShare": 0.103,
+   "hue": 27,
+   "hueShare": 0.075,
    "colors": [
-    "#89847b",
-    "#6a6965",
-    "#4a4946",
-    "#a39d93",
-    "#79854a"
+    "#948c84",
+    "#7a736c",
+    "#b3a89b",
+    "#675649",
+    "#966a49"
    ],
    "roles": [
     "sidewalk",
@@ -56,11 +56,11 @@
    ],
    "source": {
     "model": "gpt-image-2.6-flare",
-    "sheet": "fb_street_factory_sidewalk#0",
+    "sheet": "fb_street_factory_sidewalk#1",
     "batch": "fb_street"
    },
    "tile": "xy"
   }
  ],
- "finishedAt": "2026-12-14T07:08:29.097Z"
+ "finishedAt": "2026-12-14T07:39:39.619Z"
 }

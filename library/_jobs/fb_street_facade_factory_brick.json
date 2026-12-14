@@ -1,7 +1,7 @@
 {
  "job": "fb_street_facade_factory_brick",
  "group": "fb_street",
- "attempt": 0,
+ "attempt": 1,
  "problems": [],
  "assets": [
   {
@@ -17,6 +17,7 @@
     "street",
     "wall",
     "building",
+    "storey",
     "industrial",
     "red",
     "blue",
@@ -45,30 +46,31 @@
    "tiles": 1,
    "facing": "none",
    "hue": 16,
-   "hueShare": 0.688,
+   "hueShare": 0.728,
    "colors": [
-    "#676867",
-    "#875747",
-    "#a77a65",
-    "#b55b45",
-    "#584b45"
+    "#a85a44",
+    "#575859",
+    "#784a39",
+    "#987a65",
+    "#b7947a"
    ],
    "roles": [
     "facade",
     "terrain",
     "wall",
     "building",
+    "storey",
     "factory",
     "brick",
     "industrial"
    ],
    "source": {
     "model": "gpt-image-2.6-flare",
-    "sheet": "fb_street_facade_factory_brick#0",
+    "sheet": "fb_street_facade_factory_brick#1",
     "batch": "fb_street"
    },
    "tile": "xy"
   }
  ],
- "finishedAt": "2026-12-14T07:08:31.154Z"
+ "finishedAt": "2026-12-14T07:40:42.999Z"
 }

@@ -1,7 +1,7 @@
 {
  "job": "fb_street_facade_village_wattle",
  "group": "fb_street",
- "attempt": 0,
+ "attempt": 1,
  "problems": [
   "busy texture (std 0.21)"
  ],
@@ -19,6 +19,7 @@
     "street",
     "wall",
     "building",
+    "storey",
     "cottage",
     "medieval",
     "dark",
@@ -47,31 +48,32 @@
    },
    "tiles": 1,
    "facing": "none",
-   "hue": 30,
-   "hueShare": 0.411,
+   "hue": 28,
+   "hueShare": 0.269,
    "colors": [
-    "#c9b9a7",
-    "#887666",
-    "#a89887",
-    "#675c54",
-    "#dad1c5"
+    "#d7cab9",
+    "#88776a",
+    "#baa997",
+    "#969698",
+    "#b67966"
    ],
    "roles": [
     "facade",
     "terrain",
     "wall",
     "building",
+    "storey",
     "wattle",
     "cottage",
     "medieval"
    ],
    "source": {
     "model": "gpt-image-2.6-flare",
-    "sheet": "fb_street_facade_village_wattle#0",
+    "sheet": "fb_street_facade_village_wattle#1",
     "batch": "fb_street"
    },
    "tile": "xy"
   }
  ],
- "finishedAt": "2026-12-14T07:08:38.631Z"
+ "finishedAt": "2026-12-14T07:40:44.388Z"
 }

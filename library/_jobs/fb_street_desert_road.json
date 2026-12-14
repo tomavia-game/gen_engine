@@ -1,7 +1,7 @@
 {
  "job": "fb_street_desert_road",
  "group": "fb_street",
- "attempt": 0,
+ "attempt": 1,
  "problems": [],
  "assets": [
   {
@@ -40,14 +40,14 @@
    },
    "tiles": 1,
    "facing": "none",
-   "hue": 35,
-   "hueShare": 1,
+   "hue": 34,
+   "hueShare": 0.999,
    "colors": [
-    "#ecc389",
-    "#d5a76b",
-    "#a98758",
-    "#896b46",
-    "#f4dab4"
+    "#e8bc83",
+    "#c79b68",
+    "#f9d8a4",
+    "#c6ac94",
+    "#a57c59"
    ],
    "roles": [
     "road",
@@ -55,11 +55,11 @@
    ],
    "source": {
     "model": "gpt-image-2.6-flare",
-    "sheet": "fb_street_desert_road#0",
+    "sheet": "fb_street_desert_road#1",
     "batch": "fb_street"
    },
    "tile": "xy"
   }
  ],
- "finishedAt": "2026-12-14T07:08:46.236Z"
+ "finishedAt": "2026-12-14T07:39:47.735Z"
 }

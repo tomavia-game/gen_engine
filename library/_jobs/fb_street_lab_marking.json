@@ -1,7 +1,7 @@
 {
  "job": "fb_street_lab_marking",
  "group": "fb_street",
- "attempt": 0,
+ "attempt": 1,
  "problems": [],
  "assets": [
   {
@@ -27,14 +27,14 @@
    ],
    "file": "texture/lab/tex_fb_lab_marking.webp",
    "w": 1024,
-   "h": 17,
+   "h": 15,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
       "w": 1024,
-      "h": 17,
+      "h": 15,
       "px": 512,
       "py": 0
      }
@@ -43,13 +43,13 @@
    "tiles": 0.25,
    "facing": "none",
    "hue": 208,
-   "hueShare": 0.466,
+   "hueShare": 0.544,
    "colors": [
-    "#275986",
-    "#fbfaf4",
-    "#a6bbc8",
-    "#cad3d7",
-    "#497297"
+    "#d9d6c9",
+    "#4884b8",
+    "#97abb8",
+    "#739dc3",
+    "#296da9"
    ],
    "roles": [
     "marking",
@@ -57,11 +57,11 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_street_lab_marking#0",
+    "sheet": "fb_street_lab_marking#1",
     "batch": "fb_street"
    },
    "tile": "x"
   }
  ],
- "finishedAt": "2026-12-14T07:10:50.216Z"
+ "finishedAt": "2026-12-14T07:40:34.890Z"
 }

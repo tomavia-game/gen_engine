@@ -1,7 +1,7 @@
 {
  "job": "fb_poi_haunted_3",
  "group": "fb_poi_haunted",
- "attempt": 0,
+ "attempt": 1,
  "problems": [],
  "assets": [
   {
@@ -27,16 +27,16 @@
     "swamp"
    ],
    "file": "prop/prop_poi_lantern_tree.webp",
-   "w": 400,
+   "w": 436,
    "h": 512,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 400,
+      "w": 436,
       "h": 512,
-      "px": 200,
+      "px": 218,
       "py": 512
      }
     ]
@@ -44,13 +44,13 @@
    "tiles": 5,
    "facing": "front",
    "hue": 22,
-   "hueShare": 0.939,
+   "hueShare": 0.779,
    "colors": [
-    "#674738",
-    "#472617",
-    "#896449",
-    "#a98567",
-    "#d6a977"
+    "#674638",
+    "#492517",
+    "#886657",
+    "#b68a67",
+    "#d5a779"
    ],
    "light": {
     "r": 3,
@@ -70,7 +70,7 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_poi_haunted_3#0",
+    "sheet": "fb_poi_haunted_3#1",
     "batch": "fb_poi_haunted"
    }
   },
@@ -99,29 +99,29 @@
    ],
    "file": "prop/prop_poi_graveyard_gate.webp",
    "w": 512,
-   "h": 486,
+   "h": 504,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
       "w": 512,
-      "h": 486,
+      "h": 504,
       "px": 256,
-      "py": 486
+      "py": 504
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
    "hue": 24,
-   "hueShare": 0.891,
+   "hueShare": 0.88,
    "colors": [
-    "#664839",
-    "#462718",
-    "#866a57",
-    "#a78a75",
-    "#876829"
+    "#37150b",
+    "#4a3635",
+    "#a88668",
+    "#886a56",
+    "#695546"
    ],
    "solid": {
     "w": 0.85,
@@ -137,10 +137,10 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_poi_haunted_3#0",
+    "sheet": "fb_poi_haunted_3#1",
     "batch": "fb_poi_haunted"
    }
   }
  ],
- "finishedAt": "2026-12-14T07:08:07.961Z"
+ "finishedAt": "2026-12-14T07:39:23.570Z"
 }

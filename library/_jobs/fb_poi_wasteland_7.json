@@ -1,7 +1,7 @@
 {
  "job": "fb_poi_wasteland_7",
  "group": "fb_poi_wasteland",
- "attempt": 0,
+ "attempt": 1,
  "problems": [],
  "assets": [
   {
@@ -27,30 +27,30 @@
     "ruins"
    ],
    "file": "prop/prop_poi_bounty_post.webp",
-   "w": 268,
+   "w": 269,
    "h": 512,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 268,
+      "w": 269,
       "h": 512,
-      "px": 134,
+      "px": 135,
       "py": 512
      }
     ]
    },
    "tiles": 3,
    "facing": "front",
-   "hue": 21,
-   "hueShare": 0.958,
+   "hue": 22,
+   "hueShare": 0.966,
    "colors": [
-    "#673927",
-    "#985738",
-    "#461b09",
-    "#f6ca97",
-    "#c87847"
+    "#684637",
+    "#e8b688",
+    "#986549",
+    "#38241b",
+    "#d69769"
    ],
    "solid": {
     "w": 0.85,
@@ -66,7 +66,7 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_poi_wasteland_7#0",
+    "sheet": "fb_poi_wasteland_7#1",
     "batch": "fb_poi_wasteland"
    }
   },
@@ -93,29 +93,29 @@
    ],
    "file": "prop/prop_poi_welding_workshop.webp",
    "w": 512,
-   "h": 462,
+   "h": 488,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
       "w": 512,
-      "h": 462,
+      "h": 488,
       "px": 256,
-      "py": 462
+      "py": 488
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
-   "hue": 21,
-   "hueShare": 0.953,
+   "hue": 20,
+   "hueShare": 0.835,
    "colors": [
-    "#673a27",
-    "#985837",
-    "#381709",
-    "#b87548",
-    "#cb936a"
+    "#573729",
+    "#271b15",
+    "#975639",
+    "#6a5448",
+    "#977867"
    ],
    "solid": {
     "w": 0.85,
@@ -130,10 +130,10 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_poi_wasteland_7#0",
+    "sheet": "fb_poi_wasteland_7#1",
     "batch": "fb_poi_wasteland"
    }
   }
  ],
- "finishedAt": "2026-12-14T07:07:48.147Z"
+ "finishedAt": "2026-12-14T07:38:59.677Z"
 }

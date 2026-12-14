@@ -1,7 +1,7 @@
 {
  "job": "fb_street_facade_castle_ashlar",
  "group": "fb_street",
- "attempt": 0,
+ "attempt": 1,
  "problems": [],
  "assets": [
   {
@@ -17,6 +17,7 @@
     "street",
     "wall",
     "building",
+    "storey",
     "stone",
     "medieval",
     "pale",
@@ -44,31 +45,32 @@
    },
    "tiles": 1,
    "facing": "none",
-   "hue": 35,
-   "hueShare": 0.27,
+   "hue": 34,
+   "hueShare": 0.129,
    "colors": [
-    "#d9c8b5",
-    "#b8a998",
-    "#978978",
-    "#f5e7d5",
-    "#676a75"
+    "#c8baa8",
+    "#a79a88",
+    "#e3d3bb",
+    "#555a5a",
+    "#857a6b"
    ],
    "roles": [
     "facade",
     "terrain",
     "wall",
     "building",
+    "storey",
     "stone",
     "castle",
     "medieval"
    ],
    "source": {
     "model": "gpt-image-2.6-flare",
-    "sheet": "fb_street_facade_castle_ashlar#0",
+    "sheet": "fb_street_facade_castle_ashlar#1",
     "batch": "fb_street"
    },
    "tile": "xy"
   }
  ],
- "finishedAt": "2026-12-14T07:08:43.372Z"
+ "finishedAt": "2026-12-14T07:40:42.181Z"
 }

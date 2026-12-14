@@ -45,11 +45,15 @@ export function settingOf(spec: GameSpec): Setting | undefined {
   const score = new Map<Setting, number>();
   const add = (s: Setting, n: number) => score.set(s, (score.get(s) ?? 0) + n);
   for (const r of spec.regions) for (const [s, n] of Object.entries(BIOME_VOTES[r.biome] ?? {})) add(s as Setting, n);
-  const words = [spec.meta.title, spec.meta.tagline, spec.meta.synopsis, spec.meta.tone, spec.player.look.tags].join(" ").toLowerCase();
-  for (const [s, re] of WORDS) if (re.test(words)) add(s, 3);
+  // The game's own description of itself. The tone line is left out: "a mild spooky edge at night" is a mood, not a place.
+  const words = [spec.meta.title, spec.meta.tagline, spec.meta.synopsis, spec.player.look.tags].join(" ").toLowerCase();
+  const named = new Set<Setting>();
+  for (const [s, re] of WORDS) if (re.test(words)) { add(s, 3); named.add(s); }
   const ranked = [...score].sort((a, b) => b[1] - a[1]);
   const best = ranked[0];
   // Needs more than one stray region, and a clear lead: a tie says nothing.
   if (!best || best[1] < 2 || (ranked[1] && ranked[1][1] >= best[1])) return undefined;
+  // Biomes alone decide only when they are a good part of the world: one haunted district in six does not make a haunted game.
+  if (!named.has(best[0]) && best[1] <= spec.regions.length * 0.4) return undefined;
   return best[0];
 }

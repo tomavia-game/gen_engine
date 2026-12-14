@@ -1,7 +1,7 @@
 {
  "job": "fb_street_facade_village_stone",
  "group": "fb_street",
- "attempt": 0,
+ "attempt": 1,
  "problems": [],
  "assets": [
   {
@@ -17,6 +17,7 @@
     "street",
     "wall",
     "building",
+    "storey",
     "cottage",
     "rustic",
     "rough",
@@ -44,31 +45,32 @@
    },
    "tiles": 1,
    "facing": "none",
-   "hue": 35,
-   "hueShare": 0.936,
+   "hue": 32,
+   "hueShare": 0.929,
    "colors": [
-    "#998567",
-    "#c5ab86",
-    "#786749",
-    "#584936",
-    "#d9c4a6"
+    "#c6aa88",
+    "#998975",
+    "#88664a",
+    "#555959",
+    "#b58559"
    ],
    "roles": [
     "facade",
     "terrain",
     "wall",
     "building",
+    "storey",
     "stone",
     "cottage",
     "rustic"
    ],
    "source": {
     "model": "gpt-image-2.6-flare",
-    "sheet": "fb_street_facade_village_stone#0",
+    "sheet": "fb_street_facade_village_stone#1",
     "batch": "fb_street"
    },
    "tile": "xy"
   }
  ],
- "finishedAt": "2026-12-14T07:08:40.254Z"
+ "finishedAt": "2026-12-14T07:40:43.268Z"
 }

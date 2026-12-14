@@ -1,7 +1,7 @@
 {
  "version": 1,
  "style": "Hand-painted storybook 2D game art: soft gouache and watercolor texture, clean readable silhouette, thin dark warm-brown ink outline of even weight, gentle three-tone shading with light from the upper left, rich slightly muted colors. No text, no watermark, no ground shadow, no scenery.",
- "generatedAt": "2026-12-14T07:38:04.492Z",
+ "generatedAt": "2026-12-14T07:40:34.917Z",
  "assets": [
   {
    "id": "chr_alien_kid",
@@ -105963,30 +105963,30 @@
     "alien"
    ],
    "file": "prop/alien/prop_poi_alien_ruin.webp",
-   "w": 420,
+   "w": 440,
    "h": 512,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 420,
+      "w": 440,
       "h": 512,
-      "px": 210,
+      "px": 220,
       "py": 512
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
-   "hue": 165,
-   "hueShare": 0.466,
+   "hue": 172,
+   "hueShare": 0.598,
    "colors": [
-    "#48766a",
-    "#475749",
-    "#493518",
-    "#479787",
-    "#778768"
+    "#49746a",
+    "#499589",
+    "#88a588",
+    "#2a565b",
+    "#c8c597"
    ],
    "light": {
     "r": 3,
@@ -106006,7 +106006,7 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_poi_scifi_4#0",
+    "sheet": "fb_poi_scifi_4#1",
     "batch": "fb_poi_scifi"
    }
   },
@@ -107022,30 +107022,30 @@
     "ruins"
    ],
    "file": "prop/prop_poi_bounty_post.webp",
-   "w": 268,
+   "w": 269,
    "h": 512,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 268,
+      "w": 269,
       "h": 512,
-      "px": 134,
+      "px": 135,
       "py": 512
      }
     ]
    },
    "tiles": 3,
    "facing": "front",
-   "hue": 21,
-   "hueShare": 0.958,
+   "hue": 22,
+   "hueShare": 0.966,
    "colors": [
-    "#673927",
-    "#985738",
-    "#461b09",
-    "#f6ca97",
-    "#c87847"
+    "#684637",
+    "#e8b688",
+    "#986549",
+    "#38241b",
+    "#d69769"
    ],
    "solid": {
     "w": 0.85,
@@ -107061,7 +107061,7 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_poi_wasteland_7#0",
+    "sheet": "fb_poi_wasteland_7#1",
     "batch": "fb_poi_wasteland"
    }
   },
@@ -109906,29 +109906,29 @@
    ],
    "file": "prop/prop_poi_graveyard_gate.webp",
    "w": 512,
-   "h": 486,
+   "h": 504,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
       "w": 512,
-      "h": 486,
+      "h": 504,
       "px": 256,
-      "py": 486
+      "py": 504
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
    "hue": 24,
-   "hueShare": 0.891,
+   "hueShare": 0.88,
    "colors": [
-    "#664839",
-    "#462718",
-    "#866a57",
-    "#a78a75",
-    "#876829"
+    "#37150b",
+    "#4a3635",
+    "#a88668",
+    "#886a56",
+    "#695546"
    ],
    "solid": {
     "w": 0.85,
@@ -109944,7 +109944,7 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_poi_haunted_3#0",
+    "sheet": "fb_poi_haunted_3#1",
     "batch": "fb_poi_haunted"
    }
   },
@@ -111445,16 +111445,16 @@
     "swamp"
    ],
    "file": "prop/prop_poi_lantern_tree.webp",
-   "w": 400,
+   "w": 436,
    "h": 512,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 400,
+      "w": 436,
       "h": 512,
-      "px": 200,
+      "px": 218,
       "py": 512
      }
     ]
@@ -111462,13 +111462,13 @@
    "tiles": 5,
    "facing": "front",
    "hue": 22,
-   "hueShare": 0.939,
+   "hueShare": 0.779,
    "colors": [
-    "#674738",
-    "#472617",
-    "#896449",
-    "#a98567",
-    "#d6a977"
+    "#674638",
+    "#492517",
+    "#886657",
+    "#b68a67",
+    "#d5a779"
    ],
    "light": {
     "r": 3,
@@ -111488,7 +111488,7 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_poi_haunted_3#0",
+    "sheet": "fb_poi_haunted_3#1",
     "batch": "fb_poi_haunted"
    }
   },
@@ -113746,30 +113746,30 @@
     "lab"
    ],
    "file": "prop/prop_poi_relay_tower.webp",
-   "w": 253,
+   "w": 213,
    "h": 512,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 253,
+      "w": 213,
       "h": 512,
-      "px": 127,
+      "px": 107,
       "py": 512
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
-   "hue": 29,
-   "hueShare": 0.749,
+   "hue": 23,
+   "hueShare": 0.533,
    "colors": [
-    "#472917",
-    "#c6aa87",
-    "#978977",
-    "#776858",
-    "#484846"
+    "#fbead5",
+    "#e6cab6",
+    "#b8a39b",
+    "#482916",
+    "#d86525"
    ],
    "solid": {
     "w": 0.85,
@@ -113785,7 +113785,7 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_poi_scifi_4#0",
+    "sheet": "fb_poi_scifi_4#1",
     "batch": "fb_poi_scifi"
    }
   },
@@ -117794,29 +117794,29 @@
    ],
    "file": "prop/prop_poi_welding_workshop.webp",
    "w": 512,
-   "h": 462,
+   "h": 488,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
       "w": 512,
-      "h": 462,
+      "h": 488,
       "px": 256,
-      "py": 462
+      "py": 488
      }
     ]
    },
    "tiles": 5,
    "facing": "front",
-   "hue": 21,
-   "hueShare": 0.953,
+   "hue": 20,
+   "hueShare": 0.835,
    "colors": [
-    "#673a27",
-    "#985837",
-    "#381709",
-    "#b87548",
-    "#cb936a"
+    "#573729",
+    "#271b15",
+    "#975639",
+    "#6a5448",
+    "#977867"
    ],
    "solid": {
     "w": 0.85,
@@ -117831,7 +117831,7 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_poi_wasteland_7#0",
+    "sheet": "fb_poi_wasteland_7#1",
     "batch": "fb_poi_wasteland"
    }
   },
@@ -179468,14 +179468,14 @@
    },
    "tiles": 1,
    "facing": "none",
-   "hue": 35,
-   "hueShare": 1,
+   "hue": 34,
+   "hueShare": 0.999,
    "colors": [
-    "#ecc389",
-    "#d5a76b",
-    "#a98758",
-    "#896b46",
-    "#f4dab4"
+    "#e8bc83",
+    "#c79b68",
+    "#f9d8a4",
+    "#c6ac94",
+    "#a57c59"
    ],
    "roles": [
     "road",
@@ -179483,7 +179483,7 @@
    ],
    "source": {
     "model": "gpt-image-2.6-flare",
-    "sheet": "fb_street_desert_road#0",
+    "sheet": "fb_street_desert_road#1",
     "batch": "fb_street"
    },
    "tile": "xy"
@@ -181601,14 +181601,14 @@
    ],
    "file": "texture/factory/tex_fb_factory_marking.webp",
    "w": 1024,
-   "h": 22,
+   "h": 14,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
       "w": 1024,
-      "h": 22,
+      "h": 14,
       "px": 512,
       "py": 0
      }
@@ -181616,14 +181616,10 @@
    },
    "tiles": 0.25,
    "facing": "none",
-   "hue": 41,
-   "hueShare": 0.999,
+   "hue": 48,
+   "hueShare": 1,
    "colors": [
-    "#f9d666",
-    "#5a350b",
-    "#e2bc48",
-    "#8b6323",
-    "#b38c38"
+    "#d7ba46"
    ],
    "roles": [
     "marking",
@@ -181631,7 +181627,7 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_street_factory_marking#0",
+    "sheet": "fb_street_factory_marking#1",
     "batch": "fb_street"
    },
    "tile": "x"
@@ -181787,14 +181783,14 @@
    },
    "tiles": 1,
    "facing": "none",
-   "hue": 29,
-   "hueShare": 0.103,
+   "hue": 27,
+   "hueShare": 0.075,
    "colors": [
-    "#89847b",
-    "#6a6965",
-    "#4a4946",
-    "#a39d93",
-    "#79854a"
+    "#948c84",
+    "#7a736c",
+    "#b3a89b",
+    "#675649",
+    "#966a49"
    ],
    "roles": [
     "sidewalk",
@@ -181802,7 +181798,7 @@
    ],
    "source": {
     "model": "gpt-image-2.6-flare",
-    "sheet": "fb_street_factory_sidewalk#0",
+    "sheet": "fb_street_factory_sidewalk#1",
     "batch": "fb_street"
    },
    "tile": "xy"
@@ -182173,14 +182169,14 @@
    ],
    "file": "texture/lab/tex_fb_lab_marking.webp",
    "w": 1024,
-   "h": 17,
+   "h": 15,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
       "w": 1024,
-      "h": 17,
+      "h": 15,
       "px": 512,
       "py": 0
      }
@@ -182189,13 +182185,13 @@
    "tiles": 0.25,
    "facing": "none",
    "hue": 208,
-   "hueShare": 0.466,
+   "hueShare": 0.544,
    "colors": [
-    "#275986",
-    "#fbfaf4",
-    "#a6bbc8",
-    "#cad3d7",
-    "#497297"
+    "#d9d6c9",
+    "#4884b8",
+    "#97abb8",
+    "#739dc3",
+    "#296da9"
    ],
    "roles": [
     "marking",
@@ -182203,7 +182199,7 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_street_lab_marking#0",
+    "sheet": "fb_street_lab_marking#1",
     "batch": "fb_street"
    },
    "tile": "x"
@@ -182301,13 +182297,14 @@
    },
    "tiles": 1,
    "facing": "none",
-   "hue": 215,
-   "hueShare": 0.034,
+   "hue": 216,
+   "hueShare": 0.006,
    "colors": [
-    "#e3ddd8",
-    "#b8b7b8",
-    "#8795a8",
-    "#78797b"
+    "#e5e3e2",
+    "#c8c8ca",
+    "#8a94a4",
+    "#a7abb3",
+    "#6e7a8c"
    ],
    "roles": [
     "roof",
@@ -182315,7 +182312,7 @@
    ],
    "source": {
     "model": "gpt-image-2.6-flare",
-    "sheet": "fb_street_lab_roof#0",
+    "sheet": "fb_street_lab_roof#1",
     "batch": "fb_street"
    },
    "tile": "xy"
@@ -182531,10 +182528,9 @@
    "hue": 0,
    "hueShare": 0,
    "colors": [
-    "#e8e6e7",
-    "#c6c6ca",
-    "#a8a7a8",
-    "#8b8988"
+    "#e6e6ea",
+    "#c9ccd4",
+    "#adb2bc"
    ],
    "roles": [
     "road",
@@ -182542,7 +182538,7 @@
    ],
    "source": {
     "model": "gpt-image-2.6-flare",
-    "sheet": "fb_street_snow_road#0",
+    "sheet": "fb_street_snow_road#1",
     "batch": "fb_street"
    },
    "tile": "xy"
@@ -182683,14 +182679,14 @@
    ],
    "file": "texture/space_station/tex_fb_space_station_marking.webp",
    "w": 1024,
-   "h": 22,
+   "h": 12,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
       "w": 1024,
-      "h": 22,
+      "h": 12,
       "px": 512,
       "py": 0
      }
@@ -182699,13 +182695,9 @@
    "tiles": 0.25,
    "facing": "none",
    "hue": 181,
-   "hueShare": 0.515,
+   "hueShare": 1,
    "colors": [
-    "#553619",
-    "#c8fbfb",
-    "#f8fcfc",
-    "#28cad5",
-    "#0aabba"
+    "#00f7fb"
    ],
    "roles": [
     "marking",
@@ -182713,7 +182705,7 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_street_space_station_marking#0",
+    "sheet": "fb_street_space_station_marking#1",
     "batch": "fb_street"
    },
    "tile": "x"

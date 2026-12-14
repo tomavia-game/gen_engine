@@ -1,7 +1,7 @@
 {
  "job": "fb_street_lab_roof",
  "group": "fb_street",
- "attempt": 0,
+ "attempt": 1,
  "problems": [],
  "assets": [
   {
@@ -40,13 +40,14 @@
    },
    "tiles": 1,
    "facing": "none",
-   "hue": 215,
-   "hueShare": 0.034,
+   "hue": 216,
+   "hueShare": 0.006,
    "colors": [
-    "#e3ddd8",
-    "#b8b7b8",
-    "#8795a8",
-    "#78797b"
+    "#e5e3e2",
+    "#c8c8ca",
+    "#8a94a4",
+    "#a7abb3",
+    "#6e7a8c"
    ],
    "roles": [
     "roof",
@@ -54,11 +55,11 @@
    ],
    "source": {
     "model": "gpt-image-2.6-flare",
-    "sheet": "fb_street_lab_roof#0",
+    "sheet": "fb_street_lab_roof#1",
     "batch": "fb_street"
    },
    "tile": "xy"
   }
  ],
- "finishedAt": "2026-12-14T07:10:48.477Z"
+ "finishedAt": "2026-12-14T07:39:31.885Z"
 }
