@@ -27,6 +27,7 @@ import { elementsOn } from "../elements/switch";
 import { isLibraryBehavior } from "../compile/elements";
 import { pruneDangling } from "../compile/prune";
 import { decideChoices } from "../compile/deciding";
+import { logicFix, logicOnly } from "./logic";
 import { pick, type JsonSchema } from "../schema/builder";
 import { renameProtected } from "../protected";
 import { applyTextFixes } from "../text/keys";
@@ -293,7 +294,11 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
     const issues = blocking(v.report);
     const classes = new Set(issues.map(classify));
     const fixes: Fix[] = [];
-    if (classes.has("nav")) {
+    // Logic faults only (stages/logic.ts): conditions nothing can satisfy go, and no world seed or count change is tried.
+    if (logicOnly(issues)) {
+      if (applied.includes(logicFix) || !logicFix.apply(spec).changes.length) break;
+      fixes.push(logicFix);
+    } else if (classes.has("nav")) {
       for (const i of issues) if (classify(i) === "nav") {
         const r = regionOf(spec, i);
         if (r) failingRegions.set(r, (failingRegions.get(r) ?? 0) + 1);
@@ -302,7 +307,7 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
       if (stubborn.length && !applied.some((f) => f.name === `simplify:${stubborn.join(",")}`)) fixes.push(regionFix(stubborn));
       else if (ladder.seeds.length < 3) fixes.push(seedFix(ladder.seeds.length + 1));
     }
-    if (classes.has("count") && !applied.some((f) => f.name === "counts")) fixes.push(countFix);
+    if (classes.has("count") && !logicOnly(issues) && !applied.some((f) => f.name === "counts")) fixes.push(countFix);
     if (classes.has("boss")) {
       const ids = [...new Set(issues.filter((i) => classify(i) === "boss").map((i) => /bosses\[(\d+)\]/.exec(i.path)?.[1]).filter(Boolean).map((n) => spec.bosses[Number(n)]?.id).filter((x): x is string => !!x))];
       if (applied.filter((f) => f.name.startsWith("bosses")).length < 2) fixes.push(bossFix(ids.length ? ids : undefined));
@@ -369,7 +374,8 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
       ...(stuckHere.length ? [{ fix: openRegionsFix(stuckHere), seeds: 2, note: "Opening the locked ways where the test player got stuck" }] : []),
       { fix: openFix, seeds: 2, note: "Opening locked ways" },
       ...(elements ? [{ fix: plainFix, seeds: 1, note: "Giving enemies their plain behaviour" }] : []),
-      { fix: layoutFix, seeds: 2, note: "Simplifying the levels" },
+      // Simpler levels cannot mend a logic fault (stages/logic.ts): the step is skipped when that is all that is wrong.
+      ...(logicOnly(blocking(v.report)) ? [] : [{ fix: layoutFix, seeds: 2, note: "Simplifying the levels" }]),
       { fix: softerFix, seeds: 2, note: "Softening the fights" },
       { fix: bareRegionsFix(stuck.length ? stuck : spec.regions.map((r) => r.id), core), seeds: 2, note: "Clearing the stuck spots" },
       { fix: spineFix(false, core), seeds: 3, note: "Keeping the main path only" },
