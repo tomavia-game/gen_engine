@@ -166,6 +166,7 @@ export function checkWaves(ctx: Ctx): void {
   }
   if (!spec.open) checkBossAfterWaves(ctx);
   if (!spec.open) checkWaveRewards(ctx);
+  if (!spec.open) checkGuarded(ctx);
   spec.quests.forEach((q, qi) => q.stages.forEach((s, si) => {
     if (s.objective.type !== "defend" || spec.open) return;
     const path = `quests[${qi}].stages[${si}].objective`;
@@ -224,4 +225,26 @@ function checkWaveRewards(ctx: Ctx): void {
     ctx.add("item.wave_and_chest", `objects[${oi}].item`, `${said(o.item)} is also in ${o.id}, so it can be had before the wave.`,
       `Take the item out of ${o.id}; the wave rule is its source.`);
   });
+}
+
+/** Goal words that promise a defence. */
+const GUARD_RE = /\b(guard|guards|guarding|defend|defends|defending|protect|protects|protecting|keep\b[^.]{0,40}\bsafe)\b/i;
+
+/**
+ * A defend game with nothing to defend (issue #69): the goal (goal sentence, tagline, twist or loop) says to guard
+ * something, the game has pylons (the objects enemies can wear down), and no defend stage names one, so nothing
+ * attacks them and nothing can be lost.
+ */
+function checkGuarded(ctx: Ctx): void {
+  const spec = ctx.spec;
+  const pylons = spec.objects.filter((o) => o.type === "pylon");
+  if (!pylons.length) return;
+  const said = [spec.text.goal, spec.meta.tagline, spec.brief.twist, spec.brief.loop].find((t) => t && GUARD_RE.test(t));
+  if (!said) return;
+  const defended = new Set(spec.quests.flatMap((q) => q.stages).filter((s) => s.objective.type === "defend").map((s) => s.objective.ref));
+  if (pylons.some((p) => defended.has(p.id))) return;
+  const i = spec.objects.indexOf(pylons[0]!);
+  ctx.add("quest.unguarded", `objects[${i}]`,
+    `The game says "${said.slice(0, 120)}", but no defend stage names ${pylons.map((p) => p.id).join(", ")}: nothing attacks them and the game cannot be lost by letting them fall.`,
+    `Add a defend stage on one of them (objective defend, ref the pylon id) in the region where the waves run, or drop the promise to guard them.`);
 }

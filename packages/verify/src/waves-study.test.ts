@@ -45,3 +45,14 @@ describe("item.wave_and_chest (#109)", () => {
     expect(codes(s, "item.wave_and_chest")).toEqual([]);
   });
 });
+
+describe("quest.unguarded (#69)", () => {
+  it("warns on Straw Sentinel: guard the Lantern Pumpkins, three pylons, no defend stage", () => {
+    expect(codes(pumpkinWatch(), "quest.unguarded")).toEqual(["objects[0]"]);
+  });
+  it("is quiet once a defend stage names a pylon", () => {
+    const s = pumpkinWatch();
+    s.quests[0]!.stages.splice(2, 0, { text: "Defend the West Lantern Pumpkin", objective: { type: "defend", ref: "lantern_pumpkin_west", to: "", n: 30 }, then: [] });
+    expect(codes(s, "quest.unguarded")).toEqual([]);
+  });
+});

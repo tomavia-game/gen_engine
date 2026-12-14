@@ -72,6 +72,7 @@ export const CODES = {
   "quest.survive_waves": { severity: "warn", desc: "Survive stages ask for more waves than the game's regions run." },
   "quest.boss_before_waves": { severity: "warn", desc: "A defeat stage follows survive stages in the boss's region, but the boss is in the fight from the start (issue #68)." },
   "item.wave_and_chest": { severity: "warn", desc: "An item a wave_cleared rule gives is also in a treasure beat or chest, so the wave's reward can be had at once (issue #109)." },
+  "quest.unguarded": { severity: "warn", desc: "The game's goal says to guard or defend something and pylons exist, but no defend stage names one: nothing can be lost (issue #69)." },
   "quest.defend_unthreatened": { severity: "error", desc: "A defend stage whose target nothing can attack, so it cannot be lost." },
   "quest.stage_unreachable": { severity: "error", desc: "A quest stage can never be completed." },
 

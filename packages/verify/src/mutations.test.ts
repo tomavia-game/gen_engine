@@ -592,6 +592,15 @@ const cases: Case[] = [
     want: [{ code: "item.wave_and_chest", path: "regions[1].beats[2]" }],
   },
   {
+    // #69: the goal says guard, pylons exist, no defend stage names one.
+    name: "a defend game with nothing to defend", fixture: L,
+    mutate: (s) => {
+      s.text.goal = "Guard the Beacon Stone through the night.";
+      s.objects.push(make.object({ id: "beacon_stone", type: "pylon", name: "Beacon Stone", region: "lowmarsh" }));
+    },
+    want: [{ code: "quest.unguarded", path: "objects[2]" }],
+  },
+  {
     // #36: the winning quest's choice stage, two options with different outcome flags nothing reads, same result.
     name: "a final choice that decides nothing; a label that spoils it", fixture: L,
     mutate: (s) => {
