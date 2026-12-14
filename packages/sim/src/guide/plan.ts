@@ -340,7 +340,15 @@ export class Planner {
     // whom is one of those asked for: the step is to defeat them, and the reason says the door opens then.
     // Without it the guide pointed through the wall at a foe in the next room and the player (and the bot: a
     // stored game softlocked there) could not tell why the door was shut.
-    if (refs.length && this.guiding) {
+    // Only when none of those asked for shares the player's room (without rooms: stands near): with one at hand
+    // (the player's own room, while a later sealed room holds other foes behind its shut door) the step stays
+    // the foe asked for.
+    const proom = this.g.roomOf(c.px, this.g.side ? c.py - 0.1 : c.py);
+    const atHand = near.some((n) => {
+      const e = this.g.get(n.id);
+      return proom ? e?.room === proom : Math.abs(n.x - c.px) < 12 && Math.abs(n.y - c.py) < 9;
+    });
+    if (refs.length && this.guiding && !atHand) {
       const all = this.g.d.state.entities as Entity[];
       for (const d of all) {
         const gate = d.obj?.gate as GateSpec | null | undefined;
