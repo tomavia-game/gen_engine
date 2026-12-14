@@ -98,6 +98,8 @@ describe("the setting of an open world", () => {
       "Defend the lunar colony.",
       "Raid the witches' moon base in the old wood.",
       "Take the bus to the ring road station.",
+      "Unload at the ring docks before the tide turns.",
+      "A harbour city built on a ring by the sea, with a ring dock and a ring port.",
       "Run from the police station to the train station.",
       "Tune in to the radio station.",
       "Grab a mars bar at the petrol station.",

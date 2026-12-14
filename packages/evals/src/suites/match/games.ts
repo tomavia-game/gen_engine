@@ -10,7 +10,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseSpec, type AssetManifest, type GameSpec } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
-import { entitySlots, type SlotNeed } from "@gen/pipeline/assets/slots";
+import type { SlotNeed } from "@gen/pipeline/assets/slots";
 import { entityNeeds, resolveNeeds, type Candidate } from "@gen/pipeline/assets/offline";
 
 const here = path.dirname(fileURLToPath(import.meta.url));

@@ -92,17 +92,24 @@ export function appendLock(library: string): string[] {
 }
 
 /**
- * The file name a picture may be written to: its own when that name is not locked (or holds these very bytes),
- * else the first `_rN` name that is neither locked nor on disk.
+ * The file name a picture may be written to. Its own name when that name is not locked. When it is locked: the
+ * newest redraw (`_rN`) if that already holds these very bytes (a reprocess writes nothing new), else the next
+ * free `_rN`. Once a redraw exists the base name is retired for good: the entry never moves back to it, even if
+ * the base file holds the same bytes (the chef's old name does, and stored games must not be sent back to a name
+ * that caches hold with another picture).
  */
 export function freeFile(library: string, file: string, bytes: Uint8Array, lock = readLock(library)): string {
-  const locked = lock.get(file);
-  if (!locked) return file;
-  if (locked.size === bytes.length && locked.sha256 === createHash("sha256").update(bytes).digest("hex")) return file;
   const dot = file.lastIndexOf(".");
   const stem = file.slice(0, dot).replace(/_r\d+$/, ""), ext = file.slice(dot);
-  for (let n = 1; ; n++) {
-    const next = `${stem}_r${n}${ext}`;
-    if (!lock.has(next) && !existsSync(join(library, next))) return next;
-  }
+  const base = `${stem}${ext}`;
+  const same = (f: string): boolean => {
+    const l = lock.get(f);
+    if (l) return l.size === bytes.length && l.sha256 === createHash("sha256").update(bytes).digest("hex");
+    return existsSync(join(library, f)) && Buffer.compare(readFileSync(join(library, f)), bytes) === 0;
+  };
+  const taken = (f: string) => lock.has(f) || existsSync(join(library, f));
+  let newest = 0;
+  for (let n = 1; taken(`${stem}_r${n}${ext}`); n++) newest = n;
+  if (!newest) return !lock.has(base) || same(base) ? base : `${stem}_r1${ext}`;
+  return same(`${stem}_r${newest}${ext}`) ? `${stem}_r${newest}${ext}` : `${stem}_r${newest + 1}${ext}`;
 }
