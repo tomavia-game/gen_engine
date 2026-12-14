@@ -6,7 +6,7 @@ import type { TelemetryBatch } from "@gen/spec";
 import { parseCalibration, parseGameSummary, parseLessons, parseTelemetryIndex } from "@gen/spec";
 import { canonical, newGameAcc, type GameAcc } from "./acc";
 import { memoryFs, runExport as runWith, utcDay, type ExportFs, type ExportOptions, type PendingStore, type RawSource } from "./export";
-import { SAMPLE_GAME, closedFor, foldThrough, synthNewSender, synthSessions, type SynthGame } from "./testing";
+import { SAMPLE_GAME, closedFor, foldThrough, synthNewSender, synthSessions, totalPlay, type SynthGame } from "./testing";
 
 const DAY = 86_400_000;
 const T0 = Date.UTC(2026, 11, 10, 6);
@@ -103,7 +103,9 @@ describe("runExport", () => {
     expect(first.read).toBeLessThan(DATA.length);
     const second = await runExport({ source: sourceOf(DATA), dir: DIR, now: END, fs: two });
     expect(first.read + second.read).toBe(DATA.length);
-    expect(snapshot(two)).toEqual(snapshot(one));
+    // What is released when depends on the split (a file changes only in groups of new people);
+    // the play itself, released plus held, does not.
+    expect(totalPlay(two.files, DIR)).toEqual(totalPlay(one.files, DIR));
     expect(JSON.parse(two.files.get("/t/state.json")!).exports).toBe(2);
   });
 
@@ -148,7 +150,7 @@ describe("runExport", () => {
     expect(r.read).toBe(DATA.length - 60);
     const ref = memoryFs();
     await runExport({ source: sourceOf(DATA), dir: DIR, now: END, fs: ref });
-    expect(snapshot(fs)).toEqual(snapshot(ref));
+    expect(totalPlay(fs.files, DIR)).toEqual(totalPlay(ref.files, DIR));
   });
 
   it("starts a corrupted game file over and says so", async () => {
@@ -175,11 +177,13 @@ describe("runExport", () => {
     };
     await expect(runExport({ source: sourceOf(DATA.slice(0, 70)), dir: DIR, now: END, fs: failing })).rejects.toThrow("disk full");
     const r = await runExport({ source: sourceOf(DATA), dir: DIR, now: END, fs });
-    expect(r.skipped).toBe(30);
-    expect(r.read).toBe(DATA.length - 70);
+    // The failed run stored its private position but its state.json never landed, so the next
+    // run is made from where the failed one started; the held play's own cursors skip what the
+    // failed run had already saved there.
+    expect(r.read + r.skipped).toBe(DATA.length - 40);
     const ref = memoryFs();
     await runExport({ source: sourceOf(DATA), dir: DIR, now: END, fs: ref });
-    expect(snapshot(fs)).toEqual(snapshot(ref));
+    expect(totalPlay(fs.files, DIR)).toEqual(totalPlay(ref.files, DIR));
   });
 
   it("writes real files through Node's file system", async () => {
@@ -191,7 +195,9 @@ describe("runExport", () => {
       const r = await runExport({ source: sourceOf(DATA), dir, now: END, baselines: async () => null });
       expect(r.wrote.length).toBe(7);
       expect((await readdir(join(dir, "games"))).sort()).toEqual(["citygame7.json", "gamealpha1.json"]);
-      expect(JSON.parse(await readFile(join(dir, "state.json"), "utf8")).cursor.key).toBe(DATA[DATA.length - 1]!.key);
+      // The committed state names the day only; the exact position is in the private folder.
+      expect(JSON.parse(await readFile(join(dir, "state.json"), "utf8")).cursor).toEqual({ day: utcDay(DATA[DATA.length - 1]!.receivedAt), key: "" });
+      expect(JSON.parse(await readFile(join(dir, "pending", "cursor.json"), "utf8")).cursor.key).toBe(DATA[DATA.length - 1]!.key);
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
@@ -239,7 +245,8 @@ describe("games under the floor", () => {
     const all = [...early, ...rowsOf(of(2), T0 + 2 * DAY)];
     const r2 = await runExport({ source: sourceOf(all), dir: DIR, now: T0 + 3 * DAY, fs, pending });
     expect(r2.games).toEqual(["gamealpha1"]);
-    expect(pending.map.size).toBe(0);
+    // Nothing is held any more; the entry keeps only the position and the release it belongs to.
+    expect(pending.map.get("gamealpha1")).toMatchObject({ versions: {}, base: 1 });
     const game = parseGameSummary(JSON.parse(fs.files.get("/t/games/gamealpha1.json")!))!;
     expect(game.fared.sessions).toBe(3);
     expect(game.heat.length).toBe(1);
@@ -247,6 +254,128 @@ describe("games under the floor", () => {
     for (const b of batches) foldBatch(direct, b);
     expect(game.acc).toEqual(canonical(direct));
     expect(parseTelemetryIndex(JSON.parse(fs.files.get("/t/index.json")!)).games.map((g) => g.game)).toEqual(["gamealpha1"]);
+  });
+
+  it("a released file changes only when three new people have arrived, never by one person's play (review m2-telemetry M2)", async () => {
+    const fs = memoryFs();
+    const first = synthSessions(SAMPLE_GAME, 4, 31);
+    const later = synthSessions(SAMPLE_GAME, 3, 32);
+    const sid = [...new Set(later.map((b) => b.s))];
+    const day = (n: number) => T0 + n * DAY;
+    let data = rowsOf(first, T0);
+    const r1 = await runExport({ source: sourceOf(data), dir: DIR, now: day(1), fs });
+    expect(r1.games).toEqual(["gamealpha1"]);
+    const committed = () => [...fs.files.entries()].filter(([k]) => !k.includes("/pending/") && !k.endsWith("/state.json")).sort();
+    const before = committed();
+    const file1 = parseGameSummary(JSON.parse(fs.files.get("/t/games/gamealpha1.json")!))!;
+    expect(file1.releases).toBe(1);
+
+    // One more person plays: no committed file of the game changes, the play waits privately.
+    data = [...data, ...rowsOf(later.filter((b) => b.s === sid[0]), day(2))];
+    const r2 = await runExport({ source: sourceOf(data), dir: DIR, now: day(3), fs });
+    expect(r2.read).toBeGreaterThan(0);
+    expect(r2.games).toEqual([]);
+    expect(r2.pending).toEqual(["gamealpha1"]);
+    expect(r2.wrote).toEqual(["state.json"]);
+    expect(committed()).toEqual(before);
+    // A second: still nothing.
+    data = [...data, ...rowsOf(later.filter((b) => b.s === sid[1]), day(4))];
+    const r3 = await runExport({ source: sourceOf(data), dir: DIR, now: day(5), fs });
+    expect(r3.games).toEqual([]);
+    expect(committed()).toEqual(before);
+    // The third: the three are released together, and nothing is left held.
+    data = [...data, ...rowsOf(later.filter((b) => b.s === sid[2]), day(6))];
+    const r4 = await runExport({ source: sourceOf(data), dir: DIR, now: day(7), fs });
+    expect(r4.games).toEqual(["gamealpha1"]);
+    const file2 = parseGameSummary(JSON.parse(fs.files.get("/t/games/gamealpha1.json")!))!;
+    expect(file2.releases).toBe(2);
+    expect(file2.fared.sessions).toBe(7);
+    expect(file2.fared.people! - file1.fared.people!).toBe(3);
+    const direct = newGameAcc("gamealpha1");
+    for (const b of [...first, ...later]) foldBatch(direct, b);
+    expect(file2.acc).toEqual(canonical(direct));
+  });
+
+  it("commits the day it read to and never the key, which holds the minute a batch arrived", async () => {
+    const fs = memoryFs();
+    const data = rowsOf(synthSessions(SAMPLE_GAME, 4, 33), T0);
+    const r = await runExport({ source: sourceOf(data), dir: DIR, now: T0 + DAY, fs });
+    const last = data[data.length - 1]!;
+    expect(r.cursor).toEqual({ day: last.day, key: last.key });
+    for (const [path, text] of fs.files) {
+      if (path.includes("/pending/")) continue;
+      expect(text, path).not.toContain(last.key);
+      expect(text, path).not.toContain(last.key.split("#")[0]!);
+    }
+    expect(JSON.parse(fs.files.get("/t/state.json")!).cursor).toEqual({ day: last.day, key: "" });
+    expect(parseGameSummary(JSON.parse(fs.files.get("/t/games/gamealpha1.json")!))!.cursor).toEqual({ day: last.day, key: "" });
+    expect(JSON.parse(fs.files.get("/t/pending/cursor.json")!)).toEqual({ v: 1, exports: 1, cursor: { day: last.day, key: last.key }, prev: null });
+  });
+
+  it("a run whose files were never committed is made again from where it started; a state written with the exact key is still read", async () => {
+    // A failed push: the private position is one export ahead of the committed state.
+    const data = rowsOf(synthSessions(SAMPLE_GAME, 6, 34), T0);
+    const fs = memoryFs();
+    const cut = Math.floor(data.length / 2);
+    await runExport({ source: sourceOf(data.slice(0, cut)), dir: DIR, now: T0 + DAY, fs });
+    const pushed = new Map(fs.files);
+    await runExport({ source: sourceOf(data), dir: DIR, now: T0 + DAY, fs });
+    // The second run's files and private writes are lost, all but its private position.
+    const position = fs.files.get("/t/pending/cursor.json")!;
+    fs.files.clear();
+    for (const [k, v] of pushed) fs.files.set(k, v);
+    fs.files.set("/t/pending/cursor.json", position);
+    const again = await runExport({ source: sourceOf(data), dir: DIR, now: T0 + DAY, fs });
+    expect(again.read + again.skipped).toBe(data.length - cut);
+    const ref = memoryFs();
+    await runExport({ source: sourceOf(data), dir: DIR, now: T0 + DAY, fs: ref });
+    expect(totalPlay(fs.files, DIR)).toEqual(totalPlay(ref.files, DIR));
+
+    // A state.json from before the exact position became private, and no private position yet.
+    const old = memoryFs();
+    old.files.set("/t/state.json", JSON.stringify({ v: 1, cursor: { day: data[cut - 1]!.day, key: data[cut - 1]!.key }, exports: 1, lastExportAt: null }));
+    const r = await runExport({ source: sourceOf(data), dir: DIR, now: T0 + DAY, fs: old });
+    expect(r.read + r.skipped).toBe(data.length - cut);
+    expect(JSON.parse(old.files.get("/t/state.json")!)).toMatchObject({ exports: 2, cursor: { key: "" } });
+  });
+
+  it("drops held play that a lost run already released into the file, instead of counting it twice", async () => {
+    const fs = memoryFs();
+    const pending = memoryPending();
+    const data = rowsOf(synthSessions(SAMPLE_GAME, 2, 35), T0);
+    await runExport({ source: sourceOf(data), dir: DIR, now: T0 + DAY, fs, pending });
+    const stale = structuredClone(pending.map.get("gamealpha1")!);
+    const more = [...data, ...rowsOf(synthSessions(SAMPLE_GAME, 2, 36), T0 + 2 * DAY)];
+    const r2 = await runExport({ source: sourceOf(more), dir: DIR, now: T0 + 3 * DAY, fs, pending });
+    expect(r2.games).toEqual(["gamealpha1"]);
+    // The release's private writes were lost: the store still holds the two sessions the file now has.
+    pending.map.set("gamealpha1", stale);
+    const third = [...more, ...rowsOf(synthSessions(SAMPLE_GAME, 3, 37), T0 + 4 * DAY)];
+    const r3 = await runExport({ source: sourceOf(third), dir: DIR, now: T0 + 5 * DAY, fs, pending });
+    expect(r3.problems.join(" ")).toMatch(/belong to an earlier version of its file/);
+    expect(parseGameSummary(JSON.parse(fs.files.get("/t/games/gamealpha1.json")!))!.fared.sessions).toBe(7);
+  });
+
+  it("stops at the row budget with the cursor on the last row read, and the next runs work the backlog off", async () => {
+    const data = rowsOf(synthSessions(SAMPLE_GAME, 8, 38), T0);
+    const fs = memoryFs();
+    const budget = Math.ceil(data.length / 3);
+    const r1 = await runExport({ source: sourceOf(data), dir: DIR, now: T0 + DAY, fs, maxRows: budget, pageSize: 7 });
+    expect(r1.more).toBe(true);
+    expect(r1.read + r1.skipped).toBe(budget);
+    expect(r1.cursor!.key).toBe(data[budget - 1]!.key);
+    let runs = 1;
+    for (;;) {
+      const r = await runExport({ source: sourceOf(data), dir: DIR, now: T0 + DAY, fs, maxRows: budget, pageSize: 7 });
+      runs++;
+      if (!r.more) break;
+      expect(runs).toBeLessThan(10);
+    }
+    expect(runs).toBe(3);
+    const ref = memoryFs();
+    const whole = await runExport({ source: sourceOf(data), dir: DIR, now: T0 + DAY, fs: ref });
+    expect(whole.more).toBe(false);
+    expect(totalPlay(fs.files, DIR)).toEqual(totalPlay(ref.files, DIR));
   });
 
   it("are kept in dir/pending/ without a pending store, and left out of the index", async () => {

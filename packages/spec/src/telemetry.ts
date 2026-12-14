@@ -635,8 +635,18 @@ export const GameSummary = z.object({
     /** Rebinds of the action per session (the recorder reports each change once), at most 1. */
     rebound: z.record(z.string(), Share),
   }),
-  /** How far the export had read when it wrote this file (the same as `state.json`), so a lost state file can be recovered. */
+  /**
+   * The UTC day the export had read to when it wrote this file. `key` is "" in files written since
+   * the exact position moved to the export's private state (it dated the last play to the minute).
+   */
   cursor: z.object({ day: z.string(), key: z.string() }).nullable().optional(),
+  /**
+   * How many times this file's numbers were released. A file changes only when at least
+   * TELEMETRY_LIMITS.minPeopleForGame new people (or that many new automated sessions) arrived
+   * since the last release, so two versions of it never differ by one person's play. Absent in
+   * files written before it existed.
+   */
+  releases: z.number().int().min(0).optional(),
   /**
    * Sessions played by automation (the header's `auto`), kept apart from people's: every other
    * section of the file is people's play only. Absent in files written before it existed.

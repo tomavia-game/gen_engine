@@ -8,7 +8,7 @@ import { foldBatch, newGameAcc, type GameAcc } from "./acc";
 import { allowedGridShape, sanitizeBatch } from "./closed";
 import { memoryFs, runExport, utcDay, type ExportOptions } from "./export";
 import { SESSION_CAPS, SessionGuard, fitSessionState } from "./session";
-import { closedFor, synthSessions, type SynthGame } from "./testing";
+import { closedFor, synthSessions, totalPlay, type SynthGame } from "./testing";
 
 const NOW = Date.UTC(2026, 11, 14, 12);
 const DIR = "/t";
@@ -103,8 +103,8 @@ describe("the per-session guard", () => {
     await run(rs.slice(0, rs.length - 150), fs);
     expect(fs.files.get(`${DIR}/pending/sessions.json`)).toContain(HOSTILE);
     await run(rs, fs);
-    const pick = (f: Map<string, string>) => [...f.entries()].filter(([k]) => !k.endsWith("state.json") && !k.includes("/pending/")).sort();
-    expect(pick(fs.files)).toEqual(pick(one.fs.files));
+    // Released plus held play is the same however the batches are split across runs.
+    expect(totalPlay(fs.files, DIR)).toEqual(totalPlay(one.fs.files, DIR));
   });
 
   it("drops a repeated seq, and replays (n 2..99) do not enter the median histogram", () => {

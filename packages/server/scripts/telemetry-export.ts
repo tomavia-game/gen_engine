@@ -5,7 +5,8 @@
  *   STORAGE=local pnpm --filter @gen/server telemetry:export     # reads .data/telemetry/
  *   STORAGE=aws TABLE_NAME=... BUCKET_NAME=... CDN_BASE=... pnpm --filter @gen/server telemetry:export
  *
- * Env: TELEMETRY_DIR (default <repo>/telemetry), TELEMETRY_SETTLE_MS (default three minutes;
+ * Env: TELEMETRY_EXPORT_MAX_ROWS (raw rows one run reads at most; default 25,000, the next run goes on),
+ * TELEMETRY_DIR (default <repo>/telemetry), TELEMETRY_SETTLE_MS (default three minutes;
  * 0 in local tests so a batch just written is read; with STORAGE=aws never below 90 s, one
  * minute of arrival plus the API's timeout: see telemetryKey in src/storage/types.ts),
  * TELEMETRY_EXPORT_WRITE (1 only in the workflow on main), TELEMETRY_PRIVATE_OUTBOX (a file
@@ -32,11 +33,11 @@
  *
  * Lines beginning "notice:" or "warning:" become annotations in the workflow.
  */
-import { join, relative, resolve } from "node:path";
+import { join, resolve } from "node:path";
 import * as specModule from "@gen/spec";
 import { findRepoRoot, loadConfig } from "../src/config";
 import { createStorage } from "../src/storage";
-import { exportMode, exportSettleMs } from "../src/telemetryExport";
+import { exportMaxRows, exportMode, exportSettleMs, outboxPathProblem } from "../src/telemetryExport";
 import { exportTelemetryRun } from "../src/telemetryExportRun";
 
 process.env.STORAGE ??= "local";
@@ -49,11 +50,12 @@ if (settle.raised) console.log(`warning: TELEMETRY_SETTLE_MS is below one minute
 const mode = exportMode({ storage: config.storage, write: process.env.TELEMETRY_EXPORT_WRITE?.trim() === "1", dir, repoTelemetryDir });
 const outboxRaw = process.env.TELEMETRY_PRIVATE_OUTBOX?.trim();
 const outbox = outboxRaw ? resolve(outboxRaw) : undefined;
-if (outbox && !relative(findRepoRoot(), outbox).startsWith("..")) {
-  // It holds session ids: it must never be where `git add -A telemetry` or anything else could commit it.
-  console.log("warning: TELEMETRY_PRIVATE_OUTBOX must be outside the repository; nothing was exported");
+const outboxProblem = outbox ? outboxPathProblem(findRepoRoot(), outbox) : null;
+if (outboxProblem) {
+  console.log(`warning: ${outboxProblem}; nothing was exported`);
   process.exit(1);
 }
+const maxRows = exportMaxRows(process.env.TELEMETRY_EXPORT_MAX_ROWS);
 if (!mode.dryRun && config.storage === "aws" && !outbox) {
   console.log("warning: a writing run against AWS without TELEMETRY_PRIVATE_OUTBOX writes production's private state before the files are committed");
 }
@@ -76,6 +78,7 @@ const { liveFailed } = await exportTelemetryRun({
   ...(typeof paceKind === "function" ? { stepKind: (objective: string) => paceKind(objective) } : {}),
   log: (line) => console.log(line),
   ...(outbox ? { outbox } : {}),
+  ...(maxRows !== undefined ? { maxRows } : {}),
 }).catch((err: unknown) => {
   console.log(`warning: the telemetry export stopped before moving its cursor: ${(err as Error)?.message ?? String(err)}`);
   process.exit(1);

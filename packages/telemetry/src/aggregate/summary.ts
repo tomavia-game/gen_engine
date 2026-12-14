@@ -424,6 +424,10 @@ export function summarizeGame(
      * rows are the missions the accumulator has seen.
      */
     closed?: MissionSet | null;
+    /** The closed set of the version the automated sessions played, for the automated missions (default: `closed`). */
+    autoClosed?: MissionSet | null;
+    /** The file's release count (export.ts). */
+    releases?: number;
   } = {},
 ): GameSummary {
   const anyHuman = humanView(acc, epochs);
@@ -506,7 +510,8 @@ export function summarizeGame(
       rebound,
     },
     cursor,
-    automated: automatedOf(av, opts.closed),
+    ...(opts.releases !== undefined ? { releases: opts.releases } : {}),
+    automated: automatedOf(av, opts.autoClosed !== undefined ? opts.autoClosed : opts.closed),
     acc: canonical(withoutEarlyPositions(acc, TELEMETRY_LIMITS.minSessionsForPositions)),
   });
 }

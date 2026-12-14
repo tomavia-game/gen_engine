@@ -84,7 +84,8 @@ describe("play telemetry from the route to the files", () => {
     await post(sessions[2]!, "203.0.113.9");
     const second = await exportNow();
     expect(second.games).toEqual([GAME]);
-    expect(await storage.getTelemetryPending(GAME)).toBeNull();
+    // Nothing is held any more; the entry keeps only the position and the release it belongs to.
+    expect(await storage.getTelemetryPending(GAME)).toMatchObject({ versions: {}, base: 1 });
     const summary = GameSummary.parse(JSON.parse(readFileSync(join(out, "games", `${GAME}.json`), "utf8")));
     expect(summary.fared.sessions).toBe(TELEMETRY_LIMITS.minSessionsForPositions);
     expect(summary.stages.length).toBeGreaterThan(0);
@@ -200,7 +201,7 @@ describe("the export's dry run (code review 3, m2)", () => {
     expect(b.report.games).toEqual([GAME]);
     expect(b.report.live).not.toBeNull();
     expect(readFileSync(join(scratch, "games", `${GAME}.json`), "utf8")).toContain(GAME);
-    expect(readFileSync(join(scratch, "pending", `${GAME}.json`), "utf8")).toBe("null");
+    expect(JSON.parse(readFileSync(join(scratch, "pending", `${GAME}.json`), "utf8"))).toMatchObject({ versions: {}, base: 1 });
     expect(await deps.storage.getPlayData()).toBeNull();
     expect(await deps.storage.getTelemetryPending(GAME)).not.toBeNull();
     expect(lines.some((l) => l.includes("stored the live play data"))).toBe(false);
@@ -219,7 +220,7 @@ describe("the export's dry run (code review 3, m2)", () => {
       storage: deps.storage, mode: exportMode({ storage: "aws", write: true, dir: repo, repoTelemetryDir: repo }), dir: repo, now: Date.now(), settleMs: 0, log: () => {},
     });
     expect(d.report.games).toEqual([GAME]);
-    expect(await deps.storage.getTelemetryPending(GAME)).toBeNull();
+    expect(await deps.storage.getTelemetryPending(GAME)).toMatchObject({ versions: {}, base: 1 });
     expect(await deps.storage.getPlayData()).not.toBeNull();
   });
 });

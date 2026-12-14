@@ -424,13 +424,16 @@ describe("one sender cannot move a game's summary alone (people floors)", () => 
     expect(held.auto).toBeUndefined();
     expect(held.versions["1"]!.ses).toBe(4);
     expect(held.versions["1"]!.people).toBe(2);
-    // A third person arrives: the people's sections appear and the private copy goes.
+    // A third person arrives: the people's sections appear and nothing stays held.
     const third = { batches: synthSessions(honest(id), 1, 142), isNew: () => true };
     const more = [...rows, ...rowsWithPeople([third]).map((r, i) => ({ ...r, key: `${String(NOW - 3_600_000 + i).padStart(15, "0")}#x${i}`, receivedAt: NOW - 3_600_000 + i, day: utcDay(NOW - 3_600_000 + i) }))];
     await runExport({ source: sourceOf(more), dir: DIR, now: NOW, fs, closed: async () => CLOSED, pending: store });
     const after = GameSummary.parse(JSON.parse(fs.files.get(`${DIR}/games/${id}.json`)!));
     expect(after.fared).toMatchObject({ sessions: 5, people: 3, confidence: "low" });
-    expect(pending.has(id)).toBe(false);
+    // Nothing is held any more: the private entry keeps only the position and the release it belongs to.
+    expect(pending.get(id)!.versions).toEqual({});
+    expect(pending.get(id)!.auto).toBeUndefined();
+    expect(pending.get(id)!.base).toBe(after.releases);
   });
 
   it("auto is what the client says, so it never raises a person count: 100 auto sessions marked newSender give people 0 and reach no index row, lesson, calibration or G block", async () => {

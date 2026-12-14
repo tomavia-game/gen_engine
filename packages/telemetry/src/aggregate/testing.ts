@@ -6,7 +6,7 @@
  * recorder (W1's `recordBotSession`) complement these; these are cheap and exactly known.
  */
 import { telemetryKindOf, type GameSpec, type TelemetryBatch, type TelemetryEvent, type TelemetryKind } from "@gen/spec";
-import { foldBatch, newGameAcc, type GameAcc } from "./acc";
+import { canonical, foldBatch, isGameAcc, loadAcc, mergeAcc, newGameAcc, type GameAcc } from "./acc";
 import { allowedGridShape, sanitizeBatch, type ClosedSet } from "./closed";
 import { SessionGuard } from "./session";
 
@@ -399,4 +399,26 @@ export function synthFromSpec(
     foes: spec.enemies.map((e) => e.id),
     ...(opts.auto ? { auto: true } : {}),
   };
+}
+
+/**
+ * Every game's play as an export folder holds it: what its file released plus what waits in
+ * `dir/pending/`, merged. How a run of batches is split across exports changes what is released
+ * when, never this total.
+ */
+export function totalPlay(files: ReadonlyMap<string, string>, dir: string): Record<string, GameAcc> {
+  const out: Record<string, GameAcc> = {};
+  const add = (game: string, value: unknown) => {
+    if (!isGameAcc(value, game)) return;
+    const { seen: _seen, base: _base, ...acc } = loadAcc(value);
+    out[game] = mergeAcc(out[game] ?? newGameAcc(game), acc);
+  };
+  for (const [path, text] of files) {
+    const m = /\/(games|pending)\/([a-z0-9]{8,32})\.json$/.exec(path);
+    if (!m || !path.startsWith(`${dir}/`)) continue;
+    const json = JSON.parse(text) as { acc?: unknown } | null;
+    add(m[2]!, m[1] === "games" ? json?.acc : json);
+  }
+  for (const game of Object.keys(out)) out[game] = canonical(out[game]!);
+  return out;
 }

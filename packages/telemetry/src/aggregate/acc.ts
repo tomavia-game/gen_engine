@@ -195,6 +195,13 @@ export interface GameAcc {
    * was saved at, so a repeated run does not fold a batch into it twice. Never in a file.
    */
   seen?: { day: string; key: string } | null;
+  /**
+   * Only on an accumulator held in the export's private pending store: the `releases` count of
+   * the game's file this play waits on top of (0 with no file). When the file has moved on, the
+   * held play was already released by a run whose private writes were lost, and it is dropped
+   * instead of being counted twice. Never in a file.
+   */
+  base?: number;
 }
 
 /** People's sessions that began play, over every version. */

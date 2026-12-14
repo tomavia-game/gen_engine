@@ -7,7 +7,7 @@
  *     pnpm --filter @gen/server telemetry:export:commit
  *
  * Env: TELEMETRY_PRIVATE_OUTBOX (required: the file the export wrote), TELEMETRY_DIR (default
- * <repo>/telemetry: its state.json must carry the outbox's cursor, so an outbox is never
+ * <repo>/telemetry: its state.json must carry the outbox's cursor and export number, so an outbox is never
  * applied over files of another run).
  *
  * Every write is a whole-value put or a delete, so running it twice on one outbox is safe. On
@@ -18,7 +18,7 @@ import { readFile, rm } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { findRepoRoot, loadConfig } from "../src/config";
 import { createStorage } from "../src/storage";
-import { applyOutbox, parseOutbox, sameCursor, stateCursor } from "../src/telemetryOutbox";
+import { applyOutbox, parseOutbox, sameCursor, stateCursor, stateExports } from "../src/telemetryOutbox";
 
 process.env.STORAGE ??= "local";
 const fail = (why: string): never => {
@@ -47,6 +47,10 @@ try {
 }
 if (outbox!.ops.length > 0 && !sameCursor(outbox!.cursor, committed ?? null)) {
   fail(`the outbox was made at cursor ${JSON.stringify(outbox!.cursor)} but telemetry/state.json is at ${JSON.stringify(committed ?? null)}`);
+}
+// The cursor names only a day; the export's number tells two runs of one day apart.
+if (outbox!.ops.length > 0 && outbox!.exports !== undefined && stateExports(state) !== outbox!.exports) {
+  fail(`the outbox belongs to export ${outbox!.exports} but telemetry/state.json is at export ${stateExports(state) ?? "none"}`);
 }
 
 const storage = createStorage(loadConfig());

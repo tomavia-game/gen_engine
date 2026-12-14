@@ -48,6 +48,11 @@ export interface PrivateOutbox {
   madeAt: number;
   /** The export's cursor: the commit script checks it against the committed state.json. */
   cursor: { day: string; key: string } | null;
+  /**
+   * The export's number, which state.json carries too. The cursor names only a day, so two runs
+   * of one day share it; the number tells them apart. Absent in an outbox made before it existed.
+   */
+  exports?: number;
   ops: PrivateOp[];
 }
 
@@ -174,6 +179,7 @@ export function parseOutbox(text: string): PrivateOutbox {
   }
   if (!x || x.v !== 1 || typeof x.madeAt !== "number" || !Array.isArray(x.ops)) throw new Error("the outbox is not an export outbox");
   if (x.cursor !== null && (typeof x.cursor?.day !== "string" || typeof x.cursor?.key !== "string")) throw new Error("the outbox's cursor is unreadable");
+  if (x.exports !== undefined && !Number.isInteger(x.exports)) throw new Error("the outbox's export number is unreadable");
   for (const op of x.ops) {
     const ok =
       ((op?.op === "pending.put" || op?.op === "pending.delete") && typeof op.game === "string" && /^[a-z0-9]{8,32}$/.test(op.game)) ||
@@ -189,6 +195,13 @@ export function stateCursor(text: string | null): { day: string; key: string } |
   if (text === null) return null;
   const s = JSON.parse(text) as { cursor?: { day?: unknown; key?: unknown } | null };
   return s.cursor && typeof s.cursor.day === "string" && typeof s.cursor.key === "string" ? { day: s.cursor.day, key: s.cursor.key } : null;
+}
+
+/** The export number of a committed state.json (null when there is none or it has none). */
+export function stateExports(text: string | null): number | null {
+  if (text === null) return null;
+  const n = (JSON.parse(text) as { exports?: unknown }).exports;
+  return typeof n === "number" ? n : null;
 }
 
 export function sameCursor(a: PrivateOutbox["cursor"], b: PrivateOutbox["cursor"]): boolean {

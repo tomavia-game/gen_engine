@@ -10,7 +10,7 @@
  * 5, finding 4); without it (local storage) it applies them itself once the files are written.
  * A dry run records nothing and writes no outbox.
  */
-import { closedSetFromSpec, fitSessionState, runExport, type ExportReport, type GameAcc } from "@gen/telemetry";
+import { closedSetFromSpec, fitSessionState, publicCursor, runExport, type ExportReport, type GameAcc, type PrivateCursor } from "@gen/telemetry";
 import type { Storage } from "./storage/types";
 import {
   DRY_RUN_NOTICE,
@@ -34,6 +34,36 @@ export const DRY_RUN_GUARD_FILE = "session-guard.json";
 /** The guard state's budget (fitSessionState); the AWS adapter chunks it, so this bounds the export's memory and the read, not an item. */
 export const SESSION_GUARD_MAX_BYTES = 2_000_000;
 
+/**
+ * The export's exact position (runExport's CursorStore), in the pending store under an id no
+ * game can have (game ids are 8 to 32 characters). Unlike the rest of the private state it is
+ * written by the export itself, before the files are committed: it carries the run's number,
+ * and a position whose run was never pushed is not used (startCursor in @gen/telemetry).
+ */
+export const PRIVATE_CURSOR_ID = "cursor";
+/** A dry run's copy of that position, in its own pending/ folder (hyphenated like the guard file). */
+export const DRY_RUN_CURSOR_FILE = "cursor-private.json";
+/** The pending id the permission probe deletes; no game can have it and nothing is ever stored under it. */
+export const PROBE_ID = "probe";
+
+/**
+ * Makes, before anything is read or written, one harmless call of every kind a writing run and
+ * its apply step make on the private table and have no other early use: a delete of a key that
+ * cannot exist, and the guard's query. A refused permission then stops the run at its start with
+ * a plain line, instead of after the files are pushed with the private state half applied.
+ */
+export async function probeExportPermissions(storage: Pick<Storage, "deleteTelemetryPending" | "getTelemetryGuard">): Promise<void> {
+  const tried = async (what: string, call: () => Promise<unknown>) => {
+    try {
+      await call();
+    } catch (err) {
+      throw new Error(`the export may not ${what} on the private table (${(err as Error)?.name ?? "error"}); nothing was read or written`);
+    }
+  };
+  await tried("delete an item", () => storage.deleteTelemetryPending(PROBE_ID));
+  await tried("query the session guard", () => storage.getTelemetryGuard());
+}
+
 export interface ExportRunOptions {
   storage: Storage;
   mode: ExportMode;
@@ -52,6 +82,8 @@ export interface ExportRunOptions {
    * the storage; scripts/telemetry-export-commit.ts applies them. Ignored by a dry run.
    */
   outbox?: string;
+  /** Raw rows this run reads at most (default: runExport's MAX_ROWS). */
+  maxRows?: number;
 }
 
 export interface ExportRunResult {
@@ -62,6 +94,11 @@ export interface ExportRunResult {
   outbox: PrivateOutbox | null;
 }
 
+/** The line a run prints for a game that got automated batches in it. */
+export function automatedLine(a: ExportReport["auto"][number]): string {
+  return `notice: automated play of ${a.game}, all runs so far: ${a.batches} batches, ${a.sessions} sessions began, ${a.won} won, ${a.stages} stages with data`;
+}
+
 /** Runs the export. A failing storage read rejects before the cursor moves (the caller reports it). */
 export async function exportTelemetryRun(opts: ExportRunOptions): Promise<ExportRunResult> {
   const { storage, mode, dir, log } = opts;
@@ -69,6 +106,7 @@ export async function exportTelemetryRun(opts: ExportRunOptions): Promise<Export
   // A dry run on the repository's own folder reads its committed files and keeps every write in memory.
   const fs = mode.files ? disk : overlayFs(disk);
   const recorder = mode.dryRun ? null : recordingPrivate(storage);
+  if (recorder) await probeExportPermissions(storage);
   let pending: PendingStoreLike<GameAcc>;
   let guardStore: { load(): Promise<unknown | null>; save(state: unknown): Promise<void> };
   if (recorder) {
@@ -95,6 +133,20 @@ export async function exportTelemetryRun(opts: ExportRunOptions): Promise<Export
       await guardStore.save(fit.state);
     },
   };
+  const dryCursorFile = `${dir}/pending/${DRY_RUN_CURSOR_FILE}`;
+  const cursorStore = recorder
+    ? {
+        load: () => storage.getTelemetryPending(PRIVATE_CURSOR_ID),
+        // Not through the outbox: it must be stored before the push (see PRIVATE_CURSOR_ID).
+        save: (c: PrivateCursor) => storage.putTelemetryPending(PRIVATE_CURSOR_ID, c),
+      }
+    : {
+        load: async () => {
+          const text = await fs.read(dryCursorFile);
+          return text !== null ? (JSON.parse(text) as unknown) : storage.getTelemetryPending(PRIVATE_CURSOR_ID);
+        },
+        save: (c: PrivateCursor) => fs.write(dryCursorFile, JSON.stringify(c)),
+      };
   if (mode.dryRun) {
     log(DRY_RUN_NOTICE);
     if (!mode.files) log("notice: dry run on the repository's telemetry/ folder: no file was written (set TELEMETRY_DIR to a scratch folder to see them)");
@@ -113,20 +165,23 @@ export async function exportTelemetryRun(opts: ExportRunOptions): Promise<Export
     baselines: baselinesFromStorage(storage),
     pending,
     sessions,
+    cursorStore,
+    ...(opts.maxRows !== undefined ? { maxRows: opts.maxRows } : {}),
     fs,
   });
 
+  // The day only: the exact position holds the minute the last batch arrived and stays private.
   log(
     `notice: read ${report.read} batches (${report.skipped} skipped), ${report.sessions} new sessions; ` +
-      `${report.games.length} game files written, ${report.pending.length} games still under the floor; ` +
+      `${report.games.length} game files written, ${report.pending.length} games with play held back; ` +
       `${report.drafts} draft and ${report.unknown} unknown-game batches left out, ${report.dropped} events with ids the game does not have dropped; ` +
-      `cursor ${report.cursor ? `${report.cursor.day} ${report.cursor.key}` : "none"}${report.unsettled ? "; newer batches left to settle" : ""}`,
+      `read up to ${report.cursor ? report.cursor.day : "nothing"}` +
+      `${report.unsettled ? "; newer batches left to settle" : ""}${report.more ? "; stopped at this run's row budget, the next run goes on from here" : ""}`,
   );
   // Automated play is not people, so its counts may be shown for a game still under the floor:
-  // the one way to see that a scripted run on the live site arrived whole.
-  for (const a of report.auto) {
-    log(`notice: automated play of ${a.game}, all runs so far: ${a.batches} batches, ${a.sessions} sessions began, ${a.won} won, ${a.stages} stages with data`);
-  }
+  // the one way to see that a scripted run on the live site arrived whole. Only games that got
+  // automated batches in this run are listed, so the line says nothing about people's play.
+  for (const a of report.auto) log(automatedLine(a));
   for (const p of report.problems) log(`warning: ${p}`);
   for (const f of report.wrote) log(`${mode.files ? "wrote" : "would write"} ${f}`);
 
@@ -137,7 +192,8 @@ export async function exportTelemetryRun(opts: ExportRunOptions): Promise<Export
     if (report.live) recorder.live({ lessons: report.live.lessons, calibration: report.live.calibration, index: report.live.index, at: Date.now() });
     else log("warning: the files changed but the export gave no live copy; the running servers keep the previous one");
   }
-  const outbox: PrivateOutbox = { v: 1, madeAt: opts.now, cursor: report.cursor, ops: recorder.ops };
+  // The cursor as state.json carries it (the day), which is what the commit script compares.
+  const outbox: PrivateOutbox = { v: 1, madeAt: opts.now, cursor: publicCursor(report.cursor), exports: report.exports, ops: recorder.ops };
   if (opts.outbox) {
     await disk.write(opts.outbox, outboxText(outbox));
     log(`notice: wrote ${outbox.ops.length} private writes to the outbox; they are applied only after the files are committed (telemetry:export:commit)`);

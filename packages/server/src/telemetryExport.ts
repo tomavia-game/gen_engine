@@ -9,7 +9,7 @@
  * builder as a parameter, so they can be tested with a stand-in.
  */
 import { mkdir, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
-import { dirname } from "node:path";
+import { dirname, isAbsolute, relative, resolve } from "node:path";
 import { isOpenWorld, parseSpec, type GameBundle, type GameSpec } from "@gen/spec";
 import { buildWorld } from "@gen/worldgen";
 import { versionKeys } from "./keys";
@@ -194,6 +194,21 @@ export function exportMode(input: ExportModeInput): ExportMode {
 }
 
 const trimSlash = (p: string) => p.replace(/[\\/]+$/, "");
+
+/**
+ * Why a private outbox may not be written at `outbox`, or null when it may: it holds session ids,
+ * so it must be outside the repository, where `git add -A telemetry` or anything else could commit it.
+ */
+export function outboxPathProblem(repoRoot: string, outbox: string): string | null {
+  const rel = relative(resolve(repoRoot), resolve(outbox));
+  return rel === "" || (!rel.startsWith("..") && !isAbsolute(rel)) ? "TELEMETRY_PRIVATE_OUTBOX must be outside the repository" : null;
+}
+
+/** The rows one run may read, from TELEMETRY_EXPORT_MAX_ROWS (a whole number from 1); undefined for the default. */
+export function exportMaxRows(raw: string | undefined): number | undefined {
+  const n = Number(raw?.trim());
+  return raw?.trim() && Number.isInteger(n) && n >= 1 ? n : undefined;
+}
 
 /** The line a dry run prints, so the workflow log says plainly that production was not touched. */
 export const DRY_RUN_NOTICE = "notice: dry run: production's pending store and live copy were not written";
