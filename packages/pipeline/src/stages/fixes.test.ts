@@ -28,6 +28,11 @@ describe("issue classes and verdicts", () => {
     expect(verdict(rep([iss("inject.quest_stage")], ["won"])).pass).toBe(true);
     expect(verdict(rep([iss("inject.quest_stage")], ["softlock"])).pass).toBe(false);
     expect(verdict(rep([iss("inject.gate_leaks")], ["won"])).pass).toBe(false);
+    // Only a whole playthrough proves the game: a won replay from the first boss does not.
+    const fromBoss = (outcomes: [string, boolean][]): VerifyReport => ({ ...rep([]), playtests: outcomes.map(([o, b]) => ({ outcome: o, ...(b ? { from: "boss" } : {}) })) as unknown as VerifyReport["playtests"] });
+    expect(verdict(fromBoss([["lost", false], ["won", true]])).pass).toBe(false);
+    expect(verdict(fromBoss([["won", false], ["lost", true]])).pass).toBe(true);
+    expect(verdict({ ...fromBoss([["lost", false], ["won", true]]), issues: [iss("inject.quest_stage")] }).pass).toBe(false);
     expect(verdict(rep([])).pass).toBe(true);
     expect(blocking(rep([iss("checklist.fail"), { ...iss("x"), fixed: true }]))).toEqual([]);
   });

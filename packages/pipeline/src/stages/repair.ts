@@ -33,6 +33,7 @@ import { pruneDangling } from "../compile/prune";
 import { DECIDING_LINE, decideChoices } from "../compile/deciding";
 import { logicFix, logicOnly } from "./logic";
 import { CALM_LINE, GUARD_LINE } from "./calm";
+import { SPENT_LINE } from "../compile/spent";
 import { STORY_DOOR_LINE } from "../compile/storydoors";
 import { CLUE_LINE } from "../compile/clues";
 
@@ -910,6 +911,9 @@ function finishResult(run: Run, v: { spec: GameSpec; report: VerifyReport }, sec
   if (fresh.gone.length) run.notes.push(`text: ${fresh.gone.length} names of removed things (${fresh.gone.slice(0, 6).join(", ")}); ${staleLines} lines naming them rewritten`);
   if (fresh.unkept.length) run.notes.push(`text: ${fresh.unkept.length} things the player cannot get any more (${fresh.unkept.slice(0, 6).join(", ")}) are no longer promised`);
   const changes = creatorChanges(authored, v.spec, { renamed: built.names });
+  // Spent greeting advances (compile/spent.ts): a build note, not a creator line; nothing the player can do changed.
+  const spent = built.repairs.filter((r) => r.startsWith(SPENT_LINE)).length;
+  if (spent) run.notes.push(`compile: ${spent} ${spent > 1 ? "greetings no longer carry" : "greeting no longer carries"} an advance_quest the engine ignored (talking already passes that stage)`);
   // Code repairs the creator should know about (compile/deciding.ts): their plain sentence, once.
   for (const line of [...built.repairs, ...ladder.fixes.map((f) => f.replace(/^(static|peace): /, ""))]) {
     if (!(CREATOR_LINES.some((p) => line.startsWith(p)) || line === GUARD_LINE) || changes.includes(line)) continue;
