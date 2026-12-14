@@ -7,7 +7,8 @@
  * interfaces. None of them may reach into another's internals.
  */
 import type {
-  Area, BuiltWorld, CameraMode, GameSpec, InputFrame, ResolvedAssets, SimEvent, SimState, UiCommand,
+  Area, BuiltWorld, CameraMode, ControlDevice, ControlIssue, ControlKind, ControlsSpec, GameSpec, InputFrame, ResolvedAssets, ResolvedControls,
+  SimEvent, SimState, UiCommand,
 } from "@gen/spec";
 
 export interface RendererInit {
@@ -142,6 +143,44 @@ export interface HudProps {
   graphics?: GraphicsChoice;
   /** F1: the camera of a 3D open world and how to change it, for the pause menu. Absent without a choice. */
   camera?: CameraChoice;
+  /** The bindings in force and how the player changes them, for Pause, Controls. Absent in harnesses without it. */
+  controls?: ControlsChoice;
+}
+
+/**
+ * The controls of this game on this device (`player/controls.ts`; docs/feedback/streams/d-controls.md).
+ * Three layers: the engine's defaults for the game's kind, the game's own (`spec.controls`),
+ * and this player's changes, kept in the browser per game. All three are `ControlsSpec`
+ * values that hold only what differs from the layer below the defaults.
+ */
+export interface ControlsChoice {
+  readonly kind: ControlKind;
+  /** The game's own bindings, fitted to its kind (empty when the game has none). */
+  game(): ControlsSpec;
+  /** This player's changes on top of the game's (empty when there are none). */
+  player(): ControlsSpec;
+  /** What is in force now: defaults, then the game's, then the player's. */
+  resolved(): ResolvedControls;
+  /**
+   * Replace the player's changes. Checked against the action table on top of the game's
+   * own: with issues nothing changes and they are returned; without, the input layer and
+   * every hint use the new bindings at once and the browser remembers them for this game.
+   * `{}` goes back to the game's controls.
+   */
+  set(player: ControlsSpec): ControlIssue[];
+  /** Called after every change (the HUD re-renders its glyphs). Returns an unsubscribe function. */
+  subscribe(fn: () => void): () => void;
+  /**
+   * Hand the next key, mouse button or pad button press of a device to `fn` as an input
+   * string (`@gen/spec` controls.ts) instead of to the game or the menu; Escape (or the
+   * pad's Start) cancels with null. One capture at a time; the returned function cancels it.
+   */
+  capture(device: ControlDevice, fn: (input: string | null) => void): () => void;
+  /**
+   * Present only for the game's creator: make what is in force the game's own controls for
+   * everyone (a new version of the game). Resolves with a line to show.
+   */
+  saveAsGame?(): Promise<{ ok: boolean; message: string }>;
 }
 
 /** F1: the camera choice of a 3D open world (`player/camera.ts`). */
@@ -198,4 +237,10 @@ export interface GamePlayerProps {
   renderer?: "auto" | "2d" | "3d";
   /** Rendering quality; the default guesses from the device. */
   quality?: "low" | "high";
+  /**
+   * The creator's play page passes this: save the given controls (sparse, on top of the
+   * engine's defaults) as the game's own. The pause menu then offers "Save as this game's
+   * controls". Resolves with a line to show the creator.
+   */
+  onSaveControls?(controls: ControlsSpec): Promise<{ ok: boolean; message: string }>;
 }

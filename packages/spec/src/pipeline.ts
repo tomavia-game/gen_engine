@@ -87,6 +87,12 @@ export interface PipelineInput {
   plan?: { state: unknown };
   /** runPlan only: what the creator asked to change in the plan shown before, oldest first. */
   planChanges?: string[];
+  /**
+   * The controls set on the design sheet, already checked by the host. The pipeline fits
+   * them to the kind of game it built and writes `spec.controls`; no model sees them and
+   * no prompt reads them.
+   */
+  controls?: import("./controls").ControlsSpec;
 }
 
 /** What runPlan returns: the plan to show, and the state to pass back in PipelineInput.plan. */
