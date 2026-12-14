@@ -243,6 +243,19 @@ describe("shield_phase", () => {
       }
     });
 
+    it(`${view}: while the shield is up the guide says what breaks it and points at a pylon (#136)`, () => {
+      const { g, boss } = bossFight(view, one("shield_phase"));
+      for (let i = 0; i < 400 && !boss.boss!.shield; i++) run(g, 1);
+      expect(boss.boss!.shield).toBeTruthy();
+      run(g, 2);
+      expect(g.state.guide?.instruction).toMatch(/^Break the glowing pylons to drop .+'s shield, then strike\.$/);
+      const pylons = (g.state.entities as Entity[]).filter((e) => e.kind === "object" && e.variant === "pylon" && e.alive);
+      expect(pylons.map((p) => p.id)).toContain(g.state.guide?.target?.entity);
+      for (const p of pylons) while (p.alive) damage(g, p, 50, { source: g.player.id, element: "none", kb: 0, dirX: 0, dirY: 0 });
+      run(g, 20);
+      expect(g.state.guide?.instruction ?? "").not.toMatch(/shield/);
+    });
+
     it(`${view}: a fight reset (player died) drops the shield and its pylons`, () => {
       const { g, boss } = bossFight(view, one("shield_phase"));
       for (let i = 0; i < 400 && !boss.boss!.shield; i++) run(g, 1);

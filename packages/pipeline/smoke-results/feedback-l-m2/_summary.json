@@ -1,0 +1,190 @@
+{
+ "at": "2026-12-14T20:13:12.272Z",
+ "runs": [
+  {
+   "prompt": "A detective mystery with no fighting at all. I am an inspector snowed in at a seaside hotel where the owner's pearl necklace has vanished. Walk the hotel from above, question six guests, search their rooms for clues, catch people in lies by showing them what I found, and at the end accuse one of them in the dining room. The ending depends on whether I accuse the right guest.",
+   "ok": true,
+   "seconds": 97.9,
+   "usd": 0.7638,
+   "axes": {
+    "genre": "story_adventure",
+    "view": "top",
+    "combat": "none",
+    "choice": {
+     "view": "top",
+     "genre": "story_adventure",
+     "combat": "none",
+     "structure": "town_and_dungeons",
+     "progression": "story",
+     "narrative": "rich",
+     "tone": "mysterious",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 47,
+    "encounters": 2.3,
+    "brief_extras": 5,
+    "skeleton_fighters": 5.7,
+    "skeleton_regions": 12.8,
+    "skeleton_people": 13,
+    "skeleton_logic": 15,
+    "skeleton": 15,
+    "asset_match": 3.6,
+    "rules": 4.1,
+    "tables": 10.2,
+    "narrative": 24.7,
+    "comprehension": 8.2,
+    "verify_static": 0.1,
+    "verify_full": 0.2
+   },
+   "headline": {
+    "title": "The Pearl Snow",
+    "view": "top",
+    "regions": 5,
+    "enemies": 4,
+    "bosses": 0,
+    "npcs": 7,
+    "quests": 1,
+    "dialogueNodes": 30,
+    "rules": 4,
+    "checklist": "8/8"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": false,
+     "goal": true,
+     "step": true,
+     "place": false,
+     "answer": {
+      "goal": "Find the Pearl Necklace in the Wine Cellar, then talk to Mrs. Crane in the Hotel Lobby and choose the thief (title screen); the opening lines say to accuse the guilty guest at the Long Table.",
+      "firstStep": "Talk to Mrs. Crane in the Hotel Lobby",
+      "where": "Hotel Lobby",
+      "confusing": "The screens conflict on where the accusation happens: the title says to talk to Mrs. Crane in the Hotel Lobby, while the opening lines say to accuse the guest at the Long Table. It is also unclear whether you should name the thief now or only after finding the Pearl Necklace in the Wine Cellar."
+     }
+    },
+    {
+     "label": "after_repair",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Find the Pearl Necklace in the Wine Cellar, then talk to Mrs. Crane in the Hotel Lobby and choose the thief (the opening lines also say to accuse the guilty guest at the Long Table).",
+      "firstStep": "Talk to Mrs. Crane in the Hotel Lobby, at the Great Fireplace.",
+      "where": "Hotel Lobby",
+      "confusing": "The screens say to accuse the thief at the Long Table, but the title goal says to talk to Mrs. Crane in the Hotel Lobby and choose. It is unclear which place is correct for the accusation."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "A top-down dungeon adventure. I am a young librarian with a lantern who goes down into the flooded archive under my town: push bookcases onto floor plates, find brass keys, buy lantern oil and a better quill-sword from the shop in town, rescue three lost scribes, and defeat the Ink Warden in the deepest vault.",
+   "ok": true,
+   "seconds": 111.6,
+   "usd": 0.6113,
+   "axes": {
+    "genre": "top_down_adventure",
+    "view": "top",
+    "combat": "close",
+    "choice": {
+     "view": "top",
+     "genre": "top_down_adventure",
+     "combat": "close",
+     "structure": "town_and_dungeons",
+     "progression": "gear",
+     "narrative": "some",
+     "tone": "mysterious",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 42.8,
+    "brief_extras": 5.5,
+    "encounters": 5.9,
+    "skeleton_fighters": 10.2,
+    "skeleton_regions": 10.9,
+    "skeleton_people": 13.6,
+    "skeleton_logic": 17.9,
+    "skeleton": 17.9,
+    "asset_match": 4.2,
+    "tables": 5.2,
+    "rules": 5.2,
+    "narrative": 12.3,
+    "comprehension": 1.7,
+    "text_repair": 1.7,
+    "verify_static": 4.1,
+    "repair_skeleton": 21,
+    "verify_full": 13.6
+   },
+   "headline": {
+    "title": "The Drowned Archive",
+    "view": "top",
+    "regions": 4,
+    "enemies": 8,
+    "bosses": 1,
+    "npcs": 5,
+    "quests": 2,
+    "dialogueNodes": 16,
+    "rules": 5,
+    "checklist": "8/9"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat the Ink Warden in the Deep Vault and free the 3 lost scribes",
+      "firstStep": "Talk to Oda at the Quillby Library",
+      "where": "Quillby Library",
+      "confusing": "The quest log says to reach the Flooded Stacks and rescue the scribes, while the title goal says to defeat the Ink Warden in the Deep Vault, and it is not clear how the Flooded Stacks relate to the Deep Vault or where the Library Stairs lead."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "A survivor arena game. I am a scarecrow who has come alive to defend a pumpkin field through one long night. Crows, beetles and field rats come in bigger and bigger waves, my attacks fire by themselves, I pick one of three upgrades each time I level up, and the Harvest Moon Stag comes in the last wave.",
+   "ok": false,
+   "seconds": 169.2,
+   "usd": 0.3761,
+   "axes": {
+    "genre": "survivor_arena",
+    "view": "top",
+    "combat": "hands_free",
+    "choice": {
+     "view": "top",
+     "genre": "survivor_arena",
+     "combat": "hands_free",
+     "structure": "arena",
+     "progression": "level_ups",
+     "narrative": "light",
+     "tone": "spooky",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Survive 12 waves of pests in the Pumpkin Field, then defeat the Harvest Moon Stag (called the Autumn Moon Stag in the opening lines) before dawn breaks over the pumpkins.",
+      "firstStep": "Talk to Old Hollis at the Farmhouse Porch.",
+      "where": "Farmhouse Porch",
+      "confusing": "The boss is named \"Harvest Moon Stag\" on the title screen but \"Autumn Moon Stag\" in the opening lines and Hollis's dialogue."
+     }
+    }
+   ],
+   "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea."
+  }
+ ]
+}

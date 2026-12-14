@@ -310,8 +310,9 @@ describe("no fighting, the request's core and the change list", () => {
   it("the core of a game that promised no fighting holds nothing peace removes, so no rung is refused for lost fights", () => {
     const authored = peaceful();
     const repaired = peaceFix(false).apply(authored).spec;
-    // The old way: the core read from the game as written refuses the peace-repaired game itself.
-    expect(coreLost(coreOf(authored, axes), repaired).join("; ")).toMatch(/fight|waves/);
+    // Read from the game as written, the core of a game that promised no fighting holds no fight beats either
+    // (core.ts, round B's hotel), so it does not refuse the peace-repaired game.
+    expect(coreOf(authored, axes).beats.filter((b) => FIGHT_BEATS.has(b))).toEqual([]);
     // The fix: the core is read from the peace-repaired written game.
     const core = coreOf(peaceBase(authored), axes);
     expect(core.beats.filter((b) => FIGHT_BEATS.has(b))).toEqual([]);

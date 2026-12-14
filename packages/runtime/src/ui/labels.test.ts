@@ -4,7 +4,7 @@
  * survival reference game's generated world, with a real placed bed.
  */
 import { describe, expect, it, vi } from "vitest";
-import { Flag, NO_INPUT, type EntityView } from "@gen/spec";
+import { Flag, NO_INPUT, type EntityView, type GameSpec, type SimState } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { buildWorld } from "@gen/worldgen";
 import { Game } from "@gen/sim";
@@ -65,5 +65,15 @@ describe("interactTarget for vehicles (#90)", () => {
     expect(prompt("mount")).toBe("Get on the Bramble");
     expect(prompt("bike")).toBe("Get on the Bramble");
     expect(prompt("cart")).toBe("Get on the Bramble");
+  });
+});
+
+describe("interactTarget for a chest the world generator placed (#133)", () => {
+  it("reads as a plain chest, never its internal id", () => {
+    const spec = { objects: [], npcs: [], items: [], regions: [], vehicles: [] } as unknown as GameSpec;
+    const state = { entities: [{ id: 5, kind: "object", ref: "pumpkin_field_chest_o5", variant: "chest", flags: Flag.Interactable, x: 0, y: 0 }] } as unknown as SimState;
+    const t = interactTarget(state, spec)!;
+    expect(t.phrase).not.toMatch(/o5|pumpkin field/i);
+    expect(t.phrase).toBe("Open chest");
   });
 });

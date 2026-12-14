@@ -19,6 +19,11 @@ import { WorldKnowledge, type GateRef } from "./knowledge";
 import { dyn, issue, stageBudget, timed, placePath, worldFor } from "./shared";
 import type { Task } from "./types";
 
+/** Is the door (centre x, y; w by h tiles) within a tile of one of the area's gated exits? */
+export function doorInExit(area: BuiltWorld["areas"][string], x: number, y: number, w: number, h: number): boolean {
+  return area.exits.some((e) => !!e.gate && x + w / 2 >= e.rect.x - 1 && x - w / 2 <= e.rect.x + e.rect.w + 1 && y + h / 2 >= e.rect.y - 1 && y - h / 2 <= e.rect.y + e.rect.h + 1);
+}
+
 export interface InjectLimits {
   /** Simulated seconds per boss-phase check. */
   bossSeconds: number;
@@ -140,6 +145,9 @@ export function checkGates(spec: GameSpec, world: BuiltWorld, seed: number, hint
       if (!req) continue;
       const w = s.props?.w ?? 1;
       const h = s.props?.h ?? (side ? 3 : 1);
+      // A door standing in an exit: its far side is the next area, and the ground "beyond" it in this
+      // area is reached by walking round, which is no leak. The exit check below proves it.
+      if (doorInExit(area, s.x, s.y, w, h)) continue;
       const vertical = h >= w;
       const cy = side ? s.y : s.y;
       const pts: { x: number; y: number }[] = [];
@@ -173,7 +181,12 @@ export function checkGates(spec: GameSpec, world: BuiltWorld, seed: number, hint
       const pass = !leaked && opened;
       out.checks.push({ kind: "gate", what: label, pass, note: leaked ? "passable without its requirement" : opened ? "" : "did not open with its requirement" });
       const where = placePath(spec, world, areaId, s.x, s.y);
-      if (leaked) out.issues.push(issue("inject.gate_leaks", where.path, `The ${label} let the player through without ${gate.ref}.`, `Close the way around the door at ${where.where}, or move the door to a chokepoint.`));
+      // A door that repeats the lock of this area's way on (an exit gated by the same key or items): the exit
+      // checks its gate when the player leaves (the "Gated exits" check below proves it), so getting past the
+      // door early opens nothing. Said as a warning, not a refusal (stream A's clock tower: a gate tower beside
+      // high ground on every world seed, and the ladder cut the game down for it).
+      const lockedOn = leaked && exitHoldsLock(area, gate);
+      if (leaked) out.issues.push(issue("inject.gate_leaks", where.path, `The ${label} let the player through without ${gate.ref}${lockedOn ? "; the way on stays locked at the exit, which checks the same gate" : ""}.`, `Close the way around the door at ${where.where}, or move the door to a chokepoint.`, lockedOn ? "warn" : undefined));
       if (!opened) out.issues.push(issue("inject.gate_open", where.path, `Holding ${gate.ref}, the player still could not get through the ${label} at ${where.where}.`, `Check the door's gate matches what the player is given (${gate.kind} ${gate.ref}).`));
     }
     // Gated exits.
@@ -272,4 +285,14 @@ export function heldBossAt(spec: GameSpec, world: BuiltWorld, o: { type: string;
   if (o.type !== "defeat" || !spec.bosses.some((b) => b.id === o.ref) || !at.area) return {};
   const held = world.areas[at.area]?.spawns.some((sp) => sp.kind === "boss" && sp.ref === o.ref && sp.dormant);
   return held ? { bossPhase: { ref: o.ref, phase: 0 } } : {};
+}
+
+/**
+ * Does an exit of this area check the same lock as a door (a key or items gate on the same item)? Then a player
+ * past the door early is still stopped at the way on. Side-view key gates are never on exits (worldgen
+ * exitGateFor: the door is the only lock), so a key door that leaks stays an error.
+ */
+export function exitHoldsLock(area: Pick<Area, "exits">, gate: { kind: string; ref: string }): boolean {
+  const lockish = (k: string) => k === "key" || k === "items";
+  return area.exits.some((e) => !!e.gate && e.gate.ref === gate.ref && (e.gate.kind === gate.kind || (lockish(e.gate.kind) && lockish(gate.kind))));
 }

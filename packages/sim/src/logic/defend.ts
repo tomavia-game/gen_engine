@@ -112,6 +112,9 @@ export function defendFalls(g: Game, t: Entity): boolean {
     lost = true;
   }
   if (!lost) return false;
+  // Rules may make the fall final (a defend game's lose rule, issue #69); without one the stage starts again.
+  g.signal("object_destroyed", t.ref, 0);
+  if (g.d.state.mode === "lost" || g.d.state.mode === "won") return true;
   t.hp = t.maxHp;
   if (t.obj) t.obj.hurtT = g.d.playTime + DEFEND.grace;
   for (const e of g.d.state.entities as Entity[]) {
@@ -122,4 +125,44 @@ export function defendFalls(g: Game, t: Entity): boolean {
   g.emit({ t: "toast", text: `${name} fell. Defend it again: keep enemies off it until the time is up.` });
   g.d.guideDirty = true;
   return true;
+}
+
+const siegeCache = new WeakMap<Game, { tick: number; targets: Entity[] }>();
+
+/** Live targets of the active defend stages in the loaded area, worked out once per tick. */
+function defendTargets(g: Game): Entity[] {
+  const hit = siegeCache.get(g);
+  if (hit && hit.tick === g.d.state.tick) return hit.targets;
+  const targets: Entity[] = [];
+  for (const q of g.d.quests) {
+    if (q.state !== "active") continue;
+    const o = g.spec.quests.find((x) => x.id === q.id)?.stages[q.stage]?.objective;
+    if (o?.type !== "defend") continue;
+    const t = defendTarget(g, o);
+    if (t?.alive && !targets.includes(t)) targets.push(t);
+  }
+  siegeCache.set(g, { tick: g.d.state.tick, targets });
+  return targets;
+}
+
+/**
+ * The defend target a wave or defend attacker goes for (issue #69): the nearest live target of an active
+ * defend stage that the player is not guarding (farther than DEFEND.threat from it), when it is nearer to the
+ * attacker than the player is. Distances only, no randomness.
+ */
+export function siegeTarget(g: Game, e: Entity): Entity | undefined {
+  const targets = defendTargets(g);
+  if (!targets.length) return undefined;
+  const p = g.player;
+  const d2 = (x: number, y: number) => (x - e.x) * (x - e.x) + (y - e.y) * (y - e.y);
+  let best: Entity | undefined;
+  let bd = p.alive ? d2(p.x, p.y) : Infinity;
+  for (const t of targets) {
+    // A target the player stands guard over (within DEFEND.threat) is defended by the player: the attackers
+    // come for the player there, as they always did; a target left alone is what they go for.
+    if (p.alive && (p.x - t.x) ** 2 + (p.y - t.y) ** 2 <= DEFEND.threat * DEFEND.threat) continue;
+    const d = d2(t.x, t.y);
+    if (d < bd) { bd = d; best = t; }
+  }
+  return best;
 }

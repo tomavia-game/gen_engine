@@ -420,7 +420,9 @@ export class Engine {
         if (a.text && this.m.ix.enemies.has(a.text)) s.spawned.add(a.text);
         return [s];
       case "unlock_recipe": if (this.o?.recipes.has(a.ref)) s.recipes.add(a.ref); return [s];
-      case "win": s.won = this.winCondition(s) ? 1 : 2; return [s];
+      // In the sim an event updates the quests before its rules run (logic/index.ts signal), so a
+      // stage the event met (the accusation's flag, the table reached) is done before the rule's win.
+      case "win": return this.settleStages(s).map((x) => { x.won = this.winCondition(x) ? 1 : 2; return x; });
       case "lose": s.lost = true; return [s];
       default: void region; return [s];
     }
@@ -448,6 +450,31 @@ export class Engine {
       });
     }
     return states;
+  }
+
+  /** Complete every active stage the state already meets, as the sim's quest update does. */
+  private settleStages(s: S, depth = 0): S[] {
+    if (depth > 16 || this.terminal(s)) return [s];
+    const P = this.positions(s);
+    for (const { q, o } of this.activeStages(s)) if (this.stateMet(o, s, P, q)) return this.completeStage(s, q).flatMap((x) => this.settleStages(x, depth + 1));
+    return [s];
+  }
+
+  /**
+   * Landmarks whose rules can end the game (a win or lose, directly or through a flag a flag_set
+   * rule reads). Their enter_landmark fires once, on the first approach, so when the player gets
+   * there is a choice: a branch, not an eager step that walks in the moment it is reachable.
+   */
+  private endingLandmarks: Set<string> | null = null;
+  private endsGame(ref: string): boolean {
+    if (!this.endingLandmarks) {
+      const ends = (acts: Action[]) => acts.some((a) => a.do === "win" || a.do === "lose");
+      const endingFlags = new Set(this.m.spec.rules.filter((r) => r.on === "flag_set" && ends(r.do)).map((r) => r.ref));
+      this.endingLandmarks = new Set(this.m.spec.rules
+        .filter((r) => r.on === "enter_landmark" && (ends(r.do) || r.do.some((a) => a.do === "set_flag" && endingFlags.has(a.ref))))
+        .map((r) => r.ref));
+    }
+    return this.endingLandmarks.has(ref);
   }
 
   dialogue(s: S, id: string, opened?: Map<string, number>): S[] {
@@ -495,7 +522,14 @@ export class Engine {
         return this.canDamage(s) && this.enemies(s, P).has(o.ref);
       // A mission's collect of something spent counts copies gained after it began (sim open/missions/fresh.ts):
       // when the world supplies them, what is held does not do; the source must be in reach (it never runs out).
-      case "collect": return q && this.o && this.freshWorld(q, s) ? s.count(o.ref) >= INF / 2 : s.count(o.ref) >= o.n;
+      // Otherwise what is held counts, with what the quest takes in later (handedLater).
+      case "collect":
+        if (q && this.o && this.freshWorld(q, s)) return s.count(o.ref) >= INF / 2;
+        return s.count(o.ref) + (q ? this.handedLater(s, q, o.ref) : 0) >= o.n;
+      // Handed in before the stage came round: the sim's quest update passes it at once.
+      case "deliver":
+        if (q && this.handed(s, q, s.quests.get(q)!) >= o.n) return true;
+        return !!this.o && this.openMet(o, s, P);
       case "survive": return true;
       case "choice": return s.flags.has(o.ref);
       case "clear": {
@@ -893,7 +927,7 @@ export class Engine {
     for (const i of m.rulesOn.get("enter_landmark") ?? []) {
       const r = m.rules[i]!;
       const l = m.landmarkAt.get(r.ref);
-      if (l && !s.used.has(`lm:${r.ref}`) && this.at(P, l.region, l.pos)) {
+      if (l && !s.used.has(`lm:${r.ref}`) && !this.endsGame(r.ref) && this.at(P, l.region, l.pos)) {
         return (x) => { x.used.add(`lm:${r.ref}`); return this.fire(x, { on: "enter_landmark", ref: r.ref, region: l.region }); };
       }
     }
@@ -963,6 +997,15 @@ export class Engine {
       }
     }
 
+    // A landmark whose rules end the game: when to walk up to it is the player's choice (endsGame).
+    for (const i of m.rulesOn.get("enter_landmark") ?? []) {
+      const r = m.rules[i]!;
+      const l = m.landmarkAt.get(r.ref);
+      if (!l || s.used.has(`lm:${r.ref}`) || !this.endsGame(r.ref) || !this.at(P, l.region, l.pos)) continue;
+      if (out.some((b) => b.label === `enter landmark ${r.ref}`)) continue;
+      out.push({ label: `enter landmark ${r.ref}`, run: (x) => { x.used.add(`lm:${r.ref}`); return this.fire(x, { on: "enter_landmark", ref: r.ref, region: l.region }); } });
+    }
+
     const active = this.activeStages(s);
     for (const o of m.objects) {
       const ob = o.value;
@@ -984,7 +1027,8 @@ export class Engine {
       }
     }
 
-    const occasions = ["timer", "at_time", "player_hp_below", "player_died"];
+    // object_destroyed (#69): an object with health may fall whenever enemies reach it; the player cannot rule that out.
+    const occasions = ["timer", "at_time", "player_hp_below", "player_died", "object_destroyed"];
     if (this.o) {
       occasions.push("time_of_day", "night_began", "day_began");
       if (this.o.wanted) occasions.push("crime", "wanted_changed");
@@ -1014,10 +1058,11 @@ export class Engine {
     const npc = this.m.ix.npcs.get(npcId)!;
     const talked = (o: Objective) => o.type === "talk" && o.ref === npcId;
     const handIn = (o: Objective) => o.type === "deliver" && o.to === npcId;
-    if (!npc.dialogue) return this.completeAt(s, talked, handIn);
+    if (!npc.dialogue) { this.handIn(s, npcId); return this.completeAt(s, talked, handIn); }
     // As in the sim (logic/dialogue.ts): the stages are noted, then talking and handing in pass
     // what they pass, then the conversation runs with its actions bound to the noted stages.
     const at = new Map([...s.quests].filter(([q, k]) => k < (this.m.ix.quests.get(q)?.stages.length ?? 0)));
+    this.handIn(s, npcId);
     return this.completeAt(s, talked, handIn)
       .flatMap((x) => (this.terminal(x) ? [x] : this.dialogue(x, npc.dialogue!, at)))
       .flatMap((x) => this.completeAt(x, talked, handIn));
@@ -1035,22 +1080,61 @@ export class Engine {
         return this.fire(x, { on: "flag_set", ref: ob.flag });
       });
     }
-    states = states.flatMap((x) => this.completeAt(x,
+    states = states.flatMap((x) => (this.handIn(x, objId), this.completeAt(x,
       (o) => (o.type === "activate" && objectiveTargets(o, objId)) || (o.type === "defend" && o.ref === objId),
-      (o) => o.type === "deliver" && o.to === objId));
+      (o) => o.type === "deliver" && o.to === objId)));
     return states.flatMap((x) => this.fire(x, { on: "interact", ref: objId, region: ob.region }));
   }
 
-  /** Complete active stages matched by `plain`, and deliveries matched by `deliver` when the items are held. */
+  /** Complete active stages matched by `plain`, and deliveries matched by `deliver` once enough was handed in. */
   private completeAt(s: S, plain: (o: Objective) => boolean, deliver: (o: Objective) => boolean): S[] {
     for (const { q, o } of this.activeStages(s)) {
-      if (plain(o)) return this.completeStage(s, q).flatMap((x) => this.completeAt(x, plain, deliver));
-      if (deliver(o) && s.count(o.ref) >= o.n) {
-        this.take(s, o.ref, o.n);
+      if (plain(o) || (deliver(o) && this.handed(s, q, s.quests.get(q)!) >= o.n)) {
         return this.completeStage(s, q).flatMap((x) => this.completeAt(x, plain, deliver));
       }
     }
     return [s];
+  }
+
+  /** Items handed in for stage `k` of quest `q`. */
+  private handed(s: S, q: string, k: number): number {
+    return s.got.get(`${q}#${k}`) ?? 0;
+  }
+
+  /**
+   * As the sim's tryDeliver: meeting `to` hands over what every started quest still owes it, for
+   * the current stage and any later deliver stage, before a conversation opens. An item handed in
+   * early is gone from the bag, so a dialogue that would take it never sees it, and a collect
+   * stage counts it (handedInLater).
+   */
+  private handIn(s: S, to: string): void {
+    for (const [id, k] of s.quests) {
+      const q = this.m.ix.quests.get(id);
+      if (!q) continue;
+      for (let i = k; i < q.stages.length; i++) {
+        const o = q.stages[i]!.objective;
+        if (o.type !== "deliver" || o.to !== to) continue;
+        const need = o.n - this.handed(s, id, i);
+        const have = s.count(o.ref);
+        if (need <= 0 || have <= 0) continue;
+        const got = Math.min(need, have);
+        this.take(s, o.ref, got);
+        s.got.set(`${id}#${i}`, this.handed(s, id, i) + got);
+      }
+    }
+  }
+
+  /** What later deliver stages of quest `q` already hold of `item` (the sim's handedInLater). */
+  private handedLater(s: S, q: string, item: string): number {
+    const def = this.m.ix.quests.get(q);
+    const k = s.quests.get(q);
+    if (!def || k === undefined) return 0;
+    let n = 0;
+    for (let i = k + 1; i < def.stages.length; i++) {
+      const o = def.stages[i]!.objective;
+      if (o.type === "deliver" && o.ref === item) n += this.handed(s, q, i);
+    }
+    return n;
   }
 
   /** Missions with a stage that asks for a boss's defeat, by boss (lazy). */

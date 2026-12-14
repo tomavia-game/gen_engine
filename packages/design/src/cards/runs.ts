@@ -74,7 +74,7 @@ export const RUN_CARDS: readonly PatternCard[] = [
     principle:
       "The survivor loop is a power fantasy on a timer: you start weak, enemies multiply, and every level-up makes you stronger in a visible way until the screen fills with your attacks. The joy is watching your build turn chaos into fireworks.",
     apply:
-      "Player: weapon `auto_shot` or `orbit` primary with aim `auto`, a second automatic weapon (`aura` or `orbit`) unlocked via an upgrade or `weapon` item mid-run, `magnet` ability optional, hp tier 3. Progression xp true with a draft of eight to twelve upgrades (`projectile_count`, `area`, `attack_speed`, `damage`, `pickup_range`, `move_speed`, `max_hp`, `regen`, `lifesteal`, `xp_gain`). Use a `top_arena` (or `side_arena`) region with beats `intro` then `waves`, waves count 10 to 20 at 30 to 60 seconds. Win kind 'survive'.",
+      "Player: weapon `auto_shot` or `orbit` primary with aim `auto`, a second automatic weapon (`aura` or `orbit`) unlocked via an upgrade or `weapon` item mid-run, `magnet` ability optional (only with heal drops: experience is not a pickup), hp tier 3. Progression xp true (experience from each defeated enemy) with a draft of eight to twelve upgrades (`projectile_count`, `area`, `attack_speed`, `damage`, `move_speed`, `max_hp`, `regen`, `lifesteal`, `xp_gain`, and `pickup_range` only with heal drops). Use a `top_arena` (or `side_arena`) region with beats `intro` then `waves`, waves count 10 to 20 at 30 to 60 seconds. Win kind 'survive'.",
     avoid:
       "Manual-aim weapons in a survivor game, or too few upgrades so the late game feels like the early game.",
   }),
@@ -100,9 +100,9 @@ export const RUN_CARDS: readonly PatternCard[] = [
     tags: ["survivor", "economy", "risk_reward", "game_feel"],
     view: "any",
     principle:
-      "Dropped experience and currency that you must physically collect create a constant trade-off: stay safe, or dive into the crowd for the reward. Upgrades that widen pickup range turn that tension into relief, which feels great.",
+      "Drops that you must physically collect create a constant trade-off: stay safe, or dive into the crowd for the reward. Experience is not a pickup here: it is granted the moment an enemy is defeated. The pickups are heals, and currency only when the game has a shop to spend it in. Upgrades that widen pickup range turn that tension into relief, which feels great.",
     apply:
-      "Give enemies currency or heal drops at chance 0.2 to 0.4 and set progression xp true. Include `pickup_range` and `magnet` in the upgrade draft or as a mid-run `ability` item reward. Spawn tougher `brute` or `spawner` enemies with generous drops so the riskiest targets pay most. Keep player speed tier 3 to 4 so diving in and out feels possible.",
+      "Give enemies `heal` drops at chance 0.2 to 0.4, and `currency` drops only when the game has a shop that sells something for it. Set progression xp true: experience comes from defeating enemies, never from an item. With heal drops, include `pickup_range` and `magnet` in the upgrade draft or as a mid-run `ability` item reward. Spawn tougher `brute` or `spawner` enemies with generous drops so the riskiest targets pay most. Keep player speed tier 3 to 4 so diving in and out feels possible.",
     avoid:
       "Granting `magnet` at the start; the greed decision disappears.",
   }),

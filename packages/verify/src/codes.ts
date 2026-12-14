@@ -50,6 +50,7 @@ export const CODES = {
   "progress.difficulty_step": { severity: "warn", desc: "A region was more than RAMP.maxStep harder than the hardest region before it on the way in; its difficulty was lowered to that step (fixed)." },
   "item.unobtainable": { severity: "warn", desc: "An item that nothing gives the player." },
   "object.chest_empty": { severity: "error", desc: "A chest with no item gives nothing: an error with neither item nor flag, a warning when it only sets a flag." },
+  "item.no_use": { severity: "warn", desc: "A currency, or a quest item whose text asks for a use, that nothing reads (no shop, gate, objective, condition, take_item, rule or recipe): picking it up does nothing." },
   "item.key_unused": { severity: "warn", desc: "A key that no gate uses." },
   "win.unreachable": { severity: "error", desc: "The win condition can never be met." },
   "win.bypass": { severity: "warn", desc: "A win action can fire before the win condition is met." },
@@ -76,6 +77,9 @@ export const CODES = {
   "quest.unguarded": { severity: "warn", desc: "The game's goal says to guard or defend something and pylons exist, but no defend stage names one: nothing can be lost (issue #69)." },
   "quest.defend_unthreatened": { severity: "error", desc: "A defend stage whose target nothing can attack, so it cannot be lost." },
   "pace.short": { severity: "warn", desc: "The mid bot's play time, scaled for a person (PACE), is well under the length the game asks for (meta.minutes)." },
+  "text.shield_source": { severity: "warn", desc: "A line ties a boss's shield to an authored object or landmark; the shield falls only to the pylons the fight raises or the minions it calls." },
+  "ability.unneeded": { severity: "warn", desc: "A top-view game grants swim or dash with no gate that asks for it, so the generator lays nothing to use it on." },
+  "item.show_unbuilt": { severity: "warn", desc: "An item's text says to show it to someone whose conversation has no line for holding it." },
   "object.story_door_ungated": { severity: "warn", desc: "A door a rule, stage or conversation opens has no gate, so the player opens it by hand before the story does." },
   "quest.action_spent": { severity: "warn", desc: "A greeting's advance_quest on a quest whose talk stage names that person, where every other stage passes by itself: talking already passes that stage and the engine ignores the action there. An advance that could be the way a stage passes is kept and not reported." },
   "quest.stage_unreachable": { severity: "error", desc: "A quest stage can never be completed." },
@@ -130,6 +134,10 @@ export const CODES = {
   "text.no_such_move": { severity: "warn", desc: "Boss, hint, sign or dialogue text tells the player to jump in a top-view game that has no jump (the dodge is a roll)." },
   "text.sign_repeats_banner": { severity: "warn", desc: "A sign says a sentence of its region's entry banner again, word for word." },
   "text.double_toast": { severity: "warn", desc: "A rule toasts on a stage's completion while the stage's own then-actions toast too: two toasts for one event." },
+  "text.self_named": { severity: "warn", desc: "A character speaks of themselves as someone else (\"That is me\", \"<own name> waits here\", \"Talk to <own name>\")." },
+  "text.foe_directions": { severity: "warn", desc: "A rival, boss in person or hostile character gives the player directions (\"Head on to ... next\")." },
+  "text.unknown_place": { severity: "warn", desc: "An intro line, banner, dialogue line or sign names a place (\"at the Accuse Altar\") that matches no region, landmark, object, person or item of the game." },
+  "text.xp_promise": { severity: "warn", desc: "An item description, the synopsis, the tagline or an intro line says picking up an item gives experience, fills a level bar or levels the player up; experience comes only from defeating enemies." },
   "text.cut_off": { severity: "warn", desc: "A goal, intro line, quest title, win or lose text, dialogue line or choice ends mid-phrase (on an article, preposition, conjunction or title): a clip or a dropped sentence broke it." },
   "text.wave_count": { severity: "warn", desc: "Text states a number of waves (or a wave's number) the game does not have." },
   "text.stale_name": { severity: "error", desc: "Text names a region, boss, NPC, item or landmark the game no longer has (repair removed or renamed it)." },
@@ -281,6 +289,8 @@ export const CODES = {
 
   /* checklist and pipeline */
   "checklist.fail": { severity: "error", desc: "A brief checklist requirement is not met." },
+  "peace.enemy_hurts": { severity: "warn", desc: "A regional game that promises no fighting places an enemy, and every regional enemy can hurt the unarmed player (a warning: a stored spec is not rebuilt; compile and the peace repair remove them)." },
+  "verify.solver_disagrees": { severity: "info", desc: "A playtest won a game the progression solver calls unwinnable (win.unreachable). A warning when the sim outranks the solver (outrank.ts): every whole run won and, for progress.softlock, the solver's path played in the sim leaves the stage completable; the claim then no longer blocks." },
   "verify.playtests_skipped": { severity: "info", desc: "No playtest stage ran; the report reflects static checks only." },
   "verify.stage_failed": { severity: "error", desc: "A verification stage threw." },
 

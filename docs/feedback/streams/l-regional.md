@@ -184,3 +184,74 @@ With 1 to 4 on the worker branches the two stand-in and stream D games replay as
 3. The prompt and skill sentences as one coordinated re-record: deciding choices; "address the player by name or as you"; a boss never coaches the player (needs the engine's boss hint confirmed first); testimony instead of directions for non-givers.
 4. `verdict` counts only whole runs as proof (stream G's `from` field is in).
 5. Not done and not planned in this round: a regional ending system; evidence boards; water as a dungeon floor feature.
+
+### Milestone 1 as handed in: `9d07a608` (2026-12-14 11:58 UTC)
+
+The tip named above grew by the fixes two independent readers of the merged tree asked for, and by faults we found in our own work while measuring it. Each is in the tip with a test:
+
+| What | Fault | Fix |
+|---|---|---|
+| #68 in open worlds | The held arena boss also applied to an open world's arena: one stored open world's finale could not be played (gate line `an_open_world_fantasy_kingdom` seed 9153). Found by bisecting the gate line. | `buildTopArena` holds the boss only when `!spec.open` (`afb857e0`). |
+| B1, boss contact | d5 zeroed a boss's contact at spawn and relied on the intro's end to restore it; stream C had made that restore conditional, and git merged the two cleanly: every boss was harmless until its first attack ended. | The rule lives in one place: zero while dormant and in the intro, restored at the intro's end without condition, zeroed again by `resetBoss` (`613a89ed`; `sim/src/logic/waves-boss.test.ts`). A boss injected at a later phase keeps the old path (the forced intro broke a stored game's phase check and was taken out, `9d07a608`). |
+| B3, double boss | With beats [combat room, waves, boss] the boss woke with the first enemies and a second one spawned after the last wave. | `enterRoom` skips a boss held for waves; the waves' end skips a spawn already awake (`9eec4719`; `verify/src/dynamic/held-boss.test.ts`). No stored game has that beat order. |
+| B4, B5, text | `clipText` could keep only a short first sentence ("Listen."); `endsCutOff` flagged "Yes, sir." and sent it to the paid text repair. | Whole sentences are kept only when they fill 60% of the limit; a full stop after a form of address, "no", "not", "so", "can" ends a sentence; `text.cut_off` alone buys no model call (`0cba860a`, `ac34b54f`). |
+| The verify bot in open worlds | The ranged bot's "close in when the line of fire is blocked" walked the open-world bot into a boss: the acceptance run went from 2 of 2 to 1 of 2 (`open_saltmarrow` seed 5). | The step applies to regional games only (`29f60cb9`). |
+| Injection of a held boss | The replay of "Defeat the Stag" started from a snapshot with no wave memory, so the held boss never appeared and the check timed out. | `checkStages` adds the boss-phase injection for a defeat stage whose boss is a dormant spawn (`e777a3f7`; `verify/src/dynamic/inject-held.test.ts`). |
+
+Measured on `9d07a608` (our branch, integration `857ec24a` merged): the open-world acceptance run 2 of 2 (on `29f60cb9`); `verify/src/dynamic/human` (with the recorded playthroughs), `sim/src/boss` and `sim/src/logic` 243 of 243; replays: pumpkin-watch PASS (won at 148 s and 196 s; on `main` 35 s by the skip), clockwork-mouse PASS, four seasons seed 1234 PASS, hotel-heron FAIL `choice.decides_nothing` (the stored fault; the ladder's compile repair mends it, 5 of 5 places), drowned-archive FAIL on our branch (the Ink Warden was never fought on `main`; with the human stage on, a main run lost at a boss got no boss balance: stream G's `d7d45b04` on the lead's stack tunes him and the whole game is then won). The whole suites and the gate on the final commit were run by the lead on the stack, not by us: ours were stopped twice by the fixes above.
+
+What this round of review taught, for the next agent:
+
+- A change to shared bot code (`verify/src/dynamic/bot.ts`, `combat.ts`, `brain.ts`, `nav-top.ts`) needs the open-world acceptance run **on the merged tree** before it is handed in, even when it is written for a regional game.
+- A sim change that relies on a line another stream is editing must be tested against the merged file, not the file the worker started from.
+- A relayed finding ("it fails on the integration head too") is not proof that our change is innocent: the same seed failed for two reasons at once.
+
+Spend: unchanged, $1.69 of $12.
+
+### Behaviour changes
+
+Two deliberate changes of outcome (code review 5, g7):
+
+- **Locks are part of a game's core (#67).** When a checklist line names keys or locks and the game has a key gate (`lockPromised` in `stages/promises.ts`), a ladder rung that would remove the last key gate (`open`, the spine) is not played, so a job whose bot is stuck at its only key door now fails with `structure.core_lost` where it used to ship with the door opened. Counted on 2026-12-14: 1 of 72 stored regional games (`packages/pipeline/smoke-results/**` and the study bundles) has a key or lock checklist line plus a key gate; 0 of them took `open` in their stored ladder. The shipped study bundles that did take `open` (The Drowned Archive) no longer hold their gates, so they cannot be counted from what was stored. Also in docs/PIPELINE.md (the simplification ladder).
+- **Open-world sheet length hints reach open-world prompts (#117).** An open world's length options say "about thirty to forty-five minutes in one open world" instead of the regional wording; no identity hash covers open worlds, so no recorded hash moved. Described in docs/PIPELINE.md by W4 ("Changes the identity hashes do not see", on l-w4c).
+
+### Milestone 2 (2026-12-14, handed in for 23:00 UTC)
+
+The round stood still from about 13:45 to 19:40 UTC (every session was restarted). Nothing of this stream was lost: every worker branch was committed; only the running checks had to be started again.
+
+What Milestone 2 adds to `9d07a608`, by cause rather than by issue number:
+
+**A talk-and-search game comes out whole.** Four real-model games of the detective prompt had come out as a husk or failed (stream D's run, our stand-in run, our smoke run with the default models, and round B's job `8spgc25rcdqj69pp` on the live Milestone 1 build, which failed with "We could not make the hazards in Wine Cellar playable"). None of them failed on geometry. The causes, each fixed with a test built from the game that showed it:
+
+| Cause | Where | Fix |
+|---|---|---|
+| The solver decided a rule's `win` before the stage the same event completes, and fired a game-ending `enter_landmark` rule as soon as the landmark was reachable: it called winnable games unwinnable | `verify/src/solver/search.ts` | The solver settles stages before the win, and stepping onto such a landmark is the player's choice (`solver/ending-rules.test.ts`) |
+| The solver handed items over only for the current deliver stage; the sim hands them in early for later stages (#37) and counts that toward a find stage. "Pick up the ticket, talk to Lucy" lost the ticket in the solver's model only | `solver/search.ts`, `state.ts` | `S.got`: hand-ins per deliver stage, as `tryDeliver` does (`solver/handin.test.ts`) |
+| When the solver and a won game disagree, the pipeline believed the solver | `verify/src/outrank.ts` (new) | `win.unreachable` and `quest.stage_unreachable` are outranked when every whole run won and finished that quest; `progress.softlock` only when the solver's own path, played in the sim, leaves the stage completable (a real order-of-play softlock that the guide-following bot never walks into still stands, tested both ways). The outranked claim becomes the warning `verify.solver_disagrees` with both facts |
+| A conversation written for a pair ("bea_and_kit") was attached to nobody | compile | It runs for both people |
+| The accusation was written as a `choice` stage with outcome rules and no conversation to offer it; the static phase then turned the deciding choice into a talk | `compile/accusation.ts` (new) | Compile builds the accusation in the conversation of the person where the choice happens (one option per suspect, the right one from the rules, wrong ones lose with the rule's own line), or says loudly why it cannot; the creator reads who asks |
+| A choice whose win hangs on a rule that needs an item only one option requires | `compile/deciding.ts` | Counted as the positive signal for the deciding repair; `mendDecidingChoices(spec)` is exported for stream F's republish path |
+| The verify bot did not meet a conversation's conditions before talking, and walked into a door that needs the very key the stage fetches; the guide sent the player the same way | `verify/src/dynamic/brain.ts`, `sim/src/guide/plan.ts` | The bot earns what a start or option needs; guide and bot plan another way's gate |
+| The core of a story game was a recipe challenge beat (hazards), so the fallback could never satisfy it and the sentence blamed hazards | `stages/core.ts` | A story or no-fighting game's core is its people, its deciding choice and its quest's shape; a result without them fails with a sentence in the game's own terms; no challenge beat is core there |
+| Logic faults were answered with geometry rungs | `stages/logic.ts` (new) | A logic rung before `trim` repairs conditions nothing can satisfy; geometry rungs are skipped for logic faults |
+| A cut could remove the last source of something still needed | `stages/tidy.ts` | After every cut a still-needed item with no source gets a chest back |
+
+Replayed through the ladder on the candidate, without a model: the round B hotel record ends `code` (seed steps only, no cut) with 4 of 4 places, the seven people, the clues, the lantern, the porter and the accusation; the three earlier detective games end `first` with every place. With the default models (evidence run below) the same prompt shipped on the first run, 5 of 5 places, 7 people, checklist 8 of 8.
+
+**Other fixes.** #155 (an ending waits until the conversation that caused it is closed, with a cap); #137 (each wave keeps its own enemies, so "wave N cleared" fires once whatever later waves are running); a survive stage is met once every wave the player can have reached has run, and compile caps it at its own region's waves; #127 (`calmPeace`: a game that promised no fighting loses the creatures that hurt, keeps guards when the game is about sneaking, and says so; `peace.enemy_hurts` is a warning because an error would turn three stored gate lines red: the mole story, the moonlit garden, the lighthouse cat); #135 and #136 (the guide says "Clear the room: the doors open when every enemy is down" and what breaks a boss's shield; regional games only, because the open-world acceptance drill failed with the sealed-room step on); #145 (a banner that only repeats the region's name); #133 (a chest prompt showed an internal id; runtime `ui/labels.ts`); #97 (reproduced on the base after all: the side-view bot's `wallColumn` could not route a shaft entered at floor level; the checker was right); #64 (a clue said to be shown to someone gets a start in that person's conversation), #106 (a rescue that is only a conversation no longer claims a return), #105 (warning for an ability the world never needs); review remainders d3 (a plain build note), d6, d8, B6 (word cases), B7 (in the doc), `verdict` counts only whole won runs; the Harvest Seed class (our own pattern cards promised experience pickups the engine does not have: the cards and the survivor recipe now say what the engine does, a currency nothing spends becomes a collectible, `item.no_use` and `text.xp_promise` with a code-only repair).
+
+**A side-view climb refused three times out of three** (stream A's whole-games suite, stand-in models, Milestone 1 build). The climbs were not the cause: each record's first run failed on a logic fault or on one generated door the player can get round (`inject.gate_leaks`: the gatehouse tower is sized from the doorway's floor and the approach ground can stand higher). Changes: a leaking door whose lock an exit also checks is a warning; a key door that leaks on at least two thirds of the seeds tried is opened by a new first rung `open_leak` with the usual sentence; a new rung `ease` lowers a stuck region's difficulty tier before any beat is cut. All three records now replay to a shipped game with four places and a climb. The generator fix (a taller gatehouse) changes 7 of 8 stored side-view worlds and waits for a generator version carried by the spec (an additive `meta.gen`).
+
+#### Evidence run for the prompt and skill sentences (run 49380691616, default models, $1.75)
+
+Three round A prompts on the candidate with the sentences merged: the detective shipped on the first run (above); the drowned archive shipped with 4 of 4 places and its boss, checklist 8 of 9; the scarecrow arena failed after 15 runs whose playtests were all won, on `inject.quest_stage` for "Survive 12 waves" (the injected replay's fixed time cap) and stream G's `human.boss_hard` for the boss that, since #68, is fought after the last wave. In both shipped games the models wrote no dialogue choice at all, so the run shows the sentences do no harm and gives no positive evidence that they change how a model writes a deciding choice. Identity request hashes with the sentences: `side_emberwake` `d155dbf8fb1ad95b` to `38ddf26241e049ba`, `top_lanternfox` `560ba9843fbb74db` to `78f5ff9868137411`; spec hashes unchanged.
+
+#### Not done, and why
+
+- #69 (a defend game): the mechanics exist unwired (`compile/guard.ts`, the `object_destroyed` trigger kept out of prompts); wired in, the mid bot loses the defend stage in 7 s because the navigator takes the long way to the pumpkin while a whole wave wears a 40-hp target down. Needs a route fix and a sturdier target.
+- #138 (a giver's repeat line follows the quest): built and tested on a worker branch; it moves a recorded spec hash, so it waits for a deliberate re-record.
+- #94: a short game is said to the creator, not yet sent back for more content. The detective game is whole but takes a bot one minute.
+- Bosses do not coach the player (a skill and prompt change): the engine has no per-attack how-to yet, so the model's hint is still the only one.
+- A regional ending system, evidence boards, water as a dungeon floor feature, a "home after a stage" field for rescued people (#106 written up), a versioned gatehouse.
+
+Spend: $3.44 of $12 (stand-in run $0.59, smoke run $1.10, evidence run $1.75).

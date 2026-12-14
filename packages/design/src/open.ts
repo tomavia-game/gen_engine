@@ -108,14 +108,17 @@ export function vocabFor<T extends Table>(table: T, view: View | undefined, open
   return open ? openAvailable(table, view) : regionalAvailable(table, view);
 }
 
+/** Ids a prompt lists: those the vocabulary does not keep out of prompts (`prompt: false`, written by code only). */
+const listed = (table: Table) => (k: string) => table[k]!.prompt !== false;
+
 /** "- id: description" lines of a table for an ordinary game's prompts. */
 export function describeRegional(table: Table, view?: View): string {
-  return regionalAvailable(table, view).map((k) => `- ${k}: ${table[k]!.desc}`).join("\n");
+  return regionalAvailable(table, view).filter(listed(table)).map((k) => `- ${k}: ${table[k]!.desc}`).join("\n");
 }
 
 /** "- id: description" lines of a table for an open world's prompts. */
 export function describeOpen(table: Table, view?: View): string {
-  return openAvailable(table, view).map((k) => `- ${k}: ${table[k]!.desc}`).join("\n");
+  return openAvailable(table, view).filter(listed(table)).map((k) => `- ${k}: ${table[k]!.desc}`).join("\n");
 }
 
 /* --------------------------------------------------------------- families */

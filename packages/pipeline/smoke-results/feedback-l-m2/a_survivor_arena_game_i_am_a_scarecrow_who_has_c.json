@@ -1,0 +1,2910 @@
+{
+ "prompt": "A survivor arena game. I am a scarecrow who has come alive to defend a pumpkin field through one long night. Crows, beetles and field rats come in bigger and bigger waves, my attacks fire by themselves, I pick one of three upgrades each time I level up, and the Harvest Moon Stag comes in the last wave.",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-14T20:10:23.102Z",
+ "intake": {
+  "ok": true,
+  "summary": "A living scarecrow defends a pumpkin field through one long night as waves of crows, beetles and field rats grow bigger, with automatic attacks",
+  "questions": [
+   {
+    "id": "view",
+    "text": "How should we look at the world?",
+    "options": [
+     {
+      "id": "side",
+      "label": "From the side",
+      "hint": "Run and jump across platforms, like a storybook seen edge-on."
+     },
+     {
+      "id": "top",
+      "label": "From above",
+      "hint": "Roam in every direction through towns, fields and dungeons."
+     }
+    ],
+    "default": "top",
+    "kind": "one",
+    "group": "World",
+    "help": "Side view means jumping across stages; top view means roaming in every direction.",
+    "advanced": true
+   },
+   {
+    "id": "genre",
+    "text": "What kind of game should it be?",
+    "options": [
+     {
+      "id": "survivor_arena",
+      "label": "Survive the horde",
+      "hint": "Your weapons fire on their own; level up and outlast waves of enemies."
+     },
+     {
+      "id": "action_platformer",
+      "label": "Run, jump and fight",
+      "hint": "Bright stages, satisfying jumps and a boss at the top."
+     },
+     {
+      "id": "precision_platformer",
+      "label": "Tricky jumping challenge",
+      "hint": "Tight, tough jumps with instant retries and a summit to reach."
+     },
+     {
+      "id": "metroidvania_lite",
+      "label": "Explore a connected world",
+      "hint": "Find new powers that open paths you saw earlier."
+     },
+     {
+      "id": "run_and_gun",
+      "label": "Blast your way forward",
+      "hint": "Non-stop shooting through stages that end in huge bosses."
+     },
+     {
+      "id": "top_down_adventure",
+      "label": "Classic adventure",
+      "hint": "A village, the wilds beyond and a dungeon with a monster at the bottom."
+     }
+    ],
+    "default": "survivor_arena",
+    "kind": "one",
+    "group": "World",
+    "help": "Decides the kind of game: how it is laid out, the enemies and the bosses.",
+    "advanced": true
+   },
+   {
+    "id": "length",
+    "text": "How long should one playthrough be?",
+    "options": [
+     {
+      "id": "quick",
+      "label": "A quick game",
+      "hint": "About five to eight minutes: a coffee-break adventure."
+     },
+     {
+      "id": "standard",
+      "label": "An evening snack",
+      "hint": "About ten to fifteen minutes with a proper ending."
+     },
+     {
+      "id": "long",
+      "label": "Something to sink into",
+      "hint": "Twenty to thirty minutes with more places and secrets."
+     }
+    ],
+    "default": "standard",
+    "kind": "one",
+    "group": "Play",
+    "help": "Sets the play time, and with it the number of places and quests.",
+    "advanced": true
+   },
+   {
+    "id": "difficulty",
+    "text": "How challenging should it be?",
+    "options": [
+     {
+      "id": "relaxed",
+      "label": "Relaxed",
+      "hint": "For someone new to games. Gentle enemies, plenty of second chances."
+     },
+     {
+      "id": "standard",
+      "label": "Balanced",
+      "hint": "For someone who plays now and then. A fair challenge most players finish."
+     },
+     {
+      "id": "tough",
+      "label": "Tough",
+      "hint": "For practised players. Hard fights and tricky jumps."
+     }
+    ],
+    "default": "standard",
+    "kind": "one",
+    "group": "Play",
+    "help": "Sets how forgiving fights and timers are. The game is playtested with this setting before you get it."
+   },
+   {
+    "id": "tone",
+    "text": "What should it feel like?",
+    "options": [
+     {
+      "id": "heroic",
+      "label": "Bright and heroic",
+      "hint": "Sunny skies, brave music and a big adventure."
+     },
+     {
+      "id": "cozy",
+      "label": "Warm and cosy",
+      "hint": "Soft colours, gentle music and friendly faces."
+     },
+     {
+      "id": "playful",
+      "label": "Silly and playful",
+      "hint": "Bouncy music, bold colours and things that make you smile."
+     },
+     {
+      "id": "mysterious",
+      "label": "Mysterious",
+      "hint": "Fog, ruins and quiet places that hide secrets."
+     },
+     {
+      "id": "spooky",
+      "label": "Spooky",
+      "hint": "Lanterns in the dark, creaking crypts and things that go bump."
+     },
+     {
+      "id": "intense",
+      "label": "Tense and intense",
+      "hint": "Danger everywhere, pounding music and fights that test you."
+     },
+     {
+      "id": "bittersweet",
+      "label": "Bittersweet",
+      "hint": "A quiet, wistful journey with a hopeful ending."
+     },
+     {
+      "id": "retro_scifi",
+      "label": "Neon sci-fi",
+      "hint": "Glowing cities, space stations and synth music."
+     }
+    ],
+    "default": "spooky",
+    "kind": "one",
+    "group": "Story",
+    "help": "Sets the look, the music and the mood of the writing.",
+    "advanced": true
+   },
+   {
+    "id": "notes",
+    "text": "Anything else we should know?",
+    "options": [],
+    "default": "",
+    "kind": "text",
+    "max": 600,
+    "group": "Story",
+    "help": "A character, a place, a rule, a twist: we follow it where it fits the game."
+   }
+  ],
+  "cost": {
+   "usd": 0.0003,
+   "tokensIn": 9169,
+   "tokensOut": 345,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "survivor_arena",
+  "view": "top",
+  "combat": "hands_free",
+  "choice": {
+   "view": "top",
+   "genre": "survivor_arena",
+   "combat": "hands_free",
+   "structure": "arena",
+   "progression": "level_ups",
+   "narrative": "light",
+   "tone": "spooky",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": false,
+ "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea.\n    at verifyAndRepair (/home/runner/work/gen_engine/gen_engine/packages/pipeline/src/stages/repair.ts:501:17)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async runPipelineDetailed (/home/runner/work/gen_engine/gen_engine/packages/pipeline/src/run.ts:365:10)\n    at async runOne (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:207:33)\n    at async <anonymous> (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:302:19)\n    at async Promise.all (index 0)\n    at async main (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:299:3)",
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Last Scarecrow Standing",
+   "tagline": "Guard the Pumpkin Field as a living scarecrow and outlast the hungry pests all night.",
+   "synopsis": "You are Hollow Jack, a straw scarecrow brought to life at sundown to guard the pumpkins. Survive 12 waves of crows, beetles and rats as the night darkens, then defeat the Autumn Moon Stag at the Great Pumpkin. Your Straw Shot fires on its own, so move to dodge and collect Harvest Seeds to level up and pick upgrades.",
+   "seed": 104181,
+   "view": "top",
+   "render": "2d",
+   "tone": "Spooky harvest night: eerie fog, warm lantern glow",
+   "minutes": 12,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Weave through crows, beetles and rats while your attacks fire on their own, grab Harvest Seeds, and pick one of three upgrades each level.",
+   "fantasy": "You are a scarecrow brought to life to turn a field of pests into a storm of straw and fire.",
+   "twist": "The night darkens wave by wave, and your own Jack Lantern head becomes the only light in the field.",
+   "checklist": [
+    {
+     "id": "c_uses_layout_top_arena",
+     "text": "The game takes place in one big Pumpkin Field arena built for wave survival.",
+     "check": "uses_layout",
+     "ref": "top_arena",
+     "n": 0
+    },
+    {
+     "id": "c_has_waves_1",
+     "text": "The Pumpkin Field runs escalating timed waves of pests.",
+     "check": "has_waves",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_uses_weapon_kind_auto_shot",
+     "text": "Hollow Jack's Straw Shot fires on its own at the nearest pest.",
+     "check": "uses_weapon_kind",
+     "ref": "auto_shot",
+     "n": 0
+    },
+    {
+     "id": "c_has_upgrades_3",
+     "text": "Leveling up offers a draft of upgrades to pick from.",
+     "check": "has_upgrades",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_min_enemies_6",
+     "text": "Crows, beetles, rats, a Root Hog and Rat Burrows bring at least six pest types.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 6
+    },
+    {
+     "id": "c_boss_min_phases_harvest_moon_stag",
+     "text": "The Autumn Moon Stag fights in two phases in the final wave.",
+     "check": "boss_min_phases",
+     "ref": "harvest_moon_stag",
+     "n": 2
+    },
+    {
+     "id": "c_has_ability_light",
+     "text": "The Jack Lantern grants light as the field goes dark.",
+     "check": "has_ability",
+     "ref": "light",
+     "n": 0
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "crunchy",
+   "health": "hearts",
+   "music": {
+    "title": "eerie",
+    "explore": "mysterious",
+    "combat": "frantic",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Hollow Jack",
+   "look": {
+    "tags": "straw scarecrow, patched brown coat, rope belt, carved pumpkin head glowing orange, tattered black hat"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "auto",
+   "abilities": [],
+   "primary": "straw_shot",
+   "secondary": "",
+   "special": "",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "straw_shot",
+    "name": "Straw Shot",
+    "kind": "auto_shot",
+    "look": {
+     "tags": "small golden straw darts with yellow trails"
+    },
+    "damage": 2,
+    "speed": 4,
+    "range": 3,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "crow_feathers",
+    "name": "Crow Feathers",
+    "kind": "orbit",
+    "look": {
+     "tags": "black crow feathers spinning in a ring, purple sheen"
+    },
+    "damage": 2,
+    "speed": 3,
+    "range": 2,
+    "knockback": 2,
+    "element": "none",
+    "count": 3,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "ember_glow",
+    "name": "Ember Glow",
+    "kind": "aura",
+    "look": {
+     "tags": "pulsing orange ember ring with rising sparks on the ground"
+    },
+    "damage": 2,
+    "speed": 2,
+    "range": 3,
+    "knockback": 1,
+    "element": "fire",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   }
+  ],
+  "enemies": [
+   {
+    "id": "field_rat",
+    "name": "Field Rat",
+    "archetype": "swarm",
+    "look": {
+     "tags": "tiny grey rat, pink tail, beady red eyes"
+    },
+    "toughness": 1,
+    "speed": 3,
+    "power": 1,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "harvest_seed",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "crow",
+    "name": "Crow",
+    "archetype": "flyer",
+    "look": {
+     "tags": "black crow, ragged wings, sharp yellow beak"
+    },
+    "toughness": 1,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "harvest_seed",
+      "chance": 0.6
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "dung_beetle",
+    "name": "Dung Beetle",
+    "archetype": "chaser",
+    "look": {
+     "tags": "shiny dark green beetle, round shell, small horns"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 2,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "harvest_seed",
+      "chance": 0.7
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "bomb_beetle",
+    "name": "Bomb Beetle",
+    "archetype": "exploder",
+    "look": {
+     "tags": "bright red beetle, glowing orange belly, black spots"
+    },
+    "toughness": 1,
+    "speed": 4,
+    "power": 3,
+    "aggression": 5,
+    "element": "fire",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "harvest_seed",
+      "chance": 0.6
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "seed_crow",
+    "name": "Seed Crow",
+    "archetype": "lobber",
+    "look": {
+     "tags": "fat black crow, purple-tinged feathers, rotten seed pouch"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "poison",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "harvest_seed",
+      "chance": 0.8
+     },
+     {
+      "item": "baked_apple",
+      "chance": 0.08
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "root_hog",
+    "name": "Root Hog",
+    "archetype": "brute",
+    "look": {
+     "tags": "huge brown wild hog, curved tusks, dirt-caked bristles"
+    },
+    "toughness": 4,
+    "speed": 1,
+    "power": 4,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "harvest_seed",
+      "chance": 1
+     },
+     {
+      "item": "baked_apple",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "rat_burrow",
+    "name": "Rat Burrow",
+    "archetype": "spawner",
+    "look": {
+     "tags": "mound of dark dirt, gaping hole, gnawed roots, glowing red eyes inside"
+    },
+    "toughness": 3,
+    "speed": 1,
+    "power": 1,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "field_rat",
+    "drops": [
+     {
+      "item": "harvest_seed",
+      "chance": 1
+     },
+     {
+      "item": "baked_apple",
+      "chance": 0.3
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "harvest_moon_stag",
+    "name": "Autumn Moon Stag",
+    "title": "Lord of the Last Harvest",
+    "look": {
+     "tags": "giant pale stag, glowing silver antlers, moonlit white fur, orange eyes",
+     "scale": 1.6
+    },
+    "toughness": 1,
+    "movement": "stalk",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 50,
+      "attacks": [
+       {
+        "pattern": "charge",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": "field_rat"
+       },
+       {
+        "pattern": "ring",
+        "power": 1,
+        "speed": 1,
+        "element": "arcane",
+        "minion": ""
+       }
+      ],
+      "bark": "I lower my antlers before I charge. Step sideways when I stop, and I will miss you."
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "slam",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "charge",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "ring",
+        "power": 1,
+        "speed": 1,
+        "element": "arcane",
+        "minion": ""
+       },
+       {
+        "pattern": "enrage",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "My hooves shake the ground. Dash over the waves when I rise up!"
+     }
+    ],
+    "intro": "I am the Autumn Moon Stag. I eat this field tonight. Keep moving, Hollow Jack!",
+    "defeat": "The Stag falls and the rats flee. Dawn breaks, and the Pumpkin Field is saved.",
+    "drops": [
+     {
+      "item": "baked_apple",
+      "chance": 1
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "old_hollis",
+    "name": "Old Hollis",
+    "role": "mentor",
+    "look": {
+     "tags": "elderly farmer ghost, pale blue translucent, straw hat, patched overalls, holding a small lantern"
+    },
+    "bible": {
+     "personality": "Kind, tired, proud of his field. Calm even when afraid. Trusts Hollow Jack completely.",
+     "voice": "Slow, short sentences. Gives the instruction first, then one dry farm joke. Calls the player 'son' or 'Jack'.",
+     "wants": "To see the pumpkins safe at dawn, so the farm can rest at last."
+    },
+    "dialogue": "old_hollis_talk",
+    "shop": [],
+    "region": "pumpkin_field",
+    "at": "farmhouse_porch"
+   }
+  ],
+  "items": [
+   {
+    "id": "harvest_seed",
+    "name": "Harvest Seed",
+    "kind": "currency",
+    "look": {
+     "tags": "small glowing golden seed, teardrop shape, warm amber light"
+    },
+    "desc": "Experience dropped by pests. Collect them to fill your level bar and draft a new upgrade.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "jack_lantern",
+    "name": "Jack Lantern",
+    "kind": "ability",
+    "look": {
+     "tags": "carved pumpkin lantern, orange flame inside, jagged smile, iron handle"
+    },
+    "desc": "Grants light so you can see in the dark field. Your glowing head lights the way once night falls.",
+    "ref": "light",
+    "n": 0
+   },
+   {
+    "id": "crow_charm",
+    "name": "Crow Charm",
+    "kind": "ability",
+    "look": {
+     "tags": "black crow feather charm on a red string, small silver bead"
+    },
+    "desc": "Grants magnet so Harvest Seeds fly to you. Use it to gather seeds from the middle of a crowd.",
+    "ref": "magnet",
+    "n": 0
+   },
+   {
+    "id": "crow_feathers",
+    "name": "Crow Feathers",
+    "kind": "weapon",
+    "look": {
+     "tags": "ring of glossy black crow feathers, purple sheen, floating in a circle"
+    },
+    "desc": "Adds spinning feathers that orbit you and hit nearby pests. Grab them to spin a ring of blades.",
+    "ref": "crow_feathers",
+    "n": 0
+   },
+   {
+    "id": "ember_glow",
+    "name": "Ember Glow",
+    "kind": "weapon",
+    "look": {
+     "tags": "glowing orange coal in a clay bowl, rising sparks, red heat haze"
+    },
+    "desc": "Adds a burning aura that pulses around you and burns pests that get close.",
+    "ref": "ember_glow",
+    "n": 0
+   },
+   {
+    "id": "baked_apple",
+    "name": "Baked Apple",
+    "kind": "heal",
+    "look": {
+     "tags": "round red baked apple, brown glaze, curl of steam, on a small plate"
+    },
+    "desc": "Restores health when picked up. Grab it when your hearts run low.",
+    "ref": "",
+    "n": 30
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "more_straw",
+    "name": "Extra Straw",
+    "desc": "Straw Shot fires 1 more straw each time.",
+    "stat": "projectile_count",
+    "amount": 1,
+    "maxStacks": 3
+   },
+   {
+    "id": "sharp_straw",
+    "name": "Sharp Straw",
+    "desc": "Shots pass through 1 more pest.",
+    "stat": "pierce",
+    "amount": 1,
+    "maxStacks": 3
+   },
+   {
+    "id": "quick_hands",
+    "name": "Quick Hands",
+    "desc": "All your weapons fire faster.",
+    "stat": "attack_speed",
+    "amount": 12,
+    "maxStacks": 5
+   },
+   {
+    "id": "hard_pumpkin",
+    "name": "Hard Pumpkin",
+    "desc": "Your attacks hit harder.",
+    "stat": "damage",
+    "amount": 15,
+    "maxStacks": 5
+   },
+   {
+    "id": "wide_glow",
+    "name": "Wide Glow",
+    "desc": "Feathers, Ember Glow and blasts reach farther.",
+    "stat": "area",
+    "amount": 15,
+    "maxStacks": 4
+   },
+   {
+    "id": "hungry_straw",
+    "name": "Hungry Straw",
+    "desc": "Heal a little each time you defeat a pest.",
+    "stat": "lifesteal",
+    "amount": 2,
+    "maxStacks": 3
+   },
+   {
+    "id": "patched_coat",
+    "name": "Patched Coat",
+    "desc": "Take less damage from every hit.",
+    "stat": "armor",
+    "amount": 10,
+    "maxStacks": 4
+   },
+   {
+    "id": "light_feet",
+    "name": "Light Feet",
+    "desc": "You run faster through the field.",
+    "stat": "move_speed",
+    "amount": 10,
+    "maxStacks": 4
+   },
+   {
+    "id": "lucky_eye",
+    "name": "Lucky Eye",
+    "desc": "Your hits sometimes do double damage.",
+    "stat": "crit",
+    "amount": 8,
+    "maxStacks": 4
+   },
+   {
+    "id": "thick_stuffing",
+    "name": "Thick Stuffing",
+    "desc": "Gain more maximum health.",
+    "stat": "max_hp",
+    "amount": 20,
+    "maxStacks": 4
+   },
+   {
+    "id": "slow_mend",
+    "name": "Slow Mend",
+    "desc": "Slowly heal over time.",
+    "stat": "regen",
+    "amount": 1,
+    "maxStacks": 3
+   },
+   {
+    "id": "seed_sense",
+    "name": "Seed Sense",
+    "desc": "Harvest Seeds fly to you from farther away.",
+    "stat": "pickup_range",
+    "amount": 25,
+    "maxStacks": 3
+   },
+   {
+    "id": "ripe_harvest",
+    "name": "Ripe Harvest",
+    "desc": "Gain more experience from each Harvest Seed.",
+    "stat": "xp_gain",
+    "amount": 15,
+    "maxStacks": 3
+   }
+  ],
+  "objects": [
+   {
+    "id": "start_checkpoint",
+    "type": "checkpoint",
+    "name": "Scarecrow Post",
+    "look": {
+     "tags": "wooden post with crossbeam, straw bundles, glowing orange lantern hanging on top"
+    },
+    "region": "pumpkin_field",
+    "at": "great_pumpkin",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "porch_sign",
+    "type": "sign",
+    "name": "Porch Sign",
+    "look": {
+     "tags": "weathered wooden sign on a post, faded white letters, porch lantern beside it"
+    },
+    "region": "pumpkin_field",
+    "at": "farmhouse_porch",
+    "item": "",
+    "flag": "",
+    "text": "Survive 12 waves. Guard the Great Pumpkin. Pick an upgrade each time you level up.",
+    "hidden": false
+   },
+   {
+    "id": "barn_lantern",
+    "type": "torch",
+    "name": "Barn Lantern",
+    "look": {
+     "tags": "iron lantern on a barn post, warm orange flame, red wooden barn wall behind"
+    },
+    "region": "pumpkin_field",
+    "at": "old_barn",
+    "item": "",
+    "flag": "barn_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "apple_pickup",
+    "type": "pickup",
+    "name": "Baked Apple",
+    "look": {
+     "tags": "round baked apple, glossy red-brown skin, steam rising, small cloth napkin"
+    },
+    "region": "pumpkin_field",
+    "at": "farmhouse_porch",
+    "item": "baked_apple",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "pumpkin_field",
+    "name": "Pumpkin Field",
+    "biome": "farm",
+    "layout": "top_arena",
+    "size": "M",
+    "difficulty": 3,
+    "palette": "ember_dusk",
+    "lighting": "dusk",
+    "weather": "fireflies",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "old_hollis"
+     },
+     {
+      "beat": "waves",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "old_barn"
+     },
+     {
+      "beat": "treasure",
+      "ref": "crow_feathers"
+     },
+     {
+      "beat": "treasure",
+      "ref": "jack_lantern"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "waves",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "ember_glow"
+     },
+     {
+      "beat": "landmark",
+      "ref": "great_pumpkin"
+     },
+     {
+      "beat": "boss",
+      "ref": "harvest_moon_stag"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "field_rat",
+      "weight": 4
+     },
+     {
+      "enemy": "crow",
+      "weight": 3
+     },
+     {
+      "enemy": "dung_beetle",
+      "weight": 3
+     },
+     {
+      "enemy": "bomb_beetle",
+      "weight": 2
+     },
+     {
+      "enemy": "seed_crow",
+      "weight": 1.5
+     },
+     {
+      "enemy": "root_hog",
+      "weight": 0.5
+     }
+    ],
+    "boss": "harvest_moon_stag",
+    "landmarks": [
+     {
+      "id": "great_pumpkin",
+      "name": "Great Pumpkin",
+      "tags": "giant orange pumpkin, deep ribs, carved glowing grin, vines, lantern light"
+     },
+     {
+      "id": "farmhouse_porch",
+      "name": "Farmhouse Porch",
+      "tags": "weathered wooden porch, rocking chair, hanging oil lantern, peeling white paint"
+     },
+     {
+      "id": "old_barn",
+      "name": "Old Barn",
+      "tags": "leaning red barn, dark open doors, hay bales, rusty weathervane"
+     }
+    ],
+    "connections": [],
+    "waves": {
+     "count": 12,
+     "seconds": 45
+    },
+    "intro": "Pumpkin Field: survive 12 waves of pests, then defeat the Autumn Moon Stag."
+   }
+  ],
+  "start": "pumpkin_field",
+  "quests": [
+   {
+    "id": "save_the_field",
+    "title": "Defeat Autumn Moon Stag",
+    "desc": "",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Talk to Old Hollis",
+      "objective": {
+       "type": "talk",
+       "ref": "old_hollis",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat Autumn Moon Stag",
+      "objective": {
+       "type": "defeat",
+       "ref": "harvest_moon_stag",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "old_hollis_talk",
+    "starts": [
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "old_hollis",
+      "text": "Jack, survive 12 waves of pests and keep the pumpkins safe until dawn. Then beat the Autumn Moon Stag. Crops don't guard themselves, son.",
+      "emote": "neutral",
+      "next": "warn",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "warn",
+      "who": "old_hollis",
+      "text": "The Stag charges in a straight line. Step to the side as it runs, then hit it from behind. Stay out of the rat swarms.",
+      "emote": "worried",
+      "next": "light",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "light",
+      "who": "old_hollis",
+      "text": "The field gets darker each wave. Your pumpkin head will be the only light, so keep it glowing. Good luck, Jack.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "old_hollis",
+      "text": "Survive all 12 waves, Jack, then beat the Autumn Moon Stag at the Great Pumpkin. Keep moving and grab Harvest Seeds for upgrades.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after",
+      "who": "old_hollis",
+      "text": "The field is saved, Jack. Go back to your post by the Great Pumpkin and rest. You earned it, son.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [],
+  "behaviors": [],
+  "progression": {
+   "currency": "harvest_seed",
+   "xp": true,
+   "draft": [
+    "more_straw",
+    "sharp_straw",
+    "quick_hands",
+    "hard_pumpkin",
+    "wide_glow",
+    "hungry_straw",
+    "patched_coat",
+    "light_feet",
+    "lucky_eye",
+    "thick_stuffing",
+    "slow_mend",
+    "seed_sense",
+    "ripe_harvest"
+   ]
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "save_the_field",
+   "n": 0,
+   "text": "You defeated the Autumn Moon Stag and kept the Pumpkin Field safe until dawn. Old Hollis can finally rest."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "The pests overran the Pumpkin Field before dawn. Keep moving to dodge Bomb Beetle bursts and the Root Hog slam, then try again."
+  },
+  "text": {
+   "goal": "Defeat the Autumn Moon Stag in Pumpkin Field before dawn breaks over the pumpkins.",
+   "intro": [
+    "The pumpkins are under attack. Defeat the Autumn Moon Stag in Pumpkin Field before dawn.",
+    "Start by talking to Old Hollis at the Farmhouse Porch.",
+    "Without you, the pumpkins will be gone by morning."
+   ],
+   "hints": []
+  }
+ },
+ "sections": {
+  "brief": {
+   "title": "Last Scarecrow Standing",
+   "tagline": "Guard the pumpkin field as a living scarecrow and outlast one long night of hungry hordes.",
+   "tone": "Spooky harvest night: eerie fog, warm lantern glow, creeping dread that builds into a frantic, triumphant dawn.",
+   "minutes": 12,
+   "difficulty": "standard",
+   "fantasy": "You are a scarecrow brought to life to turn a field of pests into a storm of straw and fire.",
+   "loop": "Weave through crows, beetles and rats while your attacks fire on their own, grab Harvest Seeds, and pick one of three upgrades each level.",
+   "twist": "The night darkens wave by wave, and your own Jack Lantern head becomes the only light in the field.",
+   "twistMechanics": "Rules on wave_cleared set_lighting dusk to night at wave 4 and dark at wave 8; the Jack Lantern ability item grants light at wave 4.",
+   "player": {
+    "name": "Hollow Jack",
+    "concept": "A straw scarecrow who woke at sundown to protect the pumpkins he was built to guard.",
+    "lookTags": "straw scarecrow, patched brown coat, rope belt, carved pumpkin head glowing orange, tattered black hat",
+    "startAbilities": [],
+    "laterAbilities": [
+     "light",
+     "magnet"
+    ]
+   },
+   "weapons": [
+    {
+     "name": "Straw Shot",
+     "kind": "auto_shot",
+     "role": "primary"
+    },
+    {
+     "name": "Crow Feathers",
+     "kind": "orbit",
+     "role": "found later"
+    },
+    {
+     "name": "Ember Glow",
+     "kind": "aura",
+     "role": "found later"
+    }
+   ],
+   "items": [
+    {
+     "name": "Harvest Seed",
+     "kind": "currency",
+     "purpose": "Experience dropped by pests; fills your level bar."
+    },
+    {
+     "name": "Jack Lantern",
+     "kind": "ability",
+     "purpose": "Grants light so you can see in the dark field."
+    },
+    {
+     "name": "Crow Charm",
+     "kind": "ability",
+     "purpose": "Grants magnet so Harvest Seeds fly to you."
+    },
+    {
+     "name": "Crow Feathers",
+     "kind": "weapon",
+     "purpose": "Adds spinning feathers that orbit you."
+    },
+    {
+     "name": "Ember Glow",
+     "kind": "weapon",
+     "purpose": "Adds a burning aura that pulses around you."
+    },
+    {
+     "name": "Baked Apple",
+     "kind": "heal",
+     "purpose": "Restores health when picked up."
+    }
+   ],
+   "cast": [
+    {
+     "name": "Old Hollis",
+     "role": "mentor",
+     "concept": "The farmer's ghost on the porch; he tells you to survive 12 waves and warns of the Stag's charge.",
+     "region": "Pumpkin Field"
+    }
+   ],
+   "regions": [
+    {
+     "name": "Pumpkin Field",
+     "biome": "farm",
+     "layout": "top_arena",
+     "difficulty": 3,
+     "purpose": "Survive 12 growing waves as night darkens, then beat the Harvest Moon Stag at the Great Pumpkin.",
+     "gateIn": "",
+     "landmarks": [
+      "Great Pumpkin",
+      "Farmhouse Porch",
+      "Old Barn"
+     ]
+    }
+   ],
+   "enemies": [
+    {
+     "name": "Field Rat",
+     "archetype": "swarm",
+     "concept": "Grey rats pouring through rows in packs; easy to mow down but they surround you.",
+     "region": "Pumpkin Field"
+    },
+    {
+     "name": "Crow",
+     "archetype": "flyer",
+     "concept": "Black crows drift overhead then swoop at you; keep moving to dodge.",
+     "region": "Pumpkin Field"
+    },
+    {
+     "name": "Dung Beetle",
+     "archetype": "chaser",
+     "concept": "Shiny beetles that chase you steadily and push you out of open space.",
+     "region": "Pumpkin Field"
+    },
+    {
+     "name": "Bomb Beetle",
+     "archetype": "exploder",
+     "concept": "Red beetles that rush you, flash, then burst; arrive at wave 3 to keep you running.",
+     "region": "Pumpkin Field"
+    },
+    {
+     "name": "Seed Crow",
+     "archetype": "lobber",
+     "concept": "Crows that lob rotten seeds at marked spots from wave 6, punishing standing still.",
+     "region": "Pumpkin Field"
+    },
+    {
+     "name": "Root Hog",
+     "archetype": "brute",
+     "concept": "Huge wild hog elite at wave 9 with a slow slam shockwave you must dodge.",
+     "region": "Pumpkin Field"
+    },
+    {
+     "name": "Rat Burrow",
+     "archetype": "spawner",
+     "concept": "Dirt mounds in the last waves that pour out Field Rats until destroyed.",
+     "region": "Pumpkin Field"
+    }
+   ],
+   "bosses": [
+    {
+     "name": "Harvest Moon Stag",
+     "title": "Lord of the Last Harvest",
+     "concept": "A giant antlered stag lit by the full moon who comes to eat the field; tests dodging inside crowds.",
+     "phases": [
+      "Stalks you: charge, summon Field Rat swarms, ring of moon sparks.",
+      "Under half health: slam, charge, enrage."
+     ],
+     "region": "Pumpkin Field"
+    }
+   ],
+   "progression": "Level up from Harvest Seeds and draft upgrades; wave rewards add Jack Lantern, Crow Feathers, Crow Charm and Ember Glow.",
+   "beats": [
+    "Sundown: Hollow Jack wakes on his post beside the Great Pumpkin.",
+    "Old Hollis says: survive 12 waves and keep the pumpkins safe.",
+    "Night falls at wave 4; your Jack Lantern head lights the field.",
+    "Darkness at wave 8; the Root Hog charges out of the Old Barn.",
+    "The Harvest Moon Stag rises in the final wave.",
+    "Dawn breaks; the field is saved and Jack returns to his post."
+   ],
+   "choice": "",
+   "checklist": [
+    {
+     "text": "The game takes place in one big Pumpkin Field arena built for wave survival.",
+     "check": "uses_layout",
+     "ref": "top_arena",
+     "n": 0
+    },
+    {
+     "text": "The Pumpkin Field runs escalating timed waves of pests.",
+     "check": "has_waves",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "text": "Hollow Jack's Straw Shot fires on its own at the nearest pest.",
+     "check": "uses_weapon_kind",
+     "ref": "auto_shot",
+     "n": 0
+    },
+    {
+     "text": "Leveling up offers a draft of upgrades to pick from.",
+     "check": "has_upgrades",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "text": "Crows, beetles, rats, a Root Hog and Rat Burrows bring at least six pest types.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 6
+    },
+    {
+     "text": "The Harvest Moon Stag fights in two phases in the final wave.",
+     "check": "boss_min_phases",
+     "ref": "Harvest Moon Stag",
+     "n": 2
+    },
+    {
+     "text": "The Jack Lantern grants light as the field goes dark.",
+     "check": "has_ability",
+     "ref": "light",
+     "n": 0
+    }
+   ],
+   "designNotes": [
+    "The field gets darker every wave. Your pumpkin head is the light.",
+    "Bomb Beetles flash before they burst. Keep moving.",
+    "Grab Crow Feathers to spin a ring of blades around you."
+   ],
+   "titleCard": "A glowing pumpkin-headed scarecrow stands among moonlit pumpkin rows, crows circling, a giant antlered stag silhouetted against a huge orange moon behind a misty barn."
+  },
+  "skeleton": {
+   "player": {
+    "name": "Hollow Jack",
+    "lookTags": "straw scarecrow, patched brown coat, rope belt, carved pumpkin head glowing orange, tattered black hat",
+    "hp": 3,
+    "speed": 3,
+    "jump": 3,
+    "aim": "auto",
+    "abilities": [],
+    "primary": "straw_shot",
+    "secondary": "",
+    "special": "",
+    "startItems": []
+   },
+   "weapons": [
+    {
+     "id": "straw_shot",
+     "name": "Straw Shot",
+     "kind": "auto_shot",
+     "damage": 2,
+     "speed": 4,
+     "range": 3,
+     "knockback": 1,
+     "element": "none",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "small golden straw darts with yellow trails"
+    },
+    {
+     "id": "crow_feathers",
+     "name": "Crow Feathers",
+     "kind": "orbit",
+     "damage": 2,
+     "speed": 3,
+     "range": 2,
+     "knockback": 2,
+     "element": "none",
+     "count": 3,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "black crow feathers spinning in a ring, purple sheen"
+    },
+    {
+     "id": "ember_glow",
+     "name": "Ember Glow",
+     "kind": "aura",
+     "damage": 2,
+     "speed": 2,
+     "range": 3,
+     "knockback": 1,
+     "element": "fire",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "pulsing orange ember ring with rising sparks on the ground"
+    }
+   ],
+   "enemies": [
+    {
+     "id": "field_rat",
+     "name": "Field Rat",
+     "archetype": "swarm",
+     "lookTags": "tiny grey rat, pink tail, beady red eyes",
+     "toughness": 1,
+     "speed": 3,
+     "power": 1,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "harvest_seed",
+       "chance": 0.5
+      }
+     ]
+    },
+    {
+     "id": "crow",
+     "name": "Crow",
+     "archetype": "flyer",
+     "lookTags": "black crow, ragged wings, sharp yellow beak",
+     "toughness": 1,
+     "speed": 3,
+     "power": 2,
+     "aggression": 3,
+     "element": "none",
+     "flying": true,
+     "minion": "",
+     "drops": [
+      {
+       "item": "harvest_seed",
+       "chance": 0.6
+      }
+     ]
+    },
+    {
+     "id": "dung_beetle",
+     "name": "Dung Beetle",
+     "archetype": "chaser",
+     "lookTags": "shiny dark green beetle, round shell, small horns",
+     "toughness": 2,
+     "speed": 2,
+     "power": 2,
+     "aggression": 4,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "harvest_seed",
+       "chance": 0.7
+      }
+     ]
+    },
+    {
+     "id": "bomb_beetle",
+     "name": "Bomb Beetle",
+     "archetype": "exploder",
+     "lookTags": "bright red beetle, glowing orange belly, black spots",
+     "toughness": 1,
+     "speed": 4,
+     "power": 3,
+     "aggression": 5,
+     "element": "fire",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "harvest_seed",
+       "chance": 0.6
+      }
+     ]
+    },
+    {
+     "id": "seed_crow",
+     "name": "Seed Crow",
+     "archetype": "lobber",
+     "lookTags": "fat black crow, purple-tinged feathers, rotten seed pouch",
+     "toughness": 2,
+     "speed": 2,
+     "power": 3,
+     "aggression": 3,
+     "element": "poison",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "harvest_seed",
+       "chance": 0.8
+      },
+      {
+       "item": "baked_apple",
+       "chance": 0.08
+      }
+     ]
+    },
+    {
+     "id": "root_hog",
+     "name": "Root Hog",
+     "archetype": "brute",
+     "lookTags": "huge brown wild hog, curved tusks, dirt-caked bristles",
+     "toughness": 4,
+     "speed": 1,
+     "power": 4,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "harvest_seed",
+       "chance": 1
+      },
+      {
+       "item": "baked_apple",
+       "chance": 0.5
+      }
+     ]
+    },
+    {
+     "id": "rat_burrow",
+     "name": "Rat Burrow",
+     "archetype": "spawner",
+     "lookTags": "mound of dark dirt, gaping hole, gnawed roots, glowing red eyes inside",
+     "toughness": 3,
+     "speed": 1,
+     "power": 1,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "field_rat",
+     "drops": [
+      {
+       "item": "harvest_seed",
+       "chance": 1
+      },
+      {
+       "item": "baked_apple",
+       "chance": 0.3
+      }
+     ]
+    }
+   ],
+   "bosses": [
+    {
+     "id": "harvest_moon_stag",
+     "name": "Harvest Moon Stag",
+     "title": "Lord of the Last Harvest",
+     "lookTags": "giant pale stag, glowing silver antlers, moonlit white fur, orange eyes",
+     "toughness": 2,
+     "movement": "stalk",
+     "flying": false,
+     "scale": 2
+    }
+   ],
+   "npcs": [
+    {
+     "id": "old_hollis",
+     "name": "Old Hollis",
+     "role": "mentor",
+     "lookTags": "elderly farmer ghost, pale blue translucent, straw hat, patched overalls, holding a small lantern",
+     "personality": "Kind, tired, proud of his field. Calm even when afraid. Trusts Hollow Jack completely.",
+     "voice": "Slow, short sentences. Gives the instruction first, then one dry farm joke. Calls the player 'son' or 'Jack'.",
+     "wants": "To see the pumpkins safe at dawn, so the farm can rest at last.",
+     "region": "pumpkin_field",
+     "at": "farmhouse_porch",
+     "shop": []
+    }
+   ],
+   "items": [
+    {
+     "id": "harvest_seed",
+     "name": "Harvest Seed",
+     "kind": "currency",
+     "lookTags": "small glowing golden seed, teardrop shape, warm amber light",
+     "ref": "",
+     "n": 1
+    },
+    {
+     "id": "jack_lantern",
+     "name": "Jack Lantern",
+     "kind": "ability",
+     "lookTags": "carved pumpkin lantern, orange flame inside, jagged smile, iron handle",
+     "ref": "light",
+     "n": 0
+    },
+    {
+     "id": "crow_charm",
+     "name": "Crow Charm",
+     "kind": "ability",
+     "lookTags": "black crow feather charm on a red string, small silver bead",
+     "ref": "magnet",
+     "n": 0
+    },
+    {
+     "id": "crow_feathers",
+     "name": "Crow Feathers",
+     "kind": "weapon",
+     "lookTags": "ring of glossy black crow feathers, purple sheen, floating in a circle",
+     "ref": "crow_feathers",
+     "n": 0
+    },
+    {
+     "id": "ember_glow",
+     "name": "Ember Glow",
+     "kind": "weapon",
+     "lookTags": "glowing orange coal in a clay bowl, rising sparks, red heat haze",
+     "ref": "ember_glow",
+     "n": 0
+    },
+    {
+     "id": "baked_apple",
+     "name": "Baked Apple",
+     "kind": "heal",
+     "lookTags": "round red baked apple, brown glaze, curl of steam, on a small plate",
+     "ref": "",
+     "n": 30
+    }
+   ],
+   "upgrades": [
+    {
+     "id": "more_straw",
+     "name": "Extra Straw",
+     "desc": "Straw Shot fires 1 more straw each time.",
+     "stat": "projectile_count",
+     "amount": 1,
+     "maxStacks": 3
+    },
+    {
+     "id": "sharp_straw",
+     "name": "Sharp Straw",
+     "desc": "Shots pass through 1 more pest.",
+     "stat": "pierce",
+     "amount": 1,
+     "maxStacks": 3
+    },
+    {
+     "id": "quick_hands",
+     "name": "Quick Hands",
+     "desc": "All your weapons fire faster.",
+     "stat": "attack_speed",
+     "amount": 12,
+     "maxStacks": 5
+    },
+    {
+     "id": "hard_pumpkin",
+     "name": "Hard Pumpkin",
+     "desc": "Your attacks hit harder.",
+     "stat": "damage",
+     "amount": 15,
+     "maxStacks": 5
+    },
+    {
+     "id": "wide_glow",
+     "name": "Wide Glow",
+     "desc": "Feathers, Ember Glow and blasts reach farther.",
+     "stat": "area",
+     "amount": 15,
+     "maxStacks": 4
+    },
+    {
+     "id": "hungry_straw",
+     "name": "Hungry Straw",
+     "desc": "Heal a little each time you defeat a pest.",
+     "stat": "lifesteal",
+     "amount": 2,
+     "maxStacks": 3
+    },
+    {
+     "id": "patched_coat",
+     "name": "Patched Coat",
+     "desc": "Take less damage from every hit.",
+     "stat": "armor",
+     "amount": 10,
+     "maxStacks": 4
+    },
+    {
+     "id": "light_feet",
+     "name": "Light Feet",
+     "desc": "You run faster through the field.",
+     "stat": "move_speed",
+     "amount": 10,
+     "maxStacks": 4
+    },
+    {
+     "id": "lucky_eye",
+     "name": "Lucky Eye",
+     "desc": "Your hits sometimes do double damage.",
+     "stat": "crit",
+     "amount": 8,
+     "maxStacks": 4
+    },
+    {
+     "id": "thick_stuffing",
+     "name": "Thick Stuffing",
+     "desc": "Gain more maximum health.",
+     "stat": "max_hp",
+     "amount": 20,
+     "maxStacks": 4
+    },
+    {
+     "id": "slow_mend",
+     "name": "Slow Mend",
+     "desc": "Slowly heal over time.",
+     "stat": "regen",
+     "amount": 1,
+     "maxStacks": 3
+    },
+    {
+     "id": "seed_sense",
+     "name": "Seed Sense",
+     "desc": "Harvest Seeds fly to you from farther away.",
+     "stat": "pickup_range",
+     "amount": 25,
+     "maxStacks": 3
+    },
+    {
+     "id": "ripe_harvest",
+     "name": "Ripe Harvest",
+     "desc": "Gain more experience from each Harvest Seed.",
+     "stat": "xp_gain",
+     "amount": 15,
+     "maxStacks": 3
+    }
+   ],
+   "objects": [
+    {
+     "id": "start_checkpoint",
+     "type": "checkpoint",
+     "name": "Scarecrow Post",
+     "lookTags": "wooden post with crossbeam, straw bundles, glowing orange lantern hanging on top",
+     "region": "pumpkin_field",
+     "at": "great_pumpkin",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "porch_sign",
+     "type": "sign",
+     "name": "Porch Sign",
+     "lookTags": "weathered wooden sign on a post, faded white letters, porch lantern beside it",
+     "region": "pumpkin_field",
+     "at": "farmhouse_porch",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "Survive 12 waves. Guard the Great Pumpkin. Pick an upgrade each time you level up.",
+     "hidden": false
+    },
+    {
+     "id": "great_pumpkin_altar",
+     "type": "altar",
+     "name": "Great Pumpkin",
+     "lookTags": "giant glowing orange pumpkin, curled green vine, carved smiling face, warm light",
+     "region": "pumpkin_field",
+     "at": "great_pumpkin",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "barn_lantern",
+     "type": "torch",
+     "name": "Barn Lantern",
+     "lookTags": "iron lantern on a barn post, warm orange flame, red wooden barn wall behind",
+     "region": "pumpkin_field",
+     "at": "old_barn",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "barn_lit",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "apple_pickup",
+     "type": "pickup",
+     "name": "Baked Apple",
+     "lookTags": "round baked apple, glossy red-brown skin, steam rising, small cloth napkin",
+     "region": "pumpkin_field",
+     "at": "farmhouse_porch",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "baked_apple",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    }
+   ],
+   "regions": [
+    {
+     "id": "pumpkin_field",
+     "name": "Pumpkin Field",
+     "biome": "farm",
+     "layout": "top_arena",
+     "size": "L",
+     "difficulty": 3,
+     "lighting": "dusk",
+     "weather": "fireflies",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "old_hollis"
+      },
+      {
+       "beat": "waves",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "old_barn"
+      },
+      {
+       "beat": "treasure",
+       "ref": "crow_feathers"
+      },
+      {
+       "beat": "treasure",
+       "ref": "jack_lantern"
+      },
+      {
+       "beat": "teach",
+       "ref": "light"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "waves",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "ember_glow"
+      },
+      {
+       "beat": "landmark",
+       "ref": "great_pumpkin"
+      },
+      {
+       "beat": "boss",
+       "ref": "harvest_moon_stag"
+      }
+     ],
+     "boss": "harvest_moon_stag",
+     "landmarks": [
+      {
+       "id": "great_pumpkin",
+       "name": "Great Pumpkin",
+       "tags": "giant orange pumpkin, deep ribs, carved glowing grin, vines, lantern light"
+      },
+      {
+       "id": "farmhouse_porch",
+       "name": "Farmhouse Porch",
+       "tags": "weathered wooden porch, rocking chair, hanging oil lantern, peeling white paint"
+      },
+      {
+       "id": "old_barn",
+       "name": "Old Barn",
+       "tags": "leaning red barn, dark open doors, hay bales, rusty weathervane"
+      }
+     ],
+     "connections": [],
+     "intro": "Survive 12 waves of pests, then face the Harvest Moon Stag."
+    }
+   ],
+   "start": "pumpkin_field",
+   "quests": [
+    {
+     "id": "save_the_field",
+     "title": "Save the Pumpkin Field",
+     "desc": "Pests want to eat the pumpkins, and only you can stop them tonight.",
+     "main": true,
+     "auto": true,
+     "stages": [
+      {
+       "text": "Talk to Old Hollis at the Farmhouse Porch",
+       "objective": {
+        "type": "talk",
+        "ref": "old_hollis",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Survive 12 waves in the Pumpkin Field",
+       "objective": {
+        "type": "survive",
+        "ref": "",
+        "to": "",
+        "n": 7
+       },
+       "then": [
+        {
+         "do": "banner",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "The Harvest Moon Stag rises. Dodge its charge."
+        }
+       ]
+      },
+      {
+       "text": "Defeat the Harvest Moon Stag at the Great Pumpkin",
+       "objective": {
+        "type": "defeat",
+        "ref": "harvest_moon_stag",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      }
+     ],
+     "rewards": [
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Dawn breaks. The Pumpkin Field is safe."
+      }
+     ],
+     "next": ""
+    }
+   ],
+   "rules": [
+    {
+     "id": "night_falls",
+     "on": "wave_cleared",
+     "ref": "",
+     "n": 4,
+     "if": [],
+     "do": [
+      {
+       "do": "set_lighting",
+       "ref": "night",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "set_music",
+       "ref": "tense",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Night falls. Pick up the Jack Lantern to light the field."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "darkness_falls",
+     "on": "wave_cleared",
+     "ref": "",
+     "n": 8,
+     "if": [],
+     "do": [
+      {
+       "do": "set_lighting",
+       "ref": "dark",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "set_music",
+       "ref": "frantic",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The field is dark. Your Jack Lantern head is the only light."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "stag_phase_two",
+     "on": "boss_phase",
+     "ref": "harvest_moon_stag",
+     "n": 2,
+     "if": [],
+     "do": [
+      {
+       "do": "shake",
+       "ref": "",
+       "n": 3,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The Stag is enraged. Keep moving and dodge its charges."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "stag_defeated_dawn",
+     "on": "boss_defeated",
+     "ref": "harvest_moon_stag",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "set_lighting",
+       "ref": "day",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "set_music",
+       "ref": "triumphant",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Dawn breaks. The Pumpkin Field is saved."
+      }
+     ],
+     "once": true
+    }
+   ],
+   "progression": {
+    "currency": "harvest_seed",
+    "xp": true,
+    "draft": [
+     "more_straw",
+     "sharp_straw",
+     "quick_hands",
+     "hard_pumpkin",
+     "wide_glow",
+     "hungry_straw",
+     "patched_coat",
+     "light_feet",
+     "lucky_eye",
+     "thick_stuffing",
+     "slow_mend",
+     "seed_sense",
+     "ripe_harvest"
+    ]
+   },
+   "win": {
+    "kind": "quest",
+    "ref": "save_the_field",
+    "n": 0
+   },
+   "lose": {
+    "death": "respawn",
+    "timeLimit": 0
+   }
+  },
+  "narrative": {
+   "dialogues": [
+    {
+     "id": "old_hollis_talk",
+     "npc": "old_hollis",
+     "starts": [
+      {
+       "node": "after",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "save_the_field",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_hollis",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "old_hollis",
+       "text": "Jack, survive 12 waves of pests and keep the pumpkins safe until dawn. Then beat the Harvest Moon Stag. Crops don't guard themselves, son.",
+       "emote": "neutral",
+       "next": "warn",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_hollis",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "advance_quest",
+         "ref": "save_the_field",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "warn",
+       "who": "old_hollis",
+       "text": "The Stag charges in a straight line. Step to the side as it runs, then hit it from behind. Stay out of the rat swarms.",
+       "emote": "worried",
+       "next": "light",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "light",
+       "who": "old_hollis",
+       "text": "The field gets darker each wave. Your pumpkin head will be the only light, so keep it glowing. Good luck, Jack.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "repeat",
+       "who": "old_hollis",
+       "text": "Survive all 12 waves, Jack, then beat the Harvest Moon Stag at the Great Pumpkin. Keep moving and grab Harvest Seeds for upgrades.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "after",
+       "who": "old_hollis",
+       "text": "The field is saved, Jack. Go back to your post by the Great Pumpkin and rest. You earned it, son.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    }
+   ]
+  },
+  "encounters": {
+   "bosses": [
+    {
+     "boss": "harvest_moon_stag",
+     "intro": "I am the Harvest Moon Stag. I eat this field tonight. Keep moving, Hollow Jack!",
+     "defeat": "The Stag falls and the rats flee. Dawn breaks, and the Pumpkin Field is saved.",
+     "drops": [
+      {
+       "item": "baked_apple",
+       "chance": 1
+      }
+     ],
+     "phases": [
+      {
+       "untilHpPct": 50,
+       "bark": "I lower my antlers before I charge. Step sideways when I stop, and I will miss you.",
+       "attacks": [
+        {
+         "pattern": "charge",
+         "power": 3,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "summon",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": "field_rat"
+        },
+        {
+         "pattern": "ring",
+         "power": 2,
+         "speed": 2,
+         "element": "arcane",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 0,
+       "bark": "My hooves shake the ground. Dash over the waves when I rise up!",
+       "attacks": [
+        {
+         "pattern": "slam",
+         "power": 3,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "charge",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "ring",
+         "power": 2,
+         "speed": 3,
+         "element": "arcane",
+         "minion": ""
+        },
+        {
+         "pattern": "enrage",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "regions": [
+    {
+     "region": "pumpkin_field",
+     "enemies": [
+      {
+       "enemy": "field_rat",
+       "weight": 4
+      },
+      {
+       "enemy": "crow",
+       "weight": 3
+      },
+      {
+       "enemy": "dung_beetle",
+       "weight": 3
+      },
+      {
+       "enemy": "bomb_beetle",
+       "weight": 2
+      },
+      {
+       "enemy": "seed_crow",
+       "weight": 1.5
+      },
+      {
+       "enemy": "root_hog",
+       "weight": 0.5
+      },
+      {
+       "enemy": "rat_burrow",
+       "weight": 0.5
+      }
+     ],
+     "waveCount": 12,
+     "waveSeconds": 45
+    }
+   ],
+   "behaviors": []
+  },
+  "tables": {
+   "goal": "Defeat the Harvest Moon Stag in Pumpkin Field before dawn breaks over the pumpkins.",
+   "tagline": "Guard the Pumpkin Field as a living scarecrow and outlast the hungry pests all night.",
+   "synopsis": "You are Hollow Jack, a straw scarecrow brought to life at sundown to guard the pumpkins. Survive 12 waves of crows, beetles and rats as the night darkens, then defeat the Harvest Moon Stag at the Great Pumpkin. Your Straw Shot fires on its own, so move to dodge and collect Harvest Seeds to level up and pick upgrades.",
+   "intro": [
+    "The pumpkins are under attack. Defeat the Harvest Moon Stag in Pumpkin Field before dawn.",
+    "Start by talking to Old Hollis at the Farmhouse Porch.",
+    "Without you, the pumpkins will be gone by morning."
+   ],
+   "items": [
+    {
+     "id": "harvest_seed",
+     "desc": "Experience dropped by pests. Collect them to fill your level bar and draft a new upgrade."
+    },
+    {
+     "id": "jack_lantern",
+     "desc": "Grants light so you can see in the dark field. Your glowing head lights the way once night falls."
+    },
+    {
+     "id": "crow_charm",
+     "desc": "Grants magnet so Harvest Seeds fly to you. Use it to gather seeds from the middle of a crowd."
+    },
+    {
+     "id": "crow_feathers",
+     "desc": "Adds spinning feathers that orbit you and hit nearby pests. Grab them to spin a ring of blades."
+    },
+    {
+     "id": "ember_glow",
+     "desc": "Adds a burning aura that pulses around you and burns pests that get close."
+    },
+    {
+     "id": "baked_apple",
+     "desc": "Restores health when picked up. Grab it when your hearts run low."
+    }
+   ],
+   "winText": "You defeated the Harvest Moon Stag and kept the Pumpkin Field safe until dawn. Old Hollis can finally rest.",
+   "loseText": "The pests overran the Pumpkin Field before dawn. Keep moving to dodge Bomb Beetle bursts and the Root Hog slam, then try again.",
+   "look": {
+    "treatment": "painted",
+    "uiTheme": "parchment",
+    "sfxKit": "crunchy",
+    "health": "hearts",
+    "music": {
+     "title": "eerie",
+     "explore": "mysterious",
+     "combat": "frantic",
+     "boss": "epic"
+    }
+   },
+   "regions": [
+    {
+     "region": "pumpkin_field",
+     "palette": "ember_dusk"
+    }
+   ]
+  },
+  "textFixes": {
+   "regions{pumpkin_field}.intro": "Pumpkin Field: survive 12 waves of pests, then defeat the Autumn Moon Stag."
+  }
+ },
+ "failure": {
+  "ladder": {
+   "path": "failed",
+   "fullRuns": 15,
+   "seeds": [
+    88343,
+    88343,
+    88343,
+    96262,
+    88343,
+    96262,
+    104181
+   ],
+   "fixes": [
+    "counts: no change",
+    "bosses:harvest_moon_stag: boss harvest_moon_stag: toughness 1, attacks one tier softer, 2 phases",
+    "bosses:harvest_moon_stag: boss harvest_moon_stag: toughness 1, attacks one tier softer, 2 phases",
+    "layouts: region pumpkin_field: size M; object great_pumpkin_altar: an altar nothing uses any more, removed",
+    "softer: boss harvest_moon_stag: toughness 1, attacks one tier softer, 2 phases",
+    "spine: spine only: pumpkin_field; main quest talk -> defeat",
+    "single: single region: pumpkin_field; main quest talk -> defeat"
+   ],
+   "codes": [
+    "enemy.unused",
+    "flag.unused",
+    "item.unobtainable",
+    "inject.quest_stage",
+    "human.boss_hard",
+    "dialogue.unreachable_node"
+   ],
+   "runs": [
+    "first: 8.5s, playtests won, fail: inject.quest_stage From the situation where it begins, stage 2 of save_the_field (\"Survive 12 waves in the Pumpkin Field\") did not complete: time; the player e | human.boss_hard harvest_moon_stag is too hard for a balanced game: over 3 seeds the average profile won 0% of the time within 4 tries (usual winning try 5; ",
+    "counts+bosses:harvest_moon_stag: 7.5s, playtests won, fail: inject.quest_stage From the situation where it begins, stage 2 of save_the_field (\"Survive 12 waves in the Pumpkin Field\") did not complete: time; the player e | human.boss_hard harvest_moon_stag is too hard for a balanced game: over 3 seeds the average profile won 0% of the time within 4 tries (usual winning try 5; ",
+    "bosses:harvest_moon_stag: 7.5s, playtests won, fail: inject.quest_stage From the situation where it begins, stage 2 of save_the_field (\"Survive 12 waves in the Pumpkin Field\") did not complete: time; the player e | human.boss_hard harvest_moon_stag is too hard for a balanced game: over 3 seeds the average profile won 0% of the time within 4 tries (usual winning try 5; ",
+    "model repair: 7.8s, playtests won, fail: inject.quest_stage From the situation where it begins, stage 2 of save_the_field (\"Survive 12 waves in the Pumpkin Field\") did not complete: time; the player e | human.boss_hard harvest_moon_stag is too hard for a balanced game: over 3 seeds the average profile won 0% of the time within 4 tries (usual winning try 5; ",
+    "layouts: 8.3s, playtests won, fail: inject.quest_stage From the situation where it begins, stage 2 of save_the_field (\"Survive 12 waves in the Pumpkin Field\") did not complete: time; the player e | human.boss_hard harvest_moon_stag is too hard for a balanced game: over 3 seeds the average profile won 0% of the time within 4 tries (usual winning try 5; ",
+    "layouts, seed 88343: 6s, playtests won, fail: inject.quest_stage From the situation where it begins, stage 2 of save_the_field (\"Survive 12 waves in the Pumpkin Field\") did not complete: time; the player e | human.boss_hard harvest_moon_stag is too hard for a balanced game: over 3 seeds the average profile won 0% of the time within 4 tries (usual winning try 5; ",
+    "softer: 7.8s, playtests won, fail: inject.quest_stage From the situation where it begins, stage 2 of save_the_field (\"Survive 12 waves in the Pumpkin Field\") did not complete: time; the player e | human.boss_hard harvest_moon_stag is too hard for a balanced game: over 3 seeds the average profile won 0% of the time within 4 tries (usual winning try 5; ",
+    "softer, seed 88343: 6s, playtests won, fail: inject.quest_stage From the situation where it begins, stage 2 of save_the_field (\"Survive 12 waves in the Pumpkin Field\") did not complete: time; the player e | human.boss_hard harvest_moon_stag is too hard for a balanced game: over 3 seeds the average profile won 0% of the time within 4 tries (usual winning try 5; ",
+    "spine: 7s, playtests won, fail: human.boss_hard harvest_moon_stag is too hard for a balanced game: over 3 seeds the average profile won 0% of the time within 4 tries (usual winning try 5; ",
+    "spine, seed 88343: 6.7s, playtests won, fail: human.boss_hard harvest_moon_stag is too hard for a balanced game: over 3 seeds the average profile won 0% of the time within 4 tries (usual winning try 5; ",
+    "spine, seed 96262: 6.8s, playtests won, fail: inject.quest_stage From the situation where it begins, stage 2 of save_the_field (\"Defeat Autumn Moon Stag\") did not complete: cannot reach pumpkin_field 29.5, | human.boss_hard harvest_moon_stag is too hard for a balanced game: over 3 seeds the average profile won 0% of the time within 4 tries (usual winning try 5; ",
+    "single: 6.5s, playtests won, fail: human.boss_hard harvest_moon_stag is too hard for a balanced game: over 3 seeds the average profile won 0% of the time within 4 tries (usual winning try 5; ",
+    "single, seed 88343: 6.4s, playtests won, fail: human.boss_hard harvest_moon_stag is too hard for a balanced game: over 3 seeds the average profile won 0% of the time within 4 tries (usual winning try 5; ",
+    "single, seed 96262: 6.5s, playtests won, fail: inject.quest_stage From the situation where it begins, stage 2 of save_the_field (\"Defeat Autumn Moon Stag\") did not complete: cannot reach pumpkin_field 29.5, | human.boss_hard harvest_moon_stag is too hard for a balanced game: over 3 seeds the average profile won 0% of the time within 4 tries (usual winning try 5; ",
+    "single, seed 104181: 6.9s, playtests won, fail: inject.quest_stage From the situation where it begins, stage 2 of save_the_field (\"Defeat Autumn Moon Stag\") did not complete: cannot reach pumpkin_field 25.4, | human.boss_hard harvest_moon_stag is too hard for a balanced game: over 3 seeds the average profile won 0% of the time within 4 tries (usual winning try 5; "
+   ],
+   "steps": [
+    "layouts",
+    "softer",
+    "spine",
+    "single"
+   ],
+   "cut": [
+    "region pumpkin_field: size M",
+    "object great_pumpkin_altar: an altar nothing uses any more, removed",
+    "boss harvest_moon_stag: toughness 1, attacks one tier softer, 2 phases",
+    "spine only: pumpkin_field; main quest talk -> defeat",
+    "single region: pumpkin_field; main quest talk -> defeat"
+   ],
+   "authoredRegions": 1
+  },
+  "issues": [
+   "inject.quest_stage quests[0].stages[1]: From the situation where it begins, stage 2 of save_the_field (\"Defeat Autumn Moon Stag\") did not complete: cannot reach pumpkin_field 25.4,28.9: no walkable path from 23.6,44.7 to 25.4,28.9; the player ended at region pumpkin_field (waves beat) at x 23.6, y 44.7.",
+   "human.boss_hard bosses[0]: harvest_moon_stag is too hard for a balanced game: over 3 seeds the average profile won 0% of the time within 4 tries (usual winning try 5; the target is try 1 to 3), even at health x0.4 and damage x0.6."
+  ]
+ },
+ "notes": [
+  "mission comprehension first: not run",
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 1 problems before, 1 lines rewritten by the model, 0 left after rewrite and templates"
+ ],
+ "text": {
+  "issuesBefore": [
+   "text.region_intro regions[0].intro"
+  ],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Survive 12 waves of pests in the Pumpkin Field, then defeat the Harvest Moon Stag (called the Autumn Moon Stag in the opening lines) before dawn breaks over the pumpkins.",
+     "firstStep": "Talk to Old Hollis at the Farmhouse Porch.",
+     "where": "Farmhouse Porch",
+     "confusing": "The boss is named \"Harvest Moon Stag\" on the title screen but \"Autumn Moon Stag\" in the opening lines and Hollis's dialogue."
+    }
+   }
+  ],
+  "rewritten": 1,
+  "fallback": false
+ },
+ "seconds": 169.2,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.2,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2.4,
+   "stop": "end_turn",
+   "tokensIn": 9169,
+   "tokensOut": 345,
+   "cachedIn": 9048,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0003
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 24.8,
+   "stop": "end_turn",
+   "tokensIn": 18086,
+   "tokensOut": 2661,
+   "cachedIn": 15025,
+   "cacheWrite": 2494,
+   "images": 0,
+   "usd": 0.071
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.6,
+   "stop": "end_turn",
+   "tokensIn": 20192,
+   "tokensOut": 542,
+   "cachedIn": 14751,
+   "cacheWrite": 2494,
+   "images": 0,
+   "usd": 0.019
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.4,
+   "stop": "end_turn",
+   "tokensIn": 11412,
+   "tokensOut": 647,
+   "cachedIn": 8959,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0123
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.4,
+   "stop": "end_turn",
+   "tokensIn": 17287,
+   "tokensOut": 522,
+   "cachedIn": 12340,
+   "cacheWrite": 2494,
+   "images": 0,
+   "usd": 0.0352
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7.1,
+   "stop": "end_turn",
+   "tokensIn": 21384,
+   "tokensOut": 1121,
+   "cachedIn": 15957,
+   "cacheWrite": 2494,
+   "images": 0,
+   "usd": 0.0249
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.3,
+   "stop": "end_turn",
+   "tokensIn": 20907,
+   "tokensOut": 1537,
+   "cachedIn": 15503,
+   "cacheWrite": 2494,
+   "images": 0,
+   "usd": 0.029
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.9,
+   "stop": "end_turn",
+   "tokensIn": 19870,
+   "tokensOut": 1601,
+   "cachedIn": 14456,
+   "cacheWrite": 2494,
+   "images": 0,
+   "usd": 0.0295
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.9,
+   "stop": "end_turn",
+   "tokensIn": 8463,
+   "tokensOut": 823,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0012
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.4,
+   "stop": "end_turn",
+   "tokensIn": 14212,
+   "tokensOut": 669,
+   "cachedIn": 10217,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0157
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.6,
+   "stop": "end_turn",
+   "tokensIn": 18336,
+   "tokensOut": 611,
+   "cachedIn": 14302,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0156
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.5,
+   "stop": "end_turn",
+   "tokensIn": 13014,
+   "tokensOut": 1946,
+   "cachedIn": 8776,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0015
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.1,
+   "stop": "end_turn",
+   "tokensIn": 949,
+   "tokensOut": 448,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0003
+  },
+  {
+   "label": "text_repair",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 1.4,
+   "stop": "end_turn",
+   "tokensIn": 10176,
+   "tokensOut": 63,
+   "cachedIn": 9339,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0032
+  },
+  {
+   "label": "repair_tables",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.5,
+   "stop": "end_turn",
+   "tokensIn": 19678,
+   "tokensOut": 818,
+   "cachedIn": 0,
+   "cacheWrite": 14691,
+   "images": 0,
+   "usd": 0.0549
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.2,
+   "stop": "end_turn",
+   "tokensIn": 17628,
+   "tokensOut": 119,
+   "cachedIn": 0,
+   "cacheWrite": 13236,
+   "images": 0,
+   "usd": 0.0431
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8,
+   "stop": "end_turn",
+   "tokensIn": 19290,
+   "tokensOut": 879,
+   "cachedIn": 14676,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0195
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 31595,
+   "tokensOut": 3562,
+   "cachedIn": 18430,
+   "cacheWrite": 0,
+   "usd": 0.0033,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 35373,
+   "tokensOut": 3183,
+   "cachedIn": 27365,
+   "cacheWrite": 4988,
+   "usd": 0.1062,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 11,
+   "tokensIn": 193085,
+   "tokensOut": 8607,
+   "cachedIn": 118160,
+   "cacheWrite": 37903,
+   "usd": 0.2667,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: failed after the whole ladder (inject.quest_stage, human.boss_hard)"
+ ],
+ "usd": 0.3761,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 2433,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 2434,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 27249,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 27250,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 32620,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 37172,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 37172,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 37172,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 45828,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 45828,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 50384,
+   "stage": "fill",
+   "status": "done",
+   "pct": 76
+  },
+  {
+   "t": 50395,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 50406,
+   "stage": "repair",
+   "status": "running",
+   "pct": 84,
+   "note": "Fixing 1 problems (round 1)"
+  },
+  {
+   "t": 54910,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 63510,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (counts, bosses)"
+  },
+  {
+   "t": 70973,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (bosses)"
+  },
+  {
+   "t": 78471,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Reworking what the playtest found"
+  },
+  {
+   "t": 94284,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Simplifying the levels"
+  },
+  {
+   "t": 108633,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Softening the fights"
+  },
+  {
+   "t": 122409,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Keeping the main path only"
+  },
+  {
+   "t": 142850,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Making a sure path"
+  }
+ ]
+}

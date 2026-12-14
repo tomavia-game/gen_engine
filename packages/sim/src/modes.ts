@@ -3,7 +3,7 @@
  * area transitions, death and respawn, and the end screens. Runs before the
  * world tick each step and consumes UI commands.
  */
-import { Button, DT, SIDE, TOP, districtAt } from "@gen/spec";
+import { Button, DT, SIDE, TICK_HZ, TOP, districtAt } from "@gen/spec";
 import type { Entity } from "./entity";
 import { setAnim, Team } from "./entity";
 import type { Game } from "./game";
@@ -255,12 +255,40 @@ export function respawn(g: Game): void {
   g.emit({ t: "ambience", lighting: s.lighting, weather: s.weather, music: s.music });
 }
 
+/** Longest a held ending waits for the open conversation to close (two minutes), so a run never hangs. */
+export const END_HOLD_TICKS = 120 * TICK_HZ;
+
 export function endGame(g: Game, result: "won" | "lost", text: string): void {
   const s = g.d.state;
   if (s.mode === "won" || s.mode === "lost") return;
+  // In a regional game, an ending that fires while a conversation is open waits for it to close (#155):
+  // the verdict line and the banner of the same event are read before the end card covers them.
+  if (!g.spec.open && g.d.dialogue) {
+    if (!g.d.pendingEnd) g.d.pendingEnd = { result, text, tick: s.tick };
+    return;
+  }
+  delete g.d.pendingEnd;
   s.mode = result;
   g.d.endText = text;
   s.dialogue = null;
   if (result === "won") s.music = "triumphant";
   g.emit({ t: "end", result, text });
+}
+
+/**
+ * End a held ending (#155): when its conversation has closed, or `force` after END_HOLD_TICKS
+ * (the conversation is closed for the player). Nothing happens when nothing is held.
+ */
+export function releaseEnd(g: Game, force = false): void {
+  const p = g.d.pendingEnd;
+  if (!p) return;
+  if (g.d.dialogue && !force) return;
+  if (g.d.dialogue) {
+    g.emit({ t: "dialogue", state: "close", id: g.d.dialogue.id });
+    g.d.dialogue = null;
+    g.d.state.dialogue = null;
+    if (g.d.state.mode === "dialogue") g.d.state.mode = "playing";
+  }
+  delete g.d.pendingEnd;
+  endGame(g, p.result, p.text);
 }

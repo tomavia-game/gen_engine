@@ -107,7 +107,8 @@ describe("the last rungs keep the core", () => {
     const authored = bird();
     const out = bareRegionsFix(authored.regions.map((r) => r.id), core).apply(authored).spec;
     const changes = creatorChanges(authored, out);
-    expect(changes.some((c) => /^Parts of .+ were cut to make the game playable: its .+\.$/.test(c))).toBe(true);
+    // Said once, by placeLines (#48): "<Place>" was made simpler …: it lost its hazard section …
+    expect(changes.some((c) => /^".+" was made simpler to make the game playable: it lost .*(jumping section|hazard section|climb|moving platforms)/.test(c))).toBe(true);
   });
 });
 

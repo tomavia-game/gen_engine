@@ -38,6 +38,7 @@ function dropShield(g: Game, b: Entity, crumble: boolean): void {
   }
   b.boss!.shield = null;
   setFlag(b, Flag.Shielded, false);
+  g.d.guideDirty = true;
   const st = b.boss!.st;
   if (st === "idle" || st === "attack") b.boss!.invuln = false;
   g.emit({ t: "flash", color: "#ffffff" });
@@ -157,6 +158,8 @@ export const shield_phase: BossPatternModule = {
     if (!ids.length) ids = placePylons(b, g, n, 20 + 10 * atk.power);
     if (ids.length) {
       b.boss!.shield = { ids, t: 0, phase: b.boss!.phase };
+      // The guide says what breaks the shield while it is up (guide/index.ts, #136).
+      g.d.guideDirty = true;
       shieldTick(b, g);
     }
     return true;
