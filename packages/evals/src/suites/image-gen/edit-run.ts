@@ -18,6 +18,9 @@ import { loadProductCheck, measureEdit } from "./edit-measure";
 import { sampleWebp } from "./measure";
 import { syntheticEdit } from "./synthetic";
 
+/** Thin parts gained (limbGain) from which an edit is flagged `limbSuspect`; see the suite's limits. */
+export const LIMB_SUSPECT = 2;
+
 const frozen: Clock = { now: () => 0, sleep: async () => {} };
 
 /** Validity columns of an edit that produced no picture. */
@@ -64,6 +67,8 @@ export async function runEdit(ctx: SuiteContext, edit: Edit, rep: number): Promi
     metrics.secondsPerUsable = seconds;
   }
   if (measured.problems.length) flags.problems = measured.problems.join("; ");
+  // Not part of the pass (edit-measure.ts): two or more thin parts gained is what the one limb-growing edit seen so far showed.
+  if ((measured.metrics.limbGain ?? 0) >= LIMB_SUSPECT) flags.limbSuspect = `${measured.metrics.limbGain} thin parts more than the base`;
   if (measured.product?.rejected) flags.stateCheckRejected = measured.product.rejected.slice(0, 300);
   const sample = await ctx.saveSample(`${tag}.webp`, await sampleWebp(measured.preview));
   const tally: Record<string, number> = {};
