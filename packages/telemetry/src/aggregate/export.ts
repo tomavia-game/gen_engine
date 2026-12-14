@@ -10,15 +10,24 @@
  * so the next run reads the same batches again; each game file records the cursor it was
  * written at, and batches a game file has already seen are skipped, so none counts twice.
  * The same record lets a lost or corrupted state.json be rebuilt from the game files.
+ *
+ * Closed sets: every batch is sanitised against the closed set of its game version (taken from
+ * the stored bundle by the caller, closed.ts) before it is folded; a batch whose version has
+ * none (bundle missing, game deleted) is skipped, and so is every batch of an unpublished draft
+ * (version 0). No client string reaches a written file.
  */
-import { TELEMETRY_LIMITS, TelemetryBatch, parseGameSummary } from "@gen/spec";
-import { beganSessions, canonical, foldBatch, isGameAcc, newGameAcc, type GameAcc } from "./acc";
+import {
+  TELEMETRY_LIMITS, TelemetryBatch, parseGameSummary, type Calibration, type Lessons, type TelemetryIndex,
+} from "@gen/spec";
+import { autoSessions, beganSessions, canonical, foldBatch, isGameAcc, newGameAcc, type GameAcc } from "./acc";
 import type { Baseline, Baselines } from "./baseline";
 import { baselineKey } from "./baseline";
 import { buildCalibration, type CalibrationOptions } from "./calibration";
 import { buildIndex } from "./catalog";
+import { sanitizeBatch, type ClosedSet } from "./closed";
+import { ONE_EPOCH, humanView, type EpochMap } from "./epoch";
 import { buildLessons, lessonsMarkdown } from "./lessons";
-import { latestVersion, summarizeGame, type ExportCursor } from "./summary";
+import { summarizeGame, type ExportCursor } from "./summary";
 import { isoTime, stableJson } from "./util";
 
 /** Raw batches of one UTC day in arrival order after a key (exclusive). The server's Storage.listTelemetry has this shape. */
@@ -62,6 +71,17 @@ export interface ExportState {
 
 export interface ExportOptions {
   source: RawSource;
+  /**
+   * The closed set of a game version, from its stored bundle (`closedSetFromSpec`), or null when
+   * there is none (the bundle is missing, the game was deleted): that version's batches are
+   * skipped. Called at most once per (game, version) in a run.
+   */
+  closed: (game: string, version: number) => Promise<ClosedSet | null>;
+  /**
+   * The versions of a game that begin a content epoch, ascending: a publish whose reason is not
+   * a controls save begins one. Default [1]: every version is one epoch.
+   */
+  epochs?: (game: string) => Promise<readonly number[]>;
   dir: string;
   now: number;
   /** Batches received this recently are left for the next run (default two minutes). */
@@ -69,6 +89,8 @@ export interface ExportOptions {
   /** The bot's numbers for a game version, if known (the calibration's and lessons' bot side). */
   baselines?: (game: string, version: number) => Promise<Baseline | null>;
   stepKind?: CalibrationOptions["stepKind"];
+  /** What the bot side of the calibration's ratios is (default "profile"). */
+  baselineKind?: CalibrationOptions["baseline"];
   /** Page size of the source (default 500). */
   pageSize?: number;
   fs?: ExportFs;
@@ -77,9 +99,14 @@ export interface ExportOptions {
 }
 
 export interface ExportReport {
-  /** Batches folded, and batches skipped because they did not parse or their game file had already seen them. */
+  /** Batches folded, and batches skipped because they did not parse, were of a draft or an unknown version, or their game file had already seen them. */
   read: number;
   skipped: number;
+  /** Of the skipped: batches of unpublished drafts (version 0), and of versions without a closed set. */
+  drafts: number;
+  unknown: number;
+  /** Events dropped by the closed-set check because they named something the game does not have. */
+  dropped: number;
   /** Games whose file was rewritten, sorted. */
   games: string[];
   /** Games with new batches still under the floor, kept in the pending store only, sorted. */
@@ -93,6 +120,11 @@ export interface ExportReport {
   wrote: string[];
   /** Plain notes on files that could not be read and were started over. */
   problems: string[];
+  /**
+   * The index, lessons and calibration exactly as written, so the caller can store a copy where
+   * the running server reads it; null when they were not written (nothing changed).
+   */
+  live: { lessons: Lessons; calibration: Calibration; index: TelemetryIndex } | null;
 }
 
 const DAY_MS = 86_400_000;
@@ -257,7 +289,17 @@ export async function runExport(opts: ExportOptions): Promise<ExportReport> {
   let read = 0;
   let skipped = 0;
   let sessions = 0;
+  let drafts = 0;
+  let unknown = 0;
+  let dropped = 0;
   let unsettled = false;
+  const closedCache = new Map<string, Promise<ClosedSet | null>>();
+  const closedOf = (game: string, version: number) => {
+    const key = `${game}@${version}`;
+    let c = closedCache.get(key);
+    if (!c) closedCache.set(key, (c = opts.closed(game, version)));
+    return c;
+  };
   const touched = new Set<string>();
   walk: while (day <= today) {
     let after = start && start.day === day ? start.key : null;
@@ -270,14 +312,24 @@ export async function runExport(opts: ExportOptions): Promise<ExportReport> {
         }
         const here = { day, key: row.key };
         const parsed = TelemetryBatch.safeParse(row.batch);
+        const closed = !parsed.success || parsed.data.gv === 0 ? null : await closedOf(parsed.data.g, parsed.data.gv);
         if (!parsed.success) {
           skipped++;
+        } else if (parsed.data.gv === 0) {
+          // Sessions on games that are not published are never exported.
+          skipped++;
+          drafts++;
+        } else if (!closed) {
+          skipped++;
+          unknown++;
         } else {
           const l = await readGame(parsed.data.g);
           if (l.seen && !cursorAfter(here, l.seen)) {
             skipped++;
           } else {
-            foldBatch(l.acc, parsed.data);
+            const clean = sanitizeBatch(parsed.data, closed);
+            dropped += clean.dropped;
+            foldBatch(l.acc, clean.batch);
             touched.add(parsed.data.g);
             read++;
             if (parsed.data.seq === 0) sessions++;
@@ -291,11 +343,14 @@ export async function runExport(opts: ExportOptions): Promise<ExportReport> {
     day = nextDay(day);
   }
 
-  // A game appears in the committed files only from the floor on; under it, it stays private.
-  const promoted = [...touched].filter((g) => beganSessions(loaded.get(g)!.acc) >= floor).sort();
+  // A game appears in the committed files only from the floor on (people's sessions, or
+  // automated ones for a file that proves the export); under it, it stays private.
+  const atFloor = (acc: GameAcc) => beganSessions(acc) >= floor || autoSessions(acc) >= floor;
+  const promoted = [...touched].filter((g) => atFloor(loaded.get(g)!.acc)).sort();
   const held = [...touched].filter((g) => !promoted.includes(g)).sort();
   const report: ExportReport = {
-    read, skipped, games: promoted, pending: held, sessions, cursor, unsettled, wrote: [], problems,
+    read, skipped, drafts, unknown, dropped, games: promoted, pending: held, sessions, cursor, unsettled, wrote: [], problems,
+    live: null,
   };
   const nextState: ExportState = { v: 1, cursor, exports: state.exports + 1, lastExportAt: isoTime(opts.now) };
   const writeState = async () => {
@@ -309,36 +364,48 @@ export async function runExport(opts: ExportOptions): Promise<ExportReport> {
   }
 
   /* every file in memory first */
+  const epochs: EpochMap = {};
+  const epochsOf = async (game: string) => (epochs[game] ??= opts.epochs ? [...(await opts.epochs(game))].sort((a, b) => a - b) : ONE_EPOCH);
   const out = new Map<string, string>();
   for (const game of promoted) {
-    out.set(`games/${game}.json`, stableJson(summarizeGame(loaded.get(game)!.acc, opts.now, cursor)));
+    out.set(`games/${game}.json`, stableJson(summarizeGame(loaded.get(game)!.acc, opts.now, cursor, await epochsOf(game))));
   }
   if (promoted.length) {
+    // People's play only, and only games with the floor of people's sessions in their latest epoch.
     const accs: GameAcc[] = [];
+    const candidates: GameAcc[] = [];
     for (const f of gameFiles) {
       const game = GAME_FILE.exec(f)![1]!;
-      if (!touched.has(game)) {
-        const l = await readGame(game);
-        if (Object.keys(l.acc.versions).length && beganSessions(l.acc) >= floor) accs.push(l.acc);
-      }
+      if (!touched.has(game)) candidates.push((await readGame(game)).acc);
     }
-    for (const game of promoted) accs.push(loaded.get(game)!.acc);
+    for (const game of promoted) candidates.push(loaded.get(game)!.acc);
+    for (const acc of candidates) {
+      const view = humanView(acc, await epochsOf(acc.game));
+      if (view && view.v.began >= floor) accs.push(acc);
+    }
     accs.sort((a, b) => (a.game < b.game ? -1 : 1));
 
     const baselines: Baselines = {};
     if (opts.baselines) {
       for (const acc of accs) {
-        const latest = latestVersion(acc);
-        if (!latest) continue;
-        const b = await opts.baselines(acc.game, latest[0]);
-        if (b) baselines[baselineKey(acc.game, latest[0])] = b;
+        // The newest version in the epoch that has a baseline.
+        for (const version of humanView(acc, epochs[acc.game])!.versions) {
+          const b = await opts.baselines(acc.game, version);
+          if (b) {
+            baselines[baselineKey(acc.game, version)] = b;
+            break;
+          }
+        }
       }
     }
-    const lessons = buildLessons(accs, baselines, opts.now);
-    out.set("index.json", stableJson(buildIndex(accs, opts.now)));
+    const lessons = buildLessons(accs, baselines, opts.now, epochs);
+    const index = buildIndex(accs, opts.now, epochs);
+    const calibration = buildCalibration(accs, baselines, opts.now, { stepKind: opts.stepKind, baseline: opts.baselineKind, epochs });
+    out.set("index.json", stableJson(index));
     out.set("lessons.json", stableJson(lessons));
     out.set("LESSONS.md", lessonsMarkdown(lessons));
-    out.set("calibration.json", stableJson(buildCalibration(accs, baselines, opts.now, { stepKind: opts.stepKind })));
+    out.set("calibration.json", stableJson(calibration));
+    report.live = { lessons, calibration, index };
   }
 
   /* then the disk and the pending store, state last */

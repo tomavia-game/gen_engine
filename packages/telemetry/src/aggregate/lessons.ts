@@ -5,19 +5,29 @@
  * worse than the rest of its group, or a plain failure such as many players never getting
  * past the first step; win rates by difficulty and length are reported either way); lessons
  * are ranked by how far they are from the norm.
+ *
+ * Every rate is a per-game value first and then the median across games, so one game (or one
+ * sender flooding it) cannot set a lesson; the counts behind them only decide whether a gap is
+ * significant. A lesson's subject is a vocabulary id or a fixed word (`isLessonSubject`) and
+ * its text is built from fixed templates, the vocabulary's own words and numbers: nothing a
+ * client sent can reach it.
  */
-import { Lessons, TELEMETRY_KINDS, type Lesson, type TelemetryKind } from "@gen/spec";
+import {
+  LESSON_LENGTHS, LESSON_TEXT, Lessons, TELEMETRY_KINDS, TELEMETRY_LIMITS, isLessonSubject,
+  type Lesson, type TelemetryKind,
+} from "@gen/spec";
 import type { GameAcc } from "./acc";
 import type { Baselines } from "./baseline";
-import { playedGames, type PlayedGame } from "./calibration";
-import { histMerge, histQuantile, type Hist } from "./hist";
+import { clampRatio, playedGames, type PlayedGame } from "./calibration";
+import type { EpochMap } from "./epoch";
+import { histQuantile } from "./hist";
 import { bossStats, finished, firstStage, minutesPerSession, stageRefs, type Difficulty } from "./summary";
 import { isoTime, listQuantile, ratio, sig3 } from "./util";
 
 /** Below these a finding is not reported at all. */
 export const LESSON_FLOOR = { sessions: 20, games: 2 } as const;
 /** From these on a finding is marked "ok"; between the floor and here it is "low". */
-export const LESSON_OK = { sessions: 30, games: 3 } as const;
+export const LESSON_OK = { sessions: 30, games: TELEMETRY_LIMITS.minGamesForConfidence } as const;
 export const MAX_LESSONS = 40;
 /** A rate "differs" from its group when it is at least this far off, in shares, and this many standard errors. */
 const MIN_GAP = 0.1;
@@ -54,12 +64,14 @@ const CAUSE_LABEL: Record<string, string> = {
 };
 const PLAIN_CAUSES = new Set(["hazard", "fall", "law", "need", "time", "unknown"]);
 
-const LENGTHS = [
-  { id: "under_10_minutes", label: "under 10 minutes", max: 10 },
-  { id: "10_to_30_minutes", label: "10 to 30 minutes", max: 30 },
-  { id: "30_to_60_minutes", label: "30 to 60 minutes", max: 60 },
-  { id: "over_60_minutes", label: "over an hour", max: Infinity },
-] as const;
+const LENGTHS: { id: (typeof LESSON_LENGTHS)[number]; label: string; max: number }[] = [
+  { id: LESSON_LENGTHS[0], label: "under 10 minutes", max: 10 },
+  { id: LESSON_LENGTHS[1], label: "10 to 30 minutes", max: 30 },
+  { id: LESSON_LENGTHS[2], label: "30 to 60 minutes", max: 60 },
+  { id: LESSON_LENGTHS[3], label: "over an hour", max: Infinity },
+];
+
+const med = (xs: readonly number[]) => listQuantile(xs, 0.5);
 
 interface Candidate extends Lesson {
   score: number;
@@ -125,50 +137,79 @@ function capitalize(s: string): string {
 function objectiveLessons(games: PlayedGame[]): Candidate[] {
   const out: Candidate[] = [];
   for (const { kind, games: gs } of groups(games)) {
-    interface Obj { reach: number; done: number; games: Set<string>; ratios: number[]; stuck: number; help: number; kinds: Set<string> }
-    const objs = new Map<string, Obj>();
+    /** Per game and objective type: reached, finished, stuck, help, per-stage time ratios against the bot. */
+    interface Per { reach: number; done: number; stuck: number; help: number; ratios: number[] }
+    const per = new Map<string, Map<string, Per>>();
     for (const p of gs) {
+      const mine = new Map<string, Per>();
+      per.set(p.game, mine);
       for (const r of stageRefs(p.v)) {
         const s = r.s;
         if (!s.k || s.reach <= 0) continue;
-        const o = objs.get(s.k) ?? { reach: 0, done: 0, games: new Set(), ratios: [], stuck: 0, help: 0, kinds: new Set() };
-        objs.set(s.k, o);
+        const o = mine.get(s.k) ?? mine.set(s.k, { reach: 0, done: 0, stuck: 0, help: 0, ratios: [] }).get(s.k)!;
         o.reach += s.reach;
         o.done += finished(s);
-        o.games.add(p.game);
-        o.kinds.add(p.kind);
         o.stuck += Object.values(s.stuck).reduce((a, n) => a + n, 0);
         o.help += s.help;
         const bot = p.base?.stages[`${r.quest}:${r.stage}`];
         const human = histQuantile(s.dt, 0.5);
-        if (bot && bot > 0 && human !== null) o.ratios.push(human / bot);
+        if (bot && bot > 0 && human !== null) o.ratios.push(clampRatio(human / bot));
       }
     }
-    const all = [...objs.values()];
-    for (const [k, o] of [...objs.entries()].sort(([a], [b]) => (a < b ? -1 : 1))) {
-      if (!passes(o.reach, o.games.size)) continue;
-      if (kind === "all" && o.kinds.size < 2) continue;
-      const reachO = all.reduce((s, x) => s + x.reach, 0) - o.reach;
-      const doneO = all.reduce((s, x) => s + x.done, 0) - o.done;
-      const otherRatios = [...objs.entries()].filter(([x]) => x !== k).flatMap(([, x]) => x.ratios);
-      const drop = 1 - o.done / o.reach;
-      const normDrop = reachO > 0 ? 1 - doneO / reachO : null;
-      const r = o.ratios.length ? listQuantile(o.ratios, 0.5)! : null;
-      const r0 = otherRatios.length ? listQuantile(otherRatios, 0.5)! : null;
-      const verb = OBJECTIVE_VERB[k] ?? `complete a "${k}" step`;
+    const kinds = new Set<string>();
+    for (const m of per.values()) for (const k of m.keys()) kinds.add(k);
+    for (const k of [...kinds].sort()) {
+      const drops: number[] = [];
+      const others: number[] = [];
+      const ratios: number[] = [];
+      const otherRatios: number[] = [];
+      let reach = 0;
+      let done = 0;
+      let stuck = 0;
+      let help = 0;
+      const kindsSeen = new Set<string>();
+      for (const p of gs) {
+        const m = per.get(p.game)!;
+        const o = m.get(k);
+        let reachO = 0;
+        let doneO = 0;
+        const rO: number[] = [];
+        for (const [x, y] of m) if (x !== k) {
+          reachO += y.reach;
+          doneO += y.done;
+          rO.push(...y.ratios);
+        }
+        if (reachO > 0) others.push(1 - doneO / reachO);
+        if (rO.length) otherRatios.push(med(rO)!);
+        if (!o) continue;
+        kindsSeen.add(p.kind);
+        drops.push(1 - o.done / o.reach);
+        if (o.ratios.length) ratios.push(med(o.ratios)!);
+        reach += o.reach;
+        done += o.done;
+        stuck += o.stuck;
+        help += o.help;
+      }
+      if (!passes(reach, drops.length)) continue;
+      if (kind === "all" && kindsSeen.size < 2) continue;
+      const drop = med(drops)!;
+      const normDrop = med(others);
+      const r = med(ratios);
+      const r0 = med(otherRatios);
+      const verb = OBJECTIVE_VERB[k] ?? "complete a step of that kind";
       const numbers = {
-        dropRate: drop, groupDropRate: normDrop, reached: o.reach, finished: o.done,
-        timeVsBot: r, groupTimeVsBot: r0, stuckPer: ratio(o.stuck, o.reach), helpPer: ratio(o.help, o.reach),
+        dropRate: drop, groupDropRate: normDrop, reached: reach, finished: done,
+        timeVsBot: r, groupTimeVsBot: r0, stuckPer: ratio(stuck, reach), helpPer: ratio(help, reach),
       };
-      const sampleText = sample(o.games.size, o.reach);
+      const sampleText = sample(drops.length, reach);
       // Only stages that lose clearly more players than the rest are worth a designer's time.
-      if (normDrop !== null && drop > normDrop && propDiffers(drop, o.reach, normDrop)) {
+      if (normDrop !== null && drop > normDrop && propDiffers(drop, reach, normDrop)) {
         const main = `In ${KIND_LABEL[kind]}, ${pct(drop)} of players who start a stage that asks them to ${verb} never finish it, against ${pct(normDrop)} for other stages ${sampleText}`;
         const extra = r !== null ? `it takes people a median of ${times(r)} times as long as the playtest bot` : null;
-        out.push(lesson("objective", k, kind, main, extra, numbers, o.reach, o.games.size, Math.abs(drop - normDrop)));
-      } else if (r !== null && r0 !== null && o.ratios.length >= 2 && r / r0 >= 1.5) {
+        out.push(lesson("objective", k, kind, main, extra, numbers, reach, drops.length, Math.abs(drop - normDrop)));
+      } else if (r !== null && r0 !== null && ratios.length >= 2 && r / r0 >= 1.5) {
         const main = `In ${KIND_LABEL[kind]}, people take a median of ${times(r)} times as long as the playtest bot on stages that ask them to ${verb}, against ${times(r0)} times on other stages ${sampleText}`;
-        out.push(lesson("objective", k, kind, main, null, numbers, o.reach, o.games.size, Math.min(1, Math.abs(Math.log(r / r0)) / Math.log(4))));
+        out.push(lesson("objective", k, kind, main, null, numbers, reach, drops.length, Math.min(1, Math.abs(Math.log(r / r0)) / Math.log(4))));
       }
     }
   }
@@ -180,44 +221,46 @@ function objectiveLessons(games: PlayedGame[]): Candidate[] {
 function bossLessons(games: PlayedGame[]): Candidate[] {
   const out: Candidate[] = [];
   for (const { kind, games: gs } of groups(games)) {
-    interface B { fights: number; wins: number; first: number; sessions: number; games: Set<string>; kinds: Set<string> }
-    const by = new Map<Difficulty, B>();
+    interface G { fights: number; first: number; never: number; sessions: number; kind: string }
+    const by = new Map<Difficulty, G[]>();
     for (const p of gs) {
+      let fights = 0;
+      let wins = 0;
+      let first = 0;
       for (const b of Object.values(p.v.bosses)) {
         const st = bossStats(b);
-        if (st.fights <= 0) continue;
-        const x = by.get(p.difficulty) ?? { fights: 0, wins: 0, first: 0, sessions: 0, games: new Set(), kinds: new Set() };
-        by.set(p.difficulty, x);
-        x.fights += st.fights;
-        x.wins += st.wins;
-        x.first += st.wonAt[0]!;
-        x.games.add(p.game);
-        x.kinds.add(p.kind);
+        fights += st.fights;
+        wins += st.wins;
+        first += st.wonAt[0]!;
       }
-      const x = by.get(p.difficulty);
-      if (x) x.sessions += p.v.began;
+      if (fights <= 0) continue;
+      const list = by.get(p.difficulty) ?? by.set(p.difficulty, []).get(p.difficulty)!;
+      list.push({ fights, first: first / fights, never: Math.max(0, 1 - wins / fights), sessions: p.v.began, kind: p.kind });
     }
     for (const d of ["relaxed", "standard", "tough"] as const) {
-      const x = by.get(d);
-      if (!x || !passes(x.fights, x.games.size)) continue;
-      if (kind === "all" && x.kinds.size < 2) continue;
-      const others = [...by.entries()].filter(([k]) => k !== d).map(([, v]) => v);
-      const fO = others.reduce((s, v) => s + v.fights, 0);
-      const firstO = others.reduce((s, v) => s + v.first, 0);
-      const first = x.first / x.fights;
-      const never = 1 - x.wins / x.fights;
-      const norm = fO > 0 ? firstO / fO : null;
-      const differs = norm !== null && first < norm && propDiffers(first, x.fights, norm);
+      const xs = by.get(d);
+      if (!xs) continue;
+      const fights = xs.reduce((s, x) => s + x.fights, 0);
+      if (!passes(fights, xs.length)) continue;
+      if (kind === "all" && new Set(xs.map((x) => x.kind)).size < 2) continue;
+      const others = [...by.entries()].filter(([k]) => k !== d).flatMap(([, v]) => v);
+      const first = med(xs.map((x) => x.first))!;
+      const never = med(xs.map((x) => x.never))!;
+      const norm = med(others.map((x) => x.first));
+      const differs = norm !== null && first < norm && propDiffers(first, fights, norm);
       if (!differs && never < BOSS_NEVER_WON) continue;
       const where = kind === "all" ? `On ${d} difficulty` : `In ${KIND_LABEL[kind]} on ${d} difficulty`;
-      const main = `${where}, players beat a boss on the first try in ${pct(first)} of fights and never beat it in ${pct(never)} ${sample(x.games.size, x.fights, "fights")}`;
+      const main = `${where}, players beat a boss on the first try in ${pct(first)} of fights and never beat it in ${pct(never)} ${sample(xs.length, fights, "fights")}`;
       const extra = norm !== null ? `at other difficulties ${pct(norm)} win on the first try` : null;
       const score = Math.max(norm !== null ? Math.abs(first - norm) : 0, never - 0.2);
-      out.push(lesson("boss", d, kind, main, extra, { firstTryWin: first, neverWon: never, groupFirstTryWin: norm, fights: x.fights }, x.sessions, x.games.size, score));
+      const sessions = xs.reduce((s, x) => s + x.sessions, 0);
+      out.push(lesson("boss", d, kind, main, extra, { firstTryWin: first, neverWon: never, groupFirstTryWin: norm, fights }, sessions, xs.length, score));
     }
   }
   return out;
 }
+
+const winRate = (p: PlayedGame) => Math.min(p.v.won, p.v.began) / p.v.began;
 
 function difficultyLessons(games: PlayedGame[]): Candidate[] {
   const out: Candidate[] = [];
@@ -226,13 +269,10 @@ function difficultyLessons(games: PlayedGame[]): Candidate[] {
       const mine = gs.filter((p) => p.difficulty === d);
       const others = gs.filter((p) => p.difficulty !== d);
       const began = mine.reduce((s, p) => s + p.v.began, 0);
-      const won = mine.reduce((s, p) => s + Math.min(p.v.won, p.v.began), 0);
-      const beganO = others.reduce((s, p) => s + p.v.began, 0);
-      const wonO = others.reduce((s, p) => s + Math.min(p.v.won, p.v.began), 0);
-      if (!passes(began, mine.length) || beganO <= 0) continue;
+      if (!passes(began, mine.length) || others.length === 0) continue;
       if (kind === "all" && new Set(mine.map((p) => p.kind)).size < 2) continue;
-      const rate = won / began;
-      const norm = wonO / beganO;
+      const rate = med(mine.map(winRate))!;
+      const norm = med(others.map(winRate))!;
       if (!propDiffers(rate, began, norm)) continue;
       const where = kind === "all" ? `On ${d} difficulty` : `In ${KIND_LABEL[kind]} on ${d} difficulty`;
       const main = `${where}, ${pct(rate)} of players win the game, against ${pct(norm)} at other difficulties ${sample(mine.length, began)}`;
@@ -246,32 +286,21 @@ function difficultyLessons(games: PlayedGame[]): Candidate[] {
 
 function onboardingLessons(games: PlayedGame[]): Candidate[] {
   const out: Candidate[] = [];
-  const firstOf = (p: PlayedGame) => firstStage(p.v);
+  const pastOf = (p: PlayedGame): number | null => {
+    const f = firstStage(p.v);
+    return f ? Math.min(finished(f.s), p.v.began) / p.v.began : null;
+  };
   for (const { kind, games: gs } of groups(games)) {
-    let began = 0;
-    let past = 0;
-    let help = 0;
-    const tDone: Hist = {};
-    const used: PlayedGame[] = [];
-    for (const p of gs) {
-      const f = firstOf(p);
-      if (!f) continue;
-      used.push(p);
-      began += p.v.began;
-      past += Math.min(finished(f.s), p.v.began);
-      help += p.v.helpEarly;
-      histMerge(tDone, f.s.tDone);
-    }
+    const used = gs.filter((p) => pastOf(p) !== null);
+    const began = used.reduce((s, p) => s + p.v.began, 0);
     if (!passes(began, used.length)) continue;
-    const others = games.filter((p) => kind !== "all" && p.kind !== kind && firstOf(p));
-    const beganO = others.reduce((s, p) => s + p.v.began, 0);
-    const pastO = others.reduce((s, p) => s + Math.min(finished(firstOf(p)!.s), p.v.began), 0);
-    const rate = past / began;
-    const norm = beganO > 0 ? pastO / beganO : null;
+    const others = games.filter((p) => kind !== "all" && p.kind !== kind && pastOf(p) !== null);
+    const rate = med(used.map((p) => pastOf(p)!))!;
+    const norm = med(others.map((p) => pastOf(p)!));
     const differs = norm !== null && rate < norm && propDiffers(rate, began, norm);
     if (!differs && rate >= FIRST_STEP_PASS) continue;
-    const t = histQuantile(tDone, 0.5);
-    const helpPer = help / began;
+    const t = med(used.map((p) => histQuantile(firstStage(p.v)!.s.tDone, 0.5)).filter((x): x is number => x !== null));
+    const helpPer = med(used.map((p) => p.v.helpEarly / p.v.began))!;
     const main = `In ${KIND_LABEL[kind]}, ${pct(1 - rate)} of players never finish the first story step ${sample(used.length, began)}`;
     const extra = t !== null
       ? `those who do take a median of ${times(t / 60)} minutes, and players open the help ${times(helpPer)} times in their first three minutes`
@@ -292,36 +321,39 @@ function causeOf(by: string, bosses: Record<string, unknown>): string {
 }
 
 function mechanicLessons(games: PlayedGame[]): Candidate[] {
-  const per = new Map<TelemetryKind, { minutes: number; sessions: number; games: number; causes: Map<string, number> }>();
+  /** Per kind of game: per game, falls per minute by cause; minutes, sessions, falls. */
+  interface K { rates: Map<string, number>[]; minutes: number; sessions: number; falls: Map<string, number> }
+  const per = new Map<TelemetryKind, K>();
   for (const p of games) {
-    const x = per.get(p.kind) ?? { minutes: 0, sessions: 0, games: 0, causes: new Map() };
-    per.set(p.kind, x);
-    x.minutes += p.v.played10 / 600;
+    const minutes = p.v.played10 / 600;
+    if (minutes <= 0) continue;
+    const x = per.get(p.kind) ?? per.set(p.kind, { rates: [], minutes: 0, sessions: 0, falls: new Map() }).get(p.kind)!;
+    x.minutes += minutes;
     x.sessions += p.v.began;
-    x.games++;
+    const counts = new Map<string, number>();
     for (const [by, n] of Object.entries(p.v.fallBy)) {
       const c = causeOf(by, p.v.bosses);
-      x.causes.set(c, (x.causes.get(c) ?? 0) + n);
+      counts.set(c, (counts.get(c) ?? 0) + n);
+      x.falls.set(c, (x.falls.get(c) ?? 0) + n);
     }
+    x.rates.push(new Map([...counts].map(([c, n]) => [c, n / minutes])));
   }
   const out: Candidate[] = [];
   if (per.size < 2) return out;
+  const rateOf = (gs: Map<string, number>[], cause: string) => med(gs.map((g) => g.get(cause) ?? 0));
   for (const [kind, x] of [...per.entries()].sort(([a], [b]) => (a < b ? -1 : 1))) {
-    if (!passes(x.sessions, x.games) || x.minutes <= 0) continue;
+    if (!passes(x.sessions, x.rates.length)) continue;
     const others = [...per.entries()].filter(([k]) => k !== kind).map(([, v]) => v);
-    const minutesO = others.reduce((s, v) => s + v.minutes, 0);
-    if (minutesO <= 0) continue;
-    for (const cause of [...x.causes.keys()].sort()) {
+    const otherRates = others.flatMap((v) => v.rates);
+    for (const cause of [...x.falls.keys()].sort()) {
       if (cause === "unknown") continue;
-      const n = x.causes.get(cause)!;
-      const nO = others.reduce((s, v) => s + (v.causes.get(cause) ?? 0), 0);
       // A cause other kinds of game do not have (no bosses, no police) is no finding.
-      if (nO <= 0) continue;
-      const r0 = nO / minutesO;
-      if (n / x.minutes <= r0 || !rateDiffers(n, x.minutes, r0)) continue;
-      const r = n / x.minutes;
-      const main = `In ${KIND_LABEL[kind]}, players are knocked down by ${CAUSE_LABEL[cause] ?? cause} ${times(r * 10)} times per ten minutes of play, against ${times(r0 * 10)} in other kinds of game ${sample(x.games, x.sessions)}`;
-      out.push(lesson("mechanic", cause, kind, main, null, { per10min: r * 10, groupPer10min: r0 * 10, falls: n, minutes: x.minutes }, x.sessions, x.games, Math.abs(r - r0) / (r + r0)));
+      if (!others.some((v) => (v.falls.get(cause) ?? 0) > 0)) continue;
+      const r = rateOf(x.rates, cause)!;
+      const r0 = rateOf(otherRates, cause)!;
+      if (r <= r0 || r0 <= 0 || !rateDiffers(r * x.minutes, x.minutes, r0)) continue;
+      const main = `In ${KIND_LABEL[kind]}, players are knocked down by ${CAUSE_LABEL[cause] ?? "other things"} ${times(r * 10)} times per ten minutes of play, against ${times(r0 * 10)} in other kinds of game ${sample(x.rates.length, x.sessions)}`;
+      out.push(lesson("mechanic", cause, kind, main, null, { per10min: r * 10, groupPer10min: r0 * 10, falls: x.falls.get(cause)!, minutes: x.minutes }, x.sessions, x.rates.length, Math.abs(r - r0) / (r + r0)));
     }
   }
   return out;
@@ -336,12 +368,9 @@ function lengthLessons(games: PlayedGame[]): Candidate[] {
     const mine = games.filter((p) => bucketOf(p) === i);
     const others = games.filter((p) => bucketOf(p) !== i);
     const began = mine.reduce((s, p) => s + p.v.began, 0);
-    const won = mine.reduce((s, p) => s + Math.min(p.v.won, p.v.began), 0);
-    const beganO = others.reduce((s, p) => s + p.v.began, 0);
-    const wonO = others.reduce((s, p) => s + Math.min(p.v.won, p.v.began), 0);
-    if (!passes(began, mine.length) || beganO <= 0) return;
-    const rate = won / began;
-    const norm = wonO / beganO;
+    if (!passes(began, mine.length) || others.length === 0) return;
+    const rate = med(mine.map(winRate))!;
+    const norm = med(others.map(winRate))!;
     if (!propDiffers(rate, began, norm)) return;
     const main = `Games that people play for ${l.label} a session are won by ${pct(rate)} of players, against ${pct(norm)} in other games ${sample(mine.length, began)}`;
     out.push(lesson("length", l.id, "all", main, null, { winRate: rate, groupWinRate: norm, players: began }, began, mine.length, Math.abs(rate - norm)));
@@ -351,8 +380,8 @@ function lengthLessons(games: PlayedGame[]): Candidate[] {
 
 /* ---------------------------------------------------------------- build */
 
-export function buildLessons(accs: readonly GameAcc[], baselines: Baselines = {}, now: number): Lessons {
-  const games = playedGames(accs, baselines);
+export function buildLessons(accs: readonly GameAcc[], baselines: Baselines = {}, now: number, epochs: EpochMap = {}): Lessons {
+  const games = playedGames(accs, baselines, epochs);
   const all = [
     ...objectiveLessons(games),
     ...bossLessons(games),
@@ -361,8 +390,10 @@ export function buildLessons(accs: readonly GameAcc[], baselines: Baselines = {}
     ...mechanicLessons(games),
     ...lengthLessons(games),
   ];
-  all.sort((a, b) => b.score - a.score || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-  const lessons = all.slice(0, MAX_LESSONS).map(({ score: _score, ...l }) => l);
+  // A last guard: a subject outside the vocabulary or a character outside the plain set never ships.
+  const safe = all.filter((l) => isLessonSubject(l.topic, l.subject) && LESSON_TEXT.test(l.text));
+  safe.sort((a, b) => b.score - a.score || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  const lessons = safe.slice(0, MAX_LESSONS).map(({ score: _score, ...l }) => l);
   return Lessons.parse({
     v: 1,
     generatedAt: isoTime(now),

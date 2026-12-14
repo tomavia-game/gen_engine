@@ -7,17 +7,29 @@ import {
   type Confidence, type TelemetryKind,
 } from "@gen/spec";
 import {
-  ATTEMPT_SLOTS, HOT_CELL, canonical, withoutEarlyPositions,
+  ATTEMPT_SLOTS, HOT_CELL, canonical, newVerAcc, withoutEarlyPositions,
   type BossAcc, type GameAcc, type StageAcc, type VerAcc,
 } from "./acc";
+import { autoView, humanView, type GameView } from "./epoch";
 import { histQuantile, histMerge, type Hist } from "./hist";
 import { byKey, countQuartiles, isoTime, ratio, share, sig3 } from "./util";
 
 export type Difficulty = "relaxed" | "standard" | "tough";
 
+/** Confidence of one game's numbers: by its sessions. */
 export function confidenceOf(sessions: number): Confidence {
   if (sessions <= 0) return "none";
   return sessions < TELEMETRY_LIMITS.minSessionsForConfidence ? "low" : "ok";
+}
+
+/** Confidence of a number pooled over games: "ok" needs the session floor and the distinct-games floor. */
+export function confidenceAcross(sessions: number, games: number): Confidence {
+  if (sessions <= 0 || games <= 0) return "none";
+  return passesFloors(sessions, games) ? "ok" : "low";
+}
+
+export function passesFloors(sessions: number, games: number): boolean {
+  return sessions >= TELEMETRY_LIMITS.minSessionsForConfidence && games >= TELEMETRY_LIMITS.minGamesForConfidence;
 }
 
 /** The key with the largest count (ties: the smallest key), or the fallback. */
@@ -37,7 +49,7 @@ export function difficultyOf(v: VerAcc): Difficulty {
   return d === "relaxed" || d === "tough" ? d : "standard";
 }
 
-/** The latest version with sessions that began play (else with any batch), as [version, accumulator]. */
+/** People's latest version with sessions that began play (else with any batch), as [version, accumulator]. Per version, not per epoch. */
 export function latestVersion(acc: GameAcc): [number, VerAcc] | null {
   const vers = Object.keys(acc.versions).map(Number).sort((a, b) => b - a);
   const pick = vers.find((n) => acc.versions[String(n)]!.began > 0) ?? vers[0];
@@ -139,10 +151,14 @@ export function bossStats(b: BossAcc): BossStats {
   return { fights, attempts: b.at.reduce((s, n) => s + n, 0), wins, wonAt: [...b.won], quitAt };
 }
 
-export function faredOf(acc: GameAcc): GameFared | null {
-  const latest = latestVersion(acc);
-  if (!latest) return null;
-  const [version, v] = latest;
+/** The index row of a game: people's play in its latest content epoch, or null without any. */
+export function faredOf(acc: GameAcc, epochs?: readonly number[]): GameFared | null {
+  const view = humanView(acc, epochs);
+  return view ? faredOfView(view) : null;
+}
+
+export function faredOfView(view: GameView): GameFared {
+  const { version, v } = view;
   const began = v.began;
   const first = firstStage(v);
   let quitAt: string | null = null;
@@ -156,8 +172,9 @@ export function faredOf(acc: GameAcc): GameFared | null {
   const won = Math.min(v.won, began);
   const toWin = histQuantile(v.endWon, 0.5);
   return GameFared.parse({
-    game: acc.game,
+    game: view.game,
     version,
+    epoch: view.epoch,
     kind: kindOf(v),
     difficulty: difficultyOf(v),
     sessions: began,
@@ -292,19 +309,24 @@ export interface ExportCursor {
   key: string;
 }
 
-export function summarizeGame(acc: GameAcc, now: number, cursor?: ExportCursor | null): GameSummary {
-  const fared = faredOf(acc);
-  if (!fared) throw new Error(`no play data for ${acc.game}`);
-  const v = acc.versions[String(fared.version)]!;
+/**
+ * A game's file. Every section is people's play in the game's latest content epoch, except
+ * `automated` (sessions driven by automation, apart) and `all` (people's play over every
+ * version). A game with automated play only gets `fared` with 0 sessions and confidence "none".
+ */
+export function summarizeGame(acc: GameAcc, now: number, cursor?: ExportCursor | null, epochs?: readonly number[]): GameSummary {
+  const hv = humanView(acc, epochs);
+  const av = autoView(acc, epochs);
+  if (!hv && !av) throw new Error(`no play data for ${acc.game}`);
+  const fared = hv ? faredOfView(hv) : {
+    ...faredOfView(av!), sessions: 0, wins: 0, winRate: 0, minutes: 0, minutesToWin: null, fallsPer: 0, stuckPer: 0,
+    helpPer: 0, pastFirst: 0, quitAt: null, quitShare: 0, confidence: "none" as const,
+  };
+  const v = hv?.v ?? newVerAcc();
   const positions = v.began >= TELEMETRY_LIMITS.minSessionsForPositions;
-  const diff = difficultyOf(v);
+  const diff = hv ? difficultyOf(v) : fared.difficulty;
   const ordered = orderedStages(v);
-
-  const quits = ordered
-    .filter((r) => r.s.quits > 0)
-    .sort((a, b) => b.s.quits - a.s.quits)
-    .slice(0, TOP_QUITS)
-    .map((r) => ({ quest: r.quest, stage: r.stage, count: r.s.quits, share: share(r.s.quits, v.began) }));
+  const quits = quitRows(v, ordered);
 
   const replayed = byKey(v.again)
     .filter(([, a]) => a.n > 0)
@@ -369,8 +391,31 @@ export function summarizeGame(acc: GameAcc, now: number, cursor?: ExportCursor |
       rebound,
     },
     cursor,
+    automated: automatedOf(av),
     acc: canonical(withoutEarlyPositions(acc, TELEMETRY_LIMITS.minSessionsForPositions)),
   });
+}
+
+function quitRows(v: VerAcc, ordered: StageRef[]) {
+  return ordered
+    .filter((r) => r.s.quits > 0)
+    .sort((a, b) => b.s.quits - a.s.quits)
+    .slice(0, TOP_QUITS)
+    .map((r) => ({ quest: r.quest, stage: r.stage, count: r.s.quits, share: share(r.s.quits, v.began) }));
+}
+
+/** The automated section of a file: the same per-stage, boss and quit rows, no positions. */
+function automatedOf(view: GameView | null) {
+  const v = view?.v ?? newVerAcc();
+  const ordered = orderedStages(v);
+  const diff = difficultyOf(v);
+  return {
+    sessions: v.began,
+    wins: Math.min(v.won, v.began),
+    stages: ordered.map(stageRow),
+    bosses: byKey(v.bosses).map(([ref, b]) => bossRow(ref, b, diff)),
+    quits: quitRows(v, ordered),
+  };
 }
 
 /** Every stage of a version's histograms merged, for pooling (used by lessons and calibration). */
