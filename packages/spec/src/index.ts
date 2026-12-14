@@ -14,3 +14,4 @@ export * from "./words";
 export * from "./reference";
 export * from "./visuals";
 export * from "./controls";
+export * from "./telemetry";
