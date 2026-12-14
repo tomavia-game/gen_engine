@@ -34,7 +34,7 @@ import type { BlastVehicle } from "../fx";
 import type { Decals3 } from "./decals";
 import { crumpleOf } from "../../assets/derive";
 import { rng } from "../../assets/hash";
-import { bakeAhead, burntHold, emitOnTime, fullFxSet, mountDown, stageDepth, stageFx, stageOf, vehicleStage, wreckArt, type SlotLayout, type StageFx, type VehStage, type WreckSource } from "./wreckPlan";
+import { bakeAhead, burntHold, emitOnTime, flamePlan, fullFxSet, mountDown, stageDepth, stageFx, stageOf, vehicleStage, wreckArt, type SlotLayout, type StageFx, type VehStage, type WreckSource } from "./wreckPlan";
 import type { DynCard } from "./crowd";
 import { OWN_PULSE_S, ownMarked } from "./feedback";
 import { MOTION, dirView, isJump, limitTurn, prevAngle, prevPose, ticksSince, viewAngle, type DirView } from "./smooth";
@@ -90,6 +90,8 @@ interface Car {
   /** Damage stage last frame, and seconds in the wreck stage. */
   stage: VehStage;
   wreckAge: number;
+  /** Share of health last drawn, for the painted flames' size (wreckPlan.flamePlan). */
+  hpFrac: number;
   /** The blast was drawn for it (fx.ts asked through `blastAt`). */
   blasted: boolean;
   /** Burnt body: where its picture comes from, decided once its art has loaded. */
@@ -208,7 +210,7 @@ export class Vehicles3 {
       id: e.id, ref: e.ref, kind, mesh: null, u: null, mat: null, frames: null, len: 0, art: false, recheck: 0,
       px: e.x, py: e.y, cx: e.x, cy: e.y, pd: e.dir, cd: e.dir, tick, x: e.x, y: e.y, dir: e.dir, speed: 0, turn: 0, roll: 0,
       seen: true, phase: (e.id * 0.618) % 1, rider, snapped: true, view: null,
-      assetId: "", stage: vehicleStage(e), wreckAge: 0, blasted: false, burnt: null, burntCheck: 0, acc: { smoke: 0, flame: 0, spark: 0 }, last: null,
+      assetId: "", stage: vehicleStage(e), wreckAge: 0, hpFrac: 1, blasted: false, burnt: null, burntCheck: 0, acc: { smoke: 0, flame: 0, spark: 0 }, last: null,
       burntEpoch: this.env.tex.epoch, burntVer: 0, texEpoch: this.env.tex.epoch, prebaked: false,
     };
     if (keep) Object.assign(c, keep);
@@ -410,6 +412,7 @@ export class Vehicles3 {
     }
     if (stage === "wreck") c.wreckAge += dt;
     const frac = e.maxHp > 0 ? e.hp / e.maxHp : 1;
+    c.hpFrac = frac;
     const sfx = stageFx(stage, stageDepth(stage, frac), c.wreckAge, env.quality, frac);
     const siren = (e.flags & Flag.Siren) !== 0 && sfx.lamps;
     const hurt = e.hurtT >= 0 && e.hurtT < 8 ? 1 - e.hurtT / 8 : 0;
@@ -591,14 +594,22 @@ export class Vehicles3 {
       const whole = s.charred;
       for (let i = 0; i < sm.n; i++) {
         const t = whole ? this.rnd() - 0.5 : 0;
-        fx.puff(whole ? c.x + hx * L * t * 0.7 : ex, whole ? c.y + hy * L * t * 0.7 : ey, top * 0.8, s.smokeSize, s.smokeRise, s.smokeLife, s.smokeColor, s.smokeAlpha);
+        fx.stagePuff(whole ? c.x + hx * L * t * 0.7 : ex, whole ? c.y + hy * L * t * 0.7 : ey, top * 0.8, s.smokeSize, s.smokeRise, s.smokeLife, s.smokeColor, s.smokeAlpha);
       }
-      const fl = emitOnTime(c.acc.flame, s.flames * k, dt);
+      // Painted flames (`fx:fire`) stand on the body where the procedural ones would rise; a few
+      // procedural ones stay on top as embers. Without the art the procedural flames are the fire.
+      const painted = s.flames > 0 && !!fx.art?.has("fire");
+      if (painted) {
+        for (const f of flamePlan(c.stage, stageDepth(c.stage, c.hpFrac), c.wreckAge, L, env.quality, c.id)) {
+          fx.art!.flame(c.x + hx * L * f.along - hy * W * f.side, c.y + hy * L * f.along + hx * W * f.side, base + top * (c.stage === "smoking" ? 0.75 : 0.35), f.h, f.phase, k);
+        }
+      }
+      const fl = emitOnTime(c.acc.flame, s.flames * k * (painted ? 0.25 : 1), dt);
       c.acc.flame = fl.acc;
       for (let i = 0; i < fl.n; i++) {
         const t = whole ? this.rnd() - 0.5 : 0.1 + this.rnd() * 0.2;
         const w = (this.rnd() - 0.5) * W * (whole ? 0.6 : 0.3);
-        fx.flame(c.x + hx * L * t * 0.8 - hy * w, c.y + hy * L * t * 0.8 + hx * w, top * (whole ? 0.45 : 0.7), s.flameSize);
+        fx.flame(c.x + hx * L * t * 0.8 - hy * w, c.y + hy * L * t * 0.8 + hx * w, top * (whole ? 0.45 : 0.7) + (painted ? top * 0.5 : 0), s.flameSize * (painted ? 0.4 : 1));
       }
       const sp = emitOnTime(c.acc.spark, s.sparks * k, dt);
       c.acc.spark = sp.acc;

@@ -215,3 +215,99 @@ export function emitOnTime(acc: number, rate: number, dt: number): { n: number; 
 export function fullFxSet(cands: readonly { id: number; d: number }[], cap = FULL_FX_VEHICLES): Set<number> {
   return new Set([...cands].sort((a, b) => a.d - b.d || a.id - b.id).slice(0, cap).map((c) => c.id));
 }
+
+/*
+ * Painted fire and smoke (`fx:fire`, `fx:smoke`; docs/feedback/streams/b-visuals.md, Design 4).
+ * Both open-world renderers use these, so they draw the same flames in the same places.
+ */
+
+/** Painted flames and smoke: frame rate of the flame loop, the art's own grey, and the flame heights by stage, tiles. */
+export const FIRE_ART = {
+  fps: 12,
+  /** The smoke sheet is painted at about this value so a multiply tint keeps its shading. */
+  smokeValue: 0.7,
+  /** Size wobble of a flame, a share of its height. */
+  wobble: 0.09,
+  burning: 1.55,
+  smoking: 0.42,
+  wreck: 0.75,
+} as const;
+
+/** How many painted flames stand on a burning body of length `len` tiles: 3 to 6, one fewer at low quality (never under 2). */
+export function flameCount(len: number, quality: "low" | "high"): number {
+  const n = Math.max(3, Math.min(6, Math.round(1 + len * 1.4)));
+  return quality === "low" ? Math.max(2, n - 1) : n;
+}
+
+/** One painted flame on a vehicle: where along and across the body (shares of length and width), how tall (tiles), its loop phase 0..1. */
+export interface FlameSlot {
+  along: number;
+  side: number;
+  h: number;
+  phase: number;
+}
+
+/** A small fixed hash of an integer to 0..1 (the slots of one vehicle stay put from frame to frame). */
+function h01(n: number): number {
+  let x = (n * 0x9e3779b1) >>> 0;
+  x = Math.imul(x ^ (x >>> 15), 0x85ebca6b) >>> 0;
+  x = Math.imul(x ^ (x >>> 13), 0xc2b2ae35) >>> 0;
+  return ((x ^ (x >>> 16)) >>> 0) / 4294967296;
+}
+
+/**
+ * The painted flames of a vehicle in a stage: burning spreads `flameCount` flames along the body;
+ * smoking has one small flicker at the engine end (large flames mean the blast is coming); a fresh
+ * wreck keeps a few embers that shrink to nothing over four seconds. `seed` is the vehicle's id.
+ */
+export function flamePlan(stage: VehStage, depth: number, age: number, len: number, quality: "low" | "high", seed: number): FlameSlot[] {
+  const out: FlameSlot[] = [];
+  if (stage === "smoking") {
+    out.push({ along: 0.3, side: 0, h: FIRE_ART.smoking * (0.8 + 0.4 * depth), phase: h01(seed) });
+    return out;
+  }
+  let n = 0, h = 0;
+  if (stage === "burning") (n = flameCount(len, quality)), (h = FIRE_ART.burning);
+  else if (stage === "wreck") {
+    const embers = Math.max(0, 1 - age / 4);
+    if (embers <= 0) return out;
+    n = Math.max(embers > 0.25 ? 2 : 1, Math.round(flameCount(len, quality) * 0.6 * embers + 0.4));
+    h = FIRE_ART.wreck * (0.5 + 0.5 * embers);
+  } else return out;
+  for (let i = 0; i < n; i++) {
+    const r = h01(seed * 31 + i);
+    // Evenly along the body with a little jitter, alternating sides, the middle ones tallest.
+    const along = n === 1 ? 0 : -0.38 + (0.76 * i) / (n - 1) + (r - 0.5) * 0.08;
+    const mid = 1 - Math.abs(along) * 0.6;
+    out.push({ along, side: (i % 2 ? 0.18 : -0.18) * (0.6 + r * 0.6), h: h * mid * (0.85 + 0.3 * h01(seed * 7 + i)), phase: r });
+  }
+  return out;
+}
+
+/** The loop frame (0..n-1) of a flame with `phase` at `t` seconds. */
+export function loopFrame(n: number, t: number, phase: number, fps: number = FIRE_ART.fps): number {
+  if (n <= 0) return 0;
+  const k = Math.floor(t * fps + phase * n);
+  return ((k % n) + n) % n;
+}
+
+/** The frame (0..n-1) of a one-shot sequence `age` seconds into a `life`: each frame once, the last held. */
+export function seqFrame(n: number, age: number, life: number): number {
+  if (n <= 0 || life <= 0) return 0;
+  return Math.max(0, Math.min(n - 1, Math.floor((age / life) * n)));
+}
+
+/** A flame's size factor at `t`: a slight wobble round 1, its own phase. */
+export function flameWobble(t: number, phase: number): number {
+  return 1 + FIRE_ART.wobble * Math.sin(t * 7.3 + phase * 6.283) * Math.sin(t * 2.9 + phase * 3.1);
+}
+
+/**
+ * The multiply tint for the painted smoke sheet that gives the stage's smoke colour: the sheet is
+ * light grey (FIRE_ART.smokeValue), so the tint is the colour over that value, clamped. SMOKE_DARK
+ * comes out as dark oil smoke, never black.
+ */
+export function smokeArtTint(color: number): number {
+  const ch = (s: number) => Math.min(255, Math.round(((color >> s) & 255) / FIRE_ART.smokeValue));
+  return (ch(16) << 16) | (ch(8) << 8) | ch(0);
+}

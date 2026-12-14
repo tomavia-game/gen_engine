@@ -73,7 +73,11 @@ export interface BlastVehicle {
  * a flipbook, `fx:debris_metal` frames as chunks). Absent or false: the procedural stand-in.
  */
 export interface FxArtSink {
-  has(name: "explosion" | "debris"): boolean;
+  has(name: "explosion" | "debris" | "fire" | "smoke"): boolean;
+  /** One painted flame standing this frame (`fx:fire`), foot at world height `z`, `h` tiles tall, loop phase 0..1. */
+  flame(x: number, y: number, z: number, h: number, phase: number, alpha?: number): void;
+  /** One painted smoke puff (`fx:smoke`), the same arguments as Fx3.puff. */
+  puff(x: number, y: number, z: number, size: number, rise: number, life: number, color: number, alpha: number, vx?: number, vy?: number): void;
   /** Play a flipbook once at a point (`z` above the ground), `size` tiles wide over `life` seconds. */
   flipbook(name: "explosion", x: number, y: number, z: number, size: number, holdMs: readonly number[]): void;
   /** One thrown chunk with gravity and one bounce. */
@@ -305,6 +309,12 @@ export class Fx3 {
       max: life, size, size1: size * 2.4, color, alpha, alpha1: 0, drag: 0.6, gravity: 0, rot: this.r() * 6, vr: (this.r() - 0.5) * 1.2, add: false, flat: false, upright: true, smoke: true,
     });
     this.ps.emit(o);
+  }
+
+  /** A vehicle stage's smoke puff: the painted sequence when the bundle has `fx:smoke`, the procedural puff otherwise. */
+  stagePuff(x: number, y: number, z: number, size: number, rise: number, life: number, color: number, alpha: number): void {
+    if (this.art?.has("smoke")) this.art.puff(x, y, z, size, rise, life, color, alpha);
+    else this.puff(x, y, z, size, rise, life, color, alpha);
   }
 
   /** Chunks thrown by a blast: painted debris when the bundle has it, dark shards otherwise. They fall and bounce. */
