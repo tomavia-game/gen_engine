@@ -126,7 +126,9 @@ Two extra runs, outside the shipped game, to understand what the build removed a
 
 ### In the real player
 
-**TODO (part 2):** not played yet. The real-player script (`scripts/study/play-live.mjs`) was still being built when this part was written. To do: title and briefing; every mission's offer, opening, key moment and end card from the saved states; and the checks listed at the end of the report (wanted naming on the map, vehicle and landmark art, Moss in the finale, the boss fight under "Clear the Spire Guards", the two Drip Lofts, entering the Spire early).
+**TODO (part 2):** not played yet. The real-player script (`scripts/study/play-live.mjs`) was still being built when this part was written. To do: title and briefing; every mission's offer, opening, key moment and end card from the saved states; and the checks listed at the end of the report (wanted naming on the map, vehicle and landmark art, Moss in the finale, the boss fight under "Clear the Spire Guards", the two Drip Lofts, entering the Spire early, whether the stolen-Comet ride in Nell's escort should have failed "do not be seen", and how the point-of-interest props read in a neon city: the safehouse slot is a log cabin, the Signal Tower a striped lighthouse, the Spire's lair a volcanic fantasy gate, below).
+
+![POI props to check in the renderer](img/ringside-couriers-04-poi-props.webp)
 
 ## Issues
 
