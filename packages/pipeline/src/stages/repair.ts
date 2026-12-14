@@ -883,7 +883,10 @@ function finishResult(run: Run, v: { spec: GameSpec; report: VerifyReport }, sec
   const changes = creatorChanges(authored, v.spec, { renamed: built.names });
   // Code repairs the creator should know about (compile/deciding.ts): their plain sentence, once.
   for (const line of [...built.repairs, ...ladder.fixes.map((f) => f.replace(/^static: /, ""))]) {
-    if (CREATOR_LINES.some((p) => line.startsWith(p)) && !changes.includes(line)) changes.push(line);
+    if (!CREATOR_LINES.some((p) => line.startsWith(p)) || changes.includes(line)) continue;
+    // A story door the ladder opened again ships without its gate: the compile line would contradict the ladder's.
+    if (line.startsWith(STORY_DOOR_LINE) && !v.spec.objects.some((o) => o.gate && line === `${STORY_DOOR_LINE}: ${o.name || o.id}.`)) continue;
+    changes.push(line);
   }
   // A game well under the length asked is said, not shipped silently (#94).
   const pace = paceShort(v.spec, report.playtests);
