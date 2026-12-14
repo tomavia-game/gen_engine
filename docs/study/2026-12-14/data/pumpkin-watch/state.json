@@ -1,0 +1,97 @@
+{
+  "slug": "pumpkin-watch",
+  "site": "https://gen-engine-ten.vercel.app",
+  "startedAt": 1797231847004,
+  "intakeMs": 4093,
+  "intakeStatus": 201,
+  "jobId": "tut2ut9p6t2ezr7w",
+  "answersNotOffered": [
+    "no question \"structure\" (have: view, genre, length, difficulty, tone, notes)",
+    "no question \"combat\" (have: view, genre, length, difficulty, tone, notes)",
+    "no question \"progression\" (have: view, genre, length, difficulty, tone, notes)"
+  ],
+  "answers": {
+    "view": "top",
+    "genre": "survivor_arena",
+    "length": "quick",
+    "difficulty": "standard",
+    "tone": "spooky",
+    "notes": ""
+  },
+  "sheetDefaults": {
+    "view": "top",
+    "genre": "survivor_arena",
+    "length": "standard",
+    "difficulty": "standard",
+    "tone": "spooky",
+    "notes": ""
+  },
+  "buildStartedAt": 1797231851333,
+  "changesSent": 0,
+  "finishedAt": 1797231935908,
+  "status": "done",
+  "gameId": "k292gzkv8j4x2zzn",
+  "cost": {
+    "usd": 0.7868999999999999,
+    "tokensIn": 229589,
+    "tokensOut": 15619,
+    "images": 2
+  },
+  "stages": [
+    {
+      "id": "intake",
+      "label": "Reading your idea",
+      "status": "done",
+      "ms": 3672
+    },
+    {
+      "id": "brief",
+      "label": "Designing the game",
+      "status": "done",
+      "note": "Designing the game",
+      "ms": 18126
+    },
+    {
+      "id": "skeleton",
+      "label": "Planning the world",
+      "status": "done",
+      "note": "Building the world",
+      "ms": 11832
+    },
+    {
+      "id": "fill",
+      "label": "Writing, casting and painting",
+      "status": "done",
+      "note": "Checking the game's text",
+      "ms": 8899
+    },
+    {
+      "id": "assets",
+      "label": "Choosing the art",
+      "status": "done",
+      "note": "Finding art",
+      "ms": 25023
+    },
+    {
+      "id": "verify",
+      "label": "Playtesting",
+      "status": "done",
+      "note": "Playing the game"
+    },
+    {
+      "id": "repair",
+      "label": "Fixing what the playtest found",
+      "status": "done",
+      "note": "Playtested",
+      "ms": 11926
+    },
+    {
+      "id": "publish",
+      "label": "Packaging",
+      "status": "done",
+      "note": "Ready",
+      "ms": 25090
+    }
+  ],
+  "buildMs": 84575
+}

@@ -163,10 +163,9 @@ describe("AwsStorage", () => {
     expect(readJson<GameBundle>(pub.game.specUrl).spec.meta.title).toBe("The Last Lantern Route");
     expect(ddb.items.get(`game#${done.gameId}|game`)).toMatchObject({ gsi1pk: "published", ver: 1 });
 
-    // The publish route (for older drafts) makes the next version through the same function.
+    // The publish route (for older drafts) leaves a published game as it is.
     const again = (await (await handler(req("POST", `/api/games/${done.gameId}/publish`, { editToken: token }))).json()) as { game: GameRecord };
-    expect(again.game.specUrl).toBe(`https://cdn.example/games/${done.gameId}/v2/bundle.json`);
-    expect(ddb.items.get(`game#${done.gameId}|game`)?.ver).toBe(2);
+    expect(again.game.version).toBe(1);
 
     const list = (await (await handler(req("GET", "/api/games"))).json()) as { games: GameRecord[] };
     expect(list.games.map((g) => g.id)).toEqual([done.gameId]);

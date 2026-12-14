@@ -1,0 +1,14 @@
+{
+  "order": 3,
+  "slug": "ice-shelf",
+  "kind": "survival open world, arctic, first person, hunger and warmth, plan review",
+  "prompt": "A survival game on an arctic ice shelf. My research ship has sunk and I am alone. Gather driftwood, ice and scrap from the wreck, craft tools, build a shelter that keeps me warm at night, fish through the ice and hunt for food, and finally repair the radio mast on the far ridge to call for rescue before the long night comes.",
+  "answers": {
+    "structure": "open_world",
+    "camera": "first",
+    "size": "M",
+    "difficulty": "standard",
+    "features": "hunger,animals,fishing,secrets"
+  },
+  "review": true
+}

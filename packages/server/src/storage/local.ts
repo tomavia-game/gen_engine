@@ -156,6 +156,22 @@ export class LocalStorage implements Storage {
     return games.slice(0, limit);
   }
 
+  async listDraftGames(limit: number): Promise<StoredGame[]> {
+    let names: string[];
+    try {
+      names = await readdir(this.db("games"));
+    } catch {
+      return [];
+    }
+    const games: StoredGame[] = [];
+    for (const name of names.sort()) {
+      if (!name.endsWith(".json") || games.length >= limit) continue;
+      const g = await this.readJson<StoredGame>(this.db("games", name));
+      if (g && !g.published) games.push(g);
+    }
+    return games;
+  }
+
   async putShots(jobId: string, shots: Shot[]): Promise<void> {
     await this.writeAtomic(this.db("shots", `${jobId}.json`), JSON.stringify(shots));
   }
