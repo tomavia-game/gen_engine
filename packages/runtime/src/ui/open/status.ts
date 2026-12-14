@@ -173,13 +173,16 @@ export function handleOpenEvents(notices: Notices, events: readonly SimEvent[], 
         });
         break;
       }
-      // G2: busted is a big moment; the sim's toast says what it cost, this says what happened.
-      case "busted":
+      // G2: busted is a big moment. #134: the card says what happened and what it cost; the
+      // sim's one toast after it says where the player was let go.
+      case "busted": {
+        const cost = moneyText(spec, e.cost);
         notices.push("major", {
-          key: "busted", replace: true, title: "Busted", sub: "The law caught you",
-          body: "You are let go at the nearest station or safehouse. Next time, get out of sight until the stars fade.",
+          key: "busted", replace: true, title: "You were arrested", sub: "Busted",
+          body: `${cost ? `It cost you ${cost}. ` : ""}You keep your weapons and are let go at the nearest station or safehouse. Next time, get out of sight until the stars fade.`,
         });
         break;
+      }
       default:
         break;
     }

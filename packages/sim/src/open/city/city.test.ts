@@ -229,6 +229,21 @@ describe("busted", () => {
     expect(core(g).respawns).toBeGreaterThan(0);
   });
 
+  it("an arrest is reported once, as an arrest, with what it cost (#134)", () => {
+    const g = cityGame();
+    const cop = wanted(g, 2);
+    g.player.hp = 1;
+    hurtPlayer(g, 50, hitOpts(cop.id));
+    const ev = run(g, 120);
+    const b = ev.filter((e) => e.t === "busted") as Extract<SimEvent, { t: "busted" }>[];
+    expect(b).toHaveLength(1);
+    const lines = toasts(ev);
+    // One line: no knockout line for the same respawn, and no "you lost the law" for stars the arrest cleared.
+    expect(lines.filter((t) => /arrest|Busted|went down|took you down|woke up|You lost/i.test(t))).toHaveLength(1);
+    const cur = g.spec.items.find((i) => i.id === g.spec.progression.currency)!.name;
+    expect(lines.find((t) => /arrested/.test(t))).toMatch(new RegExp(`^You were arrested\\. It cost you ${b[0]!.cost} ${cur}\\. You kept your weapons and were let go at .+\\.$`));
+  });
+
   it("a lethal hit from the law at two stars is an arrest, not a fall", () => {
     const g = cityGame();
     const cop = wanted(g, 2);

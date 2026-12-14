@@ -393,6 +393,12 @@ export interface SimState {
    * only for a fall to the boss it names or in that boss's region. Absent otherwise.
    */
   deathText?: string;
+  /**
+   * #134: the heading of the down card, written by the engine from the same cause as
+   * `deathText`: "You fell" for a fall, "Knocked down" for anything else. Present exactly
+   * when `deathText` is. Older builds leave it out; the HUD then says "Knocked down".
+   */
+  deathTitle?: string;
 }
 
 /* --------------------------------------------------------- open world views */
