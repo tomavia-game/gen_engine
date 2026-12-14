@@ -2192,5 +2192,47 @@
     ],
     "body": "**Severity:** polish · **Area:** server · **Owner:** stream E · **Seen in:** Straw Sentinel (`pumpkin-watch`, game `k292gzkv8j4x2zzn`), on the live site after Milestone 1 (12:55 UTC)\n\n## What the player sees\nThe revision job of a draft that was never published ends with the outcome \"published\". The game record still says `published: false` and `version: 0`, and the count went from 0 to 1 of 3 used. The bundle did change. A creator (or a script) reading the outcome would think the game is now public, and nothing tells the old and the new bundle apart by version.\n\n## Steps to reproduce\nData: job `kjkzz44npksdvp33` on game `k292gzkv8j4x2zzn`; the game record before and after.\n\n1. Make a game and do not publish it.\n2. Ask for a supported revision; read the job's outcome and the game record.\n\n## Evidence\n- Outcome \"published\", 35.5 s; game record `version` 0, `published` false before and after; revisions used 0 then 1.\n\n## Cause\nGuess: the outcome names the step (the new bundle was written) and not the game's state, and the version counter only moves for published games.\n\n## Why the build did not catch it\nStream E's tests cover published games; the study's drafts are the first unpublished ones revised on the live site.\n\n## Expected\nAn outcome word that fits a draft (for example \"saved\"), and a version that goes up with every stored bundle so two bundles can be told apart.\n\n## Check to add\n- Server test: revising an unpublished game returns an outcome that is not \"published\", leaves `published` false and raises the version.\n\n## Done when\n- [ ] The fix is in, in the package named above.\n- [ ] The check above exists and fails on today's behaviour.\n- [ ] An entry in `docs/study/ROOT-CAUSES.md` (symptom, root cause, fix, check).\n- [ ] `pnpm --filter <package> typecheck` and `pnpm vitest run packages/<name>` pass for every package touched (open-world changes: the acceptance run too).",
     "number": 168
+  },
+  {
+    "key": "a-136",
+    "owner": "I",
+    "area": "pipeline",
+    "severity": "polish",
+    "title": "[I] A burning hover-bike is drawn as a burnt four-wheeled car while it is still being ridden",
+    "seen": [
+      "ringside-couriers-35"
+    ],
+    "games": [
+      "ringside-couriers"
+    ],
+    "body": "**Severity:** polish · **Area:** pipeline · **Owner:** stream I · **Seen in:** Rain Courier (`ringside-couriers`, game `ubc7ijqbagif6md2`, seed 1321390350), real player pass 2 (stitched, 2026-12-14)\n\n## What the player sees\nThe Comet, a hover-bike, catches fire at 28 km/h (\"Your vehicle is on fire! Press E to get out before it blows.\") and is drawn at once as a burnt sedan with wheels, still moving down the street.\n\n## Steps to reproduce\nData: `docs/study/2026-12-14/data/ringside-couriers/` (bundle, `live-states/log.jsonl`, `states.tar.gz`).\n\n1. Load the saved state `spire_gate_run.json` on the play page in the chase camera.\n2. Ride the Comet into walls or traffic until it burns.\n\n## Evidence\n- Screenshot `live-states/102-vehicle_wrecked.png` (doc image `img/ringside-couriers-18-hover-bike-burnt-car.webp`).\n- `assets.json` has only `vehicle:_wreck_car` (`veh_wreck_car`) and `vehicle:_wreck_heavy`; the library holds `veh_wreck_hover_dirs` (roles `wreck`, `hover`) and `veh_wreck_boat_dirs`, unused.\n\n## Cause\nConfirmed in code: `WRECK_CLASS` in `packages/pipeline/src/assets/open.ts` maps `hover` to `car` and has no `boat`, so a game with hover-bikes and a skiff gets only the car and heavy wreck slots.\n\n## Why the build did not catch it\nNo check that every vehicle kind in a spec has a wreck of its own class.\n\n## Expected\nA burnt hover-bike for hover vehicles and a boat wreck for boats, using the library's existing wreck sprites.\n\n## Check to add\n- Pipeline test: a spec with `hover` and `boat` vehicles gets `_wreck_hover` and `_wreck_boat` slots resolved to wreck assets of those roles.\n\n## Done when\n- [ ] The fix is in, in the package named above.\n- [ ] The check above exists and fails on today's behaviour.\n- [ ] An entry in `docs/study/ROOT-CAUSES.md` (symptom, root cause, fix, check).\n- [ ] `pnpm --filter <package> typecheck` and `pnpm vitest run packages/<name>` pass for every package touched (open-world changes: the acceptance run too)."
+  },
+  {
+    "key": "a-137",
+    "owner": "K",
+    "area": "runtime",
+    "severity": "minor",
+    "title": "[K] A world sign comes between the chase camera and the player: a giant \"d\" covers 40% of the screen in a fight",
+    "seen": [
+      "ringside-couriers-36"
+    ],
+    "games": [
+      "ringside-couriers"
+    ],
+    "body": "**Severity:** minor · **Area:** runtime · **Owner:** stream K · **Seen in:** Rain Courier (`ringside-couriers`, game `ubc7ijqbagif6md2`, seed 1321390350), real player pass 2 (stitched, 2026-12-14)\n\n## What the player sees\nAt the Security Station, as four Security Gunners open fire, a blurred white panel with a black letter \"d\" fills the left 40% of the screen and the player is drawn see-through behind it. Side-job and for-sale boards also fill the top of the frame when the player stands next to them.\n\n## Steps to reproduce\nData: `docs/study/2026-12-14/data/ringside-couriers/` (`live-states/log.jsonl`, `states.tar.gz`).\n\n1. Load the saved state `a2_bounty_board.json` in the chase camera.\n2. Accept the Bounty Board at the Security Station and look.\n\n## Evidence\n- Screenshots `live-states/117-quest_started.png`, `118-mission_started.png` (doc image `img/ringside-couriers-19-sign-in-camera.webp`); smaller cases `103`, `104` (\"SIDE JOB Night Fares\") and pass 1 `093`–`095` (the Drip Loft for-sale board).\n\n## Cause\nGuess: the chase rig (`packages/runtime/src/render3d/open/rig.ts`) pulls in for walls and buildings but not for sign and label meshes, so a sign just behind the player ends up between the lens and her.\n\n## Why the build did not catch it\nThe build's screenshots are taken in the overhead camera; nothing checks what sits between the chase camera and the player.\n\n## Expected\nSigns and labels the camera passes through fade out or are ignored, as walls are, so the player and the enemies stay in view.\n\n## Check to add\n- Runtime test: with the player beside a sign mesh, the chase camera's line to the player is not covered by the sign (or the sign's opacity drops).\n\n## Done when\n- [ ] The fix is in, in the package named above.\n- [ ] The check above exists and fails on today's behaviour.\n- [ ] An entry in `docs/study/ROOT-CAUSES.md` (symptom, root cause, fix, check).\n- [ ] `pnpm --filter <package> typecheck` and `pnpm vitest run packages/<name>` pass for every package touched (open-world changes: the acceptance run too)."
+  },
+  {
+    "key": "a-138",
+    "owner": "K",
+    "area": "sim",
+    "severity": "polish",
+    "title": "[K] At 4 stars an Interceptor runs over a bystander and its own marksman on the way to the player",
+    "seen": [
+      "ringside-couriers-37"
+    ],
+    "games": [
+      "ringside-couriers"
+    ],
+    "body": "**Severity:** polish · **Area:** sim · **Owner:** stream K · **Seen in:** Rain Courier (`ringside-couriers`, game `ubc7ijqbagif6md2`, seed 1321390350), real player pass 2 (stitched, 2026-12-14)\n\n## What the player sees\nHunted at 4 stars on the pavement, the player is run down by an Interceptor that has just killed a Dock Hand bystander and one of the Spire Security's own marksmen. The knockout card then reads \"YOU FELL ... An Interceptor ran you down in Lantern Ring. Keep to the pavement and watch the road before you cross.\" (the card's wording is #134).\n\n## Steps to reproduce\nData: `docs/study/2026-12-14/data/ringside-couriers/` (`live-states/log.jsonl`, `states.tar.gz`).\n\n1. Load the saved state `a2_bounty_board.json`.\n2. Finish the activity (4 stars) and walk toward Lantern Ring.\n\n## Evidence\n- `live-states/log.jsonl`: tick 2294 entity 108 (Interceptor) kills `ped_dock_hand` (29 damage); tick 2520 it kills a `spire_marksman` (34); tick 2536 it hits the player for 13 (knockout).\n- Screenshot `live-states/124-death.png` (doc image `img/ringside-couriers-20-run-down-you-fell.webp`).\n\n## Cause\nGuess: top-rank pursuit vehicles steer straight at the player and ram damage applies to whatever is in the way (`packages/sim/src/open/crime/`); nothing makes them brake for their own officers or bystanders.\n\n## Why the build did not catch it\nThe escape probes check that the bot loses the stars, not what the pursuit hits on the way.\n\n## Expected\nLaw cars brake or steer round their own officers and bystanders; the knockout card names the Spire Security and says how to lose them.\n\n## Check to add\n- Sim test: a pursuit vehicle at top rank with an officer and a bystander between it and the player does not damage either.\n\n## Done when\n- [ ] The fix is in, in the package named above.\n- [ ] The check above exists and fails on today's behaviour.\n- [ ] An entry in `docs/study/ROOT-CAUSES.md` (symptom, root cause, fix, check).\n- [ ] `pnpm --filter <package> typecheck` and `pnpm vitest run packages/<name>` pass for every package touched (open-world changes: the acceptance run too)."
   }
 ]
