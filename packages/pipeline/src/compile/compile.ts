@@ -30,7 +30,7 @@ import { districtFor, ensureHome, openBlock, openLayout, placeFor } from "./open
 import { closeMissions, missionMeta, missionQuests, openOrphanGates, openStageText, settleChoices, settleMissionItems, settleRecipeInputs, settleStages, stageExtras } from "./open/missions";
 import { carryShopHeals, closeSandbox, closeSurvival, tierPrice } from "./open/closure";
 import { settleAmmo } from "./open/ammo";
-import { fixSeals, raiseSupply, sealPromised } from "./open/seals";
+import { fixSeals, raiseSupply, sealFinale, sealPromised } from "./open/seals";
 import { buildBarks, buildStory, registerEndings } from "./open/story";
 import { arr, bool, clamp, clip, hash, int, num, slug, str, tier, titleCase, uniq, uniqueSlug } from "../util/text";
 import { defaultLook, defaultPhases, paletteFor } from "./defaults";
@@ -752,6 +752,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     settleStages({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks, factions, vehicles, dialogues, open } as Parameters<typeof settleStages>[0], fix);
     // Gates nothing opens: the opener goes to the mission before the first one that needs the way, or the gate goes.
     openOrphanGates({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks, dialogues, rules } as Parameters<typeof openOrphanGates>[0], fix);
+    // The place the story ends in is shut until the story opens it; a key opens something or is a plain item.
+    sealFinale({ regions, quests, items, npcs, objects, start, open }, fix);
     // Exploration, street life, needs, animals, crops, jobs, places to buy and companions (docs/FLESHOUT.md).
     const flesh = buildFlesh(c, ctx, { player, items, npcs, regions, quests, peds, blocks, vehicles, factions, enemies, weapons, start, open }, fix);
     // The story bible: acts, endings and the rival; each mission's act; the characters' barks.

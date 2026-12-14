@@ -170,6 +170,8 @@ export const CODES = {
   "open.seal_kind": { severity: "error", desc: "A gate between two districts of a kind the world generator cannot build as a crossing." },
   "open.seal_leak": { severity: "error", desc: "A sealed district also joins another district without the gate, so the seal would leak or cut that way off." },
   "open.seal_multiple": { severity: "error", desc: "A district is sealed from more than one neighbour; a seal has exactly one crossing." },
+  "open.finale_open": { severity: "error", desc: "The special region the finale ends in is open from the start although no other mission needs it." },
+  "open.key_opens_nothing": { severity: "error", desc: "A key item of an open world that no connection or door names." },
   "open.win_not_finale": { severity: "error", desc: "An open world's win condition is not its finale: finishing the last mission would not win, or the game could be won without it." },
   "open.mission_place": { severity: "error", desc: "A mission names no giver or place, or one outside the world." },
   "open.mission_cycle": { severity: "error", desc: "Mission requirements loop back on themselves." },

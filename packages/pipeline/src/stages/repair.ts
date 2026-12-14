@@ -12,6 +12,7 @@
 import type { GameSpec, Issue, VerifyOptions, VerifyReport } from "@gen/spec";
 import { runVerify } from "../adapters/verify";
 import { PipelineError } from "../errors";
+import { sealFinale } from "../compile/open/seals";
 import { bareRegionsFix, blocking, bossFix, classify, countFix, layoutFix, openFix, plainFix, regionFix, regionOf, seedFix, spineFix, trimFix, trimFixKeeping, verdict, weaponFix, type Fix } from "./fixes";
 import { refreshText } from "../text/stale";
 import { creatorChanges } from "./changes";
@@ -670,6 +671,10 @@ function staticCodeFix(spec: GameSpec, errors: Issue[]): { spec: GameSpec; chang
     const r = weaponFix.apply(spec);
     if (r.changes.length) return { ...r, fix: weaponFix };
   }
+  if (errors.some((i) => i.code === "open.finale_open" || i.code === "open.key_opens_nothing")) {
+    const r = gateFix.apply(spec);
+    if (r.changes.length) return { ...r, fix: gateFix };
+  }
   if (errors.some((i) => i.code === "open.win_not_finale")) {
     const r = winFix.apply(spec);
     if (r.changes.length) return { ...r, fix: winFix };
@@ -696,6 +701,18 @@ export const winFix: Fix = {
     const was = `${s.win.kind}${s.win.ref ? ` ${s.win.ref}` : ""}`;
     s.win = { ...s.win, kind: "quest", ref: finale.id, n: 0 };
     return { spec: s, changes: [`win: ${was} became finishing the finale ${finale.id}`] };
+  },
+};
+
+/** The place the story ends in is shut behind what the story hands out; an idle key becomes a plain item (compile/open/seals.ts). */
+export const gateFix: Fix = {
+  name: "gates",
+  apply(spec) {
+    if (!spec.open) return { spec, changes: [] };
+    const s: GameSpec = JSON.parse(JSON.stringify(spec));
+    const changes: string[] = [];
+    sealFinale(s, (m) => changes.push(m));
+    return changes.length ? { spec: s, changes } : { spec, changes };
   },
 };
 

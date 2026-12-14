@@ -100,6 +100,8 @@ export const CODE_TARGETS: [RegExp, OpenTarget[]][] = [
  * open-world, wild, life and city code is either in CODE_TARGETS or here.
  */
 export const SETTLED_ELSEWHERE: Readonly<Record<string, string>> = {
+  "open.finale_open": "compile/open/seals.ts (sealFinale shuts the way in) and stages/repair.ts (gateFix, before any model round)",
+  "open.key_opens_nothing": "compile/open/seals.ts (sealFinale: the key gates the finale's region or becomes a plain item) and stages/repair.ts (gateFix)",
   "open.win_not_finale": "compile.ts (an open world's win is its finale) and stages/repair.ts (winFix, before any model round)",
   "open.district_not_open": "a warning; no section change",
   "open.special_unanchored": "a warning; no section change",
