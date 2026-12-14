@@ -44,3 +44,23 @@ describe("#58: the library covers the kinds the study's prompts asked for", () =
     }
   }
 });
+
+/**
+ * Issue #129: Fog and Rye's Doyle Flat, a two-storey brick flat, was drawn by a fire hydrant, which the open world
+ * then stood up at landmark size beside the start. A landmark whose words name a building is drawn by building-scale
+ * art (three tiles or taller), never by street furniture.
+ */
+describe("#129: a landmark that is a building is drawn by a building", () => {
+  const needs = allNeeds(parseSpec(JSON.parse(readFileSync(path.join(root, "docs/study/2026-12-14/data/cannery-row/bundle.json"), "utf8")).spec)).needs;
+  const BUILDING = /\b(flat|bar|shop|station|warehouse|tower|depot|boathouse)\b/;
+  const buildings = needs.filter((n) => n.key.startsWith("landmark:") && BUILDING.test(n.text.split(",")[0]!.toLowerCase()));
+
+  it("Fog and Rye: every building landmark gets building-scale art; Doyle Flat is a brick house", () => {
+    expect(buildings.length).toBeGreaterThan(6);
+    const now = resolveNeeds(manifest, needs);
+    for (const n of buildings) expect(byId.get(now.get(n.key)!.slot.asset)!.tiles, n.key).toBeGreaterThanOrEqual(3);
+    const flat = byId.get(now.get("landmark:doyle_flat")!.slot.asset)!;
+    expect(`${flat.name} ${flat.tags.join(" ")}`.toLowerCase()).toMatch(/house|flat|apartment|tenement/);
+    expect(flat.id).not.toMatch(/hydrant/);
+  });
+});

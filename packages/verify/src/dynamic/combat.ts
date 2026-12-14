@@ -247,6 +247,16 @@ export class Combat {
     return hits;
   }
 
+  /**
+   * Top view: is the straight line to a target free of walls? A ranged weapon held at stand-off
+   * distance behind a wall only hits the wall; the bot then closes in instead (#68's wave field).
+   */
+  private lineClear(x0: number, y0: number, x1: number, y1: number): boolean {
+    const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 0.25);
+    for (let i = 1; i < n; i++) if (this.bot.sim.solidAt(x0 + ((x1 - x0) * i) / n, y0 + ((y1 - y0) * i) / n)) return false;
+    return true;
+  }
+
   private blockedAt(x: number, y: number): boolean {
     const sim = this.bot.sim;
     if (this.bot.side) return sim.solidAt(x + 0.3, y) || sim.solidAt(x - 0.3, y) || sim.solidAt(x, y - 0.6);
@@ -401,7 +411,9 @@ export class Combat {
           // Facing us: jump over it.
           this.jumpUntil = t + 24;
           want = { x: dx, y: 0 };
-        } else if (dist > keep) want = { x: dx, y: side ? 0 : dy };
+        // Regional games only (the wave field this was written for): in an open world's boss rooms the same step
+        // walks the bot into the boss (open_saltmarrow seed 5, the Nightjar Tower), so open worlds keep their distance as before.
+        } else if (dist > keep || (!side && !bot.spec.open && reach > 2 && !this.lineClear(px, py, tx, ty))) want = { x: dx, y: side ? 0 : dy };
         else if (dist < tooClose) want = { x: -dx, y: side ? 0 : -dy };
         else want = { x: 0, y: 0 };
         if (opts.holdGround && !isBoss) want = { x: 0, y: 0 };

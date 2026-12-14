@@ -11,7 +11,7 @@
 import type { GameSpec } from "@gen/spec";
 import { castLines, fightLines, lockLines, placeLines, questStepLines, renameLines, type NameChange } from "./changes-lost";
 import { beatNouns, CHALLENGE } from "./core";
-import { promiseNotes } from "./promises";
+import { peaceBase, promiseNotes } from "./promises";
 
 const MAX = 12;
 const list = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
@@ -23,6 +23,10 @@ export function creatorChanges(authored: GameSpec, spec: GameSpec, extra: { rena
   // "You asked for X; the game has Y, because Z." (stages/promises.ts).
   const out: string[] = promiseNotes(authored, spec);
   out.push(...renameLines(extra.renamed ?? [], spec));
+  // Everything below says what the ladder cut "to make the game playable". In a game that
+  // promised no fighting, the fights went for the promise (the note above names them), so the
+  // comparison starts from the written game without them.
+  authored = peaceBase(authored);
   const regions = authored.regions.filter((r) => !spec.regions.some((x) => x.id === r.id)).map((r) => r.name);
   if (regions.length) out.push(`${regions.length === 1 ? "A place was" : "Places were"} cut to make the game playable: ${list(regions)}.`);
   // The kinds of challenge a kept place lost (its jumps, hazards, climbs): the genre of a place, said as plainly as a cut place (#38).
@@ -31,6 +35,12 @@ export function creatorChanges(authored: GameSpec, spec: GameSpec, extra: { rena
     if (!before) continue;
     const lost = CHALLENGE.filter((k) => before.beats.some((b) => b.beat === k) && !r.beats.some((b) => b.beat === k));
     if (lost.length) out.push(`Parts of ${r.name} were cut to make the game playable: its ${beatNouns([...lost])}.`);
+  }
+  // Keys that went with opened locks (#67). The opened locks themselves are said once, by the lines below
+  // ("The way to ... no longer needs ...", stream F's #48).
+  if (!spec.open) {
+    const keys = authored.items.filter((i) => i.kind === "key" && !spec.items.some((x) => x.id === i.id)).map((i) => i.name);
+    if (keys.length) out.push(`${keys.length === 1 ? "A key was" : "Keys were"} cut because no lock needs ${keys.length === 1 ? "it" : "them"} any more: ${list(keys)}.`);
   }
   const quests = authored.quests.filter((q) => !spec.quests.some((x) => x.id === q.id));
   const label = (q: GameSpec["quests"][number]) => `"${q.title}"`;
