@@ -2,6 +2,18 @@
 
 Independent check for the lead's gate on stream C's body rule (FEEL.bossBodyInAttackOnly): the study's live script (scripts/study/play-live.mjs with --fight-log) on the runtime's dev player built locally. Rule off: the integration branch at 8d41de49. Rule on: claude/dazzling-turing-xmvez6-mechanics at e0b0bbbe (8d41de49 plus stream C's switch, ?bodyRule=attack on the dev page only). Bundles at their published numbers: Bit Bounce v2 (z3kzksdssb3vbgi4, fetched, not stored here), Tick Tock Climb v3 (data/clockwork-mouse/bundle-v3.json). Each attempt is one load of a boss state saved by the bots on the same tree, 150 game seconds with lives, 640x360. Tables by scripts/study/live/bosstable.mjs. The gate: at least two wins of three on Bit Bounce with the rule on.
 
+## Setup, exactly
+
+| | Rule off | Rule on |
+|---|---|---|
+| Tree | `claude/dazzling-turing-xmvez6` at `8d41de49` | `claude/dazzling-turing-xmvez6-mechanics` at `e0b0bbbe` (contains `8d41de49`; adds only the dev page's `?bodyRule`) |
+| Page | `packages/runtime/dev/player.html?bundle=<name>&seed=<seed>` built with `node scripts/build-dev.mjs`, served locally | the same, plus `&bodyRule=attack` |
+| Bit Bounce | published v2 of `z3kzksdssb3vbgi4` (CDN `games/z3kzksdssb3vbgi4/v2/bundle.json`, balance `{bug_walker.damage: 1.25, noise_flyer.damage: 1.25}`, the boss at x1), play seed 1633945616, boss state `boss-metastable.json` saved by botplay (mid) on `8d41de49` | the same bundle, seed and state |
+| Tick Tock Climb | `data/clockwork-mouse/bundle-v3.json` (the live v3), play seed 651536832, `states-v3/boss-brass_owl.json` | the same |
+| Attempt | one load of the boss state, 150 game seconds with lives, 640x360 (shots at 1280x720) | the same; Bit Bounce attempts 2 and 3 as separate runs because a win ends the game |
+
+**Known mislabel of the classifier:** a hit is put on the nearest foe's animation at the moment the hit is read. When the boss's attack ends on the same tick, the animation has already gone back to idle and the hit is counted as "boss body". On Bit Bounce with the rule on, the three hits so labelled are 8 and 11 damage, the boss's attacks; contact was 16. On the owl with the rule on, the 15 "body" hits are 4 damage each, the owl's contact size, so they are likely real body hits (stream C's known gap: the charge's warning line ends short of the body) but may include the same mislabel: the owl's fight logs are in `data/clockwork-mouse/boss-rule/owl-off/` and `owl-on/` (`log.jsonl`, each hit with the nearest foes' animations and telegraphs and the boss's health; `fights.md`, every death).
+
 ## Bit Bounce v2, the Metastable, rule off
 
 | Run | Attempt | Won | Time to win (s) | Deaths | Lowest boss health | Hits | Boss body | Boss attacks | Minions | Shots and zones | Other |
