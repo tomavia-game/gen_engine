@@ -9,7 +9,7 @@
  * 4. If errors remain, degrade: remove the offending optional content (side
  *    quests, rules, custom behaviours, unopenable gates) rather than fail.
  */
-import type { GameSpec, Issue, VerifyOptions, VerifyReport } from "@gen/spec";
+import type { GameSpec, Gate, Issue, VerifyOptions, VerifyReport } from "@gen/spec";
 import { runVerify } from "../adapters/verify";
 import { playCalibration, withCalibration } from "../calibration";
 import { PipelineError } from "../errors";
@@ -23,7 +23,7 @@ import { paceShort } from "./pace";
 import { namedRenames, type NameChange } from "./changes-lost";
 import { dedupeShops, tidyAfterCut } from "./tidy";
 import { openRegionsFix } from "./locks";
-import { CODES, winDisagrees, type IssueCode } from "@gen/verify";
+import { CODES, finaleRegion, winDisagrees, type IssueCode } from "@gen/verify";
 import { SKELETON_PARTS, encountersSchema, narrativeSchema, skeletonSchema, tablesSchema } from "../authoring/schemas";
 import { compile } from "../compile/compile";
 import { elementsOn } from "../elements/switch";
@@ -38,7 +38,12 @@ import { repairSystem, repairUser } from "../prompts/stages";
 import { parseSpec } from "@gen/spec";
 import { digest, timed, type Run, type Sections } from "./context";
 import { openRepair } from "./open-repair";
-import { finaleBlocked, finaleHome, finaleStuckOnWay, missionFaults, openStep, openVerdict, openWayStep, PLAIN, provenMissions, stripStep, stuckOnWorld, surePath } from "./open-ladder";
+import { finaleBlocked, finaleHome, finaleStuckOnWay, missionFaults, OPEN_UNPROVEN, openFailureReason, openStep, openVerdict, openWayStep, PLAIN, provenMissions, stageStep, stripStep, stuckOnWorld, surePath } from "./open-ladder";
+import { settleSources } from "../compile/open/sources";
+import { dropUnreachableEndings, settleEndingChoices } from "../compile/open/endings";
+import { settleCompanionTiming, settleFactionMembers } from "../compile/open/flesh/cast";
+import { settleKeySources } from "../compile/open/keysource";
+import { resolveJobRefs } from "../compile/open/flesh/jobref";
 import { carryPlaytestIssues, cutFailedSide, cutOptional, optionalCuts, plainFinale, quietWorld } from "./open-optional";
 import { REGIONAL_BUDGET, budgetOf } from "../util/budget";
 import { codeConsistency, consistencyFix, settleConsistency } from "./consistency";
@@ -505,75 +510,127 @@ async function openLadder(run: Run, first: { spec: GameSpec; report: VerifyRepor
   // from home), only the plain seal may come back: a key gate put back on that same way would undo the rung
   // (code review 5, the e3 residual).
   let plain = false;
-  const sealed = (s: GameSpec, opened = false): GameSpec => {
-    if (opened) plain = true;
+  // The finale rules settled on a copy; the lines are kept only for a spec that is played (`take`).
+  const sealing = (s: GameSpec, opened = false): { spec: GameSpec; changes: string[] } => {
     const c: GameSpec = JSON.parse(JSON.stringify(s));
-    const changes = settleFinale(c, { plain });
-    if (!changes.length) return s;
-    ladder.fixes.push(`finale: ${changes.join("; ")}`);
-    return parseSpec(c);
+    const changes = settleFinale(c, { plain: plain || opened });
+    return changes.length ? { spec: parseSpec(c), changes } : { spec: s, changes };
   };
+  // Every spec handed to a full run, by a hash of its JSON: a step whose result was played before is answered with
+  // the next rung instead (sky-shepherd, 2026-12-14: clean removed the finale's gate, the finale rules put it back,
+  // five full runs of the same two games and nothing else tried).
+  const played = new Set<string>();
+  const hashOf = (s: GameSpec) => specHash(s);
+  const seenBefore = (s: GameSpec) => played.has(hashOf(s));
+  const take = (s: { spec: GameSpec; changes: string[] }, opened = false): GameSpec => {
+    if (opened) plain = true;
+    if (s.changes.length) ladder.fixes.push(`finale: ${s.changes.join("; ")}`);
+    played.add(hashOf(s.spec));
+    return s.spec;
+  };
+  const sealed = (s: GameSpec, opened = false): GameSpec => take(sealing(s, opened), opened);
+  played.add(hashOf(v.spec));
   const grace = budgetOf(run).ladderGraceMs;
   const tried = new Map<string, number>();
   let seeds = 0;
+  type Rung = { step: string; spec: GameSpec; changes: string[] };
   for (let attempt = 0; attempt < budgetOf(run).ladderAttempts && !openVerdict(v.spec, v.report).pass; attempt++) {
     if (run.deadline.elapsed() > run.deadline.totalMs + grace) break;
-    let next = v.spec;
-    const changes: string[] = [];
-    let step = "";
-    // Static errors a step left behind (or the first build had): remove what they point at.
-    if (blocking(v.report).some((i) => !i.code.startsWith("playtest.") && i.code !== "checklist.fail")) {
-      // World-stage errors (an optional switch asking for an item the player cannot hold yet) are not in the
-      // static re-check below, so nothing else would ever act on them: remove what they point at first.
-      const w = degrade(next, { ...v.report, issues: v.report.issues.filter((i) => i.code.startsWith("world.")) });
-      if (w.removed.length) (next = w.spec), changes.push(...w.removed), (step = "clean");
-      const n = settleCounts(next, v.report);
-      if (n.changes.length) (next = n.spec), changes.push(...n.changes), (step = "clean");
-      const k = codeConsistency(next);
-      if (k.changes.length) (next = k.spec), changes.push(...k.changes), (step = "clean");
-      const c = await cleanStatic(run, next);
-      if (c.removed.length) (next = c.spec), changes.push(...c.removed), (step = "clean");
-      // Nothing above acted (run4 stopped here): optional content the errors name goes, then what they point at
-      // in the missions' stages, then a finale held by its own stages becomes plain. The report's paths index
-      // v.spec, which `next` still is.
-      if (!changes.length) {
-        const o = cutOptional(next, v.report);
-        if (o.kind !== "none") (next = o.spec), changes.push(...o.changes), (step = "optional");
-      }
-      if (!changes.length) {
-        const sp = stripStep(next, v.report);
-        if (sp.kind !== "none") (next = sp.spec), changes.push(...sp.changes), (step = "strip");
-      }
-      if (!changes.length && finaleBlocked(next, v.report) && !tried.has(PLAIN)) {
+    const cur = v.spec;
+    const report = v.report;
+    // The rungs, cheapest first; the first that changes something and does not lead back to a game already played is taken.
+    const rungs: (() => Promise<Rung | null>)[] = [];
+    if (blocking(report).some((i) => !i.code.startsWith("playtest.") && i.code !== "checklist.fail")) {
+      // The checks whose repair is a compile settle (an ending never offered, a companion who joins early, a key
+      // reachable early, an enemy kind two factions share, a job stage naming no job): that settle, on this spec.
+      rungs.push(async () => {
+        const st = settleByCode(cur, new Set(blocking(report).map((i) => i.code)));
+        return st.changes.length ? { step: "settle", spec: st.spec, changes: st.changes } : null;
+      });
+      // A stage the static checks name (an item nothing gives, a count the game cannot meet) is acted on first,
+      // before any gate is cut: the gate is usually only waiting on that stage.
+      rungs.push(async () => {
+        const st = stageStep(cur, report, tried);
+        return st.kind === "none" ? null : { step: "stage", spec: st.spec, changes: st.changes };
+      });
+      // Static errors a step left behind (or the first build had): remove what they point at.
+      rungs.push(async () => {
+        let next = cur;
+        const changes: string[] = [];
+        // World-stage errors (an optional switch asking for an item the player cannot hold yet) are not in the
+        // static re-check below, so nothing else would ever act on them: remove what they point at first.
+        const w = degrade(next, { ...report, issues: report.issues.filter((i) => i.code.startsWith("world.")) });
+        if (w.removed.length) (next = w.spec), changes.push(...w.removed);
+        const n = settleCounts(next, report);
+        if (n.changes.length) (next = n.spec), changes.push(...n.changes);
+        const k = codeConsistency(next);
+        if (k.changes.length) (next = k.spec), changes.push(...k.changes);
+        const c = await cleanStatic(run, next);
+        if (c.removed.length) (next = c.spec), changes.push(...c.removed);
+        return { step: "clean", spec: next, changes };
+      });
+      // Then optional content the errors name goes, then what they point at in the missions' stages, then a finale
+      // held by its own stages becomes plain. The report's paths index `cur`.
+      rungs.push(async () => {
+        const o = cutOptional(cur, report);
+        return o.kind === "none" ? null : { step: "optional", spec: o.spec, changes: o.changes };
+      });
+      rungs.push(async () => {
+        const sp = stripStep(cur, report);
+        return sp.kind === "none" ? null : { step: "strip", spec: sp.spec, changes: sp.changes };
+      });
+      rungs.push(async () => {
+        if (!finaleBlocked(cur, report) || tried.has(PLAIN)) return null;
         tried.set(PLAIN, 1);
-        const pf = plainFinale(next);
-        if (pf.changes.length) (next = pf.spec), changes.push(...pf.changes), (step = "plain");
-      }
+        const pf = plainFinale(cur);
+        return pf.changes.length ? { step: "plain", spec: pf.spec, changes: pf.changes } : null;
+      });
     }
-    if (!changes.length && stuckOnWorld(v.report) && seeds < 1) {
-      next = seedFix(++seeds).apply(next).spec;
+    rungs.push(async () => {
+      if (!stuckOnWorld(report) || seeds >= 1) return null;
+      const next = seedFix(++seeds).apply(cur).spec;
       ladder.seeds.push(next.meta.seed);
-      changes.push(`another world seed (${next.meta.seed})`);
-      step = "seed";
-    }
+      return { step: "seed", spec: next, changes: [`another world seed (${next.meta.seed})`] };
+    });
+    // Islands the generator joined on two worlds: the districts sit on one stretch of land (the creator is told).
+    rungs.push(async () => {
+      if (seeds < 1 || !blocking(report).some((i) => i.code === "open.islands_joined")) return null;
+      const r = islandsFix.apply(cur);
+      return r.changes.length ? { step: "land", spec: r.spec, changes: r.changes } : null;
+    });
     // A mission stuck on the way to a gated district after another world: open the gates on that way.
-    if (!changes.length && seeds >= 1) {
-      const ow = openWayStep(next, v.report);
-      if (ow.kind !== "none") (next = ow.spec), changes.push(...ow.changes), (step = "open");
+    rungs.push(async () => {
+      if (seeds < 1) return null;
+      const ow = openWayStep(cur, report);
+      return ow.kind === "none" ? null : { step: "open", spec: ow.spec, changes: ow.changes };
+    });
+    // The per-mission steps escalate on each call (tried), so a second call is the next rung for the same mission.
+    for (let k = 0; k < 3; k++) {
+      rungs.push(async () => {
+        const st = openStep(cur, report, tried);
+        return st.kind === "none" ? null : { step: st.kind, spec: st.spec, changes: st.changes };
+      });
     }
-    if (!changes.length) {
-      const st = openStep(next, v.report, tried);
-      if (st.kind === "none") break;
-      next = st.spec;
-      changes.push(...st.changes);
-      step = st.kind;
+    let chosen: (Rung & { sealed: { spec: GameSpec; changes: string[] } }) | null = null;
+    for (const rung of rungs) {
+      const r = await rung();
+      if (!r || !r.changes.length) continue;
+      const sd = sealing(r.spec, r.step === "open");
+      if (seenBefore(sd.spec)) {
+        run.log(`[repair] open ladder: ${r.step} leads back to a game already played; next rung`);
+        continue;
+      }
+      chosen = { ...r, sealed: sd };
+      break;
     }
+    if (!chosen) break;
+    const { step, changes } = chosen;
     ladder.steps.push(step);
     if (step !== "seed") ladder.cut.push(...changes);
     ladder.fixes.push(`${step}: ${changes.join("; ")}`);
     ladder.path = "simplified";
     await run.progress("repair", "running", 90, { note: step === "seed" ? "Trying another world" : "Simplifying a mission the playtest could not finish" });
-    v = await verifyFull(run, sealed(next, step === "open"), ladder, step);
+    v = await verifyFull(run, take(chosen.sealed, step === "open"), ladder, step);
   }
   // The sure path: every district, the home, the first mission and the finale, the way to the finale opened and
   // the unproven missions between them cut; played on this seed and one more. Only if it fails does the job fail.
@@ -582,6 +639,7 @@ async function openLadder(run: Run, first: { spec: GameSpec; report: VerifyRepor
     if (sp.kind !== "none") {
       for (let k = 0; k < 2 && !openVerdict(v.spec, v.report).pass; k++) {
         const s = k === 0 ? sp.spec : seedFix(++seeds).apply(sp.spec).spec;
+        if (seenBefore(sealing(s, true).spec)) continue;
         if (k > 0) ladder.seeds.push(s.meta.seed);
         await run.progress("repair", "running", 90, { note: "Keeping the story's start and end" });
         let w = await verifyFull(run, sealed(s, true), ladder, "sure path");
@@ -589,7 +647,7 @@ async function openLadder(run: Run, first: { spec: GameSpec; report: VerifyRepor
         ladder.fixes.push(`sure: ${sp.changes.join("; ")}${k > 0 ? `; world seed ${s.meta.seed}` : ""}`);
         // Cutting missions can leave a count short (a collect that counted on a cut mission's reward): settle it and play again.
         const counts = openVerdict(w.spec, w.report).pass ? { spec: w.spec, changes: [] } : settleCounts(w.spec, w.report);
-        if (counts.changes.length) {
+        if (counts.changes.length && !seenBefore(sealing(counts.spec).spec)) {
           w = await verifyFull(run, sealed(counts.spec), ladder, "sure path counts");
           ladder.fixes.push(`sure: ${counts.changes.join("; ")}`);
           if (openVerdict(w.spec, w.report).pass) ladder.cut.push(...counts.changes);
@@ -610,7 +668,7 @@ async function openLadder(run: Run, first: { spec: GameSpec; report: VerifyRepor
     const qw = quietWorld(v.spec);
     const pf = plainFinale(qw.spec);
     const changes = [...qw.changes, ...pf.changes];
-    if (pf.changes.length) {
+    if (pf.changes.length && !seenBefore(sealing(pf.spec).spec)) {
       await run.progress("repair", "running", 90, { note: "Making the final mission plain" });
       const w = await verifyFull(run, sealed(pf.spec), ladder, "plain finale");
       ladder.steps.push("plain");
@@ -629,6 +687,7 @@ async function openLadder(run: Run, first: { spec: GameSpec; report: VerifyRepor
     const fh = finaleHome(v.spec, v.report);
     for (let k = 0; k < 2 && !openVerdict(v.spec, v.report).pass; k++) {
       const s = k === 0 ? fh.spec : seedFix(++seeds).apply(fh.spec).spec;
+      if (seenBefore(sealing(s, true).spec)) continue;
       if (k > 0) ladder.seeds.push(s.meta.seed);
       await run.progress("repair", "running", 90, { note: "Bringing the final mission home" });
       const w = await verifyFull(run, sealed(s, true), ladder, "finale home", { finaleFromHome: true });
@@ -648,8 +707,14 @@ async function openLadder(run: Run, first: { spec: GameSpec; report: VerifyRepor
     ladder.path = "failed";
     const why = ov.unproven.length ? `missions not finished by the playtest: ${ov.unproven.join(", ")}` : "blocking errors";
     run.meter.note(`verification: open world failed after the ladder (${why}; ${blocking(v.report).map((i) => i.code).join(", ")})`);
-    const e = new PipelineError("We couldn't make that game playable this time. Please try again, or try a slightly different idea.");
-    e.detail = { spec: v.spec, ladder: { ...ladder, codes: [...ladder.codes] }, issues: [...ov.unproven.map((q) => `unproven mission ${q}`), ...blocking(v.report).map((i) => `${i.code} ${i.path}: ${i.message}`)] };
+    // The creator is told which missions could not be made playable and why, in the game's own names (open.unproven,
+    // the open-world counterpart of structure.core_lost).
+    const reason = openFailureReason(v.spec, v.report, ov.unproven);
+    const e = new PipelineError(reason);
+    e.detail = {
+      spec: v.spec, ladder: { ...ladder, codes: [...ladder.codes] }, code: OPEN_UNPROVEN, reason, tried: [...ladder.steps],
+      issues: [...ov.unproven.map((q) => `unproven mission ${q}`), ...blocking(v.report).map((i) => `${i.code} ${i.path}: ${i.message}`)],
+    };
     throw e;
   }
   // The story is proved. Side missions and activities the playtests played and could not finish are cut (when
@@ -749,6 +814,19 @@ async function cleanStatic(run: Run, spec: GameSpec): Promise<{ spec: GameSpec; 
   return { spec: v.spec, removed };
 }
 
+/**
+ * The plain seal of an open world's finale (a quest gate on the mission the finale requires) when the way
+ * `from -> to` enters the place the story ends in from a district; undefined for any other way.
+ */
+export function finaleSealHeld(s: GameSpec, from: string, to: string): Gate | undefined {
+  if (!s.open) return undefined;
+  const region = finaleRegion(s);
+  if (!region || to !== region || s.regions.find((r) => r.id === from)?.layout !== "top_open") return undefined;
+  const finale = s.quests.find((q) => q.mission?.kind === "finale");
+  const pre = (finale?.mission?.requires ?? []).filter((g) => g.kind === "quest" && s.quests.some((q) => q.id === g.ref)).map((g) => g.ref);
+  return pre.length ? { kind: "quest", ref: pre[pre.length - 1]!, n: 1 } : undefined;
+}
+
 /** Softer bosses and counts the built world holds, as one ladder step. */
 const softerFix: Fix = {
   name: "softer",
@@ -757,6 +835,31 @@ const softerFix: Fix = {
     const b = countFix.apply(a.spec);
     const c = spec.bosses.length ? weaponFix.apply(b.spec) : { spec: b.spec, changes: [] };
     return { spec: c.spec, changes: [...a.changes, ...b.changes, ...c.changes] };
+  },
+};
+
+export const SOURCE_CODES: ReadonlySet<string> = new Set(["open.stage_invalid", "quest.item_unobtainable", "quest.stage_unreachable", "item.unobtainable", "progress.region_unreachable", "progress.gate_unsatisfiable", "win.unreachable"]);
+
+/** Lines of the ladder written for the creator as they are (the creator's list of changes repeats them). */
+export const TOLD = /^The (ending "|islands were joined)/;
+
+/** A short hash of a spec's JSON (FNV-1a), for the open ladder's record of the games it played. */
+export function specHash(s: GameSpec): string {
+  const t = JSON.stringify(s);
+  let h = 0x811c9dc5;
+  for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 0x01000193) >>> 0;
+  return `${h.toString(16)}:${t.length}`;
+}
+
+/** Every item a mission stage asks for gets a source the game can play (compile/open/sources.ts), on a stored or rebuilt spec. */
+export const sourceFix: Fix = {
+  name: "sources",
+  apply(spec) {
+    if (!spec.open) return { spec, changes: [] };
+    const s: GameSpec = JSON.parse(JSON.stringify(spec));
+    const changes: string[] = [];
+    settleSources(s, (m) => changes.push(m));
+    return changes.length ? { spec: parseSpec(s), changes } : { spec, changes };
   },
 };
 
@@ -771,6 +874,11 @@ function staticCodeFix(spec: GameSpec, errors: Issue[]): { spec: GameSpec; chang
     const r = decidingFix.apply(spec);
     if (r.changes.length) return { ...r, fix: decidingFix };
   }
+  // A stage asking for an item nothing gives, and what it blocks (a gate, a region, the win), before any gate is cut.
+  if (spec.open && errors.some((i) => SOURCE_CODES.has(i.code))) {
+    const r = sourceFix.apply(spec);
+    if (r.changes.length) return { ...r, fix: sourceFix };
+  }
   if (errors.some((i) => i.code === "open.finale_open" || i.code === "open.key_opens_nothing")) {
     const r = gateFix.apply(spec);
     if (r.changes.length) return { ...r, fix: gateFix };
@@ -782,6 +890,11 @@ function staticCodeFix(spec: GameSpec, errors: Issue[]): { spec: GameSpec; chang
   if (errors.some((i) => i.code === "open.win_not_finale")) {
     const r = winFix.apply(spec);
     if (r.changes.length) return { ...r, fix: winFix };
+  }
+  const settled = settleByCode(spec, new Set(errors.map((i) => i.code)));
+  if (settled.changes.length) {
+    const fixes = settled.fixes;
+    return { spec: settled.spec, changes: settled.changes, fix: { name: fixes.map((f) => f.name).join("+"), apply: (sp) => fixes.reduce((acc, f) => { const r = f.apply(acc.spec); return { spec: r.spec, changes: [...acc.changes, ...r.changes] }; }, { spec: sp, changes: [] as string[] }) } };
   }
   const choices = errors.filter((i) => i.code === "quest.choice_flag_unset").map((i) => i.path);
   if (choices.length) {
@@ -838,10 +951,77 @@ export const gateFix: Fix = {
     if (!spec.open) return { spec, changes: [] };
     const s: GameSpec = JSON.parse(JSON.stringify(spec));
     const changes: string[] = [];
-    sealFinale(s, (m) => changes.push(m));
+    sealFinale(s, (m) => changes.push(m), { prove: true });
     return changes.length ? { spec: s, changes } : { spec, changes };
   },
 };
+
+/* ------------------------------------------------- compile settles, as code fixes on a whole spec */
+
+/** A compile settle run on a copy of the whole spec, as a Fix (open worlds only). */
+function settleFix(name: string, settle: (s: GameSpec, fix: (m: string) => void) => void): Fix {
+  return {
+    name,
+    apply(spec) {
+      if (!spec.open) return { spec, changes: [] };
+      const s: GameSpec = JSON.parse(JSON.stringify(spec));
+      const changes: string[] = [];
+      settle(s, (m) => changes.push(m));
+      return changes.length ? { spec: parseSpec(s), changes } : { spec, changes };
+    },
+  };
+}
+
+/**
+ * open.ending_unreachable: an ending's choice is put to the player in a story mission (compile/open/endings.ts,
+ * settleEndingChoices); one that has no mission with room for it is dropped, and the creator is told (dropUnreachableEndings).
+ */
+export const endingFix: Fix = settleFix("endings", (s, fix) => {
+  settleEndingChoices(s as unknown as Parameters<typeof settleEndingChoices>[0], fix);
+  for (const m of dropUnreachableEndings(s)) fix(m);
+});
+/** open.companion_early: a companion joins once the story has met them (compile/open/flesh/cast.ts). */
+export const companionFix: Fix = settleFix("companions", settleCompanionTiming);
+/** open.faction_shared_member: one enemy kind belongs to one faction (compile/open/flesh/cast.ts). */
+export const factionFix: Fix = settleFix("factions", settleFactionMembers);
+/** open.key_early: a story key's only source is the mission that hands it out (compile/open/keysource.ts). */
+export const keySourceFix: Fix = settleFix("keys", settleKeySources);
+/** city.job_unnamed: a job stage runs the job its words name (compile/open/flesh/jobref.ts). */
+export const jobRefFix: Fix = settleFix("jobs", resolveJobRefs);
+/**
+ * open.islands_joined after another world seed: the districts sit on one stretch of land. A generator fault, not
+ * the spec's; the creator is told in plain words (`TOLD`), since the brief chose islands.
+ */
+export const islandsFix: Fix = settleFix("islands", (s, fix) => {
+  if (s.open?.layout !== "islands") return;
+  s.open.layout = "land";
+  fix("The islands were joined into one stretch of land: the world could not be built with every district on its own island.");
+});
+
+/** Codes a compile settle answers, and its Fix: staticCodeFix applies them, the open ladder's clean rung too. */
+const SETTLE_FIXES: [string, Fix][] = [
+  ["open.ending_unreachable", endingFix],
+  ["open.companion_early", companionFix],
+  ["open.faction_shared_member", factionFix],
+  ["open.key_early", keySourceFix],
+  ["city.job_unnamed", jobRefFix],
+];
+
+/** The compile settles the errors of a report call for, applied in order on one spec. */
+export function settleByCode(spec: GameSpec, codes: Set<string>): { spec: GameSpec; changes: string[]; fixes: Fix[] } {
+  let cur = spec;
+  const changes: string[] = [];
+  const fixes: Fix[] = [];
+  for (const [code, f] of SETTLE_FIXES) {
+    if (!codes.has(code)) continue;
+    const r = f.apply(cur);
+    if (!r.changes.length) continue;
+    cur = r.spec;
+    changes.push(...r.changes);
+    fixes.push(f);
+  }
+  return { spec: cur, changes, fixes };
+}
 
 /**
  * A choice stage whose flag no dialogue choice sets can never finish: it becomes a talk
@@ -882,6 +1062,8 @@ function finishResult(run: Run, v: { spec: GameSpec; report: VerifyReport }, sec
   for (const line of [...built.repairs, ...ladder.fixes.map((f) => f.replace(/^static: /, ""))]) {
     if (line.startsWith(DECIDING_LINE) && !changes.includes(line)) changes.push(line);
   }
+  // Cuts the creator's list of changes cannot read off the spec (an ending left out, islands made land) are said as written.
+  for (const line of [...ladder.cut, ...degraded]) if (TOLD.test(line) && !changes.includes(line)) changes.push(line);
   // A game well under the length asked is said, not shipped silently (#94).
   const pace = paceShort(v.spec, report.playtests);
   if (pace) (report.issues.push(pace.issue), changes.push(pace.line));
@@ -1031,7 +1213,17 @@ export function degrade(spec: GameSpec, report: VerifyReport): { spec: GameSpec;
       }
     } else if ((m = i.path.match(/^regions\[(\d+)\]\.connections\[(\d+)\]\.gate/))) {
       const c = s.regions[Number(m[1])]?.connections[Number(m[2])];
-      if (c?.gate) (delete c.gate, removed.push(`gate on ${s.regions[Number(m[1])]!.id} -> ${c.to} removed`));
+      const seal = c?.gate ? finaleSealHeld(s, s.regions[Number(m[1])]!.id, c.to) : undefined;
+      if (c?.gate && seal) {
+        // The way into the place the story ends is its seal: removing it would bring open.finale_open back and the
+        // next step would seal it again (sky-shepherd: five times). It becomes the plain seal, the mission the
+        // finale requires, which holds whenever the finale can be offered; one already plain stays, and the stage
+        // that keeps that mission from finishing is what the ladder acts on.
+        if (c.gate.kind !== seal.kind || c.gate.ref !== seal.ref) {
+          removed.push(`the way from ${s.regions[Number(m[1])]!.id} into ${c.to}, where the story ends, asked for ${c.gate.kind} ${c.gate.ref}, which can never be had; it opens once ${seal.ref} is done`);
+          c.gate = { ...seal };
+        }
+      } else if (c?.gate) (delete c.gate, removed.push(`gate on ${s.regions[Number(m[1])]!.id} -> ${c.to} removed`));
     } else if ((m = i.path.match(/^objects\[(\d+)\]/))) {
       const o = s.objects[Number(m[1])];
       if (o) dropObjects.add(o.id);
@@ -1047,3 +1239,12 @@ export function degrade(spec: GameSpec, report: VerifyReport): { spec: GameSpec;
   pruneDangling(s, () => {});
   return { spec: parseSpec(s), removed };
 }
+
+/**
+ * The model-free code fixes a stored open world is brought forward with before it is verified again (rebalance.ts
+ * `reverify`), in this order: the finale's seal and idle keys, the win, activate stages on pylons, then the compile
+ * settles of the checks added after games were published (endings, companions, factions, keys, jobs), then sources.
+ * Each is a no-op on a game that does not need it.
+ */
+export const STORED_FIXES: readonly Fix[] = [gateFix, winFix, pylonFix, endingFix, companionFix, factionFix, keySourceFix, jobRefFix, sourceFix];
+

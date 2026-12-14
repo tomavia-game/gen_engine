@@ -28,6 +28,7 @@ import { alignToolLadder, minedLine, neededTools, toolLadder } from "../compile/
 import { chaseStartPlace, fairChasePlace } from "../compile/open/missions";
 import { dropStage, stageRemoved } from "../compile/open/stagedrop";
 import { obtainable } from "../compile/open/flesh/settle";
+import { settleSources } from "../compile/open/sources";
 import { reconcileQuests } from "../text/final";
 import { blocking } from "./fixes";
 import { plainFinale, quietWorld } from "./open-optional";
@@ -116,10 +117,14 @@ export interface OpenStep {
   kind: "soften" | "simplify" | "boss" | "cut_side" | "quiet" | "plain" | "cut_story" | "strip" | "open" | "sure" | "home" | "none";
 }
 
-/** A step's result, pruned, with the finale rules settled (see settleFinale); `plain` for the steps that open the way. */
-const finish = (s: GameSpec, plain = false): GameSpec => {
+/**
+ * A step's result, pruned, with the finale rules settled (see settleFinale); `plain` for the steps that open the way.
+ * What healing the cuts took away (an ending whose choice went with a cut mission) is added to `changes`, so it
+ * reaches the ladder's record and the creator's list of changes like every other cut.
+ */
+const finish = (s: GameSpec, plain: boolean, changes: string[]): GameSpec => {
   pruneDangling(s, () => {});
-  healCuts(s);
+  changes.push(...healCuts(s));
   settleFinale(s, { plain });
   return parseSpec(s);
 };
@@ -130,13 +135,13 @@ const finish = (s: GameSpec, plain = false): GameSpec => {
  * mission goes and the acts after it move up, a companion who waited for a cut mission can be asked along
  * from the start, and an ending whose choice a cut mission held is dropped.
  */
-function healCuts(s: GameSpec): void {
+function healCuts(s: GameSpec): string[] {
   const life = s.open?.life;
   for (const c of life?.companions ?? []) if (c.after && !s.quests.some((q) => q.id === c.after)) c.after = "";
   // An ending whose choice was in a cut mission can no longer show (open.ending_unreachable, issue #40).
-  dropUnreachableEndings(s);
+  const out = dropUnreachableEndings(s);
   const acts = s.open?.story?.acts;
-  if (!acts?.length) return;
+  if (!acts?.length) return out;
   const main = (q: Quest) => q.mission?.kind === "story" || q.mission?.kind === "finale";
   for (let n = acts.length; n >= 1; n--) {
     if (acts.length <= 1 || s.quests.some((q) => main(q) && q.mission!.act === n)) continue;
@@ -148,6 +153,7 @@ function healCuts(s: GameSpec): void {
       else if (m.act === n) m.act = Math.min(n, acts.length);
     }
   }
+  return out;
 }
 
 /** Is a landmark or region id somewhere in an open district (route objectives must end there)? */
@@ -526,7 +532,7 @@ export function openStep(spec: GameSpec, report: VerifyReport, tried: Map<string
   if (!changes.length) return { spec, changes, kind: "none" };
   // The text of a changed mission follows its stages (a stealth escort softened says nothing of being seen).
   reconcileQuests(s, spec);
-  return { spec: finish(s), changes, kind };
+  return { spec: finish(s, false, changes), changes, kind };
 }
 
 /** Issues saying a playtest got stuck on the world's shape, or the world lost the islands the brief chose (a seed may help). */
@@ -618,7 +624,8 @@ export function openWayStep(spec: GameSpec, report: VerifyReport): OpenStep {
     if (target) changes.push(...openWays(s, wayTo(s, target)));
   }
   if (!changes.length) return { spec, changes, kind: "none" };
-  return { spec: finish(s, true), changes: [...new Set(changes)], kind: "open" };
+  const out = [...new Set(changes)];
+  return { spec: finish(s, true, out), changes: out, kind: "open" };
 }
 
 /**
@@ -713,7 +720,7 @@ export function stripStep(spec: GameSpec, report: VerifyReport): OpenStep {
   const s = clone(spec);
   const changes = stripStatic(s, report);
   if (!changes.length) return { spec, changes, kind: "none" };
-  return { spec: finish(s), changes, kind: "strip" };
+  return { spec: finish(s, false, changes), changes, kind: "strip" };
 }
 
 /** Does a blocking static error (not a playtest's) point into the finale's stages? Stripping never drops its last fight. */
@@ -750,7 +757,7 @@ export function surePath(spec: GameSpec, report: VerifyReport): OpenStep {
     if (cutStory(s, q)) changes.push(`story mission ${q.id} cut; the chain goes around it`);
   }
   if (!changes.length) return { spec, changes, kind: "none" };
-  return { spec: finish(s, true), changes, kind: "sure" };
+  return { spec: finish(s, true, changes), changes, kind: "sure" };
 }
 
 /** Is the finale still unproven because the bot could not get somewhere (to its giver, to its fight)? */
@@ -830,5 +837,115 @@ export function finaleHome(spec: GameSpec, report: VerifyReport): OpenStep {
   }
   void fault;
   if (!changes.length) return { spec, changes, kind: "none" };
-  return { spec: finish(s, true), changes, kind: "home" };
+  return { spec: finish(s, true, changes), changes, kind: "home" };
 }
+
+/* ------------------------------------------------- stages the static checks name */
+
+/** A required mission's stage a blocking static error names: by its path (`direct`), or in a chain of requirements. */
+export interface NamedStage { quest: string; stage: number; direct: boolean; code: string }
+
+/** Objectives a chain of requirements can be about without the stage being at fault: only these are acted on when cited. */
+const SOURCED = new Set(["collect", "gather", "deliver", "craft"]);
+
+/**
+ * Stages of story missions and the finale that blocking static errors point at (sky-shepherd, 2026-12-14: "stage 4
+ * of the_shepherds_whistle (collect lost_lamb) is never completed" behind an unsatisfiable gate, a region never
+ * entered and an unreachable win). Paths index `spec`, the spec the report was made for.
+ */
+export function namedStages(spec: GameSpec, report: VerifyReport): NamedStage[] {
+  const out: NamedStage[] = [];
+  const add = (quest: string, stage: number, direct: boolean, code: string) => {
+    const q = spec.quests.find((x) => x.id === quest);
+    if (!q || (q.mission?.kind !== "story" && q.mission?.kind !== "finale") || !q.stages[stage]) return;
+    if (!direct && !SOURCED.has(q.stages[stage]!.objective.type)) return;
+    const had = out.find((x) => x.quest === quest && x.stage === stage);
+    if (had) had.direct ||= direct;
+    else out.push({ quest, stage, direct, code });
+  };
+  for (const i of blocking(report)) {
+    if (i.code.startsWith("playtest.") || i.code.startsWith("world.") || i.code === "checklist.fail") continue;
+    const m = /^quests\[(\d+)\]\.stages\[(\d+)\]/.exec(i.path);
+    if (m) add(spec.quests[Number(m[1])]?.id ?? "", Number(m[2]), true, i.code);
+    for (const c of i.message.matchAll(/\bstage (\d+) of ([a-z0-9_]+) \(/g)) add(c[2]!, Number(c[1]) - 1, false, i.code);
+  }
+  return out;
+}
+
+/**
+ * The rung for stages the static checks name, before any gate is cut: the item it asks for gets a source
+ * (compile/open/sources.ts), else the stage takes its simpler form (`simplify`), else a stage the error points at
+ * directly is dropped from a mission that has others (never the finale's last fight). Each stage at most three times.
+ */
+export function stageStep(spec: GameSpec, report: VerifyReport, tried: Map<string, number>): OpenStep {
+  const named = namedStages(spec, report);
+  if (!named.length) return { spec, changes: [], kind: "none" };
+  const s = clone(spec);
+  const changes: string[] = [];
+  settleSources(s, (m) => changes.push(m));
+  if (!changes.length) {
+    // Last stage first, so the earlier stage numbers stay right when one is dropped.
+    for (const n of [...named].sort((a, b) => b.stage - a.stage)) {
+      const key = `~stage:${n.quest}:${n.stage}`;
+      const level = tried.get(key) ?? 0;
+      if (level >= 3) continue;
+      tried.set(key, level + 1);
+      const q = s.quests.find((x) => x.id === n.quest)!;
+      const st = q.stages[n.stage]!;
+      const r = simplify(s, q, n.stage, false);
+      if (r) {
+        changes.push(`mission ${q.id} stage ${n.stage + 1}: ${r} (${n.code})`);
+        continue;
+      }
+      const last = q.mission!.kind === "finale" && n.stage === q.stages.length - 1 && st.objective.type === "defeat";
+      if (n.direct && q.stages.length > 1 && !last) {
+        keepWayOpeners(s, st.then ?? [], q.stages[n.stage === 0 ? 1 : n.stage - 1]!);
+        q.stages.splice(n.stage, 1);
+        changes.push(...stageRemoved(s.rules, q.id, n.stage, "before"));
+        changes.push(`mission ${q.id} stage ${n.stage + 1} (${st.objective.type} ${st.objective.ref}) dropped: it could not be played as written (${n.code})`);
+      }
+    }
+  }
+  if (!changes.length) return { spec, changes, kind: "none" };
+  reconcileQuests(s, spec);
+  return { spec: finish(s, false, changes), changes, kind: "simplify" };
+}
+
+/* ------------------------------------------------- the sentence for the creator */
+
+/** The code an open world's failed ladder carries (the regional ladder's is structure.core_lost). */
+export const OPEN_UNPROVEN = "open.unproven";
+
+/**
+ * Why the open-world ladder stopped, in the game's own names (skills/plain-game-language): the missions that
+ * could not be made playable and, for each, what kept it from being finished. Missions a static error names
+ * come first (when nothing could be played, every mission is unproven, and naming all of them says nothing).
+ */
+export function openFailureReason(spec: GameSpec, report: VerifyReport, unproven: string[]): string {
+  const title = (id: string) => spec.quests.find((q) => q.id === id)?.title || id;
+  const itemName = (id: string) => spec.items.find((i) => i.id === id)?.name || id;
+  const placeName = (id: string) => spec.regions.find((r) => r.id === id)?.name || spec.regions.flatMap((r) => r.landmarks).find((l) => l.id === id)?.name || id;
+  const why = new Map<string, string>();
+  for (const n of namedStages(spec, report)) {
+    if (why.has(n.quest)) continue;
+    const o = spec.quests.find((q) => q.id === n.quest)!.stages[n.stage]!.objective;
+    if (o.type === "collect" || o.type === "deliver" || o.type === "gather") why.set(n.quest, `nothing in the game gives ${o.n > 1 ? `enough of the ${itemName(o.ref)}` : `the ${itemName(o.ref)}`}`);
+    else if (o.type === "craft") why.set(n.quest, `nothing in the game makes the ${itemName(o.ref)}`);
+    else why.set(n.quest, `its step "${spec.quests.find((q) => q.id === n.quest)!.stages[n.stage]!.text || o.type}" can never be done`);
+  }
+  for (const f of missionFaults(spec, report)) {
+    if (why.has(f.quest)) continue;
+    const st = spec.quests.find((q) => q.id === f.quest)?.stages[f.stage];
+    const place = st ? placeName(st.objective.to || st.objective.ref) : "";
+    why.set(f.quest, f.route ? `the test player could not find the way${place ? ` to ${place}` : ""}` : f.code === "playtest.open_mission_lost" ? "the test player could not win its fight" : `the test player could not finish ${st?.text ? `"${st.text}"` : "it"}`);
+  }
+  const named = [...why.keys()].filter((q) => spec.quests.some((x) => x.id === q)).slice(0, 3);
+  if (!named.length) {
+    const left = unproven.slice(0, 3).map((q) => `"${title(q)}"`);
+    return `We could not make ${left.length ? list(left) : "the story"} playable: the test player could not finish ${left.length > 1 ? "them" : "it"}, so we stopped instead of publishing a game that cannot be finished.`;
+  }
+  if (named.length === 1) return `We could not make "${title(named[0]!)}" playable: ${why.get(named[0]!)}, so we stopped instead of publishing a game that cannot be finished.`;
+  return `We could not make ${list(named.map((q) => `"${title(q)}" (${why.get(q)})`))} playable, so we stopped instead of publishing a game that cannot be finished.`;
+}
+
+const list = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);

@@ -19,7 +19,7 @@
  *   flag the story hands out, else behind the mission before the finale (sealFinale); a key that still opens
  *   nothing becomes a plain story item.
  */
-import { finaleSeal, idleKeys, openingDistricts, sealedDistricts, supplyEstimate, winDisagrees } from "@gen/verify";
+import { buildModel, finaleSeal, idleKeys, openingDistricts, search, sealedDistricts, supplyEstimate, winDisagrees, type FinaleSeal } from "@gen/verify";
 import type { GameSpec, Gate, Item, Npc, Quest, Region } from "@gen/spec";
 import { regionOrder } from "../solver";
 
@@ -196,25 +196,64 @@ export function sealPromised(regions: Region[], start: string, quests: Quest[], 
  * key opened nothing. The rule is `finaleSeal` in @gen/verify (which gate, and when the place is open on
  * purpose); here it is applied. Works on compile's parts and on a whole spec (the static repair).
  */
-export function sealFinale(s: Parameters<typeof finaleSeal>[0] & Pick<GameSpec, "items">, fix: (m: string) => void, o: { plain?: boolean } = {}): void {
-  const seal = finaleSeal(s, o);
-  if (seal) {
-    // The connection the world generator reads for the door (created on the district's side when only the
-    // region named the district), and portals in.
-    for (const w of seal.ways) {
-      const cs = s.regions[w.from]!.connections;
-      if (w.conn >= 0) cs[w.conn]!.gate = { ...seal.gate };
-      else cs.push({ to: seal.region, gate: { ...seal.gate } });
+export function sealFinale(s: Parameters<typeof finaleSeal>[0] & Pick<GameSpec, "items">, fix: (m: string) => void, o: { plain?: boolean; prove?: boolean } = {}): void {
+  let seal = finaleSeal(s, o);
+  let why = "";
+  // A seal is proved the way the static progress check reads it (sky-shepherd, 2026-12-14): a key or flag the story
+  // can never hand out before the way in (its only source behind the gate, or set by a stage that never finishes)
+  // would shut the place for good, the clean-up would remove that gate, and the next step would put it back. Then
+  // the plain seal, the mission the finale requires, which is open whenever the finale is offered.
+  if (seal && o.prove && !o.plain && seal.by !== "quest" && !provedSeal(s as GameSpec, seal)) {
+    const plain = finaleSeal(s, { plain: true });
+    if (plain) {
+      why = ` (${seal.gate.kind} ${seal.gate.ref} could never be had before the way in)`;
+      seal = plain;
     }
-    for (const oi of seal.portals) s.objects[oi]!.gate = { ...seal.gate };
+  }
+  if (seal) {
+    applySeal(s, seal);
     const what = seal.by === "key" ? `the key ${seal.gate.ref} the story hands out` : seal.by === "flag" ? `the flag ${seal.gate.ref} a story mission sets`
       : seal.by === "written" ? `${seal.gate.kind} ${seal.gate.ref}, the gate written on another way in` : `the mission before the finale (${seal.gate.ref})`;
-    fix(`open world: ${seal.region}, where the story ends, was open from the start; the way in is shut behind ${what}`);
+    fix(`open world: ${seal.region}, where the story ends, was open from the start; the way in is shut behind ${what}${why}`);
   }
   for (const id of idleKeys(s)) {
     const it = s.items.find((i) => i.id === id)!;
     it.kind = "quest";
     fix(`open world: key ${id} opened nothing; it is a plain story item now`);
+  }
+}
+
+/** The connection the world generator reads for the door (created on the district's side when only the region named the district), and portals in. */
+function applySeal(s: Pick<GameSpec, "regions" | "objects">, seal: FinaleSeal): void {
+  for (const w of seal.ways) {
+    const cs = s.regions[w.from]!.connections;
+    if (w.conn >= 0) cs[w.conn]!.gate = { ...seal.gate };
+    else cs.push({ to: seal.region, gate: { ...seal.gate } });
+  }
+  for (const oi of seal.portals) s.objects[oi]!.gate = { ...seal.gate };
+}
+
+/** Regions some order of play enters (the static progress search, paced as checkProgress does when the plain one runs out). */
+function entered(spec: GameSpec): Set<string> {
+  const model = buildModel(spec);
+  const r = search(model, 20_000);
+  const out = new Set(r.union.regions);
+  if (!r.complete && model.open) for (const id of search(model, 20_000, { paced: true }).union.regions) out.add(id);
+  return out;
+}
+
+/**
+ * Does some order of play enter the place the story ends in with this seal on its ways? A seal is meant to hold
+ * until the story opens it, so one the story never opens is wrong whether or not the place was entered without it.
+ */
+export function provedSeal(spec: GameSpec, seal: FinaleSeal): boolean {
+  if (!spec.meta || !spec.win) return true;
+  try {
+    const sealed: GameSpec = JSON.parse(JSON.stringify(spec));
+    applySeal(sealed, seal);
+    return entered(sealed).has(seal.region);
+  } catch {
+    return true;
   }
 }
 
@@ -228,7 +267,7 @@ export function sealFinale(s: Parameters<typeof finaleSeal>[0] & Pick<GameSpec, 
 export function settleFinale(s: GameSpec, o: { plain?: boolean } = {}): string[] {
   if (!s.open) return [];
   const changes: string[] = [];
-  sealFinale(s, (m) => changes.push(m), o);
+  sealFinale(s, (m) => changes.push(m), { ...o, prove: true });
   const finale = s.quests.find((q) => q.mission?.kind === "finale");
   if (finale && winDisagrees(s, finale)) {
     const was = `${s.win.kind}${s.win.ref ? ` ${s.win.ref}` : ""}`;
