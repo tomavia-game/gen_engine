@@ -140,7 +140,9 @@ export function paceFactors(profile: HumanProfile, stages: StageTime[]): PaceFac
   const lapse = 1 + (profile.lapsePerMinute * profile.lapseSeconds) / 60;
   // The person's hands hold back attack presses to their own rate and take only some chances (human.ts filter).
   const rate = (g: number) => Math.max(1, (Math.max(profile.pressGap, g) / g) / Math.max(0.1, profile.attackUptime)) * lapse;
-  return { travel: profile.detour * lapse, drive: lapse, fight: rate(botGap), work: rate(workGap), botGap: r2(botGap), workGap: r2(workGap) };
+  // Work (no foe near) is not limited to the fight's press rate (Moment.work): only lapses and slips slow it.
+  const slips = 1 + profile.wrongPress[1];
+  return { travel: profile.detour * lapse, drive: lapse, fight: rate(botGap), work: lapse * slips, botGap: r2(botGap), workGap: r2(workGap) };
 }
 
 /** One stage as the profile would play it: seconds, and the seconds of a running clock it would use. */
@@ -153,19 +155,18 @@ export interface StageEstimate {
 
 /**
  * Seconds this profile needs for a stage the bot played in `s.seconds`. Reading a new instruction stops a person
- * (once per instruction in the game: `read` holds the gists already read); under a clock they read on the move,
+ * (as Human.readGuide counts it; `human` remembers what was read); under a clock they read on the move,
  * so the clock estimate leaves reading out. A wrong first turn costs the way there and back on a stage with travel.
  */
-export function estimateStage(profile: HumanProfile, f: PaceFactors, s: StageTime, read: Set<string>, human: Human): Omit<StageEstimate, "key"> {
+export function estimateStage(profile: HumanProfile, f: PaceFactors, s: StageTime, human: Human): Omit<StageEstimate, "key"> {
   // Following someone takes as long as their way does, whoever follows.
   if (TARGET_PACED.has(s.type)) return { seconds: s.seconds, clock: s.used, read: 0 };
   const travel = Math.max(0, s.seconds - s.fight - s.work - s.drive);
   let words = 0;
+  // As the person reads in play (Human.readGuide): new instructions, and each how line once. `human` keeps what was read.
   for (const t of s.texts) {
-    const gist = t.replace(/\d+(\.\d+)?/g, "#");
-    if (read.has(gist)) continue;
-    read.add(gist);
-    words += human.readFor(t);
+    const [instruction = "", reason = "", how = ""] = t.split("\n");
+    words += human.readGuide(instruction, reason, how);
   }
   const wrong = travel > HUMAN_OPEN.minTravelForWrongWay ? profile.wrongWay * profile.wrongWaySeconds * HUMAN_OPEN.wrongWayLegs : 0;
   const play = travel * f.travel + s.drive * f.drive + s.fight * f.fight + s.work * f.work + wrong + s.starts * profile.moveLatency;
@@ -278,13 +279,12 @@ export function openHumanPass(a: OpenHumanArgs, budgetMs: number): OpenHumanResu
   // Pace: per stage of every passed run of the first seed, in run order.
   const allStages = runs.flatMap((r) => r.stages ?? []);
   const pace = paceFactors(profile, allStages);
-  const read = new Set<string>();
   const est = new Map<string, StageEstimate>();
   const missionSeconds = new Map<string, number>();
   for (const r of runs) {
     let total = 0;
     for (const s of r.stages ?? []) {
-      const e = estimateStage(profile, pace, s, read, reader);
+      const e = estimateStage(profile, pace, s, reader);
       const key = `${r.quest}:${s.stage}`;
       est.set(key, { key, ...e });
       total += e.seconds;

@@ -42,24 +42,25 @@ describe("a boss as a person meets it (the regional judging, human/stage.ts)", (
 describe("a person's pace from the bot's run", () => {
   const p = HUMAN.average;
   const f = paceFactors(p, [stage({ fight: 20, presses: 60, work: 10, workPresses: 50 })]);
-  it("measures the bot's cadence and slows fighting and work to the person's rate", () => {
+  it("measures the bot's cadence and slows fighting to the person's rate, but not work", () => {
     expect(f.botGap).toBeCloseTo(20 / 60, 2);
     expect(f.fight).toBeGreaterThan(1);
-    expect(f.work).toBeGreaterThan(f.fight);
+    // Mining and chopping are not held to the fight's press rate (Moment.work): only lapses and slips.
+    expect(f.work).toBeLessThan(f.fight);
+    expect(f.work).toBeLessThan(1.05);
     expect(f.travel).toBeGreaterThan(1);
   });
   it("reads each instruction once, not on the move under a clock, and lets a tail last as long as the walk tailed", () => {
     const h = new Human(p, 1);
-    const read = new Set<string>();
-    const text = "Mine 14 Stone in Greenhollow. Stand next to it and hit it with {attack}.";
-    const a = estimateStage(p, f, stage({ texts: [text] }), read, h);
-    const again = estimateStage(p, f, stage({ texts: [text.replace("14", "13")] }), read, h);
+    const text = "Mine 14 Stone in Greenhollow.\n\nStand next to it and hit it with {attack}.";
+    const a = estimateStage(p, f, stage({ texts: [text] }), h);
+    const again = estimateStage(p, f, stage({ texts: [text.replace("14", "13")] }), h);
     expect(a.read).toBeGreaterThan(0);
     expect(again.read).toBe(0);
-    const timed = estimateStage(p, f, stage({ timer: 40, used: 30, texts: ["A new line to read on the way there."] }), read, h);
+    const timed = estimateStage(p, f, stage({ timer: 40, used: 30, texts: ["A new line to read on the way there."] }), h);
     expect(timed.read).toBe(0);
     expect(timed.clock).toBeGreaterThan(30);
-    expect(estimateStage(p, f, stage({ type: "tail", seconds: 50 }), read, h).seconds).toBe(50);
+    expect(estimateStage(p, f, stage({ type: "tail", seconds: 50 }), h).seconds).toBe(50);
   });
 });
 
