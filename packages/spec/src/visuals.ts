@@ -148,6 +148,48 @@ export const VISUAL_STATES: readonly VisualStateDef[] = [
   { id: "player.shocked", family: "player", state: "shocked", shows: "The hero is stunned for a moment after an electric hit.", fx: [], standIn: "frame" },
 ];
 
+/**
+ * How the creator's page names a state in plain words (apps/web/lib/notes.ts): `plain` when the record carries no
+ * name for the thing, `named` with `{name}` replaced by the game's own name for it ("Blotter when hit"). One entry
+ * per `VISUAL_STATES` row (the spec test holds them in step). Additive data; nothing in the engine reads it.
+ */
+export const VISUAL_STATE_WORDS: Readonly<Record<string, { plain: string; named: string }>> = {
+  "vehicle.dented": { plain: "a dented vehicle", named: "a dented {name}" },
+  "vehicle.smoking": { plain: "a smoking vehicle", named: "a smoking {name}" },
+  "vehicle.burning": { plain: "a burning vehicle", named: "a burning {name}" },
+  "vehicle.explode": { plain: "a vehicle blowing up", named: "a {name} blowing up" },
+  "vehicle.wreck": { plain: "a burnt-out wreck", named: "the wreck of a {name}" },
+  "world.explosion": { plain: "an explosion", named: "an explosion" },
+  "object.broken": { plain: "something smashed to pieces", named: "{name} smashed to pieces" },
+  "object.open": { plain: "a chest or door opened", named: "{name} standing open" },
+  "object.closed": { plain: "a chest or door shut", named: "{name} shut" },
+  "object.on": { plain: "a switch or torch turned on", named: "{name} switched on" },
+  "object.off": { plain: "a switch or torch turned off", named: "{name} switched off" },
+  "block.cracked": { plain: "a block cracking as you dig", named: "{name} cracking as you dig" },
+  "block.mined": { plain: "a block breaking apart", named: "{name} breaking apart" },
+  "enemy.hurt": { plain: "a hurt enemy", named: "{name} when hit" },
+  "enemy.tell": { plain: "an enemy winding up an attack", named: "{name} winding up an attack" },
+  "enemy.dead": { plain: "a defeated enemy", named: "{name} defeated" },
+  "enemy.burning": { plain: "an enemy on fire", named: "{name} on fire" },
+  "enemy.chilled": { plain: "an enemy slowed by ice", named: "{name} slowed by ice" },
+  "enemy.poisoned": { plain: "a poisoned enemy", named: "{name} poisoned" },
+  "enemy.shocked": { plain: "a stunned enemy", named: "{name} stunned" },
+  "boss.hurt": { plain: "a hurt boss", named: "{name} when hit" },
+  "boss.tell": { plain: "a boss winding up an attack", named: "{name} winding up an attack" },
+  "boss.dead": { plain: "a defeated boss", named: "{name} defeated" },
+  "boss.phase": { plain: "a boss starting its next phase", named: "{name} starting its next phase" },
+  "boss.enraged": { plain: "an enraged boss", named: "{name} enraged" },
+  "boss.burning": { plain: "a boss on fire", named: "{name} on fire" },
+  "boss.chilled": { plain: "a boss slowed by ice", named: "{name} slowed by ice" },
+  "boss.poisoned": { plain: "a poisoned boss", named: "{name} poisoned" },
+  "player.hurt": { plain: "the hero when hit", named: "{name} when hit" },
+  "player.dead": { plain: "the hero defeated", named: "{name} defeated" },
+  "player.burning": { plain: "the hero on fire", named: "{name} on fire" },
+  "player.chilled": { plain: "the hero slowed by ice", named: "{name} slowed by ice" },
+  "player.poisoned": { plain: "the hero poisoned", named: "{name} poisoned" },
+  "player.shocked": { plain: "the hero stunned", named: "{name} stunned" },
+};
+
 /** What the visual plan found for one game. Small and typed: the evals read it as a metric. */
 export interface VisualCoverage {
   /** States the game's mechanics can reach. */
@@ -161,7 +203,7 @@ export interface VisualCoverage {
   /** Covered by nothing. Must be zero for a game to ship without a `visual.state_uncovered` issue. */
   missing: number;
   /** Per state: `VisualStateDef.id`, the subject (a spec id or "*"), and how it is covered. */
-  items: { state: string; subject: string; how: "matched" | "derived" | "generated" | "missing"; slot?: string }[];
+  items: { state: string; subject: string; how: "matched" | "derived" | "generated" | "missing"; slot?: string; /** The subject's name in the game, when it has one. Absent in reports made before it. */ name?: string }[];
   /** Milliseconds the plan took. */
   ms?: number;
   /**
@@ -206,6 +248,8 @@ export interface VisualBaseItem {
   why?: string;
   /** What became of the image the slot wanted: one outcome per `poor`, `wrong_kind` or `none` row. Absent in reports made before it. */
   outcome?: VisualBaseOutcome;
+  /** The thing's name in the game (an enemy's, an item's, a character's), for the creator's page. Absent in reports made before it. */
+  name?: string;
 }
 
 /**
@@ -235,6 +279,8 @@ export interface VisualBaseCoverage {
    * are used on the mechanical checks alone (the judge could not run), `rejected` were dropped. Absent in reports made before it.
    */
   judged?: { passed: number; notJudged: number; rejected: number };
+  /** The slots that hold a sprite made for this game (`generated`), most prominent first (at most 10). Absent in reports made before it. */
+  made?: VisualBaseItem[];
 }
 
 export interface VisualStateImage {

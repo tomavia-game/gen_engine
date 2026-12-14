@@ -31,7 +31,7 @@ describe("planVisuals", () => {
     const city = OPEN_FIXTURES.open_saltmarrow!;
     const c = planVisuals(city, resolved(city, stateArtManifest), stateArtManifest);
     const car = (city.vehicles ?? []).find((v) => v.kind === "car")!;
-    expect(c.items.find((i) => i.state === "vehicle.wreck" && i.subject === car.id)).toEqual({ state: "vehicle.wreck", subject: car.id, how: "matched", slot: "vehicle:_wreck_car" });
+    expect(c.items.find((i) => i.state === "vehicle.wreck" && i.subject === car.id)).toEqual({ state: "vehicle.wreck", subject: car.id, how: "matched", slot: "vehicle:_wreck_car", name: car.name });
     expect(c.items.find((i) => i.state === "world.explosion")).toMatchObject({ how: "matched", slot: "fx:explosion" });
     // Both open-world renderers draw the painted smoke (DRAWN_FX.open): the smoking stage is matched by it.
     expect(c.items.find((i) => i.state === "vehicle.smoking" && i.subject === car.id)).toMatchObject({ how: "matched", slot: "fx:smoke" });
@@ -96,7 +96,7 @@ describe("planVisuals", () => {
     const c = planVisuals(side, r, legacyManifest);
     expect(c.missing).toBeGreaterThan(0);
     const hurt = c.items.find((i) => i.state === "enemy.hurt" && i.subject === enemy.id)!;
-    expect(hurt).toEqual({ state: "enemy.hurt", subject: enemy.id, how: "missing", slot: `enemy:${enemy.id}` });
+    expect(hurt).toEqual({ state: "enemy.hurt", subject: enemy.id, how: "missing", slot: `enemy:${enemy.id}`, name: enemy.name });
     // Statuses drawn as a tint on "every enemy" are not tied to this one's art.
     expect(c.items.filter((i) => i.how === "missing").every((i) => i.subject === enemy.id)).toBe(true);
     // The static check (no art to see) reports nothing on the real table; the plan adds the issue.
