@@ -33,7 +33,7 @@ describe("text after a cut keeps no promise the game cannot keep (#3)", () => {
     expect(unkeptPromiseHits(final)).toEqual([]);
     expect(res.left.filter((i) => i.severity === "error")).toEqual([]);
     const changes = creatorChanges(authored, final);
-    expect(changes).toContain("Cut to make the game playable: The player earns an air dash partway through.");
+    expect(changes).toContain(`You asked for "The player earns an air dash partway through"; you cannot get the dash in the game, because the playtest could not finish the game with it.`);
     expect(changes.some((c) => /The Frozen Stair/.test(c))).toBe(true);
   });
 

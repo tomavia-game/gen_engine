@@ -1,0 +1,989 @@
+{
+ "v": 1,
+ "gameId": "evals-lineup-openai-top-rep1-mxn18wvt",
+ "version": 1,
+ "at": 1797238244729,
+ "mature": false,
+ "taken": {
+  "hero": "Tansy",
+  "title": "Quincebell Queen",
+  "places": [
+   "Quincebell",
+   "Bent Orchard",
+   "Hollow Press",
+   "Bell Hive",
+   "Orchard Gate",
+   "Split Pear Tree",
+   "Pear Stall",
+   "Sunken Cart",
+   "Hoop Bench",
+   "Press Channel",
+   "Crown Room"
+  ],
+  "cast": [
+   "Nell",
+   "Bess",
+   "Cob",
+   "Pipcap"
+  ],
+  "quests": [
+   "Bring the Queen Bee Home"
+  ]
+ },
+ "what": {
+  "kind": "regional",
+  "view": "top",
+  "render": "2d",
+  "family": "",
+  "axes": {
+   "view": "top",
+   "genre": "top_down_adventure",
+   "combat": "mixed",
+   "structure": "town_and_dungeons",
+   "progression": "gear",
+   "narrative": "some",
+   "tone": "mysterious",
+   "length": "standard",
+   "difficulty": "standard"
+  },
+  "keywords": [
+   "top",
+   "adventure",
+   "young",
+   "beekeeper",
+   "searches",
+   "misty",
+   "valley",
+   "stolen",
+   "trading",
+   "farmers",
+   "outsmarting",
+   "gang"
+  ],
+  "concept": "regional game seen from the top; genre top down adventure; combat mixed; structure town and dungeons; progression gear; tone mysterious: top adventure young beekeeper searches misty valley stolen trading farmers outsmarting gang",
+  "embedding": {
+   "model": "text-embedding-3-small",
+   "vector": [
+    -0.0212,
+    0.0959,
+    0.0813,
+    -0.0081,
+    -0.1132,
+    0.0223,
+    0.0525,
+    0.0898,
+    0.0116,
+    0.0435,
+    0.0703,
+    0.0432,
+    -0.0567,
+    -0.0129,
+    -0.0018,
+    0.0654,
+    -0.1177,
+    -0.0564,
+    0.0536,
+    0.0638,
+    0.0613,
+    0.0281,
+    -0.0249,
+    0.0648,
+    -0.0154,
+    0.0011,
+    0.0084,
+    0.0867,
+    0.0137,
+    0.0464,
+    0.0703,
+    -0.072,
+    0.1028,
+    -0.0238,
+    0.0637,
+    -0.0959,
+    -0.0017,
+    -0.034,
+    0.0908,
+    -0.0624,
+    0.0558,
+    -0.011,
+    -0.0349,
+    0.047,
+    -0.0413,
+    -0.0869,
+    -0.0183,
+    0.0957,
+    -0.0447,
+    0.0154,
+    -0.0511,
+    0.0135,
+    0.0164,
+    0.119,
+    -0.0903,
+    -0.0682,
+    -0.067,
+    -0.0869,
+    0.0751,
+    0.0102,
+    -0.0016,
+    -0.0414,
+    0.0826,
+    0.1455,
+    0.0002,
+    -0.0353,
+    -0.1233,
+    -0.0883,
+    0.0385,
+    0.0248,
+    0.0122,
+    -0.0063,
+    -0.0001,
+    0.0294,
+    0.0351,
+    -0.015,
+    0.0261,
+    -0.0195,
+    0.0361,
+    -0.0096,
+    -0.0984,
+    -0.0432,
+    -0.0088,
+    -0.0683,
+    0.0023,
+    -0.0819,
+    -0.0204,
+    -0.0226,
+    0.022,
+    0.0031,
+    0.0203,
+    0.0395,
+    -0.0306,
+    -0.0262,
+    -0.0099,
+    -0.0175,
+    -0.0366,
+    -0.0471,
+    0.0095,
+    0.0031,
+    0.1066,
+    -0.0928,
+    -0.0406,
+    0.0325,
+    0.0421,
+    0.0621,
+    -0.1188,
+    0.0759,
+    0.1417,
+    0.0386,
+    -0.2649,
+    -0.002,
+    -0.0517,
+    0.1438,
+    0.0101,
+    0.1171,
+    0.1273,
+    -0.1195,
+    0.1212,
+    0.0524,
+    -0.1244,
+    0.0678,
+    0.0061,
+    0.01,
+    0.0094,
+    0.0184,
+    -0.0145,
+    0.0256,
+    -0.0208,
+    0.0162,
+    -0.0175,
+    0.019,
+    -0.0163,
+    -0.0538,
+    -0.0738,
+    0.002,
+    -0.0308,
+    -0.0462,
+    -0.0684,
+    0.007,
+    -0.0577,
+    0.0685,
+    -0.01,
+    -0.044,
+    -0.0443,
+    0.0079,
+    0.0049,
+    0.0944,
+    0.0387,
+    0.095,
+    -0.0354,
+    -0.0212,
+    -0.1151,
+    -0.0486,
+    -0.0032,
+    -0.0505,
+    -0.015,
+    0.0105,
+    -0.0436,
+    0.018,
+    -0.0924,
+    -0.0348,
+    0.0481,
+    -0.0909,
+    -0.0764,
+    -0.1257,
+    -0.0703,
+    0.0263,
+    -0.1118,
+    0.0716,
+    -0.0295,
+    -0.0147,
+    -0.0577,
+    0.0703,
+    -0.0539,
+    -0.0255,
+    -0.041,
+    0.002,
+    -0.0992,
+    -0.1628,
+    -0.0188,
+    -0.0195,
+    -0.0073,
+    0.0135,
+    0.0003,
+    0.0298,
+    0.0172,
+    0.0554,
+    0.0437,
+    -0.0158,
+    0.0425,
+    0.0767,
+    0.0412,
+    -0.0363,
+    0.0268,
+    -0.0883,
+    0.0848,
+    0.1052,
+    -0.0259,
+    0.0121,
+    0.0527,
+    -0.1198,
+    0.0864,
+    0.0197,
+    -0.0983,
+    0.039,
+    -0.0179,
+    0.0468,
+    0.0081,
+    -0.0735,
+    0.1165,
+    -0.0848,
+    -0.0439,
+    0.0146,
+    -0.0704,
+    0.081,
+    0.0818,
+    0.1296,
+    0.0403,
+    0.1066,
+    -0.0039,
+    0.025,
+    -0.064,
+    0.0218,
+    0.0751,
+    0.0081,
+    -0.0063,
+    -0.0351,
+    -0.0175,
+    0.0027,
+    0.0695,
+    -0.0103,
+    -0.0236,
+    -0.0135,
+    0.018,
+    0.0023,
+    0.0687,
+    -0.0179,
+    0.0933,
+    0.0771,
+    -0.0448,
+    0.0131,
+    -0.0294,
+    -0.0708,
+    -0.0807,
+    -0.0139,
+    -0.0187,
+    -0.0922,
+    0.0448,
+    0.0947,
+    -0.0318,
+    0.0101,
+    -0.0309,
+    0.0312,
+    0.1109,
+    -0.0147
+   ]
+  }
+ },
+ "used": {
+  "art": [
+   {
+    "role": "player",
+    "look": "small field mouse, rolled amber sleeves, cream bee veil with round ear pockets, green boots, soft gold",
+    "asset": "chr_mouse_knight"
+   },
+   {
+    "role": "enemy",
+    "vocab": "flyer",
+    "look": "slim amber wasp, smoky glass wings, long red tail ribbon with a drooping tip",
+    "asset": "enm_wasp"
+   },
+   {
+    "role": "enemy",
+    "vocab": "hopper",
+    "look": "spring-green cricket under an upside-down berry basket, loose wicker handle, broad hind feet",
+    "asset": "enm_mud_toad"
+   },
+   {
+    "role": "enemy",
+    "vocab": "shielded",
+    "look": "stout wasp with folded wings, broad pear-bark shield, bright yellow stripes on its exposed back",
+    "asset": "enm_bark_sentry"
+   },
+   {
+    "role": "enemy",
+    "vocab": "lobber",
+    "look": "lanky amber wasp with a pear-stem cap, folded wings, green apron, and a pouch of sticky fruit",
+    "asset": "enm_wasp"
+   },
+   {
+    "role": "boss",
+    "vocab": "hover",
+    "look": "round amber wasp in a hovering wicker basket, red sash, pear-leaf captain s cap, cream parade ribbons",
+    "asset": "bos_weevil_queen"
+   },
+   {
+    "role": "npc",
+    "look": "elder field mouse, silver ear tufts, plum shawl, cream veil folded over a straw hat, brass hive bell",
+    "asset": "npc_mouse_clerk"
+   },
+   {
+    "role": "npc",
+    "look": "round brown vole, russet apron, pear-leaf scarf, floury paws, wicker fruit basket",
+    "asset": "chr_fb_market_woman"
+   },
+   {
+    "role": "npc",
+    "look": "stocky grey mole, blue work apron, copper spectacles, pearwood cane, bent brass hoop",
+    "asset": "chr_m_mechanic"
+   },
+   {
+    "role": "item",
+    "vocab": "currency",
+    "look": "ripe golden pear, green leaf, russet freckles",
+    "asset": "itm_pear"
+   },
+   {
+    "role": "item",
+    "vocab": "ability",
+    "look": "honey-yellow wax lamp, tin base, loop handle, warm amber glow",
+    "asset": "itm_honey_jar"
+   },
+   {
+    "role": "item",
+    "vocab": "weapon",
+    "look": "bent brass hoop, flattened pearwood grip, green cloth wrap",
+    "asset": "itm_boomerang"
+   },
+   {
+    "role": "item",
+    "vocab": "heal",
+    "look": "small crimped pastry, glazed pear slices, square of checked paper",
+    "asset": "itm_cake_slice"
+   },
+   {
+    "role": "item",
+    "vocab": "key",
+    "look": "dark iron key, pear-shaped brass bow, faded red ribbon",
+    "asset": "itm_iron_key"
+   },
+   {
+    "role": "item",
+    "vocab": "quest",
+    "look": "plump amber bee, pale gold stripes, clear wings, open wicker travel basket",
+    "asset": "itm_moon_stone"
+   },
+   {
+    "role": "item",
+    "vocab": "upgrade",
+    "look": "cream quilted vest, amber stitching, pearwood buttons",
+    "asset": "itm_padded_vest"
+   },
+   {
+    "role": "weapon",
+    "vocab": "melee_swing",
+    "look": "fan of soft gold bristles, pale pearwood handle, green waxed cord, warm amber swing trail",
+    "asset": "wpn_police_baton"
+   },
+   {
+    "role": "weapon",
+    "vocab": "boomerang",
+    "look": "bent willow hoop, copper binding, bright red cloth tab, pale gold spin trail",
+    "asset": "wpn_acorn"
+   },
+   {
+    "role": "object",
+    "vocab": "door",
+    "look": "low pearwood gate with a brass bell and a sliding wooden latch",
+    "asset": "obj_door_wood"
+   },
+   {
+    "role": "object",
+    "vocab": "push_block",
+    "look": "stout wooden fruit crate with broad runners and a painted green pear",
+    "asset": "obj_push_block_wood"
+   },
+   {
+    "role": "object",
+    "vocab": "pressure_plate",
+    "look": "wide brass floor plate with a pear stamp and a rod leading to the latch",
+    "asset": "obj_pressure_plate_wood"
+   },
+   {
+    "role": "object",
+    "vocab": "chest",
+    "look": "yellow fruit chest nestled between split roots, with a red ribbon on its handle",
+    "asset": "obj_chest_wood"
+   },
+   {
+    "role": "object",
+    "vocab": "chest",
+    "look": "small green fruit chest tucked under a tipped cart, with a gold latch visible through the spokes",
+    "asset": "obj_chest_wood"
+   },
+   {
+    "role": "object",
+    "vocab": "chest",
+    "look": "cedar fruit chest with brass corners and a clean cloth folded over its lid",
+    "asset": "obj_chest_wood"
+   },
+   {
+    "role": "object",
+    "vocab": "breakable",
+    "look": "thin slatted crate in a stone alcove across the, with a brass key visible between the slats",
+    "asset": "obj_breakable_wood"
+   },
+   {
+    "role": "object",
+    "vocab": "door",
+    "look": "round oak press door with iron bands and a brass lock shaped like a pear",
+    "asset": "obj_door_wood"
+   },
+   {
+    "role": "object",
+    "vocab": "pylon",
+    "look": "slender pearwood post across the channel with a yellow ribbon and a glowing wax cap",
+    "asset": "obj_pylon_wood"
+   },
+   {
+    "role": "object",
+    "vocab": "pylon",
+    "look": "slender pearwood post beside the yellow post with a red ribbon and a glowing wax cap",
+    "asset": "obj_pylon_wood"
+   }
+  ],
+  "world": [
+   {
+    "slot": "backdrop:autumn_woods:far",
+    "asset": "bg_autumn_woods_far"
+   },
+   {
+    "slot": "backdrop:autumn_woods:mid",
+    "asset": "bg_autumn_woods_mid"
+   },
+   {
+    "slot": "backdrop:autumn_woods:near",
+    "asset": "bg_autumn_woods_near"
+   },
+   {
+    "slot": "backdrop:ruins:far",
+    "asset": "bg_ruins_far"
+   },
+   {
+    "slot": "backdrop:ruins:mid",
+    "asset": "bg_ruins_mid"
+   },
+   {
+    "slot": "backdrop:ruins:near",
+    "asset": "bg_ruins_near"
+   },
+   {
+    "slot": "backdrop:village:far",
+    "asset": "bg_village_far"
+   },
+   {
+    "slot": "backdrop:village:mid",
+    "asset": "bg_village_mid"
+   },
+   {
+    "slot": "backdrop:village:near",
+    "asset": "bg_village_near"
+   },
+   {
+    "slot": "objtype:breakable:ruins",
+    "asset": "obj_breakable_wood"
+   },
+   {
+    "slot": "objtype:checkpoint:autumn_woods",
+    "asset": "obj_checkpoint_wood"
+   },
+   {
+    "slot": "objtype:checkpoint:ruins",
+    "asset": "obj_checkpoint_wood"
+   },
+   {
+    "slot": "objtype:checkpoint:village",
+    "asset": "obj_checkpoint_wood"
+   },
+   {
+    "slot": "objtype:chest:autumn_woods",
+    "asset": "obj_chest_wood"
+   },
+   {
+    "slot": "objtype:chest:ruins",
+    "asset": "obj_chest_wood"
+   },
+   {
+    "slot": "objtype:door:autumn_woods",
+    "asset": "obj_door_wood"
+   },
+   {
+    "slot": "objtype:door:ruins",
+    "asset": "obj_door_wood"
+   },
+   {
+    "slot": "objtype:door:village",
+    "asset": "obj_door_wood"
+   },
+   {
+    "slot": "objtype:pressure_plate:ruins",
+    "asset": "obj_pressure_plate_wood"
+   },
+   {
+    "slot": "objtype:pressure_plate:village",
+    "asset": "obj_pressure_plate_wood"
+   },
+   {
+    "slot": "objtype:push_block:ruins",
+    "asset": "obj_push_block_wood"
+   },
+   {
+    "slot": "objtype:push_block:village",
+    "asset": "obj_push_block_wood"
+   },
+   {
+    "slot": "objtype:pylon:ruins",
+    "asset": "obj_pylon_wood"
+   },
+   {
+    "slot": "objtype:sign:ruins",
+    "asset": "obj_sign_wood"
+   },
+   {
+    "slot": "objtype:sign:village",
+    "asset": "obj_sign_wood"
+   },
+   {
+    "slot": "prop:autumn_woods:bush",
+    "asset": "prop_autumn_woods_bramble"
+   },
+   {
+    "slot": "prop:autumn_woods:container",
+    "asset": "prop_autumn_woods_acorn_sack"
+   },
+   {
+    "slot": "prop:autumn_woods:light",
+    "asset": "prop_autumn_woods_brazier"
+   },
+   {
+    "slot": "prop:autumn_woods:sign",
+    "asset": "obj_sign_wood"
+   },
+   {
+    "slot": "prop:autumn_woods:small",
+    "asset": "prop_autumn_woods_acorns"
+   },
+   {
+    "slot": "prop:autumn_woods:tall",
+    "asset": "prop_autumn_woods_bare_oak"
+   },
+   {
+    "slot": "prop:ruins:bush",
+    "asset": "prop_ruins_rubble_bush"
+   },
+   {
+    "slot": "prop:ruins:container",
+    "asset": "prop_ruins_amphora"
+   },
+   {
+    "slot": "prop:ruins:furniture",
+    "asset": "prop_ruins_broken_altar"
+   },
+   {
+    "slot": "prop:ruins:light",
+    "asset": "prop_ruins_ancient_brazier"
+   },
+   {
+    "slot": "prop:ruins:rock",
+    "asset": "prop_ruins_fallen_column"
+   },
+   {
+    "slot": "prop:ruins:sign",
+    "asset": "obj_sign_wood"
+   },
+   {
+    "slot": "prop:ruins:small",
+    "asset": "prop_ruins_broken_tiles"
+   },
+   {
+    "slot": "prop:ruins:structure",
+    "asset": "prop_poi_crater_ruin"
+   },
+   {
+    "slot": "prop:ruins:tall",
+    "asset": "prop_ruins_ancient_tree"
+   },
+   {
+    "slot": "prop:village:bush",
+    "asset": "prop_village_cottage_hedge"
+   },
+   {
+    "slot": "prop:village:container",
+    "asset": "prop_village_apple_barrel"
+   },
+   {
+    "slot": "prop:village:furniture",
+    "asset": "prop_village_market_bench"
+   },
+   {
+    "slot": "prop:village:light",
+    "asset": "prop_village_candle_window_lamp"
+   },
+   {
+    "slot": "prop:village:small",
+    "asset": "prop_village_bucket"
+   },
+   {
+    "slot": "prop:village:structure",
+    "asset": "prop_village_village_tavern"
+   },
+   {
+    "slot": "prop:village:tall",
+    "asset": "prop_village_village_oak"
+   },
+   {
+    "slot": "prop:village:water",
+    "asset": "prop_village_village_well"
+   },
+   {
+    "slot": "terrain:autumn_woods:floor",
+    "asset": "tex_autumn_woods_floor"
+   },
+   {
+    "slot": "terrain:autumn_woods:path",
+    "asset": "tex_autumn_woods_path"
+   },
+   {
+    "slot": "terrain:autumn_woods:wall",
+    "asset": "tex_autumn_woods_wall"
+   },
+   {
+    "slot": "terrain:ruins:floor",
+    "asset": "tex_ruins_floor"
+   },
+   {
+    "slot": "terrain:ruins:path",
+    "asset": "tex_ruins_path"
+   },
+   {
+    "slot": "terrain:ruins:wall",
+    "asset": "tex_ruins_wall"
+   },
+   {
+    "slot": "terrain:village:floor",
+    "asset": "tex_village_floor"
+   },
+   {
+    "slot": "terrain:village:path",
+    "asset": "tex_village_path"
+   },
+   {
+    "slot": "terrain:village:wall",
+    "asset": "tex_village_wall"
+   }
+  ],
+  "sprites": [],
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "cozy",
+   "sfxKit": "soft",
+   "health": "hearts",
+   "musicTitle": "adventurous",
+   "musicExplore": "mysterious",
+   "musicCombat": "tense",
+   "musicBoss": "epic"
+  },
+  "palettes": [
+   "golden_hour",
+   "autumn_rust",
+   "deep_cave"
+  ]
+ },
+ "made": {
+  "abilities": [
+   "dash",
+   "light"
+  ],
+  "weapons": [
+   {
+    "kind": "melee_swing",
+    "element": "none",
+    "power": 3,
+    "speed": 4
+   },
+   {
+    "kind": "boomerang",
+    "element": "none",
+    "power": 2,
+    "speed": 3
+   }
+  ],
+  "enemies": [
+   {
+    "archetype": "flyer",
+    "toughness": 1,
+    "speed": 3,
+    "power": 2,
+    "aggression": 2,
+    "element": "none",
+    "flying": true
+   },
+   {
+    "archetype": "hopper",
+    "toughness": 2,
+    "speed": 2,
+    "power": 2,
+    "aggression": 2,
+    "element": "none",
+    "flying": false
+   },
+   {
+    "archetype": "shielded",
+    "toughness": 3,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false
+   },
+   {
+    "archetype": "lobber",
+    "toughness": 2,
+    "speed": 3,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false
+   }
+  ],
+  "bosses": [
+   {
+    "movement": "hover",
+    "toughness": 2,
+    "flying": true,
+    "phases": [
+     {
+      "untilHpPct": 50,
+      "attacks": [
+       {
+        "pattern": "charge",
+        "power": 2,
+        "speed": 1,
+        "element": "none"
+       },
+       {
+        "pattern": "fan",
+        "power": 1,
+        "speed": 2,
+        "element": "none"
+       }
+      ]
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "shield_phase",
+        "power": 1,
+        "speed": 1,
+        "element": "none"
+       },
+       {
+        "pattern": "rain",
+        "power": 2,
+        "speed": 2,
+        "element": "none"
+       },
+       {
+        "pattern": "charge",
+        "power": 2,
+        "speed": 2,
+        "element": "none"
+       },
+       {
+        "pattern": "fan",
+        "power": 1,
+        "speed": 3,
+        "element": "none"
+       }
+      ]
+     }
+    ],
+    "balance": {
+     "hp": 1.5,
+     "damage": 1.54
+    },
+    "fight": {
+     "seconds": 31,
+     "hpLostPct": 18,
+     "attempts": 1
+    }
+   }
+  ],
+  "regions": [
+   {
+    "layout": "top_town",
+    "biome": "village",
+    "size": "S",
+    "difficulty": 1,
+    "lighting": "dusk",
+    "weather": "fireflies",
+    "beats": [
+     "intro",
+     "landmark",
+     "npc",
+     "rest",
+     "landmark",
+     "puzzle",
+     "exit"
+    ],
+    "mix": [],
+    "boss": -1
+   },
+   {
+    "layout": "top_overworld",
+    "biome": "autumn_woods",
+    "size": "L",
+    "difficulty": 3,
+    "lighting": "day",
+    "weather": "fog",
+    "beats": [
+     "intro",
+     "landmark",
+     "ambush",
+     "treasure",
+     "landmark",
+     "secret",
+     "rest",
+     "landmark",
+     "shop",
+     "treasure",
+     "teach",
+     "exit"
+    ],
+    "mix": [
+     {
+      "enemy": 0,
+      "weight": 3
+     },
+     {
+      "enemy": 1,
+      "weight": 2
+     }
+    ],
+    "boss": -1
+   },
+   {
+    "layout": "top_dungeon",
+    "biome": "ruins",
+    "size": "M",
+    "difficulty": 6,
+    "lighting": "dark",
+    "weather": "dust",
+    "beats": [
+     "intro",
+     "landmark",
+     "combat_room",
+     "treasure",
+     "landmark",
+     "shop",
+     "landmark",
+     "puzzle",
+     "treasure",
+     "key_door",
+     "rest",
+     "boss"
+    ],
+    "mix": [
+     {
+      "enemy": 2,
+      "weight": 3
+     },
+     {
+      "enemy": 3,
+      "weight": 2
+     },
+     {
+      "enemy": 0,
+      "weight": 1
+     }
+    ],
+    "boss": 0
+   }
+  ],
+  "objectives": [
+   "talk",
+   "reach",
+   "collect",
+   "defeat",
+   "deliver"
+  ],
+  "systems": [
+   "upgrades",
+   "currency",
+   "shop",
+   "dialogue",
+   "choices",
+   "rules"
+  ],
+  "win": "quest",
+  "balance": {
+   "enemy:1.damage": 1.25,
+   "boss:0.damage": 1.54,
+   "boss:0.hp": 1.5,
+   "enemy:0.damage": 1.25
+  }
+ },
+ "outcome": {
+  "verified": true,
+  "repairRounds": 0,
+  "openCodes": [
+   "dialogue.unreachable_node",
+   "balance.boss_window",
+   "item.unobtainable"
+  ],
+  "playtest": {
+   "seconds": 196,
+   "deaths": 0,
+   "skill": "mid"
+  }
+ }
+}

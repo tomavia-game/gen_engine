@@ -23,11 +23,13 @@ export interface PlayOptions {
   trace?: boolean;
   /** Failed attempts at a boss before giving up (default 2: auto-balance measures fights itself). */
   maxBossAttempts?: number;
+  /** A person at the controls (human/human.ts). */
+  human?: import("./human/human").Human;
 }
 
 export function playthrough(spec: GameSpec, world: BuiltWorld, o: PlayOptions): { bot: Bot; run: PlaytestRun } {
   const sim = createSim({ spec, world, seed: o.seed, balance: o.balance });
-  const bot = new Bot(sim, spec, { seed: o.seed, skill: o.skill ?? "mid", maxSeconds: playCap(spec, o.maxSeconds), hints: o.hints, trace: o.trace, maxBossAttempts: o.maxBossAttempts ?? 2 });
+  const bot = new Bot(sim, spec, { seed: o.seed, skill: o.skill ?? "mid", maxSeconds: playCap(spec, o.maxSeconds), hints: o.hints, trace: o.trace, maxBossAttempts: o.maxBossAttempts ?? 2, human: o.human });
   return { bot, run: bot.run() };
 }
 

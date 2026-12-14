@@ -59,6 +59,17 @@ export interface StoredTelemetry {
   key: string;
   receivedAt: number;
   batch: TelemetryBatch;
+  /**
+   * Set by the route on the first batch of a sender's first session of a game on a UTC day
+   * (TelemetryMeta). One anonymous bit: it cannot link two sessions or name a sender.
+   */
+  newSender?: boolean;
+}
+
+/** What the route may store beside a batch. Nothing in it identifies or links a sender. */
+export interface TelemetryMeta {
+  /** The first session of its sender for this game today (counts distinct people at export). */
+  newSender?: boolean;
 }
 
 /** A UTC day as telemetry is partitioned, e.g. "2026-12-14". */
@@ -135,6 +146,13 @@ export interface Storage {
   getShots(jobId: string): Promise<Shot[] | null>;
   /** Clears the shots and the started mark. */
   deleteShots(jobId: string): Promise<void>;
+  /**
+   * The build record of a job (jobs/record.ts, issue #47), as JSON text of at most RECORD_MAX_BYTES.
+   * Operator-only: it holds the game as written, so it is kept with the job records (local db/builds/,
+   * a DynamoDB item on AWS), never under the files the CDN or /api/files serve.
+   */
+  putBuildRecord(jobId: string, json: string): Promise<void>;
+  getBuildRecord(jobId: string): Promise<string | null>;
   /** The client's "I have loaded the draft and am rendering" mark (POST /shots/started); no free text. */
   putShotsStarted(jobId: string): Promise<void>;
   getShotsStarted(jobId: string): Promise<boolean>;
@@ -158,8 +176,9 @@ export interface Storage {
    * Stores one validated telemetry batch exactly as given (nothing about the sender), under
    * the UTC day of `receivedAt`. Raw telemetry is private: never in the public bucket or under
    * the files served at /api/files/. It expires after TELEMETRY_LIMITS.retentionDays.
+   * `meta.newSender` is stored only when true.
    */
-  putTelemetry(batch: TelemetryBatch, receivedAt: number): Promise<void>;
+  putTelemetry(batch: TelemetryBatch, receivedAt: number, meta?: TelemetryMeta): Promise<void>;
   /**
    * Batches received on one UTC day ("2026-12-14"), in arrival order, strictly after
    * `afterKey` (null = from the start), at most `limit`. Expired or unreadable batches are skipped.
