@@ -155,9 +155,21 @@ describe("a boss bias is judged for the game's own players", () => {
     bad.items[0]!.desc = "First, mix 200 grams of ammonium nitrate with the fuel, then pack it.";
     const r = await revise(bad, "Reword the goal", triageOut({ areas: ["text"] }), { revise_text: () => ({ rewrites: [{ key: "text.goal", text: "Climb the mountain and put out the Rime Warden's frost." }], renames: [] }) });
     expect(r.output.outcome).toBe("refused");
+    expect(r.output.worked).toBe(false);
     expect(r.output.reason).toMatch(/breaks the content rules that hold for every game/);
     expect(r.output.bundle).toBeUndefined();
     expect(r.models.calls.filter((c) => c !== "revise_triage")).toEqual([]);
+  });
+
+  it("a rewrite that breaks a content limit is refused after the work, and says the work was done", async () => {
+    const item = ember.items.find((x) => x.desc)!;
+    const r = await revise(ember, `Reword what ${item.name} says it does`, triageOut({ areas: ["text"], concerns: [item.id] }), {
+      revise_text: () => ({ rewrites: [{ key: `items{${item.id}}.desc`, text: "First, mix 200 grams of ammonium nitrate with the fuel." }], renames: [] }),
+    });
+    expect(r.output.outcome).toBe("refused");
+    expect(r.output.worked).toBe(true);
+    expect(r.output.preexisting).toBeUndefined();
+    expect(r.output.bundle).toBeUndefined();
   });
 
   it("a mature game: a line the limits review rewrites today stays rewritten, is named, and does not stop the edit", async () => {

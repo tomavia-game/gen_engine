@@ -436,6 +436,8 @@ export const TOO_HARD = "That would make the fight too hard for the difficulty t
 
 export interface DirectResult {
   outcome: "edited" | "refused" | "unchanged" | "unproven";
+  /** With "refused": the edited game broke a content limit (the model did not refuse the request). */
+  limits?: boolean;
   spec: GameSpec;
   balance: Record<string, number>;
   bias: BossBias;
@@ -458,7 +460,7 @@ export interface DirectResult {
  * `prove` false skips the proof (tests of the edit alone); `review` is the content review of a mature game.
  */
 export async function reviseDirect(
-  run: Run, input: RevisionInput, tri: Triage, o: { confirm?: typeof confirmBalance; check?: CheckBossFight; prove?: boolean; review?: (spec: GameSpec) => Promise<GameSpec> } = {},
+  run: Run, input: RevisionInput, tri: Triage, o: { confirm?: typeof confirmBalance; check?: CheckBossFight; prove?: boolean; review?: (spec: GameSpec) => Promise<GameSpec>; limits?: (spec: GameSpec) => boolean } = {},
 ): Promise<DirectResult> {
   const before = input.bundle.spec;
   const earlier = input.earlier ?? [];
@@ -531,6 +533,9 @@ export async function reviseDirect(
   spec = parseSpec(spec);
   // The content review of a mature game (run.ts passes it), as for every version.
   if (o.review) spec = await o.review(spec);
+  // A rewrite that breaks one of the four limits ends here, before any playtest is paid for and
+  // whatever the playtest would have said: the answer is "refused", not "could not be proved".
+  if (o.limits?.(spec)) return res({ outcome: "refused", limits: true, rewritten, renamed, look });
   if (o.prove === false) return res({ outcome: "edited", rewritten, renamed, look });
 
   const proof = await proveDirect(run, before, spec, { balance: input.bundle.balance, bias, carried, balanced: tri.balance.length > 0, ...(o.confirm ? { confirm: o.confirm } : {}), ...(o.check ? { check: o.check } : {}) });

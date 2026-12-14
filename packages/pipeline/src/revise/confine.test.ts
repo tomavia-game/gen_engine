@@ -100,6 +100,8 @@ describe("run.ts does not publish a change outside the request", () => {
     const r = await runRevisionDetailed(s.input, s.h.host, { models: s.models, meter: s.meter, clock: s.clock, verify: verify as never });
     expect(r.output.outcome).toBe("unsupported");
     expect(r.output.reason).toMatch(/did not use an edit/);
+    expect(r.output.worked).toBe(true);
+    expect(r.output.preexisting).toBe(true);
     expect(r.output.bundle).toBeUndefined();
     expect(JSON.stringify(s.input.bundle)).toBe(frozen);
   });

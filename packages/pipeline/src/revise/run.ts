@@ -224,6 +224,8 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   const done = async (o: Omit<RevisionOutput, "cost" | "areas" | "changes"> & { changes?: string[] }, extra: { ladder?: string; newSlots?: number } = {}) => {
     const out: RevisionOutput = {
       ...o, areas, changes: o.changes ?? [], cost: meter.total(),
+      // Paid work is a rewrite call or a build and playtest; the server counts a refusal that comes after it.
+      worked: editCalls > 0 || extra.ladder !== undefined,
       ...(asked.length ? { mature: asked } : {}),
       stats: { ms: deadline.elapsed(), editCalls, ...(extra.ladder ? { ladder: extra.ladder } : {}), ...(extra.newSlots !== undefined ? { newSlots: extra.newSlots } : {}) },
     };
@@ -253,11 +255,12 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   /* ------------------------------- no structure changes: edit the spec in place */
   if (isDirect(tri)) {
     debug.path = "direct";
-    const d = await reviseDirect(run, input, tri, { ...(deps.confirm ? { confirm: deps.confirm } : {}), ...(deps.check ? { check: deps.check } : {}), review: async (s) => noteReview(s, markMature((await contentReview(run, s, policy)).spec, policy)) });
+    const d = await reviseDirect(run, input, tri, { ...(deps.confirm ? { confirm: deps.confirm } : {}), ...(deps.check ? { check: deps.check } : {}), review: async (s) => noteReview(s, markMature((await contentReview(run, s, policy)).spec, policy)), limits: (s) => limitHits(s).length > 0 });
     editCalls = d.editCalls;
     debug.direct = { rewritten: d.rewritten, renamed: d.renamed, look: d.look };
     debug.balance.bias = d.bias;
     debug.balance.confirm = d.confirm;
+    if (d.outcome === "refused" && d.limits) return done({ outcome: "refused", reason: LIMITS_AFTER, suggestions: [] }, { ladder: "direct" });
     if (d.outcome === "refused") return done({ outcome: "refused", reason: "That change can't be made here, so your game is unchanged.", suggestions: [...SUGGEST.smaller] });
     if (d.outcome === "unchanged") return done({ outcome: "unchanged", reason: "Your game already works that way, so nothing was changed.", suggestions: [...SUGGEST.unchanged] });
     if (d.outcome === "unproven") return done({ outcome: "unproven", reason: d.reason ?? COULD_NOT_FINISH, suggestions: [...SUGGEST.smaller], ...(d.report ? { report: d.report } : {}) }, { ladder: "direct" });
@@ -296,7 +299,7 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   const same = await rebuildsToItself(run, before, original);
   if (!same.ok) {
     debug.engine = same.paths.slice(0, 20);
-    return done({ outcome: "unsupported", reason: OLDER_GAME, suggestions: ["Change a name or a line of dialogue.", "Make the game or a boss easier or harder.", "Change how a character or a place looks."] });
+    return done({ outcome: "unsupported", preexisting: true, reason: OLDER_GAME, suggestions: ["Change a name or a line of dialogue.", "Make the game or a boss easier or harder.", "Change how a character or a place looks."] });
   }
 
   /* -------------------------------------------------- rewrite what is touched */
@@ -448,7 +451,7 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
     // a fault the engine finds in the game today, not in what the creator asked for. That never costs the creator an
     // edit: the outcome is one that is not counted, and the reason says what still works.
     if (rr.ladder.steps.length || !["first", "code"].includes(rr.ladder.path)) {
-      return done({ outcome: "unsupported", reason: ENGINE_REPAIR, suggestions: ["Change a name or a line of dialogue.", "Make the game or a boss easier or harder.", "Change how a character or a place looks."], report: rr.report }, { ladder: rr.ladder.path });
+      return done({ outcome: "unsupported", preexisting: true, reason: ENGINE_REPAIR, suggestions: ["Change a name or a line of dialogue.", "Make the game or a boss easier or harder.", "Change how a character or a place looks."], report: rr.report }, { ladder: rr.ladder.path });
     }
     return done({ outcome: "unproven", reason: OUTSIDE, suggestions: [...SUGGEST.smaller], report: rr.report }, { ladder: rr.ladder.path });
   }
