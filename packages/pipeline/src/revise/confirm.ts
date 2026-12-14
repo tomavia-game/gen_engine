@@ -133,11 +133,14 @@ export async function localCheck(spec: GameSpec, bossId: string, balance: Record
 export const checkBossFight: CheckBossFight = (VERIFY as unknown as { checkBossFight?: CheckBossFight }).checkBossFight ?? localCheck;
 
 /**
- * Whether a biased boss is fit for the game's players: an easier fight may come out "ok" or
- * "trivial", a harder one only "ok". A fight that could not be measured (an open world, a boss
- * the playthrough never reached) is not judged here: the confirming playtest decides.
+ * Whether a biased boss is fit for the game's players. A harder fight must come out "ok": it
+ * may never leave the window for the game's difficulty. An easier fight is always fit: it can
+ * only help, and a boss that is still judged "hard" after it was eased is no worse than the
+ * one the game has now (refusing would keep the harder boss). A fight that could not be
+ * measured (an open world, a boss the playthrough never reached) is not judged here: the
+ * confirming playtest decides.
  */
 export function fits(c: BossCheck, direction: "easier" | "harder"): boolean {
   if (!c.measured || !c.result) return true;
-  return direction === "easier" ? c.result.verdict !== "hard" : c.result.verdict === "ok";
+  return direction === "easier" ? true : c.result.verdict === "ok";
 }
