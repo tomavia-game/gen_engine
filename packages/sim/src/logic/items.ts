@@ -4,7 +4,6 @@
 import type { Item } from "@gen/spec";
 import type { Game } from "../game";
 import { applyUpgrade } from "./progression";
-import { openSignal } from "../open/systems";
 
 export interface ItemKindImpl {
   /** Effect on pickup. Return true when the item also goes into the inventory. */
@@ -102,13 +101,9 @@ export function giveItem(g: Game, id: string, n = 1, at?: { x: number; y: number
   }
   const impl = ITEM_KIND_IMPLS[item.kind] ?? ITEM_KIND_IMPLS.quest!;
   const amount = item.kind === "currency" ? n * Math.max(1, item.n || 1) : n;
-  const inv = g.d.state.player.inventory;
-  const before = inv[id] ?? 0;
   const keep = impl.gain(g, item, amount);
-  // What this gain adds, in the units the inventory counts (ammo: rounds), for a mission stage that
-  // counts copies gained since it began (open/missions/fresh.ts). Used up on the spot: the copies.
-  const added = keep ? amount : Math.max(0, (inv[id] ?? 0) - before) || amount;
   if (keep) {
+    const inv = g.d.state.player.inventory;
     inv[id] = (inv[id] ?? 0) + amount;
   } else if (!(id in g.d.state.player.inventory)) {
     // Used up on the spot (worn, eaten, learned): remembered so a collect objective can count it. Ammo keeps
@@ -116,7 +111,6 @@ export function giveItem(g: Game, id: string, n = 1, at?: { x: number; y: number
     const got = (g.d.gained ??= {});
     got[id] = (got[id] ?? 0) + amount;
   }
-  openSignal(g, "gained", id, added);
   g.d.state.stats.itemsCollected += n;
   if (!quiet) {
     const p = at ?? g.player;

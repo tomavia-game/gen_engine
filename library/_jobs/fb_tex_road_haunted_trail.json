@@ -1,7 +1,7 @@
 {
  "job": "fb_tex_road_haunted_trail",
  "group": "fb_spooky",
- "attempt": 0,
+ "attempt": 1,
  "problems": [],
  "assets": [
   {
@@ -16,20 +16,20 @@
     "haunted",
     "spooky",
     "dark forest",
-    "black",
+    "grey",
     "pale",
     "dark",
-    "narrow",
-    "muddy",
     "forest",
     "trail",
-    "top view"
+    "trodden",
+    "top view",
+    "eerie"
    ],
-   "desc": "Seamless road texture for haunted: a narrow dark muddy forest trail with roots, wet black leaves and a few pale pebbles.",
+   "desc": "Seamless road texture for haunted: a forest trail of pale grey trodden earth and many pale pebbles, clearly lighter than dark soil, with a few roots and dead leaves at its edges.",
    "biomes": [
     "haunted"
    ],
-   "file": "texture/haunted/tex_road_haunted_trail.webp",
+   "file": "texture/haunted/tex_road_haunted_trail_r1.webp",
    "w": 512,
    "h": 512,
    "frames": {
@@ -46,14 +46,14 @@
    },
    "tiles": 1,
    "facing": "none",
-   "hue": 29,
-   "hueShare": 0.834,
+   "hue": 34,
+   "hueShare": 0.832,
    "colors": [
-    "#463729",
-    "#241d17",
-    "#685645",
-    "#887359",
-    "#a69785"
+    "#a8947a",
+    "#8a7966",
+    "#c6b39b",
+    "#685a48",
+    "#e3d7c5"
    ],
    "roles": [
     "road",
@@ -63,11 +63,11 @@
    ],
    "source": {
     "model": "gpt-image-2.6-flare",
-    "sheet": "fb_tex_road_haunted_trail#0",
+    "sheet": "fb_tex_road_haunted_trail#1",
     "batch": "fb_spooky"
    },
    "tile": "xy"
   }
  ],
- "finishedAt": "2026-12-14T07:34:22.417Z"
+ "finishedAt": "2026-12-14T13:08:09.354Z"
 }

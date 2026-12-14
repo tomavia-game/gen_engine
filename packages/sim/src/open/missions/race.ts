@@ -8,10 +8,9 @@
  * the shortest road between two places of one district made races of six seconds). A shorter
  * way to the finish is routed through places of the start's and the finish's districts (the
  * place that brings the route nearest the minimum first, at most `MISSION.raceWaypoints`), then
- * by laps back to the start and out again, all on roads of districts the player can reach now. Deterministic:
- * places in world order, ties to the first.
+ * by laps back to the start and out again. Deterministic: places in world order, ties to the first.
  */
-import { MISSION, districtAt, type Area, type Objective } from "@gen/spec";
+import { MISSION, type Area, type Objective } from "@gen/spec";
 import { setAnim, type Entity } from "../../entity";
 import type { Game } from "../../game";
 import type { ObjectImpl } from "../../objects";
@@ -19,8 +18,7 @@ import { spawnObject } from "../../objects";
 import { openArea } from "../core";
 import { questDef, type StageData } from "./data";
 import { landmarkPoint } from "./places";
-import { alongPath, pathLength, roadLengths, roadPath, type NodeOk, type Pt } from "./roads";
-import { reachableDistricts } from "../city/places";
+import { alongPath, pathLength, roadPath, type Pt } from "./roads";
 
 /** Waypoints closer than this to the start, the finish or each other add nothing worth racing. */
 const NEAR = 20;
@@ -33,36 +31,23 @@ export function raceMinRoute(tier: number): number {
   return MISSION.raceMinRoute[t - 1]!;
 }
 
-function nearestRoadPoint(a: Area, p: Pt, ok?: NodeOk): Pt | null {
+function nearestRoadPoint(a: Area, p: Pt): Pt | null {
   const nodes = a.open?.roads.nodes ?? [];
   let best: Pt | null = null;
   let bd = Infinity;
   for (const n of nodes) {
-    if (ok && !ok(n.x, n.y)) continue;
     const d = (n.x - p.x) ** 2 + (n.y - p.y) ** 2;
     if (d < bd) (bd = d), (best = { x: n.x, y: n.y });
   }
   return best;
 }
 
-/**
- * The race's road route from s to end, at least `min` tiles long where the districts allow it. With `ok`, the
- * route keeps to road nodes it accepts (the districts the player can reach now: a checkpoint behind a seal could
- * never be passed). Each round of choosing a waypoint costs two road searches (from the last stop, and from the
- * finish), not two per place (review m3: hundreds of searches in the tick a race began).
- */
-export function raceRoute(a: Area, s: Pt, end: Pt, min: number, districts: ReadonlySet<string>, ok?: NodeOk): Pt[] {
-  const legs = new Map<string, Pt[]>();
-  const legOf = (u: Pt, v: Pt): Pt[] => {
-    const key = `${u.x},${u.y}>${v.x},${v.y}`;
-    let leg = legs.get(key);
-    if (!leg) legs.set(key, (leg = roadPath(a, u, v, ok)));
-    return leg;
-  };
+/** The race's road route from s to end, at least `min` tiles long where the districts allow it. */
+export function raceRoute(a: Area, s: Pt, end: Pt, min: number, districts: ReadonlySet<string>): Pt[] {
   const join = (pts: Pt[]): Pt[] => {
     const out: Pt[] = [];
     for (let i = 1; i < pts.length; i++) {
-      const leg = legOf(pts[i - 1]!, pts[i]!);
+      const leg = roadPath(a, pts[i - 1]!, pts[i]!);
       out.push(...(out.length ? leg.slice(1) : leg));
     }
     return out;
@@ -74,33 +59,30 @@ export function raceRoute(a: Area, s: Pt, end: Pt, min: number, districts: Reado
   const cands: Pt[] = [];
   for (const p of a.open?.pois ?? []) {
     if (!districts.has(p.district)) continue;
-    const q = nearestRoadPoint(a, p, ok);
+    const q = nearestRoadPoint(a, p);
     if (q && d(q, s) >= NEAR && d(q, end) >= NEAR && !cands.some((c) => d(c, q) < NEAR)) cands.push(q);
   }
-  const toEnd = cands.length ? roadLengths(a, end, ok) : () => 0;
   // Each waypoint goes in before the finish: the one whose road route comes nearest the minimum (over it preferred).
   for (let k = 0; k < MISSION.raceWaypoints && pathLength(route) < min && cands.length; k++) {
-    const last = stops[stops.length - 2]!;
-    const before = pathLength(join(stops.slice(0, -1)));
-    const fromLast = roadLengths(a, last, ok);
     let best = -1;
     let bestScore = Infinity;
+    let bestRoute = route;
     for (let i = 0; i < cands.length; i++) {
       const c = cands[i]!;
       if (stops.some((x) => d(x, c) < NEAR)) continue;
-      const len = before + fromLast(c) + toEnd(c);
+      const r = join([...stops.slice(0, -1), c, end]);
+      const len = pathLength(r);
       const score = len >= min ? len - min : (min - len) * 2;
-      if (score < bestScore) (bestScore = score), (best = i);
+      if (score < bestScore) (bestScore = score), (best = i), (bestRoute = r);
     }
     if (best < 0) break;
     stops = [...stops.slice(0, -1), cands[best]!, end];
     cands.splice(best, 1);
-    route = join(stops);
+    route = bestRoute;
   }
   // Laps: back to the start and round again, until the race is long enough.
   const lap = route;
-  const back = legOf(end, s).slice(1);
-  for (let l = 1; l < LAPS && pathLength(route) < min; l++) route = [...route, ...back, ...lap.slice(1)];
+  for (let l = 1; l < LAPS && pathLength(route) < min; l++) route = [...route, ...roadPath(a, end, s).slice(1), ...lap.slice(1)];
   return route;
 }
 
@@ -133,12 +115,7 @@ export function raceRouteOf(g: Game, o: Objective, from: Pt, tier = 1): Pt[] {
   const end = landmarkPoint(g, o.to);
   const s = start && start.area === a.id ? { x: start.x, y: start.y } : from;
   if (!end || end.area !== a.id) return [];
-  // Districts the player can reach now, and those of the start and the finish whatever they are.
-  const districts = raceDistricts(a, [o.ref, o.to], [s, end]);
-  const reach = reachableDistricts(g);
-  for (const d of districts) reach.add(d);
-  const ok: NodeOk = (x, y) => reach.has(districtAt(a, x, y));
-  return raceRoute(a, s, { x: end.x, y: end.y }, raceMinRoute(tier), new Set([...districts].filter((d) => reach.has(d))), ok);
+  return raceRoute(a, s, { x: end.x, y: end.y }, raceMinRoute(tier), raceDistricts(a, [o.ref, o.to], [s, end]));
 }
 
 /** Finer steps a checkpoint may move along the route to stay clear of the start line. */

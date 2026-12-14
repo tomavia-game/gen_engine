@@ -11,6 +11,7 @@
 import { FIXTURES } from "@gen/spec/fixtures";
 import type { Area, BuiltWorld, GameSpec, ResolvedAssets } from "@gen/spec";
 import { Renderer2D } from "../src/render2d/Renderer2D";
+import { replaceRetiredFiles } from "../src/assets/retired";
 import * as decorModule from "../src/render2d/decor";
 import { worldFor } from "./worlds";
 import { resolveBuildWorld, resolveCreateSim } from "../src/player/deps";
@@ -86,7 +87,7 @@ async function main(): Promise<void> {
   };
   for (const f of (q.get("off") ?? "").split(",")) if (f) r.debugOff.add(f);
   if (r.debugOff.size) r.setTreatment(spec.look.treatment);
-  await r.init({ canvas, spec, world, assets, quality: (q.get("quality") as "high" | "low") ?? "high" });
+  await r.init({ canvas, spec, world, assets: replaceRetiredFiles(assets), quality: (q.get("quality") as "high" | "low") ?? "high" });
   let sim: Driver;
   if (realSim) {
     const createSim = resolveCreateSim();

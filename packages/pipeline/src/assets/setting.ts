@@ -35,10 +35,24 @@ const WORDS: [Setting, RegExp][] = [
   ["wasteland", /\b(wasteland\w*|apocalyp\w*|post-apocalyp\w*|scrap\w*|raiders?|scaveng\w*|irradiated|bunkers?|survivors? of the)\b/],
   ["snow", /\b(snow\w*|frozen|arctic|winter\w*|tundra|glaciers?|blizzards?|ice-?bound|frost\w*)\b/],
   ["tropical", /\b(tropical|archipelago|pirates?|lagoons?|reefs?|atoll|castaways?)\b/],
-  ["scifi", /\b(colony|colonies|colonists?|space\w*|planets?|alien\w*|futur\w*|cyber\w*|androids?|orbital|starships?|moon base|mars|sci-?fi|science fiction|neon|megacity|holograms?)\b/],
+  ["scifi", /\b(colony|colonies|colonists?|alien\w*|futuristic|cyber\w*|androids?|orbital|starships?|space ?ships?|spacecraft|spaceports?|spacesuits?|outer space|deep space|space stations?|moon base|mars|sci-?fi|science fiction|megacity|holograms?)\b/],
   ["haunted", /\b(haunted|ghosts?|spooky|cursed|undead|graveyards?|witch\w*|vampires?|gothic|eerie|ghouls?)\b/],
   ["modern", /\b(modern|police|cops?|gangs?|gangsters?|heists?|taxis?|mafia|cartels?|skyscrapers?|corporate|detectives?|nightclubs?|subway|smugglers?)\b/],
 ];
+
+/**
+ * Words that lean towards a setting but turn up just as often in a present-day game (review A2: "neon-lit streets",
+ * "a brighter future", "a parking space", "save the planet"). They add a little to the setting's score, less than
+ * one street district, and never count as the game naming it: they cannot break a tie, and they cannot carry a
+ * setting the biomes do not already speak for.
+ */
+const HINTS: [Setting, RegExp][] = [
+  ["scifi", /\b(neon|futures?|space|planets?)\b/],
+];
+
+/** The score of a word that names a setting, and of one that only hints at it. */
+const NAMED = 3;
+const HINTED = 1;
 
 export function settingOf(spec: GameSpec): Setting | undefined {
   const score = new Map<Setting, number>();
@@ -47,14 +61,52 @@ export function settingOf(spec: GameSpec): Setting | undefined {
   // The game's own description of itself. The tone line is left out: "a mild spooky edge at night" is a mood, not a place.
   const words = [spec.meta.title, spec.meta.tagline, spec.meta.synopsis, spec.player.look.tags].join(" ").toLowerCase();
   const named = new Set<Setting>();
-  for (const [s, re] of WORDS) if (re.test(words)) { add(s, 3); named.add(s); }
+  for (const [s, re] of WORDS) if (re.test(words)) named.add(s);
+  // A game set aboard a station names science fiction as plainly as any word on the list ("a neon ring station").
+  if (onStation(spec)) named.add("scifi");
+  for (const s of named) add(s, NAMED);
+  for (const [s, re] of HINTS) if (!named.has(s) && re.test(words)) add(s, HINTED);
   const ranked = [...score].sort((a, b) => b[1] - a[1]);
   const best = ranked[0];
+  // On a tie, the one setting the game's own words name wins over what only its biomes (and hints) suggest (#146).
+  // Only a named setting can win this way: a stray "neon" or "future" in a present-day city game is a hint, so it
+  // never takes the tie from the modern city its districts vote for (review A2).
+  if (best && ranked[1] && ranked[1][1] >= best[1]) {
+    const tied = ranked.filter((r) => r[1] >= best[1] && named.has(r[0]));
+    if (tied.length === 1 && best[1] >= 2) return tied[0]![0];
+  }
   // Needs more than one stray region, and a clear lead: a tie says nothing.
   if (!best || best[1] < 2 || (ranked[1] && ranked[1][1] >= best[1])) return undefined;
   // Biomes alone decide only when they are a good part of the world: one haunted district in six does not make a haunted game.
   if (!named.has(best[0]) && best[1] <= spec.regions.length * 0.4) return undefined;
   return best[0];
+}
+
+/**
+ * A game set aboard a station, a ship or a base in space (#146: "a rain-soaked orbital ring station" was drawn as a
+ * red-brick old town). Its streets are decks: the street biomes draw the space station kit (hull and module
+ * facades, metal decks) and its street furniture. Only words that leave no doubt, in the game's description of itself.
+ *
+ * What leaves no doubt (review A3): a place that is in orbit by its name ("space station", "ring station",
+ * "orbital habitat", "asteroid colony"), or being aboard a ship that flies in space. Not a word that only sounds
+ * like space: a "Lone Star station" or "Star City" is a frontier stop or a town, an "orbital strike" is a weapon,
+ * a passing "spaceship" is a toy or a poster, a "Mars colony" or "moon base" stands on ground and may be a fantasy.
+ */
+const STATION = new RegExp([
+  String.raw`\b(?:space|orbital|orbiting|asteroid|deep[- ]space)[ -](?:stations?|habitats?|colon(?:y|ies)|ports?|docks?)\b`,
+  // A ring alone is not orbit: a city on a ring by the sea has ring docks and a ring port. Only a ring station or habitat is.
+  String.raw`\bring[ -](?:stations?|habitats?)\b`,
+  String.raw`\bspace ?ports?\b`,
+  String.raw`\b(?:aboard|on board|onboard) (?:a|an|the)(?: [\w-]+){0,3} (?:starship|space ?ship|spacecraft)\b`,
+  String.raw`\b(?:generation ship|space elevator)s?\b`,
+].join("|"));
+/** Whether a piece of the game's text (any case) places it aboard a station or a ship in space. */
+export function namesStation(text: string): boolean {
+  return STATION.test(text.toLowerCase());
+}
+
+export function onStation(spec: GameSpec): boolean {
+  return namesStation([spec.meta.title, spec.meta.tagline, spec.meta.synopsis].join(" "));
 }
 
 /**
