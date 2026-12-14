@@ -10,7 +10,7 @@
  *    quests, rules, custom behaviours, unopenable gates) rather than fail.
  */
 import type { GameSpec, Issue, VerifyOptions, VerifyReport } from "@gen/spec";
-import { humanStageOff, runVerify } from "../adapters/verify";
+import { runVerify } from "../adapters/verify";
 import { playCalibration, withCalibration } from "../calibration";
 import { PipelineError } from "../errors";
 import { sealFinale } from "../compile/open/seals";
@@ -156,7 +156,7 @@ async function verifyFull(run: Run, spec: GameSpec, log: Ladder, after: string, 
   // Play data for the human stage, when the host has any (calibration.ts); otherwise the options as they were.
   const cal = await playCalibration(run.host);
   // The human stage gets what is left of the job's clock (and the grace the ladder has), and the host's off switch.
-  const human = options.staticOnly || options.human?.off ? options.human : { ...options.human, ...(humanStageOff(run.host.env) ? { off: true } : {}), clockMs: Math.max(HUMAN_CLOCK_FLOOR_MS, run.deadline.remaining() + budgetOf(run).ladderGraceMs / 2) };
+  const human = options.staticOnly || options.human?.off ? options.human : { ...options.human, ...(run.host.env.PIPELINE_HUMAN === "0" ? { off: true } : {}), clockMs: Math.max(HUMAN_CLOCK_FLOOR_MS, run.deadline.remaining() + budgetOf(run).ladderGraceMs / 2) };
   const r = await timed(run, "verify_full", () => runVerify(spec, withCalibration(human ? { ...options, human } : options, cal)));
   for (const i of r.report.issues) if (i.severity !== "info") log.codes.add(i.code);
   const errs = blocking(r.report);
