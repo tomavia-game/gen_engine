@@ -33,6 +33,7 @@
 //   --scenario wreck   instead of following the guide: steal a car and destroy a second one by ramming,
 //                      with a shot at each damage stage in each camera (live/wreck.mjs; writes wreck.md).
 //                      --wreck-cameras overhead,chase,first  --wreck-start-hp 0.35 (start targets weakened)
+//   --react SEC        reaction delay before stepping out of a telegraphed attack (default 0.35 sim s)
 //   --trace            log what the player does each slice (position, keys held, target) to log.jsonl
 //
 // Headless software WebGL plays far below real time: every wait is on sim ticks, durations are sim time.
@@ -55,7 +56,7 @@ const arg = (name, def) => {
   return i >= 0 ? argv[i + 1] : def;
 };
 const flag = (name) => argv.includes(`--${name}`);
-const valued = new Set(["url", "game-id", "site", "out", "budget", "size", "camera", "renderer", "from-state", "mode", "shot-every", "max-shots", "stuck", "choice", "sim-limit", "per-state", "scenario", "wreck-cameras", "wreck-start-hp"]);
+const valued = new Set(["url", "game-id", "site", "out", "budget", "size", "camera", "renderer", "from-state", "mode", "shot-every", "max-shots", "stuck", "choice", "sim-limit", "per-state", "scenario", "wreck-cameras", "wreck-start-hp", "react"]);
 const positional = argv.filter((a, i) => !a.startsWith("--") && !(i > 0 && valued.has(argv[i - 1].replace(/^--/, ""))));
 const runDir = positional[0] ? resolve(positional[0]) : "";
 const site = (arg("site", process.env.STUDY_SITE ?? "https://gen-engine-ten.vercel.app")).replace(/\/$/, "");
@@ -340,7 +341,7 @@ const keys = {
 const h = {
   page, S, waitTicks, shot, record, log, say, keys, settle, simSec, run, left, Budget,
   inject: (inj) => page.evaluate((i) => document.querySelector("[data-gen-player]").__genPlayer.sim.inject(i), inj),
-  opts: { mode, stuckSec, choice, shotEvery, touch, W, H, simLimit, trace: flag("trace") },
+  opts: { mode, stuckSec, choice, shotEvery, touch, W, H, simLimit, trace: flag("trace"), react: Number(arg("react", "0.35")) },
 };
 
 // ---------------------------------------------------------------- the run

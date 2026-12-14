@@ -17,6 +17,42 @@ const angDiff = (a) => {
   return a;
 };
 
+/**
+ * Where to step to get out of a telegraph's area from (px, py): a direction, or null when outside it.
+ * Circle: away from the centre. Ring: out of the band. Line and rect: sideways off the line. Cone: away
+ * from its tip, sideways.
+ */
+export function escapeFrom(t, px, py, pad = 0.6) {
+  const rx = px - t.x, ry = py - t.y, d = Math.hypot(rx, ry);
+  const away = d > 0.01 ? { x: rx / d, y: ry / d } : { x: 1, y: 0 };
+  switch (t.shape) {
+    case "circle":
+      return d < t.r + pad ? away : null;
+    case "ring":
+      return Math.abs(d - t.r) < t.w / 2 + pad ? (d < t.r ? { x: -away.x, y: -away.y } : away) : null;
+    case "line":
+    case "rect": {
+      const ux = Math.cos(t.dir), uy = Math.sin(t.dir);
+      const along = rx * ux + ry * uy, perp = rx * -uy + ry * ux;
+      if (along < -pad || along > t.r + pad || Math.abs(perp) > t.w / 2 + pad) return null;
+      const side = perp >= 0 ? 1 : -1;
+      return { x: -uy * side, y: ux * side };
+    }
+    case "cone": {
+      if (d > t.r + pad) return null;
+      let a = Math.atan2(ry, rx) - t.dir;
+      while (a > Math.PI) a -= Math.PI * 2;
+      while (a < -Math.PI) a += Math.PI * 2;
+      if (Math.abs(a) > t.w + 0.2) return null;
+      const side = a >= 0 ? 1 : -1;
+      const ux = Math.cos(t.dir), uy = Math.sin(t.dir);
+      return { x: -uy * side * 0.7 + away.x * 0.3, y: ux * side * 0.7 + away.y * 0.3 };
+    }
+    default:
+      return null;
+  }
+}
+
 export class Player {
   constructor(h) {
     this.h = h;
@@ -473,6 +509,14 @@ export class Player {
     // Running from the law is not a fight unless the step says so.
     const fleeing = s.o?.wanted > 0 && !/defeat|fight|take down|kill|shoot|destroy|clear/i.test(s.guide?.text ?? "");
     this.note(s, foe, tgt);
+    // A telegraphed attack about to land where the player stands: step out of it (after the reaction delay).
+    const threat = !s.o?.vehicle && this.threat(s);
+    if (threat) return this.evade(s, threat);
+    // Weapons that fire by themselves: keep about their reach from the fight instead of walking into it.
+    if (foe && !fleeing && !s.o?.vehicle && s.wpn?.auto && foe.d < Math.max(6, s.wpn.reach * 1.3)) return this.kite(s, foe);
+    // A shut room (its foes keep the doors shut), or a step that will not move while foes remain: hunt them.
+    const hunt = !fleeing && !s.o?.vehicle && this.huntTarget(s);
+    if (hunt && !(foe && foe.d < 2.4)) return this.hunt(s, hunt);
     if (foe && !fleeing && !s.o?.vehicle && (foe.d < (s.view === "side" ? 2.6 : 2.4) || (foe.kind === "boss" && foe.d < 8))) return this.fight(s, foe);
     if (s.o?.vehicle) return this.drive(s, tgt);
     if (tgt && !tgt.escape && dist < this.reachFor(s)) return this.interact(s, tgt);
@@ -480,6 +524,97 @@ export class Player {
     // No marker: hunt the nearest foe (a clear-the-room step), else look around.
     if (foe) return s.view === "side" ? this.sideMove(s, foe) : this.walk(s, foe);
     return this.wander(s);
+  }
+
+  /**
+   * The telegraph whose area holds the player, once the player has seen it for the reaction delay
+   * (--react, default 0.35 s: a person reads the tell, then moves; no frame-perfect dodges). Shapes as
+   * @gen/spec Telegraph: circle and ring (r, w), line and rect (length r, width w, dir), cone (r, half-angle w).
+   */
+  threat(s) {
+    const react = (this.h.opts.react ?? 0.35) * 60;
+    this.tells ??= new Map();
+    const seenNow = new Set();
+    let best = null;
+    for (const f of s.near) {
+      if ((f.kind !== "enemy" && f.kind !== "boss") || !f.tels?.length) continue;
+      for (const t of f.tels) {
+        const key = `${f.id}:${t.shape}:${Math.round(t.dir * 10)}:${Math.round(t.x)}:${Math.round(t.y)}`;
+        seenNow.add(key);
+        if (!this.tells.has(key)) this.tells.set(key, s.tick);
+        if (s.tick - this.tells.get(key) < react) continue;
+        const out = escapeFrom(t, s.x, s.y);
+        if (out && (!best || t.t > best.t.t)) best = { t, foe: f, out };
+      }
+    }
+    for (const k of [...this.tells.keys()]) if (!seenNow.has(k)) this.tells.delete(k);
+    return best;
+  }
+
+  async evade(s, th) {
+    const { h } = this;
+    h.log({ kind: "evade", foe: th.foe.ref, shape: th.t.shape, at: [+s.x.toFixed(2), +s.y.toFixed(2)], to: th.out, tick: s.tick });
+    if (s.view === "side") {
+      await h.keys.hold([th.out.x > 0 ? "KeyD" : "KeyA", "Space"]);
+      await h.waitTicks(16);
+    } else {
+      await h.keys.hold(this.dirKeys(s, th.out.x, th.out.y));
+      await h.waitTicks(14);
+    }
+    await h.keys.release();
+  }
+
+  /** Auto-firing weapons: hold about 70% of the weapon's reach from the foe, circling, backing off when it closes in. */
+  async kite(s, foe) {
+    const { h } = this;
+    const want = s.wpn.ranged ? Math.max(3, Math.min(8, s.wpn.reach * 0.7)) : Math.max(1.4, s.wpn.reach);
+    const dx = foe.x - s.x, dy = foe.y - s.y, d = Math.hypot(dx, dy) || 1;
+    // Circle round it (alternating the side now and then), with a pull in or out to the wanted distance.
+    if (!this.circleSide || s.tick % 600 < 12) this.circleSide = this.circleSide === 1 ? -1 : 1;
+    const radial = d < want * 0.8 ? -1 : d > want * 1.2 ? 1 : 0;
+    let mx = (dx / d) * radial + (-dy / d) * this.circleSide * 0.8, my = (dy / d) * radial + (dx / d) * this.circleSide * 0.8;
+    // Stuck against a wall while circling: turn the other way.
+    if (this.lastKite && Math.hypot(this.lastKite.x - s.x, this.lastKite.y - s.y) < 0.05) {
+      this.circleSide = -this.circleSide;
+      mx = (dx / d) * -1;
+      my = (dy / d) * -1;
+    }
+    this.lastKite = { x: s.x, y: s.y };
+    const keys = s.view === "side" ? [mx > 0 ? "KeyD" : "KeyA"] : this.dirKeys(s, mx, my);
+    await h.keys.hold(keys);
+    await h.waitTicks(12);
+  }
+
+  /** The foe to hunt: a shut room's last foes, or any foe left when the step has not moved for a while. */
+  huntTarget(s) {
+    const stalled = this.progress.episodes >= 1 || (s.tick - this.progress.tick) / 60 > this.h.opts.stuckSec * 0.5;
+    const list = s.seal?.length && (s.sealed || stalled || s.wave) ? s.seal : stalled ? s.near.filter((n) => (n.kind === "enemy" || n.kind === "boss") && n.hp > 0) : [];
+    return [...list].sort((a, b) => a.d - b.d)[0] ?? null;
+  }
+
+  async hunt(s, f) {
+    const { h } = this;
+    const near = s.near.find((n) => n.id === f.id);
+    const H = this.hunting;
+    if (!H || H.id !== f.id) this.hunting = { id: f.id, since: s.tick, best: f.d };
+    else if (f.d < H.best - 0.5) Object.assign(H, { best: f.d, since: s.tick });
+    // Out of reach for a while (it flies, keeps its distance or sits across a gap): shoot it with a
+    // ranged weapon or throw what the game gives, aiming at it.
+    const stuckOnIt = (s.tick - this.hunting.since) / 60 > 4 || (f.z ?? 0) > 0.6;
+    if (stuckOnIt && (s.second?.length || s.wpn?.ranged)) {
+      await this.aim(s, f);
+      if (s.view !== "side" && s.wpn?.aim !== "twin_stick") {
+        await h.keys.hold(this.dirKeys(s, f.x - s.x, f.y - s.y));
+        await h.waitTicks(3);
+      }
+      for (const k of s.wpn?.ranged ? ["KeyJ", ...(s.second ?? [])] : s.second) await h.keys.tap(k, 3);
+      await h.keys.release();
+      await h.waitTicks(6);
+      h.log({ kind: "hunt-ranged", foe: f.ref, d: f.d, tick: s.tick });
+      return;
+    }
+    if (near && near.d < 2.4 && near.los) return this.fight(s, near);
+    return s.view === "side" ? this.sideMove(s, f) : this.walk(s, { area: s.area, x: f.x, y: f.y });
   }
 
   /** What the player is about to do, kept for the stuck report (and logged each slice with --trace). */
@@ -733,17 +868,7 @@ export class Player {
     let keys;
     if (s.view === "side") keys = [dx > 0 ? "KeyD" : "KeyA"];
     else keys = this.dirKeys(s, dx, dy);
-    // Close in, face it, swing. On a telegraph a person gets out of the way: in side view jump (over a
-    // charge, as boss lines tell you to), elsewhere back off a step.
-    if (foe.tel && foe.d < (foe.kind === "boss" ? 6 : 2.5)) {
-      if (s.view === "side") {
-        await h.keys.hold([dx > 0 ? "KeyD" : "KeyA", "Space"]);
-        await h.waitTicks(18);
-        await h.keys.release();
-        return;
-      }
-      keys = this.dirKeys(s, -dx, -dy);
-    }
+    // Close in, face it, swing (a telegraph aimed at the player is stepped out of first: threat/evade).
     const melee = foe.d > 1.4;
     await h.keys.hold(melee ? keys : []);
     if (s.view === "side" && foe.d < 1.6 && Math.abs(dy) < 1) await h.keys.hold([dx > 0 ? "KeyD" : "KeyA"]);
@@ -879,7 +1004,7 @@ export class Player {
     const q = s.quests.filter((x) => x.state === "active").map((x) => `${x.id}#${x.stage}:${x.progress}`).join(",");
     const done = s.quests.filter((x) => x.state === "done").length;
     // A boss losing health or a wave going down is progress too.
-    const sig = `${norm(s.guide?.text)}|${q}|${done}|${s.area}|${s.o?.vehicle ? 1 : 0}|${s.boss ? `${s.boss.phase}:${Math.round(s.boss.hp / Math.max(1, s.boss.maxHp) * 10)}` : ""}|${s.wave ? `${s.wave.n}:${s.wave.remaining}` : ""}`;
+    const sig = `${norm(s.guide?.text)}|${q}|${done}|${s.area}|${s.o?.vehicle ? 1 : 0}|${s.boss ? `${s.boss.phase}:${Math.round(s.boss.hp / Math.max(1, s.boss.maxHp) * 10)}` : ""}|${s.wave ? `${s.wave.n}:${s.wave.remaining}` : ""}|${s.stats?.kills ?? 0}`;
     const t = s.guide?.t;
     const px = s.o?.vx ?? s.x, py = s.o?.vy ?? s.y;
     const dist = t && t.area === s.area ? Math.hypot(t.x - px, t.y - py) : Infinity;

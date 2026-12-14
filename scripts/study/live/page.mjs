@@ -85,7 +85,7 @@ export function snapshot() {
         const py = top ? pe.y : pe.y - pe.h / 2, ey = top ? e.y : e.y - e.h / 2;
         for (let k = 1; k < n && los; k++) if (c.sim.solidAt(pe.x + ((e.x - pe.x) * k) / n, py + ((ey - py) * k) / n)) los = false;
       }
-      if (d < 14) near.push({ los, id: e.id, kind: e.kind, ref: e.ref, x: +e.x.toFixed(2), y: +e.y.toFixed(2), d: +d.toFixed(2), hp: e.hp, flags: e.flags, tel: e.telegraphs?.length || 0 });
+      if (d < 14) near.push({ los, id: e.id, kind: e.kind, ref: e.ref, x: +e.x.toFixed(2), y: +e.y.toFixed(2), d: +d.toFixed(2), hp: e.hp, flags: e.flags, tel: e.telegraphs?.length || 0, tels: (e.telegraphs || []).map((t) => ({ shape: t.shape, x: t.x, y: t.y, r: t.r, w: t.w, dir: t.dir, t: t.t })) });
     }
     near.sort((a, b) => a.d - b.d);
   }
@@ -102,6 +102,22 @@ export function snapshot() {
     dialogue: s.dialogue ? { id: s.dialogue.id, name: s.dialogue.name, text: s.dialogue.text, choices: s.dialogue.choices } : null,
     draft: s.draft, shop: s.shop, boss: s.boss, wave: s.wave, timeLeft: s.timeLeft, deathText: s.deathText ?? "", stats: s.stats,
     near: near.slice(0, 12),
+    // Foes keeping a shut room shut (SimState.sealFoes) and the wave's foes, wherever they are.
+    seal: (s.sealFoes || s.wave?.ids || []).map((id) => s.entities.find((e) => e.id === id)).filter((e) => e && e.hp > 0)
+      .map((e) => ({ id: e.id, kind: e.kind, ref: e.ref, x: +e.x.toFixed(2), y: +e.y.toFixed(2), z: e.z ?? 0, hp: e.hp, d: pe ? +Math.hypot(e.x - pe.x, e.y - pe.y).toFixed(2) : 99 })),
+    sealed: !!s.sealFoes?.length,
+    // The player's main weapon: whether it fires by itself, and its reach in tiles (tuning.ts MELEE_REACH, RANGED_RANGE).
+    wpn: (() => {
+      const w = (c.spec.weapons || []).find((x) => x.id === s.player.weapons.primary);
+      const t5 = (t, v) => t[Math.max(1, Math.min(5, Math.round(v || 3))) - 1];
+      const kind = w?.kind ?? "";
+      const ranged = /ranged|auto_shot|thrown|bomb/.test(kind);
+      return { id: w?.id ?? "", kind, auto: c.spec.player.aim === "auto" || /auto_shot|orbit|aura/.test(kind), ranged, reach: ranged ? t5([6, 8, 10, 13, 16], w?.range) : t5([1.0, 1.3, 1.6, 2.0, 2.5], w?.range), aim: c.spec.player.aim };
+    })(),
+    second: (() => {
+      const ids = [s.player.weapons.secondary, s.player.weapons.special].filter(Boolean);
+      return ids.map((id) => (c.spec.weapons || []).find((x) => x.id === id)).filter((w) => w && /ranged|auto_shot|thrown|bomb|beam/.test(w.kind)).map((w) => w.id === s.player.weapons.secondary ? "KeyK" : "KeyL");
+    })(),
     o: o ? {
       region: o.region, search: o.wanted?.search ?? null, hour: o.clock.hour, phase: o.clock.phase, day: o.clock.day, wanted: o.wanted?.level ?? 0, searching: !!o.wanted?.searching,
       vehicle: o.vehicle ? { ref: o.vehicle.ref, name: o.vehicle.name, kind: o.vehicle.kind, speed: o.vehicle.speed ?? 0, hp: o.vehicle.hp } : null,
