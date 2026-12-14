@@ -9,7 +9,8 @@ import { recordBotSession } from "../record/botSession";
 import { buildWorld } from "@gen/worldgen";
 import { newGameAcc } from "./acc";
 import { baselineFromAcc } from "./baseline";
-import { closedSetFromSpec } from "./closed";
+import { PositionGrid } from "../record/grid";
+import { allowedGridShape, closedSetFromSpec, sanitizeBatch } from "./closed";
 import { memoryFs, runExport, utcDay } from "./export";
 import { summarizeGame } from "./summary";
 import { foldThrough, synthNewSender } from "./testing";
@@ -19,7 +20,10 @@ const spec = FIXTURES.top_lanternfox!;
 const sessions = ([["mid", 1], ["low", 2], ["high", 3]] as const).map(([skill, seed]) =>
   recordBotSession(spec, { skill, seed, header: { g: "lanternfox01", gv: 2, s: `botsessionseed${seed}xx` } }));
 
-const CLOSED = closedSetFromSpec(spec, Object.keys(buildWorld(spec, spec.meta.seed).areas));
+const WORLD = buildWorld(spec, spec.meta.seed);
+const CLOSED = closedSetFromSpec(
+  spec, Object.keys(WORLD.areas), Object.fromEntries(Object.entries(WORLD.areas).map(([id, a]) => [id, { w: a.w, h: a.h }])),
+);
 
 describe("bot sessions through the recorder", () => {
   it("fold into a summary that matches what the bots did", () => {
@@ -60,5 +64,28 @@ describe("bot sessions through the recorder", () => {
     expect(r.games).toEqual(["lanternfox01"]);
     expect(r.read).toBe(batches.length);
     expect(fs.files.has("/t/games/lanternfox01.json")).toBe(true);
+  });
+
+  it("the recorder's grid shape is the closed set's one allowed shape, for every fixture game's areas", () => {
+    for (const [name, f] of Object.entries(FIXTURES)) {
+      const world = buildWorld(f, f.meta.seed);
+      const sizes = Object.fromEntries(Object.entries(world.areas).map(([id, a]) => [id, { w: a.w, h: a.h }]));
+      const closed = closedSetFromSpec(f, Object.keys(world.areas), sizes);
+      const grid = new PositionGrid(world);
+      for (const id of Object.keys(world.areas)) {
+        const z = closed.areaSizes[id]!;
+        expect(grid.shape(id), `${name} ${id}`).toEqual(allowedGridShape(z.w, z.h));
+      }
+    }
+    // And every grid the recorder sent in the bot sessions passes the check unchanged.
+    let grids = 0;
+    for (const s of sessions) {
+      for (const b of s.batches) {
+        const out = sanitizeBatch(b, CLOSED).batch;
+        expect(out.grid ?? []).toEqual(b.grid ?? []);
+        grids += b.grid?.length ?? 0;
+      }
+    }
+    expect(grids).toBeGreaterThan(0);
   });
 });

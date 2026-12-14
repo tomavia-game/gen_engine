@@ -21,7 +21,7 @@ const LABEL: Record<string, Setting | "none"> = {
   "Hollowlight": "haunted", "Hollowmere": "haunted", "Hollowroot": "haunted", "Lanternfall": "haunted", "Lanternwood": "haunted",
   "Cinderwing Peak": "medieval", "Dragonroad": "medieval", "Hoofbeats and Dragonfire": "medieval", "Ride to Greyspire": "medieval", "Sunny and the Dragon": "medieval",
   "Dead Drop": "modern", "Getaway Heat": "modern", "Getaway Hour": "modern", "Kessel Heat": "modern", "Kill the Lights": "modern", "Last Parcel": "modern",
-  "Low Tide Run": "modern", "Neon Debt": "modern", "Neon Repo": "modern", "Night Fare": "modern", "Redline Courier": "modern", "Redline Harbor": "modern",
+  "Low Heat": "modern", "Low Tide Run": "modern", "Neon Debt": "modern", "Neon Repo": "modern", "Night Fare": "modern", "Redline Courier": "modern", "Redline Harbor": "modern",
   "Rooftop Heat": "modern", "Rooftop Static": "modern", "Sodium Nights": "modern", "Two Flags Running": "modern", "Wet Asphalt": "modern", "Rooftop Run": "modern",
   "Hollowfrost Island": "snow", "Rime Island": "snow", "The Whiteout Log": "snow", "Whiteout Isle": "snow", "Whiteout Ledger": "snow",
   "Brine and Glory": "tropical", "Kraken Cove": "tropical", "The Last Lamp": "tropical",

@@ -5,6 +5,7 @@
  * `baselineFromAcc` derives them from an accumulator.
  */
 import { histQuantile } from "./hist";
+import { dict, getOwn } from "./util";
 import type { GameAcc } from "./acc";
 import { bossStats, latestVersion, stageRefs } from "./summary";
 
@@ -26,14 +27,14 @@ export function baselineKey(game: string, version: number): string {
 
 /** A baseline from bot sessions folded into an accumulator: the given version, or the latest. */
 export function baselineFromAcc(acc: GameAcc, version?: number): Baseline | null {
-  const v = version === undefined ? latestVersion(acc)?.[1] : acc.versions[String(version)];
+  const v = version === undefined ? latestVersion(acc)?.[1] : getOwn(acc.versions, String(version));
   if (!v) return null;
-  const stages: Baseline["stages"] = {};
+  const stages: Baseline["stages"] = dict();
   for (const r of stageRefs(v)) {
     const m = histQuantile(r.s.dt, 0.5);
     if (m !== null) stages[`${r.quest}:${r.stage}`] = m;
   }
-  const bosses: Baseline["bosses"] = {};
+  const bosses: Baseline["bosses"] = dict();
   for (const [ref, b] of Object.entries(v.bosses)) {
     const st = bossStats(b);
     if (st.wins <= 0) continue;
