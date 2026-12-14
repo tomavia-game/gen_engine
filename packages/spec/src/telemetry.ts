@@ -202,9 +202,11 @@ export const TelemetryBatch = z.object({
   r: z.enum(["2d", "3d"]),
   cam: z.enum(["overhead", "chase", "first"]).optional(),
   /**
-   * Set by the collector when the browser is driven by automation (navigator.webdriver): the
-   * study's harness and the end-to-end proof play this way. The export keeps such sessions in
-   * a section of their own; they never reach the index, lessons or calibration.
+   * Set by the collector when the browser reports automation (navigator.webdriver): the study's
+   * harness and the end-to-end proof play this way. It is a label the client sets, not proof
+   * that a session was scripted, and it is trusted only to lower what a session counts for: the
+   * export keeps such sessions in a section of their own, never counted as people, and they
+   * never reach the index, lessons or calibration.
    */
   auto: z.literal(true).optional(),
   /**

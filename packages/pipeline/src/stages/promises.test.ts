@@ -64,7 +64,7 @@ const noModels = {
 async function ladder(spec: GameSpec, combat?: string) {
   const d = decompile(spec);
   const run = {
-    host: { env: {} } as unknown as Run["host"], models: noModels, meter: new CostMeter(), clock: realClock, deadline: new Deadline(realClock, 1_200_000),
+    host: { env: {} } as Run["host"], models: noModels, meter: new CostMeter(), clock: realClock, deadline: new Deadline(realClock, 1_200_000),
     prompt: "", gameId: "promises", seed: spec.meta.seed, axes: { ...d.axes, ...(combat ? { combat } : {}) }, preferences: [], log: () => {}, timings: {}, notes: [] as string[],
     progress: async () => {},
     ...(spec.open ? { open: spec.open.family } : {}),

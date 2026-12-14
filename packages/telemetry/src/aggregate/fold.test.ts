@@ -54,16 +54,22 @@ describe("fold", () => {
     expect(v.quits - v.resumes + v.won).toBe(40);
   });
 
-  it("keeps the smallest grid shape whatever the order and counts the others", () => {
+  it("keeps only grids of the area's one allowed shape, so a hostile shape cannot displace honest grids", () => {
     const base = batches.slice(0, 3);
-    const odd = { ...base[1]!, grid: [{ ...base[1]!.grid![0]!, cs: 4, w: 30, h: 20 }] };
+    const tiny = { ...base[1]!, grid: [{ ...base[1]!.grid![0]!, cs: 1, w: 1, h: 1, c: [0, 5] }] };
+    expect(sanitizeBatch(tiny, CLOSED).batch.grid).toBeUndefined();
     const one = newGameAcc(GAME.id);
-    [base[0]!, odd, base[2]!].forEach((b) => foldBatch(one, b));
+    [base[0]!, tiny, base[2]!].forEach((b) => foldBatch(one, b));
     const two = newGameAcc(GAME.id);
-    [base[2]!, base[0]!, odd].forEach((b) => foldBatch(two, b));
+    [base[2]!, base[0]!, tiny].forEach((b) => foldBatch(two, b));
     expect(canonical(one)).toEqual(canonical(two));
-    expect(one.versions["1"]!.grid.field!.cs).toBe(4);
-    expect(one.versions["1"]!.gridDrop).toBe(2);
+    const g = one.versions["1"]!.grid.field!;
+    expect({ cs: g.cs, w: g.w, h: g.h }).toEqual({ cs: base[0]!.grid![0]!.cs, w: base[0]!.grid![0]!.w, h: base[0]!.grid![0]!.h });
+    expect(g.n).toBe(2);
+    expect(one.versions["1"]!.gridDrop).toBe(0);
+    // Cell indices outside the grid go too.
+    const outside = { ...base[0]!, grid: [{ ...base[0]!.grid![0]!, c: [g.w * g.h, 7, 0, 3] }] };
+    expect(sanitizeBatch(outside, CLOSED).batch.grid![0]!.c).toEqual([0, 3]);
   });
 
   it("holds positions back below the session floor", () => {

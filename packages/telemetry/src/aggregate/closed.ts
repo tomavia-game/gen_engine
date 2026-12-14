@@ -13,8 +13,10 @@
  */
 import {
   FALL_WORDS, TELEMETRY_ACTIONS, TELEMETRY_LIMITS, telemetryKindOf,
-  type GameSpec, type TelemetryBatch, type TelemetryEvent, type TelemetryKind,
+  type GameSpec, type TelemetryBatch, type TelemetryEvent, type TelemetryGrid, type TelemetryKind,
 } from "@gen/spec";
+import { gridShape, type GridShape } from "../record/grid";
+import { dict, getOwn } from "./util";
 
 /** What one version of a game allows, taken from its own stored bundle, never from a client. */
 export interface ClosedSet {
@@ -28,6 +30,12 @@ export interface ClosedSet {
   bosses: string[];
   /** Spec ids that can be the cause of a fall: enemies, bosses, vehicles, creatures (and the peds and objects the recorder can name). */
   causes: string[];
+  /**
+   * Size in tiles of each area of the built world (`world.areas[id].w/h`). Grids and tile
+   * coordinates are checked against it; an area without a size here (an open world's district
+   * ids, or a closed set made without sizes) keeps no grid, no fall and no stuck report.
+   */
+  areaSizes: Record<string, { w: number; h: number }>;
   kind: TelemetryKind;
   difficulty: "relaxed" | "standard" | "tough";
 }
@@ -39,28 +47,84 @@ declare const sanitized: unique symbol;
  */
 export type SanitizedBatch = Omit<TelemetryBatch, "build"> & { readonly [sanitized]: true };
 
-export function closedSetFromSpec(spec: GameSpec, areaIds: readonly string[]): ClosedSet {
-  const stages: ClosedSet["stages"] = {};
+/**
+ * The one grid shape the recorder uses for an area of `w` by `h` tiles (record/grid.ts, the same
+ * function), so the closed set and the recorder cannot drift.
+ */
+export function allowedGridShape(w: number, h: number): GridShape {
+  return gridShape(w, h);
+}
+
+/**
+ * `__proto__` is a valid id by the pattern, but it cannot be a key of a JSON object safely
+ * (parsers and spreads treat it as the prototype), so it is never in a closed set: events that
+ * name it are dropped. Every other id (`constructor`, `toString`, ...) is kept; the aggregator's
+ * maps have no prototype.
+ */
+const safeKey = (id: string) => id !== "__proto__";
+
+/**
+ * `areaSizes` (tiles, from the built world: `world.areas[id].w/h`) is optional so older callers
+ * compile; without it no grid, fall or stuck report is kept.
+ */
+export function closedSetFromSpec(
+  spec: GameSpec, areaIds: readonly string[], areaSizes?: Readonly<Record<string, { w: number; h: number }>>,
+): ClosedSet {
+  const stages: ClosedSet["stages"] = dict();
   const main: string[] = [];
-  const missions: ClosedSet["missions"] = {};
+  const missions: ClosedSet["missions"] = dict();
   for (const q of spec.quests) {
+    if (!safeKey(q.id)) continue;
     stages[q.id] = q.stages.map((s) => s.objective.type);
     if (q.main) main.push(q.id);
     if (q.mission) missions[q.id] = q.mission.kind ?? "story";
   }
-  const areas = new Set(areaIds);
-  if (spec.open) for (const r of spec.regions) areas.add(r.id);
-  const bosses = spec.bosses.map((b) => b.id);
+  const areas = new Set(areaIds.filter(safeKey));
+  if (spec.open) for (const r of spec.regions) if (safeKey(r.id)) areas.add(r.id);
+  const sizes: ClosedSet["areaSizes"] = dict();
+  for (const a of [...areas].sort()) {
+    const z = getOwn(areaSizes, a);
+    if (z && Number.isFinite(z.w) && Number.isFinite(z.h) && z.w >= 1 && z.h >= 1) sizes[a] = { w: Math.floor(z.w), h: Math.floor(z.h) };
+  }
+  const bosses = spec.bosses.map((b) => b.id).filter(safeKey);
   const causes = new Set<string>([
     ...spec.enemies.map((e) => e.id), ...bosses,
     ...(spec.vehicles ?? []).map((v) => v.id), ...(spec.creatures ?? []).map((c) => c.id),
     ...(spec.peds ?? []).map((p) => p.id), ...spec.objects.map((o) => o.id),
-  ]);
+  ].filter(safeKey));
   return {
     stages, main: main.sort(), missions, areas: [...areas].sort(), bosses: [...bosses].sort(),
-    causes: [...causes].sort(), kind: telemetryKindOf(spec), difficulty: spec.meta.difficulty ?? "standard",
+    causes: [...causes].sort(), areaSizes: sizes, kind: telemetryKindOf(spec), difficulty: spec.meta.difficulty ?? "standard",
   };
 }
+
+/**
+ * Most events of each kind one batch keeps. A batch covers TELEMETRY_LIMITS.flushSeconds (30)
+ * seconds of play, and the recorder cannot produce more than these in that time (a stuck report
+ * needs 45 seconds without progress, a fall needs the player knocked down and back up), so a
+ * batch over a cap is not real play: the rest are dropped and counted. Some kinds are capped
+ * harder by key: one `begin` (and only in a `seq` 0 batch), one `end`, one first reach
+ * (`stage` with n <= 1) and one first finish (`stage_done` with n <= 1) per stage, one `boss`
+ * event per (boss, attempt), and of the quits not taken back by a resume in the same batch
+ * only the last counts (with at most one resume of an earlier batch's quit).
+ */
+export const BATCH_CAPS = {
+  stage: 40,
+  stage_done: 40,
+  quest_done: 10,
+  mission: 20,
+  fall: 20,
+  stuck: 12,
+  again: 30,
+  boss: 12,
+  help: 20,
+  /** Quit and resume pairs inside one batch (a page hidden and shown again). */
+  quitPairs: 10,
+  restart: 6,
+} as const;
+
+/** Tiles a coordinate may lie outside its area and still be clamped onto its edge; further out the point is not in the area. */
+export const TILE_MARGIN = 8;
 
 const L = TELEMETRY_LIMITS;
 const clamp = (x: number, max: number) => (x > max ? max : x < 0 ? 0 : x);
@@ -72,6 +136,7 @@ const MAX_PRESSES = 5_000;
 
 interface Lookup {
   c: ClosedSet;
+  sizes: Record<string, { w: number; h: number }>;
   main: Set<string>;
   areas: Set<string>;
   bosses: Set<string>;
@@ -82,7 +147,7 @@ const lookups = new WeakMap<ClosedSet, Lookup>();
 function lookup(c: ClosedSet): Lookup {
   let l = lookups.get(c);
   if (!l) {
-    l = { c, main: new Set(c.main), areas: new Set(c.areas), bosses: new Set(c.bosses), causes: new Set(c.causes) };
+    l = { c, sizes: c.areaSizes ?? dict(), main: new Set(c.main), areas: new Set(c.areas), bosses: new Set(c.bosses), causes: new Set(c.causes) };
     lookups.set(c, l);
   }
   return l;
@@ -92,6 +157,21 @@ function lookup(c: ClosedSet): Lookup {
 function kindAt(l: Lookup, q: string | undefined, i: number | undefined): string | null {
   if (q === undefined || i === undefined || !own(l.c.stages, q)) return null;
   return l.c.stages[q]![i] ?? null;
+}
+
+/** A tile coordinate clamped into [0, size - 1], or null when it lies more than TILE_MARGIN outside. */
+function inside(x: number, size: number): number | null {
+  if (x < -TILE_MARGIN || x > size - 1 + TILE_MARGIN) return null;
+  return clamp(x, size - 1);
+}
+
+/** (x, y) clamped into an area of known size, or null when the size is unknown or the point is outside. */
+function pointIn(l: Lookup, a: string, x: number, y: number): { x: number; y: number } | null {
+  const z = getOwn(l.sizes, a);
+  if (!z) return null;
+  const cx = inside(x, z.w);
+  const cy = inside(y, z.h);
+  return cx === null || cy === null ? null : { x: cx, y: cy };
 }
 
 /** The optional `q`, `i`, `k` of an event: kept (with `k` from the spec) when they name a stage of the game, else removed. */
@@ -144,12 +224,19 @@ function event(l: Lookup, ev: TelemetryEvent): TelemetryEvent | null {
     }
     case "fall": {
       if (!l.areas.has(ev.a)) return null;
+      const p = pointIn(l, ev.a, ev.x, ev.y);
+      if (!p) return null;
       const by = FALL.has(ev.by) || l.causes.has(ev.by) ? ev.by : "unknown";
-      return optBoss(l, at(l, { ...ev, by }));
+      return optBoss(l, at(l, { ...ev, ...p, by }));
     }
-    case "stuck":
+    case "stuck": {
       if (!l.areas.has(ev.a)) return null;
-      return at(l, { ...ev, dt: stageS(ev.dt) });
+      const p = pointIn(l, ev.a, ev.x, ev.y);
+      if (!p) return null;
+      const { gx, gy, ...rest } = ev;
+      const g = gx !== undefined && gy !== undefined ? pointIn(l, ev.a, gx, gy) : null;
+      return at(l, { ...rest, ...p, ...(g ? { gx: g.x, gy: g.y } : {}), dt: stageS(ev.dt) });
+    }
     case "again": {
       const ok = ev.what === "area" ? l.areas.has(ev.id) : ev.what === "boss" ? l.bosses.has(ev.id) : own(c.missions, ev.id);
       return ok ? { ...ev, n: counter(ev.n) } : null;
@@ -180,13 +267,15 @@ function event(l: Lookup, ev: TelemetryEvent): TelemetryEvent | null {
  */
 export function sanitizeBatch(batch: TelemetryBatch, closed: ClosedSet): { batch: SanitizedBatch; dropped: number } {
   const l = lookup(closed);
-  const ev: TelemetryEvent[] = [];
+  const clean: TelemetryEvent[] = [];
   let dropped = 0;
   for (const e of batch.ev) {
     const x = event(l, e);
-    if (x) ev.push(x);
+    if (x) clean.push(x);
     else dropped++;
   }
+  const kept = capEvents(clean, batch.seq);
+  dropped += clean.length - kept.length;
   const { build: _build, grid, acts, rebound, fps, auto, cam, ...head } = batch;
   const out: TelemetryBatch = {
     ...head,
@@ -196,10 +285,26 @@ export function sanitizeBatch(batch: TelemetryBatch, closed: ClosedSet): { batch
     ...(auto ? { auto: true as const } : {}),
     played: stageS(batch.played),
     wall: stageS(batch.wall),
-    ev,
+    ev: kept,
   };
-  const grids = (grid ?? []).filter((g) => l.areas.has(g.a))
-    .map((g) => ({ ...g, c: g.c.map((n, j) => (j % 2 === 1 ? clamp(n, L.maxStageSeconds) : n)) }));
+  const grids: TelemetryGrid[] = [];
+  const gridAreas = new Set<string>();
+  for (const g of grid ?? []) {
+    // One grid per area per batch, of exactly the shape the recorder uses for that area's size.
+    const z = l.areas.has(g.a) ? getOwn(l.sizes, g.a) : undefined;
+    if (!z || gridAreas.has(g.a)) continue;
+    const want = gridShape(z.w, z.h);
+    if (g.cs !== want.cs || g.w !== want.w || g.h !== want.h) continue;
+    const cells = want.w * want.h;
+    const c: number[] = [];
+    for (let j = 0; j + 1 < g.c.length; j += 2) {
+      const idx = g.c[j]!;
+      if (idx >= cells) continue;
+      c.push(idx, clamp(g.c[j + 1]!, L.maxStageSeconds));
+    }
+    gridAreas.add(g.a);
+    if (c.length) grids.push({ a: g.a, cs: want.cs, w: want.w, h: want.h, c });
+  }
   if (grids.length) out.grid = grids;
   if (acts) {
     const kept: Record<string, number> = {};
@@ -212,4 +317,67 @@ export function sanitizeBatch(batch: TelemetryBatch, closed: ClosedSet): { batch
   }
   if (fps) out.fps = fps.map((s) => clamp(s, L.maxStageSeconds));
   return { batch: out as SanitizedBatch, dropped };
+}
+
+/**
+ * The events of one batch within BATCH_CAPS, in their order: what one batch can add to a
+ * session's counts is what 30 seconds of play can, so a batch cannot invent sessions, wins,
+ * first reaches or boss fights.
+ */
+function capEvents(ev: readonly TelemetryEvent[], seq: number): TelemetryEvent[] {
+  const keep = ev.map(() => true);
+  const once = new Set<string>();
+  const counts = new Map<string, number>();
+  const capped = (kind: keyof typeof BATCH_CAPS) => {
+    const n = (counts.get(kind) ?? 0) + 1;
+    counts.set(kind, n);
+    return n > BATCH_CAPS[kind];
+  };
+  const first = (key: string) => {
+    if (once.has(key)) return false;
+    once.add(key);
+    return true;
+  };
+  // Quits and resumes: a resume takes back the latest quit before it in the batch.
+  const openQuits: number[] = [];
+  const pairs: [number, number][] = [];
+  const bareResumes: number[] = [];
+  ev.forEach((e, j) => {
+    switch (e.e) {
+      case "begin":
+        keep[j] = seq === 0 && first("begin");
+        return;
+      case "end":
+        keep[j] = first("end");
+        return;
+      case "stage":
+        keep[j] = e.n <= 1 ? first(`stage:${e.q}#${e.i}`) : !capped("stage");
+        return;
+      case "stage_done":
+        keep[j] = e.n <= 1 ? first(`done:${e.q}#${e.i}`) : !capped("stage_done");
+        return;
+      case "boss":
+        keep[j] = first(`boss:${e.ref}#${e.n}`) && !capped("boss");
+        return;
+      case "quit":
+        openQuits.push(j);
+        return;
+      case "resume": {
+        const q = openQuits.pop();
+        if (q === undefined) bareResumes.push(j);
+        else pairs.push([q, j]);
+        return;
+      }
+      default:
+        keep[j] = !capped(e.e);
+    }
+  });
+  // Pairs cancel; past the cap both halves go. Of the quits not taken back only the last
+  // counts, and of the resumes of an earlier batch's quit only the first.
+  pairs.forEach(([q, r], n) => {
+    keep[q] = keep[r] = n < BATCH_CAPS.quitPairs;
+  });
+  openQuits.forEach((j, n) => (keep[j] = n === openQuits.length - 1));
+  bareResumes.forEach((j, n) => (keep[j] = n === 0));
+  return ev.filter((_e, j) => keep[j]);
 }
