@@ -27,7 +27,7 @@ import type { OpenSections } from "../authoring/open";
 import { openContext, registerOpen, type OpenCtx } from "./open/context";
 import { buildBlocks, buildFactions, buildPeds, buildRecipes, buildVehicles, openItemFields } from "./open/tables";
 import { districtFor, ensureHome, openBlock, openLayout, placeFor } from "./open/world";
-import { closeMissions, missionMeta, missionQuests, openOrphanGates, openStageText, settleChoices, settleMissionItems, settleRecipeInputs, settleStages, stageExtras } from "./open/missions";
+import { closeMissions, finaleOnlyWins, missionMeta, missionQuests, openOrphanGates, openStageText, settleChoices, settleMissionItems, settleRecipeInputs, settleStages, stageExtras } from "./open/missions";
 import { carryShopHeals, closeSandbox, closeSurvival, tierPrice } from "./open/closure";
 import { settleAmmo } from "./open/ammo";
 import { fixSeals, raiseSupply, sealFinale, sealPromised } from "./open/seals";
@@ -833,6 +833,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
       fix(`main quest ${mainQuest.id} never asked for the final boss ${finalBoss}; added a stage`);
     }
   }
+  // After the boss stage: a win action before the finale's last stage would skip it.
+  if (openFinale) finaleOnlyWins(quests, fix);
 
   // Quests must be startable: auto, chained, or started by an action somewhere.
   const started = new Set<string>();
