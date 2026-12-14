@@ -186,9 +186,9 @@ export function refreshText(spec: Spec, authored: Spec, opts: { restructured?: b
   rewrites.push(...finalText(spec, authored));
   // #50: promises about mechanics (who gives what, who is fought, what can be lost, what an item does), made true or dropped.
   const world = shippedWorld(spec);
-  // Off until each detector's precision is measured (the lead's review of c864fda6): a false hit
-  // deleted true instructions. Until then the hits are reported as warnings and the text is left alone.
-  if (MECHANIC_REPAIR.on) rewrites.push(...keepMechanicPromises(spec, fallback, world));
+  // Only certain hits, and only of the detectors switched on after their hits were judged (MECHANIC_REPAIR.kinds,
+  // empty by default: the review of c864fda6 showed a false hit deleting true instructions). The rest stay warnings.
+  if (MECHANIC_REPAIR.kinds.size) rewrites.push(...keepMechanicPromises(spec, fallback, world));
   rewrites.push(...dropUnkeptPromises(spec));
   rewrites.push(...enforcePlainText(spec).rewrites);
   // A line still naming something unkept is a warning: the game is sound, the line is only wrong.

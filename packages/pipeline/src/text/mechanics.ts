@@ -1,33 +1,49 @@
 /**
  * Issue #50: text that promises what the game lacks, made true in code. `mechanicPromiseHits`
- * (@gen/verify, mechanics.ts) finds each false sentence and says, where the spec knows it, what is
- * true instead. This pass applies them to the game that ships:
+ * (@gen/verify, mechanics.ts) finds each false sentence, says whether it is `certain`, and, where the
+ * spec knows it, what is true instead. This pass applies the certain hits of the detectors switched
+ * on in `MECHANIC_REPAIR.kinds` to the game that ships:
  *
  * - a sentence with a replacement becomes it ("Pell gives it to you after you free him" -> "Find it
  *   in a chest in Upper Stacks.", "Doc Ilsa gives it to you after your first story mission" -> "You
- *   start with it.");
+ *   start with it."), once per text;
  * - a sentence with a clause to cut loses only that clause (the goal "Defeat the Stag and keep the
  *   Lantern Pumpkins safe until dawn" -> "Defeat the Stag.");
- * - any other false sentence is dropped. A line left empty is rebuilt from the final game (the
- *   caller's `fallback`); a mission description that lost a sentence is led by a summary of its
- *   stages, like `reconcileQuests`; a lose text that lost one says what the engine really ends a
- *   run with (the final boss knocking the player down).
+ * - any other false sentence is dropped, with a following "It ..." sentence that spoke of the same
+ *   thing (logged), unless that sentence is itself an instruction. A mission description that lost
+ *   a sentence is led by a summary of its stages, like `reconcileQuests`; a lose text that lost one
+ *   says where the engine shows it (sim guide/death.ts).
  *
- * Never a new mechanic: nothing here changes what the game does, only what it says. The two engine
- * gaps behind some of these lines (no "currency is experience" mode, no loss on a guarded object
- * without a defend stage) are said plainly in the report instead (docs/feedback/streams/d-controls-promises.md).
+ * What it never does: act on a hit that is not certain (that is a warning in the report); remove the
+ * only sentence of a text that tells the player what to do, where, or what endangers someone they
+ * escort; leave a required text empty (the caller's `fallback` rebuilds it, and when that is empty
+ * too the original stays). After each text is changed the text checks run again (`collectText`'s
+ * required and length rules, `plainTextIssues`); a change that would raise one the text did not
+ * have is taken back and the hit stays a warning.
  *
- * Deterministic and idempotent: a second run on its own output finds nothing to change.
+ * Never a new mechanic: nothing here changes what the game does, only what it says. Deterministic
+ * and idempotent: a second run on its own output changes nothing.
  */
-import { splitSentences, type BuiltWorld, type GameSpec, type Issue } from "@gen/spec";
-import { mechanicMessage, mechanicPromiseHits, type MechanicHit } from "@gen/verify";
+import { inPlace, splitSentences, type BuiltWorld, type GameSpec, type Issue } from "@gen/spec";
+import { collectText, mechanicMessage, mechanicPromiseHits, namesPhrase, plainTextIssues, startsWithVerb, type MechanicHit, type MechanicKind } from "@gen/verify";
 import { buildWorld } from "@gen/worldgen";
 import { clip } from "../util/text";
 import { getText, limits, setText } from "./keys";
 import { questSummary } from "./final";
-import { bossSay } from "./templates";
+import { finalBoss } from "../stages/fixes";
 
 type Spec = GameSpec;
+
+/** Every detector, in the order verify runs them. */
+export const MECHANIC_KINDS: readonly MechanicKind[] = ["gift", "source", "kill", "ability", "guard", "enemy", "effect", "buy"];
+
+/**
+ * The detectors whose certain hits the text pass may act on. Empty: every hit is a warning and the
+ * text is left alone. A detector goes in only after a separate reader judged its hits in the
+ * measured file (docs/feedback/streams/d-controls-mechanic-hits.md, written by
+ * scripts/mechanic-hits.ts) and found no false one. Tests pass their own set.
+ */
+export const MECHANIC_REPAIR: { kinds: ReadonlySet<MechanicKind> } = { kinds: new Set() };
 
 /** The built world a regional game ships with (enemies placed per region); open worlds are read from the spec. */
 export function shippedWorld(spec: Spec): BuiltWorld | undefined {
@@ -39,83 +55,158 @@ export function shippedWorld(spec: Spec): BuiltWorld | undefined {
   }
 }
 
-/** The final boss as the engine's death screen names it (sim guide/death.ts): the win's boss, else the last region's. */
-function finalBossName(spec: Spec): string {
-  const id = spec.win.kind === "boss" && spec.win.ref ? spec.win.ref : [...spec.regions].reverse().find((r) => !!r.boss)?.boss ?? "";
-  const b = spec.bosses.find((x) => x.id === id);
-  if (!b) return "";
-  const said = bossSay(spec, b);
-  return said.charAt(0).toUpperCase() + said.slice(1);
-}
-
-/** What a run really ends with: the lose text is shown when the final boss knocks the player down (sim guide/death.ts). */
+/**
+ * The lose text's lead when its own sentence went: the engine shows the lose text for any fall in the
+ * final boss's region (sim guide/death.ts, `loseTextFits`), to a minion as much as to the boss, so it
+ * names the place, not the boss.
+ */
 export function loseLead(spec: Spec): string {
-  const boss = finalBossName(spec);
-  return boss ? `${boss} knocked you down.` : "You fell.";
+  const boss = finalBoss(spec);
+  const region = spec.regions.find((r) => !!boss && r.boss === boss) ?? [...spec.regions].reverse().find((r) => !!r.boss);
+  return region ? `You fell ${inPlace(region.name)}.` : "You fell.";
 }
 
 const tidy = (s: string) => s.replace(/\s+([.!?,;])/g, "$1").replace(/\s{2,}/g, " ").replace(/,\s*\./g, ".").trim();
 const endStop = (s: string) => (/[.!?]["”]?$/.test(s) ? s : `${s}.`);
+const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-/** The sentence with the hit applied: its replacement, the sentence less the clause, or null (dropped). */
-function applyOne(sentence: string, h: MechanicHit, others: string[]): string | null {
-  if (h.replace) return others.some((o) => o.trim() === h.replace) ? null : h.replace;
-  if (h.clause) {
-    const cut = endStop(tidy(sentence.replace(h.clause, "")));
-    return /[a-z]{3}/i.test(cut.replace(/[.!?]$/, "")) && cut.split(/\s+/).length >= 2 ? cut : null;
-  }
-  return null;
+/** Verbs a player-facing order starts with, beyond the engine's objective verbs (`startsWithVerb`). */
+const ORDER = /^(?:go|head|find|talk|meet|bring|take|get|reach|climb|sprint|run|drive|follow|use|press|hold|hide|sneak|keep|protect|stay|avoid|watch|escape|return|enter|open|search|deliver|wait|look|cross|walk|steal|lose|shake|chase|wreck|defeat|kill|guard|defend|collect|gather|craft|build|buy|sell|pick|grab|save|free|rescue|stop|hit|smash|break|light|fill|feed|tame|plant|catch|cook|ride|jump|dash|dodge|duck|slip|leave|swim|dive|shoot|fight|ask|show|give|speak|visit|board|ring|pull|push|turn|check|mind|beware|don['’]t|do not|never)\b/i;
+/** A line about keeping someone alive: "Do not let the Ravens kill Rook", "keep her alive". */
+const ESCORT = /\b(?:alive|escort|don['’]t let|do not let|never let|keep (?:\w+ )?(?:safe|away|close))\b/i;
+
+/** Whether a text tells the player what to do, where, or what endangers someone they escort. */
+export function instructive(spec: Spec, text: string): boolean {
+  if (!text.trim()) return false;
+  if (ESCORT.test(text)) return true;
+  const clauses = text.split(/[.;:!?,]|\b(?:and|then|but|or|so)\b/i).map((c) => c.trim().replace(/^(?:if|when|once|after|before|while|until|now|first|next|just|please|you must|you need to|you can)\s+/i, "")).filter(Boolean);
+  if (clauses.some((c) => startsWithVerb(c, true) || ORDER.test(c))) return true;
+  const places = [...spec.regions.flatMap((r) => [r.name, ...r.landmarks.map((l) => l.name)]), ...spec.npcs.map((n) => n.name)].filter((n) => n.trim().length >= 3);
+  return places.some((p) => namesPhrase(text, p));
+}
+
+/** What the repair did with one hit (for the report and the measured file). */
+export interface MechanicAction {
+  kind: MechanicKind;
+  path: string;
+  sentence: string;
+  certain: boolean;
+  /** replace | cut | drop: the text changed; keep: a certain hit left alone (why in `detail`); none: not certain or not switched on. */
+  action: "replace" | "cut" | "drop" | "keep" | "none";
+  detail: string;
+}
+
+/** The required-text and plain-text problems of one path, as codes (`text.empty`, `text.too_long`, the plain codes). */
+function issuesAt(spec: Spec, path: string): string[] {
+  const s = collectText(spec).find((x) => x.path === path);
+  const out: string[] = [];
+  if (s?.required && !s.text.trim()) out.push("text.empty");
+  if (s && s.text.length > s.max) out.push("text.too_long");
+  for (const i of plainTextIssues(spec)) if (i.path === path || path.startsWith(`${i.path}.`)) out.push(i.code);
+  return out;
+}
+
+const required = (spec: Spec, path: string) => !!collectText(spec).find((x) => x.path === path)?.required;
+
+/** The words of `sentence` left once the hit's false words are taken out. */
+function residual(sentence: string, h: MechanicHit): string {
+  const claim = (h.clause ?? h.claim ?? sentence).trim();
+  if (claim === sentence.trim()) return "";
+  return sentence.replace(new RegExp(esc(claim), "i"), " ").replace(/^[\s,.;:!?]+|[\s,;:]+$/g, "").trim();
 }
 
 /**
- * Apply every mechanic hit to `spec`. `fallback(path)`: the caller's rebuild of a line left empty
- * (stale.ts `fallback`). Mutates `spec`; returns the rewrites made, one line each.
+ * Apply the certain hits of `kinds` to `spec`. `fallback(path)`: the caller's rebuild of a line left
+ * empty (stale.ts `fallback`). Mutates `spec`; returns the rewrites made (one line each) and what
+ * happened to every hit, acted on or not.
  */
-/**
- * Whether the text pass rewrites or drops what the mechanic detectors flag. Off: the detectors
- * only warn. It goes on per detector once that detector has no false hit in the measured file
- * (docs/feedback/streams/d-controls-promises.md); the tests of the repair switch it on themselves.
- */
-export const MECHANIC_REPAIR = { on: false };
-
-export function keepMechanicPromises(spec: Spec, fallback: (spec: Spec, path: string) => string, world: BuiltWorld | undefined = shippedWorld(spec)): string[] {
-  const out: string[] = [];
+export function repairMechanicPromises(
+  spec: Spec,
+  fallback: (spec: Spec, path: string) => string,
+  world: BuiltWorld | undefined = shippedWorld(spec),
+  kinds: ReadonlySet<MechanicKind> = MECHANIC_REPAIR.kinds,
+): { rewrites: string[]; actions: MechanicAction[] } {
+  const rewrites: string[] = [];
+  const actions: MechanicAction[] = [];
   const max = limits(spec);
+  // Hits refused once (an instruction, a required text) are not tried again in the second round.
+  const refused = new Set<string>();
+  const key = (h: { path: string; sentence: string }) => `${h.path}\u0000${h.sentence}`;
   // A replacement can make a line that names something else false; two rounds settle it.
   for (let round = 0; round < 2; round++) {
-    const hits = mechanicPromiseHits(spec, world);
+    const all = mechanicPromiseHits(spec, world);
+    if (round === 0) for (const h of all) if (!h.certain || !kinds.has(h.kind)) actions.push({ kind: h.kind, path: h.path, sentence: h.sentence, certain: h.certain, action: "none", detail: h.certain ? "detector not switched on" : "not certain" });
+    const hits = all.filter((h) => h.certain && kinds.has(h.kind) && !refused.has(key(h)));
     if (!hits.length) break;
-    const emptyIntro: number[] = [];
     const byPath = new Map<string, MechanicHit[]>();
     for (const h of hits) byPath.set(h.path, [...(byPath.get(h.path) ?? []), h]);
     for (const [path, hs] of byPath) {
       const cur = getText(spec, path);
       if (cur === undefined) continue;
+      const parts = splitSentences(cur);
+      const hitOf = (s: string) => hs.find((x) => x.sentence === s);
+      // Instructions the text keeps whatever happens: its sentences no hit is about, and a mission's stage summary.
+      const isQuestDesc = /^quests\[\d+\]\.desc$/.test(path);
+      const steady = isQuestDesc || parts.some((s) => !hitOf(s) && instructive(spec, s));
       const kept: string[] = [];
+      const local: MechanicAction[] = [];
+      const lines: string[] = [];
       let dropped = false;
       let firstDropped = false;
-      let after = false;
-      const parts = splitSentences(cur);
+      let after: MechanicHit | null = null;
       for (const [k, s] of parts.entries()) {
-        const h = hs.find((x) => x.sentence === s);
+        const h = hitOf(s);
         if (!h) {
-          // "It blocks Ink Shots" after a dropped "Take this Book Shield" speaks of what is no longer there.
-          if (after && /^(?:it|they|this|these)\b/i.test(s)) continue;
+          // "It blocks Ink Shots" after a dropped "Take this Book Shield" speaks of what is no longer there; an order stays.
+          if (after && /^(?:it|they|this|these)\b/i.test(s) && !instructive(spec, s)) {
+            lines.push(`${path}: dropped "${s}" with the sentence before it`);
+            continue;
+          }
           // "Then defeat the Stag" after a dropped sentence reads on from nothing.
           kept.push(after ? s.replace(/^(?:then|and|but|so|also),?\s+(\w)/i, (_m, c: string) => c.toUpperCase()) : s);
-          after = false;
+          after = null;
           continue;
         }
-        const next = applyOne(s, h, parts);
-        if (next === null) { dropped = true; after = true; if (k === 0) firstDropped = true; }
-        else { kept.push(next); after = false; }
-        out.push(`${path}: ${next === null ? "dropped" : `"${s}" -> "${next}"`} (${mechanicMessage(h).message.replace(/^"[^"]*" /, "").replace(/\.$/, "")})`);
+        const why = mechanicMessage(h).message.replace(/^"[^"]*" /, "").replace(/\.$/, "");
+        const act = (action: MechanicAction["action"], detail: string) => local.push({ kind: h.kind, path, sentence: s, certain: true, action, detail });
+        if (h.replace) {
+          // Said once: a second false sentence with the same truth goes (finding 5: "You start with it. You start with it.").
+          const already = [...kept, ...parts.filter((p) => !hitOf(p))].some((o) => o.trim() === h.replace);
+          if (already) { act("drop", `the text already says "${h.replace}"`); lines.push(`${path}: dropped "${s}" (${why}; the text already says "${h.replace}")`); dropped = true; after = null; if (k === 0) firstDropped = true; continue; }
+          kept.push(h.replace);
+          act("replace", h.replace);
+          lines.push(`${path}: "${s}" -> "${h.replace}" (${why})`);
+          after = null;
+          continue;
+        }
+        if (h.clause) {
+          const cut = endStop(tidy(s.replace(h.clause, "")));
+          if (/[a-z]{3}/i.test(cut.replace(/[.!?]$/, "")) && cut.split(/\s+/).length >= 2) {
+            kept.push(cut);
+            act("cut", h.clause.trim());
+            lines.push(`${path}: "${s}" -> "${cut}" (${why})`);
+            after = null;
+            continue;
+          }
+        }
+        // Dropped, unless what is left of it is the text's only instruction.
+        if (!steady && instructive(spec, residual(s, h))) {
+          kept.push(s);
+          act("keep", "the only instruction in the text");
+          refused.add(key(h));
+          after = null;
+          continue;
+        }
+        act("drop", "");
+        lines.push(`${path}: dropped "${s}" (${why})`);
+        dropped = true;
+        after = h;
+        if (k === 0) firstDropped = true;
       }
       let text = kept.join(" ").trim();
-      const q = /^quests\[(\d+)\]\.desc$/.exec(path);
-      if (dropped && q && (firstDropped || text.length < 40)) {
+      if (dropped && isQuestDesc && (firstDropped || text.length < 40)) {
         // The instruction went: the summary of the final stages leads, as reconcileQuests writes it; what else the writer said follows while it fits.
-        const quest = spec.quests[Number(q[1])]!;
+        const quest = spec.quests[Number(/\d+/.exec(path)![0])]!;
         const room = (max.get(path) ?? 200) - (text ? text.length + 1 : 0);
         const lead = room >= 40 ? questSummary(spec, quest, room) : "";
         text = lead && !text.startsWith(lead) ? `${lead}${text ? ` ${text}` : ""}` : text || questSummary(spec, quest);
@@ -123,21 +214,42 @@ export function keepMechanicPromises(spec: Spec, fallback: (spec: Spec, path: st
         const lead = loseLead(spec);
         text = text.startsWith(lead) ? text : `${lead}${text ? ` ${text}` : ""}`;
       }
-      if (!text && /^text\.intro\[\d+\]$/.test(path)) { emptyIntro.push(Number(/\d+/.exec(path)![0])); continue; }
-      if (!text) text = fallback(spec, path);
+      // A required text is never left empty: rebuilt from the final game, else the original stays.
+      if (!text && required(spec, path)) {
+        text = fallback(spec, path);
+        if (!text) {
+          for (const a of local) if (a.action !== "keep") (a.action = "keep"), (a.detail = "a required text would be left empty");
+          for (const h of hs) refused.add(key(h));
+          actions.push(...local);
+          continue;
+        }
+      }
       text = clip(text, max.get(path) ?? 240);
-      if (text !== cur) setText(spec, path, text);
-    }
-    // An intro line with nothing true left goes; the briefing keeps at least one line.
-    if (emptyIntro.length) {
-      spec.text.intro = spec.text.intro.filter((_, k) => !emptyIntro.includes(k));
-      if (!spec.text.intro.length) spec.text.intro = [fallback(spec, "text.intro[0]")].filter(Boolean);
+      if (text === cur) { actions.push(...local); continue; }
+      // The text checks again: a change that raises a problem the text did not have is taken back.
+      const was = new Set(issuesAt(spec, path));
+      setText(spec, path, text);
+      const fresh = issuesAt(spec, path).filter((c) => !was.has(c));
+      if (fresh.length) {
+        setText(spec, path, cur);
+        for (const a of local) if (a.action !== "keep") (a.action = "keep"), (a.detail = `taken back: the change raised ${fresh.join(", ")}`);
+        for (const h of hs) refused.add(key(h));
+        actions.push(...local);
+        continue;
+      }
+      actions.push(...local);
+      rewrites.push(...lines);
     }
   }
-  return out;
+  return { rewrites, actions };
 }
 
-/** What is still promised and not kept after the pass (should be none): warnings for the report. */
+/** `repairMechanicPromises`, returning only the rewrites (what `refreshText` reports). */
+export function keepMechanicPromises(spec: Spec, fallback: (spec: Spec, path: string) => string, world: BuiltWorld | undefined = shippedWorld(spec), kinds: ReadonlySet<MechanicKind> = MECHANIC_REPAIR.kinds): string[] {
+  return repairMechanicPromises(spec, fallback, world, kinds).rewrites;
+}
+
+/** What is still promised and not kept after the pass: warnings for the report. */
 export function mechanicLeft(spec: Spec, world: BuiltWorld | undefined = shippedWorld(spec)): Issue[] {
   return mechanicPromiseHits(spec, world).map((h) => {
     const m = mechanicMessage(h);
