@@ -1,0 +1,178 @@
+{
+  "slug": "pumpkin-watch",
+  "site": "https://gen-engine-ten.vercel.app",
+  "via": "web",
+  "model": "default",
+  "startedAt": 1797253815309,
+  "modelOffered": true,
+  "modelSent": "default",
+  "intakeStatus": 201,
+  "jobId": "iwgprd7tzkm4bisy",
+  "intakeMs": 3589,
+  "notice": null,
+  "difficultyOffered": true,
+  "matureAsked": false,
+  "controls": {
+    "asked": {
+      "preset": "wasd",
+      "touch": {
+        "stick": "right",
+        "size": "medium"
+      }
+    },
+    "steps": [
+      {
+        "did": "keyboard layout wasd",
+        "status": ""
+      },
+      {
+        "did": "touch stick right",
+        "status": ""
+      },
+      {
+        "did": "touch size medium",
+        "status": ""
+      }
+    ],
+    "kind": "top",
+    "summary": "Stick on the right",
+    "status": "",
+    "issues": null
+  },
+  "answersNotOffered": [
+    "no question \"structure\"",
+    "no question \"combat\"",
+    "no question \"progression\""
+  ],
+  "answers": {
+    "difficulty": "standard",
+    "view": "top",
+    "genre": "survivor_arena",
+    "length": "quick",
+    "tone": "spooky"
+  },
+  "buildStartedAt": 1797253823908,
+  "startBody": {
+    "answers": {
+      "view": "top",
+      "genre": "survivor_arena",
+      "length": "quick",
+      "difficulty": "standard",
+      "tone": "spooky"
+    },
+    "review": true,
+    "controls": {
+      "touch": {
+        "stick": "right"
+      }
+    }
+  },
+  "controlsSent": {
+    "touch": {
+      "stick": "right"
+    }
+  },
+  "changesSent": 1,
+  "changesShown": "What we changed to make it playable\n\nThe game differs from what you asked for in these ways:\n\nThe boss now called \"Autumn Moon Stag\" was renamed, because the name first written for it belongs to an existing game.",
+  "play": {
+    "playNowShown": true,
+    "titleShown": true,
+    "titleMs": 579,
+    "creator": {
+      "reviseButton": true,
+      "controlsSave": true,
+      "inGallery": true,
+      "galleryNote": true,
+      "contentNotice": false,
+      "privateTag": false
+    },
+    "reviseLabel": "Edit game, 3 of 3 edits left",
+    "published": true,
+    "version": 1
+  },
+  "published": true,
+  "version": 1,
+  "finishedAt": 1797253936771,
+  "shots": {
+    "asked": 1,
+    "uploaded": 1,
+    "status": [
+      200
+    ],
+    "askedAt": 1797253890732,
+    "started": {
+      "status": 200,
+      "afterAskMs": 302
+    }
+  },
+  "status": "done",
+  "gameId": "jxkh2ypzuwx9u2r3",
+  "cost": {
+    "usd": 0.7513000000000001,
+    "tokensIn": 224686,
+    "tokensOut": 16403,
+    "images": 1
+  },
+  "changes": [
+    "The boss now called \"Autumn Moon Stag\" was renamed, because the name first written for it belongs to an existing game."
+  ],
+  "stages": [
+    {
+      "id": "intake",
+      "label": "Reading your idea",
+      "status": "done",
+      "ms": 3228
+    },
+    {
+      "id": "brief",
+      "label": "Designing the game",
+      "status": "done",
+      "note": "Building the plan you approved",
+      "ms": 8
+    },
+    {
+      "id": "skeleton",
+      "label": "Planning the world",
+      "status": "done",
+      "note": "Building the world",
+      "ms": 11863
+    },
+    {
+      "id": "fill",
+      "label": "Writing, casting and painting",
+      "status": "done",
+      "note": "Checking the game's text",
+      "ms": 10325
+    },
+    {
+      "id": "assets",
+      "label": "Choosing the art",
+      "status": "done",
+      "note": "Finding art",
+      "ms": 23964
+    },
+    {
+      "id": "verify",
+      "label": "Playtesting",
+      "status": "done",
+      "note": "Playing the game",
+      "ms": 13076
+    },
+    {
+      "id": "repair",
+      "label": "Fixing what the playtest found",
+      "status": "done",
+      "note": "Playtested",
+      "ms": 12664
+    },
+    {
+      "id": "publish",
+      "label": "Packaging",
+      "status": "done",
+      "note": "Ready",
+      "ms": 26314
+    }
+  ],
+  "jobModel": "default",
+  "buildMs": 112863
+}

@@ -1,0 +1,115 @@
+{
+  "plan": {
+    "title": "Fog and Rye",
+    "pitch": "Run liquor through a foggy harbour, shoot it out with the Crane Gang, and take your docks back. You are Cal Rourke, a bootlegger just out of prison after five years for a job the Crane Gang framed you for. You want your docks and your warehouse back, but Silas Crane owns the piers, the police and half the town.",
+    "loop": "Steal a truck, haul crates past patrols, and win twin-stick gunfights in the streets. Every job pays for better guns and opens more of the town.",
+    "view": "open",
+    "camera": "overhead",
+    "places": [
+      {
+        "name": "Tallow Row",
+        "about": "Home streets: steal your first truck, buy a revolver, learn one wanted star."
+      },
+      {
+        "name": "Gull Wharf",
+        "about": "Crane turf on the piers: crate runs and the first gang shootout."
+      },
+      {
+        "name": "Bank Hill",
+        "about": "Police heartland: chase a Crane runner past riot squads and snipers."
+      },
+      {
+        "name": "Cannery Flats",
+        "about": "Sealed Crane stronghold: tail the bookkeeper, burn the stills before time runs out."
+      },
+      {
+        "name": "Crane Cannery",
+        "about": "Fight floor by floor through guards, rest, then kill Silas Crane."
+      }
+    ],
+    "cast": [
+      {
+        "name": "Cal Rourke",
+        "role": "You",
+        "about": "Cal wants Gull Wharf and the Harlan Warehouse back, and Silas Crane dead for the five years he stole."
+      },
+      {
+        "name": "Ma Dolan",
+        "role": "giver",
+        "about": "Ma wants Cal to rebuild the liquor trade so she can pay her debts, and to never learn she sold him out."
+      },
+      {
+        "name": "Nell Vance",
+        "role": "giver and ally",
+        "about": "Nell wants the Crane Gang off Gull Wharf so her dockers can work without paying for it."
+      },
+      {
+        "name": "Iggy Sloane",
+        "role": "shopkeeper",
+        "about": "Iggy wants steady customers and the full set of Brass Bottle Caps, and wants no trouble at his door."
+      },
+      {
+        "name": "Silas Crane",
+        "role": "rival",
+        "about": "Silas wants Cal gone for good and the whole harbour under his name."
+      },
+      {
+        "name": "Captain Shaw",
+        "role": "corrupt police captain",
+        "about": "Shaw wants the Crane Ledger so he can bury his own name in it and squeeze Silas."
+      },
+      {
+        "name": "Knox Varga",
+        "role": "boss's lieutenant",
+        "about": "Knox wants to hold Pier Six and prove to Silas Crane he deserves the cannery."
+      },
+      {
+        "name": "Lefty Moss",
+        "role": "informant",
+        "about": "Lefty wants cash and a ticket out of town before Captain Shaw finds out he talks."
+      },
+      {
+        "name": "Otis Pike",
+        "role": "Crane bookkeeper",
+        "about": "Otis wants to keep his books straight and his head on his shoulders."
+      }
+    ],
+    "story": [
+      {
+        "title": "Out and Owed",
+        "about": "You are out of prison and broke. Work for Ma Dolan at the Lamp Tavern in Tallow Row to get back on your feet. Missions: Borrowed Truck, Rye to Pier Six, The Foghorn Tower."
+      },
+      {
+        "title": "Lead and Paper",
+        "about": "Ma Dolan sold you to Silas Crane, so now you work with Nell Vance to take Gull Wharf and the Harlan Warehouse back. Missions: Pier Six Shootout, The Captain's Price, Runner on Bank Hill, Harlan Warehouse."
+      },
+      {
+        "title": "Cannery Fire",
+        "about": "Silas Crane took Ma Dolan to Cannery Flats, so tail his bookkeeper, burn his stills and take the Cannery Key. Missions: Tail the Bookkeeper, Burn the Stills."
+      },
+      {
+        "title": "King of the Cannery",
+        "about": "Open the Cannery Gate with the Cannery Key, fight floor by floor past the Cannery Guards on the Gutting Floor, and kill Silas Crane in Crane's Office."
+      }
+    ],
+    "systems": [
+      "Cars and bikes to steal and drive",
+      "Police and a wanted level",
+      "Gangs that hold their own turf",
+      "Guns, ammo and money to spend",
+      "Buildings you can go into and search",
+      "Rooftops to climb, with ladders, jumps and zip lines",
+      "Hidden stashes, a collectible to hunt down and notes to read",
+      "People in the street you can talk to and rob",
+      "Things that happen in the street without a mission",
+      "Allies who follow you and fight beside you",
+      "Sneaking past guards and tailing targets",
+      "Side jobs for cash: fares, deliveries and bounties",
+      "Places to buy that become safehouses and pay income",
+      "Body armour that soaks up hits",
+      "A story in 3 acts with 2 endings"
+    ],
+    "minutes": 30
+  },
+  "planRound": 0
+}

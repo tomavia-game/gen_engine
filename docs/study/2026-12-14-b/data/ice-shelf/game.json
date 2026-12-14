@@ -1,0 +1,17 @@
+{
+  "id": "aga5muf6ksydf9gb",
+  "title": "Last Light Ice",
+  "tagline": "Gather scrap, craft tools and fight through the ice to raise the Radio Mast before the long night.",
+  "synopsis": "You are Dr. Ines Vale, a polar researcher stranded on the ice after your ship sank. Gather Driftwood and Scrap Metal, craft tools and a Salvage Pick, and fish and hunt for food while you push across the Drift Fields and Crevasse Hills. Repair the Radio Mast on Mast Ridge, then defeat the Night Bear at Storm Peak.",
+  "view": "top",
+  "render": "3d",
+  "version": 1,
+  "specUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/aga5muf6ksydf9gb/v1/bundle.json",
+  "assetsUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/aga5muf6ksydf9gb/v1/assets.json",
+  "thumbUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/aga5muf6ksydf9gb/a/e7ba26e2ea-titlecard.jpg",
+  "published": true,
+  "createdAt": 1797253770171,
+  "open": true,
+  "difficulty": "standard",
+  "contentVersion": 1
+}

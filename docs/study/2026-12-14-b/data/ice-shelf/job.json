@@ -1,0 +1,983 @@
+{
+  "id": "ddw7mumvp6f99e34",
+  "status": "done",
+  "prompt": "A survival game on an arctic ice shelf. My research ship has sunk and I am alone. Gather driftwood, ice and scrap from the wreck, craft tools, build a shelter that keeps me warm at night, fish through the ice and hunt for food, and finally repair the radio mast on the far ridge to call for rescue before the long night comes.",
+  "summary": "Alone on a sunken research ship's ice shelf, you gather, craft, build a warm shelter, fish and hunt, then fix a radio mast before the long night.",
+  "questions": [
+    {
+      "id": "genre",
+      "text": "What kind of game should it be?",
+      "options": [
+        {
+          "id": "city_sandbox",
+          "label": "City of crime",
+          "hint": "Roam a whole city: take jobs, steal cars, lose the police and take on the gangs."
+        },
+        {
+          "id": "survival_sandbox",
+          "label": "Gather, craft and build",
+          "hint": "Chop, mine and build a home in the wilds; better tools open new lands and nights get dangerous."
+        },
+        {
+          "id": "open_adventure",
+          "label": "Open adventure",
+          "hint": "Roam a big land of your choosing, take missions from the people you meet and ride to the final battle."
+        }
+      ],
+      "default": "survival_sandbox",
+      "kind": "one",
+      "group": "World",
+      "help": "Decides the kind of game: how it is laid out, the enemies and the bosses.",
+      "advanced": true
+    },
+    {
+      "id": "camera",
+      "text": "How should the camera follow you?",
+      "options": [
+        {
+          "id": "overhead",
+          "label": "From above",
+          "hint": "A raised view of you and the streets around: the widest view, easiest for driving and building."
+        },
+        {
+          "id": "chase",
+          "label": "Behind your shoulder",
+          "hint": "Third person, just behind you; turn the view with the mouse or right stick."
+        },
+        {
+          "id": "first",
+          "label": "Through your eyes",
+          "hint": "First person: look around with the mouse or right stick and aim where you look."
+        }
+      ],
+      "default": "first",
+      "kind": "one",
+      "group": "World",
+      "help": "The camera the game starts in."
+    },
+    {
+      "id": "size",
+      "text": "How big should the world be?",
+      "options": [
+        {
+          "id": "S",
+          "label": "Compact",
+          "hint": "A few close districts, quick to cross on foot."
+        },
+        {
+          "id": "M",
+          "label": "Roomy",
+          "hint": "Districts worth a ride between them."
+        },
+        {
+          "id": "L",
+          "label": "Sprawling",
+          "hint": "A big map with long rides and more to find off the road."
+        }
+      ],
+      "default": "M",
+      "kind": "one",
+      "group": "World",
+      "help": "How big the world is and how far apart its districts are.",
+      "advanced": true
+    },
+    {
+      "id": "combat",
+      "text": "How do you want to fight?",
+      "options": [
+        {
+          "id": "close",
+          "label": "Up close",
+          "hint": "Swords, claws or a trusty lantern: strike, dodge, strike again."
+        },
+        {
+          "id": "ranged",
+          "label": "From a distance",
+          "hint": "Bows, spells or blasters: keep your distance and aim."
+        },
+        {
+          "id": "mixed",
+          "label": "A bit of both",
+          "hint": "A close-range main attack plus something to throw or shoot."
+        },
+        {
+          "id": "hands_free",
+          "label": "Automatic",
+          "hint": "Your attacks fire by themselves; you focus on moving and choosing upgrades."
+        },
+        {
+          "id": "none",
+          "label": "No fighting",
+          "hint": "Sneak, explore, solve and talk your way through."
+        }
+      ],
+      "default": "mixed",
+      "kind": "one",
+      "group": "Play",
+      "help": "Decides the weapons you get and how you aim them.",
+      "advanced": true
+    },
+    {
+      "id": "length",
+      "text": "How long should one playthrough be?",
+      "options": [
+        {
+          "id": "standard",
+          "label": "An evening snack",
+          "hint": "About ten to fifteen minutes with a proper ending."
+        },
+        {
+          "id": "quick",
+          "label": "A quick game",
+          "hint": "About five to eight minutes: a coffee-break adventure."
+        },
+        {
+          "id": "long",
+          "label": "Something to sink into",
+          "hint": "Twenty to thirty minutes with more places and secrets."
+        }
+      ],
+      "default": "standard",
+      "kind": "one",
+      "group": "Play",
+      "help": "Sets the play time, and with it the number of places and quests."
+    },
+    {
+      "id": "difficulty",
+      "text": "How challenging should it be?",
+      "options": [
+        {
+          "id": "relaxed",
+          "label": "Relaxed",
+          "hint": "For someone new to games. Gentle enemies, plenty of second chances."
+        },
+        {
+          "id": "standard",
+          "label": "Balanced",
+          "hint": "For someone who plays now and then. A fair challenge most players finish."
+        },
+        {
+          "id": "tough",
+          "label": "Tough",
+          "hint": "For practised players. Hard fights and tricky jumps."
+        }
+      ],
+      "default": "standard",
+      "kind": "one",
+      "group": "Play",
+      "help": "Sets how forgiving fights and timers are. The game is playtested with this setting before you get it."
+    },
+    {
+      "id": "narrative",
+      "text": "How much story do you want?",
+      "options": [
+        {
+          "id": "light",
+          "label": "Just the action",
+          "hint": "A line or two to set the scene, then straight to playing."
+        },
+        {
+          "id": "some",
+          "label": "A little story",
+          "hint": "A few characters, a goal worth caring about and a satisfying ending."
+        },
+        {
+          "id": "rich",
+          "label": "Story first",
+          "hint": "Memorable characters, side quests and a choice that changes the ending."
+        }
+      ],
+      "default": "some",
+      "kind": "one",
+      "group": "Story",
+      "help": "Decides how many characters, conversations and side quests there are.",
+      "advanced": true
+    },
+    {
+      "id": "tone",
+      "text": "Should the ice feel lonely and tense, or calm and quietly hopeful?",
+      "options": [
+        {
+          "id": "intense",
+          "label": "Lonely and tense",
+          "hint": "Storms and cold nights press on you, with pounding music."
+        },
+        {
+          "id": "bittersweet",
+          "label": "Quiet and hopeful",
+          "hint": "A wistful, slower journey that ends on a hopeful note."
+        },
+        {
+          "id": "mysterious",
+          "label": "Eerie and mysterious",
+          "hint": "Fog and hidden wreck secrets across the ice."
+        }
+      ],
+      "default": "intense",
+      "kind": "one",
+      "group": "Story",
+      "help": "Sets the look, the music and the mood of the writing."
+    },
+    {
+      "id": "notes",
+      "text": "Anything else we should know?",
+      "options": [],
+      "default": "",
+      "kind": "text",
+      "max": 600,
+      "group": "Story",
+      "help": "A character, a place, a rule, a twist: we follow it where it fits the game."
+    },
+    {
+      "id": "features",
+      "text": "Which extra systems should the world have?",
+      "options": [
+        {
+          "id": "secrets",
+          "label": "Hidden stashes",
+          "hint": "Hidden stashes and collectibles reward exploring off the roads."
+        },
+        {
+          "id": "street_events",
+          "label": "Things that happen without a mission",
+          "hint": "Things happen without a mission: muggings, ambushes, people asking for help, supply crates, travelling traders."
+        },
+        {
+          "id": "companions",
+          "label": "Allies who follow you",
+          "hint": "Allies who follow the player and fight beside them."
+        },
+        {
+          "id": "hunger",
+          "label": "Hunger and cooking",
+          "hint": "Hunger and food: hunt, cook and eat to stay strong."
+        },
+        {
+          "id": "farming",
+          "label": "Farming",
+          "hint": "Plant seeds and harvest crops."
+        },
+        {
+          "id": "animals",
+          "label": "Animals to hunt and tame",
+          "hint": "Wild animals to hunt and tame, pets and steeds."
+        },
+        {
+          "id": "fishing",
+          "label": "Fishing",
+          "hint": "Catch fish with a rod."
+        }
+      ],
+      "default": "hunger,farming,animals,fishing,secrets",
+      "kind": "many",
+      "max": 7,
+      "group": "Systems",
+      "help": "Optional systems for the open world. Anything left unticked is left out.",
+      "advanced": true
+    }
+  ],
+  "stages": [
+    {
+      "id": "intake",
+      "label": "Reading your idea",
+      "status": "done",
+      "ms": 4252
+    },
+    {
+      "id": "brief",
+      "label": "Designing the game",
+      "status": "done",
+      "note": "Building the plan you approved",
+      "ms": 38
+    },
+    {
+      "id": "skeleton",
+      "label": "Planning the world",
+      "status": "done",
+      "note": "Building the world",
+      "ms": 28948
+    },
+    {
+      "id": "fill",
+      "label": "Writing, casting and painting",
+      "status": "done",
+      "note": "Checking the game's text",
+      "ms": 53907
+    },
+    {
+      "id": "assets",
+      "label": "Choosing the art",
+      "status": "done",
+      "note": "Finding art",
+      "ms": 128544
+    },
+    {
+      "id": "verify",
+      "label": "Playtesting",
+      "status": "done",
+      "note": "Playing the game",
+      "ms": 64558
+    },
+    {
+      "id": "repair",
+      "label": "Fixing what the playtest found",
+      "status": "done",
+      "note": "Playtested",
+      "ms": 63992
+    },
+    {
+      "id": "publish",
+      "label": "Packaging",
+      "status": "done",
+      "note": "Ready",
+      "ms": 41226
+    }
+  ],
+  "pct": 100,
+  "reveal": {
+    "title": "Last Light Ice",
+    "tagline": "Gather wreck scrap, craft tools and fix the radio mast before the long night falls.",
+    "cast": [
+      "Dr. Ines Vale",
+      "Tomas Hale",
+      "Pip",
+      "Radio Voice",
+      "Brann",
+      "Sela"
+    ],
+    "regions": [
+      "Wreck Shore",
+      "Drift Fields",
+      "Crevasse Hills",
+      "Mast Ridge",
+      "Storm Peak"
+    ],
+    "notes": [
+      "Every night is longer and colder than the last",
+      "Torchlight keeps the Frost Wisps away from your shelter",
+      "Feed Pip a fish and you will not be alone"
+    ],
+    "titleCardUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/aga5muf6ksydf9gb/a/e7ba26e2ea-titlecard.jpg"
+  },
+  "cost": {
+    "usd": 1.423,
+    "tokensIn": 688962,
+    "tokensOut": 69771,
+    "images": 2
+  },
+  "createdAt": 1797253422829,
+  "updatedAt": 1797253770292,
+  "answers": {
+    "genre": "survival_sandbox",
+    "camera": "first",
+    "size": "M",
+    "combat": "mixed",
+    "length": "standard",
+    "difficulty": "standard",
+    "narrative": "some",
+    "tone": "intense",
+    "notes": "",
+    "features": "secrets,hunger,animals,fishing"
+  },
+  "review": true,
+  "gameId": "aga5muf6ksydf9gb",
+  "plan": {
+    "title": "Last Light Ice",
+    "pitch": "Gather wreck scrap, craft tools and fix the radio mast before the long night falls. Dr. Ines Vale's research ship has sunk, and she is stranded alone on a frozen ice shelf as the long night creeps closer. To be rescued she must survive the cold, rebuild the Radio Mast on Mast Ridge and call for help, while the salvager Brann strips the shelf for parts she needs.",
+    "loop": "Gather driftwood, ice and scrap, craft the next tool, and push to a new district. Return to your shelter before dark to cook and sleep.",
+    "view": "open",
+    "camera": "first",
+    "places": [
+      {
+        "name": "Wreck Shore",
+        "about": "Gather wood and scrap, build the workbench, shelter and bed. Home is here."
+      },
+      {
+        "name": "Drift Fields",
+        "about": "Fish through ice holes, hunt seals, tame Pip and find hidden stashes."
+      },
+      {
+        "name": "Crevasse Hills",
+        "about": "Break the ice wall with the Salvage Pick and find the Mast Coil."
+      },
+      {
+        "name": "Mast Ridge",
+        "about": "Repair the radio mast while the long night closes in."
+      },
+      {
+        "name": "Storm Peak",
+        "about": "Survive the Night Bear and call for rescue."
+      }
+    ],
+    "cast": [
+      {
+        "name": "Dr. Ines Vale",
+        "role": "You",
+        "about": "She wants to fix the Radio Mast and call a rescue ship before the long night falls."
+      },
+      {
+        "name": "Tomas Hale",
+        "role": "shopkeeper and guide, giver of act 1",
+        "about": "He wants someone to finish the mast he never could, and a fair share of the food."
+      },
+      {
+        "name": "Pip",
+        "role": "tameable companion",
+        "about": "Pip wants fish and a warm place to curl up."
+      },
+      {
+        "name": "Radio Voice",
+        "role": "mystery caller, giver of act 3",
+        "about": "She wants a working mast signal so the rescue ship can find the survivors."
+      },
+      {
+        "name": "Brann",
+        "role": "rival",
+        "about": "He wants the Mast Coil for his boat engine and every scrap he can carry."
+      },
+      {
+        "name": "Sela",
+        "role": "ice fisher, giver of act 2",
+        "about": "She wants the Ice Stalkers kept away from her fishing holes."
+      },
+      {
+        "name": "Gus",
+        "role": "informant",
+        "about": "He wants to get away from Brann without Brann knowing he talked."
+      },
+      {
+        "name": "Mika",
+        "role": "ship's mechanic, the one you can lose or save",
+        "about": "She wants to get out of Coil Cave alive and help build the mast."
+      }
+    ],
+    "story": [
+      {
+        "title": "Washed Ashore",
+        "about": "Your ship sank and you are alone on Wreck Shore, so find Tomas Hale and survive your first night. Missions: Scrap and Driftwood, Walls Before Dark, Holes in the Ice, The Frozen Wreck."
+      },
+      {
+        "title": "Past the Ice Wall",
+        "about": "Brann wants the mast for himself, so get past the Ice Wall Gate into Crevasse Hills and find the Mast Coil parts first. Missions: A Friend for Fish, Crack the Ice Wall, Into Coil Cave."
+      },
+      {
+        "title": "The Long Night",
+        "about": "Brann has the coil parts and the long night is starting, so forge a new Mast Coil and fix the Radio Mast on Mast Ridge. Missions: Forge a New Coil, Raise the Mast."
+      },
+      {
+        "title": "Call Before Dark",
+        "about": "At Beacon Hollow on Storm Peak, defeat the Night Bear with your Ice Axe, Flare Gun and Fire Bombs, then send the rescue call."
+      }
+    ],
+    "systems": [
+      "Gather wood, stone and ore",
+      "Craft better tools tier by tier",
+      "Build a home with a bed and stations",
+      "Nights that get dangerous",
+      "Hidden stashes, a collectible to hunt down and notes to read",
+      "Hunger and cold: hunt, cook, eat and keep warm",
+      "Animals to hunt and tame, including one you can ride",
+      "Fishing with a rod",
+      "A story in 3 acts with 3 endings"
+    ],
+    "minutes": 30
+  },
+  "planRound": 0,
+  "changes": [
+    "\"Crack the Ice Wall\" was made simpler to be playable: Gather 4 Scrap Metal from Wreck Scrap; Make the Salvage Pick at the Workbench; Reach the Ice Wall Gate in Crevasse Hills; Defeat 3 Tusk Chargers at the Ice Wall Gate.",
+    "\"Into Coil Cave\" was made simpler to be playable: Talk to Gus at the Ice Wall Gate; Defeat 2 Snow Lurkers on the path to Coil Cave; Reach Coil Cave in Crevasse Hills; Talk to Mika in Coil Cave; Defeat 2 Ice Stalkers in Coil Cave.",
+    "\"Forge a New Coil\" was made simpler to be playable: Escort Mika to Camp Clearing; Mine 6 Copper Ore in Crevasse Hills; Mine 4 Iron Ore in Crevasse Hills; Make the Mast Coil at the Scrap Furnace; Talk to Mika at Camp Clearing.",
+    "The way to \"Mast Ridge\" no longer needs the Mast Coil: it was opened to make the game playable.",
+    "The way to \"Storm Peak\" no longer waits for a switch or a choice: it was opened to make the game playable."
+  ],
+  "visuals": {
+    "reachable": 73,
+    "matched": 26,
+    "derived": 47,
+    "generated": 0,
+    "missing": 0,
+    "items": [
+      {
+        "state": "player.hurt",
+        "subject": "player",
+        "how": "matched",
+        "slot": "player"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "frost_wisp",
+        "how": "matched",
+        "slot": "enemy:frost_wisp"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "ice_spitter",
+        "how": "matched",
+        "slot": "enemy:ice_spitter"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "ice_stalker",
+        "how": "matched",
+        "slot": "enemy:ice_stalker"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "snow_lurker",
+        "how": "matched",
+        "slot": "enemy:snow_lurker"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "tusk_charger",
+        "how": "matched",
+        "slot": "enemy:tusk_charger"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "frost_wisp",
+        "how": "derived"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "ice_spitter",
+        "how": "derived"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "ice_stalker",
+        "how": "derived"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "snow_lurker",
+        "how": "derived"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "tusk_charger",
+        "how": "derived"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "frost_wisp",
+        "how": "matched",
+        "slot": "enemy:frost_wisp"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "ice_spitter",
+        "how": "matched",
+        "slot": "enemy:ice_spitter"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "snow_lurker",
+        "how": "matched",
+        "slot": "enemy:snow_lurker"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "tusk_charger",
+        "how": "matched",
+        "slot": "enemy:tusk_charger"
+      },
+      {
+        "state": "world.explosion",
+        "subject": "*",
+        "how": "matched",
+        "slot": "fx:explosion"
+      },
+      {
+        "state": "boss.hurt",
+        "subject": "night_bear",
+        "how": "derived"
+      },
+      {
+        "state": "boss.tell",
+        "subject": "night_bear",
+        "how": "derived"
+      },
+      {
+        "state": "block.cracked",
+        "subject": "blue_ice",
+        "how": "derived"
+      },
+      {
+        "state": "block.cracked",
+        "subject": "driftwood_pile",
+        "how": "derived"
+      },
+      {
+        "state": "block.mined",
+        "subject": "blue_ice",
+        "how": "derived"
+      },
+      {
+        "state": "block.mined",
+        "subject": "driftwood_pile",
+        "how": "derived"
+      },
+      {
+        "state": "block.mined",
+        "subject": "frost_moss",
+        "how": "derived"
+      },
+      {
+        "state": "block.cracked",
+        "subject": "iron_vein",
+        "how": "derived"
+      },
+      {
+        "state": "block.cracked",
+        "subject": "packed_snow",
+        "how": "derived"
+      },
+      {
+        "state": "block.cracked",
+        "subject": "wreck_scrap",
+        "how": "derived"
+      },
+      {
+        "state": "block.mined",
+        "subject": "iron_vein",
+        "how": "derived"
+      },
+      {
+        "state": "block.mined",
+        "subject": "packed_snow",
+        "how": "derived"
+      },
+      {
+        "state": "block.mined",
+        "subject": "wreck_scrap",
+        "how": "derived"
+      },
+      {
+        "state": "block.cracked",
+        "subject": "coil_ore",
+        "how": "derived"
+      },
+      {
+        "state": "block.mined",
+        "subject": "coil_ore",
+        "how": "derived"
+      },
+      {
+        "state": "block.mined",
+        "subject": "snow_berry",
+        "how": "derived"
+      },
+      {
+        "state": "player.dead",
+        "subject": "player",
+        "how": "derived"
+      },
+      {
+        "state": "object.broken",
+        "subject": "*",
+        "how": "derived"
+      },
+      {
+        "state": "object.broken",
+        "subject": "mast_relay_a",
+        "how": "derived"
+      },
+      {
+        "state": "object.broken",
+        "subject": "mast_relay_b",
+        "how": "derived"
+      },
+      {
+        "state": "object.broken",
+        "subject": "peak_pylon",
+        "how": "derived"
+      },
+      {
+        "state": "block.cracked",
+        "subject": "campfire",
+        "how": "derived"
+      },
+      {
+        "state": "block.cracked",
+        "subject": "deep_ice_wall",
+        "how": "derived"
+      },
+      {
+        "state": "block.cracked",
+        "subject": "fur_bed",
+        "how": "derived"
+      },
+      {
+        "state": "block.cracked",
+        "subject": "furnace",
+        "how": "derived"
+      },
+      {
+        "state": "block.cracked",
+        "subject": "ice_wall",
+        "how": "derived"
+      },
+      {
+        "state": "block.cracked",
+        "subject": "plank_wall",
+        "how": "derived"
+      },
+      {
+        "state": "block.cracked",
+        "subject": "workbench",
+        "how": "derived"
+      },
+      {
+        "state": "block.mined",
+        "subject": "campfire",
+        "how": "derived"
+      },
+      {
+        "state": "block.mined",
+        "subject": "deep_ice_wall",
+        "how": "derived"
+      },
+      {
+        "state": "block.mined",
+        "subject": "fur_bed",
+        "how": "derived"
+      },
+      {
+        "state": "block.mined",
+        "subject": "furnace",
+        "how": "derived"
+      },
+      {
+        "state": "block.mined",
+        "subject": "ice_wall",
+        "how": "derived"
+      },
+      {
+        "state": "block.mined",
+        "subject": "plank_wall",
+        "how": "derived"
+      },
+      {
+        "state": "block.mined",
+        "subject": "torch",
+        "how": "derived"
+      },
+      {
+        "state": "block.mined",
+        "subject": "workbench",
+        "how": "derived"
+      },
+      {
+        "state": "boss.burning",
+        "subject": "*",
+        "how": "derived"
+      },
+      {
+        "state": "boss.dead",
+        "subject": "night_bear",
+        "how": "derived"
+      },
+      {
+        "state": "boss.enraged",
+        "subject": "night_bear",
+        "how": "derived"
+      },
+      {
+        "state": "boss.phase",
+        "subject": "night_bear",
+        "how": "derived"
+      },
+      {
+        "state": "enemy.burning",
+        "subject": "*",
+        "how": "derived"
+      },
+      {
+        "state": "player.chilled",
+        "subject": "player",
+        "how": "derived"
+      },
+      {
+        "state": "object.closed",
+        "subject": "bow_scrap_chest",
+        "how": "matched",
+        "slot": "object:bow_scrap_chest"
+      },
+      {
+        "state": "object.closed",
+        "subject": "coil_cave_chest",
+        "how": "matched",
+        "slot": "object:coil_cave_chest"
+      },
+      {
+        "state": "object.closed",
+        "subject": "frozen_wreck_chest",
+        "how": "matched",
+        "slot": "object:frozen_wreck_chest"
+      },
+      {
+        "state": "object.closed",
+        "subject": "ice_wall_seal",
+        "how": "matched",
+        "slot": "object:ice_wall_seal"
+      },
+      {
+        "state": "object.closed",
+        "subject": "ridge_door",
+        "how": "matched",
+        "slot": "object:ridge_door"
+      },
+      {
+        "state": "object.on",
+        "subject": "camp_fire",
+        "how": "matched",
+        "slot": "object:camp_fire"
+      },
+      {
+        "state": "object.on",
+        "subject": "fishing_torch",
+        "how": "matched",
+        "slot": "object:fishing_torch"
+      },
+      {
+        "state": "object.on",
+        "subject": "mast_portal",
+        "how": "matched",
+        "slot": "object:mast_portal"
+      },
+      {
+        "state": "object.on",
+        "subject": "peak_pylon",
+        "how": "matched",
+        "slot": "objtype:pylon:snow"
+      },
+      {
+        "state": "object.open",
+        "subject": "bow_scrap_chest",
+        "how": "matched",
+        "slot": "object:bow_scrap_chest"
+      },
+      {
+        "state": "object.open",
+        "subject": "coil_cave_chest",
+        "how": "matched",
+        "slot": "object:coil_cave_chest"
+      },
+      {
+        "state": "object.open",
+        "subject": "frozen_wreck_chest",
+        "how": "matched",
+        "slot": "object:frozen_wreck_chest"
+      },
+      {
+        "state": "object.open",
+        "subject": "ice_wall_seal",
+        "how": "matched",
+        "slot": "object:ice_wall_seal"
+      },
+      {
+        "state": "object.open",
+        "subject": "ridge_door",
+        "how": "matched",
+        "slot": "object:ridge_door"
+      },
+      {
+        "state": "object.off",
+        "subject": "fishing_torch",
+        "how": "matched",
+        "slot": "object:fishing_torch"
+      }
+    ],
+    "ms": 1.59,
+    "base": {
+      "matched": 79,
+      "poor": 7,
+      "wrong_kind": 2,
+      "generated": 1,
+      "reused": 0,
+      "none": 0,
+      "items": [
+        {
+          "slot": "player",
+          "how": "wrong_kind",
+          "look": "woman in red parka with fur hood, goggles, orange gloves, holding an ice axe",
+          "asset": "chr_space_cadet",
+          "why": "a space or alien figure in a game with no space in it; the asset stage did not ask for one"
+        },
+        {
+          "slot": "npc:radio_voice",
+          "how": "poor",
+          "look": "crackling handheld radio with a short antenna, orange casing, glowing green dial mystery caller",
+          "asset": "npc_goblin_merchant",
+          "why": "never generated at this priority (only the hero, bosses and three signature enemies are)"
+        },
+        {
+          "slot": "npc:sela",
+          "how": "poor",
+          "look": "young woman in blue hooded coat, spear for fishing, bundle of nets, frosted braids ice fisher, giver of act 2",
+          "asset": "chr_fb_climber",
+          "why": "never generated at this priority (only the hero, bosses and three signature enemies are)"
+        },
+        {
+          "slot": "vehicle:wild_reindeer_mount",
+          "how": "wrong_kind",
+          "look": "Wild Reindeer grey-brown reindeer, wide antlers, white chest",
+          "asset": "veh_grey_horse",
+          "why": "a deer drawn by Grey Horse (a horse); never generated for this kind (a vehicle needs a sheet of five directional views)"
+        },
+        {
+          "slot": "creature:ice_cod",
+          "how": "poor",
+          "look": "Ice Cod pale green fish, long body, whisker chin",
+          "asset": "crt_salmon",
+          "why": "never generated at this priority (only the hero, bosses and three signature enemies are)"
+        },
+        {
+          "slot": "item:copper_ore",
+          "how": "poor",
+          "look": "Copper Ore green-orange copper rock",
+          "asset": "itm_iron_ore",
+          "why": "never generated at this priority (only the hero, bosses and three signature enemies are)"
+        },
+        {
+          "slot": "item:fish_rod",
+          "how": "poor",
+          "look": "Fish Rod thin bent rod, orange line, small steel hook",
+          "asset": "itm_grappling_hook",
+          "why": "never generated at this priority (only the hero, bosses and three signature enemies are)"
+        },
+        {
+          "slot": "item:snow_block",
+          "how": "poor",
+          "look": "Snow Block white packed snow cube",
+          "asset": "itm_brick",
+          "why": "never generated at this priority (only the hero, bosses and three signature enemies are)"
+        },
+        {
+          "slot": "block:wreck_scrap",
+          "how": "poor",
+          "look": "Wreck Scrap rusty twisted ship metal half buried in ice ore",
+          "asset": "tex_blk_coal_ore",
+          "why": "never generated for this kind (a vehicle needs a sheet of five directional views)"
+        }
+      ]
+    },
+    "stateImages": [
+      {
+        "state": "boss.hurt",
+        "subject": "night_bear",
+        "slot": "boss:night_bear",
+        "how": "off"
+      },
+      {
+        "state": "boss.tell",
+        "subject": "night_bear",
+        "slot": "boss:night_bear",
+        "how": "off"
+      }
+    ],
+    "needsNewArt": 11,
+    "madeNewArt": 1
+  }
+}
