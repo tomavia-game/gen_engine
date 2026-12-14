@@ -905,6 +905,14 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Check:** `packages/spec/src/words.test.ts` ("names from the study (#92)": Victor Krall with the person hint, Governor Calder, Clock Face, Warden's Vault, Relay Mast A) and `packages/sim/src/guide/guide.test.ts` (instruction "defeat a person": "Defeat Victor Krall on the Marsh Road. ..."). Both fail on the old helpers.
 - **Round C:**
 
+### #155: the end card covers the verdict in the tick it appears
+- **Seen in:** hotel-heron, round A; severity minor; area sim (filed under pipeline)
+- **Symptom:** In Pearls in the Snow, the narrator's verdict, the banner "Mr. Finch is caught" and the end card arrived in one tick; the card covered the other two, so the player never read who was caught.
+- **Root cause:** the choice set `accused`, the choice stage finished and rule `finch_caught` fired `win` in the same tick; `endGame` (`packages/sim/src/modes.ts`) set the mode to won and cleared the open conversation at once, and the runtime shows the end card as soon as the mode is won. Nothing held an ending for a conversation still on screen; the bots do not read, so no check saw it.
+- **Fix:** in a regional game, an ending (win or loss) that fires while a conversation is open is held (`GameData.pendingEnd`) and happens when the player closes the conversation (`releaseEnd` from `endDialogue`), or after `END_HOLD_TICKS` (two minutes) at the latest; an ending with no conversation open is immediate as before. The game stays paused in the conversation meanwhile, so the banner of the same event is shown before the card. Open worlds are unchanged (they have their own endings). The win text needs no template change: "You named Mr. Case closed." was the #65 splitter, fixed there; the deciding repair (#36) makes a wrong accusation lose with the game's own wrong-outcome line, which the hold now shows before the card. Commit "sim: an ending waits for the open conversation (#155)" on l-w4d.
+- **Check:** `packages/sim/src/logic/end-hold.test.ts` (a win from a dialogue choice holds until the conversation closes; the cap; an immediate win with no conversation open) and `packages/verify/src/dynamic/end-hold.test.ts` (the hotel-heron accusation in the engine: the right one shows the verdict and the banner before the win; a wrong one made to lose shows its line before the loss). Both fail on the old `endGame`.
+- **Round C:**
+
 ## worldgen
 
 ### #44: Floating sky islands, rope bridges and wind roads come out as one continuous ground with dirt paths
