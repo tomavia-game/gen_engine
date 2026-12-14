@@ -29,16 +29,21 @@ for (const e of ev) {
   } else if (e.t === "respawn") cur.start = e.tick;
 }
 
+// What hurt: read from the nearest foe at the moment of the hit, not from the last tell (a tell that is
+// over says nothing). A foe in its attack anim (anything but idle, move, tell, stun, hurt) dealt that attack;
+// the nearest thing a shot: a shot; a boss or enemy in idle, move, tell, stun or hurt: its body (contact
+// damage; a tall boss's centre can be more than a tile away while its body touches the player).
+const BODY = new Set(["idle", "move", "tell", "stun", "hurt", "walk", "run"]);
 const cause = (h, life) => {
   const near = (h.near ?? [])[0];
   const tell = [...life.tells].reverse().find((t) => t.tick <= h.tick && h.tick - t.tick < 180);
   const atk = [...life.attacks].reverse().find((t) => t.tick <= h.tick && h.tick - t.tick < 120);
   let what;
-  if (near?.kind === "projectile") what = `shot (${near.ref})`;
-  else if (near?.kind === "zone") what = `zone (${near.ref})`;
-  else if (tell) what = `${tell.pattern ?? "attack"} (warned ${sec(h.tick - tell.tick)} s before)`;
-  else if (near && near.d < 1.6) what = `body contact with ${near.ref} (no tell in the 3 s before)`;
-  else what = "unknown";
+  if (!near) what = "nothing within 6 tiles (hazard or off-screen shot)";
+  else if (near.kind === "projectile") what = `shot from ${near.ref}`;
+  else if (near.kind === "zone") what = `zone from ${near.ref}`;
+  else if (BODY.has(near.anim)) what = `body contact with ${near.ref} (${near.kind}, anim ${near.anim})`;
+  else what = `${near.ref} attack, anim ${near.anim}${tell ? ` (last tell: ${tell.pattern}, ${sec(h.tick - tell.tick)} s before)` : " (no tell in the 3 s before)"}`;
   return { what, near: near ? `${near.ref} ${near.kind} at ${near.d} tiles, anim ${near.anim}${near.tels?.length ? `, telegraphs ${near.tels.join("+")}` : ""}` : "nothing within 6 tiles", atk: atk ? `${atk.weapon ?? ""} ${atk.kind ?? ""}`.trim() : "" };
 };
 
@@ -47,7 +52,7 @@ const tally = {};
 lives.forEach((l, i) => {
   const hits = l.hits.map((h) => ({ h, c: cause(h, l) }));
   for (const { c } of hits) {
-    const k = c.what.replace(/ \(warned [\d.]+ s before\)/, " (warned)").replace(/ \(no tell.*\)/, "");
+    const k = c.what.replace(/ \(last tell: ([a-z_]+), [\d.]+ s before\)/, " (after a $1 tell)").replace(/, anim (idle|move|tell|stun|hurt|walk|run)\)/, ")");
     tally[k] = (tally[k] ?? 0) + 1;
   }
   const last = hits.at(-1);
