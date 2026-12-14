@@ -25,7 +25,7 @@ for (const difficulty of diffArg.split(",") as Difficulty[]) {
   const stages = defaultStages().map((st, i) => (i ? st : { ...st, run: (c: StageContext) => ((ctx = c), st.run(c)) }));
   const verify = createVerify({ stages });
   const t0 = performance.now();
-  const { report } = await verify(spec, { seeds: [seedArg ? Number(seedArg) : spec.meta.seed] });
+  const { report } = await verify(spec, { seeds: [seedArg ? Number(seedArg) : spec.meta.seed], human: { open: true } });
   const pass = ctx ? openHumanOf(ctx) : undefined;
   console.log(JSON.stringify({
     fixture: name, difficulty, verifyMs: Math.round(performance.now() - t0), ok: report.ok, human: report.human ?? null,

@@ -33,9 +33,10 @@ describe("a boss as a person meets it", () => {
     expect(r.verdict).toBe("hard");
     expect(r.wonShare).toBeCloseTo(0.33, 2);
   });
-  it("is trivial when every seed wins at the first try barely touched, and for a tough game when it never takes a second try", () => {
+  it("is trivial when every seed wins at the first try barely touched; a tough game won at the first try at real cost is inside its window", () => {
     expect(judgeOpenBoss("b", [chain(1, win(30, 5)), chain(2, win(31, 8)), chain(3, win(33, 2))], avg, "standard").verdict).toBe("trivial");
-    expect(judgeOpenBoss("b", [chain(1, win(60, 70)), chain(2, win(61, 80)), chain(3, win(63, 75))], HUMAN.practised, "tough").verdict).toBe("trivial");
+    expect(judgeOpenBoss("b", [chain(1, win(60, 70)), chain(2, win(61, 80)), chain(3, win(63, 75))], HUMAN.practised, "tough").verdict).toBe("ok");
+    expect(judgeOpenBoss("b", [chain(1, win(60, 7)), chain(2, win(61, 8)), chain(3, win(63, 5))], HUMAN.practised, "tough").verdict).toBe("trivial");
   });
   it("is unproven when no chain finished inside the budget", () => {
     expect(judgeOpenBoss("b", [chain(1, loss(50, 50))], avg, "standard").verdict).toBe("unproven");
