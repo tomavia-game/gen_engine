@@ -14,7 +14,7 @@ async function body<T>(res: Response): Promise<T> {
 const pathOf = (url: string) => new URL(url).pathname;
 
 describe("full flow", () => {
-  it("creates, starts, polls, takes shots, finishes, publishes and serves the game", async () => {
+  it("creates, starts, polls, takes shots, finishes with the game published, and serves it", async () => {
     const { handler, deps } = makeTestServer();
 
     const created = await handler(req("POST", "/api/jobs", { prompt: "a fox who delivers letters at night" }));
@@ -66,39 +66,125 @@ describe("full flow", () => {
 
     const gameId = done.gameId!;
     const g0 = await body<{ game: GameRecord }>(await handler(req("GET", `/api/games/${gameId}`)));
-    expect(g0.game).toMatchObject({ id: gameId, published: false, version: 0, title: "The Last Lantern Route", view: "top" });
+    // Finishing publishes: the game is version 1 and in the gallery with no publish step.
+    expect(g0.game).toMatchObject({ id: gameId, published: true, version: 1, title: "The Last Lantern Route", view: "top" });
     expect(g0.game.thumbUrl).toMatch(/\/api\/files\/games\/.+\/a\/[0-9a-f]{10}-titlecard\.png$/);
     expect(Object.keys(g0.game).sort()).toEqual(
       ["assetsUrl", "createdAt", "id", "published", "render", "specUrl", "synopsis", "tagline", "thumbUrl", "title", "version", "view"],
     );
     const thumb = await handler(req("GET", pathOf(g0.game.thumbUrl)));
     expect(thumb.headers.get("content-type")).toBe("image/png");
-
-    expect((await body<{ games: GameRecord[] }>(await handler(req("GET", "/api/games")))).games).toEqual([]);
-
-    // Publish: token required and checked.
-    expect((await handler(req("POST", `/api/games/${gameId}/publish`, {}))).status).toBe(401);
-    const forbidden = await handler(req("POST", `/api/games/${gameId}/publish`, { editToken: "wrong-token" }));
-    expect(forbidden.status).toBe(403);
-    expect(await body(forbidden)).toEqual({ error: expect.any(String), code: "forbidden" });
-
-    const pub = await body<{ game: GameRecord }>(await handler(req("POST", `/api/games/${gameId}/publish`, { editToken: token })));
-    expect(pub.game).toMatchObject({ published: true, version: 1 });
-    expect(pub.game.specUrl).toBe(`http://test.local/api/files/games/${gameId}/v1/bundle.json`);
-    const spec = await body<GameBundle>(await handler(req("GET", pathOf(pub.game.specUrl))));
+    expect(g0.game.specUrl).toBe(`http://test.local/api/files/games/${gameId}/v1/bundle.json`);
+    const spec = await body<GameBundle>(await handler(req("GET", pathOf(g0.game.specUrl))));
     expect(spec.spec.meta.title).toBe("The Last Lantern Route");
-    const assets = await handler(req("GET", pathOf(pub.game.assetsUrl)));
-    expect(assets.status).toBe(200);
+    expect((await handler(req("GET", pathOf(g0.game.assetsUrl)))).status).toBe(200);
 
     const list = await body<{ games: GameRecord[] }>(await handler(req("GET", "/api/games?limit=5")));
     expect(list.games.map((g) => g.id)).toEqual([gameId]);
 
+    // The publish route is kept for drafts made before automatic publishing: token required and checked.
+    expect((await handler(req("POST", `/api/games/${gameId}/publish`, {}))).status).toBe(401);
+    const forbidden = await handler(req("POST", `/api/games/${gameId}/publish`, { editToken: "wrong-token" }));
+    expect(forbidden.status).toBe(403);
+    expect(await body(forbidden)).toEqual({ error: expect.any(String), code: "forbidden" });
     const again = await body<{ game: GameRecord }>(
       await handler(req("POST", `/api/games/${gameId}/publish`, {}, { "x-edit-token": token })),
     );
     expect(again.game.version).toBe(2);
     // v1 stays where it was.
-    expect((await handler(req("GET", pathOf(pub.game.specUrl)))).status).toBe(200);
+    expect((await handler(req("GET", pathOf(g0.game.specUrl)))).status).toBe(200);
+  });
+
+  it("a draft made before automatic publishing stays private until its creator publishes it", async () => {
+    const { handler, deps } = makeTestServer();
+    const bundle = { spec: { meta: { title: "Old Draft", tagline: "t", synopsis: "s", view: "side", render: "2d" } }, assets: { base: "", slots: {}, assets: [] }, balance: {} } as unknown as GameBundle;
+    await deps.storage.putFile("games/olddraft00000001/draft/abc/bundle.json", new TextEncoder().encode(JSON.stringify(bundle)), { contentType: "application/json" });
+    await deps.storage.putFile("games/olddraft00000001/draft/abc/assets.json", new TextEncoder().encode("{}"), { contentType: "application/json" });
+    const { hashToken } = await import("./util");
+    await deps.storage.putGame({
+      id: "olddraft00000001", title: "Old Draft", tagline: "t", synopsis: "s", view: "side", render: "2d", version: 0, specUrl: "x", assetsUrl: "y", thumbUrl: "",
+      published: false, createdAt: 1, editTokenHash: hashToken("old-token"), jobId: "j", draftKey: "games/olddraft00000001/draft/abc/bundle.json", draftAssetsKey: "games/olddraft00000001/draft/abc/assets.json",
+    });
+    expect((await body<{ games: GameRecord[] }>(await handler(req("GET", "/api/games")))).games).toEqual([]);
+    expect((await body<{ game: GameRecord }>(await handler(req("GET", "/api/games/olddraft00000001")))).game.published).toBe(false);
+    const pub = await body<{ game: GameRecord }>(await handler(req("POST", "/api/games/olddraft00000001/publish", { editToken: "old-token" })));
+    expect(pub.game).toMatchObject({ published: true, version: 1, title: "Old Draft" });
+    expect((await body<{ games: GameRecord[] }>(await handler(req("GET", "/api/games")))).games.map((g) => g.id)).toEqual(["olddraft00000001"]);
+  });
+
+  it("stores a reference card per published game and tells the creator of a later similar game what was reused", async () => {
+    const { handler, deps } = makeTestServer({ SHOTS_WAIT_MS: "20" });
+    const make = async (prompt: string, start: Record<string, unknown>) => {
+      const { job } = await body<{ job: Job }>(await handler(req("POST", "/api/jobs", { prompt })));
+      await handler(req("POST", `/api/jobs/${job.id}/start`, start));
+      return pollJob(handler, job.id, (j) => j.status === "done" || j.status === "failed");
+    };
+    const first = await make("knight climbs a frozen mountain", {});
+    expect(first.status).toBe("done");
+    expect(first.reuse).toBeUndefined();
+    const cards = await deps.storage.listReferences();
+    expect(cards).toHaveLength(1);
+    expect(cards[0]).toMatchObject({ gameId: first.gameId, version: 1, mature: false, what: { kind: "regional", view: "side" } });
+    // No name or line of the game is on the card.
+    const text = JSON.stringify(cards[0]).toLowerCase();
+    for (const banned of ["emberwake", first.reveal.title!.toLowerCase(), first.reveal.tagline!.toLowerCase()]) expect(text).not.toContain(banned);
+
+    // A second game of the same kind is told what it built on; a different kind is told nothing.
+    const second = await make("another knight on another mountain", {});
+    expect(second.reuse).toMatchObject({ games: 1, lines: [expect.stringContaining("1 published game like this one"), expect.any(String)] });
+    const other = await make("a fox who delivers letters at night", { answers: { view: "top" } });
+    expect(other.status).toBe("done");
+    expect(other.reuse).toBeUndefined();
+    expect(await deps.storage.listReferences()).toHaveLength(3);
+
+    // A mature game's card is never a reference for a game made without the confirmation.
+    const mature = await make("a knight with a gun on a mountain", { mature: true });
+    expect((await deps.storage.getReference(mature.gameId!))!.mature).toBe(true);
+    expect(mature.reuse).toMatchObject({ games: 2 });
+    const after = await make("a third knight and a third mountain", {});
+    expect(after.reuse).toMatchObject({ games: 2 });
+  });
+
+  it("writes cards for games published before cards existed, a few per job, and never for drafts", async () => {
+    const { handler, deps } = makeTestServer({ SHOTS_WAIT_MS: "20" });
+    const fixture = Object.values((await import("@gen/spec/fixtures")).FIXTURES)[0]!;
+    const bytes = new TextEncoder().encode(JSON.stringify({ spec: fixture, assets: { base: "", slots: {}, assets: [] }, balance: {} }));
+    const old = (n: number, published: boolean) => ({
+      id: `oldgame${String(n).padStart(9, "0")}`, title: "Old", tagline: "", synopsis: "", view: "side" as const, render: "2d" as const, version: published ? 1 : 0, specUrl: "", assetsUrl: "", thumbUrl: "",
+      published, createdAt: n, publishedAt: n, editTokenHash: "h", jobId: "j", draftKey: `games/oldgame${String(n).padStart(9, "0")}/draft/x/bundle.json`, draftAssetsKey: "",
+    });
+    for (let n = 1; n <= 6; n++) {
+      const g = old(n, n !== 6);
+      await deps.storage.putFile(g.draftKey, bytes, { contentType: "application/json" });
+      await deps.storage.putGame(g);
+    }
+    const { job } = await body<{ job: Job }>(await handler(req("POST", "/api/jobs", { prompt: "knight climbs a frozen mountain" })));
+    await handler(req("POST", `/api/jobs/${job.id}/start`, {}));
+    const done = await pollJob(handler, job.id, (j) => j.status === "done" || j.status === "failed");
+    // Four old games got cards (newest first), the new game got its own, and the new game was told about them.
+    const ids = (await deps.storage.listReferences()).map((c) => c.gameId).sort();
+    expect(ids).toEqual([done.gameId!, "oldgame000000002", "oldgame000000003", "oldgame000000004", "oldgame000000005"].sort());
+    expect(done.reuse).toMatchObject({ games: 4 });
+    expect(await deps.storage.getReference("oldgame000000006")).toBeNull();
+    expect(await deps.storage.getReference("oldgame000000005")).toMatchObject({ version: 1, what: { kind: "regional" } });
+  });
+
+  it("a failed job makes no game", async () => {
+    const { handler, deps } = makeTestServer();
+    const orig = console.error;
+    console.error = () => {};
+    try {
+      const { job } = await body<{ job: Job }>(await handler(req("POST", "/api/jobs", { prompt: "this game will explode" })));
+      const started = await body<{ job: Job }>(await handler(req("POST", `/api/jobs/${job.id}/start`, {})));
+      await pollJob(handler, job.id, (j) => j.status === "failed");
+      const stored = await deps.storage.getJob(job.id);
+      expect(await deps.storage.getGame(stored!.gameId!)).toBeNull();
+      expect(started.job.gameId).toBeTruthy();
+      expect(await deps.storage.listPublishedGames(10)).toEqual([]);
+      expect(await deps.storage.listReferences()).toEqual([]);
+    } finally {
+      console.error = orig;
+    }
   });
 
   it("finishes without shots when the client never sends them", async () => {

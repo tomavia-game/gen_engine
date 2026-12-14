@@ -17,6 +17,7 @@ import { HEROES, NPCS, type CharacterDef } from "./characters";
 import { BOSSES, ENEMIES, THEME_BIOMES } from "./enemies";
 import { EFFECTS, ITEMS, PROJECTILES, WEAPONS_HORIZONTAL, WEAPONS_VERTICAL } from "./items";
 import { FAMILIES, OBJECTS, type Family } from "./objects";
+import { feedbackJobs } from "./jobs_fb";
 import { fleshJobs } from "./jobs_flesh";
 import { openWorldJobs } from "./jobs_ow";
 import { colorsIn, makeTags, slug, splitEntry, title, uniqueIds, words } from "./tags";
@@ -47,7 +48,26 @@ export interface Entry {
 }
 
 /** `dirs`: one vehicle or mount from six angles (`dirPrompt`), sliced into `frames.dir` and `frames.top`. */
-export type JobType = "sheet" | "poses" | "states" | "texture" | "strip" | "backdrop" | "dirs";
+export type JobType = "sheet" | "poses" | "states" | "texture" | "strip" | "backdrop" | "dirs" | "flipbook";
+
+/**
+ * `flipbook`: one effect drawn as a sequence, one drawing per cell of the job's grid, read left to
+ * right and top row first. The cells become `frames.idle` in order, all the same size.
+ */
+export interface FlipSpec {
+  /** Size of one output frame in pixels. */
+  cell: [number, number];
+  /** Columns of the output image (frames wrap into rows). */
+  cols: number;
+  /**
+   * How frames are registered on each other. `center`: as drawn, on the centre of each grid cell (an
+   * explosion that grows and rises). `bottom`: on the base of each drawing (a fire that stays put).
+   * `each`: every drawing centred on its own box (separate pieces that are used one at a time).
+   */
+  anchor: "center" | "bottom" | "each";
+  /** Turn the frames neutral grey so a renderer can tint them (smoke). */
+  gray?: boolean;
+}
 
 export interface Job {
   id: string;
@@ -58,6 +78,8 @@ export interface Job {
   size: ImageSize;
   quality: ImageQuality;
   prompt: string;
+  /** Flipbook jobs: how the cells become frames. */
+  flip?: FlipSpec;
   cols: number;
   rows: number;
   entries: Entry[];
@@ -173,13 +195,13 @@ const ANIM_NPC: AnimName[] = ["idle", "walk", "walk", "jump", "cast", "hurt"];
 const ANIM_ENEMY: AnimName[] = ["idle", "walk", "walk", "tell", "attack", "hurt"];
 const ANIM_BOSS: AnimName[] = ["idle", "tell", "attack", "hurt"];
 
-function biomesForThemes(themes: string[]): string[] {
+export function biomesForThemes(themes: string[]): string[] {
   const out = new Set<string>();
   for (const t of themes) for (const b of THEME_BIOMES[t] ?? (t in BIOMES ? [t] : [])) out.add(b);
   return [...out];
 }
 
-function characterJob(c: CharacterDef, npc: boolean): Job {
+export function characterJob(c: CharacterDef, npc: boolean): Job {
   const small = c.roles.includes("animal") || c.roles.includes("child") || c.roles.includes("spirit");
   return {
     id: c.id, group: npc ? "npcs" : "heroes", slice: !!c.slice, type: "poses", model: SUN, size: "1536x1024", quality: "medium", cols: 3, rows: 2,
@@ -236,7 +258,7 @@ function chunk<T>(a: T[], n: number): T[][] {
   return out;
 }
 
-function grid(n: number, maxCols: number): { cols: number; rows: number } {
+export function grid(n: number, maxCols: number): { cols: number; rows: number } {
   const cols = Math.min(maxCols, n);
   return { cols, rows: Math.ceil(n / cols) };
 }
@@ -354,6 +376,7 @@ export function allJobs(): Job[] {
     ...openWorldJobs(uid),
     // Fleshing-out art (docs/FLESHOUT.md, A2) after that, for the same reason.
     ...fleshJobs(uid),
+    ...feedbackJobs(uid),
   ];
   return [...jobs.filter((j) => j.slice), ...jobs.filter((j) => !j.slice)];
 }

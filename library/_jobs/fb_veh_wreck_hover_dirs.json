@@ -1,0 +1,130 @@
+{
+ "job": "fb_veh_wreck_hover_dirs",
+ "group": "fb_state_wrecks",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_wreck_hover_dirs",
+   "kind": "vehicle",
+   "name": "Burnt Hover Hulk",
+   "tags": [
+    "wreck",
+    "burnt",
+    "hulk",
+    "hover",
+    "vehicle",
+    "destroyed",
+    "charred",
+    "soot",
+    "rust",
+    "black",
+    "brown",
+    "directional",
+    "debris"
+   ],
+   "desc": "Wrecked vehicle for every hover of that size class, in the six views of a vehicle sheet: burnt-out hover car wreck with no wheels resting flat on its belly, a dead hulk: rounded body burnt to soot black and dull grey, canopy glass gone, thruster pads dark and cracked.",
+   "biomes": [],
+   "file": "vehicle/veh_wreck_hover_dirs.webp",
+   "w": 1946,
+   "h": 259,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 252,
+      "h": 258,
+      "px": 126,
+      "py": 258
+     },
+     {
+      "x": 254,
+      "y": 22,
+      "w": 321,
+      "h": 237,
+      "px": 161,
+      "py": 237
+     },
+     {
+      "x": 577,
+      "y": 79,
+      "w": 383,
+      "h": 180,
+      "px": 192,
+      "py": 180
+     },
+     {
+      "x": 962,
+      "y": 27,
+      "w": 321,
+      "h": 232,
+      "px": 161,
+      "py": 232
+     },
+     {
+      "x": 1285,
+      "y": 17,
+      "w": 276,
+      "h": 242,
+      "px": 138,
+      "py": 242
+     }
+    ],
+    "top": [
+     {
+      "x": 1563,
+      "y": 0,
+      "w": 383,
+      "h": 259,
+      "px": 192,
+      "py": 130
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 252,
+      "h": 258,
+      "px": 126,
+      "py": 258
+     }
+    ],
+    "wreck": [
+     {
+      "x": 254,
+      "y": 22,
+      "w": 321,
+      "h": 237,
+      "px": 161,
+      "py": 237
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "none",
+   "hue": 18,
+   "hueShare": 0.688,
+   "colors": [
+    "#251b17",
+    "#473a36",
+    "#68544a",
+    "#977867",
+    "#975847"
+   ],
+   "roles": [
+    "wreck",
+    "hover",
+    "dirs"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_wreck_hover_dirs#0",
+    "batch": "fb_state_wrecks"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-14T06:56:13.051Z"
+}
