@@ -47,6 +47,35 @@ Added for this milestone:
 2. A request file goes in a small push of its own (a path filter reads only the first 300 changed files of a push).
 3. Every published game is checked on the new build before the site carries the new simulation to players. Three streams changed rules of the simulation or the generator that reach published games with no switch (open-world mission rules, six regional changes, five side-view fight changes), and a stream's own tests and the acceptance run do not show what that does to a stored game (two open-world branches were taken out again tonight for exactly that). The order is: push to `main`; the AWS deploy finishes and `/api/health` is read; `infra/ops-request.json` asks for `"republish": "all"` with `"republishMark": false` in a push of its own (a check, it publishes nothing; it runs the pushed code against the live games in about a minute a game at most, inside the workflow's 20 minutes); the lead reads every line of its annotations; only then is the site deployed. A published game that fails there holds the site back until the cause is known. A game that passes only "with new numbers" or "after a code repair" still plays for everyone as it is stored; it is listed for a republish, which the lead applies only for the two games the owner named.
 4. After the site is out: the `references (` log lines of the first jobs, one telemetry export line, every `/evals` page read by the lead, the worker's image allowance read from a log request.
+5. A republish never makes a published boss harder and never changes a game without saying what changed. Found on the published games tonight (next section): a fresh balance search would have raised four published bosses, and the list of repairs said "nothing a player sees changed" for two games in which a companion joins later, a strongbox is shut and a faction loses its fighters. Until both are fixed in the code (stream G: per number the easier of published and newly measured; stream K: every repair writes its own sentence), the lead applies a republish to no open world and to no game whose numbers would rise.
+
+## Published games on the new build
+
+Eight games are published on the live site, all made by this round's studies or the owner (no other creator's game yet). Their bundles were fetched as the site serves them and kept outside the repository. Two checks, both without a model:
+
+- **As stored.** `packages/pipeline/scripts/replay.ts` on each bundle with its shipped seed, on the live tree (`main`, `5a3f79c2`) and on the tree to be released. This is what a player gets when the site carries the new simulation and nothing is republished. A story mission, a finale or a win that is won on the live tree and lost on the new one holds the release.
+- **Brought forward.** `reverify` (what the republish check runs) on each bundle, and a path-by-path comparison of the spec it returns with the stored one. This is what an applied republish would publish.
+
+Result on the integration branch at `805a8340` (the open-world tip in; the regional, difficulty, mechanics, controls and edit tips not yet), 21:16 to 21:27 UTC:
+
+| Game | As stored, live tree | As stored, new tree | Brought forward |
+|---|---|---|---|
+| Bit Bounce v2 (side) | won by all three bots | the same, to the tenth of a second | ok, numbers unchanged |
+| Tick Tock Climb v3 (side, tough) | one mid bot gives up on the Brass Owl after two tries; one mid and the high bot win | the same | ok; the owl would get HARDER (damage x0.18 to x0.24, the health easing gone) |
+| Straw Sentinel v3 (top) | won | the same | ok, unchanged |
+| The Drowned Archive v1 (top) | won | the same | ok, unchanged |
+| Heat Run v2 (open) | 10 of 10 missions won | 13 of 13 won (side missions are now played); three static findings of the newer checks | ok after repairs; the boss would get harder (damage x0.37 to x0.6) |
+| Last Light Ice v1 (open) | 10 of 10 | 13 of 13; three static findings | ok after repairs; boss health x1.5 to x1.81, damage to x0.46 |
+| Rain Ring Courier v1 (open) | 10 of 10 | 12 of 13: the side mission "Parcel Run" is not taken from its giver within the time cap; five static findings | ok after repairs; boss health none to x1.59 |
+| Fog and Rye v2 (open, tough) | 10 of 10 | 13 of 13; two static findings | ok after repairs; the boss's easing (health x0.68, damage x0.5) would be dropped |
+
+What this showed, and who has it:
+
+- No published game loses a story mission, its finale or its win on the new tree. The four regional games play identically on both trees, as they should before the regional and fight changes are merged; the check is repeated on the final tree, where it matters.
+- A republish would have made four bosses harder that nobody asked to change (release rule 5; stream G). Why a fresh search lands elsewhere than the published numbers (a search cut by the job clock on the live worker, a rule change since, or a search that is not a pure function of the bundle) is asked of stream G; the answer is recorded here.
+- The list of repairs is not true for the open worlds (release rule 5; stream K): Heat Run's tower is shut until a mission is done and its companion joins later, with neither in the list; Rain Ring Courier and Fog and Rye read "nothing a player sees changed".
+- The settle for a fighter listed by two groups gives it to the first hostile group, which leaves the second with nobody: Rain Ring Courier's Tide Crew would keep its turf and have no fighters. It is the same code that settles a new game at generation (stream K, before round C if a group without fighters misbehaves in play).
+- "Parcel Run" in Rain Ring Courier cannot be taken by the bot on the new tree. The live tree's replay does not play side missions, so whether a player can take it today is not known yet (stream K).
 
 ## Known not to be met when this page was started
 
@@ -64,4 +93,7 @@ Added for this milestone:
 | Edits reported as done that changed only words | on the Milestone 1 build two of five published edits did: Straw Sentinel version 3 promises a lose rule the game does not have, version 2 left "8 waves" beside nine and did not move the boss (`docs/study/2026-12-14-b/pumpkin-watch.md`, #199 to #203) | the truth gate in stream E's tip; the published versions stay as the record of that build, and the same requests are sent again after the deploy as the before and after |
 | HUD at unusual window shapes | the status column clips chips at narrow heights, the centre cap at 900x900, bark and banner overlap on wide windows (the reader's A3 to A7); unchecked in a browser: an open-world boss bar, survival meters, a street-event card, a running mission panel with a timer, a diorama top-view boss fight | stream D's list after round C |
 | A mystery that can be ended by guessing | the detective prompt now ships (it failed on Milestone 1) but plays in about a minute, because nothing makes the player question the guests before the accusation | stream L: the accusation opens after every suspect and clue, in the tip if small, else first after round C |
+| The ladder against "optional content is cut before a mission" | the first failing story mission is cut with the optional systems still in (a written decision in `open-ladder.ts`: one hard mission should not cost a game its street events and companions); the rule in `CLAUDE.md` says the opposite | after round C: when the first story mission fails, play it once with the optional systems off; if it then passes, the systems go and the mission stays, else the systems come back and the mission is cut; measured on the stored games first |
+| A key holder inside the district its key opens | `open.key_early` skips it, which is wrong when the district has another way in that the key does not gate | stream K, after round C |
+| The Brass Owl of Tick Tock Climb in the real player | the study's scripted player never beat it in 150 s from each of three saved states on the live site, at numbers already eased; the owl's body was the largest cause of hits (39 of 4 damage). The test player of the difficulty stage reports a win on the second try at harder numbers | the boss body rule (stream C) with a scripted real-player fight on this boss beside Bit Bounce's; the non-planning fighter as a gate, first after round C |
 | Survival worlds in the real player | the study's scripted player cannot craft, so its run ended at the first recipe after 216 s | stream J teaches it the survival verbs before round C's playthroughs |

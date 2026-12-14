@@ -52,6 +52,25 @@ Two more that are not accepted changes but are worth their line here:
 - Fox courier, seed 1234, is `FIXED`: its boss can be beaten after the regional fixes.
 - `drowned-archive` passes with a note. Its replay prints `inject.quest_stage` on the stage of its last boss and excuses it, because the first whole run is lost at that boss and the human stage then tunes the fight (health 0.4, damage 0.7 of what was written) until the model of an average player wins. The creator is told so in one sentence. Whether a fight eased that far is still a fight is a calibration question for Milestone 2.
 
+## Milestone 2: conditions the newer open-world checks find
+
+The open-world stream added static checks in Milestone 2 (`open.ending_unreachable`: an ending whose choice is never offered; `open.companion_early`: a companion who joins before the story meets them; `open.faction_shared_member`: an enemy kind two factions list; `open.key_early`: a story key that can be had before its mission; `city.job_unnamed`: a job stage that names no job) and made `open.finale_open` prove the finale's seal with the progress search. A game being made is repaired for each (a compile settle per code) or fails honestly. A stored game is verified raw by this gate, so every stored open world that has one of these conditions now reads `FAIL` here, on the static finding alone:
+
+| Line | Was (live tree) | Static codes added | Play result |
+|---|---|---|---|
+| fantasy kingdom 9153 #1 | pass | `open.key_early` | unchanged |
+| `make_gta` 9153 #1 | pass | `open.ending_unreachable`, `open.faction_shared_member` | unchanged |
+| `make_minecraft` 1234 #1, 9153 #1 | pass | `open.ending_unreachable` | unchanged |
+| `make_minecraft` 9153 #4 | pass | `open.finale_open` | unchanged |
+| `cannery-row` (round A bundle, seed 735423814) | pass | five of the codes above | unchanged |
+| Eleven lines that failed already | fail | one to four of the codes above | unchanged, one mission timeout gone |
+
+Of the six round B bundles, the three regional games pass (`clockwork-mouse`, `drowned-archive`, `pumpkin-watch`) and the three open worlds fail on these static codes only (`cannery-row`, `ice-shelf`, `ringside-couriers`).
+
+What this means for a published game: nothing changes for its players, because a published game is never verified again unless it is republished or edited. When it is, `reverify` (`packages/pipeline/src/rebalance.ts`) first applies the model-free repair of each condition; if the repaired game fails its playtest, the stored game is played as it is with the conditions listed as known (`VerifyOptions.known`), and the republish list names it "passes with known conditions". A stored game is never refused for a condition it already had. These lines are therefore accepted as `BROKEN` under the rule above (the game was wrong and the old code could not see it), and the lead checks every published game through `reverify` before the site goes out (`docs/feedback/MILESTONE-2.md`, release rule 3).
+
+How to read a later run of this milestone: compare it with `m2-after-openworld.tsv`, not only with the baseline. A line that differs from that file was changed by a tip merged after the open-world tip.
+
 ## Known unstable line
 
 `make_gta.json seed 9153 #1` (the stored result in `flesh-b`) can land on either side of a latent bot fault: in the finale the bot hunts the tower guards and reports "no walkable path" while one enemy that is not part of the objective keeps the room it stands in sealed. It passes on `main` and on the integration branch and failed once on a stream's branch; stream C showed the same softlock at the round's opening commit when the finale is played on its own. Until stream K's fix (a scene test and the hunt goal clearing such a room) is merged, a `BROKEN` on this one line is re-run before it is judged.
@@ -71,6 +90,7 @@ Stream K's fix is in Milestone 1 (the guide's step for a door held shut by other
 | 2026-12-14 11:40 | stack `0a140cb0` (every Milestone 1 merge; the merge fault of g1 fixed) | 19 unchanged, 1 fixed, 12 broken, 3 changed. `clockwork-mouse` broken at a boss phase the checker injects: the regional stream's commit of 11:16, which played a boss's later-phase intro when a phase is injected, asked for by the lead on a reader's point. Proved by taking the one file back in a spare worktree; taken out again in `9d07a608` |
 | 2026-12-14 12:05 | stack `8958b490` (the injected intro taken out) | 20 unchanged, 1 fixed, 11 broken, 3 changed. `clockwork-mouse` passes again |
 | 2026-12-14 12:18 | stack `065061ef`, **the code of Milestone 1** (plus the guide's narrowed shut-door step and the win repair that leaves a legal boss win alone) | 20 unchanged, 1 fixed, 11 broken, 3 changed: the same lines as at 12:05, each under "Accepted changes" above. 17 of the 35 stored results pass as stored, 18 fail (8 of them failed on `main` already) |
+| 2026-12-14 21:10 | integration `60933249` (Milestone 1 plus the gallery and art tips and **the open-world tip of Milestone 2**; the six round B bundles added to the run) | 11 unchanged, 1 fixed, 17 broken, 6 changed against the baseline; against the tree that is live (`m1-live.tsv`, the 12:18 run's result) **no play result is worse**: no `playtest.`, `inject.`, `balance.` or `human.` code is new on any line, and one mission timeout is gone (frozen island 24991 #1). Six lines go from pass to fail on static findings only, see "Milestone 2: conditions the newer open-world checks find" below. The result is kept as `m2-after-openworld.tsv`, so the lines the later tips change can be told from these |
 
 ## The run on `a79490b2`
 
