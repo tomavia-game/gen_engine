@@ -100,7 +100,7 @@ export function capRecord(rec: StoredBuildRecord, max = RECORD_MAX_BYTES): strin
  */
 export function referenceLogLine(rec: Pick<StoredBuildRecord, "jobId" | "outcome" | "library" | "pipeline">): string {
   const lib = rec.library;
-  const library = !lib ? "not asked for" : "unread" in lib ? `unread (${lib.unread})` : `published ${lib.published}, stored ${lib.stored}, handed over ${lib.cards}, written ${lib.written}, missing ${lib.missing}`;
+  const library = !lib ? "not asked for" : "unread" in lib ? `unread (${lib.unread})` : `published ${lib.published}, stored ${lib.stored}, handed over ${lib.cards}, written ${lib.written}, missing ${lib.missing}${lib.upgraded ? `, brought up to date ${lib.upgraded}` : ""}`;
   const check = rec.pipeline?.references ? referenceCheckNote(rec.pipeline.references).replace(/^references: /, "") : "no summary";
   return `[gen/server] job ${rec.jobId} references (${rec.outcome}): library ${library}; check: ${check}`;
 }

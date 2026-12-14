@@ -53,6 +53,8 @@ export interface LibraryLoad {
   written: number;
   /** Published games still without a card after this load (not yet reached, marked unbuildable, or failed now). */
   missing: number;
+  /** Older cards whose subject this load labelled or rebuilt from the game's text (absent when none). */
+  upgraded?: number;
 }
 
 export async function loadReferenceCards(deps: Pick<ServerDeps, "storage" | "pipeline">, env: Record<string, string | undefined>, stats?: (s: LibraryLoad) => void): Promise<ReferenceCard[]> {
@@ -71,7 +73,7 @@ export async function loadReferenceCards(deps: Pick<ServerDeps, "storage" | "pip
   }
   const have = new Set(stored.map((c) => c.gameId));
   const mark = (gameId: string) => storage.addToCounter(unbuildable(gameId), 1, UNBUILDABLE_TTL_S).then(() => undefined, () => undefined);
-  const tell = (written: number) => stats?.({ published: published.length, stored: stored.length, cards: cards.length, written, missing: published.filter((g) => !have.has(g.id)).length - written });
+  const tell = (written: number, upgraded = 0) => stats?.({ published: published.length, stored: stored.length, cards: cards.length, written, missing: published.filter((g) => !have.has(g.id)).length - written, ...(upgraded ? { upgraded } : {}) });
   if (!pipeline.buildReference) {
     tell(0);
     return cards;
@@ -109,6 +111,32 @@ export async function loadReferenceCards(deps: Pick<ServerDeps, "storage" | "pip
       console.error(`[gen/server] could not write a reference card for game ${game.id}; a later job tries again`, err);
     }
   }
-  tell(made);
+  // Cards written before a card said where its subject came from (`what.subject`): each is looked at once, by
+  // the pipeline, against its game's bundle. A subject from the creator's request is kept and labelled; one
+  // from look tags is replaced by the game's own text, so the game can be a reference (reference/card.ts).
+  // Same budget as the back-fill; nothing here marks a game, and a failure leaves the card as it was.
+  let upgraded = 0;
+  for (let i = 0; i < cards.length && made + upgraded < BACKFILL_PER_LOAD; i++) {
+    const card = cards[i]!;
+    if (card.what.subject !== undefined) continue;
+    try {
+      const game = published.find((g) => g.id === card.gameId) ?? (await storage.getGame(card.gameId));
+      if (!game?.published) continue;
+      const bytes = await storage.getFile(versionKeys(game.id, game.version).bundle);
+      if (!bytes) continue;
+      const built = await pipeline.buildReference(JSON.parse(new TextDecoder().decode(bytes)) as GameBundle, env, card);
+      if (built.what.subject === undefined) continue;
+      const next: ReferenceCard = { ...card, what: built.what };
+      // The card may have been replaced by a publish meanwhile: only the one that was read is rewritten.
+      const now = await storage.getReference(card.gameId);
+      if (!now || now.version !== card.version || now.what.subject !== undefined) continue;
+      await storage.putReference(next);
+      cards[i] = next;
+      upgraded++;
+    } catch (err) {
+      console.error(`[gen/server] could not bring the reference card of game ${card.gameId} up to date; a later job tries again`, err);
+    }
+  }
+  tell(made, upgraded);
   return cards;
 }

@@ -394,7 +394,7 @@ function fakeCard(spec: GameSpec, mature: boolean): ReferenceCard {
   const family = spec.open?.family ?? "";
   return {
     v: 1, gameId: "", version: 0, at: 0, mature,
-    what: { kind, view: spec.meta.view, render: spec.meta.render, family, axes: {}, keywords: [], concept: [kind, spec.meta.view, family].filter(Boolean).join(" ") },
+    what: { kind, view: spec.meta.view, render: spec.meta.render, family, axes: {}, keywords: [], subject: "request", concept: [kind, spec.meta.view, family].filter(Boolean).join(" ") },
     used: { art: [], world: [], sprites: [], look: {}, palettes: [...new Set(spec.regions.map((r) => r.palette))] },
     made: {
       abilities: [...spec.player.abilities], weapons: [],
@@ -408,7 +408,7 @@ function fakeCard(spec: GameSpec, mature: boolean): ReferenceCard {
 export const fakeBuildReference = async (bundle: GameBundle, _env?: Record<string, string | undefined>, previous?: ReferenceCard): Promise<ReferenceCard> => {
   const card = fakeCard(bundle.spec, !!bundle.spec.meta.mature);
   // As the real builder: a replaced card's subject is kept.
-  return previous ? { ...card, what: previous.what } : card;
+  return previous ? { ...card, what: { ...previous.what, subject: previous.what.subject ?? "request" } } : card;
 };
 
 /**

@@ -120,6 +120,35 @@ describe("what marks a game's card as unbuildable (review of Milestone 2, G4)", 
   });
 });
 
+describe("cards written before a card said where its subject came from", () => {
+  it("are looked at once by the next jobs that read the library, within the budget, and then left alone", async () => {
+    const { deps } = makeTestServer();
+    const ids = ["old0000000000001", "old0000000000002", "old0000000000003", "old0000000000004", "old0000000000005"];
+    for (const id of ids) {
+      const { reference } = await publishVersion(deps, { gameId: id, bundle: bundle(), reason: "created", create, reference: await deps.pipeline.buildReference!(bundle(), {}) });
+      const { subject: _s, ...what } = reference!.what;
+      await deps.storage.putReference({ ...reference!, what: { ...what, keywords: ["hair", "scarf"] } });
+    }
+    let calls = 0;
+    const rebuilding = { ...deps, pipeline: { ...deps.pipeline, buildReference: async (b: GameBundle, env: Record<string, string | undefined>, previous?: ReferenceCard) => {
+      calls++;
+      // As the real builder for a look-derived card: the subject is rebuilt from the game's text.
+      return { ...(await deps.pipeline.buildReference!(b, env)), what: { ...previous!.what, keywords: ["lantern", "marsh"], subject: "text" as const } };
+    } } };
+    const stats: unknown[] = [];
+    const first = await loadReferenceCards(rebuilding, {}, (s) => stats.push(s));
+    expect(first.filter((c) => c.what.subject === "text")).toHaveLength(4);
+    const second = await loadReferenceCards(rebuilding, {}, (s) => stats.push(s));
+    expect(second.every((c) => c.what.subject === "text" && c.what.keywords.join(" ") === "lantern marsh")).toBe(true);
+    await loadReferenceCards(rebuilding, {}, (s) => stats.push(s));
+    expect(calls).toBe(5);
+    expect(stats).toMatchObject([{ stored: 5, cards: 5, upgraded: 4 }, { upgraded: 1 }, { stored: 5, written: 0 }]);
+    expect((stats[2] as { upgraded?: number }).upgraded).toBeUndefined();
+    // Everything else on the card is as it was stored.
+    expect((await deps.storage.getReference(ids[0]!))!.version).toBe(1);
+  });
+});
+
 describe("every write of a publish, failing in turn (code review 2, item 9)", () => {
   it("a failure before the version is claimed publishes nothing; a failure after it still gives a playable, listed game", async () => {
     const { deps } = makeTestServer();
