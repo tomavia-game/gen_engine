@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { OPEN_WORLD_GENRES, type ControlsSpec, type OnboardingQuestion } from "@gen/spec";
 import { OPEN_GENRES } from "@gen/design";
 import {
-  SAVED_LINE, SAVE_FAILED_LINE, applyPreset, controlRows, controlsBlocked, controlsForRequest, controlsSummaryLine, fitControls, issueLines,
+  CONTROL_SELECTOR, SAVED_LINE, SAVE_FAILED_LINE, applyPreset, carryControls, controlsBlockedLine, pointerCapture, controlRows, controlsBlocked, controlsForRequest, controlsSummaryLine, fitControls, issueLines,
   keyCapture, mouseCapture, padCapture, saveControlsLine, setTouch, sheetControls, sheetKind, slotCount, touchOptions, tryAssign, tryClear,
 } from "./controls";
 import { startRequest } from "./sheet";
@@ -149,5 +149,38 @@ describe("the sheet's request and the creator's save", () => {
     };
     expect(await saveControlsLine(refusing, "g1", "tok", {})).toEqual({ ok: false, message: "Jump and Attack are both on Space." });
     expect(await saveControlsLine({ saveControls: async () => { throw new TypeError("network"); } }, "g1", "tok", {})).toEqual({ ok: false, message: SAVE_FAILED_LINE });
+  });
+});
+
+describe("found by the controls browser flow", () => {
+  const press = (over: Partial<Parameters<typeof pointerCapture>[0]>) =>
+    pointerCapture({ device: "keyboard", action: "attack", pointerType: "mouse", button: 0, onSlot: false, onControl: false, ...over });
+
+  it("a click on another control while a key is awaited stops the capture and binds nothing", () => {
+    expect(press({ onControl: true })).toEqual({ do: "pass" });
+    expect(press({ onControl: true, button: 2 })).toEqual({ do: "pass" });
+    expect(press({ onSlot: true, onControl: true })).toEqual({ do: "stop" });
+    expect(press({})).toEqual({ do: "bind", input: "Mouse0" });
+    expect(press({ button: 2 })).toEqual({ do: "bind", input: "Mouse2" });
+    expect(press({ action: "map" })).toEqual({ do: "cancel" });
+    expect(press({ pointerType: "touch" })).toEqual({ do: "cancel" });
+    expect(press({ device: "gamepad" })).toEqual({ do: "cancel" });
+    expect(CONTROL_SELECTOR).toContain("[role=tab]");
+  });
+
+  it("the submit button's line says why the sheet cannot be sent", () => {
+    const job = { questions: [q("view", ["side", "top", "open"], "side")] };
+    expect(controlsBlockedLine(job, {}, { keyboard: { jump: ["KeyZ"] } })).toBeNull();
+    const line = controlsBlockedLine(job, {}, { keyboard: { jump: ["KeyZ"], attack: ["KeyZ"] } });
+    expect(line).toBe("Fix the controls first (Controls, above): Jump and Attack are both on Z.");
+  });
+
+  it("a retry carries the sheet's controls, fitted to the new sheet's kind", () => {
+    const job = { questions: [q("view", ["side", "top", "open"], "side")] };
+    expect(carryControls(job, {}, undefined)).toBeUndefined();
+    expect(carryControls(job, { view: "side" }, { keyboard: { jump: ["KeyZ"], attack: ["KeyX", "Mouse0"] } })).toEqual({ keyboard: { jump: ["KeyZ"], attack: ["KeyX", "Mouse0"] } });
+    // An open world's Map has no place in a side view; nothing is left, so nothing is sent.
+    expect(carryControls(job, { view: "side" }, { keyboard: { map: ["KeyN"] } })).toBeUndefined();
+    expect(carryControls(job, { view: "side" }, { keyboard: { jump: ["KeyZ"], attack: ["KeyZ"] } })).toBeUndefined();
   });
 });

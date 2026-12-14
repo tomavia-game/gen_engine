@@ -8,6 +8,7 @@ import { api, ApiError } from "../../lib/api";
 import { getJobEntry, rememberGame, saveJobEntry, setActiveJob, type JobEntry } from "../../lib/creator";
 import { jobModel } from "../../lib/models";
 import { isRefusal, opensGameItself, screenFor } from "../../lib/progress";
+import { carryControls } from "../../lib/controls";
 import { carryAnswers, startRequest } from "../../lib/sheet";
 import { Failure } from "./Failure";
 import { Onboarding, type StartChoice } from "./Onboarding";
@@ -69,7 +70,7 @@ export function JobFlow({ id }: { id: string }) {
     try {
       const body = startRequest(job, answers, { mature, notes, review, controls });
       const next = await api.startJob(id, body.answers, body.mature === true, { notes: body.notes, review: body.review, controls: body.controls });
-      setEntry(saveJobEntry({ id, startedAt: Date.now(), answers: body.answers, notes: body.notes }));
+      setEntry(saveJobEntry({ id, startedAt: Date.now(), answers: body.answers, notes: body.notes, controls: body.controls }));
       setJob(next);
     } catch (err) {
       setStartError(err instanceof ApiError ? err.message : "We couldn't start the build. Please try again.");
@@ -111,10 +112,12 @@ export function JobFlow({ id }: { id: string }) {
       if (fresh.status === "questions") {
         const answers = carryAnswers(fresh.questions ?? [], job.answers ?? entry?.answers ?? {});
         const notes = job.notes ?? entry?.notes;
+        // The sheet's controls are not on the public job; this browser kept them. Fitted to the new sheet's kind.
+        const controls = carryControls(fresh, answers, entry?.controls);
         // A retry of the same idea keeps the creator's earlier 18+ confirmation (the server checks the new job's themes)
         // and their note, and builds straight away: they have seen the questions (and any plan) already.
-        await api.startJob(fresh.id, answers, job.mature?.confirmed === true, { notes });
-        saveJobEntry({ id: fresh.id, startedAt: Date.now(), answers, notes });
+        await api.startJob(fresh.id, answers, job.mature?.confirmed === true, { notes, controls });
+        saveJobEntry({ id: fresh.id, startedAt: Date.now(), answers, notes, controls });
       }
       setActiveJob(fresh.id);
       router.replace(`/make/${encodeURIComponent(fresh.id)}`);

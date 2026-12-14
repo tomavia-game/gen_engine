@@ -9,7 +9,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { CONTROL_PRESETS, type ControlDevice, type ControlsSpec, type Job } from "@gen/spec";
 import {
-  applyPreset, controlRows, controlsSummaryLine, fitControls, issueLines, keyCapture, matchingPreset, mouseCapture, padCapture, resetControls,
+  CONTROL_SELECTOR, applyPreset, controlRows, controlsSummaryLine, fitControls, issueLines, keyCapture, matchingPreset, padCapture, pointerCapture, resetControls,
   setTouch, sheetKind, slotCount, touchOptions, tryAssign, tryClear, type Captured, type ControlRow, type ControlsTab,
 } from "../../lib/controls";
 import styles from "./controls.module.css";
@@ -91,25 +91,25 @@ export function ControlsSection({
       finish(r);
     };
     const onPointer = (e: PointerEvent) => {
-      if ((e.target as Element | null)?.closest?.('[aria-pressed="true"]')) {
-        skipClick.current = true;
-        setCapture(null);
-        setStatus("Nothing changed.");
+      const target = e.target as Element | null;
+      const v = pointerCapture({
+        device: capture.device,
+        action: capture.action,
+        pointerType: e.pointerType,
+        button: e.button,
+        onSlot: !!target?.closest?.('[aria-pressed="true"]'),
+        onControl: !!target?.closest?.(CONTROL_SELECTOR),
+      });
+      if (v.do === "bind") {
+        e.preventDefault();
+        e.stopPropagation();
+        finish({ input: v.input });
         return;
       }
-      // A tap on a touch screen stops the capture instead of binding a mouse button.
-      if (capture.device !== "keyboard" || e.pointerType !== "mouse") {
-        setCapture(null);
-        return;
-      }
-      const r = mouseCapture(e.button, capture.action);
-      if (!r) {
-        setCapture(null);
-        return;
-      }
-      e.preventDefault();
-      e.stopPropagation();
-      finish(r);
+      // The slot's own click must not start the capture again; any other control keeps its click.
+      if (v.do === "stop") skipClick.current = true;
+      setCapture(null);
+      setStatus("Nothing changed.");
     };
     const noMenu = (e: Event) => e.preventDefault();
     window.addEventListener("keydown", onKey, true);

@@ -127,7 +127,7 @@
 .add,
 .fixed {
   min-width: 44px;
-  min-height: 40px;
+  min-height: 44px;
   padding: 6px 12px;
   border-radius: 8px;
   font: inherit;
@@ -161,8 +161,9 @@
   color: var(--sepia-400);
 }
 .clear {
-  min-width: 32px;
-  min-height: 40px;
+  /* A finger-sized target for the small cross. */
+  min-width: 44px;
+  min-height: 44px;
   border: 0;
   background: none;
   color: var(--sepia-500);
