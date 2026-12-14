@@ -1,7 +1,8 @@
 /**
  * What this browser remembers about the games it made: job ids with their
  * edit tokens (so a reload resumes the progress screen) and, once a game
- * exists, the edit token that lets this browser publish it.
+ * exists, the edit token that lets this browser publish and revise it, and the
+ * revision of a game that is still running (so a reload resumes it).
  *
  * localStorage can be missing or throw (private mode, blocked storage), so
  * every access is guarded and the app keeps working without it.
@@ -122,4 +123,51 @@ export function getModelChoice(): ModelChoice {
 export function saveModelChoice(model: ModelChoice): void {
   if (model === "default") remove(MODEL);
   else write(MODEL, model);
+}
+
+/* ------------------------------------------------------------ running revisions */
+
+/**
+ * A revision this browser asked for and has not seen end yet, so a reload picks it up
+ * (the server also reports it as `revisions.activeJobId`). One per game: the server runs
+ * at most one revision of a game at a time.
+ */
+export interface RevisionMemo {
+  jobId: string;
+  /** The creator's request, shown while it runs. */
+  prompt: string;
+  /** The creator ticked "Tell me when it is done" (and the browser granted it at the time). */
+  notify: boolean;
+  /** Client clock when it was asked for. */
+  startedAt: number;
+}
+
+const REVISIONS = "gen.revisions.v1";
+
+function isMemo(v: unknown): v is RevisionMemo {
+  const m = v as Partial<RevisionMemo> | null;
+  return !!m && typeof m.jobId === "string" && typeof m.prompt === "string";
+}
+
+export function getRunningRevision(gameId: string): RevisionMemo | undefined {
+  const v = read<Record<string, unknown>>(REVISIONS, {})[gameId];
+  if (!isMemo(v)) return undefined;
+  return { jobId: v.jobId, prompt: v.prompt, notify: v.notify === true, startedAt: typeof v.startedAt === "number" ? v.startedAt : 0 };
+}
+
+export function saveRunningRevision(gameId: string, memo: RevisionMemo): void {
+  const all = read<Record<string, unknown>>(REVISIONS, {});
+  all[gameId] = memo;
+  write(REVISIONS, all);
+}
+
+/** Forget the running revision of a game; with `jobId`, only when it is that job. */
+export function clearRunningRevision(gameId: string, jobId?: string): void {
+  const all = read<Record<string, unknown>>(REVISIONS, {});
+  const cur = all[gameId];
+  if (cur === undefined) return;
+  if (jobId && isMemo(cur) && cur.jobId !== jobId) return;
+  delete all[gameId];
+  if (Object.keys(all).length) write(REVISIONS, all);
+  else remove(REVISIONS);
 }

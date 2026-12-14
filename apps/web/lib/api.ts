@@ -7,7 +7,7 @@
  * exponential backoff. Calls that are not safe to repeat (creating a job)
  * only retry when the server says it did not process the request.
  */
-import type { ApiHealth, ApproveJobRequest, CreateJobRequest, GameBundle, GameRecord, Job, ModelChoice, Shot } from "@gen/spec";
+import type { ApiHealth, ApproveJobRequest, CreateJobRequest, GameBundle, GameRecord, Job, ModelChoice, ReviseGameRequest, Shot } from "@gen/spec";
 import { getAccessCode } from "./creator";
 import { offeredModels } from "./models";
 
@@ -15,11 +15,14 @@ export class ApiError extends Error {
   readonly status: number;
   /** True when trying again later may succeed. */
   readonly transient: boolean;
-  constructor(message: string, status: number, transient: boolean) {
+  /** The server's machine code (`code` in the error body), e.g. "revision_limit"; absent when it sent none. */
+  readonly code?: string;
+  constructor(message: string, status: number, transient: boolean, code?: string) {
     super(message);
     this.name = "ApiError";
     this.status = status;
     this.transient = transient;
+    if (code) this.code = code;
   }
 }
 
@@ -54,10 +57,12 @@ const FRIENDLY: Record<number, string> = {
 
 async function errorFromResponse(res: Response): Promise<ApiError> {
   let message = "";
+  let code: string | undefined;
   try {
     const body: unknown = await res.json();
     if (body && typeof body === "object") {
-      const b = body as { error?: unknown; message?: unknown };
+      const b = body as { error?: unknown; message?: unknown; code?: unknown };
+      if (typeof b.code === "string") code = b.code;
       if (typeof b.error === "string") message = b.error;
       else if (b.error && typeof b.error === "object" && typeof (b.error as { message?: unknown }).message === "string") {
         message = (b.error as { message: string }).message;
@@ -68,7 +73,7 @@ async function errorFromResponse(res: Response): Promise<ApiError> {
   }
   const status = res.status;
   if (!message) message = FRIENDLY[status] ?? (status >= 500 ? "Something went wrong in the workshop. Please try again." : `Request failed (${status}).`);
-  return new ApiError(message, status, isTransientStatus(status));
+  return new ApiError(message, status, isTransientStatus(status), code);
 }
 
 /** Delay before attempt `attempt` (1-based retry index), with full jitter. */
@@ -195,8 +200,22 @@ export function createApiClient(opts: ApiClientOptions = {}) {
     async postShots(id: string, shots: Shot[]): Promise<Job> {
       return (await request<{ job: Job }>(path(`/jobs/${enc(id)}/shots`), json("POST", { shots }), "idempotent")).job;
     },
-    async getGame(id: string): Promise<GameRecord> {
-      return (await request<{ game: GameRecord }>(path(`/games/${enc(id)}`), json("GET"), "idempotent")).game;
+    /**
+     * With the edit token (sent as `x-edit-token`, never in the URL) the record carries the
+     * creator's `revisions`; without it the record is the public one.
+     */
+    async getGame(id: string, opts: { editToken?: string } = {}): Promise<GameRecord> {
+      const init = json("GET");
+      if (opts.editToken) init.headers = { ...(init.headers as Record<string, string>), "x-edit-token": opts.editToken };
+      return (await request<{ game: GameRecord }>(path(`/games/${enc(id)}`), init, "idempotent")).game;
+    },
+    /**
+     * Asks for a revision of a finished game (revision.ts). Answers with the revision job
+     * (poll it with getJob) and the game. Never resent on its own: a 409, 422, 429 or 503
+     * is an ApiError with the server's plain message, shown next to the request box.
+     */
+    async reviseGame(id: string, body: ReviseGameRequest): Promise<{ job: Job; game: GameRecord }> {
+      return request<{ job: Job; game: GameRecord }>(path(`/games/${enc(id)}/revise`), json("POST", body), "none");
     },
     async publishGame(id: string, editToken: string): Promise<GameRecord> {
       return (await request<{ game: GameRecord }>(path(`/games/${enc(id)}/publish`), json("POST", { editToken }), "idempotent")).game;
