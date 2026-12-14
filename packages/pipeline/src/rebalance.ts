@@ -218,8 +218,12 @@ function repairLines(before: GameSpec, after: GameSpec, report: VerifyReport): s
   } catch {
     diff = [];
   }
-  // A lock the diff also tells ("X is locked now: ...") is told once, by the line with the names.
-  const told = (l: string) => own.some((o) => o === l || (/ is locked now| is open from the start now/.test(l) && /is locked now|open from the start now|stays shut/.test(o) && o.split(" is ")[0]!.includes(l.split(" is ")[0]!)));
+  // What the diff also tells (the win, a lock on the same place) is told once, by the line with the names.
+  const subject = (l: string) => l.split(" is ")[0]!.replace(/^The (way into )?/, "");
+  const told = (l: string) =>
+    own.includes(l) ||
+    (/^To win, you now finish /.test(l) && own.some((o) => o.startsWith("The game is now won by finishing "))) ||
+    (/ is locked now| is open from the start now/.test(l) && own.some((o) => /is locked now|open from the start now|stays shut/.test(o) && subject(o) === subject(l)));
   const lines = [...own, ...diff.filter((l) => !told(l))];
   if (!lines.length) lines.push(...new Set(report.issues.filter((i) => i.fixed).map((i) => i.message.trim()).filter(Boolean)));
   if (lines.length) return [...new Set(lines)].slice(0, 16);

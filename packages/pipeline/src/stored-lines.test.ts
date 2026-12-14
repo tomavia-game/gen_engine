@@ -35,7 +35,7 @@ describe("what a stored game's repair changed", () => {
     expect(lines.filter((l) => l.includes(`no longer fight for ${f.name}`))).toHaveLength(lost.length);
     expect(lines.some((l) => l.startsWith(`${f.name} has no fighters left, and still holds `))).toBe(true);
     expect(lines).toContain(`${ob.name || ob.id} stays shut until you finish "${other.title}".`);
-    expect(lines.some((l) => /^The way into .+ is locked now: the story opens it\.$/.test(l))).toBe(true);
+    expect(lines.some((l) => /^The way into .+ is locked now: the story opens it( in ".+")?\.$/.test(l))).toBe(true);
     expect(changedPlaces(before, after)).toBeGreaterThan(0);
     for (const l of lines) expect(l).not.toMatch(/_/);
   });

@@ -20,7 +20,9 @@ export function storedRepairLines(before: GameSpec, after: GameSpec): string[] {
   const how = (g: Gate): string => {
     if (g.kind === "quest") return `it opens when you finish "${quest(g.ref)}"`;
     if (g.kind === "key" || g.kind === "items") return `you need ${item(g.ref)} to get in`;
-    return "the story opens it";
+    // A flag: the mission that sets it, when one does.
+    const setter = after.quests.find((q) => [...q.rewards, ...q.stages.flatMap((st) => [...st.then, ...(st.begin ?? [])])].some((a) => a.do === "set_flag" && a.ref === g.ref));
+    return setter ? `the story opens it in "${setter.title}"` : "the story opens it";
   };
   const same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 
