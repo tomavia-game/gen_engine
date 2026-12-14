@@ -1,7 +1,7 @@
 {
  "job": "chr_chef",
  "group": "heroes",
- "attempt": 0,
+ "attempt": 1,
  "problems": [],
  "assets": [
   {
@@ -17,91 +17,91 @@
     "funny",
     "humanoid",
     "melee",
+    "green",
     "white",
-    "round",
+    "grey",
+    "dark",
     "tall",
-    "hat",
-    "swinging",
-    "chibi",
-    "character"
+    "thin",
+    "adult"
    ],
-   "desc": "Playable hero: a round chef with a tall white hat swinging a frying pan.",
+   "desc": "Playable hero: a tall thin adult woman cook, clean-shaven face, dark hair tied back under a tall white hat, in a white jacket, a striped green apron and checked grey trousers, swinging a frying pan.",
    "biomes": [
     "village"
    ],
    "file": "character/chr_chef.webp",
-   "w": 1627,
+   "w": 1258,
    "h": 320,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 249,
+      "w": 167,
       "h": 320,
-      "px": 102,
+      "px": 62,
       "py": 320
      }
     ],
     "walk": [
      {
-      "x": 251,
-      "y": 3,
-      "w": 243,
-      "h": 317,
-      "px": 97,
-      "py": 317
+      "x": 169,
+      "y": 6,
+      "w": 173,
+      "h": 314,
+      "px": 69,
+      "py": 314
      },
      {
-      "x": 496,
-      "y": 4,
-      "w": 245,
-      "h": 316,
-      "px": 101,
-      "py": 316
+      "x": 344,
+      "y": 7,
+      "w": 177,
+      "h": 313,
+      "px": 74,
+      "py": 313
      }
     ],
     "jump": [
      {
-      "x": 743,
-      "y": 29,
-      "w": 252,
-      "h": 291,
-      "px": 119,
-      "py": 291
+      "x": 523,
+      "y": 59,
+      "w": 203,
+      "h": 261,
+      "px": 74,
+      "py": 261
      }
     ],
     "attack": [
      {
-      "x": 997,
-      "y": 21,
-      "w": 346,
-      "h": 299,
-      "px": 101,
-      "py": 299
+      "x": 728,
+      "y": 17,
+      "w": 315,
+      "h": 303,
+      "px": 94,
+      "py": 303
      }
     ],
     "hurt": [
      {
-      "x": 1345,
-      "y": 16,
-      "w": 282,
-      "h": 304,
-      "px": 164,
-      "py": 304
+      "x": 1045,
+      "y": 15,
+      "w": 213,
+      "h": 305,
+      "px": 139,
+      "py": 305
      }
     ]
    },
    "tiles": 1.5,
    "facing": "right",
-   "hue": 25,
-   "hueShare": 0.906,
+   "hue": 28,
+   "hueShare": 0.745,
    "colors": [
-    "#fbe4c4",
-    "#4a230a",
-    "#784428",
-    "#f9ba86",
-    "#d8b6a6"
+    "#382619",
+    "#f9ead5",
+    "#573a28",
+    "#f7c896",
+    "#797848"
    ],
    "roles": [
     "hero",
@@ -110,10 +110,10 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "chr_chef#0",
+    "sheet": "chr_chef#1",
     "batch": "heroes"
    }
   }
  ],
- "finishedAt": "2026-12-01T05:31:39.246Z"
+ "finishedAt": "2026-12-14T10:13:58.711Z"
 }

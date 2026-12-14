@@ -1,0 +1,69 @@
+Library: 3114 assets. Games: 123.
+
+| Kind of game | Games | Slots | Poor entity matches | World fallbacks | Poor per game |
+|---|---|---|---|---|---|
+| open city | 24 | 4417 | 102 | 2 | 4.3 |
+| open core | 11 | 1777 | 16 | 2 | 1.6 |
+| open survival | 21 | 3771 | 94 | 24 | 5.6 |
+| side regional | 37 | 3543 | 50 | 0 | 1.4 |
+| top regional | 30 | 3401 | 54 | 0 | 1.8 |
+| **all** | 123 | 16909 | 316 | 28 | 2.8 |
+
+| Slot | open city | open core | open survival | side regional | top regional | all |
+|---|---|---|---|---|---|---|
+| block | - | - | 1/355 | - | - | 1/355 (0%) |
+| boss | 0/24 | 0/11 | 0/21 | 6/49 | 4/28 | 10/133 (8%) |
+| creature | - | 0/15 | 7/78 | - | - | 7/93 (8%) |
+| enemy | 6/162 | 1/69 | 23/129 | 16/204 | 17/170 | 63/734 (9%) |
+| item | 67/336 | 4/159 | 42/805 | 7/297 | 7/263 | 127/1860 (7%) |
+| npc | 19/143 | 5/58 | 17/110 | 12/88 | 13/114 | 66/513 (13%) |
+| objtype | 0/288 | 1/141 | 0/266 | 0/461 | 0/517 | 1/1673 (0%) |
+| ped | 3/76 | 0/27 | - | - | - | 3/103 (3%) |
+| player | 0/24 | 0/11 | 0/21 | 0/37 | 5/30 | 5/123 (4%) |
+| poi | 1/308 | 0/114 | 5/203 | - | - | 6/625 (1%) |
+| proj | 0/158 | 0/46 | 0/77 | 0/116 | 1/88 | 1/485 (0%) |
+| terrain | 1/845 | 1/282 | 19/423 | 0/241 | 0/309 | 21/2100 (1%) |
+| vehicle | 3/235 | 4/58 | 3/11 | - | - | 10/304 (3%) |
+| weapon | 4/99 | 2/27 | 1/64 | 9/66 | 7/62 | 23/318 (7%) |
+
+World fallbacks (open worlds), most frequent (0 set pieces are not even the right kind of place):
+  5  roof in crystal_cave
+  4  roof in ruins
+  3  roof in volcano
+  3  roof in forest
+  2  poi camp in cave
+  2  poi ruin in cave
+  1  poi ruin in crystal_cave
+  1  marking in ruins
+  1  sidewalk in ruins
+  1  facade in ruins
+  1  roof in swamp
+  1  marking in desert
+  1  poi station in factory
+  1  harbor in harbor
+  1  roof in cave
+
+Named places (the picture a point of interest wears in the 3D world): 632; 587 a set piece of their kind, 45 a building of their biome found by name, 0 neither; 0 wear another setting's building.
+
+District style / biome in open worlds:
+  highlands/mountain 30, harbor/harbor 23, oldtown/city 22, downtown/downtown 21, industrial/factory 17, shore/beach 15, wilds/forest 14, residential/suburbs 10, village/village 10, farmland/farm 7, wilds/meadow 6, wasteland/desert 6, shore/swamp 6, wasteland/crystal_cave 5, wasteland/haunted 5, wasteland/volcano 4, wilds/snow 4, highlands/cave 3, wasteland/ruins 3, wilds/swamp 2, shore/snow 2, wasteland/snow 2, wilds/jungle 2, wilds/haunted 2, oldtown/ruins 1, wilds/cave 1, oldtown/desert 1, downtown/city 1, wasteland/cave 1
+
+Biomes per kind of game:
+  open city: city 24, factory 23, harbor 21, downtown 21, suburbs 10, lab 9, desert 5, farm 3, mountain 2, village 2, castle 1
+  open core: village 8, mountain 8, farm 6, volcano 6, beach 4, forest 4, harbor 3, cave 3, jungle 2, city 1, downtown 1, factory 1, lab 1, desert 1, swamp 1, ruins 1, temple 1
+  open survival: mountain 22, haunted 13, beach 11, snow 10, forest 10, crystal_cave 9, swamp 7, cave 7, meadow 6, volcano 6, ruins 3, crypt 3, desert 2
+  side regional: library 18, snow 12, castle 11, mountain 10, village 9, meadow 6, underwater 6, ruins 5, sky_islands 5, city 5, forest 4, desert 4, autumn_woods 4, temple 4, factory 4, beach 3, cave 2, crystal_cave 2, sewer 2, haunted 1, jungle 1, volcano 1, dungeon 1
+  top regional: village 22, swamp 11, crystal_cave 9, cave 8, crypt 8, meadow 6, haunted 6, ruins 5, dungeon 4, castle 4, farm 4, sewer 3, beach 3, temple 2, candyland 2, forest 1, city 1, factory 1, mountain 1, library 1, jungle 1, volcano 1
+
+Words in poor looks:
+  block: coal 1, seam 1, lumps 1, rock 1
+  boss: cracked 4, dripping 2, bell 2, brass 2, iron 2, pipe 2, water 2, drowned 1, crow 1, like 1, courier 1, tattered 1, satchel 1, soggy 1, letters 1, belt 1, ink 1, blot 1, tendrils 1, sewer 1, slime 1, sheen 1, clock 1, faced 1, governor 1, glass 1, dial 1, arms 1, barnacles 1, glow 1
+  creature: lake 2, char 2, belly 2, trout 2, blocky 2, spots 2, carp 2, fins 2, back 1, cave 1, wide 1, tail 1, chunky 1, pond 1, fish 1, crag 1, goat 1, square 1, horns 1, beard 1, reed 1, fat 1, bronze 1
+  enemy: legs 6, stubby 5, cap 5, square 5, wings 5, goat 5, curled 5, horns 5, stone 5, fur 5, creature 4, sparks 4, rifle 4, laser 4, teeth 4, hidden 4, mossy 4, back 4, trailing 4, heavy 4, wooden 3, hide 3, crouched 3, mouth 3, lump 3, clawed 3, snow 3, rock 3, sight 3, spotted 3
+  item: compact 24, gun 24, pistol 22, submachine 20, magazine 18, grip 18, semi 17, automatic 15, worn 14, crate 13, wooden 12, brass 9, steel 9, barrel 8, workbench 8, rope 8, furnace 7, paper 6, low 6, bed 6, stock 6, cargo 5, handles 5, metal 5, stencil 5, campfire 4, fast 4, stripe 4, pelt 4, sealed 4
+  npc: shopkeeper 30, woman 17, apron 16, stained 13, stall 11, man 11, scarf 9, oil 8, goggles 8, forehead 8, giver 8, welding 7, vest 7, quest 7, wrench 6, broad 6, sells 6, patched 6, back 5, glasses 5, wooden 5, spectacles 5, side 5, market 5, striped 5, garage 5, behind 5, brass 4, hanging 4, pocket 4
+  ped: office 1, drone 1, suit 1, badge 1, rain 1, soaked 1, briefcase 1, fish 1, vendor 1, rubber 1, apron 1, striped 1, cap 1, cart 1, club 1, kid 1, jacket 1, sneakers 1, headphones 1
+  player: mole 5, postal 5, cap 5, satchel 5, spectacles 4, velvety 3, leather 3, letters 3, full 2, mail 2, oversized 1, stuffed 1, paws 1, velvet 1, fur 1, glasses 1, scarf 1
+  proj: boat 1, hook 1, rope 1, rusty 1, shaft 1, thrown 1
+  vehicle: sled 3, dog 3, courier 2, scooter 2, cargo 2, dock 2, wild 2, thick 2, torn 2, strong 2, stripe 2, cyan 1, delivery 1, wheel 1, rims 1, box 1, back 1, skimmer 1, hover 1, skiff 1, rails 1, rust 1, patches 1, biscuit 1, mare 1, sock 1, leg 1, worn 1, leather 1, saddle 1
+  weapon: arc 10, brass 6, swung 5, steel 4, leather 4, heavy 3, wide 3, curved 3, grip 3, flame 3, sparks 3, ledger 3, paper 3, hand 2, edge 2, spinning 2, bike 2, chain 2, links 2, blade 2, weapon 2, empty 2, hands 2, swipe 2, slash 2, attack 2, lobbed 2, thick 2, folded 2, book 2

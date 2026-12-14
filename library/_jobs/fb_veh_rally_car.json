@@ -1,0 +1,121 @@
+{
+ "job": "fb_veh_rally_car",
+ "group": "fb_vehicles",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_fb_rally_car",
+   "kind": "vehicle",
+   "name": "Rally Car",
+   "tags": [
+    "rally",
+    "car",
+    "vehicle",
+    "fast car",
+    "modern",
+    "racing",
+    "fast",
+    "blue",
+    "white",
+    "compact",
+    "wide",
+    "wheel",
+    "arches",
+    "directional"
+   ],
+   "desc": "Vehicle: compact rally car with wide wheel arches, a roof scoop, a rear wing, mud flaps and a white body with one blue stripe, no lettering. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_rally_car.webp",
+   "w": 1809,
+   "h": 306,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 7,
+      "w": 227,
+      "h": 299,
+      "px": 114,
+      "py": 299
+     },
+     {
+      "x": 229,
+      "y": 0,
+      "w": 305,
+      "h": 306,
+      "px": 153,
+      "py": 306
+     },
+     {
+      "x": 536,
+      "y": 66,
+      "w": 340,
+      "h": 240,
+      "px": 170,
+      "py": 240
+     },
+     {
+      "x": 878,
+      "y": 29,
+      "w": 303,
+      "h": 277,
+      "px": 152,
+      "py": 277
+     },
+     {
+      "x": 1183,
+      "y": 27,
+      "w": 240,
+      "h": 279,
+      "px": 120,
+      "py": 279
+     }
+    ],
+    "top": [
+     {
+      "x": 1425,
+      "y": 75,
+      "w": 384,
+      "h": 231,
+      "px": 192,
+      "py": 116
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 7,
+      "w": 227,
+      "h": 299,
+      "px": 114,
+      "py": 299
+     }
+    ]
+   },
+   "tiles": 1.9,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0.578,
+   "colors": [
+    "#f7e4ca",
+    "#d6b799",
+    "#362b26",
+    "#495966",
+    "#486aa8"
+   ],
+   "roles": [
+    "fast_car",
+    "vehicle",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_rally_car#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-14T09:51:06.578Z"
+}

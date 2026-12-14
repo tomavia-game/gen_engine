@@ -1,0 +1,124 @@
+{
+ "job": "fb_study_period_reporter",
+ "group": "fb_study_cast",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_period_reporter",
+   "kind": "character",
+   "name": "Period Reporter",
+   "tags": [
+    "period",
+    "reporter",
+    "hero",
+    "modern",
+    "adult",
+    "1930s",
+    "noir",
+    "city",
+    "humanoid",
+    "melee",
+    "green",
+    "dark",
+    "woman",
+    "newspaper",
+    "belted"
+   ],
+   "desc": "Playable hero: an adult woman newspaper reporter of the 1930s in a belted tan trench coat and a dark green beret, a satchel at her hip and a rolled umbrella held like a baton.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_fb_period_reporter.webp",
+   "w": 1266,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 129,
+      "h": 320,
+      "px": 60,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 131,
+      "y": 4,
+      "w": 191,
+      "h": 316,
+      "px": 96,
+      "py": 316
+     },
+     {
+      "x": 324,
+      "y": 2,
+      "w": 192,
+      "h": 318,
+      "px": 92,
+      "py": 318
+     }
+    ],
+    "jump": [
+     {
+      "x": 518,
+      "y": 57,
+      "w": 177,
+      "h": 263,
+      "px": 86,
+      "py": 263
+     }
+    ],
+    "attack": [
+     {
+      "x": 697,
+      "y": 40,
+      "w": 384,
+      "h": 280,
+      "px": 111,
+      "py": 280
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1083,
+      "y": 22,
+      "w": 183,
+      "h": 298,
+      "px": 90,
+      "py": 298
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.937,
+   "colors": [
+    "#c89558",
+    "#573925",
+    "#865936",
+    "#a97845",
+    "#eaaa76"
+   ],
+   "roles": [
+    "hero",
+    "humanoid",
+    "hero",
+    "period",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_study_period_reporter#0",
+    "batch": "fb_study_cast"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T08:56:44.020Z"
+}

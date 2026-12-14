@@ -21,7 +21,7 @@ Prompt to verified game bundle. Model stages write flat authoring sections; code
 | `src/text/` | The text pass: comprehension check, text repair, stable text keys, templates, writer briefings; after repair, stale and unkept names (`stale.ts`) and mission text, counts and asks matched to the final stages (`final.ts`) |
 | `src/authoring/` | Authoring schemas, design axes and answer handling |
 | `src/compile/` | `compile`, `decompile`, defaults, id and reference repair (`ids.ts`: loose names matched by stems, never across materials), lock-and-key solver, pruning, survive stages fitted to waves (`waves.ts`) |
-| `src/assets/` | Offline resolver, model matching, title card and custom sprites; `reference.ts`: proven art, reused sprites and world choices from a reference pack |
+| `src/assets/` | Offline resolver, model matching, title card and custom sprites; `kind.ts`: what kind of thing an entity slot's look names (figure, head noun, vehicle kind, police art) and whether an asset is it, with the `kindMismatch` reason and fit `wrong_kind` when nothing is; `reference.ts`: proven art, reused sprites and world choices from a reference pack |
 | `src/reference/` | What published games close to this one offer the writing stages: the "Proven in similar games" block (`block.ts`, ids and tiers only, in the `context` of the skeleton, encounters and open-world parts) and the creator's reuse note (`reuse.ts`) |
 | `src/providers/` | Anthropic, OpenAI and SubQ clients (`subq.ts` holds `SUBQ_PROFILE`, how Savant is called, and `SUBQ_STAGE_TOKENS`; `pace.ts` measures its pace in a job; `stream.ts` reads its streamed replies), router, prices, cost meter |
 | `src/testing/` | Fake models and a virtual clock for tests |

@@ -1,0 +1,111 @@
+{
+ "job": "fb_boss_infected_brute",
+ "group": "fb_bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_infected_brute",
+   "kind": "boss",
+   "name": "Bloated Brute",
+   "tags": [
+    "bloated",
+    "brute",
+    "zombie",
+    "infected",
+    "outbreak",
+    "boss",
+    "city",
+    "humanoid",
+    "undead",
+    "giant",
+    "green",
+    "white",
+    "grey",
+    "pale",
+    "towering"
+   ],
+   "desc": "A city boss, a towering adult man in torn grey dock overalls with pale grey-green skin, blank white eyes and one huge swollen arm, lumbering; suits charge, slam, summon attack patterns.",
+   "biomes": [
+    "city",
+    "harbor",
+    "downtown",
+    "crypt",
+    "haunted",
+    "dungeon",
+    "ruins"
+   ],
+   "file": "boss/bos_infected_brute.webp",
+   "w": 1716,
+   "h": 1005,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 370,
+      "h": 505,
+      "px": 201,
+      "py": 505
+     }
+    ],
+    "tell": [
+     {
+      "x": 372,
+      "y": 16,
+      "w": 588,
+      "h": 489,
+      "px": 361,
+      "py": 489
+     }
+    ],
+    "attack": [
+     {
+      "x": 962,
+      "y": 53,
+      "w": 754,
+      "h": 452,
+      "px": 300,
+      "py": 452
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 507,
+      "w": 552,
+      "h": 498,
+      "px": 312,
+      "py": 498
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.707,
+   "colors": [
+    "#786765",
+    "#574947",
+    "#271a17",
+    "#b5977b",
+    "#d6b798"
+   ],
+   "roles": [
+    "boss",
+    "humanoid",
+    "undead",
+    "giant",
+    "charge",
+    "slam",
+    "summon"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_boss_infected_brute#0",
+    "batch": "fb_bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T09:52:19.212Z"
+}

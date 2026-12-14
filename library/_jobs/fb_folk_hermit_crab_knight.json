@@ -1,0 +1,124 @@
+{
+ "job": "fb_folk_hermit_crab_knight",
+ "group": "fb_folk_regional",
+ "attempt": 2,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_hermit_crab_knight",
+   "kind": "character",
+   "name": "Hermit Crab Knight",
+   "tags": [
+    "hermit",
+    "crab",
+    "knight",
+    "hero",
+    "player",
+    "beach",
+    "underwater",
+    "cave",
+    "sea",
+    "shell",
+    "tide",
+    "animal",
+    "melee",
+    "red",
+    "blue"
+   ],
+   "desc": "Playable hero: a small red-brown hermit crab knight, a real crab with two eye stalks, two big pincer claws and six thin jointed legs, carrying a blue spiral sea shell on its back and a tiny steel helmet, holding a thin sword in one pincer.",
+   "biomes": [
+    "beach",
+    "underwater",
+    "cave",
+    "crystal_cave",
+    "mountain",
+    "dungeon"
+   ],
+   "file": "character/chr_hermit_crab_knight.webp",
+   "w": 1697,
+   "h": 657,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 425,
+      "h": 320,
+      "px": 176,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 427,
+      "y": 1,
+      "w": 423,
+      "h": 319,
+      "px": 156,
+      "py": 319
+     },
+     {
+      "x": 852,
+      "y": 0,
+      "w": 425,
+      "h": 320,
+      "px": 171,
+      "py": 320
+     }
+    ],
+    "jump": [
+     {
+      "x": 1279,
+      "y": 0,
+      "w": 418,
+      "h": 320,
+      "px": 162,
+      "py": 320
+     }
+    ],
+    "attack": [
+     {
+      "x": 0,
+      "y": 343,
+      "w": 531,
+      "h": 314,
+      "px": 159,
+      "py": 314
+     }
+    ],
+    "hurt": [
+     {
+      "x": 533,
+      "y": 322,
+      "w": 418,
+      "h": 335,
+      "px": 187,
+      "py": 335
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 21,
+   "hueShare": 0.665,
+   "colors": [
+    "#381809",
+    "#da7548",
+    "#b75839",
+    "#894534",
+    "#495766"
+   ],
+   "roles": [
+    "hero",
+    "animal",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_hermit_crab_knight#2",
+    "batch": "fb_folk_regional"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T09:59:27.878Z"
+}

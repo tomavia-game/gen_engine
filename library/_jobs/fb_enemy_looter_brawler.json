@@ -1,0 +1,124 @@
+{
+ "job": "fb_enemy_looter_brawler",
+ "group": "fb_enemies",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_looter_brawler",
+   "kind": "enemy",
+   "name": "Looter Brawler",
+   "tags": [
+    "looter",
+    "brawler",
+    "scavenger",
+    "thug",
+    "outbreak",
+    "enemy",
+    "city",
+    "walker",
+    "chaser",
+    "guard",
+    "humanoid",
+    "criminal",
+    "broad",
+    "shouldered",
+    "adult"
+   ],
+   "desc": "A city enemy, a broad-shouldered adult man looter with a heavy brow and stubble in a hooded raincoat with a scarf over his mouth and a backpack, swinging a wooden plank; suits the walker, chaser, guard archetypes.",
+   "biomes": [
+    "city",
+    "harbor",
+    "downtown",
+    "suburbs"
+   ],
+   "file": "enemy/enm_looter_brawler.webp",
+   "w": 1487,
+   "h": 277,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 18,
+      "w": 233,
+      "h": 259,
+      "px": 102,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 235,
+      "y": 20,
+      "w": 232,
+      "h": 257,
+      "px": 85,
+      "py": 257
+     },
+     {
+      "x": 469,
+      "y": 25,
+      "w": 234,
+      "h": 252,
+      "px": 94,
+      "py": 252
+     }
+    ],
+    "tell": [
+     {
+      "x": 705,
+      "y": 0,
+      "w": 243,
+      "h": 277,
+      "px": 110,
+      "py": 277
+     }
+    ],
+    "attack": [
+     {
+      "x": 950,
+      "y": 33,
+      "w": 291,
+      "h": 244,
+      "px": 103,
+      "py": 244
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1243,
+      "y": 20,
+      "w": 244,
+      "h": 257,
+      "px": 145,
+      "py": 257
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 30,
+   "hueShare": 0.961,
+   "colors": [
+    "#483627",
+    "#b98539",
+    "#76563a",
+    "#291d14",
+    "#dba348"
+   ],
+   "roles": [
+    "humanoid",
+    "criminal",
+    "walker",
+    "chaser",
+    "guard"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_looter_brawler#1",
+    "batch": "fb_enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T09:59:01.959Z"
+}

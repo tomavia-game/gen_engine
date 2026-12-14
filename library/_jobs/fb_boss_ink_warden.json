@@ -1,0 +1,111 @@
+{
+ "job": "fb_boss_ink_warden",
+ "group": "fb_bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_ink_warden",
+   "kind": "boss",
+   "name": "Ink Warden",
+   "tags": [
+    "ink",
+    "warden",
+    "archivist",
+    "spirit",
+    "quill",
+    "boss",
+    "library",
+    "flying",
+    "giant",
+    "black",
+    "pale",
+    "tall",
+    "hooded",
+    "flowing",
+    "fan"
+   ],
+   "desc": "A library boss, a tall hooded spirit made of flowing black ink with a pale blank paper mask and long dripping sleeves, holding a huge feather quill; suits fan, wall, teleport_strike attack patterns.",
+   "biomes": [
+    "library",
+    "ruins",
+    "underwater",
+    "haunted",
+    "castle",
+    "dungeon",
+    "temple"
+   ],
+   "file": "boss/bos_ink_warden.webp",
+   "w": 1451,
+   "h": 998,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 4,
+      "w": 591,
+      "h": 500,
+      "px": 257,
+      "py": 500
+     }
+    ],
+    "tell": [
+     {
+      "x": 593,
+      "y": 0,
+      "w": 601,
+      "h": 504,
+      "px": 287,
+      "py": 504
+     }
+    ],
+    "attack": [
+     {
+      "x": 0,
+      "y": 522,
+      "w": 873,
+      "h": 476,
+      "px": 279,
+      "py": 476
+     }
+    ],
+    "hurt": [
+     {
+      "x": 875,
+      "y": 506,
+      "w": 576,
+      "h": 492,
+      "px": 246,
+      "py": 492
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 15,
+   "hueShare": 0.611,
+   "colors": [
+    "#362728",
+    "#594447",
+    "#e3bb97",
+    "#863b39",
+    "#976847"
+   ],
+   "roles": [
+    "boss",
+    "spirit",
+    "flying",
+    "giant",
+    "fan",
+    "wall",
+    "teleport_strike"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_boss_ink_warden#0",
+    "batch": "fb_bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T09:51:42.346Z"
+}
