@@ -117,6 +117,12 @@ export interface ReverifyResult {
    * change the stored spec.
    */
   codes?: string[];
+  /**
+   * When ok and the stored spec needed the engine's own deterministic repair to be proven (verification's
+   * code-first fixes): one plain line per change, at most 12. The bundle then carries the REPAIRED spec.
+   * Absent when the stored spec passed as it was.
+   */
+  repaired?: string[];
 }
 
 /**
@@ -128,7 +134,9 @@ export interface ReverifyResult {
 export async function reverify(bundle: GameBundle, env: Record<string, string | undefined>): Promise<ReverifyResult> {
   void env;
   try {
-    const out = await rebalanceBundle(bundle);
+    // A stored spec today's code fixes itself is run on with the fixed spec: proven then, it passes "after a code repair".
+    const out = await rebalanceBundle(bundle, { acceptSpecFixes: true });
+    const repaired = out.bundle.spec === bundle.spec ? [] : repairLines(out.report);
     const notes: string[] = [];
     if (out.bundle.human) notes.push(out.bundle.human.line);
     for (const ref of bossRefs(bundle, out.bundle)) {
@@ -136,11 +144,17 @@ export async function reverify(bundle: GameBundle, env: Record<string, string | 
       notes.push(`${ref}: before ${multipliers(bundle.balance, ref)}, after ${multipliers(out.bundle.balance, ref)}${h ? ` (${out.bundle.human!.profile} player: ${h.verdict}, usually won at try ${h.tries})` : ""}`);
     }
     if (!out.changed) notes.push("The balance came out the same as before.");
-    return { ok: true, bundle: out.bundle, notes };
+    return { ok: true, bundle: out.bundle, notes, ...(repaired.length ? { repaired } : {}) };
   } catch (err) {
     if (!(err instanceof RebalanceError)) throw err;
     return { ok: false, notes: [err.message], codes: failureCodes(err) };
   }
+}
+
+/** What verification's code fixes changed in a stored spec, one plain line each (the fixed issues' own sentences). */
+function repairLines(report: VerifyReport): string[] {
+  const lines = [...new Set(report.issues.filter((i) => i.fixed).map((i) => i.message.trim()).filter(Boolean))];
+  return (lines.length ? lines : ["The stored game was brought up to the current build's form; nothing a player sees changed."]).slice(0, 12);
 }
 
 /** The blocking issue codes behind a refusal, most frequent first; the refusal's own code when verification named none. */
