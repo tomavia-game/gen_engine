@@ -90,8 +90,26 @@ Measured before designing: the live play page loads in headless Chromium through
 
 | When | What | USD |
 |---|---|---|
-| 2026-12-14 | Round A, eight games on the live site | (filled as jobs finish) |
+| 2026-12-14 | Round A, eight jobs on the live site (seven games, one failed build) | 11.28 |
+| | **Total** | **11.28 of 100** |
 
 ### Log
 
 - 06:49 UTC: first two round A jobs started on the live site.
+
+- 07:08 UTC: all eight round A jobs finished (two at a time, 79 minutes of slots spent in 19 minutes of wall time).
+
+### Round A: generation
+
+| # | Slug | Title | Result | Build time | Cost | What the build changed |
+|---|---|---|---|---|---|---|
+| 1 | `ringside-couriers` | Rain Courier | done, city, 3D, chase | 417 s (with one plan revision) | $2.28 | 4 missions simplified |
+| 2 | `cannery-row` | Fog and Rye | done, city, 3D, overhead, 18+ | 293 s | $2.20 | 1 mission simplified |
+| 3 | `ice-shelf` | (none) | **failed** after 583 s in the open-world repair ladder ("Keeping the story's start and end"), generic error to the creator | 583 s | $2.12 | no game |
+| 4 | `sky-shepherd` | Woolwind | done, open adventure (`core`), 3D, chase | 277 s | $1.43 | 7 changes |
+| 5 | `clockwork-mouse` | Tick Tock Climb | done, side, 2D | 175 s | $0.86 | 4 changes |
+| 6 | `drowned-archive` | The Drowned Archive | done, top, 2D | 159 s | $0.55 | none |
+| 7 | `pumpkin-watch` | Straw Sentinel | done, top, 2D | 84 s | $0.79 | none |
+| 8 | `hotel-heron` | Pearls in the Snow | done, top, 2D | 133 s | $1.04 | 2 changes |
+
+Limits measured: all eight jobs were accepted from this machine (the eighth was not refused, so no other session shares this IP's counter today); a slot is taken at intake. The failed job ran from 06:54 to 07:04 UTC; the lead's redeploy of unchanged code ran 06:53 to 06:56, before this job's build phase began (06:56:35), so the failure is counted as a real one: the ladder ran out of rungs or time on a survival world in a setting the engine had not been measured on. It cannot be re-made today (no slot left); it is re-made first in the next UTC day.
