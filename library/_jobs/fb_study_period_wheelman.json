@@ -1,7 +1,7 @@
 {
  "job": "fb_study_period_wheelman",
  "group": "fb_study_cast",
- "attempt": 0,
+ "attempt": 1,
  "problems": [],
  "assets": [
   {
@@ -33,78 +33,78 @@
     "city"
    ],
    "file": "character/chr_fb_period_wheelman.webp",
-   "w": 1223,
+   "w": 1155,
    "h": 320,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 112,
+      "w": 99,
       "h": 320,
-      "px": 53,
+      "px": 47,
       "py": 320
      }
     ],
     "walk": [
      {
-      "x": 114,
-      "y": 9,
-      "w": 192,
-      "h": 311,
-      "px": 96,
-      "py": 311
+      "x": 101,
+      "y": 14,
+      "w": 189,
+      "h": 306,
+      "px": 95,
+      "py": 306
      },
      {
-      "x": 308,
-      "y": 14,
-      "w": 200,
-      "h": 306,
+      "x": 292,
+      "y": 13,
+      "w": 202,
+      "h": 307,
       "px": 103,
-      "py": 306
+      "py": 307
      }
     ],
     "jump": [
      {
-      "x": 510,
-      "y": 92,
-      "w": 164,
-      "h": 228,
-      "px": 66,
-      "py": 228
+      "x": 496,
+      "y": 80,
+      "w": 149,
+      "h": 240,
+      "px": 47,
+      "py": 240
      }
     ],
     "attack": [
      {
-      "x": 676,
-      "y": 37,
-      "w": 330,
-      "h": 283,
-      "px": 112,
-      "py": 283
+      "x": 647,
+      "y": 32,
+      "w": 301,
+      "h": 288,
+      "px": 117,
+      "py": 288
      }
     ],
     "hurt": [
      {
-      "x": 1008,
-      "y": 33,
-      "w": 215,
-      "h": 287,
-      "px": 114,
-      "py": 287
+      "x": 950,
+      "y": 20,
+      "w": 205,
+      "h": 300,
+      "px": 108,
+      "py": 300
      }
     ]
    },
    "tiles": 1.6,
    "facing": "right",
-   "hue": 26,
-   "hueShare": 0.981,
+   "hue": 29,
+   "hueShare": 0.975,
    "colors": [
-    "#563a28",
-    "#382519",
-    "#765a44",
-    "#e7cba6",
-    "#9b8874"
+    "#5a4634",
+    "#392515",
+    "#7c6348",
+    "#e5c899",
+    "#e5ab75"
    ],
    "roles": [
     "hero",
@@ -115,10 +115,10 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_study_period_wheelman#0",
+    "sheet": "fb_study_period_wheelman#1",
     "batch": "fb_study_cast"
    }
   }
  ],
- "finishedAt": "2026-12-14T08:56:41.707Z"
+ "finishedAt": "2026-12-14T09:32:27.950Z"
 }

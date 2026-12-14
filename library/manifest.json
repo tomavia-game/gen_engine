@@ -1,7 +1,7 @@
 {
  "version": 1,
  "style": "Hand-painted storybook 2D game art: soft gouache and watercolor texture, clean readable silhouette, thin dark warm-brown ink outline of even weight, gentle three-tone shading with light from the upper left, rich slightly muted colors. No text, no watermark, no ground shadow, no scenery.",
- "generatedAt": "2026-12-14T08:57:55.816Z",
+ "generatedAt": "2026-12-14T09:32:48.641Z",
  "assets": [
   {
    "id": "chr_alien_kid",
@@ -6329,78 +6329,78 @@
     "city"
    ],
    "file": "character/chr_fb_period_wheelman.webp",
-   "w": 1223,
+   "w": 1155,
    "h": 320,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 112,
+      "w": 99,
       "h": 320,
-      "px": 53,
+      "px": 47,
       "py": 320
      }
     ],
     "walk": [
      {
-      "x": 114,
-      "y": 9,
-      "w": 192,
-      "h": 311,
-      "px": 96,
-      "py": 311
+      "x": 101,
+      "y": 14,
+      "w": 189,
+      "h": 306,
+      "px": 95,
+      "py": 306
      },
      {
-      "x": 308,
-      "y": 14,
-      "w": 200,
-      "h": 306,
+      "x": 292,
+      "y": 13,
+      "w": 202,
+      "h": 307,
       "px": 103,
-      "py": 306
+      "py": 307
      }
     ],
     "jump": [
      {
-      "x": 510,
-      "y": 92,
-      "w": 164,
-      "h": 228,
-      "px": 66,
-      "py": 228
+      "x": 496,
+      "y": 80,
+      "w": 149,
+      "h": 240,
+      "px": 47,
+      "py": 240
      }
     ],
     "attack": [
      {
-      "x": 676,
-      "y": 37,
-      "w": 330,
-      "h": 283,
-      "px": 112,
-      "py": 283
+      "x": 647,
+      "y": 32,
+      "w": 301,
+      "h": 288,
+      "px": 117,
+      "py": 288
      }
     ],
     "hurt": [
      {
-      "x": 1008,
-      "y": 33,
-      "w": 215,
-      "h": 287,
-      "px": 114,
-      "py": 287
+      "x": 950,
+      "y": 20,
+      "w": 205,
+      "h": 300,
+      "px": 108,
+      "py": 300
      }
     ]
    },
    "tiles": 1.6,
    "facing": "right",
-   "hue": 26,
-   "hueShare": 0.981,
+   "hue": 29,
+   "hueShare": 0.975,
    "colors": [
-    "#563a28",
-    "#382519",
-    "#765a44",
-    "#e7cba6",
-    "#9b8874"
+    "#5a4634",
+    "#392515",
+    "#7c6348",
+    "#e5c899",
+    "#e5ab75"
    ],
    "roles": [
     "hero",
@@ -6411,7 +6411,7 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_study_period_wheelman#0",
+    "sheet": "fb_study_period_wheelman#1",
     "batch": "fb_study_cast"
    }
   },
@@ -8200,76 +8200,76 @@
     "city"
    ],
    "file": "character/chr_fb_yard_watchman.webp",
-   "w": 1065,
-   "h": 325,
+   "w": 1072,
+   "h": 321,
    "frames": {
     "idle": [
      {
       "x": 0,
-      "y": 5,
-      "w": 134,
+      "y": 1,
+      "w": 147,
       "h": 320,
-      "px": 54,
+      "px": 57,
       "py": 320
      }
     ],
     "walk": [
      {
-      "x": 136,
+      "x": 149,
       "y": 6,
-      "w": 182,
-      "h": 319,
-      "px": 87,
-      "py": 319
+      "w": 192,
+      "h": 315,
+      "px": 93,
+      "py": 315
      },
      {
-      "x": 320,
-      "y": 7,
-      "w": 194,
-      "h": 318,
-      "px": 97,
-      "py": 318
+      "x": 343,
+      "y": 6,
+      "w": 187,
+      "h": 315,
+      "px": 94,
+      "py": 315
      }
     ],
     "cast": [
      {
-      "x": 516,
+      "x": 532,
       "y": 0,
-      "w": 184,
-      "h": 325,
-      "px": 61,
-      "py": 325
+      "w": 182,
+      "h": 321,
+      "px": 66,
+      "py": 321
      },
      {
-      "x": 702,
-      "y": 2,
-      "w": 166,
-      "h": 323,
-      "px": 68,
-      "py": 323
+      "x": 716,
+      "y": 3,
+      "w": 165,
+      "h": 318,
+      "px": 64,
+      "py": 318
      }
     ],
     "hurt": [
      {
-      "x": 870,
-      "y": 6,
-      "w": 195,
-      "h": 319,
-      "px": 93,
-      "py": 319
+      "x": 883,
+      "y": 11,
+      "w": 189,
+      "h": 310,
+      "px": 101,
+      "py": 310
      }
     ]
    },
    "tiles": 1.6,
    "facing": "right",
-   "hue": 22,
-   "hueShare": 0.596,
+   "hue": 20,
+   "hueShare": 0.977,
    "colors": [
-    "#453c3a",
-    "#281b16",
-    "#675449",
-    "#d89867",
-    "#866b57"
+    "#493a35",
+    "#685348",
+    "#2b1c15",
+    "#e9a46a",
+    "#976745"
    ],
    "roles": [
     "npc",
@@ -8280,7 +8280,7 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_study_yard_watchman#0",
+    "sheet": "fb_study_yard_watchman#1",
     "batch": "fb_study_cast"
    }
   },
@@ -93002,30 +93002,30 @@
     "harbor"
    ],
    "file": "prop/prop_gas_street_lamp.webp",
-   "w": 134,
-   "h": 498,
+   "w": 131,
+   "h": 490,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 134,
-      "h": 498,
-      "px": 67,
-      "py": 498
+      "w": 131,
+      "h": 490,
+      "px": 66,
+      "py": 490
      }
     ]
    },
    "tiles": 1.3,
    "facing": "front",
-   "hue": 26,
-   "hueShare": 0.827,
+   "hue": 37,
+   "hueShare": 0.797,
    "colors": [
-    "#372519",
-    "#574639",
-    "#786756",
-    "#a78668",
-    "#fce6b8"
+    "#484538",
+    "#382717",
+    "#68634c",
+    "#968868",
+    "#f6b967"
    ],
    "light": {
     "r": 3,
@@ -93039,7 +93039,7 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_study_period_street_1#1",
+    "sheet": "fb_study_period_street_1#3",
     "batch": "fb_study_props"
    }
   },
@@ -109547,30 +109547,30 @@
     "harbor"
    ],
    "file": "prop/prop_newspaper_stand.webp",
-   "w": 440,
-   "h": 496,
+   "w": 408,
+   "h": 482,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 440,
-      "h": 496,
-      "px": 220,
-      "py": 496
+      "w": 408,
+      "h": 482,
+      "px": 204,
+      "py": 482
      }
     ]
    },
    "tiles": 2.4,
    "facing": "front",
-   "hue": 24,
-   "hueShare": 0.906,
+   "hue": 25,
+   "hueShare": 0.932,
    "colors": [
-    "#895735",
-    "#472918",
-    "#f4d8b8",
-    "#d9b796",
-    "#aa7347"
+    "#a66838",
+    "#482916",
+    "#784827",
+    "#f8d7a8",
+    "#797559"
    ],
    "solid": {
     "w": 0.85,
@@ -109584,7 +109584,7 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_study_period_street_1#1",
+    "sheet": "fb_study_period_street_1#3",
     "batch": "fb_study_props"
    }
   },
@@ -109739,30 +109739,30 @@
     "harbor"
    ],
    "file": "prop/prop_pillar_post_box.webp",
-   "w": 227,
-   "h": 488,
+   "w": 216,
+   "h": 478,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 227,
-      "h": 488,
-      "px": 114,
-      "py": 488
+      "w": 216,
+      "h": 478,
+      "px": 108,
+      "py": 478
      }
     ]
    },
    "tiles": 1.3,
    "facing": "front",
-   "hue": 9,
-   "hueShare": 0.913,
+   "hue": 12,
+   "hueShare": 0.909,
    "colors": [
-    "#581a16",
-    "#b84535",
-    "#862c24",
-    "#473a35",
-    "#da6549"
+    "#b84934",
+    "#682519",
+    "#983626",
+    "#574b44",
+    "#342c2a"
    ],
    "roles": [
     "period",
@@ -109772,7 +109772,7 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_study_period_street_1#1",
+    "sheet": "fb_study_period_street_1#3",
     "batch": "fb_study_props"
    }
   },
@@ -133227,30 +133227,30 @@
     "harbor"
    ],
    "file": "prop/prop_street_clock.webp",
-   "w": 200,
+   "w": 213,
    "h": 507,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 200,
+      "w": 213,
       "h": 507,
-      "px": 100,
+      "px": 107,
       "py": 507
      }
     ]
    },
    "tiles": 2.4,
    "facing": "front",
-   "hue": 27,
-   "hueShare": 0.809,
+   "hue": 34,
+   "hueShare": 0.944,
    "colors": [
-    "#f2daba",
-    "#574539",
-    "#372b25",
-    "#866b55",
-    "#a88667"
+    "#f8e5c6",
+    "#564a38",
+    "#77654a",
+    "#e8cca6",
+    "#382718"
    ],
    "roles": [
     "period",
@@ -133260,7 +133260,7 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_study_period_street_1#1",
+    "sheet": "fb_study_period_street_1#3",
     "batch": "fb_study_props"
    }
   },
@@ -166001,30 +166001,30 @@
    "desc": "Held weapon sprite: a long wooden pole with a brass hook and spike at the tip, drawn upright with the grip at the bottom.",
    "biomes": [],
    "file": "weapon/wpn_boat_hook.webp",
-   "w": 72,
+   "w": 70,
    "h": 384,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 72,
+      "w": 70,
       "h": 384,
-      "px": 36,
+      "px": 35,
       "py": 338
      }
     ]
    },
    "tiles": 0.6,
    "facing": "none",
-   "hue": 30,
-   "hueShare": 0.998,
+   "hue": 26,
+   "hueShare": 0.996,
    "colors": [
-    "#492406",
-    "#b77439",
-    "#774517",
-    "#995b26",
-    "#d69b65"
+    "#3b1907",
+    "#a65b28",
+    "#86471a",
+    "#c4763a",
+    "#d79558"
    ],
    "roles": [
     "weapon",
@@ -166038,7 +166038,7 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_study_thrown#0",
+    "sheet": "fb_study_thrown#1",
     "batch": "fb_study_weapons"
    }
   },
@@ -168932,30 +168932,30 @@
    "desc": "Held weapon sprite: a long wooden shepherd's crook with a curled hook at the top, drawn upright with the grip at the bottom.",
    "biomes": [],
    "file": "weapon/wpn_shepherd_crook.webp",
-   "w": 73,
+   "w": 83,
    "h": 384,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 73,
+      "w": 83,
       "h": 384,
-      "px": 37,
+      "px": 42,
       "py": 338
      }
     ]
    },
    "tiles": 0.6,
    "facing": "none",
-   "hue": 29,
+   "hue": 23,
    "hueShare": 1,
    "colors": [
-    "#4a2305",
-    "#985618",
-    "#c47c36",
-    "#753c0b",
-    "#da9955"
+    "#a75a27",
+    "#3b1907",
+    "#c67539",
+    "#773a18",
+    "#d99459"
    ],
    "roles": [
     "weapon",
@@ -168967,7 +168967,7 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_study_thrown#0",
+    "sheet": "fb_study_thrown#1",
     "batch": "fb_study_weapons"
    }
   },
@@ -169658,49 +169658,51 @@
    }
   },
   {
-   "id": "wpn_throwing_darts",
+   "id": "wpn_throwing_dart",
    "kind": "weapon",
-   "name": "Throwing Darts",
+   "name": "Throwing Dart",
    "tags": [
     "throwing",
-    "darts",
+    "dart",
     "ranged",
     "thrown",
-    "dart",
+    "darts",
     "weapon",
     "held",
     "red",
-    "slim",
+    "brass",
+    "large",
     "steel",
+    "thick",
     "equipment"
    ],
-   "desc": "Held weapon sprite: three slim steel throwing darts with red feather flights held fanned out like a hand of cards, drawn upright with the grip at the bottom.",
+   "desc": "Held weapon sprite: one large steel throwing dart with a thick brass barrel, its sharp point at the top and red feather flights at the bottom, drawn upright with the grip at the bottom.",
    "biomes": [],
-   "file": "weapon/wpn_throwing_darts.webp",
-   "w": 209,
+   "file": "weapon/wpn_throwing_dart.webp",
+   "w": 84,
    "h": 384,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 209,
+      "w": 84,
       "h": 384,
-      "px": 105,
+      "px": 42,
       "py": 338
      }
     ]
    },
    "tiles": 0.6,
    "facing": "none",
-   "hue": 20,
-   "hueShare": 0.97,
+   "hue": 15,
+   "hueShare": 0.885,
    "colors": [
-    "#471a04",
-    "#675747",
-    "#b7442a",
-    "#d96648",
-    "#782916"
+    "#3a1807",
+    "#c7452b",
+    "#88291b",
+    "#975918",
+    "#b87526"
    ],
    "roles": [
     "weapon",
@@ -169712,7 +169714,7 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_study_thrown#0",
+    "sheet": "fb_study_thrown#1",
     "batch": "fb_study_weapons"
    }
   },
@@ -169863,30 +169865,30 @@
    "desc": "Held weapon sprite: a short curved farm sickle with a worn wooden handle, drawn upright with the grip at the bottom.",
    "biomes": [],
    "file": "weapon/wpn_throwing_sickle.webp",
-   "w": 185,
+   "w": 165,
    "h": 384,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 185,
+      "w": 165,
       "h": 384,
-      "px": 93,
+      "px": 83,
       "py": 338
      }
     ]
    },
    "tiles": 0.6,
    "facing": "none",
-   "hue": 29,
-   "hueShare": 0.782,
+   "hue": 24,
+   "hueShare": 0.863,
    "colors": [
-    "#492408",
-    "#776858",
-    "#978877",
-    "#b8a996",
-    "#985717"
+    "#381808",
+    "#786559",
+    "#995526",
+    "#998576",
+    "#c5783a"
    ],
    "roles": [
     "weapon",
@@ -169899,7 +169901,7 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_study_thrown#0",
+    "sheet": "fb_study_thrown#1",
     "batch": "fb_study_weapons"
    }
   },
@@ -169923,30 +169925,30 @@
    "desc": "Held weapon sprite: a short light throwing spear with a leaf-shaped iron head and a leather grip, drawn upright with the grip at the bottom.",
    "biomes": [],
    "file": "weapon/wpn_throwing_spear.webp",
-   "w": 54,
+   "w": 58,
    "h": 384,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 54,
+      "w": 58,
       "h": 384,
-      "px": 27,
+      "px": 29,
       "py": 338
      }
     ]
    },
    "tiles": 0.6,
    "facing": "none",
-   "hue": 26,
-   "hueShare": 0.873,
+   "hue": 20,
+   "hueShare": 0.798,
    "colors": [
-    "#451b03",
-    "#da9549",
-    "#776759",
-    "#783616",
-    "#965818"
+    "#391708",
+    "#974729",
+    "#672a17",
+    "#685a56",
+    "#887468"
    ],
    "roles": [
     "weapon",
@@ -169958,7 +169960,7 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_study_thrown#0",
+    "sheet": "fb_study_thrown#1",
     "batch": "fb_study_weapons"
    }
   },

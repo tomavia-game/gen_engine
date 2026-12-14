@@ -1,53 +1,55 @@
 {
  "job": "fb_study_thrown",
  "group": "fb_study_weapons",
- "attempt": 0,
+ "attempt": 1,
  "problems": [],
  "assets": [
   {
-   "id": "wpn_throwing_darts",
+   "id": "wpn_throwing_dart",
    "kind": "weapon",
-   "name": "Throwing Darts",
+   "name": "Throwing Dart",
    "tags": [
     "throwing",
-    "darts",
+    "dart",
     "ranged",
     "thrown",
-    "dart",
+    "darts",
     "weapon",
     "held",
     "red",
-    "slim",
+    "brass",
+    "large",
     "steel",
+    "thick",
     "equipment"
    ],
-   "desc": "Held weapon sprite: three slim steel throwing darts with red feather flights held fanned out like a hand of cards, drawn upright with the grip at the bottom.",
+   "desc": "Held weapon sprite: one large steel throwing dart with a thick brass barrel, its sharp point at the top and red feather flights at the bottom, drawn upright with the grip at the bottom.",
    "biomes": [],
-   "file": "weapon/wpn_throwing_darts.webp",
-   "w": 209,
+   "file": "weapon/wpn_throwing_dart.webp",
+   "w": 84,
    "h": 384,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 209,
+      "w": 84,
       "h": 384,
-      "px": 105,
+      "px": 42,
       "py": 338
      }
     ]
    },
    "tiles": 0.6,
    "facing": "none",
-   "hue": 20,
-   "hueShare": 0.97,
+   "hue": 15,
+   "hueShare": 0.885,
    "colors": [
-    "#471a04",
-    "#675747",
-    "#b7442a",
-    "#d96648",
-    "#782916"
+    "#3a1807",
+    "#c7452b",
+    "#88291b",
+    "#975918",
+    "#b87526"
    ],
    "roles": [
     "weapon",
@@ -59,7 +61,7 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_study_thrown#0",
+    "sheet": "fb_study_thrown#1",
     "batch": "fb_study_weapons"
    }
   },
@@ -85,30 +87,30 @@
    "desc": "Held weapon sprite: a short curved farm sickle with a worn wooden handle, drawn upright with the grip at the bottom.",
    "biomes": [],
    "file": "weapon/wpn_throwing_sickle.webp",
-   "w": 185,
+   "w": 165,
    "h": 384,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 185,
+      "w": 165,
       "h": 384,
-      "px": 93,
+      "px": 83,
       "py": 338
      }
     ]
    },
    "tiles": 0.6,
    "facing": "none",
-   "hue": 29,
-   "hueShare": 0.782,
+   "hue": 24,
+   "hueShare": 0.863,
    "colors": [
-    "#492408",
-    "#776858",
-    "#978877",
-    "#b8a996",
-    "#985717"
+    "#381808",
+    "#786559",
+    "#995526",
+    "#998576",
+    "#c5783a"
    ],
    "roles": [
     "weapon",
@@ -121,7 +123,7 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_study_thrown#0",
+    "sheet": "fb_study_thrown#1",
     "batch": "fb_study_weapons"
    }
   },
@@ -145,30 +147,30 @@
    "desc": "Held weapon sprite: a long wooden shepherd's crook with a curled hook at the top, drawn upright with the grip at the bottom.",
    "biomes": [],
    "file": "weapon/wpn_shepherd_crook.webp",
-   "w": 73,
+   "w": 83,
    "h": 384,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 73,
+      "w": 83,
       "h": 384,
-      "px": 37,
+      "px": 42,
       "py": 338
      }
     ]
    },
    "tiles": 0.6,
    "facing": "none",
-   "hue": 29,
+   "hue": 23,
    "hueShare": 1,
    "colors": [
-    "#4a2305",
-    "#985618",
-    "#c47c36",
-    "#753c0b",
-    "#da9955"
+    "#a75a27",
+    "#3b1907",
+    "#c67539",
+    "#773a18",
+    "#d99459"
    ],
    "roles": [
     "weapon",
@@ -180,7 +182,7 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_study_thrown#0",
+    "sheet": "fb_study_thrown#1",
     "batch": "fb_study_weapons"
    }
   },
@@ -205,30 +207,30 @@
    "desc": "Held weapon sprite: a long wooden pole with a brass hook and spike at the tip, drawn upright with the grip at the bottom.",
    "biomes": [],
    "file": "weapon/wpn_boat_hook.webp",
-   "w": 72,
+   "w": 70,
    "h": 384,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 72,
+      "w": 70,
       "h": 384,
-      "px": 36,
+      "px": 35,
       "py": 338
      }
     ]
    },
    "tiles": 0.6,
    "facing": "none",
-   "hue": 30,
-   "hueShare": 0.998,
+   "hue": 26,
+   "hueShare": 0.996,
    "colors": [
-    "#492406",
-    "#b77439",
-    "#774517",
-    "#995b26",
-    "#d69b65"
+    "#3b1907",
+    "#a65b28",
+    "#86471a",
+    "#c4763a",
+    "#d79558"
    ],
    "roles": [
     "weapon",
@@ -242,7 +244,7 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_study_thrown#0",
+    "sheet": "fb_study_thrown#1",
     "batch": "fb_study_weapons"
    }
   },
@@ -266,30 +268,30 @@
    "desc": "Held weapon sprite: a short light throwing spear with a leaf-shaped iron head and a leather grip, drawn upright with the grip at the bottom.",
    "biomes": [],
    "file": "weapon/wpn_throwing_spear.webp",
-   "w": 54,
+   "w": 58,
    "h": 384,
    "frames": {
     "idle": [
      {
       "x": 0,
       "y": 0,
-      "w": 54,
+      "w": 58,
       "h": 384,
-      "px": 27,
+      "px": 29,
       "py": 338
      }
     ]
    },
    "tiles": 0.6,
    "facing": "none",
-   "hue": 26,
-   "hueShare": 0.873,
+   "hue": 20,
+   "hueShare": 0.798,
    "colors": [
-    "#451b03",
-    "#da9549",
-    "#776759",
-    "#783616",
-    "#965818"
+    "#391708",
+    "#974729",
+    "#672a17",
+    "#685a56",
+    "#887468"
    ],
    "roles": [
     "weapon",
@@ -301,10 +303,10 @@
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
-    "sheet": "fb_study_thrown#0",
+    "sheet": "fb_study_thrown#1",
     "batch": "fb_study_weapons"
    }
   }
  ],
- "finishedAt": "2026-12-14T08:56:35.880Z"
+ "finishedAt": "2026-12-14T09:32:48.611Z"
 }

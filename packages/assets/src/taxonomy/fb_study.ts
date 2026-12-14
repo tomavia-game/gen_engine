@@ -57,7 +57,7 @@ const NAMED: Row[] = [
 ];
 
 const THROWN: HeldRow[] = [
-  ["throwing darts: three slim steel throwing darts with red feather flights held fanned out like a hand of cards", "ranged,thrown,dart,darts"],
+  ["throwing dart: one large steel throwing dart with a thick brass barrel, its sharp point at the top and red feather flights at the bottom", "ranged,thrown,dart,darts"],
   ["throwing sickle: a short curved farm sickle with a worn wooden handle", "ranged,thrown,sickle,blade,harvest"],
   ["shepherd crook: a long wooden shepherd's crook with a curled hook at the top", "melee,crook,staff,shepherd"],
   ["boat hook: a long wooden pole with a brass hook and spike at the tip", "melee,ranged,thrown,hook,boat,pole"],

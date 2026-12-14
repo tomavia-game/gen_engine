@@ -236,7 +236,9 @@ What round 1's losses led to (each was a real fault, found only by looking): a m
 
 **4.1 f. In the real player** (headless Chromium, the 3D open-world renderer through the dev harness, `packages/runtime/scripts/build-open3d.ts --spec` with `GEN_MANIFEST` for the old library, then `shots-open3d.mjs`): seven stored games (a fantasy kingdom, a frontier valley, a frozen island, a pirate archipelago, a desert border town, a crime city, a haunted forest), two places each, the same frame built against the library before and after: 28 frames, none with a renderer error. Pairs side by side in `i-art/frames/` (before on the left). They show thatched roofs, stone and adobe facades with one window per storey, a general store's front on its wall, a jungle temple ruin, townsfolk of the setting. They also show what art cannot fix: a village's dirt road drawn with white lane dashes, and a point of interest without a door drawn as a bare grey slab (both reported to the lead).
 
-**Tests.** `packages/assets` and `packages/pipeline/src/assets`: 84 pass, among them `setting.test.ts`, `setting.stored.test.ts`, and the updated `open.test.ts` and `flesh.test.ts`. The whole suite on this branch after merging the integration branch (08:20 UTC): 286 files, 3,582 tests pass, 2 skipped; `pnpm typecheck` passes for every package. The open-world acceptance run was not run: this stream changed no sim, generator or bot code.
+**Tests after the study fixes (09:35 UTC).** `packages/pipeline` and `packages/assets`: 70 files, 679 tests pass. The whole suite on the branch with the integration branch merged: 340 files and 4,040 tests pass, and four tests of stream A's `packages/evals` fail (`suites/match`): its hand-labelled gold set lists the slots and shortlists the asset job produced before this stream's picker changes (a submachine gun now has a projectile slot; a thrown bomb is no longer asked about; some named characters now have one fitting asset). Stream A re-labels on the merged library; told to A and the lead.
+
+**Tests at the Milestone 1 hand-in.** `packages/assets` and `packages/pipeline/src/assets`: 84 pass, among them `setting.test.ts`, `setting.stored.test.ts`, and the updated `open.test.ts` and `flesh.test.ts`. The whole suite on this branch after merging the integration branch (08:20 UTC): 286 files, 3,582 tests pass, 2 skipped; `pnpm typecheck` passes for every package. The open-world acceptance run was not run: this stream changed no sim, generator or bot code.
 
 ### Study round A: the nine issues filed for this stream (after the Milestone 1 hand-in)
 
@@ -256,7 +258,7 @@ Stream J's playthrough study of eight freshly generated games found wrong pictur
 
 **The flag for stream B** (agreed with B): `OfflinePick.kindMismatch?: string` in `offline.ts` (for example "a deer drawn by Hollow Tree Spirit (a plant)"), and in `resolve.ts` the pick fit `"wrong_kind"` with the helpers `offlineFit`, `needsSprite`, `judgePick`. The asset is still returned. No `@gen/spec` change.
 
-**New art for the study's gaps** (41 jobs, 65 assets, $1.87; every sheet reviewed, five pictures redone, one dropped):
+**New art for the study's gaps** (41 jobs, 65 assets, $2.05; every sheet reviewed, nine pictures redone, one dropped):
 - a 1930s city (role `period`): six townsfolk, five hostile kinds (patrolman, detective, pinstripe gunman, bruiser, bootlegger), a hero and a heroine, a watchman, seven vehicles (sedan, coupe, police sedan, delivery truck, taxi, motorcycle, cabin launch), seven pieces of street furniture;
 - two riding goats, a sail skimmer and a racing hover bike;
 - a scarecrow hero, a librarian hero, an inspector, a hotel porter, a talking goat; a crow, a clockwork owlet, a golem of bookcases, a hostile scarecrow;
@@ -289,8 +291,8 @@ Stream J's playthrough study of eight freshly generated games found wrong pictur
 | 07:25 to 07:35 | Regional gaps, survival, animals, the dark forest set | 151 | 5.58 | 59.88 |
 | 07:36 to 08:02 | Redos from review: all facades, about 80 other pictures, five more facades | 118 | 4.33 | 64.21 |
 | **Milestone 1 total** | 655 assets kept | **605** | **22.94 of 60** | 64.21 |
-| 08:26 to 08:57 | Study round A's gaps: period city, goats, scarecrow, crows, hotel, clock interior (65 assets) | 50 | 1.87 | 66.08 |
-| **Round total so far** | 720 assets kept | **655** | **24.81 of 60** | 66.08 |
+| 08:26 to 08:57 | Study round A's gaps: period city, goats, scarecrow, crows, hotel, clock interior (65 assets) | 55 | 2.05 | 66.26 |
+| **Round total so far** | 720 assets kept | **660** | **24.99 of 60** | 66.26 |
 
 Five requests returned no usable image. Two redo requests were declined by the provider (see "Weak, and not done"); nothing was reworded and sent again. Sub-agents (workers, reviewers, judges) ran on the session's own models and are not in this figure.
 
