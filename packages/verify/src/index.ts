@@ -12,6 +12,7 @@ export {
   type VerifyStage, type StageContext, type CreateVerifyOptions,
 } from "./pipeline";
 export { DYNAMIC_STAGES, registerDynamicStage } from "./dynamic";
+export { calibrate, fromTelemetry, hasPlayData, calibrationShift, paceFactor, type PlayStats, type CalibrationBlocks, type PlayCalibrationFile } from "./dynamic/human/calibrate";
 export { CODES, type IssueCode } from "./codes";
 export { Ctx, type StaticOptions, type TextFinder, type TextHit } from "./context";
 export {
