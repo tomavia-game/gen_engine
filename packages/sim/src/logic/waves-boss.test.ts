@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { FAIR } from "@gen/spec";
 import type { Entity } from "../entity";
 import { kill } from "../combat/damage";
 import { asciiWorld, run } from "../testing";
@@ -42,5 +43,35 @@ describe("a boss after the waves", () => {
     const g = setup();
     // The boss spawn is not instantiated on area load while the waves are still to come.
     expect(alive(g, "boss")).toEqual([]);
+  });
+
+  it("does not hit a player standing on its spawn point until its intro has shown for FAIR.minTell (no contact, no knockback)", () => {
+    const g = setup();
+    run(g, 240);
+    for (const e of alive(g, "enemy")) kill(g, e, g.player.id);
+    run(g, 240);
+    // The player stands where the boss will appear, and can be hurt, as the last wave dies.
+    g.d.pl.godMode = false;
+    g.player.x = 20.5;
+    g.player.y = 6.5;
+    g.player.vx = g.player.vy = 0;
+    const hp0 = g.state.player.hp;
+    for (const e of alive(g, "enemy")) kill(g, e, g.player.id);
+    let boss: Entity | undefined;
+    let checked = 0;
+    for (let t = 0; t < 600; t++) {
+      g.player.x = 20.5;
+      g.player.y = 6.5;
+      run(g, 1);
+      boss ??= alive(g, "boss")[0];
+      if (boss && boss.boss!.st !== "dormant" && boss.boss!.st !== "intro") break;
+      if (boss && boss.boss!.st === "intro" && boss.boss!.t < FAIR.minTell) {
+        expect(g.state.player.hp, `t ${boss.boss!.t}`).toBe(hp0);
+        expect(Math.hypot(g.player.vx, g.player.vy)).toBeLessThan(0.01);
+        checked++;
+      }
+    }
+    expect(boss).toBeDefined();
+    expect(checked).toBeGreaterThan(0);
   });
 });
