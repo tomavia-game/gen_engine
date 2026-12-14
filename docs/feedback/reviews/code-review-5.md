@@ -1,6 +1,6 @@
 # Code review 5: the Milestone 1 tree before it goes to `main`
 
-2026-12-14, from 09:50 UTC. Independent readers (no part in writing the code, read-only, each given one slice and the project's rules) read the tree with the final tips of the mechanics, gallery, revise and controls streams merged (`5f7e558c`) against what is live (`f6758bc6`). The slices were chosen as the code that no reader had seen in its final form: revising and controls (reviewed once, early, in code review 1), play telemetry after the fixes of code review 3, and the simulation changes, which no reader had seen at all. Further slices were appended as their tips arrived: the visual plan (part f), the regional ladder (part d) and the fixes of code review 4 in the open-world and difficulty streams (part e).
+2026-12-14, from 09:50 UTC. Independent readers (no part in writing the code, read-only, each given one slice and the project's rules) read the tree with the final tips of the mechanics, gallery, revise and controls streams merged (`5f7e558c`) against what is live (`f6758bc6`). The slices were chosen as the code that no reader had seen in its final form: revising and controls (reviewed once, early, in code review 1), play telemetry after the fixes of code review 3, and the simulation changes, which no reader had seen at all. Further slices were appended as their tips arrived: the visual plan (part f), the regional ladder (part d) and the fixes of code review 4 in the open-world and difficulty streams (part e), and, last, the fixes the streams sent for parts d and e, read as merged on top of each other (part g).
 
 The rulings are the lead session's. "Before the push" means the push of Milestone 1 to `main` waits for it. "Milestone 1 if small" means a tested follow-up tip by the time named to the stream, otherwise Milestone 2. Each reader's report follows the rulings word for word. One exception: in part d, finding 1, the list of the fifteen titles and the example names built from them are left out (they are the keys of `COMMON_PHRASE_NAMES` in `packages/design/src/names.ts`); nothing else in any report is changed.
 
@@ -106,6 +106,21 @@ Read at `4711df2b`: the open-world stream's merge (`66c69553..324de208`: the sta
 | e15 | A region message can show a stale multiplier; the stream's doc calls the floor relative and the code's is absolute | Milestone 2; the doc is corrected now | G |
 
 Also from this stretch, not from the reader: a faction escape stage under the new rule needs the player to really get away, and the bot is given no movement for it, so it softlocks after 60 s (the stored city game `flesh-f/make_gta.json`, seed 1234, mission "Ride Out"; found by the mechanics stream). Owner K: a bot skill if small, otherwise first in Milestone 2.
+
+### Part g: the fixes for parts d and e, read as merged
+
+Read at `ade70df0`: the open-world stream's fixes for e1, e3, e6, e7 with its new bot skill (the merge `6ec595aa`) and the regional stream's fixes for d1 to d10 (the merge `ade70df0`), one on top of the other, with the mechanics stream's switched-off on-foot changes underneath. The reader's table of what is fixed is in its report below: d1, d2, d7, d9, d10, e6, e7 fixed; e3 fixed with two residuals; d3, d6, d8 partly; d5 and e1 fixed with a new fault each. The lead verified g1, g2 and g4 in the code before sending them back.
+
+| # | Finding | Ruling | Owner |
+|---|---|---|---|
+| g1 | **A fault that exists only on the merged tree.** The regional fix for d5 sets a boss's contact damage to zero when the boss is made and relies on the intro's end to restore it; the mechanics stream's switch-off, merged an hour earlier, had made that restore conditional on `FEEL.bossCalm`, which is off. Each is right alone and git merged them cleanly. On the merged tree every boss of every game does no contact damage and no knockback from the moment it appears until its first attack ends; a boss whose attacks never start is harmless for ever; after a death the sleeping boss and its second intro harm again, against the fix's own rule. The fix's test looks only at the first moments | **Before the push.** One place for the rule: zero while dormant and through every intro without condition, restored at the intro's end without condition; the switch governs the phase change only. Tests for the touch right after the intro and for the second intro after a death. Every boss measurement taken on the merged tree since `ade70df0` is void and is taken again | L (with C's lines left as they are) |
+| g2 | The fix for e1 puts a dropped first stage's completion actions into the next stage's `begin`. The contract says `begin` runs again on every retry and "must be safe to run twice": money given there is a farm (fail the timed drive, retry, be paid again), money or items taken there are taken on every retry, `start_quest` and toasts repeat. No test retries the stage | **Before the push if small**: only actions that are safe twice move to `begin` (what the stage needs to be playable); the rest stay in the new first stage's `then`, where they ran once before e1. A test that fails and retries | K |
+| g3 | A held arena boss is woken at once and made a second time when the arena's first fight beat is not the waves (beats such as ambush, waves, boss): entering the room wakes every dormant spawn unless the room's beat is `waves`, and the end of the waves spawns the same boss again without checking that it is awake. The check that reports held bosses says "held" | **Before the push** if the reader is right (L verifies): held bosses are skipped on entering the room, and the end of the waves skips one already woken or alive | L |
+| g4 | The new sentence clip keeps whole sentences with no minimum share: "Listen. Take the Ember Key to the Warden at the North Gate before the bell tolls." clipped to 70 becomes "Listen." It is behind every clip of stage text, choices, dialogue and descriptions, and behind the clips of the creator's notes and the intake summary that go into prompts, where no recorded hash sees it | **Before the push**: the whole-sentence result only when it is a fair share of the limit, with that sentence as a test | L |
+| g5 | "Cut off" is reported for complete lines that end on a title or a short word ("Thank you, Captain.", "Yes, sir.", "I think so.", "The answer is no."); every such report goes to the model text repair: a paid call and a rewritten good line | Milestone 1 if small, else Milestone 2 | L |
+| g6 | Worse sentences: the plural of "Vitamin C", "Plan B", "Exhibit A" loses its label; a descriptive boss that shares its name with a character loses "the"; "hold" as a place noun; a name ending in one capital letter is read as an initial, so two sentences are dropped where one was stale | Milestone 2 | L |
+| g7 | Locks are part of a game's core now (issue #67): when the checklist mentions keys or locks, a rung that would remove the last key gate is not played, so a job whose bot is stuck at its only key door fails where it used to ship with the door opened. Open-world sheet hints reach the open-world prompts (issue #117), with no recorded hash for open worlds | Deliberate; both go into the stream's doc and the milestone's notes as behaviour changes, with the count of stored games that take the path | L |
+| g8 | d3, d6, d8 are partly fixed: a spent advance is still removed in the review's own case (safe, but the creator is not told); a door whose opener is a rule on the stage that uses it, or a stage behind it, is still gated; a survive stage whose text names no region is given the first wave region not yet used while the simulation counts waves cleared anywhere. e3 residuals: the settling can put a key gate back on a way a rung just opened, and the creator is not told what settling changed | Milestone 2, each with the reader's case as a test | L, K |
 
 ## The reports, as written
 
@@ -694,3 +709,102 @@ CHECKED AND FOUND SOUND
 - Region easing within one run: takes the smallest multiplier from `entering`, with the absolute floor.
 - boss_unmeasured: never leads to a repair, since it is a warning.
 - The verdict's need for a won playtest blocks shipping when both the mid bot and the person profile failed.
+
+### Part g
+
+Review of the two merges, 6ec595aa (stream K: e1, e3, e6, e7 and the escape skill) and ade70df0 (stream L: part d). I only read code. I ran no tests, typechecks or browsers.
+
+#### A. Finding status
+
+| id | Status | Where | Notes / scenario |
+|---|---|---|---|
+| d1 | FIXED | design/src/names.ts:134-150, 191-202; pipeline/src/protected.ts:47-74 | The position exemption is gone: a substring match on title case. The stand-ins are plain, and none of them is itself a protected name. Lower-case use passes. |
+| d2 | FIXED | pipeline/src/stages/solitary.ts:18-20; intake.ts:113; run.ts:145 | The only way in is `state.solitary`, set only when `PIPELINE_SOLITARY=1`. With the flag off the default path is unchanged. |
+| d3 | PARTLY | verify/src/spent.ts:29-80 | The removal is now safe (it cannot make a game unwinnable), but it does not follow the ruling ("only when the current stage is that person's talk stage"). The review's own case is still removed: stages [collect letter, talk Ode], an unconditional greeting `advance_quest` in Ode's conversation, the letter has a source. The advance is deleted, so talking to Ode during stage 0 no longer passes the collect. The fix line stays in compile repairs; the creator is not told. |
+| d5 | FIXED BUT NEW FAULT | sim/src/boss/machine.ts:56, 190 | No contact damage while dormant or in the intro: correct. But the end of the intro restores `e.dmg = b.contact` only `if (FEEL.bossCalm)`, and bossCalm is `false`. See B1. |
+| d6 | PARTLY | verify/src/storydoors.ts:37-41 | Only `interact` rules and `activate` stages or rewards count as self-openers. A rule `on: quest_stage` (or `quest_done`) for a quest whose stage k is "activate cellar_door", with `do: open cellar_door`, still gets the door gated. The door is then unusable (`canUse` requires no gate), the stage never completes, and the rule never fires. The same applies to an opener that needs passing through the door (a reach stage behind it). The solver and `open_here` probably catch these, so the job is not shipped broken. |
+| d7 | FIXED | compile/prune.ts:38-44; compile/chests.ts:28-44; verify/src/chests.ts:49-61 | `mendEmptyChests` covers exactly the set that `checkChests` errors on (no item, no flag, unused) after every prune. Small gap: `objectUsed` ignores `a.at`, so a chest used only as a spawn `at` is removed and the spawn's `at` is pruned to "near the player". Harmless. |
+| d8 | PARTLY | pipeline/src/compile/waves.ts:53-73 | A stage's region is guessed from its text, else "the first wave region not yet used". The sim counts waves cleared globally (sim/logic/quests.ts:96-100). Scenario: regions [village (9 waves), castle (2 waves)]; the main quest's only survive stage is played in the castle and its text does not name it. It is assigned to the village and raised to 9. After the castle's 2 waves, the village's waves still remain, so the stage stalls until the player goes back there. That is a softlock if the village is gated behind this quest. Narrower than before, not gone. |
+| d9 | FIXED | compile/deciding.ts:41-55, 113-117; repair.ts:887 | An option loses only on a positive signal: an option that already loses, or the win text naming exactly one option. The word list only supports. The creator gets a line. |
+| d10 | FIXED | text/templates.ts:97-104, 164-171; verify/src/text.ts:540-548, 670-673 | Names are masked before "jump" is rewritten, the title cut skips spans inside names, and instruction-shaped cut titles are not stale names. |
+| e1 | FIXED BUT NEW FAULT | compile/open/sense.ts:42-49; stages/open-ladder.ts:350-353 | Timing is right: the sim runs the new first stage's `begin` when the mission is taken (missions/stages.ts:47-65, `beginRecord` then `runBegin`). Nothing is lost, and the `keepBegin` filter still applies to `begin` only. But `begin` runs again on every retry and can run again on a return to the area. See B2. |
+| e3 | FIXED (residual) | stages/repair.ts:497-503, 559, 570, 582, 598, 617 | Every spec the open ladder verifies goes through `sealed()`. It returns the same object when nothing changes, so it is a no-op on a settled spec. `parseSpec` could only throw on a spec `settleFinale` made invalid; it only sets gates, item kinds and win, so that is unlikely. Nothing zips `ladder.fixes` with `ladder.steps`: they are only joined or listed, so the extra `finale:` lines are harmless. Residuals: (1) `sealed()` uses the non-plain rule. After `finish(s, true)`, where the plain seal found nothing (a finale with no quest prerequisite), it can put back a key gate on the way the "open"/"sure"/"home" step just opened. Before, that was `open.finale_open`, so the job failed either way. (2) The creator is still not told what settling changed (info lines in the report only). |
+| e6 | FIXED | compile/prune.ts:113-116; sim objects/index.ts:415-430 | A torch with a flag starts unlit (`lit = !flag`). Lighting it sets the flag, and the use counts on its id. The free-form `flag` field cannot be rejected by the schema; the worst is a `flag.unused` warning. A collision needs another flag literally named `<id>_lit` meaning something else, which is negligible. No test plays the converted spec in the sim; the test relies on objects.test. Pre-existing and untouched: an activate ref written as a prefix ("brazier") gets converted but is counted as `used["brazier"]` and never matches. |
+| e7 | FIXED | compile/open/sense.ts:186-189 | A currency collect is dropped only when the starting amount covers n. Other held items keep their rule. |
+| new escape skill | OK | verify/dynamic/open/skills.ts:40-62 | Only plans a walk to a named place 30 to 140 away from the player and away from the hostiles. It reads hostiles within 60, about what a person sees. It gives the bot nothing a person lacks. |
+
+#### B. New faults, most severe first
+
+**B1. Every boss in every game, published ones included, does no contact damage from spawn until its first attack ends.** Fix before shipping: it is a one-line fix, and it changes play in stored games unintentionally.
+- Where: sim/src/boss/machine.ts:56 sets `e.dmg = 0` at spawn. The only restores are machine.ts:190 (inside `if (FEEL.bossCalm)`, which is false) and `endAttack` (:140), plus the charge, leap and dash patterns.
+- Scenario: any boss finishes its intro and walks into the player during its first 0.6 s recovery and its first attack's tell. No damage, no knockback. Before the merge it hit.
+- A boss with no startable attack (only passive patterns, or `canStart` always false) stays harmless forever.
+- The same happens after a `bossPhase` injection (inject.ts goes through intro or transition).
+- The new waves-boss test only checks the window before `FAIR.minTell`, so it does not catch this.
+- Fix: at intro end, set `e.dmg = b.contact` unconditionally (keep the bossCalm lines for transition).
+
+**B2. What a dropped first stage did on completion now runs again on every retry, and possibly on a return to the area.** Should be fixed soon: it is an exploit or a loss, not a softlock.
+- Where: sense.ts:48 and open-ladder.ts:352 put the dropped first stage's `then` into the new first stage's `begin`.
+- `retryStage` (missions/stages.ts:299-335) calls `beginRecord(g, q, true)`, which runs `runBegin`, which runs `runActions(st.begin)` (:89) again.
+- `reloadStages` (:265-275) also reruns the whole `begin` when the stage's spawns are gone on return to its area and the begin spawns something.
+- Before, these actions ran once per acceptance.
+- Scenario: a first stage "Go to Rook's Garage" with `then: give_money` (or `give_item med_kit`) is dropped by `dropRouteToGiver`. The new first stage is a timed drive with a `time_out` fail. Each fail and retry pays again: a money farm.
+- Scenario with a cost: "collect 100 coins", `then: take_item coins 100`, dropped by `settleHeldCollects` because the start money covers it. 100 coins are taken on every retry.
+- Also `set_flag`, `start_quest` and `toast` repeat.
+- No test retries the stage.
+
+**B3. A held arena boss is woken at once and later spawned a second time when the arena's first fight beat is not `waves`.** Fix before shipping if any stored or new game can have this beat order; the fix is small.
+- Where: worldgen/top/arena.ts:110-116 marks the boss dormant when `waves` precedes `boss` among the fight beats. The arena room's beat is the FIRST fight beat (arena.ts:88-89). The boss spawn carries `room`.
+- `enterRoom` (sim/rooms.ts:41-48) wakes every dormant spawn of the room unless `room.beat === "waves"`.
+- Scenario: beats [ambush or combat_room, waves, boss] in a `top_arena` region. Entering the arena wakes the boss with the first enemies, so the hold is lost. When the last wave clears, waves.ts:64 calls `spawnFrom` on the same spawn again (it checks only `mem.gone`, not `mem.woke` or a live entity), so a second copy of the boss appears.
+- `bossHeldForWaves` (verify/waves.ts:189) says "held", so no warning fires.
+- Fix: skip held bosses in `enterRoom`, and in waves.ts skip when `mem.woke` holds the uid or a live entity has it.
+
+**B4. `clipText` keeps whole sentences with no minimum share, so a short first sentence wipes out the instruction.** Should fix; player-visible text, and it changes default-path prompt inputs.
+- Where: spec/src/sentences.ts:129-135. `clip` in pipeline/util/text.ts now delegates to it for every compile clip and the intake/axes clips.
+- Example: `clip("Listen. Take the Ember Key to the Warden at the North Gate before the bell tolls.", 70)` gives `"Listen."`. The old clip kept the instruction up to the last word.
+- It hits stage text (80), choices (80), dialogue and descriptions.
+- The clause rule (:142) cuts at the last comma past 50% of `max`, dropping up to half the text. On creator notes, intake summary and reference "feel" (axes.ts:273, 343, 451; intake.ts:100), that removes the creator's words from default-model prompts. The identity hashes do not cover it, because the fixtures never clip.
+- Fix: keep the whole-sentence result only if it is at least about 60% of `max`.
+
+**B5. `endsCutOff` false positives feed model rewrites.** Can wait; costs money and changes lines on the default path.
+- Where: sentences.ts:72, 78-86. A line ending in a full stop on "captain", "sir", "lady", "lord", "miss", "no", "not", "so", "can" or "for" is flagged.
+- Examples: "Thank you, Captain.", "Yes, sir.", "I think so.", "The answer is no.", "That's what I came for."
+- These become `text.cut_off` plain issues. `candidates()` (text/pass.ts:99-104) sends every plain issue to the model text repair, so a game that needed no repair now gets a text-repair call, and good lines are rewritten.
+- Fix: limit it to articles and prepositions without a final full stop, or exempt vocatives after a comma.
+
+**B6. Worse sentences from words.ts and splitSentences.** Text only; can wait.
+- `bossIsPerson` (words.ts:89, 101): a descriptive boss that shares its id or name with an NPC loses "the". Boss "Hollow King" with NPC "Hollow King": "Defeat Hollow King" (was "Defeat the Hollow King").
+- "hold" in PLACE_NOUNS (:63): "Frostfang Hold" reads "in the Frostfang Hold" (was "in Frostfang Hold"). "works" and "deck" are similar but read fine.
+- Plural label rule (:171) drops a trailing single capital, number or numeral that is part of the identity:
+  - "Vitamin C" becomes "Vitamins"
+  - "Plan B" becomes "Plans"
+  - "Exhibit A" becomes "Exhibits"
+  - "Apollo XI" becomes "Apollos"
+- `splitSentences`' initial rule (sentences.ts:35-36) treats a name ending in one capital letter as an initial. "Light Beacon A. Then return to Ode." stays one sentence, so stale-sentence and promise dropping (stale.ts `withoutNames`, open/consistency.ts `fixDialoguePromise`, openings.ts) removes both sentences when one names something gone.
+
+**B7. Locks are now part of the core (stages/core.ts:63-66, 109).** A behaviour change on the default regional path; deliberate (#67). Can wait, but be aware.
+- If any checklist line mentions key, keys, lock or locked, and the game has a key gate, then a rung that removes the last key gate is `structure.core_lost` and is not played.
+- A regional job whose bot is stuck at its only key door now fails where it used to ship with the door opened.
+
+**B8. Open-world sheet hints reach the prompts.** Low.
+- The open-world length hint (`openLengthHint`, onboarding.ts) is sheet option text. `designChoices` copies option hints into the picked answers (axes.ts:433, 444), so open-world prompts change.
+- Deliberate (#117), but no identity test covers open worlds.
+
+#### Other questions checked
+
+- **`arena.ts` determinism:** deterministic. No RNG draws; it sets `dormant` after placement, so geometry is unchanged. It does change stored `top_arena` games whose beats put waves before the boss (the accepted d4).
+- **`inject.ts`:** affects verify replays only (marks the waves done and spawns the held boss).
+- **`area.ts`:** a later visit spawns the held boss once the waves are done; `gone` is respected.
+- **Bot changes (hold chase, `lineClear`, hazard costs):** nothing a person cannot do, no hidden state, no check weakened.
+- **`mature.ts`:** only drops "detective" from the police keywords. `CONTENT_LIMITS` and `ALWAYS_REFUSE` are untouched, so the four limits are not weakened.
+- **Identity hash:** `side_emberwake`'s requests hash moved with the #119 sheet change (commit e53394d7 records why). `top_lanternfox` is unchanged, and both spec hashes are unchanged.
+- **`@gen/spec` changes are additive:** `sentences.ts`, `bossIsPerson`, the optional `bossInSentence` hint, `PACE`, and an index export.
+
+#### C. Not verified by reading
+
+- Whether the recorded identity hashes are the values the test now computes (needs a run).
+- Whether any stored or published `top_arena` game has a non-waves fight beat before its waves (B3), or a boss whose attacks can never start (B1, harmless for ever).
+- Whether `reloadStages` actually reruns `begin` in open worlds on leaving and re-entering an interior (B2, second path). It depends on how stream.ts keeps tagged spawns.
+- That the converted torch lights and counts in the sim for the stored make_minecraft regression. There is no sim test on the converted spec.
+- The open-world acceptance run, the typechecks, and the 4,000-line smoke-result JSON (skipped as instructed).
