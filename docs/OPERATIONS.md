@@ -51,6 +51,7 @@ Vercel holds no secrets. Its only project variable is `NEXT_PUBLIC_SITE_URL` (us
 | Images per game (title card included) | `MaxImagesPerGame` | 6 | pipeline |
 | Spend per game before new images stop | `MaxUsdPerGame` | $4 | pipeline (images only; text stages still run) |
 | Prompt length | `MaxPromptChars` | 600 | API |
+| Revisions of one game | none (`REVISION_LIMITS` in `@gen/spec`) | 3 published, 8 requests per game per UTC day, 400 characters | API (`409 revision_limit`, `429`); a revision job counts toward the daily spend cap like a new game (503 when reached) but takes no per-IP slot and needs no access code (the edit token stands for the creator) |
 | Access code to create jobs | `CreateAccessCode` | set by the deploy workflow | API: `POST /api/jobs` answers 401 without it (body `accessCode` or header `x-access-code`; letter case and surrounding spaces are ignored). `GET /api/health` reports `accessCode: true`, and the create form then shows an "Access code" field and remembers the code in the browser |
 | CORS origin for the function URL | `AllowedOrigin` | `*` | the function URL's CORS configuration (the handler's own CORS is left off on AWS to avoid duplicate headers) |
 | Trust `X-Forwarded-For` for the client IP | `TrustForwardedFor` | `true` | API (needed behind the Vercel proxy; spoofable by direct callers) |
@@ -114,6 +115,12 @@ Creators of ideas with mature themes can confirm they are 18 or older (docs/OPEN
 ## Open worlds
 
 Open-world games are made by default when a prompt or the onboarding answer asks for one. They cost more than regional games (about $0.50 to $1.20 with Claude against $0.35 to $1.00) and their verification plays every story mission, so the daily spend cap covers fewer of them. To switch them off without a code change, set the repository variable `OPEN_WORLDS` to `0` (Settings, Variables) and redeploy (a dated line in `infra/deploy-request`): the stack parameter `OpenWorlds` sets `PIPELINE_OPEN_WORLD=0` on both functions, an open-world request is then made as a regional top-view adventure and the job notes say so. Set it back to `1` and redeploy to switch them on again. Open-world saves live in the player's browser only (`localStorage`, one slot per game and version); nothing about a player's progress reaches the server.
+
+## Revisions
+
+A revision (`POST /api/games/:id/revise`) runs as an ordinary job on the worker Lambda: same entry point (`{ jobId }`), same 600 s limit, no retries; the worker recognises it by `job.revision`. Its cost is the request check (charged in the API request) plus the revision pipeline's text calls (no generated images), all on the daily spend counter. A failed revision leaves the published version untouched.
+
+A stuck lock: the lock is the counter `revlock#<gameId>#<bucket>` (bucket = epoch milliseconds / 1,200,000, floored), DynamoDB item `pk = "ctr#revlock#<gameId>#<bucket>"`, locally `.data/db/counters/revlock%23<gameId>%23<bucket>.json`. A value of 1 in the current or previous bucket means a revision is running or its worker died; it clears itself within 40 minutes at most because the key moves with time. The job that holds it is the game record's `revisingJobId`. To free it at once, set that counter item's `n` to 0.
 
 ## Known operational gaps
 
