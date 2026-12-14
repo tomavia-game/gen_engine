@@ -336,6 +336,26 @@ describe("telemetry pending store (local)", () => {
     await storage.deleteTelemetryPending("abcdefgh");
     expect(await storage.getTelemetryPending("abcdefgh")).toBeNull();
   });
+
+  it("keeps the export's session guard under its own name, apart from every game's pending entry (code review 5)", async () => {
+    const { mkdtemp, readdir } = await import("node:fs/promises");
+    const { tmpdir } = await import("node:os");
+    const { join } = await import("node:path");
+    const { LocalStorage } = await import("./storage/local");
+    const dir = await mkdtemp(join(tmpdir(), "gen-telguard-"));
+    const storage = new LocalStorage(dir, join(dir, "lib"), "http://localhost");
+    expect(await storage.getTelemetryGuard()).toBeNull();
+    const state = { v: 1, s: { "sessionguard0|h|abc": { at: 1, q: [[0, 3]], o: ["begin"], n: {} } } };
+    await storage.putTelemetryGuard(state);
+    // A game whose id is the old reserved one has its own pending entry; neither touches the other.
+    await storage.putTelemetryPending("sessionguard0", { v: 1, game: "sessionguard0" });
+    expect(await storage.getTelemetryGuard()).toEqual(state);
+    expect(await storage.getTelemetryPending("sessionguard0")).toEqual({ v: 1, game: "sessionguard0" });
+    await storage.putTelemetryGuard({ v: 1, s: {} });
+    expect(await storage.getTelemetryGuard()).toEqual({ v: 1, s: {} });
+    expect((await readdir(join(dir, "db"))).sort()).toContain("telguard.json");
+    expect(await storage.readPublic("../db/telguard.json")).toBeNull();
+  });
 });
 
 describe("POST /api/telemetry hardening (design review rulings 7 and 27)", () => {
