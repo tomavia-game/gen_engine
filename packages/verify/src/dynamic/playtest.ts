@@ -25,11 +25,13 @@ export interface PlayOptions {
   maxBossAttempts?: number;
   /** A person at the controls (human/human.ts). */
   human?: import("./human/human").Human;
+  /** Wall-clock end of the run (BotOptions.deadline); absent, bounded by simulated time only. */
+  deadline?: number;
 }
 
 export function playthrough(spec: GameSpec, world: BuiltWorld, o: PlayOptions): { bot: Bot; run: PlaytestRun } {
   const sim = createSim({ spec, world, seed: o.seed, balance: o.balance });
-  const bot = new Bot(sim, spec, { seed: o.seed, skill: o.skill ?? "mid", maxSeconds: playCap(spec, o.maxSeconds), hints: o.hints, trace: o.trace, maxBossAttempts: o.maxBossAttempts ?? 2, human: o.human });
+  const bot = new Bot(sim, spec, { seed: o.seed, skill: o.skill ?? "mid", maxSeconds: playCap(spec, o.maxSeconds), hints: o.hints, trace: o.trace, maxBossAttempts: o.maxBossAttempts ?? 2, human: o.human, ...(o.deadline !== undefined ? { deadline: o.deadline } : {}) });
   return { bot, run: bot.run() };
 }
 

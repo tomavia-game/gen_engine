@@ -476,15 +476,28 @@ function pickReplay(runs: MissionRun[], timers: TimerCheck[], affordable: (r: Mi
 }
 
 /**
+ * Seconds from the start hour to the first nightfall: the deadline a person plays to in a survival game's first day.
+ *
+ * Nightfall, not the dusk warning (code review 5, h6). The warning is notice that night is coming, shown so a person
+ * can head home or light a fire; nothing hostile comes before night itself, so a light built after the warning and
+ * before nightfall is in time. The person's pace (the estimate) already carries their reading, lapses and detours, so
+ * taking the warning off as well counted a margin twice, and it tied this check to a number tuned for the HUD: when
+ * the warning was doubled from 30 to 60 s, every survival game lost 30 s here.
+ */
+export function secondsToNightfall(clock: { startHour: number; dayLength: number }): number {
+  const day = CLOCK.dayLength[Math.max(1, Math.min(5, clock.dayLength)) - 1]!;
+  return (((CLOCK.night - clock.startHour) % 24 + 24) % 24) / 24 * day;
+}
+
+/**
  * Survival nights: a game whose nights are dangerous must let the profile reach light or a bed before the first
  * night falls. The story chain's estimated seconds up to the first stage that builds a light or a bed are compared
- * with the seconds from the start hour to nightfall (less the dusk warning).
+ * with the seconds from the start hour to nightfall (secondsToNightfall).
  */
-function nightCheck(spec: GameSpec, chain: MissionRun[], est: Map<string, StageEstimate>, profile: HumanProfile): Issue[] {
+export function nightCheck(spec: GameSpec, chain: MissionRun[], est: Map<string, StageEstimate>, profile: HumanProfile): Issue[] {
   const clock = spec.open?.clock;
   if (!clock || !clock.nights || !spec.blocks?.length) return [];
-  const day = CLOCK.dayLength[Math.max(1, Math.min(5, clock.dayLength)) - 1]!;
-  const toNight = (((CLOCK.night - clock.startHour) % 24 + 24) % 24) / 24 * day - CLOCK.duskWarning;
+  const toNight = secondsToNightfall(clock);
   const safe = new Set(spec.blocks.filter((b) => b.light || b.object === "bed").map((b) => b.id));
   let t = 0;
   for (const r of chain) {
@@ -496,7 +509,7 @@ function nightCheck(spec: GameSpec, chain: MissionRun[], est: Map<string, StageE
         if (t <= toNight) return [];
         const qi = spec.quests.indexOf(q!);
         return [issue("human.timer_tight", `quests[${qi}].stages[${s.stage}]`,
-          `Night falls ${Math.round(toNight + CLOCK.duskWarning)} s into the game, but ${whoWords(profile.id)} would build the first light or bed ("${q!.title}", stage ${s.stage + 1}) only after about ${Math.round(t)} s.`,
+          `Night falls ${Math.round(toNight)} s into the game, but ${whoWords(profile.id)} would build the first light or bed ("${q!.title}", stage ${s.stage + 1}) only after about ${Math.round(t)} s.`,
           "Start the game earlier in the day (open.clock.startHour), lengthen the day (open.clock.dayLength), or ask for a campfire or torch in the first mission.")];
       }
     }
@@ -555,6 +568,13 @@ export function openHumanReport(r: OpenHumanResult): HumanReport {
 }
 
 /**
+ * A story mission or the finale the mid bot finished. Only the finale may end in "won" (the open-world rule: only the
+ * finale wins the game); a story mission whose run ended with the game won has a wrong win condition, which the static
+ * check blocks, so it is not a finished mission here (code review 5, h7: the arm that accepted it is gone).
+ */
+export const finished = (r: Pick<MissionRun, "kind" | "outcome">): boolean => r.outcome === "done" || (r.kind === "finale" && r.outcome === "won");
+
+/**
  * The open-world human pass as the verify stage runs it: only after every story mission and the finale passed (a
  * game the mid bot cannot finish is not measured for people), inside `budgetMs`. Returns the pass's result, or the
  * issue saying why it did not run. The caller puts `openHumanReport(result)` on the report and the steered balance
@@ -562,7 +582,7 @@ export function openHumanReport(r: OpenHumanResult): HumanReport {
  */
 export function openHumanForStage(spec: GameSpec, rep: { runs: MissionRun[]; skipped: string[]; balance: Record<string, number> }, worldFor: (seed: number) => BuiltWorld, plan: MissionPlan | undefined, o: { budgetMs?: number; seeds?: number } = {}): { result?: OpenHumanResult; issues: Issue[] } {
   const main = rep.runs.filter((r) => r.kind === "story" || r.kind === "finale");
-  const failed = main.filter((r) => r.outcome !== "done" && r.outcome !== "won");
+  const failed = main.filter((r) => !finished(r));
   const skipped = (plan?.missions ?? []).filter((m) => (m.kind === "story" || m.kind === "finale") && rep.skipped.includes(m.quest));
   if (!main.length || failed.length || skipped.length) {
     const why = !main.length ? "no story mission was played" : failed.length ? `the mid bot did not finish ${failed.map((r) => r.quest).join(", ")}` : `${skipped.map((m) => m.quest).join(", ")} were not played for lack of time`;

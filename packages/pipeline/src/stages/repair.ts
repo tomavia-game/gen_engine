@@ -11,7 +11,7 @@
  */
 import type { GameSpec, Issue, VerifyOptions, VerifyReport } from "@gen/spec";
 import { runVerify } from "../adapters/verify";
-import { playCalibration, withCalibration } from "../calibration";
+import { fullVerifyOptions } from "./verify-options";
 import { PipelineError } from "../errors";
 import { sealFinale, settleFinale } from "../compile/open/seals";
 import { lightPylons } from "../compile/prune";
@@ -156,17 +156,12 @@ export const FULL_VERIFY_MS = REGIONAL_BUDGET.fullVerifyMs;
  * the decision to skip the playtests keeps the threshold it had before the human stage existed.
  */
 export const STATIC_ONLY_MS = 20_000;
-/** The human stage always gets at least this much clock: less cannot measure one fight, and what it cuts is only reported. */
-const HUMAN_CLOCK_FLOOR_MS = 8_000;
-
 async function verifyFull(run: Run, spec: GameSpec, log: Ladder, after: string, options: VerifyOptions = {}) {
   log.fullRuns++;
   const t0 = run.clock.now();
-  // Play data for the human stage, when the host has any (calibration.ts); otherwise the options as they were.
-  const cal = await playCalibration(run.host);
-  // The human stage gets what is left of the job's clock (and the grace the ladder has), and the host's off switch.
-  const human = options.staticOnly || options.human?.off ? options.human : { ...options.human, ...(run.host.env.PIPELINE_HUMAN === "0" ? { off: true } : {}), clockMs: Math.max(HUMAN_CLOCK_FLOOR_MS, run.deadline.remaining() + budgetOf(run).ladderGraceMs / 2) };
-  const r = await timed(run, "verify_full", () => runVerify(spec, withCalibration(human ? { ...options, human } : options, cal)));
+  // The human stage's clock, the host's off switch and the play calibration (verify-options.ts), as for a revision.
+  const opts = await fullVerifyOptions(run, options);
+  const r = await timed(run, "verify_full", () => runVerify(spec, opts));
   for (const i of r.report.issues) if (i.severity !== "info") log.codes.add(i.code);
   const errs = blocking(r.report);
   log.runs.push(`${after}: ${Math.round((run.clock.now() - t0) / 100) / 10}s, playtests ${r.report.playtests.map((p) => p.outcome).join("/") || "none"}, ${verdict(r.report).pass ? "pass" : "fail"}${errs.length ? `: ${errs.slice(0, 3).map((i) => `${i.code} ${i.message.slice(0, 140)}`).join(" | ")}` : ""}`);

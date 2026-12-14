@@ -43,7 +43,7 @@ import { markMature, policyFor, withContentPolicy } from "./prompts/mature";
 import { contentReview } from "./stages/review";
 import { stageStory, withStoryCast } from "./stages/story";
 import { isPlanState, type PlanState } from "./stages/plan-state";
-import { OPEN_BUDGET, REGIONAL_BUDGET, budgetOf } from "./util/budget";
+import { OPEN_BUDGET, REGIONAL_BUDGET, WALL_SLACK_MS, budgetOf } from "./util/budget";
 import { axesRecord } from "./reference/axes";
 import { referenceCheck } from "./reference/check";
 import { startStateImages } from "./visuals/act";
@@ -169,7 +169,7 @@ export async function prepareRun(input: PipelineInput, host: PipelineHost, deps:
     const base = explicitMs ?? Math.round(budget.deadlineMs * scales.deadlineScale);
     if (!pace || !ps) return new Deadline(clock, base, scales.callScale);
     // The stretched deadline leaves room before the wall for the ladder's grace and the review's floor.
-    const maxTotalMs = wall - budget.ladderGraceMs - budget.reviewFloorMs - 30_000 - (clock.now() - jobStart);
+    const maxTotalMs = wall - budget.ladderGraceMs - budget.reviewFloorMs - WALL_SLACK_MS - (clock.now() - jobStart);
     return new Deadline(clock, base, scales.callScale, {
       call: () => (ps.fixedCall ? 1 : pace.stretch()),
       deadline: () => (ps.fixedDeadline || explicitMs !== undefined ? 1 : pace.stretch()),
@@ -408,15 +408,6 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
       totalMs: deadline.elapsed(),
     },
   };
-}
-
-/**
- * The bundle the game is played from: the spec, its art and the balance multipliers, plus what the chosen
- * difficulty's human profile found (`report.human`, when the human stage ran) so the creator can be told
- * and the telemetry export can compare it with real play.
- */
-export function gameBundle(spec: GameSpec, assets: GameBundle["assets"], report: Pick<VerifyReport, "balance" | "human">): GameBundle {
-  return { spec, assets, balance: report.balance ?? {}, ...(report.human ? { human: report.human } : {}) };
 }
 
 /** The stopAfter "static" ending: one build and static verification, the authored game as it stands. */

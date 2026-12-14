@@ -23,8 +23,10 @@
  * harder", written by stream E's revise as `bias.<boss>.hp` and `bias.<boss>.damage`) are
  * not verify's to set: they are carried over unchanged.
  */
-import { parseSpec, type Difficulty, type GameBundle, type GameSpec, type HumanOptions, type HumanReport, type VerifyReport } from "@gen/spec";
+import { parseSpec, type Difficulty, type GameBundle, type GameSpec, type HumanOptions, type HumanReport, type PipelineHost, type VerifyReport } from "@gen/spec";
 import { runVerify } from "./adapters/verify";
+import { playCalibration } from "./calibration";
+import { budgetOf } from "./util/budget";
 import { blocking, verdict } from "./stages/fixes";
 import { openVerdict } from "./stages/open-ladder";
 import { gateFix, pylonFix, winFix } from "./stages/repair";
@@ -138,13 +140,34 @@ export interface ReverifyResult {
 const KNOWN_IN_STORED: ReadonlySet<string> = new Set(["open.ending_unreachable", "open.companion_early", "open.faction_shared_member", "open.key_early", "city.job_unnamed"]);
 
 /**
+ * The human stage's clock on a republish check, which has no job deadline: what a build's full verification has when
+ * it starts with one full verification's worth of time left before its deadline (fullVerifyMs, plus the half of the
+ * ladder's grace the build's own clock adds; stages/verify-options.ts). What it cuts is reported, never judged.
+ */
+export const reverifyClockMs = (spec: GameSpec): number => {
+  const b = budgetOf(spec.open ? { open: spec.open.family } : {});
+  return b.fullVerifyMs + b.ladderGraceMs / 2;
+};
+
+/**
+ * The verification options of a republish check: those a build uses (stages/verify-options.ts), from the host's
+ * environment and play data rather than a run: the human stage's off switch (PIPELINE_HUMAN), its clock and the play
+ * calibration (code review 5, h11: a check without the calibration every build has would report new numbers for
+ * every game once the calibration file has data, and applying them would remove it).
+ */
+export async function reverifyHuman(spec: GameSpec, env: Record<string, string | undefined>, play?: Pick<PipelineHost, "playData">): Promise<HumanOptions> {
+  if (env.PIPELINE_HUMAN === "0") return { off: true };
+  const cal = await playCalibration({ env, ...(play?.playData ? { playData: () => play.playData!() } : {}) });
+  return { clockMs: reverifyClockMs(spec), ...(cal ? { calibration: cal } : {}) };
+}
+
+/**
  * The republish action's verification (stream F's server seam `PipelineImpl.reverify`): re-balance a stored
  * bundle on the current build with rebalanceBundle. Never throws for a game that would not ship or a boss
- * that is too hard: those come back as ok:false with the reason. `env` is the host's environment; the
- * re-balance calls no model, so nothing in it is needed today.
+ * that is too hard: those come back as ok:false with the reason. `env` is the host's environment and `play` the
+ * host's play data (PipelineHost.playData): the check is verified with the same switch and calibration as a build.
  */
-export async function reverify(bundle: GameBundle, env: Record<string, string | undefined>): Promise<ReverifyResult> {
-  void env;
+export async function reverify(bundle: GameBundle, env: Record<string, string | undefined>, play?: Pick<PipelineHost, "playData">): Promise<ReverifyResult> {
   try {
     // A stored spec today's code fixes itself is run on with the fixed spec: proven then, it passes "after a code repair".
     // An open world first gets the model-free static repair of its gates and its win (stages/repair.ts), which
@@ -155,10 +178,14 @@ export async function reverify(bundle: GameBundle, env: Record<string, string | 
     // A stored game is never refused for a condition it already had: what the newer open-world checks find in the
     // game as stored (after the repairs above) is carried as known, so the playtests run and decide.
     const known = stored.open ? blocking((await runVerify(stored, { staticOnly: true })).report).filter((i) => KNOWN_IN_STORED.has(i.code)) : [];
-    const out = await rebalanceBundle(stored === bundle.spec ? bundle : { ...bundle, spec: stored }, { acceptSpecFixes: true, known: known.map((i) => `${i.code}|${i.path}`) });
+    const human = await reverifyHuman(stored, env, play);
+    const out = await rebalanceBundle(stored === bundle.spec ? bundle : { ...bundle, spec: stored }, { acceptSpecFixes: true, known: known.map((i) => `${i.code}|${i.path}`), human });
     const repaired = out.bundle.spec === bundle.spec ? [] : repairLines(bundle.spec, out.bundle.spec, out.report);
     const notes: string[] = [];
     if (out.bundle.human) notes.push(out.bundle.human.line);
+    // Said when play data moved the profile, as a build's report says it (human.calibrated).
+    const cal = out.report.issues.find((i) => i.code === "human.calibrated");
+    if (cal) notes.push(cal.message);
     for (const ref of bossRefs(bundle, out.bundle)) {
       const h = out.bundle.human?.bosses.find((b) => b.ref === ref);
       notes.push(`${ref}: before ${multipliers(bundle.balance, ref)}, after ${multipliers(out.bundle.balance, ref)}${h ? ` (${out.bundle.human!.profile} player: ${h.verdict}, usually won at try ${h.tries})` : ""}`);

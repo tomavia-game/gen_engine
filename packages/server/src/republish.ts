@@ -11,6 +11,7 @@
 import type { GameBundle, ReferenceCard } from "@gen/spec";
 import type { ServerDeps } from "./deps";
 import { versionKeys } from "./keys";
+import { readPlayData } from "./playData";
 import { PublishError, publishVersion } from "./publish";
 
 export interface RepublishOutcome {
@@ -92,7 +93,8 @@ export async function republishGames(deps: Pick<ServerDeps, "storage" | "pipelin
       }
       const before = new TextDecoder().decode(bytes);
       const t0 = Date.now();
-      const res = await pipeline.reverify(JSON.parse(before) as GameBundle, opts.env ?? {});
+      // The play data a build reads (playData.ts), so the check verifies with the same calibration.
+      const res = await pipeline.reverify(JSON.parse(before) as GameBundle, opts.env ?? {}, { playData: () => readPlayData(storage) });
       row.notes = res.notes.slice(0, 12);
       const codes = Array.isArray(res.codes) ? res.codes.filter((c): c is string => typeof c === "string" && /^[a-z][a-z0-9_.]{0,60}$/.test(c)).slice(0, 8) : [];
       if (!res.ok && codes.length) (row as { codes?: string[] }).codes = codes;

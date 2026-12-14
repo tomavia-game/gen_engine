@@ -91,6 +91,12 @@ export interface HumanBossBalance {
    * or steering stopped because lowering one changed nothing: multipliers cannot ease this fight further.
    */
   floor: boolean;
+  /**
+   * The search for better numbers was ended by the purse of simulated fighting time (a round it could not afford, or
+   * one it cut short) while the result was still off its window and above the floor: easier (or harder) numbers were
+   * not tried. The result is the last complete measurement, at the multipliers the boss ships with.
+   */
+  purseCut?: boolean;
 }
 
 export interface SteerOptions {
@@ -149,7 +155,7 @@ export function steerHumanBoss(
   // measurement to be called too hard, and the full measurement of a hopeless fight is the costliest one.
   let before: HumanBossResult | undefined;
   const probe = measure(hp, dmg, true, adds);
-  if (probe[0] && !probe[0].won && probe[0].attempts[0]!.bossLeftPct > 30) {
+  if (probe[0] && !probe[0].won && (probe[0].attempts[0]?.bossLeftPct ?? 0) > 30) {
     before = judgeBoss(ref, probe, pass, limit);
     const s = step(probe, "hard");
     hp = clamp(hp * s.hpMul, HUMAN_STEER.hp[0], HUMAN_STEER.hp[1]);
@@ -170,7 +176,13 @@ export function steerHumanBoss(
   let hardAt = before !== m ? (base[`${ref}.damage`] ?? 1) : Infinity;
   let stalled = false;
   let easyAt = 0;
-  while (rounds < o.rounds && best.miss > 0 && o.purse.seconds > 0 && (!o.stopWhenSame || o.purse.seconds >= cost) && performance.now() < o.deadline) {
+  /** The loop ended because the purse could not pay for (or cut short) the next measurement. */
+  let poor = false;
+  while (rounds < o.rounds && best.miss > 0 && performance.now() < o.deadline) {
+    if (o.purse.seconds <= 0 || (o.stopWhenSame && o.purse.seconds < cost)) {
+      poor = true;
+      break;
+    }
     rounds++;
     const s = step(fights, m.verdict, leanDir(m, pass));
     if (s.hpMul === 1 && s.dmgMul === 1 && s.addsMul === 1) break;
@@ -208,7 +220,10 @@ export function steerHumanBoss(
     }
     // The simulated-time purse ran out inside this round: its measurement is incomplete (fewer seeds, or none), the
     // best so far stands.
-    if (m.verdict === "unproven" || fights.some((f) => f.cut)) break;
+    if (m.verdict === "unproven" || fights.some((f) => f.cut)) {
+      poor = true;
+      break;
+    }
     const ms = miss(m, pass, fights);
     // On a tie between two fights inside the window the later one stands: the search moved the way the lean asked
     // (a tough fight the profile heals through keeps winning at once however hard it hits; it should still hit harder).
@@ -223,6 +238,7 @@ export function steerHumanBoss(
   return {
     result: best.m, hp: r2(best.hp), damage: r2(best.dmg), adds: r2(best.adds), split: splitOf(best.fights), before, rounds,
     floor: atFloor || (stalled && best.miss > 0), ...(aborted ? { aborted } : {}),
+    ...(poor && !aborted && best.miss > 0 && !atFloor && !stalled ? { purseCut: true } : {}),
   };
 }
 
