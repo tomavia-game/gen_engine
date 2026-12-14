@@ -2,7 +2,7 @@
  * Replays verification on the specs stored in smoke results (failed runs
  * included) or bundles, with no model calls.
  *
- *   tsx scripts/replay.ts <result.json | bundle.json | results dir>... [--seeds 1234,9153] [--ladder] [--budget MS]
+ *   tsx scripts/replay.ts <result.json | bundle.json | results dir>... [--seeds 1234,9153] [--ladder] [--genre ID] [--budget MS]
  *
  * Default: full verification per seed, printing the verdict, the playtests and
  * every blocking issue. --ladder runs the pipeline's whole repair ladder
@@ -32,6 +32,8 @@ const opt = (name: string) => {
 };
 const seeds = opt("seeds")?.split(",").map(Number) ?? [];
 const ladderMode = args.includes("--ladder");
+// --genre ID: the genre the ladder reads the core of the request from (stages/core.ts), for a spec stored without its axes.
+const genreArg = args.includes("--genre") ? args[args.indexOf("--genre") + 1] : undefined;
 const budget = Number(opt("budget") ?? 100_000);
 // --dump DIR: write each ladder's final spec (passed or failed) to DIR/<result name>.spec.json, for open-playtest.ts.
 const dumpDir = opt("dump");
@@ -39,7 +41,7 @@ const dumpDir = opt("dump");
 const width = args.includes("--wide") ? 4000 : 260;
 let current = "";
 const files: string[] = [];
-for (const a of args.filter((x, i) => !x.startsWith("--") && !["--seeds", "--budget", "--dump"].includes(args[i - 1] ?? ""))) {
+for (const a of args.filter((x, i) => !x.startsWith("--") && !["--seeds", "--budget", "--dump", "--genre"].includes(args[i - 1] ?? ""))) {
   if (!statSync(a).isDirectory()) {
     files.push(a);
     continue;
@@ -59,6 +61,7 @@ async function ladder(spec: GameSpec, sections?: Record<string, unknown>, axes?:
   // The authored sections when the result stored them (smoke results since open-world run B); else the spec decompiled.
   // Stored sections carry no axes: the result's own axes are used then.
   const d = { ...(sections ?? decompile(spec)), ...(sections && axes ? { axes } : {}) } as ReturnType<typeof decompile>;
+  if (genreArg) d.axes = { ...d.axes, genre: genreArg as typeof d.axes.genre };
   const notes: string[] = [];
   const run = {
     host: {} as Run["host"], models: noModels, meter: new CostMeter(), clock: realClock, deadline: new Deadline(realClock, budget),
