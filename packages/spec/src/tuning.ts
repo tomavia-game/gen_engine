@@ -260,8 +260,17 @@ export const HUMAN_ADDS = {
   floor: 0.25,
   /** While the adds can still be softened, one steering round cuts the boss's health by at most this factor. */
   hpStep: 0.8,
-  /** A boss steered to or below either of these is "at its floor" (human.boss_floor): the fight fits only with the boss shrunk. */
-  bossFloor: { hp: 0.4, damage: 0.25 },
+} as const;
+
+/**
+ * How far steering may move a boss's own multipliers (`<boss>.hp`, `<boss>.damage`), in the regional human stage and
+ * the open-world pass alike. The lower ends are the floors: a boss steered to one (or its adds to HUMAN_ADDS.floor) is
+ * "at its floor" (human.boss_floor; human.boss_floor_hard when the fight still leans hard there). One number each:
+ * the clamp and the floor test read the same value.
+ */
+export const HUMAN_STEER = {
+  hp: [0.15, 6],
+  damage: [0.1, 4],
 } as const;
 
 /**
@@ -302,6 +311,12 @@ export const HUMAN_SEEDS = 3;
 export const HUMAN_BUDGET_MS = 12_000;
 /** Simulated seconds of boss fighting the human stage may spend measuring and steering, all bosses of a game together. */
 export const HUMAN_FIGHT_SECONDS = 3000;
+/**
+ * Simulated seconds one boss's measuring and steering may cost at most, whatever is left of HUMAN_FIGHT_SECONDS. A
+ * fight that steering cannot settle (adds, shields, long attempts) would otherwise take the whole game's share; the
+ * reference games' bosses settle in under 900.
+ */
+export const HUMAN_BOSS_SECONDS = 1200;
 
 /**
  * The human pass for open worlds (verify dynamic/open/human.ts): a person's pace from the bot's recorded runs,

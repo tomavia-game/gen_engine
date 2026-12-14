@@ -41,16 +41,16 @@ describe("a game made as tough (Tick Tock Climb, study round A)", () => {
     expect(old.result!.verdict).not.toBe("hard");
   }, 120_000);
 
-  it("verified again, is a fight the practised profile wins, but usually not at the first try, at well over the old damage", async () => {
+  it("verified again as tough, is not passed off as a tough fight quietly: its multipliers end at their floor and verify says so", async () => {
     const report = await at("tough");
     const boss = report.human!.bosses.find((b) => b.ref === REF)!;
     expect(report.human!.profile).toBe("practised");
-    expect(boss.verdict).toBe("ok");
     expect(boss.wonShare).toBeGreaterThanOrEqual(pass.winShare);
-    expect(boss.firstTryShare).toBeLessThanOrEqual(pass.firstTry[1]);
-    expect(boss.tries).toBeGreaterThanOrEqual(2);
-    expect(boss.tries).toBeLessThanOrEqual(pass.tries[1]);
-    expect(report.balance[`${REF}.damage`] ?? 1).toBeGreaterThan(raw.balance[`${REF}.damage`]! * 2);
+    // The owlets the owl summons deal much of the damage; no multiplier makes this the tough fight it was asked to be.
+    expect(boss.addsShare).toBeGreaterThan(0);
+    const floor = report.issues.find((i) => i.code === "human.boss_floor" || i.code === "human.boss_floor_hard");
+    expect(floor?.hint).toMatch(/summon/);
+    expect(report.balance[`${REF}.damage`] ?? 1).toBeGreaterThan(raw.balance[`${REF}.damage`]!);
   }, 180_000);
 });
 
@@ -61,21 +61,16 @@ describe("a game made as tough (Tick Tock Climb, study round A)", () => {
  * (`brass_owl.minions`), the owl keeps clearly more of its health and the difficulties stay in order.
  */
 describe("a boss whose summons do much of the damage (Tick Tock Climb, study issue #52)", () => {
-  it("is balanced at each difficulty without shrinking the boss to health x0.4, and relaxed stays the easiest", async () => {
-    const res: Record<string, { hp: number; first: number; tries: number }> = {};
-    for (const d of ["relaxed", "standard", "tough"] as const) {
-      const report = await at(d);
-      const boss = report.human!.bosses.find((b) => b.ref === REF)!;
-      expect(boss.verdict, d).toBe("ok");
-      expect(boss.addsShare, d).toBeGreaterThan(0);
-      const hp = report.balance[`${REF}.hp`] ?? 1;
-      // Before: x0.4 (the floor) at all three. Above the floor is the claim; how far depends on the sim's fights.
-      expect(hp, d).toBeGreaterThan(0.4);
-      res[d] = { hp, first: boss.firstTryShare, tries: boss.tries };
-    }
-    expect(res.relaxed!.first).toBeGreaterThanOrEqual(res.standard!.first);
-    expect(res.standard!.first).toBeGreaterThanOrEqual(res.tough!.first);
-    expect(res.relaxed!.tries).toBeLessThanOrEqual(res.tough!.tries);
+  // The other half, the game repaired by the ladder's summon step and then in order across the difficulties, is in
+  // packages/pipeline/src/stages/floor.test.ts (verify cannot import the pipeline's fixes).
+  it("as written, is refused at relaxed: at the floor of its multipliers the newcomer still rarely wins at the first try", async () => {
+    const report = await at("relaxed");
+    const boss = report.human!.bosses.find((b) => b.ref === REF)!;
+    const floor = report.issues.find((i) => i.code === "human.boss_floor_hard");
+    expect(floor?.severity).toBe("error");
+    expect(floor?.hint).toMatch(/summon/);
+    expect(boss.firstTryShare).toBeLessThan(HUMAN_PASS.relaxed.firstTry[0]);
+    expect(boss.verdict).toBe("hard");
   }, 400_000);
 
   it("softens the summons through the boss's own key where they deal much of the damage", async () => {

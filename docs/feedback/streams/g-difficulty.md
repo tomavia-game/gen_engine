@@ -576,6 +576,47 @@ Tests: `human/shops.test.ts` (the cheapest-item check misses each case; the erro
 
 **Weak.** One playthrough on one seed decides each finding, as for regions and jumps. A `want` is the first time the plan went to a shop, so a good needed in several units is judged by one unit's price. "Named" is a match of the item's name in the brief's text; a purchase the prompt describes in other words is not found. The named target uses the takings before the next boss, so a shop in the last stretch is judged against the whole game's income. Thin waves are reported, not fixed: the density fix belongs in the generator (#116's own check) and a repair. Neither standard case on the study games could be measured, because earlier stages already fail them.
 
+### The hard floor and the steering's cost (2026-12-14, worker g-floor2)
+
+On the merged tip (56fb5728) Tick Tock Climb came out as follows. Relaxed: usual try 2, first try 33%, hp x0.64, dmg x0.1, minions x0.25, human stage 50.6 s. Standard: try 1, 100%, hp x0.8, dmg x0.17, minions x0.25, 28 s. Tough: try 2, 33%, hp x0.8, dmg x0.2, minions x0.42, 72 s. All three were "ok", and relaxed was the hardest of the three.
+
+**Where the time went.** The purse was respected: 3,000 simulated seconds for the game, about 2,800 of them spent at relaxed and about 2,500 at tough. Nearly all of it went on rounds that changed nothing. At relaxed the boss's damage stepped down x0.26 → 0.2 → 0.15 → 0.12 → 0.1, and every seed played out the same (`L127,W36 | W59 | L180,W46`) each time: the fight is decided by the owlets and the shield they hold, so lowering the owl's damage does nothing. This game also costs 15 to 35 ms of wall clock per simulated second (the reference games cost 3 to 7). What changed (regional stage only; the open-world pass keeps its search):
+- Steering stops when a step leaves every attempt exactly as before (who won, when, how much boss was left), or when the step only pushes against the clamps.
+- A round starts only if the purse still holds what the last full measurement cost.
+- No attempt starts on an empty purse, a seed's first one included.
+- A round the purse cut short never replaces the best measurement.
+- One boss spends at most `HUMAN_BOSS_SECONDS` (1,200; the reference bosses settle in under 900).
+
+Spent now: relaxed 987 simulated seconds (15 s for the stage), standard 753 (11 s), tough 978 (29 s). Before: 2,779 / 1,015 / 2,468 simulated seconds and 51 / 28 / 72 s.
+
+**One floor number.** The real clamp was steering's own: health 0.15 to 6, damage 0.1 to 4. `HUMAN_ADDS.bossFloor` (0.4 / 0.25) was only the threshold of the warning. Both are now `HUMAN_STEER` in `tuning.ts`; `bossFloor` is gone. Adds keep `HUMAN_ADDS.floor` (0.25). A boss is "at its floor" when its result rests on one of those values, or when steering stopped because an easing changed nothing.
+
+**The hard floor.** At its floor, a boss whose first-try share is below `HUMAN_PASS[d].firstTry[0]` gets `human.boss_floor_hard`. It is an error, the boss's verdict becomes "hard", the creator's line says "usually beat X only on the Nth try (too late for a relaxed game)", and the hint names the summons. Inside the range it stays the `human.boss_floor` warning.
+- The pipeline classes `human.boss_floor_hard` as a boss failure, and `bossRound` answers it with the summon step alone. `summonFix` now drops the summon and then a shield held by minions (each only while the phase keeps two other attacks); the boss's tiers come only if the game still fails after that.
+- In rung 3, `bossFirst` puts summons before softer for this finding.
+- Pylons in place of minions were not possible: the static check `boss.minion_missing` requires a minion on `shield_phase`.
+
+**Tick Tock Climb, as written and repaired** (`human-table.ts`, 3 seeds):
+
+| Difficulty | As written: usual try, first try, multipliers, verdict | Human stage | After the summon step: usual try, first try, multipliers, verdict | Human stage |
+|---|---|---|---|---|
+| relaxed | 2, 33%, hp x0.64 dmg x0.26 minions x0.25, **refused** (`human.boss_floor_hard`) | 15 s | 1, 67%, hp x0.8 dmg x0.4, ok | 8 s |
+| standard | 5, 0% (won 33%), hp x1 dmg x0.4, **refused** (`human.boss_hard`: the purse held two measurements) | 11 s | 1, 100%, hp x1 dmg x0.2, ok | 10 s |
+| tough | 1, 67%, hp x0.8 dmg x0.2 minions x0.25, ok with `human.boss_floor` | 29 s | 2, 33%, hp x0.8 dmg x0.24, ok | 14 s |
+
+After the summon step the order is: usual try 1 / 1 / 2, and first-try share relaxed 67% and standard 100%, both at least tough's 33%. Relaxed does not beat standard on first-try share. Standard's range has no upper end, on purpose, and making relaxed demand 80% (3 of 3 seeds) did not converge in five rounds (noise of 3 seeds), so it was not kept.
+
+Other games: `human-table.ts side_emberwake top_lanternfox bitbounce` gives every multiplier, try and share identical to the tip; only wall time moves. Replay-gate games with summoning bosses (the boss rush, the fox courier, three flesh games, the three study bundles), plus four relaxed paper-boat games outside the gate: every verdict and every blocking code is the same as on the tip. None is newly refused. The stored Tick Tock Climb bundle is tough and passes, with the floor warning.
+
+Tests:
+- `human/tough.test.ts`: as tough it is flagged at its floor with a summons hint; as written, relaxed is refused with `human.boss_floor_hard`.
+- `pipeline/src/stages/floor.test.ts`: real verification of the fixture. Refused at relaxed, `bossRound` gives the summon step alone, nothing else moves; the ladder puts summons, then softer, before any cut. Repaired, it passes all three difficulties, each inside its range and in order.
+
+Not done:
+- The ordering claim is the weaker one (relaxed and standard each at least as easy as tough), not relaxed strictly easiest.
+- `open/human.identity.test.ts` already failed on the tip (m5_relays, q4_iron; untouched).
+- Tough's 29 s is this game's cost per simulated second, not the purse.
+
 ### Decisions
 
 - 2026-12-14: the human model is a layer on the existing bots, not a rewrite. Reason: the bots' routing and quest logic is proven on ten rounds of study games; what is wrong is their execution and their knowledge.

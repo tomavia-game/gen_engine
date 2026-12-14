@@ -3,7 +3,7 @@
  * open-world pass (../open/human.ts). Kept apart from stage.ts, which imports the regional playthrough and balance:
  * the open-world playtest imports this, and through stage.ts that would be an import cycle.
  */
-import { HUMAN_ADDS, type HumanBossResult, type HumanPass, type HumanProfile, type HumanVerdict } from "@gen/spec";
+import { HUMAN_ADDS, HUMAN_STEER, type HumanBossResult, type HumanPass, type HumanProfile, type HumanVerdict } from "@gen/spec";
 import type { HumanFight } from "./fight";
 import { addSplits, shareOf, type HurtSplit } from "./split";
 
@@ -64,6 +64,9 @@ function miss(b: HumanBossResult, pass: HumanPass, fights: HumanFight[]): number
   return out(b.seconds, pass.seconds) * 0.5 + lean(b, pass) * 0.5;
 }
 
+/** What a measurement came to, attempt by attempt: equal signatures mean the seeds played out the same. */
+const signature = (fights: readonly HumanFight[]) => fights.map((f) => f.attempts.map((a) => `${a.won ? "W" : "L"}${Math.round(a.seconds * 10)}:${Math.round(a.bossLeftPct)}`).join(",")).join("|");
+
 /** Inside the window, which way the fight leans: 1 too easy (too many seeds win at the first try), -1 too hard (too few, or the usual winning try is in the upper half of the window), 0 right. */
 /** +1 when an in-window fight leans easy (too many first-try wins), -1 when it leans hard, 0 when it sits right. */
 export const leanDir = (b: HumanBossResult, pass: HumanPass): number =>
@@ -83,6 +86,11 @@ export interface HumanBossBalance {
   adds: number;
   /** Who dealt the damage in the measurement the result rests on. */
   split: HurtSplit;
+  /**
+   * The result rests on a multiplier at its lowest allowed value (HUMAN_STEER, or HUMAN_ADDS.floor for steered adds),
+   * or steering stopped because lowering one changed nothing: multipliers cannot ease this fight further.
+   */
+  floor: boolean;
 }
 
 export interface SteerOptions {
@@ -100,6 +108,8 @@ export interface SteerOptions {
    * they deal much of the damage (HUMAN_ADDS). Absent: the steering is exactly as before (open worlds).
    */
   adds?: boolean;
+  /** Stop when a step that eased the fight left every attempt exactly as it was (the regional stage; the open-world pass keeps its old search). */
+  stopWhenSame?: boolean;
 }
 
 /**
@@ -109,7 +119,7 @@ export interface SteerOptions {
  */
 export function steerHumanBoss(
   ref: string, base: Record<string, number>, measure: (hp: number, dmg: number, probe?: boolean, adds?: number) => HumanFight[], pass: HumanPass, limit: number,
-  o: Pick<SteerOptions, "rounds" | "deadline" | "purse" | "adds">,
+  o: Pick<SteerOptions, "rounds" | "deadline" | "purse" | "adds" | "stopWhenSame">,
 ): HumanBossBalance {
   let hp = base[`${ref}.hp`] ?? 1;
   let dmg = base[`${ref}.damage`] ?? 1;
@@ -142,11 +152,14 @@ export function steerHumanBoss(
   if (probe[0] && !probe[0].won && probe[0].attempts[0]!.bossLeftPct > 30) {
     before = judgeBoss(ref, probe, pass, limit);
     const s = step(probe, "hard");
-    hp = clamp(hp * s.hpMul, 0.15, 6);
-    dmg = clamp(dmg * s.dmgMul, 0.1, 4);
+    hp = clamp(hp * s.hpMul, HUMAN_STEER.hp[0], HUMAN_STEER.hp[1]);
+    dmg = clamp(dmg * s.dmgMul, HUMAN_STEER.damage[0], HUMAN_STEER.damage[1]);
     adds = clamp(adds * s.addsMul, HUMAN_ADDS.floor, 1);
   }
+  let p0 = o.purse.seconds;
   let fights = measure(hp, dmg, false, adds);
+  /** Simulated seconds the last full measurement cost: a round is started only when the purse still holds as much. */
+  let cost = p0 - o.purse.seconds;
   let m = judgeBoss(ref, fights, pass, limit);
   before ??= m;
   // A measurement the clock cut short (attempts not made) says nothing: stop and say so.
@@ -155,39 +168,61 @@ export function steerHumanBoss(
   let rounds = 0;
   // Damage levels known to be too much and too little (at the adds' current multiplier): once both are known the next try lies between them.
   let hardAt = before !== m ? (base[`${ref}.damage`] ?? 1) : Infinity;
+  let stalled = false;
   let easyAt = 0;
-  while (rounds < o.rounds && best.miss > 0 && o.purse.seconds > 0 && performance.now() < o.deadline) {
+  while (rounds < o.rounds && best.miss > 0 && o.purse.seconds > 0 && (!o.stopWhenSame || o.purse.seconds >= cost) && performance.now() < o.deadline) {
     rounds++;
     const s = step(fights, m.verdict, leanDir(m, pass));
     if (s.hpMul === 1 && s.dmgMul === 1 && s.addsMul === 1) break;
+    const prev = { hp, dmg };
     // A fight leaning hard or easy inside the window bounds the search the same way.
     if (m.verdict === "hard" || (m.verdict === "ok" && leanDir(m, pass) < 0)) hardAt = Math.min(hardAt, dmg);
     if (m.verdict === "trivial" || (m.verdict === "ok" && leanDir(m, pass) > 0)) easyAt = Math.max(easyAt, dmg);
-    hp = clamp(hp * s.hpMul, 0.15, 6);
-    dmg = clamp(dmg * s.dmgMul, 0.1, 4);
+    hp = clamp(hp * s.hpMul, HUMAN_STEER.hp[0], HUMAN_STEER.hp[1]);
+    dmg = clamp(dmg * s.dmgMul, HUMAN_STEER.damage[0], HUMAN_STEER.damage[1]);
     const was = adds;
     adds = clamp(adds * s.addsMul, HUMAN_ADDS.floor, 1);
+    // The step only pushed against the clamps: nothing left to try (a floor; a ceiling for an easy fight).
+    if (o.stopWhenSame && hp === prev.hp && dmg === prev.dmg && adds === was) {
+      stalled = s.hpMul < 1 || s.dmgMul < 1 || s.addsMul < 1;
+      break;
+    }
     // Bounds on the boss's damage hold only while the adds stay as they were.
     if (adds !== was) {
       hardAt = Infinity;
       easyAt = 0;
     } else if (s.hpMul === 1 && hardAt < Infinity && easyAt > 0 && (dmg >= hardAt || dmg <= easyAt)) dmg = Math.sqrt(hardAt * easyAt);
+    const sig = signature(fights);
+    p0 = o.purse.seconds;
     fights = measure(hp, dmg, false, adds);
+    cost = p0 - o.purse.seconds;
     m = judgeBoss(ref, fights, pass, limit);
+    // The same seeds played out exactly as before (who won, when, with how much boss left): the multiplier that moved
+    // does not reach what decides this fight (deaths to something else, fights the cap stops). More steps the same
+    // way would only cost time.
+    const same = !!o.stopWhenSame && signature(fights) === sig;
     if (performance.now() > o.deadline) {
       // Not counted: this round may be missing attempts. Whether what came before was enough is decided below.
       aborted = true;
       break;
     }
-    // The simulated-time purse ran out inside this round: its measurement is incomplete, the best so far stands.
-    if (m.verdict === "unproven") break;
+    // The simulated-time purse ran out inside this round: its measurement is incomplete (fewer seeds, or none), the
+    // best so far stands.
+    if (m.verdict === "unproven" || fights.some((f) => f.cut)) break;
     const ms = miss(m, pass, fights);
     // On a tie between two fights inside the window the later one stands: the search moved the way the lean asked
     // (a tough fight the profile heals through keeps winning at once however hard it hits; it should still hit harder).
     if (ms < best.miss || (ms === best.miss && m.verdict === "ok" && best.m.verdict === "ok")) best = { hp, dmg, adds, m, fights, miss: ms };
+    if (same) {
+      // Only an easing that changed nothing is a floor; a harder step that changed nothing just ends the search.
+      stalled = s.hpMul < 1 || s.dmgMul < 1 || s.addsMul < 1;
+      break;
+    }
   }
+  const atFloor = best.hp <= HUMAN_STEER.hp[0] + 1e-9 || best.dmg <= HUMAN_STEER.damage[0] + 1e-9 || (!!o.adds && best.adds <= HUMAN_ADDS.floor + 1e-9);
   return {
-    result: best.m, hp: r2(best.hp), damage: r2(best.dmg), adds: r2(best.adds), split: splitOf(best.fights), before, rounds, ...(aborted ? { aborted } : {}),
+    result: best.m, hp: r2(best.hp), damage: r2(best.dmg), adds: r2(best.adds), split: splitOf(best.fights), before, rounds,
+    floor: atFloor || (stalled && best.miss > 0), ...(aborted ? { aborted } : {}),
   };
 }
 
