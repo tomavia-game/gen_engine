@@ -356,6 +356,23 @@ describe("chase", () => {
     expect(g.state.mode).toBe("playing");
   });
 
+  it("a waiting target hurt by something else while the player is far off does not set off or fail the chase (review m1)", () => {
+    const g = game(CITY, [chase()]);
+    const plaza = lm(g, "glass_plaza");
+    start(g, "m", { x: plaza.x - MISSION.chaseEscape - 10, y: plaza.y });
+    run(g, 5);
+    const e = live(g).find((x) => x.ref === "syndicate_driver" && x.ai.owMission === "m")!;
+    // Traffic, the law or an ambient foe scrapes it far from the player.
+    e.hp = Math.max(1, e.hp - 1);
+    run(g, 5);
+    expect(missions(g).stages.m!.c.go ?? 0).toBe(0);
+    expect(g.state.open!.failed).toBeFalsy();
+    // Hurt with the player in reach, it runs.
+    place(g, plaza.x - MISSION.chaseStart - 6, plaza.y);
+    run(g, 2);
+    expect(missions(g).stages.m!.c.go).toBe(1);
+  });
+
   it("taken just inside chaseEscape of a waiting target, stepping back does not fail the chase (armed only from chaseStart)", () => {
     const g = game(CITY, [chase()]);
     const plaza = lm(g, "glass_plaza");
