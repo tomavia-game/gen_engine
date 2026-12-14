@@ -568,6 +568,13 @@ export function openHumanReport(r: OpenHumanResult): HumanReport {
 }
 
 /**
+ * A story mission or the finale the mid bot finished. Only the finale may end in "won" (the open-world rule: only the
+ * finale wins the game); a story mission whose run ended with the game won has a wrong win condition, which the static
+ * check blocks, so it is not a finished mission here (code review 5, h7: the arm that accepted it is gone).
+ */
+export const finished = (r: Pick<MissionRun, "kind" | "outcome">): boolean => r.outcome === "done" || (r.kind === "finale" && r.outcome === "won");
+
+/**
  * The open-world human pass as the verify stage runs it: only after every story mission and the finale passed (a
  * game the mid bot cannot finish is not measured for people), inside `budgetMs`. Returns the pass's result, or the
  * issue saying why it did not run. The caller puts `openHumanReport(result)` on the report and the steered balance
@@ -575,7 +582,7 @@ export function openHumanReport(r: OpenHumanResult): HumanReport {
  */
 export function openHumanForStage(spec: GameSpec, rep: { runs: MissionRun[]; skipped: string[]; balance: Record<string, number> }, worldFor: (seed: number) => BuiltWorld, plan: MissionPlan | undefined, o: { budgetMs?: number; seeds?: number } = {}): { result?: OpenHumanResult; issues: Issue[] } {
   const main = rep.runs.filter((r) => r.kind === "story" || r.kind === "finale");
-  const failed = main.filter((r) => r.outcome !== "done" && r.outcome !== "won");
+  const failed = main.filter((r) => !finished(r));
   const skipped = (plan?.missions ?? []).filter((m) => (m.kind === "story" || m.kind === "finale") && rep.skipped.includes(m.quest));
   if (!main.length || failed.length || skipped.length) {
     const why = !main.length ? "no story mission was played" : failed.length ? `the mid bot did not finish ${failed.map((r) => r.quest).join(", ")}` : `${skipped.map((m) => m.quest).join(", ")} were not played for lack of time`;

@@ -1,10 +1,10 @@
 /**
- * The open-world human pass (code review 5, h6): a survival game's first light is judged against
- * nightfall, not the dusk warning.
+ * Two rules of the open-world human pass (code review 5, h6 and h7): a survival game's first light is judged against
+ * nightfall, not the dusk warning, and only the finale may end a mission run with the game won.
  */
 import { describe, expect, it } from "vitest";
 import { CLOCK, HUMAN, type GameSpec } from "@gen/spec";
-import { nightCheck, secondsToNightfall, type StageEstimate } from "./human";
+import { finished, nightCheck, secondsToNightfall, type StageEstimate } from "./human";
 import type { MissionRun } from "./playtest";
 
 const clock = { startHour: 8, dayLength: 2, nights: true };
@@ -36,5 +36,15 @@ describe("survival nights against a person's pace (h6)", () => {
     expect(late).toHaveLength(1);
     expect(late[0]!.code).toBe("human.timer_tight");
     expect(late[0]!.message).toContain(`Night falls ${Math.round(toNight)} s into the game`);
+  });
+});
+
+describe("a finished mission (h7)", () => {
+  it("a story mission is finished when its quest is done; a game won during it is not a finish (only the finale wins)", () => {
+    expect(finished({ kind: "story", outcome: "done" })).toBe(true);
+    expect(finished({ kind: "story", outcome: "won" })).toBe(false);
+    expect(finished({ kind: "finale", outcome: "won" })).toBe(true);
+    expect(finished({ kind: "finale", outcome: "done" })).toBe(true);
+    expect(finished({ kind: "finale", outcome: "timeout" })).toBe(false);
   });
 });
