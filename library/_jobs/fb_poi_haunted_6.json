@@ -1,0 +1,144 @@
+{
+ "job": "fb_poi_haunted_6",
+ "group": "fb_poi_haunted",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_ruined_bell_tower",
+   "kind": "prop",
+   "name": "Ruined Bell Tower",
+   "tags": [
+    "ruined",
+    "bell",
+    "tower",
+    "poi",
+    "structure",
+    "building",
+    "haunted",
+    "ruin",
+    "stone",
+    "bats"
+   ],
+   "desc": "A ruined stone bell tower with bats around the top.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "prop/haunted/prop_poi_ruined_bell_tower.webp",
+   "w": 354,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 354,
+      "h": 512,
+      "px": 177,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.756,
+   "colors": [
+    "#372925",
+    "#695548",
+    "#c79878",
+    "#987766",
+    "#e7b688"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "haunted",
+    "tower",
+    "ruin"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_haunted_6#0",
+    "batch": "fb_poi_haunted"
+   }
+  },
+  {
+   "id": "prop_poi_hunters_shed",
+   "kind": "prop",
+   "name": "Hunter'S Shed",
+   "tags": [
+    "hunters",
+    "shed",
+    "poi",
+    "structure",
+    "building",
+    "haunted",
+    "armory",
+    "workshop",
+    "silver",
+    "monster",
+    "bows",
+    "lanterns"
+   ],
+   "desc": "A monster hunter's shed with bows, lanterns and silver stakes on racks.",
+   "biomes": [
+    "haunted",
+    "swamp"
+   ],
+   "file": "prop/prop_poi_hunters_shed.webp",
+   "w": 473,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 473,
+      "h": 512,
+      "px": 237,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.922,
+   "colors": [
+    "#38241a",
+    "#885837",
+    "#653b27",
+    "#b77847",
+    "#d79659"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "haunted",
+    "armory",
+    "workshop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_haunted_6#0",
+    "batch": "fb_poi_haunted"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:08:21.563Z"
+}

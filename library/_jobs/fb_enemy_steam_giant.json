@@ -1,0 +1,128 @@
+{
+ "job": "fb_enemy_steam_giant",
+ "group": "fb_enemies",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_steam_giant",
+   "kind": "enemy",
+   "name": "Steam Giant",
+   "tags": [
+    "steam",
+    "giant",
+    "boiler",
+    "press",
+    "iron",
+    "enemy",
+    "machine",
+    "brute",
+    "charger",
+    "robot",
+    "construct",
+    "orange",
+    "glowing",
+    "huge",
+    "hunched"
+   ],
+   "desc": "A machine enemy, a huge hunched iron boiler giant with venting pipes, piston fists and glowing orange vents; suits the brute, charger archetypes.",
+   "biomes": [
+    "factory",
+    "lab",
+    "space_station",
+    "city",
+    "sewer"
+   ],
+   "file": "enemy/enm_steam_giant.webp",
+   "w": 1902,
+   "h": 333,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 13,
+      "w": 268,
+      "h": 320,
+      "px": 135,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 270,
+      "y": 17,
+      "w": 336,
+      "h": 316,
+      "px": 139,
+      "py": 316
+     },
+     {
+      "x": 608,
+      "y": 20,
+      "w": 266,
+      "h": 313,
+      "px": 123,
+      "py": 313
+     }
+    ],
+    "tell": [
+     {
+      "x": 876,
+      "y": 0,
+      "w": 324,
+      "h": 333,
+      "px": 180,
+      "py": 333
+     }
+    ],
+    "attack": [
+     {
+      "x": 1202,
+      "y": 12,
+      "w": 379,
+      "h": 321,
+      "px": 114,
+      "py": 321
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1583,
+      "y": 16,
+      "w": 319,
+      "h": 317,
+      "px": 164,
+      "py": 317
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "right",
+   "hue": 20,
+   "hueShare": 0.974,
+   "colors": [
+    "#663a28",
+    "#472718",
+    "#895439",
+    "#b77757",
+    "#d7b897"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#ffa040"
+   },
+   "roles": [
+    "robot",
+    "construct",
+    "brute",
+    "charger"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_steam_giant#1",
+    "batch": "fb_enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:28:50.199Z"
+}

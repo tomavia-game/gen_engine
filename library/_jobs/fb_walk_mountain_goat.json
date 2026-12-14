@@ -1,0 +1,93 @@
+{
+ "job": "fb_walk_mountain_goat",
+ "group": "fb_animals_walk",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "crt_mountain_goat_w",
+   "kind": "creature",
+   "name": "Mountain Goat",
+   "tags": [
+    "mountain",
+    "goat",
+    "animal",
+    "creature",
+    "herd",
+    "prey",
+    "mammal",
+    "horns",
+    "white",
+    "shaggy",
+    "curved",
+    "animated",
+    "walking"
+   ],
+   "desc": "Animal (herd, prey): a shaggy white mountain goat with curved horns, side view facing right, with two walk frames.",
+   "biomes": [
+    "mountain",
+    "snow"
+   ],
+   "file": "creature/crt_mountain_goat_w.webp",
+   "w": 922,
+   "h": 300,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 291,
+      "h": 300,
+      "px": 106,
+      "py": 300
+     }
+    ],
+    "walk": [
+     {
+      "x": 293,
+      "y": 2,
+      "w": 319,
+      "h": 298,
+      "px": 131,
+      "py": 298
+     },
+     {
+      "x": 614,
+      "y": 2,
+      "w": 308,
+      "h": 298,
+      "px": 138,
+      "py": 298
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "right",
+   "hue": 31,
+   "hueShare": 0.667,
+   "colors": [
+    "#f5e3c8",
+    "#dbc4a8",
+    "#b9a896",
+    "#4a3524",
+    "#6a5546"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "herd",
+    "prey",
+    "mammal",
+    "goat",
+    "horns",
+    "animated"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_walk_mountain_goat#0",
+    "batch": "fb_animals_walk"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:33:30.063Z"
+}

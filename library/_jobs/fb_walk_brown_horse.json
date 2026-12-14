@@ -1,0 +1,95 @@
+{
+ "job": "fb_walk_brown_horse",
+ "group": "fb_animals_walk",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "crt_brown_horse_w",
+   "kind": "creature",
+   "name": "Brown Horse",
+   "tags": [
+    "brown",
+    "horse",
+    "animal",
+    "creature",
+    "steed",
+    "mammal",
+    "riding",
+    "dark",
+    "mane",
+    "bare",
+    "animated",
+    "walking"
+   ],
+   "desc": "Animal (steed): a brown horse with a dark mane and a bare back, side view facing right, with two walk frames.",
+   "biomes": [
+    "meadow",
+    "farm",
+    "village",
+    "desert",
+    "forest",
+    "city"
+   ],
+   "file": "creature/crt_brown_horse_w.webp",
+   "w": 965,
+   "h": 300,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 314,
+      "h": 300,
+      "px": 131,
+      "py": 300
+     }
+    ],
+    "walk": [
+     {
+      "x": 316,
+      "y": 1,
+      "w": 325,
+      "h": 299,
+      "px": 152,
+      "py": 299
+     },
+     {
+      "x": 643,
+      "y": 0,
+      "w": 322,
+      "h": 300,
+      "px": 149,
+      "py": 300
+     }
+    ]
+   },
+   "tiles": 1.9,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.995,
+   "colors": [
+    "#b86834",
+    "#874a24",
+    "#462a18",
+    "#d58847",
+    "#e8a864"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "steed",
+    "mammal",
+    "horse",
+    "riding",
+    "animated"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_walk_brown_horse#0",
+    "batch": "fb_animals_walk"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:33:55.638Z"
+}

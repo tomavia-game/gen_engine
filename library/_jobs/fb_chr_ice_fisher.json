@@ -1,0 +1,119 @@
+{
+ "job": "fb_chr_ice_fisher",
+ "group": "fb_folk_snow",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_ice_fisher",
+   "kind": "character",
+   "name": "Ice Fisher",
+   "tags": [
+    "ice",
+    "fisher",
+    "npc",
+    "adult",
+    "man",
+    "snow",
+    "pedestrian",
+    "fishing",
+    "lake",
+    "winter",
+    "blue",
+    "grey",
+    "old",
+    "beard",
+    "character"
+   ],
+   "desc": "NPC and passer-by of a snow open world: an old man ice fisher with a grey beard, a knitted cap, a thick blue sweater, a short fishing rod and a tin bucket.",
+   "biomes": [
+    "snow",
+    "mountain"
+   ],
+   "file": "character/chr_fb_ice_fisher.webp",
+   "w": 1192,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 178,
+      "h": 320,
+      "px": 70,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 180,
+      "y": 2,
+      "w": 205,
+      "h": 318,
+      "px": 90,
+      "py": 318
+     },
+     {
+      "x": 387,
+      "y": 4,
+      "w": 207,
+      "h": 316,
+      "px": 97,
+      "py": 316
+     }
+    ],
+    "cast": [
+     {
+      "x": 596,
+      "y": 1,
+      "w": 196,
+      "h": 319,
+      "px": 72,
+      "py": 319
+     },
+     {
+      "x": 794,
+      "y": 1,
+      "w": 180,
+      "h": 319,
+      "px": 68,
+      "py": 319
+     }
+    ],
+    "hurt": [
+     {
+      "x": 976,
+      "y": 11,
+      "w": 216,
+      "h": 309,
+      "px": 110,
+      "py": 309
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.639,
+   "colors": [
+    "#566778",
+    "#674b34",
+    "#382417",
+    "#866748",
+    "#444c57"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "snow"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_ice_fisher#0",
+    "batch": "fb_folk_snow"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:13:43.743Z"
+}

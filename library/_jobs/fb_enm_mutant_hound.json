@@ -1,0 +1,129 @@
+{
+ "job": "fb_enm_mutant_hound",
+ "group": "fb_foes_wasteland",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_fb_mutant_hound",
+   "kind": "enemy",
+   "name": "Mutant Hound",
+   "tags": [
+    "mutant",
+    "hound",
+    "enemy",
+    "wasteland",
+    "chaser",
+    "charger",
+    "quadruped",
+    "animal",
+    "canine",
+    "green",
+    "grey",
+    "glowing",
+    "hairless",
+    "patchy"
+   ],
+   "desc": "A wasteland enemy, a hairless grey mutant hound with patchy blotched skin, a spiked scrap collar and glowing green eyes; suits the chaser, charger archetypes.",
+   "biomes": [
+    "desert",
+    "ruins",
+    "volcano",
+    "factory"
+   ],
+   "file": "enemy/enm_fb_mutant_hound.webp",
+   "w": 1852,
+   "h": 580,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 357,
+      "h": 268,
+      "px": 137,
+      "py": 268
+     }
+    ],
+    "walk": [
+     {
+      "x": 359,
+      "y": 2,
+      "w": 356,
+      "h": 266,
+      "px": 121,
+      "py": 266
+     },
+     {
+      "x": 717,
+      "y": 7,
+      "w": 359,
+      "h": 261,
+      "px": 180,
+      "py": 261
+     }
+    ],
+    "tell": [
+     {
+      "x": 1078,
+      "y": 34,
+      "w": 348,
+      "h": 234,
+      "px": 175,
+      "py": 234
+     }
+    ],
+    "attack": [
+     {
+      "x": 1428,
+      "y": 16,
+      "w": 424,
+      "h": 252,
+      "px": 56,
+      "py": 252
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 270,
+      "w": 315,
+      "h": 310,
+      "px": 177,
+      "py": 310
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 17,
+   "hueShare": 0.903,
+   "colors": [
+    "#b89787",
+    "#97766a",
+    "#3a2516",
+    "#755c57",
+    "#584539"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#90ff90"
+   },
+   "roles": [
+    "quadruped",
+    "animal",
+    "canine",
+    "mutant",
+    "wasteland",
+    "chaser",
+    "charger"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enm_mutant_hound#0",
+    "batch": "fb_foes_wasteland"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:16:50.869Z"
+}

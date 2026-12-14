@@ -1,0 +1,566 @@
+{
+ "job": "fb_blocks_stations",
+ "group": "fb_blocks",
+ "attempt": 2,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_supply_chest",
+   "kind": "prop",
+   "name": "Supply Chest",
+   "tags": [
+    "supply",
+    "chest",
+    "station",
+    "block",
+    "crafting",
+    "camp",
+    "built",
+    "object",
+    "storage",
+    "container",
+    "iron",
+    "banded",
+    "wooden"
+   ],
+   "desc": "An iron-banded wooden supply chest with a heavy latch.",
+   "biomes": [],
+   "file": "prop/objects/prop_supply_chest.webp",
+   "w": 352,
+   "h": 253,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 352,
+      "h": 253,
+      "px": 176,
+      "py": 253
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.98,
+   "colors": [
+    "#98562a",
+    "#d89559",
+    "#765b46",
+    "#483629",
+    "#ba733b"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "block",
+    "built",
+    "object",
+    "storage",
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_blocks_stations#2",
+    "batch": "fb_blocks"
+   }
+  },
+  {
+   "id": "prop_water_barrel",
+   "kind": "prop",
+   "name": "Water Barrel",
+   "tags": [
+    "water",
+    "barrel",
+    "station",
+    "block",
+    "crafting",
+    "camp",
+    "drink",
+    "wooden",
+    "open",
+    "tin"
+   ],
+   "desc": "A wooden barrel of water with an open top and a tin dipper hanging on its rim.",
+   "biomes": [],
+   "file": "prop/prop_water_barrel.webp",
+   "w": 293,
+   "h": 291,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 293,
+      "h": 291,
+      "px": 147,
+      "py": 291
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.852,
+   "colors": [
+    "#784526",
+    "#a96535",
+    "#ca8449",
+    "#482816",
+    "#876a55"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "block",
+    "station",
+    "barrel",
+    "drink"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_blocks_stations#2",
+    "batch": "fb_blocks"
+   }
+  },
+  {
+   "id": "prop_drying_rack",
+   "kind": "prop",
+   "name": "Drying Rack",
+   "tags": [
+    "drying",
+    "rack",
+    "station",
+    "block",
+    "crafting",
+    "camp",
+    "food",
+    "wooden",
+    "frame",
+    "strips",
+    "meat"
+   ],
+   "desc": "A wooden frame rack with strips of meat and herbs hanging to dry.",
+   "biomes": [],
+   "file": "prop/prop_drying_rack.webp",
+   "w": 422,
+   "h": 293,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 422,
+      "h": 293,
+      "px": 211,
+      "py": 293
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.815,
+   "colors": [
+    "#774627",
+    "#492814",
+    "#a86737",
+    "#c9844b",
+    "#686738"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "block",
+    "station",
+    "drying",
+    "food",
+    "rack"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_blocks_stations#2",
+    "batch": "fb_blocks"
+   }
+  },
+  {
+   "id": "prop_tanning_rack",
+   "kind": "prop",
+   "name": "Tanning Rack",
+   "tags": [
+    "tanning",
+    "rack",
+    "station",
+    "block",
+    "crafting",
+    "camp",
+    "leather",
+    "hide",
+    "brown",
+    "wooden",
+    "frame",
+    "stretched"
+   ],
+   "desc": "A wooden frame with a stretched brown hide laced into it.",
+   "biomes": [],
+   "file": "prop/prop_tanning_rack.webp",
+   "w": 367,
+   "h": 333,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 367,
+      "h": 333,
+      "px": 184,
+      "py": 333
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.997,
+   "colors": [
+    "#a65b2a",
+    "#c57839",
+    "#67381c",
+    "#d89657",
+    "#381a0b"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "block",
+    "station",
+    "tanning",
+    "leather",
+    "hide",
+    "rack"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_blocks_stations#2",
+    "batch": "fb_blocks"
+   }
+  },
+  {
+   "id": "prop_stone_well",
+   "kind": "prop",
+   "name": "Stone Well",
+   "tags": [
+    "stone",
+    "well",
+    "station",
+    "block",
+    "crafting",
+    "camp",
+    "drink",
+    "grey",
+    "round",
+    "wooden"
+   ],
+   "desc": "A round grey stone well with a little wooden roof, a crank and a bucket.",
+   "biomes": [],
+   "file": "prop/prop_stone_well.webp",
+   "w": 377,
+   "h": 347,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 377,
+      "h": 347,
+      "px": 189,
+      "py": 347
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.977,
+   "colors": [
+    "#784525",
+    "#492715",
+    "#c9844b",
+    "#675548",
+    "#a96637"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "block",
+    "station",
+    "well",
+    "drink"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_blocks_stations#2",
+    "batch": "fb_blocks"
+   }
+  },
+  {
+   "id": "prop_grindstone",
+   "kind": "prop",
+   "name": "Grindstone",
+   "tags": [
+    "grindstone",
+    "station",
+    "block",
+    "crafting",
+    "camp",
+    "sharpening",
+    "smithing",
+    "round",
+    "wheel",
+    "wooden"
+   ],
+   "desc": "A round sharpening grindstone wheel on a wooden frame with a foot pedal.",
+   "biomes": [],
+   "file": "prop/prop_grindstone.webp",
+   "w": 346,
+   "h": 328,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 346,
+      "h": 328,
+      "px": 173,
+      "py": 328
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.994,
+   "colors": [
+    "#784626",
+    "#a98a75",
+    "#a66637",
+    "#876957",
+    "#482815"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "block",
+    "station",
+    "grindstone",
+    "sharpening",
+    "smithing"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_blocks_stations#2",
+    "batch": "fb_blocks"
+   }
+  },
+  {
+   "id": "prop_clay_kiln",
+   "kind": "prop",
+   "name": "Clay Kiln",
+   "tags": [
+    "clay",
+    "kiln",
+    "station",
+    "block",
+    "crafting",
+    "camp",
+    "pottery",
+    "round",
+    "domed",
+    "arched"
+   ],
+   "desc": "A round domed clay kiln with a small arched opening and a chimney hole.",
+   "biomes": [],
+   "file": "prop/prop_clay_kiln.webp",
+   "w": 359,
+   "h": 301,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 359,
+      "h": 301,
+      "px": 180,
+      "py": 301
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.989,
+   "colors": [
+    "#c87847",
+    "#e59858",
+    "#87472b",
+    "#472616",
+    "#584539"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "block",
+    "station",
+    "kiln",
+    "pottery",
+    "clay"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_blocks_stations#2",
+    "batch": "fb_blocks"
+   }
+  },
+  {
+   "id": "prop_spinning_wheel",
+   "kind": "prop",
+   "name": "Spinning Wheel",
+   "tags": [
+    "spinning",
+    "wheel",
+    "station",
+    "block",
+    "crafting",
+    "camp",
+    "weaving",
+    "wool",
+    "wooden",
+    "bundle",
+    "cream"
+   ],
+   "desc": "A wooden spinning wheel with a bundle of cream wool.",
+   "biomes": [],
+   "file": "prop/prop_spinning_wheel.webp",
+   "w": 428,
+   "h": 325,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 428,
+      "h": 325,
+      "px": 214,
+      "py": 325
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.99,
+   "colors": [
+    "#864b27",
+    "#a86636",
+    "#552c15",
+    "#c9844a",
+    "#fae7c6"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "block",
+    "station",
+    "spinning",
+    "weaving",
+    "wool"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_blocks_stations#2",
+    "batch": "fb_blocks"
+   }
+  },
+  {
+   "id": "prop_smokehouse",
+   "kind": "prop",
+   "name": "Smokehouse",
+   "tags": [
+    "smokehouse",
+    "station",
+    "block",
+    "crafting",
+    "camp",
+    "smoker",
+    "cooking",
+    "food",
+    "wooden",
+    "box",
+    "stilts",
+    "thin"
+   ],
+   "desc": "A small wooden smoker box on stilts with a thin wisp of smoke.",
+   "biomes": [],
+   "file": "prop/prop_smokehouse.webp",
+   "w": 274,
+   "h": 362,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 274,
+      "h": 362,
+      "px": 137,
+      "py": 362
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.993,
+   "colors": [
+    "#a96736",
+    "#774628",
+    "#c9834a",
+    "#482816",
+    "#b59c85"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "block",
+    "station",
+    "smoker",
+    "cooking",
+    "food"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_blocks_stations#2",
+    "batch": "fb_blocks"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:33:16.498Z"
+}

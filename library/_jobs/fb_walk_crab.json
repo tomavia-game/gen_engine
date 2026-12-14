@@ -1,0 +1,92 @@
+{
+ "job": "fb_walk_crab",
+ "group": "fb_animals_walk",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "crt_crab_w",
+   "kind": "creature",
+   "name": "Crab",
+   "tags": [
+    "crab",
+    "animal",
+    "creature",
+    "prey",
+    "shellfish",
+    "coast",
+    "small",
+    "red",
+    "shore",
+    "animated",
+    "walking"
+   ],
+   "desc": "Animal (prey): a red shore crab, side view facing right, with two walk frames.",
+   "biomes": [
+    "beach",
+    "underwater",
+    "harbor"
+   ],
+   "file": "creature/crt_crab_w.webp",
+   "w": 892,
+   "h": 201,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 287,
+      "h": 200,
+      "px": 106,
+      "py": 200
+     }
+    ],
+    "walk": [
+     {
+      "x": 289,
+      "y": 1,
+      "w": 305,
+      "h": 200,
+      "px": 92,
+      "py": 200
+     },
+     {
+      "x": 596,
+      "y": 0,
+      "w": 296,
+      "h": 201,
+      "px": 156,
+      "py": 201
+     }
+    ]
+   },
+   "tiles": 0.4,
+   "facing": "right",
+   "hue": 22,
+   "hueShare": 0.998,
+   "colors": [
+    "#48250c",
+    "#b94726",
+    "#d5663a",
+    "#873819",
+    "#e8a769"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "prey",
+    "crab",
+    "shellfish",
+    "coast",
+    "small",
+    "animated"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_walk_crab#0",
+    "batch": "fb_animals_walk"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:34:09.394Z"
+}

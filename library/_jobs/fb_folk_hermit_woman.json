@@ -1,0 +1,125 @@
+{
+ "job": "fb_folk_hermit_woman",
+ "group": "fb_folk_regional",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_hermit_woman",
+   "kind": "character",
+   "name": "Hermit Woman",
+   "tags": [
+    "hermit",
+    "woman",
+    "npc",
+    "villager",
+    "forest",
+    "mountain",
+    "village",
+    "temple",
+    "pilgrim",
+    "keeper",
+    "mentor",
+    "humanoid",
+    "elder",
+    "green",
+    "silver"
+   ],
+   "desc": "NPC: an old woman hermit with silver braided hair, a green hooded robe, a wooden staff and a herb pouch.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "farm",
+    "village",
+    "mountain",
+    "temple"
+   ],
+   "file": "character/npc_hermit_woman.webp",
+   "w": 1405,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 220,
+      "h": 320,
+      "px": 108,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 222,
+      "y": 3,
+      "w": 217,
+      "h": 317,
+      "px": 99,
+      "py": 317
+     },
+     {
+      "x": 441,
+      "y": 4,
+      "w": 219,
+      "h": 316,
+      "px": 99,
+      "py": 316
+     }
+    ],
+    "jump": [
+     {
+      "x": 662,
+      "y": 23,
+      "w": 239,
+      "h": 297,
+      "px": 118,
+      "py": 297
+     }
+    ],
+    "cast": [
+     {
+      "x": 903,
+      "y": 1,
+      "w": 241,
+      "h": 319,
+      "px": 106,
+      "py": 319
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1146,
+      "y": 5,
+      "w": 259,
+      "h": 315,
+      "px": 162,
+      "py": 315
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 31,
+   "hueShare": 0.578,
+   "colors": [
+    "#676939",
+    "#382714",
+    "#464829",
+    "#868548",
+    "#f2bb88"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "elder"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_hermit_woman#0",
+    "batch": "fb_folk_regional"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:30:45.034Z"
+}

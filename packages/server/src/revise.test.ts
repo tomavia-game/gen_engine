@@ -176,6 +176,11 @@ describe("revise a game", () => {
         expect(j.revision!.suggestions).toEqual(["Ask for a smaller change."]);
       }
       if (word === "impossible") expect(j.revision!.suggestions!.length).toBeGreaterThan(0);
+      // Only a job that threw (an engine or provider fault) carries a failure record; an ending the pipeline chose does not.
+      if (word === "explode") {
+        expect(j.failure).toMatchObject({ kind: "internal", error: "Error", seconds: expect.any(Number) });
+        expect(JSON.stringify(j.failure)).not.toContain("explod");
+      } else expect(j.failure).toBeUndefined();
       const after = (await deps.storage.getGame(gameId))!;
       expect(after.version).toBe(before.version);
       expect(after.specUrl).toBe(before.specUrl);

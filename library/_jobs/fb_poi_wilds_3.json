@@ -1,0 +1,143 @@
+{
+ "job": "fb_poi_wilds_3",
+ "group": "fb_poi_wilds",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_basalt_cave_mouth",
+   "kind": "prop",
+   "name": "Basalt Cave Mouth",
+   "tags": [
+    "basalt",
+    "cave",
+    "mouth",
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "lava",
+    "orange",
+    "black",
+    "rock"
+   ],
+   "desc": "A cave mouth in black basalt rock with a warm orange glow inside.",
+   "biomes": [
+    "volcano"
+   ],
+   "file": "prop/volcano/prop_poi_basalt_cave_mouth.webp",
+   "w": 512,
+   "h": 459,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 459,
+      "px": 256,
+      "py": 459
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 21,
+   "hueShare": 0.561,
+   "colors": [
+    "#463a37",
+    "#665a58",
+    "#874728",
+    "#2a1c14",
+    "#977868"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "cave",
+    "lava"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_wilds_3#1",
+    "batch": "fb_poi_wilds"
+   }
+  },
+  {
+   "id": "prop_poi_ridge_fort_ruin",
+   "kind": "prop",
+   "name": "Ridge Fort Ruin",
+   "tags": [
+    "ridge",
+    "fort",
+    "ruin",
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "ruined",
+    "stone",
+    "broken",
+    "wall"
+   ],
+   "desc": "A ruined stone fort with a broken wall and a fallen gate on a rocky ridge.",
+   "biomes": [
+    "mountain"
+   ],
+   "file": "prop/mountain/prop_poi_ridge_fort_ruin.webp",
+   "w": 512,
+   "h": 457,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 457,
+      "px": 256,
+      "py": 457
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.794,
+   "colors": [
+    "#675648",
+    "#a88667",
+    "#483727",
+    "#d6a977",
+    "#877835"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "ruin",
+    "fort"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_wilds_3#1",
+    "batch": "fb_poi_wilds"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:05:07.744Z"
+}

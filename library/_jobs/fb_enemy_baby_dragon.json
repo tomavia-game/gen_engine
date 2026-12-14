@@ -1,0 +1,128 @@
+{
+ "job": "fb_enemy_baby_dragon",
+ "group": "fb_enemies",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_baby_dragon",
+   "kind": "enemy",
+   "name": "Baby Dragon",
+   "tags": [
+    "baby",
+    "dragon",
+    "drake",
+    "enemy",
+    "fire",
+    "lobber",
+    "exploder",
+    "flyer",
+    "flying",
+    "red",
+    "orange",
+    "glowing",
+    "belly",
+    "monster"
+   ],
+   "desc": "A fire enemy, a small red baby dragon with an orange belly, tiny wings and a glowing mouth; suits the lobber, exploder, flyer archetypes.",
+   "biomes": [
+    "volcano",
+    "desert",
+    "cave",
+    "crystal_cave",
+    "mountain",
+    "dungeon"
+   ],
+   "file": "enemy/enm_baby_dragon.webp",
+   "w": 1628,
+   "h": 259,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 231,
+      "h": 259,
+      "px": 106,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 233,
+      "y": 69,
+      "w": 289,
+      "h": 190,
+      "px": 115,
+      "py": 190
+     },
+     {
+      "x": 524,
+      "y": 32,
+      "w": 300,
+      "h": 227,
+      "px": 141,
+      "py": 227
+     }
+    ],
+    "tell": [
+     {
+      "x": 826,
+      "y": 14,
+      "w": 248,
+      "h": 245,
+      "px": 93,
+      "py": 245
+     }
+    ],
+    "attack": [
+     {
+      "x": 1076,
+      "y": 54,
+      "w": 278,
+      "h": 205,
+      "px": 224,
+      "py": 205
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1356,
+      "y": 30,
+      "w": 272,
+      "h": 229,
+      "px": 182,
+      "py": 229
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 13,
+   "hueShare": 0.948,
+   "colors": [
+    "#c84937",
+    "#381707",
+    "#97352b",
+    "#d77738",
+    "#f5a558"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#ffa040"
+   },
+   "roles": [
+    "flying",
+    "lobber",
+    "exploder",
+    "flyer"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_baby_dragon#1",
+    "batch": "fb_enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:57:02.316Z"
+}

@@ -1,0 +1,120 @@
+{
+ "job": "fb_enm_frozen_sailor",
+ "group": "fb_foes_snow",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_fb_frozen_sailor",
+   "kind": "enemy",
+   "name": "Frozen Sailor",
+   "tags": [
+    "frozen",
+    "sailor",
+    "enemy",
+    "snow",
+    "walker",
+    "guard",
+    "undead",
+    "ice",
+    "blue",
+    "white",
+    "frosted"
+   ],
+   "desc": "A snow enemy, a frozen sailor with frosted blue-white skin, an icy navy coat and a frost-covered beard dragging a heavy anchor chain; suits the walker, guard archetypes.",
+   "biomes": [
+    "snow",
+    "mountain"
+   ],
+   "file": "enemy/enm_fb_frozen_sailor.webp",
+   "w": 1943,
+   "h": 304,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 271,
+      "h": 304,
+      "px": 114,
+      "py": 304
+     }
+    ],
+    "walk": [
+     {
+      "x": 273,
+      "y": 17,
+      "w": 303,
+      "h": 287,
+      "px": 123,
+      "py": 287
+     },
+     {
+      "x": 578,
+      "y": 25,
+      "w": 330,
+      "h": 279,
+      "px": 135,
+      "py": 279
+     }
+    ],
+    "tell": [
+     {
+      "x": 910,
+      "y": 16,
+      "w": 284,
+      "h": 288,
+      "px": 175,
+      "py": 288
+     }
+    ],
+    "attack": [
+     {
+      "x": 1196,
+      "y": 29,
+      "w": 418,
+      "h": 275,
+      "px": 107,
+      "py": 275
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1616,
+      "y": 39,
+      "w": 327,
+      "h": 265,
+      "px": 141,
+      "py": 265
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.417,
+   "colors": [
+    "#483528",
+    "#574a47",
+    "#786559",
+    "#978678",
+    "#b6a798"
+   ],
+   "roles": [
+    "undead",
+    "humanoid",
+    "ice",
+    "frozen",
+    "snow",
+    "walker",
+    "guard"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enm_frozen_sailor#0",
+    "batch": "fb_foes_snow"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:17:16.636Z"
+}

@@ -1,0 +1,120 @@
+{
+ "job": "fb_veh_fuel_tanker",
+ "group": "fb_vehicles",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_fb_fuel_tanker",
+   "kind": "vehicle",
+   "name": "Fuel Tanker",
+   "tags": [
+    "fuel",
+    "tanker",
+    "vehicle",
+    "heavy",
+    "modern",
+    "rural",
+    "truck",
+    "cargo",
+    "yellow",
+    "cab",
+    "long",
+    "directional"
+   ],
+   "desc": "Vehicle: fuel tanker truck with a yellow cab and a long round polished steel tank with a side ladder and hoses, no lettering. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_fuel_tanker.webp",
+   "w": 1586,
+   "h": 294,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 157,
+      "h": 294,
+      "px": 79,
+      "py": 294
+     },
+     {
+      "x": 159,
+      "y": 17,
+      "w": 255,
+      "h": 277,
+      "px": 128,
+      "py": 277
+     },
+     {
+      "x": 416,
+      "y": 99,
+      "w": 364,
+      "h": 195,
+      "px": 182,
+      "py": 195
+     },
+     {
+      "x": 782,
+      "y": 13,
+      "w": 268,
+      "h": 281,
+      "px": 134,
+      "py": 281
+     },
+     {
+      "x": 1052,
+      "y": 5,
+      "w": 148,
+      "h": 289,
+      "px": 74,
+      "py": 289
+     }
+    ],
+    "top": [
+     {
+      "x": 1202,
+      "y": 119,
+      "w": 384,
+      "h": 175,
+      "px": 192,
+      "py": 88
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 157,
+      "h": 294,
+      "px": 79,
+      "py": 294
+     }
+    ]
+   },
+   "tiles": 2.8,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.518,
+   "colors": [
+    "#fbb938",
+    "#887877",
+    "#685a57",
+    "#372b26",
+    "#9997a6"
+   ],
+   "roles": [
+    "heavy",
+    "vehicle",
+    "modern",
+    "rural"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_fuel_tanker#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-14T07:21:06.806Z"
+}

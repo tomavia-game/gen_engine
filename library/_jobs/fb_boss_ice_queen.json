@@ -1,0 +1,110 @@
+{
+ "job": "fb_boss_ice_queen",
+ "group": "fb_bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_ice_queen",
+   "kind": "boss",
+   "name": "Ice Queen",
+   "tags": [
+    "ice",
+    "queen",
+    "frost",
+    "crystal",
+    "royal",
+    "boss",
+    "humanoid",
+    "caster",
+    "giant",
+    "blue",
+    "white",
+    "pale",
+    "tall",
+    "sweep melee",
+    "fan"
+   ],
+   "desc": "A ice boss, a tall pale queen in a blue crystal gown and a white fur cloak, with a jagged ice crown and a frost sceptre; suits sweep_melee, fan, spikes attack patterns.",
+   "biomes": [
+    "snow",
+    "mountain",
+    "castle",
+    "dungeon",
+    "village",
+    "city"
+   ],
+   "file": "boss/bos_ice_queen.webp",
+   "w": 1518,
+   "h": 972,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 580,
+      "h": 492,
+      "px": 283,
+      "py": 492
+     }
+    ],
+    "tell": [
+     {
+      "x": 582,
+      "y": 0,
+      "w": 640,
+      "h": 492,
+      "px": 325,
+      "py": 492
+     }
+    ],
+    "attack": [
+     {
+      "x": 0,
+      "y": 501,
+      "w": 845,
+      "h": 471,
+      "px": 367,
+      "py": 471
+     }
+    ],
+    "hurt": [
+     {
+      "x": 847,
+      "y": 494,
+      "w": 671,
+      "h": 478,
+      "px": 328,
+      "py": 478
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 227,
+   "hueShare": 0.347,
+   "colors": [
+    "#f4e5d9",
+    "#c9b6b9",
+    "#a799a8",
+    "#5867a7",
+    "#464978"
+   ],
+   "roles": [
+    "boss",
+    "humanoid",
+    "caster",
+    "giant",
+    "sweep_melee",
+    "fan",
+    "spikes"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_boss_ice_queen#0",
+    "batch": "fb_bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:25:54.190Z"
+}

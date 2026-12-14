@@ -1,0 +1,95 @@
+{
+ "job": "fb_walk_camel",
+ "group": "fb_animals_walk",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "crt_camel_w",
+   "kind": "creature",
+   "name": "Camel",
+   "tags": [
+    "camel",
+    "animal",
+    "creature",
+    "steed",
+    "herd",
+    "mammal",
+    "riding",
+    "desert",
+    "tan",
+    "humped",
+    "bare",
+    "back",
+    "animated",
+    "walking"
+   ],
+   "desc": "Animal (steed, herd): a tan one-humped camel with a bare back, side view facing right, with two walk frames.",
+   "biomes": [
+    "desert",
+    "beach"
+   ],
+   "file": "creature/crt_camel_w.webp",
+   "w": 906,
+   "h": 300,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 294,
+      "h": 300,
+      "px": 107,
+      "py": 300
+     }
+    ],
+    "walk": [
+     {
+      "x": 296,
+      "y": 1,
+      "w": 305,
+      "h": 299,
+      "px": 128,
+      "py": 299
+     },
+     {
+      "x": 603,
+      "y": 0,
+      "w": 303,
+      "h": 300,
+      "px": 137,
+      "py": 300
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "right",
+   "hue": 30,
+   "hueShare": 0.999,
+   "colors": [
+    "#e6a859",
+    "#c78848",
+    "#59341b",
+    "#a76937",
+    "#f4c887"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "steed",
+    "herd",
+    "mammal",
+    "camel",
+    "riding",
+    "desert",
+    "animated"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_walk_camel#0",
+    "batch": "fb_animals_walk"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:34:05.601Z"
+}

@@ -1,0 +1,425 @@
+{
+ "job": "fb_animals_frontier",
+ "group": "fb_animals",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "crt_bison",
+   "kind": "creature",
+   "name": "Bison",
+   "tags": [
+    "bison",
+    "animal",
+    "creature",
+    "herd",
+    "prey",
+    "mammal",
+    "buffalo",
+    "horns",
+    "frontier",
+    "black",
+    "brown",
+    "huge",
+    "shaggy",
+    "hump"
+   ],
+   "desc": "Animal (herd, prey): a huge shaggy brown bison with a big hump and short black horns, side view facing right.",
+   "biomes": [
+    "meadow",
+    "desert",
+    "farm",
+    "snow"
+   ],
+   "file": "creature/crt_bison.webp",
+   "w": 384,
+   "h": 275,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 275,
+      "px": 192,
+      "py": 275
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.993,
+   "colors": [
+    "#87573a",
+    "#583826",
+    "#b77849",
+    "#da9855",
+    "#331e13"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "herd",
+    "prey",
+    "mammal",
+    "bison",
+    "buffalo",
+    "horns",
+    "frontier"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_animals_frontier#0",
+    "batch": "fb_animals"
+   }
+  },
+  {
+   "id": "crt_rattlesnake",
+   "kind": "creature",
+   "name": "Rattlesnake",
+   "tags": [
+    "rattlesnake",
+    "animal",
+    "creature",
+    "prey",
+    "reptile",
+    "snake",
+    "desert",
+    "small",
+    "brown",
+    "coiled",
+    "sandy",
+    "diamond"
+   ],
+   "desc": "Animal (prey): a coiled sandy brown rattlesnake with a diamond pattern and a raised rattle, side view facing right.",
+   "biomes": [
+    "desert",
+    "ruins",
+    "temple",
+    "mountain"
+   ],
+   "file": "creature/crt_rattlesnake.webp",
+   "w": 384,
+   "h": 290,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 290,
+      "px": 192,
+      "py": 290
+     }
+    ]
+   },
+   "tiles": 0.4,
+   "facing": "right",
+   "hue": 29,
+   "hueShare": 0.999,
+   "colors": [
+    "#885835",
+    "#b67a46",
+    "#d59958",
+    "#e7b777",
+    "#482a18"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "prey",
+    "reptile",
+    "snake",
+    "rattlesnake",
+    "desert",
+    "small"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_animals_frontier#0",
+    "batch": "fb_animals"
+   }
+  },
+  {
+   "id": "crt_armadillo",
+   "kind": "creature",
+   "name": "Armadillo",
+   "tags": [
+    "armadillo",
+    "animal",
+    "creature",
+    "prey",
+    "pet",
+    "mammal",
+    "shell",
+    "desert",
+    "small",
+    "grey",
+    "brown",
+    "banded"
+   ],
+   "desc": "Animal (prey, pet): a small grey-brown armadillo with a banded shell, side view facing right.",
+   "biomes": [
+    "desert",
+    "ruins",
+    "farm"
+   ],
+   "file": "creature/crt_armadillo.webp",
+   "w": 384,
+   "h": 182,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 182,
+      "px": 192,
+      "py": 182
+     }
+    ]
+   },
+   "tiles": 0.4,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.987,
+   "colors": [
+    "#a68b76",
+    "#866b58",
+    "#594538",
+    "#37261b",
+    "#c5ac95"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "prey",
+    "pet",
+    "mammal",
+    "armadillo",
+    "shell",
+    "desert",
+    "small"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_animals_frontier#0",
+    "batch": "fb_animals"
+   }
+  },
+  {
+   "id": "crt_iguana",
+   "kind": "creature",
+   "name": "Iguana",
+   "tags": [
+    "iguana",
+    "animal",
+    "creature",
+    "prey",
+    "pet",
+    "reptile",
+    "lizard",
+    "tropical",
+    "green",
+    "spiny",
+    "crest",
+    "long"
+   ],
+   "desc": "Animal (prey, pet): a green iguana with a spiny crest and a long striped tail, side view facing right.",
+   "biomes": [
+    "jungle",
+    "beach",
+    "desert",
+    "temple"
+   ],
+   "file": "creature/crt_iguana.webp",
+   "w": 384,
+   "h": 274,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 274,
+      "px": 192,
+      "py": 274
+     }
+    ]
+   },
+   "tiles": 0.45,
+   "facing": "right",
+   "hue": 49,
+   "hueShare": 0.89,
+   "colors": [
+    "#a9a558",
+    "#898647",
+    "#6a6638",
+    "#46361b",
+    "#c8753a"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "prey",
+    "pet",
+    "reptile",
+    "iguana",
+    "lizard",
+    "tropical"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_animals_frontier#0",
+    "batch": "fb_animals"
+   }
+  },
+  {
+   "id": "crt_jackrabbit",
+   "kind": "creature",
+   "name": "Jackrabbit",
+   "tags": [
+    "jackrabbit",
+    "animal",
+    "creature",
+    "prey",
+    "pet",
+    "mammal",
+    "hare",
+    "rabbit",
+    "desert",
+    "small",
+    "black",
+    "sandy",
+    "tan",
+    "long"
+   ],
+   "desc": "Animal (prey, pet): a sandy tan jackrabbit with very long black-tipped ears and long legs, side view facing right.",
+   "biomes": [
+    "desert",
+    "meadow",
+    "farm",
+    "mountain",
+    "ruins"
+   ],
+   "file": "creature/crt_jackrabbit.webp",
+   "w": 316,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 316,
+      "h": 384,
+      "px": 158,
+      "py": 384
+     }
+    ]
+   },
+   "tiles": 0.55,
+   "facing": "right",
+   "hue": 30,
+   "hueShare": 0.991,
+   "colors": [
+    "#d8a569",
+    "#b88856",
+    "#e9c698",
+    "#593a24",
+    "#785537"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "prey",
+    "pet",
+    "mammal",
+    "hare",
+    "jackrabbit",
+    "rabbit",
+    "desert",
+    "small"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_animals_frontier#0",
+    "batch": "fb_animals"
+   }
+  },
+  {
+   "id": "crt_wild_mustang",
+   "kind": "creature",
+   "name": "Wild Mustang",
+   "tags": [
+    "wild",
+    "mustang",
+    "animal",
+    "creature",
+    "steed",
+    "herd",
+    "mammal",
+    "horse",
+    "riding",
+    "frontier",
+    "black",
+    "grey",
+    "dappled",
+    "tangled"
+   ],
+   "desc": "Animal (steed, herd): a dappled grey wild mustang with a tangled black mane and a bare back, side view facing right.",
+   "biomes": [
+    "desert",
+    "meadow",
+    "farm",
+    "mountain",
+    "ruins",
+    "forest"
+   ],
+   "file": "creature/crt_wild_mustang.webp",
+   "w": 384,
+   "h": 316,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 316,
+      "px": 192,
+      "py": 316
+     }
+    ]
+   },
+   "tiles": 1.9,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.587,
+   "colors": [
+    "#a99686",
+    "#352c25",
+    "#554c44",
+    "#76665a",
+    "#cab6a4"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "steed",
+    "herd",
+    "mammal",
+    "horse",
+    "mustang",
+    "riding",
+    "wild",
+    "frontier"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_animals_frontier#0",
+    "batch": "fb_animals"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:32:52.729Z"
+}

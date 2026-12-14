@@ -1,0 +1,116 @@
+{
+ "job": "fb_boss_clockwork_knight",
+ "group": "fb_bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_clockwork_knight",
+   "kind": "boss",
+   "name": "Clockwork Knight",
+   "tags": [
+    "clockwork",
+    "knight",
+    "clock",
+    "gears",
+    "brass",
+    "automaton",
+    "boss",
+    "machine",
+    "robot",
+    "construct",
+    "giant",
+    "glowing",
+    "amber",
+    "towering",
+    "sweep melee"
+   ],
+   "desc": "A machine boss, a towering brass clockwork knight with a round clock face in its chest, a pendulum blade arm and glowing amber gears; suits sweep_melee, dash_combo, charge attack patterns.",
+   "biomes": [
+    "factory",
+    "lab",
+    "space_station",
+    "city",
+    "sewer",
+    "castle",
+    "dungeon",
+    "village"
+   ],
+   "file": "boss/bos_clockwork_knight.webp",
+   "w": 1894,
+   "h": 944,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 498,
+      "h": 472,
+      "px": 262,
+      "py": 472
+     }
+    ],
+    "tell": [
+     {
+      "x": 500,
+      "y": 0,
+      "w": 594,
+      "h": 473,
+      "px": 295,
+      "py": 473
+     }
+    ],
+    "attack": [
+     {
+      "x": 1096,
+      "y": 9,
+      "w": 798,
+      "h": 464,
+      "px": 295,
+      "py": 464
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 475,
+      "w": 565,
+      "h": 469,
+      "px": 298,
+      "py": 469
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.98,
+   "colors": [
+    "#472419",
+    "#683828",
+    "#a86637",
+    "#d58939",
+    "#f4c897"
+   ],
+   "light": {
+    "r": 2,
+    "color": "#ffa040"
+   },
+   "roles": [
+    "boss",
+    "robot",
+    "construct",
+    "giant",
+    "sweep_melee",
+    "dash_combo",
+    "charge"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_boss_clockwork_knight#0",
+    "batch": "fb_bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:25:55.221Z"
+}

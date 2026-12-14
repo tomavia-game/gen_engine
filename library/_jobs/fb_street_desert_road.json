@@ -1,0 +1,65 @@
+{
+ "job": "fb_street_desert_road",
+ "group": "fb_street",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_fb_desert_road",
+   "kind": "texture",
+   "name": "Desert Road",
+   "tags": [
+    "desert",
+    "road",
+    "texture",
+    "seamless",
+    "street",
+    "pale",
+    "packed",
+    "sandy",
+    "top view"
+   ],
+   "desc": "Seamless road texture for desert: a pale packed sandy street with wagon wheel ruts and faint hoof prints.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "texture/desert/tex_fb_desert_road.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 34,
+   "hueShare": 0.999,
+   "colors": [
+    "#e8bc83",
+    "#c79b68",
+    "#f9d8a4",
+    "#c6ac94",
+    "#a57c59"
+   ],
+   "roles": [
+    "road",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_street_desert_road#1",
+    "batch": "fb_street"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-14T07:39:47.735Z"
+}

@@ -1,0 +1,121 @@
+{
+ "job": "fb_enm_rattlesnake",
+ "group": "fb_foes_frontier",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_fb_rattlesnake",
+   "kind": "enemy",
+   "name": "Giant Rattlesnake",
+   "tags": [
+    "giant",
+    "rattlesnake",
+    "enemy",
+    "frontier",
+    "ambusher",
+    "charger",
+    "serpent",
+    "animal",
+    "desert",
+    "brown",
+    "tan",
+    "diamond",
+    "backed"
+   ],
+   "desc": "A frontier enemy, a big tan and brown diamond-backed rattlesnake coiled to strike with its rattle raised; suits the ambusher, charger archetypes.",
+   "biomes": [
+    "desert",
+    "village"
+   ],
+   "file": "enemy/enm_fb_rattlesnake.webp",
+   "w": 1749,
+   "h": 630,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 60,
+      "w": 302,
+      "h": 268,
+      "px": 151,
+      "py": 268
+     }
+    ],
+    "walk": [
+     {
+      "x": 304,
+      "y": 74,
+      "w": 347,
+      "h": 254,
+      "px": 145,
+      "py": 254
+     },
+     {
+      "x": 653,
+      "y": 72,
+      "w": 379,
+      "h": 256,
+      "px": 144,
+      "py": 256
+     }
+    ],
+    "tell": [
+     {
+      "x": 1034,
+      "y": 0,
+      "w": 313,
+      "h": 328,
+      "px": 145,
+      "py": 328
+     }
+    ],
+    "attack": [
+     {
+      "x": 1349,
+      "y": 63,
+      "w": 400,
+      "h": 265,
+      "px": 140,
+      "py": 265
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 330,
+      "w": 305,
+      "h": 300,
+      "px": 147,
+      "py": 300
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.998,
+   "colors": [
+    "#784629",
+    "#a76837",
+    "#472715",
+    "#d69858",
+    "#e8b677"
+   ],
+   "roles": [
+    "serpent",
+    "animal",
+    "desert",
+    "frontier",
+    "ambusher",
+    "charger"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enm_rattlesnake#1",
+    "batch": "fb_foes_frontier"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:46:39.259Z"
+}

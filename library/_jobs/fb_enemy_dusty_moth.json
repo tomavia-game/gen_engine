@@ -1,0 +1,131 @@
+{
+ "job": "fb_enemy_dusty_moth",
+ "group": "fb_enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_dusty_moth",
+   "kind": "enemy",
+   "name": "Dusty Moth",
+   "tags": [
+    "dusty",
+    "moth",
+    "powder",
+    "enemy",
+    "library",
+    "flyer",
+    "swarm",
+    "shooter",
+    "flying",
+    "insect",
+    "grey",
+    "brown",
+    "dark",
+    "fluffy",
+    "monster"
+   ],
+   "desc": "A library enemy, a fluffy grey-brown moth with dusty papery wings, soft feathery antennae and tiny dark eyes; suits the flyer, swarm, shooter archetypes.",
+   "biomes": [
+    "library",
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "farm",
+    "village",
+    "cave",
+    "crystal_cave",
+    "mountain",
+    "dungeon",
+    "crypt"
+   ],
+   "file": "enemy/enm_dusty_moth.webp",
+   "w": 1353,
+   "h": 223,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 200,
+      "h": 223,
+      "px": 96,
+      "py": 223
+     }
+    ],
+    "walk": [
+     {
+      "x": 202,
+      "y": 64,
+      "w": 271,
+      "h": 159,
+      "px": 121,
+      "py": 159
+     },
+     {
+      "x": 475,
+      "y": 40,
+      "w": 193,
+      "h": 183,
+      "px": 99,
+      "py": 183
+     }
+    ],
+    "tell": [
+     {
+      "x": 670,
+      "y": 24,
+      "w": 196,
+      "h": 199,
+      "px": 99,
+      "py": 199
+     }
+    ],
+    "attack": [
+     {
+      "x": 868,
+      "y": 46,
+      "w": 256,
+      "h": 177,
+      "px": 193,
+      "py": 177
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1126,
+      "y": 27,
+      "w": 227,
+      "h": 196,
+      "px": 133,
+      "py": 196
+     }
+    ]
+   },
+   "tiles": 0.7,
+   "facing": "right",
+   "hue": 17,
+   "hueShare": 0.981,
+   "colors": [
+    "#d6a988",
+    "#976759",
+    "#48271a",
+    "#b88a75",
+    "#674638"
+   ],
+   "roles": [
+    "flying",
+    "insect",
+    "flyer",
+    "swarm",
+    "shooter"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_dusty_moth#0",
+    "batch": "fb_enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:27:33.471Z"
+}

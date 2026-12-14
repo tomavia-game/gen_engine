@@ -1,0 +1,133 @@
+{
+ "job": "fb_enemy_bark_sentry",
+ "group": "fb_enemies",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_bark_sentry",
+   "kind": "enemy",
+   "name": "Bark Sentry",
+   "tags": [
+    "bark",
+    "sentry",
+    "root",
+    "tree",
+    "enemy",
+    "forest",
+    "guard",
+    "shielded",
+    "brute",
+    "plant",
+    "humanoid",
+    "green",
+    "glowing",
+    "tall",
+    "armoured"
+   ],
+   "desc": "A forest enemy, a tall bark-armoured sentry with twisted root limbs, a glowing green core and a wooden club; suits the guard, shielded, brute archetypes.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "farm",
+    "village",
+    "haunted",
+    "swamp",
+    "jungle",
+    "sewer"
+   ],
+   "file": "enemy/enm_bark_sentry.webp",
+   "w": 2015,
+   "h": 348,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 28,
+      "w": 306,
+      "h": 320,
+      "px": 105,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 308,
+      "y": 33,
+      "w": 336,
+      "h": 315,
+      "px": 123,
+      "py": 315
+     },
+     {
+      "x": 646,
+      "y": 49,
+      "w": 326,
+      "h": 299,
+      "px": 143,
+      "py": 299
+     }
+    ],
+    "tell": [
+     {
+      "x": 974,
+      "y": 0,
+      "w": 340,
+      "h": 348,
+      "px": 163,
+      "py": 348
+     }
+    ],
+    "attack": [
+     {
+      "x": 1316,
+      "y": 46,
+      "w": 404,
+      "h": 302,
+      "px": 112,
+      "py": 302
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1722,
+      "y": 34,
+      "w": 293,
+      "h": 314,
+      "px": 119,
+      "py": 314
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "right",
+   "hue": 33,
+   "hueShare": 0.851,
+   "colors": [
+    "#674827",
+    "#3a2812",
+    "#97663a",
+    "#c48b55",
+    "#787727"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#90ff90"
+   },
+   "roles": [
+    "plant",
+    "humanoid",
+    "guard",
+    "shielded",
+    "brute"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_bark_sentry#1",
+    "batch": "fb_enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:28:50.818Z"
+}

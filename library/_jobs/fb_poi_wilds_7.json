@@ -1,0 +1,146 @@
+{
+ "job": "fb_poi_wilds_7",
+ "group": "fb_poi_wilds",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_drystone_hut",
+   "kind": "prop",
+   "name": "Drystone Hut",
+   "tags": [
+    "drystone",
+    "hut",
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "home",
+    "safehouse",
+    "low",
+    "turf",
+    "roof"
+   ],
+   "desc": "A low drystone hut with a turf roof and a wooden door.",
+   "biomes": [
+    "mountain",
+    "meadow"
+   ],
+   "file": "prop/prop_poi_drystone_hut.webp",
+   "w": 512,
+   "h": 434,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 434,
+      "px": 256,
+      "py": 434
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 33,
+   "hueShare": 0.743,
+   "colors": [
+    "#987857",
+    "#898626",
+    "#695945",
+    "#b89569",
+    "#b7a736"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "home",
+    "safehouse"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_wilds_7#0",
+    "batch": "fb_poi_wilds"
+   }
+  },
+  {
+   "id": "prop_poi_swamp_stilt_hut",
+   "kind": "prop",
+   "name": "Swamp Stilt Hut",
+   "tags": [
+    "swamp",
+    "stilt",
+    "hut",
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "home",
+    "safehouse",
+    "reed",
+    "stilts",
+    "murky",
+    "water"
+   ],
+   "desc": "A reed hut on stilts over murky water with a ladder and a lantern.",
+   "biomes": [
+    "swamp"
+   ],
+   "file": "prop/swamp/prop_poi_swamp_stilt_hut.webp",
+   "w": 385,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 385,
+      "h": 512,
+      "px": 193,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.815,
+   "colors": [
+    "#573819",
+    "#875829",
+    "#c78a46",
+    "#eab976",
+    "#777848"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "home",
+    "safehouse"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_wilds_7#0",
+    "batch": "fb_poi_wilds"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:04:53.582Z"
+}
