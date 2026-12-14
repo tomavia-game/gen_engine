@@ -157,6 +157,7 @@ export async function prepareRun(input: PipelineInput, host: PipelineHost, deps:
     ...(family ? { open: family } : {}),
     ...(notes ? { creatorNotes: notes } : {}),
     ...(lessons.length ? { lessons } : {}),
+    ...(policy.mature ? { themes: [...policy.themes] } : {}),
     async progress(stage, status, pct, extra = {}) {
       // Background work (title card, sprites) reports out of band; overall progress never goes backwards.
       pct = lastPct = Math.max(lastPct, Math.min(100, pct));
