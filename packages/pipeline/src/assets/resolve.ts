@@ -22,6 +22,7 @@ import { allNeeds, referencedAssets, resolveNeeds, type Candidate } from "./offl
 import { figureOf, fitsFigure, isCastSlot } from "./figure";
 import { resolveStateSlots } from "./states";
 import { ReferenceUse } from "./reference";
+import { spriteQueue } from "./spend";
 
 export const STYLE_BIBLE =
   "Hand-painted storybook 2D game art: soft gouache and watercolor texture, clean readable silhouette, thin dark warm-brown ink outline of even weight, gentle three-tone shading with light from the upper left, rich slightly muted colors. No text, no watermark, no ground shadow, no scenery.";
@@ -41,6 +42,8 @@ export class AssetJob {
   private manifestLoaded?: Promise<void>;
   private picks = new Map<string, Pick>();
   private generated = new Map<string, { slot: Slot; asset: Asset }>();
+  /** The processed file of each generated sprite, for the visual plan's state images (an edit of the sprite). */
+  private spriteFiles = new Map<string, Uint8Array>();
   private early?: Promise<void>;
   /** The library character the title card was told to draw as the hero (titleHeroFor). */
   private titleHero?: Asset;
@@ -243,13 +246,11 @@ export class AssetJob {
       this.run.notes.push("custom sprites skipped: behind schedule");
       return;
     }
-    const needs = entitySlots(spec)
-      .filter((n) => n.genPriority > 0 && !this.generated.has(n.key))
-      .filter((n) => {
-        const p = this.picks.get(n.key);
-        return !p || p.fit === "poor" || p.fit === "none";
-      })
-      .sort((a, b) => b.genPriority - a.genPriority);
+    // Most central first, poor or the wrong kind of thing (spend.ts, issue #61).
+    const needs = spriteQueue(spec, entitySlots(spec).filter((n) => !this.generated.has(n.key)), (k) => {
+      const p = this.picks.get(k);
+      return p && { asset: p.slot.asset, fit: p.fit };
+    }, this.manifest);
     const batch: SlotNeed[] = [];
     for (const n of needs) {
       if (!this.canGenerate()) break;
@@ -274,6 +275,7 @@ export class AssetJob {
       const url = await this.run.host.putAsset(this.run.gameId, `${slug(n.key)}.${ext}`, processed.file, ext === "png" ? "image/png" : "image/webp");
       const asset = { ...processed.asset, id, file: url };
       this.generated.set(n.key, { slot: { asset: id, url }, asset });
+      this.spriteFiles.set(n.key, processed.file);
     } catch (err) {
       this.run.log(`[sprite ${n.key}] failed: ${String((err as Error).message).slice(0, 200)}`);
     }
@@ -311,6 +313,41 @@ export class AssetJob {
     const resolved: ResolvedAssets = { base: this.run.host.cdnBase, slots, assets: referencedAssets(this.manifest, slots, extra) };
     if (worldError) this.run.notes.push(`world slots unavailable: buildWorld failed (${worldError})`);
     return { resolved, spec: applyToSpec(spec, resolved), ...(worldError ? { worldError } : {}) };
+  }
+
+  /*
+   * The visual plan's view of this job (packages/pipeline/src/visuals/act.ts): what each slot's pick was
+   * judged, which sprites were made, and a way to make more within the same caps. Read-only on the
+   * matching and generation above.
+   */
+
+  /** Each slot's fit as matching left it, the generated sprites and their files. */
+  planView(): { fits: ReadonlyMap<string, Pick["fit"]>; generated: ReadonlyMap<string, { slot: Slot; asset: Asset }>; files: ReadonlyMap<string, Uint8Array>; manifest: AssetManifest; canGenerate: boolean; slots: ReadonlyMap<string, Slot> } {
+    return { fits: new Map([...this.picks].map(([k, p]) => [k, p.fit])), generated: this.generated, files: this.spriteFiles, manifest: this.manifest, canGenerate: this.canGenerate(), slots: new Map([...this.picks].map(([k, p]) => [k, p.slot])) };
+  }
+
+  /** The early pass (matching and sprites from the preview spec), for work that follows its sprites. */
+  earlyPass(): Promise<void> {
+    return this.early ?? Promise.resolve();
+  }
+
+  /** Take one image from the game's allowance (count cap, spend cap, image switch); false when none is left. */
+  takeImage(): boolean {
+    if (!this.canGenerate()) return false;
+    this.imagesUsed++;
+    return true;
+  }
+
+  /** Make a custom sprite for each need (images already taken with `takeImage`), as the early pass does; returns the ones made. */
+  async generateNow(spec: GameSpec, needs: SlotNeed[]): Promise<Map<string, { slot: Slot; asset: Asset; file: Uint8Array }>> {
+    await Promise.all(needs.map((n) => this.generateOne(n, spec)));
+    const out = new Map<string, { slot: Slot; asset: Asset; file: Uint8Array }>();
+    for (const n of needs) {
+      const g = this.generated.get(n.key);
+      const f = this.spriteFiles.get(n.key);
+      if (g && f) out.set(n.key, { ...g, file: f });
+    }
+    return out;
   }
 
   /** Visual-check fix: use the next alternate for a slot. */

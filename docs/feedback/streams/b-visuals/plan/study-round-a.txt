@@ -1,0 +1,69 @@
+manifest: library/manifest.json (2408 assets); bundles from the CDN as named in docs/study/2026-12-14 (study branch)
+
+game      kind       reachable  matched  derived  generated  missing  plan ms  resolve ms  base ok  poor  wrong  made  none  needs art
+cannery   open city         75       20       55          0        0     2.08      stored       32     8     13     2     0         21
+ringside  open city         76       17       59          0        0     1.84      stored       32    11      9     1     0         20
+sky       open core         46       19       27          0        0     0.75      stored       37     9     11     0     0         20
+
+base slots that are not a fit (most prominent first):
+  cannery  poor       vehicle:rattler_coupe          veh_hatchback                never generated for this kind (a vehicle needs a sheet of five directional views)
+  cannery  wrong_kind boss:victor_krall              bos_m_hollow_king            a person drawn as a machine; the picker rated it a fit, so no image was asked for
+  cannery  wrong_kind enemy:krall_gunman             enm_m_officer_pistol         a gangster drawn as a police officer; the picker rated it a fit, so no image was asked for
+  cannery  wrong_kind enemy:patrolman                enm_kobold_miner             a person drawn as a monster; the picker rated it a fit, so no image was asked for
+  cannery  wrong_kind npc:lou_gatto                  chr_m_businesswoman          a man drawn as a woman; never generated at this priority (only the hero, bosses and three signature enemies are)
+  cannery  wrong_kind npc:victor_krall               npc_mechanic                 a fantasy figure in a modern setting; never generated at this priority (only the hero, bosses and three signature enemies are)
+  cannery  poor       vehicle:delivery_motorcycle    veh_motorbike                never generated for this kind (a vehicle needs a sheet of five directional views)
+  cannery  wrong_kind vehicle:harbour_launch         veh_pirate_sloop             a fantasy figure in a modern setting; never generated for this kind (a vehicle needs a sheet of five directional views)
+  cannery  wrong_kind enemy:detective                enm_alien_grunt              a person drawn as a monster; never generated at this priority (only the hero, bosses and three signature enemies are)
+  cannery  wrong_kind enemy:riot_squad               enm_shield_bot               a person drawn as a machine; never generated at this priority (only the hero, bosses and three signature enemies are)
+  cannery  wrong_kind enemy:yard_watchman            enm_tribal_mask              a person drawn as a monster; never generated at this priority (only the hero, bosses and three signature enemies are)
+  cannery  wrong_kind weapon:brass_knuckles          wpn_dagger                   a fist drawn as a blade; never generated at this priority (only the hero, bosses and three signature enemies are)
+  cannery  wrong_kind weapon:fire_bottle             wpn_fire_staff               a bottle drawn as a staff; never generated at this priority (only the hero, bosses and three signature enemies are)
+  cannery  poor       item:drum_machine_gun_item     itm_machine_pistol_magazine  never generated at this priority (only the hero, bosses and three signature enemies are)
+  cannery  wrong_kind item:liquor_crate              itm_rye_loaf                 a crate drawn as a food; never generated at this priority (only the hero, bosses and three signature enemies are)
+  cannery  wrong_kind item:revolver_item             itm_wooden_sword_2           a gun drawn as a blade; never generated at this priority (only the hero, bosses and three signature enemies are)
+  cannery  poor       item:silver_flask              itm_oil_flask                never generated at this priority (only the hero, bosses and three signature enemies are)
+  cannery  poor       proj:detective                 prj_candy_shot               never generated at this priority (only the hero, bosses and three signature enemies are)
+  cannery  poor       proj:krall_gunman              prj_black_bomb               never generated at this priority (only the hero, bosses and three signature enemies are)
+  cannery  poor       proj:revolver                  prj_wooden_arrow             never generated at this priority (only the hero, bosses and three signature enemies are)
+  cannery  poor       proj:victor_krall              prj_laser_bolt               never generated at this priority (only the hero, bosses and three signature enemies are)
+  ringside  poor       vehicle:drizzle                veh_hover_bike               never generated for this kind (a vehicle needs a sheet of five directional views)
+  ringside  poor       enemy:patrol_drone             enm_drone                    no image left in the game's allowance
+  ringside  wrong_kind npc:governor_calder            npc_scientist                a fantasy figure in a modern setting; never generated at this priority (only the hero, bosses and three signature enemies are)
+  ringside  poor       npc:vesh                       chr_steam_mechanic           never generated at this priority (only the hero, bosses and three signature enemies are)
+  ringside  wrong_kind vehicle:cargo_hauler           veh_pickup                   a cargo truck drawn as a pickup; never generated for this kind (a vehicle needs a sheet of five directional views)
+  ringside  wrong_kind vehicle:comet                  veh_hover_car                a bike drawn as a car; never generated for this kind (a vehicle needs a sheet of five directional views)
+  ringside  wrong_kind vehicle:dock_skiff             veh_pirate_sloop             a fantasy figure in a modern setting; never generated for this kind (a vehicle needs a sheet of five directional views)
+  ringside  wrong_kind vehicle:interceptor            veh_muscle_car               a law vehicle drawn without police markings; never generated for this kind (a vehicle needs a sheet of five directional views)
+  ringside  wrong_kind vehicle:patrol_cruiser         veh_sports_coupe             a law vehicle drawn without police markings; never generated for this kind (a vehicle needs a sheet of five directional views)
+  ringside  poor       ped:ped_rain_commuter          chr_m_businesswoman          never generated at this priority (only the hero, bosses and three signature enemies are)
+  ringside  poor       enemy:spire_marksman           enm_m_marksman               never generated at this priority (only the hero, bosses and three signature enemies are)
+  ringside  wrong_kind weapon:static_grenade          wpn_blaster                  a bomb drawn as a gun; never generated at this priority (only the hero, bosses and three signature enemies are)
+  ringside  wrong_kind item:comet_bike                itm_comet_shard              a vehicle drawn as a gem; never generated at this priority (only the hero, bosses and three signature enemies are)
+  ringside  wrong_kind item:dart_pistol               itm_sunsteel_sword           a gun drawn as a blade; never generated at this priority (only the hero, bosses and three signature enemies are)
+  ringside  poor       item:rain_charm                itm_lantern_charm            never generated at this priority (only the hero, bosses and three signature enemies are)
+  ringside  poor       item:static_grenades           itm_firebomb                 never generated at this priority (only the hero, bosses and three signature enemies are)
+  ringside  poor       proj:dart_pistol               prj_bullet                   never generated at this priority (only the hero, bosses and three signature enemies are)
+  ringside  poor       proj:governor_calder           prj_plasma_shot              never generated at this priority (only the hero, bosses and three signature enemies are)
+  ringside  poor       proj:security_gunner           prj_lightning_orb            never generated at this priority (only the hero, bosses and three signature enemies are)
+  ringside  poor       proj:spire_marksman            prj_laser_bolt               never generated at this priority (only the hero, bosses and three signature enemies are)
+  sky  wrong_kind vehicle:bramble                veh_brown_horse              a goat ridden, drawn as horse; never generated for this kind (a vehicle needs a sheet of five directional views)
+  sky  poor       boss:rumble                    bos_shadow_lord              no image left in the game's allowance
+  sky  poor       enemy:storm_wisp               enm_cloud_puff               no image left in the game's allowance
+  sky  wrong_kind enemy:thistle_hopper           enm_alien_blob               a space or alien figure in a game with no space in it; the picker rated it a fit, so no image was asked for
+  sky  poor       enemy:gust_sprite              enm_wind_spirit              no image left in the game's allowance
+  sky  wrong_kind npc:barley                     npc_king                     a goat drawn as a person; never generated at this priority (only the hero, bosses and three signature enemies are)
+  sky  poor       npc:dot                        npc_sheep_farmer             never generated at this priority (only the hero, bosses and three signature enemies are)
+  sky  poor       npc:fennel                     chr_ranger_girl              never generated at this priority (only the hero, bosses and three signature enemies are)
+  sky  wrong_kind npc:rumble                     npc_ghost_lady               one character with two looks (boss:rumble is bos_shadow_lord); never generated at this priority (only the hero, bosses and three signature enemies are)
+  sky  wrong_kind vehicle:breeze_skiff           veh_hover_bike               a boat drawn as a bike; never generated for this kind (a vehicle needs a sheet of five directional views)
+  sky  wrong_kind vehicle:cloudhorn              veh_grey_horse               a goat ridden, drawn as horse; never generated for this kind (a vehicle needs a sheet of five directional views)
+  sky  wrong_kind creature:cliff_quail           crt_hover_ray                a bird drawn as a fish; never generated at this priority (only the hero, bosses and three signature enemies are)
+  sky  wrong_kind creature:pine_marten           crt_bear_cub                 a weasel drawn as a bear; never generated at this priority (only the hero, bosses and three signature enemies are)
+  sky  poor       creature:wild_sky_goat         crt_white_goat               never generated at this priority (only the hero, bosses and three signature enemies are)
+  sky  poor       enemy:spark_puff               enm_cloud_puff               never generated at this priority (only the hero, bosses and three signature enemies are)
+  sky  wrong_kind weapon:shepherds_crook         wpn_steel_shortsword         a staff drawn as a blade; never generated at this priority (only the hero, bosses and three signature enemies are)
+  sky  poor       item:clover_bundle             itm_fibre_bundle             never generated at this priority (only the hero, bosses and three signature enemies are)
+  sky  wrong_kind item:lamb_bell                 itm_brass_bird               a bell drawn as a figurine; never generated at this priority (only the hero, bosses and three signature enemies are)
+  sky  wrong_kind item:wind_chime                itm_crystal_key              a bell drawn as a gem; never generated at this priority (only the hero, bosses and three signature enemies are)
+  sky  poor       proj:rumble                    prj_dark_orb                 never generated at this priority (only the hero, bosses and three signature enemies are)

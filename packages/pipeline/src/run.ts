@@ -38,13 +38,13 @@ import { contentReview } from "./stages/review";
 import { stageStory, withStoryCast } from "./stages/story";
 import { isPlanState, type PlanState } from "./stages/plan-state";
 import { OPEN_BUDGET, REGIONAL_BUDGET, budgetOf } from "./util/budget";
-import { planVisuals, reconcileVisualIssues, stateImageCandidates } from "./visuals/plan";
 import { axesRecord } from "./reference/axes";
 import { offeredCombinations } from "./reference/block";
 import { buildReferenceCard } from "./reference/card";
 import { referenceCheck } from "./reference/check";
 import { withEmbedding } from "./reference/embed";
 import { reuseNote } from "./reference/reuse";
+import { actOnPlan, planReport, startStateImages } from "./visuals/act";
 
 /**
  * The default deadline of an open world (about six minutes); regional games keep
@@ -237,6 +237,8 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
   /* ------------------------------------------ fill (+ assets in parallel) */
   await run.progress("assets", "running", 46, { note: "Finding art" });
   assets.startEarly(preview.spec);
+  // The visual plan's state images of the early sprites (PIPELINE_STATE_IMAGES=1 only) start as soon as those sprites exist.
+  const stateImageStart = startStateImages(run, assets, preview.spec);
   await run.progress("fill", "running", 48, { note: "Writing dialogue, encounters and text" });
   const [narrative, rules, encounters, tables] = await Promise.all([stageNarrative(run, brief, preview.spec), stageRules(run, brief, preview.spec), early.encounters, stageTables(run, brief, preview.spec)]);
   skeleton.rules = rules ?? [];
@@ -272,6 +274,8 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
   /* ------------------------------------------------------ visual check */
   await run.progress("publish", "running", 96, { note: "Final look" });
   const bundle: GameBundle = { spec: fin.spec, assets: fin.resolved, balance: rr.report.balance ?? {} };
+  // The visual plan acts (base sprites for wrong-kind slots, then state images) only with PIPELINE_STATE_IMAGES=1.
+  const planActs = await actOnPlan(run, assets, bundle, stateImageStart);
   const visual = await visualCheck(run, bundle);
   if (visual.applied.length) bundle.spec = parseSpec(bundle.spec);
   // The design sheet's controls, once, on the final spec (after repair and the visual check, so nothing recompiles them away).
@@ -279,10 +283,9 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
   if (visual.skipped) run.notes.push(`visual check skipped: ${visual.skipped}`);
   // The visual plan (no model call): which states the mechanics reach and how each is drawn, after the visual
   // check's rematches so it describes the bundle that ships.
-  const visuals = planVisuals(bundle.spec, bundle.assets, { version: 1, style: "", generatedAt: "", assets: Object.values(bundle.assets.assets) }, { env: run.host.env });
-  rr.report.issues = reconcileVisualIssues(rr.report.issues, visuals);
-  const stateImages = stateImageCandidates(bundle.spec, visuals, run.host.env, 2);
-  if (stateImages.length) run.log(`[visuals] state images are off; would make: ${stateImages.map((n) => `${n.state} ${n.subject}`).join(", ")}`);
+  const plan = planReport(run, assets, bundle, planActs, rr.report.issues);
+  const visuals = plan.visuals;
+  rr.report.issues = plan.issues;
   for (const n of run.notes) rr.report.issues.push({ code: "pipeline.note", severity: "info", path: "", message: n });
   const cost = meter.total();
   await run.progress("publish", "done", 100, { note: "Ready" });

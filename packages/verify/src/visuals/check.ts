@@ -2,9 +2,10 @@
  * `visual.state_uncovered`: a state the game's mechanics can reach that nothing would draw.
  *
  * Statically there is no art to look at, so a state counts as covered when its row in `VISUAL_STATES` has a
- * runtime stand-in (every row has one today, so the check does not fire on a real game; it guards the table
- * and the reach walk against drifting apart). The pipeline's visual plan sees the resolved art too and drops
- * the issue for a state the bundle's art covers (packages/pipeline/src/visuals/plan.ts).
+ * runtime stand-in (every row has one today, so this static part guards the table and the reach walk against
+ * drifting apart). The pipeline's visual plan sees the resolved art: it drops the issue for a state the bundle's
+ * art covers, and raises it on the real table for a state whose stand-in is drawn from the thing's own sprite
+ * (`char`, `tint`, `frame`) when that sprite is unresolved (packages/pipeline/src/visuals/plan.ts).
  */
 import { VISUAL_STATES, type GameSpec, type Issue, type VisualStateDef } from "@gen/spec";
 import { CODES } from "../codes";

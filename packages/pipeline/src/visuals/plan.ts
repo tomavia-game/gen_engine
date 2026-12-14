@@ -1,25 +1,48 @@
 /**
  * The visual plan (docs/PIPELINE.md, "The visual plan"): every state the game's mechanics can reach, and how
- * each is covered once the asset stage has run.
+ * each is covered once the asset stage has run; with the base art of every entity slot (base.ts) and the
+ * state images the rule in stateImages.ts earns.
  *
  *   matched    one of the need's slots is resolved to library art (a class wreck only when the art has
  *              directional frames: the legacy single view is what makes a wrecked car seem to rotate; a frame
  *              state only when the base asset has that frame)
- *   generated  one of its slots holds an image made for this game (asset id `gen:...`)
- *   derived    the runtime's stand-in covers it (`VisualStateDef.standIn`)
- *   missing    none of these: a `visual.state_uncovered` issue
+ *   generated  one of its slots holds an image made for this game (asset id `gen:...`): a `<base>#<state>` slot,
+ *              or a base asset that carries the state's frame because a state image was made for it
+ *   derived    the runtime's stand-in covers it (`VisualStateDef.standIn`), and for a stand-in drawn from the
+ *              base sprite (`char`, `tint`, `frame`) there is a base sprite to draw it from
+ *   missing    none of these: a `visual.state_uncovered` issue. With the real table this happens when the
+ *              thing's own art is unresolved (the runtime draws a placeholder shape, so a charred wreck, a
+ *              tint or a pose has nothing to be drawn from), or when a row lacks a stand-in.
  *
- * No model call, no prompt, nothing in the spec changes: it reads the spec and the resolved assets and costs
- * a few milliseconds. Generating state images is a hook only (`stateImageCandidates`), off unless
- * PIPELINE_STATE_IMAGES=1, and even then it only lists what it would make: no image model is called yet.
+ * Classing makes no model call. Acting on the plan (act.ts) does, only with PIPELINE_STATE_IMAGES=1.
  */
-import type { Asset, AssetManifest, GameSpec, Issue, ResolvedAssets, VisualCoverage, VisualStateDef } from "@gen/spec";
-import { VISUAL_STATES } from "@gen/spec";
+import type { Asset, AssetManifest, GameSpec, Issue, ResolvedAssets, VisualBaseCoverage, VisualCoverage, VisualStateDef, VisualStateImage } from "@gen/spec";
+import { VISUAL_STATES, slot } from "@gen/spec";
 import { CODES, visualIssuePath } from "@gen/verify";
 import { isDirectionalWreck } from "../assets/states";
 import { reachableStates, type VisualNeed } from "./reach";
 
 export type Coverage = VisualCoverage["items"][number];
+
+/** Stand-ins the runtime draws from the thing's own sprite: with no sprite there is nothing to draw them from. */
+const FROM_BASE = new Set(["char", "tint", "frame"]);
+
+/** The base slots a need's stand-in would be drawn from: its plain slots, its `#state` slots' bases, and the subject's own slot. */
+export function baseSlotsOf(need: VisualNeed): string[] {
+  const out = new Set<string>();
+  for (const k of need.slots) {
+    if (k.startsWith("fx:") || k.startsWith("vehicle:_wreck_")) continue;
+    out.add(k.split("#")[0]!);
+  }
+  const family = need.state.split(".")[0];
+  if (need.subject !== "*") {
+    if (family === "player") out.add(slot.player());
+    else if (family === "enemy") out.add(slot.enemy(need.subject));
+    else if (family === "boss") out.add(slot.boss(need.subject));
+    else if (family === "vehicle") out.add(slot.vehicle(need.subject));
+  }
+  return [...out];
+}
 
 /** How one need is covered, and by which slot. */
 export function classify(need: VisualNeed, assets: ResolvedAssets, byId: Map<string, Asset>, rows: Map<string, VisualStateDef>): Coverage {
@@ -27,20 +50,27 @@ export function classify(need: VisualNeed, assets: ResolvedAssets, byId: Map<str
   for (const key of need.slots) {
     const r = assets.slots[key];
     if (!r?.asset) continue;
-    if (r.asset.startsWith("gen:")) return item("generated", key);
-    const a = byId.get(r.asset) ?? assets.assets[r.asset];
+    const made = r.asset.startsWith("gen:");
+    const a = assets.assets[r.asset] ?? byId.get(r.asset);
     if (key.startsWith("vehicle:_wreck_")) {
-      if (isDirectionalWreck(a)) return item("matched", key);
+      if (isDirectionalWreck(a)) return item(made ? "generated" : "matched", key);
       continue;
     }
     if (!key.includes("#") && !key.startsWith("fx:")) {
-      // A base slot covers a frame state only when its art has the frame.
-      if (need.frame && a?.frames[need.frame]?.length) return item("matched", key);
+      // A base slot covers a frame state only when its art has the frame: a sprite made for this game is one
+      // still image, so its `gen:` id alone says nothing about its poses.
+      if (need.frame && a?.frames[need.frame]?.length) return item(made ? "generated" : "matched", key);
       continue;
     }
-    return item("matched", key);
+    return item(made ? "generated" : "matched", key);
   }
-  return item(rows.get(need.state)?.standIn ? "derived" : "missing");
+  const row = rows.get(need.state);
+  if (!row?.standIn) return item("missing");
+  if (FROM_BASE.has(row.standIn) && need.subject !== "*") {
+    const bases = baseSlotsOf(need);
+    if (bases.length && bases.every((k) => !assets.slots[k]?.asset)) return item("missing", bases[0]);
+  }
+  return item("derived");
 }
 
 export interface PlanOptions {
@@ -48,6 +78,10 @@ export interface PlanOptions {
   env?: Record<string, string | undefined>;
   /** The state table; a test passes one with a row lacking its stand-in. */
   table?: readonly VisualStateDef[];
+  /** The base-art part (base.ts), when the caller has it. */
+  base?: VisualBaseCoverage;
+  /** The state images the rule earned and what became of them (stateImages.ts). */
+  stateImages?: VisualStateImage[];
 }
 
 /** The game's visual coverage against its resolved assets. */
@@ -57,22 +91,21 @@ export function planVisuals(spec: GameSpec, assets: ResolvedAssets, manifest: As
   const byId = new Map(manifest.assets.map((a) => [a.id, a]));
   const items = reachableStates(spec).map((n) => classify(n, assets, byId, rows));
   const count = (how: Coverage["how"]) => items.filter((i) => i.how === how).length;
-  return {
+  const out: VisualCoverage = {
     reachable: items.length, matched: count("matched"), derived: count("derived"), generated: count("generated"), missing: count("missing"),
     items, ms: Math.round((performance.now() - t0) * 100) / 100,
   };
-}
-
-/**
- * The hook for state images: the needs worth an image made for this game, most seen first, within `cap`.
- * Empty unless PIPELINE_STATE_IMAGES=1. Nothing calls an image model with it yet: generation stays off until
- * its cost and look are measured (docs/feedback/streams/b-visuals.md, decision 5).
- */
-export function stateImageCandidates(spec: GameSpec, coverage: VisualCoverage, env: Record<string, string | undefined>, cap: number): VisualNeed[] {
-  if (env.PIPELINE_STATE_IMAGES !== "1" || cap <= 0) return [];
-  const open = new Set(coverage.items.filter((i) => i.how === "derived" || i.how === "missing").map((i) => `${i.state}|${i.subject}`));
-  // Only states with a slot of their own can take an image; statuses and blasts drawn in code cannot.
-  return reachableStates(spec).filter((n) => open.has(`${n.state}|${n.subject}`) && n.slots.some((s) => s.includes("#"))).slice(0, cap);
+  if (opts.base) {
+    const b = opts.base;
+    out.base = { matched: b.matched, poor: b.poor, wrong_kind: b.wrong_kind ?? 0, generated: b.generated, reused: b.reused, none: b.none, items: b.items };
+  }
+  if (opts.stateImages) out.stateImages = opts.stateImages;
+  if (opts.base || opts.stateImages) {
+    const unmade = (opts.stateImages ?? []).filter((s) => s.how !== "made").length;
+    out.needsNewArt = (opts.base ? opts.base.poor + (opts.base.wrong_kind ?? 0) + opts.base.none : 0) + unmade;
+    out.madeNewArt = (opts.base?.generated ?? 0) + (opts.stateImages ?? []).filter((s) => s.how === "made").length;
+  }
+  return out;
 }
 
 /**
@@ -88,7 +121,10 @@ export function reconcileVisualIssues(issues: Issue[], coverage: VisualCoverage)
     if (have.has(path)) continue;
     kept.push({
       code: "visual.state_uncovered", severity: CODES["visual.state_uncovered"].severity, path,
-      message: `Nothing draws the state ${i.state} of ${i.subject === "*" ? "this game" : i.subject}: it has no runtime stand-in and no art.`,
+      message: i.slot
+        ? `Nothing draws the state ${i.state} of ${i.subject}: its art (${i.slot}) is unresolved, so the runtime draws a placeholder shape and has no sprite to draw the state from.`
+        : `Nothing draws the state ${i.state} of ${i.subject === "*" ? "this game" : i.subject}: it has no runtime stand-in and no art.`,
+      hint: i.slot ? `Give ${i.slot} library art or a sprite made for this game.` : "Give the state a runtime stand-in in VISUAL_STATES and the renderers.",
     });
   }
   return kept;

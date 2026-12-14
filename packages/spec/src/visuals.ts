@@ -130,4 +130,67 @@ export interface VisualCoverage {
   items: { state: string; subject: string; how: "matched" | "derived" | "generated" | "missing"; slot?: string }[];
   /** Milliseconds the plan took. */
   ms?: number;
+  /**
+   * The base art of every entity slot the asset stage resolved, as it really ended up (docs/PIPELINE.md,
+   * "The visual plan"). Absent in reports made before it.
+   */
+  base?: VisualBaseCoverage;
+  /** State images (PIPELINE_STATE_IMAGES): the states that earned an image made for this game, and what became of each. */
+  stateImages?: VisualStateImage[];
+  /**
+   * The owner's question, answered: slots and states that need art made for this game and did not get it
+   * (base slots `poor`, `wrong_kind` or `none`, plus states that earned an image but did not get one).
+   */
+  needsNewArt?: number;
+  /** Images made for this game that the bundle uses: generated base sprites and state images. */
+  madeNewArt?: number;
+}
+
+/** How one entity slot's base art is covered. */
+export type VisualBaseHow =
+  /** A library asset that fits. */
+  | "matched"
+  /** A library asset that fits badly (weak text match or missing role), kept because no image was made. */
+  | "poor"
+  /** A library asset of another kind of thing than the spec says (a police officer drawn as a kobold, a hover-bike as a car, a goat as a horse). Worse than poor. */
+  | "wrong_kind"
+  /** A sprite made for this game (`gen:` id). */
+  | "generated"
+  /** A sprite made for a similar game and reused (`ref:` id). */
+  | "reused"
+  /** Unresolved: the runtime draws a placeholder shape. */
+  | "none";
+
+export interface VisualBaseItem {
+  slot: string;
+  how: VisualBaseHow;
+  /** The look text the slot was searched with. */
+  look: string;
+  /** The asset the bundle uses, when any. */
+  asset?: string;
+  /** Why it is poor, wrong or unresolved, and why no image replaced it ("image cap reached", "never generated for this kind"). */
+  why?: string;
+}
+
+export interface VisualBaseCoverage {
+  matched: number;
+  poor: number;
+  wrong_kind?: number;
+  generated: number;
+  reused: number;
+  none: number;
+  /** The slots that are not `matched`, `generated` or `reused`, most prominent first (at most 40). */
+  items: VisualBaseItem[];
+}
+
+export interface VisualStateImage {
+  /** `VisualStateDef.id`. */
+  state: string;
+  subject: string;
+  /** The base slot the image belongs to. */
+  slot: string;
+  /** made: in the bundle; budget: the image cap or the spend cap was reached; deadline: behind schedule; failed: the image call failed or was refused; off: PIPELINE_STATE_IMAGES is not set. */
+  how: "made" | "budget" | "deadline" | "failed" | "off";
+  /** Where it was written (`<asset id>` frame name), when made. */
+  frame?: string;
 }
