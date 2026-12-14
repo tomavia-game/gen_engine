@@ -67,9 +67,8 @@
   {
    "id": "wpn_hunting_sling",
    "kind": "weapon",
-   "name": "Hunting Sling",
+   "name": "Leather Sling",
    "tags": [
-    "hunting",
     "sling",
     "ranged",
     "stone",

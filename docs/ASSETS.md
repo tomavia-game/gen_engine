@@ -8,12 +8,14 @@ Every game draws from one shared library of painted sprites, textures and backdr
 
 ```
 library/
-  manifest.json        the catalogue: one entry per asset (2,394 entries, 396 of them open-world art and 123 from the fleshing-out round)
+  manifest.json        the catalogue: one entry per asset (3,049 entries: 396 of them open-world art, 123 from the fleshing-out round, 655 from the feedback round)
   ledger.jsonl         every image request made while generating the library, with its cost
   _jobs/<job>.json     one record per generation job: attempt used, problems found, assets produced
   _spike/              output of the first image-generation test; not referenced by games, not synced
   backdrop/ boss/ cap/ character/ creature/ effect/ enemy/ item/ projectile/ prop/<biome>/ prop/objects/ texture/ vehicle/ weapon/
 ```
+
+The table below is the library before the feedback round; "Feedback-round art" further down lists what that round added (3,049 assets in all: 1,420 props, 368 items, 292 textures, 227 enemies, 191 characters, 106 creatures, 101 backdrops, 82 weapons, 80 bosses, 64 vehicles, 47 projectiles, 38 effects, 33 caps).
 
 | Kind | Count | Notes |
 |---|---|---|
@@ -154,6 +156,8 @@ The library was generated on 2026-12-01 in about one hour (04:36 to 05:37 UTC): 
 The open-world art (A1) was added the same day (10:22 to 10:57 UTC): 238 requests, $9.25, for 193 jobs and 396 assets. Vehicles, bosses and wrecks used `high` quality, which on these models costs about the same as `medium` ($0.04 per 1536x1024). The image provider declined two sheets (held rocket launcher, flamethrower and taser; the gun inventory icons) in their original and in a plainer wording; they were dropped, so gun pickups have no icon of their own (the melee icons exist).
 
 The fleshing-out art (A2) was added on 2026-12-03: 14 requests, $0.54, every sheet accepted on its first attempt (ledger total $40.73 before, $41.27 after).
+
+The feedback round's art (2026-12-14) took 605 requests and $22.94 (ledger $41.27 before, $64.21 after) for 655 assets, review redos included; five requests returned no usable image. Two redo requests (a sheet of thrown weapons and a sheet of slings) were declined by the image provider and were not sent again.
 
 ## Known issues
 

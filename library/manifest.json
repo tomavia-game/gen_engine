@@ -1,7 +1,7 @@
 {
  "version": 1,
  "style": "Hand-painted storybook 2D game art: soft gouache and watercolor texture, clean readable silhouette, thin dark warm-brown ink outline of even weight, gentle three-tone shading with light from the upper left, rich slightly muted colors. No text, no watermark, no ground shadow, no scenery.",
- "generatedAt": "2026-12-14T08:01:48.527Z",
+ "generatedAt": "2026-12-14T08:12:35.660Z",
  "assets": [
   {
    "id": "chr_alien_kid",
@@ -163293,9 +163293,8 @@
   {
    "id": "wpn_hunting_sling",
    "kind": "weapon",
-   "name": "Hunting Sling",
+   "name": "Leather Sling",
    "tags": [
-    "hunting",
     "sling",
     "ranged",
     "stone",
@@ -166489,7 +166488,8 @@
    ],
    "roles": [
     "projectile",
-    "none"
+    "none",
+    "thrown"
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
@@ -166710,7 +166710,8 @@
    ],
    "roles": [
     "projectile",
-    "none"
+    "none",
+    "thrown"
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
@@ -166824,7 +166825,8 @@
    },
    "roles": [
     "projectile",
-    "fire"
+    "fire",
+    "thrown"
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
@@ -167000,7 +167002,8 @@
    },
    "roles": [
     "projectile",
-    "ice"
+    "ice",
+    "thrown"
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
@@ -167060,7 +167063,8 @@
    },
    "roles": [
     "projectile",
-    "fire"
+    "fire",
+    "thrown"
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
@@ -167115,7 +167119,8 @@
    ],
    "roles": [
     "projectile",
-    "none"
+    "none",
+    "thrown"
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
@@ -167617,7 +167622,8 @@
    ],
    "roles": [
     "projectile",
-    "none"
+    "none",
+    "thrown"
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
@@ -167675,7 +167681,8 @@
    ],
    "roles": [
     "projectile",
-    "none"
+    "none",
+    "thrown"
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
@@ -167905,7 +167912,8 @@
    },
    "roles": [
     "projectile",
-    "fire"
+    "fire",
+    "thrown"
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
@@ -168076,7 +168084,8 @@
    },
    "roles": [
     "projectile",
-    "poison"
+    "poison",
+    "thrown"
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",
@@ -168414,7 +168423,8 @@
    },
    "roles": [
     "projectile",
-    "electric"
+    "electric",
+    "thrown"
    ],
    "source": {
     "model": "gpt-image-2.6-sunburst",

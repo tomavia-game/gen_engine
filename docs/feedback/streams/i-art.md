@@ -90,7 +90,7 @@ Reading it, ranked by how many games each gap touches:
 - **No new vocabulary.** New areas are made by giving existing biomes what an open world needs (street textures, set pieces, townsfolk, vehicles, hostile kinds), not by adding district styles or biome ids: frontier town = `desert` + `village`; medieval kingdom = `castle` + `village` + `city`; wasteland = `desert` + `ruins` + `volcano` + `factory`; snowbound town = `snow` + `mountain`; tropical archipelago = `beach` + `jungle`; far-future colony = `space_station` + `lab` + `alien`; haunted country = `haunted` + `swamp`. The generator already lays districts in every one of those biomes (see "District style / biome" in the audit output). Reason: a new id touches spec, design, sim coverage, worldgen goldens and every stream; art tagged to biomes that already exist helps today's games and stored bundles' successors at once.
 - **Art first, resolver second, and only additively.** Where new art needs the resolver to find it (themed pedestrians outside city games, set pieces by biome), the change goes in `packages/pipeline/src/assets/open.ts` behind new roles, so a game resolves exactly as before when no new art fits. I check `identity.test.ts` and the pipeline's asset tests after each such change.
 - **One writer of `library/`.** Workers write taxonomy (what to draw, tags, roles, biomes) in their own files in worktrees; only this session runs paid generation, in the main checkout, one group at a time, so the ledger and the manifest never fork.
-- **Existing ids never change.** New jobs are appended after the fleshing-out jobs (`taxonomy/jobs_fb.ts`), files get new names, old files are never regenerated in place (the CDN caches them for a year). A replaced picture is a new asset; the old entry stays for published games and gets the role `retired` so matching skips it only if a test shows that is safe; otherwise it simply ranks below.
+- **Existing ids never change.** New jobs are appended after the fleshing-out jobs (`taxonomy/jobs_fb.ts`), files get new names, old files are never regenerated in place (the CDN caches them for a year). A picture that replaces an old one is a new asset under a new id; the old entry stays for published games and the resolver prefers the new one by a role (`storey` for facades, `animated` for animals).
 - **Review rule for every batch**: the package's automatic checks, then a contact sheet read by me and by a Fable sub-agent with the rubric below; what fails is redone once with a note, then dropped. Contact sheets are committed next to this doc as small WebP files (`docs/feedback/streams/i-art/`).
 
 **Rubric for contact-sheet review** (given verbatim to the reviewing sub-agent): (1) same family as the library: soft gouache and watercolour texture, thin dark warm-brown ink outline, no photo-realism, no pixel art, no 3D render; (2) reads at game size: the silhouette and the main colour areas still tell what it is when the cell is shrunk to 64 px; (3) right view, facing and pose for its type (characters and enemies face right, set pieces face the viewer, vehicles in the six listed views, textures flat and seamless); (4) clean edges: transparent background, nothing cut off, no halo, no stray fragments; (5) no text, logos, brands or real people; nothing sexual; (6) it is what its name says. Each picture gets pass, redo (with a one-line note) or drop.
@@ -131,7 +131,7 @@ Contact sheets of every group are next to this doc in `i-art/` (`<group>_<page>.
 ### Decisions taken while building (each with its reason)
 
 1. **The setting is a role on the art and a rule in the resolver** (`packages/pipeline/src/assets/setting.ts`), not vocabulary. Biome ids are shared between settings, so a biome tag alone cannot tell a frontier town from a wasteland. The rule reads the compiled spec (the regions' biomes, then the title, tagline, synopsis and the hero's look), needs a clear lead, and stays silent otherwise; silent means the game resolves as it did before. It does not read the design sheet because the sheet has no setting axis and the spec does not store one; adding one is a contract change for the streams that own the sheet, and the measured rule is right for the stored games (Evidence, below).
-2. **Town settings follow the game, land settings follow the biome.** A frontier, medieval, wasteland or far-future game gets its own kind of building wherever a district lies (a medieval capital is biome `city`, whose own pieces are modern); snow, tropical and haunted pieces are used only in their own biomes.
+2. **A setting's places follow the game wherever a district lies; another setting's never appear.** A medieval capital is biome `city`, whose own pieces are modern, and a pirate port is biome `harbor`; so a place looks for its kind in the game's setting first, and pieces carrying another setting's role are left out while anything else answers. The picture a place wears in the 3D world (`landmark:<id>`) is looked up by its name among its kind's set pieces and its biome's own buildings together, so "Hilde's Barn" is the farm's barn and "Dustwell Saloon" a saloon. The first version of this treated only town settings that way; a stored pirate game then got shipping containers for its tavern, which the frames and the place test caught.
 3. **Facades: the fault was in the tooling, so the fix is too.** The first street batch came back with a faint second row of windows at every storey joint. Cause: the seam repair cross-fades a half-shifted copy of the image into the edges. That is why the first open-world facades have "ragged window light" (STATUS). Fixed with an edge-matching repair that moves nothing and a prompt for one centred opening; all 30 facades were redrawn and five added for the old town, the suburbs and downtown, so every settled biome has a clean one. New facades carry the role `storey` and are preferred; the old ones stay for published games.
 4. **A faint wash of backdrop is cut in processing** (alpha below 20). Several reviewers found a pale box behind poses, invisible on grey and visible on dark ground. Reprocessing from the cached download costs nothing.
 5. **Hurt-pose "tick" marks are accepted, motion lines and baked effects are not.** The first library's own sprites carry small ticks on the hurt pose; speed streaks, impact bursts, thrown objects and muzzle flashes painted into a pose were redone, and pose prompts now forbid them.
@@ -156,17 +156,120 @@ Contact sheets of every group are next to this doc in `i-art/` (`<group>_<page>.
 | Regional characters, weapons, projectiles, icons | 77 | 52 | 12 weapons (hands painted in: a wording fault in the art list), 2 icons, 7 characters | |
 | Survival, animals, dark forest | 119 | 108 | 9, 1 reprocessed | Walk cycles whose two steps were the same pose |
 
+### Evidence (acceptance row 4.1)
+
+**4.1 a. The audit after** (`pnpm --filter @gen/pipeline exec tsx scripts/art-audit.ts`, the same 119 stored results and four fixtures as the baseline above; full outputs in `i-art/audit-before.txt` and `i-art/audit-after.txt`):
+
+Library: 3049 assets. Games: 123.
+
+| Kind of game | Games | Slots | Poor entity matches | World fallbacks | Poor per game |
+|---|---|---|---|---|---|
+| open city | 24 | 4395 | 96 | 2 | 4.1 |
+| open core | 11 | 1777 | 18 | 1 | 1.7 |
+| open survival | 21 | 3771 | 97 | 9 | 5.0 |
+| side regional | 37 | 3543 | 52 | 0 | 1.4 |
+| top regional | 30 | 3401 | 39 | 0 | 1.3 |
+| **all** | 123 | 16887 | 302 | 12 | 2.6 |
+
+| Slot | open city | open core | open survival | side regional | top regional | all |
+|---|---|---|---|---|---|---|
+| block | - | - | 1/355 | - | - | 1/355 (0%) |
+| boss | 7/24 | 0/11 | 0/21 | 5/49 | 3/28 | 15/133 (11%) |
+| creature | - | 0/15 | 9/78 | - | - | 9/93 (10%) |
+| enemy | 26/162 | 7/69 | 32/129 | 31/204 | 28/170 | 124/734 (17%) |
+| item | 43/336 | 4/159 | 38/805 | 3/297 | 0/263 | 88/1860 (5%) |
+| npc | 6/143 | 2/58 | 11/110 | 2/88 | 5/114 | 26/513 (5%) |
+| objtype | 0/288 | 1/141 | 0/266 | 0/461 | 0/517 | 1/1673 (0%) |
+| poi | 1/308 | 0/114 | 5/203 | - | - | 6/625 (1%) |
+| proj | 2/136 | 1/46 | 3/77 | 4/116 | 1/88 | 11/463 (2%) |
+| terrain | 1/845 | 0/282 | 4/423 | 0/241 | 0/309 | 5/2100 (0%) |
+| vehicle | 7/235 | 3/58 | 2/11 | - | - | 12/304 (4%) |
+| weapon | 5/99 | 1/27 | 1/64 | 7/66 | 2/62 | 16/318 (5%) |
+
+| Measure | Before | After |
+|---|---|---|
+| Poor entity matches, all 123 games | 903 | 302 |
+| of which bosses | 95 of 133 | 15 of 133 |
+| of which named characters | 185 of 513 | 26 of 513 |
+| of which weapons | 101 of 318 | 16 of 318 |
+| of which enemies | 250 of 734 | 124 of 734 |
+| Street art and set pieces not of the district's biome or the game's setting | 626 | 12 |
+| Set pieces that were not even the right kind of place | 76 | 0 |
+| Poor per game: open city / open core / open survival / side / top | 22.9 / 17.6 / 18.9 / 5.1 / 6.6 | 4.1 / 1.7 / 5.0 / 1.4 / 1.3 |
+| `slot-coverage.ts` over the fixtures: poor | 25 | 12 |
+| `slot-coverage.ts` over the stored results: poor, missing | 878, 0 | 290, 0 |
+| Named places (the picture a point of interest wears in 3D): a set piece of their kind | 410 of 632 (old library, today's resolver) | 575 of 632; the other 57 are a building of their own biome found by name; none wears another setting's building |
+
+Two things the numbers do not say. The audit measures tags and roles, not pictures, and part of the new art list was written from the audit's own list of misses, so it flatters itself; that is what the blind pairs below are for. And the enemy figure is higher than it could be on purpose: an enemy whose look names an animal is now held to that animal, so a wolf with no wolf in the library counts as poor (and gets a sprite made for the game when it is a signature enemy) where an eel that shared two words used to count as a match.
+
+**4.1 b. New assets by category** (library 2,394 before, 3,049 after):
+
+| Kind | Before | Added | After |
+|---|---|---|---|
+| prop (set pieces, blocks, stations, the dark forest set) | 1,180 | 240 | 1,420 |
+| character | 113 | 78 | 191 |
+| enemy | 149 | 78 | 227 |
+| texture | 215 | 77 | 292 |
+| creature | 54 | 52 | 106 |
+| boss | 38 | 42 | 80 |
+| vehicle | 32 | 32 | 64 |
+| weapon | 64 | 18 | 82 |
+| projectile | 31 | 16 | 47 |
+| item | 356 | 12 | 368 |
+| effect | 30 | 8 | 38 |
+| backdrop | 99 | 2 | 101 |
+
+**4.1 c. New areas now covered.** Assets carrying each setting's role: frontier 44, medieval 41, tropical 41, far future 39, wasteland 38, snow 33, haunted 30, wilds 30, rural 10, industrial 6, and 56 more for the modern city's gaps. Each of the seven new settings has every kind of point of interest it can sensibly have, street art for its biomes, about six townsfolk, five hostile kinds, two bosses and its rides.
+
+**4.1 d. The setting rule on real games** (ruling 28; `packages/pipeline/src/assets/setting.stored.test.ts`). All 56 stored open-world specs, labelled by hand from title and tagline: 54 right, 0 wrong, 2 silent ("Border Dust", a modern border town that scores as frontier, wasteland and modern at once; "The Last Lamp", foggy islands). Silent means the game resolves as before. The same test resolves every place of every stored game: none wears another setting's building, and more than 85% wear a set piece of their own kind.
+
+**4.1 e. Blind pairs judged by eye** (ruling 33; `packages/pipeline/scripts/art-pairs.ts`). Every stored game was resolved against the library before the round and the library now; from the slots whose picture changed, 16 per kind of slot were drawn by a seeded shuffle, and each pair was shown as A and B in a seeded random order with only the description the game wrote. Two Fable judges per pair, working apart, with no access to the key; a pair counts for a side only when the judges do not cancel out. Stream A's judge module was not on the integration branch when this ran, so the judges were sub-agents of this session; keys and every judge's answers are in `i-art/pairs/`, with four of the 64 sheets as samples.
+
+| Round | Pairs | New fits better | Old fits better | No difference | Judges agreed |
+|---|---|---|---|---|---|
+| 1 (seed 7), before the fixes below | 192 | 141 (73%) | 35 (18%) | 16 | 180 of 192 |
+| 2 (seed 11, a fresh sample), after them | 192 | 142 (74%) | 33 (17%) | 17 | 182 of 192 |
+
+Round 2 by slot (new, old, no difference): block 15, 1, 0; boss 16, 0, 0; creature 6, 3, 7; enemy 12, 2, 2; item 9, 4, 3; npc 13, 3, 0; ped 13, 2, 1; player 15, 1, 0; poi 8, 6, 2; proj 10, 6, 0; vehicle 9, 5, 2; weapon 16, 0, 0.
+
+What round 1's losses led to (each was a real fault, found only by looking): a man in a cream suit drawn by a treasure chest with teeth (a human boss now needs humanoid boss art); a carp drawn by a rooster (fish are drawn only by fish); a pale wolf drawn by an eel (enemies are held to the animal they name); a cargo cart drawn by a dog sled (a setting's rides stay in their setting); a village child drawn by a washerwoman (the setting's townsfolk are preferred, not required); a hunting bow drawn by a sling (a tag); a giant of ice drawn by a wolf (bosses no longer lean on the setting). Bosses went from 13 of 16 to 16 of 16 and weapons from 13 to 16. Round 2's remaining losses are mostly judgement calls between two plausible pictures (a white launch or a grey one, a pier with containers or a quay) and creature shots drawn as thrown flasks, fixed after the round (hand-thrown projectiles carry the role `thrown` and answer only looks that speak of throwing).
+
+**4.1 f. In the real player** (headless Chromium, the 3D open-world renderer through the dev harness, `packages/runtime/scripts/build-open3d.ts --spec` with `GEN_MANIFEST` for the old library, then `shots-open3d.mjs`): seven stored games (a fantasy kingdom, a frontier valley, a frozen island, a pirate archipelago, a desert border town, a crime city, a haunted forest), two places each, the same frame built against the library before and after: 28 frames, none with a renderer error. Pairs side by side in `i-art/frames/` (before on the left). They show thatched roofs, stone and adobe facades with one window per storey, a general store's front on its wall, a jungle temple ruin, townsfolk of the setting. They also show what art cannot fix: a village's dirt road drawn with white lane dashes, and a point of interest without a door drawn as a bare grey slab (both reported to the lead).
+
+**Tests.** `packages/assets` and `packages/pipeline/src/assets`: 84 pass, among them `setting.test.ts`, `setting.stored.test.ts`, and the updated `open.test.ts` and `flesh.test.ts`. The whole suite: see the log entry at hand-in.
+
+### Weak, and not done
+
+- **Three thrown weapons keep a painted hand** (coin, gear, acorn): their redo was declined by the image provider and not requested again.
+- **Gun pickups still show the held gun** (43 poor items in city games); no icon was requested.
+- **Portraits were not made.** Dialogue still uses the character's sprite; a portrait set for 190 characters is a separate batch, and the HUD would need to prefer it.
+- **Piers and beds** need the renderer: a pier is still a box, and a placed bed is a cube with the bed painted on until stream B's change (`asCube` in `OpenWorld3D.ts`) lands; the art is in the library (six beds, boat quays and jetties).
+- **Towers**: the new downtown facades have depth painted in, not geometry.
+- **The far-future set drifts toward a storybook village** in places (reviewers' note); three pieces were redrawn, a canteen and a terminal were let through.
+- **Animated animals** play in 3D; in the 2D fallback they stand on their first frame until stream B's one-line change.
+- **Enemy shots and vehicles are the kinds where judges still preferred the old picture most often** after the fixes; both are choices between plausible pictures rather than wrong ones.
+- **The old facades stay in the library** with their faint second row of windows, for published games; new games do not get them.
+- **Setting detection is a rule on the compiled spec**, not a choice on the design sheet. It is right on every stored game it speaks about, and silent on two.
+
 ### Spend
 
 | When | What | Requests | $ | Ledger total |
 |---|---|---|---|---|
 | start | (before this round) | 1,218 | | 41.27 |
 | 06:55 to 06:58 UTC | State visuals for stream B: 6 directional wrecks, 8 effect sheets (one redone, the boat wreck took three tries) | 17 | 0.73 | 42.00 |
+| 07:01 to 07:11 | Points of interest and street sets | 167 | 6.44 | 48.44 |
+| 07:12 to 07:24 | Casts, bosses and vehicles for the settings | 152 | 5.86 | 54.30 |
+| 07:25 to 07:35 | Regional gaps, survival, animals, the dark forest set | 151 | 5.58 | 59.88 |
+| 07:36 to 08:02 | Redos from review: all facades, about 80 other pictures, five more facades | 118 | 4.33 | 64.21 |
+| **Round total** | 655 assets kept | **605** | **22.94 of 60** | 64.21 |
+
+Five requests returned no usable image. Two redo requests were declined by the provider (see "Weak, and not done"); nothing was reworded and sent again. Sub-agents (workers, reviewers, judges) ran on the session's own models and are not in this figure.
 
 ### Log
 
 - 2026-12-14: audit script written, baseline measured (above), design written.
 - 2026-12-14 06:45 UTC: four workers started on taxonomy in worktrees (places and streets; casts and vehicles; regional gaps; survival, animals and the weak spots). Taxonomy scaffold: `packages/assets/src/taxonomy/jobs_fb.ts` and one `fb_*.ts` per package.
+- 2026-12-14 07:01 to 08:15 UTC: the four taxonomy branches merged; generation in three batches, each read by a reviewer; five redo runs; the resolver changes, the setting rule and its tests; two blind judging rounds; frames in the real player. Details in the sections above.
 - 2026-12-14 07:00 UTC: **state visuals for stream B made** from its brief (`b-visuals.md`, "The slot contract for state visuals"), ids and roles exactly as the brief gives them. Trial batch of five first (car wreck, explosion, fire, scorch, metal debris), read by eye, then the rest.
   - Wrecks, the vehicle `dirs` layout (five views and a top view, `frames.wreck` = the south-east view): `veh_wreck_car_dirs`, `veh_wreck_truck_dirs`, `veh_wreck_bike_dirs`, `veh_wreck_boat_dirs`, `veh_wreck_cart_dirs`, `veh_wreck_hover_dirs`; roles `wreck`, the class and `dirs`. The boat's side view is low against its other views (a hull seen side-on), which the height check notes; it reads correctly.
   - Effects, a new job type `flipbook` (`packages/assets/src/runner.ts` `processFlipbook`, prompt `flipPrompt`): the sheet is cut by its grid, not by alpha components (smoke and sparks come apart), the drawings are registered on each other (`center` as drawn, `bottom` on the base, `each` on their own box) and written as equal cells; `frames.idle` lists them in order. `fx_explosion_seq` (8 frames of 256), `fx_fire_loop` (6 of 192 by 256, pivot at the base), `fx_smoke_seq` (6 of 192, turned neutral grey in processing), `fx_debris_metal`, `fx_debris_wood`, `fx_debris_stone` (8 pieces of 128 each), `fx_scorch` (3 marks of 256, top view), `fx_water_blast` (6 of 192 by 256, pivot at the base).

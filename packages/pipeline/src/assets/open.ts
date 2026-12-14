@@ -108,6 +108,8 @@ export function openNeeds(spec: GameSpec): OpenNeed[] {
       key: slot.vehicle(v.id), kind: "vehicle", text: `${v.name} ${v.look.tags}`, world: false, group: "vehicle",
       prefer: [v.kind, ...(v.siren ? ["siren", "police"] : []), ...(setting ? [setting] : [])], paint: paintHue(v.look.tags),
       steps: [{ roles }, { roles: [v.kind === "fast_car" || v.kind === "hover" ? "car" : "vehicle"] }, { roles: ["vehicle"] }],
+      // A dog sled is a cart only in the snow, an outrigger a boat only in the tropics.
+      avoid: ["snow", "tropical", "scifi"].filter((x) => x !== setting),
     }));
   }
   const classes = new Set(vehicles.map((v) => WRECK_CLASS[v.kind]).filter((c): c is "car" | "heavy" | "bike" => !!c));
@@ -119,7 +121,8 @@ export function openNeeds(spec: GameSpec): OpenNeed[] {
       key: slot.ped(p.id), kind: "character", text: `${p.name} ${p.look.tags}`, biome, world: false, group: "ped",
       // A frontier or medieval world played as a city game (law, a wanted level) walks its own townsfolk, not commuters.
       prefer: city ? ["civilian", themed ?? "modern"] : ["npc", ...(themed ? ["civilian", themed] : [])],
-      steps: [...(themed ? [{ roles: ["npc", "civilian", themed] }] : []), { roles: ["npc", ...(city ? ["civilian"] : [])] }, { roles: ["npc"] }],
+      // The setting's townsfolk are preferred, not required: "Village Child" is still the child. Another setting's folk stay out.
+      steps: [{ roles: ["npc", ...(city ? ["civilian"] : [])] }, { roles: ["npc"] }], avoid: otherSettings,
     }));
   }
 
@@ -159,7 +162,9 @@ export function openNeeds(spec: GameSpec): OpenNeed[] {
   // so a deer named as a pet still gets the deer and a tame pony a riding animal over a wild one.
   for (const c of fleshTables(spec).creatures) {
     const biome = regionBiome.get(c.regions[0] ?? "") ?? startBiome;
-    out.push(need({ key: slot.creature(c.id), kind: "creature", text: `${c.name} ${c.look.tags}`, biome, world: false, group: "creature", prefer: [c.kind, "animal", "animated"] }));
+    out.push(need({ key: slot.creature(c.id), kind: "creature", text: `${c.name} ${c.look.tags}`, biome, world: false, group: "creature", prefer: [c.kind, "animal", "animated"],
+      // What swims is drawn by a fish: a carp never shows as a rooster because both are "golden".
+      ...(c.kind === "fish" ? { steps: [{ roles: ["fish"] }, { roles: ["animal"] }] } : {}) }));
   }
 
   for (const r of spec.regions) {
@@ -290,7 +295,7 @@ export function refineForOpenWorld(spec: GameSpec, needs: SlotNeed[]): SlotNeed[
       }
       return n;
     }
-    if (cast && (head === "npc" || head === "enemy" || head === "boss" || (head === "player" && city))) return cast === "modern" && head === "boss" ? n : { ...n, prefer: [...n.prefer, cast] };
+    if (cast && (head === "npc" || head === "enemy" || (head === "player" && city))) return { ...n, prefer: [...n.prefer, cast] };
     return n;
   });
 }

@@ -34,6 +34,12 @@ export function rank(manifest: AssetManifest, need: SlotNeed | OpenNeed, k = 8):
     const withRole = pool.filter((a) => a.roles.includes(need.role!));
     if (withRole.length) pool = withRole;
   }
+  // A thing thrown by hand (a bomb, a flask, a coin; role `thrown`) is not what a creature spits or shoots:
+  // it answers a shot only when the look speaks of throwing or of such a thing.
+  if (need.key.startsWith("proj:") && !THROW_WORDS.test(need.text.toLowerCase())) {
+    const shots = pool.filter((a) => !a.roles.includes("thrown"));
+    if (shots.length) pool = shots;
+  }
   // Block art that carries biomes so tree blocks find it (driftwood, a cactus) is not a sight to name a place after.
   if (need.key.startsWith("landmark:")) {
     const sights = pool.filter((a) => !a.roles.includes("block"));
@@ -57,6 +63,8 @@ export function rank(manifest: AssetManifest, need: SlotNeed | OpenNeed, k = 8):
   if (need.world && need.place) pool = placePool(pool, need.place);
   return rankPool(pool, need, k);
 }
+
+const THROW_WORDS = /\b(throw\w*|toss\w*|lob\w*|hurl\w*|bombs?|flasks?|pots?|kegs?|coins?|gears?|cogs?|seeds?|pods?|pucks?|darts?|envelopes?|letters?|pebbles?|stones?|grenades?|bottles?|fuse)\b/;
 
 /** Roles of furniture that belongs to one kind of place. */
 const PLACE_FURNITURE = new Set(["clinic", "station", "office", "shop", "counter", "kitchen", "bed", "lockers"]);
@@ -134,7 +142,10 @@ export function resolveNeeds(manifest: AssetManifest, needs: SlotNeed[]): Map<st
       continue;
     }
     const cast = isCastSlot(need.key);
-    const fig = cast ? figureOf(need.text) : {};
+    // Enemies are held to the animal their look names (a pale wolf is a wolf, not an eel that shares "pale"
+    // and an archetype); what a person among them wears and carries is left to the words.
+    const beast = need.key.startsWith("enemy:") ? figureOf(need.text) : {};
+    const fig = cast ? figureOf(need.text) : beast.species && beast.species !== "human" ? { species: beast.species } : {};
     let misfit = false;
     let deep: Candidate[] = [];
     if (fig.species || fig.sex) {

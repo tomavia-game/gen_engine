@@ -158,7 +158,8 @@ function projectileJob(uid: Uid): Job {
       return {
         id: uid(`prj_${slug(name)}`), kind: "projectile", name: title(name), desc: `${cap(desc)}.`,
         tags: makeTags([[...words(name)], extra, ["projectile", element === "none" ? "physical" : element], colorsIn(desc), words(desc).slice(0, 5), ["shot", "thrown", "attack"]]),
-        biomes: [], roles: ["projectile", element], tiles: 0.5, facing: "right",
+        // `thrown`: a thing thrown by hand, which the resolver keeps out of what a creature spits or shoots.
+        biomes: [], roles: ["projectile", element, ...(/bomb|flask|pot\b|keg|coin|gear|seed|puck|dart|envelope|pebble/.test(slug(name)) ? ["thrown"] : [])], tiles: 0.5, facing: "right",
         ...(element !== "none" || /glow/.test(desc) ? { light: { r: 1, color: LIGHT[element] ?? "#ffd080" } } : {}),
       };
     }),

@@ -17,6 +17,7 @@ const SPECIES: Record<string, string[]> = {
   dog: ["dog", "dogs", "puppy", "pup", "hound", "canine", "corgi", "terrier", "pooch"],
   fox: ["fox", "foxes", "vixen"],
   wolf: ["wolf", "wolves", "werewolf"],
+  bat: ["bat", "bats"],
   rabbit: ["rabbit", "rabbits", "bunny", "bunnies", "hare"],
   owl: ["owl", "owls", "owlet"],
   bird: ["bird", "birds", "crow", "raven", "sparrow", "robin", "parrot", "chick", "pigeon", "hawk", "eagle", "owl", "duck", "penguin", "chicken", "hen", "rooster", "seagull", "gull"],
