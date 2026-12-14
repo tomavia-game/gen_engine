@@ -216,7 +216,7 @@ try {
   // 3. Two requests that publish nothing: one turned away by the engine, one that cannot be proved; neither uses an edit.
   const notMade = [
     { text: "Make it an impossible online racing game", outcome: "unsupported", line: "That edit was not counted: we could not do that kind of change.", countBefore: "3 of 3 edits left", countAfter: "3 of 3 edits left" },
-    { text: "An unproven change to the caves", outcome: "unproven", line: "That edit was not counted: our playtest could not finish the edited game.", countBefore: "3 of 3 edits left", countAfter: "3 of 3 edits left" },
+    { text: "An unproven change to the caves", outcome: "unproven", line: "That edit was not counted: the new version was not published.", countBefore: "3 of 3 edits left", countAfter: "3 of 3 edits left" },
   ];
   for (const [k, r] of notMade.entries()) {
     await check(`${r.outcome} request: said before sending, then whether it used an edit`, async () => {

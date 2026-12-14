@@ -36,7 +36,7 @@ import { JobHost } from "./host";
 
 export const REVISION_FAILED = "Something went wrong while changing your game. Your game is unchanged. Please try again.";
 /** The route wrote the job but could not start it (storage trouble): nothing was taken (code review 5, findings 3 and 4). */
-export const REVISION_NOT_STARTED = "We could not start your edit. Your game is unchanged and this did not use one of your edits. Please try again in a minute.";
+export const REVISION_NOT_STARTED = "We could not start your edit. This did not use one of your edits. Your game is unchanged. Please try again in a minute.";
 export const REVISION_SUPERSEDED = "Your game was changed somewhere else while this edit ran, so this edit was dropped and did not use one of your edits. Your game is unchanged.";
 
 /** What the creator reads when the pipeline gives no reason of its own. */

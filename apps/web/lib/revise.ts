@@ -153,7 +153,10 @@ export const NOT_COUNTED_REASONS = {
   unsupported: "we could not do that kind of change",
   refused: "it was turned away by the content rules",
   unchanged: "we did not find a change to make for that request",
-  unproven: "our playtest could not finish the edited game",
+  // An edit ends unproven for many causes (a change outside the request, a fight that would be too hard, a rewrite
+  // that failed, no time left, a lost playtest): the reason above this line is the pipeline's own for the cause, so
+  // this line says only what is true of all of them.
+  unproven: "the new version was not published",
   failed: "something went wrong on our side",
   superseded: "the game was changed somewhere else meanwhile",
 } as const;
@@ -178,7 +181,7 @@ const OUTCOME_REASON: Record<Exclude<RevisionOutcome, "published">, string> = {
   refused: "We can't add that to a game.",
   unsupported: "The engine can't make that change.",
   unchanged: "We did not find a change to make for that request, so nothing was changed.",
-  unproven: "Our playtest bots could not finish the changed game, so we kept the version you have.",
+  unproven: "The new version could not be published, so we kept the version you have.",
   failed: "Something went wrong on our side while making the edit.",
 };
 

@@ -690,7 +690,7 @@ export function restoreStrayText(before: GameSpec, after: GameSpec, areas: reado
 }
 
 /** The plain reason when a revision also changed what the request did not touch (confine.ts). */
-const ENGINE_REPAIR = "To add or remove things in this game we have to rebuild it, and the engine's checks would now also change parts of it you did not ask about, so we did not make the change. Your game is unchanged, and this did not use an edit. You can still change its text, its difficulty and how it looks.";
+const ENGINE_REPAIR = "To add or remove things in this game we have to rebuild it, and the engine's checks would now also change parts of it you did not ask about, so we did not make the change. This did not use an edit. Your game is unchanged. You can still change its text, its difficulty and how it looks.";
 /** The playtest could not finish what the request added, and nothing else was wrong. */
 const NEW_NOT_FINISHED = "Our playtest could not finish what you asked to add, so we did not make the change. Your game is unchanged.";
 /** The edited game could not be finished and the ladder's repairs strayed: said as what it is. */

@@ -290,8 +290,8 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
    * POST /api/games/:id/revise (docs/feedback/streams/e-revise.md, "The route"). Checks run
    * cheapest first. The edit is counted here, when the job is created, on an atomic counter
    * (revise/end.ts, code-review-1 Major 3 and 5): a request turned away before that never uses
-   * one, and the job gives it back once if it ends in a way that does not count
-   * (design-review-1 ruling 17). The lock keeps two paid runs of one game from starting at
+   * one, and the job gives it back once unless it publishes (only a published edit uses one of
+   * the three: the one rule since 2026-12-14, revise/end.ts). The lock keeps two paid runs of one game from starting at
    * once. Every request that reaches the content check counts against the day's attempts.
    */
   async function reviseGame(id: string, request: Request, url: URL, ctx: ApiContext | undefined): Promise<Response> {

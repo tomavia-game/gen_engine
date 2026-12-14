@@ -102,7 +102,7 @@ describe("revise panel: how a revision ends", () => {
     // "Your game is unchanged." is said once: the server's reason loses it, the count line carries it.
     const u = revisionNotice(job({ status: "failed", error: "We couldn't make that change and keep the game playable. Your game is unchanged.", revision: { gameId: "g", n: 1, outcome: "unproven", counted: false } }))!;
     expect(u.reason).toBe("We couldn't make that change and keep the game playable.");
-    expect(unchangedLine(u)).toBe("Your game is unchanged. That edit was not counted: our playtest could not finish the edited game.");
+    expect(unchangedLine(u)).toBe("Your game is unchanged. That edit was not counted: the new version was not published.");
     const f = revisionNotice(job({ status: "failed", error: "The engine can't make that change yet. Your game is unchanged.", revision: { gameId: "g", n: 1, outcome: "unsupported" } }))!;
     expect(`${f.reason} ${unchangedLine(f)}`).toBe("The engine can't make that change yet. Your game is unchanged. That edit was not counted: we could not do that kind of change.");
   });
@@ -114,7 +114,7 @@ describe("revise panel: how a revision ends", () => {
     ["unsupported", "That edit was not counted: we could not do that kind of change."],
     ["refused", "That edit was not counted: it was turned away by the content rules."],
     ["unchanged", "That edit was not counted: we did not find a change to make for that request."],
-    ["unproven", "That edit was not counted: our playtest could not finish the edited game."],
+    ["unproven", "That edit was not counted: the new version was not published."],
     ["failed", "That edit was not counted: something went wrong on our side."],
   ] as const) {
     it(`a ${outcome} ending says why it was not counted`, () => {
@@ -285,4 +285,33 @@ describe("the done card's list keeps the longest list the pipeline can make (sec
     expect(n!.changes).toEqual(changes);
     expect(n!.changes[n!.changes.length - 1]).toBe("And 30 more changes.");
   });
+});
+
+// Third reading of the tip, MUST 3: an edit ends "unproven" for many causes, and the page must name the real one.
+// The reason shown is the pipeline's own sentence for the cause; "our playtest could not finish" is read only
+// when the pipeline says a playtest was lost.
+describe("an unproven edit names its cause", () => {
+  const causes: [string, string, boolean][] = [
+    ["a change outside the request", "The new version also changed parts of the game you did not ask about, so we did not publish it. Your game is unchanged.", false],
+    ["the direction rule", "We could not make the Brass Owl harder: our test player could not get through it any stronger than it is now, so we did not publish it. Your game is unchanged.", false],
+    ["a rewrite that failed", "We could not finish rewriting the game this time. Your game is unchanged. Please try again.", false],
+    ["a compile failure", "That change didn't fit together into a working game, so your game is unchanged.", false],
+    ["a removal the game cannot do without", "We could not remove the Vault Key: the rest of the game needs it to hold together. Your game is unchanged.", false],
+    ["too hard for the game's difficulty", "That would make the fight too hard for the difficulty this game was made for. Ask to change the game's difficulty instead. Your game is unchanged.", false],
+    ["no fit", "We could not make that fight fit the difficulty this game was made for. Your game is unchanged.", false],
+    ["out of time", "We ran out of time checking the new difficulty, so we did not make the change. Your game is unchanged. Please try again.", false],
+    ["a lost playtest", "The new version could not be finished by our playtest: it could not beat the Brass Owl. Your game is unchanged.", true],
+    ["a playtest lost to what was added", "Our playtest could not finish what you asked to add, so we did not make the change. Your game is unchanged.", true],
+  ];
+  for (const [cause, reason, playtest] of causes) {
+    it(`${cause}: the pipeline's own sentence is shown, and nothing else claims a playtest`, () => {
+      const n = revisionNotice({ status: "failed", error: reason, revision: { gameId: "g", n: 1, outcome: "unproven", counted: false } } as never)!;
+      const shown = `${n.title} ${n.reason ?? ""} ${unchangedLine(n)}`;
+      // The cause's own words reach the creator (the notice says "Your game is unchanged." once itself).
+      const core = reason.replace(/\s*Your game is unchanged[.;,]?\s*/gi, " ").replace(/\s+/g, " ").trim();
+      expect(shown).toContain(core);
+      expect(/playtest/i.test(shown)).toBe(playtest);
+      expect(unchangedLine(n)).toBe("Your game is unchanged. That edit was not counted: the new version was not published.");
+    });
+  }
 });
