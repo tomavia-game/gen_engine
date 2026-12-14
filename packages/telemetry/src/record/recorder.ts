@@ -64,7 +64,7 @@ export class SessionRecorder implements Recorder {
   private begun = false;
   private ended = false;
   private hidden = false;
-  private quitPending = false;
+  private quitPending: { a?: string; played: number; boss?: string; q?: string; i?: number; k?: string } | null = null;
   private seq = 0;
   private falls = 0;
   private down = false;
@@ -323,15 +323,17 @@ export class SessionRecorder implements Recorder {
         this.hidden = true;
         if (this.begun && !this.ended) {
           const boss = this.boss.open?.ref;
-          this.emit({ e: "quit", t, ...(this.lastArea ? { a: safeId(this.lastArea) } : {}), played: secs(this.now), ...(boss ? { boss: safeId(boss) } : {}), ...this.at() });
-          this.quitPending = true;
+          const rest = { ...(this.lastArea ? { a: safeId(this.lastArea) } : {}), played: secs(this.now), ...(boss ? { boss: safeId(boss) } : {}), ...this.at() };
+          this.emit({ e: "quit", t, ...rest });
+          this.quitPending = rest;
         }
         break;
       case "visible":
         if (!this.hidden) break;
         this.hidden = false;
-        if (this.quitPending) this.emit({ e: "resume", t });
-        this.quitPending = false;
+        // A resume repeats the quit it cancels, so the export can take that quit back out without joining batches.
+        if (this.quitPending) this.emit({ e: "resume", t, ...this.quitPending });
+        this.quitPending = null;
         break;
       case "restart":
         if (!this.begun) break;

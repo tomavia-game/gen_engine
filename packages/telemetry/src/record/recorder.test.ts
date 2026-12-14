@@ -321,7 +321,7 @@ describe("signals", () => {
     expect(ev.filter((e) => ["help", "quit", "resume", "restart"].includes(e.e))).toEqual([
       { e: "help", t: 3, a: "field", q: "q1", i: 0, k: "talk" },
       { e: "quit", t: 3, a: "field", played: 3, q: "q1", i: 0, k: "talk" },
-      { e: "resume", t: 3 },
+      { e: "resume", t: 3, a: "field", played: 3, q: "q1", i: 0, k: "talk" },
       { e: "restart", t: 5, q: "q1", i: 0, k: "talk" },
     ]);
     // The new sim's quest starts again (n = 2) and its area counts as a second visit.
