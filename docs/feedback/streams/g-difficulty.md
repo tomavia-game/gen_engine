@@ -488,3 +488,73 @@ Tests: `human/shops.test.ts` (the cheapest-item check misses each case; the erro
 - One type: stream H's `Calibration` (`packages/spec/src/telemetry.ts`); `PlayCalibration` is gone from `human.ts`. The reader (`fromTelemetry(cal, difficulty)` in `packages/verify/src/dynamic/human/calibrate.ts`) uses only H's simple blocks, `paceByDifficulty` (preferred) or `pace`, `bossesByDifficulty` and `fallsByDifficulty`; their ratios are people over the profile that proved the game, so no conversion. The empty file returns the very same profile. A moved profile adds an info issue `human.calibrated`.
 - Delivery: `PipelineHost.playData?()` (H's signature, H implements the server side); `packages/pipeline/src/calibration.ts` passes `human.calibration` to every full verification when the file has data, unless `PIPELINE_TELEMETRY=0`. The fake and identity hosts give none, so the default path is unchanged.
 - How far the profiles are from the mid bot (`packages/verify/scripts/pace-table.ts`, both regional fixtures, three bot seeds, summed seconds per kind; for information): go newcomer 2.5, average 1.9, practised 1.8; talk 44, 34, 27 (the bot answers at once, a person reads; three short stages); use 0.9, 1.4, 1.5; collect 1.4, 1.1, 1.3; boss stage with retries 2.3, 3.4, 2.0; whole game 2.3, 2.4, 1.8.
+
+### A player who cannot plan (plain fights) (2026-12-14, worker g-plain)
+
+**Why.** The scripted browser player of Deliverable 7 (react to a warning after 0.25 to 0.4 s, step out of it, jump a charge, no planning) lost the Bit Bounce boss 46 times out of 46, while the average profile wins it at the first try. The profile's dodge plays candidate inputs forward on a copy of the game (dodge.ts) and its quick planner scores every move against the predicted shapes of all warnings (combat.ts); a person does neither.
+
+**What is built.** `new Human(profile, seed, { plain: true })` (default off) fights without planning; `plainFight(spec, world, ref, start, balance, profile, seed, hints, opts)` in `human/fight.ts` is `humanFight` with that switch on and returns the same `HumanFight`. It is not used by the human stage's verdict yet. The behaviour is in `human/plain.ts` (`PlainDodge`), called from `combat.ts` in place of the planners when the person is plain (and `dodge.ts` is never reached: the plain step reports no residual threat):
+
+- A noticed warning (combat.ts's existing `notice`: the profile's chance to notice and its reaction time) is left by the shortest way the person can see from where they stand: along the axis in side view, of eight directions in top view, never through a wall, with a margin of 1.2 tiles because a person cannot judge where a drawn shape ends. A warning not yet familiar (familiarity under 0.5) is read as its whole reach around its origin, whatever its direction. The choice is made once per warning and kept, then kept for another 0.6 to 0.9 s after it is left (as the script fled); with the profile's wrong-press rate for a warning that familiar it is the wrong way.
+- Side view: a charging body coming along the floor is waited for where the person stands and jumped when its near edge is 2 to 4 tiles away, pressing towards it (the script's rule). A floor band too wide to run out of before it lands, and low enough, is jumped as it lands. A shot coming at body height is jumped; in top view the person steps across its path.
+- A hostile body on top of the player is walked away from; the hands (`Human.filter`) delay that by the movement latency like every other move.
+- No platform or wall jumps, no dash dodges, no circle-strafing of volleys: none is learned from seeing it work (left out, the stricter choice).
+- One button: a melee second weapon is not used, and a second weapon is never used to poke a boss from the edge of a warning. The script used one attack key; the planning bot pokes with Bit Bounce's pin from the edge of the boss's warnings.
+- Attacks are the fight's usual offers (in reach, in the boss's openings) filtered by the profile's press gap and uptime.
+
+Default off is byte-identical: the average person's fights on Bit Bounce (as written and as shipped) hash the same as on cb98d030, and the legacy and open-world identity tests do not move. `HumanAttempt` gains two optional diagnostic fields, `byAttack` (health taken by the boss attack under way when the hit landed, "contact" for its body with no attack under way, "minions", "world") and `presses` (attack presses that reached the game), filled only with `FightOptions.label`. No `@gen/spec` change.
+
+**Measured** (`packages/verify/scripts/plain-fight.ts all 5 4`: 5 seeds, each one person making up to 4 tries, every try counted; the bot's situation at the boss from the main run; 180 s cap a try). "Average + lag" is the average person with 0.25 s added to reactions and movement, the input lag the browser script measured on itself.
+
+| Bit Bounce boss | Player | Profile | Tries won | Won at try 1 | Seconds a try | Boss left on losses | Health lost on wins | Presses a try | Damage taken by source |
+|---|---|---|---|---|---|---|---|---|---|
+| as written (no boss multiplier) | scripted browser, spaced | | 0 / 15 | | 24 to 45 (mean 33) | 78 to 94% (87%) | | 5.3 | contact 31%, unlabelled 22%, sweep 21%, charge 15%, fan 10% |
+| as written | scripted browser, naive | | 0 / 8 | | 22 to 32 (mean 27) | 34 to 64% (53%) | | 18.5 | fan 26%, sweep 26%, charge 21%, contact 15% |
+| as written | plans (today) | newcomer | 5 / 15 | 0 / 5 | 27 to 45 (37) | 1 to 45% (19%) | 77% | 52 | contact 43%, charge 27%, dash combo 16% |
+| as written | plain | newcomer | 4 / 16 | 0 / 5 | 29 to 49 (39) | 2 to 36% (18%) | 88% | 31 | contact 41%, charge 26%, dash combo 19%, fan 9% |
+| as written | plans (today) | average | 5 / 5 | 5 / 5 | 26 to 38 (33) | | 71% | 58 | contact 45%, charge 26%, dash combo 14%, rain 11% |
+| as written | plain | average | 5 / 6 | 4 / 5 | 31 to 40 (34) | 22% | 72% | 34 | contact 35%, charge 26%, dash combo 20%, fan 10% |
+| as written | plain | average + lag | 5 / 5 | 5 / 5 | 30 to 36 (33) | | 77% | 36 | contact 43%, dash combo 31%, charge 23% |
+| as written | plans (today) | practised | 5 / 5 | 5 / 5 | 19 to 27 (22) | | 40% | 54 | charge 33%, contact 27%, dash combo 27% |
+| as written | plain | practised | 5 / 5 | 5 / 5 | 25 to 29 (27) | | 52% | 34 | contact 40%, dash combo 23%, charge 21%, fan 12% |
+| shipped (hp x3.76, damage x0.5) | scripted browser, spaced | | 0 / 15 | | 49 to 100 (71) | 88 to 95% (92%) | | 11.7 | contact 31%, unlabelled 26%, sweep 19%, charge 13% |
+| shipped | scripted browser, naive | | 0 / 8 | | 42 to 59 (51) | 63 to 74% (72%) | | 39.8 | sweep 25%, charge 23%, fan 20%, unlabelled 18% |
+| shipped | plans (today) | newcomer | 0 / 20 | 0 / 5 | 39 to 104 (65) | 19 to 72% (53%) | | 97 | contact 56%, charge 32% |
+| shipped | plain | newcomer | 0 / 20 | 0 / 5 | 54 to 90 (68) | 48 to 69% (61%) | | 54 | contact 39%, charge 36%, fan 22% |
+| shipped | plans (today) | average | 5 / 16 | 0 / 5 | 54 to 84 (68) | 9 to 51% (21%) | 90% | 152 | contact 38%, charge 32%, dash combo 15% |
+| shipped | plain | average | 0 / 20 | 0 / 5 | 47 to 107 (74) | 7 to 58% (40%) | | 82 | fan 38%, charge 31%, contact 18% |
+| shipped | plain | average + lag | 1 / 20 | 0 / 5 | 61 to 96 (76) | 3 to 54% (33%) | 84% | 93 | contact 33%, charge 31%, fan 22% |
+| shipped | plans (today) | practised | 5 / 7 | 3 / 5 | 49 to 74 (60) | 6 to 39% (23%) | 84% | 160 | contact 40%, charge 27%, dash combo 12%, fan 12% |
+| shipped | plain | practised | 1 / 17 | 1 / 5 | 41 to 92 (66) | 2 to 54% (21%) | 76% | 110 | fan 34%, charge 20%, contact 18%, dash combo 10% |
+
+The minion multipliers of the re-verified bundle B (`bug_walker.damage`, `noise_flyer.damage` x1.25) change nothing measurable in this fight (same numbers as no multipliers), so "as written" stands for B.
+
+| Pumpkin Watch, the Stag (top view, waves live) | Player | Profile | Tries won | Won at try 1 | Seconds a try | Health lost on wins | Presses a try | Damage taken by source |
+|---|---|---|---|---|---|---|---|---|
+| shipped (hp x1.46, damage x1.05) | plans (today) | newcomer | 5 / 6 | 4 / 5 | 42 to 48 (45) | 38% | 124 | contact 60%, charge 18%, ring 17% |
+| shipped | plain | newcomer | 5 / 5 | 5 / 5 | 42 to 80 (53) | 46% | 124 | charge 47%, summon 26%, contact 19% |
+| shipped | plans (today) | average | 5 / 6 | 4 / 5 | 34 to 50 (45) | 29% | 121 | contact 48%, ring 32%, charge 19% |
+| shipped | plain | average | 5 / 6 | 4 / 5 | 19 to 52 (44) | 66% | 114 | contact 37%, charge 30%, ring 23% |
+| shipped | plain | average + lag | 5 / 6 | 4 / 5 | 43 to 74 (52) | 64% | 131 | charge 42%, contact 36%, ring 23% |
+| shipped | plans (today) | practised | 5 / 6 | 4 / 5 | 33 to 57 (49) | 26% | 122 | contact 38%, ring 26%, charge 24% |
+| shipped | plain | practised | 5 / 6 | 4 / 5 | 49 to 59 (53) | 49% | 126 | contact 41%, charge 32%, ring 10% |
+| no multipliers | plain | average | 5 / 6 | 4 / 5 | 20 to 41 (34) | 21% | 84 | ring 34%, charge 27%, contact 26% |
+
+(The scripted Pumpkin Watch player, which played the whole game without dodging, died 11 times in 317 s and lost its first Stag fight at 41.5 s with about a quarter of the boss left. These fights start at the Stag from the main run's situation at full health, so they are not the same measurement.)
+
+**How close it is.**
+
+- *Shipped Bit Bounce* (the fight people called almost unbeatable): the plain player is close to the scripted one. Average: 0 of 20 tries won against the planner's 5 of 16, 74 s a try against the script's 51 (naive) to 71 (spaced), boss left 40% on average against the script's 72 to 92%. The plain player turns the planner's "beaten on the fourth try" into "not beaten in four", which is what the browser showed.
+- *Bit Bounce as written*: not close. The plain average player still wins at the first try 4 times in 5, in 34 s with 72% of its health lost, where the scripted player lost every try leaving 34 to 94% of the boss. Survival time is in the script's range (31 to 40 s against 22 to 45 s); what differs is offence. The plain player presses 34 times a try (about 1 a second) against the naive script's 18.5 (0.7 a second) and the spaced script's 5, and at about 15 damage a press that kills the 512-health boss in about 33 s. Damage taken a second is a little over half the naive script's (about 2.1% of health a second against 3.7%), and much less of it is the sweep and the fan (about 13% here against about half for the script).
+- *Removing forward simulation alone changes little on this boss as written*: plain and planning players lose about the same share of health and need the same time. The planner's advantage shows on the long shipped fight, where its dodges add up.
+- *The browser script's own input lag* (0.25 s more on reactions and movement) barely moves the plain player (average + lag row), so the gap is not the hands' speed.
+
+**Which behaviour differs, so far as measured.** The scripted player (a) treats any warning whose origin is within its radius plus 1.5 tiles horizontally as aimed at it and runs for 0.6 to 0.9 s, so it is out of reach for a large share of the fight; (b) waits out a coming charge from as far as 6 tiles; (c) after jumping a charge lands next to the boss and takes the sweep that follows (spaced waits a second, naive does not); (d) only reads positions through its harness at a wall-clock poll. The plain player keeps the bot's spacing in the boss's openings (combat.ts closes to three quarters of the weapon's reach when the boss is open and stands off when it is not), steps back after each hit, and only leaves a warning it stands in. Those are visible-information tactics, not planning, but they are tidier than the script's. Making the plain player as cautious as the script would mean adding (a) and (c) as behaviour; that is a judgement about people, not about planning, and is left for the lead.
+
+**Weak, and not done.**
+
+- Not wired into the human stage's verdict (by design for this round; another worker is changing `judge.ts` and `stage.ts`).
+- The learning of platform jumps, wall jumps and dash dodges after seeing them work is left out (never).
+- `byAttack` labels a projectile hit by the boss's attack under way when it lands, which can be a later attack than the one that fired it; "contact" includes the body of a charge that has ended.
+- Three or five seeds per row; the as-written rows sit near the edge (4 of 5 first-try wins), so a different seed set can move a row by one.
+- `docs/feedback/research/human-play.md` has no value for how long a person keeps running from a warning; 0.6 to 0.9 s is the browser script's.

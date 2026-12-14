@@ -130,6 +130,7 @@ The bots decide what to do; `src/dynamic/human/` changes how well and how fast i
 |---|---|
 | `human/human.ts` | `Human`: hands (`filter()` between the bot's intended input and the sim: late starts and reversals, a person's press rate, mistimed and wrong presses, lapses, panic, pauses to read and look around) and head (familiarity per kind of warning, knowledge of a fight across attempts, reading time). One `Human` is one person: keep it across attempts. Seeded, no clock. |
 | `human/fight.ts` | `humanFight`: a chain of attempts at one boss by one person, from the situation the main run met it in |
+| `human/plain.ts` | A person who cannot plan (`new Human(profile, seed, { plain: true })`, or `plainFight` in `fight.ts`): steps out of a noticed warning the shortest way it can see, jumps charges and floor bands, never tries inputs on a copy of the game. Off by default; not part of the stage's verdict yet |
 | `human/stage.ts` | The stage: the fights (`balanceHumanBoss`), the confirming replay, the whole playthrough, `humanLine`, the report |
 | `human/judge.ts` | `judgeBoss`, `steerHumanBoss` and `splitStep` (how a damage step is shared between the boss and its adds) |
 | `human/split.ts` | `hurtTally`: the damage of an attempt by who dealt it (boss, summons, the arena's other enemies, the world), from `player_hurt.src` through the bot's event tap (`BotOptions.onEvents`) |
@@ -154,7 +155,7 @@ Waves (study issue #116). The bot records each wave (its own size from the world
 
 Codes: `human.boss_hard` (error: the pipeline's ladder softens the boss), `human.boss_unmet` (error when the win condition names the boss: the run won without it or never reached it; warning for a quest stage or boss gate the run did without), `human.boss_floor` (warning: the boss fits its window only at health x0.4 or damage x0.25 or less; the hint names what dealt the damage), `human.boss_trivial`, `human.balanced`, `human.region_hard`, `human.shop_unaffordable` (error, fixed), `human.shop_tight`, `human.shop_named`, `human.shop_cheap`, `human.waves_thin`, `human.waves_hard`, `human.jump_tight`, `human.timer_tight`, `human.over_budget`, `human.stuck`, `human.unproven`, `human.calibrated` (info: the profile was adjusted to real play; which parameters moved and by what factor).
 
-Scripts: `scripts/human-table.ts` (games at each difficulty: tries, seconds, multipliers, time spent) and `scripts/bitbounce-repro.ts` (the boss that started this, fought by the old bots and the profiles).
+Scripts: `scripts/human-table.ts` (games at each difficulty: tries, seconds, multipliers, time spent) and `scripts/bitbounce-repro.ts` (the boss that started this, fought by the old bots and the profiles), and `scripts/plain-fight.ts` (Bit Bounce and Pumpkin Watch bosses fought by the planning and the plain person, with where the damage came from).
 
 ## Calibration from real play
 

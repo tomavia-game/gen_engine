@@ -96,9 +96,16 @@ export class Human {
   private idle = 0;
   private lastOut: InputFrame = NO_INPUT;
 
-  constructor(readonly profile: HumanProfile, seed: number, opts: { minutesPlayed?: number } = {}) {
+  /**
+   * Fights without planning (human/plain.ts): dodges by stepping out of a warning the shortest way it can see, never
+   * by trying inputs on a copy of the game. Off by default; with it off nothing about this person changes.
+   */
+  readonly plain: boolean;
+
+  constructor(readonly profile: HumanProfile, seed: number, opts: { minutesPlayed?: number; plain?: boolean } = {}) {
     this.rng = new BotRng(seed * 104729 + profile.id.length * 31);
     this.played = Math.round((opts.minutesPlayed ?? 0) * 3600);
+    this.plain = opts.plain ?? false;
   }
 
   /* ------------------------------------------------------------------ head */
@@ -163,6 +170,15 @@ export class Human {
     const [a, b] = this.profile.dodgeSkill;
     const base = a + (b - a) * f;
     return (base + (1 - base) * EDGE.dodge * this.edge) / this.stress;
+  }
+
+  /**
+   * Chance a person runs the wrong way from a warning known this well (0..1): the profile's wrong-press rate, from
+   * its first-use value for a new warning to its learned value for a familiar one, worse under stress (plain.ts).
+   */
+  wrongWayChance(f: number): number {
+    const [first, learned] = this.profile.wrongPress;
+    return (first + (learned - first) * f) * this.stress;
   }
 
   /** Seconds to notice and read a text of this many words. */
