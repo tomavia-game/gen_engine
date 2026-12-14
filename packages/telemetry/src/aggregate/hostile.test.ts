@@ -305,6 +305,12 @@ describe("automated play", () => {
     expect(bot.fared.confidence).toBe("none");
     expect(bot.automated!.sessions).toBe(5);
     expect(bot.automated!.stages.length).toBeGreaterThan(0);
+    // The report's counts of automated play (what a run prints), and none for a game without any.
+    const botRow = mixed.report.auto.find((a) => a.game === "botonlygame1")!;
+    expect(botRow.sessions).toBe(5);
+    expect(botRow.batches).toBeGreaterThanOrEqual(5);
+    expect(botRow.stages).toBeGreaterThan(0);
+    expect(plain.report.auto).toEqual([]);
     expect(TelemetryIndex.parse(JSON.parse(mixed.fs.files.get(`${DIR}/index.json`)!)).games.map((g) => g.game)).not.toContain("botonlygame1");
     const one = GameSummary.parse(JSON.parse(mixed.fs.files.get(`${DIR}/games/peoplegame1.json`)!));
     const before = GameSummary.parse(JSON.parse(plain.fs.files.get(`${DIR}/games/peoplegame1.json`)!));

@@ -122,6 +122,11 @@ export async function exportTelemetryRun(opts: ExportRunOptions): Promise<Export
       `${report.drafts} draft and ${report.unknown} unknown-game batches left out, ${report.dropped} events with ids the game does not have dropped; ` +
       `cursor ${report.cursor ? `${report.cursor.day} ${report.cursor.key}` : "none"}${report.unsettled ? "; newer batches left to settle" : ""}`,
   );
+  // Automated play is not people, so its counts may be shown for a game still under the floor:
+  // the one way to see that a scripted run on the live site arrived whole.
+  for (const a of report.auto) {
+    log(`notice: automated play of ${a.game}, all runs so far: ${a.batches} batches, ${a.sessions} sessions began, ${a.won} won, ${a.stages} stages with data`);
+  }
   for (const p of report.problems) log(`warning: ${p}`);
   for (const f of report.wrote) log(`${mode.files ? "wrote" : "would write"} ${f}`);
 

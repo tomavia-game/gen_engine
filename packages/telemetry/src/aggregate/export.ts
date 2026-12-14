@@ -134,6 +134,12 @@ export interface ExportReport {
   games: string[];
   /** Games with new batches still under the floor, kept in the pending store only, sorted. */
   pending: string[];
+  /**
+   * Automated play of every game this run touched, as totals over its versions: counts only, so
+   * a scripted run can be checked end to end while the game is still under the floor. Automated
+   * sessions are not people, which is why these may be printed where people's small counts may not.
+   */
+  auto: Array<{ game: string; batches: number; sessions: number; won: number; stages: number }>;
   /** New sessions (first batches) among the batches read. */
   sessions: number;
   cursor: ExportCursor | null;
@@ -408,8 +414,20 @@ export async function runExport(opts: ExportOptions): Promise<ExportReport> {
   const withheld = new Set<string>();
   const promoted = [...touched].filter((g) => atFloor(loaded.get(g)!.acc)).sort();
   const held = [...touched].filter((g) => !promoted.includes(g)).sort();
+  const auto = [...touched].sort().flatMap((game) => {
+    const vers = Object.values(loaded.get(game)!.acc.auto ?? {});
+    if (vers.length === 0) return [];
+    const stages = new Set(vers.flatMap((v) => Object.keys(v.stages)));
+    return [{
+      game,
+      batches: vers.reduce((n, v) => n + v.batches, 0),
+      sessions: vers.reduce((n, v) => n + v.began, 0),
+      won: vers.reduce((n, v) => n + v.won, 0),
+      stages: stages.size,
+    }];
+  });
   const report: ExportReport = {
-    read, skipped, drafts, unknown, dropped: dropped + guard.dropped, games: promoted, pending: held, sessions, cursor, unsettled, wrote: [], problems,
+    read, skipped, drafts, unknown, dropped: dropped + guard.dropped, games: promoted, pending: held, auto, sessions, cursor, unsettled, wrote: [], problems,
     live: null,
   };
   const nextState: ExportState = { v: 1, cursor, exports: state.exports + 1, lastExportAt: isoTime(opts.now) };
