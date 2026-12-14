@@ -8,7 +8,7 @@ import { ATTEMPT_SLOTS, type GameAcc, type VerAcc } from "./acc";
 import { baselineKey, type Baseline, type Baselines } from "./baseline";
 import { histQuantile, histQuartiles, histMerge, type Hist } from "./hist";
 import {
-  bossStats, confidenceOf, difficultyOf, kindOf, latestVersion, stageRefs, type Difficulty,
+  bossStats, confidenceOf, difficultyOf, finished, kindOf, latestVersion, stageRefs, type Difficulty,
 } from "./summary";
 import { countQuartiles, isoTime, listQuantile, listQuartiles, ratio, roundQuartiles, sig3, share } from "./util";
 
@@ -138,7 +138,7 @@ export function buildCalibration(
       g.help += s.help;
       g.stuck += Object.values(s.stuck).reduce((a, n) => a + n, 0);
       g.reach += s.reach;
-      g.done += s.done;
+      g.done += finished(s);
       const bot = p.base?.stages[`${r.quest}:${r.stage}`];
       const human = histQuantile(s.dt, 0.5);
       if (bot !== undefined && bot > 0 && human !== null) {

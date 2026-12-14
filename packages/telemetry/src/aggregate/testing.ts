@@ -151,11 +151,11 @@ export function synthSession(game: SynthGame, rand: () => number): TelemetryBatc
       push({ e: "fall", t, a: area.id, x: tile(area.w), y: tile(area.h), by: b.ref, boss: b.ref });
       push({ e: "boss", t, ref: b.ref, n, r: "lost", dt, hp: 10 + Math.floor(rand() * 80) });
     }
+    // Like the recorder: no quit after the game ended; a player who gives up leaves the page.
     if (won) push({ e: "end", t, r: "won", played: Math.round(played * 10) / 10, falls: 0 });
-    push({ e: "quit", t, a: area.id, played: Math.round(played * 10) / 10 });
+    else push({ e: "quit", t, a: area.id, played: Math.round(played * 10) / 10 });
   } else if (!quit) {
     push({ e: "end", t, r: "won", played: Math.round(played * 10) / 10, falls: 0 });
-    push({ e: "quit", t, a: area.id, played: Math.round(played * 10) / 10 });
   }
 
   const batches: TelemetryBatch[] = [];

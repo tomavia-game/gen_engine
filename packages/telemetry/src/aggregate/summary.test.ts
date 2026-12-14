@@ -71,7 +71,7 @@ describe("game summary", () => {
 
   it("says what is exact and what is estimated", () => {
     expect(s.notes.join(" ")).toMatch(/exact counts/);
-    expect(s.notes.join(" ")).toMatch(/median time played at each session's last quit/);
+    expect(s.notes.join(" ")).toMatch(/median time played when each session ended/);
     expect(s.fared.minutes).toBeGreaterThan(0);
     expect(s.fared.minutesToWin).toBeGreaterThan(s.fared.minutes * 0.5);
   });

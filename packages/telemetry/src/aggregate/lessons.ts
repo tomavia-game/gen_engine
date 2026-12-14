@@ -11,7 +11,7 @@ import type { GameAcc } from "./acc";
 import type { Baselines } from "./baseline";
 import { playedGames, type PlayedGame } from "./calibration";
 import { histMerge, histQuantile, type Hist } from "./hist";
-import { bossStats, firstStage, minutesPerSession, stageRefs, type Difficulty } from "./summary";
+import { bossStats, finished, firstStage, minutesPerSession, stageRefs, type Difficulty } from "./summary";
 import { isoTime, listQuantile, ratio, sig3 } from "./util";
 
 /** Below these a finding is not reported at all. */
@@ -134,7 +134,7 @@ function objectiveLessons(games: PlayedGame[]): Candidate[] {
         const o = objs.get(s.k) ?? { reach: 0, done: 0, games: new Set(), ratios: [], stuck: 0, help: 0, kinds: new Set() };
         objs.set(s.k, o);
         o.reach += s.reach;
-        o.done += Math.min(s.done, s.reach);
+        o.done += finished(s);
         o.games.add(p.game);
         o.kinds.add(p.kind);
         o.stuck += Object.values(s.stuck).reduce((a, n) => a + n, 0);
@@ -258,14 +258,14 @@ function onboardingLessons(games: PlayedGame[]): Candidate[] {
       if (!f) continue;
       used.push(p);
       began += p.v.began;
-      past += Math.min(f.s.done, p.v.began);
+      past += Math.min(finished(f.s), p.v.began);
       help += p.v.helpEarly;
       histMerge(tDone, f.s.tDone);
     }
     if (!passes(began, used.length)) continue;
     const others = games.filter((p) => kind !== "all" && p.kind !== kind && firstOf(p));
     const beganO = others.reduce((s, p) => s + p.v.began, 0);
-    const pastO = others.reduce((s, p) => s + Math.min(firstOf(p)!.s.done, p.v.began), 0);
+    const pastO = others.reduce((s, p) => s + Math.min(finished(firstOf(p)!.s), p.v.began), 0);
     const rate = past / began;
     const norm = beganO > 0 ? pastO / beganO : null;
     const differs = norm !== null && rate < norm && propDiffers(rate, began, norm);

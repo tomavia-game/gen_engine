@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { TelemetryBatch } from "@gen/spec";
 import { canonical, foldBatch, mergeAcc, newGameAcc, withoutEarlyPositions } from "./acc";
+import { summarizeGame } from "./summary";
 import { SAMPLE_GAME as GAME, shuffled, synthSessions } from "./testing";
 
 
@@ -41,10 +42,10 @@ describe("fold", () => {
     const v = acc.versions["1"]!;
     expect(v.resumes).toBeGreaterThan(0);
     expect(v.resumesBare).toBe(0);
-    // Every synthetic session ends with exactly one quit not taken back.
+    // Every synthetic session ends with a win or with exactly one quit not taken back.
     const terminal = Object.values(v.quitHist).reduce((s, n) => s + n, 0);
-    expect(terminal).toBe(40);
-    expect(v.quits - v.resumes).toBe(40);
+    expect(terminal + v.won).toBe(40);
+    expect(v.quits - v.resumes + v.won).toBe(40);
   });
 
   it("keeps the smallest grid shape whatever the order and counts the others", () => {
@@ -71,5 +72,35 @@ describe("fold", () => {
 
   it("refuses a batch of another game", () => {
     expect(() => foldBatch(newGameAcc("othergame1"), batches[0]!)).toThrow();
+  });
+
+  it("counts a page closed mid-fight as walking away, until a resume takes it back", () => {
+    const head = { ...batches[0]!, seq: 1, grid: undefined, acts: undefined, fps: undefined, rebound: undefined };
+    const left = newGameAcc(GAME.id);
+    foldBatch(left, { ...head, ev: [{ e: "quit", t: 50, played: 40, boss: "boss_wyrm" }] });
+    expect(left.versions["1"]!.bosses.boss_wyrm!.left).toBe(1);
+    const back = newGameAcc(GAME.id);
+    foldBatch(back, { ...head, ev: [{ e: "resume", t: 90, played: 40, boss: "boss_wyrm" }] });
+    foldBatch(back, { ...head, ev: [{ e: "quit", t: 50, played: 40, boss: "boss_wyrm" }] });
+    expect(back.versions["1"]!.bosses.boss_wyrm!.left).toBe(0);
+    expect(back.versions["1"]!.quitHist).toEqual({});
+  });
+
+  it("counts a mission retry once: as a start beyond the first", () => {
+    const head = { ...batches[0]!, seq: 0, grid: undefined, acts: undefined, fps: undefined, rebound: undefined };
+    const acc = newGameAcc(GAME.id);
+    foldBatch(acc, {
+      ...head,
+      ev: [
+        { e: "begin", t: 1 },
+        { e: "stage", t: 2, q: "m_x", i: 0, k: "escort", n: 1, main: true },
+        { e: "mission", t: 30, q: "m_x", i: 0, s: "failed" },
+        { e: "mission", t: 31, q: "m_x", i: 0, s: "retry" },
+        { e: "stage", t: 31, q: "m_x", i: 0, k: "escort", n: 2, main: true },
+        { e: "stage_done", t: 60, q: "m_x", i: 0, k: "escort", dt: 29, falls: 0, n: 2 },
+      ],
+    });
+    const st = summarizeGame(acc, 0).stages.find((x) => x.quest === "m_x")!;
+    expect(st).toMatchObject({ reached: 1, finished: 1, retries: 1, fails: 1 });
   });
 });

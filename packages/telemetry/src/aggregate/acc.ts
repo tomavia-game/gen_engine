@@ -31,12 +31,18 @@ export interface StageAcc {
   k: string;
   /** A main (story) stage, as any stage event said. */
   main: boolean;
-  /** Sessions that started it (stage n = 1), finished it (stage_done n = 1), all starts and finishes. */
+  /**
+   * Sessions that started it (stage n = 1); finishes; all starts; all finishes. `n` on a
+   * stage_done is the start it finishes (a stage finished after a retry has n = 2), so
+   * "sessions that finished it" is taken as finishes capped at `reach`: exact unless a
+   * session plays a stage again after finishing it. `done` and `dones` count the same since
+   * the recorder fixed that meaning; both are kept so stored accumulators stay readable.
+   */
   reach: number;
   done: number;
   starts: number;
   dones: number;
-  /** Simulated seconds of each finish; session seconds at the first finish. */
+  /** Simulated seconds of each finish; session seconds at each finish. */
   dt: Hist;
   tDone: Hist;
   falls: number;
@@ -138,7 +144,7 @@ export interface VerAcc {
   again: Record<string, { n: number; s: number }>;
   fps: number[];
   acts: Record<string, number>;
-  /** Batches in which the action was listed as rebound. */
+  /** Times the action was listed as rebound (the recorder sends the list once after each change). */
   rebound: Record<string, number>;
 }
 
@@ -248,11 +254,9 @@ function foldEvent(acc: VerAcc, ev: TelemetryEvent): void {
     case "stage_done": {
       const s = stageOf(acc, ev.q, ev.i, ev.k);
       s.dones++;
+      s.done++;
       histAdd(s.dt, ev.dt);
-      if (ev.n <= 1) {
-        s.done++;
-        histAdd(s.tDone, ev.t);
-      }
+      histAdd(s.tDone, ev.t);
       return;
     }
     case "quest_done": {
@@ -332,6 +336,8 @@ function foldEvent(acc: VerAcc, ev: TelemetryEvent): void {
     case "quit": {
       acc.quits++;
       histAdd(acc.quitHist, ev.played);
+      // The page closed mid-fight: the attempt never ends, so it counts as walking away until a resume takes it back.
+      if (ev.boss) bossOf(acc, ev.boss).left++;
       const s = stageAt(acc, ev);
       if (s) s.quits++;
       return;
@@ -340,6 +346,7 @@ function foldEvent(acc: VerAcc, ev: TelemetryEvent): void {
       acc.resumes++;
       if (ev.played !== undefined) histAdd(acc.quitHist, ev.played, -1);
       else acc.resumesBare++;
+      if (ev.boss) bossOf(acc, ev.boss).left--;
       const s = stageAt(acc, ev);
       if (s) s.quits--;
       return;

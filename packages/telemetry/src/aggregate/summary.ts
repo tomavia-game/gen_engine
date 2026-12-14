@@ -89,14 +89,24 @@ export function firstStage(v: VerAcc): StageRef | null {
   return pool[0] ?? null;
 }
 
+/** Sessions that finished a stage: finishes capped at the sessions that reached it. */
+export function finished(s: StageAcc): number {
+  return Math.min(s.done, s.reach);
+}
+
 export function median(h: Hist): number | null {
   const m = histQuantile(h, 0.5);
   return m === null ? null : sig3(m);
 }
 
-/** Minutes per session: the median `played` at quits not taken back, else the mean over sessions. */
+/**
+ * Minutes per session: the median `played` at each session's last moment, which is its end
+ * (won or lost; the recorder sends no quit after an end) or else its quit not taken back.
+ * Without either, the mean over sessions.
+ */
 export function minutesPerSession(v: VerAcc): number {
-  const m = histQuantile(v.quitHist, 0.5);
+  const last = pooledHist([v.quitHist, v.endWon, v.endLost]);
+  const m = histQuantile(last, 0.5);
   if (m !== null) return sig3(m / 60);
   return sig3(ratio(v.played10 / 10, v.began) / 60);
 }
@@ -158,7 +168,7 @@ export function faredOf(acc: GameAcc): GameFared | null {
     fallsPer: sig3(ratio(v.falls, began)),
     stuckPer: sig3(ratio(v.stuck, began)),
     helpPer: sig3(ratio(v.help, began)),
-    pastFirst: first ? share(first.s.done, began) : 0,
+    pastFirst: first ? share(finished(first.s), began) : 0,
     quitAt,
     quitShare: share(quitN, began),
     confidence: confidenceOf(began),
@@ -208,14 +218,17 @@ function heatOf(area: string, g: VerAcc["grid"][string]) {
 }
 
 const TOP_HOTSPOTS = 20;
-const TOP_REPLAYED = 20;
+/** Per kind of replay (area, mission, boss): open worlds re-enter districts and interiors often. */
+const TOP_REPLAYED = 10;
 const TOP_QUITS = 10;
 
 function notesOf(v: VerAcc, positions: boolean): string[] {
   const notes = [
     "Sessions, wins, how many reached and finished each stage, falls, stuck events, help opens and boss attempts are exact counts of what arrived.",
     "Median times come from histograms with buckets a fifth apart, so they are within about a tenth of the true median.",
-    "Minutes per session is the median time played at each session's last quit; a session whose last batch never arrived is missing from it.",
+    "Minutes per session is the median time played when each session ended, or else at its last quit; a session whose last batch never arrived is missing from it, and one that restarted after a loss counts at both.",
+    "Stuck counts are reports, not spells: someone stuck for long sends one after 45 seconds and more at doubling intervals.",
+    "Finished counts finishes up to the number who reached a stage, so a stage played again after finishing it can count once too often.",
   ];
   if (v.resumesBare > 0) {
     notes.push(`${v.resumesBare} returns did not say when the player had left, so minutes per session also counts some quits the player came back from.`);
@@ -234,10 +247,11 @@ function stageRow(r: StageRef) {
     objective: s.k,
     main: s.main,
     reached: s.reach,
-    finished: s.done,
+    finished: finished(s),
     medianS: median(s.dt),
     falls: s.falls,
-    retries: Math.max(0, s.starts - s.reach) + s.retry,
+    // A mission retry starts the stage again with n + 1, so starts beyond the first already count it.
+    retries: Math.max(0, s.starts - s.reach),
     abandons: s.abandon,
     fails: s.fail,
     stuck: Object.values(s.stuck).reduce((a, n) => a + n, 0),
@@ -298,8 +312,8 @@ export function summarizeGame(acc: GameAcc, now: number, cursor?: ExportCursor |
       const at = key.indexOf(":");
       return { what: key.slice(0, at) as "area" | "mission" | "boss", id: key.slice(at + 1), times: a.n, sessions: a.s };
     })
-    .sort((a, b) => b.times - a.times)
-    .slice(0, TOP_REPLAYED);
+    .sort((a, b) => b.times - a.times || (a.what < b.what ? -1 : a.what > b.what ? 1 : 0))
+    .filter((r, _i, all) => all.filter((x) => x.what === r.what).indexOf(r) < TOP_REPLAYED);
 
   const hotspots = !positions ? [] : byKey(v.hot)
     .flatMap(([area, cells]) => byKey(cells).map(([key, c]) => {
@@ -323,7 +337,7 @@ export function summarizeGame(acc: GameAcc, now: number, cursor?: ExportCursor |
   const actions: Record<string, number> = {};
   for (const [a, n] of byKey(v.acts)) actions[a] = sig3(ratio(n, v.ses));
   const rebound: Record<string, number> = {};
-  for (const [a, n] of byKey(v.rebound)) rebound[a] = share(n, v.batches);
+  for (const [a, n] of byKey(v.rebound)) rebound[a] = share(n, v.ses);
 
   const all = Object.values(acc.versions);
   return GameSummary.parse({
