@@ -10,54 +10,15 @@
  *   given a second time.
  * Every change is a `fix(...)` line. Games whose stages already make sense are left exactly as they are.
  */
-import type { Action, GameSpec, Quest, QuestStage } from "@gen/spec";
+import type { GameSpec, Quest, QuestStage, Rule } from "@gen/spec";
 import { clip } from "../../util/text";
+import { dropStage, stagesSplit } from "./stagedrop";
 
 type Fix = (m: string) => void;
 type Objects = GameSpec["objects"];
 
 /** Most stages a quest may have (spec limit). */
 const MAX_STAGES = 8;
-const world = (a: Action) => a.do !== "call";
-
-/**
- * Remove stage `si` of a mission. Its world-changing begin actions move to the stage that takes its place when
- * there is room (two at most), its `then` actions to the stage before (else the one after); a call is chatter
- * about the step that is gone and goes with it.
- */
-function dropStage(q: Quest, si: number, keepBegin: (a: Action) => boolean = () => true): void {
-  const [st] = q.stages.splice(si, 1);
-  if (!st) return;
-  const next = q.stages[si];
-  const carry = (st.begin ?? []).filter((a) => world(a) && keepBegin(a));
-  if (next && carry.length) {
-    const cur = next.begin ?? [];
-    const room = 2 - cur.filter(world).length;
-    if (room > 0) next.begin = [...carry.slice(0, room), ...cur];
-  }
-  // A call the dropped stage made rides along with the stage that now begins in its place.
-  const calls = (st.begin ?? []).filter((a) => a.do === "call");
-  if (next && calls.length && !(next.begin ?? []).some((a) => a.do === "call")) next.begin = [...calls.slice(0, 1), ...(next.begin ?? [])];
-  if (st.then.length) {
-    const prev = q.stages[si - 1];
-    // What the dropped stage did when it was done still happens at the same moment: for a stage in the middle,
-    // when the stage before it is done; for a first stage (done as the mission was taken), when the new first
-    // stage begins, not when it ends (code review 5, e1: a package handed over by "go to the garage" arrived
-    // after the stage that delivers it).
-    if (prev) prev.then = [...prev.then, ...st.then];
-    else if (next) next.begin = [...st.then, ...(next.begin ?? [])];
-  }
-  // The stages either side now ask for the same thing twice in a row ("Talk to Pip", "Talk to Pip"): one asks it.
-  const prev = q.stages[si - 1];
-  if (prev && next && sameAsk(prev, next) && !next.timer && !(next.fail ?? []).length && !(next.begin ?? []).some(world)) {
-    prev.then = [...prev.then, ...next.then];
-    q.stages.splice(si, 1);
-  }
-}
-
-/** Two stages asking for the same single act (a talk, a reach): a count to collect or foes to beat twice is meant twice. */
-const sameAsk = (a: QuestStage, b: QuestStage) => (a.objective.type === "talk" || a.objective.type === "reach") &&
-  a.objective.type === b.objective.type && a.objective.ref === b.objective.ref && a.objective.to === b.objective.to && a.objective.n === b.objective.n;
 
 /* ------------------------------------------------------- sibling activates */
 
@@ -77,7 +38,7 @@ function siblingLine(text: string, name: string): string {
  * keeps its count (pull the lever three times). Begin actions, timer and fails stay on the first stage, `then`
  * goes to the last.
  */
-export function splitSiblingActivates(quests: Quest[], objects: Objects, fix: Fix): void {
+export function splitSiblingActivates(quests: Quest[], objects: Objects, fix: Fix, rules?: Rule[]): void {
   const siblings = (ref: string): Objects => {
     const one = objects.find((x) => x.id === ref);
     const m = /^(.+)_[a-z0-9]$/.exec(ref);
@@ -106,6 +67,7 @@ export function splitSiblingActivates(quests: Quest[], objects: Objects, fix: Fi
         return part;
       });
       q.stages.splice(si, 1, ...parts);
+      for (const m of stagesSplit(rules, q.id, si, parts.length)) fix(m);
       si += parts.length - 1;
       fix(`mission ${q.id} stage ${si - parts.length + 2}: used ${o.ref} ${o.n} times while its siblings stand beside it; now one stage for each of ${take.map((x) => x.id).join(", ")}`);
     }
@@ -121,7 +83,7 @@ export function splitSiblingActivates(quests: Quest[], objects: Objects, fix: Fi
  * the Signal Tower). Dropped when the mission has other stages; its world actions move on, its call goes.
  * Runs before closeMissions, so a talk with the giver that the drop brings to the front is dropped there too.
  */
-export function dropRouteToGiver(quests: Quest[], s: Pick<GameSpec, "npcs" | "regions">, fix: Fix): void {
+export function dropRouteToGiver(quests: Quest[], s: Pick<GameSpec, "npcs" | "regions"> & { rules?: Rule[] }, fix: Fix): void {
   const regionOf = (lm: string) => s.regions.find((r) => r.landmarks.some((l) => l.id === lm))?.id ?? "";
   for (const q of quests) {
     const m = q.mission;
@@ -135,7 +97,7 @@ export function dropRouteToGiver(quests: Quest[], s: Pick<GameSpec, "npcs" | "re
     if (!dest) continue;
     const there = (!!here && dest === here) || (o.type === "reach" && !!district && dest === district && s.regions.some((r) => r.id === dest));
     if (!there) continue;
-    dropStage(q, 0);
+    dropStage(q, 0, { rules: s.rules, fix });
     fix(`mission ${q.id}: its first stage went to ${dest}, where the mission is offered; dropped`);
   }
 }
@@ -188,7 +150,7 @@ export function settleHeldCollects(spec: GameSpec, fix: Fix): void {
       if (!money && !held) continue;
       const why = money ? `the player starts with ${start.get(o.ref)} ${o.ref}, the game's currency` : `the player starts with ${start.get(o.ref)} ${o.ref} and never loses them`;
       if (q.stages.length > 1) {
-        dropStage(q, si, (a) => !((a.do === "spawn_item" || a.do === "give_item") && a.ref === o.ref));
+        dropStage(q, si, { rules: spec.rules, fix, keepBegin: (a) => !((a.do === "spawn_item" || a.do === "give_item") && a.ref === o.ref) });
         si--;
         fix(`mission ${q.id} stage ${si + 2}: collect ${o.n} ${o.ref} was met before it began (${why}); dropped`);
       } else if (q.mission.giver) {

@@ -36,6 +36,7 @@ import { applyTextFixes } from "../text/keys";
 import { stepPhrase } from "../text/templates";
 import { questSummary } from "../text/final";
 import { clip } from "../util/text";
+import { stageRemoved } from "../compile/open/stagedrop";
 
 /** Codes fixed in code, without a model. */
 export const CODE_FIXED: ReadonlySet<ConsistencyFinding["code"]> = new Set(["open.drop_tool", "open.count_unmet", "open.choice_unset"]);
@@ -189,6 +190,7 @@ export function walkToolTiers(spec: GameSpec): { spec: GameSpec; changes: string
         const to = oq.stages[si === 0 ? 1 : si - 1]!;
         to.then = [...to.then, ...st.then];
         oq.stages.splice(si, 1);
+        changes.push(...stageRemoved(out.rules, oq.id, si, "before"));
       }
     }
     if (out && retargeted.size) {
@@ -226,6 +228,7 @@ export function dropRepeatedCrafts(spec: GameSpec): { spec: GameSpec; changes: s
     const to = q.stages[r.stage === 0 ? 1 : r.stage - 1]!;
     to.then = [...to.then, ...st.then];
     q.stages.splice(r.stage, 1);
+    changes.push(...stageRemoved(out.rules, q.id, r.stage, "before"));
     done.add(r.quest);
     changes.push(`quests[${r.quest}].stages[${r.stage}]: making ${r.item} again dropped (mission ${r.first} already had it made)`);
     // Its description must not still ask the player to make it ("craft a Furnace and the Stone Pick").
