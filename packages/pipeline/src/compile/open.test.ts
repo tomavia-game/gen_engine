@@ -609,6 +609,26 @@ describe("open-world compile fills what the design says code owns", () => {
     expect(repairs.some((r) => /one stage for each of calm_bell_a, calm_bell_b, calm_bell_c/.test(r))).toBe(true);
   });
 
+  // Issue #78 (ringside-couriers-12): Tock, at the Signal Tower, opened with a timed "Drive to the Signal Tower".
+  it("a first stage that goes where the mission is offered is dropped (#78)", () => {
+    const a = city();
+    const relays = a.open!.missions!.missions.find((m) => m.id === "m5_relays")!;
+    // captain_marrow gives it, standing at Gull Hall.
+    relays.stages.unshift({ ...relays.stages[0]!, type: "drive", ref: "", to: "gull_hall", n: 1, timer: 2, text: "Drive to Gull Hall", begin: [] } as never);
+    let { spec, repairs } = compile(a);
+    let q = spec.quests.find((x) => x.id === "m5_relays")!;
+    expect(q.stages.map((s) => s.objective.type)).toEqual(["destroy", "escape"]);
+    expect(repairs.some((r) => /m5_relays: its first stage went to gull_hall/.test(r))).toBe(true);
+    // A reach of the giver's own district is over before it starts too; a reach elsewhere stays.
+    relays.stages[0] = { ...relays.stages[0]!, type: "reach", ref: "harbor_row", to: "", timer: 0, text: "Reach Harbor Row" } as never;
+    q = compile(a).spec.quests.find((x) => x.id === "m5_relays")!;
+    expect(q.stages.map((s) => s.objective.type)).toEqual(["destroy", "escape"]);
+    relays.stages[0] = { ...relays.stages[0]!, ref: "palm_heights", text: "Reach Palm Heights" } as never;
+    ({ spec, repairs } = compile(a));
+    q = spec.quests.find((x) => x.id === "m5_relays")!;
+    expect(q.stages.map((s) => s.objective.type)).toEqual(["reach", "destroy", "escape"]);
+  });
+
   it("a timed destroy stage keeps its timer only with its targets together", () => {
     // Spread over one district: gathered at the first one's place, timer kept.
     const a = city();

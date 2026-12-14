@@ -30,7 +30,7 @@ import { districtFor, ensureHome, openBlock, openLayout, placeFor } from "./open
 import { closeMissions, missionMeta, missionQuests, openOrphanGates, openStageText, settleChoices, settleMissionItems, settleRecipeInputs, settleStages, stageExtras } from "./open/missions";
 import { carryShopHeals, closeSandbox, closeSurvival, tierPrice } from "./open/closure";
 import { settleAmmo } from "./open/ammo";
-import { splitSiblingActivates } from "./open/sense";
+import { dropRouteToGiver, splitSiblingActivates } from "./open/sense";
 import { fixSeals, raiseSupply, sealFinale, sealPromised } from "./open/seals";
 import { buildBarks, buildStory, registerEndings } from "./open/story";
 import { arr, bool, clamp, clip, hash, int, num, slug, str, tier, titleCase, uniq, uniqueSlug } from "../util/text";
@@ -740,6 +740,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     if (c.family === "survival" || c.family === "both") closeSurvival(ctx, s, addItem, fix);
     const home = ensureHome(c, ctx, regions, start, fix);
     const open = openBlock(c, ctx, { vehicles, factions }, home);
+    // A mission that opens by going where it is offered loses that stage (issue #78).
+    dropRouteToGiver(quests, { npcs, regions }, fix);
     closeMissions(quests, ctx, { spec: { npcs, regions, items, enemies, bosses, objects, start, player, vehicles, dialogues }, home, startVehicle: open.startVehicle,
       ...(blocks.length ? { drops: new Set(blocks.filter((b) => b.abundance > 0).flatMap((b) => b.drops.map((d) => d.item))), crafted: new Set(recipes.map((r) => r.item)) } : {}) }, fix);
     // A district the story says a mission opens is sealed behind the flag that mission sets (issue #22).
