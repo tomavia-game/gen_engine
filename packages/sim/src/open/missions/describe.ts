@@ -30,6 +30,7 @@ import { rideWords } from "../../guide/ride";
 import { capitalize, count, definite, indefinite, plural, progressOf, sentence } from "../../guide/words";
 import { missions, stageOf } from "./data";
 import { missionDeps } from "./deps";
+import { isLawFaction } from "./objectives";
 import { escortEntity } from "./escort";
 import { offerable } from "./offers";
 import { beginOf, destroyObjects, destroyVehicles, isVehicleId, landmarkPoint, tagged, thingName, type Point } from "./places";
@@ -125,7 +126,8 @@ function lawName(p: Planner, ref: string): string {
 
 function escape(p: Planner, o: Objective): Plan {
   const who = lawName(p, o.ref);
-  if (o.ref) return { text: sentence(`Get out of sight of ${who}`), reason: "", spot: null };
+  // The law's pursuit is its stars (objectives.ts, escaped): losing them is the instruction.
+  if (o.ref && !isLawFaction(p.g, o.ref)) return { text: sentence(`Get out of sight of ${who}`), reason: "", spot: null };
   const n = Math.max(1, o.n);
   const goal = n > 1 ? ` until you are under ${n} stars` : "";
   return { text: sentence(`Lose ${who}${goal}: get out of sight and leave the search circle`), reason: "", spot: null };

@@ -242,21 +242,25 @@ describe("mock API", () => {
     expect((await game()).revisions).toMatchObject({ used: 0, history: [] });
     expect((await game()).revisions?.activeJobId).toBeUndefined();
 
-    // Unproven: fails at the playtest, the version stays.
+    // Unproven: fails at the playtest, the version stays, and it uses an edit (design-review-1 ruling 17).
     const unp = (await call("POST", `/games/${id}/revise`, { editToken: token, prompt: "unproven change" })).body.job as Job;
     vi.setSystemTime((t += 20_000));
     expect((await call("GET", `/jobs/${unp.id}`)).body.job).toMatchObject({ status: "failed", revision: { outcome: "unproven" } });
     expect((await game()).version).toBe(1);
+    expect((await game()).revisions).toMatchObject({ used: 1, history: [{ n: 1, version: 1, prompt: "unproven change", outcome: "unproven", changes: [] }] });
 
-    for (const [word, outcome] of [["nothing", "unchanged"], ["explode", "failed"]] as const) {
+    // Unchanged uses one; a fault is refunded.
+    for (const [word, outcome, used] of [["nothing", "unchanged", 2], ["explode", "failed", 2]] as const) {
       const j = (await call("POST", `/games/${id}/revise`, { editToken: token, prompt: `${word} at all` })).body.job as Job;
       vi.setSystemTime((t += 20_000));
       expect((await call("GET", `/jobs/${j.id}`)).body.job).toMatchObject({ status: "failed", revision: { outcome } });
+      expect((await game()).revisions?.used).toBe(used);
     }
-    expect((await game()).revisions?.used).toBe(0);
+    expect((await game()).revisions?.history.map((h) => h.outcome)).toEqual(["unproven", "unchanged"]);
 
-    // Three published revisions, each a new version with a history entry.
-    for (let n = 1; n <= REVISION_LIMITS.perGame; n++) {
+    // The third counted edit publishes the next version with a history entry.
+    {
+      const n = 3;
       const r = await call("POST", `/games/${id}/revise`, { editToken: token, prompt: `Make the last boss easier, round ${n}` });
       expect(r.status).toBe(200);
       const job = r.body.job as Job;
@@ -267,13 +271,14 @@ describe("mock API", () => {
       expect(mid.stages.some((s) => s.status === "running")).toBe(true);
       vi.setSystemTime((t += 20_000));
       const done = (await call("GET", `/jobs/${job.id}`)).body.job as Job;
-      expect(done).toMatchObject({ status: "done", pct: 100, revision: { outcome: "published", version: n + 1 } });
+      expect(done).toMatchObject({ status: "done", pct: 100, revision: { outcome: "published", version: 2 } });
       expect(done.revision?.changes?.length).toBeGreaterThan(0);
       const g = await game();
-      expect(g.version).toBe(n + 1);
-      expect(g.specUrl).toContain(`v=${n + 1}`);
-      expect(g.revisions).toMatchObject({ used: n, limit: 3 });
-      expect(g.revisions?.history.at(-1)).toMatchObject({ n, version: n + 1, prompt: `Make the last boss easier, round ${n}` });
+      expect(g.version).toBe(2);
+      expect(g.specUrl).toContain("v=2");
+      expect(g.revisions).toMatchObject({ used: 3, limit: 3 });
+      expect(g.revisions?.history.at(-1)).toMatchObject({ n, version: 2, prompt: `Make the last boss easier, round ${n}` });
+      expect(g.revisions?.history.at(-1)?.outcome).toBeUndefined();
     }
     const fourth = await call("POST", `/games/${id}/revise`, { editToken: token, prompt: "One more please" });
     expect(fourth).toMatchObject({ status: 409, body: { code: "revision_limit", error: "You have used all 3 edits for this game." } });

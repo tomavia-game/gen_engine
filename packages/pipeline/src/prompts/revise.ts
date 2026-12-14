@@ -5,7 +5,7 @@
  * changes, so the default path's recorded prompts (elements/identity.test.ts) stay as
  * they are. Each `system` is byte-stable per section and view, so it caches.
  */
-import type { View } from "@gen/spec";
+import { MUSIC_MOODS, SFX_KITS, TREATMENTS, UI_THEMES, type View } from "@gen/spec";
 import { HOUSE } from "./stages";
 import { vocabText } from "./vocab";
 import { stageSkills, type PromptStage } from "./skills";
@@ -27,7 +27,9 @@ Areas (list every area the request touches; most requests touch one or two):
 Rules:
 - "supported" is false only when the request needs something the engine does not have: a different kind of game (a racing game, a card game, a strategy game), multiplayer or online play, a new camera or view, physics puzzles, voice acting or recorded speech, real-world brands or people, or a mechanic that none of the areas above can express. Be generous: anything the areas can express is supported, even when it is a large change.
 - When "supported" is false, "reason" says in one plain sentence to the creator why it cannot be done, and "suggestions" gives one to three short changes they could ask for instead, in their own kind of words ("Make the final boss easier", "Add a shop in the first village"). When it is supported, "reason" is "" and "suggestions" is [].
-- "rename" is true when the request renames a character, place, item, enemy or the game itself.
+- "rename" is true when the request renames a character, place, item, enemy, quest, mission or the game itself. "renames" lists each one: "from" is the current name exactly as the summary writes it, "to" the new name. "renameOnly" is true only when the request asks for nothing but those renames.
+- "concerns" lists the ids (from the summary) of every thing the request is about: a character it names or describes ("the shopkeeper"), a boss, an enemy, an item, a place, a quest or mission. Empty when the request is about the whole game.
+- "adds" is true when the request adds something the game does not have yet.
 - "balance" lists one operation per thing the request wants easier or harder: target "game" (the whole game; ref ""), "boss", "enemy" or "region" with ref set to its id from the game summary; direction easier or harder; amount a_little (the default) or a_lot (only when the request says much, far, a lot or similar). Empty when the request is not about difficulty.
 - When the request is only about difficulty, areas is exactly ["balance"]. When it also adds or changes things (a new enemy that is tougher), list those areas too.
 - Never write numbers for health, damage or speed: directions and amounts only.`;
@@ -77,13 +79,81 @@ ${job}
 ${stageSkills(SECTION_SKILLS[section] ?? "repair", open)}`;
 }
 
-export function reviseUser(o: { briefJson: string; digest: string; request: string; earlier: string[]; part: string; currentJson: string }): string {
+export function reviseUser(o: { briefJson: string; digest: string; request: string; earlier: string[]; part: string; currentJson: string; others?: string }): string {
   return [
     `Design brief:\n${o.briefJson}`,
     `The whole game (ids and essentials):\n${o.digest}`,
     o.earlier.length ? `Changes the creator already made (keep them done):\n${o.earlier.map((e) => `- ${e}`).join("\n")}` : "",
     `The creator's change request:\n"""${o.request}"""`,
+    o.others ? `Other entries of this part, which the request does not concern and which stay as they are (id and name only; refer to them by id, never return them):\n${o.others}` : "",
     `Current entries of the part you edit (${o.part}):\n${o.currentJson}`,
     `Return only what you change or add, and the ids to remove.`,
+  ].filter(Boolean).join("\n\n");
+}
+
+/* ------------------------------------------------- direct text and look edits */
+
+/**
+ * The text editor of a revision that changes words only (revise/direct.ts): it sees the
+ * lines the request concerns, each under its stable key, and returns rewrites by key and
+ * renames. Byte-stable, so it caches.
+ */
+export function reviseTextSystem(): string {
+  return `${HOUSE}
+
+# Your job: reword a finished game
+The game is already made and playable. Its creator asked for a change to its words. You receive the request (and earlier changes they made, which must stay done), the names of the game's characters, places and things, and the lines you may rewrite, each as: key | longest length | current text.
+- Return in "rewrites" only the lines the request changes, each with its key exactly as given and the whole new line. Leave out every line the request does not touch: everything you leave out stays exactly as it is.
+- Keep each line within its longest length. A line that tells the player what to do keeps telling them that, with the same target and place.
+- Only rename a character, place or thing when the request asks for it: put it in "renames" with the current name exactly as listed and the new name. Renames are applied everywhere in code, so do not rewrite lines only to change a name.
+- Never change what the game does: who gives which quest, what a step asks, what an item does. Only words.
+
+${stageSkills("text_repair", false)}`;
+}
+
+export function reviseTextUser(o: { request: string; earlier: string[]; names: string; lines: string }): string {
+  return [
+    o.earlier.length ? `Changes the creator already made (keep them done):\n${o.earlier.map((e) => `- ${e}`).join("\n")}` : "",
+    `The creator's change request:\n"""${o.request}"""`,
+    `Names in the game (id: name):\n${o.names}`,
+    `Lines you may rewrite (key | longest length | current text):\n${o.lines}`,
+    "Return only the lines you change, and any renames the request asks for.",
+  ].filter(Boolean).join("\n\n");
+}
+
+const vocabLines = (t: Record<string, { desc: string; enabled?: boolean }>) => Object.entries(t).filter(([, e]) => e.enabled !== false).map(([k, e]) => `- ${k}: ${e.desc}`).join("\n");
+
+/** The look editor of a revision: art treatment, interface theme, sounds, music moods, region palettes and look tags. */
+export function reviseLookSystem(palettes: string): string {
+  return `${HOUSE}
+
+# Your job: change how a finished game looks and sounds
+The game is already made. Its creator asked for a change to how it looks or sounds. You receive the request and the game's current look: its art treatment, interface theme, sound kit, health display, music moods, each region's palette and the look tags of its characters and things (the words that describe how each looks; the hero is "player").
+- Return "" for every single setting you do not change, and only the regions and things whose look you change.
+- Look tags are short concrete words: colour, body, clothing, one detail. Keep what the request does not change about a thing.
+- Use only the ids listed below.
+
+Art treatments:
+${vocabLines(TREATMENTS)}
+
+Interface themes:
+${vocabLines(UI_THEMES)}
+
+Sound kits:
+${vocabLines(SFX_KITS)}
+
+Music moods:
+${vocabLines(MUSIC_MOODS)}
+
+Palettes:
+${palettes}`;
+}
+
+export function reviseLookUser(o: { request: string; earlier: string[]; current: string }): string {
+  return [
+    o.earlier.length ? `Changes the creator already made (keep them done):\n${o.earlier.map((e) => `- ${e}`).join("\n")}` : "",
+    `The creator's change request:\n"""${o.request}"""`,
+    `The game's look now:\n${o.current}`,
+    "Return only what you change.",
   ].filter(Boolean).join("\n\n");
 }

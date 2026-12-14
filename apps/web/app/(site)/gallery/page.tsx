@@ -11,8 +11,13 @@ export const metadata: Metadata = {
   description: "Every game made in the workshop. Each one plays in your browser.",
 };
 
-export default async function GalleryPage() {
-  const { games, error } = await listPublished(48);
+/** Games on one page. Every finished game is published, so the gallery is read a page at a time. */
+const PAGE = 24;
+
+export default async function GalleryPage({ searchParams }: { searchParams: Promise<{ before?: string }> }) {
+  const raw = Number((await searchParams).before);
+  const before = Number.isInteger(raw) && raw > 0 ? raw : undefined;
+  const { games, next, error } = await listPublished(PAGE, before);
   const now = Date.now();
   return (
     <div className="page">
@@ -23,15 +28,31 @@ export default async function GalleryPage() {
       </header>
 
       {games.length > 0 ? (
-        <div className={styles.grid}>
-          {games.map((g, i) => (
-            <GameCard key={g.id} game={g} now={now} priority={i < 3} />
-          ))}
-        </div>
+        <>
+          <div className={styles.grid}>
+            {games.map((g, i) => (
+              <GameCard key={g.id} game={g} now={now} priority={i < 3} />
+            ))}
+          </div>
+          {next || before ? (
+            <nav className={styles.pages} aria-label="More games">
+              {before ? (
+                <Link href="/gallery" className="btn btn-sepia" data-testid="gallery-newest">
+                  Newest games
+                </Link>
+              ) : null}
+              {next ? (
+                <Link href={`/gallery?before=${next}`} className="btn btn-sepia" data-testid="gallery-older">
+                  Older games <span className="arrow" aria-hidden="true">→</span>
+                </Link>
+              ) : null}
+            </nav>
+          ) : null}
+        </>
       ) : (
         <div className={`parchment ruled ${styles.empty}`}>
-          <h2>{error ? "The gallery is closed for a moment" : "The shelves are bare"}</h2>
-          <p>{error ? "We couldn't load the gallery just now. Try again in a little while." : "No games here yet. Make one and it will be the first."}</p>
+          <h2>{error ? "The gallery is closed for a moment" : before ? "No older games" : "The shelves are bare"}</h2>
+          <p>{error ? "We couldn't load the gallery just now. Try again in a little while." : before ? "You have reached the first game made here." : "No games here yet. Make one and it will be the first."}</p>
           <Link href="/" className="btn btn-seal">
             Make a game <span className="arrow" aria-hidden="true">→</span>
           </Link>

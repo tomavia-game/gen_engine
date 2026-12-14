@@ -19,11 +19,22 @@ import type { VerifyReport } from "./verify";
 
 /** Limits of revising, shared by the server and the web app. */
 export const REVISION_LIMITS = {
-  /** Revisions that may be published per game. Only a published revision counts. */
+  /**
+   * Edit prompts per game (design-review-1 ruling 17: "max 3 edit prompts per game"). Every
+   * prompt that starts a revision job counts, whatever its outcome (see REVISION_COUNTED),
+   * except one that ends by an engine or provider fault ("failed": refunded) and one the
+   * pipeline turns away before any work ("unsupported", "refused"). A request turned away in
+   * the route (validation, the content check, a revision already running, this limit) never
+   * counts. The count is taken in the route when the job is created (an atomic counter, not
+   * the game record, code-review-1 Major 3 and 5) and given back once when the job ends in a
+   * way that does not count.
+   */
   perGame: 3,
+  /** Revision jobs that may ever start for one game: three counted and six given back. Then editing the game is reported broken. */
+  jobsPerGame: 9,
   /** Longest revision request, in characters. */
   promptChars: 400,
-  /** Requests per game per day, counted whatever their outcome, so failed attempts cannot be repeated without end. */
+  /** Requests per game per day that reach the content check, counted whatever their outcome: the outer guard, so refunded attempts cannot be repeated without end. */
   attemptsPerDay: 8,
   /** Lines of "what changed" kept per history entry, and their length. */
   changeLines: 8,
@@ -50,10 +61,18 @@ export type RevisionArea = (typeof REVISION_AREAS)[number];
  *   unsupported  the request asks for something the engine cannot do; nothing was tried
  *   unchanged    the request changed nothing in the game (it already is that way)
  *   unproven     the changed game could not be proved playable; the current version stays
- *   failed       something went wrong on our side; the current version stays
- * Only "published" uses up one of the game's revisions.
+ *   failed       something went wrong on our side (engine or provider); the current version stays
+ * "published", "unproven" and "unchanged" use one of the game's REVISION_LIMITS.perGame
+ * edits (the work was done); "failed" is refunded and "refused" and "unsupported" were turned
+ * away before any work, so those three use none (design-review-1 ruling 17).
  */
 export type RevisionOutcome = "published" | "refused" | "unsupported" | "unchanged" | "unproven" | "failed";
+
+/** The outcomes that use one of a game's edits. */
+export const REVISION_COUNTED: readonly RevisionOutcome[] = ["published", "unproven", "unchanged"];
+
+/** Whether a revision that ended this way used one of the game's edits. */
+export const revisionCounts = (outcome: RevisionOutcome): boolean => REVISION_COUNTED.includes(outcome);
 
 /** Body of POST /api/games/:id/revise. */
 export interface ReviseGameRequest {
@@ -62,19 +81,23 @@ export interface ReviseGameRequest {
   prompt: string;
 }
 
-/** One published revision, as the creator's history shows it. */
+/** One counted edit prompt (see REVISION_COUNTED), as the creator's history shows it. */
 export interface RevisionEntry {
-  /** 1 for the first revision of the game. */
+  /** 1 for the first counted edit of the game. */
   n: number;
-  /** When it was published (ms since the epoch). */
+  /** When it ended (ms since the epoch). */
   at: number;
   /** The creator's request. */
   prompt: string;
-  /** The version of the game it made (GameRecord.version after it). */
+  /** The game's version after the attempt (GameRecord.version); unchanged when nothing was published. */
   version: number;
-  /** What changed, in plain words. */
+  /** What changed, in plain words. Empty when nothing was published. */
   changes: string[];
   areas?: RevisionArea[];
+  /** How it ended. Absent means "published" (entries stored before every counted prompt was listed). */
+  outcome?: RevisionOutcome;
+  /** Player-facing: why nothing was changed, when the outcome is not "published". */
+  reason?: string;
 }
 
 /**
@@ -82,11 +105,11 @@ export interface RevisionEntry {
  * edit token: players who are not the creator see none of it.
  */
 export interface RevisionInfo {
-  /** Published revisions so far. */
+  /** Edit prompts used so far (counted outcomes only, see REVISION_COUNTED). */
   used: number;
   /** REVISION_LIMITS.perGame at the time of the answer. */
   limit: number;
-  /** Published revisions, oldest first. */
+  /** Counted edit prompts, oldest first: published ones and those that ended unproven or unchanged. */
   history: RevisionEntry[];
   /** The job of a revision that is running now, if any; poll GET /api/jobs/:id. */
   activeJobId?: string;
@@ -95,7 +118,7 @@ export interface RevisionInfo {
 /** On Job.revision: this job revises an existing game instead of making a new one. */
 export interface JobRevision {
   gameId: string;
-  /** Which revision of the game this would be (1 to REVISION_LIMITS.perGame). */
+  /** Which counted edit of the game this would be (RevisionInfo.used + 1, so 1 to REVISION_LIMITS.perGame). */
   n: number;
   /** Set when the job has ended. */
   outcome?: RevisionOutcome;
@@ -103,6 +126,8 @@ export interface JobRevision {
   changes?: string[];
   /** Once published: the version it made. */
   version?: number;
+  /** Set when the revision was dropped because the game was changed somewhere else meanwhile (outcome "failed", not counted). */
+  superseded?: boolean;
   /** When the outcome is not "published": what the creator could ask for instead, in plain words. */
   suggestions?: string[];
 }

@@ -21,9 +21,15 @@ export const FEEL = {
   lungeTop: 5.0,
   /**
    * Top view (facing and twin_stick aim): an attack aimed within this many degrees of a hostile
-   * in sight and in range goes to it (combat/aim.ts softLock). Research note 3.2: 15-30 degrees.
+   * in sight and in range goes to it (combat/aim.ts softLock). Research note 3.2: 15-30 degrees; built and
+   * tested at 20. Off (0): regional games play on foot exactly as before until the bots are re-proven with it.
    */
-  aimAssistDeg: 20,
+  aimAssistDeg: 0 as number,
+  /**
+   * A boss's body does no contact damage during its intro and its phase changes (boss/machine.ts). Off: regional
+   * games play on foot exactly as before until the bots are re-proven with each on-foot change (Milestone 2).
+   */
+  bossCalm: false as boolean,
   /** Full arc of melee swings in degrees (top view must be at least 100). */
   sideArcDeg: 160,
   topArcDeg: 130,
