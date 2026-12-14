@@ -4,14 +4,15 @@
  * and build keys into UI commands itself; the HUD only names them, through
  * `controlLabel` with the input's binding profile.
  *
- * One thing the input layer leaves to the HUD: holding Next (V, or RB on a pad)
- * opens the weapon wheel. A tap still cycles weapons in the sim; a hold opens the
+ * One thing the input layer leaves to the HUD: holding Next (V, or RB on a pad, or
+ * whatever Next is bound to: input/inForce.ts `wheelInputs`) opens the weapon wheel. A tap still cycles weapons in the sim; a hold opens the
  * wheel, which freezes the world while the player picks.
  */
 import { useEffect, useRef, type ReactElement } from "react";
 import { useHud } from "../context";
+import { padIndex } from "@gen/spec";
 import { controlLabel, type OpenAction as InputAction } from "../../input/openBindings";
-import { Pad } from "../../input/bindings";
+import { wheelInputs } from "../../input/inForce";
 
 export type OpenAction = "map" | "bag" | "build" | "wheel";
 
@@ -20,7 +21,6 @@ export const INPUT_ACTION: Record<OpenAction, InputAction> = { map: "map", bag: 
 
 /** How long Next must be held before the wheel opens, in ms. */
 export const WHEEL_HOLD_MS = 300;
-const WHEEL_KEYS: ReadonlySet<string> = new Set(["KeyV"]);
 
 const isTextEntry = (el: Element | null) =>
   !!el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || (el as HTMLElement).isContentEditable);
@@ -36,17 +36,20 @@ export function useWheelHold(open: () => void, active: boolean): void {
     let raf = 0;
     let keyDown = false;
     const onDown = (e: KeyboardEvent) => {
-      if (!WHEEL_KEYS.has(e.code) || e.repeat || e.ctrlKey || e.metaKey || e.altKey || isTextEntry(document.activeElement)) return;
+      if (!wheelInputs().keys.has(e.code) || e.repeat || e.ctrlKey || e.metaKey || e.altKey || isTextEntry(document.activeElement)) return;
       keyDown = true;
     };
     const onUp = (e: KeyboardEvent) => {
-      if (WHEEL_KEYS.has(e.code)) keyDown = false;
+      if (wheelInputs().keys.has(e.code)) keyDown = false;
     };
     const pads = typeof navigator !== "undefined" && typeof navigator.getGamepads === "function";
     const poll = () => {
       raf = requestAnimationFrame(poll);
       let held = keyDown;
-      if (pads) for (const p of navigator.getGamepads()) if (p?.connected && p.buttons[Pad.RB]?.pressed) held = true;
+      if (pads) {
+        const buttons = wheelInputs().pad.map(padIndex).filter((i) => i >= 0);
+        for (const p of navigator.getGamepads()) if (p?.connected && buttons.some((i) => p.buttons[i]?.pressed)) held = true;
+      }
       const now = performance.now();
       if (!held) {
         since = 0;
