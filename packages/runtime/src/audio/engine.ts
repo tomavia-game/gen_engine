@@ -13,6 +13,7 @@ import { mixSeed } from "./rng";
 import { SfxEngine } from "./sfx/engine";
 import { EventMapper, type SfxCall } from "./sfx/mapping";
 import { OpenLoops } from "./open/loops";
+import { FireLoops } from "./fire";
 import type { SoundName } from "./sfx/sounds";
 
 export interface AudioOptions {
@@ -58,6 +59,8 @@ export class WebAudioEngine implements AudioEngine {
   private destroyed = false;
   /** Open world: engine, siren and night loops (null for every other game). */
   private loops: OpenLoops | null = null;
+  /** Fire crackle and the burning-vehicle fuse, in every game (anything can burn). */
+  private fire: FireLoops;
   private vehicleKinds = new Map<string, string>();
 
   constructor(private spec: GameSpec, opts: AudioOptions = {}) {
@@ -83,6 +86,7 @@ export class WebAudioEngine implements AudioEngine {
     this.sfxVol.gain.value = volumeCurve(0.9);
     this.sfx.out.connect(this.sfxVol).connect(this.master.input);
 
+    this.fire = new FireLoops(ctx, this.noise, this.sfxVol);
     this.director = new MoodDirector(spec);
     this.mapper = new EventMapper(spec);
     if (spec.open) {
@@ -122,10 +126,13 @@ export class WebAudioEngine implements AudioEngine {
       const key = this.music.tonic;
       for (const c of this.mapper.map(events, state, simTime)) this.playCall(c, now, key);
     }
+    // Every frame: the vehicle blast is matched against the vehicles burning in the state before it.
+    this.mapper.remember(state);
 
     this.updateDuck(state, now);
     this.updateHealth(state, now);
     this.loops?.update(state, now, (ref) => this.vehicleKinds.get(ref) ?? "car");
+    this.fire.update(state, now);
     this.pump();
   }
 
@@ -153,6 +160,7 @@ export class WebAudioEngine implements AudioEngine {
     if (paused) this.music.pause(now);
     else this.music.resume(now);
     this.loops?.setMuted(paused, now);
+    this.fire.setMuted(paused, now);
   }
 
   destroy(): void {
@@ -164,6 +172,7 @@ export class WebAudioEngine implements AudioEngine {
     this.music.stop(now);
     this.sfx.stopAll(now);
     this.loops?.stop(now);
+    this.fire.stop(now);
     const ctx = this.ctx as AudioContext;
     if (typeof ctx.close === "function" && ctx.state !== "closed") void ctx.close().catch(() => {});
   }
