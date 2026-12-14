@@ -16,7 +16,7 @@ function skipping(): GameSpec {
   // A rule, not the talk itself: the sim lets a conversation pass only the stage that was current when it opened
   // (study issue #35), so the fault is given the form that still gets through: the talk closes, the hand-in has
   // moved the quest to the defeat stage, and a rule on the talk's end finishes that stage.
-  spec.rules.push({ id: "skip_boss", on: "dialogue_ended", ref: "miller_talk", n: 0, if: [], do: [{ do: "advance_quest", ref: "the_route", n: 0, at: "", text: "" }] } as GameSpec["rules"][number]);
+  spec.rules.push({ id: "skip_boss", on: "dialogue_ended", ref: "miller_talk", n: 0, if: [], do: [{ do: "advance_quest", ref: "the_route", n: 0, at: "", text: "" }] } as unknown as GameSpec["rules"][number]);
   return spec;
 }
 
