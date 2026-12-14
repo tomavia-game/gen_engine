@@ -94,9 +94,12 @@ export const TOP = {
   /**
    * Regional games: seconds a hit's knockback keeps its full speed before the normal stop, so a
    * contact hit carries the player about one to two body widths clear of what hit them (research
-   * 6.3 #6). Inside FEEL.playerHurtLock, so it never outlasts the loss of control.
+   * 6.3 #6). Inside FEEL.playerHurtLock, so it never outlasts the loss of control. Off (0): at 0.1 two of the
+   * committed gameplay elements lost their proof (packages/pipeline/src/elements/library.test.ts: the bot was
+   * pushed out of reach of a shielded guard on every seed, and a healer never left its first state), so the
+   * push stays as short as it was until the elements and the bots are re-proven with it.
    */
-  knockbackHold: 0.1,
+  knockbackHold: 0,
 } as const;
 
 /* ----------------------------------------------------------------- combat */
