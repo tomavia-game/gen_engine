@@ -35,6 +35,9 @@ interface Noticed {
   first: number;
   dodge: boolean;
   t0?: number;
+  /** A person only: their reaction time to this one (seconds) and how well they knew its kind when it appeared. */
+  react?: number;
+  fam?: number;
 }
 
 interface Option {
@@ -60,6 +63,8 @@ const DT = 0.05;
 
 export class Combat {
   private noticed = new Map<string, Noticed>();
+  /** With a person at the controls: how well the warnings acted on right now are known (0..1). */
+  familiar = 0;
   private nextAttack = 0;
   private nextShot = 0;
   private lastHeal = -999;
@@ -267,26 +272,38 @@ export class Combat {
 
     // What the bot has noticed: telegraphs and shots seen for longer than its reaction time.
     const live = new Set<string>();
-    const notice = (key: string, chance: number): boolean => {
+    const human = bot.human;
+    let famSum = 0;
+    let famN = 0;
+    const notice = (key: string, chance: number, kind = ""): boolean => {
       live.add(key);
       let n = this.noticed.get(key);
       if (!n) {
-        n = { first: t, dodge: bot.rng.next() < chance };
+        if (human) {
+          // A person: how well this kind of warning is known decides whether it is caught and how fast.
+          const f = human.see(kind || key);
+          n = { first: t, dodge: human.rng.next() < human.noticeChance(f), react: human.reactionFor(f), fam: f };
+        } else n = { first: t, dodge: bot.rng.next() < chance };
         this.noticed.set(key, n);
       }
-      return n.dodge && t - n.first >= sk.reaction * 60;
+      const ok = n.dodge && t - n.first >= (n.react ?? sk.reaction) * 60;
+      if (ok && n.fam !== undefined) {
+        famSum += n.fam;
+        famN++;
+      }
+      return ok;
     };
     const tells: Tell[] = [];
     const shots: EntityView[] = [];
     for (const e of st.entities) {
       if (e.kind === "projectile") {
-        if (bot.hostileShots.has(e.id) && Math.hypot(e.x - px, e.y - me.y) < 12 && notice(`s${e.id}`, sk.dodge)) shots.push(e);
+        if (bot.hostileShots.has(e.id) && Math.hypot(e.x - px, e.y - me.y) < 12 && notice(`s${e.id}`, sk.dodge, "shot")) shots.push(e);
         continue;
       }
       if (!e.telegraphs.length || e.kind === "player") continue;
       e.telegraphs.forEach((tg, i) => {
         const key = `t${e.id}:${i}:${tg.shape}`;
-        if (!notice(key, sk.dodge)) return;
+        if (!notice(key, sk.dodge, `${e.ref}:${e.anim}:${tg.shape}`)) return;
         // Tells fill linearly: their rate so far says how long is left.
         const n = this.noticed.get(key)!;
         n.t0 ??= tg.t;
@@ -297,6 +314,7 @@ export class Combat {
       });
     }
     for (const k of this.noticed.keys()) if (!live.has(k)) this.noticed.delete(k);
+    this.familiar = famN ? famSum / famN : 0;
 
     // Targeting: the boss in a fight, pylons while it is shielded, healers and spawners before the rest.
     const reach = bot.meleeReach();

@@ -1,7 +1,7 @@
 {
  "version": 1,
  "style": "Hand-painted storybook 2D game art: soft gouache and watercolor texture, clean readable silhouette, thin dark warm-brown ink outline of even weight, gentle three-tone shading with light from the upper left, rich slightly muted colors. No text, no watermark, no ground shadow, no scenery.",
- "generatedAt": "2026-12-03T02:25:30.865Z",
+ "generatedAt": "2026-12-14T06:57:50.354Z",
  "assets": [
   {
    "id": "chr_alien_kid",
@@ -127925,6 +127925,339 @@
    }
   },
   {
+   "id": "fx_debris_metal",
+   "kind": "effect",
+   "name": "Metal Debris",
+   "tags": [
+    "debris",
+    "metal",
+    "wreckage",
+    "scrap",
+    "pieces",
+    "scorched",
+    "grey",
+    "car",
+    "explosion",
+    "vfx"
+   ],
+   "desc": "Eight scorched pieces of a destroyed vehicle, thrown out by an explosion one at a time.",
+   "biomes": [],
+   "file": "effect/fx_debris_metal.webp",
+   "w": 512,
+   "h": 256,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "px": 64,
+      "py": 64
+     },
+     {
+      "x": 128,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "px": 64,
+      "py": 64
+     },
+     {
+      "x": 256,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "px": 64,
+      "py": 64
+     },
+     {
+      "x": 384,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "px": 64,
+      "py": 64
+     },
+     {
+      "x": 0,
+      "y": 128,
+      "w": 128,
+      "h": 128,
+      "px": 64,
+      "py": 64
+     },
+     {
+      "x": 128,
+      "y": 128,
+      "w": 128,
+      "h": 128,
+      "px": 64,
+      "py": 64
+     },
+     {
+      "x": 256,
+      "y": 128,
+      "w": 128,
+      "h": 128,
+      "px": 64,
+      "py": 64
+     },
+     {
+      "x": 384,
+      "y": 128,
+      "w": 128,
+      "h": 128,
+      "px": 64,
+      "py": 64
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "none",
+   "hue": 18,
+   "hueShare": 0.865,
+   "colors": [
+    "#281a15",
+    "#473a35",
+    "#775748",
+    "#977867",
+    "#a84636"
+   ],
+   "roles": [
+    "effect",
+    "debris",
+    "metal"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_fx_debris_metal#0",
+    "batch": "fb_state_fx"
+   }
+  },
+  {
+   "id": "fx_debris_stone",
+   "kind": "effect",
+   "name": "Stone Debris",
+   "tags": [
+    "debris",
+    "stone",
+    "rock",
+    "rubble",
+    "chunks",
+    "chips",
+    "grey",
+    "broken",
+    "wall",
+    "vfx"
+   ],
+   "desc": "Eight chunks and chips of broken stone, thrown out when rock or a wall breaks.",
+   "biomes": [],
+   "file": "effect/fx_debris_stone.webp",
+   "w": 512,
+   "h": 256,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "px": 64,
+      "py": 64
+     },
+     {
+      "x": 128,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "px": 64,
+      "py": 64
+     },
+     {
+      "x": 256,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "px": 64,
+      "py": 64
+     },
+     {
+      "x": 384,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "px": 64,
+      "py": 64
+     },
+     {
+      "x": 0,
+      "y": 128,
+      "w": 128,
+      "h": 128,
+      "px": 64,
+      "py": 64
+     },
+     {
+      "x": 128,
+      "y": 128,
+      "w": 128,
+      "h": 128,
+      "px": 64,
+      "py": 64
+     },
+     {
+      "x": 256,
+      "y": 128,
+      "w": 128,
+      "h": 128,
+      "px": 64,
+      "py": 64
+     },
+     {
+      "x": 384,
+      "y": 128,
+      "w": 128,
+      "h": 128,
+      "px": 64,
+      "py": 64
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.216,
+   "colors": [
+    "#c6b6aa",
+    "#6a6665",
+    "#958c86",
+    "#432a1d",
+    "#f4d6ba"
+   ],
+   "roles": [
+    "effect",
+    "debris",
+    "stone"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_fx_debris_stone#0",
+    "batch": "fb_state_fx"
+   }
+  },
+  {
+   "id": "fx_debris_wood",
+   "kind": "effect",
+   "name": "Wood Debris",
+   "tags": [
+    "debris",
+    "wood",
+    "wooden",
+    "planks",
+    "splinters",
+    "pieces",
+    "brown",
+    "broken",
+    "crate",
+    "vfx"
+   ],
+   "desc": "Eight pieces of broken wood, thrown out when something wooden is smashed.",
+   "biomes": [],
+   "file": "effect/fx_debris_wood.webp",
+   "w": 512,
+   "h": 256,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "px": 64,
+      "py": 64
+     },
+     {
+      "x": 128,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "px": 64,
+      "py": 64
+     },
+     {
+      "x": 256,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "px": 64,
+      "py": 64
+     },
+     {
+      "x": 384,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "px": 64,
+      "py": 64
+     },
+     {
+      "x": 0,
+      "y": 128,
+      "w": 128,
+      "h": 128,
+      "px": 64,
+      "py": 64
+     },
+     {
+      "x": 128,
+      "y": 128,
+      "w": 128,
+      "h": 128,
+      "px": 64,
+      "py": 64
+     },
+     {
+      "x": 256,
+      "y": 128,
+      "w": 128,
+      "h": 128,
+      "px": 64,
+      "py": 64
+     },
+     {
+      "x": 384,
+      "y": 128,
+      "w": 128,
+      "h": 128,
+      "px": 64,
+      "py": 64
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "none",
+   "hue": 24,
+   "hueShare": 0.996,
+   "colors": [
+    "#472616",
+    "#784528",
+    "#e8a559",
+    "#a86638",
+    "#cb8448"
+   ],
+   "roles": [
+    "effect",
+    "debris",
+    "wood"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_fx_debris_wood#0",
+    "batch": "fb_state_fx"
+   }
+  },
+  {
    "id": "fx_dust_cloud",
    "kind": "effect",
    "name": "Dust Cloud",
@@ -128033,6 +128366,122 @@
    }
   },
   {
+   "id": "fx_explosion_seq",
+   "kind": "effect",
+   "name": "Explosion Sequence",
+   "tags": [
+    "explosion",
+    "fireball",
+    "blast",
+    "fire",
+    "smoke",
+    "orange",
+    "yellow",
+    "flipbook",
+    "sequence",
+    "vfx"
+   ],
+   "desc": "A fuel explosion as eight frames, from the flash to the last wisps of smoke.",
+   "biomes": [],
+   "file": "effect/fx_explosion_seq.webp",
+   "w": 1024,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 256,
+      "h": 256,
+      "px": 128,
+      "py": 128
+     },
+     {
+      "x": 256,
+      "y": 0,
+      "w": 256,
+      "h": 256,
+      "px": 128,
+      "py": 128
+     },
+     {
+      "x": 512,
+      "y": 0,
+      "w": 256,
+      "h": 256,
+      "px": 128,
+      "py": 128
+     },
+     {
+      "x": 768,
+      "y": 0,
+      "w": 256,
+      "h": 256,
+      "px": 128,
+      "py": 128
+     },
+     {
+      "x": 0,
+      "y": 256,
+      "w": 256,
+      "h": 256,
+      "px": 128,
+      "py": 128
+     },
+     {
+      "x": 256,
+      "y": 256,
+      "w": 256,
+      "h": 256,
+      "px": 128,
+      "py": 128
+     },
+     {
+      "x": 512,
+      "y": 256,
+      "w": 256,
+      "h": 256,
+      "px": 128,
+      "py": 128
+     },
+     {
+      "x": 768,
+      "y": 256,
+      "w": 256,
+      "h": 256,
+      "px": 128,
+      "py": 128
+     }
+    ]
+   },
+   "tiles": 3,
+   "facing": "none",
+   "hue": 19,
+   "hueShare": 0.589,
+   "colors": [
+    "#776966",
+    "#968a87",
+    "#584a45",
+    "#b5aba6",
+    "#f97717"
+   ],
+   "light": {
+    "r": 4,
+    "color": "#ffb040"
+   },
+   "roles": [
+    "effect",
+    "explosion",
+    "flipbook",
+    "fire"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_fx_explosion_seq#0",
+    "batch": "fb_state_fx"
+   }
+  },
+  {
    "id": "fx_fire_burst",
    "kind": "effect",
    "name": "Fire Burst",
@@ -128086,6 +128535,106 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "effects_1#0",
     "batch": "fx"
+   }
+  },
+  {
+   "id": "fx_fire_loop",
+   "kind": "effect",
+   "name": "Fire Loop",
+   "tags": [
+    "fire",
+    "flame",
+    "burning",
+    "loop",
+    "orange",
+    "yellow",
+    "red",
+    "flipbook",
+    "vfx",
+    "blaze"
+   ],
+   "desc": "A flame that loops over six frames: the base stays put and the tips change.",
+   "biomes": [],
+   "file": "effect/fx_fire_loop.webp",
+   "w": 1152,
+   "h": 256,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 256,
+      "px": 96,
+      "py": 256
+     },
+     {
+      "x": 192,
+      "y": 0,
+      "w": 192,
+      "h": 256,
+      "px": 96,
+      "py": 256
+     },
+     {
+      "x": 384,
+      "y": 0,
+      "w": 192,
+      "h": 256,
+      "px": 96,
+      "py": 256
+     },
+     {
+      "x": 576,
+      "y": 0,
+      "w": 192,
+      "h": 256,
+      "px": 96,
+      "py": 256
+     },
+     {
+      "x": 768,
+      "y": 0,
+      "w": 192,
+      "h": 256,
+      "px": 96,
+      "py": 256
+     },
+     {
+      "x": 960,
+      "y": 0,
+      "w": 192,
+      "h": 256,
+      "px": 96,
+      "py": 256
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "none",
+   "hue": 34,
+   "hueShare": 0.952,
+   "colors": [
+    "#f6870a",
+    "#fab817",
+    "#692909",
+    "#e85816",
+    "#fce776"
+   ],
+   "light": {
+    "r": 2.5,
+    "color": "#ff9040"
+   },
+   "roles": [
+    "effect",
+    "fire",
+    "flipbook",
+    "loop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_fx_fire_loop#0",
+    "batch": "fb_state_fx"
    }
   },
   {
@@ -128878,6 +129427,78 @@
    }
   },
   {
+   "id": "fx_scorch",
+   "kind": "effect",
+   "name": "Scorch Marks",
+   "tags": [
+    "scorch",
+    "burn",
+    "mark",
+    "decal",
+    "ground",
+    "black",
+    "brown",
+    "soot",
+    "explosion",
+    "top view"
+   ],
+   "desc": "Three burn marks on the ground seen straight down, left where something exploded or burned.",
+   "biomes": [],
+   "file": "effect/fx_scorch.webp",
+   "w": 768,
+   "h": 256,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 256,
+      "h": 256,
+      "px": 128,
+      "py": 128
+     },
+     {
+      "x": 256,
+      "y": 0,
+      "w": 256,
+      "h": 256,
+      "px": 128,
+      "py": 128
+     },
+     {
+      "x": 512,
+      "y": 0,
+      "w": 256,
+      "h": 256,
+      "px": 128,
+      "py": 128
+     }
+    ]
+   },
+   "tiles": 3,
+   "facing": "none",
+   "hue": 18,
+   "hueShare": 0.766,
+   "colors": [
+    "#271b18",
+    "#573628",
+    "#8b6654",
+    "#a88573",
+    "#6e4e40"
+   ],
+   "roles": [
+    "effect",
+    "scorch",
+    "decal",
+    "top"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_fx_scorch#1",
+    "batch": "fb_state_fx"
+   }
+  },
+  {
    "id": "fx_shadow_burst",
    "kind": "effect",
    "name": "Shadow Burst",
@@ -129263,6 +129884,101 @@
    }
   },
   {
+   "id": "fx_smoke_seq",
+   "kind": "effect",
+   "name": "Smoke Puff Sequence",
+   "tags": [
+    "smoke",
+    "puff",
+    "cloud",
+    "grey",
+    "soft",
+    "flipbook",
+    "sequence",
+    "vfx",
+    "steam",
+    "plume"
+   ],
+   "desc": "One puff of smoke growing and thinning over six frames, neutral grey for tinting.",
+   "biomes": [],
+   "file": "effect/fx_smoke_seq.webp",
+   "w": 1152,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 192,
+      "px": 96,
+      "py": 96
+     },
+     {
+      "x": 192,
+      "y": 0,
+      "w": 192,
+      "h": 192,
+      "px": 96,
+      "py": 96
+     },
+     {
+      "x": 384,
+      "y": 0,
+      "w": 192,
+      "h": 192,
+      "px": 96,
+      "py": 96
+     },
+     {
+      "x": 576,
+      "y": 0,
+      "w": 192,
+      "h": 192,
+      "px": 96,
+      "py": 96
+     },
+     {
+      "x": 768,
+      "y": 0,
+      "w": 192,
+      "h": 192,
+      "px": 96,
+      "py": 96
+     },
+     {
+      "x": 960,
+      "y": 0,
+      "w": 192,
+      "h": 192,
+      "px": 96,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "none",
+   "hue": 0,
+   "hueShare": 0,
+   "colors": [
+    "#a7a7a7",
+    "#888888",
+    "#c6c6c6",
+    "#676767",
+    "#e1e1e1"
+   ],
+   "roles": [
+    "effect",
+    "smoke",
+    "flipbook"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_fx_smoke_seq#0",
+    "batch": "fb_state_fx"
+   }
+  },
+  {
    "id": "fx_spark_shower",
    "kind": "effect",
    "name": "Spark Shower",
@@ -129540,6 +130256,102 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "effects_2#0",
     "batch": "fx"
+   }
+  },
+  {
+   "id": "fx_water_blast",
+   "kind": "effect",
+   "name": "Water Blast",
+   "tags": [
+    "water",
+    "splash",
+    "blast",
+    "column",
+    "spray",
+    "white",
+    "blue",
+    "flipbook",
+    "sequence",
+    "vfx"
+   ],
+   "desc": "A column of white water going up and falling back over six frames, for something that blows up on water.",
+   "biomes": [],
+   "file": "effect/fx_water_blast.webp",
+   "w": 1152,
+   "h": 256,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 256,
+      "px": 96,
+      "py": 256
+     },
+     {
+      "x": 192,
+      "y": 0,
+      "w": 192,
+      "h": 256,
+      "px": 96,
+      "py": 256
+     },
+     {
+      "x": 384,
+      "y": 0,
+      "w": 192,
+      "h": 256,
+      "px": 96,
+      "py": 256
+     },
+     {
+      "x": 576,
+      "y": 0,
+      "w": 192,
+      "h": 256,
+      "px": 96,
+      "py": 256
+     },
+     {
+      "x": 768,
+      "y": 0,
+      "w": 192,
+      "h": 256,
+      "px": 96,
+      "py": 256
+     },
+     {
+      "x": 960,
+      "y": 0,
+      "w": 192,
+      "h": 256,
+      "px": 96,
+      "py": 256
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "none",
+   "hue": 203,
+   "hueShare": 0.207,
+   "colors": [
+    "#d7d9d7",
+    "#f7f2eb",
+    "#87a8ba",
+    "#766659",
+    "#678ba6"
+   ],
+   "roles": [
+    "effect",
+    "splash",
+    "flipbook",
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_fx_water_blast#0",
+    "batch": "fb_state_fx"
    }
   },
   {
@@ -153515,6 +154327,248 @@
    }
   },
   {
+   "id": "veh_wreck_bike_dirs",
+   "kind": "vehicle",
+   "name": "Burnt Bike Hulk",
+   "tags": [
+    "wreck",
+    "burnt",
+    "hulk",
+    "bike",
+    "vehicle",
+    "destroyed",
+    "charred",
+    "soot",
+    "rust",
+    "black",
+    "brown",
+    "directional",
+    "debris"
+   ],
+   "desc": "Wrecked vehicle for every bike of that size class, in the six views of a vehicle sheet: burnt-out motorbike wreck standing upright on flat tyres, a dead hulk: frame and tank burnt to soot black and rust brown, seat burnt away to springs, handlebars bent, no rider.",
+   "biomes": [],
+   "file": "vehicle/veh_wreck_bike_dirs.webp",
+   "w": 1671,
+   "h": 336,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 11,
+      "w": 188,
+      "h": 325,
+      "px": 94,
+      "py": 325
+     },
+     {
+      "x": 190,
+      "y": 52,
+      "w": 255,
+      "h": 284,
+      "px": 128,
+      "py": 284
+     },
+     {
+      "x": 447,
+      "y": 112,
+      "w": 377,
+      "h": 224,
+      "px": 189,
+      "py": 224
+     },
+     {
+      "x": 826,
+      "y": 32,
+      "w": 282,
+      "h": 304,
+      "px": 141,
+      "py": 304
+     },
+     {
+      "x": 1110,
+      "y": 0,
+      "w": 175,
+      "h": 336,
+      "px": 88,
+      "py": 336
+     }
+    ],
+    "top": [
+     {
+      "x": 1287,
+      "y": 152,
+      "w": 384,
+      "h": 184,
+      "px": 192,
+      "py": 92
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 11,
+      "w": 188,
+      "h": 325,
+      "px": 94,
+      "py": 325
+     }
+    ],
+    "wreck": [
+     {
+      "x": 190,
+      "y": 52,
+      "w": 255,
+      "h": 284,
+      "px": 128,
+      "py": 284
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "none",
+   "hue": 20,
+   "hueShare": 0.76,
+   "colors": [
+    "#271b15",
+    "#483429",
+    "#775747",
+    "#a77559",
+    "#b89886"
+   ],
+   "roles": [
+    "wreck",
+    "bike",
+    "dirs"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_wreck_bike_dirs#0",
+    "batch": "fb_state_wrecks"
+   },
+   "dirs": 5
+  },
+  {
+   "id": "veh_wreck_boat_dirs",
+   "kind": "vehicle",
+   "name": "Burnt Boat Hulk",
+   "tags": [
+    "wreck",
+    "burnt",
+    "hulk",
+    "boat",
+    "vehicle",
+    "destroyed",
+    "charred",
+    "soot",
+    "rust",
+    "black",
+    "brown",
+    "directional",
+    "debris"
+   ],
+   "desc": "Wrecked vehicle for every boat of that size class, in the six views of a vehicle sheet: burnt-out small motorboat wreck, a dead hulk: hull scorched soot black and grey with charred planks, windscreen gone, deck burnt through in places, sitting low.",
+   "biomes": [],
+   "file": "vehicle/veh_wreck_boat_dirs.webp",
+   "w": 1677,
+   "h": 316,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 32,
+      "w": 190,
+      "h": 284,
+      "px": 95,
+      "py": 284
+     },
+     {
+      "x": 192,
+      "y": 57,
+      "w": 249,
+      "h": 259,
+      "px": 125,
+      "py": 259
+     },
+     {
+      "x": 443,
+      "y": 178,
+      "w": 378,
+      "h": 138,
+      "px": 189,
+      "py": 138
+     },
+     {
+      "x": 823,
+      "y": 42,
+      "w": 286,
+      "h": 274,
+      "px": 143,
+      "py": 274
+     },
+     {
+      "x": 1111,
+      "y": 0,
+      "w": 180,
+      "h": 316,
+      "px": 90,
+      "py": 316
+     }
+    ],
+    "top": [
+     {
+      "x": 1293,
+      "y": 158,
+      "w": 384,
+      "h": 158,
+      "px": 192,
+      "py": 79
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 32,
+      "w": 190,
+      "h": 284,
+      "px": 95,
+      "py": 284
+     }
+    ],
+    "wreck": [
+     {
+      "x": 192,
+      "y": 57,
+      "w": 249,
+      "h": 259,
+      "px": 125,
+      "py": 259
+     }
+    ]
+   },
+   "tiles": 2.6,
+   "facing": "none",
+   "hue": 22,
+   "hueShare": 0.586,
+   "colors": [
+    "#1a1614",
+    "#463b35",
+    "#685448",
+    "#866a57",
+    "#a68b76"
+   ],
+   "roles": [
+    "wreck",
+    "boat",
+    "dirs"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_wreck_boat_dirs#0",
+    "batch": "fb_state_wrecks"
+   },
+   "dirs": 5
+  },
+  {
    "id": "veh_wreck_car",
    "kind": "vehicle",
    "name": "Burnt Car",
@@ -153578,6 +154632,369 @@
     "sheet": "veh_wrecks#0",
     "batch": "vehicles"
    }
+  },
+  {
+   "id": "veh_wreck_car_dirs",
+   "kind": "vehicle",
+   "name": "Burnt Car Hulk",
+   "tags": [
+    "wreck",
+    "burnt",
+    "hulk",
+    "car",
+    "vehicle",
+    "destroyed",
+    "charred",
+    "soot",
+    "rust",
+    "black",
+    "brown",
+    "directional",
+    "debris"
+   ],
+   "desc": "Wrecked vehicle for every car of that size class, in the six views of a vehicle sheet: burnt-out four-door car wreck, a dead hulk: paint burnt away to soot black and rust brown, every window gone, all four tyres flat, bonnet buckled upward, roof sagging in the middle.",
+   "biomes": [],
+   "file": "vehicle/veh_wreck_car_dirs.webp",
+   "w": 1789,
+   "h": 243,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 16,
+      "w": 200,
+      "h": 227,
+      "px": 100,
+      "py": 227
+     },
+     {
+      "x": 202,
+      "y": 13,
+      "w": 305,
+      "h": 230,
+      "px": 153,
+      "py": 230
+     },
+     {
+      "x": 509,
+      "y": 77,
+      "w": 380,
+      "h": 166,
+      "px": 190,
+      "py": 166
+     },
+     {
+      "x": 891,
+      "y": 11,
+      "w": 307,
+      "h": 232,
+      "px": 154,
+      "py": 232
+     },
+     {
+      "x": 1200,
+      "y": 0,
+      "w": 203,
+      "h": 243,
+      "px": 102,
+      "py": 243
+     }
+    ],
+    "top": [
+     {
+      "x": 1405,
+      "y": 55,
+      "w": 384,
+      "h": 188,
+      "px": 192,
+      "py": 94
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 16,
+      "w": 200,
+      "h": 227,
+      "px": 100,
+      "py": 227
+     }
+    ],
+    "wreck": [
+     {
+      "x": 202,
+      "y": 13,
+      "w": 305,
+      "h": 230,
+      "px": 153,
+      "py": 230
+     }
+    ]
+   },
+   "tiles": 1.9,
+   "facing": "none",
+   "hue": 19,
+   "hueShare": 0.858,
+   "colors": [
+    "#281b14",
+    "#674738",
+    "#876757",
+    "#b88667",
+    "#a7643b"
+   ],
+   "roles": [
+    "wreck",
+    "car",
+    "dirs"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_wreck_car_dirs#0",
+    "batch": "fb_state_wrecks"
+   },
+   "dirs": 5
+  },
+  {
+   "id": "veh_wreck_cart_dirs",
+   "kind": "vehicle",
+   "name": "Burnt Cart Hulk",
+   "tags": [
+    "wreck",
+    "burnt",
+    "hulk",
+    "cart",
+    "vehicle",
+    "destroyed",
+    "charred",
+    "soot",
+    "rust",
+    "black",
+    "brown",
+    "directional",
+    "debris"
+   ],
+   "desc": "Wrecked vehicle for every cart of that size class, in the six views of a vehicle sheet: burnt-out wooden wagon wreck with no horse, a dead hulk: charred black timber frame, canvas cover burnt away to a few bare hoops, one wheel broken so it leans.",
+   "biomes": [],
+   "file": "vehicle/veh_wreck_cart_dirs.webp",
+   "w": 1826,
+   "h": 343,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 223,
+      "h": 343,
+      "px": 112,
+      "py": 343
+     },
+     {
+      "x": 225,
+      "y": 1,
+      "w": 280,
+      "h": 342,
+      "px": 140,
+      "py": 342
+     },
+     {
+      "x": 507,
+      "y": 92,
+      "w": 377,
+      "h": 251,
+      "px": 189,
+      "py": 251
+     },
+     {
+      "x": 886,
+      "y": 7,
+      "w": 316,
+      "h": 336,
+      "px": 158,
+      "py": 336
+     },
+     {
+      "x": 1204,
+      "y": 26,
+      "w": 236,
+      "h": 317,
+      "px": 118,
+      "py": 317
+     }
+    ],
+    "top": [
+     {
+      "x": 1442,
+      "y": 137,
+      "w": 384,
+      "h": 206,
+      "px": 192,
+      "py": 103
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 223,
+      "h": 343,
+      "px": 112,
+      "py": 343
+     }
+    ],
+    "wreck": [
+     {
+      "x": 225,
+      "y": 1,
+      "w": 280,
+      "h": 342,
+      "px": 140,
+      "py": 342
+     }
+    ]
+   },
+   "tiles": 2.2,
+   "facing": "none",
+   "hue": 18,
+   "hueShare": 0.829,
+   "colors": [
+    "#382a26",
+    "#684636",
+    "#986648",
+    "#b88867",
+    "#150d0b"
+   ],
+   "roles": [
+    "wreck",
+    "cart",
+    "dirs"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_wreck_cart_dirs#0",
+    "batch": "fb_state_wrecks"
+   },
+   "dirs": 5
+  },
+  {
+   "id": "veh_wreck_hover_dirs",
+   "kind": "vehicle",
+   "name": "Burnt Hover Hulk",
+   "tags": [
+    "wreck",
+    "burnt",
+    "hulk",
+    "hover",
+    "vehicle",
+    "destroyed",
+    "charred",
+    "soot",
+    "rust",
+    "black",
+    "brown",
+    "directional",
+    "debris"
+   ],
+   "desc": "Wrecked vehicle for every hover of that size class, in the six views of a vehicle sheet: burnt-out hover car wreck with no wheels resting flat on its belly, a dead hulk: rounded body burnt to soot black and dull grey, canopy glass gone, thruster pads dark and cracked.",
+   "biomes": [],
+   "file": "vehicle/veh_wreck_hover_dirs.webp",
+   "w": 1946,
+   "h": 259,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 252,
+      "h": 258,
+      "px": 126,
+      "py": 258
+     },
+     {
+      "x": 254,
+      "y": 22,
+      "w": 321,
+      "h": 237,
+      "px": 161,
+      "py": 237
+     },
+     {
+      "x": 577,
+      "y": 79,
+      "w": 383,
+      "h": 180,
+      "px": 192,
+      "py": 180
+     },
+     {
+      "x": 962,
+      "y": 27,
+      "w": 321,
+      "h": 232,
+      "px": 161,
+      "py": 232
+     },
+     {
+      "x": 1285,
+      "y": 17,
+      "w": 276,
+      "h": 242,
+      "px": 138,
+      "py": 242
+     }
+    ],
+    "top": [
+     {
+      "x": 1563,
+      "y": 0,
+      "w": 383,
+      "h": 259,
+      "px": 192,
+      "py": 130
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 252,
+      "h": 258,
+      "px": 126,
+      "py": 258
+     }
+    ],
+    "wreck": [
+     {
+      "x": 254,
+      "y": 22,
+      "w": 321,
+      "h": 237,
+      "px": 161,
+      "py": 237
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "none",
+   "hue": 18,
+   "hueShare": 0.688,
+   "colors": [
+    "#251b17",
+    "#473a36",
+    "#68544a",
+    "#977867",
+    "#975847"
+   ],
+   "roles": [
+    "wreck",
+    "hover",
+    "dirs"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_wreck_hover_dirs#0",
+    "batch": "fb_state_wrecks"
+   },
+   "dirs": 5
   },
   {
    "id": "veh_wreck_truck",
@@ -153644,6 +155061,127 @@
     "sheet": "veh_wrecks#0",
     "batch": "vehicles"
    }
+  },
+  {
+   "id": "veh_wreck_truck_dirs",
+   "kind": "vehicle",
+   "name": "Burnt Truck Hulk",
+   "tags": [
+    "wreck",
+    "burnt",
+    "hulk",
+    "truck",
+    "vehicle",
+    "destroyed",
+    "charred",
+    "soot",
+    "rust",
+    "black",
+    "brown",
+    "directional",
+    "debris"
+   ],
+   "desc": "Wrecked vehicle for every heavy of that size class, in the six views of a vehicle sheet: burnt-out box truck wreck, a dead hulk: cab and cargo box burnt to soot black and rust brown, windows gone, tyres flat, cargo box panels buckled and its roof caved in.",
+   "biomes": [],
+   "file": "vehicle/veh_wreck_truck_dirs.webp",
+   "w": 1639,
+   "h": 294,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 157,
+      "h": 294,
+      "px": 79,
+      "py": 294
+     },
+     {
+      "x": 159,
+      "y": 11,
+      "w": 272,
+      "h": 283,
+      "px": 136,
+      "py": 283
+     },
+     {
+      "x": 433,
+      "y": 92,
+      "w": 353,
+      "h": 202,
+      "px": 177,
+      "py": 202
+     },
+     {
+      "x": 788,
+      "y": 17,
+      "w": 291,
+      "h": 277,
+      "px": 146,
+      "py": 277
+     },
+     {
+      "x": 1081,
+      "y": 0,
+      "w": 172,
+      "h": 294,
+      "px": 86,
+      "py": 294
+     }
+    ],
+    "top": [
+     {
+      "x": 1255,
+      "y": 122,
+      "w": 384,
+      "h": 172,
+      "px": 192,
+      "py": 86
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 157,
+      "h": 294,
+      "px": 79,
+      "py": 294
+     }
+    ],
+    "wreck": [
+     {
+      "x": 159,
+      "y": 11,
+      "w": 272,
+      "h": 283,
+      "px": 136,
+      "py": 283
+     }
+    ]
+   },
+   "tiles": 2.8,
+   "facing": "none",
+   "hue": 20,
+   "hueShare": 0.82,
+   "colors": [
+    "#261b15",
+    "#58443a",
+    "#876857",
+    "#b78767",
+    "#854b2b"
+   ],
+   "roles": [
+    "wreck",
+    "heavy",
+    "dirs"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_wreck_truck_dirs#0",
+    "batch": "fb_state_wrecks"
+   },
+   "dirs": 5
   },
   {
    "id": "crt_alien_grazer",

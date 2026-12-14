@@ -1,0 +1,132 @@
+{
+ "job": "fb_veh_wreck_boat_dirs",
+ "group": "fb_state_wrecks",
+ "attempt": 0,
+ "problems": [
+  "view heights 442/402/217/426/492 differ too much"
+ ],
+ "assets": [
+  {
+   "id": "veh_wreck_boat_dirs",
+   "kind": "vehicle",
+   "name": "Burnt Boat Hulk",
+   "tags": [
+    "wreck",
+    "burnt",
+    "hulk",
+    "boat",
+    "vehicle",
+    "destroyed",
+    "charred",
+    "soot",
+    "rust",
+    "black",
+    "brown",
+    "directional",
+    "debris"
+   ],
+   "desc": "Wrecked vehicle for every boat of that size class, in the six views of a vehicle sheet: burnt-out small motorboat wreck, a dead hulk: hull scorched soot black and grey with charred planks, windscreen gone, deck burnt through in places, sitting low.",
+   "biomes": [],
+   "file": "vehicle/veh_wreck_boat_dirs.webp",
+   "w": 1677,
+   "h": 316,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 32,
+      "w": 190,
+      "h": 284,
+      "px": 95,
+      "py": 284
+     },
+     {
+      "x": 192,
+      "y": 57,
+      "w": 249,
+      "h": 259,
+      "px": 125,
+      "py": 259
+     },
+     {
+      "x": 443,
+      "y": 178,
+      "w": 378,
+      "h": 138,
+      "px": 189,
+      "py": 138
+     },
+     {
+      "x": 823,
+      "y": 42,
+      "w": 286,
+      "h": 274,
+      "px": 143,
+      "py": 274
+     },
+     {
+      "x": 1111,
+      "y": 0,
+      "w": 180,
+      "h": 316,
+      "px": 90,
+      "py": 316
+     }
+    ],
+    "top": [
+     {
+      "x": 1293,
+      "y": 158,
+      "w": 384,
+      "h": 158,
+      "px": 192,
+      "py": 79
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 32,
+      "w": 190,
+      "h": 284,
+      "px": 95,
+      "py": 284
+     }
+    ],
+    "wreck": [
+     {
+      "x": 192,
+      "y": 57,
+      "w": 249,
+      "h": 259,
+      "px": 125,
+      "py": 259
+     }
+    ]
+   },
+   "tiles": 2.6,
+   "facing": "none",
+   "hue": 22,
+   "hueShare": 0.586,
+   "colors": [
+    "#1a1614",
+    "#463b35",
+    "#685448",
+    "#866a57",
+    "#a68b76"
+   ],
+   "roles": [
+    "wreck",
+    "boat",
+    "dirs"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_wreck_boat_dirs#0",
+    "batch": "fb_state_wrecks"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-14T06:57:24.224Z"
+}
