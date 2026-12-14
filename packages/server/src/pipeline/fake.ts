@@ -320,6 +320,16 @@ function fakeCard(spec: GameSpec, mature: boolean): ReferenceCard {
 
 export const fakeBuildReference = async (bundle: GameBundle): Promise<ReferenceCard> => fakeCard(bundle.spec, !!bundle.spec.meta.mature);
 
+/**
+ * The fake re-verification: a game whose title holds "unprovable" is not proved; any other
+ * comes back with one balance number moved, as a re-balance on a newer build would.
+ */
+export const fakeReverify = async (bundle: GameBundle): Promise<{ ok: boolean; bundle?: GameBundle; notes: string[] }> => {
+  if (/unprovable/i.test(bundle.spec.meta.title)) return { ok: false, notes: ["fake verification: not proved"] };
+  if (bundle.balance["fake.rebalanced"] === 1) return { ok: true, bundle, notes: ["fake verification: nothing to change"] };
+  return { ok: true, bundle: { ...bundle, balance: { ...bundle.balance, "fake.rebalanced": 1 } }, notes: ["fake verification: balance changed"] };
+};
+
 /** The fake reference check: published fixture games of the same kind and view count as close; mature ones only for a mature game. */
 function fakeReuse(card: ReferenceCard, library: ReferenceCard[]): ReuseNote | undefined {
   const close = library.filter((c) => c.what.kind === card.what.kind && c.what.view === card.what.view && c.what.family === card.what.family && (card.mature || !c.mature));

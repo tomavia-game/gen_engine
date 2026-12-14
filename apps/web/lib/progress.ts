@@ -4,6 +4,7 @@
  * Kept free of React and the DOM so it can be unit tested.
  */
 import type { Job, Reveal, StageStatus } from "@gen/spec";
+import { NOTE_GROUP_CAP, noteLines } from "./notes";
 
 /** The end-to-end target the product promises: about six minutes from start to a playable game. */
 export const TARGET_MS = 360_000;
@@ -161,22 +162,19 @@ export function mergeReveal(prev: Reveal | undefined, next: Reveal): Reveal {
   };
 }
 
-/* ------------------------------------------------------------ what the build changed */
+/* ------------------------------------------------------------ what the build changed and reused */
+// The notes themselves are built in notes.ts (one list for every source); these two read single groups.
 
 /** At most this many change lines are shown; the rest are summed up in one more line. */
-export const CHANGES_SHOWN = 8;
+export const CHANGES_SHOWN = NOTE_GROUP_CAP - 1;
 
 /**
  * What the build changed from the game as planned to make it playable (`Job.changes`: content the
- * prompt asked for that was cut, places and missions cut, missions made simpler), ready to list for
- * the creator once the game is done. Empty while the job runs and when nothing was changed.
+ * prompt asked for that was cut, places and missions cut, missions made simpler), as the progress
+ * screen lists it once the game is done. Empty while the job runs and when nothing was changed.
  */
 export function buildChanges(job: Pick<Job, "status" | "changes">): string[] {
-  if (job.status !== "done") return [];
-  const lines = [...new Set((job.changes ?? []).map((c) => c.trim()).filter(Boolean))];
-  if (lines.length <= CHANGES_SHOWN) return lines;
-  const more = lines.length - CHANGES_SHOWN;
-  return [...lines.slice(0, CHANGES_SHOWN), `And ${more} more change${more === 1 ? "" : "s"} like these.`];
+  return noteLines(job as Job, "changes");
 }
 
 /**
@@ -186,4 +184,15 @@ export function buildChanges(job: Pick<Job, "status" | "changes">): string[] {
  */
 export function opensGameItself(job: Pick<Job, "status" | "gameId" | "changes">): boolean {
   return job.status === "done" && !!job.gameId && buildChanges(job).length === 0;
+}
+
+/** At most this many reuse lines are shown. */
+export const REUSE_SHOWN = NOTE_GROUP_CAP;
+
+/**
+ * What the finished game reused from similar published games (`Job.reuse.lines`), as listed under
+ * "Built on games like it". Empty while the job runs and when nothing was reused.
+ */
+export function reuseLines(job: Pick<Job, "status" | "reuse">): string[] {
+  return noteLines(job as Job, "reuse");
 }

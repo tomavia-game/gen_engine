@@ -1,0 +1,20 @@
+The Extra Roll — Deliver bread across the farms and bring the Extra Roll to Supper Tray.
+top | 4 regions | 0 enemies | 0 bosses | 4 npcs | 2 quests | 26 dialogue nodes | 5 rules
+verify ok=true errors=0 warns=8 repairRounds=1 compileRepairs=3
+checklist 8/8
+time 130.1s (pipeline 126.1s) | cost $0.6045 | images 1
+timings brief=32.8s skeleton_fighters=2.9s encounters=3.3s brief_extras=10.2s skeleton_people=16.4s skeleton_regions=18.0s titlecard=24.7s skeleton_logic=28.5s skeleton=28.6s asset_match=3.2s tables=3.9s rules=11.6s narrative=29.1s comprehension=1.7s verify_static=6.1s verify_full=8.8s repair_skeleton=34.2s
+routing gpt-6-luna / gpt-6.2-sol / gpt-6.2-astra
+warn dialogue.unreachable_node dialogues[0].nodes[1]: Node repeat of ada_orders is never reached from a start or another node.
+warn dialogue.unreachable_node dialogues[0].nodes[2]: Node find_twist of ada_orders is never reached from a start or another node.
+warn dialogue.unreachable_node dialogues[0].nodes[3]: Node deliver_twist of ada_orders is never reached from a start or another node.
+warn flag.unused quests[0].stages[5].then[0]: Flag "kennel_yard_open" is set but nothing reads it, so it has no effect.
+warn flag.unused quests[0].rewards[0]: Flag "button_fed" is set but nothing reads it, so it has no effect.
+warn flag.unused quests[1].rewards[0]: Flag "bread_stamps_found" is set but nothing reads it, so it has no effect.
+warn flag.unused dialogues[0].nodes[0].do[2]: Flag "ada_packed" is set but nothing reads it, so it has no effect.
+warn flag.unused dialogues[1].nodes[0].do[4]: Flag "dot_served" is set but nothing reads it, so it has no effect.
+note mission comprehension first: not run
+note comprehension: first pass (goal ok, first step ok, place ok)
+note text checks: 1 problems before, 0 lines rewritten by the model, 0 left after rewrite and templates
+note text repair skipped: behind schedule
+note visual check skipped: no screenshots

@@ -1,0 +1,25 @@
+Wren on Twelve — Climb the clock tower, ride its moving hands, and ring the Bell Rope.
+side | 4 regions | 4 enemies | 1 bosses | 2 npcs | 1 quests | 13 dialogue nodes | 5 rules
+verify ok=true errors=0 warns=11 repairRounds=0 compileRepairs=1
+checklist 9/9
+time 102.8s (pipeline 98.8s) | cost $0.4988 | images 0
+timings brief=34.8s brief_extras=7.4s encounters=8.5s skeleton_fighters=13.0s skeleton_people=14.3s skeleton_logic=15.7s skeleton_regions=17.9s skeleton=17.9s asset_match=4.5s tables=5.1s rules=8.9s narrative=21.5s comprehension=0.8s verify_static=0.1s verify_full=22.8s
+routing gpt-6-luna / gpt-6.2-sol / gpt-6.2-astra
+warn region.layout_beats regions[1].beats: hand_shaft is a side_vertical region but none of its beats suit that layout.
+warn dialogue.unreachable_node dialogues[0].nodes[2]: Node reach_spring_loft of ada_dialogue is never reached from a start or another node.
+warn flag.unused quests[0].stages[3].then[0]: Flag "spring_ram_beaten" is set but nothing reads it, so it has no effect.
+warn rule.never_fires rules[1]: Rule tame_tin_wren never fires in any order of play: rule tame_tin_wren must fire (on flag_set chose_tame) ← flag chose_tame is set at dialogues[1].nodes[1].choices[0].do[0] ← node choose_tin_wren of dialogue pip_dialogue is never reached (its start or choice conditions never hold).
+warn rule.never_fires rules[2]: Rule release_tin_wren never fires in any order of play: rule release_tin_wren must fire (on flag_set chose_release) ← flag chose_release is set at dialogues[1].nodes[1].choices[1].do[0] ← node choose_tin_wren of dialogue pip_dialogue is never reached (its start or choice conditions never hold).
+warn item.unobtainable items[6]: Nothing gives the player whet_button: no treasure beat, chest, drop, shop, start item or give_item names it.
+warn item.key_unused items[2]: Key bell_key opens nothing: no gate names it.
+warn progress.teach_order regions[0].beats[9]: The teach beat for dash in winder_row can be reached before the player has dash.
+warn progress.teach_order regions[1].beats[9]: The teach beat for double_jump in hand_shaft can be reached before the player has double_jump.
+warn playtest.opening_hard regions[2]: In its first 183s the low-skill bot fell 1 time in dial_ward (seed 47526): a first-time player meets a fight there they cannot yet take.
+warn balance.boss_window bosses[0]: After auto-balance (hp x1.65, damage x0.43) the fight with brass_rook is won in 51s at 73% of the player's health; the target is 40-120s and 30-70%.
+note mission comprehension first: not run
+note comprehension: first pass (goal ok, first step ok, place ok)
+note text checks: 0 problems before, 0 lines rewritten by the model, 0 left after rewrite and templates
+note simplified to make it playable: side quests cut: collect_shell_pins; 1 optional beats cut; slip_spring: a second chest with it removed from winder_row; kick_spring: a second chest with it removed from hand_shaft; 4 gates opened
+note text: 1 things the player cannot get any more (Whet Button) are no longer promised
+note changed: A quest was cut to make the game playable: "Find 5 Shell Pins".
+note visual check skipped: no screenshots
