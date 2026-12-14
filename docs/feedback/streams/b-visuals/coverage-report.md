@@ -11,88 +11,11 @@ Every SimEvent kind and value, Flag key and Anim value has a row.
 
 Every probe and source check passes.
 
-Rows: 213. Cells: 301 probes, 279 source checks, 469 waivers, 229 gaps.
+Rows: 213. Cells: 353 probes, 361 source checks, 518 waivers, 46 gaps.
 
 ## Gaps by presenter
 
-### r2d (35)
-
-- `event:destruct:intact` (planned): planned destruct stage: no presenter reads it yet
-- `event:destruct:dented` (planned): planned destruct stage: no presenter reads it yet
-- `event:destruct:smoking` (planned): planned destruct stage: no presenter reads it yet
-- `event:destruct:burning` (planned): planned destruct stage: no presenter reads it yet
-- `event:destruct:wreck` (planned): planned destruct stage: no presenter reads it yet
-- `event:destruct:gone` (planned): planned destruct stage: no presenter reads it yet
-- `visual:world.explosion`: new visual state world.explosion: no presentation decided
-- `visual:object.broken`: new visual state object.broken: no presentation decided
-- `visual:object.open`: new visual state object.open: no presentation decided
-- `visual:object.closed`: new visual state object.closed: no presentation decided
-- `visual:object.on`: new visual state object.on: no presentation decided
-- `visual:object.off`: new visual state object.off: no presentation decided
-- `visual:block.cracked`: new visual state block.cracked: no presentation decided
-- `visual:block.mined`: new visual state block.mined: no presentation decided
-- `visual:enemy.hurt`: new visual state enemy.hurt: no presentation decided
-- `visual:enemy.tell`: new visual state enemy.tell: no presentation decided
-- `visual:enemy.dead`: new visual state enemy.dead: no presentation decided
-- `visual:enemy.burning`: new visual state enemy.burning: no presentation decided
-- `visual:enemy.chilled`: new visual state enemy.chilled: no presentation decided
-- `visual:enemy.poisoned`: new visual state enemy.poisoned: no presentation decided
-- `visual:enemy.shocked`: new visual state enemy.shocked: no presentation decided
-- `visual:boss.hurt`: new visual state boss.hurt: no presentation decided
-- `visual:boss.tell`: new visual state boss.tell: no presentation decided
-- `visual:boss.dead`: new visual state boss.dead: no presentation decided
-- `visual:boss.phase`: new visual state boss.phase: no presentation decided
-- `visual:boss.enraged`: new visual state boss.enraged: no presentation decided
-- `visual:boss.burning`: new visual state boss.burning: no presentation decided
-- `visual:boss.chilled`: new visual state boss.chilled: no presentation decided
-- `visual:boss.poisoned`: new visual state boss.poisoned: no presentation decided
-- `visual:player.hurt`: new visual state player.hurt: no presentation decided
-- `visual:player.dead`: new visual state player.dead: no presentation decided
-- `visual:player.burning`: new visual state player.burning: no presentation decided
-- `visual:player.chilled`: new visual state player.chilled: no presentation decided
-- `visual:player.poisoned`: new visual state player.poisoned: no presentation decided
-- `visual:player.shocked`: new visual state player.shocked: no presentation decided
-
-### r3d (36)
-
-- `event:move_fx:wall_jump`: render3d/fx.ts has no wall_jump case (falls to default) and Renderer3D does not call onJump for it: add dust at the wall and the jump squash
-- `event:destruct:intact` (planned): planned destruct stage: no presenter reads it yet
-- `event:destruct:dented` (planned): planned destruct stage: no presenter reads it yet
-- `event:destruct:smoking` (planned): planned destruct stage: no presenter reads it yet
-- `event:destruct:burning` (planned): planned destruct stage: no presenter reads it yet
-- `event:destruct:wreck` (planned): planned destruct stage: no presenter reads it yet
-- `event:destruct:gone` (planned): planned destruct stage: no presenter reads it yet
-- `visual:world.explosion`: new visual state world.explosion: no presentation decided
-- `visual:object.broken`: new visual state object.broken: no presentation decided
-- `visual:object.open`: new visual state object.open: no presentation decided
-- `visual:object.closed`: new visual state object.closed: no presentation decided
-- `visual:object.on`: new visual state object.on: no presentation decided
-- `visual:object.off`: new visual state object.off: no presentation decided
-- `visual:block.cracked`: new visual state block.cracked: no presentation decided
-- `visual:block.mined`: new visual state block.mined: no presentation decided
-- `visual:enemy.hurt`: new visual state enemy.hurt: no presentation decided
-- `visual:enemy.tell`: new visual state enemy.tell: no presentation decided
-- `visual:enemy.dead`: new visual state enemy.dead: no presentation decided
-- `visual:enemy.burning`: new visual state enemy.burning: no presentation decided
-- `visual:enemy.chilled`: new visual state enemy.chilled: no presentation decided
-- `visual:enemy.poisoned`: new visual state enemy.poisoned: no presentation decided
-- `visual:enemy.shocked`: new visual state enemy.shocked: no presentation decided
-- `visual:boss.hurt`: new visual state boss.hurt: no presentation decided
-- `visual:boss.tell`: new visual state boss.tell: no presentation decided
-- `visual:boss.dead`: new visual state boss.dead: no presentation decided
-- `visual:boss.phase`: new visual state boss.phase: no presentation decided
-- `visual:boss.enraged`: new visual state boss.enraged: no presentation decided
-- `visual:boss.burning`: new visual state boss.burning: no presentation decided
-- `visual:boss.chilled`: new visual state boss.chilled: no presentation decided
-- `visual:boss.poisoned`: new visual state boss.poisoned: no presentation decided
-- `visual:player.hurt`: new visual state player.hurt: no presentation decided
-- `visual:player.dead`: new visual state player.dead: no presentation decided
-- `visual:player.burning`: new visual state player.burning: no presentation decided
-- `visual:player.chilled`: new visual state player.chilled: no presentation decided
-- `visual:player.poisoned`: new visual state player.poisoned: no presentation decided
-- `visual:player.shocked`: new visual state player.shocked: no presentation decided
-
-### open3d (54)
+### open3d (29)
 
 - `event:vehicle:wreck`: the fuse swaps the directional car for the legacy single-view wreck card (the car seems to turn on the spot) with a few procedural flames; needs the body charred in place keeping its heading, large flames, a dark smoke column and a flicker light (P3)
 - `event:vehicle:skid`: no tyre smoke or skid marks on a skid
@@ -103,14 +26,14 @@ Rows: 213. Cells: 301 probes, 279 source checks, 469 waivers, 229 gaps.
 - `event:secret`: the secret's glint just goes out (explore.ts foundIds): add a burst and a light where it was found
 - `event:building:enter`: going in or out of an ordinary building shows nothing at the door (no door swing, no fade)
 - `event:building:leave`: going in or out of an ordinary building shows nothing at the door (no door swing, no fade)
-- `event:destruct:intact` (planned): planned: show the intact stage change (P3)
-- `event:destruct:dented` (planned): planned: show the dented stage change (P3)
-- `event:destruct:smoking` (planned): planned: show the smoking stage change (P3)
-- `event:destruct:burning` (planned): planned: show the burning stage change (P3)
-- `event:destruct:wreck` (planned): planned: show the wreck stage change (P3)
-- `event:destruct:gone` (planned): planned: show the gone stage change (P3)
-- `flag:Wrecked` (planned): planned: the husk that stays, charred in its heading on a scorch mark (P3)
+- `event:destruct:intact`: planned: show the intact stage change (P3)
+- `event:destruct:dented`: planned: show the dented stage change (P3)
+- `event:destruct:smoking`: planned: show the smoking stage change (P3)
+- `event:destruct:burning`: planned: show the burning stage change (P3)
+- `event:destruct:wreck`: planned: show the wreck stage change (P3)
+- `event:destruct:gone`: planned: show the gone stage change (P3)
 - `flag:Owned`: the player's own vehicle is not marked in 3D (the 2D fallback lights its headlights at night)
+- `flag:Wrecked`: planned: the husk that stays, charred in its heading on a scorch mark (P3)
 - `flag:Wrecking`: the fuse: legacy single-view wreck card and a few flames (the 'rotated car'); needs charring in place, large flames, a smoke column (P3)
 - `flag:Sneaking`: the sneaking player looks the same: add a crouch (lower, slower bob) or a dimmed body
 - `anim:dead@vehicle`: the hulk that stays reads as the legacy single-view wreck card (the 'rotated' car), not charred in its own heading, with no scorch mark or dying smoke (P3)
@@ -119,48 +42,23 @@ Rows: 213. Cells: 301 probes, 279 source checks, 469 waivers, 229 gaps.
 - `visual:vehicle.burning`: the fuse swaps in the legacy single-view wreck card (the 'rotated car'); needs char in place, large flames, a smoke column, flicker light (P3)
 - `visual:vehicle.explode`: only the generic explosion (glow, rings, sparks, a little smoke): no white flash, fireball, debris that lands, rising smoke column, or vehicle-sized shake (P3)
 - `visual:vehicle.wreck`: the vehicle is removed after the blast today; when the hulk stays it draws as the legacy single-view card: needs a charred, crumpled body in its heading, a scorch decal, thin smoke (P3)
-- `visual:world.explosion`: new visual state world.explosion: no presentation decided
-- `visual:object.broken`: new visual state object.broken: no presentation decided
-- `visual:object.open`: new visual state object.open: no presentation decided
-- `visual:object.closed`: new visual state object.closed: no presentation decided
-- `visual:object.on`: new visual state object.on: no presentation decided
-- `visual:object.off`: new visual state object.off: no presentation decided
-- `visual:block.cracked`: new visual state block.cracked: no presentation decided
-- `visual:block.mined`: new visual state block.mined: no presentation decided
-- `visual:enemy.hurt`: new visual state enemy.hurt: no presentation decided
-- `visual:enemy.tell`: new visual state enemy.tell: no presentation decided
-- `visual:enemy.dead`: new visual state enemy.dead: no presentation decided
-- `visual:enemy.burning`: new visual state enemy.burning: no presentation decided
-- `visual:enemy.chilled`: new visual state enemy.chilled: no presentation decided
-- `visual:enemy.poisoned`: new visual state enemy.poisoned: no presentation decided
-- `visual:enemy.shocked`: new visual state enemy.shocked: no presentation decided
-- `visual:boss.hurt`: new visual state boss.hurt: no presentation decided
-- `visual:boss.tell`: new visual state boss.tell: no presentation decided
-- `visual:boss.dead`: new visual state boss.dead: no presentation decided
-- `visual:boss.phase`: new visual state boss.phase: no presentation decided
-- `visual:boss.enraged`: new visual state boss.enraged: no presentation decided
-- `visual:boss.burning`: new visual state boss.burning: no presentation decided
-- `visual:boss.chilled`: new visual state boss.chilled: no presentation decided
-- `visual:boss.poisoned`: new visual state boss.poisoned: no presentation decided
-- `visual:player.hurt`: new visual state player.hurt: no presentation decided
-- `visual:player.dead`: new visual state player.dead: no presentation decided
-- `visual:player.burning`: new visual state player.burning: no presentation decided
-- `visual:player.chilled`: new visual state player.chilled: no presentation decided
-- `visual:player.poisoned`: new visual state player.poisoned: no presentation decided
-- `visual:player.shocked`: new visual state player.shocked: no presentation decided
+- `visual:player.burning`: the burning tint: drawn on the body in the overhead and chase cameras, but in first person the body is hidden and nothing shows it: add a screen-edge tint or tint the hands (render3d/viewmodel.ts)
+- `visual:player.chilled`: the chill tint: drawn on the body in the overhead and chase cameras, but in first person the body is hidden and nothing shows it: add a screen-edge tint or tint the hands (render3d/viewmodel.ts)
+- `visual:player.poisoned`: the poison tint: drawn on the body in the overhead and chase cameras, but in first person the body is hidden and nothing shows it: add a screen-edge tint or tint the hands (render3d/viewmodel.ts)
+- `visual:player.shocked`: the stun wobble and stars: drawn on the body in the overhead and chase cameras, but in first person the body is hidden and nothing shows it: add a screen-edge tint or tint the hands (render3d/viewmodel.ts)
 
-### open2d (46)
+### open2d (17)
 
 - `event:vehicle:wreck`: draws the legacy three-quarter wreck art upright in a top-down world, darkened, with a flicker light; needs the derived top-down char, flames and a smoke column (P4)
 - `event:vehicle:skid`: no tyre smoke or skid marks on a skid
 - `event:crash`: a crash shows nothing at the impact (render2d Fx has no crash case): add sparks, dust and shake scaled by speed
-- `event:destruct:intact` (planned): planned: show the intact stage change (P4)
-- `event:destruct:dented` (planned): planned: show the dented stage change (P4)
-- `event:destruct:smoking` (planned): planned: show the smoking stage change (P4)
-- `event:destruct:burning` (planned): planned: show the burning stage change (P4)
-- `event:destruct:wreck` (planned): planned: show the wreck stage change (P4)
-- `event:destruct:gone` (planned): planned: show the gone stage change (P4)
-- `flag:Wrecked` (planned): planned: as open3d in the 2D fallback (P4)
+- `event:destruct:intact`: planned: show the intact stage change (P4)
+- `event:destruct:dented`: planned: show the dented stage change (P4)
+- `event:destruct:smoking`: planned: show the smoking stage change (P4)
+- `event:destruct:burning`: planned: show the burning stage change (P4)
+- `event:destruct:wreck`: planned: show the wreck stage change (P4)
+- `event:destruct:gone`: planned: show the gone stage change (P4)
+- `flag:Wrecked`: planned: as open3d in the 2D fallback (P4)
 - `flag:Wrecking`: the fuse: legacy upright wreck art, darkened, a flicker light; needs top-down char, flames, smoke (P4)
 - `anim:dead@vehicle`: the hulk draws the legacy three-quarter wreck art upright; needs the derived top-down char and a scorch decal (P4)
 - `visual:vehicle.dented`: no dents or scuffs in the 2D fallback (P4)
@@ -168,99 +66,6 @@ Rows: 213. Cells: 301 probes, 279 source checks, 469 waivers, 229 gaps.
 - `visual:vehicle.burning`: legacy upright wreck art, darkened; needs top-down char, flames, smoke (P4)
 - `visual:vehicle.explode`: only the generic explosion: no fireball, debris or scorch (P4)
 - `visual:vehicle.wreck`: as open3d in the 2D fallback (P4)
-- `visual:world.explosion`: new visual state world.explosion: no presentation decided
-- `visual:object.broken`: new visual state object.broken: no presentation decided
-- `visual:object.open`: new visual state object.open: no presentation decided
-- `visual:object.closed`: new visual state object.closed: no presentation decided
-- `visual:object.on`: new visual state object.on: no presentation decided
-- `visual:object.off`: new visual state object.off: no presentation decided
-- `visual:block.cracked`: new visual state block.cracked: no presentation decided
-- `visual:block.mined`: new visual state block.mined: no presentation decided
-- `visual:enemy.hurt`: new visual state enemy.hurt: no presentation decided
-- `visual:enemy.tell`: new visual state enemy.tell: no presentation decided
-- `visual:enemy.dead`: new visual state enemy.dead: no presentation decided
-- `visual:enemy.burning`: new visual state enemy.burning: no presentation decided
-- `visual:enemy.chilled`: new visual state enemy.chilled: no presentation decided
-- `visual:enemy.poisoned`: new visual state enemy.poisoned: no presentation decided
-- `visual:enemy.shocked`: new visual state enemy.shocked: no presentation decided
-- `visual:boss.hurt`: new visual state boss.hurt: no presentation decided
-- `visual:boss.tell`: new visual state boss.tell: no presentation decided
-- `visual:boss.dead`: new visual state boss.dead: no presentation decided
-- `visual:boss.phase`: new visual state boss.phase: no presentation decided
-- `visual:boss.enraged`: new visual state boss.enraged: no presentation decided
-- `visual:boss.burning`: new visual state boss.burning: no presentation decided
-- `visual:boss.chilled`: new visual state boss.chilled: no presentation decided
-- `visual:boss.poisoned`: new visual state boss.poisoned: no presentation decided
-- `visual:player.hurt`: new visual state player.hurt: no presentation decided
-- `visual:player.dead`: new visual state player.dead: no presentation decided
-- `visual:player.burning`: new visual state player.burning: no presentation decided
-- `visual:player.chilled`: new visual state player.chilled: no presentation decided
-- `visual:player.poisoned`: new visual state player.poisoned: no presentation decided
-- `visual:player.shocked`: new visual state player.shocked: no presentation decided
-
-### audio (29)
-
-- `visual:world.explosion`: new visual state world.explosion: no presentation decided
-- `visual:object.broken`: new visual state object.broken: no presentation decided
-- `visual:object.open`: new visual state object.open: no presentation decided
-- `visual:object.closed`: new visual state object.closed: no presentation decided
-- `visual:object.on`: new visual state object.on: no presentation decided
-- `visual:object.off`: new visual state object.off: no presentation decided
-- `visual:block.cracked`: new visual state block.cracked: no presentation decided
-- `visual:block.mined`: new visual state block.mined: no presentation decided
-- `visual:enemy.hurt`: new visual state enemy.hurt: no presentation decided
-- `visual:enemy.tell`: new visual state enemy.tell: no presentation decided
-- `visual:enemy.dead`: new visual state enemy.dead: no presentation decided
-- `visual:enemy.burning`: new visual state enemy.burning: no presentation decided
-- `visual:enemy.chilled`: new visual state enemy.chilled: no presentation decided
-- `visual:enemy.poisoned`: new visual state enemy.poisoned: no presentation decided
-- `visual:enemy.shocked`: new visual state enemy.shocked: no presentation decided
-- `visual:boss.hurt`: new visual state boss.hurt: no presentation decided
-- `visual:boss.tell`: new visual state boss.tell: no presentation decided
-- `visual:boss.dead`: new visual state boss.dead: no presentation decided
-- `visual:boss.phase`: new visual state boss.phase: no presentation decided
-- `visual:boss.enraged`: new visual state boss.enraged: no presentation decided
-- `visual:boss.burning`: new visual state boss.burning: no presentation decided
-- `visual:boss.chilled`: new visual state boss.chilled: no presentation decided
-- `visual:boss.poisoned`: new visual state boss.poisoned: no presentation decided
-- `visual:player.hurt`: new visual state player.hurt: no presentation decided
-- `visual:player.dead`: new visual state player.dead: no presentation decided
-- `visual:player.burning`: new visual state player.burning: no presentation decided
-- `visual:player.chilled`: new visual state player.chilled: no presentation decided
-- `visual:player.poisoned`: new visual state player.poisoned: no presentation decided
-- `visual:player.shocked`: new visual state player.shocked: no presentation decided
-
-### hud (29)
-
-- `visual:world.explosion`: new visual state world.explosion: no presentation decided
-- `visual:object.broken`: new visual state object.broken: no presentation decided
-- `visual:object.open`: new visual state object.open: no presentation decided
-- `visual:object.closed`: new visual state object.closed: no presentation decided
-- `visual:object.on`: new visual state object.on: no presentation decided
-- `visual:object.off`: new visual state object.off: no presentation decided
-- `visual:block.cracked`: new visual state block.cracked: no presentation decided
-- `visual:block.mined`: new visual state block.mined: no presentation decided
-- `visual:enemy.hurt`: new visual state enemy.hurt: no presentation decided
-- `visual:enemy.tell`: new visual state enemy.tell: no presentation decided
-- `visual:enemy.dead`: new visual state enemy.dead: no presentation decided
-- `visual:enemy.burning`: new visual state enemy.burning: no presentation decided
-- `visual:enemy.chilled`: new visual state enemy.chilled: no presentation decided
-- `visual:enemy.poisoned`: new visual state enemy.poisoned: no presentation decided
-- `visual:enemy.shocked`: new visual state enemy.shocked: no presentation decided
-- `visual:boss.hurt`: new visual state boss.hurt: no presentation decided
-- `visual:boss.tell`: new visual state boss.tell: no presentation decided
-- `visual:boss.dead`: new visual state boss.dead: no presentation decided
-- `visual:boss.phase`: new visual state boss.phase: no presentation decided
-- `visual:boss.enraged`: new visual state boss.enraged: no presentation decided
-- `visual:boss.burning`: new visual state boss.burning: no presentation decided
-- `visual:boss.chilled`: new visual state boss.chilled: no presentation decided
-- `visual:boss.poisoned`: new visual state boss.poisoned: no presentation decided
-- `visual:player.hurt`: new visual state player.hurt: no presentation decided
-- `visual:player.dead`: new visual state player.dead: no presentation decided
-- `visual:player.burning`: new visual state player.burning: no presentation decided
-- `visual:player.chilled`: new visual state player.chilled: no presentation decided
-- `visual:player.poisoned`: new visual state player.poisoned: no presentation decided
-- `visual:player.shocked`: new visual state player.shocked: no presentation decided
 
 ## Full table
 
@@ -275,7 +80,7 @@ Rows: 213. Cells: 301 probes, 279 source checks, 469 waivers, 229 gaps.
 | `event:move_fx:double_jump` | probe fx2: 5 particles | probe fx3: 1 particles | probe fx3: 1 particles | probe fx2: 5 particles | probe audio: double_jump | waived: movement feedback lives in the world |
 | `event:move_fx:land` | probe fx2: 8 particles | probe fx3: 8 particles | probe fx3: 8 particles | probe fx2: 8 particles | probe audio: land | waived: movement feedback lives in the world |
 | `event:move_fx:dash` | probe fx2: 7 particles | probe fx3: 7 particles | probe fx3: 7 particles | probe fx2: 7 particles | probe audio: dash | waived: movement feedback lives in the world |
-| `event:move_fx:wall_jump` | probe fx2: 6 particles | **GAP**: render3d/fx.ts has no wall_jump case (falls to default) and Renderer3D does not call onJump for it: add dust at the wall and the jump squash | waived: side view only: open worlds are top view | waived: side view only: open worlds are top view | probe audio: wall_jump | waived: movement feedback lives in the world |
+| `event:move_fx:wall_jump` | probe fx2: 6 particles | probe fx3: 7 particles | waived: side view only: open worlds are top view | waived: side view only: open worlds are top view | probe audio: wall_jump | waived: movement feedback lives in the world |
 | `event:move_fx:step` | probe fx2: 1 particles | probe fx3: 1 particles | probe fx3: 1 particles | probe fx2: 1 particles | probe audio: step | waived: movement feedback lives in the world |
 | `event:move_fx:ground_pound` | probe fx2: 17 particles, trauma | probe fx3: 17 particles, trauma | probe fx3: 17 particles, trauma | probe fx2: 17 particles, trauma | probe audio: ground_pound | waived: movement feedback lives in the world |
 | `event:move_fx:splash` | probe fx2: 13 particles | probe fx3: 13 particles | probe fx3: 13 particles | probe fx2: 13 particles | probe audio: splash | waived: movement feedback lives in the world |
@@ -391,19 +196,18 @@ Rows: 213. Cells: 301 probes, 279 source checks, 469 waivers, 229 gaps.
 | `event:sell` | waived: not a place in the world: the HUD and audio carry it | waived: not a place in the world: the HUD and audio carry it | waived: not a place in the world: the HUD and audio carry it | waived: not a place in the world: the HUD and audio carry it | probe audio: cash_in | source CitySell.tsx: the sell list updates |
 | `event:lesson:show` | waived: not a place in the world: the HUD and audio carry it | waived: not a place in the world: the HUD and audio carry it | waived: not a place in the world: the HUD and audio carry it | waived: not a place in the world: the HUD and audio carry it | probe audio: lesson | source ClarityHud.tsx: the lesson card |
 | `event:lesson:done` | waived: not a place in the world: the HUD and audio carry it | waived: not a place in the world: the HUD and audio carry it | waived: not a place in the world: the HUD and audio carry it | waived: not a place in the world: the HUD and audio carry it | probe audio: lesson_done | source ClarityHud.tsx: the lesson card |
-| `event:destruct:intact` (planned) | **GAP**: planned destruct stage: no presenter reads it yet | **GAP**: planned destruct stage: no presenter reads it yet | **GAP**: planned: show the intact stage change (P3) | **GAP**: planned: show the intact stage change (P4) | waived: returning to intact needs no cue | waived: a change in the world, not HUD news |
-| `event:destruct:dented` (planned) | **GAP**: planned destruct stage: no presenter reads it yet | **GAP**: planned destruct stage: no presenter reads it yet | **GAP**: planned: show the dented stage change (P3) | **GAP**: planned: show the dented stage change (P4) | probe audio: metal_crunch | waived: a change in the world, not HUD news |
-| `event:destruct:smoking` (planned) | **GAP**: planned destruct stage: no presenter reads it yet | **GAP**: planned destruct stage: no presenter reads it yet | **GAP**: planned: show the smoking stage change (P3) | **GAP**: planned: show the smoking stage change (P4) | probe audio: engine_cough | waived: a change in the world, not HUD news |
-| `event:destruct:burning` (planned) | **GAP**: planned destruct stage: no presenter reads it yet | **GAP**: planned destruct stage: no presenter reads it yet | **GAP**: planned: show the burning stage change (P3) | **GAP**: planned: show the burning stage change (P4) | probe audio: veh_wreck | waived: a change in the world, not HUD news |
-| `event:destruct:wreck` (planned) | **GAP**: planned destruct stage: no presenter reads it yet | **GAP**: planned destruct stage: no presenter reads it yet | **GAP**: planned: show the wreck stage change (P3) | **GAP**: planned: show the wreck stage change (P4) | probe audio: veh_blast | waived: a change in the world, not HUD news |
-| `event:destruct:gone` (planned) | **GAP**: planned destruct stage: no presenter reads it yet | **GAP**: planned destruct stage: no presenter reads it yet | **GAP**: planned: show the gone stage change (P3) | **GAP**: planned: show the gone stage change (P4) | waived: a husk taken away out of sight needs no sound | waived: a change in the world, not HUD news |
-| `flag:Wrecked` (planned) | waived: open-world only: a regional game never emits it | waived: open-world only: a regional game never emits it | **GAP**: planned: the husk that stays, charred in its heading on a scorch mark (P3) | **GAP**: planned: as open3d in the 2D fallback (P4) | waived: a silent hulk | waived: a thing in the world |
+| `event:destruct:intact` | waived: vehicles exist only in open worlds: a regional game has none to damage or wreck | waived: vehicles exist only in open worlds: a regional game has none to damage or wreck | **GAP**: planned: show the intact stage change (P3) | **GAP**: planned: show the intact stage change (P4) | waived: returning to intact needs no cue | waived: a change in the world, not HUD news |
+| `event:destruct:dented` | waived: vehicles exist only in open worlds: a regional game has none to damage or wreck | waived: vehicles exist only in open worlds: a regional game has none to damage or wreck | **GAP**: planned: show the dented stage change (P3) | **GAP**: planned: show the dented stage change (P4) | probe audio: metal_crunch | waived: a change in the world, not HUD news |
+| `event:destruct:smoking` | waived: vehicles exist only in open worlds: a regional game has none to damage or wreck | waived: vehicles exist only in open worlds: a regional game has none to damage or wreck | **GAP**: planned: show the smoking stage change (P3) | **GAP**: planned: show the smoking stage change (P4) | probe audio: engine_cough | waived: a change in the world, not HUD news |
+| `event:destruct:burning` | waived: vehicles exist only in open worlds: a regional game has none to damage or wreck | waived: vehicles exist only in open worlds: a regional game has none to damage or wreck | **GAP**: planned: show the burning stage change (P3) | **GAP**: planned: show the burning stage change (P4) | probe audio: veh_wreck | waived: a change in the world, not HUD news |
+| `event:destruct:wreck` | waived: vehicles exist only in open worlds: a regional game has none to damage or wreck | waived: vehicles exist only in open worlds: a regional game has none to damage or wreck | **GAP**: planned: show the wreck stage change (P3) | **GAP**: planned: show the wreck stage change (P4) | probe audio: veh_blast | waived: a change in the world, not HUD news |
+| `event:destruct:gone` | waived: vehicles exist only in open worlds: a regional game has none to damage or wreck | waived: vehicles exist only in open worlds: a regional game has none to damage or wreck | **GAP**: planned: show the gone stage change (P3) | **GAP**: planned: show the gone stage change (P4) | waived: a husk taken away out of sight needs no sound | waived: a change in the world, not HUD news |
 | `flag:Invulnerable` | source entities.ts: the player blinks | source entities.ts: the player blinks | source entities.ts: the player blinks | source entities.ts: the player blinks | waived: a look, not a sound | waived: a look on the entity |
 | `flag:Grounded` | source entities.ts: landing squash and shadow | waived: physics state: the shadow follows the height | waived: physics state | source entities.ts: as r2d | waived: landing sounds come from move_fx | waived: physics state |
 | `flag:Burning` | source entities.ts: tint and flame particles | source entities.ts: tint and flame particles | source entities.ts: tint and flame particles | source entities.ts: tint and flame particles | probe fireLoop: fire crackle loop | waived: a look on the entity |
 | `flag:Chilled` | source entities.ts: blue tint | source entities.ts: blue tint | source entities.ts: blue tint | source entities.ts: blue tint | waived: a look, not a sound | waived: a look on the entity |
 | `flag:Poisoned` | source entities.ts: green tint and bubbles | source entities.ts: green tint and bubbles | source entities.ts: green tint and bubbles | source entities.ts: green tint and bubbles | waived: a look, not a sound | waived: a look on the entity |
-| `flag:Stunned` | source entities.ts: read through anim stun: the body wobbles | source entities.ts: read through anim stun: the body wobbles | source entities.ts: read through anim stun: the body wobbles | source entities.ts: read through anim stun: the body wobbles | waived: a look, not a sound | waived: a look on the entity |
+| `flag:Stunned` | source entities.ts: a foe's anim stun or the player's flag: the body wobbles under circling stars (assets/stateLook.ts) | source entities.ts: a foe's anim stun or the player's flag: the body wobbles under circling stars (assets/stateLook.ts) | source entities.ts: a foe's anim stun or the player's flag: the body wobbles under circling stars (assets/stateLook.ts) | source entities.ts: a foe's anim stun or the player's flag: the body wobbles under circling stars (assets/stateLook.ts) | waived: a look, not a sound | waived: a look on the entity |
 | `flag:Shielded` | source entities.ts: a shield bubble | source entities.ts: a shield bubble | source entities.ts: a shield bubble | source entities.ts: a shield bubble | waived: a look, not a sound | waived: a look on the entity |
 | `flag:Hidden` | source entities.ts: not drawn | source entities.ts: not drawn | source entities.ts: not drawn | source entities.ts: not drawn | waived: hidden things are silent | waived: a look on the entity |
 | `flag:Flying` | source entities.ts: hover bob and a detached shadow | source entities.ts: hover bob and a detached shadow | source entities.ts: hover bob and a detached shadow | source entities.ts: hover bob and a detached shadow | waived: a look, not a sound | waived: a look on the entity |
@@ -416,6 +220,7 @@ Rows: 213. Cells: 301 probes, 279 source checks, 469 waivers, 229 gaps.
 | `flag:Pursuing` | waived: open-world only: a regional game never emits it | waived: open-world only: a regional game never emits it | waived: pursuers look like themselves; the pursuit shows through sirens and the wanted meter | waived: as open3d | waived: sirens carry it | source OpenHud.tsx: the wanted meter |
 | `flag:Neutral` | source entities.ts: neutral shows as no red outline and no health bar | source entities.ts: neutral shows as no red outline and no health bar | source entities.ts: neutral shows as no red outline and no health bar | source entities.ts: neutral shows as no red outline and no health bar | waived: a look, not a sound | waived: a look on the entity |
 | `flag:Owned` | waived: open-world only: a regional game never emits it | waived: open-world only: a regional game never emits it | **GAP**: the player's own vehicle is not marked in 3D (the 2D fallback lights its headlights at night) | source vehicles.ts: headlights at night | waived: a look, not a sound | waived: the map marks the player's vehicle |
+| `flag:Wrecked` | waived: vehicles exist only in open worlds: a regional game has none to damage or wreck | waived: vehicles exist only in open worlds: a regional game has none to damage or wreck | **GAP**: planned: the husk that stays, charred in its heading on a scorch mark (P3) | **GAP**: planned: as open3d in the 2D fallback (P4) | waived: a silent hulk | waived: a thing in the world |
 | `flag:Wrecking` | waived: open-world only: a regional game never emits it | waived: open-world only: a regional game never emits it | **GAP**: the fuse: legacy single-view wreck card and a few flames (the 'rotated car'); needs charring in place, large flames, a smoke column (P3) | **GAP**: the fuse: legacy upright wreck art, darkened, a flicker light; needs top-down char, flames, smoke (P4) | probe fuseLoop: fuse loop (crackle, hiss at 50%) | waived: the sim's telegraph circle shows the blast radius in the world |
 | `flag:Ally` | waived: open-world only: a regional game never emits it | waived: open-world only: a regional game never emits it | source life.ts: a marker over companions | probe look2d: badge ally | waived: a look, not a sound | source LifeHud.tsx: the companion list |
 | `flag:Tame` | waived: open-world only: a regional game never emits it | waived: open-world only: a regional game never emits it | source wild.ts: a collar on a tamed animal | probe look2d: badge tame | waived: a look, not a sound | waived: a look on the entity |
@@ -443,39 +248,39 @@ Rows: 213. Cells: 301 probes, 279 source checks, 469 waivers, 229 gaps.
 | `anim:dead@vehicle` | waived: open-world only: a regional game never emits it | waived: open-world only: a regional game never emits it | **GAP**: the hulk that stays reads as the legacy single-view wreck card (the 'rotated' car), not charred in its own heading, with no scorch mark or dying smoke (P3) | **GAP**: the hulk draws the legacy three-quarter wreck art upright; needs the derived top-down char and a scorch decal (P4) | waived: a silent hulk | waived: a look on the entity |
 | `anim:dead@enemy` | source entities.ts: fades out over half a second after the death burst | source entities.ts: fades out over half a second after the death burst | source entities.ts: fades out over half a second after the death burst | source entities.ts: fades out over half a second after the death burst | waived: the death event sounds | waived: a look on the entity |
 | `anim:tell@boss` | source entities.ts: accent tint and flash on the body; the telegraph shape shows where | source entities.ts: accent tint and flash on the body; the telegraph shape shows where | source entities.ts: accent tint and flash on the body; the telegraph shape shows where | source entities.ts: accent tint and flash on the body; the telegraph shape shows where | waived: the tell event sounds | waived: a look on the entity |
-| `anim:open@object` | source entities.ts: a door without an open frame fades to a ghost | source entities.ts: a door without an open frame fades to a ghost | source entities.ts: a door without an open frame fades to a ghost | source entities.ts: a door without an open frame fades to a ghost | waived: the object event sounds | waived: a look on the entity |
+| `anim:open@object` | source entities.ts: without an open frame a door is drawn ajar and a chest darkened and lit inside (assets/stateLook.ts) | source entities.ts: without an open frame a door is drawn ajar and a chest darkened and lit inside (assets/stateLook.ts) | source entities.ts: without an open frame a door is drawn ajar and a chest darkened and lit inside (assets/stateLook.ts) | source entities.ts: without an open frame a door is drawn ajar and a chest darkened and lit inside (assets/stateLook.ts) | waived: the object event sounds | waived: a look on the entity |
 | `anim:on@object` | source entities.ts: torches and fires light up | source entities.ts: torches and fires light up | source entities.ts: torches and fires light up | source entities.ts: torches and fires light up | waived: the object event sounds | waived: a look on the entity |
 | `visual:vehicle.dented` | waived: open-world only: a regional game never emits it | waived: open-world only: a regional game never emits it | **GAP**: no dents or scuffs below full health (P3) | **GAP**: no dents or scuffs in the 2D fallback (P4) | waived: a look; crashes sound | source OpenHud.tsx: the vehicle's condition bar (own vehicle only) |
 | `visual:vehicle.smoking` | waived: open-world only: a regional game never emits it | waived: open-world only: a regional game never emits it | **GAP**: no smoke from the engine end below half health: add a grey plume that thickens as hp falls (P3) | **GAP**: no smoke below half health in the 2D fallback (P4) | probe sputter: engine sputter | source OpenHud.tsx: the vehicle's condition bar (own vehicle only) |
 | `visual:vehicle.burning` | waived: open-world only: a regional game never emits it | waived: open-world only: a regional game never emits it | **GAP**: the fuse swaps in the legacy single-view wreck card (the 'rotated car'); needs char in place, large flames, a smoke column, flicker light (P3) | **GAP**: legacy upright wreck art, darkened; needs top-down char, flames, smoke (P4) | probe fuseLoop: fuse loop (crackle, hiss at 50%) | source OpenHud.tsx: the vehicle's condition bar (own vehicle only) |
 | `visual:vehicle.explode` | waived: open-world only: a regional game never emits it | waived: open-world only: a regional game never emits it | **GAP**: only the generic explosion (glow, rings, sparks, a little smoke): no white flash, fireball, debris that lands, rising smoke column, or vehicle-sized shake (P3) | **GAP**: only the generic explosion: no fireball, debris or scorch (P4) | probe vehicleBlast: veh_blast (ducks the rest) | waived: a blast in the world |
 | `visual:vehicle.wreck` | waived: open-world only: a regional game never emits it | waived: open-world only: a regional game never emits it | **GAP**: the vehicle is removed after the blast today; when the hulk stays it draws as the legacy single-view card: needs a charred, crumpled body in its heading, a scorch decal, thin smoke (P3) | **GAP**: as open3d in the 2D fallback (P4) | waived: a silent hulk | waived: a thing in the world |
-| `visual:world.explosion` | **GAP**: new visual state world.explosion: no presentation decided | **GAP**: new visual state world.explosion: no presentation decided | **GAP**: new visual state world.explosion: no presentation decided | **GAP**: new visual state world.explosion: no presentation decided | **GAP**: new visual state world.explosion: no presentation decided | **GAP**: new visual state world.explosion: no presentation decided |
-| `visual:object.broken` | **GAP**: new visual state object.broken: no presentation decided | **GAP**: new visual state object.broken: no presentation decided | **GAP**: new visual state object.broken: no presentation decided | **GAP**: new visual state object.broken: no presentation decided | **GAP**: new visual state object.broken: no presentation decided | **GAP**: new visual state object.broken: no presentation decided |
-| `visual:object.open` | **GAP**: new visual state object.open: no presentation decided | **GAP**: new visual state object.open: no presentation decided | **GAP**: new visual state object.open: no presentation decided | **GAP**: new visual state object.open: no presentation decided | **GAP**: new visual state object.open: no presentation decided | **GAP**: new visual state object.open: no presentation decided |
-| `visual:object.closed` | **GAP**: new visual state object.closed: no presentation decided | **GAP**: new visual state object.closed: no presentation decided | **GAP**: new visual state object.closed: no presentation decided | **GAP**: new visual state object.closed: no presentation decided | **GAP**: new visual state object.closed: no presentation decided | **GAP**: new visual state object.closed: no presentation decided |
-| `visual:object.on` | **GAP**: new visual state object.on: no presentation decided | **GAP**: new visual state object.on: no presentation decided | **GAP**: new visual state object.on: no presentation decided | **GAP**: new visual state object.on: no presentation decided | **GAP**: new visual state object.on: no presentation decided | **GAP**: new visual state object.on: no presentation decided |
-| `visual:object.off` | **GAP**: new visual state object.off: no presentation decided | **GAP**: new visual state object.off: no presentation decided | **GAP**: new visual state object.off: no presentation decided | **GAP**: new visual state object.off: no presentation decided | **GAP**: new visual state object.off: no presentation decided | **GAP**: new visual state object.off: no presentation decided |
-| `visual:block.cracked` | **GAP**: new visual state block.cracked: no presentation decided | **GAP**: new visual state block.cracked: no presentation decided | **GAP**: new visual state block.cracked: no presentation decided | **GAP**: new visual state block.cracked: no presentation decided | **GAP**: new visual state block.cracked: no presentation decided | **GAP**: new visual state block.cracked: no presentation decided |
-| `visual:block.mined` | **GAP**: new visual state block.mined: no presentation decided | **GAP**: new visual state block.mined: no presentation decided | **GAP**: new visual state block.mined: no presentation decided | **GAP**: new visual state block.mined: no presentation decided | **GAP**: new visual state block.mined: no presentation decided | **GAP**: new visual state block.mined: no presentation decided |
-| `visual:enemy.hurt` | **GAP**: new visual state enemy.hurt: no presentation decided | **GAP**: new visual state enemy.hurt: no presentation decided | **GAP**: new visual state enemy.hurt: no presentation decided | **GAP**: new visual state enemy.hurt: no presentation decided | **GAP**: new visual state enemy.hurt: no presentation decided | **GAP**: new visual state enemy.hurt: no presentation decided |
-| `visual:enemy.tell` | **GAP**: new visual state enemy.tell: no presentation decided | **GAP**: new visual state enemy.tell: no presentation decided | **GAP**: new visual state enemy.tell: no presentation decided | **GAP**: new visual state enemy.tell: no presentation decided | **GAP**: new visual state enemy.tell: no presentation decided | **GAP**: new visual state enemy.tell: no presentation decided |
-| `visual:enemy.dead` | **GAP**: new visual state enemy.dead: no presentation decided | **GAP**: new visual state enemy.dead: no presentation decided | **GAP**: new visual state enemy.dead: no presentation decided | **GAP**: new visual state enemy.dead: no presentation decided | **GAP**: new visual state enemy.dead: no presentation decided | **GAP**: new visual state enemy.dead: no presentation decided |
-| `visual:enemy.burning` | **GAP**: new visual state enemy.burning: no presentation decided | **GAP**: new visual state enemy.burning: no presentation decided | **GAP**: new visual state enemy.burning: no presentation decided | **GAP**: new visual state enemy.burning: no presentation decided | **GAP**: new visual state enemy.burning: no presentation decided | **GAP**: new visual state enemy.burning: no presentation decided |
-| `visual:enemy.chilled` | **GAP**: new visual state enemy.chilled: no presentation decided | **GAP**: new visual state enemy.chilled: no presentation decided | **GAP**: new visual state enemy.chilled: no presentation decided | **GAP**: new visual state enemy.chilled: no presentation decided | **GAP**: new visual state enemy.chilled: no presentation decided | **GAP**: new visual state enemy.chilled: no presentation decided |
-| `visual:enemy.poisoned` | **GAP**: new visual state enemy.poisoned: no presentation decided | **GAP**: new visual state enemy.poisoned: no presentation decided | **GAP**: new visual state enemy.poisoned: no presentation decided | **GAP**: new visual state enemy.poisoned: no presentation decided | **GAP**: new visual state enemy.poisoned: no presentation decided | **GAP**: new visual state enemy.poisoned: no presentation decided |
-| `visual:enemy.shocked` | **GAP**: new visual state enemy.shocked: no presentation decided | **GAP**: new visual state enemy.shocked: no presentation decided | **GAP**: new visual state enemy.shocked: no presentation decided | **GAP**: new visual state enemy.shocked: no presentation decided | **GAP**: new visual state enemy.shocked: no presentation decided | **GAP**: new visual state enemy.shocked: no presentation decided |
-| `visual:boss.hurt` | **GAP**: new visual state boss.hurt: no presentation decided | **GAP**: new visual state boss.hurt: no presentation decided | **GAP**: new visual state boss.hurt: no presentation decided | **GAP**: new visual state boss.hurt: no presentation decided | **GAP**: new visual state boss.hurt: no presentation decided | **GAP**: new visual state boss.hurt: no presentation decided |
-| `visual:boss.tell` | **GAP**: new visual state boss.tell: no presentation decided | **GAP**: new visual state boss.tell: no presentation decided | **GAP**: new visual state boss.tell: no presentation decided | **GAP**: new visual state boss.tell: no presentation decided | **GAP**: new visual state boss.tell: no presentation decided | **GAP**: new visual state boss.tell: no presentation decided |
-| `visual:boss.dead` | **GAP**: new visual state boss.dead: no presentation decided | **GAP**: new visual state boss.dead: no presentation decided | **GAP**: new visual state boss.dead: no presentation decided | **GAP**: new visual state boss.dead: no presentation decided | **GAP**: new visual state boss.dead: no presentation decided | **GAP**: new visual state boss.dead: no presentation decided |
-| `visual:boss.phase` | **GAP**: new visual state boss.phase: no presentation decided | **GAP**: new visual state boss.phase: no presentation decided | **GAP**: new visual state boss.phase: no presentation decided | **GAP**: new visual state boss.phase: no presentation decided | **GAP**: new visual state boss.phase: no presentation decided | **GAP**: new visual state boss.phase: no presentation decided |
-| `visual:boss.enraged` | **GAP**: new visual state boss.enraged: no presentation decided | **GAP**: new visual state boss.enraged: no presentation decided | **GAP**: new visual state boss.enraged: no presentation decided | **GAP**: new visual state boss.enraged: no presentation decided | **GAP**: new visual state boss.enraged: no presentation decided | **GAP**: new visual state boss.enraged: no presentation decided |
-| `visual:boss.burning` | **GAP**: new visual state boss.burning: no presentation decided | **GAP**: new visual state boss.burning: no presentation decided | **GAP**: new visual state boss.burning: no presentation decided | **GAP**: new visual state boss.burning: no presentation decided | **GAP**: new visual state boss.burning: no presentation decided | **GAP**: new visual state boss.burning: no presentation decided |
-| `visual:boss.chilled` | **GAP**: new visual state boss.chilled: no presentation decided | **GAP**: new visual state boss.chilled: no presentation decided | **GAP**: new visual state boss.chilled: no presentation decided | **GAP**: new visual state boss.chilled: no presentation decided | **GAP**: new visual state boss.chilled: no presentation decided | **GAP**: new visual state boss.chilled: no presentation decided |
-| `visual:boss.poisoned` | **GAP**: new visual state boss.poisoned: no presentation decided | **GAP**: new visual state boss.poisoned: no presentation decided | **GAP**: new visual state boss.poisoned: no presentation decided | **GAP**: new visual state boss.poisoned: no presentation decided | **GAP**: new visual state boss.poisoned: no presentation decided | **GAP**: new visual state boss.poisoned: no presentation decided |
-| `visual:player.hurt` | **GAP**: new visual state player.hurt: no presentation decided | **GAP**: new visual state player.hurt: no presentation decided | **GAP**: new visual state player.hurt: no presentation decided | **GAP**: new visual state player.hurt: no presentation decided | **GAP**: new visual state player.hurt: no presentation decided | **GAP**: new visual state player.hurt: no presentation decided |
-| `visual:player.dead` | **GAP**: new visual state player.dead: no presentation decided | **GAP**: new visual state player.dead: no presentation decided | **GAP**: new visual state player.dead: no presentation decided | **GAP**: new visual state player.dead: no presentation decided | **GAP**: new visual state player.dead: no presentation decided | **GAP**: new visual state player.dead: no presentation decided |
-| `visual:player.burning` | **GAP**: new visual state player.burning: no presentation decided | **GAP**: new visual state player.burning: no presentation decided | **GAP**: new visual state player.burning: no presentation decided | **GAP**: new visual state player.burning: no presentation decided | **GAP**: new visual state player.burning: no presentation decided | **GAP**: new visual state player.burning: no presentation decided |
-| `visual:player.chilled` | **GAP**: new visual state player.chilled: no presentation decided | **GAP**: new visual state player.chilled: no presentation decided | **GAP**: new visual state player.chilled: no presentation decided | **GAP**: new visual state player.chilled: no presentation decided | **GAP**: new visual state player.chilled: no presentation decided | **GAP**: new visual state player.chilled: no presentation decided |
-| `visual:player.poisoned` | **GAP**: new visual state player.poisoned: no presentation decided | **GAP**: new visual state player.poisoned: no presentation decided | **GAP**: new visual state player.poisoned: no presentation decided | **GAP**: new visual state player.poisoned: no presentation decided | **GAP**: new visual state player.poisoned: no presentation decided | **GAP**: new visual state player.poisoned: no presentation decided |
-| `visual:player.shocked` | **GAP**: new visual state player.shocked: no presentation decided | **GAP**: new visual state player.shocked: no presentation decided | **GAP**: new visual state player.shocked: no presentation decided | **GAP**: new visual state player.shocked: no presentation decided | **GAP**: new visual state player.shocked: no presentation decided | **GAP**: new visual state player.shocked: no presentation decided |
+| `visual:world.explosion` | probe fx2: 43 particles, trauma, 1 light | probe fx3: 43 particles, trauma, 1 light | probe fx3: 43 particles, trauma, 1 light | probe fx2: 43 particles, trauma, 1 light | probe audio: explosion | waived: shown in the world, not HUD news |
+| `visual:object.broken` | probe fx2: 20 particles, trauma, 1 terrain break | probe fx3: 20 particles, trauma, 1 terrain break | probe fx3: 20 particles, trauma, 1 terrain break | probe fx2: 20 particles, trauma, 1 terrain break | probe audio: obj_break | waived: shown in the world, not HUD news |
+| `visual:object.open` | source entities.ts: its open frame when the art has one (the placeholders do); else a chest darkened and lit inside, a door drawn ajar; stars burst on the event | source entities.ts: its open frame when the art has one (the placeholders do); else a chest darkened and lit inside, a door drawn ajar; stars burst on the event | source entities.ts: its open frame when the art has one (the placeholders do); else a chest darkened and lit inside, a door drawn ajar; stars burst on the event | source entities.ts: its open frame when the art has one (the placeholders do); else a chest darkened and lit inside, a door drawn ajar; stars burst on the event | probe audio: obj_open | waived: shown in the world, not HUD news |
+| `visual:object.closed` | source entities.ts: its closed frame, else the base picture, which is the shut look | source entities.ts: its closed frame, else the base picture, which is the shut look | source entities.ts: its closed frame, else the base picture, which is the shut look | source entities.ts: its closed frame, else the base picture, which is the shut look | probe audio: obj_close | waived: shown in the world, not HUD news |
+| `visual:object.on` | source entities.ts: its on frame; without one a switch is lit, a plate pressed, a light glows; torches and fires also flame and light up | source entities.ts: its on frame; without one a switch is lit, a plate pressed, a light glows; torches and fires also flame and light up | source entities.ts: its on frame; without one a switch is lit, a plate pressed, a light glows; torches and fires also flame and light up | source entities.ts: its on frame; without one a switch is lit, a plate pressed, a light glows; torches and fires also flame and light up | probe audio: obj_on | waived: shown in the world, not HUD news |
+| `visual:object.off` | source entities.ts: its off frame; without one a light goes dark, a switch or plate shows its base picture | source entities.ts: its off frame; without one a light goes dark, a switch or plate shows its base picture | source entities.ts: its off frame; without one a light goes dark, a switch or plate shows its base picture | source entities.ts: its off frame; without one a light goes dark, a switch or plate shows its base picture | probe audio: obj_off | waived: shown in the world, not HUD news |
+| `visual:block.cracked` | waived: blocks exist only in open worlds: a regional game has none to mine | waived: blocks exist only in open worlds: a regional game has none to mine | source OpenWorld3D.ts: a crack overlay by progress, a ring that fills toward the break (build.ts), chips | probe flesh2d: 3 effects | probe audio: block_hit | waived: shown in the world, not HUD news |
+| `visual:block.mined` | waived: blocks exist only in open worlds: a regional game has none to mine | waived: blocks exist only in open worlds: a regional game has none to mine | source OpenWorld3D.ts: the block clears with dust; a felled tree vanishes in the dust and does not fall | probe flesh2d: 5 effects | probe audio: block_break | waived: shown in the world, not HUD news |
+| `visual:enemy.hurt` | source entities.ts: a white flash for 9 ticks after a hit and a squash (onHit); sparks come from the hit event | source entities.ts: a white flash for 9 ticks after a hit and a squash (onHit); sparks come from the hit event | source entities.ts: a white flash for 9 ticks after a hit and a squash (onHit); sparks come from the hit event | source entities.ts: a white flash for 9 ticks after a hit and a squash (onHit); sparks come from the hit event | probe audio: hit | waived: the foe's health bar is drawn in the world |
+| `visual:enemy.tell` | source entities.ts: the accent tint pulses with a flash and a shiver; the telegraph shape is drawn from e.telegraphs | source entities.ts: the accent tint pulses with a flash and a shiver; the telegraph shape is drawn from e.telegraphs | source entities.ts: the accent tint pulses with a flash and a shiver; the telegraph shape is drawn from e.telegraphs | source entities.ts: the accent tint pulses with a flash and a shiver; the telegraph shape is drawn from e.telegraphs | probe audio: tell | waived: shown in the world, not HUD news |
+| `visual:enemy.dead` | probe fx2: 16 particles | probe fx3: 16 particles, 1 light | probe fx3: 16 particles, 1 light | probe fx2: 16 particles | probe audio: enemy_death | waived: shown in the world, not HUD news |
+| `visual:enemy.burning` | source entities.ts: orange tint; small flames at high quality | source entities.ts: orange tint; small flames at high quality | source entities.ts: orange tint; small flames at high quality | source entities.ts: orange tint; small flames at high quality | probe fireLoop: fire crackle loop | waived: a look on the body, drawn in the world |
+| `visual:enemy.chilled` | source entities.ts: pale blue tint | source entities.ts: pale blue tint | source entities.ts: pale blue tint | source entities.ts: pale blue tint | waived: a tint needs no sound | waived: a look on the body, drawn in the world |
+| `visual:enemy.poisoned` | source entities.ts: green tint; rising drops at high quality | source entities.ts: green tint; rising drops at high quality | source entities.ts: green tint; rising drops at high quality | source entities.ts: green tint; rising drops at high quality | waived: a tint needs no sound | waived: a look on the body, drawn in the world |
+| `visual:enemy.shocked` | source entities.ts: the body wobbles under circling stars (assets/stateLook.ts isStunned) | source entities.ts: the body wobbles under circling stars (assets/stateLook.ts isStunned) | source entities.ts: the body wobbles under circling stars (assets/stateLook.ts isStunned) | source entities.ts: the body wobbles under circling stars (assets/stateLook.ts isStunned) | waived: the electric hit that stuns it sounds | waived: a look on the body, drawn in the world |
+| `visual:boss.hurt` | source entities.ts: a white flash for 9 ticks after a hit and a squash (onHit); sparks come from the hit event | source entities.ts: a white flash for 9 ticks after a hit and a squash (onHit); sparks come from the hit event | source entities.ts: a white flash for 9 ticks after a hit and a squash (onHit); sparks come from the hit event | source entities.ts: a white flash for 9 ticks after a hit and a squash (onHit); sparks come from the hit event | probe audio: hit | source Widgets.tsx: the boss bar drops and its trail follows |
+| `visual:boss.tell` | source entities.ts: the accent tint pulses with a flash and a shiver; the telegraph shape is drawn from e.telegraphs | source entities.ts: the accent tint pulses with a flash and a shiver; the telegraph shape is drawn from e.telegraphs | source entities.ts: the accent tint pulses with a flash and a shiver; the telegraph shape is drawn from e.telegraphs | source entities.ts: the accent tint pulses with a flash and a shiver; the telegraph shape is drawn from e.telegraphs | probe audio: boss_tell | waived: shown in the world, not HUD news |
+| `visual:boss.dead` | probe fx2: 48 particles, trauma | probe fx3: 48 particles, trauma, 1 light | probe fx3: 48 particles, trauma, 1 light | probe fx2: 48 particles, trauma | source mapping.ts: the boss event's defeat sting of the same tick (the death event itself is silent for a boss) | source Widgets.tsx: the boss bar goes; the boss event's defeated card names the win |
+| `visual:boss.phase` | probe fx2: trauma, flash | probe fx3: trauma, flash | probe fx3: trauma, flash | probe fx2: trauma, flash | probe audio: boss_phase | probe hud: 1 notice (bark) |
+| `visual:boss.enraged` | source entities.ts: a pulsing red tint | source entities.ts: a pulsing red tint | source entities.ts: a pulsing red tint | source entities.ts: a pulsing red tint | waived: the enrage pattern's tell sounds; the tint is a look | waived: a look on the body, drawn in the world |
+| `visual:boss.burning` | source entities.ts: orange tint; small flames at high quality | source entities.ts: orange tint; small flames at high quality | source entities.ts: orange tint; small flames at high quality | source entities.ts: orange tint; small flames at high quality | probe fireLoop: fire crackle loop | waived: a look on the body, drawn in the world |
+| `visual:boss.chilled` | source entities.ts: pale blue tint | source entities.ts: pale blue tint | source entities.ts: pale blue tint | source entities.ts: pale blue tint | waived: a tint needs no sound | waived: a look on the body, drawn in the world |
+| `visual:boss.poisoned` | source entities.ts: green tint; rising drops at high quality | source entities.ts: green tint; rising drops at high quality | source entities.ts: green tint; rising drops at high quality | source entities.ts: green tint; rising drops at high quality | waived: a tint needs no sound | waived: a look on the body, drawn in the world |
+| `visual:player.hurt` | probe fx2: 10 particles, damage number, trauma, flash | probe fx3: 10 particles, 1 damage number, trauma, flash | probe fx3: 10 particles, 1 damage number, trauma, flash | probe fx2: 10 particles, damage number, trauma, flash | probe audio: player_hurt | probe hud: hurt vignette |
+| `visual:player.dead` | probe fx2: 16 particles | probe fx3: 16 particles, 1 light | probe fx3: 16 particles, 1 light | probe fx2: 16 particles | probe audio: player_death | source Menus.tsx: the fallen screen with the death line |
+| `visual:player.burning` | source entities.ts: orange tint; small flames at high quality | source entities.ts: orange tint; small flames at high quality | **GAP**: the burning tint: drawn on the body in the overhead and chase cameras, but in first person the body is hidden and nothing shows it: add a screen-edge tint or tint the hands (render3d/viewmodel.ts) | source entities.ts: orange tint; small flames at high quality | probe fireLoop: fire crackle loop | waived: the crackle loop and the falling health carry it |
+| `visual:player.chilled` | source entities.ts: pale blue tint | source entities.ts: pale blue tint | **GAP**: the chill tint: drawn on the body in the overhead and chase cameras, but in first person the body is hidden and nothing shows it: add a screen-edge tint or tint the hands (render3d/viewmodel.ts) | source entities.ts: pale blue tint | waived: a tint needs no sound | waived: a look on the body, drawn in the world |
+| `visual:player.poisoned` | source entities.ts: green tint; rising drops at high quality | source entities.ts: green tint; rising drops at high quality | **GAP**: the poison tint: drawn on the body in the overhead and chase cameras, but in first person the body is hidden and nothing shows it: add a screen-edge tint or tint the hands (render3d/viewmodel.ts) | source entities.ts: green tint; rising drops at high quality | waived: a tint needs no sound | waived: a look on the body; the falling health carries the damage |
+| `visual:player.shocked` | source entities.ts: the body wobbles under circling stars (assets/stateLook.ts isStunned) | source entities.ts: the body wobbles under circling stars (assets/stateLook.ts isStunned) | **GAP**: the stun wobble and stars: drawn on the body in the overhead and chase cameras, but in first person the body is hidden and nothing shows it: add a screen-edge tint or tint the hands (render3d/viewmodel.ts) | source entities.ts: the body wobbles under circling stars (assets/stateLook.ts isStunned) | waived: the electric hit that stuns the hero sounds | waived: a look on the body, drawn in the world |

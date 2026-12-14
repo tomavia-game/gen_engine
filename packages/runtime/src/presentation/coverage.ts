@@ -180,7 +180,7 @@ const EVENT_ROWS: Row[] = [
   ev("spawn", null, { ...FX4, audio: A, hud: IN_WORLD }),
   ...MOVE_FX.map((fx) => ev("move_fx", fx, {
     r2d: F2,
-    r3d: fx === "wall_jump" ? G("render3d/fx.ts has no wall_jump case (falls to default) and Renderer3D does not call onJump for it: add dust at the wall and the jump squash") : F3,
+    r3d: F3,
     open3d: fx === "wall_jump" ? W("side view only: open worlds are top view") : F3,
     open2d: fx === "wall_jump" ? W("side view only: open worlds are top view") : F2,
     audio: A,
@@ -332,22 +332,20 @@ const EVENT_ROWS: Row[] = [
   ...(["show", "done"] as const).map((s) => ev("lesson", s, { ...NW4, audio: A, hud: S(CLARH, /state\.open\?\.tutorial/, "the lesson card") })),
 ];
 
-/** Rows written ahead of stream C's sim contract (agreed 2026-12-14; in sim.ts since C's commit 12f3ef1). */
+/** Stream C's destruction stages (destruction.ts; in sim.ts since C's commit 12f3ef1). */
 const DESTRUCT_STAGES = ["intact", "dented", "smoking", "burning", "wreck", "gone"] as const;
-const PLANNED_ROWS: Row[] = [
+/** Only open worlds spawn vehicles (packages/sim/src/open/vehicles/), so a regional renderer never draws one. */
+const VEH_ONLY = W("vehicles exist only in open worlds: a regional game has none to damage or wreck");
+const DESTRUCT_ROWS: Row[] = [
   ...DESTRUCT_STAGES.map((stage): Row => ({
-    id: `event:destruct:${stage}`, family: "event", sample: { ...SAMPLES.destruct, stage }, planned: "stream C: {t:\"destruct\", stage}",
+    id: `event:destruct:${stage}`, family: "event", sample: { ...SAMPLES.destruct, stage },
     cells: {
-      r2d: G("planned destruct stage: no presenter reads it yet"), r3d: G("planned destruct stage: no presenter reads it yet"),
+      r2d: VEH_ONLY, r3d: VEH_ONLY,
       open3d: G(`planned: show the ${stage} stage change (P3)`), open2d: G(`planned: show the ${stage} stage change (P4)`),
       audio: stage === "intact" ? W("returning to intact needs no cue") : stage === "gone" ? W("a husk taken away out of sight needs no sound") : A,
       hud: W("a change in the world, not HUD news"),
     },
   })),
-  {
-    id: "flag:Wrecked", family: "flag", planned: "stream C: Flag.Wrecked (1 << 23)",
-    cells: { r2d: REG, r3d: REG, open3d: G("planned: the husk that stays, charred in its heading on a scorch mark (P3)"), open2d: G("planned: as open3d in the 2D fallback (P4)"), audio: W("a silent hulk"), hud: W("a thing in the world") },
-  },
 ];
 
 /* --------------------------------------------------------------- flag rows */
@@ -371,7 +369,7 @@ const FLAG_ROWS: Row[] = [
   flag("Burning", { ...ENT(/Flag\.Burning/, "tint and flame particles"), audio: P("fireLoop"), hud: NOHUD }, { ...SAMPLE_ENTITY, flags: Flag.Burning }),
   flag("Chilled", { ...ENT(/Flag\.Chilled/, "blue tint"), audio: LOOK, hud: NOHUD }),
   flag("Poisoned", { ...ENT(/Flag\.Poisoned/, "green tint and bubbles"), audio: LOOK, hud: NOHUD }),
-  flag("Stunned", { ...ENT(/e\.anim === "stun"/, "read through anim stun: the body wobbles"), audio: LOOK, hud: NOHUD }),
+  flag("Stunned", { ...ENT(/const stunned = \w+ && isStunned\(e\)/, "a foe's anim stun or the player's flag: the body wobbles under circling stars (assets/stateLook.ts)"), audio: LOOK, hud: NOHUD }),
   flag("Shielded", { ...ENT(/Flag\.Shielded/, "a shield bubble"), audio: LOOK, hud: NOHUD }),
   flag("Hidden", { ...ENT(/Flag\.Hidden/, "not drawn"), audio: W("hidden things are silent"), hud: NOHUD }),
   flag("Flying", { ...ENT(/Flag\.Flying/, "hover bob and a detached shadow"), audio: LOOK, hud: NOHUD }),
@@ -387,6 +385,7 @@ const FLAG_ROWS: Row[] = [
   flag("Pursuing", { r2d: REG, r3d: REG, open3d: W("pursuers look like themselves; the pursuit shows through sirens and the wanted meter"), open2d: W("as open3d"), audio: W("sirens carry it"), hud: S(OHUD, /state\.open\?\.wanted/, "the wanted meter") }),
   flag("Neutral", { ...ENT(/Flag\.Hostile/, "neutral shows as no red outline and no health bar"), audio: LOOK, hud: NOHUD }),
   flag("Owned", { r2d: REG, r3d: REG, open3d: G("the player's own vehicle is not marked in 3D (the 2D fallback lights its headlights at night)"), open2d: S(VEH2, /Flag\.Owned/, "headlights at night"), audio: LOOK, hud: W("the map marks the player's vehicle") }),
+  flag("Wrecked", { r2d: VEH_ONLY, r3d: VEH_ONLY, open3d: G("planned: the husk that stays, charred in its heading on a scorch mark (P3)"), open2d: G("planned: as open3d in the 2D fallback (P4)"), audio: W("a silent hulk"), hud: W("a thing in the world") }),
   flag("Wrecking", {
     r2d: REG, r3d: REG,
     open3d: G("the fuse: legacy single-view wreck card and a few flames (the 'rotated car'); needs charring in place, large flames, a smoke column (P3)"),
@@ -423,11 +422,88 @@ const ANIM_ROWS: Row[] = [
   },
   { id: "anim:dead@enemy", family: "anim", cells: { ...ENT(/e\.anim === "dead"/, "fades out over half a second after the death burst"), audio: W("the death event sounds"), hud: NOHUD } },
   { id: "anim:tell@boss", family: "anim", cells: { ...ENT(/e\.anim === "tell"/, "accent tint and flash on the body; the telegraph shape shows where"), audio: W("the tell event sounds"), hud: NOHUD } },
-  { id: "anim:open@object", family: "anim", cells: { ...ENT(/objType === "door" && e\.anim === "open"/, "a door without an open frame fades to a ghost"), audio: W("the object event sounds"), hud: NOHUD } },
+  { id: "anim:open@object", family: "anim", cells: { ...ENT(/objectStandIn\(objType, e\.anim/, "without an open frame a door is drawn ajar and a chest darkened and lit inside (assets/stateLook.ts)"), audio: W("the object event sounds"), hud: NOHUD } },
   { id: "anim:on@object", family: "anim", cells: { ...ENT(/e\.anim === "on"/, "torches and fires light up"), audio: W("the object event sounds"), hud: NOHUD } },
 ];
 
 /* ------------------------------------------------------------- visual rows */
+
+/* Cells of the visual states added by the visual plan (P5); classed 2026-12-14 against the code. */
+const NOBLOCK = W("blocks exist only in open worlds: a regional game has none to mine");
+const BODY = W("a look on the body, drawn in the world");
+const TINT = W("a tint needs no sound");
+const WIDGETS = "ui/play/Widgets.tsx";
+/** First person hides the hero's own body (render3d/entities.ts `self`), so a status look on it shows only in the overhead and chase cameras. */
+const FIRST_PERSON_BLIND = (what: string) => G(`${what}: drawn on the body in the overhead and chase cameras, but in first person the body is hidden and nothing shows it: add a screen-edge tint or tint the hands (render3d/viewmodel.ts)`);
+/** A status look on a body: the same site in both entity layers. */
+const STATUS = (flag: "Burning" | "Chilled" | "Poisoned" | "Enraged", note: string) => ENT(new RegExp(`if \\(e\\.flags & Flag\\.${flag}\\) tint = mix\\(`), note);
+const HURT_FLASH = ENT(/let fl = e\.hurtT >= 0 && e\.hurtT < 9/, "a white flash for 9 ticks after a hit and a squash (onHit); sparks come from the hit event");
+const TELL_LOOK = ENT(/if \(e\.anim === "tell"\) tint = mix\(/, "the accent tint pulses with a flash and a shiver; the telegraph shape is drawn from e.telegraphs");
+const STUN_LOOK = ENT(/const stunned = \w+ && isStunned\(e\)/, "the body wobbles under circling stars (assets/stateLook.ts isStunned)");
+const OBJ_STANDIN = (note: string) => ENT(/objectStandIn\(objType, e\.anim/, note);
+
+const STATE_CELLS: Record<string, Cells> = {
+  "world.explosion": { ...FX4, audio: A, hud: IN_WORLD },
+  "object.broken": { ...FX4, audio: A, hud: IN_WORLD },
+  "object.open": { ...OBJ_STANDIN("its open frame when the art has one (the placeholders do); else a chest darkened and lit inside, a door drawn ajar; stars burst on the event"), audio: A, hud: IN_WORLD },
+  "object.closed": { ...ENT(/closed: \[\s*"closed"/, "its closed frame, else the base picture, which is the shut look"), audio: A, hud: IN_WORLD },
+  "object.on": { ...OBJ_STANDIN("its on frame; without one a switch is lit, a plate pressed, a light glows; torches and fires also flame and light up"), audio: A, hud: IN_WORLD },
+  "object.off": { ...OBJ_STANDIN("its off frame; without one a light goes dark, a switch or plate shows its base picture"), audio: A, hud: IN_WORLD },
+  "block.cracked": {
+    r2d: NOBLOCK, r3d: NOBLOCK,
+    open3d: S(OW3, /this\.build\.hit\(ev\.x, ev\.y, ev\.block, ev\.progress\)/, "a crack overlay by progress, a ring that fills toward the break (build.ts), chips"),
+    open2d: FL2("chips, a flash and a crack over the tile that deepens with progress"),
+    audio: A, hud: IN_WORLD,
+  },
+  "block.mined": {
+    r2d: NOBLOCK, r3d: NOBLOCK,
+    open3d: S(OW3, /this\.build\.clearAt\(ev\.x, ev\.y\)/, "the block clears with dust; a felled tree vanishes in the dust and does not fall"),
+    open2d: FL2("debris in the block's colour, dust, a ring and a small shake"),
+    audio: A, hud: IN_WORLD,
+  },
+  "enemy.hurt": { ...HURT_FLASH, audio: A, hud: W("the foe's health bar is drawn in the world") },
+  "enemy.tell": { ...TELL_LOOK, audio: A, hud: IN_WORLD },
+  "enemy.dead": { ...FX4, audio: A, hud: IN_WORLD },
+  "enemy.shocked": { ...STUN_LOOK, audio: W("the electric hit that stuns it sounds"), hud: BODY },
+  "enemy.burning": { ...STATUS("Burning", "orange tint; small flames at high quality"), audio: P("fireLoop"), hud: BODY },
+  "enemy.chilled": { ...STATUS("Chilled", "pale blue tint"), audio: TINT, hud: BODY },
+  "enemy.poisoned": { ...STATUS("Poisoned", "green tint; rising drops at high quality"), audio: TINT, hud: BODY },
+  "boss.hurt": { ...HURT_FLASH, audio: A, hud: S(WIDGETS, /b\.hp \/ b\.maxHp/, "the boss bar drops and its trail follows") },
+  "boss.tell": { ...TELL_LOOK, audio: A, hud: IN_WORLD },
+  "boss.dead": { ...FX4, audio: S("audio/sfx/mapping.ts", /: "boss_defeat"/, "the boss event's defeat sting of the same tick (the death event itself is silent for a boss)"), hud: S(WIDGETS, /const b = state\.boss;\s*if \(!b\) return null/, "the boss bar goes; the boss event's defeated card names the win") },
+  "boss.phase": { ...FX4, audio: A, hud: H },
+  "boss.enraged": { ...STATUS("Enraged", "a pulsing red tint"), audio: W("the enrage pattern's tell sounds; the tint is a look"), hud: BODY },
+  "boss.burning": { ...STATUS("Burning", "orange tint; small flames at high quality"), audio: P("fireLoop"), hud: BODY },
+  "boss.chilled": { ...STATUS("Chilled", "pale blue tint"), audio: TINT, hud: BODY },
+  "boss.poisoned": { ...STATUS("Poisoned", "green tint; rising drops at high quality"), audio: TINT, hud: BODY },
+  "player.hurt": { ...FX4, audio: A, hud: H },
+  "player.dead": { ...FX4, audio: A, hud: S("ui/screens/Menus.tsx", /deathScreenText\(/, "the fallen screen with the death line") },
+  "player.burning": { ...STATUS("Burning", "orange tint; small flames at high quality"), open3d: FIRST_PERSON_BLIND("the burning tint"), audio: P("fireLoop"), hud: W("the crackle loop and the falling health carry it") },
+  "player.chilled": { ...STATUS("Chilled", "pale blue tint"), open3d: FIRST_PERSON_BLIND("the chill tint"), audio: TINT, hud: BODY },
+  "player.poisoned": { ...STATUS("Poisoned", "green tint; rising drops at high quality"), open3d: FIRST_PERSON_BLIND("the poison tint"), audio: TINT, hud: W("a look on the body; the falling health carries the damage") },
+  "player.shocked": { ...STUN_LOOK, open3d: FIRST_PERSON_BLIND("the stun wobble and stars"), audio: W("the electric hit that stuns the hero sounds"), hud: BODY },
+};
+
+/** Events that put a body into a visual state, for the event probes of its row. */
+const VISUAL_SAMPLES: Record<string, SimEvent> = {
+  "world.explosion": SAMPLES.explosion,
+  "object.broken": { ...SAMPLES.object, state: "break", type: "breakable" },
+  "object.open": SAMPLES.object,
+  "object.closed": { ...SAMPLES.object, state: "close" },
+  "object.on": { ...SAMPLES.object, state: "on", type: "switch" },
+  "object.off": { ...SAMPLES.object, state: "off", type: "switch" },
+  "block.cracked": { ...SAMPLES.block, state: "hit", progress: 0.6 },
+  "block.mined": SAMPLES.block,
+  "enemy.hurt": SAMPLES.hit,
+  "enemy.tell": SAMPLES.tell,
+  "enemy.dead": SAMPLES.death,
+  "boss.hurt": { ...SAMPLES.hit, target: 7 },
+  "boss.tell": { ...SAMPLES.tell, id: 7 },
+  "boss.dead": { ...SAMPLES.death, id: 7, kind: "boss", ref: "b" },
+  "boss.phase": { ...SAMPLES.boss, state: "phase", phase: 1 },
+  "player.hurt": SAMPLES.player_hurt,
+  "player.dead": { ...SAMPLES.death, id: 1, kind: "player", ref: "player" },
+};
 
 /** Cells for a `VISUAL_STATES` row by its id. A row without an entry here is a gap everywhere until one is written. */
 const VISUAL_CELLS: Record<string, Cells> = (() => {
@@ -462,6 +538,7 @@ const VISUAL_CELLS: Record<string, Cells> = (() => {
       ),
       hud: W("a thing in the world"),
     },
+    ...STATE_CELLS,
   };
 })();
 
@@ -470,6 +547,9 @@ const VISUAL_ENTITIES: Record<string, EntityView> = {
   "vehicle.smoking": { ...SAMPLE_ENTITY, id: 32, kind: "vehicle", ref: "courier_van", hp: 10, maxHp: 40 },
   "vehicle.burning": FUSE_CAR,
   "vehicle.explode": { ...SAMPLE_ENTITY, id: 33, kind: "vehicle", ref: "courier_van", hp: 0, maxHp: 40, flags: Flag.Wrecking },
+  "enemy.burning": { ...SAMPLE_ENTITY, flags: Flag.Burning | Flag.Hostile },
+  "boss.burning": { ...SAMPLE_ENTITY, id: 21, kind: "boss", ref: "b", flags: Flag.Burning | Flag.Hostile },
+  "player.burning": { ...SAMPLE_ENTITY, id: 1, kind: "player", ref: "player", flags: Flag.Burning },
 };
 
 function visualRows(): Row[] {
@@ -477,6 +557,7 @@ function visualRows(): Row[] {
     id: `visual:${v.id}`,
     family: "visual",
     ...(VISUAL_ENTITIES[v.id] ? { entity: VISUAL_ENTITIES[v.id] } : {}),
+    ...(VISUAL_SAMPLES[v.id] ? { sample: VISUAL_SAMPLES[v.id] } : {}),
     cells: VISUAL_CELLS[v.id] ?? Object.fromEntries(PRESENTERS.map((p) => [p, G(`new visual state ${v.id}: no presentation decided`)])) as Cells,
   }));
 }
@@ -484,7 +565,7 @@ function visualRows(): Row[] {
 /* ------------------------------------------------------------------- table */
 
 export function coverageTable(): Row[] {
-  return [...EVENT_ROWS, ...PLANNED_ROWS, ...FLAG_ROWS, ...ANIM_ROWS, ...visualRows()];
+  return [...EVENT_ROWS, ...DESTRUCT_ROWS, ...FLAG_ROWS, ...ANIM_ROWS, ...visualRows()];
 }
 
 export function isStrict(env: Record<string, string | undefined> = typeof process !== "undefined" ? process.env : {}): boolean {

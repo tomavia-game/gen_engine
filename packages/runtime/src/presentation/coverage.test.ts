@@ -55,12 +55,14 @@ describe("presentation coverage: the table follows the sim contract", () => {
   });
 
   it("skips planned rows until their kind lands, then holds them like any other", () => {
-    // destruct and Flag.Wrecked were written as planned rows before stream C landed them.
-    const before = parseSimContract(simText.replace(/\|\s*\{ t: "destruct";[^{}]*\}/, "").replace(/Wrecked:\s*1\s*<<\s*\d+,/, ""));
-    const waiting = checkContract(before, table).waiting;
-    expect(waiting).toContain("event:destruct:gone");
-    expect(waiting).toContain("flag:Wrecked");
-    expect(checkContract(before, table).stale).toEqual([]);
+    // destruct and Flag.Wrecked were written as planned rows before stream C landed them; they are normal rows now.
+    expect(table.filter((r) => r.planned).map((r) => r.id)).toEqual([]);
+    const soon = [...table, { id: "event:zz_soon:a", planned: "a later stream" }, { id: "flag:ZzSoon", planned: "a later stream" }];
+    const before = checkContract(ev.contract, soon);
+    expect(before.waiting).toEqual(["event:zz_soon:a", "flag:ZzSoon"]);
+    expect(before.stale).toEqual([]);
+    const landed = checkContract(parseSimContract(withFlag("ZzSoon")), soon);
+    expect(landed.waiting).toEqual(["event:zz_soon:a"]);
     expect(ev.check.waiting).toEqual([]);
     expect(requiredRowIds(ev.contract).events).toContain("event:destruct:gone");
   });
