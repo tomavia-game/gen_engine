@@ -282,11 +282,11 @@ export class AssetJob {
       this.run.notes.push("custom sprites skipped: behind schedule");
       return;
     }
-    // Most central first, poor or the wrong kind of thing (spend.ts, issue #61). A pick this resolver flagged
-    // `wrong_kind` (#56) counts at least as poor there, so it is never dropped from the queue.
+    // Most central first, poor or the wrong kind of thing (spend.ts, issue #61). The picker's verdict
+    // (`wrong_kind`, #56) is read first there.
     const needs = spriteQueue(spec, entitySlots(spec).filter((n) => !this.generated.has(n.key)), (k) => {
       const p = this.picks.get(k);
-      return p && { asset: p.slot.asset, fit: p.fit === "wrong_kind" ? "poor" : p.fit };
+      return p && { asset: p.slot.asset, fit: p.fit };
     }, this.manifest);
     const batch: SlotNeed[] = [];
     for (const n of needs) {
