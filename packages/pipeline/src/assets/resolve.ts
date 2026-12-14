@@ -21,6 +21,7 @@ import { entitySlots, type SlotNeed } from "./slots";
 import { allNeeds, referencedAssets, resolveNeeds, type Candidate } from "./offline";
 import { figureOf, fitsFigure, isCastSlot } from "./figure";
 import { resolveStateSlots } from "./states";
+import { spriteQueue } from "./spend";
 
 export const STYLE_BIBLE =
   "Hand-painted storybook 2D game art: soft gouache and watercolor texture, clean readable silhouette, thin dark warm-brown ink outline of even weight, gentle three-tone shading with light from the upper left, rich slightly muted colors. No text, no watermark, no ground shadow, no scenery.";
@@ -240,13 +241,11 @@ export class AssetJob {
       this.run.notes.push("custom sprites skipped: behind schedule");
       return;
     }
-    const needs = entitySlots(spec)
-      .filter((n) => n.genPriority > 0 && !this.generated.has(n.key))
-      .filter((n) => {
-        const p = this.picks.get(n.key);
-        return !p || p.fit === "poor" || p.fit === "none";
-      })
-      .sort((a, b) => b.genPriority - a.genPriority);
+    // Most central first, poor or the wrong kind of thing (spend.ts, issue #61).
+    const needs = spriteQueue(spec, entitySlots(spec).filter((n) => !this.generated.has(n.key)), (k) => {
+      const p = this.picks.get(k);
+      return p && { asset: p.slot.asset, fit: p.fit };
+    }, this.manifest);
     const batch: SlotNeed[] = [];
     for (const n of needs) {
       if (!this.canGenerate()) break;

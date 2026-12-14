@@ -1,9 +1,9 @@
 manifest: library/manifest.json (2408 assets); bundles from the CDN as named in docs/study/2026-12-14 (study branch)
 
 game      kind       reachable  matched  derived  generated  missing  plan ms  resolve ms  base ok  poor  wrong  made  none  needs art
-cannery   open city         75       20       55          0        0     2.16      stored       32     8     13     2     0         21
-ringside  open city         76       17       59          0        0     2.08      stored       32    11      9     1     0         20
-sky       open core         46       19       27          0        0     0.83      stored       37     9     11     0     0         20
+cannery   open city         75       20       55          0        0     2.08      stored       32     8     13     2     0         21
+ringside  open city         76       17       59          0        0     1.84      stored       32    11      9     1     0         20
+sky       open core         46       19       27          0        0     0.75      stored       37     9     11     0     0         20
 
 base slots that are not a fit (most prominent first):
   cannery  poor       vehicle:rattler_coupe          veh_hatchback                never generated for this kind (a vehicle needs a sheet of five directional views)
@@ -51,4 +51,19 @@ base slots that are not a fit (most prominent first):
   sky  poor       boss:rumble                    bos_shadow_lord              no image left in the game's allowance
   sky  poor       enemy:storm_wisp               enm_cloud_puff               no image left in the game's allowance
   sky  wrong_kind enemy:thistle_hopper           enm_alien_blob               a space or alien figure in a game with no space in it; the picker rated it a fit, so no image was asked for
-  sky  poor       enemy:gust_sprite     
+  sky  poor       enemy:gust_sprite              enm_wind_spirit              no image left in the game's allowance
+  sky  wrong_kind npc:barley                     npc_king                     a goat drawn as a person; never generated at this priority (only the hero, bosses and three signature enemies are)
+  sky  poor       npc:dot                        npc_sheep_farmer             never generated at this priority (only the hero, bosses and three signature enemies are)
+  sky  poor       npc:fennel                     chr_ranger_girl              never generated at this priority (only the hero, bosses and three signature enemies are)
+  sky  wrong_kind npc:rumble                     npc_ghost_lady               one character with two looks (boss:rumble is bos_shadow_lord); never generated at this priority (only the hero, bosses and three signature enemies are)
+  sky  wrong_kind vehicle:breeze_skiff           veh_hover_bike               a boat drawn as a bike; never generated for this kind (a vehicle needs a sheet of five directional views)
+  sky  wrong_kind vehicle:cloudhorn              veh_grey_horse               a goat ridden, drawn as horse; never generated for this kind (a vehicle needs a sheet of five directional views)
+  sky  wrong_kind creature:cliff_quail           crt_hover_ray                a bird drawn as a fish; never generated at this priority (only the hero, bosses and three signature enemies are)
+  sky  wrong_kind creature:pine_marten           crt_bear_cub                 a weasel drawn as a bear; never generated at this priority (only the hero, bosses and three signature enemies are)
+  sky  poor       creature:wild_sky_goat         crt_white_goat               never generated at this priority (only the hero, bosses and three signature enemies are)
+  sky  poor       enemy:spark_puff               enm_cloud_puff               never generated at this priority (only the hero, bosses and three signature enemies are)
+  sky  wrong_kind weapon:shepherds_crook         wpn_steel_shortsword         a staff drawn as a blade; never generated at this priority (only the hero, bosses and three signature enemies are)
+  sky  poor       item:clover_bundle             itm_fibre_bundle             never generated at this priority (only the hero, bosses and three signature enemies are)
+  sky  wrong_kind item:lamb_bell                 itm_brass_bird               a bell drawn as a figurine; never generated at this priority (only the hero, bosses and three signature enemies are)
+  sky  wrong_kind item:wind_chime                itm_crystal_key              a bell drawn as a gem; never generated at this priority (only the hero, bosses and three signature enemies are)
+  sky  poor       proj:rumble                    prj_dark_orb                 never generated at this priority (only the hero, bosses and three signature enemies are)

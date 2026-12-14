@@ -6,9 +6,9 @@
  *   1. base sprites for the most prominent slots that are `wrong_kind`, `poor` or unresolved and that one image
  *      can stand for (base.ts `generatable`: not vehicles): the hero, the final boss, other bosses, named
  *      characters, signature enemies, animals and people; never items, weapons or projectiles (icons the
- *      library covers well enough, and the allowance is small). The early pass already made sprites for the
- *      hero, bosses and three signature enemies the picker judged poor; this catches the slots it judged a fit
- *      that are the wrong kind of thing, and the named characters it never considers.
+ *      library covers well enough, and the allowance is small). The early pass already made sprites, by default, for
+ *      the hero, bosses and three signature enemies whose pick is poor or the wrong kind (assets/spend.ts); this
+ *      adds the named characters, people and animals it never considers.
  *   2. the state images the rule in stateImages.ts earns.
  * The state images of sprites the early pass made start as soon as those sprites exist (`startStateImages`,
  * right after `AssetJob.startEarly` in run.ts), so they run alongside the fill stages instead of after the

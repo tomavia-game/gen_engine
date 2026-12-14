@@ -52,17 +52,22 @@ Fixture false positives found and fixed while tuning (a gull tattoo, a statue kn
 saltmarrow driver drawn as a toad and the guard as a shield bot (true), and sundered vale's scarecrow drawn as a robot
 helper (debatable).
 
-**What the switch would generate for the study games** (`PIPELINE_STATE_IMAGES=1`, the stack's cap of 6 images,
-the counts each game really used): the queue is most prominent first, wrong kind or poor, one image per slot.
+**What would be generated for the study games** (the stack's cap of 6 images, the counts each game really used).
+By default now (issue #61, `assets/spend.ts`), the early pass spends the whole allowance on the hero, bosses and three
+signature enemies whose pick is poor or the wrong kind, most central first; with `PIPELINE_STATE_IMAGES=1` what is
+left then goes to named characters, people and animals (`visuals/act.ts`), then to the poses of the sprites made.
 
-- Cannery Row, 3 left: `boss:victor_krall` (golem to a man in a white suit), `enemy:krall_gunman`, `enemy:patrolman`
-  (the 1930s police). The detective, riot squad and watchman stay wrong (allowance used), and so do Lou Gatto and
-  the NPC Victor Krall. 3 images, about $0.13.
-- Ringside, 4 left: `enemy:patrol_drone`, `npc:governor_calder`, `npc:vesh`, `ped:ped_rain_commuter`. The hover-bike
-  (`vehicle:comet`) is reported wrong_kind but **not generated**: a vehicle needs five directional views and a top
-  view, which one image cannot give. It spends nothing. Same for the police cruisers, cargo hauler and skiff.
-- Sky Shepherd, 5 left: `boss:rumble`, `enemy:storm_wisp`, `enemy:thistle_hopper`, `enemy:gust_sprite`, `npc:barley`.
-  The goat mounts are not generated (vehicles).
+- Cannery Row, 3 left. Default: `boss:victor_krall` (golem to a man in a white suit), `enemy:krall_gunman` and
+  `enemy:patrolman` (the 1930s police): 3 images, about $0.13, allowance used up. The detective, riot squad and
+  watchman stay wrong (not signature enemies, and no image left), and so do Lou Gatto and the NPC Victor Krall.
+- Ringside, 4 left. Default: `enemy:patrol_drone` (poor), 1 image, $0.044; with the switch also `npc:governor_calder`,
+  `npc:vesh`, `ped:ped_rain_commuter`. The hover-bike (`vehicle:comet`) is reported wrong_kind but **never generated**:
+  a vehicle needs five directional views and a top view, which one image cannot give. It spends nothing. Same for the
+  police cruisers, cargo hauler and skiff: these need library art (stream I) or a vehicle-sheet generator.
+- Sky Shepherd, 5 left. Default: `boss:rumble`, `enemy:storm_wisp`, `enemy:thistle_hopper`, `enemy:gust_sprite`
+  (4 images, about $0.18); with the switch also `npc:barley`. The goat mounts are not generated (vehicles).
+
+Stored bundles have no job, so "poor" here is the offline picker's flag; in a job the queue reads the job's own picks.
 
 **Why allowances went unused** (cannery used 3 of 6, ringside 2, sky-shepherd 1): the asset stage generates only for
 the hero, bosses and three signature enemies (`genPriority` > 0), and only when the pick's fit is `poor` or `none`;
@@ -108,7 +113,8 @@ idle pose):
 
 ## 3. What turning the switch on by default would cost
 
-It spends only the job's existing allowance (6 images on the stack), so no more than today's cap: about $0.05 per
+Base sprites by kind are already on by default (issue #61). The switch adds named characters, people and animals,
+and the poses. It spends only the job's existing allowance (6 images on the stack), so no more than today's cap: about $0.05 per
 image left unused today, 2 to 5 per game (about $0.10 to $0.25), and nothing in wall time when the early sprites
 finish in time (the poses run alongside the fill stages). Recommended on by default after the runtime check below and
 one regional and one open-world job on the stack.

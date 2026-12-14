@@ -110,7 +110,8 @@ export function needNature(text: string): Nature | undefined {
     const sp = ANIMAL_OF.get(t);
     if (sp) return { k: "animal", species: sp };
     if (MACHINE.has(t)) return { k: "machine" };
-    if (SPIRIT.has(t)) return { k: "spirit" };
+    // "cloud sheep", "storm goat": a weather word naming an animal's kind, not a spirit.
+    if (SPIRIT.has(t) && !ANIMAL_OF.has(w[i + 1] ?? "") && !ANIMAL_OF.has((w[i + 1] ?? "").replace(/s$/, ""))) return { k: "spirit" };
     if (MONSTER.has(t)) return { k: "monster" };
   }
   return undefined;
@@ -149,6 +150,7 @@ function natureMismatch(want: Nature | undefined, got: Nature | undefined): stri
     return undefined;
   }
   if (got.k === "human" && (want.k === "machine" || want.k === "spirit" || want.k === "monster")) return `${natureName(want)} drawn as a person`;
+  if (got.k === "animal" && (want.k === "machine" || want.k === "spirit")) return `${natureName(want)} drawn as ${natureName(got)}`;
   return undefined;
 }
 

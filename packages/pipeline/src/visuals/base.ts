@@ -116,7 +116,8 @@ export function baseCoverage(spec: GameSpec, resolved: ResolvedAssets, manifest:
 function whyNoImage(n: SlotNeed, input: BaseInput, rated = false): string {
   if (!generatable(n)) return "never generated for this kind (a vehicle needs a sheet of five directional views)";
   if (input.failed?.has(n.key)) return "its image failed or was refused";
-  if (rated && n.genPriority > 0) return "the picker rated it a fit, so no image was asked for";
+  // Since issue #61 the early pass also generates for wrong-kind picks; a stored bundle made before that kept them.
+  if (rated && n.genPriority > 0 && !input.noImageWhy) return "the picker rated it a fit, so no image was asked for (a bundle made before issue #61)";
   if (n.genPriority <= 0) return "never generated at this priority (only the hero, bosses and three signature enemies are)";
   return input.noImageWhy ?? "no image left in the game's allowance";
 }
