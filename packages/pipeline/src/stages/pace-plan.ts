@@ -75,7 +75,7 @@ export function decide(asked: PlanKind, pace: Pace, elapsedMs: number, wall: num
 export function paceLine(d: PaceDecision, pace: Pace, open: number, asked: PlanKind, measured: boolean): string {
   const why =
     d.plan === "regional" && asked === "open" ? ` (open world would need ~${Math.round(d.openS)} s, ${Math.round(d.leftS)} s left)` : d.plan === "fail" ? ` (a regional game would need ~${Math.round(d.regionalS)} s, ${Math.round(d.leftS)} s left)` : "";
-  return `[models] subq pace=${Math.round(d.tokS)} tok/s${measured ? "" : " (assumed)"} scale=${pace.factor().toFixed(1)} open=${open} plan=${d.plan}${why}`;
+  return `[models] subq pace=${Math.round(d.tokS)} tok/s${measured ? "" : " (assumed)"} scale=${pace.stretch().toFixed(1)} open=${open} plan=${d.plan}${why}`;
 }
 
 /** What the creator is told when the open world is made as a regional game. */

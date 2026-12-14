@@ -78,7 +78,7 @@ describe("measured pace", () => {
 });
 
 describe("the deadline and the caps follow the pace", () => {
-  const stretch = (p: Pace, maxTotalMs = 780_000) => ({ call: () => p.factor(), deadline: () => p.factor(), maxTotalMs });
+  const stretch = (p: Pace, maxTotalMs = 780_000) => ({ call: () => p.stretch(), deadline: () => p.stretch(), maxTotalMs });
 
   it("stretch at a slow pace, as it is learned", () => {
     const clock = new VirtualClock();
@@ -96,6 +96,25 @@ describe("the deadline and the caps follow the pace", () => {
     p.record({ tokens: 14_000, ms: 100_000 });
     expect(d.callScale).toBe(2);
     expect(d.totalMs).toBe(306_000);
+  });
+  it("never shrink once measured, so fast calls later in the job do not pull the deadline below the time spent (2026-12-14)", () => {
+    const clock = new VirtualClock();
+    const p = pace();
+    const d = new Deadline(clock, 306_000, 2, stretch(p));
+    p.record({ tokens: 13_236, ms: 246_000 }); // the brief at 54 tok/s
+    const slow = d.totalMs;
+    expect(slow).toBeGreaterThan(700_000);
+    // Then calls at 135 to 140 tok/s lift the running figure; the open calls follow it, the deadline does not.
+    for (const [t, ms] of [[3_376, 24_000], [11_176, 82_000], [5_208, 38_000], [3_000, 21_000]]) p.record({ tokens: t!, ms: ms! });
+    expect(p.factor()).toBeLessThan(1.6);
+    expect(d.totalMs).toBe(slow);
+    expect(p.stretch()).toBeGreaterThan(2.5);
+  });
+  it("drop the assumed stretch once the first call shows the tuned pace", () => {
+    const p = pace();
+    expect(p.stretch()).toBeGreaterThan(2);
+    p.record({ tokens: 14_000, ms: 100_000 });
+    expect(p.stretch()).toBe(1);
   });
   it("stop at the wall's bound, and never shorten the unstretched deadline", () => {
     const clock = new VirtualClock();
