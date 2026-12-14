@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { OBJECTIVES, parseSpec, type GameSpec } from "@gen/spec";
+import { FIXTURES } from "@gen/spec/fixtures";
 import { checkText, collectText, plainTextIssues, readableText, startsWithVerb } from "./text";
 import { staticCheck } from "./static";
 import { openFixture } from "./open/testkit";
@@ -106,8 +107,20 @@ describe("objective verbs (#115)", () => {
     s.quests[0]!.stages[0]!.text = "Tame an animal";
     s.quests[0]!.stages[0]!.objective = { type: "tame", ref: "", to: "", n: 1 };
     expect(plainTextIssues(s).filter((i) => i.path === "quests[0].stages[0].text" && i.code === "text.no_verb")).toEqual([]);
-    for (const k of Object.keys(OBJECTIVES)) if (k !== "choice" && k !== "job") expect(startsWithVerb(`${k} the thing`), k).toBe(true);
-    for (const w of ["Discover a ruin", "Tail Vesh to the docks", "Sail to Pier Nine", "Finish 3 fares for Night Cab", "Make the Stone Pick"]) expect(startsWithVerb(w), w).toBe(true);
+    for (const k of Object.keys(OBJECTIVES)) if (k !== "choice" && k !== "job") expect(startsWithVerb(`${k} the thing`, true), k).toBe(true);
+    for (const w of ["Discover a ruin", "Tail Vesh to the docks", "Sail to Pier Nine", "Finish 3 fares for Night Cab", "Make the Stone Pick"]) expect(startsWithVerb(w, true), w).toBe(true);
+  });
+
+  it("in a regional game the engine's open-world verbs are not a title's verb: \"Race Day\" is still not an instruction", () => {
+    for (const w of ["Race Day", "Tail of the Comet", "Make Haste", "Craft Fair", "Tame Hearts", "Ride Home", "Discover Hour"]) expect(startsWithVerb(w), w).toBe(false);
+    const s = parseSpec(FIXTURES.top_lanternfox!);
+    s.quests[0]!.title = "Race Day";
+    expect(plainTextIssues(s).filter((i) => i.path === "quests[0].title").map((i) => i.code)).toEqual(["text.no_verb"]);
+    // An open world's mission title is a name on the offer card and is not asked to be an instruction.
+    const o = openFixture("open_saltmarrow");
+    const mi = o.quests.findIndex((q) => q.mission);
+    o.quests[mi]!.title = "Race the Harbour Loop";
+    expect(plainTextIssues(o).filter((i) => i.path === `quests[${mi}].title`)).toEqual([]);
   });
 
   it("the shipped Woolwind no longer warns no_verb on its tame stage; the untargeted tame is its own warning", () => {

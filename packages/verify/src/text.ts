@@ -318,8 +318,8 @@ export const OPEN_OBJECTIVE_VERBS: ReadonlySet<string> = new Set([
  * Verbs the engine itself writes or that name an objective (#115: "Tame an animal" was read as no verb).
  * Derived from the objective vocabulary and the vehicle words, so a new objective type cannot be forgotten:
  * every objective id that is a verb, every way to travel, and the first words of the engine's own step
- * phrases (`stepPhrase` in @gen/pipeline, the guide in @gen/sim). Accepted in every game: a regional
- * game never has these objectives, so the words only appear there as plain verbs.
+ * phrases (`stepPhrase` in @gen/pipeline, the guide in @gen/sim). Accepted in open worlds only
+ * (`startsWithVerb(text, true)`): a regional game never has these objectives.
  */
 const NOT_VERBS = new Set(["choice", "job"]);
 export const ENGINE_VERBS: ReadonlySet<string> = new Set([
@@ -330,7 +330,10 @@ export const ENGINE_VERBS: ReadonlySet<string> = new Set([
 
 export function startsWithVerb(text: string, open = false): boolean {
   const w = words(text)[0] ?? "";
-  return OBJECTIVE_VERBS.has(w) || ENGINE_VERBS.has(w) || (open && OPEN_OBJECTIVE_VERBS.has(w));
+  // The engine's own objective and vehicle verbs (race, craft, tail, discover, tame, ride, make) count only in an
+  // open world, the only kind of game that has those objectives: in a regional game "Race Day" or "Make Haste" is
+  // a title, not an instruction, and is checked as it was before the list existed (review of the tip, MAJOR 1).
+  return OBJECTIVE_VERBS.has(w) || (open && (ENGINE_VERBS.has(w) || OPEN_OBJECTIVE_VERBS.has(w)));
 }
 
 /**

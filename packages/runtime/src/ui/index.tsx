@@ -255,8 +255,8 @@ export function Hud(props: HudProps): ReactElement {
   const openHelp = useCallback(() => {
     const l = live.current;
     if (l.help || (l.mode !== "playing" && l.mode !== "transition")) return;
-    const brief = notices.visible("major").find((n) => n.kind === "briefing");
-    if (brief) notices.dismiss(brief.id);
+    // Only a briefing on screen is put away: one hidden behind a call or a panel stays for when it shows.
+    notices.dismissSeenBriefing();
     sound("ui_select");
     setHelp(true);
     helpRef.current?.();

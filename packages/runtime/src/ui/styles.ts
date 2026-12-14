@@ -464,7 +464,7 @@ const guidance = css`
    fell to a few pixels there and the boss bar could not be seen. Such a window gets fixed shares instead: the
    status column to 22cqw, the centre column from 23cqw to 57cqw, the tracker 28cqw and its buttons after it. */
 @container (max-aspect-ratio:3/2){
-  .gx-tl{max-width:22cqw}
+  .gx-tl{max-width:calc(22cqw - var(--gx-el))}
   .gx-tc{left:40cqw;width:min(30em,34cqw)}
   .gx-quests{max-width:min(21em,28cqw);min-width:min(13em,28cqw)}
 }
