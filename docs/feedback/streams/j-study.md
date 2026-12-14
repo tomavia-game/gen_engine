@@ -253,3 +253,10 @@ Round B issues: `docs/study/2026-12-14-b/issues-b.json`: #169 (K), #170 (L), #17
 | Last Light Ice | story 10 of 10 in one chain, side 3 of 3, 0 deaths; stage 3 of the_frozen_wreck not seen | | round A: failed to build |
 
 To look at in the real player: the finale of Fog and Rye (its last stage), the_frozen_wreck's stage 3, whether Tick Tock Climb can be won by a person at all, Straw Sentinel's difficulty.
+
+### Round B play shares received (19:45 UTC)
+
+- **C, Fog and Rye** (`8b2f8cb8` on -mechanics; copied to `docs/study/2026-12-14-b/data/cannery-row/live/`): 505 sim s in 60 min, 2 quests, 4 deaths, ending not reached. C's notes: E goes to the wrong person beside Nell (Knox takes E; C fixed it on its branch in `e6e3bcfd`); the starting Revolver is empty, "0/10 | 0", and the first fight mission killed the player three times (#130 again on the new build); the fourth death has no death text (#134's class); the Liquor Truck is parked at the tavern door, walking to it took the player inside twice and 56 s (new; C's, not fixed); destruct events fired with stage and cause, no wreck in the run; HUD cuts and the act chip over a dialogue (#140, #141).
+- **G, Tick Tock Climb** (`3aa6214f` on -difficulty; copied to `data/clockwork-mouse/live/`): 286 sim s in 60 min (0.08 sim s per wall s), Brass Owl never met. Deaths: 57.7 s Tick Beetle in Clock Base; 166.4 s Clock Base with no death text; 227.2 s spikes in the Gear Works after being put back on safe ground 11 times at 73,17 between 215 and 229 s, health 49 to 4: the put-back spot seems to sit in or by the spikes (new, for C and L). G's scripted Bit Bounce fight with every tall-boss floor: 0 of 99; by the sim's own source the boss body deals 62 to 83% of the damage.
+
+A container restart at about 14:50 UTC stopped this session for five hours; the four workers and both browser runs (Bit Bounce fight log, Heat Run wreck from 0.35) were restarted from the beginning at 19:41.
