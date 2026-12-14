@@ -159,6 +159,18 @@ Milestones: **M1** P0 + P2 (report) + P3, pushed. **M2** P4 + P5 + C's states, c
 | 2.2 coverage test | `scripts/heavy.sh pnpm vitest run packages/runtime/src/presentation` | passes in report mode: 184 rows, 94 gaps listed; strict mode not yet on | `packages/runtime/src/presentation/`, `b-visuals/coverage-report.md` |
 | 2.4 research (B's part) | research note with named sources (search summaries; page fetches were blocked) | merged; the changes it caused are decision 7 above, each naming the finding | `docs/feedback/research/visual-states.md` |
 
+### Design review 1 (`docs/feedback/reviews/design-review-1.md`): B's items and what was done
+
+| Item | Ruling | State |
+|---|---|---|
+| 13 | The plan must be able to answer "new art is needed" and act on it; cover base art; a written rule for when a state earns an image; one real job that generates a state image | accepted; worker `visuals-plan2` (P8) is building it, with at most $4 for the real job |
+| 35 | Row 2.2 needs a machine proof: states differ by more than a threshold in the real renderer, the wreck is drawn in the vehicle's heading; `visual.state_uncovered` must fire on the real table | accepted; the pixel check is part of P7 after P3; the verify part is in P8 |
+| 14 | C owns motion in the browser | C was sent the map of the renderer's interpolation and heading code; `sync()`, `dirFrame()`, `rig.ts` and `orbitCam.ts` are C's from now, `draw()` in `vehicles.ts` stays B's until the destruction work is merged |
+| 1 | One finishing function for a new job and a revision (E) | E was sent B's two calls (`resolveStateSlots`, `planVisuals`) and what a revision must recompute |
+| 9 | Replay the stored results before and after a milestone that changes the sim or verification | to run at B's milestone (B's branch carries C's sim) |
+| 12 | Progress notes from one list fed by job fields (F's component) | F was sent the shape of `Job.visuals` and suggested plain lines |
+| 19 | Open-world presentation gaps the study finds come to B | standing |
+
 ### Spend
 
 | Date | What | Dollars |
@@ -181,4 +193,5 @@ Milestones: **M1** P0 + P2 (report) + P3, pushed. **M2** P4 + P5 + C's states, c
 - 2026-12-14: P6b done on `visuals-open2d-flesh`: the 2D open fallback draws speech bubbles, companion and ally badges (down cross), tame hearts, sight cones with "?" and "!", the street event beacon, the tail marker, raised bodies on roofs with a drop shadow, sneaking bodies dimmed, crops by stage, the fishing line, a crack on a block being mined, and effects for block, climb, race, secret, building, grown, tame, companion, world_event and fish events (`render2d/open/flesh2d/`, README "2D renderer"). open2d gaps 39 to 10 (only the vehicle rows remain, for P4); all 64 gaps to 35. Proofs in `b-visuals/open2d/`.
 - 2026-12-14 08:05 UTC: P6b merged (I looked at `open2d/city_flesh.webp`: bubbles, cones, badges and the event beacon read at a glance). Its open2d gaps are down to the vehicle rows. Whole runtime suite after the merge: 55 files, 1306 tests pass. The table stands at 213 rows and 229 gaps, most of them the 33 unclassed visual rows (P6d is classing them). Weak in P6b: interiors have no flesh layer in 2D; marks are not interpolated between ticks; the Pixi drawing is proven by screenshots and a wiring test, the probes cover the pure planning code.
 - 2026-12-14 08:15 UTC: P6d merged (`visuals-regional`): the 33 visual rows are classed and the regional gaps fixed. Gaps 229 to **46**: r2d 0, r3d 0, audio 0, hud 0, open3d 29, open2d 17 (the vehicle rows of P3 and P4, crash and skid, and in open3d: reload in first-person hands, race gate, secret, building door, own-car mark, sneaking look, and the player's status states in first person, where the body is hidden). Fixed: wall jump in the diorama; the stunned player wobbles with stars; doors drawn ajar and chests, plates, switches and lights given a drawn open/on/off stand-in when the art has no frame (`assets/stateLook.ts`); creatures and peds walk in 2D; pickups and objective counters show a block's or gun's own art (`itemIconRef`, shared with the bag). Runtime suite: 63 files, 1519 tests pass. Weak: none of these new looks was checked in a browser yet (pure helpers tested, wiring held by source checks); a felled tree vanishes in dust instead of falling; in the diorama a creature has no drawing of its own.
+- 2026-12-14 08:25 UTC: the lead's design review 1 arrived; the table above records each of B's items. Started P8 (`visuals-plan2`): base-art fit in the plan's report, the rule for when a state earns an image and its generation behind `PIPELINE_STATE_IMAGES=1`, a `visual.state_uncovered` that fires on the real table, and one real job as proof.
 
