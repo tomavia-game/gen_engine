@@ -42,7 +42,7 @@ import { areasOfPath, confineCheck, diffById } from "./confine";
 import { getText, pathForKey, setText } from "../text/keys";
 import { applyBalanceOps, backOffBias, biasBalance, biasFor, carriedBias, combineBias, type BossBias } from "./balance";
 import { checkBossFight, confirmBalance, fits, type BossCheck, type CheckBossFight } from "./confirm";
-import { COULD_NOT_FINISH, NO_FIT, TOO_HARD, isDirect, reviseDirect } from "./direct";
+import { COULD_NOT_FINISH, NO_FIT, OUT_OF_TIME, TOO_HARD, isDirect, reviseDirect } from "./direct";
 import { carryOver, pinText } from "./pin";
 import { editSections, type EditResult } from "./edit";
 import { namedIds, namedThings, triage, type Triage } from "./triage";
@@ -373,7 +373,13 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
     const lines: string[] = [];
     let b = bias;
     let settled = false;
+    let outOfTime = false;
     for (let tries = 0; tries < 6 && !settled; tries++) {
+      // Never start a try the job's deadline has no room for (code review 5, finding 5).
+      if (tries > 0 && !run.deadline.has(budgetOf(run).fullVerifyMs)) {
+        outOfTime = true;
+        break;
+      }
       const candidate = biasBalance(balance, b);
       await run.progress("verify", "running", 85, { note: "Playtesting the new difficulty" });
       const unfit: string[] = [];
@@ -399,7 +405,7 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
     }
     debug.balance.bias = b;
     debug.balance.confirm = lines;
-    if (!settled) return done({ outcome: "unproven", reason: `${harder ? TOO_HARD : NO_FIT} Your game is unchanged.`, suggestions: [...SUGGEST.smaller], report: rr.report }, { ladder: rr.ladder.path });
+    if (!settled) return done({ outcome: "unproven", reason: outOfTime ? OUT_OF_TIME : `${harder ? TOO_HARD : NO_FIT} Your game is unchanged.`, suggestions: [...SUGGEST.smaller], report: rr.report }, { ladder: rr.ladder.path });
     bias = b;
   }
 
@@ -438,6 +444,12 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   const outside = confineCheck(before, after, areas).outside.filter((o) => !engineFix(o.path) && !reviewPaths.has(o.path));
   if (outside.length) {
     debug.outside = outside.slice(0, 20);
+    // What strayed is the repair ladder's own work on the rebuilt game (a stage it dropped, a mission it made simpler):
+    // a fault the engine finds in the game today, not in what the creator asked for. That never costs the creator an
+    // edit: the outcome is one that is not counted, and the reason says what still works.
+    if (rr.ladder.steps.length || !["first", "code"].includes(rr.ladder.path)) {
+      return done({ outcome: "unsupported", reason: ENGINE_REPAIR, suggestions: ["Change a name or a line of dialogue.", "Make the game or a boss easier or harder.", "Change how a character or a place looks."], report: rr.report }, { ladder: rr.ladder.path });
+    }
     return done({ outcome: "unproven", reason: OUTSIDE, suggestions: [...SUGGEST.smaller], report: rr.report }, { ladder: rr.ladder.path });
   }
   // The section path verified again: the human report is the fresh one when verification wrote one, else the previous
@@ -474,6 +486,7 @@ export function restoreStrayText(before: GameSpec, after: GameSpec, areas: reado
 }
 
 /** The plain reason when a revision also changed what the request did not touch (confine.ts). */
+const ENGINE_REPAIR = "To add or remove things in this game we have to rebuild it, and the engine's checks would now also change parts of it you did not ask about, so we did not make the change. Your game is unchanged, and this did not use an edit. You can still change its text, its difficulty and how it looks.";
 const OUTSIDE = "The new version also changed parts of the game you did not ask about, so we did not publish it. Your game is unchanged.";
 
 /**

@@ -34,7 +34,7 @@ import type { BlastVehicle } from "../fx";
 import type { Decals3 } from "./decals";
 import { crumpleOf } from "../../assets/derive";
 import { rng } from "../../assets/hash";
-import { emitOnTime, fullFxSet, stageDepth, stageFx, vehicleStage, wreckArt, type SlotLayout, type StageFx, type VehStage, type WreckSource } from "./wreckPlan";
+import { emitOnTime, fullFxSet, mountDown, stageDepth, stageFx, stageOf, vehicleStage, wreckArt, type SlotLayout, type StageFx, type VehStage, type WreckSource } from "./wreckPlan";
 import type { DynCard } from "./crowd";
 import { OWN_PULSE_S, ownMarked } from "./feedback";
 import { MOTION, dirView, isJump, limitTurn, prevAngle, prevPose, ticksSince, viewAngle, type DirView } from "./smooth";
@@ -252,7 +252,7 @@ export class Vehicles3 {
       c.burntCheck -= dt;
       return c.burnt;
     }
-    const pick = wreckArt(c.ref, c.kind, c.art && !!c.frames && c.frames.length >= 5, (k) => this.layout(k));
+    const pick = wreckArt(c.ref, c.kind, c.art && !!c.frames && c.frames.length >= 5, (k) => this.layout(k), c.art && !!c.frames && c.frames.length < 5);
     let out: NonNullable<Car["burnt"]> | null = null;
     if ((pick.source === "own" || pick.source === "class" || pick.source === "single") && pick.key) {
       const f = this.slotFrames(pick.key, pick.source !== "single");
@@ -275,6 +275,11 @@ export class Vehicles3 {
    * The vehicle an explosion at (x, y) is, for fx.ts: the one named, else a burning one within a
    * tile and a half. It is marked as blown up so its hulk starts from the blast.
    */
+  /** The kind of a vehicle the layer draws (fx.ts: a mount gets no smoke puff, sparks or blast). */
+  kindOf(id: number): string | null {
+    return this.cars.get(id)?.kind ?? null;
+  }
+
   blastAt(x: number, y: number, id?: number): BlastVehicle | null {
     let best: Car | null = id !== undefined ? (this.cars.get(id) ?? null) : null;
     if (!best) {
@@ -376,7 +381,7 @@ export class Vehicles3 {
     const mount = c.kind === "mount";
     const base = boat ? env.stand(c.x, c.y) : env.ground(c.x, c.y);
     const [L, W] = vehicleSize(c.kind);
-    const stage = mount ? "intact" : vehicleStage(e);
+    const stage = stageOf(c.kind, e);
     if (stage !== c.stage) {
       if (stage === "burning") {
         // The body chars in a burst of flame, which also hides the swap to the charred picture.
@@ -392,7 +397,8 @@ export class Vehicles3 {
     const siren = (e.flags & Flag.Siren) !== 0 && sfx.lamps;
     const hurt = e.hurtT >= 0 && e.hurtT < 8 ? 1 - e.hurtT / 8 : 0;
     const f0 = this.fade;
-    if ((isPlayer && this.hideOwn) || (f0 && Math.hypot(c.x - f0.x, c.y - f0.y) > f0.outer)) {
+    // A mount the sim took down is gone (wreckPlan.mountDown): never a standing, bobbing husk.
+    if (mountDown(c.kind, e) || (isPlayer && this.hideOwn) || (f0 && Math.hypot(c.x - f0.x, c.y - f0.y) > f0.outer)) {
       if (c.mesh) c.mesh.visible = false;
       // Fire and smoke still show from inside the car and from the fade band's edge.
       if (sfx.smoke > 0 || sfx.flames > 0) this.fxq.push({ c, fx: sfx, d: Math.hypot(c.x - this.focus.x, c.y - this.focus.y) });

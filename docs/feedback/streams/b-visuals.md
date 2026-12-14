@@ -224,3 +224,28 @@ Proven: the rows of Evidence above. Weak: listed under each package in the log (
 
 Next, for Milestone 2 (about 17:00 UTC): the flow's regional step (hurt enemy, opened chest by pixels); the hero generated when the title card refuses its library sprite (#63's remaining half) and reading stream I's `kindMismatch` flag instead of the plan's own lexicon; a car destroyed by play in a browser; painted fire and smoke flipbooks; rerun the plan over the study's bundles against I's new manifest; whatever the gates and round B send back; the Status row of `docs/FEEDBACK.md` at the final hand-in.
 
+### Code review 5 (10:05 UTC): the lead's rulings on B and what was done
+
+| Item | Ruling | State |
+|---|---|---|
+| f2 | The plan called an effect "matched" whenever the library had art, but the renderers draw only three effects from art and none in a regional game | fixed: `DRAWN_FX` in `packages/spec/src/visuals.ts` is the one list per kind of game (open: explosion, debris_metal, scorch; regional: none). The open-world preloads read it, the asset stage resolves only those `fx:` slots, the plan counts only those as matched; everything else is reported as the stand-in it is. `presentation/drawnFx.test.ts` holds the renderers' own art requests to the list; `states.test.ts` and `plan.test.ts` hold the pipeline to it. Stream A was told what moves in its coverage column (matched down, derived up, the rest unchanged) |
+| f1 | The sim burns and blows up a mount like a car; 3D drew it intact but threw debris, 2D drew it burnt | renderer side fixed without waiting for C: one rule (`burns`, `stageOf`, `mountDown` in `wreckPlan.ts`) read by both renderers: a mount is drawn as itself at every health, gets no smoke, fire, sparks, blast, debris or husk, and is not drawn once the sim has taken it down. C was asked to stop the sim's fuse and blast events for mounts (audio still plays them) |
+| f3 | A vehicle drawn as the low-poly model took the legacy single-view wreck: one fixed picture that ignores its heading | fixed in both renderers: the single view only where the vehicle is itself one picture; a model-drawn (3D) or code-drawn (2D) vehicle gets its charred model |
+| f4 | The painted explosion flipbook played for every element, so ice and poison blasts showed an orange fuel fireball | fixed: the flipbook only for fire-coloured blasts (`FIRE_ORANGE`) |
+| f8 (now) | A scratch script in `packages/pipeline/scripts/` | removed |
+| f5 | The near-camera fade applies to every particle, hit sparks in first person included | Milestone 2: fade only smoke |
+| f6 | Images in flight can overshoot the dollar cap; a failed call is booked at $0; the edit input price is assumed | Milestone 2 |
+| f7 | Before `PIPELINE_STATE_IMAGES` is ever on by default: check a state image (transparent background, not empty, outline near the base sprite's) and fall back to the stand-in; the input image's content type must match what was stored | Milestone 2, and a condition for turning the switch on |
+| f8 (later) | The wreck bake is synchronous (a frame hitch on phones); `burnt.frames` is held after `TexBridge` clears its caches | Milestone 2 |
+
+### The picker and the plan: one judge of kind (10:15 to 10:55 UTC)
+
+Stream I's art tip did not merge onto B's work: both had changed which slots get a generated sprite and what "the wrong kind of thing" is. The lead's ruling: one judge of kind (the picker's, `packages/pipeline/src/assets/kind.ts`), one sprite queue (B's order, fed by the picker's verdicts), both streams' tests kept. I merged and resolved on its side with B's hunk-by-hunk guide (`77e3e788`); B read the merged `resolve.ts` and `slots.ts` and then, on top of it:
+
+- `wrongKind` in `visuals/kind.ts` asks the picker first (`kindOf`, `fitsKind`, `mismatchReason`) and reports in its words. B's lexicon (nature, sex, vehicle shape, object class) speaks only where the picker has no opinion. B adds only the law, the setting and one look for one character. `wrongKindBy` says which check found a mismatch.
+- `visuals/kind.agree.test.ts`: over the fixtures and every stored generated game, no slot where the picker says the kind fits and the report says otherwise for a reason of kind; with `STUDY_DIR` over the study's bundles (12: passes).
+- The report's `Fit` carries the picker's `wrong_kind`; `planView()` no longer maps it to `poor`.
+- The study's wrong pictures are all still flagged, in the picker's wording ("a person drawn by Kobold Miner").
+
+Follow-up tip named to the lead at 10:55 UTC: `77df728f` (review fixes f1 to f4 and f8, I's merged tip, the integration head of 10:47). On it: `pnpm typecheck` clean; runtime, spec, verify visuals, pipeline assets, visuals and elements: 113 files, 2037 passed, 2 skipped; the whole pipeline suite one commit earlier 955 passed, 1 failed (`revise/confined.test.ts`, which fails on the integration head alone). State flow on `dc4bc534`: 11 of 11, 286 s.
+

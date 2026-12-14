@@ -234,6 +234,14 @@ export const HUMAN: Record<HumanProfileId, HumanProfile> = {
 };
 
 /**
+ * Play length against the length asked (#94). The mid-skill bot follows the guide with no
+ * reading, no wrong turns and no retries; a person new to the game takes about `personPerMidBot`
+ * times as long (the average profile's detours, reading and reactions; human.ts). A game whose
+ * scaled time is under `shortShare` of `meta.minutes` is reported (a warning and a creator line).
+ */
+export const PACE = { personPerMidBot: 2, shortShare: 0.5 } as const;
+
+/**
  * When a game is right for its difficulty, as its profile plays it. `firstTry` for standard has no upper
  * bound on purpose: a balanced game is never made harder only because the average profile wins at once
  * (a scripted, clumsier-than-the-profile fight in the real player lost the Bit Bounce boss as written,

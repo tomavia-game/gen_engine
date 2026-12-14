@@ -1,0 +1,107 @@
+{
+ "job": "fb_boss_iron_sheriff",
+ "group": "fb_bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_iron_sheriff",
+   "kind": "boss",
+   "name": "Iron Sheriff",
+   "tags": [
+    "iron",
+    "sheriff",
+    "lawman",
+    "western",
+    "frontier",
+    "posse",
+    "boss",
+    "desert",
+    "humanoid",
+    "giant",
+    "black",
+    "grey",
+    "silver",
+    "tall",
+    "adult"
+   ],
+   "desc": "A desert boss, a tall adult man frontier sheriff with a grey handlebar moustache, a long black coat, a silver star badge and a long rifle; suits aimed_burst, charge, summon attack patterns.",
+   "biomes": [
+    "desert",
+    "ruins",
+    "temple",
+    "village"
+   ],
+   "file": "boss/bos_iron_sheriff.webp",
+   "w": 2014,
+   "h": 503,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 360,
+      "h": 503,
+      "px": 180,
+      "py": 503
+     }
+    ],
+    "tell": [
+     {
+      "x": 362,
+      "y": 19,
+      "w": 458,
+      "h": 484,
+      "px": 261,
+      "py": 484
+     }
+    ],
+    "attack": [
+     {
+      "x": 822,
+      "y": 37,
+      "w": 689,
+      "h": 466,
+      "px": 265,
+      "py": 466
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1513,
+      "y": 25,
+      "w": 501,
+      "h": 478,
+      "px": 220,
+      "py": 478
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 18,
+   "hueShare": 0.829,
+   "colors": [
+    "#382a25",
+    "#58433a",
+    "#87553b",
+    "#d99569",
+    "#a77856"
+   ],
+   "roles": [
+    "boss",
+    "humanoid",
+    "giant",
+    "aimed_burst",
+    "charge",
+    "summon"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_boss_iron_sheriff#0",
+    "batch": "fb_bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T09:52:18.598Z"
+}

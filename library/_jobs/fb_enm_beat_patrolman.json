@@ -1,0 +1,127 @@
+{
+ "job": "fb_enm_beat_patrolman",
+ "group": "fb_foes_period",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_fb_beat_patrolman",
+   "kind": "enemy",
+   "name": "Beat Patrolman",
+   "tags": [
+    "beat",
+    "patrolman",
+    "enemy",
+    "period",
+    "guard",
+    "chaser",
+    "police",
+    "law",
+    "officer",
+    "noir",
+    "blue",
+    "brass",
+    "dark",
+    "adult",
+    "man"
+   ],
+   "desc": "A period enemy, an adult man police patrolman of the 1930s in a dark blue double-breasted tunic with brass buttons and a peaked cap, holding a wooden truncheon; suits the guard, chaser archetypes.",
+   "biomes": [
+    "downtown",
+    "harbor",
+    "city",
+    "suburbs"
+   ],
+   "file": "enemy/enm_fb_beat_patrolman.webp",
+   "w": 1096,
+   "h": 307,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 3,
+      "w": 114,
+      "h": 304,
+      "px": 58,
+      "py": 304
+     }
+    ],
+    "walk": [
+     {
+      "x": 116,
+      "y": 16,
+      "w": 174,
+      "h": 291,
+      "px": 86,
+      "py": 291
+     },
+     {
+      "x": 292,
+      "y": 14,
+      "w": 131,
+      "h": 293,
+      "px": 73,
+      "py": 293
+     }
+    ],
+    "tell": [
+     {
+      "x": 425,
+      "y": 0,
+      "w": 190,
+      "h": 307,
+      "px": 87,
+      "py": 307
+     }
+    ],
+    "attack": [
+     {
+      "x": 617,
+      "y": 22,
+      "w": 287,
+      "h": 285,
+      "px": 88,
+      "py": 285
+     }
+    ],
+    "hurt": [
+     {
+      "x": 906,
+      "y": 18,
+      "w": 190,
+      "h": 289,
+      "px": 92,
+      "py": 289
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.433,
+   "colors": [
+    "#3a3439",
+    "#58535a",
+    "#2a170c",
+    "#e8a877",
+    "#774726"
+   ],
+   "roles": [
+    "humanoid",
+    "police",
+    "law",
+    "officer",
+    "noir",
+    "period",
+    "guard",
+    "chaser"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enm_beat_patrolman#0",
+    "batch": "fb_foes_period"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T08:26:37.181Z"
+}

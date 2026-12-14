@@ -24,6 +24,8 @@
 import type { Asset, GameSpec } from "@gen/spec";
 import { openTables } from "@gen/spec";
 import { figureOf, fitsFigure } from "../assets/figure";
+import { fitsKind, kindOf, mismatchReason } from "../assets/kind";
+import type { SlotNeed } from "../assets/slots";
 
 /** What a slot's need says, as far as this check needs it. */
 export interface KindNeed {
@@ -206,6 +208,12 @@ const vshape = (w: string[]): string[] => {
   return [...out];
 };
 
+/** The law's part of a vehicle check, which the picker does not judge: a siren vehicle needs police markings. */
+function lawVehicleMismatch(need: KindNeed, a: Asset, ctx: KindContext): string | undefined {
+  const v = ctx.vehicles.get(need.key.slice("vehicle:".length));
+  return v?.siren && !(a.roles.includes("police") || a.roles.includes("siren") || a.roles.includes("law")) ? "a law vehicle drawn without police markings" : undefined;
+}
+
 function vehicleMismatch(need: KindNeed, a: Asset, ctx: KindContext): string | undefined {
   const id = need.key.slice("vehicle:".length);
   const v = ctx.vehicles.get(id);
@@ -299,14 +307,30 @@ export function kindContext(spec: GameSpec): KindContext {
 }
 
 /**
- * Why the asset picked for a slot is the wrong kind of thing, or undefined when it is not. `name` is the
- * thing's own name (an item's or a vehicle's), read before its look words.
+ * The picker's verdict on a slot's asset (assets/kind.ts): `judged` is false when the look's words name no kind
+ * the picker knows, and then this file's own lexicon is the only opinion there is.
  */
-export function wrongKind(need: KindNeed, a: Asset | undefined, ctx: KindContext, name = "", assetOf?: (key: string) => string | undefined): string | undefined {
+export function pickerVerdict(need: KindNeed, a: Asset): { judged: boolean; why?: string } {
+  const k = kindOf({ prefer: [], world: false, genPriority: 0, ...need } as SlotNeed);
+  if (!k) return { judged: false };
+  return fitsKind(a, k) ? { judged: true } : { judged: true, why: mismatchReason(a, k) };
+}
+
+/** Which check found a wrong kind: the picker's judge, this file's own lexicon (only where the picker has no opinion), or one of the three this file adds. */
+export type KindJudge = "picker" | "lexicon" | "law" | "setting" | "look";
+
+/** `wrongKind` with the check that found it. */
+export function wrongKindBy(need: KindNeed, a: Asset | undefined, ctx: KindContext, name = "", assetOf?: (key: string) => string | undefined): { why: string; by: KindJudge } | undefined {
   if (!a) return undefined;
   const head = need.key.split(":")[0]!;
-  if (head === "vehicle") return vehicleMismatch(need, a, ctx) ?? settingMismatch(a, ctx);
-  if (head === "item" || head === "weapon") return objectMismatch(need, name, a);
+  const hit = (why: string | undefined, by: KindJudge) => (why ? { why, by } : undefined);
+  // One judge of kind: the picker's (assets/kind.ts). Where it knows what kind the look names, its verdict is the
+  // answer to "is this the right kind of thing" (body, species, sex, vehicle role, kind of object), and this file
+  // never says otherwise. It adds only what the picker does not judge: the setting, the law, one look for one character.
+  const picker = pickerVerdict(need, a);
+  if (picker.judged && picker.why) return { why: picker.why, by: "picker" };
+  if (head === "vehicle") return hit(picker.judged ? undefined : vehicleMismatch(need, a, ctx), "lexicon") ?? hit(lawVehicleMismatch(need, a, ctx), "law") ?? hit(settingMismatch(a, ctx), "setting");
+  if (head === "item" || head === "weapon") return hit(picker.judged ? undefined : objectMismatch(need, name, a), "lexicon");
   if (head === "projectile" || head === "portrait") return undefined;
   if (["player", "enemy", "boss", "npc", "ped", "creature"].includes(head)) {
     const own = need.text.replace(/^[^:]{1,40}:\s*/, "");
@@ -314,15 +338,23 @@ export function wrongKind(need: KindNeed, a: Asset | undefined, ctx: KindContext
     const fig = figureOf(own);
     // The picker's own sex check (figure.ts), applied to every person, not only the cast.
     const sex = nature?.k === "human" && fig.sex && (!fitsFigure(a, { sex: fig.sex }) || compoundSex(a) === (fig.sex === "f" ? "m" : "f")) ? `a ${fig.sex === "f" ? "woman" : "man"} drawn as a ${fig.sex === "f" ? "man" : "woman"}` : undefined;
-    const why = natureMismatch(nature, assetNature(a)) ?? sex ?? lawMismatch(own, a) ?? settingMismatch(a, ctx);
+    const why = hit(picker.judged ? undefined : natureMismatch(nature, assetNature(a)) ?? sex, "lexicon") ?? hit(lawMismatch(own, a), "law") ?? hit(settingMismatch(a, ctx), "setting");
     if (why) return why;
     const twins = ctx.sameCharacter.get(need.key);
     if (twins && assetOf) {
       for (const t of twins) {
         const other = assetOf(t);
-        if (other && other !== a.id) return `one character with two looks (${t} is ${other})`;
+        if (other && other !== a.id) return { why: `one character with two looks (${t} is ${other})`, by: "look" };
       }
     }
   }
   return undefined;
+}
+
+/**
+ * Why the asset picked for a slot is the wrong kind of thing, or undefined when it is not. `name` is the
+ * thing's own name (an item's or a vehicle's), read before its look words.
+ */
+export function wrongKind(need: KindNeed, a: Asset | undefined, ctx: KindContext, name = "", assetOf?: (key: string) => string | undefined): string | undefined {
+  return wrongKindBy(need, a, ctx, name, assetOf)?.why;
 }

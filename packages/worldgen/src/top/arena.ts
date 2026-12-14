@@ -106,6 +106,16 @@ export function buildTopArena(ctx: LayoutCtx): Area {
   kit.door(gx, arena.y + arena.h + 1, 3, 1, undefined, { room });
   (fights.length ? fights : [fight]).forEach((m) => roomBeat(kit, arena, m.beat, Math.floor(m.index), m.hosts, 0, 1, room, false));
   if (!fights.length && !region.boss) roomBeat(kit, arena, { beat: "waves", ref: "" }, beats.length, { landmarks: [], npcs: [], objects: [] }, 0, 1, room, false);
+  // A boss whose beat follows the waves arrives when the last wave is cleared (issue #68): its spawn is
+  // dormant and the sim wakes it when the area's waves are done (logic/waves.ts), so its intro plays then.
+  // Only when the region really runs waves (a waves setting and enemies to fill them), or it would never wake.
+  const wavesAt = fights.find((m) => m.beat.beat === "waves")?.index;
+  const bossAt = fights.find((m) => m.beat.beat === "boss")?.index;
+  // Not in an open world: there a special region's fight is a mission stage the player (and the
+  // per-mission playtest) may reach with the waves never started, and a dormant boss would never wake.
+  if (!ctx.spec.open && region.boss && region.waves && region.enemies.length && wavesAt !== undefined && bossAt !== undefined && wavesAt < bossAt) {
+    for (const sp of b.spawns) if (sp.kind === "boss" && sp.ref === region.boss) sp.dormant = true;
+  }
 
   /* ------------------------------------------------------------- exits */
   const arrive = { x: W / 2, y: yard.y + yard.h - 1.5 };

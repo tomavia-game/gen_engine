@@ -10,7 +10,7 @@
  * directional one exists, so a library without the new art resolves exactly as before.
  */
 import type { Asset, AssetManifest, FxName, GameSpec, ResolvedAssets } from "@gen/spec";
-import { FX_NAMES, VISUAL_STATES, WRECK_CLASS_OF, isOpenWorld, openTables, slot, type WreckClass } from "@gen/spec";
+import { FX_NAMES, VISUAL_STATES, WRECK_CLASS_OF, drawnFx, isOpenWorld, openTables, slot, type WreckClass } from "@gen/spec";
 import { reachableStates } from "../visuals/reach";
 
 /** The roles that make an effect asset the art for an effect name: all of `roles`, and one of `anyOf`. */
@@ -59,8 +59,11 @@ export function resolveStateSlots(spec: GameSpec, manifest: AssetManifest, slots
     for (const name of rows.get(n.state)?.fx ?? []) fx.add(name);
     for (const k of n.slots) if (k.startsWith("fx:")) fx.add(k.slice(3) as FxName);
   }
+  // Only the effects this kind of game's renderers draw from art (DRAWN_FX): a slot nobody draws would make
+  // the plan call a stand-in "matched".
+  const drawn = new Set<FxName>(drawnFx(isOpenWorld(spec)));
   for (const name of FX_NAMES) {
-    if (!fx.has(name)) continue;
+    if (!fx.has(name) || !drawn.has(name)) continue;
     const pool = fxPool(manifest, name);
     if (!pool.length) continue;
     slots[slot.fx(name)] = pick(pool);

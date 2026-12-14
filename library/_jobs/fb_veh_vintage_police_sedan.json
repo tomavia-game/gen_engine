@@ -1,0 +1,125 @@
+{
+ "job": "fb_veh_vintage_police_sedan",
+ "group": "fb_vehicles",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_fb_vintage_police_sedan",
+   "kind": "vehicle",
+   "name": "Vintage Police Sedan",
+   "tags": [
+    "vintage",
+    "police",
+    "sedan",
+    "vehicle",
+    "car",
+    "period",
+    "law",
+    "siren",
+    "noir",
+    "red",
+    "white",
+    "black",
+    "1930s",
+    "saloon",
+    "painted"
+   ],
+   "desc": "Vehicle: 1930s police saloon car painted black with white doors, round headlamps, running boards and one round red lamp on the roof. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_vintage_police_sedan.webp",
+   "w": 1722,
+   "h": 298,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 183,
+      "h": 298,
+      "px": 92,
+      "py": 298
+     },
+     {
+      "x": 185,
+      "y": 11,
+      "w": 296,
+      "h": 287,
+      "px": 148,
+      "py": 287
+     },
+     {
+      "x": 483,
+      "y": 80,
+      "w": 372,
+      "h": 218,
+      "px": 186,
+      "py": 218
+     },
+     {
+      "x": 857,
+      "y": 38,
+      "w": 286,
+      "h": 260,
+      "px": 143,
+      "py": 260
+     },
+     {
+      "x": 1145,
+      "y": 16,
+      "w": 191,
+      "h": 282,
+      "px": 96,
+      "py": 282
+     }
+    ],
+    "top": [
+     {
+      "x": 1338,
+      "y": 100,
+      "w": 384,
+      "h": 198,
+      "px": 192,
+      "py": 99
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 183,
+      "h": 298,
+      "px": 92,
+      "py": 298
+     }
+    ]
+   },
+   "tiles": 1.9,
+   "facing": "none",
+   "hue": 27,
+   "hueShare": 0.445,
+   "colors": [
+    "#342c28",
+    "#554b46",
+    "#786557",
+    "#d5b998",
+    "#160c07"
+   ],
+   "roles": [
+    "car",
+    "vehicle",
+    "period",
+    "police",
+    "law",
+    "siren"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_vintage_police_sedan#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-14T08:27:33.440Z"
+}

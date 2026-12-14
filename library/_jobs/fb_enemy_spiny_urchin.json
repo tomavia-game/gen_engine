@@ -1,0 +1,125 @@
+{
+ "job": "fb_enemy_spiny_urchin",
+ "group": "fb_enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_spiny_urchin",
+   "kind": "enemy",
+   "name": "Spiny Urchin",
+   "tags": [
+    "spiny",
+    "urchin",
+    "spines",
+    "tide",
+    "enemy",
+    "beach",
+    "walker",
+    "guard",
+    "turret",
+    "animal",
+    "purple",
+    "black",
+    "round",
+    "sea",
+    "long"
+   ],
+   "desc": "A beach enemy, a round purple sea urchin with long sharp black spines and two small eyes peering out; suits the walker, guard, turret archetypes.",
+   "biomes": [
+    "beach",
+    "underwater",
+    "cave",
+    "crystal_cave",
+    "mountain",
+    "dungeon"
+   ],
+   "file": "enemy/enm_spiny_urchin.webp",
+   "w": 1762,
+   "h": 259,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 288,
+      "h": 259,
+      "px": 142,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 290,
+      "y": 2,
+      "w": 288,
+      "h": 257,
+      "px": 133,
+      "py": 257
+     },
+     {
+      "x": 580,
+      "y": 1,
+      "w": 288,
+      "h": 258,
+      "px": 145,
+      "py": 258
+     }
+    ],
+    "tell": [
+     {
+      "x": 870,
+      "y": 11,
+      "w": 286,
+      "h": 248,
+      "px": 140,
+      "py": 248
+     }
+    ],
+    "attack": [
+     {
+      "x": 1158,
+      "y": 11,
+      "w": 337,
+      "h": 248,
+      "px": 126,
+      "py": 248
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1497,
+      "y": 8,
+      "w": 265,
+      "h": 251,
+      "px": 130,
+      "py": 251
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 328,
+   "hueShare": 0.668,
+   "colors": [
+    "#29140b",
+    "#784866",
+    "#472937",
+    "#a46b89",
+    "#fae4ca"
+   ],
+   "roles": [
+    "animal",
+    "walker",
+    "guard",
+    "turret"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_spiny_urchin#0",
+    "batch": "fb_enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T09:52:24.796Z"
+}

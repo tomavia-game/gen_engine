@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { CostMeter, imageCost, textCost } from "./providers/cost";
 import { parseRef, resolveRouting } from "./providers/router";
+import { findProtectedNames } from "@gen/design";
 import { inventName, renameProtected, scrubText } from "./protected";
 import { applyAnswers, axesFromChoice, choiceFromIntake, questionsFromIntake, type IntakeState } from "./authoring/axes";
 import { pick, validate, S } from "./schema/builder";
@@ -105,6 +106,24 @@ describe("protected names", () => {
     expect(out.text.intro[0]).toBe(`${to} climbs.`);
     expect(out.npcs[0]!.id).toBe("old_tamsin");
     expect(renamed.length).toBe(4);
+  });
+  it("renames an ordinary-phrase title wherever it stands, with its plain stand-in (#107)", () => {
+    const spec = JSON.parse(JSON.stringify(side));
+    spec.bosses[0].name = "Harvest Moon Stag";
+    spec.text.intro[0] = "The Harvest Moon Stag waits in the barley, under the harvest moon.";
+    spec.meta.title = "Far Cry Primal";
+    spec.npcs[0].name = "Story of Seasons Pioneers";
+    spec.text.intro[1] = "Sail the Sea of Stars Odyssey.";
+    const { spec: out } = renameProtected(spec);
+    expect(out.bosses[0]!.name).toBe("Autumn Moon Stag");
+    expect(out.text.intro[0]).toBe("The Autumn Moon Stag waits in the barley, under the harvest moon.");
+    expect(out.meta.title).toBe("Long Shout Primal");
+    expect(out.npcs[0]!.name).toBe("Tale of Seasons Pioneers");
+    expect(out.text.intro[1]).toBe("Sail the Sea of Lights Odyssey.");
+    // A distinctive name still gets invented syllables; the verify finder agrees nothing protected is left.
+    expect(scrubText("Mario Moon")).toBe(`${inventName("Mario")} Moon`);
+    const left = [out.meta.title, out.bosses[0]!.name, out.text.intro[0], out.text.intro[1], out.npcs[0]!.name].flatMap((t) => findProtectedNames(t));
+    expect(left).toEqual([]);
   });
   it("invents stable, pronounceable names", () => {
     expect(inventName("Donkey Kong")).toBe(inventName("Donkey Kong"));

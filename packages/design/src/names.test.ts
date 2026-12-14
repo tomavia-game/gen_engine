@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { FIXTURES, OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { VOCAB_TABLES } from "./vocab_check";
-import { CASE_SENSITIVE_NAMES, EXCLUDED_COMMON_WORDS, PROTECTED_NAMES, findProtectedNames, isNameClean } from "./names";
+import { CASE_SENSITIVE_NAMES, COMMON_PHRASE_NAMES, EXCLUDED_COMMON_WORDS, PROTECTED_NAMES, findProtectedNames, isNameClean } from "./names";
 
 describe("protected names", () => {
   it("is a few hundred names without duplicates", () => {
@@ -30,6 +30,19 @@ describe("protected names", () => {
     expect(findProtectedNames("A game like Dead Cells")).toEqual(["Dead Cells"]);
     expect(findProtectedNames("dead cells drift in the tank")).toEqual([]);
     expect(findProtectedNames("There is a risk of rain tonight")).toEqual([]);
+  });
+
+  it("protects an ordinary-phrase title wherever it stands in title case; lower-case use passes (#107)", () => {
+    expect(COMMON_PHRASE_NAMES["Harvest Moon"]).toBe("Autumn Moon");
+    expect(findProtectedNames("Harvest Moon Stag")).toEqual(["Harvest Moon"]);
+    expect(findProtectedNames("A farming game like Harvest Moon.")).toEqual(["Harvest Moon"]);
+    // Longer titles are caught: no exemption by position.
+    expect(findProtectedNames("Far Cry Primal")).toEqual(["Far Cry"]);
+    expect(findProtectedNames("Story of Seasons Pioneers")).toEqual(["Story of Seasons"]);
+    expect(findProtectedNames("Sea of Stars Odyssey")).toEqual(["Sea of Stars"]);
+    // Ordinary lower-case use is not a title.
+    expect(findProtectedNames("We sang under the harvest moon, a far cry from home.")).toEqual([]);
+    for (const n of Object.keys(COMMON_PHRASE_NAMES)) expect(CASE_SENSITIVE_NAMES, n).toContain(n);
   });
 
   it("passes clean text and ordinary words", () => {

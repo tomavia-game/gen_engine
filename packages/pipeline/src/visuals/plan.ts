@@ -17,7 +17,7 @@
  * Classing makes no model call. Acting on the plan (act.ts) does, only with PIPELINE_STATE_IMAGES=1.
  */
 import type { Asset, AssetManifest, GameSpec, Issue, ResolvedAssets, VisualBaseCoverage, VisualCoverage, VisualStateDef, VisualStateImage } from "@gen/spec";
-import { VISUAL_STATES, slot } from "@gen/spec";
+import { DRAWN_FX, VISUAL_STATES, drawnFx, isOpenWorld, slot } from "@gen/spec";
 import { CODES, visualIssuePath } from "@gen/verify";
 import { isDirectionalWreck } from "../assets/states";
 import { reachableStates, type VisualNeed } from "./reach";
@@ -45,11 +45,14 @@ export function baseSlotsOf(need: VisualNeed): string[] {
 }
 
 /** How one need is covered, and by which slot. */
-export function classify(need: VisualNeed, assets: ResolvedAssets, byId: Map<string, Asset>, rows: Map<string, VisualStateDef>): Coverage {
+export function classify(need: VisualNeed, assets: ResolvedAssets, byId: Map<string, Asset>, rows: Map<string, VisualStateDef>, drawn: ReadonlySet<string> = new Set<string>([...DRAWN_FX.open, ...DRAWN_FX.regional])): Coverage {
   const item = (how: Coverage["how"], s?: string): Coverage => ({ state: need.state, subject: need.subject, how, ...(s ? { slot: s } : {}) });
   for (const key of need.slots) {
     const r = assets.slots[key];
     if (!r?.asset) continue;
+    // Art for an effect counts only when this kind of game's renderers draw it (DRAWN_FX); a bundle made
+    // before that rule may carry slots nobody draws.
+    if (key.startsWith("fx:") && !drawn.has(key.slice(3))) continue;
     const made = r.asset.startsWith("gen:");
     const a = assets.assets[r.asset] ?? byId.get(r.asset);
     if (key.startsWith("vehicle:_wreck_")) {
@@ -89,7 +92,8 @@ export function planVisuals(spec: GameSpec, assets: ResolvedAssets, manifest: As
   const t0 = performance.now();
   const rows = new Map((opts.table ?? VISUAL_STATES).map((r) => [r.id, r]));
   const byId = new Map(manifest.assets.map((a) => [a.id, a]));
-  const items = reachableStates(spec).map((n) => classify(n, assets, byId, rows));
+  const drawn = new Set<string>(drawnFx(isOpenWorld(spec)));
+  const items = reachableStates(spec).map((n) => classify(n, assets, byId, rows, drawn));
   const count = (how: Coverage["how"]) => items.filter((i) => i.how === how).length;
   const out: VisualCoverage = {
     reachable: items.length, matched: count("matched"), derived: count("derived"), generated: count("generated"), missing: count("missing"),

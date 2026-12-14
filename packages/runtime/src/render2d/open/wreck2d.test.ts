@@ -20,7 +20,9 @@ describe("wreckArt2d", () => {
   });
 
   it("uses a single view only for a vehicle with no top art, else chars the drawn stand-in", () => {
-    expect(wreckArt2d("cab", "car", false, probe({ "vehicle:_wreck_car": "single" }))).toEqual({ source: "single", key: "vehicle:_wreck_car" });
+    expect(wreckArt2d("cab", "car", false, probe({ "vehicle:_wreck_car": "single" }), true)).toEqual({ source: "single", key: "vehicle:_wreck_car" });
+    // Drawn in code (no art of its own): the charred drawn stand-in, which rotates with the heading, never the one picture.
+    expect(wreckArt2d("cab", "car", false, probe({ "vehicle:_wreck_car": "single" }))).toEqual({ source: "drawn" });
     expect(wreckArt2d("cab", "car", false, probe({}))).toEqual({ source: "drawn" });
   });
 });

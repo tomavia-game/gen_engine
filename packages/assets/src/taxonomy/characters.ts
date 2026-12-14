@@ -55,7 +55,7 @@ export const HEROES: CharacterDef[] = parse([
   "chr_crystal_golem | Crystal Golem | a small friendly golem made of purple crystal | crystal,golem,cave | construct,melee",
   "chr_farm_girl | Farm Girl | a farm girl with freckles, straw hat and overalls holding a pitchfork | farm,rural,village | humanoid,melee",
   "chr_detective | Detective | a detective in a long coat and hat with a magnifying glass | city,mystery,noir | humanoid",
-  "chr_chef | Chef Hero | a round chef with a tall white hat swinging a frying pan | cooking,village,funny | humanoid,melee",
+  "chr_chef | Chef Hero | a tall thin adult woman cook, clean-shaven face, dark hair tied back under a tall white hat, in a white jacket, a striped green apron and checked grey trousers, swinging a frying pan | cooking,village,funny | humanoid,melee",
   "chr_druid | Druid | an elder druid woman with grey hair, leafy robes and an antler staff | nature,forest,magic | humanoid,caster",
   "chr_samurai_girl | Samurai Girl | a samurai girl with a black ponytail, blue armour and a katana | samurai,temple,warrior | humanoid,melee",
   "chr_turtle_guard | Turtle Guard | a sturdy turtle with a shell shield and a spear | animal,turtle,beach,shield | animal,humanoid,shield",

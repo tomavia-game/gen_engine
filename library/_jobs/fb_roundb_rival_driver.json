@@ -1,0 +1,122 @@
+{
+ "job": "fb_roundb_rival_driver",
+ "group": "fb_roundb_cast",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_rival_driver",
+   "kind": "character",
+   "name": "Rival Driver",
+   "tags": [
+    "rival",
+    "driver",
+    "npc",
+    "modern",
+    "adult",
+    "racing",
+    "racer",
+    "street",
+    "humanoid",
+    "civilian",
+    "red",
+    "white",
+    "cocky",
+    "man",
+    "character"
+   ],
+   "desc": "NPC: a cocky adult man racing driver in a red and white racing jacket and jeans, a helmet under one arm.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_fb_rival_driver.webp",
+   "w": 1032,
+   "h": 327,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 7,
+      "w": 128,
+      "h": 320,
+      "px": 70,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 130,
+      "y": 12,
+      "w": 183,
+      "h": 315,
+      "px": 92,
+      "py": 315
+     },
+     {
+      "x": 315,
+      "y": 11,
+      "w": 183,
+      "h": 316,
+      "px": 92,
+      "py": 316
+     }
+    ],
+    "cast": [
+     {
+      "x": 500,
+      "y": 0,
+      "w": 186,
+      "h": 327,
+      "px": 74,
+      "py": 327
+     },
+     {
+      "x": 688,
+      "y": 0,
+      "w": 175,
+      "h": 327,
+      "px": 74,
+      "py": 327
+     }
+    ],
+    "hurt": [
+     {
+      "x": 865,
+      "y": 6,
+      "w": 167,
+      "h": 321,
+      "px": 87,
+      "py": 321
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.734,
+   "colors": [
+    "#67381a",
+    "#474749",
+    "#686a75",
+    "#b74829",
+    "#382519"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "npc",
+    "civilian",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_roundb_rival_driver#0",
+    "batch": "fb_roundb_cast"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T09:53:49.598Z"
+}

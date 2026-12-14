@@ -103,16 +103,28 @@ Stage times in the mid run as written: Maren 0.7 s, Pell 41.8 s, Ivo 68.2 s, the
 
 ### In the real player
 
-**TODO (part 2):** not played yet. `scripts/study/play-live.mjs` is still being built; this section is written when it is ready. What to look at, in order:
+Two runs on the live play page in headless Chromium, 2D renderer, 1280x720 (`scripts/study/play-live.mjs`; software WebGL at about 3 fps, so every time below is sim time). `live/` is the continuous run from a fresh start following the guide by keyboard; `live-states/` is the stitched tour from botplay's saved states, with injected jumps logged. 0 console or page errors, 0 failed requests, 0 HUD findings in both.
 
-1. Title card, briefing, and the first conversation with Maren: what the tracker says while Maren says "talk to Pell" (it should already read "Talk to Ivo"); whether a person goes to Pell anyway.
-2. Ada on screen (courier sprite) beside Pell (librarian with a lantern); whether the lantern's light circle reads in the dark floors; whether Inklings and Shelf Lurkers can be told apart.
-3. The Upper Stacks: the Heavy Bookcase, the plate, the First Sluice Door, the Brass Door; push the bookcase to the plate if a person can (34 tiles through doors), and see what the toast "The First Sluice is drained" opens; whether any water is visible.
-4. The Drowned Stacks: the Candle Crypt torch and the chest it "reveals" (already visible); where the 9 water tiles are, if any are here.
-5. Tobb's shop: prices, what 3 pennies buy, how the Steel Quill reads at 60.
-6. Ivo's conversation: the golem stage and its "You got the Vault Key" toast with no key in the inventory.
-7. Wren's conversation and the win card arriving before the Warden's door is reached; then load `states/area-ink_vault.json`, walk past Wren to the Archive Golem and the Warden's Vault (state injected with the quest at stage 6) and play the boss fight a person would get once drowned-archive-01 is fixed: three phases, the Ink Pylons, the telegraphs.
-8. Console errors, HUD overlaps, the parchment UI theme.
+**A full playthrough (fresh start, by the guide, to the ending) was not achieved.** The continuous run stopped at 147 s in the second room of the Upper Stacks: the room seals when the player walks in, two Inklings die, and the last enemy, a Quill Spitter, keeps its distance and hovers over the wall blocks; the scripted player only fights what comes within 2.4 tiles, so it stood at the shut north door for 80 s being shot (100 to 18 health) and gave up after three stuck episodes. This is the script being clumsy: a person in a room whose doors just slammed shut, with an eye-bat shooting at them, chases it and kills it (the Node bots killed it in every run). What a person would also meet there is a guide that keeps saying "Take the southeast exit from the Upper Stacks" with a marker 59 tiles away and nothing about the shut doors (drowned-archive-10). The stitched run reached the ending at 81 s with 5 injected jumps, and the ending itself is drowned-archive-01: a win by talking to Wren. One more continuous run was not made: the same script would stop in the same sealed room.
+
+Continuous run (`study-runs/a/drowned-archive/live/`), in play order:
+
+| Sim s | Shot | What the screen showed |
+|---|---|---|
+| 1.8 | `002-title.png` | Title card (the courier-jacketed librarian with a lantern and a quill-sword, the bookcase on its plate, the golem, the Warden), the tagline, "YOUR GOAL Defeat the Ink Warden in the Ink Vault and save the three lost scribes", the synopsis. Reads well. |
+| 2.3, 2.8 | `003-intro_1.png`, `004-intro_2.png` | "Start in Quillby Town. Talk to Maren at the Quillby Library." / "The flooded archive is cold and dark, and the water keeps rising." |
+| 3.6 | `005-briefing.png` | Goal card with FIRST "Talk to Maren in Quillby Town."; tracker; 5 hearts, 1 penny; a warm, well-made town of apple trees, lanterns, a market stall and thatched cottages. |
+| 4.9 to 6 | `006-first_play.png`, `007-quest_started.png` | The region banner reads "QUILLBY TOWN: TALK TO MAREN, THEN SHOP AT TOBB'S." over "Quillby Town" (drowned-archive-11). Maren's marker over the stall corner. |
+| 10.4 to 12.4 | `008-quest_advanced.png` to `011-dialogue.png` | Maren (the blacksmith sprite with a hammer) says "Ada, please talk to Pell at Pell's Alcove in the Upper Stacks" while the tracker already reads "Talk to Ivo in the Drowned Stacks. Take the north exit from Quillby Town." ![tracker skips Pell](img/drowned-archive-03-tracker-skips-pell.webp) (drowned-archive-01 confirmed in the real player). Second line "Push bookcases onto floor plates to drain the water. Buy Lantern Oil from Tobb first." |
+| 20.5 | `012-what_now.png` | "What now?" panel: goal, NEXT "Talk to Ivo in the Drowned Stacks", controls (Quill Sword J/LMB, Dodge Shift, Interact E). Clear. Tobb's shop is not visited (the guide never asks). |
+| 25.3 to 25.9 | `013-area_upper_stacks.png`, `014-guide.png` | Upper Stacks banner (black screen for the first half second); the first room: parquet floor, candelabra, reading desks, a green banker's lamp, the lantern's light around Ada. No water. Marker "the way to the Drowned Stacks 50 m". |
+| 31.5 | (log) | The player walks into the next room; both of its doors shut (`upper_stacks_door_o9`, `_o10` close). Two Inklings hit for 6 each and die to the Quill Sword at 33.2 s. |
+| 36 to 146 | `015-periodic.png` to `022-stuck_3.png` | The cross-shaped room with an ivy-framed arched window (the room's entrance) at the bottom and the shut arched door at the top. The Quill Spitter (the purple eye-bat, `enm_dark_eye`) circles the room and sits on the wall blocks, shooting with a visible cyan aiming line before each shot. Ada stands under the north door, at times drawn half-transparent where the wall top covers her. 10 hits of 10 damage; health 100 to 18. ![sealed room](img/drowned-archive-04-sealed-room.webp) |
+| 145.8 | | Gave up: three stuck episodes, "58.9 tiles from the marker". No death. |
+
+Stitched run (`study-runs/a/drowned-archive/live-states/`): the start state replays the same opening (`007` to `015`, Maren's skip again); `area-upper_stacks.json` walks into the same sealed room and stalls the same way (`017`, `020`, `022`: the cyan aiming line of the Quill Spitter, Ada at the north door), then a jump to the marker (`023-injected_jump.png`, 60 s: a lit reading room with a lectern, a pedestal and a glowing book). The Drowned Stacks (`024` to `028`): a dark crypt of grey flagstones lit by green candles, a hanging blue flame and a skull lantern; the darkness and the light circle read well, and there is no water anywhere on screen (drowned-archive-04). At 94 s the script stalls again in a sealed crypt room with skull doors, beside a Shelf Lurker whose dash shows as a green arrowed bar (`028-stuck_1.png`), for the same reason as above. From `area-ink_vault.json` (quest already at "Talk to Wren in the Ink Vault", `029`), 9 s of walking to Wren: at 80.8 s "Defeat the Ink Warden in the Ink Vault" flashes and at 81.0 s the quest is done; the VICTORY card "You defeated the Ink Warden in the Warden's Vault. Pell, Ivo and Wren are safe" (1:18, 9 defeated, 0 falls, 3 items) covers Wren's conversation, so her lines are never read (`030`, `031`, `032-ending_won.png`). ![victory without the Warden](img/drowned-archive-05-victory-unfought.webp)
+
+Not seen in either run: Tobb's shop, Pell, the Heavy Bookcase and the plate, the Ink Vault's rooms, the Archive Golem and the Ink Warden.
 
 ## Issues
 
@@ -127,6 +139,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Expected:** a talk stage passes once per conversation; Pell must be found, the Archive Golem fought for the Vault Key and the Ink Warden beaten before the win, as the stage list, the goal ("Defeat the Ink Warden in the Ink Vault and save the three lost scribes") and the win text say.
 - **First guess at the cause:** the model put `advance_quest` in the first node of the conversation of the NPC its own talk stage names, reading the vocabulary's "Complete the current stage of quest ref" as the way a talk stage completes. In the sim the talk objective completes the stage when the conversation opens (`updateQuests` in `packages/sim/src/logic/quests.ts`), then the node's action completes the next one (`advance_quest: (g, a) => completeStage(g, a.ref)` in `packages/sim/src/logic/index.ts`), confirmed in code and in the event trace. Compile (`packages/pipeline/src/compile/logic.ts`) checks only that the action's ref is a quest; nothing removes an `advance_quest` from a conversation whose owner the current stage already asks to talk to. The same pattern ships in `pumpkin-watch` (pumpkin-watch-01), so it is likely common in regional games.
 - **Why the build did not catch it:** the progression solver models `advance_quest` exactly as the sim does (`packages/verify/src/solver/search.ts`), so the skip is a legal winning path; the playtest's win is the quest's completion, and the report does not count a boss the game places in the final region and the main quest names as never fought. No verify code compares stages completed by their objective with stages completed by an action, or flags a defeat stage of the region's boss that the winning playthrough never fought. Auto-balance had no fight to measure (`balance found {}`).
+- **Real player (part 2):** confirmed. Continuous run `live/008` to `011`: the tracker reads "Talk to Ivo in the Drowned Stacks" while Maren is still saying "please talk to Pell" (10.4 to 12.4 s). Stitched run `live-states/029` to `032`: 9 s after the Ink Vault state loads, walking to Wren ends the game; the VICTORY card says "You defeated the Ink Warden in the Warden's Vault" (1:18, 9 defeated, 0 falls) and covers Wren's conversation, so even her two lines about the Ink Pylons go unread.
 
 ### drowned-archive-02: As the quest describes it, the Ink Warden beats the low and mid bots; the build never fought it, so it was never balanced
 - **GitHub:** [#54](https://github.com/tomavia-game/gen_engine/issues/54)
@@ -136,6 +149,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Expected:** a "standard: fights most players can finish" final boss that the mid bot beats inside the balance window, measured by the build.
 - **First guess at the cause:** auto-balance (`packages/verify/src/dynamic/balance.ts`) steers only bosses the playthrough fought; this one was never met because of drowned-archive-01. Once drowned-archive-01 is fixed, the balance would act on it (guess: it lowers damage and health until mid wins).
 - **Why the build did not catch it:** see drowned-archive-01; the inject boss check runs with the player invulnerable, so it tests the fight's mechanics, not its difficulty.
+- **Real player (part 2):** not seen: neither run reached the Ink Warden, because the game ends before it (drowned-archive-01).
 
 ### drowned-archive-03: The repair ladder opened every lock and cut the puzzle: the brass keys and the Vault Key open nothing, the bookcase and the plate gate nothing, and the creator was not told
 - **GitHub:** [#48](https://github.com/tomavia-game/gen_engine/issues/48), [#67](https://github.com/tomavia-game/gen_engine/issues/67)
@@ -154,6 +168,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Expected:** water in the drowned floors, and channels the Cork Vest is needed for (the prompt's "flooded archive").
 - **First guess at the cause:** `top_dungeon` lays water only for an ability gate (a river across the way, `packages/worldgen/src/top/overworld.ts` has the same rule for overworlds); a `teach` beat for swim does not make water in a dungeon. Guess: the authored spec gated the way to the Ink Vault on swim and `openFix` removed that gate with the others (drowned-archive-03), taking the water with it. Water as scenery (`flooded` floors) is not something the layout offers.
 - **Why the build did not catch it:** nothing checks that an ability the game hands out is ever needed, or that a "flooded" region has water.
+- **Real player (part 2):** confirmed: no water on screen in the Upper Stacks (`live/014` to `022`) or the Drowned Stacks (`live-states/024` to `028`); the Drowned Stacks is a dry candle-lit crypt.
 
 ### drowned-archive-05: The better quill-sword costs 60 pennies; the game gives about 11, and the bought sword looks like the one you start with
 - **GitHub:** [#86](https://github.com/tomavia-game/gen_engine/issues/86)
@@ -187,6 +202,7 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **Expected:** the hero matches the prompt (generate it when the library has no librarian hero, which outranks the Bound Tome for the second image); humans for human scribes; a golem for the golem; two different pictures for two enemies.
 - **First guess at the cause:** `rankPool` in `packages/pipeline/src/assets/offline.ts` (the role bonus and shared single words outweigh the look; same as cannery-row-06); the species check in `figure.ts` did not stop a frog or a squirrel for a human scribe (guess: it reads `npc` slots' tags for species words, and "scribe" carries none); object slots rank only assets of the object's role (`prefer: [o.type]` in `packages/pipeline/src/assets/slots.ts`), so a push block can never be a bookcase prop; the image budget spent its one sprite on the Bound Tome rather than the player.
 - **Why the build did not catch it:** inspect's poor-match flags (4 here) are not a build check, and the player slot (2.1) is above the poor line; the visual check was skipped (no screenshots through the API).
+- **Real player (part 2):** confirmed on screen: Ada is the courier in a red jacket and cap (`live/005`), Maren the young blacksmith with a hammer, in the dialogue portrait too (`live/010`); the Quill Spitter is a purple eye-bat; the Drowned Stacks is the crypt set (skull lanterns, coffins, skull-crowned doors). The lantern's light circle reads well in the dark floors.
 
 ### drowned-archive-08: "Rescue" is a conversation: the scribes stay in the dungeon and nobody comes home
 - **GitHub:** [#106](https://github.com/tomavia-game/gen_engine/issues/106)
@@ -206,6 +222,24 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 - **First guess at the cause:** the voice line in Ivo's bible; the writing skills ask for directive lines and the model put them in the boss's mouth; `plainTextIssues` does not know which moves a view has.
 - **Why the build did not catch it:** the text check reads style, not the controls.
 
+### drowned-archive-10: In a room that shuts its doors, the guide keeps pointing at the far exit and never says the doors open when the room is clear; the last foe hovers over the walls
+- **GitHub:** new
+- **Severity / area:** minor / sim (the guide)
+- **Evidence:** continuous run, Upper Stacks: at 31.5 s both doors of the room the player has just entered close (`upper_stacks_door_o9` and `_o10`, objects of room `r3`); two Inklings die at 33.2 s; the Quill Spitter (`flying: true`, a shooter that keeps its distance) circles and perches on the wall blocks (`live/017`, `019`, `022`). For the next 114 s the tracker, the marker and the repeated guide hint say only "Talk to Ivo in the Drowned Stacks. Take the southeast exit from the Upper Stacks." with the marker 59 tiles away beyond a shut door ![sealed room](img/drowned-archive-04-sealed-room.webp). Same in the Drowned Stacks with a Shelf Lurker left (`live-states/028`). The scripted player is clumsy here (it does not chase a foe that stays out of reach), but a learning player gets no word from the game either.
+- **Reproduce:** `states/area-upper_stacks.json`, walk north into the second room.
+- **Expected:** while a room is sealed, the guide says what opens it ("The doors open when every enemy here is down: 1 left") and the marker points at the remaining foe.
+- **First guess at the cause:** the guide (`packages/sim/src/guide/`) plans the route to the objective and has no line for a sealed room (`sealRoom` doors in `packages/sim/src/objects/index.ts` close while the room's enemies live); the room fight comes from the `combat_room` beats of `top_dungeon`.
+- **Why the build did not catch it:** the bots fight whatever is in the room without reading the guide; no check of the guide's text against a shut door on its path.
+
+### drowned-archive-11: The region banner repeats the region's name: "QUILLBY TOWN: TALK TO MAREN, THEN SHOP AT TOBB'S." over "Quillby Town"
+- **GitHub:** new (the same in pumpkin-watch-15)
+- **Severity / area:** polish / pipeline
+- **Evidence:** `live/006-first_play.png`, `live/013`, `live-states/024`: every region banner is the region name in large type with the region's `intro` under it, and every `intro` the model wrote starts with the same name and a colon ("Upper Stacks: Inklings and Quill Spitters guard the first Sluice.", "Drowned Stacks: Shelf Lurkers hide in the dark. Light the torches.").
+- **Reproduce:** enter any region.
+- **Expected:** the subtitle without the name ("Talk to Maren, then shop at Tobb's.").
+- **First guess at the cause:** the region `intro` prompt or the writing skill asks for "<Region>: <what to do>" (the banner text was written to stand alone), and the HUD (`packages/runtime/src/ui/`) puts the name above it again; neither strips a leading "<name>:".
+- **Why the build did not catch it:** `plainTextIssues` reads each string alone.
+
 ## What worked well
 
 - The design reads right: a town with a mentor and a shop, three floors that get darker, a golem for the vault key, a three-phase boss with a pylon shield, three named scribes with their own places. The written quest is a sensible dungeon, as the as-written replay shows (about four minutes for the high bot).
@@ -221,6 +255,6 @@ Area: sim, worldgen, verify, pipeline, runtime, assets, web, server.
 | Bot: finished at low / mid / high skill | 3 / 3 / 3 on the play seed (9 of 9 over three seeds); as written: lost / lost / won |
 | Bot: simulated minutes to finish (mid) | 1.3 (1:16); as written 5:06 without finishing, high 3:49 |
 | Bot: falls (low / mid / high) | 0 / 0 / 0; as written 4 / 3 / 1 |
-| Real player: sim minutes played, share reached without an injected jump | TODO (part 2) |
-| Console errors / failed requests / HUD findings | TODO (part 2) |
-| Issues: blocker / major / minor / polish | 1 / 2 / 5 / 1 (before part 2) |
+| Real player: sim minutes played, share reached without an injected jump | continuous 2.4 min (147 s), stopped in the Upper Stacks, ending not reached, no injected jump; stitched 1.4 min (81 s) to the ending with 5 injected jumps (the ending is the drowned-archive-01 skip); full playthrough: no |
+| Console errors / failed requests / HUD findings | 0 / 0 / 0 (both runs); real-player falls 0 / 0; boss fights in the real player: none (never reached) |
+| Issues: blocker / major / minor / polish | 1 / 2 / 6 / 2 |

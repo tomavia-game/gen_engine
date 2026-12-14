@@ -14,7 +14,7 @@
 import { Button, PAD_INPUTS, type ControlDevice, type InputFrame, type ResolvedControls, type UiCommand, type View } from "@gen/spec";
 import type { InputKind } from "../contracts";
 import { PAD_TUNING, Pad, TOUCH_TUNING, type Dir, type NavAction } from "./bindings";
-import { PAD_TRIGGERS, compileBindings, defaultBindings, profileKind, type CompiledBindings } from "./compiled";
+import { PAD_TRIGGERS, compileBindings, defaultBindings, profileKind, type ButtonMap, type CompiledBindings, type Situation } from "./compiled";
 import { EMPTY_PAD, type PadState } from "./gamepad";
 import { BACK_HOLD_MS, WHEEL_TUNING, type BindingProfile, type DriveControl, type OpenIntent } from "./openBindings";
 import { clampUnit, type Vec } from "./stick";
@@ -87,6 +87,13 @@ const UI_QUEUE_MAX = 8;
 
 const clamp1 = (v: number) => Math.max(-1, Math.min(1, v));
 
+/** The bits one pad button gives under a button map. */
+function padBitOf(map: ButtonMap, index: number): number {
+  let bits = 0;
+  for (const [i, bit] of map.padButtons) if (i === index) bits |= bit;
+  return bits;
+}
+
 export class InputCore {
   readonly view: View;
   readonly twinStick: boolean;
@@ -97,10 +104,12 @@ export class InputCore {
   private navFns = new Set<(n: NavAction) => void>();
 
   // keyboard and mouse
+  /** Held keys and the button each gave under the situation in force. */
   private keyBits = new Map<string, number>();
   /** Held direction keys, most recent last, so the latest press wins on opposite keys. */
   private dirKeys: { code: string; dir: Dir }[] = [];
-  private mouseBits = 0;
+  /** Held mouse buttons (MouseEvent.button) and the button bit each gives. */
+  private mouseHeld = new Map<number, number>();
   private mouse: Vec | null = null;
   private lastTouchAt = Number.NEGATIVE_INFINITY;
 
@@ -134,6 +143,8 @@ export class InputCore {
   private touchBrake = false;
   private touchTapAt: Vec | null = null;
   private driving = false;
+  /** Build mode is on (`camera.ts` sets it from the game state each tick). */
+  private building = false;
   /** Right button held in the open profile, before it is known to be a drag or Secondary. */
   private rmb: { x: number; drag: boolean; committed: boolean } | null = null;
   private dragAcc = 0;
@@ -189,7 +200,7 @@ export class InputCore {
   private releaseHeld(): void {
     this.keyBits.clear();
     this.dirKeys = [];
-    this.mouseBits = 0;
+    this.mouseHeld.clear();
     this.tapped = 0;
     this.intents = [];
     this.turnKeys = [];
@@ -239,7 +250,7 @@ export class InputCore {
     this._profile = profile;
     this.b = this.compileFor();
     this.keyBits.clear();
-    this.mouseBits = 0;
+    this.mouseHeld.clear();
     this.tapped = 0;
     this.intents = [];
     this.turnKeys = [];
@@ -259,10 +270,26 @@ export class InputCore {
     return this.sneakOn;
   }
 
+  /** The situation whose button map applies: in a vehicle, else in build mode, else on foot. */
+  private get situation(): Situation {
+    return this.driving ? "vehicle" : this.building ? "build" : "foot";
+  }
+
+  /** The button map of the situation in force (input/compiled.ts). */
+  private get map(): ButtonMap {
+    return this.b.situations[this.situation];
+  }
+
   /** The button a key gives now: a key shared by Jump and Dash (Space) jumps while the prompt offers a jump on foot. */
-  private keyBit(code: string): number | undefined {
-    if (this.b.keyJump.has(code) && this.prompt.jump && !this.driving) return Button.Jump;
-    return this.b.keyButtons[code];
+  private keyBit(code: string, map: ButtonMap = this.map): number | undefined {
+    if (map.keyJump.has(code) && this.prompt.jump && !this.driving) return Button.Jump;
+    return map.keyButtons[code];
+  }
+
+  private get mouseBits(): number {
+    let bits = 0;
+    for (const b of this.mouseHeld.values()) bits |= b;
+    return bits;
   }
 
   private isOurKey(code: string): boolean {
@@ -270,19 +297,78 @@ export class InputCore {
   }
 
   /**
-   * While driving, the pad's triggers are the accelerator and brake, not Attack and
-   * Secondary (`camera.ts` sets this from the game state each tick).
+   * The player is in a vehicle: the vehicle's button map applies (Get out, the handbrake, the
+   * horn), and the pad's triggers are the accelerator and brake, not Attack and Secondary
+   * (`camera.ts` sets this from the game state each tick).
    */
   setDriving(on: boolean): void {
     if (on === this.driving) return;
+    const was = this.situation;
     this.driving = on;
-    // A trigger held across getting in or out must be released before it fires.
-    const triggers = this.pad.buttons & ~this.pad.driveButtons;
-    this.suppressed |= triggers;
-    this.tapped &= ~triggers;
-    this.padBits = on ? this.pad.driveButtons : this.pad.buttons;
+    this.changeSituation(was);
     // Getting in ends sneaking; getting out does not bring it back.
     if (on) this.sneakOn = false;
+  }
+
+  /** Build mode is on: the build map applies (Place, Mine). `camera.ts` sets it each tick. */
+  setBuilding(on: boolean): void {
+    if (on === this.building) return;
+    const was = this.situation;
+    this.building = on;
+    this.changeSituation(was);
+  }
+
+  /**
+   * After the situation changed: every held key, mouse button and pad button now gives the
+   * button of the new situation's map, and one whose button changed does nothing until it is
+   * released and pressed again (a key held while getting in must not honk or get out). A key
+   * that means the same in both keeps its hold (Shift held from a sprint into the handbrake),
+   * so nothing changes at the default bindings. A trigger held across getting in or out is
+   * suppressed as before.
+   */
+  private changeSituation(was: Situation): void {
+    const now = this.situation;
+    if (now === was) return;
+    const before = this.b.situations[was];
+    const after = this.b.situations[now];
+    let hold = 0;
+    for (const [code, bit] of [...this.keyBits]) {
+      const next = this.keyBit(code, after) ?? 0;
+      if (next === bit) continue;
+      hold |= next;
+      if (next) this.keyBits.set(code, next);
+      else this.keyBits.delete(code);
+    }
+    for (const [button, bit] of [...this.mouseHeld]) {
+      const next = after.mouseButtons[button] ?? 0;
+      if (next === bit) continue;
+      hold |= next;
+      if (next) this.mouseHeld.set(button, next);
+      else this.mouseHeld.delete(button);
+    }
+    const raw = this.pad.raw;
+    for (const index of raw) {
+      const a = padBitOf(before, index);
+      const b = padBitOf(after, index);
+      if (a !== b) hold |= b;
+    }
+    if (was === "vehicle" || now === "vehicle") {
+      // The triggers' buttons on foot (or in build mode), as before the maps were split.
+      const out = was === "vehicle" ? after : before;
+      for (const index of raw) if (PAD_TRIGGERS.has(index)) hold |= padBitOf(out, index) & ~this.padBitsOf(raw, this.b.situations.vehicle);
+    }
+    this.suppressed |= hold;
+    this.tapped &= ~hold;
+    const bits = this.padBitsOf(raw, after);
+    this.pad = { ...this.pad, buttons: bits };
+    this.padBits = bits;
+  }
+
+  /** The bits of held pad buttons under a map, before the prompt's rules. */
+  private padBitsOf(raw: ReadonlySet<number>, map: ButtonMap): number {
+    let bits = 0;
+    for (const [index, bit] of map.padButtons) if (raw.has(index)) bits |= bit;
+    return bits;
   }
 
   /**
@@ -476,11 +562,11 @@ export class InputCore {
       if (!this.dirKeys.some((k) => k.code === code)) this.dirKeys.push({ code, dir });
       if (this._mode === "menu") this.nav(dir);
     }
-    const bit = this.keyBit(code);
-    if (bit) {
-      if (!repeat && !this.keyBits.has(code)) this.tapped |= bit;
-      this.keyBits.set(code, bit);
-    }
+    const bit = this.keyBit(code) ?? 0;
+    if (bit && !repeat && !this.keyBits.has(code)) this.tapped |= bit;
+    // Held keys are kept even when they give no button here, so a change of situation can
+    // hold back what they give there (`changeSituation`).
+    this.keyBits.set(code, bit);
     if (this._profile === "open") {
       const turn = this.b.keyTurn[code];
       if (turn && !this.turnKeys.some((k) => k.code === code)) this.turnKeys.push({ code, dir: turn });
@@ -518,7 +604,7 @@ export class InputCore {
     this.dirKeys = [];
     this.turnKeys = [];
     this.touchBrake = false;
-    this.mouseBits = 0;
+    this.mouseHeld.clear();
     this.touchMove = { x: 0, y: 0 };
     this.touchAim = { x: 0, y: 0 };
     this.touchAimActive = false;
@@ -559,9 +645,9 @@ export class InputCore {
     const r = this.rmb;
     if (!r || r.drag || r.committed) return;
     r.committed = true;
-    const bit = this.b.mouseButtons[2];
+    const bit = this.map.mouseButtons[2];
     if (bit) {
-      this.mouseBits |= bit;
+      this.mouseHeld.set(2, bit);
       this.tapped |= bit;
     }
   }
@@ -571,13 +657,13 @@ export class InputCore {
       this.endCapture(this.captureFn.device === "keyboard" && button >= 0 && button <= 2 ? `Mouse${button}` : null);
       return;
     }
-    const bit = this.b.mouseButtons[button];
+    const bit = this.map.mouseButtons[button];
     if (!down) {
       const r = button === 2 ? this.rmb : null;
       // A click that was neither a drag nor held still still counts as one press.
       if (r && !r.drag && !r.committed && bit) this.tapped |= bit;
       if (button === 2) this.rmb = null;
-      if (bit) this.mouseBits &= ~bit;
+      this.mouseHeld.delete(button);
       return;
     }
     if (button === 2 && this._profile === "open" && !this._look && this._mode === "game" && this.mouse && !this.mouseIsEmulated(now)) {
@@ -588,7 +674,7 @@ export class InputCore {
     if (this.mouseIsEmulated(now)) return;
     this.setKind("keyboard");
     if (bit) {
-      this.mouseBits |= bit;
+      this.mouseHeld.set(button, bit);
       this.tapped |= bit;
     }
   }
@@ -620,7 +706,7 @@ export class InputCore {
     const mapped = this.mapPad(raw);
     const state = this._profile === "open" ? this.openPad(mapped, prev) : mapped;
     this.pad = state;
-    const bits = this.driving ? state.driveButtons : state.buttons;
+    const bits = state.buttons;
     this.tapped |= bits & ~this.padBits;
     this.padBits = bits;
     const pressed = (i: number) => state.raw.has(i) && !prev.has(i);
@@ -666,19 +752,17 @@ export class InputCore {
   }
 
   /**
-   * The button bits of a snapshot's held pad buttons under the bindings in force (the
-   * snapshot's own `buttons` came from whichever table `readPads` was given). The triggers
-   * are left out of `driveButtons`: they are the pedals while driving.
+   * The button bits of a snapshot's held pad buttons under the button map of the situation
+   * in force (the snapshot's own `buttons` came from whichever table `readPads` was given).
+   * `driveButtons` is the vehicle map's, which leaves the triggers out: they are the pedals.
    */
   private mapPad(state: PadState, skip?: (index: number, bit: number) => boolean): PadState {
     let buttons = 0;
-    let driveButtons = 0;
-    for (const [index, bit] of this.b.padButtons) {
+    for (const [index, bit] of this.map.padButtons) {
       if (!state.raw.has(index) || skip?.(index, bit)) continue;
       buttons |= bit;
-      if (!PAD_TRIGGERS.has(index)) driveButtons |= bit;
     }
-    return { ...state, buttons, driveButtons };
+    return { ...state, buttons, driveButtons: this.padBitsOf(state.raw, this.b.situations.vehicle) };
   }
 
   /**
@@ -687,15 +771,16 @@ export class InputCore {
    * Jump shares with Dash (B) jumps while the prompt offers a jump, the buttons the choices
    * share with Attack and Special (X, Y) take the prompt's choices while it shows them, the
    * sneak and camera buttons (the stick clicks) toggle sneaking and cycle the camera on
-   * foot, and the right stick click is the horn in a vehicle.
+   * foot. The horn (the right stick click by default) is the vehicle map's own button now.
    */
   private openPad(state: PadState, prev: ReadonlySet<number>): PadState {
     const has = (i: number) => state.raw.has(i);
     const pressed = (i: number) => state.raw.has(i) && !prev.has(i);
     const game = this._mode === "game";
     const foot = !this.driving;
-    const jumping = foot && this.prompt.jump ? [...this.b.padJump].filter(has) : [];
-    const choosing = foot ? this.b.padOptions.filter((o) => this.prompt.padOptions >= o.n && has(o.index)) : [];
+    const map = this.map;
+    const jumping = foot && this.prompt.jump ? [...map.padJump].filter(has) : [];
+    const choosing = foot ? map.padOptions.filter((o) => this.prompt.padOptions >= o.n && has(o.index)) : [];
     let b = state.buttons;
     if (jumping.length || choosing.length) {
       // The shared buttons give up their usual bit; another button held for it (RT for Attack) keeps it.
@@ -703,16 +788,14 @@ export class InputCore {
         (bit === Button.Dash && jumping.includes(index)) || choosing.some((o) => o.index === index && o.bit === bit)).buttons;
       if (jumping.length) b |= Button.Jump;
     }
-    for (const o of this.b.padOptions) {
+    for (const o of map.padOptions) {
       if (!pressed(o.index) || !game) continue;
       // A button shared with an action takes the choice only while the prompt shows it.
       if (o.bit ? choosing.includes(o) : !this.driving) this.intent(o.n === 1 ? "option:1" : "option:2");
     }
     for (const i of this.b.padSneak) if (pressed(i) && game) this.intent("sneak");
     for (const i of this.b.padView) if (pressed(i) && game && !this.driving) this.intent("view");
-    let d = state.driveButtons;
-    if (has(Pad.RS)) d |= Button.Jump;
-    return { ...state, buttons: b, driveButtons: d };
+    return { ...state, buttons: b };
   }
 
   /* ----------------------------------------------------------------- touch */
@@ -762,7 +845,7 @@ export class InputCore {
   }
 
   private rawButtons(): number {
-    let bits = this.mouseBits | (this.driving ? this.pad.driveButtons : this.pad.buttons) | this.touchBits;
+    let bits = this.mouseBits | this.pad.buttons | this.touchBits;
     if (this.sneakOn && this._profile === "open" && !this.driving) bits |= Button.Sneak;
     for (const b of this.keyBits.values()) bits |= b;
     if (this.touchAimFiring()) bits |= Button.Attack;

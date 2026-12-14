@@ -106,6 +106,15 @@ export type ControlType = "move" | "button" | "intent" | "turn" | "system";
 /** Groups of the controls list. A derived row (`follows`) is shown in its own group. */
 export type ControlGroupId = "move" | "actions" | "menus" | "camera" | "driving" | "building";
 
+/**
+ * Where an action is live in an open world: on foot, in a vehicle, in build mode. Two
+ * actions conflict on one input only when they share a context (and are not a pair of
+ * `CONTROL_SHARED`), so E can be Talk on foot and Get out in a vehicle. A game without
+ * `spec.open` is always on foot, and every action of a side or top view game is live there.
+ */
+export type ControlContext = "foot" | "vehicle" | "build";
+export const CONTROL_CONTEXTS: readonly ControlContext[] = ["foot", "vehicle", "build"];
+
 export interface ControlAction {
   id: string;
   /** Plain words for lists ("Jump", "Use item"). */
@@ -117,6 +126,15 @@ export interface ControlAction {
   required: readonly ControlKind[];
   /** Devices on which a creator or player may change it. */
   rebind: readonly ControlDevice[];
+  /** Where the action is live (see `ControlContext`); what the input layer and the sim do today. */
+  contexts: readonly ControlContext[];
+  /**
+   * A row that followed this foot row until it got a binding of its own (design review 15:
+   * Get out followed Talk and use, Handbrake Dash, Horn Jump, Place Attack, Mine Second
+   * weapon). Only `fitControls` reads it, so a set stored before the split keeps meaning what
+   * it meant (see there).
+   */
+  splitFrom?: string;
   /**
    * A derived row: the same physical control as another action in another situation
    * (Accelerate is Move up in a vehicle). It has no binding of its own and is listed so
@@ -133,59 +151,91 @@ const BOTH: readonly ControlDevice[] = ["keyboard", "gamepad"];
 const KEYS: readonly ControlDevice[] = ["keyboard"];
 const NONE: readonly ControlDevice[] = [];
 
+/* Contexts, checked against the input layer (runtime input/core.ts, camera.ts) and the sim:
+ *   EVERY  movement, the menus, the camera, Special, Use item, Reload, the weapon keys and the
+ *          prompt's choices act in all three (the sim ignores some of them in build mode; listing
+ *          more contexts only reports more conflicts, never fewer).
+ *   FOOT_BUILD  Jump, Dash and Talk and use: in a vehicle the sim reads their buttons as the horn,
+ *          the handbrake and getting out, which are rows of their own now; Sneak, which the input
+ *          layer turns off in a vehicle.
+ *   FOOT_VEHICLE  Attack and Second weapon: in build mode their buttons place and mine blocks.
+ *   VEHICLE  Get out, Handbrake, Horn, and the driving rows.
+ *   BUILD  Place a block, Mine. */
+const EVERY: readonly ControlContext[] = ["foot", "vehicle", "build"];
+const FOOT_BUILD: readonly ControlContext[] = ["foot", "build"];
+const FOOT_VEHICLE: readonly ControlContext[] = ["foot", "vehicle"];
+const VEHICLE: readonly ControlContext[] = ["vehicle"];
+const BUILD: readonly ControlContext[] = ["build"];
+
 const act = (
   id: string, name: string, type: ControlType, group: ControlGroupId, kinds: readonly ControlKind[],
-  required: readonly ControlKind[], rebind: readonly ControlDevice[], extra: Partial<ControlAction> = {},
-): ControlAction => ({ id, name, type, group, kinds, required, rebind, ...extra });
+  required: readonly ControlKind[], rebind: readonly ControlDevice[], contexts: readonly ControlContext[], extra: Partial<ControlAction> = {},
+): ControlAction => ({ id, name, type, group, kinds, required, rebind, contexts, ...extra });
 
 /** Every action, in the order lists show them. */
 export const CONTROL_ACTIONS: readonly ControlAction[] = [
-  act("move_up", "Move up", "move", "move", ALL, ALL, KEYS),
-  act("move_down", "Move down", "move", "move", ALL, ALL, KEYS),
-  act("move_left", "Move left", "move", "move", ALL, ALL, KEYS),
-  act("move_right", "Move right", "move", "move", ALL, ALL, KEYS),
+  act("move_up", "Move up", "move", "move", ALL, ALL, KEYS, EVERY),
+  act("move_down", "Move down", "move", "move", ALL, ALL, KEYS, EVERY),
+  act("move_left", "Move left", "move", "move", ALL, ALL, KEYS, EVERY),
+  act("move_right", "Move right", "move", "move", ALL, ALL, KEYS, EVERY),
 
-  act("jump", "Jump", "button", "actions", ALL, ["side", "open"], BOTH),
-  act("attack", "Attack", "button", "actions", ALL, ALL, BOTH),
-  act("secondary", "Second weapon", "button", "actions", ALL, ALL, BOTH),
-  act("special", "Special", "button", "actions", ALL, ALL, BOTH),
-  act("dash", "Dash or sprint", "button", "actions", ALL, ALL, BOTH),
-  act("interact", "Talk and use", "button", "actions", ALL, ALL, BOTH),
-  act("item", "Use item", "button", "actions", ALL, ALL, BOTH),
-  act("reload", "Reload", "button", "actions", OPEN, OPEN, BOTH),
-  act("next", "Next weapon", "button", "actions", OPEN, OPEN, BOTH),
-  act("prev", "Previous weapon", "button", "actions", OPEN, [], BOTH),
-  act("sneak", "Sneak on or off", "intent", "actions", OPEN, OPEN, BOTH),
-  act("option", "Second choice at a prompt", "intent", "actions", OPEN, OPEN, BOTH),
-  act("option2", "Third choice at a prompt", "intent", "actions", OPEN, [], BOTH),
+  act("jump", "Jump", "button", "actions", ALL, ["side", "open"], BOTH, FOOT_BUILD),
+  act("attack", "Attack", "button", "actions", ALL, ALL, BOTH, FOOT_VEHICLE),
+  act("secondary", "Second weapon", "button", "actions", ALL, ALL, BOTH, FOOT_VEHICLE),
+  act("special", "Special", "button", "actions", ALL, ALL, BOTH, EVERY),
+  act("dash", "Dash or sprint", "button", "actions", ALL, ALL, BOTH, FOOT_BUILD),
+  act("interact", "Talk and use", "button", "actions", ALL, ALL, BOTH, FOOT_BUILD),
+  act("item", "Use item", "button", "actions", ALL, ALL, BOTH, EVERY),
+  act("reload", "Reload", "button", "actions", OPEN, OPEN, BOTH, EVERY),
+  act("next", "Next weapon", "button", "actions", OPEN, OPEN, BOTH, EVERY),
+  act("prev", "Previous weapon", "button", "actions", OPEN, [], BOTH, EVERY),
+  act("sneak", "Sneak on or off", "intent", "actions", OPEN, OPEN, BOTH, FOOT_BUILD),
+  act("option", "Second choice at a prompt", "intent", "actions", OPEN, OPEN, BOTH, EVERY),
+  act("option2", "Third choice at a prompt", "intent", "actions", OPEN, [], BOTH, EVERY),
 
-  act("map", "Map", "intent", "menus", OPEN, OPEN, KEYS),
-  act("craft", "Crafting or bag", "intent", "menus", OPEN, OPEN, BOTH),
-  act("inventory", "Bag", "intent", "menus", OPEN, [], BOTH),
-  act("build", "Build mode", "intent", "menus", OPEN, OPEN, BOTH),
-  act("help", "What now?", "system", "menus", ALL, [], KEYS),
-  act("pause", "Pause", "system", "menus", ALL, [], KEYS),
+  act("map", "Map", "intent", "menus", OPEN, OPEN, KEYS, EVERY),
+  act("craft", "Crafting or bag", "intent", "menus", OPEN, OPEN, BOTH, EVERY),
+  act("inventory", "Bag", "intent", "menus", OPEN, [], BOTH, EVERY),
+  act("build", "Build mode", "intent", "menus", OPEN, OPEN, BOTH, EVERY),
+  act("help", "What now?", "system", "menus", ALL, [], KEYS, EVERY),
+  act("pause", "Pause", "system", "menus", ALL, [], KEYS, EVERY),
 
-  act("view", "Change the camera", "intent", "camera", OPEN, [], BOTH),
-  act("camera_left", "Turn the camera left", "turn", "camera", OPEN, [], KEYS),
-  act("camera_right", "Turn the camera right", "turn", "camera", OPEN, [], KEYS),
+  act("view", "Change the camera", "intent", "camera", OPEN, [], BOTH, EVERY),
+  act("camera_left", "Turn the camera left", "turn", "camera", OPEN, [], KEYS, EVERY),
+  act("camera_right", "Turn the camera right", "turn", "camera", OPEN, [], KEYS, EVERY),
 
-  act("accelerate", "Accelerate", "move", "driving", OPEN, [], NONE, { follows: "move_up", padFixed: "RT" }),
-  act("brake", "Brake and reverse", "move", "driving", OPEN, [], NONE, { follows: "move_down", padFixed: "LT" }),
-  act("steer_left", "Steer left", "move", "driving", OPEN, [], NONE, { follows: "move_left", padFixed: "LS" }),
-  act("steer_right", "Steer right", "move", "driving", OPEN, [], NONE, { follows: "move_right", padFixed: "LS" }),
-  act("handbrake", "Handbrake", "button", "driving", OPEN, [], NONE, { follows: "dash" }),
-  act("horn", "Horn", "button", "driving", OPEN, [], NONE, { follows: "jump", padFixed: "RS" }),
-  act("exit", "Get out", "button", "driving", OPEN, [], NONE, { follows: "interact" }),
+  act("accelerate", "Accelerate", "move", "driving", OPEN, [], NONE, VEHICLE, { follows: "move_up", padFixed: "RT" }),
+  act("brake", "Brake and reverse", "move", "driving", OPEN, [], NONE, VEHICLE, { follows: "move_down", padFixed: "LT" }),
+  act("steer_left", "Steer left", "move", "driving", OPEN, [], NONE, VEHICLE, { follows: "move_left", padFixed: "LS" }),
+  act("steer_right", "Steer right", "move", "driving", OPEN, [], NONE, VEHICLE, { follows: "move_right", padFixed: "LS" }),
+  act("handbrake", "Handbrake", "button", "driving", OPEN, OPEN, BOTH, VEHICLE, { splitFrom: "dash" }),
+  act("horn", "Horn", "button", "driving", OPEN, OPEN, BOTH, VEHICLE, { splitFrom: "jump" }),
+  act("exit", "Get out", "button", "driving", OPEN, OPEN, BOTH, VEHICLE, { splitFrom: "interact" }),
 
-  act("place", "Place a block", "button", "building", OPEN, [], NONE, { follows: "attack" }),
-  act("mine", "Mine", "button", "building", OPEN, [], NONE, { follows: "secondary" }),
+  act("place", "Place a block", "button", "building", OPEN, OPEN, BOTH, BUILD, { splitFrom: "attack" }),
+  act("mine", "Mine", "button", "building", OPEN, OPEN, BOTH, BUILD, { splitFrom: "secondary" }),
 ];
 
 const BY_ID = new Map(CONTROL_ACTIONS.map((a) => [a.id, a]));
 
 export function controlAction(id: string): ControlAction | undefined {
   return BY_ID.get(id);
+}
+
+/**
+ * Whether two actions can be live at the same moment in a kind of game: they share a
+ * context. In a side or top view game everything is on foot, so any two can.
+ */
+export function shareContext(kind: ControlKind, x: string, y: string): boolean {
+  if (kind !== "open") return true;
+  const a = BY_ID.get(x)?.contexts ?? CONTROL_CONTEXTS;
+  const b = BY_ID.get(y)?.contexts ?? CONTROL_CONTEXTS;
+  return a.some((c) => b.includes(c));
+}
+
+/** Whether two actions may hold one input: they are never live together, or the engine shares them on purpose. */
+export function mayHoldTogether(kind: ControlKind, device: ControlDevice, x: string, y: string): boolean {
+  return !shareContext(kind, x, y) || mayShare(kind, device, x, y);
 }
 
 /** The actions a kind of game has, derived rows included, in list order. */
@@ -258,11 +308,21 @@ export const CONTROL_DEFAULTS: Record<ControlKind, Defaults> = {
       view: ["KeyY"],
       camera_left: ["KeyZ"],
       camera_right: ["KeyX"],
+      // Their own rows since design review 15, on the keys they had when they followed a foot
+      // row: Get out on Talk's E, the handbrake on Dash's keys, the horn on G (Jump's key that
+      // is not also Dash), Place and Mine on Attack's and Second weapon's.
+      exit: ["KeyE"],
+      handbrake: ["ShiftLeft", "ShiftRight", "Space"],
+      horn: ["KeyG"],
+      place: ["KeyJ", "Mouse0"],
+      mine: ["KeyK", "Mouse2"],
     },
     gamepad: {
       jump: ["B"], attack: ["X", "RT"], secondary: ["LT"], special: ["Y"], dash: ["B"], interact: ["A"], item: ["Down"],
       reload: ["Left"], next: ["RB"], prev: ["LB"], sneak: ["LS"], option: ["X"], option2: ["Y"],
       craft: ["Up"], inventory: [], build: ["Right"], view: ["RS"],
+      // In a vehicle the triggers stay the pedals whatever is bound (runtime input/compiled.ts).
+      exit: ["A"], handbrake: ["B"], horn: ["RS"], place: ["X", "RT"], mine: ["LT"],
     },
   },
 };
@@ -273,11 +333,17 @@ export const CONTROL_DEFAULTS: Record<ControlKind, Defaults> = {
  *   jump / dash        Jump while a climb, jump across, zip line, drop or vault is offered.
  *   option / attack    The prompt's second choice while it shows one on foot.
  *   option2 / special  The third choice while it shows one.
+ *   option / place     As option / attack, in build mode.
+ *   horn / view        The pad's camera button cycles the camera on foot and sounds the horn
+ *                      in a vehicle (on a keyboard the camera key works in a vehicle too).
+ * Pairs that are never live together (Talk and use, Get out) need no entry: see `mayHoldTogether`.
  */
 export const CONTROL_SHARED: readonly { kinds: readonly ControlKind[]; devices: readonly ControlDevice[]; a: string; b: string }[] = [
   { kinds: OPEN, devices: BOTH, a: "jump", b: "dash" },
   { kinds: OPEN, devices: ["gamepad"], a: "option", b: "attack" },
   { kinds: OPEN, devices: ["gamepad"], a: "option2", b: "special" },
+  { kinds: OPEN, devices: ["gamepad"], a: "option", b: "place" },
+  { kinds: OPEN, devices: ["gamepad"], a: "horn", b: "view" },
 ];
 
 export function mayShare(kind: ControlKind, device: ControlDevice, x: string, y: string): boolean {
@@ -481,7 +547,7 @@ export function controlIssues(kind: ControlKind, controls: ControlsSpec | null |
     for (const [input, ids] of holders) {
       for (let i = 0; i < ids.length; i++) {
         for (let j = i + 1; j < ids.length; j++) {
-          if (ids[i] === ids[j] || mayShare(kind, device, ids[i]!, ids[j]!)) continue;
+          if (ids[i] === ids[j] || mayHoldTogether(kind, device, ids[i]!, ids[j]!)) continue;
           issues.push({
             code: "conflict", device, action: ids[i]!, other: ids[j]!, input,
             message: `${nameOf(ids[i]!)} and ${nameOf(ids[j]!)} are both on ${inputLabel(device, input)}.`,
@@ -502,10 +568,28 @@ export function controlIssues(kind: ControlKind, controls: ControlsSpec | null |
 export function fitControls(kind: ControlKind, controls: ControlsSpec | null | undefined): ControlsSpec {
   const parsed = ControlsSpec.safeParse(controls ?? {});
   let fit: ControlsSpec = parsed.success ? sparseControls(kind, parsed.data) : {};
+  const split = new Set<string>();
   // Entries for actions this kind lacks were dropped by `sparseControls`; now the rest.
   for (let round = 0; round < 64; round++) {
     const issues = controlIssues(kind, fit);
     if (!issues.length) break;
+    // A set stored before design review 15 could not name Get out, Handbrake, Horn, Place or
+    // Mine: they followed a foot row. When one of them, at its default, clashes with such a
+    // set, it goes back to what it followed then, so the set means what it meant.
+    let moved = false;
+    for (const i of issues) {
+      if (i.code !== "conflict" || !i.device) continue;
+      for (const id of [i.action, i.other]) {
+        const a = id ? BY_ID.get(id) : undefined;
+        if (!a?.splitFrom || fit[i.device]?.[a.id] || split.has(`${i.device}:${a.id}`)) continue;
+        split.add(`${i.device}:${a.id}`);
+        const was = formerInputs(i.device, a.id, resolveControls(kind, fit)[i.device]);
+        if (!was || sameInputs(was, CONTROL_DEFAULTS[kind][i.device][a.id] ?? [])) continue;
+        fit = { ...fit, [i.device]: { ...(fit[i.device] ?? {}), [a.id]: was } };
+        moved = true;
+      }
+    }
+    if (moved) continue;
     let dropped = false;
     for (const i of issues) {
       if (!i.device) continue;
@@ -521,6 +605,18 @@ export function fitControls(kind: ControlKind, controls: ControlsSpec | null | u
     if (!dropped) break;
   }
   return sparseControls(kind, fit);
+}
+
+/**
+ * The inputs a split row (`splitFrom`) had while it followed its foot row: that row's inputs,
+ * and for the horn the jump keys that are not also Dash (a shared key was the handbrake in a
+ * vehicle). The pad's horn was fixed on the right stick click, which is its default now.
+ */
+function formerInputs(device: ControlDevice, id: string, resolved: Record<string, string[]>): string[] | null {
+  const from = BY_ID.get(id)?.splitFrom;
+  if (!from) return null;
+  if (id === "horn") return device === "keyboard" ? (resolved.jump ?? []).filter((k) => !(resolved.dash ?? []).includes(k)) : null;
+  return [...(resolved[from] ?? [])];
 }
 
 /* ------------------------------------------------------------------ editing */
@@ -545,8 +641,8 @@ export function assignInput(kind: ControlKind, controls: ControlsSpec | null | u
   without[Math.min(at, without.length)] = input;
   let next = setBinding(kind, controls, device, action, without);
   for (const [id, inputs] of Object.entries(resolved)) {
-    if (id === action || !inputs.includes(input) || mayShare(kind, device, id, action)) continue;
-    const taken = new Set(Object.entries(resolveControls(kind, next)[device]).filter(([k]) => k !== id && !mayShare(kind, device, k, id)).flatMap(([, v]) => v));
+    if (id === action || !inputs.includes(input) || mayHoldTogether(kind, device, id, action)) continue;
+    const taken = new Set(Object.entries(resolveControls(kind, next)[device]).filter(([k]) => k !== id && !mayHoldTogether(kind, device, k, id)).flatMap(([, v]) => v));
     const swap = gaveUp && gaveUp !== input && !taken.has(gaveUp) && !inputs.includes(gaveUp) && !(isMouse(gaveUp) && BY_ID.get(id)?.type !== "button") ? gaveUp : null;
     const theirs = inputs.flatMap((x) => (x === input ? (swap ? [swap] : []) : [x]));
     next = setBinding(kind, next, device, id, theirs);
@@ -596,6 +692,8 @@ export function presetControls(id: string, kind: ControlKind): ControlsSpec {
         keyboard: {
           move_up: ["ArrowUp"], move_down: ["ArrowDown"], move_left: ["ArrowLeft"], move_right: ["ArrowRight"],
           attack: ["KeyA", "Mouse0"], secondary: ["KeyS", "Mouse2"], special: open ? ["KeyD", "Mouse1"] : ["KeyD", "KeyQ"],
+          // Placing and mining move with Attack and Second weapon.
+          ...(open ? { place: ["KeyA", "Mouse0"], mine: ["KeyS", "Mouse2"] } : {}),
         },
       });
     case "left_handed":
@@ -608,6 +706,8 @@ export function presetControls(id: string, kind: ControlKind): ControlsSpec {
             ? {
               jump: ["KeyN", "Space"], reload: ["KeyY"], sneak: ["KeyO"], next: ["KeyB"], build: ["KeyV"], view: ["KeyR"],
               option2: ["KeyE"], inventory: ["KeyQ"], camera_left: ["Comma"], camera_right: ["Period"],
+              // The vehicle and build rows move with the foot rows they share a key with.
+              exit: ["KeyU"], horn: ["KeyN"], place: ["KeyF", "Mouse0"], mine: ["KeyD", "Mouse2"],
             }
             : {}),
         },

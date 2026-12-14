@@ -40,6 +40,8 @@ export interface Core {
   names: Record<string, string>;
   /** Fewest regions the game may ship with (1: no structural promise). */
   minRegions: number;
+  /** The request names keys or locks and the game was written with key gates: at least one stays (#67). Absent: false. */
+  locks?: boolean;
 }
 
 export const NO_CORE: Core = { genre: "", beats: [], regions: {}, names: {}, minRegions: 1 };
@@ -58,10 +60,18 @@ export function coreOf(authored: GameSpec, axes?: { genre?: string; structure?: 
   const beats = genreBeats.filter((b) => Object.values(regions).some((xs) => xs.includes(b)));
   const singleArena = recipe.regions.count[0] <= 1 || axes.structure === "arena";
   const minRegions = authored.regions.length >= 2 && !singleArena ? 2 : 1;
-  return { genre: recipe.id, beats, regions, names: Object.fromEntries(authored.regions.map((r) => [r.id, r.name])), minRegions };
+  // Locks are the core when the request names them (a checklist line about keys or locks) and the game has them.
+  // (Stream D's promises table, stages/promises.ts, is not on this branch; when it lands this reads from it.)
+  const named = authored.brief.checklist.some((c) => (c.check === "has_item_kind" && c.ref === "key") || /\b(keys?|locks?|locked)\b/i.test(c.text));
+  const locks = named && keyGates(authored) > 0;
+  return { genre: recipe.id, beats, regions, names: Object.fromEntries(authored.regions.map((r) => [r.id, r.name])), minRegions, ...(locks ? { locks } : {}) };
 }
 
-export const hasCore = (core: Core): boolean => core.beats.length > 0 || core.minRegions > 1;
+export const hasCore = (core: Core): boolean => core.beats.length > 0 || core.minRegions > 1 || !!core.locks;
+
+/** Key gates on connections and objects. */
+export const keyGates = (spec: GameSpec): number =>
+  spec.regions.reduce((n, r) => n + r.connections.filter((c) => c.gate?.kind === "key").length, 0) + spec.objects.filter((o) => o.gate?.kind === "key").length;
 
 /**
  * A region's beats after a rung filtered them: when the region was written with core beats and
@@ -96,6 +106,7 @@ export const beatNouns = (kinds: string[]): string => list(kinds.map((k) => NOUN
 /** What of the core a spec has lost, one plain line each (empty: the core is kept). */
 export function coreLost(core: Core, spec: GameSpec): string[] {
   const out: string[] = [];
+  if (core.locks && keyGates(spec) === 0) out.push("no locked door is left for its keys");
   if (spec.regions.length < core.minRegions) out.push(`the game went from several places to ${spec.regions.length === 1 ? "one" : spec.regions.length}`);
   if (core.beats.length && !spec.regions.some((r) => r.beats.some((b) => core.beats.includes(b.beat)))) out.push(`no ${beatNouns(core.beats)} are left`);
   else for (const r of spec.regions) {
@@ -112,7 +123,7 @@ export function coreLost(core: Core, spec: GameSpec): string[] {
  */
 export function coreFailureReason(core: Core, authored: GameSpec, boss = ""): string {
   const held = authored.regions.filter((r) => core.regions[r.id]?.length).map((r) => r.name);
-  const what = core.beats.length ? `the ${beatNouns(core.beats)}` : "the places";
+  const what = core.beats.length ? `the ${beatNouns(core.beats)}${core.locks ? " and the locked doors" : ""}` : core.locks ? "the locked doors" : "the places";
   const where = held.length ? ` in ${list(held)}` : "";
   const instead = core.minRegions > 1 ? `a single ${authored.regions[authored.regions.length - 1]?.name ?? "room"}` : `a game without ${what}`;
   if (boss) return `The test player could not beat ${boss}, and cutting the game down further would lose ${core.minRegions > 1 ? `${list(held.length ? held : ["its places"])}` : what}, so we stopped instead of giving you ${instead}. Try again, or ask for an easier final fight.`;

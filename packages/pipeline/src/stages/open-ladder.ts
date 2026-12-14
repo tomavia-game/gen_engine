@@ -20,6 +20,8 @@
  */
 import type { GameSpec, Issue, PlaytestResult, Quest, QuestStage, VerifyReport } from "@gen/spec";
 import { settleFinale } from "../compile/open/seals";
+import { moveFirstDone } from "../compile/open/sense";
+import { finaleRegion } from "@gen/verify";
 import { parseSpec } from "@gen/spec";
 import { pruneDangling } from "../compile/prune";
 import { breakToolCycles } from "../compile/open/closure";
@@ -340,7 +342,9 @@ export function dropUnplayed(s: GameSpec, report: VerifyReport): string[] {
   const out: string[] = [];
   const hits: { qi: number; k: number }[] = [];
   for (const i of report.issues) {
-    if (i.code !== "playtest.open_stage_unplayed") continue;
+    // Only while the code is an error. As a warning (Milestone 1) such a stage ships as it is: dropping it as a
+    // rider of another repair changed missions nobody asked to change (a stored game's finale ended up plain).
+    if (i.code !== "playtest.open_stage_unplayed" || i.severity !== "error") continue;
     const m = /^quests\[(\d+)\]\.stages\[(\d+)\]/.exec(i.path);
     if (m && !hits.some((h) => h.qi === Number(m[1]) && h.k === Number(m[2]))) hits.push({ qi: Number(m[1]), k: Number(m[2]) });
   }
@@ -354,8 +358,11 @@ export function dropUnplayed(s: GameSpec, report: VerifyReport): string[] {
       prev.then = [...(prev.then ?? []), ...(st.begin ?? []), ...(st.then ?? [])];
     } else {
       const next = q.stages[1]!;
+      // A first stage passed as the mission was taken: what it began and what it did when done both happen as the
+      // new first stage begins (not when that stage ends: code review 5, e1).
       if ((st.begin ?? []).length) next.begin = [...(st.begin ?? []), ...(next.begin ?? [])];
-      next.then = [...(st.then ?? []), ...(next.then ?? [])];
+      // Its completion actions: what is safe twice to the new first stage's begin, the rest stays once-only in its then.
+      moveFirstDone(st.then ?? [], next, q.stages.slice(1));
     }
     q.stages.splice(k, 1);
     out.push(`mission ${q.id} stage ${k + 1}: ${st.objective.type}${st.objective.ref ? ` ${st.objective.ref}` : ""} passed in the moment it began; dropped`);
@@ -519,6 +526,15 @@ function wayTo(spec: GameSpec, target: string): { from: string; to: string }[] {
   return out.reverse();
 }
 
+/** Is this gate the finale's plain seal: a quest gate, on a way into the region the finale ends in, on a mission the finale requires? */
+function plainSeal(s: GameSpec, from: string, to: string, g: { kind: string; ref: string }): boolean {
+  if (g.kind !== "quest") return false;
+  const finale = s.quests.find((q) => q.mission?.kind === "finale");
+  const region = finaleRegion(s);
+  if (!finale || !region || (to !== region && from !== region)) return false;
+  return finale.mission!.requires.some((r) => r.kind === "quest" && r.ref === g.ref);
+}
+
 /** Drop the gates on these connections (both directions) and the door objects carrying the same gate; the changes made. */
 function openWays(s: GameSpec, ways: { from: string; to: string }[]): string[] {
   const changes: string[] = [];
@@ -527,6 +543,10 @@ function openWays(s: GameSpec, ways: { from: string; to: string }[]): string[] {
       const c = s.regions.find((r) => r.id === a)?.connections.find((x) => x.to === b);
       if (!c?.gate) continue;
       const g = c.gate;
+      // The finale's seal in its plain form (a quest gate on a mission the finale requires) is open whenever the
+      // finale is offered: it bars nothing, so it is not a gate to open. Counting it made this step "open" the
+      // same way again and again after settleFinale put the seal back (a stored game: eleven steps, no change).
+      if (plainSeal(s, a, b, g)) continue;
       delete c.gate;
       // Door objects in either region holding the same gate would still bar the way.
       for (const o of s.objects) if (o.gate && o.gate.kind === g.kind && o.gate.ref === g.ref && (o.region === a || o.region === b)) delete o.gate;

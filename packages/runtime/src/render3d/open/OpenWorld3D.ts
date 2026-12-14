@@ -23,7 +23,7 @@
  * `SimState` and the built world.
  */
 import * as THREE from "three";
-import { CAMERA, Flag, OPEN_FAIR, PAINTED_ROAD_STYLES, type Area, type Block, type BuiltWorld, type Building, type CameraMode, type Decor, type EntityView, type GameSpec, type SimEvent, type SimState } from "@gen/spec";
+import { CAMERA, DRAWN_FX, Flag, OPEN_FAIR, PAINTED_ROAD_STYLES, slot, type Area, type Block, type BuiltWorld, type Building, type CameraMode, type Decor, type EntityView, type GameSpec, type SimEvent, type SimState } from "@gen/spec";
 import { paletteById, type Palette } from "@gen/design";
 import type { AssetLibrary } from "../../assets/library";
 import { hashStr } from "../../assets/hash";
@@ -228,6 +228,7 @@ export class OpenWorld3D {
     this.fxArt = new FxArt3(o.lib, o.tex, o.shared, (x, y) => this.heights.at(x, y));
     // The shared effects draw a vehicle's blast when an explosion is one (vehicles.ts knows which) and leave scorch marks here.
     o.fx.vehicleAt = (x, y, id) => this.vehicles.blastAt(x, y, id);
+    o.fx.vehicleKind = (id) => this.vehicles.kindOf(id);
     o.fx.onScorch = (x, y, r) => this.scorch.blast(x, y, r);
     this.skids = new Decals3(o.tex, (x, y) => this.heights.at(x, y), o.quality, { key: "skid:procedural", make: () => skidCanvas(), cap: SKID.cap, timing: { hold: SKID.holdS, ageFade: SKID.fadeS } });
     o.fx.onSkid = (m) => void this.skids.pool.streak(m.x, m.y, m.wid / 2, m.dir, m.len / m.wid, SKID.alpha);
@@ -261,7 +262,7 @@ export class OpenWorld3D {
       "vehicle:_wreck_car", "vehicle:_wreck_heavy", "vehicle:_wreck_bike",
       // State art (docs/feedback/streams/b-visuals.md): each vehicle's own wreck, the newer wreck classes and the effects.
       ...(spec.vehicles ?? []).map((v) => `vehicle:${v.id}#wreck`), "vehicle:_wreck_boat", "vehicle:_wreck_cart", "vehicle:_wreck_hover",
-      "fx:explosion", "fx:debris_metal", "fx:scorch"].filter((k) => o.lib.has(k)));
+      ...DRAWN_FX.open.map((f) => slot.fx(f))].filter((k) => o.lib.has(k)));
     this.light = dayLight(spec.open?.clock.startHour ?? 12, this.paletteAt(area.anchors.start?.x ?? 0, area.anchors.start?.y ?? 0));
     this.stats.layers = this.layers.specs.length;
     const ctx = {
@@ -1049,6 +1050,7 @@ export class OpenWorld3D {
     this.vehicles.dispose();
     if (this.o.fx.art === this.fxArt) this.o.fx.art = null;
     this.o.fx.vehicleAt = null;
+    this.o.fx.vehicleKind = null;
     this.o.fx.onScorch = null;
     this.o.fx.onSkid = null;
     this.o.fx.vehicleShape = null;
