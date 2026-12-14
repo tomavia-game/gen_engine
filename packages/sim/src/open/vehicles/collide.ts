@@ -46,15 +46,44 @@ const REHIT = 0.5;
 export function damageVehicle(g: Game, v: Entity, amount: number, source: number, cause: DestructCause = "world"): boolean {
   if (!v.alive || v.gone || wrecking(v) || amount <= 0) return false;
   const dmg = Math.max(1, Math.round(amount));
-  if (v.ai.stg === undefined) v.ai.stg = stageIndex(damageStage(v));
+  const mount = isMount(v);
+  if (!mount && v.ai.stg === undefined) v.ai.stg = stageIndex(damageStage(v));
   v.hp -= dmg;
   v.hurtT = 0;
   v.ai.cause = cause;
   g.emit({ t: "hit", target: v.id, source, dmg, x: v.x, y: v.y, crit: false, element: "none", killed: v.hp <= 0 });
   notify("damaged", g, v, dmg, source);
-  if (v.hp <= 0) wreck(g, v, source, cause === "blast" ? VEHICLE.chainDelay : VEHICLE.wreckDelay);
+  if (mount) {
+    // An animal never smokes, burns, explodes or leaves a wreck: hurt too badly, it throws its rider and runs off.
+    if (v.hp <= 0) mountDown(g, v, source, cause);
+    return true;
+  }
+  // A vehicle the player is in always gets the long fuse, also when a blast finished it off.
+  if (v.hp <= 0) wreck(g, v, source, cause === "blast" && vdata(g).drive !== v.id ? VEHICLE.chainDelay : VEHICLE.wreckDelay);
   else syncStage(g, v);
   return true;
+}
+
+/** Mounts are animals (VEHICLE_KINDS "mount"): no damage stages, no fire, no blast, no wreck. */
+export const isMount = (v: Entity) => v.ai.vk === "mount";
+
+/**
+ * A mount at 0 hit points: the rider is put down beside it unhurt, a crew gets off, and the animal leaves the
+ * world. Missions see it as a wrecked vehicle (the listener and the `vehicle_wrecked` signal); renderers get one
+ * `destruct` event with stage "gone" (fade it out) and no burning stage, no explosion and no wreck.
+ */
+function mountDown(g: Game, v: Entity, source: number, cause: DestructCause): void {
+  v.hp = 0;
+  const mine = vdata(g).drive === v.id;
+  if (v.ai.drv === "ai" || (v.ai.crew as string[] | undefined)?.length) unloadCrew(g, v);
+  if (mine) {
+    exitVehicle(g, true);
+    g.emit({ t: "toast", text: `Your ${rideWords(g, v.ref).noun} is hurt and runs off.` });
+  }
+  notify("wrecked", g, v, source);
+  g.signal("vehicle_wrecked", v.ref, 0);
+  g.emit({ t: "destruct", id: v.id, kind: v.kind, ref: v.ref, stage: "gone", from: "intact", x: round2(v.x), y: round2(v.y), dir: v.dir, cause });
+  removeVehicle(g, v);
 }
 
 /**
@@ -76,6 +105,10 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
 /** Set a vehicle burning: crew out, a circle telegraph of the blast, the player warned. `fuse` is the seconds until the blast. */
 export function wreck(g: Game, v: Entity, source: number, fuse: number = VEHICLE.wreckDelay): void {
   if (wrecking(v)) return;
+  if (isMount(v)) {
+    mountDown(g, v, source, "world");
+    return;
+  }
   if (v.ai.stg === undefined) v.ai.stg = stageIndex(damageStage(v));
   v.hp = 0;
   v.ai.wreckT = fuse;

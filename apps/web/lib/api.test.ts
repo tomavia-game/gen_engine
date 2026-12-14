@@ -195,6 +195,19 @@ describe("retry helpers", () => {
   });
 });
 
+describe("api client: the game's controls", () => {
+  it("saves with the edit token in the x-edit-token header and keeps it out of the body", async () => {
+    const { c, f } = client(async () => respond(200, { game: { id: "g", version: 2 } }));
+    const got = await c.saveControls("g 1", "tok", { keyboard: { jump: ["KeyZ"] } });
+    expect(got).toEqual({ id: "g", version: 2 });
+    const [url, init] = f.mock.calls[0];
+    expect(url).toBe("/api/games/g%201/controls");
+    expect(init.method).toBe("POST");
+    expect((init.headers as Record<string, string>)["x-edit-token"]).toBe("tok");
+    expect(JSON.parse(String(init.body))).toEqual({ controls: { keyboard: { jump: ["KeyZ"] } } });
+  });
+});
+
 describe("api client: revisions", () => {
   it("sends the edit token as a header on getGame only when given", async () => {
     const { c, f } = client(async () => respond(200, { game: { id: "g" } }));

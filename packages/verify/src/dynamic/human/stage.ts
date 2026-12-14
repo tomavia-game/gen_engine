@@ -219,7 +219,10 @@ export function humanLine(spec: GameSpec, difficulty: Difficulty, profile: Human
   } else if (unfinished && unfinished !== "skipped") parts.push(`${last ? "" : `${who} `}${last ? "but " : ""}${unfinished}`);
   else if (unfinished === "skipped" && last) parts.push("the whole game was not played through as that player for lack of time");
   if (!parts.length) return verdict === "unproven" ? `${head}: there was no time to play it through as ${who}.` : `${head}.`;
-  return `${head}: ${parts.join(parts.some((x) => x.startsWith("but ")) ? ", " : " and ")}.`;
+  // An honest label: a fight that had to be made easier than written is said to be so.
+  const eased = judged.filter((b) => b.eased && b.verdict !== "hard").map((b) => name(b.ref));
+  const tail = eased.length ? ` ${eased.join(" and ")} ${eased.length > 1 ? "were" : "was"} made easier than written, because that player could not beat ${eased.length > 1 ? "them" : "it"} as written.` : "";
+  return `${head}: ${parts.join(parts.some((x) => x.startsWith("but ")) ? ", " : " and ")}.${tail}`;
 }
 
 export const humanStage: VerifyStage = {
@@ -256,6 +259,8 @@ export const humanStage: VerifyStage = {
       const world = worldFor(ctx, main.seed);
       const balance: Record<string, number> = { ...ctx.report.balance };
       const issues: Issue[] = [];
+      /** The multipliers before this stage steered anything. */
+      const balance0 = { ...balance };
       const bosses: HumanBossResult[] = [];
       let changed = false;
       let unproven = false;
@@ -290,6 +295,8 @@ export const humanStage: VerifyStage = {
           issues.push(issue("human.boss_unmeasured", `bosses[${bi}]`, `The clock ran out while ${s.ref} was being fought as the ${profile.id} profile (the stage's outer limit of ${Math.round((hardEnd - t0) / 1000)} s).`, `Verify again; if it repeats, lower ${s.ref}'s toughness so its fights are shorter.`));
           return;
         }
+        // Said plainly on the report: the fight as written was beyond this player and was made easier.
+        if (out.before.verdict === "hard" && out.result.verdict !== "unproven" && (out.hp < (balance0[`${s.ref}.hp`] ?? 1) || out.damage < (balance0[`${s.ref}.damage`] ?? 1))) out.result.eased = true;
         bosses.push(out.result);
         if (out.result.verdict === "unproven") {
           // The fighting budget ran out before one chain of attempts was complete: nothing is known, and that is not "too hard".
@@ -355,6 +362,7 @@ export const humanStage: VerifyStage = {
           const human = new Human(profile, main.seed);
           const { bot, run } = playthrough(spec, world, { seed: main.seed, skill: TEMPER[profile.id], balance, hints: d.hints, maxSeconds: cap, maxBossAttempts: profile.bossTries, human });
           const r = run.result;
+          r.profile = profile.id;
           ctx.report.playtests.push(r);
           if (r.outcome === "won") {
             ended = true;

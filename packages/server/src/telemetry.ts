@@ -23,7 +23,8 @@
  * stored); for a first batch, that its session was not accepted before and the sender's
  * sessions per game per day (two for people, a separate higher cap for `auto`; beyond it the
  * play is answered 204 and not stored); for a later batch, that its session's first batch was
- * accepted (the `telok#` mark); the daily total; the store.
+ * accepted (the `telok#` mark) and that its batch number was not stored before (the `telsq#`
+ * mark, also a keyed hash); the daily total; the store.
  *
  * The sender is whatever address the request presents (`clientIp`): a caller who talks to the
  * API's public address directly can present a new one per request. The per-sender caps resist
@@ -216,6 +217,9 @@ export function createTelemetryRoute(deps: Pick<ServerDeps, "config" | "storage"
         // cap, or of a session id that never sent a first batch, add nothing. A session that
         // began before midnight UTC was marked with the previous day's secret.
         if ((await storage.getCounter(mark(daySaltValue))) <= 0 && (await storage.getCounter(mark(await daySalt(dayKey(now - DAY_MS))))) <= 0) return noContent();
+        // Each batch number of a session is stored once, so a session stores at most
+        // TELEMETRY_LIMITS.batchesPerSession batches (the export also drops a repeated seq).
+        if ((await storage.addToCounter(`telsq#${keyedHash(daySaltValue, [batch.g, kind, batch.s, String(batch.seq)])}`, 1, COUNTER_TTL_SECONDS)) > 1) return noContent();
         // 6. The daily total.
         await countOrRefuse(`telall#${day}`, config.telemetryMaxPerDay);
       }

@@ -74,6 +74,12 @@ describe("what the creator is told", () => {
     expect(line).toMatch(/was not played through as that player for lack of time/);
   });
 
+  it("says so when a fight had to be made easier than written", () => {
+    const line = humanLine(spec, "tough", HUMAN.practised, [{ ...ok, eased: true }], 4, "ok");
+    expect(line).toBe(`Playtested for a tough game: our practised player beat ${name} on the second try and finished in about 4 minutes. ${name} was made easier than written, because that player could not beat it as written.`);
+    expect(humanLine(spec, "tough", HUMAN.practised, [ok], 4, "ok")).not.toMatch(/easier than written/);
+  });
+
   it("an unproven boss is not called beaten", () => {
     const line = humanLine(spec, "standard", HUMAN.average, [{ ...ok, verdict: "unproven", judged: 0 }], 0, "unproven");
     expect(line).toBe("Playtested for a balanced game: there was no time to play it through as our average player.");

@@ -18,6 +18,17 @@ export function vehicleStage(e: Pick<EntityView, "hp" | "maxHp" | "flags" | "ani
   return damageStage(e);
 }
 
+/**
+ * A mount is an animal: it is hurt, then gone. It never smokes, burns, blows up or lies as a wreck,
+ * whatever the sim sends for it (code review 5, f1). Both open-world renderers read these two.
+ */
+export const burns = (kind: string): boolean => kind !== "mount";
+/** The stage a vehicle of this kind is drawn in: a mount is always drawn as itself. */
+export const stageOf = (kind: string, e: Pick<EntityView, "hp" | "maxHp" | "flags" | "anim">): VehStage => (burns(kind) ? vehicleStage(e) : "intact");
+/** A mount the sim has taken down (its fuse, its husk, or dead) is not drawn at all: gone, not a burnt horse. */
+export const mountDown = (kind: string, e: Pick<EntityView, "flags" | "anim">): boolean =>
+  !burns(kind) && (e.anim === "dead" || (e.flags & (Flag.Wrecking | Flag.Wrecked)) !== 0);
+
 const DENTED = VEHICLE.stage.dented, SMOKING = VEHICLE.stage.smoking;
 
 /** How far into its stage a vehicle is, 0..1 (dented and smoking: how close to the next stage). */
@@ -135,7 +146,12 @@ export type SlotLayout = "dir" | "single" | null;
  * for a vehicle with directional art: swapping a heading-aware sprite for one fixed view is
  * what made the car look as if it turned on the spot.
  */
-export function wreckArt(ref: string, kind: string, ownDir: boolean, probe: (key: string) => SlotLayout): { source: WreckSource; key?: string } {
+/**
+ * `ownSingle`: the vehicle itself is drawn as one picture (art with no directional set). Only then may a
+ * single-view wreck stand in for it. A vehicle drawn as the low-poly model gets the model charred, which
+ * keeps its heading: one fixed picture in its place is the "rotated copy" this round set out to remove.
+ */
+export function wreckArt(ref: string, kind: string, ownDir: boolean, probe: (key: string) => SlotLayout, ownSingle = false): { source: WreckSource; key?: string } {
   const own = `vehicle:${ref}#wreck`;
   if (probe(own) === "dir") return { source: "own", key: own };
   const cls = WRECK_CLASS_OF[kind];
@@ -146,6 +162,7 @@ export function wreckArt(ref: string, kind: string, ownDir: boolean, probe: (key
     }
   }
   if (ownDir) return { source: "derived" };
+  if (!ownSingle) return { source: "model" };
   if (probe(own) === "single") return { source: "single", key: own };
   if (cls) {
     const key = `vehicle:_wreck_${cls.legacy}`;

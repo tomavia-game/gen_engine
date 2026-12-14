@@ -20,6 +20,7 @@
  * missions and the finale of an open world, with the multipliers that ship) must win. A text
  * or look change keeps the bundle's balance; only a balance change runs auto-balance again.
  */
+import { budgetOf } from "../util/budget";
 import { MUSIC_MOODS, SFX_KITS, TREATMENTS, UI_THEMES, available, parseSpec, type GameSpec, type RevisionInput, type VerifyReport } from "@gen/spec";
 import { collectText } from "@gen/verify";
 import { PALETTES, PALETTE_IDS } from "@gen/design";
@@ -338,6 +339,8 @@ export async function proveDirect(
   }
   let report = now.report;
   let base = o.balance;
+  /** Verification just played the revised game in full with the numbers in `base`. */
+  let verified = false;
   if (o.balanced) {
     await run.progress("verify", "running", 60, { note: "Playtesting the new difficulty" });
     const full = await timed(run, "verify_full", () => runVerify(after, {}));
@@ -345,6 +348,20 @@ export async function proveDirect(
     base = full.report.balance ?? {};
     const hard = blocking(full.report).find((i) => i.code.startsWith("human."));
     if (hard) return { report, balance: base, bias: o.bias, confirm: [], failed: TOO_HARD };
+    // Verification played the revised game in full: what it found blocking that the published game did not have
+    // stops the edit; what the published game had before (found by verifying it the same way, only when needed) is
+    // not the edit's doing and never costs the creator one.
+    const found = blocking(full.report).filter((i) => !had.has(issueKey(i)));
+    if (found.length) {
+      const wasFull = await timed(run, "verify_full_before", () => runVerify(before, {}));
+      const hadFull = new Set(blocking(wasFull.report).map(issueKey));
+      const mine = found.filter((i) => !hadFull.has(issueKey(i)));
+      if (mine.length) {
+        run.log(`[revise] new blocking issues after the difficulty change: ${mine.slice(0, 3).map((i) => `${i.code} ${i.path}`).join(" | ")}`);
+        return { report, balance: base, bias: o.bias, confirm: [], failed: "it could not reach the end" };
+      }
+    }
+    verified = true;
   }
   const lines: string[] = [];
   let b = o.bias;
@@ -352,6 +369,9 @@ export async function proveDirect(
   const asked = moved(b);
   const harder = asked.some((id) => (b[id]?.hp ?? 1) * (b[id]?.damage ?? 1) > (o.carried[id]?.hp ?? 1) * (o.carried[id]?.damage ?? 1));
   for (let tries = 0; tries < 6; tries++) {
+    // Each try is a judged fight and a whole confirming playtest (every story mission of an open world): never
+    // start one the job's deadline has no room for (code review 5, finding 5).
+    if (tries > 0 && !run.deadline.has(budgetOf(run).fullVerifyMs)) return { report, balance: base, bias: b, confirm: lines, failed: OUT_OF_TIME_REASON };
     // Verification ran again: the bias goes on its fresh numbers. Otherwise the balance that shipped already carries it.
     const candidate = o.balanced && Object.keys(b).length ? biasBalance(base, b) : base;
     await run.progress("verify", "running", 80, { note: "Playtesting the new version" });
@@ -368,6 +388,13 @@ export async function proveDirect(
       else checks[id] = c;
     }
     if (!unfit.length) {
+      // With no boss bias on top, the numbers that ship are exactly the ones verification just played the whole
+      // game with (auto-balance, the human stage): that run is the proof, and playing it once more with the
+      // mid-skill bot alone would only add that bot's own bad luck.
+      if (verified && !moved(b).length) {
+        lines.push("verified in full; no boss bias on top");
+        return { report, balance: candidate, bias: b, confirm: lines, checks };
+      }
       const c = await timed(run, "verify_confirm", () => confirm(after, candidate));
       lines.push(`${JSON.stringify(b)}: ${c.won ? "won" : "not won"} (${c.note})`);
       if (c.won) {
@@ -385,6 +412,10 @@ export async function proveDirect(
   }
   return { report, balance: base, bias: b, confirm: lines, failed: "it could not reach the end" };
 }
+
+/** proveDirect's `failed` when the job's deadline left no room for another try; the caller says OUT_OF_TIME. */
+export const OUT_OF_TIME_REASON = "out of time";
+export const OUT_OF_TIME = "We ran out of time checking the new difficulty, so we did not make the change. Your game is unchanged. Please try again.";
 
 /** The plain reason when no easier step of a boss fits the game's players either. */
 export const NO_FIT = "We could not make that fight fit the players this game was made for.";
@@ -495,7 +526,7 @@ export async function reviseDirect(
 
   const proof = await proveDirect(run, before, spec, { balance: input.bundle.balance, bias, carried, balanced: tri.balance.length > 0, ...(o.confirm ? { confirm: o.confirm } : {}), ...(o.check ? { check: o.check } : {}) });
   if (proof.failed) {
-    const reason = proof.failed === TOO_HARD || proof.failed === NO_FIT ? `${proof.failed} Your game is unchanged.` : `The new version could not be finished by our playtest: ${proof.failed}. Your game is unchanged.`;
+    const reason = proof.failed === OUT_OF_TIME_REASON ? OUT_OF_TIME : proof.failed === TOO_HARD || proof.failed === NO_FIT ? `${proof.failed} Your game is unchanged.` : `The new version could not be finished by our playtest: ${proof.failed}. Your game is unchanged.`;
     return res({ outcome: "unproven", report: proof.report, reason, rewritten, renamed, look, confirm: proof.confirm });
   }
   return res({ outcome: "edited", report: proof.report, balance: proof.balance, bias: proof.bias, rewritten, renamed, look, confirm: proof.confirm, ...(proof.checks ? { checks: proof.checks } : {}) });

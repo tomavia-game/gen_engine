@@ -224,3 +224,17 @@ Proven: the rows of Evidence above. Weak: listed under each package in the log (
 
 Next, for Milestone 2 (about 17:00 UTC): the flow's regional step (hurt enemy, opened chest by pixels); the hero generated when the title card refuses its library sprite (#63's remaining half) and reading stream I's `kindMismatch` flag instead of the plan's own lexicon; a car destroyed by play in a browser; painted fire and smoke flipbooks; rerun the plan over the study's bundles against I's new manifest; whatever the gates and round B send back; the Status row of `docs/FEEDBACK.md` at the final hand-in.
 
+### Code review 5 (10:05 UTC): the lead's rulings on B and what was done
+
+| Item | Ruling | State |
+|---|---|---|
+| f2 | The plan called an effect "matched" whenever the library had art, but the renderers draw only three effects from art and none in a regional game | fixed: `DRAWN_FX` in `packages/spec/src/visuals.ts` is the one list per kind of game (open: explosion, debris_metal, scorch; regional: none). The open-world preloads read it, the asset stage resolves only those `fx:` slots, the plan counts only those as matched; everything else is reported as the stand-in it is. `presentation/drawnFx.test.ts` holds the renderers' own art requests to the list; `states.test.ts` and `plan.test.ts` hold the pipeline to it. Stream A was told what moves in its coverage column (matched down, derived up, the rest unchanged) |
+| f1 | The sim burns and blows up a mount like a car; 3D drew it intact but threw debris, 2D drew it burnt | renderer side fixed without waiting for C: one rule (`burns`, `stageOf`, `mountDown` in `wreckPlan.ts`) read by both renderers: a mount is drawn as itself at every health, gets no smoke, fire, sparks, blast, debris or husk, and is not drawn once the sim has taken it down. C was asked to stop the sim's fuse and blast events for mounts (audio still plays them) |
+| f3 | A vehicle drawn as the low-poly model took the legacy single-view wreck: one fixed picture that ignores its heading | fixed in both renderers: the single view only where the vehicle is itself one picture; a model-drawn (3D) or code-drawn (2D) vehicle gets its charred model |
+| f4 | The painted explosion flipbook played for every element, so ice and poison blasts showed an orange fuel fireball | fixed: the flipbook only for fire-coloured blasts (`FIRE_ORANGE`) |
+| f8 (now) | A scratch script in `packages/pipeline/scripts/` | removed |
+| f5 | The near-camera fade applies to every particle, hit sparks in first person included | Milestone 2: fade only smoke |
+| f6 | Images in flight can overshoot the dollar cap; a failed call is booked at $0; the edit input price is assumed | Milestone 2 |
+| f7 | Before `PIPELINE_STATE_IMAGES` is ever on by default: check a state image (transparent background, not empty, outline near the base sprite's) and fall back to the stand-in; the input image's content type must match what was stored | Milestone 2, and a condition for turning the switch on |
+| f8 (later) | The wreck bake is synchronous (a frame hitch on phones); `burnt.frames` is held after `TexBridge` clears its caches | Milestone 2 |
+

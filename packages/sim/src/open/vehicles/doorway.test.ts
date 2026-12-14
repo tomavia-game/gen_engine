@@ -68,23 +68,32 @@ describe("doorways and vehicles (#91)", () => {
     expect(g.area.id).toBe(INSIDE);
   });
 
-  it("getting off on the doorstep: the walker goes in after stepping off and back on", () => {
+  it("getting off on the doorstep does what the hint says: the walker goes in", () => {
     const g = vehicleGame(cityVehicleSpec());
     run(g, 2);
     const d = door(g);
     const horse = rideAt(g, "test_horse", d.x, d.y);
     run(g, 5);
-    press(g, Button.Interact);
-    run(g, 60);
-    expect(mounted(g)).toBe(false);
     expect(g.area.id).toBe("open");
-    // The horse left standing on the doorstep would keep the walker off it: lead it aside.
+    // Off the horse and standing on the doorway (wherever getting off put the rider, they step onto it).
+    press(g, Button.Interact);
+    run(g, 30);
+    expect(mounted(g)).toBe(false);
     horse.y += 3;
-    g.player.x = d.x - 3;
-    g.player.y = d.y;
-    run(g, 5);
     g.player.x = d.x;
     g.player.y = d.y;
+    run(g, 60);
+    expect(g.area.id).toBe(INSIDE);
+  });
+
+  it("a rider who gets off while still on the doorway is taken in without stepping off it first", () => {
+    const g = vehicleGame(cityVehicleSpec());
+    run(g, 2);
+    const d = door(g);
+    rideAt(g, "test_horse", d.x, d.y);
+    run(g, 5);
+    // Getting off puts the rider beside the horse, which still stands on the doorway: they go in all the same.
+    press(g, Button.Interact);
     run(g, 60);
     expect(g.area.id).toBe(INSIDE);
   });

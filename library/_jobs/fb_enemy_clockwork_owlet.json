@@ -1,0 +1,128 @@
+{
+ "job": "fb_enemy_clockwork_owlet",
+ "group": "fb_enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_clockwork_owlet",
+   "kind": "enemy",
+   "name": "Clockwork Owlet",
+   "tags": [
+    "clockwork",
+    "owlet",
+    "brass",
+    "owl",
+    "gear",
+    "enemy",
+    "factory",
+    "flyer",
+    "swarm",
+    "orbiter",
+    "construct",
+    "robot",
+    "bird",
+    "flying",
+    "round"
+   ],
+   "desc": "A factory enemy, a small brass clockwork owlet with round glass eyes, riveted wing plates and a wind-up key in its back; suits the flyer, swarm, orbiter archetypes.",
+   "biomes": [
+    "factory",
+    "castle",
+    "dungeon",
+    "village",
+    "city",
+    "library"
+   ],
+   "file": "enemy/enm_clockwork_owlet.webp",
+   "w": 1348,
+   "h": 223,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 208,
+      "h": 223,
+      "px": 113,
+      "py": 223
+     }
+    ],
+    "walk": [
+     {
+      "x": 210,
+      "y": 65,
+      "w": 285,
+      "h": 158,
+      "px": 115,
+      "py": 158
+     },
+     {
+      "x": 497,
+      "y": 35,
+      "w": 199,
+      "h": 188,
+      "px": 84,
+      "py": 188
+     }
+    ],
+    "tell": [
+     {
+      "x": 698,
+      "y": 48,
+      "w": 199,
+      "h": 175,
+      "px": 100,
+      "py": 175
+     }
+    ],
+    "attack": [
+     {
+      "x": 899,
+      "y": 7,
+      "w": 228,
+      "h": 216,
+      "px": 169,
+      "py": 216
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1129,
+      "y": 11,
+      "w": 219,
+      "h": 212,
+      "px": 146,
+      "py": 212
+     }
+    ]
+   },
+   "tiles": 0.7,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.991,
+   "colors": [
+    "#a8573a",
+    "#784729",
+    "#472817",
+    "#c88846",
+    "#e6ab65"
+   ],
+   "roles": [
+    "construct",
+    "robot",
+    "bird",
+    "flying",
+    "flyer",
+    "swarm",
+    "orbiter"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_clockwork_owlet#0",
+    "batch": "fb_enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T08:28:08.230Z"
+}
