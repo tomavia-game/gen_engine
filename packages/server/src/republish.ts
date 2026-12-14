@@ -21,6 +21,8 @@ export interface RepublishOutcome {
   note: string;
   /** What verification said, for the log. */
   notes: string[];
+  /** A game that failed: the blocking verification issue codes, when the pipeline gives them. */
+  codes?: string[];
   /** Seconds the verification of this game took. */
   seconds?: number;
 }
@@ -68,6 +70,8 @@ export async function republishGames(deps: Pick<ServerDeps, "storage" | "pipelin
       const t0 = Date.now();
       const res = await pipeline.reverify(JSON.parse(before) as GameBundle, opts.env ?? {});
       row.notes = res.notes.slice(0, 12);
+      const codes = Array.isArray(res.codes) ? res.codes.filter((c): c is string => typeof c === "string" && /^[a-z][a-z0-9_.]{0,60}$/.test(c)).slice(0, 8) : [];
+      if (!res.ok && codes.length) (row as { codes?: string[] }).codes = codes;
       (row as { seconds?: number }).seconds = Math.round((Date.now() - t0) / 1000);
       if (!res.ok || !res.bundle) {
         out.push({ ...row, outcome: "not_proved", note: "verification did not prove the game on this build; nothing was changed" });
