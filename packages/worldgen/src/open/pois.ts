@@ -14,6 +14,7 @@ import { S, dist, type District, type OpenGen, type Site } from "./gen";
 import type { Lot } from "./lots";
 import { isCrossingLandmark, landmarkWords, siteNeed } from "./need";
 import { corridorTile } from "./seals";
+import { specialDoorWays } from "./ways";
 
 export interface SpecialDoor {
   region: Region;
@@ -23,34 +24,28 @@ export interface SpecialDoor {
   site?: Site;
 }
 
-/** Special regions joined to districts, and which landmark (if any) hosts each one's door. */
+/** Special regions joined to districts, and which landmark (if any) hosts each one's door. Which district and gate: `specialDoorWays` (ways.ts), shared with verify. */
 export function specialDoors(g: OpenGen): SpecialDoor[] {
   const out: SpecialDoor[] = [];
   const used = new Set<string>();
-  for (const r of g.spec.regions) {
-    if (g.byId.has(r.id)) continue;
-    for (const d of g.districts) {
-      const into = d.region.connections.find((c) => c.to === r.id);
-      const back = r.connections.find((c) => c.to === d.id);
-      if (!into && !back) continue;
-      const words = new Set(`${r.id.replace(/_/g, " ")} ${r.name}`.toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 2 && w !== "the"));
-      let host: Landmark | undefined, bs = 1.5;
-      for (const l of d.region.landmarks) {
-        // A landmark with its own interior keeps its door for that interior: one door cannot lead to two places
-        // (a warehouse hosting the way into the office tower had every visit end inside the warehouse).
-        if (used.has(l.id) || l.id === g.spec.open?.home || l.interior) continue;
-        const lw = landmarkWords(l).split(/[^a-z]+/);
-        let s = lw.filter((w) => words.has(w)).length * 3;
-        if (l.poi === "lair" && r.boss) s += 2;
-        if (l.poi === "cave") s += 1;
-        if (l.poi === "tower" && r.layout === "top_dungeon") s += 1;
-        if (s > bs) { bs = s; host = l; }
-      }
-      if (host) used.add(host.id);
-      const gate = gateSpec(into?.gate);
-      out.push({ region: r, d, gate, host });
-      break;
+  for (const way of specialDoorWays(g.spec)) {
+    const r = g.spec.regions.find((x) => x.id === way.region)!;
+    const d = g.byId.get(g.spec.regions[way.district]!.id)!;
+    const words = new Set(`${r.id.replace(/_/g, " ")} ${r.name}`.toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 2 && w !== "the"));
+    let host: Landmark | undefined, bs = 1.5;
+    for (const l of d.region.landmarks) {
+      // A landmark with its own interior keeps its door for that interior: one door cannot lead to two places
+      // (a warehouse hosting the way into the office tower had every visit end inside the warehouse).
+      if (used.has(l.id) || l.id === g.spec.open?.home || l.interior) continue;
+      const lw = landmarkWords(l).split(/[^a-z]+/);
+      let s = lw.filter((w) => words.has(w)).length * 3;
+      if (l.poi === "lair" && r.boss) s += 2;
+      if (l.poi === "cave") s += 1;
+      if (l.poi === "tower" && r.layout === "top_dungeon") s += 1;
+      if (s > bs) { bs = s; host = l; }
     }
+    if (host) used.add(host.id);
+    out.push({ region: r, d, gate: gateSpec(way.gate), host });
   }
   return out;
 }

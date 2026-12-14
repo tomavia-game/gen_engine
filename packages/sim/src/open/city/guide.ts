@@ -102,7 +102,9 @@ function describeBuy(p: Planner, o: Objective): Plan | null {
     const jp = jobPlace(g, job);
     if (jp) {
       const jspot = { area: a.id, x: jp.x, y: jp.y, label: jp.name };
-      return p.go({ text: sentence(`Earn ${short} more ${cur} with ${job.name} at ${jp.name} ${p.c.where(a.id, jp)}`), reason, spot: jspot });
+      // A job named for its place says the name once ("with Night Fares in Fishtown", issue #76).
+      const jat = jp.name.toLowerCase() === job.name.toLowerCase() ? "" : ` at ${jp.name}`;
+      return p.go({ text: sentence(`Earn ${short} more ${cur} with ${job.name}${jat} ${p.c.where(a.id, jp)}`), reason, spot: jspot });
     }
     return { text: sentence(`Earn ${short} more ${cur}: ${rideWords(g, job.vehicle).getIn} ${article(vehicleName(g, job.vehicle))} and start ${job.name}`), reason, spot: null };
   }

@@ -83,6 +83,16 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Rule:** the ladder keeps the core of the request (the genre's challenge beats, and more than one place when the game was written with several) or the job fails with a plain reason; it never ships a different game.
 - **Round C:** (to be replayed; round B config 05 re-makes the prompt)
 
+### #40: The ending choice is never offered, comes after the win, or does nothing it promises
+- **Seen in:** ringside-couriers, cannery-row, sky-shepherd, round A; severity major; area pipeline
+- **Symptom:** every Rain Courier ended on the Gutter Route; Fog and Rye's ledger choice sat in the finale's offer while "Sal's Price" said "Your choice decides" and had none (and one label was cut mid-bracket); Woolwind's choice opened only after the finale was won.
+- **Root cause:** nothing tied an ending's flag to a choice the player is made to meet. `buildStory` (`compile/open/story.ts`) keeps an ending when any dialogue choice sets its flag, wherever that choice sits; `settleChoices` and verify's `fixChoiceUnset` turn a choice stage with no matching dialogue into a talk, so the mission that promised the choice stops waiting for it; Rain Courier's talk stages passed on history (fixed by the stage rule, #39/#71: its bundle passes the new check). Verify had no check of whether a choice node can be shown while the story runs; the checklist's `has_choice` passes on any dialogue choice.
+- **Fix:** `settleEndingChoices` (`compile/open/endings.ts`, called from `buildOpenWorld` after `buildStory`): an ending whose flag only an unmet choice sets gets that choice as a `choice` stage (on a flag every option now sets) of the latest story mission that talks to the choice's owner or speaks of a choice, else of the finale before its last stage when the owner stands in the finale's place; the owner's dialogue opens on the choice while that mission runs and no offer or after-the-end line leads into it; a label cut inside its bracket is closed at its last whole clause. The ladder's last resort, which cuts story missions, drops an ending whose choice a cut mission held (`dropUnreachableEndings`, called from `healCuts` in `stages/open-ladder.ts`). On the bundles: Fog and Rye's choice joins "Sal's Price", Woolwind's comes before "Survive Rumble's storm".
+- **Check:** verify `open.ending_unreachable` (`packages/verify/src/open/endings.ts`, error; mutation cases in `open/story.cases.ts`): an ending whose flag is set only by a dialogue choice that no story-mission `choice` stage waits on and no story-mission `talk` reaches (the first applicable start while the mission runs, through nodes without choices) before the finale's last stage. Fails on the cannery-row and sky-shepherd bundles. Compile test `packages/pipeline/src/compile/open/endings.test.ts` (fails on the old compile: no choice stage is made).
+- **Rule:** a choice an ending reads is a stage of a story mission before the finale's last stage; an offer conversation or an after-the-end line is not a place to decide the story.
+- **Not done:** the checklist's `has_choice` still passes on any choice; option promises ("his crew fights beside you") are not checked against effects; Woolwind's rules on `chose_guardian`/`chose_sleep` stay `flag.never_set` warnings.
+- **Round C:** (to be replayed)
+
 ### #41: Promised seals are not built: the final area is open from the start, keys and bells open nothing
 - **Seen in:** ringside-couriers (and the idle keys of sky-shepherd and cannery-row), round A; severity major; area pipeline (with verify)
 - **Symptom:** the Governor's Spire stood open from the first minute, the Spire Keycard opened nothing, and a fresh game was won in 130 s without a mission (the win was a flag a lever in the Spire set).
@@ -98,7 +108,7 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Symptom:** Rain Courier's chases, one asked for in plan review, were cut to "Drive to X" and the creator was not told.
 - **Root cause (stream K, worker C's finding):** the chase target had no driver (compile's `spawn_vehicle` with no crew is never driven), ramming at matched speed did no damage, and the target ran before the player had a ride; the study's guess (the target outruns the player) was wrong. `simplify` then turned every failing chase into a drive, and `creatorChanges` named only the new stage lines.
 - **Fix:** on `claude/dazzling-turing-xmvez6-openworld` at `aae9d3e9` (Milestone 2; not on the integration tip `8857f0b1`): `bbf90e5b` (sim: a chase target with no crew is driven; it waits until the player is in a vehicle or hurts it; a ram by the player's vehicle takes a fixed share of its health: `packages/sim/src/open/missions/ram.ts`, `MISSION.chaseRams`), `4e68c359` (bot: fetches a fast ride first, never boards the target), `af6f46fd` (compile starts a chase target a district away; the ladder's first rung for a chase, `fairChase`, before it softens or becomes a drive). On the ringside reconstruction the finale's chase stage passes in 31 s.
-- **Check:** `packages/verify/src/dynamic/open/chase.test.ts` (a crewless and a crewed fast car chased on the slowest hover-bikes, no gun: 3 of 3 fail on base code by time cap and softlock, pass now); sim tests for the driven target, the chase start and the ram rule; compile and ladder chase tests.
+- **Check:** `packages/verify/src/dynamic/open/chase-run.test.ts`, "the bot wins it against a crewless and a crewed Street Racer" (base seam: drives `OpenBot` directly, not through `playtest.ts`, whose name the proof harness takes for a test helper; copied alone onto `f6758bc6` it fails in 4 s with "time cap of 300s reached" on the crewless racer, passes now in 6 s); also `packages/verify/src/dynamic/open/chase.test.ts` (same chase, three cases); sim tests for the driven target, the chase start and the ram rule; compile and ladder chase tests.
 - **Rule:** a chase is playable before the ladder touches it (the target is driven, waits for the player's ride, and can be rammed down), and the ladder tries a fairer chase before it softens it or makes it a drive.
 - **Round C:** (to be replayed: round B config 01, Milestone 2 build)
 
@@ -107,7 +117,7 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Symptom:** the last model call ended four and a half minutes before the failure; $2.12 for no game.
 - **Root cause:** verification runs only on the complete spec (`runPipelineDetailed`, `packages/pipeline/src/run.ts`); nothing looks at the tool ladder when districts, blocks, tools, recipes and seals first exist (the preview compile after the skeleton and crafting stages).
 - **Fix:** part, `61c434d` (`-openworld` and integration): the job now carries a note from that preview ("tool ladder before the fill: whole" or what is out of reach), at no model cost, and compile mends the ladder there. Not done: re-asking the crafting stage or failing early when the preview's solver finds no win (it adds a prompt path; measured saving on this game about a quarter of the spend and four minutes). Stays open for that part.
-- **Check:** `packages/pipeline/src/compile/open/tiers.test.ts` (`ladderNote`).
+- **Check:** `packages/pipeline/src/compile/open/ladder-preview.test.ts`, "the skeleton-and-crafting compile of a misaligned ladder is winnable, and no rock or ore is flattened to bare hands" (base seam: `compile` and `staticCheck`; on `f6758bc6` it fails with `progress.circular` on `craft iron_pick`, passes now). It proves the part that is fixed, that the preview compile mends the ladder; the job note (`ladderNote`) is new API and has no base seam short of a whole pipeline run. Also `packages/pipeline/src/compile/open/tiers.test.ts`.
 - **Rule:** (part) the tool ladder is checked and mended when districts, blocks, tools and seals first exist, before the fill is paid for; failing early on an unprovable plan is not yet a rule.
 - **Round C:** (to be replayed: round B config 03's timeline, time from the last model call to the verdict)
 
@@ -116,7 +126,7 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Symptom:** a destroy mission's targets stood in the player's own warehouse; a stage asked for "3 Relay Mast As" (copies of one mast).
 - **Root cause (commit message):** `ensureTargets` (`packages/pipeline/src/compile/open/missions.ts`) put targets nobody wrote in the first district after the start (the player's own warehouse in cannery-row) and, for a ref naming one of a lettered family (`relay_box_a` beside `_b` and `_c`), made copies of A instead of counting the family.
 - **Fix:** `31c2077`. A lettered ref becomes its family stem; new targets go where the mission is (`missionPlace`: the stage's place, a landmark its line names, its begin actions, the other stages, the giver); breakables the stage names that already stand there become the targets.
-- **Check:** `packages/pipeline/src/compile/open.test.ts`, three tests ending "(#46)". All three fail on the round's base code (run against commit `35da3d6`).
+- **Check:** `packages/pipeline/src/compile/open/targets.test.ts`, "a destroy stage naming one of a lettered family counts the family, and added targets stand where the mission is" (base seam: `compile` and `decompile` only; on `f6758bc6` it fails with ref `relay_box_a` where `relay_box` is expected, and with its first half removed, with the stashes in `harbor_row` instead of `palm_heights`; passes now). Also `packages/pipeline/src/compile/open.test.ts`, three tests ending "(#46)" (that file imports `./open/sense`, which the base lacks).
 - **Rule:** a target compile adds stands where the mission is, and a lettered ref means its family, never copies of one member.
 - **Round C:** (to be replayed)
 
@@ -272,6 +282,25 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Check:** `packages/sim/src/open/missions/finale.test.ts`, 8 tests, each fails with the source reverted.
 - **Rule:** a clear stage never takes the boss a later stage of the same mission fights, and a dead speaker never calls.
 - **Round C:** (to be replayed: round B configs 01, 02)
+### #76: Mission lines name a different place than the target: "Find 3 Wool Tufts at Storm Crown"
+- **Seen in:** sky-shepherd, cannery-row, ringside-couriers, round A; severity minor; area pipeline
+- **Symptom:** model stage lines sent the player to one place while the guide and the target were elsewhere ("Find 3 Wool Tufts at Storm Crown", tufts at the Great Windmill; "Talk to Rook at the Long Rope Bridge", Rook at the Petal Shrine; "Talk to Old Moss at the Moss Shrine", he is in the Hermit's Hut); the engine said "Earn 400 more dollars with Night Fares at Night Fares in Fishtown".
+- **Root cause:** `reconcileQuests` (`packages/pipeline/src/text/final.ts`) rebuilds a stage line only when its stage changed, sets an unkept condition or names a stray item; a line whose place was wrong from the start, or became wrong when compile or the ladder placed the target elsewhere, kept the model's place. `plainTextIssues` checks form, not truth against the world. The city guide (`packages/sim/src/open/city/guide.ts`, `todo.ts`) wrote "<job> at <place>" even when the job is named for its place.
+- **Fix:** `strayPlaces` (`packages/verify/src/open/stageplace.ts`): a landmark or district a mission's stage line names must be one the stage is about (its refs, the people and things it names and where they stand, where its actions spawn, a job's or property's place, the districts its foes, bosses and items come from; for a person or a place exactly that landmark, for things spread over a district that district). `reconcileQuests` rebuilds such a line from the stage (the engine's own phrasing). The guide and the to-do list name a job named for its place once.
+- **Check:** verify `text.stray_place` (warning, like `text.stray_item`, because the text pass repairs it; mutation case in `open/mutations.test.ts`; fires on Woolwind's tufts, Rook and Old Moss lines, one Fog and Rye line and one Rain Courier line, none on the reference games). `packages/pipeline/src/text/final.test.ts`, "a stage line naming a place the stage does not send the player to ...". `packages/sim/src/open/city/city.test.ts`, "the way to earn a price names a job named for its place once".
+- **Rule:** a stage line names the place the engine points at, or none.
+- **Not done:** dialogue lines and mission descriptions are not checked for places; the offer card's district (worded before the stage's spawns exist) is unchanged; discover stages are not checked (their finds are anywhere).
+- **Round C:** (to be replayed)
+
+### #77: "Yard Courier" promises Patch Kit deliveries and sends the player to drive taxi fares
+- **Seen in:** ringside-couriers, round A; severity minor; area pipeline
+- **Symptom:** "Finish 2 deliveries from Gutter Crew Camp"; the engine sent the player to Cab Rank for two Night Fares taxi rides.
+- **Root cause:** the model wrote the job stage with an empty ref; the flesh settle (`settleStages` in `compile/open/flesh/settle.ts`) keeps an empty ref as "any job", and the sim then takes the first job of the game. Nothing compared the stage's words with the job it runs; an empty ref was valid in verify.
+- **Fix:** `resolveJobRefs` (`compile/open/flesh/jobref.ts`, called before `settleFlesh`): a mission's job stage with no job runs the job its words name (its kind in the stage line first, "deliveries" is courier; then its kind or name in the mission's text; then its place; with no fit, the first job), and a line that does not name that job is written from it ("Finish 2 runs for Parcel Run").
+- **Check:** verify `city.job_unnamed` (error, `packages/verify/src/open/city.ts`; mutation case in `open/mutations.test.ts`; fires on the Rain Courier bundle). Compile test `packages/pipeline/src/compile/open/flesh/jobref.test.ts` (fails on the old compile: the ref stays empty).
+- **Rule:** a mission stage names the job it runs; "any job" is never what a mission means.
+- **Not done:** a job the line names at a place where the game has none (a courier job at Gutter Crew Camp) is not added; the mission's description keeps its own words.
+- **Round C:** (to be replayed)
 
 ### #78: A mission opens with a timed "Drive to the Signal Tower" given at the Signal Tower
 - **Seen in:** ringside-couriers, round A; severity minor; area pipeline
@@ -289,6 +318,36 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Fix:** `2e2eae3` (stream K's worker hash; on the integration branch `cb74679b`). A place to buy that is the home is the home; a same-named landmark in the district is reused; `settlePlaceNames` renames what is left.
 - **Check:** `packages/pipeline/src/compile/open.test.ts`, "a place to buy that is the home is bought at the home's door; two places never share a name (#79)". Fails on base code.
 - **Rule:** one place, one name.
+- **Round C:** (to be replayed)
+
+### #80: Companions join before the story frees or meets them: Tommy, Krall's prisoner until act 3, joins in act 1
+- **Seen in:** cannery-row, round A; severity minor; area pipeline
+- **Symptom:** Tommy Shea and Sal Moreno both joined as companions after the first story mission, although Tommy is freed in act 3 and Sal first met in act 2; the Moreno Crew's members were Krall gunmen and bruisers.
+- **Root cause:** the streets/wild fill stage writes companions and factions beside the story, and compile (`buildFlesh`, `compile/open/flesh/build.ts`) only checks that a companion's `after` names a mission; nothing compared it with the missions that meet that person, or a faction's members with another faction's.
+- **Fix:** `settleCompanionTiming` and `settleFactionMembers` (`compile/open/flesh/cast.ts`, after `settleFlesh`): a companion's `after` moves to the first story mission they give or that talks to or escorts them when it comes later in the chain; an enemy kind two factions list stays with the hostile one (gang, then law) and leaves the other.
+- **Check:** verify `open.companion_early` and `open.faction_shared_member` (errors, `packages/verify/src/open/cast.ts`; mutation cases in `open/mutations.test.ts`; both fire on the Fog and Rye bundle). Compile test `packages/pipeline/src/compile/open/flesh/cast.test.ts`.
+- **Rule:** a companion joins once the story has met or freed them; one kind of enemy belongs to one faction.
+- **Not done:** a crew left with no members is not given new ones (its people stay NPCs).
+- **Round C:** (to be replayed)
+
+### #81: The Cannery Key sits in a strongbox reachable two missions before the mission that hands it out
+- **Seen in:** cannery-row, round A; severity minor; area pipeline
+- **Symptom:** the Cannery Key, which "Top of the Smokestack" hands out near the end, also lay in the Depot Strongbox of the Tar Yards Depot, open during "Smoke at the Depot", two missions earlier.
+- **Root cause:** objects are written beside the story, and compile checks only that a key opens something (`sealFinale`, `compile/open/seals.ts`) and that the story can get it; the mission plan proves a winning path exists, not that a key cannot be had early. No check compared a gate item's sources with the story mission that hands it out.
+- **Fix:** `settleKeySources` (`compile/open/keysource.ts`, after `settleFlesh`): an object holding an item a gate asks for that a story mission hands out is shut until that mission is done (a quest gate: it still opens, later); a shop stops selling it and an enemy stops dropping it.
+- **Check:** verify `open.key_early` (error, `packages/verify/src/open/keys.ts`; mutation case in `open/mutations.test.ts`; fires on the Fog and Rye bundle at the strongbox). Compile test `packages/pipeline/src/compile/open/keysource.test.ts`.
+- **Rule:** a key the story hands out has no source before the mission that hands it out.
+- **Not done:** a recipe that makes such a key early is not checked.
+- **Round C:** (to be replayed)
+
+### #82: "Tame your first sky-goat" tames a Cloud Sheep, and the player already owns the goat
+- **Seen in:** sky-shepherd, round A; severity minor; area pipeline
+- **Symptom:** "A Goat Named Barley" asked to "Tame an animal"; the engine picked a Cloud Sheep; the reward was the mount Bramble, which the player had from the start, while the Wild Sky-Goat that tames into Bramble was never asked for.
+- **Root cause:** the flesh settle (`settleStages`, `compile/open/flesh/settle.ts`) keeps an empty tame ref as "any tamable animal" and never reads the mission's words or reward; `openBlock` keeps `open.startVehicle` even when a story mission gives that same vehicle. Nothing checked either.
+- **Fix:** `resolveTameRefs` (`compile/open/flesh/tameref.ts`, called before `settleFlesh`): an empty tame ref names the steed whose mount the mission gives, else the tamable animal the mission's words name, and the line names it ("Tame the Wild Pony"); a start vehicle a story mission gives (as a reward or by its tame stage) is removed unless a mission before that one needs a vehicle.
+- **Check:** `packages/pipeline/src/compile/open/flesh/tameref.test.ts` (Woolwind's shape on the survival reference game: the steed is tamed and the start mount removed; a goat named in the text; a start vehicle needed earlier stays; the reference games compile without these repairs).
+- **Rule:** a tame stage names the animal its mission is about, and the player never holds before a mission what the mission gives.
+- **Not done:** "Buy a Clover Bundle there" while Tamsin gives it free, and "ride Barley" naming an NPC, are text the pass does not check.
 - **Round C:** (to be replayed)
 
 ### #83: A collect stage asks for the currency the player holds by the hundred, so it passes at once
@@ -415,6 +474,16 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Fix:** `372c276f` (`-regional` only): compile drops treasure beats of items a `wave_cleared` rule gives (regional games); verify warning `item.wave_and_chest` for a wave reward that is also a treasure beat or in a chest. Also: compile drops treasure beats of items a `wave_cleared` rule gives (regional games); verify warning `item.wave_and_chest` (`packages/verify/src/waves.ts`) for a wave reward that is also a treasure beat or in a chest. Commit on `l-w2`.
 - **Check:** `packages/pipeline/src/compile/waves.test.ts` ("drops treasure beats of items a wave_cleared rule gives"), `packages/verify/src/waves-study.test.ts` ("item.wave_and_chest"), mutation case "a wave reward also in a treasure beat".
 - **Rule:** a wave reward has one source, the wave.
+- **Round C:** (to be replayed)
+
+### #110: Races are six checkpoints on one street and last six seconds
+- **Seen in:** ringside-couriers, cannery-row, round A; severity polish; area pipeline (fixed in sim)
+- **Symptom:** Ring Race and Bank Row Sprint were over in about 6 s: six checkpoints in a near-straight line between two places of one district.
+- **Root cause:** `raceGates` (`packages/sim/src/open/missions/race.ts`) spaced the n checkpoints evenly along the shortest road path from start to finish, so a race was exactly as long as the way between its two places; `MISSION.raceSpacing` was never read. With start and finish 45 to 50 tiles apart no point-to-point race could exceed about 16 s. The bot finishing fast counts as a pass, and nothing compared a race's length with anything.
+- **Fix:** `raceRoute` / `raceRouteOf` (`race.ts`): a race's route is at least `MISSION.raceMinRoute` tiles for its mission's reward tier (new additive tuning, `[240, 320, 400, 480, 560]`, with `MISSION.raceWaypoints`); a shorter way is routed through places (their nearest road point) of the start's and finish's districts, the one bringing the route nearest the minimum first, then by laps back to the start and out again; deterministic. Checkpoints are spaced along that route, the last still at the finish, so the guide's lines and markers are unchanged in form. The stage clock follows the roads from gate to gate (`stageTimer`, `stages.ts`), not straight lines. The reference city's Harbor Sprint now takes the bot 21.9 s (4.4 s before).
+- **Check:** `packages/sim/src/open/missions/missions.test.ts`, "race: the route is at least the tier's minimum along the roads ..." (the direct way is shorter than every tier's minimum; the route is not, ends at the finish and is the same every time; the clock allows for it).
+- **Rule:** a race is as long as its reward says, whatever the distance between the two places the model named.
+- **Not done:** a race whose text promises a rival ("Race the Black Roadster") still has none; the minimum is short of the issue's "a minute or more" (a minute at car speed is about 900 tiles, mostly laps in these worlds): the table is there to raise.
 - **Round C:** (to be replayed)
 
 ### #111: The shop sells "Static Grenade" and "Static Grenades" as two different things
@@ -560,6 +629,15 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Fix:** prepared, not wired: compile repair `packages/pipeline/src/compile/repeats.ts` (`followingRepeats`, regional games, `REPEAT_CAP` 6): each later stage of the winning quest sets an internal flag `<quest>_s<n>_done` in its `then`, and the giver gets one start per flag, latest first, playing the next stage's step line; a closing line for the finished quest when the model wrote none. Wiring it into compile moves the identity hashes of `top_lanternfox` (requests 560ba9843fbb74db -> b88f05429a56c15b, spec f3a4d1a7557667b7 -> b3cd2414f12bc81b), so it waits for the coordinated re-record (one line in `compile.ts` after `stripBannerNames`).
 - **Check:** `packages/pipeline/src/compile/repeats.test.ts` (Mrs. Hale on the hotel-heron bundle sends the player for the Fake Pearl once the glove is shown; a fixture stays solvable).
 - **Round C:**
+### #128: "Flask Hunt" finds any stash, not flasks
+- **Seen in:** cannery-row, round A; severity minor; area pipeline
+- **Symptom:** "Find 3 hidden Silver Flasks around Fishtown" paid out on any three secret stashes; the "Silver Flask 0 / 6" chip never moved; the item text said "Find all 10".
+- **Root cause:** the mission's stage was compiled as `discover secret`, which counts every secret of the world (stashes, notes and collectibles alike: `discoverCount`, `packages/sim/src/open/explore/logic.ts`), and the objective had no way to count the collectible alone. The collectible's total comes from the world's placements, while its item text kept the model's number. Nothing compared a hunt's words with what its stage counts.
+- **Fix:** the `discover` objective takes ref `"collectible"` (additive: the sim counts and guides to the game's collectible only, `explore/logic.ts`, `explore/guide.ts`, `explore/how.ts`; verify's discover checks and the solver accept it; the flesh settle turns it back into `secret` when the world hides no collectible). `settleCollectibleHunts` (`compile/open/flesh/hunt.ts`, before `settleFlesh`): a mission discover of hidden things whose mission names the collectible counts the collectible, its line names it with no district ("Find 3 Lucky Dice"), and a total in a collectible's text goes ("Find them all").
+- **Check:** `packages/sim/src/open/explore/explore.test.ts`, "a discover of the collectible counts only the collectible and guides to it" (a stash does not count). Compile test `packages/pipeline/src/compile/open/flesh/hunt.test.ts` (fails on the old compile: the stage stays `discover secret`).
+- **Rule:** a hunt for a named thing counts that thing; a count the world decides is not written into text.
+- **Not done:** no verify code for a stated total (compile removes it instead); Fog and Rye's two collectible items (Silver Flask and Silver Flasks) are #111's family.
+- **Round C:** (to be replayed)
 
 ## verify
 
@@ -606,6 +684,16 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Check:** `packages/verify/src/dynamic/human/unmet.test.ts` ("is reported, fought from an injected situation and balanced like the others"); on the study bundle, verify reports `human.boss_unmet` for ink_warden. Failing on the merged tree, so the fix is not done.
 - **Rule:** every boss the game requires (the win, a main quest's defeat stage, a boss gate) is measured, fought from an injected situation when the run never met it.
 - **Round C:** (to be replayed: round B config 06)
+
+### #85: Side activities ship unplayed; the bot remounts every second chasing a far NPC
+- **Seen in:** sky-shepherd, round A; severity minor; area verify
+- **Symptom:** "Tamsin's Bun Run" timed out twice for the bot, which got off and back on its mount every half second to second about 65 tiles from Fennel; both of Woolwind's activities failed in the study's run and shipped, because the build plays only the missions on the solver's winning path.
+- **Root cause:** in `OpenBot.act` (`packages/verify/src/dynamic/open/bot.ts`, the `talk`/`use`/`board` case) the non-human bot travelled to every talk target on foot (`feet = !this.human || ...`), while a plain `go` goal far away rides. A person at the edge of the streamed world flips `guideGoal` (`director.ts`) between `talk` (entity streamed in) and `go` (streamed out), so the bot got down for the talk goal and back up for the go goal, every time the person streamed. `openPlaytests` (`playtest.ts`) plays only `missionPlan`'s missions, which follow the winning path; side missions and activities off it were never run, so no build saw the loop.
+- **Fix:** the bot rides to a far person as to a far place: mounted and farther than `driveOver` (48 tiles, the live radius, inside which the person is always streamed and the goal stays a talk) it stays up; nearer it walks the rest as before (riding all the way up changed where the car was left, and the reference city's chained chase "Paper Trail" then failed on seed 1). The human profile is unchanged. `derivedSideStarts` (`dynamic/open/sides.ts`): each side mission or activity the plan does not reach is played once, on the first seed, after the plan's missions and within the same budget, from the planned start of the first story state that holds every quest it requires (a state where its giver has no story mission to offer first, when there is one); a failure there is a warning (`missionIssues`, not story).
+- **Check:** `packages/verify/src/dynamic/open/remount.test.ts` (a talk target 60 to 120 tiles away whose goal flips between talk and go each half second: flipping beyond the live radius: reached with no second boarding, first dismount within `driveOver + 4` tiles; times out at 120 s on the old bot). `sides.test.ts`: every off-plan side mission of both reference games has a derived start, and each derived run's issues are warnings.
+- **Rule:** a goal that can flip between two kinds as the world streams uses one travel rule for both; every mission a player can take is played by some build run.
+- **Not done:** the two reference survival side missions (`s_lanterns`, `s_goat`) fail from their derived starts (warnings: a 300 s cap and grown food the bot does not play); the ladder does not cut a failing side mission yet.
+- **Round C:** (to be replayed)
 
 ### #97: A wall-jump shaft right after a landing builds a world the bot cannot route while checkWorld passes it
 - **Seen in:** clockwork-mouse (reconstruction), round A; severity minor; area verify

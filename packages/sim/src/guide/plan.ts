@@ -15,6 +15,7 @@ import { placeInSentence, type Cond, type Objective, type Rule } from "@gen/spec
 import type { QuestData } from "../data";
 import { Team, type Entity } from "../entity";
 import { COND_IMPLS } from "../logic";
+import { clearSpares, sparedFoe } from "../logic/quests";
 import { gateOpen, type GateSpec } from "../logic/gates";
 import { handedInLater } from "../logic/quests";
 import { waveRegions } from "../logic/waves";
@@ -102,12 +103,33 @@ export class Planner {
     return this.k.placements(ref, kind).filter((p) => this.c.alive(p));
   }
 
-  /** "at the Post Office in Lowmarsh Village" when an NPC stands at a named landmark, else "in Lowmarsh Village". */
+  /**
+   * "at the Post Office in Lowmarsh Village" when an NPC stands at a named landmark, else "in Lowmarsh Village".
+   * Worded from where the NPC stands now: one an escort took across the map (issue #74) is named at the landmark
+   * beside them there, not at their home, which the guide once sent the player back to.
+   */
   npcWhere(p: Placement): string {
+    const near = (lm: { area: string; x: number; y: number } | undefined, x: number, y: number) => !!lm && lm.area === p.area && Math.abs(lm.x - x) < 8 && Math.abs(lm.y - y) < 8;
     const at = this.k.npcs.get(p.spawn.ref)?.at;
-    const lm = at ? this.k.landmarkAt.get(at) : undefined;
-    if (at && lm && lm.area === p.area && Math.abs(lm.x - p.spawn.x) < 8 && Math.abs(lm.y - p.spawn.y) < 8) {
-      const name = landmarkName(this.k, at);
+    const e = this.c.entity(p);
+    // Moved off their spawn (an escort, a walk): the landmark nearest where they stand, if one is close.
+    const moved = !!e && !near({ area: p.area, x: p.spawn.x, y: p.spawn.y }, e.x, e.y);
+    let lm: { area: string; x: number; y: number } | undefined;
+    let id = "";
+    if (moved) {
+      // The landmark's point in the NPC's own area: a building's landmark also has an anchor inside it, which
+      // `landmarkAt` may hold instead of the door on the open map.
+      const anchors = this.g.world.areas[p.area]?.anchors ?? {};
+      let best = Infinity;
+      for (const lid of this.k.landmarks.keys()) {
+        const pt = anchors[lid];
+        if (!pt || !near({ area: p.area, ...pt }, e.x, e.y)) continue;
+        const d = Math.hypot(pt.x - e.x, pt.y - e.y);
+        if (d < best) (best = d), (id = lid), (lm = { area: p.area, x: pt.x, y: pt.y });
+      }
+    } else if (at && near(this.k.landmarkAt.get(at), p.spawn.x, p.spawn.y)) (id = at), (lm = this.k.landmarkAt.get(at));
+    if (lm) {
+      const name = landmarkName(this.k, id);
       const where = this.c.where(p.area, lm);
       // Inside the landmark's own building the place already names it ("in Vance Garage in Lamp Row").
       return where.toLowerCase().includes(name.toLowerCase()) ? where : `at ${name} ${where}`;
@@ -344,7 +366,7 @@ export class Planner {
    * applied before the way there is checked, so a detour found on the way (a seal to break,
    * the tool for it) keeps its own words, reason and how line rather than the fight's.
    */
-  hunt(refs: string[], n: number, region = "", purpose = "", say?: (where: string) => string): Plan | null {
+  hunt(refs: string[], n: number, region = "", purpose = "", say?: (where: string) => string, skip?: ReadonlySet<number>): Plan | null {
     const c = this.c;
     // The foes near the player, nearest first. In an open world one across a shut district crossing (a thug in
     // a sealed district) is not the one to send them after while another, live or not yet streamed in, is in reach.
@@ -353,6 +375,7 @@ export class Planner {
       for (const e of this.g.d.state.entities as Entity[]) {
         if (e.kind !== "enemy" || !e.alive || e.gone || e.team !== Team.Hostile) continue;
         if (refs.length && !refs.includes(e.ref)) continue;
+        if (skip?.has(e.id)) continue;
         near.push({ d: Math.hypot(e.x - c.px, e.y - c.py), id: e.id, x: e.x, y: this.g.side ? e.y - e.h / 2 : e.y, ref: e.ref });
       }
       near.sort((a, b) => a.d - b.d || a.id - b.id);
@@ -842,15 +865,25 @@ export class Planner {
       }
       case "clear": {
         const foes = k.regions.get(o.ref)?.enemies.map((e) => e.enemy) ?? [];
+        // A boss a later stage of the mission fights, and what he summons, are not part of this clear
+        // (logic/quests.ts clearSpares): neither counted nor pointed at, so the step does not flip to him.
+        const spare = clearSpares(this.g, q);
+        const skip = new Set<number>();
         let left = 0;
-        if (c.region === o.ref) for (const e of this.g.d.state.entities as Entity[]) if (e.kind === "enemy" && e.alive && !e.gone && e.team === Team.Hostile) left++;
+        if (c.region === o.ref) {
+          for (const e of this.g.d.state.entities as Entity[]) {
+            if (e.kind !== "enemy" || !e.alive || e.gone || e.team !== Team.Hostile) continue;
+            if (sparedFoe(this.g, spare, e)) skip.add(e.id);
+            else left++;
+          }
+        }
         const text = `Defeat every enemy ${inPlace(k.regionName(o.ref))}${left ? ` (${left} left)` : ""}`;
-        const plan = this.hunt(foes, 0, o.ref, "", () => text);
+        const plan = this.hunt(foes, 0, o.ref, "", () => text, skip);
         if (plan) return plan;
-        // A region is clear only once its boss is down too. With the others gone the boss is the
-        // step, said by name: "every enemy" with nobody left to point at tells the player nothing.
+        // Otherwise a region is clear only once its boss is down too. With the others gone the boss is
+        // the step, said by name: "every enemy" with nobody left to point at tells the player nothing.
         const boss = k.regions.get(o.ref)?.boss;
-        const last = boss ? this.fight(boss) : null;
+        const last = boss && !spare.includes(boss) ? this.fight(boss) : null;
         if (last) return last;
         const way = c.region !== o.ref ? this.reachRegion(o.ref, sentence(text)) : null;
         return way ?? { text: sentence(text), reason: "", spot: null };

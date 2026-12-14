@@ -143,6 +143,7 @@ ${vocabText("top", ["open"], true)}
 # Your job: the open world's settings
 The brief is written. Decide the world settings the rest of the studio builds from, using only the brief's names for regions and landmarks:
 - family, size, home landmark (in the start region), the final goal in one plain sentence, the clock (day length tier, start hour, night danger 0-5), the wanted level (law faction name, highest stars, heat tier) or "" for none, arsenal, the starting vehicle, death cost tier, map mode.
+- The layout: land (one ground, most games) or islands. Choose islands when the request asks for islands, an archipelago, floating islands, or districts apart on water or in the sky: each district is then its own island, every connection between two districts is a bridge, and a connection gated by a vehicle (a boat) is a channel with no bridge.
 - The plan other designers share: the vehicles (name and kind), factions (name and kind) and, for survival, the natural materials of the ladder (name and block kind). Plain, original names that fit the theme.
 - Every top_open region's district settings (style, density, traffic, pedestrians, water, safe, turf faction name).
 - Every landmark's point-of-interest kind and whether it has an interior.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { OPEN_FIXTURES, REGIONAL_FIXTURES } from "@gen/spec/fixtures";
-import { ECONOMY, parseSpec, type Block, type GameSpec } from "@gen/spec";
+import { ECONOMY, districtAt, parseSpec, type Block, type GameSpec } from "@gen/spec";
 import { IdTable } from "./ids";
 import { recipeOutput } from "./open/tables";
 import { compile, type Authoring } from "./compile";
@@ -13,6 +13,9 @@ import { arbitrary, schemaSize } from "../schema/builder";
 import { briefOpenSchema, craftingSchema, missionsSchema, sandboxSchema } from "../authoring/open";
 import { briefSchema, encountersSchema, narrativeSchema, skeletonSchema, tablesSchema } from "../authoring/schemas";
 import { rng } from "../util/text";
+import { sealFinale } from "./open/seals";
+import { finaleSeal, staticCheck } from "@gen/verify";
+import { buildWorld } from "@gen/worldgen";
 import { firstLook, renderFirstLook, truthOf } from "../text/comprehension";
 import { stepPhrase } from "../text/templates";
 
@@ -85,6 +88,23 @@ describe("open-world round trip", () => {
       expect(repairs.filter((r) => /dropped|unreachable|could never|open world:|tool gate|became the finale|cycle|filled/.test(r))).toEqual([]);
     });
   }
+
+  it("an authored islands layout comes out as open.layout islands and round-trips; land stays absent", () => {
+    const fixture = clone(OPEN_FIXTURES.open_saltmarrow!);
+    fixture.open!.layout = "islands";
+    const a = fromFixture(fixture);
+    expect(a.open!.briefOpen!.layout).toBe("islands");
+    const out = compile(a).spec;
+    expect(out.open!.layout).toBe("islands");
+    expect(compile(fromFixture(out)).spec.open!.layout).toBe("islands");
+    // Land (written or left out) keeps the field absent: land games are byte-identical to before.
+    const land = fromFixture(OPEN_FIXTURES.open_saltmarrow!);
+    expect(land.open!.briefOpen!.layout).toBe("land");
+    expect("layout" in compile(land).spec.open!).toBe(false);
+    const missing = fromFixture(OPEN_FIXTURES.open_saltmarrow!);
+    delete (missing.open!.briefOpen as { layout?: string }).layout;
+    expect("layout" in compile(missing).spec.open!).toBe(false);
+  });
 
   it("keeps every regional game exactly as before (no open block, 2D)", () => {
     for (const spec of Object.values(REGIONAL_FIXTURES)) {
@@ -161,6 +181,28 @@ describe("open-world compile fills what the design says code owns", () => {
     expect(st.timer).toBe(2);
     expect(st.fail!.some((f) => f.kind === "time_out")).toBe(true);
     expect(st.begin!.some((b) => b.do === "spawn_vehicle" && b.ref === "courier_van")).toBe(true);
+  });
+
+  it("starts a chase target a district away from where the mission is taken and where the chase ends (round A, ringside-couriers-04)", () => {
+    const district = (spec: GameSpec, id: string) => spec.regions.find((r) => r.landmarks.some((l) => l.id === id))!.id;
+    const startOf = (c: Authoring, at: string) => {
+      const m = c.open!.missions!.missions.find((x) => x.id === "m3_runner")!;
+      m.stages[0]!.begin = { do: at === "-" ? "" : "spawn_vehicle", ref: at === "-" ? "" : "runner_car", n: 1, at: at === "-" ? "" : at, text: "" };
+      const { spec, repairs } = compile(c);
+      const st = spec.quests.find((q) => q.id === "m3_runner")!.stages[0]!;
+      return { spec, at: st.begin!.find((b) => b.do === "spawn_vehicle" && b.ref === "runner_car")!.at, repairs };
+    };
+    // Written with no spawn, and written at the giver's own door: both start a district away from both ends.
+    for (const at of ["-", "rooks_garage"]) {
+      const r = startOf(city(), at);
+      const giver = r.spec.npcs.find((n) => n.id === "rook_tamsin")!.at;
+      expect(district(r.spec, r.at)).not.toBe(district(r.spec, giver));
+      expect(district(r.spec, r.at)).not.toBe(district(r.spec, "lighthouse_point"));
+      expect(r.at).not.toBe(r.spec.open!.home);
+      if (at !== "-") expect(r.repairs.join(" ")).toMatch(/chase of runner_car starts at .+, not rooks_garage/);
+    }
+    // A fair place as written stays.
+    expect(startOf(city(), "glass_plaza").at).toBe("glass_plaza");
   });
 
   it("creates the home landmark, district settings and points of interest when the settings stage failed", () => {
@@ -553,9 +595,10 @@ describe("open-world compile fills what the design says code owns", () => {
   it("a choice stage no dialogue offers becomes a talk with the giver", () => {
     const a = city();
     const m3 = a.open!.missions!.missions.find((m) => m.id === "m3_runner")!;
-    m3.stages.push({ ...m3.stages[m3.stages.length - 1]!, text: "Choose who gets the ledger", type: "choice", ref: "chose_police", to: "", n: 1 });
+    // Before the hand-over to Rook (a talk with Rook right after handing him the ledger is that same conversation).
+    m3.stages.splice(m3.stages.length - 1, 0, { ...m3.stages[m3.stages.length - 1]!, text: "Choose who gets the ledger", type: "choice", ref: "chose_police", to: "", n: 1 });
     const { spec, repairs } = compile(a);
-    const st = spec.quests.find((q) => q.id === "m3_runner")!.stages.at(-1)!;
+    const st = spec.quests.find((q) => q.id === "m3_runner")!.stages.at(-2)!;
     expect(st.objective).toMatchObject({ type: "talk", ref: "rook_tamsin" });
     expect(repairs.some((r) => /no dialogue offers the choice chose_police/.test(r))).toBe(true);
   });
@@ -784,6 +827,183 @@ describe("open-world compile fills what the design says code owns", () => {
   });
 });
 
+// Stream K, Milestone 2: stages that are met before they begin (the shapes `playtest.open_stage_unplayed` reported on the
+// stored open worlds) are settled by compile (open/met.ts). Each case is written into a reference game.
+describe("open-world compile drops stages met before they begin", () => {
+  const city = () => fromFixture(OPEN_FIXTURES.open_saltmarrow!);
+  const base = { to: "", n: 1, timer: 0, fail: "", failRef: "", begin: { do: "", ref: "", n: 0, at: "", text: "" }, then: [] as unknown[] };
+  const mission = (a: Authoring, id: string) => a.open!.missions!.missions.find((m) => m.id === id)!;
+  const stages = (spec: GameSpec, id: string) => spec.quests.find((q) => q.id === id)!.stages.map((s) => `${s.objective.type} ${s.objective.ref || s.objective.to}`);
+
+  it("a collect of what the mission's own earlier stage handed over is dropped, and a rule on a later stage follows", () => {
+    const a = city();
+    const m3 = mission(a, "m3_runner");
+    m3.stages[0]!.then = [{ do: "give_item", ref: "ledger", n: 1 }] as never;
+    // A rule on the hand-over (stage 3) must still fire after the stage before it is gone (code review 5, e9).
+    (a.skeleton!.rules as unknown[]).push({ id: "after_handover", on: "quest_stage", ref: "m3_runner", n: 3, if: [], do: [{ do: "toast", ref: "", n: 0, at: "", text: "Rook has the ledger." }], once: true });
+    const { spec, repairs } = compile(a);
+    expect(stages(spec, "m3_runner")).toEqual(["chase runner_car", "deliver ledger"]);
+    expect(repairs.some((r) => /m3_runner stage 2: collect ledger was met before it began \(the player already holds 1 ledger/.test(r))).toBe(true);
+    expect(spec.rules.find((r) => r.id === "after_handover")).toMatchObject({ on: "quest_stage", ref: "m3_runner", n: 2 });
+  });
+
+  it("a collect of what a mission before it handed over is dropped; one the player may have used up stays", () => {
+    const a = city();
+    mission(a, "m3_runner").rewards = [...(mission(a, "m3_runner").rewards ?? []), { do: "give_item", ref: "bribe_file", n: 1 }] as never;
+    let spec = compile(a).spec;
+    expect(stages(spec, "m3c_file")).toEqual(["reach watch_station", "deliver bribe_file"]);
+    // Its spare copy is not put down at the Watch Station.
+    expect(spec.quests.find((q) => q.id === "m3c_file")!.stages.flatMap((s) => s.begin ?? []).some((x) => x.do === "spawn_item" && x.ref === "bribe_file")).toBe(false);
+    // Another mission hands it in: the player may not hold it any more.
+    const b = city();
+    mission(b, "m3_runner").rewards = [...(mission(b, "m3_runner").rewards ?? []), { do: "give_item", ref: "bribe_file", n: 1 }] as never;
+    mission(b, "m3b_bagman").stages.push({ ...base, text: "Hand the file to Rook", type: "deliver", ref: "bribe_file", to: "rook_tamsin" } as never);
+    spec = compile(b).spec;
+    expect(stages(spec, "m3c_file")).toContain("collect bribe_file");
+    // A medkit the player may have used: stays.
+    const c = city();
+    const m3 = mission(c, "m3_runner");
+    m3.stages[0]!.then = [{ do: "give_item", ref: "medkit", n: 1 }] as never;
+    m3.stages.splice(1, 0, { ...base, text: "Pick up the medkit", type: "collect", ref: "medkit" } as never);
+    expect(stages(compile(c).spec, "m3_runner")).toContain("collect medkit");
+  });
+
+  it("a reach of the place the stage before ends at is dropped (a fight there, a talk there, a landmark in the district)", () => {
+    const a = city();
+    const m2 = mission(a, "m2_hot_cargo");
+    m2.stages.splice(1, 0,
+      { ...base, text: "Beat the thugs at Pier Four", type: "defeat", ref: "nightjar_thug", n: 2, begin: { do: "spawn_enemy", ref: "nightjar_thug", n: 2, at: "pier_four", text: "" } } as never,
+      { ...base, text: "Reach Pier Four", type: "reach", ref: "pier_four" } as never,
+      { ...base, text: "Reach Harbor Row", type: "reach", ref: "harbor_row" } as never,
+    );
+    const m5 = mission(a, "m5_relays");
+    m5.stages.splice(1, 0, { ...base, text: "Talk to Dix", type: "talk", ref: "dix_halloran" } as never, { ...base, text: "Go to Dix's Armory", type: "reach", ref: "dix_armory" } as never);
+    const { spec, repairs } = compile(a);
+    expect(stages(spec, "m2_hot_cargo")).toEqual(["collect gull_crate", "defeat nightjar_thug", "escape ", "deliver gull_crate"]);
+    expect(stages(spec, "m5_relays")).toEqual(["destroy relay_box", "talk dix_halloran", "escape "]);
+    expect(repairs.some((r) => /m2_hot_cargo stage 3: reach pier_four was met before it began \(the stage before ends at pier_four\)/.test(r))).toBe(true);
+    // A reach somewhere else stays.
+    const b = city();
+    mission(b, "m5_relays").stages.splice(1, 0, { ...base, text: "Talk to Dix", type: "talk", ref: "dix_halloran" } as never, { ...base, text: "Go to the Gull Hall", type: "reach", ref: "gull_hall" } as never);
+    expect(stages(compile(b).spec, "m5_relays")).toContain("reach gull_hall");
+    // Ines stands at her house until the mission that makes her a companion is done; after it she may follow the player.
+    const c = city();
+    mission(c, "m4_witness").stages.splice(1, 0, { ...base, text: "Go to Larkspur House", type: "reach", ref: "larkspur_house" } as never);
+    mission(c, "m5_relays").stages.splice(1, 0, { ...base, text: "Talk to Ines", type: "talk", ref: "ines_larkspur" } as never, { ...base, text: "Go to Larkspur House", type: "reach", ref: "larkspur_house" } as never);
+    const cs = compile(c).spec;
+    expect(stages(cs, "m4_witness")).toEqual(["talk ines_larkspur", "escort ines_larkspur"]);
+    expect(stages(cs, "m5_relays")).toContain("reach larkspur_house");
+  });
+
+  it("a talk with the person the stage before handed something to is dropped: the hand-over was that conversation", () => {
+    const a = city();
+    mission(a, "m3_runner").stages.push({ ...base, text: "Talk to Rook", type: "talk", ref: "rook_tamsin", then: [{ do: "set_flag", ref: "rook_paid" }] } as never);
+    const { spec, repairs } = compile(a);
+    const q = spec.quests.find((x) => x.id === "m3_runner")!;
+    expect(stages(spec, "m3_runner")).toEqual(["chase runner_car", "collect ledger", "deliver ledger"]);
+    // What the talk did when it was done happens when the hand-over is done.
+    expect(q.stages.at(-1)!.then.some((x) => x.do === "set_flag" && x.ref === "rook_paid")).toBe(true);
+    expect(repairs.some((r) => /handing ledger to rook_tamsin in the stage before was that conversation/.test(r))).toBe(true);
+  });
+
+  it("a defeat of a boss an earlier stage already defeats is dropped; the finale keeps its fight, and a fight after a clear stays", () => {
+    const a = city();
+    const m5 = mission(a, "m5_relays");
+    m5.stages.push(
+      { ...base, text: "Defeat the Glass Queen", type: "defeat", ref: "glass_queen" } as never,
+      { ...base, text: "Talk to Captain Marrow", type: "talk", ref: "captain_marrow" } as never,
+      { ...base, text: "Defeat the Glass Queen again", type: "defeat", ref: "glass_queen" } as never,
+    );
+    let spec = compile(a).spec;
+    expect(stages(spec, "m5_relays").filter((x) => x === "defeat glass_queen")).toHaveLength(1);
+    expect(stages(spec, "m6_finale").at(-1)).toBe("defeat glass_queen");
+    // The clear leaves the queen to the stage after it (clearSpares in @gen/sim): that fight is real.
+    const b = city();
+    mission(b, "m5_relays").stages.push(
+      { ...base, text: "Clear the Nightjar Tower", type: "clear", ref: "nightjar_tower" } as never,
+      { ...base, text: "Defeat the Glass Queen", type: "defeat", ref: "glass_queen" } as never,
+    );
+    spec = compile(b).spec;
+    expect(stages(spec, "m5_relays").slice(-2)).toEqual(["clear nightjar_tower", "defeat glass_queen"]);
+  });
+
+  it("a clear of a district an earlier stage already clears is dropped", () => {
+    const a = city();
+    const m5 = mission(a, "m5_relays");
+    m5.stages.unshift({ ...base, text: "Clear the Glass Mile", type: "clear", ref: "glass_mile" } as never);
+    m5.stages.push({ ...base, text: "Clear the Glass Mile again", type: "clear", ref: "glass_mile" } as never);
+    const { spec, repairs } = compile(a);
+    expect(stages(spec, "m5_relays").filter((x) => x === "clear glass_mile")).toHaveLength(1);
+    expect(repairs.some((r) => /clear glass_mile was met before it began \(an earlier stage already clears glass_mile\)/.test(r))).toBe(true);
+  });
+
+  it("a clear of a district where the world places no foes fights the foes the stage sends, else goes there", () => {
+    const a = city();
+    const m5 = mission(a, "m5_relays");
+    // Palm Heights has no boss and is no gang's turf: "cleared" as soon as the player has been there.
+    m5.stages.splice(1, 0,
+      { ...base, text: "Clear the thugs out of Palm Heights", type: "clear", ref: "palm_heights", begin: { do: "spawn_enemy", ref: "nightjar_thug", n: 3, at: "palm_gazebo", text: "" } } as never,
+      { ...base, text: "Talk to Dix", type: "talk", ref: "dix_halloran" } as never,
+      { ...base, text: "Clear Palm Heights", type: "clear", ref: "palm_heights" } as never,
+    );
+    const { spec, repairs } = compile(a);
+    const q = spec.quests.find((x) => x.id === "m5_relays")!;
+    expect(q.stages[1]!.objective).toMatchObject({ type: "defeat", ref: "nightjar_thug", n: 3 });
+    expect(q.stages[3]!.objective).toMatchObject({ type: "defeat", ref: "nightjar_thug", n: 3 });
+    expect(repairs.some((r) => /clear palm_heights, where the world places no foes/.test(r))).toBe(true);
+    // A district a gang holds keeps its clear.
+    const b = city();
+    mission(b, "m5_relays").stages.splice(1, 0, { ...base, text: "Clear the Glass Mile", type: "clear", ref: "glass_mile" } as never);
+    expect(stages(compile(b).spec, "m5_relays")).toContain("clear glass_mile");
+  });
+
+  it("an escort or tail of a person to the place they stand at is a walk there", () => {
+    const a = city();
+    // Dix stands at his armory (Vesper is tailed elsewhere in another mission, so she may not be at her own place).
+    mission(a, "m3b_bagman").stages[0] = { ...mission(a, "m3b_bagman").stages[0]!, ref: "dix_halloran", to: "dix_armory" } as never;
+    mission(a, "m4_witness").stages[1] = { ...mission(a, "m4_witness").stages[1]!, to: "larkspur_house" } as never;
+    const { spec, repairs } = compile(a);
+    const tail = spec.quests.find((x) => x.id === "m3b_bagman")!.stages[0]!;
+    expect(tail.objective).toMatchObject({ type: "reach", ref: "dix_armory" });
+    expect(tail.text).toMatch(/^Go to /);
+    // The escort of Ines to her own house is a walk there, which the talk with her at her house has already made.
+    expect(repairs.some((r) => /escort ines_larkspur to larkspur_house, where ines_larkspur stands, passed at once; it is a walk/.test(r))).toBe(true);
+    expect(stages(spec, "m4_witness")).toEqual(["talk ines_larkspur"]);
+    expect(repairs.some((r) => /tail dix_halloran to dix_armory, where dix_halloran stands, passed at once/.test(r))).toBe(true);
+    // A person following the player (recruited earlier in the mission) is a real escort.
+    const b = city();
+    const w = mission(b, "m4_witness");
+    w.stages[0]!.then = [{ do: "recruit", ref: "ines_larkspur" }] as never;
+    w.stages[1] = { ...w.stages[1]!, to: "larkspur_house" } as never;
+    expect(compile(b).spec.quests.find((x) => x.id === "m4_witness")!.stages.at(-1)!.objective.type).toBe("escort");
+  });
+
+  it("a chest at the stage's own place no longer holds the item the stage puts down there", () => {
+    const a = city();
+    a.skeleton!.objects!.push({ id: "file_cabinet", type: "chest", name: "File Cabinet", lookTags: "grey steel filing cabinet", region: "glass_mile", at: "watch_station", item: "bribe_file", flag: "", text: "", hidden: false } as never);
+    const { spec, repairs } = compile(a);
+    expect(spec.objects.find((o) => o.id === "file_cabinet")?.item ?? "").toBe("");
+    expect(stages(spec, "m3c_file")).toContain("collect bribe_file");
+    expect(repairs.some((r) => /object file_cabinet: held bribe_file/.test(r))).toBe(true);
+  });
+
+  it("two talks with one person in a row are merged only when the second asks nothing new (code review 5, e11)", () => {
+    const a = city();
+    const m5 = mission(a, "m5_relays");
+    m5.stages.splice(1, 0,
+      { ...base, text: "Talk to Dix", type: "talk", ref: "dix_halloran" } as never,
+      { ...base, text: "Ask Dix about the relay codes", type: "talk", ref: "dix_halloran" } as never,
+    );
+    expect(stages(compile(a).spec, "m5_relays").filter((x) => x === "talk dix_halloran")).toHaveLength(2);
+    const b = city();
+    mission(b, "m5_relays").stages.splice(1, 0,
+      { ...base, text: "Talk to Dix", type: "talk", ref: "dix_halloran" } as never,
+      { ...base, text: "Talk to Dix at his armory", type: "talk", ref: "dix_halloran" } as never,
+    );
+    expect(stages(compile(b).spec, "m5_relays").filter((x) => x === "talk dix_halloran")).toHaveLength(1);
+  });
+});
+
 describe("open-world text", () => {
   it("starts the comprehension check at the first mission's marker and giver", () => {
     const spec = OPEN_FIXTURES.open_saltmarrow!;
@@ -864,5 +1084,43 @@ describe("open-world authoring", () => {
         if (st.timer) expect(["race", "drive", "reach", "deliver", "steal", "escort", "chase", "destroy"], `seed ${seed} ${q.id}`).toContain(st.objective.type);
       }
     }
+  });
+});
+
+describe("the finale's seal is put where the world generator reads it (code review 4, finding 5)", () => {
+  const towerDoor = (spec: GameSpec) => {
+    const a = buildWorld(spec, 1).areas.open!;
+    const e = a.exits.find((x) => x.toArea === "nightjar_tower")!;
+    return { district: districtAt(a, e.rect.x + e.rect.w / 2, e.rect.y + e.rect.h / 2), gate: e.gate ?? a.spawns.find((s) => s.objectType === "door" && Math.abs(s.x - (e.rect.x + e.rect.w / 2)) < 2 && Math.abs(s.y - (e.rect.y + e.rect.h / 2)) < 2)?.props?.gate };
+  };
+  const seal = (spec: GameSpec) => { const fixes: string[] = []; sealFinale(spec, (m) => fixes.push(m)); return fixes; };
+
+  it("the reference city's tower door is gated by its flag as written", () => {
+    expect(towerDoor(clone(OPEN_FIXTURES.open_saltmarrow!))).toMatchObject({ district: "glass_mile", gate: { kind: "flag", ref: "tower_open" } });
+  });
+
+  it("a finale region joined only from its own side: a connection is created on the district's side, and the door is gated", () => {
+    const spec = clone(OPEN_FIXTURES.open_saltmarrow!);
+    const gm = spec.regions.find((r) => r.id === "glass_mile")!;
+    gm.connections = gm.connections.filter((c) => c.to !== "nightjar_tower");
+    expect(towerDoor(spec)).toEqual({ district: "glass_mile", gate: undefined });
+    expect(staticCheck(spec).issues.some((i) => i.code === "open.finale_open")).toBe(true);
+    expect(seal(spec)).toEqual([expect.stringMatching(/nightjar_tower, where the story ends, was open/)]);
+    expect(gm.connections.find((c) => c.to === "nightjar_tower")).toEqual({ to: "nightjar_tower", gate: { kind: "flag", ref: "tower_open", n: 1 } });
+    expect(staticCheck(spec).issues.filter((i) => i.code === "open.finale_open")).toEqual([]);
+    expect(towerDoor(spec)).toMatchObject({ district: "glass_mile", gate: { kind: "flag", ref: "tower_open" } });
+  });
+
+  it("two districts point at the finale region, the first ungated: that one, where the door is built, is sealed", () => {
+    const spec = clone(OPEN_FIXTURES.open_saltmarrow!);
+    const hr = spec.regions.find((r) => r.id === "harbor_row")!;
+    hr.connections.push({ to: "nightjar_tower" });
+    expect(towerDoor(spec)).toEqual({ district: "harbor_row", gate: undefined });
+    expect(staticCheck(spec).issues.some((i) => i.code === "open.finale_open")).toBe(true);
+    seal(spec);
+    expect(hr.connections.find((c) => c.to === "nightjar_tower")!.gate).toEqual({ kind: "flag", ref: "tower_open", n: 1 });
+    expect(staticCheck(spec).issues.filter((i) => i.code === "open.finale_open")).toEqual([]);
+    expect(finaleSeal(spec)).toBeNull();
+    expect(towerDoor(spec)).toMatchObject({ district: "harbor_row", gate: { kind: "flag", ref: "tower_open" } });
   });
 });

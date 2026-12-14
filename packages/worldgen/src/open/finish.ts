@@ -58,6 +58,7 @@ export function materials(g: OpenGen): void {
     const biome = d.region.biome;
     if (code === 32) return slot.terrain(biome, "roof");
     if (code === 33) return slot.terrain(biome, "wall");
+    if (code === 34) return slot.terrain(biome, "sky");
     switch (code) {
       case S.Path: return slot.terrain(biome, "path");
       case S.Road: case S.Bridge: return slot.terrain(biome, g.hasVehicles ? "road" : "path");
@@ -84,7 +85,8 @@ export function materials(g: OpenGen): void {
       continue;
     }
     b.mat[i] = 0;
-    floor[i] = mat(di, s);
+    // An islands channel under a sky biome: the floor names the void (islands.ts).
+    floor[i] = g.skyGap && t === Tile.Water && g.island?.[i] ? mat(di, 34) : mat(di, s);
   }
 }
 

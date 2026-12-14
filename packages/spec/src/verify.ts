@@ -73,6 +73,12 @@ export interface VerifyOptions {
    * progression: a person can always travel back. Used by the pipeline's last repair rung only.
    */
   finaleFromHome?: boolean;
+  /**
+   * Conditions a stored game already had, as `code|path` keys of its own static report: an error with one of these
+   * keys is reported as a warning, so the playtests still run and decide. For re-verifying a published game on a
+   * build whose checks are newer than the game (a stored game is never refused for a condition it already had).
+   */
+  known?: string[];
   /** The human stage: calibration from real play, its budget, or off (human.ts). */
   human?: import("./human").HumanOptions;
 }
