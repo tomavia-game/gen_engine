@@ -8,7 +8,7 @@ import {
   DeleteCommand,
 } from "@aws-sdk/lib-dynamodb";
 import { S3Client, GetObjectCommand, PutObjectCommand, CopyObjectCommand, NoSuchKey } from "@aws-sdk/client-s3";
-import type { AssetManifest, Job, Shot } from "@gen/spec";
+import type { AssetManifest, Job, ReferenceCard, Shot } from "@gen/spec";
 import { EMPTY_MANIFEST, type PutOptions, type Storage, type StoredGame, type StoredJob } from "./types";
 
 /**
@@ -17,7 +17,9 @@ import { EMPTY_MANIFEST, type PutOptions, type Storage, type StoredGame, type St
  * DynamoDB single table, key (pk, sk), TTL attribute `ttl`:
  *   job#<id>      / job        doc (JSON string), status, ttl 30 days
  *   game#<id>     / game       doc (JSON string); published games also carry
- *                              gsi1pk="published", gsi1sk=publishedAt for the library listing
+ *                              gsi1pk="published", gsi1sk=publishedAt for the library listing,
+ *                              and ver (the version number) for conditional publishes
+ *   refs          / <gameId>   doc (JSON string): the game's reference card; one Query reads them all
  *   ctr#<name>    / ctr        n (number), ttl          per-IP daily jobs, daily spend
  *   shots#<jobId> / s<index>   label, dataUrl, ttl 1 day  one item per shot (each < 400 KB),
  *                 / ~done      n, written last so readers never see a partial upload
@@ -92,18 +94,63 @@ export class AwsStorage implements Storage {
     return res.Item ? (JSON.parse(res.Item.doc as string) as StoredGame) : null;
   }
 
+  private gameItem(game: StoredGame) {
+    return {
+      pk: `game#${game.id}`,
+      sk: "game",
+      ver: game.version,
+      doc: JSON.stringify(game),
+      ...(game.published ? { gsi1pk: "published", gsi1sk: game.publishedAt ?? game.createdAt } : {}),
+    };
+  }
+
   async putGame(game: StoredGame): Promise<void> {
-    await this.ddb.send(
-      new PutCommand({
-        TableName: this.table,
-        Item: {
-          pk: `game#${game.id}`,
-          sk: "game",
-          doc: JSON.stringify(game),
-          ...(game.published ? { gsi1pk: "published", gsi1sk: game.publishedAt ?? game.createdAt } : {}),
-        },
-      }),
-    );
+    await this.ddb.send(new PutCommand({ TableName: this.table, Item: this.gameItem(game) }));
+  }
+
+  async putGameIf(game: StoredGame, expectedVersion: number | null): Promise<boolean> {
+    try {
+      await this.ddb.send(
+        new PutCommand({
+          TableName: this.table,
+          Item: this.gameItem(game),
+          // Records written before `ver` existed carry none: they are all version 0 drafts or
+          // hand-published games, and the first conditional write gives them the attribute.
+          ...(expectedVersion === null
+            ? { ConditionExpression: "attribute_not_exists(pk)" }
+            : {
+                ConditionExpression: "attribute_exists(pk) AND (ver = :v OR attribute_not_exists(ver))",
+                ExpressionAttributeValues: { ":v": expectedVersion },
+              }),
+        }),
+      );
+      return true;
+    } catch (err) {
+      if (err instanceof ConditionalCheckFailedException || (err as { name?: string }).name === "ConditionalCheckFailedException") return false;
+      throw err;
+    }
+  }
+
+  async putReference(card: ReferenceCard): Promise<void> {
+    await this.ddb.send(new PutCommand({ TableName: this.table, Item: { pk: "refs", sk: card.gameId, doc: JSON.stringify(card) } }));
+  }
+
+  async getReference(gameId: string): Promise<ReferenceCard | null> {
+    const res = await this.ddb.send(new GetCommand({ TableName: this.table, Key: { pk: "refs", sk: gameId } }));
+    return res.Item ? (JSON.parse(res.Item.doc as string) as ReferenceCard) : null;
+  }
+
+  async listReferences(): Promise<ReferenceCard[]> {
+    const cards: ReferenceCard[] = [];
+    let start: Record<string, unknown> | undefined;
+    do {
+      const res = await this.ddb.send(
+        new QueryCommand({ TableName: this.table, KeyConditionExpression: "pk = :p", ExpressionAttributeValues: { ":p": "refs" }, ExclusiveStartKey: start }),
+      );
+      for (const it of res.Items ?? []) cards.push(JSON.parse(it.doc as string) as ReferenceCard);
+      start = res.LastEvaluatedKey;
+    } while (start);
+    return cards;
   }
 
   async listPublishedGames(limit: number): Promise<StoredGame[]> {

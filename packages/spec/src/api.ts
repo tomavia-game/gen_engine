@@ -231,6 +231,11 @@ export interface Job {
    * (PipelineOutput.changes). Absent when nothing was.
    */
   changes?: string[];
+  /**
+   * What the game reused from published games that are close to it (art that worked, proven
+   * combinations), in plain words for the progress screen. Absent when nothing was close enough.
+   */
+  reuse?: import("./reference").ReuseNote;
   /** Set by intake when the prompt has mature themes; `confirmed` is set by start. */
   mature?: MatureInfo;
   createdAt: number;

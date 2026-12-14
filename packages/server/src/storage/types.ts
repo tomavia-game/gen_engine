@@ -1,4 +1,4 @@
-import type { AssetManifest, GameRecord, Job, Shot } from "@gen/spec";
+import type { AssetManifest, GameRecord, Job, ReferenceCard, Shot } from "@gen/spec";
 
 /** A job as stored: the public Job minus the edit token, plus server-only fields. */
 export interface StoredJob extends Omit<Job, "editToken"> {
@@ -28,6 +28,10 @@ export interface StoredGame extends GameRecord {
   draftKey: string;
   draftAssetsKey: string;
   publishedAt?: number;
+  /** When the newest version was published (publishedAt stays the first time, so the gallery order is stable). */
+  updatedAt?: number;
+  /** One entry per published version, oldest first, the newest PUBLISH_HISTORY kept (publish.ts). */
+  history?: { version: number; at: number; reason: string }[];
 }
 
 export interface PutOptions {
@@ -55,6 +59,12 @@ export interface Storage {
 
   getGame(id: string): Promise<StoredGame | null>;
   putGame(game: StoredGame): Promise<void>;
+  /**
+   * Writes the game only when the stored record's version is `expectedVersion` (null: only
+   * when no record exists). Returns false otherwise. This is what makes version numbers
+   * unique when two publishes of one game race (publish.ts).
+   */
+  putGameIf(game: StoredGame, expectedVersion: number | null): Promise<boolean>;
   /** Published games, most recently published first. */
   listPublishedGames(limit: number): Promise<StoredGame[]>;
 
@@ -70,6 +80,12 @@ export interface Storage {
   getFile(key: string): Promise<Uint8Array | null>;
   copyFile(fromKey: string, toKey: string, opts: PutOptions): Promise<void>;
   publicUrl(key: string): string;
+
+  /** The reference card of a published game (one per game: the newest version's). */
+  putReference(card: ReferenceCard): Promise<void>;
+  getReference(gameId: string): Promise<ReferenceCard | null>;
+  /** Every stored reference card, in no particular order. */
+  listReferences(): Promise<ReferenceCard[]>;
 
   /** Public base URL of the asset library (no trailing slash). */
   libraryBase(): string;
