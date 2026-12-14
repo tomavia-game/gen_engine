@@ -79,7 +79,7 @@ describe("the picker and the visual plan agree on what kind of thing an asset is
     expect(slots).toBeGreaterThan(200);
     // What the report adds beyond the picker is only what the picker does not judge.
     console.log(`kind agreement: ${games.length} games, ${slots} entity slots; wrong kind by picker ${added.picker}, by the report's own lexicon where the picker has no opinion ${added.lexicon}, law ${added.law}, setting ${added.setting}, one look ${added.look}`);
-  });
+  }, 120_000); // reads every stored game: seconds alone, past the default limit when the machine is loaded
 
   const study = process.env.STUDY_DIR;
   it.skipIf(!study)("over the study's games (STUDY_DIR)", () => {
