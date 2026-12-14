@@ -63,13 +63,13 @@ export function JobFlow({ id }: { id: string }) {
     }
   }, [status, gameId, id, router, job?.editToken, opens, delay]);
 
-  async function start({ answers, mode, mature, notes, review }: StartChoice) {
+  async function start({ answers, mode, mature, notes, review, controls }: StartChoice) {
     if (!job) return;
     setStarting(mode);
     setStartError(undefined);
     try {
-      const body = startRequest(job, answers, { mature, notes, review });
-      const next = await api.startJob(id, body.answers, body.mature === true, { notes: body.notes, review: body.review });
+      const body = startRequest(job, answers, { mature, notes, review, controls });
+      const next = await api.startJob(id, body.answers, body.mature === true, { notes: body.notes, review: body.review, controls: body.controls });
       setEntry(saveJobEntry({ id, startedAt: Date.now(), answers: body.answers, notes: body.notes }));
       setJob(next);
     } catch (err) {

@@ -2,6 +2,9 @@ import { FIXTURES } from "@gen/spec/fixtures";
 import {
   PLAN_LIMITS,
   PROFILE_FOR,
+  controlKind,
+  controlsEmpty,
+  fitControls,
   type CheckNotes,
   type Difficulty,
   type HumanReport,
@@ -33,7 +36,8 @@ import {
  * drugs, gore, swearing) are reported as mature themes. In a design-sheet note or a
  * plan change request, "refuse" makes checkNotes refuse it; a change request with
  * "veto" passes the check and is refused by runPlan, which keeps the earlier plan. A started job with a confirmed
- * `mature` marks the fixture spec mature. Step delay comes from
+ * `mature` marks the fixture spec mature; the sheet's `controls` are fitted to the fixture's
+ * kind and written to its spec. Step delay comes from
  * host.env.FAKE_PIPELINE_STEP_MS.
  */
 
@@ -238,7 +242,10 @@ export const fakeRunPipeline: RunPipeline = async (input, host) => {
   const themes = ((input.intake as { mature?: MatureTheme[] } | null)?.mature ?? []);
   const chosen = (DIFFICULTIES as readonly string[]).includes(input.answers.difficulty ?? "") ? (input.answers.difficulty as Difficulty) : fixture.meta.difficulty;
   const meta = { ...fixture.meta, difficulty: chosen, ...(input.mature && themes.length ? { mature: true, themes } : {}) };
-  const spec: GameSpec = chosen !== fixture.meta.difficulty || (input.mature && themes.length) ? { ...fixture, meta } : fixture;
+  const themed: GameSpec = chosen !== fixture.meta.difficulty || (input.mature && themes.length) ? { ...fixture, meta } : fixture;
+  // As the real pipeline's applyControls: the sheet's controls, fitted to the kind of game built, only when something is left.
+  const fitted = input.controls ? fitControls(controlKind(themed), input.controls) : {};
+  const spec: GameSpec = controlsEmpty(fitted) ? themed : { ...themed, controls: fitted };
   if (/\bexplode\b/i.test(input.prompt)) {
     await host.progress({ stage: "brief", status: "running", pct: 5 });
     throw new Error("fake pipeline exploded on purpose");
