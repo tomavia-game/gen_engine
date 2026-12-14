@@ -136,7 +136,7 @@ describe("suite page assembly", () => {
   });
 
   it("warns beside numbers that stand on one item, and only then", () => {
-    expect(singleSampleNote(1, "game")).toBe("One game: a single sample, not a ranking you can lean on.");
+    expect(singleSampleNote(1, "game")).toBe("One game: a single sample, not a ranking you can lean on. The rows are shown with their spreads and none is ranked.");
     expect(singleSampleNote(2, "game")).toBeNull();
     expect(singleSampleNote(undefined)).toBeNull();
   });

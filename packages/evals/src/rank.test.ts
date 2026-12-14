@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { Stat } from "./record";
-import { MIN_REPS, placeOf, rankMetric, referenceOf, UNRANKED, type RankEntry } from "./rank";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { MIN_REPS, placeOf, rankMetric, referenceOf, UNRANKED, type RankEntry, type RankMetric } from "./rank";
 
 const st = (mean: number, repMin = mean, repMax = mean, reps = 3): Stat => ({ mean, min: repMin, max: repMax, n: reps * 4, reps, repMin, repMax });
 
@@ -153,3 +155,31 @@ describe("the item set a metric is ranked on", () => {
     expect(rankMetric([run("only", st(1))], lower).ranked).toEqual([]);
   });
 });
+
+describe("a single sample", () => {
+  it("ranks nobody when the numbers stand on one item, however far apart they are", () => {
+    const one = (mean: number): Stat => ({ ...st(mean), items: 1, itemsKey: "top" });
+    const r = rankMetric([run("a", one(382)), run("b", one(290))], higher);
+    expect(r.ranked).toEqual([]);
+    expect(r.unranked.map((u) => [u.entry.id, u.reason])).toEqual([["a", UNRANKED.single], ["b", UNRANKED.single]]);
+    const two = (mean: number): Stat => ({ ...st(mean), items: 2, itemsKey: "side,top" });
+    expect(ids(rankMetric([run("a", two(382)), run("b", two(290))], higher).ranked)).toEqual(["a", "b"]);
+  });
+
+  it("holds on the committed results: whole games over the one game every line-up shipped are shown, not ranked", () => {
+    const index = JSON.parse(readFileSync(path.resolve(__dirname, "../../../evals/index.json"), "utf8")) as { suites: { id: string; metrics: (RankMetric & { scope?: string })[] }[]; runs: (RankEntry & { suite: string })[] };
+    const games = index.runs.filter((x) => x.suite === "games");
+    const common = index.suites.find((x) => x.id === "games")!.metrics.filter((m) => m.scope === "common" && m.better !== "none");
+    expect(common.length).toBeGreaterThan(5);
+    const onOne = common.filter((m) => games.some((g) => g.latest && g.summary[m.id]?.items === 1));
+    expect(onOne.map((m) => m.id)).toContain("common.worldComplexity");
+    for (const m of onOne) {
+      const r = rankMetric(games, m);
+      expect(r.ranked, m.id).toEqual([]);
+      expect(r.unranked.length, m.id).toBeGreaterThan(0);
+    }
+    const cx = rankMetric(games, common.find((m) => m.id === "common.worldComplexity")!);
+    expect(cx.unranked.map((u) => u.reason)).toEqual([UNRANKED.single, UNRANKED.single]);
+  });
+});
+

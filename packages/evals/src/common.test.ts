@@ -82,14 +82,19 @@ describe("withCommonStats", () => {
     expect(withCommonStats(lone, (e) => items.get(e.id)!, () => [bugs]).every((e) => !Object.keys(e.summary).length)).toBe(true);
   });
 
-  it("ranks both line-ups on the common bugs column, where the plain column ranks neither", () => {
+  it("puts both line-ups on one item set on the common bugs column, where the plain column ranks neither", () => {
     const withPlain = out.map((e) => {
       const its = items.get(e.id)!.filter(shippedResult);
       const plain = commonStats([bugs], its, [...new Set(its.map((i) => i.item))])["common.issuesShipped"];
       return { ...e, summary: { ...e.summary, ...(plain ? { issuesShipped: plain } : {}) } };
     });
     const common = rankMetric(withPlain, { id: "common.issuesShipped", better: "lower" });
-    expect(common.ranked.map((r) => r.entry.subject!.id)).toEqual(["lineup-claude", "lineup-openai"]);
+    // Both stand on the same item set now, so neither is left out as "measured on a different set of items";
+    // that set is one game here, which is a single sample: shown with its spread, not ranked.
+    expect(common.ranked).toEqual([]);
+    const why = new Map(common.unranked.map((r) => [r.entry.subject!.id, r.reason]));
+    expect(why.get("lineup-claude")).toBe("a single sample: one item");
+    expect(why.get("lineup-openai")).toBe("a single sample: one item");
     const plain = rankMetric(withPlain, { id: "issuesShipped", better: "lower" });
     expect(plain.ranked).toEqual([]);
   });

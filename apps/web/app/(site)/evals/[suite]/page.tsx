@@ -134,8 +134,8 @@ export default async function SuitePage({ params }: Props) {
                   ) : null}
                   {b.scope && singleSampleNote(scopeItemCount(rows, b.metrics), id === "games" ? "game" : "item") ? (
                     <p className={styles.sectionNote}>
-                      <strong>{singleSampleNote(scopeItemCount(rows, b.metrics), id === "games" ? "game" : "item")}</strong> The spread under each number is across three builds of that one game; where two
-                      spreads overlap the rows tie and neither is “best”.
+                      <strong>{singleSampleNote(scopeItemCount(rows, b.metrics), id === "games" ? "game" : "item")}</strong> The spread under each number is across the repetitions of that one {id === "games" ? "game" : "item"}: it
+                      says how much one prompt varies, not how a model does.
                     </p>
                   ) : null}
                   <ResultsTable
