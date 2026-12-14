@@ -7,6 +7,9 @@ name: evals
 # Every line is checked against the known suites, models and items before anything runs
 # (packages/evals/src/request.ts); a line is passed to the eval command as an argument list,
 # never through a shell. Keep runs short and few: Actions minutes are shared with the deploys.
+# The request file must hold comments only whenever it is handed in or merged: a merge that carries run
+# lines changes the file on the target branch and starts the same paid runs there (this happened once,
+# on 2026-12-14, and the run was cancelled).
 on:
   push:
     branches: [main, 'claude/dazzling-turing-xmvez6*']
