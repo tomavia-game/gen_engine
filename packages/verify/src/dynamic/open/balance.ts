@@ -24,8 +24,11 @@ export const OPEN_TARGETS: BalanceTargets = { ...TARGETS, samples: 1, rounds: 5,
  * when any of them is lost, the boss's damage and health are eased by `damage` and `hp` and the numbers confirmed again,
  * at most `rounds` times. Only the final numbers are played, so it costs `seeds` fights when they hold and at most
  * seeds x (rounds + 1) when they do not. Not clock-gated, so the result is the same for (spec, seed) on any machine.
+ * `drilled` more confirming fights are played as a person meets the fight after failing the stage once and retrying
+ * (the bot fails it on purpose and presses Retry, as the acceptance run's drill pass does): the same numbers met with
+ * other health and ammo. Numbers the plain seeds only just pass lost such a finale half the time (stream C, #130).
  */
-export const OPEN_CONFIRM = { seeds: 2, rounds: 2, damage: 0.8, hp: 0.9 } as const;
+export const OPEN_CONFIRM = { seeds: 2, drilled: 1, rounds: 2, damage: 0.8, hp: 0.9 } as const;
 
 export interface OpenBossBalance extends BossBalance {
   /** The confirmation: fights won of those played at the final numbers, and how many easing steps it took. */
@@ -35,15 +38,16 @@ export interface OpenBossBalance extends BossBalance {
 /**
  * Steer one boss (steerBoss on single fights), then confirm the chosen numbers on further bot seeds and ease them
  * while any is lost (OPEN_CONFIRM). `attempt(hp, dmg, k)` plays one fight on bot sample k; steering uses k from 0 to
- * t.samples - 1, the confirmation the next `c.seeds`. A boss steering left lost is not confirmed (nothing to keep).
+ * t.samples - 1, the confirmation the next `c.seeds` and then `c.drilled` (k from t.samples + c.seeds on: the caller
+ * plays those as drilled fights). A boss steering left lost is not confirmed (nothing to keep).
  */
-export function steerOpenBoss(ref: string, base: Record<string, number>, attempt: (hp: number, dmg: number, k: number) => FightSample, t: BalanceTargets = OPEN_TARGETS, first?: FightSample, deadline = Infinity, c: { seeds: number; rounds: number; damage: number; hp: number } = OPEN_CONFIRM): OpenBossBalance {
+export function steerOpenBoss(ref: string, base: Record<string, number>, attempt: (hp: number, dmg: number, k: number) => FightSample, t: BalanceTargets = OPEN_TARGETS, first?: FightSample, deadline = Infinity, c: { seeds: number; drilled?: number; rounds: number; damage: number; hp: number } = OPEN_CONFIRM): OpenBossBalance {
   const res: OpenBossBalance = steerBoss(ref, base, attempt, t, first, deadline);
   if (!res.after.won || c.seeds <= 0) return res;
   let { hp, damage } = res;
   let eased = 0;
   for (;;) {
-    const fights = Array.from({ length: c.seeds }, (_, i) => attempt(hp, damage, t.samples + i));
+    const fights = Array.from({ length: c.seeds + (c.drilled ?? 0) }, (_, i) => attempt(hp, damage, t.samples + i));
     const won = fights.filter((f) => f.won).length;
     if (won === fights.length || eased >= c.rounds) return { ...res, hp, damage, confirm: { won, of: fights.length, eased } };
     eased++;
@@ -54,12 +58,15 @@ export function steerOpenBoss(ref: string, base: Record<string, number>, attempt
 
 const r2 = (v: number) => Math.round(v * 100) / 100;
 
-/** One attempt at a boss from its saved start, with these multipliers: ends at the boss's defeat or the player's first death. */
-export function measureOpenFight(spec: GameSpec, world: BuiltWorld, start: BossStart, balance: Record<string, number>, botSeed: number, cap: number): FightSample {
+/**
+ * One attempt at a boss from its saved start, with these multipliers: ends at the boss's defeat or the player's first
+ * death. `drill`: the stage is first failed on purpose and retried, and the fight is the one after the retry.
+ */
+export function measureOpenFight(spec: GameSpec, world: BuiltWorld, start: BossStart, balance: Record<string, number>, botSeed: number, cap: number, drill = false): FightSample {
   const sim = createSim({ spec, world, seed: botSeed, autostart: true, balance });
   sim.load(start.save);
   sim.drainEvents();
-  const bot = new OpenBot(sim, spec, { seed: botSeed, maxBossDeaths: 1 });
+  const bot = new OpenBot(sim, spec, { seed: botSeed, maxBossDeaths: 1, ...(drill ? { drill: true } : {}) });
   bot.director = missionDirector(start.quest);
   bot.accept = (q) => q === start.quest;
   bot.quest = start.quest;
@@ -100,7 +107,7 @@ export function balanceOpenBosses(spec: GameSpec, world: BuiltWorld, starts: Bos
     const left = list.length - i;
     const deadline = performance.now() + Math.max(500, (t0 + budgetMs - performance.now()) / left);
     const first = s.first && !Object.keys(base).some((k) => k.startsWith(`${s.ref}.`)) ? s.first : undefined;
-    const res = steerOpenBoss(s.ref, balance, (hp, dmg, k) => measureOpenFight(spec, world, s, { ...balance, [`${s.ref}.hp`]: hp, [`${s.ref}.damage`]: dmg }, seed * 31 + k, t.fightCap), t, first, deadline);
+    const res = steerOpenBoss(s.ref, balance, (hp, dmg, k) => measureOpenFight(spec, world, s, { ...balance, [`${s.ref}.hp`]: hp, [`${s.ref}.damage`]: dmg }, seed * 31 + k, t.fightCap, k >= t.samples + OPEN_CONFIRM.seeds), t, first, deadline);
     bosses.push(res);
     if (res.hp !== 1) balance[`${s.ref}.hp`] = res.hp;
     if (res.damage !== 1) balance[`${s.ref}.damage`] = res.damage;

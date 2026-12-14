@@ -28,11 +28,12 @@ describe("open-world boss balance on a knife edge", () => {
     const out = steerOpenBoss("glass_queen", base, knife(calls), OPEN_TARGETS);
     expect(out.damage).toBeLessThanOrEqual(0.5);
     expect(out.hp).toBeLessThan(0.69);
-    expect(out.confirm).toEqual({ won: OPEN_CONFIRM.seeds, of: OPEN_CONFIRM.seeds, eased: 1 });
-    // Steering's own sample is k = 0; the confirmation plays k = 1 and 2 (other bot seeds), only at the final numbers.
-    expect(new Set(calls.filter((c) => c.k > 0).map((c) => c.k))).toEqual(new Set([1, 2]));
+    expect(out.confirm).toEqual({ won: OPEN_CONFIRM.seeds + OPEN_CONFIRM.drilled, of: OPEN_CONFIRM.seeds + OPEN_CONFIRM.drilled, eased: 1 });
+    // Steering's own sample is k = 0; the confirmation plays k = 1 and 2 (other bot seeds) and k = 3 (a drilled fight),
+    // only at the final numbers.
+    expect(new Set(calls.filter((c) => c.k > 0).map((c) => c.k))).toEqual(new Set([1, 2, 3]));
     // Bounded: at most seeds x (rounds + 1) confirming fights.
-    expect(calls.filter((c) => c.k > 0).length).toBeLessThanOrEqual(OPEN_CONFIRM.seeds * (OPEN_CONFIRM.rounds + 1));
+    expect(calls.filter((c) => c.k > 0).length).toBeLessThanOrEqual((OPEN_CONFIRM.seeds + OPEN_CONFIRM.drilled) * (OPEN_CONFIRM.rounds + 1));
   });
 
   it("is deterministic and costs only the confirming fights when the numbers hold", () => {
@@ -40,9 +41,18 @@ describe("open-world boss balance on a knife edge", () => {
     const safe = { "glass_queen.hp": 0.55, "glass_queen.damage": 0.3 };
     const a = steerOpenBoss("glass_queen", safe, knife(calls), OPEN_TARGETS);
     expect(a.damage).toBe(0.3);
-    expect(a.confirm).toEqual({ won: 2, of: 2, eased: 0 });
-    expect(calls.filter((c) => c.k > 0)).toHaveLength(OPEN_CONFIRM.seeds);
+    expect(a.confirm).toEqual({ won: 3, of: 3, eased: 0 });
+    expect(calls.filter((c) => c.k > 0)).toHaveLength(OPEN_CONFIRM.seeds + OPEN_CONFIRM.drilled);
     expect(steerOpenBoss("glass_queen", base, knife(), OPEN_TARGETS)).toEqual(steerOpenBoss("glass_queen", base, knife(), OPEN_TARGETS));
+  });
+
+  it("a finale met after a forced fail and retry is part of the confirmation: numbers only the plain seeds pass are eased (stream C, #130)", () => {
+    // Seeds win at damage x0.5; the drilled fight (k = 3) only at x0.4: met with other health and ammo after a retry.
+    const drilledHarder = (hp: number, dmg: number, k: number): FightSample =>
+      dmg <= (k === 3 ? 0.4 : 0.5) ? { won: true, seconds: 60, hpLostPct: 50, bossLeftPct: 0 } : { won: false, seconds: 40, hpLostPct: 100, bossLeftPct: 58 };
+    const out = steerOpenBoss("glass_queen", { "glass_queen.hp": 0.6, "glass_queen.damage": 0.5 }, drilledHarder, OPEN_TARGETS);
+    expect(out.damage).toBeLessThanOrEqual(0.4);
+    expect(out.confirm?.won).toBe(out.confirm?.of);
   });
 
   it("stops after its rounds and does not confirm a fight steering left lost", () => {
