@@ -164,7 +164,12 @@ export async function prepareRun(input: PipelineInput, host: PipelineHost, deps:
     },
   };
   // Names close published games already took (reference/names.ts, ruling 21): known before any brief is written.
-  const taken = await loadTakenNames({ host, axes: axesRecord(axes), ...(family ? { open: family } : {}), prompt: input.prompt, mature: !!policy.mature, log });
+  // A name the creator wrote (prompt, note, a sheet question answered in free text, plan changes asked now or folded into the
+  // reviewed plan) is theirs, never one to avoid (code review 2, item 4). Other sheet answers are option ids.
+  const answers = planned?.answers ?? input.answers ?? {};
+  const textAnswers = state.questions.filter((q) => q.kind === "text").map((q) => answers[q.id]);
+  const creator = [input.prompt, input.notes, planned?.notes, ...textAnswers, ...(planned?.changes ?? []), ...(input.planChanges ?? [])];
+  const taken = await loadTakenNames({ host, axes: axesRecord(axes), ...(family ? { open: family } : {}), prompt: input.prompt, creator, mature: !!policy.mature, log });
   if (taken.length) run.takenNames = taken;
   return { run, state, models, meter, deadline, policy };
 }
