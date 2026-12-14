@@ -57,8 +57,10 @@ export type RevisionArea = (typeof REVISION_AREAS)[number];
 /**
  * How a revision ended.
  *   published    the changed game was proved and is the game's new version
- *   refused      the request breaks the content limits; nothing was tried
- *   unsupported  the request asks for something the engine cannot do; nothing was tried
+ *   refused      the request, or the game it would make, breaks the content limits. Usually decided before
+ *                any work; the whole-game limits check can also end a run after the rewrite.
+ *   unsupported  the request asks for something the engine cannot do. Usually decided at the first step;
+ *                a few cases (removing what the game is won by) are only seen once the rewrite is in.
  *   unchanged    the request changed nothing in the game (it already is that way)
  *   unproven     the changed game could not be proved playable; the current version stays
  *   failed       something went wrong on our side (engine or provider); the current version stays

@@ -45,7 +45,7 @@ describe("unplayedIssues", () => {
     const runs = [run(story.id, "story", 1, [0]), run(story.id, "story", 2, [0]), ...(side ? [run(side.id, side.mission!.kind, 1, [0])] : [])];
     const out = unplayedIssues(s, runs);
     expect(out).toHaveLength(1);
-    expect(out[0]).toMatchObject({ code: "playtest.open_stage_unplayed", severity: "error", path: `quests[${qi}].stages[0]` });
+    expect(out[0]).toMatchObject({ code: "playtest.open_stage_unplayed", severity: "warn", path: `quests[${qi}].stages[0]` });
     expect(out[0]!.message).toMatch(/seed 1, 2/);
   });
 });

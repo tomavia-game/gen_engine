@@ -431,6 +431,35 @@ describe("revise a game", () => {
     expect((await body<{ code: string }>(res)).code).toBe("rate_limited");
   });
 
+  it("the content check runs before the lock: a check that dies leaves no lock behind (code review 5, finding 2)", async () => {
+    let die = true;
+    const pipeline: PipelineImpl = { ...fakePipeline, checkNotes: async (text, host) => {
+      if (die) throw new Error("the request was cut off during the content check");
+      return fakePipeline.checkNotes(text, host);
+    } };
+    const { handler, deps } = makeTestServer({}, { pipeline });
+    const { gameId, token } = await makeGame(handler);
+    expect((await revise(handler, gameId, token, "Make the hero's lines funnier.")).status).toBe(500);
+    // No lock was taken, in this bucket or the last, and no job points at the game.
+    const bucket = Math.floor(Date.now() / REVISION_LOCK_BUCKET_MS);
+    expect(await deps.storage.getCounter(revisionLockName(gameId, bucket))).toBe(0);
+    expect((await deps.storage.getGame(gameId))!.revisingJobId).toBeUndefined();
+    die = false;
+    // The creator's next request goes through at once.
+    expect((await revise(handler, gameId, token, "Make the hero's lines funnier.")).status).toBe(200);
+  });
+
+  it("caps revision requests per address per day across games, with a plain 429 (code review 5, finding 6)", async () => {
+    const { handler } = makeTestServer({ MAX_REVISIONS_PER_IP_PER_DAY: "2" });
+    const a = await makeGame(handler);
+    const b = await makeGame(handler);
+    expect((await reviseAndWait(handler, a.gameId, a.token, "Make the hero's lines funnier.")).status).toBe("done");
+    expect((await reviseAndWait(handler, b.gameId, b.token, "Make the hero's lines funnier.")).status).toBe("done");
+    const third = await revise(handler, b.gameId, b.token, "One more change.");
+    expect(third.status).toBe(429);
+    expect(await body(third)).toEqual({ code: "rate_limited", error: "You have asked for 2 changes to games today. Please come back tomorrow." });
+  });
+
   it("refuses over the daily budget", async () => {
     const { handler, deps } = makeTestServer({ SHOTS_WAIT_MS: "0", DAILY_SPEND_CAP_USD: "5" });
     const { gameId, token } = await makeGame(handler);
