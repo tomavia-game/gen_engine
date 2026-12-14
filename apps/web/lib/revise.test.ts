@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { REVISION_LIMITS, type Job } from "@gen/spec";
+import { REVISION_LIMITS, capChangeLines, type Job } from "@gen/spec";
 import { ApiError } from "./api";
 import { clearRunningRevision, getRunningRevision, saveRunningRevision } from "./creator";
 import {
@@ -244,5 +244,15 @@ describe("checkLine", () => {
     expect(checkLine({ verdict: "fails" })).toMatch(/can no longer finish it.*Describe a change below/);
     for (const verdict of ["passes", "new_numbers", "repair"]) expect(checkLine({ verdict })).toBeUndefined();
     expect(checkLine(undefined)).toBeUndefined();
+  });
+});
+
+describe("the done card's list keeps the longest list the pipeline can make (second review of round C, item 4)", () => {
+  it("nothing of a list of changeLinesMax lines is lost", () => {
+    const always = Array.from({ length: REVISION_LIMITS.changeLinesMax - 1 }, (_, i) => `Never folded ${i}.`);
+    const changes = capChangeLines(Array.from({ length: 30 }, (_, i) => `Ordinary ${i}.`), { always });
+    const n = revisionNotice({ status: "done", revision: { gameId: "g", n: 1, outcome: "published", version: 2, changes } } as never);
+    expect(n!.changes).toEqual(changes);
+    expect(n!.changes[n!.changes.length - 1]).toBe("And 30 more changes.");
   });
 });

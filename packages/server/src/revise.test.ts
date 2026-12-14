@@ -9,7 +9,8 @@ import { makeTestServer, pollJob, req } from "./testing";
 import type { ApiHandler } from "./handler";
 import { fakePipeline, type PipelineImpl } from "./pipeline";
 import { fakeRunRevision } from "./pipeline/fake";
-import { REVISION_NOT_STARTED, REVISION_REASONS, REVISION_SUPERSEDED, revisedCard } from "./jobs/revise";
+import { REVISION_NOT_STARTED, REVISION_REASONS, REVISION_SUPERSEDED, capChanges, revisedCard } from "./jobs/revise";
+import { capChangeLines } from "@gen/spec";
 import { buildReferenceCard } from "@gen/pipeline";
 import { FIXTURES } from "@gen/spec/fixtures";
 import { RESERVED_STALE_MS, STALE_JOB_MS, activeRevision } from "./revise/active";
@@ -1024,5 +1025,16 @@ describe("the card of a revised game keeps the label of its subject (review of t
     const revised = revisedCard(fresh, { ...written, what: lookWhat });
     expect(revised.what.subject).toBeUndefined();
     expect(buildReferenceCard({ bundle: stored, previous: revised }).what.subject).toBe("text");
+  });
+});
+
+describe("the server keeps the longest change list the pipeline can make (second review of round C, item 4)", () => {
+  it("nothing of a list of changeLinesMax lines, folded by the pipeline's cap, is lost", () => {
+    // The pipeline's own test (packages/pipeline/src/revise/fold.test.ts) proves changeLinesMax is the longest it makes.
+    const always = Array.from({ length: REVISION_LIMITS.changeLinesMax - 1 }, (_, i) => `Never folded ${i}.`);
+    const list = capChangeLines(Array.from({ length: 30 }, (_, i) => `Ordinary ${i}.`), { always });
+    expect(list.length).toBe(REVISION_LIMITS.changeLinesMax);
+    expect(capChanges(list)).toEqual(list);
+    expect(list[list.length - 1]).toBe("And 30 more changes.");
   });
 });

@@ -15,7 +15,7 @@
  * rewrite call failing, a bug).
  */
 import {
-  REVISION_LIMITS, TEST_PLAYER, capChangeLines, parseSpec, placeInSentence, type GameBundle, type GameSpec, type PipelineHost, type RevisionArea, type RevisionInput, type RevisionOutput, type VerifyReport,
+  REVISION_LIMITS, TEST_PLAYER, bossInSentence, capChangeLines, parseSpec, placeInSentence, type GameBundle, type GameSpec, type PipelineHost, type RevisionArea, type RevisionInput, type RevisionOutput, type VerifyReport,
 } from "@gen/spec";
 import { decompile } from "../compile/decompile";
 import { CostMeter } from "../providers/cost";
@@ -37,7 +37,8 @@ import type { RunDeps } from "../run";
 import { acceptRevision } from "./accept";
 import { reviseAssets } from "./assets";
 import { diffSpecs, type DiffOptions } from "./diff";
-import { coverParts } from "./cover";
+import { changesOf, coverParts } from "./cover";
+import { foldNeverCut, keptLine } from "./fold";
 import { holdDirection } from "./direction";
 import { alreadyLines } from "./already";
 import { areasOfPath, confineCheck, diffById, type DiffEntry } from "./confine";
@@ -145,6 +146,8 @@ function capLines(ordinary: string[], always: string[] = []): string[] {
   return capChangeLines(ordinary, { always });
 }
 
+/** proofLines's line for things kept at their stored strength: never folded. */
+const KEPT_LINE = /kept at (its|their) earlier strength/;
 /** diff.ts's line for a map laid out again: never folded. */
 const MAP_LINE = /laid out again|new seed|rebuilt/i;
 
@@ -171,10 +174,13 @@ function valueAtPath(root: unknown, path: string): unknown {
 function changeList(before: GameSpec, after: GameSpec, l: { said: string[]; always: string[]; own: string[]; tail: string[]; settled?: string[] }, balance: { before: Record<string, number>; after: Record<string, number> }): { changes: string[] } {
   const cover = coverParts(before, after, [...l.said, ...l.always, ...l.own, ...l.tail], { balanceBefore: balance.before, balanceAfter: balance.after });
   const map = l.own.filter((x) => MAP_LINE.test(x));
-  const ordinary = [...l.own.filter((x) => !MAP_LINE.test(x)), ...cover.other, ...l.tail];
-  const always = [...l.always, ...cover.balance, ...map];
-  if (!ordinary.length && !always.length) return { changes: [] };
-  return { changes: capLines(ordinary, [...l.said, ...always, ...(l.settled ?? [])]) };
+  // The kept-strength line comes with the proof (proofLines) but is never folded.
+  const kept = l.tail.filter((x) => KEPT_LINE.test(x));
+  const ordinary = [...l.own.filter((x) => !MAP_LINE.test(x)), ...cover.other, ...l.tail.filter((x) => !KEPT_LINE.test(x))];
+  const always = [...l.always, ...map, ...kept];
+  if (!ordinary.length && !always.length && !cover.balance.length) return { changes: [] };
+  // Each never-folded kind folded beyond its bound (fold.ts), so the list stays within REVISION_LIMITS.changeLinesMax.
+  return { changes: capLines(ordinary, foldNeverCut([...l.said, ...always, ...(l.settled ?? [])], cover.balance)) };
 }
 
 const REMOVE_WORDS = /\b(remove|delete|get rid of|cut|drop|take out|without)\b/i;
@@ -378,7 +384,7 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
     if (held.reason) return done({ outcome: "unproven", reason: held.reason, suggestions: [...SUGGEST.smaller], ...(d.report ? { report: d.report } : {}) }, { ladder: "direct" });
     const { changes } = changeList(before, after, {
       said: [...told.first, ...already], always: [...truth.lines, ...told.last, ...also, ...retunedLines(after, d.retuned), ...reviewLine()],
-      own: diffSpecs(before, after, { bossFeel: bossFeel(d.bias, d.carried) }), tail: tri.balance.length ? proofLines(after, d.report, d.checks, held.restored) : [],
+      own: diffSpecs(before, after, { bossFeel: bossFeel(d.bias, d.carried) }), tail: tri.balance.length ? proofLines(after, d.report, d.checks, held.restored, { before, balanceBefore: input.bundle.balance ?? {}, balanceAfter: held.balance }) : [],
     }, { before: input.bundle.balance ?? {}, after: held.balance });
     if (!changes.length || nothing(changes)) return done({ outcome: "unchanged", reason: nothingChanged, suggestions: [...SUGGEST.unchanged] }, { ladder: "direct" });
     const outside = confineCheck(before, after, areas).outside.filter((o) => !reviewPaths.has(o.path) && !fixedByTruth.has(o.path));
@@ -694,12 +700,20 @@ function retunedLines(spec: GameSpec, ids: readonly string[] | undefined): strin
   return (ids ?? []).map((id) => `Our playtest also re-balanced ${spec.bosses.find((b) => b.id === id)?.name ?? id}, so the game can still be finished.`);
 }
 
-function proofLines(spec: GameSpec, report: { human?: { line?: string } } | undefined, checks: Record<string, BossCheck> | undefined, restored: readonly string[] = []): string[] {
+export function proofLines(spec: GameSpec, report: { human?: { line?: string } } | undefined, checks: Record<string, BossCheck> | undefined, restored: readonly string[] = [], was?: { before: GameSpec; balanceBefore: Record<string, number>; balanceAfter: Record<string, number> }): string[] {
   // A multiplier put back to the stored one after the playtest (direction.ts): the fight that was judged is not the
-  // one that ships, so no line describes it; the creator reads what is true of the thing instead.
+  // one that ships, so no line describes it; the creator reads what is true of the thing instead. "Kept at its
+  // earlier strength" is said only of a thing of which nothing changed (no tier, no attack, no multiplier after the
+  // put-back); of one that changed, its own diff and cover lines say what is true. One line for all of them (fold.ts).
   if (restored.length) {
     const ids = [...new Set(restored.map((k) => k.replace(/\.(hp|damage)$/, "")))];
-    return ids.map((id) => `${[...spec.bosses, ...spec.enemies].find((x) => x.id === id)?.name ?? id} was kept at its earlier strength.`);
+    const moved = was ? new Set(changesOf(was.before, spec, { balanceBefore: was.balanceBefore, balanceAfter: was.balanceAfter }).map((c) => c.thing.replace(/^(bosses|enemies):/, ""))) : new Set(ids);
+    const say = (id: string) => {
+      const b = spec.bosses.find((x) => x.id === id);
+      const n = b?.name ?? spec.enemies.find((x) => x.id === id)?.name ?? id;
+      return bossInSentence(n, { person: spec.npcs.some((p) => p.name.trim() === n.trim()) });
+    };
+    return keptLine(ids.filter((id) => !moved.has(id)).map(say));
   }
   if (report?.human?.line) return [report.human.line];
   return Object.entries(checks ?? {}).filter(([, c]) => c.measured && c.result).map(([id, c]) => {
