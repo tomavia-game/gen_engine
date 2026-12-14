@@ -51,7 +51,10 @@ describe("direct revisions edit the spec in place", () => {
     const i = bossRush.bosses.findIndex((b) => b.id === "queen_rime");
     expect(r.paths.length).toBeGreaterThan(0);
     expect(r.paths.filter((p) => !p.startsWith(`bosses[${i}].`))).toEqual([]);
-    expect(r.output.changes).toEqual(["Queen Rime is easier to beat."]);
+    // The creator's change, once, then at most the playtest's own sentence for this game's players (report.human.line).
+    expect(r.output.changes[0]).toBe("Queen Rime is easier to beat.");
+    expect(r.output.changes.slice(1).every((l) => /^(Playtested|Checked) for /.test(l))).toBe(true);
+    expect(r.output.changes.length).toBeLessThanOrEqual(2);
     expect(r.output.stats!.editCalls).toBe(0);
     // No model repair round, no rewrite call.
     expect(r.models.calls.filter((c) => c !== "revise_triage")).toEqual([]);
@@ -242,8 +245,14 @@ describe("what the bundle carried survives a revision", () => {
       const b = r.output.bundle!;
       expect(b.spec.controls).toEqual(spec.controls);
       expect(b.assets.slots[`${base}#hurt`]).toEqual(s.input.bundle.assets.slots[`${base}#hurt`]);
-      // Verification on this base writes no human report: the bundle's own is kept (nothing balance-relevant changed).
-      expect(b.human).toEqual(human);
+      // A direct text edit runs no human stage, so the bundle's own report is kept (nothing a fight depends on changed).
+      // The rebuild path verifies again, and verification's human stage writes a fresh report: that one ships, measured
+      // on the revised game, never the copied one.
+      if (name.startsWith("direct")) expect(b.human).toEqual(human);
+      else {
+        expect(b.human).toBeDefined();
+        expect(b.human).toEqual(r.output.report!.human ?? human);
+      }
     });
   }
 });
