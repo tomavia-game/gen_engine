@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { EvalIndex, EvalItem, EvalRun, IndexEntry, MetricDef, Stat, SuiteInfo } from "@gen/evals/record";
 import { methodFacts } from "./facts";
-import { boardSentence, findingsText, judgingText, methodIntro, PRICES_TEXT } from "./method-text";
+import { boardSentence, findingsText, judgingText, methodIntro, PRICES_TEXT, RANKING_TEXT, rankingText } from "./method-text";
 
 const st = (mean: number, n = 24, spread = 0): Stat => ({ mean, min: mean, max: mean, n, reps: 3, repMin: mean - spread, repMax: mean + spread });
 const md = (id: string, extra: Partial<MetricDef> = {}): MetricDef => ({ id, label: id, about: "", unit: "score", better: "higher", kind: "measured", ...extra });
@@ -52,5 +52,16 @@ describe("method facts", () => {
     expect(all).toMatch(/no proven difference between the line-ups/);
     expect(all).toMatch(/Cohen's kappa 0\.80/);
     expect(all).toMatch(/About \$42/);
+  });
+
+  it("names the games every compared line-up shipped in the ranking text, and changes no other sentence", () => {
+    // Line-up A shipped side and top, line-up B top only; B's earlier run is not compared.
+    expect(f.commonGames).toEqual(["Top"]);
+    const text = rankingText(f);
+    expect(text[4]).toMatch(/^A rank compares runs over the same items and nothing else\./);
+    expect(text[4]).toMatch(/Columns of whole games that count shipped games only are ranked over the games every compared line-up shipped \(on these runs one game: “Top”\), named on the suite page above that table;/);
+    expect(text.filter((_, i) => i !== 4)).toEqual(RANKING_TEXT.filter((_, i) => i !== 4));
+    expect(rankingText({ commonGames: [] })[4]).toMatch(/line-up shipped, named on the suite page/);
+    expect(text.join("\n")).not.toMatch(/by chance of layout|not on what the models wrote/);
   });
 });

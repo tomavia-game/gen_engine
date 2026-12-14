@@ -50,6 +50,14 @@ export const RANKING_TEXT = [
   "Everything else is still shown, below the ranked rows and marked “not ranked”, with the reason: fewer than three repetitions, run on older code, run on a different art library, run with uncommitted changes, measured on a different set of items, its price is an estimate (on dollar columns), its own family wrote the labels the column scores against, or nothing to rank it against on the same items: a rank needs at least two runs, so a model that is the only one left on a column gets no rank and no “best”. Runs made before the code and library were recorded count as older code.",
 ];
 
+/** `RANKING_TEXT` with the sentence on whole games' shipped-only columns, naming the games they are ranked on. */
+export function rankingText(f: Partial<Pick<MethodFacts, "commonGames">>): string[] {
+  const games = f.commonGames ?? [];
+  const names = games.length ? ` (on these runs ${games.length === 1 ? "one game" : `${numberWords(games.length)} games`}: ${list(games.map((g) => `“${g}”`))})` : "";
+  const sentence = `Columns of whole games that count shipped games only are ranked over the games every compared line-up shipped${names}, named on the suite page above that table; the same columns over every game a line-up shipped are still shown.`;
+  return RANKING_TEXT.map((p, i) => (i === 4 ? `${p} ${sentence}` : p));
+}
+
 export function judgingText(f: MethodFacts): string[] {
   const top = f.vectorBoard[0]?.labels ?? [];
   const otherFamily = top.some((l) => !/^Claude/.test(l));
