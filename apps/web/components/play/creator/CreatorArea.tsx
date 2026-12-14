@@ -200,7 +200,10 @@ function RevisionBanner({ revision, onOpen }: { revision: RevisionState; onOpen(
           </ul>
         ) : null
       ) : (
-        <p className={styles.bannerText}>Your game is unchanged. {n.reason}</p>
+        <p className={styles.bannerText} data-testid="revise-banner-text">
+          {n.counted ? "" : "Your game is unchanged. "}
+          {n.reason} {n.countLine}
+        </p>
       )}
       {revision.loadError ? (
         <p className={styles.error} role="alert">
