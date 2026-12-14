@@ -48,7 +48,26 @@ export interface Entry {
 }
 
 /** `dirs`: one vehicle or mount from six angles (`dirPrompt`), sliced into `frames.dir` and `frames.top`. */
-export type JobType = "sheet" | "poses" | "states" | "texture" | "strip" | "backdrop" | "dirs";
+export type JobType = "sheet" | "poses" | "states" | "texture" | "strip" | "backdrop" | "dirs" | "flipbook";
+
+/**
+ * `flipbook`: one effect drawn as a sequence, one drawing per cell of the job's grid, read left to
+ * right and top row first. The cells become `frames.idle` in order, all the same size.
+ */
+export interface FlipSpec {
+  /** Size of one output frame in pixels. */
+  cell: [number, number];
+  /** Columns of the output image (frames wrap into rows). */
+  cols: number;
+  /**
+   * How frames are registered on each other. `center`: as drawn, on the centre of each grid cell (an
+   * explosion that grows and rises). `bottom`: on the base of each drawing (a fire that stays put).
+   * `each`: every drawing centred on its own box (separate pieces that are used one at a time).
+   */
+  anchor: "center" | "bottom" | "each";
+  /** Turn the frames neutral grey so a renderer can tint them (smoke). */
+  gray?: boolean;
+}
 
 export interface Job {
   id: string;
@@ -59,6 +78,8 @@ export interface Job {
   size: ImageSize;
   quality: ImageQuality;
   prompt: string;
+  /** Flipbook jobs: how the cells become frames. */
+  flip?: FlipSpec;
   cols: number;
   rows: number;
   entries: Entry[];

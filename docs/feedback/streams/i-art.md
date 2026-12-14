@@ -119,7 +119,14 @@ Estimated total about $25 to $30 with a third on top for redone sheets; the rest
 | When | What | Requests | $ | Ledger total |
 |---|---|---|---|---|
 | start | (before this round) | 1,218 | | 41.27 |
+| 06:55 to 06:58 UTC | State visuals for stream B: 6 directional wrecks, 8 effect sheets (one redone, the boat wreck took three tries) | 17 | 0.73 | 42.00 |
 
 ### Log
 
 - 2026-12-14: audit script written, baseline measured (above), design written.
+- 2026-12-14 06:45 UTC: four workers started on taxonomy in worktrees (places and streets; casts and vehicles; regional gaps; survival, animals and the weak spots). Taxonomy scaffold: `packages/assets/src/taxonomy/jobs_fb.ts` and one `fb_*.ts` per package.
+- 2026-12-14 07:00 UTC: **state visuals for stream B made** from its brief (`b-visuals.md`, "The slot contract for state visuals"), ids and roles exactly as the brief gives them. Trial batch of five first (car wreck, explosion, fire, scorch, metal debris), read by eye, then the rest.
+  - Wrecks, the vehicle `dirs` layout (five views and a top view, `frames.wreck` = the south-east view): `veh_wreck_car_dirs`, `veh_wreck_truck_dirs`, `veh_wreck_bike_dirs`, `veh_wreck_boat_dirs`, `veh_wreck_cart_dirs`, `veh_wreck_hover_dirs`; roles `wreck`, the class and `dirs`. The boat's side view is low against its other views (a hull seen side-on), which the height check notes; it reads correctly.
+  - Effects, a new job type `flipbook` (`packages/assets/src/runner.ts` `processFlipbook`, prompt `flipPrompt`): the sheet is cut by its grid, not by alpha components (smoke and sparks come apart), the drawings are registered on each other (`center` as drawn, `bottom` on the base, `each` on their own box) and written as equal cells; `frames.idle` lists them in order. `fx_explosion_seq` (8 frames of 256), `fx_fire_loop` (6 of 192 by 256, pivot at the base), `fx_smoke_seq` (6 of 192, turned neutral grey in processing), `fx_debris_metal`, `fx_debris_wood`, `fx_debris_stone` (8 pieces of 128 each), `fx_scorch` (3 marks of 256, top view), `fx_water_blast` (6 of 192 by 256, pivot at the base).
+  - The first scorch sheet had a pale fringe that would glow on dark ground; redone with a note. Sheets: `i-art/fb_state_wrecks_1.webp`, `i-art/fb_state_fx_1.webp`.
+  - Nothing resolves to them yet: the old wreck slots still pick the old single-view wrecks by text; stream B's resolver chooses the directional ones by the `dirs` role.
