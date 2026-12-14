@@ -204,7 +204,22 @@ export interface VisualBaseItem {
   asset?: string;
   /** Why it is poor, wrong or unresolved, and why no image replaced it ("image cap reached", "never generated for this kind"). */
   why?: string;
+  /** What became of the image the slot wanted: one outcome per `poor`, `wrong_kind` or `none` row. Absent in reports made before it. */
+  outcome?: VisualBaseOutcome;
 }
+
+/**
+ * Why a slot that needs art made for this game has none (stream B): one value per `poor`, `wrong_kind` or `none` row.
+ *   not_eligible  one image cannot stand for it (a vehicle, a projectile, a world piece), or it is seen too little
+ *   allowance     the game's image count went to slots ranked above it
+ *   dollar_cap    the spend cap left no room for its image
+ *   deadline      the job was behind schedule when its turn came
+ *   failed        its image call failed or was refused (never asked again)
+ *   rejected      its image came back and failed the checks or the judge of kind: the pick stays (`why` says which)
+ *   images_off    images are switched off for the job
+ *   not_asked     no pass of the job reached it (a stored bundle, or a slot no queue saw)
+ */
+export type VisualBaseOutcome = "not_eligible" | "allowance" | "dollar_cap" | "deadline" | "failed" | "rejected" | "images_off" | "not_asked";
 
 export interface VisualBaseCoverage {
   matched: number;
@@ -215,6 +230,11 @@ export interface VisualBaseCoverage {
   none: number;
   /** The slots that are not `matched`, `generated` or `reused`, most prominent first (at most 40). */
   items: VisualBaseItem[];
+  /**
+   * Images made for base slots and the judge of kind: `passed` were judged the kind the slot asks for, `notJudged`
+   * are used on the mechanical checks alone (the judge could not run), `rejected` were dropped. Absent in reports made before it.
+   */
+  judged?: { passed: number; notJudged: number; rejected: number };
 }
 
 export interface VisualStateImage {
