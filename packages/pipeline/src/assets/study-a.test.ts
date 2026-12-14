@@ -317,3 +317,20 @@ describe("round B: the asset job resolves what the audits resolve", () => {
     for (const g of guns) expect(resolved.slots[`item:${g.id}`]!.asset, g.name).not.toBe("itm_ray_gun");
   });
 });
+
+describe("round B: the matching model does not trade a named match for a near one", () => {
+  // The Drowned Archive (round B, live): the hero, "young human librarian, green cardigan, ink-stained apron...",
+  // shipped as the chef. The offline pick was the Archive Librarian; the model chose the chef from the shortlist,
+  // inside the score margin. An asset named for the look's head noun is not given up for one that is not.
+  it("a librarian hero stays the librarian when the model answers with the chef", async () => {
+    const base = studySpec("drowned-archive");
+    const spec: GameSpec = { ...base, player: { ...base.player, look: { ...base.player.look, tags: "young human librarian, green cardigan, ink-stained apron, brass lantern in one hand, long quill-shaped sword" } } };
+    const offline = resolveNeeds(manifest, entityNeeds(spec)).get("player")!;
+    expect(offline.slot.asset).toBe("chr_archive_librarian");
+    expect(offline.candidates.map((c) => c.asset.id)).toContain("chr_chef");
+    const { assets } = job(spec, () => ({ picks: [{ slot: "player", asset: "chr_chef", fit: "good", hue: 0 }] }));
+    assets.startEarly(spec, { sprites: false });
+    const { resolved } = await assets.finish(spec);
+    expect(resolved.slots.player!.asset).toBe("chr_archive_librarian");
+  });
+});

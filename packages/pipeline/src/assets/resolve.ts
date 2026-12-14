@@ -24,7 +24,7 @@ import { fitsKind, kindOf } from "./kind";
 import { resolveStateSlots } from "./states";
 import { ReferenceUse } from "./reference";
 import { spriteQueue } from "./spend";
-import { cardHeroMismatch } from "./cardhero";
+import { cardHeroMismatch, lookHead } from "./cardhero";
 
 export const STYLE_BIBLE =
   "Hand-painted storybook 2D game art: soft gouache and watercolor texture, clean readable silhouette, thin dark warm-brown ink outline of even weight, gentle three-tone shading with light from the upper left, rich slightly muted colors. No text, no watermark, no ground shadow, no scenery.";
@@ -55,6 +55,12 @@ export const offlineFit = (p: OfflinePick): PickFit => (!p.slot.asset ? "none" :
 export const MODEL_MARGIN = 0.6;
 
 /** A fit that marks a slot for a custom sprite. */
+/** Whether an asset's name or tags carry the word (or its plural or singular). */
+const namesIt = (a: Asset, word: string): boolean => {
+  const w = word.replace(/s$/, "");
+  return [...a.name.toLowerCase().split(/[^a-z]+/), ...a.tags].some((t) => t === word || t === w || t === `${w}s`);
+};
+
 export const needsSprite = (fit: PickFit | undefined): boolean => !fit || fit === "poor" || fit === "wrong_kind" || fit === "none";
 
 export class AssetJob {
@@ -223,6 +229,10 @@ export class AssetJob {
         if (offline && chosen.score < offline.score * MODEL_MARGIN) continue;
         const kind = kindOf(n);
         if (kind && offline && fitsKind(offline.asset, kind) && !fitsKind(chosen.asset, kind)) continue;
+        // The offline pick is named for what the look says the thing is ("young human librarian": the Archive
+        // Librarian) and the model's choice is not (a chef, second on words like "apron"): the name stands.
+        const head = lookHead(n.text);
+        if (head && offline && namesIt(offline.asset, head) && !namesIt(chosen.asset, head)) continue;
         if (isCastSlot(n.key)) {
           const fig = figureOf(n.text);
           if (!fitsFigure(chosen.asset, fig) || (n.kind === "character" && castAssets(n.key).has(chosen.asset.id))) continue;
