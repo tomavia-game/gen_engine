@@ -66,6 +66,14 @@ Group entries under the area headings below, in issue order. An issue that stays
 - **Check:** `study-a.test.ts`, describe "#57" (titles and pronouns, animal versus person, sex, one proportion per cast) and `kind.test.ts` "figure"; each fails on the old code.
 - **Round C:**
 
+### #58: Library gaps: no goat mount, scarecrow, crow, hotel interior, owlet
+- **Seen in:** sky-shepherd, pumpkin-watch, hotel-heron, clockwork-mouse, round A; severity major; area assets
+- **Symptom:** the sky-goats the hero rides were horses, the scarecrow hero a farm girl, the night crows a parrot, the hotel's desk, safe and fireplace library furniture and doors, the owlets a gargoyle.
+- **Root cause:** the pictures did not exist, and nothing compared the library with the kinds prompts ask for.
+- **Fix:** art drawn, reviewed and added to `library/` (goat mounts and a talking goat, a sail skimmer, a scarecrow hero, crows, a hotel set of desk, wall safe, fireplace, guest room door, a clockwork owlet and a brass owl boss, bell props); taxonomy in `packages/assets/src/taxonomy/fb_study.ts`, `fb_regional_data.ts`, `fb_cast_data.ts`.
+- **Check:** `packages/pipeline/src/assets/study-a-coverage.test.ts`, describe "#58: the library covers the kinds the study's prompts asked for" (13 tests over the four study bundles). Each resolves the slot twice: on the library without the round's art the pick is flagged poor (so the check fails on the old library), and on today's library the pick carries the kind's word and is not poor.
+- **Round C:**
+
 ### #87: Vehicles: an unused picture beats the right kind; siren cars never get police art
 - **Seen in:** ringside-couriers, round A; severity minor; area pipeline
 - **Symptom:** the second hover-bike drawn as a hover car, the cargo truck as a pickup, both law cars as a muscle car and a sports coupe, a dock skiff as a pirate sloop, a cab as a hatchback.
