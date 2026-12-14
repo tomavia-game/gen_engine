@@ -6,6 +6,9 @@
  * - open.seal_kind: a district gate the generator cannot build becomes a quest
  *   gate on a story mission (or a key gate for one key item); a tool gate on
  *   "hand" becomes a pick; a vehicle gate for a land vehicle is dropped.
+ * - open.sky_boat: on islands whose channel is open sky (an airy district), a boat
+ *   crossing is wrong: the gate asks for a hover vehicle when the game has one, else
+ *   the crossing becomes a bridge shut behind the mission that gave the boat.
  * - rep gates touching the start district are dropped (home is nobody's turf).
  * - open.seal_multiple: a district sealed from several neighbours keeps one
  *   crossing; the other gated connections are removed (or their gate, when
@@ -20,7 +23,8 @@
  *   nothing becomes a plain story item.
  */
 import { finaleSeal, idleKeys, openingDistricts, sealedDistricts, supplyEstimate, winDisagrees } from "@gen/verify";
-import type { GameSpec, Gate, Item, Npc, Quest, Region } from "@gen/spec";
+import type { GameSpec, Gate, Item, Npc, Quest, Region, Vehicle } from "@gen/spec";
+import { skyChannels } from "@gen/worldgen";
 import { regionOrder } from "../solver";
 
 const SEAL_KINDS = new Set<Gate["kind"]>(["key", "flag", "quest", "boss", "rep", "tool", "vehicle"]);
@@ -28,7 +32,13 @@ const CHANNEL_VEHICLES = new Set(["boat", "hover"]);
 
 interface Edge { from: Region; to: string; c: Region["connections"][number] }
 
-export function fixSeals(regions: Region[], start: string, items: Item[], quests: Quest[], fix: (m: string) => void): void {
+export interface SealWorld {
+  /** `spec.open.layout`. */
+  layout?: string;
+  vehicles?: readonly Pick<Vehicle, "id" | "kind">[];
+}
+
+export function fixSeals(regions: Region[], start: string, items: Item[], quests: Quest[], fix: (m: string) => void, world: SealWorld = {}): void {
   const district = new Set(regions.filter((r) => r.layout === "top_open").map((r) => r.id));
   const byId = new Map(regions.map((r) => [r.id, r]));
   const edges = (): Edge[] => regions.flatMap((r) => (district.has(r.id) ? r.connections.filter((c) => district.has(c.to) && c.to !== r.id).map((c) => ({ from: r, to: c.to, c })) : []));
@@ -77,6 +87,8 @@ export function fixSeals(regions: Region[], start: string, items: Item[], quests
     } else if (g.kind === "vehicle" && !CHANNEL_VEHICLES.has(g.ref)) {
       delete e.c.gate;
       fix(`open world: vehicle gate into ${e.to} needs a ${g.ref}, which no water channel suits; removed`);
+    } else if (g.kind === "vehicle" && g.ref === "boat" && skyChannels({ open: world.layout ? { layout: world.layout } : undefined, regions })) {
+      skyCrossing(e, story, world.vehicles ?? [], fix);
     }
   }
 
@@ -97,6 +109,27 @@ export function fixSeals(regions: Region[], start: string, items: Item[], quests
       if (removeBoth(a, b)) fix(`open world: the way between ${a.id} and ${b} bypassed the seal on ${d}; removed`);
     }
   }
+}
+
+/**
+ * A boat crossing over open sky (islands with an airy district; verify `open.sky_boat`): the gate asks for a
+ * hover vehicle when the game has one; else the crossing is built as a bridge shut behind the mission that
+ * gave the boat (a give_vehicle of a boat in its rewards or begin actions), else behind the story mission that
+ * leads into the district, else the last one before the finale, else it is open.
+ */
+function skyCrossing(e: Edge, story: Quest[], vehicles: readonly Pick<Vehicle, "id" | "kind">[], fix: (m: string) => void): void {
+  const g = e.c.gate!;
+  if (vehicles.some((v) => v.kind === "hover")) {
+    g.ref = "hover";
+    fix(`open world: the way into ${e.to} crossed open sky by boat; it needs a hover vehicle now`);
+    return;
+  }
+  const boats = new Set(vehicles.filter((v) => v.kind === "boat").map((v) => v.id));
+  const gives = (q: Quest) => [...q.rewards, ...q.stages.flatMap((st) => st.begin ?? [])].some((a) => a.do === "give_vehicle" && boats.has(a.ref));
+  const q = story.find(gives) ?? story.find((x) => x.stages.some((st) => st.objective.ref === e.to || st.objective.to === e.to)) ?? story[Math.max(0, story.length - 2)];
+  if (q) e.c.gate = { kind: "quest", ref: q.id, n: 1 };
+  else delete e.c.gate;
+  fix(`open world: the way into ${e.to} crossed open sky by boat and the game has no hover vehicle; it is a bridge ${q ? `shut until mission ${q.id} is done` : "open from the start"}`);
 }
 
 /** Raise abundance on the blocks that supply an item V1's estimate finds short (up to tier 5). */

@@ -31,7 +31,7 @@
  * material is `terrain:<biome>:sky` (finish.ts), which tells a renderer to draw
  * the void and the islands' undersides instead of a water bed and surface.
  */
-import { Tile, type RoadGraph } from "@gen/spec";
+import { Tile, type Region, type RoadGraph } from "@gen/spec";
 import { valueNoise } from "./noise";
 import { BORDER, N4, S, dist, type Crossing, type District, type Gate, type OpenGen } from "./gen";
 import { chooseEdge, corridorTile, crossingWidth, sealBlock } from "./seals";
@@ -47,6 +47,14 @@ export const AIRY = new Set(["sky_islands"]);
 export const BRIDGE_HALF = 4;
 /** How far a crossing's corridor runs into each island, from the border line. */
 const REACH = BRIDGE_HALF + 4;
+
+/**
+ * Does this spec build open-sky channels (islands with a district of an airy biome)? The one reading of the
+ * rule, shared by the generator, compile (a crossing by boat over sky asks for a hover vehicle) and verify.
+ */
+export function skyChannels(spec: { open?: { layout?: string }; regions: readonly Pick<Region, "layout" | "biome">[] }): boolean {
+  return spec.open?.layout === "islands" && spec.regions.some((r) => r.layout === "top_open" && AIRY.has(r.biome));
+}
 
 export function isIslands(g: Pick<OpenGen, "spec">): boolean {
   return g.spec.open?.layout === "islands";
