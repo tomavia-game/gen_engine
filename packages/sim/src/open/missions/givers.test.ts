@@ -66,6 +66,27 @@ describe("E by a giver", () => {
   });
 });
 
+describe("E by the person the guide sends the player to", () => {
+  it("is theirs even with another person standing much nearer (round B: the nearer one took E for two minutes)", () => {
+    const g = game();
+    const people = live(g).filter((e) => e.kind === "npc" && e.active && e.alive);
+    const target = people[0]!;
+    const other = people.find((e) => e !== target)!;
+    expect(target && other).toBeTruthy();
+    // The player a step from the target, the other person almost on top of the player.
+    place(g, target.x, target.y + 1.1);
+    other.x = g.player.x + 0.25;
+    other.y = g.player.y;
+    run(g, 2);
+    const quests = g.d.state.quests as unknown as { state: string; target?: { entity: number; area: string } }[];
+    quests.push({ ...(quests[0] ?? {}), state: "active", target: { entity: target.id, area: g.area.id } });
+    run(g, 1, { buttons: Button.Interact });
+    run(g, 2);
+    expect(g.state.mode).toBe("dialogue");
+    expect(g.state.dialogue?.who).toBe(target.ref);
+  });
+});
+
 describe("a delivered vehicle", () => {
   it("moves off the giver's door once the player gets out", () => {
     const g = game((s) => {
