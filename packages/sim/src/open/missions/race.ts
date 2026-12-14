@@ -118,10 +118,34 @@ export function raceRouteOf(g: Game, o: Objective, from: Pt, tier = 1): Pt[] {
   return raceRoute(a, s, { x: end.x, y: end.y }, raceMinRoute(tier), raceDistricts(a, [o.ref, o.to], [s, end]));
 }
 
-/** The checkpoints of a race objective, spaced along its route. */
+/** Finer steps a checkpoint may move along the route to stay clear of the start line. */
+const NUDGE = 4;
+
+/**
+ * The checkpoints of a race objective, spaced along its route. A lap comes back past the start: a checkpoint
+ * before the finish that would sit on the start line moves a little along the route, so passing the start
+ * never counts the next one as well.
+ */
 export function raceGates(g: Game, o: Objective, from: Pt, tier = 1): Pt[] {
   const route = raceRouteOf(g, o, from, tier);
-  return route.length ? alongPath(route, Math.max(1, o.n)) : [];
+  if (!route.length) return [];
+  const n = Math.max(1, o.n);
+  const fine = alongPath(route, n * NUDGE);
+  const s = route[0]!;
+  const clear = (p: Pt) => Math.hypot(p.x - s.x, p.y - s.y) > MISSION.arriveRadius * 3;
+  const out: Pt[] = [];
+  for (let i = 0; i < n; i++) {
+    const at = (i + 1) * NUDGE - 1;
+    let pick = fine[at]!;
+    if (i < n - 1 && !clear(pick)) for (let j = 1; j < NUDGE; j++) {
+      const c = fine[at + j] ?? fine[at - j];
+      if (c && clear(c)) { pick = c; break; }
+      const b = fine[at - j];
+      if (b && clear(b)) { pick = b; break; }
+    }
+    out.push(pick);
+  }
+  return out;
 }
 
 /** The reward tier of the mission a race belongs to. */
