@@ -1267,6 +1267,126 @@
  ],
  "runs": [
   {
+   "id": "elements--gpt-6-luna--20261214-9d2ca06",
+   "file": "runs/elements/gpt-6-luna--20261214-9d2ca06.json",
+   "suite": "elements",
+   "subject": {
+    "kind": "text",
+    "id": "gpt-6-luna",
+    "label": "GPT-6 Luna",
+    "provider": "openai",
+    "models": {
+     "model": "gpt-6-luna"
+    }
+   },
+   "date": "2026-12-14T07:39:21.049Z",
+   "commit": "9d2ca068279691cd0773efc36b90e4a706825d8c",
+   "runner": "workspace",
+   "reps": 2,
+   "items": 3,
+   "okItems": 3,
+   "spendUsd": 0.003,
+   "latest": false,
+   "summary": {
+    "archetypeFit": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 3
+    },
+    "controlVerified": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 3
+    },
+    "customBehaviors": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 3
+    },
+    "dollars": {
+     "mean": 0.001001,
+     "min": 0.000958,
+     "max": 0.001061,
+     "n": 3
+    },
+    "genSeconds": {
+     "mean": 4.97,
+     "min": 4.47,
+     "max": 5.82,
+     "n": 3
+    },
+    "offered": {
+     "mean": 6,
+     "min": 6,
+     "max": 6,
+     "n": 3
+    },
+    "ok": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 3
+    },
+    "picks": {
+     "mean": 1.333333,
+     "min": 1,
+     "max": 2,
+     "n": 3
+    },
+    "picksKept": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 3
+    },
+    "picksProven": {
+     "mean": 1.333333,
+     "min": 1,
+     "max": 2,
+     "n": 3
+    },
+    "schemaValid": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 3
+    },
+    "seconds": {
+     "mean": 16.143333,
+     "min": 14.71,
+     "max": 18.94,
+     "n": 3
+    },
+    "unproven": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 3
+    },
+    "usd": {
+     "mean": 0.001,
+     "min": 0.00096,
+     "max": 0.00106,
+     "n": 3
+    },
+    "validPicks": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 3
+    },
+    "verified": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 3
+    }
+   }
+  },
+  {
    "id": "games--lineup-openai--20261214-6ee61b9",
    "file": "runs/games/lineup-openai--20261214-6ee61b9.json",
    "suite": "games",
@@ -1541,6 +1661,296 @@
      "min": 145,
      "max": 145,
      "n": 1
+    }
+   }
+  },
+  {
+   "id": "games--lineup-openai--20261214-7e3a5b0",
+   "file": "runs/games/lineup-openai--20261214-7e3a5b0.json",
+   "suite": "games",
+   "subject": {
+    "kind": "lineup",
+    "id": "lineup-openai",
+    "label": "OpenAI (Luna, 6.2 Sol, 6.2 Astra)",
+    "provider": "openai",
+    "models": {
+     "small": "openai:gpt-6-luna",
+     "mid": "openai:gpt-6.2-sol",
+     "top": "openai:gpt-6.2-astra"
+    }
+   },
+   "date": "2026-12-14T07:28:36.932Z",
+   "commit": "7e3a5b07258746055462bf20f0d182e07698eae4",
+   "runner": "workspace",
+   "reps": 1,
+   "items": 3,
+   "okItems": 3,
+   "spendUsd": 2.5585,
+   "latest": false,
+   "summary": {
+    "calls": {
+     "mean": 19,
+     "min": 15,
+     "max": 26,
+     "n": 3
+    },
+    "checklistPassed": {
+     "mean": 0.926,
+     "min": 0.778,
+     "max": 1,
+     "n": 3
+    },
+    "compileRepairs": {
+     "mean": 2.666667,
+     "min": 0,
+     "max": 7,
+     "n": 3
+    },
+    "comprehensionPassed": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 3
+    },
+    "cuts": {
+     "mean": 5,
+     "min": 0,
+     "max": 10,
+     "n": 3
+    },
+    "decorCount": {
+     "mean": 512,
+     "min": 46,
+     "max": 1082,
+     "n": 3
+    },
+    "decorPer1000Tiles": {
+     "mean": 19.050333,
+     "min": 11.409,
+     "max": 31.455,
+     "n": 3
+    },
+    "degradedStages": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 3
+    },
+    "distinctAssets": {
+     "mean": 216,
+     "min": 115,
+     "max": 318,
+     "n": 3
+    },
+    "distinctDecorSlots": {
+     "mean": 32.333333,
+     "min": 11,
+     "max": 50,
+     "n": 3
+    },
+    "entityKinds": {
+     "mean": 14.666667,
+     "min": 7,
+     "max": 21,
+     "n": 3
+    },
+    "errorsBefore": {
+     "mean": 2,
+     "min": 1,
+     "max": 3,
+     "n": 3
+    },
+    "errorsShipped": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 3
+    },
+    "failedCalls": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 3
+    },
+    "firstRunErrors": {
+     "mean": 2,
+     "min": 1,
+     "max": 3,
+     "n": 3
+    },
+    "fullRuns": {
+     "mean": 9,
+     "min": 3,
+     "max": 18,
+     "n": 3
+    },
+    "gameSeconds": {
+     "mean": 173.8,
+     "min": 126.9,
+     "max": 251.2,
+     "n": 3
+    },
+    "gameUsd": {
+     "mean": 0.852827,
+     "min": 0.55034,
+     "max": 1.39492,
+     "n": 3
+    },
+    "ladderSteps": {
+     "mean": 3.666667,
+     "min": 0,
+     "max": 6,
+     "n": 3
+    },
+    "ok": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 3
+    },
+    "passedFirstTime": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 3
+    },
+    "pipelineSeconds": {
+     "mean": 169.433333,
+     "min": 123.7,
+     "max": 245.7,
+     "n": 3
+    },
+    "regionsAuthored": {
+     "mean": 4.333333,
+     "min": 3,
+     "max": 6,
+     "n": 3
+    },
+    "regionsKept": {
+     "mean": 3.333333,
+     "min": 1,
+     "max": 6,
+     "n": 3
+    },
+    "regionsKeptShare": {
+     "mean": 0.75,
+     "min": 0.25,
+     "max": 1,
+     "n": 3
+    },
+    "repairRounds": {
+     "mean": 0.666667,
+     "min": 0,
+     "max": 1,
+     "n": 3
+    },
+    "retries": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 3
+    },
+    "schemaSlips": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 3
+    },
+    "seconds": {
+     "mean": 173.8,
+     "min": 126.9,
+     "max": 251.2,
+     "n": 3
+    },
+    "shipped": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 3
+    },
+    "slotsGenerated": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 3
+    },
+    "slotsMissing": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 3
+    },
+    "slotsResolved": {
+     "mean": 114.333333,
+     "min": 44,
+     "max": 191,
+     "n": 3
+    },
+    "staticRemovals": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 3
+    },
+    "storyMissionsAuthored": {
+     "mean": 10,
+     "min": 10,
+     "max": 10,
+     "n": 1
+    },
+    "storyMissionsKept": {
+     "mean": 9,
+     "min": 9,
+     "max": 9,
+     "n": 1
+    },
+    "textIssuesAfter": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 3
+    },
+    "textIssuesBefore": {
+     "mean": 0.333333,
+     "min": 0,
+     "max": 1,
+     "n": 3
+    },
+    "tokensOut": {
+     "mean": 21032.666667,
+     "min": 14796,
+     "max": 31194,
+     "n": 3
+    },
+    "truncatedCalls": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 3
+    },
+    "usd": {
+     "mean": 0.852827,
+     "min": 0.55034,
+     "max": 1.39492,
+     "n": 3
+    },
+    "warnsBefore": {
+     "mean": 6,
+     "min": 2,
+     "max": 8,
+     "n": 3
+    },
+    "warnsShipped": {
+     "mean": 8.666667,
+     "min": 4,
+     "max": 13,
+     "n": 3
+    },
+    "worldComplexity": {
+     "mean": 281.666667,
+     "min": 144,
+     "max": 403,
+     "n": 3
     }
    }
   },
@@ -2514,6 +2924,692 @@
    }
   },
   {
+   "id": "match--gpt-6-luna--20261214-07a5f16",
+   "file": "runs/match/gpt-6-luna--20261214-07a5f16.json",
+   "suite": "match",
+   "subject": {
+    "kind": "text",
+    "id": "gpt-6-luna",
+    "label": "GPT-6 Luna",
+    "provider": "openai",
+    "models": {
+     "model": "gpt-6-luna"
+    }
+   },
+   "date": "2026-12-14T07:30:04.761Z",
+   "commit": "07a5f16f459d441478eca439462b7cabd584425f",
+   "runner": "workspace",
+   "reps": 2,
+   "items": 12,
+   "okItems": 12,
+   "spendUsd": 0.0183,
+   "latest": true,
+   "summary": {
+    "baselineAgreement": {
+     "mean": 0.77535,
+     "min": 0.5122,
+     "max": 0.907,
+     "n": 12
+    },
+    "changed": {
+     "mean": 11.916667,
+     "min": 5,
+     "max": 22,
+     "n": 12
+    },
+    "dollars": {
+     "mean": 0.001521,
+     "min": 0.000812,
+     "max": 0.002143,
+     "n": 12
+    },
+    "duplicateSprites": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 12
+    },
+    "eraMismatch": {
+     "mean": 0.916667,
+     "min": 0,
+     "max": 4,
+     "n": 12
+    },
+    "goldAgreement": {
+     "mean": 0.940683,
+     "min": 0.8049,
+     "max": 1,
+     "n": 12
+    },
+    "mismatches": {
+     "mean": 0.916667,
+     "min": 0,
+     "max": 4,
+     "n": 12
+    },
+    "modelSeconds": {
+     "mean": 6.682583,
+     "min": 4.249,
+     "max": 8.156,
+     "n": 12
+    },
+    "ok": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 12
+    },
+    "schemaValid": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 12
+    },
+    "seconds": {
+     "mean": 7.46,
+     "min": 5.07,
+     "max": 9.31,
+     "n": 12
+    },
+    "slots": {
+     "mean": 35.5,
+     "min": 18,
+     "max": 52,
+     "n": 12
+    },
+    "tagOverlap": {
+     "mean": 0.164017,
+     "min": 0.0986,
+     "max": 0.2423,
+     "n": 12
+    },
+    "usd": {
+     "mean": 0.001521,
+     "min": 0.00081,
+     "max": 0.00214,
+     "n": 12
+    },
+    "validIds": {
+     "mean": 0.901725,
+     "min": 0.8269,
+     "max": 1,
+     "n": 12
+    }
+   }
+  },
+  {
+   "id": "match--gpt-6.1-terra--20261214-07a5f16",
+   "file": "runs/match/gpt-6.1-terra--20261214-07a5f16.json",
+   "suite": "match",
+   "subject": {
+    "kind": "text",
+    "id": "gpt-6.1-terra",
+    "label": "GPT-6.1 Terra",
+    "provider": "openai",
+    "models": {
+     "model": "gpt-6.1-terra"
+    }
+   },
+   "date": "2026-12-14T07:32:10.945Z",
+   "commit": "07a5f16f459d441478eca439462b7cabd584425f",
+   "runner": "workspace",
+   "reps": 2,
+   "items": 12,
+   "okItems": 12,
+   "spendUsd": 0.015,
+   "usdEstimated": true,
+   "latest": true,
+   "summary": {
+    "baselineAgreement": {
+     "mean": 0.77535,
+     "min": 0.5122,
+     "max": 0.907,
+     "n": 12
+    },
+    "changed": {
+     "mean": 10.583333,
+     "min": 4,
+     "max": 24,
+     "n": 12
+    },
+    "dollars": {
+     "mean": 0.001249,
+     "min": 0.00044,
+     "max": 0.002063,
+     "n": 12
+    },
+    "duplicateSprites": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 12
+    },
+    "eraMismatch": {
+     "mean": 0.666667,
+     "min": 0,
+     "max": 2,
+     "n": 12
+    },
+    "goldAgreement": {
+     "mean": 0.944325,
+     "min": 0.8537,
+     "max": 1,
+     "n": 12
+    },
+    "mismatches": {
+     "mean": 0.666667,
+     "min": 0,
+     "max": 2,
+     "n": 12
+    },
+    "modelSeconds": {
+     "mean": 10.935917,
+     "min": 5.941,
+     "max": 15.802,
+     "n": 12
+    },
+    "ok": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 12
+    },
+    "schemaValid": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 12
+    },
+    "seconds": {
+     "mean": 11.914167,
+     "min": 6.73,
+     "max": 16.64,
+     "n": 12
+    },
+    "slots": {
+     "mean": 35.5,
+     "min": 18,
+     "max": 52,
+     "n": 12
+    },
+    "tagOverlap": {
+     "mean": 0.16645,
+     "min": 0.0968,
+     "max": 0.2488,
+     "n": 12
+    },
+    "usd": {
+     "mean": 0.001249,
+     "min": 0.00044,
+     "max": 0.00206,
+     "n": 12
+    },
+    "validIds": {
+     "mean": 0.836642,
+     "min": 0.6667,
+     "max": 0.9444,
+     "n": 12
+    }
+   }
+  },
+  {
+   "id": "match--gpt-6.2-astra--20261214-07a5f16",
+   "file": "runs/match/gpt-6.2-astra--20261214-07a5f16.json",
+   "suite": "match",
+   "subject": {
+    "kind": "text",
+    "id": "gpt-6.2-astra",
+    "label": "GPT-6.2 Astra",
+    "provider": "openai",
+    "models": {
+     "model": "gpt-6.2-astra"
+    }
+   },
+   "date": "2026-12-14T07:33:23.984Z",
+   "commit": "07a5f16f459d441478eca439462b7cabd584425f",
+   "runner": "workspace",
+   "reps": 2,
+   "items": 12,
+   "okItems": 12,
+   "spendUsd": 1.3751,
+   "latest": true,
+   "summary": {
+    "baselineAgreement": {
+     "mean": 0.77535,
+     "min": 0.5122,
+     "max": 0.907,
+     "n": 12
+    },
+    "changed": {
+     "mean": 12.083333,
+     "min": 5,
+     "max": 25,
+     "n": 12
+    },
+    "dollars": {
+     "mean": 0.114595,
+     "min": 0.058528,
+     "max": 0.16984,
+     "n": 12
+    },
+    "duplicateSprites": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 12
+    },
+    "eraMismatch": {
+     "mean": 1,
+     "min": 0,
+     "max": 3,
+     "n": 12
+    },
+    "goldAgreement": {
+     "mean": 0.948833,
+     "min": 0.8537,
+     "max": 1,
+     "n": 12
+    },
+    "mismatches": {
+     "mean": 1,
+     "min": 0,
+     "max": 3,
+     "n": 12
+    },
+    "modelSeconds": {
+     "mean": 11.975167,
+     "min": 6.684,
+     "max": 17.878,
+     "n": 12
+    },
+    "ok": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 12
+    },
+    "schemaValid": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 12
+    },
+    "seconds": {
+     "mean": 13.055833,
+     "min": 7.99,
+     "max": 19.06,
+     "n": 12
+    },
+    "slots": {
+     "mean": 35.5,
+     "min": 18,
+     "max": 52,
+     "n": 12
+    },
+    "tagOverlap": {
+     "mean": 0.164908,
+     "min": 0.0929,
+     "max": 0.247,
+     "n": 12
+    },
+    "usd": {
+     "mean": 0.114595,
+     "min": 0.05853,
+     "max": 0.16984,
+     "n": 12
+    },
+    "validIds": {
+     "mean": 0.8764,
+     "min": 0.8269,
+     "max": 0.9444,
+     "n": 12
+    }
+   }
+  },
+  {
+   "id": "match--gpt-6.2-sol--20261214-07a5f16",
+   "file": "runs/match/gpt-6.2-sol--20261214-07a5f16.json",
+   "suite": "match",
+   "subject": {
+    "kind": "text",
+    "id": "gpt-6.2-sol",
+    "label": "GPT-6.2 Sol",
+    "provider": "openai",
+    "models": {
+     "model": "gpt-6.2-sol"
+    }
+   },
+   "date": "2026-12-14T07:30:52.330Z",
+   "commit": "07a5f16f459d441478eca439462b7cabd584425f",
+   "runner": "workspace",
+   "reps": 2,
+   "items": 12,
+   "okItems": 12,
+   "spendUsd": 0.3446,
+   "latest": true,
+   "summary": {
+    "baselineAgreement": {
+     "mean": 0.77535,
+     "min": 0.5122,
+     "max": 0.907,
+     "n": 12
+    },
+    "changed": {
+     "mean": 11.083333,
+     "min": 3,
+     "max": 24,
+     "n": 12
+    },
+    "dollars": {
+     "mean": 0.028716,
+     "min": 0.014632,
+     "max": 0.04241,
+     "n": 12
+    },
+    "duplicateSprites": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 12
+    },
+    "eraMismatch": {
+     "mean": 0.833333,
+     "min": 0,
+     "max": 3,
+     "n": 12
+    },
+    "goldAgreement": {
+     "mean": 0.9481,
+     "min": 0.8537,
+     "max": 1,
+     "n": 12
+    },
+    "mismatches": {
+     "mean": 0.833333,
+     "min": 0,
+     "max": 3,
+     "n": 12
+    },
+    "modelSeconds": {
+     "mean": 11.71025,
+     "min": 6.634,
+     "max": 16.925,
+     "n": 12
+    },
+    "ok": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 12
+    },
+    "schemaValid": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 12
+    },
+    "seconds": {
+     "mean": 12.790833,
+     "min": 7.37,
+     "max": 18.02,
+     "n": 12
+    },
+    "slots": {
+     "mean": 35.5,
+     "min": 18,
+     "max": 52,
+     "n": 12
+    },
+    "tagOverlap": {
+     "mean": 0.165267,
+     "min": 0.0929,
+     "max": 0.2475,
+     "n": 12
+    },
+    "usd": {
+     "mean": 0.028716,
+     "min": 0.01463,
+     "max": 0.04241,
+     "n": 12
+    },
+    "validIds": {
+     "mean": 0.866917,
+     "min": 0.8077,
+     "max": 0.9444,
+     "n": 12
+    }
+   }
+  },
+  {
+   "id": "match--gpt-6.3-astra--20261214-07a5f16",
+   "file": "runs/match/gpt-6.3-astra--20261214-07a5f16.json",
+   "suite": "match",
+   "subject": {
+    "kind": "text",
+    "id": "gpt-6.3-astra",
+    "label": "GPT-6.3 Astra",
+    "provider": "openai",
+    "models": {
+     "model": "gpt-6.3-astra"
+    }
+   },
+   "date": "2026-12-14T07:34:45.002Z",
+   "commit": "07a5f16f459d441478eca439462b7cabd584425f",
+   "runner": "workspace",
+   "reps": 2,
+   "items": 12,
+   "okItems": 12,
+   "spendUsd": 0.0137,
+   "usdEstimated": true,
+   "latest": true,
+   "summary": {
+    "baselineAgreement": {
+     "mean": 0.77535,
+     "min": 0.5122,
+     "max": 0.907,
+     "n": 12
+    },
+    "changed": {
+     "mean": 11.916667,
+     "min": 5,
+     "max": 25,
+     "n": 12
+    },
+    "dollars": {
+     "mean": 0.001143,
+     "min": 0.000414,
+     "max": 0.002067,
+     "n": 12
+    },
+    "duplicateSprites": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 12
+    },
+    "eraMismatch": {
+     "mean": 1,
+     "min": 0,
+     "max": 3,
+     "n": 12
+    },
+    "goldAgreement": {
+     "mean": 0.957525,
+     "min": 0.8537,
+     "max": 1,
+     "n": 12
+    },
+    "mismatches": {
+     "mean": 1,
+     "min": 0,
+     "max": 3,
+     "n": 12
+    },
+    "modelSeconds": {
+     "mean": 11.333833,
+     "min": 6.383,
+     "max": 16.199,
+     "n": 12
+    },
+    "ok": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 12
+    },
+    "schemaValid": {
+     "mean": 1,
+     "min": 1,
+     "max": 1,
+     "n": 12
+    },
+    "seconds": {
+     "mean": 12.286667,
+     "min": 7.59,
+     "max": 17.3,
+     "n": 12
+    },
+    "slots": {
+     "mean": 35.5,
+     "min": 18,
+     "max": 52,
+     "n": 12
+    },
+    "tagOverlap": {
+     "mean": 0.164517,
+     "min": 0.0929,
+     "max": 0.247,
+     "n": 12
+    },
+    "usd": {
+     "mean": 0.001143,
+     "min": 0.00041,
+     "max": 0.00207,
+     "n": 12
+    },
+    "validIds": {
+     "mean": 0.871717,
+     "min": 0.8077,
+     "max": 0.9444,
+     "n": 12
+    }
+   }
+  },
+  {
+   "id": "match--subq-savant-1.4--20261214-07a5f16",
+   "file": "runs/match/subq-savant-1.4--20261214-07a5f16.json",
+   "suite": "match",
+   "subject": {
+    "kind": "text",
+    "id": "subq-savant-1.4",
+    "label": "SubQ Savant 1.4",
+    "provider": "subq",
+    "models": {
+     "model": "subq-savant-1.4"
+    }
+   },
+   "date": "2026-12-14T07:36:00.788Z",
+   "commit": "07a5f16f459d441478eca439462b7cabd584425f",
+   "runner": "workspace",
+   "reps": 2,
+   "items": 12,
+   "okItems": 11,
+   "spendUsd": 0.0278,
+   "latest": true,
+   "summary": {
+    "baselineAgreement": {
+     "mean": 0.77535,
+     "min": 0.5122,
+     "max": 0.907,
+     "n": 12
+    },
+    "changed": {
+     "mean": 13.090909,
+     "min": 7,
+     "max": 28,
+     "n": 11
+    },
+    "dollars": {
+     "mean": 0.002316,
+     "min": 0,
+     "max": 0.003997,
+     "n": 12
+    },
+    "duplicateSprites": {
+     "mean": 0,
+     "min": 0,
+     "max": 0,
+     "n": 11
+    },
+    "eraMismatch": {
+     "mean": 1.272727,
+     "min": 0,
+     "max": 4,
+     "n": 11
+    },
+    "goldAgreement": {
+     "mean": 0.955136,
+     "min": 0.8537,
+     "max": 1,
+     "n": 11
+    },
+    "mismatches": {
+     "mean": 1.272727,
+     "min": 0,
+     "max": 4,
+     "n": 11
+    },
+    "modelSeconds": {
+     "mean": 31.203167,
+     "min": 8.901,
+     "max": 60.004,
+     "n": 12
+    },
+    "ok": {
+     "mean": 0.916667,
+     "min": 0,
+     "max": 1,
+     "n": 12
+    },
+    "schemaValid": {
+     "mean": 0.916667,
+     "min": 0,
+     "max": 1,
+     "n": 12
+    },
+    "seconds": {
+     "mean": 32.091667,
+     "min": 10.13,
+     "max": 60.9,
+     "n": 12
+    },
+    "slots": {
+     "mean": 35.5,
+     "min": 18,
+     "max": 52,
+     "n": 12
+    },
+    "tagOverlap": {
+     "mean": 0.168355,
+     "min": 0.097,
+     "max": 0.2432,
+     "n": 11
+    },
+    "usd": {
+     "mean": 0.002317,
+     "min": 0,
+     "max": 0.004,
+     "n": 12
+    },
+    "validIds": {
+     "mean": 0.887558,
+     "min": 0,
+     "max": 1,
+     "n": 12
+    }
+   }
+  },
+  {
    "id": "vector--gpt-6-luna--20261214-7a4c85f",
    "file": "runs/vector/gpt-6-luna--20261214-7a4c85f.json",
    "suite": "vector",
@@ -3312,145 +4408,145 @@
    "commit": "6ee61b95981fb629dfa10848148d8c5bba1e47a6",
    "runner": "workspace",
    "reps": 2,
-   "items": 8,
-   "okItems": 8,
-   "spendUsd": 0.0241,
-   "latest": false,
+   "items": 16,
+   "okItems": 16,
+   "spendUsd": 0.0315,
+   "latest": true,
    "summary": {
     "bytes": {
-     "mean": 1339.5,
-     "min": 1000,
+     "mean": 1032.5,
+     "min": 328,
      "max": 2800,
-     "n": 8
+     "n": 16
     },
     "colours": {
-     "mean": 4.5,
+     "mean": 4.6875,
      "min": 3,
      "max": 6,
-     "n": 8
+     "n": 16
     },
     "complexity": {
-     "mean": 0.6943,
-     "min": 0.5214,
+     "mean": 0.636813,
+     "min": 0.5131,
      "max": 0.7784,
-     "n": 8
+     "n": 16
     },
     "dollars": {
-     "mean": 0.00301,
-     "min": 0.001109,
+     "mean": 0.001972,
+     "min": 0.000363,
      "max": 0.006814,
-     "n": 8
+     "n": 16
     },
     "edgeDensity": {
-     "mean": 0.60005,
-     "min": 0.2346,
+     "mean": 0.536506,
+     "min": 0.1392,
      "max": 0.8373,
-     "n": 8
+     "n": 16
     },
     "elements": {
-     "mean": 19,
-     "min": 11,
+     "mean": 13.9375,
+     "min": 4,
      "max": 35,
-     "n": 8
+     "n": 16
     },
     "entropy": {
-     "mean": 4.890938,
-     "min": 4.2232,
+     "mean": 4.644413,
+     "min": 3.5094,
      "max": 5.873,
-     "n": 8
+     "n": 16
     },
     "genSeconds": {
-     "mean": 73.768375,
-     "min": 23.028,
+     "mean": 48.287125,
+     "min": 9.829,
      "max": 160.394,
-     "n": 8
+     "n": 16
     },
     "insideShare": {
-     "mean": 0.985212,
+     "mean": 0.992569,
      "min": 0.9136,
      "max": 1,
-     "n": 8
+     "n": 16
     },
     "nonEmpty": {
      "mean": 1,
      "min": 1,
      "max": 1,
-     "n": 8
+     "n": 16
     },
     "ok": {
      "mean": 1,
      "min": 1,
      "max": 1,
-     "n": 8
+     "n": 16
     },
     "opaqueShare": {
-     "mean": 0.369388,
-     "min": 0.2085,
-     "max": 0.6097,
-     "n": 8
+     "mean": 0.400481,
+     "min": 0.1611,
+     "max": 0.6758,
+     "n": 16
     },
     "paletteDistance": {
      "mean": 0,
      "min": 0,
      "max": 0,
-     "n": 8
+     "n": 16
     },
     "parses": {
      "mean": 1,
      "min": 1,
      "max": 1,
-     "n": 8
+     "n": 16
     },
     "pathCommands": {
-     "mean": 25.875,
-     "min": 7,
+     "mean": 20.6875,
+     "min": 0,
      "max": 62,
-     "n": 8
+     "n": 16
     },
     "renderColours": {
-     "mean": 53,
+     "mean": 46.1875,
      "min": 24,
      "max": 74,
-     "n": 8
+     "n": 16
     },
     "renders": {
      "mean": 1,
      "min": 1,
      "max": 1,
-     "n": 8
+     "n": 16
     },
     "schemaValid": {
      "mean": 1,
      "min": 1,
      "max": 1,
-     "n": 8
+     "n": 16
     },
     "seconds": {
-     "mean": 73.79125,
-     "min": 23.05,
+     "mean": 48.305625,
+     "min": 9.84,
      "max": 160.41,
-     "n": 8
+     "n": 16
     },
     "usd": {
-     "mean": 0.00301,
-     "min": 0.00111,
+     "mean": 0.001971,
+     "min": 0.00036,
      "max": 0.00681,
-     "n": 8
+     "n": 16
     },
     "valid": {
      "mean": 1,
      "min": 1,
      "max": 1,
-     "n": 8
+     "n": 16
     },
     "validRenders": {
      "mean": 1,
      "min": 1,
      "max": 1,
-     "n": 8
+     "n": 16
     }
    }
   }
  ],
- "totalSpendUsd": 3.173
+ "totalSpendUsd": 7.5364
 }
