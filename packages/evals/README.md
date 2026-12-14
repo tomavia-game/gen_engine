@@ -48,6 +48,26 @@ Nine fixed briefs (`src/suites/image-gen/briefs.ts`), one per library category, 
 
 Whole games per line-up (`--lineup claude|openai|openai-next|savant`): five fixed prompts in `src/suites/games/prompts.ts` (side view, top view, open city, open survival, and a sky-islands setting the library is thin on), seed 1234, images off. Each item runs the intake and `runPipelineDetailed` with a host like the smoke script's and writes the whole record in smoke's shape to `out/raw/games/<line-up>/<item>--rep<N>.json` (replayable with `packages/pipeline/scripts/replay.ts`). `collect.ts` turns a record into the numbers (pure); `measure.ts` runs engine code on it without models (static checks of the game as written, `buildWorld`, the slot list). `metrics.ts` says what each number counts. A dry run stands the four fixture games in for generated ones, with real offline art resolution and world building. A full line-up takes about 20 minutes with Claude or OpenAI and about 40 with Savant.
 
+### References on and off (stream F)
+
+Reuse of earlier games (`docs/REFERENCES.md`) is measured with a fixed library of cards and two arms (`src/suites/games/refs.ts`):
+
+```bash
+D=/tmp/refs   # any folder outside the repository
+# 1. Library pass: games made with references off leave their cards in $D/cards.
+EVALS_DIR=$D/library EVALS_REFS_SAVE=$D/cards PIPELINE_REFERENCES=0 OPENAI_API_KEY=proxy-injected \
+  pnpm --filter @gen/evals eval games --lineup openai --items side,top --reps 1
+# 2. The arms, on the same library (read only: a measured run never writes into EVALS_REFS).
+EVALS_DIR=$D/off EVALS_REFS=$D/cards PIPELINE_REFERENCES=0   OPENAI_API_KEY=proxy-injected pnpm --filter @gen/evals eval games --lineup openai --items side,top --reps 2
+EVALS_DIR=$D/all EVALS_REFS=$D/cards PIPELINE_REFERENCES=all OPENAI_API_KEY=proxy-injected pnpm --filter @gen/evals eval games --lineup openai --items side,top --reps 2
+```
+
+- `EVALS_REFS=<dir>` gives the host `loadReferences()` with every `.json` card in the folder (as `gen.ts --refs` reads them); unset, the host has no reference methods. `EVALS_REFS_SAVE=<dir>` also writes each game's own card there (gameId `evals-<line-up>-<item>-rep<N>-<time>`, version 1); every card is kept beside the raw record as `<item>--rep<N>.reference.json` either way.
+- Set-ups ("Proven in similar games") are offered only from cards whose `outcome.human.verdict` is `ok`; check the library's cards before reading the `all` arm.
+- Columns: `refsLibrary`, `referencesOffered` (0 under `PIPELINE_REFERENCES=0`), `reuseGames`, `reusedArt`, `reusedWorldArt`, `reusedSprites`, `setupsOffered` (from the pipeline's reuse note), `humanOk` with the flag `humanVerdict`; the flag `references` is the switch (`default` when unset). Dry runs and older results have none of them.
+- The run's `inputs.hash` takes the switch and a hash of the library's card ids when either is set, so the two arms are never resumed into each other; with neither set the hash is as before.
+- Compare the arms on `errorsShipped`, `warnsShipped`, `cuts`, `shipped`, seconds and dollars. The measurement of December 2026 is in `docs/feedback/streams/a-refs-measurement/`.
+
 ## Claude runs: the `evals` workflow
 
 Edit `evals/request` (one run per line: `<suite> <model or line-up> [--reps N] [--items a,b]`) and push it to `main` or a `claude/dazzling-turing-xmvez6*` branch. `.github/workflows/evals.yml` checks each line (`scripts/request.ts`, `src/request.ts`; anything unknown rejects the line), runs the good ones one at a time, rebuilds the index, uploads `out/raw` as a seven-day artifact and commits `evals/` and `apps/web/public/eval-samples/` back with `[skip ci]`. Check a request locally with `npx tsx scripts/request.ts ../../evals/request` (prints the commands, runs nothing).
