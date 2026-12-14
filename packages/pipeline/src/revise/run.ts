@@ -37,7 +37,7 @@ import type { RunDeps } from "../run";
 import { acceptRevision } from "./accept";
 import { reviseAssets } from "./assets";
 import { diffSpecs, type DiffOptions } from "./diff";
-import { coverLines } from "./cover";
+import { coverParts } from "./cover";
 import { holdDirection } from "./direction";
 import { alreadyLines } from "./already";
 import { areasOfPath, confineCheck, diffById, type DiffEntry } from "./confine";
@@ -140,21 +140,28 @@ export function sectionsOf(spec: GameSpec): Sections {
   return { brief: d.brief, skeleton: d.skeleton, narrative: d.narrative, encounters: d.encounters, tables: d.tables, ...(d.open ? { open: d.open } : {}) };
 }
 
-/** Lines of "what changed", capped as the history keeps them; what does not fit is counted in the last line ("And 3 more changes."). */
-function capLines(lines: string[]): string[] {
-  return capChangeLines(lines);
+/** Lines of "what changed", capped once as the history keeps them: `always` lines first and never folded (capChangeLines). */
+function capLines(ordinary: string[], always: string[] = []): string[] {
+  return capChangeLines(ordinary, { always });
 }
 
+/** diff.ts's line for a map laid out again: never folded. */
+const MAP_LINE = /laid out again|new seed|rebuilt/i;
+
 /**
- * The change list (cover.ts, direction.ts, already.ts): diff.ts's lines, then a generic line for every change they
- * leave silent, the balance multipliers included; a rename to the name a thing already has is said on its own line
- * first, and is the reason when nothing else changed.
+ * The change list (cover.ts, answer.ts, already.ts, truth.ts, settle.ts), capped once (review of round C, B2 and M1).
+ * Lines that say what was not done or what the game lacks, the truth gate's corrections, re-balances, balance that
+ * moved, a map laid out again and settles come first and are never folded; diff.ts's other lines, the other cover
+ * lines and the proof fill what is left. Empty when nothing in the game changed: the request's own lines (`said`)
+ * and the settles alone are not a change.
  */
-function changeList(before: GameSpec, after: GameSpec, own: string[], tail: string[], balance: { before: Record<string, number>; after: Record<string, number> }, already: string[]): { changes: string[]; unchanged: string } {
-  const generic = coverLines(before, after, [...own, ...tail], { balanceBefore: balance.before, balanceAfter: balance.after });
-  const unchanged = already.length ? already.join(" ") : "Your game already works that way, so nothing was changed.";
-  const lines = [...own, ...generic, ...tail];
-  return { changes: lines.length ? capLines([...already, ...lines]) : [], unchanged };
+function changeList(before: GameSpec, after: GameSpec, l: { said: string[]; always: string[]; own: string[]; tail: string[]; settled?: string[] }, balance: { before: Record<string, number>; after: Record<string, number> }): { changes: string[] } {
+  const cover = coverParts(before, after, [...l.said, ...l.always, ...l.own, ...l.tail], { balanceBefore: balance.before, balanceAfter: balance.after });
+  const map = l.own.filter((x) => MAP_LINE.test(x));
+  const ordinary = [...l.own.filter((x) => !MAP_LINE.test(x)), ...cover.other, ...l.tail];
+  const always = [...l.always, ...cover.balance, ...map];
+  if (!ordinary.length && !always.length) return { changes: [] };
+  return { changes: capLines(ordinary, [...l.said, ...always, ...(l.settled ?? [])]) };
 }
 
 const REMOVE_WORDS = /\b(remove|delete|get rid of|cut|drop|take out|without)\b/i;
@@ -342,7 +349,10 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
     const fixedByTruth = carriedPaths(edited, after);
     const held = holdDirection(before, after, tri.balance, input.bundle.balance ?? {}, d.balance);
     if (held.reason) return done({ outcome: "unproven", reason: held.reason, suggestions: [...SUGGEST.smaller], ...(d.report ? { report: d.report } : {}) }, { ladder: "direct" });
-    const { changes } = changeList(before, after, [...told.first, ...diffSpecs(before, after, { bossFeel: bossFeel(d.bias, d.carried) }), ...truth.lines, ...told.last], [...(tri.balance.length ? proofLines(after, d.report, d.checks) : []), ...retunedLines(after, d.retuned), ...also, ...reviewLine()], { before: input.bundle.balance ?? {}, after: held.balance }, already);
+    const { changes } = changeList(before, after, {
+      said: [...told.first, ...already], always: [...truth.lines, ...told.last, ...also, ...retunedLines(after, d.retuned), ...reviewLine()],
+      own: diffSpecs(before, after, { bossFeel: bossFeel(d.bias, d.carried) }), tail: tri.balance.length ? proofLines(after, d.report, d.checks) : [],
+    }, { before: input.bundle.balance ?? {}, after: held.balance });
     if (!changes.length || nothing(changes)) return done({ outcome: "unchanged", reason: nothingChanged, suggestions: [...SUGGEST.unchanged] }, { ladder: "direct" });
     const outside = confineCheck(before, after, areas).outside.filter((o) => !reviewPaths.has(o.path) && !fixedByTruth.has(o.path));
     if (outside.length) {
@@ -540,7 +550,8 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   Object.assign(after, truth.spec);
   const held = holdDirection(base, after, tri.balance, input.bundle.balance ?? {}, balance);
   if (held.reason) return done({ outcome: "unproven", reason: held.reason, suggestions: [...SUGGEST.smaller], report: rr.report }, { ladder: rr.ladder.path });
-  const listed = changeList(base, after, [...told.first, ...diffSpecs(base, after, feel), ...truth.lines, ...told.last], reviewLine(), { before: input.bundle.balance ?? {}, after: held.balance }, already);
+  // Each settle that changed the stored game is named, never folded by the cap; the list is capped once, here.
+  const listed = changeList(base, after, { said: [...told.first, ...already], always: [...truth.lines, ...told.last, ...reviewLine()], own: diffSpecs(base, after, feel), tail: [], settled: settled.lines }, { before: input.bundle.balance ?? {}, after: held.balance });
   const own = listed.changes;
   if (!own.length || nothing(own)) return done({ outcome: "unchanged", reason: nothingChanged, suggestions: [...SUGGEST.unchanged] }, { ladder: rr.ladder.path });
   // A defect the published game already had is repaired by verification's own code fix, and that fix is not the
@@ -556,8 +567,7 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
     [["quest.activate_invalid"], /^objects\{[^}]+\}\.type$/],
   ];
   const engineFix = (path: string) => ENGINE_FIXES.some(([codes, re]) => codes.some((c) => had.has(c)) && re.test(path));
-  // Each settle that changed the stored game is named, after the creator's own changes and never cut by the cap.
-  const changes = capLines([...own.slice(0, Math.max(1, REVISION_LIMITS.changeLines - settled.lines.length)), ...settled.lines]);
+  const changes = own;
   const outside = confineCheck(base, after, areas).outside.filter((o) => !engineFix(o.path) && !reviewPaths.has(o.path) && !fixedByTruth.has(o.path));
   if (outside.length) {
     debug.outside = outside.slice(0, 20);

@@ -166,7 +166,8 @@ export function revisionNotice(job: Pick<Job, "status" | "revision" | "error">):
       published: true,
       // An old private draft keeps version 0 and stays out of the gallery: say so, so "done" is not read as "published".
       title: job.revision?.version === 0 ? "Your edit is done. Your draft was changed. It is still private and not in the gallery." : "Your edit is done.",
-      changes: clean(job.revision?.changes).slice(0, REVISION_LIMITS.changeLines),
+      // The pipeline's list is capped once and may pass changeLines with lines never folded: kept up to the safety bound.
+      changes: clean(job.revision?.changes).slice(0, REVISION_LIMITS.changeLinesMax),
       suggestions: [],
       unchanged: false,
       counted: true,

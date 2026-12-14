@@ -109,6 +109,12 @@ export function classify(d: DiffEntry, before: GameSpec, after: GameSpec, gone: 
       if (rest === ".text" || rest === ".name") return base(where, "text");
       return base(where, "objects-changed");
     }
+    if (t === "rules") return base(`rules:${id}`, !rest ? (d.before === undefined ? "added" : "removed") : "rule");
+    if (t === "behaviors") {
+      // A behaviour is what an enemy or boss does: the creator knows it by them.
+      const who = [...after.enemies, ...after.bosses].find((x) => (x as unknown as Rec).behavior === id) ?? [...before.enemies, ...before.bosses].find((x) => (x as unknown as Rec).behavior === id);
+      return base(who ? `${after.bosses.some((b) => b.id === who.id) || before.bosses.some((b) => b.id === who.id) ? "bosses" : "enemies"}:${who.id}` : `behaviors:${id}`, "behaviour");
+    }
     if (t === "dialogues") {
       const n = table(after, "npcs").find((x) => x.dialogue === id) ?? table(before, "npcs").find((x) => x.dialogue === id);
       return base(n ? `npcs:${n.id}` : "game", "speech");
@@ -124,11 +130,13 @@ export function classify(d: DiffEntry, before: GameSpec, after: GameSpec, gone: 
     }
     if (t === "npcs" && /^\.barks/.test(rest)) return base(thing, "speech");
     if (t === "npcs" && /^\.shop/.test(rest)) return base(thing, "shop");
+    if (t === "quests" && /^\.stages\[\d+\]\.timer$/.test(rest)) return base(thing, "timer", { dir: sign(d.before ?? 0, d.after ?? 0) ?? "mixed" });
     if (t === "quests" && /^\.stages/.test(rest)) return base(thing, "steps");
     if (t === "quests" && /^\.mission\.reward$/.test(rest)) return base(thing, "reward", dir ? { dir } : {});
     if (t === "regions") {
       if (/^\.connections/.test(rest)) return base(thing, "ways");
-      if (/^\.waves/.test(rest)) return base(thing, "waves", /\.count$/.test(rest) && dir ? { dir } : {});
+      if (/^\.waves\.count$/.test(rest)) return base(thing, "wave-count", dir ? { dir } : { dir: "mixed" });
+      if (/^\.waves/.test(rest)) return base(thing, "waves");
       if (/^\.enemies/.test(rest)) return base(thing, "enemies");
       if (/^\.landmarks/.test(rest)) return base(thing, "landmarks");
       if (/^\.(biome|layout)$/.test(rest)) return base(thing, "layout");
@@ -146,6 +154,7 @@ export function classify(d: DiffEntry, before: GameSpec, after: GameSpec, gone: 
   if (d.path === "meta.tagline") return base("game", "tagline");
   if (/^win\.(kind|ref|n)$/.test(d.path)) return base("game", "win");
   if (d.path === "meta.difficulty") return base("game", "balance:difficulty", { dir: ({ relaxed: 0, standard: 1, tough: 2 } as Rec)[String(d.after)]! > ({ relaxed: 0, standard: 1, tough: 2 } as Rec)[String(d.before)]! ? "up" : "down" });
+  if (d.path === "lose.timeLimit") return base("game", "time-limit", { dir: sign(d.before, d.after) ?? "mixed" });
   if (/^lose\./.test(d.path) && !/\.text$/.test(d.path)) return base("game", "lose", dir ? { dir } : {});
   if (head === "player" && /\.look/.test(d.path)) return base(thing, "look");
   if (isText && (areasOfPath(d.path) as string[]).includes("text")) return base(thing, "text");
@@ -188,9 +197,34 @@ export function changesOf(before: GameSpec, after: GameSpec, o: CoverOptions = {
   return [...out, ...balanceChanges(before, after, o)];
 }
 
+/** A rule in plain words, from what fires it: "after wave 9", "when the Brass Owl is beaten". */
+function ruleWhen(spec: GameSpec, r: GameSpec["rules"][number]): string {
+  const name = (id: string) => nameOfEntry([...spec.bosses, ...spec.enemies, ...spec.regions, ...spec.items, ...spec.quests].find((x) => x.id === id) as unknown as Rec) || id.replace(/_/g, " ");
+  switch (r.on) {
+    case "wave_cleared": return r.n ? `after wave ${r.n}` : "after each wave";
+    case "game_start": return "when play begins";
+    case "enter_region": return `when you enter ${placeInSentence(name(r.ref))}`;
+    case "boss_phase": return `when ${bossInSentence(name(r.ref))} reaches a new phase`;
+    case "boss_defeated": return `when ${bossInSentence(name(r.ref))} is beaten`;
+    case "enemy_defeated": return r.ref ? `when ${bossInSentence(name(r.ref))} is beaten` : "when an enemy is beaten";
+    case "item_collected": return `when you pick up ${bossInSentence(name(r.ref))}`;
+    case "quest_done": return `when "${name(r.ref)}" is done`;
+    case "player_died": return "when you die";
+    default: return `on ${r.on.replace(/_/g, " ")}`;
+  }
+}
+
+/** A rule's words: the texts it shows (banners, toasts) and the plain "after wave 9". */
+function ruleNames(spec: GameSpec, id: string): string[] {
+  const r = spec.rules.find((x) => x.id === id);
+  return r ? [...r.do.map((a) => a.text).filter((t) => t.trim().length >= 6), ruleWhen(spec, r)] : [];
+}
+
 /** Names a line may call a thing by (before and after, without "the"). */
 function namesOf(before: GameSpec, after: GameSpec, thing: string): string[] {
   if (thing === "game") return [after.meta.title, before.meta.title, "the game", "whole game"];
+  if (thing.startsWith("rules:")) return [...ruleNames(after, thing.slice(6)), ...ruleNames(before, thing.slice(6))];
+  if (thing.startsWith("behaviors:")) return [];
   if (thing === "hero") return [after.player.name, before.player.name, "you "];
   if (thing === "world") return ["the world", "the map"];
   const [t, id] = thing.split(":") as [string, string];
@@ -202,6 +236,12 @@ function sayThing(before: GameSpec, after: GameSpec, thing: string): string {
   if (thing === "game") return "The game";
   if (thing === "hero") return "Your hero";
   if (thing === "world") return "The world";
+  if (thing.startsWith("behaviors:")) return "An enemy's behaviour";
+  if (thing.startsWith("rules:")) {
+    const id = thing.slice(6);
+    const r = after.rules.find((x) => x.id === id) ?? before.rules.find((x) => x.id === id);
+    return r ? `A rule that fires ${ruleWhen(after.rules.includes(r) ? after : before, r)}` : "A rule";
+  }
   const [t, id] = thing.split(":") as [string, string];
   const n = namesOf(before, after, thing)[0] ?? id.replace(/_/g, " ");
   if (t === "regions" || t === "properties") return cap(placeInSentence(n));
@@ -230,8 +270,10 @@ const WORDS: Record<string, RegExp> = {
   title: /called/,
   goal: /goal/,
   tagline: /tagline/,
-  win: /to win/,
-  lose: /lose|dying|die|time/,
+  win: /to win|how you win/,
+  lose: /how you lose|dying|ends the run|checkpoint/,
+  rule: /chang|now happens|differen/,
+  behaviour: /behav|differently|acts|moves/,
   "objects-added": /\b(add|added|new)\b/,
   "objects-removed": /remov/,
   "objects-changed": /chang|moved|differen/,
@@ -248,7 +290,11 @@ function says(line: string, c: Change): boolean {
     // "hits harder", "health lower": a word for the aspect beside the direction.
     return (c.dir === "up" ? UP : DOWN).test(line) && /damage|hit|health|tough|attack|strong|weak|difficult/.test(line) && !/\b(faster|slower)\b/.test(line);
   }
-  if (c.kind.startsWith("field:")) return line.includes(c.kind.slice(6)) || /chang|differen|works/.test(line);
+  // A field said by its own words, or by diff.ts's "works differently" / "behaves differently" about that thing.
+  if (c.kind.startsWith("field:")) return line.includes(c.kind.slice(6)) || (c.thing !== "game" && /differently/.test(line));
+  if (c.kind === "timer") return c.dir === "up" ? /less time|tighter|faster/.test(line) : c.dir === "down" ? /more time|longer/.test(line) : /\btime/.test(line);
+  if (c.kind === "wave-count") return c.dir === "up" ? /more waves|number of waves/.test(line) : c.dir === "down" ? /fewer waves|number of waves/.test(line) : /number of waves/.test(line);
+  if (c.kind === "time-limit") return /time limit|more time|less time/.test(line);
   if (c.kind === "added") return /\b(add|added|new)\b/.test(line);
   if (c.kind === "removed") return /remov|no longer/.test(line);
   return (WORDS[c.kind] ?? /chang/).test(line);
@@ -324,8 +370,13 @@ function phrases(cs: Change[]): string[] {
     else if (kind === "title") out.push("title changed");
     else if (kind === "goal") out.push("goal changed");
     else if (kind === "tagline") out.push("tagline changed");
-    else if (kind === "win") out.push("the way to win changed");
-    else if (kind === "lose") out.push("the way to lose changed");
+    else if (kind === "win") out.push("how you win changed");
+    else if (kind === "lose") out.push("how you lose changed");
+    else if (kind === "rule") out.push("changed");
+    else if (kind === "behaviour") out.push("behaves differently");
+    else if (kind === "timer") out.push(d === "up" ? "less time" : d === "down" ? "more time" : "its timer changed");
+    else if (kind === "wave-count") out.push(d === "up" ? "more waves" : d === "down" ? "fewer waves" : "a different number of waves");
+    else if (kind === "time-limit") out.push(d === "up" ? "more time to finish" : d === "down" ? "less time to finish" : "the time limit changed");
     else if (kind.startsWith("field:")) out.push(`${kind.slice(6)} ${dirWord(d)}`);
     else out.push("changed");
   }
@@ -337,10 +388,32 @@ function phrases(cs: Change[]): string[] {
  * "<the thing>: <what moved>." Appended after diff.ts's own lines, before the cap.
  */
 export function coverLines(before: GameSpec, after: GameSpec, lines: readonly string[], o: CoverOptions = {}): string[] {
+  const p = coverParts(before, after, lines, o);
+  return [...p.balance, ...p.other];
+}
+
+/** Kinds that each get a line of their own, never folded into the thing's other changes (review of round C, M4). */
+const SOLO = new Set(["timer", "wave-count", "time-limit", "win", "lose"]);
+
+/**
+ * coverLines in two classes: the lines for balance that moved (never folded by the cap, capChangeLines `always`)
+ * and the rest.
+ */
+export function coverParts(before: GameSpec, after: GameSpec, lines: readonly string[], o: CoverOptions = {}): { balance: string[]; other: string[] } {
   const miss = uncovered(before, after, lines, o);
   const by = new Map<string, Change[]>();
-  for (const c of miss) by.set(c.thing, [...(by.get(c.thing) ?? []), c]);
-  return [...by].map(([thing, cs]) => `${sayThing(before, after, thing)}: ${andList(phrases(cs))}.`);
+  for (const c of miss) {
+    const key = SOLO.has(c.kind) ? `${c.thing}#${c.kind}` : c.thing;
+    by.set(key, [...(by.get(key) ?? []), c]);
+  }
+  const out = { balance: [] as string[], other: [] as string[] };
+  for (const [key, cs] of by) {
+    const thing = key.split("#")[0]!;
+    const head = thing === "game" && (cs[0]!.kind === "win" || cs[0]!.kind === "lose") ? "The game" : sayThing(before, after, thing);
+    const line = `${head}: ${andList(phrases(cs))}.`;
+    (cs.some((c) => c.kind.startsWith("balance:")) ? out.balance : out.other).push(line);
+  }
+  return out;
 }
 
 /** Every path a change list leaves silent: empty when the list is complete (the test of this ruling). */
