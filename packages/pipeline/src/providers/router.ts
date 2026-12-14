@@ -5,7 +5,9 @@ import { AnthropicProvider } from "./anthropic";
 import type { CostMeter } from "./cost";
 import { OpenAIProvider } from "./openai";
 import { Semaphore, waitForCapacity } from "./limit";
-import { createSubQ, presetOf, profileOf, savantRoles, type ProviderProfile } from "./subq";
+import { openCallsFor, Pace } from "./pace";
+import type { StreamLimit } from "./stream";
+import { createSubQ, expectedTokens, presetOf, profileOf, savantRoles, type ProviderProfile } from "./subq";
 import {
   refString,
   type ImageRequest,
@@ -104,11 +106,37 @@ export function timeProfile(env: Record<string, string | undefined>): { callScal
   // A provider's speed moves (Savant answered at a third of its measured pace on 2026-12-14), so an operator
   // can restate a profiled provider's pace without a code change. Runs with no profiled role never read these.
   if (callScale > 1 || deadlineScale > 1) {
-    const over = (v: string | undefined) => (Number(v) >= 1 && Number(v) <= 8 ? Number(v) : undefined);
-    callScale = over(env.SUBQ_CALL_SCALE) ?? callScale;
-    deadlineScale = over(env.SUBQ_DEADLINE_SCALE) ?? deadlineScale;
+    callScale = overScale(env.SUBQ_CALL_SCALE) ?? callScale;
+    deadlineScale = overScale(env.SUBQ_DEADLINE_SCALE) ?? deadlineScale;
   }
   return { callScale, deadlineScale };
+}
+
+/** An operator's override, 1 to 8, or undefined. */
+function overScale(v: string | undefined): number | undefined {
+  return Number(v) >= 1 && Number(v) <= 8 ? Number(v) : undefined;
+}
+
+/**
+ * How a run measures a slow provider's pace (providers/pace.ts): the pace settings of the first text
+ * role whose profile has them, whether the operator fixed the call or deadline scale (SUBQ_CALL_SCALE,
+ * SUBQ_DEADLINE_SCALE: a fixed scale wins over the measured one), and SUBQ_MAX_OPEN, a cap on the calls
+ * one job keeps open. Undefined for every run with no such role: those never measure anything.
+ */
+export function paceProfile(env: Record<string, string | undefined>): (NonNullable<ProviderProfile["pace"]> & { maxConcurrent: number; fixedCall: boolean; fixedDeadline: boolean; maxOpen?: number }) | undefined {
+  for (const ref of Object.values(resolveRouting(env).roles)) {
+    const p = profileOf(ref);
+    if (!p?.pace) continue;
+    const maxOpen = Number(env.SUBQ_MAX_OPEN) >= 1 ? Math.floor(Number(env.SUBQ_MAX_OPEN)) : undefined;
+    return { ...p.pace, maxConcurrent: p.maxConcurrent, fixedCall: overScale(env.SUBQ_CALL_SCALE) !== undefined, fixedDeadline: overScale(env.SUBQ_DEADLINE_SCALE) !== undefined, ...(maxOpen ? { maxOpen } : {}) };
+  }
+  return undefined;
+}
+
+/** A fresh Pace for a run, or undefined when no text role is on a provider that measures one. */
+export function newPace(env: Record<string, string | undefined>): Pace | undefined {
+  const p = paceProfile(env);
+  return p ? new Pace({ tunedTokS: p.tunedTokS, assumedTokS: p.assumedTokS, maxFactor: p.maxFactor }) : undefined;
 }
 
 export interface RouterOptions {
@@ -120,6 +148,13 @@ export interface RouterOptions {
   log?: (line: string) => void;
   /** Where the one line per failed model call goes (see `failureLine`). Defaults to console.warn, which a Lambda keeps in its log. */
   warn?: (line: string) => void;
+  /**
+   * A slow provider's measured pace (providers/pace.ts): profiled calls record into it, their caps and
+   * the number of calls open follow it. Absent, profiled calls use their fixed caps.
+   */
+  pace?: Pace;
+  /** What is left of the run, in ms: how long a streamed call that is already writing may go on. Absent: its own cap. */
+  runLeftMs?: () => number;
 }
 
 /**
@@ -164,13 +199,14 @@ export function createModels(opts: RouterOptions): Models {
   const log = opts.log ?? (() => {});
   const warn = opts.warn ?? ((line: string) => console.warn(line));
 
-  async function callOnce(ref: ModelRef, req: JsonRequest, instructed: boolean, images?: VisionRequest["images"]) {
+  async function callOnce(ref: ModelRef, req: JsonRequest, instructed: boolean, images?: VisionRequest["images"], limit?: StreamLimit) {
     const t0 = clock.now();
     try {
       const r =
         ref.provider === "anthropic"
           ? await an().json(ref.model, req, { instructed, images })
-          : { ...(await (ref.provider === "subq" ? sq() : oa()).json(ref.model, req, { instructed, images })), model: ref.model };
+          : { ...(await (ref.provider === "subq" ? sq() : oa()).json(ref.model, req, { instructed, images, ...(limit ? { limit, clock } : {}) })), model: ref.model };
+      if (limit) opts.pace?.record({ tokens: r.usage.tokensOut, ms: clock.now() - t0 });
       const fallback = r.model !== ref.model ? `served by ${r.model} after a refusal fallback` : undefined;
       meter.record({ label: req.label, model: `${ref.provider}:${r.model}`, kind: images ? "vision" : "text", usage: r.usage, ms: clock.now() - t0, ok: true, stop: r.stop, ...(instructed ? { instructed } : {}), ...(fallback ? { note: fallback } : {}) }, req.role);
       return r.value;
@@ -183,6 +219,9 @@ export function createModels(opts: RouterOptions): Models {
         ...(e.stop ? { stop: e.stop } : {}), ...(e.raw ? { raw: e.raw } : {}), ...(instructed ? { instructed } : {}),
       }, req.role);
       warn(failureLine({ provider: ref.provider, model: ref.model, role: req.role, stage: req.label, ms: clock.now() - t0, err }));
+      // A timed-out call wrote less than its stage's usual output in that time: an upper bound on the pace.
+      if (limit && errorClass(err) === "timeout") opts.pace?.timedOut(expectedTokens(req.label) ?? 0, clock.now() - t0);
+      else if (limit && usage.tokensOut) opts.pace?.record({ tokens: usage.tokensOut, ms: clock.now() - t0 });
       throw err;
     }
   }
@@ -194,6 +233,37 @@ export function createModels(opts: RouterOptions): Models {
 
   /** Per provider with a profile: how many of this job's calls may be open at once. */
   const gates = new Map<string, Semaphore>();
+  const maxOpen = Number(env.SUBQ_MAX_OPEN) >= 1 ? Math.floor(Number(env.SUBQ_MAX_OPEN)) : undefined;
+
+  /** The provider's gate; with a measured pace, fewer calls open as it slows (providers/pace.ts openCallsFor). */
+  function gateFor(ref: ModelRef, profile: ProviderProfile): Semaphore {
+    const have = gates.get(ref.provider);
+    if (have) return have;
+    const pace = profile.pace ? opts.pace : undefined;
+    const size = () => (pace ? openCallsFor(pace.factor(), profile.maxConcurrent, maxOpen) : Math.min(profile.maxConcurrent, maxOpen ?? Infinity));
+    const gate = new Semaphore(size());
+    pace?.onChange(() => gate.setMax(size()));
+    gates.set(ref.provider, gate);
+    return gate;
+  }
+
+  /**
+   * A streamed profiled call's limit (providers/stream.ts): while it thinks, its own cap stretched by
+   * how much the measured pace has slowed since it started; once it writes, it may go on to what is left
+   * of the run (never less than its own cap), and stops when the reply goes quiet for the profile's idleMs.
+   */
+  function streamLimit(profile: ProviderProfile, r: JsonRequest): StreamLimit | undefined {
+    if (!profile.pace) return undefined;
+    const pace = opts.pace;
+    const f0 = pace?.factor() ?? 1;
+    const t0 = clock.now();
+    const thinkMs = () => r.timeoutMs * ((pace?.factor() ?? 1) / f0);
+    return {
+      thinkMs,
+      idleMs: profile.pace.idleMs,
+      ceilingMs: () => Math.max(thinkMs(), opts.runLeftMs ? clock.now() - t0 + opts.runLeftMs() : 0),
+    };
+  }
 
   /**
    * A provider with a profile (providers/subq.ts): its effort and output allowance, its JSON mode,
@@ -204,9 +274,9 @@ export function createModels(opts: RouterOptions): Models {
     req = { ...req, effort: profile.effort(req.effort, req.role), maxTokens: profile.maxTokens(req.maxTokens) };
     const instructed = profile.json === "instructed";
     const retry = { canRetry: req.noRetry ? () => false : opts.canRetry };
-    const gate = gates.get(ref.provider) ?? gates.set(ref.provider, new Semaphore(profile.maxConcurrent)).get(ref.provider)!;
+    const gate = gateFor(ref, profile);
     const capacity = { attempts: profile.capacityRetries, baseMs: profile.capacityWaitMs, canWait: opts.canRetry };
-    const call = (r: JsonRequest) => gate.run(() => waitForCapacity(() => callOnce(ref, r, instructed, images), clock, capacity));
+    const call = (r: JsonRequest) => gate.run(() => waitForCapacity(() => callOnce(ref, r, instructed, images, streamLimit(profile, r)), clock, capacity));
     const first = await retryOnce(() => call(req), clock, retry);
     const problems = instructed || profile.validate ? validate(first, req.schema) : [];
     if (!problems.length) return first as T;
