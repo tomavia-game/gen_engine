@@ -62,4 +62,15 @@ describe("a rematch asked for by the visual check is judged first", () => {
     expect(b.assets.slots[key!]).toMatchObject({ asset: alts![0], alts: [...alts!.slice(1), asset] });
     expect(judgedRematch(b, "no:such:slot", library)).toEqual({ swapped: false });
   });
+
+  it("a character's portrait follows its rematch", () => {
+    const b = stored();
+    // As the resolve leaves it: the portrait follows the hero's pick (the chef).
+    b.assets.slots["portrait:player"] = { asset: "chr_chef" };
+    expect(judgedRematch(b, "player", library).swapped).toBe(true);
+    expect(b.assets.slots.player!.asset).toBe("chr_archive_librarian");
+    expect(b.assets.slots["portrait:player"]).toEqual({ asset: "chr_archive_librarian" });
+    // Another character's portrait is left alone.
+    expect(b.assets.slots["portrait:mara"]).toEqual(stored().assets.slots["portrait:mara"]);
+  });
 });
