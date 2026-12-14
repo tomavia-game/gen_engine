@@ -14,8 +14,8 @@
  */
 import type { Asset, AssetManifest, GameSpec, Vehicle } from "@gen/spec";
 import { fleshTables, isOpenWorld, openTables, slot } from "@gen/spec";
-import { SETTINGS, settingOf } from "./setting";
-import type { SlotNeed } from "./slots";
+import { SETTINGS, onStation, settingOf } from "./setting";
+import { STATION_STREETS, type SlotNeed } from "./slots";
 import { isThrown } from "./shots";
 
 /** One place to look: assets with all these roles, in this biome when given. */
@@ -105,6 +105,7 @@ export function openNeeds(spec: GameSpec): OpenNeed[] {
   const setting = settingOf(spec);
   const themed = setting && setting !== "modern" ? setting : undefined;
   const otherSettings = setting ? SETTINGS.filter((s) => s !== setting) : [];
+  const station = onStation(spec);
 
   for (const v of vehicles) {
     const roles = [v.kind];
@@ -212,6 +213,8 @@ export function openNeeds(spec: GameSpec): OpenNeed[] {
     for (const part of parts) {
       const alt = STREET_FALLBACK[part];
       const steps: PoolStep[] = [
+        // Aboard a station the streets are decks (#146): the station kit before the district's own bricks and cobbles.
+        ...(station && STATION_STREETS.includes(r.biome) ? [{ roles: [part], biome: "space_station" }] : []),
         { roles: [part], biome: r.biome },
         ...(STREET_BIOMES.has(r.biome) ? [{ roles: [part], biome: "city" }] : []),
         ...(alt ? [{ roles: [alt], biome: r.biome }] : []),

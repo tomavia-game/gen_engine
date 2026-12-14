@@ -96,12 +96,87 @@ export function glassFacade(px: Uint8ClampedArray | Uint8Array, size: number): G
     for (let i = 0; i < G * G; i++) inv[i] = m[i] || frame[i] ? 0 : 1;
     m = majority(majority(inv));
   }
+  // A punched window is one opening: what the colour rule found of it (a pane beside a curtain, half a porthole
+  // under a highlight, the glass between glazing bars) is made whole, so it lights as a window and not as shards.
+  if (!curtain) m = wholeWindows(m);
   let share = 0;
   for (let i = 0; i < G * G; i++) share += m[i]!;
   share /= G * G;
   if (share < 0.03 || share > 0.75) return null;
   // Glass over half the wall is a curtain wall too, whichever way it was found.
   return { mask: m, curtain: curtain || share > 0.5 };
+}
+
+/** Largest share of the grid one window may span, each way: beyond it the cells are a glass wall, left as found. */
+const WINDOW_SPAN = 0.6;
+
+/**
+ * Each group of glass cells that lie within six cells of each other is filled in to one opening, when it is
+ * window-sized and the found glass covers at least a quarter of the rectangle around it. Groups of fewer than four
+ * cells are speckle and go. The grid does not wrap here: a window cut by the tile's edge stays two pieces.
+ */
+function wholeWindows(m: Uint8Array): Uint8Array {
+  const near = new Uint8Array(G * G);
+  for (let y = 0; y < G; y++)
+    for (let x = 0; x < G; x++) {
+      if (!m[y * G + x]) continue;
+      for (let dy = -3; dy <= 3; dy++)
+        for (let dx = -3; dx <= 3; dx++) {
+          const nx = x + dx, ny = y + dy;
+          if (nx >= 0 && ny >= 0 && nx < G && ny < G) near[ny * G + nx] = 1;
+        }
+    }
+  const seen = new Uint8Array(G * G);
+  const out = new Uint8Array(G * G);
+  const stack: number[] = [];
+  for (let start = 0; start < G * G; start++) {
+    if (!near[start] || seen[start]) continue;
+    let x0 = G, y0 = G, x1 = -1, y1 = -1, glass = 0;
+    const cells: number[] = [];
+    stack.push(start);
+    seen[start] = 1;
+    while (stack.length) {
+      const i = stack.pop()!;
+      const x = i % G, y = (i - x) / G;
+      if (m[i]) {
+        glass++;
+        cells.push(i);
+        if (x < x0) x0 = x;
+        if (x > x1) x1 = x;
+        if (y < y0) y0 = y;
+        if (y > y1) y1 = y;
+      }
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+        const nx = x + dx, ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= G || ny >= G) continue;
+        const j = ny * G + nx;
+        if (near[j] && !seen[j]) (seen[j] = 1), stack.push(j);
+      }
+    }
+    if (glass < 4) continue;
+    const w = x1 - x0 + 1, h = y1 - y0 + 1;
+    if (w <= G * WINDOW_SPAN && h <= G * WINDOW_SPAN && glass >= w * h * 0.25) {
+      // The whole opening lights: a rectangle, even where a curtain, a blind or a diagonal reflection hid part of
+      // the glass from the colour rule. When all four corners of it are wall (a porthole, a round window) it is
+      // the ellipse inside that rectangle instead, so no square of hull glows around a round pane.
+      const has = new Uint8Array(G * G);
+      for (const i of cells) has[i] = 1;
+      // One cell in from each corner: the majority filter rounds a pane's own corner cell away.
+      const ix = Math.min(2, (x1 - x0) >> 2), iy = Math.min(2, (y1 - y0) >> 2);
+      const cornerGlass = (cx: number, cy: number, sx: number, sy: number) => {
+        for (let dy = 0; dy <= iy; dy++) for (let dx = 0; dx <= ix; dx++) if (has[(cy + sy * dy) * G + cx + sx * dx]) return true;
+        return false;
+      };
+      const round = !cornerGlass(x0, y0, 1, 1) && !cornerGlass(x1, y0, -1, 1) && !cornerGlass(x0, y1, 1, -1) && !cornerGlass(x1, y1, -1, -1);
+      const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, rx = w / 2, ry = h / 2;
+      for (let y = y0; y <= y1; y++)
+        for (let x = x0; x <= x1; x++) {
+          if (round && ((x - mx) / rx) ** 2 + ((y - my) / ry) ** 2 > 1) continue;
+          out[y * G + x] = 1;
+        }
+    } else for (const i of cells) out[i] = 1;
+  }
+  return out;
 }
 
 /** Majority filter on the wrapping grid: speckle goes, mullions between panes fill in. */

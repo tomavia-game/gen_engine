@@ -50,11 +50,27 @@ export function settingOf(spec: GameSpec): Setting | undefined {
   for (const [s, re] of WORDS) if (re.test(words)) { add(s, 3); named.add(s); }
   const ranked = [...score].sort((a, b) => b[1] - a[1]);
   const best = ranked[0];
+  // The game's own words break a tie with what only its biomes suggest (#146: "a neon ring station" whose districts
+  // are city, harbor and downtown tied science fiction with the modern city those biomes vote for).
+  if (best && ranked[1] && ranked[1][1] >= best[1]) {
+    const tied = ranked.filter((r) => r[1] >= best[1] && named.has(r[0]));
+    if (tied.length === 1 && best[1] >= 2) return tied[0]![0];
+  }
   // Needs more than one stray region, and a clear lead: a tie says nothing.
   if (!best || best[1] < 2 || (ranked[1] && ranked[1][1] >= best[1])) return undefined;
   // Biomes alone decide only when they are a good part of the world: one haunted district in six does not make a haunted game.
   if (!named.has(best[0]) && best[1] <= spec.regions.length * 0.4) return undefined;
   return best[0];
+}
+
+/**
+ * A game set aboard a station, a ship or a base in space (#146: "a rain-soaked orbital ring station" was drawn as a
+ * red-brick old town). Its streets are decks: the street biomes draw the space station kit (hull and module
+ * facades, metal decks) and its street furniture. Only words that leave no doubt, in the game's description of itself.
+ */
+const STATION = /\b(?:(?:space|orbital|ring|star|moon|lunar|asteroid|mars|deep-space)[ -](?:station|base|habitat|colony|city|port|dock)s?|space ?ships?|starships?|orbital|space elevator|generation ship)\b/;
+export function onStation(spec: GameSpec): boolean {
+  return STATION.test([spec.meta.title, spec.meta.tagline, spec.meta.synopsis].join(" ").toLowerCase());
 }
 
 /**

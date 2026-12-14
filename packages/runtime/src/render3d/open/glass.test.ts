@@ -58,4 +58,29 @@ describe("facade glass masks", () => {
     writeGlassAlpha(px, s, g!.mask, true);
     expect(px[(Math.floor(0.3 * s) * s + 10) * 4 + 3]).toBe(225);
   });
+
+  it("makes a window whole: glazing bars, a curtain or a highlight inside it leave no shards", () => {
+    // One window per tile, as the one-storey facades are drawn: glass crossed by pale bars, half of it behind a warm curtain.
+    const s = 256;
+    const px = new Uint8ClampedArray(s * s * 4);
+    for (let y = 0; y < s; y++)
+      for (let x = 0; x < s; x++) {
+        const u = x / s, v = y / s;
+        let c = [178, 82, 60];
+        if (u > 0.3 && u < 0.7 && v > 0.25 && v < 0.75) {
+          const bar = Math.abs(u - 0.5) < 0.03 || Math.abs(v - 0.5) < 0.03;
+          const curtain = u > 0.55 && v < 0.5;
+          c = bar ? [235, 232, 225] : curtain ? [190, 110, 70] : [70, 100, 130];
+        }
+        px.set([...c, 255], (y * s + x) * 4);
+      }
+    const m = glassMask(px, s)!;
+    expect(m).not.toBeNull();
+    writeGlassAlpha(px, s, m);
+    const at = (u: number, v: number) => px[(Math.floor(v * s) * s + Math.floor(u * s)) * 4 + 3];
+    // The pane, the bar between the panes and the curtained quarter all light together.
+    for (const [u, v] of [[0.4, 0.35], [0.4, 0.65], [0.6, 0.65], [0.5, 0.6], [0.62, 0.4]] as const) expect(at(u, v), `${u},${v}`).toBe(ALPHA_GLASS);
+    expect(at(0.1, 0.1)).toBe(ALPHA_WALL);
+    expect(at(0.85, 0.5)).toBe(ALPHA_WALL);
+  });
 });

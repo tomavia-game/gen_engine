@@ -283,6 +283,40 @@ Search of the earlier library for other look-alikes: by words in names, descript
 
 Merging the integration branch at d0c4776b brought two neighbouring fixes together (the sprite queue of #61 and the title card of #63 with this stream's wrong-kind picker). Resolved: a pick this resolver flags `wrong_kind` reaches the sprite queue and the visual plan as at least poor; a trade named in a hero's look (an inspector) now outweighs two colour words (`kind.ts`, trade bonus); three title-card tests that depend on the study's library run on the library without this round's art; one sprite-queue test accepts that the matcher now refuses the golem outright.
 
+### Milestone 2: the 28 real-player frames judged blind (13:05 UTC)
+
+The 14 before and after pairs of 4.1 f were cut into 28 single frames, each pair named A and B in a random order (`i-art/frames/blind-key.json` holds which was which; the judge was not given it, nor told which library was newer). One Fable sub-agent judged every pair from the pictures alone.
+
+| Pair | Source frame | Better | Sure | What decided it (the judge's words, shortened) |
+|---|---|---|---|---|
+| 01 | `border_1.webp` | new art | medium | adobe walls with a few dark windows against rows of tiny repeated arched windows under red tile |
+| 02 | `frontier_2.webp` | new art | medium | a canvas tent and a prospector against a striped circus tent and a cartoon sheep-like walker |
+| 03 | `frozen_1.webp` | new art | high | the other frame plants coconut palms beside snow-covered pines |
+| 04 | `frontier_1.webp` | new art | low | thatched stone cottages and a timber store front against a striped modern awning and a busy repeated wall |
+| 05 | `city_1.webp` | old art | medium | regular rows of lit and unlit windows against lit windows shown as slanted white bars |
+| 06 | `kingdom_1.webp` | no real difference | low | red tile over half-timber and thatch over stone both suit a kingdom |
+| 07 | `haunted_1.webp` | old art | medium | a cobbled path that stands out on brown soil against near-black gravel that swallows the path, and a bright orange stall |
+| 08 | `haunted_2.webp` | new art | medium | a grey slate roof and dark ground against a bright red tile roof |
+| 09 | `city_2.webp` | old art | high | clean rows of lit windows against windows garbled into fragments and X shapes |
+| 10 | `frozen_2.webp` | no real difference | low | slate roof and driftwood against red tile and palms; each coherent, no snow in view to settle it |
+| 11 | `border_2.webp` | new art | high | a wooden watchtower, a poncho walker and a prospector against a red-and-white lighthouse tower and modern-dressed walkers |
+| 12 | `kingdom_2.webp` | no real difference | low | only small distant props and walkers differ |
+| 13 | `pirates_2.webp` | no real difference | low | a carved stone head and a small stone temple both fit a jungle island |
+| 14 | `pirates_1.webp` | new art | medium | dark brick with arched windows of believable size against red walls covered in tiny dot windows |
+
+**Count: new art better in 7 pairs, old art better in 3, no real difference in 4.** Fewer wins than the offline pick pairs (73%), and the three losses were real faults; two are fixed and one is only partly fixed:
+
+- **Pairs 05 and 09 (the crime city at night): lit windows drawn as slanted bars and shards.** Two causes, one fixed. (1) Fixed: the renderer finds each facade's glass by colour (`packages/runtime/src/render3d/open/glass.ts`), and on facades that paint glazing bars, curtains or a reflection inside the window it found only shards of the pane (the blue siding house of pair 09). A window-sized group of found glass is now lit as one whole opening (a rectangle, or the ellipse inside it when all four corners are wall, as for a station's portholes). Test: `glass.test.ts` "makes a window whole"; the masks of `tex_fb_facade_suburb_siding` (shards before, one rectangle now) and `tex_fb_facade_station_hull` were printed before and after. (2) NOT fixed, not understood: in the reference city at night a lit rectangle of a window's size stands half a window beside the drawn window on upper floors, while ground-floor windows light in place (`i-art/frames/night_windows_displaced.webp`). The mask of that facade is one clean rectangle in the right place, and the frame is byte-identical with and without the mask fix, so the cause is in how the world shader samples or places the lit area (`worldMaterial.ts`), which I read without finding it. Handed to stream B with the picture.
+- **Pair 07 (the haunted forest): the trail could not be seen on the dark ground.** `tex_road_haunted_trail` redrawn as pale trodden earth and pebbles.
+- The judge also named faults that are in both frames of a pair and are not art: lane markings and a zebra crossing on dirt roads, blank grey slab roofs, a sand-coloured ground under snowy pines (reported to the lead at Milestone 1).
+
+### Milestone 2: issue #146, the war horse (13:00 to 13:40 UTC)
+
+- **#146 (major): a space-station game drawn as a brick old town.** Fixed in the picker: a game whose own words set it aboard a station, a ship or a base in space draws its street districts from the station kit (`onStation` in `setting.ts`, `openNeeds`, `themeArtBiome`), and the setting reader no longer returns nothing when the game's words and its biome names tie. Test `study-a-station.test.ts` (the first describe runs through the old entry point). In the player: `i-art/frames/rain_courier_station_after.webp`. Not covered: a present-day yellow taxi still drives there; rain and night are stream B's.
+- **`veh_fb_war_horse`** redrawn: the top-down view now shows tail, back, saddle, mane and head in a row instead of a dark blob.
+- **`tex_road_haunted_trail`** redrawn lighter (blind pair 07).
+- Spend for these three redos: $0.12; ledger $68.93; round total $27.66 of $50.
+
 ### Weak, and not done
 
 - **Three thrown weapons keep a painted hand** (coin, gear, acorn): their redo was declined by the image provider and not requested again.
