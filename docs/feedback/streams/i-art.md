@@ -312,10 +312,34 @@ The 14 before and after pairs of 4.1 f were cut into 28 single frames, each pair
 
 ### Milestone 2: issue #146, the war horse (13:00 to 13:40 UTC)
 
-- **#146 (major): a space-station game drawn as a brick old town.** Fixed in the picker: a game whose own words set it aboard a station, a ship or a base in space draws its street districts from the station kit (`onStation` in `setting.ts`, `openNeeds`, `themeArtBiome`), and the setting reader no longer returns nothing when the game's words and its biome names tie. Test `study-a-station.test.ts` (the first describe runs through the old entry point). In the player: `i-art/frames/rain_courier_station_after.webp`. Not covered: a present-day yellow taxi still drives there; rain and night are stream B's.
+- **#146 (major): a space-station game drawn as a brick old town.** Fixed in the picker: a game whose own words set it aboard a station, a ship or a base in space draws its street districts from the station kit (`onStation` in `setting.ts`, `openNeeds`, `themeArtBiome`), and the setting reader no longer returns nothing when the game's words and its biome names tie. Test `study-a-station.test.ts` (the first describe runs through the old entry point). In the player: `i-art/frames/rain_courier_station_after.webp`. The yellow cab on the station is what the game's spec asks for ("yellow boxy cab"), not a fault. Rain and night are stream B's.
 - **`veh_fb_war_horse`** redrawn: the top-down view now shows tail, back, saddle, mane and head in a row instead of a dark blob.
 - **`tex_road_haunted_trail`** redrawn lighter (blind pair 07).
 - Spend for these three redos: $0.12; ledger $68.93; round total $27.66 of $50.
+
+### Round B, first six live games: what the job records say about art (13:25 to 13:50 UTC)
+
+From `docs/study/2026-12-14-b/data/<slug>/job.json` (`visuals`), games made on the live Milestone 1 build. Two more records (hotel-heron, sky-shepherd) are failed builds with no visual plan.
+
+| Game | matched | poor | wrong kind | generated | needs new art | made |
+|---|---|---|---|---|---|---|
+| cannery-row (1930s harbour city) | 47 | 6 | 2 | 1 | 10 | 1 |
+| clockwork-mouse | 14 | 1 | 0 | 1 | 3 | 1 |
+| drowned-archive | 24 | 1 | 1 | 2 | 6 | 2 |
+| ice-shelf (survival) | 79 | 7 | 2 | 1 | 11 | 1 |
+| pumpkin-watch | 20 | 2 | 0 | 0 | 2 | 0 |
+| ringside-couriers (station city) | 47 | 9 | 0 | 1 | 11 | 1 |
+| **all six** | 231 | 26 | 5 | 6 | **43** | **6** |
+
+**The 31 poor or wrong-kind slots by kind:** item icons 13, named characters 7, vehicles 4, weapons 3, and one each of hero, enemy, animal, projectile and block.
+
+**The largest single cause was not missing art but a fault in the asset job, found here and fixed.** The job matched the bare `entitySlots` list, while `allNeeds` (what every audit, test and the offline resolver use) adds the open world's preferences, the thrown-weapon rule, the theme's object family and the era. Compared slot by slot on the six stored games: the live pick equals the unrefined pick far more often than the refined one (cannery-row: 70 of 78 against 56 of 78; ringside-couriers: 58 of 79 against 46). So on the live site a revolver item was a ray gun, a 1930s landlady a scribe, a firebomb a seed bomb, and a station's chests crypt chests, although the library held the right art and the offline picker chose it. Fix: `entityNeeds` in `offline.ts`, used by `matchEntities` and the sprite queue in `resolve.ts`; test `study-a.test.ts` "round B: the asset job resolves what the audits resolve" (the job's entity picks equal the offline picks slot for slot on four study games). Stream A's match suite built its shortlists the old way too and now uses `entityNeeds` (and its valid-id rule no longer requires the asset's kind to equal the slot's, since a gun item is drawn by weapon art on purpose); A's gold set for the open worlds goes stale and needs relabelling.
+
+**Of the 31 slots, which the library already serves once the job resolves the refined needs (10):** the revolver, the hunting rifle, both submachine gun slots, the stun pistol and the pulse rifle (weapon art for a gun item), Ma Dolan and Captain Rook (people of the setting), Sela (an expedition woman), copper ore.
+
+**Which need art the library does not have (21):** mounts and vehicles: a reindeer to ride, a cargo barge, an armoured skimmer, a two-door coupe of the 1930s. Icons: a liquor crate, a fishing rod, a snow block, a jack-o'-lantern, a grenade, a coil module, a fish charm. Weapons and shots: a quill blade, a ring of sickles, a coil spring shot. Characters: a woman in a parka as a hero (the snow heroes are men or not fitted to "woman"), a one-handed informant, an armoured guard captain, a handheld radio as a character (a thing, not a person: better drawn as a portrait icon than matched to a person). Blocks: ship-wreck scrap. Near misses that are fine as they are: an ink blot drawn by an ink blob, an ice cod by a salmon.
+
+**What this says about the gap (43 asked, 6 made):** about a third closes with matching alone (now fixed), about half is item icons, weapons and vehicles, which the job never generates (only the hero, bosses and three enemies), and the rest are named characters. More library art cannot keep up with one-off things like a boost coil or a koi charm; those want generation, and icons are the cheapest images to generate and check. Recurring kinds (a reindeer mount, a barge, a fishing rod, a snow block, a jack-o'-lantern, a parka heroine) are library work for this stream.
 
 ### Weak, and not done
 

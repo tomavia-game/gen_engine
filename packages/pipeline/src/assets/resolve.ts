@@ -17,8 +17,8 @@ import { assetMatchSchema, type AssetMatchOut, type BriefOut } from "../authorin
 import { ASSET_MATCH_SYSTEM } from "../prompts/stages";
 import { clamp, slug } from "../util/text";
 import { timed, type Run } from "../stages/context";
-import { entitySlots, personScale, type SlotNeed } from "./slots";
-import { allNeeds, judgePick, referencedAssets, resolveNeeds, type Candidate, type OfflinePick } from "./offline";
+import { personScale, type SlotNeed } from "./slots";
+import { allNeeds, entityNeeds, judgePick, referencedAssets, resolveNeeds, type Candidate, type OfflinePick } from "./offline";
 import { figureOf, fitsFigure, isCastSlot } from "./figure";
 import { fitsKind, kindOf } from "./kind";
 import { resolveStateSlots } from "./states";
@@ -169,7 +169,8 @@ export class AssetJob {
    * fails or time is short the offline picks stand.
    */
   private async matchEntities(spec: GameSpec): Promise<void> {
-    const needs = entitySlots(spec).filter((n) => !this.picks.has(n.key));
+    // The same needs every other path resolves (offline.ts `entityNeeds`), so what ships is what the audits measure.
+    const needs = entityNeeds(spec).filter((n) => !this.picks.has(n.key));
     const offline = resolveNeeds(this.manifest, needs);
     for (const [k, p] of offline) this.picks.set(k, { slot: p.slot, fit: offlineFit(p), candidates: p.candidates, ...(p.kindMismatch ? { kindMismatch: p.kindMismatch } : {}) });
     this.reference.preferArt(this.run.references, spec, needs, this.picks, this.manifest);
@@ -284,7 +285,7 @@ export class AssetJob {
     }
     // Most central first, poor or the wrong kind of thing (spend.ts, issue #61). The picker's verdict
     // (`wrong_kind`, #56) is read first there.
-    const needs = spriteQueue(spec, entitySlots(spec).filter((n) => !this.generated.has(n.key)), (k) => {
+    const needs = spriteQueue(spec, entityNeeds(spec).filter((n) => !this.generated.has(n.key)), (k) => {
       const p = this.picks.get(k);
       return p && { asset: p.slot.asset, fit: p.fit };
     }, this.manifest);
