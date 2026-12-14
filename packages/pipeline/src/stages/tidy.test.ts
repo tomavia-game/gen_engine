@@ -85,3 +85,19 @@ describe("leftovers after a cut (#20)", () => {
     }
   });
 });
+
+describe("no cut takes the last source of an item the game still asks for (round B hotel)", () => {
+  it("a step that removes every chest of a quest item gets one back, and only then", async () => {
+    const { FIXTURES } = await import("@gen/spec/fixtures");
+    const { staticSupply } = await import("@gen/verify");
+    const before = structuredClone(FIXTURES.side_emberwake!);
+    expect(staticSupply(before, "beacon_key").sources).toBeGreaterThan(0);
+    const cut = structuredClone(before);
+    for (const r of cut.regions) r.beats = r.beats.filter((b) => !(b.beat === "treasure" && b.ref === "beacon_key"));
+    expect(staticSupply(cut, "beacon_key").sources).toBe(0);
+    const t = tidyAfterCut(before, cut);
+    expect(staticSupply(t.spec, "beacon_key").sources).toBeGreaterThan(0);
+    expect(t.changes.some((c) => /^beacon_key: the step took its last source/.test(c))).toBe(true);
+    expect(tidyAfterCut(before, structuredClone(before)).changes).toEqual([]);
+  });
+});

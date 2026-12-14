@@ -42,6 +42,8 @@ import { fitSurviveStages } from "./waves";
 import { newTables, normActions, normConds, normGate, normObjective, normTrigger, resolveRef, type Ctx } from "./logic";
 import { lightPylons, pruneDangling } from "./prune";
 import { dropSpentAdvances } from "./spent";
+import { dropDoubleTakes } from "./handovers";
+import { buildAccusation } from "./accusation";
 import { calmPeace } from "../stages/calm";
 import { promisesPeace } from "@gen/verify/peace";
 import { fillEmptyChests } from "./chests";
@@ -1137,6 +1139,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   pruneDangling(spec as unknown as GameSpec, fix);
   // A conversation's advance_quest on the stage that talking to that person already passes (#35).
   dropSpentAdvances(spec as unknown as GameSpec, fix);
+  // Regional games: a conversation does not take an item a deliver stage hands to the same person (round B hotel).
+  if (!ow) dropDoubleTakes(spec as unknown as GameSpec, fix);
   // A regional game that promises no fighting places no enemy: every one of them hurts (#127). A stealth
   // puzzle is built on guards to get past: its brief carries that, and its guards stay (guardsKept).
   {
@@ -1159,6 +1163,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   // A region banner that opens with the region's name, which the HUD already shows above it (#145).
   stripBannerNames(spec as unknown as GameSpec, fix);
   // Regional games: a final choice whose options were meant to matter but all win gets a lose on its wrong options (#36).
+  // Regional games: a final choice no conversation offers is offered by the person where the choice is (round B hotel).
+  if (!ow) buildAccusation(spec as unknown as GameSpec, fix);
   if (!ow) decideChoices(spec as unknown as GameSpec, fix);
   if (ow) raiseSupply(spec as unknown as GameSpec, fix);
   return { spec: parseSpec(spec), repairs: ctx.repairs };
