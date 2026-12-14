@@ -199,3 +199,19 @@ The live play page in headless Chromium, keyboard and mouse only, following the 
 | Woolwind | relaxed, no fighting | no: 456 s, 1 quest | budget ended | none; 2 hits of 3 from Thistle Hoppers | boss not reached | not yet run |
 
 Four of seven games have a full playthrough. The three open worlds do not: at 0.12 to 0.19 of real time one 40-minute run covers five to eight simulated minutes, and the script walks where a person would ride. Their written and bot findings stand; what the real player added is in each doc. Issues filed from the real player so far: #124 to #157 (34), and 49 comments on earlier issues.
+
+### Round A's stored bundles replayed by the bots on the Milestone 1 code (13:05 UTC, review ruling 9)
+
+`scripts/study/botplay.ts` and `inspect.ts` on the seven bundles exactly as stored (no rebuild, no repair), on `main` at `a93d2e8e`. Reports: `docs/study/2026-12-14/data/<slug>/botplay-m1.md` and `inspect-m1.md` beside the first run's.
+
+| Game | First run (the code of that morning) | On Milestone 1 | What changed, and which issue it shows |
+|---|---|---|---|
+| Tick Tock Climb | 3 of 3 skills won on the play seed, 0 deaths | the same | nothing: its faults were in the build, not the engine (#38, #124) |
+| The Drowned Archive | 3 of 3 won in 1:11 to 1:16, 0 deaths, no boss met | 1 of 3: low lost (5:17, 4 deaths), mid lost (5:06, 3 deaths), high won (3:49, 1 death) | the greeting no longer passes two stages (#35 fixed in the engine), so the Ink Warden is fought, and the stored game's boss, never balanced because never met (#54), beats the low and mid bots |
+| Straw Sentinel | 3 of 3 won in 0:47 to 0:49 | 3 of 3 won in 2:30 to 2:37, 0 deaths | the waves are really played now (#35); about three times the length |
+| Pearls in the Snow | 3 of 3 won in 1:22 | the same | nothing in the bots' path |
+| Fog and Rye | story 10 of 10 in one chain; 8 stages passed the tick they began | story 9 of 10 in the chain (the finale broke the chain and won from its planned start); 1 such stage left | talk and reach stages are played (#39); verify reports `playtest.open_stage_unplayed` once |
+| Rain Courier | story 10 of 10; 7 such stages | story 10 of 10; 4 left; verify reports the code 3 times | #39 in part: the warning names what is left |
+| Woolwind | story 10 of 10, side 1 of 3; 6 such stages | story 10 of 10, side 3 of 3; 3 left; the code 2 times | #39 in part; both timed side activities now pass |
+
+Read with care: these are the old bundles on the new engine. A stored game can get harder or longer on a new engine (The Drowned Archive), which is what the republish check is for; the two published games were checked and republished by the lead, the study's seven are private drafts.
