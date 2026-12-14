@@ -23,7 +23,7 @@
  * it as `job.model`; an unoffered one runs on the default, as the server does. With
  * MOCK_API_ACCESS_CODE set, health asks for an access code and POST /jobs checks it.
  */
-import { PLAN_LIMITS, type ApiHealth, type GameBundle, type GamePlan, type GameRecord, type Job, type MatureInfo, type ModelChoice, type MatureTheme, type OnboardingQuestion, type Reveal, type Shot, type StageId, type StageStatus } from "@gen/spec";
+import { PLAN_LIMITS, controlIssues, controlKind, fitControls, sparseControls, controlsEmpty, type ControlsSpec, type ApiHealth, type GameBundle, type GamePlan, type GameRecord, type Job, type MatureInfo, type ModelChoice, type MatureTheme, type OnboardingQuestion, type Reveal, type Shot, type StageId, type StageStatus } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
 import type { GameSpec } from "@gen/spec";
 import { titleCardSvg } from "./mockArt";
@@ -58,6 +58,8 @@ interface MockJob {
   planRound?: number;
   /** Set only when the job runs on an offered model other than the default. */
   model?: ModelChoice;
+  /** The design sheet's controls, as the server stores them. */
+  controls?: ControlsSpec;
 }
 
 interface MockGame {
@@ -66,6 +68,8 @@ interface MockGame {
   editToken: string;
   title: string;
   tagline: string;
+  /** The game's own controls (POST /games/:id/controls); the fake CDN serves them in the bundle. */
+  controls?: ControlsSpec;
 }
 
 interface MockDb {
@@ -464,12 +468,15 @@ export function computeJob(m: MockJob, now: number, games: Map<string, MockGame>
     if (!m.gameId) {
       m.gameId = `${(reveal.title ?? "game").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}-${rid(5)}`;
       const spec = FIXTURES[m.fixture];
+      // As the pipeline: the sheet's controls fitted to the kind of game made.
+      const controls = m.controls ? fitControls(controlKind(spec), m.controls) : {};
+      const record = makeRecord(m.gameId, spec, m.fixture, m.art, reveal.title ?? spec.meta.title, reveal.tagline ?? spec.meta.tagline, false, now, m.mature);
       games.set(m.gameId, {
         fixture: m.fixture,
         editToken: m.editToken,
         title: reveal.title ?? spec.meta.title,
         tagline: reveal.tagline ?? spec.meta.tagline,
-        record: makeRecord(m.gameId, spec, m.fixture, m.art, reveal.title ?? spec.meta.title, reveal.tagline ?? spec.meta.tagline, false, now, m.mature),
+        ...(controlsEmpty(controls) ? { record } : { controls, record: { ...record, specUrl: controlsUrl(m.fixture, m.gameId, record.version) } }),
       });
     }
     pct = 100;
@@ -506,9 +513,14 @@ async function body<T>(req: Request): Promise<Partial<T>> {
   }
 }
 
-function bundleFor(fixture: FixtureKey): GameBundle {
-  return { spec: FIXTURES[fixture], assets: { base: "/api/mock-cdn/library", slots: {}, assets: {} }, balance: {} };
+function bundleFor(fixture: FixtureKey, controls?: ControlsSpec): GameBundle {
+  const spec = controls ? { ...FIXTURES[fixture], controls } : FIXTURES[fixture];
+  return { spec, assets: { base: "/api/mock-cdn/library", slots: {}, assets: {} }, balance: {} };
 }
+
+/** A game with its own controls gets its own bundle URL; the version keeps each save's URL new. */
+const controlsUrl = (fixture: FixtureKey, gameId: string, version: number | string) =>
+  `/api/mock-cdn/bundles/${fixture}.json?game=${encodeURIComponent(gameId)}&v=${version}`;
 
 /** Same signature as `handleApi` from @gen/server. */
 export async function handleMockApi(req: Request): Promise<Response> {
@@ -523,7 +535,8 @@ export async function handleMockApi(req: Request): Promise<Response> {
     if (parts[1] === "bundles" && parts[2]) {
       const key = parts[2].replace(/\.json$/, "") as FixtureKey;
       if (!(key in FIXTURES)) return notFound("bundle");
-      return new Response(JSON.stringify(bundleFor(key)), { headers: { "content-type": "application/json", "cache-control": "public, max-age=300" } });
+      const owner = url.searchParams.get("game");
+      return new Response(JSON.stringify(bundleFor(key, owner ? games.get(owner)?.controls : undefined)), { headers: { "content-type": "application/json", "cache-control": "public, max-age=300" } });
     }
     if (parts[1] === "art" && parts[2]) {
       const [key, seed] = parts[2].replace(/\.svg$/, "").split("-");
@@ -558,8 +571,11 @@ export async function handleMockApi(req: Request): Promise<Response> {
     if (parts[2] === "start" && method === "POST") {
       if (m.refused) return json({ error: m.refused }, 409);
       if (!m.startedAt && m.planReadyAt === undefined) {
-        const { answers, mature, notes, review } = await body<{ answers: Record<string, string>; mature: boolean; notes: string; review: boolean }>(req);
+        const { answers, mature, notes, review, controls } = await body<{ answers: Record<string, string>; mature: boolean; notes: string; review: boolean; controls: ControlsSpec }>(req);
         const note = typeof notes === "string" ? notes.trim() : "";
+        const controlsIssue = controls ? controlIssues(controlKind(FIXTURES[m.fixture]), controls)[0] : undefined;
+        if (controlsIssue) return json({ error: controlsIssue.message, code: "bad_request" }, 400);
+        if (controls) m.controls = controls;
         if (note.length > PLAN_LIMITS.notesChars) return json({ error: `Please keep your note under ${PLAN_LIMITS.notesChars} characters.`, code: "bad_request" }, 400);
         if (REFUSED_TEXT.test(note)) return json({ error: "We can't add that to a game. Try asking for something else.", code: "refused" }, 422);
         m.answers = { ...Object.fromEntries(m.questions.map((q) => [q.id, q.kind === "text" ? "" : q.default])), ...(answers ?? {}) };
@@ -618,6 +634,20 @@ export async function handleMockApi(req: Request): Promise<Response> {
       const { editToken } = await body<{ editToken: string }>(req);
       if (editToken !== g.editToken) return json({ error: "Only the game's creator can publish it." }, 403);
       g.record = { ...g.record, published: true };
+      return json({ game: g.record });
+    }
+    if (parts[2] === "controls" && method === "POST") {
+      const { editToken, controls } = await body<{ editToken: string; controls: ControlsSpec }>(req);
+      if (editToken !== g.editToken) return json({ error: "That edit token does not match this game.", code: "forbidden" }, 403);
+      if (!controls || typeof controls !== "object") return json({ error: "Send the controls to save.", code: "bad_request" }, 400);
+      const kind = controlKind(FIXTURES[g.fixture]);
+      const issue = controlIssues(kind, controls)[0];
+      if (issue) return json({ error: issue.message, code: "bad_request" }, 400);
+      const sparse = sparseControls(kind, controls);
+      g.controls = controlsEmpty(sparse) ? undefined : sparse;
+      // A published game gets a new version; a draft stays a draft, as on the server.
+      const version = g.record.published ? g.record.version + 1 : g.record.version;
+      g.record = { ...g.record, version, specUrl: controlsUrl(g.fixture, g.record.id, g.record.published ? version : `draft-${now}`) };
       return json({ game: g.record });
     }
     return json({ error: "Not allowed." }, 405);
