@@ -1,0 +1,120 @@
+{
+ "job": "fb_chr_lounge_singer",
+ "group": "fb_folk_period",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_lounge_singer",
+   "kind": "character",
+   "name": "Lounge Singer",
+   "tags": [
+    "lounge",
+    "singer",
+    "npc",
+    "adult",
+    "woman",
+    "period",
+    "pedestrian",
+    "club",
+    "music",
+    "noir",
+    "1930s",
+    "black",
+    "dark",
+    "character"
+   ],
+   "desc": "NPC and passer-by of a period open world: an adult woman lounge singer of the 1930s with dark skin, finger-waved black hair and a long emerald evening dress with long gloves.",
+   "biomes": [
+    "downtown",
+    "harbor",
+    "city",
+    "suburbs"
+   ],
+   "file": "character/chr_fb_lounge_singer.webp",
+   "w": 796,
+   "h": 329,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 9,
+      "w": 82,
+      "h": 320,
+      "px": 41,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 84,
+      "y": 17,
+      "w": 163,
+      "h": 312,
+      "px": 73,
+      "py": 312
+     },
+     {
+      "x": 249,
+      "y": 17,
+      "w": 166,
+      "h": 312,
+      "px": 77,
+      "py": 312
+     }
+    ],
+    "cast": [
+     {
+      "x": 417,
+      "y": 10,
+      "w": 138,
+      "h": 319,
+      "px": 43,
+      "py": 319
+     },
+     {
+      "x": 557,
+      "y": 0,
+      "w": 122,
+      "h": 329,
+      "px": 43,
+      "py": 329
+     }
+    ],
+    "hurt": [
+     {
+      "x": 681,
+      "y": 23,
+      "w": 115,
+      "h": 306,
+      "px": 52,
+      "py": 306
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 115,
+   "hueShare": 0.635,
+   "colors": [
+    "#28462a",
+    "#476539",
+    "#89552a",
+    "#251c13",
+    "#583619"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "period"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_lounge_singer#0",
+    "batch": "fb_folk_period"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T08:26:16.626Z"
+}

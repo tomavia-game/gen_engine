@@ -1,0 +1,121 @@
+{
+ "job": "fb_folk_archive_librarian",
+ "group": "fb_folk_regional",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_archive_librarian",
+   "kind": "character",
+   "name": "Archive Librarian",
+   "tags": [
+    "archive",
+    "librarian",
+    "hero",
+    "player",
+    "library",
+    "ruins",
+    "underwater",
+    "scholar",
+    "books",
+    "humanoid",
+    "caster",
+    "green",
+    "brass",
+    "dark",
+    "young"
+   ],
+   "desc": "Playable hero: a young woman librarian with a dark bun, round glasses, a long moss-green cardigan, a satchel of books and a brass lantern staff.",
+   "biomes": [
+    "library",
+    "ruins",
+    "underwater"
+   ],
+   "file": "character/chr_archive_librarian.webp",
+   "w": 1402,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 193,
+      "h": 320,
+      "px": 86,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 195,
+      "y": 6,
+      "w": 196,
+      "h": 314,
+      "px": 88,
+      "py": 314
+     },
+     {
+      "x": 393,
+      "y": 8,
+      "w": 193,
+      "h": 312,
+      "px": 78,
+      "py": 312
+     }
+    ],
+    "jump": [
+     {
+      "x": 588,
+      "y": 37,
+      "w": 209,
+      "h": 283,
+      "px": 70,
+      "py": 283
+     }
+    ],
+    "attack": [
+     {
+      "x": 799,
+      "y": 22,
+      "w": 354,
+      "h": 298,
+      "px": 101,
+      "py": 298
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1155,
+      "y": 31,
+      "w": 247,
+      "h": 289,
+      "px": 160,
+      "py": 289
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.958,
+   "colors": [
+    "#583828",
+    "#351c0b",
+    "#95462c",
+    "#856a33",
+    "#f4c49a"
+   ],
+   "roles": [
+    "hero",
+    "humanoid",
+    "caster"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_archive_librarian#0",
+    "batch": "fb_folk_regional"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T08:28:20.564Z"
+}

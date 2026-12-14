@@ -1,0 +1,121 @@
+{
+ "job": "fb_folk_hotel_porter",
+ "group": "fb_folk_regional",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_hotel_porter",
+   "kind": "character",
+   "name": "Hotel Porter",
+   "tags": [
+    "hotel",
+    "porter",
+    "npc",
+    "villager",
+    "city",
+    "castle",
+    "village",
+    "bellhop",
+    "servant",
+    "humanoid",
+    "red",
+    "gold",
+    "tall",
+    "thin",
+    "man"
+   ],
+   "desc": "NPC: a tall thin man hotel porter in a red uniform jacket with gold buttons and a round pillbox cap, carrying a ring of keys.",
+   "biomes": [
+    "city",
+    "castle",
+    "dungeon",
+    "village"
+   ],
+   "file": "character/npc_hotel_porter.webp",
+   "w": 984,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 124,
+      "h": 320,
+      "px": 63,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 126,
+      "y": 7,
+      "w": 150,
+      "h": 313,
+      "px": 76,
+      "py": 313
+     },
+     {
+      "x": 278,
+      "y": 8,
+      "w": 145,
+      "h": 312,
+      "px": 71,
+      "py": 312
+     }
+    ],
+    "jump": [
+     {
+      "x": 425,
+      "y": 25,
+      "w": 183,
+      "h": 295,
+      "px": 89,
+      "py": 295
+     }
+    ],
+    "cast": [
+     {
+      "x": 610,
+      "y": 9,
+      "w": 179,
+      "h": 311,
+      "px": 68,
+      "py": 311
+     }
+    ],
+    "hurt": [
+     {
+      "x": 791,
+      "y": 17,
+      "w": 193,
+      "h": 303,
+      "px": 127,
+      "py": 303
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.991,
+   "colors": [
+    "#573727",
+    "#391909",
+    "#c74827",
+    "#fac589",
+    "#78543c"
+   ],
+   "roles": [
+    "npc",
+    "humanoid"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_hotel_porter#0",
+    "batch": "fb_folk_regional"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T08:28:34.563Z"
+}

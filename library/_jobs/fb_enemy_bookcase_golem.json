@@ -1,0 +1,130 @@
+{
+ "job": "fb_enemy_bookcase_golem",
+ "group": "fb_enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_bookcase_golem",
+   "kind": "enemy",
+   "name": "Bookcase Golem",
+   "tags": [
+    "bookcase",
+    "golem",
+    "books",
+    "wood",
+    "enemy",
+    "library",
+    "brute",
+    "guard",
+    "walker",
+    "construct",
+    "giant",
+    "blue",
+    "glowing",
+    "lumbering",
+    "built"
+   ],
+   "desc": "A library enemy, a lumbering golem built of stacked wooden bookcases with spilling books for shoulders and two glowing blue eyes between the shelves; suits the brute, guard, walker archetypes.",
+   "biomes": [
+    "library",
+    "ruins",
+    "castle",
+    "dungeon",
+    "village",
+    "city"
+   ],
+   "file": "enemy/enm_bookcase_golem.webp",
+   "w": 1731,
+   "h": 659,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 12,
+      "w": 304,
+      "h": 320,
+      "px": 150,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 306,
+      "y": 13,
+      "w": 343,
+      "h": 319,
+      "px": 148,
+      "py": 319
+     },
+     {
+      "x": 651,
+      "y": 23,
+      "w": 352,
+      "h": 309,
+      "px": 176,
+      "py": 309
+     }
+    ],
+    "tell": [
+     {
+      "x": 1005,
+      "y": 0,
+      "w": 349,
+      "h": 332,
+      "px": 140,
+      "py": 332
+     }
+    ],
+    "attack": [
+     {
+      "x": 1356,
+      "y": 23,
+      "w": 375,
+      "h": 309,
+      "px": 153,
+      "py": 309
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 334,
+      "w": 346,
+      "h": 325,
+      "px": 154,
+      "py": 325
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.922,
+   "colors": [
+    "#472a19",
+    "#76482b",
+    "#b67848",
+    "#f4cc93",
+    "#474946"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#a0d8ff"
+   },
+   "roles": [
+    "construct",
+    "giant",
+    "brute",
+    "guard",
+    "walker"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_bookcase_golem#0",
+    "batch": "fb_enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T08:28:13.022Z"
+}

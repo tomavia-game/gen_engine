@@ -1,7 +1,7 @@
 {
  "version": 1,
  "style": "Hand-painted storybook 2D game art: soft gouache and watercolor texture, clean readable silhouette, thin dark warm-brown ink outline of even weight, gentle three-tone shading with light from the upper left, rich slightly muted colors. No text, no watermark, no ground shadow, no scenery.",
- "generatedAt": "2026-12-14T08:12:35.660Z",
+ "generatedAt": "2026-12-14T08:28:59.895Z",
  "assets": [
   {
    "id": "chr_alien_kid",
@@ -220,6 +220,118 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "chr_android#2",
     "batch": "heroes"
+   }
+  },
+  {
+   "id": "chr_archive_librarian",
+   "kind": "character",
+   "name": "Archive Librarian",
+   "tags": [
+    "archive",
+    "librarian",
+    "hero",
+    "player",
+    "library",
+    "ruins",
+    "underwater",
+    "scholar",
+    "books",
+    "humanoid",
+    "caster",
+    "green",
+    "brass",
+    "dark",
+    "young"
+   ],
+   "desc": "Playable hero: a young woman librarian with a dark bun, round glasses, a long moss-green cardigan, a satchel of books and a brass lantern staff.",
+   "biomes": [
+    "library",
+    "ruins",
+    "underwater"
+   ],
+   "file": "character/chr_archive_librarian.webp",
+   "w": 1402,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 193,
+      "h": 320,
+      "px": 86,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 195,
+      "y": 6,
+      "w": 196,
+      "h": 314,
+      "px": 88,
+      "py": 314
+     },
+     {
+      "x": 393,
+      "y": 8,
+      "w": 193,
+      "h": 312,
+      "px": 78,
+      "py": 312
+     }
+    ],
+    "jump": [
+     {
+      "x": 588,
+      "y": 37,
+      "w": 209,
+      "h": 283,
+      "px": 70,
+      "py": 283
+     }
+    ],
+    "attack": [
+     {
+      "x": 799,
+      "y": 22,
+      "w": 354,
+      "h": 298,
+      "px": 101,
+      "py": 298
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1155,
+      "y": 31,
+      "w": 247,
+      "h": 289,
+      "px": 160,
+      "py": 289
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.958,
+   "colors": [
+    "#583828",
+    "#351c0b",
+    "#95462c",
+    "#856a33",
+    "#f4c49a"
+   ],
+   "roles": [
+    "hero",
+    "humanoid",
+    "caster"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_archive_librarian#0",
+    "batch": "fb_folk_regional"
    }
   },
   {
@@ -1990,6 +2102,116 @@
    }
   },
   {
+   "id": "chr_fb_cannery_worker",
+   "kind": "character",
+   "name": "Cannery Worker",
+   "tags": [
+    "cannery",
+    "worker",
+    "npc",
+    "adult",
+    "woman",
+    "period",
+    "pedestrian",
+    "harbor",
+    "fish",
+    "noir",
+    "1930s",
+    "red",
+    "character"
+   ],
+   "desc": "NPC and passer-by of a period open world: an adult woman cannery worker of the 1930s in a red headscarf, a long rubber apron and boots, carrying a wooden crate of fish.",
+   "biomes": [
+    "downtown",
+    "harbor",
+    "city",
+    "suburbs"
+   ],
+   "file": "character/chr_fb_cannery_worker.webp",
+   "w": 943,
+   "h": 327,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 7,
+      "w": 106,
+      "h": 320,
+      "px": 57,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 108,
+      "y": 12,
+      "w": 179,
+      "h": 315,
+      "px": 88,
+      "py": 315
+     },
+     {
+      "x": 289,
+      "y": 12,
+      "w": 189,
+      "h": 315,
+      "px": 95,
+      "py": 315
+     }
+    ],
+    "cast": [
+     {
+      "x": 480,
+      "y": 6,
+      "w": 165,
+      "h": 321,
+      "px": 66,
+      "py": 321
+     },
+     {
+      "x": 647,
+      "y": 0,
+      "w": 143,
+      "h": 327,
+      "px": 59,
+      "py": 327
+     }
+    ],
+    "hurt": [
+     {
+      "x": 792,
+      "y": 12,
+      "w": 151,
+      "h": 315,
+      "px": 76,
+      "py": 315
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 31,
+   "hueShare": 0.672,
+   "colors": [
+    "#574735",
+    "#392516",
+    "#77746a",
+    "#e2ab76",
+    "#986737"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "period"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_cannery_worker#0",
+    "batch": "fb_folk_period"
+   }
+  },
+  {
    "id": "chr_fb_cantina_regular",
    "kind": "character",
    "name": "Cantina Regular",
@@ -2423,6 +2645,117 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "fb_chr_climber#0",
     "batch": "fb_folk_snow"
+   }
+  },
+  {
+   "id": "chr_fb_cloche_shopper",
+   "kind": "character",
+   "name": "Woman in a Cloche Hat",
+   "tags": [
+    "woman",
+    "cloche",
+    "hat",
+    "npc",
+    "adult",
+    "period",
+    "pedestrian",
+    "city",
+    "shopper",
+    "noir",
+    "1930s",
+    "grey",
+    "plum",
+    "character"
+   ],
+   "desc": "NPC and passer-by of a period open world: an adult woman of the 1930s in a plum cloche hat and a long belted grey coat with a fur collar, carrying a small handbag.",
+   "biomes": [
+    "downtown",
+    "harbor",
+    "city",
+    "suburbs"
+   ],
+   "file": "character/chr_fb_cloche_shopper.webp",
+   "w": 811,
+   "h": 321,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 82,
+      "h": 320,
+      "px": 39,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 84,
+      "y": 8,
+      "w": 168,
+      "h": 313,
+      "px": 82,
+      "py": 313
+     },
+     {
+      "x": 254,
+      "y": 6,
+      "w": 165,
+      "h": 315,
+      "px": 81,
+      "py": 315
+     }
+    ],
+    "cast": [
+     {
+      "x": 421,
+      "y": 2,
+      "w": 126,
+      "h": 319,
+      "px": 39,
+      "py": 319
+     },
+     {
+      "x": 549,
+      "y": 0,
+      "w": 124,
+      "h": 321,
+      "px": 43,
+      "py": 321
+     }
+    ],
+    "hurt": [
+     {
+      "x": 675,
+      "y": 10,
+      "w": 136,
+      "h": 311,
+      "px": 61,
+      "py": 311
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 20,
+   "hueShare": 0.952,
+   "colors": [
+    "#796559",
+    "#462819",
+    "#5b4a44",
+    "#b88867",
+    "#f4b888"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "period"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_cloche_shopper#0",
+    "batch": "fb_folk_period"
    }
   },
   {
@@ -3203,6 +3536,117 @@
    }
   },
   {
+   "id": "chr_fb_fedora_clerk",
+   "kind": "character",
+   "name": "Clerk in a Fedora",
+   "tags": [
+    "clerk",
+    "fedora",
+    "npc",
+    "adult",
+    "man",
+    "period",
+    "pedestrian",
+    "city",
+    "office",
+    "noir",
+    "1930s",
+    "brown",
+    "thin",
+    "character"
+   ],
+   "desc": "NPC and passer-by of a period open world: a thin adult man of the 1930s in a brown fedora, a long tan overcoat and round glasses, a folded newspaper under one arm.",
+   "biomes": [
+    "downtown",
+    "harbor",
+    "city",
+    "suburbs"
+   ],
+   "file": "character/chr_fb_fedora_clerk.webp",
+   "w": 864,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 93,
+      "h": 320,
+      "px": 50,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 95,
+      "y": 7,
+      "w": 164,
+      "h": 313,
+      "px": 80,
+      "py": 313
+     },
+     {
+      "x": 261,
+      "y": 7,
+      "w": 165,
+      "h": 313,
+      "px": 79,
+      "py": 313
+     }
+    ],
+    "cast": [
+     {
+      "x": 428,
+      "y": 2,
+      "w": 152,
+      "h": 318,
+      "px": 54,
+      "py": 318
+     },
+     {
+      "x": 582,
+      "y": 2,
+      "w": 141,
+      "h": 318,
+      "px": 53,
+      "py": 318
+     }
+    ],
+    "hurt": [
+     {
+      "x": 725,
+      "y": 13,
+      "w": 139,
+      "h": 307,
+      "px": 70,
+      "py": 307
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.968,
+   "colors": [
+    "#ca9a64",
+    "#684936",
+    "#392518",
+    "#a7784a",
+    "#f5c497"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "period"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_fedora_clerk#0",
+    "batch": "fb_folk_period"
+   }
+  },
+  {
    "id": "chr_fb_ferryman",
    "kind": "character",
    "name": "Ferryman",
@@ -3311,6 +3755,117 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "fb_chr_ferryman#1",
     "batch": "fb_folk_haunted"
+   }
+  },
+  {
+   "id": "chr_fb_flat_cap_docker",
+   "kind": "character",
+   "name": "Dockside Worker",
+   "tags": [
+    "dockside",
+    "worker",
+    "npc",
+    "adult",
+    "man",
+    "period",
+    "pedestrian",
+    "dock",
+    "harbor",
+    "noir",
+    "1930s",
+    "grey",
+    "broad",
+    "character"
+   ],
+   "desc": "NPC and passer-by of a period open world: a broad adult man dock worker of the 1930s in a grey flat cap, a collarless shirt with rolled sleeves, braces and heavy boots, a coil of rope over one shoulder.",
+   "biomes": [
+    "downtown",
+    "harbor",
+    "city",
+    "suburbs"
+   ],
+   "file": "character/chr_fb_flat_cap_docker.webp",
+   "w": 1125,
+   "h": 329,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 9,
+      "w": 144,
+      "h": 320,
+      "px": 80,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 146,
+      "y": 14,
+      "w": 193,
+      "h": 315,
+      "px": 100,
+      "py": 315
+     },
+     {
+      "x": 341,
+      "y": 14,
+      "w": 201,
+      "h": 315,
+      "px": 101,
+      "py": 315
+     }
+    ],
+    "cast": [
+     {
+      "x": 544,
+      "y": 8,
+      "w": 201,
+      "h": 321,
+      "px": 81,
+      "py": 321
+     },
+     {
+      "x": 747,
+      "y": 0,
+      "w": 193,
+      "h": 329,
+      "px": 83,
+      "py": 329
+     }
+    ],
+    "hurt": [
+     {
+      "x": 942,
+      "y": 16,
+      "w": 183,
+      "h": 313,
+      "px": 99,
+      "py": 313
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.678,
+   "colors": [
+    "#655a58",
+    "#e3a878",
+    "#472916",
+    "#684429",
+    "#e3c9a8"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "period"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_flat_cap_docker#0",
+    "batch": "fb_folk_period"
    }
   },
   {
@@ -4419,6 +4974,117 @@
    }
   },
   {
+   "id": "chr_fb_lounge_singer",
+   "kind": "character",
+   "name": "Lounge Singer",
+   "tags": [
+    "lounge",
+    "singer",
+    "npc",
+    "adult",
+    "woman",
+    "period",
+    "pedestrian",
+    "club",
+    "music",
+    "noir",
+    "1930s",
+    "black",
+    "dark",
+    "character"
+   ],
+   "desc": "NPC and passer-by of a period open world: an adult woman lounge singer of the 1930s with dark skin, finger-waved black hair and a long emerald evening dress with long gloves.",
+   "biomes": [
+    "downtown",
+    "harbor",
+    "city",
+    "suburbs"
+   ],
+   "file": "character/chr_fb_lounge_singer.webp",
+   "w": 796,
+   "h": 329,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 9,
+      "w": 82,
+      "h": 320,
+      "px": 41,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 84,
+      "y": 17,
+      "w": 163,
+      "h": 312,
+      "px": 73,
+      "py": 312
+     },
+     {
+      "x": 249,
+      "y": 17,
+      "w": 166,
+      "h": 312,
+      "px": 77,
+      "py": 312
+     }
+    ],
+    "cast": [
+     {
+      "x": 417,
+      "y": 10,
+      "w": 138,
+      "h": 319,
+      "px": 43,
+      "py": 319
+     },
+     {
+      "x": 557,
+      "y": 0,
+      "w": 122,
+      "h": 329,
+      "px": 43,
+      "py": 329
+     }
+    ],
+    "hurt": [
+     {
+      "x": 681,
+      "y": 23,
+      "w": 115,
+      "h": 306,
+      "px": 52,
+      "py": 306
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 115,
+   "hueShare": 0.635,
+   "colors": [
+    "#28462a",
+    "#476539",
+    "#89552a",
+    "#251c13",
+    "#583619"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "period"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_lounge_singer#0",
+    "batch": "fb_folk_period"
+   }
+  },
+  {
    "id": "chr_fb_market_woman",
    "kind": "character",
    "name": "Market Woman",
@@ -4745,6 +5411,117 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "fb_chr_net_mender#0",
     "batch": "fb_folk_tropical"
+   }
+  },
+  {
+   "id": "chr_fb_news_seller",
+   "kind": "character",
+   "name": "Newspaper Seller",
+   "tags": [
+    "newspaper",
+    "seller",
+    "npc",
+    "adult",
+    "man",
+    "period",
+    "pedestrian",
+    "city",
+    "street",
+    "noir",
+    "1930s",
+    "stout",
+    "character"
+   ],
+   "desc": "NPC and passer-by of a period open world: a stout adult man newspaper seller of the 1930s in a tweed cap and a canvas apron with a bundle of papers under one arm.",
+   "biomes": [
+    "downtown",
+    "harbor",
+    "city",
+    "suburbs"
+   ],
+   "file": "character/chr_fb_news_seller.webp",
+   "w": 1069,
+   "h": 323,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 3,
+      "w": 136,
+      "h": 320,
+      "px": 69,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 138,
+      "y": 6,
+      "w": 186,
+      "h": 317,
+      "px": 99,
+      "py": 317
+     },
+     {
+      "x": 326,
+      "y": 7,
+      "w": 196,
+      "h": 316,
+      "px": 107,
+      "py": 316
+     }
+    ],
+    "cast": [
+     {
+      "x": 524,
+      "y": 0,
+      "w": 195,
+      "h": 323,
+      "px": 72,
+      "py": 323
+     },
+     {
+      "x": 721,
+      "y": 0,
+      "w": 176,
+      "h": 323,
+      "px": 73,
+      "py": 323
+     }
+    ],
+    "hurt": [
+     {
+      "x": 899,
+      "y": 7,
+      "w": 170,
+      "h": 316,
+      "px": 94,
+      "py": 316
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.993,
+   "colors": [
+    "#684a34",
+    "#dbb687",
+    "#3a2517",
+    "#896448",
+    "#c6986a"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "period",
+    "merchant"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_news_seller#0",
+    "batch": "fb_folk_period"
    }
   },
   {
@@ -11610,6 +12387,119 @@
    }
   },
   {
+   "id": "chr_scarecrow_guardian",
+   "kind": "character",
+   "name": "Scarecrow Guardian",
+   "tags": [
+    "scarecrow",
+    "guardian",
+    "hero",
+    "player",
+    "farm",
+    "autumn woods",
+    "haunted",
+    "meadow",
+    "straw",
+    "harvest",
+    "pumpkin",
+    "construct",
+    "melee",
+    "blue",
+    "brown"
+   ],
+   "desc": "Playable hero: a friendly scarecrow with a stitched burlap sack face, a floppy brown hat, a patched blue coat stuffed with straw and a wooden pitchfork.",
+   "biomes": [
+    "farm",
+    "autumn_woods",
+    "haunted",
+    "meadow"
+   ],
+   "file": "character/chr_scarecrow_guardian.webp",
+   "w": 1591,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 237,
+      "h": 320,
+      "px": 128,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 239,
+      "y": 5,
+      "w": 236,
+      "h": 315,
+      "px": 127,
+      "py": 315
+     },
+     {
+      "x": 477,
+      "y": 5,
+      "w": 238,
+      "h": 315,
+      "px": 114,
+      "py": 315
+     }
+    ],
+    "jump": [
+     {
+      "x": 717,
+      "y": 30,
+      "w": 238,
+      "h": 290,
+      "px": 117,
+      "py": 290
+     }
+    ],
+    "attack": [
+     {
+      "x": 957,
+      "y": 26,
+      "w": 342,
+      "h": 294,
+      "px": 86,
+      "py": 294
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1301,
+      "y": 26,
+      "w": 290,
+      "h": 294,
+      "px": 165,
+      "py": 294
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.83,
+   "colors": [
+    "#774628",
+    "#371909",
+    "#a6673a",
+    "#e8ba76",
+    "#676a69"
+   ],
+   "roles": [
+    "hero",
+    "construct",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_scarecrow_guardian#0",
+    "batch": "fb_folk_regional"
+   }
+  },
+  {
    "id": "chr_shadow_knight",
    "kind": "character",
    "name": "Shadow Knight",
@@ -16230,6 +17120,118 @@
    }
   },
   {
+   "id": "npc_hotel_porter",
+   "kind": "character",
+   "name": "Hotel Porter",
+   "tags": [
+    "hotel",
+    "porter",
+    "npc",
+    "villager",
+    "city",
+    "castle",
+    "village",
+    "bellhop",
+    "servant",
+    "humanoid",
+    "red",
+    "gold",
+    "tall",
+    "thin",
+    "man"
+   ],
+   "desc": "NPC: a tall thin man hotel porter in a red uniform jacket with gold buttons and a round pillbox cap, carrying a ring of keys.",
+   "biomes": [
+    "city",
+    "castle",
+    "dungeon",
+    "village"
+   ],
+   "file": "character/npc_hotel_porter.webp",
+   "w": 984,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 124,
+      "h": 320,
+      "px": 63,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 126,
+      "y": 7,
+      "w": 150,
+      "h": 313,
+      "px": 76,
+      "py": 313
+     },
+     {
+      "x": 278,
+      "y": 8,
+      "w": 145,
+      "h": 312,
+      "px": 71,
+      "py": 312
+     }
+    ],
+    "jump": [
+     {
+      "x": 425,
+      "y": 25,
+      "w": 183,
+      "h": 295,
+      "px": 89,
+      "py": 295
+     }
+    ],
+    "cast": [
+     {
+      "x": 610,
+      "y": 9,
+      "w": 179,
+      "h": 311,
+      "px": 68,
+      "py": 311
+     }
+    ],
+    "hurt": [
+     {
+      "x": 791,
+      "y": 17,
+      "w": 193,
+      "h": 303,
+      "px": 127,
+      "py": 303
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.991,
+   "colors": [
+    "#573727",
+    "#391909",
+    "#c74827",
+    "#fac589",
+    "#78543c"
+   ],
+   "roles": [
+    "npc",
+    "humanoid"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_hotel_porter#0",
+    "batch": "fb_folk_regional"
+   }
+  },
+  {
    "id": "npc_innkeeper",
    "kind": "character",
    "name": "Innkeeper",
@@ -16336,6 +17338,119 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "npc_innkeeper#0",
     "batch": "npcs"
+   }
+  },
+  {
+   "id": "npc_inspector",
+   "kind": "character",
+   "name": "Police Inspector",
+   "tags": [
+    "police",
+    "inspector",
+    "npc",
+    "villager",
+    "city",
+    "castle",
+    "village",
+    "detective",
+    "mystery",
+    "hotel",
+    "humanoid",
+    "guard",
+    "grey",
+    "stern",
+    "middle"
+   ],
+   "desc": "NPC: a stern middle-aged man police inspector in a long grey overcoat and a bowler hat with a neat moustache and a small notebook.",
+   "biomes": [
+    "city",
+    "castle",
+    "dungeon",
+    "village"
+   ],
+   "file": "character/npc_inspector.webp",
+   "w": 1154,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 157,
+      "h": 320,
+      "px": 74,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 159,
+      "y": 4,
+      "w": 185,
+      "h": 316,
+      "px": 89,
+      "py": 316
+     },
+     {
+      "x": 346,
+      "y": 3,
+      "w": 179,
+      "h": 317,
+      "px": 86,
+      "py": 317
+     }
+    ],
+    "jump": [
+     {
+      "x": 527,
+      "y": 24,
+      "w": 188,
+      "h": 296,
+      "px": 89,
+      "py": 296
+     }
+    ],
+    "cast": [
+     {
+      "x": 717,
+      "y": 0,
+      "w": 207,
+      "h": 320,
+      "px": 77,
+      "py": 320
+     }
+    ],
+    "hurt": [
+     {
+      "x": 926,
+      "y": 5,
+      "w": 228,
+      "h": 315,
+      "px": 133,
+      "py": 315
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.959,
+   "colors": [
+    "#887466",
+    "#f4c696",
+    "#573927",
+    "#2a1509",
+    "#695549"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "guard"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_inspector#0",
+    "batch": "fb_folk_regional"
    }
   },
   {
@@ -20512,6 +21627,119 @@
    }
   },
   {
+   "id": "npc_talking_goat",
+   "kind": "character",
+   "name": "Talking Goat",
+   "tags": [
+    "talking",
+    "goat",
+    "npc",
+    "villager",
+    "mountain",
+    "sky islands",
+    "meadow",
+    "farm",
+    "herd",
+    "sky",
+    "animal",
+    "quadruped",
+    "blue",
+    "white",
+    "shaggy"
+   ],
+   "desc": "NPC: a shaggy white goat with curled horns, a wise bearded face and a blue woven scarf, standing on four legs.",
+   "biomes": [
+    "mountain",
+    "sky_islands",
+    "meadow",
+    "farm"
+   ],
+   "file": "character/npc_talking_goat.webp",
+   "w": 1683,
+   "h": 333,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 13,
+      "w": 273,
+      "h": 320,
+      "px": 119,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 275,
+      "y": 13,
+      "w": 272,
+      "h": 320,
+      "px": 124,
+      "py": 320
+     },
+     {
+      "x": 549,
+      "y": 17,
+      "w": 272,
+      "h": 316,
+      "px": 135,
+      "py": 316
+     }
+    ],
+    "jump": [
+     {
+      "x": 823,
+      "y": 28,
+      "w": 273,
+      "h": 305,
+      "px": 79,
+      "py": 305
+     }
+    ],
+    "cast": [
+     {
+      "x": 1098,
+      "y": 0,
+      "w": 298,
+      "h": 333,
+      "px": 122,
+      "py": 333
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1398,
+      "y": 2,
+      "w": 285,
+      "h": 331,
+      "px": 139,
+      "py": 331
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 28,
+   "hueShare": 0.855,
+   "colors": [
+    "#f5dab7",
+    "#b99675",
+    "#dbb994",
+    "#4a2514",
+    "#77482a"
+   ],
+   "roles": [
+    "npc",
+    "animal",
+    "quadruped"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_talking_goat#1",
+    "batch": "fb_folk_regional"
+   }
+  },
+  {
    "id": "npc_twins",
    "kind": "character",
    "name": "Twin Children",
@@ -23045,6 +24273,124 @@
    }
   },
   {
+   "id": "enm_black_crow",
+   "kind": "enemy",
+   "name": "Black Crow",
+   "tags": [
+    "black",
+    "crow",
+    "raven",
+    "bird",
+    "harvest",
+    "enemy",
+    "farm",
+    "flyer",
+    "swarm",
+    "chaser",
+    "animal",
+    "flying",
+    "yellow",
+    "grey",
+    "scruffy"
+   ],
+   "desc": "A farm enemy, a scruffy black crow with a sharp grey beak, ragged wing feathers and one glinting yellow eye; suits the flyer, swarm, chaser archetypes.",
+   "biomes": [
+    "farm",
+    "autumn_woods",
+    "haunted",
+    "meadow",
+    "forest",
+    "village"
+   ],
+   "file": "enemy/enm_black_crow.webp",
+   "w": 1379,
+   "h": 241,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 18,
+      "w": 211,
+      "h": 223,
+      "px": 103,
+      "py": 223
+     }
+    ],
+    "walk": [
+     {
+      "x": 213,
+      "y": 85,
+      "w": 271,
+      "h": 156,
+      "px": 114,
+      "py": 156
+     },
+     {
+      "x": 486,
+      "y": 59,
+      "w": 201,
+      "h": 182,
+      "px": 118,
+      "py": 182
+     }
+    ],
+    "tell": [
+     {
+      "x": 689,
+      "y": 41,
+      "w": 222,
+      "h": 200,
+      "px": 114,
+      "py": 200
+     }
+    ],
+    "attack": [
+     {
+      "x": 913,
+      "y": 0,
+      "w": 230,
+      "h": 241,
+      "px": 171,
+      "py": 241
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1145,
+      "y": 47,
+      "w": 234,
+      "h": 194,
+      "px": 129,
+      "py": 194
+     }
+    ]
+   },
+   "tiles": 0.7,
+   "facing": "right",
+   "hue": 14,
+   "hueShare": 0.641,
+   "colors": [
+    "#473838",
+    "#695655",
+    "#2a1b16",
+    "#dba568",
+    "#976946"
+   ],
+   "roles": [
+    "animal",
+    "bird",
+    "flying",
+    "flyer",
+    "swarm",
+    "chaser"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_black_crow#0",
+    "batch": "fb_enemies"
+   }
+  },
+  {
    "id": "enm_bog_frog",
    "kind": "enemy",
    "name": "Bog Frog",
@@ -23703,6 +25049,127 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "enm_bone_pile#0",
     "batch": "enemies"
+   }
+  },
+  {
+   "id": "enm_bookcase_golem",
+   "kind": "enemy",
+   "name": "Bookcase Golem",
+   "tags": [
+    "bookcase",
+    "golem",
+    "books",
+    "wood",
+    "enemy",
+    "library",
+    "brute",
+    "guard",
+    "walker",
+    "construct",
+    "giant",
+    "blue",
+    "glowing",
+    "lumbering",
+    "built"
+   ],
+   "desc": "A library enemy, a lumbering golem built of stacked wooden bookcases with spilling books for shoulders and two glowing blue eyes between the shelves; suits the brute, guard, walker archetypes.",
+   "biomes": [
+    "library",
+    "ruins",
+    "castle",
+    "dungeon",
+    "village",
+    "city"
+   ],
+   "file": "enemy/enm_bookcase_golem.webp",
+   "w": 1731,
+   "h": 659,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 12,
+      "w": 304,
+      "h": 320,
+      "px": 150,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 306,
+      "y": 13,
+      "w": 343,
+      "h": 319,
+      "px": 148,
+      "py": 319
+     },
+     {
+      "x": 651,
+      "y": 23,
+      "w": 352,
+      "h": 309,
+      "px": 176,
+      "py": 309
+     }
+    ],
+    "tell": [
+     {
+      "x": 1005,
+      "y": 0,
+      "w": 349,
+      "h": 332,
+      "px": 140,
+      "py": 332
+     }
+    ],
+    "attack": [
+     {
+      "x": 1356,
+      "y": 23,
+      "w": 375,
+      "h": 309,
+      "px": 153,
+      "py": 309
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 334,
+      "w": 346,
+      "h": 325,
+      "px": 154,
+      "py": 325
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.922,
+   "colors": [
+    "#472a19",
+    "#76482b",
+    "#b67848",
+    "#f4cc93",
+    "#474946"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#a0d8ff"
+   },
+   "roles": [
+    "construct",
+    "giant",
+    "brute",
+    "guard",
+    "walker"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_bookcase_golem#0",
+    "batch": "fb_enemies"
    }
   },
   {
@@ -24910,6 +26377,125 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "enm_cinder_turret#0",
     "batch": "enemies"
+   }
+  },
+  {
+   "id": "enm_clockwork_owlet",
+   "kind": "enemy",
+   "name": "Clockwork Owlet",
+   "tags": [
+    "clockwork",
+    "owlet",
+    "brass",
+    "owl",
+    "gear",
+    "enemy",
+    "factory",
+    "flyer",
+    "swarm",
+    "orbiter",
+    "construct",
+    "robot",
+    "bird",
+    "flying",
+    "round"
+   ],
+   "desc": "A factory enemy, a small brass clockwork owlet with round glass eyes, riveted wing plates and a wind-up key in its back; suits the flyer, swarm, orbiter archetypes.",
+   "biomes": [
+    "factory",
+    "castle",
+    "dungeon",
+    "village",
+    "city",
+    "library"
+   ],
+   "file": "enemy/enm_clockwork_owlet.webp",
+   "w": 1348,
+   "h": 223,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 208,
+      "h": 223,
+      "px": 113,
+      "py": 223
+     }
+    ],
+    "walk": [
+     {
+      "x": 210,
+      "y": 65,
+      "w": 285,
+      "h": 158,
+      "px": 115,
+      "py": 158
+     },
+     {
+      "x": 497,
+      "y": 35,
+      "w": 199,
+      "h": 188,
+      "px": 84,
+      "py": 188
+     }
+    ],
+    "tell": [
+     {
+      "x": 698,
+      "y": 48,
+      "w": 199,
+      "h": 175,
+      "px": 100,
+      "py": 175
+     }
+    ],
+    "attack": [
+     {
+      "x": 899,
+      "y": 7,
+      "w": 228,
+      "h": 216,
+      "px": 169,
+      "py": 216
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1129,
+      "y": 11,
+      "w": 219,
+      "h": 212,
+      "px": 146,
+      "py": 212
+     }
+    ]
+   },
+   "tiles": 0.7,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.991,
+   "colors": [
+    "#a8573a",
+    "#784729",
+    "#472817",
+    "#c88846",
+    "#e6ab65"
+   ],
+   "roles": [
+    "construct",
+    "robot",
+    "bird",
+    "flying",
+    "flyer",
+    "swarm",
+    "orbiter"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_clockwork_owlet#0",
+    "batch": "fb_enemies"
    }
   },
   {
@@ -27664,6 +29250,124 @@
    }
   },
   {
+   "id": "enm_fb_beat_patrolman",
+   "kind": "enemy",
+   "name": "Beat Patrolman",
+   "tags": [
+    "beat",
+    "patrolman",
+    "enemy",
+    "period",
+    "guard",
+    "chaser",
+    "police",
+    "law",
+    "officer",
+    "noir",
+    "blue",
+    "brass",
+    "dark",
+    "adult",
+    "man"
+   ],
+   "desc": "A period enemy, an adult man police patrolman of the 1930s in a dark blue double-breasted tunic with brass buttons and a peaked cap, holding a wooden truncheon; suits the guard, chaser archetypes.",
+   "biomes": [
+    "downtown",
+    "harbor",
+    "city",
+    "suburbs"
+   ],
+   "file": "enemy/enm_fb_beat_patrolman.webp",
+   "w": 1096,
+   "h": 307,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 3,
+      "w": 114,
+      "h": 304,
+      "px": 58,
+      "py": 304
+     }
+    ],
+    "walk": [
+     {
+      "x": 116,
+      "y": 16,
+      "w": 174,
+      "h": 291,
+      "px": 86,
+      "py": 291
+     },
+     {
+      "x": 292,
+      "y": 14,
+      "w": 131,
+      "h": 293,
+      "px": 73,
+      "py": 293
+     }
+    ],
+    "tell": [
+     {
+      "x": 425,
+      "y": 0,
+      "w": 190,
+      "h": 307,
+      "px": 87,
+      "py": 307
+     }
+    ],
+    "attack": [
+     {
+      "x": 617,
+      "y": 22,
+      "w": 287,
+      "h": 285,
+      "px": 88,
+      "py": 285
+     }
+    ],
+    "hurt": [
+     {
+      "x": 906,
+      "y": 18,
+      "w": 190,
+      "h": 289,
+      "px": 92,
+      "py": 289
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.433,
+   "colors": [
+    "#3a3439",
+    "#58535a",
+    "#2a170c",
+    "#e8a877",
+    "#774726"
+   ],
+   "roles": [
+    "humanoid",
+    "police",
+    "law",
+    "officer",
+    "noir",
+    "period",
+    "guard",
+    "chaser"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enm_beat_patrolman#0",
+    "batch": "fb_foes_period"
+   }
+  },
+  {
    "id": "enm_fb_black_bear",
    "kind": "enemy",
    "name": "Black Bear",
@@ -28014,6 +29718,124 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "fb_enm_bog_thing#1",
     "batch": "fb_foes_haunted"
+   }
+  },
+  {
+   "id": "enm_fb_bootleg_runner",
+   "kind": "enemy",
+   "name": "Bootleg Runner",
+   "tags": [
+    "bootleg",
+    "runner",
+    "enemy",
+    "period",
+    "lobber",
+    "gang",
+    "gangster",
+    "criminal",
+    "smuggler",
+    "noir",
+    "wiry",
+    "adult",
+    "man",
+    "bootlegger",
+    "1930s"
+   ],
+   "desc": "A period enemy, a wiry adult man bootlegger of the 1930s in a newsboy cap, braces and a scarf, with a glass bottle raised to throw; suits the lobber archetype.",
+   "biomes": [
+    "downtown",
+    "harbor",
+    "city",
+    "suburbs"
+   ],
+   "file": "enemy/enm_fb_bootleg_runner.webp",
+   "w": 1200,
+   "h": 304,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 132,
+      "h": 304,
+      "px": 71,
+      "py": 304
+     }
+    ],
+    "walk": [
+     {
+      "x": 134,
+      "y": 16,
+      "w": 175,
+      "h": 288,
+      "px": 96,
+      "py": 288
+     },
+     {
+      "x": 311,
+      "y": 17,
+      "w": 176,
+      "h": 287,
+      "px": 98,
+      "py": 287
+     }
+    ],
+    "tell": [
+     {
+      "x": 489,
+      "y": 7,
+      "w": 218,
+      "h": 297,
+      "px": 103,
+      "py": 297
+     }
+    ],
+    "attack": [
+     {
+      "x": 709,
+      "y": 26,
+      "w": 303,
+      "h": 278,
+      "px": 101,
+      "py": 278
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1014,
+      "y": 17,
+      "w": 186,
+      "h": 287,
+      "px": 107,
+      "py": 287
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.987,
+   "colors": [
+    "#684528",
+    "#472a14",
+    "#946a45",
+    "#e5c49a",
+    "#e9aa76"
+   ],
+   "roles": [
+    "humanoid",
+    "gang",
+    "gangster",
+    "criminal",
+    "smuggler",
+    "noir",
+    "period",
+    "lobber"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enm_bootleg_runner#0",
+    "batch": "fb_foes_period"
    }
   },
   {
@@ -28463,6 +30285,122 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "fb_enm_frozen_sailor#0",
     "batch": "fb_foes_snow"
+   }
+  },
+  {
+   "id": "enm_fb_gang_bruiser",
+   "kind": "enemy",
+   "name": "Gang Bruiser",
+   "tags": [
+    "gang",
+    "bruiser",
+    "enemy",
+    "period",
+    "brute",
+    "charger",
+    "gangster",
+    "criminal",
+    "noir",
+    "brass",
+    "huge",
+    "adult",
+    "man"
+   ],
+   "desc": "A period enemy, a huge adult man gangster bruiser of the 1930s in a waistcoat with rolled shirt sleeves and a flat cap, brass knuckles on both fists; suits the brute, charger archetypes.",
+   "biomes": [
+    "downtown",
+    "harbor",
+    "city",
+    "suburbs"
+   ],
+   "file": "enemy/enm_fb_gang_bruiser.webp",
+   "w": 1419,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 170,
+      "h": 320,
+      "px": 85,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 172,
+      "y": 13,
+      "w": 215,
+      "h": 307,
+      "px": 96,
+      "py": 307
+     },
+     {
+      "x": 389,
+      "y": 17,
+      "w": 199,
+      "h": 303,
+      "px": 86,
+      "py": 303
+     }
+    ],
+    "tell": [
+     {
+      "x": 590,
+      "y": 18,
+      "w": 239,
+      "h": 302,
+      "px": 107,
+      "py": 302
+     }
+    ],
+    "attack": [
+     {
+      "x": 831,
+      "y": 18,
+      "w": 318,
+      "h": 302,
+      "px": 122,
+      "py": 302
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1151,
+      "y": 15,
+      "w": 268,
+      "h": 305,
+      "px": 149,
+      "py": 305
+     }
+    ]
+   },
+   "tiles": 1.8,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.997,
+   "colors": [
+    "#684737",
+    "#3a2418",
+    "#e4a879",
+    "#e8caa6",
+    "#94654a"
+   ],
+   "roles": [
+    "humanoid",
+    "gang",
+    "gangster",
+    "criminal",
+    "noir",
+    "period",
+    "brute",
+    "charger"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enm_gang_bruiser#0",
+    "batch": "fb_foes_period"
    }
   },
   {
@@ -29844,6 +31782,124 @@
    }
   },
   {
+   "id": "enm_fb_pinstripe_gunman",
+   "kind": "enemy",
+   "name": "Pinstripe Gunman",
+   "tags": [
+    "pinstripe",
+    "gunman",
+    "enemy",
+    "period",
+    "shooter",
+    "gang",
+    "gangster",
+    "criminal",
+    "gun",
+    "noir",
+    "red",
+    "black",
+    "dark",
+    "adult",
+    "man"
+   ],
+   "desc": "A period enemy, an adult man gangster of the 1930s in a dark pinstripe suit, a black fedora and a red tie aiming a revolver; suits the shooter archetype.",
+   "biomes": [
+    "downtown",
+    "harbor",
+    "city",
+    "suburbs"
+   ],
+   "file": "enemy/enm_fb_pinstripe_gunman.webp",
+   "w": 1430,
+   "h": 304,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 304,
+      "px": 51,
+      "py": 304
+     }
+    ],
+    "walk": [
+     {
+      "x": 194,
+      "y": 1,
+      "w": 237,
+      "h": 303,
+      "px": 81,
+      "py": 303
+     },
+     {
+      "x": 433,
+      "y": 8,
+      "w": 245,
+      "h": 296,
+      "px": 101,
+      "py": 296
+     }
+    ],
+    "tell": [
+     {
+      "x": 680,
+      "y": 21,
+      "w": 228,
+      "h": 283,
+      "px": 77,
+      "py": 283
+     }
+    ],
+    "attack": [
+     {
+      "x": 910,
+      "y": 29,
+      "w": 309,
+      "h": 275,
+      "px": 100,
+      "py": 275
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1221,
+      "y": 16,
+      "w": 209,
+      "h": 288,
+      "px": 87,
+      "py": 288
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 20,
+   "hueShare": 0.789,
+   "colors": [
+    "#473a36",
+    "#29160b",
+    "#66534a",
+    "#e9ab76",
+    "#866956"
+   ],
+   "roles": [
+    "humanoid",
+    "gang",
+    "gangster",
+    "criminal",
+    "gun",
+    "noir",
+    "period",
+    "shooter"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enm_pinstripe_gunman#0",
+    "batch": "fb_foes_period"
+   }
+  },
+  {
    "id": "enm_fb_pirate_bosun",
    "kind": "enemy",
    "name": "Pirate Bosun",
@@ -30177,6 +32233,122 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "fb_enm_pirate_gunner#0",
     "batch": "fb_foes_tropical"
+   }
+  },
+  {
+   "id": "enm_fb_plainclothes_detective",
+   "kind": "enemy",
+   "name": "Plainclothes Detective",
+   "tags": [
+    "plainclothes",
+    "detective",
+    "enemy",
+    "period",
+    "shooter",
+    "police",
+    "law",
+    "gun",
+    "noir",
+    "grey",
+    "adult",
+    "man",
+    "1930s"
+   ],
+   "desc": "A period enemy, an adult man police detective of the 1930s in a rumpled tan trench coat and a grey fedora aiming a revolver; suits the shooter archetype.",
+   "biomes": [
+    "downtown",
+    "harbor",
+    "city",
+    "suburbs"
+   ],
+   "file": "enemy/enm_fb_plainclothes_detective.webp",
+   "w": 1257,
+   "h": 304,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 168,
+      "h": 304,
+      "px": 55,
+      "py": 304
+     }
+    ],
+    "walk": [
+     {
+      "x": 170,
+      "y": 5,
+      "w": 190,
+      "h": 299,
+      "px": 77,
+      "py": 299
+     },
+     {
+      "x": 362,
+      "y": 6,
+      "w": 211,
+      "h": 298,
+      "px": 96,
+      "py": 298
+     }
+    ],
+    "tell": [
+     {
+      "x": 575,
+      "y": 10,
+      "w": 211,
+      "h": 294,
+      "px": 88,
+      "py": 294
+     }
+    ],
+    "attack": [
+     {
+      "x": 788,
+      "y": 7,
+      "w": 264,
+      "h": 297,
+      "px": 97,
+      "py": 297
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1054,
+      "y": 6,
+      "w": 203,
+      "h": 298,
+      "px": 107,
+      "py": 298
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.993,
+   "colors": [
+    "#664a37",
+    "#a87745",
+    "#482815",
+    "#c5945b",
+    "#85634a"
+   ],
+   "roles": [
+    "humanoid",
+    "police",
+    "law",
+    "detective",
+    "gun",
+    "noir",
+    "period",
+    "shooter"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enm_plainclothes_detective#1",
+    "batch": "fb_foes_period"
    }
   },
   {
@@ -44751,6 +46923,124 @@
    "source": {
     "model": "gpt-image-2.6-sunburst",
     "sheet": "fb_enemy_stone_statue#0",
+    "batch": "fb_enemies"
+   }
+  },
+  {
+   "id": "enm_straw_crow_scarecrow",
+   "kind": "enemy",
+   "name": "Wicked Scarecrow",
+   "tags": [
+    "wicked",
+    "scarecrow",
+    "straw",
+    "harvest",
+    "enemy",
+    "farm",
+    "walker",
+    "ambusher",
+    "guard",
+    "construct",
+    "humanoid",
+    "orange",
+    "black",
+    "glowing",
+    "ragged"
+   ],
+   "desc": "A farm enemy, a ragged hostile scarecrow with a torn sack face, glowing orange eyes, a black hat and long twig fingers; suits the walker, ambusher, guard archetypes.",
+   "biomes": [
+    "farm",
+    "autumn_woods",
+    "haunted"
+   ],
+   "file": "enemy/enm_straw_crow_scarecrow.webp",
+   "w": 1475,
+   "h": 266,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 7,
+      "w": 208,
+      "h": 259,
+      "px": 77,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 210,
+      "y": 11,
+      "w": 227,
+      "h": 255,
+      "px": 90,
+      "py": 255
+     },
+     {
+      "x": 439,
+      "y": 15,
+      "w": 239,
+      "h": 251,
+      "px": 99,
+      "py": 251
+     }
+    ],
+    "tell": [
+     {
+      "x": 680,
+      "y": 8,
+      "w": 248,
+      "h": 258,
+      "px": 99,
+      "py": 258
+     }
+    ],
+    "attack": [
+     {
+      "x": 930,
+      "y": 18,
+      "w": 298,
+      "h": 248,
+      "px": 85,
+      "py": 248
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1230,
+      "y": 0,
+      "w": 245,
+      "h": 266,
+      "px": 147,
+      "py": 266
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.9,
+   "colors": [
+    "#472817",
+    "#774727",
+    "#260d05",
+    "#d69a56",
+    "#a87639"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#ffa040"
+   },
+   "roles": [
+    "construct",
+    "humanoid",
+    "walker",
+    "ambusher",
+    "guard"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_straw_crow_scarecrow#0",
     "batch": "fb_enemies"
    }
   },
@@ -197553,6 +199843,233 @@
    "dirs": 5
   },
   {
+   "id": "veh_fb_brown_riding_goat",
+   "kind": "vehicle",
+   "name": "Brown Riding Goat",
+   "tags": [
+    "brown",
+    "riding",
+    "goat",
+    "vehicle",
+    "mount",
+    "fantasy",
+    "animal",
+    "mountain",
+    "rural",
+    "red",
+    "large",
+    "cream",
+    "ridged",
+    "directional"
+   ],
+   "desc": "Mount: large brown and cream riding goat with ridged horns, a rope bridle and a patched red saddle, no rider. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_brown_riding_goat.webp",
+   "w": 1549,
+   "h": 375,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 33,
+      "w": 164,
+      "h": 342,
+      "px": 82,
+      "py": 342
+     },
+     {
+      "x": 166,
+      "y": 40,
+      "w": 233,
+      "h": 335,
+      "px": 117,
+      "py": 335
+     },
+     {
+      "x": 401,
+      "y": 68,
+      "w": 357,
+      "h": 307,
+      "px": 179,
+      "py": 307
+     },
+     {
+      "x": 760,
+      "y": 0,
+      "w": 240,
+      "h": 375,
+      "px": 120,
+      "py": 375
+     },
+     {
+      "x": 1002,
+      "y": 6,
+      "w": 161,
+      "h": 369,
+      "px": 81,
+      "py": 369
+     }
+    ],
+    "top": [
+     {
+      "x": 1165,
+      "y": 211,
+      "w": 384,
+      "h": 164,
+      "px": 192,
+      "py": 82
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 33,
+      "w": 164,
+      "h": 342,
+      "px": 82,
+      "py": 342
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.977,
+   "colors": [
+    "#895537",
+    "#d7a878",
+    "#583827",
+    "#ecc497",
+    "#b7865b"
+   ],
+   "roles": [
+    "mount",
+    "vehicle",
+    "fantasy",
+    "goat",
+    "rural"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_brown_riding_goat#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  },
+  {
+   "id": "veh_fb_cabin_launch",
+   "kind": "vehicle",
+   "name": "Cabin Launch",
+   "tags": [
+    "cabin",
+    "launch",
+    "vehicle",
+    "boat",
+    "period",
+    "vintage",
+    "harbor",
+    "water",
+    "noir",
+    "white",
+    "brown",
+    "brass",
+    "1930s",
+    "wooden",
+    "harbour"
+   ],
+   "desc": "Vehicle: 1930s wooden harbour launch with a varnished brown hull, a small white cabin with round portholes and a brass lamp on the bow. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_cabin_launch.webp",
+   "w": 1631,
+   "h": 310,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 16,
+      "w": 171,
+      "h": 294,
+      "px": 86,
+      "py": 294
+     },
+     {
+      "x": 173,
+      "y": 44,
+      "w": 247,
+      "h": 266,
+      "px": 124,
+      "py": 266
+     },
+     {
+      "x": 422,
+      "y": 114,
+      "w": 379,
+      "h": 196,
+      "px": 190,
+      "py": 196
+     },
+     {
+      "x": 803,
+      "y": 43,
+      "w": 262,
+      "h": 267,
+      "px": 131,
+      "py": 267
+     },
+     {
+      "x": 1067,
+      "y": 0,
+      "w": 177,
+      "h": 310,
+      "px": 89,
+      "py": 310
+     }
+    ],
+    "top": [
+     {
+      "x": 1246,
+      "y": 147,
+      "w": 385,
+      "h": 163,
+      "px": 193,
+      "py": 82
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 16,
+      "w": 171,
+      "h": 294,
+      "px": 86,
+      "py": 294
+     }
+    ]
+   },
+   "tiles": 2.6,
+   "facing": "none",
+   "hue": 21,
+   "hueShare": 0.974,
+   "colors": [
+    "#e6c9a8",
+    "#873a1b",
+    "#c86549",
+    "#482718",
+    "#a84b36"
+   ],
+   "roles": [
+    "boat",
+    "vehicle",
+    "period"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_cabin_launch#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  },
+  {
    "id": "veh_fb_colony_crawler",
    "kind": "vehicle",
    "name": "Colony Crawler",
@@ -198894,6 +201411,119 @@
    "dirs": 5
   },
   {
+   "id": "veh_fb_racing_hover_bike",
+   "kind": "vehicle",
+   "name": "Racing Hover Bike",
+   "tags": [
+    "racing",
+    "hover",
+    "bike",
+    "vehicle",
+    "scifi",
+    "future",
+    "fast",
+    "red",
+    "orange",
+    "white",
+    "glowing",
+    "long",
+    "low",
+    "wheels",
+    "directional"
+   ],
+   "desc": "Vehicle: long low racing hover bike with no wheels, a red and white fairing, a small windscreen and one glowing orange thruster at the back, no rider. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_racing_hover_bike.webp",
+   "w": 1538,
+   "h": 270,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 156,
+      "h": 270,
+      "px": 78,
+      "py": 270
+     },
+     {
+      "x": 158,
+      "y": 43,
+      "w": 235,
+      "h": 227,
+      "px": 118,
+      "py": 227
+     },
+     {
+      "x": 395,
+      "y": 140,
+      "w": 359,
+      "h": 130,
+      "px": 180,
+      "py": 130
+     },
+     {
+      "x": 756,
+      "y": 46,
+      "w": 244,
+      "h": 224,
+      "px": 122,
+      "py": 224
+     },
+     {
+      "x": 1002,
+      "y": 10,
+      "w": 150,
+      "h": 260,
+      "px": 75,
+      "py": 260
+     }
+    ],
+    "top": [
+     {
+      "x": 1154,
+      "y": 128,
+      "w": 384,
+      "h": 142,
+      "px": 192,
+      "py": 71
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 156,
+      "h": 270,
+      "px": 78,
+      "py": 270
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "none",
+   "hue": 16,
+   "hueShare": 0.905,
+   "colors": [
+    "#c84935",
+    "#482519",
+    "#965a38",
+    "#e7c6a9",
+    "#89342a"
+   ],
+   "roles": [
+    "hover",
+    "vehicle",
+    "scifi"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_racing_hover_bike#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  },
+  {
    "id": "veh_fb_reed_punt",
    "kind": "vehicle",
    "name": "Reed Punt",
@@ -199346,6 +201976,119 @@
    "dirs": 5
   },
   {
+   "id": "veh_fb_riding_goat",
+   "kind": "vehicle",
+   "name": "Riding Goat",
+   "tags": [
+    "riding",
+    "goat",
+    "vehicle",
+    "mount",
+    "fantasy",
+    "animal",
+    "sky",
+    "mountain",
+    "blue",
+    "white",
+    "large",
+    "long",
+    "curved",
+    "directional"
+   ],
+   "desc": "Mount: large white mountain goat with long curved horns, a shaggy coat, a small leather saddle and a woven blue saddle blanket, no rider. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_riding_goat.webp",
+   "w": 1561,
+   "h": 384,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 50,
+      "w": 164,
+      "h": 334,
+      "px": 82,
+      "py": 334
+     },
+     {
+      "x": 166,
+      "y": 58,
+      "w": 255,
+      "h": 326,
+      "px": 128,
+      "py": 326
+     },
+     {
+      "x": 423,
+      "y": 79,
+      "w": 365,
+      "h": 305,
+      "px": 183,
+      "py": 305
+     },
+     {
+      "x": 790,
+      "y": 0,
+      "w": 243,
+      "h": 384,
+      "px": 122,
+      "py": 384
+     },
+     {
+      "x": 1035,
+      "y": 12,
+      "w": 160,
+      "h": 372,
+      "px": 80,
+      "py": 372
+     }
+    ],
+    "top": [
+     {
+      "x": 1197,
+      "y": 227,
+      "w": 364,
+      "h": 157,
+      "px": 182,
+      "py": 79
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 50,
+      "w": 164,
+      "h": 334,
+      "px": 82,
+      "py": 334
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0.859,
+   "colors": [
+    "#e6c8a9",
+    "#f8e4c7",
+    "#c7ab95",
+    "#573828",
+    "#97583a"
+   ],
+   "roles": [
+    "mount",
+    "vehicle",
+    "fantasy",
+    "goat"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_riding_goat#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  },
+  {
    "id": "veh_fb_rust_pickup",
    "kind": "vehicle",
    "name": "Rust Pickup",
@@ -199456,6 +202199,119 @@
    "source": {
     "model": "gpt-image-2.6-sunburst",
     "sheet": "fb_veh_rust_pickup#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  },
+  {
+   "id": "veh_fb_sail_skimmer",
+   "kind": "vehicle",
+   "name": "Sail Skimmer",
+   "tags": [
+    "sail",
+    "skimmer",
+    "vehicle",
+    "hover",
+    "fantasy",
+    "sky",
+    "skiff",
+    "boat",
+    "blue",
+    "glowing",
+    "hovering",
+    "wheels",
+    "wooden",
+    "hull",
+    "directional"
+   ],
+   "desc": "Vehicle: small hovering skiff with no wheels, a wooden boat hull, one tall cream triangular sail and two glowing blue lift pads underneath. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_sail_skimmer.webp",
+   "w": 1545,
+   "h": 384,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 166,
+      "h": 384,
+      "px": 83,
+      "py": 384
+     },
+     {
+      "x": 168,
+      "y": 10,
+      "w": 245,
+      "h": 374,
+      "px": 123,
+      "py": 374
+     },
+     {
+      "x": 415,
+      "y": 44,
+      "w": 349,
+      "h": 340,
+      "px": 175,
+      "py": 340
+     },
+     {
+      "x": 766,
+      "y": 8,
+      "w": 253,
+      "h": 376,
+      "px": 127,
+      "py": 376
+     },
+     {
+      "x": 1021,
+      "y": 25,
+      "w": 171,
+      "h": 359,
+      "px": 86,
+      "py": 359
+     }
+    ],
+    "top": [
+     {
+      "x": 1194,
+      "y": 187,
+      "w": 351,
+      "h": 197,
+      "px": 176,
+      "py": 99
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 166,
+      "h": 384,
+      "px": 83,
+      "py": 384
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.878,
+   "colors": [
+    "#f8d8a7",
+    "#583525",
+    "#975836",
+    "#c67848",
+    "#47675a"
+   ],
+   "roles": [
+    "hover",
+    "vehicle",
+    "fantasy"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_sail_skimmer#0",
     "batch": "fb_vehicles"
    },
    "dirs": 5
@@ -200241,6 +203097,686 @@
    "source": {
     "model": "gpt-image-2.6-sunburst",
     "sheet": "fb_veh_trawler#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  },
+  {
+   "id": "veh_fb_vintage_coupe",
+   "kind": "vehicle",
+   "name": "Vintage Coupe",
+   "tags": [
+    "vintage",
+    "coupe",
+    "vehicle",
+    "fast car",
+    "period",
+    "fast",
+    "noir",
+    "red",
+    "1930s",
+    "door",
+    "long",
+    "bonnet",
+    "swooping",
+    "directional"
+   ],
+   "desc": "Vehicle: 1930s two-door coupe with a long bonnet, swooping mudguards, round headlamps, whitewall tyres and deep red paint. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_vintage_coupe.webp",
+   "w": 1709,
+   "h": 272,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 6,
+      "w": 188,
+      "h": 266,
+      "px": 94,
+      "py": 266
+     },
+     {
+      "x": 190,
+      "y": 7,
+      "w": 278,
+      "h": 265,
+      "px": 139,
+      "py": 265
+     },
+     {
+      "x": 470,
+      "y": 79,
+      "w": 354,
+      "h": 193,
+      "px": 177,
+      "py": 193
+     },
+     {
+      "x": 826,
+      "y": 35,
+      "w": 297,
+      "h": 237,
+      "px": 149,
+      "py": 237
+     },
+     {
+      "x": 1125,
+      "y": 0,
+      "w": 198,
+      "h": 272,
+      "px": 99,
+      "py": 272
+     }
+    ],
+    "top": [
+     {
+      "x": 1325,
+      "y": 85,
+      "w": 384,
+      "h": 187,
+      "px": 192,
+      "py": 94
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 6,
+      "w": 188,
+      "h": 266,
+      "px": 94,
+      "py": 266
+     }
+    ]
+   },
+   "tiles": 1.9,
+   "facing": "none",
+   "hue": 7,
+   "hueShare": 0.883,
+   "colors": [
+    "#a73936",
+    "#782824",
+    "#c7554c",
+    "#481915",
+    "#767877"
+   ],
+   "roles": [
+    "fast_car",
+    "vehicle",
+    "period"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_vintage_coupe#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  },
+  {
+   "id": "veh_fb_vintage_delivery_truck",
+   "kind": "vehicle",
+   "name": "Vintage Delivery Truck",
+   "tags": [
+    "vintage",
+    "delivery",
+    "truck",
+    "vehicle",
+    "heavy",
+    "period",
+    "cargo",
+    "noir",
+    "blue",
+    "dark",
+    "1930s",
+    "flatbed",
+    "lorry",
+    "boxy",
+    "directional"
+   ],
+   "desc": "Vehicle: 1930s flatbed delivery lorry with a boxy dark blue cab, round headlamps, wooden stake sides and a load of wooden barrels. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_vintage_delivery_truck.webp",
+   "w": 1726,
+   "h": 317,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 172,
+      "h": 317,
+      "px": 86,
+      "py": 317
+     },
+     {
+      "x": 174,
+      "y": 4,
+      "w": 285,
+      "h": 313,
+      "px": 143,
+      "py": 313
+     },
+     {
+      "x": 461,
+      "y": 110,
+      "w": 383,
+      "h": 207,
+      "px": 192,
+      "py": 207
+     },
+     {
+      "x": 846,
+      "y": 22,
+      "w": 308,
+      "h": 295,
+      "px": 154,
+      "py": 295
+     },
+     {
+      "x": 1156,
+      "y": 16,
+      "w": 184,
+      "h": 301,
+      "px": 92,
+      "py": 301
+     }
+    ],
+    "top": [
+     {
+      "x": 1342,
+      "y": 149,
+      "w": 384,
+      "h": 168,
+      "px": 192,
+      "py": 84
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 172,
+      "h": 317,
+      "px": 86,
+      "py": 317
+     }
+    ]
+   },
+   "tiles": 2.8,
+   "facing": "none",
+   "hue": 23,
+   "hueShare": 0.583,
+   "colors": [
+    "#261b16",
+    "#586788",
+    "#a5683b",
+    "#473a35",
+    "#d6955a"
+   ],
+   "roles": [
+    "heavy",
+    "vehicle",
+    "period"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_vintage_delivery_truck#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  },
+  {
+   "id": "veh_fb_vintage_motorcycle",
+   "kind": "vehicle",
+   "name": "Vintage Motorcycle",
+   "tags": [
+    "vintage",
+    "motorcycle",
+    "vehicle",
+    "bike",
+    "period",
+    "noir",
+    "black",
+    "1930s",
+    "teardrop",
+    "fuel",
+    "tank",
+    "directional"
+   ],
+   "desc": "Vehicle: 1930s motorcycle with a teardrop black fuel tank, a sprung leather saddle, a big round headlamp and leather saddlebags, no rider. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_vintage_motorcycle.webp",
+   "w": 1568,
+   "h": 327,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 170,
+      "h": 326,
+      "px": 85,
+      "py": 326
+     },
+     {
+      "x": 172,
+      "y": 39,
+      "w": 238,
+      "h": 288,
+      "px": 119,
+      "py": 288
+     },
+     {
+      "x": 412,
+      "y": 119,
+      "w": 369,
+      "h": 208,
+      "px": 185,
+      "py": 208
+     },
+     {
+      "x": 783,
+      "y": 21,
+      "w": 237,
+      "h": 306,
+      "px": 119,
+      "py": 306
+     },
+     {
+      "x": 1022,
+      "y": 0,
+      "w": 160,
+      "h": 327,
+      "px": 80,
+      "py": 327
+     }
+    ],
+    "top": [
+     {
+      "x": 1184,
+      "y": 159,
+      "w": 384,
+      "h": 168,
+      "px": 192,
+      "py": 84
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 170,
+      "h": 326,
+      "px": 85,
+      "py": 326
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "none",
+   "hue": 24,
+   "hueShare": 0.847,
+   "colors": [
+    "#47362a",
+    "#271b15",
+    "#685546",
+    "#985738",
+    "#96765a"
+   ],
+   "roles": [
+    "bike",
+    "vehicle",
+    "period"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_vintage_motorcycle#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  },
+  {
+   "id": "veh_fb_vintage_police_sedan",
+   "kind": "vehicle",
+   "name": "Vintage Police Sedan",
+   "tags": [
+    "vintage",
+    "police",
+    "sedan",
+    "vehicle",
+    "car",
+    "period",
+    "law",
+    "siren",
+    "noir",
+    "red",
+    "white",
+    "black",
+    "1930s",
+    "saloon",
+    "painted"
+   ],
+   "desc": "Vehicle: 1930s police saloon car painted black with white doors, round headlamps, running boards and one round red lamp on the roof. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_vintage_police_sedan.webp",
+   "w": 1722,
+   "h": 298,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 183,
+      "h": 298,
+      "px": 92,
+      "py": 298
+     },
+     {
+      "x": 185,
+      "y": 11,
+      "w": 296,
+      "h": 287,
+      "px": 148,
+      "py": 287
+     },
+     {
+      "x": 483,
+      "y": 80,
+      "w": 372,
+      "h": 218,
+      "px": 186,
+      "py": 218
+     },
+     {
+      "x": 857,
+      "y": 38,
+      "w": 286,
+      "h": 260,
+      "px": 143,
+      "py": 260
+     },
+     {
+      "x": 1145,
+      "y": 16,
+      "w": 191,
+      "h": 282,
+      "px": 96,
+      "py": 282
+     }
+    ],
+    "top": [
+     {
+      "x": 1338,
+      "y": 100,
+      "w": 384,
+      "h": 198,
+      "px": 192,
+      "py": 99
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 183,
+      "h": 298,
+      "px": 92,
+      "py": 298
+     }
+    ]
+   },
+   "tiles": 1.9,
+   "facing": "none",
+   "hue": 27,
+   "hueShare": 0.445,
+   "colors": [
+    "#342c28",
+    "#554b46",
+    "#786557",
+    "#d5b998",
+    "#160c07"
+   ],
+   "roles": [
+    "car",
+    "vehicle",
+    "period",
+    "police",
+    "law",
+    "siren"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_vintage_police_sedan#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  },
+  {
+   "id": "veh_fb_vintage_sedan",
+   "kind": "vehicle",
+   "name": "Vintage Sedan",
+   "tags": [
+    "vintage",
+    "sedan",
+    "vehicle",
+    "car",
+    "period",
+    "civilian",
+    "noir",
+    "green",
+    "dark",
+    "1930s",
+    "door",
+    "saloon",
+    "long",
+    "bonnet",
+    "directional"
+   ],
+   "desc": "Vehicle: 1930s four-door saloon car with a long bonnet, round separate headlamps, running boards, a spare wheel on the back and dark green paint. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_vintage_sedan.webp",
+   "w": 1728,
+   "h": 301,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 179,
+      "h": 300,
+      "px": 90,
+      "py": 300
+     },
+     {
+      "x": 181,
+      "y": 0,
+      "w": 302,
+      "h": 301,
+      "px": 151,
+      "py": 301
+     },
+     {
+      "x": 485,
+      "y": 94,
+      "w": 377,
+      "h": 207,
+      "px": 189,
+      "py": 207
+     },
+     {
+      "x": 864,
+      "y": 39,
+      "w": 292,
+      "h": 262,
+      "px": 146,
+      "py": 262
+     },
+     {
+      "x": 1158,
+      "y": 18,
+      "w": 183,
+      "h": 283,
+      "px": 92,
+      "py": 283
+     }
+    ],
+    "top": [
+     {
+      "x": 1343,
+      "y": 134,
+      "w": 385,
+      "h": 167,
+      "px": 193,
+      "py": 84
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 179,
+      "h": 300,
+      "px": 90,
+      "py": 300
+     }
+    ]
+   },
+   "tiles": 1.9,
+   "facing": "none",
+   "hue": 87,
+   "hueShare": 0.513,
+   "colors": [
+    "#48573b",
+    "#2c3723",
+    "#757a57",
+    "#17160d",
+    "#988876"
+   ],
+   "roles": [
+    "car",
+    "vehicle",
+    "period",
+    "civilian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_vintage_sedan#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  },
+  {
+   "id": "veh_fb_vintage_taxi",
+   "kind": "vehicle",
+   "name": "Vintage Taxi",
+   "tags": [
+    "vintage",
+    "taxi",
+    "vehicle",
+    "car",
+    "period",
+    "civilian",
+    "noir",
+    "yellow",
+    "black",
+    "1930s",
+    "cab",
+    "tall",
+    "boxy",
+    "body",
+    "directional"
+   ],
+   "desc": "Vehicle: 1930s taxi cab with a tall boxy body, running boards, round headlamps, yellow paint with a black roof and a small roof lamp. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_vintage_taxi.webp",
+   "w": 1767,
+   "h": 340,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 187,
+      "h": 339,
+      "px": 94,
+      "py": 339
+     },
+     {
+      "x": 189,
+      "y": 0,
+      "w": 302,
+      "h": 340,
+      "px": 151,
+      "py": 340
+     },
+     {
+      "x": 493,
+      "y": 77,
+      "w": 378,
+      "h": 263,
+      "px": 189,
+      "py": 263
+     },
+     {
+      "x": 873,
+      "y": 22,
+      "w": 300,
+      "h": 318,
+      "px": 150,
+      "py": 318
+     },
+     {
+      "x": 1175,
+      "y": 21,
+      "w": 206,
+      "h": 319,
+      "px": 103,
+      "py": 319
+     }
+    ],
+    "top": [
+     {
+      "x": 1383,
+      "y": 142,
+      "w": 384,
+      "h": 198,
+      "px": 192,
+      "py": 99
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 187,
+      "h": 339,
+      "px": 94,
+      "py": 339
+     }
+    ]
+   },
+   "tiles": 1.9,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.82,
+   "colors": [
+    "#463a35",
+    "#e99715",
+    "#66544a",
+    "#281b15",
+    "#fbb529"
+   ],
+   "roles": [
+    "car",
+    "vehicle",
+    "period",
+    "taxi",
+    "civilian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_vintage_taxi#0",
     "batch": "fb_vehicles"
    },
    "dirs": 5

@@ -75,6 +75,11 @@ export const FB_ENEMIES = [
   "baby_dragon | Baby Dragon | a small red baby dragon with an orange belly, tiny wings and a glowing mouth | fire,cave,dragon,drake | lobber,exploder,flyer | flying",
   "flame_wisp | Flame Wisp | a small floating blue flame spirit with a glowing cyan core, a tiny face and a wispy trail | haunted,ice,shadow,flame,wisp,orb,light | flyer,healer,orbiter | spirit,flying",
   "ghost_mail_carrier | Ghost Mail Carrier | a hunched grey ghost mail carrier in a soggy blue cap holding a big mail sack in front, dripping ink | shadow,library,haunted,ruins,postman,letters,mailbag | shielded,guard,lobber,shooter | spirit,flying",
+  // Study round A (#55, #58): crows and owlets were purple stone gargoyles, a golem of bookcases a cave troll.
+  "black_crow | Black Crow | a scruffy black crow with a sharp grey beak, ragged wing feathers and one glinting yellow eye | farm,autumn_woods,haunted,meadow,forest,crow,raven,bird,harvest | flyer,swarm,chaser | animal,bird,flying",
+  "clockwork_owlet | Clockwork Owlet | a small brass clockwork owlet with round glass eyes, riveted wing plates and a wind-up key in its back | factory,castle,library,clockwork,brass,owl,owlet,gear | flyer,swarm,orbiter | construct,robot,bird,flying",
+  "bookcase_golem | Bookcase Golem | a lumbering golem built of stacked wooden bookcases with spilling books for shoulders and two glowing blue eyes between the shelves | library,ruins,castle,bookcase,books,golem,wood | brute,guard,walker | construct,giant",
+  "straw_crow_scarecrow | Wicked Scarecrow | a ragged hostile scarecrow with a torn sack face, glowing orange eyes, a black hat and long twig fingers | farm,autumn_woods,haunted,scarecrow,straw,harvest | walker,ambusher,guard | construct,humanoid",
 ];
 
 /** Named characters: id | name | subject | themes and search words | roles. Heroes are marked by `hero` in the roles. */
@@ -107,6 +112,12 @@ export const FB_FOLK = [
   "npc_ghost_grandmother | Ghost Grandmother | a plump ghost grandmother with a soft lilac glow, a knitted shawl and giant knitting needles | haunted,village,ghost,granny | spirit,elder",
   "chr_goblin_bookkeeper | Goblin Bookkeeper | a small green goblin clerk with round spectacles, an ink-stained brown waistcoat, a quill pen behind the ear and a heavy ledger book | village,library,castle,goblin,ledger,clerk,quill | hero,humanoid,melee",
   "chr_origami_bird | Origami Bird | a small origami bird folded from cream map paper with faded ink lines, singed orange wing tips and a bright amber eye | library,sky,paper,origami,bird | hero,animal,flying",
+  // Study round A (#55, #57, #58): a scarecrow hero drawn as a farm girl, a librarian as a courier, an inspector as an aviator, a sky-goat as a king.
+  "chr_scarecrow_guardian | Scarecrow Guardian | a friendly scarecrow with a stitched burlap sack face, a floppy brown hat, a patched blue coat stuffed with straw and a wooden pitchfork | farm,autumn_woods,haunted,meadow,scarecrow,straw,harvest,pumpkin | hero,construct,melee",
+  "chr_archive_librarian | Archive Librarian | a young woman librarian with a dark bun, round glasses, a long moss-green cardigan, a satchel of books and a brass lantern staff | library,ruins,underwater,librarian,scholar,books,archive | hero,humanoid,caster",
+  "npc_inspector | Police Inspector | a stern middle-aged man police inspector in a long grey overcoat and a bowler hat with a neat moustache and a small notebook | city,castle,village,inspector,detective,police,mystery,hotel | humanoid,guard",
+  "npc_hotel_porter | Hotel Porter | a tall thin man hotel porter in a red uniform jacket with gold buttons and a round pillbox cap, carrying a ring of keys | city,castle,village,hotel,porter,bellhop,servant | humanoid",
+  "npc_talking_goat | Talking Goat | a shaggy white goat with curled horns, a wise bearded face and a blue woven scarf, standing on four legs | mountain,sky_islands,meadow,farm,goat,herd,sky | animal,quadruped",
 ];
 
 /**
