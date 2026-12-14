@@ -1,8 +1,6 @@
-# Fleshing-out run F, the measurement on the code that goes to main (after the fixes run E led to: walking up to
-# a gated door that already stands open counts as opening it; a station's same-named material is the item that
-# places it; a road route ends on the goal district's own roads; headway along a road route counts as progress).
-# One prompt at a time: the two prompts the round was asked to get close to.
+# Stream D, study #49: one peaceful prompt of study round A (Hotel Heron) on the code with the
+# no-fighting promise (peace check, peaceFix, the axes line for combat none). "Before" is the game
+# round A shipped from the same prompt (docs/study/2026-12-14/data/hotel-heron on the study branch).
 @concurrency 1
-@out flesh-f
-[mature] make GTA
-make minecraft
+@out feedback-d-peace
+[answers combat=none difficulty=relaxed] A detective mystery with no fighting at all. I am an inspector snowed in at a seaside hotel where the owner's pearl necklace has vanished. Walk the hotel from above, question six guests, search their rooms for clues, catch people in lies by showing them what I found, and at the end accuse one of them in the dining room. The ending depends on whether I accuse the right guest.
