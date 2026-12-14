@@ -1,4 +1,9 @@
 {
-  "note": "2026-12-14 nothing asked for: the round B records have been read",
-  "skip": true
+  "note": "2026-12-14 the build record of the study job rev-ringside-1",
+  "group": "worker",
+  "pattern": "2jpxa2edyga9cgxg",
+  "minutes": 90,
+  "context": false,
+  "limit": 20,
+  "record": "2jpxa2edyga9cgxg"
 }
