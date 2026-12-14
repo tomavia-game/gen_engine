@@ -1,4 +1,4 @@
-import type { EvalItem, Judged, Stat } from "./record";
+import type { EvalItem, Judged, MetricDef, Stat } from "./record";
 
 const r6 = (n: number) => Math.round(n * 1e6) / 1e6;
 
@@ -33,6 +33,25 @@ export function summarise(items: EvalItem[]): Record<string, Stat> {
   for (const k of [...cols.keys()].sort()) {
     const s = stat(cols.get(k)!);
     if (s) out[k] = s;
+  }
+  return out;
+}
+
+/** `summarise`, then every ratio metric of `defs` replaced by total numerator over total denominator. */
+export function summariseWith(defs: MetricDef[], items: EvalItem[]): Record<string, Stat> {
+  const out = summarise(items);
+  const value = (it: EvalItem, k: string) => (k === "usd" ? it.usd : k === "seconds" ? it.seconds : it.metrics[k]);
+  for (const d of defs) {
+    if (!d.ratio) continue;
+    const rows = items.filter((it) => value(it, d.ratio!.num) !== undefined);
+    const num = rows.reduce((s, it) => s + (value(it, d.ratio!.num) ?? 0), 0);
+    const den = rows.reduce((s, it) => s + (value(it, d.ratio!.den) ?? 0), 0);
+    if (!rows.length || den <= 0) {
+      delete out[d.id];
+      continue;
+    }
+    const per = rows.map((it) => [value(it, d.ratio!.num) ?? 0, value(it, d.ratio!.den) ?? 0] as const).filter(([, b]) => b > 0).map(([a, b]) => a / b);
+    out[d.id] = { mean: r6(num / den), min: r6(Math.min(...per)), max: r6(Math.max(...per)), n: rows.length };
   }
   return out;
 }

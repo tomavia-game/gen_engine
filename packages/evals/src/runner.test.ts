@@ -7,7 +7,7 @@ import { EvalIndex, EvalRun } from "./record";
 import { missingCredentials, runSuite } from "./runner";
 import { buildIndex, listRuns, writeIndex, type Roots } from "./store";
 import { findSubject, priced, SUBJECTS } from "./subjects";
-import { summarise, judged } from "./summary";
+import { summarise, summariseWith, judged } from "./summary";
 import type { Suite } from "./suite";
 
 const toy: Suite = {
@@ -101,5 +101,14 @@ describe("subjects and summaries", () => {
     ]);
     expect(s["judged.style"]).toEqual({ mean: 4, min: 3, max: 5, n: 2 });
     expect(s.usd!.mean).toBe(0.2);
+  });
+
+  it("computes a ratio metric over the whole run, so an item that yields nothing still costs", () => {
+    const items = [
+      { item: "a", rep: 1, ok: true, seconds: 1, usd: 0.1, metrics: { usable: 4, perUsable: 0.025 } },
+      { item: "b", rep: 1, ok: false, seconds: 1, usd: 0.1, metrics: { usable: 0 } },
+    ];
+    const def = { id: "perUsable", label: "", about: "", unit: "usd" as const, better: "lower" as const, kind: "measured" as const, ratio: { num: "usd", den: "usable" } };
+    expect(summariseWith([def], items).perUsable).toEqual({ mean: 0.05, min: 0.025, max: 0.025, n: 2 });
   });
 });

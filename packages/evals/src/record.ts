@@ -42,6 +42,12 @@ export const MetricDef = z.object({
   kind: z.enum(["measured", "judged"]),
   /** The overview leaderboard this metric is the suite's entry for, if any. */
   category: z.enum(CATEGORIES).optional(),
+  /**
+   * A run-level ratio: the summary's mean is the sum of metric `num` over the sum of metric `den`
+   * across all items (the built-ins "usd" and "seconds" count as metrics), so items with a zero
+   * denominator still weigh on the result. `n` is the number of items that reported `num`.
+   */
+  ratio: z.object({ num: z.string(), den: z.string() }).optional(),
 });
 export type MetricDef = z.infer<typeof MetricDef>;
 
