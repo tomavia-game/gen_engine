@@ -4,21 +4,21 @@ Written by `pnpm --filter @gen/pipeline exec tsx scripts/mechanic-hits.ts` (do n
 
 The verdict column is for that reader: `true` (the sentence is false as the reason says, and the repair is right), `false` (the hit is wrong: the sentence is true or means something else), or `true, bad repair` (the sentence is false but the repair loses something the player needs).
 
-Specs read: 137 (124 from packages/pipeline/smoke-results, 7 shipped specs of the study's round A, round B: 6 bundles read). Duplicates counted once.
+Specs read: 141 (128 from packages/pipeline/smoke-results, 7 shipped specs of the study's round A, round B: 6 bundles read). Duplicates counted once.
 
 ## Totals per detector
 
 | detector | hits | certain | games |
 |---|---|---|---|
 | gift | 12 | 5 | 11 |
-| source | 21 | 7 | 18 |
+| source | 22 | 7 | 19 |
 | kill | 7 | 2 | 5 |
 | ability | 4 | 2 | 4 |
 | guard | 13 | 9 | 2 |
-| enemy | 33 | 1 | 19 |
-| effect | 16 | 9 | 9 |
+| enemy | 39 | 7 | 20 |
+| effect | 18 | 10 | 10 |
 | buy | 17 | 11 | 12 |
-| all | 123 | 46 | 59 |
+| all | 132 | 53 | 62 |
 
 ## Round A with every detector switched on
 
@@ -31,7 +31,7 @@ What being careful costs: the hits before the text pass, the hits after it with 
 | sky-shepherd | 5 | 3 | 2 | 0 | 3 |
 | hotel-heron | 4 | 0 | 4 | 0 | 0 |
 | drowned-archive | 5 | 4 | 1 | 0 | 4 |
-| pumpkin-watch | 10 | 7 | 3 | 0 | 7 |
+| pumpkin-watch | 10 | 7 | 3 | 0 | 6 |
 
 ## Every hit
 
@@ -39,6 +39,15 @@ What being careful costs: the hits before the text pass, the hits after it with 
 |---|---|---|---|---|---|---|---|
 | smoke/feedback-d-openworlds/make_gta | kill | no | quests[10].stages[2].text | Defeat Vik outside the Saints Warehouse | asks to defeat Vik, but Vik is never fought: no boss or enemy is Vik | nothing (not certain) |  |
 | smoke/feedback-d-openworlds/make_minecraft | effect | yes | items[42].desc | Cook it at a campfire to fill you more. | says Grannys Recipe Card can be cooked, but no recipe cooks it | drop |  |
+| smoke/feedback-l-m2/a_detective_mystery_with_no_fighting_at_all_i_am | enemy | yes | objects[10].text | Stay away from falling ice and Ice Gulls. | names Ice Gull, but no Ice Gull appears anywhere in the game | drop |  |
+| smoke/feedback-l-m2/a_detective_mystery_with_no_fighting_at_all_i_am | enemy | yes | objects[13].text | Sentry Lamps sweep on a beat. | names Sentry Lamp, but no Sentry Lamp appears anywhere in the game | drop |  |
+| smoke/feedback-l-m2/a_detective_mystery_with_no_fighting_at_all_i_am | enemy | yes | regions[1].intro | The Night Porter guards the Staff Corridor. | names Night Porter, but no Night Porter appears anywhere in the game | drop |  |
+| smoke/feedback-l-m2/a_detective_mystery_with_no_fighting_at_all_i_am | enemy | yes | regions[2].intro | Ice Gulls swoop here. | names Ice Gull, but no Ice Gull appears anywhere in the game | drop |  |
+| smoke/feedback-l-m2/a_detective_mystery_with_no_fighting_at_all_i_am | enemy | yes | regions[3].intro | Wine Cellar: Sentry Lamps sweep the dark. | names Sentry Lamp, but no Sentry Lamp appears anywhere in the game | nothing: the only instruction in the text |  |
+| smoke/feedback-l-m2/a_detective_mystery_with_no_fighting_at_all_i_am | enemy | yes | rules[1].do[1].text | Avoid the Sentry Lamps. | names Sentry Lamp, but no Sentry Lamp appears anywhere in the game | drop |  |
+| smoke/feedback-l-m2/a_survivor_arena_game_i_am_a_scarecrow_who_has_c | effect | yes | items[0].desc | Collect them to fill your level bar and draft a new upgrade. | says Harvest Seed gives experience, but experience comes only from defeating enemies | drop |  |
+| smoke/feedback-l-m2/a_survivor_arena_game_i_am_a_scarecrow_who_has_c | effect | no | meta.synopsis | Your Straw Shot fires on its own, so move to dodge and collect Harvest Seeds to level up and pick upgrades. | says Harvest Seed levels you up, but experience comes only from defeating enemies | nothing (not certain) |  |
+| smoke/feedback-l-m2/a_top_down_dungeon_adventure_i_am_a_young_librar | source | no | items[6].desc | Oda gives it to you for rescuing the scribes. | names "Oda" as where Ink Heart comes from, but it does not come from there | nothing (not certain) |  |
 | smoke/flesh-a/an_open_world_fantasy_kingdom_where_you_ride_a_h | kill | no | quests[2].desc | Clear the Road Bandits and Bandit Archers from Bandit Camp and beat Rook. | asks to beat Rook, but Rook is never fought: no boss or enemy is Rook | nothing (not certain) |  |
 | smoke/flesh-a/make_gta | kill | no | quests[1].desc | Beat Gus Varga and the Dock Brawlers, then lose the police. | asks to beat Gus Varga, but Gus Varga is never fought: no boss or enemy is Gus Varga | nothing (not certain) |  |
 | smoke/flesh-a/make_gta | kill | no | quests[1].stages[2].text | Defeat Gus Varga and 2 Dock Brawlers at Rico's Bar | asks to defeat Gus Varga, but Gus Varga is never fought: no boss or enemy is Gus Varga | nothing (not certain) |  |
@@ -47,11 +56,11 @@ What being careful costs: the hits before the text pass, the hits after it with 
 | smoke/flesh-c/a_rainy_harbour_city_where_you_are_a_smuggler_wi | enemy | no | regions[0].intro | Lantern Quay: Dock Officers patrol here. | names Dock Officer, but no Dock Officer appears in Lantern Quay | nothing (not certain) |  |
 | smoke/flesh-c/a_survival_game_on_a_frozen_island_where_you_hun | gift | no | dialogues[1].nodes[9].text | I'll give you a Torch Kit and the lantern news. | Tova hands over Torch Kit, but nothing of Tova's gives it (buy it from Tova in Pinefrost Woods) | nothing (not certain) |  |
 | smoke/flesh-c/make_gta | source | no | items[8].desc | Ruth Okafor gives it to you after your first job. | says Ruth Okafor gives Pistol, which is true, but the player already starts with it | nothing (not certain) |  |
-| smoke/flesh-c/make_gta | ability | yes | quests[4].desc | Lena teaches you to sneak. | the player starts with sneak | drop |  |
+| smoke/flesh-c/make_gta | ability | yes | quests[4].desc | Lena teaches you to sneak. | promises sneak, but the player starts with it | drop |  |
 | smoke/flesh-c/make_gta | buy | no | quests[2].desc | Teo Reyes joins you, then buy a Kevlar Vest at Dex's Pawn. | says to buy Kevlar Vest, but this mission gives it for free (it is also sold) | nothing (not certain) |  |
 | smoke/flesh-c/make_gta | buy | no | quests[2].stages[3].begin[0].text | Buy a Kevlar Vest from Dex before the next job. | says to buy Kevlar Vest, but this mission gives it for free (it is also sold) | nothing (not certain) |  |
 | smoke/flesh-e/a_survival_game_on_a_frozen_island_where_you_hun | buy | no | quests[2].desc | Buy a Fishing Rod from Mott, catch fish at the Ice Hole and smoke them. | says to buy Fishing Rod, but this mission gives it for free (it is also sold) | nothing (not certain) |  |
-| smoke/flesh-e/make_gta | ability | no | quests[7].desc | Learn to sneak and walk Lena Voss from Skyline Lofts past Central Station to safety. | the player starts with sneak | nothing (not certain) |  |
+| smoke/flesh-e/make_gta | ability | no | quests[7].desc | Learn to sneak and walk Lena Voss from Skyline Lofts past Central Station to safety. | promises sneak, but the player starts with it | nothing (not certain) |  |
 | smoke/flesh-f/make_gta | source | no | items[1].desc | Mama Ines gives it to you after your first job. | says Mama Ines gives Pistol, which is true, but the player already starts with it | nothing (not certain) |  |
 | smoke/flesh-f/make_gta | buy | no | quests[2].desc | Buy Body Armor at Deke's Guns in Old Market with your cargo money. | says to buy Body Armor, but this mission gives it for free (it is also sold) | nothing (not certain) |  |
 | smoke/open-a/an_open_world_survival_game_in_a_haunted_forest | gift | no | dialogues[0].nodes[6].text | I will give you the Lantern for the dark inside. | Wren hands over Lantern, but nothing of Wren's gives it | nothing (not certain) |  |
@@ -127,7 +136,7 @@ What being careful costs: the hits before the text pass, the hits after it with 
 | smoke/text-after/a_paper_boat_saves_the_books_of_a_library_that_i | enemy | no | lose.text | Wait for the Drip Spout beat in Bell Tower before you climb, and try again. | names Drip Spout, but no Drip Spout appears anywhere in the game | nothing (not certain) |  |
 | study-a/cannery-row | source | no | items[8].desc | Maggie gives it to you. | says Maggie Doyle gives Revolver, which is true, but the player already starts with it | nothing (not certain) |  |
 | study-a/cannery-row | kill | no | quests[10].desc | Climb the Smokestack Ladder in the Tar Yards and kill Lou Gatto to take the Cannery Key. | asks to kill Lou Gatto, but Lou Gatto is never fought: no boss or enemy is Lou Gatto | nothing (not certain) |  |
-| study-a/cannery-row | ability | yes | quests[8].desc | You get the sneak skill and Tommy's thanks. | the player starts with sneak | drop |  |
+| study-a/cannery-row | ability | yes | quests[8].desc | You get the sneak skill and Tommy's thanks. | promises sneak, but the player starts with it | drop |  |
 | study-a/cannery-row | buy | no | quests[2].desc | Go to Ike's Pawn in Fishtown and buy the Drum Machine Gun with your crate money. | says to buy Drum Machine Gun, but this mission gives it for free (it is also sold) | nothing (not certain) |  |
 | study-a/drowned-archive | gift | yes | dialogues[2].nodes[0].text | Take this Book Shield. | Pell hands over Book Shield, but nothing of Pell's gives it (find it in a chest in Upper Stacks) | drop |  |
 | study-a/drowned-archive | gift | no | dialogues[3].nodes[0].text | Take this Cork Vest so you can swim there. | Ivo hands over Cork Vest, but nothing of Ivo's gives it (find it in a chest in Drowned Stacks) | nothing (not certain) |  |
@@ -151,7 +160,7 @@ What being careful costs: the hits before the text pass, the hits after it with 
 | study-a/ringside-couriers | source | no | items[2].desc | Doc Ilsa gives it to you after your first story mission. | says Doc Ilsa gives Dart Pistol, which is true, but the player already starts with it | nothing (not certain) |  |
 | study-a/ringside-couriers | source | no | items[3].desc | A gift from the Tide Crew at Pier Nine. | names "Pier Nine" as where Quiet Boots comes from, but it does not come from there | nothing (not certain) |  |
 | study-a/ringside-couriers | buy | yes | items[10].desc | Buy it at Pim's Garage. | says to buy Dart Pack, but nobody sells it | drop |  |
-| study-a/sky-shepherd | ability | no | quests[9].desc | He explains that Rumble is lonely, and you learn to climb the misty ledges. | nothing in the game needs climb | nothing (not certain) |  |
+| study-a/sky-shepherd | ability | no | quests[9].desc | He explains that Rumble is lonely, and you learn to climb the misty ledges. | teaches climb, but nothing in the game needs it | nothing (not certain) |  |
 | study-a/sky-shepherd | effect | yes | items[12].desc | Cook it at a campfire to fill you more. | says Raw Hare can be cooked, but no recipe cooks it | drop |  |
 | study-a/sky-shepherd | effect | yes | items[14].desc | Cook it at a campfire to fill you more. | says Raw Quail can be cooked, but no recipe cooks it | drop |  |
 | study-a/sky-shepherd | effect | yes | items[16].desc | Cook it at a campfire to fill you more. | says Raw Boar Meat can be cooked, but no recipe cooks it | drop |  |

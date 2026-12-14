@@ -514,7 +514,7 @@ function abilityHits(spec: Spec): MechanicHit[] {
         const cut = /,?\s*and you (?:get|gain|learn|earn|unlock|receive)\b[^.;]*|,?\s*and (?:you )?learn(?:s)? (?:how )?to\b[^.;]*/i.exec(sent);
         const clause = cut && cut.index > 0 ? cut[0] : undefined;
         // Certain: the player holds it from the start and the line says outright that they get it now.
-        out.push({ kind: "ability", certain: !!sure && start, path: s.path, text: s.text, sentence: sent, claim: m[0].trim(), why: start ? `the player starts with ${word}` : `nothing in the game needs ${word}`, ...(clause ? { clause } : {}) });
+        out.push({ kind: "ability", certain: !!sure && start, path: s.path, text: s.text, sentence: sent, claim: m[0].trim(), why: start ? `promises ${word}, but the player starts with it` : `teaches ${word}, but nothing in the game needs it`, ...(clause ? { clause } : {}) });
         break;
       }
     }

@@ -68,9 +68,9 @@ describe("text.promise_unkept: mechanics (#50)", () => {
   });
 
   it("ability: \"You get the sneak skill\" when the player starts with it (certain); \"you learn to climb\" with nothing to climb (a warning: the lesson is real) (cannery-row-12, sky-shepherd-12)", () => {
-    expect(of(study("cannery-row"), "ability").map((h) => [h.sentence, h.why, h.certain])).toEqual([["You get the sneak skill and Tommy's thanks.", "the player starts with sneak", true]]);
+    expect(of(study("cannery-row"), "ability").map((h) => [h.sentence, h.why, h.certain])).toEqual([["You get the sneak skill and Tommy's thanks.", "promises sneak, but the player starts with it", true]]);
     const sky = of(study("sky-shepherd"), "ability");
-    expect(sky.map((h) => [h.path, h.clause?.trim(), h.why, h.certain])).toEqual([["quests[9].desc", ", and you learn to climb the misty ledges", "nothing in the game needs climb", false]]);
+    expect(sky.map((h) => [h.path, h.clause?.trim(), h.why, h.certain])).toEqual([["quests[9].desc", ", and you learn to climb the misty ledges", "teaches climb, but nothing in the game needs it", false]]);
     // With roofs to climb, the lesson is kept.
     const roofs = study("sky-shepherd");
     roofs.open!.explore!.roofs = 2;
