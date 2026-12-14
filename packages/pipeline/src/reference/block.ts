@@ -106,10 +106,9 @@ function skeletonSections(pack: ReferencePack): Section[] {
 function encounterSections(pack: ReferencePack): Section[] {
   const mixes = uniq(pack.regions.map((r) => {
     if (!isLayout(r.layout) || !isBiome(r.biome)) return undefined;
-    // The card's mix points into its own enemies; the pack keeps them as proven enemies of the same source.
-    const own = pack.enemies.filter((e) => e.from === r.from);
+    // In a pack a region's mix indexes the pack's own enemy list (reference/pack.ts remaps it from the card's).
     const parts = r.mix.map((m) => {
-      const e = own[m.enemy];
+      const e = pack.enemies[m.enemy];
       const w = weight(m.weight);
       return e && isArchetype(e.archetype) && w ? `${e.archetype} ${w}` : undefined;
     }).filter(Boolean);

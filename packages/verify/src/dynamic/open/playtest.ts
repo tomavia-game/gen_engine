@@ -26,6 +26,7 @@ import { missionDirector, quiet } from "./director";
 import { LADDER_CAP, ladderHeld, ladderIssues, ladderTools, type LadderRun } from "./ladder";
 import type { OpenRunResult, OpenStuck } from "./types";
 import { escapeIssues, escapeProbes, type EscapeRun } from "./escape";
+import { PaceLog, type HungerTrace, type StageTime } from "./pace";
 
 /** Simulated-second caps per run (docs/OPENWORLD.md). */
 /** Story and side missions have three to five stages in generated games, so their caps allow a fifth stage's play. */
@@ -48,6 +49,10 @@ export interface MissionRun extends OpenRunResult {
   seed: number;
   /** Ambient traffic seen in the open area (`trafficSample`): driven cars near the player, and how many of them moved. */
   traffic?: TrafficCount;
+  /** Where the run's time went, stage by stage (pace.ts; the human pass scales it to a person's pace). */
+  stages?: StageTime[];
+  /** The hunger bar over the run (games with hunger). */
+  hunger?: HungerTrace;
 }
 
 /** Driven cars counted near the player once a second, and how many of them were moving (issue #31). */
@@ -127,6 +132,7 @@ export function playMission(spec: GameSpec, world: BuiltWorld, seed: number, sta
   const bot = new OpenBot(sim, spec, { seed, ...o });
   bot.quest = start.quest;
   bot.director = missionDirector(start.quest);
+  const pace = (bot.pace = new PaceLog(spec, start.quest));
   // A quiet mission (a tail, a stage the law must not see) offered with the law on the bot's heels is turned down
   // until the wanted level is gone, as the director's escape goal intends: the offer comes back.
   bot.accept = (q) => q === start.quest && !((sim.state.open?.wanted?.level ?? 0) > 0 && quiet(spec, q));
@@ -152,7 +158,8 @@ export function playMission(spec: GameSpec, world: BuiltWorld, seed: number, sta
       noWin = { area: sim.state.areaId, x: Math.round(p?.x ?? 0), y: Math.round(p?.y ?? 0), district: "", objective: `${start.quest}: win the game`, note: `the finale is finished and the game is not won: the win condition is ${spec.win.kind}${spec.win.ref ? ` ${spec.win.ref}` : ""}` };
     }
   }
-  return { bot, sim, run: { ...res, outcome, ...(noWin ? { stuck: noWin, noWin: true } : {}), quest: start.quest, kind: start.kind, order: start.order, seed, chained: !!from, ...(bot.bossStarts.length ? { bossStarts: bot.bossStarts } : {}), ...(traffic.count.cars ? { traffic: traffic.count } : {}) } };
+  pace.finish(spec, sim.state);
+  return { bot, sim, run: { ...res, outcome, ...(noWin ? { stuck: noWin, noWin: true } : {}), quest: start.quest, kind: start.kind, order: start.order, seed, chained: !!from, ...(bot.bossStarts.length ? { bossStarts: bot.bossStarts } : {}), ...(traffic.count.cars ? { traffic: traffic.count } : {}) , ...(pace.stages.length ? { stages: pace.stages } : {}), ...(pace.hunger ? { hunger: pace.hunger } : {}) } };
 }
 
 /** Ticks a finished finale is given to end the game (the win is judged once a tick; rewards and an ending rule may take a few). */
@@ -437,10 +444,42 @@ export function openIssues(spec: GameSpec, rep: OpenPlaytestReport): Issue[] {
   if (rep.ladder) out.push(...ladderIssues(spec, rep.ladder));
   out.push(...escapeIssues(rep.escapes ?? []));
   out.push(...trafficIssues(rep.traffic));
+  out.push(...unplayedIssues(spec, rep.runs));
   for (const r of rep.runs) {
     if (!r.restarted) continue;
     const title = spec.quests.find((q) => q.id === r.quest)?.title ?? r.quest;
     out.push(issue("playtest.open_finale_home", "", `The finale "${title}" (seed ${r.seed}) was played from its start at home: from where the mission before ended the bot got stuck on the way (${r.restarted.slice(0, 160)}).`));
+  }
+  return out;
+}
+
+/**
+ * Stages of a story mission or the finale that began and passed within one step in some run
+ * (bot.ts watches them, unplayed.ts): one error per stage, with the seeds it happened on. The
+ * open repair ladder drops such a stage.
+ */
+export function unplayedIssues(spec: GameSpec, runs: MissionRun[]): Issue[] {
+  const seen = new Map<string, { qi: number; k: number; seeds: number[] }>();
+  for (const r of runs) {
+    if ((r.kind !== "story" && r.kind !== "finale") || !r.unplayed?.length) continue;
+    const qi = spec.quests.findIndex((q) => q.id === r.quest);
+    if (qi < 0) continue;
+    for (const k of r.unplayed) {
+      const key = `${qi}:${k}`;
+      const row = seen.get(key) ?? { qi, k, seeds: [] };
+      if (!row.seeds.includes(r.seed)) row.seeds.push(r.seed);
+      seen.set(key, row);
+    }
+  }
+  const out: Issue[] = [];
+  for (const { qi, k, seeds } of seen.values()) {
+    const q = spec.quests[qi]!;
+    const st = q.stages[k];
+    if (!st) continue;
+    const o = st.objective;
+    out.push(issue("playtest.open_stage_unplayed", `quests[${qi}].stages[${k}]`,
+      `Mission "${q.title}" (${q.id}), stage ${k + 1} "${st.text}" (${o.type}${o.ref ? ` ${o.ref}` : ""}) passed in the moment it began (seed ${seeds.join(", ")}): the player never plays it.`,
+      "Drop the stage, or ask for something the player has not done yet: a talk that is not to the mission's own giver right after taking it, a place the mission has not just been at, a pursuit that is on when the stage begins."));
   }
   return out;
 }

@@ -1,0 +1,352 @@
+From 70c8f68549ffc0e8f71c93e15f5bf5b6bc19d646 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 14 Dec 2026 08:25:35 +0000
+Subject: [PATCH] pipeline (optional, for stream L / #38): promise-keeping
+ rungs on the regional ladder
+
+Kept as its own commit so the lead can offer it to stream L instead of merging:
+layoutFixKeeping (promised layouts survive the layouts step), chainFix (every
+place on one path, tried before the spine only when the spine would break a
+structure promise the game keeps), full layout simplification after it, and a
+guard that skips these rungs when less than two full verifications of time
+remain. Test: the study's four-room climb keeps its four places with a stand-in
+bot that wins once the boss has had all its softenings.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01J6TbpsuRVVPLLncu9fEYJH
+---
+ docs/PIPELINE.md                              |  10 +-
+ packages/pipeline/src/stages/promises.test.ts |  43 ++++--
+ packages/pipeline/src/stages/promises.ts      | 143 +++++++++++++++++-
+ packages/pipeline/src/stages/repair.ts        |  10 +-
+ 4 files changed, 182 insertions(+), 24 deletions(-)
+
+diff --git a/docs/PIPELINE.md b/docs/PIPELINE.md
+index 5ba7e09..9adf4a5 100644
+--- a/docs/PIPELINE.md
++++ b/docs/PIPELINE.md
+@@ -175,7 +175,7 @@ After compile, `renameProtected` replaces any name of an existing game, characte
+ 2. **Full verification** (static, world counts, two bot playthroughs, injection, balance: 1 to 25 s). Passing means no blocking error and a won playthrough. A quest stage replayed from an injected snapshot that times out does not block a game the bot won in full (it re-rolls a route the bot already completed); gate and boss injection checks always block.
+ 3. **Code rung**, up to five full runs while 25 s remain: another world seed for geometry and navigation faults (up to three; a push block the careless pass left stuck, `playtest.push_stuck`, counts as one), a stubborn side region becomes a linear stage without optional beats or soft gates, counts are lowered to what the built world holds, bosses soften.
+ 4. **Model rung**: one `mid` repair with verify's hints, only when a fault is not generated geometry and 60 s remain; kept only if it is no worse.
+-5. **Simplification ladder**, played even past the deadline (up to 60 s of grace; once the deadline has passed, the cheaper steps are skipped and the spine is played at once). Each step builds on the last, has the static errors it leaves behind (a rule waiting for a cut boss phase) degraded away, and is played on two seeds (the spine three, the single region four): `trim` (side quests, optional beats, custom behaviours, hidden objects), `open` (every gate but boss gates, key-door and puzzle beats), `layouts` (side hubs and climbs become stages, overworlds and chambers dungeons, large regions medium), `softer` (bosses and counts), `bare` (regions where the bot got stuck keep only essential beats), `spine` (the start region and the final region with its boss, one main quest: talk to the first person, beat the final boss; the regions kept are re-tiered with `smoothDifficulty` from `@gen/verify`, so the final region does not stand a cliff above the start once the regions between are gone), `single` (the final region alone). Regions are removed only in the last two steps. What was cut goes into the job notes, and a step that breaks a checklist entry the game kept before is logged (`promise: <step> breaks "<entry>"` in the ladder's fixes).
++5. **Simplification ladder**, played even past the deadline (up to 60 s of grace; once the deadline has passed, the cheaper steps are skipped and the spine is played at once). Each step builds on the last, has the static errors it leaves behind (a rule waiting for a cut boss phase) degraded away, and is played on two seeds (the spine three, the single region four): `trim` (side quests, optional beats, custom behaviours, hidden objects), `open` (every gate but boss gates, key-door and puzzle beats), `layouts` (side hubs and climbs become stages, overworlds and chambers dungeons, large regions medium), `softer` (bosses and counts), `bare` (regions where the bot got stuck keep only essential beats), `chain` and `layouts` again (promise-keeping rungs, below), `spine` (the start region and the final region with its boss, one main quest: talk to the first person, beat the final boss; the regions kept are re-tiered with `smoothDifficulty` from `@gen/verify`, so the final region does not stand a cliff above the start once the regions between are gone), `single` (the final region alone). Regions are removed only in the last two steps. What was cut goes into the job notes, and a step that breaks a checklist entry the game kept before is logged (`promise: <step> breaks "<entry>"` in the ladder's fixes).
+    A game with a blocking error never ships, whether or not anything was played: with no time to play, a regional game ships statically verified only when it has no blocking error, and otherwise the job fails.
+ 6. **Open worlds** (`stages/open-ladder.ts`) leave the regional ladder after the first full verification. Verification plays every story mission and the finale from the mission plan (and balances the bosses they meet, `report.balance`), and an open world passes only when every story mission and the finale were won by the bot on the final spec with no blocking error (`openVerdict`); no playtests is never a pass, and open worlds always play (their time is reserved ahead of the deadline check). Each step acts on the missions the playtest issues blame, one full run per step, up to ten: static errors left behind are degraded away; another world seed once for a mission stuck on the world's shape; then per mission, escalating on each failure: soften the failing stage (no timer, no fail conditions), a simpler objective that keeps the fantasy (chase, race, escort or steal become a drive to the same place; counts halved; the boss softened one tier), drop a stage nothing later needs (escape, build, gather, craft, reach, drive, destroy, route objectives), cut a failing side mission or activity, and cut a story mission from the middle of the chain with the missions that required it requiring what it required. The districts, the home, the first mission and the finale are never cut. Navigation faults are not mission faults: a mission stuck on the way somewhere (no headway, no walkable path, no way out, or on the way to its giver) is never cut from the chain, its boss is never softened for it (only a lost fight softens a boss), and a fault before the mission began changes none of its stages. After another world, a mission stuck on the way to a district behind a gated connection gets the gates on that way opened (`open`: the region path from the start, door objects with the same gate too; districts stay, nothing is cut). When the steps run out, the sure path keeps every district, the home, the first story mission and the finale, opens the way to the finale, removes what blocking static errors still point at (a fail condition, a stage of a mission that has others, a recipe input of a recipe that has others: `stripStatic`) and cuts the unproven story missions between; it is played on this seed and one more. A `progress.circular` or `win.unreachable` that survives compile is broken there too: the natural blocks the tool chain needs are mined by hand (those the message names, else every natural block). Last comes "the finale comes home" (`finaleHome`), only when the finale is still unproven on a navigation fault (no headway, no path, stuck on the way or taking the mission): the finale is offered by the first story mission's giver (with no interior between the player and them when the fault was at a door), its fight region is entered from the start district, ungated (the generator puts its door there), a finale target at a place in a far open district moves to a landmark of the start district, and verification runs with `finaleFromHome`, so a finale stuck on the way from where the mission before ended is played again from its planned start at home (the job notes say so). Nothing is cut; it is played on two seeds, and only if it fails does the job fail. Navigation faults still never cut missions on the ordinary rungs. Optional content never costs a game its story (`stages/open-optional.ts`): a blocking `life.*`, `wild.*`, `city.*`, `open.explore_*` or `open.story_*` error cuts what it points at, in the static phase (inside `degrade`) and on the ladder: a side job, property, animal or companion with what uses it (a side mission asking for it goes; a story stage asking for it is dropped when its mission has others; recruit and set_ending actions naming it go), street events, a need, an exploration setting, or the story's acts and endings. When nothing else acts on the static errors (run4 stopped here with 140 s left: a finale stage the solver called unreachable, no fault row for the openStep rungs), the ladder strips what they point at in mission stages (`stripStep`), and a finale held by its own last fight becomes plain. A stage of the newer kinds has a plain form that keeps the mission (`simplify`): a hand-over the bot cannot make asks for half as many, then becomes a talk with the person it was for; a tail becomes reaching the place the target was heading for, a side-job stage and a purchase become a visit to the job's or the property's place (the purchase hands the property over when the stage is done), a tame or discover count is halved; a failing collect or deliver stage for an item that is only caught or grown (the bot may find no shore and cannot grow crops) gets the item put down at the mission's giver or place when it begins, so fishing still works for a player who prefers it and the creator is told; these can also be dropped like other route stages. After each step the text of a changed mission follows its stages (`reconcileQuests` from `text/final.ts`: a softened stealth escort says nothing of being seen). The world is made quiet once (`quietWorld`: street events, companions, hunger and warmth off), but only for the finale, or for a story mission once another story mission has already been cut: quieting takes the street events and companions out of the whole game, so one failing mission is cut first; a finale that still fails after soften and simplify becomes plain once (`plainFinale`: go to the boss's place, defeat the boss, no timer, no fail conditions, no begin actions, the flags, items and ending its stages handed out kept on the last stage; without a boss its last reach, defeat or talk, else a reach of its last place), as a ladder step and again after the sure path when the finale is unproven and not stuck on the way. After the story is proved, side missions and activities the playtests played and could not finish (verification plays them when time allows) are cut when nothing leans on them (no mission requires one, no companion joins after one, no gate or other stage asks for an item one hands out); the cut is checked statically and the story's playtests carry over (`carryPlaytestIssues`), since no story mission needs them. What opens a way is never lost: a dropped stage hands its way-opening actions (a flag or item a gate asks for) to a stage that stays, and a cut story mission's move to the missions before it (or it is not cut). What changed goes into the job notes ("changed to make every mission playable: ..."), with the missions checked statically only for lack of time and the count of story missions won. If the steps run out, the job fails. Code fixes before any of this: a choice stage nothing offers becomes a talk with the giver (static phase); a natural block that drops a tool which recipes take as an ingredient (a rock that "drops the Stone Pick", a furnace made of eight of them) gets a material of its own that the block drops and the recipes take (`splitToolMaterial`); a stage that has the player hand money to a person, in a mission that gave none first, becomes a talk with that person (`moneyHandOvers`: a first mission asked it of a player holding nothing); a stage that asks for one single-use object to be used several times becomes one stage per twin of that object (`activateTwins`: "light the moon torch four times" where four torches stand, each of which lights once); in survival games the lowest tool of each kind can be made from what bare hands reach (`breakToolCycles` in `closeSurvival`: a natural block that the first tool of its own kind needs, directly or through its recipe chain, drops to tier 0 and is mined by hand); compile repairs stages V1 would reject at the stage rather than leaving the ladder to cut the mission (`settleStages`): a fail condition that cannot happen there goes (someone dying who is neither the escort nor an ally, a time-out with no timer, an escape off a chase), an item a gather stage asks for that nothing yields becomes a drop of an ore or rock block of the mission's district, and a craft nothing makes or a choice nobody can be asked is dropped when the mission has other stages (a lone choice becomes reaching the mission's place); compile adds destroy targets up to the count a stage asks for, turns drive and race to a place in a dungeon or arena region into reaching that region, ends escort, steal and chase at the open district's door to such a region, builds at home instead of outside the open districts, and brings an escort waiting inside an interior out (its landmark loses the interior).
+ 7. **Text after repair** (`text/stale.ts`). The final game's text is checked against the authored game: a line that names a region, landmark, boss, NPC, item, enemy or object that no longer exists (`text.stale_name`, from `@gen/verify`) loses those sentences, or is rebuilt from the templates when nothing is left (goal, intro, win and lose text, tagline, synopsis, dialogue, signs, quest lines, item text); then the plain-text rules run again. When the spine step rebuilt the main quest, the goal, the intro and the win text are rebuilt from the final game outright, since they describe the old quest even where every name still exists. The text also loses what the final game no longer keeps (`text/final.ts`, checks in `@gen/verify` `promises.ts`): a promised ability, key or item with no source left, a stealth, timer or fishing clause a simplified stage dropped, an item a mission's stages no longer use, and a count that differs from the one the stage asks. A quest whose stages changed gets its stage lines rebuilt and, when sentences go, a description built from its stages. Each ladder step is followed by a tidy pass (`stages/tidy.ts`): a promised ability that lost its chest gets one in the start region, duplicate shop rows and inert altars go, side quests ask only for what the world still holds. What was cut is listed in plain lines on `PipelineOutput.changes` and the job's `changes` (`stages/changes.ts`, at most twelve): first every checklist entry of the request the shipped game does not meet, one sentence each that says what the game has instead ("You asked for "The climb has 4 stages"; the game has one place: The Clock Face, because the playtest could not finish the game with it."), and what the peace repair took out; then places and quests or missions cut, and missions made simpler with their new stage lines (saying when a catch or a crop is now found on the spot).
+@@ -187,14 +187,14 @@ The brief's checklist is the list of what the request asked for, each line with
+ | Check kind | At the end, unmet | Repairs that address it | Fixes that must not break it first |
+ |---|---|---|---|
+ | `uses_weapon_kind none` ("no fighting", also added for the sheet's `combat: none`) | **fails the job** ("You asked for no fighting, and we could not make this game work without a fight.") | `peaceFix` in the static phase, re-applied after every model round: held weapons stop hurting; bosses go (their sure drops stay as chests) and a boss win becomes the finale's or the main quest's; defeat, clear and chase-a-foe stages become a trip to where the fight was (or go, when the stage before ends there); fight beats (combat room, miniboss, waves) and fight gates go; fighting companions become medics; open-world districts lose their hostile spawns; a boss line of the checklist becomes "a boss fight" and is told as not kept because of the promise | `weaponFix` never arms such a game; compile's "the main quest must ask for the final boss" is undone by `peaceFix` |
+-| `min_regions` | ships with a note | none | `spine` and `single` (logged; a rung that keeps the places is stream L's, #38) |
+-| `uses_layout` | ships with a note | none | `layouts`, `spine` and `single` (logged) |
++| `min_regions` | ships with a note | none | `spine` and `single`: `chain` first (every place kept on one path, no gates, rules or side quests, one main quest, softer bosses), when the spine would break the line |
++| `uses_layout` | ships with a note | none | `layouts`: promised layouts kept (`layoutFixKeeping`); every layout becomes the simplest only after `bare` and `chain` |
+ | `has_ability` | ships with a note | `keepAbilities` / `keepPromised`: a chest in the start region | static degradation and `cleanStatic` (the cut quest was its only source) |
+ | every other kind | ships with a note | the static model round (one, as before) | none |
+ 
+-Why only the peace promise fails a job: shipping a fight to someone who asked for none (a child's game, a mystery "with no fighting at all") contradicts the request, while `peaceFix` removes fights in code, so this fails a job only when the repaired game cannot be proved. A structure promise broken by the ladder (round A's four-room climb shipped as one arena) is a real loss, but failing every game the spine rescues would lower the reliability figures in `STATUS.md` for games that keep most of what was asked; those ship with the plain note. View and genre are not checklist lines: the ladders never change them. Engine goals (`c_engaging_*`, compile's engagement floor) and `manual` lines are never told and never fail a job.
++Why only the peace promise fails a job: shipping a fight to someone who asked for none (a child's game, a mystery "with no fighting at all") contradicts the request, while `peaceFix` removes fights in code, so this fails a job only when the repaired game cannot be proved. A structure promise broken by the ladder (round A's four-room climb shipped as one arena) is a real loss, but failing every game the spine rescues would lower the reliability figures in `STATUS.md` for games that keep most of what was asked; those ship with the plain note and the chain is tried first. View and genre are not checklist lines: the ladders never change them. Engine goals (`c_engaging_*`, compile's engagement floor) and `manual` lines are never told and never fail a job.
+ 
+-A checklist miss stays an `error` in the shipped report (no relabel to a warning): `report.ok` follows the verdict, which does not block on checklist misses, so the report says plainly what the game does not keep.
++A checklist miss stays an `error` in the shipped report (no relabel to a warning): `report.ok` follows the verdict, which does not block on checklist misses, so the report says plainly what the game does not keep. The promise-keeping rungs are skipped when fewer than two full verifications of time remain, so they never take the time the spine needs.
+ 
+ The ladder's record (`debug.repair.ladder`: path, one line per full run, steps, cuts, authored region count) is in the smoke results, with the authoring sections (`sections`, also kept on a failed job's error detail). `scripts/replay.ts <results dir> --ladder` replays the code rungs without model calls, from the stored sections when the result has them (else from the stored spec, decompiled).
+ 
+diff --git a/packages/pipeline/src/stages/promises.test.ts b/packages/pipeline/src/stages/promises.test.ts
+index 944054c..a338813 100644
+--- a/packages/pipeline/src/stages/promises.test.ts
++++ b/packages/pipeline/src/stages/promises.test.ts
+@@ -19,8 +19,8 @@ import { describe, expect, it, vi } from "vitest";
+ import { parseSpec, type GameSpec, type VerifyReport } from "@gen/spec";
+ import { FIXTURES } from "@gen/spec/fixtures";
+ import { evaluateChecklist, fightsIn, staticCheck } from "@gen/verify";
+-import { weaponFix } from "./fixes";
+-import { brokenPromises, coreFailures, promisedNoFighting, keepAbilities, NO_FIGHTING, peaceFix, promiseNotes, withSheetPromises } from "./promises";
++import { weaponFix, spineFix } from "./fixes";
++import { chainFix, coreFailures, promisedNoFighting, keepAbilities, layoutFixKeeping, NO_FIGHTING, peaceFix, promiseNotes, promiseSteps, withSheetPromises } from "./promises";
+ import { creatorChanges } from "./changes";
+ import { verifyAndRepair } from "./repair";
+ import { decompile } from "../compile/decompile";
+@@ -181,14 +181,39 @@ function climbAuthored(): GameSpec {
+   return s;
+ }
+ 
+-describe("structure promises (clockwork-mouse-01, -05)", () => {
+-  it("a rung that breaks a promise the game kept is recorded, and the creator is told what the game has instead", async () => {
++describe("structure-keeping rungs (clockwork-mouse-01, #38: offered to stream L)", () => {
++  it("the chain keeps every place, and keeps the climb a climb", () => {
++    const s = climbAuthored();
++    const r = chainFix.apply(s);
++    expect(r.spec.regions.map((x) => x.id)).toEqual(s.regions.map((x) => x.id));
++    expect(passes(r.spec, "c_min_regions_4")).toBe(true);
++    expect(passes(r.spec, "c_uses_layout_side_vertical")).toBe(true);
++    const errs = staticCheck(r.spec).issues.filter((i) => i.severity === "error" && !i.fixed && i.code !== "checklist.fail");
++    expect(errs).toEqual([]);
++  });
++
++  it("the layouts step keeps a promised layout", () => {
++    const s = climbAuthored();
++    expect(layoutFixKeeping.apply(s).spec.regions.find((r) => r.id === "weight_shaft")?.layout).toBe("side_vertical");
++  });
++
++  it("the chain is tried before the spine only when the spine breaks a promise", () => {
++    const steps = promiseSteps([{ fix: spineFix(false), seeds: 3, note: "" }], spineFix(false));
++    const chain = steps.find((x) => x.fix.name === "chain")!;
++    expect(chain.promise).toBe(true);
++    expect(chain.fix.apply(climbAuthored()).changes.length).toBeGreaterThan(0);
++    const nothingPromised = climbAuthored();
++    nothingPromised.brief.checklist = nothingPromised.brief.checklist.filter((c) => c.check !== "min_regions" && c.check !== "uses_layout");
++    expect(chain.fix.apply(nothingPromised).changes).toEqual([]);
++  });
++
++  it("the ladder keeps the four places the request asked for when a gentler rung wins", async () => {
+     const r = await ladder(climbAuthored());
+-    expect(r.ladder.fixes).toContain(`promise: spine breaks "The climb has 4 stages, ending at the Clock Face."`);
+-    expect(brokenPromises(climbAuthored(), r.spec).map((c) => c.id)).toContain("c_min_regions_4");
+-    const names = r.spec.regions.map((x) => x.name);
+-    expect(r.changes[0]).toBe(`You asked for "The climb has 4 stages, ending at the Clock Face"; the game has two places: ${names.join(" and ")}, because the playtest could not finish the game with it.`);
+-    expect(r.changes.join("\n")).not.toMatch(/Cut to make the game playable/);
++    expect(r.ladder.steps).toContain("chain");
++    expect(r.ladder.steps).not.toContain("spine");
++    expect(r.spec.regions.length).toBe(4);
++    expect(passes(r.spec, "c_min_regions_4")).toBe(true);
++    expect(passes(r.spec, "c_uses_layout_side_vertical")).toBe(true);
+   }, 240_000);
+ });
+ 
+diff --git a/packages/pipeline/src/stages/promises.ts b/packages/pipeline/src/stages/promises.ts
+index cbb6d9c..28263e5 100644
+--- a/packages/pipeline/src/stages/promises.ts
++++ b/packages/pipeline/src/stages/promises.ts
+@@ -11,9 +11,9 @@
+  * Deterministic: every function is spec -> spec, built from the spec alone.
+  */
+ import { parseSpec, type ChecklistItem, type GameSpec, type QuestStage } from "@gen/spec";
+-import { evaluateChecklist, fightsIn, FIGHT_BEATS, FIGHTING_ROLES, HARMLESS_WEAPONS, playerWeaponIds, promisesPeace } from "@gen/verify";
++import { evaluateChecklist, fightsIn, FIGHT_BEATS, FIGHTING_ROLES, HARMLESS_WEAPONS, playerWeaponIds, promisesPeace, smoothDifficulty } from "@gen/verify";
+ import { pruneDangling } from "../compile/prune";
+-import type { Fix } from "./fixes";
++import { bossFix, countFix, finalBoss, layoutFix, type Fix } from "./fixes";
+ import { keepPromised } from "./tidy";
+ 
+ type Spec = GameSpec;
+@@ -26,7 +26,7 @@ export interface PromiseRule {
+   core: (c: ChecklistItem) => boolean;
+   /** Repairs that address a miss, in the order they are tried (names of the functions below and in tidy.ts). */
+   repairs: readonly string[];
+-  /** Ladder fixes known to break a kept entry: the ladder logs it (`brokenPromises`) and the creator is told. */
++  /** Ladder fixes that break a kept entry; a promise-keeping rung is tried before each (see `promiseSteps`). */
+   guards: readonly string[];
+ }
+ 
+@@ -46,8 +46,8 @@ export const PROMISE_RULES: Record<Check, PromiseRule> = {
+     repairs: ["peaceFix"],
+     guards: ["weaponFix (never arms a peaceful game)", "compile's final-boss stage (removed by peaceFix)"],
+   },
+-  min_regions: { core: () => false, repairs: [], guards: ["spine", "single"] },
+-  uses_layout: { core: () => false, repairs: [], guards: ["layouts", "spine", "single"] },
++  min_regions: { core: () => false, repairs: [], guards: ["spine", "single (chainFix first)"] },
++  uses_layout: { core: () => false, repairs: [], guards: ["layouts (layoutFixKeeping first)", "spine", "single (chainFix first)"] },
+   has_ability: { core: () => false, repairs: ["keepPromised (a chest in the start region)"], guards: ["static degrade", "cleanStatic"] },
+   has_boss: NOTE_ONLY,
+   boss_min_phases: NOTE_ONLY,
+@@ -249,6 +249,137 @@ export function peaceFix(addPromise: boolean): Fix {
+   };
+ }
+ 
++/* ------------------------------------------------------- structure promises */
++
++/** Layouts the checklist promises that the spec keeps. */
++function keptLayouts(spec: Spec): Set<string> {
++  const results = new Map(evaluateChecklist(spec).map((r) => [r.id, r.pass]));
++  return new Set(spec.brief.checklist.filter((c) => c.check === "uses_layout" && c.ref && results.get(c.id)).map((c) => c.ref));
++}
++
++/** The ladder's layouts step, keeping every region whose layout the checklist promises (the climb stays a climb). */
++export const layoutFixKeeping: Fix = {
++  name: "layouts",
++  apply(spec) {
++    const keep = keptLayouts(spec);
++    if (!keep.size) return layoutFix.apply(spec);
++    const held = spec.regions.filter((r) => keep.has(r.layout));
++    const r = layoutFix.apply({ ...spec, regions: spec.regions.filter((x) => !keep.has(x.layout)) });
++    if (!r.changes.length) return { spec, changes: [] };
++    const out: Spec = { ...r.spec, regions: spec.regions.map((x) => (keep.has(x.layout) ? held.find((h) => h.id === x.id)! : r.spec.regions.find((y) => y.id === x.id)!)) };
++    return { spec: parseSpec(out), changes: r.changes };
++  },
++};
++
++/** Beats a chain region drops: locks, puzzles and optional extras without a named reward. */
++const CHAIN_DROP = new Set(["key_door", "puzzle", "secret", "maze", "choice", "ambush"]);
++
++/**
++ * The promise-keeping form of the spine: every region stays, in play order, each joined to the next
++ * with no gates; one main quest (talk to the first person met, then beat the final boss or reach the
++ * final region); no rules, behaviours, side quests or locks; bosses before the last go; softer bosses
++ * and counts that exist, as the spine does. What the spine removes to make a game playable, except the
++ * places. Tried before the spine when the spine would break a promise the game keeps.
++ */
++export const chainFix: Fix = {
++  name: "chain",
++  apply(spec) {
++    if (spec.regions.length < 3) return { spec, changes: [] };
++    const s = clone(spec);
++    const winBoss = finalBoss(s);
++    const start = s.regions.find((r) => r.id === s.start) ?? s.regions[0]!;
++    const final = s.regions.find((r) => winBoss && r.boss === winBoss) ?? s.regions[s.regions.length - 1]!;
++    const middle = s.regions.filter((r) => r !== start && r !== final);
++    s.regions = start === final ? [start, ...middle] : [start, ...middle, final];
++    s.regions.forEach((r, i) => {
++      const next = s.regions[i + 1];
++      const prev = s.regions[i - 1];
++      r.connections = [...(next ? [{ to: next.id }] : []), ...(prev ? [{ to: prev.id }] : [])];
++      if (r !== final && r.boss) r.boss = "";
++      r.beats = r.beats.filter((b) => !(CHAIN_DROP.has(b.beat) && !b.ref) && b.beat !== "key_door" && b.beat !== "puzzle" && (b.beat !== "boss" || r === final));
++      if (next && !r.beats.some((b) => b.beat === "exit")) r.beats.push({ beat: "exit", ref: "" });
++      if (r === final && r.boss && !r.beats.some((b) => b.beat === "boss")) r.beats.push({ beat: "boss", ref: r.boss });
++      if (!r.beats.length) r.beats = [{ beat: "intro", ref: "" }];
++      r.beats = r.beats.slice(0, 16);
++    });
++    s.bosses = s.bosses.filter((b) => s.regions.some((r) => r.boss === b.id));
++    s.objects = s.objects.filter((o) => !["door", "pressure_plate", "push_block", "switch"].includes(o.type));
++    for (const o of s.objects) (delete o.gate, (o.hidden = false));
++    s.rules = [];
++    s.behaviors = [];
++    s.enemies.forEach((e) => (e.behavior = ""));
++    const giver = s.npcs.find((n) => n.region === start.id && s.dialogues.some((d) => d.id === n.dialogue));
++    const main = s.quests.find((q) => q.id === s.win.ref) ?? s.quests.find((q) => q.main);
++    const boss = final.boss ? s.bosses.find((b) => b.id === final.boss) : undefined;
++    const stages: QuestStage[] = [];
++    if (giver) stages.push({ text: `Talk to ${giver.name}`, objective: { type: "talk", ref: giver.id, to: "", n: 1 }, then: [] });
++    if (boss) stages.push({ text: `Defeat ${boss.name}`, objective: { type: "defeat", ref: boss.id, to: "", n: 1 }, then: [] });
++    else stages.push({ text: `Reach ${final.name}`.slice(0, 80), objective: { type: "reach", ref: final.id, to: "", n: 1 }, then: [] });
++    if (s.win.kind !== "survive") {
++      const id = main?.id ?? "main_path";
++      s.quests = [{ id, title: stages[stages.length - 1]!.text, desc: "", main: true, auto: true, stages, rewards: (main?.rewards ?? []).filter((a) => a.do === "win"), next: "" }];
++      s.win = { ...s.win, kind: "quest", ref: id };
++    } else s.quests = [];
++    const plot = new Set(["start_quest", "set_flag", "advance_quest", "give_item", "take_item", "open", "reveal"]);
++    for (const d of s.dialogues) {
++      d.starts = d.starts.slice(-1).map((st) => ({ ...st, if: [] }));
++      for (const n of d.nodes) {
++        n.do = n.do.filter((a) => !plot.has(a.do));
++        for (const c of n.choices) (c.if = []), (c.do = c.do.filter((a) => !plot.has(a.do)));
++      }
++    }
++    const retiered = smoothDifficulty(s).map((c) => `${c.id} difficulty ${c.from} -> ${c.to}`);
++    let out = finish(s);
++    for (const f of [bossFix(), countFix]) out = f.apply(out).spec;
++    return { spec: out, changes: [`every place kept in a line: ${out.regions.map((r) => r.id).join(" -> ")}; main quest ${stages.map((x) => x.objective.type).join(" -> ")}${retiered.length ? `; re-tiered: ${retiered.join(", ")}` : ""}`] };
++  },
++};
++
++/** A fix that runs only when `breaker` would break a promise the spec keeps (else it changes nothing, and the ladder skips it). */
++function onlyIfBreaks(breaker: Fix, keeper: Fix): Fix {
++  return {
++    name: keeper.name,
++    apply(spec) {
++      const b = breaker.apply(spec);
++      // Only the promises this breaker is a guard of (PROMISE_RULES): an ability the spine cuts is re-homed by tidy.
++      const guarded = brokenPromises(spec, b.spec).filter((c) => PROMISE_RULES[c.check].guards.some((g) => g.startsWith(breaker.name)));
++      if (!b.changes.length || !guarded.length) return { spec, changes: [] };
++      return keeper.apply(spec);
++    },
++  };
++}
++
++export interface LadderStep {
++  fix: Fix;
++  seeds: number;
++  note: string;
++  /** A promise-keeping step the ladder adds: skipped when it would eat the time the last steps need. */
++  promise?: boolean;
++}
++
++/**
++ * The regional ladder's steps with the promise-keeping rungs (the `guards` of PROMISE_RULES): the
++ * layouts step keeps promised layouts, and only after the bare step do all layouts become the
++ * simplest, after the chain: before the spine, when the spine would break a kept promise (the
++ * four-room climb cut to its start and its boss), the chain keeps every place. Steps whose fix changes nothing are skipped
++ * by the ladder, so a game with nothing promised plays the same steps as before.
++ */
++export function promiseSteps(steps: LadderStep[], spine: Fix): LadderStep[] {
++  const out: LadderStep[] = [];
++  for (const st of steps) {
++    if (st.fix.name === "layouts") {
++      out.push({ ...st, fix: layoutFixKeeping });
++      continue;
++    }
++    if (st.fix.name === "spine") {
++      out.push({ fix: onlyIfBreaks(spine, chainFix), seeds: 2, note: "Keeping every place on one path", promise: true });
++      out.push({ fix: layoutFix, seeds: 1, note: "Simplifying the levels", promise: true });
++    }
++    out.push(st);
++  }
++  return out;
++}
++
+ /** Abilities the checklist asks for that a static cut took away (a quest that gave them): their item goes in a chest in the start region. */
+ export function keepAbilities(before: Spec, spec: Spec): { spec: Spec; changes: string[] } {
+   if (spec.open) return { spec, changes: [] };
+@@ -351,7 +482,7 @@ export function promiseNotes(authored: Spec, spec: Spec): string[] {
+   return out;
+ }
+ 
+-/** The peace repair rebuilt the main quest: the opening and the ending are rewritten from the final game. */
++/** The peace repair or the chain rebuilt the main quest: the opening and the ending are rewritten from the final game. */
+ export function restructured(authored: Spec, spec: Spec): boolean {
+   return authored.win.kind === "boss" && spec.win.kind !== "boss" && promisesPeace(spec);
+ }
+diff --git a/packages/pipeline/src/stages/repair.ts b/packages/pipeline/src/stages/repair.ts
+index d81692e..074f017 100644
+--- a/packages/pipeline/src/stages/repair.ts
++++ b/packages/pipeline/src/stages/repair.ts
+@@ -35,7 +35,7 @@ import { carryPlaytestIssues, cutFailedSide, cutOptional, optionalCuts, plainFin
+ import { REGIONAL_BUDGET, budgetOf } from "../util/budget";
+ import { codeConsistency, consistencyFix, settleConsistency } from "./consistency";
+ import { textRepair } from "../text/pass";
+-import { brokenPromises, coreFailureMessage, coreFailures, keepAbilities, peaceFix, promisedNoFighting, restructured } from "./promises";
++import { brokenPromises, coreFailureMessage, coreFailures, keepAbilities, peaceFix, promisedNoFighting, promiseSteps, restructured, type LadderStep } from "./promises";
+ 
+ type Stage = "skeleton" | "narrative" | "encounters" | "tables";
+ type Target = { stage: Stage; key: string };
+@@ -371,7 +371,7 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
+     // With gameplay elements on, proven library behaviours survive the first cut and go one step later (docs/ELEMENTS.md).
+     // Off, the steps are exactly what they were.
+     const elements = elementsOn(run.host.env);
+-    const steps: { fix: Fix; seeds: number; note: string }[] = [
++    const steps: LadderStep[] = promiseSteps([
+       { fix: elements ? trimFixKeeping(isLibraryBehavior) : trimFix, seeds: 2, note: "Leaving out optional extras" },
+       { fix: openFix, seeds: 2, note: "Opening locked ways" },
+       ...(elements ? [{ fix: plainFix, seeds: 1, note: "Giving enemies their plain behaviour" }] : []),
+@@ -380,7 +380,7 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
+       { fix: bareRegionsFix(stuck.length ? stuck : spec.regions.map((r) => r.id)), seeds: 2, note: "Clearing the stuck spots" },
+       { fix: spineFix(false), seeds: 3, note: "Keeping the main path only" },
+       { fix: spineFix(true), seeds: 4, note: "Making a sure path" },
+-    ];
++    ], spineFix(false));
+     let cur = spec;
+     let done = false;
+     for (const step of steps) {
+@@ -388,6 +388,8 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
+       const final = step.fix.name === "spine" || step.fix.name === "single";
+       // Past the deadline, the cheaper steps are skipped: the spine is the quickest sure way to a playable game.
+       if (!final && !run.deadline.has(1)) continue;
++      // A promise-keeping step (stages/promises.ts) never takes the time the last steps need.
++      if (step.promise && !run.deadline.has(2 * FULL_VERIFY_MS)) continue;
+       const r = step.fix.apply(cur);
+       if (!r.changes.length) continue;
+       for (const c of brokenPromises(cur, r.spec)) ladder.fixes.push(`promise: ${step.fix.name.split(":")[0]} breaks "${c.text}"`);
+@@ -732,7 +734,7 @@ function finishResult(run: Run, v: { spec: GameSpec; report: VerifyReport }, sec
+   // A shop row written twice sells nothing new (shops do not shape the world, so this is safe after the playtests).
+   for (const c of dedupeShops(v.spec)) ladder.fixes.push(`tidy: ${c}`);
+   // Text written for the authored game must match the game that ships.
+-  const fresh = refreshText(v.spec, authored, { restructured: ladder.steps.includes("spine") || ladder.steps.includes("single") || restructured(authored, v.spec) });
++  const fresh = refreshText(v.spec, authored, { restructured: ladder.steps.includes("spine") || ladder.steps.includes("single") || ladder.steps.includes("chain") || restructured(authored, v.spec) });
+   const staleLines = fresh.rewrites.filter((r) => /: dropped |^text\.intro: /.test(r)).length;
+   if (fresh.gone.length) run.notes.push(`text: ${fresh.gone.length} names of removed things (${fresh.gone.slice(0, 6).join(", ")}); ${staleLines} lines naming them rewritten`);
+   if (fresh.unkept.length) run.notes.push(`text: ${fresh.unkept.length} things the player cannot get any more (${fresh.unkept.slice(0, 6).join(", ")}) are no longer promised`);
+-- 
+2.43.0
+

@@ -67,6 +67,15 @@ export interface GameRaw {
   slots?: { resolved: number; generated: number };
   calls: RawCall[];
   meterNotes: string[];
+  /** What the chosen difficulty's human profile found at verification (bundle.human; stream G). Absent before it existed. */
+  human?: { verdict: string; difficulty: string; minutes: number };
+  /**
+   * References (refs.ts; every real run since references existed, absent from dry runs and older records): the switch as used, the cards in the
+   * library folder, the cards handed to the pipeline, and what the pipeline says it reused (output.reuse).
+   */
+  references?: { mode: string; library: number; offered: number; reuse?: { games: number; art: number; sprites: number; combinations: number; lines: string[] } };
+  /** Where the game's own reference card was saved, when it left one. */
+  referenceCard?: string;
 }
 
 const round = (n: number, d = 4) => Math.round(n * 10 ** d) / 10 ** d;
@@ -125,6 +134,7 @@ export function rawFromOutput(b: RawBase, output: PipelineOutput, debug: Pipelin
     sections: debug.sections,
     bundleSlots: slots,
     slots: { resolved: Object.keys(slots).length, generated: Object.values(slots).filter((x) => x.url).length },
+    ...(output.bundle.human ? { human: { verdict: output.bundle.human.verdict, difficulty: output.bundle.human.difficulty, minutes: output.bundle.human.minutes } } : {}),
   };
 }
 

@@ -140,7 +140,12 @@ export interface GameData {
   quests: QuestData[];
   rulesFired: string[];
   ruleTimers: Record<string, number>;
-  dialogue: { id: string; node: string; npc?: string } | null;
+  /**
+   * The open conversation. `at` is the stage index of every quest active when it opened, taken
+   * before the talk objective and hand-ins ran: an advance_quest the conversation runs completes
+   * only that stage (logic/dialogue.ts). Absent in saves made before it existed.
+   */
+  dialogue: { id: string; node: string; npc?: string; at?: Record<string, number> } | null;
   introLine: number;
   /** Pending level-up drafts. */
   drafts: number;

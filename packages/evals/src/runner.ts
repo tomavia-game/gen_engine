@@ -94,7 +94,7 @@ export async function runSuite(suite: Suite, subject: SubjectDef, opts: RunOptio
   const id = `${suite.id}--${subject.id}--${date.slice(0, 10).replace(/-/g, "")}-${commit.slice(0, 7)}`;
   const t0 = dry ? 0 : Date.now();
   const hash = createHash("sha256");
-  for (const it of wanted) hash.update(`${it.id}\n${it.input}\n`);
+  for (const it of wanted) hash.update(`${it.id}\n${suite.inputOf?.(it, env) ?? it.input}\n`);
 
   const run: EvalRun = {
     schema: SCHEMA_VERSION, id, suite: suite.id,

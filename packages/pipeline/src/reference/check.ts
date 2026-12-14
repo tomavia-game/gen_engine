@@ -17,6 +17,9 @@ import { queryOf } from "./query";
 import { admissible } from "./similarity";
 import { playIndex, withPeople } from "./people";
 
+/** How long the check waits for the library before going on without it. */
+export const LOAD_TIMEOUT_MS = 6_000;
+
 export async function referenceCheck(input: {
   host: PipelineHost;
   axes: Record<string, string>;
@@ -25,6 +28,8 @@ export async function referenceCheck(input: {
   mature: boolean;
   log?: (s: string) => void;
   timeoutMs?: number;
+  /** How long to wait for the cards (default LOAD_TIMEOUT_MS). */
+  loadTimeoutMs?: number;
   /** Tests: the fetch the embedding call uses. */
   fetch?: typeof fetch;
 }): Promise<ReferencePack | null> {
@@ -32,7 +37,15 @@ export async function referenceCheck(input: {
   if (!input.host.loadReferences) return null;
   let cards: ReferenceCard[];
   try {
-    cards = (await input.host.loadReferences()) ?? [];
+    // A library that does not answer in time is a library with nothing in it: the game goes on without references.
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const late = new Promise<null>((resolve) => (timer = setTimeout(() => resolve(null), input.loadTimeoutMs ?? LOAD_TIMEOUT_MS)));
+    const loaded = await Promise.race([input.host.loadReferences(), late]).finally(() => clearTimeout(timer));
+    if (loaded === null) {
+      log("[references] the cards did not load in time; going on without references");
+      return null;
+    }
+    cards = loaded ?? [];
   } catch (err) {
     log(`[references] could not load cards: ${String((err as Error)?.message ?? err).slice(0, 160)}`);
     return null;

@@ -12,7 +12,9 @@ export {
   type VerifyStage, type StageContext, type CreateVerifyOptions,
 } from "./pipeline";
 export { DYNAMIC_STAGES, registerDynamicStage } from "./dynamic";
+export { calibrate, fromTelemetry, hasPlayData, calibrationShift, paceFactor, type PlayStats, type CalibrationBlocks, type PlayCalibrationFile } from "./dynamic/human/calibrate";
 export { CODES, type IssueCode } from "./codes";
+export { stageChoices, idleChoices, spoilingLabels, winningQuests, LABEL_SPOILER, type StageChoice, type ChoiceOptionInfo } from "./choices";
 export { Ctx, type StaticOptions, type TextFinder, type TextHit } from "./context";
 export {
   checkText, collectText, plainTextIssues, targetOf, itemPlace, recipientOf, stepsGivenBy, winNames, mentions, startsWithVerb, isFiller,
@@ -20,6 +22,7 @@ export {
 } from "./text";
 export { evaluateChecklist, evaluateItem, obtainableAbilities, type ChecklistResult } from "./checklist";
 export { staticSupply, scatteredItems, type Supply } from "./supply";
+export { fightsIn, promisesPeace, playerWeaponIds, HARMLESS_WEAPONS, FIGHT_BEATS, FIGHTING_ROLES, type Fight } from "./peace";
 export {
   checkPromises, unkeptNames, unkeptAbilities, unsourcedItems, unkeptPromiseHits, unkeptConditions, keepsCondition, strayItems, repeatedCrafts, storyOrder, nameForms,
   itemsNamed, stageRefs, questRefs, oneOff, consumed, hasSource, abilityPhrase, sets as setsCondition, CONDITIONS,
@@ -34,6 +37,11 @@ export {
   checkOpen, checkOpenProgress, checkContentLimits, contentLimitHits, supplyEstimate, missionPlan, missionPlanFrom, planFor, storyMoney,
   consistencyFindings, fixFor, applyFix, splitToolMaterial, moneyHandOvers, activateTwins,
   openingDistricts, sealedDistricts, dropUnkeptOpenings, unkeptOpenings, type UnkeptOpening,
-  finaleSeal, finaleRegion, idleKeys, type FinaleSeal,
+  finaleSeal, finaleRegion, idleKeys, type FinaleSeal, winDisagrees,
   type MissionPlan, type MissionStart, type SupplyRow, type LimitHit, type OpenNotes, type ConsistencyFinding, type SpecFix,
 } from "./open";
+// The human model (feedback round, stream G): the stage runs inside verify(); these are for callers that judge one fight.
+export { checkBossFight, type BossCheck } from "./dynamic/human/check";
+export { humanFight, humanAttempt, type HumanFight, type HumanAttempt } from "./dynamic/human/fight";
+export { judgeBoss, triesToMeasure, humanLine } from "./dynamic/human/stage";
+export { Human } from "./dynamic/human/human";

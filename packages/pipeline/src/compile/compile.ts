@@ -39,7 +39,9 @@ import { arr, bool, clamp, clip, hash, int, num, slug, str, tier, titleCase, uni
 import { defaultLook, defaultPhases, paletteFor } from "./defaults";
 import { fitSurviveStages } from "./waves";
 import { newTables, normActions, normConds, normGate, normObjective, normTrigger, resolveRef, type Ctx } from "./logic";
-import { pruneDangling } from "./prune";
+import { lightPylons, pruneDangling } from "./prune";
+import { dropSpentAdvances } from "./spent";
+import { decideChoices } from "./deciding";
 import { elementUse } from "./elements";
 import { animalGives, buildFlesh } from "./open/flesh/build";
 import { settleFlesh } from "./open/flesh/settle";
@@ -773,6 +775,9 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     return { vehicles, factions, peds, blocks, recipes, open, ...flesh };
   }
 
+  // "Light the braziers" written with pylons: a pylon cannot be used, so the stage could never be done.
+  lightPylons({ quests, objects }, fix);
+
   /* --------------------------------------------------------- win and lose */
 
   const rwin = { ...o(sk.win) };
@@ -1067,6 +1072,10 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   // Two items never share a name in singular and plural (issue #111).
   if (ow) settleItemNames(spec as unknown as GameSpec, fix);
   pruneDangling(spec as unknown as GameSpec, fix);
+  // A conversation's advance_quest on the stage that talking to that person already passes (#35).
+  dropSpentAdvances(spec as unknown as GameSpec, fix);
+  // Regional games: a final choice whose options were meant to matter but all win gets a lose on its wrong options (#36).
+  if (!ow) decideChoices(spec as unknown as GameSpec, fix);
   if (ow) raiseSupply(spec as unknown as GameSpec, fix);
   return { spec: parseSpec(spec), repairs: ctx.repairs };
 }

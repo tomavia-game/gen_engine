@@ -515,6 +515,40 @@ describe("open-world compile fills what the design says code owns", () => {
     expect(repairs.some((r) => /m2_hot_cargo: its first stage asked to talk to its own giver/.test(r))).toBe(true);
   });
 
+  it("a first stage that reaches the place the mission is taken at is dropped (the player is there)", () => {
+    const a = city();
+    const m2 = a.open!.missions!.missions.find((m) => m.id === "m2_hot_cargo")!;
+    const n = m2.stages.length;
+    m2.stages.unshift({ ...m2.stages[0]!, text: "Go to Rook's Garage", type: "reach", ref: "rooks_garage", to: "", n: 1, timer: 2, fail: "", failRef: "", begin: { do: "call", ref: "rook_tamsin", n: 0, at: "", text: "Meet me at the garage." }, then: [] });
+    const { spec, repairs } = compile(a);
+    const q = spec.quests.find((x) => x.id === "m2_hot_cargo")!;
+    expect(q.stages).toHaveLength(n);
+    expect(q.stages[0]!.objective.type).not.toBe("reach");
+    // Its call rides along with the stage that now begins when the mission is taken.
+    expect(q.stages[0]!.begin?.some((b) => b.do === "call" && b.ref === "rook_tamsin")).toBe(true);
+    expect(repairs.some((r) => /m2_hot_cargo: its first stage (asked to reach|went to) rooks_garage, where the mission is (taken|offered); dropped/.test(r))).toBe(true);
+  });
+
+  it("a stage that repeats the one before it (same objective and place) is merged into it", () => {
+    const a = city();
+    const m2 = a.open!.missions!.missions.find((m) => m.id === "m2_hot_cargo")!;
+    const n = m2.stages.length;
+    const base = { ...m2.stages[0]!, to: "", n: 1, timer: 0, fail: "", failRef: "", begin: { do: "", ref: "", n: 0, at: "", text: "" }, then: [] };
+    m2.stages.unshift(
+      { ...base, text: "Go to Pier Four", type: "reach", ref: "pier_four" },
+      { ...base, text: "Reach Pier Four unseen", type: "reach", ref: "pier_four", begin: { do: "spawn_enemy", ref: "nightjar_thug", n: 2, at: "pier_four", text: "" } },
+    );
+    const { spec, repairs } = compile(a);
+    const q = spec.quests.find((x) => x.id === "m2_hot_cargo")!;
+    expect(q.stages).toHaveLength(n + 1);
+    expect(q.stages[0]!.objective).toMatchObject({ type: "reach", ref: "pier_four" });
+    // The later stage carries what the step asks (its begin actions): its text and actions stay.
+    expect(q.stages[0]!.text).toMatch(/unseen/i);
+    expect(q.stages[0]!.begin?.some((b) => b.do === "spawn_enemy" && b.ref === "nightjar_thug")).toBe(true);
+    expect(q.stages[1]!.objective.type).not.toBe("reach");
+    expect(repairs.some((r) => /m2_hot_cargo stage 2: repeated stage 1 \(reach pier_four\); the two are one stage/.test(r))).toBe(true);
+  });
+
   it("a choice stage no dialogue offers becomes a talk with the giver", () => {
     const a = city();
     const m3 = a.open!.missions!.missions.find((m) => m.id === "m3_runner")!;

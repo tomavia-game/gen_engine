@@ -35,6 +35,9 @@ function dropStage(q: Quest, si: number, keepBegin: (a: Action) => boolean = () 
     const room = 2 - cur.filter(world).length;
     if (room > 0) next.begin = [...carry.slice(0, room), ...cur];
   }
+  // A call the dropped stage made rides along with the stage that now begins in its place.
+  const calls = (st.begin ?? []).filter((a) => a.do === "call");
+  if (next && calls.length && !(next.begin ?? []).some((a) => a.do === "call")) next.begin = [...calls.slice(0, 1), ...(next.begin ?? [])];
   if (st.then.length) {
     const prev = q.stages[si - 1] ?? next;
     if (prev) prev.then = prev === next ? [...st.then, ...prev.then] : [...prev.then, ...st.then];
