@@ -5,7 +5,7 @@
  *
  * Deterministic: the same spec always gets the same rewrites.
  */
-import { bossInSentence, firstSentence, inPlace, placeInSentence, plural, splitSentences, type GameSpec } from "@gen/spec";
+import { bossInSentence, bossIsPerson, firstSentence, inPlace, placeInSentence, plural, splitSentences, type GameSpec } from "@gen/spec";
 import { PLAIN_LIMITS, TIC, isFiller, plainTextIssues, recipientOf, startsWithVerb, stepsGivenBy, targetOf, type PlainIssue, type QuestStep } from "@gen/verify";
 import { clip } from "../util/text";
 import { getText, limits, setText } from "./keys";
@@ -23,6 +23,8 @@ const at = (spec: Spec, place: string, self = "") =>
 const startsWithArticle = (s: string) => /^(the|a|an)\s/i.test(s) || /'s\b/.test(s) || /^\d/.test(s);
 const the = (name: string) => (startsWithArticle(name) ? mid(name) : `the ${name}`);
 const many = (n: number, name: string) => `${n} ${plural(name)}`;
+/** A boss's name in a sentence: "the Brass Owl", but "Victor Krall" when the boss is also a character. */
+export const bossSay = (spec: Spec, b: { id: string; name: string }) => bossInSentence(b.name, { person: bossIsPerson(b, spec.npcs) });
 const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 const upperFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -39,7 +41,7 @@ export function stepPhrase(spec: Spec, o: Objective): string {
       return t.name ? `Bring ${n > 1 ? `${many(n, t.name)}` : the(t.name)}${r.name ? ` to ${mid(r.name)}` : ""}${at(spec, r.place, r.name || t.name)}` : "Deliver the package";
     }
     case "defeat":
-      if (t.kind === "boss") return `Defeat ${bossInSentence(t.name)}${at(spec, t.place, t.name)}`;
+      if (t.kind === "boss") return `Defeat ${bossSay(spec, { id: t.id, name: t.name })}${at(spec, t.place, t.name)}`;
       return t.name ? `Defeat ${n > 1 ? `${many(n, t.name)}` : the(t.name)}${at(spec, t.place, t.name)}` : "Defeat the enemies";
     // The count of an activate objective counts uses of objects sharing a tag; the named object is still one thing.
     case "activate": return t.name ? `Use ${the(t.name)}${at(spec, t.place, t.name)}` : "Use the switches";
@@ -70,7 +72,7 @@ export function goalTemplate(spec: Spec): string {
   if (w.kind === "boss") {
     const b = spec.bosses.find((x) => x.id === w.ref);
     const r = spec.regions.find((x) => x.boss === w.ref);
-    if (b) return `Defeat ${bossInSentence(b.name)}${at(spec, r?.name ?? "")}.`;
+    if (b) return `Defeat ${bossSay(spec, b)}${at(spec, r?.name ?? "")}.`;
   }
   if (w.kind === "survive") {
     const last = spec.regions[spec.regions.length - 1];
@@ -141,7 +143,7 @@ export function directionLine(spec: Spec, npcId: string): string {
   if (!here) return "";
   if (!next) {
     const boss = spec.bosses.find((b) => b.id === here.boss);
-    return boss ? `${upperFirst(bossInSentence(boss.name))} waits here ${inPlace(here.name)}. Be ready.` : `You have come a long way. ${upperFirst(placeInSentence(here.name))} is the last stop.`;
+    return boss ? `${upperFirst(bossSay(spec, boss))} waits here ${inPlace(here.name)}. Be ready.` : `You have come a long way. ${upperFirst(placeInSentence(here.name))} is the last stop.`;
   }
   const c = here.connections.find((x) => x.to === next.id);
   const g = c?.gate;

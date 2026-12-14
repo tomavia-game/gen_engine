@@ -25,7 +25,21 @@ const HONORIFICS = new Set([
   "general", "admiral", "professor", "uncle", "aunt", "auntie", "granny", "grandma", "grandpa", "brother", "sister", "big", "little",
   "master", "mistress", "chief", "boss", "emperor", "empress", "judge", "mayor", "sheriff", "commander", "colonel", "major",
   "sergeant", "warden", "elder", "papa", "mama", "don", "dona", "officer", "detective", "agent", "mad", "fat", "tiny", "one",
+  "governor", "inspector", "director", "marshal", "senator", "bishop", "abbot", "overseer", "foreman", "lieutenant", "constable",
+  "doc", "chancellor", "magistrate", "consul", "regent", "earl", "abbess", "vicar", "reverend", "nurse", "coach",
 ]);
+
+/** Offices whose holder is "the" one ("the Warden's Vault", "the Governor's Spire"), unlike a person ("Bram's Dock"). */
+const ROLES = new Set([
+  "warden", "governor", "king", "queen", "lord", "duke", "duchess", "baron", "baroness", "emperor", "empress", "mayor", "sheriff",
+  "captain", "judge", "keeper", "prince", "princess", "bishop", "abbot", "admiral", "general", "commander", "chancellor", "magistrate",
+  "regent", "earl", "count", "countess", "overseer", "foreman", "inspector", "director", "marshal", "senator", "constable", "harbourmaster", "harbormaster",
+]);
+/** "Warden's Vault": a possessive whose owner is an office. */
+const roleOwned = (name: string) => {
+  const m = /^(\S+?)['’]s\s/.exec(name);
+  return !!m && ROLES.has(m[1]!.toLowerCase());
+};
 
 /** Words that describe a place rather than name it: "Last Lighthouse", "Drowned Pier", "Old Quarter". */
 const PLACE_ADJECTIVES = new Set([
@@ -45,6 +59,8 @@ const PLACE_NOUNS = new Set([
   "mine", "cavern", "grotto", "labyrinth", "maze", "station", "depot", "shipyard", "boneyard", "junkyard", "stair", "stairs",
   "bridge", "gate", "wall", "throne", "nest", "hive", "lair", "den", "pier", "wharf", "causeway", "frontier", "expanse",
   "room", "chamber", "atrium", "cellar", "attic", "basement", "courtyard", "corridor", "tunnel", "passage", "archive", "armory",
+  "face", "belfry", "loft", "gallery", "hangar", "platform", "dome", "office", "lobby", "kitchen", "parlor", "parlour", "ballroom",
+  "boathouse", "steeple", "clocktower", "works", "floor", "deck", "hold",
 ]);
 
 /** First words that make a place name proper: "Mount Kessel", "Port Avalon", "New Harrow". */
@@ -66,16 +82,25 @@ export function personInSentence(name: string): string {
  * King", "the Stopped Heart"); a personal name does not ("Skimwick", "Madame
  * Orrin", "Gorm the Unbroken").
  */
-export function bossInSentence(name: string): string {
+export function bossInSentence(name: string, hint: { person?: boolean } = {}): string {
   const n = name.trim();
   if (!n) return n;
+  // A boss who is also a character of the game ("Victor Krall", an npc with the boss's id or name) is a person.
+  if (hint.person) return personInSentence(n);
   if (startsWithThe(n)) return lowerThe(n);
+  if (roleOwned(n)) return `the ${n}`;
   if (hasOwnDeterminer(n)) return n;
   const w = words(n);
   if (w.length < 2) return n;
   if (/\sthe\s/i.test(n) || /,/.test(n)) return n; // "Gorm the Unbroken", "Vexa, Queen of Ash"
   if (HONORIFICS.has(first(n))) return n;
   return `the ${n}`;
+}
+
+/** A boss who is also one of the game's characters (same id or same name) is a person: "Defeat Victor Krall". */
+export function bossIsPerson(boss: { id: string; name: string }, npcs: readonly { id: string; name: string }[]): boolean {
+  const name = boss.name.trim().toLowerCase();
+  return npcs.some((n) => n.id === boss.id || n.name.trim().toLowerCase() === name);
 }
 
 /**
@@ -88,6 +113,7 @@ export function placeInSentence(name: string): string {
   const n = name.trim();
   if (!n) return n;
   if (startsWithThe(n)) return lowerThe(n);
+  if (roleOwned(n)) return `the ${n}`;
   if (hasOwnDeterminer(n)) return n;
   const w = words(n);
   if (w.length < 2) return n;
@@ -136,8 +162,14 @@ function pluralWord(word: string): string {
   return `${word}s`;
 }
 
-/** "Lost Page" -> "Lost Pages", "Letter for Fen" -> "Letters for Fen", "Berry" -> "Berries". */
+/**
+ * "Lost Page" -> "Lost Pages", "Letter for Fen" -> "Letters for Fen", "Berry" -> "Berries".
+ * A trailing label ("Relay Mast A", "Pump 2", "Gate IV") names one of a set: the plural is
+ * the set's noun ("Relay Masts"), never "Relay Mast As".
+ */
 export function plural(name: string): string {
+  const label = /^(.*[A-Za-z]{2,})\s+(?:[A-Z]|\d+|[IVX]{1,4})$/.exec(name.trim());
+  if (label && !/\s(of|for|from|to|in|with|on|at|under)\s/.test(` ${label[1]} `)) return plural(label[1]!);
   let cut = -1;
   for (const p of PREPOSITIONS) {
     const i = name.indexOf(p);

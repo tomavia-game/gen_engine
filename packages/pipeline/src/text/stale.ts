@@ -9,13 +9,13 @@
  *
  * Deterministic: the same specs always give the same rewrites.
  */
-import { bossInSentence, splitSentences, type GameSpec, type Issue } from "@gen/spec";
+import { splitSentences, type GameSpec, type Issue } from "@gen/spec";
 import { finalBoss } from "../stages/fixes";
 import { abilityPhrase, goneNames, hasSource, namesPhrase, obtainableAbilities, staleNameIssues, stepsGivenBy, unkeptNames, unkeptOpenings } from "@gen/verify";
 import { clip } from "../util/text";
 import { getText, limits, setText } from "./keys";
 import { finalText, questSummary } from "./final";
-import { SMALL_TALK, directionLine, enforcePlainText, goalTemplate, itemEffect, questTitleTemplate, shopLine, stepLine, stepPhrase, storyTemplate } from "./templates";
+import { SMALL_TALK, bossSay, directionLine, enforcePlainText, goalTemplate, itemEffect, questTitleTemplate, shopLine, stepLine, stepPhrase, storyTemplate } from "./templates";
 
 type Spec = GameSpec;
 
@@ -41,7 +41,7 @@ function fallback(spec: Spec, path: string): string {
   if (path === "meta.synopsis") return `${goalTemplate(spec)} ${firstStep(spec)}`.trim();
   if (path === "win.text") {
     const boss = spec.bosses.find((b) => b.id === finalBoss(spec));
-    return boss ? `You defeated ${bossInSentence(boss.name)}. You won!` : `You did it: ${lowerFirst(goalTemplate(spec).replace(/\.$/, ""))}.`;
+    return boss ? `You defeated ${bossSay(spec, boss)}. You won!` : `You did it: ${lowerFirst(goalTemplate(spec).replace(/\.$/, ""))}.`;
   }
   if (path === "lose.text") return "You fell. Try again from the last checkpoint.";
   if ((m = path.match(/^text\.intro\[(\d+)\]$/))) return Number(m[1]) === 0 ? goalTemplate(spec) : Number(m[1]) === 1 ? firstStep(spec) : "";
