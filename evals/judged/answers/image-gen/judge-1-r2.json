@@ -1,0 +1,246 @@
+{
+ "scores": {
+  "backdrop-r2": {
+   "A": {
+    "style": 4,
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "B": {
+    "style": 4,
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "C": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 4
+   }
+  },
+  "boss-r2": {
+   "A": {
+    "style": 3,
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "B": {
+    "style": 5,
+    "readability": 5,
+    "faithfulness": 4
+   },
+   "C": {
+    "style": 2,
+    "readability": 3,
+    "faithfulness": 3
+   }
+  },
+  "character-r2": {
+   "A": {
+    "style": 4,
+    "readability": 4,
+    "faithfulness": 5
+   },
+   "B": {
+    "style": 4,
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "C": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 5
+   }
+  },
+  "edit-hero-hurt-r2": {
+   "A": {
+    "style": 5,
+    "readability": 5,
+    "faithfulness": 5
+   },
+   "B": {
+    "style": 5,
+    "readability": 4,
+    "faithfulness": 3
+   }
+  },
+  "edit-hero-tell-r2": {
+   "A": {
+    "style": 5,
+    "readability": 5,
+    "faithfulness": 5
+   },
+   "B": {
+    "style": 5,
+    "readability": 5,
+    "faithfulness": 5
+   }
+  },
+  "edit-jar-hurt-r2": {
+   "A": {
+    "style": 5,
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "B": {
+    "style": 4,
+    "readability": 4,
+    "faithfulness": 2
+   }
+  },
+  "edit-jar-tell-r2": {
+   "A": {
+    "style": 5,
+    "readability": 4,
+    "faithfulness": 2
+   },
+   "B": {
+    "style": 5,
+    "readability": 4,
+    "faithfulness": 2
+   }
+  },
+  "edit-wolf-hurt-r2": {
+   "A": {
+    "style": 4,
+    "readability": 4,
+    "faithfulness": 3
+   },
+   "B": {
+    "style": 4,
+    "readability": 3,
+    "faithfulness": 3
+   }
+  },
+  "edit-wolf-tell-r2": {
+   "A": {
+    "style": 5,
+    "readability": 4,
+    "faithfulness": 3
+   },
+   "B": {
+    "style": 5,
+    "readability": 5,
+    "faithfulness": 5
+   }
+  },
+  "effects-r2": {
+   "A": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 4
+   },
+   "B": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 5
+   },
+   "C": {
+    "style": 4,
+    "readability": 4,
+    "faithfulness": 4
+   }
+  },
+  "enemy-r2": {
+   "A": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 5
+   },
+   "B": {
+    "style": 3,
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "C": {
+    "style": 4,
+    "readability": 4,
+    "faithfulness": 5
+   }
+  },
+  "items-r2": {
+   "A": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 5
+   },
+   "B": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 4
+   },
+   "C": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 4
+   }
+  },
+  "props-r2": {
+   "A": {
+    "style": 4,
+    "readability": 4,
+    "faithfulness": 5
+   },
+   "B": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 4
+   },
+   "C": {
+    "style": 3,
+    "readability": 4,
+    "faithfulness": 5
+   }
+  },
+  "texture-r2": {
+   "A": {
+    "style": 3,
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "B": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 5
+   },
+   "C": {
+    "style": 3,
+    "readability": 3,
+    "faithfulness": 3
+   }
+  },
+  "vehicle-r2": {
+   "A": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 5
+   },
+   "B": {
+    "style": 4,
+    "readability": 4,
+    "faithfulness": 4
+   },
+   "C": {
+    "style": 4,
+    "readability": 5,
+    "faithfulness": 4
+   }
+  }
+ },
+ "notes": {
+  "backdrop-r2": "All three are transparent full-width tea terraces with huts; all are more detailed and multi-coloured than a tintable silhouette layer, A's trees are pines not cypress, B's cypresses are not windswept, C reads clearest.",
+  "boss-r2": "B has the warm outlined storybook look and four distinct poses but adds a red banner; A is darker and more realistic; C is a near-monochrome realistic render whose hurt pose repeats the rearing pose.",
+  "character-r2": "All have six clear poses of the same girl; B's hat is brown and its pole became a crook with a hanging lantern, A and C keep the black hat and long lamp pole.",
+  "edit-hero-hurt-r2": "Both are the same knight recoiling with eyes shut, but B's result has lost the sword while A keeps it.",
+  "edit-hero-tell-r2": "Both keep the knight exactly and show a clear crouched wind-up with the sword drawn back.",
+  "edit-jar-hurt-r2": "A keeps the armless inkpot with shut eyes and kicked feet; B gives it arms and long legs plus emphasis marks, changing what the character is.",
+  "edit-jar-tell-r2": "Both results are almost the same as the input, a slight tilt only, so no readable wind-up pose.",
+  "edit-wolf-hurt-r2": "Both turn the four-legged wolf into an upright two-legged figure with shut eyes; A reads more as knocked back, B looks like it is walking upright.",
+  "edit-wolf-tell-r2": "B is a clear low coiled crouch of the same wolf; A already leaps forward, which reads as the attack rather than the wind-up.",
+  "effects-r2": "All nine effects are present in each; B matches the list most exactly (three smoke curls), A's smoke has extra curls, C's bubble is oversized and its embers are not a clear ring.",
+  "enemy-r2": "All show six poses of the teapot crab; A has the firmest outline and clearest wind-up and attack, B is softer with thinner outlines and a more frontal face, C is clean with a visible dent.",
+  "items-r2": "All sixteen items are present in each; A has the cracked compass lid and glowing shard, B's shard does not glow, C's lid crack is unclear and its bottle gains a tag.",
+  "props-r2": "All nine props are present in each; B is the most storybook but its toadstools are grey-green rather than teal, C is rendered more realistically, A is a little crowded.",
+  "texture-r2": "B is calm, muted and shows cracks and grass in the joints; A is right but oversaturated; C's tiles are too small with cracks and grass barely visible.",
+  "vehicle-r2": "All have the six correct views; A matches the mint and cream scooter best, B adds a canopy and windscreen that were not asked for, C is a darker green with little cream trim."
+ }
+}

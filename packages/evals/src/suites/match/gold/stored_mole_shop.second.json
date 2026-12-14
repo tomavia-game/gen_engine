@@ -6,7 +6,7 @@
  "slots": {
   "player": {
    "ok": [],
-   "why": "Neither the fox nor the penguin courier would read as a mole, despite the scarf and mail bag."
+   "why": "The fox has the courier’s scarf and satchel, but none of the heroes looks like a mole."
   },
   "enemy:dust_beetle": {
    "ok": [
@@ -20,34 +20,24 @@
     "enm_forest_bat",
     "enm_gem_bat"
    ],
-   "why": "The leaf bat looks most like a small natural bat, while the gem bat remains recognisable and suits the crystal cave."
+   "why": "The leaf bat has the clearest small-bat silhouette, and the gem bat remains recognisable as a bat in the crystal caves."
   },
   "enemy:puddle_toad": {
    "ok": [
     "enm_mud_toad",
     "enm_bog_frog"
    ],
-   "why": "The mud toad has the plump body and wet skin, while the bog frog offers a similar squat hopper silhouette."
+   "why": "The mud toad matches the plump, wet body and pale belly, while the bog frog also reads as a squat pond hopper."
   },
   "enemy:root_grabber": {
    "ok": [
     "enm_root_snapper"
    ],
-   "why": "Its half-buried root body and curled finger-like tips match the grabber."
-  },
-  "npc:grandpa_thimble": {
-   "ok": [],
-   "why": "The mouse has the spectacles and cardigan and the owl has the cane, but neither looks like an old mole."
+   "why": "The twisted root and curled finger-like tips give the ambusher its distinctive grasping shape."
   },
   "npc:wick": {
    "ok": [],
-   "why": "None of the NPCs has the large ears and folding wings of a roosting bat."
-  },
-  "npc:fen": {
-   "ok": [
-    "npc_frog_sage"
-   ],
-   "why": "The seated frog villager fits a quiet lily-pad encounter, whereas the armored samurai reads as a fighter."
+   "why": "None of the villagers has the ears and winged silhouette of a hanging bat."
   },
   "npc:hazel": {
    "ok": [
@@ -57,36 +47,28 @@
    "why": "The postmistress is an elderly grey badger with round spectacles, and the shopkeeper also has the distinctive striped badger face."
   },
   "item:thank_you_stamp": {
-   "ok": [
-    "itm_stamp"
-   ],
-   "why": "The postage stamp retains the right paper shape and postal identity despite its mountain motif."
+   "ok": [],
+   "why": "The postcard is postal stationery, but neither it nor the other paper items reads as a postage stamp."
   },
   "item:glowworm_lantern": {
    "ok": [
-    "itm_lantern_charm",
-    "itm_lantern_relic"
+    "itm_lantern_relic",
+    "itm_lantern_charm"
    ],
-   "why": "The charm depicts a glowing lantern for an ability pickup, while the relic supplies the brass lantern shape."
+   "why": "The brass lantern matches the handheld object, and the glowing lantern charm conveys its light-giving ability."
   },
   "item:pond_flippers": {
    "ok": [
     "itm_swim_flippers"
    ],
-   "why": "The swim flippers depict the correct pair of aquatic footwear regardless of hue."
+   "why": "The swim flippers have the distinctive broad blades of webbed swimming footwear."
   },
   "item:seed_letter": {
    "ok": [
     "itm_wax_letter",
     "itm_sealed_letter"
    ],
-   "why": "Both read as letters to deliver, even without the twine and spilling seeds."
-  },
-  "item:wool_parcel": {
-   "ok": [
-    "itm_hidden_package"
-   ],
-   "why": "Its brown paper wrapping and tied string identify the parcel even without the wool on top."
+   "why": "Both read as letters ready for delivery even though they use wax rather than twine and show no spilling seeds."
   },
   "item:faded_letter": {
    "ok": [
@@ -96,22 +78,24 @@
    "why": "Both depict wax-sealed correspondence, with the wax letter explicitly showing the envelope."
   },
   "item:button": {
-   "ok": [],
-   "why": "The coins and gear token lack the four sewing holes that distinguish the button from ordinary currency."
+   "ok": [
+    "itm_copper_coin"
+   ],
+   "why": "The hole through the round metal coin lets it read as a button despite the missing three holes."
   },
   "item:clover_tea": {
    "ok": [
     "itm_tea_cup"
    ],
-   "why": "The steaming teacup depicts the healing drink itself rather than just its clover ingredient."
+   "why": "The steaming teacup depicts the requested healing drink even without the clover garnish."
   },
   "item:stout_satchel": {
    "ok": [],
-   "why": "The cash satchel visibly holds banknotes, and the buckled leather armor is not a mailbag."
+   "why": "The cash satchel visibly holds banknotes, and the leather coin pouch lacks the structure of a mail satchel."
   },
   "weapon:no_attack": {
    "ok": [],
-   "why": "Even the unarmed paw sprite shows an attacking claw swipe rather than relaxed, empty paws."
+   "why": "Even the unarmed paw shows an attacking swipe with extended claws rather than relaxed empty paws."
   }
  },
  "updates": [
@@ -131,6 +115,26 @@
     "item:seed_letter",
     "item:wool_parcel",
     "item:faded_letter",
+    "weapon:no_attack"
+   ]
+  },
+  {
+   "date": "2026-12-14",
+   "promptHash": "be814bc7d45164f6756657cb80e6bdf4d8e9626e95b304ee4325b1f660429842",
+   "slots": [
+    "player",
+    "enemy:sleepy_bat",
+    "enemy:puddle_toad",
+    "enemy:root_grabber",
+    "npc:wick",
+    "item:thank_you_stamp",
+    "item:glowworm_lantern",
+    "item:pond_flippers",
+    "item:seed_letter",
+    "item:faded_letter",
+    "item:button",
+    "item:clover_tea",
+    "item:stout_satchel",
     "weapon:no_attack"
    ]
   }

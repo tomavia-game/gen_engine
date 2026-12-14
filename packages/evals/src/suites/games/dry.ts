@@ -47,12 +47,14 @@ export async function dryRaw(p: GamePrompt, repo: string): Promise<GameRaw> {
     checklist: [{ id: "has_boss", pass: true, note: "" }, { id: "min_npcs", pass: true, note: "" }, { id: "has_shop", pass: false, note: "" }],
     ms: 0,
   };
-  const output: PipelineOutput = { bundle: { spec, assets, balance: {} }, report, cost: { usd: 0, tokensIn: 0, tokensOut: 0, images: 0 } };
+  // The creator's change line, as the pipeline writes it both in output.changes and as a "changed: " note.
+  const change = spec.regions.length > 1 ? `the way into ${spec.regions[1]!.name} no longer needs a key` : "nothing";
+  const output: PipelineOutput = { bundle: { spec, assets, balance: {} }, report, cost: { usd: 0, tokensIn: 0, tokensOut: 0, images: 0 }, changes: [change] };
   const debug = {
     timings: {}, routing: { notes: [] }, breakdown: {}, visual: { skipped: "dry run" }, worldSlots: "worldgen",
     notes: [
       "rules stage failed; code defaults used",
-      `changed: ${spec.regions.length > 1 ? `the way into ${spec.regions[1]!.name} no longer needs a key` : "nothing"}`,
+      `changed: ${change}`,
       "visual check skipped: no screenshots",
     ],
     sections,
