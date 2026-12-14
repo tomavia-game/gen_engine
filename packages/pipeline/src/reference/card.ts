@@ -326,12 +326,21 @@ function openOf(spec: GameSpec, verified: boolean): ReferenceOpen {
 
 /* --------------------------------------------------------------- outcome */
 
-function outcomeOf(report: VerifyReport | undefined, repair: CardInput["repair"]): ReferenceCard["outcome"] {
+/** The human profile's finding, name-free: verdict, difficulty and minutes only (no region or boss ids, no line). */
+function humanOf(human: GameBundle["human"]): ReferenceCard["outcome"]["human"] {
+  if (!human || typeof human.verdict !== "string" || !/^[a-z]{1,16}$/.test(human.verdict)) return undefined;
+  const difficulty = typeof human.difficulty === "string" && /^[a-z]{1,16}$/.test(human.difficulty) ? human.difficulty : "";
+  const minutes = typeof human.minutes === "number" && Number.isFinite(human.minutes) ? Math.round(human.minutes * 10) / 10 : undefined;
+  return { verdict: human.verdict, difficulty, ...(minutes !== undefined ? { minutes } : {}) };
+}
+
+function outcomeOf(report: VerifyReport | undefined, repair: CardInput["repair"], human?: GameBundle["human"]): ReferenceCard["outcome"] {
   const tests = report?.playtests ?? [];
   const verified = !!report?.ok && tests.some((p) => p.outcome === "won");
   const counts = new Map<string, number>();
   for (const i of report?.issues ?? []) if (i.severity === "warn" && !i.fixed && /^[a-z0-9_.]+$/.test(i.code)) counts.set(i.code, (counts.get(i.code) ?? 0) + 1);
   const openCodes = [...counts.entries()].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).map(([c]) => c).slice(0, 12);
+  const h = humanOf(human);
   const mid = tests.filter((p) => p.skill === "mid").sort((a, b) =>
     Number(b.outcome === "won") - Number(a.outcome === "won") || a.deaths - b.deaths || a.seconds - b.seconds || a.seed - b.seed)[0];
   return {
@@ -340,6 +349,7 @@ function outcomeOf(report: VerifyReport | undefined, repair: CardInput["repair"]
     ...(repair?.ladder ? { ladder: { path: /^[a-z0-9_-]{1,40}$/.test(repair.ladder.path) ? repair.ladder.path : "other", cut: repair.ladder.cut, simplified: repair.ladder.simplified } } : {}),
     openCodes,
     ...(mid ? { playtest: { seconds: Math.round(mid.seconds), deaths: mid.deaths, skill: mid.skill } } : {}),
+    ...(h ? { human: h } : {}),
   };
 }
 
@@ -365,7 +375,7 @@ export function buildReferenceCard(input: CardInput): ReferenceCard {
   const family = spec.open?.family ?? "";
   const raw = input.prompt ? keywordsOf(input.prompt) : fallbackKeywords(spec, axes, names);
   const keywords = withoutNames(raw, allNames).slice(0, MAX_KEYWORDS);
-  const outcome = outcomeOf(report, input.repair);
+  const outcome = outcomeOf(report, input.repair, bundle.human);
   const used = usedArt(spec, bundle.assets, names);
   const look = spec.look;
   return {

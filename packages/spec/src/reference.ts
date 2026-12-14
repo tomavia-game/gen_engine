@@ -173,10 +173,25 @@ export interface ReferenceCard {
     /** Issue codes still open at the end (warnings), most frequent first. */
     openCodes: string[];
     playtest?: { seconds: number; deaths: number; skill: string };
+    /**
+     * What the chosen difficulty's human profile found at verification (GameBundle.human, human.ts),
+     * name-free: its verdict ("ok", "hard", "trivial", "unproven"), the difficulty and the profile's
+     * minutes. Absent for games verified before the human check existed. Only a card whose verdict
+     * is "ok" lends its set-ups and balance to a new game (REFERENCE_SETUPS_VERDICT).
+     */
+    human?: { verdict: string; difficulty: string; minutes?: number };
     /** From stream H's play summaries when present: how people fared. */
     people?: { plays: number; finishedPct: number; medianMinutes: number };
   };
 }
+
+/**
+ * The human verdict a card needs for its combinations (enemies, bosses with their balance and
+ * bot fight, regions, the open-world set-up) to enter a pack. Only the unambiguous good verdict:
+ * "hard" and "trivial" are the wrong difficulty and "unproven" proved nothing. Cards without a
+ * human report, or with another verdict, still lend art, world slots and sprites.
+ */
+export const REFERENCE_SETUPS_VERDICT = "ok";
 
 /** A proven art choice offered to asset resolution. */
 export interface PackArt extends ReferenceArt {
