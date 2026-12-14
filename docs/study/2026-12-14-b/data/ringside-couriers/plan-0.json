@@ -1,0 +1,124 @@
+{
+  "plan": {
+    "title": "Rain Ring Courier",
+    "pitch": "Ride hover-bikes across a rainy ring station, smuggle medicine, and break into the Governor's Spire. You are Nix, a hover-bike courier on Halo Ring who smuggles Med Cases to the Night Clinic in Lantern Row. Warden Kessler has shut off the station's medicine, and her security patrols chase every courier who tries to help.",
+    "loop": "Take a job, grab or steal a ride, dodge patrols and deliver Med Cases; each delivery earns Credits, crew trust and relit streets.",
+    "view": "open",
+    "camera": "chase",
+    "places": [
+      {
+        "name": "Lantern Row",
+        "about": "Home streets: learn riding, stealing a bike and losing one star of security."
+      },
+      {
+        "name": "Kettle Docks",
+        "about": "Rust Crew turf: cargo haulers, brawls and the first two-star escape."
+      },
+      {
+        "name": "Hush Gardens",
+        "about": "Quiet streets for sneaking and tailing; Tide Crew hides here."
+      },
+      {
+        "name": "Glass Mile",
+        "about": "Security's home: heavy patrols, snipers on towers and a fleeing data car."
+      },
+      {
+        "name": "Coil Yards",
+        "about": "Sealed pump district: destroy the Valve Locks under a timer, then escape."
+      },
+      {
+        "name": "Governor's Spire",
+        "about": "Climb past Spire Sentries, beat Warden Kessler, switch the medicine back on."
+      }
+    ],
+    "cast": [
+      {
+        "name": "Nix",
+        "role": "You",
+        "about": "Nix wants to switch the station's medicine back on so the Night Clinic never runs empty again."
+      },
+      {
+        "name": "Doc Juno",
+        "role": "main giver",
+        "about": "Juno wants Nix to bring Med Cases to the Night Clinic so the sick can be treated."
+      },
+      {
+        "name": "Captain Rook",
+        "role": "crew leader and giver",
+        "about": "Rook wants Nix to help the Rust Crew take Kettle Docks back from security."
+      },
+      {
+        "name": "Sela Marr",
+        "role": "crew leader and giver",
+        "about": "Sela wants Nix to prove she is fast and quiet enough to ride with the Tide Crew."
+      },
+      {
+        "name": "Dex",
+        "role": "shopkeeper",
+        "about": "Dex wants to sell Nix gear and buy every Neon Koi Charm she finds."
+      },
+      {
+        "name": "Warden Kessler",
+        "role": "rival and final boss",
+        "about": "Kessler wants every courier caught and the Medicine Switch kept off."
+      },
+      {
+        "name": "Wick",
+        "role": "informant",
+        "about": "Wick wants Credits and a way out of his security desk job."
+      },
+      {
+        "name": "Pell",
+        "role": "pump engineer, can be saved",
+        "about": "Pell wants to get out of Glass Mile alive and help reopen the Coil Yards pumps."
+      },
+      {
+        "name": "Moth",
+        "role": "Rust Crew lieutenant",
+        "about": "Moth wants Nix to earn her place before the Rust Crew trusts her."
+      },
+      {
+        "name": "Ivy",
+        "role": "Tide Crew runner",
+        "about": "Ivy wants to race Nix and beat her at the Hover Race Start one day."
+      }
+    ],
+    "story": [
+      {
+        "title": "Empty Shelves",
+        "about": "The Night Clinic is out of medicine. Steal a ride and help Doc Juno get Med Cases back to Lantern Row. Missions: Borrowed Wheels, Pier Nine Pickup, Lights On."
+      },
+      {
+        "title": "Two Crews",
+        "about": "Kessler is hunting you now. Earn the Tide Crew's trust in Hush Gardens and find a way into the sealed Coil Yards. Missions: Tail the Grey Van, Sign on Fire, Witness Run."
+      },
+      {
+        "title": "Up the Spire",
+        "about": "Kessler has taken Doc Juno. Wreck the Coil Yards locks, free Juno and get the Spire Keycard. Missions: Valve Locks, Keycard Copy, Pick Your Partner."
+      },
+      {
+        "title": "Medicine Switch",
+        "about": "In the Governor's Spire, fight past the Spire Sentries with your chosen crew leader, beat Warden Kessler and turn on the Medicine Switch."
+      }
+    ],
+    "systems": [
+      "Cars and bikes to steal and drive",
+      "Police and a wanted level",
+      "Gangs that hold their own turf",
+      "Guns, ammo and money to spend",
+      "Buildings you can go into and search",
+      "Rooftops to climb, with ladders, jumps and zip lines",
+      "Hidden stashes, a collectible to hunt down and notes to read",
+      "People in the street who talk back",
+      "Things that happen in the street without a mission",
+      "Allies who follow you and fight beside you",
+      "Sneaking past guards and tailing targets",
+      "Side jobs for cash: fares, deliveries and bounties",
+      "Places to buy that become safehouses and pay income",
+      "Body armour that soaks up hits",
+      "A story in 3 acts with 2 endings"
+    ],
+    "minutes": 40
+  },
+  "planRound": 0
+}

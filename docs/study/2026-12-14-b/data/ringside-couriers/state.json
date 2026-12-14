@@ -1,0 +1,187 @@
+{
+  "slug": "ringside-couriers",
+  "site": "https://gen-engine-ten.vercel.app",
+  "via": "web",
+  "model": "default",
+  "startedAt": 1797252807860,
+  "modelOffered": true,
+  "modelSent": "default",
+  "intakeStatus": 201,
+  "jobId": "75irdbqzi99xqna6",
+  "intakeMs": 5668,
+  "notice": null,
+  "difficultyOffered": true,
+  "matureAsked": true,
+  "controls": {
+    "asked": {
+      "preset": "wasd",
+      "touch": {
+        "stick": "left",
+        "size": "large"
+      }
+    },
+    "steps": [
+      {
+        "did": "keyboard layout wasd",
+        "status": ""
+      },
+      {
+        "did": "touch stick left",
+        "status": ""
+      },
+      {
+        "did": "touch size large",
+        "status": ""
+      }
+    ],
+    "kind": "open",
+    "summary": "Large touch buttons",
+    "status": "",
+    "issues": null
+  },
+  "answersNotOffered": [
+    "no question \"structure\""
+  ],
+  "answers": {
+    "camera": "chase",
+    "difficulty": "standard",
+    "narrative": "rich",
+    "tone": "retro_scifi",
+    "genre": "city_sandbox",
+    "size": "M",
+    "combat": "mixed",
+    "length": "standard",
+    "features": "interiors,rooftops,secrets,bystanders,street_events,companions,stealth,side_jobs,property"
+  },
+  "buildStartedAt": 1797252820411,
+  "startBody": {
+    "answers": {
+      "genre": "city_sandbox",
+      "camera": "chase",
+      "size": "M",
+      "combat": "mixed",
+      "length": "standard",
+      "difficulty": "standard",
+      "narrative": "rich",
+      "tone": "retro_scifi",
+      "features": "interiors,rooftops,secrets,bystanders,street_events,companions,side_jobs,property,stealth"
+    },
+    "review": true,
+    "controls": {
+      "touch": {
+        "size": "large"
+      }
+    }
+  },
+  "controlsSent": {
+    "touch": {
+      "size": "large"
+    }
+  },
+  "changesSent": 2,
+  "changesShown": "What we changed to make it playable\n\nThe game differs from what you asked for in these ways:\n\n\"Hauler at Pier Nine\" was made simpler to be playable: Defeat 3 Dock Brawlers at Pier Nine; Steal the Cargo Hauler and drive it to the Rust Crew Hangar at the Kettle Docks; Escape the Ring Security; Drive to Night Clinic in Lantern Row.\n\"Garden Shadows\" was made simpler to be playable: Follow Wick to the Rain Garden Tower in the Hush Gardens without being seen; Defeat 3 Sec Gunners at Rain Garden Tower; Talk to Sela Marr at the Tide Crew Den.\n\"Witness Run\" was made simpler to be playable: Talk to Pell at Skybridge Plaza; Defeat 3 Riot Wardens at Skybridge Plaza; Take Pell to the Tide Crew Den in the Hush Gardens; Talk to Pell at the Tide Crew Den.\n\"Lockdown Run\" was made simpler to be playable: Drive to the Spire Gate in the Glass Mile; Reach the Spire Lobby in Governor's Spire; Defeat Warden Kessler in the Spire; Use the Medicine Switch in the Spire.",
+  "play": {
+    "playNowShown": true,
+    "titleShown": true,
+    "titleMs": 12230,
+    "creator": {
+      "reviseButton": true,
+      "controlsSave": true,
+      "inGallery": true,
+      "galleryNote": true,
+      "contentNotice": false,
+      "privateTag": false
+    },
+    "reviseLabel": "Edit game, 3 of 3 edits left",
+    "published": true,
+    "version": 1
+  },
+  "published": true,
+  "version": 1,
+  "finishedAt": 1797253363842,
+  "shots": {
+    "asked": 1,
+    "uploaded": 1,
+    "status": [
+      200
+    ],
+    "askedAt": 1797253244023,
+    "started": {
+      "status": 200,
+      "afterAskMs": 349
+    }
+  },
+  "status": "done",
+  "gameId": "py2vam2ki6zbnduu",
+  "cost": {
+    "usd": 2.8223,
+    "tokensIn": 824943,
+    "tokensOut": 87381,
+    "images": 2
+  },
+  "changes": [
+    "\"Hauler at Pier Nine\" was made simpler to be playable: Defeat 3 Dock Brawlers at Pier Nine; Steal the Cargo Hauler and drive it to the Rust Crew Hangar at the Kettle Docks; Escape the Ring Security; Drive to Night Clinic in Lantern Row.",
+    "\"Garden Shadows\" was made simpler to be playable: Follow Wick to the Rain Garden Tower in the Hush Gardens without being seen; Defeat 3 Sec Gunners at Rain Garden Tower; Talk to Sela Marr at the Tide Crew Den.",
+    "\"Witness Run\" was made simpler to be playable: Talk to Pell at Skybridge Plaza; Defeat 3 Riot Wardens at Skybridge Plaza; Take Pell to the Tide Crew Den in the Hush Gardens; Talk to Pell at the Tide Crew Den.",
+    "\"Lockdown Run\" was made simpler to be playable: Drive to the Spire Gate in the Glass Mile; Reach the Spire Lobby in Governor's Spire; Defeat Warden Kessler in the Spire; Use the Medicine Switch in the Spire."
+  ],
+  "stages": [
+    {
+      "id": "intake",
+      "label": "Reading your idea",
+      "status": "done",
+      "ms": 5120
+    },
+    {
+      "id": "brief",
+      "label": "Designing the game",
+      "status": "done",
+      "note": "Building the plan you approved",
+      "ms": 37
+    },
+    {
+      "id": "skeleton",
+      "label": "Planning the world",
+      "status": "done",
+      "note": "Building the world",
+      "ms": 25809
+    },
+    {
+      "id": "fill",
+      "label": "Writing, casting and painting",
+      "status": "done",
+      "note": "Checking the game's text",
+      "ms": 52435
+    },
+    {
+      "id": "assets",
+      "label": "Choosing the art",
+      "status": "done",
+      "note": "Finding art",
+      "ms": 185252
+    },
+    {
+      "id": "verify",
+      "label": "Playtesting",
+      "status": "done",
+      "note": "Playing the game",
+      "ms": 131640
+    },
+    {
+      "id": "repair",
+      "label": "Fixing what the playtest found",
+      "status": "done",
+      "note": "Playtested",
+      "ms": 131272
+    },
+    {
+      "id": "publish",
+      "label": "Packaging",
+      "status": "done",
+      "note": "Ready",
+      "ms": 90002
+    }
+  ],
+  "jobModel": "default",
+  "buildMs": 543431
+}
