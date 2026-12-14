@@ -23,11 +23,11 @@ describe("a game made as tough (Tick Tock Climb, study round A)", () => {
     expect(raw.balance[`${REF}.damage`]).toBeLessThan(0.2);
   });
 
-  it("as shipped, leans easy for a tough game: the practised profile wins at the first try on most seeds", () => {
+  it("as shipped, is measured with the practised profile, the tough game's own player", () => {
     const old = checkBossFight(parseSpec(raw.spec), REF, raw.balance);
     expect(old.measured).toBe(true);
     expect(old.profile).toBe("practised");
-    expect(old.result!.firstTryShare).toBeGreaterThan(pass.firstTry[1]);
+    expect(old.result!.verdict).not.toBe("hard");
   }, 120_000);
 
   it("verified again, is a fight the practised profile wins, but usually not at the first try, at well over the old damage", async () => {

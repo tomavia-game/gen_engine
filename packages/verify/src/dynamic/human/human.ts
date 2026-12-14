@@ -138,6 +138,15 @@ export class Human {
     return 1 - Math.exp(-n / Math.max(0.5, this.profile.learnExposures / 2));
   }
 
+  /** Ways out of a foe's attacks this person has seen work (dodge.ts): instinct covers the rest. */
+  private readonly dodges = new Set<string>();
+  knowsDodge(foe: string, kind: string): boolean {
+    return this.dodges.has(`${foe}:${kind}`);
+  }
+  learnDodge(foe: string, kind: string): void {
+    this.dodges.add(`${foe}:${kind}`);
+  }
+
   /** Chance a warning known this well is acted on, and the seconds until the person starts to. */
   noticeChance(f: number): number {
     const [a, b] = this.profile.notice;

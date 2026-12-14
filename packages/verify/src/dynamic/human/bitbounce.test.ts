@@ -49,10 +49,25 @@ describe("the Bit Bounce boss", () => {
     expect(wins).toBeGreaterThanOrEqual(3);
   }, 60_000);
 
-  it("as shipped, fails the standard profile: an average player does not win within the tries measured", () => {
-    const b = judgeBoss(REF, fights(raw.balance), pass, limit);
-    expect(b.verdict).toBe("hard");
-    expect(b.wonShare).toBeLessThan(pass.winShare);
+  it("the cause: a boss drawn at twice the size, charging a player who can only jump", () => {
+    // The sim now limits what such a body harms (FAIR.sideBodyClear; packages/sim/src/boss/charge-clear.test.ts is
+    // the check that fails on the old engine: no floor jump cleared the charge). The facts that made it so:
+    const boss = s.spec.bosses.find((b) => b.id === REF)!;
+    expect(boss.look.scale).toBe(2);
+    expect(boss.phases.flatMap((p) => p.attacks.map((a) => a.pattern))).toEqual(expect.arrayContaining(["charge", "dash_combo"]));
+    expect(s.spec.player.abilities).not.toContain("dash");
+    expect(s.spec.player.abilities).not.toContain("double_jump");
+  });
+
+  it("as shipped, is a far longer and costlier fight for the standard profile than as written", () => {
+    const shipped = judgeBoss(REF, fights(raw.balance), pass, limit);
+    const written = judgeBoss(REF, fights({}), pass, limit);
+    expect(written.verdict).toBe("ok");
+    expect(written.tries).toBe(1);
+    expect(shipped.tries).toBeGreaterThanOrEqual(written.tries);
+    expect(shipped.firstTryShare).toBeLessThan(written.firstTryShare);
+    // Where it is won at all, the winning attempt takes about twice as long or more.
+    if (shipped.wonShare > 0) expect(shipped.seconds).toBeGreaterThan(written.seconds * 1.8);
   }, 120_000);
 
   it("verified again, gets numbers the standard profile passes, and the report says so", async () => {
@@ -72,15 +87,16 @@ describe("the Bit Bounce boss", () => {
     expect(again.verdict).toBe("ok");
   }, 120_000);
 
-  it("checkBossFight gives the same answer to callers outside verify: fail as shipped, pass as written", () => {
+  it("checkBossFight gives callers outside verify the same judgement", () => {
     const spec = parseSpec(raw.spec);
     const shippedCheck = checkBossFight(spec, REF, raw.balance);
-    expect(shippedCheck.measured).toBe(true);
-    expect(shippedCheck.pass).toBe(false);
-    expect(shippedCheck.result!.verdict).toBe("hard");
     const written = checkBossFight(spec, REF, {});
+    expect(shippedCheck.measured).toBe(true);
     expect(written.pass).toBe(true);
     expect(written.profile).toBe("average");
+    expect(written.result!.tries).toBeLessThanOrEqual(shippedCheck.result!.tries);
+    // An unknown boss measures nothing and does not pass.
+    expect(checkBossFight(spec, "nobody", {})).toMatchObject({ measured: false, pass: false });
   }, 120_000);
 
   it("finds the same numbers whatever the wall-clock budget: what is measured is bounded in simulated time", async () => {
@@ -94,7 +110,7 @@ describe("the Bit Bounce boss", () => {
     expect(c.ok).toBe(false);
   }, 120_000);
 
-  it("judges the same fight differently for each difficulty: the shipped boss passes a relaxed game and fails a standard and a tough one", () => {
+  it("judges the same fight with each difficulty's own player and window: harder the tougher the game", () => {
     const at = (d: "relaxed" | "standard" | "tough") => {
       const spec = parseSpec(raw.spec);
       spec.meta.difficulty = d;
@@ -102,11 +118,10 @@ describe("the Bit Bounce boss", () => {
     };
     const [relaxed, standard, tough] = [at("relaxed"), at("standard"), at("tough")];
     expect([relaxed.profile, standard.profile, tough.profile]).toEqual(["newcomer", "average", "practised"]);
-    // Relaxed also softens the game itself (DIFFICULTY_SETTING), which brings even the shipped boss within a newcomer's reach.
-    expect(relaxed.result!.verdict).not.toBe("hard");
-    expect(standard.result!.verdict).toBe("hard");
-    // Tough hardens the game as well (more boss health and damage, less player health): beyond even the practised profile's window.
-    expect(tough.result!.verdict).toBe("hard");
-    expect(relaxed.result!.wonShare).toBeGreaterThan(standard.result!.wonShare);
+    // The engine's multipliers move with the difficulty as well as the player: first-try wins get rarer, tries later.
+    expect(relaxed.result!.firstTryShare).toBeGreaterThanOrEqual(standard.result!.firstTryShare);
+    expect(standard.result!.firstTryShare).toBeGreaterThanOrEqual(tough.result!.firstTryShare);
+    expect(tough.result!.tries).toBeGreaterThanOrEqual(relaxed.result!.tries);
+    expect(relaxed.result!.firstTryShare).toBeGreaterThan(tough.result!.firstTryShare);
   }, 180_000);
 });
