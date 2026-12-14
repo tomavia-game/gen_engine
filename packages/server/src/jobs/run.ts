@@ -4,7 +4,7 @@ import type { StoredJob } from "../storage/types";
 import { publishVersion } from "../publish";
 import { isConfirmedMature } from "../mature";
 import { JobHost } from "./host";
-import { classifyFailure } from "./failure";
+import { classifyFailure, creatorReason } from "./failure";
 import { failureDetail, saveBuildRecord } from "./record";
 import { runRevisionJob } from "./revise";
 
@@ -163,9 +163,11 @@ export async function runJob(jobId: string, deps: ServerDeps): Promise<void> {
       await host.update((j) => {
         // Where and why, for a study or an operator; the creator sees only the sentence below.
         const running = j.stages.find((s) => s.status === "running") ?? [...j.stages].reverse().find((s) => s.status === "failed" || s.status === "done");
-        j.failure = classifyFailure(err, running?.id ?? "intake", started);
+        // When the engine can say in the game's own terms what could not be made playable, the creator is told that.
+        const reason = creatorReason(err);
+        j.failure = { ...classifyFailure(err, running?.id ?? "intake", started), ...(reason ? { told: true } : {}) };
         j.status = "failed";
-        j.error = FAILED_MESSAGE;
+        j.error = reason ?? FAILED_MESSAGE;
         j.cost = host.totalCost;
         delete j.draftBundleUrl;
         for (const s of j.stages) if (s.status === "running") s.status = "failed";
