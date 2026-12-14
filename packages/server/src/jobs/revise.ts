@@ -11,7 +11,7 @@
  * game's version or files. The lock is always given back and `revisingJobId` cleared. Never
  * throws, like runJob: an async Lambda invoke must not be retried into a second paid run.
  */
-import { REVISION_LIMITS, revisionCounts, type GameBundle, type JobRevision, type MatureTheme, type RevisionEntry, type RevisionOutcome, type RevisionOutput } from "@gen/spec";
+import { REVISION_LIMITS, revisionCounts, type GameBundle, type JobRevision, type MatureTheme, type ReferenceCard, type RevisionEntry, type RevisionOutcome, type RevisionOutput } from "@gen/spec";
 import type { ServerDeps } from "../deps";
 import { PublishError, publishVersion } from "../publish";
 import { releaseRevisionLock } from "../revise/lock";
@@ -72,11 +72,14 @@ const moved = (g: StoredGame, base: Base, n: number) => (g.revisions?.used ?? 0)
  * "contended" claim is retried once. Whether an old private draft stays private is
  * publishVersion's decision (ruling 10).
  */
-async function publishRevision(deps: ServerDeps, input: { gameId: string; bundle: GameBundle; baseVersion: number; mature?: { themes: MatureTheme[] } }): Promise<number | null> {
-  const { gameId, bundle, baseVersion, mature } = input;
+async function publishRevision(
+  deps: ServerDeps,
+  input: { gameId: string; bundle: GameBundle; baseVersion: number; mature?: { themes: MatureTheme[] }; reference?: ReferenceCard },
+): Promise<number | null> {
+  const { gameId, bundle, baseVersion, mature, reference } = input;
   for (let attempt = 0; ; attempt++) {
     try {
-      return (await publishVersion(deps, { gameId, bundle, reason: "revised", expectedVersion: baseVersion, ...(mature ? { mature } : {}) })).version;
+      return (await publishVersion(deps, { gameId, bundle, reason: "revised", expectedVersion: baseVersion, ...(mature ? { mature } : {}), ...(reference ? { reference } : {}) })).version;
     } catch (err) {
       if (err instanceof PublishError && err.code === "stale") return null;
       if (!(err instanceof PublishError && err.code === "contended") || attempt === 1) throw err;
@@ -94,6 +97,8 @@ async function apply(deps: ServerDeps, job: StoredJob, base: Base, out: Revision
   if (!fresh || moved(fresh, base, rev.n)) return { reason: REVISION_SUPERSEDED };
   const version = await publishRevision(deps, {
     gameId: rev.gameId, bundle: out.bundle, baseVersion: base.version,
+    // The card describes the revised game; without one publishVersion keeps the old card.
+    ...(out.reference ? { reference: out.reference } : {}),
     ...(fresh.mature ? { mature: { themes: fresh.themes ?? [] } } : {}),
   });
   if (version === null) return { reason: REVISION_SUPERSEDED };

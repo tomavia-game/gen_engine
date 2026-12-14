@@ -291,8 +291,11 @@ export const fakeRunRevision: RunRevision = async (input, host) => {
   const spec = parseSpec(JSON.parse(JSON.stringify({ ...old, meta: { ...old.meta, tagline: old.meta.tagline.slice(0, 120 - marker.length) + marker } })));
   const bundle: GameBundle = { ...input.bundle, spec };
   const report: VerifyReport = { ok: true, issues: [], playtests: [], balance: {}, checklist: [], ms: 1 };
+  // The revised game's card, marked so a test can tell it from the card of the version before.
+  const card = fakeCard(spec, !!spec.meta.mature);
+  const reference: ReferenceCard = { ...card, what: { ...card.what, keywords: [`edit-${input.n}`] } };
   return {
-    outcome: "published", areas: ["text"], bundle, report, cost: cost(usd),
+    outcome: "published", areas: ["text"], bundle, report, reference, cost: cost(usd),
     changes: [`Changed the game as you asked: "${p.slice(0, 120)}".`, `The tagline now ends with "${marker.trim()}".`],
   };
 };
