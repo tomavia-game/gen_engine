@@ -34,7 +34,7 @@ import type { BlastVehicle } from "../fx";
 import type { Decals3 } from "./decals";
 import { crumpleOf } from "../../assets/derive";
 import { rng } from "../../assets/hash";
-import { INSIDE_FX, bakeAhead, burntHold, emitOnTime, farFlames, flamePlan, fullFxSet, insideFlames, mountDown, stageDepth, stageFx, stageOf, vehicleStage, wreckArt, type SlotLayout, type StageFx, type VehStage, type WreckSource } from "./wreckPlan";
+import { INSIDE_FX, bakeAhead, burntHold, emitOnTime, farFlames, flamePlan, fullFxSet, insideFlames, mountDown, huskTint, nightSmoke, smoulder, stageDepth, stageFx, stageOf, vehicleStage, wreckArt, type SlotLayout, type StageFx, type VehStage, type WreckSource } from "./wreckPlan";
 import type { DynCard } from "./crowd";
 import { OWN_PULSE_S, ownMarked } from "./feedback";
 import { MOTION, dirView, isJump, limitTurn, prevAngle, prevPose, ticksSince, viewAngle, type DirView } from "./smooth";
@@ -388,6 +388,8 @@ export class Vehicles3 {
 
   /** Headlights on (0..1), set from day and night each frame. */
   lampsOn = 0;
+  /** How far into night the scene is (0 day, 1 night; daynight.ts), for smoke and husks that must read in the dark. */
+  night = 0;
   /** F1: first person in a vehicle sits inside it, so the player's own vehicle is not drawn. */
   hideOwn = false;
   /**
@@ -495,7 +497,9 @@ export class Vehicles3 {
       // Painted wreck art is rust more than soot: darker while the fire is fresh, lighter as it cools.
       const painted = burnt?.frames && (burnt.source === "own" || burnt.source === "class") ? (stage === "burning" ? 0.5 : 0.5 + 0.35 * Math.min(1, c.wreckAge / 20)) : 1;
       // Dented and smoking dull the body's own picture toward soot (wreckPlan.ts `soot`); a hit still flashes over it.
-      const k2 = dark ? 0.23 : painted < 1 ? painted : (1 - sfx.soot * 0.6) * (1 + hurt * 1.1);
+      // A husk keeps a floor of light by night (wreckPlan.huskTint): lit by the scene, it would sink into the dark street.
+      const lift = stage === "wreck" ? huskTint(this.night) : 1;
+      const k2 = (dark ? 0.23 : painted < 1 ? painted : (1 - sfx.soot * 0.6) * (1 + hurt * 1.1)) * lift;
       const card: DynCard = { x: c.x, y: c.y, z: base + bob - (crumple?.sink ?? 0), w: ww, h: hh, uv: f.uv, ax: f.ax, ay: f.ay, flip: pick.flip, r: k2, g: k2 * (dark ? 0.9 : 1), b: k2 * (dark ? 0.9 : 1), lean: crumple ? crumple.lean * (pick.flip ? -1 : 1) : 0 };
       this.cards.add(f.tex, card);
       c.last = { tex: f.tex, card };
@@ -530,7 +534,7 @@ export class Vehicles3 {
       u.uSirenA.value = sirenA;
       u.uSirenB.value = sirenB;
       u.uFlash.value = hurt * 0.5;
-      (c.mat as THREE.MeshLambertMaterial).color.set(sfx.charred ? 0x2e2826 : sfx.soot > 0 ? new THREE.Color(0xffffff).multiplyScalar(1 - sfx.soot * 0.6).getHex() : 0xffffff);
+      (c.mat as THREE.MeshLambertMaterial).color.set(sfx.charred ? new THREE.Color(0x2e2826).multiplyScalar(stage === "wreck" ? huskTint(this.night) : 1).getHex() : sfx.soot > 0 ? new THREE.Color(0xffffff).multiplyScalar(1 - sfx.soot * 0.6).getHex() : 0xffffff);
     }
     // Contact shadow, longer along the vehicle.
     const r = Math.max(L, W) * 0.55;
@@ -596,9 +600,11 @@ export class Vehicles3 {
       const sm = emitOnTime(c.acc.smoke, s.smoke * k, dt);
       c.acc.smoke = sm.acc;
       const whole = s.charred;
+      // By night the smoke is lifted off the dark ground, and lit warm from below over a fire (wreckPlan.nightSmoke).
+      const smokeColor = nightSmoke(s.smokeColor, this.night, c.stage === "burning");
       for (let i = 0; i < sm.n; i++) {
         const t = whole ? this.rnd() - 0.5 : 0;
-        fx.stagePuff(whole ? c.x + hx * L * t * 0.7 : ex, whole ? c.y + hy * L * t * 0.7 : ey, top * 0.8, s.smokeSize, s.smokeRise, s.smokeLife, s.smokeColor, s.smokeAlpha);
+        fx.stagePuff(whole ? c.x + hx * L * t * 0.7 : ex, whole ? c.y + hy * L * t * 0.7 : ey, top * 0.8, s.smokeSize, s.smokeRise, s.smokeLife, smokeColor, s.smokeAlpha);
       }
       // Painted flames (`fx:fire`) stand on the body where the procedural ones would rise; a few
       // procedural ones stay on top as embers. Without the art the procedural flames are the fire.
@@ -623,6 +629,9 @@ export class Vehicles3 {
       for (let i = 0; i < sp.n; i++) fx.sparks(ex, ey, top * 0.6, 0xffb050, 4, 3.5);
       // A burning body glows: a flickering halo over it, so the fire reads by day and from far off.
       if (s.flames >= 10 * (env.quality === "low" ? 0.5 : 1)) env.glows.add(c.x, base + top * 0.8, c.y, Math.max(L, W) * 1.5, 0xff7a28, (0.32 + 0.12 * Math.sin(this.time * 13 + c.phase * 7)) * k * (inside ? INSIDE_FX.glow : 1));
+      // A smouldering husk glows faintly over its embers: lost in daylight, it keeps the husk in sight at night.
+      const sg = c.stage === "wreck" ? smoulder(c.wreckAge).glow : 0;
+      if (sg > 0) env.glows.add(c.x, base + top * 0.45, c.y, Math.max(L, W) * 0.85, 0xff6a24, sg * (0.85 + 0.15 * Math.sin(this.time * 3.1 + c.phase * 5)) * k);
       if (s.light > 0 && k === 1) env.lights.add({ x: c.x, y: c.y, h: base + 1.4, r: s.light, color: 0xff8a30, i: 1.6, prio: 6, flicker: 1 });
     }
   }

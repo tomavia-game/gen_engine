@@ -722,6 +722,7 @@ export class OpenWorld3D {
     this.sky.set(l);
     this.clouds?.set(l);
     this.vehicles.lampsOn = l.lamps;
+    this.vehicles.night = l.night;
   }
 
   /**

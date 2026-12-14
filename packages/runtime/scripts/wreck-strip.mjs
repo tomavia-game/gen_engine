@@ -199,8 +199,10 @@ try {
       const huskMask = clipMask(diffMask(C(pairHusk.with), C(pairHusk.without), MASK_THR), tile.w, bb);
       const aW = principalAxis(body, tile.w), aH = principalAxis(huskMask, tile.w);
       const share = aH.n / Math.max(1, aW.n), dAx = axisDeltaDeg(aW.angle, aH.angle);
-      result(hb > NOISE_MARGIN * hn && share >= HUSK_AREA && dAx <= AXIS_TOL_DEG, `husk ${key}`,
-        `body differs from the whole car by ${f1(hb)} (${f1(hb / hn)}x noise); silhouette ${aH.n} px against ${aW.n} (${(share * 100).toFixed(0)}%, at least ${HUSK_AREA * 100}%), long axis ${f1((aW.angle * 180) / Math.PI)} vs ${f1((aH.angle * 180) / Math.PI)} deg (delta ${f1(dAx)}, tolerance ${AXIS_TOL_DEG})`);
+      // In 2D the silhouette is the frame against the ground before the spawn, so it also holds the scorch mark and
+      // any car that drove into the box: the share and axis are printed there, not checked.
+      result(hb > NOISE_MARGIN * hn && (r2d || (share >= HUSK_AREA && dAx <= AXIS_TOL_DEG)), `husk ${key}`,
+        `body differs from the whole car by ${f1(hb)} (${f1(hb / hn)}x noise);${r2d ? " (2D: silhouette printed, not checked)" : ""} silhouette ${aH.n} px against ${aW.n} (${(share * 100).toFixed(0)}%, at least ${HUSK_AREA * 100}%), long axis ${f1((aW.angle * 180) / Math.PI)} vs ${f1((aH.angle * 180) / Math.PI)} deg (delta ${f1(dAx)}, tolerance ${AXIS_TOL_DEG})`);
 
       // Readability: luminance contrast (0 to 255).
       const ring = (m) => ringAround(m, tile.w, tile.h, 0.35);
