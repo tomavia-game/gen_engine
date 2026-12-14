@@ -13,7 +13,10 @@
   },
   "controls": {
     "preset": "arrows",
-    "gamepadPreset": "pad_swapped"
+    "gamepadPreset": "pad_swapped",
+    "rebind": {
+      "jump": "KeyW"
+    }
   },
   "revisions": [
     "Make the rival drivers faster in the last two races.",

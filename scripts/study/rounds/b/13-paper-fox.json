@@ -13,7 +13,10 @@
     "tone": "playful"
   },
   "controls": {
-    "preset": "left_handed"
+    "preset": "left_handed",
+    "rebind": {
+      "special": "KeyA"
+    }
   },
   "revisions": [
     "Give me one more life per run.",

@@ -12,7 +12,10 @@
     "tone": "heroic"
   },
   "controls": {
-    "preset": "wasd"
+    "preset": "wasd",
+    "rebind": {
+      "interact": "KeyR"
+    }
   },
   "revisions": [
     "Add a shop in the first village that sells a stronger claw.",
