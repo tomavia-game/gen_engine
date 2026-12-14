@@ -68,7 +68,7 @@ export type FxName = (typeof FX_NAMES)[number];
  * the same change that makes a renderer draw its art.
  */
 export const DRAWN_FX: { readonly open: readonly FxName[]; readonly regional: readonly FxName[] } = {
-  open: ["explosion", "debris_metal", "scorch"],
+  open: ["explosion", "fire", "smoke", "debris_metal", "scorch"],
   regional: [],
 };
 /** The painted effects the renderers of this kind of game draw. */

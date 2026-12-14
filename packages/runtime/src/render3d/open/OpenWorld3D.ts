@@ -225,7 +225,7 @@ export class OpenWorld3D {
     this.gates = new Gates3(area, (b) => this.blockDefs[b], this.heights, this.glows);
     this.chunkEnv.gap = (i) => this.gates.gapTiles().has(i);
     this.scorch = new Decals3(o.tex, (x, y) => this.heights.at(x, y), o.quality);
-    this.fxArt = new FxArt3(o.lib, o.tex, o.shared, (x, y) => this.heights.at(x, y));
+    this.fxArt = new FxArt3(o.lib, o.tex, o.shared, (x, y) => this.heights.at(x, y), o.quality);
     // The shared effects draw a vehicle's blast when an explosion is one (vehicles.ts knows which) and leave scorch marks here.
     o.fx.vehicleAt = (x, y, id) => this.vehicles.blastAt(x, y, id);
     o.fx.vehicleKind = (id) => this.vehicles.kindOf(id);
@@ -253,7 +253,7 @@ export class OpenWorld3D {
     this.fog = new THREE.Fog(0xc4d6e6, this.radius * 0.35, this.radius * 0.92);
     this.fronts = new PoiFronts(planFronts(area, (p) => area.open!.districts.find((d) => d.regionId === p.district)?.biome ?? area.biome), o.lib, o.tex, (x, y) => this.heights.at(x, y), area, o.shared);
     this.frontDecor = this.fronts.replaced;
-    this.group.add(this.sky.group, this.gates.group, this.vehicles.group, this.pedCards.group, this.fronts.group, this.glows.mesh, this.build.group, this.scorch.mesh, this.skids.mesh, this.fxArt.cards.group);
+    this.group.add(this.sky.group, this.gates.group, this.vehicles.group, this.pedCards.group, this.fronts.group, this.glows.mesh, this.build.group, this.scorch.mesh, this.skids.mesh, this.fxArt.group);
     this.buildSkirt();
     // Art for surfaces, vehicles and blocks starts loading now; layers and cards switch when it lands.
     this.artReady = o.lib.preload([...this.layers.slots(), ...this.fronts.plans.flatMap((p) => p.keys), ...(spec.vehicles ?? []).map((v) => `vehicle:${v.id}`), ...(spec.blocks ?? []).map((b) => `block:${b.id}`), ...(spec.peds ?? []).map((p) => `ped:${p.id}`),
@@ -828,9 +828,13 @@ export class OpenWorld3D {
       const lib = this.o.lib;
       const scorch = this.fxArt.slot("scorch");
       if (scorch) this.scorch.setArt(scorch);
-      const boom = this.fxArt.has("explosion") || this.fxArt.has("debris");
+      // Each painted effect the sink plays is asked of it by name, so one art set is enough to hand it over.
+      const names = ["explosion", "debris", "fire", "smoke"] as const;
+      const boom = names.some((n) => this.fxArt.has(n));
       if (boom) this.o.fx.art = this.fxArt;
-      this.fxArtSet = (!lib.has("fx:scorch") || !!scorch) && (!(lib.has("fx:explosion") || lib.has("fx:debris_metal")) || boom || this.time > 20);
+      const slots = { explosion: "fx:explosion", debris: "fx:debris_metal", fire: "fx:fire", smoke: "fx:smoke" } as const;
+      const all = names.every((n) => this.fxArt.has(n) || !lib.has(slots[n]));
+      this.fxArtSet = (!lib.has("fx:scorch") || !!scorch) && (all || this.time > 20);
     }
     this.vehicles.focus.x = this.cam.fx;
     this.vehicles.focus.y = this.cam.fy;

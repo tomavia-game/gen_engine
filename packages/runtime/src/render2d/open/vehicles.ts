@@ -28,7 +28,7 @@ import { vehiclePaint, vehicleTrim } from "./looks";
 import type { VehInfo, VehSink } from "./vehfx";
 import { FULL_FX_VEHICLES, GONE_FADE_S, WRECK_SHRINK, burns, emitOnTime, fullFxSet, mountDown, vehLook, wreckArt2d, type BodyMode, type TopLayout, type VehLook, type Wreck2Source } from "./wreck2d";
 import { MOTION, isJump, limitTurn, prevAngle, prevPose, ticksSince } from "../../render3d/open/smooth";
-import { bakeAhead } from "../../render3d/open/wreckPlan";
+import { bakeAhead, flamePlan, stageDepth } from "../../render3d/open/wreckPlan";
 
 /** Pixels per tile of the fallback vehicle canvases. */
 const PX = 56;
@@ -347,7 +347,7 @@ export class VehicleLayer {
     const look = g.look!;
     const sfx = look.fx;
     g.body.tint = look.tint;
-    this.damage(g, x, y, fx, fy, dt, cam, lights);
+    this.damage(g, x, y, fx, fy, dt, cam, lights, stageDepth(look.stage, e.maxHp > 0 ? Math.max(0, e.hp / e.maxHp) : 1));
     const engines = info?.kind !== "mount" && info?.kind !== "cart";
     if (night > 0.05 && engines && sfx.lamps && (e.flags & Flag.Driving || e.flags & Flag.Owned)) {
       const half = size.w / 2;
@@ -368,7 +368,7 @@ export class VehicleLayer {
    * starts at the engine end (the front) until the whole body burns; vehicles outside the nearest
    * few get a trickle. Smoke drifts up the screen, as rising smoke reads from overhead.
    */
-  private damage(g: Gfx, x: number, y: number, fx: number, fy: number, dt: number, cam: Camera, lights: LightLayer): void {
+  private damage(g: Gfx, x: number, y: number, fx: number, fy: number, dt: number, cam: Camera, lights: LightLayer, depth: number): void {
     const s = g.look!.fx;
     const out = this.fx;
     if (s.light > 0) {
@@ -385,14 +385,26 @@ export class VehicleLayer {
     g.acc.smoke = sm.acc;
     for (let i = 0; i < sm.n; i++) {
       const along = burning ? (rnd() - 0.5) * g.len * 0.8 : half * 0.6;
-      out.puff(x + fx * along, y + fy * along, color, s.smokeSize * 0.8, s.smokeSize * 1.9, s.smokeLife, s.smokeAlpha, (rnd() - 0.5) * 0.4, -s.smokeRise);
+      const vx = (rnd() - 0.5) * 0.4;
+      // The painted puff (`fx:smoke`) when the bundle has it, the procedural one otherwise.
+      if (!out.puffArt?.(x + fx * along, y + fy * along, color, s.smokeSize * 0.8, s.smokeSize * 1.9, s.smokeLife, s.smokeAlpha, vx, -s.smokeRise))
+        out.puff(x + fx * along, y + fy * along, color, s.smokeSize * 0.8, s.smokeSize * 1.9, s.smokeLife, s.smokeAlpha, vx, -s.smokeRise);
     }
-    const fl = emitOnTime(g.acc.flame, s.flames * k, dt);
+    // Painted flames (`fx:fire`) stand over the body, upright on the screen, where the procedural
+    // ones would rise; a few procedural ones stay on top as embers (wreckPlan.flamePlan, as in 3D).
+    let painted = false;
+    if (s.flames > 0 && out.flameArt) {
+      for (const f of flamePlan(g.look!.stage, depth, g.wreckAge, g.len, this.quality, g.id)) {
+        painted = out.flameArt(x + fx * g.len * f.along - fy * g.wid * f.side, y + fy * g.len * f.along + fx * g.wid * f.side + g.wid * 0.15, f.h * 0.85, f.phase, k) || painted;
+        if (!painted) break;
+      }
+    }
+    const fl = emitOnTime(g.acc.flame, s.flames * k * (painted ? 0.25 : 1), dt);
     g.acc.flame = fl.acc;
     for (let i = 0; i < fl.n; i++) {
       const along = burning ? (rnd() - 0.5) * g.len * 0.85 : half * 0.6;
       const side = (rnd() - 0.5) * g.wid * (burning ? 0.8 : 0.4);
-      out.flame(x + fx * along - fy * side, y + fy * along + fx * side, s.flameSize * (burning ? 0.55 : 0.9));
+      out.flame(x + fx * along - fy * side, y + fy * along + fx * side - (painted ? 0.4 : 0), s.flameSize * (burning ? 0.55 : 0.9) * (painted ? 0.5 : 1));
     }
     const sp = emitOnTime(g.acc.spark, s.sparks * k, dt);
     g.acc.spark = sp.acc;
