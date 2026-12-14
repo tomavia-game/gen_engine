@@ -1,0 +1,124 @@
+{
+ "job": "fb_veh_riding_reindeer",
+ "group": "fb_vehicles",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_fb_riding_reindeer",
+   "kind": "vehicle",
+   "name": "Riding Reindeer",
+   "tags": [
+    "riding",
+    "reindeer",
+    "vehicle",
+    "mount",
+    "snow",
+    "deer",
+    "mountain",
+    "red",
+    "white",
+    "grey",
+    "brown",
+    "wide",
+    "branching",
+    "antlers",
+    "directional"
+   ],
+   "desc": "Mount: grey-brown reindeer with wide branching antlers, a white chest and a simple red woven saddle blanket, no rider. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_riding_reindeer.webp",
+   "w": 1542,
+   "h": 384,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 75,
+      "w": 216,
+      "h": 309,
+      "px": 108,
+      "py": 309
+     },
+     {
+      "x": 218,
+      "y": 67,
+      "w": 232,
+      "h": 317,
+      "px": 116,
+      "py": 317
+     },
+     {
+      "x": 452,
+      "y": 65,
+      "w": 316,
+      "h": 319,
+      "px": 158,
+      "py": 319
+     },
+     {
+      "x": 770,
+      "y": 6,
+      "w": 215,
+      "h": 378,
+      "px": 108,
+      "py": 378
+     },
+     {
+      "x": 987,
+      "y": 0,
+      "w": 200,
+      "h": 384,
+      "px": 100,
+      "py": 384
+     }
+    ],
+    "top": [
+     {
+      "x": 1189,
+      "y": 133,
+      "w": 353,
+      "h": 251,
+      "px": 177,
+      "py": 126
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 75,
+      "w": 216,
+      "h": 309,
+      "px": 108,
+      "py": 309
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "none",
+   "hue": 24,
+   "hueShare": 0.973,
+   "colors": [
+    "#785847",
+    "#99745a",
+    "#39241a",
+    "#e4c7a9",
+    "#b89677"
+   ],
+   "roles": [
+    "mount",
+    "vehicle",
+    "snow",
+    "deer",
+    "reindeer"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_riding_reindeer#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-14T19:52:31.167Z"
+}

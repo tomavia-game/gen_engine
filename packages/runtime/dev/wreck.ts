@@ -20,6 +20,7 @@
  */
 import { Flag, NO_INPUT, type BuiltWorld, type EntityView, type GameSpec, type ResolvedAssets, type SimEvent, type SimState } from "@gen/spec";
 import { Renderer3D } from "../src/render3d";
+import { replaceRetiredFiles } from "../src/assets/retired";
 import { resolveBuildWorld, resolveCreateSim } from "../src/player/deps";
 
 type Stage = "intact" | "dented" | "smoking" | "burning" | "blast" | "wreck";
@@ -67,7 +68,7 @@ async function main(): Promise<void> {
   const r = new Renderer3D();
   window.__r3 = r;
   const quality = (q.get("quality") as "high" | "low") ?? "high";
-  await r.init({ canvas, spec, world, assets: bundle.assets, quality });
+  await r.init({ canvas, spec, world, assets: replaceRetiredFiles(bundle.assets), quality });
   r.resize(canvas.clientWidth, canvas.clientHeight, 1);
   const sim = resolveCreateSim()!({ spec, world, seed, autostart: true });
   sim.inject({ noTutorial: true, godMode: true, hour: num("hour", 13) });

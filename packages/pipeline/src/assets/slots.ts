@@ -4,6 +4,7 @@
  * slots (terrain, caps, platforms, backdrops, decor, landmarks, generic object
  * looks) from `listSlots(buildWorld(spec))` in @gen/worldgen.
  */
+import { onStation } from "./setting";
 import { slot, type AssetKind, type BossAttack, type GameSpec } from "@gen/spec";
 import { pronounSex, titleWords } from "./figure";
 import { buildWorld, listSlots } from "@gen/worldgen";
@@ -73,6 +74,8 @@ const HALLS = ["castle", "dungeon", "temple", "ruins", "crypt", "library"];
  * their castle districts are towns, and they name the modern biomes themselves.
  */
 interface ThemeRule { from: string[]; words: RegExp; to: string; all?: boolean; regional?: boolean }
+/** The street biomes a station game's districts are written in. */
+export const STATION_STREETS = ["city", "downtown", "harbor", "suburbs"];
 export const THEME_RULES: ThemeRule[] = [
   // A wood the game itself calls haunted draws the dark forest set, not the sunny one.
   { from: WOODS, words: SPOOKY, to: "haunted" },
@@ -91,6 +94,8 @@ export const THEME_RULES: ThemeRule[] = [
  * biome's own. Rule-based and conservative: only words that leave no doubt about the place.
  */
 export function themeArtBiome(spec: GameSpec, biome: string): string | undefined {
+  // Aboard a station every street is a deck (#146), in open worlds and regional games alike.
+  if (STATION_STREETS.includes(biome) && onStation(spec)) return "space_station";
   for (const r of THEME_RULES) {
     if (!r.from.includes(biome) || (r.regional && spec.open)) continue;
     const words = (r.all

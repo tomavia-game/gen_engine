@@ -278,4 +278,8 @@ export const RIDES: string[] = [
   "highway_patrol_car | Highway Patrol Car | low fast police pursuit coupe painted black and white with a slim red and blue light bar on the roof and a push bumper, no lettering | fast_car | modern,police,law,siren,pursuit",
   "security_hover_cruiser | Security Hover Cruiser | armoured hover patrol car with no wheels, a dark navy and white body, a red and blue light bar and glowing cyan lift pads underneath, no lettering | hover | scifi,future,police,law,siren",
   "harbour_ferry | Harbour Ferry | small flat car ferry boat with a white wheelhouse at one side, a red hull, a ramp at the bow and a single funnel | boat | modern,harbor,water,ferry",
+  // Round B's job records (2026-12-14): kinds several games asked for and the library drew as something else.
+  "riding_reindeer | Riding Reindeer | grey-brown reindeer with wide branching antlers, a white chest and a simple red woven saddle blanket, no rider | mount | snow,deer,reindeer,mountain",
+  "cargo_barge | Cargo Barge | long flat rusty cargo barge with a small wheelhouse at the stern, stacked wooden crates on its deck and rope fenders | boat | modern,harbor,water,barge,cargo",
+  "vintage_coupe | Vintage Coupe | 1930s two-door coupe with a long bonnet, round separate headlamps, running boards, a sloping back and rust-brown paint | car | period,vintage,civilian,noir",
 ];

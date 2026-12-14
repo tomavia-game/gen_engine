@@ -17,7 +17,7 @@ import { CostMeter } from "../providers/cost";
 import { Deadline } from "../util/clock";
 import { FakeModels, VirtualClock, fakeHost } from "../testing/fake";
 import { figureOf, fitsFigure, pronounSex, titleWords } from "./figure";
-import { allNeeds, resolveNeeds, type OfflinePick } from "./offline";
+import { allNeeds, entityNeeds, resolveNeeds, type OfflinePick } from "./offline";
 import { openNeeds } from "./open";
 import { AssetJob } from "./resolve";
 import { entitySlots } from "./slots";
@@ -73,10 +73,10 @@ describe("#55: what the look names outweighs archetype roles and one shared word
   it("Fog and Rye's items are the things they name (cannery-row-07)", () => {
     // Finding: the Revolver was a wooden sword.
     expect(asset("cannery-row", "item:revolver_item").roles).toContain("gun");
-    // Finding: the Liquor Crate was a rye loaf (text 6.4 on "rye"). The library has no crate icon: the pick says so.
+    // Finding: the Liquor Crate was a rye loaf (text 6.4 on "rye"). The library has a crate icon now and it is picked.
     const crate = pick("cannery-row", "item:liquor_crate");
-    expect(crate.kindMismatch).toMatch(/crate/);
-    expect(crate.poor).toBe(true);
+    expect(crate.slot.asset).toBe("itm_liquor_crate");
+    expect(crate.kindMismatch).toBeUndefined();
   });
 
   it("Pearls in the Snow: the inspector is a detective and the torn glove a glove (hotel-heron-11, -12)", () => {
@@ -286,5 +286,51 @@ describe("#56: the matching model cannot overrule the look", () => {
     assets.startEarly(spec, { sprites: false });
     const { resolved } = await assets.finish(spec);
     expect(resolved.slots["boss:victor_krall"]!.asset).not.toBe("bos_m_hollow_king");
+  });
+});
+
+describe("round B: the asset job resolves what the audits resolve", () => {
+  // Round B's live games (2026-12-14) drew a revolver item as a ray gun, a 1930s landlady as a scribe and crypt
+  // chests on a space station, while every audit and test of the same specs picked the right art: the job matched
+  // the bare `entitySlots`, the audits `allNeeds` (with the open world's, the thrown weapons' and the theme's
+  // refinements). With a model that changes nothing, the job's entity picks are the offline picks, slot for slot.
+  it.each(["cannery-row", "ringside-couriers", "sky-shepherd", "pumpkin-watch"])("%s: every entity slot the job ships is the offline pick", async (slug) => {
+    const spec = studySpec(slug);
+    const { assets } = job(spec, () => ({ picks: [] }));
+    assets.startEarly(spec, { sprites: false });
+    const { resolved } = await assets.finish(spec);
+    const differ: string[] = [];
+    for (const n of entityNeeds(spec)) {
+      const want = pick(slug, n.key).slot.asset, got = resolved.slots[n.key]?.asset;
+      if (got !== want) differ.push(`${n.key}: job ${got}, offline ${want}`);
+    }
+    expect(differ).toEqual([]);
+  });
+
+  it("Fog and Rye: the job draws the revolver item as a revolver, never a ray gun", async () => {
+    const spec = studySpec("cannery-row");
+    const { assets } = job(spec, () => ({ picks: [] }));
+    assets.startEarly(spec, { sprites: false });
+    const { resolved } = await assets.finish(spec);
+    const guns = spec.items.filter((i) => /revolver|pistol|rifle|shotgun|tommy|machine gun/i.test(i.name));
+    expect(guns.length).toBeGreaterThan(0);
+    for (const g of guns) expect(resolved.slots[`item:${g.id}`]!.asset, g.name).not.toBe("itm_ray_gun");
+  });
+});
+
+describe("round B: the matching model does not trade a named match for a near one", () => {
+  // The Drowned Archive (round B, live): the hero, "young human librarian, green cardigan, ink-stained apron...",
+  // shipped as the chef. The offline pick was the Archive Librarian; the model chose the chef from the shortlist,
+  // inside the score margin. An asset named for the look's head noun is not given up for one that is not.
+  it("a librarian hero stays the librarian when the model answers with the chef", async () => {
+    const base = studySpec("drowned-archive");
+    const spec: GameSpec = { ...base, player: { ...base.player, look: { ...base.player.look, tags: "young human librarian, green cardigan, ink-stained apron, brass lantern in one hand, long quill-shaped sword" } } };
+    const offline = resolveNeeds(manifest, entityNeeds(spec)).get("player")!;
+    expect(offline.slot.asset).toBe("chr_archive_librarian");
+    expect(offline.candidates.map((c) => c.asset.id)).toContain("chr_chef");
+    const { assets } = job(spec, () => ({ picks: [{ slot: "player", asset: "chr_chef", fit: "good", hue: 0 }] }));
+    assets.startEarly(spec, { sprites: false });
+    const { resolved } = await assets.finish(spec);
+    expect(resolved.slots.player!.asset).toBe("chr_archive_librarian");
   });
 });

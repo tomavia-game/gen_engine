@@ -69,6 +69,8 @@ export function glassFacade(px: Uint8ClampedArray | Uint8Array, size: number): G
   const wr = median(0), wg = median(1), wb = median(2);
   let m: Uint8Array = new Uint8Array(G * G);
   const frame = new Uint8Array(G * G);
+  // What may lie between two panes of one window (see wholeWindows): anything but plain wall.
+  const glazing = new Uint8Array(G * G);
   const lumOf = (i: number) => 0.299 * rgb[i * 3]! + 0.587 * rgb[i * 3 + 1]! + 0.114 * rgb[i * 3 + 2]!;
   for (let i = 0; i < G * G; i++) {
     const r = rgb[i * 3]!, g = rgb[i * 3 + 1]!, b = rgb[i * 3 + 2]!;
@@ -78,6 +80,7 @@ export function glassFacade(px: Uint8ClampedArray | Uint8Array, size: number): G
     // Frames and sills are pale and grey; deep shadow is not glass either.
     frame[i] = lum > 200 && sat < 40 ? 1 : 0;
     m[i] = d > 48 && !frame[i] && lum > 22 ? 1 : 0;
+    glazing[i] = d > WALL_NEAR || frame[i] || lum <= 22 ? 1 : 0;
   }
   m = majority(majority(m));
   // A glass curtain wall makes glass the median: what stands out is then the warmer, lighter
@@ -96,12 +99,168 @@ export function glassFacade(px: Uint8ClampedArray | Uint8Array, size: number): G
     for (let i = 0; i < G * G; i++) inv[i] = m[i] || frame[i] ? 0 : 1;
     m = majority(majority(inv));
   }
+  // A punched window is one opening: what the colour rule found of it (a pane beside a curtain, half a porthole
+  // under a highlight, the glass between glazing bars) is made whole, so it lights as a window and not as shards.
+  if (!curtain) m = wholeWindows(m, rgb, glazing);
   let share = 0;
   for (let i = 0; i < G * G; i++) share += m[i]!;
   share /= G * G;
   if (share < 0.03 || share > 0.75) return null;
   // Glass over half the wall is a curtain wall too, whichever way it was found.
   return { mask: m, curtain: curtain || share > 0.5 };
+}
+
+/** Largest share of the grid one window may span, each way: beyond it the cells are a glass wall, left as found. */
+const WINDOW_SPAN = 0.6;
+/**
+ * Least share of its rectangle the found glass must cover to be filled: panes joined across bars may cover a quarter
+ * of it (bars and a curtain hide the rest); one piece alone must already be most of a window, or it is a blob of
+ * pattern (woven panels, mottled stone) that a fill would turn into a lit square.
+ */
+const FILL_PANES = 0.25;
+const FILL_ONE = 0.6;
+/** Fewest glass cells a group needs to be filled in as a window. */
+const WINDOW_MIN = 12;
+/** Widest gap, in cells, between two pieces of glass that may still be panes of one window. */
+const PANE_GAP = 6;
+/** Two pieces whose mean colours lie further apart than this are different things (a pane and a painted shutter). */
+const PANE_COLOUR = 40;
+/**
+ * A cell this close to the wall's colour is plain wall. Anything further (a glazing bar, the edge of a pane, a
+ * curtain, a highlight, shadow) may lie inside a window.
+ */
+const WALL_NEAR = 24;
+/** Share of the cells between two pieces that must be glazing (not plain wall) for them to join. */
+const BAR_SHARE = 0.6;
+
+interface Piece {
+  cells: number[];
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+  r: number;
+  g: number;
+  b: number;
+}
+
+/**
+ * Pieces of one window are joined and filled in to one opening. Two pieces (4-connected glass) are panes of one
+ * window when they lie within PANE_GAP cells, are the same colour of glass, and what lies between them is glazing
+ * (bars, a highlight, a curtain, shadow or glass), not plain wall. Distance alone is not enough (review A4): two sash
+ * windows with a narrow brick pier, or a window and its painted shutters (which the colour rule takes for glass),
+ * lie as close as the panes either side of a glazing bar, and filling them as one rectangle lit the pier.
+ *
+ * A joined group is filled when it is window-sized (at least WINDOW_MIN cells, three each way, at most WINDOW_SPAN
+ * of the grid) and the found glass covers enough of the rectangle around it (FILL_PANES, FILL_ONE), so a curtain
+ * or blind over part of the window lights with it. Smaller groups stay as the colour rule found them; groups of
+ * fewer than four cells are speckle and go. The grid does not wrap here: a window cut by the tile's edge stays two pieces.
+ */
+function wholeWindows(m: Uint8Array, rgb: Float32Array, glazing: Uint8Array): Uint8Array {
+  const pieces: Piece[] = [];
+  const seen = new Uint8Array(G * G);
+  const stack: number[] = [];
+  for (let start = 0; start < G * G; start++) {
+    if (!m[start] || seen[start]) continue;
+    const p: Piece = { cells: [], x0: G, y0: G, x1: -1, y1: -1, r: 0, g: 0, b: 0 };
+    stack.push(start);
+    seen[start] = 1;
+    while (stack.length) {
+      const i = stack.pop()!;
+      const x = i % G, y = (i - x) / G;
+      p.cells.push(i);
+      p.r += rgb[i * 3]!;
+      p.g += rgb[i * 3 + 1]!;
+      p.b += rgb[i * 3 + 2]!;
+      if (x < p.x0) p.x0 = x;
+      if (x > p.x1) p.x1 = x;
+      if (y < p.y0) p.y0 = y;
+      if (y > p.y1) p.y1 = y;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+        const nx = x + dx, ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= G || ny >= G) continue;
+        const j = ny * G + nx;
+        if (m[j] && !seen[j]) (seen[j] = 1), stack.push(j);
+      }
+    }
+    const n = p.cells.length;
+    p.r /= n;
+    p.g /= n;
+    p.b /= n;
+    pieces.push(p);
+  }
+  const parent = pieces.map((_, i) => i);
+  const root = (i: number): number => (parent[i] === i ? i : (parent[i] = root(parent[i]!)));
+  for (let a = 0; a < pieces.length; a++)
+    for (let b = a + 1; b < pieces.length; b++) if (panesOfOne(pieces[a]!, pieces[b]!, m, glazing)) parent[root(a)] = root(b);
+  const groups = new Map<number, { cells: number[]; pieces: number }>();
+  for (let i = 0; i < pieces.length; i++) {
+    const r = root(i);
+    const g = groups.get(r);
+    if (g) g.cells.push(...pieces[i]!.cells), g.pieces++;
+    else groups.set(r, { cells: [...pieces[i]!.cells], pieces: 1 });
+  }
+  const out = new Uint8Array(G * G);
+  for (const { cells, pieces: n } of groups.values()) {
+    if (cells.length < 4) continue;
+    let x0 = G, y0 = G, x1 = -1, y1 = -1;
+    for (const i of cells) {
+      const x = i % G, y = (i - x) / G;
+      if (x < x0) x0 = x;
+      if (x > x1) x1 = x;
+      if (y < y0) y0 = y;
+      if (y > y1) y1 = y;
+    }
+    const glass = cells.length;
+    const w = x1 - x0 + 1, h = y1 - y0 + 1;
+    // Only a window-sized group is filled: a fleck of colour on a stone or a carved shutter, or a sill one or two
+    // cells high, stays as the colour rule found it rather than growing into a lit block of its own.
+    if (glass >= WINDOW_MIN && Math.min(w, h) >= 3 && w <= G * WINDOW_SPAN && h <= G * WINDOW_SPAN && glass >= w * h * (n > 1 ? FILL_PANES : FILL_ONE)) {
+      // The whole opening lights: a rectangle, even where a curtain, a blind or a diagonal reflection hid part of
+      // the glass from the colour rule. When all four corners of it are wall (a porthole, a round window) it is
+      // the ellipse inside that rectangle instead, so no square of hull glows around a round pane.
+      const has = new Uint8Array(G * G);
+      for (const i of cells) has[i] = 1;
+      // One cell in from each corner: the majority filter rounds a pane's own corner cell away.
+      const ix = Math.min(2, (x1 - x0) >> 2), iy = Math.min(2, (y1 - y0) >> 2);
+      const cornerGlass = (cx: number, cy: number, sx: number, sy: number) => {
+        for (let dy = 0; dy <= iy; dy++) for (let dx = 0; dx <= ix; dx++) if (has[(cy + sy * dy) * G + cx + sx * dx]) return true;
+        return false;
+      };
+      const round = !cornerGlass(x0, y0, 1, 1) && !cornerGlass(x1, y0, -1, 1) && !cornerGlass(x0, y1, 1, -1) && !cornerGlass(x1, y1, -1, -1);
+      const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, rx = w / 2, ry = h / 2;
+      for (let y = y0; y <= y1; y++)
+        for (let x = x0; x <= x1; x++) {
+          if (round && ((x - mx) / rx) ** 2 + ((y - my) / ry) ** 2 > 1) continue;
+          out[y * G + x] = 1;
+        }
+    } else for (const i of cells) out[i] = 1;
+  }
+  return out;
+}
+
+/**
+ * Whether two pieces of glass are panes of one window: near, the same glass, and glazing between them. "Between"
+ * is the box spanning the gap on each axis where they are apart and their overlap where they are not, so two panes
+ * side by side look at the bar between them and two diagonal panes at the crossing of the bars.
+ */
+function panesOfOne(a: Piece, b: Piece, m: Uint8Array, glazing: Uint8Array): boolean {
+  const gx = Math.max(a.x0, b.x0) - Math.min(a.x1, b.x1) - 1, gy = Math.max(a.y0, b.y0) - Math.min(a.y1, b.y1) - 1;
+  if (gx > PANE_GAP || gy > PANE_GAP) return false;
+  if (Math.hypot(a.r - b.r, a.g - b.g, a.b - b.b) > PANE_COLOUR) return false;
+  // Apart on an axis: the gap; not apart: the overlap of their spans.
+  const span = (gap: number, a0: number, a1: number, b0: number, b1: number): [number, number] =>
+    gap > 0 ? [Math.min(a1, b1) + 1, Math.max(a0, b0) - 1] : [Math.max(a0, b0), Math.min(a1, b1)];
+  if (gx <= 0 && gy <= 0) return true; // their boxes overlap: one window around both
+  const [sx0, sx1] = span(gx, a.x0, a.x1, b.x0, b.x1), [sy0, sy1] = span(gy, a.y0, a.y1, b.y0, b.y1);
+  let bars = 0, all = 0;
+  for (let y = sy0; y <= sy1; y++)
+    for (let x = sx0; x <= sx1; x++) {
+      const i = y * G + x;
+      all++;
+      if (glazing[i] || m[i]) bars++;
+    }
+  return all > 0 && bars >= all * BAR_SHARE;
 }
 
 /** Majority filter on the wrapping grid: speckle goes, mullions between panes fill in. */
