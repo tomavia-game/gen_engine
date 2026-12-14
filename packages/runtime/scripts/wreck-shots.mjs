@@ -12,6 +12,7 @@
 //                        fx:explosion, fx:debris_metal, fx:scorch) into the bundle; shot names get "_art"
 //   --cameras overhead,chase,first   --veh <vehicle id>   --quality low|high   --out DIR   --name <tag>
 //   --perf-only          skip the shots; print the cost at low quality with a vehicle burning
+//   --old                the blast as the sim made it before the husks (the vehicle removed at the blast)
 import { createRequire } from "node:module";
 import { existsSync, readFileSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -101,8 +102,10 @@ try {
     if (err) throw new Error(err);
   };
   // A WebP about 640 px wide at quality 70, encoded by the browser from the screenshot.
+  // The overhead camera sees a lot of street: its shots are the middle 640 by 360 at full size.
+  let crop = null;
   const shot = async (file) => {
-    const png = await page.screenshot({ timeout: 300000 });
+    const png = await page.screenshot({ timeout: 300000, ...(crop ? { clip: crop } : {}) });
     const b64 = await page.evaluate(async (data) => {
       const img = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob());
       const c = document.createElement("canvas");
@@ -121,12 +124,13 @@ try {
     await mkdir(out, { recursive: true });
     for (const cam of cameras) {
       const t0 = Date.now();
-      await open(`camera=${cam}&quality=${quality}${arg("veh", "") ? `&veh=${arg("veh")}` : ""}`);
+      await open(`camera=${cam}&quality=${quality}${arg("veh", "") ? `&veh=${arg("veh")}` : ""}${process.argv.includes("--old") ? "&old=1" : ""}`);
+      crop = cam === "overhead" ? { x: (W - 640) / 2, y: (H - 360) / 2, width: 640, height: 360 } : null;
       const info = await page.evaluate(() => window.__wreck.info());
       const tag = `${name}_${cam}`;
       const files = [];
       // Each stage runs long enough for its smoke and flames to build up (about 1.5 s of play).
-      for (const s of ["intact", "damaged", "critical", "burning"]) {
+      for (const s of ["intact", "dented", "smoking", "burning"]) {
         await stage(s);
         await run(s === "intact" ? 4 : 90);
         files.push(await shot(join(out, `${tag}_${s}.webp`)));

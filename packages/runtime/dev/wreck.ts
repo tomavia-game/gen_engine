@@ -2,11 +2,13 @@
  * Vehicle destruction harness (scripts/wreck-shots.mjs): an open-world bundle on the real sim, with
  * one vehicle of the game's own put in front of the camera and driven through its damage stages.
  *
- * The sim has no way to set a vehicle's health from outside, so the vehicle is added to the state
- * on its way to the renderer only (never to the sim), with the hp, flags and anim of each stage:
- * intact, damaged, critical, burning (Flag.Wrecking), then the blast as today's sim makes it (an
- * `explosion` event and the vehicle gone in the same frame), then the hulk stream C's sim will
- * leave (`anim: "dead"`, hp 0). Everything else (the world, traffic, the clock) is the real sim.
+ * The sim has no way to set a vehicle's health from outside (Injection has none), so the vehicle is
+ * added to the state on its way to the renderer only (never to the sim), with the hp, flags and anim
+ * of each stage (destruction.ts): intact, dented, smoking, burning (Flag.Wrecking), then the blast
+ * with the events the sim fires for it (`explosion` with `source`, `destruct` "wreck") and the husk
+ * it leaves (Flag.Wrecked, `anim: "dead"`, hp 0, same heading). `old=1` plays the blast as the sim
+ * did before the husks: the explosion alone and the vehicle gone. Everything else (the world,
+ * traffic, the clock) is the real sim.
  *
  *   bundle=<path under dev/, e.g. dist/open3d/open_saltmarrow.json>   veh=<vehicle id>
  *   camera=overhead|chase|first   quality=low|high   hour=<0..24>   dist=<tiles in front>
@@ -16,7 +18,7 @@ import { Flag, NO_INPUT, type BuiltWorld, type EntityView, type GameSpec, type R
 import { Renderer3D } from "../src/render3d";
 import { resolveBuildWorld, resolveCreateSim } from "../src/player/deps";
 
-type Stage = "intact" | "damaged" | "critical" | "burning" | "blast" | "wreck";
+type Stage = "intact" | "dented" | "smoking" | "burning" | "blast" | "wreck";
 
 declare global {
   interface Window {
@@ -63,22 +65,32 @@ async function main(): Promise<void> {
   const pe = sim.state.entities.find((e) => e.id === sim.state.player.entity)!;
   const yaw = r.open!.cam.yaw;
   const fwd = { x: Math.sin(yaw), y: -Math.cos(yaw) };
-  const d0 = num("dist", camera === "first" ? 6 : 5);
-  let at = { x: pe.x + fwd.x * d0, y: pe.y + fwd.y * d0 };
-  // Step sideways off anything solid.
-  for (let k = 0; k < 12 && sim.solidAt(at.x, at.y); k++) at = { x: at.x + fwd.y * (k % 2 ? k : -k) * 0.7, y: at.y - fwd.x * (k % 2 ? k : -k) * 0.7 };
+  const right = { x: Math.cos(yaw), y: Math.sin(yaw) };
+  // Overhead: beside the player on screen; chase and first person: ahead, a little to the side.
+  const over = camera !== "chase" && camera !== "first";
+  const d0 = num("dist", over ? 3.5 : camera === "first" ? 6 : 5.5);
+  const side = over ? d0 : 1.2;
+  const ahead = over ? 0 : d0;
+  let at = { x: pe.x + fwd.x * ahead + right.x * side, y: pe.y + fwd.y * ahead + right.y * side };
+  // Step off anything solid.
+  for (let k = 1; k < 16 && sim.solidAt(at.x, at.y); k++) {
+    const s = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.7;
+    at = over ? { x: pe.x + right.x * side + fwd.x * s, y: pe.y + right.y * side + fwd.y * s } : { x: pe.x + fwd.x * ahead + right.x * s, y: pe.y + fwd.y * ahead + right.y * s };
+  }
   const heading = Math.atan2(fwd.y, fwd.x) + Math.PI / 2 + num("turn", 0.5);
+  const old = q.get("old") === "1";
 
   let stage: Stage = "intact";
   let pending: SimEvent[] = [];
   const maxHp = 100;
   const fake = (): EntityView | null => {
-    if (stage === "blast") return null;
-    const hp = stage === "intact" ? 100 : stage === "damaged" ? 40 : stage === "critical" ? 15 : 0;
-    const flags = stage === "burning" ? Flag.Wrecking : 0;
+    if (stage === "blast" && old) return null;
+    const dead = stage === "blast" || stage === "wreck";
+    const hp = stage === "intact" ? 100 : stage === "dented" ? 50 : stage === "smoking" ? 20 : 0;
+    const flags = stage === "burning" ? Flag.Wrecking : dead ? Flag.Wrecked : 0;
     return {
       id: FAKE, kind: "vehicle", ref: def.id, x: at.x, y: at.y, z: 0, vx: 0, vy: 0, w: 2, h: 1, facing: 1, dir: heading,
-      anim: stage === "wreck" ? "dead" : "idle", animT: 0, hp, maxHp, flags, hurtT: -1, scale: 1, telegraphs: [], variant: "", light: 0,
+      anim: dead ? "dead" : "idle", animT: 0, hp, maxHp, flags, hurtT: -1, scale: 1, telegraphs: [], variant: "", light: 0,
     };
   };
   const state = (): SimState => {
@@ -94,7 +106,16 @@ async function main(): Promise<void> {
   };
   window.__wreck = {
     stage(s) {
-      if (s === "blast" && stage === "burning") pending.push({ t: "explosion", x: at.x, y: at.y, r: 2.5, element: "fire" });
+      // The events the sim fires at each change (destruction.ts), so the renderer's event paths run too.
+      const ev = (st: "dented" | "smoking" | "burning" | "wreck", from: "intact" | "dented" | "smoking" | "burning") =>
+        pending.push({ t: "destruct", id: FAKE, kind: "vehicle", ref: def.id, stage: st, from, x: at.x, y: at.y, dir: heading, cause: "shot" });
+      if (s === "dented") ev("dented", "intact");
+      if (s === "smoking") ev("smoking", "dented");
+      if (s === "burning") ev("burning", "smoking");
+      if (s === "blast" && stage === "burning") {
+        pending.push({ t: "explosion", x: at.x, y: at.y, r: 2.5, element: "fire", ...(old ? {} : { source: FAKE }) });
+        if (!old) ev("wreck", "burning");
+      }
       stage = s;
     },
     run(n) {

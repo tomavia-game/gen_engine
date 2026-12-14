@@ -4,7 +4,7 @@
  * a light flash, screen shake and the white or coloured flash. Mirrors the 2D
  * Fx so both renderers answer the same events the same way.
  */
-import type { SimEvent } from "@gen/spec";
+import { VEHICLE, type SimEvent } from "@gen/spec";
 import type { Palette } from "@gen/design";
 import { elementColor, hex, lighten, mix } from "../assets/color";
 import { rng } from "../assets/hash";
@@ -87,8 +87,8 @@ export interface TempLight {
   max: number;
 }
 
-/** Blast radius used when only the destruction event announces a vehicle blast (VEHICLE.explodeRadius). */
-const BLAST_R = 2.5;
+/** Blast radius used when only the destruction event announces a vehicle blast. */
+const BLAST_R = VEHICLE.explodeRadius;
 
 export class Fx3 {
   readonly lights: TempLight[] = [];
@@ -466,8 +466,7 @@ export class Fx3 {
         this.stars(ev.x, ev.y, 1.6, accent, 3, 0.3, 0.5);
         break;
       case "explosion":
-        // `source` (the vehicle that blew up) is stream C's optional addition; read loosely until it is in the union.
-        this.onExplosion(ev.x, ev.y, ev.r, ev.element, (ev as { source?: number }).source);
+        this.onExplosion(ev.x, ev.y, ev.r, ev.element, ev.source);
         break;
       case "pickup":
         this.stars(ev.x, ev.y, 0.5, accent, 8, 0.6, 2.5);
@@ -506,23 +505,37 @@ export class Fx3 {
           this.addTrauma(0.5);
         }
         break;
-      default: {
-        // Stream C's destruction event (not in the union yet, so compared through strings): its
-        // "wreck" stage fires in the same tick as the explosion and names the vehicle. Either event
-        // may come first; the blast draws once.
-        const t: string = ev.t;
-        if (t === "destruct") {
-          const d = ev as unknown as { id: number; stage: string; x: number; y: number };
-          if (d.stage === "wreck" && !this.claimed(d.x, d.y)) {
-            const v = this.vehicleAt?.(d.x, d.y, d.id) ?? null;
-            if (v) {
-              this.remember(d.x, d.y);
-              this.vehicleBlast(d.x, d.y, BLAST_R, v.kind, v.dir);
-            }
-          }
-        }
+      case "destruct":
+        this.onDestruct(ev);
+        break;
+      case "crash": {
+        // Sparks and dust at the impact, more for a harder hit.
+        const k = Math.min(1, ev.speed / 20);
+        this.sparks(ev.x, ev.y, 0.5, 0xffd890, 4 + Math.round(k * 10), 4 + k * 6);
+        this.dust(ev.x, ev.y, 3 + Math.round(k * 6), 0.6 + k, 0.6);
         break;
       }
+      default:
+        break;
+    }
+  }
+
+  /**
+   * A vehicle's change of damage stage (destruction.ts). Dented and smoking get a one-shot puff or
+   * spark burst (the lasting smoke is the vehicle layer's); "wreck" is the blast, which the sim
+   * fires in the same tick as the explosion: whichever comes first draws it, once.
+   */
+  private onDestruct(ev: Extract<SimEvent, { t: "destruct" }>): void {
+    if (ev.stage === "dented") {
+      this.puff(ev.x, ev.y, 0.6, 0.5, 1.2, 0.9, 0xb4b2ae, 0.55);
+      this.sparks(ev.x, ev.y, 0.5, 0xffd080, 4, 4);
+    } else if (ev.stage === "smoking") {
+      this.puff(ev.x, ev.y, 0.7, 0.8, 1.6, 1.4, 0x2e2b2a, 0.75);
+      this.sparks(ev.x, ev.y, 0.6, 0xffb050, 10, 5, [0.3, 0.7]);
+    } else if (ev.stage === "wreck" && !this.claimed(ev.x, ev.y)) {
+      this.remember(ev.x, ev.y);
+      const v = this.vehicleAt?.(ev.x, ev.y, ev.id) ?? null;
+      this.vehicleBlast(ev.x, ev.y, BLAST_R, v?.kind ?? "car", v?.dir ?? ev.dir);
     }
   }
 

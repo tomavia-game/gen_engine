@@ -236,7 +236,7 @@ const EVENT_ROWS: Row[] = [
   ev("vehicle", "exit", { r2d: REG, r3d: REG, open3d: S(VEH3, /Flag\.Driving/, "the walker reappears beside the car"), open2d: S(VEH2, /Flag\.Driving/, "as open3d"), audio: A, hud: S(OHUD, /state\.open\?\.vehicle/, "the vehicle gauge goes") }),
   ev("vehicle", "wreck", {
     r2d: REG, r3d: REG,
-    open3d: G("the fuse swaps the directional car for the legacy single-view wreck card (the car seems to turn on the spot) with a few procedural flames; needs the body charred in place keeping its heading, large flames, a dark smoke column and a flicker light (P3)"),
+    open3d: S(VEH3, /stage === "burning"/, "the body chars in place in a burst of flame, keeping its heading; large flames, a smoke column and a fire light follow"),
     open2d: G("draws the legacy three-quarter wreck art upright in a top-down world, darkened, with a flicker light; needs the derived top-down char, flames and a smoke column (P4)"),
     audio: A, hud: W("the burning car and its alarm sound carry it; the sim's telegraph circle shows the blast radius"),
   }),
@@ -245,7 +245,7 @@ const EVENT_ROWS: Row[] = [
   ev("vehicle", "skid", { r2d: REG, r3d: REG, open3d: G("no tyre smoke or skid marks on a skid"), open2d: G("no tyre smoke or skid marks on a skid"), audio: A, hud: IN_WORLD }),
   ev("crash", null, {
     r2d: REG, r3d: REG,
-    open3d: G("a crash shows nothing at the impact (Fx3 has no crash case): add sparks and dust scaled by speed, camera shake for the player's car, a dent or scuff on the body"),
+    open3d: P("fx3", "sparks and dust at the impact, scaled by speed"),
     open2d: G("a crash shows nothing at the impact (render2d Fx has no crash case): add sparks, dust and shake scaled by speed"),
     audio: A, hud: IN_WORLD,
   }),
@@ -328,21 +328,32 @@ const EVENT_ROWS: Row[] = [
   ...(["show", "done"] as const).map((s) => ev("lesson", s, { ...NW4, audio: A, hud: S(CLARH, /state\.open\?\.tutorial/, "the lesson card") })),
 ];
 
+/** How the 3D open world shows each destruct stage (P3). */
+const WPLAN3 = "render3d/open/wreckPlan.ts", FX3F = "render3d/fx.ts";
+const DESTRUCT3: Record<(typeof DESTRUCT_STAGES)[number], Cell> = {
+  intact: S(VEH3, /vehicleStage\(e\)/, "the stage is read from state every frame: a repaired vehicle stops smoking"),
+  dented: S(FX3F, /ev\.stage === "dented"/, "a grey puff and a few sparks at the change; light grey smoke from the engine end after"),
+  smoking: S(FX3F, /ev\.stage === "smoking"/, "a dark puff and a spark burst at the change; dark smoke and a flicker after"),
+  burning: S(VEH3, /stage === "burning"/, "the body chars in a burst of flame, keeping its heading"),
+  wreck: S(FX3F, /ev\.stage === "wreck"/, "the vehicle's blast (or the explosion with its source, whichever comes first)"),
+  gone: S(VEH3, /GHOST_S/, "the husk sinks away over about a second instead of popping"),
+};
+
 /** Rows written ahead of stream C's sim contract (agreed 2026-12-14; in sim.ts since C's commit 12f3ef1). */
 const DESTRUCT_STAGES = ["intact", "dented", "smoking", "burning", "wreck", "gone"] as const;
 const PLANNED_ROWS: Row[] = [
   ...DESTRUCT_STAGES.map((stage): Row => ({
     id: `event:destruct:${stage}`, family: "event", planned: "stream C: {t:\"destruct\", stage}",
     cells: {
-      r2d: G("planned destruct stage: no presenter reads it yet"), r3d: G("planned destruct stage: no presenter reads it yet"),
-      open3d: G(`planned: show the ${stage} stage change (P3)`), open2d: G(`planned: show the ${stage} stage change (P4)`),
+      r2d: G("planned destruct stage: no presenter reads it yet"), r3d: REG,
+      open3d: DESTRUCT3[stage], open2d: G(`planned: show the ${stage} stage change (P4)`),
       audio: stage === "intact" ? W("returning to intact needs no cue") : G(`planned: a sound for the ${stage} stage (P6)`),
       hud: W("a change in the world, not HUD news"),
     },
   })),
   {
     id: "flag:Wrecked", family: "flag", planned: "stream C: Flag.Wrecked (1 << 23)",
-    cells: { r2d: REG, r3d: REG, open3d: G("planned: the husk that stays, charred in its heading on a scorch mark (P3)"), open2d: G("planned: as open3d in the 2D fallback (P4)"), audio: W("a silent hulk"), hud: W("a thing in the world") },
+    cells: { r2d: REG, r3d: REG, open3d: S(WPLAN3, /case "wreck":/, "the husk: charred and crumpled in its heading, thin smoke dying over 20 s, a scorch mark"), open2d: G("planned: as open3d in the 2D fallback (P4)"), audio: W("a silent hulk"), hud: W("a thing in the world") },
   },
 ];
 
@@ -379,7 +390,7 @@ const FLAG_ROWS: Row[] = [
   flag("Owned", { r2d: REG, r3d: REG, open3d: G("the player's own vehicle is not marked in 3D (the 2D fallback lights its headlights at night)"), open2d: S(VEH2, /Flag\.Owned/, "headlights at night"), audio: LOOK, hud: W("the map marks the player's vehicle") }),
   flag("Wrecking", {
     r2d: REG, r3d: REG,
-    open3d: G("the fuse: legacy single-view wreck card and a few flames (the 'rotated car'); needs charring in place, large flames, a smoke column (P3)"),
+    open3d: S(WPLAN3, /case "burning":/, "charred body in its heading, large flames, a dark smoke column, a flickering light, the ground darkening"),
     open2d: G("the fuse: legacy upright wreck art, darkened, a flicker light; needs top-down char, flames, smoke (P4)"),
     audio: G("no fire crackle or hiss while the fuse burns: add a loop that rises to the blast"), hud: W("the sim's telegraph circle shows the blast radius in the world"),
   }),
@@ -406,7 +417,7 @@ const ANIM_ROWS: Row[] = [
     id: "anim:dead@vehicle", family: "anim",
     cells: {
       r2d: REG, r3d: REG,
-      open3d: G("the hulk that stays reads as the legacy single-view wreck card (the 'rotated' car), not charred in its own heading, with no scorch mark or dying smoke (P3)"),
+      open3d: S(WPLAN3, /e\.anim === "dead"/, "a dead vehicle draws as the husk, also from saves before Flag.Wrecked"),
       open2d: G("the hulk draws the legacy three-quarter wreck art upright; needs the derived top-down char and a scorch decal (P4)"),
       audio: W("a silent hulk"), hud: NOHUD,
     },
@@ -421,7 +432,8 @@ const ANIM_ROWS: Row[] = [
 
 /** Cells for a `VISUAL_STATES` row by its id. A row without an entry here is a gap everywhere until one is written. */
 const VISUAL_CELLS: Record<string, Cells> = (() => {
-  const veh = (o3: string, o2: string, audio: Cell): Cells => ({ r2d: REG, r3d: REG, open3d: G(o3), open2d: G(o2), audio, hud: S(OHUD, /v\.hp \/ v\.maxHp/, "the vehicle's condition bar (own vehicle only)") });
+  const veh = (o3: string | Cell, o2: string, audio: Cell): Cells => ({ r2d: REG, r3d: REG, open3d: typeof o3 === "string" ? G(o3) : o3, open2d: G(o2), audio, hud: S(OHUD, /v\.hp \/ v\.maxHp/, "the vehicle's condition bar (own vehicle only)") });
+  const W3 = "render3d/open/wreckPlan.ts";
   const smoke = veh(
     "no smoke from the engine end below half health: add a grey plume that thickens as hp falls (P3)",
     "no smoke below half health in the 2D fallback (P4)",
@@ -429,17 +441,17 @@ const VISUAL_CELLS: Record<string, Cells> = (() => {
   );
   return {
     "vehicle.damaged": smoke,
-    "vehicle.smoking": smoke,
-    "vehicle.dented": veh("no dents or scuffs below full health (P3)", "no dents or scuffs in the 2D fallback (P4)", W("a look; crashes sound")),
+    "vehicle.smoking": veh(S(W3, /case "smoking":/, "dark smoke from the engine end, sparks, a small flicker; on time, nearest four vehicles in full"), "no dark smoke below the smoking share in the 2D fallback (P4)", W("a look; crashes and hits sound")),
+    "vehicle.dented": veh(S(W3, /case "dented":/, "light grey smoke wisps from the engine end, thickening and darkening as hp falls"), "no dents or scuffs in the 2D fallback (P4)", W("a look; crashes sound")),
     "vehicle.critical": veh("no dark smoke, small flames or sparks below a quarter health (P3)", "no dark smoke or flames below a quarter health (P4)", G("no sputtering engine or crackle when critical")),
     "vehicle.burning": veh(
-      "the fuse swaps in the legacy single-view wreck card (the 'rotated car'); needs char in place, large flames, a smoke column, flicker light (P3)",
+      S(W3, /case "burning":/, "the body charred in place in its heading, large flames, a dark smoke column, a flickering fire light"),
       "legacy upright wreck art, darkened; needs top-down char, flames, smoke (P4)",
       G("no fire loop while the fuse burns"),
     ),
     "vehicle.explode": {
       ...veh(
-        "only the generic explosion (glow, rings, sparks, a little smoke): no white flash, fireball, debris that lands, rising smoke column, or vehicle-sized shake (P3)",
+        S("render3d/fx.ts", /vehicleBlast\(x: number/, "white flash, fireball (or the fx:explosion flipbook), shock ring, debris with one bounce, smoke column, light, shake by camera, scorch mark"),
         "only the generic explosion: no fireball, debris or scorch (P4)",
         S("audio/sfx/mapping.ts", /explosion: \(e, c\)/, "the explosion event's sound"),
       ),
@@ -447,7 +459,7 @@ const VISUAL_CELLS: Record<string, Cells> = (() => {
     },
     "vehicle.wreck": {
       ...veh(
-        "the vehicle is removed after the blast today; when the hulk stays it draws as the legacy single-view card: needs a charred, crumpled body in its heading, a scorch decal, thin smoke (P3)",
+        S("render3d/open/vehicles.ts", /crumpleOf\(c\.id\)/, "a charred, crumpled body in its heading (wreck art with five views, else the vehicle's own frames charred), a scorch mark, thin smoke dying over 20 s"),
         "as open3d in the 2D fallback (P4)",
         W("a silent hulk"),
       ),

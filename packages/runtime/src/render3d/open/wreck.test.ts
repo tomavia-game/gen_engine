@@ -12,16 +12,18 @@ const view = (hp: number, flags = 0, anim: "idle" | "dead" = "idle") => ({ hp, m
 describe("vehicle stages", () => {
   it("reads intact, damaged, critical, burning and wreck from the view alone", () => {
     expect(vehicleStage(view(100))).toBe("intact");
-    expect(vehicleStage(view(45))).toBe("damaged");
-    expect(vehicleStage(view(20))).toBe("critical");
+    expect(vehicleStage(view(55))).toBe("dented");
+    expect(vehicleStage(view(20))).toBe("smoking");
     expect(vehicleStage(view(0, Flag.Wrecking))).toBe("burning");
+    expect(vehicleStage(view(0, Flag.Wrecked, "dead"))).toBe("wreck");
+    // A husk from a save before Flag.Wrecked.
     expect(vehicleStage(view(0, 0, "dead"))).toBe("wreck");
   });
 
   it("goes deeper into a stage as health falls", () => {
-    expect(stageDepth("damaged", 0.5)).toBe(0);
-    expect(stageDepth("damaged", 0.25)).toBe(1);
-    expect(stageDepth("critical", 0.1)).toBeGreaterThan(stageDepth("critical", 0.2));
+    expect(stageDepth("dented", 0.6)).toBe(0);
+    expect(stageDepth("dented", 0.3)).toBe(1);
+    expect(stageDepth("smoking", 0.1)).toBeGreaterThan(stageDepth("smoking", 0.2));
   });
 });
 
@@ -33,10 +35,10 @@ describe("effects per stage", () => {
   });
 
   it("smokes more and darker as damage grows; dark smoke is never black", () => {
-    const a = stageFx("damaged", 0, 0, "high", 0.5), b = stageFx("damaged", 1, 0, "high", 0.26);
+    const a = stageFx("dented", 0, 0, "high", 0.6), b = stageFx("dented", 1, 0, "high", 0.31);
     expect(b.smoke).toBeGreaterThan(a.smoke);
-    expect(smokeTint(0.5)).toBe(SMOKE_LIGHT);
-    expect(smokeTint(0.25)).toBe(SMOKE_DARK);
+    expect(smokeTint(0.6)).toBe(SMOKE_LIGHT);
+    expect(smokeTint(0.3)).toBe(SMOKE_DARK);
     const v = (c: number) => Math.max((c >> 16) & 255, (c >> 8) & 255, c & 255) / 255;
     expect(v(smokeTint(0.4))).toBeLessThan(v(SMOKE_LIGHT));
     expect(v(SMOKE_DARK)).toBeGreaterThan(0.12);
@@ -44,8 +46,8 @@ describe("effects per stage", () => {
     expect(a.flames).toBe(0);
   });
 
-  it("keeps large flames for burning: critical only flickers", () => {
-    const c = stageFx("critical", 1, 0, "high"), b = stageFx("burning", 0, 0, "high");
+  it("keeps large flames for burning: smoking only flickers", () => {
+    const c = stageFx("smoking", 1, 0, "high"), b = stageFx("burning", 0, 0, "high");
     expect(c.sparks).toBeGreaterThan(0);
     expect(c.flameSize).toBeLessThan(b.flameSize / 2);
     expect(b.flames).toBeGreaterThan(c.flames * 3);

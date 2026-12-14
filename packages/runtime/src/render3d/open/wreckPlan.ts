@@ -3,30 +3,32 @@
  * b-visuals.md, Design 2 to 4): which stage a vehicle is in, which art its burnt body uses, and
  * what each stage emits. vehicles.ts is a thin layer over these so they are tested headless.
  */
-import { vehicleVisualState, VEHICLE_VISUAL, WRECK_CLASS_OF, type EntityView } from "@gen/spec";
+import { Flag, VEHICLE, WRECK_CLASS_OF, damageStage, type DamageStage, type EntityView } from "@gen/spec";
 
-/** A vehicle's damage stage as this renderer draws it. */
-export type VehStage = "intact" | "damaged" | "critical" | "burning" | "wreck";
+/** A vehicle's damage stage as this renderer draws it: the sim's (destruction.ts). */
+export type VehStage = DamageStage;
 
 /**
- * The one place the renderer reads a vehicle's stage. Today it is `vehicleVisualState`
- * (packages/spec/src/visuals.ts: smoke at 50%, flames at 25%, `Flag.Wrecking` burning,
- * `anim: "dead"` wreck). Stream C's `damageStage` (dented, smoking, burning, wreck) maps onto
- * the same five: dented = damaged, smoking = critical. Swap the body here when it lands.
+ * The one place the renderer reads a vehicle's stage: `damageStage` (dented at VEHICLE.stage.dented
+ * of max hp, smoking at VEHICLE.stage.smoking, burning on the fuse, wreck with `Flag.Wrecked`).
+ * A dead vehicle without `Flag.Wrecked` (a save from before the husks) also draws as a wreck.
  */
 export function vehicleStage(e: Pick<EntityView, "hp" | "maxHp" | "flags" | "anim">): VehStage {
-  return vehicleVisualState(e);
+  if (e.anim === "dead" && !(e.flags & Flag.Wrecking)) return "wreck";
+  return damageStage(e);
 }
 
-/** How far into its stage a vehicle is, 0..1 (for damage: how close to the next stage). */
+const DENTED = VEHICLE.stage.dented, SMOKING = VEHICLE.stage.smoking;
+
+/** How far into its stage a vehicle is, 0..1 (dented and smoking: how close to the next stage). */
 export function stageDepth(stage: VehStage, hpFrac: number): number {
   const c = (v: number) => Math.max(0, Math.min(1, v));
-  if (stage === "damaged") return c((VEHICLE_VISUAL.smokeAt - hpFrac) / (VEHICLE_VISUAL.smokeAt - VEHICLE_VISUAL.fireAt));
-  if (stage === "critical") return c((VEHICLE_VISUAL.fireAt - hpFrac) / VEHICLE_VISUAL.fireAt);
+  if (stage === "dented") return c((DENTED - hpFrac) / (DENTED - SMOKING));
+  if (stage === "smoking") return c((SMOKING - hpFrac) / SMOKING);
   return 0;
 }
 
-/** Smoke colours: light grey when the damage first shows, dark (about 18% value, never black) when flames start. */
+/** Smoke colours: light grey wisps when dented, dark (about 18% value, never black) when smoking. */
 export const SMOKE_LIGHT = 0xb4b2ae;
 export const SMOKE_DARK = 0x2e2b2a;
 /** Vehicles that get their full fire and smoke at once, nearest the camera first; the rest get a trickle. */
@@ -40,7 +42,7 @@ function mixc(a: number, b: number, t: number): number {
 
 /** The smoke's tint for a share of health: changes smoothly from light grey to dark as damage grows. */
 export function smokeTint(hpFrac: number): number {
-  const t = Math.max(0, Math.min(1, (VEHICLE_VISUAL.smokeAt - hpFrac) / (VEHICLE_VISUAL.smokeAt - VEHICLE_VISUAL.fireAt)));
+  const t = Math.max(0, Math.min(1, (DENTED - hpFrac) / (DENTED - SMOKING)));
   return mixc(SMOKE_LIGHT, SMOKE_DARK, t);
 }
 
@@ -85,9 +87,9 @@ export function stageFx(stage: VehStage, depth: number, age: number, quality: "l
   switch (stage) {
     case "intact":
       return NONE;
-    case "damaged":
+    case "dented":
       return { ...NONE, smoke: (2.5 + depth * 4) * q, smokeColor: smokeTint(hpFrac), smokeSize: 0.4 + depth * 0.3, smokeRise: 1.3, smokeLife: 1.3 + depth * 0.5, smokeAlpha: 0.45 + depth * 0.15 };
-    case "critical":
+    case "smoking":
       // Dark smoke, sparks and at most a small flicker: large flames mean the blast is coming, so only `burning` has them.
       return { ...NONE, smoke: (7 + depth * 4) * q, smokeColor: SMOKE_DARK, smokeSize: 0.7 + depth * 0.2, smokeRise: 1.8, smokeLife: 1.9, smokeAlpha: 0.7, flames: (2 + depth * 2) * q, flameSize: 0.22 + depth * 0.06, sparks: 1.2 * q, scorch: 0 };
     case "burning":
