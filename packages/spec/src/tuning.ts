@@ -390,8 +390,12 @@ export const WANTED = {
   /** A pedestrian witness reports after this many seconds unless the player is out of sight by then. */
   reportDelay: 3,
   witnessRadius: 14,
-  /** Seconds unseen to drop one star, and search circle radius, indexed 0..5 by stars. */
-  escape: [0, 8, 12, 18, 24, 30],
+  /**
+   * Seconds unseen to drop one star, and search circle radius, indexed 0..5 by stars. Losing the
+   * whole level from n stars takes the sum (8, 20, 38, 62, 90 s): never longer than the community
+   * timings of the reference games (30, 45, 60, 75, 90 s; research note 4.1), kinder at low stars.
+   */
+  escape: [0, 8, 12, 18, 24, 28],
   searchRadius: [0, 30, 40, 55, 70, 90],
   /** Max live pursuers on foot and in vehicles, indexed 0..5 by stars. */
   foot: [0, 2, 4, 6, 7, 8],
