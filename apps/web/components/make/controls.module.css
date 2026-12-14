@@ -1,0 +1,193 @@
+/* The design sheet's Controls section; folded like "More options" (onboarding.module.css). */
+.controls {
+  margin-top: 22px;
+  border-top: 1px dashed rgba(92, 72, 50, 0.35);
+  padding-top: 14px;
+}
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  min-height: 44px;
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--seal-600);
+}
+.summary small {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 450;
+  color: var(--sepia-500);
+}
+.help {
+  margin: 4px 0 12px;
+  font-size: 0.9rem;
+  color: var(--sepia-500);
+}
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  border-bottom: 1px solid rgba(92, 72, 50, 0.3);
+}
+.tab {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--sepia-700);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tab[aria-selected="true"] {
+  border-bottom-color: var(--seal-500);
+  color: var(--sepia-900);
+}
+.panel {
+  padding-top: 12px;
+  min-width: 0;
+}
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.label {
+  width: 100%;
+  margin-bottom: 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--brass-600);
+}
+.group {
+  margin-top: 10px;
+}
+.groupName {
+  margin: 0 0 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--brass-600);
+}
+.rowNote {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--sepia-700);
+}
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding: 6px 0;
+  border-bottom: 1px dotted rgba(92, 72, 50, 0.25);
+}
+.row[data-changed] .name {
+  color: var(--seal-600);
+}
+.name {
+  display: grid;
+  min-width: 0;
+  color: var(--sepia-900);
+  font-weight: 560;
+}
+.name small {
+  font-weight: 450;
+  font-size: 0.8rem;
+  color: var(--sepia-500);
+}
+.slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.slot {
+  display: inline-flex;
+  align-items: center;
+}
+.cap,
+.add,
+.fixed {
+  min-width: 44px;
+  min-height: 40px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 650;
+}
+.cap {
+  border: 1px solid var(--sepia-700);
+  border-bottom-width: 3px;
+  background: var(--parchment-50);
+  color: var(--sepia-900);
+  cursor: pointer;
+}
+.cap[aria-pressed="true"],
+.add[aria-pressed="true"] {
+  border-color: var(--seal-500);
+  background: var(--brass-200);
+}
+.add {
+  border: 1px dashed rgba(92, 72, 50, 0.5);
+  background: transparent;
+  color: var(--sepia-500);
+  cursor: pointer;
+}
+.fixed {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid rgba(92, 72, 50, 0.25);
+  color: var(--sepia-500);
+}
+.none {
+  color: var(--sepia-400);
+}
+.clear {
+  min-width: 32px;
+  min-height: 40px;
+  border: 0;
+  background: none;
+  color: var(--sepia-500);
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+.clear:hover {
+  color: var(--seal-600);
+}
+.status {
+  min-height: 1.4em;
+  margin: 10px 0 4px;
+  color: var(--sepia-800);
+}
+.issues {
+  margin: 6px 0 10px;
+  padding: 10px 14px;
+  border-left: 3px solid var(--seal-500);
+  background: rgba(192, 67, 44, 0.08);
+  color: var(--seal-700);
+}
+.issues p,
+.issues ul {
+  margin: 0;
+}
+.issues ul {
+  padding-left: 18px;
+}

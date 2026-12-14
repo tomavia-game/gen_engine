@@ -1,4 +1,4 @@
-import type { AssetManifest, GameRecord, Job, ReferenceCard, Shot } from "@gen/spec";
+import type { AssetManifest, ControlsSpec, GameRecord, Job, ReferenceCard, Shot } from "@gen/spec";
 
 /** A job as stored: the public Job minus the edit token, plus server-only fields. */
 export interface StoredJob extends Omit<Job, "editToken"> {
@@ -18,6 +18,11 @@ export interface StoredJob extends Omit<Job, "editToken"> {
   planState?: unknown;
   /** The creator's change requests, oldest first; the last one is applied by the next plan phase. */
   planChanges?: string[];
+  /**
+   * The controls set on the design sheet (StartJobRequest.controls), checked at start and
+   * passed to the pipeline as PipelineInput.controls. Server-only: not part of the public Job.
+   */
+  controls?: ControlsSpec;
 }
 
 /** A game as stored: the public GameRecord plus server-only fields. */

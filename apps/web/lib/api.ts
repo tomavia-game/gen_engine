@@ -7,7 +7,7 @@
  * exponential backoff. Calls that are not safe to repeat (creating a job)
  * only retry when the server says it did not process the request.
  */
-import type { ApiHealth, ApproveJobRequest, CreateJobRequest, GameBundle, GameRecord, Job, ModelChoice, Shot } from "@gen/spec";
+import type { ApiHealth, ApproveJobRequest, ControlsSpec, CreateJobRequest, GameBundle, GameRecord, Job, ModelChoice, SaveControlsRequest, Shot } from "@gen/spec";
 import { getAccessCode } from "./creator";
 import { offeredModels } from "./models";
 
@@ -171,12 +171,13 @@ export function createApiClient(opts: ApiClientOptions = {}) {
       return offeredModels(await health());
     },
     /** `mature: true` is the creator's 18+ confirmation; the server honours it only when intake found mature themes. */
-    async startJob(id: string, answers: Record<string, string>, mature = false, extra: { notes?: string; review?: boolean } = {}): Promise<Job> {
+    async startJob(id: string, answers: Record<string, string>, mature = false, extra: { notes?: string; review?: boolean; controls?: ControlsSpec } = {}): Promise<Job> {
       const body = {
         answers,
         ...(mature ? { mature: true } : {}),
         ...(extra.notes ? { notes: extra.notes } : {}),
         ...(extra.review ? { review: true } : {}),
+        ...(extra.controls ? { controls: extra.controls } : {}),
       };
       return (await request<{ job: Job }>(path(`/jobs/${enc(id)}/start`), json("POST", body), "unprocessed-only")).job;
     },
@@ -201,6 +202,15 @@ export function createApiClient(opts: ApiClientOptions = {}) {
     /** Only for a draft made before every finished game was published automatically (version 0). */
     async publishGame(id: string, editToken: string): Promise<GameRecord> {
       return (await request<{ game: GameRecord }>(path(`/games/${enc(id)}/publish`), json("POST", { editToken }), "idempotent")).game;
+    },
+    /**
+     * The creator saves bindings as the game's own (POST /api/games/:id/controls). A
+     * published game gets a new version; a draft stays a draft. An empty object puts back
+     * the usual controls. Errors carry the server's plain message.
+     */
+    async saveControls(id: string, editToken: string, controls: ControlsSpec): Promise<GameRecord> {
+      const body: SaveControlsRequest = { editToken, controls };
+      return (await request<{ game: GameRecord }>(path(`/games/${enc(id)}/controls`), json("POST", body), "unprocessed-only")).game;
     },
     async listGames(limit = 24): Promise<GameRecord[]> {
       return (await request<{ games: GameRecord[] }>(path(`/games?limit=${limit}`), json("GET"), "idempotent")).games;

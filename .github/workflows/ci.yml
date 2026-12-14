@@ -21,7 +21,8 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # The suite took 13 to 17 minutes before the feedback round added its tests; 20 was too close.
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
 
