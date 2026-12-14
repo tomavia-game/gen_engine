@@ -10,63 +10,80 @@
     "enm_moss_slime",
     "enm_jelly_slime"
    ],
-   "why": "The sludge slime fits the marsh directly, while the moss and jelly slimes have recognizable green hopping blobs."
+   "why": "The sludge is native to the swamp, while the mossy and jelly variants also read as soft green slimes."
   },
   "enemy:reed_stalker": {
    "ok": [
-    "enm_vine_lurker"
+    "enm_fb_bog_thing"
    ],
-   "why": "Its camouflaged plant body reads as something that could rise from the marsh reeds."
+   "why": "Its hunched body of dripping mud and reeds has the stalker’s distinctive glowing eyes."
   },
   "enemy:ink_moth": {
    "ok": [
-    "enm_lantern_moth"
+    "enm_dusty_moth"
    ],
-   "why": "The moth has the right wing and body silhouette even without the dripping ink."
+   "why": "Its dark, papery wings give it a convincing ink-moth silhouette even without visible drips."
   },
   "enemy:paper_wraith": {
    "ok": [
-    "enm_ghost_flicker"
+    "enm_ghost_mail_carrier"
    ],
-   "why": "The sheet ghost has a thin, trailing form that can read as haunted paper."
+   "why": "The ink-dripping postal ghost reads as a letter-haunting shooter, though its body is not made of paper."
   },
   "proj:paper_wraith": {
-   "ok": [],
-   "why": "None of the shots resembles a torn letter or a spectral paper scrap."
+   "ok": [
+    "prj_envelope_shot",
+    "prj_paper_dart"
+   ],
+   "why": "A flying envelope reads immediately as mail, and the ink-lined dart looks like a letter folded to throw."
   },
   "enemy:seal_golem": {
    "ok": [],
-   "why": "The golems have visible rock, lava, sand or cookie bodies that a hue shift would not turn into sealing wax."
+   "why": "None of the golems has a sealing-wax body; even the molten-looking brute is visibly cracked obsidian."
   },
   "enemy:mill_rat": {
    "ok": [
     "enm_dungeon_rat"
    ],
-   "why": "The grey rat with red eyes directly matches the mill vermin."
+   "why": "The grey rat has the specified red eyes and an unadorned chaser silhouette."
   },
   "enemy:inkwell": {
-   "ok": [],
-   "why": "None of the spawners has the vessel shape of a cracked inkwell."
+   "ok": [
+    "enm_inkpot"
+   ],
+   "why": "The tipped glass pot with black ink spilling from its neck is recognizable as the living inkwell."
   },
   "boss:the_unread": {
-   "ok": [],
-   "why": "Even the floating eye has tentacles rather than the defining mass of swirling envelopes."
+   "ok": [
+    "bos_letter_swarm"
+   ],
+   "why": "The swirling unopened envelopes surrounding one glowing eye match the boss’s defining features."
   },
   "proj:the_unread": {
-   "ok": [],
-   "why": "None of the projectiles reads as mail or an envelope."
+   "ok": [
+    "prj_envelope_shot"
+   ],
+   "why": "The sealed envelope looks like a single piece of unopened mail flung from the swarm."
   },
   "npc:postmaster_ode": {
-   "ok": [],
-   "why": "Neither the owl mentor nor the uniformed humans would be recognizable as a badger postmaster."
+   "ok": [
+    "npc_badger_postmistress"
+   ],
+   "why": "The spectacles, postal apron and stack of letters identify this badger as the village postmaster."
+  },
+  "npc:baker_fen": {
+   "ok": [
+    "npc_rabbit_shopkeeper"
+   ],
+   "why": "The apron and wicker basket make the plump village rabbit a plausible baker selling wares."
   },
   "npc:hermit_sedge": {
    "ok": [],
-   "why": "Neither the patch-cloaked human nor the marsh frog has the long-billed silhouette of a heron."
+   "why": "None of the marsh elders or cloaked hermits has a heron’s bill or long-legged bird silhouette."
   },
   "npc:miller_ghost": {
    "ok": [],
-   "why": "The translucent figures read as human ghosts rather than an old mole miller."
+   "why": "None of the translucent villagers is recognizable as a mole miller."
   },
   "item:letter_fen": {
    "ok": [
@@ -107,8 +124,10 @@
    "why": "None depicts a heart-shaped baked good; the heart icons lack any sign of bread."
   },
   "item:flare_kit": {
-   "ok": [],
-   "why": "Neither the plant bundles nor the toolboxes depict bundled signal flares."
+   "ok": [
+    "itm_flare_canister"
+   ],
+   "why": "The red signal canister and fizzing tip clearly identify the kit’s contents."
   },
   "item:cellar_key": {
    "ok": [
@@ -127,28 +146,61 @@
    "ok": [
     "wpn_lantern_on_pole"
    ],
-   "why": "The hanging lantern and short grip make the swinging light immediately recognizable."
+   "why": "The short pole provides a grip for swinging an actual hanging lantern."
   },
   "weapon:spark_toss": {
-   "ok": [],
-   "why": "The held tools and guns would show a physical weapon instead of a small conjured spark."
+   "ok": [
+    "wpn_spark_orb",
+    "wpn_sun_orb"
+   ],
+   "why": "The trailing ember is the clearest handheld spark, while the radiant orb also reads as throwable light."
   },
   "proj:spark_toss": {
    "ok": [
+    "prj_spark_bolt",
     "prj_fireball"
    ],
-   "why": "A small trailing ball of fire reads as a tossed spark."
+   "why": "The gold-tailed bolt looks like a tossed spark, and a small trailing fireball preserves that effect."
   },
   "weapon:flare_burst": {
    "ok": [],
-   "why": "None of the held weapons depicts a bright flare itself."
+   "why": "None of the held sprites depicts a bright flare or a recognizable signal-flare launcher."
   },
   "proj:flare_burst": {
    "ok": [
+    "prj_spark_bolt",
     "prj_fireball",
-    "prj_rocket"
+    "prj_sun_orb_shot"
    ],
-   "why": "The fireball conveys the bright burst, while the rocket’s orange trail can read as a flying signal flare."
+   "why": "The bright trailing spark best suggests a moving flare, while the fireball and radiant orb can depict its burning burst."
   }
- }
+ },
+ "updates": [
+  {
+   "date": "2026-12-14",
+   "promptHash": "a9b4b294bdf9d135f7b482862048d935ccaeed0b80e7d752c7feb5a0a14e5e71",
+   "slots": [
+    "enemy:marsh_slime",
+    "enemy:reed_stalker",
+    "enemy:ink_moth",
+    "enemy:paper_wraith",
+    "proj:paper_wraith",
+    "enemy:seal_golem",
+    "enemy:mill_rat",
+    "enemy:inkwell",
+    "boss:the_unread",
+    "proj:the_unread",
+    "npc:postmaster_ode",
+    "npc:baker_fen",
+    "npc:hermit_sedge",
+    "npc:miller_ghost",
+    "item:flare_kit",
+    "weapon:lantern_swing",
+    "weapon:spark_toss",
+    "proj:spark_toss",
+    "weapon:flare_burst",
+    "proj:flare_burst"
+   ]
+  }
+ ]
 }

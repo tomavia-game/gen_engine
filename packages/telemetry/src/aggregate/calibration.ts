@@ -17,7 +17,7 @@ import { baselineKey, type Baseline, type Baselines } from "./baseline";
 import { humanView, type EpochMap } from "./epoch";
 import { histQuantile, histMerge, type Hist } from "./hist";
 import {
-  bossStats, confidenceAcross, difficultyOf, finished, kindOf, passesFloors, stageRefs, type Difficulty,
+  bossStats, confidenceAcross, difficultyOf, finished, humanOk, kindOf, passesFloors, stageRefs, type Difficulty,
 } from "./summary";
 import { countQuartiles, isoTime, listQuantile, listQuartiles, ratio, sig3 } from "./util";
 
@@ -41,12 +41,19 @@ export interface PlayedGame {
   base: Baseline | null;
 }
 
-/** Every game's people's play in its latest content epoch, with its baseline; sorted by game id. */
+/**
+ * Every game's people's play in its latest content epoch, with its baseline; sorted by game id.
+ *
+ * The one place that decides which games count across games: lessons, the calibration's rows
+ * and the blocks G acts on all read this list. A game is in it only when its own confidence is
+ * "ok" (`humanOk`: TELEMETRY_LIMITS.minSessionsForConfidence sessions AND minPeopleForConfidence
+ * people), so one sender's sessions, or a game few people played, never move a cross-game number.
+ */
 export function playedGames(accs: readonly GameAcc[], baselines: Baselines = {}, epochs: EpochMap = {}): PlayedGame[] {
   const out: PlayedGame[] = [];
   for (const acc of accs) {
     const view = humanView(acc, epochs[acc.game]);
-    if (!view || view.v.began <= 0) continue;
+    if (!view || !humanOk(view.v)) continue;
     const withBase = view.versions.find((n) => baselines[baselineKey(acc.game, n)]);
     out.push({
       game: acc.game, version: view.version, epoch: view.epoch, versions: view.versions,

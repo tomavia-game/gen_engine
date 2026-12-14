@@ -7,6 +7,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { AssetManifest, PipelineHost } from "@gen/spec";
+import { refsHost } from "./refs";
 
 /** Not a real CDN: bundles are measured, never served, so their library URLs only need a stable base. */
 export const LIBRARY_BASE = "https://library.invalid/lib";
@@ -17,8 +18,14 @@ export function loadManifest(repo: string): Promise<AssetManifest> {
   return (manifest ??= readFile(path.join(repo, "library/manifest.json"), "utf8").then((t) => JSON.parse(t) as AssetManifest));
 }
 
-export function makeHost(env: Record<string, string | undefined>, repo: string, assetsDir: string): PipelineHost {
+/**
+ * With EVALS_REFS or EVALS_REFS_SAVE in `env` the host gets the reference methods (refs.ts); without them it has
+ * none, exactly as before references existed. `refStats.offered` is set to the cards handed to the pipeline.
+ */
+export function makeHost(env: Record<string, string | undefined>, repo: string, assetsDir: string, refStats?: { offered: number }): PipelineHost {
+  const refs = refsHost(env, refStats);
   return {
+    ...refs,
     env,
     cdnBase: LIBRARY_BASE,
     loadLibrary: () => loadManifest(repo),

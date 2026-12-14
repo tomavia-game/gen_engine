@@ -78,7 +78,9 @@ function nearBed(g: Game): Entity | null {
   let best: Entity | null = null;
   let bd = BED_NEAR * BED_NEAR;
   for (const e of g.d.state.entities as Entity[]) {
-    if (e.kind !== "object" || !e.alive || e.gone || (e.variant !== "bed" && e.variant !== "safehouse")) continue;
+    // A hidden bed (a secret not yet revealed) takes no press: offering it held a night-time player at it for good
+    // (ice-shelf, study round A: a bunk written hidden beside the bed the player built).
+    if (e.kind !== "object" || !e.alive || e.gone || e.obj?.hidden || (e.variant !== "bed" && e.variant !== "safehouse")) continue;
     const d = (e.x - p.x) ** 2 + (e.y - p.y) ** 2;
     if (d < bd) (bd = d), (best = e);
   }

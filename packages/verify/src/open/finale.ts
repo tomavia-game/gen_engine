@@ -101,11 +101,17 @@ export function finaleSeal(s: Shape): FinaleSeal | null {
   const inRegion = (st: Quest["stages"][number]) => [st.objective.ref, st.objective.to].some((id) => regionOf(s, id) === region);
   const firstThere = finale.stages.findIndex(inRegion);
   const lead: Quest = { ...finale, rewards: [], stages: finale.stages.slice(0, Math.max(0, firstThere)) };
+  const keys: string[] = [];
   for (const q of [...story, lead]) {
     const given = [...q.rewards, ...stageActions(q)].filter((a) => a.do === "give_item" || a.do === "spawn_item").map((a) => a.ref);
     const made = q.stages.filter((st) => st.objective.type === "collect" || st.objective.type === "craft").map((st) => st.objective.ref);
-    const key = [...given, ...made].find((id) => idle.has(id));
-    if (key) return { region, ways, gate: { kind: "key", ref: key, n: 1 }, by: "key" };
+    for (const id of [...given, ...made]) if (idle.has(id) && !keys.includes(id)) keys.push(id);
+  }
+  if (keys.length) {
+    // Of several idle keys the one named for the place (the Tower Keycard for the Customs Tower), else the first handed out.
+    const words = new Set(region.split("_").filter((w) => w.length >= 4));
+    const key = keys.find((id) => id.split("_").some((w) => words.has(w))) ?? keys[0]!;
+    return { region, ways, gate: { kind: "key", ref: key, n: 1 }, by: "key" };
   }
   const read = new Set<string>();
   for (const r of s.regions) for (const c of r.connections) if (c.gate?.kind === "flag") read.add(c.gate.ref);

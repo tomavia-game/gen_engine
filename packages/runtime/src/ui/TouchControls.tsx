@@ -22,7 +22,7 @@ import { TOUCH_TUNING } from "../input/bindings";
 import { actionName, interactTarget } from "./labels";
 import { ItemIcon } from "./play/Status";
 import type { Action } from "../input/bindings";
-import { stickSides, touchButtonStyle, touchOptions, type TouchLayoutOptions } from "./touchPlace";
+import { stickSides, touchButtonStyle, touchFitSize, touchOptions, type TouchLayoutOptions } from "./touchPlace";
 
 /** Stick radius in em; must match .gx-stick in styles.ts. */
 const STICK_R_EM = 4.2;
@@ -145,7 +145,7 @@ function TouchButton({ b, at, big, primary, touch }: { b: BtnSpec; at: [number, 
     <button
       type="button"
       className={`gx-tbtn${big ? " is-big" : ""}${primary ? " is-primary" : ""}${down ? " is-down" : ""}${cooling ? " is-cool" : ""}${b.context ? " is-context" : ""}`}
-      style={touchButtonStyle(at, !!big, touch)}
+      style={fitStyle(touchButtonStyle(at, !!big, touch), touch, !!game?.twinStick)}
       aria-label={b.label}
       onPointerDown={(e) => {
         e.currentTarget.setPointerCapture(e.pointerId);
@@ -165,6 +165,12 @@ function TouchButton({ b, at, big, primary, touch }: { b: BtnSpec; at: [number, 
       {!big ? <span className="gx-tbtn-label">{b.label}</span> : null}
     </button>
   );
+}
+
+/** A button's style with the font size that keeps large buttons on screen (`touchFitSize`); unchanged otherwise. */
+export function fitStyle(style: Record<string, string>, touch: TouchLayoutOptions, twin: boolean): Record<string, string> {
+  const fontSize = touchFitSize(touch, twin);
+  return fontSize ? { ...style, fontSize } : style;
 }
 
 /** Slot centres in em from the bottom-right safe corner. Spaced so no two buttons overlap. */
