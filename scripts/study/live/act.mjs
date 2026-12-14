@@ -254,6 +254,8 @@ export class Player {
           if (e.state === "intro" && !this.seen.boss.has(e.ref)) {
             this.seen.boss.add(e.ref);
             add(`boss_${e.ref}`, e.bark);
+            // --boss-touch: walk into it during its first seconds, once per boss (see touchBoss).
+            if (this.h.opts.bossTouch !== false) this.touch = { ref: e.ref, intro: e.tick ?? s.tick, hurt: 0, hits: 0, phase: "approach" };
           } else if (e.state !== "intro") add(`boss_${e.state}`, `${e.ref} phase ${e.phase}${e.bark ? `: ${e.bark}` : ""}`);
           break;
         case "wave":
@@ -309,10 +311,18 @@ export class Player {
             this.death(s.mode === "dead" ? s : p);
           }
           break;
+        case "player_hurt":
+          if (this.touch?.phase === "touching") {
+            this.touch.hurt += e.dmg ?? 0;
+            this.touch.hits++;
+          }
+          break;
         case "respawn":
           // A respawn with no death before it is a hazard touch or a fall into a pit: some health lost and
           // put back on the last safe ground (player/common.ts). Listed apart from deaths.
-          if (e.tick - (this.lastDeathTick ?? -1e9) > 600) {
+          // One touch can put the player back twice in a row: one touch per health loss, merged within a second.
+          if (e.tick - (this.lastDeathTick ?? -1e9) > 600 && e.tick - (this.lastHazardTick ?? -1e9) > 60) {
+            this.lastHazardTick = e.tick;
             const hz = { tick: e.tick, sim: this.h.simSec(s), area: s.area, from: p.x !== undefined ? [+p.x.toFixed(1), +p.y.toFixed(1)] : null, to: [+e.x.toFixed(1), +e.y.toFixed(1)], hp: `${Math.round(s.hp)}/${s.maxHp}` };
             (this.h.run.hazards ??= []).push(hz);
             this.h.log({ kind: "hazard", ...hz });
@@ -320,6 +330,7 @@ export class Player {
           }
           break;
         case "end":
+          this.endEvent = e;
           break;
         default:
       }
@@ -371,8 +382,18 @@ export class Player {
         }
         case "won":
         case "lost":
-          add(`ending_${s.mode}`, await this.text());
-          this.ended = true;
+          // Recorded by the ending capture below (the sim's end event, or this mode without one).
+          this.endEvent ??= { t: "end", result: s.mode, text: "", tick: s.tick };
+          break;
+        case "title":
+          // Back on the title after an ending: the game restarted behind the end card.
+          if (p.mode === "won" || p.mode === "lost" || this.endEvent) {
+            const f = { tick: s.tick, sim: h.simSec(s), what: "the game restarted after the end card (back on the title)" };
+            h.run.restartAfterEnd = f;
+            h.log({ kind: "finding", ...f });
+            add("restarted_after_end", f.what);
+            this.ended = true;
+          }
           break;
         case "menu":
           if (!this.seen.menu.has(s.o?.menu)) {
@@ -392,6 +413,7 @@ export class Player {
     }
     this.prev = s;
     for (const [name, note] of beats.slice(0, 4)) await h.shot(name, note);
+    if (this.endEvent && !this.ended) await this.ending(this.endEvent);
     for (const [name, note] of beats.slice(4)) h.record(name, note, "", s);
     // The help panel and the map once each, early, as a curious person would open them.
     if (s.mode === "playing" && !this.seen.help && h.simSec(s) > 20) {
@@ -415,6 +437,26 @@ export class Player {
     if (s.mode === "playing" && !this.seen.pause && h.simSec(s) > 60) {
       this.seen.pause = true;
       await this.peek("Escape", "pause_menu");
+    }
+  }
+
+  /**
+   * The game ended (the sim's end event): press nothing (the page blocks the script's keys from that event
+   * on, page.mjs), let the end card come up fully, take it with the DOM pass, keep its text, and end the run.
+   */
+  async ending(e) {
+    const { h } = this;
+    this.ended = true;
+    await h.keys.release().catch(() => {});
+    await h.page.waitForTimeout(1500);
+    const s = await h.S();
+    const text = await this.text();
+    h.run.ending = { result: e.result, endText: e.text ?? "", title: e.title ?? "", card: text, tick: e.tick ?? s?.tick, sim: +(((e.tick ?? s?.tick ?? 0)) / 60).toFixed(1), modeAtShot: s?.mode };
+    h.log({ kind: "ending", ...h.run.ending });
+    await h.shot(`ending_${e.result}`, text, { raw: true });
+    if (s && s.mode === "title") {
+      h.run.restartAfterEnd = { tick: s.tick, sim: h.simSec(s), what: "the game restarted after the end card (back on the title)" };
+      h.log({ kind: "finding", ...h.run.restartAfterEnd });
     }
   }
 
@@ -536,6 +578,8 @@ export class Player {
     // Running from the law is not a fight unless the step says so.
     const fleeing = s.o?.wanted > 0 && !/defeat|fight|take down|kill|shoot|destroy|clear/i.test(s.guide?.text ?? "");
     this.note(s, foe, tgt);
+    // --boss-touch: the first seconds after a boss's intro, walk into its body to answer "does touching it hurt".
+    if (this.touch && this.touch.phase !== "done") return this.touchBoss(s);
     // A telegraphed attack about to land where the player stands: step out of it (after the reaction delay).
     const threat = !s.o?.vehicle && this.threat(s);
     if (threat) return this.evade(s, threat);
@@ -642,6 +686,48 @@ export class Player {
     }
     if (near && near.d < 2.4 && near.los) return this.fight(s, near);
     return s.view === "side" ? this.sideMove(s, f) : this.walk(s, { area: s.area, x: f.x, y: f.y });
+  }
+
+  /**
+   * Walk into the boss's body right after its intro (before its first attack ends) and hold there a moment:
+   * a merge fault once left bosses harmless by touch until their first attack ended. Records health before
+   * and after, the damage events while touching, the sim time since the intro and the boss's phase.
+   */
+  async touchBoss(s) {
+    const { h } = this;
+    const T = this.touch;
+    const boss = s.near.find((n) => n.kind === "boss" && n.ref === T.ref) ?? s.near.find((n) => n.kind === "boss");
+    const since = ((s.tick - T.intro) / 60).toFixed(2);
+    const finish = (result) => {
+      T.phase = "done";
+      const rec = { boss: T.ref, result, hpBefore: T.hp0 ?? Math.round(s.hp), hpAfter: Math.round(s.hp), damage: T.hurt, hits: T.hits, sinceIntro: +since, touchedAt: T.at ?? null, bossPhase: s.boss ? `${s.boss.phase + 1} of ${s.boss.phases}` : "", bossHp: s.boss ? `${s.boss.hp}/${s.boss.maxHp}` : "", bossTells: boss?.tel ?? 0, tick: s.tick, sim: h.simSec(s) };
+      (h.run.bossTouches ??= []).push(rec);
+      h.log({ kind: "boss-touch", ...rec });
+      return h.shot(`boss_touch_${T.ref}`, `${result}: health ${rec.hpBefore} -> ${rec.hpAfter}, ${T.hits} hit(s) for ${T.hurt} while touching, ${since} s after the intro`);
+    };
+    if (!boss || s.mode !== "playing") {
+      if ((s.tick - T.intro) / 60 > 8) return finish(boss ? "could not reach it (not playing)" : "the boss was not in sight within 8 s of its intro");
+      return s.view === "side" ? this.wander(s) : h.waitTicks(10);
+    }
+    const reach = Math.max(boss.w ?? 1, boss.h ?? 1) / 2 + 0.5;
+    if (T.phase === "approach") {
+      if (T.hp0 === undefined) T.hp0 = Math.round(s.hp);
+      if (boss.d <= reach) {
+        T.phase = "touching";
+        T.at = +since;
+        T.from = s.tick;
+        T.hp0 = Math.round(s.hp);
+      } else if ((s.tick - T.intro) / 60 > 6) return finish(`could not reach its body within 6 s (stopped ${boss.d} tiles away)`);
+    }
+    // Keep pushing into it, no attack.
+    const dx = boss.x - s.x, dy = boss.y - s.y;
+    await h.keys.hold(s.view === "side" ? [dx > 0 ? "KeyD" : "KeyA"] : this.dirKeys(s, dx, dy));
+    await h.waitTicks(10);
+    if (T.phase === "touching" && (s.tick - T.from) / 60 >= 1.5) {
+      await h.keys.release();
+      const n = await h.S();
+      return finish(T.hurt > 0 || (n?.hp ?? s.hp) < T.hp0 ? "touching it hurt" : "touching it did NOT hurt");
+    }
   }
 
   /** What the player is about to do, kept for the stuck report (and logged each slice with --trace). */
