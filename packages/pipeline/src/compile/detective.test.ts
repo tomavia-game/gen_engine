@@ -7,7 +7,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { runStatic } from "@gen/verify";
+import { runStatic, verify } from "@gen/verify";
 import { compile, type Authoring } from "./compile";
 
 function authored(): Authoring {
@@ -35,4 +35,11 @@ describe("the detective case", () => {
     const names = r.spec.dialogues.find((d) => d.id === "ada")!.nodes.find((n) => n.id === "name_guest")!;
     expect(names.choices.filter((c) => c.do.some((a) => a.do === "lose")).length).toBe(2);
   });
+
+  it("the verify bot questions the guests in order, reveals the First Draft and wins by naming Nell", async () => {
+    const { spec } = compile(authored());
+    const { report } = await verify(spec, { seeds: [spec.meta.seed], noBalance: true });
+    expect(report.playtests.map((p) => p.outcome)).toContain("won");
+    expect(report.issues.filter((i) => i.code === "playtest.softlock")).toEqual([]);
+  }, 120_000);
 });
