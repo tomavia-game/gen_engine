@@ -65,6 +65,24 @@ Read on the visuals stream's tip `de861152` (its diff from the merged tree). No 
 | f7 | A state image is used without checking its background, that it is not empty, or that its outline is near the base sprite's | Before `PIPELINE_STATE_IMAGES` is switched on anywhere (it ships off): reject and fall back to the stand-in | B |
 | f8 | A frame hitch when a wreck is first baked; textures held after a cache clear; a temporary script left in the tree | The script is removed now; the other two are Milestone 2 | B |
 
+### Part d: the regional stream's tip (waves, the ladder, text, intake)
+
+Read on `30accc67` (its difference from `a79490b2`) before it was merged. Found sound: determinism, the wave and boss bookkeeping across saves, the claim behind the one re-recorded request hash (exactly three unanswered open-world lines leave a side-view game's requests), every spec change additive, the narrow lock opening strictly narrower than the old one, a bot that reads nothing a player cannot see.
+
+| # | Finding | Ruling | Owner |
+|---|---|---|---|
+| d1 | Fifteen real titles that are also ordinary phrases are protected only when they stand alone, so a real sequel's name (the title plus one more word) passes the check and the renamer | **Before the push.** No exemption by position: the title-cased phrase is protected wherever it stands. What the issue behind it was about is the replacement: a plain stand-in ("Autumn Moon Stag"), never invented syllables | L |
+| d2 | Words such as "on my own" or "the only person" in a prompt put a line into the brief as a binding choice of the creator: no companions, allies, rivals, shopkeepers or crowds. The creator never saw or chose it | **Before the push: out of Milestone 1.** It returns as an answer the creator sees on the sheet | L |
+| d3 | The repair that removes a conversation's spent quest advance removes one that does work when the talk stage is not the current stage, and its warning says the engine ignores the action, which is false there | **Before the push.** Only when the stage current at that moment is that person's own talk stage; a test for the other order | L |
+| d4 | An arena's boss is now held until the last wave is cleared, in every game whose existing fields meet the condition; one wave enemy that cannot be killed keeps the boss away for good | Milestone 2 (the same risk a survive stage always had). The stored games that meet the condition are named in the stream's doc; the two live published games do not | L |
+| d5 | A held boss can deal contact damage on the frame it appears, to a player standing on its spawn point, with no tell | **Before the push** (a fairness floor): no contact damage until the intro has shown for at least `FAIR.minTell`; a test | L |
+| d6 | A door that is opened by its own use is now gated by the flag its own use sets, so it can never be used | In the tip if small, with a test | L |
+| d7 | An empty chest is now a blocking error, and a ladder cut can create one with no rung that mends it | **Before the push**: the chest fill runs after every cut, or the code is a warning again | L |
+| d8 | The last survive stage is given the waves of every wave region | In the tip if small: its own region's | L |
+| d9 | The repair of a choice that decides nothing can turn a mercy or flavour option into a loss on a word list alone, and the creator is not told | In the tip if small: an option loses only when the win text or the solution names another as right; every repair is a line the creator reads | L |
+| d10 | Text repairs rewrite or cut inside names ("Jumping Jack", "the Letter in a Bottle"); a cut quest's ordinary title makes the text pass drop sentences | In the tip if small: the spec's own names are never rewritten or cut | L |
+| d11 | The sim writes some instructions differently for every published game (a boss who is a person, place nouns, honorifics, plurals) | Accepted: text only | |
+
 ## The reports, as written
 
 ### Part a
@@ -363,3 +381,116 @@ I found no blockers: nothing throws, nothing draws an invisible vehicle, and old
 - **G:** a missing state ships with a `visual.state_uncovered` issue (`plan.ts reconcileVisualIssues`), and a directional class wreck is counted only when it really is directional (`isDirectionalWreck`).
 - **Explosions:** the explosion and `destruct` events of the same tick are de-duplicated in 3D (`fx.ts` `claimed`/`remember`) and in 2D (`vehfx.ts` `BlastClaims`).
 - **Stand-in counted as matched:** I found no case of a stand-in being counted as matched, apart from finding 2.
+
+### Part d
+
+Review of a79490b2..30accc67, read from git only, at 30accc67.
+
+FINDINGS, MOST SEVERE FIRST
+
+1. MAJOR: the protected-names list is weaker for 15 real titles. CONFIRMED.
+packages/design/src/names.ts:134-150 (COMMON_PHRASE_NAMES), 185 (these names are taken out of the case-sensitive matchers), 201-210 (standsAlone).
+- The 15 titles are the keys of `COMMON_PHRASE_NAMES` in that file.
+- They now count only when they stand alone. A capitalised word straight after them, or before them (other than The/A/An/Play/Like/In/From/Of), exempts them. None of them is also in PROTECTED_NAMES (the one at line 15 is a comment).
+- Scenario: a real sequel's title (one of the fifteen followed by one more capitalised word), or one of them inside a longer place name, passes `findProtectedNames` and `renameProtected` (packages/pipeline/src/protected.ts:60-63) and can ship.
+- This breaks the CLAUDE.md rule "No existing intellectual property in game text". Only one name of round A (#107) needed the exemption. Most of the 15 are distinctive titles, not ordinary phrases.
+
+2. MAJOR: "I am alone" detection fires on common prompts, and its line is sent to the brief as a binding choice. CONFIRMED by reading the code; not run.
+packages/pipeline/src/stages/solitary.ts:10 (ALONE regex), stages/intake.ts:113, run.ts:143-147, compile/compile.ts:1005.
+- The regex matches "on my own" and "by myself" ("a game I can play on my own"), and "the only person"/"the last human" ("I'm the only person who can save the kingdom").
+- When it fires:
+  - SOLITARY_PREFERENCE is added to `preferences`. preferencesBlock (prompts/preferences.ts:40) renders it under "The creator chose these on the design sheet; they are binding". It tells the brief model: no companions, allies, rivals, shopkeepers or crowds.
+  - Compile adds a manual checklist line.
+- The creator never sees or confirms any of this on the sheet. An ordinary RPG prompt loses its cast.
+- This is a prompt change on the default models' path, triggered only by prompt words. The identity test ("a test game") does not cover it.
+
+3. MAJOR (still present; the code is unchanged in this range): `dropSpentAdvances` removes advances that do work. CONFIRMED.
+- packages/verify/src/spent.ts:30-46 flags any advance_quest Q in the conversation of an NPC named by ANY talk stage of Q, whatever the stage index. packages/pipeline/src/compile/spent.ts:11-19 deletes it.
+- The sim does run such an advance when it fires on the stage that was current when the conversation opened, if that stage is not a played one (packages/sim/src/logic/dialogue.ts:118-130; PLAYED = defeat/survive/defend/clear).
+- With stages [collect letter, talk Ode], Ode's advance passes stage 0. Compile deletes it, and the warning text ("the engine ignores this action") is false.
+- The only test (packages/pipeline/src/compile/spent.test.ts) covers just the case where the talk stage is stage 0.
+- Outcome:
+  - If the letter has no other source: the solver reports quest.stage_unreachable (an error) and the ladder cuts or fails the job honestly.
+  - If it has a source: the game ships with Ode's line ("here it is") no longer doing anything, and the player must find the letter.
+- The creator is not told: compile repairs are not in `creatorChanges`, which diffs against `built.spec` (repair.ts:216, 834).
+
+4. MAJOR (published games, not behind a new field): already-published arena games change how they play. CONFIRMED for the code path; I could not check the stored games.
+- packages/worldgen/src/top/arena.ts:108-116 marks the boss spawn dormant when all of these hold:
+  - layout is top_arena;
+  - region.boss and region.waves are set, and region.enemies is not empty;
+  - the waves beat comes before the boss beat.
+- Every one of those fields already exists, so any published game that meets this changes on its next load. The boss is absent during the waves and spawns when the last wave is cleared (packages/sim/src/logic/waves.ts:63-64; area.ts:73 on later visits).
+- No RNG draws were added, so geometry is unchanged. What changes is when the boss enters and whether it fights alongside the waves.
+- New risk for such a game: the last wave only ends when every spawned enemy is dead (waves.ts:56-68). Before, a game won by "defeat the boss" could be won with a stray wave enemy still alive (stuck, or a turret, which never hunts: waves.ts:86). Now the boss never appears and the game soft-locks. UNCONFIRMED whether any stored game has such an enemy.
+- The claim that only one stored game is affected (pumpkin-watch) cannot be checked from the repo, because stored games live outside it. Only the docs/study bundles are present: pumpkin-watch matches the condition; sky-shepherd is also top_arena but I did not check its beat order.
+
+5. MINOR: a held boss can hit the player on the frame it appears, with no tell. CONFIRMED by reading.
+- spawnBoss sets e.dmg = contact and no spawnT (boss/machine.ts:52-56). The boss spawns in logicTick, after contactDamage, at waves.ts:64.
+- On the next tick, updateBoss moves it from dormant to intro, but dmg is only zeroed inside the "intro" case on the tick after that (machine.ts:168-183). contactDamage (combat/damage.ts:215-245) runs between the two.
+- If the player stands on the boss's spawn point when the last wave dies (likely, since the waves are fought in the same arena), they take contact damage and knockback without a telegraph. That breaks the "nothing hostile appears on top of the player" floor.
+- Fix: give the woken boss spawnT, or zero dmg in startFight.
+
+6. MINOR: the story-door gate (#66) can lock a door behind itself. CONFIRMED in compile and solver; whether the ladder recovers is UNCONFIRMED.
+- packages/pipeline/src/compile/storydoors.ts:12-23 gates every door that any rule, stage `then` or conversation `open`s.
+- When the `open` is fired by interacting with that same door (a rule on interact, or a stage whose objective is to use the door), the door can no longer be used: canUse needs no gate (sim/objects/index.ts:207), and the solver also needs the gate open (solver/search.ts:216-221). So the flag is never set.
+- The job then depends on the ladder's open_here removing the gate again. Its creator line would describe a flag gate the creator never wrote.
+
+7. MINOR: chests with no item are now a blocking error, with no code fix in the ladder. Whether any rung removes such chests is UNCONFIRMED.
+- packages/verify/src/codes.ts:52 makes object.chest_empty severity "error" for a chest with neither item nor flag; fixes.ts:31 counts it as blocking.
+- `pruneDangling` blanks objects[i].item when an item is cut (compile/prune.ts, else-branch near line 85). A ladder step that removes an item can therefore create this error itself.
+- A decorative empty chest that used to ship harmlessly now fails the job unless the model rounds fix it.
+
+8. MINOR: the #108 rule can make the last survive stage demand waves from every wave region. CONFIRMED in code.
+- packages/pipeline/src/compile/waves.ts:52-56 gives the main quest's last survive stage all waves left across EVERY wave region (the pool sums all regions).
+- In a game with waves in two regions, "Survive N waves" in one region then needs the other region's waves too. The sim only ends the stage early once no waves remain anywhere (sim/logic/quests.ts:96-100).
+- If the second region is reached only after this quest step, the stage stalls. The bots would catch it, so the job ladders or fails rather than shipping, but it is a regression for multi-region wave games.
+
+9. MINOR: the deciding-choice repair (pre-existing, unchanged here) can turn a flavour or mercy choice into a loss, and the creator is not told. CONFIRMED.
+- packages/pipeline/src/compile/deciding.ts:19: the BAD regex includes "escape", "slips", "innocent", "false" and "lost".
+- On the winning quest's choice stage whose outcome flags nothing reads, "Let the fox escape" or "Declare him innocent" become lose options, with only a partial guard when the win text names someone.
+- It never leaves every option losing: decide() returns null when all options are bad.
+- Its change is a compile repair or a ladder fix note, not a `creatorChanges` line.
+
+10. MINOR, text:
+- noJump (pipeline/src/text/templates.ts:155) rewrites every "jump" in dialogue, signs, hints and barks of a top-view game without vault. Names get corrupted ("Jumping Jack" becomes "Dodging Jack", "Jump Boots" becomes "Dodge Boots"), and "Jump over the pit" becomes "Dodge over the pit", which is wrong if a roll cannot cross pits.
+- questTitleTemplate (templates.ts:98-100) cuts at the first " in/at/on ", so "Bring the Letter in a Bottle to Ode" becomes "Bring the Letter", which misnames the item.
+- Cut quests' titles are now counted as stale names (verify/src/text.ts:633). An ordinary imperative title ("Talk to Ode") makes the text pass drop any sentence containing it.
+
+11. INFO, published-game text:
+- packages/sim/src/guide/names.ts:19-20 (bossIsPerson) and packages/spec/src/words.ts (ROLES/roleOwned, new PLACE_NOUNS and HONORIFICS, the plural-label rule) change the instructions the sim writes for every published game, open worlds included.
+- These are text only; no mechanics change. Examples: "Defeat Victor Krall", "the Clock Face", "Relay Masts".
+
+CHECKED AND FOUND SOUND
+
+- Determinism (Q2): no Math.random, Date.now, performance.now or new RNG use in sim or worldgen.
+  - The new loops go over arrays (area.spawns, b.spawns) in fixed order.
+  - The worldgen change only sets `dormant` after placement, with no rng draws, so geometry is identical.
+  - The wave code's existing g.rand is untouched.
+- Waves and boss consistency: the worldgen condition (arena.ts:113) and the sim condition (waves.ts:40, waveRegions) both need waves and enemies, so a held boss is always woken.
+  - Save and load: mem.objs.waves.done is persisted, and area.ts:73 respawns the boss.
+  - inject.ts:82-88 only changes verify replays.
+  - Guide targets handle dormant bosses (guide/places.ts:89-91).
+  - verify's bossHeldForWaves (verify/src/waves.ts:184-190) matches the worldgen rule.
+  - FAIR: projectile speed and boss recovery code are untouched; waves end before a held boss arrives, so there are no minion interactions.
+- Default models' path (Q4), confirmed by reading 72808294 and the prompt code:
+  - onboarding.ts:606-609 removes open_world from the structure options only when there is no family and recipe.view === "side". layoutAsked then becomes false, and camera, size and features are no longer asked (onboarding.ts:619-645).
+  - designChoices (pipeline/src/authoring/axes.ts:420-445) turns each asked question into one answer line; regional games get no extra Camera/World size lines (axes.ts:461-467). So exactly three lines leave the side-view requests. top_lanternfox's hash is unchanged, which rules out other shared prompt changes, and the fe3a4937 prompt sentence is fully reverted (no diff under prompts/ except mature.ts).
+  - Other changes that alter prompts outside the fixtures:
+    - the open-world length answer now carries a new hint ("About thirty to forty-five minutes…", onboarding.ts:613; #117). It is deliberate, but no identity test covers open worlds.
+    - the solitary line (finding 2).
+    - mature keywords no longer treat "detective" as policing (prompts/mature.ts:68).
+    - Top-view and "any"-view genres are unaffected, and open worlds still get their camera, size and features lines.
+  - No raw balance numbers were added to prompts or schemas. The minutes in the length hint are length, not balance.
+  - The new compile passes (wave treasure removal, last survive stage, fillEmptyChests, gateStoryDoors, clause clip, solitary checklist) can change a default game's compiled spec when triggered. The fixtures do not trigger them, and their spec hashes are unchanged.
+- Contract (Q9): all spec changes are additive.
+  - New: sentences.ts (splitSentences, firstSentence, endsCutOff, clipText), bossIsPerson, an optional second parameter on bossInSentence, PACE in tuning.ts, and an export in index.ts.
+  - No existing field was renamed or removed, and no existing tuning number changed.
+  - OPEN_LENGTH_MINUTES moved to @gen/design with the same values and is re-exported from axes.ts.
+- Ladder (Q6):
+  - open_here (pipeline/src/stages/locks.ts:25-52) is strictly narrower than the existing openFix and comes before it, so it adds no new way to skip quests. Like openFix it opens flag and quest gates too, including compile's story-door gates.
+  - Creator lines are written for opened ways and doors (changes-lost.ts:119-150) and for cut keys (changes.ts:35-39). Plate and push-block removals and leftover tidies only go to run notes and ladder fixes.
+  - deadLocks never removes a key that a gate, quest, rule or condition still names.
+  - pace (stages/pace.ts) only warns and adds one plain creator line, appended after the 12-line cap.
+  - leftovers re-homes or removes only what this step left behind.
+- Bot (Q7): the hold step reads st.wave.ids, which the HUD view also exposes, and hunts the nearest enemy. lineClear uses tile solidity. Hazard routing only changes path costs. None of it reads hidden timers or dodges perfectly, so it does not make the bot superhuman.
+- Not checked: stored games outside the repo, the open-world acceptance run, and anything that needed running code.
