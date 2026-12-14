@@ -111,4 +111,26 @@ $0.00 of $12 so far.
 
 #### Log
 
-- 08:15 started; 08:40 design written.
+- 08:15 started; 08:20 design written and pushed; four workers started.
+- 08:38 W2 handed in #36; 08:40 W1 handed in #35 and #37; 08:42 W3 handed in #38. Merged with the integration branch (stream K's first milestone and D's promises) at `c839852d`, pushed.
+- 08:57 replay gate on `c839852d` (below). Milestone 1 named to the lead.
+
+### Milestone 1 (`c839852d`, 2026-12-14 08:57 UTC): the four blockers
+
+| Issue | What changed | Test that fails on the old code | Stored game, before -> after |
+|---|---|---|---|
+| #35 | Sim: a conversation's `advance_quest` completes only the stage current when the conversation opened, never defeat/survive/defend/clear (`sim/src/logic/dialogue.ts`). Solver mirrors it. Compile drops the dead action (`compile/spent.ts`); verify warns `quest.action_spent`. | `sim/src/logic/conversation.test.ts`, `verify/src/solver/conversation.test.ts` (three bundles: the first talk advances exactly one stage), `pipeline/src/compile/spent.test.ts` | drowned-archive: won at 76 s without a boss -> the Golem and the Ink Warden are fought (first mid run loses to the Warden, balance softens it, PASS). pumpkin-watch: "Survive 5 waves" skipped -> played; the mid bot stalls in it (FAIL, see below). hotel-heron: "Find the Torn Glove" skipped -> played. |
+| #37 | A collect stage counts what was already handed in for a later deliver stage of the same quest (`quests.ts`, `handedInLater`); the guide stops asking for it. | `conversation.test.ts` (#37 cases); the hotel-heron reproduction in `verify/src/solver/conversation.test.ts` (stuck at stage 3 before, stage 5 now) | hotel-heron: the Fake Pearl handed over early no longer softlocks. |
+| #36 | Verify error `choice.decides_nothing`, warning `choice.label_spoils` (`verify/src/choices.ts`); compile repair and ladder rung `deciding` (`compile/deciding.ts`): wrong options lose with the game's own line, labels lose their bracketed result; a `choices` dynamic stage plays every option. | `verify/src/choices.test.ts`, `verify/src/dynamic/choices.test.ts`, `pipeline/src/compile/deciding.test.ts` (won, won, won before; won, lost, lost after) | hotel-heron: stored spec FAILs with `choice.decides_nothing`; `replay.ts --ladder` repairs it (5 of 5 regions kept) and passes. |
+| #38 | `stages/core.ts`: the genre's challenge beats and the place count the game was written with; trim, bare, spine and last resort keep one core beat per region; `single` is refused; a result that lost the core is not accepted; with no core-keeping pass the job fails with `structure.core_lost` and a sentence the creator reads (F shows it: `creatorReason`, gallery `f0e5ec4c`). | `pipeline/src/stages/core.test.ts` (bare, spine, single, the ladder with a fake verifier, Job.changes) | The study's four-room reconstruction (`data/clockwork-mouse/repro/recon-full.json`, `--ladder --genre precision_platformer`): shipped one arena before; now fails in 83 s with "We could not make the jumps, hazards, moving platforms and climbs in Pendulum Hall, Gear Works and Weight Shaft playable, so we stopped instead of giving you a single Clock Face. Try again, or ask for a shorter or easier game." Making that climb pass needs G's #53 (the boss lost with minions). |
+
+#### Replay gate on `c839852d` against `main-before.tsv`
+
+21 unchanged, 12 broken. Ten of the twelve are open worlds and come from stream K's new checks merged from the integration branch (`open.finale_open`, `open.key_opens_nothing`, `open.win_not_finale`, `playtest.open_finale_no_win`): K's lines, not ours. Ours:
+
+| Line | Now | Class | Reason |
+|---|---|---|---|
+| hotel-heron seed 110167165 | FAIL `choice.decides_nothing` | the game was wrong, the old code could not see it | Every accusation won (#36). The ladder's `deciding` rung repairs the stored spec and it passes. |
+| pumpkin-watch seed 1019838583 | FAIL `playtest.softlock` | (a) winnable; the bot stalls | "Survive 5 waves" is played for the first time. A bot run with default options clears it at 130 s and wins at 145 s; the gate's mid run reports no progress for 90 s. W1 is finding out why (wave pacing against the softlock window, or the boss standing live in the arena, #68). Not accepted until explained. |
+
+Every other stored regional game (20, of which 18 carried the #35 pattern) still passes with its second stage now really played; where the first mid run now loses a boss it used to skip (four seasons, drowned-archive), the balance pass softens it and the rerun wins, as it already did for clockwork-mouse. No stored game became unwinnable (class b): W1 is running the solver over every stored spec to confirm.
