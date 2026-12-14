@@ -1,0 +1,66 @@
+{
+ "job": "fb_street_beach_sidewalk",
+ "group": "fb_street",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_fb_beach_sidewalk",
+   "kind": "texture",
+   "name": "Beach Sidewalk",
+   "tags": [
+    "beach",
+    "sidewalk",
+    "texture",
+    "seamless",
+    "street",
+    "sun",
+    "bleached",
+    "driftwood",
+    "boardwalk",
+    "top view"
+   ],
+   "desc": "Seamless sidewalk texture for beach: sun-bleached driftwood boardwalk planks with sand in the gaps.",
+   "biomes": [
+    "beach"
+   ],
+   "file": "texture/beach/tex_fb_beach_sidewalk.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 35,
+   "hueShare": 0.869,
+   "colors": [
+    "#d9c5a8",
+    "#c6ab88",
+    "#f6e5c7",
+    "#998469",
+    "#7a6955"
+   ],
+   "roles": [
+    "sidewalk",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_street_beach_sidewalk#0",
+    "batch": "fb_street"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-14T07:10:10.600Z"
+}

@@ -1,0 +1,93 @@
+{
+ "job": "fb_walk_red_deer",
+ "group": "fb_animals_walk",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "crt_red_deer_w",
+   "kind": "creature",
+   "name": "Red Deer",
+   "tags": [
+    "red",
+    "deer",
+    "animal",
+    "creature",
+    "prey",
+    "mammal",
+    "antlers",
+    "stag",
+    "animated",
+    "walking"
+   ],
+   "desc": "Animal (prey): a red deer stag with antlers, side view facing right, with two walk frames.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "farm",
+    "village",
+    "mountain"
+   ],
+   "file": "creature/crt_red_deer_w.webp",
+   "w": 709,
+   "h": 300,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 221,
+      "h": 300,
+      "px": 83,
+      "py": 300
+     }
+    ],
+    "walk": [
+     {
+      "x": 223,
+      "y": 3,
+      "w": 242,
+      "h": 297,
+      "px": 101,
+      "py": 297
+     },
+     {
+      "x": 467,
+      "y": 2,
+      "w": 242,
+      "h": 298,
+      "px": 108,
+      "py": 298
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.999,
+   "colors": [
+    "#b85726",
+    "#673816",
+    "#d89658",
+    "#c97639",
+    "#e9b579"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "prey",
+    "mammal",
+    "deer",
+    "antlers",
+    "animated"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_walk_red_deer#0",
+    "batch": "fb_animals_walk"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:33:15.131Z"
+}

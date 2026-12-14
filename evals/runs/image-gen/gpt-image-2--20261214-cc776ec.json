@@ -1,0 +1,829 @@
+{
+ "schema": 1,
+ "id": "image-gen--gpt-image-2--20261214-cc776ec",
+ "suite": "image-gen",
+ "subject": {
+  "kind": "image",
+  "id": "gpt-image-2",
+  "label": "GPT Image 2",
+  "provider": "openai",
+  "models": {
+   "model": "gpt-image-2"
+  }
+ },
+ "commit": "cc776ecdd5d0627caf141451321377bf9a9ddbf8",
+ "date": "2026-12-14T07:15:33.035Z",
+ "runner": "workspace",
+ "inputs": {
+  "items": [
+   "character",
+   "enemy",
+   "boss",
+   "vehicle",
+   "props",
+   "texture",
+   "effects",
+   "items",
+   "backdrop"
+  ],
+  "hash": "9a059fb4c64c30405502ace46aab7f0d6b09c26f16f88540c877afa81b95fc2f",
+  "seeds": []
+ },
+ "reps": 1,
+ "spendUsd": 0.6751,
+ "usdEstimated": true,
+ "seconds": 173.7,
+ "complete": true,
+ "items": [
+  {
+   "item": "character",
+   "rep": 1,
+   "ok": false,
+   "seconds": 33.6,
+   "usd": 0.0423,
+   "metrics": {
+    "checksPassed": 0,
+    "spritesFound": 1,
+    "sliceOk": 0,
+    "boundsOk": 0,
+    "backgroundOk": 0,
+    "backgroundClean": 0,
+    "frames": 0,
+    "framesOk": 0,
+    "usablePerImage": 0,
+    "generationSeconds": 31.97
+   },
+   "flags": {
+    "jobType": "poses",
+    "kind": "character",
+    "size": "1536x1024",
+    "quality": "medium",
+    "request": "sent without background: transparent (the model rejects it); the prompt still asks for a transparent background",
+    "priceSource": "fallback:gpt-image-2.6-sunburst",
+    "problems": "opaque background (border 100%); count 1/6; cutoff #0 left; cutoff #0 right; cutoff #0 top; cutoff #0 bottom; touching #0"
+   },
+   "tallies": {
+    "problems": {
+     "background": 1,
+     "count": 1,
+     "cutoff": 4,
+     "touching": 1
+    }
+   },
+   "samples": [
+    "/eval-samples/image-gen/gpt-image-2/character-r1.webp"
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      3,
+      2
+     ],
+     "mean": 2.5,
+     "n": 2,
+     "spread": 1
+    },
+    "readability": {
+     "scores": [
+      3,
+      4
+     ],
+     "mean": 3.5,
+     "n": 2,
+     "spread": 1
+    },
+    "style": {
+     "scores": [
+      3,
+      4
+     ],
+     "mean": 3.5,
+     "n": 2,
+     "spread": 1
+    }
+   },
+   "error": "library checks failed: opaque background (border 100%); count 1/6; cutoff #0 left; cutoff #0 right; cutoff #0 top; cutoff #0 bottom; touching #0"
+  },
+  {
+   "item": "enemy",
+   "rep": 1,
+   "ok": false,
+   "seconds": 47.09,
+   "usd": 0.04228,
+   "metrics": {
+    "checksPassed": 0,
+    "spritesFound": 1,
+    "sliceOk": 0,
+    "boundsOk": 0,
+    "backgroundOk": 0,
+    "backgroundClean": 0,
+    "frames": 0,
+    "framesOk": 0,
+    "usablePerImage": 0,
+    "generationSeconds": 29.98
+   },
+   "flags": {
+    "jobType": "poses",
+    "kind": "enemy",
+    "size": "1536x1024",
+    "quality": "medium",
+    "request": "sent without background: transparent (the model rejects it); the prompt still asks for a transparent background",
+    "priceSource": "fallback:gpt-image-2.6-sunburst",
+    "problems": "opaque background (border 100%); count 1/6; cutoff #0 left; cutoff #0 right; cutoff #0 top; cutoff #0 bottom; touching #0"
+   },
+   "tallies": {
+    "problems": {
+     "background": 1,
+     "count": 1,
+     "cutoff": 4,
+     "touching": 1
+    }
+   },
+   "samples": [
+    "/eval-samples/image-gen/gpt-image-2/enemy-r1.webp"
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      3,
+      2
+     ],
+     "mean": 2.5,
+     "n": 2,
+     "spread": 1
+    },
+    "readability": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    }
+   },
+   "error": "library checks failed: opaque background (border 100%); count 1/6; cutoff #0 left; cutoff #0 right; cutoff #0 top; cutoff #0 bottom; touching #0"
+  },
+  {
+   "item": "boss",
+   "rep": 1,
+   "ok": false,
+   "seconds": 132.99,
+   "usd": 0.16589,
+   "metrics": {
+    "checksPassed": 0,
+    "spritesFound": 1,
+    "sliceOk": 0,
+    "boundsOk": 0,
+    "backgroundOk": 0,
+    "backgroundClean": 0,
+    "frames": 0,
+    "framesOk": 0,
+    "usablePerImage": 0,
+    "generationSeconds": 85.09
+   },
+   "flags": {
+    "jobType": "poses",
+    "kind": "boss",
+    "size": "1536x1024",
+    "quality": "high",
+    "request": "sent without background: transparent (the model rejects it); the prompt still asks for a transparent background",
+    "priceSource": "fallback:gpt-image-2.6-sunburst",
+    "problems": "opaque background (border 100%); count 1/4; cutoff #0 left; cutoff #0 right; cutoff #0 top; cutoff #0 bottom; touching #0"
+   },
+   "tallies": {
+    "problems": {
+     "background": 1,
+     "count": 1,
+     "cutoff": 4,
+     "touching": 1
+    }
+   },
+   "samples": [
+    "/eval-samples/image-gen/gpt-image-2/boss-r1.webp"
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      2,
+      2
+     ],
+     "mean": 2,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      2,
+      2
+     ],
+     "mean": 2,
+     "n": 2,
+     "spread": 0
+    }
+   },
+   "error": "library checks failed: opaque background (border 100%); count 1/4; cutoff #0 left; cutoff #0 right; cutoff #0 top; cutoff #0 bottom; touching #0"
+  },
+  {
+   "item": "vehicle",
+   "rep": 1,
+   "ok": false,
+   "seconds": 98.51,
+   "usd": 0.16672,
+   "metrics": {
+    "checksPassed": 0,
+    "spritesFound": 1,
+    "sliceOk": 0,
+    "boundsOk": 0,
+    "backgroundOk": 0,
+    "backgroundClean": 0,
+    "frames": 0,
+    "framesOk": 0,
+    "usablePerImage": 0,
+    "generationSeconds": 82.31
+   },
+   "flags": {
+    "jobType": "dirs",
+    "kind": "vehicle",
+    "size": "1536x1024",
+    "quality": "high",
+    "request": "sent without background: transparent (the model rejects it); the prompt still asks for a transparent background",
+    "priceSource": "fallback:gpt-image-2.6-sunburst",
+    "problems": "opaque background (border 100%); count 1/6; cutoff #0 left; cutoff #0 right; cutoff #0 top; cutoff #0 bottom; touching #0"
+   },
+   "tallies": {
+    "problems": {
+     "background": 1,
+     "count": 1,
+     "cutoff": 4,
+     "touching": 1
+    }
+   },
+   "samples": [
+    "/eval-samples/image-gen/gpt-image-2/vehicle-r1.webp"
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      3,
+      2
+     ],
+     "mean": 2.5,
+     "n": 2,
+     "spread": 1
+    },
+    "readability": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    }
+   },
+   "error": "library checks failed: opaque background (border 100%); count 1/6; cutoff #0 left; cutoff #0 right; cutoff #0 top; cutoff #0 bottom; touching #0"
+  },
+  {
+   "item": "props",
+   "rep": 1,
+   "ok": false,
+   "seconds": 43.53,
+   "usd": 0.05416,
+   "metrics": {
+    "checksPassed": 0,
+    "spritesFound": 1,
+    "sliceOk": 0,
+    "boundsOk": 0,
+    "backgroundOk": 0,
+    "backgroundClean": 0,
+    "frames": 0,
+    "framesOk": 0,
+    "usablePerImage": 0,
+    "generationSeconds": 41.94
+   },
+   "flags": {
+    "jobType": "sheet",
+    "kind": "prop",
+    "size": "1024x1024",
+    "quality": "medium",
+    "request": "sent without background: transparent (the model rejects it); the prompt still asks for a transparent background",
+    "priceSource": "fallback:gpt-image-2.6-sunburst",
+    "problems": "opaque background (border 100%); count 1/9; cutoff #0 left; cutoff #0 right; cutoff #0 top; cutoff #0 bottom; touching #0"
+   },
+   "tallies": {
+    "problems": {
+     "background": 1,
+     "count": 1,
+     "cutoff": 4,
+     "touching": 1
+    }
+   },
+   "samples": [
+    "/eval-samples/image-gen/gpt-image-2/props-r1.webp"
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      3,
+      2
+     ],
+     "mean": 2.5,
+     "n": 2,
+     "spread": 1
+    },
+    "readability": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      2,
+      2
+     ],
+     "mean": 2,
+     "n": 2,
+     "spread": 0
+    }
+   },
+   "error": "library checks failed: opaque background (border 100%); count 1/9; cutoff #0 left; cutoff #0 right; cutoff #0 top; cutoff #0 bottom; touching #0"
+  },
+  {
+   "item": "texture",
+   "rep": 1,
+   "ok": true,
+   "seconds": 39.92,
+   "usd": 0.05338,
+   "metrics": {
+    "checksPassed": 1,
+    "spritesFound": 1,
+    "sliceOk": 1,
+    "boundsOk": 1,
+    "backgroundOk": 1,
+    "frames": 1,
+    "framesOk": 1,
+    "seam": 0.9864,
+    "seamOk": 1,
+    "usablePerImage": 1,
+    "edgeDensity": 0.0872,
+    "colors": 586,
+    "entropy": 5.5913,
+    "complexity": 0.4664,
+    "paletteDistance": 0.4592,
+    "generationSeconds": 38.99,
+    "usdPerUsable": 0.05338,
+    "secondsPerUsable": 38.993
+   },
+   "flags": {
+    "jobType": "texture",
+    "kind": "texture",
+    "size": "1024x1024",
+    "quality": "medium",
+    "request": "sent without background: transparent (the model rejects it); the prompt still asks for a transparent background",
+    "priceSource": "fallback:gpt-image-2.6-sunburst"
+   },
+   "samples": [
+    "/eval-samples/image-gen/gpt-image-2/texture-r1.webp"
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    },
+    "readability": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    }
+   }
+  },
+  {
+   "item": "effects",
+   "rep": 1,
+   "ok": false,
+   "seconds": 41.22,
+   "usd": 0.05399,
+   "metrics": {
+    "checksPassed": 0,
+    "spritesFound": 1,
+    "sliceOk": 0,
+    "boundsOk": 0,
+    "backgroundOk": 0,
+    "backgroundClean": 0,
+    "frames": 0,
+    "framesOk": 0,
+    "usablePerImage": 0,
+    "generationSeconds": 40.47
+   },
+   "flags": {
+    "jobType": "sheet",
+    "kind": "effect",
+    "size": "1024x1024",
+    "quality": "medium",
+    "request": "sent without background: transparent (the model rejects it); the prompt still asks for a transparent background",
+    "priceSource": "fallback:gpt-image-2.6-sunburst",
+    "problems": "opaque background (border 100%); count 1/9; cutoff #0 left; cutoff #0 right; cutoff #0 top; cutoff #0 bottom; touching #0"
+   },
+   "tallies": {
+    "problems": {
+     "background": 1,
+     "count": 1,
+     "cutoff": 4,
+     "touching": 1
+    }
+   },
+   "samples": [
+    "/eval-samples/image-gen/gpt-image-2/effects-r1.webp"
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      3,
+      2
+     ],
+     "mean": 2.5,
+     "n": 2,
+     "spread": 1
+    },
+    "readability": {
+     "scores": [
+      4,
+      3
+     ],
+     "mean": 3.5,
+     "n": 2,
+     "spread": 1
+    },
+    "style": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    }
+   },
+   "error": "library checks failed: opaque background (border 100%); count 1/9; cutoff #0 left; cutoff #0 right; cutoff #0 top; cutoff #0 bottom; touching #0"
+  },
+  {
+   "item": "items",
+   "rep": 1,
+   "ok": false,
+   "seconds": 41.56,
+   "usd": 0.05436,
+   "metrics": {
+    "checksPassed": 0,
+    "spritesFound": 1,
+    "sliceOk": 0,
+    "boundsOk": 0,
+    "backgroundOk": 0,
+    "backgroundClean": 0,
+    "frames": 0,
+    "framesOk": 0,
+    "usablePerImage": 0,
+    "generationSeconds": 40.83
+   },
+   "flags": {
+    "jobType": "sheet",
+    "kind": "item",
+    "size": "1024x1024",
+    "quality": "medium",
+    "request": "sent without background: transparent (the model rejects it); the prompt still asks for a transparent background",
+    "priceSource": "fallback:gpt-image-2.6-sunburst",
+    "problems": "opaque background (border 100%); count 1/16; cutoff #0 left; cutoff #0 right; cutoff #0 top; cutoff #0 bottom; touching #0"
+   },
+   "tallies": {
+    "problems": {
+     "background": 1,
+     "count": 1,
+     "cutoff": 4,
+     "touching": 1
+    }
+   },
+   "samples": [
+    "/eval-samples/image-gen/gpt-image-2/items-r1.webp"
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      3,
+      2
+     ],
+     "mean": 2.5,
+     "n": 2,
+     "spread": 1
+    },
+    "readability": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      4,
+      4
+     ],
+     "mean": 4,
+     "n": 2,
+     "spread": 0
+    }
+   },
+   "error": "library checks failed: opaque background (border 100%); count 1/16; cutoff #0 left; cutoff #0 right; cutoff #0 top; cutoff #0 bottom; touching #0"
+  },
+  {
+   "item": "backdrop",
+   "rep": 1,
+   "ok": false,
+   "seconds": 30.94,
+   "usd": 0.04206,
+   "metrics": {
+    "checksPassed": 0,
+    "spritesFound": 1,
+    "sliceOk": 1,
+    "boundsOk": 1,
+    "backgroundOk": 0,
+    "backgroundClean": 0,
+    "frames": 1,
+    "framesOk": 1,
+    "seam": 0.521,
+    "seamOk": 1,
+    "usablePerImage": 0,
+    "edgeDensity": 0.0992,
+    "colors": 1530,
+    "entropy": 6.6659,
+    "complexity": 0.5459,
+    "paletteDistance": 0.3728,
+    "generationSeconds": 28.83
+   },
+   "flags": {
+    "jobType": "backdrop",
+    "kind": "backdrop",
+    "size": "1536x1024",
+    "quality": "medium",
+    "request": "sent without background: transparent (the model rejects it); the prompt still asks for a transparent background",
+    "priceSource": "fallback:gpt-image-2.6-sunburst",
+    "problems": "sky not transparent (100%)"
+   },
+   "tallies": {
+    "problems": {
+     "sky": 1
+    }
+   },
+   "samples": [
+    "/eval-samples/image-gen/gpt-image-2/backdrop-r1.webp"
+   ],
+   "judged": {
+    "faithfulness": {
+     "scores": [
+      3,
+      2
+     ],
+     "mean": 2.5,
+     "n": 2,
+     "spread": 1
+    },
+    "readability": {
+     "scores": [
+      3,
+      3
+     ],
+     "mean": 3,
+     "n": 2,
+     "spread": 0
+    },
+    "style": {
+     "scores": [
+      3,
+      2
+     ],
+     "mean": 2.5,
+     "n": 2,
+     "spread": 1
+    }
+   },
+   "error": "library checks failed: sky not transparent (100%)"
+  }
+ ],
+ "summary": {
+  "backgroundClean": {
+   "mean": 0,
+   "min": 0,
+   "max": 0,
+   "n": 8
+  },
+  "backgroundOk": {
+   "mean": 0.111111,
+   "min": 0,
+   "max": 1,
+   "n": 9
+  },
+  "boundsOk": {
+   "mean": 0.222222,
+   "min": 0,
+   "max": 1,
+   "n": 9
+  },
+  "checksPassed": {
+   "mean": 0.111111,
+   "min": 0,
+   "max": 1,
+   "n": 9
+  },
+  "colors": {
+   "mean": 1058,
+   "min": 586,
+   "max": 1530,
+   "n": 2
+  },
+  "complexity": {
+   "mean": 0.50615,
+   "min": 0.4664,
+   "max": 0.5459,
+   "n": 2
+  },
+  "edgeDensity": {
+   "mean": 0.0932,
+   "min": 0.0872,
+   "max": 0.0992,
+   "n": 2
+  },
+  "entropy": {
+   "mean": 6.1286,
+   "min": 5.5913,
+   "max": 6.6659,
+   "n": 2
+  },
+  "frames": {
+   "mean": 0.222222,
+   "min": 0,
+   "max": 1,
+   "n": 9
+  },
+  "framesOk": {
+   "mean": 0.222222,
+   "min": 0,
+   "max": 1,
+   "n": 9
+  },
+  "generationSeconds": {
+   "mean": 46.712222,
+   "min": 28.83,
+   "max": 85.09,
+   "n": 9
+  },
+  "judged.faithfulness": {
+   "mean": 2.5,
+   "min": 2,
+   "max": 3,
+   "n": 9
+  },
+  "judged.readability": {
+   "mean": 3.444444,
+   "min": 3,
+   "max": 4,
+   "n": 9
+  },
+  "judged.style": {
+   "mean": 2.888889,
+   "min": 2,
+   "max": 4,
+   "n": 9
+  },
+  "ok": {
+   "mean": 0.111111,
+   "min": 0,
+   "max": 1,
+   "n": 9
+  },
+  "paletteDistance": {
+   "mean": 0.416,
+   "min": 0.3728,
+   "max": 0.4592,
+   "n": 2
+  },
+  "seam": {
+   "mean": 0.7537,
+   "min": 0.521,
+   "max": 0.9864,
+   "n": 2
+  },
+  "seamOk": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 2
+  },
+  "seconds": {
+   "mean": 56.595556,
+   "min": 30.94,
+   "max": 132.99,
+   "n": 9
+  },
+  "secondsPerUsable": {
+   "mean": 420.41,
+   "min": 38.99,
+   "max": 38.99,
+   "n": 9
+  },
+  "sliceOk": {
+   "mean": 0.222222,
+   "min": 0,
+   "max": 1,
+   "n": 9
+  },
+  "spritesFound": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 9
+  },
+  "usablePerImage": {
+   "mean": 0.111111,
+   "min": 0,
+   "max": 1,
+   "n": 9
+  },
+  "usd": {
+   "mean": 0.075016,
+   "min": 0.04206,
+   "max": 0.16672,
+   "n": 9
+  },
+  "usdPerUsable": {
+   "mean": 0.67514,
+   "min": 0.05338,
+   "max": 0.05338,
+   "n": 9
+  }
+ },
+ "notes": [
+  "A model in this run has no list price in the pipeline's table; its dollars use the price of its tier's most expensive known model.",
+  "8 of 9 items did not finish; they count as failures in \"ok\" and report no other metric unless the suite wrote one.",
+  "Judged columns: 2 blind judges per item at most, scores 1 to 5 on a written rubric; see each item for every score."
+ ],
+ "limits": [
+  "One image per brief and one repetition per model: a single unlucky or lucky picture moves a model's numbers a lot.",
+  "Nine briefs, one per library category; results may not hold for other subjects or kinds of art.",
+  "A real library run regenerates a rejected image up to twice; here every image gets one attempt, so validity is the first-try pass rate.",
+  "Animation is not judged: frame consistency compares sizes, colours and foot lines, not whether the poses read as the asked actions or face the right way.",
+  "Visual complexity counts detail at game scale; it is not quality, and more detail is not better art.",
+  "Palette distance compares colour statistics with a sample of at most 60 library assets of the same kind; it cannot tell a fitting new colour scheme from a wrong one.",
+  "Dollars use the pipeline's price table; models without an entry are priced as gpt-image-2.6-sunburst (see the priceSource flag).",
+  "Style fit, readability and faithfulness to the brief are not measured in code; those are judged columns, when present."
+ ]
+}

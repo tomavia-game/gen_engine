@@ -1,0 +1,110 @@
+{
+ "job": "fb_bos_white_suit_boss",
+ "group": "fb_bosses_open",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_fb_white_suit_boss",
+   "kind": "boss",
+   "name": "White Suit Boss",
+   "tags": [
+    "white",
+    "suit",
+    "boss",
+    "modern",
+    "man",
+    "gang",
+    "criminal",
+    "aimed burst",
+    "summon",
+    "fan",
+    "gold",
+    "black",
+    "silver",
+    "heavy",
+    "older"
+   ],
+   "desc": "A modern boss, a heavy older man crime boss in a white three-piece suit, a black hat and gold rings with a silver-topped cane; suits aimed_burst, summon, fan attack patterns.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "boss/bos_fb_white_suit_boss.webp",
+   "w": 1644,
+   "h": 984,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 391,
+      "h": 501,
+      "px": 170,
+      "py": 501
+     }
+    ],
+    "tell": [
+     {
+      "x": 393,
+      "y": 16,
+      "w": 526,
+      "h": 485,
+      "px": 261,
+      "py": 485
+     }
+    ],
+    "attack": [
+     {
+      "x": 921,
+      "y": 40,
+      "w": 723,
+      "h": 461,
+      "px": 283,
+      "py": 461
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 503,
+      "w": 431,
+      "h": 481,
+      "px": 264,
+      "py": 481
+     }
+    ]
+   },
+   "tiles": 3.2,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.975,
+   "colors": [
+    "#f5d7b6",
+    "#d7b598",
+    "#b89986",
+    "#977868",
+    "#4a3329"
+   ],
+   "roles": [
+    "boss",
+    "humanoid",
+    "gang",
+    "criminal",
+    "suit",
+    "modern",
+    "aimed_burst",
+    "summon",
+    "fan"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_bos_white_suit_boss#0",
+    "batch": "fb_bosses_open"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:20:20.067Z"
+}

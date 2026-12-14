@@ -1,0 +1,124 @@
+{
+ "job": "fb_folk_goblin_clerk",
+ "group": "fb_folk_regional",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_goblin_clerk",
+   "kind": "character",
+   "name": "Goblin Clerk",
+   "tags": [
+    "goblin",
+    "clerk",
+    "npc",
+    "villager",
+    "village",
+    "library",
+    "castle",
+    "ledger",
+    "ink",
+    "humanoid",
+    "elder",
+    "scholar",
+    "green",
+    "grey",
+    "old"
+   ],
+   "desc": "NPC: an old stooped grey-green goblin clerk with tiny round spectacles, a tall ink-stained hat and rolled ledgers under the arm.",
+   "biomes": [
+    "village",
+    "library",
+    "castle",
+    "dungeon",
+    "city"
+   ],
+   "file": "character/npc_goblin_clerk.webp",
+   "w": 1377,
+   "h": 325,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 5,
+      "w": 213,
+      "h": 320,
+      "px": 84,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 215,
+      "y": 9,
+      "w": 216,
+      "h": 316,
+      "px": 93,
+      "py": 316
+     },
+     {
+      "x": 433,
+      "y": 9,
+      "w": 208,
+      "h": 316,
+      "px": 93,
+      "py": 316
+     }
+    ],
+    "jump": [
+     {
+      "x": 643,
+      "y": 18,
+      "w": 226,
+      "h": 307,
+      "px": 92,
+      "py": 307
+     }
+    ],
+    "cast": [
+     {
+      "x": 871,
+      "y": 0,
+      "w": 236,
+      "h": 325,
+      "px": 89,
+      "py": 325
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1109,
+      "y": 6,
+      "w": 268,
+      "h": 319,
+      "px": 175,
+      "py": 319
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.724,
+   "colors": [
+    "#493327",
+    "#565757",
+    "#b7a569",
+    "#785638",
+    "#2a1b14"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "elder",
+    "scholar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_folk_goblin_clerk#1",
+    "batch": "fb_folk_regional"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:30:30.526Z"
+}

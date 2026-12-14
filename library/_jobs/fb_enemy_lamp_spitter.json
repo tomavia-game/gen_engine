@@ -1,0 +1,129 @@
+{
+ "job": "fb_enemy_lamp_spitter",
+ "group": "fb_enemies",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_lamp_spitter",
+   "kind": "enemy",
+   "name": "Lamp Spitter",
+   "tags": [
+    "lamp",
+    "spitter",
+    "lantern",
+    "brass",
+    "ember",
+    "enemy",
+    "castle",
+    "turret",
+    "shooter",
+    "lobber",
+    "construct",
+    "orange",
+    "glowing",
+    "cracked",
+    "oil"
+   ],
+   "desc": "A castle enemy, a cracked brass oil lamp on a wall bracket with a glowing orange glass mouth spitting embers; suits the turret, shooter, lobber archetypes.",
+   "biomes": [
+    "castle",
+    "dungeon",
+    "village",
+    "city",
+    "library",
+    "haunted"
+   ],
+   "file": "enemy/enm_lamp_spitter.webp",
+   "w": 1712,
+   "h": 275,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 16,
+      "w": 256,
+      "h": 259,
+      "px": 107,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 258,
+      "y": 25,
+      "w": 271,
+      "h": 250,
+      "px": 90,
+      "py": 250
+     },
+     {
+      "x": 531,
+      "y": 29,
+      "w": 284,
+      "h": 246,
+      "px": 112,
+      "py": 246
+     }
+    ],
+    "tell": [
+     {
+      "x": 817,
+      "y": 0,
+      "w": 269,
+      "h": 275,
+      "px": 54,
+      "py": 275
+     }
+    ],
+    "attack": [
+     {
+      "x": 1088,
+      "y": 27,
+      "w": 326,
+      "h": 248,
+      "px": 91,
+      "py": 248
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1416,
+      "y": 10,
+      "w": 296,
+      "h": 265,
+      "px": 78,
+      "py": 265
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.987,
+   "colors": [
+    "#361b0a",
+    "#593619",
+    "#875728",
+    "#f68618",
+    "#a87538"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#ffa040"
+   },
+   "roles": [
+    "construct",
+    "turret",
+    "shooter",
+    "lobber"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_lamp_spitter#1",
+    "batch": "fb_enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:28:38.123Z"
+}

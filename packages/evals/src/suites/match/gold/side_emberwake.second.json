@@ -1,0 +1,126 @@
+{
+ "game": "side_emberwake",
+ "labelledBy": "openai:gpt-6.2-astra, from library descriptions",
+ "date": "2026-12-14",
+ "promptHash": "9871e9aa012584bd4531182942b54c18f009e33bd49f9871fea54ccec0b311ff",
+ "slots": {
+  "player": {
+   "ok": [
+    "chr_knight_pim",
+    "chr_shadow_knight"
+   ],
+   "why": "The Small Knight has the specified plume and short sword; the Shadow Knight retains the chibi armored-knight silhouette."
+  },
+  "enemy:frost_mite": {
+   "ok": [
+    "enm_frost_mite"
+   ],
+   "why": "The Frost Mite is the small ice beetle, unlike the acorn-shelled forest beetle or desert scarab."
+  },
+  "enemy:snow_bat": {
+   "ok": [
+    "enm_snow_bat",
+    "enm_gem_bat"
+   ],
+   "why": "The Snow Bat has icy wings, and the Gem Bat’s wing crystals could plausibly read as ice."
+  },
+  "enemy:icicle_imp": {
+   "ok": [
+    "enm_icicle_imp"
+   ],
+   "why": "The Icicle Imp depicts both the imp and its distinctive thrown icicles."
+  },
+  "proj:icicle_imp": {
+   "ok": [
+    "prj_ice_shard"
+   ],
+   "why": "A sharp ice shard reads as a thrown icicle without adding an arrow shaft or changing the shot into a ball."
+  },
+  "enemy:rime_boar": {
+   "ok": [
+    "enm_rime_boar"
+   ],
+   "why": "The Rime Boar has the tusks, frost-covered hide and charging quadruped silhouette."
+  },
+  "enemy:frost_wisp": {
+   "ok": [
+    "enm_frost_wisp"
+   ],
+   "why": "The Frost Wisp is the tiny glowing spirit with the identifying snowflake shape."
+  },
+  "boss:rime_warden": {
+   "ok": [
+    "bos_rime_warden"
+   ],
+   "why": "The Rime Warden combines the frozen crown, knightly sword and towering ice-golem body."
+  },
+  "proj:rime_warden": {
+   "ok": [
+    "prj_ice_shard",
+    "prj_snowball",
+    "prj_ice_arrow"
+   ],
+   "why": "A jagged shard best echoes the frozen crown, but a snowball or ice arrow also reads as a frost attack."
+  },
+  "npc:old_tamsin": {
+   "ok": [
+    "npc_hermit",
+    "npc_librarian"
+   ],
+   "why": "The mountain hermit captures Tamsin’s age and cloak, while the librarian carries the beacon keeper’s signature lantern."
+  },
+  "item:ember_boots": {
+   "ok": [
+    "itm_stomp_boots"
+   ],
+   "why": "The Stomp Boots retain the substantial boot silhouette without conspicuous wings, metal armor or modern sneaker styling."
+  },
+  "item:beacon_key": {
+   "ok": [
+    "itm_flame_key",
+    "itm_gold_key"
+   ],
+   "why": "The Flame Key has the identifying flame emblem, while the ornate Gold Key offers a plausible brass-key silhouette."
+  },
+  "item:heart_berry": {
+   "ok": [
+    "itm_red_berries",
+    "itm_berries",
+    "itm_red_heart"
+   ],
+   "why": "The berry icons preserve the fruit identity, while the plump red heart preserves the pickup’s distinctive outline and healing cue."
+  },
+  "item:ember_shard": {
+   "ok": [
+    "itm_sunstone",
+    "itm_comet_shard",
+    "itm_crystal_shard",
+    "itm_crystal_shard_2"
+   ],
+   "why": "The sunstone supplies the orange crystal glow directly, and the other shards retain the pointed fragment shape."
+  },
+  "item:warm_tea": {
+   "ok": [
+    "itm_tea_cup"
+   ],
+   "why": "The steaming teacup matches both the vessel and the drink."
+  },
+  "weapon:watch_blade": {
+   "ok": [
+    "wpn_steel_shortsword",
+    "wpn_dagger"
+   ],
+   "why": "The steel shortsword is exact, and the dagger offers a similar short melee-blade silhouette."
+  },
+  "weapon:ember_shot": {
+   "ok": [],
+   "why": "None of the held weapons depicts a small conjured fireball."
+  },
+  "proj:ember_shot": {
+   "ok": [
+    "prj_fireball"
+   ],
+   "why": "The Fireball depicts flame in flight rather than a solid projectile with a burning tip or trail."
+  }
+ }
+}

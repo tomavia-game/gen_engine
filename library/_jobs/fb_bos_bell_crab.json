@@ -1,0 +1,105 @@
+{
+ "job": "fb_bos_bell_crab",
+ "group": "fb_bosses_open",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_fb_bell_crab",
+   "kind": "boss",
+   "name": "Bell Crab",
+   "tags": [
+    "bell",
+    "crab",
+    "boss",
+    "tropical",
+    "animal",
+    "giant",
+    "sea",
+    "slam",
+    "spikes",
+    "shield phase",
+    "wearing",
+    "rusted"
+   ],
+   "desc": "A tropical boss, a giant crab wearing a rusted ship's bell as its shell, with a crown of shells and huge barnacled claws; suits slam, spikes, shield_phase attack patterns.",
+   "biomes": [
+    "beach",
+    "jungle"
+   ],
+   "file": "boss/bos_fb_bell_crab.webp",
+   "w": 1417,
+   "h": 976,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 660,
+      "h": 480,
+      "px": 321,
+      "py": 480
+     }
+    ],
+    "tell": [
+     {
+      "x": 662,
+      "y": 17,
+      "w": 682,
+      "h": 463,
+      "px": 314,
+      "py": 463
+     }
+    ],
+    "attack": [
+     {
+      "x": 0,
+      "y": 482,
+      "w": 825,
+      "h": 494,
+      "px": 316,
+      "py": 494
+     }
+    ],
+    "hurt": [
+     {
+      "x": 827,
+      "y": 500,
+      "w": 590,
+      "h": 476,
+      "px": 257,
+      "py": 476
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 16,
+   "hueShare": 0.883,
+   "colors": [
+    "#47271b",
+    "#773929",
+    "#d86648",
+    "#a74a37",
+    "#a87648"
+   ],
+   "roles": [
+    "boss",
+    "animal",
+    "crab",
+    "giant",
+    "sea",
+    "tropical",
+    "slam",
+    "spikes",
+    "shield_phase"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_bos_bell_crab#0",
+    "batch": "fb_bosses_open"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:19:57.445Z"
+}

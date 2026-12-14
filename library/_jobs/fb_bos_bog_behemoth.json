@@ -1,0 +1,113 @@
+{
+ "job": "fb_bos_bog_behemoth",
+ "group": "fb_bosses_open",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_fb_bog_behemoth",
+   "kind": "boss",
+   "name": "Bog Behemoth",
+   "tags": [
+    "bog",
+    "behemoth",
+    "boss",
+    "haunted",
+    "swamp",
+    "giant",
+    "plant",
+    "creature",
+    "slam",
+    "bomb lob",
+    "summon",
+    "yellow",
+    "black",
+    "glowing",
+    "hulking"
+   ],
+   "desc": "A haunted boss, a giant hulking mound of black mud and reeds with lily pads, dripping roots and two glowing yellow eyes; suits slam, bomb_lob, summon attack patterns.",
+   "biomes": [
+    "haunted",
+    "swamp",
+    "crypt"
+   ],
+   "file": "boss/bos_fb_bog_behemoth.webp",
+   "w": 2013,
+   "h": 971,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 4,
+      "w": 572,
+      "h": 500,
+      "px": 270,
+      "py": 500
+     }
+    ],
+    "tell": [
+     {
+      "x": 574,
+      "y": 0,
+      "w": 621,
+      "h": 504,
+      "px": 295,
+      "py": 504
+     }
+    ],
+    "attack": [
+     {
+      "x": 1197,
+      "y": 44,
+      "w": 816,
+      "h": 460,
+      "px": 300,
+      "py": 460
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 506,
+      "w": 555,
+      "h": 465,
+      "px": 220,
+      "py": 465
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 31,
+   "hueShare": 0.92,
+   "colors": [
+    "#46372a",
+    "#695347",
+    "#88753a",
+    "#251d18",
+    "#a67956"
+   ],
+   "light": {
+    "r": 2,
+    "color": "#ffa040"
+   },
+   "roles": [
+    "boss",
+    "swamp",
+    "giant",
+    "plant",
+    "creature",
+    "haunted",
+    "slam",
+    "bomb_lob",
+    "summon"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_bos_bog_behemoth#0",
+    "batch": "fb_bosses_open"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:20:19.308Z"
+}

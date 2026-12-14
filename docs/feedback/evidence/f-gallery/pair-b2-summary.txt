@@ -1,0 +1,18 @@
+Cuckoo Kickback — Climb the clock tower, bounce off tin pests, and wake Drowsibeak.
+side | 4 regions | 6 enemies | 1 bosses | 3 npcs | 2 quests | 15 dialogue nodes | 5 rules
+verify ok=true errors=0 warns=3 repairRounds=0 compileRepairs=1
+checklist 9/9
+time 115.1s (pipeline 108.9s) | cost $0.5268 | images 0
+timings brief=42.7s brief_extras=8.3s encounters=8.7s skeleton_fighters=16.7s skeleton_people=17.5s skeleton_regions=18.5s skeleton_logic=22.6s skeleton=22.6s tables=4.7s asset_match=8.1s rules=8.2s narrative=24.0s comprehension=1.0s verify_static=0.1s verify_full=16.8s
+routing gpt-6-luna / gpt-6.2-sol / gpt-6.2-astra
+warn rule.never_fires rules[1]: Rule show_biscuit_nest_shortcut never fires in any order of play: rule show_biscuit_nest_shortcut must fire (on flag_set chose_biscuit_nest) ← flag chose_biscuit_nest is set at dialogues[1].nodes[0].choices[0].do[0] ← node fork of dialogue tuppa_dialogue is never reached (its start or choice conditions never hold).
+warn rule.never_fires rules[2]: Rule open_shoe_shed_early never fires in any order of play: rule open_shoe_shed_early must fire (on flag_set chose_shoe_shed) ← flag chose_shoe_shed is set at dialogues[1].nodes[0].choices[1].do[0] ← node fork of dialogue tuppa_dialogue is never reached (its start or choice conditions never hold).
+warn item.unobtainable items[7]: Nothing gives the player spoon_clip: no treasure beat, chest, drop, shop, start item or give_item names it.
+reuse Looked at 1 published game like this one.
+reuse Used the same ground and scenery art for 41 parts of the world.
+note references: a_side_scrolling_platfor 0.93
+note mission comprehension first: not run
+note comprehension: first pass (goal ok, first step ok, place ok)
+note text checks: 0 problems before, 0 lines rewritten by the model, 0 left after rewrite and templates
+note text: 1 things the player cannot get any more (Spoon Clip) are no longer promised
+note visual check skipped: no screenshots

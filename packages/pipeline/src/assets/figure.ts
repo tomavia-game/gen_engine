@@ -17,6 +17,7 @@ const SPECIES: Record<string, string[]> = {
   dog: ["dog", "dogs", "puppy", "pup", "hound", "canine", "corgi", "terrier", "pooch"],
   fox: ["fox", "foxes", "vixen"],
   wolf: ["wolf", "wolves", "werewolf"],
+  bat: ["bat", "bats"],
   rabbit: ["rabbit", "rabbits", "bunny", "bunnies", "hare"],
   owl: ["owl", "owls", "owlet"],
   bird: ["bird", "birds", "crow", "raven", "sparrow", "robin", "parrot", "chick", "pigeon", "hawk", "eagle", "owl", "duck", "penguin", "chicken", "hen", "rooster", "seagull", "gull"],
@@ -99,6 +100,9 @@ export function fitsFigure(a: Asset, fig: Figure): boolean {
   const { head, words: aw } = assetFigure(a);
   if (fig.species === "human") {
     if (a.roles.includes("animal") || (head.species && head.species !== "human")) return false;
+    // Boss art names its body as a role (humanoid, construct, blob, beast...). A person is not drawn
+    // by a treasure chest with teeth just because nothing in its words names another species.
+    if (a.kind === "boss" && !a.roles.includes("humanoid")) return false;
   } else if (fig.species) {
     const want = SPECIES[fig.species]!;
     const same = head.species ? head.species === fig.species || want.includes(head.species) : want.some((t) => aw.has(t));

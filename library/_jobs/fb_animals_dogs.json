@@ -1,0 +1,440 @@
+{
+ "job": "fb_animals_dogs",
+ "group": "fb_animals",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "crt_husky",
+   "kind": "creature",
+   "name": "Husky",
+   "tags": [
+    "husky",
+    "animal",
+    "creature",
+    "pet",
+    "steed",
+    "mammal",
+    "dog",
+    "canine",
+    "sled",
+    "cold",
+    "companion",
+    "blue",
+    "white",
+    "grey",
+    "pale"
+   ],
+   "desc": "Animal (pet, steed): a grey and white husky dog with pale blue eyes, a thick ruff and a curled tail, side view facing right.",
+   "biomes": [
+    "snow",
+    "mountain",
+    "forest"
+   ],
+   "file": "creature/crt_husky.webp",
+   "w": 377,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 377,
+      "h": 384,
+      "px": 189,
+      "py": 384
+     }
+    ]
+   },
+   "tiles": 0.9,
+   "facing": "right",
+   "hue": 30,
+   "hueShare": 0.716,
+   "colors": [
+    "#f4dab9",
+    "#d6b99a",
+    "#988676",
+    "#756b66",
+    "#654936"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "pet",
+    "steed",
+    "mammal",
+    "dog",
+    "husky",
+    "canine",
+    "sled",
+    "cold",
+    "companion"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_animals_dogs#0",
+    "batch": "fb_animals"
+   }
+  },
+  {
+   "id": "crt_sled_dog",
+   "kind": "creature",
+   "name": "Sled Dog",
+   "tags": [
+    "sled",
+    "dog",
+    "animal",
+    "creature",
+    "steed",
+    "pet",
+    "mammal",
+    "husky",
+    "canine",
+    "working",
+    "cold",
+    "strong",
+    "charcoal",
+    "cream"
+   ],
+   "desc": "Animal (steed, pet): a big strong charcoal and cream sled dog with a long body, a thick neck ruff and a curled tail, side view facing right.",
+   "biomes": [
+    "snow",
+    "mountain",
+    "forest"
+   ],
+   "file": "creature/crt_sled_dog.webp",
+   "w": 384,
+   "h": 317,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 317,
+      "px": 192,
+      "py": 317
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.945,
+   "colors": [
+    "#473a36",
+    "#e9caa5",
+    "#c8a987",
+    "#685448",
+    "#a78769"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "steed",
+    "pet",
+    "mammal",
+    "dog",
+    "husky",
+    "canine",
+    "sled",
+    "working",
+    "cold"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_animals_dogs#0",
+    "batch": "fb_animals"
+   }
+  },
+  {
+   "id": "crt_puppy",
+   "kind": "creature",
+   "name": "Puppy",
+   "tags": [
+    "puppy",
+    "animal",
+    "creature",
+    "pet",
+    "mammal",
+    "dog",
+    "canine",
+    "young",
+    "companion",
+    "small",
+    "brown",
+    "tan",
+    "floppy",
+    "ears"
+   ],
+   "desc": "Animal (pet): a small tan puppy with floppy brown ears and a short wagging tail, side view facing right.",
+   "biomes": [
+    "city",
+    "downtown",
+    "suburbs",
+    "harbor",
+    "village",
+    "farm",
+    "beach",
+    "meadow"
+   ],
+   "file": "creature/crt_puppy.webp",
+   "w": 381,
+   "h": 355,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 381,
+      "h": 355,
+      "px": 191,
+      "py": 355
+     }
+    ]
+   },
+   "tiles": 0.55,
+   "facing": "right",
+   "hue": 30,
+   "hueShare": 0.997,
+   "colors": [
+    "#d79956",
+    "#f6dbb6",
+    "#583a26",
+    "#a76935",
+    "#d8b997"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "pet",
+    "mammal",
+    "dog",
+    "puppy",
+    "canine",
+    "young",
+    "companion",
+    "small"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_animals_dogs#0",
+    "batch": "fb_animals"
+   }
+  },
+  {
+   "id": "crt_coyote",
+   "kind": "creature",
+   "name": "Coyote",
+   "tags": [
+    "coyote",
+    "animal",
+    "creature",
+    "prey",
+    "pet",
+    "mammal",
+    "canine",
+    "wild",
+    "desert",
+    "frontier",
+    "black",
+    "grey",
+    "lean",
+    "tan",
+    "pointed"
+   ],
+   "desc": "Animal (prey, pet): a lean grey and tan coyote with big pointed ears and a bushy black-tipped tail, side view facing right.",
+   "biomes": [
+    "desert",
+    "meadow",
+    "farm",
+    "mountain",
+    "ruins"
+   ],
+   "file": "creature/crt_coyote.webp",
+   "w": 384,
+   "h": 353,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 353,
+      "px": 192,
+      "py": 353
+     }
+    ]
+   },
+   "tiles": 0.75,
+   "facing": "right",
+   "hue": 29,
+   "hueShare": 0.981,
+   "colors": [
+    "#a78767",
+    "#563a28",
+    "#c7a988",
+    "#866c57",
+    "#e7c9a7"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "prey",
+    "pet",
+    "mammal",
+    "coyote",
+    "canine",
+    "wild",
+    "desert",
+    "frontier"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_animals_dogs#0",
+    "batch": "fb_animals"
+   }
+  },
+  {
+   "id": "crt_arctic_fox",
+   "kind": "creature",
+   "name": "Arctic Fox",
+   "tags": [
+    "arctic",
+    "fox",
+    "animal",
+    "creature",
+    "pet",
+    "prey",
+    "mammal",
+    "canine",
+    "cold",
+    "small",
+    "white",
+    "thick",
+    "coat"
+   ],
+   "desc": "Animal (pet, prey): a small white arctic fox with a thick coat and a bushy tail, side view facing right.",
+   "biomes": [
+    "snow",
+    "mountain"
+   ],
+   "file": "creature/crt_arctic_fox.webp",
+   "w": 384,
+   "h": 274,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 274,
+      "px": 192,
+      "py": 274
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.17,
+   "colors": [
+    "#f7e4cb",
+    "#d7c7ba",
+    "#644939",
+    "#b6aba8",
+    "#796457"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "pet",
+    "prey",
+    "mammal",
+    "fox",
+    "arctic",
+    "canine",
+    "cold",
+    "small"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_animals_dogs#0",
+    "batch": "fb_animals"
+   }
+  },
+  {
+   "id": "crt_black_cat",
+   "kind": "creature",
+   "name": "Black Cat",
+   "tags": [
+    "black",
+    "cat",
+    "animal",
+    "creature",
+    "pet",
+    "mammal",
+    "feline",
+    "companion",
+    "night",
+    "spooky",
+    "green",
+    "sleek",
+    "bright"
+   ],
+   "desc": "Animal (pet): a sleek black cat with bright green eyes and a tall curved tail, side view facing right.",
+   "biomes": [
+    "haunted",
+    "swamp",
+    "village",
+    "city",
+    "suburbs",
+    "farm"
+   ],
+   "file": "creature/crt_black_cat.webp",
+   "w": 384,
+   "h": 361,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 361,
+      "px": 192,
+      "py": 361
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "right",
+   "hue": 18,
+   "hueShare": 0.291,
+   "colors": [
+    "#453b3b",
+    "#64534c",
+    "#2c221c",
+    "#c58877",
+    "#97665a"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "pet",
+    "mammal",
+    "cat",
+    "feline",
+    "black",
+    "companion",
+    "night",
+    "spooky"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_animals_dogs#0",
+    "batch": "fb_animals"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:32:56.871Z"
+}

@@ -1,0 +1,122 @@
+{
+ "job": "fb_enm_barnacle_crab",
+ "group": "fb_foes_tropical",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_fb_barnacle_crab",
+   "kind": "enemy",
+   "name": "Barnacle Crab",
+   "tags": [
+    "barnacle",
+    "crab",
+    "enemy",
+    "tropical",
+    "shielded",
+    "walker",
+    "animal",
+    "shellfish",
+    "sea",
+    "green",
+    "grey",
+    "barnacled",
+    "shell"
+   ],
+   "desc": "A tropical enemy, a big crab with a barnacled grey-green shell, mossy raised claws and stalk eyes; suits the shielded, walker archetypes.",
+   "biomes": [
+    "beach",
+    "jungle"
+   ],
+   "file": "enemy/enm_fb_barnacle_crab.webp",
+   "w": 1961,
+   "h": 556,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 24,
+      "w": 379,
+      "h": 268,
+      "px": 189,
+      "py": 268
+     }
+    ],
+    "walk": [
+     {
+      "x": 381,
+      "y": 24,
+      "w": 372,
+      "h": 268,
+      "px": 162,
+      "py": 268
+     },
+     {
+      "x": 755,
+      "y": 24,
+      "w": 392,
+      "h": 268,
+      "px": 184,
+      "py": 268
+     }
+    ],
+    "tell": [
+     {
+      "x": 1149,
+      "y": 0,
+      "w": 368,
+      "h": 292,
+      "px": 106,
+      "py": 292
+     }
+    ],
+    "attack": [
+     {
+      "x": 1519,
+      "y": 40,
+      "w": 442,
+      "h": 252,
+      "px": 248,
+      "py": 252
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 294,
+      "w": 355,
+      "h": 262,
+      "px": 103,
+      "py": 262
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.749,
+   "colors": [
+    "#46250c",
+    "#87462a",
+    "#b75935",
+    "#686719",
+    "#a8956a"
+   ],
+   "roles": [
+    "animal",
+    "crab",
+    "shellfish",
+    "sea",
+    "tropical",
+    "shielded",
+    "walker"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enm_barnacle_crab#0",
+    "batch": "fb_foes_tropical"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:17:35.319Z"
+}

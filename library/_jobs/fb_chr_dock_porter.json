@@ -1,0 +1,118 @@
+{
+ "job": "fb_chr_dock_porter",
+ "group": "fb_folk_tropical",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_dock_porter",
+   "kind": "character",
+   "name": "Dock Porter",
+   "tags": [
+    "dock",
+    "porter",
+    "npc",
+    "adult",
+    "man",
+    "tropical",
+    "pedestrian",
+    "harbor",
+    "worker",
+    "island",
+    "red",
+    "lanky",
+    "bandana",
+    "character"
+   ],
+   "desc": "NPC and passer-by of a tropical open world: a lanky adult man porter with a red bandana, a striped vest and a sack of coconuts over one shoulder.",
+   "biomes": [
+    "beach",
+    "jungle"
+   ],
+   "file": "character/chr_fb_dock_porter.webp",
+   "w": 1139,
+   "h": 330,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 10,
+      "w": 150,
+      "h": 320,
+      "px": 100,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 152,
+      "y": 17,
+      "w": 192,
+      "h": 313,
+      "px": 97,
+      "py": 313
+     },
+     {
+      "x": 346,
+      "y": 18,
+      "w": 192,
+      "h": 312,
+      "px": 98,
+      "py": 312
+     }
+    ],
+    "cast": [
+     {
+      "x": 540,
+      "y": 6,
+      "w": 209,
+      "h": 324,
+      "px": 99,
+      "py": 324
+     },
+     {
+      "x": 751,
+      "y": 0,
+      "w": 193,
+      "h": 330,
+      "px": 103,
+      "py": 330
+     }
+    ],
+    "hurt": [
+     {
+      "x": 946,
+      "y": 15,
+      "w": 193,
+      "h": 315,
+      "px": 116,
+      "py": 315
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 28,
+   "hueShare": 0.986,
+   "colors": [
+    "#976a38",
+    "#b88748",
+    "#dc9854",
+    "#673818",
+    "#a84826"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "tropical"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_dock_porter#0",
+    "batch": "fb_folk_tropical"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:14:20.976Z"
+}

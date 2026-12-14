@@ -1,0 +1,137 @@
+{
+ "job": "fb_poi_snow_3",
+ "group": "fb_poi_snow",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_ice_cave",
+   "kind": "prop",
+   "name": "Ice Cave",
+   "tags": [
+    "ice",
+    "cave",
+    "poi",
+    "structure",
+    "building",
+    "snow",
+    "blue",
+    "mouth",
+    "wall"
+   ],
+   "desc": "A cave mouth in a blue ice wall hung with icicles.",
+   "biomes": [
+    "snow",
+    "mountain"
+   ],
+   "file": "prop/prop_poi_ice_cave.webp",
+   "w": 410,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 410,
+      "h": 512,
+      "px": 205,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 204,
+   "hueShare": 0.727,
+   "colors": [
+    "#4789b7",
+    "#153a56",
+    "#68a6c8",
+    "#f6ece3",
+    "#a7bad8"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "snow",
+    "cave",
+    "ice"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_snow_3#0",
+    "batch": "fb_poi_snow"
+   }
+  },
+  {
+   "id": "prop_poi_frozen_ruin",
+   "kind": "prop",
+   "name": "Frozen Ruin",
+   "tags": [
+    "frozen",
+    "ruin",
+    "poi",
+    "structure",
+    "building",
+    "snow",
+    "frost",
+    "covered",
+    "broken",
+    "stone",
+    "tower"
+   ],
+   "desc": "A frost-covered broken stone tower half buried in snow.",
+   "biomes": [
+    "snow"
+   ],
+   "file": "prop/snow/prop_poi_frozen_ruin.webp",
+   "w": 408,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 408,
+      "h": 512,
+      "px": 204,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.223,
+   "colors": [
+    "#f5ebe3",
+    "#676a77",
+    "#c7c9da",
+    "#b9a696",
+    "#363a47"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "snow",
+    "ruin"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_snow_3#0",
+    "batch": "fb_poi_snow"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:05:49.900Z"
+}

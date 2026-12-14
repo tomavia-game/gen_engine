@@ -9,6 +9,8 @@
  * cleared. Never throws, like runJob: an async Lambda invoke must not be retried into a
  * second paid run.
  */
+import { classifyFailure } from "./failure";
+import type { JobFailure } from "@gen/spec";
 import { REVISION_LIMITS, type GameBundle, type JobRevision, type RevisionEntry, type RevisionOutcome, type RevisionOutput } from "@gen/spec";
 import type { ServerDeps } from "../deps";
 import { PublishError, publishVersion } from "../publish";
@@ -41,7 +43,7 @@ async function updateGame(deps: ServerDeps, gameId: string, mutate: (g: StoredGa
     if (!cur) return null;
     const next = mutate(structuredClone(cur));
     if (!next) return cur;
-    if (await deps.storage.putGameIf(next, cur.version)) return next;
+    if (await deps.storage.putGameIf(next, cur)) return next;
   }
   throw new Error(`game ${gameId}: record kept changing during a revision write`);
 }
@@ -108,6 +110,8 @@ export async function runRevisionJob(job: StoredJob, deps: ServerDeps): Promise<
   const started = Date.now();
 
   let result: { outcome: RevisionOutcome; error?: string; extra?: Partial<JobRevision>; changes?: string[] };
+  // Set when the job threw: where and why (an engine or provider fault, as opposed to an ending the pipeline chose).
+  let failure: JobFailure | undefined;
   try {
     const game = await storage.getGame(rev.gameId);
     const bytes = game ? await storage.getFile(game.draftKey) : null;
@@ -142,6 +146,8 @@ export async function runRevisionJob(job: StoredJob, deps: ServerDeps): Promise<
     console.log(`[gen/server] revision job ${job.id} (game ${rev.gameId} #${rev.n}) ${result.outcome} in ${Date.now() - started} ms, $${host.totalCost.usd.toFixed(3)}`);
   } catch (err) {
     console.error(`[gen/server] revision job ${job.id} failed after ${Date.now() - started} ms`, err);
+    const running = host.job.stages.find((s) => s.status === "running") ?? [...host.job.stages].reverse().find((s) => s.status === "done");
+    failure = classifyFailure(err, running?.id ?? "intake", started);
     result = { outcome: "failed", error: REVISION_FAILED };
   }
 
@@ -153,6 +159,7 @@ export async function runRevisionJob(job: StoredJob, deps: ServerDeps): Promise<
       j.status = outcome === "published" ? "done" : "failed";
       if (outcome === "published") j.pct = 100;
       if (error) j.error = error;
+      if (failure) j.failure = failure;
       j.revision = { ...j.revision!, outcome, ...extra };
       if (changes?.length) j.changes = changes;
       j.cost = host.totalCost;

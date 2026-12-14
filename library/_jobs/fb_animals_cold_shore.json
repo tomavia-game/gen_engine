@@ -1,0 +1,420 @@
+{
+ "job": "fb_animals_cold_shore",
+ "group": "fb_animals",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "crt_musk_ox",
+   "kind": "creature",
+   "name": "Musk Ox",
+   "tags": [
+    "musk",
+    "animal",
+    "creature",
+    "herd",
+    "prey",
+    "mammal",
+    "ox",
+    "muskox",
+    "horns",
+    "cold",
+    "shaggy",
+    "brown",
+    "dark",
+    "long"
+   ],
+   "desc": "Animal (herd, prey): a shaggy dark brown musk ox with long hair and wide curved horns, side view facing right.",
+   "biomes": [
+    "snow",
+    "mountain"
+   ],
+   "file": "creature/crt_musk_ox.webp",
+   "w": 384,
+   "h": 306,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 306,
+      "px": 192,
+      "py": 306
+     }
+    ]
+   },
+   "tiles": 1.4,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.97,
+   "colors": [
+    "#684737",
+    "#392418",
+    "#8a6349",
+    "#e8caa6",
+    "#b58b66"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "herd",
+    "prey",
+    "mammal",
+    "ox",
+    "muskox",
+    "horns",
+    "cold",
+    "shaggy"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_animals_cold_shore#0",
+    "batch": "fb_animals"
+   }
+  },
+  {
+   "id": "crt_seal",
+   "kind": "creature",
+   "name": "Seal",
+   "tags": [
+    "seal",
+    "animal",
+    "creature",
+    "prey",
+    "pet",
+    "mammal",
+    "coast",
+    "cold",
+    "sea",
+    "grey",
+    "plump",
+    "spotted",
+    "harbour"
+   ],
+   "desc": "Animal (prey, pet): a plump grey spotted harbour seal lying on its belly with its head raised, side view facing right.",
+   "biomes": [
+    "beach",
+    "harbor",
+    "snow",
+    "underwater"
+   ],
+   "file": "creature/crt_seal.webp",
+   "w": 384,
+   "h": 193,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 193,
+      "px": 192,
+      "py": 193
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "right",
+   "hue": 30,
+   "hueShare": 0.558,
+   "colors": [
+    "#978777",
+    "#b9a489",
+    "#766b66",
+    "#dac4a7",
+    "#3a2416"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "prey",
+    "pet",
+    "mammal",
+    "seal",
+    "coast",
+    "cold",
+    "sea"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_animals_cold_shore#0",
+    "batch": "fb_animals"
+   }
+  },
+  {
+   "id": "crt_walrus",
+   "kind": "creature",
+   "name": "Walrus",
+   "tags": [
+    "walrus",
+    "animal",
+    "creature",
+    "herd",
+    "prey",
+    "mammal",
+    "tusks",
+    "coast",
+    "cold",
+    "white",
+    "brown",
+    "long"
+   ],
+   "desc": "Animal (herd, prey): a big brown walrus with long white tusks and whiskers, resting on its belly, side view facing right.",
+   "biomes": [
+    "snow",
+    "beach",
+    "harbor"
+   ],
+   "file": "creature/crt_walrus.webp",
+   "w": 384,
+   "h": 256,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 256,
+      "px": 192,
+      "py": 256
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "right",
+   "hue": 21,
+   "hueShare": 0.985,
+   "colors": [
+    "#a66949",
+    "#683a25",
+    "#381a0b",
+    "#c58b65",
+    "#d7aa85"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "herd",
+    "prey",
+    "mammal",
+    "walrus",
+    "tusks",
+    "coast",
+    "cold"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_animals_cold_shore#0",
+    "batch": "fb_animals"
+   }
+  },
+  {
+   "id": "crt_lynx",
+   "kind": "creature",
+   "name": "Lynx",
+   "tags": [
+    "lynx",
+    "animal",
+    "creature",
+    "prey",
+    "pet",
+    "mammal",
+    "cat",
+    "feline",
+    "wild",
+    "cold",
+    "gold",
+    "grey",
+    "tufted",
+    "ears"
+   ],
+   "desc": "Animal (prey, pet): a grey-gold lynx with tufted ears, big paws and a short tail, side view facing right.",
+   "biomes": [
+    "snow",
+    "mountain",
+    "forest"
+   ],
+   "file": "creature/crt_lynx.webp",
+   "w": 384,
+   "h": 352,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 352,
+      "px": 192,
+      "py": 352
+     }
+    ]
+   },
+   "tiles": 0.75,
+   "facing": "right",
+   "hue": 29,
+   "hueShare": 0.891,
+   "colors": [
+    "#b79877",
+    "#462a17",
+    "#d7b998",
+    "#977759",
+    "#e8d3ba"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "prey",
+    "pet",
+    "mammal",
+    "lynx",
+    "cat",
+    "feline",
+    "wild",
+    "cold"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_animals_cold_shore#0",
+    "batch": "fb_animals"
+   }
+  },
+  {
+   "id": "crt_river_otter",
+   "kind": "creature",
+   "name": "River Otter",
+   "tags": [
+    "river",
+    "otter",
+    "animal",
+    "creature",
+    "pet",
+    "prey",
+    "mammal",
+    "swimmer",
+    "brown",
+    "sleek",
+    "glossy"
+   ],
+   "desc": "Animal (pet, prey): a sleek glossy brown river otter with a whiskered face and a long tail, standing on all fours, side view facing right.",
+   "biomes": [
+    "forest",
+    "swamp",
+    "meadow",
+    "harbor",
+    "beach",
+    "snow"
+   ],
+   "file": "creature/crt_river_otter.webp",
+   "w": 384,
+   "h": 224,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 224,
+      "px": 192,
+      "py": 224
+     }
+    ]
+   },
+   "tiles": 0.55,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.971,
+   "colors": [
+    "#865738",
+    "#583826",
+    "#3b2315",
+    "#9a735a",
+    "#d8ba96"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "pet",
+    "prey",
+    "mammal",
+    "otter",
+    "river",
+    "swimmer"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_animals_cold_shore#0",
+    "batch": "fb_animals"
+   }
+  },
+  {
+   "id": "crt_bighorn_ram",
+   "kind": "creature",
+   "name": "Bighorn Ram",
+   "tags": [
+    "bighorn",
+    "ram",
+    "animal",
+    "creature",
+    "prey",
+    "herd",
+    "mammal",
+    "sheep",
+    "horns",
+    "mountain",
+    "grey",
+    "brown",
+    "curled"
+   ],
+   "desc": "Animal (prey, herd): a grey-brown bighorn ram with big curled horns, side view facing right.",
+   "biomes": [
+    "snow",
+    "mountain",
+    "desert"
+   ],
+   "file": "creature/crt_bighorn_ram.webp",
+   "w": 384,
+   "h": 351,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 351,
+      "px": 192,
+      "py": 351
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.955,
+   "colors": [
+    "#987a66",
+    "#775a47",
+    "#b69579",
+    "#462917",
+    "#d8b997"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "prey",
+    "herd",
+    "mammal",
+    "ram",
+    "sheep",
+    "horns",
+    "mountain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_animals_cold_shore#0",
+    "batch": "fb_animals"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:32:49.726Z"
+}

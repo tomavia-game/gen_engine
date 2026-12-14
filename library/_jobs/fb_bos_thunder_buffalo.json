@@ -1,0 +1,111 @@
+{
+ "job": "fb_bos_thunder_buffalo",
+ "group": "fb_bosses_open",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_fb_thunder_buffalo",
+   "kind": "boss",
+   "name": "Thunder Buffalo",
+   "tags": [
+    "thunder",
+    "buffalo",
+    "boss",
+    "frontier",
+    "animal",
+    "quadruped",
+    "giant",
+    "beast",
+    "charge",
+    "slam",
+    "enrage",
+    "blue",
+    "brown",
+    "shaggy"
+   ],
+   "desc": "A frontier boss, a giant shaggy brown buffalo with huge curled horns and crackling blue sparks in its mane; suits charge, slam, enrage attack patterns.",
+   "biomes": [
+    "desert",
+    "village"
+   ],
+   "file": "boss/bos_fb_thunder_buffalo.webp",
+   "w": 2010,
+   "h": 984,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 23,
+      "w": 672,
+      "h": 456,
+      "px": 316,
+      "py": 456
+     }
+    ],
+    "tell": [
+     {
+      "x": 674,
+      "y": 0,
+      "w": 554,
+      "h": 479,
+      "px": 204,
+      "py": 479
+     }
+    ],
+    "attack": [
+     {
+      "x": 1230,
+      "y": 50,
+      "w": 780,
+      "h": 429,
+      "px": 560,
+      "py": 429
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 481,
+      "w": 598,
+      "h": 503,
+      "px": 301,
+      "py": 503
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 18,
+   "hueShare": 0.951,
+   "colors": [
+    "#784736",
+    "#482b23",
+    "#a76747",
+    "#e8b689",
+    "#ba8765"
+   ],
+   "light": {
+    "r": 2,
+    "color": "#7fd8ff"
+   },
+   "roles": [
+    "boss",
+    "animal",
+    "quadruped",
+    "giant",
+    "beast",
+    "frontier",
+    "charge",
+    "slam",
+    "enrage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_bos_thunder_buffalo#0",
+    "batch": "fb_bosses_open"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:19:01.517Z"
+}

@@ -1,0 +1,113 @@
+{
+ "job": "fb_boss_boiler_engine",
+ "group": "fb_bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_boiler_engine",
+   "kind": "boss",
+   "name": "Boiler Engine",
+   "tags": [
+    "boiler",
+    "engine",
+    "pump",
+    "pipe",
+    "copper",
+    "steam",
+    "valve",
+    "clockwork",
+    "boss",
+    "machine",
+    "robot",
+    "construct",
+    "giant",
+    "red",
+    "brass"
+   ],
+   "desc": "A machine boss, a giant brass boiler and water pump machine with thick bent pipes, piston arms, a round red valve cap and a glowing gauge eye, spraying steam and water; suits slam, rain, charge attack patterns.",
+   "biomes": [
+    "factory",
+    "lab",
+    "space_station",
+    "city",
+    "sewer"
+   ],
+   "file": "boss/bos_boiler_engine.webp",
+   "w": 1842,
+   "h": 979,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 5,
+      "w": 558,
+      "h": 475,
+      "px": 288,
+      "py": 475
+     }
+    ],
+    "tell": [
+     {
+      "x": 560,
+      "y": 0,
+      "w": 607,
+      "h": 480,
+      "px": 357,
+      "py": 480
+     }
+    ],
+    "attack": [
+     {
+      "x": 1169,
+      "y": 0,
+      "w": 673,
+      "h": 480,
+      "px": 276,
+      "py": 480
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 482,
+      "w": 599,
+      "h": 497,
+      "px": 291,
+      "py": 497
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.864,
+   "colors": [
+    "#674936",
+    "#382519",
+    "#986538",
+    "#d79757",
+    "#f9e9d6"
+   ],
+   "light": {
+    "r": 2,
+    "color": "#ffa040"
+   },
+   "roles": [
+    "boss",
+    "robot",
+    "construct",
+    "giant",
+    "slam",
+    "rain",
+    "charge"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_boss_boiler_engine#0",
+    "batch": "fb_bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:25:57.480Z"
+}

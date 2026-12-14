@@ -1,0 +1,79 @@
+import { describe, expect, it } from "vitest";
+import type { Asset } from "@gen/spec";
+import { libraryManifest, matchGames } from "./games";
+import { loadGold } from "./index";
+import { agreementOf, bothGold, cleanReply, labelSlots, loadAgreement, loadSecond, pairsOf, secondRequest, type LabelSlot } from "./labelling";
+import { agreement } from "./score";
+
+describe("agreement between two labellers", () => {
+  it("computes overlap, Jaccard and Cohen's kappa on a hand-made example", () => {
+    const pairs = [
+      // Slot 1: candidates a b c d; first accepts a b, second accepts b c. Overlap yes, Jaccard 1/3.
+      { first: ["a", "b"], second: ["b", "c"], candidates: ["a", "b", "c", "d"] },
+      // Slot 2: both accept none of x y. Overlap yes (both empty), Jaccard 1.
+      { first: [], second: [], candidates: ["x", "y"] },
+      // Slot 3: first accepts p, second accepts q. No overlap, Jaccard 0.
+      { first: ["p"], second: ["q"], candidates: ["p", "q", "r", "s"] },
+    ];
+    // Decisions over 10 candidates: both accept b (1); only first a, p (2); only second c, q (2); both reject d, x, y, r, s (5).
+    // po = 6/10; pa = 3/10, pb = 3/10; pe = 0.09 + 0.49 = 0.58; kappa = (0.6 - 0.58) / 0.42 = 0.047619.
+    const a = agreementOf(pairs);
+    expect(a).toEqual({ slots: 3, overlap: 0.667, jaccard: 0.444, kappa: 0.048, decisions: 10 });
+    expect(agreementOf([{ first: ["a"], second: ["a"], candidates: ["a", "b"] }])).toMatchObject({ overlap: 1, jaccard: 1, kappa: 1 });
+    // Everything rejected by both: perfect agreement, chance agreement 1; kappa is defined as 1.
+    expect(agreementOf([{ first: [], second: [], candidates: ["a"] }]).kappa).toBe(1);
+  });
+
+  it("keeps only known slots and shortlist ids, at most five, and says what it dropped", () => {
+    const asset = (id: string) => ({ id }) as Asset;
+    const slots: LabelSlot[] = [{ key: "enemy:a", kind: "enemy", text: "", prefer: [], candidates: ["e1", "e2", "e3", "e4", "e5", "e6"].map(asset) }, { key: "npc:b", kind: "character", text: "", prefer: [], candidates: [asset("n1")] }];
+    const r = cleanReply({ slots: [{ slot: "enemy:a", ok: ["e1", "zz", "e1", "e2", "e3", "e4", "e5", "e6"], why: "w" }, { slot: "nope", ok: [] }] }, slots);
+    expect(r.slots["enemy:a"]!.ok).toEqual(["e1", "e2", "e3", "e4", "e5"]);
+    expect(r.dropped.join("|")).toMatch(/zz is not on its shortlist.*nope.*npc:b: not answered/);
+  });
+
+  it("scores against both labellers only where they share an acceptable asset", () => {
+    const first = { slots: { s1: { ok: ["a", "b"], why: "" }, s2: { ok: ["c"], why: "" } } };
+    const second = { slots: { s1: { ok: ["b"], why: "" }, s2: { ok: ["d"], why: "" } } };
+    const both = bothGold(first, second);
+    expect(both.slots.s1!.ok).toEqual(["b"]);
+    expect(both.slots.s2!.ok).toEqual([]);
+    const asked = [{ key: "s1", kind: "enemy", text: "", candidates: [] }, { key: "s2", kind: "enemy", text: "", candidates: [] }];
+    // s2 has no shared id, so only s1 counts: picking a (first labeller only) is a miss, b a hit.
+    expect(agreement({ s1: { asset: "a" }, s2: { asset: "c" } } as never, both, asked)).toBe(0);
+    expect(agreement({ s1: { asset: "b" }, s2: { asset: "zz" } } as never, both, asked)).toBe(1);
+  });
+});
+
+describe("the second labeller's files", () => {
+  const m = libraryManifest();
+
+  it("answer every slot of every game with 0 to 5 ids from its shortlist, by a model that is not Claude", () => {
+    for (const g of matchGames()) {
+      const s = loadSecond(g.id);
+      expect(s, g.id).toBeDefined();
+      expect(s!.labelledBy).toMatch(/^openai:/);
+      const slots = labelSlots(g, m);
+      expect(Object.keys(s!.slots).sort()).toEqual(slots.map((x) => x.key).sort());
+      for (const x of slots) {
+        const ok = s!.slots[x.key]!.ok;
+        expect(ok.length).toBeLessThanOrEqual(5);
+        for (const id of ok) expect(x.candidates.map((a) => a.id)).toContain(id);
+      }
+    }
+  });
+
+  it("match agreement.json, recomputed", () => {
+    const file = loadAgreement()!;
+    for (const g of matchGames()) expect(file.games[g.id]).toEqual(agreementOf(pairsOf(loadGold(g.id), loadSecond(g.id)!, labelSlots(g, m))));
+    expect(file.overall.slots).toBe(Object.values(file.games).reduce((n, a) => n + a.slots, 0));
+  });
+
+  it("never shows the second labeller the first labeller's answers", () => {
+    const g = matchGames()[0]!;
+    const text = secondRequest(g, labelSlots(g, m));
+    const gold = loadGold(g.id);
+    for (const s of Object.values(gold.slots)) if (s.why.length > 30) expect(text).not.toContain(s.why);
+    expect(text).not.toMatch(/first labeller|gold set/i);
+  });
+});

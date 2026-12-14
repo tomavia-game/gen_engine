@@ -1,0 +1,398 @@
+{
+ "job": "fb_blocks_beds",
+ "group": "fb_blocks",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_straw_bed",
+   "kind": "prop",
+   "name": "Straw Bed",
+   "tags": [
+    "straw",
+    "bed",
+    "block",
+    "sleep",
+    "furniture",
+    "built",
+    "object",
+    "green",
+    "low",
+    "wooden",
+    "frame",
+    "lumpy"
+   ],
+   "desc": "A low wooden bed frame with a lumpy straw mattress and a patched green wool blanket.",
+   "biomes": [],
+   "file": "prop/objects/prop_straw_bed.webp",
+   "w": 476,
+   "h": 311,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 476,
+      "h": 311,
+      "px": 238,
+      "py": 311
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.904,
+   "colors": [
+    "#746b38",
+    "#93884c",
+    "#794923",
+    "#a66935",
+    "#482b13"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "block",
+    "built",
+    "object",
+    "bed",
+    "furniture",
+    "straw"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_blocks_beds#0",
+    "batch": "fb_blocks"
+   }
+  },
+  {
+   "id": "prop_fur_bed",
+   "kind": "prop",
+   "name": "Fur Bed",
+   "tags": [
+    "fur",
+    "bed",
+    "block",
+    "sleep",
+    "furniture",
+    "built",
+    "object",
+    "cabin",
+    "grey",
+    "sturdy",
+    "log",
+    "frame",
+    "piled"
+   ],
+   "desc": "A sturdy log bed frame piled with thick grey fur blankets and a small pillow.",
+   "biomes": [],
+   "file": "prop/objects/prop_fur_bed.webp",
+   "w": 488,
+   "h": 332,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 488,
+      "h": 332,
+      "px": 244,
+      "py": 332
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.998,
+   "colors": [
+    "#866b56",
+    "#b79679",
+    "#764926",
+    "#d7b798",
+    "#472b16"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "block",
+    "built",
+    "object",
+    "bed",
+    "furniture",
+    "fur",
+    "cabin"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_blocks_beds#0",
+    "batch": "fb_blocks"
+   }
+  },
+  {
+   "id": "prop_camp_bedroll",
+   "kind": "prop",
+   "name": "Camp Bedroll",
+   "tags": [
+    "camp",
+    "bedroll",
+    "bed",
+    "block",
+    "sleep",
+    "furniture",
+    "built",
+    "object",
+    "red",
+    "brown",
+    "rolled",
+    "out",
+    "canvas"
+   ],
+   "desc": "A rolled-out brown canvas bedroll with a red wool blanket and a folded pillow, lying flat on the ground.",
+   "biomes": [],
+   "file": "prop/objects/prop_camp_bedroll.webp",
+   "w": 508,
+   "h": 226,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 508,
+      "h": 226,
+      "px": 254,
+      "py": 226
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 15,
+   "hueShare": 1,
+   "colors": [
+    "#a73b27",
+    "#79281a",
+    "#996637",
+    "#e8c9a6",
+    "#482914"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "block",
+    "built",
+    "object",
+    "bed",
+    "bedroll",
+    "camp"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_blocks_beds#0",
+    "batch": "fb_blocks"
+   }
+  },
+  {
+   "id": "prop_rope_hammock",
+   "kind": "prop",
+   "name": "Rope Hammock",
+   "tags": [
+    "rope",
+    "hammock",
+    "bed",
+    "block",
+    "sleep",
+    "furniture",
+    "built",
+    "object",
+    "woven",
+    "cream",
+    "slung"
+   ],
+   "desc": "A woven cream rope hammock slung between two short wooden posts.",
+   "biomes": [],
+   "file": "prop/objects/prop_rope_hammock.webp",
+   "w": 475,
+   "h": 305,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 475,
+      "h": 305,
+      "px": 238,
+      "py": 305
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.994,
+   "colors": [
+    "#774a25",
+    "#996435",
+    "#482b14",
+    "#e8c599",
+    "#ba9468"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "block",
+    "built",
+    "object",
+    "bed",
+    "hammock",
+    "rope"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_blocks_beds#0",
+    "batch": "fb_blocks"
+   }
+  },
+  {
+   "id": "prop_cosy_cabin_bed",
+   "kind": "prop",
+   "name": "Cosy Cabin Bed",
+   "tags": [
+    "cosy",
+    "cabin",
+    "bed",
+    "block",
+    "sleep",
+    "furniture",
+    "built",
+    "object",
+    "red",
+    "white",
+    "wooden",
+    "wool",
+    "blanket"
+   ],
+   "desc": "A small wooden bed with a red wool blanket and a plump white pillow.",
+   "biomes": [],
+   "file": "prop/objects/prop_cosy_cabin_bed.webp",
+   "w": 495,
+   "h": 329,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 495,
+      "h": 329,
+      "px": 248,
+      "py": 329
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 15,
+   "hueShare": 0.999,
+   "colors": [
+    "#a73925",
+    "#7a2619",
+    "#ca5337",
+    "#f4d9b6",
+    "#a86a34"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "block",
+    "built",
+    "object",
+    "bed",
+    "furniture",
+    "cabin",
+    "cosy"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_blocks_beds#0",
+    "batch": "fb_blocks"
+   }
+  },
+  {
+   "id": "prop_leaf_bed",
+   "kind": "prop",
+   "name": "Leaf Bed",
+   "tags": [
+    "leaf",
+    "bed",
+    "block",
+    "sleep",
+    "furniture",
+    "built",
+    "object",
+    "leaves",
+    "primitive",
+    "low",
+    "nest",
+    "dry",
+    "ferns"
+   ],
+   "desc": "A low nest bed of dry ferns, leaves and soft moss inside a ring of sticks.",
+   "biomes": [],
+   "file": "prop/objects/prop_leaf_bed.webp",
+   "w": 507,
+   "h": 268,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 507,
+      "h": 268,
+      "px": 254,
+      "py": 268
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 35,
+   "hueShare": 0.996,
+   "colors": [
+    "#573719",
+    "#786616",
+    "#b87739",
+    "#998419",
+    "#c79668"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "block",
+    "built",
+    "object",
+    "bed",
+    "leaves",
+    "primitive"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_blocks_beds#0",
+    "batch": "fb_blocks"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:32:17.275Z"
+}

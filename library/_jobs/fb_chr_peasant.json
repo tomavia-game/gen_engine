@@ -1,0 +1,118 @@
+{
+ "job": "fb_chr_peasant",
+ "group": "fb_folk_medieval",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_peasant",
+   "kind": "character",
+   "name": "Peasant",
+   "tags": [
+    "peasant",
+    "npc",
+    "adult",
+    "man",
+    "medieval",
+    "pedestrian",
+    "farm",
+    "village",
+    "kingdom",
+    "brown",
+    "stocky",
+    "weathered",
+    "face",
+    "character"
+   ],
+   "desc": "NPC and passer-by of a medieval open world: a stocky adult man peasant with a weathered face, a rough brown wool tunic, a rope belt, cloth leggings and a wooden hay fork.",
+   "biomes": [
+    "castle",
+    "village"
+   ],
+   "file": "character/chr_fb_peasant.webp",
+   "w": 1189,
+   "h": 328,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 8,
+      "w": 144,
+      "h": 320,
+      "px": 80,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 146,
+      "y": 10,
+      "w": 211,
+      "h": 318,
+      "px": 104,
+      "py": 318
+     },
+     {
+      "x": 359,
+      "y": 7,
+      "w": 214,
+      "h": 321,
+      "px": 101,
+      "py": 321
+     }
+    ],
+    "cast": [
+     {
+      "x": 575,
+      "y": 5,
+      "w": 211,
+      "h": 323,
+      "px": 81,
+      "py": 323
+     },
+     {
+      "x": 788,
+      "y": 0,
+      "w": 201,
+      "h": 328,
+      "px": 88,
+      "py": 328
+     }
+    ],
+    "hurt": [
+     {
+      "x": 991,
+      "y": 7,
+      "w": 198,
+      "h": 321,
+      "px": 124,
+      "py": 321
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.996,
+   "colors": [
+    "#865a37",
+    "#583a25",
+    "#a6774a",
+    "#e5aa76",
+    "#c98756"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "medieval"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_peasant#1",
+    "batch": "fb_folk_medieval"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:44:08.411Z"
+}

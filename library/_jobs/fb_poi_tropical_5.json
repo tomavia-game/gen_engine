@@ -1,0 +1,137 @@
+{
+ "job": "fb_poi_tropical_5",
+ "group": "fb_poi_tropical",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_boat_shed",
+   "kind": "prop",
+   "name": "Boat Shed",
+   "tags": [
+    "boat",
+    "shed",
+    "poi",
+    "structure",
+    "building",
+    "tropical",
+    "garage",
+    "workshop",
+    "open",
+    "canoe",
+    "trestles"
+   ],
+   "desc": "An open boat shed with a canoe on trestles and paddles on the wall.",
+   "biomes": [
+    "beach"
+   ],
+   "file": "prop/beach/prop_poi_boat_shed.webp",
+   "w": 468,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 468,
+      "h": 512,
+      "px": 234,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.94,
+   "colors": [
+    "#472816",
+    "#784727",
+    "#d68a57",
+    "#f7c688",
+    "#b84627"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "tropical",
+    "garage",
+    "workshop",
+    "boat"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_tropical_5#0",
+    "batch": "fb_poi_tropical"
+   }
+  },
+  {
+   "id": "prop_poi_sea_cave",
+   "kind": "prop",
+   "name": "Sea Cave",
+   "tags": [
+    "sea",
+    "cave",
+    "poi",
+    "structure",
+    "building",
+    "tropical",
+    "rocky",
+    "cliff",
+    "rowing"
+   ],
+   "desc": "A sea cave in a rocky cliff with a rowing boat at its mouth.",
+   "biomes": [
+    "beach"
+   ],
+   "file": "prop/beach/prop_poi_sea_cave.webp",
+   "w": 427,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 427,
+      "h": 512,
+      "px": 214,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.439,
+   "colors": [
+    "#172528",
+    "#877668",
+    "#595757",
+    "#c8a787",
+    "#393936"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "tropical",
+    "cave"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_tropical_5#0",
+    "batch": "fb_poi_tropical"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:06:33.760Z"
+}

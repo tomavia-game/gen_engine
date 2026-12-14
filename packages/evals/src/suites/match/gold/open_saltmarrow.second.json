@@ -1,0 +1,308 @@
+{
+ "game": "open_saltmarrow",
+ "labelledBy": "openai:gpt-6.2-astra, from library descriptions",
+ "date": "2026-12-14",
+ "promptHash": "8a62ae84b480bfdcabd0fb428deda6ce01f0c50712af666f21e32f58ea16a582",
+ "slots": {
+  "player": {
+   "ok": [
+    "chr_m_courier"
+   ],
+   "why": "The bomber jacket, cap and messenger bag identify the courier hero."
+  },
+  "enemy:watch_officer": {
+   "ok": [
+    "enm_m_patrol_officer"
+   ],
+   "why": "The navy patrol uniform and baton match the pursuing officer."
+  },
+  "enemy:watch_gunner": {
+   "ok": [
+    "enm_m_officer_pistol"
+   ],
+   "why": "The uniformed officer is visibly aiming a pistol."
+  },
+  "proj:watch_gunner": {
+   "ok": [
+    "prj_bullet"
+   ],
+   "why": "A bullet is recognizable as the officer’s pistol shot."
+  },
+  "enemy:watch_heavy": {
+   "ok": [
+    "enm_m_riot_officer"
+   ],
+   "why": "The helmet, padded police armour and clear shield identify the riot officer."
+  },
+  "enemy:watch_marksman": {
+   "ok": [
+    "enm_m_marksman"
+   ],
+   "why": "The cap, vest and scoped rifle give the police marksman the requested silhouette."
+  },
+  "proj:watch_marksman": {
+   "ok": [
+    "prj_bullet"
+   ],
+   "why": "A flying bullet fits the marksman’s rifle."
+  },
+  "enemy:gull_deckhand": {
+   "ok": [
+    "enm_m_dock_bruiser"
+   ],
+   "why": "The burly dock gangster with a hooked cargo tool reads as a hostile deckhand despite the weapon difference."
+  },
+  "enemy:gull_hook": {
+   "ok": [
+    "enm_m_dock_bruiser"
+   ],
+   "why": "The yellow slicker and swinging cargo hook match the dock charger."
+  },
+  "enemy:nightjar_thug": {
+   "ok": [
+    "enm_m_enforcer"
+   ],
+   "why": "The purple suit and knuckle dusters identify the melee enforcer."
+  },
+  "enemy:nightjar_shooter": {
+   "ok": [
+    "enm_m_gang_shooter"
+   ],
+   "why": "The sunglasses, suit and firing pistol match the gangster regardless of suit hue."
+  },
+  "proj:nightjar_shooter": {
+   "ok": [
+    "prj_bullet"
+   ],
+   "why": "A bullet fits the gangster’s pistol shot."
+  },
+  "enemy:syndicate_driver": {
+   "ok": [],
+   "why": "None of the creatures or fantasy shooters resembles a modern getaway driver."
+  },
+  "proj:syndicate_driver": {
+   "ok": [
+    "prj_bullet"
+   ],
+   "why": "A conventional bullet suits a modern syndicate shooter."
+  },
+  "enemy:tower_guard": {
+   "ok": [
+    "enm_m_security_guard",
+    "enm_m_riot_officer"
+   ],
+   "why": "The corporate guard has the right affiliation and shield, while the riot officer also fits the armoured shield silhouette."
+  },
+  "boss:glass_queen": {
+   "ok": [
+    "bos_m_crime_boss"
+   ],
+   "why": "The mirrored gown and jewelled energy cane identify this particular crime boss."
+  },
+  "proj:glass_queen": {
+   "ok": [
+    "prj_laser_bolt"
+   ],
+   "why": "A glowing laser bolt reads as a discharge from the powered cane."
+  },
+  "npc:rook_tamsin": {
+   "ok": [
+    "chr_m_mechanic",
+    "npc_mechanic"
+   ],
+   "why": "Both mechanics carry a wrench and show oil stains, with the older bearded mechanic matching Rook best."
+  },
+  "npc:dix_halloran": {
+   "ok": [
+    "chr_m_arms_dealer"
+   ],
+   "why": "The wiry dealer in a leather vest matches the gun-counter merchant."
+  },
+  "npc:captain_marrow": {
+   "ok": [
+    "chr_m_captain"
+   ],
+   "why": "The white beard, peacoat and captain’s cap establish the weathered harbor captain."
+  },
+  "npc:ines_larkspur": {
+   "ok": [
+    "chr_m_dockworker"
+   ],
+   "why": "The nervous young worker wears the specified hi-vis vest and beanie."
+  },
+  "npc:benny_quill": {
+   "ok": [
+    "chr_m_clerk"
+   ],
+   "why": "The skinny clerk’s visor and clipboard match the depot worker."
+  },
+  "npc:vesper_kade": {
+   "ok": [
+    "chr_m_businesswoman"
+   ],
+   "why": "The tailored jacket and phone-at-ear pose convey Vesper’s businesslike appearance despite the shorter coat."
+  },
+  "item:chits": {
+   "ok": [
+    "itm_banknote_roll",
+    "itm_banknote_stack"
+   ],
+   "why": "Both icons show a bundle of paper currency, with the banded roll matching its exact form."
+  },
+  "item:medkit": {
+   "ok": [
+    "itm_health_pack"
+   ],
+   "why": "The white medical box with a red cross matches the medkit."
+  },
+  "item:pistol_item": {
+   "ok": [],
+   "why": "The shortlist has ammunition but no icon depicting a pistol itself."
+  },
+  "item:smg_item": {
+   "ok": [],
+   "why": "A magazine is not the boxy machine pistol, and none of the weapon icons depicts one."
+  },
+  "item:shotgun_item": {
+   "ok": [],
+   "why": "The shells depict ammunition rather than the pump shotgun."
+  },
+  "item:bat_item": {
+   "ok": [
+    "itm_baseball_bat_icon"
+   ],
+   "why": "The inventory icon depicts a wooden baseball bat."
+  },
+  "item:pistol_ammo": {
+   "ok": [
+    "itm_pistol_ammo"
+   ],
+   "why": "The cardboard box of brass pistol rounds matches the pickup."
+  },
+  "item:smg_ammo": {
+   "ok": [
+    "itm_machine_pistol_magazine"
+   ],
+   "why": "The long loaded magazine is recognizable as machine-pistol ammunition."
+  },
+  "item:shells": {
+   "ok": [
+    "itm_shotgun_shells"
+   ],
+   "why": "The red cartridges with brass ends are shotgun shells."
+  },
+  "item:firebombs": {
+   "ok": [
+    "itm_firebomb"
+   ],
+   "why": "The glass bottle with a rag in its neck matches the firebomb icon."
+  },
+  "item:racer_title": {
+   "ok": [
+    "itm_car_keys_red",
+    "itm_car_keys_plain"
+   ],
+   "why": "Both icons depict car keys, with the red ring and fob distinguishing the best match."
+  },
+  "item:gull_crate": {
+   "ok": [],
+   "why": "Neither the bird figurine nor the wooden music box depicts a shipping crate."
+  },
+  "item:ledger": {
+   "ok": [
+    "itm_magic_tome"
+   ],
+   "why": "The thick clasped book has the distinctive physical form of the ledger."
+  },
+  "item:bribe_file": {
+   "ok": [],
+   "why": "Neither a seal stamp nor a sealed letter looks like a stamped file folder."
+  },
+  "item:vest": {
+   "ok": [
+    "itm_ballistic_vest"
+   ],
+   "why": "The modern ballistic vest has the protective panels and straps of the requested armour."
+  },
+  "item:lucky_die": {
+   "ok": [
+    "itm_lucky_dice"
+   ],
+   "why": "The pair of dice clearly represents the lucky die collectible despite the different count."
+  },
+  "item:watch_memo": {
+   "ok": [
+    "itm_folded_note",
+    "itm_torn_page"
+   ],
+   "why": "Both depict loose written paper that could be a handled memo, with the folded note closer."
+  },
+  "item:orrin_letter": {
+   "ok": [
+    "itm_wax_letter",
+    "itm_sealed_letter"
+   ],
+   "why": "Both depict a wax-sealed letter, and the first explicitly shows the envelope."
+  },
+  "weapon:fists": {
+   "ok": [],
+   "why": "Every candidate depicts a held object rather than bare fists."
+  },
+  "weapon:bat": {
+   "ok": [
+    "wpn_baseball_bat"
+   ],
+   "why": "The held wooden baseball bat has the specified taped grip."
+  },
+  "weapon:pistol": {
+   "ok": [
+    "wpn_pistol"
+   ],
+   "why": "The small dark handgun matches the compact pistol without the machine pistol’s extended magazine."
+  },
+  "proj:pistol": {
+   "ok": [
+    "prj_bullet"
+   ],
+   "why": "A conventional bullet matches the pistol shot."
+  },
+  "weapon:smg": {
+   "ok": [
+    "wpn_machine_pistol"
+   ],
+   "why": "The boxy handgun and long magazine distinguish the machine pistol."
+  },
+  "weapon:shotgun": {
+   "ok": [
+    "wpn_shotgun"
+   ],
+   "why": "The long barrel and wooden stock give the held shotgun the requested profile."
+  },
+  "proj:shotgun": {
+   "ok": [
+    "prj_bullet"
+   ],
+   "why": "The small ballistic projectile can represent a shotgun slug."
+  },
+  "weapon:firebomb": {
+   "ok": [],
+   "why": "None of the held weapons has the silhouette of a rag-topped glass bottle."
+  },
+  "proj:firebomb": {
+   "ok": [],
+   "why": "None depicts a burning bottle in flight; the fireball lacks a container and the bomb is a fused sphere."
+  },
+  "weapon:watch_carbine": {
+   "ok": [
+    "wpn_assault_rifle"
+   ],
+   "why": "The modern magazine-fed rifle has a suitable police carbine profile."
+  },
+  "proj:watch_carbine": {
+   "ok": [
+    "prj_bullet"
+   ],
+   "why": "The flying bullet matches a conventional carbine shot."
+  }
+ }
+}

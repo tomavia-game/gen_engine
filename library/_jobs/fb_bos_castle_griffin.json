@@ -1,0 +1,108 @@
+{
+ "job": "fb_bos_castle_griffin",
+ "group": "fb_bosses_open",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_fb_castle_griffin",
+   "kind": "boss",
+   "name": "Castle Griffin",
+   "tags": [
+    "castle",
+    "griffin",
+    "boss",
+    "medieval",
+    "flying",
+    "giant",
+    "beast",
+    "bird",
+    "charge",
+    "leap",
+    "fan",
+    "gold",
+    "brown",
+    "eagle",
+    "head"
+   ],
+   "desc": "A medieval boss, a giant griffin with an eagle head, golden brown feathers, a lion body and broad wings; suits charge, leap, fan attack patterns.",
+   "biomes": [
+    "castle",
+    "village"
+   ],
+   "file": "boss/bos_fb_castle_griffin.webp",
+   "w": 1999,
+   "h": 926,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 24,
+      "w": 603,
+      "h": 476,
+      "px": 331,
+      "py": 476
+     }
+    ],
+    "tell": [
+     {
+      "x": 605,
+      "y": 0,
+      "w": 603,
+      "h": 500,
+      "px": 281,
+      "py": 500
+     }
+    ],
+    "attack": [
+     {
+      "x": 1210,
+      "y": 55,
+      "w": 789,
+      "h": 445,
+      "px": 326,
+      "py": 445
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 502,
+      "w": 641,
+      "h": 424,
+      "px": 355,
+      "py": 424
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.982,
+   "colors": [
+    "#673727",
+    "#d78847",
+    "#b76838",
+    "#e8a867",
+    "#f6c688"
+   ],
+   "roles": [
+    "boss",
+    "flying",
+    "giant",
+    "beast",
+    "bird",
+    "medieval",
+    "charge",
+    "leap",
+    "fan"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_bos_castle_griffin#1",
+    "batch": "fb_bosses_open"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:48:23.598Z"
+}

@@ -1,0 +1,398 @@
+{
+ "schema": 1,
+ "id": "match--gpt-6.2-astra--20261214-07a5f16",
+ "suite": "match",
+ "subject": {
+  "kind": "text",
+  "id": "gpt-6.2-astra",
+  "label": "GPT-6.2 Astra",
+  "provider": "openai",
+  "models": {
+   "model": "gpt-6.2-astra"
+  }
+ },
+ "commit": "07a5f16f459d441478eca439462b7cabd584425f",
+ "date": "2026-12-14T07:33:23.984Z",
+ "runner": "workspace",
+ "inputs": {
+  "items": [
+   "side_emberwake",
+   "top_lanternfox",
+   "open_saltmarrow",
+   "open_sundered_vale",
+   "stored_mole_shop",
+   "stored_open_city"
+  ],
+  "hash": "27a602699e69c3968ce80f58d338d3d3470db1c087da644117592794d2a59903",
+  "seeds": []
+ },
+ "reps": 2,
+ "spendUsd": 1.3751,
+ "seconds": 79.2,
+ "complete": true,
+ "items": [
+  {
+   "item": "side_emberwake",
+   "rep": 1,
+   "ok": true,
+   "seconds": 8.64,
+   "usd": 0.05853,
+   "metrics": {
+    "slots": 18,
+    "modelSeconds": 6.684,
+    "dollars": 0.058528,
+    "baselineAgreement": 0.8235,
+    "validIds": 0.9444,
+    "schemaValid": 1,
+    "tagOverlap": 0.2231,
+    "duplicateSprites": 0,
+    "eraMismatch": 1,
+    "mismatches": 1,
+    "changed": 6,
+    "goldAgreement": 1
+   },
+   "excerpt": "player -> chr_knight_pim (gold)\nenemy:frost_mite -> enm_frost_mite (gold)\nenemy:snow_bat -> enm_snow_bat (gold)\nenemy:icicle_imp -> enm_icicle_imp (gold)\nproj:icicle_imp -> prj_ice_shard (gold)\nenemy:rime_boar -> enm_rime_boar (gold)\nenemy:frost_wisp -> enm_frost_wisp (gold)\nboss:rime_warden -> bos_rime_warden (gold)"
+  },
+  {
+   "item": "side_emberwake",
+   "rep": 2,
+   "ok": true,
+   "seconds": 8.63,
+   "usd": 0.05853,
+   "metrics": {
+    "slots": 18,
+    "modelSeconds": 7.596,
+    "dollars": 0.058528,
+    "baselineAgreement": 0.8235,
+    "validIds": 0.9444,
+    "schemaValid": 1,
+    "tagOverlap": 0.2231,
+    "duplicateSprites": 0,
+    "eraMismatch": 1,
+    "mismatches": 1,
+    "changed": 5,
+    "goldAgreement": 0.9412
+   },
+   "excerpt": "player -> chr_knight_pim (gold)\nenemy:frost_mite -> enm_frost_mite (gold)\nenemy:snow_bat -> enm_snow_bat (gold)\nenemy:icicle_imp -> enm_icicle_imp (gold)\nproj:icicle_imp -> prj_ice_shard (gold)\nenemy:rime_boar -> enm_rime_boar (gold)\nenemy:frost_wisp -> enm_frost_wisp (gold)\nboss:rime_warden -> bos_rime_warden (gold)"
+  },
+  {
+   "item": "top_lanternfox",
+   "rep": 1,
+   "ok": true,
+   "seconds": 10.07,
+   "usd": 0.08611,
+   "metrics": {
+    "slots": 27,
+    "modelSeconds": 9.473,
+    "dollars": 0.086112,
+    "baselineAgreement": 0.8636,
+    "validIds": 0.8889,
+    "schemaValid": 1,
+    "tagOverlap": 0.1055,
+    "duplicateSprites": 0,
+    "eraMismatch": 3,
+    "mismatches": 3,
+    "changed": 13,
+    "goldAgreement": 0.9545
+   },
+   "excerpt": "enemy:marsh_slime -> enm_moss_slime (gold)\nenemy:reed_stalker -> enm_vine_lurker (gold)\nenemy:ink_moth -> enm_lantern_moth (gold)\nenemy:paper_wraith -> enm_ghost_flicker (gold)\nproj:paper_wraith -> prj_candy_shot\nenemy:seal_golem -> enm_obsidian_brute (gold)\nenemy:mill_rat -> enm_dungeon_rat (gold)\nenemy:inkwell -> enm_shadow_spawner (gold)"
+  },
+  {
+   "item": "top_lanternfox",
+   "rep": 2,
+   "ok": true,
+   "seconds": 9.94,
+   "usd": 0.08607,
+   "metrics": {
+    "slots": 27,
+    "modelSeconds": 9.607,
+    "dollars": 0.086072,
+    "baselineAgreement": 0.8636,
+    "validIds": 0.8889,
+    "schemaValid": 1,
+    "tagOverlap": 0.1089,
+    "duplicateSprites": 0,
+    "eraMismatch": 3,
+    "mismatches": 3,
+    "changed": 11,
+    "goldAgreement": 0.9545
+   },
+   "excerpt": "enemy:marsh_slime -> enm_moss_slime (gold)\nenemy:reed_stalker -> enm_vine_lurker (gold)\nenemy:ink_moth -> enm_lantern_moth (gold)\nenemy:paper_wraith -> enm_ghost_flicker (gold)\nproj:paper_wraith -> prj_candy_shot\nenemy:seal_golem -> enm_obsidian_brute (gold)\nenemy:mill_rat -> enm_dungeon_rat (gold)\nenemy:inkwell -> enm_shadow_spawner (gold)"
+  },
+  {
+   "item": "open_saltmarrow",
+   "rep": 1,
+   "ok": true,
+   "seconds": 19.06,
+   "usd": 0.16984,
+   "metrics": {
+    "slots": 52,
+    "modelSeconds": 16.582,
+    "dollars": 0.16984,
+    "baselineAgreement": 0.7333,
+    "validIds": 0.8846,
+    "schemaValid": 1,
+    "tagOverlap": 0.1884,
+    "duplicateSprites": 0,
+    "eraMismatch": 0,
+    "mismatches": 0,
+    "changed": 17,
+    "goldAgreement": 1
+   },
+   "excerpt": "player -> chr_m_courier (gold)\nenemy:watch_officer -> enm_m_patrol_officer (gold)\nenemy:watch_gunner -> enm_m_officer_pistol (gold)\nproj:watch_gunner -> prj_bullet (gold)\nenemy:watch_heavy -> enm_m_riot_officer (gold)\nenemy:watch_marksman -> enm_m_marksman (gold)\nproj:watch_marksman -> prj_bullet (gold)\nenemy:gull_deckhand -> enm_m_dock_bruiser (gold)"
+  },
+  {
+   "item": "open_saltmarrow",
+   "rep": 2,
+   "ok": true,
+   "seconds": 18.93,
+   "usd": 0.16984,
+   "metrics": {
+    "slots": 52,
+    "modelSeconds": 17.878,
+    "dollars": 0.16984,
+    "baselineAgreement": 0.7333,
+    "validIds": 0.8846,
+    "schemaValid": 1,
+    "tagOverlap": 0.1884,
+    "duplicateSprites": 0,
+    "eraMismatch": 0,
+    "mismatches": 0,
+    "changed": 17,
+    "goldAgreement": 1
+   },
+   "excerpt": "player -> chr_m_courier (gold)\nenemy:watch_officer -> enm_m_patrol_officer (gold)\nenemy:watch_gunner -> enm_m_officer_pistol (gold)\nproj:watch_gunner -> prj_bullet (gold)\nenemy:watch_heavy -> enm_m_riot_officer (gold)\nenemy:watch_marksman -> enm_m_marksman (gold)\nproj:watch_marksman -> prj_bullet (gold)\nenemy:gull_deckhand -> enm_m_dock_bruiser (gold)"
+  },
+  {
+   "item": "open_sundered_vale",
+   "rep": 1,
+   "ok": true,
+   "seconds": 18.4,
+   "usd": 0.16318,
+   "metrics": {
+    "slots": 52,
+    "modelSeconds": 17.463,
+    "dollars": 0.163176,
+    "baselineAgreement": 0.907,
+    "validIds": 0.8269,
+    "schemaValid": 1,
+    "tagOverlap": 0.247,
+    "duplicateSprites": 0,
+    "eraMismatch": 1,
+    "mismatches": 1,
+    "changed": 8,
+    "goldAgreement": 0.9767
+   },
+   "excerpt": "player -> chr_ranger_girl (gold)\nenemy:gloomling -> enm_m_shadow_imp (gold)\nenemy:mire_wisp -> enm_m_bog_wisp (gold)\nenemy:stone_beetle -> enm_acorn_beetle (gold)\nenemy:delve_crawler -> enm_cave_spider (gold)\nenemy:ash_hound -> enm_m_ash_hound (gold)\nenemy:ember_imp -> enm_fire_imp (gold)\nproj:ember_imp -> prj_fireball (gold)"
+  },
+  {
+   "item": "open_sundered_vale",
+   "rep": 2,
+   "ok": true,
+   "seconds": 18.15,
+   "usd": 0.16306,
+   "metrics": {
+    "slots": 52,
+    "modelSeconds": 15.903,
+    "dollars": 0.163056,
+    "baselineAgreement": 0.907,
+    "validIds": 0.8269,
+    "schemaValid": 1,
+    "tagOverlap": 0.247,
+    "duplicateSprites": 0,
+    "eraMismatch": 1,
+    "mismatches": 1,
+    "changed": 9,
+    "goldAgreement": 0.9767
+   },
+   "excerpt": "player -> chr_ranger_girl (gold)\nenemy:gloomling -> enm_m_shadow_imp (gold)\nenemy:mire_wisp -> enm_m_bog_wisp (gold)\nenemy:stone_beetle -> enm_acorn_beetle (gold)\nenemy:delve_crawler -> enm_glow_worm (gold)\nenemy:ash_hound -> enm_m_ash_hound (gold)\nenemy:ember_imp -> enm_fire_imp (gold)\nproj:ember_imp -> prj_fireball (gold)"
+  },
+  {
+   "item": "stored_mole_shop",
+   "rep": 1,
+   "ok": true,
+   "seconds": 8.06,
+   "usd": 0.06432,
+   "metrics": {
+    "slots": 20,
+    "modelSeconds": 7.561,
+    "dollars": 0.06432,
+    "baselineAgreement": 0.8125,
+    "validIds": 0.85,
+    "schemaValid": 1,
+    "tagOverlap": 0.0929,
+    "duplicateSprites": 0,
+    "eraMismatch": 1,
+    "mismatches": 1,
+    "changed": 5,
+    "goldAgreement": 0.9375
+   },
+   "excerpt": "player -> chr_fox_courier (gold)\nenemy:dust_beetle -> enm_acorn_beetle (gold)\nenemy:sleepy_bat -> enm_gem_bat (gold)\nenemy:puddle_toad -> enm_bog_frog (gold)\nenemy:root_grabber -> enm_coffin_mimic\nnpc:grandpa_thimble -> npc_owl_mentor (gold)\nnpc:bramble -> npc_cat_shopkeeper (gold)\nnpc:wick -> npc_miner"
+  },
+  {
+   "item": "stored_mole_shop",
+   "rep": 2,
+   "ok": true,
+   "seconds": 7.99,
+   "usd": 0.06432,
+   "metrics": {
+    "slots": 20,
+    "modelSeconds": 7.668,
+    "dollars": 0.06432,
+    "baselineAgreement": 0.8125,
+    "validIds": 0.85,
+    "schemaValid": 1,
+    "tagOverlap": 0.0929,
+    "duplicateSprites": 0,
+    "eraMismatch": 1,
+    "mismatches": 1,
+    "changed": 5,
+    "goldAgreement": 0.9375
+   },
+   "excerpt": "player -> chr_fox_courier (gold)\nenemy:dust_beetle -> enm_acorn_beetle (gold)\nenemy:sleepy_bat -> enm_gem_bat (gold)\nenemy:puddle_toad -> enm_bog_frog (gold)\nenemy:root_grabber -> enm_coffin_mimic\nnpc:grandpa_thimble -> npc_owl_mentor (gold)\nnpc:bramble -> npc_cat_shopkeeper (gold)\nnpc:wick -> npc_miner"
+  },
+  {
+   "item": "stored_open_city",
+   "rep": 1,
+   "ok": true,
+   "seconds": 14.92,
+   "usd": 0.14751,
+   "metrics": {
+    "slots": 44,
+    "modelSeconds": 14.209,
+    "dollars": 0.147512,
+    "baselineAgreement": 0.5122,
+    "validIds": 0.8636,
+    "schemaValid": 1,
+    "tagOverlap": 0.13,
+    "duplicateSprites": 0,
+    "eraMismatch": 0,
+    "mismatches": 0,
+    "changed": 25,
+    "goldAgreement": 0.8537
+   },
+   "excerpt": "player -> chr_m_driver (gold)\nenemy:beat_cop -> enm_m_patrol_officer (gold)\nenemy:crane_runner -> enm_m_raider (gold)\nenemy:riot_officer -> enm_m_riot_officer (gold)\nenemy:crane_gunner -> enm_m_gang_shooter (gold)\nproj:crane_gunner -> prj_laser_bolt (not gold)\nenemy:crane_bruiser -> enm_m_biker (gold)\nenemy:rooftop_spotter -> enm_laser_eye (not gold)"
+  },
+  {
+   "item": "stored_open_city",
+   "rep": 2,
+   "ok": true,
+   "seconds": 13.88,
+   "usd": 0.14383,
+   "metrics": {
+    "slots": 44,
+    "modelSeconds": 13.078,
+    "dollars": 0.143832,
+    "baselineAgreement": 0.5122,
+    "validIds": 0.8636,
+    "schemaValid": 1,
+    "tagOverlap": 0.1317,
+    "duplicateSprites": 0,
+    "eraMismatch": 0,
+    "mismatches": 0,
+    "changed": 24,
+    "goldAgreement": 0.8537
+   },
+   "excerpt": "player -> chr_m_driver (gold)\nenemy:beat_cop -> enm_m_patrol_officer (gold)\nenemy:crane_runner -> enm_m_raider (gold)\nenemy:riot_officer -> enm_m_riot_officer (gold)\nenemy:crane_gunner -> enm_m_gang_shooter (gold)\nproj:crane_gunner -> prj_laser_bolt (not gold)\nenemy:crane_bruiser -> enm_m_biker (gold)\nenemy:rooftop_spotter -> enm_laser_eye (not gold)"
+  }
+ ],
+ "summary": {
+  "baselineAgreement": {
+   "mean": 0.77535,
+   "min": 0.5122,
+   "max": 0.907,
+   "n": 12
+  },
+  "changed": {
+   "mean": 12.083333,
+   "min": 5,
+   "max": 25,
+   "n": 12
+  },
+  "dollars": {
+   "mean": 0.114595,
+   "min": 0.058528,
+   "max": 0.16984,
+   "n": 12
+  },
+  "duplicateSprites": {
+   "mean": 0,
+   "min": 0,
+   "max": 0,
+   "n": 12
+  },
+  "eraMismatch": {
+   "mean": 1,
+   "min": 0,
+   "max": 3,
+   "n": 12
+  },
+  "goldAgreement": {
+   "mean": 0.948833,
+   "min": 0.8537,
+   "max": 1,
+   "n": 12
+  },
+  "mismatches": {
+   "mean": 1,
+   "min": 0,
+   "max": 3,
+   "n": 12
+  },
+  "modelSeconds": {
+   "mean": 11.975167,
+   "min": 6.684,
+   "max": 17.878,
+   "n": 12
+  },
+  "ok": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 12
+  },
+  "schemaValid": {
+   "mean": 1,
+   "min": 1,
+   "max": 1,
+   "n": 12
+  },
+  "seconds": {
+   "mean": 13.055833,
+   "min": 7.99,
+   "max": 19.06,
+   "n": 12
+  },
+  "slots": {
+   "mean": 35.5,
+   "min": 18,
+   "max": 52,
+   "n": 12
+  },
+  "tagOverlap": {
+   "mean": 0.164908,
+   "min": 0.0929,
+   "max": 0.247,
+   "n": 12
+  },
+  "usd": {
+   "mean": 0.114595,
+   "min": 0.05853,
+   "max": 0.16984,
+   "n": 12
+  },
+  "validIds": {
+   "mean": 0.8764,
+   "min": 0.8269,
+   "max": 0.9444,
+   "n": 12
+  }
+ },
+ "notes": [],
+ "limits": [
+  "Six games: the four hand-written fixtures and two generated specs copied from stored smoke results.",
+  "The gold set was labelled by an agent reading the library's descriptions and tags, not by a person; only ids from each slot's shortlist were accepted, and slots with no acceptable candidate are left out of agreement.",
+  "The model is shown six candidates per slot; the job's own checks (figure fit, one sprite per named character) can overrule a pick, so agreement measures the job with this model, not the model alone.",
+  "Two repetitions per game by default; agreement is a share over 16 to 45 labelled slots per game."
+ ]
+}

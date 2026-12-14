@@ -1,0 +1,145 @@
+{
+ "job": "fb_poi_haunted_7",
+ "group": "fb_poi_haunted",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_apothecary",
+   "kind": "prop",
+   "name": "Apothecary",
+   "tags": [
+    "apothecary",
+    "poi",
+    "structure",
+    "building",
+    "haunted",
+    "clinic",
+    "shop",
+    "green",
+    "bottles",
+    "window"
+   ],
+   "desc": "An apothecary with green bottles in the window.",
+   "biomes": [
+    "haunted",
+    "swamp"
+   ],
+   "file": "prop/prop_poi_apothecary.webp",
+   "w": 426,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 426,
+      "h": 512,
+      "px": 213,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.749,
+   "colors": [
+    "#965a2b",
+    "#482915",
+    "#6a4327",
+    "#888549",
+    "#b67539"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "haunted",
+    "clinic",
+    "shop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_haunted_7#0",
+    "batch": "fb_poi_haunted"
+   }
+  },
+  {
+   "id": "prop_poi_watch_house",
+   "kind": "prop",
+   "name": "Watch House",
+   "tags": [
+    "watch",
+    "house",
+    "poi",
+    "structure",
+    "building",
+    "haunted",
+    "station",
+    "job",
+    "lantern",
+    "bell",
+    "pinned"
+   ],
+   "desc": "A watch house with a big lantern, a bell and a pinned notice post.",
+   "biomes": [
+    "haunted",
+    "swamp"
+   ],
+   "file": "prop/prop_poi_watch_house.webp",
+   "w": 376,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 376,
+      "h": 512,
+      "px": 188,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.995,
+   "colors": [
+    "#975a2b",
+    "#482815",
+    "#a98567",
+    "#775b47",
+    "#c55837"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "haunted",
+    "station",
+    "job",
+    "watch"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_haunted_7#0",
+    "batch": "fb_poi_haunted"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:08:24.181Z"
+}

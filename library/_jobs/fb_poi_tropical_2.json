@@ -1,0 +1,139 @@
+{
+ "job": "fb_poi_tropical_2",
+ "group": "fb_poi_tropical",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_stilt_house",
+   "kind": "prop",
+   "name": "Stilt House",
+   "tags": [
+    "stilt",
+    "house",
+    "poi",
+    "structure",
+    "building",
+    "tropical",
+    "property",
+    "home",
+    "wooden",
+    "stilts",
+    "shallow",
+    "water"
+   ],
+   "desc": "A wooden house on stilts over shallow water with a ladder and a blank board.",
+   "biomes": [
+    "beach"
+   ],
+   "file": "prop/beach/prop_poi_stilt_house.webp",
+   "w": 391,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 391,
+      "h": 512,
+      "px": 196,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.689,
+   "colors": [
+    "#b87946",
+    "#472a17",
+    "#d79658",
+    "#774829",
+    "#f4d9b7"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "tropical",
+    "property",
+    "home"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_tropical_2#0",
+    "batch": "fb_poi_tropical"
+   }
+  },
+  {
+   "id": "prop_poi_bait_shop",
+   "kind": "prop",
+   "name": "Bait Shop",
+   "tags": [
+    "bait",
+    "shop",
+    "poi",
+    "structure",
+    "building",
+    "tropical",
+    "fishing",
+    "tiny",
+    "wooden",
+    "nets"
+   ],
+   "desc": "A tiny wooden bait shop with nets, buoys and a cool box by the door.",
+   "biomes": [
+    "beach"
+   ],
+   "file": "prop/beach/prop_poi_bait_shop.webp",
+   "w": 405,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 405,
+      "h": 512,
+      "px": 203,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.769,
+   "colors": [
+    "#b87746",
+    "#472915",
+    "#774727",
+    "#d8955a",
+    "#eab577"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "tropical",
+    "shop",
+    "fishing"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_tropical_2#0",
+    "batch": "fb_poi_tropical"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:06:24.125Z"
+}
