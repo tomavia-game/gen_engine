@@ -781,6 +781,21 @@ On 8069f0dc (the stream's work merged with the Milestone 1 tree 065061ef):
 
 Where the acceptance stands: the regression test and write-up (Bit Bounce) are there; the per-fixture table and verify time are in "Measured" and "The hard floor and the steering's cost"; the acceptance run passes. **Row 6.2 (a recorded real-player win on the fixed Bit Bounce) is not met**: 0 wins in 46 scripted tries on the build with the charge fix, measured before the body-width, fan-gap and stalk-distance floors; not run again since. The live republish and a person's session after the deploy are the next evidence.
 
+### After the second independent read of the Milestone 2 tip (22:38 UTC): what waits for after round C
+
+Fixed tonight (see the commits after 49173a4b): every cut path ships no numbers a complete measure found too hard and nothing harder than written; easeAfterLoss when its re-measure is still hard; the open-world pass's unmeasured and aborted bosses; the open-world line's four false sentences; the clause "made easier than written" when the loss was at the steered numbers.
+
+On the list after round C, with the reader's numbers in docs/feedback/reviews/m2-difficulty-tip2.md:
+- the creator's line repeats a clause when the playthrough was skipped and a boss was only partly tested, and can carry two "but"s;
+- the web mock's line (apps/web/lib/mockApi.ts) drops "and finished in about M minutes" and says "finished it.", which the engine never writes; the stand-ins have no open-world line;
+- neverHarder (pipeline rebalance.ts) treats lower as easier for every key: restrict it to the keys it knows (`<boss>.hp`, `.damage`, `.minions`, `<enemy>.damage`) and keep the published value for any other, with tests for a key absent from the published game and above x1 in the fresh one, a rising enemy or region key, and an open world;
+- the idle rule should also cover an awake boss the player never hurt for the whole cap (human/fight.ts);
+- the open-world replay is not bounded by the job clock, and its skip message;
+- the regional stage keeps an aborted search's last measurement labelled "ok";
+- floor_hard and the tries window (queen_munch at relaxed): a question for the integration lead.
+
+Callers that run the open-world pass with no job clock, so it stops only at its own 200 s limit: packages/evals/src/suites/elements/index.ts:149 (stream A told), pipeline scripts elements.ts:393, replay.ts:117, ladder-debug.ts:28 and 33, and verify scripts acceptance.ts, econ-probe.ts, human-cost.ts, human-table.ts. Scripts are run by hand; the eval suite should pass `human: { open: false }` or a clock.
+
 ### Decisions
 
 - 2026-12-14: the human model is a layer on the existing bots, not a rewrite. Reason: the bots' routing and quest logic is proven on ten rounds of study games; what is wrong is their execution and their knowledge.
