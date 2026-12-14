@@ -180,6 +180,11 @@ export function domCheck(ids) {
     const cs = getComputedStyle(e);
     if ((cs.position === "absolute" || cs.position === "fixed") && (alphaOf(cs.backgroundColor) >= 0.45 || /gx-(screen|modal|map|ow-full)/.test(String(e.className)))) scope = e;
   }
+  // An open screen of the HUD (title, cards, the pause menu, the map): its overlay holds a card.
+  for (const e of document.querySelectorAll(".gx-ui .gx-screen, .gx-ui .gx-modal")) {
+    const r = e.getBoundingClientRect();
+    if (r.width > 40 && r.height > 40 && isVis(e)) scope = e.closest(".gx-screen") ?? e;
+  }
   const widgets = [];
   for (const { e, r } of visible) {
     const cs = getComputedStyle(e);
@@ -253,6 +258,49 @@ export function domCheck(ids) {
       const cs = getComputedStyle(e);
       if (!text && !e.querySelector("img,svg,canvas") && cs.backgroundImage === "none" && !e.getAttribute("aria-label") && r.width > 10 && r.height > 10) {
         out.push({ kind: "empty", key: `empty|${desc(e)}`, what: `${desc(e)} is a visible box with nothing in it`, rect: rect(r) });
+      }
+    }
+  }
+  // HUD drawn over an open screen (z-order): sample points of each HUD widget outside the screen that
+  // lie on the screen's cards; where the topmost element there belongs to the widget, it covers the card.
+  // elementsFromPoint skips elements that take no pointer events, so for this moment every element does.
+  if (scope) {
+    const cards = [...scope.querySelectorAll(".gx-modal, .gx-panel, .gx-dlg-box, button")].filter((e) => isVis(e)).map((e) => e.getBoundingClientRect()).filter((r) => r.width > 20 && r.height > 20);
+    if (!cards.length) cards.push(scope.getBoundingClientRect());
+    const outside = [];
+    for (const { e, r } of visible) {
+      const cs = getComputedStyle(e);
+      if ((cs.position !== "absolute" && cs.position !== "fixed") || scope.contains(e) || e.contains(scope) || !isVis(e)) continue;
+      if (r.width * r.height > W * H * 0.45) continue;
+      outside.push({ e, r });
+    }
+    // The outermost widget only: a chip inside a column that covers the card is one finding.
+    for (let i = outside.length - 1; i >= 0; i--) if (outside.some((o, j) => j !== i && o.e.contains(outside[i].e))) outside.splice(i, 1);
+    if (outside.length) {
+      const style = document.createElement("style");
+      style.textContent = "*{pointer-events:auto !important}";
+      document.head.appendChild(style);
+      try {
+        const done = new Set();
+        for (const { e, r } of outside) {
+          for (const c of cards) {
+            const x0 = Math.max(r.left, c.left), x1 = Math.min(r.right, c.right), y0 = Math.max(r.top, c.top), y1 = Math.min(r.bottom, c.bottom);
+            if (x1 - x0 < 4 || y1 - y0 < 4) continue;
+            let hits = 0;
+            for (const [fx, fy] of [[0.5, 0.5], [0.2, 0.2], [0.8, 0.2], [0.2, 0.8], [0.8, 0.8]]) {
+              const px = x0 + (x1 - x0) * fx, py = y0 + (y1 - y0) * fy;
+              const top = document.elementsFromPoint(px, py)[0];
+              if (top && e.contains(top) && document.elementsFromPoint(px, py).some((u) => scope.contains(u))) hits++;
+            }
+            const key = `over|${desc(e).slice(0, 60)}`;
+            if (hits && !done.has(key)) {
+              done.add(key);
+              out.push({ kind: "over-modal", key, what: `${desc(e)} is drawn over the open screen (${desc(scope).slice(0, 60)}) at ${hits} of 5 sample points`, rect: rect(r), rect2: rect(c) });
+            }
+          }
+        }
+      } finally {
+        style.remove();
       }
     }
   }
