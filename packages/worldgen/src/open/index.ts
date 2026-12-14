@@ -27,7 +27,7 @@ import { placeSites, specialDoors, wireSites, type SpecialDoor } from "./pois";
 import { linkPockets, reachFrom } from "./reach";
 import { arterials, connect, onNetwork, pathNetwork, roadOf, urbanStreets } from "./roads";
 import { scenicPoints } from "./scenic";
-import { cutIslands, isIslands, joinCarNetwork } from "./islands";
+import { cutIslands, isIslands, joinCarNetwork, mendRoadBites } from "./islands";
 import { sealDistricts } from "./seals";
 import { extendDangling, repairGraph } from "./stitch";
 import { placeSpawns } from "./spawns";
@@ -105,6 +105,7 @@ export function buildOpenWorld(spec: GameSpec, seed: number, plan: WorldPlan): O
   thinDecor(g);
   placeStart(g, firstGiverPoint(g));
   const roads = mainComponent(buildGraph(g.segs, g.sites.map((s) => s.door)));
+  if (isIslands(g)) mendRoadBites(g, roads);
   relaxElevation(g);
   materials(g);
   const open = assemble(g, roads);
