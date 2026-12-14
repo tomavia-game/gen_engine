@@ -29,8 +29,8 @@
   "seeds": []
  },
  "reps": 2,
- "spendUsd": 0.0241,
- "seconds": 198.9,
+ "spendUsd": 0.0247,
+ "seconds": 217.6,
  "complete": false,
  "items": [
   {
@@ -288,140 +288,172 @@
     "/eval-samples/vector/subq-savant-1.4/padlock_beacon-2.webp"
    ],
    "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><defs><radialGradient id=\"glow\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\"0\" stop-color=\"#ffcf7a\" stop-opacity=\"0.55\"/><stop offset=\"0.45\" stop-color=\"#ffb347\" stop-opacity=\"0.22\"/><stop offset=\"1\" stop-color=\"#ffb347\" stop-opacity=\"0\"/></radialGradient><linearGradient id=\"lockBody\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ffcf7a\"/><stop offset=\"1\" stop-color=\"#ffb347\"/></linearGradient></defs><circle cx=\"64\" cy=\"64\" r=\"58\" fill=\"url(#glow)\"/><circle cx=\"64\" cy=\"64\" r=\"40\" fill=\"none\" stroke=\"#ffb347\" stroke-width=\"2\"…"
+  },
+  {
+   "item": "minimap_icon",
+   "rep": 1,
+   "ok": true,
+   "seconds": 18.7,
+   "usd": 0.00064,
+   "metrics": {
+    "genSeconds": 18.688,
+    "dollars": 0.00064,
+    "parses": 1,
+    "valid": 1,
+    "bytes": 374,
+    "elements": 5,
+    "pathCommands": 4,
+    "colours": 4,
+    "paletteDistance": 0,
+    "renders": 1,
+    "validRenders": 1,
+    "insideShare": 1,
+    "opaqueShare": 0.6758,
+    "nonEmpty": 1,
+    "edgeDensity": 0.5594,
+    "entropy": 4.1097,
+    "renderColours": 47,
+    "complexity": 0.5459,
+    "schemaValid": 1
+   },
+   "samples": [
+    "/eval-samples/vector/subq-savant-1.4/minimap_icon-1.webp"
+   ],
+   "excerpt": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'><circle cx='64' cy='64' r='56' fill='#150c30' stroke='#22f0ff' stroke-width='6'/><circle cx='64' cy='64' r='46' fill='#0c071c'/><path d='M50 52 v-8 a14 14 0 0 1 28 0 v8' fill='none' stroke='#22f0ff' stroke-width='7' stroke-linecap='round'/><rect x='40' y='48' width='48' height='44' rx='8' fill='#ff3df0'/></svg>"
   }
  ],
  "summary": {
   "bytes": {
-   "mean": 1339.5,
-   "min": 1000,
+   "mean": 1232.222222,
+   "min": 374,
    "max": 2800,
-   "n": 8
+   "n": 9
   },
   "colours": {
-   "mean": 4.5,
+   "mean": 4.444444,
    "min": 3,
    "max": 6,
-   "n": 8
+   "n": 9
   },
   "complexity": {
-   "mean": 0.6943,
+   "mean": 0.677811,
    "min": 0.5214,
    "max": 0.7784,
-   "n": 8
+   "n": 9
   },
   "dollars": {
-   "mean": 0.00301,
-   "min": 0.001109,
+   "mean": 0.002747,
+   "min": 0.00064,
    "max": 0.006814,
-   "n": 8
+   "n": 9
   },
   "edgeDensity": {
-   "mean": 0.60005,
+   "mean": 0.595533,
    "min": 0.2346,
    "max": 0.8373,
-   "n": 8
+   "n": 9
   },
   "elements": {
-   "mean": 19,
-   "min": 11,
+   "mean": 17.444444,
+   "min": 5,
    "max": 35,
-   "n": 8
+   "n": 9
   },
   "entropy": {
-   "mean": 4.890938,
-   "min": 4.2232,
+   "mean": 4.804133,
+   "min": 4.1097,
    "max": 5.873,
-   "n": 8
+   "n": 9
   },
   "genSeconds": {
-   "mean": 73.768375,
-   "min": 23.028,
+   "mean": 67.648333,
+   "min": 18.688,
    "max": 160.394,
-   "n": 8
+   "n": 9
   },
   "insideShare": {
-   "mean": 0.985212,
+   "mean": 0.986856,
    "min": 0.9136,
    "max": 1,
-   "n": 8
+   "n": 9
   },
   "nonEmpty": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 8
+   "n": 9
   },
   "ok": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 8
+   "n": 9
   },
   "opaqueShare": {
-   "mean": 0.369388,
+   "mean": 0.403433,
    "min": 0.2085,
-   "max": 0.6097,
-   "n": 8
+   "max": 0.6758,
+   "n": 9
   },
   "paletteDistance": {
    "mean": 0,
    "min": 0,
    "max": 0,
-   "n": 8
+   "n": 9
   },
   "parses": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 8
+   "n": 9
   },
   "pathCommands": {
-   "mean": 25.875,
-   "min": 7,
+   "mean": 23.444444,
+   "min": 4,
    "max": 62,
-   "n": 8
+   "n": 9
   },
   "renderColours": {
-   "mean": 53,
+   "mean": 52.333333,
    "min": 24,
    "max": 74,
-   "n": 8
+   "n": 9
   },
   "renders": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 8
+   "n": 9
   },
   "schemaValid": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 8
+   "n": 9
   },
   "seconds": {
-   "mean": 73.79125,
-   "min": 23.05,
+   "mean": 67.67,
+   "min": 18.7,
    "max": 160.41,
-   "n": 8
+   "n": 9
   },
   "usd": {
-   "mean": 0.00301,
-   "min": 0.00111,
+   "mean": 0.002747,
+   "min": 0.00064,
    "max": 0.00681,
-   "n": 8
+   "n": 9
   },
   "valid": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 8
+   "n": 9
   },
   "validRenders": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 8
+   "n": 9
   }
  },
  "notes": [],
