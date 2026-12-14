@@ -78,4 +78,29 @@ describe("run.ts does not publish a change outside the request", () => {
     expect(r.debug.outside!.some((o) => o.path.startsWith("quests{"))).toBe(true);
     expect(JSON.stringify(s.input.bundle)).toBe(frozen);
   });
+
+  it("when what strayed is the repair ladder's own work on the rebuilt game, the outcome is one that is not counted", async () => {
+    const ember = FIXTURES.side_emberwake!;
+    const s = reviseSetup(settle(ember), "Add a frost wolf enemy", triageOut({ areas: ["enemies"], adds: true }), {
+      revise_skeleton_fighters: () => ({ enemies: [{ id: "frost_wolf", name: "Frost Wolf", archetype: "charger", lookTags: "grey wolf", toughness: 2, speed: 3, power: 2, aggression: 3, element: "ice", flying: false, minion: "", drops: [] }] }),
+    });
+    // The ladder simplified a quest of the rebuilt game (a rule the engine checks today), which the request never named.
+    const verify = async (run: Parameters<typeof build>[0], sections: Parameters<typeof build>[1]): Promise<RepairResult> => {
+      const out = build(run, sections).spec;
+      const q = out.quests.find((x) => x.stages.some((st) => st.objective.n > 0))!;
+      const st = q.stages.find((x) => x.objective.n > 0)!;
+      st.objective = { ...st.objective, n: st.objective.n + 1 };
+      return {
+        spec: out, sections, rounds: 0, degraded: [], compileRepairs: [], changes: [],
+        report: { ok: true, issues: [], playtests: [{ seed: 1, outcome: "won", seconds: 60, kills: 0, damageTaken: 0, questsDone: out.quests.map((x) => x.id), regionsVisited: out.regions.map((r) => r.id), bossFights: {} } as never], balance: {}, checklist: [], ms: 1 } as never,
+        ladder: { path: "simplified", fullRuns: 2, seeds: [], fixes: [], codes: [], runs: [], steps: ["simplify"], cut: [], authoredRegions: out.regions.length },
+      };
+    };
+    const frozen = JSON.stringify(s.input.bundle);
+    const r = await runRevisionDetailed(s.input, s.h.host, { models: s.models, meter: s.meter, clock: s.clock, verify: verify as never });
+    expect(r.output.outcome).toBe("unsupported");
+    expect(r.output.reason).toMatch(/did not use an edit/);
+    expect(r.output.bundle).toBeUndefined();
+    expect(JSON.stringify(s.input.bundle)).toBe(frozen);
+  });
 });
