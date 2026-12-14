@@ -10,6 +10,7 @@
  */
 import { Button, type View } from "@gen/spec";
 import { KEY_BUTTONS, MOUSE_BUTTONS, Pad, bindingLabel, type Action } from "./bindings";
+import { boundLabels } from "./inForce";
 
 export type BindingProfile = "classic" | "open";
 
@@ -139,6 +140,9 @@ export function setLookLabels(on: boolean): void {
 
 /** Labels for an open-world action on a device. Touch labels are the on-screen button names. */
 export function openBindingLabel(action: OpenAction, kind: Kind): string[] {
+  // An action the creator or the player rebound shows what is bound (input/inForce.ts).
+  const bound = boundLabels(action, kind, "open", lookLabels);
+  if (bound) return bound;
   if (action === "view") return kind === "keyboard" ? ["Y"] : kind === "gamepad" ? ["RS"] : ["View"];
   if (action === "sneak") return kind === "keyboard" ? ["Q"] : kind === "gamepad" ? ["LS"] : ["Sneak"];
   if (action === "option") return kind === "keyboard" ? ["T"] : kind === "gamepad" ? ["X"] : ["Tap"];

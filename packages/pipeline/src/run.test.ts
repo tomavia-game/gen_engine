@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { FIXTURES, OPEN_FIXTURES } from "@gen/spec/fixtures";
-import { parseSpec, type GameSpec } from "@gen/spec";
+import { parseSpec, type GameSpec, type PipelineInput } from "@gen/spec";
 import { runPipelineDetailed, type RunDeps } from "./run";
 import { intake } from "./stages/intake";
 import { CostMeter } from "./providers/cost";
@@ -9,14 +9,14 @@ import { NARRATIVE_GROUP } from "./stages/fill";
 import { decompile } from "./compile/decompile";
 import { staticCheck } from "@gen/verify";
 
-async function runWith(spec: GameSpec, opts: FakeOptions, hostOpts: Parameters<typeof fakeHost>[0] = {}, deps: Pick<RunDeps, "stopAfter"> = {}) {
+async function runWith(spec: GameSpec, opts: FakeOptions, hostOpts: Parameters<typeof fakeHost>[0] = {}, deps: Pick<RunDeps, "stopAfter"> = {}, extra: Partial<PipelineInput> = {}) {
   const clock = new VirtualClock();
   const meter = new CostMeter();
   const models = new FakeModels(spec, clock, meter, opts);
   const h = fakeHost(hostOpts);
   const i = await intake("a test game", h.host, { models, meter, clock });
   const start = clock.now();
-  const r = await runPipelineDetailed({ jobId: "j", gameId: "g", prompt: "a test game", answers: {}, intake: i.state, seed: 7 }, h.host, { models, meter, clock, ...deps });
+  const r = await runPipelineDetailed({ jobId: "j", gameId: "g", prompt: "a test game", answers: {}, intake: i.state, seed: 7, ...extra }, h.host, { models, meter, clock, ...deps });
   return { ...r, models, h, elapsed: clock.now() - start, intake: i };
 }
 
@@ -51,6 +51,11 @@ describe("runPipeline with a fake model layer", () => {
     expect(firstReveal?.stage).toBe("brief");
     expect(h.progress.some((p) => p.reveal?.titleCardUrl)).toBe(true);
     expect(output.report.issues.filter((x) => x.severity === "error")).toEqual([]);
+  });
+
+  it("writes the design sheet's controls to the final spec, fitted to the kind built", async () => {
+    const { output } = await runWith(FIXTURES.side_emberwake!, {}, {}, {}, { controls: { keyboard: { jump: ["KeyZ"], map: ["KeyN"] } } });
+    expect(output.bundle.spec.controls).toEqual({ keyboard: { jump: ["KeyZ"] } });
   });
 
   it("skips optional work instead of overrunning when behind schedule", async () => {

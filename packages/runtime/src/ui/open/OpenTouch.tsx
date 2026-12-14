@@ -12,12 +12,13 @@
 import { useEffect, useRef, useState, type PointerEvent as RPointerEvent, type ReactElement } from "react";
 import { useHud } from "../context";
 import { Icon, type IconName } from "../icons";
-import { Stick, TouchControls } from "../TouchControls";
+import { Stick, TouchControls, useTouchOptions } from "../TouchControls";
+import { stickSides, touchButtonStyle, type TouchLayoutOptions } from "../touchPlace";
 import { touchLayout, type TouchControl } from "../../input/touch";
 
 const ICONS = new Set<string>(["sword", "shot", "bomb", "star", "dash", "jump", "hand", "potion", "restart", "chevron", "down", "door", "sound", "plus", "check", "route", "campfire", "gem"]);
 
-function OpenTouchButton({ c }: { c: TouchControl }): ReactElement {
+function OpenTouchButton({ c, touch }: { c: TouchControl; touch: TouchLayoutOptions }): ReactElement {
   const { game } = useHud();
   const [down, setDown] = useState(false);
   const held = useRef(false);
@@ -39,7 +40,7 @@ function OpenTouchButton({ c }: { c: TouchControl }): ReactElement {
     <button
       type="button"
       className={`gx-tbtn gx-ow-tbtn-${c.id}${big ? " is-big" : ""}${c.id === "brake" || c.id === "place" ? " is-primary" : ""}${down ? " is-down" : ""}`}
-      style={{ right: `calc(var(--gx-er) + ${c.at[0]}em)`, bottom: `calc(var(--gx-eb) + ${c.at[1]}em)` }}
+      style={touchButtonStyle(c.at, big, touch)}
       aria-label={c.label}
       onPointerDown={(e) => {
         e.currentTarget.setPointerCapture(e.pointerId);
@@ -57,8 +58,8 @@ function OpenTouchButton({ c }: { c: TouchControl }): ReactElement {
   );
 }
 
-/** In build mode, a tap on the right side of the world picks the cell to build on. */
-function TapLayer(): ReactElement {
+/** In build mode, a tap on the buttons' side of the world (the right, or the left with the stick on the right) picks the cell to build on. */
+function TapLayer({ mirrored }: { mirrored: boolean }): ReactElement {
   const { game } = useHud();
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => () => game?.touch.clearTap(), [game]);
@@ -69,23 +70,24 @@ function TapLayer(): ReactElement {
     game.touch.activity();
     game.touch.tap(e.clientX - root.left, e.clientY - root.top);
   };
-  return <div ref={ref} className="gx-ow-taplayer" onPointerDown={tap} aria-hidden />;
+  return <div ref={ref} className="gx-ow-taplayer" style={mirrored ? { left: 0, right: "50%" } : undefined} onPointerDown={tap} aria-hidden />;
 }
 
 export function OpenTouch(): ReactElement | null {
   const { state, spec, game } = useHud();
+  const touch = useTouchOptions();
   if (!game) return null;
   const layout = touchLayout(state, spec);
   return (
     <>
       {layout.classic ? <TouchControls /> : (
         <div className="gx-touch" aria-label="Touch controls">
-          {layout.tapToTarget ? <TapLayer /> : null}
-          <Stick side="left" onChange={(x, y) => game.touch.move(x, y)} />
+          {layout.tapToTarget ? <TapLayer mirrored={touch.stick === "right"} /> : null}
+          <Stick side={stickSides(touch).move} onChange={(x, y) => game.touch.move(x, y)} />
         </div>
       )}
       <div className="gx-touch" aria-label={layout.mode === "drive" ? "Driving controls" : layout.mode === "build" ? "Building controls" : "More controls"} data-mode={layout.mode}>
-        {layout.buttons.map((c) => <OpenTouchButton key={`${layout.mode}:${c.id}`} c={c} />)}
+        {layout.buttons.map((c) => <OpenTouchButton key={`${layout.mode}:${c.id}`} c={c} touch={touch} />)}
       </div>
     </>
   );
