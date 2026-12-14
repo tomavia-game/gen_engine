@@ -703,7 +703,7 @@ describe("drive", () => {
     driving = { id: 999, ref: "scooter", kind: "bike" };
     start(g, "m");
     expect(view(g, "m").instruction).toBe("Drive to Palm Gazebo in Palm Heights.");
-    expect(view(g, "m").fails).toEqual(["Stay in the Scooter"]);
+    expect(view(g, "m").fails).toEqual(["Stay on the Scooter"]);
     driving = null;
     run(g, 31);
     expect(view(g, "m").instruction).toBe("Drive to Palm Gazebo in Palm Heights. Get in a vehicle first.");

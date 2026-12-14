@@ -49,7 +49,7 @@ describe("opening lessons", () => {
     run(g, 120);
     expect(t.done).toContain("map");
     expect(shown(g)).toBe("drive");
-    expect(g.state.open!.tutorial!.text).toMatch(/get in/);
+    expect(g.state.open!.tutorial!.text).toMatch(/get on/);
     // The wanted lesson waits for its moment.
     g.inject({ vehicle: g.spec.vehicles![0]!.id });
     run(g, 120);

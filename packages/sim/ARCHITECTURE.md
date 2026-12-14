@@ -234,6 +234,13 @@ Getting out picks the left door, the right, behind, ahead, then the nearest
 standable tile (`exitSpot`), so nobody is trapped; a boat far from shore refuses
 unless it burns (then the rider lands on the nearest shore). Death, an area change,
 an explosion or a position injection gets the player out at once.
+**Words** (`guide/ride.ts`, over `VEHICLE_WORDS` in `@gen/spec`): every line the sim
+writes about vehicles (mission instructions and fails, how lines, side jobs, the
+driving lesson, vehicle hints and toasts) takes its verbs from the vehicle it is about,
+or, when it names none, from the one the player is in, else from what the game has: a
+car is driven and got into, a mount or bike ridden and got on, a boat sailed
+(`gameVehicleWords` says how a game with mixed kinds is read). The pipeline's stage
+template and the HUD prompt use the same table.
 
 **Contacts** (`collide.ts`, in the `world` hook after everyone moved). Vehicle pairs
 separate and exchange momentum by mass; each takes `crashDamage` per tile/s of

@@ -1,5 +1,5 @@
 /** Player-facing words derived from the spec and state. Pure helpers. */
-import { Flag, type EntityView, type GameSpec, type PlayerView, type SimState } from "@gen/spec";
+import { Flag, vehicleWords, type EntityView, type GameSpec, type PlayerView, type SimState } from "@gen/spec";
 import type { Action } from "../input/bindings";
 import { humanize } from "./notices";
 
@@ -43,7 +43,8 @@ export function interactTarget(state: SimState, spec: GameSpec): InteractLabel |
     // Open worlds: the guide says "Get in the Courier Van"; the prompt uses the same verb.
     const v = spec.vehicles?.find((x) => x.id === e.ref);
     const name = v?.name ?? humanize(e.ref);
-    const verb = v?.kind === "mount" ? "Get on" : "Get in";
+    const getIn = vehicleWords(v?.kind).getIn;
+    const verb = getIn[0]!.toUpperCase() + getIn.slice(1);
     return { verb, name, phrase: `${verb} ${/^the /i.test(name) ? name : `the ${name}`}` };
   }
   if (e.kind === "pickup") {
