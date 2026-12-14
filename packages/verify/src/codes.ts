@@ -83,6 +83,8 @@ export const CODES = {
   "dialogue.unused": { severity: "warn", desc: "A dialogue no NPC or action opens." },
   "flag.never_set": { severity: "warn", desc: "A flag is read but nothing sets it." },
   "flag.unused": { severity: "warn", desc: "A flag is set but nothing reads it." },
+  "choice.decides_nothing": { severity: "error", desc: "A choice stage of the winning quest whose options set different outcome flags that nothing reads and all lead to the same result: every option wins (issue #36)." },
+  "choice.label_spoils": { severity: "warn", desc: "An option of a choice that matters states its consequence in brackets, giving the answer away." },
 
   /* rules */
   "rule.trigger_impossible": { severity: "error", desc: "A rule's trigger can never fire." },
