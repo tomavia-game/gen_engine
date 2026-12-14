@@ -108,6 +108,7 @@ export const SETTLED_ELSEWHERE: Readonly<Record<string, string>> = {
   "open.seal_kind": "region connections: the skeleton's regions part (regular mapping) and compile/open/seals.ts",
   "open.seal_leak": "region connections: the skeleton's regions part (regular mapping)",
   "open.seal_multiple": "region connections: the skeleton's regions part (regular mapping)",
+  "open.ending_unreachable": "compile/open/endings.ts (settleEndingChoices puts the choice an ending reads into a story mission before the end)",
   "open.story_ending": "compile/open/story.ts (endings, the last unconditional, set_ending)",
   "open.story_no_sneak": "compile/open/flesh/settle.ts (the player starts able to sneak)",
   "open.explore_ref": "compile/open/flesh/settle.ts (collectible, loot, notes, entered_building)",
