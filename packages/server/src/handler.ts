@@ -13,13 +13,12 @@ import { LocalStorage } from "./storage/local";
 import type { StoredGame, StoredJob } from "./storage/types";
 import { COUNTER_TTL_SECONDS, ID_RE, dayKey, hashToken, newEditToken, newId, tokenMatches } from "./util";
 import { takeRevisionLock } from "./revise/lock";
+import { activeRevision, failStaleJob, isStaleJob } from "./revise/active";
 import { confirmMature, matureFromIntake } from "./mature";
 import { effectiveModel, jobEnv } from "./models";
 import { parseAnswers, parseFlag, parseLimit, parseMature, parseModel, parsePrompt, parseRevisionPrompt, parseShots, parseText, parseControls, parseStartControls } from "./validate";
 import { saveGameControls } from "./controls/save";
 
-/** A running job that has not been updated for this long is treated as dead (worker timeout is 15 min). */
-const STALE_JOB_MS = 17 * 60_000;
 
 export type ApiHandler = (request: Request, ctx?: ApiContext) => Promise<Response>;
 
@@ -52,7 +51,6 @@ function publicGame(g: StoredGame, revisions?: RevisionInfo): GameRecord {
   };
 }
 
-const isRunning = (job: StoredJob) => job.status === "running" || job.status === "needs_shots";
 
 function presentedToken(request: Request, url: URL, body?: Record<string, unknown>): string | undefined {
   const t = body?.editToken ?? request.headers.get("x-edit-token") ?? url.searchParams.get("editToken");
@@ -225,7 +223,7 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
 
   async function getJob(id: string, request: Request, url: URL): Promise<Response> {
     let job = await loadJob(id);
-    if (isRunning(job) && Date.now() - job.updatedAt > STALE_JOB_MS) job = await failStale(job);
+    if (isStaleJob(job)) job = await failStaleJob(deps, job);
     const token = presentedToken(request, url);
     return json(200, { job: publicJob(job, token && tokenMatches(token, job.editTokenHash) ? token : undefined) });
   }
@@ -239,27 +237,11 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
     return json(200, { job: publicJob(job) });
   }
 
-  /**
-   * Marks a dead running job failed. A revision's game was never touched by it; its lock
-   * has already timed out (two buckets) and the game's `revisingJobId` is cleared on read.
-   */
-  async function failStale(job: StoredJob): Promise<StoredJob> {
-    const failed: StoredJob = job.revision
-      ? { ...job, status: "failed", error: REVISION_FAILED, revision: { ...job.revision, outcome: "failed" }, updatedAt: Date.now() }
-      : { ...job, status: "failed", error: FAILED_MESSAGE, updatedAt: Date.now() };
-    await storage.putJob(failed);
-    return failed;
-  }
-
-  /** The creator's view of a game's revisions; a `revisingJobId` whose job has ended (or died) is cleared. */
+  /** The creator's view of a game's revisions; a `revisingJobId` whose job has ended (or died) is cleared (revise/active.ts). */
   async function revisionInfo(game: StoredGame): Promise<RevisionInfo> {
     const info: RevisionInfo = { used: game.revisions?.used ?? 0, limit: REVISION_LIMITS.perGame, history: game.revisions?.history ?? [] };
-    if (!game.revisingJobId) return info;
-    let job = await storage.getJob(game.revisingJobId);
-    if (job && isRunning(job) && Date.now() - job.updatedAt > STALE_JOB_MS) job = await failStale(job);
-    if (job && isRunning(job)) return { ...info, activeJobId: job.id };
-    await endRevision(deps, job ?? { id: game.revisingJobId, revision: { gameId: game.id, n: 0 } } as StoredJob);
-    return info;
+    const job = await activeRevision(deps, game);
+    return job ? { ...info, activeJobId: job.id } : info;
   }
 
   async function getGame(id: string, request: Request, url: URL): Promise<Response> {
@@ -289,6 +271,9 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
     const overLimit = (g: StoredGame) => (g.revisions?.used ?? 0) >= REVISION_LIMITS.perGame;
     const limitError = () => new HttpError(409, "revision_limit", `You have used all ${REVISION_LIMITS.perGame} edits for this game.`);
     if (overLimit(game0)) throw limitError();
+    const running = () => new HttpError(409, "revision_running", "This game is being changed already. Wait for that change to finish.");
+    // A live revision answers at once; a stale `revisingJobId` is cleared here so it cannot block anything.
+    if (await activeRevision(deps, game0)) throw running();
     const tries = `revtry#${game0.id}#${dayKey()}`;
     const triesError = () =>
       new HttpError(429, "rate_limited", `You have asked for ${REVISION_LIMITS.attemptsPerDay} changes to this game today. Please come back tomorrow.`);
@@ -296,7 +281,7 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
     await assertBudget(storage, config);
 
     const lock = await takeRevisionLock(storage, game0.id);
-    if (lock === null) throw new HttpError(409, "revision_running", "This game is being changed already. Wait for that change to finish.");
+    if (lock === null) throw running();
     let job: StoredJob;
     let game: StoredGame;
     try {

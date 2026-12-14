@@ -16,7 +16,7 @@ import type { ServerDeps } from "../deps";
 import { PublishError, publishVersion } from "../publish";
 import { releaseRevisionLock } from "../revise/lock";
 import type { StoredGame, StoredJob } from "../storage/types";
-import { JobHost, writeDraft } from "./host";
+import { JobHost } from "./host";
 
 export const REVISION_FAILED = "Something went wrong while changing your game. Your game is unchanged. Please try again.";
 export const REVISION_SUPERSEDED = "Your game was changed somewhere else while this edit ran, so this edit was dropped and did not use one of your edits. Your game is unchanged.";
@@ -66,57 +66,42 @@ interface Base {
 const moved = (g: StoredGame, base: Base, n: number) => (g.revisions?.used ?? 0) !== n - 1 || g.version !== base.version || g.draftKey !== base.draftKey;
 
 /**
- * The one call that publishes a revision. `baseVersion` is the version the revision was
- * built from. Stream F is adding `baseVersion` to `publishVersion` (design-review-1 ruling 5),
- * which fails with a stale error when the game has moved on; until it lands, `apply` checks
- * the version just before this call. When it lands, pass `baseVersion` below and map F's
- * stale error to `null` (dropped, outcome "failed", not counted).
+ * The one call that publishes a revision, onto the version it was built from
+ * (`expectedVersion`, design-review-1 ruling 5). Returns the version it made, or null when
+ * the game moved on meanwhile (PublishError "stale": dropped, never retried). Only a
+ * "contended" claim is retried once. Whether an old private draft stays private is
+ * publishVersion's decision (ruling 10).
  */
 async function publishRevision(deps: ServerDeps, input: { gameId: string; bundle: GameBundle; baseVersion: number; mature?: { themes: MatureTheme[] } }): Promise<number | null> {
-  const { gameId, bundle, mature } = input;
+  const { gameId, bundle, baseVersion, mature } = input;
   for (let attempt = 0; ; attempt++) {
     try {
-      return (await publishVersion(deps, { gameId, bundle, reason: "revised", ...(mature ? { mature } : {}) })).version;
+      return (await publishVersion(deps, { gameId, bundle, reason: "revised", expectedVersion: baseVersion, ...(mature ? { mature } : {}) })).version;
     } catch (err) {
+      if (err instanceof PublishError && err.code === "stale") return null;
       if (!(err instanceof PublishError && err.code === "contended") || attempt === 1) throw err;
     }
   }
 }
 
-/** Publishes the proved bundle (or, for a game its creator kept private, replaces the draft). Returns the version it made, or a reason it was dropped. */
+/** Publishes the proved bundle through publishVersion and records the edit. Returns the version it made, or a reason it was dropped. */
 async function apply(deps: ServerDeps, job: StoredJob, base: Base, out: RevisionOutput & { bundle: GameBundle }): Promise<{ version: number } | { reason: string }> {
-  const { storage } = deps;
   const rev = job.revision!;
-  const fresh = await storage.getGame(rev.gameId);
-  // The hard limit: only the edit that follows the last counted one may publish, and only onto the version it was built from.
+  const fresh = await deps.storage.getGame(rev.gameId);
+  // The hard limit: only the edit that follows the last counted one may publish, and only
+  // onto what it was built from. The draft key also catches a change to an old private draft,
+  // whose version stays 0; publishVersion's expectedVersion closes the window after this read.
   if (!fresh || moved(fresh, base, rev.n)) return { reason: REVISION_SUPERSEDED };
-  const entry = (version: number): RevisionEntry => ({
-    n: rev.n, at: Date.now(), prompt: job.prompt, version, changes: capChanges(out.changes), ...(out.areas.length ? { areas: out.areas } : {}),
-  });
-
-  if (!fresh.published) {
-    // A draft made before automatic publishing: revising must not publish what its creator kept private.
-    const keys = await writeDraft(deps, rev.gameId, out.bundle);
-    const meta = out.bundle.spec.meta;
-    await updateGame(deps, rev.gameId, (g) => {
-      const next: StoredGame = {
-        ...g, title: meta.title, tagline: meta.tagline, synopsis: meta.synopsis, view: meta.view, render: meta.render,
-        specUrl: storage.publicUrl(keys.bundle), assetsUrl: storage.publicUrl(keys.assets), draftKey: keys.bundle, draftAssetsKey: keys.assets,
-        updatedAt: Date.now(),
-      };
-      if (out.bundle.spec.open) next.open = true;
-      else delete next.open;
-      return withRevision(next, job.id, entry(g.version));
-    });
-    return { version: fresh.version };
-  }
-
   const version = await publishRevision(deps, {
     gameId: rev.gameId, bundle: out.bundle, baseVersion: base.version,
     ...(fresh.mature ? { mature: { themes: fresh.themes ?? [] } } : {}),
   });
   if (version === null) return { reason: REVISION_SUPERSEDED };
-  await updateGame(deps, rev.gameId, (g) => withRevision(g, job.id, entry(version)));
+  await updateGame(deps, rev.gameId, (g) =>
+    withRevision(g, job.id, {
+      n: rev.n, at: Date.now(), prompt: job.prompt, version, changes: capChanges(out.changes), ...(out.areas.length ? { areas: out.areas } : {}),
+    }),
+  );
   return { version };
 }
 
