@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Flag, type SimEvent } from "@gen/spec";
-import { stageFx as stageFx3 } from "../../render3d/open/wreckPlan";
+import { smoulder, stageFx as stageFx3 } from "../../render3d/open/wreckPlan";
 import { BLAST2D, BlastClaims, DECALS, DecalPool, crashFx, debrisAlpha, debrisAt, debrisCount, flipFrame, rearWheels, vehLook, wreckArt2d, type TopLayout } from "./wreck2d";
 import { vehEvent, type VehInfo, type VehSink } from "./vehfx";
 import { MOCK_STAGES, stageEntity } from "./mock";
@@ -46,9 +46,11 @@ describe("vehLook", () => {
     expect(looks[3]!.fx).toEqual(stageFx3("burning", 0, 0, "high", 0));
   });
 
-  it("a wreck's smoke dies away over about 20 s; a dead vehicle without Flag.Wrecked is a husk too", () => {
-    expect(vehLook(stageEntity("wreck"), 0, "high").fx.smoke).toBeGreaterThan(0);
-    expect(vehLook(stageEntity("wreck"), 21, "high").fx.smoke).toBe(0);
+  it("a wreck's smoke dies away over about 20 s to the smoulder's thin wisp; a dead vehicle without Flag.Wrecked is a husk too", () => {
+    const fresh = vehLook(stageEntity("wreck"), 0, "high").fx.smoke;
+    expect(fresh).toBeGreaterThan(0);
+    expect(vehLook(stageEntity("wreck"), 21, "high").fx.smoke).toBe(smoulder(21).wisp);
+    expect(vehLook(stageEntity("wreck"), 21, "high").fx.smoke).toBeLessThan(fresh / 2);
     expect(vehLook({ hp: 0, maxHp: 100, flags: 0, anim: "dead" }, 0, "high").stage).toBe("wreck");
     expect(vehLook({ hp: 0, maxHp: 100, flags: Flag.Wrecking, anim: "dead" }, 0, "high").stage).toBe("burning");
   });

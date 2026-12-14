@@ -116,12 +116,93 @@ export function stageFx(stage: VehStage, depth: number, age: number, quality: "l
     case "wreck": {
       const left = Math.max(0, 1 - age / WRECK_SMOKE_S);
       const embers = Math.max(0, 1 - age / 4);
+      // After the fresh fire and its smoke, the husk smoulders (`smoulder`): a thin pale wisp and a few
+      // embers, so it still reads as a burnt-out car, not a dark blob, as long as the sim keeps it.
+      const sm = smoulder(age);
+      const smoke = Math.max(6 * left * q, sm.wisp);
+      const wisp = sm.wisp > 0 && smoke === sm.wisp;
       return {
-        ...NONE, smoke: 6 * left * q, smokeColor: 0x4a4644, smokeSize: 0.8 + 0.4 * left, smokeRise: 1.4, smokeLife: 2.2, smokeAlpha: 0.35 + 0.3 * left,
-        flames: 8 * embers * q, flameSize: 0.45, light: embers > 0 ? 4 * embers : 0, charred: true, crumpled: true, lamps: false, scorch: 0.75,
+        ...NONE, smoke, smokeColor: wisp ? SMOULDER.wispColor : 0x4a4644, smokeSize: wisp ? SMOULDER.wispSize : 0.8 + 0.4 * left, smokeRise: 1.4, smokeLife: 2.2,
+        smokeAlpha: wisp ? SMOULDER.wispAlpha : 0.35 + 0.3 * left,
+        flames: Math.max(8 * embers * q, sm.embers), flameSize: embers > 0 ? 0.45 : SMOULDER.emberSize, light: embers > 0 ? 4 * embers : 0, charred: true, crumpled: true, lamps: false, scorch: 0.75,
       };
     }
   }
+}
+
+/**
+ * The husk's smoulder after its fresh fire (feedback round, docs/feedback/streams/b-visuals/strip): it
+ * lasts `SMOULDER.s` seconds, longer than the sim keeps a husk (VEHICLE.wreckLingerMax), so a husk does not
+ * stop smouldering while it can be seen. It costs no draw call: the wisp goes through the smoke layer, the
+ * embers through the flame layers and the glow through the glow sprites, all drawn already.
+ */
+export const SMOULDER = {
+  s: 120,
+  /** Wisp puffs per second, from `wisp0` falling to `wisp1` at the end; pale so it reads on dark ground. */
+  wisp0: 2.2,
+  wisp1: 0.8,
+  wispColor: 0x8a8682,
+  wispSize: 0.55,
+  wispAlpha: 0.4,
+  /** Procedural ember particles per second, and their size (tiles). */
+  embers0: 3,
+  emberSize: 0.18,
+  /** Painted ember flames on the body and their height (tiles). */
+  emberFlames: 2,
+  emberH: 0.24,
+  /** The warm glow over the body (additive sprite strength): it reads at night and is lost in daylight. */
+  glow: 0.16,
+} as const;
+
+/** The smoulder of a husk `age` seconds old: wisp and ember rates, painted embers, glow; zeros before the fresh embers die (4 s) and after SMOULDER.s. */
+export function smoulder(age: number): { wisp: number; embers: number; flames: number; glow: number } {
+  if (age < 4 || age >= SMOULDER.s) return { wisp: 0, embers: 0, flames: 0, glow: 0 };
+  const u = (age - 4) / (SMOULDER.s - 4);
+  // Fades in over a second as the fresh embers go, then down slowly.
+  const fin = Math.min(1, age - 4);
+  const k = fin * (1 - u);
+  return {
+    wisp: (SMOULDER.wisp0 + (SMOULDER.wisp1 - SMOULDER.wisp0) * u) * fin,
+    embers: SMOULDER.embers0 * k,
+    flames: k > 0.35 ? SMOULDER.emberFlames : k > 0 ? 1 : 0,
+    glow: SMOULDER.glow * k,
+  };
+}
+
+/**
+ * Night readability (docs/feedback/streams/b-visuals/strip/README.md). Smoke and fire sprites are not lit
+ * by the scene, but the ground is: by night the ground falls to about a quarter of its noon value while dark
+ * oil smoke keeps its own, close to the ground's, and the smoke vanishes. Real smoke at night is seen by the
+ * light on it: the city's glow and the moon on its top, the fire under it.
+ */
+export const NIGHT_READ = {
+  /** At full night smoke is lifted this share of the way to `smokeFloor` (never darkened). */
+  smokeFloor: 0x9aa0ac,
+  smokeLift: 0.5,
+  /** Over a burning car the smoke is lit from below: this share of the way to `fireLit` at full night. */
+  fireLit: 0xd07a40,
+  fireShare: 0.35,
+  /**
+   * The husk's body tint at full night once its fresh embers are out (it rises over their 4 s): cards are lit by
+   * the scene, so a charred body would sink into the dark street (overhead it matched the scorch under it).
+   */
+  huskLift: 5,
+} as const;
+
+/** The smoke colour by night (`night` 0 at day to 1): lighter toward the floor, warm over a fire. Identity by day. */
+export function nightSmoke(color: number, night: number, fire: boolean): number {
+  const n = Math.max(0, Math.min(1, night));
+  if (n <= 0) return color;
+  const lifted = mixc(color, NIGHT_READ.smokeFloor, NIGHT_READ.smokeLift * n);
+  const out = fire ? mixc(lifted, NIGHT_READ.fireLit, NIGHT_READ.fireShare * n) : lifted;
+  // Per channel, never darker than the smoke was.
+  const ch = (s: number) => Math.max((color >> s) & 255, (out >> s) & 255);
+  return (ch(16) << 16) | (ch(8) << 8) | ch(0);
+}
+
+/** The tint factor of a husk `age` seconds old at `night`: 1 by day, rising to NIGHT_READ.huskLift at full night as its fresh embers die (4 s). */
+export function huskTint(night: number, age = 4): number {
+  return 1 + (NIGHT_READ.huskLift - 1) * Math.max(0, Math.min(1, night)) * Math.max(0, Math.min(1, age / 4));
 }
 
 /** Where a burnt body's picture comes from, best first (Design 3). */
@@ -270,7 +351,12 @@ export function flamePlan(stage: VehStage, depth: number, age: number, len: numb
   if (stage === "burning") (n = flameCount(len, quality)), (h = FIRE_ART.burning);
   else if (stage === "wreck") {
     const embers = Math.max(0, 1 - age / 4);
-    if (embers <= 0) return out;
+    if (embers <= 0) {
+      // The smoulder: one or two small embers on the body, their places fixed per vehicle.
+      const n2 = smoulder(age).flames;
+      for (let i = 0; i < n2; i++) out.push({ along: i ? 0.22 : -0.15, side: i ? -0.12 : 0.1, h: SMOULDER.emberH * (0.85 + 0.3 * h01(seed * 13 + i)), phase: h01(seed * 17 + i) });
+      return out;
+    }
     n = Math.max(embers > 0.25 ? 2 : 1, Math.round(flameCount(len, quality) * 0.6 * embers + 0.4));
     h = FIRE_ART.wreck * (0.5 + 0.5 * embers);
   } else return out;
