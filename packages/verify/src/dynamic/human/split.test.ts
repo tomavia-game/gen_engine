@@ -93,4 +93,13 @@ describe("the adds of a boss", () => {
     for (const e of a.arena) expect(b[`${e}.damage`]).toBe(0.5);
     expect(withAdds({}, "the_unread", a, 1)).toEqual({});
   });
+
+  it("never takes a key under HUMAN_ADDS.floor, and never raises one already under it (code review 5, m6)", () => {
+    const spec = parseSpec(FIXTURES.top_lanternfox);
+    const a = bossAdds(spec, "the_unread");
+    const e = a.arena[0]!;
+    expect(withAdds({ [`${e}.damage`]: 0.5 }, "the_unread", a, 0.25)[`${e}.damage`]).toBe(HUMAN_ADDS.floor);
+    expect(withAdds({ [`${e}.damage`]: 0.2 }, "the_unread", a, 0.5)[`${e}.damage`]).toBe(0.2);
+    expect(withAdds({ [`${e}.damage`]: 0.5 }, "the_unread", a, 0.8)[`${e}.damage`]).toBe(0.4);
+  });
 });

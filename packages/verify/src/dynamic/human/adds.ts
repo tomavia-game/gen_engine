@@ -8,7 +8,7 @@
  *   that enemy (the key is shared by every instance) and the boss does not also summon it (`<boss>.minions` covers
  *   those, and both keys on one enemy would count twice).
  */
-import type { GameSpec } from "@gen/spec";
+import { HUMAN_ADDS, type GameSpec } from "@gen/spec";
 
 export interface BossAdds {
   /** Enemy ids the boss summons. */
@@ -35,12 +35,17 @@ export function bossAdds(spec: GameSpec, ref: string): BossAdds {
 
 export const hasAdds = (a: BossAdds) => a.minions.length > 0 || a.arena.length > 0;
 
-/** The balance with the adds' multiplier applied (from `base`, rounded as balance keys are). */
+/**
+ * The balance with the adds' multiplier applied (from `base`, rounded as balance keys are). HUMAN_ADDS.floor is a floor
+ * on the key itself (code review 5, m6): an enemy already eased below 1 is not taken under it by the relative
+ * multiplier, and one already under it is left where it is.
+ */
 export function withAdds(base: Record<string, number>, ref: string, a: BossAdds, mul: number): Record<string, number> {
   const out = { ...base };
   const r2 = (v: number) => Math.round(v * 100) / 100;
   const set = (k: string) => {
-    const v = r2((base[k] ?? 1) * mul);
+    const was = base[k] ?? 1;
+    const v = r2(mul >= 1 ? was * mul : Math.min(was, Math.max(HUMAN_ADDS.floor, was * mul)));
     if (v === 1) delete out[k];
     else out[k] = v;
   };

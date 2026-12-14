@@ -504,6 +504,9 @@ export const humanStage: VerifyStage = {
             const wavesEased: Record<string, Record<string, number>> = {};
             for (const w of judged) {
               if (w.verdict !== "hard") continue;
+              // A boss's arena keeps the numbers its fight was measured and steered with (code review 5, m5): its waves
+              // are usually that boss's adds. Reported below, not eased.
+              if (spec.regions.find((r) => r.id === w.region)?.boss) continue;
               const ease = easeWaves(spec, w, difficulty, entering, REGION_FLOOR);
               for (const [k, v] of Object.entries(ease)) balance[k] = Math.min(balance[k] ?? 1, v);
               because(keep, Object.keys(ease), `the waves in ${spec.regions.find((r) => r.id === w.region)?.name ?? w.region} were too hard for the ${WHO[profile.id]} at the stored numbers`);
