@@ -107,7 +107,7 @@ Regional quests (no `mission`) keep today's rule. Stage marks live in the sim's 
 
 ### Spend
 
-$0.00 of $10 so far.
+$0.00 of $10 so far (no paid model call was needed up to Milestone 1: every reproduction came from stored bundles, stored runs and the bots).
 
 ## Notes and log
 
@@ -129,6 +129,18 @@ $0.00 of $10 so far.
 - 2026-12-14: a regression of mine found by the ladder replay and fixed: `flesh-f/make_minecraft` seed 1234 passed the ladder on base code and failed on my tip. Its finale asked the player to "use" four braziers written as pylons after the boss; a written pylon cannot be hit or used. It was hidden while the boss's death won the game. Verify now reports it (`quest.activate_invalid`), compile and the static repair make such a pylon a torch (`lightPylons`, `pylonFix`). Lesson kept: when the win moved to the finale, every stage after the boss became real, so a stage that was dead weight before can now block.
 - 2026-12-14: workers A (stage rule, #39, #71), E (compile minors) merged; C (chases, #42, #72, change notices), F (sim minors #73, #74, #75, #103) and B (islands) finished on local branches for Milestone 2. Worker C's finding: the chase target had no driver (compile's `spawn_vehicle` with no crew is never driven), ramming at matched speed did no damage, and the target ran before the player had a ride; the study's guess (the target outruns the player) was wrong.
 - Known weakness under the stage rule: the shipped cannery-row bundle, chained, softlocks in `sals_price` (the bot reboards a truck wedged at a kerb). First on the Milestone 2 list.
+
+- 2026-12-14, 10:00 to 10:50 UTC, what the ladder replay on the first hand-in (`eabadc79`) taught, and what changed for it (tip `fb7a0a02`):
+  - **Decision: `playtest.open_stage_unplayed` is a warning in Milestone 1.** As an error, 8 of 10 stored open worlds recompiled on the tip still had such a stage after compile's drops, so it cost most jobs a second full playtest, and in one game (neon city, seed 24991) dropping two of them in the ladder ended with the finale flattened. The sim's rule (the fix for #39 and #71) is unchanged. It becomes an error again when compile drops the common shapes itself (a collect of what the mission's own earlier action gave, a reach of where the stage before ended, a boss already down after a clear). `unplayedFix(report)` is exported for revisions and reverify for that day.
+  - **A regression of the review fix, fixed.** After `settleFinale` put the plain seal back, `openWays` "opened" the same way again on every step (frontier valley, seed 9153: eleven steps, then the job failed). The plain seal (a quest gate, into the finale's region, on a mission the finale requires) bars nothing and is no longer counted as a gate to open.
+  - **Bot fixes the chained replays exposed:** taming (the bot fetched one feed at a time and fed whichever animal was nearest; it now holds every feed first and stays with one animal: "The Wild Husky", 300 s cap before, 88 s now); an escape from a gang (the bot sat still in their sight now that the stage no longer passes in its first tick; it drives to the named place farthest from them: "Ride Out", 35 s).
+  - **Code review 5** (docs/feedback/reviews/code-review-5.md, part e): e1 (a dropped first stage's completion actions now run as the new first stage begins), e6 (a pylon made a torch gets a flag, so it starts unlit), e7 (a currency collect is dropped only when the starting amount covers it), e3 (repair.ts settles the finale rules on every spec the open ladder verifies) are done with tests. Left for Milestone 2: e2, e9, e10, e11 and review 4's findings 5 and 11.
+  - **The cannery-row softlock in `sals_price`** was the bot's driving (it reversed straight into the same kerb), fixed by stream C's sidestep; on the merged tree the shipped bundle plays all ten story missions chained and the finale is won.
+  - **Known and open:** stream E's `revise/confined.test.ts` (a tougher ash hound on the survival reference game) fails since the stage rule merged. Cause: the revision's confirming playtest runs without boss balancing, the Hollow King fight is at the edge there (one death in my replay), and the stage rule shifted the ticks before it by one real conversation. Not a lost ability; the durable fix is in the confirm step. Also open: one stored survival game (frozen island, seed 24991) whose chained "Stone Under Tusks" times out with no path to the walruses; cause not known yet.
+
+### Replay gate on `683d0802` against `main-before.tsv`
+
+`18 unchanged, 1 fixed, 13 broken, 0 missing`. Open worlds: the finale and key codes on the same ten stored games as the table below (the fix reporting a true defect; the code repair proves each), and one playtest failure not yet explained (frozen island 24991 #1, "Stone Under Tusks"). Regional lines that broke belong to other streams' merges (drowned-archive, hotel-heron, pumpkin-watch).
 
 ### Replay gate, first milestone (`22dc3a3`) against `docs/feedback/replay/main-before.tsv`
 

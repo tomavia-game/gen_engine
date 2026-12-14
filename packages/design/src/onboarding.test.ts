@@ -239,7 +239,7 @@ describe("design sheet", () => {
         expect(d, genre).toHaveLength(1);
         expect(d[0], genre).toMatchObject({ kind: "one", group: "Play", advanced: false, default: "tough", text: "How challenging should it be?" });
         expect(d[0]!.options.map((o) => [o.id, o.label]), genre).toEqual([["relaxed", "Relaxed"], ["standard", "Balanced"], ["tough", "Tough"]]);
-        expect(d[0]!.help).toBe("Sets how forgiving fights and timers are. The game is playtested at this level before you get it.");
+        expect(d[0]!.help).toBe("Sets how forgiving fights and timers are. The game is playtested with this setting before you get it.");
       }
     }
     for (const o of DIFFICULTY_SHEET) {

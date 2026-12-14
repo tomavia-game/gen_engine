@@ -88,6 +88,17 @@ export interface Candidate {
 }
 
 /** Strings the repair may rewrite: each failing string, and the whole conversation for conversation-level issues. */
+/**
+ * Plain-text codes that never send a line to the paid model repair: `text.cut_off` is repaired in
+ * code for the goal and quest titles (templates) and stays a warning on other lines.
+ */
+const CODE_ONLY: ReadonlySet<string> = new Set(["text.cut_off"]);
+
+/** The plain-text issues worth a paid model repair. */
+export function paidIssues(issues: readonly PlainIssue[]): PlainIssue[] {
+  return issues.filter((i) => !CODE_ONLY.has(i.code));
+}
+
 function candidates(spec: GameSpec, issues: PlainIssue[], comp: Judgement | null): Candidate[] {
   const out = new Map<string, Candidate>();
   const add = (path: string, problem?: string) => {
@@ -210,15 +221,17 @@ export async function textPass(run: Run, initial: Sections): Promise<TextPassRes
   if (promises) run.notes.push(`consistency: ${promises} giver lines promise what their missions do not have`);
 
   if (!measure) {
-    if ((before.length || (first && !first.pass) || missionsBad || promises) && run.deadline.has(MIN_MS_FOR_REPAIR)) {
+    // Issues the template step repairs in code (or leaves as a warning) never by themselves buy a model call.
+    const paid = paidIssues(before);
+    if ((paid.length || (first && !first.pass) || missionsBad || promises) && run.deadline.has(MIN_MS_FOR_REPAIR)) {
       try {
-        const fixes = await textRepair(run, raw, withPromiseCandidates(raw, withMissionCandidates(raw, candidates(raw, before, first), missions?.looks ?? [], missions?.judged ?? null)));
+        const fixes = await textRepair(run, raw, withPromiseCandidates(raw, withMissionCandidates(raw, candidates(raw, paid, first), missions?.looks ?? [], missions?.judged ?? null)));
         res.rewritten = Object.keys(fixes).length;
         sections = { ...sections, textFixes: { ...(sections.textFixes ?? {}), ...fixes } };
       } catch (err) {
         run.log(`[text_repair] failed: ${String((err as Error).message).slice(0, 200)}`);
       }
-    } else if (before.length || (first && !first.pass) || missionsBad || promises) res.skipped = "text repair skipped: behind schedule";
+    } else if (paid.length || (first && !first.pass) || missionsBad || promises) res.skipped = "text repair skipped: behind schedule";
     let final = build(run, sections).spec;
     // Promises the model did not fix (or had no time for): the helper's rewrite, stored like any other.
     const left = promiseFallbackFixes(final);

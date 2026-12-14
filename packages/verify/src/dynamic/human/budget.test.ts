@@ -19,11 +19,22 @@ const chain = (attempts: HumanAttempt[], cut?: HumanFight["cut"]): HumanFight =>
 });
 
 describe("a chain of attempts the budget cut is not judged", () => {
-  it("two seeds that won and one cut after a single lost attempt: won by every judged seed, not by two thirds", () => {
+  it("two seeds that won and one cut after a single lost attempt: only partly tested, never fine (code review 5, e4)", () => {
+    // A chain is cut only after a lost attempt, so the cut seed had not won; the two that remain are the winners.
     const b = judgeBoss("b", [chain([loss(), win()]), chain([win()]), chain([loss()], "purse")], pass, 4);
     expect(b.judged).toBe(2);
-    expect(b.wonShare).toBe(1);
-    expect(b.verdict).toBe("ok");
+    expect(b.verdict).toBe("unproven");
+  });
+
+  it("one seed wins at its fifth try and uses the purse, two are cut after one loss: unproven, not won by everyone", () => {
+    const b = judgeBoss("b", [chain([loss(), loss(), loss(), loss(), win()]), chain([loss()], "purse"), chain([loss()], "purse")], HUMAN_PASS.tough, 6);
+    expect(b.judged).toBe(1);
+    expect(b.verdict).toBe("unproven");
+  });
+
+  it("what the complete chains call too hard stays too hard: the cut seeds had not won either", () => {
+    const b = judgeBoss("b", [chain([loss(), loss(), loss(), loss()]), chain([loss(), loss(), loss(), loss()]), chain([loss()], "purse")], pass, 4);
+    expect(b.verdict).toBe("hard");
   });
 
   it("with no complete chain the boss is unproven, never hard", () => {
@@ -56,6 +67,19 @@ describe("what the creator is told", () => {
   const name = spec.bosses[0]!.name;
   const ok: HumanBossResult = { ref, tries: 2, wonShare: 1, firstTryShare: 0.33, seconds: 50, hpLostPct: 70, verdict: "ok", judged: 3 };
 
+  it("names a boss whose test fights the clock cut, and does not read as a whole game played (e12)", () => {
+    const two = structuredClone(spec);
+    two.bosses.push({ ...structuredClone(two.bosses[0]!), id: "second", name: "The Second" });
+    expect(humanLine(two, "tough", HUMAN.practised, [ok], 0, "unproven", "", ["second"]))
+      .toBe(`Playtested for a tough game: our practised player beat ${name} on the second try in a test fight, but The Second was not fully tested for lack of time, and the whole game was not played through as that player.`);
+    const part: HumanBossResult = { ...ok, verdict: "unproven", judged: 1 };
+    expect(humanLine(spec, "standard", HUMAN.average, [part], 0, "unproven")).toBe(`Playtested for a balanced game: ${name} was not fully tested for lack of time, and the whole game was not played through as our average player.`);
+  });
+
+  it("says one try, not one tries", () => {
+    expect(humanLine(spec, "standard", HUMAN.average, [{ ...ok, verdict: "hard", tries: 2 }], 0, "hard")).toMatch(/in 1 try\b/);
+  });
+
   it("says finished only after a won playthrough", () => {
     expect(humanLine(spec, "standard", HUMAN.average, [ok], 7.3, "ok")).toBe(`Playtested for a balanced game: our average player beat ${name} on the second try and finished in about 7 minutes.`);
   });
@@ -82,6 +106,7 @@ describe("what the creator is told", () => {
 
   it("an unproven boss is not called beaten", () => {
     const line = humanLine(spec, "standard", HUMAN.average, [{ ...ok, verdict: "unproven", judged: 0 }], 0, "unproven");
-    expect(line).toBe("Playtested for a balanced game: there was no time to play it through as our average player.");
+    expect(line).toBe(`Playtested for a balanced game: ${name} was not fully tested for lack of time, and the whole game was not played through as our average player.`);
+    expect(line).not.toMatch(/beat/);
   });
 });

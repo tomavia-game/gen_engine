@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { FAIR } from "@gen/spec";
 import type { Entity } from "../entity";
 import { kill } from "../combat/damage";
+import { rebalanceBosses, resetBoss } from "../boss/machine";
+import { FEEL } from "../feel";
 import { asciiWorld, run } from "../testing";
 import { bareSpec, game, OPEN_TOP } from "../test-utils";
 
@@ -73,5 +75,84 @@ describe("a boss after the waves", () => {
     }
     expect(boss).toBeDefined();
     expect(checked).toBeGreaterThan(0);
+  });
+
+  /** Clear both waves and run until the boss has appeared and finished its intro (st idle, no attack ended yet). */
+  function afterIntro(g: ReturnType<typeof setup>): Entity {
+    for (let wave = 1; wave <= 2; wave++) {
+      run(g, 240);
+      for (const e of alive(g, "enemy")) kill(g, e, g.player.id);
+    }
+    let boss: Entity | undefined;
+    for (let t = 0; t < 600; t++) {
+      run(g, 1);
+      boss ??= alive(g, "boss")[0];
+      if (boss && boss.boss!.st === "idle") break;
+    }
+    expect(boss?.boss!.st).toBe("idle");
+    return boss!;
+  }
+
+  it("with bossCalm off, its touch hurts again right after the intro, before any attack has ended (review B1)", () => {
+    expect(FEEL.bossCalm).toBe(false);
+    const g = setup();
+    const boss = afterIntro(g);
+    expect(boss.boss!.atk).toBe(-1);
+    expect(boss.dmg).toBe(boss.boss!.contact);
+    expect(boss.dmg).toBeGreaterThan(0);
+    g.d.pl.godMode = false;
+    const hp0 = g.state.player.hp;
+    for (let t = 0; t < 20 && g.state.player.hp === hp0; t++) {
+      g.player.x = boss.x;
+      g.player.y = boss.y;
+      run(g, 1);
+    }
+    expect(g.state.player.hp).toBeLessThan(hp0);
+  });
+
+  it("after a reset (the player died) it is harmless while dormant and through its second intro, and hurts after it", () => {
+    const g = setup();
+    const boss = afterIntro(g);
+    resetBoss(g);
+    expect(boss.boss!.st).toBe("dormant");
+    expect(boss.dmg).toBe(0);
+    let sawIntro = false;
+    for (let t = 0; t < 600 && boss.boss!.st !== "idle"; t++) {
+      run(g, 1);
+      if (boss.boss!.st === "intro") { sawIntro = true; expect(boss.dmg).toBe(0); }
+      if (boss.boss!.st === "dormant") expect(boss.dmg).toBe(0);
+    }
+    expect(sawIntro).toBe(true);
+    expect(boss.boss!.st).toBe("idle");
+    expect(boss.dmg).toBe(boss.boss!.contact);
+  });
+
+  it("a boss injected at a later phase is harmless through its intro and hurts after it, as a phase-0 one", () => {
+    const fresh = setup();
+    fresh.inject({ bossPhase: { ref: "the_unread", phase: 1 } });
+    const boss = alive(fresh, "boss")[0]!;
+    expect(boss.boss!.phase).toBe(1);
+    expect(boss.boss!.st).toBe("intro");
+    expect(boss.dmg).toBe(0);
+    for (let t = 0; t < 600 && boss.boss!.st === "intro"; t++) { run(fresh, 1); if (boss.boss!.st === "intro") expect(boss.dmg).toBe(0); }
+    expect(boss.boss!.st).toBe("idle");
+    expect(boss.dmg).toBe(boss.boss!.contact);
+    expect(boss.dmg).toBeGreaterThan(0);
+  });
+
+  it("rebalanced while dormant, the boss wakes with the rebalanced contact", () => {
+    const g = setup();
+    for (let wave = 1; wave <= 2; wave++) { run(g, 240); for (const e of alive(g, "enemy")) kill(g, e, g.player.id); }
+    let boss: Entity | undefined;
+    for (let t = 0; t < 60 && !boss; t++) { run(g, 1); boss = alive(g, "boss")[0]; }
+    // Back to dormant (as after a death), then a heavier damage multiplier arrives.
+    resetBoss(g);
+    const before = boss!.boss!.contact;
+    (g as unknown as { balance: Record<string, number> }).balance = { "the_unread.damage": 2 };
+    rebalanceBosses(g);
+    expect(boss!.dmg).toBe(0);
+    expect(boss!.boss!.contact).toBeGreaterThan(before);
+    for (let t = 0; t < 600 && boss!.boss!.st !== "idle"; t++) run(g, 1);
+    expect(boss!.dmg).toBe(boss!.boss!.contact);
   });
 });
