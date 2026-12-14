@@ -7,7 +7,7 @@
  * inside a window around both ends so a big open world stays cheap. Returns waypoints (tile centres,
  * thinned) ending at the goal, or null when there is no way inside the window.
  */
-export function routeTop([from, to, margin, maxCells]) {
+export function routeTop([from, to, margin, maxCells, opts = {}]) {
   const c = document.querySelector("[data-gen-player]")?.__genPlayer;
   const s = c?.state;
   const area = c?.builtWorld?.areas?.[s?.areaId];
@@ -48,6 +48,8 @@ export function routeTop([from, to, margin, maxCells]) {
     }
   }
   const idx = (x, y) => (y - y0) * w + (x - x0);
+  // Cells to keep out of (where the walker got blocked last time: a person standing in a doorway).
+  for (const [ax, ay] of opts.avoid ?? []) if (ax >= x0 && ax <= x1 && ay >= y0 && ay <= y1 && !(ax === Math.floor(from.x) && ay === Math.floor(from.y))) cost[idx(ax, ay)] = Infinity;
   const sx = Math.floor(from.x), sy = Math.floor(from.y), gx = Math.floor(to.x), gy = Math.floor(to.y);
   if (sx < x0 || sx > x1 || sy < y0 || sy > y1) return null;
   // The goal itself may be solid (a person behind a counter, a door, a chest): accept any free cell next to it.
@@ -117,12 +119,49 @@ export function routeTop([from, to, margin, maxCells]) {
       }
     }
   }
-  if (end < 0) return null;
+  let partial = false;
+  if (end < 0) {
+    if (!opts.nearest) return null;
+    // The marker cannot be reached: head for the reachable cell closest to it by the way round, measured
+    // from the marker outward over free cells at 1 and through walls at 8 (so a notch behind a thick wall
+    // loses to a doorway), skipping approach cells that already failed.
+    const far = new Float32Array(n).fill(Infinity), q = [];
+    const gi = gx >= x0 && gx <= x1 && gy >= y0 && gy <= y1 ? idx(gx, gy) : -1;
+    if (gi < 0) return null;
+    far[gi] = 0;
+    q.push([0, gi]);
+    while (q.length) {
+      let k = 0;
+      for (let t = 1; t < q.length; t++) if (q[t][0] < q[k][0]) k = t;
+      const [d, i] = q.splice(k, 1)[0];
+      if (d > far[i] || d > 60) continue;
+      const x = (i % w) + x0, y = Math.floor(i / w) + y0;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = x + dx, ny = y + dy;
+        if (nx < x0 || nx > x1 || ny < y0 || ny > y1) continue;
+        const j = idx(nx, ny), nd = d + (cost[j] === Infinity ? 8 : 1);
+        if (nd < far[j]) (far[j] = nd), q.push([nd, j]);
+      }
+    }
+    const skip = new Set((opts.skipEnds ?? []).map(([a, b]) => `${a},${b}`));
+    let bd = Infinity;
+    for (let i = 0; i < n; i++) {
+      if (!closed[i] || far[i] === Infinity) continue;
+      const x = (i % w) + x0, y = Math.floor(i / w) + y0;
+      if (skip.has(`${x},${y}`)) continue;
+      const score = far[i] + g[i] * 0.05;
+      if (score < bd) (bd = score), (end = i);
+    }
+    if (end < 0) return null;
+    partial = true;
+  }
   const cells = [];
   for (let i = end; i >= 0; i = prev[i]) cells.unshift({ x: (i % w) + x0 + 0.5, y: Math.floor(i / w) + y0 + 0.5 });
   // Every cell, so a walker following a point a couple of cells ahead never strays far off the way.
   const pts = cells.slice(1);
-  pts.push({ x: to.x, y: to.y });
+  // A partial route ends at its approach cell, marked so the walker knows the marker is out of reach.
+  if (partial) pts.push({ ...cells[cells.length - 1], partial: true });
+  else pts.push({ x: to.x, y: to.y });
   return pts;
 }
 

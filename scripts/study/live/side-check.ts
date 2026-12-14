@@ -26,7 +26,7 @@ for (const file of process.argv.slice(2)) {
     if (area.view !== "side") continue;
     const sim = createSim({ spec, world, seed: spec.meta.seed, autostart: true });
     sim.inject({ area: aid, godMode: true });
-    (globalThis as unknown as { document: unknown }).document = { querySelector: () => ({ __genPlayer: { state: sim.state, sim, builtWorld: world } }) };
+    (globalThis as unknown as { document: unknown }).document = { querySelector: () => ({ __genPlayer: { state: sim.state, sim, builtWorld: world, spec } }) };
     const reach = sideReach(spec.player, spec.player.abilities ?? []);
     const goals = [...area.spawns.filter((s) => s.kind === "boss").map((s) => ({ what: `boss ${s.ref}`, x: s.x, y: s.y })), ...area.exits.map((e) => ({ what: `exit to ${e.toArea}`, x: e.rect.x + e.rect.w / 2, y: e.rect.y + e.rect.h / 2 }))];
     for (const g of goals) {

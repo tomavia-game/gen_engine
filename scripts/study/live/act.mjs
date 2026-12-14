@@ -529,25 +529,38 @@ export class Player {
   async walk(s, tgt) {
     const { h } = this;
     const key = `${s.area}:${Math.round(tgt.x)}:${Math.round(tgt.y)}`;
-    if (!this.route || this.routeFor !== key || this.routeAge++ > 12) {
-      const d = Math.hypot(tgt.x - s.x, tgt.y - s.y);
-      // A small window first (cheap in a big open world), then wider: a way round can loop far out.
-      for (const m of [d > 60 ? 24 : 14, 48, 140]) {
-        this.route = await h.page.evaluate(routeTop, [{ x: s.x, y: s.y }, { x: tgt.x, y: tgt.y }, m, 260000]);
-        if (this.route) break;
-      }
-      this.routeFor = key;
-      this.routeAge = 0;
-      // No way on foot to the marker (a closed door, a gap, water): head straight at it and say so.
-      this.noRoute = !this.route;
-      if (!this.route) this.route = [{ x: tgt.x, y: tgt.y }];
-    }
-    // Follow the route cell by cell (nav.mjs stepAlong); "blocked" counts slices without movement.
+    // Blocked in place (a person in the doorway, a corner): keep out of the next cells of the route, or if
+    // this was the end of a route to the nearest reachable cell, out of that approach; then route again.
     const moved = this.lastWalk ? Math.hypot(s.x - this.lastWalk.x, s.y - this.lastWalk.y) : 1;
     this.blocked = moved < 0.04 ? (this.blocked ?? 0) + 1 : 0;
     this.lastWalk = { x: s.x, y: s.y };
-    if (this.blocked >= 6) this.route = null;
-    const st = stepAlong({ x: s.x, y: s.y }, this.route ?? [{ x: tgt.x, y: tgt.y }], this.blocked);
+    if (this.routeFor !== key) this.avoid = { cells: [], ends: [] };
+    if (this.blocked >= 6) {
+      const last = this.route?.[this.route.length - 1];
+      if (last?.partial && Math.hypot(last.x - s.x, last.y - s.y) < 1.5) this.avoid.ends.push([Math.floor(last.x), Math.floor(last.y)]);
+      else for (const c of (this.route ?? []).slice(0, 2)) if (!c.partial && Math.hypot(c.x - tgt.x, c.y - tgt.y) > 1) this.avoid.cells.push([Math.floor(c.x), Math.floor(c.y)]);
+      this.avoid.cells = this.avoid.cells.slice(-20);
+      this.route = null;
+      this.blocked = 0;
+      h.log({ kind: "reroute", at: [+s.x.toFixed(2), +s.y.toFixed(2)], avoid: this.avoid, tick: s.tick });
+    }
+    if (!this.route || this.routeFor !== key || this.routeAge++ > 12) {
+      const d = Math.hypot(tgt.x - s.x, tgt.y - s.y);
+      const opts = { avoid: this.avoid.cells, skipEnds: this.avoid.ends };
+      // Always A* to the marker; a small window first (cheap in a big open world), then wider. When the
+      // marker cannot be reached, to the reachable cell nearest it by the way round (nav.mjs routeTop).
+      this.route = null;
+      for (const m of [d > 60 ? 24 : 14, 48, 140]) {
+        this.route = await h.page.evaluate(routeTop, [{ x: s.x, y: s.y }, { x: tgt.x, y: tgt.y }, m, 260000, opts]);
+        if (this.route) break;
+      }
+      if (!this.route) this.route = await h.page.evaluate(routeTop, [{ x: s.x, y: s.y }, { x: tgt.x, y: tgt.y }, Math.max(48, d + 10), 260000, { ...opts, nearest: true }]);
+      this.routeFor = key;
+      this.routeAge = 0;
+      this.noRoute = !this.route || !!this.route[this.route.length - 1]?.partial;
+      if (!this.route) this.route = [{ x: tgt.x, y: tgt.y }];
+    }
+    const st = stepAlong({ x: s.x, y: s.y }, this.route, this.blocked);
     const p = st.q;
     // Overhead: walk in the direction on screen. Chase and first person: turn the view toward the way
     // (Z and X) and walk forward, as a person steers with those cameras (open-shell.mjs, steer).
