@@ -7,6 +7,7 @@ import { parseSpec, type GameSpec, type Issue, type VerifyReport } from "@gen/sp
 import { buildWorld } from "@gen/worldgen";
 import { promisesPeace, smoothDifficulty } from "@gen/verify";
 import { pruneDangling } from "../compile/prune";
+import { deadLocks } from "./locks";
 import { keepCoreBeat, NO_CORE, singleAllowed, type Core } from "./core";
 
 export type IssueClass = "nav" | "count" | "boss" | "other";
@@ -291,7 +292,7 @@ export const plainFix: Fix = {
   },
 };
 
-/** Step 2: every gate but a boss gate opens; key-door and puzzle beats go with them. */
+/** Step 2: every gate but a boss gate opens; key-door and puzzle beats go with them, and the keys and plates they leave behind (stages/locks.ts). */
 export const openFix: Fix = {
   name: "open",
   apply(spec) {
@@ -307,7 +308,10 @@ export const openFix: Fix = {
       beats += n - r.beats.length;
     }
     const changes = [...(gates ? [`${gates} gates opened`] : []), ...(beats ? [`${beats} lock and puzzle beats cut`] : [])];
-    return { spec: changes.length ? finish(s) : spec, changes };
+    if (!changes.length) return { spec, changes };
+    // Keys to nothing and plates for doors that open by hand go with their locks (#67).
+    const dead = deadLocks(finish(s), spec);
+    return { spec: dead.spec, changes: [...changes, ...dead.changes] };
   },
 };
 

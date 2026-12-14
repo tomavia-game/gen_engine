@@ -116,6 +116,17 @@ describe("instructions", () => {
       text: "Collect 3 Lost Pages in Lowmarsh Village (0 of 3).", label: "the Lost Page",
     }),
     defeat: () => ({ g: setup({ objective: { type: "defeat", ref: "the_unread" }, there: [sp("b", "boss", "the_unread", 12, 3)] }), text: "Defeat the Unread on the Marsh Road. Take the east exit from Lowmarsh Village.", label: "the way to the Marsh Road" }),
+    // A boss who is also a character is a person: no "the" (#92, "Defeat the Victor Krall").
+    "defeat a person": () => ({
+      g: setup({
+        objective: { type: "defeat", ref: "the_unread" }, there: [sp("b", "boss", "the_unread", 12, 3)],
+        mut: (s) => {
+          s.bosses.find((b) => b.id === "the_unread")!.name = "Victor Krall";
+          s.npcs.push({ ...structuredClone(s.npcs[0]!), id: "the_unread", name: "Victor Krall" });
+        },
+      }),
+      text: "Defeat Victor Krall on the Marsh Road. Take the east exit from Lowmarsh Village.", label: "the way to the Marsh Road",
+    }),
     activate: () => ({
       g: setup({
         objective: { type: "activate", ref: "reading_lantern" }, here: [sp("t", "object", "reading_lantern", 9, 3)],
