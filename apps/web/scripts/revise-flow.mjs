@@ -97,6 +97,9 @@ async function startServer() {
       const res = await fetch(`${base}/api/health`);
       if (res.ok) {
         console.log(`server up (${serve}) in ${Math.round((Date.now() - t0) / 1000)} s: ${JSON.stringify(await res.json())}`);
+        // A cold dev server compiles each page on its first request and tells an open page to reload while it
+        // does: ask for the pages the flow uses once, before the browser opens, so the page it types into stays put.
+        for (const path of ["/", "/make/warm", "/g/warm", "/gallery"]) await fetch(`${base}${path}`).then((r) => r.text()).catch(() => {});
         return;
       }
     } catch {
