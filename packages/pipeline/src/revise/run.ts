@@ -15,7 +15,7 @@
  * rewrite call failing, a bug).
  */
 import {
-  REVISION_LIMITS, TEST_PLAYER, capChangeLines, parseSpec, placeInSentence, type GameBundle, type GameSpec, type PipelineHost, type RevisionArea, type RevisionInput, type RevisionOutput, type VerifyReport,
+  REVISION_LIMITS, TEST_PLAYER, bossInSentence, capChangeLines, parseSpec, placeInSentence, type GameBundle, type GameSpec, type PipelineHost, type RevisionArea, type RevisionInput, type RevisionOutput, type VerifyReport,
 } from "@gen/spec";
 import { decompile } from "../compile/decompile";
 import { CostMeter } from "../providers/cost";
@@ -44,7 +44,7 @@ import { areasOfPath, confineCheck, diffById, type DiffEntry } from "./confine";
 import { keepsOf, type Keep } from "./keep";
 import { settleStored } from "./settle";
 import { getText, pathForKey, setText } from "../text/keys";
-import { applyBalanceOps, backOffBias, biasBalance, biasFor, carriedBias, combineBias, type BossBias } from "./balance";
+import { applyBalanceOps, backOffBias, biasBalance, biasFor, carriedBias, combineBias, resolveOps, type BossBias } from "./balance";
 import { checkBossFight, confirmBalance, fits, type BossCheck, type CheckBossFight } from "./confirm";
 import { COULD_NOT_FINISH, NO_FIT, OUT_OF_TIME, TOO_HARD, isDirect, reviseDirect } from "./direct";
 import { carryOver, pinText } from "./pin";
@@ -325,6 +325,29 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
     return { output: out, debug };
   };
 
+  /**
+   * A game ships only when it was proven (review of the tip, second reading, item 1). On a "harder" request the
+   * direction rule may put a multiplier back UP to the stored one, after the playtest had lowered it because the
+   * test player could not finish at that strength: the numbers that would ship were then never played. So they are
+   * played once more; when that playtest is lost, or there is no time for it, the edit is not published. On "easier"
+   * a put-back only lowers a number below the proven fight, and needs no playtest. Returns the creator's reason
+   * when the edit must stop.
+   */
+  const confirmHeld = async (stored: GameSpec, edited: GameSpec, held: { restored: string[]; balance: Record<string, number> }): Promise<string | undefined> => {
+    if (!held.restored.length) return undefined;
+    const harder = resolveOps(stored, tri?.balance ?? []).filter((o) => o.direction === "harder" && o.aspect !== "speed");
+    if (!harder.length) return undefined;
+    const c = run.deadline.has(budgetOf(run).fullVerifyMs)
+      ? await timed(run, "verify_confirm", () => (deps.confirm ?? confirmBalance)(edited, held.balance))
+      : { won: false, note: "no time left for the playtest" };
+    debug.balance.confirm = [...(debug.balance.confirm ?? []), `held at the stored strength (${held.restored.join(", ")}): ${c.won ? "won" : "not won"} (${c.note})`];
+    if (c.won) return undefined;
+    const id = held.restored[0]!.replace(/\.(hp|damage)$/, "");
+    const named = harder.some((o) => o.target === "game") ? undefined : [...edited.bosses, ...edited.enemies].find((x) => x.id === id);
+    const who = named ? bossInSentence(named.name, { person: edited.npcs.some((n) => n.name.trim() === named.name.trim()) }) : "the game";
+    return `We could not make ${who} harder in a way our test player could still beat, so we did not publish it. Your game is unchanged.`;
+  };
+
   /* ------------------------------------------------------------ read */
   await run.progress("intake", "running", 5, { note: "Reading your change" });
   tri = await triage(run, before, input.prompt, input.earlier ?? []);
@@ -376,6 +399,8 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
     const fixedByTruth = carriedPaths(edited, after);
     const held = holdDirection(before, after, tri.balance, input.bundle.balance ?? {}, d.balance);
     if (held.reason) return done({ outcome: "unproven", reason: held.reason, suggestions: [...SUGGEST.smaller], ...(d.report ? { report: d.report } : {}) }, { ladder: "direct" });
+    const heldDirect = await confirmHeld(before, after, held);
+    if (heldDirect) return done({ outcome: "unproven", reason: heldDirect, suggestions: [...SUGGEST.smaller], ...(d.report ? { report: d.report } : {}) }, { ladder: "direct" });
     const { changes } = changeList(before, after, {
       said: [...told.first, ...already], always: [...truth.lines, ...told.last, ...also, ...retunedLines(after, d.retuned), ...reviewLine()],
       own: diffSpecs(before, after, { bossFeel: bossFeel(d.bias, d.carried) }), tail: tri.balance.length ? proofLines(after, d.report, d.checks, held.restored) : [],
@@ -584,6 +609,8 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   Object.assign(after, truth.spec);
   const held = holdDirection(base, after, tri.balance, input.bundle.balance ?? {}, balance);
   if (held.reason) return done({ outcome: "unproven", reason: held.reason, suggestions: [...SUGGEST.smaller], report: rr.report }, { ladder: rr.ladder.path });
+  const heldRebuilt = await confirmHeld(base, after, held);
+  if (heldRebuilt) return done({ outcome: "unproven", reason: heldRebuilt, suggestions: [...SUGGEST.smaller], report: rr.report }, { ladder: rr.ladder.path });
   // Each settle that changed the stored game is named, never folded by the cap; the list is capped once, here.
   const listed = changeList(base, after, { said: [...told.first, ...already], always: [...truth.lines, ...told.last, ...reviewLine()], own: diffSpecs(base, after, feel), tail: [], settled: settled.lines }, { before: input.bundle.balance ?? {}, after: held.balance });
   const own = listed.changes;
