@@ -82,14 +82,15 @@ describe("a tall boss's body can be got past with a single jump", () => {
       expect(over.crossed).toBe(true);
       expect(over.hurts).toBe(0);
       // A standing boss's body is no attack under FEEL.bossBodyInAttackOnly; under the old rule walking into it hurts.
-      const was = FEEL.bossBodyInAttackOnly;
+      const RULE = FEEL as { bossBodyInAttackOnly: boolean };
+      const was = RULE.bossBodyInAttackOnly;
       try {
-        FEEL.bossBodyInAttackOnly = true;
+        RULE.bossBodyInAttackOnly = true;
         expect(play(minKit(scale), () => ({ ...NO_INPUT, moveX: 1 }), 240).hurts).toBe(0);
-        FEEL.bossBodyInAttackOnly = false;
+        RULE.bossBodyInAttackOnly = false;
         expect(play(minKit(scale), () => ({ ...NO_INPUT, moveX: 1 }), 240).hurts).toBeGreaterThan(0);
       } finally {
-        FEEL.bossBodyInAttackOnly = was;
+        RULE.bossBodyInAttackOnly = was;
       }
     });
   }
