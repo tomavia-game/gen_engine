@@ -16,3 +16,6 @@ tmp/
 # Agent worktrees (local working copies of feature branches)
 .claude/worktrees/
 .data/
+
+# The telemetry export's local store of games under the privacy floor (never committed).
+telemetry/pending/
