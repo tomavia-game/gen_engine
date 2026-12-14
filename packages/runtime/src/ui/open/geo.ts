@@ -4,6 +4,7 @@
  * pixels of one map chunk (rasterised from tiles, roads, buildings and blocks).
  * Drawing those pixels onto canvases lives in mapdraw.ts.
  */
+import { skyMask } from "../../assets/skyFloor";
 import { Tile, type Area, type BuiltWorld, type GameSpec, type MapMarker, type ObjectiveTarget, type RoadGraph, type SimState } from "@gen/spec";
 
 export interface Pt {
@@ -250,6 +251,8 @@ export interface MapPalette {
   groundDefault: Rgb;
   water: Rgb;
   deep: Rgb;
+  /** Open sky between floating islands (assets/skyFloor.ts): water for the sim, not drawn as water. */
+  sky: Rgb;
   street: Rgb;
   avenue: Rgb;
   path: Rgb;
@@ -273,6 +276,7 @@ const LIGHT: MapPalette = {
   groundDefault: [150, 168, 126],
   water: [96, 156, 206],
   deep: [70, 126, 184],
+  sky: [212, 228, 242],
   street: [236, 232, 220],
   avenue: [255, 248, 228],
   path: [214, 192, 146],
@@ -297,6 +301,7 @@ const DARK: MapPalette = {
   groundDefault: scale(LIGHT.groundDefault, 0.44, [10, 12, 24]),
   water: [22, 52, 92],
   deep: [14, 38, 72],
+  sky: [58, 66, 96],
   street: [92, 98, 118],
   avenue: [126, 132, 150],
   path: [96, 86, 70],
@@ -397,6 +402,8 @@ export function chunkPixels(
   const w = size * ppt, h = size * ppt;
   const data = new Uint8ClampedArray(w * h * 4);
   const roads = roadMask(area), bld = buildingMask(area);
+  const sky = skyMask(area);
+  const land = (x: number, y: number) => x >= 0 && y >= 0 && x < area.w && y < area.h && !sky?.[y * area.w + x];
   const dcols = Math.ceil(area.w / o.districtCell);
   const styleOf = (x: number, y: number) => {
     const di = o.districtMap[Math.floor(y / o.districtCell) * dcols + Math.floor(x / o.districtCell)];
@@ -457,7 +464,11 @@ export function chunkPixels(
         put(tx, ty, r === 3 ? pal.avenue : r === 2 ? pal.street : pal.path);
         continue;
       }
-      if (tile === Tile.Water) put(tx, ty, n < 0.5 ? pal.water : scale(pal.water, 0.97));
+      if (sky?.[i]) {
+        // The void: pale sky, darker in a band along the islands' edges so each island stands out.
+        const rim = land(tx - 1, ty) || land(tx + 1, ty) || land(tx, ty - 1) || land(tx, ty + 1);
+        put(tx, ty, rim ? scale(pal.sky, 0.78) : n < 0.5 ? pal.sky : scale(pal.sky, 0.96));
+      } else if (tile === Tile.Water) put(tx, ty, n < 0.5 ? pal.water : scale(pal.water, 0.97));
       else if (tile === Tile.Solid || tile === Tile.Breakable) put(tx, ty, pal.cliff);
       else if (tile === Tile.Low) put(tx, ty, pal.low);
       else if (tile === Tile.Pit) put(tx, ty, pal.pit);

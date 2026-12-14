@@ -30,7 +30,7 @@ import { hashStr } from "../../assets/hash";
 import { hex, mix } from "../../assets/color";
 import { objectArt, propArt } from "../../assets/placeholders";
 import { categoryOf } from "../../render2d/decor";
-import { buildBatch, type CardSpec, type SharedUniforms } from "../billboard";
+import { CARD_NEAR, buildBatch, type CardSpec, type NearKind, type SharedUniforms } from "../billboard";
 import type { BlobLayer } from "../blobs";
 import type { Fx3 } from "../fx";
 import type { Lighting } from "../lighting";
@@ -50,6 +50,9 @@ import { CameraRig } from "./rig";
 import { TC } from "./heights";
 import { OPEN_EXTRAS, type OpenExtra } from "./extras";
 import { OpenSky } from "./sky";
+import { SkyClouds } from "./skyClouds";
+import { CLOUD_DROP, SkyVoid } from "./skyVoid";
+import { skyAt } from "../../assets/skyFloor";
 import { ChunkStreamer } from "./streamer";
 import { Vehicles3 } from "./vehicles";
 import { Decals3, skidCanvas } from "./decals";
@@ -107,6 +110,10 @@ export class OpenWorld3D {
   /** Building index per tile (-1 for none), for the chase camera's collision. */
   private buildingAt: Int32Array;
   readonly heights: OpenHeights;
+  /** Open sky between islands (skyVoid.ts), null for every other world. */
+  readonly skyVoid: SkyVoid | null;
+  /** The cloud deck below floating islands (skyClouds.ts), only with open sky. */
+  private clouds: SkyClouds | null = null;
   readonly vehicles: Vehicles3;
   readonly glows: GlowBatch;
   /** Scorch marks (decals.ts): one draw, cleared with the area. */
@@ -176,6 +183,7 @@ export class OpenWorld3D {
       const d = this.blockDefs[area.open!.block[i] ?? 0];
       return !!d && d.solid;
     });
+    this.skyVoid = SkyVoid.of(area, this.heights);
     this.layers = new LayerSet(o.quality === "high" ? 256 : 128, this.layerSpecs(), o.lib, o.anisotropy);
     this.wu.uLayers.value = this.layers.tex;
     this.worldMat = makeWorldMaterial(o.shared, this.wu);
@@ -193,6 +201,7 @@ export class OpenWorld3D {
     this.chunkEnv = {
       area,
       heights: this.heights,
+      sky: this.skyVoid,
       layer: (id) => this.layers.layer(id),
       tileAt: (i) => this.tileOv.get(i) ?? area.tiles[i]!,
       blockAt: (i) => this.blockOv.get(i) ?? area.open!.block[i] ?? 0,
@@ -225,7 +234,7 @@ export class OpenWorld3D {
     this.gates = new Gates3(area, (b) => this.blockDefs[b], this.heights, this.glows);
     this.chunkEnv.gap = (i) => this.gates.gapTiles().has(i);
     this.scorch = new Decals3(o.tex, (x, y) => this.heights.at(x, y), o.quality);
-    this.fxArt = new FxArt3(o.lib, o.tex, o.shared, (x, y) => this.heights.at(x, y));
+    this.fxArt = new FxArt3(o.lib, o.tex, o.shared, (x, y) => this.heights.at(x, y), o.quality);
     // The shared effects draw a vehicle's blast when an explosion is one (vehicles.ts knows which) and leave scorch marks here.
     o.fx.vehicleAt = (x, y, id) => this.vehicles.blastAt(x, y, id);
     o.fx.vehicleKind = (id) => this.vehicles.kindOf(id);
@@ -237,7 +246,9 @@ export class OpenWorld3D {
     this.vehicles = new Vehicles3({
       spec, lib: o.lib, tex: o.tex, shared: o.shared, blobs: o.blobs, glows: this.glows, lights: o.lighting, fx: o.fx, decals: this.scorch,
       ground: (x, y) => this.heights.at(x, y), stand: (x, y) => this.heights.stand(x, y), quality: o.quality,
+      void: this.skyVoid ? (x, y) => skyAt(this.skyVoid!.mask, area, x, y) : undefined,
     });
+    if (this.skyVoid) o.fx.noWater = (x, y) => skyAt(this.skyVoid!.mask, area, x, y);
     this.vehicles.ownColor = ownMarkColor(hex(paletteById(area.palette).accent));
     this.build = new BuildFx(spec, (x, y) => this.heights.at(x, y));
     this.pedCards = new DynCards(o.shared, { lean: 0.4, castShadow: o.quality === "high", seeThru: true, fade: true });
@@ -253,7 +264,7 @@ export class OpenWorld3D {
     this.fog = new THREE.Fog(0xc4d6e6, this.radius * 0.35, this.radius * 0.92);
     this.fronts = new PoiFronts(planFronts(area, (p) => area.open!.districts.find((d) => d.regionId === p.district)?.biome ?? area.biome), o.lib, o.tex, (x, y) => this.heights.at(x, y), area, o.shared);
     this.frontDecor = this.fronts.replaced;
-    this.group.add(this.sky.group, this.gates.group, this.vehicles.group, this.pedCards.group, this.fronts.group, this.glows.mesh, this.build.group, this.scorch.mesh, this.skids.mesh, this.fxArt.cards.group);
+    this.group.add(this.sky.group, this.gates.group, this.vehicles.group, this.pedCards.group, this.fronts.group, this.glows.mesh, this.build.group, this.scorch.mesh, this.skids.mesh, this.fxArt.group);
     this.buildSkirt();
     // Art for surfaces, vehicles and blocks starts loading now; layers and cards switch when it lands.
     this.artReady = o.lib.preload([...this.layers.slots(), ...this.fronts.plans.flatMap((p) => p.keys), ...(spec.vehicles ?? []).map((v) => `vehicle:${v.id}`), ...(spec.blocks ?? []).map((b) => `block:${b.id}`), ...(spec.peds ?? []).map((p) => `ped:${p.id}`),
@@ -270,6 +281,7 @@ export class OpenWorld3D {
       group: this.group,
       ground: (x: number, y: number) => this.ground(x, y),
       stand: (x: number, y: number) => this.stand(x, y),
+      solid: (x: number, h: number, y: number) => this.solidAt(x, h, y),
       view: () => ({ x: this.cam.fx, y: this.cam.fy, yaw: this.cam.yaw, camera: this.cam.cam, pitch: this.cam.viewPitch, mode: this.cam.mode, fade: this.fadeRing, lift: this.cam.drive ? 0 : this.cam.lift }),
     };
     for (const make of OPEN_EXTRAS) {
@@ -433,6 +445,13 @@ export class OpenWorld3D {
   /** A ring of sea (or land) around the area so the horizon never shows the void. */
   private buildSkirt(): void {
     const a = this.o.area;
+    if (this.skyVoid) {
+      // Floating islands: no sea and no land past the edge, only the void (the dome's haze) and a
+      // cloud deck well below the lowest island.
+      this.clouds = new SkyClouds(a.w, a.h, this.skyVoid.low - CLOUD_DROP);
+      this.group.add(this.clouds.mesh);
+      return;
+    }
     let water = 0, n = 0;
     for (let x = 0; x < a.w; x += 4) for (const y of [0, a.h - 1]) (n++, a.tiles[y * a.w + x] === 5 && water++);
     for (let y = 0; y < a.h; y += 4) for (const x of [0, a.w - 1]) (n++, a.tiles[y * a.w + x] === 5 && water++);
@@ -512,7 +531,7 @@ export class OpenWorld3D {
       // A landmark in the open stands out but never towers over its clearing (or the player at its door).
       const h = Math.min(v.tiles * v.scale * (d.scale || 1), d.key.startsWith("landmark:") ? LANDMARK_MAX_H : Infinity);
       const z = this.heights.at(d.x, d.y);
-      coll.add(f.tex, { x: d.x, y: d.y, z, w: (h * f.w) / f.h, h, uv: f.uv, ax: f.ax, ay: f.ay, flip: d.flip, sway: d.sway || cat === "tall" || cat === "bush" ? (cat === "tall" ? 0.012 : 0.03) : 0, color: col(v.tint, white) });
+      coll.add(f.tex, { x: d.x, y: d.y, z, w: (h * f.w) / f.h, h, uv: f.uv, ax: f.ax, ay: f.ay, flip: d.flip, sway: d.sway || cat === "tall" || cat === "bush" ? (cat === "tall" ? 0.012 : 0.03) : 0, color: col(v.tint, white), near: "scenery" });
       const light = d.light ?? v.light;
       if (light) lamps.push({ x: d.x, y: d.y, h: z + h * (cat === "light" ? 0.8 : 0.5), r: light.r, color: hex(light.color, 0xffc66b) });
     };
@@ -540,7 +559,7 @@ export class OpenWorld3D {
       if (!f) continue;
       const base = def.kind === "tree" ? 3.2 : def.kind === "light" ? 1.3 : 1.0;
       const h = (v.placeholder ? base : v.tiles * v.scale) * (def.kind === "tree" ? 0.9 + (hashStr(String(c.i)) % 5) * 0.06 : 1);
-      coll.add(f.tex, { x: c.x, y: c.y, z: c.z, w: (h * f.w) / f.h, h, uv: f.uv, ax: f.ax, ay: f.ay, flip: (c.i & 1) === 1, sway: def.kind === "tree" ? 0.01 : def.kind === "plant" ? 0.03 : 0, color: col(v.tint, white) });
+      coll.add(f.tex, { x: c.x, y: c.y, z: c.z, w: (h * f.w) / f.h, h, uv: f.uv, ax: f.ax, ay: f.ay, flip: (c.i & 1) === 1, sway: def.kind === "tree" ? 0.01 : def.kind === "plant" ? 0.03 : 0, color: col(v.tint, white), near: "block" });
       if (def.light) lamps.push({ x: c.x, y: c.y, h: c.z + h * 0.8, r: 6, color: 0xffb060 });
       if (!v.placeholder) this.cardArt.add(key);
     }
@@ -621,18 +640,24 @@ export class OpenWorld3D {
       b.customDepthMaterial?.dispose();
       b.dispose();
     }
-    const all = new Map<THREE.Texture, CardSpec[]>();
+    // One batch per texture and lens-fade band (decor and blocks can share a texture).
+    const all = new Map<THREE.Texture, Map<NearKind, CardSpec[]>>();
     for (const c of this.chunks.values()) for (const [t, l] of c.cards) {
-      const a = all.get(t);
-      if (a) for (const x of l) a.push(x);
-      else all.set(t, l.slice());
+      const byNear = all.get(t) ?? all.set(t, new Map()).get(t)!;
+      for (const x of l) {
+        const k = x.near ?? "block";
+        (byNear.get(k) ?? byNear.set(k, []).get(k)!).push(x);
+      }
     }
     this.cardBatches = [];
-    for (const [t, l] of all) {
-      const m = buildBatch(t, l, this.o.shared, { lean: 0.35, castShadow: this.o.quality === "high", seeThru: true });
-      this.cardBatches.push(m);
-      this.group.add(m);
-    }
+    for (const [t, byNear] of all)
+      for (const [near, l] of byNear) {
+        // Cards thin out at the lens (#194): decor over SCENERY_NEAR_FADE, blocks over CARD_NEAR_FADE.
+        // Items, people, animals and signs are drawn by other layers and never do.
+        const m = buildBatch(t, l, this.o.shared, { lean: 0.35, castShadow: this.o.quality === "high", seeThru: true, nearFade: CARD_NEAR.on ? near : undefined });
+        this.cardBatches.push(m);
+        this.group.add(m);
+      }
     this.stats.cardBatches = this.cardBatches.length;
   }
 
@@ -702,7 +727,9 @@ export class OpenWorld3D {
     this.water.uLight.value = Math.min(1.2, l.hemiI * 0.45 + l.keyI * 0.25);
     this.water.uSun.value.set(...(l.night > 0.5 ? l.moon : l.sun));
     this.sky.set(l);
+    this.clouds?.set(l);
     this.vehicles.lampsOn = l.lamps;
+    this.vehicles.night = l.night;
   }
 
   /**
@@ -811,6 +838,7 @@ export class OpenWorld3D {
   prepare(state: SimState, events: readonly SimEvent[], alpha: number, dt: number): void {
     this.time += dt;
     this.water.uTime.value = this.time;
+    this.clouds?.update(this.time);
     for (const ev of events) this.handle(ev);
     this.applyEdits(state);
     this.applyDay(state, this.cam.fx, this.cam.fy);
@@ -828,9 +856,13 @@ export class OpenWorld3D {
       const lib = this.o.lib;
       const scorch = this.fxArt.slot("scorch");
       if (scorch) this.scorch.setArt(scorch);
-      const boom = this.fxArt.has("explosion") || this.fxArt.has("debris");
+      // Each painted effect the sink plays is asked of it by name, so one art set is enough to hand it over.
+      const names = ["explosion", "debris", "fire", "smoke"] as const;
+      const boom = names.some((n) => this.fxArt.has(n));
       if (boom) this.o.fx.art = this.fxArt;
-      this.fxArtSet = (!lib.has("fx:scorch") || !!scorch) && (!(lib.has("fx:explosion") || lib.has("fx:debris_metal")) || boom || this.time > 20);
+      const slots = { explosion: "fx:explosion", debris: "fx:debris_metal", fire: "fx:fire", smoke: "fx:smoke" } as const;
+      const all = names.every((n) => this.fxArt.has(n) || !lib.has(slots[n]));
+      this.fxArtSet = (!lib.has("fx:scorch") || !!scorch) && (all || this.time > 20);
     }
     this.vehicles.focus.x = this.cam.fx;
     this.vehicles.focus.y = this.cam.fy;
@@ -1052,6 +1084,8 @@ export class OpenWorld3D {
     this.o.fx.vehicleAt = null;
     this.o.fx.vehicleKind = null;
     this.o.fx.onScorch = null;
+    this.o.fx.noWater = null;
+    this.clouds?.dispose();
     this.o.fx.onSkid = null;
     this.o.fx.vehicleShape = null;
     this.o.fx.ownVehicle = () => -1;

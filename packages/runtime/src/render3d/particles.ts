@@ -39,12 +39,38 @@ export interface P {
   upright?: boolean;
   /** Bounces off the ground before it lies still (debris: 1); unset bounces until it dies. */
   bounces?: number;
+  /**
+   * Smoke: fades out right at the lens (`nearFade`) so a first-person camera beside a fire does not
+   * look through a wall of grey. Set by the smoke emitters only (fx.ts `puff`, the blast's dark rim,
+   * weather haze); sparks, glows, flames and pickups keep their alpha however close they are.
+   */
+  smoke?: boolean;
 }
+
+/** View depth (in tiles) where a smoke particle starts to show and where it is fully drawn. */
+export const NEAR_FADE = { from: 0.4, to: 2.2 } as const;
+
+/** The per-instance code of a particle's atlas cell and flags, as the vertex shader decodes it. */
+export function packMisc(p: Pick<P, "cell" | "flat" | "upright" | "smoke">): number {
+  return p.cell + (p.flat ? 16 : 0) + (p.upright ? 32 : 0) + (p.smoke ? 64 : 0);
+}
+
+/**
+ * The near-camera alpha factor of a particle with code `misc` at view depth `depth` (the shader's
+ * `vNear`, mirrored here so the rule is tested): 1 for everything but smoke, smoke fades in over NEAR_FADE.
+ */
+export function nearFade(misc: number, depth: number): number {
+  if (misc < 64) return 1;
+  const t = Math.min(1, Math.max(0, (depth - NEAR_FADE.from) / (NEAR_FADE.to - NEAR_FADE.from)));
+  return t * t * (3 - 2 * t);
+}
+
+const glf = (n: number) => (Number.isInteger(n) ? `${n}.0` : `${n}`);
 
 const VERT = /* glsl */ `
 attribute vec4 aPos;    // x, height, y, size
 attribute vec4 aCol;    // rgb, alpha
-attribute vec2 aMisc;   // rotation, atlas cell + 16 * flat + 32 * upright
+attribute vec2 aMisc;   // rotation, packMisc: atlas cell + 16 * flat + 32 * upright + 64 * smoke
 uniform vec3 uCamRight;
 uniform vec3 uCamUp;
 varying vec2 vUv;
@@ -54,7 +80,8 @@ varying float vNear;
 void main() {
   float cell = mod(aMisc.y, 16.0);
   bool isFlat = mod(floor(aMisc.y / 16.0), 2.0) > 0.5;
-  bool upright = aMisc.y >= 32.0;
+  bool upright = mod(floor(aMisc.y / 32.0), 2.0) > 0.5;
+  bool smoke = aMisc.y >= 64.0;
   float c = cos(aMisc.x), s = sin(aMisc.x);
   vec2 q = position.xy;
   q = vec2(q.x * c - q.y * s, q.x * s + q.y * c) * aPos.w;
@@ -63,8 +90,9 @@ void main() {
   vec3 wp = aPos.xyz + right * q.x + up * q.y;
   vec4 mvPosition = viewMatrix * vec4(wp, 1.0);
   gl_Position = projectionMatrix * mvPosition;
-  // Smoke right at the lens (first person beside a fire) fades instead of filling the screen.
-  vNear = smoothstep(0.4, 2.2, -mvPosition.z);
+  // Smoke right at the lens (first person beside a fire) fades instead of filling the screen;
+  // sparks, glows and pickups do not (nearFade in this file is the same rule).
+  vNear = smoke ? smoothstep(${glf(NEAR_FADE.from)}, ${glf(NEAR_FADE.to)}, -mvPosition.z) : 1.0;
   vec2 cellUv = vec2(mod(cell, 4.0), floor(cell / 4.0)) * 0.25;
   vUv = cellUv + vec2(uv.x, 1.0 - uv.y) * 0.25;
   vCol = aCol;
@@ -201,7 +229,7 @@ export class Particles {
       this.tmp.set(p.color);
       b.col.set([this.tmp.r, this.tmp.g, this.tmp.b, p.alpha + (p.alpha1 - p.alpha) * t], i * 4);
       b.misc[i * 2] = p.rot;
-      b.misc[i * 2 + 1] = p.cell + (p.flat ? 16 : 0) + (p.upright ? 32 : 0);
+      b.misc[i * 2 + 1] = packMisc(p);
     }
     this.ps = out;
     for (const [b, n] of [[this.add, na], [this.normal, nn]] as const) {
