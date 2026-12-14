@@ -10,11 +10,11 @@ on:
     - cron: "17 5 * * *"
   workflow_dispatch:
   push:
+    # main only: a run writes the private pending store and the live copy that production's
+    # prompts read, both built from the branch's telemetry/ folder, so a run from another
+    # branch would overwrite production's state (docs/feedback/reviews/code-review-3.md, m2).
     branches:
       - main
-      # The feedback round's branches may request an export to try the workflow before it is on main.
-      - "claude/dazzling-turing-xmvez6"
-      - "claude/dazzling-turing-xmvez6-telemetry"
     paths: ["telemetry/export-request"]
 
 permissions:
