@@ -14,3 +14,12 @@ pnpm --filter @gen/evals index                                      # rebuild ev
 - The format is `src/record.ts`. Every summary number carries `n`. Result files are append-only history: never rename or remove a field.
 - A suite lives in `src/suites/<id>/`: `index.ts` (the `Suite`: fixed items, `run`), `metrics.ts` (its columns, pure data). It reaches models only through `ctx.models` and the product's own code paths.
 - Claude models run only in the `evals` workflow (push `evals/request`); the runner refuses them without a key, because the pipeline's router would quietly use a stand-in.
+
+## image-gen
+
+Nine fixed briefs (`src/suites/image-gen/briefs.ts`), one per library category, each a `Job` of the library's own shape: hero, enemy and boss pose sheets, a vehicle direction sheet, a prop sheet, a seamless texture, an effect sheet, an item icon sheet and a backdrop, at the size and quality the library uses for that kind of job. A run sends the library's request with `ImageClient` (its ledger goes to the run's raw folder) and processes the picture with `processJobImage`; nothing is written to `library/`.
+
+- Measured (`metrics.ts`): seconds and dollars per image and per usable sprite, the library's checks (slicing, bounds, background, seams, frame count) and one `checksPassed`, complexity at game scale (edge density, 5-bit colours, luminance entropy, `complexity`), frame consistency of pose and direction sheets, and `paletteDistance` to the library. Shared image measures are in `src/metrics/image.ts`.
+- The palette reference is `src/suites/image-gen/library-palette.json`, written by `pnpm --filter @gen/evals exec tsx scripts/library-palette.ts` from at most 60 library assets per kind. Rerun it only when the library changes on purpose.
+- `gpt-image-2` rejects `background: "transparent"`; the suite asks it for an opaque picture, flags the item (`request`), and the library's background check judges the result. Models without a price in the pipeline's table are priced as `gpt-image-2.6-sunburst` (`priceSource` flag).
+- Samples are one WebP per item (at most 512 px, under 45 KB); the raw PNG and the processed sprites go to the raw folder.
