@@ -50,6 +50,17 @@ export function initScript(o) {
       const ev = orig();
       for (const e of ev) {
         st.counts[e.t] = (st.counts[e.t] || 0) + 1;
+        // The game ended: from this moment no key or click of the script reaches the page, so nothing can
+        // land on the end card's focused "Play again" (the run records the card and stops).
+        if (e.t === "end" && !st.ended) {
+          st.ended = { tick: sim.state.tick, result: e.result, text: e.text, title: e.title ?? "" };
+          const stop = (x) => {
+            if (!x.isTrusted) return;
+            x.stopImmediatePropagation();
+            x.preventDefault();
+          };
+          for (const type of ["keydown", "keyup", "keypress", "mousedown", "mouseup", "click", "pointerdown", "pointerup"]) window.addEventListener(type, stop, true);
+        }
         if (NOISY.has(e.t) && !(e.t === "hit" && e.killed)) continue;
         if (st.events.length < 5000) st.events.push({ tick: sim.state.tick, ...e });
       }
@@ -85,7 +96,7 @@ export function snapshot() {
         const py = top ? pe.y : pe.y - pe.h / 2, ey = top ? e.y : e.y - e.h / 2;
         for (let k = 1; k < n && los; k++) if (c.sim.solidAt(pe.x + ((e.x - pe.x) * k) / n, py + ((ey - py) * k) / n)) los = false;
       }
-      if (d < 14) near.push({ los, id: e.id, kind: e.kind, ref: e.ref, x: +e.x.toFixed(2), y: +e.y.toFixed(2), d: +d.toFixed(2), hp: e.hp, flags: e.flags, tel: e.telegraphs?.length || 0, tels: (e.telegraphs || []).map((t) => ({ shape: t.shape, x: t.x, y: t.y, r: t.r, w: t.w, dir: t.dir, t: t.t })) });
+      if (d < 14) near.push({ w: e.w, h: e.h, los, id: e.id, kind: e.kind, ref: e.ref, x: +e.x.toFixed(2), y: +e.y.toFixed(2), d: +d.toFixed(2), hp: e.hp, flags: e.flags, tel: e.telegraphs?.length || 0, tels: (e.telegraphs || []).map((t) => ({ shape: t.shape, x: t.x, y: t.y, r: t.r, w: t.w, dir: t.dir, t: t.t })) });
     }
     near.sort((a, b) => a.d - b.d);
   }
@@ -318,6 +329,38 @@ export function domCheck(ids) {
       } finally {
         style.remove();
       }
+    }
+  }
+  // The title's start, Continue and New game buttons: anything on the page drawn over them (a play-data
+  // notice, a card, a banner) at any of five sample points, with every element taking pointer events for
+  // the moment so elementsFromPoint sees it.
+  const starts = [...document.querySelectorAll(".gx-prompt, .gx-ow-tbtn, .gx-title-start, [data-gx-start]")].filter((b) => {
+    const r = b.getBoundingClientRect();
+    return r.width > 4 && r.height > 4 && isVis(b);
+  });
+  if (starts.length) {
+    const style = document.createElement("style");
+    style.textContent = "*{pointer-events:auto !important}";
+    document.head.appendChild(style);
+    try {
+      for (const b of starts) {
+        const r = b.getBoundingClientRect();
+        const covers = new Map();
+        for (const [fx, fy] of [[0.5, 0.5], [0.15, 0.25], [0.85, 0.25], [0.15, 0.75], [0.85, 0.75]]) {
+          const top = document.elementFromPoint(r.left + r.width * fx, r.top + r.height * fy);
+          if (!top || b.contains(top) || top.contains(b)) continue;
+          // Name the covering widget: its outermost positioned ancestor below the page root.
+          let w = top;
+          for (let n = top; n && n !== document.body; n = n.parentElement) {
+            const cs = getComputedStyle(n);
+            if ((cs.position === "fixed" || cs.position === "absolute") && !n.contains(b)) w = n;
+          }
+          covers.set(w, (covers.get(w) ?? 0) + 1);
+        }
+        for (const [w, k] of covers) out.push({ kind: "covers-start", key: `covers|${desc(b).slice(0, 40)}|${desc(w).slice(0, 50)}`, what: `${desc(w)} is drawn over the button ${desc(b)} at ${k} of 5 sample points`, rect: rect(r), rect2: rect(w.getBoundingClientRect()) });
+      }
+    } finally {
+      style.remove();
     }
   }
   for (const img of document.querySelectorAll("img")) {

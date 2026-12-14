@@ -22,7 +22,11 @@ const html = `<!doctype html><html><body style="margin:0;width:1280px;height:720
   </div>
   <div class="act-chip" style="position:absolute;left:600px;top:520px;width:120px;height:24px;z-index:9;background:#222;color:#fff;pointer-events:none">Act 1 of 3</div>
   <div class="under-chip" style="position:absolute;left:500px;top:200px;width:120px;height:24px;z-index:1;background:#222;color:#fff">Under the card</div>
-</div></div></body></html>`;
+</div></div>
+<button class="gx-prompt" style="position:fixed;left:540px;top:640px;width:200px;height:40px;z-index:10">Press Enter to begin</button>
+<div class="play-data-notice" style="position:fixed;left:500px;top:630px;width:300px;height:60px;background:#ffd;z-index:20">We record how you play.</div>
+<button class="gx-ow-tbtn" style="position:fixed;left:40px;top:640px;width:160px;height:40px;z-index:10">Continue</button>
+</body></html>`;
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 await page.setContent(html);
@@ -34,6 +38,7 @@ const has = (kind, re) => found.some((f) => f.kind === kind && re.test(f.what));
 const expect = [
   ["over-modal", /act-chip/, true], ["over-modal", /under-chip/, false],
   ["overflow", /ovf/, true], ["truncated", /clamp/, true], ["empty", /gx-btn/, true], ["image", /data:image/, true],
+  ["covers-start", /play-data-notice.*gx-prompt/, true], ["covers-start", /Continue/, false],
   ["placeholder", /undefined/, true], ["raw-id", /quest_3/, true], ["overlap", /gx-bar/, false],
 ];
 let bad = 0;
