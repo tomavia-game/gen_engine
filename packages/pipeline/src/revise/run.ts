@@ -27,6 +27,7 @@ import { build, verifyAndRepair, type RepairResult } from "../stages/repair";
 import { runVerify } from "../adapters/verify";
 import { blocking } from "../stages/fixes";
 import type { Run, Sections } from "../stages/context";
+import { timed } from "../stages/context";
 import { openWorldsEnabled } from "../stages/open";
 import { PipelineError } from "../errors";
 import { Deadline, realClock } from "../util/clock";
@@ -38,9 +39,9 @@ import { reviseAssets } from "./assets";
 import { diffSpecs, type DiffOptions } from "./diff";
 import { areasOfPath, confineCheck, diffById } from "./confine";
 import { getText, pathForKey, setText } from "../text/keys";
-import { applyBalanceOps, biasBalance, biasFor, carriedBias, combineBias, harderBias, softenBias, type BossBias } from "./balance";
-import { confirmBalance, type BossCheck, type CheckBossFight } from "./confirm";
-import { COULD_NOT_FINISH, isDirect, reviseDirect } from "./direct";
+import { applyBalanceOps, backOffBias, biasBalance, biasFor, carriedBias, combineBias, type BossBias } from "./balance";
+import { checkBossFight, confirmBalance, fits, type BossCheck, type CheckBossFight } from "./confirm";
+import { COULD_NOT_FINISH, NO_FIT, TOO_HARD, isDirect, reviseDirect } from "./direct";
 import { carryOver, pinText } from "./pin";
 import { editSections, type EditResult } from "./edit";
 import { namedIds, namedThings, triage, type Triage } from "./triage";
@@ -342,38 +343,50 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   const review = await contentReview(run, rr.spec, policy);
   rr.spec = reviewOnlyEdits(before, rr.spec, markMature(review.spec, policy));
 
-  /* -------------------------------------------- boss bias, confirmed by a playtest */
+  /* ------------------- boss bias: judged for the game's own players, then confirmed by play */
+  // The same rule as a direct edit (direct.ts proveDirect; design review 1 ruling 2, code review 4 finding 4): each
+  // boss whose bias moved is judged with the human profile of the game's difficulty (confirm.ts checkBossFight and
+  // fits), a harder one ships only inside the window, and the whole game is then played with the numbers that ship,
+  // an open world in either direction. A bias that does not fit backs off a step; one that fits at no step is refused.
   let balance = rr.report.balance ?? {};
   if (Object.keys(bias).length) {
     const confirm = deps.confirm ?? confirmBalance;
+    const check = deps.check ?? checkBossFight;
+    const moved = (x: BossBias) => Object.keys({ ...x, ...carried }).filter((id) => JSON.stringify(x[id]) !== JSON.stringify(carried[id]));
+    const weight = (x: BossBias, id: string) => (x[id]?.hp ?? 1) * (x[id]?.damage ?? 1);
+    const asked = moved(bias);
+    const harder = asked.some((id) => weight(bias, id) > weight(carried, id));
     const lines: string[] = [];
     let b = bias;
-    // Regional playthroughs are cheap: every bias is confirmed. An open world's story run is not: only a harder one is.
-    const needs = !rr.spec.open || harderBias(b);
-    for (let tries = 0; ; tries++) {
+    let settled = false;
+    for (let tries = 0; tries < 6 && !settled; tries++) {
       const candidate = biasBalance(balance, b);
-      if (!needs) {
-        balance = candidate;
-        break;
-      }
       await run.progress("verify", "running", 85, { note: "Playtesting the new difficulty" });
-      const c = await confirm(rr.spec, candidate);
-      lines.push(`${JSON.stringify(b)}: ${c.won ? "won" : "not won"} (${c.note})`);
-      if (c.won) {
-        balance = candidate;
-        break;
+      const unfit: string[] = [];
+      for (const id of moved(b)) {
+        const c = await timed(run, "verify_human", async () => check(rr.spec, id, candidate));
+        lines.push(`${id} ${JSON.stringify(b[id] ?? {})}: ${c.measured ? `${c.result!.verdict} (${c.result!.tries} tries, ${c.profile})` : "not measured"}`);
+        if (!fits(c, weight(b, id) < weight(carried, id) ? "easier" : "harder")) unfit.push(id);
       }
-      const softer = softenBias(b);
-      if (tries >= 2 || JSON.stringify(softer) === JSON.stringify(b) || !Object.keys(softer).length) {
-        run.notes.push("revision: the bot could not win with the boss bias; the fight keeps auto-balance's numbers");
-        b = {};
-        break;
+      if (!unfit.length) {
+        const c = await timed(run, "verify_confirm", () => confirm(rr.spec, candidate));
+        lines.push(`${JSON.stringify(b)}: ${c.won ? "won" : "not won"} (${c.note})`);
+        if (c.won) {
+          balance = candidate;
+          settled = true;
+          break;
+        }
+        unfit.push(...moved(b));
       }
-      b = softer;
+      const next = backOffBias(b, carried, unfit);
+      if (JSON.stringify(next) === JSON.stringify(b)) break;
+      b = next;
+      if (asked.length && !moved(b).length) break;
     }
-    bias = b;
     debug.balance.bias = b;
     debug.balance.confirm = lines;
+    if (!settled) return done({ outcome: "unproven", reason: `${harder ? TOO_HARD : NO_FIT} Your game is unchanged.`, suggestions: [...SUGGEST.smaller], report: rr.report }, { ladder: rr.ladder.path });
+    bias = b;
   }
 
   /* ------------------------------------------------------------ never worse */

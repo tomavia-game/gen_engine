@@ -144,6 +144,33 @@ describe("a boss bias is judged for the game's own players", () => {
   const bit = parseSpec(fx.spec);
   const boss = bit.bosses.find((b) => b.id === bit.win.ref) ?? bit.bosses[bit.bosses.length - 1]!;
 
+  // The same judge on the path that rebuilds the game (code review 4, finding 4): an addition that also makes the
+  // boss harder ships the bias only when the game's own players can still win the fight.
+  const wolf = { revise_skeleton_fighters: () => ({ enemies: [{ id: "frost_wolf", name: "Frost Wolf", archetype: "charger", lookTags: "grey wolf with frosted fur", toughness: 2, speed: 3, power: 2, aggression: 3, element: "ice", flying: false, minion: "", drops: [] }] }) };
+  const emberBoss = ember.bosses.find((x) => x.id === ember.win.ref) ?? ember.bosses[ember.bosses.length - 1]!;
+  const harderAndWolf = triageOut({ areas: ["enemies", "balance"], adds: true, balance: [{ target: "boss", ref: emberBoss.id, direction: "harder", amount: "a_little" }] });
+  const judge = (verdict: "ok" | "hard"): CheckBossFight => (spec) => ({ measured: true, pass: verdict === "ok", difficulty: spec.meta.difficulty, profile: "average", result: { tries: verdict === "ok" ? 2 : 9, wonShare: verdict === "ok" ? 1 : 0, firstTryShare: 0, seconds: 40, hpLostPct: 50, verdict } });
+
+  it("the rebuild path: a harder boss the game's players cannot beat is refused, and nothing ships", async () => {
+    const s = reviseSetup(settle(ember), "Add a frost wolf enemy and make the boss harder", harderAndWolf, wolf as Record<string, EditAnswer>);
+    const r = await runRevisionDetailed(s.input, s.h.host, { models: s.models, meter: s.meter, clock: s.clock, check: judge("hard") });
+    expect(r.output.outcome).toBe("unproven");
+    expect(r.output.reason).toMatch(/too hard for the difficulty this game was made for/);
+    expect(r.output.bundle).toBeUndefined();
+    expect(r.debug.balance.confirm!.some((l) => /: hard/.test(l))).toBe(true);
+  });
+
+  it("the rebuild path: a harder boss inside the window ships with its bias and a fresh human report when verification wrote one", async () => {
+    const s = reviseSetup(settle(ember), "Add a frost wolf enemy and make the boss harder", harderAndWolf, wolf as Record<string, EditAnswer>);
+    const r = await runRevisionDetailed(s.input, s.h.host, { models: s.models, meter: s.meter, clock: s.clock, check: judge("ok") });
+    expect(r.output.outcome).toBe("published");
+    const b = r.output.bundle!;
+    expect(b.balance[`bias.${emberBoss.id}.hp`]).toBeGreaterThan(1);
+    expect(b.spec.enemies.some((e) => e.id === "frost_wolf")).toBe(true);
+    // The fight changed, so a human report is never the copied old one: it is the one this verification wrote, or none.
+    expect(b.human).toEqual(r.output.report!.human);
+  });
+
   it("Bit Bounce: \"make the boss harder\" never ships a boss the standard profile cannot beat", async () => {
     const s = reviseSetup(bit, "Make the boss a lot harder", triageOut({ areas: ["balance"], balance: [{ target: "boss", ref: boss.id, direction: "harder", amount: "a_lot" }] }), {}, { balance: fx.balance });
     const r = await runRevisionDetailed(s.input, s.h.host, { models: s.models, meter: s.meter, clock: s.clock });
