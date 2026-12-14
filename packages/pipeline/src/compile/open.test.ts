@@ -672,11 +672,13 @@ describe("open-world compile fills what the design says code owns", () => {
   it("a dropped first stage's completion actions run as the new first stage begins, not when it ends", () => {
     const a = city();
     const m2 = a.open!.missions!.missions.find((m) => m.id === "m2_hot_cargo")!;
-    m2.stages.unshift({ ...m2.stages[0]!, text: "Go to Rook's Garage", type: "reach", ref: "rooks_garage", to: "", n: 1, timer: 0, fail: "", failRef: "", begin: { do: "", ref: "", n: 0, at: "", text: "" }, then: [{ do: "set_flag", ref: "garage_seen", n: 0, at: "", text: "" }] } as never);
+    m2.stages.unshift({ ...m2.stages[0]!, text: "Go to Rook's Garage", type: "reach", ref: "rooks_garage", to: "", n: 1, timer: 0, fail: "", failRef: "", begin: { do: "", ref: "", n: 0, at: "", text: "" }, then: [{ do: "set_flag", ref: "garage_seen", n: 0, at: "", text: "" }, { do: "give_money", ref: "", n: 2, at: "", text: "" }] } as never);
     const q = compile(a).spec.quests.find((x) => x.id === "m2_hot_cargo")!;
     expect(q.stages[0]!.objective.type).not.toBe("reach");
     expect((q.stages[0]!.begin ?? []).some((b) => b.do === "set_flag" && b.ref === "garage_seen")).toBe(true);
     expect(q.stages[0]!.then.some((b) => b.do === "set_flag" && b.ref === "garage_seen")).toBe(false);
+    // Money is paid once: `begin` runs again on every retry of the stage, so a payment never moves there (B2).
+    expect((q.stages[0]!.begin ?? []).some((b) => b.do === "give_money")).toBe(false);
   });
 
   it("a first stage that goes where the mission is offered is dropped (#78)", () => {

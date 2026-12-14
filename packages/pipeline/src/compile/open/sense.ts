@@ -25,6 +25,24 @@ const world = (a: Action) => a.do !== "call";
  * there is room (two at most), its `then` actions to the stage before (else the one after); a call is chatter
  * about the step that is gone and goes with it.
  */
+/** Actions that do no harm run twice: `begin` runs again on every retry of its stage (QuestStage.begin's contract). */
+const SAFE_TWICE = new Set(["set_flag", "call", "spawn_item", "spawn_enemy", "spawn_vehicle", "give_vehicle"]);
+
+/**
+ * What a dropped FIRST stage did when it was done (it was done as the mission was taken) goes to the new first
+ * stage. Only what that stage needs to be playable and is safe to run twice moves to its `begin` (a spawn, a flag,
+ * a call, an item a remaining stage hands over or asks for), because `begin` runs again on every retry. Whatever
+ * must happen once (money or items given or taken, a quest started, reputation, a toast) stays in `then`, where it
+ * runs once when that stage is done (code review 5, e1 and B2: a payment moved into `begin` was paid on every retry).
+ */
+export function moveFirstDone(done: Action[], next: QuestStage, stages: readonly QuestStage[]): void {
+  const needed = new Set(stages.map((x) => x.objective).filter((o) => o.type === "deliver" || o.type === "collect").map((o) => o.ref));
+  const early = done.filter((a) => SAFE_TWICE.has(a.do) || (a.do === "give_item" && needed.has(a.ref)));
+  const once = done.filter((a) => !early.includes(a));
+  if (early.length) next.begin = [...early, ...(next.begin ?? [])];
+  if (once.length) next.then = [...once, ...next.then];
+}
+
 function dropStage(q: Quest, si: number, keepBegin: (a: Action) => boolean = () => true): void {
   const [st] = q.stages.splice(si, 1);
   if (!st) return;
@@ -45,7 +63,7 @@ function dropStage(q: Quest, si: number, keepBegin: (a: Action) => boolean = () 
     // stage begins, not when it ends (code review 5, e1: a package handed over by "go to the garage" arrived
     // after the stage that delivers it).
     if (prev) prev.then = [...prev.then, ...st.then];
-    else if (next) next.begin = [...st.then, ...(next.begin ?? [])];
+    else if (next) moveFirstDone(st.then, next, q.stages);
   }
   // The stages either side now ask for the same thing twice in a row ("Talk to Pip", "Talk to Pip"): one asks it.
   const prev = q.stages[si - 1];
