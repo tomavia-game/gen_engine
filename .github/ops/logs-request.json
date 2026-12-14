@@ -1,8 +1,8 @@
 {
-  "note": "2026-12-14 the worker's lines for the ice shelf job, whose build began after the permission fix (do the reference cards load now)",
+  "note": "2026-12-14 the worker's lines for the sky shepherd job of round B, which ended unproven after 453 s (which missions and codes, what the ladder tried)",
   "group": "worker",
-  "pattern": "ddw7mumvp6f99e34",
-  "minutes": 12,
+  "pattern": "3iewbndbdvx5cdpv",
+  "minutes": 30,
   "context": false,
-  "limit": 200
+  "limit": 500
 }
