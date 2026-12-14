@@ -431,6 +431,101 @@ Reproduction for every issue: the bundle above on seed `1321390350` with the bun
 - **Why the build did not catch it:** no minimum race length.
 - **Real player (pass 1):** Seen: the script's race took 14.5 s with 16 s of the 30 left (`042`–`046`): a short run along one waterfront, but it reads as a race on screen, with a gate beam at each checkpoint.
 
+### ringside-couriers-25: the "rain-soaked orbital ring station" is drawn as a dry red-brick old town with gas lamps and cobbles under a blue sky
+- **GitHub:** new (related to [#59](https://github.com/tomavia-game/gen_engine/issues/59) and [#89](https://github.com/tomavia-game/gen_engine/issues/89))
+- **Severity / area:** major / pipeline (with runtime for the rain)
+- **Evidence:** every outdoor frame of pass 1: red-brick terraces with sash windows, cobbled roads, Victorian gas lamps and park benches in Lantern Ring (`006`–`008`, `028`, `069`–`095`), wooden quays and corrugated warehouses at the Tide Docks (`040`–`060`), a starry night sky and, from 05:00, a clear blue day sky (`069`–`095`). The only sci-fi touches are a few neon arrow signs, the bubble car and glass towers far off in Neon Mile. Rain is at most a few faint white streaks at night and gone by day, although every district but the Rust Yards has `weather: "rain"`. The spec chose `biome: "city"` with `style: "oldtown"` for the home district, `harbor` and `downtown`; the library has a space-station street kit (`tex_fb_facade_station_hull`, `tex_fb_facade_station_module`, `tex_fb_space_station_road`, `_roof`, `_sidewalk`, `plat_space_station`) that the game does not use. The title card (a neon spire, armoured guards, rain) promises a different place. ![opening](img/ringside-couriers-05-opening-brick-street.webp) ![by day](img/ringside-couriers-06-day-no-rain.webp)
+- **Reproduce:** load the play page and look around Lantern Ring; wait for 05:00 sim time.
+- **Expected:** station streets: hull and module facades, metal decks, neon, and rain that reads as rain (and a night that stays night if the world is "rain-soaked neon"), as the prompt and the tone answer ("Neon sci-fi city: glowing signs, wet streets") asked.
+- **First guess at the cause:** guess: the district style comes from the model's skeleton (`oldtown`, `harbor`, `downtown`), and the terrain slots (`terrain:city:*`, `terrain:harbor:*`) are picked by biome, with no setting axis (sci-fi, period, fantasy) that would send a station prompt to the station kit; the same gap as the 1930s town that got modern cars (#89). The day and night clock overrides the districts' `lighting: "night"`, and the rain particles are too faint to read at 1280 x 720 (guess, runtime).
+- **Why the build did not catch it:** nothing compares the world's look with the prompt's setting; the visual check (screenshots at build time) was skipped for this harness-made game, and it looks for broken frames, not for the wrong setting.
+- **Real player (pass 1):** found here.
+
+### ringside-couriers-26: getting arrested completes "Lose the Spire Security"
+- **GitHub:** new (related to [#71](https://github.com/tomavia-game/gen_engine/issues/71))
+- **Severity / area:** minor / sim
+- **Evidence:** `log.jsonl` tick 14496 (241.9 s): `busted` (cost 8), `wanted 2 -> 0`, then in the same tick `quest pier_nine_pickup advanced: Bring 3 Med Crates to Doc Ilsa...` and the toast "You lost the Spire Security." The player was caught at 29/100, kept the crates, woke in the Drip Loft and delivered them. ![busted](img/ringside-couriers-11-busted-no-card.webp)
+- **Reproduce:** `states/pier_nine_pickup-3.json`; stand still in sight of the Spire Security until arrested.
+- **Expected:** an arrest fails the escape (or the mission, "You were caught: try again"); the crates are taken.
+- **First guess at the cause:** `escaped()` in `packages/sim/src/open/missions/objectives.ts` checks only that the wanted level is under the goal (or that no officer sees the player); an arrest clears the wanted level, so the stage passes. Nothing in the mission listens for `busted`.
+- **Why the build did not catch it:** the bot escapes by hiding and never gets caught; no test of an arrest during an escape stage.
+- **Real player (pass 1):** found here.
+
+### ringside-couriers-27: the Dart Pistol has no darts, while the call and the hint say to fire it
+- **GitHub:** same defect as [#130](https://github.com/tomavia-game/gen_engine/issues/130) (cannery-row's Revolver with no rounds)
+- **Severity / area:** minor / sim
+- **Evidence:** from the first second the weapon card reads "DART PISTOL 0/16 \| 0" (`031`–`095`); the hint "Press K to fire the Dart Pistol." (92.0 s and 94.7 s), Doc Ilsa's call "Use the Dart Pistol from range." and the reward "+1 Dart Pistol" (95 s) change nothing. Dart Packs are sold at Pim's. ![no darts](img/ringside-couriers-08-dart-pistol-no-ammo.webp)
+- **Reproduce:** new game; look at the weapon card.
+- **Expected:** a starting gun with a magazine, and a reward of the gun with ammo, or no hint to fire it.
+- **First guess at the cause:** the player's `secondary` weapon and `give_item dart_pistol` grant the gun without its `dart_ammo`; same path as #130.
+- **Why the build did not catch it:** the bot fights with the baton and by ramming; no check that a weapon the tutorial names can fire.
+- **Real player (pass 1):** found here.
+
+### ringside-couriers-28: with Moss beside you the Drip Loft cannot be bought from the keyboard: his orders take E, T and U, and the purchase gets no key while the guide says "press T"
+- **GitHub:** new
+- **Severity / area:** minor / runtime
+- **Evidence:** `091`–`095` (340–412 s): at the for-sale sign the prompt stack is "E Talk to Moss / T Tell Moss to wait here / U Part ways with Moss / Buy Drip Loft for 400 credits" (no key on the last), while the tracker's HOW says "Stand at its door and press T to buy it." The script pressed Interact 17 times and opened Moss's lines each time; the story mission did not move for 60 s. ![buy prompt under Moss](img/ringside-couriers-12-buy-prompt-under-moss.webp)
+- **Reproduce:** after Pier Nine Pickup (Moss following) accept A Roof in the Rain and walk to the "For sale: Drip Loft" sign with Moss.
+- **Expected:** the step the guide names keeps the key the guide names (the purchase on T, or the companion's orders moved off the keys while a story step's action is on offer).
+- **First guess at the cause:** confirmed in code: `packages/runtime/src/input/prompts.ts` gives Interact, option (T) and option2 (U) in list order, with the nearby (companion) acts before the city prompts, so a companion standing within talk reach pushes "Buy" to a button only. The guide's how line (`registerHow("buy", ...)` in `packages/sim/src/open/city/how.ts`) always says `{option}`. A person who presses T tells Moss to wait at the very door, which keeps him in reach.
+- **Why the build did not catch it:** the bot buys through the sim's command, not the keys; no test of the prompt stack with a companion at a door.
+- **Real player (pass 1):** found here. A person with a mouse can click the button; one who follows the guide on the keyboard cannot buy.
+
+### ringside-couriers-29: in small interiors the chase camera looks at a wall, with the player cut off at the bottom of the screen and the person to talk to out of view
+- **GitHub:** new (related to [#144](https://github.com/tomavia-game/gen_engine/issues/144))
+- **Severity / area:** minor / runtime
+- **Evidence:** Ilsa's Clinic (`014`, `015`, `071`), `int_b58` (`010`, `011`), `int_b127` (`079`–`083`), Pim's Garage (`085`): most frames are a brick wall or a corner, the top of the player's cap at the bottom edge, while the marker says "Doc Ilsa 4 m" or "Pim 8 m". In Pim's Garage a shop-window prop fills half the frame in front of the camera (`086`, `087`). ![interior camera](img/ringside-couriers-14-interior-camera-wall.webp)
+- **Reproduce:** enter Ilsa's Clinic in the chase camera.
+- **Expected:** indoors the chase camera pulls up or in so the room and the person are in view (or the game switches to the overhead camera indoors).
+- **First guess at the cause:** guess: the rig in `packages/runtime/src/render3d/open/rig.ts` keeps its street distance indoors and pushes the camera in only when a wall is between it and the player, so in a 14 x 10 room it ends up low and close behind the head, facing the far wall.
+- **Why the build did not catch it:** the build's screenshots are overhead; no camera check indoors.
+- **Real player (pass 1):** found here.
+
+### ringside-couriers-30: a landmark sign is drawn at house scale: a pink neon arrow twice the player's height fills the opening view
+- **GitHub:** same defect as [#129](https://github.com/tomavia-game/gen_engine/issues/129) (cannery-row's hydrant as tall as a house)
+- **Severity / area:** polish / pipeline
+- **Evidence:** `006`, `007`: the Drip Loft landmark (`prop_city_neon_arrow`) beside the start, its arrow wider than a shop front; more of the same arrows are mounted inside Ilsa's Clinic (`016`, `075`). ![opening](img/ringside-couriers-05-opening-brick-street.webp)
+- **Expected:** a sign at sign size over a door.
+- **First guess at the cause:** landmark props are scaled as landmarks whatever the asset is; same as #129.
+- **Why the build did not catch it:** no size check on landmark props.
+- **Real player (pass 1):** found here.
+
+### ringside-couriers-31: the "!" job marker hangs over Moss, who has no job, and over Doc Ilsa when she has none
+- **GitHub:** new
+- **Severity / area:** polish / sim
+- **Evidence:** Moss at Pier Nine with "!" (`058`, `059`) and while following (`084`, `093`–`095`); Doc Ilsa with "!" after Pier Nine Pickup, when all she says is "Keep the Med Crates moving, courier." (`073`–`076`). Tip 3/6 says "A marker over someone means they have a job for you."
+- **Expected:** the job marker only over someone with a mission to offer now.
+- **First guess at the cause:** guess: the marker is set for any named character with a dialogue that has unseen lines, not only for mission givers with an offer.
+- **Why the build did not catch it:** no check of markers against offers.
+- **Real player (pass 1):** found here.
+
+### ringside-couriers-32: the HUD counts "Rain Charm 0 / 10" while the item text promises a set of 8
+- **GitHub:** new
+- **Severity / area:** polish / pipeline
+- **Evidence:** HUD chip from `007` on; item text "Rain Charms (collectible): Hidden set of 8 charms. Find all 8 and Pim pays for the full set." and "One of the 8 Rain Charms."
+- **Expected:** one number.
+- **First guess at the cause:** the explore system places its own count of the collectible (10) and the model's text names 8; the text pass does not read the placed count.
+- **Why the build did not catch it:** no check of numbers in item text against the world.
+- **Real player (pass 1):** found here.
+
+### ringside-couriers-33: the arrest shows no card, two toasts say both "Busted" and "You went down", and tip 5/6 names the Drizzle while the step is the Comet
+- **GitHub:** the arrest part is the same defect as [#134](https://github.com/tomavia-game/gen_engine/issues/134); the tip is new
+- **Severity / area:** minor / runtime
+- **Evidence:** 241.9 s: "Busted. You paid 8 credits and kept your gear." and "You went down. You woke up at Drip Loft. You lost 8 Credits." in the same tick, then the Drip Loft room at full health with no card saying what happened (`066`–`068`). The script's report counted the teleport as a "hazard touch". Tip 5/6 at 51–69 s: "Walk up to a Drizzle and press E to get in" while "Steal the Comet at Pim's Garage" is the step (`025`–`030`).
+- **Expected:** an arrest card ("Caught by the Spire Security: you paid 8 credits"); the driving tip names the vehicle the step asks for.
+- **First guess at the cause:** the respawn path writes the knockout toast for every respawn, as in #134; the tutorial's drive lesson names `open.startVehicle`.
+- **Why the build did not catch it:** no test of the arrest presentation or of the tutorial's wording against the current step.
+- **Real player (pass 1):** found here.
+
+### ringside-couriers-34: HUD boxes overlap or cut their text: the "Act 1 of 3" chip over every dialogue and the What now sheet, toasts over the Rain Charm chip, the tracker's THEN line cut, Moss's speech bubble off the screen
+- **GitHub:** same defects as [#140](https://github.com/tomavia-game/gen_engine/issues/140) and [#141](https://github.com/tomavia-game/gen_engine/issues/141)
+- **Severity / area:** polish / runtime
+- **Evidence:** DOM findings: `div.gx-ow-actchip` "Act 1 of 3" drawn over the What now screen (`013`, seen 14 times) and inside every dialogue box (`016`, `050`, `058`, `086`); "Rain Charm 0 / 10" under the two toasts at 194 s (`060`); "THENA Roof in the Rain: Earn 237 more credits with Night Far..." cut (`072`–`076`; the missing space after "THEN" is also visible). Moss's bubble "Pier Nine was wild, boss. Best run I ever had." starts off the left edge (`078`).
+- **Expected:** nothing over a modal; text that fits its box; bubbles kept on screen.
+- **First guess at the cause:** the act chip is outside the modal layer; the THEN line has a fixed height; speech bubbles are not clamped to the viewport.
+- **Why the build did not catch it:** the runtime's DOM checks run on fixtures without these strings.
+- **Real player (pass 1):** found here.
+
 ## What worked well
 
 - **The sheet read the prompt.** The difficulty and tone questions were written for this game ("How tough should the patrols and the spire be?", "Neon sci-fi city"), and every default was what the prompt implied.
@@ -440,6 +535,7 @@ Reproduction for every issue: the bundle above on seed `1321390350` with the bun
 - **Masts Down** is the best-paced mission: marksmen with a red laser tell and Vesh's advice about it, three targets, then a four-star escape that takes the bot 83 s.
 - **The world fits the brief**: four districts with distinct roles (home streets, docks under the Tide Crew, the busy Neon Mile with the Security Station and the Spire Gate, the factory yards), a law faction with four ranks and its own vehicles, three side jobs, three properties, and a three-phase boss whose barks say how to dodge each phase.
 - **The title card** (a courier in a red jacket with a medicine case, armoured security and patrol cars behind, the spire in the rain) is the prompt.
+- **In the real player (pass 1)** the opening is easy to follow: title, three intro cards, a goal card with the first step, a NEXT panel with how and what comes after, six short tips, a clear What now sheet and pause menu, and a map that lists every job and place for sale. The Ring Race reads as a race (gate beams, a countdown, the Comet skimming the harbour water to the finish), and the wanted meter names the Spire Security and says what to do. No console errors, no failed requests, no black view after leaving a building.
 - **The engine's own instructions are plain and specific** wherever they are right ("Lose the Spire Security: get out of sight and leave the search circle.", "Bring 3 Med Crates to Doc Ilsa in Ilsa's Clinic in Lantern Ring (0 of 3).").
 
 ## Numbers
@@ -449,6 +545,6 @@ Reproduction for every issue: the bundle above on seed `1321390350` with the bun
 | Bot: finished at low / mid / high skill | open world (one bot): story 10/10, side 3/3, one seed |
 | Bot: simulated minutes to finish (mid) | 9.5 (story chain 568 s, mission time only) |
 | Bot: falls (low / mid / high) | 0 deaths |
-| Real player: sim minutes played, share reached without an injected jump | TODO (part 2) |
-| Console errors / failed requests / HUD findings | TODO (part 2) |
-| Issues: blocker / major / minor / polish | 0 / 4 / 14 / 6 (before the real player) |
+| Real player: sim minutes played, share reached without an injected jump | pass 1: 6.9 min (413 s), all of it without an injected jump; 3 quests done, ending not reached (budget) |
+| Console errors / failed requests / HUD findings | 0 / 0 / 3 (act chip over modals, chip overlap, cut THEN line) |
+| Issues: blocker / major / minor / polish | 0 / 5 / 19 / 10 (24 from part 1, 10 more from the real player, pass 1) |
