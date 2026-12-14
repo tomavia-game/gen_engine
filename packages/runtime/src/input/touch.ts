@@ -59,12 +59,12 @@ export interface TouchLayout {
 }
 
 /** Slots in em from the bottom-right corner; the same spacing as the HUD's classic slots. */
-const BIG: [number, number][] = [[4.4, 4.4], [10.0, 2.9]];
-const SMALL: [number, number][] = [[3.0, 10.2], [7.9, 8.6], [12.6, 7.0], [15.3, 2.9]];
+export const OPEN_BIG_SLOTS: [number, number][] = [[4.4, 4.4], [10.0, 2.9]];
+export const OPEN_SMALL_SLOTS: [number, number][] = [[3.0, 10.2], [7.9, 8.6], [12.6, 7.0], [15.3, 2.9]];
 /** Foot layout extras sit above the classic small slots so they never cover one. */
-const FOOT_EXTRA: [number, number][] = [[3.0, 14.4], [7.6, 13.2], [12.2, 11.8]];
+export const FOOT_EXTRA: [number, number][] = [[3.0, 14.4], [7.6, 13.2], [12.2, 11.8]];
 /** With the twin-stick aim stick the classic small buttons sit higher (TouchControls TWIN_SLOTS); the extras go to their left, clear of the mission panel above. */
-const FOOT_EXTRA_TWIN: [number, number][] = [[15.9, 12.8], [20.0, 10.6], [20.4, 6.4]];
+export const FOOT_EXTRA_TWIN: [number, number][] = [[15.9, 12.8], [20.0, 10.6], [20.4, 6.4]];
 const TOP: [number, number][] = [[2.6, 2.6], [6.6, 2.6], [10.6, 2.6], [14.6, 2.6]];
 
 export function touchMode(state: SimState): TouchLayoutMode {
@@ -88,25 +88,25 @@ export function touchLayout(state: SimState, spec: GameSpec): TouchLayout {
   if (mode === "drive") {
     const armed = !!open?.vehicle?.weapon || (open?.arsenal?.weapons.length ?? 0) > 0;
     const buttons: TouchControl[] = [
-      { id: "brake", label: "Brake", icon: "down", drive: "brake", at: BIG[0]!, size: "big" },
-      { id: "handbrake", label: "Drift", icon: "dash", bit: Button.Dash, at: BIG[1]!, size: "big" },
-      { id: "exit", label: "Get out", icon: "door", bit: Button.Interact, at: SMALL[0]!, size: "small" },
-      { id: "horn", label: "Horn", icon: "sound", bit: Button.Jump, at: SMALL[1]!, size: "small" },
+      { id: "brake", label: "Brake", icon: "down", drive: "brake", at: OPEN_BIG_SLOTS[0]!, size: "big" },
+      { id: "handbrake", label: "Drift", icon: "dash", bit: Button.Dash, at: OPEN_BIG_SLOTS[1]!, size: "big" },
+      { id: "exit", label: "Get out", icon: "door", bit: Button.Interact, at: OPEN_SMALL_SLOTS[0]!, size: "small" },
+      { id: "horn", label: "Horn", icon: "sound", bit: Button.Jump, at: OPEN_SMALL_SLOTS[1]!, size: "small" },
     ];
-    if (armed) buttons.push({ id: "fire", label: "Fire", icon: "shot", bit: Button.Attack, at: SMALL[2]!, size: "small" });
+    if (armed) buttons.push({ id: "fire", label: "Fire", icon: "shot", bit: Button.Attack, at: OPEN_SMALL_SLOTS[2]!, size: "small" });
     return { mode, stick: "steer", tapToTarget: false, buttons, top, classic: false };
   }
   if (mode === "build") {
     const several = heldBlockItems(spec, state).length > 1;
     const buttons: TouchControl[] = [
-      { id: "place", label: "Place", icon: "plus", bit: Button.Attack, at: BIG[0]!, size: "big" },
-      { id: "mine", label: "Mine", icon: "bomb", bit: Button.Secondary, at: BIG[1]!, size: "big" },
+      { id: "place", label: "Place", icon: "plus", bit: Button.Attack, at: OPEN_BIG_SLOTS[0]!, size: "big" },
+      { id: "mine", label: "Mine", icon: "bomb", bit: Button.Secondary, at: OPEN_BIG_SLOTS[1]!, size: "big" },
     ];
     if (several) {
-      buttons.push({ id: "next", label: "Next", icon: "chevron", bit: Button.Next, at: SMALL[0]!, size: "small" });
-      buttons.push({ id: "prev", label: "Prev", icon: "chevron", bit: Button.Prev, at: SMALL[1]!, size: "small" });
+      buttons.push({ id: "next", label: "Next", icon: "chevron", bit: Button.Next, at: OPEN_SMALL_SLOTS[0]!, size: "small" });
+      buttons.push({ id: "prev", label: "Prev", icon: "chevron", bit: Button.Prev, at: OPEN_SMALL_SLOTS[1]!, size: "small" });
     }
-    buttons.push({ id: "leave", label: "Done", icon: "check", intent: "build", at: SMALL[2]!, size: "small" });
+    buttons.push({ id: "leave", label: "Done", icon: "check", intent: "build", at: OPEN_SMALL_SLOTS[2]!, size: "small" });
     return { mode, stick: "move", tapToTarget: true, buttons, top: top.filter((t) => t.id !== "build"), classic: false };
   }
   const buttons: TouchControl[] = [];
