@@ -61,6 +61,17 @@ export const offlineFit = (p: OfflinePick): PickFit => (!p.slot.asset ? "none" :
 export const MODEL_MARGIN = 0.6;
 
 /**
+ * Images one game may have made for it when the stack sets no MAX_IMAGES_PER_GAME: the title card and seven
+ * sprites. From round B's six live records (docs/feedback/streams/b-visuals.md, decision 9): about five things a
+ * game still want a picture drawn after the library is matched properly, eight at the 90th percentile; a sprite
+ * costs about $0.041 and takes 23 s (32 s at the 90th percentile) on the production image model, so eight images
+ * are about $0.37 a game. infra/stack.yaml's MaxImagesPerGame default is the same number. Clamped to 0..12.
+ */
+export const DEFAULT_MAX_IMAGES = 8;
+/** Image calls one job keeps open at a time; the rest wait their turn (seven sprites: two waves, about a minute). */
+export const IMAGE_CALLS_AT_ONCE = 4;
+
+/**
  * The image calls the asset stage and the visual plan make, as far as their price goes: the title card is a
  * 1536x1024 picture, a sprite a 1024x1024 one, a state image an edit of a sprite (one input picture). The calls
  * read their size and quality from here, so the cost hold of each kind matches the call it covers.
@@ -104,8 +115,23 @@ export class AssetJob {
 
   constructor(private run: Run) {}
 
+  /** Image calls wait here so at most IMAGE_CALLS_AT_ONCE are open; a call's own time limit starts when it leaves the queue. */
+  private open = 0;
+  private waiting: (() => void)[] = [];
+  private async gated<T>(call: () => Promise<T>): Promise<T> {
+    if (this.open >= IMAGE_CALLS_AT_ONCE) await new Promise<void>((go) => this.waiting.push(go));
+    else this.open++;
+    try {
+      return await call();
+    } finally {
+      const next = this.waiting.shift();
+      if (next) next();
+      else this.open--;
+    }
+  }
+
   private maxImages(): number {
-    return clamp(Number(this.run.host.env.MAX_IMAGES_PER_GAME ?? 4) || 0, 0, 12);
+    return clamp(Number(this.run.host.env.MAX_IMAGES_PER_GAME ?? DEFAULT_MAX_IMAGES) || 0, 0, 12);
   }
   private maxUsd(): number {
     return Number(this.run.host.env.MAX_USD_PER_GAME ?? 1.5) || 1.5;
@@ -175,7 +201,7 @@ export class AssetJob {
         ].join(" ");
         const req = { label: "titlecard", prompt, ...IMAGE_CALLS.titlecard, transparent: false, format: "jpeg" as const, compression: 85, timeoutMs: this.run.deadline.callTimeout(90_000, 15_000) };
         sent = true;
-        const img = await this.run.models.image(req).finally(settle);
+        const img = await this.gated(() => this.run.models.image({ ...req, timeoutMs: this.run.deadline.callTimeout(90_000, 15_000) })).finally(settle);
         const url = await this.run.host.putAsset(this.run.gameId, "titlecard.jpg", img.bytes, "image/jpeg");
         this.generated.set("titlecard", { slot: { asset: "gen:titlecard", url }, asset: titleAsset(url) });
         await this.run.progress("assets", "running", 50, { reveal: { titleCardUrl: url } });
@@ -371,7 +397,7 @@ export class AssetJob {
       const view = spec.meta.view === "side" ? "seen from the side, facing right, full body" : "three-quarter top-down view, full body, facing the viewer slightly right";
       const prompt = `${STYLE_BIBLE} A single game sprite on a fully transparent background, ${view}, centred with a little padding, nothing cropped: ${n.text}.${n.kind === "boss" ? " Large, imposing, readable from far away." : ""}`;
       const img = await timed(this.run, "sprites", () =>
-        this.run.models.image({ label: `sprite:${n.key}`, fast: n.kind === "enemy", prompt, ...IMAGE_CALLS.sprite, transparent: true, format: "png", timeoutMs: this.run.deadline.callTimeout(70_000, 20_000) }).finally(settle),
+        this.gated(() => this.run.models.image({ label: `sprite:${n.key}`, fast: n.kind === "enemy", prompt, ...IMAGE_CALLS.sprite, transparent: true, format: "png", timeoutMs: this.run.deadline.callTimeout(70_000, 20_000) })).finally(settle),
       );
       const id = `gen:${n.key}`;
       // Before use: the mechanical checks, then the judge of kind (visuals/judge.ts). A failed image is dropped once,
