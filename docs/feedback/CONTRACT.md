@@ -46,6 +46,21 @@ Proof: the open-world acceptance run (both reference games, seeds 1 to 5, with t
 
 ## Open
 
-- **Two derivations of vehicle damage.** `destruction.ts` (`damageStage`, `VEHICLE.stage`, the wreck by `Flag.Wrecked`) and the older `visuals.ts` (`vehicleVisualState`, `VEHICLE_VISUAL`, the wreck by the dead animation) disagree on thresholds and on what a wreck is. The ruling of 06:55 UTC stands: one derivation, the simulation's. The visuals stream's final tip keys its states to the simulation's stage names; checked at its merge.
+- Closed at the second pass: the two derivations of vehicle damage are one. `vehicleVisualState`, `VehicleVisualState` and `VEHICLE_VISUAL` keep their names and now give the simulation's stages and thresholds (`damageStage`, `VEHICLE.stage`: 0.6 and 0.3), and a wreck is read from `Flag.Wrecked`.
 - `telemetry.ts` parses every event with `.strict()`: a field added to an event later is rejected by a server on this version, so a new field needs a new `TELEMETRY_VERSION`, not a silent addition.
 - The endpoint list in the header of `api.ts` does not name `POST /api/games/:id/controls` (it is described on `SaveControlsRequest`).
+
+## Second pass: 5f7e558c to 36696539
+
+An independent read of `git diff 5f7e558c 36696539 -- packages/spec` (2026-12-14, 10:35 UTC), the tree with the second tips of the controls, visuals, difficulty, open-world, revise, art and telemetry streams. Nine files changed: `api.ts`, `controls.ts`, `controls.test.ts`, `human.ts`, `pipeline.ts`, `revision.ts`, `verify.ts`, `visuals.ts` and `visuals.test.ts`. `tuning.ts`, `vocab.ts`, `spec.ts`, `sim.ts`, `destruction.ts`, `content.ts`, `index.ts` and the fixtures did not change.
+
+**Shape: additive.** Every new field on a stored record is optional: `Job.visuals`, `PipelineOutput.visuals`, `PlaytestResult.from` and `profile`, `HumanBossResult.eased` and `judged`, `HumanOptions.clockMs`, and the new `VisualCoverage` fields (`base`, `stateImages`, `needsNewArt`, `madeNewArt`). `SaveControlsRequest.editToken` is now optional in the request type, because the server reads the token from the `x-edit-token` header only. New exports: `DRAWN_FX` and `drawnFx` (the one list of the painted effects a renderer draws), `PAINTED_ROAD_STYLES`, 27 new rows of `VISUAL_STATES`, `ControlContext`, `CONTROL_CONTEXTS`, `shareContext`, `mayHoldTogether`.
+
+| Change | Stored data affected | Ruling |
+|---|---|---|
+| Get out, Handbrake, Horn, Place and Mine have their own rows and default keys instead of following Talk and use, Dash, Jump, Attack and Second weapon | `spec.controls` and a player's own overrides saved by a build of this round that rebound a followed row | The keys change for such a set: with Talk and use moved to O, Get out used to move with it and now stays on E. `main` (`f6758bc6`) has no `controls.ts`, so no published game carries a set and no player has stored overrides; the sets made by this round's flows are test data |
+| `vehicleVisualState`, `VehicleVisualState` and `VEHICLE_VISUAL` are aliases of `damageStage` and `VEHICLE.stage` | None: `visuals.ts` is not on `main`, and the coverage report was stored nowhere before this range | Names kept; the values and thresholds are the simulation's (0.6 and 0.3, were 0.5 and 0.25) |
+| The state rows `vehicle.damaged` and `vehicle.critical` are `vehicle.dented` and `vehicle.smoking` | None | Two dead keys for the old ids remain in `packages/runtime/src/presentation/coverage.ts`; they break nothing and go at the next change there |
+| A clash between two actions is counted only when they share a context (on foot, in a vehicle, building) | None | Accepts more sets and rejects none that passed |
+
+Changed since this pass and read by the lead at each merge: nothing yet. The tips that follow it (the open-world, difficulty and regional follow-ups) are checked the same way before the push.
