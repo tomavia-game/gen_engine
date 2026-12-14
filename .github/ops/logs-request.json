@@ -1,8 +1,8 @@
 {
-  "note": "2026-12-14 every ERROR line of the worker since the Milestone 1 deploy (looking for faults only the live stack shows)",
-  "group": "worker",
+  "note": "2026-12-14 every ERROR line of the API function since the Milestone 1 deploy (looking for faults only the live stack shows)",
+  "group": "api",
   "pattern": "ERROR",
-  "minutes": 25,
+  "minutes": 30,
   "context": false,
   "limit": 300
 }
