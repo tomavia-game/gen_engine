@@ -236,6 +236,11 @@ export class Fx3 {
             this.dust(ev.x, ev.y, 6, 0.8, 0.4, 0.3);
             this.ring(ev.x, ev.y, 0.05, 0xffffff, 0.3, 1.2, 0.25, 0.6);
             break;
+          case "wall_jump":
+            // Kicked off the wall: a puff of dust at the body's height and a small ring where the foot pushed.
+            this.dust(ev.x, ev.y, 6, 0.8, 0.6);
+            this.ring(ev.x, ev.y, 0.6, 0xffffff, 0.15, 0.7, 0.22, 0.6, false);
+            break;
           case "ground_pound":
             this.dust(ev.x, ev.y, 16, 3, 0.8, 0.5);
             this.ring(ev.x, ev.y, 0.05, 0xffffff, 0.3, 2.2, 0.35, 0.7);
