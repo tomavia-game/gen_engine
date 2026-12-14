@@ -78,7 +78,11 @@ describe("the reference library, end to end", () => {
     expect(second.output.reuse!.combinations).toBeGreaterThan(0);
     expect(second.output.reuse!.lines.join(" ")).toMatch(/Looked at 1 published game like this one\./);
     expect(second.output.reuse!.lines.join(" ")).toMatch(/Reused \d+ sprites? made for an earlier game/);
-    const reusedSlots = Object.values(second.output.bundle.assets.slots).filter((s) => s.asset.startsWith("ref:first:"));
+    // Reused sprites are named by their bytes' hash, never by the game they came from (the bundle is public).
+    const reusedSlots = Object.values(second.output.bundle.assets.slots).filter((s) => s.asset.startsWith("ref:"));
+    expect(reusedSlots.length).toBeGreaterThan(0);
+    for (const s of reusedSlots) expect(s.asset).toMatch(/^ref:[0-9a-f]{12}(-\d+)?$/);
+    for (const s of reusedSlots) expect(JSON.stringify(second.output.bundle.assets.assets[s.asset])).not.toContain("first");
     // A portrait slot shows its character's sprite, so slots can outnumber sprites.
     expect(reusedSlots.length).toBeGreaterThanOrEqual(second.output.reuse!.sprites);
     // The bytes were copied: every reused slot points at the second game's own storage, never at the first game's.
@@ -142,7 +146,7 @@ describe("the reference library, end to end", () => {
     expect(run.output.reuse!.combinations).toBe(0);
     expect(run.output.reuse!.sprites).toBe(reusedSprites);
     expect(run.output.reuse!.lines.join(" ")).not.toMatch(/set-ups/);
-    expect(Object.values(run.output.bundle.assets.slots).filter((s) => s.asset.startsWith("ref:first:")).every((s) => !!s.url?.includes("/games/artonly/"))).toBe(true);
+    expect(Object.values(run.output.bundle.assets.slots).filter((s) => /^ref:[0-9a-f]{12}(-\d+)?$/.test(s.asset)).every((s) => !!s.url?.includes("/games/artonly/"))).toBe(true);
     expect(run.output.reference).toBeDefined();
   });
 
