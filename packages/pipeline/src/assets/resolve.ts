@@ -23,6 +23,7 @@ import { figureOf, fitsFigure, isCastSlot } from "./figure";
 import { resolveStateSlots } from "./states";
 import { ReferenceUse } from "./reference";
 import { spriteQueue } from "./spend";
+import { cardHeroMismatch } from "./cardhero";
 
 export const STYLE_BIBLE =
   "Hand-painted storybook 2D game art: soft gouache and watercolor texture, clean readable silhouette, thin dark warm-brown ink outline of even weight, gentle three-tone shading with light from the upper left, rich slightly muted colors. No text, no watermark, no ground shadow, no scenery.";
@@ -116,7 +117,10 @@ export class AssetJob {
     const need: SlotNeed = { key: "player", kind: "character", text: tags, prefer: ["hero"], world: false, genPriority: 100 };
     const pick = resolveNeeds(this.manifest, [need]).get("player");
     if (!pick?.slot.asset || pick.poor) return undefined;
-    this.titleHero = pick.candidates.find((c) => c.asset.id === pick.slot.asset)?.asset;
+    const hero = pick.candidates.find((c) => c.asset.id === pick.slot.asset)?.asset;
+    // Only a pick of the right kind that names what the hero is (cardhero.ts, #63); else the card follows the look tags alone.
+    if (!hero || cardHeroMismatch(tags, hero)) return undefined;
+    this.titleHero = hero;
     return this.titleHero;
   }
 
@@ -212,6 +216,8 @@ export class AssetJob {
     const hero = this.titleHero;
     const cur = n && this.picks.get(n.key);
     if (!n || !hero || !cur || !fitsFigure(hero, figureOf(n.text))) return "";
+    // Never pin a character that is the wrong kind for the spec's tags, nor vouch for a pick matching judged poor (#63).
+    if (cardHeroMismatch(n.text, hero) || (cur.slot.asset === hero.id && cur.fit === "poor")) return "";
     const holder = needs.find((x) => x.key !== n.key && isCastSlot(x.key) && x.kind === "character" && this.picks.get(x.key)?.slot.asset === hero.id);
     if (holder && !this.handOver(holder, needs, hero.id, n.key)) return "";
     if (cur.slot.asset !== hero.id) {
@@ -219,7 +225,7 @@ export class AssetJob {
       this.picks.set(n.key, { slot: { asset: hero.id, ...(alts.length ? { alts } : {}) }, fit: "ok", candidates: cur.candidates });
       // The hero's portrait follows now: the model pass that would also do it can be skipped when time is short.
       for (const p of needs) if (p.sameAs === n.key) this.picks.set(p.key, { ...this.picks.get(n.key)!, slot: { asset: hero.id } });
-    } else if (cur.fit === "poor") cur.fit = "ok";
+    }
     return n.key;
   }
 
