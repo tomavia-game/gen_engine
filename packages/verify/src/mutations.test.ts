@@ -570,6 +570,17 @@ const cases: Case[] = [
     want: [{ code: "dialogue.too_many_nodes", path: "dialogues[4].nodes" }, { code: "dialogue.unused", path: "dialogues[4]" }],
   },
   {
+    // #36: the winning quest's choice stage, two options with different outcome flags nothing reads, same result.
+    name: "a final choice that decides nothing; a label that spoils it", fixture: L,
+    mutate: (s) => {
+      s.quests[0]!.stages[4]!.objective = { type: "choice", ref: "miller_delivered", to: "", n: 1 };
+      const ask = s.dialogues[3]!.nodes[1]!;
+      ask.choices[0]!.text = "It's yours. Here. (the dead rest)";
+      ask.choices[1]!.do[1]!.ref = "letter_kept";
+    },
+    want: [{ code: "choice.decides_nothing", path: "quests[0].stages[4].objective" }, { code: "choice.label_spoils", path: "dialogues[3].nodes[1].choices[0]" }],
+  },
+  {
     name: "flag read but never set; flag set but never read", fixture: L,
     mutate: (s) => { s.dialogues[1]!.starts[0]!.if[0]!.ref = "fen_happy"; },
     want: [{ code: "flag.never_set", path: "dialogues[1].starts[0].if[0]" }, { code: "flag.unused", path: "dialogues[1].nodes[0].do[0]" }],

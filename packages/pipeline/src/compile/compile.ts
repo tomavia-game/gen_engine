@@ -37,6 +37,7 @@ import { defaultLook, defaultPhases, paletteFor } from "./defaults";
 import { fitSurviveStages } from "./waves";
 import { newTables, normActions, normConds, normGate, normObjective, normTrigger, resolveRef, type Ctx } from "./logic";
 import { pruneDangling } from "./prune";
+import { decideChoices } from "./deciding";
 import { elementUse } from "./elements";
 import { animalGives, buildFlesh } from "./open/flesh/build";
 import { settleFlesh } from "./open/flesh/settle";
@@ -1037,6 +1038,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   // One ammo item per gun, and every gun the player can hold can be loaded (open/ammo.ts).
   if (ow) settleAmmo(spec as unknown as GameSpec, fix);
   pruneDangling(spec as unknown as GameSpec, fix);
+  // Regional games: a final choice whose options were meant to matter but all win gets a lose on its wrong options (#36).
+  if (!ow) decideChoices(spec as unknown as GameSpec, fix);
   if (ow) raiseSupply(spec as unknown as GameSpec, fix);
   return { spec: parseSpec(spec), repairs: ctx.repairs };
 }

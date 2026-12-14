@@ -22,6 +22,7 @@ import { compile } from "../compile/compile";
 import { elementsOn } from "../elements/switch";
 import { isLibraryBehavior } from "../compile/elements";
 import { pruneDangling } from "../compile/prune";
+import { decideChoices } from "../compile/deciding";
 import { pick, type JsonSchema } from "../schema/builder";
 import { renameProtected } from "../protected";
 import { applyTextFixes } from "../text/keys";
@@ -670,6 +671,11 @@ function staticCodeFix(spec: GameSpec, errors: Issue[]): { spec: GameSpec; chang
     const r = weaponFix.apply(spec);
     if (r.changes.length) return { ...r, fix: weaponFix };
   }
+  // A choice that decides nothing (#36): the wrong options lose, when code can tell which they are.
+  if (errors.some((i) => i.code === "choice.decides_nothing")) {
+    const r = decidingFix.apply(spec);
+    if (r.changes.length) return { ...r, fix: decidingFix };
+  }
   const choices = errors.filter((i) => i.code === "quest.choice_flag_unset").map((i) => i.path);
   if (choices.length) {
     const f = choiceFix(choices);
@@ -678,6 +684,16 @@ function staticCodeFix(spec: GameSpec, errors: Issue[]): { spec: GameSpec; chang
   }
   return null;
 }
+
+/** Make a choice that decides nothing decide (compile/deciding.ts), on a stored or rebuilt spec. */
+export const decidingFix: Fix = {
+  name: "deciding",
+  apply(spec) {
+    const s: GameSpec = JSON.parse(JSON.stringify(spec));
+    const changes = decideChoices(s);
+    return { spec: changes.length ? parseSpec(s) : spec, changes };
+  },
+};
 
 /**
  * A choice stage whose flag no dialogue choice sets can never finish: it becomes a talk
