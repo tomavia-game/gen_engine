@@ -5,12 +5,11 @@ import { useMenu, NAV_ATTR } from "../nav";
 import { Glyph } from "../Glyph";
 import { Icon, statIcon } from "../icons";
 import { ItemIcon } from "../play/Status";
-import { formatTime } from "../labels";
 import { humanize } from "../notices";
-import { TICK_HZ } from "@gen/spec";
 import { TitleBackdrop } from "./TitleIntro";
 import { SellList, ShopTabs, type ShopTab } from "../open/flesh/CitySell";
-import { deathScreenText } from "../deathText";
+import { deathScreenText, deathScreenTitle, timesDownText } from "../deathText";
+import { endStats } from "./endStats";
 import { EndGate, type ConfirmKey } from "./endGate";
 
 const navAttr = { [NAV_ATTR]: "" };
@@ -153,14 +152,18 @@ export function DeadScreen({ active }: { active: boolean }): ReactElement {
     send({ type: "respawn" });
   };
   useMenu(ref, { active, guardMs: 600 });
+  // #134: the heading and the count fit the cause; never "You fell" for spikes or a foe.
+  const title = deathScreenTitle(state);
+  const line = deathScreenText(spec, state);
+  const down = timesDownText(state.stats.deaths);
   return (
-    <div className="gx-screen gx-dead" ref={ref} role="dialog" aria-label="You fell">
-      <h2 className="gx-dead-title gx-display">You fell</h2>
-      {deathScreenText(spec, state) ? <p className="gx-dead-sub">{deathScreenText(spec, state)}</p> : null}
+    <div className="gx-screen gx-dead" ref={ref} role="dialog" aria-label={title}>
+      <h2 className="gx-dead-title gx-display">{title}</h2>
+      {line ? <p className="gx-dead-sub">{line}</p> : null}
       <button type="button" className="gx-btn" {...navAttr} onClick={respawn} style={{ minWidth: "12em" }}>
         <Icon name="restart" /> Try again
       </button>
-      {state.stats.deaths > 0 ? <p className="gx-dead-sub" style={{ fontSize: ".8em", fontStyle: "normal", opacity: 0.6 }}>Falls: {state.stats.deaths}</p> : null}
+      {down ? <p className="gx-dead-sub" style={{ fontSize: ".8em", fontStyle: "normal", opacity: 0.6 }}>{down}</p> : null}
     </div>
   );
 }
@@ -207,15 +210,8 @@ export function EndScreen({ active, onRestart }: { active: boolean; onRestart():
   const canConfirm = useEndGate();
   useMenu(ref, { active, canConfirm });
   const text = notices.endText || (won ? spec.win.text : spec.lose.text);
-  const s = state.stats;
-  const stats: [string, string | number][] = [
-    ["Time", formatTime(s.ticks / TICK_HZ)],
-    ["Defeated", s.kills],
-    ["Falls", s.deaths],
-    ["Damage dealt", Math.round(s.damageDealt)],
-    ["Damage taken", Math.round(s.damageTaken)],
-    [s.secretsFound > 0 ? "Secrets" : "Items", s.secretsFound > 0 ? s.secretsFound : s.itemsCollected],
-  ];
+  // #134: only the numbers that fit the game played (no kills for a game without fights).
+  const stats = endStats(spec, state);
   return (
     <div className="gx-screen" style={{ background: "#000" }}>
       <TitleBackdrop dim />

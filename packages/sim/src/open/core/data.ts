@@ -52,6 +52,12 @@ export interface CoreData {
   /** Number of respawns so far and the play time of the last one (other systems watch these). */
   respawns: number;
   respawnAt: number;
+  /**
+   * #134: the respawn under way is an arrest (city/busted.ts), with what it cost. Set only
+   * then and cleared by the note that reports it (tutorial/notes.ts), so the arrest gets one
+   * line and is never also reported as a knockout.
+   */
+  arrested?: { cost: number };
   /** Ambient spawner bookkeeping: ticks until the next pass. */
   ambientT: number;
   /** Ticks until the next streaming pass (saved, so a loaded game streams on the same ticks). */
