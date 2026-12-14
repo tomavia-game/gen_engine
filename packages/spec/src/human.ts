@@ -107,6 +107,10 @@ export interface HumanBossResult {
   seconds: number;
   hpLostPct: number;
   verdict: HumanVerdict;
+  /** Share (0 to 1) of the damage taken in those fights that the boss's summons and the arena's other enemies dealt. */
+  addsShare?: number;
+  /** "injected": the main playthrough never met this boss; it was fought from a situation verify set up (human.boss_unmet). */
+  from?: "run" | "injected";
 }
 
 export interface HumanRegionResult {

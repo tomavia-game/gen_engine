@@ -18,7 +18,7 @@
  * afford. The result is `report.human`.
  */
 import {
-  HUMAN, HUMAN_BUDGET_MS, HUMAN_FIGHT_SECONDS, HUMAN_PASS, HUMAN_SEEDS, PROFILE_FOR, type BuiltWorld, type Difficulty, type GameSpec, type HumanBossResult, type HumanPass,
+  HUMAN, HUMAN_ADDS, HUMAN_BUDGET_MS, HUMAN_FIGHT_SECONDS, HUMAN_PASS, HUMAN_SEEDS, PROFILE_FOR, type BuiltWorld, type Difficulty, type GameSpec, type HumanBossResult, type HumanPass,
   type HumanProfile, type HumanRegionResult, type HumanReport, type HumanVerdict, type Injection, type Issue,
 } from "@gen/spec";
 import type { VerifyStage } from "../../pipeline";
@@ -30,6 +30,8 @@ import { calibrate, calibrationNote } from "./calibrate";
 import { humanOn } from "./on";
 import { TEMPER, humanFight, type HumanFight } from "./fight";
 import { Human } from "./human";
+import { bossAdds, hasAdds, withAdds } from "./adds";
+import { shareOf } from "./split";
 
 // (Not imported from ../../pipeline: a value import from there would make this file part of an import cycle.)
 const hasErrors = (issues: readonly Issue[]) => issues.some((i) => i.severity === "error" && !i.fixed);
@@ -48,11 +50,43 @@ import { steerHumanBoss, triesToMeasure, type HumanBossBalance, type SteerOption
 
 export function balanceHumanBoss(spec: GameSpec, world: BuiltWorld, ref: string, start: Injection, base: Record<string, number>, profile: HumanProfile, pass: HumanPass, seed: number, hints: PlanHints, o: SteerOptions): HumanBossBalance {
   const limit = triesToMeasure(profile, pass);
-  const measure = (hp: number, dmg: number, probe = false) =>
-    Array.from({ length: probe ? 1 : o.seeds }, (_, i) => humanFight(spec, world, ref, start, { ...base, [`${ref}.hp`]: hp, [`${ref}.damage`]: dmg }, profile, seed * 31 + i, hints, {
+  // What fights beside the boss and can be softened on its own (study issue #52); the caller may switch it off.
+  const adds = bossAdds(spec, ref);
+  const steerAdds = o.adds !== false && hasAdds(adds);
+  const measure = (hp: number, dmg: number, probe = false, mul = 1) =>
+    Array.from({ length: probe ? 1 : o.seeds }, (_, i) => humanFight(spec, world, ref, start, { ...withAdds(base, ref, adds, steerAdds ? mul : 1), [`${ref}.hp`]: hp, [`${ref}.damage`]: dmg }, profile, seed * 31 + i, hints, {
       tries: probe ? 1 : limit, minutesPlayed: o.minutesPlayed, cap: pass.seconds[1] * 2, hopeless: 40, deadline: o.deadline, purse: o.purse, gunner: o.gunner,
     }));
-  return steerHumanBoss(ref, base, measure, pass, limit, o);
+  return steerHumanBoss(ref, base, measure, pass, limit, { ...o, adds: steerAdds });
+}
+
+/** The warning for a boss that fits its window only shrunk to the floor of its multipliers (study issue #52). */
+export function bossFloorIssue(spec: GameSpec, ref: string, out: HumanBossBalance, bi: number): Issue | null {
+  const f = HUMAN_ADDS.bossFloor;
+  if (out.result.verdict === "unproven" || (out.hp > f.hp && out.damage > f.damage)) return null;
+  const a = bossAdds(spec, ref);
+  const share = Math.round(100 * shareOf(out.split, "summons", "arena"));
+  const top = Object.entries(out.split.refs).sort((x, y) => y[1] - x[1]).map(([k]) => k);
+  const what = top.length ? top.join(", ") : [...a.minions, ...a.arena, ...a.shared].join(", ");
+  const summoned = top.filter((k) => a.minions.includes(k));
+  const hint = what
+    ? `${share}% of the damage in this fight came from ${what}${summoned.length ? ` (summoned by ${ref})` : ""}: give ${ref}'s summon attacks a weaker minion or fewer summons, keep ${what} out of the boss's region mix, or lower ${ref}'s toughness and attack tiers instead of its multipliers.`
+    : `Lower ${ref}'s toughness or its attacks' power and speed, or give its phases fewer attacks.`;
+  return issue("human.boss_floor", `bosses[${bi}]`,
+    `The fight with ${ref} is inside the window only with the boss at its smallest (health x${out.hp}, damage x${out.damage}${out.adds !== 1 ? `, its summons and arena enemies x${out.adds}` : ""}): what else in the arena does the damage?`, hint);
+}
+
+/** Write a steered boss into the balance (its health, damage and adds' keys); true when anything changed. */
+export function applyBoss(balance: Record<string, number>, spec: GameSpec, ref: string, out: HumanBossBalance): boolean {
+  const before = JSON.stringify(balance);
+  const next = withAdds(balance, ref, bossAdds(spec, ref), out.adds);
+  for (const k of Object.keys(balance)) delete balance[k];
+  Object.assign(balance, next);
+  if (out.hp === 1) delete balance[`${ref}.hp`];
+  else balance[`${ref}.hp`] = out.hp;
+  if (out.damage === 1) delete balance[`${ref}.damage`];
+  else balance[`${ref}.damage`] = out.damage;
+  return JSON.stringify(balance) !== before;
 }
 
 /** The outer wall-clock limit of the stage, in multiples of its nominal budget: only a machine many times slower than expected reaches it. */
@@ -142,16 +176,13 @@ export const humanStage: VerifyStage = {
           return;
         }
         bosses.push(out.result);
-        const was = { hp: balance[`${s.ref}.hp`] ?? 1, dmg: balance[`${s.ref}.damage`] ?? 1 };
-        if (out.hp !== was.hp || out.damage !== was.dmg) {
+        if (applyBoss(balance, spec, s.ref, out)) {
           changed = true;
-          if (out.hp === 1) delete balance[`${s.ref}.hp`];
-          else balance[`${s.ref}.hp`] = out.hp;
-          if (out.damage === 1) delete balance[`${s.ref}.damage`];
-          else balance[`${s.ref}.damage`] = out.damage;
           issues.push(issue("human.balanced", `bosses[${bi}]`,
-            `For the ${profile.id} profile ${s.ref} was ${out.before.verdict === "ok" ? "outside its time window" : out.before.verdict} (won by ${Math.round(out.before.wonShare * 100)}% of seeds, usual try ${out.before.tries}, ${out.before.seconds}s); now health x${out.hp}, damage x${out.damage}: won by ${Math.round(out.result.wonShare * 100)}%, usual try ${out.result.tries}, ${out.result.seconds}s.`));
+            `For the ${profile.id} profile ${s.ref} was ${out.before.verdict === "ok" ? "outside its time window" : out.before.verdict} (won by ${Math.round(out.before.wonShare * 100)}% of seeds, usual try ${out.before.tries}, ${out.before.seconds}s); now health x${out.hp}, damage x${out.damage}${out.adds !== 1 ? `, its summons and arena enemies x${out.adds}` : ""}: won by ${Math.round(out.result.wonShare * 100)}%, usual try ${out.result.tries}, ${out.result.seconds}s.`));
         }
+        const floor = bossFloorIssue(spec, s.ref, out, bi);
+        if (floor) issues.push(floor);
         const b = out.result;
         if (b.verdict === "hard") {
           issues.push(issue("human.boss_hard", `bosses[${bi}]`,

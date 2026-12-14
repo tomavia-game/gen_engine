@@ -5,6 +5,8 @@ import { damage } from "../combat/damage";
 import { run } from "../testing";
 import { bareSpec, game, world } from "../test-utils";
 import { spawnMinion } from "./helpers";
+import { archetypeFor } from "../ai/registry";
+import { spawnEnemy } from "../spawn";
 import { BOSS_PATTERN_IMPLS, patternFor } from "./registry";
 
 const SIDE_ARENA = `
@@ -28,7 +30,7 @@ const TOP_ARENA = `
   #............................#
   ##############################`;
 
-function fight(view: "side" | "top", phases: BossPhase[]) {
+function fight(view: "side" | "top", phases: BossPhase[], balance?: Record<string, number>) {
   const spec = bareSpec(view, (s) => {
     const b = view === "side" ? s.bosses[0]! : s.bosses[0]!;
     b.phases = phases;
@@ -42,7 +44,7 @@ function fight(view: "side" | "top", phases: BossPhase[]) {
     map: view === "side" ? SIDE_ARENA : TOP_ARENA,
     legend: { B: { spawn: { kind: "boss", ref } } },
     rooms: [{ id: "arena", rect: { x: 1, y: 1, w: 28, h: view === "side" ? 7 : 7 }, beat: "boss", lock: true, seal: false }],
-  }, view));
+  }, view), 1, balance);
   g.d.pl.godMode = true;
   const boss = (g.state.entities as Entity[]).find((e) => e.kind === "boss")!;
   return { g, boss, ref };
@@ -135,6 +137,28 @@ describe("boss framework", () => {
     const made = [];
     for (let i = 0; i < 8; i++) made.push(spawnMinion(g, boss, "mill_rat", 10, 4));
     expect(made.filter(Boolean).length).toBe(FAIR.maxMinions);
+  });
+
+  it("<boss>.minions softens that boss's summons alone (health and damage), and the damage holds after a stagger", () => {
+    const ph = [{ untilHpPct: 0, attacks: [P("fan")], bark: "" }];
+    const plain = fight("side", ph);
+    const ref = plain.ref;
+    const a = spawnMinion(plain.g, plain.boss, "snow_bat", 10, 4)!;
+    // Without the key nothing changes: the same numbers with an unrelated balance key present.
+    const same = fight("side", ph, { "other_boss.minions": 0.3 });
+    const b = spawnMinion(same.g, same.boss, "snow_bat", 10, 4)!;
+    expect([b.dmg, b.maxHp, b.ai.contact]).toEqual([a.dmg, a.maxHp, a.ai.contact]);
+    const soft = fight("side", ph, { [`${ref}.minions`]: 0.5 });
+    const m = spawnMinion(soft.g, soft.boss, "snow_bat", 10, 4)!;
+    expect(m.dmg).toBe(Math.max(1, Math.round(a.dmg * 0.5)));
+    expect(m.maxHp).toBe(Math.max(1, Math.round(a.maxHp * 0.5)));
+    expect(m.hp).toBe(m.maxHp);
+    // A flyer restores its contact damage after a stagger (flyer.interrupt): the factor is on that copy too.
+    archetypeFor(soft.g, m.arch).interrupt?.(m, soft.g);
+    expect(m.dmg).toBe(Math.max(1, Math.round(a.dmg * 0.5)));
+    // An enemy of the same kind that is not a summon is untouched.
+    const loose = spawnEnemy(soft.g, "snow_bat", 12, 4, true)!;
+    expect(loose.dmg).toBe(a.dmg);
   });
 
   it("unimplemented patterns fall back to fan with one warning", () => {

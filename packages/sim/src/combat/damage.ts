@@ -131,7 +131,7 @@ export function hurtPlayer(g: Game, amount: number, o: HitOpts): boolean {
   e.hurtT = 0;
   g.d.state.player.hp = Math.max(0, e.hp);
   g.d.state.stats.damageTaken += dmg;
-  g.emit({ t: "player_hurt", dmg, x: e.x, y: center(g, e) });
+  g.emit({ t: "player_hurt", dmg, x: e.x, y: center(g, e), src: o.source });
   if (o.kind !== "status") {
     e.invulnT = g.side ? SIDE.hurtInvuln : TOP.hurtInvuln;
     if (o.kind !== "hazard") {

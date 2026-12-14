@@ -27,7 +27,7 @@ for (const [name, base] of games) {
     const ms = Math.round(performance.now() - t);
     const h = report.human;
     const stage = dynForDebug()?.stageMs ?? {};
-    const mult = (ref: string) => `hp x${report.balance[`${ref}.hp`] ?? 1}, dmg x${report.balance[`${ref}.damage`] ?? 1}`;
+    const mult = (ref: string) => `hp x${report.balance[`${ref}.hp`] ?? 1}, dmg x${report.balance[`${ref}.damage`] ?? 1}${report.balance[`${ref}.minions`] !== undefined ? `, minions x${report.balance[`${ref}.minions`]}` : ""}`;
     if (!h) console.log(`| ${name} | ${difficulty} | - | - | - | - | - | - | - | ${report.ok ? "no human report" : "verify failed"} | ${JSON.stringify(report.balance)} | - | ${stage.human ?? "-"} | ${ms} |`);
     else if (!h.bosses.length) console.log(`| ${name} | ${difficulty} | ${h.profile} | (none) | - | - | - | - | - | ${h.verdict} | - | ${h.minutes} | ${h.ms} | ${ms} |`);
     for (const b of h?.bosses ?? []) console.log(`| ${name} | ${difficulty} | ${h!.profile} | ${b.ref} | ${b.tries} | ${Math.round(b.wonShare * 100)}% | ${Math.round(b.firstTryShare * 100)}% | ${b.seconds} | ${b.hpLostPct}% | ${b.verdict} | ${mult(b.ref)} | ${h!.minutes} | ${h!.ms} | ${ms} |`);

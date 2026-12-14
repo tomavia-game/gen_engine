@@ -41,6 +41,16 @@ export function spawnMinion(g: Game, b: Entity, ref: string, x: number, y: numbe
     // A boss's summons hit as part of its fight: the fight's damage multiplier (auto-balance) covers them,
     // or balancing a boss that summons gunmen could never bring the fight's damage into its window.
     m.dmg = Math.max(1, Math.round(m.dmg * bal(g.balance, "boss", b.ref, "damage")));
+    // `<boss>.minions` (verify's human stage, study issue #52) softens this boss's summons alone, their health and
+    // damage (minions that hold a shield up make the fight long, as well as costly). Archetypes that keep their
+    // contact damage aside (flyer, charger, hopper, ...) restore it after a stagger, so the factor goes on that copy
+    // too, or it would hold only until the minion's first stagger. Absent the key nothing changes.
+    const mk = bal(g.balance, "boss", b.ref, "minions");
+    if (mk !== 1) {
+      m.hp = m.maxHp = Math.max(1, Math.round(m.maxHp * mk));
+      m.dmg = Math.max(1, Math.round(m.dmg * mk));
+      if (typeof m.ai.contact === "number" && m.ai.contact > 0) m.ai.contact = Math.max(1, Math.round(m.ai.contact * mk));
+    }
     b.boss!.minions.push(m.id);
     m.ai.boss = b.id;
   }
