@@ -156,7 +156,10 @@ export const humanStage: VerifyStage = {
       // (A brief requirement the game misses is the ladder's business, not a reason to skip the person.)
       // A stage replay that timed out although the whole run was won does not block either, as in the pipeline's own rule (stages/fixes.ts).
       const won = main?.run.result.outcome === "won";
-      if (!main || !proven || hasErrors(ctx.report.issues.filter((i) => i.code !== "checklist.fail" && !(won && i.code === "inject.quest_stage")))) return;
+      // A main run LOST at a boss left that boss to this stage (balance was told noBosses): the stage replays that
+      // failed with the untuned boss (inject.quest_stage) are that same loss seen again, not a reason to leave the
+      // boss untuned. The game still has to be finished below with the new numbers, or the report fails as before.
+      if (!main || !proven || hasErrors(ctx.report.issues.filter((i) => i.code !== "checklist.fail" && !((won || lostAtBoss) && i.code === "inject.quest_stage")))) return;
       const t0 = performance.now();
       const spec = ctx.spec;
       const difficulty = spec.meta.difficulty as Difficulty;
