@@ -11,7 +11,7 @@ const everything = {
   revision: { gameId: "g1", n: 1, outcome: "published" as const, changes: ["The boss has a third phase now."] },
   reuse: { lines: ["Used art that worked in 2 similar games for 5 characters."], games: 2, art: 5, sprites: 0, combinations: 0 },
   human: { line: "Playtested for a balanced game: the final boss took our average player 2 tries." },
-  visuals: { lines: ["Every car that can be blown up shows smoke, then flames."] },
+  visuals: { reachable: 87, matched: 61, derived: 26, generated: 0, missing: 0, items: [] },
   model: "savant" as const,
   cost: { usd: 0, tokensIn: 0, tokensOut: 0, images: 0, notes: ["No ANTHROPIC_API_KEY: plan role ran on x instead of y."] },
 };
@@ -83,6 +83,6 @@ describe("jobNotes", () => {
   });
 
   it("ignores announced fields that are not in the expected shape", () => {
-    expect(jobNotes(job({ human: { line: 3 }, visuals: { lines: "x" } }))).toEqual([]);
+    expect(jobNotes(job({ human: { line: 3 }, visuals: { reachable: 0, matched: 0, derived: 0, generated: 0, missing: 0, items: [] } }))).toEqual([]);
   });
 });
