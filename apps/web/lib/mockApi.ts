@@ -25,9 +25,9 @@
  *
  * Revising a finished game (revision.ts) as the server does it: POST /games/:id/revise with
  * the edit token starts a revision job of a few simulated stages (about 12 seconds at
- * speed 1; MOCK_API_REVISE_SECONDS changes it). Request hooks: "refuse" -> 422 at once;
- * "impossible" -> the job fails as unsupported with suggestions; "unproven" -> the job fails
- * as unproven; anything else publishes the next version (a history entry, `used` + 1). At most
+ * speed 1; MOCK_API_REVISE_SECONDS changes it). Request hooks, as the fixture pipeline's:
+ * "refuse" -> 422 at once; "impossible" -> unsupported with suggestions; "unproven";
+ * "nothing" -> unchanged; "explode" -> failed; anything else publishes the next version (a history entry, `used` + 1). At most
  * REVISION_LIMITS.perGame published revisions (409 `revision_limit`), one running at a time
  * (409 `revision_running`), REVISION_LIMITS.attemptsPerDay requests a day (429). GET /games/:id
  * returns `revisions` only with the edit token in `x-edit-token`.
@@ -88,7 +88,7 @@ interface MockRevision {
   n: number;
   prompt: string;
   startedAt: number;
-  ends: "published" | "unsupported" | "unproven";
+  ends: "published" | "unsupported" | "unproven" | "unchanged" | "failed";
   /** Set once its result was applied to the game (published) or the game was released. */
   settled?: boolean;
   version?: number;
@@ -669,8 +669,8 @@ const revSeconds = () => Number(process.env.MOCK_API_REVISE_SECONDS ?? "12") || 
 
 /** Fractions of the revision's run: [start, end] per stage. */
 const REV_STAGES: { id: StageId; label: string; span: [number, number]; note: string }[] = [
-  { id: "intake", label: "Reading your request", span: [0, 0.15], note: "Working out what the request touches" },
-  { id: "fill", label: "Changing the game", span: [0.15, 0.55], note: "Rewriting only the parts you asked about" },
+  { id: "intake", label: "Reading your change", span: [0, 0.15], note: "Working out what the request touches" },
+  { id: "fill", label: "Rewriting", span: [0.15, 0.55], note: "Rewriting only the parts you asked about" },
   { id: "verify", label: "Playtesting the new version", span: [0.55, 0.88], note: "Bots are playing it start to finish" },
   { id: "publish", label: "Publishing the new version", span: [0.88, 1], note: "Putting the new version up at the same address" },
 ];
@@ -697,7 +697,7 @@ export function computeRevision(r: MockRevision, now: number, games: Map<string,
   const g = games.get(r.gameId);
   const frac = Math.max(0, ((now - r.startedAt) / 1000) * SPEED) / revSeconds();
   // An unsupported request stops after reading it; an unproven one at the playtest.
-  const stopAt = r.ends === "unsupported" ? REV_STAGES[0].span[1] : r.ends === "unproven" ? REV_STAGES[2].span[1] : Infinity;
+  const stopAt = r.ends === "unsupported" ? REV_STAGES[0].span[1] : r.ends === "unchanged" ? REV_STAGES[1].span[1] : r.ends === "published" ? Infinity : REV_STAGES[2].span[1];
   const ended = frac >= Math.min(1, stopAt);
   const stages: StageStatus[] = REV_STAGES.map((st) => {
     const [a, b] = st.span;
@@ -736,6 +736,12 @@ export function computeRevision(r: MockRevision, now: number, games: Map<string,
       revision: { gameId: r.gameId, n: r.n, outcome: "unsupported", suggestions: ["Make the enemies in one place harder or easier", "Rename a character or a place", "Change what a character says"] },
     };
   }
+  if (r.ends === "unchanged") {
+    return { ...base, status: "failed", pct: 55, error: "The game already works that way, so nothing was changed. This did not use one of your edits.", revision: { gameId: r.gameId, n: r.n, outcome: "unchanged" } };
+  }
+  if (r.ends === "failed") {
+    return { ...base, status: "failed", pct: 88, error: "Something went wrong on our side while making the edit. Your game is unchanged; please try again.", revision: { gameId: r.gameId, n: r.n, outcome: "failed" } };
+  }
   return {
     ...base,
     status: "failed",
@@ -771,7 +777,15 @@ function revise(g: MockGame, req: Partial<{ editToken: string; prompt: string }>
     n: used + 1,
     prompt,
     startedAt: now,
-    ends: /\bimpossible\b/i.test(prompt) ? "unsupported" : /\bunproven\b/i.test(prompt) ? "unproven" : "published",
+    ends: /\bimpossible\b/i.test(prompt)
+      ? "unsupported"
+      : /\bunproven\b/i.test(prompt)
+        ? "unproven"
+        : /\bnothing\b/i.test(prompt)
+          ? "unchanged"
+          : /\bexplode\b/i.test(prompt)
+            ? "failed"
+            : "published",
   };
   db().revisions.set(r.id, r);
   g.activeRevision = r.id;

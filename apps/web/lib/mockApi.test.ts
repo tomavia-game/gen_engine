@@ -164,6 +164,13 @@ describe("mock API", () => {
     expect((await call("GET", `/jobs/${unp.id}`)).body.job).toMatchObject({ status: "failed", revision: { outcome: "unproven" } });
     expect((await game()).version).toBe(1);
 
+    for (const [word, outcome] of [["nothing", "unchanged"], ["explode", "failed"]] as const) {
+      const j = (await call("POST", `/games/${id}/revise`, { editToken: token, prompt: `${word} at all` })).body.job as Job;
+      vi.setSystemTime((t += 20_000));
+      expect((await call("GET", `/jobs/${j.id}`)).body.job).toMatchObject({ status: "failed", revision: { outcome } });
+    }
+    expect((await game()).revisions?.used).toBe(0);
+
     // Three published revisions, each a new version with a history entry.
     for (let n = 1; n <= REVISION_LIMITS.perGame; n++) {
       const r = await call("POST", `/games/${id}/revise`, { editToken: token, prompt: `Make the last boss easier, round ${n}` });
