@@ -133,6 +133,7 @@ export function checkWaves(ctx: Ctx): void {
         `Use the wave count of the region the text is about.`);
     }
   }
+  if (!spec.open) checkBossAfterWaves(ctx);
   spec.quests.forEach((q, qi) => q.stages.forEach((s, si) => {
     if (s.objective.type !== "defend" || spec.open) return;
     const path = `quests[${qi}].stages[${si}].objective`;
@@ -144,5 +145,32 @@ export function checkWaves(ctx: Ctx): void {
       ctx.add("quest.defend_unthreatened", `${path}.ref`, `Quest ${q.id} asks to defend ${target.id}, a ${target.type}, which enemies cannot damage, so the stage cannot be lost.`,
         `Make ${target.id} a pylon.`, "warn");
     }
+  }));
+}
+
+/**
+ * A boss the quest names after survive stages in its region must not be fightable while the waves run
+ * (issue #68). The top arena holds such a boss back until the last wave is cleared when its beat follows
+ * the waves beat (worldgen top/arena.ts); any other order or layout puts it in the fight from the start.
+ */
+export function bossHeldForWaves(spec: GameSpec, regionId: string): boolean {
+  const r = spec.regions.find((x) => x.id === regionId);
+  if (!r?.boss || !r.waves || !r.enemies.length || r.layout !== "top_arena") return false;
+  const w = r.beats.findIndex((b) => b.beat === "waves");
+  const b = r.beats.findIndex((x) => x.beat === "boss");
+  return w >= 0 && b > w;
+}
+
+function checkBossAfterWaves(ctx: Ctx): void {
+  const spec = ctx.spec;
+  spec.quests.forEach((q, qi) => q.stages.forEach((st, si) => {
+    if (st.objective.type !== "defeat") return;
+    const region = spec.regions.find((r) => r.boss === st.objective.ref);
+    if (!region?.waves || !region.enemies.length) return;
+    const survivesBefore = q.stages.slice(0, si).some((x) => x.objective.type === "survive");
+    if (!survivesBefore || bossHeldForWaves(spec, region.id)) return;
+    ctx.add("quest.boss_before_waves", `quests[${qi}].stages[${si}].objective`,
+      `Quest ${q.id} asks to survive waves before defeating ${st.objective.ref}, but in ${region.id} the boss is in the fight from the start, so the player meets it during the first waves.`,
+      `In ${region.id}'s beats put the boss beat after the waves beat (top_arena holds the boss back until the last wave is cleared).`);
   }));
 }

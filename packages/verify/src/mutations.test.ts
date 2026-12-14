@@ -570,6 +570,17 @@ const cases: Case[] = [
     want: [{ code: "dialogue.too_many_nodes", path: "dialogues[4].nodes" }, { code: "dialogue.unused", path: "dialogues[4]" }],
   },
   {
+    // #68: survive the waves, then defeat the boss, in a region whose boss is in the fight from the start.
+    name: "a boss met before the waves the quest asks to survive", fixture: L,
+    mutate: (s) => {
+      const r = s.regions.find((x) => x.id === "mill_cellars")!;
+      r.waves = { count: 2, seconds: 30 };
+      r.beats.splice(1, 0, { beat: "waves", ref: "" });
+      s.quests[0]!.stages.splice(5, 0, { text: "Survive 2 waves in the Mill Cellars", objective: { type: "survive", ref: "", to: "", n: 2 }, then: [] });
+    },
+    want: [{ code: "quest.boss_before_waves", path: "quests[0].stages[6].objective" }],
+  },
+  {
     // #36: the winning quest's choice stage, two options with different outcome flags nothing reads, same result.
     name: "a final choice that decides nothing; a label that spoils it", fixture: L,
     mutate: (s) => {

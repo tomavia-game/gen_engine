@@ -70,6 +70,7 @@ export const CODES = {
   "quest.choice_flag_unset": { severity: "error", desc: "A choice objective names a flag no dialogue choice sets." },
   "quest.survive_time": { severity: "warn", desc: "A survive objective with a time that is not sensible." },
   "quest.survive_waves": { severity: "warn", desc: "Survive stages ask for more waves than the game's regions run." },
+  "quest.boss_before_waves": { severity: "warn", desc: "A defeat stage follows survive stages in the boss's region, but the boss is in the fight from the start (issue #68)." },
   "quest.defend_unthreatened": { severity: "error", desc: "A defend stage whose target nothing can attack, so it cannot be lost." },
   "quest.stage_unreachable": { severity: "error", desc: "A quest stage can never be completed." },
 

@@ -69,7 +69,8 @@ export function loadArea(g: Game, areaId: string, anchor: string, pos: { x: numb
   // An open area streams its spawns by distance (S1 core, through openLoad); others spawn everything now.
   if (!area.open) {
     for (const sp of area.spawns) {
-      if (sp.dormant || mem.gone.includes(sp.uid)) continue;
+      // A boss held back until the waves are done (worldgen top/arena.ts, #68) is there on a later visit.
+      if ((sp.dormant && !(sp.kind === "boss" && mem.objs.waves?.done)) || mem.gone.includes(sp.uid)) continue;
       spawnFrom(g, sp, false);
     }
   }
