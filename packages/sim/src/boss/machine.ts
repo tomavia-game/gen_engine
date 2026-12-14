@@ -176,7 +176,7 @@ export function updateBoss(g: Game, e: Entity): void {
     case "intro":
       b.invuln = true;
       // The intro and phase changes hurt nobody: the boss's body is harmless until it fights (research note 7.3 #5).
-      e.dmg = 0;
+      if (FEEL.bossCalm) e.dmg = 0;
       e.vx = 0;
       e.facing = e.ai.pdx >= 0 ? 1 : -1;
       setAnim(e, "tell");
@@ -184,12 +184,12 @@ export function updateBoss(g: Game, e: Entity): void {
         b.st = "idle";
         b.invuln = false;
         b.rec = 0.6;
-        e.dmg = b.contact;
+        if (FEEL.bossCalm) e.dmg = b.contact;
       }
       break;
     case "transition":
       b.invuln = true;
-      e.dmg = 0;
+      if (FEEL.bossCalm) e.dmg = 0;
       e.vx = 0;
       if (!g.side || !e.gravity) e.vy = 0;
       setAnim(e, "hurt");
@@ -197,7 +197,7 @@ export function updateBoss(g: Game, e: Entity): void {
         b.st = "idle";
         b.invuln = false;
         b.rec = 0.5;
-        e.dmg = b.contact;
+        if (FEEL.bossCalm) e.dmg = b.contact;
       }
       break;
     case "idle":

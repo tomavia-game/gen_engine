@@ -14,6 +14,7 @@ import { runVerify } from "../adapters/verify";
 import { playCalibration, withCalibration } from "../calibration";
 import { PipelineError } from "../errors";
 import { sealFinale } from "../compile/open/seals";
+import { lightPylons } from "../compile/prune";
 import { bareRegionsFix, blocking, bossFix, classify, countFix, finalBoss, layoutFix, openFix, plainFix, regionFix, regionOf, seedFix, spineFix, trimFix, trimFixKeeping, verdict, weaponFix, type Fix } from "./fixes";
 import { refreshText } from "../text/stale";
 import { coreFailureReason, coreLost, coreOf, hasCore } from "./core";
@@ -745,6 +746,10 @@ function staticCodeFix(spec: GameSpec, errors: Issue[]): { spec: GameSpec; chang
     const r = gateFix.apply(spec);
     if (r.changes.length) return { ...r, fix: gateFix };
   }
+  if (errors.some((i) => i.code === "quest.activate_invalid")) {
+    const r = pylonFix.apply(spec);
+    if (r.changes.length) return { ...r, fix: pylonFix };
+  }
   if (errors.some((i) => i.code === "open.win_not_finale")) {
     const r = winFix.apply(spec);
     if (r.changes.length) return { ...r, fix: winFix };
@@ -781,6 +786,17 @@ export const winFix: Fix = {
     const was = `${s.win.kind}${s.win.ref ? ` ${s.win.ref}` : ""}`;
     s.win = { ...s.win, kind: "quest", ref: finale.id, n: 0 };
     return { spec: s, changes: [`win: ${was} became finishing the finale ${finale.id}`] };
+  },
+};
+
+/** An activate stage pointed at a pylon: the pylon becomes a torch (compile/prune.ts, lightPylons). */
+export const pylonFix: Fix = {
+  name: "pylons",
+  apply(spec) {
+    const s: GameSpec = JSON.parse(JSON.stringify(spec));
+    const changes: string[] = [];
+    lightPylons(s, (m) => changes.push(m));
+    return changes.length ? { spec: s, changes } : { spec, changes };
   },
 };
 

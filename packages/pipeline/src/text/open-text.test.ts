@@ -9,6 +9,7 @@ import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { parseSpec, type GameSpec } from "@gen/spec";
 import { plainTextIssues } from "@gen/verify";
 import { enforcePlainText, storyTemplate } from "./templates";
+import { openStepPhrase } from "./open";
 import { refreshText } from "./stale";
 import { renameProtected } from "../protected";
 import { reviewStrings } from "../stages/review";
@@ -110,5 +111,32 @@ describe("protected names and the content review", () => {
     const s = fleshed();
     const paths = reviewStrings(s).map((x) => x.path);
     for (const p of ["npcs[0].barks[0].text", "peds[0].lines[0]", "open.story.acts[1].intro", "open.story.endings[0].text"]) expect(paths.filter((x) => x === p)).toHaveLength(1);
+  });
+});
+
+describe("drive and steal lines follow the vehicle (#90)", () => {
+  const drive = { type: "drive", ref: "", to: "palm_gazebo", n: 1 } as GameSpec["quests"][number]["stages"][number]["objective"];
+  it("a game of mounts rides, a game of boats sails, the city still drives", () => {
+    const city = parseSpec(structuredClone(OPEN_FIXTURES.open_saltmarrow!));
+    expect(openStepPhrase(city, drive)).toBe("Drive to Palm Gazebo in Palm Heights");
+    const mounts = parseSpec(structuredClone(OPEN_FIXTURES.open_saltmarrow!));
+    for (const v of mounts.vehicles ?? []) v.kind = "mount";
+    expect(openStepPhrase(mounts, drive)).toBe("Ride to Palm Gazebo in Palm Heights");
+    expect(openStepPhrase(mounts, { ...drive, type: "steal", ref: "courier_van", to: "rooks_garage" })).toMatch(/^Steal the Courier Van and ride it to /);
+    const boats = parseSpec(structuredClone(OPEN_FIXTURES.open_saltmarrow!));
+    for (const v of boats.vehicles ?? []) v.kind = "boat";
+    expect(openStepPhrase(boats, drive)).toBe("Sail to Palm Gazebo in Palm Heights");
+    // A drive that names a kind uses that kind's verb.
+    expect(openStepPhrase(city, { ...drive, ref: "mount" })).toBe("Ride to Palm Gazebo in Palm Heights");
+  });
+
+  it("the ridden line passes the plain-text checks", () => {
+    const s = parseSpec(structuredClone(OPEN_FIXTURES.open_saltmarrow!));
+    for (const v of s.vehicles ?? []) v.kind = "mount";
+    const q = s.quests.find((x) => x.stages.some((st) => st.objective.type === "drive"))!;
+    const st = q.stages.find((x) => x.objective.type === "drive")!;
+    st.text = openStepPhrase(s, st.objective);
+    expect(st.text).toMatch(/^Ride to /);
+    expect(plainTextIssues(s).filter((i) => i.path.includes(q.id) && /stages/.test(i.path))).toEqual([]);
   });
 });

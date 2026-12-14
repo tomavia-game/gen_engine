@@ -21,6 +21,8 @@ export interface StoredJob extends Omit<Job, "editToken"> {
   planChanges?: string[];
   /** A revision job's lock token (revise/lock.ts), given back by the worker when the job ends. */
   revisionLock?: number;
+  /** A revision job gave its edit back when it ended (revise/count.ts); written in the job's one ending write. */
+  revisionRefunded?: boolean;
   /**
    * The controls set on the design sheet (StartJobRequest.controls), checked at start and
    * passed to the pipeline as PipelineInput.controls. Server-only: not part of the public Job.
@@ -47,8 +49,8 @@ export interface StoredGame extends Omit<GameRecord, "revisions"> {
   updatedAt?: number;
   /** One entry per published version, oldest first, the newest PUBLISH_HISTORY kept (publish.ts). */
   history?: { version: number; at: number; reason: string }[];
-  /** Published revisions (docs/feedback/streams/e-revise.md). Shown only to the edit-token holder as GameRecord.revisions. */
-  revisions?: { used: number; history: RevisionEntry[] };
+  /** Counted edit prompts (docs/feedback/streams/e-revise.md): the history. `used` is only on records from before the count moved to the counter `revused#<id>` (revise/end.ts); read it through `editsUsed`. Shown only to the edit-token holder as GameRecord.revisions. */
+  revisions?: { used?: number; history: RevisionEntry[] };
   /** The revision job running now, if any; reported as revisions.activeJobId while it runs. */
   revisingJobId?: string;
 }
@@ -137,7 +139,8 @@ export interface Storage {
    */
   putGame(game: StoredGame): Promise<void>;
   /** Published games, most recently published first. */
-  listPublishedGames(limit: number): Promise<StoredGame[]>;
+  /** With `before`, only games first published before that time (ms): the next page of the gallery. */
+  listPublishedGames(limit: number, before?: number): Promise<StoredGame[]>;
 
   /** Games that were never published (drafts made before automatic publishing), in no particular order. */
   listDraftGames(limit: number): Promise<StoredGame[]>;

@@ -117,10 +117,11 @@ export function checkQuests(ctx: Ctx): void {
       }
       case "activate": case "defend": {
         const targets = spec.objects.filter((x) => objectiveTargets(o, x.id));
-        const usable = targets.filter((x) => (o.type === "defend" ? true : ACTIVATABLE.has(x.type)));
+        // A written pylon is a defend target: the player cannot hit it, so it is never "used" (only a boss's own shield pylons break).
+        const usable = targets.filter((x) => (o.type === "defend" ? true : ACTIVATABLE.has(x.type) && x.type !== "pylon"));
         if (targets.length && !usable.length) {
           ctx.add("quest.activate_invalid", `${path}.ref`, `Quest ${q.id} asks to activate ${o.ref}, but it is a ${targets[0]!.type}, which cannot be used.`,
-            `Point it at a switch, torch, altar or pylon.`, sev(q.main));
+            `Point it at a switch, torch or altar.`, sev(q.main));
         } else if (o.type === "activate" && !ix.objects.has(o.ref) && usable.length < o.n) {
           ctx.add("quest.activate_invalid", `${path}.n`, `Quest ${q.id} asks to activate ${o.n} objects matching "${o.ref}", but only ${usable.length} exist.`,
             `Add more objects with ids starting "${o.ref}" or lower n.`, sev(q.main));

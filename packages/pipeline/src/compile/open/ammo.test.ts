@@ -107,3 +107,23 @@ describe("settling the shipped Neon Heat arsenal (#4)", () => {
     expect(staticCheck(s).issues.filter((i) => ARSENAL_CODES.includes(i.code))).toEqual([]);
   });
 });
+
+// Issue #111 (ringside-couriers-20): the shop sold "Static Grenade" (the weapon) and "Static Grenades" (its ammo).
+describe("compile: one name, one item", () => {
+  it("ammo named like its weapon gets a name of its own; one item written twice in singular and plural is one", () => {
+    const a = fromFixture();
+    const items = a.skeleton!.items!;
+    items.find((i) => i.id === "firebombs")!.name = "Firebomb";
+    items.push({ ...items.find((i) => i.id === "firebombs")!, id: "firebomb_item", name: "Firebomb", kind: "weapon", ref: "firebomb" } as never);
+    items.find((i) => i.id === "shells")!.name = "Shotguns";
+    // The pistol written a second time, in the plural.
+    items.push({ ...items.find((i) => i.id === "pistol_item")!, id: "pistols_item", name: "Pistols" });
+    const { spec, repairs } = compile(a);
+    expect(spec.items.find((i) => i.id === "firebombs")!.name).toBe("Firebomb Pack");
+    expect(spec.items.find((i) => i.id === "shells")!.name).toBe("Shotgun Rounds");
+    expect(spec.items.some((i) => i.id === "pistols_item")).toBe(false);
+    expect(repairs.some((r) => /pistol_item and pistols_item .* merged into pistol_item/.test(r))).toBe(true);
+    const names = spec.items.map((i) => i.name.toLowerCase().replace(/s$/, ""));
+    expect(new Set(names).size).toBe(names.length);
+  });
+});

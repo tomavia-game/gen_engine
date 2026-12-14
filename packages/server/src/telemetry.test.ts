@@ -1,10 +1,11 @@
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { TELEMETRY_LIMITS, type TelemetryBatch } from "@gen/spec";
 import { LocalStorage } from "./storage/local";
 import { makeTestServer, putTestGame, req, sampleTelemetryBatch } from "./testing";
-import { senderHash } from "./telemetry";
+import { keyedHash, senderHash } from "./telemetry";
+import { loadConfig } from "./config";
 import { dayKey } from "./util";
 
 const GAME = "testgame0001";
@@ -336,7 +337,7 @@ describe("POST /api/telemetry hardening (design review rulings 7 and 27)", () =>
     expect((await handler(post(sampleTelemetryBatch({ g: "unpubgame001", gv: 1 })))).status).toBe(204);
     expect(storedFiles(dataDir)).toEqual([]);
     const counters = readdirSync(join(dataDir, "db", "counters")).map(decodeURIComponent);
-    expect(counters.some((n) => n.startsWith("telall#") || n.startsWith("telses#"))).toBe(false);
+    expect(counters.some((n) => n.startsWith("telall#") || n.startsWith("telses#") || n.startsWith("telg#"))).toBe(false);
   });
 
   it("records two sessions per sender per game per day; later ones, their batches and invented sessions are dropped with 204", async () => {
@@ -421,6 +422,14 @@ describe("POST /api/telemetry hardening (design review rulings 7 and 27)", () =>
     const hashes = counters.filter((n) => n.startsWith("tel#")).map((n) => n.split("#")[1]!);
     expect(hashes).toHaveLength(2);
     for (const h of hashes) expect(h).toMatch(/^[0-9a-f]{16}$/);
+    // Session counters and session marks: one keyed hash of their parts, no game or session id readable.
+    const hashed = counters.filter((n) => n.startsWith("telses#") || n.startsWith("telok#"));
+    expect(hashed.length).toBeGreaterThan(0);
+    for (const n of hashed) expect(n).toMatch(/^tel(ses|ok)#[0-9a-f]{24}\.json$/);
+    for (const n of counters.filter((c) => !c.startsWith("telg#"))) {
+      expect(n).not.toContain(GAME);
+      for (const k of [1, 2, 3, 4, 5, 6]) expect(n).not.toContain(sid(k));
+    }
     // (a) No counter key and no stored record holds the address.
     const records = storedFiles(dataDir).map(([d, f]) => readFileSync(join(dataDir, "telemetry", d, f), "utf8"));
     for (const text of [...counters, ...records]) expect(text).not.toContain("198.51.100");
@@ -470,5 +479,84 @@ describe("POST /api/telemetry hardening (design review rulings 7 and 27)", () =>
     expect(await deps.storage.getOrCreateDailySecret("2026-12-14")).toBe(a);
     expect(await deps.storage.getOrCreateDailySecret("2026-12-15")).not.toBe(a);
     await expect(deps.storage.getOrCreateDailySecret("../x")).rejects.toThrow();
+  });
+});
+
+describe("POST /api/telemetry integrity (begin and end, per-game caps)", () => {
+  it("refuses a begin outside a first batch, two begins, or two ends", async () => {
+    const { handler, dataDir } = await setup();
+    const begin = { e: "begin", t: 0 } as const;
+    const end = { e: "end", t: 9, r: "won", played: 9, falls: 0 } as const;
+    const bad = [
+      sampleTelemetryBatch({ seq: 1, ev: [begin] }),
+      sampleTelemetryBatch({ seq: 3, ev: [{ e: "help", t: 2 }, begin] }),
+      sampleTelemetryBatch({ seq: 0, ev: [begin, begin] }),
+      sampleTelemetryBatch({ seq: 0, ev: [begin, end, end] }),
+      sampleTelemetryBatch({ seq: 2, ev: [end, end] }),
+    ];
+    for (const b of bad) {
+      const res = await handler(post(b));
+      expect(res.status).toBe(400);
+      expect(await code(res)).toBe("invalid_telemetry");
+    }
+    expect(storedFiles(dataDir)).toEqual([]);
+    // One begin on the first batch, one end on a later one: accepted.
+    expect((await handler(post(sampleTelemetryBatch({ seq: 0, ev: [begin, end] }))))).toHaveProperty("status", 204);
+    expect((await handler(post(sampleTelemetryBatch({ seq: 1, ev: [end] }))))).toHaveProperty("status", 204);
+    expect(storedFiles(dataDir)).toHaveLength(2);
+  });
+
+  it("caps batches per game per day whatever the sender, with 204", async () => {
+    const { handler, dataDir } = await setup({ TELEMETRY_MAX_BATCHES_PER_GAME_PER_DAY: "3" });
+    const res: number[] = [];
+    for (let n = 1; n <= 5; n++) res.push((await handler(post(sampleTelemetryBatch({ s: sid(n) }), { "x-forwarded-for": `198.51.100.${n}` }))).status);
+    expect(res).toEqual([204, 204, 204, 204, 204]);
+    expect(storedFiles(dataDir)).toHaveLength(3);
+    const names = readdirSync(join(dataDir, "db", "counters")).map(decodeURIComponent);
+    expect(names).toContain(`telg#${GAME}#${dayKey()}#b.json`);
+  });
+
+  it("caps people's and scripted sessions per game per day whatever the sender, with 204", async () => {
+    const { handler, deps } = await setup({ TELEMETRY_MAX_SESSIONS_PER_GAME_PER_DAY: "2", TELEMETRY_MAX_AUTO_SESSIONS_PER_GAME_PER_DAY: "3" });
+    let ip = 0;
+    const send = (n: number, seq: number, auto: boolean) =>
+      handler(post(sampleTelemetryBatch({ s: sid(n), seq, ...(auto ? { auto: true as const } : {}) }), { "x-forwarded-for": `198.51.100.${++ip}` }));
+    for (const n of [1, 2, 3, 4]) {
+      expect((await send(n, 0, false)).status).toBe(204);
+      expect((await send(n, 1, false)).status).toBe(204);
+    }
+    for (const n of [11, 12, 13, 14, 15]) expect((await send(n, 0, true)).status).toBe(204);
+    const rows = (await deps.storage.listTelemetry(dayKey(), null, 100)).map((t) => `${t.batch.s}:${t.batch.seq}:${t.batch.auto ? "a" : "h"}`);
+    expect(rows.sort()).toEqual(
+      [`${sid(1)}:0:h`, `${sid(1)}:1:h`, `${sid(2)}:0:h`, `${sid(2)}:1:h`, `${sid(11)}:0:a`, `${sid(12)}:0:a`, `${sid(13)}:0:a`].sort(),
+    );
+  });
+
+  it("lowers the global daily cap to 20,000 stored batches and sets the per-game defaults", () => {
+    const c = loadConfig({});
+    expect(c.telemetryMaxPerDay).toBe(20_000);
+    expect(c.telemetryMaxBatchesPerGamePerDay).toBe(6_000);
+    expect(c.telemetryMaxSessionsPerGamePerDay).toBe(300);
+    expect(c.telemetryMaxAutoSessionsPerGamePerDay).toBe(200);
+  });
+
+  it("names the session mark by a keyed hash and still finds a session that began before midnight", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      vi.setSystemTime(new Date("2026-12-14T23:59:50Z"));
+      const { handler, deps, dataDir } = await setup();
+      expect((await handler(post(sampleTelemetryBatch({ s: sid(1) })))).status).toBe(204);
+      const salt = (await import("node:crypto")).createHash("sha256").update(`${await deps.storage.getOrCreateDailySecret("2026-12-14")}|`).digest("hex");
+      const names = readdirSync(join(dataDir, "db", "counters")).map(decodeURIComponent);
+      expect(names).toContain(`telok#${keyedHash(salt, [GAME, "h", sid(1)])}.json`);
+      vi.setSystemTime(new Date("2026-12-15T00:00:20Z"));
+      expect((await handler(post(sampleTelemetryBatch({ s: sid(1), seq: 1 })))).status).toBe(204);
+      expect((await deps.storage.listTelemetry("2026-12-15", null, 10)).map((t) => t.batch.seq)).toEqual([1]);
+      // A session that never began is still dropped after midnight.
+      expect((await handler(post(sampleTelemetryBatch({ s: sid(2), seq: 1 })))).status).toBe(204);
+      expect(await deps.storage.listTelemetry("2026-12-15", null, 10)).toHaveLength(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

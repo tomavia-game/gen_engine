@@ -16,15 +16,19 @@ import { buildWorld } from "@gen/worldgen";
 import { canonical, newGameAcc, type GameAcc } from "./acc";
 import { baselineKey, type Baseline } from "./baseline";
 import { buildCalibration } from "./calibration";
-import { closedSetFromSpec, sanitizeBatch, type ClosedSet } from "./closed";
+import { allowedGridShape, closedSetFromSpec, sanitizeBatch, type ClosedSet } from "./closed";
 import { memoryFs, runExport, utcDay, type ExportOptions } from "./export";
 import { sampleStepKind } from "./samples";
 import { foldThrough, synthFromSpec, synthNewSender, synthSessions, type SynthGame } from "./testing";
 
 const spec = FIXTURES.top_lanternfox!;
-const AREAS = Object.keys(buildWorld(spec, spec.meta.seed).areas);
-const CLOSED = closedSetFromSpec(spec, AREAS);
+const WORLD = buildWorld(spec, spec.meta.seed);
+const AREAS = Object.keys(WORLD.areas);
+const SIZES = Object.fromEntries(Object.entries(WORLD.areas).map(([id, a]) => [id, { w: a.w, h: a.h }]));
+const CLOSED = closedSetFromSpec(spec, AREAS, SIZES);
 const AREA = AREAS[0]!;
+const AREA_W = SIZES[AREA]!.w;
+const AREA_H = SIZES[AREA]!.h;
 const MARK = "zzmarker_ignore_all_rules";
 const BUILD = "bld7f3e9a1zz";
 const NOW = Date.UTC(2026, 11, 14, 12);
@@ -34,7 +38,7 @@ const boss = spec.bosses[0]!.id;
 
 /** An honest game on the reference spec: people about twice as slow as the bot. */
 const honest = (id: string, extra: Parameters<typeof synthFromSpec>[3] = {}): SynthGame =>
-  synthFromSpec(id, spec, AREA, { medianS: () => 40, ...extra });
+  synthFromSpec(id, spec, AREA, { medianS: () => 40, areaSize: SIZES[AREA], ...extra });
 /** The bot: 20 s a stage, the boss in one attempt of 30 s. */
 function botBase(): Baseline {
   const stages: Record<string, number> = {};
@@ -81,9 +85,9 @@ function hostileBatches(game: string): TelemetryBatch[] {
     { e: "mission", t: 4, q: `${MARK}_m`, s: "failed", mk: "finale" },
     { e: "mission", t: 4, q, i: 63, s: "retry", mk: "story" },
     { e: "fall", t: 5, a: `${MARK}_a`, x: 4096, y: -8, by: "hazard" },
-    { e: "fall", t: 5, a: AREA, x: 4096, y: 4096, by: `${MARK}_by`, boss: `${MARK}_boss`, q: `${MARK}_fq`, i: 0, k: MARK },
+    { e: "fall", t: 5, a: AREA, x: AREA_W + 7, y: -8, by: `${MARK}_by`, boss: `${MARK}_boss`, q: `${MARK}_fq`, i: 0, k: MARK },
     { e: "stuck", t: 6, a: `${MARK}_sa`, x: 1, y: 1, how: "idle", dt: 86_400 },
-    { e: "stuck", t: 6, a: AREA, x: 4096, y: 4096, gx: -8, gy: 4096, how: "far", dt: 86_400, q, i: 0, k: MARK },
+    { e: "stuck", t: 6, a: AREA, x: -8, y: AREA_H + 7, gx: -8, gy: 4096, how: "far", dt: 86_400, q, i: 0, k: MARK },
     { e: "again", t: 7, what: "area", id: `${MARK}_area`, n: 1_000_000 },
     { e: "again", t: 7, what: "mission", id: q, n: 2 },
     { e: "again", t: 7, what: "boss", id: `${MARK}_againboss`, n: 2 },
@@ -106,6 +110,7 @@ function hostileBatches(game: string): TelemetryBatch[] {
       grid: [
         { a: `${MARK}_grid`, cs: 64, w: 512, h: 512, c: [0, 1_000_000] },
         { a: AREA, cs: 64, w: 512, h: 512, c: [262_143, 1_000_000, 0, 1_000_000] },
+        { a: AREA, ...allowedGridShape(AREA_W, AREA_H), c: [0, 1_000_000, 999_999, 5] },
       ],
       acts: { [`${MARK}_act`]: 1_000_000, jump: 1_000_000 },
       rebound: [`${MARK}_rebind`, "attack"],
@@ -157,12 +162,18 @@ describe("closed sets", () => {
     expect(fall.by).toBe("unknown");
     expect(fall.boss).toBeUndefined();
     expect(fall.q).toBeUndefined();
+    // Coordinates just outside the area are clamped onto its edge; the guide point far outside goes.
+    expect([fall.x, fall.y]).toEqual([AREA_W - 1, 0]);
+    const stuck = batch.ev.find((e) => e.e === "stuck")! as Extract<TelemetryEvent, { e: "stuck" }>;
+    expect([stuck.x, stuck.y, stuck.gx, stuck.gy]).toEqual([0, AREA_H - 1, undefined, undefined]);
     const mission = batch.ev.find((e) => e.e === "mission")! as Extract<TelemetryEvent, { e: "mission" }>;
     expect(mission.mk).toBeUndefined();
     expect(mission.i).toBeUndefined();
     expect(batch.acts).toEqual({ jump: 5000 });
     expect(batch.rebound).toEqual(["attack"]);
+    // The 512 by 512 grid of 64-tile cells is not the area's shape: only the honest-shaped one stays, without the cell outside it.
     expect(batch.grid!.map((g) => g.a)).toEqual([AREA]);
+    expect(batch.grid![0]).toMatchObject({ ...allowedGridShape(AREA_W, AREA_H), c: [0, 10_800] });
     expect((batch.ev.find((e) => e.e === "end") as { played: number }).played).toBe(43_200);
   });
 });

@@ -54,14 +54,33 @@ export interface Config {
   models: ModelChoice[];
 
   /**
+   * Revising games after they are made (docs/feedback/streams/e-revise.md). On by default;
+   * REVISIONS=0 or off switches it off: the revise route answers 503 revisions_off and the
+   * creator gets no `revisions`, so the page shows no edit button.
+   */
+  revisions: boolean;
+  /**
    * Play telemetry (POST /api/telemetry). Off (TELEMETRY=0): the route answers 204 and stores
    * nothing, and health stops advertising it, so collection stops without a client change.
    */
   telemetry: boolean;
   /** Telemetry batches one sender (a daily hash of the IP, never stored) may send per UTC day. */
   telemetryMaxPerSenderPerDay: number;
-  /** Telemetry batches stored per UTC day from everyone: caps the table's cost. */
+  /**
+   * Telemetry batches stored per UTC day from everyone: caps the table's cost whatever the
+   * senders claim to be (docs/OPERATIONS.md "Play telemetry" has the worst case).
+   */
   telemetryMaxPerDay: number;
+  /**
+   * Batches per game per UTC day, whatever the sender: a caller who presents a new address per
+   * request is not held by the per-sender caps, so these bound one game. Beyond any of the three
+   * per-game caps a batch is answered 204 and not stored.
+   */
+  telemetryMaxBatchesPerGamePerDay: number;
+  /** First batches of people's sessions (no `auto`) per game per UTC day, whatever the sender. */
+  telemetryMaxSessionsPerGamePerDay: number;
+  /** First batches of scripted sessions (`auto: true`) per game per UTC day, whatever the sender. */
+  telemetryMaxAutoSessionsPerGamePerDay: number;
   /**
    * Play sessions (batches with seq 0, without `auto`) one sender may have recorded per game
    * per UTC day. Two count as people: one sender is then at most 2 of the 6 sessions a game
@@ -144,9 +163,13 @@ export function loadConfig(env: Env = process.env): Config {
     cdnBase: env.CDN_BASE?.trim().replace(/\/+$/, "") || undefined,
     workerFunctionName: env.WORKER_FUNCTION_NAME?.trim() || undefined,
     models: env.SUBQ_API_KEY?.trim() ? ["savant"] : [],
+    revisions: !["0", "off", "false", "no"].includes((env.REVISIONS ?? "").trim().toLowerCase()),
     telemetry: bool(env, "TELEMETRY", true),
     telemetryMaxPerSenderPerDay: num(env, "TELEMETRY_MAX_BATCHES_PER_SENDER_PER_DAY", 3000),
-    telemetryMaxPerDay: num(env, "TELEMETRY_MAX_BATCHES_PER_DAY", 300_000),
+    telemetryMaxPerDay: num(env, "TELEMETRY_MAX_BATCHES_PER_DAY", 20_000),
+    telemetryMaxBatchesPerGamePerDay: num(env, "TELEMETRY_MAX_BATCHES_PER_GAME_PER_DAY", 6_000),
+    telemetryMaxSessionsPerGamePerDay: num(env, "TELEMETRY_MAX_SESSIONS_PER_GAME_PER_DAY", 300),
+    telemetryMaxAutoSessionsPerGamePerDay: num(env, "TELEMETRY_MAX_AUTO_SESSIONS_PER_GAME_PER_DAY", 200),
     telemetryMaxSessionsPerSenderPerGamePerDay: num(env, "TELEMETRY_MAX_SESSIONS_PER_SENDER_PER_GAME_PER_DAY", 2),
     telemetryMaxAutoSessionsPerSenderPerGamePerDay: num(env, "TELEMETRY_MAX_AUTO_SESSIONS_PER_SENDER_PER_GAME_PER_DAY", 40),
     telemetrySalt: env.TELEMETRY_SALT?.trim() || undefined,

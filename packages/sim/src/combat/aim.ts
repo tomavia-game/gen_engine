@@ -110,6 +110,7 @@ const assistQ: Entity[] = [];
  * pylon. Never through walls. Side view keeps its eight-way aim; the `auto` mode already locks.
  */
 function softLock(g: Game, dir: number, range: number): number {
+  if (FEEL.aimAssistDeg <= 0) return dir;
   const p = g.player;
   const r = Math.max(4, range);
   const c = Math.cos(dir);

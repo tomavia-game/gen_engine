@@ -6,6 +6,8 @@
  */
 import type { HowCtx } from "../../guide/registry";
 import { registerHow } from "../../guide/registry";
+import { rideWords } from "../../guide/ride";
+import { capitalize } from "../../guide/words";
 import { registerTodoSource } from "../tutorial/todo";
 import { city, jobDef } from "./data";
 import { cityTodo } from "./todo";
@@ -15,7 +17,10 @@ function job(h: HowCtx): string {
   const run = city(g).run;
   if (run && (!h.o?.ref || run.job === h.o.ref)) return "Follow each step to its marker. Press {option} on foot to stop the job.";
   const def = h.o?.ref ? jobDef(g, h.o.ref) : undefined;
-  if (def && !def.at && def.vehicle) return "Get in the vehicle and press {option} to start the job, then follow each step to its marker.";
+  if (def && !def.at && def.vehicle) {
+    const w = rideWords(g, def.vehicle);
+    return `${capitalize(w.getIn)} the ${w.noun} and press {option} to start the job, then follow each step to its marker.`;
+  }
   return "Stand at the sign and press {option} to start the job, then follow each step to its marker.";
 }
 
