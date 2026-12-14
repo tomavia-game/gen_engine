@@ -20,6 +20,7 @@ import { timed, type Run } from "../stages/context";
 import { entitySlots, type SlotNeed } from "./slots";
 import { allNeeds, referencedAssets, resolveNeeds, type Candidate } from "./offline";
 import { figureOf, fitsFigure, isCastSlot } from "./figure";
+import { resolveStateSlots } from "./states";
 
 export const STYLE_BIBLE =
   "Hand-painted storybook 2D game art: soft gouache and watercolor texture, clean readable silhouette, thin dark warm-brown ink outline of even weight, gentle three-tone shading with light from the upper left, rich slightly muted colors. No text, no watermark, no ground shadow, no scenery.";
@@ -288,6 +289,8 @@ export class AssetJob {
       slots.titlecard = tc.slot;
       extra.push(tc.asset);
     }
+    // State visuals (stream B): fx:* and the directional class wrecks, offline, after every other slot.
+    resolveStateSlots(spec, this.manifest, slots);
     const resolved: ResolvedAssets = { base: this.run.host.cdnBase, slots, assets: referencedAssets(this.manifest, slots, extra) };
     if (worldError) this.run.notes.push(`world slots unavailable: buildWorld failed (${worldError})`);
     return { resolved, spec: applyToSpec(spec, resolved), ...(worldError ? { worldError } : {}) };
