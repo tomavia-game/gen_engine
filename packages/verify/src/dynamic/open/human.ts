@@ -8,7 +8,8 @@
  *    one person (one `Human`, so what they learn on one try counts on the next) as a chain of attempts up
  *    to their patience, on `HUMAN_SEEDS` bot seeds, and judged against `HUMAN_PASS[difficulty]`.
  * 2. Steering: a boss outside the window has its health and damage multipliers steered from the mid-bot
- *    balance toward it with the profile (a harder boss is kept only when the mid bot still wins it).
+ *    balance toward it with the profile (the regional `steerHumanBoss`: a harder boss need not fall to the mid bot,
+ *    the profile's own wins at those numbers are the proof; "too hard" only at the floors, a cut search is unproven).
  * 3. Pace: timers, nightfall and hunger are checked against a person's pace without replaying the game.
  *    The bot's recorded seconds per stage (pace.ts) are scaled per kind of time: travel by the profile's
  *    detour and lapses, fighting by its attack rate against the bot's, plus reading each new instruction.
@@ -25,7 +26,7 @@ import { createSim } from "@gen/sim";
 import type { FightSample } from "../balance";
 import { Human } from "../human/human";
 import type { FightOptions, HumanFight } from "../human/fight";
-import { judgeBoss, leanDir, steerHumanBoss, triesToMeasure } from "../human/judge";
+import { judgeBoss, leanDir, steerHumanBoss, triesToMeasure, type HumanBossBalance } from "../human/judge";
 import { issue } from "../shared";
 import { OpenBot, type BossStart } from "./bot";
 import { missionDirector } from "./director";
@@ -79,12 +80,13 @@ export function humanOpenFight(spec: GameSpec, world: BuiltWorld, start: BossSta
   const tries = o.tries ?? profile.bossTries;
   let cut: HumanFight["cut"];
   for (let i = 0; i < tries; i++) {
-    // Cut by the clock or the simulated-time purse: incomplete, and not to be judged as lost (human/fight.ts).
-    if (i > 0 && o.deadline !== undefined && performance.now() > o.deadline) {
+    // Cut by the clock or the simulated-time purse: incomplete, and not to be judged as lost. A seed's first attempt
+    // included, as in human/fight.ts (code review 5, M4): a chain with no attempt is cut, never judged.
+    if (o.deadline !== undefined && performance.now() > o.deadline) {
       cut = "clock";
       break;
     }
-    if (i > 0 && o.purse && o.purse.seconds <= 0) {
+    if (o.purse && o.purse.seconds <= 0) {
       cut = "purse";
       break;
     }
@@ -345,7 +347,8 @@ export function openHumanPass(a: OpenHumanArgs, budgetMs: number): OpenHumanResu
       const seeds = probe ? 1 : nSeeds;
       const bal = { ...balance, [`${start.ref}.hp`]: hp, [`${start.ref}.damage`]: dmg };
       for (let j = 0; j < seeds; j++) {
-        if (j > 0 && (purse.seconds <= 0 || performance.now() > deadline)) break;
+        // A seed the purse (or the clock) leaves no attempt for is still played to that point: humanOpenFight returns it
+        // as a cut chain, so the judgement knows a seed is missing (code review 5, M4) instead of judging the rest alone.
         // Seeds still to come cannot change the verdict: they need not be fought.
         if (j >= 2 && settled(start.ref, out, seeds, pass, limit)) break;
         out.push(humanOpenFight(spec, world, start, bal, profile, firstSeed * 1009 + j + 1, {
@@ -359,11 +362,13 @@ export function openHumanPass(a: OpenHumanArgs, budgetMs: number): OpenHumanResu
     let hp = base.hp;
     let dmg = base.dmg;
     let before: HumanBossResult;
+    let steeredOut: HumanBossBalance | undefined;
     if (a.steer === false) {
       res = before = judgeBoss(start.ref, measure(hp, dmg), pass, limit);
     } else {
       const out = steerHumanBoss(start.ref, balance, measure, pass, limit, { rounds: HUMAN_OPEN.steer.rounds, deadline, purse });
       ({ result: res, before } = out);
+      steeredOut = out;
       hp = out.hp;
       dmg = out.damage;
       // A boss made harder than the mid bot's balance (a tough game leaning easy) need not fall to the mid bot: the
@@ -379,12 +384,18 @@ export function openHumanPass(a: OpenHumanArgs, budgetMs: number): OpenHumanResu
     bosses.push(res);
     const who = whoWords(profile.id);
     const n = Math.max(1, last.length);
-    measured = Math.min(measured, last.length || nSeeds);
+    measured = Math.min(measured, res.judged ?? (last.length || nSeeds));
     const said = `${who} over ${n} seed${n === 1 ? "" : "s"}: usually won on try ${res.tries}, ${Math.round(res.wonShare * 100)}% of seeds won within ${limit} tries`;
     if (steered[`${start.ref}.hp`] !== undefined || steered[`${start.ref}.damage`] !== undefined) {
       issues.push(issue("human.balanced", path, `For ${who} (${d}) ${name} was ${before.verdict} (usual try ${before.tries}); now health x${hp}, damage x${dmg}: ${res.verdict}, usual try ${res.tries}.`));
     }
-    if (res.verdict === "hard") {
+    if (res.verdict === "unproven") {
+      // Not "too hard" and not fine: the purse cut seeds, or the search for easier numbers (code review 5, B1, M4).
+      const share = Math.round(spent0);
+      issues.push(issue("human.unproven", path, steeredOut?.measuredHard
+        ? `${name} was not proven too hard for ${who}: at health x${hp} and damage x${dmg} it won ${Math.round(res.wonShare * 100)}% of ${res.judged ?? n} seeds within ${limit} tries, but ${steeredOut.cut === "rounds" ? `the search used all its ${steeredOut.rounds} rounds` : steeredOut.cut === "stall" ? "a step that eased it changed nothing" : `the budget of simulated fighting time (${share} s for this boss) ended the search`}; easier numbers were not tried.`
+        : `${name} was only partly tested for ${who}: ${res.judged ?? 0} of ${nSeeds} seeds finished their tries; the budget of simulated fighting time (${share} s for this boss) cut the rest before they had won.`));
+    } else if (res.verdict === "hard") {
       issues.push(issue("human.boss_hard", path, `${name} is too hard for a ${d} game: ${said}.`, `Lower ${name}'s toughness or attack power, or give the player a stronger weapon or heals before the fight.`));
     } else if (res.verdict === "trivial") {
       issues.push(issue("human.boss_trivial", path, `${name} is too easy for a ${d} game: ${said}, losing ${res.hpLostPct}% health.`, `Raise ${name}'s toughness or attack power.`));
