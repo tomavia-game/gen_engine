@@ -36,6 +36,7 @@ import { ROOM_H, buildTerrain, type TerrainBuild } from "./terrain";
 import { TexBridge, blobCanvas, markerCanvas, particleAtlas } from "./textures";
 import { Weather3 } from "./weather";
 import { OpenWorld3D } from "./open/OpenWorld3D";
+import { parkOnLeave, parkedFate } from "./open/park";
 import { CameraRig } from "./open/rig";
 import { projectPoint } from "./project";
 import { ViewModel } from "./viewmodel";
@@ -53,6 +54,10 @@ interface AreaScene {
 }
 
 const DARKNESS: Record<string, number> = { day: 0, dusk: 0.15, interior: 0.3, eerie: 0.5, night: 0.65, dark: 1 };
+/** #132: how dark the cut back to a kept open world starts (it fades in from there; never a black frame). */
+const RESUME_FADE = 0.5;
+/** How far toward black a room's surround is taken from the palette's shadow. */
+const ROOM_SURROUND_DARK = 0.7;
 
 export class Renderer3D implements Renderer {
   private r!: THREE.WebGLRenderer;
@@ -67,6 +72,18 @@ export class Renderer3D implements Renderer {
   private cam: Cam3 = new Cam3();
   /** The open-world scene while the current area has `open` (docs/OPENWORLD.md, R1). */
   open: OpenWorld3D | null = null;
+  /**
+   * Issue #132: the open world kept, out of the scene and not updated, while the player is inside one
+   * of its buildings (open/park.ts), with the texture generation its art is tagged with. Walking out
+   * puts it back on the next frame; rebuilding it took seconds of black view while the sim ran on.
+   */
+  private parked: { open: OpenWorld3D; scene: AreaScene; gen: number } | null = null;
+  /** The texture generation the open world on screen was built at (its art carries it). */
+  private openGen = 0;
+  /** Bumped by every setArea: an older call still loading gives way to a newer one. */
+  private areaSeq = 0;
+  /** Build every chunk within the radius around the player (not the area's start) on the next frame. */
+  private flushPlayer = false;
   private post!: Post3;
   private lighting!: Lighting;
   private particles!: Particles;
@@ -206,7 +223,7 @@ export class Renderer3D implements Renderer {
   }
 
   private build(area: Area): void {
-    this.teardownArea();
+    this.teardownArea(area);
     this.tex.gen++;
     const ctx = makeCtx({ spec: this.spec, lib: this.lib, tex: this.tex, shared: this.shared, quality: this.quality }, area);
     if (area.open) return this.buildOpen(area, ctx);
@@ -223,8 +240,11 @@ export class Renderer3D implements Renderer {
       ...glows.build(this.shared, { lean: 1, castShadow: false, seeThru: false, glow: true }),
     ];
     this.lighting.set(ctx.palette, area.lighting);
-    const sky = new Sky3(ctx, this.lighting.preset);
-    this.scene.add(sky.group, terrain.group, staticBlobs.mesh, ...batches);
+    // A room of an open world has no sky and no backdrop rings around it: from above, the rings'
+    // painted landscape read as floor running on past the walls (stream K); it sits in the dark.
+    const sky = area.parent ? null : new Sky3(ctx, this.lighting.preset);
+    if (sky) this.scene.add(sky.group);
+    this.scene.add(terrain.group, staticBlobs.mesh, ...batches);
     this.cur = { area, ctx, terrain, sky, batches, staticBlobs, lights };
     this.lightingId = area.lighting;
     this.applyAtmosphere(ctx);
@@ -252,6 +272,14 @@ export class Renderer3D implements Renderer {
       spec: this.spec, world: this.world, area, lib: this.lib, tex: this.tex, shared: this.shared, quality: this.quality,
       lighting: this.lighting, blobs: this.blobs, fx: this.fx, glowTex: this.glowTex, anisotropy: Math.min(8, this.r.capabilities.getMaxAnisotropy()),
     });
+    this.openGen = this.tex.gen;
+    const staticBlobs = new BlobLayer(this.blobTex, 16, new THREE.Color(hex(ctx.palette.shadow)).multiplyScalar(0.3), 0.015);
+    this.attachOpen(open, { area, ctx, terrain: null, sky: null, batches: [], staticBlobs, lights: [] });
+  }
+
+  /** Put an open world on screen: a new one, or the one kept while the player was indoors (#132). */
+  private attachOpen(open: OpenWorld3D, scene: AreaScene): void {
+    const { area, ctx } = scene;
     this.open = open;
     const ground = (x: number, y: number) => open.ground(x, y);
     this.blobs.ground = ground;
@@ -259,9 +287,8 @@ export class Renderer3D implements Renderer {
     this.weatherPs.ground = ground;
     this.cam = open.cam;
     this.cam.resize(this.cssW, this.cssH);
-    const staticBlobs = new BlobLayer(this.blobTex, 16, new THREE.Color(hex(ctx.palette.shadow)).multiplyScalar(0.3), 0.015);
     this.scene.add(open.group);
-    this.cur = { area, ctx, terrain: null, sky: null, batches: [], staticBlobs, lights: [] };
+    this.cur = scene;
     this.lightingId = area.lighting;
     this.lighting.set(ctx.palette, "day");
     this.scene.fog = open.fogObj;
@@ -281,12 +308,35 @@ export class Renderer3D implements Renderer {
     u.uCon!.value = ctx.palette.contrast * 1.02;
     (u.uShadow!.value as THREE.Color).set(hex(ctx.palette.shadow));
     u.uVignette!.value = 0.22;
-    const st = area.anchors.start ?? { x: area.w / 2, y: area.h / 2 };
-    open.flush(st.x, st.y);
+    // The chunks around the player are built on the first frame, where the player is (a door, a
+    // loaded save), not around the area's start: the street at the door is there on that frame.
+    this.flushPlayer = true;
     // The yaw carries over from an interior (walking out keeps the view).
     if (this.lastYaw !== null) (open.cam.yaw = this.lastYaw), (open.cam.carried = true);
     open.setCameraMode(this.cameraMode);
     this.needSnap = true;
+  }
+
+  /** #132: back out of a building: the room goes, the kept open world comes back as it was. */
+  private resumeOpen(): void {
+    const p = this.parked!;
+    this.parked = null;
+    this.teardownArea();
+    // The street's art is tagged with the world's generation; what only the room used is let go.
+    this.tex.gen = p.gen;
+    this.tex.sweepAbove(p.gen);
+    this.openGen = p.gen;
+    p.open.resume();
+    this.attachOpen(p.open, p.scene);
+  }
+
+  /** #132: the kept open world is not coming back (a save loaded elsewhere, another region): free it. */
+  private dropParked(): void {
+    const p = this.parked;
+    if (!p) return;
+    this.parked = null;
+    p.open.dispose();
+    p.scene.staticBlobs.dispose();
   }
 
   /** The yaw of the rig the last area used, carried into the next one. */
@@ -346,13 +396,17 @@ export class Renderer3D implements Renderer {
       return;
     }
     const p = this.lighting.preset;
+    // A room of an open world sits in a dark surround (no floor past its walls, terrain.ts), and its
+    // far corners fade into that dark rather than into an outdoor haze.
+    const fogColor = ctx.area.parent ? new THREE.Color(mix(hex(ctx.palette.shadow), 0x000000, ROOM_SURROUND_DARK)) : this.lighting.fogColor;
     // Fog distances are measured from the focus (the camera sits `dist` away), so the player is never in the haze.
-    this.scene.fog = new THREE.Fog(this.lighting.fogColor, this.cam.dist + p.fogNear, this.cam.dist + p.fogFar);
-    this.scene.background = this.lighting.fogColor.clone();
+    this.scene.fog = new THREE.Fog(fogColor, this.cam.dist + p.fogNear, this.cam.dist + p.fogFar);
+    this.scene.background = fogColor.clone();
     this.entities?.setEnv(this.entEnv(ctx.area));
   }
 
-  private teardownArea(): void {
+  /** Take the current area off the screen; an open world the player leaves for one of its rooms is kept (#132). */
+  private teardownArea(next?: Area): void {
     if (!this.cur) return;
     if (this.rig) this.lastYaw = this.rig.yaw;
     if (this.roomRig) {
@@ -364,8 +418,14 @@ export class Renderer3D implements Renderer {
     const c = this.cur;
     c.terrain?.dispose();
     c.sky?.dispose();
+    let kept = false;
     if (this.open) {
-      this.open.dispose();
+      if (next && parkOnLeave(c.area, next)) {
+        this.dropParked();
+        this.open.park();
+        this.parked = { open: this.open, scene: c, gen: this.openGen };
+        kept = true;
+      } else this.open.dispose();
       this.open = null;
       this.blobs.ground = this.particles.ground = this.weatherPs.ground = null;
       this.fx.number = (x, y, z, v, col, big) => this.numbers.add(x, y, z, v, col, big);
@@ -373,7 +433,7 @@ export class Renderer3D implements Renderer {
       this.cam.resize(this.cssW, this.cssH);
       this.ground.constant = 0;
     }
-    c.staticBlobs.dispose();
+    if (!kept) c.staticBlobs.dispose();
     for (const b of c.batches) {
       b.removeFromParent();
       const m = b as THREE.InstancedMesh;
@@ -386,17 +446,35 @@ export class Renderer3D implements Renderer {
   }
 
   async setArea(area: Area): Promise<void> {
-    if (this.cur?.area.id === area.id) return;
+    const seq = ++this.areaSeq;
+    if (this.cur?.area.id === area.id) {
+      // Back to the area on screen before an older change landed: that one gives way (below).
+      this.fadeTarget = 0;
+      return;
+    }
+    // #132: walking out of a building to the open world kept meanwhile: it is on screen this frame,
+    // behind a short fade in, with nothing to rebuild or reload while the sim runs on.
+    if (this.parked && parkedFate(this.parked.scene.area.id, area) === "resume") {
+      this.resumeOpen();
+      this.lib.retainOnly(areaSlotKeys(this.spec, area));
+      this.fadeAmt = Math.min(this.fadeAmt, RESUME_FADE);
+      this.fadeTarget = 0;
+      return;
+    }
     this.fadeTarget = 1;
     const load = this.lib.preload(areaSlotKeys(this.spec, area));
     const t0 = performance.now();
     while (this.fadeAmt < 0.98 && performance.now() - t0 < 400) await new Promise((r) => setTimeout(r, 16));
     await load;
-    if (this.destroyed) return;
+    if (this.destroyed || seq !== this.areaSeq) return;
+    if (this.parked && parkedFate(this.parked.scene.area.id, area) === "drop") this.dropParked();
     this.build(area);
-    // Only this area's art (and the player's) stays resident, on the CPU and the GPU.
-    this.lib.retainOnly(areaSlotKeys(this.spec, area));
-    this.tex.sweep(this.tex.gen);
+    // Only this area's art (and the player's) stays resident, on the CPU and the GPU; and, while the
+    // player is inside one of its buildings, the open world's (#132).
+    const keep = areaSlotKeys(this.spec, area);
+    if (this.parked) for (const k of areaSlotKeys(this.spec, this.parked.scene.area)) keep.add(k);
+    this.lib.retainOnly(keep);
+    this.tex.sweep(this.parked ? this.parked.gen : this.tex.gen);
     this.fadeTarget = 0;
   }
 
@@ -462,6 +540,12 @@ export class Renderer3D implements Renderer {
     // Driving: the camera follows the vehicle as drawn this frame.
     const drive = open ? open.vehicles.pose(open.playerVehicle(state)) : null;
     if (drive) pp = { x: drive.x, y: drive.y, z: 0 };
+    // #132: the first frame of an open world builds everything within the radius where the player
+    // stands, so the street at a door (or a loaded save) is drawn on it; the streamer keeps up after.
+    if (open && this.flushPlayer && state.areaId === area.id) {
+      open.flush(pp.x, pp.y);
+      this.flushPlayer = false;
+    }
     const gz = open ? open.stand(pp.x, pp.y) : 0;
     // Clamp hard only inside locked rooms (dungeon rooms, arenas, boss fights); elsewhere the area edge is soft.
     const room = state.roomId ? area.rooms.find((r) => r.id === state.roomId) : undefined;
@@ -567,7 +651,8 @@ export class Renderer3D implements Renderer {
     const i = this.r.info;
     this.info = {
       calls: i.render.calls, triangles: i.render.triangles, textures: i.memory.textures, geometries: i.memory.geometries,
-      texMB: +(((this.tex?.bytes ?? 0) + (this.open?.stats.texBytes ?? 0)) / 1048576).toFixed(1),
+      // A world kept while the player is indoors (#132) still holds its art: counted.
+      texMB: +(((this.tex?.bytes ?? 0) + ((this.open ?? this.parked?.open)?.stats.texBytes ?? 0)) / 1048576).toFixed(1),
     };
   }
 
@@ -649,6 +734,7 @@ export class Renderer3D implements Renderer {
     if (this.onRestored) this.canvas?.removeEventListener("webglcontextrestored", this.onRestored);
     try {
       this.teardownArea();
+      this.dropParked();
       this.entities?.dispose();
       this.particles?.dispose();
       this.weatherPs?.dispose();

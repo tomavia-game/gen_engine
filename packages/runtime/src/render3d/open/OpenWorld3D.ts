@@ -1067,7 +1067,39 @@ export class OpenWorld3D {
     return this.streamer.within(x, y, this.radius).filter((i) => !this.streamer.isHeld(i)).length;
   }
 
+  /** The effect hooks this world put on the shared Fx3 while it is parked (null when it is not). */
+  private parkedHooks: Pick<Fx3, (typeof FX_HOOKS)[number]> | null = null;
+
+  /**
+   * Issue #132: the player went into one of this world's buildings. The world is kept (chunks, art,
+   * vehicles, everything built) but leaves the scene and lets go of the shared effects, so a blast
+   * indoors neither scorches the street nor asks this world's vehicles; `resume` undoes both and
+   * leaving the building shows the street on the next frame, with nothing to rebuild or reload.
+   */
+  park(): void {
+    if (this.parkedHooks) return;
+    const fx = this.o.fx;
+    this.parkedHooks = Object.fromEntries(FX_HOOKS.map((k) => [k, fx[k]])) as Pick<Fx3, (typeof FX_HOOKS)[number]>;
+    fx.vehicleAt = fx.vehicleKind = fx.onScorch = fx.noWater = fx.onSkid = fx.vehicleShape = null;
+    if (fx.art === this.fxArt) fx.art = null;
+    fx.ownVehicle = () => -1;
+    this.group.removeFromParent();
+  }
+
+  /** Issue #132: back from a building: the effect hooks come back (the caller puts the group in the scene). */
+  resume(): void {
+    const h = this.parkedHooks;
+    if (!h) return;
+    this.parkedHooks = null;
+    Object.assign(this.o.fx, h);
+  }
+
+  get parked(): boolean {
+    return this.parkedHooks !== null;
+  }
+
   dispose(): void {
+    this.parkedHooks = null;
     for (const i of [...this.chunks.keys()]) this.disposeChunk(i);
     this.cardsDirty = true;
     this.cardAge = 1;
@@ -1105,6 +1137,9 @@ export class OpenWorld3D {
     this.group.removeFromParent();
   }
 }
+
+/** The hooks on the shared effects (fx.ts) an open world sets for itself, taken back while it is parked. */
+const FX_HOOKS = ["vehicleAt", "vehicleKind", "onScorch", "noWater", "onSkid", "vehicleShape", "ownVehicle", "art"] as const;
 
 /** D2: the far plane of a horizon camera for a fog that is fully opaque at `fogFar` tiles: just beyond it, in whole tiles. */
 export function horizonFar(fogFar: number): number {
