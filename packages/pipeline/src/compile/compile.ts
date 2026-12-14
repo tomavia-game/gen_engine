@@ -31,6 +31,7 @@ import { closeMissions, finaleOnlyWins, missionMeta, missionQuests, openOrphanGa
 import { carryShopHeals, closeSandbox, closeSurvival, tierPrice } from "./open/closure";
 import { settleAmmo } from "./open/ammo";
 import { dropRouteToGiver, settleHeldCollects, splitSiblingActivates } from "./open/sense";
+import { settleMetStages } from "./open/met";
 import { settleItemNames, settlePlaceNames } from "./open/names";
 import { fixSeals, raiseSupply, sealFinale, sealPromised } from "./open/seals";
 import { alignToolLadder } from "./open/tiers";
@@ -754,8 +755,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     const home = ensureHome(c, ctx, regions, start, fix);
     const open = openBlock(c, ctx, { vehicles, factions }, home);
     // A mission that opens by going where it is offered loses that stage (issue #78).
-    dropRouteToGiver(quests, { npcs, regions }, fix);
-    closeMissions(quests, ctx, { spec: { npcs, regions, items, enemies, bosses, objects, start, player, vehicles, dialogues }, home, startVehicle: open.startVehicle,
+    dropRouteToGiver(quests, { npcs, regions, rules }, fix);
+    closeMissions(quests, ctx, { spec: { npcs, regions, items, enemies, bosses, objects, start, player, vehicles, dialogues, rules }, home, startVehicle: open.startVehicle,
       ...(blocks.length ? { drops: new Set(blocks.filter((b) => b.abundance > 0).flatMap((b) => b.drops.map((d) => d.item))), crafted: new Set(recipes.map((r) => r.item)) } : {}) }, fix);
     // A district the story says a mission opens is sealed behind the flag that mission sets (issue #22).
     sealPromised(regions, start, quests, npcs, fix);
@@ -765,12 +766,12 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     settleRecipeInputs({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks }, fix, animalGives(c, ctx, items));
     settleMissionItems({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks }, home, fix, animalGives(c, ctx, items, true));
     settleChoices({ quests, npcs, dialogues } as Parameters<typeof settleChoices>[0], fix);
-    settleStages({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks, factions, vehicles, dialogues, open } as Parameters<typeof settleStages>[0], fix);
+    settleStages({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks, factions, vehicles, dialogues, open, rules } as Parameters<typeof settleStages>[0], fix);
     // The survival tool ladder meets rung by rung once the seals are final: each needed tool can be made from what
     // the tier below mines in the districts open by then (issue #34; the closure only broke the first rung).
     if (blocks.length) for (const m of alignToolLadder({ items, npcs, quests, player, start, regions, blocks, recipes, rules, objects })) fix(m);
     // "Ring the 3 Calm Bells" is each bell once, not the first bell three times (issue #84).
-    splitSiblingActivates(quests, objects, fix);
+    splitSiblingActivates(quests, objects, fix, rules);
     // Gates nothing opens: the opener goes to the mission before the first one that needs the way, or the gate goes.
     openOrphanGates({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks, dialogues, rules } as Parameters<typeof openOrphanGates>[0], fix);
     // The place the story ends in is shut until the story opens it; a key opens something or is a plain item.
@@ -1102,6 +1103,9 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   if (ow) settleAmmo(spec as unknown as GameSpec, fix);
   // A collect stage met before it begins (the currency, an item held from the start) is dropped (issue #83).
   if (ow) settleHeldCollects(spec as unknown as GameSpec, fix);
+  // Other stages met before they begin (a reach of where the stage before ended, a talk that was the hand-over before
+  // it, a collect of what the mission handed over, a boss or district already done) go; some are made acts (open/met.ts).
+  if (ow) settleMetStages(spec as unknown as GameSpec, fix);
   // Two places of one game never share a name (issue #79).
   if (ow) settlePlaceNames(spec as unknown as GameSpec, fix);
   // Two items never share a name in singular and plural (issue #111).

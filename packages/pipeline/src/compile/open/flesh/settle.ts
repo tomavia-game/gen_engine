@@ -22,6 +22,7 @@ import { CREATURES, ECONOMY, JOBS, PROPERTY, type Action, type Cond, type GameSp
 import { fittingEvents } from "./fit";
 import { lootFor, isStreet } from "./build";
 import type { OpenCtx } from "../context";
+import { stageRemoved } from "../stagedrop";
 
 type Fix = (m: string) => void;
 const TAMABLE = new Set(["herd", "pet", "steed"]);
@@ -72,6 +73,7 @@ function replaceStage(spec: GameSpec, q: Quest, si: number, why: string, fix: Fi
   const st = q.stages[si]!;
   if (q.stages.length > 1) {
     q.stages.splice(si, 1);
+    for (const m of stageRemoved(spec.rules, q.id, si, "before")) fix(m);
     fix(`mission ${q.id}: stage ${si + 1} (${st.objective.type}) dropped: ${why}`);
     return si - 1;
   }
