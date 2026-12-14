@@ -267,3 +267,13 @@ Milestone 2 (about 17:00 UTC), in the lead's order:
 - #63, second half: when the title card refuses the hero's library sprite (`cardHeroMismatch`), the hero counts as a poor fit in `spriteQueue` and is generated from the same look tags. On the library before this round's art all three study heroes are generated; on today's library the librarian and the scarecrow find fitting sprites and no image is spent. Not covered: the card refuses one sprite and the matcher then picks another that passes.
 - Not done: painted fire and smoke flipbooks in the open-world fire (needs both renderers and `DRAWN_FX` in one commit).
 
+
+### Milestone 2, flipbooks and the base proofs merged (12:25 UTC)
+
+`visuals-m2-proofs` and `visuals-m2-flipbooks` are merged, then the integration head (tip `de2d9a1b`, pushed). On the merged tree: spec, runtime and pipeline typechecks clean; runtime, pipeline, spec and verify visuals 205 files, 2924 passed, 2 skipped. No paid call was made.
+
+- Painted fire and smoke: both open-world renderers now draw the library's fire and smoke flipbooks on a smoking and a burning vehicle (`fxArt.ts`, `flipSprites.ts`, the 2D `vehfx.ts`), and fall back to the procedural flame and puffs when the library has none. `DRAWN_FX.open` gained `fire` and `smoke` in the same commit, so `vehicle.smoking` and `vehicle.burning` count as matched in open worlds; stream A's matched column moves again and A is told. Proof: `b-visuals/flipbooks/` holds each stage with and without the art in chase, overhead and 2D; the state flow with `--fire-art` passes every step (the worker's run), draw calls 81 to 83.
+- #61 and #63 proofs (`proof61.test.ts`, `proof63.test.ts`): 5 pass on this branch; the worker reports both fail by assertion on the base `f6758bc6`. J is told.
+- The merge of the integration head conflicted only in `docs/feedback/FLOWS.md` (the `state` row, two versions of B's own text); B's newer row is kept.
+- Weak: the test run above was made with that doc conflict still unresolved in the tree (no code differed); painted smoke is heavy in 2D at the smoking stage; the overhead camera shows the flame small.
+- Still owed for Milestone 2: the sky between islands (K's six points not received at 12:25) and the decision on `PIPELINE_STATE_IMAGES` once A's ranking exists.
