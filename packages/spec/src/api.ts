@@ -205,7 +205,11 @@ export interface StartJobRequest {
  * call, and it is not one of the game's revisions.
  */
 export interface SaveControlsRequest {
-  editToken: string;
+  /**
+   * Sent in the `x-edit-token` header; a body value is ignored (code review 5: the token stays
+   * out of logged request bodies and URLs). Optional and kept only so older callers still type.
+   */
+  editToken?: string;
   /** Sparse, as `GameSpec.controls`; an empty object puts the game back on the engine's defaults. */
   controls: import("./controls").ControlsSpec;
 }

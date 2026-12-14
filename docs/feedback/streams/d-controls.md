@@ -70,7 +70,7 @@ Bindings are static tables in `packages/runtime/src/input/bindings.ts` (classic)
 
 ### After generation, for the creator
 
-`POST /api/games/:id/controls { editToken, controls }`: validates against the game's kind, loads the newest bundle of the game, replaces `spec.controls` and publishes the result as the next version through stream F's publish function. No model call; not a revision. Until F's function lands, a stub of the same shape lives in `packages/server/src/controls/publish-stub.ts`: `publishVersion(deps, game, bundle, { reason: "controls" }) -> StoredGame`. The play page's creator area gets one button, "Save as this game's controls", next to E's Revise entry.
+`POST /api/games/:id/controls { controls }` with the edit token in the `x-edit-token` header (only there since code review 5): validates against the game's kind, loads the newest bundle of the game, replaces `spec.controls` and publishes the result as the next version through stream F's publish function. No model call; not a revision. Until F's function lands, a stub of the same shape lives in `packages/server/src/controls/publish-stub.ts`: `publishVersion(deps, game, bundle, { reason: "controls" }) -> StoredGame`. The play page's creator area gets one button, "Save as this game's controls", next to E's Revise entry.
 
 ### Decisions and their reasons
 
@@ -144,7 +144,6 @@ One entry per row of `docs/feedback/ACCEPTANCE.md` this stream owns, and per stu
 ## What is left (after hand-in 2)
 
 - Accelerate, Brake and the steering still follow the move rows (the pad's triggers and stick are fixed); own rows for them would need a second driving input model in `drive.ts`.
-- Code review 5: the controls route takes the token from the header only.
 - The 409 during a revision reads `game.revisingJobId`; switch to stream E's `activeRevision()` when it is on the integration branch.
 - Study issues #50, #114, #115.
 - Known limits: "Reset to this game's controls" resets every device at once; the open world's touch top row is not mirrored; the side-view game's pause button is off screen on a 320 px phone held upright (older than this work).
