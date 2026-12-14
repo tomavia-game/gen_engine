@@ -228,6 +228,7 @@ export class OpenWorld3D {
     this.fxArt = new FxArt3(o.lib, o.tex, o.shared, (x, y) => this.heights.at(x, y));
     // The shared effects draw a vehicle's blast when an explosion is one (vehicles.ts knows which) and leave scorch marks here.
     o.fx.vehicleAt = (x, y, id) => this.vehicles.blastAt(x, y, id);
+    o.fx.vehicleKind = (id) => this.vehicles.kindOf(id);
     o.fx.onScorch = (x, y, r) => this.scorch.blast(x, y, r);
     this.skids = new Decals3(o.tex, (x, y) => this.heights.at(x, y), o.quality, { key: "skid:procedural", make: () => skidCanvas(), cap: SKID.cap, timing: { hold: SKID.holdS, ageFade: SKID.fadeS } });
     o.fx.onSkid = (m) => void this.skids.pool.streak(m.x, m.y, m.wid / 2, m.dir, m.len / m.wid, SKID.alpha);
@@ -1049,6 +1050,7 @@ export class OpenWorld3D {
     this.vehicles.dispose();
     if (this.o.fx.art === this.fxArt) this.o.fx.art = null;
     this.o.fx.vehicleAt = null;
+    this.o.fx.vehicleKind = null;
     this.o.fx.onScorch = null;
     this.o.fx.onSkid = null;
     this.o.fx.vehicleShape = null;

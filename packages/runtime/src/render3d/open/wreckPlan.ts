@@ -18,6 +18,17 @@ export function vehicleStage(e: Pick<EntityView, "hp" | "maxHp" | "flags" | "ani
   return damageStage(e);
 }
 
+/**
+ * A mount is an animal: it is hurt, then gone. It never smokes, burns, blows up or lies as a wreck,
+ * whatever the sim sends for it (code review 5, f1). Both open-world renderers read these two.
+ */
+export const burns = (kind: string): boolean => kind !== "mount";
+/** The stage a vehicle of this kind is drawn in: a mount is always drawn as itself. */
+export const stageOf = (kind: string, e: Pick<EntityView, "hp" | "maxHp" | "flags" | "anim">): VehStage => (burns(kind) ? vehicleStage(e) : "intact");
+/** A mount the sim has taken down (its fuse, its husk, or dead) is not drawn at all: gone, not a burnt horse. */
+export const mountDown = (kind: string, e: Pick<EntityView, "flags" | "anim">): boolean =>
+  !burns(kind) && (e.anim === "dead" || (e.flags & (Flag.Wrecking | Flag.Wrecked)) !== 0);
+
 const DENTED = VEHICLE.stage.dented, SMOKING = VEHICLE.stage.smoking;
 
 /** How far into its stage a vehicle is, 0..1 (dented and smoking: how close to the next stage). */

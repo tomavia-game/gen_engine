@@ -6,9 +6,9 @@
  * vehicles.ts and vehfx.ts are thin Pixi layers over this file.
  */
 import { WRECK_CLASS_OF, type EntityView } from "@gen/spec";
-import { stageDepth, stageFx, vehicleStage, type StageFx, type VehStage } from "../../render3d/open/wreckPlan";
+import { stageDepth, stageFx, stageOf, type StageFx, type VehStage } from "../../render3d/open/wreckPlan";
 
-export { emitOnTime, fullFxSet, smokeTint, stageDepth, stageFx, vehicleStage, FULL_FX_VEHICLES, SMOKE_DARK, SMOKE_LIGHT, WRECK_SMOKE_S } from "../../render3d/open/wreckPlan";
+export { burns, emitOnTime, fullFxSet, mountDown, smokeTint, stageDepth, stageFx, stageOf, vehicleStage, FULL_FX_VEHICLES, SMOKE_DARK, SMOKE_LIGHT, WRECK_SMOKE_S } from "../../render3d/open/wreckPlan";
 export type { StageFx, VehStage } from "../../render3d/open/wreckPlan";
 
 /* ------------------------------------------------------------------ art */
@@ -82,8 +82,9 @@ export interface VehLook {
   tint: number;
 }
 
-export function vehLook(e: Pick<EntityView, "hp" | "maxHp" | "flags" | "anim">, wreckAge: number, quality: "low" | "high", baked = true): VehLook {
-  const stage = vehicleStage(e);
+export function vehLook(e: Pick<EntityView, "hp" | "maxHp" | "flags" | "anim">, wreckAge: number, quality: "low" | "high", baked = true, kind = "car"): VehLook {
+  // A mount is always drawn as itself (wreckPlan.stageOf).
+  const stage = stageOf(kind, e);
   const frac = e.maxHp > 0 ? Math.max(0, e.hp / e.maxHp) : 1;
   const depth = stageDepth(stage, frac);
   return { stage, mode: bodyMode(stage), fx: stageFx(stage, depth, wreckAge, quality, frac), tint: bodyTint(stage, depth, baked) };

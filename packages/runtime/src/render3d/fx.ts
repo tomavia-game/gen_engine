@@ -112,6 +112,8 @@ export class Fx3 {
    * burning there; `id` when the event names it), or null for any other explosion.
    */
   vehicleAt: ((x: number, y: number, id?: number) => BlastVehicle | null) | null = null;
+  /** The vehicle layer's kind of a vehicle by id, or null: a mount (an animal) gets no smoke, sparks or blast. */
+  vehicleKind: ((id: number) => string | null) | null = null;
   /** The open world's record of a vehicle (where it is drawn, its heading and size), for skids. */
   vehicleShape: ((id: number) => { x: number; y: number; dir: number; kind: string; len: number; wid: number; speed: number } | null) | null = null;
   /** Skid mark sink: the open world's skid decal layer. */
@@ -387,6 +389,8 @@ export class Fx3 {
   /** An explosion event: a vehicle's blast when the renderer knows a vehicle blew up there, else the generic one. */
   private onExplosion(x: number, y: number, r: number, element: string, source?: number): void {
     if (this.claimed(x, y)) return;
+    // An animal does not explode: if the sim fires one for a mount, nothing is drawn.
+    if (source !== undefined && this.vehicleKind?.(source) === "mount") return;
     const v = this.vehicleAt?.(x, y, source) ?? null;
     this.remember(x, y);
     if (v) this.vehicleBlast(x, y, r, v.kind, v.dir);
@@ -598,6 +602,7 @@ export class Fx3 {
    * fires in the same tick as the explosion: whichever comes first draws it, once.
    */
   private onDestruct(ev: Extract<SimEvent, { t: "destruct" }>): void {
+    if (this.vehicleKind?.(ev.id) === "mount") return;
     if (ev.stage === "dented") {
       this.puff(ev.x, ev.y, 0.6, 0.5, 1.2, 0.9, 0xb4b2ae, 0.55);
       this.sparks(ev.x, ev.y, 0.5, 0xffd080, 4, 4);
