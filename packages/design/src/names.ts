@@ -12,7 +12,9 @@
  * - Multiword titles that are also ordinary phrases ("Dead Cells", "Risk of
  *   Rain") are in CASE_SENSITIVE_NAMES and only match when written in title
  *   case, which is how a title appears and how an ordinary phrase usually does
- *   not.
+ *   not. The most ordinary of them ("Harvest Moon") are also in
+ *   COMMON_PHRASE_NAMES: they match only as a name of their own, never inside
+ *   a longer name ("Harvest Moon Stag"), and are replaced by a plain stand-in.
  *
  * A false positive costs a rename in repair; a miss puts someone else's name in
  * a published game. When unsure about a distinctive name, include it.
@@ -121,6 +123,33 @@ export const CASE_SENSITIVE_NAMES: readonly string[] = [
 ];
 
 /**
+ * Titles in CASE_SENSITIVE_NAMES that are ordinary English phrases ("the
+ * harvest moon" is the full moon of autumn), each with a plain stand-in. They
+ * are protected only where they stand as a name of their own: "a game like
+ * Harvest Moon", a region called "Harvest Moon". Inside a longer name ("Harvest
+ * Moon Stag", "Great Harvest Moon Fair") they are the phrase, not the title, and
+ * are left alone. When one must be replaced, the renamer uses the stand-in, not
+ * invented syllables.
+ */
+export const COMMON_PHRASE_NAMES: Readonly<Record<string, string>> = {
+  "Harvest Moon": "Autumn Moon",
+  "Monument Valley": "Pillar Valley",
+  "Dream Land": "Dreamfield",
+  "Lands Between": "Middle Lands",
+  "Sea of Stars": "Sea of Lights",
+  "Rain World": "Wet World",
+  "Sleeping Dogs": "Dozing Hounds",
+  "Just Cause": "Fair Cause",
+  "Far Cry": "Long Shout",
+  "Temple Run": "Temple Dash",
+  "Duck Hunt": "Duck Shoot",
+  "Story of Seasons": "Tale of Seasons",
+  "Night in the Woods": "Night in the Forest",
+  "Into the Breach": "Through the Gap",
+  "Death's Door": "Death's Gate",
+};
+
+/**
  * Deliberately not matched: ordinary words that are also famous names, and
  * genre terms derived from titles (the engine's own vocabulary says
  * "Metroidvania-lite"). Kept here so future editors know they were considered.
@@ -153,8 +182,42 @@ interface Matcher {
 
 const MATCHERS: readonly Matcher[] = [
   ...PROTECTED_NAMES.map((name) => ({ name, needle: words(name).toLowerCase(), caseSensitive: false })),
-  ...CASE_SENSITIVE_NAMES.map((name) => ({ name, needle: words(name), caseSensitive: true })),
+  ...CASE_SENSITIVE_NAMES.filter((name) => !(name in COMMON_PHRASE_NAMES)).map((name) => ({ name, needle: words(name), caseSensitive: true })),
 ];
+
+const escape = (w: string) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/** A common-phrase title in running text, in title case, with any separators between its words. */
+const phraseRegex = (name: string) =>
+  new RegExp(`(?<![\\p{L}\\p{N}])${name.split(/[^\p{L}\p{N}]+/u).filter(Boolean).map(escape).join("[^\\p{L}\\p{N}]*")}(?![\\p{L}\\p{N}])`, "gu");
+const COMMON_MATCHERS = Object.keys(COMMON_PHRASE_NAMES).map((name) => ({ name, re: phraseRegex(name) }));
+/** Words that start a sentence or a name without making it longer: "The Harvest Moon" is still the name. */
+const LEADS = new Set(["The", "A", "An", "Play", "Like", "In", "From", "Of"]);
+
+/**
+ * Whether the match of a common-phrase title at `index` (length `len`) stands
+ * as a name of its own: not joined by a plain space to a capitalised word
+ * after it ("Harvest Moon Stag") or before it ("Great Harvest Moon").
+ */
+export function standsAlone(text: string, index: number, len: number): boolean {
+  const after = /^ ([A-Z][\p{L}'’]*)/u.exec(text.slice(index + len));
+  if (after) return false;
+  const before = /([\p{L}'’]+) $/u.exec(text.slice(0, index));
+  if (before && /^[A-Z]/.test(before[1]!) && !LEADS.has(before[1]!)) {
+    // A capital after a sentence end is just the start of the sentence: "Run. Harvest Moon is near".
+    const prev = text.slice(0, index - before[0].length).trimEnd();
+    if (prev && !/[.!?:;"“]$/.test(prev)) return false;
+  }
+  return true;
+}
+
+/** Common-phrase titles that stand as a name of their own somewhere in the text. */
+function commonHits(text: string): string[] {
+  const out: string[] = [];
+  for (const m of COMMON_MATCHERS) {
+    for (const hit of text.matchAll(m.re)) if (standsAlone(text, hit.index!, hit[0].length)) { out.push(m.name); break; }
+  }
+  return out;
+}
 
 /**
  * Protected names found in a text, in list order, without duplicates. When a
@@ -170,6 +233,7 @@ export function findProtectedNames(text: string): string[] {
     const hay = m.caseSensitive ? exact : lower;
     if (hay.includes(m.needle) && !found.includes(m.name)) found.push(m.name);
   }
+  for (const n of commonHits(stripMarks(text))) if (!found.includes(n)) found.push(n);
   return found;
 }
 

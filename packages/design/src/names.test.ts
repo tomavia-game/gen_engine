@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { FIXTURES, OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { VOCAB_TABLES } from "./vocab_check";
-import { CASE_SENSITIVE_NAMES, EXCLUDED_COMMON_WORDS, PROTECTED_NAMES, findProtectedNames, isNameClean } from "./names";
+import { CASE_SENSITIVE_NAMES, COMMON_PHRASE_NAMES, EXCLUDED_COMMON_WORDS, PROTECTED_NAMES, findProtectedNames, isNameClean } from "./names";
 
 describe("protected names", () => {
   it("is a few hundred names without duplicates", () => {
@@ -30,6 +30,20 @@ describe("protected names", () => {
     expect(findProtectedNames("A game like Dead Cells")).toEqual(["Dead Cells"]);
     expect(findProtectedNames("dead cells drift in the tank")).toEqual([]);
     expect(findProtectedNames("There is a risk of rain tonight")).toEqual([]);
+  });
+
+  it("protects an ordinary-phrase title only where it stands as a name of its own (#107)", () => {
+    expect(COMMON_PHRASE_NAMES["Harvest Moon"]).toBe("Autumn Moon");
+    expect(findProtectedNames("Harvest Moon Stag")).toEqual([]);
+    expect(findProtectedNames("Defeat the Harvest Moon Stag in the Barley Field.")).toEqual([]);
+    expect(findProtectedNames("the harvest moon rises over the Great Harvest Moon Fair")).toEqual([]);
+    expect(findProtectedNames("Harvest Moon")).toEqual(["Harvest Moon"]);
+    expect(findProtectedNames("A farming game like Harvest Moon.")).toEqual(["Harvest Moon"]);
+    expect(findProtectedNames("Run. Harvest Moon is the name of this place.")).toEqual(["Harvest Moon"]);
+    // Distinctive names are still found inside longer names.
+    expect(findProtectedNames("Mario Moon Stag")).toEqual(["Mario"]);
+    expect(findProtectedNames("The Hyrule Barley Field")).toEqual(["Hyrule"]);
+    for (const n of Object.keys(COMMON_PHRASE_NAMES)) expect(CASE_SENSITIVE_NAMES, n).toContain(n);
   });
 
   it("passes clean text and ordinary words", () => {

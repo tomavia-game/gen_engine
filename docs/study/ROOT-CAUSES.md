@@ -36,6 +36,14 @@ Group entries under the area headings below, in issue order. An issue that stays
 - **Check:** `packages/pipeline/src/text/sentences.test.ts` ("clip ends on a sentence or a whole phrase, never a dangling word": the study's tones with endings restored, the pitch, the choice label), `packages/spec/src/sentences.test.ts` ("does not leave a dangling article..."), `packages/verify/src/text.test.ts` ("flags a goal, title, win text or choice that ends mid-phrase, and nothing in the fixtures"). All fail on the old `clip` and the old checks.
 - **Round C:**
 
+### #107: `renameProtected` turned "Harvest Moon Stag" into "Thiadoth Vetreir Stag"
+- **Seen in:** pumpkin-watch, round A; severity minor; area pipeline
+- **Symptom:** Straw Sentinel's boss, the prompt's "Harvest Moon Stag", was called "Thiadoth Vetreir Stag" in the goal, intro, banners and tracker.
+- **Root cause:** "Harvest Moon" is in `CASE_SENSITIVE_NAMES` (`packages/design/src/names.ts`), which matches any title-case occurrence, including inside a longer descriptive name; `renameProtected` (`packages/pipeline/src/protected.ts`) then replaced each word with invented syllables (`inventName`) whatever the name. Nothing distinguished a title that is also an ordinary phrase from a distinctive name, and the rename is only logged as info.
+- **Fix:** `COMMON_PHRASE_NAMES` in `names.ts` marks the most ordinary titles (Harvest Moon, Monument Valley, Far Cry, Sleeping Dogs, ...) with a plain stand-in ("Autumn Moon"). `findProtectedNames` reports them only where they stand as a name of their own (`standsAlone`: not joined by a space to a capitalised word before or after), so "Harvest Moon Stag" and "the Great Harvest Moon Fair" pass and "a game like Harvest Moon" does not; `renameProtected` and `scrubText` replace only those standalone occurrences, with the stand-in. Distinctive names (all of `PROTECTED_NAMES` and the rest of `CASE_SENSITIVE_NAMES`) are still found and renamed inside longer names. The verify text check uses the same finder, so it agrees with the renamer. Commit "names: ordinary-phrase titles are protected only as a name of their own (#107)" on l-w4.
+- **Check:** `packages/design/src/names.test.ts` ("protects an ordinary-phrase title only where it stands as a name of its own (#107)") and `packages/pipeline/src/units.test.ts` ("leaves an ordinary-phrase title inside a longer name and gives it a plain stand-in alone (#107)", which also runs the finder over the renamer's output). Both fail on the old matcher and renamer.
+- **Round C:**
+
 ## verify
 
 ## sim
