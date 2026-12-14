@@ -19,7 +19,7 @@
  * Whatever the budget cannot afford is reported (`human.unproven`), never skipped in silence.
  */
 import {
-  CLOCK, HUMAN, HUMAN_OPEN, HUMAN_PASS, HUMAN_SEEDS, NEEDS, PROFILE_FOR,
+  CLOCK, HUMAN, HUMAN_OPEN, HUMAN_PASS, HUMAN_SEEDS, HUMAN_STEER, NEEDS, PROFILE_FOR,
   type BuiltWorld, type Difficulty, type GameSpec, type HumanBossResult, type HumanPass, type HumanProfile, type HumanReport, type HumanVerdict, type Issue,
 } from "@gen/spec";
 import { createSim } from "@gen/sim";
@@ -231,6 +231,30 @@ export interface OpenHumanArgs {
   replay?: boolean;
   /** Simulated seconds of boss fighting for the whole pass (default HUMAN_OPEN.fightSeconds). */
   fightSeconds?: number;
+  /**
+   * The job's clock: performance.now() by which the pass must stop (the verify run's start plus
+   * HumanOptions.clockMs, as the regional human stage computes its hard end). The pass stops at whichever comes
+   * first, this or its own outer limit. Absent: the outer limit only.
+   */
+  hardEnd?: number;
+}
+
+/**
+ * The damage step the search takes on a fight judged too hard (judge.ts HARD_STEP; the model may step further, never
+ * less): the next easier numbers a search cut while the fight was too hard would have tried.
+ */
+const CUT_EASE = 0.7;
+
+/**
+ * The numbers to ship when the search was cut with its last complete measurement too hard: the shipped numbers are
+ * never ones a complete measure found too hard. The boss's damage takes the step the search would have taken next,
+ * its health once the damage is at its floor, never below the floors (HUMAN_STEER).
+ */
+export function easeAfterCut(hp: number, damage: number): { hp: number; damage: number } {
+  const [hpLo] = HUMAN_STEER.hp;
+  const [dLo] = HUMAN_STEER.damage;
+  if (damage > dLo + 1e-9) return { hp, damage: r2(Math.max(dLo, damage * CUT_EASE)) };
+  return { hp: r2(Math.max(hpLo, hp * CUT_EASE)), damage };
 }
 
 export interface OpenHumanReplay {
@@ -278,7 +302,10 @@ export interface OpenHumanResult {
  */
 export function openHumanPass(a: OpenHumanArgs, budgetMs: number): OpenHumanResult {
   const t0 = performance.now();
-  const deadline = t0 + budgetMs * HUMAN_OPEN.abortFactor;
+  const outer = t0 + budgetMs * HUMAN_OPEN.abortFactor;
+  // The job's clock, when it ends first (HumanOptions.clockMs): the pass stops there, not at its own outer limit.
+  const byJob = a.hardEnd !== undefined && a.hardEnd < outer;
+  const deadline = byJob ? a.hardEnd! : outer;
   const { spec } = a;
   const d: Difficulty = a.difficulty ?? spec.meta.difficulty ?? "standard";
   const profile = a.profile ?? HUMAN[PROFILE_FOR[d]];
@@ -332,7 +359,7 @@ export function openHumanPass(a: OpenHumanArgs, budgetMs: number): OpenHumanResu
     const unmeasured = () => {
       bosses.push({ ref: start.ref, tries: 0, wonShare: 0, firstTryShare: 0, seconds: 0, hpLostPct: 0, verdict: "unproven" });
       measured = 0;
-      issues.push(issue("human.boss_unmeasured", path, `The clock ran out before ${name} could be fought as the ${profile.id} profile (the pass's outer limit of ${Math.round(budgetMs * HUMAN_OPEN.abortFactor)} ms).`, `Verify again; if it repeats, lower ${name}'s toughness so its fights are shorter.`));
+      issues.push(issue("human.boss_unmeasured", path, `The clock ran out before ${name} could be fought as the ${profile.id} profile (${byJob ? `the job's clock, ${Math.max(0, Math.round((deadline - t0) / 1000))} s from the pass's start` : `the pass's outer limit of ${Math.round(budgetMs * HUMAN_OPEN.abortFactor)} ms`}).`, `Verify again; if it repeats, lower ${name}'s toughness so its fights are shorter.`));
     };
     if (performance.now() > deadline) return unmeasured();
     const purse = { seconds: fightSeconds / (starts.length - k) };
@@ -371,6 +398,9 @@ export function openHumanPass(a: OpenHumanArgs, budgetMs: number): OpenHumanResu
       steeredOut = out;
       hp = out.hp;
       dmg = out.damage;
+      // Cut while the last complete measurement was too hard: those numbers are not shipped (they were measured too
+      // hard); the next easier ones the search would have tried are, untested (the verdict stays unproven).
+      if (out.measuredHard && res.verdict === "unproven") ({ hp, damage: dmg } = easeAfterCut(hp, dmg));
       // A boss made harder than the mid bot's balance (a tough game leaning easy) need not fall to the mid bot: the
       // profile's own wins at these numbers are the proof a person can finish it, as in the regional stage.
     }
@@ -393,7 +423,7 @@ export function openHumanPass(a: OpenHumanArgs, budgetMs: number): OpenHumanResu
       // Not "too hard" and not fine: the purse cut seeds, or the search for easier numbers (code review 5, B1, M4).
       const share = Math.round(spent0);
       issues.push(issue("human.unproven", path, steeredOut?.measuredHard
-        ? `${name} was not proven too hard for ${who}: at health x${hp} and damage x${dmg} it won ${Math.round(res.wonShare * 100)}% of ${res.judged ?? n} seeds within ${limit} tries, but ${steeredOut.cut === "rounds" ? `the search used all its ${steeredOut.rounds} rounds` : steeredOut.cut === "stall" ? "a step that eased it changed nothing" : `the budget of simulated fighting time (${share} s for this boss) ended the search`}; easier numbers were not tried.`
+        ? `${name} was too hard in our last test, so we made it easier again; we ran out of time to test that version. (At health x${steeredOut.hp} and damage x${steeredOut.damage} it won ${Math.round(res.wonShare * 100)}% of ${res.judged ?? n} seeds within ${limit} tries; ${steeredOut.cut === "rounds" ? `the search used all its ${steeredOut.rounds} rounds` : steeredOut.cut === "stall" ? "a step that eased it changed nothing" : `the budget of simulated fighting time (${share} s for this boss) ended the search`}; it ships at health x${hp} and damage x${dmg}, untested.)`
         : `${name} was only partly tested for ${who}: ${res.judged ?? 0} of ${nSeeds} seeds finished their tries; the budget of simulated fighting time (${share} s for this boss) cut the rest before they had won.`));
     } else if (res.verdict === "hard") {
       issues.push(issue("human.boss_hard", path, `${name} is too hard for a ${d} game: ${said}.`, `Lower ${name}'s toughness or attack power, or give the player a stronger weapon or heals before the fight.`));
@@ -591,7 +621,7 @@ export const finished = (r: Pick<MissionRun, "kind" | "outcome">): boolean => r.
  * issue saying why it did not run. The caller puts `openHumanReport(result)` on the report and the steered balance
  * into report.balance (open/stage.ts does both when no other stage made the HumanReport).
  */
-export function openHumanForStage(spec: GameSpec, rep: { runs: MissionRun[]; skipped: string[]; balance: Record<string, number> }, worldFor: (seed: number) => BuiltWorld, plan: MissionPlan | undefined, o: { budgetMs?: number; seeds?: number } = {}): { result?: OpenHumanResult; issues: Issue[] } {
+export function openHumanForStage(spec: GameSpec, rep: { runs: MissionRun[]; skipped: string[]; balance: Record<string, number> }, worldFor: (seed: number) => BuiltWorld, plan: MissionPlan | undefined, o: { budgetMs?: number; seeds?: number; hardEnd?: number } = {}): { result?: OpenHumanResult; issues: Issue[] } {
   const main = rep.runs.filter((r) => r.kind === "story" || r.kind === "finale");
   const failed = main.filter((r) => !finished(r));
   const skipped = (plan?.missions ?? []).filter((m) => (m.kind === "story" || m.kind === "finale") && rep.skipped.includes(m.quest));
@@ -600,6 +630,6 @@ export function openHumanForStage(spec: GameSpec, rep: { runs: MissionRun[]; ski
     return { issues: [issue("human.unproven", "", `The human pass did not run: ${why}.`)] };
   }
   const budgetMs = o.budgetMs ?? HUMAN_OPEN.budgetMs;
-  const result = openHumanPass({ spec, worldFor, runs: rep.runs, balance: rep.balance, plan, ...(o.seeds ? { seeds: o.seeds } : {}) }, budgetMs);
+  const result = openHumanPass({ spec, worldFor, runs: rep.runs, balance: rep.balance, plan, ...(o.seeds ? { seeds: o.seeds } : {}), ...(o.hardEnd !== undefined ? { hardEnd: o.hardEnd } : {}) }, budgetMs);
   return { result, issues: [...result.issues] };
 }
