@@ -764,6 +764,15 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Rule:** when the solver and a won game disagree, the sim decides, and the solver is fixed to match; an order-of-play softlock stands until the solver's own path is played in the sim.
 - **Round C:**
 
+### none: the scarecrow arena failed in stream L's evidence run (run 49380691616)
+- **Seen in:** stream L's evidence run with the default models, 2026-12-14: "a survivor arena game, I am a scarecrow"; 15 full runs, ladder [layouts, softer, spine, single], failed; area verify
+- **Symptom:** every run's playtests won, with two errors listed: `inject.quest_stage` on "Survive 12 waves in the Pumpkin Field" (time) and `human.boss_hard` on the Harvest Moon Stag ("the average profile won 0% ... even at health x0.4 and damage x0.7").
+- **Root cause:** (1) the injected replay of a stage had a flat 150 s cap (`INJECT_LIMITS.stageSeconds`, `packages/verify/src/dynamic/inject.ts`); twelve 45 s waves need more, and the whole run took about 305 s. It did not decide the job: `verdict` (`packages/pipeline/src/stages/fixes.ts`) drops `inject.quest_stage` when a whole run won, and the human stage excuses it too; the ladder's run lines list every error (`blocking`), not what the verdict counts. (2) the job failed on `human.boss_hard`: since #68 the Stag is held until the last wave, and the fight's starting situation (`Bot.bossStarts`, a snapshot) carries no wave memory, so every fight recreated from it (the human stage, auto-balance, the boss re-check) ran the waves again and never met the boss. Lowering the boss changed nothing. Stream G is fixing its own measurement (a try in which the boss never woke is cut, not lost).
+- **Fix:** 05c298aa: a replayed stage's cap comes from the stage (a survive stage: each wave's time limit plus its break; without waves its seconds; a defend stage twice its seconds). b6dea615: a held boss's start carries `bossPhase` 0, which the sim's injection turns into the waves done and the boss in. 9d0ebfa3: the protected-name pass covers `text.goal` (without models the replay kept "Harvest Moon" in the goal).
+- **Check:** `packages/verify/src/dynamic/inject-cap.test.ts` (the caps; the survive stage replayed from the whole run's start completes), `packages/verify/src/dynamic/human/held-boss.test.ts` (the start brings the Stag in, a person's attempt meets it, the game verifies with the human verdict ok), `packages/pipeline/src/protected-goal.test.ts`. The record replays to `first` with 1 of 1 region, its 12 waves and the boss after them.
+- **Not covered:** a reach stage across a large world and a boss phase (`bossSeconds`) still have fixed caps. In `top_arena` every calm beat (rest included) is placed in the yard and every fight in the arena, so moving the rest beat between the last waves and the boss in compile would change nothing; a quiet moment before a held boss would be a sim or worldgen change (a heal or grace when the held boss wakes).
+- **Round C:**
+
 ## sim
 
 ### #136: Nothing explains the boss's shield; the item text points to a bell outside the locked room
