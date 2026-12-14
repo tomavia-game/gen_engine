@@ -1,0 +1,61 @@
+{
+  "gameId": "py2vam2ki6zbnduu",
+  "entries": [
+    {
+      "i": 1,
+      "prompt": "Add a hover-bike chase through Neon Mile right before the fight in the Governor's spire.",
+      "via": "web",
+      "countBefore": "3 of 3 edits left",
+      "startedAt": 1797278131546,
+      "httpStatus": 200,
+      "jobId": "2jpxa2edyga9cgxg",
+      "finishedAt": 1797278148229,
+      "pageSaidDone": true,
+      "pageOutcome": "unchanged",
+      "changesShown": [],
+      "pageText": "Your edit could not be made.\n\nThis game was made with an older version of the engine, so we can't add or remove things in it. You can still change its text, its difficulty and how it looks.\n\nYour game is unchanged. That edit was not counted: we could not do that kind of change.\n\nYou could ask for one of these instead:\n\nChange a name or a line of dialogue.\nMake the game or a boss easier or harder.\nChange how a character or a place looks.",
+      "seconds": 16.7,
+      "outcome": "unsupported",
+      "cost": 0.0029,
+      "changes": [],
+      "suggestions": [
+        "Change a name or a line of dialogue.",
+        "Make the game or a boss easier or harder.",
+        "Change how a character or a place looks."
+      ],
+      "error": "This game was made with an older version of the engine, so we can't add or remove things in it. You can still change its text, its difficulty and how it looks.",
+      "gameVersion": 1,
+      "published": true
+    },
+    {
+      "i": 2,
+      "prompt": "Make the security patrols tougher and quicker to notice me.",
+      "via": "web",
+      "countBefore": "3 of 3 edits left",
+      "startedAt": 1797278158486,
+      "httpStatus": 200,
+      "jobId": "37zpcekakjcratzt",
+      "finishedAt": 1797278175441,
+      "pageSaidDone": true,
+      "pageOutcome": "unchanged",
+      "changesShown": [],
+      "pageText": "Your edit could not be made.\n\nThis game was made with an older version of the engine, so we can't add or remove things in it. You can still change its text, its difficulty and how it looks.\n\nYour game is unchanged. That edit was not counted: we could not do that kind of change.\n\nYou could ask for one of these instead:\n\nChange a name or a line of dialogue.\nMake the game or a boss easier or harder.\nChange how a character or a place looks.",
+      "seconds": 17,
+      "outcome": "unsupported",
+      "cost": 0.0016,
+      "changes": [],
+      "suggestions": [
+        "Change a name or a line of dialogue.",
+        "Make the game or a boss easier or harder.",
+        "Change how a character or a place looks."
+      ],
+      "error": "This game was made with an older version of the engine, so we can't add or remove things in it. You can still change its text, its difficulty and how it looks.",
+      "gameVersion": 1,
+      "published": true
+    }
+  ],
+  "revisions": {
+    "used": 0,
+    "limit": 3
+  }
+}

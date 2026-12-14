@@ -1,0 +1,74 @@
+{
+  "gameId": "jxkh2ypzuwx9u2r3",
+  "entries": [
+    {
+      "i": 1,
+      "prompt": "Make it nine waves, with the Harvest Moon Stag only in the last one.",
+      "via": "web",
+      "countBefore": "3 of 3 edits left",
+      "startedAt": 1797278271019,
+      "httpStatus": 200,
+      "jobId": "mc4vuj6mhsshu2yk",
+      "finishedAt": 1797278300512,
+      "pageSaidDone": true,
+      "pageOutcome": "published",
+      "changesShown": [
+        "The quest \"Guard the Pumpkin Patch\" has new steps: Survive 9 waves in the Pumpkin Patch; Reach Stag Hill through the Stag Hill Gate; Defeat the Autumn Moon Stag at Stag Hill.",
+        "Rewrote what 2 characters say: Granny Thistle and Pip.",
+        "Rewrote 3 other lines of text."
+      ],
+      "pageText": "Your edit is done.\n\nThe quest \"Guard the Pumpkin Patch\" has new steps: Survive 9 waves in the Pumpkin Patch; Reach Stag Hill through the Stag Hill Gate; Defeat the Autumn Moon Stag at Stag Hill.\nRewrote what 2 characters say: Granny Thistle and Pip.\nRewrote 3 other lines of text.\nPlay the new version\nNot now",
+      "seconds": 29.5,
+      "outcome": "published",
+      "cost": 0.245,
+      "changes": [
+        "The quest \"Guard the Pumpkin Patch\" has new steps: Survive 9 waves in the Pumpkin Patch; Reach Stag Hill through the Stag Hill Gate; Defeat the Autumn Moon Stag at Stag Hill.",
+        "Rewrote what 2 characters say: Granny Thistle and Pip.",
+        "Rewrote 3 other lines of text."
+      ],
+      "version": 2,
+      "gameVersion": 2,
+      "published": true,
+      "bundle": "bundle-v2.json",
+      "historyShown": "Edit 1\njust now\n\n“Make it nine waves, with the Harvest Moon Stag only in the last one.”\n\nMade version 2.\n\nThe quest \"Guard the Pumpkin Patch\" has new steps: Survive 9 waves in the Pumpkin Patch; Reach Stag Hill through the Stag Hill Gate; Defeat the Autumn Moon Stag at Stag Hill.\nRewrote what 2 characters say: Granny Thistle and Pip.\nRewrote 3 other lines of text.",
+      "countAfter": "2 of 3 edits left"
+    },
+    {
+      "i": 2,
+      "prompt": "Let the beetles attack the pumpkins, and I lose if all the pumpkins are smashed.",
+      "via": "web",
+      "countBefore": "2 of 3 edits left",
+      "startedAt": 1797278324465,
+      "httpStatus": 200,
+      "jobId": "8m4stzfnmyvzfpy8",
+      "finishedAt": 1797278351353,
+      "pageSaidDone": true,
+      "pageOutcome": "published",
+      "changesShown": [
+        "New goal: Defeat the Autumn Moon Stag on Stag Hill, and keep at least one pumpkin in the Pumpkin Patch safe.",
+        "Added a quest: \"Protect the Pumpkins\".",
+        "2 enemies are harder to fight: the Rot Beetle and the Iron Beetle."
+      ],
+      "pageText": "Your edit is done.\n\nNew goal: Defeat the Autumn Moon Stag on Stag Hill, and keep at least one pumpkin in the Pumpkin Patch safe.\nAdded a quest: \"Protect the Pumpkins\".\n2 enemies are harder to fight: the Rot Beetle and the Iron Beetle.\nPlay the new version\nNot now",
+      "seconds": 26.9,
+      "outcome": "published",
+      "cost": 0.13,
+      "changes": [
+        "New goal: Defeat the Autumn Moon Stag on Stag Hill, and keep at least one pumpkin in the Pumpkin Patch safe.",
+        "Added a quest: \"Protect the Pumpkins\".",
+        "2 enemies are harder to fight: the Rot Beetle and the Iron Beetle.",
+        "Rewrote 8 other lines of text."
+      ],
+      "version": 3,
+      "gameVersion": 3,
+      "published": true,
+      "bundle": "bundle-v3.json",
+      "historyShown": "Edit 2\njust now\n\n“Let the beetles attack the pumpkins, and I lose if all the pumpkins are smashed.”\n\nMade version 3.\n\nNew goal: Defeat the Autumn Moon Stag on Stag Hill, and keep at least one pumpkin in the Pumpkin Patch safe.\nAdded a quest: \"Protect the Pumpkins\".\n2 enemies are harder to fight: the Rot Beetle and the Iron Beetle.\nRewrote 8 other lines of text.",
+      "countAfter": "1 of 3 edits left"
+    }
+  ],
+  "revisions": {
+    "used": 2,
+    "limit": 3
+  }
+}
