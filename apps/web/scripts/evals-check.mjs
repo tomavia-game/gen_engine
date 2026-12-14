@@ -11,7 +11,10 @@
  * failed. Steps: finding the pages; on /evals, the category headings the owner named and what the
  * leaderboards show; then every page at each width: HTTP 200, no console errors, an <h1>, a data
  * row or a plain empty-state message, no horizontal page overflow, every <img> loaded, the header's
- * "Evals" link. Screenshots (full page, and the first screen as `-top.png`) go to the out directory.
+ * "Evals" link. Then four content steps over every page: a suite with scoped columns shows each
+ * column only in its own block and no table mixes scopes; every column, board or figure of kind
+ * "labelled" carries its badge; no results-table cell of an existing run is empty; the method page
+ * has none of the stale sentences ("ten other branches", "three times as fast"). Screenshots (full page, and the first screen as `-top.png`) go to the out directory.
  * Data-independent: it passes with real results and with an empty results folder. The whole run is
  * capped at four minutes.
  *
@@ -192,9 +195,49 @@ async function check(route, vp) {
   await ctx.close();
 }
 
+/** The four content rules, checked on every page at desktop width. */
+async function checkContent(routes) {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const page = await ctx.newPage();
+  page.setDefaultTimeout(PAGE_TIMEOUT);
+  const scopes = [], badges = [], blanks = [], stale = [];
+  try {
+    for (const route of routes) {
+      await page.goto(base + route, { waitUntil: "networkidle", timeout: PAGE_TIMEOUT });
+      const info = await page.evaluate(() => {
+        const tables = [...document.querySelectorAll("main table[data-results]")].map((t) => ({
+          block: t.getAttribute("data-results"),
+          scopes: [...t.querySelectorAll("thead th[data-metric]")].map((th) => ({ metric: th.getAttribute("data-metric"), scope: th.getAttribute("data-scope") ?? "" })),
+          emptyCells: [...t.querySelectorAll("tbody td")].filter((td) => !td.textContent.trim()).length,
+        }));
+        const labelled = [...document.querySelectorAll("main [data-kind='labelled']")].filter((el) => !el.querySelector("[data-badge='labelled']")).map((el) => el.textContent.replace(/\s+/g, " ").trim().slice(0, 60));
+        return { tables, labelled, text: document.querySelector("main")?.textContent ?? "" };
+      });
+      for (const t of info.tables) {
+        const used = [...new Set(t.scopes.map((x) => x.scope).filter(Boolean))];
+        if (t.block === "all" && used.length) scopes.push(`${route}: a scoped column (${t.scopes.find((x) => x.scope)?.metric}) in the unscoped table`);
+        if (t.block !== "all") for (const x of t.scopes) if (x.scope !== t.block) scopes.push(`${route}: column ${x.metric} (${x.scope || "no scope"}) in the ${t.block} table`);
+        if (used.length > 1) scopes.push(`${route}: one table mixes scopes ${used.join(", ")}`);
+        if (t.emptyCells) blanks.push(`${route}: ${t.emptyCells} empty cell(s) in the ${t.block} results table`);
+      }
+      for (const l of info.labelled) badges.push(`${route}: "${l}" without its badge`);
+      if (route === "/evals/method") for (const bad of ["ten other branches", "three times as fast"]) if (info.text.includes(bad)) stale.push(`the method page says "${bad}"`);
+    }
+  } catch (err) {
+    scopes.push(String(err?.message ?? err).split("\n")[0]);
+  } finally {
+    await ctx.close();
+  }
+  step("scoped suites: every column sits in its own scope's table, and no table mixes scopes", scopes);
+  step('every "labelled" column, board and figure carries its "against model-written labels" badge', badges);
+  step("no results-table cell of an existing run is empty (a missing value says why)", blanks);
+  step("the method page has no stale sentence (\"ten other branches\", \"three times as fast\")", stale);
+}
+
 try {
   const routes = await discover();
   if (routes.length) await checkOverview();
+  if (routes.length) await checkContent(routes);
   for (const vp of VIEWPORTS) for (const r of routes) await check(r, vp);
 } finally {
   await browser.close();

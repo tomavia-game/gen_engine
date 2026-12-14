@@ -582,7 +582,9 @@
    "n": 18,
    "reps": 3,
    "repMin": 0.896367,
-   "repMax": 0.896367
+   "repMax": 0.896367,
+   "items": 6,
+   "itemsKey": "8de44a436c19"
   },
   "changed": {
    "mean": 5.833333,
@@ -591,7 +593,9 @@
    "n": 18,
    "reps": 3,
    "repMin": 5.5,
-   "repMax": 6.166667
+   "repMax": 6.166667,
+   "items": 6,
+   "itemsKey": "8de44a436c19"
   },
   "dollars": {
    "mean": 0.044568,
@@ -600,7 +604,9 @@
    "n": 18,
    "reps": 3,
    "repMin": 0.044403,
-   "repMax": 0.044665
+   "repMax": 0.044665,
+   "items": 6,
+   "itemsKey": "8de44a436c19"
   },
   "duplicateSprites": {
    "mean": 0,
@@ -609,7 +615,9 @@
    "n": 18,
    "reps": 3,
    "repMin": 0,
-   "repMax": 0
+   "repMax": 0,
+   "items": 6,
+   "itemsKey": "8de44a436c19"
   },
   "eraMismatch": {
    "mean": 0.5,
@@ -618,7 +626,9 @@
    "n": 18,
    "reps": 3,
    "repMin": 0.5,
-   "repMax": 0.5
+   "repMax": 0.5,
+   "items": 6,
+   "itemsKey": "8de44a436c19"
   },
   "goldAgreement": {
    "mean": 0.938267,
@@ -627,7 +637,9 @@
    "n": 18,
    "reps": 3,
    "repMin": 0.9365,
-   "repMax": 0.940883
+   "repMax": 0.940883,
+   "items": 6,
+   "itemsKey": "8de44a436c19"
   },
   "goldAgreementBoth": {
    "mean": 0.92995,
@@ -636,7 +648,9 @@
    "n": 18,
    "reps": 3,
    "repMin": 0.927017,
-   "repMax": 0.931417
+   "repMax": 0.931417,
+   "items": 6,
+   "itemsKey": "8de44a436c19"
   },
   "goldAgreementSecond": {
    "mean": 0.933817,
@@ -645,7 +659,9 @@
    "n": 18,
    "reps": 3,
    "repMin": 0.930883,
-   "repMax": 0.935283
+   "repMax": 0.935283,
+   "items": 6,
+   "itemsKey": "8de44a436c19"
   },
   "goldCoverage": {
    "mean": 1,
@@ -654,7 +670,9 @@
    "n": 18,
    "reps": 3,
    "repMin": 1,
-   "repMax": 1
+   "repMax": 1,
+   "items": 6,
+   "itemsKey": "8de44a436c19"
   },
   "goldSlots": {
    "mean": 34.333333,
@@ -663,7 +681,9 @@
    "n": 18,
    "reps": 3,
    "repMin": 34.333333,
-   "repMax": 34.333333
+   "repMax": 34.333333,
+   "items": 6,
+   "itemsKey": "8de44a436c19"
   },
   "mismatches": {
    "mean": 0.5,
@@ -672,7 +692,9 @@
    "n": 18,
    "reps": 3,
    "repMin": 0.5,
-   "repMax": 0.5
+   "repMax": 0.5,
+   "items": 6,
+   "itemsKey": "8de44a436c19"
   },
   "modelSeconds": {
    "mean": 7.780889,
@@ -681,7 +703,9 @@
    "n": 18,
    "reps": 3,
    "repMin": 7.525167,
-   "repMax": 8.1725
+   "repMax": 8.1725,
+   "items": 6,
+   "itemsKey": "8de44a436c19"
   },
   "ok": {
    "mean": 1,
@@ -690,7 +714,9 @@
    "n": 18,
    "reps": 3,
    "repMin": 1,
-   "repMax": 1
+   "repMax": 1,
+   "items": 6,
+   "itemsKey": "8de44a436c19"
   },
   "schemaValid": {
    "mean": 1,
@@ -699,7 +725,9 @@
    "n": 18,
    "reps": 3,
    "repMin": 1,
-   "repMax": 1
+   "repMax": 1,
+   "items": 6,
+   "itemsKey": "8de44a436c19"
   },
   "seconds": {
    "mean": 8.705,
@@ -708,7 +736,9 @@
    "n": 18,
    "reps": 3,
    "repMin": 8.321667,
-   "repMax": 9.14
+   "repMax": 9.14,
+   "items": 6,
+   "itemsKey": "8de44a436c19"
   },
   "slots": {
    "mean": 34.333333,
@@ -717,7 +747,9 @@
    "n": 18,
    "reps": 3,
    "repMin": 34.333333,
-   "repMax": 34.333333
+   "repMax": 34.333333,
+   "items": 6,
+   "itemsKey": "8de44a436c19"
   },
   "staleSlots": {
    "mean": 0,
@@ -726,7 +758,9 @@
    "n": 18,
    "reps": 3,
    "repMin": 0,
-   "repMax": 0
+   "repMax": 0,
+   "items": 6,
+   "itemsKey": "8de44a436c19"
   },
   "tagOverlap": {
    "mean": 0.205506,
@@ -735,7 +769,9 @@
    "n": 18,
    "reps": 3,
    "repMin": 0.20525,
-   "repMax": 0.20585
+   "repMax": 0.20585,
+   "items": 6,
+   "itemsKey": "8de44a436c19"
   },
   "usd": {
    "mean": 0.044569,
@@ -744,7 +780,9 @@
    "n": 18,
    "reps": 3,
    "repMin": 0.044403,
-   "repMax": 0.044667
+   "repMax": 0.044667,
+   "items": 6,
+   "itemsKey": "8de44a436c19"
   },
   "validIds": {
    "mean": 0.972344,
@@ -753,7 +791,9 @@
    "n": 18,
    "reps": 3,
    "repMin": 0.970167,
-   "repMax": 0.9767
+   "repMax": 0.9767,
+   "items": 6,
+   "itemsKey": "8de44a436c19"
   }
  },
  "notes": [

@@ -644,175 +644,320 @@
    "mean": 0.995875,
    "min": 0.9859,
    "max": 1,
-   "n": 8
+   "n": 8,
+   "reps": 1,
+   "repMin": 0.995875,
+   "repMax": 0.995875,
+   "items": 8,
+   "itemsKey": "bdc3897f1040"
   },
   "backgroundOk": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 9
+   "n": 9,
+   "reps": 1,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "boundsOk": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 9
+   "n": 9,
+   "reps": 1,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "checksPassed": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 9
+   "n": 9,
+   "reps": 1,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "colors": {
    "mean": 1733.683644,
    "min": 668,
    "max": 2455.8333,
-   "n": 9
+   "n": 9,
+   "reps": 1,
+   "repMin": 1733.683644,
+   "repMax": 1733.683644,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "complexity": {
    "mean": 0.5989,
    "min": 0.4587,
    "max": 0.6775,
-   "n": 9
+   "n": 9,
+   "reps": 1,
+   "repMin": 0.5989,
+   "repMax": 0.5989,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "edgeDensity": {
    "mean": 0.205311,
    "min": 0.033,
    "max": 0.3324,
-   "n": 9
+   "n": 9,
+   "reps": 1,
+   "repMin": 0.205311,
+   "repMax": 0.205311,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "entropy": {
    "mean": 7.054567,
    "min": 5.5953,
    "max": 7.6585,
-   "n": 9
+   "n": 9,
+   "reps": 1,
+   "repMin": 7.054567,
+   "repMax": 7.054567,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "footSpread": {
    "mean": 0.03585,
    "min": 0.0041,
    "max": 0.1146,
-   "n": 4
+   "n": 4,
+   "reps": 1,
+   "repMin": 0.03585,
+   "repMax": 0.03585,
+   "items": 4,
+   "itemsKey": "4fbb8e59153b"
   },
   "frameConsistency": {
    "mean": 0.9143,
    "min": 0.8308,
    "max": 0.9662,
-   "n": 4
+   "n": 4,
+   "reps": 1,
+   "repMin": 0.9143,
+   "repMax": 0.9143,
+   "items": 4,
+   "itemsKey": "4fbb8e59153b"
   },
   "framePaletteDistance": {
    "mean": 0.1042,
    "min": 0.0603,
    "max": 0.2019,
-   "n": 4
+   "n": 4,
+   "reps": 1,
+   "repMin": 0.1042,
+   "repMax": 0.1042,
+   "items": 4,
+   "itemsKey": "4fbb8e59153b"
   },
   "frames": {
    "mean": 6.444444,
    "min": 1,
    "max": 16,
-   "n": 9
+   "n": 9,
+   "reps": 1,
+   "repMin": 6.444444,
+   "repMax": 6.444444,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "framesOk": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 9
+   "n": 9,
+   "reps": 1,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "generationSeconds": {
    "mean": 26.8,
    "min": 18.47,
    "max": 37.6,
-   "n": 9
+   "n": 9,
+   "reps": 1,
+   "repMin": 26.8,
+   "repMax": 26.8,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "heightSpread": {
    "mean": 0.117025,
    "min": 0.0143,
    "max": 0.1911,
-   "n": 4
+   "n": 4,
+   "reps": 1,
+   "repMin": 0.117025,
+   "repMax": 0.117025,
+   "items": 4,
+   "itemsKey": "4fbb8e59153b"
   },
   "judged.faithfulness": {
    "mean": 3.444444,
    "min": 3,
    "max": 4,
-   "n": 9
+   "n": 9,
+   "reps": 1,
+   "repMin": 3.444444,
+   "repMax": 3.444444,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "judged.readability": {
    "mean": 4.277778,
    "min": 3,
    "max": 5,
-   "n": 9
+   "n": 9,
+   "reps": 1,
+   "repMin": 4.277778,
+   "repMax": 4.277778,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "judged.style": {
    "mean": 4.166667,
    "min": 3,
    "max": 4.5,
-   "n": 9
+   "n": 9,
+   "reps": 1,
+   "repMin": 4.166667,
+   "repMax": 4.166667,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "ok": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 9
+   "n": 9,
+   "reps": 1,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "paletteDistance": {
    "mean": 0.276711,
    "min": 0.14,
    "max": 0.5043,
-   "n": 9
+   "n": 9,
+   "reps": 1,
+   "repMin": 0.276711,
+   "repMax": 0.276711,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "seam": {
    "mean": 1.27315,
    "min": 1.0376,
    "max": 1.5087,
-   "n": 2
+   "n": 2,
+   "reps": 1,
+   "repMin": 1.27315,
+   "repMax": 1.27315,
+   "items": 2,
+   "itemsKey": "814f1ac309bd"
   },
   "seamOk": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 2
+   "n": 2,
+   "reps": 1,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 2,
+   "itemsKey": "814f1ac309bd"
   },
   "seconds": {
    "mean": 28.977778,
    "min": 20.13,
    "max": 40.7,
-   "n": 9
+   "n": 9,
+   "reps": 1,
+   "repMin": 28.977778,
+   "repMax": 28.977778,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "secondsPerUsable": {
    "mean": 4.158621,
    "min": 1.685625,
    "max": 19.36,
-   "n": 9
+   "n": 9,
+   "reps": 1,
+   "repMin": 4.158621,
+   "repMax": 4.158621,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "sliceOk": {
    "mean": 1,
    "min": 1,
    "max": 1,
-   "n": 9
+   "n": 9,
+   "reps": 1,
+   "repMin": 1,
+   "repMax": 1,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "spritesFound": {
    "mean": 6.444444,
    "min": 1,
    "max": 16,
-   "n": 9
+   "n": 9,
+   "reps": 1,
+   "repMin": 6.444444,
+   "repMax": 6.444444,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "usablePerImage": {
    "mean": 6.444444,
    "min": 1,
    "max": 16,
-   "n": 9
+   "n": 9,
+   "reps": 1,
+   "repMin": 6.444444,
+   "repMax": 6.444444,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "usd": {
    "mean": 0.041081,
    "min": 0.03485,
    "max": 0.04515,
-   "n": 9
+   "n": 9,
+   "reps": 1,
+   "repMin": 0.041081,
+   "repMax": 0.041081,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   },
   "usdPerUsable": {
    "mean": 0.006375,
    "min": 0.002822,
    "max": 0.04417,
-   "n": 9
+   "n": 9,
+   "reps": 1,
+   "repMin": 0.006375,
+   "repMax": 0.006375,
+   "items": 9,
+   "itemsKey": "379c5d8d26f7"
   }
  },
  "notes": [
