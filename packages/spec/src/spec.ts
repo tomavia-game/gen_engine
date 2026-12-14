@@ -777,6 +777,14 @@ export const OpenWorld = z.object({
   deathCost: z.number().int().min(0).max(5).default(1),
   /** "explore": the map reveals as the player travels. "full": the whole map is known from the start. */
   map: z.enum(["explore", "full"]).default("explore"),
+  /**
+   * How the districts sit. "land" (and absent, which every game made before it has):
+   * one continuous ground. "islands": each district is its own island, a channel of
+   * water (open sky when a district is `sky_islands`) runs between every pair and
+   * round the edge, and every connection crosses it on a bridge. No default, so a
+   * game without it parses and builds exactly as before.
+   */
+  layout: z.enum(["land", "islands"]).optional(),
   /*
    * Fleshing out (docs/FLESHOUT.md). Every block below is optional and absent in games
    * made before it, which therefore build and play exactly as they did. Numbers are tiers;
