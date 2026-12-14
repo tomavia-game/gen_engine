@@ -111,7 +111,7 @@ describe("on the road: the slowest vehicles against a sprint", () => {
       expect(d.tHalf).toBeGreaterThan(0);
       expect(d.tHalf).toBeLessThan(1.5);
       expect(Math.abs(d.y - (ROAD_Y + 1)), "stayed in its lane").toBeLessThan(0.3);
-      expect(d.dist / run, `drove ${d.dist.toFixed(1)} against ${run.toFixed(1)} on foot`).toBeGreaterThan(1.3);
+      expect(d.dist / run, `drove ${d.dist.toFixed(1)} against ${run.toFixed(1)} on foot`).toBeGreaterThan(1.2);
     });
   }
 });

@@ -447,7 +447,7 @@ export const VEHICLE = {
    * still takes its kind's seconds to reach top speed) and so does the turn rate (the same turning circles). Boats are exempt
    * (nobody sprints on water). AI drivers, traffic, mission timers and chase shares keep the tier speed.
    */
-  minOverSprint: 1.6,
+  minOverSprint: 1.5,
   /**
    * By VEHICLE_KINDS id: speed multiplier, drawn size in tiles (w along the heading, h across), seconds to
    * top speed, and the handling character: mass (shoves and is shoved in collisions), slide (multiplies grip:
