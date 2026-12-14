@@ -1,0 +1,120 @@
+{
+ "job": "fb_fx_debris_metal",
+ "group": "fb_state_fx",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "fx_debris_metal",
+   "kind": "effect",
+   "name": "Metal Debris",
+   "tags": [
+    "debris",
+    "metal",
+    "wreckage",
+    "scrap",
+    "pieces",
+    "scorched",
+    "grey",
+    "car",
+    "explosion",
+    "vfx"
+   ],
+   "desc": "Eight scorched pieces of a destroyed vehicle, thrown out by an explosion one at a time.",
+   "biomes": [],
+   "file": "effect/fx_debris_metal.webp",
+   "w": 512,
+   "h": 256,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "px": 64,
+      "py": 64
+     },
+     {
+      "x": 128,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "px": 64,
+      "py": 64
+     },
+     {
+      "x": 256,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "px": 64,
+      "py": 64
+     },
+     {
+      "x": 384,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "px": 64,
+      "py": 64
+     },
+     {
+      "x": 0,
+      "y": 128,
+      "w": 128,
+      "h": 128,
+      "px": 64,
+      "py": 64
+     },
+     {
+      "x": 128,
+      "y": 128,
+      "w": 128,
+      "h": 128,
+      "px": 64,
+      "py": 64
+     },
+     {
+      "x": 256,
+      "y": 128,
+      "w": 128,
+      "h": 128,
+      "px": 64,
+      "py": 64
+     },
+     {
+      "x": 384,
+      "y": 128,
+      "w": 128,
+      "h": 128,
+      "px": 64,
+      "py": 64
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "none",
+   "hue": 18,
+   "hueShare": 0.865,
+   "colors": [
+    "#281a15",
+    "#473a35",
+    "#775748",
+    "#977867",
+    "#a84636"
+   ],
+   "roles": [
+    "effect",
+    "debris",
+    "metal"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_fx_debris_metal#0",
+    "batch": "fb_state_fx"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T06:55:11.051Z"
+}
