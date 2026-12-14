@@ -847,6 +847,19 @@ describe("open-world compile drops stages met before they begin", () => {
     expect(spec.rules.find((r) => r.id === "after_handover")).toMatchObject({ on: "quest_stage", ref: "m3_runner", n: 2 });
   });
 
+  it("a talk after a hand-over to the same person stays when their dialogue offers a choice (an ending's choice is met there)", () => {
+    const a = city();
+    const m = mission(a, "m5b_ledger");
+    // The ledger is handed to Captain Marrow, then the talk with her is where the player chooses who gets it.
+    m.stages.splice(0, 0, { ...base, type: "deliver", ref: "ledger", to: "captain_marrow", text: "Bring the ledger to Captain Marrow", begin: { do: "give_item", ref: "ledger", n: 1, at: "", text: "" } } as never);
+    const { spec } = compile(a);
+    const got = stages(spec, "m5b_ledger");
+    const di = got.indexOf("deliver ledger");
+    expect(di).toBeGreaterThanOrEqual(0);
+    expect(got[di + 1]).toBe("talk captain_marrow");
+    expect(staticCheck(spec).issues.filter((i) => i.code === "open.ending_unreachable")).toEqual([]);
+  });
+
   it("a collect of what a mission before it handed over is dropped; one the player may have used up stays", () => {
     const a = city();
     mission(a, "m3_runner").rewards = [...(mission(a, "m3_runner").rewards ?? []), { do: "give_item", ref: "bribe_file", n: 1 }] as never;
