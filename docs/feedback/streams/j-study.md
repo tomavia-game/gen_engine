@@ -91,7 +91,8 @@ Measured before designing: the live play page loads in headless Chromium through
 | When | What | USD |
 |---|---|---|
 | 2026-12-14 | Round A, eight jobs on the live site (seven games, one failed build) | 11.28 |
-| | **Total** | **11.28 of 100** |
+| 2026-12-14 | One local stand-in run of the failed arctic prompt (`gen.ts`, no images) | 1.60 |
+| | **Total** | **12.88 of 100** |
 
 ### Log
 
