@@ -562,6 +562,49 @@ function guardHits(spec: Spec): MechanicHit[] {
   return out;
 }
 
+/** Words that end the game, as a sentence about a thing's loss would say it. */
+const GAME_LOST = /\b(?:you (?:will |would |'ll )?lose\b|you have lost\b|(?:the )?(?:game|night|day|run|town|village|harvest|field|battle|war|fight|mission) is (?:lost|over)\b|game over\b|it is all over\b|all is lost\b)/i;
+
+/**
+ * A line that says the game is lost when a guarded thing falls, in a game where nothing can end on it
+ * (round B, an edit of Straw Sentinel: "If all the pumpkins are smashed, you lose" with a defend stage on one
+ * pumpkin). `guardHits` is silent once a pylon is defended, and rightly for "guard them"; but a defended thing
+ * that would fall is restored and its stage starts again (sim logic/defend.ts), so only a rule that does
+ * `lose` can make the sentence true. With any such rule in the game this says nothing: it cannot tell which
+ * loss the rule is.
+ */
+function lostGameHits(spec: Spec): MechanicHit[] {
+  const out: MechanicHit[] = [];
+  if (spec.rules.some((r) => r.do.some((a) => a.do === "lose"))) return out;
+  const defended = new Set(spec.quests.flatMap((q) => q.stages).filter((s) => s.objective.type === "defend").map((s) => s.objective.ref));
+  const things = spec.objects.filter((o) => (o.type === "pylon" || defended.has(o.id)) && o.name.trim().length >= 3);
+  if (!things.length) return out;
+  // "Garden Pumpkin 1" is one of "the pumpkins": the name, the name without its number, and its last word when
+  // no other object, enemy, boss or character carries that word (an item may: an item is not smashed).
+  const others = [...spec.objects.filter((o) => !things.includes(o)).map((o) => o.name), ...spec.enemies.map((x) => x.name), ...spec.bosses.map((x) => x.name), ...spec.npcs.map((x) => x.name)].join(" ").toLowerCase();
+  // A place's name is not the thing ("the Pumpkin Patch" is not a pumpkin): places are cut from a sentence before it is read.
+  const places = [...spec.regions.map((r) => r.name), ...spec.regions.flatMap((r) => r.landmarks.map((l) => l.name))].filter((n) => n.trim().length >= 3).sort((a, b) => b.length - a.length);
+  const noPlaces = (sent: string) => places.reduce((t, n) => t.replace(new RegExp(n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), " "), sent);
+  const forms = new Set<string>();
+  for (const o of things) {
+    const bare = o.name.replace(/\s+\d+$/, "").trim();
+    forms.add(o.name);
+    forms.add(bare);
+    const head = bare.split(/\s+/).pop() ?? "";
+    if (head.length >= 5 && !new RegExp(`\\b${head.toLowerCase().replace(/[^a-z]/g, "")}`).test(others)) forms.add(head);
+  }
+  const named = [...forms].filter((f) => f.length >= 4);
+  for (const s of readableText(spec)) for (const sent of splitSentences(s.text)) {
+    const lost = GAME_LOST.exec(sent);
+    if (!lost || isQuestion(sent) || negatedAt(sent, lost.index)) continue;
+    const bare = noPlaces(sent);
+    const hit = named.find((f) => nameForms(f).some((x) => namesPhrase(bare, x)));
+    if (!hit) continue;
+    out.push({ kind: "guard", certain: true, path: s.path, text: s.text, sentence: sent, claim: sent, why: `says the game is lost when the ${hit} falls, but nothing ends the game on it: no rule makes the player lose, and a defended ${hit} that would fall is restored and its stage starts again` });
+  }
+  return out;
+}
+
 /** Enemies that can appear anywhere: region mixes, minions, spawns, waves, open-world districts and factions. */
 export function presentEnemyKinds(spec: Spec): Set<string> {
   const used = new Set<string>();
@@ -721,7 +764,7 @@ export function worldEnemyHits(spec: Spec, world: BuiltWorld): MechanicHit[] {
 
 /** Every mechanic promise the game does not keep. `world`: a built regional world, for enemies placed per region. */
 export function mechanicPromiseHits(spec: Spec, world?: BuiltWorld): MechanicHit[] {
-  const all = [...giftHits(spec), ...sourceHits(spec), ...killHits(spec), ...abilityHits(spec), ...guardHits(spec), ...enemyHits(spec, world), ...effectHits(spec), ...buyHits(spec)];
+  const all = [...giftHits(spec), ...sourceHits(spec), ...killHits(spec), ...abilityHits(spec), ...guardHits(spec), ...lostGameHits(spec), ...enemyHits(spec, world), ...effectHits(spec), ...buyHits(spec)];
   // One hit per sentence: the first detector to read it says why.
   const seen = new Set<string>();
   return all.filter((h) => { const k = `${h.path}\u0000${h.sentence}`; if (seen.has(k)) return false; seen.add(k); return true; });

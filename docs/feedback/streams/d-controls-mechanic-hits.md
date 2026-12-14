@@ -4,7 +4,7 @@ Written by `pnpm --filter @gen/pipeline exec tsx scripts/mechanic-hits.ts` (do n
 
 The verdict column is for that reader: `true` (the sentence is false as the reason says, and the repair is right), `false` (the hit is wrong: the sentence is true or means something else), or `true, bad repair` (the sentence is false but the repair loses something the player needs).
 
-Specs read: 131 (124 from packages/pipeline/smoke-results, 7 shipped specs of the study's round A, round B: not on the study branch (docs/study/2026-12-14-b/bundles/ does not exist on refs/remotes/origin/study-ref)). Duplicates counted once.
+Specs read: 137 (124 from packages/pipeline/smoke-results, 7 shipped specs of the study's round A, round B: 6 bundles read). Duplicates counted once.
 
 ## Totals per detector
 
@@ -15,10 +15,10 @@ Specs read: 131 (124 from packages/pipeline/smoke-results, 7 shipped specs of th
 | kill | 7 | 2 | 5 |
 | ability | 4 | 2 | 4 |
 | guard | 13 | 9 | 2 |
-| enemy | 32 | 1 | 18 |
-| effect | 14 | 8 | 8 |
-| buy | 16 | 10 | 11 |
-| all | 119 | 44 | 56 |
+| enemy | 33 | 1 | 19 |
+| effect | 16 | 9 | 9 |
+| buy | 17 | 11 | 12 |
+| all | 123 | 46 | 59 |
 
 ## Round A with every detector switched on
 
@@ -156,3 +156,7 @@ What being careful costs: the hits before the text pass, the hits after it with 
 | study-a/sky-shepherd | effect | yes | items[14].desc | Cook it at a campfire to fill you more. | says Raw Quail can be cooked, but no recipe cooks it | drop |  |
 | study-a/sky-shepherd | effect | yes | items[16].desc | Cook it at a campfire to fill you more. | says Raw Boar Meat can be cooked, but no recipe cooks it | drop |  |
 | study-a/sky-shepherd | buy | no | quests[0].desc | Talk to Granny Wren at Wren's Cottage, then buy a Clover Bundle at Tamsin's Stall. | says to buy Clover Bundle, but this mission gives it for free (it is also sold) | nothing (not certain) |  |
+| study-b/clockwork-mouse | enemy | no | regions[2].intro | Pendulum Shaft: Brass Moths and Gear Mites guard the climb. | names Gear Mite, but no Gear Mite appears anywhere in the game | nothing (not certain) |  |
+| study-b/drowned-archive | buy | yes | dialogues[2].nodes[4].text | Buy Lantern Oil at Tolly's first, Librarian Wren. | says to buy Lantern Oil, but nobody sells it | drop |  |
+| study-b/pumpkin-watch | effect | yes | items[0].desc | Collect them to fill your level bar and pick an upgrade. | says Harvest Seed gives experience, but experience comes only from defeating enemies | drop |  |
+| study-b/pumpkin-watch | effect | no | meta.synopsis | Survive 8 waves of crows, beetles and rats in the Pumpkin Patch, moving constantly and collecting Harvest Seeds to level up. | says Harvest Seed levels you up, but experience comes only from defeating enemies | nothing (not certain) |  |
