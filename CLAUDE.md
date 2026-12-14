@@ -14,10 +14,12 @@ gen_engine turns a prompt into a playable browser game. Models write a compact g
 | `packages/runtime` | Browser player: PixiJS renderer, three.js renderers (diorama and open world), React HUD, input, synthesised audio, browser saves | spec, design, sim, worldgen (the dev harness also uses pipeline) |
 | `packages/assets` | Art library tooling: image generation, slicing, checks, manifest | spec |
 | `packages/pipeline` | Model stages, prompts, authoring schemas, compile, repair, asset resolution | spec, design, verify, worldgen, assets |
+| `packages/telemetry` | Play telemetry: the pure session recorder (`src/record/`), the aggregator and export run (`src/aggregate/`), the committed files as imports (`src/data.ts`) | spec (tests also use sim, worldgen, verify) |
 | `packages/server` | HTTP API, job runner, storage adapters, Lambda entry points | spec, pipeline |
 | `apps/web` | Next.js app on Vercel | spec, runtime, server |
 | `infra/` | CloudFormation stack, deploy script, deploy request file, outputs | |
 | `library/` | Generated art, `manifest.json`, `ledger.jsonl` | |
+| `telemetry/` | Aggregates of how people play, written by the `telemetry-export` workflow (never by hand): one file per game, `index.json`, `lessons.json`, `calibration.json` | |
 | `skills/` | Agent skills (`<name>/SKILL.md`): seven on writing game text, nine on open-world design (layout, missions, sandbox systems, survival, vehicles, onboarding, side activities, mature themes), loaded by pipeline stages and, through `.claude/skills`, by coding agents | |
 
 Boundaries that matter:

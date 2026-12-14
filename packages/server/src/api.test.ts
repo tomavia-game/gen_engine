@@ -169,6 +169,33 @@ describe("full flow", () => {
     expect(await deps.storage.getReference("oldgame000000005")).toMatchObject({ version: 1, what: { kind: "regional" } });
   });
 
+  it("no API route returns a build record: it is for operators only", async () => {
+    const { handler, deps } = makeTestServer({ SHOTS_WAIT_MS: "20" });
+    const { job } = await body<{ job: Job }>(await handler(req("POST", "/api/jobs", { prompt: "knight climbs a frozen mountain" })));
+    const started = await body<{ job: Job }>(await handler(req("POST", `/api/jobs/${job.id}/start`, {})));
+    const done = await pollJob(handler, job.id, (j) => j.status === "done" || j.status === "failed");
+    // The record exists in storage...
+    const record = await deps.storage.getBuildRecord(job.id);
+    expect(record).toBeTruthy();
+    const fields = Object.keys(JSON.parse(record!)).filter((k) => !["v", "jobId", "gameId", "outcome", "cost", "changes", "failure"].includes(k));
+    expect(fields.length).toBeGreaterThan(0);
+    // ...and neither the job (also for its creator) nor the game carries it or any of its own fields.
+    const token = started.job.editToken!;
+    const views = [
+      await body<{ job: Record<string, unknown> }>(await handler(req("GET", `/api/jobs/${job.id}`))).then((b) => b.job),
+      await body<{ job: Record<string, unknown> }>(await handler(req("GET", `/api/jobs/${job.id}`, undefined, { "x-edit-token": token }))).then((b) => b.job),
+      await body<{ game: Record<string, unknown> }>(await handler(req("GET", `/api/games/${done.gameId}`))).then((b) => b.game),
+      await body<{ game: Record<string, unknown> }>(await handler(req("GET", `/api/games/${done.gameId}`, undefined, { "x-edit-token": token }))).then((b) => b.game),
+    ];
+    for (const view of views) {
+      for (const k of ["record", "build", "sections", "ladder", "repair", "report", "breakdown", "timings"]) expect(view).not.toHaveProperty(k);
+    }
+    // There is no route for it either.
+    for (const path of [`/api/builds/${job.id}`, `/api/jobs/${job.id}/build`, `/api/jobs/${job.id}/record`, `/api/files/builds/${job.id}.json`, `/api/files/db/builds/${job.id}.json`]) {
+      expect((await handler(req("GET", path))).status).toBe(404);
+    }
+  });
+
   it("a failed job makes no game", async () => {
     const { handler, deps } = makeTestServer();
     const orig = console.error;
@@ -350,6 +377,6 @@ describe("validation and errors", () => {
 
   it("reports health", async () => {
     const { handler } = makeTestServer();
-    expect(await body(await handler(req("GET", "/api/health")))).toEqual({ ok: true, storage: "local", pipeline: "fake" });
+    expect(await body(await handler(req("GET", "/api/health")))).toEqual({ ok: true, storage: "local", pipeline: "fake", telemetry: true });
   });
 });
