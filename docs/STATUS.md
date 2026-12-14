@@ -189,6 +189,22 @@ Weak on Savant:
 - **Regional playability** matches what Claude games show on the same prompts: the paper bird and the fox platformer reach the simplified or last-resort rungs with Claude too (`reliability-a` to `-c`, `flesh-b`); the fox failure here is a layout the ladder could not make the bot finish.
 - Not measured: the plan-review path, mature prompts, games with images, two Savant jobs at once (they would queue on the account's concurrency limit).
 
+### SubQ Savant on a slow day (measured 2026-12-14)
+
+Savant answered at 45 to 55 output tokens a second (one call alone: 5,570 tokens, 3,392 of them thinking, in 102 s), a third of the pace its profile was tuned at, and a live Savant job failed: intake hit its 24 s cap (the sheet then came from the prompt's words, which read "top-down" as nothing and gave a side-view platformer), and the brief was cut at 230 s. Calls within one job are not steady either: in one job they ran at 48 to 57 and at 135 to 140 tokens a second. Probes of the streaming API: reply text streams steadily, but the thinking of a long call does not stream at all (113 s of silence, then 14,000 characters in 38 s).
+
+What changed (docs/PIPELINE.md, "Provider specifics"): Savant's calls stream. A call that is writing is let finish, and one that thinks past its cap or goes quiet for 30 s while writing is stopped. The job measures its own pace and stretches what is left of its caps and deadline from it, never shrinking once measured, up to the worker's 900 s wall. It keeps fewer calls open when slow. Before the brief it decides whether what was asked for fits the wall: an open world that does not fit is made regional with a note, and a job that cannot fit at all fails at once. Intake's fallback now reads the view and a named kind of game from plain words, and the sheet says it came from them.
+
+Local runs, `gen --savant --no-images`, at most two Savant calls open (`SUBQ_MAX_OPEN=2`, other work shared the account), images off:
+
+| Prompt | Seconds | Brief | Pace (measured) | Stretch | Decision | Verify | Cost |
+|---|---|---|---|---|---|---|---|
+| a small top-down game about a lighthouse keeper's cat who relights three lamps (first build) | 531 | 246 s, 13,236 tokens | 54 after the brief | 2.6 | regional, top view (intake timed out; words) | passed on **static checks only**: the stretch followed fast calls back down, the deadline fell under the time spent and the narrative, repairs and playtests were cut. Fixed: the stretch no longer shrinks | $0.032 |
+| the same, after the fix | 703 | 260 s | 66 after the brief | 2.1 (deadline 652 s) | regional, top view | passed after one repair round and a seed change, playtested, checklist 8/9 | $0.041 |
+| an open-world city where a bike courier works for two rival crews | 720 | 156 s | 54 by the pace check (46 s) | 2.6 (deadline 734 s) | **regional**: "open world would need ~1300 s, 794 s left" | passed after the ladder (seed, simplify twice, bosses), playtested, checklist 7/8 | $0.042 |
+
+Weak: the projection is rough (per-stage token guesses, one critical path, no allowance for calls queuing behind a low open-call limit); a regional game on a slow day takes 9 to 12 minutes against the 15-minute wall, so a slower day than this fails early rather than finishing; the 30 s idle rule and the 60 tok/s starting assumption are from three runs and four probes; the pace check costs 30 to 50 s before an open world's brief; open worlds on Savant are only made on days fast enough to fit (none today). Not measured: two Savant jobs at once, the plan-review path, the server and Lambda path end to end.
+
 ### Regional games: generation reliability (fixed and merged on 2026-12-01; keep measuring)
 
 This is about games without `spec.open` (side view and regional top view). Before: with full verification on, most real generations ended in "We couldn't make that game playable this time": 3 of 13 Claude smoke runs ended with a game (`smoke-results/text-before`, `text-after`, `text-check`), 1 of 6 on the six prompts re-run below.
