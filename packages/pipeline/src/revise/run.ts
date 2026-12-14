@@ -425,7 +425,16 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   // A defect the published game already had is repaired by verification's own code fix, and that fix is not the
   // creator's edit gone astray: a game whose last fight could be had before the story (open.finale_open) gets its
   // locked way in, and the change list says so. A creator's edit is never refused for a defect that was there before.
-  const engineFix = (path: string) => (same.had ?? []).includes("open.finale_open") && /^regions\{[^}]+\}\.connections\b/.test(path);
+  // The paths the model-free open-world repairs write, each only when the published game had the matching error
+  // (stream K's list): the seal on the finale's region and a key no gate names turned into a plain item, the win
+  // moved to the finale quest, a pylon an activate stage points at turned into a torch.
+  const had = new Set(same.had ?? []);
+  const ENGINE_FIXES: [string[], RegExp][] = [
+    [["open.finale_open", "open.key_opens_nothing"], /^regions\{[^}]+\}\.connections\b|^items\{[^}]+\}\.kind$/],
+    [["open.win_not_finale"], /^win\.(kind|ref|n)$/],
+    [["quest.activate_invalid"], /^objects\{[^}]+\}\.type$/],
+  ];
+  const engineFix = (path: string) => ENGINE_FIXES.some(([codes, re]) => codes.some((c) => had.has(c)) && re.test(path));
   const outside = confineCheck(before, after, areas).outside.filter((o) => !engineFix(o.path) && !reviewPaths.has(o.path));
   if (outside.length) {
     debug.outside = outside.slice(0, 20);
