@@ -1,14 +1,14 @@
 # Round B issues
 
-13 GitHub issues; tracking issue [#180](https://github.com/tomavia-game/gen_engine/issues/180). Label `study-2026-12-14`; each also carries `stream:<owner>`, `area:<package>` and `severity:<level>`. Source: `issues-b.json` (filed with `scripts/study/file-issues.mjs`); comments added to existing issues from the real-player passes: `issues-b-additions.json` (42). What to check for each after a deploy: `CHECK-AFTER-DEPLOY.md`.
+14 GitHub issues; tracking issue [#180](https://github.com/tomavia-game/gen_engine/issues/180). Label `study-2026-12-14`; each also carries `stream:<owner>`, `area:<package>` and `severity:<level>`. Source: `issues-b.json` (filed with `scripts/study/file-issues.mjs`); comments added to existing issues from the real-player passes: `issues-b-additions.json` (54). What to check for each after a deploy: `CHECK-AFTER-DEPLOY.md`.
 
 | Owner | Blocker | Major | Minor | Polish | Total |
 |---|---|---|---|---|---|
 | F | 0 | 1 | 1 | 0 | 2 |
 | I | 0 | 3 | 0 | 0 | 3 |
 | K | 1 | 0 | 3 | 0 | 4 |
-| L | 1 | 0 | 3 | 0 | 4 |
-| **All** | 2 | 4 | 7 | 0 | 13 |
+| L | 1 | 0 | 3 | 1 | 5 |
+| **All** | 2 | 4 | 7 | 1 | 14 |
 
 ## Stream F
 
@@ -42,3 +42,4 @@
 | [#172](https://github.com/tomavia-game/gen_engine/issues/172) | minor | pipeline | Round B: the failure sentence blames "the hazards in Wine Cellar" in a game asked to have no fighting | hotel-heron-b-02 |
 | [#181](https://github.com/tomavia-game/gen_engine/issues/181) | minor | sim | Round B: the plate step marks the plate, not the block, and moves on to the next step while the player only stands on a hold plate | drowned-archive-b-05 |
 | [#178](https://github.com/tomavia-game/gen_engine/issues/178) | minor | pipeline | Straw Sentinel promises a level bar filled by collecting seeds; experience comes only from kills and nothing spends the seed | pumpkin-watch-b-lead-3 |
+| [#186](https://github.com/tomavia-game/gen_engine/issues/186) | polish | pipeline | Round B: two ways to Stag Hill: the toast and banner send the player into a portal by the start, the guide to the north exit | pumpkin-watch-b-01 |
