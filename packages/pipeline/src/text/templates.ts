@@ -5,7 +5,7 @@
  *
  * Deterministic: the same spec always gets the same rewrites.
  */
-import { bossInSentence, inPlace, placeInSentence, plural, type GameSpec } from "@gen/spec";
+import { bossInSentence, firstSentence, inPlace, placeInSentence, plural, splitSentences, type GameSpec } from "@gen/spec";
 import { PLAIN_LIMITS, TIC, isFiller, plainTextIssues, recipientOf, startsWithVerb, stepsGivenBy, targetOf, type PlainIssue, type QuestStep } from "@gen/verify";
 import { clip } from "../util/text";
 import { getText, limits, setText } from "./keys";
@@ -46,10 +46,22 @@ export function stepPhrase(spec: Spec, o: Objective): string {
     case "defend": return t.name ? `Defend ${the(t.name)}${at(spec, t.place, t.name)}` : "Defend your post";
     case "clear": return t.name ? `Clear the enemies ${inPlace(t.name)}` : "Clear the enemies";
     case "survive": return "Survive until the end";
-    case "choice": return "Decide what to do";
+    case "choice": {
+      // A choice is made in someone's conversation: name them, so the line has an object ("Talk to Mr. Bram and choose").
+      const who = chooserOf(spec, o.ref);
+      return who ? `Talk to ${mid(who.name)}${at(spec, who.place, who.name)} and choose` : "Decide what to do";
+    }
     // Open-world objectives (docs/OPENWORLD.md).
     default: return openStepPhrase(spec, o) || "Press on";
   }
+}
+
+/** The person whose conversation offers the choice that sets `flag`, with where they stand. */
+function chooserOf(spec: Spec, flag: string): { name: string; place: string } | null {
+  const d = spec.dialogues.find((x) => x.nodes.some((n) => n.choices.some((c) => c.do.some((a) => a.do === "set_flag" && a.ref === flag))));
+  const npc = d && spec.npcs.find((n) => n.dialogue === d.id);
+  if (!npc) return null;
+  return { name: npc.name, place: spec.regions.find((r) => r.id === npc.region)?.name ?? "" };
 }
 
 /** The goal sentence from the win condition: what to defeat, reach, deliver or light. */
@@ -69,8 +81,10 @@ export function goalTemplate(spec: Spec): string {
   const last = q.stages[q.stages.length - 1]!;
   // The final boss of the main quest (a mid-game boss is a step, not the goal).
   const boss = [...q.stages].reverse().find((s) => s.objective.type === "defeat" && spec.bosses.some((b) => b.id === s.objective.ref));
-  const parts = [stepPhrase(spec, (boss ?? last).objective)];
-  if (boss && boss !== last) parts.push(lowerFirst(stepPhrase(spec, last.objective)));
+  // A closing choice alone ("talk to Bram and choose") says nothing about the case: lead with the last real task.
+  const task = boss ?? (last.objective.type === "choice" ? [...q.stages].reverse().find((s) => !["talk", "reach", "choice"].includes(s.objective.type)) : undefined) ?? last;
+  const parts = [stepPhrase(spec, task.objective)];
+  if (task !== last) parts.push(lowerFirst(stepPhrase(spec, last.objective)));
   return clip(`${parts.join(", then ")}.`, PLAIN_LIMITS.goal);
 }
 
@@ -78,7 +92,10 @@ export function goalTemplate(spec: Spec): string {
 export function questTitleTemplate(spec: Spec, qi: number): string {
   const q = spec.quests[qi]!;
   const strong = [...q.stages].reverse().find((s) => !["talk", "reach", "choice"].includes(s.objective.type)) ?? q.stages[q.stages.length - 1];
-  return clip(strong ? stepPhrase(spec, strong.objective) : "Finish the job", PLAIN_LIMITS.questTitle);
+  const phrase = strong ? stepPhrase(spec, strong.objective) : "Finish the job";
+  // Too long with its place: the task alone ("Find the Ledger Page") beats a place cut short ("at the Room of Mr.").
+  const place = phrase.search(/ (?:at|in|on) (?=\S)/);
+  return clip(phrase.length > PLAIN_LIMITS.questTitle && place > 0 ? phrase.slice(0, place) : phrase, PLAIN_LIMITS.questTitle);
 }
 
 /** A quest-giver's line for one step: the ask and the place. */
@@ -97,7 +114,7 @@ const KIND_EFFECT: Record<string, string> = {
 export function itemEffect(spec: Spec, itemId: string): string {
   const it = spec.items.find((i) => i.id === itemId);
   if (!it) return "";
-  const first = it.desc.split(/(?<=[.!?])\s/)[0] ?? "";
+  const first = firstSentence(it.desc);
   if (first && first.length <= 70 && !isFiller(first)) return lowerFirst(first.replace(/[.!?]+$/, ""));
   if (it.kind === "ability" && it.ref) return `lets you ${it.ref.replace(/_/g, " ")}`;
   return KIND_EFFECT[it.kind] ?? "is useful";
@@ -148,7 +165,7 @@ export function cleanTics(text: string): string {
 /** Keep whole sentences up to a soft limit; a single long sentence is clipped. */
 export function trimToSentences(text: string, max: number): string {
   if (text.length <= max) return text;
-  const sentences = text.split(/(?<=[.!?])\s+/);
+  const sentences = splitSentences(text);
   let out = "";
   for (const s of sentences) {
     if ((out ? `${out} ${s}` : s).length > max) break;

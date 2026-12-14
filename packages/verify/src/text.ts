@@ -2,7 +2,7 @@
  * Player-facing text: required strings, length limits, duplicate names, hint
  * topics, and the protected-names hook.
  */
-import type { GameSpec, Issue, LookRef } from "@gen/spec";
+import { splitSentences, type GameSpec, type Issue, type LookRef } from "@gen/spec";
 import type { Ctx, TextFinder } from "./context";
 import { BASIC_MECHANICS } from "./refs";
 import { forEachActionList } from "./view";
@@ -544,7 +544,7 @@ function plainOpenText(spec: Spec, add: (code: PlainCode, path: string, message:
   });
 }
 
-const sentencesOf = (text: string): string[] => text.split(/(?<=[.!?])\s+/).filter((s) => s.trim());
+const sentencesOf = (text: string): string[] => splitSentences(text);
 
 /* ============================================================ stale names */
 

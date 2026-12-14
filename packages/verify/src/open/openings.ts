@@ -9,12 +9,13 @@
  * - `unkeptOpenings(spec)`: every line promising a district that is not sealed, with the line as it should
  *   read (those sentences dropped). The pipeline rewrites them (text/stale.ts); `checkOpenings` reports them.
  */
-import type { GameSpec } from "@gen/spec";
+import { splitSentences, type GameSpec } from "@gen/spec";
 import type { Ctx } from "../context";
 
 /** An opening said outright ("the gate opens", "Slag Yards is unlocked"). */
 const OPENS = /\b(?:opens|opened|reopens|unlocks|unlocked|unseals|unsealed)\b/;
-const sentencesOf = (text: string): string[] => text.match(/[^.!?]+[.!?]*\s*/g) ?? [text];
+/** Shared with the text pass so "Mr. Finch" stays one sentence. */
+const sentencesOf = (text: string): string[] => splitSentences(text);
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** The district's name as a sentence says it: "The Cinderwaste" matches "the Cinderwaste" and "Cinderwaste". */
 const nameRe = (name: string) => new RegExp(`(^|[^a-z0-9])${escapeRe(name.toLowerCase().replace(/^the\s+/, ""))}($|[^a-z0-9])`);
@@ -53,7 +54,7 @@ export function sealedDistricts(spec: Pick<GameSpec, "regions">): Set<string> {
 /** The text without its sentences that promise opening a district not in `sealed`. */
 export function dropUnkeptOpenings(spec: Pick<GameSpec, "regions">, text: string, sealed = sealedDistricts(spec)): string {
   const ds = districtsOf(spec);
-  return sentencesOf(text).filter((s) => promisedIn(s, ds).every((d) => sealed.has(d))).join("").trim();
+  return sentencesOf(text).filter((s) => promisedIn(s, ds).every((d) => sealed.has(d))).join(" ").trim();
 }
 
 export interface UnkeptOpening {

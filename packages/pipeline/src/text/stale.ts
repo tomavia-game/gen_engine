@@ -9,7 +9,7 @@
  *
  * Deterministic: the same specs always give the same rewrites.
  */
-import { bossInSentence, type GameSpec, type Issue } from "@gen/spec";
+import { bossInSentence, splitSentences, type GameSpec, type Issue } from "@gen/spec";
 import { finalBoss } from "../stages/fixes";
 import { abilityPhrase, goneNames, hasSource, namesPhrase, obtainableAbilities, staleNameIssues, stepsGivenBy, unkeptNames, unkeptOpenings } from "@gen/verify";
 import { clip } from "../util/text";
@@ -19,7 +19,7 @@ import { SMALL_TALK, directionLine, enforcePlainText, goalTemplate, itemEffect, 
 
 type Spec = GameSpec;
 
-const sentences = (t: string) => t.split(/(?<=[.!?])\s+/).filter((s) => s.trim());
+const sentences = splitSentences;
 const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 
 /** The text without the sentences that name any of `gone`. */
