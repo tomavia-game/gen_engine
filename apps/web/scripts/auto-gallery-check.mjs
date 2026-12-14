@@ -98,6 +98,36 @@ try {
   step("gallery copy does not mention publishing", !/publish/i.test(galleryText));
   await page.waitForTimeout(800);
   await page.screenshot({ path: join(out, "gallery.png") });
+
+  // The reference library: with the server's fixture pipeline, a second game of the same kind is told what it
+  // built on from the first (docs/REFERENCES.md). Skipped against the mock API and a real pipeline.
+  const health = await page.evaluate(async () => (await fetch("/api/health")).json()).catch(() => ({}));
+  if (health?.pipeline === "fake" && health?.storage) {
+    await page.goto(`${base}/`, { waitUntil: "domcontentloaded" });
+    await page.locator("textarea").first().fill(prompt);
+    await page.locator('button[type="submit"]').first().click();
+    await page.waitForURL(/\/make\//, { timeout: 60_000 });
+    const review2 = page.locator('input[name="review"]');
+    await review2.waitFor({ timeout: 60_000 });
+    if (await review2.isChecked()) await review2.uncheck();
+    await page.getByRole("button", { name: /^Generate/ }).click();
+    const playNow2 = page.getByRole("link", { name: /Play now/ });
+    await Promise.race([page.waitForURL(/\/g\//, { timeout: 300_000 }), playNow2.waitFor({ timeout: 300_000 })]);
+    if (!/\/g\//.test(page.url())) {
+      await page.screenshot({ path: join(out, "progress-second.png"), fullPage: true });
+      await playNow2.click();
+      await page.waitForURL(/\/g\//, { timeout: 30_000 });
+    }
+    const secondId = decodeURIComponent(page.url().split("/g/")[1].split(/[?#]/)[0]);
+    step("a second game of the same kind was made", secondId !== gameId, secondId);
+    const reuse2 = page.getByTestId("build-reuse");
+    await reuse2.waitFor({ timeout: 30_000 }).catch(() => undefined);
+    const reuse2Text = (await reuse2.count()) ? (await reuse2.innerText()).replace(/\s+/g, " ") : "";
+    step("the second game's creator is told what it built on", /Built on games like it/.test(reuse2Text) && /published games? like this one/.test(reuse2Text), reuse2Text || "no reuse lines");
+    step("and that the story is new", /story, names and dialogue are new/i.test(reuse2Text));
+    await page.waitForTimeout(800);
+    await page.screenshot({ path: join(out, "play-second.png") });
+  } else console.log("info  second-game reuse step skipped (not the server's fixture pipeline)");
 } catch (err) {
   step("flow", false, err instanceof Error ? err.message : String(err));
   await page.screenshot({ path: join(out, "failure.png") }).catch(() => undefined);
