@@ -1,0 +1,749 @@
+{
+  "id": "zaydchy23zt958qy",
+  "status": "done",
+  "prompt": "A top-down dungeon adventure. I am a young librarian with a lantern who goes down into the flooded archive under my town: push bookcases onto floor plates, find brass keys, buy lantern oil and a better quill-sword from the shop in town, rescue three lost scribes, and defeat the Ink Warden in the deepest vault.",
+  "summary": "A young librarian with a lantern explores a flooded town archive from above, pushing bookcases onto plates, finding keys, buying supplies, rescuing scribes and beating a boss in the deepest vault.",
+  "questions": [
+    {
+      "id": "genre",
+      "text": "What kind of game should it be?",
+      "options": [
+        {
+          "id": "dungeon_crawler",
+          "label": "Dungeon delve",
+          "hint": "Locked doors, keys, traps and treasure, deeper and deeper."
+        },
+        {
+          "id": "top_down_adventure",
+          "label": "Classic adventure",
+          "hint": "A village, the wilds beyond and a dungeon with a monster at the bottom."
+        },
+        {
+          "id": "roguelite_chambers",
+          "label": "One more run",
+          "hint": "Fight room to room, pick a power-up after each; dying starts a fresh run."
+        },
+        {
+          "id": "survivor_arena",
+          "label": "Survive the horde",
+          "hint": "Your weapons fire on their own; level up and outlast waves of enemies."
+        },
+        {
+          "id": "twin_stick_shooter",
+          "label": "Aim and shoot",
+          "hint": "Move one way, shoot another, and dodge through bullet patterns."
+        },
+        {
+          "id": "boss_rush",
+          "label": "Boss after boss",
+          "hint": "Nothing but big, handcrafted boss fights, one after another."
+        }
+      ],
+      "default": "dungeon_crawler",
+      "kind": "one",
+      "group": "World",
+      "help": "Decides the kind of game: how it is laid out, the enemies and the bosses.",
+      "advanced": true
+    },
+    {
+      "id": "combat",
+      "text": "How should your librarian fight the ink creatures in the flooded archive?",
+      "options": [
+        {
+          "id": "close",
+          "label": "Quill-sword up close",
+          "hint": "Strike and dodge with your quill-sword in close range."
+        },
+        {
+          "id": "ranged",
+          "label": "Throw ink and sparks",
+          "hint": "Keep your distance and hit enemies with thrown ink blots."
+        },
+        {
+          "id": "mixed",
+          "label": "Sword plus thrown ink",
+          "hint": "Use the quill-sword up close and throw ink from a distance."
+        }
+      ],
+      "default": "close",
+      "kind": "one",
+      "group": "Play",
+      "help": "Decides the weapons you get and how you aim them."
+    },
+    {
+      "id": "progression",
+      "text": "How should your hero grow stronger?",
+      "options": [
+        {
+          "id": "abilities",
+          "label": "New moves",
+          "hint": "Find boots, wings or tools that let you go new places."
+        },
+        {
+          "id": "gear",
+          "label": "Gear and a shop",
+          "hint": "Earn coins, buy better gear and supplies."
+        },
+        {
+          "id": "level_ups",
+          "label": "Level-up choices",
+          "hint": "Pick one of three power-ups whenever you level up."
+        },
+        {
+          "id": "collection",
+          "label": "Collect them all",
+          "hint": "Find hidden treasures that open the way forward."
+        },
+        {
+          "id": "story",
+          "label": "Through the story",
+          "hint": "You grow by helping people and making choices."
+        }
+      ],
+      "default": "gear",
+      "kind": "one",
+      "group": "Play",
+      "help": "Decides what you earn as you go: new moves, gear, level-up choices or collectibles.",
+      "advanced": true
+    },
+    {
+      "id": "length",
+      "text": "How long should one playthrough be?",
+      "options": [
+        {
+          "id": "quick",
+          "label": "A quick game",
+          "hint": "About five to eight minutes: a coffee-break adventure."
+        },
+        {
+          "id": "standard",
+          "label": "An evening snack",
+          "hint": "About ten to fifteen minutes with a proper ending."
+        },
+        {
+          "id": "long",
+          "label": "Something to sink into",
+          "hint": "Twenty to thirty minutes with more places and secrets."
+        }
+      ],
+      "default": "standard",
+      "kind": "one",
+      "group": "Play",
+      "help": "Sets the play time, and with it the number of places and quests.",
+      "advanced": true
+    },
+    {
+      "id": "difficulty",
+      "text": "How challenging should it be?",
+      "options": [
+        {
+          "id": "relaxed",
+          "label": "Relaxed",
+          "hint": "For someone new to games. Gentle enemies, plenty of second chances."
+        },
+        {
+          "id": "standard",
+          "label": "Balanced",
+          "hint": "For someone who plays now and then. A fair challenge most players finish."
+        },
+        {
+          "id": "tough",
+          "label": "Tough",
+          "hint": "For practised players. Hard fights and tricky jumps."
+        }
+      ],
+      "default": "standard",
+      "kind": "one",
+      "group": "Play",
+      "help": "Sets how forgiving fights and timers are. The game is playtested with this setting before you get it."
+    },
+    {
+      "id": "narrative",
+      "text": "How much story do you want about the scribes and the Ink Warden?",
+      "options": [
+        {
+          "id": "light",
+          "label": "Just the action",
+          "hint": "A line or two to set the scene, then straight to playing."
+        },
+        {
+          "id": "some",
+          "label": "A little story",
+          "hint": "A few characters, a goal worth caring about and a satisfying ending."
+        },
+        {
+          "id": "rich",
+          "label": "Story first",
+          "hint": "Memorable characters, side quests and a choice that changes the ending."
+        }
+      ],
+      "default": "some",
+      "kind": "one",
+      "group": "Story",
+      "help": "Decides how many characters, conversations and side quests there are."
+    },
+    {
+      "id": "tone",
+      "text": "Should the flooded archive feel spooky or calm?",
+      "options": [
+        {
+          "id": "mysterious",
+          "label": "Quiet and mysterious",
+          "hint": "Fog, ruins and quiet places that hide secrets."
+        },
+        {
+          "id": "spooky",
+          "label": "Creaky and spooky",
+          "hint": "Lanterns in the dark, creaking shelves and things that go bump."
+        },
+        {
+          "id": "cozy",
+          "label": "Warm and cosy",
+          "hint": "Soft colours, gentle music and friendly faces."
+        }
+      ],
+      "default": "mysterious",
+      "kind": "one",
+      "group": "Story",
+      "help": "Sets the look, the music and the mood of the writing."
+    },
+    {
+      "id": "notes",
+      "text": "Anything else we should know?",
+      "options": [],
+      "default": "",
+      "kind": "text",
+      "max": 600,
+      "group": "Story",
+      "help": "A character, a place, a rule, a twist: we follow it where it fits the game."
+    }
+  ],
+  "stages": [
+    {
+      "id": "intake",
+      "label": "Reading your idea",
+      "status": "done",
+      "ms": 3881
+    },
+    {
+      "id": "brief",
+      "label": "Designing the game",
+      "status": "done",
+      "note": "Building the plan you approved",
+      "ms": 9
+    },
+    {
+      "id": "skeleton",
+      "label": "Planning the world",
+      "status": "done",
+      "note": "Building the world",
+      "ms": 12705
+    },
+    {
+      "id": "fill",
+      "label": "Writing, casting and painting",
+      "status": "done",
+      "note": "Checking the game's text",
+      "ms": 19010
+    },
+    {
+      "id": "assets",
+      "label": "Choosing the art",
+      "status": "done",
+      "note": "Finding art",
+      "ms": 46742
+    },
+    {
+      "id": "verify",
+      "label": "Playtesting",
+      "status": "done",
+      "note": "Playing the game",
+      "ms": 27029
+    },
+    {
+      "id": "repair",
+      "label": "Fixing what the playtest found",
+      "status": "done",
+      "note": "Playtested",
+      "ms": 26506
+    },
+    {
+      "id": "publish",
+      "label": "Packaging",
+      "status": "done",
+      "note": "Ready",
+      "ms": 31922
+    }
+  ],
+  "pct": 100,
+  "reveal": {
+    "title": "The Drowned Archive",
+    "tagline": "Dive under your town's flooded archive, rescue three scribes and defeat the Ink Warden.",
+    "cast": [
+      "Wren",
+      "Mara",
+      "Tolly",
+      "Pell",
+      "Ivo",
+      "Dara"
+    ],
+    "regions": [
+      "Inkwell Town",
+      "Upper Stacks",
+      "Drowned Stacks",
+      "Deep Vault"
+    ],
+    "notes": [
+      "Each scribe you save brings new gear to Tolly's shop",
+      "Push a bookcase onto a plate to open the way",
+      "Ink Lurkers hide in the dark until your lantern finds them"
+    ],
+    "titleCardUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/ecdsffnywgtx937j/a/f1528f73a6-titlecard.jpg"
+  },
+  "cost": {
+    "usd": 0.5556,
+    "tokensIn": 247711,
+    "tokensOut": 21880,
+    "images": 3
+  },
+  "createdAt": 1797254177827,
+  "updatedAt": 1797254310841,
+  "answers": {
+    "genre": "dungeon_crawler",
+    "combat": "close",
+    "progression": "gear",
+    "length": "standard",
+    "difficulty": "standard",
+    "narrative": "some",
+    "tone": "mysterious",
+    "notes": ""
+  },
+  "review": true,
+  "gameId": "ecdsffnywgtx937j",
+  "plan": {
+    "title": "The Drowned Archive",
+    "pitch": "Dive under your town's flooded archive, rescue three scribes and defeat the Ink Warden. You are a brave young librarian with a lantern and a quill-sword, reclaiming the archive your town forgot.",
+    "loop": "Swing and dodge through ink creatures, push bookcases onto plates to open doors, and find Brass Keys. Spend coins in town on gear, then go deeper.",
+    "view": "top",
+    "places": [
+      {
+        "name": "Inkwell Town",
+        "about": "Safe hub: meet Mara, shop at Tolly's, return between floors as scribes come home."
+      },
+      {
+        "name": "Upper Stacks",
+        "about": "Teaches combat and pushing bookcases onto plates; rescue Pell past a Bookend Guard miniboss."
+      },
+      {
+        "name": "Drowned Stacks",
+        "about": "Dark flooded shelves; light torches, find two Brass Keys, rescue Ivo."
+      },
+      {
+        "name": "Deep Vault",
+        "about": "Swim between sealed rooms, hold plates under pressure, free Dara, beat the Ink Warden."
+      }
+    ],
+    "cast": [
+      {
+        "name": "Wren",
+        "role": "You",
+        "about": "A young town librarian who knows every shelf above ground and none below."
+      },
+      {
+        "name": "Mara",
+        "role": "mentor",
+        "about": "The old Head Librarian asks you to rescue three scribes; she secretly sealed the vault years ago."
+      },
+      {
+        "name": "Tolly",
+        "role": "shopkeeper",
+        "about": "A cheerful lamp seller who stocks new gear each time a scribe comes home."
+      },
+      {
+        "name": "Pell",
+        "role": "lost scribe",
+        "about": "A nervous scribe who warns that Bookend Guards only fight near their shelves."
+      },
+      {
+        "name": "Ivo",
+        "role": "lost scribe",
+        "about": "A calm scribe who warns that Ink Lurkers hide in dark corners until you get close."
+      },
+      {
+        "name": "Dara",
+        "role": "lost scribe",
+        "about": "A bold scribe who tells you to bomb the inkwell pylons when the Ink Warden shields."
+      }
+    ],
+    "story": [
+      {
+        "title": "Part 1",
+        "about": "Mara asks you to find three scribes lost in the flooded archive."
+      },
+      {
+        "title": "Part 2",
+        "about": "You free Pell; back in town, Tolly now sells Lantern Oil."
+      },
+      {
+        "title": "Part 3",
+        "about": "Your lantern lights the Drowned Stacks; you rescue Ivo from his raft."
+      },
+      {
+        "title": "Part 4",
+        "about": "Cork Boots carry you to the Deep Vault and Dara's Cell."
+      },
+      {
+        "title": "Part 5",
+        "about": "Mara admits she sealed the Ink Warden below years ago."
+      },
+      {
+        "title": "Part 6",
+        "about": "You defeat the Ink Warden and the archive drains to daylight."
+      }
+    ],
+    "systems": [],
+    "minutes": 14
+  },
+  "planRound": 0,
+  "visuals": {
+    "reachable": 49,
+    "matched": 30,
+    "derived": 19,
+    "generated": 0,
+    "missing": 0,
+    "items": [
+      {
+        "state": "player.hurt",
+        "subject": "player",
+        "how": "matched",
+        "slot": "player"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "blotter",
+        "how": "derived"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "bookend_guard",
+        "how": "matched",
+        "slot": "enemy:bookend_guard"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "ink_blot",
+        "how": "matched",
+        "slot": "enemy:ink_blot"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "ink_lurker",
+        "how": "matched",
+        "slot": "enemy:ink_lurker"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "inkwell_nest",
+        "how": "matched",
+        "slot": "enemy:inkwell_nest"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "page_moth",
+        "how": "matched",
+        "slot": "enemy:page_moth"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "seal_knight",
+        "how": "derived"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "blotter",
+        "how": "derived"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "bookend_guard",
+        "how": "derived"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "ink_blot",
+        "how": "derived"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "ink_lurker",
+        "how": "derived"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "inkwell_nest",
+        "how": "derived"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "page_moth",
+        "how": "derived"
+      },
+      {
+        "state": "enemy.dead",
+        "subject": "seal_knight",
+        "how": "derived"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "blotter",
+        "how": "derived"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "bookend_guard",
+        "how": "matched",
+        "slot": "enemy:bookend_guard"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "ink_lurker",
+        "how": "matched",
+        "slot": "enemy:ink_lurker"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "inkwell_nest",
+        "how": "matched",
+        "slot": "enemy:inkwell_nest"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "page_moth",
+        "how": "matched",
+        "slot": "enemy:page_moth"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "seal_knight",
+        "how": "derived"
+      },
+      {
+        "state": "boss.hurt",
+        "subject": "ink_warden",
+        "how": "matched",
+        "slot": "boss:ink_warden"
+      },
+      {
+        "state": "boss.tell",
+        "subject": "ink_warden",
+        "how": "matched",
+        "slot": "boss:ink_warden"
+      },
+      {
+        "state": "world.explosion",
+        "subject": "*",
+        "how": "derived"
+      },
+      {
+        "state": "player.dead",
+        "subject": "player",
+        "how": "derived"
+      },
+      {
+        "state": "object.broken",
+        "subject": "*",
+        "how": "derived"
+      },
+      {
+        "state": "object.broken",
+        "subject": "vault_pylon",
+        "how": "derived"
+      },
+      {
+        "state": "boss.dead",
+        "subject": "ink_warden",
+        "how": "derived"
+      },
+      {
+        "state": "boss.enraged",
+        "subject": "ink_warden",
+        "how": "derived"
+      },
+      {
+        "state": "boss.phase",
+        "subject": "ink_warden",
+        "how": "derived"
+      },
+      {
+        "state": "player.poisoned",
+        "subject": "player",
+        "how": "derived"
+      },
+      {
+        "state": "object.closed",
+        "subject": "hall_door",
+        "how": "matched",
+        "slot": "object:hall_door"
+      },
+      {
+        "state": "object.closed",
+        "subject": "hall_key_chest",
+        "how": "matched",
+        "slot": "object:hall_key_chest"
+      },
+      {
+        "state": "object.closed",
+        "subject": "raft_door",
+        "how": "matched",
+        "slot": "object:raft_door"
+      },
+      {
+        "state": "object.closed",
+        "subject": "vault_door",
+        "how": "matched",
+        "slot": "object:vault_door"
+      },
+      {
+        "state": "object.on",
+        "subject": "archive_portal",
+        "how": "matched",
+        "slot": "object:archive_portal"
+      },
+      {
+        "state": "object.on",
+        "subject": "gallery_torch_a",
+        "how": "matched",
+        "slot": "object:gallery_torch_a"
+      },
+      {
+        "state": "object.on",
+        "subject": "gallery_torch_b",
+        "how": "matched",
+        "slot": "object:gallery_torch_b"
+      },
+      {
+        "state": "object.on",
+        "subject": "hall_plate",
+        "how": "matched",
+        "slot": "object:hall_plate"
+      },
+      {
+        "state": "object.on",
+        "subject": "town_checkpoint",
+        "how": "matched",
+        "slot": "object:town_checkpoint"
+      },
+      {
+        "state": "object.on",
+        "subject": "upper_checkpoint",
+        "how": "matched",
+        "slot": "object:upper_checkpoint"
+      },
+      {
+        "state": "object.on",
+        "subject": "vault_pylon",
+        "how": "matched",
+        "slot": "objtype:pylon:crypt"
+      },
+      {
+        "state": "object.open",
+        "subject": "hall_door",
+        "how": "matched",
+        "slot": "object:hall_door"
+      },
+      {
+        "state": "object.open",
+        "subject": "hall_key_chest",
+        "how": "matched",
+        "slot": "object:hall_key_chest"
+      },
+      {
+        "state": "object.open",
+        "subject": "raft_door",
+        "how": "matched",
+        "slot": "object:raft_door"
+      },
+      {
+        "state": "object.open",
+        "subject": "vault_door",
+        "how": "matched",
+        "slot": "object:vault_door"
+      },
+      {
+        "state": "object.off",
+        "subject": "gallery_torch_a",
+        "how": "matched",
+        "slot": "object:gallery_torch_a"
+      },
+      {
+        "state": "object.off",
+        "subject": "gallery_torch_b",
+        "how": "matched",
+        "slot": "object:gallery_torch_b"
+      },
+      {
+        "state": "object.off",
+        "subject": "hall_plate",
+        "how": "matched",
+        "slot": "object:hall_plate"
+      }
+    ],
+    "ms": 2.09,
+    "base": {
+      "matched": 24,
+      "poor": 1,
+      "wrong_kind": 1,
+      "generated": 2,
+      "reused": 0,
+      "none": 0,
+      "items": [
+        {
+          "slot": "enemy:ink_blot",
+          "how": "poor",
+          "look": "small wobbling black ink puddle with two white eyes, glossy blue sheen",
+          "asset": "enm_ink_blob",
+          "why": "the asset stage did not ask for one"
+        },
+        {
+          "slot": "weapon:steel_quill",
+          "how": "wrong_kind",
+          "look": "Steel Quill slim steel pen-shaped spear with a sharp nib and a dark blue feather",
+          "asset": "wpn_steel_shortsword",
+          "why": "a quill drawn by Steel Shortsword; never generated at this priority (only the hero, bosses and three signature enemies are)"
+        }
+      ]
+    },
+    "stateImages": [
+      {
+        "state": "enemy.hurt",
+        "subject": "blotter",
+        "slot": "enemy:blotter",
+        "how": "off"
+      },
+      {
+        "state": "enemy.hurt",
+        "subject": "seal_knight",
+        "slot": "enemy:seal_knight",
+        "how": "off"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "blotter",
+        "slot": "enemy:blotter",
+        "how": "off"
+      },
+      {
+        "state": "enemy.tell",
+        "subject": "seal_knight",
+        "slot": "enemy:seal_knight",
+        "how": "off"
+      }
+    ],
+    "needsNewArt": 6,
+    "madeNewArt": 2
+  },
+  "playtest": {
+    "difficulty": "standard",
+    "line": "Playtested for a balanced game: our average player beat Ink Warden on the first try and finished in about 7 minutes."
+  }
+}
