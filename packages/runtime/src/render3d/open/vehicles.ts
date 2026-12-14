@@ -475,6 +475,23 @@ export class Vehicles3 {
    * frame rate does not change how much shows). The nearest FULL_FX_VEHICLES get the full effect,
    * the rest a quarter, so a pile-up stays cheap.
    */
+  /**
+   * What was drawn for a vehicle last frame, for the browser proof (scripts/state-flow.mjs): the art
+   * source ("art" own frames, "model", or the burnt body's WreckSource), the frame index into the
+   * frames drawn (-1 when none), the mirror flag, the heading and the stage. Reads state only.
+   */
+  debug(id: number): { source: string; frame: number; frames: number; flip: boolean; dir: number; stage: string } | null {
+    const c = this.cars.get(id);
+    if (!c) return null;
+    // Which list the drawn card's frame came from: the burnt body's, else the vehicle's own.
+    const uv = c.last?.card.uv;
+    const inBurnt = uv && c.burnt?.frames ? c.burnt.frames.findIndex((f) => f.uv === uv) : -1;
+    const inOwn = uv && c.frames ? c.frames.findIndex((f) => f.uv === uv) : -1;
+    const source = inBurnt >= 0 ? c.burnt!.source : inOwn >= 0 ? "art" : "model";
+    const frames = inBurnt >= 0 ? c.burnt!.frames!.length : inOwn >= 0 ? c.frames!.length : 0;
+    return { source, frame: inBurnt >= 0 ? inBurnt : inOwn, frames, flip: c.last?.card.flip ?? false, dir: c.dir, stage: c.stage };
+  }
+
   private emitFx(dt: number): void {
     if (!this.fxq.length) return;
     const env = this.env, fx = env.fx;
