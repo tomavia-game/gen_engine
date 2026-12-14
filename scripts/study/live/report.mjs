@@ -31,6 +31,11 @@ export function writeReport(run, out) {
   L.push(...sizeLines(run.sizes));
   const fps = run.beats.map((b) => b.fps).filter((x) => x > 0).sort((a, b) => a - b);
   if (fps.length) L.push(`- Frame rate at the beats (the page's 2 s window, mixed sizes when playing smaller): median ${fps[Math.floor(fps.length / 2)]} fps (min ${fps[0]}, max ${fps[fps.length - 1]}); software WebGL, so judge durations by sim time`);
+  // A quest counts as done only when its last stage is; the stages passed and where each open quest stands
+  // say how far play got inside one (Last Light Ice's live run: 0 done, at step 2 of 3 of the first).
+  const stagesPassed = run.beats.filter((b) => b.beat === "quest_advanced" || b.beat === "quest_done").length;
+  const open = (s?.quests ?? []).filter((q) => q.state === "active").map((q) => `${q.id} at step ${q.stage + 1}${q.steps ? ` of ${q.steps}` : ""} (${q.progress}/${q.goal}: ${cell(q.instruction).slice(0, 80)})`);
+  L.push(`- Quest stages passed: ${stagesPassed}${open.length ? `; open: ${open.join("; ")}` : ""}`);
   L.push(`- Quests done: ${questsDone}; ${firstInjection ? `first injected jump at sim ${firstInjection.sim}s (${firstInjection.stuckAt ?? ""})` : "no injected jump"}`);
   L.push(`- Ending: ${ending ? `${ending.beat.replace("ending_", "")} at sim ${ending.sim}s${run.injected.length ? ` (with ${run.injected.length} injected jump(s))` : " (played through without injection)"}` : "not reached"}`);
   if (end) L.push(`- End card (${end.result}, sim ${end.sim}s): "${cell(end.card).slice(0, 300)}"${end.endText ? `; the game's end text: "${cell(end.endText).slice(0, 200)}"` : ""}`);

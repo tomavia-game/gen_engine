@@ -5,9 +5,9 @@
 // records a stuck beat with everything it saw and tried, and in tour mode jumps ahead by injection.
 import { hudText } from "./page.mjs";
 import { routeTop, roadRoute, sideProbe, project, stepAlong, axisKeys, routeSide, sideReach } from "./nav.mjs";
-import { pickRide, steerPlan, routeLength, needsFeet, dismountNow, Approach, RIDE_OVER, RUN_OVER } from "./travel.mjs";
+import { pickRide, steerPlan, routeLength, needsFeet, dismountNow, Approach, RIDE_OVER, RUN_OVER, footSteer, turnMs } from "./travel.mjs";
 import { Walker } from "./walker.mjs";
-import { survivalStep, craftWith, placeWith, needAction, carriedLight, nearestLight, lightItems, PLACE_NEAR, WARM_ENOUGH } from "./survive.mjs";
+import { survivalStep, craftWith, placeWith, needAction, carriedLight, nearestLight, lightItems, approachPoint, solidAround, PLACE_NEAR, WARM_ENOUGH, STATION_REACH, AT_SIDE } from "./survive.mjs";
 
 const SLICE = 20; // ticks of input between two looks at the screen
 const WALK_SLICE = 10; // shorter while walking a route, so a turn is not overshot
@@ -231,7 +231,7 @@ export class Player {
     this.progress.tick = startTick;
     for (;;) {
       if (h.left() <= 0) throw new h.Budget();
-      const s = await h.S();
+      let s = await h.S();
       if (!s) {
         await h.page.waitForTimeout(1000);
         continue;
@@ -242,6 +242,9 @@ export class Player {
       });
       await this.observe(s, tap);
       if (this.ended) return s.mode === "won" || s.mode === "lost" ? s.mode : "gave up";
+      // A beat's screenshot can take wall seconds: act on what the screen shows now, not before the shot
+      // (the live run crafted from where it had stood before a shot and was told no Workbench was near).
+      s = (await h.S()) ?? s;
       if (limitSec && (s.tick - startTick) / 60 >= limitSec) return "time";
       if (limitSec && mission && s.quests.find((q) => q.id === mission)?.state === "done") {
         await h.waitTicks(60);
@@ -691,14 +694,21 @@ export class Player {
     // "Make 4 Planks." is done from the crafting screen wherever the player stands).
     if (s.open && s.o?.needs && (await this.tend(s))) return;
     const sv = s.open ? survivalStep(s.guide, (await this.specInfo()).items) : null;
+    // A marker on a solid cell (a placed Workbench, a block to hit or use): walk to the free cell beside it,
+    // nearest first, and count arriving there as being at the marker.
+    const ap = tgt && !tgt.escape && s.view !== "side" && dist < 40 ? await this.approachFor(s, tgt) : null;
+    const walkTo = ap ? { ...tgt, x: ap.x, y: ap.y } : tgt;
+    // Within a tile of that free cell and at most two of the marker (the walker's last steps are coarse).
+    const atSide = !!ap && Math.hypot(ap.x - s.x, ap.y - s.y) < AT_SIDE && dist < 2;
     if (sv && this.survivalOk(s)) {
-      if (sv.verb === "craft" && (!tgt || dist < this.reachFor(s))) return this.craft(s, sv);
+      // A station's recipes work within its reach (BLOCKS.stationReach), not only beside it.
+      if (sv.verb === "craft" && (!tgt || dist < Math.max(this.reachFor(s), STATION_REACH) || atSide)) return this.craft(s, sv);
       if (sv.verb === "place" && (!tgt || sv.here || dist < PLACE_NEAR)) return this.build(s, tgt, sv);
     }
-    if (tgt && !tgt.escape && dist < this.reachFor(s)) return this.interact(s, tgt);
+    if (tgt && !tgt.escape && (dist < this.reachFor(s) || atSide)) return this.interact(s, tgt);
     this.travel(s, tgt);
     if (tgt && s.open && (await this.maybeRide(s, tgt))) return;
-    if (tgt) return s.view === "side" ? this.sideMove(s, tgt) : this.walk(s, tgt);
+    if (tgt) return s.view === "side" ? this.sideMove(s, tgt) : this.walk(s, walkTo);
     // No marker: hunt the nearest foe (a clear-the-room step), else look around.
     if (foe) return s.view === "side" ? this.sideMove(s, foe) : this.walk(s, foe);
     return this.wander(s);
@@ -977,6 +987,18 @@ export class Player {
     return { area: s.area, x, y, label: "away from the search circle", escape: true };
   }
 
+  /** The free cell beside a marker on a solid cell (survive.mjs approachPoint), looked up every two sim seconds. */
+  async approachFor(s, tgt) {
+    const key = `${s.area}:${Math.floor(tgt.x)}:${Math.floor(tgt.y)}`;
+    const c = this.apCache;
+    if (c && c.key === key && s.tick - c.tick < 120) return c.ap;
+    const solid = await this.h.page.evaluate(solidAround, [tgt.x, tgt.y]).catch(() => null);
+    const ap = approachPoint(solid, tgt, s, c?.key === key ? c.ap : null);
+    this.apCache = { key, tick: s.tick, solid, ap };
+    if (ap && c?.key !== key) this.h.log({ kind: "approach", target: tgt.label ?? "", marker: [tgt.x, tgt.y], stand: [ap.x, ap.y], tick: s.tick });
+    return ap;
+  }
+
   reachFor(s) {
     const how = `${s.guide?.how} ${s.guide?.text}`;
     if (/\{interact\}|talk|speak|ask|give|deliver|hand|open|use|buy|get in|get on/i.test(how)) return 1.6;
@@ -1018,11 +1040,32 @@ export class Player {
     this.noRoute = this.walker.noRoute;
     this.blocked = this.walker.blocked;
     const p = st.q;
-    // Overhead: walk in the direction on screen. Chase and first person: turn the view toward the way
-    // (Z and X) and walk forward, as a person steers with those cameras (open-shell.mjs, steer).
-    const keys = s.open && s.cam && s.cam !== "overhead" ? this.steerKeys(s, p) : this.axisDirKeys(s, st.dx, st.dy);
-    // Run on foot for anything over a few tiles in open worlds (the run key), unless the step wants quiet.
     this.routeLeft = routeLength({ x: s.x, y: s.y }, this.route);
+    // Overhead: walk in the direction on screen. Chase and first person: turn the view toward the way
+    // (Z and X) first, then walk forward (travel.mjs footSteer), as a person steers with those cameras.
+    const looking = s.open && s.cam && s.cam !== "overhead";
+    if (looking) {
+      // Chase and first person (travel.mjs footSteer): a timed turn toward the way, let go, then forward
+      // only when facing it; close to the marker forward is let go after the slice too, so nothing keeps
+      // moving while the script reads the screen.
+      await h.keys.release();
+      const fs = footSteer(s, p);
+      if (fs.turn) {
+        await h.keys.hold([fs.turnKey]);
+        await h.page.waitForTimeout(turnMs(fs.turn));
+        await h.keys.release();
+      }
+      if (!fs.forward) return;
+      const quiet = /sneak|quiet|unseen|tail|follow/i.test(`${s.guide?.how} ${s.guide?.text}`);
+      const keys = ["KeyW"];
+      if (this.routeLeft > Math.max(RUN_OVER, 6) && !quiet) keys.push("Space");
+      await h.keys.hold(keys);
+      await h.waitTicks(WALK_SLICE);
+      if (this.routeLeft < 6) await h.keys.release();
+      return;
+    }
+    const keys = this.axisDirKeys(s, st.dx, st.dy);
+    // Run on foot for anything over a few tiles in open worlds (the run key), unless the step wants quiet.
     if (s.open && this.routeLeft > RUN_OVER && !/sneak|quiet|unseen|tail|follow/i.test(`${s.guide?.how} ${s.guide?.text}`)) keys.push("Space");
     await h.keys.hold(keys);
     await h.waitTicks(WALK_SLICE);
@@ -1035,16 +1078,6 @@ export class Player {
     const f = dx * Math.sin(yaw) - dy * Math.cos(yaw);
     const r = dx * Math.cos(yaw) + dy * Math.sin(yaw);
     return axisKeys(Math.abs(r) > 0.2 ? r : 0, Math.abs(f) > 0.2 ? -f : 0);
-  }
-
-  /** Forward plus a turn key toward p (camera-relative steering for the chase and first-person views). */
-  steerKeys(s, p) {
-    const bx = p.x - s.x, by = p.y - s.y;
-    const fx = Math.sin(s.yaw), fy = -Math.cos(s.yaw);
-    const ang = Math.atan2(fx * by - fy * bx, fx * bx + fy * by);
-    const keys = Math.abs(ang) > 1.6 ? [] : ["KeyW"];
-    if (Math.abs(ang) > 0.25) keys.push(ang > 0 ? "KeyX" : "KeyZ");
-    return keys;
   }
 
   /** Turn the view to face p (chase and first person), so an attack or a use goes where the person looks. */

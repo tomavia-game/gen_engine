@@ -286,6 +286,10 @@ async function shot(beat, note = "", opts = {}) {
     record(beat, note, "", s);
     return "";
   }
+  // Let go of the keys first: a shot takes wall seconds, and keys held through it keep the player walking
+  // (and a chase or first-person view turning, by the page's clock) with nobody looking. The next slice
+  // presses what it needs again.
+  if (!opts.raw) await keys.release();
   const file = await sizer.atShot(() => shootNow(beat, s, opts));
   record(beat, note, file, s);
   return file;

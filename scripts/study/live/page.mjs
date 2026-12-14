@@ -122,7 +122,7 @@ export function snapshot() {
     hp: s.player.hp, maxHp: s.player.maxHp, level: s.player.level, abilities: s.player.abilities, inv: s.player.inventory,
     weapons: s.player.weapons,
     guide: s.guide ? { text: s.guide.instruction, why: s.guide.reason, how: s.guide.how ?? "", t: s.guide.target, progress: s.guide.progress ?? null } : null,
-    quests: s.quests.filter((q) => q.state !== "inactive").map((q) => ({ id: q.id, title: q.title, state: q.state, stage: q.stage, progress: q.progress, goal: q.goal, main: q.main, kind: q.kind ?? "", instruction: q.instruction, t: q.target, timeLeft: q.timeLeft ?? -1 })),
+    quests: s.quests.filter((q) => q.state !== "inactive").map((q) => ({ id: q.id, title: q.title, state: q.state, stage: q.stage, progress: q.progress, goal: q.goal, main: q.main, kind: q.kind ?? "", instruction: q.instruction, t: q.target, timeLeft: q.timeLeft ?? -1, steps: c.spec.quests?.find((x) => x.id === q.id)?.stages?.length ?? 0 })),
     dialogue: s.dialogue ? { id: s.dialogue.id, name: s.dialogue.name, text: s.dialogue.text, choices: s.dialogue.choices } : null,
     draft: s.draft, shop: s.shop, boss: s.boss, wave: s.wave, timeLeft: s.timeLeft, deathText: s.deathText ?? "", stats: s.stats,
     near: near.slice(0, 12),
