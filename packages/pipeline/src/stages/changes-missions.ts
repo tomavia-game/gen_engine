@@ -94,6 +94,9 @@ function becameOf(spec: GameSpec, b: Objective, a: Objective): boolean {
       return a.type === "reach" && a.ref === (spec.properties?.find((p) => p.id === b.ref)?.at ?? "-");
     case "deliver":
       return a.type === "talk" && a.ref === b.to;
+    case "gather":
+      // Compile's sources (compile/open/sources.ts): nothing mined gives the item, so the stage puts it down to pick up.
+      return a.type === "collect" && a.ref === b.ref;
     default:
       return false;
   }
@@ -238,6 +241,13 @@ export interface MissionLines {
 
 /** What changed inside one quest present in both games. */
 function questLines(authored: GameSpec, nm: Names, before: Quest, after: Quest, out: MissionLines): void {
+  // A mission whose only stage passed the moment it began is kept as a talk with its giver (open-ladder.ts
+  // dropUnplayed): converted, not removed.
+  const only = before.stages.length === 1 && after.stages.length === 1 ? after.stages[0]!.objective : undefined;
+  if (only && only.type === "talk" && only.ref === after.mission?.giver && before.stages[0]!.objective.type !== "talk") {
+    out.steps.push(`${cap(stepNoun(nm, before.stages[0]!))} in ${quoted(after)} became a talk with ${nm.person(only.ref) || "the person who gives the mission"}: it was already done the moment the mission began.`);
+    return;
+  }
   const pairs = align(authored, before.stages, after.stages);
   const kept = new Set(pairs.map(([i]) => i));
   const title = quoted(after);
@@ -246,6 +256,14 @@ function questLines(authored: GameSpec, nm: Names, before: Quest, after: Quest, 
     const a = after.stages[j]!;
     const x = b.objective;
     const y = a.objective;
+    if (x.type === "gather" && y.type === "collect") {
+      // Converted, not removed: say what the player does now and why (nothing in the world gives the item to gather).
+      const t = nm.thing(y.ref);
+      const what = t ? plural(t) : "the items";
+      const put = (a.begin ?? []).some((d) => d.do === "spawn_item" && d.ref === y.ref);
+      out.steps.push(`In ${title}, ${what} are now ${put ? "picked up where the mission puts them" : "collected"} instead of gathered: nothing in this world gives ${what} to gather.`);
+      continue;
+    }
     if (x.type !== y.type) {
       out.steps.push(`${cap(stepNoun(nm, b))} in ${title} became ${becamePhrase(nm, x, y)}: ${couldNot(nm, x)}.`);
       continue;
