@@ -365,10 +365,25 @@ export function openHumanPass(a: OpenHumanArgs, budgetMs: number): OpenHumanResu
     const name = spec.bosses.find((b) => b.id === start.ref)?.name ?? start.ref;
     const bi = spec.bosses.findIndex((b) => b.id === start.ref);
     const path = bi >= 0 ? `bosses[${bi}]` : "";
-    const unmeasured = () => {
+    /**
+     * A boss the clock left without a complete answer ships no harder than written (the regional stage's rule,
+     * human/stage.ts noHarderThanWritten): its health and damage multipliers each at most 1 and at most what the
+     * balance holds, and whatever the search had already eased (`eased`, lower numbers only) kept. Written to
+     * `steered` too: the verify stage merges that into the report's balance.
+     */
+    const noHarderThanWritten = (eased?: { hp: number; damage: number }) => {
+      for (const [k, v] of [["hp", eased?.hp], ["damage", eased?.damage]] as const) {
+        const at = `${start.ref}.${k}`;
+        const now = balance[at] ?? 1;
+        const next = Math.min(now, v ?? 1, 1);
+        if (next !== now) steered[at] = balance[at] = next;
+      }
+    };
+    const unmeasured = (eased?: { hp: number; damage: number }) => {
+      noHarderThanWritten(eased);
       bosses.push({ ref: start.ref, tries: 0, wonShare: 0, firstTryShare: 0, seconds: 0, hpLostPct: 0, verdict: "unproven" });
       measured = 0;
-      issues.push(issue("human.boss_unmeasured", path, `The clock ran out before ${name} could be fought as the ${profile.id} profile (${byJob ? `the job's clock, ${Math.max(0, Math.round((deadline - t0) / 1000))} s from the pass's start` : `the pass's outer limit of ${Math.round(budgetMs * HUMAN_OPEN.abortFactor)} ms`}).`, `Verify again; if it repeats, lower ${name}'s toughness so its fights are shorter.`));
+      issues.push(issue("human.boss_unmeasured", path, `The clock ran out ${eased ? "while" : "before"} ${name} ${eased ? "was being" : "could be"} fought as the ${profile.id} profile (${byJob ? `the job's clock, ${Math.max(0, Math.round((deadline - t0) / 1000))} s from the pass's start` : `the pass's outer limit of ${Math.round(budgetMs * HUMAN_OPEN.abortFactor)} ms`})${eased ? `; it ships at health x${r2(balance[`${start.ref}.hp`] ?? 1)} and damage x${r2(balance[`${start.ref}.damage`] ?? 1)}, no harder than written, not tested` : ""}.`, `Verify again; if it repeats, lower ${name}'s toughness so its fights are shorter.`));
     };
     if (performance.now() > deadline) return unmeasured();
     const purse = { seconds: fightSeconds / (starts.length - k) };
@@ -377,6 +392,8 @@ export function openHumanPass(a: OpenHumanArgs, budgetMs: number): OpenHumanResu
     const base = { hp: balance[`${start.ref}.hp`] ?? 1, dmg: balance[`${start.ref}.damage`] ?? 1 };
     // Every full measurement by its multipliers, so the fights reported are those the verdict rests on.
     const seen = new Map<string, HumanFight[]>();
+    /** Every full measurement in order, with its numbers: the one a result rests on is found again by judging it. */
+    const measurements: { hp: number; dmg: number; fights: HumanFight[] }[] = [];
     const key = (h: number, d: number) => `${r2(h)}:${r2(d)}`;
     const measure = (hp: number, dmg: number, probe = false): HumanFight[] => {
       const out: HumanFight[] = [];
@@ -391,7 +408,10 @@ export function openHumanPass(a: OpenHumanArgs, budgetMs: number): OpenHumanResu
           tries: probe ? 1 : limit, minutesPlayed: minutes, cap: HUMAN_OPEN.fightCap, hopeless: 40, deadline, purse,
         }));
       }
-      if (!probe) seen.set(key(hp, dmg), out);
+      if (!probe) {
+        seen.set(key(hp, dmg), out);
+        measurements.push({ hp, dmg, fights: out });
+      }
       return out;
     };
     let res: HumanBossResult;
@@ -399,6 +419,8 @@ export function openHumanPass(a: OpenHumanArgs, budgetMs: number): OpenHumanResu
     let dmg = base.dmg;
     let before: HumanBossResult;
     let steeredOut: HumanBossBalance | undefined;
+    /** The measurement the verdict rests on, when the shipped numbers are not the measured ones (`untested`). */
+    let tested: { hp: number; dmg: number; fights: HumanFight[] } | undefined;
     if (a.steer === false) {
       res = before = judgeBoss(start.ref, measure(hp, dmg), pass, limit);
     } else {
@@ -408,17 +430,21 @@ export function openHumanPass(a: OpenHumanArgs, budgetMs: number): OpenHumanResu
       hp = out.hp;
       dmg = out.damage;
       // Cut while the last complete measurement was too hard: those numbers are not shipped (they were measured too
-      // hard); the next easier ones the search would have tried are, untested (the verdict stays unproven).
-      if (out.measuredHard && res.verdict === "unproven") ({ hp, damage: dmg } = easeAfterCut(hp, dmg));
+      // hard); the next easier ones the search would have tried are, untested (the verdict stays unproven). A result
+      // marked `untested` already is that step (steerHumanBoss took it): it ships as returned, eased once, not twice.
+      if (out.untested) {
+        const same = (x: HumanBossResult) => JSON.stringify({ ...x, verdict: "" });
+        tested = [...measurements].reverse().find((m) => same(judgeBoss(start.ref, m.fights, pass, limit)) === same(res));
+      } else if (out.measuredHard && res.verdict === "unproven") ({ hp, damage: dmg } = easeAfterCut(hp, dmg));
       // A boss made harder than the mid bot's balance (a tough game leaning easy) need not fall to the mid bot: the
       // profile's own wins at these numbers are the proof a person can finish it, as in the regional stage.
     }
     timing.fightSeconds += spent0 - purse.seconds;
     fightSeconds += Math.max(0, purse.seconds);
-    if (performance.now() > deadline) return unmeasured();
+    if (performance.now() > deadline) return unmeasured({ hp, damage: dmg });
     if (hp !== base.hp) steered[`${start.ref}.hp`] = balance[`${start.ref}.hp`] = hp;
     if (dmg !== base.dmg) steered[`${start.ref}.damage`] = balance[`${start.ref}.damage`] = dmg;
-    const last = seen.get(key(hp, dmg)) ?? [];
+    const last = tested?.fights ?? seen.get(key(hp, dmg)) ?? [];
     fights.push(...last);
     bosses.push(res);
     const who = whoWords(profile.id);
@@ -431,9 +457,16 @@ export function openHumanPass(a: OpenHumanArgs, budgetMs: number): OpenHumanResu
     if (res.verdict === "unproven") {
       // Not "too hard" and not fine: the purse cut seeds, or the search for easier numbers (code review 5, B1, M4).
       const share = Math.round(spent0);
+      // Seeds whose chain stopped at a try in which the boss was never fought: not the budget's doing.
+      const idle = steeredOut?.cut === "idle" ? (steeredOut.idle ?? 0) : last.filter((f) => f.cut === "idle").length;
+      const idleWhy = `on ${idle} seed${idle === 1 ? "" : "s"} a try ran out of time before ${name} was ever fought`;
+      // The numbers the win share was measured at: the search's own when it shipped the next step untested.
+      const at = steeredOut?.untested ? (tested ? { hp: r2(tested.hp), damage: r2(tested.dmg) } : undefined) : steeredOut && { hp: steeredOut.hp, damage: steeredOut.damage };
       issues.push(issue("human.unproven", path, steeredOut?.measuredHard
-        ? `${name} was too hard in our last test, so we made it easier again; we ran out of time to test that version. (At health x${steeredOut.hp} and damage x${steeredOut.damage} it won ${Math.round(res.wonShare * 100)}% of ${res.judged ?? n} seeds within ${limit} tries; ${steeredOut.cut === "rounds" ? `the search used all its ${steeredOut.rounds} rounds` : steeredOut.cut === "stall" ? "a step that eased it changed nothing" : `the budget of simulated fighting time (${share} s for this boss) ended the search`}; it ships at health x${hp} and damage x${dmg}, untested.)`
-        : `${name} was only partly tested for ${who}: ${res.judged ?? 0} of ${nSeeds} seeds finished their tries; the budget of simulated fighting time (${share} s for this boss) cut the rest before they had won.`));
+        ? `${name} was too hard in our last test, so we made it easier again; we ran out of time to test that version. (${at ? `At health x${at.hp} and damage x${at.damage} it` : "In that test it"} won ${Math.round(res.wonShare * 100)}% of ${res.judged ?? n} seeds within ${limit} tries; ${steeredOut.cut === "rounds" ? `the search used all its ${steeredOut.rounds} rounds` : steeredOut.cut === "stall" ? "a step that eased it changed nothing" : steeredOut.cut === "idle" ? idleWhy : `the budget of simulated fighting time (${share} s for this boss) ended the search`}; it ships at health x${hp} and damage x${dmg}, untested.)`
+        : idle > 0
+          ? `${name} was only partly tested for ${who}: ${idleWhy}, so those seeds say nothing; ${res.judged ?? 0} of ${nSeeds} seeds finished their tries.`
+          : `${name} was only partly tested for ${who}: ${res.judged ?? 0} of ${nSeeds} seeds finished their tries; the budget of simulated fighting time (${share} s for this boss) cut the rest before they had won.`));
     } else if (res.verdict === "hard") {
       issues.push(issue("human.boss_hard", path, `${name} is too hard for a ${d} game: ${said}.`, `Lower ${name}'s toughness or attack power, or give the player a stronger weapon or heals before the fight.`));
     } else if (res.verdict === "trivial") {
