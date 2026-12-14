@@ -1,25 +1,40 @@
 /**
  * The revision job (docs/feedback/streams/e-revise.md, "The worker"): runs
  * `pipeline.runRevision` on a finished game and, when the changed game was proved,
- * publishes it as the game's next version through stream F's `publishVersion`.
+ * publishes it as the game's next version through stream F's `publishVersion`, onto the
+ * version it was built from (`expectedVersion`).
  *
- * Only "published" uses one of the game's revisions. Every other outcome, and any throw,
- * leaves the game record and its files exactly as they were; the job ends "failed" with a
- * plain reason and `revision.outcome`. The lock is always given back and `revisingJobId`
- * cleared. Never throws, like runJob: an async Lambda invoke must not be retried into a
- * second paid run.
+ * The edit was already counted by the route (revise/end.ts). The job gives it back once,
+ * when it ends in a way that does not count (`refundable`): a fault, a revision dropped
+ * because the game moved on, or a request the pipeline turned away before any work. The job
+ * is ended by exactly one writer (`endRevisionJob`): this worker, or the stale check when the
+ * worker took too long. Only "published" changes the game's version or files; "published",
+ * "unproven" and "unchanged" add a history entry. Never throws, like runJob: an async Lambda
+ * invoke must not be retried into a second paid run.
  */
-import { classifyFailure } from "./failure";
-import type { JobFailure } from "@gen/spec";
-import { REVISION_LIMITS, type GameBundle, type JobRevision, type RevisionEntry, type RevisionOutcome, type RevisionOutput } from "@gen/spec";
+import {
+  REVISION_LIMITS,
+  type GameBundle,
+  type JobFailure,
+  type JobRevision,
+  type MatureTheme,
+  type ReferenceCard,
+  type RevisionEntry,
+  type RevisionOutcome,
+  type RevisionOutput,
+  type StageId,
+} from "@gen/spec";
 import type { ServerDeps } from "../deps";
 import { PublishError, publishVersion } from "../publish";
+import { endRevisionJob, refundable, revisionEnded } from "../revise/end";
 import { releaseRevisionLock } from "../revise/lock";
+import { updateGame } from "../games";
 import type { StoredGame, StoredJob } from "../storage/types";
-import { JobHost, writeDraft } from "./host";
+import { classifyFailure } from "./failure";
+import { JobHost } from "./host";
 
 export const REVISION_FAILED = "Something went wrong while changing your game. Your game is unchanged. Please try again.";
-export const REVISION_SUPERSEDED = "Your game was changed by another edit while this one ran, so this one was not used. Your game is unchanged.";
+export const REVISION_SUPERSEDED = "Your game was changed somewhere else while this edit ran, so this edit was dropped and did not use one of your edits. Your game is unchanged.";
 
 /** What the creator reads when the pipeline gives no reason of its own. */
 export const REVISION_REASONS: Record<Exclude<RevisionOutcome, "published">, string> = {
@@ -30,92 +45,124 @@ export const REVISION_REASONS: Record<Exclude<RevisionOutcome, "published">, str
   failed: REVISION_FAILED,
 };
 
-/** Attempts at a conditional record write before giving up (each loss means another publish just won). */
-const WRITE_ATTEMPTS = 8;
-
-/**
- * Read-modify-write of a game record, conditional on its version so a publish that lands
- * in between is never overwritten. `mutate` returns null to leave the record alone.
- */
-async function updateGame(deps: ServerDeps, gameId: string, mutate: (g: StoredGame) => StoredGame | null): Promise<StoredGame | null> {
-  for (let i = 0; i < WRITE_ATTEMPTS; i++) {
-    const cur = await deps.storage.getGame(gameId);
-    if (!cur) return null;
-    const next = mutate(structuredClone(cur));
-    if (!next) return cur;
-    if (await deps.storage.putGameIf(next, cur)) return next;
-  }
-  throw new Error(`game ${gameId}: record kept changing during a revision write`);
-}
-
 const capChanges = (lines: string[]) => lines.slice(0, REVISION_LIMITS.changeLines).map((l) => l.slice(0, REVISION_LIMITS.changeChars));
 
-function withRevision(g: StoredGame, jobId: string, entry: RevisionEntry): StoredGame {
-  const next: StoredGame = { ...g, revisions: { used: entry.n, history: [...(g.revisions?.history ?? []), entry] } };
-  if (next.revisingJobId === jobId) delete next.revisingJobId;
-  return next;
+/**
+ * Appends a history entry. The count is not on the record (revise/end.ts); a record from
+ * before the counters keeps its old `used` untouched. The write goes through `updateGame`
+ * (conditioned on the record's write counter), so no writer holding an older copy can drop
+ * it. Never throws.
+ */
+async function appendEntry(deps: ServerDeps, gameId: string, entry: (g: StoredGame) => RevisionEntry): Promise<void> {
+  try {
+    await updateGame(deps, gameId, (g) => ({ ...g, revisions: { ...g.revisions, history: [...(g.revisions?.history ?? []), entry(g)] } }));
+  } catch (err) {
+    console.error(`[gen/server] game ${gameId}: could not add a revision to its history`, err);
+  }
 }
 
-/** Publishes the proved bundle (or, for a game its creator kept private, replaces the draft). Returns the version it made, or a reason it was dropped. */
-async function apply(deps: ServerDeps, job: StoredJob, out: RevisionOutput & { bundle: GameBundle }): Promise<{ version: number } | { reason: string }> {
-  const { storage } = deps;
-  const rev = job.revision!;
-  const fresh = await storage.getGame(rev.gameId);
-  // The hard limit: only the revision that follows the last published one may publish.
-  if (!fresh || (fresh.revisions?.used ?? 0) !== rev.n - 1) return { reason: REVISION_SUPERSEDED };
-  const entry = (version: number): RevisionEntry => ({
-    n: rev.n, at: Date.now(), prompt: job.prompt, version, changes: capChanges(out.changes), ...(out.areas.length ? { areas: out.areas } : {}),
-  });
+/** What the worker read when the revision started: the game's version and the bundle file it was built from. */
+interface Base {
+  version: number;
+  draftKey: string;
+}
 
-  if (!fresh.published) {
-    // A draft made before automatic publishing: revising must not publish what its creator kept private.
-    const keys = await writeDraft(deps, rev.gameId, out.bundle);
-    const meta = out.bundle.spec.meta;
-    await updateGame(deps, rev.gameId, (g) => {
-      const next: StoredGame = {
-        ...g, title: meta.title, tagline: meta.tagline, synopsis: meta.synopsis, view: meta.view, render: meta.render,
-        specUrl: storage.publicUrl(keys.bundle), assetsUrl: storage.publicUrl(keys.assets), draftKey: keys.bundle, draftAssetsKey: keys.assets,
-        updatedAt: Date.now(),
-      };
-      if (out.bundle.spec.open) next.open = true;
-      else delete next.open;
-      return withRevision(next, job.id, entry(g.version));
-    });
-    return { version: fresh.version };
-  }
+/** The game moved on since the revision started (another publish, a controls save). */
+const moved = (g: StoredGame, base: Base) => g.version !== base.version || g.draftKey !== base.draftKey;
 
-  let published: number | undefined;
-  for (let attempt = 0; attempt < 2 && published === undefined; attempt++) {
+/**
+ * The one call that publishes a revision, onto the version it was built from
+ * (`expectedVersion`, design-review-1 ruling 5). Returns the version it made, or null when
+ * the game moved on meanwhile (PublishError "stale": dropped, never retried). Only a
+ * "contended" claim is retried once. Whether an old private draft stays private is
+ * publishVersion's decision (ruling 10).
+ */
+async function publishRevision(
+  deps: ServerDeps,
+  input: { gameId: string; bundle: GameBundle; baseVersion: number; mature?: { themes: MatureTheme[] }; reference?: ReferenceCard },
+): Promise<number | null> {
+  const { gameId, bundle, baseVersion, mature, reference } = input;
+  for (let attempt = 0; ; attempt++) {
     try {
-      const r = await publishVersion(deps, {
-        gameId: rev.gameId, bundle: out.bundle, reason: "revised",
-        ...(fresh.mature ? { mature: { themes: fresh.themes ?? [] } } : {}),
-      });
-      published = r.version;
+      return (await publishVersion(deps, { gameId, bundle, reason: "revised", expectedVersion: baseVersion, ...(mature ? { mature } : {}), ...(reference ? { reference } : {}) })).version;
     } catch (err) {
+      if (err instanceof PublishError && err.code === "stale") return null;
       if (!(err instanceof PublishError && err.code === "contended") || attempt === 1) throw err;
     }
   }
-  const version = published!;
-  await updateGame(deps, rev.gameId, (g) => withRevision(g, job.id, entry(version)));
+}
+
+type Applied = { version: number } | { superseded: true } | { dead: true };
+
+/** Publishes the proved bundle through publishVersion and adds the history entry. */
+async function apply(deps: ServerDeps, job: StoredJob, base: Base, out: RevisionOutput & { bundle: GameBundle }): Promise<Applied> {
+  const rev = job.revision!;
+  // A job declared dead by the stale check (it took too long) must not publish.
+  if (await revisionEnded(deps.storage, job.id)) return { dead: true };
+  const fresh = await deps.storage.getGame(rev.gameId);
+  // Only onto what it was built from. The draft key also catches a change to an old private
+  // draft, whose version stays 0; publishVersion's expectedVersion closes the window after this read.
+  if (!fresh || moved(fresh, base)) return { superseded: true };
+  const reference = out.reference ? revisedCard(out.reference, await deps.storage.getReference(rev.gameId).catch(() => null)) : undefined;
+  const version = await publishRevision(deps, {
+    gameId: rev.gameId, bundle: out.bundle, baseVersion: base.version,
+    // The card describes the revised game; without one publishVersion keeps the old card.
+    ...(reference ? { reference } : {}),
+    ...(fresh.mature ? { mature: { themes: fresh.themes ?? [] } } : {}),
+  });
+  if (version === null) return { superseded: true };
+  await appendEntry(deps, rev.gameId, () => ({
+    n: rev.n, at: Date.now(), prompt: job.prompt, version, changes: capChanges(out.changes), ...(out.areas.length ? { areas: out.areas } : {}),
+  }));
   return { version };
+}
+
+interface Result {
+  outcome: RevisionOutcome;
+  error?: string;
+  extra?: Partial<JobRevision>;
+  changes?: string[];
+  failure?: JobFailure;
+  superseded?: boolean;
+}
+
+/**
+ * The card of a revised game (code review 2, item 5): everything the game is made of, what it uses
+ * and the names it takes come from the revised bundle, so replaced things stop being described and
+ * new names are the ones later games avoid. What the game is about (the axes and keywords, with the
+ * concept line and its embedding made from them) came from the creator's original request, which a
+ * revision does not have: those are kept from the card the game had.
+ */
+export function revisedCard(fresh: ReferenceCard, old: ReferenceCard | null): ReferenceCard {
+  if (!old) return fresh;
+  const { embedding: _dropped, ...what } = fresh.what;
+  return {
+    ...fresh,
+    mature: fresh.mature || old.mature,
+    what: { ...what, axes: old.what.axes, keywords: old.what.keywords, concept: old.what.concept, ...(old.what.embedding ? { embedding: old.what.embedding } : {}) },
+  };
 }
 
 export async function runRevisionJob(job: StoredJob, deps: ServerDeps): Promise<void> {
   const { storage, pipeline } = deps;
   const rev = job.revision!;
   const host = new JobHost(deps, job, rev.gameId);
+  host.onlyWhileRunning = true;
   // Revisions take no screenshots: there is no client waiting on a draft to render.
   host.requestShots = async () => null;
   const started = Date.now();
+  const runningStage = (): StageId =>
+    (host.job.stages.find((s) => s.status === "running") ?? [...host.job.stages].reverse().find((s) => s.status === "done"))?.id ?? "intake";
 
-  let result: { outcome: RevisionOutcome; error?: string; extra?: Partial<JobRevision>; changes?: string[] };
-  // Set when the job threw: where and why (an engine or provider fault, as opposed to an ending the pipeline chose).
-  let failure: JobFailure | undefined;
+  let result: Result;
   try {
+    // A job ended before it ran (a launch reported failed that ran anyway, a stale check) does nothing.
+    if (await revisionEnded(storage, job.id)) return;
     const game = await storage.getGame(rev.gameId);
     const bytes = game ? await storage.getFile(game.draftKey) : null;
     if (!game || !bytes) throw new Error(`game ${rev.gameId} or its bundle is missing`);
+    // The version this revision is built from: it may publish only onto this one.
+    const base: Base = { version: game.version, draftKey: game.draftKey };
     const bundle = JSON.parse(new TextDecoder().decode(bytes)) as GameBundle;
     if (!pipeline.runRevision) throw new Error("this pipeline cannot revise games");
     const out = await pipeline.runRevision(
@@ -133,67 +180,59 @@ export async function runRevisionJob(job: StoredJob, deps: ServerDeps): Promise<
         const s = j.stages.find((x) => x.id === "publish");
         if (s) s.status = "running";
       });
-      const r = await apply(deps, job, out as RevisionOutput & { bundle: GameBundle });
-      if ("reason" in r) result = { outcome: "failed", error: r.reason };
+      const r = await apply(deps, job, base, out as RevisionOutput & { bundle: GameBundle });
+      if ("dead" in r) return; // already ended by the stale check, which settled everything
+      if ("superseded" in r) result = { outcome: "failed", error: REVISION_SUPERSEDED, superseded: true };
       else {
         const changes = capChanges(out.changes);
         result = { outcome: "published", extra: { changes, version: r.version }, changes };
       }
     } else {
       const outcome = out.outcome === "published" ? "failed" : out.outcome;
-      result = { outcome, error: out.reason || REVISION_REASONS[outcome], extra: out.suggestions?.length ? { suggestions: out.suggestions } : {} };
+      const error = out.reason || REVISION_REASONS[outcome];
+      result = { outcome, error, extra: out.suggestions?.length ? { suggestions: out.suggestions } : {} };
+      if ((outcome === "unproven" || outcome === "unchanged") && !(await revisionEnded(storage, job.id))) {
+        // The work was done, so the edit stays used; the history lists it at the game's unchanged version.
+        await appendEntry(deps, rev.gameId, (g) => ({
+          n: rev.n, at: Date.now(), prompt: job.prompt, version: g.version, changes: capChanges(out.changes),
+          ...(out.areas.length ? { areas: out.areas } : {}), outcome, reason: error.slice(0, REVISION_LIMITS.changeChars),
+        }));
+      }
     }
     console.log(`[gen/server] revision job ${job.id} (game ${rev.gameId} #${rev.n}) ${result.outcome} in ${Date.now() - started} ms, $${host.totalCost.usd.toFixed(3)}`);
   } catch (err) {
     console.error(`[gen/server] revision job ${job.id} failed after ${Date.now() - started} ms`, err);
-    const running = host.job.stages.find((s) => s.status === "running") ?? [...host.job.stages].reverse().find((s) => s.status === "done");
-    failure = classifyFailure(err, running?.id ?? "intake", started);
-    result = { outcome: "failed", error: REVISION_FAILED };
+    // Set only when the job threw: an engine or provider fault, as opposed to an ending the pipeline chose.
+    result = { outcome: "failed", error: REVISION_FAILED, failure: classifyFailure(err, runningStage(), started) };
   }
 
-  // The lock goes back before the job reads as ended, so a creator who sees "done" can ask again at once.
-  await endRevision(deps, host.job);
+  const { outcome, error, changes, failure, superseded } = result;
+  const extra = superseded ? { ...result.extra, superseded: true as const } : result.extra;
   try {
-    await host.update((j) => {
-      const { outcome, error, extra, changes } = result;
-      j.status = outcome === "published" ? "done" : "failed";
-      if (outcome === "published") j.pct = 100;
-      if (error) j.error = error;
-      if (failure) j.failure = failure;
-      j.revision = { ...j.revision!, outcome, ...extra };
-      if (changes?.length) j.changes = changes;
-      j.cost = host.totalCost;
-      delete j.revisionLock;
-      const failedRun = outcome === "failed" || outcome === "unproven";
-      for (const s of j.stages) {
-        if (s.status === "pending") s.status = "skipped";
-        if (s.status === "running") s.status = failedRun ? "failed" : "done";
-      }
+    await endRevisionJob(deps, host.job, {
+      status: outcome === "published" ? "done" : "failed",
+      outcome,
+      ...(error ? { error } : {}),
+      ...(extra ? { extra } : {}),
+      ...(changes ? { changes } : {}),
+      ...(failure ? { failure } : {}),
+      refund: refundable(outcome),
+      cost: host.totalCost,
     });
   } catch (err) {
-    console.error(`[gen/server] revision job ${job.id}: could not record its end`, err);
+    // The end claim could not be taken (storage down): the stale check ends the job later.
+    console.error(`[gen/server] revision job ${job.id}: could not end it`, err);
   }
 }
 
 /**
- * Gives the lock back and clears the game's `revisingJobId` when it still names this job.
- * Never throws. Shared with the route, whose launch can fail before any worker runs.
+ * Gives a lock back and clears the game's `revisingJobId`, for the route when it fails
+ * before a job exists. Never throws. A job that exists is ended with `endRevisionJob`.
  */
-export async function endRevision(deps: ServerDeps, job: StoredJob): Promise<void> {
-  const rev = job.revision;
-  if (!rev) return;
+export async function releaseRevision(deps: ServerDeps, gameId: string, lock: number): Promise<void> {
   try {
-    if (job.revisionLock !== undefined) await releaseRevisionLock(deps.storage, rev.gameId, job.revisionLock);
+    await releaseRevisionLock(deps.storage, gameId, lock);
   } catch (err) {
-    console.error(`[gen/server] revision job ${job.id}: could not release its lock`, err);
-  }
-  try {
-    await updateGame(deps, rev.gameId, (g) => {
-      if (g.revisingJobId !== job.id) return null;
-      delete g.revisingJobId;
-      return g;
-    });
-  } catch (err) {
-    console.error(`[gen/server] revision job ${job.id}: could not clear the game's running revision`, err);
+    console.error(`[gen/server] game ${gameId}: could not release the revision lock`, err);
   }
 }
