@@ -198,6 +198,7 @@ export function createApiClient(opts: ApiClientOptions = {}) {
     async getGame(id: string): Promise<GameRecord> {
       return (await request<{ game: GameRecord }>(path(`/games/${enc(id)}`), json("GET"), "idempotent")).game;
     },
+    /** Only for a draft made before every finished game was published automatically (version 0). */
     async publishGame(id: string, editToken: string): Promise<GameRecord> {
       return (await request<{ game: GameRecord }>(path(`/games/${enc(id)}/publish`), json("POST", { editToken }), "idempotent")).game;
     },

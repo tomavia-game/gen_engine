@@ -187,3 +187,18 @@ export function buildChanges(job: Pick<Job, "status" | "changes">): string[] {
 export function opensGameItself(job: Pick<Job, "status" | "gameId" | "changes">): boolean {
   return job.status === "done" && !!job.gameId && buildChanges(job).length === 0;
 }
+
+/* ------------------------------------------------------------ what the game reused */
+
+/** At most this many reuse lines are shown. */
+export const REUSE_SHOWN = 6;
+
+/**
+ * What the finished game reused from similar published games (`Job.reuse.lines`, plain sentences the
+ * pipeline wrote), ready to list for the creator under "Built on games like it". Empty while the job
+ * runs and when nothing was reused (the field is absent then).
+ */
+export function reuseLines(job: Pick<Job, "status" | "reuse">): string[] {
+  if (job.status !== "done") return [];
+  return [...new Set((job.reuse?.lines ?? []).map((l) => l.trim()).filter(Boolean))].slice(0, REUSE_SHOWN);
+}
