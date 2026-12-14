@@ -111,11 +111,16 @@ export class JobHost implements PipelineHost {
     console.log(`[gen/server] job ${this.job.id} references upkeep: ${n} older ${n === 1 ? "card" : "cards"} brought up to date`);
   }
 
-  /** Waits for the upkeep, at most `ms`; whatever is not done by then is tried again by a later job. */
+  /** Waits for the load and the upkeep, at most `ms` together; whatever is not done by then is tried again by a later job. */
   async upkeepDone(ms = 20_000): Promise<void> {
-    if (!this.libraryUpkeep) return;
+    if (!this.references) return;
+    // The load itself first (it writes cards for games that have none, and only when it returns is the
+    // upkeep known), then the upkeep it started: a build that fails within seconds must not end its
+    // invocation under either. One limit for both.
     let timer: ReturnType<typeof setTimeout> | undefined;
-    await Promise.race([this.libraryUpkeep, new Promise<void>((resolve) => (timer = setTimeout(resolve, ms)))]);
+    const limit = new Promise<void>((resolve) => (timer = setTimeout(resolve, ms)));
+    const work = this.references.then(() => this.libraryUpkeep, () => undefined);
+    await Promise.race([work, limit]);
     if (timer) clearTimeout(timer);
   }
 
