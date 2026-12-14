@@ -23,6 +23,7 @@ Regional drawing details that keep what is seen and what the sim does in step:
 - **Natural walls** (`render2d/terrain/walls.ts`, `naturalWallMask`): in an outdoor top-view area every solid cell is drawn as wall mass (planted, or shaded near a set piece) except a set piece's own footprint, so a tree-line cell next to a landmark or bridge never reads as grass the hero stops against.
 - **No false loot** (`readsAsLoot` in `render2d/decorPlan.ts`, also used by `render3d/decor.ts`): container decor on walkable ground in a regional top-view area is left out, since it would look like a breakable that never breaks.
 - **Room pieces** (`assets/slots.ts`, `slotEntry`): a `prop:<biome>:<category>:<place>` slot a bundle does not resolve draws its category's slot, so games built before room pieces look as they did.
+- **Retired library files** (`assets/retired.ts`, `replaceRetiredFiles`): a stored game's asset entry whose `file` was overwritten in the library (today `character/chr_chef.webp`) is swapped for the full entry of the file that now holds the picture, so its stored frames match the file it loads. Applied once in `GamePlayer` (the dev harnesses call it before `renderer.init`); anything that calls `createRenderer2D`/`createRenderer3D` or `Hud` directly must call it too. Add a row only when a library file is overwritten in place.
 
 ## Commands
 

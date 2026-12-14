@@ -123,7 +123,7 @@ function bossJob(uid: Uid, line: string): Job {
 /* ---------------------------------------------------------------- vehicles and mounts */
 
 /** Theme words that become roles (jobs_ow.ts VEHICLE_THEME_ROLES plus the area words and kinds of animal). */
-const RIDE_ROLES = new Set(["police", "law", "siren", "taxi", "medical", "pirate", "horse", "civilian", "modern", "scifi", "fantasy", ...AREAS, "pony", "camel", "mule", "dogs", "bird", "raider", "goat"]);
+const RIDE_ROLES = new Set(["police", "law", "siren", "taxi", "medical", "pirate", "horse", "civilian", "modern", "scifi", "fantasy", ...AREAS, "pony", "camel", "mule", "dogs", "bird", "raider", "goat", "deer", "reindeer"]);
 
 function rideJob(uid: Uid, line: string): Job {
   const [slug, name, subject, k, t] = cells(line);

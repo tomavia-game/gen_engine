@@ -87,6 +87,23 @@ const ROUND_B_CAST: [CharacterDef, boolean][] = [
   [{ id: "chr_fb_frontier_drifter", name: "Frontier Drifter", subject: "a lean adult man drifter of the old west in a dusty grey flat-brimmed hat, a long dark green duster coat and worn boots, a revolver held low", themes: ["frontier", "western", "drifter", "outlaw", "gunslinger"], roles: ["humanoid", "hero", "frontier", "ranged"] }, false],
 ];
 
+/** Round B's job records: a heroine for snow worlds (the snow heroes were men or children). */
+const RECUR_CAST: [CharacterDef, boolean][] = [
+  [{ id: "chr_fb_parka_heroine", name: "Parka Heroine", subject: "an adult woman polar explorer in a red parka with a fur-trimmed hood, snow goggles pushed up on her forehead, orange gloves and an ice axe held ready", themes: ["snow", "arctic", "explorer", "survivor", "parka", "expedition"], roles: ["humanoid", "hero", "snow", "melee"] }, false],
+];
+
+/** Round B's job records: icons several games asked for. First role = the item kind. */
+const RECUR_ICONS: Row[] = [
+  ["fishing rod: a bent wooden fishing rod with an orange line, a small reel and a steel hook", "tool,fishing,rod,hook"],
+  ["snow block: a white cube of packed snow with pale blue shaded sides", "material,snow,block,cube"],
+  ["jack-o'-lantern: a small orange carved pumpkin with a grinning face lit from inside by a candle", "collectible,pumpkin,lantern,carved"],
+  ["liquor crate: a small closed wooden crate with straw poking from the slats and rope handles", "quest,crate,wooden,cargo"],
+  ["handheld radio: an orange handheld two-way radio with a short antenna, a round speaker grille and one green light", "quest,radio,handheld,antenna"],
+  ["copper ore: a rough chunk of rock with green and orange copper veins", "material,ore,copper,rock"],
+  ["ship scrap: a twisted piece of rusty riveted ship plating", "material,scrap,metal,wreck"],
+  ["coil module: a teal coil of wire around a small metal core with two brass terminals", "ability,coil,wire,module"],
+];
+
 /** Item icons the study's games named and the library drew as something else. First role = the item kind. */
 const ROUND_B_ICONS: Row[] = [
   ["account ledger: a thick red leather account ledger with brass corners and a ribbon marker", "quest,ledger,book,accounts"],
@@ -154,6 +171,12 @@ export function fbStudyJobs(uid: Uid): Job[] {
   jobs.push({ ...iconSheet(uid, "fb_roundb_icons", ROUND_B_ICONS, 4), group: "fb_roundb_items" });
   jobs.push({ ...animalSheet(uid, { id: "fb_roundb_animals", what: "small animals", animals: ROUND_B_ANIMALS }), group: "fb_roundb_animals" });
   jobs.push({ ...propSheet(uid, "fb_roundb_oasis", "fb_roundb_props", OASIS, 2, 2, "1536x1024", "pieces of a desert oasis camp", { roles: [], biomes: ["desert", "beach"], tiles: tall, tagWords: ["desert", "oasis", "camp"] }, "Each stands on the ground, drawn complete. No lettering, no logos.") });
+  // Recurring kinds from round B's job records, appended after everything above.
+  for (const [c, npc] of RECUR_CAST) {
+    const job = modernCharacterJob({ ...c, id: uid(c.id) }, npc);
+    jobs.push({ ...job, id: `fb_recur_${c.id.replace("chr_fb_", "")}`, group: "fb_recur_cast" });
+  }
+  jobs.push({ ...iconSheet(uid, "fb_recur_icons", RECUR_ICONS, 4), group: "fb_recur_items" });
   jobs.push({ ...propSheet(uid, "fb_roundb_siege", "fb_roundb_props", SIEGE, 2, 2, "1536x1024", "street barricades and supplies", { roles: ["modern"], biomes: ["downtown", "harbor", "city", "suburbs"], tiles: tall, tagWords: ["barricade", "siege", "street", "survival"] }, "Each stands on the ground, drawn complete. No lettering, no logos.") });
   return jobs;
 }

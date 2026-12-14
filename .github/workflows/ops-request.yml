@@ -52,7 +52,7 @@ jobs:
           fi
           echo "::notice title=Request::$(jq -r '.note // "no note"' infra/ops-request.json | head -c 200)"
           node infra/ops-plan.mjs "$RUNNER_TEMP/prev.json" infra/ops-request.json | tee "$RUNNER_TEMP/plan.txt"
-          grep -E '^(delete|drafts|only|expect|republish|republishApply)=[a-z0-9,-]*$' "$RUNNER_TEMP/plan.txt" >> "$GITHUB_OUTPUT"
+          grep -E '^(delete|drafts|only|expect|republish|republishApply|republishMark)=[a-z0-9,-]*$' "$RUNNER_TEMP/plan.txt" >> "$GITHUB_OUTPUT"
 
       - name: Delete the games newly listed
         if: steps.plan.outputs.delete != ''
@@ -121,6 +121,7 @@ jobs:
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           IDS: ${{ steps.plan.outputs.republish }}
           APPLY: ${{ steps.plan.outputs.republishApply }}
+          MARK: ${{ steps.plan.outputs.republishMark }}
         run: |
           set -euo pipefail
           if ! [[ "$IDS" =~ ^[a-z0-9,]+$ ]]; then echo "::error title=Bad game ids::$IDS"; exit 1; fi
@@ -128,4 +129,5 @@ jobs:
           export STORAGE=aws PIPELINE=real AWS_REGION="$(jq -r .region infra/outputs.json)" TABLE_NAME="$(jq -r .table infra/outputs.json)" BUCKET_NAME="$(jq -r .bucket infra/outputs.json)" CDN_BASE="$(jq -r .cdnBase infra/outputs.json)"
           ARGS=("$IDS")
           if [[ "$APPLY" == "true" ]]; then ARGS+=(--apply); fi
+          if [[ "$MARK" == "true" && "$APPLY" != "true" ]]; then ARGS+=(--mark); fi
           pnpm --filter @gen/server exec tsx scripts/republish.ts "${ARGS[@]}"

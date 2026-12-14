@@ -182,6 +182,25 @@ export class AwsStorage implements Storage {
     await this.ddb.send(new PutCommand({ TableName: this.table, Item: { pk: "refs", sk: card.gameId, doc: JSON.stringify(card) } }));
   }
 
+  async putReferenceIf(card: ReferenceCard, expected: ReferenceCard): Promise<boolean> {
+    try {
+      // The card is one JSON string; a card read and written back as JSON is the same string, so the
+      // stored document itself is the condition.
+      await this.ddb.send(
+        new PutCommand({
+          TableName: this.table,
+          Item: { pk: "refs", sk: card.gameId, doc: JSON.stringify(card) },
+          ConditionExpression: "doc = :was",
+          ExpressionAttributeValues: { ":was": JSON.stringify(expected) },
+        }),
+      );
+      return true;
+    } catch (err) {
+      if ((err as { name?: string }).name === "ConditionalCheckFailedException") return false;
+      throw err;
+    }
+  }
+
   async getReference(gameId: string): Promise<ReferenceCard | null> {
     const res = await this.ddb.send(new GetCommand({ TableName: this.table, Key: { pk: "refs", sk: gameId } }));
     return res.Item ? (JSON.parse(res.Item.doc as string) as ReferenceCard) : null;

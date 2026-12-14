@@ -283,6 +283,105 @@ Search of the earlier library for other look-alikes: by words in names, descript
 
 Merging the integration branch at d0c4776b brought two neighbouring fixes together (the sprite queue of #61 and the title card of #63 with this stream's wrong-kind picker). Resolved: a pick this resolver flags `wrong_kind` reaches the sprite queue and the visual plan as at least poor; a trade named in a hero's look (an inspector) now outweighs two colour words (`kind.ts`, trade bonus); three title-card tests that depend on the study's library run on the library without this round's art; one sprite-queue test accepts that the matcher now refuses the golem outright.
 
+### Milestone 2: the 28 real-player frames judged blind (13:05 UTC)
+
+The 14 before and after pairs of 4.1 f were cut into 28 single frames, each pair named A and B in a random order (`i-art/frames/blind-key.json` holds which was which; the judge was not given it, nor told which library was newer). One Fable sub-agent judged every pair from the pictures alone.
+
+| Pair | Source frame | Better | Sure | What decided it (the judge's words, shortened) |
+|---|---|---|---|---|
+| 01 | `border_1.webp` | new art | medium | adobe walls with a few dark windows against rows of tiny repeated arched windows under red tile |
+| 02 | `frontier_2.webp` | new art | medium | a canvas tent and a prospector against a striped circus tent and a cartoon sheep-like walker |
+| 03 | `frozen_1.webp` | new art | high | the other frame plants coconut palms beside snow-covered pines |
+| 04 | `frontier_1.webp` | new art | low | thatched stone cottages and a timber store front against a striped modern awning and a busy repeated wall |
+| 05 | `city_1.webp` | old art | medium | regular rows of lit and unlit windows against lit windows shown as slanted white bars |
+| 06 | `kingdom_1.webp` | no real difference | low | red tile over half-timber and thatch over stone both suit a kingdom |
+| 07 | `haunted_1.webp` | old art | medium | a cobbled path that stands out on brown soil against near-black gravel that swallows the path, and a bright orange stall |
+| 08 | `haunted_2.webp` | new art | medium | a grey slate roof and dark ground against a bright red tile roof |
+| 09 | `city_2.webp` | old art | high | clean rows of lit windows against windows garbled into fragments and X shapes |
+| 10 | `frozen_2.webp` | no real difference | low | slate roof and driftwood against red tile and palms; each coherent, no snow in view to settle it |
+| 11 | `border_2.webp` | new art | high | a wooden watchtower, a poncho walker and a prospector against a red-and-white lighthouse tower and modern-dressed walkers |
+| 12 | `kingdom_2.webp` | no real difference | low | only small distant props and walkers differ |
+| 13 | `pirates_2.webp` | no real difference | low | a carved stone head and a small stone temple both fit a jungle island |
+| 14 | `pirates_1.webp` | new art | medium | dark brick with arched windows of believable size against red walls covered in tiny dot windows |
+
+**Count: new art better in 7 pairs, old art better in 3, no real difference in 4.** Fewer wins than the offline pick pairs (73%), and the three losses were real faults; two are fixed and one is only partly fixed:
+
+- **Pairs 05 and 09 (the crime city at night): lit windows drawn as slanted bars and shards.** Two causes, one fixed. (1) Fixed: the renderer finds each facade's glass by colour (`packages/runtime/src/render3d/open/glass.ts`), and on facades that paint glazing bars, curtains or a reflection inside the window it found only shards of the pane (the blue siding house of pair 09). A window-sized group of found glass is now lit as one whole opening (a rectangle, or the ellipse inside it when all four corners are wall, as for a station's portholes). Test: `glass.test.ts` "makes a window whole"; the masks of `tex_fb_facade_suburb_siding` (shards before, one rectangle now) and `tex_fb_facade_station_hull` were printed before and after. (2) NOT fixed, not understood: in the reference city at night a lit rectangle of a window's size stands half a window beside the drawn window on upper floors, while ground-floor windows light in place (`i-art/frames/night_windows_displaced.webp`). The mask of that facade is one clean rectangle in the right place, and the frame is byte-identical with and without the mask fix, so the cause is in how the world shader samples or places the lit area (`worldMaterial.ts`), which I read without finding it. Handed to stream B with the picture.
+- **Pair 07 (the haunted forest): the trail could not be seen on the dark ground.** `tex_road_haunted_trail` redrawn as pale trodden earth and pebbles.
+- The judge also named faults that are in both frames of a pair and are not art: lane markings and a zebra crossing on dirt roads, blank grey slab roofs, a sand-coloured ground under snowy pines (reported to the lead at Milestone 1).
+
+### Milestone 2: issue #146, the war horse (13:00 to 13:40 UTC)
+
+- **#146 (major): a space-station game drawn as a brick old town.** Fixed in the picker: a game whose own words set it aboard a station, a ship or a base in space draws its street districts from the station kit (`onStation` in `setting.ts`, `openNeeds`, `themeArtBiome`), and the setting reader no longer returns nothing when the game's words and its biome names tie. Test `study-a-station.test.ts` (the first describe runs through the old entry point). In the player: `i-art/frames/rain_courier_station_after.webp`. The yellow cab on the station is what the game's spec asks for ("yellow boxy cab"), not a fault. Rain and night are stream B's.
+- **`veh_fb_war_horse`** redrawn: the top-down view now shows tail, back, saddle, mane and head in a row instead of a dark blob.
+- **`tex_road_haunted_trail`** redrawn lighter (blind pair 07).
+- Spend for these three redos: $0.12; ledger $68.93; round total $27.66 of $50.
+
+### Round B, first six live games: what the job records say about art (13:25 to 13:50 UTC)
+
+From `docs/study/2026-12-14-b/data/<slug>/job.json` (`visuals`), games made on the live Milestone 1 build. Two more records (hotel-heron, sky-shepherd) are failed builds with no visual plan.
+
+| Game | matched | poor | wrong kind | generated | needs new art | made |
+|---|---|---|---|---|---|---|
+| cannery-row (1930s harbour city) | 47 | 6 | 2 | 1 | 10 | 1 |
+| clockwork-mouse | 14 | 1 | 0 | 1 | 3 | 1 |
+| drowned-archive | 24 | 1 | 1 | 2 | 6 | 2 |
+| ice-shelf (survival) | 79 | 7 | 2 | 1 | 11 | 1 |
+| pumpkin-watch | 20 | 2 | 0 | 0 | 2 | 0 |
+| ringside-couriers (station city) | 47 | 9 | 0 | 1 | 11 | 1 |
+| **all six** | 231 | 26 | 5 | 6 | **43** | **6** |
+
+**The 31 poor or wrong-kind slots by kind:** item icons 13, named characters 7, vehicles 4, weapons 3, and one each of hero, enemy, animal, projectile and block.
+
+**The largest single cause was not missing art but a fault in the asset job, found here and fixed.** The job matched the bare `entitySlots` list, while `allNeeds` (what every audit, test and the offline resolver use) adds the open world's preferences, the thrown-weapon rule, the theme's object family and the era. Compared slot by slot on the six stored games: the live pick equals the unrefined pick far more often than the refined one (cannery-row: 70 of 78 against 56 of 78; ringside-couriers: 58 of 79 against 46). So on the live site a revolver item was a ray gun, a 1930s landlady a scribe, a firebomb a seed bomb, and a station's chests crypt chests, although the library held the right art and the offline picker chose it. Fix: `entityNeeds` in `offline.ts`, used by `matchEntities` and the sprite queue in `resolve.ts`; test `study-a.test.ts` "round B: the asset job resolves what the audits resolve" (the job's entity picks equal the offline picks slot for slot on four study games). Stream A's match suite built its shortlists the old way too and now uses `entityNeeds` (and its valid-id rule no longer requires the asset's kind to equal the slot's, since a gun item is drawn by weapon art on purpose); A's gold set for the open worlds goes stale and needs relabelling.
+
+**Of the 31 slots, which the library already serves once the job resolves the refined needs (10):** the revolver, the hunting rifle, both submachine gun slots, the stun pistol and the pulse rifle (weapon art for a gun item), Ma Dolan and Captain Rook (people of the setting), Sela (an expedition woman), copper ore.
+
+**Which need art the library does not have (21):** mounts and vehicles: a reindeer to ride, a cargo barge, an armoured skimmer, a two-door coupe of the 1930s. Icons: a liquor crate, a fishing rod, a snow block, a jack-o'-lantern, a grenade, a coil module, a fish charm. Weapons and shots: a quill blade, a ring of sickles, a coil spring shot. Characters: a woman in a parka as a hero (the snow heroes are men or not fitted to "woman"), a one-handed informant, an armoured guard captain, a handheld radio as a character (a thing, not a person: better drawn as a portrait icon than matched to a person). Blocks: ship-wreck scrap. Near misses that are fine as they are: an ink blot drawn by an ink blob, an ice cod by a salmon.
+
+**What this says about the gap (43 asked, 6 made):** about a third closes with matching alone (now fixed), about half is item icons, weapons and vehicles, which the job never generates (only the hero, bosses and three enemies), and the rest are named characters. More library art cannot keep up with one-off things like a boost coil or a koi charm; those want generation, and icons are the cheapest images to generate and check. Recurring kinds (a reindeer mount, a barge, a fishing rod, a snow block, a jack-o'-lantern, a parka heroine) are library work for this stream.
+
+### After the restart (19:45 UTC onward): the file rule, the chef, recurring kinds
+
+**An error of mine, found by the reviewer (m2-gallery-art.md, A1) and the lead.** I redrew three library pictures in place, under their old file names: `chr_chef` (live since Milestone 1), the war horse and the haunted trail (caught before a release). A stored game carries its own frame list for each file and the CDN serves library files as immutable, so a file changed in place is cut wrongly in stored games. What was done:
+
+- **The rule, enforced.** `library/files.lock` lists every art file with size and sha256 (3,210 files). `packages/assets/src/lock.test.ts` reads every file in the normal test run and fails on a missing, changed or unlocked file. `gen --redo` writes a redraw of a locked file to `<id>_r1.webp` by itself and keeps the old file; `gen --lock` only appends and refuses when a locked file changed. Written up in `packages/assets/README.md` and `docs/OPERATIONS.md`.
+- **War horse and haunted trail:** the released files are back byte for byte (hashes checked against a93d2e8e in the test); the redraws are `veh_fb_war_horse_r1.webp` and `tex_road_haunted_trail_r1.webp`, and the manifest entries point at them.
+- **Chef:** the old picture is not restored (likeness). The new sheet is also at `character/chr_chef_r1.webp`, the manifest's `chr_chef` points there, and the runtime replaces any stored entry that names `character/chr_chef.webp` by the new file's entry at the one point where a game's assets enter the player (`packages/runtime/src/assets/retired.ts`, applied in `GamePlayer`; a worker's work, read by me). Tests: both stored frame lists (round A's and round B's) come out with the new file and frames; another file is untouched; the table agrees with the manifest. The owner may still want the old path invalidated at the CDN; nothing in the repo does that.
+
+**Why a cook was the hero of an archive game.** The offline picker chose `chr_archive_librarian` for "young human librarian, green cardigan, ink-stained apron..."; the small matching model answered with the chef, second on the shortlist and inside the score margin (76% of the best), and the job took it. Fix in `resolve.ts`: a pick whose name or tags carry the head noun of the look is not given up for one that does not. Test: `study-a.test.ts` "a librarian hero stays the librarian when the model answers with the chef". (Round A's Woolwind did not have the chef as its hero in the bundle I read: its stored hero is `chr_farm_girl`; the chef's entry is in that bundle as another slot's alternate.)
+
+**Recurring kinds from round B's records, drawn (12 assets, $0.30):** `chr_fb_parka_heroine`, `veh_fb_riding_reindeer`, `veh_fb_cargo_barge`, `veh_fb_vintage_coupe_2`, and icons for a fishing rod, snow block, jack-o'-lantern, liquor crate, handheld radio, copper ore, ship scrap and a coil module. I looked at each (sheets `i-art/fb_recur_1.webp`, `fb_recur_icons_1.webp`); the heroine is an adult and resembles no existing character I know of. On the stored round B specs the picker now takes each of them (test "round B: the recurring kinds..." in `study-a-coverage.test.ts`). Not drawn: a grenade icon (the provider declined thrown weapons earlier in this round, and I do not send such a request again), a wreck-scrap block texture, an armoured skimmer, a quill blade. Still wrong and not flagged: a handheld radio written as a named character is drawn by a person or creature (Last Light Ice's "radio voice" is a goblin merchant).
+
+Spend after this: ledger $69.23; round total **$27.96 of $50**. Library: 3,201 assets, 3,210 locked files.
+
+### The reviewer's other findings on the Milestone 2 hand-in (m2-gallery-art.md), fixed by a worker and read by me
+
+- **A2 (major), a stray word set a game's setting.** My tie rule let "neon" or "future" make a present-day city science fiction. Now "neon", "future", "space" and "planet" are hints: one point instead of three, never enough to name a setting or break a tie. A place in orbit by its name (`onStation`) names science fiction outright, so Rain Courier ("a neon ring station") is still science fiction. Checked over all 162 stored specs before and after: no result changed. Tests in `setting.test.ts`.
+- **A3 (minor), `onStation` false positives.** The pattern now needs a place in orbit by its name (space, orbital, ring or asteroid station, habitat, colony, port or dock; a spaceport; aboard a starship; a generation ship or space elevator). "Lone Star station", "orbital strike", "ring road station", "moon base", "mars bar" no longer match. A table test of 10 phrases that must match and 14 that must not.
+- **A4 (minor), `wholeWindows` merged neighbouring windows.** Pieces of glass now join only when they are close, of like colour, and what lies between them is not plain wall. Two sash windows with a brick pier stay two; a pane, its frame and shutters are not one block. Compared on the library's facades: 24 masks unchanged, twin windows on three facades now separate. Still wrong, from the colour rule itself: shutters the rule takes for glass are still lit, and sills on some facades light as strips; stream B also reports no glass found on four dark facades.
+- **The same entity needs everywhere.** `visuals/base.ts` (stream B's) and `assets/reference.ts` (stream F's) now read `entityNeeds`, as the job does; `identity.test.ts` did not move. B and F told.
+- Open, noticed by the worker: round B's "Rain Ring Courier" is on a station by its words but its six street districts outvote science fiction, so its streets draw the station kit while its people stay the modern cast.
+
+### Round B in the real player: Last Light Ice (ice-shelf), art notes
+
+Run: `docs/study/2026-12-14-b/data/ice-shelf/live/` (33 screenshots, 216 sim seconds, first-person camera throughout, stalled at "Make 4 Planks" on Wreck Shore; one district, one interior and one character seen; the chase and overhead cameras, animals, crafting panels and vehicles were never on screen). Read by a Fable sub-agent with every screenshot; I checked its findings against the game's stored picks.
+
+**Wrong kind or wrong world on screen**
+- `032-periodic.webp`, `033-stuck_3.webp`: a ten-storey concrete apartment block on the ice shelf; `006`, `020`, `022`, `032`: the sled shop and two more buildings are two-storey suburban houses. The picks for the places themselves were right (`prop_poi_snowy_radio_mast`, `prop_poi_fur_trading_post`, `prop_poi_snowed_in_cabin`), but districts of style shore, wilds, highlands and wasteland asked for no facade or roof, so the renderer drew its procedural city block around them. **Fixed in the picker:** a district with named places now resolves a facade and a roof from its own biome (`open.ts`; test "a wild district with named places has walls and roofs of its own biome"). Not seen again in a player yet.
+- `023` to `027`, `031`: the Driftwood Pile resource is a grove of gnarled bare trees (`prop_bare_dead_tree`); `027`, `032`: Wreck Scrap has no visible art (`tex_blk_coal_ore`, flagged poor); frost moss is tall yellow-green grass (`prop_tall_pale_grass`), the most common thing on screen. The library has no driftwood pile, scrap heap or frost-moss block prop. Not drawn today.
+- `020`, `031`, `032`: holly bushes with red berries (`prop_snow_holly_bush`), and `033`: blue flowers (`prop_mountain_mountain_flowers`): the snow and mountain sets are a festive winter village and an alpine meadow, not sea ice. `012`, `013`, `015`: snowmen and a garden lantern inside the shop.
+- `009` to `019`: the sled shop's inside is a painted pine forest under a red sky with no walls, roof or counter (the snow set's backdrop as an interior; the room piece for a shop is a fur stool).
+- `010` to `013`: Tomas Hale is a storybook gnome of a fisherman (`npc_old_fisher`, the first library's squat style) beside a realistic title painting. With today's fix of the job he resolves to `chr_fb_ice_fisher`, an adult.
+- Every play shot: the first-person hands are bare with brown cuffs (no orange gloves or red sleeve) and the held tool is a headless brown pole; the ranged button shows a modern pistol for a flare gun. The hands and the tool are the renderer's, the icon is a gun the library does not have and I may not request.
+- `002-title.webp`: the title painting has a brown bear, a deer and alpine pines for a game about sea ice and a wreck (the hero in it is right). `018-map.webp`: the map paints the land sandy tan.
+
+**Reads badly in first person** (renderer, for stream B): plants and trees are flat cards that fill the screen as blur at arm's length (`027` to `030`); terrain blocks are single-texture cubes that read as crates (`006`, `025`); quest markers cut off by the frame (`012` to `017`); the interior's heavy orange tint.
+
+**Cannot be told apart:** teal ice cubes and the deadly water use what looks like one texture (`006`, `032`); three grey blocks with no cue for stone, coal or ore (`006`, `025`, `031`).
+
+**What the library lacks for this game:** polar structures other than cabins (tent, container, wreck cabin), shipwreck pieces (hull, bow, scrap heaps), a driftwood pile, arctic ground cover (drifts, hummocks, lichen) in place of grass, holly and flowers, a plain cabin or shop interior set for snow, a flare gun icon. **Fits:** the hero painting on the title, the snow ground, dusk sky and falling snow, Tomas's portrait matching his sprite, the loaded sled and fur piles.
+
 ### Weak, and not done
 
 - **Three thrown weapons keep a painted hand** (coin, gear, acorn): their redo was declined by the image provider and not requested again.
