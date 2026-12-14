@@ -1,27 +1,50 @@
 import type { Clock } from "../util/clock";
 import { statusOf } from "../util/retry";
 
-/** At most `max` calls at once; the rest wait their turn in order. */
+/**
+ * At most `max` calls at once; the rest wait their turn in order. `setMax` changes the limit while
+ * calls run (a slow provider's job keeps fewer open, providers/pace.ts): lowering it lets the calls
+ * already open finish and starts no new one until fewer than the new limit are open.
+ */
 export class Semaphore {
   private active = 0;
   private readonly waiting: (() => void)[] = [];
-  constructor(readonly max: number) {}
+  constructor(private limit: number) {}
+
+  get max(): number {
+    return this.limit;
+  }
+
+  setMax(n: number): void {
+    this.limit = Math.max(1, Math.floor(n));
+    this.pump();
+  }
 
   async run<T>(fn: () => Promise<T>): Promise<T> {
-    if (this.active >= this.max) await new Promise<void>((resolve) => this.waiting.push(resolve));
-    else this.active++;
+    if (this.active < this.limit && !this.waiting.length) this.active++;
+    else await new Promise<void>((resolve) => this.waiting.push(resolve));
     try {
       return await fn();
     } finally {
-      // The slot passes straight to the next waiter, so `active` only drops when nobody waits.
-      const next = this.waiting.shift();
-      if (next) next();
-      else this.active--;
+      this.active--;
+      this.pump();
+    }
+  }
+
+  /** Start waiters, in order, while there is room. A waiter's slot is counted before it resumes. */
+  private pump(): void {
+    while (this.active < this.limit && this.waiting.length) {
+      this.active++;
+      this.waiting.shift()!();
     }
   }
 
   get queued(): number {
     return this.waiting.length;
+  }
+
+  get open(): number {
+    return this.active;
   }
 }
 
