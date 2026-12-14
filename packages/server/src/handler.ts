@@ -1,19 +1,21 @@
-import { PLAN_LIMITS, type ApiHealth, type GameBundle, type GameRecord, type Job, type MatureTheme, type ModelChoice } from "@gen/spec";
+import { PLAN_LIMITS, REVISION_LIMITS, type ApiHealth, type GameBundle, type GameRecord, type Job, type MatureTheme, type ModelChoice, type RevisionInfo } from "@gen/spec";
 import type { ApiContext, ServerDeps } from "./deps";
 import { HttpError, badRequest, conflict, notFound, refused } from "./errors";
 import { assertAccessCode, assertBudget, recordSpend, takeIpSlot } from "./guards";
 import { LIMITS, clientIp, corsHeaders, errorResponse, json, readJson } from "./http";
 import { addCost } from "./jobs/host";
 import { FAILED_MESSAGE } from "./jobs/run";
-import { initialStages } from "./jobs/stages";
+import { REVISION_FAILED, endRevision } from "./jobs/revise";
+import { initialStages, revisionStages } from "./jobs/stages";
 import { mimeForKey } from "./keys";
 import { publishVersion } from "./publish";
 import { LocalStorage } from "./storage/local";
 import type { StoredGame, StoredJob } from "./storage/types";
-import { ID_RE, hashToken, newEditToken, newId, tokenMatches } from "./util";
+import { COUNTER_TTL_SECONDS, ID_RE, dayKey, hashToken, newEditToken, newId, tokenMatches } from "./util";
+import { takeRevisionLock } from "./revise/lock";
 import { confirmMature, matureFromIntake } from "./mature";
 import { effectiveModel, jobEnv } from "./models";
-import { parseAnswers, parseFlag, parseLimit, parseMature, parseModel, parsePrompt, parseShots, parseText } from "./validate";
+import { parseAnswers, parseFlag, parseLimit, parseMature, parseModel, parsePrompt, parseRevisionPrompt, parseShots, parseText } from "./validate";
 
 /** A running job that has not been updated for this long is treated as dead (worker timeout is 15 min). */
 const STALE_JOB_MS = 17 * 60_000;
@@ -22,11 +24,12 @@ export type ApiHandler = (request: Request, ctx?: ApiContext) => Promise<Respons
 
 /** Public view of a stored job. The edit token is included only when the caller proved they hold it. */
 function publicJob(job: StoredJob, editToken?: string): Job {
-  const { editTokenHash: _h, ip: _ip, intake: _i, seed: _s, phase: _p, planState: _ps, planChanges: _pc, ...rest } = job;
+  const { editTokenHash: _h, ip: _ip, intake: _i, seed: _s, phase: _p, planState: _ps, planChanges: _pc, revisionLock: _rl, ...rest } = job;
   return editToken ? { ...rest, editToken } : rest;
 }
 
-function publicGame(g: StoredGame): GameRecord {
+/** Public view of a stored game. `revisions` is passed only when the caller presented the game's edit token. */
+function publicGame(g: StoredGame, revisions?: RevisionInfo): GameRecord {
   return {
     id: g.id,
     title: g.title,
@@ -42,8 +45,11 @@ function publicGame(g: StoredGame): GameRecord {
     createdAt: g.createdAt,
     ...(g.mature ? { mature: true, themes: g.themes ?? [] } : {}),
     ...(g.open ? { open: true } : {}),
+    ...(revisions ? { revisions } : {}),
   };
 }
+
+const isRunning = (job: StoredJob) => job.status === "running" || job.status === "needs_shots";
 
 function presentedToken(request: Request, url: URL, body?: Record<string, unknown>): string | undefined {
   const t = body?.editToken ?? request.headers.get("x-edit-token") ?? url.searchParams.get("editToken");
@@ -213,10 +219,7 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
 
   async function getJob(id: string, request: Request, url: URL): Promise<Response> {
     let job = await loadJob(id);
-    if ((job.status === "running" || job.status === "needs_shots") && Date.now() - job.updatedAt > STALE_JOB_MS) {
-      job = { ...job, status: "failed", error: FAILED_MESSAGE, updatedAt: Date.now() };
-      await storage.putJob(job);
-    }
+    if (isRunning(job) && Date.now() - job.updatedAt > STALE_JOB_MS) job = await failStale(job);
     const token = presentedToken(request, url);
     return json(200, { job: publicJob(job, token && tokenMatches(token, job.editTokenHash) ? token : undefined) });
   }
@@ -230,16 +233,118 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
     return json(200, { job: publicJob(job) });
   }
 
-  async function getGame(id: string): Promise<Response> {
+  /**
+   * Marks a dead running job failed. A revision's game was never touched by it; its lock
+   * has already timed out (two buckets) and the game's `revisingJobId` is cleared on read.
+   */
+  async function failStale(job: StoredJob): Promise<StoredJob> {
+    const failed: StoredJob = job.revision
+      ? { ...job, status: "failed", error: REVISION_FAILED, revision: { ...job.revision, outcome: "failed" }, updatedAt: Date.now() }
+      : { ...job, status: "failed", error: FAILED_MESSAGE, updatedAt: Date.now() };
+    await storage.putJob(failed);
+    return failed;
+  }
+
+  /** The creator's view of a game's revisions; a `revisingJobId` whose job has ended (or died) is cleared. */
+  async function revisionInfo(game: StoredGame): Promise<RevisionInfo> {
+    const info: RevisionInfo = { used: game.revisions?.used ?? 0, limit: REVISION_LIMITS.perGame, history: game.revisions?.history ?? [] };
+    if (!game.revisingJobId) return info;
+    let job = await storage.getJob(game.revisingJobId);
+    if (job && isRunning(job) && Date.now() - job.updatedAt > STALE_JOB_MS) job = await failStale(job);
+    if (job && isRunning(job)) return { ...info, activeJobId: job.id };
+    await endRevision(deps, job ?? { id: game.revisingJobId, revision: { gameId: game.id, n: 0 } } as StoredJob);
+    return info;
+  }
+
+  async function getGame(id: string, request: Request, url: URL): Promise<Response> {
     const game = await storage.getGame(checkId(id));
     if (!game) throw notFound("That game does not exist.");
-    return json(200, { game: publicGame(game) });
+    const token = presentedToken(request, url);
+    const mine = !!token && tokenMatches(token, game.editTokenHash);
+    return json(200, { game: publicGame(game, mine ? await revisionInfo(game) : undefined) });
+  }
+
+  /**
+   * POST /api/games/:id/revise (docs/feedback/streams/e-revise.md, "The route"). Checks run
+   * cheapest first; the lock keeps two paid runs of one game from starting at once, and the
+   * worker re-checks the count before it publishes. Only a published revision counts against
+   * REVISION_LIMITS.perGame; every request that reaches the content check counts against the
+   * day's attempts, whatever its outcome.
+   */
+  async function reviseGame(id: string, request: Request, url: URL, ctx: ApiContext | undefined): Promise<Response> {
+    const body = await readJson(request, LIMITS.json);
+    const game0 = await storage.getGame(checkId(id));
+    if (!game0) throw notFound("That game does not exist.");
+    const token = presentedToken(request, url, body);
+    if (!token) throw new HttpError(401, "unauthorized", "Changing a game needs the edit token.");
+    if (!tokenMatches(token, game0.editTokenHash)) throw new HttpError(403, "forbidden", "That edit token does not match this game.");
+    const prompt = parseRevisionPrompt(body.prompt);
+    const overLimit = (g: StoredGame) => (g.revisions?.used ?? 0) >= REVISION_LIMITS.perGame;
+    const limitError = () => new HttpError(409, "revision_limit", `You have used all ${REVISION_LIMITS.perGame} edits for this game.`);
+    if (overLimit(game0)) throw limitError();
+    const tries = `revtry#${game0.id}#${dayKey()}`;
+    const triesError = () =>
+      new HttpError(429, "rate_limited", `You have asked for ${REVISION_LIMITS.attemptsPerDay} changes to this game today. Please come back tomorrow.`);
+    if ((await storage.getCounter(tries)) >= REVISION_LIMITS.attemptsPerDay) throw triesError();
+    await assertBudget(storage, config);
+
+    const lock = await takeRevisionLock(storage, game0.id);
+    if (lock === null) throw new HttpError(409, "revision_running", "This game is being changed already. Wait for that change to finish.");
+    let job: StoredJob;
+    let game: StoredGame;
+    try {
+      // Read again under the lock: a revision may have finished since the first read.
+      const fresh = await storage.getGame(game0.id);
+      if (!fresh) throw notFound("That game does not exist.");
+      if (overLimit(fresh)) throw limitError();
+      if ((await storage.addToCounter(tries, 1, COUNTER_TTL_SECONDS)) > REVISION_LIMITS.attemptsPerDay) throw triesError();
+      const model = fresh.jobId ? (await storage.getJob(fresh.jobId))?.model : undefined;
+      const checked = await checkText(prompt, model);
+      const now = Date.now();
+      job = {
+        id: newId(),
+        status: "running",
+        prompt,
+        ...(model ? { model } : {}),
+        revision: { gameId: fresh.id, n: (fresh.revisions?.used ?? 0) + 1 },
+        gameId: fresh.id,
+        editTokenHash: fresh.editTokenHash,
+        stages: revisionStages(),
+        pct: 2,
+        reveal: {},
+        cost: { usd: checked.usd, tokensIn: 0, tokensOut: 0, images: 0 },
+        createdAt: now,
+        updatedAt: now,
+        ip: clientIp(config, request, ctx?.clientIp),
+        revisionLock: lock,
+      };
+      await storage.putJob(job);
+      game = { ...fresh, revisingJobId: job.id };
+      if (!(await storage.putGameIf(game, fresh.version))) {
+        // A publish landed between the reads; the job still runs, only activeJobId waits for the next write.
+        game = (await storage.getGame(fresh.id)) ?? fresh;
+      }
+    } catch (err) {
+      await endRevision(deps, { id: "", revision: { gameId: game0.id, n: 0 }, revisionLock: lock } as StoredJob);
+      throw err;
+    }
+    try {
+      await launcher.launch(job.id, ctx);
+    } catch (err) {
+      console.error(`[gen/server] could not launch revision job ${job.id}`, err);
+      job = { ...job, status: "failed", error: REVISION_FAILED, revision: { ...job.revision!, outcome: "failed" }, updatedAt: Date.now() };
+      delete job.revisionLock;
+      await storage.putJob(job);
+      await endRevision(deps, { ...job, revisionLock: lock });
+      game = (await storage.getGame(game.id)) ?? game;
+    }
+    return json(200, { job: publicJob(job), game: publicGame(game, await revisionInfo(game)) });
   }
 
   async function listGames(url: URL): Promise<Response> {
     const limit = parseLimit(url.searchParams.get("limit"));
     const games = await storage.listPublishedGames(limit);
-    return json(200, { games: games.map(publicGame) });
+    return json(200, { games: games.map((g) => publicGame(g)) });
   }
 
   async function publishGame(id: string, request: Request, url: URL): Promise<Response> {
@@ -312,7 +417,8 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
       "jobs/:id/shots": ["POST", () => postShots(id, request)],
       "jobs/:id/approve": ["POST", () => approveJob(id, request, url, ctx)],
       "games/": ["GET", () => listGames(url)],
-      "games/:id": ["GET", () => getGame(id)],
+      "games/:id": ["GET", () => getGame(id, request, url)],
+      "games/:id/revise": ["POST", () => reviseGame(id, request, url, ctx)],
       "games/:id/publish": ["POST", () => publishGame(id, request, url)],
     };
     if (parts.length > 4) throw notFound();

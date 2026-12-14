@@ -116,6 +116,9 @@ export async function publishVersion(deps: { storage: Storage }, input: PublishI
       publishedAt: cur?.publishedAt ?? now,
       updatedAt: now,
       history: [...(cur?.history ?? []), { version, at: now, reason: input.reason }].slice(-PUBLISH_HISTORY),
+      // Revision state (jobs/revise.ts) survives every publish, so a controls save cannot reset the edit count.
+      ...(cur?.revisions ? { revisions: cur.revisions } : {}),
+      ...(cur?.revisingJobId ? { revisingJobId: cur.revisingJobId } : {}),
     };
     if (await storage.putGameIf(next, cur ? cur.version : null)) claimed = next;
   }
