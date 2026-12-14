@@ -245,9 +245,17 @@ export function buildFlesh(oc: OpenCtx, ctx: Ctx, w: FleshWorld, fix: (m: string
     const busy = new Set(w.npcs.filter((n) => n.region === region.id && n.at).map((n) => n.at));
     const ok = (l: Landmark) => l.id !== w.open.home && !busy.has(l.id) && (!l.poi || l.poi === "landmark" || l.poi === poi || l.poi === "hangout");
     const exact = named ? region.landmarks.find((l) => l.id === named) : undefined;
-    if (exact && (exact.poi === poi || ok(exact))) return { region, landmark: exact };
+    // A place to buy that is the home itself (a story that has the player buy the loft they live in) is bought
+    // at the home's door, not at a second place of the same name (issue #79).
+    const home = poi === "property" && exact?.id === w.open.home;
+    if (exact && (exact.poi === poi || ok(exact) || home)) return { region, landmark: exact };
+    const lname = clip(str(rec.at) && !named ? titleish(str(rec.at)) : name, 40);
+    // A landmark of that name already in the district is that place (one "Drip Loft", not two), unless someone
+    // stands there or it is already a place of another trade (a side job, a race start, the safehouse).
+    const same = region.landmarks.find((l) => l.name.toLowerCase() === lname.toLowerCase());
+    const free = (l: Landmark) => !busy.has(l.id) && !["job", "race_start", "safehouse", "garage", "shop"].includes(l.poi ?? "");
+    if (same && (same.poi === poi || ok(same) || (poi === "property" && same.id === w.open.home) || (same.id !== w.open.home && free(same)))) return { region, landmark: same };
     if (region.landmarks.length < MAX_LANDMARKS) {
-      const lname = clip(str(rec.at) && !named ? titleish(str(rec.at)) : name, 40);
       const id = ctx.t.landmark.add(slug(lname), lname);
       const l: Landmark = { id, name: lname, tags: poi === "job" ? `${lname.toLowerCase()} with a painted sign` : `${lname.toLowerCase()} with a for sale sign`, poi };
       region.landmarks.push(l);
@@ -305,7 +313,8 @@ export function buildFlesh(oc: OpenCtx, ctx: Ctx, w: FleshWorld, fix: (m: string
     const name = clip(str(pr.name) || titleish(id), 40);
     const place = placeFor(pr, "property", name);
     if (!place || properties.some((x) => x.at === place.landmark.id)) return fix(`property ${id}: no place for it; dropped`);
-    place.landmark.poi = "property";
+    // The home keeps what it is (the safehouse the player starts in); any other place shows it is for sale.
+    if (place.landmark.id !== w.open.home) place.landmark.poi = "property";
     const vehicle = ctx.t.vehicle.resolve(pr.vehicle);
     properties.push({
       id, name, at: place.landmark.id,

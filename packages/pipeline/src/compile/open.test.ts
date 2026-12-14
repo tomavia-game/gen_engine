@@ -661,6 +661,29 @@ describe("open-world compile fills what the design says code owns", () => {
     expect(ws.quests.find((x) => x.mission)!.stages.some((s) => s.objective.type === "collect" && s.objective.ref === "berries")).toBe(true);
   });
 
+  // Issue #79 (ringside-couriers-13): the home "Drip Loft" was for sale at a second "Drip Loft" 33 tiles away.
+  it("a place to buy that is the home is bought at the home's door; two places never share a name (#79)", () => {
+    const a = city();
+    const props = (a.open!.streets as { properties: Record<string, unknown>[] }).properties;
+    props[0] = { ...props[0], id: "junos_loft", name: "Juno's Loft", at: "safehouse_loft" };
+    // A place to buy written with only the name of a place standing in its district: that place.
+    props[1] = { ...props[1], id: "point_house", name: "Lighthouse Point", at: "", region: "harbor_row" };
+    let { spec } = compile(a);
+    const lms = spec.regions.flatMap((r) => r.landmarks);
+    expect(spec.properties!.filter((p) => p.id !== "quay_loft").map((p) => [p.id, p.at])).toEqual([["junos_loft", "safehouse_loft"], ["point_house", "lighthouse_point"]]);
+    expect(lms.filter((l) => l.name === "Juno's Loft" || l.name === "Lighthouse Point").map((l) => l.id)).toEqual(["safehouse_loft", "lighthouse_point"]);
+    // The home stays the safehouse it was.
+    expect(lms.find((l) => l.id === "safehouse_loft")!.poi).toBe("safehouse");
+    // Two landmarks of one name that are different places are told apart.
+    const b = city();
+    const sk = b.skeleton!.regions!.find((r) => r.id === "palm_heights")!;
+    sk.landmarks!.find((l) => l.id === "palm_gazebo")!.name = "Pier Four";
+    ({ spec } = compile(b));
+    const names = spec.regions.flatMap((r) => r.landmarks.map((l) => l.name));
+    expect(names.filter((n) => n === "Pier Four")).toHaveLength(1);
+    expect(spec.regions.find((r) => r.id === "palm_heights")!.landmarks.find((l) => l.id === "palm_gazebo")!.name).toBe("Palm Heights Pier Four");
+  });
+
   it("a timed destroy stage keeps its timer only with its targets together", () => {
     // Spread over one district: gathered at the first one's place, timer kept.
     const a = city();
