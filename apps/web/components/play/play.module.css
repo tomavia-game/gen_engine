@@ -435,3 +435,59 @@
   gap: 10px;
   margin-top: 6px;
 }
+
+/* ------------------------------------------------- creator's gallery note */
+
+/* Only in the creator's browser: the game is in the gallery, and what it reused (Job.reuse). */
+.galleryTag {
+  color: var(--brass-300);
+  text-decoration: none;
+}
+/* Top centre, under the bar: the stage's corners hold the game's HUD and the bottom its start prompt and touch controls. */
+.creatorNote {
+  position: absolute;
+  top: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 12;
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100% - 96px);
+  overflow: auto;
+  padding: 12px 12px 12px 16px;
+  border-radius: var(--radius);
+  background: var(--parchment-100);
+  color: var(--sepia-900);
+  box-shadow: var(--shadow-lift);
+  animation: fade-in 0.5s var(--ease-out) 0.6s both;
+}
+.root[data-fs] .creatorNote {
+  top: 16px;
+}
+@media (max-height: 540px) {
+  .creatorNote {
+    top: 16px;
+  }
+}
+.creatorNoteHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 560;
+}
+.creatorNoteHead p {
+  flex: 1;
+  margin: 0;
+}
+.creatorNoteHead a {
+  color: var(--seal-600);
+  text-decoration: underline;
+}
+.creatorNoteIcon {
+  flex: none;
+  color: var(--seal-500);
+}
+.creatorNotes {
+  margin-top: 10px;
+  box-shadow: none;
+  animation: none;
+}

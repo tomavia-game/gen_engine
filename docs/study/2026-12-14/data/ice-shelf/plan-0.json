@@ -1,0 +1,109 @@
+{
+  "plan": {
+    "title": "Last Signal",
+    "pitch": "Survive a sunken ship's ice shelf: craft, build, fish, hunt, and fix the radio mast. Dr. Nell Harrow is the last survivor of a sunk research ship, alone on an arctic ice shelf with a Hand Radio and the long night coming. To be rescued she must craft better tools, survive longer nights and repair the Radio Mast on Mast Ridge, while Dag Rusk, the ship's quartermaster, works to be the only one who",
+    "loop": "Gather driftwood, scrap and stone by day, craft the next tool tier, then race home before night creatures swarm.",
+    "view": "open",
+    "places": [
+      {
+        "name": "Wreck Shore",
+        "about": "Gather driftwood and scrap, craft the Workbench, build a shelter and bed before night one."
+      },
+      {
+        "name": "Drift Floes",
+        "about": "Fish through ice holes, hunt seals, tame the Stray Husky; Ice Lurkers snap from the holes."
+      },
+      {
+        "name": "Black Rock Hills",
+        "about": "Mine stone and coal while Ridge Walruses charge; craft the Stone Pick and stove."
+      },
+      {
+        "name": "Old Station",
+        "about": "Break the ice seal, smelt iron, mine Signal Ore past wolves; meet Bo."
+      },
+      {
+        "name": "Mast Ridge",
+        "about": "Fix the Radio Mast during the long night while the White Maw attacks."
+      }
+    ],
+    "cast": [
+      {
+        "name": "Dr. Nell Harrow",
+        "role": "You",
+        "about": "Nell wants to fix the Radio Mast on Mast Ridge and call Ilse's plane before the long night falls."
+      },
+      {
+        "name": "Ilse Varga",
+        "role": "main quest giver, heard on the Hand Radio",
+        "about": "Ilse wants Nell alive and the Radio Mast working, because her plane can only wait one more day."
+      },
+      {
+        "name": "Bo Lund",
+        "role": "act three giver and mentor",
+        "about": "Bo wants the Radio Mast fixed and a chance to make up for the engine fire he caused."
+      },
+      {
+        "name": "Stray Husky",
+        "role": "companion and steed",
+        "about": "The Stray Husky wants food and someone it can trust."
+      },
+      {
+        "name": "Dag Rusk",
+        "role": "rival",
+        "about": "Dag wants to be the only one on the rescue plane, with the ship's salvage."
+      },
+      {
+        "name": "Mira Holt",
+        "role": "ally, ship's dog handler",
+        "about": "Mira wants Nell to win the Stray Husky's trust so it survives the nights."
+      },
+      {
+        "name": "Tula Nakk",
+        "role": "shopkeeper, ice hunter",
+        "about": "Tula wants seal furs and fish to trade before the long night."
+      },
+      {
+        "name": "Wes Oddny",
+        "role": "informant, Dag's former mate",
+        "about": "Wes wants Dag Rusk stopped without having to face him."
+      },
+      {
+        "name": "Teo Marsh",
+        "role": "rescue pilot, heard on the Hand Radio",
+        "about": "Teo wants a clear signal from the Radio Mast so he can land and leave before the storm."
+      }
+    ],
+    "story": [
+      {
+        "title": "Alone on the Ice",
+        "about": "Your ship has sunk on Wreck Shore. Talk to Ilse on the Hand Radio at Hull Camp and build a camp to survive the night. Missions: Hands on the Wreck, Walls Before Dark, Holes in the Ice, The Ship's Dog."
+      },
+      {
+        "title": "Through the Ice Seal",
+        "about": "Dag stole your scrap and the nights are growing longer. Go to Black Rock Hills, make a Stone Pick and break into Old Station. Missions: Stone and Tusks, Words at the Cairn, Break the Ice Seal, Fire in the Furnace."
+      },
+      {
+        "title": "The Long Night",
+        "about": "Dag wrecked Bo's stores and the long night is close. Mine Signal Ore, craft the Signal Core and reach the Radio Mast. Missions: The Signal Ore Vein, Spikes for the Wall."
+      },
+      {
+        "title": "Last Signal",
+        "about": "On Mast Ridge, Nell must defeat the White Maw and the night creatures it calls, then repair the Radio Mast so Ilse and Teo hear her before Dag Rusk's lies."
+      }
+    ],
+    "systems": [
+      "Gather wood, stone and ore",
+      "Craft better tools tier by tier",
+      "Build a home with a bed and stations",
+      "Nights that get dangerous",
+      "Hidden stashes, a collectible to hunt down and notes to read",
+      "Hunger and cold: hunt, cook, eat and keep warm",
+      "Animals to hunt and tame, including one you can ride",
+      "Fishing with a rod",
+      "Gather driftwood, scrap and stone by day, craft the next tool tier, then race home before night creatures swarm.",
+      "A story in 3 acts with 2 endings"
+    ],
+    "minutes": 15
+  },
+  "planRound": 0
+}

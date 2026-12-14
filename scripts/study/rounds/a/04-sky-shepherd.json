@@ -1,0 +1,14 @@
+{
+  "order": 4,
+  "slug": "sky-shepherd",
+  "kind": "open adventure, floating islands with mounts, relaxed, sprawling",
+  "prompt": "A gentle open-world adventure across floating sky islands joined by rope bridges and wind roads. I am a young shepherd who tames and rides giant woolly sky-goats, helps the island villagers with their troubles, finds lost lambs and old shrines, and at last rides to the Storm Crown island to calm the thunder spirit that is scattering the herds.",
+  "answers": {
+    "structure": "open_world",
+    "camera": "chase",
+    "size": "L",
+    "difficulty": "relaxed",
+    "tone": "cozy",
+    "features": "interiors,secrets,bystanders,companions,animals"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "4i84b8mgvg9kd665",
+  "title": "Fog and Rye",
+  "tagline": "Steal trucks, run liquor past the police and take your docks back from Victor Krall.",
+  "synopsis": "You are Eddie Doyle, out of prison after five years and back in Fishtown to reclaim the docks Victor Krall took from you. Steal trucks, run Liquor Crates through fog and police, and fight Krall Outfit gunmen in Pier Row and the Tar Yards. Then break into Krall Cannery and face Victor Krall on the Gutting Floor.",
+  "view": "top",
+  "render": "3d",
+  "version": 0,
+  "specUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/4i84b8mgvg9kd665/draft/9978ff4811/bundle.json",
+  "assetsUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/4i84b8mgvg9kd665/draft/9978ff4811/assets.json",
+  "thumbUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/4i84b8mgvg9kd665/a/f4be106fab-titlecard.jpg",
+  "published": false,
+  "createdAt": 1797231251704,
+  "mature": true,
+  "themes": [
+    "violence",
+    "guns",
+    "crime",
+    "police",
+    "gore",
+    "language"
+  ],
+  "open": true
+}

@@ -1,5 +1,6 @@
 "use client";
 
+import { failureLine } from "../../lib/failure";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -159,7 +160,8 @@ export function JobFlow({ id }: { id: string }) {
     return (
       <Failure
         refusal={refused}
-        message={job.error}
+        // A refusal keeps the server's own reason; other failures get a plain sentence for their kind.
+        message={refused ? job.error : failureLine(job)}
         prompt={job.prompt}
         retrying={retrying}
         retryError={retryError}
@@ -176,7 +178,7 @@ export function JobFlow({ id }: { id: string }) {
       {job.status === "done" && job.gameId ? (
         <div className={styles.ready} role="status">
           <span className={styles.readyText}>
-            <strong>{reveal.title ?? "Your game"}</strong> is ready.
+            <strong>{reveal.title ?? "Your game"}</strong> is ready and in the gallery. Anyone with the link can play it.
           </span>
           <Link href={`/g/${encodeURIComponent(job.gameId)}`} className="btn btn-seal">
             Play now <span className="arrow" aria-hidden="true">→</span>

@@ -1,0 +1,247 @@
+{
+  "id": "tut2ut9p6t2ezr7w",
+  "status": "done",
+  "prompt": "A survivor arena game. I am a scarecrow who has come alive to defend a pumpkin field through one long night. Crows, beetles and field rats come in bigger and bigger waves, my attacks fire by themselves, I pick one of three upgrades each time I level up, and the Harvest Moon Stag comes in the last wave.",
+  "summary": "A scarecrow that has come alive guards a pumpkin field through one long night, fending off waves of crows, beetles and field rats until a huge stag arrives at dawn.",
+  "questions": [
+    {
+      "id": "view",
+      "text": "How should we look at the world?",
+      "options": [
+        {
+          "id": "side",
+          "label": "From the side",
+          "hint": "Run and jump across platforms, like a storybook seen edge-on."
+        },
+        {
+          "id": "top",
+          "label": "From above",
+          "hint": "Roam in every direction through towns, fields and dungeons."
+        }
+      ],
+      "default": "top",
+      "kind": "one",
+      "group": "World",
+      "help": "Side view means jumping across stages; top view means roaming in every direction.",
+      "advanced": true
+    },
+    {
+      "id": "genre",
+      "text": "What kind of game should it be?",
+      "options": [
+        {
+          "id": "survivor_arena",
+          "label": "Survive the horde",
+          "hint": "Your weapons fire on their own; level up and outlast waves of enemies."
+        },
+        {
+          "id": "action_platformer",
+          "label": "Run, jump and fight",
+          "hint": "Bright stages, satisfying jumps and a boss at the top."
+        },
+        {
+          "id": "precision_platformer",
+          "label": "Tricky jumping challenge",
+          "hint": "Tight, tough jumps with instant retries and a summit to reach."
+        },
+        {
+          "id": "metroidvania_lite",
+          "label": "Explore a connected world",
+          "hint": "Find new powers that open paths you saw earlier."
+        },
+        {
+          "id": "run_and_gun",
+          "label": "Blast your way forward",
+          "hint": "Non-stop shooting through stages that end in huge bosses."
+        },
+        {
+          "id": "top_down_adventure",
+          "label": "Classic adventure",
+          "hint": "A village, the wilds beyond and a dungeon with a monster at the bottom."
+        }
+      ],
+      "default": "survivor_arena",
+      "kind": "one",
+      "group": "World",
+      "help": "Decides the kind of game: how it is laid out, the enemies and the bosses.",
+      "advanced": true
+    },
+    {
+      "id": "length",
+      "text": "How long should one playthrough be?",
+      "options": [
+        {
+          "id": "quick",
+          "label": "A quick game",
+          "hint": "About five to eight minutes: a coffee-break adventure."
+        },
+        {
+          "id": "standard",
+          "label": "An evening snack",
+          "hint": "About ten to fifteen minutes with a proper ending."
+        },
+        {
+          "id": "long",
+          "label": "Something to sink into",
+          "hint": "Twenty to thirty minutes with more places and secrets."
+        }
+      ],
+      "default": "standard",
+      "kind": "one",
+      "group": "Play",
+      "help": "Sets the play time, and with it the number of places and quests.",
+      "advanced": true
+    },
+    {
+      "id": "difficulty",
+      "text": "How tough should the waves get?",
+      "options": [
+        {
+          "id": "relaxed",
+          "label": "Gentle waves",
+          "hint": "Slow enemies and lots of second chances."
+        },
+        {
+          "id": "standard",
+          "label": "Balanced challenge",
+          "hint": "A fair fight that most players can finish."
+        },
+        {
+          "id": "tough",
+          "label": "Relentless swarms",
+          "hint": "Fast waves and a hard final stag."
+        }
+      ],
+      "default": "standard",
+      "kind": "one",
+      "group": "Play",
+      "help": "Sets how tough enemies are and how forgiving a defeat is."
+    },
+    {
+      "id": "tone",
+      "text": "Should the night feel creepy or cheerful?",
+      "options": [
+        {
+          "id": "spooky",
+          "label": "Creepy field at night",
+          "hint": "Lanterns in the dark, creaking fence posts and eerie sounds."
+        },
+        {
+          "id": "cozy",
+          "label": "Warm harvest night",
+          "hint": "Soft colours, gentle music and friendly faces."
+        },
+        {
+          "id": "playful",
+          "label": "Silly bouncing scarecrow",
+          "hint": "Bold colours, bouncy music and funny critters."
+        }
+      ],
+      "default": "spooky",
+      "kind": "one",
+      "group": "Story",
+      "help": "Sets the look, the music and the mood of the writing."
+    },
+    {
+      "id": "notes",
+      "text": "Anything else we should know?",
+      "options": [],
+      "default": "",
+      "kind": "text",
+      "max": 600,
+      "group": "Story",
+      "help": "A character, a place, a rule, a twist: we follow it where it fits the game."
+    }
+  ],
+  "stages": [
+    {
+      "id": "intake",
+      "label": "Reading your idea",
+      "status": "done",
+      "ms": 3672
+    },
+    {
+      "id": "brief",
+      "label": "Designing the game",
+      "status": "done",
+      "note": "Designing the game",
+      "ms": 18126
+    },
+    {
+      "id": "skeleton",
+      "label": "Planning the world",
+      "status": "done",
+      "note": "Building the world",
+      "ms": 11832
+    },
+    {
+      "id": "fill",
+      "label": "Writing, casting and painting",
+      "status": "done",
+      "note": "Checking the game's text",
+      "ms": 8899
+    },
+    {
+      "id": "assets",
+      "label": "Choosing the art",
+      "status": "done",
+      "note": "Finding art",
+      "ms": 25023
+    },
+    {
+      "id": "verify",
+      "label": "Playtesting",
+      "status": "done",
+      "note": "Playing the game"
+    },
+    {
+      "id": "repair",
+      "label": "Fixing what the playtest found",
+      "status": "done",
+      "note": "Playtested",
+      "ms": 11926
+    },
+    {
+      "id": "publish",
+      "label": "Packaging",
+      "status": "done",
+      "note": "Ready",
+      "ms": 25090
+    }
+  ],
+  "pct": 100,
+  "reveal": {
+    "title": "Straw Sentinel",
+    "tagline": "Guard the pumpkin field as a living scarecrow and outlast crows, beetles and rats until dawn.",
+    "cast": [
+      "Hollis",
+      "Old Tobin"
+    ],
+    "regions": [
+      "Pumpkin Field"
+    ],
+    "notes": [
+      "Guard the Lantern Pumpkins, or the field goes dark",
+      "Sickles and embers join your straw darts as night deepens",
+      "Survive 9 waves, then face the Harvest Moon Stag"
+    ],
+    "titleCardUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/k292gzkv8j4x2zzn/a/14787cafe0-titlecard.jpg"
+  },
+  "cost": {
+    "usd": 0.7868999999999999,
+    "tokensIn": 229589,
+    "tokensOut": 15619,
+    "images": 2
+  },
+  "createdAt": 1797231851061,
+  "updatedAt": 1797231931515,
+  "answers": {
+    "view": "top",
+    "genre": "survivor_arena",
+    "length": "quick",
+    "difficulty": "standard",
+    "tone": "spooky",
+    "notes": ""
+  },
+  "gameId": "k292gzkv8j4x2zzn"
+}

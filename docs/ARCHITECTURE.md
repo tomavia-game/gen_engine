@@ -23,11 +23,13 @@ GET /api/jobs/:id (poll) ◄─────────  reads job record       
 job.draftBundleUrl ───► ShotTaker renders the draft off screen,
                         POST /api/jobs/:id/shots ─► stored ─────────────► visual check (vision model),
                                                                           small fixes, final draft bundle
+                                                                          publishVersion: games/<id>/v1/,
+                                                                          listed in the gallery
                        ◄────────── job: status "done", gameId
 /g/:id  GET /api/games/:id ──────► game record (specUrl on the CDN)
         fetch bundle from CDN, then in the browser:
         buildWorld(spec, seed) -> createSim(...) -> renderer, HUD, input, audio
-POST /api/games/:id/publish {editToken} ► copy draft to games/<id>/v<n>/, listed in the gallery
+POST /api/games/:id/publish {editToken} ► only for drafts made before automatic publishing
 ```
 
 A **job** is one run of the pipeline for one prompt. A **game** is its result. A **bundle** (`GameBundle` in `packages/spec/src/api.ts`) is everything needed to play: the spec, the resolved assets for every art slot, and the balance multipliers found by verification. The level geometry is not stored: the browser regenerates it from the spec and seed, which is why world generation must be deterministic.
@@ -106,7 +108,7 @@ Routes: `GET /api/health`; `POST /api/jobs`; `GET /api/jobs/:id`; `POST /api/job
 
 ### `apps/web`: the site
 
-Next.js App Router. Pages: `/` (create: prompt, then onboarding questions), `/make/[id]` (the design sheet, with intake's notice above it when the prompt asked for a kind of game the engine cannot make yet; the progress screen, which lists what the build cut or simplified (`Job.changes`) before the game opens; and the hidden `ShotTaker` that renders draft screenshots), `/g/[id]` (play, publish, share image), `/gallery` (published games). `app/api/[...path]/route.ts` serves the API in process unless an API origin is configured, in which case `next.config.ts` rewrites `/api/*` to the API Lambda. The browser remembers its jobs and edit tokens in `localStorage`, so only the creator's browser can publish.
+Next.js App Router. Pages: `/` (create: prompt, then onboarding questions), `/make/[id]` (the design sheet, with intake's notice above it when the prompt asked for a kind of game the engine cannot make yet; the progress screen, which lists what the build cut or simplified (`Job.changes`) before the game opens; and the hidden `ShotTaker` that renders draft screenshots), `/g/[id]` (play, share image; the creator's browser says the game is in the gallery), `/gallery` (every finished game). `app/api/[...path]/route.ts` serves the API in process unless an API origin is configured, in which case `next.config.ts` rewrites `/api/*` to the API Lambda. The browser remembers its jobs and edit tokens in `localStorage`, so only the creator's browser sees the creator's notes and can publish an old draft.
 
 ## How the player is told what to do
 
@@ -127,7 +129,7 @@ A spec with `open` describes one seamless world instead of a chain of separate r
 | Simulation | `packages/sim/src/open/` | Systems registered through one seam (`systems.ts`, `register.ts`): `core` (streaming entities by chunk, clock, saves, safety), `vehicles` (driving, traffic, pedestrians), `crime` (wanted level, police, factions, arsenal, money), `survival` (mining, crafting, building, night), `missions` (offer, stages, timers, fail conditions, retry and abandon, ten mission objectives). The guide writes mission instructions and targets as for any quest. |
 | Verification | `packages/verify/src/open/`, `src/dynamic/open/` | Static checks and the solver understand tools, vehicles, recipes and mission chains. `missionPlan` puts the bot at the start of each story mission by injection; the open-world bot walks and drives the road graph, fights with guns, gathers, crafts and builds. Boss fights are auto-balanced as in regional games. On the first seed of a game with a wanted level the bot also tries to lose three and five stars from the first mission's start, and the share of moving traffic around it is counted (warnings when either fails); the acceptance run drills Retry on every failable story stage. |
 | Pipeline | `packages/pipeline/src/stages/open*.ts`, `compile/open/`, `skills/` | Intake detects an open-world request and its family; authoring sections for districts, missions and tables compile into the spec, with code repairs (sources for needed items, placing items for built blocks, fair timers). The open-world ladder simplifies or cuts failing missions and keeps districts and the story chain. Nine design skills are loaded into the stage prompts. |
-| Player | `packages/runtime/src/render3d/open/`, `render2d/open/`, `ui/open/`, `player/saves.ts` | A streamed 3D world with an orbit camera, buildings that cut away, day and night, directional vehicle sprites; a 2D top-down fallback; the open-world HUD (minimap with route, map screen, mission cards, wanted meter, weapon wheel, inventory, crafting, build bar); one browser save per game and version. |
+| Player | `packages/runtime/src/render3d/open/`, `render2d/open/`, `ui/open/`, `player/saves.ts` | A streamed 3D world with an orbit camera, buildings that cut away, day and night, directional vehicle sprites; a 2D top-down fallback; the open-world HUD (minimap with route, map screen, mission cards, wanted meter, weapon wheel, inventory, crafting, build bar); one browser save per game (it loads only into the same game content; a controls-only version keeps it). |
 | Mature flow | `packages/pipeline` (intake, prompts), `packages/server`, `apps/web` | Intake lists the mature themes in a prompt; the creator may confirm they are 18 or older; a confirmed job is written plainly, an unconfirmed one toned down. `CONTENT_LIMITS` are checked on every game's text. The play page shows a content notice. |
 
 Why one area and not many: a seamless world needs one coordinate space for roads, vehicles, pursuit and the minimap. The simulation keeps a single collision grid for it but only keeps entities near the player alive, so cost follows what is on screen, not the size of the map.
@@ -159,14 +161,15 @@ browser ──► Vercel (Next.js, apps/web)
 - **Screenshots**: when the pipeline reaches the visual check, `JobHost.requestShots` writes a draft bundle, sets the job to `needs_shots` with its URL, and polls storage for up to `SHOTS_WAIT_MS` (25 s by default) while the creator's browser renders it off screen and uploads up to three small WebP or JPEG images. If nothing arrives, the check is skipped, never failed.
 - **Revisions**: `POST /api/games/:id/revise` checks the request (token, limits, budget, the per-game lock, the content check) inside the API request and launches the worker with a revision job; the worker runs `runRevision` on the game's current bundle and publishes a proved result as the next version through `publishVersion`. Any other outcome leaves the game as it was.
 - **Polling**: the progress screen polls `GET /api/jobs/:id`. A running job with no update for 12 minutes is reported as failed.
-- **Publishing** copies the draft bundle to a versioned key and marks the game published (DynamoDB index `gsi1`), which puts it in the gallery. Only a holder of the edit token, returned once when the job starts, can publish.
+- **Publishing** is automatic: when the pipeline returns, `runJob` calls `publishVersion` (`packages/server/src/publish.ts`) before it marks the job done. It writes the bundle to `games/<id>/v<n>/`, claims the version with a conditional write on the game record (the item's `ver` attribute), marks the game published (DynamoDB index `gsi1`), which puts it in the gallery, and stores the game's reference card. A failed job never reaches it, so it makes no game. Revisions and other new versions go through the same function. `POST /api/games/:id/publish` remains for drafts made before this change (version 0, unpublished): only a holder of the edit token, returned once when the job starts, can publish one.
 
 ## Where state lives
 
 | State | Production | Local (`STORAGE=local`) |
 |---|---|---|
 | Jobs (status, stages, reveal, cost, intake state) | DynamoDB `job#<id>`, 30-day TTL | `.data/db/jobs/<id>.json` |
-| Games (record, draft keys, edit token hash) | DynamoDB `game#<id>` | `.data/db/games/` |
+| Games (record, draft keys, edit token hash, version `ver`) | DynamoDB `game#<id>` | `.data/db/games/` |
+| Reference cards of published games | DynamoDB `pk="refs"`, `sk=<gameId>` | `.data/db/refs/<gameId>.json` |
 | Per-IP daily job counters, daily spend counter, revision attempts and locks (`revtry#`, `revlock#`) | DynamoDB `ctr#...` with TTL | `.data/db/counters/` |
 | Client screenshots, waiting for the visual check | DynamoDB `shots#<jobId>`, 1-day TTL | `.data/db/shots/` |
 | Draft bundles `games/<id>/draft/<hash>/bundle.json` | S3 via CloudFront | `.data/files/`, served at `/api/files/` |
