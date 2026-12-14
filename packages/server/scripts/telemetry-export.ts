@@ -11,6 +11,7 @@
  * "notice:" or "warning:" become annotations in the workflow.
  */
 import { join } from "node:path";
+import * as specModule from "@gen/spec";
 import type { GameBundle } from "@gen/spec";
 import { runExport, type Baseline, type GameAcc } from "@gen/telemetry";
 import { findRepoRoot, loadConfig } from "../src/config";
@@ -49,7 +50,15 @@ async function baseline(game: string, version: number): Promise<Baseline | null>
   }
 }
 
+/**
+ * Stream G's mapping from an objective type to its kind of step (go, talk, use, ...), which
+ * keys the calibration's `pace` block. Looked up by name so the export runs on a tree where
+ * that function has not landed yet; `pace` is then left empty.
+ */
+const paceKind = (specModule as unknown as { paceKind?: (objective: string, o?: { boss?: boolean }) => string }).paceKind;
+
 const report = await runExport({
+  ...(typeof paceKind === "function" ? { stepKind: (objective: string) => paceKind(objective) } : {}),
   source: (day, afterKey, limit) => storage.listTelemetry(day, afterKey, limit),
   dir,
   now: Date.now(),
