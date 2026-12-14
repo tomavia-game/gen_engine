@@ -123,36 +123,31 @@ export class ScorchPool {
   }
 }
 
+// Laid out like the contact shadows (blobs.ts): uv across the ground, front face up, no fog (marks are near the camera).
 const VERT = /* glsl */ `
 attribute vec4 aPos;   // x, height, y, radius
 attribute vec2 aMisc;  // rotation, alpha
 attribute vec4 aUv;    // u0, v0 (top), du, dv
 varying vec2 vUv;
 varying float vA;
-#include <fog_pars_vertex>
 void main() {
   float c = cos(aMisc.x), s = sin(aMisc.x);
-  vec2 q = position.xy * aPos.w * 2.0;
+  vec2 q = vec2(uv.x - 0.5, 0.5 - uv.y) * 2.0 * aPos.w;
   vec3 wp = aPos.xyz + vec3(q.x * c - q.y * s, 0.0, q.x * s + q.y * c);
-  vec4 mvPosition = viewMatrix * vec4(wp, 1.0);
-  gl_Position = projectionMatrix * mvPosition;
+  gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
   vUv = vec2(aUv.x + uv.x * aUv.z, aUv.y + (1.0 - uv.y) * aUv.w);
   vA = aMisc.y;
-  #include <fog_vertex>
 }`;
 
 const FRAG = /* glsl */ `
 uniform sampler2D uTex;
 varying vec2 vUv;
 varying float vA;
-#include <fog_pars_fragment>
 void main() {
   vec4 t = texture2D(uTex, vUv);
   float a = t.a * vA;
   if (a < 0.004) discard;
   gl_FragColor = vec4(t.rgb, a);
-  #include <colorspace_fragment>
-  #include <fog_fragment>
 }`;
 
 /** A burn mark seen from above: black centre, brown ragged edge, a few streaks. */
@@ -175,7 +170,7 @@ export function scorchCanvas(n = 128): HTMLCanvasElement {
       d[i] = 18 + (1 - core) * 30;
       d[i + 1] = 14 + (1 - core) * 18;
       d[i + 2] = 12 + (1 - core) * 8;
-      d[i + 3] = Math.round(255 * edge * (0.55 + 0.45 * core));
+      d[i + 3] = Math.round(255 * edge * (0.72 + 0.28 * core));
     }
   g.putImageData(img, 0, 0);
   return c;
@@ -210,10 +205,9 @@ export class Decals3 {
     this.mat = new THREE.ShaderMaterial({
       vertexShader: VERT,
       fragmentShader: FRAG,
-      uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uTex: { value: null } }]),
+      uniforms: { uTex: { value: null } },
       transparent: true,
       depthWrite: false,
-      fog: true,
       polygonOffset: true,
       polygonOffsetFactor: -2,
       polygonOffsetUnits: -4,
@@ -221,8 +215,8 @@ export class Decals3 {
     this.mat.uniforms.uTex!.value = tex.canvas("scorch:procedural", () => scorchCanvas(128));
     this.mesh = new THREE.Mesh(this.geo, this.mat);
     this.mesh.frustumCulled = false;
-    // After the ground and road paint, before cards and particles.
-    this.mesh.renderOrder = 1;
+    // With the contact shadows: after the ground and road paint, before cards and particles.
+    this.mesh.renderOrder = 2;
     this.mesh.visible = false;
   }
 

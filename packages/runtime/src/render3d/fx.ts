@@ -50,7 +50,7 @@ export const BLAST = {
   flipHold: [40, 50, 60, 70, 75, 80, 90, 95] as readonly number[],
   flipSize: 2.2,
   /** Scorch mark radius in blast radii. */
-  scorch: 0.95,
+  scorch: 1.1,
 } as const;
 
 /** What the renderer knows about a vehicle that blew up (its own record of it). */

@@ -504,6 +504,8 @@ export class Vehicles3 {
       const sp = emitOnTime(c.acc.spark, s.sparks * k, dt);
       c.acc.spark = sp.acc;
       for (let i = 0; i < sp.n; i++) fx.sparks(ex, ey, top * 0.6, 0xffb050, 4, 3.5);
+      // A burning body glows: a flickering halo over it, so the fire reads by day and from far off.
+      if (s.flames >= 10 * (env.quality === "low" ? 0.5 : 1)) env.glows.add(c.x, base + top * 0.8, c.y, Math.max(L, W) * 1.5, 0xff7a28, (0.32 + 0.12 * Math.sin(this.time * 13 + c.phase * 7)) * k);
       if (s.light > 0 && k === 1) env.lights.add({ x: c.x, y: c.y, h: base + 1.4, r: s.light, color: 0xff8a30, i: 1.6, prio: 6, flicker: 1 });
     }
   }

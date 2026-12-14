@@ -63,20 +63,34 @@ async function main(): Promise<void> {
     r.frame(sim.state, sim.drainEvents(), 1, 1 / 60);
   }
   const pe = sim.state.entities.find((e) => e.id === sim.state.player.entity)!;
-  const yaw = r.open!.cam.yaw;
-  const fwd = { x: Math.sin(yaw), y: -Math.cos(yaw) };
-  const right = { x: Math.cos(yaw), y: Math.sin(yaw) };
-  // Overhead: beside the player on screen; chase and first person: ahead, a little to the side.
+  // A clear spot near the player (open ground for a few tiles all round), nearest first.
   const over = camera !== "chase" && camera !== "first";
   const d0 = num("dist", over ? 3.5 : camera === "first" ? 6 : 5.5);
-  const side = over ? d0 : 1.2;
-  const ahead = over ? 0 : d0;
-  let at = { x: pe.x + fwd.x * ahead + right.x * side, y: pe.y + fwd.y * ahead + right.y * side };
-  // Step off anything solid.
-  for (let k = 1; k < 16 && sim.solidAt(at.x, at.y); k++) {
-    const s = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.7;
-    at = over ? { x: pe.x + right.x * side + fwd.x * s, y: pe.y + right.y * side + fwd.y * s } : { x: pe.x + fwd.x * ahead + right.x * s, y: pe.y + fwd.y * ahead + right.y * s };
+  const clear = (x: number, y: number) => {
+    for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) if (sim.solidAt(x + i * 1.1, y + j * 1.1)) return false;
+    return true;
+  };
+  let at = { x: pe.x + d0, y: pe.y };
+  search: for (const rad of [d0, d0 + 1, d0 + 2, d0 + 3.5, d0 + 5]) {
+    for (let k = 0; k < 16; k++) {
+      const a = (k * Math.PI) / 8;
+      const c = { x: pe.x + Math.cos(a) * rad, y: pe.y + Math.sin(a) * rad };
+      if (clear(c.x, c.y)) {
+        at = c;
+        break search;
+      }
+    }
   }
+  // Turn the camera so the vehicle is ahead (chase, first person) or to the right of the player (overhead).
+  const dx = at.x - pe.x, dy = at.y - pe.y;
+  const want = over ? Math.atan2(dy, dx) : Math.atan2(dx, -dy);
+  r.turnCameraBy(Math.atan2(Math.sin(want - r.open!.cam.yaw), Math.cos(want - r.open!.cam.yaw)));
+  for (let i = 0; i < 20; i++) {
+    sim.step(NO_INPUT);
+    r.frame(sim.state, sim.drainEvents(), 1, 1 / 60);
+  }
+  const yaw = r.open!.cam.yaw;
+  const fwd = { x: Math.sin(yaw), y: -Math.cos(yaw) };
   const heading = Math.atan2(fwd.y, fwd.x) + Math.PI / 2 + num("turn", 0.5);
   const old = q.get("old") === "1";
 
@@ -131,7 +145,10 @@ async function main(): Promise<void> {
       times.sort((a, b) => a - b);
       return { cpuP50: +times[n >> 1]!.toFixed(2), calls: r.info.calls, tris: r.info.triangles, textures: r.info.textures, ents: state().entities.length };
     },
-    info: () => ({ veh: def.id, kind: def.kind, at, heading, camera: camera ?? "default", art: r.open ? undefined : null }),
+    info: () => {
+      const sc = (r.open as unknown as { scorch?: { pool: { items: { cur: number; life: number; r: number }[] }; mesh: { visible: boolean } } } | null)?.scorch;
+      return { veh: def.id, kind: def.kind, at, heading, camera: camera ?? "default", scorch: sc ? { n: sc.pool.items.length, visible: sc.mesh.visible, a: sc.pool.items.map((i) => +i.cur.toFixed(2)) } : null };
+    },
   };
   // Streaming done around the camera before the first shot.
   for (let i = 0; i < 400 && r.open && r.open.pending(r.open.cam.fx, r.open.cam.fy) > 0; i++) frame();

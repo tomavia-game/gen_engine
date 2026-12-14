@@ -47,7 +47,7 @@ export function charPixels(d: Uint8ClampedArray, w: number, h: number, o: CharOp
       const cx = Math.floor(x / (cell * 6)), cy = Math.floor(y / (cell * 6));
       const blotch = (hash2(cx, cy, seed) & 1023) / 1023;
       const grain = (hash2(x, y, seed + 1) & 255) / 255;
-      let k = 0.3 + 0.16 * blotch + 0.05 * grain;
+      let k = 0.36 + 0.18 * blotch + 0.06 * grain;
       let nr: number, ng: number, nb: number;
       const glass = lum > 0.7 && (sat < 0.22 || b >= r);
       if (glass) {
@@ -62,8 +62,8 @@ export function charPixels(d: Uint8ClampedArray, w: number, h: number, o: CharOp
         nb = v * 0.9;
         // Rust: fleck cells where the paint burnt through to metal.
         const f = (hash2(Math.floor(x / cell), Math.floor(y / cell), seed + 2) & 1023) / 1023;
-        if (f > 0.86) {
-          const t = Math.min(1, (f - 0.86) * 6) * (0.55 + 0.45 * lum);
+        if (f > 0.84) {
+          const t = Math.min(1, (f - 0.84) * 6) * (0.6 + 0.4 * lum);
           nr += (RUST[0] - nr) * t;
           ng += (RUST[1] - ng) * t;
           nb += (RUST[2] - nb) * t;

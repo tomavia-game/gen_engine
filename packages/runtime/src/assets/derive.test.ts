@@ -34,7 +34,7 @@ describe("charPixels", () => {
       // Rust flecks keep a little warmth, but nothing stays as saturated as red paint.
       expect(sat(out, i)).toBeLessThan(sat(src, i));
     }
-    expect(darker / n).toBeGreaterThan(0.85);
+    expect(darker / n).toBeGreaterThan(0.75);
   });
 
   it("burns bright glass out to near black", () => {

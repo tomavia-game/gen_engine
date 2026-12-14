@@ -88,17 +88,17 @@ export function stageFx(stage: VehStage, depth: number, age: number, quality: "l
     case "intact":
       return NONE;
     case "dented":
-      return { ...NONE, smoke: (2.5 + depth * 4) * q, smokeColor: smokeTint(hpFrac), smokeSize: 0.4 + depth * 0.3, smokeRise: 1.3, smokeLife: 1.3 + depth * 0.5, smokeAlpha: 0.45 + depth * 0.15 };
+      return { ...NONE, smoke: (3 + depth * 4) * q, smokeColor: smokeTint(hpFrac), smokeSize: 0.55 + depth * 0.35, smokeRise: 1, smokeLife: 1.6 + depth * 0.4, smokeAlpha: 0.55 + depth * 0.2 };
     case "smoking":
       // Dark smoke, sparks and at most a small flicker: large flames mean the blast is coming, so only `burning` has them.
-      return { ...NONE, smoke: (7 + depth * 4) * q, smokeColor: SMOKE_DARK, smokeSize: 0.7 + depth * 0.2, smokeRise: 1.8, smokeLife: 1.9, smokeAlpha: 0.7, flames: (2 + depth * 2) * q, flameSize: 0.22 + depth * 0.06, sparks: 1.2 * q, scorch: 0 };
+      return { ...NONE, smoke: (9 + depth * 5) * q, smokeColor: SMOKE_DARK, smokeSize: 0.95 + depth * 0.25, smokeRise: 1.2, smokeLife: 2.2, smokeAlpha: 0.85, flames: (2 + depth * 2) * q, flameSize: 0.22 + depth * 0.06, sparks: 1.2 * q, scorch: 0 };
     case "burning":
-      return { ...NONE, smoke: 14 * q, smokeColor: SMOKE_DARK, smokeSize: 1.1, smokeRise: 2.6, smokeLife: 2.6, smokeAlpha: 0.8, flames: 30 * q, flameSize: 0.95, sparks: 1.6 * q, light: 6.5, charred: true, lamps: false, scorch: 0.6 };
+      return { ...NONE, smoke: 20 * q, smokeColor: SMOKE_DARK, smokeSize: 1.2, smokeRise: 1.5, smokeLife: 2.8, smokeAlpha: 1, flames: 45 * q, flameSize: 1.5, sparks: 1.6 * q, light: 6.5, charred: true, lamps: false, scorch: 0.6 };
     case "wreck": {
       const left = Math.max(0, 1 - age / WRECK_SMOKE_S);
       const embers = Math.max(0, 1 - age / 4);
       return {
-        ...NONE, smoke: 5 * left * q, smokeColor: 0x4a4644, smokeSize: 0.6 + 0.3 * left, smokeRise: 1.4, smokeLife: 2.2, smokeAlpha: 0.35 + 0.3 * left,
+        ...NONE, smoke: 6 * left * q, smokeColor: 0x4a4644, smokeSize: 0.8 + 0.4 * left, smokeRise: 1.4, smokeLife: 2.2, smokeAlpha: 0.35 + 0.3 * left,
         flames: 8 * embers * q, flameSize: 0.45, light: embers > 0 ? 4 * embers : 0, charred: true, crumpled: true, lamps: false, scorch: 0.75,
       };
     }

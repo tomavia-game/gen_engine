@@ -144,6 +144,7 @@ try {
       await stage("wreck");
       await run(150);
       files.push(await shot(join(out, `${tag}_wreck.webp`)));
+      console.log("  after the wreck:", JSON.stringify(await page.evaluate(() => window.__wreck.info().scorch)));
       report.shots[cam] = { info, files: files.map((f) => f.replace(repo + "/", "")) };
       console.log(`${cam}: ${files.length} shots in ${Math.round((Date.now() - t0) / 1000)} s, ${JSON.stringify(info)}`);
     }
