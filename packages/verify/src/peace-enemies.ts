@@ -17,12 +17,23 @@ export interface HurtingEnemy {
   where: string;
 }
 
-/** Enemies a peaceful regional game still places. */
+/**
+ * A no-fighting game built on guards to get past ("Sneak, explore, solve and talk your way
+ * through"): the brief asks for guards (`uses_archetype guard`; compile adds it for a stealth
+ * puzzle). Its guards stay and are not reported; anything else that hurts still goes.
+ */
+export function guardsKept(spec: GameSpec): boolean {
+  return spec.brief.checklist.some((c) => c.check === "uses_archetype" && c.ref === "guard");
+}
+
+/** Enemies a peaceful regional game still places (its guards excepted when the game is built on them). */
 export function hurtingEnemies(spec: GameSpec): HurtingEnemy[] {
   if (spec.open || !promisesPeace(spec)) return [];
+  const keep = guardsKept(spec);
+  const guard = (id: string) => keep && spec.enemies.find((e) => e.id === id)?.archetype === "guard";
   const out: HurtingEnemy[] = [];
-  spec.regions.forEach((r, ri) => r.enemies.forEach((e, ei) => out.push({ path: `regions[${ri}].enemies[${ei}]`, enemy: e.enemy, where: r.name })));
-  forEachActionList(spec, (arr, path) => arr.forEach((a, i) => { if (a.do === "spawn_enemy") out.push({ path: `${path}[${i}]`, enemy: a.ref, where: "a rule or stage" }); }));
+  spec.regions.forEach((r, ri) => r.enemies.forEach((e, ei) => { if (!guard(e.enemy)) out.push({ path: `regions[${ri}].enemies[${ei}]`, enemy: e.enemy, where: r.name }); }));
+  forEachActionList(spec, (arr, path) => arr.forEach((a, i) => { if (a.do === "spawn_enemy" && !guard(a.ref)) out.push({ path: `${path}[${i}]`, enemy: a.ref, where: "a rule or stage" }); }));
   return out;
 }
 

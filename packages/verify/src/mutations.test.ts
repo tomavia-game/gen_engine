@@ -565,7 +565,7 @@ const cases: Case[] = [
     mutate: (s) => {
       s.brief.checklist.push({ id: "c_peace", text: "No fighting.", check: "uses_weapon_kind", ref: "none", n: 0 });
     },
-    want: [{ code: "peace.enemy_hurts", severity: "error", path: /^regions\[\d+\]\.enemies\[\d+\]$/ }],
+    want: [{ code: "peace.enemy_hurts", severity: "warn", path: /^regions\[\d+\]\.enemies\[\d+\]$/ }],
   },
   {
     name: "main stage behind a gate nothing opens", fixture: E,

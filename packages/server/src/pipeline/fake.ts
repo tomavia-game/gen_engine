@@ -129,7 +129,7 @@ function fakeSheet(prompt: string): OnboardingQuestion[] {
     },
     {
       // Always asked, up front, like the real sheet (@gen/design DIFFICULTY_SHEET); "hard" or "for my kid" in the prompt sets the default.
-      id: "difficulty", kind: "one", group: "Play", help: "Sets how forgiving fights and timers are. The game is playtested at this level before you get it.",
+      id: "difficulty", kind: "one", group: "Play", help: "Sets how forgiving fights and timers are. The game is playtested with this setting before you get it.",
       text: "How challenging should it be?",
       options: [
         { id: "relaxed", label: "Relaxed", hint: "For someone new to games. Gentle enemies, plenty of second chances." },
