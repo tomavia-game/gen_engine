@@ -193,7 +193,7 @@ export class OpenBot {
       // Sneak is held under every decision the body makes, while the stage and the watchers make it matter.
       step: (i) => {
         real.step(self.quest && sneakNow(spec, real.state, self.quest) ? { ...i, buttons: i.buttons | Button.Sneak } : i);
-        self.stageWatch?.observe(real.state);
+        if (!self.inTrial) self.stageWatch?.observe(real.state); // a trial is rolled back: what it saw did not happen
       },
       drainEvents() {
         const ev = real.drainEvents();
