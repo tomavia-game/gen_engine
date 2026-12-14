@@ -30,7 +30,7 @@ import { hashStr } from "../../assets/hash";
 import { hex, mix } from "../../assets/color";
 import { objectArt, propArt } from "../../assets/placeholders";
 import { categoryOf } from "../../render2d/decor";
-import { buildBatch, type CardSpec, type SharedUniforms } from "../billboard";
+import { CARD_NEAR, buildBatch, type CardSpec, type NearKind, type SharedUniforms } from "../billboard";
 import type { BlobLayer } from "../blobs";
 import type { Fx3 } from "../fx";
 import type { Lighting } from "../lighting";
@@ -530,7 +530,7 @@ export class OpenWorld3D {
       // A landmark in the open stands out but never towers over its clearing (or the player at its door).
       const h = Math.min(v.tiles * v.scale * (d.scale || 1), d.key.startsWith("landmark:") ? LANDMARK_MAX_H : Infinity);
       const z = this.heights.at(d.x, d.y);
-      coll.add(f.tex, { x: d.x, y: d.y, z, w: (h * f.w) / f.h, h, uv: f.uv, ax: f.ax, ay: f.ay, flip: d.flip, sway: d.sway || cat === "tall" || cat === "bush" ? (cat === "tall" ? 0.012 : 0.03) : 0, color: col(v.tint, white) });
+      coll.add(f.tex, { x: d.x, y: d.y, z, w: (h * f.w) / f.h, h, uv: f.uv, ax: f.ax, ay: f.ay, flip: d.flip, sway: d.sway || cat === "tall" || cat === "bush" ? (cat === "tall" ? 0.012 : 0.03) : 0, color: col(v.tint, white), near: "scenery" });
       const light = d.light ?? v.light;
       if (light) lamps.push({ x: d.x, y: d.y, h: z + h * (cat === "light" ? 0.8 : 0.5), r: light.r, color: hex(light.color, 0xffc66b) });
     };
@@ -558,7 +558,7 @@ export class OpenWorld3D {
       if (!f) continue;
       const base = def.kind === "tree" ? 3.2 : def.kind === "light" ? 1.3 : 1.0;
       const h = (v.placeholder ? base : v.tiles * v.scale) * (def.kind === "tree" ? 0.9 + (hashStr(String(c.i)) % 5) * 0.06 : 1);
-      coll.add(f.tex, { x: c.x, y: c.y, z: c.z, w: (h * f.w) / f.h, h, uv: f.uv, ax: f.ax, ay: f.ay, flip: (c.i & 1) === 1, sway: def.kind === "tree" ? 0.01 : def.kind === "plant" ? 0.03 : 0, color: col(v.tint, white) });
+      coll.add(f.tex, { x: c.x, y: c.y, z: c.z, w: (h * f.w) / f.h, h, uv: f.uv, ax: f.ax, ay: f.ay, flip: (c.i & 1) === 1, sway: def.kind === "tree" ? 0.01 : def.kind === "plant" ? 0.03 : 0, color: col(v.tint, white), near: "block" });
       if (def.light) lamps.push({ x: c.x, y: c.y, h: c.z + h * 0.8, r: 6, color: 0xffb060 });
       if (!v.placeholder) this.cardArt.add(key);
     }
@@ -639,18 +639,24 @@ export class OpenWorld3D {
       b.customDepthMaterial?.dispose();
       b.dispose();
     }
-    const all = new Map<THREE.Texture, CardSpec[]>();
+    // One batch per texture and lens-fade band (decor and blocks can share a texture).
+    const all = new Map<THREE.Texture, Map<NearKind, CardSpec[]>>();
     for (const c of this.chunks.values()) for (const [t, l] of c.cards) {
-      const a = all.get(t);
-      if (a) for (const x of l) a.push(x);
-      else all.set(t, l.slice());
+      const byNear = all.get(t) ?? all.set(t, new Map()).get(t)!;
+      for (const x of l) {
+        const k = x.near ?? "block";
+        (byNear.get(k) ?? byNear.set(k, []).get(k)!).push(x);
+      }
     }
     this.cardBatches = [];
-    for (const [t, l] of all) {
-      const m = buildBatch(t, l, this.o.shared, { lean: 0.35, castShadow: this.o.quality === "high", seeThru: true });
-      this.cardBatches.push(m);
-      this.group.add(m);
-    }
+    for (const [t, byNear] of all)
+      for (const [near, l] of byNear) {
+        // Cards thin out at the lens (#194): decor over SCENERY_NEAR_FADE, blocks over CARD_NEAR_FADE.
+        // Items, people, animals and signs are drawn by other layers and never do.
+        const m = buildBatch(t, l, this.o.shared, { lean: 0.35, castShadow: this.o.quality === "high", seeThru: true, nearFade: CARD_NEAR.on ? near : undefined });
+        this.cardBatches.push(m);
+        this.group.add(m);
+      }
     this.stats.cardBatches = this.cardBatches.length;
   }
 

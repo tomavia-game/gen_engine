@@ -13,6 +13,7 @@
  *   yaw=<degrees> turn the camera   t=<seconds of play first>   quality=low|high
  *   perf=<frames> measure frame cost and the renderer's counters   freeze=1 stop after pre-roll
  *   at=<x,y> veh=<id>  sim=1 only: put the player at a tile, in a vehicle
+ *   nearfade=0    draw scenery cards whole at the lens (as before #194, ../src/render3d/billboard.ts CARD_NEAR)
  *   labelfit=0    draw world labels unfitted (as before ../src/render3d/open/flesh/labelFit.ts), for before shots
  *   crowd=<n>     add n pedestrians and cars (the game's own looks) around the player to the state the
  *                 renderer draws, never to the sim, so draw calls can be measured at the sim's 200-odd cap
@@ -22,6 +23,7 @@ import { Renderer3D } from "../src/render3d";
 import { resolveCreateSim } from "../src/player/deps";
 import { scriptedInput } from "../src/player/shots";
 import { LABEL_FIT } from "../src/render3d/open/flesh/labelFit";
+import { CARD_NEAR } from "../src/render3d/billboard";
 import { MockOpenSim } from "./openState";
 
 declare global {
@@ -45,6 +47,7 @@ async function main(): Promise<void> {
   // floor becomes a plain floor, which is exactly what the renderers drew before open sky existed.
   if (q.get("nosky") === "1") for (const a of Object.values(world.areas)) for (const m of a.materials) if (m?.key.endsWith(":sky")) m.key = m.key.replace(/:sky$/, ":floor");
   if (q.get("labelfit") === "0") LABEL_FIT.on = false;
+  if (q.get("nearfade") === "0") CARD_NEAR.on = false;
   const canvas = document.getElementById("c") as HTMLCanvasElement;
   const r = new Renderer3D();
   window.__r3 = r;
