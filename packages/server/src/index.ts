@@ -33,6 +33,7 @@ export { createApiHandler, type ApiHandler } from "./handler";
 export { createDeps, defaultDeps, type ApiContext, type ServerDeps } from "./deps";
 export { loadConfig, type Config } from "./config";
 export { runJob } from "./jobs/run";
+export { publishVersion, PublishError, type PublishInput, type PublishResult, type PublishReason, type PublishCreate } from "./publish";
 export type { ApiErrorBody, ErrorCode } from "./errors";
 export type { Storage, StoredJob, StoredGame } from "./storage/types";
 export { LocalStorage } from "./storage/local";

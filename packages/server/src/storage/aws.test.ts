@@ -28,13 +28,17 @@ function fakeDynamo() {
         case "GetCommand":
           return { Item: clone(items.get(key(input.Key))) };
         case "PutCommand": {
-          if (input.ConditionExpression) {
-            expect(input.ConditionExpression).toBe("#s = :s");
-            const cur = items.get(key(input.Item));
-            if (!cur || cur.status !== input.ExpressionAttributeValues[":s"]) {
-              throw new ConditionalCheckFailedException({ message: "failed", $metadata: {} });
-            }
-          }
+          const cur = items.get(key(input.Item));
+          const fail = () => {
+            throw new ConditionalCheckFailedException({ message: "failed", $metadata: {} });
+          };
+          if (input.ConditionExpression === "#s = :s") {
+            if (!cur || cur.status !== input.ExpressionAttributeValues[":s"]) fail();
+          } else if (input.ConditionExpression === "attribute_not_exists(pk)") {
+            if (cur) fail();
+          } else if (input.ConditionExpression === "attribute_exists(pk) AND (ver = :v OR attribute_not_exists(ver))") {
+            if (!cur || (cur.ver !== undefined && cur.ver !== input.ExpressionAttributeValues[":v"])) fail();
+          } else if (input.ConditionExpression) throw new Error(`fake dynamo: unexpected condition ${input.ConditionExpression}`);
           items.set(key(input.Item), clone(input.Item));
           return {};
         }
@@ -151,11 +155,18 @@ describe("AwsStorage", () => {
     const asset = [...s3.objects.entries()].find(([k]) => k.includes("/a/"));
     expect(asset?.[1]).toMatchObject({ contentType: "image/png", cacheControl: "public, max-age=31536000, immutable" });
 
-    const pub = (await (await handler(req("POST", `/api/games/${done.gameId}/publish`, { editToken: token }))).json()) as { game: GameRecord };
+    // Finishing published it: version 1 on the CDN, the record listed and carrying its version attribute.
+    const pub = (await (await handler(req("GET", `/api/games/${done.gameId}`))).json()) as { game: GameRecord };
+    expect(pub.game).toMatchObject({ published: true, version: 1 });
     expect(pub.game.specUrl).toBe(`https://cdn.example/games/${done.gameId}/v1/bundle.json`);
     expect(s3.objects.get(`games/${done.gameId}/v1/bundle.json`)?.cacheControl).toBe("public, max-age=31536000, immutable");
     expect(readJson<GameBundle>(pub.game.specUrl).spec.meta.title).toBe("The Last Lantern Route");
-    expect(ddb.items.get(`game#${done.gameId}|game`)?.gsi1pk).toBe("published");
+    expect(ddb.items.get(`game#${done.gameId}|game`)).toMatchObject({ gsi1pk: "published", ver: 1 });
+
+    // The publish route (for older drafts) makes the next version through the same function.
+    const again = (await (await handler(req("POST", `/api/games/${done.gameId}/publish`, { editToken: token }))).json()) as { game: GameRecord };
+    expect(again.game.specUrl).toBe(`https://cdn.example/games/${done.gameId}/v2/bundle.json`);
+    expect(ddb.items.get(`game#${done.gameId}|game`)?.ver).toBe(2);
 
     const list = (await (await handler(req("GET", "/api/games"))).json()) as { games: GameRecord[] };
     expect(list.games.map((g) => g.id)).toEqual([done.gameId]);

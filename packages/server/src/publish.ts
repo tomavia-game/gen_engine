@@ -1,0 +1,169 @@
+/**
+ * The one way a version of a game is published (docs/FEEDBACK.md, "Where the streams meet", 1).
+ *
+ * `publishVersion` takes a game and a finished bundle and makes the next published
+ * version: the versioned copy on the CDN, the game record, the gallery listing and the
+ * reference card. Everything that creates a version calls it: job completion (every
+ * finished game goes to the gallery), a revision, a creator's saved controls, a re-balance.
+ *
+ * Version numbers are unique under concurrency. The record is the lock: a version is
+ * claimed with a conditional write on the record's current version, and only the claimant
+ * writes `games/<id>/v<n>/`, so an immutable version file is never written twice. The
+ * claim points at the content-addressed draft copy (already stored, immutable), so the
+ * record is playable at every instant; a second write then moves it to the versioned URLs.
+ */
+import type { GameBundle, MatureTheme, ReferenceCard } from "@gen/spec";
+import { draftKeys, versionKeys } from "./keys";
+import { IMMUTABLE, type Storage, type StoredGame } from "./storage/types";
+
+/** Why a version was made. Kept in the record's history. */
+export type PublishReason = "created" | "revised" | "controls" | "rebalanced" | "manual";
+
+/** What the first version of a game needs beyond the bundle. Ignored when the game already exists. */
+export interface PublishCreate {
+  jobId: string;
+  /** sha256 hex of the creator's edit token. */
+  editTokenHash: string;
+}
+
+export interface PublishInput {
+  gameId: string;
+  /** The finished bundle: verified by the bots, assets resolved. It is stored as given. */
+  bundle: GameBundle;
+  reason: PublishReason;
+  /** Required when the game has no record yet (job completion). */
+  create?: PublishCreate;
+  /** The share picture. Absent: the record keeps the one it has. */
+  thumbUrl?: string;
+  /**
+   * Set when the version was made with the creator's 18+ confirmation: the record gets the
+   * mature tag and the play page its notice. Absent: the record keeps what it has. A game
+   * never loses the tag through a later version.
+   */
+  mature?: { themes: MatureTheme[] };
+  /**
+   * The reference card of this version from the pipeline (PipelineOutput.reference). Its
+   * gameId, version, time and mature flag are set here. Absent: the stored card is kept and
+   * only its version and balance are brought up to date (a controls change or a re-balance
+   * does not change what the game is made of).
+   */
+  reference?: ReferenceCard;
+}
+
+export interface PublishResult {
+  /** The record as stored now. Its version is higher than `version` only when another publish followed at once. */
+  game: StoredGame;
+  version: number;
+  /** The card stored for this version, when there is one. */
+  reference?: ReferenceCard;
+}
+
+export class PublishError extends Error {
+  constructor(
+    readonly code: "not_found" | "contended",
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+/** How many history entries a record keeps. */
+export const PUBLISH_HISTORY = 20;
+/** Attempts at claiming a version before giving up; each loss means another publish won. */
+const MAX_ATTEMPTS = 8;
+
+const JSON_OPTS = { contentType: "application/json", cacheControl: IMMUTABLE };
+
+export async function publishVersion(deps: { storage: Storage }, input: PublishInput): Promise<PublishResult> {
+  const { storage } = deps;
+  const { bundle, gameId } = input;
+  const enc = new TextEncoder();
+  const bundleBytes = enc.encode(JSON.stringify(bundle));
+  const assetsBytes = enc.encode(JSON.stringify(bundle.assets));
+
+  // The content-addressed copy: safe to write from any number of racing publishes.
+  const draft = draftKeys(gameId, bundleBytes);
+  await storage.putFile(draft.bundle, bundleBytes, JSON_OPTS);
+  await storage.putFile(draft.assets, assetsBytes, JSON_OPTS);
+
+  const meta = bundle.spec.meta;
+  let claimed: StoredGame | undefined;
+  for (let attempt = 0; attempt < MAX_ATTEMPTS && !claimed; attempt++) {
+    const cur = await storage.getGame(gameId);
+    if (!cur && !input.create) throw new PublishError("not_found", `Game ${gameId} does not exist and no creation details were given.`);
+    const now = Date.now();
+    const version = (cur?.version ?? 0) + 1;
+    const mature = input.mature ? { mature: true as const, themes: meta.themes?.length ? meta.themes : input.mature.themes } : cur?.mature ? { mature: true as const, themes: cur.themes ?? [] } : {};
+    const next: StoredGame = {
+      id: gameId,
+      title: meta.title,
+      tagline: meta.tagline,
+      synopsis: meta.synopsis,
+      view: meta.view,
+      render: meta.render,
+      version,
+      specUrl: storage.publicUrl(draft.bundle),
+      assetsUrl: storage.publicUrl(draft.assets),
+      thumbUrl: input.thumbUrl ?? cur?.thumbUrl ?? "",
+      published: true,
+      createdAt: cur?.createdAt ?? now,
+      ...mature,
+      ...(bundle.spec.open ? { open: true } : {}),
+      editTokenHash: cur?.editTokenHash ?? input.create!.editTokenHash,
+      jobId: cur?.jobId ?? input.create!.jobId,
+      draftKey: draft.bundle,
+      draftAssetsKey: draft.assets,
+      publishedAt: cur?.publishedAt ?? now,
+      updatedAt: now,
+      history: [...(cur?.history ?? []), { version, at: now, reason: input.reason }].slice(-PUBLISH_HISTORY),
+    };
+    if (await storage.putGameIf(next, cur ? cur.version : null)) claimed = next;
+  }
+  if (!claimed) throw new PublishError("contended", `Could not publish game ${gameId}: other versions kept being published at the same time.`);
+
+  // Only the claimant of version n reaches this point for n.
+  const keys = versionKeys(gameId, claimed.version);
+  await storage.putFile(keys.bundle, bundleBytes, JSON_OPTS);
+  await storage.putFile(keys.assets, assetsBytes, JSON_OPTS);
+  const settled: StoredGame = { ...claimed, specUrl: storage.publicUrl(keys.bundle), assetsUrl: storage.publicUrl(keys.assets) };
+  // Lost only when a newer version was claimed meanwhile; that record stands and v<n>/ is still there.
+  const current = (await storage.putGameIf(settled, claimed.version)) ? settled : ((await storage.getGame(gameId)) ?? settled);
+
+  const reference = await storeReference(storage, input, settled);
+  return { game: current, version: settled.version, ...(reference ? { reference } : {}) };
+}
+
+/**
+ * The card of the version just published. A failure here never fails the publish: the
+ * game is out, and a card can be rebuilt from the bundle (scripts/reference-cards.ts).
+ */
+async function storeReference(storage: Storage, input: PublishInput, game: StoredGame): Promise<ReferenceCard | undefined> {
+  try {
+    const base = input.reference ?? (await storage.getReference(game.id));
+    if (!base) return undefined;
+    const card: ReferenceCard = {
+      ...base,
+      gameId: game.id,
+      version: game.version,
+      at: input.reference ? (game.updatedAt ?? Date.now()) : base.at,
+      // The record decides: a game with the mature tag never yields a card without it.
+      mature: !!game.mature || base.mature,
+      ...(input.reference ? {} : { made: { ...base.made, balance: balanceByKind(input.bundle.balance, base.made.balance) } }),
+    };
+    // A newer version's card may already be stored when publishes race; keep the newest.
+    const stored = await storage.getReference(game.id);
+    if (stored && stored.version > card.version) return stored;
+    await storage.putReference(card);
+    return card;
+  } catch (err) {
+    console.error(`[gen/server] game ${game.id} v${game.version}: could not store its reference card`, err);
+    return undefined;
+  }
+}
+
+/** Refresh a kept card's balance from a new bundle: only keys the card already has (they carry no entity ids). */
+function balanceByKind(balance: Record<string, number>, kept: Record<string, number>): Record<string, number> {
+  const out: Record<string, number> = { ...kept };
+  for (const k of Object.keys(kept)) if (typeof balance[k] === "number") out[k] = balance[k]!;
+  return out;
+}

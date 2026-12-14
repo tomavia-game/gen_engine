@@ -1,0 +1,78 @@
+name: telemetry-export
+
+# Turns the raw play events kept privately in the table into the aggregate files under
+# telemetry/ and commits them (docs/feedback/streams/h-telemetry.md, docs/OPERATIONS.md).
+# Runs every day, by hand, and on request: append a dated line to telemetry/export-request
+# and push it. The commit touches only telemetry/**, which no deploy workflow watches, and
+# carries [skip ci], so it starts neither CI nor a deploy.
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      # The feedback round's branches may request an export to try the workflow before it is on main.
+      - "claude/dazzling-turing-xmvez6"
+      - "claude/dazzling-turing-xmvez6-telemetry"
+    paths: ["telemetry/export-request"]
+
+permissions:
+  contents: write # commits telemetry/** back to the branch
+
+concurrency:
+  group: telemetry-export
+  cancel-in-progress: false
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-2
+
+      # Reads the table (raw batches after the cursor in telemetry/state.json) and published
+      # bundles from the CDN (for the bot's baseline on games with enough play). Writes files only.
+      - name: Export
+        run: |
+          set -euo pipefail
+          export STORAGE=aws
+          export AWS_REGION="$(jq -r .region infra/outputs.json)"
+          export TABLE_NAME="$(jq -r .table infra/outputs.json)"
+          export BUCKET_NAME="$(jq -r .bucket infra/outputs.json)"
+          export CDN_BASE="$(jq -r .cdnBase infra/outputs.json)"
+          pnpm --filter @gen/server telemetry:export | tee export.log
+          grep -E '^(notice|warning):' export.log | while IFS= read -r line; do
+            kind="${line%%:*}"; rest="${line#*: }"
+            echo "::${kind} title=Telemetry export::${rest}"
+          done || true
+
+      - name: Commit telemetry/
+        run: |
+          set -euo pipefail
+          git add -A telemetry
+          if git diff --cached --quiet; then
+            echo "::notice title=Telemetry export::nothing new; no commit"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "telemetry: export of $(date -u +%Y-%m-%d) [skip ci]"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+          echo "::notice title=Telemetry export::committed $(git rev-parse --short HEAD) to ${GITHUB_REF_NAME}"
