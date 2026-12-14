@@ -26,6 +26,7 @@ import { flee, orders } from "../vehicles";
 import { checkFails, deathFails, missionVehicle } from "./fails";
 import { initCounters, respawnedSince, tickObjective } from "./objectives";
 import { beginOf, destroyObjects, destination, landmarkPoint, tagged } from "./places";
+import { parkAt } from "./park";
 import { beginRace } from "./race";
 import { markSince } from "./acts";
 import { markWatched } from "./alarm";
@@ -321,10 +322,11 @@ export function retryStage(g: Game): void {
       const pv = missionDeps().vehicle(g);
       const v = pv ? g.get(pv.id) : undefined;
       if (v) {
-        v.x = start.x;
-        v.y = start.y;
-        v.vx = v.vy = 0;
+        // On the kerb clear of the doors: the stage often began on a giver's doorway.
+        parkAt(g, v, start.x, start.y);
         v.ai.spd = 0;
+        p.x = v.x;
+        p.y = v.y;
       }
     } else requestTransition(g, start.area, "", { x: start.x, y: start.y });
   }
