@@ -1068,7 +1068,8 @@ export class Engine {
         return this.fire(x, { on: "flag_set", ref: ob.flag });
       });
     }
-    states = states.flatMap((x) => (this.handIn(x, objId), this.completeAt(x,
+    // Of the objects only an altar takes deliveries (the sim's tryDeliver runs from altar.use).
+    states = states.flatMap((x) => (ob.type === "altar" && this.handIn(x, objId), this.completeAt(x,
       (o) => (o.type === "activate" && objectiveTargets(o, objId)) || (o.type === "defend" && o.ref === objId),
       (o) => o.type === "deliver" && o.to === objId)));
     return states.flatMap((x) => this.fire(x, { on: "interact", ref: objId, region: ob.region }));
