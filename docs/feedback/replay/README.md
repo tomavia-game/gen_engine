@@ -36,11 +36,27 @@ The seven study games are different: they pass today although the study showed s
 
 ## Accepted changes
 
-None yet.
+On the tree that goes to `main` as Milestone 1, 11 lines are `BROKEN` and 3 `CHANGED` against the baseline. Each is a stored game that was wrong in a way the old code could not see; none is a playtest that used to pass and now fails for a reason of the new code. The counts and the run are in "Runs" below.
+
+| Line | Codes on this tree | Why the game was wrong | What happens to it |
+|---|---|---|---|
+| Eight stored open worlds from earlier rounds: frozen island 24991 #1 and #2 and 9153 #1, neon city courier 9153 #1, `make_gta` 9153 #2, `make_minecraft` 9153 #2 and #3, rainy harbour 9153 #1 | `open.finale_open`; three of them also `open.key_opens_nothing` | The finale rules of this round: the last fight can be had before the story reaches it, or a key the story hands out opens nothing | Stored results of old builds; none is published. Rebuilt, the ladder's deterministic repair mends each (the table in `streams/k-openworld.md`: all end proved with every district kept) |
+| Frozen island 24991 #1, in addition | `playtest.open_mission_timeout` on one story mission | Under the stage rule (a reach stage needs the act after the stage begins) the bot's stored route for that mission no longer fits its time | Fixed on the open-world stream's second tree, which is not in this milestone |
+| `ringside-couriers` and `sky-shepherd`, study games published on the live site | `open.win_not_finale` with `open.finale_open`, and with `playtest.open_finale_no_win` | Found by playing in round A: one is won by a flag that the finale's end does not set, the other by a boss while its finale ends on a survive stage | Republished after the deploy through the named republish; the check's own repair mends the win and the finale's door |
+| `hotel-heron`, a study game published on the live site | `choice.decides_nothing` | Found by playing in round A (issue #36): its deciding choice decides nothing | The republish path does not run the compile repair that mends it; it needs a revision by its creator. New games with this fault are repaired at compile and blocked by verify |
+| `make_gta` 24991 #1, neon city courier 24991 #1 (failing on `main` already) | gain `open.finale_open` or `open.key_opens_nothing` | The same rules | As the eight above |
+| Frontier valley 9153 #1 (failing on `main` already) | loses `playtest.open_mission_timeout`, keeps `open.ammo_split` | An improvement | |
+
+Two more that are not accepted changes but are worth their line here:
+
+- Fox courier, seed 1234, is `FIXED`: its boss can be beaten after the regional fixes.
+- `drowned-archive` passes with a note. Its replay prints `inject.quest_stage` on the stage of its last boss and excuses it, because the first whole run is lost at that boss and the human stage then tunes the fight (health 0.4, damage 0.7 of what was written) until the model of an average player wins. The creator is told so in one sentence. Whether a fight eased that far is still a fight is a calibration question for Milestone 2.
 
 ## Known unstable line
 
 `make_gta.json seed 9153 #1` (the stored result in `flesh-b`) can land on either side of a latent bot fault: in the finale the bot hunts the tower guards and reports "no walkable path" while one enemy that is not part of the objective keeps the room it stands in sealed. It passes on `main` and on the integration branch and failed once on a stream's branch; stream C showed the same softlock at the round's opening commit when the finale is played on its own. Until stream K's fix (a scene test and the hunt goal clearing such a room) is merged, a `BROKEN` on this one line is re-run before it is judged.
+
+Stream K's fix is in Milestone 1 (the guide's step for a door held shut by other enemies, `d37d7016`, narrowed by `c77ebdaf`): the line has passed in every run since `a79490b2`, the last four included.
 
 ## Runs
 
@@ -52,6 +68,9 @@ None yet.
 | 2026-12-14 09:39 | integration `a79490b2` (every stream's first freeze hand-in) | 18 unchanged, 1 fixed, 13 broken, 4 failing games with changed reasons; each line has an owner in "The run on `a79490b2`" below |
 | 2026-12-14 10:38 | stack `992a46d6` (the pushed head `8857f0b1` plus the study and telemetry merges) | 17 unchanged, 1 fixed, 14 broken, 3 changed. New against the 09:39 run: `drowned-archive` and `pumpkin-watch` broken (see "Two games whose fights were never played on `main`" below); a stealth stage of a stored neon city failed (the mechanics stream's two edits in the open-world bot, dropped in the next run); `clockwork-mouse` and the "Burn Notice" mission pass again |
 | 2026-12-14 11:01 | stack `ade70df0` (plus the mechanics, open-world and regional follow-up tips) | 18 unchanged, 1 fixed, 13 broken, 3 changed. `pumpkin-watch` and the boss rush pass again, the neon city's stealth stage too; one stored fantasy kingdom is newly stuck at its finale (an arena boss held for waves that an open world never starts: the regional stream found it itself and fixed it in `cd8ca2c1`). **This run is void for boss fights**: the tree had the merge fault of code review 5, g1 (no boss harms by touch until its first attack ends); the run on the final tree replaces it |
+| 2026-12-14 11:40 | stack `0a140cb0` (every Milestone 1 merge; the merge fault of g1 fixed) | 19 unchanged, 1 fixed, 12 broken, 3 changed. `clockwork-mouse` broken at a boss phase the checker injects: the regional stream's commit of 11:16, which played a boss's later-phase intro when a phase is injected, asked for by the lead on a reader's point. Proved by taking the one file back in a spare worktree; taken out again in `9d07a608` |
+| 2026-12-14 12:05 | stack `8958b490` (the injected intro taken out) | 20 unchanged, 1 fixed, 11 broken, 3 changed. `clockwork-mouse` passes again |
+| 2026-12-14 12:18 | stack `065061ef`, **the code of Milestone 1** (plus the guide's narrowed shut-door step and the win repair that leaves a legal boss win alone) | 20 unchanged, 1 fixed, 11 broken, 3 changed: the same lines as at 12:05, each under "Accepted changes" above. 17 of the 35 stored results pass as stored, 18 fail (8 of them failed on `main` already) |
 
 ## The run on `a79490b2`
 

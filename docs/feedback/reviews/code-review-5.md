@@ -141,6 +141,30 @@ Read at `d3419889` against `f6758bc6`, 11:03 to 11:10 UTC, by two readers who we
 | h11 | The republish check verifies without the calibration from play data that every new game is verified with. No effect today (the calibration file is empty); once it has data every check would report new numbers and applying them would remove the calibration | Milestone 2, before the first export that writes calibration | G, H |
 | h12 | An unused export (`gameBundle`) and the README line that describes it; the embedding call of the reference check is made after the job's cost is totalled, so its (small) cost is in no total | Milestone 2 | G, F |
 
+### What was fixed before the push (parts g and h), and how each was checked
+
+Every finding ruled "before the push" in parts g and h is in the tree that goes to `main`. The commits are the streams' own; the lead merged them after reading each diff. "Checked" is what was run on the merged tree, not on the stream's branch.
+
+| Finding | Fixed by | Checked on the merged tree |
+|---|---|---|
+| g1, and its reach h5 | L `29f60cb9` (`sim/src/boss/machine.ts`: a boss is harmless by touch while it waits, through its intro and after a reset, without condition; `FEEL.bossCalm` governs the phase change only). One part of it was taken out again by L `9d07a608`: the intro for a boss that a playtest starts in a later phase, which the lead had asked for on the reader's point. It made the stored study game `clockwork-mouse` fail its phase-two check and failed `human/tough.test.ts`; an injected later phase goes through `enterPhase` as on `main`, which restores the contact damage itself | The boss and logic tests; G's recorded side-view playthrough (`human/legacy.test.ts`) matches again without a re-record; `clockwork-mouse` in the replay gate |
+| g2 | K `662eb6b8` (`pipeline/src/compile/open/sense.ts`, `moveFirstDone`: only actions that are safe to run twice, and an item a later stage asks for, move into the next stage's `begin`; the rest go to the front of its `then`) | The compile and ladder tests; the acceptance run |
+| g3 | L `29f60cb9` (`sim/src/rooms.ts`: entering a wave region's room no longer wakes its boss; `sim/src/logic/waves.ts`: the end of the waves skips a spawn that is already awake or alive) | `sim/src/logic/waves-boss.test.ts`; the boss rush and `pumpkin-watch` in the replay gate |
+| g4, g5 | L `29f60cb9` (`spec/src/sentences.ts`: a clip keeps whole sentences only when they are at least 0.6 of the room, and a short complete reply is not "cut off"; `pipeline/src/text/pass.ts`: a cut-off report alone buys no model repair) | The spec and text-pass tests; the default-path identity test unchanged |
+| h1, h2 | D `7feb10a7` (`pipeline/src/stages/promises.ts`, `peaceBase`: the core of the request and the creator's list of changes are both read from the game after the no-fighting promise has been applied) | Two new tests in `promises.test.ts`; the stages folder |
+| h3 | K `c77ebdaf` (`sim/src/guide/plan.ts`: the shut-door step is taken only when no asked-for foe is at hand, meaning in the player's own room, or near where an area has no rooms). **In part.** The simulation has no walking reach inside an area (`reachableNow` knows district crossings only), so "in reach" became "in the same room": an asked-for foe that can be walked to in another room still loses the step to another room's shut door until the player enters its room. A detour of one step, not a dead end; the two-sealed-room test is Milestone 2 with the reach helper | `sim/src/guide/guide.test.ts` (the new case fails on the old code); the stored city game that softlocked at that door (`flesh-b/make_gta`, seed 9153) in the replay gate; the acceptance run |
+| h4 | G `d7d45b04` (`verify/src/dynamic/human/stage.ts`: a run lost at a boss reaches the human stage although the replay of that boss's stage failed too) | `human/lost-at-boss.test.ts` on the stored bundle; `drowned-archive` in the replay gate |
+| h10, the part that mattered for the republish | K `c77ebdaf` (`pipeline/src/stages/repair.ts`: `winFix` uses the check's own rule, so a win by the boss that the finale's last stage defeats is left alone) | The stages, compile and rebalance tests. Of the three study games the republish check had rewritten, one (`cannery-row`) had a legal win and is no longer touched |
+
+Not from a reader, found by the gates on the merged tree in the same hour and fixed the same way:
+
+| Found by | Fault | Fixed by |
+|---|---|---|
+| The acceptance run on `6ba8e96f` (the city finale's boss left at 60%) | A line-of-sight clause the regional stream added to the fighting code that the open-world bot shares. Found by taking files back one at a time at the failing commit: the boss machine alone did not restore the run, `combat.ts` alone did | L `29f60cb9`: the clause applies only to games without `spec.open`. The rule since: whoever changes bot code that the open-world bot shares runs the acceptance run on the merged tree before naming a tip |
+| The combined browser flows on `8857f0b1` (the controls flow, step i1) | The play-data notice card lay over the title screen's Continue button at 1280 by 800; a probe in the flow named the card as the element on top of the button | H `66100d6b`, taken as its four files (`cab7ff9f`): the card sits in the band under the bar, and the telemetry flow asserts at three window sizes that it touches no title-screen button or text |
+
+What this part of the review cost and what it bought: three independent readers, about forty minutes of the lead's time on rulings, and one gate run lost to a reader's point that was merged before it was checked against the stored games. It found five faults that no stream's tests could see because each half was right alone (g1, h1, h2, h3, h4). The lesson that goes into the method (`docs/FEEDBACK.md`, "Gates before every push to main"): a reader's finding is a claim; it is checked in the code by the lead and against the stored games by the gate before the fix is merged, the same as a stream's.
+
 ## The reports, as written
 
 ### Part a
