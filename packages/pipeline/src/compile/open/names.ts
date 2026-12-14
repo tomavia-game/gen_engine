@@ -10,9 +10,67 @@
  * Every change is a `fix(...)` line; a game whose names are already distinct is unchanged.
  */
 import type { GameSpec } from "@gen/spec";
+import { refSites } from "@gen/verify";
 import { clip } from "../../util/text";
 
 type Fix = (m: string) => void;
+
+/** The forms a name can take, singular and plural, for comparing ("static grenades" -> static grenade). */
+function forms(name: string): Set<string> {
+  const n = name.toLowerCase().replace(/^the\s+/, "").replace(/\s+/g, " ").trim();
+  const out = new Set([n]);
+  if (n.endsWith("es")) out.add(n.slice(0, -2));
+  if (n.endsWith("s")) out.add(n.slice(0, -1));
+  return out;
+}
+const alike = (a: string, b: string) => [...forms(a)].some((x) => forms(b).has(x));
+
+/** Point every reference to `from` at `to`, including the tables refSites does not list. */
+function repoint(spec: GameSpec, from: string, to: string): void {
+  for (const site of refSites(spec)) if (site.kind === "item" && site.value === from) site.set(to);
+  const ex = spec.open?.explore;
+  if (ex) ex.loot = [...new Set(ex.loot.map((x) => (x === from ? to : x)))];
+  if (ex && ex.collectible === from) ex.collectible = to;
+  for (const c of spec.creatures ?? []) for (const d of c.drops) if (d.item === from) d.item = to;
+  for (const j of spec.jobs ?? []) if (j.item === from) j.item = to;
+  for (const n of spec.npcs) n.shop = n.shop.filter((x, i) => n.shop.findIndex((y) => y.item === x.item) === i);
+  const merged = new Map<string, number>();
+  for (const x of spec.player.items) merged.set(x.item, (merged.get(x.item) ?? 0) + x.n);
+  if (merged.size < spec.player.items.length) spec.player.items = [...merged].map(([item, n]) => ({ item, n }));
+}
+
+/** Weapon kinds that are thrown rather than loaded: their ammo is a pack, a gun's is rounds. */
+const THROWN = /bomb|grenade|throw|lob/;
+
+export function settleItemNames(spec: GameSpec, fix: Fix): void {
+  if (!spec.open) return;
+  for (let i = 0; i < spec.items.length; i++) {
+    for (let j = i + 1; j < spec.items.length; j++) {
+      const a = spec.items[i]!;
+      const b = spec.items[j]!;
+      if (!alike(a.name, b.name)) continue;
+      if (a.kind === b.kind && a.ref === b.ref && a.kind !== "currency") {
+        // The same thing written twice: the first is kept, the other's references point at it.
+        repoint(spec, b.id, a.id);
+        if (!a.desc && b.desc) a.desc = b.desc;
+        spec.items.splice(j, 1);
+        j--;
+        fix(`items ${a.id} and ${b.id} ("${a.name}", "${b.name}") are one ${a.kind}; merged into ${a.id}`);
+        continue;
+      }
+      // A weapon's ammo named like the weapon: the ammo gets a name of its own.
+      const ammo = a.kind === "ammo" ? a : b.kind === "ammo" ? b : undefined;
+      const gun = ammo === a ? b : a;
+      if (!ammo || gun.kind !== "weapon") continue;
+      const w = spec.weapons.find((x) => x.id === gun.ref);
+      if (!w || (ammo.ref !== w.id && w.ammo !== ammo.id)) continue;
+      const name = clip(`${gun.name.replace(/s$/, "")} ${THROWN.test(`${w.kind} ${gun.name}`.toLowerCase()) ? "Pack" : "Rounds"}`, 40);
+      if (spec.items.some((x) => x.name === name)) continue;
+      fix(`item ${ammo.id}: the ammo of ${w.id} was called "${ammo.name}" like the weapon "${gun.name}"; now "${name}"`);
+      ammo.name = name;
+    }
+  }
+}
 
 /* ------------------------------------------------------------- place names */
 
