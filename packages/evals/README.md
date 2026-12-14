@@ -14,3 +14,11 @@ pnpm --filter @gen/evals index                                      # rebuild ev
 - The format is `src/record.ts`. Every summary number carries `n`. Result files are append-only history: never rename or remove a field.
 - A suite lives in `src/suites/<id>/`: `index.ts` (the `Suite`: fixed items, `run`), `metrics.ts` (its columns, pure data). It reaches models only through `ctx.models` and the product's own code paths.
 - Claude models run only in the `evals` workflow (push `evals/request`); the runner refuses them without a key, because the pipeline's router would quietly use a stand-in.
+
+## The `games` suite
+
+Whole games per line-up (`--lineup claude|openai|openai-next|savant`): five fixed prompts in `src/suites/games/prompts.ts` (side view, top view, open city, open survival, and a sky-islands setting the library is thin on), seed 1234, images off. Each item runs the intake and `runPipelineDetailed` with a host like the smoke script's and writes the whole record in smoke's shape to `out/raw/games/<line-up>/<item>--rep<N>.json` (replayable with `packages/pipeline/scripts/replay.ts`). `collect.ts` turns a record into the numbers (pure); `measure.ts` runs engine code on it without models (static checks of the game as written, `buildWorld`, the slot list). `metrics.ts` says what each number counts. A dry run stands the four fixture games in for generated ones, with real offline art resolution and world building. A full line-up takes about 20 minutes with Claude or OpenAI and about 40 with Savant.
+
+## Claude runs: the `evals` workflow
+
+Edit `evals/request` (one run per line: `<suite> <model or line-up> [--reps N] [--items a,b]`) and push it to `main` or a `claude/dazzling-turing-xmvez6*` branch. `.github/workflows/evals.yml` checks each line (`scripts/request.ts`, `src/request.ts`; anything unknown rejects the line), runs the good ones one at a time, rebuilds the index, uploads `out/raw` as a seven-day artifact and commits `evals/` and `apps/web/public/eval-samples/` back with `[skip ci]`. Check a request locally with `npx tsx scripts/request.ts ../../evals/request` (prints the commands, runs nothing).
