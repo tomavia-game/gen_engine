@@ -213,8 +213,9 @@ try {
       // Close the drawer and keep playing meanwhile.
       await page.keyboard.press("Escape");
       await page.waitForSelector("[data-testid=creator-drawer]:not([open])", { state: "attached" });
-      const after = await page.evaluate(() => document.activeElement === document.body);
-      assert(after, "focus did not return to the page after closing");
+      // Focus goes back to the page or to the game itself (a remounted player takes it), never stays in the drawer.
+      const after = await page.evaluate(() => !document.querySelector("[data-testid=creator-drawer]")?.contains(document.activeElement));
+      assert(after, "focus stayed in the drawer after closing");
       return `count was "${count}"${sawRunning ? ", stages shown while running" : ", ended before the first poll"}`;
     });
     await check(`edit ${n}: done notice, title and the new version`, async () => {

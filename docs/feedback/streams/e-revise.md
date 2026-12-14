@@ -146,7 +146,7 @@ The stream lead writes the contract, reviews and integrates, runs the real-model
 
 ### Spend
 
-Running total: $0.24 of $12 (one sanity revision by the pipeline worker on OpenAI stand-ins). The real-model round is added below as it runs.
+Running total: $1.11 of $12: $0.24 for the pipeline worker's sanity revision, $0.87 for round 1 (eight revisions). All on OpenAI stand-ins.
 
 ### Log
 
@@ -163,3 +163,20 @@ Running total: $0.24 of $12 (one sanity revision by the pipeline worker on OpenA
   Row 3.2's test is `revise/confined.test.ts`: after a revision that retunes one enemy, every differing spec path lies inside that enemy and every art slot of other things is identical (regional fixture with real verification, open-world fixture with static verification).
   Reported weak points, given to a fifth work package (`revise-w5`): `pinText` checks a line's old wording anywhere in the sections and not at its own place; the open-world streets and wild sections are not reachable by any area; removals under the real acceptance rule are untested; a text request with a rename makes up to eight rewrite calls (one real run: 34 s, $0.24); a failed rewrite call is skipped silently.
 - 2026-12-14: real-model round 1 started (eight requests on stored games, OpenAI stand-ins; Claude is not reachable from this machine).
+- 2026-12-14: web work package merged (`revise-w4`): `apps/web/components/play/creator/` (`CreatorArea.tsx` with `CREATOR_SECTIONS`, `RevisePanel.tsx`, `useRevision.ts`), `lib/revise.ts`, the API client and the mock API, and the headless script `apps/web/scripts/revise-flow.mjs`. Web: 75 tests pass, typecheck and production build pass. A second section is one entry `{ id, title, render(ctx) }` in `CREATOR_SECTIONS` (told to D).
+  Headless run by the lead on the merged branch (`scripts/heavy.sh --browser node apps/web/scripts/revise-flow.mjs --serve fake`): 11 of 13 steps passed: the game made through the UI, "3 left" on the button, three edits each with the running stages, the banner "Your edit is done.", the tab title "Edit done · Emberwake · gen_engine", the version going 1 to 2 to 3 to 4, a notification, the fourth refused with "You have used all 3 edits for this game.", three history entries, the count after a reload, and no creator area in a fresh browser. The two failures were the script's own check that focus is on `body` after the drawer closes; after a new version loads the game holds focus, which is right. The check now asserts focus is not left in the drawer; rerun pending.
+
+### Real-model round 1 (2026-12-14, OpenAI stand-ins, stored games of 2026-12-01 to 03, `packages/pipeline/scripts/revise.ts`)
+
+| Request | Game | Outcome | Seconds | Dollars | What changed | What should not have |
+|---|---|---|---|---|---|---|
+| "Make the final boss easier." (balance) | Four Crowns (regional) | published, bot won | 40 | 0.049 | Queen Rime biased easier, confirmed by a playthrough | A model repair round ran on the rebuilt game: three regions "got easier", two text lines rewritten, and a line saying the boss is harder beside the one saying easier |
+| "Make the shopkeeper sound grumpier and change the goal line so it mentions tea." (text) | Under the Hill (regional) | published | 32 | 0.140 | New goal line, the shopkeeper's lines | Two quests added, a quest's steps and the shop's prices changed (repair round on the rebuilt game) |
+| "Add a second kind of enemy to the first area: a slow armoured beetle." (content) | Hoard Audit (regional) | published, first verify | 18 | 0.129 | "Added an enemy: the Copperplate Beetle." | One other text line |
+| "Add a healing item the player can find in the first area." (content) | Sprout Guard (regional) | published, first verify | 22 | 0.145 | "Added an item: the Nectar Drop." | A region "got easier" |
+| "Add a side quest to find three lost letters." (content) | Last Post Fen (regional) | published, first verify | 29 | 0.075 | "Added a quest: Find 3 Lost Letters", two characters' lines | One other text line |
+| "Make the hero look like a blue flame and give the last region a colder colour palette." (art) | Ember Climb (regional) | published | 41 | 0.122 | New colours for the last region; two things look different | The hero is not among the things that changed look; a region got a new layout (repair round) |
+| "Add online multiplayer so two people can play together." | Brickwild (open world) | unsupported, at once | 1.5 | 0.001 | Nothing. Reason: "The engine does not support online or multiplayer play.", with three things to ask for instead | |
+| "Make the last boss harder and rename the first story mission to First Blood Money." (text and balance, 18+) | Kill the Lights (open world) | published, 10 story missions and the finale won by the bot | 76 | 0.159 | The mission renamed everywhere, the boss biased harder and confirmed | An ammo item removed, a shop changed, four characters' lines and twelve other lines rewritten (the rebuild applies later engine fixes to an old game); the boss line twice, once with a wrong article |
+
+What round 1 showed: every request ended the right way and every published game was won by the bot, in 18 to 76 seconds for $0.05 to $0.16. But requests that touch no structure (balance, text, look) still went through decompile, rebuild and the repair ladder, and on these older games that changed things nobody asked for. That breaks "keep everything the request did not ask to change". Fix under way in the fifth work package: balance, text and look requests edit the spec directly (no rebuild, no repair round), so everything outside the touched fields is identical by construction; structural requests keep the section path and report an old game's engine fixes as such, apart from the creator's changes. Round 2 repeats these requests on that code.
