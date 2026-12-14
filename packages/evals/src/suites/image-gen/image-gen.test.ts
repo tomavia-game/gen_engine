@@ -27,7 +27,7 @@ const sprite = (x: number, y: number, w: number, h: number, rgb: [number, number
 
 describe("image-gen pieces", () => {
   it("has nine briefs, one per library category, with unique ids and one leaderboard entry per category", () => {
-    expect(suite.items.map((i) => i.id)).toEqual(["character", "enemy", "boss", "vehicle", "props", "texture", "effects", "items", "backdrop"]);
+    expect(suite.items.slice(0, 9).map((i) => i.id)).toEqual(["character", "enemy", "boss", "vehicle", "props", "texture", "effects", "items", "backdrop"]);
     expect(new Set(BRIEFS.map((b) => b.kind)).size).toBe(9);
     expect(suite.items.every((i) => i.input.includes("Hand-painted storybook"))).toBe(true);
     const cats = METRICS.filter((m) => m.category).map((m) => `${m.category}:${m.id}`).sort();
@@ -93,7 +93,7 @@ describe("image-gen dry runs", () => {
 
   it("runs every brief through the library's processing for an image model and saves small WebP samples", async () => {
     const roots = scratch();
-    const { run, file } = await runSuite(suite, findSubject("gpt-image-2.6-flare"), { ...opts, roots });
+    const { run, file } = await runSuite(suite, findSubject("gpt-image-2.6-flare"), { ...opts, roots, items: BRIEFS.map((b) => b.id) });
     expect(EvalRun.parse(JSON.parse(readFileSync(file, "utf8")))).toEqual(run);
     expect(run.items).toHaveLength(9);
     expect(run.items.every((i) => i.ok && i.usd === 0)).toBe(true);

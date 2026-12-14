@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import type { ReferenceCard } from "@gen/spec";
+import { referenceCheckNote, type ReferenceCard, type ReferenceCheckSummary } from "@gen/spec";
 import { referenceCheck } from "./check";
+import { REFERENCE_TUNING } from "./similarity";
 import { EMBED_DIMS, EMBED_MODEL, EMBED_URL, embedText, withEmbedding } from "./embed";
 import { FIXTURE_REQUESTS, fixtureCard, referenceHost } from "./testkit";
 
@@ -105,5 +106,67 @@ describe("a library that does not answer", () => {
     const pack = await referenceCheck({ host, ...FIXTURE_REQUESTS.side_emberwake!, loadTimeoutMs: 20, fetch: (async () => (fetches++, Promise.reject(new Error("no")))) as unknown as typeof fetch });
     expect(pack).toBeNull();
     expect(fetches).toBe(0);
+  });
+});
+
+describe("the check always says what it did, and a library that could not be read is told apart from one with nothing close", () => {
+  const input = FIXTURE_REQUESTS.side_emberwake!;
+  const noFetch = (async () => Promise.reject(new Error("no"))) as unknown as typeof fetch;
+  type Told = Omit<ReferenceCheckSummary, "mode">;
+  const check = async (load: () => Promise<ReferenceCard[]>, more: { loadTimeoutMs?: number; log?: (s: string) => void } = {}) => {
+    const told: Told[] = [];
+    const pack = await referenceCheck({ host: referenceHost(load), ...input, fetch: noFetch, report: (s) => told.push(s), ...more });
+    return { pack, told };
+  };
+
+  it("a host that throws: no pack, the caller is told the error's class name and never its message", async () => {
+    const err = Object.assign(new Error("User: arn:aws:sts::000000000000:assumed-role/some-role is not authorized to perform: dynamodb:Query"), { name: "AccessDeniedException" });
+    const logs: string[] = [];
+    const { pack, told } = await check(() => Promise.reject(err), { log: (s) => logs.push(s) });
+    expect(pack).toBeNull();
+    expect(told).toEqual([{ state: "unread", why: "AccessDeniedException", cards: 0, compared: 0, bar: REFERENCE_TUNING.useAt }]);
+    expect(logs.join("\n") + JSON.stringify(told)).not.toMatch(/arn:|000000000000|some-role/);
+    expect(referenceCheckNote({ mode: "art", ...told[0]! })).toBe("references: the library of published games could not be read (AccessDeniedException); the game was made without references");
+  });
+
+  it("an error whose name is not a plain identifier is told as \"error\"", async () => {
+    const { told } = await check(() => Promise.reject(Object.assign(new Error("x"), { name: "bad name: secret" })));
+    expect(told).toMatchObject([{ state: "unread", why: "error" }]);
+  });
+
+  it("a host that does not answer in time", async () => {
+    const { told } = await check(() => new Promise<ReferenceCard[]>(() => {}), { loadTimeoutMs: 20 });
+    // Slow is not broken: its own state, on the record and in the log, and the creator is not told.
+    expect(told).toEqual([{ state: "late", cards: 0, compared: 0, bar: REFERENCE_TUNING.useAt }]);
+    expect(referenceCheckNote({ mode: "art", ...told[0]! })).toBe("references: mode art; the library did not answer in time; the game was made without references");
+  });
+
+  it("an empty library is read and empty, not a fault", async () => {
+    const { told } = await check(async () => []);
+    expect(told).toEqual([{ state: "empty", cards: 0, compared: 0, bar: REFERENCE_TUNING.useAt }]);
+    expect(referenceCheckNote({ mode: "art", ...told[0]! })).toBe("references: mode art; 0 cards read, 0 compared; the library is empty");
+  });
+
+  it("a library of another kind of game: read, none compared, nothing close", async () => {
+    const { pack, told } = await check(async () => [fixtureCard("open_saltmarrow")]);
+    expect(pack).toBeNull();
+    expect(told).toEqual([{ state: "none_close", cards: 1, compared: 0, bar: REFERENCE_TUNING.useAt }]);
+    expect(referenceCheckNote({ mode: "art", ...told[0]! })).toBe("references: mode art; 1 card read, 0 compared; nothing was close enough");
+  });
+
+  it("a close game: the cards read and compared, the closest with its score and the bar, and the sources", async () => {
+    const { pack, told } = await check(async () => [fixtureCard("side_emberwake"), fixtureCard("open_saltmarrow")]);
+    expect(pack).not.toBeNull();
+    expect(told).toHaveLength(1);
+    const s = told[0]!;
+    expect(s).toMatchObject({ state: "used", cards: 2, compared: 1, bar: REFERENCE_TUNING.useAt, embedded: false, closest: { gameId: "side_emberwake" } });
+    expect(s.closest!.score).toBeGreaterThanOrEqual(REFERENCE_TUNING.useAt);
+    expect(s.sources).toEqual([s.closest]);
+    expect(referenceCheckNote({ mode: "all", ...s })).toMatch(/^references: mode all; 2 cards read, 1 compared; closest side_emberwake \d\.\d\d \(bar 0\.62, no embedding\); close enough: side_emberwake \d\.\d\d$/);
+    expect(referenceCheckNote({ mode: "all", ...s, took: { art: 3, world: 2, sprites: 1, setups: 4 } })).toMatch(/; took art 3, world 2, sprites 1, set-ups 4$/);
+  });
+
+  it("the switch off has its own line", () => {
+    expect(referenceCheckNote({ mode: "off", state: "off", cards: 0, compared: 0, bar: REFERENCE_TUNING.useAt })).toBe("references: mode off; the library was not read");
   });
 });

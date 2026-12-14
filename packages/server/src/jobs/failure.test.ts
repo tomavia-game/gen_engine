@@ -43,4 +43,17 @@ describe("classifyFailure", () => {
     expect(creatorReason(named("PipelineError", "x", { detail: { code: "structure.core_lost", reason: "no" } }))).toBeUndefined();
     expect(creatorReason(named("PipelineError", "x", { detail: { code: "structure.core_lost", reason: "y".repeat(900) } }))!.length).toBe(400);
   });
+
+  it("passes on the open-world ladder's sentence too: which missions the test player could not finish", () => {
+    const reason = 'We could not make "The Night Ferry" playable: the test player could not find the way to Gull Pier, so we stopped instead of publishing a game that cannot be finished.';
+    // The shape the open-world ladder throws (pipeline stages/repair.ts): a line per unproven mission, then the blocking issues.
+    const err = named("PipelineError", reason, {
+      detail: { code: "open.unproven", reason, issues: ["unproven mission q_ferry", "playtest.open_mission_route quests[2].stages[1]: no way found"] },
+    });
+    expect(creatorReason(err)).toBe(reason);
+    // The job's failure names codes only: the mission's id on the first line is not a code and is not copied.
+    const failure = classifyFailure(err, "repair", 0, 0);
+    expect(failure).toMatchObject({ kind: "unproven", codes: ["playtest.open_mission_route"] });
+    expect(JSON.stringify(failure)).not.toContain("q_ferry");
+  });
 });

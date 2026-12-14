@@ -10,7 +10,8 @@
 //       publishDraftsCount, the number a dry run printed, so it cannot happen by a leftover or by guesswork.
 //   republish=<ids>   republishApply=<true|false>
 //       acts when republish or republishApply changed. republish may be "all": a check of every
-//       published game that never publishes.
+//       published game that never publishes. republishMark=true (a check only) records each verdict
+//       on its game, where that game's creator can see it.
 // Exits 1 with an ::error line on a malformed request; nothing is printed to act on then.
 import { readFileSync } from "node:fs";
 
@@ -27,7 +28,7 @@ export function plan(prev, next) {
     }
     return [...new Set(value)];
   };
-  const out = { delete: "", drafts: "", only: "", expect: "", republish: "", republishApply: "false" };
+  const out = { delete: "", drafts: "", only: "", expect: "", republish: "", republishApply: "false", republishMark: "false" };
 
   const had = new Set(ids(prev.deleteGames, "the previous deleteGames").map(String));
   out.delete = ids(next.deleteGames, "deleteGames").filter((id) => !had.has(id)).join(",");
@@ -45,7 +46,10 @@ export function plan(prev, next) {
     } else errors.push('publishDrafts must be "dry-run", "apply" or a list of game ids');
   }
 
-  if (!(same(next.republish, prev.republish) && same(next.republishApply, prev.republishApply))) {
+  if (!(same(next.republish, prev.republish) && same(next.republishApply, prev.republishApply) && same(next.republishMark, prev.republishMark))) {
+    if (next.republishMark !== undefined && typeof next.republishMark !== "boolean") errors.push("republishMark must be true or false");
+    if (next.republishMark === true && next.republishApply === true) errors.push("republishMark goes with a check, not with republishApply");
+    out.republishMark = String(next.republishMark === true);
     if (next.republishApply !== undefined && typeof next.republishApply !== "boolean") errors.push("republishApply must be true or false");
     if (next.republish === "all") {
       // Every published game can only be checked, never republished in one request.

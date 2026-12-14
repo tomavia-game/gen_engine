@@ -1,0 +1,67 @@
+{
+  "gameId": "pkui4nxjqzkerj8t",
+  "entries": [
+    {
+      "i": 1,
+      "prompt": "Add two more rooms to climb before the owl, with pendulums and moving gears to jump across.",
+      "via": "web",
+      "countBefore": "3 of 3 edits left",
+      "startedAt": 1797278930137,
+      "httpStatus": 200,
+      "jobId": "2dxy7pq95rhskmt3",
+      "finishedAt": 1797279001294,
+      "pageSaidDone": true,
+      "pageOutcome": "published",
+      "changesShown": [
+        "Added 2 places: Escapement Hall and the Mainspring Loft."
+      ],
+      "pageText": "Your edit is done.\n\nAdded 2 places: Escapement Hall and the Mainspring Loft.\nPlay the new version\nNot now",
+      "seconds": 71.2,
+      "outcome": "published",
+      "cost": 0.25,
+      "changes": [
+        "Added 2 places: Escapement Hall and the Mainspring Loft."
+      ],
+      "version": 2,
+      "gameVersion": 2,
+      "published": true,
+      "bundle": "bundle-v2.json",
+      "historyShown": "Edit 1\njust now\n\n“Add two more rooms to climb before the owl, with pendulums and moving gears to jump across.”\n\nMade version 2.\n\nAdded 2 places: Escapement Hall and the Mainspring Loft.",
+      "countAfter": "2 of 3 edits left"
+    },
+    {
+      "i": 2,
+      "prompt": "Make the owl boss a bit easier.",
+      "via": "web",
+      "countBefore": "2 of 3 edits left",
+      "startedAt": 1797279022480,
+      "httpStatus": 200,
+      "jobId": "g2vuryu35cae3u3c",
+      "finishedAt": 1797279089694,
+      "pageSaidDone": true,
+      "pageOutcome": "published",
+      "changesShown": [
+        "The Brass Owl is easier to beat.",
+        "Playtested for a tough game: our practised player beat Brass Owl on the second try and finished in about 12 minutes. Brass Owl was made easier than written"
+      ],
+      "pageText": "Your edit is done.\n\nThe Brass Owl is easier to beat.\nPlaytested for a tough game: our practised player beat Brass Owl on the second try and finished in about 12 minutes. Brass Owl was made easier than written\nPlay the new version\nNot now",
+      "seconds": 67.2,
+      "outcome": "published",
+      "cost": 0.001,
+      "changes": [
+        "The Brass Owl is easier to beat.",
+        "Playtested for a tough game: our practised player beat Brass Owl on the second try and finished in about 12 minutes. Brass Owl was made easier than written"
+      ],
+      "version": 3,
+      "gameVersion": 3,
+      "published": true,
+      "bundle": "bundle-v3.json",
+      "historyShown": "Edit 2\njust now\n\n“Make the owl boss a bit easier.”\n\nMade version 3.\n\nThe Brass Owl is easier to beat.\nPlaytested for a tough game: our practised player beat Brass Owl on the second try and finished in about 12 minutes. Brass Owl was made easier than written",
+      "countAfter": "1 of 3 edits left"
+    }
+  ],
+  "revisions": {
+    "used": 2,
+    "limit": 3
+  }
+}

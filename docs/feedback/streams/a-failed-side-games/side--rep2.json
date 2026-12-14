@@ -1,0 +1,2923 @@
+{
+ "prompt": "A side-scrolling platformer where a lamplighter's apprentice climbs a stopped clock tower, relighting its lamps and restarting its gears before endless night falls on the town below.",
+ "seed": 1234,
+ "seconds": 142.5,
+ "usd": 0.63647,
+ "intake": {
+  "ok": true,
+  "summary": "Climb a stopped clock tower as a lamplighter’s apprentice, relight its lamps, restart its gears, and save the town from endless night."
+ },
+ "axes": {
+  "genre": "action_platformer",
+  "view": "side",
+  "combat": "close",
+  "choice": {
+   "view": "side",
+   "genre": "action_platformer",
+   "combat": "close",
+   "structure": "stages",
+   "progression": "abilities",
+   "narrative": "some",
+   "tone": "mysterious",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 1.1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "openai:gpt-6-luna",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.1,
+   "stop": "completed",
+   "tokensIn": 4927,
+   "tokensOut": 666,
+   "usd": 0.000826
+  },
+  {
+   "label": "brief",
+   "model": "openai:gpt-6.2-astra",
+   "kind": "text",
+   "ok": true,
+   "seconds": 32.1,
+   "stop": "completed",
+   "tokensIn": 11409,
+   "tokensOut": 1519,
+   "usd": 0.152032
+  },
+  {
+   "label": "encounters",
+   "model": "openai:gpt-6.2-sol",
+   "kind": "text",
+   "ok": false,
+   "seconds": 1.2,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "usd": 0,
+   "note": "HTTP 500: 500 An error occurred while processing your request. You can retry your request, or contact us through our help center at help.openai.com if the error persists. Please include the request ID req_62a8e658abf7408da2e3e84bc34f5599 in your message."
+  },
+  {
+   "label": "brief_extras",
+   "model": "openai:gpt-6.2-astra",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.1,
+   "stop": "completed",
+   "tokensIn": 11307,
+   "tokensOut": 329,
+   "usd": 0.103616
+  },
+  {
+   "label": "skeleton_people",
+   "model": "openai:gpt-6.2-sol",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.3,
+   "stop": "completed",
+   "tokensIn": 12715,
+   "tokensOut": 756,
+   "usd": 0.03299
+  },
+  {
+   "label": "encounters",
+   "model": "openai:gpt-6.2-sol",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9,
+   "stop": "completed",
+   "tokensIn": 6597,
+   "tokensOut": 657,
+   "usd": 0.019764
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "openai:gpt-6.2-sol",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13.1,
+   "stop": "completed",
+   "tokensIn": 13143,
+   "tokensOut": 1072,
+   "usd": 0.037006
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "openai:gpt-6.2-sol",
+   "kind": "text",
+   "ok": true,
+   "seconds": 17.3,
+   "stop": "completed",
+   "tokensIn": 12820,
+   "tokensOut": 1467,
+   "usd": 0.04031
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "openai:gpt-6.2-sol",
+   "kind": "text",
+   "ok": true,
+   "seconds": 23.5,
+   "stop": "completed",
+   "tokensIn": 13277,
+   "tokensOut": 2037,
+   "usd": 0.046924
+  },
+  {
+   "label": "asset_match",
+   "model": "openai:gpt-6-luna",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.6,
+   "stop": "completed",
+   "tokensIn": 5706,
+   "tokensOut": 648,
+   "usd": 0.000895
+  },
+  {
+   "label": "tables",
+   "model": "openai:gpt-6-luna",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.3,
+   "stop": "completed",
+   "tokensIn": 8248,
+   "tokensOut": 623,
+   "usd": 0.001136
+  },
+  {
+   "label": "rules",
+   "model": "openai:gpt-6.2-sol",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.7,
+   "stop": "completed",
+   "tokensIn": 11659,
+   "tokensOut": 748,
+   "usd": 0.030798
+  },
+  {
+   "label": "narrative",
+   "model": "openai:gpt-6.2-sol",
+   "kind": "text",
+   "ok": true,
+   "seconds": 21.5,
+   "stop": "completed",
+   "tokensIn": 8723,
+   "tokensOut": 1871,
+   "usd": 0.036156
+  },
+  {
+   "label": "comprehension",
+   "model": "openai:gpt-6-luna",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2.9,
+   "stop": "completed",
+   "tokensIn": 391,
+   "tokensOut": 160,
+   "usd": 0.000119
+  },
+  {
+   "label": "text_repair",
+   "model": "openai:gpt-6.2-sol",
+   "kind": "text",
+   "ok": true,
+   "seconds": 1.3,
+   "stop": "completed",
+   "tokensIn": 6727,
+   "tokensOut": 46,
+   "usd": 0.013914
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "openai:gpt-6.2-sol",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.4,
+   "stop": "completed",
+   "tokensIn": 12046,
+   "tokensOut": 749,
+   "usd": 0.031582
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "openai:gpt-6.2-sol",
+   "kind": "text",
+   "ok": true,
+   "seconds": 16.8,
+   "stop": "completed",
+   "tokensIn": 12830,
+   "tokensOut": 1458,
+   "usd": 0.04024
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "openai:gpt-6.2-sol",
+   "kind": "text",
+   "ok": true,
+   "seconds": 24.6,
+   "stop": "completed",
+   "tokensIn": 13452,
+   "tokensOut": 2126,
+   "usd": 0.048164
+  }
+ ],
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: failed keeping the core of the request (single: not offered, the game needs more than its final place; playtest.unreachable, inject.quest_stage)"
+ ],
+ "ok": false,
+ "error": "PipelineError: We could not make the jumps, hazards, gauntlets, moving platforms and climbs in Lamp Row, Weight Shaft and Dial Walk playable, so we stopped instead of giving you a single Bell Crown. Try again, or ask for a shorter or easier game.",
+ "failure": {
+  "ladder": {
+   "path": "failed",
+   "fullRuns": 20,
+   "seeds": [
+    9153,
+    24991,
+    48748,
+    135857,
+    135857,
+    135857,
+    135857,
+    135857,
+    135857,
+    135857,
+    143776
+   ],
+   "fixes": [
+    "seed+1: world seed 1234 -> 9153",
+    "counts: no change",
+    "simplify:dial_walk: region dial_walk: side_linear, 1 optional beats dropped, soft gates opened",
+    "seed+2: world seed 9153 -> 24991",
+    "seed+3: world seed 24991 -> 48748",
+    "trim: side quests cut: collect_glass_stars; 2 optional beats cut; 4 hidden objects shown; item heart_pin: nothing gives or uses it after the cut; removed",
+    "open_here:dial_walk: 1 gates opened in dial_walk",
+    "open: 1 gates opened",
+    "layouts: region weight_shaft: side_vertical -> side_linear",
+    "softer: boss bell_brake: toughness 1, attacks one tier softer, 2 phases",
+    "bare:dial_walk: region dial_walk: 2 beats cut (gauntlet, secret)",
+    "promise: spine breaks \"Take the Spring Heel from Heel Locker to double-jump onto Dial Walk.\"",
+    "promise: spine breaks \"Ask Fen to open the upper door for moving platforms or the lower door for Dial Beetles.\"",
+    "promise: spine breaks \"Light the Dawn Lamp after Bell Brake falls to restart the clock hands.\"",
+    "spine: spine only: lamp_row -> bell_crown; regions cut: weight_shaft, dial_walk; main quest talk -> defeat; re-tiered: bell_crown difficulty 7 -> 5; spring_heel (double_jump), which the prompt asked for, kept: now in a chest in lamp_row; key winding_key: no lock asks for it any more; removed with its chests and gifts; item glass_star: nothing gives or uses it after the cut; removed"
+   ],
+   "codes": [
+    "dialogue.unreachable_node",
+    "flag.never_set",
+    "flag.unused",
+    "playtest.unreachable",
+    "playtest.opening_hard",
+    "inject.quest_stage",
+    "playtest.softlock",
+    "item.key_unused",
+    "checklist.fail"
+   ],
+   "runs": [
+    "first: 2.6s, playtests softlock, fail: playtest.unreachable Playtest (seed 1234): from region dial_walk at x 200.0, y 17.0 the bot cannot reach the next goal of \"restart_the_wick_clock stage 5: Reach  | inject.quest_stage From the situation where it begins, stage 5 of restart_the_wick_clock (\"Reach Bell Crown through the Crown Hatch\") did not complete: cannot ",
+    "seed+1+counts: 1.7s, playtests softlock, fail: playtest.unreachable Playtest (seed 9153): from region dial_walk at x 53.0, y 26.0 the bot cannot reach the next goal of \"restart_the_wick_clock stage 4: Talk to",
+    "simplify:dial_walk: 2.3s, playtests softlock, fail: playtest.unreachable Playtest (seed 9153): from region dial_walk at x 21.1, y 27.0 the bot cannot reach the next goal of \"restart_the_wick_clock stage 4: Talk to | inject.quest_stage From the situation where it begins, stage 4 of restart_the_wick_clock (\"Talk to Fen at Split Dial\") did not complete: time; the player ended",
+    "seed+2: 2.9s, playtests softlock, fail: playtest.softlock Playtest (seed 24991) made no progress at region dial_walk at x 136.8, y 17.0 while working on \"restart_the_wick_clock stage 5: Reach Bell C | inject.quest_stage From the situation where it begins, stage 5 of restart_the_wick_clock (\"Reach Bell Crown through the Crown Hatch\") did not complete: No chai",
+    "seed+3: 2.7s, playtests softlock, fail: playtest.softlock Playtest (seed 48748) made no progress at region dial_walk at x 121.1, y 23.0 while working on \"restart_the_wick_clock stage 5: Reach Bell C | inject.quest_stage From the situation where it begins, stage 5 of restart_the_wick_clock (\"Reach Bell Crown through the Crown Hatch\") did not complete: No chai",
+    "trim: 3.7s, playtests softlock, fail: playtest.unreachable Playtest (seed 48748): from region dial_walk at x 121.1, y 23.0 the bot cannot reach the next goal of \"restart_the_wick_clock stage 5: Reach | inject.quest_stage From the situation where it begins, stage 5 of restart_the_wick_clock (\"Reach Bell Crown through the Crown Hatch\") did not complete: time; t",
+    "trim, seed 135857: 0.5s, playtests softlock, fail: playtest.softlock Playtest (seed 135857) made no progress at region lamp_row at x 156.1, y 29.0 while working on \"restart_the_wick_clock stage 2: Reach Weight | inject.quest_stage From the situation where it begins, stage 2 of restart_the_wick_clock (\"Reach Weight Shaft\") did not complete: time; the player ended at reg",
+    "open_here: 1.9s, playtests softlock, fail: playtest.softlock Playtest (seed 48748) made no progress at region bell_crown at x 84.2, y 22.0 while working on \"restart_the_wick_clock stage 6: Defeat Bell  | inject.quest_stage From the situation where it begins, stage 6 of restart_the_wick_clock (\"Defeat Bell Brake in Bell Crown\") did not complete: time; the player",
+    "open_here, seed 135857: 0.5s, playtests softlock, fail: playtest.softlock Playtest (seed 135857) made no progress at region lamp_row at x 156.1, y 29.0 while working on \"restart_the_wick_clock stage 2: Reach Weight | inject.quest_stage From the situation where it begins, stage 2 of restart_the_wick_clock (\"Reach Weight Shaft\") did not complete: time; the player ended at reg",
+    "open: 1.9s, playtests softlock, fail: playtest.softlock Playtest (seed 48748) made no progress at region bell_crown at x 84.2, y 22.0 while working on \"restart_the_wick_clock stage 6: Defeat Bell  | inject.quest_stage From the situation where it begins, stage 6 of restart_the_wick_clock (\"Defeat Bell Brake in Bell Crown\") did not complete: time; the player",
+    "open, seed 135857: 0.5s, playtests softlock, fail: playtest.softlock Playtest (seed 135857) made no progress at region lamp_row at x 161.8, y 29.0 while working on \"restart_the_wick_clock stage 2: Reach Weight | inject.quest_stage From the situation where it begins, stage 2 of restart_the_wick_clock (\"Reach Weight Shaft\") did not complete: time; the player ended at reg",
+    "layouts: 0.7s, playtests softlock, fail: playtest.softlock Playtest (seed 48748) made no progress at region dial_walk at x 89.7, y 22.0 while working on \"restart_the_wick_clock stage 5: Reach Bell Cr",
+    "layouts, seed 135857: 0.4s, playtests softlock, fail: playtest.softlock Playtest (seed 135857) made no progress at region lamp_row at x 161.8, y 29.0 while working on \"restart_the_wick_clock stage 2: Reach Weight | inject.quest_stage From the situation where it begins, stage 2 of restart_the_wick_clock (\"Reach Weight Shaft\") did not complete: time; the player ended at reg",
+    "softer: 0.7s, playtests softlock, fail: playtest.softlock Playtest (seed 48748) made no progress at region dial_walk at x 89.7, y 22.0 while working on \"restart_the_wick_clock stage 5: Reach Bell Cr",
+    "softer, seed 135857: 0.3s, playtests softlock, fail: playtest.softlock Playtest (seed 135857) made no progress at region lamp_row at x 161.8, y 29.0 while working on \"restart_the_wick_clock stage 2: Reach Weight | inject.quest_stage From the situation where it begins, stage 2 of restart_the_wick_clock (\"Reach Weight Shaft\") did not complete: time; the player ended at reg",
+    "bare: 1.7s, playtests softlock, fail: playtest.unreachable Playtest (seed 48748): from region dial_walk at x 24.1, y 25.0 the bot cannot reach the next goal of \"restart_the_wick_clock stage 4: Talk t | inject.quest_stage From the situation where it begins, stage 4 of restart_the_wick_clock (\"Talk to Fen at Split Dial\") did not complete: time; the player ended",
+    "bare, seed 135857: 0.3s, playtests softlock, fail: playtest.softlock Playtest (seed 135857) made no progress at region lamp_row at x 161.8, y 29.0 while working on \"restart_the_wick_clock stage 2: Reach Weight | inject.quest_stage From the situation where it begins, stage 2 of restart_the_wick_clock (\"Reach Weight Shaft\") did not complete: time; the player ended at reg",
+    "spine: 1.8s, playtests softlock, fail: playtest.unreachable Playtest (seed 48748): from region lamp_row at x 77.2, y 29.0 the bot cannot reach the next goal of \"restart_the_wick_clock stage 1: Talk to | inject.quest_stage From the situation where it begins, stage 1 of restart_the_wick_clock (\"Talk to Ada\") did not complete: time; the player ended at region lam",
+    "spine, seed 135857: 1.9s, playtests softlock, fail: playtest.unreachable Playtest (seed 135857): from region lamp_row at x 68.1, y 30.0 the bot cannot reach the next goal of \"restart_the_wick_clock stage 1: Talk t | inject.quest_stage From the situation where it begins, stage 1 of restart_the_wick_clock (\"Talk to Ada\") did not complete: time; the player ended at region lam",
+    "spine, seed 143776: 1.6s, playtests softlock, fail: playtest.unreachable Playtest (seed 143776): from region lamp_row at x 112.1, y 19.0 the bot cannot reach the next goal of \"restart_the_wick_clock stage 1: Talk  | inject.quest_stage From the situation where it begins, stage 1 of restart_the_wick_clock (\"Talk to Ada\") did not complete: time; the player ended at region lam"
+   ],
+   "steps": [
+    "trim",
+    "open_here",
+    "open",
+    "layouts",
+    "softer",
+    "bare",
+    "spine"
+   ],
+   "cut": [
+    "side quests cut: collect_glass_stars",
+    "2 optional beats cut",
+    "4 hidden objects shown",
+    "item heart_pin: nothing gives or uses it after the cut; removed",
+    "1 gates opened in dial_walk",
+    "1 gates opened",
+    "region weight_shaft: side_vertical -> side_linear",
+    "boss bell_brake: toughness 1, attacks one tier softer, 2 phases",
+    "region dial_walk: 2 beats cut (gauntlet, secret)",
+    "spine only: lamp_row -> bell_crown; regions cut: weight_shaft, dial_walk; main quest talk -> defeat; re-tiered: bell_crown difficulty 7 -> 5",
+    "spring_heel (double_jump), which the prompt asked for, kept: now in a chest in lamp_row",
+    "key winding_key: no lock asks for it any more; removed with its chests and gifts",
+    "item glass_star: nothing gives or uses it after the cut; removed"
+   ],
+   "authoredRegions": 4
+  },
+  "issues": [
+   "structure.core_lost regions: single: not offered, the game needs more than its final place",
+   "playtest.unreachable regions[0]: Playtest (seed 143776): from region lamp_row at x 112.1, y 19.0 the bot cannot reach the next goal of \"restart_the_wick_clock stage 1: Talk to Ada: talk to ada\": no progress for 90s; no jump route from the ledge at x 90-115, y 19 to 129.5,10.0 within the jump envelope (max climb 3.6, max gap 5.7); 1 tested hops failed.",
+   "inject.quest_stage quests[0].stages[0]: From the situation where it begins, stage 1 of restart_the_wick_clock (\"Talk to Ada\") did not complete: time; the player ended at region lamp_row at x 112.1, y 19.0."
+  ]
+ },
+ "notes": [
+  "mission comprehension first: not run",
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 1 problems before, 1 lines rewritten by the model, 0 left after rewrite and templates"
+ ],
+ "text": {
+  "issuesBefore": [
+   "text.no_verb quests[0].title"
+  ],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true
+   }
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "The Wick Clock",
+   "tagline": "Climb the Wick Clock, light its lamps, and defeat the Bell Brake.",
+   "synopsis": "You are Nell, a lamplighter’s apprentice climbing inside the Wick Clock. Light lamps to start moving gears, find the Winding Key, and defeat the Bell Brake at Bell Crown. Use the Dawn Lamp to turn the hands toward morning.",
+   "seed": 143776,
+   "view": "side",
+   "render": "2d",
+   "tone": "Brass ticks break the foggy quiet as each lamp brings another part of the tower",
+   "minutes": 13,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Hop between gear teeth, knock pests aside, and light each lamp to ride the next wheel.",
+   "fantasy": "You’re the lamplighter’s apprentice, small enough to climb inside the town clock and bring back morning.",
+   "twist": "Each lamp you light starts a stopped gear, turning its teeth into moving steps.",
+   "checklist": [
+    {
+     "id": "c_manual_0",
+     "text": "Light each lamp to start its wheel and set your checkpoint.",
+     "check": "manual",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_uses_weapon_kind_melee_swing",
+     "text": "Swing your Wick Hook up to three times to clear Wax Boots from Lamp Row.",
+     "check": "uses_weapon_kind",
+     "ref": "melee_swing",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_dash",
+     "text": "Find the Slide Boots at Awning Wheel to dash across the gap into Weight Shaft.",
+     "check": "has_ability",
+     "ref": "dash",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_double_jump",
+     "text": "Take the Spring Heel from Heel Locker to double-jump onto Dial Walk.",
+     "check": "has_ability",
+     "ref": "double_jump",
+     "n": 0
+    },
+    {
+     "id": "c_has_choice_4",
+     "text": "Ask Fen to open the upper door for moving platforms or the lower door for Dial Beetles.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_boss_min_phases_bell_brake",
+     "text": "Beat both phases of Bell Brake at Bell Crown.",
+     "check": "boss_min_phases",
+     "ref": "bell_brake",
+     "n": 2
+    },
+    {
+     "id": "c_has_objective_activate",
+     "text": "Light the Dawn Lamp after Bell Brake falls to restart the clock hands.",
+     "check": "has_objective",
+     "ref": "activate",
+     "n": 1
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "crunchy",
+   "health": "hearts",
+   "music": {
+    "title": "mysterious",
+    "explore": "adventurous",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Nell",
+   "look": {
+    "tags": "Small human apprentice, blue wool coat, copper buttons, soot-streaked cheeks, long brass wick hook"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "wall_jump"
+   ],
+   "primary": "wick_hook",
+   "secondary": "spark_tube",
+   "special": "",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "wick_hook",
+    "name": "Wick Hook",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "Long brass rod with a curved soot-black tip, blue cloth grip, pale gold swing trail"
+    },
+    "damage": 3,
+    "speed": 4,
+    "range": 2,
+    "knockback": 2,
+    "element": "none",
+    "count": 3,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "spark_tube",
+    "name": "Spark Tube",
+    "kind": "ranged_shot",
+    "look": {
+     "tags": "Short copper tube with a porcelain grip, single bright amber spark"
+    },
+    "damage": 1,
+    "speed": 3,
+    "range": 3,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   }
+  ],
+  "enemies": [
+   {
+    "id": "wax_boot",
+    "name": "Wax Boot",
+    "archetype": "walker",
+    "look": {
+     "tags": "Squat ivory candle stub with wax drips, a bent black wick and two copper feet"
+    },
+    "toughness": 1,
+    "speed": 1,
+    "power": 1,
+    "aggression": 1,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [],
+    "behavior": ""
+   },
+   {
+    "id": "wick_moth",
+    "name": "Wick Moth",
+    "archetype": "flyer",
+    "look": {
+     "tags": "Pale blue moth with broad cream wings, charred wing tips and a dark teardrop body"
+    },
+    "toughness": 1,
+    "speed": 2,
+    "power": 1,
+    "aggression": 2,
+    "element": "none",
+    "flying": true,
+    "minion": "",
+    "drops": [],
+    "behavior": ""
+   },
+   {
+    "id": "ram_bobbin",
+    "name": "Ram Bobbin",
+    "archetype": "charger",
+    "look": {
+     "tags": "Low brass spool on iron feet, blunt ram plate, bright red spring exposed along its back"
+    },
+    "toughness": 3,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [],
+    "behavior": ""
+   },
+   {
+    "id": "dial_beetle",
+    "name": "Dial Beetle",
+    "archetype": "shielded",
+    "look": {
+     "tags": "Clockwork beetle with a tall curved brass numeral over its face and exposed blue gears at the rear"
+    },
+    "toughness": 3,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [],
+    "behavior": ""
+   },
+   {
+    "id": "oil_pot",
+    "name": "Oil Pot",
+    "archetype": "lobber",
+    "look": {
+     "tags": "Black iron oil pot with bent copper legs, a long tilted spout and an orange bead of hot oil"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "fire",
+    "flying": false,
+    "minion": "",
+    "drops": [],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "bell_brake",
+    "name": "Bell Brake",
+    "title": "Keeper of the Last Tick",
+    "look": {
+     "tags": "Tall iron clock brake on jointed brass legs, broad curved sweep arm, red spring and a small amber dial",
+     "scale": 1.5
+    },
+    "toughness": 1,
+    "movement": "stalk",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 50,
+      "attacks": [
+       {
+        "pattern": "sweep_melee",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "fan",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "charge",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Jump when you see me pull my arm back. Slip between my shots."
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "slam",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "rain",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": "wick_moth"
+       },
+       {
+        "pattern": "dash_combo",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Double-jump over my slam. Stay off the ground marks and watch for my next dash."
+     }
+    ],
+    "intro": "You have to get past me to light the Dawn Lamp. Dash through my rush!",
+    "defeat": "You freed the clock hands. Light the Dawn Lamp to set them moving.",
+    "drops": []
+   }
+  ],
+  "npcs": [
+   {
+    "id": "ada",
+    "name": "Ada",
+    "role": "Lamplighter and Nell's mentor",
+    "look": {
+     "tags": "Broad human woman, grey braid, soot-dark apron over a blue coat, brass snuffer, warm hand lantern"
+    },
+    "bible": {
+     "personality": "Practical and steady. She shows care by checking Nell's gear and keeping her daughter's breakfast warm below.",
+     "voice": "Short, firm sentences. Calls the player Nell. Gives the next step first, then adds one small reassurance.",
+     "wants": "Send Nell up to relight the Dawn Lamp before the town loses its morning."
+    },
+    "dialogue": "ada_talk",
+    "shop": [],
+    "region": "lamp_row",
+    "at": "wick_stall"
+   }
+  ],
+  "items": [
+   {
+    "id": "slide_boots",
+    "name": "Slide Boots",
+    "kind": "ability",
+    "look": {
+     "tags": "Soot-blue leather boots with slim brass runners and copper heel caps"
+    },
+    "desc": "Let you dash across the gap into Weight Shaft.",
+    "ref": "dash",
+    "n": 0
+   },
+   {
+    "id": "spring_heel",
+    "name": "Spring Heel",
+    "kind": "ability",
+    "look": {
+     "tags": "Copper heel plate with a coiled steel spring and a blue leather strap"
+    },
+    "desc": "Let you jump again in midair to reach Dial Walk.",
+    "ref": "double_jump",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "extra_heart",
+    "name": "Extra Heart",
+    "desc": "You gain 1 heart.",
+    "stat": "max_hp",
+    "amount": 1,
+    "maxStacks": 1
+   }
+  ],
+  "objects": [
+   {
+    "id": "awning_lamp",
+    "type": "torch",
+    "name": "Awning Lamp",
+    "look": {
+     "tags": "Sooty brass lantern with amber glass and a bare wick above a canvas awning"
+    },
+    "region": "lamp_row",
+    "at": "awning_wheel",
+    "item": "",
+    "flag": "awning_lamp_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "awning_step",
+    "type": "moving_platform",
+    "name": "Awning Step",
+    "look": {
+     "tags": "Wide brass gear tooth with a flat copper tread and a bright amber edge"
+    },
+    "region": "lamp_row",
+    "at": "awning_wheel",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "bell_checkpoint",
+    "type": "checkpoint",
+    "name": "Bell Rest",
+    "look": {
+     "tags": "Low oak bench beneath a still bell with a copper footrest"
+    },
+    "region": "bell_crown",
+    "at": "bell_seat",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "dawn_lamp_torch",
+    "type": "torch",
+    "name": "Dawn Lamp",
+    "look": {
+     "tags": "Tall brass lamp with clear gold glass and a broad wick beside the minute wheel"
+    },
+    "region": "bell_crown",
+    "at": "dawn_lamp",
+    "item": "",
+    "flag": "dawn_lamp_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "dawn_step",
+    "type": "moving_platform",
+    "name": "Dawn Step",
+    "look": {
+     "tags": "Broad brass gear tooth with a sunburst cut into its bright gold tread"
+    },
+    "region": "bell_crown",
+    "at": "dawn_lamp",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "lamp_row",
+    "name": "Lamp Row",
+    "biome": "village",
+    "layout": "side_linear",
+    "size": "M",
+    "difficulty": 2,
+    "palette": "golden_hour",
+    "lighting": "night",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "spring_heel"
+     },
+     {
+      "beat": "landmark",
+      "ref": "wick_stall"
+     },
+     {
+      "beat": "npc",
+      "ref": "ada"
+     },
+     {
+      "beat": "platforming",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "awning_wheel"
+     },
+     {
+      "beat": "treasure",
+      "ref": "slide_boots"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "wax_boot",
+      "weight": 5
+     },
+     {
+      "enemy": "wick_moth",
+      "weight": 2
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "wick_stall",
+      "name": "Wick Stall",
+      "tags": "Blue canvas stall with coils of cotton wick and a warm copper lantern."
+     },
+     {
+      "id": "awning_wheel",
+      "name": "Awning Wheel",
+      "tags": "Brass wheel beside an unlit lamp, with broad teeth above a sagging canvas awning."
+     }
+    ],
+    "connections": [
+     {
+      "to": "bell_crown"
+     }
+    ],
+    "intro": "Lamp Row: Talk to Ada at Wick Stall."
+   },
+   {
+    "id": "bell_crown",
+    "name": "Bell Crown",
+    "biome": "factory",
+    "layout": "side_arena",
+    "size": "S",
+    "difficulty": 5,
+    "palette": "frost_moon",
+    "lighting": "night",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "bell_seat"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "dawn_lamp"
+     },
+     {
+      "beat": "boss",
+      "ref": "bell_brake"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "ram_bobbin",
+      "weight": 3
+     },
+     {
+      "enemy": "dial_beetle",
+      "weight": 1.5
+     },
+     {
+      "enemy": "oil_pot",
+      "weight": 1.5
+     }
+    ],
+    "boss": "bell_brake",
+    "landmarks": [
+     {
+      "id": "bell_seat",
+      "name": "Bell Seat",
+      "tags": "Wide oak bench beneath a silent bronze bell, with a copper handrail."
+     },
+     {
+      "id": "dawn_lamp",
+      "name": "Dawn Lamp",
+      "tags": "Tall unlit lamp with clear glass and a brass wick cup above the clock's main gear."
+     }
+    ],
+    "connections": [
+     {
+      "to": "lamp_row"
+     }
+    ],
+    "intro": "Bell Crown: Beat Bell Brake before you light the Dawn Lamp."
+   }
+  ],
+  "start": "lamp_row",
+  "quests": [
+   {
+    "id": "restart_the_wick_clock",
+    "title": "Defeat Bell Brake",
+    "desc": "",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Talk to Ada",
+      "objective": {
+       "type": "talk",
+       "ref": "ada",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat Bell Brake",
+      "objective": {
+       "type": "defeat",
+       "ref": "bell_brake",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "ada_talk",
+    "starts": [
+     {
+      "node": "reach_shaft",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "reach_shaft",
+      "who": "ada",
+      "text": "Reach Weight Shaft, Nell. Light the lamp at Awning Wheel and ride its moving step to the Slide Boots chest.",
+      "emote": "neutral",
+      "next": "cross_gap",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "cross_gap",
+      "who": "ada",
+      "text": "Reach Weight Shaft. Use the Slide Boots to dash across the gap above the awning.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "light_weight",
+      "who": "ada",
+      "text": "Light the lamp at Weight Well in Weight Shaft. Ride the moving step up past the weights.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "ask_fen",
+      "who": "ada",
+      "text": "Talk to Fen at Split Dial. Take the Spring Heel from Heel Locker to double-jump onto Dial Walk.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "find_key",
+      "who": "ada",
+      "text": "Find the Winding Key on Dial Walk. Check under Loose Step.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "beat_brake",
+      "who": "ada",
+      "text": "Beat Bell Brake at Bell Crown. Use the Winding Key at Key Hatch to get in.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "light_dawn",
+      "who": "ada",
+      "text": "Light the Dawn Lamp at Bell Crown. That starts the clock hands moving again.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "morning",
+      "who": "ada",
+      "text": "Watch the minute hand pass midnight, Nell. I'll open the shutters.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [],
+  "behaviors": [],
+  "progression": {
+   "currency": "",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "restart_the_wick_clock",
+   "n": 0,
+   "text": "You defeated the Bell Brake and used the Dawn Lamp. The Wick Clock turns toward morning."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "The Bell Brake stopped your climb. Jump over its low arm and dash through its rush."
+  },
+  "text": {
+   "goal": "Defeat the Bell Brake at Bell Crown, then use the Dawn Lamp.",
+   "intro": [
+    "Defeat the Bell Brake at Bell Crown, then use the Dawn Lamp.",
+    "Start in Lamp Row. Talk to Ada at the Wick Stall.",
+    "Light each lamp to start its gear and make moving steps."
+   ],
+   "hints": []
+  }
+ },
+ "sections": {
+  "brief": {
+   "title": "The Wick Clock",
+   "tagline": "Climb the clock tower and light its lamps to turn the hands toward morning.",
+   "tone": "Brass ticks break the foggy quiet as each lamp brings another part of the tower back to life.",
+   "minutes": 13,
+   "difficulty": "standard",
+   "fantasy": "You’re the lamplighter’s apprentice, small enough to climb inside the town clock and bring back morning.",
+   "loop": "Hop between gear teeth, knock pests aside, and light each lamp to ride the next wheel.",
+   "twist": "Each lamp you light starts a stopped gear, turning its teeth into moving steps.",
+   "twistMechanics": "On first interact with each torch, reveal a hidden moving_platform beside its wheel and set_checkpoint at the lamp.",
+   "player": {
+    "name": "Nell",
+    "concept": "You know how to trim a wick, but tonight you climb the tower without your teacher.",
+    "lookTags": "Small human apprentice, blue wool coat, copper buttons, soot-streaked cheeks, long brass wick hook",
+    "startAbilities": [
+     "wall_jump"
+    ],
+    "laterAbilities": [
+     "dash",
+     "double_jump"
+    ]
+   },
+   "weapons": [
+    {
+     "name": "Wick Hook",
+     "kind": "melee_swing",
+     "role": "primary"
+    },
+    {
+     "name": "Spark Tube",
+     "kind": "ranged_shot",
+     "role": "secondary"
+    }
+   ],
+   "items": [
+    {
+     "name": "Slide Boots",
+     "kind": "ability",
+     "purpose": "Dash across the gap into Weight Shaft."
+    },
+    {
+     "name": "Spring Heel",
+     "kind": "ability",
+     "purpose": "Jump again in midair to reach Dial Walk."
+    },
+    {
+     "name": "Winding Key",
+     "kind": "key",
+     "purpose": "Open the hatch from Dial Walk to Bell Crown."
+    },
+    {
+     "name": "Glass Star",
+     "kind": "collectible",
+     "purpose": "Find 5 in lamp niches to earn the Heart Pin."
+    },
+    {
+     "name": "Heart Pin",
+     "kind": "upgrade",
+     "purpose": "Gain one extra heart."
+    }
+   ],
+   "cast": [
+    {
+     "name": "Ada",
+     "role": "mentor",
+     "concept": "Ada asks you to relight the Dawn Lamp; she still keeps her daughter’s breakfast warm below.",
+     "region": "Lamp Row"
+    },
+    {
+     "name": "Fen",
+     "role": "tower keeper",
+     "concept": "Fen admits he wedged the Winding Key under a loose step and points out two ways across Dial Walk.",
+     "region": "Dial Walk"
+    }
+   ],
+   "regions": [
+    {
+     "name": "Lamp Row",
+     "biome": "village",
+     "layout": "side_linear",
+     "difficulty": 2,
+     "purpose": "Wall-jump between chimney pots, light the first wheel, then try your Slide Boots above a canvas awning.",
+     "gateIn": "",
+     "landmarks": [
+      "Wick Stall",
+      "Awning Wheel"
+     ]
+    },
+    {
+     "name": "Weight Shaft",
+     "biome": "factory",
+     "layout": "side_vertical",
+     "difficulty": 4,
+     "purpose": "Ride lit wheels up past descending weights; dash through the Ram Bobbin on the last wide landing.",
+     "gateIn": "dash",
+     "landmarks": [
+      "Weight Well",
+      "Heel Locker"
+     ]
+    },
+    {
+     "name": "Dial Walk",
+     "biome": "castle",
+     "layout": "side_linear",
+     "difficulty": 6,
+     "purpose": "Double-jump between brass numerals and light a wheel behind the clock face to reach the Winding Key.",
+     "gateIn": "double_jump",
+     "landmarks": [
+      "Split Dial",
+      "Loose Step",
+      "Key Hatch"
+     ]
+    },
+    {
+     "name": "Bell Crown",
+     "biome": "factory",
+     "layout": "side_arena",
+     "difficulty": 7,
+     "purpose": "Rest under the silent bell, then dodge the Bell Brake’s swings beneath the last unlit lamp.",
+     "gateIn": "Winding Key",
+     "landmarks": [
+      "Bell Seat",
+      "Dawn Lamp"
+     ]
+    }
+   ],
+   "enemies": [
+    {
+     "name": "Wax Boot",
+     "archetype": "walker",
+     "concept": "A walking candle stub patrols broad ledges where you can safely practice your three-hit Wick Hook swing.",
+     "region": "Lamp Row"
+    },
+    {
+     "name": "Wick Moth",
+     "archetype": "flyer",
+     "concept": "Its pale wings dip between chimneys; face it and tap your weak Spark Tube before you jump.",
+     "region": "Lamp Row"
+    },
+    {
+     "name": "Ram Bobbin",
+     "archetype": "charger",
+     "concept": "Its red spring draws tight before it charges; dash through and swing when it hits the wall.",
+     "region": "Weight Shaft"
+    },
+    {
+     "name": "Dial Beetle",
+     "archetype": "shielded",
+     "concept": "A curved brass numeral covers its face; jump over its back or dash behind it to strike.",
+     "region": "Dial Walk"
+    },
+    {
+     "name": "Oil Pot",
+     "archetype": "lobber",
+     "concept": "A pot on bent legs marks your landing spot before it lobs a drop of hot oil.",
+     "region": "Dial Walk"
+    }
+   ],
+   "bosses": [
+    {
+     "name": "Bell Brake",
+     "title": "Keeper of the Last Tick",
+     "concept": "The clock’s walking safety brake still holds midnight in place; jump its low arm and dash through its rush.",
+     "phases": [
+      "Jump sweep_melee, read the gaps in fan, then dash through charge.",
+      "Double-jump over slam, avoid rain, clear Wick Moths from summon, then dodge dash_combo."
+     ],
+     "region": "Bell Crown"
+    }
+   ],
+   "progression": "Find Slide Boots in Awning Wheel’s chest, take Spring Heel from Heel Locker, then unlock Bell Crown.",
+   "beats": [
+    "Defeat Bell Brake and light the Dawn Lamp at Bell Crown.",
+    "First, talk to Ada at Wick Stall in Lamp Row.",
+    "Light the lamps in Weight Shaft to start the wheels beneath your feet.",
+    "Ask Fen about the Winding Key at Split Dial.",
+    "Beat Bell Brake, then light the Dawn Lamp to restart the hands.",
+    "Watch the minute hand pass midnight as Ada opens the shutters below."
+   ],
+   "choice": "Ask Fen to open the upper door for moving platforms or the lower door for close fights with Dial Beetles.",
+   "checklist": [
+    {
+     "text": "Light each lamp to start its wheel and set your checkpoint.",
+     "check": "manual",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "text": "Swing your Wick Hook up to three times to clear Wax Boots from Lamp Row.",
+     "check": "uses_weapon_kind",
+     "ref": "melee_swing",
+     "n": 0
+    },
+    {
+     "text": "Find the Slide Boots at Awning Wheel to dash across the gap into Weight Shaft.",
+     "check": "has_ability",
+     "ref": "dash",
+     "n": 0
+    },
+    {
+     "text": "Take the Spring Heel from Heel Locker to double-jump onto Dial Walk.",
+     "check": "has_ability",
+     "ref": "double_jump",
+     "n": 0
+    },
+    {
+     "text": "Ask Fen to open the upper door for moving platforms or the lower door for Dial Beetles.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "text": "Beat both phases of Bell Brake at Bell Crown.",
+     "check": "boss_min_phases",
+     "ref": "Bell Brake",
+     "n": 2
+    },
+    {
+     "text": "Light the Dawn Lamp after Bell Brake falls to restart the clock hands.",
+     "check": "has_objective",
+     "ref": "activate",
+     "n": 0
+    }
+   ],
+   "designNotes": [
+    "Talk to Ada at Wick Stall in Lamp Row to start your climb.",
+    "Light a lamp, then ride its gear teeth like steps.",
+    "Dash through Ram Bobbin when its red spring snaps forward."
+   ],
+   "titleCard": "Nell balances on a gear tooth, lighting the Dawn Lamp beneath Bell Crown’s painted arch, its gold splitting blue fog."
+  },
+  "skeleton": {
+   "player": {
+    "name": "Nell",
+    "lookTags": "Small human apprentice, blue wool coat, copper buttons, soot-streaked cheeks, long brass wick hook",
+    "hp": 3,
+    "speed": 3,
+    "jump": 3,
+    "aim": "facing",
+    "abilities": [
+     "wall_jump"
+    ],
+    "primary": "wick_hook",
+    "secondary": "spark_tube",
+    "special": "",
+    "startItems": []
+   },
+   "weapons": [
+    {
+     "id": "wick_hook",
+     "name": "Wick Hook",
+     "kind": "melee_swing",
+     "damage": 3,
+     "speed": 4,
+     "range": 2,
+     "knockback": 2,
+     "element": "none",
+     "count": 3,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "Long brass rod with a curved soot-black tip, blue cloth grip, pale gold swing trail"
+    },
+    {
+     "id": "spark_tube",
+     "name": "Spark Tube",
+     "kind": "ranged_shot",
+     "damage": 1,
+     "speed": 3,
+     "range": 3,
+     "knockback": 1,
+     "element": "none",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "Short copper tube with a porcelain grip, single bright amber spark"
+    }
+   ],
+   "enemies": [
+    {
+     "id": "wax_boot",
+     "name": "Wax Boot",
+     "archetype": "walker",
+     "lookTags": "Squat ivory candle stub with wax drips, a bent black wick and two copper feet",
+     "toughness": 1,
+     "speed": 1,
+     "power": 1,
+     "aggression": 1,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": []
+    },
+    {
+     "id": "wick_moth",
+     "name": "Wick Moth",
+     "archetype": "flyer",
+     "lookTags": "Pale blue moth with broad cream wings, charred wing tips and a dark teardrop body",
+     "toughness": 1,
+     "speed": 2,
+     "power": 1,
+     "aggression": 2,
+     "element": "none",
+     "flying": true,
+     "minion": "",
+     "drops": []
+    },
+    {
+     "id": "ram_bobbin",
+     "name": "Ram Bobbin",
+     "archetype": "charger",
+     "lookTags": "Low brass spool on iron feet, blunt ram plate, bright red spring exposed along its back",
+     "toughness": 3,
+     "speed": 3,
+     "power": 2,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": []
+    },
+    {
+     "id": "dial_beetle",
+     "name": "Dial Beetle",
+     "archetype": "shielded",
+     "lookTags": "Clockwork beetle with a tall curved brass numeral over its face and exposed blue gears at the rear",
+     "toughness": 3,
+     "speed": 2,
+     "power": 3,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": []
+    },
+    {
+     "id": "oil_pot",
+     "name": "Oil Pot",
+     "archetype": "lobber",
+     "lookTags": "Black iron oil pot with bent copper legs, a long tilted spout and an orange bead of hot oil",
+     "toughness": 2,
+     "speed": 2,
+     "power": 3,
+     "aggression": 3,
+     "element": "fire",
+     "flying": false,
+     "minion": "",
+     "drops": []
+    }
+   ],
+   "bosses": [
+    {
+     "id": "bell_brake",
+     "name": "Bell Brake",
+     "title": "Keeper of the Last Tick",
+     "lookTags": "Tall iron clock brake on jointed brass legs, broad curved sweep arm, red spring and a small amber dial",
+     "toughness": 2,
+     "movement": "stalk",
+     "flying": false,
+     "scale": 1.5
+    }
+   ],
+   "npcs": [
+    {
+     "id": "ada",
+     "name": "Ada",
+     "role": "Lamplighter and Nell's mentor",
+     "lookTags": "Broad human woman, grey braid, soot-dark apron over a blue coat, brass snuffer, warm hand lantern",
+     "personality": "Practical and steady. She shows care by checking Nell's gear and keeping her daughter's breakfast warm below.",
+     "voice": "Short, firm sentences. Calls the player Nell. Gives the next step first, then adds one small reassurance.",
+     "wants": "Send Nell up to relight the Dawn Lamp before the town loses its morning.",
+     "region": "lamp_row",
+     "at": "wick_stall",
+     "shop": []
+    },
+    {
+     "id": "fen",
+     "name": "Fen",
+     "role": "Tower keeper",
+     "lookTags": "Lanky human man, patched plum jacket, round brass glasses, oil-stained gloves, folded clock diagram",
+     "personality": "Fussy about the tower and embarrassed about hiding the key. He knows both routes across the clock face.",
+     "voice": "Calls the player Nell. Gives directions in short pairs: upper door for moving platforms, lower door for Dial Beetles.",
+     "wants": "Admit he hid the Winding Key at Loose Step, offer Nell a choice of routes across Dial Walk, and trade a Heart Pin for 5 Glass Stars.",
+     "region": "dial_walk",
+     "at": "split_dial",
+     "shop": []
+    }
+   ],
+   "items": [
+    {
+     "id": "slide_boots",
+     "name": "Slide Boots",
+     "kind": "ability",
+     "lookTags": "Soot-blue leather boots with slim brass runners and copper heel caps",
+     "ref": "dash",
+     "n": 0
+    },
+    {
+     "id": "spring_heel",
+     "name": "Spring Heel",
+     "kind": "ability",
+     "lookTags": "Copper heel plate with a coiled steel spring and a blue leather strap",
+     "ref": "double_jump",
+     "n": 0
+    },
+    {
+     "id": "winding_key",
+     "name": "Winding Key",
+     "kind": "key",
+     "lookTags": "Long tarnished brass key with a square tip and a ring handle wrapped in blue cloth",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "glass_star",
+     "name": "Glass Star",
+     "kind": "collectible",
+     "lookTags": "Five-pointed pale blue glass star with a gold rim that catches lamplight",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "heart_pin",
+     "name": "Heart Pin",
+     "kind": "upgrade",
+     "lookTags": "Small red enamel heart set in a brass coat pin",
+     "ref": "extra_heart",
+     "n": 0
+    }
+   ],
+   "upgrades": [
+    {
+     "id": "extra_heart",
+     "name": "Extra Heart",
+     "desc": "You gain 1 heart.",
+     "stat": "max_hp",
+     "amount": 1,
+     "maxStacks": 1
+    }
+   ],
+   "objects": [
+    {
+     "id": "awning_lamp",
+     "type": "torch",
+     "name": "Awning Lamp",
+     "lookTags": "Sooty brass lantern with amber glass and a bare wick above a canvas awning",
+     "region": "lamp_row",
+     "at": "awning_wheel",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "awning_lamp_lit",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "awning_step",
+     "type": "moving_platform",
+     "name": "Awning Step",
+     "lookTags": "Wide brass gear tooth with a flat copper tread and a bright amber edge",
+     "region": "lamp_row",
+     "at": "awning_wheel",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": true
+    },
+    {
+     "id": "weight_lamp",
+     "type": "torch",
+     "name": "Weight Lamp",
+     "lookTags": "Iron cage lamp with pale gold glass beside a heavy counterweight chain",
+     "region": "weight_shaft",
+     "at": "weight_well",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "weight_lamp_lit",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "weight_step",
+     "type": "moving_platform",
+     "name": "Weight Step",
+     "lookTags": "Thick brass gear tooth with a ribbed yellow tread and black iron axle",
+     "region": "weight_shaft",
+     "at": "weight_well",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": true
+    },
+    {
+     "id": "dial_lamp",
+     "type": "torch",
+     "name": "Dial Lamp",
+     "lookTags": "Round copper lamp with honey glass tucked behind a tall brass numeral",
+     "region": "dial_walk",
+     "at": "loose_step",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "dial_lamp_lit",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "dial_step",
+     "type": "moving_platform",
+     "name": "Dial Step",
+     "lookTags": "Long brass gear tooth with a bright scalloped tread and blue enamel trim",
+     "region": "dial_walk",
+     "at": "loose_step",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": true
+    },
+    {
+     "id": "crown_hatch",
+     "type": "door",
+     "name": "Crown Hatch",
+     "lookTags": "Round iron hatch with brass hinges and a winding keyhole at waist height",
+     "region": "dial_walk",
+     "at": "key_hatch",
+     "gate": {
+      "kind": "items",
+      "ref": "winding_key",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "bell_checkpoint",
+     "type": "checkpoint",
+     "name": "Bell Rest",
+     "lookTags": "Low oak bench beneath a still bell with a copper footrest",
+     "region": "bell_crown",
+     "at": "bell_seat",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "dawn_lamp_torch",
+     "type": "torch",
+     "name": "Dawn Lamp",
+     "lookTags": "Tall brass lamp with clear gold glass and a broad wick beside the minute wheel",
+     "region": "bell_crown",
+     "at": "dawn_lamp",
+     "gate": {
+      "kind": "boss",
+      "ref": "bell_brake",
+      "n": 1
+     },
+     "item": "",
+     "flag": "dawn_lamp_lit",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "dawn_step",
+     "type": "moving_platform",
+     "name": "Dawn Step",
+     "lookTags": "Broad brass gear tooth with a sunburst cut into its bright gold tread",
+     "region": "bell_crown",
+     "at": "dawn_lamp",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": true
+    }
+   ],
+   "regions": [
+    {
+     "id": "lamp_row",
+     "name": "Lamp Row",
+     "biome": "village",
+     "layout": "side_linear",
+     "size": "M",
+     "difficulty": 2,
+     "lighting": "night",
+     "weather": "fog",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "wick_stall"
+      },
+      {
+       "beat": "npc",
+       "ref": "ada"
+      },
+      {
+       "beat": "platforming",
+       "ref": ""
+      },
+      {
+       "beat": "gauntlet",
+       "ref": ""
+      },
+      {
+       "beat": "secret",
+       "ref": "glass_star"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "awning_wheel"
+      },
+      {
+       "beat": "moving_platforms",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "slide_boots"
+      },
+      {
+       "beat": "teach",
+       "ref": "dash"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "wick_stall",
+       "name": "Wick Stall",
+       "tags": "Blue canvas stall with coils of cotton wick and a warm copper lantern."
+      },
+      {
+       "id": "awning_wheel",
+       "name": "Awning Wheel",
+       "tags": "Brass wheel beside an unlit lamp, with broad teeth above a sagging canvas awning."
+      }
+     ],
+     "connections": [
+      {
+       "to": "weight_shaft",
+       "gate": {
+        "kind": "ability",
+        "ref": "dash",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Lamp Row: Talk to Ada at Wick Stall."
+    },
+    {
+     "id": "weight_shaft",
+     "name": "Weight Shaft",
+     "biome": "factory",
+     "layout": "side_vertical",
+     "size": "M",
+     "difficulty": 4,
+     "lighting": "interior",
+     "weather": "dust",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "weight_well"
+      },
+      {
+       "beat": "vertical",
+       "ref": ""
+      },
+      {
+       "beat": "hazards",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "moving_platforms",
+       "ref": ""
+      },
+      {
+       "beat": "secret",
+       "ref": "glass_star"
+      },
+      {
+       "beat": "miniboss",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "heel_locker"
+      },
+      {
+       "beat": "treasure",
+       "ref": "spring_heel"
+      },
+      {
+       "beat": "teach",
+       "ref": "double_jump"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "weight_well",
+       "name": "Weight Well",
+       "tags": "Tall brick shaft with iron weights on thick chains and brass lamp brackets beside toothed wheels."
+      },
+      {
+       "id": "heel_locker",
+       "name": "Heel Locker",
+       "tags": "Low green locker with copper hinges and a spring stamped into its door."
+      }
+     ],
+     "connections": [
+      {
+       "to": "dial_walk",
+       "gate": {
+        "kind": "ability",
+        "ref": "double_jump",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Weight Shaft: Light the lamps at Weight Well."
+    },
+    {
+     "id": "dial_walk",
+     "name": "Dial Walk",
+     "biome": "castle",
+     "layout": "side_linear",
+     "size": "M",
+     "difficulty": 6,
+     "lighting": "interior",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "split_dial"
+      },
+      {
+       "beat": "npc",
+       "ref": "fen"
+      },
+      {
+       "beat": "platforming",
+       "ref": ""
+      },
+      {
+       "beat": "gauntlet",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "moving_platforms",
+       "ref": ""
+      },
+      {
+       "beat": "secret",
+       "ref": "glass_star"
+      },
+      {
+       "beat": "landmark",
+       "ref": "loose_step"
+      },
+      {
+       "beat": "treasure",
+       "ref": "winding_key"
+      },
+      {
+       "beat": "landmark",
+       "ref": "key_hatch"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "split_dial",
+       "name": "Split Dial",
+       "tags": "Cracked blue clock face with raised brass numerals, a wheel lamp above, and a stone passage below."
+      },
+      {
+       "id": "loose_step",
+       "name": "Loose Step",
+       "tags": "Tilted stone tread with chipped corners and a shallow gap underneath."
+      },
+      {
+       "id": "key_hatch",
+       "name": "Key Hatch",
+       "tags": "Round brass hatch with a square keyhole and a rim of black iron bolts."
+      }
+     ],
+     "connections": [
+      {
+       "to": "bell_crown",
+       "gate": {
+        "kind": "key",
+        "ref": "winding_key",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Dial Walk: Ask Fen about the Winding Key at Split Dial."
+    },
+    {
+     "id": "bell_crown",
+     "name": "Bell Crown",
+     "biome": "factory",
+     "layout": "side_arena",
+     "size": "S",
+     "difficulty": 7,
+     "lighting": "night",
+     "weather": "fog",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "secret",
+       "ref": "glass_star"
+      },
+      {
+       "beat": "secret",
+       "ref": "glass_star"
+      },
+      {
+       "beat": "landmark",
+       "ref": "bell_seat"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "dawn_lamp"
+      },
+      {
+       "beat": "boss",
+       "ref": "bell_brake"
+      }
+     ],
+     "boss": "bell_brake",
+     "landmarks": [
+      {
+       "id": "bell_seat",
+       "name": "Bell Seat",
+       "tags": "Wide oak bench beneath a silent bronze bell, with a copper handrail."
+      },
+      {
+       "id": "dawn_lamp",
+       "name": "Dawn Lamp",
+       "tags": "Tall unlit lamp with clear glass and a brass wick cup above the clock's main gear."
+      }
+     ],
+     "connections": [],
+     "intro": "Bell Crown: Defeat Bell Brake before you light the Dawn Lamp."
+    }
+   ],
+   "start": "lamp_row",
+   "quests": [
+    {
+     "id": "restart_the_wick_clock",
+     "title": "Restart the Wick Clock",
+     "desc": "You need to restart the clock before the town can see morning.",
+     "main": true,
+     "auto": true,
+     "stages": [
+      {
+       "text": "Talk to Ada at Wick Stall",
+       "objective": {
+        "type": "talk",
+        "ref": "ada",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Reach Weight Shaft",
+       "objective": {
+        "type": "reach",
+        "ref": "weight_shaft",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Light the Weight Lamp at Weight Well",
+       "objective": {
+        "type": "activate",
+        "ref": "weight_lamp",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Talk to Fen at Split Dial",
+       "objective": {
+        "type": "talk",
+        "ref": "fen",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Find the Winding Key at Loose Step",
+       "objective": {
+        "type": "collect",
+        "ref": "winding_key",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Defeat Bell Brake in Bell Crown",
+       "objective": {
+        "type": "defeat",
+        "ref": "bell_brake",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Light the Dawn Lamp in Bell Crown",
+       "objective": {
+        "type": "activate",
+        "ref": "dawn_lamp_torch",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "set_lighting",
+         "ref": "day",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "set_music",
+         "ref": "triumphant",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "banner",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "You turn the clock past midnight. Ada opens the shutters."
+        }
+       ]
+      }
+     ],
+     "rewards": [],
+     "next": ""
+    },
+    {
+     "id": "collect_glass_stars",
+     "title": "Collect 5 Glass Stars",
+     "desc": "You earn a Heart Pin for finding Glass Stars in the tower's lamp niches.",
+     "main": false,
+     "auto": true,
+     "stages": [
+      {
+       "text": "Find 5 Glass Stars from Lamp Row to Dial Walk",
+       "objective": {
+        "type": "collect",
+        "ref": "glass_star",
+        "to": "",
+        "n": 5
+       },
+       "then": []
+      }
+     ],
+     "rewards": [
+      {
+       "do": "give_item",
+       "ref": "heart_pin",
+       "n": 1,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "heal",
+       "ref": "",
+       "n": 100,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "You gain an extra heart from the Heart Pin."
+      }
+     ],
+     "next": ""
+    }
+   ],
+   "rules": [
+    {
+     "id": "start_awning_wheel",
+     "on": "interact",
+     "ref": "awning_lamp",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "reveal",
+       "ref": "awning_step",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "set_checkpoint",
+       "ref": "",
+       "n": 0,
+       "at": "awning_lamp",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Ride Awning Wheel to reach the Slide Boots."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "start_weight_wheel",
+     "on": "interact",
+     "ref": "weight_lamp",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "reveal",
+       "ref": "weight_step",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "set_checkpoint",
+       "ref": "",
+       "n": 0,
+       "at": "weight_lamp",
+       "text": ""
+      },
+      {
+       "do": "set_music",
+       "ref": "mechanical",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "You can ride the wheel up Weight Shaft."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "start_dial_wheel",
+     "on": "interact",
+     "ref": "dial_lamp",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "reveal",
+       "ref": "dial_step",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "set_checkpoint",
+       "ref": "",
+       "n": 0,
+       "at": "dial_lamp",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Ride the wheel to reach Loose Step."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "guard_lower_route",
+     "on": "flag_set",
+     "ref": "chose_lower",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "spawn_enemy",
+       "ref": "dial_beetle",
+       "n": 2,
+       "at": "split_dial",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Take the lower route. Jump behind the Dial Beetles."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "start_dawn_wheel",
+     "on": "interact",
+     "ref": "dawn_lamp_torch",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "reveal",
+       "ref": "dawn_step",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "set_checkpoint",
+       "ref": "",
+       "n": 0,
+       "at": "dawn_lamp_torch",
+       "text": ""
+      }
+     ],
+     "once": true
+    }
+   ],
+   "progression": {
+    "currency": "",
+    "xp": false,
+    "draft": []
+   },
+   "win": {
+    "kind": "quest",
+    "ref": "restart_the_wick_clock",
+    "n": 0
+   },
+   "lose": {
+    "death": "respawn",
+    "timeLimit": 0
+   }
+  },
+  "narrative": {
+   "dialogues": [
+    {
+     "id": "ada_talk",
+     "npc": "ada",
+     "starts": [
+      {
+       "node": "morning",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "restart_the_wick_clock",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "light_dawn",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "bell_brake_defeated",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "beat_brake",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "winding_key_found",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "find_key",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "fen_met",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "ask_fen",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "weight_lamp_lit",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "light_weight",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "weight_shaft_reached",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "cross_gap",
+       "if": [
+        {
+         "test": "has_ability",
+         "ref": "dash",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "reach_shaft",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "reach_shaft",
+       "who": "ada",
+       "text": "Reach Weight Shaft, Nell. Light the lamp at Awning Wheel and ride its moving step to the Slide Boots chest.",
+       "emote": "neutral",
+       "next": "cross_gap",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "cross_gap",
+       "who": "ada",
+       "text": "Reach Weight Shaft. Use the Slide Boots to dash across the gap above the awning.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "light_weight",
+       "who": "ada",
+       "text": "Light the lamp at Weight Well in Weight Shaft. Ride the moving step up past the weights.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "ask_fen",
+       "who": "ada",
+       "text": "Talk to Fen at Split Dial. Take the Spring Heel from Heel Locker to double-jump onto Dial Walk.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "find_key",
+       "who": "ada",
+       "text": "Find the Winding Key on Dial Walk. Check under Loose Step.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "beat_brake",
+       "who": "ada",
+       "text": "Beat Bell Brake at Bell Crown. Use the Winding Key at Key Hatch to get in.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "light_dawn",
+       "who": "ada",
+       "text": "Light the Dawn Lamp at Bell Crown. That starts the clock hands moving again.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "morning",
+       "who": "ada",
+       "text": "Watch the minute hand pass midnight, Nell. I'll open the shutters.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "fen_talk",
+     "npc": "fen",
+     "starts": [
+      {
+       "node": "trade",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "fen_met",
+         "op": "is",
+         "n": 0
+        },
+        {
+         "test": "flag",
+         "ref": "heart_pin_traded",
+         "op": "not",
+         "n": 0
+        },
+        {
+         "test": "has_item",
+         "ref": "glass_star",
+         "op": "ge",
+         "n": 5
+        }
+       ]
+      },
+      {
+       "node": "light_dawn",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "bell_brake_defeated",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "beat_brake",
+       "if": [
+        {
+         "test": "has_item",
+         "ref": "winding_key",
+         "op": "ge",
+         "n": 1
+        }
+       ]
+      },
+      {
+       "node": "upper_route",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "chose_upper_door",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "lower_route",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "chose_lower_door",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "find_key",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "find_key",
+       "who": "fen",
+       "text": "Find the Winding Key on Dial Walk. Look under Loose Step. I wedged it there, Nell.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [
+        {
+         "text": "Open the upper door so you can ride the moving steps.",
+         "next": "upper_route",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_upper_door",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        },
+        {
+         "text": "Open the lower door so you can fight Dial Beetles up close.",
+         "next": "lower_route",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_lower_door",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        }
+       ],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "fen_met",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "upper_route",
+       "who": "fen",
+       "text": "Find the Winding Key on Dial Walk. Take the upper door and light the lamp behind the clock face to start the moving step.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "lower_route",
+       "who": "fen",
+       "text": "Find the Winding Key on Dial Walk. Take the lower door and jump behind Dial Beetles to hit their backs.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "beat_brake",
+       "who": "fen",
+       "text": "Beat Bell Brake at Bell Crown. Use the Winding Key at Key Hatch, then jump over Bell Brake's low swings.",
+       "emote": "thinking",
+       "next": "end",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "winding_key_found",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "light_dawn",
+       "who": "fen",
+       "text": "Light the Dawn Lamp at Bell Crown to start the clock hands.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "trade",
+       "who": "fen",
+       "text": "Trade 5 Glass Stars for the Heart Pin at Split Dial. The Heart Pin gives you one extra heart.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [
+        {
+         "text": "Spend 5 Glass Stars to gain one extra heart.",
+         "next": "end",
+         "if": [
+          {
+           "test": "has_item",
+           "ref": "glass_star",
+           "op": "ge",
+           "n": 5
+          }
+         ],
+         "do": [
+          {
+           "do": "take_item",
+           "ref": "glass_star",
+           "n": 5,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "grant_upgrade",
+           "ref": "extra_heart",
+           "n": 0,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "set_flag",
+           "ref": "heart_pin_traded",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        },
+        {
+         "text": "Keep your Glass Stars for now.",
+         "next": "end",
+         "if": [],
+         "do": []
+        }
+       ],
+       "do": []
+      }
+     ]
+    }
+   ]
+  },
+  "encounters": {
+   "bosses": [
+    {
+     "boss": "bell_brake",
+     "intro": "You have to get past me to light the Dawn Lamp. Dash through my rush!",
+     "defeat": "You freed the clock hands. Light the Dawn Lamp to set them moving.",
+     "drops": [],
+     "phases": [
+      {
+       "untilHpPct": 50,
+       "bark": "Jump when you see me pull my arm back. Slip between my shots.",
+       "attacks": [
+        {
+         "pattern": "sweep_melee",
+         "power": 3,
+         "speed": 1,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "fan",
+         "power": 1,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "charge",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 0,
+       "bark": "Double-jump over my slam. Stay off the ground marks and watch for my next dash.",
+       "attacks": [
+        {
+         "pattern": "slam",
+         "power": 3,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "rain",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "summon",
+         "power": 1,
+         "speed": 1,
+         "element": "none",
+         "minion": "wick_moth"
+        },
+        {
+         "pattern": "dash_combo",
+         "power": 2,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "regions": [
+    {
+     "region": "lamp_row",
+     "enemies": [
+      {
+       "enemy": "wax_boot",
+       "weight": 5
+      },
+      {
+       "enemy": "wick_moth",
+       "weight": 2
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "weight_shaft",
+     "enemies": [
+      {
+       "enemy": "wick_moth",
+       "weight": 3
+      },
+      {
+       "enemy": "ram_bobbin",
+       "weight": 1
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "dial_walk",
+     "enemies": [
+      {
+       "enemy": "dial_beetle",
+       "weight": 4
+      },
+      {
+       "enemy": "oil_pot",
+       "weight": 2
+      },
+      {
+       "enemy": "wick_moth",
+       "weight": 1
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "bell_crown",
+     "enemies": [],
+     "waveCount": 0,
+     "waveSeconds": 0
+    }
+   ],
+   "behaviors": []
+  },
+  "tables": {
+   "goal": "Defeat the Bell Brake at Bell Crown, then use the Dawn Lamp.",
+   "tagline": "Climb the Wick Clock, light its lamps, and defeat the Bell Brake.",
+   "synopsis": "You are Nell, a lamplighter’s apprentice climbing inside the Wick Clock. Light lamps to start moving gears, find the Winding Key, and defeat the Bell Brake at Bell Crown. Use the Dawn Lamp to turn the hands toward morning.",
+   "intro": [
+    "Defeat the Bell Brake at Bell Crown, then use the Dawn Lamp.",
+    "Start in Lamp Row. Talk to Ada at the Wick Stall.",
+    "Light each lamp to start its gear and make moving steps."
+   ],
+   "items": [
+    {
+     "id": "slide_boots",
+     "desc": "Let you dash across the gap into Weight Shaft."
+    },
+    {
+     "id": "spring_heel",
+     "desc": "Let you jump again in midair to reach Dial Walk."
+    },
+    {
+     "id": "winding_key",
+     "desc": "Opens the hatch from Dial Walk to Bell Crown."
+    },
+    {
+     "id": "glass_star",
+     "desc": "Find 5 Glass Stars to get the Heart Pin from Fen at the Split Dial."
+    },
+    {
+     "id": "heart_pin",
+     "desc": "Gives you one extra heart."
+    }
+   ],
+   "winText": "You defeated the Bell Brake and used the Dawn Lamp. The Wick Clock turns toward morning.",
+   "loseText": "The Bell Brake stopped your climb. Jump over its low arm and dash through its rush.",
+   "look": {
+    "treatment": "painted",
+    "uiTheme": "parchment",
+    "sfxKit": "crunchy",
+    "health": "hearts",
+    "music": {
+     "title": "mysterious",
+     "explore": "adventurous",
+     "combat": "tense",
+     "boss": "epic"
+    }
+   },
+   "regions": [
+    {
+     "region": "lamp_row",
+     "palette": "golden_hour"
+    },
+    {
+     "region": "weight_shaft",
+     "palette": "rust_works"
+    },
+    {
+     "region": "dial_walk",
+     "palette": "royal_hall"
+    },
+    {
+     "region": "bell_crown",
+     "palette": "frost_moon"
+    }
+   ]
+  },
+  "textFixes": {
+   "quests{restart_the_wick_clock}.title": "Use the Dawn Lamp at Bell Crown"
+  }
+ },
+ "references": {
+  "mode": "default",
+  "library": 0,
+  "offered": 0
+ }
+}
