@@ -201,8 +201,8 @@ export interface HumanOptions {
   /** Simulated seconds of boss fighting the stage may spend on steering, all bosses together (default HUMAN_FIGHT_SECONDS). */
   fightSeconds?: number;
   /**
-   * Open worlds: run the human pass after the mission playtests (off by default for now: an open world
-   * is verified as before unless this is set).
+   * Open worlds: `false` skips the human pass after the mission playtests (the mid-skill bot then balances the
+   * bosses, as before the pass existed). Regional games are not affected.
    */
   open?: boolean;
   /** Bot seeds per fight (default HUMAN_SEEDS). */
