@@ -935,6 +935,15 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Rule:** a tutorial tip shown during a step names what that step is about.
 - **Round C:** (to be replayed)
 
+### #150: A companion offers his missions wherever he follows: "Pier Row Bounty" offered in the Tar Yards
+- **Seen in:** cannery-row, round A; severity minor; area sim
+- **Symptom:** in Fog and Rye, Sal Moreno, following as a companion, opened his "Pier Row Bounty" card in the Tar Yards with the first step "Defeat 3 Krall Bruisers in the Tar Yards"; the guide then hunted ambient Bruisers at the Cannery gate, where the player was knocked out.
+- **Root cause (stream K):** two. (1) The offer opens when the player talks to the giver (`onInteract`/`offersAt` in `packages/sim/src/open/missions/offers.ts`) and the map marker sits on the giver's live entity (`offerMarkers`); neither asked where the giver was, and a companion is wherever the player is. (2) The guide's defeat step (`Planner.objective`, case "defeat", `packages/sim/src/guide/plan.ts`) hunted the nearest live enemy of the kind, so before the stage's own spawns existed (the card's preview) and after (an ambient one nearer) it named and pointed at foes the stage never sent. Not caught because the bots take each mission at its giver's start and no plan has the giver following.
+- **Fix:** branch `openworld-k-m3-missions` (stream K, round B): `giverAtPost` (offers.ts): a giver who is a companion offers only in his own district (`npc.region`) or the district of the mission's place; elsewhere talking to him says "Rook has work for you in the Old Quarter. Talk to Rook there to take it." and the marker stays at his place in the world. `Planner.sentFoes` (plan.ts): in an open-world mission stage whose begin actions send foes of the kind to a place, the hunt skips every other foe of the kind; while none of the sent ones is about, the step names and points at the place they are sent to ("Defeat 3 Nightjar Thugs at Rook's Garage in the Old Quarter"). Not done: "Sal's Price" still begins with a drive to the boathouse when taken there (a mission text matter for compile).
+- **Check:** `packages/sim/src/open/missions/companion-giver.test.ts`: "does not offer them outside his own district, and the map marker stays at his place", "points at the foes it sent, not at a nearer one of the same kind elsewhere", "before the foes exist (the offer card's step), names where they are sent" (all three fail on the old code) and "offers them in his own district".
+- **Rule:** a mission is offered where its giver belongs, and a step about foes a stage sends points only at those.
+- **Round C:** (to be replayed)
+
 ### #151: Street events send the player into a district that is still locked: a trader "in the Tar Yards" in act 2
 - **Seen in:** cannery-row, round A; severity minor; area sim
 - **Symptom:** in Fog and Rye's act 2, before the Tar Yards opened: "A trader has stopped to the southwest, in the Tar Yards selling Revolver, which no shop sells."
