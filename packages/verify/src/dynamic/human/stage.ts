@@ -160,8 +160,8 @@ const ordinal = (n: number) => (n <= 1 ? "first" : n === 2 ? "second" : n === 3 
  */
 const tries = (n: number) => `${n} ${n === 1 ? "try" : "tries"}`;
 
-export function humanLine(spec: GameSpec, difficulty: Difficulty, profile: HumanProfile, bosses: HumanBossResult[], minutes: number, verdict: HumanVerdict, unfinished = "", untested: readonly string[] = [], easedUntested: readonly string[] = [], firstEased: readonly string[] = []): string {
-  let line = humanLineCore(spec, difficulty, profile, bosses, minutes, verdict, unfinished, untested.concat(), easedUntested);
+export function humanLine(spec: GameSpec, difficulty: Difficulty, profile: HumanProfile, bosses: HumanBossResult[], minutes: number, verdict: HumanVerdict, unfinished = "", untested: readonly string[] = [], easedUntested: readonly string[] = [], firstEased: readonly string[] = [], hardRegions: readonly HumanRegionResult[] = []): string {
+  let line = humanLineCore(spec, difficulty, profile, bosses, minutes, verdict, unfinished, untested.concat(), easedUntested, hardRegions);
   // A never-measured boss shipped below as written, at the balance stage's numbers (integration review A2).
   if (firstEased.length) line = `${line.replace(/\.$/, "")}; ${firstEased.map((r) => spec.bosses.find((b) => b.id === r)?.name ?? r).join(" and ")} eased from the first playthrough.`;
   // A boss shipped at the next easier step after a cut search (integration ruling): said in the creator's words.
@@ -169,7 +169,7 @@ export function humanLine(spec: GameSpec, difficulty: Difficulty, profile: Human
   return said.length ? `${line} ${said.join(" ")}` : line;
 }
 
-function humanLineCore(spec: GameSpec, difficulty: Difficulty, profile: HumanProfile, bosses: HumanBossResult[], minutes: number, verdict: HumanVerdict, unfinished: string, untested: readonly string[], skip: readonly string[]): string {
+function humanLineCore(spec: GameSpec, difficulty: Difficulty, profile: HumanProfile, bosses: HumanBossResult[], minutes: number, verdict: HumanVerdict, unfinished: string, untested: readonly string[], skip: readonly string[], hardRegions: readonly HumanRegionResult[] = []): string {
   bosses = bosses.filter((b) => !skip.includes(b.ref));
   const head = `Playtested for ${LABEL[difficulty]} game`;
   // Says what kind of test player it was, once; never a claim about people (integration review, wording).
@@ -190,6 +190,11 @@ function humanLineCore(spec: GameSpec, difficulty: Difficulty, profile: HumanPro
     if (hard && hard.wonShare >= HUMAN_PASS[difficulty].winShare && hard.tries <= HUMAN_PASS[difficulty].tries[1]) parts.push(`${who()} usually beat ${name(hard.ref)} only on the ${ordinal(Math.round(hard.tries))} try (too late for ${LABEL[difficulty]} game)`);
     else if (hard) parts.push(`${who()} could not beat ${name(hard.ref)} in ${tries(Math.max(1, Math.round(hard.tries) - 1))}`);
     else parts.push(`${who()} beat ${name(last.ref)} on the ${ordinal(Math.round(last.tries))} try in a test fight`);
+  }
+  // A region the test player found too hard (human.region_hard) is named next to the boss sentence (integration ruling 4).
+  for (const r of hardRegions.filter((x) => x.verdict === "hard")) {
+    const where = spec.regions.find((x) => x.id === r.id)?.name ?? r.id;
+    parts.push(`${who()} fell ${r.falls} ${r.falls === 1 ? "time" : "times"} in ${where}`);
   }
   const played = !!unfinished && unfinished !== "skipped";
   if (minutes > 0) {
@@ -593,7 +598,7 @@ export const humanStage: VerifyStage = {
                 }
                 easedNote = eased.join(", ");
                 because(keep, reg.enemies.map((e) => `${e.enemy}.damage`), `the ${WHO[profile.id]} fell ${g.deaths} ${g.deaths === 1 ? "time" : "times"} in ${reg.name} at the stored numbers`);
-                issues.push(issue("human.region_hard", `regions[${ri}]`, `${id} cost the ${profile.id} profile ${g.deaths} falls in one playthrough (the limit for ${LABEL[difficulty]} game is ${pass.regionFalls}); its enemies' damage is now ${easedNote} (not played again with it).`,
+                issues.push(issue("human.region_hard", `regions[${ri}]`, `${id} cost the ${profile.id} profile ${g.deaths} falls in one playthrough (the limit for ${LABEL[difficulty]} game is ${pass.regionFalls}); its enemies' damage is now ${easedNote} (not played again with it). That eases falls to enemies only: a fall from a jump is not told apart in the run and is not addressed by it.`,
                   `Lower ${id}'s difficulty or thin its enemy mix.`));
               }
             }
@@ -664,7 +669,7 @@ export const humanStage: VerifyStage = {
       const verdict = worst(bosses.map((b) => b.verdict));
       const report: HumanReport = {
         version: 1, difficulty, profile: profile.id, seeds, bosses, regions, stages, tightJumps, minutes, verdict,
-        line: humanLine(spec, difficulty, profile, bosses, minutes, verdict, unfinished || (skipped ? "skipped" : ""), untested, easedUntested, firstEased), ms: Math.round(performance.now() - t0),
+        line: humanLine(spec, difficulty, profile, bosses, minutes, verdict, unfinished || (skipped ? "skipped" : ""), untested, easedUntested, firstEased, regions), ms: Math.round(performance.now() - t0),
       };
       ctx.report.human = report;
       ctx.report.issues.push(...issues);

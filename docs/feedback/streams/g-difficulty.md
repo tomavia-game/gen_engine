@@ -944,3 +944,7 @@ Test: `human/arena.test.ts` (fixture `human/fixtures/scarecrow-arena.json`). It 
 - If the step moves nothing, the floors are written.
 
 The verdict stays unproven, and the issue and the creator's line say "<Boss> was too hard in our last test, so we made it easier again; we ran out of time to test that version." A stall (an easing that changed nothing) keeps its numbers and is named as not fully tested. The open pass gets the same numbers through `steerHumanBoss`. Its issue text and line are unchanged here, because open/human.ts belongs to another worker now. Test: `human/purse.test.ts`.
+
+**A region the test player found too hard (integration ruling 4).** The creator's line now names such a region next to the boss sentence ("that player fell 4 times in the Pendulum Shaft"). Only the line part is done. The bot's per-region record (`run.regions`: seconds, damage, deaths) counts deaths without their cause. Telling a fall from a jump apart from a fall to an enemy would mean a new field in that record. The record is part of `run.result`, which `human/legacy.test.ts` hashes, so it is not a few lines.
+
+What "eased" does and does not address: `human.region_hard` lowers the damage of the region's enemies (`<enemy>.damage`, not below 0.35, once per run, not played again). That addresses falls to enemies only. Falls from jumps are not addressed, and the issue says so. The jump the person keeps missing has its own finding, `human.jump_tight`.

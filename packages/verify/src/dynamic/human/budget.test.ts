@@ -128,6 +128,13 @@ describe("what the creator is told", () => {
     expect(line).not.toMatch(/beat/);
   });
 
+  it("names a region the test player found too hard next to the boss sentence (integration ruling 4)", () => {
+    const region = spec.regions[1]!;
+    const line = humanLine(spec, "tough", HUMAN.practised, [ok], 4, "ok", "", [], [], [], [{ id: region.id, falls: 4, verdict: "hard" }]);
+    expect(line).toContain(`beat ${name} on the second try and that player fell 4 times in ${region.name} and finished in about 4 minutes.`);
+    expect(humanLine(spec, "tough", HUMAN.practised, [ok], 4, "ok", "", [], [], [], [{ id: region.id, falls: 1, verdict: "ok" }])).not.toMatch(/fell/);
+  });
+
   it("names the test player and what kind once, never a claim about people", () => {
     const line = humanLine(spec, "standard", HUMAN.average, [{ ...ok, verdict: "hard", wonShare: 0 }], 0, "hard", "", ["x"]);
     expect(line.split("a simulated player").length).toBe(2);
