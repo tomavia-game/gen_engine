@@ -1,0 +1,147 @@
+{
+ "job": "fb_poi_wasteland_4",
+ "group": "fb_poi_wasteland",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_crater_ruin",
+   "kind": "prop",
+   "name": "Crater Ruin",
+   "tags": [
+    "crater",
+    "ruin",
+    "poi",
+    "structure",
+    "building",
+    "wasteland",
+    "broken",
+    "concrete",
+    "slabs",
+    "bent",
+    "rebar"
+   ],
+   "desc": "Broken concrete slabs and bent rebar around a shallow crater.",
+   "biomes": [
+    "ruins",
+    "volcano",
+    "desert"
+   ],
+   "file": "prop/prop_poi_crater_ruin.webp",
+   "w": 512,
+   "h": 471,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 471,
+      "px": 256,
+      "py": 471
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.751,
+   "colors": [
+    "#786967",
+    "#594439",
+    "#c7a788",
+    "#472719",
+    "#a78a76"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "wasteland",
+    "ruin",
+    "crater"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_wasteland_4#0",
+    "batch": "fb_poi_wasteland"
+   }
+  },
+  {
+   "id": "prop_poi_warlords_gate",
+   "kind": "prop",
+   "name": "Warlord'S Gate",
+   "tags": [
+    "warlords",
+    "gate",
+    "poi",
+    "structure",
+    "building",
+    "wasteland",
+    "lair",
+    "welded",
+    "spiked",
+    "plates",
+    "between"
+   ],
+   "desc": "A gate of welded spiked plates between two tyre towers with fire barrels.",
+   "biomes": [
+    "desert",
+    "ruins",
+    "volcano"
+   ],
+   "file": "prop/prop_poi_warlords_gate.webp",
+   "w": 512,
+   "h": 423,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 423,
+      "px": 256,
+      "py": 423
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 20,
+   "hueShare": 0.776,
+   "colors": [
+    "#383437",
+    "#673828",
+    "#775848",
+    "#261a17",
+    "#97462a"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "wasteland",
+    "lair",
+    "gate"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_wasteland_4#0",
+    "batch": "fb_poi_wasteland"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:07:34.675Z"
+}

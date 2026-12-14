@@ -1,0 +1,111 @@
+{
+ "job": "fb_boss_weevil_queen",
+ "group": "fb_bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_weevil_queen",
+   "kind": "boss",
+   "name": "Weevil Queen",
+   "tags": [
+    "weevil",
+    "queen",
+    "beetle",
+    "bug",
+    "grub",
+    "locust",
+    "insect",
+    "boss",
+    "forest",
+    "flying",
+    "giant",
+    "green",
+    "brown",
+    "summon",
+    "charge"
+   ],
+   "desc": "A forest boss, a giant brown weevil beetle queen with a long curved snout, a leaf-green crown and a glossy armoured back; suits summon, charge, spikes attack patterns.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "farm",
+    "village",
+    "jungle",
+    "ruins"
+   ],
+   "file": "boss/bos_weevil_queen.webp",
+   "w": 1319,
+   "h": 956,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 53,
+      "w": 682,
+      "h": 420,
+      "px": 306,
+      "py": 420
+     }
+    ],
+    "tell": [
+     {
+      "x": 684,
+      "y": 0,
+      "w": 614,
+      "h": 473,
+      "px": 215,
+      "py": 473
+     }
+    ],
+    "attack": [
+     {
+      "x": 0,
+      "y": 591,
+      "w": 785,
+      "h": 365,
+      "px": 406,
+      "py": 365
+     }
+    ],
+    "hurt": [
+     {
+      "x": 787,
+      "y": 475,
+      "w": 532,
+      "h": 481,
+      "px": 251,
+      "py": 481
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 22,
+   "hueShare": 0.89,
+   "colors": [
+    "#573627",
+    "#864937",
+    "#a97855",
+    "#867938",
+    "#341d15"
+   ],
+   "roles": [
+    "boss",
+    "insect",
+    "flying",
+    "giant",
+    "summon",
+    "charge",
+    "spikes"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_boss_weevil_queen#0",
+    "batch": "fb_bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:26:34.212Z"
+}

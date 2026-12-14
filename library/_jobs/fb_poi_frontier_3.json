@@ -1,0 +1,148 @@
+{
+ "job": "fb_poi_frontier_3",
+ "group": "fb_poi_frontier",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_livery_stable",
+   "kind": "prop",
+   "name": "Livery Stable",
+   "tags": [
+    "livery",
+    "stable",
+    "poi",
+    "structure",
+    "building",
+    "frontier",
+    "garage",
+    "mount",
+    "workshop",
+    "barn",
+    "open",
+    "door"
+   ],
+   "desc": "A big barn-like livery stable with an open door, a farrier's anvil, a corral and hay.",
+   "biomes": [
+    "desert",
+    "farm"
+   ],
+   "file": "prop/prop_poi_livery_stable.webp",
+   "w": 448,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 512,
+      "px": 224,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.976,
+   "colors": [
+    "#ba5438",
+    "#774728",
+    "#572917",
+    "#f6d7b5",
+    "#c88555"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "frontier",
+    "garage",
+    "stable",
+    "mount",
+    "workshop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_frontier_3#0",
+    "batch": "fb_poi_frontier"
+   }
+  },
+  {
+   "id": "prop_poi_doctors_office",
+   "kind": "prop",
+   "name": "Doctor'S Office",
+   "tags": [
+    "doctors",
+    "office",
+    "poi",
+    "structure",
+    "building",
+    "frontier",
+    "clinic",
+    "doctor",
+    "white",
+    "clapboard",
+    "lamp"
+   ],
+   "desc": "A white clapboard doctor's office with a lamp and a bench on the porch.",
+   "biomes": [
+    "desert",
+    "farm"
+   ],
+   "file": "prop/prop_poi_doctors_office.webp",
+   "w": 399,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 399,
+      "h": 512,
+      "px": 200,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.793,
+   "colors": [
+    "#f8e2cb",
+    "#b67958",
+    "#e7c7aa",
+    "#c8a48a",
+    "#876758"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "frontier",
+    "clinic",
+    "doctor"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_frontier_3#0",
+    "batch": "fb_poi_frontier"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:04:06.362Z"
+}

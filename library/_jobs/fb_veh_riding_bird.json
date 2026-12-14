@@ -1,0 +1,122 @@
+{
+ "job": "fb_veh_riding_bird",
+ "group": "fb_vehicles",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_fb_riding_bird",
+   "kind": "vehicle",
+   "name": "Riding Bird",
+   "tags": [
+    "riding",
+    "bird",
+    "vehicle",
+    "mount",
+    "fantasy",
+    "tropical",
+    "exotic",
+    "white",
+    "giant",
+    "flightless",
+    "long",
+    "strong",
+    "directional"
+   ],
+   "desc": "Mount: giant flightless riding bird with long strong legs, fluffy tan and white feathers, a short hooked beak, a saddle and reins, no rider. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_fb_riding_bird.webp",
+   "w": 1588,
+   "h": 379,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 35,
+      "w": 169,
+      "h": 344,
+      "px": 85,
+      "py": 344
+     },
+     {
+      "x": 171,
+      "y": 47,
+      "w": 251,
+      "h": 332,
+      "px": 126,
+      "py": 332
+     },
+     {
+      "x": 424,
+      "y": 84,
+      "w": 349,
+      "h": 295,
+      "px": 175,
+      "py": 295
+     },
+     {
+      "x": 775,
+      "y": 23,
+      "w": 259,
+      "h": 356,
+      "px": 130,
+      "py": 356
+     },
+     {
+      "x": 1036,
+      "y": 0,
+      "w": 165,
+      "h": 379,
+      "px": 83,
+      "py": 379
+     }
+    ],
+    "top": [
+     {
+      "x": 1203,
+      "y": 208,
+      "w": 385,
+      "h": 171,
+      "px": 193,
+      "py": 86
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 35,
+      "w": 169,
+      "h": 344,
+      "px": 85,
+      "py": 344
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.993,
+   "colors": [
+    "#f5d8b6",
+    "#583629",
+    "#d5975a",
+    "#b77948",
+    "#e5b989"
+   ],
+   "roles": [
+    "mount",
+    "vehicle",
+    "fantasy",
+    "tropical",
+    "bird"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_veh_riding_bird#0",
+    "batch": "fb_vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-14T07:23:55.041Z"
+}

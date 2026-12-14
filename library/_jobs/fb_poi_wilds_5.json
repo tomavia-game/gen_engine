@@ -1,0 +1,137 @@
+{
+ "job": "fb_poi_wilds_5",
+ "group": "fb_poi_wilds",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_sunken_ruin",
+   "kind": "prop",
+   "name": "Sunken Ruin",
+   "tags": [
+    "sunken",
+    "ruin",
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "stone",
+    "tilting",
+    "marsh"
+   ],
+   "desc": "A sunken stone ruin tilting in the marsh with mossy pillars.",
+   "biomes": [
+    "swamp"
+   ],
+   "file": "prop/swamp/prop_poi_sunken_ruin.webp",
+   "w": 479,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 479,
+      "h": 512,
+      "px": 240,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 44,
+   "hueShare": 0.78,
+   "colors": [
+    "#484637",
+    "#b79668",
+    "#786648",
+    "#968828",
+    "#766919"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "ruin"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_wilds_5#0",
+    "batch": "fb_poi_wilds"
+   }
+  },
+  {
+   "id": "prop_poi_miners_tool_hut",
+   "kind": "prop",
+   "name": "Miner'S Tool Hut",
+   "tags": [
+    "miners",
+    "tool",
+    "hut",
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "workshop",
+    "mine",
+    "grindstone",
+    "workbench"
+   ],
+   "desc": "A miner's tool hut with a grindstone, a workbench and an ore cart.",
+   "biomes": [
+    "mountain",
+    "cave"
+   ],
+   "file": "prop/prop_poi_miners_tool_hut.webp",
+   "w": 512,
+   "h": 491,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 491,
+      "px": 256,
+      "py": 491
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.933,
+   "colors": [
+    "#784528",
+    "#472719",
+    "#c4793a",
+    "#967a66",
+    "#a45c2a"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "wilds",
+    "workshop",
+    "mine"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_wilds_5#0",
+    "batch": "fb_poi_wilds"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:04:53.924Z"
+}

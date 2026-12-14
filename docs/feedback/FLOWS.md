@@ -27,7 +27,7 @@ The lead runs it after each merge into the integration branch and before every p
 | revise | E | `apps/web/scripts/revise-flow.mjs` | 3.1 to 3.4: three edits, each announced, the fourth refused, history, no creator area in a fresh browser | listed |
 | controls | D | `apps/web/scripts/controls-flow.mjs` (with its hand-in) | 2.5, 2.6: bindings on the sheet, in the pause menu, saved for everyone, conflicts refused, vehicle rows | asked 07:57 UTC |
 | difficulty | G | to come | 6.3, 6.4: the question on the sheet, the label on the card and play page, the playtest line | asked 07:57 UTC |
-| evals | A | `apps/web/scripts/evals-check.mjs` (with its next hand-in) | 1.3, 1.4: the `/evals` pages with every category and honest empty states | asked 07:57 UTC |
+| evals | A | `apps/web/scripts/evals-check.mjs --base <url> --out <dir>` | 1.3, 1.4: the `/evals` pages with every category and honest empty states, at desktop and phone width | in `scripts/flows.sh` since 08:20 UTC |
 | telemetry | H | `scripts/telemetry-e2e.mjs` (to move) | 7.1, 7.2, 7.5: a batch is sent, the switch stops it, nothing names the player | asked 07:57 UTC |
 | state visuals | B | to come | 2.1, 2.2: damage stages, the blast, the wreck, in three cameras; state visuals in a regional game | asked 07:57 UTC |
 | motion | C | `packages/runtime/scripts/motion-check.mjs --flow` (own harness, with its hand-in) | 2.3, 2.4: measured movement, driving, camera and hit response inside their bands | asked 07:57 UTC |

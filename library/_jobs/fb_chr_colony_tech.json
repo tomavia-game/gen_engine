@@ -1,0 +1,120 @@
+{
+ "job": "fb_chr_colony_tech",
+ "group": "fb_folk_scifi",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_colony_tech",
+   "kind": "character",
+   "name": "Colony Technician",
+   "tags": [
+    "colony",
+    "technician",
+    "npc",
+    "adult",
+    "woman",
+    "scifi",
+    "pedestrian",
+    "tech",
+    "engineer",
+    "future",
+    "teal",
+    "white",
+    "dark",
+    "glowing",
+    "skin"
+   ],
+   "desc": "NPC and passer-by of a scifi open world: an adult woman technician with dark skin in a white and teal jumpsuit with a tool belt and a glowing tablet.",
+   "biomes": [
+    "space_station",
+    "lab",
+    "alien"
+   ],
+   "file": "character/chr_fb_colony_tech.webp",
+   "w": 1011,
+   "h": 334,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 14,
+      "w": 132,
+      "h": 320,
+      "px": 66,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 134,
+      "y": 15,
+      "w": 192,
+      "h": 319,
+      "px": 100,
+      "py": 319
+     },
+     {
+      "x": 328,
+      "y": 15,
+      "w": 194,
+      "h": 319,
+      "px": 96,
+      "py": 319
+     }
+    ],
+    "cast": [
+     {
+      "x": 524,
+      "y": 8,
+      "w": 163,
+      "h": 326,
+      "px": 67,
+      "py": 326
+     },
+     {
+      "x": 689,
+      "y": 0,
+      "w": 148,
+      "h": 334,
+      "px": 72,
+      "py": 334
+     }
+    ],
+    "hurt": [
+     {
+      "x": 839,
+      "y": 15,
+      "w": 172,
+      "h": 319,
+      "px": 99,
+      "py": 319
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 28,
+   "hueShare": 0.734,
+   "colors": [
+    "#dac7a7",
+    "#382519",
+    "#a86535",
+    "#774627",
+    "#476a65"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "scifi"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_colony_tech#0",
+    "batch": "fb_folk_scifi"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:14:21.788Z"
+}

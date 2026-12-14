@@ -1,0 +1,121 @@
+{
+ "job": "fb_chr_inn_host",
+ "group": "fb_folk_haunted",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_inn_host",
+   "kind": "character",
+   "name": "Inn Host",
+   "tags": [
+    "inn",
+    "host",
+    "npc",
+    "adult",
+    "man",
+    "haunted",
+    "pedestrian",
+    "tavern",
+    "spooky",
+    "grey",
+    "heavy",
+    "innkeeper",
+    "bald",
+    "head",
+    "character"
+   ],
+   "desc": "NPC and passer-by of a haunted open world: a heavy adult man innkeeper with a bald head, bushy grey sideburns, a stained grey apron and a lantern.",
+   "biomes": [
+    "haunted",
+    "swamp",
+    "crypt"
+   ],
+   "file": "character/chr_fb_inn_host.webp",
+   "w": 1260,
+   "h": 339,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 19,
+      "w": 187,
+      "h": 320,
+      "px": 79,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 189,
+      "y": 20,
+      "w": 208,
+      "h": 319,
+      "px": 115,
+      "py": 319
+     },
+     {
+      "x": 399,
+      "y": 20,
+      "w": 222,
+      "h": 319,
+      "px": 118,
+      "py": 319
+     }
+    ],
+    "cast": [
+     {
+      "x": 623,
+      "y": 13,
+      "w": 222,
+      "h": 326,
+      "px": 84,
+      "py": 326
+     },
+     {
+      "x": 847,
+      "y": 0,
+      "w": 185,
+      "h": 339,
+      "px": 86,
+      "py": 339
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1034,
+      "y": 20,
+      "w": 226,
+      "h": 319,
+      "px": 120,
+      "py": 319
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.982,
+   "colors": [
+    "#583725",
+    "#a98766",
+    "#eca877",
+    "#87482a",
+    "#f2d5aa"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "haunted",
+    "merchant"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_inn_host#0",
+    "batch": "fb_folk_haunted"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:15:09.493Z"
+}

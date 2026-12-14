@@ -1,0 +1,143 @@
+{
+ "job": "fb_poi_scifi_2",
+ "group": "fb_poi_scifi",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_landing_pad",
+   "kind": "prop",
+   "name": "Landing Pad",
+   "tags": [
+    "landing",
+    "pad",
+    "poi",
+    "structure",
+    "building",
+    "scifi",
+    "dock",
+    "glowing",
+    "round",
+    "edge"
+   ],
+   "desc": "A round landing pad with glowing edge lights and a small shuttle.",
+   "biomes": [
+    "space_station",
+    "alien"
+   ],
+   "file": "prop/prop_poi_landing_pad.webp",
+   "w": 512,
+   "h": 447,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 447,
+      "px": 256,
+      "py": 447
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.841,
+   "colors": [
+    "#967969",
+    "#584946",
+    "#b69885",
+    "#29170a",
+    "#f4bb56"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#9fd8ff"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "scifi",
+    "dock",
+    "landing"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_scifi_2#0",
+    "batch": "fb_poi_scifi"
+   }
+  },
+  {
+   "id": "prop_poi_security_post",
+   "kind": "prop",
+   "name": "Security Post",
+   "tags": [
+    "security",
+    "post",
+    "poi",
+    "structure",
+    "building",
+    "scifi",
+    "station",
+    "blue",
+    "squat",
+    "armoured"
+   ],
+   "desc": "A squat armoured security post with a blue light bar and shutters.",
+   "biomes": [
+    "space_station",
+    "lab"
+   ],
+   "file": "prop/prop_poi_security_post.webp",
+   "w": 512,
+   "h": 500,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 500,
+      "px": 256,
+      "py": 500
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.51,
+   "colors": [
+    "#675a56",
+    "#27170a",
+    "#877a76",
+    "#463b37",
+    "#b59a87"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "scifi",
+    "station",
+    "security"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_scifi_2#0",
+    "batch": "fb_poi_scifi"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:06:49.320Z"
+}

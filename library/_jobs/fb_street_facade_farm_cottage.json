@@ -1,0 +1,77 @@
+{
+ "job": "fb_street_facade_farm_cottage",
+ "group": "fb_street",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_fb_facade_farm_cottage",
+   "kind": "texture",
+   "name": "Farm Cottage Facade",
+   "tags": [
+    "farm",
+    "cottage",
+    "facade",
+    "texture",
+    "seamless",
+    "street",
+    "wall",
+    "building",
+    "storey",
+    "farmhouse",
+    "rustic",
+    "green",
+    "white",
+    "cream",
+    "painted"
+   ],
+   "desc": "Seamless facade texture for farm: a cream painted farmhouse wall: one storey with two small white windows with green shutters and a stone plinth along the bottom.",
+   "biomes": [
+    "farm"
+   ],
+   "file": "texture/farm/tex_fb_facade_farm_cottage.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 36,
+   "hueShare": 0.317,
+   "colors": [
+    "#e9d7ba",
+    "#c8b59a",
+    "#a8a886",
+    "#79838b",
+    "#676967"
+   ],
+   "roles": [
+    "facade",
+    "terrain",
+    "wall",
+    "building",
+    "storey",
+    "farmhouse",
+    "farm",
+    "rustic"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "fb_street_facade_farm_cottage#1",
+    "batch": "fb_street"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-14T07:41:00.988Z"
+}

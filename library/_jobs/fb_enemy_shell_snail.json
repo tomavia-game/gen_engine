@@ -1,0 +1,132 @@
+{
+ "job": "fb_enemy_shell_snail",
+ "group": "fb_enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_shell_snail",
+   "kind": "enemy",
+   "name": "Shell Snail",
+   "tags": [
+    "shell",
+    "snail",
+    "slug",
+    "spiral",
+    "enemy",
+    "forest",
+    "brute",
+    "walker",
+    "shielded",
+    "lobber",
+    "animal",
+    "brown",
+    "huge",
+    "thick",
+    "swirly"
+   ],
+   "desc": "A forest enemy, a huge brown snail with a thick swirly spiral shell and sleepy eyes on stalks; suits the brute, walker, shielded, lobber archetypes.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "farm",
+    "village",
+    "swamp",
+    "jungle",
+    "sewer",
+    "cave",
+    "crystal_cave",
+    "mountain",
+    "dungeon"
+   ],
+   "file": "enemy/enm_shell_snail.webp",
+   "w": 1984,
+   "h": 656,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 4,
+      "w": 373,
+      "h": 320,
+      "px": 176,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 375,
+      "y": 1,
+      "w": 380,
+      "h": 323,
+      "px": 159,
+      "py": 323
+     },
+     {
+      "x": 757,
+      "y": 3,
+      "w": 394,
+      "h": 321,
+      "px": 197,
+      "py": 321
+     }
+    ],
+    "tell": [
+     {
+      "x": 1153,
+      "y": 2,
+      "w": 385,
+      "h": 322,
+      "px": 166,
+      "py": 322
+     }
+    ],
+    "attack": [
+     {
+      "x": 1540,
+      "y": 0,
+      "w": 444,
+      "h": 324,
+      "px": 165,
+      "py": 324
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 326,
+      "w": 379,
+      "h": 330,
+      "px": 163,
+      "py": 330
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.915,
+   "colors": [
+    "#663a24",
+    "#975834",
+    "#3b2412",
+    "#e3ba75",
+    "#b97544"
+   ],
+   "roles": [
+    "animal",
+    "brute",
+    "walker",
+    "shielded",
+    "lobber"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_shell_snail#0",
+    "batch": "fb_enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:29:31.119Z"
+}

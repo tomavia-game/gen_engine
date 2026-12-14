@@ -1,0 +1,141 @@
+{
+ "job": "fb_poi_wasteland_8",
+ "group": "fb_poi_wasteland",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_poi_sinkhole_tunnel",
+   "kind": "prop",
+   "name": "Sinkhole Tunnel",
+   "tags": [
+    "sinkhole",
+    "tunnel",
+    "poi",
+    "structure",
+    "building",
+    "wasteland",
+    "cave",
+    "opening",
+    "old",
+    "rope"
+   ],
+   "desc": "A sinkhole opening into an old tunnel with a rope ladder.",
+   "biomes": [
+    "ruins",
+    "desert"
+   ],
+   "file": "prop/prop_poi_sinkhole_tunnel.webp",
+   "w": 422,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 422,
+      "h": 512,
+      "px": 211,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 33,
+   "hueShare": 0.761,
+   "colors": [
+    "#292928",
+    "#594735",
+    "#876748",
+    "#978829",
+    "#a88558"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "wasteland",
+    "cave",
+    "tunnel"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_wasteland_8#1",
+    "batch": "fb_poi_wasteland"
+   }
+  },
+  {
+   "id": "prop_poi_barge_landing",
+   "kind": "prop",
+   "name": "Barge Landing",
+   "tags": [
+    "barge",
+    "landing",
+    "poi",
+    "structure",
+    "building",
+    "wasteland",
+    "dock",
+    "fishing",
+    "rusted",
+    "tied",
+    "murky"
+   ],
+   "desc": "A rusted barge tied up as a landing on a murky river with a fishing rod rest.",
+   "biomes": [
+    "ruins",
+    "factory"
+   ],
+   "file": "prop/prop_poi_barge_landing.webp",
+   "w": 468,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 468,
+      "h": 512,
+      "px": 234,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.741,
+   "colors": [
+    "#583826",
+    "#b98657",
+    "#864829",
+    "#6a6636",
+    "#797a57"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "wasteland",
+    "dock",
+    "fishing",
+    "barge"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_poi_wasteland_8#1",
+    "batch": "fb_poi_wasteland"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:08:05.178Z"
+}

@@ -1,0 +1,130 @@
+{
+ "job": "fb_enemy_stone_statue",
+ "group": "fb_enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_stone_statue",
+   "kind": "enemy",
+   "name": "Stone Statue",
+   "tags": [
+    "stone",
+    "statue",
+    "gargoyle",
+    "enemy",
+    "castle",
+    "shielded",
+    "guard",
+    "ambusher",
+    "construct",
+    "grey",
+    "glowing",
+    "veiled",
+    "hooded",
+    "monster"
+   ],
+   "desc": "A castle enemy, a veiled grey stone statue in a hooded robe with mossy cracks and faintly glowing eyes; suits the shielded, guard, ambusher archetypes.",
+   "biomes": [
+    "castle",
+    "dungeon",
+    "village",
+    "city",
+    "ruins",
+    "temple",
+    "crypt",
+    "library"
+   ],
+   "file": "enemy/enm_stone_statue.webp",
+   "w": 1324,
+   "h": 259,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 186,
+      "h": 259,
+      "px": 84,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 188,
+      "y": 2,
+      "w": 191,
+      "h": 257,
+      "px": 81,
+      "py": 257
+     },
+     {
+      "x": 381,
+      "y": 5,
+      "w": 197,
+      "h": 254,
+      "px": 99,
+      "py": 254
+     }
+    ],
+    "tell": [
+     {
+      "x": 580,
+      "y": 1,
+      "w": 233,
+      "h": 258,
+      "px": 110,
+      "py": 258
+     }
+    ],
+    "attack": [
+     {
+      "x": 815,
+      "y": 5,
+      "w": 278,
+      "h": 254,
+      "px": 96,
+      "py": 254
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1095,
+      "y": 2,
+      "w": 229,
+      "h": 257,
+      "px": 111,
+      "py": 257
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.743,
+   "colors": [
+    "#a68a77",
+    "#685757",
+    "#c6a788",
+    "#473a38",
+    "#8a7458"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#ffa040"
+   },
+   "roles": [
+    "construct",
+    "shielded",
+    "guard",
+    "ambusher"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_stone_statue#0",
+    "batch": "fb_enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:28:43.371Z"
+}

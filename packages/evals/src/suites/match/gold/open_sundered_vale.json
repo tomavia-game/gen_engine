@@ -1,0 +1,339 @@
+{
+ "game": "open_sundered_vale",
+ "labelledBy": "agent, from library descriptions",
+ "eras": [
+  "fantasy",
+  "medieval"
+ ],
+ "biomes": [
+  "meadow",
+  "swamp",
+  "mountain",
+  "cave",
+  "crystal_cave",
+  "volcano",
+  "forest",
+  "autumn_woods",
+  "farm",
+  "village",
+  "snow",
+  "ruins",
+  "haunted",
+  "crypt",
+  "dungeon",
+  "castle",
+  "jungle",
+  "desert"
+ ],
+ "slots": {
+  "player": {
+   "ok": [
+    "chr_ranger_girl",
+    "chr_dwarf_miner"
+   ],
+   "why": "A young settler in a green hooded coat: the ranger in a green hooded cloak; the stout dwarf miner fits a stout worker. Mages, witches and animals are other characters."
+  },
+  "enemy:gloomling": {
+   "ok": [
+    "enm_m_shadow_imp",
+    "enm_shadow_imp"
+   ],
+   "why": "A small shadow creature with glowing eyes: the shadow imps."
+  },
+  "enemy:mire_wisp": {
+   "ok": [
+    "enm_m_bog_wisp"
+   ],
+   "why": "Exact match: sickly green will-o-wisp with a trailing tail."
+  },
+  "enemy:stone_beetle": {
+   "ok": [
+    "enm_acorn_beetle",
+    "enm_rock_crab"
+   ],
+   "why": "A rock-shelled beetle: the only beetle that charges; the boulder-shelled crab has the rock shell."
+  },
+  "enemy:delve_crawler": {
+   "ok": [
+    "enm_cave_spider",
+    "enm_glow_worm"
+   ],
+   "why": "No centipede; a many-legged cave crawler (spider) or a cave worm are closest."
+  },
+  "enemy:ash_hound": {
+   "ok": [
+    "enm_m_ash_hound"
+   ],
+   "why": "Exact match: lean grey hound with smouldering fur."
+  },
+  "enemy:ember_imp": {
+   "ok": [
+    "enm_fire_imp"
+   ],
+   "why": "Exact match in look: little red imp with fire."
+  },
+  "proj:ember_imp": {
+   "ok": [
+    "prj_fireball"
+   ],
+   "why": "A tossed coal reads as a fireball."
+  },
+  "enemy:spire_sentinel": {
+   "ok": [
+    "enm_obsidian_brute",
+    "enm_shadow_knight",
+    "enm_armored_jailer"
+   ],
+   "why": "An obsidian statue knight: the obsidian golem with lava cracks; a dark knight or armoured guard fits the knight form."
+  },
+  "boss:hollow_king": {
+   "ok": [
+    "bos_m_hollow_king"
+   ],
+   "why": "Exact match: hollow blackened bronze armour with a glowing chest."
+  },
+  "proj:hollow_king": {
+   "ok": [
+    "prj_fireball"
+   ],
+   "why": "A fire projectile from a fantasy boss: the fireball, not rockets or lasers."
+  },
+  "npc:bramble": {
+   "ok": [],
+   "why": "No scarecrow in the shortlist."
+  },
+  "npc:ottoline": {
+   "ok": [
+    "npc_ghost_lady",
+    "npc_ghost_sailor",
+    "chr_ghost_kid"
+   ],
+   "why": "A translucent ghost: any ghost; the lantern ghost fits the candle."
+  },
+  "item:oak_log": {
+   "ok": [
+    "itm_log"
+   ],
+   "why": "Exact match: a short log."
+  },
+  "item:plank": {
+   "ok": [
+    "itm_plank"
+   ],
+   "why": "Exact match: stack of planks."
+  },
+  "item:fiber": {
+   "ok": [
+    "itm_fibre_bundle"
+   ],
+   "why": "Exact match: bundle of grass fibre."
+  },
+  "item:stone": {
+   "ok": [
+    "itm_stone_chunk"
+   ],
+   "why": "Exact match: grey stone chunk."
+  },
+  "item:coal": {
+   "ok": [
+    "itm_coal"
+   ],
+   "why": "Exact match: lump of coal."
+  },
+  "item:iron_ore": {
+   "ok": [
+    "itm_iron_ore"
+   ],
+   "why": "Exact match: rust-red ore chunk."
+  },
+  "item:iron_ingot": {
+   "ok": [
+    "itm_iron_ingot"
+   ],
+   "why": "Exact match: iron bar."
+  },
+  "item:sunstone": {
+   "ok": [
+    "itm_sunstone"
+   ],
+   "why": "Exact match: glowing orange crystal."
+  },
+  "item:berries": {
+   "ok": [
+    "itm_red_berries"
+   ],
+   "why": "Exact match: handful of red berries."
+  },
+  "item:wood_axe": {
+   "ok": [
+    "itm_wooden_axe"
+   ],
+   "why": "Exact match; other tiers of axe would mislabel the tier."
+  },
+  "item:wood_pick": {
+   "ok": [
+    "itm_wooden_pick"
+   ],
+   "why": "Exact match; other tiers would mislabel the tier."
+  },
+  "item:stone_axe": {
+   "ok": [
+    "itm_stone_axe"
+   ],
+   "why": "Exact match."
+  },
+  "item:stone_pick": {
+   "ok": [
+    "itm_stone_pick"
+   ],
+   "why": "Exact match."
+  },
+  "item:iron_pick": {
+   "ok": [
+    "itm_iron_pick"
+   ],
+   "why": "Exact match."
+  },
+  "item:sword_item": {
+   "ok": [
+    "itm_iron_sword"
+   ],
+   "why": "Exact match: plain iron sword."
+  },
+  "item:sunkey": {
+   "ok": [
+    "itm_sunkey"
+   ],
+   "why": "Exact match: iron key set with a sunstone."
+  },
+  "item:plank_wall_item": {
+   "ok": [
+    "itm_plank"
+   ],
+   "why": "Planks read as a plank wall block."
+  },
+  "item:cobble_wall_item": {
+   "ok": [
+    "itm_brick"
+   ],
+   "why": "No cobblestone; a brick reads as a wall block. Claws and glass do not."
+  },
+  "item:workbench_item": {
+   "ok": [],
+   "why": "No workbench: only tools, planks and keys."
+  },
+  "item:furnace_item": {
+   "ok": [],
+   "why": "No furnace: only stone tools and stones."
+  },
+  "item:anvil_item": {
+   "ok": [],
+   "why": "No anvil: only iron tools, a helmet and an ingot."
+  },
+  "item:bed_item": {
+   "ok": [],
+   "why": "No bed: only planks, tools and keys."
+  },
+  "item:torch_item": {
+   "ok": [
+    "itm_torch_stick"
+   ],
+   "why": "Exact match: wooden torch."
+  },
+  "item:raw_venison": {
+   "ok": [
+    "itm_raw_meat"
+   ],
+   "why": "Exact match: raw red meat."
+  },
+  "item:roast_venison": {
+   "ok": [
+    "itm_roast_leg",
+    "itm_roast_meat"
+   ],
+   "why": "Roasted meat on the bone."
+  },
+  "item:wheat": {
+   "ok": [
+    "itm_wheat_bundle"
+   ],
+   "why": "Exact match: bundle of wheat."
+  },
+  "item:wheat_seeds": {
+   "ok": [
+    "itm_wheat_seed_pouch",
+    "itm_seed_pouch_2"
+   ],
+   "why": "A small pouch of seeds; the grain pouch is exact."
+  },
+  "item:milk": {
+   "ok": [
+    "itm_milk_pail"
+   ],
+   "why": "Exact match: wooden pail of milk."
+  },
+  "item:fishing_rod": {
+   "ok": [],
+   "why": "No fishing rod: only axes, picks and shovels."
+  },
+  "item:raw_trout": {
+   "ok": [
+    "itm_raw_fish"
+   ],
+   "why": "Exact match: raw silver fish."
+  },
+  "item:grilled_trout": {
+   "ok": [
+    "itm_fish_skewer",
+    "itm_grilled_fish"
+   ],
+   "why": "Grilled fish; the one on a stick is exact."
+  },
+  "item:campfire_item": {
+   "ok": [],
+   "why": "No campfire: a ring, a log and stone tools."
+  },
+  "item:sun_coin": {
+   "ok": [
+    "itm_bronze_coin",
+    "itm_sun_medallion"
+   ],
+   "why": "A worn bronze coin; the golden sun medallion carries the sun."
+  },
+  "item:miners_note": {
+   "ok": [
+    "itm_folded_note",
+    "itm_torn_page"
+   ],
+   "why": "A paper note."
+  },
+  "item:forge_note": {
+   "ok": [
+    "itm_torn_page",
+    "itm_folded_note"
+   ],
+   "why": "A torn page is exact; a folded note is close."
+  },
+  "weapon:fists": {
+   "ok": [],
+   "why": "Bare fists: every candidate is a held weapon."
+  },
+  "weapon:iron_sword": {
+   "ok": [
+    "wpn_steel_shortsword"
+   ],
+   "why": "A plain metal sword with a leather grip; flame, ice and laser blades are other weapons."
+  },
+  "weapon:sling": {
+   "ok": [],
+   "why": "No sling: swords, guns and crossbows."
+  },
+  "proj:sling": {
+   "ok": [
+    "prj_bullet",
+    "prj_candy_shot"
+   ],
+   "why": "A sling throws a small round shot; a round projectile reads right. Bombs and boomerangs do not."
+  }
+ }
+}

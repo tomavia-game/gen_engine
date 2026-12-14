@@ -1,0 +1,124 @@
+{
+ "job": "fb_enemy_burrow_mound",
+ "group": "fb_enemies",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_burrow_mound",
+   "kind": "enemy",
+   "name": "Burrow Mound",
+   "tags": [
+    "burrow",
+    "mound",
+    "dirt",
+    "mud",
+    "nest",
+    "anthill",
+    "enemy",
+    "forest",
+    "spawner",
+    "construct",
+    "brown",
+    "dark",
+    "hole",
+    "monster"
+   ],
+   "desc": "A forest enemy, a brown dirt mound with a dark hole on top, pebbles and tiny ants crawling out; suits the spawner archetype.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "farm",
+    "village",
+    "desert",
+    "ruins",
+    "temple"
+   ],
+   "file": "enemy/enm_burrow_mound.webp",
+   "w": 1859,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 22,
+      "w": 343,
+      "h": 295,
+      "px": 139,
+      "py": 295
+     }
+    ],
+    "walk": [
+     {
+      "x": 345,
+      "y": 24,
+      "w": 356,
+      "h": 293,
+      "px": 145,
+      "py": 293
+     },
+     {
+      "x": 703,
+      "y": 23,
+      "w": 359,
+      "h": 294,
+      "px": 167,
+      "py": 294
+     }
+    ],
+    "tell": [
+     {
+      "x": 1064,
+      "y": 0,
+      "w": 353,
+      "h": 317,
+      "px": 154,
+      "py": 317
+     }
+    ],
+    "attack": [
+     {
+      "x": 1419,
+      "y": 31,
+      "w": 440,
+      "h": 286,
+      "px": 138,
+      "py": 286
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 319,
+      "w": 342,
+      "h": 321,
+      "px": 147,
+      "py": 321
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.931,
+   "colors": [
+    "#a86636",
+    "#774725",
+    "#351b09",
+    "#c68548",
+    "#987559"
+   ],
+   "roles": [
+    "construct",
+    "spawner"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_enemy_burrow_mound#1",
+    "batch": "fb_enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:57:58.980Z"
+}
