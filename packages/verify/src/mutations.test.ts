@@ -560,6 +560,23 @@ const cases: Case[] = [
     want: [{ code: "object.story_door_ungated", severity: "warn" }],
   },
   {
+    // #64: an item's text says to show it to someone whose conversation has no line for it.
+    name: "a clue the text says to show to someone who has no line for it", fixture: L,
+    mutate: (s) => {
+      const npc = s.npcs.find((n) => n.dialogue)!;
+      s.items[0]!.desc = `A torn note. Show it to ${npc.name}.`;
+    },
+    want: [{ code: "item.show_unbuilt", severity: "warn", path: "items[0].desc" }],
+  },
+  {
+    // #105: a top-view game hands out swim with no gate that asks for it: no water is laid.
+    name: "swim granted with no gate that needs it", fixture: L,
+    mutate: (s) => {
+      s.items.push({ ...s.items[0]!, id: "cork_vest", name: "Cork Vest", kind: "ability", ref: "swim" });
+    },
+    want: [{ code: "ability.unneeded", severity: "warn" }],
+  },
+  {
     name: "main stage behind a gate nothing opens", fixture: E,
     mutate: (s) => {
       // A quest item: the generator never scatters those, so the spec's count is exact.

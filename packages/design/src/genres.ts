@@ -708,7 +708,7 @@ export const GENRE_RECIPES: readonly GenreRecipe[] = [
       upgrades: ["max_hp"],
       note: "Progress is story state: flags, people helped, items delivered.",
     },
-    quests: { objectives: ["talk", "deliver", "reach", "choice", "defeat"], shapes: ["Main: an errand chain that turns halfway.", "Side: two small errands that reveal characters.", "Choice: one dialogue decision echoed in the boss fight and ending."] },
+    quests: { objectives: ["talk", "deliver", "reach", "choice", "defeat"], shapes: ["Main: an errand chain that turns halfway.", "Side: two small errands that reveal characters.", "Choice: one dialogue decision echoed in the boss fight and ending.", "Mystery: each suspect states a claim; a clue found elsewhere says who to show it to; in that suspect's conversation a start that needs the clue plays their admission and sets a caught flag; the final choice reads the caught flags."] },
     minutes: [10, 20],
     difficulty: "relaxed",
     death: "respawn",

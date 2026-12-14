@@ -220,6 +220,8 @@ Group entries under the area headings below, in issue order. An issue that stays
 - **Check:** `packages/verify/src/waves-study.test.ts` ("quest.unguarded"), mutation case "a defend game with nothing to defend".
 - **Round C:**
 
+- **Story games (gen-detective-1, a run on 2026-12-14, no issue number):** a detective game written with four places, seven people and an accusation shipped as the spine (2 places, 1 person, "talk -> reach"). The core now includes the story (`storyCoreOf` in `stages/core.ts`; code constants `STORY_CORE`): when the winning quest ends in a `choice`, a result without one has lost the core, and so has one whose winning quest keeps under half its stages; when the game has a cast (four or more people with conversations, or a `min_npcs` line), a result with fewer than half of them has lost it. The job then fails with "We could not make the conversations with all seven people and the final choice work, so we stopped instead of giving you a walk through two places. Try again, or ask for fewer people." Check: `packages/pipeline/src/stages/story-core.test.ts` on the stored sections (`stages/testdata/gen-detective-1.json`) with a fake verifier where only the spine passes.
+
 ### #67: The ladder's "open" removes every lock and leaves the keys, plates and text behind
 - **Seen in:** drowned-archive, round A; severity major; area pipeline
 - **Symptom:** "push bookcases onto floor plates, find brass keys": after the ladder no door takes a key, six chests still hold Brass and Vault Keys, the one plate opens a door that opens by hand, and the text still promises the locks.
@@ -250,6 +252,30 @@ Group entries under the area headings below, in issue order. An issue that stays
 - **Root cause:** nothing compared the bots' measured play time with `meta.minutes`, before or after the ladder (`verifyAndRepair`, `packages/pipeline/src/stages/repair.ts`); `playtest.region_trivial` is an info note about one region, and the ladder's cuts shorten a game with no check of what is left.
 - **Fix:** `stages/pace.ts` (`paceShort`), called where the regional result is finished: the mid bot's median won time, scaled by `PACE.personPerMidBot` (new, additive, in `@gen/spec` tuning; no bot-to-person factor existed: the human profiles' `timeFactor` is a patience ceiling, not a scale), under `PACE.shortShare` of `meta.minutes` adds the warning `pace.short` and the creator line "The game is shorter than asked: about N minutes for a first play, against the M minutes you chose." Warning only; not yet used to send the game back for content before the ladder.
 - **Check:** `packages/pipeline/src/stages/pace.test.ts`: both shipped bundles with the study's measured bot times are reported (with the exact creator line); a game near its length, an unwon game and an open world are not.
+- **Round C:**
+
+### #64: No way to show a clue to a suspect
+- **Seen in:** hotel-heron, round A; severity major; area pipeline
+- **Symptom:** "catch people in lies by showing them what I found": the Wet Ticket ("Show it to Captain Holt") and the Ledger Page ("Show it to Mr. Finch") can be shown to no one; Holt only says "Show me the Wet Ticket if you think I lied."
+- **Root cause:** the engine has every part of the idiom (a dialogue start or choice gated on `has_item`, a `set_flag`, flag objectives and gates), but neither the recipe nor the authoring schema names it, so the model writes the promise into item text and builds nothing; no check compares an item's "show it to X" with X's conversation.
+- **Fix:** compile repair `packages/pipeline/src/compile/clues.ts` (`buildClueShowing`, regional games): for an item whose text says "Show it to X" with no deliver stage to X and no `has_item` gate in X's conversation, X's conversation gets a first start, played once while the player holds the item, with X's own unreachable line naming the item when the model wrote one, else a plain admission, setting `caught_<x>`; when X has no conversation the sentence is dropped from the item text. Static warning `item.show_unbuilt` (`packages/verify/src/clues.ts`). The pattern card and the recipe change are prompt changes held for the coordinated re-record (see the stream log); the guide wording is unchanged (a gated talk is not a stage).
+- **Check:** `packages/pipeline/src/compile/clues.test.ts` on the shipped hotel-heron spec: verify warns for both clues; after the repair Holt and Finch each have a start gated on holding their clue and not yet caught, which sets the flag, with no new static error; the sentence is dropped when the person has no conversation. Mutation case in `packages/verify/src/mutations.test.ts`.
+- **Round C:**
+
+### #106: "Rescue" is a conversation; the rescued stay in the dungeon
+- **Seen in:** drowned-archive, round A; severity minor; area pipeline
+- **Symptom:** the three rescue stages are talks; afterwards each scribe stays where they were, Ivo says "I was fine on my own", and the win says "Pell, Ivo and Wren are safe".
+- **Root cause:** the regional objective set has no escort or free objective (`escort` is open-world only in `packages/spec/src/vocab.ts`) and nothing in the sim moves a person after their stage; the model writes "Free Pell" as a `talk` stage and compile accepts the wording.
+- **Fix:** text only for now: compile repair `packages/pipeline/src/compile/rescue.ts` (`honestRescues`, regional games): a talk stage whose text says rescue, free or save, for a person outside the start region, reads "Find <name> in <place>", and a sentence of the win text or of that person's lines that says they went home or got back is dropped. Not done, written up for a later change: an optional NPC field in `packages/spec/src/spec.ts`, `after?: { quest: string; stage: number; region: string; at: string }` ("once stage `stage` of `quest` has passed, this person stands at landmark `at` of `region`"), placed by worldgen in both regions and shown by the sim in the right one from the quest state when an area is built or entered (deterministic, no teleport in view), the guide sending the player to where they now stand, and compile filling it for rescue talk stages.
+- **Check:** `packages/pipeline/src/compile/rescue.test.ts` on the shipped drowned-archive spec: "Free Pell in the Upper Stacks" becomes "Find Pell in Upper Stacks"; a win sentence and a line claiming a return are dropped; games without a rescue are unchanged.
+- **Round C:**
+
+### #105: The flooded archive has no water
+- **Seen in:** drowned-archive, round A; severity minor; area pipeline (worldgen, verify)
+- **Symptom:** the text says the water keeps rising and Ivo hands over a Cork Vest "so you can swim there"; the Drowned Stacks and the Ink Vault have no water at all.
+- **Root cause:** in top view the generator lays water only for a `swim` ability gate on a connection (`packages/worldgen/src/top/overworld.ts`, `crossing`; `top_dungeon` lays none at all), and a `teach swim` beat or an item that grants swim makes none; with the swim gate gone (removed by `open` on the ladder, or never written), the world has nothing to swim in, and nothing checked that a granted ability is ever needed.
+- **Fix:** static warning `ability.unneeded` (`packages/verify/src/unneeded.ts`): a top-view game that grants `swim` (by item or at the start) or promises `dash` by an item, with no gate that asks for it. The generator change is not made: water in `top_dungeon` would be a new room feature (a channel across a chamber for a `teach swim` beat when the spec grants and gates swim), which changes the built world of every stored top-dungeon game that has such a beat and the golden hashes, so it needs its own change with a flag for new games only.
+- **Check:** `packages/verify/src/unneeded.test.ts` (the shipped drowned-archive spec warns for the Cork Vest; no fixture warns) and a mutation case in `packages/verify/src/mutations.test.ts`.
 - **Round C:**
 
 ## verify

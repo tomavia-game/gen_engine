@@ -16,7 +16,7 @@ import { PipelineError } from "../errors";
 import { sealFinale } from "../compile/open/seals";
 import { bareRegionsFix, blocking, bossFix, classify, countFix, finalBoss, layoutFix, openFix, plainFix, regionFix, regionOf, seedFix, spineFix, trimFix, trimFixKeeping, verdict, weaponFix, type Fix } from "./fixes";
 import { refreshText } from "../text/stale";
-import { coreFailureReason, coreLost, coreOf, hasCore } from "./core";
+import { coreFailureReason, coreLost, coreOf, hasCore, STORY_LOSS, storyFailureReason } from "./core";
 import { creatorChanges } from "./changes";
 import { paceShort } from "./pace";
 import { namedRenames, type NameChange } from "./changes-lost";
@@ -388,6 +388,8 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
     // The core of the request (stages/core.ts, #38): what every rung keeps, and what a rung's result may not lose.
     const core = coreOf(authored, run.axes);
     const coreRefused: string[] = [];
+    // Places of the last refused rung that lost the story (the reason names what it would have shipped).
+    let storyPlaces: number | null = null;
     const steps: { fix: Fix; seeds: number; note: string }[] = [
       { fix: elements ? trimFixKeeping(isLibraryBehavior, core) : hasCore(core) ? trimFixKeeping(undefined, core) : trimFix, seeds: 2, note: "Leaving out optional extras" },
       ...(stuckHere.length ? [{ fix: openRegionsFix(stuckHere), seeds: 2, note: "Opening the locked ways where the test player got stuck" }] : []),
@@ -423,6 +425,7 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
       const lost = coreLost(core, clean.spec);
       if (lost.length) {
         coreRefused.push(`${step.fix.name.split(":")[0]}: ${lost.join("; ")}`);
+        if (lost.some((l) => STORY_LOSS.test(l))) storyPlaces = clean.spec.regions.length;
         ladder.fixes.push(`${step.fix.name}: not played, structure.core_lost (${lost.join("; ")})`);
         continue;
       }
@@ -454,7 +457,8 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
       const left = blocking(v.report);
       const fb = finalBoss(v.spec);
       const bossOnly = left.length > 0 && left.every((i) => classify(i) === "boss");
-      const reason = coreFailureReason(core, authored, bossOnly && fb ? (v.spec.bosses.find((b) => b.id === fb)?.name ?? "") : "");
+      const reason = (storyPlaces !== null ? storyFailureReason(core, storyPlaces) : null)
+        ?? coreFailureReason(core, authored, bossOnly && fb ? (v.spec.bosses.find((b) => b.id === fb)?.name ?? "") : "");
       const e = new PipelineError(reason);
       e.detail = {
         spec: v.spec, ladder: { ...ladder, codes: [...ladder.codes] }, code: "structure.core_lost", reason, tried: [...ladder.steps],
