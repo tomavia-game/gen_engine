@@ -148,6 +148,12 @@ async function verifyStatic(run: Run, spec: GameSpec) {
 
 /** Rough wall-clock cost of one full verification (static, playtests, injection, balance), with margin. */
 export const FULL_VERIFY_MS = REGIONAL_BUDGET.fullVerifyMs;
+/**
+ * Below this much time left a regional game ships on its static checks alone. Deliberately NOT fullVerifyMs: that
+ * grew to plan rungs that include the human stage, and a game without a boss still verifies in a few seconds, so
+ * the decision to skip the playtests keeps the threshold it had before the human stage existed.
+ */
+export const STATIC_ONLY_MS = 20_000;
 /** The human stage always gets at least this much clock: less cannot measure one fight, and what it cuts is only reported. */
 const HUMAN_CLOCK_FLOOR_MS = 8_000;
 
@@ -296,7 +302,7 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
 
   /* ------------------------------------------------ full verification */
   // Open worlds always play: their story-mission playtests are the product's promise, so their time is reserved.
-  if (!spec.open && !run.deadline.has(FULL_VERIFY_MS)) {
+  if (!spec.open && !run.deadline.has(STATIC_ONLY_MS)) {
     if (blockingErrors(v.report).some((i) => i.code !== "checklist.fail")) {
       ladder.path = "failed";
       const e = new PipelineError("We couldn't make that game playable this time. Please try again, or try a slightly different idea.");

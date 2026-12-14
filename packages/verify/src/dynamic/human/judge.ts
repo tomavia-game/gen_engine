@@ -39,6 +39,9 @@ export function judgeBoss(ref: string, all: HumanFight[], pass: HumanPass, limit
   let verdict: HumanVerdict = "ok";
   if (wonShare < pass.winShare || tries > pass.tries[1] || (wins.length > 0 && seconds > pass.seconds[1] * 1.5)) verdict = "hard";
   else if (tries < pass.tries[0] || (firstTryShare === 1 && mean(wins.map((a) => a.hpLostPct)) < pass.trivialHpLost)) verdict = "trivial";
+  // A chain is only ever cut after a lost attempt (a win ends it), so every cut chain is a seed that had not won.
+  // Dropping them leaves mostly winners: what remains may say "too hard" (the cut seeds only agree), never "fine".
+  if (verdict !== "hard" && all.some((f) => f.cut && !f.won)) verdict = "unproven";
   const split = splitOf(fights);
   const total = split.boss + split.summons + split.arena + split.world;
   return {
