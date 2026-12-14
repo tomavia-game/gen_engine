@@ -113,8 +113,8 @@ try {
   const frames = {};
 
   /** One visit: load the play page, play with scripted keys for `seconds`, leave. Returns the median frame interval. */
-  async function visit(label, { seconds, contextOptions = {}, before, during }) {
-    const context = await browser.newContext({ viewport: { width: 960, height: 600 }, ...contextOptions });
+  async function visit(label, { seconds, contextOptions = {}, before, during, idle = false }) {
+    const context = await browser.newContext({ viewport: { width: 640, height: 400 }, ...contextOptions });
     const page = await context.newPage();
     const posts = [];
     page.on("request", (r) => {
@@ -125,7 +125,7 @@ try {
     await page.goto(`${base}/g/${gameId}`, { waitUntil: "domcontentloaded" });
     await page.waitForSelector("[data-gen-player] canvas", { timeout: 180_000 });
     const notice = await page.evaluate(() => document.body.innerText.includes("anonymous play data"));
-    await page.locator("[data-gen-player]").click({ position: { x: 480, y: 300 } }).catch(() => {});
+    await page.locator("[data-gen-player]").click({ position: { x: 320, y: 200 } }).catch(() => {});
     const mode = () => page.evaluate(() => document.querySelector("[data-gen-player]")?.__genPlayer?.state?.mode ?? "none");
     // Through the title and intro screens.
     for (let i = 0; i < 60 && (await mode()) !== "playing"; i++) {
@@ -149,14 +149,26 @@ try {
     const t0 = Date.now();
     let step = 0;
     while (Date.now() - t0 < seconds * 1000) {
-      // Walk right with jumps and attacks, sometimes back: enough to move, fight and fall.
-      const dir = step % 7 === 6 ? "ArrowLeft" : "ArrowRight";
-      await page.keyboard.down(dir);
-      await sleep(350);
-      await page.keyboard.press(step % 2 ? "Space" : "KeyZ");
-      await page.keyboard.press("KeyX");
-      await sleep(350);
-      await page.keyboard.up(dir);
+      if (idle) {
+        // A player who does not know what to do: stands still, so "stuck" must be reported.
+        await sleep(700);
+      } else {
+        // Head for where the guide points (as a player reading the tracker would), jumping and
+        // attacking on the way; now and then a step back, so the path is not a straight line.
+        const to = await page.evaluate(() => {
+          const s = document.querySelector("[data-gen-player]")?.__genPlayer?.state;
+          const me = s?.entities.find((e) => e.id === s.player.entity);
+          const g = s?.guide?.target;
+          return me && g ? Math.sign(g.x - me.x) : 1;
+        });
+        const dir = step % 9 === 8 ? (to >= 0 ? "ArrowLeft" : "ArrowRight") : to >= 0 ? "ArrowRight" : "ArrowLeft";
+        await page.keyboard.down(dir);
+        await sleep(350);
+        await page.keyboard.press(step % 2 ? "Space" : "KeyZ");
+        await page.keyboard.press("KeyX");
+        await sleep(350);
+        await page.keyboard.up(dir);
+      }
       if (during) await during(page, step, (Date.now() - t0) / 1000);
       step++;
     }
@@ -181,7 +193,10 @@ try {
   for (let s = 1; s <= SESSIONS; s++) {
     const n0 = batches().length;
     const r = await visit(`play ${s}`, {
-      seconds: SECONDS,
+      seconds: s === SESSIONS ? SECONDS * 3 : SECONDS,
+      // The last visit plays for a while and then stands still for good.
+      idle: false,
+      ...(s === SESSIONS ? { during: async (page, step) => (step === 30 ? void (await sleep(SECONDS * 2400)) : undefined) } : {}),
       // The second visit opens "What now?" once and hides the tab once, as a player might.
       during:
         s === 2
@@ -208,6 +223,7 @@ try {
   check((kinds.stage ?? 0) >= SESSIONS, "stage starts recorded");
   check((kinds.quit ?? 0) >= SESSIONS, "a quit per session when the page was left");
   check((kinds.help ?? 0) >= 1, "the What now? help was recorded");
+  check((kinds.stuck ?? 0) >= 1, "a spell without progress was recorded as stuck");
   check(stored.some((b) => b.grid?.length), "position grids recorded");
   check(stored.some((b) => b.acts && Object.keys(b.acts).length), "action counts recorded");
   check(stored.some((b) => b.fps), "frame-rate buckets recorded");
@@ -216,7 +232,11 @@ try {
 
   // ------------------------------------------------------------ the off switch and do-not-track
   let n0 = batches().length;
-  frames.off = await visit("switched off", { seconds: Math.min(SECONDS, 45), before: () => localStorage.setItem("gx.telemetry", "off") });
+  frames.off = await visit("switched off", { seconds: Math.min(SECONDS, 45), before: () => {
+      try {
+        localStorage.setItem("gx.telemetry", "off");
+      } catch {}
+    } });
   check(batches().length === n0 && frames.off.posts === 0, "nothing is sent with the pause-menu switch off");
   n0 = batches().length;
   const dnt = await visit("do-not-track", { seconds: 12, before: () => Object.defineProperty(Navigator.prototype, "doNotTrack", { get: () => "1" }) });
