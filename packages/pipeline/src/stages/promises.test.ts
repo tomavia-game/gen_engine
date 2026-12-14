@@ -359,15 +359,19 @@ describe("no fighting through the regional ladder (dungeon_crawler)", () => {
     expect(coreOf(peaceBase(crawler()), axes).regions["marsh_road"]).toBeUndefined();
   });
 
-  it("the first rungs fail and the third is reached: rungs are played, and no line blames the fights", async () => {
+  it("a rung is played and lost, the rung that settles the situation is won, and no line blames the fights", async () => {
     const was = play.regional;
-    // Full runs before the ladder: the first verify and the two boss rounds; then two seeds per rung.
-    // The bot loses until the first run of the third rung that is played.
-    let calls = 0;
-    play.regional = () => ++calls >= 8;
+    // The situation, not a count of bot runs: the bot loses while the Marsh Road is still the large open
+    // overworld, which only the layouts rung (fixes.ts, layoutFix) turns into a medium dungeon. The rung before
+    // it (leaving out extras) is played on its two seeds and lost; the layouts rung is won. Peace took the
+    // road's fight out, and no rung is refused for it (core_lost).
+    const wide = (s: GameSpec) => s.regions.some((r) => r.layout === "top_overworld" || r.size === "L");
+    play.regional = (s) => !wide(s);
     try {
       const r = await ladder(crawler(), "none", axes);
-      expect(r.ladder.steps.length, JSON.stringify(r.ladder.runs)).toBe(3);
+      expect(r.ladder.steps, JSON.stringify(r.ladder.runs)).toEqual(["trim", "layouts"]);
+      expect(r.ladder.runs.filter((x) => /^trim/.test(x) && /lost/.test(x)).length).toBe(2);
+      expect(wide(r.spec)).toBe(false);
       expect(r.ladder.fixes.filter((f) => /core_lost/.test(f) && /fight|waves/.test(f))).toEqual([]);
       expect(fightsIn(r.spec)).toEqual([]);
       expect(r.changes[0]).toMatch(/^You asked for no fighting; the game has none/);
