@@ -63,4 +63,20 @@ An independent read of `git diff 5f7e558c 36696539 -- packages/spec` (2026-12-14
 | The state rows `vehicle.damaged` and `vehicle.critical` are `vehicle.dented` and `vehicle.smoking` | None | Two dead keys for the old ids remain in `packages/runtime/src/presentation/coverage.ts`; they break nothing and go at the next change there |
 | A clash between two actions is counted only when they share a context (on foot, in a vehicle, building) | None | Accepts more sets and rejects none that passed |
 
-Changed since this pass and read by the lead at each merge: nothing yet. The tips that follow it (the open-world, difficulty and regional follow-ups) are checked the same way before the push.
+## Third pass: 36696539 to the Milestone 1 tree
+
+Read by the lead at each merge (`git diff 36696539 <head> -- packages/spec`), and by the independent reader of code review 5, part g. Only the regional stream's follow-up changed the package; the mechanics, open-world, difficulty and visuals follow-ups did not touch it.
+
+**Shape: additive.** A new file `sentences.ts` (pure string helpers shared by the pipeline's text pass, compile and verify's text checks: `splitSentences`, `firstSentence`, `clipText`, `endsCutOff`), exported from the index. `words.ts`: `bossInSentence(name, hint?)` gains an optional second argument and there is a new `bossIsPerson`. `tuning.ts`: a new constant `PACE` (how long a person takes against the mid bot, and the share of the asked length below which a game is reported as short). No schema, field, enum value or existing export changed; the fixtures did not change.
+
+**Behaviour that changes for games already stored**, because the engine writes its instructions at play time from the spec's names:
+
+| Change | What a player of an old game sees | Ruling |
+|---|---|---|
+| A possessive whose owner is an office takes "the" ("the Warden's Vault", "the Governor's Spire"); more words count as titles ("Inspector", "Governor") and as place nouns | Some instructions read better; a few read worse ("in the Frostfang Hold") | Accepted for Milestone 1; the worse cases are listed in code review 5, g6, for Milestone 2 |
+| The plural of a name that ends in a label drops the label ("Relay Mast A" gives "Relay Masts") | "Collect 3 Relay Masts"; but "Vitamin C" gives "Vitamins" and "Plan B" gives "Plans" | Accepted for Milestone 1; g6 |
+| A boss that is also one of the game's characters is written as a person ("Defeat Victor Krall") | Right for a named person; wrong for a descriptive boss that shares its name with a character ("Defeat Hollow King") | Accepted for Milestone 1; g6 |
+
+The sentence clip in `sentences.ts` had a fault found by the reader (a short first sentence replaced the whole instruction); its fix is required before the push (g4) and is behaviour inside a new function, not a contract change.
+
+Announced for Milestone 2 by the open-world stream, not in this tree: `OpenWorld.layout` (`land` or `islands`, optional), `sky` as a part of a terrain slot key, three chase constants in `MISSION`, `OPEN_FAIR.missionSpawnReach`, and optional counters in the simulation's save data. All additive; they are read against this file when they arrive.
