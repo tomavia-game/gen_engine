@@ -10,7 +10,7 @@ const next: { report?: VerifyReport; spec?: (s: GameSpec) => GameSpec } = {};
 vi.mock("./adapters/verify", () => ({
   runVerify: async (spec: GameSpec) => ({ spec: next.spec ? next.spec(spec) : spec, report: next.report! }),
 }));
-const { rebalanceBundle, RebalanceError } = await import("./rebalance");
+const { rebalanceBundle, reverify, RebalanceError } = await import("./rebalance");
 
 const spec = Object.values(FIXTURES).find((s) => !s.open)!;
 const bundle: GameBundle = { spec, assets: { base: "", slots: {}, assets: [] } as unknown as GameBundle["assets"], balance: { "boss.hp": 2 } };
@@ -77,5 +77,16 @@ describe("rebalanceBundle refuses", () => {
     expect(out.bundle.balance).toEqual({ "boss.hp": 1.5, "bias.boss.hp": 0.8, "bias.boss.damage": 1.2 });
     next.report = report({ balance: { "boss.hp": 1.5 }, human: { ...human("ok"), ms: 5 } });
     expect((await rebalanceBundle(out.bundle)).changed).toBe(false);
+  });
+
+  it("reverify answers ok:false with the reason instead of throwing", async () => {
+    next.spec = undefined;
+    next.report = report({ human: human("hard") });
+    const hard = await reverify(bundle, {});
+    expect(hard.ok).toBe(false);
+    expect(hard.bundle).toBeUndefined();
+    expect(hard.notes[0]).toMatch(/still finds boss too hard/);
+    next.report = report({ playtests: [{ outcome: "softlock" } as unknown as VerifyReport["playtests"][number]] });
+    expect((await reverify(bundle, {})).ok).toBe(false);
   });
 });

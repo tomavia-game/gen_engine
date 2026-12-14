@@ -103,3 +103,48 @@ export function sameHuman(a: HumanReport | undefined, b: HumanReport | undefined
   const strip = ({ ms: _ms, ...rest }: HumanReport) => rest;
   return JSON.stringify(strip(a)) === JSON.stringify(strip(b));
 }
+
+export interface ReverifyResult {
+  /** True when the game is playable on this build and no boss is too hard for its difficulty's profile. */
+  ok: boolean;
+  /** The re-balanced bundle (same spec and assets) when ok. */
+  bundle?: GameBundle;
+  /** Plain lines: why it failed, or the profile's result and each boss's multipliers before and after. */
+  notes: string[];
+}
+
+/**
+ * The republish action's verification (stream F's server seam `PipelineImpl.reverify`): re-balance a stored
+ * bundle on the current build with rebalanceBundle. Never throws for a game that would not ship or a boss
+ * that is too hard: those come back as ok:false with the reason. `env` is the host's environment; the
+ * re-balance calls no model, so nothing in it is needed today.
+ */
+export async function reverify(bundle: GameBundle, env: Record<string, string | undefined>): Promise<ReverifyResult> {
+  void env;
+  try {
+    const out = await rebalanceBundle(bundle);
+    const notes: string[] = [];
+    if (out.bundle.human) notes.push(out.bundle.human.line);
+    for (const ref of bossRefs(bundle, out.bundle)) {
+      const h = out.bundle.human?.bosses.find((b) => b.ref === ref);
+      notes.push(`${ref}: before ${multipliers(bundle.balance, ref)}, after ${multipliers(out.bundle.balance, ref)}${h ? ` (${out.bundle.human!.profile} player: ${h.verdict}, usually won at try ${h.tries})` : ""}`);
+    }
+    if (!out.changed) notes.push("The balance came out the same as before.");
+    return { ok: true, bundle: out.bundle, notes };
+  } catch (err) {
+    if (!(err instanceof RebalanceError)) throw err;
+    return { ok: false, notes: [err.message] };
+  }
+}
+
+function bossRefs(a: GameBundle, b: GameBundle): string[] {
+  const refs = new Set<string>([...(a.spec.bosses ?? []).map((x) => x.id), ...(b.human?.bosses.map((x) => x.ref) ?? [])]);
+  return [...refs];
+}
+
+/** "hp x3.76, damage x0.5" or "none": the multipliers of one entity, creator bias included. */
+function multipliers(balance: Record<string, number> | undefined, ref: string): string {
+  const own = Object.entries(balance ?? {}).filter(([k]) => k.startsWith(`${ref}.`)).map(([k, v]) => `${k.slice(ref.length + 1)} x${v}`);
+  const bias = Object.entries(balance ?? {}).filter(([k]) => k.startsWith(`${BIAS_PREFIX}${ref}.`)).map(([k, v]) => `creator ${k.slice(BIAS_PREFIX.length + ref.length + 1)} x${v}`);
+  return [...own, ...bias].join(", ") || "none";
+}

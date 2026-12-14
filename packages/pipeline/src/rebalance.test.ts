@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { GameBundle, GameSpec } from "@gen/spec";
-import { rebalanceBundle, RebalanceError, sameHuman } from "./rebalance";
+import { rebalanceBundle, reverify, sameHuman } from "./rebalance";
 
 // The Bit Bounce bundle as it shipped (game z3kzksdssb3vbgi4 v1), without its assets.
 const raw = JSON.parse(readFileSync(new URL("../../verify/src/dynamic/human/fixtures/bitbounce.v1.json", import.meta.url), "utf8")) as { spec: GameSpec; balance: Record<string, number> };
@@ -35,5 +35,15 @@ describe("rebalanceBundle", () => {
     expect(out.bundle.human?.profile).toBe("newcomer");
     expect(out.changed).toBe(true);
     expect(raw.spec.meta.difficulty).toBe("standard");
+  }, 120_000);
+
+  it("reverify: ok with the new bundle, the profile's line and the boss's multipliers before and after; creator bias kept", async () => {
+    const out = await reverify({ ...shipped(), balance: { ...raw.balance, "bias.metastable.hp": 0.9 } }, {});
+    expect(out.ok).toBe(true);
+    expect(out.bundle!.balance["metastable.hp"]).toBeUndefined();
+    expect(out.bundle!.balance["bias.metastable.hp"]).toBe(0.9);
+    expect(out.bundle!.assets).toBe(ASSETS);
+    expect(out.notes[0]).toMatch(/^Playtested for a balanced game/);
+    expect(out.notes).toContain("metastable: before hp x3.76, damage x0.5, creator hp x0.9, after creator hp x0.9 (average player: ok, usually won at try 1)");
   }, 120_000);
 });
