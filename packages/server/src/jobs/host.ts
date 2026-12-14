@@ -128,20 +128,26 @@ export class JobHost implements PipelineHost {
       job.draftBundleUrl = storage.publicUrl(keys.bundle);
     });
     let shots: Shot[] | null = null;
-    const deadline = Date.now() + config.shotsWaitMs;
+    // shotsWaitMs for any sign of the client; once it has said it started rendering (the
+    // started mark), up to shotsSlowWaitMs from now for its screenshots. Seen once, the mark
+    // counts for the rest of the wait.
+    const asked = Date.now();
+    let started = false;
     for (;;) {
       shots = await storage.getShots(this.job.id);
       // Any answer ends the wait, including an empty list (the client could not render).
       if (shots) break;
-      const left = deadline - Date.now();
+      started ||= await storage.getShotsStarted(this.job.id);
+      const left = asked + (started ? Math.max(config.shotsWaitMs, config.shotsSlowWaitMs) : config.shotsWaitMs) - Date.now();
       if (left <= 0) break;
       await sleep(Math.min(config.shotsPollMs, left));
     }
     await this.update((job) => {
-      job.status = "running";
+      // Only from needs_shots: the pipeline may have stopped waiting and finished the job meanwhile.
+      if (job.status === "needs_shots") job.status = "running";
       delete job.draftBundleUrl;
     });
-    if (shots) await storage.deleteShots(this.job.id);
+    await storage.deleteShots(this.job.id);
     return shots && shots.length > 0 ? shots : null;
   }
 

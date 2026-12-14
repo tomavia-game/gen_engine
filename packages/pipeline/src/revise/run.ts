@@ -15,14 +15,17 @@
  * rewrite call failing, a bug).
  */
 import {
-  REVISION_LIMITS, parseSpec, type GameBundle, type GameSpec, type PipelineHost, type RevisionArea, type RevisionInput, type RevisionOutput,
+  REVISION_LIMITS, parseSpec, placeInSentence, type GameBundle, type GameSpec, type PipelineHost, type RevisionArea, type RevisionInput, type RevisionOutput, type VerifyReport,
 } from "@gen/spec";
 import { decompile } from "../compile/decompile";
 import { CostMeter } from "../providers/cost";
 import { createModels, timeProfile } from "../providers/router";
 import { markMature, normaliseThemes, themesFromKeywords, withContentPolicy, type ContentPolicy } from "../prompts/mature";
 import { contentReview } from "../stages/review";
+import { finishGame } from "../finish";
 import { build, verifyAndRepair, type RepairResult } from "../stages/repair";
+import { runVerify } from "../adapters/verify";
+import { blocking } from "../stages/fixes";
 import type { Run, Sections } from "../stages/context";
 import { openWorldsEnabled } from "../stages/open";
 import { PipelineError } from "../errors";
@@ -32,25 +35,37 @@ import { clip } from "../util/text";
 import type { RunDeps } from "../run";
 import { acceptRevision } from "./accept";
 import { reviseAssets } from "./assets";
-import { diffSpecs } from "./diff";
+import { diffSpecs, type DiffOptions } from "./diff";
+import { areasOfPath, confineCheck, diffById } from "./confine";
+import { getText, pathForKey, setText } from "../text/keys";
 import { applyBalanceOps, biasBalance, biasFor, carriedBias, combineBias, harderBias, softenBias, type BossBias } from "./balance";
-import { confirmBalance } from "./confirm";
+import { confirmBalance, type BossCheck, type CheckBossFight } from "./confirm";
+import { COULD_NOT_FINISH, isDirect, reviseDirect } from "./direct";
 import { carryOver, pinText } from "./pin";
 import { editSections, type EditResult } from "./edit";
-import { triage, type Triage } from "./triage";
+import { namedIds, namedThings, triage, type Triage } from "./triage";
 
 export interface RevisionDeps extends RunDeps {
   /** Replace verification and repair (tests that do not need playtests). */
   verify?: (run: Run, sections: Sections) => Promise<RepairResult>;
   /** Replace the confirming playtest of a balance bias (tests). */
   confirm?: typeof confirmBalance;
+  /** Replace the judgement of a biased boss for the game's players (tests). */
+  check?: CheckBossFight;
 }
 
 export interface RevisionDebug {
   timings: Record<string, number>;
   notes: string[];
   triage?: Triage;
-  edit?: Pick<EditResult, "calls" | "failed" | "removed" | "renamed" | "labels">;
+  edit?: Pick<EditResult, "calls" | "failed" | "removed" | "renamed" | "labels" | "ignored" | "sizes">;
+  /** "direct" (the spec edited in place, direct.ts) or "sections" (decompile, rewrite, compile). */
+  path?: "direct" | "sections";
+  direct?: { rewritten: string[]; renamed: [string, string][]; look: string[] };
+  /** Where rebuilding the unedited game differs from it (an older game: no section path), when it does. */
+  engine?: string[];
+  /** Changes outside the request's areas that stopped a publish (confine.ts). */
+  outside?: { path: string; areas: RevisionArea[] }[];
   balance: { notes: string[]; bias: BossBias; confirm?: string[] };
   ladder?: string;
   breakdown: ReturnType<CostMeter["breakdown"]>;
@@ -115,18 +130,79 @@ function capLines(lines: string[]): string[] {
   return lines.map((l) => clip(l, REVISION_LIMITS.changeChars)).filter((l) => l && !seen.has(l) && (seen.add(l), true)).slice(0, REVISION_LIMITS.changeLines);
 }
 
-/** Plain lines for a bias that the spec diff cannot see (it lives in the bundle's balance). */
-function biasLines(spec: GameSpec, bias: BossBias, before: BossBias): string[] {
-  const out: string[] = [];
+const REMOVE_WORDS = /\b(remove|delete|get rid of|cut|drop|take out|without)\b/i;
+
+/** What the game is won by (the final boss and its arena, the final quest or the finale mission), by id, and its name. */
+export function winTarget(spec: GameSpec): { ids: string[]; name: string } | null {
+  const w = spec.win;
+  if (w.kind === "boss" && w.ref) {
+    const b = spec.bosses.find((x) => x.id === w.ref);
+    const arena = spec.regions.find((r) => r.boss === w.ref);
+    return b ? { ids: [b.id, ...(arena ? [arena.id] : [])], name: b.name } : null;
+  }
+  const q = (w.kind === "quest" ? spec.quests.find((x) => x.id === w.ref) : undefined) ?? spec.quests.find((x) => x.mission?.kind === "finale");
+  if (!q) return null;
+  // A final quest won by beating a boss: that boss is the way to win too.
+  const boss = [...q.stages].reverse().find((st) => st.objective.type === "defeat" && spec.bosses.some((b) => b.id === st.objective.ref))?.objective.ref;
+  const arena = boss ? spec.regions.find((r) => r.boss === boss)?.id : undefined;
+  return { ids: [q.id, ...(boss ? [boss] : []), ...(arena ? [arena] : [])], name: q.title };
+}
+
+const nameOf = (spec: GameSpec, id: string) => namedThings(spec).find((x) => x.id === id)?.name ?? id;
+
+/** The plain answer to a request that would remove the way to win. */
+function cannotRemoveWin(name: string): Omit<RevisionOutput, "cost" | "areas" | "changes"> {
+  return {
+    outcome: "unsupported",
+    reason: `${name} is needed to win the game, so it can't be removed. Your game is unchanged.`,
+    suggestions: [`Make ${name} easier or harder.`, `Rename ${name} or change how it looks.`, "Change what happens on the way to the end."],
+  };
+}
+
+/** Failed edit calls whose part no answering call also covered. */
+function uncovered(e: EditResult): string[] {
+  return e.failedLabels.filter((l) => {
+    const prefix = l.replace(/_(text|look)$/, "");
+    return !e.labels.some((x) => x !== l && !e.failedLabels.includes(x) && x.replace(/_(text|look)$/, "") === prefix && !/_(text|look)$/.test(x));
+  });
+}
+
+/** How each boss whose bias the revision changed feels now (the change list says that, once per boss). */
+function bossFeel(bias: BossBias, before: BossBias): NonNullable<DiffOptions["bossFeel"]> {
+  const out: NonNullable<DiffOptions["bossFeel"]> = {};
   for (const [id, f] of Object.entries(bias)) {
     const b = before[id];
     if (b && b.hp === f.hp && b.damage === f.damage) continue;
-    const name = spec.bosses.find((x) => x.id === id)?.name ?? id;
     const was = b ? b.hp * b.damage : 1;
-    out.push(f.hp * f.damage < was ? `${name} is easier to beat.` : `${name} is harder to beat.`);
+    out[id] = f.hp * f.damage < was ? "easier" : "harder";
   }
+  for (const id of Object.keys(before)) if (!bias[id]) out[id] = before[id]!.hp * before[id]!.damage < 1 ? "harder" : "easier";
   return out;
 }
+
+/**
+ * Whether the unedited game rebuilds to itself (decompile, build with its text pinned, carry over; the
+ * normalisation of roundtrip.test.ts, art ignored). Only such a game may take the section path: an older
+ * game would come back changed by today's engine in ways the creator never asked for (design review 1,
+ * ruling 16).
+ */
+export async function rebuildsToItself(run: Pick<Run, "seed" | "axes">, before: GameSpec, original: Sections): Promise<{ ok: boolean; paths: string[] }> {
+  try {
+    const first = build(run, original).spec;
+    const baseline = carryOver(before, build(run, pinText(before, original, first)).spec);
+    const paths = diffById(before, baseline).map((d) => d.path).filter((p) => areasOfPath(p) !== "any");
+    // A rebuild with blocking problems the game did not have would be repaired, and the repair changes the game too.
+    const [was, now] = await Promise.all([runVerify(before, { staticOnly: true }), runVerify(baseline, { staticOnly: true })]);
+    const had = new Set(blocking(was.report).map((i) => `${i.code}|${i.path}`));
+    const broken = blocking(now.report).filter((i) => !had.has(`${i.code}|${i.path}`)).map((i) => `static ${i.code} ${i.path}`);
+    return { ok: !paths.length && !broken.length, paths: [...paths, ...broken] };
+  } catch (err) {
+    return { ok: false, paths: [`build: ${String((err as Error).message).slice(0, 120)}`] };
+  }
+}
+
+const OLDER_GAME = "This game was made with an older version of the engine, so we can't add or remove things in it. You can still change its text, its difficulty and how it looks.";
+
 
 export async function runRevisionDetailed(input: RevisionInput, host: PipelineHost, deps: RevisionDeps = {}): Promise<{ output: RevisionOutput; debug: RevisionDebug }> {
   const { run, meter, deadline, policy, asked } = prepare(input, host, deps);
@@ -155,6 +231,39 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   if (!tri.supported) return done({ outcome: "unsupported", reason: tri.reason, suggestions: tri.suggestions });
   await run.progress("intake", "done", 10);
 
+  /* ------------------------------------ removing the way to win: answered at once */
+  const win = winTarget(before);
+  const hit = win && REMOVE_WORDS.test(input.prompt) ? namedIds(before, input.prompt).find((id) => win.ids.includes(id)) : undefined;
+  if (hit) return done(cannotRemoveWin(nameOf(before, hit)));
+
+  /* ------------------------------- no structure changes: edit the spec in place */
+  if (isDirect(tri)) {
+    debug.path = "direct";
+    const d = await reviseDirect(run, input, tri, { ...(deps.confirm ? { confirm: deps.confirm } : {}), ...(deps.check ? { check: deps.check } : {}), review: async (s) => reviewOnlyEdits(before, s, markMature((await contentReview(run, s, policy)).spec, policy)) });
+    editCalls = d.editCalls;
+    debug.direct = { rewritten: d.rewritten, renamed: d.renamed, look: d.look };
+    debug.balance.bias = d.bias;
+    debug.balance.confirm = d.confirm;
+    if (d.outcome === "refused") return done({ outcome: "refused", reason: "That change can't be made here, so your game is unchanged.", suggestions: [...SUGGEST.smaller] });
+    if (d.outcome === "unchanged") return done({ outcome: "unchanged", reason: "Your game already works that way, so nothing was changed.", suggestions: [...SUGGEST.unchanged] });
+    if (d.outcome === "unproven") return done({ outcome: "unproven", reason: d.reason ?? COULD_NOT_FINISH, suggestions: [...SUGGEST.smaller], ...(d.report ? { report: d.report } : {}) }, { ladder: "direct" });
+    await run.progress("assets", "running", 90, { note: "Finding art for anything new" });
+    const art = await reviseAssets(run, input.bundle, d.spec);
+    await run.progress("assets", "done", 95);
+    const after = parseSpec(art.spec);
+    const changes = capLines([...diffSpecs(before, after, { bossFeel: bossFeel(d.bias, d.carried) }), ...(tri.balance.length ? proofLines(after, d.report, d.checks) : [])]);
+    if (!changes.length) return done({ outcome: "unchanged", reason: "Your game already works that way, so nothing was changed.", suggestions: [...SUGGEST.unchanged] }, { ladder: "direct" });
+    const outside = confineCheck(before, after, areas);
+    if (!outside.ok) {
+      debug.outside = outside.outside.slice(0, 20);
+      return done({ outcome: "unproven", reason: OUTSIDE, suggestions: [...SUGGEST.smaller] }, { ladder: "direct" });
+    }
+    // A text or look edit changes nothing a fight depends on and runs no human stage: the previous report stands.
+    const fin = await finishRevision(run, input, { spec: after, resolved: art.resolved }, d.report!, d.balance, tri.balance.length === 0);
+    return done({ outcome: "published", bundle: fin.bundle, report: d.report!, changes, ...(fin.reference ? { reference: fin.reference } : {}) }, { ladder: "direct", newSlots: art.newSlots });
+  }
+  debug.path = "sections";
+
   /* --------------------------------------------- balance in code, then sections */
   const carried = carriedBias(input.bundle.balance, before);
   let spec = before;
@@ -168,16 +277,30 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   debug.balance.bias = bias;
   const original = sectionsOf(before);
   let sections = spec === before ? structuredClone(original) : sectionsOf(spec);
+  // An older game rebuilt by today's engine changes by itself: it does not take this path at all.
+  const same = await rebuildsToItself(run, before, original);
+  if (!same.ok) {
+    debug.engine = same.paths.slice(0, 20);
+    return done({ outcome: "unsupported", reason: OLDER_GAME, suggestions: ["Change a name or a line of dialogue.", "Make the game or a boss easier or harder.", "Change how a character or a place looks."] });
+  }
 
   /* -------------------------------------------------- rewrite what is touched */
   const editAreas = tri.areas.filter((a) => a !== "balance");
   if (editAreas.length) {
     await run.progress("fill", "running", 15, { note: "Rewriting the parts you asked about" });
-    const edit = await editSections(run, sections, { request: input.prompt, earlier: input.earlier ?? [], areas: editAreas, rename: tri.rename, spec });
+    const edit = await editSections(run, sections, { request: input.prompt, earlier: input.earlier ?? [], areas: editAreas, rename: tri.rename, spec, concerns: tri.concerns, adds: tri.adds });
     editCalls = edit.calls;
-    debug.edit = { calls: edit.calls, failed: edit.failed, removed: edit.removed, renamed: edit.renamed, labels: edit.labels };
+    debug.edit = { calls: edit.calls, failed: edit.failed, removed: edit.removed, renamed: edit.renamed, labels: edit.labels, ignored: edit.ignored, sizes: edit.sizes };
     if (edit.refused) return done({ outcome: "refused", reason: "That change can't be made here, so your game is unchanged.", suggestions: [...SUGGEST.smaller] });
-    if (edit.calls > 0 && edit.failed === edit.calls) throw new PipelineError("We couldn't work on your change just now. Please try again in a moment.", true);
+    // Half a request applied is worse than none: a call that failed after its retry ends the revision, unless
+    // what it was to change is also covered by calls that answered.
+    if (uncovered(edit).length) {
+      run.log(`[revise] edit calls failed: ${edit.failedLabels.join(", ")}`);
+      return done({ outcome: "unproven", reason: COULD_NOT_FINISH, suggestions: ["Try the same request again.", ...SUGGEST.smaller.slice(0, 1)] });
+    }
+    const win = winTarget(before);
+    const gone = win ? edit.removed.find((id) => win.ids.includes(id)) : undefined;
+    if (gone) return done(cannotRemoveWin(nameOf(before, gone)));
     sections = edit.sections;
     await run.progress("fill", "done", 40);
   }
@@ -194,6 +317,10 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
     run.log(`[revise] compile failed: ${String((err as Error).message).slice(0, 200)}`);
     return done({ outcome: "unproven", reason: "That change didn't fit together into a working game, so your game is unchanged.", suggestions: [...SUGGEST.smaller] });
   }
+  // A removal the game could not do without (compile or repair put the thing back to hold the game together) is said plainly.
+  const cameBack = (s: GameSpec) => (debug.edit?.removed ?? []).map((id) => namedThings(s).find((x) => x.id === id)).filter((x): x is NonNullable<typeof x> => !!x);
+  const notRemoved = (back: { name: string }[]) => done({ outcome: "unproven", reason: `We could not remove ${back.map((x) => x.name).join(" and ")}: the rest of the game needs ${back.length > 1 ? "them" : "it"} to hold together. Your game is unchanged.`, suggestions: [`Change ${back[0]!.name} instead of removing it.`, ...SUGGEST.smaller.slice(0, 1)] });
+  if (cameBack(written).length) return notRemoved(cameBack(written));
   await run.progress("verify", "running", 45, { note: "Playtesting the new version" });
   // Every line of the published game the request did not reach keeps its published wording (pin.ts).
   const pinned = pinText(before, sections, written);
@@ -206,13 +333,14 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
     return done({ outcome: "unproven", reason: "We couldn't keep the game playable with that change, so your game is unchanged.", suggestions: [...SUGGEST.smaller] }, { ladder: "failed" });
   }
   debug.ladder = rr.ladder.path;
+  if (cameBack(rr.spec).length) return notRemoved(cameBack(rr.spec));
 
   /* ------------------------------------- content limits (mature games, M1) */
   // The mature notice of the published game first (a rebuild cannot know it), then the review and markMature,
   // which add the themes this request brought when the creator confirmed 18+.
   rr.spec = carryOver(before, rr.spec);
   const review = await contentReview(run, rr.spec, policy);
-  rr.spec = markMature(review.spec, policy);
+  rr.spec = reviewOnlyEdits(before, rr.spec, markMature(review.spec, policy));
 
   /* -------------------------------------------- boss bias, confirmed by a playtest */
   let balance = rr.report.balance ?? {};
@@ -257,13 +385,103 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   const art = await reviseAssets(run, input.bundle, rr.spec);
   await run.progress("assets", "done", 95);
   const after = parseSpec(art.spec);
+  // A line of text the rebuild worded differently in a part the request did not touch goes back to its published
+  // wording (text cannot break a game); only what is still outside the request's areas after that stops the publish.
+  const restored = restoreStrayText(before, after, areas);
+  if (restored) run.notes.push(`revise: ${restored} stray text lines put back to their published wording`);
 
   /* ---------------------------------------------------------- what changed */
-  const changes = capLines([...diffSpecs(before, after), ...biasLines(after, bias, carried)]);
+  const feel = { bossFeel: bossFeel(bias, carried) };
+  const changes = capLines(diffSpecs(before, after, feel));
   if (!changes.length) return done({ outcome: "unchanged", reason: "Your game already works that way, so nothing was changed.", suggestions: [...SUGGEST.unchanged] }, { ladder: rr.ladder.path });
-  for (const n of run.notes) rr.report.issues.push({ code: "pipeline.note", severity: "info", path: "", message: n });
-  const bundle: GameBundle = { spec: after, assets: art.resolved, balance };
-  return done({ outcome: "published", bundle, report: rr.report, changes }, { ladder: rr.ladder.path, newSlots: art.newSlots });
+  const outside = confineCheck(before, after, areas);
+  if (!outside.ok) {
+    debug.outside = outside.outside.slice(0, 20);
+    return done({ outcome: "unproven", reason: OUTSIDE, suggestions: [...SUGGEST.smaller], report: rr.report }, { ladder: rr.ladder.path });
+  }
+  // The section path verified again: the human report is the fresh one when verification wrote one, else the previous
+  // one only when balance was not touched.
+  const fin = await finishRevision(run, input, { spec: after, resolved: art.resolved }, rr.report, balance, !areas.includes("balance"));
+  return done({ outcome: "published", bundle: fin.bundle, report: rr.report, changes, ...(fin.reference ? { reference: fin.reference } : {}) }, { ladder: rr.ladder.path, newSlots: art.newSlots });
+}
+
+/** The value at an id-keyed path of confine.ts ("weapons{pipe_bomb}.look.tags"), with its holder, or null. */
+function holderAt(spec: GameSpec, path: string): { holder: Record<string, unknown>; key: string } | null {
+  let cur: unknown = spec;
+  const segs = path.split(".");
+  for (let i = 0; i < segs.length; i++) {
+    const m = /^([A-Za-z_]\w*)(?:\{([^}]*)\}|\[(\d+)\])?$/.exec(segs[i]!);
+    if (!m || !cur || typeof cur !== "object") return null;
+    if (i === segs.length - 1 && m[2] === undefined && m[3] === undefined) return { holder: cur as Record<string, unknown>, key: m[1]! };
+    let next: unknown = (cur as Record<string, unknown>)[m[1]!];
+    if (m[2] !== undefined) next = Array.isArray(next) ? next.find((x) => x && typeof x === "object" && ["id", "boss", "region"].some((k) => (x as Record<string, unknown>)[k] === m[2])) : undefined;
+    else if (m[3] !== undefined) next = Array.isArray(next) ? next[Number(m[3])] : undefined;
+    cur = next;
+  }
+  return null;
+}
+
+/**
+ * The content review of a direct edit applies to what the edit wrote, not to the rest of the game: the
+ * published text passed its review when the game was made, and a line the request did not touch must
+ * come out exactly as it went in. Every string the review changed that the edit itself had left as
+ * published is put back.
+ */
+export function reviewOnlyEdits(published: GameSpec, edited: GameSpec, reviewed: GameSpec): GameSpec {
+  for (const d of diffById(edited, reviewed)) {
+    const was = holderAt(published, d.path);
+    const mid = holderAt(edited, d.path);
+    const now = holderAt(reviewed, d.path);
+    if (!was || !mid || !now) continue;
+    const v = was.holder[was.key];
+    if (typeof v === "string" && mid.holder[mid.key] === v) now.holder[now.key] = v;
+  }
+  return reviewed;
+}
+
+/**
+ * Puts stray text back: for every differing path outside the request's areas that is a line of text
+ * in both games (text/keys.ts), the published wording is written back into `after`. Returns how many.
+ */
+export function restoreStrayText(before: GameSpec, after: GameSpec, areas: readonly RevisionArea[]): number {
+  const check = confineCheck(before, after, areas);
+  if (check.ok) return 0;
+  let n = 0;
+  for (const o of check.outside) {
+    const pa = pathForKey(after, o.path);
+    const pb = pathForKey(before, o.path);
+    if (!pa || !pb) continue;
+    const old = getText(before, pb);
+    if (typeof old !== "string" || typeof getText(after, pa) !== "string") continue;
+    if (setText(after, pa, old)) n++;
+  }
+  return n;
+}
+
+/** The plain reason when a revision also changed what the request did not touch (confine.ts). */
+const OUTSIDE = "The new version also changed parts of the game you did not ask about, so we did not publish it. Your game is unchanged.";
+
+/**
+ * The finished revision, through the one finishing function a new game uses too (finish.ts, design review 1,
+ * ruling 1): the saved controls of the version being revised, the human report (verification's fresh one, or
+ * the previous one when `keepHuman`), the job's notes, the reference card. State slots come from reviseAssets.
+ * The balance that ships (auto-balance's numbers with the boss bias under `bias.*`, or the bundle's own for a
+ * text or look edit) is set after it, since finishGame starts from the report's.
+ */
+async function finishRevision(run: Run, input: RevisionInput, assets: { spec: GameSpec; resolved: GameBundle["assets"] }, report: VerifyReport, balance: Record<string, number>, keepHuman: boolean) {
+  const fin = await finishGame({ run, report, assets, previous: input.bundle, keepHuman, card: { mature: !!input.mature } });
+  fin.bundle.balance = balance;
+  return fin;
+}
+
+/** The proof of a balance edit in the creator's words: the human report's line, else the fight check of each biased boss. */
+function proofLines(spec: GameSpec, report: { human?: { line?: string } } | undefined, checks: Record<string, BossCheck> | undefined): string[] {
+  if (report?.human?.line) return [report.human.line];
+  return Object.entries(checks ?? {}).filter(([, c]) => c.measured && c.result).map(([id, c]) => {
+    const name = spec.bosses.find((b) => b.id === id)?.name ?? id;
+    const t = Math.max(1, Math.round(c.result!.tries));
+    return `Checked for this game's players: ${name} is beaten in about ${t} ${t === 1 ? "try" : "tries"}.`;
+  });
 }
 
 export async function runRevision(input: RevisionInput, host: PipelineHost): Promise<RevisionOutput> {
