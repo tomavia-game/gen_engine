@@ -111,7 +111,7 @@ Owns: `packages/worldgen/src/open/` additions, `packages/sim/src/open/explore/`,
   - *Hits and shots*:
     - melee, contact and stomp hits never cross levels (`HIT_VETOES` in `combat/damage.ts`);
     - shots between a roof and the street ignore the wall between (`SHOT_HOOKS` in `combat/projectiles.ts`).
-  - *Objective `discover`*: ref is a POI kind, `"secret"` or `""`. It counts what is found after the stage began.
+  - *Objective `discover`*: ref is a POI kind, `"secret"`, `"collectible"` (the game's collectible only, issue #128) or `""`. It counts what is found after the stage began. Compile turns a hunt whose mission names the collectible into `"collectible"` (`compile/open/flesh/hunt.ts`).
   - *Guide*:
     - says "Search the hidden stash in …", "Pick up the …", "Read the …" or "Find a tower: one is in …";
     - routes any spot on a roof: "Climb the ladder up to the roof in …", "Jump across to the next roof", "Ride the zip line to the next roof", "Climb down the drainpipe", "Drop down to the street".

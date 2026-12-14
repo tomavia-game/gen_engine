@@ -315,7 +315,7 @@ Every new objective type is describable and locatable:
 |---|---|---|
 | escape | "Lose the Harbor Watch: get out of sight and leave the search circle" | none; the HUD shows the search circle |
 | chase | "Catch the Syndicate Runner before it reaches Lighthouse Point" | the target entity (live) |
-| race | "Race to checkpoint 3 of 6" | the next checkpoint |
+| race | "Race to checkpoint 3 of 6" | the next checkpoint (the route is at least `MISSION.raceMinRoute` for the mission's reward tier: through places of the start's and finish's districts, then laps; issue #110) |
 | escort | "Take Ines Larkspur to Gull Hall" (if she is far: "Go back for Ines") | the destination, or the escort when too far |
 | steal | "Steal the Courier Van at Pier Four", then "Drive the Courier Van to Rook's Garage" | the vehicle, then the destination |
 | destroy | "Smash the relay boxes in the Relay Yard (1 of 3)" | the nearest remaining one |
