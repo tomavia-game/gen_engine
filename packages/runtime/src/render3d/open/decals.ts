@@ -40,13 +40,21 @@ export interface Scorch {
   fading: boolean;
   /** Frame variant for art with several marks. */
   v: number;
+  /** Length over width (1 for a round mark; a skid streak is long along `rot`). */
+  sx: number;
+}
+
+/** How long a finished mark holds at full strength and then wears away (seconds). */
+export interface DecalTiming {
+  hold: number;
+  ageFade: number;
 }
 
 /** The pool's bookkeeping, without three (tested headless). */
 export class ScorchPool {
   readonly items: Scorch[] = [];
 
-  constructor(readonly cap: number = SCORCH_CAP.high) {}
+  constructor(readonly cap: number = SCORCH_CAP.high, readonly timing: DecalTiming = { hold: SCORCH_HOLD_S, ageFade: SCORCH_AGE_FADE_S }) {}
 
   private evict(): void {
     let live = this.items.filter((s) => !s.fading).length;
@@ -67,9 +75,17 @@ export class ScorchPool {
   /** A finished mark (a blast). */
   add(x: number, y: number, r: number, a = 0.85): Scorch {
     const h = hash2(Math.round(x * 4), Math.round(y * 4), 77);
-    const s: Scorch = { x, y, r, rot: ((h & 1023) / 1023) * Math.PI * 2, a, cur: a, life: 1, age: 0, fading: false, v: h >>> 10 };
+    const s: Scorch = { x, y, r, rot: ((h & 1023) / 1023) * Math.PI * 2, a, cur: a, life: 1, age: 0, fading: false, v: h >>> 10, sx: 1 };
     this.items.push(s);
     this.evict();
+    return s;
+  }
+
+  /** A finished mark with a set heading and length (a skid streak: `r` is half its width, `sx` its length over width). */
+  streak(x: number, y: number, r: number, rot: number, sx: number, a: number): Scorch {
+    const s = this.add(x, y, r, a);
+    s.rot = rot;
+    s.sx = sx;
     return s;
   }
 
@@ -107,8 +123,8 @@ export class ScorchPool {
       const s = this.items[i]!;
       if (s.key === undefined) s.age += dt;
       // Old marks wear away over SCORCH_AGE_FADE_S after SCORCH_HOLD_S at full strength.
-      if (!s.fading && s.age > SCORCH_HOLD_S) {
-        s.life = Math.max(0, 1 - (s.age - SCORCH_HOLD_S) / SCORCH_AGE_FADE_S);
+      if (!s.fading && s.age > this.timing.hold) {
+        s.life = Math.max(0, 1 - (s.age - this.timing.hold) / this.timing.ageFade);
         if (s.life <= 0) this.items.splice(i, 1);
         continue;
       }
@@ -126,13 +142,13 @@ export class ScorchPool {
 // Laid out like the contact shadows (blobs.ts): uv across the ground, front face up, no fog (marks are near the camera).
 const VERT = /* glsl */ `
 attribute vec4 aPos;   // x, height, y, radius
-attribute vec2 aMisc;  // rotation, alpha
+attribute vec3 aMisc;  // rotation, alpha, length over width
 attribute vec4 aUv;    // u0, v0 (top), du, dv
 varying vec2 vUv;
 varying float vA;
 void main() {
   float c = cos(aMisc.x), s = sin(aMisc.x);
-  vec2 q = vec2(uv.x - 0.5, 0.5 - uv.y) * 2.0 * aPos.w;
+  vec2 q = vec2((uv.x - 0.5) * aMisc.z, 0.5 - uv.y) * 2.0 * aPos.w;
   vec3 wp = aPos.xyz + vec3(q.x * c - q.y * s, 0.0, q.x * s + q.y * c);
   gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
   vUv = vec2(aUv.x + uv.x * aUv.z, aUv.y + (1.0 - uv.y) * aUv.w);
@@ -176,7 +192,42 @@ export function scorchCanvas(n = 128): HTMLCanvasElement {
   return c;
 }
 
-/** The scorch layer of one open-world area: the pool and its one instanced draw. */
+/**
+ * A tyre's skid streak seen from above: dark rubber across the width with soft edges, tread
+ * grain along the length, sharp at the wheel (u = 1) and fading toward the tail. Drawn stretched along
+ * the vehicle's heading (u runs along it).
+ */
+export function skidCanvas(w = 128, h = 32): HTMLCanvasElement {
+  const [c, g] = makeCanvas(w, h);
+  const img = g.createImageData(w, h);
+  const d = img.data;
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const u = (x + 0.5) / w, v = (y + 0.5) / h;
+      const across = Math.max(0, Math.min(1, (0.5 - Math.abs(v - 0.5)) / 0.18));
+      const along = Math.min(1, (1 - u) / 0.12) * Math.min(1, u / 0.45);
+      const grain = 0.75 + ((hash2(Math.floor(x / 3), y, 31) & 255) / 255) * 0.25;
+      const i = (y * w + x) * 4;
+      d[i] = 22;
+      d[i + 1] = 20;
+      d[i + 2] = 19;
+      d[i + 3] = Math.round(255 * across * along * grain);
+    }
+  g.putImageData(img, 0, 0);
+  return c;
+}
+
+/** What a decal layer draws: its texture, how many marks it keeps by quality and how long they last. */
+export interface DecalKind {
+  key: string;
+  make: () => HTMLCanvasElement;
+  cap: { high: number; low: number };
+  timing: DecalTiming;
+}
+
+const SCORCH_KIND: DecalKind = { key: "scorch:procedural", make: () => scorchCanvas(128), cap: SCORCH_CAP, timing: { hold: SCORCH_HOLD_S, ageFade: SCORCH_AGE_FADE_S } };
+
+/** The scorch layer of one open-world area: the pool and its one instanced draw (also the skid layer, with `skidCanvas`). */
 export class Decals3 {
   readonly pool: ScorchPool;
   readonly mesh: THREE.Mesh;
@@ -188,18 +239,18 @@ export class Decals3 {
   private seen = new Set<number>();
   private art: Frame3[] | null = null;
 
-  constructor(tex: TexBridge, private ground: (x: number, y: number) => number, quality: "low" | "high" = "high") {
-    this.pool = new ScorchPool(SCORCH_CAP[quality]);
+  constructor(tex: TexBridge, private ground: (x: number, y: number) => number, quality: "low" | "high" = "high", kind: DecalKind = SCORCH_KIND) {
+    this.pool = new ScorchPool(kind.cap[quality], kind.timing);
     const cap = this.pool.cap + 4;
     const base = new THREE.PlaneGeometry(1, 1);
     this.geo.index = base.index;
     this.geo.setAttribute("position", base.getAttribute("position"));
     this.geo.setAttribute("uv", base.getAttribute("uv"));
     this.pos = new Float32Array(cap * 4);
-    this.misc = new Float32Array(cap * 2);
+    this.misc = new Float32Array(cap * 3);
     this.uv = new Float32Array(cap * 4);
     this.geo.setAttribute("aPos", new THREE.InstancedBufferAttribute(this.pos, 4).setUsage(THREE.DynamicDrawUsage));
-    this.geo.setAttribute("aMisc", new THREE.InstancedBufferAttribute(this.misc, 2).setUsage(THREE.DynamicDrawUsage));
+    this.geo.setAttribute("aMisc", new THREE.InstancedBufferAttribute(this.misc, 3).setUsage(THREE.DynamicDrawUsage));
     this.geo.setAttribute("aUv", new THREE.InstancedBufferAttribute(this.uv, 4).setUsage(THREE.DynamicDrawUsage));
     this.geo.instanceCount = 0;
     this.mat = new THREE.ShaderMaterial({
@@ -212,7 +263,7 @@ export class Decals3 {
       polygonOffsetFactor: -2,
       polygonOffsetUnits: -4,
     });
-    this.mat.uniforms.uTex!.value = tex.canvas("scorch:procedural", () => scorchCanvas(128));
+    this.mat.uniforms.uTex!.value = tex.canvas(kind.key, kind.make);
     this.mesh = new THREE.Mesh(this.geo, this.mat);
     this.mesh.frustumCulled = false;
     // With the contact shadows: after the ground and road paint, before cards and particles.
@@ -247,10 +298,10 @@ export class Decals3 {
       const a = s.cur * Math.max(0, s.life);
       if (a <= 0.01) continue;
       // The highest of the centre and four points under the rim, so a slope never swallows the mark.
-      const o = s.r * 0.6;
+      const o = s.r * 0.6 * s.sx;
       const h = Math.max(this.ground(s.x, s.y), this.ground(s.x + o, s.y), this.ground(s.x - o, s.y), this.ground(s.x, s.y + o), this.ground(s.x, s.y - o)) + LIFT;
       this.pos.set([s.x, h, s.y, s.r], n * 4);
-      this.misc.set([s.rot, a], n * 2);
+      this.misc.set([s.rot, a, s.sx], n * 3);
       const f = this.art ? this.art[s.v % this.art.length]! : null;
       if (f) this.uv.set([f.uv.x, f.uv.y, f.uv.z, f.uv.w], n * 4);
       else this.uv.set([0, 0, 1, 1], n * 4);

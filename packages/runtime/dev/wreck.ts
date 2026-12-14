@@ -12,7 +12,11 @@
  *
  *   bundle=<path under dev/, e.g. dist/open3d/open_saltmarrow.json>   veh=<vehicle id>
  *   camera=overhead|chase|first   quality=low|high   hour=<0..24>   dist=<tiles in front>
- * The page exposes window.__wreck = { stage(name), run(frames), perf(frames), info() }.
+ * The page exposes window.__wreck = { stage(name), run(frames), perf(frames), info() }, and for the
+ * open3d rest (feedback.ts): vflags(bits) on the vehicle (Flag.Owned), pflags(bits) on the player
+ * (statuses, Flag.Sneaking), drive(frames) moves the vehicle along its heading with a skid event
+ * every few frames, place(block, dx, dy) shows a block placed beside the player (renderer-side
+ * edits), event(ev) feeds one event to the renderer.
  */
 import { Flag, NO_INPUT, type BuiltWorld, type EntityView, type GameSpec, type ResolvedAssets, type SimEvent, type SimState } from "@gen/spec";
 import { Renderer3D } from "../src/render3d";
@@ -28,6 +32,11 @@ declare global {
     __wreck?: {
       stage(s: Stage): void;
       run(frames: number): void;
+      vflags(f: number): void;
+      pflags(f: number): void;
+      drive(frames: number): void;
+      place(block: string, dx: number, dy: number): void;
+      event(ev: SimEvent): void;
       perf(frames: number): Record<string, number>;
       info(): Record<string, unknown>;
     };
@@ -63,6 +72,7 @@ async function main(): Promise<void> {
     r.frame(sim.state, sim.drainEvents(), 1, 1 / 60);
   }
   const pe = sim.state.entities.find((e) => e.id === sim.state.player.entity)!;
+  const start = { x: pe.x, y: pe.y };
   // A clear spot near the player (open ground for a few tiles all round), nearest first.
   const over = camera !== "chase" && camera !== "first";
   const d0 = num("dist", over ? 3.5 : camera === "first" ? 6 : 5.5);
@@ -95,20 +105,27 @@ async function main(): Promise<void> {
   const old = q.get("old") === "1";
 
   let stage: Stage = "intact";
+  let vflags = 0, pflags = 0;
+  const placed: number[] = [];
   let pending: SimEvent[] = [];
   const maxHp = 100;
   const fake = (): EntityView | null => {
-    if (stage === "blast" && old) return null;
+    if ((stage === "blast" && old) || !def) return null;
     const dead = stage === "blast" || stage === "wreck";
     const hp = stage === "intact" ? 100 : stage === "dented" ? 50 : stage === "smoking" ? 20 : 0;
-    const flags = stage === "burning" ? Flag.Wrecking : dead ? Flag.Wrecked : 0;
+    const flags = (stage === "burning" ? Flag.Wrecking : dead ? Flag.Wrecked : 0) | vflags;
     return {
       id: FAKE, kind: "vehicle", ref: def.id, x: at.x, y: at.y, z: 0, vx: 0, vy: 0, w: 2, h: 1, facing: 1, dir: heading,
       anim: dead ? "dead" : "idle", animT: 0, hp, maxHp, flags, hurtT: -1, scale: 1, telegraphs: [], variant: "", light: 0,
     };
   };
   const state = (): SimState => {
-    const s = sim.state;
+    let s = sim.state;
+    if (pflags) s = { ...s, entities: s.entities.map((e) => (e.id === s.player.entity ? { ...e, flags: e.flags | pflags } : e)) };
+    if (placed.length && s.open) {
+      const ed = s.open.edits ?? { rev: 0, cells: [] };
+      s = { ...s, open: { ...s.open, edits: { rev: ed.rev + 1000 + placed.length, cells: [...ed.cells, ...placed] } } };
+    }
     const f = fake();
     return f ? { ...s, entities: [...s.entities, f] } : s;
   };
@@ -134,6 +151,28 @@ async function main(): Promise<void> {
     },
     run(n) {
       for (let i = 0; i < n; i++) frame();
+    },
+    vflags(f) {
+      vflags = f;
+    },
+    pflags(f) {
+      pflags = f;
+    },
+    drive(n) {
+      for (let i = 0; i < n; i++) {
+        at = { x: at.x + Math.cos(heading) * (10 / 60), y: at.y + Math.sin(heading) * (10 / 60) };
+        if (i % 6 === 0) pending.push({ t: "vehicle", id: FAKE, ref: def.id, state: "skid", x: at.x, y: at.y });
+        frame();
+      }
+    },
+    place(block, dx, dy) {
+      const area = world.areas.open ?? Object.values(world.areas)[0]!;
+      const bi = (world.blocks ?? []).indexOf(block);
+      const x = Math.floor(start.x + dx), y = Math.floor(start.y + dy), i = y * area.w + x;
+      placed.push(i, area.tiles[i]!, bi);
+    },
+    event(ev) {
+      pending.push(ev);
     },
     perf(n) {
       const times: number[] = [];

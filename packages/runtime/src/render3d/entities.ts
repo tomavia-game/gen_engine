@@ -13,6 +13,7 @@ import type { Palette } from "@gen/design";
 import { elementColor, hex, lighten, mix } from "../assets/color";
 import { interactBubble } from "../ui/labels";
 import { creatureArt, itemArt, objectArt } from "../assets/placeholders";
+import { animalArt } from "./open/flesh/wild";
 import type { AssetLibrary, Visual } from "../assets/library";
 import type { BiomeLook } from "../assets/biomes";
 import { cardGeometry, makeBillboardMaterial, type CardUniforms, type SharedUniforms } from "./billboard";
@@ -341,6 +342,13 @@ export class Entities3 {
         return { key: `npc:${e.ref}`, v: lib.visual(`npc:${e.ref}`, `ph:npc:${e.ref}`, () => creatureArt("npc", e.ref, { accent, tint })) };
       case "ped":
         return { key: `ped:${e.ref}`, v: lib.visual(`ped:${e.ref}`, `ph:ped:${e.ref}`, () => creatureArt("npc", e.ref, { accent, tint })) };
+      case "creature": {
+        // An animal: its `creature:<id>` art (walk frames when the asset has them, facing right), else
+        // the code-drawn animal the open world's wild layer uses (render3d/open/flesh/wild.ts).
+        const def = spec.creatures?.find((c) => c.id === e.ref);
+        const key = `creature:${e.ref}`;
+        return { key, v: lib.visual(key, `ph:creature:${e.ref}`, () => (def ? animalArt(def, e.w, e.h) : creatureArt("enemy", e.ref, { accent, tint }))) };
+      }
       case "pickup": {
         // A block item shows its block's art and a gun its weapon, as the bag and hotbar do.
         const slots = itemIconRef(spec, e.ref).slots;
@@ -418,7 +426,7 @@ export class Entities3 {
     }
     const v = g.visual;
     const horizon = this.view.mode !== "overhead";
-    const creatureKind = e.kind === "player" || e.kind === "enemy" || e.kind === "boss" || e.kind === "npc" || e.kind === "ped";
+    const creatureKind = e.kind === "player" || e.kind === "enemy" || e.kind === "boss" || e.kind === "npc" || e.kind === "ped" || e.kind === "creature";
     const vf = horizon && creatureKind ? viewFacing(e.dir, this.view.yaw, e.facing) : null;
     const picked = this.frameFor(g, e);
     let f = picked.f;
@@ -462,11 +470,13 @@ export class Entities3 {
     g.sq = Math.max(-0.45, Math.min(0.45, g.sq));
     let stretch = g.sq, lean = 0, bob = 0, offX = 0;
     const face = e.facing < 0 ? -1 : 1;
-    const creature = e.kind === "player" || e.kind === "enemy" || e.kind === "boss" || e.kind === "npc" || e.kind === "ped";
+    const creature = e.kind === "player" || e.kind === "enemy" || e.kind === "boss" || e.kind === "npc" || e.kind === "ped" || e.kind === "creature";
+    // Sneaking: the body crouches lower and steps with a slower, smaller bob (and is dimmed below).
+    const sneak = e.kind === "player" && (e.flags & Flag.Sneaking) !== 0;
     if (creature) {
       if (e.anim === "move" || e.anim === "climb") {
-        g.walk += dt * Math.max(2, speed * 1.4);
-        bob = Math.abs(Math.sin(g.walk * Math.PI)) * (procedural ? 0.1 : 0.035);
+        g.walk += dt * Math.max(2, speed * 1.4) * (sneak ? 0.6 : 1);
+        bob = Math.abs(Math.sin(g.walk * Math.PI)) * (procedural ? 0.1 : 0.035) * (sneak ? 0.5 : 1);
         lean = (procedural ? 0.09 : 0.04) * Math.min(1, speed / 7) * (e.vx >= 0 ? 1 : -1);
         if (procedural) stretch += Math.sin(g.walk * Math.PI * 2) * 0.03;
       } else if (e.anim === "idle" || e.anim === "spawn") stretch += Math.sin(this.time * 2.6 + g.phase) * 0.028;
@@ -490,6 +500,7 @@ export class Entities3 {
       } else if (e.anim === "hurt") lean = -0.15 * face;
     }
     // Stunned (a foe's stun anim, or the player's Stunned flag): the body wobbles under circling stars.
+    if (sneak) stretch -= 0.2;
     const stunned = creature && isStunned(e);
     if (stunned) lean = Math.sin(this.time * 9) * 0.14;
     // An object state the art has no frame for gets a drawn stand-in (a chest lit inside, a door ajar).
@@ -529,6 +540,7 @@ export class Entities3 {
     if (e.flags & Flag.Chilled) tint = mix(tint, 0x9fdcff, 0.45);
     if (e.flags & Flag.Poisoned) tint = mix(tint, 0xaaff6a, 0.35);
     if (e.flags & Flag.Enraged) tint = mix(tint, 0xff5a4a, 0.2 + 0.15 * Math.sin(this.time * 10));
+    if (sneak) tint = mix(tint, 0x2a2c3a, 0.35);
     if (e.anim === "tell") tint = mix(tint, hex(env.palette.accent), 0.25 + 0.2 * Math.sin(this.time * 24));
     if (so && so.dim < 1) tint = mix(tint, 0x000000, 1 - so.dim);
     const lm = g.mat as THREE.MeshLambertMaterial;
