@@ -27,7 +27,7 @@ The owner also says the best results come from actually generating new games wit
 3. **A doc per game** in `docs/study/2026-12-14/<slug>.md`: the prompt and answers, how generation went (time, cost, what was cut), the playthrough stage by stage, and every issue with a severity (blocker, major, minor, polish), the area (sim, worldgen, verify, pipeline, runtime, assets, web, server), evidence (state, screenshot, steps to reproduce from the game id and seed), what should have happened, and a first guess at the cause. Also what worked well. Small WebP evidence images go in `docs/study/2026-12-14/img/`.
 4. **GitHub issues**: one per distinct defect, deduplicated across games, with the evidence and the reproduction, labelled by area and with a label for this study, plus one tracking issue per round that lists them. Send the lead the list grouped by area; the lead routes each group to the stream that owns the code.
 5. **Round B, after the first milestone deploy** (the lead will say when): 12 to 15 new games on the live site that use what this round built: a chosen difficulty at each level, controls edited on the sheet, a model choice other than the default for some, each game revised after generation with one to three edit prompts, play recorded by the tracking system, references reused as the gallery fills. Same playthroughs, with the human-like bots; same docs and issues.
-6. **Root causes** in `docs/study/2026-12-14/ROOT-CAUSES.md`, written with the fixing streams: for every issue the symptom, the real cause (not the nearest symptom), the fix, and the check that now catches it (a verify code, a test, a compile repair). A fix without such a check is not done.
+6. **Root causes** in `docs/study/ROOT-CAUSES.md` (the path `docs/feedback/ACCEPTANCE.md` names), written with the fixing streams: for every issue the symptom, the real cause (not the nearest symptom), the fix, and the check that now catches it (a verify code, a test, a compile repair). A fix without such a check is not done.
 7. **Round C**: replay what was fixed on the games that showed it; regenerate where the pipeline was at fault; report what is still wrong.
 
 ## How to staff it
@@ -113,3 +113,13 @@ Measured before designing: the live play page loads in headless Chromium through
 | 8 | `hotel-heron` | Pearls in the Snow | done, top, 2D | 133 s | $1.04 | 2 changes |
 
 Limits measured: all eight jobs were accepted from this machine (the eighth was not refused, so no other session shares this IP's counter today); a slot is taken at intake. The failed job ran from 06:54 to 07:04 UTC; the lead's redeploy of unchanged code ran 06:53 to 06:56, before this job's build phase began (06:56:35), so the failure is counted as a real one: the ladder ran out of rungs or time on a survival world in a setting the engine had not been measured on. It cannot be re-made today (no slot left); it is re-made first in the next UTC day.
+
+### Evidence (rows of docs/feedback/ACCEPTANCE.md owned by J)
+
+| Row | What was run | Result | Where |
+|---|---|---|---|
+| 4.2 | Round A: eight jobs on the live site through `scripts/study/make.mjs` | Seven games, one failed build; table above. Round B (at least 12 on the code that ships) not started | `scripts/study/rounds/a/`, this doc |
+| 4.3 | | open | |
+| 4.4 | | open | `docs/study/2026-12-14/` |
+| 4.5 | Labels created: `study-2026-12-14`, `area:*`, `severity:*` | open | |
+| 4.6, 4.7 | The file's shape is set | open | `docs/study/ROOT-CAUSES.md` |
