@@ -201,7 +201,7 @@ export async function wreckScenario(h, player, { cameras, startHp, out, also2d }
         t = await L(id);
       }
       await keys.release();
-      await keys.tap("KeyE", 3);
+      await keys.tap("@exit", 3);
       await h.waitTicks(20);
       t = await L(id);
     }
@@ -376,7 +376,7 @@ export async function wreckScenario(h, player, { cameras, startHp, out, also2d }
     if (t.target) {
       if (t.driving) {
         await keys.release();
-        await keys.tap("KeyE", 5);
+        await keys.tap("@exit", 5);
         await h.waitTicks(30);
       }
       const base = Math.atan2((t.y ?? t.car?.y) - t.target.y, (t.x ?? t.car?.x) - t.target.x);

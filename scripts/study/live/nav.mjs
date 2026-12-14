@@ -48,6 +48,18 @@ export function routeTop([from, to, margin, maxCells, opts = {}]) {
     }
   }
   const idx = (x, y) => (y - y0) * w + (x - x0);
+  // Doorways to other areas that are not the marker: walking over one takes the player inside a building
+  // by mistake (the Rain Courier check walked into int_b58), so routes go round them.
+  for (const ex of area.exits || []) {
+    const cx = ex.rect.x + ex.rect.w / 2, cy = ex.rect.y + ex.rect.h / 2;
+    // The marker is this doorway (the guide points at the centre of the way out or in): keep it open.
+    if (!opts.noExits && Math.hypot(cx - to.x, cy - to.y) < 1.2) continue;
+    for (let yy = Math.floor(ex.rect.y); yy < Math.ceil(ex.rect.y + ex.rect.h); yy++) {
+      for (let xx = Math.floor(ex.rect.x); xx < Math.ceil(ex.rect.x + ex.rect.w); xx++) {
+        if (xx >= x0 && xx <= x1 && yy >= y0 && yy <= y1 && !(xx === Math.floor(from.x) && yy === Math.floor(from.y))) cost[(yy - y0) * w + (xx - x0)] = Infinity;
+      }
+    }
+  }
   // Cells to keep out of (where the walker got blocked last time: a person standing in a doorway).
   for (const [ax, ay] of opts.avoid ?? []) if (ax >= x0 && ax <= x1 && ay >= y0 && ay <= y1 && !(ax === Math.floor(from.x) && ay === Math.floor(from.y))) cost[idx(ax, ay)] = Infinity;
   const sx = Math.floor(from.x), sy = Math.floor(from.y), gx = Math.floor(to.x), gy = Math.floor(to.y);

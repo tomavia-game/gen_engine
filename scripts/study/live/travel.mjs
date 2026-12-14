@@ -88,3 +88,44 @@ export function steerPlan(v, route, slice = 12) {
   if (slice - steerTicks > 0) phases.push({ keys: base, ticks: slice - steerTicks });
   return { phases, err, turn, look, left };
 }
+
+/** Ride on to a target further than this; nearer, get off and walk when the step needs feet (tiles). */
+export const FOOT_RIDE = 8;
+/** Steps about the vehicle itself: stay on. */
+const VEHICLE_STEP = /\b(drive|steer|race|deliver it|park|lose the|escape|chase|ram|wreck|tail|get in|get on|ride)\b/i;
+/** Steps done on foot: a person, a creature, a thing to use; the how line says walk, feed, talk or press interact. */
+const FOOT_STEP = /\{interact\}|\b(walk up|walk over|walk to|feed|talk|tame|pick up|collect|search|open|use|buy|give|hand|press e)\b/i;
+
+/** Does this guide step need the player on foot? `target` is the guide's target (an entity id means a person or creature). */
+export function needsFeet(guide, target) {
+  const text = `${guide?.how ?? ""} ${guide?.text ?? ""}`;
+  if (VEHICLE_STEP.test(text)) return false;
+  return FOOT_STEP.test(text) || target?.entity !== undefined;
+}
+
+/**
+ * Get off now: the step needs feet and its target is within a short ride, or within RIDE_OVER while the ride
+ * has stopped getting closer (the road ends short of a creature in a field). Speed does not matter: brake
+ * first.
+ */
+export function dismountNow({ dist, feet, stalled = false }) {
+  return feet && (dist < FOOT_RIDE || (stalled && dist < RIDE_OVER));
+}
+
+/** Tracks whether a ride is still getting closer to its target: stalled after 3 sim s without 1 tile gained. */
+export class Approach {
+  constructor() {
+    this.key = "";
+    this.best = Infinity;
+    this.since = 0;
+  }
+  stalled(key, dist, tick) {
+    if (key !== this.key || dist < this.best - 1) {
+      if (key !== this.key) this.key = key;
+      this.best = dist;
+      this.since = tick;
+      return false;
+    }
+    return tick - this.since > 180;
+  }
+}

@@ -5,7 +5,8 @@
 // records a stuck beat with everything it saw and tried, and in tour mode jumps ahead by injection.
 import { hudText } from "./page.mjs";
 import { routeTop, roadRoute, sideProbe, project, stepAlong, axisKeys, routeSide, sideReach } from "./nav.mjs";
-import { pickRide, steerPlan, routeLength, RIDE_OVER, RUN_OVER, DISMOUNT } from "./travel.mjs";
+import { pickRide, steerPlan, routeLength, needsFeet, dismountNow, Approach, RIDE_OVER, RUN_OVER } from "./travel.mjs";
+import { Walker } from "./walker.mjs";
 
 const SLICE = 20; // ticks of input between two looks at the screen
 const WALK_SLICE = 10; // shorter while walking a route, so a turn is not overshot
@@ -63,6 +64,7 @@ export class Player {
     this.lastPeriodic = 0;
     this.progress = { sig: "", tick: 0, best: Infinity, episodes: 0, tried: [] };
     this.route = null;
+    if (this.walker) this.walker.route = null;
     this.routeFor = "";
     this.choiceN = 0;
     this.ended = false;
@@ -121,6 +123,7 @@ export class Player {
   reset() {
     this.ended = false;
     this.route = null;
+    if (this.walker) this.walker.route = null;
     this.droute = null;
     this.prev = null;
     this.progress = { sig: "", tick: 0, best: Infinity, episodes: 0, tried: [] };
@@ -867,38 +870,18 @@ export class Player {
   async walk(s, tgt) {
     const { h } = this;
     const key = `${s.area}:${Math.round(tgt.x)}:${Math.round(tgt.y)}`;
-    // Blocked in place (a person in the doorway, a corner): keep out of the next cells of the route, or if
-    // this was the end of a route to the nearest reachable cell, out of that approach; then route again.
-    const moved = this.lastWalk ? Math.hypot(s.x - this.lastWalk.x, s.y - this.lastWalk.y) : 1;
-    this.blocked = moved < 0.04 ? (this.blocked ?? 0) + 1 : 0;
-    this.lastWalk = { x: s.x, y: s.y };
-    if (this.routeFor !== key) this.avoid = { cells: [], ends: [] };
-    if (this.blocked >= 6) {
-      const last = this.route?.[this.route.length - 1];
-      if (last?.partial && Math.hypot(last.x - s.x, last.y - s.y) < 1.5) this.avoid.ends.push([Math.floor(last.x), Math.floor(last.y)]);
-      else for (const c of (this.route ?? []).slice(0, 2)) if (!c.partial && Math.hypot(c.x - tgt.x, c.y - tgt.y) > 1) this.avoid.cells.push([Math.floor(c.x), Math.floor(c.y)]);
-      this.avoid.cells = this.avoid.cells.slice(-20);
-      this.route = null;
-      this.blocked = 0;
-      h.log({ kind: "reroute", at: [+s.x.toFixed(2), +s.y.toFixed(2)], avoid: this.avoid, tick: s.tick });
-    }
-    if (!this.route || this.routeFor !== key || this.routeAge++ > 12) {
-      const d = Math.hypot(tgt.x - s.x, tgt.y - s.y);
-      const opts = { avoid: this.avoid.cells, skipEnds: this.avoid.ends };
-      // Always A* to the marker; a small window first (cheap in a big open world), then wider. When the
-      // marker cannot be reached, to the reachable cell nearest it by the way round (nav.mjs routeTop).
-      this.route = null;
-      for (const m of [d > 60 ? 24 : 14, 48, 140]) {
-        this.route = await h.page.evaluate(routeTop, [{ x: s.x, y: s.y }, { x: tgt.x, y: tgt.y }, m, 260000, opts]);
-        if (this.route) break;
-      }
-      if (!this.route) this.route = await h.page.evaluate(routeTop, [{ x: s.x, y: s.y }, { x: tgt.x, y: tgt.y }, Math.max(48, d + 10), 260000, { ...opts, nearest: true }]);
-      this.routeFor = key;
-      this.routeAge = 0;
-      this.noRoute = !this.route || !!this.route[this.route.length - 1]?.partial;
-      if (!this.route) this.route = [{ x: tgt.x, y: tgt.y }];
-    }
-    const st = stepAlong({ x: s.x, y: s.y }, this.route, this.blocked);
+    // The shared walker (walker.mjs): A* to the marker, re-route round what blocks, back off when pinned,
+    // the road route when no walkable route exists.
+    this.walker ??= new Walker(
+      (a) => h.page.evaluate(routeTop, a),
+      (a) => (s.open ? h.page.evaluate(roadRoute, a) : Promise.resolve(null)),
+      (r) => h.log(r),
+    );
+    const st = await this.walker.next({ x: s.x, y: s.y, tick: s.tick }, tgt, s.area);
+    this.route = this.walker.route;
+    this.routeFor = key;
+    this.noRoute = this.walker.noRoute;
+    this.blocked = this.walker.blocked;
     const p = st.q;
     // Overhead: walk in the direction on screen. Chase and first person: turn the view toward the way
     // (Z and X) and walk forward, as a person steers with those cameras (open-shell.mjs, steer).
@@ -1157,12 +1140,25 @@ export class Player {
     }
     const d = Math.hypot(tgt.x - x, tgt.y - y);
     const speed = Math.abs(s.o.vehicle.speed);
-    // Get off near a target that needs feet (talk, pick up, use...), unless the step is about the vehicle.
-    const vehicleStep = /drive|steer|race|deliver it|park|lose|escape|chase|ram|wreck|tail/i.test(`${s.guide?.how} ${s.guide?.text}`);
-    if (!tgt.escape && !vehicleStep && d < DISMOUNT && speed < 2.5) {
+    // Get off near a target that needs feet (a person, a creature, a thing to use; the how line says walk,
+    // feed, talk or press interact): brake to a stop, then the exit key (interact, through the game's
+    // bindings). A Woolwind pass sat mounted 7 to 16 tiles from a sheep to tame for 80 s under the old
+    // rule, which also waited for the speed to drop on its own.
+    this.approach ??= new Approach();
+    const stalled = this.approach.stalled(`${Math.round(tgt.x / 4)}:${Math.round(tgt.y / 4)}`, d, s.tick);
+    if (!tgt.escape && dismountNow({ dist: d, feet: needsFeet(s.guide, tgt), stalled })) {
+      for (let k = 0; k < 8; k++) {
+        const n = await h.S();
+        if (!n?.o?.vehicle || Math.abs(n.o.vehicle.speed) < 1.2) break;
+        await h.keys.hold(["KeyS"]);
+        await h.waitTicks(6);
+      }
       await h.keys.release();
-      await h.keys.tap("KeyE", 3);
+      // The game's own Get out key (keys.mjs "@exit": the exit row of the bindings, else interact).
+      await h.keys.tap("@exit", 3);
       await h.waitTicks(15);
+      const n = await h.S();
+      h.log({ kind: n?.o?.vehicle ? "dismount-failed" : "dismount", at: [+x.toFixed(1), +y.toFixed(1)], dist: +d.toFixed(1), step: s.guide?.text ?? "", tick: s.tick });
       return;
     }
     // Route-following with proportional steering and slowing before turns (live/travel.mjs steerPlan).
@@ -1234,6 +1230,7 @@ export class Player {
       await h.waitTicks(30);
       await h.keys.release();
       this.route = null;
+      if (this.walker) this.walker.route = null;
       this.droute = null;
       return;
     }
@@ -1246,6 +1243,7 @@ export class Player {
       P.tried.push("wander and come back");
       for (let i = 0; i < 4; i++) await this.wander(s);
       this.route = null;
+      if (this.walker) this.walker.route = null;
     }
   }
 
@@ -1280,6 +1278,7 @@ export class Player {
     await h.waitTicks(20);
     await h.shot("injected_jump", what);
     this.route = null;
+    if (this.walker) this.walker.route = null;
     this.droute = null;
     if (this.progress.episodes > 6) this.progress.episodes = 1;
   }
