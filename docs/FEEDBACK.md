@@ -79,6 +79,12 @@ The integration branch goes to `main` only when all of these hold on the commit 
 6. **A second reader** has gone through the merged diff for the areas where a mistake costs most: who may change a game (edit tokens, the edit count, stale writers), what leaves a player's browser and what of it can reach a file or a prompt, and the additive rule for `@gen/spec`. Findings are ruled on in `feedback/reviews/`.
 7. **`infra/` and the workflows read line by line** by the lead: a push to `main` runs them with the repository's secrets.
 
+Three rules the first milestone added, each paid for once:
+
+- **A line that breaks on the merged tree goes first to the stream whose merge commit it starts at**, never to the stream whose area it looks like. Where it starts at a commit that only switches something off, the switch-off is applied by patch at older commits before an owner is named (`feedback/replay/README.md`, "Two games whose fights were never played on `main`").
+- **Whoever changes code the open-world bot shares** (`packages/verify/src/dynamic/combat.ts`, `nav-top.ts`, `bot.ts`, or the open-world bot itself) **runs the acceptance run on the merged tree before naming a tip.** A clause that was right for regional rooms cost the city finale its boss fight.
+- **A reader's finding is a claim, like a stream's.** The lead checks it in the code, and the fix is run against the stored games (the replay gate, the recorded playthroughs) before it is merged, not after (`feedback/reviews/code-review-5.md`, the end of part h).
+
 After the push: the deploy run's annotations, `/api/health` on the live site, the site deploy, then the live checks of the acceptance rows that can only be seen there.
 
 ## To tidy when the round closes
