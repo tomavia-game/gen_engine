@@ -23,7 +23,7 @@ import { paceShort } from "./pace";
 import { namedRenames, type NameChange } from "./changes-lost";
 import { dedupeShops, tidyAfterCut } from "./tidy";
 import { openRegionsFix } from "./locks";
-import { CODES, type IssueCode } from "@gen/verify";
+import { CODES, winDisagrees, type IssueCode } from "@gen/verify";
 import { SKELETON_PARTS, encountersSchema, narrativeSchema, skeletonSchema, tablesSchema } from "../authoring/schemas";
 import { compile } from "../compile/compile";
 import { elementsOn } from "../elements/switch";
@@ -806,7 +806,9 @@ export const winFix: Fix = {
   name: "win",
   apply(spec) {
     const finale = spec.open ? spec.quests.find((q) => q.mission?.kind === "finale") : undefined;
-    if (!finale || (spec.win.kind === "quest" && spec.win.ref === finale.id)) return { spec, changes: [] };
+    // The check's own rule decides (a boss win the finale's last stage defeats is legal, as compile keeps it): a
+    // stored game with such a win is not rewritten for nothing.
+    if (!finale || !winDisagrees(spec, finale)) return { spec, changes: [] };
     const s: GameSpec = JSON.parse(JSON.stringify(spec));
     const was = `${s.win.kind}${s.win.ref ? ` ${s.win.ref}` : ""}`;
     s.win = { ...s.win, kind: "quest", ref: finale.id, n: 0 };

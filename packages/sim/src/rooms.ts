@@ -42,6 +42,8 @@ function enterRoom(g: Game, room: Room): void {
   if (!isWaveRegion(g) || room.beat !== "waves") {
     for (const sp of g.area.spawns) {
       if (!sp.dormant || sp.room !== room.id || mem.gone.includes(sp.uid) || mem.woke.includes(sp.uid)) continue;
+      // A boss held for the waves (worldgen top/arena.ts) arrives with the last wave (logic/waves.ts), not on entry (review B3).
+      if (sp.kind === "boss" && isWaveRegion(g)) continue;
       mem.woke.push(sp.uid);
       const e = spawnFrom(g, sp, true);
       if (e) e.room = room.id;

@@ -358,7 +358,8 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
         </div>
       ) : null}
 
-      {telemetryOn && dataCard ? (
+      {/* Not while the creator's own note has that place; it shows on their next arrival. */}
+      {telemetryOn && dataCard && !noteOpen ? (
         <div id="telemetry-card" className={styles.dataCard} role="note" data-testid="telemetry-card">
           <p>{TELEMETRY_NOTE}</p>
           <button type="button" className={styles.dataCardClose} onClick={() => setDataCard(false)} aria-label="Close this notice">
