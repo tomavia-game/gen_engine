@@ -35,6 +35,8 @@ export interface HudCtx {
   graphics?: HudProps["graphics"];
   /** F1: the camera mode setting in the pause menu (3D open worlds). */
   cameraChoice?: HudProps["camera"];
+  /** The bindings in force and how to change them (Pause, Controls). */
+  controls?: HudProps["controls"];
 }
 
 export const HudContext = createContext<HudCtx | null>(null);

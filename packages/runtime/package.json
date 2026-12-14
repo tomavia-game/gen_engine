@@ -20,6 +20,7 @@
     "@gen/design": "workspace:*",
     "@gen/sim": "workspace:*",
     "@gen/spec": "workspace:*",
+    "@gen/telemetry": "workspace:*",
     "@gen/worldgen": "workspace:*",
     "pixi.js": "^8.23.0",
     "three": "^0.187.0"
