@@ -287,6 +287,14 @@ export class LocalStorage implements Storage {
     await rm(this.db("telpending", `${encodeURIComponent(gameId)}.json`), { force: true });
   }
 
+  async getTelemetryGuard(): Promise<unknown | null> {
+    return this.readJson<unknown>(this.db("telguard.json"));
+  }
+
+  async putTelemetryGuard(value: unknown): Promise<void> {
+    await this.writeAtomic(this.db("telguard.json"), JSON.stringify(value));
+  }
+
   async getOrCreateDailySecret(day: string): Promise<string> {
     if (!TELEMETRY_DAY_RE.test(day)) throw new Error(`Invalid day: ${day}`);
     return this.withLock(`salt:${day}`, async () => {

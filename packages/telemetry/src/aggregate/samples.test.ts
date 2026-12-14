@@ -7,7 +7,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { Calibration, LESSON_TEXT, Lessons, TelemetryIndex, isLessonSubject } from "@gen/spec";
+import { Calibration, GameSummary, LESSON_TEXT, Lessons, TelemetryIndex, isLessonSubject } from "@gen/spec";
 import { sampleFiles } from "./samples";
 import { stableJson } from "./util";
 
@@ -17,6 +17,7 @@ const texts: Record<string, string> = {
   "calibration.sample.json": stableJson(files.calibration),
   "index.sample.json": stableJson(files.index),
   "lessons.sample.json": stableJson(files.lessons),
+  "game.sample.json": stableJson(files.game),
 };
 if (process.env.UPDATE_SAMPLES === "1") for (const [f, t] of Object.entries(texts)) writeFileSync(join(here, f), t);
 
