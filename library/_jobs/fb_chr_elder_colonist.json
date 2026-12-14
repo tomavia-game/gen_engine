@@ -1,0 +1,120 @@
+{
+ "job": "fb_chr_elder_colonist",
+ "group": "fb_folk_scifi",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_elder_colonist",
+   "kind": "character",
+   "name": "Elder Colonist",
+   "tags": [
+    "elder",
+    "colonist",
+    "npc",
+    "adult",
+    "woman",
+    "scifi",
+    "pedestrian",
+    "colony",
+    "future",
+    "silver",
+    "copper",
+    "elderly",
+    "hair",
+    "bun",
+    "character"
+   ],
+   "desc": "NPC and passer-by of a scifi open world: an elderly woman colonist with silver hair in a bun, a long cream coat with copper buttons and a walking cane with a small light.",
+   "biomes": [
+    "space_station",
+    "lab",
+    "alien"
+   ],
+   "file": "character/chr_fb_elder_colonist.webp",
+   "w": 1109,
+   "h": 331,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 11,
+      "w": 154,
+      "h": 320,
+      "px": 67,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 156,
+      "y": 17,
+      "w": 207,
+      "h": 314,
+      "px": 105,
+      "py": 314
+     },
+     {
+      "x": 365,
+      "y": 12,
+      "w": 192,
+      "h": 319,
+      "px": 94,
+      "py": 319
+     }
+    ],
+    "cast": [
+     {
+      "x": 559,
+      "y": 3,
+      "w": 178,
+      "h": 328,
+      "px": 63,
+      "py": 328
+     },
+     {
+      "x": 739,
+      "y": 0,
+      "w": 164,
+      "h": 331,
+      "px": 62,
+      "py": 331
+     }
+    ],
+    "hurt": [
+     {
+      "x": 905,
+      "y": 4,
+      "w": 204,
+      "h": 327,
+      "px": 84,
+      "py": 327
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.99,
+   "colors": [
+    "#dcb488",
+    "#583725",
+    "#b68a68",
+    "#765839",
+    "#e59969"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "scifi"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_elder_colonist#0",
+    "batch": "fb_folk_scifi"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:14:43.520Z"
+}

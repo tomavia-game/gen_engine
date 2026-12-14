@@ -1,0 +1,119 @@
+{
+ "job": "fb_chr_pearl_diver",
+ "group": "fb_folk_tropical",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_pearl_diver",
+   "kind": "character",
+   "name": "Pearl Diver",
+   "tags": [
+    "pearl",
+    "diver",
+    "npc",
+    "adult",
+    "woman",
+    "tropical",
+    "pedestrian",
+    "diving",
+    "sea",
+    "island",
+    "teal",
+    "black",
+    "young",
+    "tied",
+    "character"
+   ],
+   "desc": "NPC and passer-by of a tropical open world: a young adult woman pearl diver with tied-back black hair, a teal short-sleeved swim shirt and shorts, goggles on the forehead and a net bag of shells.",
+   "biomes": [
+    "beach",
+    "jungle"
+   ],
+   "file": "character/chr_fb_pearl_diver.webp",
+   "w": 973,
+   "h": 330,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 10,
+      "w": 112,
+      "h": 320,
+      "px": 64,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 114,
+      "y": 12,
+      "w": 172,
+      "h": 318,
+      "px": 86,
+      "py": 318
+     },
+     {
+      "x": 288,
+      "y": 12,
+      "w": 179,
+      "h": 318,
+      "px": 91,
+      "py": 318
+     }
+    ],
+    "cast": [
+     {
+      "x": 469,
+      "y": 5,
+      "w": 173,
+      "h": 325,
+      "px": 67,
+      "py": 325
+     },
+     {
+      "x": 644,
+      "y": 0,
+      "w": 163,
+      "h": 330,
+      "px": 65,
+      "py": 330
+     }
+    ],
+    "hurt": [
+     {
+      "x": 809,
+      "y": 7,
+      "w": 164,
+      "h": 323,
+      "px": 94,
+      "py": 323
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 29,
+   "hueShare": 0.749,
+   "colors": [
+    "#eca866",
+    "#ca854a",
+    "#578777",
+    "#29241a",
+    "#593619"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "civilian",
+    "tropical"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_chr_pearl_diver#1",
+    "batch": "fb_folk_tropical"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T07:14:38.816Z"
+}

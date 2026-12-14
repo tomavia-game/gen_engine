@@ -68,7 +68,7 @@ function streetJobs(uid: Uid): Job[] {
   const top = (biome: string, part: "road" | "sidewalk" | "roof", subject: string) =>
     textureJob(`fb_street_${biome}_${part}`, "fb_street", texEntry(uid(`tex_fb_${biome}_${part}`), `${biome.replace(/_/g, " ")} ${part}`, part, subject, [biome], [], "top view"), subject, "top");
   const facade = (name: string, subject: string, r: string, biomes: string[]) =>
-    textureJob(`fb_street_facade_${slug(name)}`, "fb_street", texEntry(uid(`tex_fb_facade_${slug(name)}`), `${name} facade`, "facade", subject, biomes, ["wall", "building", ...csv(r)], "front view"), subject, "front");
+    textureJob(`fb_street_facade_${slug(name)}`, "fb_street", texEntry(uid(`tex_fb_facade_${slug(name)}`), `${name} facade`, "facade", subject, biomes, ["wall", "building", ...csv(r)], "front view"), subject, "facade");
   for (const s of FB_STREETS) {
     if (s.road) jobs.push(top(s.biome, "road", s.road));
     if (s.marking) jobs.push(markingJob(uid, s.biome, s.marking));

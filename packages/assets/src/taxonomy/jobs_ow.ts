@@ -212,10 +212,14 @@ function itemJobsOw(uid: Uid): Job[] {
 
 /* ------------------------------------------------------------------ blocks */
 
-export function textureJob(id: string, group: string, entry: Entry, subject: string, view: "top" | "front"): Job {
+/** A facade tile with nothing at its edges: one storey, one opening in the middle, plain wall all round. */
+const FACADE_VIEW = "seen straight on as a flat front elevation with no perspective. The tile is exactly one storey of the wall and repeats left to right along the wall and once per floor. Exactly ONE window or opening, centred in the tile and no wider than half of it; the outer fifth of the tile on all four sides is plain wall material only, so nothing is cut by an edge; any ledge, sill or trim line sits well inside the tile. No ground, no roofline, no sky, no plants, nothing that appears only once on a real building. Soft flat brushwork";
+
+export function textureJob(id: string, group: string, entry: Entry, subject: string, view: "top" | "front" | "facade"): Job {
   return {
     id, group, slice: false, type: "texture", model: FLARE, size: "1024x1024", quality: "medium", cols: 1, rows: 1,
-    prompt: view === "front"
+    ...(view === "facade" ? { seam: "match" as const } : {}),
+    prompt: view === "facade" ? texturePrompt(`${subject}, ${FACADE_VIEW}`, "side") : view === "front"
       ? texturePrompt(`${subject}, seen straight on as a flat front elevation with no perspective, tiling left to right along the wall and top to bottom one storey per tile`, "side")
       : texturePrompt(subject, view),
     entries: [entry],
