@@ -52,7 +52,7 @@ export default async function SuitePage({ params }: Props) {
   const allMetrics = suite?.metrics ?? metrics;
   // Samples follow the same blocks: an item goes under the scope whose columns it reports.
   const itemGroups = scoped
-    ? [...new Set([...blocks.map((b) => b.scope), undefined])].map((scope) => ({ scope, items: items.filter((it) => itemScope(runs, it.id, allMetrics) === scope) })).filter((g) => g.items.length)
+    ? [...new Set([...blocks.map((b) => b.scope), undefined])].map((scope) => ({ scope, items: items.filter((it) => itemScope(runs, it.id) === scope) })).filter((g) => g.items.length)
     : [{ scope: undefined as string | undefined, items }];
   const scatterPoints = picks.scatter
     ? latest.flatMap((e) => {
