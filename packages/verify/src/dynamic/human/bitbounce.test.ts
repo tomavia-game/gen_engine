@@ -72,8 +72,16 @@ describe("the Bit Bounce boss", () => {
     expect(written.tries).toBe(1);
     expect(shipped.tries).toBeGreaterThanOrEqual(written.tries);
     expect(shipped.firstTryShare).toBeLessThan(written.firstTryShare);
-    // Where it is won at all, the winning attempt takes about twice as long or more.
-    if (shipped.wonShare > 0) expect(shipped.seconds).toBeGreaterThan(written.seconds * 1.8);
+    // What the as-shipped fight IS on this tree (measured 2026-12-14 on 00d0b22c: ok, won on 3 of 3 seeds, usual try 2,
+    // first try on 1 of 3, 80 s a win against 29 s as written). The side-view fairness floors in packages/sim (height,
+    // width, fan gap, bomb marks, stalk distance) made the shipped numbers a long fight rather than an unwinnable one;
+    // a change of any of these facts is deliberate and is re-measured, not loosened.
+    expect(shipped.verdict).toBe("ok");
+    expect(shipped.wonShare).toBeGreaterThan(0);
+    expect(shipped.wonShare).toBe(1);
+    expect(shipped.tries).toBe(2);
+    // The winning attempt takes about twice as long or more.
+    expect(shipped.seconds).toBeGreaterThan(written.seconds * 1.8);
   }, 120_000);
 
   it("verified again, gets numbers the standard profile passes, and the report says so", async () => {
