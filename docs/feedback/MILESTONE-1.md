@@ -54,15 +54,16 @@ From `docs/FEEDBACK.md`, "Gates before every push to main". Results are filled i
 
 | Gate | How | Result on the final tree |
 |---|---|---|
-| 1 CI | The integration branch's run for the pushed sha: typecheck, the whole suite, the Lambda bundles | |
-| 2 Open-world acceptance | `GEN_OPEN_ACCEPTANCE=1 scripts/heavy.sh pnpm vitest run packages/verify/src/dynamic/open/open.acceptance.test.ts` | |
-| 3 Default path identity | `packages/pipeline/src/elements/identity.test.ts`; any re-recorded hash is named with the prompt change behind it | |
-| 4 Replay gate | `scripts/replay-gate.sh run` and `compare` against `docs/feedback/replay/main-before.tsv`; every changed line explained in `docs/feedback/replay/README.md` | |
-| 5 Combined browser flows | `scripts/flows.sh`: gallery, revise, evals, telemetry, difficulty, model, controls, state visuals | |
-| 6 Second reader | Code reviews 1 to 5 in `docs/feedback/reviews/`; no blocker open | |
-| 7 Infra and workflows read line by line | `ci.yml`, `evals.yml`, `logs-request.yml`, `ops-request.yml`, `pipeline-smoke.yml`, `telemetry-export.yml`, `deploy-aws.yml`, `infra/ops-plan.mjs`, `infra/deploy.sh`, `infra/stack.yaml` | Read on `94597357` and at the revise merge: one hardening made (the log workflow gives its keys to the one step that reads logs); the stack gains one parameter (`Revisions`, default 1) |
-| Contract | The audit in `docs/feedback/CONTRACT.md`, repeated on the final tree | |
-| Site build | A preview deployment of the final tree builds (`scripts/deploy-vercel.sh --preview`) | |
+| 1 CI | The integration branch's run for the pushed sha: typecheck, the whole suite, the Lambda bundles | Green on the pushed commit `a93d2e8e` at 12:45 UTC (run 49284845058: typecheck 1 min 44 s, tests 22 min 47 s, bundles). The run before it, on the code tree `065061ef`, failed only on the two open-world recordings named in the next row; the one commit between the two runs that touches code re-records them |
+| Whole suite and typecheck, locally | `scripts/heavy.sh pnpm typecheck`, `scripts/heavy.sh pnpm vitest run` | On `065061ef`: typecheck clean; 5,825 tests passed, 2 failed, 7 skipped, 14 todo (450 files). The two failures are the open-world bot's recordings, which moved with the merged vehicle, traffic and survival changes; they were re-recorded once on this tree by their owner with a sentence each on what moved, and pass on the pushed commit |
+| 2 Open-world acceptance | `GEN_OPEN_ACCEPTANCE=1 scripts/heavy.sh pnpm vitest run packages/verify/src/dynamic/open/open.acceptance.test.ts` | 2 of 2 on `065061ef` at 12:31 UTC (both reference games, seeds 1 to 5, the drill pass, the wanted-level probes); also 2 of 2 on the same tree with the re-record, run by the difficulty stream. It had failed twice on earlier trees of the morning, each time for a change in code the open-world bot shares; both are in the log |
+| 3 Default path identity | `packages/pipeline/src/elements/identity.test.ts`; any re-recorded hash is named with the prompt change behind it | Passes in the whole suite on `065061ef`. The hashes re-recorded during the round are named in the commits that changed them (the difficulty question on the sheet, the controls, the reference and visual-plan lines); none was re-recorded after the freeze |
+| 4 Replay gate | `scripts/replay-gate.sh run` and `compare` against `docs/feedback/replay/main-before.tsv`; every changed line explained in `docs/feedback/replay/README.md` | On `065061ef` at 12:18 UTC: 20 unchanged, 1 fixed, 11 broken, 3 changed. Each of the 14 is listed under "Accepted changes" there: ten stored open worlds under the new finale and key rules (two of them live study games, repaired by the republish), `hotel-heron` on the fault it was published with, and three already failing games whose reasons changed. No stored game fails a playtest it passed on `main` for a reason of the new code |
+| 5 Combined browser flows | `scripts/flows.sh`: gallery, revise, evals, telemetry, difficulty, model, controls, state visuals | On `065061ef`, 11:58 to 12:33 UTC: gallery, revise, state, telemetry, difficulty, model and controls (18 of 18) pass in the combined run. The evals flow timed out on two page loads while the whole test suite ran on the same machine and passes alone on the same tree (21 of 21, 69 s): the development server compiling a page under load, not the pages. Rows in `FLOWS.md` |
+| 6 Second reader | Code reviews 1 to 5 in `docs/feedback/reviews/`; no blocker open | Five reviews by readers who were given no stream's account of its own work. Every finding ruled "before the push" is fixed in this tree or, for one (review 5, h3), fixed in part and listed under "What is known not to be met". What each of parts g and h was fixed by and checked with is at the end of part h in `reviews/code-review-5.md` |
+| 7 Infra and workflows read line by line | `ci.yml`, `evals.yml`, `logs-request.yml`, `ops-request.yml`, `pipeline-smoke.yml`, `telemetry-export.yml`, `deploy-aws.yml`, `infra/ops-plan.mjs`, `infra/deploy.sh`, `infra/stack.yaml` | Read on `94597357` and at the revise merge: one hardening made (the log workflow gives its keys to the one step that reads logs); the stack gains one parameter (`Revisions`, default 1). Read again on the pushed tree for everything that changed since: the `REVISIONS` variable passed through the deploy, the telemetry export limited to `main` (the job, the write flag and the commit step), comments. What the push itself starts is listed under "The push" |
+| Contract | The audit in `docs/feedback/CONTRACT.md`, repeated on the final tree | Three passes; nothing in `packages/spec` changed after the third (checked by diff). Every change of the round to `@gen/spec` is additive and every new field on a game, job or record is optional |
+| Site build | A preview deployment of the final tree builds (`scripts/deploy-vercel.sh --preview`) | Built at 12:10 UTC from the code of the pushed tree (the export leaves `docs/` and `library/` out, so the documents committed after it do not change what was built) |
 
 ## The push
 
@@ -70,6 +71,20 @@ From `docs/FEEDBACK.md`, "Gates before every push to main". Results are filled i
 2. `evals/request` has no run line; `packages/pipeline/smoke-request` names no branch; `infra/ops-request.json` is unchanged (so the push starts no ops run).
 3. The push to `main` starts: the AWS deploy (it touches `packages/`, `infra/`, `library/`), CI, and one telemetry export (the push adds `telemetry/export-request`; with no play stored it reads nothing and commits nothing). It also starts one run of the log workflow, because the push adds `.github/ops/logs-request.json` with the last request stored in it (how often the visual check ran on live jobs in the last day): read-only, at most 300 masked lines.
 4. When the deploy's annotations and `/api/health` are good, the site is deployed with `scripts/deploy-vercel.sh` (production) from the same commit.
+
+What the push of 12:46 UTC started: the AWS deploy, CI and the log run. **No telemetry export started**, although the push adds `telemetry/export-request`: the push changes 3,128 files and the request file is the 3,126th of them, and the path filter of a workflow does not read a list that long to its end (GitHub documents a limit of 300 files; why the deploy's own filter still matched is not established). Nothing is lost by it: with no play stored the run would have read nothing. The daily run at 05:17 UTC and a new dated line in the request file both start one, and the telemetry stream asks for the first when it has a scripted session to export.
+
+
+## The deploy, as it went
+
+| When (UTC) | What | Result |
+|---|---|---|
+| 12:46 | `a93d2e8e` pushed to `main` (from `f6758bc6`, a fast-forward) | accepted |
+| 12:47 to 12:49 | AWS deploy (run 49289585247) | success: the stack update, the library sync, the live health step and the outputs step; `infra/outputs.json` did not change, so `main` did not move. Annotations: the SubQ key is present and the Savant choice is on |
+| 12:48 | `/api/health` on the live API | `ok`, storage `aws`, pipeline `real`, the access code on, `models: ["savant"]`, and `telemetry: true`, which the old build did not report |
+| 12:47 | The log run the push started | success; 0 matching lines, as expected: the line it looks for is printed by the new build only |
+| 12:50 to 12:52 | Site deploy, production, from the same commit | success. `/`, `/gallery`, `/gallery?page=2`, `/evals`, the five suite pages, `/evals/method` and a play page (`/g/<id>`) answer 200 |
+| 12:53 | Round B started on the live site | the first eight games through the site's own pages from the lead's machine, the other seven from the revise stream's machine |
 
 ## Checks on the live site, and who runs them
 
