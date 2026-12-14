@@ -355,8 +355,14 @@ describe("no fighting through the regional ladder (dungeon_crawler)", () => {
   }
   const blamesFights = /fights?\b[^.]*(cut|playable)|lost its fights|no fights are left|fights?[^.]*unplayable/i;
 
-  it("the written game's core has the road's fight, and only peace takes it out", () => {
-    expect(coreOf(crawler(), axes).regions["marsh_road"]).toEqual(["combat_room"]);
+  it("the written game's core has the road's fight, and only the peace promise takes it out", () => {
+    // Without the promise the road's fight is the genre's core there.
+    const fighting = crawler();
+    fighting.brief.checklist = fighting.brief.checklist.filter((c) => c.check !== "uses_weapon_kind");
+    expect(coreOf(fighting, axes).regions["marsh_road"]).toEqual(["combat_room"]);
+    // With it, the core has no fight: `coreOf` leaves fights out of a peaceful game's core itself (stream L's
+    // story-core work, merged here), and the ladder's base is the game after peace (`peaceBase`), which agrees.
+    expect(coreOf(crawler(), axes).regions["marsh_road"]).toBeUndefined();
     expect(coreOf(peaceBase(crawler()), axes).regions["marsh_road"]).toBeUndefined();
   });
 
