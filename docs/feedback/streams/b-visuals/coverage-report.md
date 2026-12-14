@@ -11,11 +11,11 @@ Every SimEvent kind and value, Flag key and Anim value has a row.
 
 Every probe and source check passes.
 
-Rows: 184. Cells: 271 probes, 280 source checks, 469 waivers, 84 gaps.
+Rows: 213. Cells: 271 probes, 280 source checks, 469 waivers, 258 gaps.
 
 ## Gaps by presenter
 
-### r2d (6)
+### r2d (35)
 
 - `event:destruct:intact` (planned): planned destruct stage: no presenter reads it yet
 - `event:destruct:dented` (planned): planned destruct stage: no presenter reads it yet
@@ -23,8 +23,37 @@ Rows: 184. Cells: 271 probes, 280 source checks, 469 waivers, 84 gaps.
 - `event:destruct:burning` (planned): planned destruct stage: no presenter reads it yet
 - `event:destruct:wreck` (planned): planned destruct stage: no presenter reads it yet
 - `event:destruct:gone` (planned): planned destruct stage: no presenter reads it yet
+- `visual:world.explosion`: new visual state world.explosion: no presentation decided
+- `visual:object.broken`: new visual state object.broken: no presentation decided
+- `visual:object.open`: new visual state object.open: no presentation decided
+- `visual:object.closed`: new visual state object.closed: no presentation decided
+- `visual:object.on`: new visual state object.on: no presentation decided
+- `visual:object.off`: new visual state object.off: no presentation decided
+- `visual:block.cracked`: new visual state block.cracked: no presentation decided
+- `visual:block.mined`: new visual state block.mined: no presentation decided
+- `visual:enemy.hurt`: new visual state enemy.hurt: no presentation decided
+- `visual:enemy.tell`: new visual state enemy.tell: no presentation decided
+- `visual:enemy.dead`: new visual state enemy.dead: no presentation decided
+- `visual:enemy.burning`: new visual state enemy.burning: no presentation decided
+- `visual:enemy.chilled`: new visual state enemy.chilled: no presentation decided
+- `visual:enemy.poisoned`: new visual state enemy.poisoned: no presentation decided
+- `visual:enemy.shocked`: new visual state enemy.shocked: no presentation decided
+- `visual:boss.hurt`: new visual state boss.hurt: no presentation decided
+- `visual:boss.tell`: new visual state boss.tell: no presentation decided
+- `visual:boss.dead`: new visual state boss.dead: no presentation decided
+- `visual:boss.phase`: new visual state boss.phase: no presentation decided
+- `visual:boss.enraged`: new visual state boss.enraged: no presentation decided
+- `visual:boss.burning`: new visual state boss.burning: no presentation decided
+- `visual:boss.chilled`: new visual state boss.chilled: no presentation decided
+- `visual:boss.poisoned`: new visual state boss.poisoned: no presentation decided
+- `visual:player.hurt`: new visual state player.hurt: no presentation decided
+- `visual:player.dead`: new visual state player.dead: no presentation decided
+- `visual:player.burning`: new visual state player.burning: no presentation decided
+- `visual:player.chilled`: new visual state player.chilled: no presentation decided
+- `visual:player.poisoned`: new visual state player.poisoned: no presentation decided
+- `visual:player.shocked`: new visual state player.shocked: no presentation decided
 
-### r3d (7)
+### r3d (36)
 
 - `event:move_fx:wall_jump`: render3d/fx.ts has no wall_jump case (falls to default) and Renderer3D does not call onJump for it: add dust at the wall and the jump squash
 - `event:destruct:intact` (planned): planned destruct stage: no presenter reads it yet
@@ -33,8 +62,37 @@ Rows: 184. Cells: 271 probes, 280 source checks, 469 waivers, 84 gaps.
 - `event:destruct:burning` (planned): planned destruct stage: no presenter reads it yet
 - `event:destruct:wreck` (planned): planned destruct stage: no presenter reads it yet
 - `event:destruct:gone` (planned): planned destruct stage: no presenter reads it yet
+- `visual:world.explosion`: new visual state world.explosion: no presentation decided
+- `visual:object.broken`: new visual state object.broken: no presentation decided
+- `visual:object.open`: new visual state object.open: no presentation decided
+- `visual:object.closed`: new visual state object.closed: no presentation decided
+- `visual:object.on`: new visual state object.on: no presentation decided
+- `visual:object.off`: new visual state object.off: no presentation decided
+- `visual:block.cracked`: new visual state block.cracked: no presentation decided
+- `visual:block.mined`: new visual state block.mined: no presentation decided
+- `visual:enemy.hurt`: new visual state enemy.hurt: no presentation decided
+- `visual:enemy.tell`: new visual state enemy.tell: no presentation decided
+- `visual:enemy.dead`: new visual state enemy.dead: no presentation decided
+- `visual:enemy.burning`: new visual state enemy.burning: no presentation decided
+- `visual:enemy.chilled`: new visual state enemy.chilled: no presentation decided
+- `visual:enemy.poisoned`: new visual state enemy.poisoned: no presentation decided
+- `visual:enemy.shocked`: new visual state enemy.shocked: no presentation decided
+- `visual:boss.hurt`: new visual state boss.hurt: no presentation decided
+- `visual:boss.tell`: new visual state boss.tell: no presentation decided
+- `visual:boss.dead`: new visual state boss.dead: no presentation decided
+- `visual:boss.phase`: new visual state boss.phase: no presentation decided
+- `visual:boss.enraged`: new visual state boss.enraged: no presentation decided
+- `visual:boss.burning`: new visual state boss.burning: no presentation decided
+- `visual:boss.chilled`: new visual state boss.chilled: no presentation decided
+- `visual:boss.poisoned`: new visual state boss.poisoned: no presentation decided
+- `visual:player.hurt`: new visual state player.hurt: no presentation decided
+- `visual:player.dead`: new visual state player.dead: no presentation decided
+- `visual:player.burning`: new visual state player.burning: no presentation decided
+- `visual:player.chilled`: new visual state player.chilled: no presentation decided
+- `visual:player.poisoned`: new visual state player.poisoned: no presentation decided
+- `visual:player.shocked`: new visual state player.shocked: no presentation decided
 
-### open3d (25)
+### open3d (54)
 
 - `event:vehicle:wreck`: the fuse swaps the directional car for the legacy single-view wreck card (the car seems to turn on the spot) with a few procedural flames; needs the body charred in place keeping its heading, large flames, a dark smoke column and a flicker light (P3)
 - `event:vehicle:skid`: no tyre smoke or skid marks on a skid
@@ -61,8 +119,37 @@ Rows: 184. Cells: 271 probes, 280 source checks, 469 waivers, 84 gaps.
 - `visual:vehicle.burning`: the fuse swaps in the legacy single-view wreck card (the 'rotated car'); needs char in place, large flames, a smoke column, flicker light (P3)
 - `visual:vehicle.explode`: only the generic explosion (glow, rings, sparks, a little smoke): no white flash, fireball, debris that lands, rising smoke column, or vehicle-sized shake (P3)
 - `visual:vehicle.wreck`: the vehicle is removed after the blast today; when the hulk stays it draws as the legacy single-view card: needs a charred, crumpled body in its heading, a scorch decal, thin smoke (P3)
+- `visual:world.explosion`: new visual state world.explosion: no presentation decided
+- `visual:object.broken`: new visual state object.broken: no presentation decided
+- `visual:object.open`: new visual state object.open: no presentation decided
+- `visual:object.closed`: new visual state object.closed: no presentation decided
+- `visual:object.on`: new visual state object.on: no presentation decided
+- `visual:object.off`: new visual state object.off: no presentation decided
+- `visual:block.cracked`: new visual state block.cracked: no presentation decided
+- `visual:block.mined`: new visual state block.mined: no presentation decided
+- `visual:enemy.hurt`: new visual state enemy.hurt: no presentation decided
+- `visual:enemy.tell`: new visual state enemy.tell: no presentation decided
+- `visual:enemy.dead`: new visual state enemy.dead: no presentation decided
+- `visual:enemy.burning`: new visual state enemy.burning: no presentation decided
+- `visual:enemy.chilled`: new visual state enemy.chilled: no presentation decided
+- `visual:enemy.poisoned`: new visual state enemy.poisoned: no presentation decided
+- `visual:enemy.shocked`: new visual state enemy.shocked: no presentation decided
+- `visual:boss.hurt`: new visual state boss.hurt: no presentation decided
+- `visual:boss.tell`: new visual state boss.tell: no presentation decided
+- `visual:boss.dead`: new visual state boss.dead: no presentation decided
+- `visual:boss.phase`: new visual state boss.phase: no presentation decided
+- `visual:boss.enraged`: new visual state boss.enraged: no presentation decided
+- `visual:boss.burning`: new visual state boss.burning: no presentation decided
+- `visual:boss.chilled`: new visual state boss.chilled: no presentation decided
+- `visual:boss.poisoned`: new visual state boss.poisoned: no presentation decided
+- `visual:player.hurt`: new visual state player.hurt: no presentation decided
+- `visual:player.dead`: new visual state player.dead: no presentation decided
+- `visual:player.burning`: new visual state player.burning: no presentation decided
+- `visual:player.chilled`: new visual state player.chilled: no presentation decided
+- `visual:player.poisoned`: new visual state player.poisoned: no presentation decided
+- `visual:player.shocked`: new visual state player.shocked: no presentation decided
 
-### open2d (46)
+### open2d (75)
 
 - `event:vehicle:wreck`: draws the legacy three-quarter wreck art upright in a top-down world, darkened, with a flicker light; needs the derived top-down char, flames and a smoke column (P4)
 - `event:vehicle:skid`: no tyre smoke or skid marks on a skid
@@ -110,6 +197,99 @@ Rows: 184. Cells: 271 probes, 280 source checks, 469 waivers, 84 gaps.
 - `visual:vehicle.burning`: legacy upright wreck art, darkened; needs top-down char, flames, smoke (P4)
 - `visual:vehicle.explode`: only the generic explosion: no fireball, debris or scorch (P4)
 - `visual:vehicle.wreck`: as open3d in the 2D fallback (P4)
+- `visual:world.explosion`: new visual state world.explosion: no presentation decided
+- `visual:object.broken`: new visual state object.broken: no presentation decided
+- `visual:object.open`: new visual state object.open: no presentation decided
+- `visual:object.closed`: new visual state object.closed: no presentation decided
+- `visual:object.on`: new visual state object.on: no presentation decided
+- `visual:object.off`: new visual state object.off: no presentation decided
+- `visual:block.cracked`: new visual state block.cracked: no presentation decided
+- `visual:block.mined`: new visual state block.mined: no presentation decided
+- `visual:enemy.hurt`: new visual state enemy.hurt: no presentation decided
+- `visual:enemy.tell`: new visual state enemy.tell: no presentation decided
+- `visual:enemy.dead`: new visual state enemy.dead: no presentation decided
+- `visual:enemy.burning`: new visual state enemy.burning: no presentation decided
+- `visual:enemy.chilled`: new visual state enemy.chilled: no presentation decided
+- `visual:enemy.poisoned`: new visual state enemy.poisoned: no presentation decided
+- `visual:enemy.shocked`: new visual state enemy.shocked: no presentation decided
+- `visual:boss.hurt`: new visual state boss.hurt: no presentation decided
+- `visual:boss.tell`: new visual state boss.tell: no presentation decided
+- `visual:boss.dead`: new visual state boss.dead: no presentation decided
+- `visual:boss.phase`: new visual state boss.phase: no presentation decided
+- `visual:boss.enraged`: new visual state boss.enraged: no presentation decided
+- `visual:boss.burning`: new visual state boss.burning: no presentation decided
+- `visual:boss.chilled`: new visual state boss.chilled: no presentation decided
+- `visual:boss.poisoned`: new visual state boss.poisoned: no presentation decided
+- `visual:player.hurt`: new visual state player.hurt: no presentation decided
+- `visual:player.dead`: new visual state player.dead: no presentation decided
+- `visual:player.burning`: new visual state player.burning: no presentation decided
+- `visual:player.chilled`: new visual state player.chilled: no presentation decided
+- `visual:player.poisoned`: new visual state player.poisoned: no presentation decided
+- `visual:player.shocked`: new visual state player.shocked: no presentation decided
+
+### audio (29)
+
+- `visual:world.explosion`: new visual state world.explosion: no presentation decided
+- `visual:object.broken`: new visual state object.broken: no presentation decided
+- `visual:object.open`: new visual state object.open: no presentation decided
+- `visual:object.closed`: new visual state object.closed: no presentation decided
+- `visual:object.on`: new visual state object.on: no presentation decided
+- `visual:object.off`: new visual state object.off: no presentation decided
+- `visual:block.cracked`: new visual state block.cracked: no presentation decided
+- `visual:block.mined`: new visual state block.mined: no presentation decided
+- `visual:enemy.hurt`: new visual state enemy.hurt: no presentation decided
+- `visual:enemy.tell`: new visual state enemy.tell: no presentation decided
+- `visual:enemy.dead`: new visual state enemy.dead: no presentation decided
+- `visual:enemy.burning`: new visual state enemy.burning: no presentation decided
+- `visual:enemy.chilled`: new visual state enemy.chilled: no presentation decided
+- `visual:enemy.poisoned`: new visual state enemy.poisoned: no presentation decided
+- `visual:enemy.shocked`: new visual state enemy.shocked: no presentation decided
+- `visual:boss.hurt`: new visual state boss.hurt: no presentation decided
+- `visual:boss.tell`: new visual state boss.tell: no presentation decided
+- `visual:boss.dead`: new visual state boss.dead: no presentation decided
+- `visual:boss.phase`: new visual state boss.phase: no presentation decided
+- `visual:boss.enraged`: new visual state boss.enraged: no presentation decided
+- `visual:boss.burning`: new visual state boss.burning: no presentation decided
+- `visual:boss.chilled`: new visual state boss.chilled: no presentation decided
+- `visual:boss.poisoned`: new visual state boss.poisoned: no presentation decided
+- `visual:player.hurt`: new visual state player.hurt: no presentation decided
+- `visual:player.dead`: new visual state player.dead: no presentation decided
+- `visual:player.burning`: new visual state player.burning: no presentation decided
+- `visual:player.chilled`: new visual state player.chilled: no presentation decided
+- `visual:player.poisoned`: new visual state player.poisoned: no presentation decided
+- `visual:player.shocked`: new visual state player.shocked: no presentation decided
+
+### hud (29)
+
+- `visual:world.explosion`: new visual state world.explosion: no presentation decided
+- `visual:object.broken`: new visual state object.broken: no presentation decided
+- `visual:object.open`: new visual state object.open: no presentation decided
+- `visual:object.closed`: new visual state object.closed: no presentation decided
+- `visual:object.on`: new visual state object.on: no presentation decided
+- `visual:object.off`: new visual state object.off: no presentation decided
+- `visual:block.cracked`: new visual state block.cracked: no presentation decided
+- `visual:block.mined`: new visual state block.mined: no presentation decided
+- `visual:enemy.hurt`: new visual state enemy.hurt: no presentation decided
+- `visual:enemy.tell`: new visual state enemy.tell: no presentation decided
+- `visual:enemy.dead`: new visual state enemy.dead: no presentation decided
+- `visual:enemy.burning`: new visual state enemy.burning: no presentation decided
+- `visual:enemy.chilled`: new visual state enemy.chilled: no presentation decided
+- `visual:enemy.poisoned`: new visual state enemy.poisoned: no presentation decided
+- `visual:enemy.shocked`: new visual state enemy.shocked: no presentation decided
+- `visual:boss.hurt`: new visual state boss.hurt: no presentation decided
+- `visual:boss.tell`: new visual state boss.tell: no presentation decided
+- `visual:boss.dead`: new visual state boss.dead: no presentation decided
+- `visual:boss.phase`: new visual state boss.phase: no presentation decided
+- `visual:boss.enraged`: new visual state boss.enraged: no presentation decided
+- `visual:boss.burning`: new visual state boss.burning: no presentation decided
+- `visual:boss.chilled`: new visual state boss.chilled: no presentation decided
+- `visual:boss.poisoned`: new visual state boss.poisoned: no presentation decided
+- `visual:player.hurt`: new visual state player.hurt: no presentation decided
+- `visual:player.dead`: new visual state player.dead: no presentation decided
+- `visual:player.burning`: new visual state player.burning: no presentation decided
+- `visual:player.chilled`: new visual state player.chilled: no presentation decided
+- `visual:player.poisoned`: new visual state player.poisoned: no presentation decided
+- `visual:player.shocked`: new visual state player.shocked: no presentation decided
 
 ## Full table
 
@@ -299,3 +479,32 @@ Rows: 184. Cells: 271 probes, 280 source checks, 469 waivers, 84 gaps.
 | `visual:vehicle.burning` | waived: open-world only: a regional game never emits it | waived: open-world only: a regional game never emits it | **GAP**: the fuse swaps in the legacy single-view wreck card (the 'rotated car'); needs char in place, large flames, a smoke column, flicker light (P3) | **GAP**: legacy upright wreck art, darkened; needs top-down char, flames, smoke (P4) | probe fuseLoop: fuse loop (crackle, hiss at 50%) | source OpenHud.tsx: the vehicle's condition bar (own vehicle only) |
 | `visual:vehicle.explode` | waived: open-world only: a regional game never emits it | waived: open-world only: a regional game never emits it | **GAP**: only the generic explosion (glow, rings, sparks, a little smoke): no white flash, fireball, debris that lands, rising smoke column, or vehicle-sized shake (P3) | **GAP**: only the generic explosion: no fireball, debris or scorch (P4) | probe vehicleBlast: veh_blast (ducks the rest) | waived: a blast in the world |
 | `visual:vehicle.wreck` | waived: open-world only: a regional game never emits it | waived: open-world only: a regional game never emits it | **GAP**: the vehicle is removed after the blast today; when the hulk stays it draws as the legacy single-view card: needs a charred, crumpled body in its heading, a scorch decal, thin smoke (P3) | **GAP**: as open3d in the 2D fallback (P4) | waived: a silent hulk | waived: a thing in the world |
+| `visual:world.explosion` | **GAP**: new visual state world.explosion: no presentation decided | **GAP**: new visual state world.explosion: no presentation decided | **GAP**: new visual state world.explosion: no presentation decided | **GAP**: new visual state world.explosion: no presentation decided | **GAP**: new visual state world.explosion: no presentation decided | **GAP**: new visual state world.explosion: no presentation decided |
+| `visual:object.broken` | **GAP**: new visual state object.broken: no presentation decided | **GAP**: new visual state object.broken: no presentation decided | **GAP**: new visual state object.broken: no presentation decided | **GAP**: new visual state object.broken: no presentation decided | **GAP**: new visual state object.broken: no presentation decided | **GAP**: new visual state object.broken: no presentation decided |
+| `visual:object.open` | **GAP**: new visual state object.open: no presentation decided | **GAP**: new visual state object.open: no presentation decided | **GAP**: new visual state object.open: no presentation decided | **GAP**: new visual state object.open: no presentation decided | **GAP**: new visual state object.open: no presentation decided | **GAP**: new visual state object.open: no presentation decided |
+| `visual:object.closed` | **GAP**: new visual state object.closed: no presentation decided | **GAP**: new visual state object.closed: no presentation decided | **GAP**: new visual state object.closed: no presentation decided | **GAP**: new visual state object.closed: no presentation decided | **GAP**: new visual state object.closed: no presentation decided | **GAP**: new visual state object.closed: no presentation decided |
+| `visual:object.on` | **GAP**: new visual state object.on: no presentation decided | **GAP**: new visual state object.on: no presentation decided | **GAP**: new visual state object.on: no presentation decided | **GAP**: new visual state object.on: no presentation decided | **GAP**: new visual state object.on: no presentation decided | **GAP**: new visual state object.on: no presentation decided |
+| `visual:object.off` | **GAP**: new visual state object.off: no presentation decided | **GAP**: new visual state object.off: no presentation decided | **GAP**: new visual state object.off: no presentation decided | **GAP**: new visual state object.off: no presentation decided | **GAP**: new visual state object.off: no presentation decided | **GAP**: new visual state object.off: no presentation decided |
+| `visual:block.cracked` | **GAP**: new visual state block.cracked: no presentation decided | **GAP**: new visual state block.cracked: no presentation decided | **GAP**: new visual state block.cracked: no presentation decided | **GAP**: new visual state block.cracked: no presentation decided | **GAP**: new visual state block.cracked: no presentation decided | **GAP**: new visual state block.cracked: no presentation decided |
+| `visual:block.mined` | **GAP**: new visual state block.mined: no presentation decided | **GAP**: new visual state block.mined: no presentation decided | **GAP**: new visual state block.mined: no presentation decided | **GAP**: new visual state block.mined: no presentation decided | **GAP**: new visual state block.mined: no presentation decided | **GAP**: new visual state block.mined: no presentation decided |
+| `visual:enemy.hurt` | **GAP**: new visual state enemy.hurt: no presentation decided | **GAP**: new visual state enemy.hurt: no presentation decided | **GAP**: new visual state enemy.hurt: no presentation decided | **GAP**: new visual state enemy.hurt: no presentation decided | **GAP**: new visual state enemy.hurt: no presentation decided | **GAP**: new visual state enemy.hurt: no presentation decided |
+| `visual:enemy.tell` | **GAP**: new visual state enemy.tell: no presentation decided | **GAP**: new visual state enemy.tell: no presentation decided | **GAP**: new visual state enemy.tell: no presentation decided | **GAP**: new visual state enemy.tell: no presentation decided | **GAP**: new visual state enemy.tell: no presentation decided | **GAP**: new visual state enemy.tell: no presentation decided |
+| `visual:enemy.dead` | **GAP**: new visual state enemy.dead: no presentation decided | **GAP**: new visual state enemy.dead: no presentation decided | **GAP**: new visual state enemy.dead: no presentation decided | **GAP**: new visual state enemy.dead: no presentation decided | **GAP**: new visual state enemy.dead: no presentation decided | **GAP**: new visual state enemy.dead: no presentation decided |
+| `visual:enemy.burning` | **GAP**: new visual state enemy.burning: no presentation decided | **GAP**: new visual state enemy.burning: no presentation decided | **GAP**: new visual state enemy.burning: no presentation decided | **GAP**: new visual state enemy.burning: no presentation decided | **GAP**: new visual state enemy.burning: no presentation decided | **GAP**: new visual state enemy.burning: no presentation decided |
+| `visual:enemy.chilled` | **GAP**: new visual state enemy.chilled: no presentation decided | **GAP**: new visual state enemy.chilled: no presentation decided | **GAP**: new visual state enemy.chilled: no presentation decided | **GAP**: new visual state enemy.chilled: no presentation decided | **GAP**: new visual state enemy.chilled: no presentation decided | **GAP**: new visual state enemy.chilled: no presentation decided |
+| `visual:enemy.poisoned` | **GAP**: new visual state enemy.poisoned: no presentation decided | **GAP**: new visual state enemy.poisoned: no presentation decided | **GAP**: new visual state enemy.poisoned: no presentation decided | **GAP**: new visual state enemy.poisoned: no presentation decided | **GAP**: new visual state enemy.poisoned: no presentation decided | **GAP**: new visual state enemy.poisoned: no presentation decided |
+| `visual:enemy.shocked` | **GAP**: new visual state enemy.shocked: no presentation decided | **GAP**: new visual state enemy.shocked: no presentation decided | **GAP**: new visual state enemy.shocked: no presentation decided | **GAP**: new visual state enemy.shocked: no presentation decided | **GAP**: new visual state enemy.shocked: no presentation decided | **GAP**: new visual state enemy.shocked: no presentation decided |
+| `visual:boss.hurt` | **GAP**: new visual state boss.hurt: no presentation decided | **GAP**: new visual state boss.hurt: no presentation decided | **GAP**: new visual state boss.hurt: no presentation decided | **GAP**: new visual state boss.hurt: no presentation decided | **GAP**: new visual state boss.hurt: no presentation decided | **GAP**: new visual state boss.hurt: no presentation decided |
+| `visual:boss.tell` | **GAP**: new visual state boss.tell: no presentation decided | **GAP**: new visual state boss.tell: no presentation decided | **GAP**: new visual state boss.tell: no presentation decided | **GAP**: new visual state boss.tell: no presentation decided | **GAP**: new visual state boss.tell: no presentation decided | **GAP**: new visual state boss.tell: no presentation decided |
+| `visual:boss.dead` | **GAP**: new visual state boss.dead: no presentation decided | **GAP**: new visual state boss.dead: no presentation decided | **GAP**: new visual state boss.dead: no presentation decided | **GAP**: new visual state boss.dead: no presentation decided | **GAP**: new visual state boss.dead: no presentation decided | **GAP**: new visual state boss.dead: no presentation decided |
+| `visual:boss.phase` | **GAP**: new visual state boss.phase: no presentation decided | **GAP**: new visual state boss.phase: no presentation decided | **GAP**: new visual state boss.phase: no presentation decided | **GAP**: new visual state boss.phase: no presentation decided | **GAP**: new visual state boss.phase: no presentation decided | **GAP**: new visual state boss.phase: no presentation decided |
+| `visual:boss.enraged` | **GAP**: new visual state boss.enraged: no presentation decided | **GAP**: new visual state boss.enraged: no presentation decided | **GAP**: new visual state boss.enraged: no presentation decided | **GAP**: new visual state boss.enraged: no presentation decided | **GAP**: new visual state boss.enraged: no presentation decided | **GAP**: new visual state boss.enraged: no presentation decided |
+| `visual:boss.burning` | **GAP**: new visual state boss.burning: no presentation decided | **GAP**: new visual state boss.burning: no presentation decided | **GAP**: new visual state boss.burning: no presentation decided | **GAP**: new visual state boss.burning: no presentation decided | **GAP**: new visual state boss.burning: no presentation decided | **GAP**: new visual state boss.burning: no presentation decided |
+| `visual:boss.chilled` | **GAP**: new visual state boss.chilled: no presentation decided | **GAP**: new visual state boss.chilled: no presentation decided | **GAP**: new visual state boss.chilled: no presentation decided | **GAP**: new visual state boss.chilled: no presentation decided | **GAP**: new visual state boss.chilled: no presentation decided | **GAP**: new visual state boss.chilled: no presentation decided |
+| `visual:boss.poisoned` | **GAP**: new visual state boss.poisoned: no presentation decided | **GAP**: new visual state boss.poisoned: no presentation decided | **GAP**: new visual state boss.poisoned: no presentation decided | **GAP**: new visual state boss.poisoned: no presentation decided | **GAP**: new visual state boss.poisoned: no presentation decided | **GAP**: new visual state boss.poisoned: no presentation decided |
+| `visual:player.hurt` | **GAP**: new visual state player.hurt: no presentation decided | **GAP**: new visual state player.hurt: no presentation decided | **GAP**: new visual state player.hurt: no presentation decided | **GAP**: new visual state player.hurt: no presentation decided | **GAP**: new visual state player.hurt: no presentation decided | **GAP**: new visual state player.hurt: no presentation decided |
+| `visual:player.dead` | **GAP**: new visual state player.dead: no presentation decided | **GAP**: new visual state player.dead: no presentation decided | **GAP**: new visual state player.dead: no presentation decided | **GAP**: new visual state player.dead: no presentation decided | **GAP**: new visual state player.dead: no presentation decided | **GAP**: new visual state player.dead: no presentation decided |
+| `visual:player.burning` | **GAP**: new visual state player.burning: no presentation decided | **GAP**: new visual state player.burning: no presentation decided | **GAP**: new visual state player.burning: no presentation decided | **GAP**: new visual state player.burning: no presentation decided | **GAP**: new visual state player.burning: no presentation decided | **GAP**: new visual state player.burning: no presentation decided |
+| `visual:player.chilled` | **GAP**: new visual state player.chilled: no presentation decided | **GAP**: new visual state player.chilled: no presentation decided | **GAP**: new visual state player.chilled: no presentation decided | **GAP**: new visual state player.chilled: no presentation decided | **GAP**: new visual state player.chilled: no presentation decided | **GAP**: new visual state player.chilled: no presentation decided |
+| `visual:player.poisoned` | **GAP**: new visual state player.poisoned: no presentation decided | **GAP**: new visual state player.poisoned: no presentation decided | **GAP**: new visual state player.poisoned: no presentation decided | **GAP**: new visual state player.poisoned: no presentation decided | **GAP**: new visual state player.poisoned: no presentation decided | **GAP**: new visual state player.poisoned: no presentation decided |
+| `visual:player.shocked` | **GAP**: new visual state player.shocked: no presentation decided | **GAP**: new visual state player.shocked: no presentation decided | **GAP**: new visual state player.shocked: no presentation decided | **GAP**: new visual state player.shocked: no presentation decided | **GAP**: new visual state player.shocked: no presentation decided | **GAP**: new visual state player.shocked: no presentation decided |
