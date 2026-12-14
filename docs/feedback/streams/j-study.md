@@ -124,3 +124,12 @@ Limits measured: all eight jobs were accepted from this machine (the eighth was 
 | 4.4 | | open | `docs/study/2026-12-14/` |
 | 4.5 | Labels created: `study-2026-12-14`, `area:*`, `severity:*` | open | |
 | 4.6, 4.7 | The file's shape is set | open | `docs/study/ROOT-CAUSES.md` |
+
+### Rulings from the design review (docs/feedback/reviews/design-review-1.md, received 07:38 UTC) and what changes
+
+- **32, comparability.** Round B re-makes round A's eight prompts with the same answers on the new code and adds new prompts up to 15; round A's stored bundles are also replayed on the new build. A playthrough counts as full only when it is continuous from a fresh start; a run carried forward from saved states is labelled "stitched" in the game's doc and its table row, and does not count as a full playthrough.
+- **19, make games as people do.** Round A went through the HTTP API, so its builds skipped the visual check that needs the creator's screenshots (a decision recorded above, now reversed). From round B on, games are made through the make page in a headless browser (`scripts/study/make-web.mjs`, to build before milestone 1), which uploads the screenshots as a real creator's browser does. `make.mjs` stays for resuming and for reading jobs.
+- **4, automated play is marked.** Once stream H's header field for automated browsers is deployed, `play-live.mjs` sends it; the harness never hides that it is automated.
+- **9, replay after each deploy.** `scripts/study/botplay.ts` is run on every published game (the two older ones included) after each deploy, and any game that no longer passes is reported.
+- **18, tokens.** Edit tokens stay in `study-runs/` only (`secret.json`), never committed.
+- **31.** Stream D pins `[data-gen-player].__genPlayer` with a runtime test; the harness depends on it.
