@@ -230,6 +230,18 @@ One private write now happens before the push, against code review 5's rule that
 
 `@gen/spec` change, additive: `GameSummary.releases` (optional integer).
 
+### Evidence for the Milestone 2 hand-in, 42a821fc (2026-12-14)
+
+42a821fc contains the integration branch at 82c7f027 (with the open-world stream's final tip, code at 60933249, and the gallery, art and evals tips) and `main` at 5a3f79c2. All three runs below are on exactly that commit.
+
+| What | Result |
+|---|---|
+| `pnpm typecheck` | clean |
+| `pnpm test` (whole suite), 21:14 UTC | 487 files passed, 2 skipped; 6,168 tests passed, 7 skipped, 14 todo, 0 failed |
+| The long-form browser flow with the export (`telemetry-e2e.mjs --full`), 21:25 UTC | 80 PASS, 0 FAIL. Export line: "read 15 batches (0 skipped), 3 new sessions; 1 game files written, 0 games with play held back; 0 draft and 0 unknown-game batches left out, 0 events with ids the game does not have dropped; read up to 2026-12-14", then "automated play of <game>, all runs so far: 15 batches, 3 sessions began, 0 won, 1 stages with data" |
+
+Not proved: this code on the live site (not deployed yet); the outbox's Apply step, the permission probe and the private position against the real table (only against the local storage and a mocked DynamoDB client); a release made of people's play on live data (no person's session is stored yet). Stream L's sixteen stages per quest: nothing here assumes eight (maps keyed by quest and index; the only cap that grows with stages is `SESSION_CAPS.keys`, 600 per play).
+
 ### Log
 
 - 2026-12-14: contract, package skeleton, empty files and this design pushed.
