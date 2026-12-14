@@ -27,6 +27,7 @@ import { resolveStateSlots } from "./states";
 import { ReferenceUse } from "./reference";
 import { spendQueue } from "./spend";
 import type { SpriteOutcome } from "../visuals/base";
+import { sendImage } from "./imagePrompt";
 import { JUDGE_HOLD_USD, judgeSprite, oneBody } from "../visuals/judge";
 import { checkBaseSprite } from "../visuals/imageCheck";
 import { cardHeroMismatch, lookHead } from "./cardhero";
@@ -207,7 +208,7 @@ export class AssetJob {
         ].join(" ");
         const req = { label: "titlecard", prompt, ...IMAGE_CALLS.titlecard, transparent: false, format: "jpeg" as const, compression: 85, timeoutMs: this.run.deadline.callTimeout(90_000, 15_000) };
         sent = true;
-        const img = await this.gated(() => this.run.models.image({ ...req, timeoutMs: this.run.deadline.callTimeout(90_000, 15_000) })).finally(settle);
+        const img = await this.gated(() => sendImage(this.run, { ...req, timeoutMs: this.run.deadline.callTimeout(90_000, 15_000) })).finally(settle);
         const url = await this.run.host.putAsset(this.run.gameId, "titlecard.jpg", img.bytes, "image/jpeg");
         this.generated.set("titlecard", { slot: { asset: "gen:titlecard", url }, asset: titleAsset(url) });
         await this.run.progress("assets", "running", 50, { reveal: { titleCardUrl: url } });
@@ -409,7 +410,7 @@ export class AssetJob {
       const view = spec.meta.view === "side" ? "seen from the side, facing right, full body" : "three-quarter top-down view, full body, facing the viewer slightly right";
       const prompt = `${STYLE_BIBLE} A single game sprite on a fully transparent background, ${view}, centred with a little padding, nothing cropped: ${n.text}.${n.kind === "boss" ? " Large, imposing, readable from far away." : ""}`;
       const img = await timed(this.run, "sprites", () =>
-        this.gated(() => this.run.models.image({ label: `sprite:${n.key}`, fast: n.kind === "enemy", prompt, ...IMAGE_CALLS.sprite, transparent: true, format: "png", timeoutMs: this.run.deadline.callTimeout(70_000, 20_000) })).finally(settle),
+        this.gated(() => sendImage(this.run, { label: `sprite:${n.key}`, fast: n.kind === "enemy", prompt, ...IMAGE_CALLS.sprite, transparent: true, format: "png", timeoutMs: this.run.deadline.callTimeout(70_000, 20_000) })).finally(settle),
       );
       const id = `gen:${n.key}`;
       // Before use: the mechanical checks, then the judge of kind (visuals/judge.ts). A failed image is dropped once,
