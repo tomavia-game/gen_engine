@@ -13,12 +13,14 @@ describe("no fighting means no enemy (#127)", () => {
     const issues = staticCheck(pearls()).issues.filter((i) => i.code === "peace.enemy_hurts");
     expect(issues.length).toBeGreaterThan(0);
     expect(issues.some((i) => /Bell Hound/.test(i.message))).toBe(true);
-    expect(issues.every((i) => i.severity === "error")).toBe(true);
+    expect(issues.every((i) => i.severity === "warn")).toBe(true);
   });
 
   it("the peace repair takes every enemy out; the built world spawns none, and nothing dangles", () => {
     const { spec, changes } = peaceFix(false).apply(pearls());
     expect(changes.some((c) => /frozen_garden: no fighting promised/.test(c))).toBe(true);
+    // The creator's line, in plain words (Job.changes through stages/repair.ts).
+    expect(changes).toContain("You asked for no fighting: the Night Porter and four other creatures that could hurt you were taken out.");
     expect(spec.regions.every((r) => r.enemies.length === 0)).toBe(true);
     const report = staticCheck(spec);
     expect(report.issues.filter((i) => i.code === "peace.enemy_hurts")).toEqual([]);
@@ -26,5 +28,16 @@ describe("no fighting means no enemy (#127)", () => {
     const world = buildWorld(spec, spec.meta.seed);
     const hostile = Object.values(world.areas).flatMap((a) => a.spawns.filter((s) => s.kind === "enemy" || s.kind === "boss"));
     expect(hostile).toEqual([]);
+  });
+
+  it("a model round that puts an enemy back is calmed again: the peace repair is re-applied to the rebuilt spec", () => {
+    const once = peaceFix(false).apply(pearls()).spec;
+    // What a model repair round can hand back: the creature in the garden again.
+    const rebuilt = structuredClone(once);
+    rebuilt.regions.find((r) => r.id === "frozen_garden")!.enemies = [{ enemy: "bell_hound", weight: 2 }];
+    expect(staticCheck(rebuilt).issues.some((i) => i.code === "peace.enemy_hurts")).toBe(true);
+    const again = peaceFix(false).apply(rebuilt);
+    expect(again.spec.regions.every((r) => r.enemies.length === 0)).toBe(true);
+    expect(again.changes).toContain("You asked for no fighting: the Bell Hound that could hurt you was taken out.");
   });
 });

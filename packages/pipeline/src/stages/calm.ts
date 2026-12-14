@@ -8,8 +8,23 @@
 import type { GameSpec } from "@gen/spec";
 import { hurtingEnemies } from "@gen/verify/peace-enemies";
 
+/** How the creator's line about this repair opens (stages/repair.ts picks it up by these words). */
+export const CALM_LINE = "You asked for no fighting:";
+
+const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+
+/** The creator's line: "You asked for no fighting: the Bell Hound and four other creatures that could hurt you were taken out." */
+export function calmLine(names: string[]): string {
+  const [first, ...rest] = names;
+  if (!first) return "";
+  const others = rest.length ? ` and ${WORDS[rest.length] ?? rest.length} other ${rest.length === 1 ? "creature" : "creatures"}` : "";
+  return `${CALM_LINE} the ${first}${others} that could hurt you ${rest.length ? "were" : "was"} taken out.`;
+}
+
 export function calmPeace(spec: GameSpec, log: (msg: string) => void): void {
-  if (!hurtingEnemies(spec).length) return;
+  const hurting = hurtingEnemies(spec);
+  if (!hurting.length) return;
+  const names = [...new Set(hurting.map((h) => h.enemy))].map((id) => spec.enemies.find((e) => e.id === id)?.name ?? id);
   // An item a quest or a gate needs that only these enemies dropped goes into a chest where they stood.
   const needed = new Set<string>();
   for (const q of spec.quests) for (const st of q.stages) if (st.objective.type === "collect" || st.objective.type === "deliver") needed.add(st.objective.ref);
@@ -42,4 +57,5 @@ export function calmPeace(spec: GameSpec, log: (msg: string) => void): void {
   for (const q of spec.quests) strip(q.rewards);
   for (const d of spec.dialogues) for (const n of d.nodes) { strip(n.do); for (const c of n.choices ?? []) strip(c.do); }
   spec.rules = spec.rules.filter((r) => r.do.length > 0);
+  log(calmLine(names));
 }
