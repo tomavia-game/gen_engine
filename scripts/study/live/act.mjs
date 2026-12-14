@@ -5,6 +5,7 @@
 // records a stuck beat with everything it saw and tried, and in tour mode jumps ahead by injection.
 import { hudText } from "./page.mjs";
 import { routeTop, roadRoute, sideProbe, project, stepAlong, axisKeys, routeSide, sideReach } from "./nav.mjs";
+import { pickRide, steerPlan, routeLength, RIDE_OVER, RUN_OVER, DISMOUNT } from "./travel.mjs";
 
 const SLICE = 20; // ticks of input between two looks at the screen
 const WALK_SLICE = 10; // shorter while walking a route, so a turn is not overshot
@@ -270,12 +271,6 @@ export class Player {
             add(`area_${e.to}`, `from ${e.from}`);
           }
           break;
-        case "vehicle":
-          if (e.state === "enter" && !this.seen.vehicle.has(e.ref)) {
-            this.seen.vehicle.add(e.ref);
-            add(`vehicle_${e.ref}`, "got in");
-          } else if (e.state === "wreck") add("vehicle_wrecked", e.ref);
-          break;
         case "clock":
           if (e.phase === "night" && this.seen.night < 3) {
             this.seen.night++;
@@ -310,6 +305,16 @@ export class Player {
             this.lastDeathTick = e.tick;
             this.death(s.mode === "dead" ? s : p);
           }
+          break;
+        case "crash":
+          if (this.trip && s.o?.vehicle && e.id === s.o.vehicle.entity) this.trip.crashes++;
+          break;
+        case "vehicle":
+          if (e.state === "skid" && this.trip && s.o?.vehicle && e.id === s.o.vehicle.entity) this.trip.skids++;
+          if (e.state === "enter" && !this.seen.vehicle.has(e.ref)) {
+            this.seen.vehicle.add(e.ref);
+            add(`vehicle_${e.ref}`, "got in");
+          } else if (e.state === "wreck") add("vehicle_wrecked", e.ref);
           break;
         case "player_hurt":
           if (this.touch?.phase === "touching") {
@@ -591,6 +596,8 @@ export class Player {
     if (foe && !fleeing && !s.o?.vehicle && (foe.d < (s.view === "side" ? 2.6 : 2.4) || (foe.kind === "boss" && foe.d < 8))) return this.fight(s, foe);
     if (s.o?.vehicle) return this.drive(s, tgt);
     if (tgt && !tgt.escape && dist < this.reachFor(s)) return this.interact(s, tgt);
+    this.travel(s, tgt);
+    if (tgt && s.open && (await this.maybeRide(s, tgt))) return;
     if (tgt) return s.view === "side" ? this.sideMove(s, tgt) : this.walk(s, tgt);
     // No marker: hunt the nearest foe (a clear-the-room step), else look around.
     if (foe) return s.view === "side" ? this.sideMove(s, foe) : this.walk(s, foe);
@@ -730,6 +737,89 @@ export class Player {
     }
   }
 
+  /**
+   * Open worlds: get on a vehicle or mount when the marker is far by route and one is at hand (owned first,
+   * then parked: live/travel.mjs pickRide). Walks to it and presses the interact key; when a dialogue opens
+   * instead (a person standing at the vehicle), the dialogue is closed by the play loop and the next try
+   * comes from the vehicle's other side. Returns true when it acted this slice.
+   */
+  async maybeRide(s, tgt) {
+    const { h } = this;
+    // Already riding, or a step that wants the player on foot and quiet.
+    if (s.o?.vehicle || (!tgt.escape && /sneak|quiet|unseen|tail|follow|on foot/i.test(`${s.guide?.how} ${s.guide?.text}`))) return false;
+    const key = `${Math.round(tgt.x / 4)}:${Math.round(tgt.y / 4)}`;
+    this.rideSkip ??= [];
+    let F = this.fetchRide;
+    if (F && F.for !== key) F = this.fetchRide = null;
+    if (!F) {
+      if ((this.noRideFor ?? "") === key) return false;
+      const left = this.routeFor?.startsWith(`${s.area}:`) && this.route ? routeLength({ x: s.x, y: s.y }, this.route) : Math.hypot(tgt.x - s.x, tgt.y - s.y) * 1.2;
+      if (left <= RIDE_OVER) return false;
+      const ride = pickRide(s.rides ?? [], { routeLeft: left, skip: this.rideSkip });
+      if (!ride) {
+        this.noRideFor = key;
+        return false;
+      }
+      F = this.fetchRide = { id: ride.id, ref: ride.ref, for: key, tries: 0, side: 1, since: s.tick };
+      h.log({ kind: "ride-fetch", ride: ride.ref, vk: ride.vk, owned: !!(ride.flags & (1 << 17)), d: ride.d, routeLeft: +left.toFixed(1), tick: s.tick });
+    }
+    const ride = (s.rides ?? []).find((r) => r.id === F.id);
+    if (!ride || (s.tick - F.since) / 60 > 45 || F.tries >= 3) {
+      this.rideSkip.push(F.id);
+      h.log({ kind: "ride-gave-up", ride: F.ref, why: !ride ? "gone" : F.tries >= 3 ? "three presses did not get on" : "45 s without reaching it", tick: s.tick });
+      this.fetchRide = null;
+      return false;
+    }
+    if (ride.d > 1.8) {
+      // Approach from the side chosen (the other side after a dialogue got in the way).
+      const ax = ride.x - s.x, ay = ride.y - s.y, l = Math.hypot(ax, ay) || 1;
+      const off = F.side < 0 ? { x: (-ay / l) * 1.4, y: (ax / l) * 1.4 } : { x: 0, y: 0 };
+      await this.walk(s, { area: s.area, x: ride.x + off.x, y: ride.y + off.y });
+      return true;
+    }
+    await h.keys.release();
+    await h.keys.tap("KeyE", 3);
+    await h.waitTicks(15);
+    F.tries++;
+    const n = await h.S();
+    if (n?.o?.vehicle) {
+      h.log({ kind: "ride-on", ride: F.ref, sim: +((n.tick - F.since) / 60).toFixed(1), tick: n.tick });
+      this.fetchRide = null;
+    } else if (n?.mode === "dialogue") {
+      h.log({ kind: "ride-blocked-by-dialogue", ride: F.ref, who: n.dialogue?.name ?? "", tick: n.tick });
+      F.side = -F.side;
+    }
+    return true;
+  }
+
+  /** The trip log: one record per marker the player travelled to (from, to, tiles by route, how, sim s, crashes). */
+  travel(s, tgt) {
+    const h = this.h;
+    const key = tgt ? `${s.area}:${Math.round(tgt.x / 2)}:${Math.round(tgt.y / 2)}` : "";
+    const T = this.trip;
+    const here = { x: +(s.o?.vx ?? s.x).toFixed(1), y: +(s.o?.vy ?? s.y).toFixed(1) };
+    if (T && T.key !== key) {
+      const dt = (s.tick - T.start) / 60;
+      const rec = { from: T.from, to: T.to, label: T.label, routeTiles: T.routeTiles, how: T.rode && T.foot ? `on foot + ${T.how}` : T.rode ? T.how : "on foot", sim: +dt.toFixed(1), rodeSec: +(T.rode / 60).toFixed(1), footSec: +(T.foot / 60).toFixed(1), crashes: T.crashes, skids: T.skids, condition: T.cond ?? "", reached: Math.hypot(here.x - T.to.x, here.y - T.to.y) < 4, tick: s.tick };
+      if (rec.sim > 0.5) {
+        (h.run.trips ??= []).push(rec);
+        h.log({ kind: "trip", ...rec });
+      }
+      this.trip = null;
+    }
+    if (!tgt || s.mode !== "playing") return;
+    if (!this.trip) this.trip = { key, from: here, to: { x: +tgt.x.toFixed(1), y: +tgt.y.toFixed(1) }, label: tgt.label ?? "", start: s.tick, last: s.tick, routeTiles: +Math.hypot(tgt.x - here.x, tgt.y - here.y).toFixed(0), rode: 0, foot: 0, crashes: 0, skids: 0, how: "" };
+    const t = this.trip;
+    if (this.routeLeft && t.foot === 0 && t.rode === 0) t.routeTiles = +this.routeLeft.toFixed(0);
+    const d = s.tick - t.last;
+    t.last = s.tick;
+    if (s.o?.vehicle) {
+      t.rode += d;
+      t.how = /mount/.test(s.o.vehicle.kind) ? "ridden" : "driven";
+      t.cond = `${Math.round(s.o.vehicle.hp)}/${s.o.vehicle.maxHp}`;
+    } else t.foot += d;
+  }
+
   /** What the player is about to do, kept for the stuck report (and logged each slice with --trace). */
   note(s, foe, tgt) {
     const r = { tick: s.tick, pos: [+s.x.toFixed(2), +s.y.toFixed(2)], keys: [...this.h.keys.held].join("+"), foe: foe ? `${foe.ref}@${foe.d}${foe.los ? "" : " (hidden)"}` : "", to: tgt ? [+tgt.x.toFixed(1), +tgt.y.toFixed(1)] : null, next: this.route?.[0] ? [this.route[0].x, this.route[0].y] : null };
@@ -813,18 +903,9 @@ export class Player {
     // Overhead: walk in the direction on screen. Chase and first person: turn the view toward the way
     // (Z and X) and walk forward, as a person steers with those cameras (open-shell.mjs, steer).
     const keys = s.open && s.cam && s.cam !== "overhead" ? this.steerKeys(s, p) : this.axisDirKeys(s, st.dx, st.dy);
-    // Run on long stretches in open worlds (Space is sprint there), as a person would.
-    if (s.open && Math.hypot(tgt.x - s.x, tgt.y - s.y) > 25 && !/sneak|quiet|unseen|tail/i.test(s.guide?.how ?? "")) keys.push("Space");
-    // A long way on foot in a city: take a car, as the how line suggests.
-    if (s.open && s.family === "city" && Math.hypot(tgt.x - s.x, tgt.y - s.y) > 90) {
-      const car = s.near.find((n) => n.kind === "vehicle" && n.d < 5);
-      if (car) {
-        await h.keys.release();
-        await this.press("KeyE");
-        await h.waitTicks(15);
-        return;
-      }
-    }
+    // Run on foot for anything over a few tiles in open worlds (the run key), unless the step wants quiet.
+    this.routeLeft = routeLength({ x: s.x, y: s.y }, this.route);
+    if (s.open && this.routeLeft > RUN_OVER && !/sneak|quiet|unseen|tail|follow/i.test(`${s.guide?.how} ${s.guide?.text}`)) keys.push("Space");
     await h.keys.hold(keys);
     await h.waitTicks(WALK_SLICE);
   }
@@ -1074,27 +1155,23 @@ export class Player {
       this.drouteFor = key;
       this.drouteAge = 0;
     }
-    const pts = this.droute;
-    while (pts.length > 1 && Math.hypot(pts[0].x - x, pts[0].y - y) < 5) pts.shift();
-    const p = pts[0];
     const d = Math.hypot(tgt.x - x, tgt.y - y);
-    if (d < 4 && Math.abs(s.o.vehicle.speed) < 2 && /get out|on foot|walk|talk|\{interact\}/i.test(`${s.guide?.how} ${s.guide?.text}`) && !/steer|drive/i.test(s.guide?.how ?? "")) {
-      // Arrived: get out to do the step on foot.
+    const speed = Math.abs(s.o.vehicle.speed);
+    // Get off near a target that needs feet (talk, pick up, use...), unless the step is about the vehicle.
+    const vehicleStep = /drive|steer|race|deliver it|park|lose|escape|chase|ram|wreck|tail/i.test(`${s.guide?.how} ${s.guide?.text}`);
+    if (!tgt.escape && !vehicleStep && d < DISMOUNT && speed < 2.5) {
       await h.keys.release();
       await h.keys.tap("KeyE", 3);
       await h.waitTicks(15);
       return;
     }
-    const want = Math.atan2(p.y - y, p.x - x);
-    const da = angDiff(want - (s.o.vdir ?? 0));
-    const keys = [];
-    const speed = Math.abs(s.o.vehicle.speed);
-    if ((Math.abs(da) > 1.4 && speed > 6) || (d < 8 && speed > 8)) keys.push("KeyS");
-    else keys.push("KeyW");
-    if (da > 0.12) keys.push("KeyD");
-    else if (da < -0.12) keys.push("KeyA");
-    await h.keys.hold(keys);
-    await h.waitTicks(12);
+    // Route-following with proportional steering and slowing before turns (live/travel.mjs steerPlan).
+    const plan = steerPlan({ x, y, dir: s.o.vdir ?? 0, speed: s.o.vehicle.speed, maxSpeed: s.o.vehicle.maxSpeed }, this.droute, 12);
+    for (const ph of plan.phases) {
+      await h.keys.hold(ph.keys);
+      await h.waitTicks(ph.ticks);
+    }
+    const da = plan.err;
     // Against a wall: reverse and re-route.
     if (this.lastV && Math.hypot(this.lastV.x - x, this.lastV.y - y) < 0.3) this.vStuck = (this.vStuck ?? 0) + 1;
     else this.vStuck = 0;

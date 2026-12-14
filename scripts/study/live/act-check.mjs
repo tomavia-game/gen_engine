@@ -3,6 +3,7 @@
 // Deaths: only the sim's own death event counts; a respawn without one is a hazard touch.
 import { Player, escapeFrom } from "./act.mjs";
 import { routeTop } from "./nav.mjs";
+import { pickRide, steerPlan } from "./travel.mjs";
 import { writeReport } from "./report.mjs";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -155,6 +156,26 @@ for (const [hurt, want] of [[true, "touching it hurt"], [false, "touching it did
   await P.touchBoss(st(170, hurt ? 90 : 100));
   const r = run.bossTouches?.[0];
   check(r?.result === want && r.hpBefore === 100 && r.hpAfter === (hurt ? 90 : 100), `${want}: health ${r?.hpBefore} -> ${r?.hpAfter}, ${r?.hits} hit(s), ${r?.sinceIntro} s after the intro`);
+}
+
+// Travel: which ride is taken, and steering that does not hold full lock.
+{
+  const OWNED = 1 << 17, DRIVING = 1 << 13;
+  const owned = { id: 1, kind: "vehicle", vk: "mount", d: 20, flags: OWNED, hp: 100 };
+  const parked = { id: 2, kind: "vehicle", vk: "car", d: 10, flags: 0, hp: 100 };
+  const driven = { id: 3, kind: "vehicle", vk: "car", d: 3, flags: DRIVING, hp: 100 };
+  const boat = { id: 4, kind: "vehicle", vk: "boat", d: 2, flags: OWNED, hp: 100 };
+  check(pickRide([parked, owned, driven, boat], { routeLeft: 110 })?.id === 1, "a long trip: the player's own mount first, 20 tiles away");
+  check(pickRide([parked, owned, driven], { routeLeft: 45 })?.id === 2, "a 45-tile trip: not 20 tiles off to the owned one, the parked car at 10");
+  check(pickRide([driven, boat], { routeLeft: 200 }) === null, "never a vehicle someone drives, never a boat on land");
+  const route = () => [{ x: 10, y: 0 }, { x: 30, y: 0 }, { x: 60, y: 0 }];
+  const straight = steerPlan({ x: 0, y: 0, dir: 0, speed: 8, maxSpeed: 14 }, route(), 12);
+  check(straight.phases.length === 1 && straight.phases[0].keys.join() === "KeyW", "on the line: throttle only, no steering");
+  const off = steerPlan({ x: 0, y: 0, dir: -0.25, speed: 8, maxSpeed: 14 }, route(), 12);
+  const st = off.phases.find((p) => p.keys.includes("KeyD"));
+  check(!!st && st.ticks > 0 && st.ticks < 12, `a little off the line: the steer key for part of the slice only (${st?.ticks} of 12 ticks)`);
+  const corner = steerPlan({ x: 0, y: 0, dir: 0, speed: 12, maxSpeed: 14 }, [{ x: 9, y: 0 }, { x: 9, y: 30 }], 12);
+  check(!corner.phases.some((p) => p.keys.includes("KeyW")), "a sharp turn ahead at speed: off the throttle before it");
 }
 
 // The report of a run over several saved states sums their sim time and lists each; a stop from outside

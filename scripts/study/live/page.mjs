@@ -113,6 +113,9 @@ export function snapshot() {
     dialogue: s.dialogue ? { id: s.dialogue.id, name: s.dialogue.name, text: s.dialogue.text, choices: s.dialogue.choices } : null,
     draft: s.draft, shop: s.shop, boss: s.boss, wave: s.wave, timeLeft: s.timeLeft, deathText: s.deathText ?? "", stats: s.stats,
     near: near.slice(0, 12),
+    // Vehicles and mounts within reach of a walk (live/travel.mjs pickRide), with their kind.
+    rides: o && pe ? s.entities.filter((e) => e.kind === "vehicle" && e.id !== o.vehicle?.entity && Math.hypot(e.x - pe.x, e.y - pe.y) < 32)
+      .map((e) => ({ id: e.id, kind: "vehicle", ref: e.ref, vk: c.spec.vehicles?.find((v) => v.id === e.ref)?.kind ?? "", x: +e.x.toFixed(2), y: +e.y.toFixed(2), d: +Math.hypot(e.x - pe.x, e.y - pe.y).toFixed(2), hp: e.hp, flags: e.flags })) : [],
     // Foes keeping a shut room shut (SimState.sealFoes) and the wave's foes, wherever they are.
     seal: (s.sealFoes || s.wave?.ids || []).map((id) => s.entities.find((e) => e.id === id)).filter((e) => e && e.hp > 0)
       .map((e) => ({ id: e.id, kind: e.kind, ref: e.ref, x: +e.x.toFixed(2), y: +e.y.toFixed(2), z: e.z ?? 0, hp: e.hp, d: pe ? +Math.hypot(e.x - pe.x, e.y - pe.y).toFixed(2) : 99 })),
@@ -131,7 +134,7 @@ export function snapshot() {
     })(),
     o: o ? {
       region: o.region, search: o.wanted?.search ?? null, hour: o.clock.hour, phase: o.clock.phase, day: o.clock.day, wanted: o.wanted?.level ?? 0, searching: !!o.wanted?.searching,
-      vehicle: o.vehicle ? { ref: o.vehicle.ref, name: o.vehicle.name, kind: o.vehicle.kind, speed: o.vehicle.speed ?? 0, hp: o.vehicle.hp } : null,
+      vehicle: o.vehicle ? { entity: o.vehicle.entity, ref: o.vehicle.ref, name: o.vehicle.name, kind: o.vehicle.kind, speed: o.vehicle.speed ?? 0, maxSpeed: o.vehicle.maxSpeed ?? 10, hp: o.vehicle.hp, maxHp: o.vehicle.maxHp } : null,
       vx: veh?.x, vy: veh?.y, vdir: veh?.dir ?? 0,
       menu: o.menu ?? "", offer: o.offer ? { quest: o.offer.quest, title: o.offer.title, first: o.offer.first } : null, failed: o.failed,
       money: o.money, act: o.act ? { n: o.act.n, title: o.act.title } : null, tutorial: o.tutorial ? { about: o.tutorial.about, text: o.tutorial.text } : null,

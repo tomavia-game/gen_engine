@@ -54,6 +54,15 @@ export function writeReport(run, out) {
     L.push(`| ${b.shot ? `[${b.shot}](${b.shot})` : ""} | ${b.sim ?? ""} | ${cell(b.beat)} | ${cell(b.area)}${b.region && b.region !== b.area ? ` / ${cell(b.region)}` : ""} | ${cell(b.note || b.guide?.text).slice(0, 220)} |`);
   }
   L.push("");
+  if (run.trips?.length) {
+    // The handling record (stream C): every marker travelled to, how, how long, and the knocks taken.
+    L.push("## Travel");
+    L.push("");
+    L.push("| From | To | Tiles by route | How | Sim s | Ridden s | On foot s | Tiles/s | Crashes | Skids | Condition | Reached |");
+    L.push("|---|---|---|---|---|---|---|---|---|---|---|---|");
+    for (const t of run.trips) L.push(`| ${t.from.x},${t.from.y} | ${cell(t.label) || `${t.to.x},${t.to.y}`} | ${t.routeTiles} | ${t.how} | ${t.sim} | ${t.rodeSec} | ${t.footSec} | ${t.sim ? (t.routeTiles / t.sim).toFixed(1) : ""} | ${t.crashes} | ${t.skids} | ${t.condition} | ${t.reached ? "yes" : "no"} |`);
+    L.push("");
+  }
   L.push("## Findings");
   L.push("");
   const rows = [];
