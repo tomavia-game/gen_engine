@@ -752,6 +752,15 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Not done:** no verify code for a stated total (compile removes it instead); Fog and Rye's two collectible items (Silver Flask and Silver Flasks) are #111's family.
 - **Round C:** (to be replayed)
 
+### #152: The finale is offered 180 m from where the mission before ends, by the Cannery gate the key already opens
+- **Seen in:** cannery-row, round A; severity minor; area pipeline (the guide part in sim)
+- **Symptom:** in Fog and Rye, "Top of the Smokestack" ends at the ladder by the Cannery gate in the Tar Yards; the finale is then "Talk to Maggie Doyle in Blue Anchor Bar in Fishtown", about 180 tiles away, while the gate beside the player already opens for the key just taken.
+- **Root cause (stream K):** two parts. (1) The distance is a compile matter: the models gave every Maggie mission to Maggie at the bar, and `packages/pipeline/src/compile/open/missions.ts` has no rule about the distance between the end of the mission before the finale and the finale's giver (nor a way to offer a mission by call). (2) The engine's guide, replayed headless on the stored state `top_of_the_smokestack-4` and the finale state: once the mission is done it does say "Talk to Maggie Doyle in Blue Anchor Bar in Fishtown." with "Maggie Doyle offers King of the Cannery." and a target at the bar; but during the last step its "after" line said only "That finishes Top of the Smokestack.", so nothing before the walk said the next move was a trip back across the map (`afterLines` in `packages/sim/src/guide/index.ts`). Not caught because the bot does the round trip without complaint and a long walk is not a failure.
+- **Fix:** guide part only, branch `openworld-k-m3-missions` (stream K, round B): on the last step of an open-world mission, the after lines add the story mission or finale it makes available and where it is taken, from the guide's own talk step ("King of the Cannery: Talk to Maggie Doyle in Blue Anchor Bar in Fishtown.", checked on the stored state). The compile rule (a finale offered by call, or by a giver near where the mission before ends, when the distance passes a tuning bound; an additive mission field if needed) is **not done**: it is pipeline work for a later worker.
+- **Check:** `packages/sim/src/guide/clarity.test.ts`, "on the last step of the mission before the finale, says where the finale is taken (issue #152)" (fails on the old code: only "That finishes Test Job."). No compile check yet.
+- **Rule:** the engine's guide says where the next story step is taken before the player finishes the step that opens it.
+- **Round C:** (to be replayed)
+
 ## verify
 
 ### #99: [L] The top-view bot dies five times on spikes with a free lane beside it
