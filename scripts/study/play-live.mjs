@@ -30,6 +30,9 @@
 //   --stuck SEC        sim seconds without progress before a stuck beat (default 40, 25 in tour mode)
 //   --choice first|vary  dialogue answers (default first)
 //   --sim-limit SEC    stop after this many sim seconds of play (default none)
+//   --scenario wreck   instead of following the guide: steal a car and destroy a second one by ramming,
+//                      with a shot at each damage stage in each camera (live/wreck.mjs; writes wreck.md).
+//                      --wreck-cameras overhead,chase,first  --wreck-start-hp 0.35 (start targets weakened)
 //   --trace            log what the player does each slice (position, keys held, target) to log.jsonl
 //
 // Headless software WebGL plays far below real time: every wait is on sim ticks, durations are sim time.
@@ -40,6 +43,7 @@ import { initScript, snapshot, drainTap, domCheck, specIds, hudText } from "./li
 import { Player } from "./live/act.mjs";
 import { loadState } from "./live/state.mjs";
 import { writeReport } from "./live/report.mjs";
+import { wreckScenario } from "./live/wreck.mjs";
 import { pageBindings, makeTranslator, resolveKeyboard } from "./live/keys.mjs";
 
 const require = createRequire(import.meta.url);
@@ -51,7 +55,7 @@ const arg = (name, def) => {
   return i >= 0 ? argv[i + 1] : def;
 };
 const flag = (name) => argv.includes(`--${name}`);
-const valued = new Set(["url", "game-id", "site", "out", "budget", "size", "camera", "renderer", "from-state", "mode", "shot-every", "max-shots", "stuck", "choice", "sim-limit", "per-state"]);
+const valued = new Set(["url", "game-id", "site", "out", "budget", "size", "camera", "renderer", "from-state", "mode", "shot-every", "max-shots", "stuck", "choice", "sim-limit", "per-state", "scenario", "wreck-cameras", "wreck-start-hp"]);
 const positional = argv.filter((a, i) => !a.startsWith("--") && !(i > 0 && valued.has(argv[i - 1].replace(/^--/, ""))));
 const runDir = positional[0] ? resolve(positional[0]) : "";
 const site = (arg("site", process.env.STUDY_SITE ?? "https://gen-engine-ten.vercel.app")).replace(/\/$/, "");
@@ -417,9 +421,13 @@ try {
   s = await S();
   // Sim time is the game's own clock (the tick starts at 0 when play begins).
   run.firstTick = 0;
-  const states = resolveStates(fromState, runDir);
+  const scenario = arg("scenario", "");
+  if (scenario === "wreck") {
+    await wreckScenario(h, player, { cameras: arg("wreck-cameras", "overhead,chase,first").split(","), startHp: Number(arg("wreck-start-hp", "0")), out });
+  } else if (scenario) throw new Error(`unknown --scenario ${scenario}`);
+  const states = scenario ? [] : resolveStates(fromState, runDir);
   if (states.length) run.segments = [];
-  if (!states.length) await player.play();
+  if (!states.length && !scenario) await player.play();
   for (const [i, file] of states.entries()) {
     // Each saved state is played for --per-state sim seconds (or until its mission passes), then the next.
     s = await S();
