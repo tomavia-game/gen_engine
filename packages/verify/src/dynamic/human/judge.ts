@@ -36,12 +36,20 @@ export function judgeBoss(ref: string, all: HumanFight[], pass: HumanPass, limit
   const firstTryShare = fights.filter((f) => f.attempts[0]?.won).length / n;
   const seconds = median(wins.map((a) => a.seconds));
   const hpLostPct = median(wins.map((a) => a.hpLostPct));
+  const tooHard = (share: number, t: number, secs: number[]) => share < pass.winShare || t > pass.tries[1] || (secs.length > 0 && median(secs) > pass.seconds[1] * 1.5);
   let verdict: HumanVerdict = "ok";
-  if (wonShare < pass.winShare || tries > pass.tries[1] || (wins.length > 0 && seconds > pass.seconds[1] * 1.5)) verdict = "hard";
-  else if (tries < pass.tries[0] || (firstTryShare === 1 && mean(wins.map((a) => a.hpLostPct)) < pass.trivialHpLost)) verdict = "trivial";
-  // A chain is only ever cut after a lost attempt (a win ends it), so every cut chain is a seed that had not won.
-  // Dropping them leaves mostly winners: what remains may say "too hard" (the cut seeds only agree), never "fine".
-  if (verdict !== "hard" && all.some((f) => f.cut && !f.won)) verdict = "unproven";
+  if (tooHard(wonShare, tries, wins.map((a) => a.seconds))) verdict = "hard";
+  else if (firstTryShare === 1 && mean(wins.map((a) => a.hpLostPct)) < pass.trivialHpLost) verdict = "trivial";
+  // A chain is only ever cut after a lost attempt (a win ends it), so every cut chain is a seed that had not won yet:
+  // it could still have won. "Too hard" from fewer seeds than asked stands only when the complete chains are too hard
+  // even if every cut seed had won at its very next try, at once (code review 5, M1); otherwise nothing is proven.
+  const cut = all.filter((f) => f.cut && !f.won);
+  if (verdict === "hard" && cut.length) {
+    const best = cut.map((f) => f.attempts.length + 1);
+    const t = median([...fights.map((f) => (f.won ? f.tries : limit + 1)), ...best]);
+    if (!tooHard((won.length + cut.length) / (n + cut.length), t, [...wins.map((a) => a.seconds), ...cut.map(() => 0)])) verdict = "unproven";
+  }
+  if (verdict !== "hard" && cut.length) verdict = "unproven";
   const split = splitOf(fights);
   const total = split.boss + split.summons + split.arena + split.world;
   return {
