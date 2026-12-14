@@ -1,0 +1,263 @@
+{
+ "job": "fb_study_period_street_1",
+ "group": "fb_study_props",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_gas_street_lamp",
+   "kind": "prop",
+   "name": "Gas Street Lamp",
+   "tags": [
+    "gas",
+    "street",
+    "lamp",
+    "period",
+    "1930s",
+    "vintage",
+    "light",
+    "glowing",
+    "tall",
+    "cast",
+    "iron"
+   ],
+   "desc": "A tall cast-iron gas street lamp with a glowing glass lantern head.",
+   "biomes": [
+    "city",
+    "downtown",
+    "harbor"
+   ],
+   "file": "prop/prop_gas_street_lamp.webp",
+   "w": 134,
+   "h": 498,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 134,
+      "h": 498,
+      "px": 67,
+      "py": 498
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.827,
+   "colors": [
+    "#372519",
+    "#574639",
+    "#786756",
+    "#a78668",
+    "#fce6b8"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "roles": [
+    "period",
+    "light",
+    "lamp",
+    "street"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_study_period_street_1#1",
+    "batch": "fb_study_props"
+   }
+  },
+  {
+   "id": "prop_pillar_post_box",
+   "kind": "prop",
+   "name": "Pillar Post Box",
+   "tags": [
+    "pillar",
+    "post",
+    "box",
+    "period",
+    "1930s",
+    "street",
+    "vintage",
+    "small",
+    "red",
+    "dark",
+    "round",
+    "cast",
+    "iron"
+   ],
+   "desc": "A round cast-iron pillar post box painted dark red, without writing.",
+   "biomes": [
+    "city",
+    "downtown",
+    "harbor"
+   ],
+   "file": "prop/prop_pillar_post_box.webp",
+   "w": 227,
+   "h": 488,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 227,
+      "h": 488,
+      "px": 114,
+      "py": 488
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 9,
+   "hueShare": 0.913,
+   "colors": [
+    "#581a16",
+    "#b84535",
+    "#862c24",
+    "#473a35",
+    "#da6549"
+   ],
+   "roles": [
+    "period",
+    "small",
+    "post",
+    "box"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_study_period_street_1#1",
+    "batch": "fb_study_props"
+   }
+  },
+  {
+   "id": "prop_newspaper_stand",
+   "kind": "prop",
+   "name": "Newspaper Stand",
+   "tags": [
+    "newspaper",
+    "stand",
+    "period",
+    "1930s",
+    "street",
+    "vintage",
+    "structure",
+    "newsstand",
+    "kiosk",
+    "wooden",
+    "striped",
+    "awning"
+   ],
+   "desc": "A small wooden newspaper kiosk with a striped awning and stacks of folded papers without writing.",
+   "biomes": [
+    "city",
+    "downtown",
+    "harbor"
+   ],
+   "file": "prop/prop_newspaper_stand.webp",
+   "w": 440,
+   "h": 496,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 440,
+      "h": 496,
+      "px": 220,
+      "py": 496
+     }
+    ]
+   },
+   "tiles": 2.4,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.906,
+   "colors": [
+    "#895735",
+    "#472918",
+    "#f4d8b8",
+    "#d9b796",
+    "#aa7347"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "period",
+    "structure",
+    "newsstand",
+    "kiosk"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_study_period_street_1#1",
+    "batch": "fb_study_props"
+   }
+  },
+  {
+   "id": "prop_street_clock",
+   "kind": "prop",
+   "name": "Street Clock",
+   "tags": [
+    "street",
+    "clock",
+    "period",
+    "1930s",
+    "vintage",
+    "tall",
+    "white",
+    "cast",
+    "iron",
+    "fluted"
+   ],
+   "desc": "A cast-iron street clock on a fluted post with a round white face without numerals.",
+   "biomes": [
+    "city",
+    "downtown",
+    "harbor"
+   ],
+   "file": "prop/prop_street_clock.webp",
+   "w": 200,
+   "h": 507,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 200,
+      "h": 507,
+      "px": 100,
+      "py": 507
+     }
+    ]
+   },
+   "tiles": 2.4,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.809,
+   "colors": [
+    "#f2daba",
+    "#574539",
+    "#372b25",
+    "#866b55",
+    "#a88667"
+   ],
+   "roles": [
+    "period",
+    "tall",
+    "clock",
+    "street"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_study_period_street_1#1",
+    "batch": "fb_study_props"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T08:57:18.414Z"
+}

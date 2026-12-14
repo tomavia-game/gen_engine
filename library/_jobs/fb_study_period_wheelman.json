@@ -1,0 +1,124 @@
+{
+ "job": "fb_study_period_wheelman",
+ "group": "fb_study_cast",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fb_period_wheelman",
+   "kind": "character",
+   "name": "Period Wheelman",
+   "tags": [
+    "period",
+    "wheelman",
+    "hero",
+    "modern",
+    "adult",
+    "1930s",
+    "noir",
+    "driver",
+    "city",
+    "humanoid",
+    "melee",
+    "grey",
+    "brown",
+    "man",
+    "getaway"
+   ],
+   "desc": "Playable hero: an adult man getaway driver of the 1930s in a grey flat cap, a brown waistcoat over rolled shirt sleeves, leather driving gloves and a short wooden club.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_fb_period_wheelman.webp",
+   "w": 1223,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 112,
+      "h": 320,
+      "px": 53,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 114,
+      "y": 9,
+      "w": 192,
+      "h": 311,
+      "px": 96,
+      "py": 311
+     },
+     {
+      "x": 308,
+      "y": 14,
+      "w": 200,
+      "h": 306,
+      "px": 103,
+      "py": 306
+     }
+    ],
+    "jump": [
+     {
+      "x": 510,
+      "y": 92,
+      "w": 164,
+      "h": 228,
+      "px": 66,
+      "py": 228
+     }
+    ],
+    "attack": [
+     {
+      "x": 676,
+      "y": 37,
+      "w": 330,
+      "h": 283,
+      "px": 112,
+      "py": 283
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1008,
+      "y": 33,
+      "w": 215,
+      "h": 287,
+      "px": 114,
+      "py": 287
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.981,
+   "colors": [
+    "#563a28",
+    "#382519",
+    "#765a44",
+    "#e7cba6",
+    "#9b8874"
+   ],
+   "roles": [
+    "hero",
+    "humanoid",
+    "hero",
+    "period",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_study_period_wheelman#0",
+    "batch": "fb_study_cast"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T08:56:41.707Z"
+}

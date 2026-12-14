@@ -1,0 +1,388 @@
+{
+ "job": "fb_study_clockwork",
+ "group": "fb_study_props",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_giant_clock_face",
+   "kind": "prop",
+   "name": "Giant Clock Face",
+   "tags": [
+    "giant",
+    "clock",
+    "face",
+    "clockwork",
+    "brass",
+    "machine",
+    "structure",
+    "landmark",
+    "pale",
+    "huge",
+    "round",
+    "seen"
+   ],
+   "desc": "A huge round clock face seen from behind, a ring of brass with pale glass panels and two great iron hands, without numerals.",
+   "biomes": [
+    "factory",
+    "castle"
+   ],
+   "file": "prop/prop_giant_clock_face.webp",
+   "w": 503,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 503,
+      "h": 512,
+      "px": 252,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 34,
+   "hueShare": 0.588,
+   "colors": [
+    "#c7c8b9",
+    "#b77826",
+    "#f7e9c7",
+    "#774916",
+    "#d89638"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "clockwork",
+    "structure",
+    "landmark",
+    "clock",
+    "brass",
+    "face"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_study_clockwork#0",
+    "batch": "fb_study_props"
+   }
+  },
+  {
+   "id": "prop_great_pendulum",
+   "kind": "prop",
+   "name": "Great Pendulum",
+   "tags": [
+    "great",
+    "pendulum",
+    "clockwork",
+    "clock",
+    "brass",
+    "machine",
+    "tall",
+    "heavy",
+    "round"
+   ],
+   "desc": "A tall brass pendulum with a heavy round bob hanging from an iron bracket.",
+   "biomes": [
+    "factory",
+    "castle"
+   ],
+   "file": "prop/prop_great_pendulum.webp",
+   "w": 242,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 242,
+      "h": 512,
+      "px": 121,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 3,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.99,
+   "colors": [
+    "#755b45",
+    "#895416",
+    "#c98529",
+    "#483627",
+    "#68390b"
+   ],
+   "roles": [
+    "clockwork",
+    "tall",
+    "clock",
+    "pendulum",
+    "brass"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_study_clockwork#0",
+    "batch": "fb_study_props"
+   }
+  },
+  {
+   "id": "prop_chime_bell_frame",
+   "kind": "prop",
+   "name": "Chime Bell Frame",
+   "tags": [
+    "chime",
+    "bell",
+    "frame",
+    "clockwork",
+    "clock",
+    "brass",
+    "machine",
+    "structure",
+    "landmark",
+    "bells",
+    "bronze",
+    "sturdy",
+    "wooden",
+    "holding"
+   ],
+   "desc": "A sturdy wooden frame holding three bronze bells of different sizes with rope pulls.",
+   "biomes": [
+    "factory",
+    "castle"
+   ],
+   "file": "prop/prop_chime_bell_frame.webp",
+   "w": 512,
+   "h": 484,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 484,
+      "px": 256,
+      "py": 484
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.99,
+   "colors": [
+    "#98562a",
+    "#66381a",
+    "#381b0a",
+    "#b8753a",
+    "#e9b668"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "clockwork",
+    "structure",
+    "landmark",
+    "clock",
+    "bell",
+    "bells",
+    "chime"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_study_clockwork#0",
+    "batch": "fb_study_props"
+   }
+  },
+  {
+   "id": "prop_escapement_wheel",
+   "kind": "prop",
+   "name": "Escapement Wheel",
+   "tags": [
+    "escapement",
+    "wheel",
+    "clockwork",
+    "clock",
+    "brass",
+    "machine",
+    "tall",
+    "gear",
+    "huge",
+    "toothed"
+   ],
+   "desc": "A huge brass toothed escapement wheel standing upright on an iron axle stand.",
+   "biomes": [
+    "factory",
+    "castle"
+   ],
+   "file": "prop/prop_escapement_wheel.webp",
+   "w": 430,
+   "h": 460,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 430,
+      "h": 460,
+      "px": 215,
+      "py": 460
+     }
+    ]
+   },
+   "tiles": 3,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.997,
+   "colors": [
+    "#b97726",
+    "#d89538",
+    "#784816",
+    "#755c46",
+    "#493728"
+   ],
+   "roles": [
+    "clockwork",
+    "tall",
+    "clock",
+    "gear",
+    "wheel",
+    "brass"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_study_clockwork#0",
+    "batch": "fb_study_props"
+   }
+  },
+  {
+   "id": "prop_coiled_mainspring",
+   "kind": "prop",
+   "name": "Coiled Mainspring",
+   "tags": [
+    "coiled",
+    "mainspring",
+    "clockwork",
+    "clock",
+    "brass",
+    "machine",
+    "small",
+    "spring",
+    "great",
+    "steel",
+    "open"
+   ],
+   "desc": "A great coiled steel mainspring in an open brass drum.",
+   "biomes": [
+    "factory",
+    "castle"
+   ],
+   "file": "prop/prop_coiled_mainspring.webp",
+   "w": 504,
+   "h": 444,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 504,
+      "h": 444,
+      "px": 252,
+      "py": 444
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.959,
+   "colors": [
+    "#b77729",
+    "#483628",
+    "#774716",
+    "#786657",
+    "#361c08"
+   ],
+   "roles": [
+    "clockwork",
+    "small",
+    "clock",
+    "spring",
+    "brass"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_study_clockwork#0",
+    "batch": "fb_study_props"
+   }
+  },
+  {
+   "id": "prop_standing_bell",
+   "kind": "prop",
+   "name": "Standing Bell",
+   "tags": [
+    "standing",
+    "bell",
+    "clockwork",
+    "clock",
+    "brass",
+    "machine",
+    "small",
+    "pylon",
+    "bronze",
+    "single",
+    "hanging",
+    "wooden"
+   ],
+   "desc": "A single bronze bell hanging in a small wooden stand, knee high.",
+   "biomes": [
+    "factory",
+    "castle"
+   ],
+   "file": "prop/prop_standing_bell.webp",
+   "w": 413,
+   "h": 345,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 413,
+      "h": 345,
+      "px": 207,
+      "py": 345
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.994,
+   "colors": [
+    "#98562a",
+    "#67371a",
+    "#ba733c",
+    "#381a09",
+    "#d99558"
+   ],
+   "roles": [
+    "clockwork",
+    "small",
+    "clock",
+    "bell"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_study_clockwork#0",
+    "batch": "fb_study_props"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-14T08:56:22.976Z"
+}

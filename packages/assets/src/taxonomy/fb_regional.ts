@@ -118,7 +118,7 @@ function folkJobs(uid: Uid): Job[] {
 }
 
 /** One sheet of held weapons; each row's roles are added to the layout's own. */
-function heldSheet(uid: Uid, id: string, rows: HeldRow[], vertical: boolean, what: string): Job {
+export function heldSheet(uid: Uid, id: string, rows: HeldRow[], vertical: boolean, what: string): Job {
   const cols = rows.length;
   return {
     id, group: "fb_weapons", slice: false, type: "sheet", model: SUN, size: "1536x1024", quality: "medium", cols, rows: 1,

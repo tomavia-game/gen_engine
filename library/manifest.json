@@ -1,7 +1,7 @@
 {
  "version": 1,
  "style": "Hand-painted storybook 2D game art: soft gouache and watercolor texture, clean readable silhouette, thin dark warm-brown ink outline of even weight, gentle three-tone shading with light from the upper left, rich slightly muted colors. No text, no watermark, no ground shadow, no scenery.",
- "generatedAt": "2026-12-14T08:34:03.245Z",
+ "generatedAt": "2026-12-14T08:57:55.816Z",
  "assets": [
   {
    "id": "chr_alien_kid",
@@ -6186,6 +6186,236 @@
    }
   },
   {
+   "id": "chr_fb_period_reporter",
+   "kind": "character",
+   "name": "Period Reporter",
+   "tags": [
+    "period",
+    "reporter",
+    "hero",
+    "modern",
+    "adult",
+    "1930s",
+    "noir",
+    "city",
+    "humanoid",
+    "melee",
+    "green",
+    "dark",
+    "woman",
+    "newspaper",
+    "belted"
+   ],
+   "desc": "Playable hero: an adult woman newspaper reporter of the 1930s in a belted tan trench coat and a dark green beret, a satchel at her hip and a rolled umbrella held like a baton.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_fb_period_reporter.webp",
+   "w": 1266,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 129,
+      "h": 320,
+      "px": 60,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 131,
+      "y": 4,
+      "w": 191,
+      "h": 316,
+      "px": 96,
+      "py": 316
+     },
+     {
+      "x": 324,
+      "y": 2,
+      "w": 192,
+      "h": 318,
+      "px": 92,
+      "py": 318
+     }
+    ],
+    "jump": [
+     {
+      "x": 518,
+      "y": 57,
+      "w": 177,
+      "h": 263,
+      "px": 86,
+      "py": 263
+     }
+    ],
+    "attack": [
+     {
+      "x": 697,
+      "y": 40,
+      "w": 384,
+      "h": 280,
+      "px": 111,
+      "py": 280
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1083,
+      "y": 22,
+      "w": 183,
+      "h": 298,
+      "px": 90,
+      "py": 298
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.937,
+   "colors": [
+    "#c89558",
+    "#573925",
+    "#865936",
+    "#a97845",
+    "#eaaa76"
+   ],
+   "roles": [
+    "hero",
+    "humanoid",
+    "hero",
+    "period",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_study_period_reporter#0",
+    "batch": "fb_study_cast"
+   }
+  },
+  {
+   "id": "chr_fb_period_wheelman",
+   "kind": "character",
+   "name": "Period Wheelman",
+   "tags": [
+    "period",
+    "wheelman",
+    "hero",
+    "modern",
+    "adult",
+    "1930s",
+    "noir",
+    "driver",
+    "city",
+    "humanoid",
+    "melee",
+    "grey",
+    "brown",
+    "man",
+    "getaway"
+   ],
+   "desc": "Playable hero: an adult man getaway driver of the 1930s in a grey flat cap, a brown waistcoat over rolled shirt sleeves, leather driving gloves and a short wooden club.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_fb_period_wheelman.webp",
+   "w": 1223,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 112,
+      "h": 320,
+      "px": 53,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 114,
+      "y": 9,
+      "w": 192,
+      "h": 311,
+      "px": 96,
+      "py": 311
+     },
+     {
+      "x": 308,
+      "y": 14,
+      "w": 200,
+      "h": 306,
+      "px": 103,
+      "py": 306
+     }
+    ],
+    "jump": [
+     {
+      "x": 510,
+      "y": 92,
+      "w": 164,
+      "h": 228,
+      "px": 66,
+      "py": 228
+     }
+    ],
+    "attack": [
+     {
+      "x": 676,
+      "y": 37,
+      "w": 330,
+      "h": 283,
+      "px": 112,
+      "py": 283
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1008,
+      "y": 33,
+      "w": 215,
+      "h": 287,
+      "px": 114,
+      "py": 287
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.981,
+   "colors": [
+    "#563a28",
+    "#382519",
+    "#765a44",
+    "#e7cba6",
+    "#9b8874"
+   ],
+   "roles": [
+    "hero",
+    "humanoid",
+    "hero",
+    "period",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_study_period_wheelman#0",
+    "batch": "fb_study_cast"
+   }
+  },
+  {
    "id": "chr_fb_pilgrim",
    "kind": "character",
    "name": "Pilgrim",
@@ -7939,6 +8169,119 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "fb_chr_woodcutter#0",
     "batch": "fb_folk_snow"
+   }
+  },
+  {
+   "id": "chr_fb_yard_watchman",
+   "kind": "character",
+   "name": "Yard Watchman",
+   "tags": [
+    "yard",
+    "watchman",
+    "npc",
+    "modern",
+    "adult",
+    "period",
+    "1930s",
+    "noir",
+    "guard",
+    "harbor",
+    "humanoid",
+    "civilian",
+    "dark",
+    "old",
+    "man"
+   ],
+   "desc": "NPC: an old adult man night watchman of the 1930s in a long dark coat and a peaked cap, carrying a lit oil lantern and a ring of keys.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_fb_yard_watchman.webp",
+   "w": 1065,
+   "h": 325,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 5,
+      "w": 134,
+      "h": 320,
+      "px": 54,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 136,
+      "y": 6,
+      "w": 182,
+      "h": 319,
+      "px": 87,
+      "py": 319
+     },
+     {
+      "x": 320,
+      "y": 7,
+      "w": 194,
+      "h": 318,
+      "px": 97,
+      "py": 318
+     }
+    ],
+    "cast": [
+     {
+      "x": 516,
+      "y": 0,
+      "w": 184,
+      "h": 325,
+      "px": 61,
+      "py": 325
+     },
+     {
+      "x": 702,
+      "y": 2,
+      "w": 166,
+      "h": 323,
+      "px": 68,
+      "py": 323
+     }
+    ],
+    "hurt": [
+     {
+      "x": 870,
+      "y": 6,
+      "w": 195,
+      "h": 319,
+      "px": 93,
+      "py": 319
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 22,
+   "hueShare": 0.596,
+   "colors": [
+    "#453c3a",
+    "#281b16",
+    "#675449",
+    "#d89867",
+    "#866b57"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "npc",
+    "civilian",
+    "period"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_study_yard_watchman#0",
+    "batch": "fb_study_cast"
    }
   },
   {
@@ -74187,6 +74530,76 @@
    }
   },
   {
+   "id": "prop_chime_bell_frame",
+   "kind": "prop",
+   "name": "Chime Bell Frame",
+   "tags": [
+    "chime",
+    "bell",
+    "frame",
+    "clockwork",
+    "clock",
+    "brass",
+    "machine",
+    "structure",
+    "landmark",
+    "bells",
+    "bronze",
+    "sturdy",
+    "wooden",
+    "holding"
+   ],
+   "desc": "A sturdy wooden frame holding three bronze bells of different sizes with rope pulls.",
+   "biomes": [
+    "factory",
+    "castle"
+   ],
+   "file": "prop/prop_chime_bell_frame.webp",
+   "w": 512,
+   "h": 484,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 484,
+      "px": 256,
+      "py": 484
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.99,
+   "colors": [
+    "#98562a",
+    "#66381a",
+    "#381b0a",
+    "#b8753a",
+    "#e9b668"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "clockwork",
+    "structure",
+    "landmark",
+    "clock",
+    "bell",
+    "bells",
+    "chime"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_study_clockwork#0",
+    "batch": "fb_study_props"
+   }
+  },
+  {
    "id": "prop_city_bus_stop",
    "kind": "prop",
    "name": "Bus Stop",
@@ -76168,6 +76581,67 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "ow_poi_1#0",
     "batch": "ow_props"
+   }
+  },
+  {
+   "id": "prop_coiled_mainspring",
+   "kind": "prop",
+   "name": "Coiled Mainspring",
+   "tags": [
+    "coiled",
+    "mainspring",
+    "clockwork",
+    "clock",
+    "brass",
+    "machine",
+    "small",
+    "spring",
+    "great",
+    "steel",
+    "open"
+   ],
+   "desc": "A great coiled steel mainspring in an open brass drum.",
+   "biomes": [
+    "factory",
+    "castle"
+   ],
+   "file": "prop/prop_coiled_mainspring.webp",
+   "w": 504,
+   "h": 444,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 504,
+      "h": 444,
+      "px": 252,
+      "py": 444
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.959,
+   "colors": [
+    "#b77729",
+    "#483628",
+    "#774716",
+    "#786657",
+    "#361c08"
+   ],
+   "roles": [
+    "clockwork",
+    "small",
+    "clock",
+    "spring",
+    "brass"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_study_clockwork#0",
+    "batch": "fb_study_props"
    }
   },
   {
@@ -82289,6 +82763,69 @@
    }
   },
   {
+   "id": "prop_dining_table",
+   "kind": "prop",
+   "name": "Dining Table",
+   "tags": [
+    "dining",
+    "table",
+    "hotel",
+    "interior",
+    "manor",
+    "furniture",
+    "white",
+    "round",
+    "tablecloth"
+   ],
+   "desc": "A round dining table with a white tablecloth, two plates, a candlestick and two chairs.",
+   "biomes": [
+    "library",
+    "castle"
+   ],
+   "file": "prop/prop_dining_table.webp",
+   "w": 512,
+   "h": 422,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 422,
+      "px": 256,
+      "py": 422
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.594,
+   "colors": [
+    "#f7e8d5",
+    "#381807",
+    "#673919",
+    "#dbc4b7",
+    "#8a5426"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "hotel",
+    "interior",
+    "furniture",
+    "table",
+    "dining"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_study_hotel_2#0",
+    "batch": "fb_study_props"
+   }
+  },
+  {
    "id": "prop_downtown_banner_flags",
    "kind": "prop",
    "name": "Banner Flags",
@@ -86179,6 +86716,67 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "dungeon_clutter#1",
     "batch": "biome:dungeon"
+   }
+  },
+  {
+   "id": "prop_escapement_wheel",
+   "kind": "prop",
+   "name": "Escapement Wheel",
+   "tags": [
+    "escapement",
+    "wheel",
+    "clockwork",
+    "clock",
+    "brass",
+    "machine",
+    "tall",
+    "gear",
+    "huge",
+    "toothed"
+   ],
+   "desc": "A huge brass toothed escapement wheel standing upright on an iron axle stand.",
+   "biomes": [
+    "factory",
+    "castle"
+   ],
+   "file": "prop/prop_escapement_wheel.webp",
+   "w": 430,
+   "h": 460,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 430,
+      "h": 460,
+      "px": 215,
+      "py": 460
+     }
+    ]
+   },
+   "tiles": 3,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.997,
+   "colors": [
+    "#b97726",
+    "#d89538",
+    "#784816",
+    "#755c46",
+    "#493728"
+   ],
+   "roles": [
+    "clockwork",
+    "tall",
+    "clock",
+    "gear",
+    "wheel",
+    "brass"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_study_clockwork#0",
+    "batch": "fb_study_props"
    }
   },
   {
@@ -92381,6 +92979,138 @@
    }
   },
   {
+   "id": "prop_gas_street_lamp",
+   "kind": "prop",
+   "name": "Gas Street Lamp",
+   "tags": [
+    "gas",
+    "street",
+    "lamp",
+    "period",
+    "1930s",
+    "vintage",
+    "light",
+    "glowing",
+    "tall",
+    "cast",
+    "iron"
+   ],
+   "desc": "A tall cast-iron gas street lamp with a glowing glass lantern head.",
+   "biomes": [
+    "city",
+    "downtown",
+    "harbor"
+   ],
+   "file": "prop/prop_gas_street_lamp.webp",
+   "w": 134,
+   "h": 498,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 134,
+      "h": 498,
+      "px": 67,
+      "py": 498
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.827,
+   "colors": [
+    "#372519",
+    "#574639",
+    "#786756",
+    "#a78668",
+    "#fce6b8"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "roles": [
+    "period",
+    "light",
+    "lamp",
+    "street"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_study_period_street_1#1",
+    "batch": "fb_study_props"
+   }
+  },
+  {
+   "id": "prop_giant_clock_face",
+   "kind": "prop",
+   "name": "Giant Clock Face",
+   "tags": [
+    "giant",
+    "clock",
+    "face",
+    "clockwork",
+    "brass",
+    "machine",
+    "structure",
+    "landmark",
+    "pale",
+    "huge",
+    "round",
+    "seen"
+   ],
+   "desc": "A huge round clock face seen from behind, a ring of brass with pale glass panels and two great iron hands, without numerals.",
+   "biomes": [
+    "factory",
+    "castle"
+   ],
+   "file": "prop/prop_giant_clock_face.webp",
+   "w": 503,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 503,
+      "h": 512,
+      "px": 252,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 34,
+   "hueShare": 0.588,
+   "colors": [
+    "#c7c8b9",
+    "#b77826",
+    "#f7e9c7",
+    "#774916",
+    "#d89638"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "clockwork",
+    "structure",
+    "landmark",
+    "clock",
+    "brass",
+    "face"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_study_clockwork#0",
+    "batch": "fb_study_props"
+   }
+  },
+  {
    "id": "prop_giant_mushroom_stalk",
    "kind": "prop",
    "name": "Giant Mushroom Stalk",
@@ -92508,6 +93238,125 @@
    }
   },
   {
+   "id": "prop_grandfather_clock",
+   "kind": "prop",
+   "name": "Grandfather Clock",
+   "tags": [
+    "grandfather",
+    "clock",
+    "hotel",
+    "interior",
+    "lobby",
+    "manor",
+    "tall",
+    "white",
+    "brass",
+    "dark",
+    "wood"
+   ],
+   "desc": "A tall dark wood grandfather clock with a round white face without numerals and a swinging brass pendulum.",
+   "biomes": [
+    "library",
+    "castle"
+   ],
+   "file": "prop/prop_grandfather_clock.webp",
+   "w": 233,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 233,
+      "h": 512,
+      "px": 117,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 2.4,
+   "facing": "front",
+   "hue": 19,
+   "hueShare": 0.991,
+   "colors": [
+    "#763925",
+    "#492519",
+    "#f4d8b7",
+    "#a65a36",
+    "#c67846"
+   ],
+   "roles": [
+    "hotel",
+    "interior",
+    "tall",
+    "clock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_study_hotel_1#0",
+    "batch": "fb_study_props"
+   }
+  },
+  {
+   "id": "prop_great_pendulum",
+   "kind": "prop",
+   "name": "Great Pendulum",
+   "tags": [
+    "great",
+    "pendulum",
+    "clockwork",
+    "clock",
+    "brass",
+    "machine",
+    "tall",
+    "heavy",
+    "round"
+   ],
+   "desc": "A tall brass pendulum with a heavy round bob hanging from an iron bracket.",
+   "biomes": [
+    "factory",
+    "castle"
+   ],
+   "file": "prop/prop_great_pendulum.webp",
+   "w": 242,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 242,
+      "h": 512,
+      "px": 121,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 3,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.99,
+   "colors": [
+    "#755b45",
+    "#895416",
+    "#c98529",
+    "#483627",
+    "#68390b"
+   ],
+   "roles": [
+    "clockwork",
+    "tall",
+    "clock",
+    "pendulum",
+    "brass"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_study_clockwork#0",
+    "batch": "fb_study_props"
+   }
+  },
+  {
    "id": "prop_grindstone",
    "kind": "prop",
    "name": "Grindstone",
@@ -92566,6 +93415,68 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "fb_blocks_stations#2",
     "batch": "fb_blocks"
+   }
+  },
+  {
+   "id": "prop_guest_room_door",
+   "kind": "prop",
+   "name": "Guest Room Door",
+   "tags": [
+    "guest",
+    "room",
+    "door",
+    "hotel",
+    "interior",
+    "manor",
+    "structure",
+    "white",
+    "brass",
+    "panelled"
+   ],
+   "desc": "A white panelled guest room door with a brass handle and a small brass plaque without writing.",
+   "biomes": [
+    "library",
+    "castle"
+   ],
+   "file": "prop/prop_guest_room_door.webp",
+   "w": 335,
+   "h": 475,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 335,
+      "h": 475,
+      "px": 168,
+      "py": 475
+     }
+    ]
+   },
+   "tiles": 2.4,
+   "facing": "front",
+   "hue": 33,
+   "hueShare": 0.905,
+   "colors": [
+    "#edd5b6",
+    "#d7ba98",
+    "#b69879",
+    "#977859",
+    "#553519"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "hotel",
+    "interior",
+    "structure"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_study_hotel_2#0",
+    "batch": "fb_study_props"
    }
   },
   {
@@ -92628,6 +93539,127 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "ow_furniture_modern#0",
     "batch": "ow_props"
+   }
+  },
+  {
+   "id": "prop_handcart_of_crates",
+   "kind": "prop",
+   "name": "Handcart Of Crates",
+   "tags": [
+    "handcart",
+    "crates",
+    "period",
+    "1930s",
+    "street",
+    "vintage",
+    "container",
+    "cart",
+    "wheeled",
+    "wooden",
+    "stacked"
+   ],
+   "desc": "A two-wheeled wooden handcart stacked with wooden crates and a sack.",
+   "biomes": [
+    "city",
+    "downtown",
+    "harbor"
+   ],
+   "file": "prop/prop_handcart_of_crates.webp",
+   "w": 512,
+   "h": 372,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 372,
+      "px": 256,
+      "py": 372
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.984,
+   "colors": [
+    "#583827",
+    "#885736",
+    "#b67847",
+    "#d79756",
+    "#351d13"
+   ],
+   "roles": [
+    "period",
+    "container",
+    "cart",
+    "crates"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_study_period_street_2#0",
+    "batch": "fb_study_props"
+   }
+  },
+  {
+   "id": "prop_hanging_shop_sign",
+   "kind": "prop",
+   "name": "Hanging Shop Sign",
+   "tags": [
+    "hanging",
+    "shop",
+    "sign",
+    "period",
+    "1930s",
+    "street",
+    "vintage",
+    "wrought",
+    "iron",
+    "bracket",
+    "wooden"
+   ],
+   "desc": "A wrought-iron bracket with a hanging wooden shop sign painted with a picture of a boot, without writing.",
+   "biomes": [
+    "city",
+    "downtown",
+    "harbor"
+   ],
+   "file": "prop/prop_hanging_shop_sign.webp",
+   "w": 510,
+   "h": 453,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 510,
+      "h": 453,
+      "px": 255,
+      "py": 453
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.927,
+   "colors": [
+    "#37251a",
+    "#574739",
+    "#eac895",
+    "#d5ab77",
+    "#786657"
+   ],
+   "roles": [
+    "period",
+    "sign",
+    "shop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_study_period_street_2#0",
+    "batch": "fb_study_props"
    }
   },
   {
@@ -94546,6 +95578,65 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "harbor_clutter#1",
     "batch": "biome:harbor"
+   }
+  },
+  {
+   "id": "prop_hat_stand",
+   "kind": "prop",
+   "name": "Hat Stand",
+   "tags": [
+    "hat",
+    "stand",
+    "hotel",
+    "interior",
+    "manor",
+    "small",
+    "coat",
+    "wooden",
+    "holding"
+   ],
+   "desc": "A wooden hat and coat stand holding an overcoat, a scarf and a bowler hat.",
+   "biomes": [
+    "library",
+    "castle"
+   ],
+   "file": "prop/prop_hat_stand.webp",
+   "w": 287,
+   "h": 509,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 287,
+      "h": 509,
+      "px": 144,
+      "py": 509
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.92,
+   "colors": [
+    "#79553a",
+    "#361909",
+    "#a57b54",
+    "#67391a",
+    "#a64938"
+   ],
+   "roles": [
+    "hotel",
+    "interior",
+    "small",
+    "stand",
+    "coat"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_study_hotel_2#0",
+    "batch": "fb_study_props"
    }
   },
   {
@@ -97816,6 +98907,68 @@
    }
   },
   {
+   "id": "prop_heavy_bookcase",
+   "kind": "prop",
+   "name": "Heavy Bookcase",
+   "tags": [
+    "heavy",
+    "bookcase",
+    "named",
+    "object",
+    "books",
+    "wood",
+    "sturdy",
+    "square",
+    "wooden",
+    "wide"
+   ],
+   "desc": "A sturdy square wooden bookcase as wide as it is tall, packed with old books, standing on small iron rollers.",
+   "biomes": [
+    "library",
+    "castle",
+    "farm",
+    "meadow"
+   ],
+   "file": "prop/objects/prop_heavy_bookcase.webp",
+   "w": 466,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 466,
+      "h": 512,
+      "px": 233,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 19,
+   "hueShare": 0.74,
+   "colors": [
+    "#190a04",
+    "#b76837",
+    "#894726",
+    "#572817",
+    "#d78748"
+   ],
+   "roles": [
+    "object",
+    "push_block",
+    "bookcase",
+    "books",
+    "wood"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_study_named#0",
+    "batch": "fb_study_props"
+   }
+  },
+  {
    "id": "prop_herb_crop",
    "kind": "prop",
    "name": "Herb Crop",
@@ -97940,6 +99093,275 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "ow_furniture_modern#0",
     "batch": "ow_props"
+   }
+  },
+  {
+   "id": "prop_hotel_fireplace",
+   "kind": "prop",
+   "name": "Hotel Fireplace",
+   "tags": [
+    "hotel",
+    "fireplace",
+    "interior",
+    "lobby",
+    "manor",
+    "structure",
+    "light",
+    "hearth",
+    "brass",
+    "carved",
+    "stone",
+    "wooden",
+    "mantel"
+   ],
+   "desc": "A carved stone fireplace with a wooden mantel, a small fire burning and a brass fender.",
+   "biomes": [
+    "library",
+    "castle"
+   ],
+   "file": "prop/prop_hotel_fireplace.webp",
+   "w": 479,
+   "h": 396,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 479,
+      "h": 396,
+      "px": 240,
+      "py": 396
+     }
+    ]
+   },
+   "tiles": 2.4,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.987,
+   "colors": [
+    "#c69769",
+    "#482719",
+    "#884526",
+    "#976a46",
+    "#dcb386"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "hotel",
+    "interior",
+    "structure",
+    "light",
+    "fireplace",
+    "hearth"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_study_hotel_1#0",
+    "batch": "fb_study_props"
+   }
+  },
+  {
+   "id": "prop_hotel_reception_desk",
+   "kind": "prop",
+   "name": "Hotel Reception Desk",
+   "tags": [
+    "hotel",
+    "reception",
+    "desk",
+    "interior",
+    "lobby",
+    "manor",
+    "structure",
+    "furniture",
+    "green",
+    "brass",
+    "dark",
+    "long",
+    "polished",
+    "wood"
+   ],
+   "desc": "A long polished dark wood reception desk with a brass desk bell, a green lamp and a rack of room keys behind it.",
+   "biomes": [
+    "library",
+    "castle"
+   ],
+   "file": "prop/prop_hotel_reception_desk.webp",
+   "w": 512,
+   "h": 418,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 418,
+      "px": 256,
+      "py": 418
+     }
+    ]
+   },
+   "tiles": 2.4,
+   "facing": "front",
+   "hue": 17,
+   "hueShare": 0.935,
+   "colors": [
+    "#783723",
+    "#482318",
+    "#b77829",
+    "#995628",
+    "#d68748"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "hotel",
+    "interior",
+    "structure",
+    "furniture",
+    "desk",
+    "reception"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_study_hotel_1#0",
+    "batch": "fb_study_props"
+   }
+  },
+  {
+   "id": "prop_hotel_wall_safe",
+   "kind": "prop",
+   "name": "Hotel Wall Safe",
+   "tags": [
+    "hotel",
+    "wall",
+    "safe",
+    "interior",
+    "lobby",
+    "manor",
+    "structure",
+    "vault",
+    "brass",
+    "heavy",
+    "square",
+    "iron",
+    "round"
+   ],
+   "desc": "A heavy square iron safe with a round brass dial and a lever handle standing on four short feet.",
+   "biomes": [
+    "library",
+    "castle"
+   ],
+   "file": "prop/prop_hotel_wall_safe.webp",
+   "w": 335,
+   "h": 408,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 335,
+      "h": 408,
+      "px": 168,
+      "py": 408
+     }
+    ]
+   },
+   "tiles": 2.4,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.663,
+   "colors": [
+    "#574945",
+    "#362b28",
+    "#776458",
+    "#957b66",
+    "#885625"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "hotel",
+    "interior",
+    "structure",
+    "safe",
+    "vault"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_study_hotel_1#0",
+    "batch": "fb_study_props"
+   }
+  },
+  {
+   "id": "prop_iron_bench",
+   "kind": "prop",
+   "name": "Iron Bench",
+   "tags": [
+    "iron",
+    "bench",
+    "period",
+    "1930s",
+    "street",
+    "vintage",
+    "furniture",
+    "seat",
+    "cast",
+    "park",
+    "wooden"
+   ],
+   "desc": "A cast-iron park bench with wooden slats.",
+   "biomes": [
+    "city",
+    "downtown",
+    "harbor"
+   ],
+   "file": "prop/prop_iron_bench.webp",
+   "w": 512,
+   "h": 325,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 325,
+      "px": 256,
+      "py": 325
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.874,
+   "colors": [
+    "#a85934",
+    "#372519",
+    "#494439",
+    "#c87546",
+    "#78432a"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "period",
+    "furniture",
+    "bench",
+    "seat"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_study_period_street_2#0",
+    "batch": "fb_study_props"
    }
   },
   {
@@ -103822,6 +105244,72 @@
    }
   },
   {
+   "id": "prop_lobby_armchair",
+   "kind": "prop",
+   "name": "Lobby Armchair",
+   "tags": [
+    "lobby",
+    "armchair",
+    "hotel",
+    "interior",
+    "manor",
+    "furniture",
+    "seat",
+    "red",
+    "brass",
+    "plump",
+    "velvet",
+    "wing"
+   ],
+   "desc": "A plump red velvet wing armchair with brass studs and a small round side table.",
+   "biomes": [
+    "library",
+    "castle"
+   ],
+   "file": "prop/prop_lobby_armchair.webp",
+   "w": 511,
+   "h": 483,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 511,
+      "h": 483,
+      "px": 256,
+      "py": 483
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 7,
+   "hueShare": 0.992,
+   "colors": [
+    "#882923",
+    "#581a15",
+    "#b94436",
+    "#975937",
+    "#da6853"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "hotel",
+    "interior",
+    "furniture",
+    "armchair",
+    "seat"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_study_hotel_1#0",
+    "batch": "fb_study_props"
+   }
+  },
+  {
    "id": "prop_lockers",
    "kind": "prop",
    "name": "Lockers",
@@ -104002,6 +105490,65 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "ow_stations_a#0",
     "batch": "ow_blocks"
+   }
+  },
+  {
+   "id": "prop_luggage_cart",
+   "kind": "prop",
+   "name": "Luggage Cart",
+   "tags": [
+    "luggage",
+    "cart",
+    "hotel",
+    "interior",
+    "lobby",
+    "manor",
+    "small",
+    "red",
+    "brass"
+   ],
+   "desc": "A brass hotel luggage cart with a red carpet base loaded with two leather suitcases and a hat box.",
+   "biomes": [
+    "library",
+    "castle"
+   ],
+   "file": "prop/prop_luggage_cart.webp",
+   "w": 394,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 394,
+      "h": 512,
+      "px": 197,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.969,
+   "colors": [
+    "#683827",
+    "#985726",
+    "#b67829",
+    "#d59839",
+    "#381b12"
+   ],
+   "roles": [
+    "hotel",
+    "interior",
+    "small",
+    "luggage",
+    "cart"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_study_hotel_1#0",
+    "batch": "fb_study_props"
    }
   },
   {
@@ -105995,6 +107542,66 @@
    }
   },
   {
+   "id": "prop_milk_churns",
+   "kind": "prop",
+   "name": "Milk Churns",
+   "tags": [
+    "milk",
+    "churns",
+    "period",
+    "1930s",
+    "street",
+    "vintage",
+    "container",
+    "tall",
+    "steel",
+    "standing"
+   ],
+   "desc": "Three tall steel milk churns standing together by a wooden crate of bottles.",
+   "biomes": [
+    "city",
+    "downtown",
+    "harbor"
+   ],
+   "file": "prop/prop_milk_churns.webp",
+   "w": 512,
+   "h": 407,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 407,
+      "px": 256,
+      "py": 407
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.491,
+   "colors": [
+    "#a69a88",
+    "#79746a",
+    "#5a5956",
+    "#a76a39",
+    "#382518"
+   ],
+   "roles": [
+    "period",
+    "container",
+    "milk",
+    "churns"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_study_period_street_2#0",
+    "batch": "fb_study_props"
+   }
+  },
+  {
    "id": "prop_mountain_alpine_shrub",
    "kind": "prop",
    "name": "Alpine Shrub",
@@ -107916,6 +109523,72 @@
    }
   },
   {
+   "id": "prop_newspaper_stand",
+   "kind": "prop",
+   "name": "Newspaper Stand",
+   "tags": [
+    "newspaper",
+    "stand",
+    "period",
+    "1930s",
+    "street",
+    "vintage",
+    "structure",
+    "newsstand",
+    "kiosk",
+    "wooden",
+    "striped",
+    "awning"
+   ],
+   "desc": "A small wooden newspaper kiosk with a striped awning and stacks of folded papers without writing.",
+   "biomes": [
+    "city",
+    "downtown",
+    "harbor"
+   ],
+   "file": "prop/prop_newspaper_stand.webp",
+   "w": 440,
+   "h": 496,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 440,
+      "h": 496,
+      "px": 220,
+      "py": 496
+     }
+    ]
+   },
+   "tiles": 2.4,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.906,
+   "colors": [
+    "#895735",
+    "#472918",
+    "#f4d8b8",
+    "#d9b796",
+    "#aa7347"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "period",
+    "structure",
+    "newsstand",
+    "kiosk"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_study_period_street_1#1",
+    "batch": "fb_study_props"
+   }
+  },
+  {
    "id": "prop_office_desk",
    "kind": "prop",
    "name": "Office Desk",
@@ -108038,6 +109711,69 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "ow_poi_2#0",
     "batch": "ow_props"
+   }
+  },
+  {
+   "id": "prop_pillar_post_box",
+   "kind": "prop",
+   "name": "Pillar Post Box",
+   "tags": [
+    "pillar",
+    "post",
+    "box",
+    "period",
+    "1930s",
+    "street",
+    "vintage",
+    "small",
+    "red",
+    "dark",
+    "round",
+    "cast",
+    "iron"
+   ],
+   "desc": "A round cast-iron pillar post box painted dark red, without writing.",
+   "biomes": [
+    "city",
+    "downtown",
+    "harbor"
+   ],
+   "file": "prop/prop_pillar_post_box.webp",
+   "w": 227,
+   "h": 488,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 227,
+      "h": 488,
+      "px": 114,
+      "py": 488
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 9,
+   "hueShare": 0.913,
+   "colors": [
+    "#581a16",
+    "#b84535",
+    "#862c24",
+    "#473a35",
+    "#da6549"
+   ],
+   "roles": [
+    "period",
+    "small",
+    "post",
+    "box"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_study_period_street_1#1",
+    "batch": "fb_study_props"
    }
   },
   {
@@ -120578,6 +122314,66 @@
    }
   },
   {
+   "id": "prop_potted_palm",
+   "kind": "prop",
+   "name": "Potted Palm",
+   "tags": [
+    "potted",
+    "palm",
+    "hotel",
+    "interior",
+    "manor",
+    "bush",
+    "plant",
+    "blue",
+    "white",
+    "tall"
+   ],
+   "desc": "A tall potted palm in a blue and white ceramic pot.",
+   "biomes": [
+    "library",
+    "castle"
+   ],
+   "file": "prop/prop_potted_palm.webp",
+   "w": 425,
+   "h": 500,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 425,
+      "h": 500,
+      "px": 213,
+      "py": 500
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 67,
+   "hueShare": 0.641,
+   "colors": [
+    "#475827",
+    "#2b3717",
+    "#778737",
+    "#475878",
+    "#f8ead5"
+   ],
+   "roles": [
+    "hotel",
+    "interior",
+    "bush",
+    "plant",
+    "palm"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_study_hotel_2#0",
+    "batch": "fb_study_props"
+   }
+  },
+  {
    "id": "prop_pumpkin_crop",
    "kind": "prop",
    "name": "Pumpkin Crop",
@@ -131013,6 +132809,67 @@
    }
   },
   {
+   "id": "prop_standing_bell",
+   "kind": "prop",
+   "name": "Standing Bell",
+   "tags": [
+    "standing",
+    "bell",
+    "clockwork",
+    "clock",
+    "brass",
+    "machine",
+    "small",
+    "pylon",
+    "bronze",
+    "single",
+    "hanging",
+    "wooden"
+   ],
+   "desc": "A single bronze bell hanging in a small wooden stand, knee high.",
+   "biomes": [
+    "factory",
+    "castle"
+   ],
+   "file": "prop/prop_standing_bell.webp",
+   "w": 413,
+   "h": 345,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 413,
+      "h": 345,
+      "px": 207,
+      "py": 345
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.994,
+   "colors": [
+    "#98562a",
+    "#67371a",
+    "#ba733c",
+    "#381a09",
+    "#d99558"
+   ],
+   "roles": [
+    "clockwork",
+    "small",
+    "clock",
+    "bell"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_study_clockwork#0",
+    "batch": "fb_study_props"
+   }
+  },
+  {
    "id": "prop_standing_brazier",
    "kind": "prop",
    "name": "Standing Brazier",
@@ -131092,6 +132949,73 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "fb_blocks_lit#1",
     "batch": "fb_blocks"
+   }
+  },
+  {
+   "id": "prop_stone_circle",
+   "kind": "prop",
+   "name": "Stone Circle",
+   "tags": [
+    "stone",
+    "circle",
+    "named",
+    "object",
+    "structure",
+    "landmark",
+    "standing",
+    "ring",
+    "seven",
+    "weathered",
+    "stones"
+   ],
+   "desc": "A small ring of seven weathered standing stones, one carved with a crescent moon.",
+   "biomes": [
+    "library",
+    "castle",
+    "farm",
+    "meadow"
+   ],
+   "file": "prop/prop_stone_circle.webp",
+   "w": 512,
+   "h": 469,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 469,
+      "px": 256,
+      "py": 469
+     }
+    ]
+   },
+   "tiles": 3,
+   "facing": "front",
+   "hue": 34,
+   "hueShare": 0.705,
+   "colors": [
+    "#b69878",
+    "#595756",
+    "#897766",
+    "#585628",
+    "#281708"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "structure",
+    "landmark",
+    "stone",
+    "circle",
+    "standing"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_study_named#0",
+    "batch": "fb_study_props"
    }
   },
   {
@@ -131278,6 +133202,66 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "fb_blocks_beds#0",
     "batch": "fb_blocks"
+   }
+  },
+  {
+   "id": "prop_street_clock",
+   "kind": "prop",
+   "name": "Street Clock",
+   "tags": [
+    "street",
+    "clock",
+    "period",
+    "1930s",
+    "vintage",
+    "tall",
+    "white",
+    "cast",
+    "iron",
+    "fluted"
+   ],
+   "desc": "A cast-iron street clock on a fluted post with a round white face without numerals.",
+   "biomes": [
+    "city",
+    "downtown",
+    "harbor"
+   ],
+   "file": "prop/prop_street_clock.webp",
+   "w": 200,
+   "h": 507,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 200,
+      "h": 507,
+      "px": 100,
+      "py": 507
+     }
+    ]
+   },
+   "tiles": 2.4,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.809,
+   "colors": [
+    "#f2daba",
+    "#574539",
+    "#372b25",
+    "#866b55",
+    "#a88667"
+   ],
+   "roles": [
+    "period",
+    "tall",
+    "clock",
+    "street"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_study_period_street_1#1",
+    "batch": "fb_study_props"
    }
   },
   {
@@ -163997,6 +165981,68 @@
    }
   },
   {
+   "id": "wpn_boat_hook",
+   "kind": "weapon",
+   "name": "Boat Hook",
+   "tags": [
+    "boat",
+    "hook",
+    "melee",
+    "ranged",
+    "thrown",
+    "pole",
+    "weapon",
+    "held",
+    "brass",
+    "long",
+    "wooden",
+    "equipment"
+   ],
+   "desc": "Held weapon sprite: a long wooden pole with a brass hook and spike at the tip, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_boat_hook.webp",
+   "w": 72,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 72,
+      "h": 384,
+      "px": 36,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 30,
+   "hueShare": 0.998,
+   "colors": [
+    "#492406",
+    "#b77439",
+    "#774517",
+    "#995b26",
+    "#d69b65"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "melee",
+    "ranged",
+    "thrown",
+    "hook",
+    "boat",
+    "pole"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_study_thrown#0",
+    "batch": "fb_study_weapons"
+   }
+  },
+  {
    "id": "wpn_bone_wand",
    "kind": "weapon",
    "name": "Bone Wand",
@@ -166867,6 +168913,65 @@
    }
   },
   {
+   "id": "wpn_shepherd_crook",
+   "kind": "weapon",
+   "name": "Shepherd Crook",
+   "tags": [
+    "shepherd",
+    "crook",
+    "melee",
+    "staff",
+    "weapon",
+    "held",
+    "long",
+    "wooden",
+    "shepherds",
+    "curled",
+    "equipment"
+   ],
+   "desc": "Held weapon sprite: a long wooden shepherd's crook with a curled hook at the top, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_shepherd_crook.webp",
+   "w": 73,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 73,
+      "h": 384,
+      "px": 37,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 29,
+   "hueShare": 1,
+   "colors": [
+    "#4a2305",
+    "#985618",
+    "#c47c36",
+    "#753c0b",
+    "#da9955"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "melee",
+    "crook",
+    "staff",
+    "shepherd"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_study_thrown#0",
+    "batch": "fb_study_weapons"
+   }
+  },
+  {
    "id": "wpn_short_bow",
    "kind": "weapon",
    "name": "Short Bow",
@@ -167553,6 +169658,65 @@
    }
   },
   {
+   "id": "wpn_throwing_darts",
+   "kind": "weapon",
+   "name": "Throwing Darts",
+   "tags": [
+    "throwing",
+    "darts",
+    "ranged",
+    "thrown",
+    "dart",
+    "weapon",
+    "held",
+    "red",
+    "slim",
+    "steel",
+    "equipment"
+   ],
+   "desc": "Held weapon sprite: three slim steel throwing darts with red feather flights held fanned out like a hand of cards, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_throwing_darts.webp",
+   "w": 209,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 209,
+      "h": 384,
+      "px": 105,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 20,
+   "hueShare": 0.97,
+   "colors": [
+    "#471a04",
+    "#675747",
+    "#b7442a",
+    "#d96648",
+    "#782916"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "ranged",
+    "thrown",
+    "dart",
+    "darts"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_study_thrown#0",
+    "batch": "fb_study_weapons"
+   }
+  },
+  {
    "id": "wpn_throwing_disc",
    "kind": "weapon",
    "name": "Throwing Disc",
@@ -167675,6 +169839,127 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "fb_weapons_thrown#0",
     "batch": "fb_weapons"
+   }
+  },
+  {
+   "id": "wpn_throwing_sickle",
+   "kind": "weapon",
+   "name": "Throwing Sickle",
+   "tags": [
+    "throwing",
+    "sickle",
+    "ranged",
+    "thrown",
+    "blade",
+    "harvest",
+    "weapon",
+    "held",
+    "short",
+    "curved",
+    "farm",
+    "worn",
+    "equipment"
+   ],
+   "desc": "Held weapon sprite: a short curved farm sickle with a worn wooden handle, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_throwing_sickle.webp",
+   "w": 185,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 185,
+      "h": 384,
+      "px": 93,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 29,
+   "hueShare": 0.782,
+   "colors": [
+    "#492408",
+    "#776858",
+    "#978877",
+    "#b8a996",
+    "#985717"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "ranged",
+    "thrown",
+    "sickle",
+    "blade",
+    "harvest"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_study_thrown#0",
+    "batch": "fb_study_weapons"
+   }
+  },
+  {
+   "id": "wpn_throwing_spear",
+   "kind": "weapon",
+   "name": "Throwing Spear",
+   "tags": [
+    "throwing",
+    "spear",
+    "ranged",
+    "thrown",
+    "javelin",
+    "weapon",
+    "held",
+    "short",
+    "light",
+    "leaf",
+    "equipment"
+   ],
+   "desc": "Held weapon sprite: a short light throwing spear with a leaf-shaped iron head and a leather grip, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_throwing_spear.webp",
+   "w": 54,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 54,
+      "h": 384,
+      "px": 27,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0.873,
+   "colors": [
+    "#451b03",
+    "#da9549",
+    "#776759",
+    "#783616",
+    "#965818"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "ranged",
+    "thrown",
+    "spear",
+    "javelin"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "fb_study_thrown#0",
+    "batch": "fb_study_weapons"
    }
   },
   {
