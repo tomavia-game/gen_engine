@@ -761,6 +761,15 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Rule:** the engine's guide says where the next story step is taken before the player finishes the step that opens it.
 - **Round C:** (to be replayed)
 
+### (no issue number: code review of Milestone 2, open-world pipeline, M6) A chase target can start in a district that is still sealed
+- **Seen in:** `docs/feedback/reviews/m2-openworld-pipeline.md` (M6), checked in the code by stream K; area pipeline
+- **Symptom:** a chase whose target compile (or the ladder's `fairChase`) placed in a district sealed at that point of the story can never start (the target waits for the player); the ladder then turned the chase into a drive.
+- **Root cause (stream K):** `fairChasePlace`/`chaseStartPlace` (`packages/pipeline/src/compile/open/missions.ts`) judged "fair" from districts only (not the finish's, not the giver's, not the home) and never asked which districts are open when the mission is offered.
+- **Fix:** branch `openworld-k-m3-missions`: `districtsOpenFor` follows the mission's quest requirements back and counts a gate open only when one of them opens it (a quest gate on one of them, a flag or a key one of them gives), leaving out districts a later story mission promises to open (the seal `sealPromised` adds afterwards); compile and the ladder place the target only in those, falling back to any other place in an open district before a sealed one.
+- **Check:** `packages/pipeline/src/stages/open-ladder.test.ts`, "a chase target waiting behind a seal starts in a district open when the mission is offered (review M6)" (fails with the old rule: the target stays in the Cinder Yards).
+- **Rule:** a mission's places are in districts open when it is offered.
+- **Round C:** (n/a: code review)
+
 ## verify
 
 ### #99: [L] The top-view bot dies five times on spikes with a free lane beside it
@@ -970,6 +979,15 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Check:** `packages/sim/src/open/missions/marker.test.ts` ("is on a giver with a mission available, not on a giver whose mission is locked", "is never on a following companion with no missions", "leaves a giver once their last mission is done, and is on nobody while a mission runs"; the first two fail without the marking) and `packages/runtime/src/ui/labels.test.ts` ("floats over the giver, not over the bed ...": a person with nothing to offer gets no "!" in an open world, still one in a regional game; true on the old code).
 - **Rule:** a marker says one thing: the "!" over a person of an open world is a mission to offer now, decided by the sim.
 - **Round C:** (to be replayed)
+
+### (no issue number: code review of Milestone 2, open-world sim) Chase start, ambient hunt, race routes, parkAt test
+- **Seen in:** the Milestone 2 code reviews `docs/feedback/reviews/m2-openworld-sim-worldgen-verify.md` (m1, m2, m3, m6), checked in the code by stream K; severity minor; area sim
+- **Symptom:** (m1) a waiting chase target scraped by traffic or the law 70 tiles off set off and failed the stage "got away" at once; (m2) while a stage hunts a kind, the ambient spawner sent up to `OPEN.ambientTries` of it over the district cap in one tick (4 against a cap of 2, reproduced); (m3) a race could be routed through a sealed district (170 of 210 place pairs on Salt Marrow with Harbor Row sealed), and choosing its waypoints ran one road search per leg per place (up to 60 a race on the generated city); (m6) `parkAt` on a retry had no test.
+- **Root cause (stream K):** (m1) `tickObjective` (`missions/objectives.ts`) set `go` on any damage, at any distance. (m2) `missing` in `tickAmbient` (`core/ambient.ts`) was computed once per tick and never cleared after a hunted spawn. (m3) `raceRoute` (`missions/race.ts`) used `roadPath` with no notion of sealed districts and recomputed every candidate's legs each round.
+- **Fix:** branch `openworld-k-m3-missions` (stream K, round B): (m1) damage starts the chase only with the player within `MISSION.chaseEscape`; (m2) `missing` is cleared once a hunted kind spawns; (m3) road searches take a node filter (`NodeOk`, `roads.ts`), races keep to districts the player can reach (`reachableDistricts`) plus their start's and finish's, and waypoints are scored from two one-to-many searches a round (`roadLengths`), legs cached: at most 15 searches a race on the generated city and on Fog and Rye, routes identical where nothing is sealed. Stored games: routes are rebuilt from (spec, world), so the minimum route length of #110 does change every stored game's race; the clock is measured along the same route, and the three stored round A race activities (all optional activities) are played by the bot and finished in time.
+- **Check:** `packages/sim/src/open/missions/missions.test.ts` ("a waiting target hurt by something else while the player is far off does not set off or fail the chase (review m1)", "builds the same routes as before from a handful of road searches", "never routes a race through a district the player cannot reach yet"), `packages/sim/src/open/core/ambient-hunt.test.ts` ("... one of the hunted kind comes over the cap in a tick, not one per try (review m2)"), `packages/sim/src/open/missions/park-retry.test.ts` (review m6; the doorway case fails with the kerb move taken out), `packages/verify/src/dynamic/open/stored-races.test.ts`. The m1, m2 and both m3 race tests fail on the old code.
+- **Rule:** what the world starts on its own (a chase, a spawn, a route) is decided from what the player can reach and see now, and bounded per tick.
+- **Round C:** (n/a: code review)
 
 ## worldgen
 
