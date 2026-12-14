@@ -1,16 +1,16 @@
 # Round B issues
 
-28 GitHub issues; tracking issue [#180](https://github.com/tomavia-game/gen_engine/issues/180). Label `study-2026-12-14`; each also carries `stream:<owner>`, `area:<package>` and `severity:<level>`. Source: `issues-b.json` (filed with `scripts/study/file-issues.mjs`); comments added to existing issues from the real-player passes: `issues-b-additions.json` (91). What to check for each after a deploy: `CHECK-AFTER-DEPLOY.md`.
+31 GitHub issues; tracking issue [#180](https://github.com/tomavia-game/gen_engine/issues/180). Label `study-2026-12-14`; each also carries `stream:<owner>`, `area:<package>` and `severity:<level>`. Source: `issues-b.json` (filed with `scripts/study/file-issues.mjs`); comments added to existing issues from the real-player passes: `issues-b-additions.json` (91). What to check for each after a deploy: `CHECK-AFTER-DEPLOY.md`.
 
 | Owner | Blocker | Major | Minor | Polish | Total |
 |---|---|---|---|---|---|
 | D | 0 | 0 | 1 | 0 | 1 |
-| E | 0 | 5 | 2 | 1 | 8 |
+| E | 0 | 5 | 5 | 1 | 11 |
 | F | 0 | 1 | 1 | 0 | 2 |
 | I | 0 | 3 | 0 | 0 | 3 |
 | K | 1 | 1 | 5 | 0 | 7 |
 | L | 1 | 0 | 5 | 1 | 7 |
-| **All** | 2 | 10 | 14 | 2 | 28 |
+| **All** | 2 | 10 | 17 | 2 | 31 |
 
 ## Stream D
 
@@ -30,6 +30,9 @@
 | [#201](https://github.com/tomavia-game/gen_engine/issues/201) | minor | pipeline | "Nine waves" left "8 waves" in the synopsis and intro and the portal rule on wave 8, and cut the Pumpkin Patch banner to its name | pumpkin-watch-rev1 |
 | [#202](https://github.com/tomavia-game/gen_engine/issues/202) | minor | pipeline | "Let the beetles attack the pumpkins" made both beetles more aggressive and one faster: a change to the fight that was not asked for | pumpkin-watch-rev2 |
 | [#203](https://github.com/tomavia-game/gen_engine/issues/203) | polish | web | The edit's done card shows the first three change lines and drops the rest without saying so | pumpkin-watch-rev2 |
+| [#204](https://github.com/tomavia-game/gen_engine/issues/204) | minor | pipeline | "Add two rooms with pendulums and moving gears to jump across" put the pendulums and gears into the old rooms as pathless floor saws and platforms; on seeds 1 and 2 the new Gear Blade stops every bot | clockwork-mouse-rev |
+| [#205](https://github.com/tomavia-game/gen_engine/issues/205) | minor | pipeline | Adding two rooms silently re-balanced the owl (damage x0.2 to x0.1) and left text that says the Winding Key opens the Clock Face | clockwork-mouse-rev |
+| [#206](https://github.com/tomavia-game/gen_engine/issues/206) | minor | pipeline | "Make the owl a bit easier" raised the owl's damage multiplier from x0.1 to x0.18 while lowering every attack tier; the moths that do the killing were not touched | clockwork-mouse-rev |
 
 ## Stream F
 
