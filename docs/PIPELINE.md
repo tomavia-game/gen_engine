@@ -154,6 +154,18 @@ Players must be able to tell, from the text alone, what the goal is, what to do 
 
 Checks in code (`plainTextIssues` in `@gen/verify`, also run as the last static pass as warnings): the goal names what the win condition requires; every conversation that gives a quest step names its target and place with the spec's own names; a shopkeeper names at least one thing sold; no spoken line is only an interjection or a tic, trails off, stammers or repeats; quest titles and stage lines start with a verb and name their target; region banners start with the region's name (compile writes them as "Name: one plain line"); play text stays within soft length limits.
 
+Codes added in the study's feedback round (stream L), each a warning with a code-only repair in the template step (`enforcePlainText`):
+
+- `text.cut_off`: a goal, intro line, quest title, win or lose text, dialogue line or choice ends mid-phrase (on an article, preposition, conjunction or a title such as "Mr."). The goal and quest titles are rebuilt from templates. Sentences are split and strings clipped by one shared helper, `splitSentences` and `clipText` in `@gen/spec` (`sentences.ts`), which knows titles, initials, decimals and ellipses; `clip` in `util/text.ts` keeps whole sentences, else ends at a clause or whole word with no dangling word.
+- `text.double_toast`: a rule `on: quest_stage` toasts while the same stage's `then` toasts too; the rule's toast is dropped (the stage's, if the rule only toasts).
+- `text.no_such_move`: boss, hint, sign or dialogue text says "jump" in a top-view game without `vault`; rewritten as "dodge".
+- `text.sign_repeats_banner`: a sign repeats a sentence of its region's banner; the sentence is dropped, or the banner shortens to the region's name when the sign leans on it.
+- `text.self_named`: a character speaks of themselves as someone else ("That is me", "<own name> waits here", "Talk to <own name>"); those sentences are dropped.
+- `text.foe_directions`: a foe (`isFoe`: a boss in person, the open world's rival, a hostile, law or enemy-gang faction member) gives the engine's directions ("Head on to ... next"); the sentences are dropped and the foe's first-person threat (`foeLine`) leads. `directionLine` returns `foeLine` for a foe, and the character briefing asks a foe to threaten, never to give directions.
+- `text.unknown_place`: an intro line, banner, dialogue line or sign names a place that matches no name of the game (`verify/src/places.ts`); the sentence is dropped, or the line rebuilt when nothing is left.
+
+Also in the text pass: the briefing's intro lines never repeat the goal (`briefingIntro`), an instruction is not put in front of a line that already gives it, ordinary-phrase titles in the protected-name list (`COMMON_PHRASE_NAMES`) are protected only when they stand as a name of their own, and with `language` among the confirmed 18+ themes a dialogue line that lost its swear word to the pass gets that sentence back (`text/language.ts`).
+
 The text pass (`text/pass.ts`), between fill and verification:
 
 1. Build the spec as written and run the checks and the **comprehension check**: the small model is shown only what a new player sees in the first two minutes (title, tagline, goal, intro lines, the first conversation, the first quest's title and stage lines) and asked what the goal is, what to do first and where. Code compares the answers with the truth from the spec (the names the win condition needs; the first step's target and place).
