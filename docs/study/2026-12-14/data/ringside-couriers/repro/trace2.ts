@@ -1,0 +1,32 @@
+import { readFileSync } from "node:fs";
+import { parseSpec } from "/home/user/gen_engine/packages/spec/src/index.ts";
+import { buildWorld } from "/home/user/gen_engine/packages/worldgen/src/index.ts";
+import { createSim } from "/home/user/gen_engine/packages/sim/src/index.ts";
+import { OpenBot } from "/home/user/gen_engine/packages/verify/src/dynamic/open/bot.ts";
+import { missionDirector } from "/home/user/gen_engine/packages/verify/src/dynamic/open/director.ts";
+const [dir, stateFile, quest, capS] = process.argv.slice(2);
+const b = JSON.parse(readFileSync(`${dir}/bundle.json`, "utf8"));
+const spec = parseSpec(b.spec);
+const seed = spec.meta.seed;
+const world = buildWorld(spec, seed);
+const sim = createSim({ spec, world, seed, autostart: true, balance: b.balance });
+const st = JSON.parse(readFileSync(`${dir}/states/${stateFile}`, "utf8"));
+sim.load(st.sim);
+sim.drainEvents();
+const s0 = sim.state as any;
+console.log("loaded", st.label, "tick", s0.tick, "area", s0.areaId, "quest", JSON.stringify(s0.quests.find((q: any) => q.id === quest)));
+console.log("killsBy-ish? flags", JSON.stringify(s0.flags));
+const bot = new OpenBot(sim, spec, { seed });
+bot.quest = quest; bot.director = missionDirector(quest); bot.accept = (q: string) => q === quest;
+let lastKey = "";
+const done = () => {
+  const s = sim.state as any;
+  const q = s.quests.find((x: any) => x.id === quest);
+  const p = s.entities.find((e: any) => e.kind === "player");
+  const key = `${q.state}:${q.stage}:${q.progress}/${q.goal}`;
+  if (key !== lastKey) { lastKey = key; console.log(`t=${(s.tick/60).toFixed(1)}s ${s.areaId} (${p?.x?.toFixed(1)},${p?.y?.toFixed(1)}) ${key} | ${q.instruction} | wanted ${s.open?.wanted?.level}`); }
+  return q.state === "done";
+};
+const r = bot.run(done, Number(capS ?? 120));
+console.log("outcome", r.outcome, r.seconds);
+console.log(r.log.join("\n"));

@@ -1,0 +1,32 @@
+import { describe, expect, it } from "vitest";
+import { classifyFailure } from "./failure";
+import { PublishError } from "../publish";
+
+const named = (name: string, message = "secret prompt text and sk-key", extra: Record<string, unknown> = {}) => Object.assign(new Error(message), { name }, extra);
+
+describe("classifyFailure", () => {
+  it("names the stage, the class and the seconds, and never copies a message", () => {
+    const f = classifyFailure(named("TimeoutError"), "skeleton", 1_000, 584_000);
+    expect(f).toEqual({ stage: "skeleton", kind: "timeout", error: "TimeoutError", seconds: 583 });
+    expect(JSON.stringify(f)).not.toContain("secret");
+  });
+
+  it("an unproven game carries its blocking issue codes, most frequent first", () => {
+    const err = named("PipelineError", "We could not make this one work.", { detail: { issues: ["playtest.stuck quests[2]: the bot got stuck at Tick Street", "softlock regions[1]: no way back", "playtest.stuck quests[3]: stuck again", "ref.missing npcs[0].dialogue: none"] } });
+    const f = classifyFailure(err, "repair", 0, 90_000);
+    expect(f).toMatchObject({ stage: "repair", kind: "unproven", codes: ["playtest.stuck", "ref.missing"], seconds: 90 });
+    expect(JSON.stringify(f)).not.toContain("Tick Street");
+  });
+
+  it("classifies refusals, model failures with a status, storage and the rest", () => {
+    expect(classifyFailure(named("RefusalError"), "brief", 0, 0).kind).toBe("refused");
+    expect(classifyFailure(named("PipelineError", "This idea can't be made into a game here."), "brief", 0, 0).kind).toBe("refused");
+    expect(classifyFailure(named("PipelineError", "The game designer ran out of time. Please try again."), "skeleton", 0, 0).kind).toBe("timeout");
+    expect(classifyFailure(named("APIError", "x", { status: 529 }), "fill", 0, 0)).toMatchObject({ kind: "model", status: 529 });
+    expect(classifyFailure(named("SchemaRejectedError"), "fill", 0, 0).kind).toBe("model");
+    expect(classifyFailure(new PublishError("contended", "x"), "publish", 0, 0).kind).toBe("storage");
+    expect(classifyFailure(new TypeError("x is undefined"), "assets", 0, 0)).toMatchObject({ kind: "internal", error: "TypeError" });
+    expect(classifyFailure("a string", "assets", 0, 0)).toMatchObject({ kind: "internal", error: "Error" });
+    expect(classifyFailure(named("weird name; DROP"), "assets", 0, 0).error).toBe("Error");
+  });
+});

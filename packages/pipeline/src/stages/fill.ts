@@ -17,6 +17,7 @@ import { budgetOf } from "../util/budget";
 import { storyForDialogue } from "../prompts/story";
 import { elementsOn } from "../elements/switch";
 import { encountersElements } from "../elements/prompt";
+import { referenceBlock, withReferenceBlock } from "../reference/block";
 
 export interface Fill {
   narrative: NarrativeOut | null;
@@ -51,10 +52,12 @@ export function startEarlyFill(run: Run, brief: BriefOut, plan: string): { encou
   const open = !!run.open;
   // Gameplay elements (docs/ELEMENTS.md): a shortlist in the context part; nothing at all when off.
   const elements = elementsOn(run.host.env) ? encountersElements(run.axes, brief) : "";
+  // Proven set-ups from close published games (reference/block.ts): after the elements; nothing when there are none.
+  const context = withReferenceBlock(elements || undefined, referenceBlock(run.references, "encounters"));
   return {
     encounters: optional(run, "encounters", () =>
       run.models.json<EncountersOut>({
-        role: "mid", label: "encounters", system: encountersSystem(view, open), ...(elements ? { context: elements } : {}), user: encountersUser(b, plan),
+        role: "mid", label: "encounters", system: encountersSystem(view, open), ...(context ? { context } : {}), user: encountersUser(b, plan),
         schema: encountersSchema(open).json, schemaName: "encounters", effort: "low", maxTokens: 12000, timeoutMs: fillTimeout(run),
       }),
     ),

@@ -9,7 +9,7 @@
 import * as realModule from "@gen/pipeline";
 import type { CheckNotes, GameBundle, ReferenceCard, RunIntake, RunPipeline, RunPlan, RunRevision } from "@gen/spec";
 import type { Config } from "../config";
-import { fakeBuildReference, fakeCheckNotes, fakeRunIntake, fakeRunPipeline, fakeRunPlan, fakeRunRevision } from "./fake";
+import { fakeBuildReference, fakeReverify, fakeCheckNotes, fakeRunIntake, fakeRunPipeline, fakeRunPlan, fakeRunRevision } from "./fake";
 
 export interface PipelineImpl {
   name: "real" | "fake";
@@ -30,11 +30,21 @@ export interface PipelineImpl {
    * that have none yet (references.ts). Absent from a pipeline that writes no cards.
    */
   buildReference?: BuildReference;
+  /** Absent from a pipeline that cannot re-verify stored games. */
+  reverify?: Reverify;
 }
+
+/**
+ * Verify a stored bundle again on the current build (balance and the human profile of its
+ * difficulty) for republish.ts. `ok` with a bundle means the game is proved as that bundle
+ * (same spec and assets unless verification's code fixes changed the spec; new balance and
+ * human report). Not ok: nothing may be published.
+ */
+export type Reverify = (bundle: GameBundle, env: Record<string, string | undefined>) => Promise<{ ok: boolean; bundle?: GameBundle; notes: string[] }>;
 
 export type BuildReference = (bundle: GameBundle, env: Record<string, string | undefined>) => Promise<ReferenceCard>;
 
-export const fakePipeline: PipelineImpl = { name: "fake", runIntake: fakeRunIntake, runPipeline: fakeRunPipeline, runPlan: fakeRunPlan, checkNotes: fakeCheckNotes, runRevision: fakeRunRevision, buildReference: fakeBuildReference };
+export const fakePipeline: PipelineImpl = { name: "fake", runIntake: fakeRunIntake, runPipeline: fakeRunPipeline, runPlan: fakeRunPlan, checkNotes: fakeCheckNotes, runRevision: fakeRunRevision, buildReference: fakeBuildReference, reverify: fakeReverify };
 
 /** Without a plan phase the worker builds straight away (jobs/run.ts falls back when runPlan throws). */
 const noPlan: RunPlan = async () => {
@@ -48,7 +58,7 @@ const ZERO = { usd: 0, tokensIn: 0, tokensOut: 0, images: 0 };
 
 function realPipeline(): PipelineImpl | null {
   // Read through a widened view: the module may not export these yet.
-  const mod = realModule as Partial<{ runIntake: RunIntake; runPipeline: RunPipeline; runPlan: RunPlan; checkNotes: CheckNotes; runRevision: RunRevision; buildReference: BuildReference }>;
+  const mod = realModule as Partial<{ runIntake: RunIntake; runPipeline: RunPipeline; runPlan: RunPlan; checkNotes: CheckNotes; runRevision: RunRevision; buildReference: BuildReference; reverify: Reverify }>;
   if (typeof mod.runIntake === "function" && typeof mod.runPipeline === "function") {
     return {
       name: "real",
@@ -59,6 +69,7 @@ function realPipeline(): PipelineImpl | null {
       checkNotes: typeof mod.checkNotes === "function" ? mod.checkNotes : async () => ({ ok: true, cost: ZERO }),
       runRevision: typeof mod.runRevision === "function" ? mod.runRevision : noRevision,
       ...(typeof mod.buildReference === "function" ? { buildReference: mod.buildReference } : {}),
+      ...(typeof mod.reverify === "function" ? { reverify: mod.reverify } : {}),
     };
   }
   return null;

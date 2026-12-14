@@ -1,0 +1,106 @@
+{
+  "slug": "cannery-row",
+  "site": "https://gen-engine-ten.vercel.app",
+  "startedAt": 1797230957239,
+  "intakeMs": 6373,
+  "intakeStatus": 201,
+  "jobId": "v68c3j2nter745s9",
+  "answersNotOffered": [
+    "no question \"structure\" (have: genre, camera, size, combat, length, difficulty, narrative, tone, notes, features)"
+  ],
+  "answers": {
+    "genre": "city_sandbox",
+    "camera": "overhead",
+    "size": "S",
+    "combat": "mixed",
+    "length": "standard",
+    "difficulty": "tough",
+    "narrative": "some",
+    "tone": "intense",
+    "notes": "",
+    "features": "interiors,rooftops,secrets,bystanders,street_events,companions,side_jobs,property,stealth"
+  },
+  "sheetDefaults": {
+    "genre": "city_sandbox",
+    "camera": "chase",
+    "size": "M",
+    "combat": "mixed",
+    "length": "standard",
+    "difficulty": "standard",
+    "narrative": "some",
+    "tone": "intense",
+    "notes": "",
+    "features": "interiors,rooftops,secrets,bystanders,street_events,companions,side_jobs,property,stealth"
+  },
+  "buildStartedAt": 1797230963808,
+  "changesSent": 0,
+  "finishedAt": 1797231256860,
+  "status": "done",
+  "gameId": "4i84b8mgvg9kd665",
+  "cost": {
+    "usd": 2.1999,
+    "tokensIn": 591554,
+    "tokensOut": 48577,
+    "images": 3
+  },
+  "changes": [
+    "\"The Bookkeeper\" was made simpler to be playable: Catch the Black Roadster before it reaches Doyle Warehouse in Pier Row; Defeat the Krall Gunmen guarding the wreck; Escape the Harbour Police."
+  ],
+  "stages": [
+    {
+      "id": "intake",
+      "label": "Reading your idea",
+      "status": "done",
+      "ms": 5778
+    },
+    {
+      "id": "brief",
+      "label": "Designing the game",
+      "status": "done",
+      "note": "Designing the game",
+      "ms": 44961
+    },
+    {
+      "id": "skeleton",
+      "label": "Planning the world",
+      "status": "done",
+      "note": "Building the world",
+      "ms": 74101
+    },
+    {
+      "id": "fill",
+      "label": "Writing, casting and painting",
+      "status": "done",
+      "note": "Checking the game's text",
+      "ms": 27691
+    },
+    {
+      "id": "assets",
+      "label": "Choosing the art",
+      "status": "done",
+      "note": "Finding art",
+      "ms": 192300
+    },
+    {
+      "id": "verify",
+      "label": "Playtesting",
+      "status": "done",
+      "note": "Playing the game"
+    },
+    {
+      "id": "repair",
+      "label": "Fixing what the playtest found",
+      "status": "done",
+      "note": "Playtested",
+      "ms": 51040
+    },
+    {
+      "id": "publish",
+      "label": "Packaging",
+      "status": "done",
+      "note": "Ready",
+      "ms": 25149
+    }
+  ],
+  "buildMs": 293052
+}

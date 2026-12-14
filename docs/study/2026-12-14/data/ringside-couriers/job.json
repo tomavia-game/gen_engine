@@ -1,0 +1,524 @@
+{
+  "id": "z2986ztmn5pb4p9b",
+  "status": "done",
+  "prompt": "An open-world city game on a rain-soaked orbital ring station. I am a hover-bike courier who smuggles medicine past corporate security. I can take any hover-bike or cargo hauler I find, earn the trust of two rival dock crews, lose the security patrols when they chase me, and at the end break into the Governor's spire to switch the station's medicine supply back on.",
+  "summary": "A hover-bike courier smuggles medicine across a rain-soaked orbital station, earning trust of rival dock crews, escaping security patrols, and breaking into the Governor's spire to restore the",
+  "questions": [
+    {
+      "id": "genre",
+      "text": "What kind of game should it be?",
+      "options": [
+        {
+          "id": "city_sandbox",
+          "label": "City of crime",
+          "hint": "Roam a whole city: take jobs, steal cars, lose the police and take on the gangs."
+        },
+        {
+          "id": "survival_sandbox",
+          "label": "Gather, craft and build",
+          "hint": "Chop, mine and build a home in the wilds; better tools open new lands and nights get dangerous."
+        },
+        {
+          "id": "open_adventure",
+          "label": "Open adventure",
+          "hint": "Roam a big land of your choosing, take missions from the people you meet and ride to the final battle."
+        }
+      ],
+      "default": "city_sandbox",
+      "kind": "one",
+      "group": "World",
+      "help": "Decides the kind of game: how it is laid out, the enemies and the bosses.",
+      "advanced": true
+    },
+    {
+      "id": "camera",
+      "text": "How should the camera follow you?",
+      "options": [
+        {
+          "id": "overhead",
+          "label": "From above",
+          "hint": "A raised view of you and the streets around: the widest view, easiest for driving and building."
+        },
+        {
+          "id": "chase",
+          "label": "Behind your shoulder",
+          "hint": "Third person, just behind you; turn the view with the mouse or right stick."
+        },
+        {
+          "id": "first",
+          "label": "Through your eyes",
+          "hint": "First person: look around with the mouse or right stick and aim where you look."
+        }
+      ],
+      "default": "chase",
+      "kind": "one",
+      "group": "World",
+      "help": "The camera the game starts in."
+    },
+    {
+      "id": "size",
+      "text": "How big should the world be?",
+      "options": [
+        {
+          "id": "S",
+          "label": "Compact",
+          "hint": "A few close districts, quick to cross on foot."
+        },
+        {
+          "id": "M",
+          "label": "Roomy",
+          "hint": "Districts worth a ride between them."
+        },
+        {
+          "id": "L",
+          "label": "Sprawling",
+          "hint": "A big map with long rides and more to find off the road."
+        }
+      ],
+      "default": "M",
+      "kind": "one",
+      "group": "World",
+      "help": "How big the world is and how far apart its districts are.",
+      "advanced": true
+    },
+    {
+      "id": "combat",
+      "text": "How do you want to fight?",
+      "options": [
+        {
+          "id": "close",
+          "label": "Up close",
+          "hint": "Swords, claws or a trusty lantern: strike, dodge, strike again."
+        },
+        {
+          "id": "ranged",
+          "label": "From a distance",
+          "hint": "Bows, spells or blasters: keep your distance and aim."
+        },
+        {
+          "id": "mixed",
+          "label": "A bit of both",
+          "hint": "A close-range main attack plus something to throw or shoot."
+        },
+        {
+          "id": "hands_free",
+          "label": "Automatic",
+          "hint": "Your attacks fire by themselves; you focus on moving and choosing upgrades."
+        },
+        {
+          "id": "none",
+          "label": "No fighting",
+          "hint": "Sneak, explore, solve and talk your way through."
+        }
+      ],
+      "default": "mixed",
+      "kind": "one",
+      "group": "Play",
+      "help": "Decides the weapons you get and how you aim them.",
+      "advanced": true
+    },
+    {
+      "id": "length",
+      "text": "How long should one playthrough be?",
+      "options": [
+        {
+          "id": "standard",
+          "label": "An evening snack",
+          "hint": "About ten to fifteen minutes with a proper ending."
+        },
+        {
+          "id": "quick",
+          "label": "A quick game",
+          "hint": "About five to eight minutes: a coffee-break adventure."
+        },
+        {
+          "id": "long",
+          "label": "Something to sink into",
+          "hint": "Twenty to thirty minutes with more places and secrets."
+        }
+      ],
+      "default": "standard",
+      "kind": "one",
+      "group": "Play",
+      "help": "Sets the play time, and with it the number of places and quests."
+    },
+    {
+      "id": "difficulty",
+      "text": "How tough should the patrols and the spire be?",
+      "options": [
+        {
+          "id": "relaxed",
+          "label": "Gentle patrols",
+          "hint": "Few chases and many second chances."
+        },
+        {
+          "id": "standard",
+          "label": "Fair challenge",
+          "hint": "Chases happen, and most players can finish."
+        },
+        {
+          "id": "tough",
+          "label": "Relentless security",
+          "hint": "Hard chases and a demanding final break-in."
+        }
+      ],
+      "default": "standard",
+      "kind": "one",
+      "group": "Play",
+      "help": "Sets how tough enemies are and how forgiving a defeat is."
+    },
+    {
+      "id": "narrative",
+      "text": "How much story do you want?",
+      "options": [
+        {
+          "id": "light",
+          "label": "Just the action",
+          "hint": "A line or two to set the scene, then straight to playing."
+        },
+        {
+          "id": "some",
+          "label": "A little story",
+          "hint": "A few characters, a goal worth caring about and a satisfying ending."
+        },
+        {
+          "id": "rich",
+          "label": "Story first",
+          "hint": "Memorable characters, side quests and a choice that changes the ending."
+        }
+      ],
+      "default": "some",
+      "kind": "one",
+      "group": "Story",
+      "help": "Decides how many characters, conversations and side quests there are.",
+      "advanced": true
+    },
+    {
+      "id": "tone",
+      "text": "How should the rain-soaked station feel?",
+      "options": [
+        {
+          "id": "retro_scifi",
+          "label": "Neon sci-fi city",
+          "hint": "Glowing signs, wet streets and synth music."
+        },
+        {
+          "id": "intense",
+          "label": "Tense and dangerous",
+          "hint": "Pounding music and frequent security chases."
+        },
+        {
+          "id": "mysterious",
+          "label": "Mysterious and quiet",
+          "hint": "Fog, hidden corners and secrets in the dark."
+        }
+      ],
+      "default": "retro_scifi",
+      "kind": "one",
+      "group": "Story",
+      "help": "Sets the look, the music and the mood of the writing."
+    },
+    {
+      "id": "notes",
+      "text": "Anything else we should know?",
+      "options": [],
+      "default": "",
+      "kind": "text",
+      "max": 600,
+      "group": "Story",
+      "help": "A character, a place, a rule, a twist: we follow it where it fits the game."
+    },
+    {
+      "id": "features",
+      "text": "Which extra systems should the world have?",
+      "options": [
+        {
+          "id": "interiors",
+          "label": "Buildings to search",
+          "hint": "Ordinary buildings can be entered and searched for loot."
+        },
+        {
+          "id": "rooftops",
+          "label": "Rooftops to climb",
+          "hint": "Climb ladders and pipes to the rooftops, jump between roofs and ride zip lines."
+        },
+        {
+          "id": "secrets",
+          "label": "Hidden stashes",
+          "hint": "Hidden stashes and collectibles reward exploring off the roads."
+        },
+        {
+          "id": "bystanders",
+          "label": "People who talk back",
+          "hint": "People in the street can be spoken to and react to what the player does."
+        },
+        {
+          "id": "street_events",
+          "label": "Things that happen without a mission",
+          "hint": "Things happen without a mission: muggings, ambushes, people asking for help, supply crates, travelling traders."
+        },
+        {
+          "id": "companions",
+          "label": "Allies who follow you",
+          "hint": "Allies who follow the player and fight beside them."
+        },
+        {
+          "id": "stealth",
+          "label": "Sneaking",
+          "hint": "Sneak past guards, tail targets and stay out of sight."
+        },
+        {
+          "id": "side_jobs",
+          "label": "Side jobs for cash",
+          "hint": "Repeatable paid work: fares, deliveries, bounties."
+        },
+        {
+          "id": "property",
+          "label": "Property to buy",
+          "hint": "Buy places that become safehouses and pay income."
+        }
+      ],
+      "default": "interiors,rooftops,secrets,bystanders,street_events,companions,side_jobs,property,stealth",
+      "kind": "many",
+      "max": 9,
+      "group": "Systems",
+      "help": "Optional systems for the open world. Anything left unticked is left out.",
+      "advanced": true
+    }
+  ],
+  "stages": [
+    {
+      "id": "intake",
+      "label": "Reading your idea",
+      "status": "done",
+      "ms": 3446
+    },
+    {
+      "id": "brief",
+      "label": "Designing the game",
+      "status": "done",
+      "note": "Building the plan you approved",
+      "ms": 11
+    },
+    {
+      "id": "skeleton",
+      "label": "Planning the world",
+      "status": "done",
+      "note": "Building the world",
+      "ms": 26600
+    },
+    {
+      "id": "fill",
+      "label": "Writing, casting and painting",
+      "status": "done",
+      "note": "Checking the game's text",
+      "ms": 25545
+    },
+    {
+      "id": "assets",
+      "label": "Choosing the art",
+      "status": "done",
+      "note": "Finding art",
+      "ms": 153222
+    },
+    {
+      "id": "verify",
+      "label": "Playtesting",
+      "status": "done",
+      "note": "Playing the game"
+    },
+    {
+      "id": "repair",
+      "label": "Fixing what the playtest found",
+      "status": "done",
+      "note": "Playtested",
+      "ms": 90876
+    },
+    {
+      "id": "publish",
+      "label": "Packaging",
+      "status": "done",
+      "note": "Ready",
+      "ms": 25159
+    }
+  ],
+  "pct": 100,
+  "reveal": {
+    "title": "Rain Courier",
+    "tagline": "Ride hover-bikes across a neon ring station, smuggle medicine and break into the Governor's Spire.",
+    "cast": [
+      "Juno Vale",
+      "Doc Ilsa",
+      "Brakka",
+      "Moss",
+      "Vesh",
+      "Pim"
+    ],
+    "regions": [
+      "Lantern Ring",
+      "Tide Docks",
+      "Neon Mile",
+      "Rust Yards",
+      "Governor's Spire"
+    ],
+    "notes": [
+      "Every Med Crate you carry puts security on your tail",
+      "Climb to the rooftops to lose the Patrol Drones",
+      "Brakka or Vesh: pick who runs the new medicine route"
+    ],
+    "titleCardUrl": "https://d1zhf2wxpvvme5.cloudfront.net/games/ubc7ijqbagif6md2/a/5ea974c05c-titlecard.jpg"
+  },
+  "cost": {
+    "usd": 2.2832,
+    "tokensIn": 626693,
+    "tokensOut": 59622,
+    "images": 2
+  },
+  "mature": {
+    "themes": [
+      "crime",
+      "police"
+    ],
+    "confirmed": false
+  },
+  "createdAt": 1797230963203,
+  "updatedAt": 1797231379755,
+  "answers": {
+    "genre": "city_sandbox",
+    "camera": "chase",
+    "size": "M",
+    "combat": "mixed",
+    "length": "standard",
+    "difficulty": "standard",
+    "narrative": "rich",
+    "tone": "retro_scifi",
+    "notes": "",
+    "features": "interiors,rooftops,secrets,bystanders,street_events,companions,stealth,side_jobs,property"
+  },
+  "review": true,
+  "gameId": "ubc7ijqbagif6md2",
+  "plan": {
+    "title": "Rain Courier",
+    "pitch": "Ride hover-bikes across a neon ring station, smuggle medicine and break into the Governor's Spire. Juno Vale is a hover-bike courier on a rainy ring station who carries Med Crates to the clinics that Governor Calder cut off. To switch the station's medicine back on, Juno must lose Calder's security patrols, win over two rival dock crews and break into the Governor's Spire.",
+    "loop": "Ride, dodge patrols and climb rooftops to carry Med Crates; each delivery wins trust that opens new districts.",
+    "view": "open",
+    "places": [
+      {
+        "name": "Lantern Ring",
+        "about": "Home streets: learn to ride, steal a bike, and lose your first patrol."
+      },
+      {
+        "name": "Tide Docks",
+        "about": "Carry Med Crates past patrols, earn Tide Crew trust, and Moss joins you."
+      },
+      {
+        "name": "Neon Mile",
+        "about": "Busy towers and heavy traffic; the finale chase races to the Spire Gate here."
+      },
+      {
+        "name": "Rust Yards",
+        "about": "Sealed yards; destroy the Relay Masts with Vesh before time runs out."
+      },
+      {
+        "name": "Governor's Spire",
+        "about": "Fight up the Spire with Moss, beat Calder, switch the Med Valve on."
+      }
+    ],
+    "cast": [
+      {
+        "name": "Juno Vale",
+        "role": "You",
+        "about": "Juno wants to switch the Med Valve back on so every clinic on the ring gets medicine again."
+      },
+      {
+        "name": "Doc Ilsa",
+        "role": "main giver, acts 1 and 3",
+        "about": "She wants medicine back in Ilsa's Clinic and the Med Valve switched on for good."
+      },
+      {
+        "name": "Brakka",
+        "role": "giver, Tide Crew boss",
+        "about": "He wants the Tide Crew to run the medicine route and, secretly, to make peace with Vesh."
+      },
+      {
+        "name": "Moss",
+        "role": "companion, Tide Crew runner",
+        "about": "Moss wants to prove the Tide Crew can do real good, not just move cargo."
+      },
+      {
+        "name": "Vesh",
+        "role": "giver, Gutter Crew leader, act 3",
+        "about": "Vesh wants the Relay Masts down so the Rust Yards are free of Spire control."
+      },
+      {
+        "name": "Pim",
+        "role": "shopkeeper",
+        "about": "Pim wants steady customers and a full set of Rain Charms for the garage wall."
+      },
+      {
+        "name": "Governor Calder",
+        "role": "rival, final boss",
+        "about": "Calder wants every credit the station's medicine can earn."
+      },
+      {
+        "name": "Roan",
+        "role": "boss's lieutenant, security chief",
+        "about": "Roan wants to catch Juno and earn Calder's praise."
+      },
+      {
+        "name": "Nell",
+        "role": "whistleblower, can be lost or saved",
+        "about": "Nell wants to get out of Neon Mile alive with the Spire's price records."
+      },
+      {
+        "name": "Tock",
+        "role": "informant",
+        "about": "Tock wants credits and a front-row view of everything on the ring."
+      }
+    ],
+    "story": [
+      {
+        "title": "Wet Streets",
+        "about": "The clinics in Lantern Ring are out of medicine; start your first run for Doc Ilsa at Ilsa's Clinic. Missions: Borrowed Wheels, Pier Nine Pickup, A Roof in the Rain."
+      },
+      {
+        "title": "Hauler Heist",
+        "about": "Roan took Doc Ilsa's medicine onto a security hauler; win it back in Neon Mile and find out what Calder is hiding. Missions: Word from the Tower, Catch the Hauler, Nell's Way Out."
+      },
+      {
+        "title": "The Spire Gate",
+        "about": "Pier Nine is locked down; open a new route through the Rust Yards and get the Spire Keycard. Missions: Masts Down, The Coolant Key, Two Crews, One Route."
+      },
+      {
+        "title": "Spire Gate Run",
+        "about": "Juno and Moss chase Roan's Interceptor on hover-bikes through Neon Mile to the Spire Gate, then fight up the Governor's Spire past the Guard Hall, beat Governor Calder and switch on the Med Valve."
+      }
+    ],
+    "systems": [
+      "Cars and bikes to steal and drive",
+      "Police and a wanted level",
+      "Gangs that hold their own turf",
+      "Guns, ammo and money to spend",
+      "Buildings you can go into and search",
+      "Rooftops to climb, with ladders, jumps and zip lines",
+      "Hidden stashes, a collectible to hunt down and notes to read",
+      "People in the street who talk back",
+      "Things that happen in the street without a mission",
+      "Allies who follow you and fight beside you",
+      "Sneaking past guards and tailing targets",
+      "Side jobs for cash: fares, deliveries and bounties",
+      "Places to buy that become safehouses and pay income",
+      "Body armour that soaks up hits",
+      "Ride, dodge patrols and climb rooftops to carry Med Crates; each delivery wins trust that opens new districts.",
+      "A story in 3 acts with 2 endings"
+    ],
+    "minutes": 15
+  },
+  "planRound": 1,
+  "changes": [
+    "\"Pier Nine Pickup\" was made simpler to be playable (what was caught or grown is now found on the spot): Reach Pier Nine in Tide Docks; Collect 3 Med Crates at Pier Nine; Escape the Spire Security; Bring 3 Med Crates to Doc Ilsa at Ilsa's Clinic.",
+    "\"Catch the Hauler\" was made simpler to be playable: Reach the Security Station in Neon Mile; Drive to the Spire Gate in Neon Mile; Escape the Spire Security.",
+    "\"Masts Down\" was made simpler to be playable: Clear the Spire Marksmen in Rust Yards; Destroy 3 Relay Mast As at the Relay Masts in the Rust Yards; Escape the Spire Security patrol.",
+    "\"Spire Gate Run\" was made simpler to be playable: Drive to the Spire Gate in Neon Mile; Clear the Spire Guards in Guard Hall; Defeat Governor Calder in the Governor's Office; Use the Med Valve Lever at the Med Valve."
+  ]
+}
