@@ -11,7 +11,7 @@ import { useEffect, useRef, type ReactElement } from "react";
 import type { SimState } from "@gen/spec";
 import { useHud } from "../context";
 import { waypointTarget } from "../objectives";
-import { dodge, formatDistance, nearFade, placeWaypoint, type Rect } from "../waypoint";
+import { dodge, formatDistance, nearFade, pinAnchorY, placeWaypoint, type Rect } from "../waypoint";
 
 /** Widgets the edge arrow keeps off. Re-measured every few frames. */
 const AVOID = ".gx-tl,.gx-tr,.gx-br,.gx-bc>*,.gx-tc>*,.gx-tbtn,.gx-center>*,[data-gx-avoid]";
@@ -26,7 +26,7 @@ function playerOf(s: SimState) {
 }
 
 export function Waypoint(): ReactElement | null {
-  const { project, store, view } = useHud();
+  const { project, drawnTop, store, view } = useHud();
   const ref = useRef<HTMLDivElement>(null);
   const arrowRef = useRef<SVGSVGElement>(null);
   const nameRef = useRef<HTMLSpanElement>(null);
@@ -67,8 +67,8 @@ export function Waypoint(): ReactElement | null {
         avoid = Array.from(host.querySelectorAll(AVOID)).map((x) => rectOf(x, box)).filter((r) => r.right > r.left);
       }
 
-      // Anchor just above the target; side view positions are at the feet.
-      const a = project(tx, ty - (view === "side" ? th : th * 0.5));
+      // Anchor clear above the target's drawn top (sprite and its marker), else above its collider.
+      const a = project(tx, pinAnchorY(ty, th, view, live ? drawnTop?.(live.id) : null));
       const o = pe ? project(pe.x, pe.y - (view === "side" ? pe.h * 0.5 : 0)) : null;
       const inset = 2.2 * em;
       const p = placeWaypoint({
@@ -114,7 +114,7 @@ export function Waypoint(): ReactElement | null {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [project, store, view]);
+  }, [project, drawnTop, store, view]);
 
   if (!project) return null;
   return (

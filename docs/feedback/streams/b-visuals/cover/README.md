@@ -24,7 +24,8 @@ alpha 0.3), which over sunlit foliage is a faint pale smudge.
 - Who is protected (`EntityLayer.coverSubjects`): the player; every hostile enemy and boss on screen
   (a threat the player cannot see is a fairness problem; their attack tells are part of the body, so
   they show through too; ground telegraphs are drawn in the overlay above all scenery already); boss
-  rooms use the same path. People a marker points at are added in the next commit.
+  rooms use the same path. People a marker points at: the guide's target (`state.guide.target.entity`)
+  and anyone with an interact marker over them.
 - The ghost, second line: in the regional top view it is shown only while something hides the hero.
   Its tone is chosen against what covers the hero: the lit brightness of that scenery (the biome's
   foliage, or the wall top for wall strips, times the scene's light level) above 0.28 gives dark ink
@@ -32,6 +33,24 @@ alpha 0.3), which over sunlit foliage is a faint pale smudge.
   it firms the outline); behind a wall strip it rises to 0.7. The open world's 2D layer keeps the old ghost.
 - Switch: `debugOff` `"cover"` (harness `off=cover`) turns the fade off and gives the ghost back its old
   look: the before shots use it. Drawing only; the sim is not touched, stored games load and play the same.
+
+## The pin over the person it points at (second commit)
+
+Cause: the HUD's objective pin (`ui/play/Waypoint.tsx`) stood on `ty - th * 0.5`, half the target's
+collider above its feet. A top-view person's collider is 0.6 tall while the drawn sprite is about 1.5
+tiles (Mara: feet at 34.5, drawn top 33.0), so the anchor was at 34.2, on the face, and the pin's tip
+0.4 em above that. Now the renderer reports the drawn top of an entity (`Renderer.drawnTop`, optional in
+`contracts.ts`; the 2D renderer reads its sprite with anchor, lift, bob and squash, and the resting top
+of an interact marker when one floats above it), the shell passes it as `HudProps.drawnTop`, and
+`ui/waypoint.ts` `pinAnchorY` puts the anchor `PIN_CLEAR` (0.15 tile) above it, never lower than the old
+anchor. Renderers that do not report it (3D) keep the old anchor. The 2D in-world interact marker
+(`render2d/entities.ts` `drawMarker`) also stands on the drawn top now instead of the texture height
+from the feet. The lamp post in front of Mara is decor sorted in front of her: the cover rule above
+applies to the person the pin points at, so it fades.
+
+Pin numbers (16 px em, pin 1.9 x 2.4 em plus its 0.35 em bob, head box = top 35% of her drawn sprite):
+before, the pin's bottom is 41.5 px below the top of her head box (on her face); after, 12.4 px above it.
+The lamp post covering her: alpha 1 before, 0.38 after.
 
 ## Proof (`packages/runtime/scripts/cover-shots.mjs`)
 
@@ -49,6 +68,10 @@ The bound is 14. Honestly: the first bound, 18, was chosen before looking; the a
 with the hero plainly readable in the crop, so it was lowered to about one and a half times the before
 value. The box is the sprite frame, transparent margins included, which keeps the mean low.
 
+The harness has no HUD, so the pin box is computed with the HUD's own `pinAnchorY` (exposed by
+`dev/harness.ts` as `window.__pin`) and the renderer's `drawnTop`, and drawn into the `marked_crop3x`
+pictures by the script (a yellow pin, the same path as the HUD's SVG); it is not a capture of the HUD.
+
 Walking out: the sim stepped 50 ticks with the stick up takes the hero to (26.5, 34.5); two frames
 later the three sprites that covered it at the first frame are at alpha 1 (their base), and still 1
 after 30 more. The ease itself is checked in `render2d/cover.test.ts` (no frame moves more than 0.12
@@ -62,6 +85,11 @@ at 60 fps, back within a second).
   see-through and the hero stands behind them, readable as a figure (hat, body, the staff), dimmer than
   in the open because it is seen through the leaves. The tree to the right also fades a little, since its
   drawn box reaches the hero's. Elsewhere the frame is unchanged.
+
+- `before_marked_crop3x.webp`: the pin is drawn on Mara's face, and the lamp post with its lantern stands
+  in front of her lower body.
+- `after_marked_crop3x.webp`: the pin floats above her hood with a clear gap; the lamp post is a faint
+  see-through shape and she is whole behind it. (The dark vertical strip left of her is ground, in both.)
 
 Weak points: the boxes are sprite frames, not pixels, so a plant whose transparent corner overlaps the
 hero fades too. The ghost's tone reads the biome's foliage colour, not the actual pixels under the hero.

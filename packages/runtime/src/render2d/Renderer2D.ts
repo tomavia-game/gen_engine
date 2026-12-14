@@ -517,7 +517,7 @@ export class Renderer2D implements Renderer {
     if (!c) return this.entities.setGhostCover(null);
     const on = !this.debugOff.has("cover");
     this.cur!.decor.coverManaged = on;
-    const subjects = this.entities.coverSubjects(undefined, this.coverSubjects);
+    const subjects = this.entities.coverSubjects(state.guide?.target?.entity, this.coverSubjects);
     c.fader.update(dt, subjects, on);
     if (!on || !subjects.length) return this.entities.setGhostCover(on ? { wall: 0, faded: 0, under: 0 } : null);
     const wall = c.wall(subjects[0]!);
@@ -525,6 +525,11 @@ export class Renderer2D implements Renderer {
     // How bright what covers the player is once lit: foliage for planted cover, the wall top for strips.
     const under = luma(wall > c.fader.playerCover ? look.wallTop : look.foliage) * this.lights.preset.level;
     this.entities.setGhostCover({ wall, faded: c.fader.playerCover, under });
+  }
+
+  /** World y (tiles) of the top of what is drawn for an entity (sprite, or its marker), for the HUD's pin. */
+  drawnTop(entity: number): number | null {
+    return this.entities?.drawnTop(entity) ?? null;
   }
 
   screenToWorld(sx: number, sy: number): { x: number; y: number } {

@@ -7,6 +7,35 @@
   {
    "fix": false,
    "shot": "before_first_frame.webp",
+   "pin": {
+    "label": "Mara",
+    "entity": 2,
+    "feet": [
+     23.5,
+     34.5
+    ],
+    "collider": 0.6,
+    "drawnTop": 33.003,
+    "marker": false,
+    "anchor": 34.2,
+    "head": {
+     "x0": 339.7146013868647,
+     "x1": 381.036709672881,
+     "y0": 140.123906132784,
+     "y1": 161.0805389863096
+    },
+    "pinBox": {
+     "x0": 344.8,
+     "x1": 375.2,
+     "y0": 137.6000000000001,
+     "y1": 181.6000000000001
+    },
+    "gapPx": -41.5,
+    "intersects": true,
+    "coveringAlphas": [
+     1
+    ]
+   },
    "feet": [
     26.5,
     39.5
@@ -83,6 +112,35 @@
   {
    "fix": true,
    "shot": "after_first_frame.webp",
+   "pin": {
+    "label": "Mara",
+    "entity": 2,
+    "feet": [
+     23.5,
+     34.5
+    ],
+    "collider": 0.6,
+    "drawnTop": 33.003,
+    "marker": false,
+    "anchor": 32.853,
+    "head": {
+     "x0": 339.7146013868647,
+     "x1": 381.036709672881,
+     "y0": 140.123906132784,
+     "y1": 161.0805389863096
+    },
+    "pinBox": {
+     "x0": 344.8,
+     "x1": 375.2,
+     "y0": 83.72390613278404,
+     "y1": 127.72390613278404
+    },
+    "gapPx": 12.4,
+    "intersects": false,
+    "coveringAlphas": [
+     0.38
+    ]
+   },
    "feet": [
     26.5,
     39.5
@@ -154,7 +212,7 @@
     1,
     1
    ],
-   "fadingAfter": 0
+   "fadingAfter": 1
   }
  ],
  "pass": true

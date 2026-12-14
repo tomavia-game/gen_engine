@@ -768,13 +768,24 @@ export class EntityLayer {
       const e = g.e;
       if (!e || g === pg || !g.seen || g.dieT >= 0 || !g.root.visible) continue;
       const threat = e.kind === "boss" || (e.kind === "enemy" && (e.flags & Flag.Hostile) !== 0);
-      const markedOne = e.id === marked;
+      const markedOne = e.id === marked || (!!g.marker?.visible && (e.kind === "npc" || e.kind === "ped"));
       if (!threat && !markedOne) continue;
       // In the player's view only (this.view carries a margin; strip it back to the screen).
       if (e.x < v.x0 + 2 || e.x > v.x1 - 2 || e.y < v.y0 + 2 || e.y > v.y1 - 4) continue;
       out.push(this.boxOf(g, { x0: 0, y0: 0, x1: 0, y1: 0, foot: 0 }));
     }
     return out;
+  }
+
+  /** World y (tiles) of the top of what is drawn for an entity: its sprite, or its interact marker above it. */
+  drawnTop(id: number): number | null {
+    const g = this.gfx.get(id);
+    if (!g?.e || !g.root.visible) return null;
+    const t = g.sprite.texture;
+    let top = (g.root.y + g.body.y - t.height * Math.abs(g.sprite.scale.y * g.body.scale.y) * g.sprite.anchor.y) / T;
+    // The marker's resting top (its highest bounce), so a pin placed above it does not jitter with it.
+    if (g.marker?.visible) top -= 0.25 + 0.18 + (g.marker.texture.height * g.marker.scale.y) / T;
+    return top;
   }
 
   private drawMarker(g: EntityGfx, e: EntityView, x: number, y: number, hTiles: number): void {
@@ -791,7 +802,9 @@ export class EntityLayer {
     const m = g.marker;
     m.visible = true;
     const bounce = Math.abs(Math.sin(this.time * 3.2)) * 0.18;
-    m.position.set(x * T, (y - hTiles - 0.25 - bounce) * T);
+    // Above the drawn top of the body (its anchor, lift, bob and squash included), clear by a margin.
+    const top = y + g.body.y / T - hTiles * g.sprite.anchor.y * Math.abs(g.body.scale.y);
+    m.position.set(x * T, (top - 0.25 - bounce) * T);
     m.scale.set((0.55 * T) / 64);
   }
 

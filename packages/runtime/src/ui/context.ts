@@ -23,6 +23,8 @@ export interface HudCtx {
   store: HudStore;
   /** World point to HUD coordinates, when the shell has a renderer. */
   project?: HudProps["project"];
+  /** The drawn top of an entity, for the waypoint pin (absent: the collider height). */
+  drawnTop?: HudProps["drawnTop"];
   /** Open the "What now?" panel. */
   openHelp(): void;
   /** UI sound hook for the shell's audio (optional, no-op by default). */
