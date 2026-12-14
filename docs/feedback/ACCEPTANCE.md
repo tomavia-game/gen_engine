@@ -20,9 +20,9 @@ State: `open` (not proved), `part` (some proof, named gap), `done` (proved, evid
 
 | Id | Asked | Owner | Proof | State |
 |---|---|---|---|---|
-| 2.1 | "the planning process to find if new visuals need to be generated for a game" | B | A visual plan runs for every game: the states its mechanics can reach, and for each whether art was matched, derived by the runtime, generated for this game, or missing. A game with a missing state does not ship without an issue in its report. The coverage numbers are on the job. | open |
+| 2.1 | "the planning process to find if new visuals need to be generated for a game" | B | A visual plan runs for every game: the states its mechanics can reach, and for each whether art was matched, derived by the runtime, generated for this game, or missing. A game with a missing state does not ship without an issue in its report. The coverage numbers are on the job. The plan can answer "new art is needed" and act on it: one real job where it generates a state image, with cost and frames (review 1, item 13). | open |
 | 2.2 | "in the current game 'heat run' there is no visual for a car being blown up so it is just rotated" | B, C | The live Heat Run, replayed in a headless browser after the deploy: a vehicle smokes, burns in its own heading, explodes with a blast, and leaves a wreck. Before and after frames are stored. A coverage test fails if any reachable state has no presentation in any renderer. | open |
-| 2.3 | "the mechanics are quite janky" | C | Measured before and after on the reference city game and Heat Run: the driving and collision numbers C chose as the definition of feel (in its stream doc), each with its target and the value now. The open-world acceptance run passes. | open |
+| 2.3 | "the mechanics are quite janky" | C | Measured before and after on the reference city game and Heat Run: the driving and collision numbers C chose as the definition of feel (in its stream doc), each with its target and the value now. Also what a person sees: a scripted drive in the real player with heading jumps, position jitter and camera lag measured before and after, and the captures judged blind by Fable judges (review 1, item 14). The open-world acceptance run passes. | open |
 | 2.4 | "mimic existing games more closely (you can use web search and deep research ...)" | C, B | `docs/feedback/research/` holds the research with named public sources, and each change made because of it names the finding it came from. No existing game's names or content reach game text or code. | open |
 | 2.5 | "a user can edit the controls before a game is generated" | D | On the design sheet a creator changes bindings; the generated game starts with them. A browser test does it. | open |
 | 2.6 | "... and after" | D | In a finished game a player changes bindings in the pause menu and they hold after a reload; the creator can save them as the game's defaults. A browser test does both. Hints on screen show the changed keys. | open |
@@ -32,17 +32,17 @@ State: `open` (not proved), `part` (some proof, named gap), `done` (proved, evid
 | Id | Asked | Owner | Proof | State |
 |---|---|---|---|---|
 | 3.1 | "a user can revise a game after it is fully generated" | E | On the play page the creator writes what to change and the game changes. A browser test on the fixture pipeline and one real-model revision of each kind (balance, text, content, art). | open |
-| 3.2 | "which will edit the code in place" | E | The revision edits the stored game (same id, same link, a new version); nothing is regenerated that the request did not touch. A test compares the spec before and after and shows only the requested parts changed. The revised game is verified by the bots before it replaces the old one; a failed revision leaves the game as it was. | open |
+| 3.2 | "which will edit the code in place" | E | The revision edits the stored game (same id, same link, a new version); nothing is regenerated that the request did not touch. A test compares the spec before and after and shows only the requested parts changed. The revised game is verified by the bots before it replaces the old one (a balance edit by the human profile of the game's difficulty); a failed revision leaves the game as it was. Saved controls, the human report, state art and the reference card survive a revision (review 1, items 1, 2 and 16). | open |
 | 3.3 | "let the user know when the edits are done" | E | The page shows progress and a clear done or failed notice with what changed, also for a creator who left and came back. | open |
-| 3.4 | "max 3 edit prompts per game after generation for now" | E | The server refuses a fourth; the page shows how many are left. A test. | open |
+| 3.4 | "max 3 edit prompts per game after generation for now" | E | Every prompt that starts a revision counts, whatever its outcome, except one ended by an engine or provider fault; a prompt turned away before any work does not. The server refuses a fourth; the page says an edit uses one of three before sending and shows how many are left. Tests for each case (review 1, item 17). | open |
 
 ## 4. New art, new games, playthroughs, issues, fixes
 
 | Id | Asked | Owner | Proof | State |
 |---|---|---|---|---|
-| 4.1 | "generating a bunch of new visuals across lacking categories (try to expand to new areas, like open world games ...)" | I | The audit before and after: poor matches and fallbacks by category over the same stored games, the count of new assets by category, and the new areas now covered. | open |
+| 4.1 | "generating a bunch of new visuals across lacking categories (try to expand to new areas, like open world games ...)" | I | The audit before and after: poor matches and fallbacks by category over the same stored games, the count of new assets by category, and the new areas now covered. Also blind before and after frames of the same stored games judged by Fable judges (review 1, item 33). | open |
 | 4.2 | "generate 10-15 games across various concepts and types of games" | J | A table of the games: prompt, kind, view, model, job id, link. At least 12 on the code that ships. | open |
-| 4.3 | "do full playthroughs of them" | J | For every game: the bot's full playthrough and a played-in-the-browser run to the ending (or to the point it cannot go on, which is then an issue), with what was done and seen. | open |
+| 4.3 | "do full playthroughs of them" | J | For every game: the bot's full playthrough and a played-in-the-browser run to the ending (or to the point it cannot go on, which is then an issue), with what was done and seen. A full playthrough is continuous from a fresh start; a run stitched from saved states is labelled and does not count (review 1, item 32). | open |
 | 4.4 | "document each and every issue with every game in new docs per game" | J | One doc per game under `docs/study/`. | open |
 | 4.5 | "create github issues for those" | J | Every documented issue has a GitHub issue; the doc links it. | open |
 | 4.6 | "put fixing agents on fixing those games and documenting the root issues" | all | Every issue is closed with the commit that fixed it or carries a written reason it stays open. Each fix names its root cause in `docs/study/ROOT-CAUSES.md`. | open |
@@ -56,7 +56,7 @@ State: `open` (not proved), `part` (some proof, named gap), `done` (proved, evid
 | 5.2 | "make the library functional for references ... check the existing games to see what visuals/combinations/code can be used" | F | Each published game has a reference card. A new job retrieves similar cards and reuses art choices and combinations from them; what was reused is on the job and shown to the creator. A real-model pair of similar prompts shows reuse. | open |
 | 5.3 | "while still preserving and prioritizing what the user wants" | F | A test where the request contradicts the reference: the request wins. | open |
 | 5.4 | "storylines should always be new" | F | The card type cannot hold a name or a line; a test proves no story text can flow from a card; the real-model pair has different stories. | open |
-| 5.5 | "if games are not too similar it is better to not use any existing code than give the user a bad result" | F | A test and a real-model pair of dissimilar prompts: nothing is reused. | open |
+| 5.5 | "if games are not too similar it is better to not use any existing code than give the user a bad result" | F | A test and a real-model pair of dissimilar prompts: nothing is reused. And reuse is on by default only if a measurement with references on and off over the evals' game prompts shows games are not worse (defects left, the human verdict, cost, time); otherwise only art reuse ships (review 1, item 20). | open |
 
 ## 6. Difficulty and human-like playtests
 
@@ -73,9 +73,9 @@ State: `open` (not proved), `part` (some proof, named gap), `done` (proved, evid
 |---|---|---|---|---|
 | 7.1 | "for every game ever created by any user" | H | Recording is in the player, not in a game's files, so games made before this round are recorded too. A browser test plays an old fixture and the events arrive. | open |
 | 7.2 | "their movements/where they get stuck/what parts they play through multiple times/what missions they get stuck on, etc." | H | The events and the aggregates name each of the four: where players go, where they stop making progress, what they repeat, which missions and stages they fail or leave. | open |
-| 7.3 | "store this in the codebase in files" | H | The export workflow commits aggregate files under `telemetry/`; a run on real play from the study has produced them. | open |
+| 7.3 | "store this in the codebase in files" | H | The export workflow commits aggregate files under `telemetry/`. The study's scripted sessions prove the export end to end and are kept in their own section; the human sections fill only from people (review 1, item 4). | open |
 | 7.4 | "so that future games can be improved based on this feedback" | H, G, F | At least two readers use the files: G's calibration of the player profiles and F's ranking of references, each with a test on a non-empty file. | open |
-| 7.5 | "this shouldn't be personalized to each user" | H | No account, address, device or free-text field is stored or committed; aggregates need a minimum number of sessions before a game appears; a test checks the wire format and the files for anything personal. The player can turn it off. | open |
+| 7.5 | "this shouldn't be personalized to each user" | H | No account, address, device or free-text field is stored or committed; aggregates need a minimum number of sessions before a game appears; a test checks the wire format and the files for anything personal. The player can turn it off. Nothing a client sent reaches a committed file or a prompt unless it is a member of a closed set the code knows; hostile batches are a test (review 1, items 7 and 27). | open |
 
 ## 8. SubQ
 
@@ -89,7 +89,7 @@ State: `open` (not proved), `part` (some proof, named gap), `done` (proved, evid
 
 | Id | Asked | Owner | Proof | State |
 |---|---|---|---|---|
-| 9.1 | "an incredible bugless, great visually and great mechanically experience for any generated game with minimal required revisions" | all | The last study round on the shipped code: every game finishes generation, every game is completed in the browser, and the count of issues by severity against round A. | open |
+| 9.1 | "an incredible bugless, great visually and great mechanically experience for any generated game with minimal required revisions" | all | The last study round on the shipped code: every game finishes generation, every game is completed in the browser, and the count of issues by severity against round A, on round A's own prompts re-made and its stored bundles replayed on the new build (review 1, item 32). Games published before the round still pass on the new build (item 9). | open |
 | 9.2 | "constantly create MD files documenting what you are doing ... instead of doing it all at the end" | all | `docs/FEEDBACK.md`, the stream docs, `docs/study/`, dated as the work went. | part |
 | 9.3 | "have agents talk to each other so you can preserve all the functionalities" | lead | The rulings in the integration log; the full suite and the open-world acceptance run pass on what ships; games without the new fields behave as before. | part |
 | 9.4 | "everything should be deployed to main and the site at the end" | lead | `main` holds the work, the AWS deploy and the site deploy succeeded, and the live checks in this file were run against them. | open |
