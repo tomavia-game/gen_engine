@@ -15,6 +15,7 @@ import { placeInSentence, type Cond, type Objective, type Rule } from "@gen/spec
 import type { QuestData } from "../data";
 import { Team, type Entity } from "../entity";
 import { COND_IMPLS } from "../logic";
+import { clearSpares, sparedFoe } from "../logic/quests";
 import { gateOpen, type GateSpec } from "../logic/gates";
 import { waveRegions } from "../logic/waves";
 import type { Act, Placement } from "./knowledge";
@@ -299,7 +300,7 @@ export class Planner {
    * applied before the way there is checked, so a detour found on the way (a seal to break,
    * the tool for it) keeps its own words, reason and how line rather than the fight's.
    */
-  hunt(refs: string[], n: number, region = "", purpose = "", say?: (where: string) => string): Plan | null {
+  hunt(refs: string[], n: number, region = "", purpose = "", say?: (where: string) => string, skip?: ReadonlySet<number>): Plan | null {
     const c = this.c;
     // The foes near the player, nearest first. In an open world one across a shut district crossing (a thug in
     // a sealed district) is not the one to send them after while another, live or not yet streamed in, is in reach.
@@ -308,6 +309,7 @@ export class Planner {
       for (const e of this.g.d.state.entities as Entity[]) {
         if (e.kind !== "enemy" || !e.alive || e.gone || e.team !== Team.Hostile) continue;
         if (refs.length && !refs.includes(e.ref)) continue;
+        if (skip?.has(e.id)) continue;
         near.push({ d: Math.hypot(e.x - c.px, e.y - c.py), id: e.id, x: e.x, y: this.g.side ? e.y - e.h / 2 : e.y, ref: e.ref });
       }
       near.sort((a, b) => a.d - b.d || a.id - b.id);
@@ -786,15 +788,25 @@ export class Planner {
       }
       case "clear": {
         const foes = k.regions.get(o.ref)?.enemies.map((e) => e.enemy) ?? [];
+        // A boss a later stage of the mission fights, and what he summons, are not part of this clear
+        // (logic/quests.ts clearSpares): neither counted nor pointed at, so the step does not flip to him.
+        const spare = clearSpares(this.g, q);
+        const skip = new Set<number>();
         let left = 0;
-        if (c.region === o.ref) for (const e of this.g.d.state.entities as Entity[]) if (e.kind === "enemy" && e.alive && !e.gone && e.team === Team.Hostile) left++;
+        if (c.region === o.ref) {
+          for (const e of this.g.d.state.entities as Entity[]) {
+            if (e.kind !== "enemy" || !e.alive || e.gone || e.team !== Team.Hostile) continue;
+            if (sparedFoe(this.g, spare, e)) skip.add(e.id);
+            else left++;
+          }
+        }
         const text = `Defeat every enemy ${inPlace(k.regionName(o.ref))}${left ? ` (${left} left)` : ""}`;
-        const plan = this.hunt(foes, 0, o.ref, "", () => text);
+        const plan = this.hunt(foes, 0, o.ref, "", () => text, skip);
         if (plan) return plan;
-        // A region is clear only once its boss is down too. With the others gone the boss is the
-        // step, said by name: "every enemy" with nobody left to point at tells the player nothing.
+        // Otherwise a region is clear only once its boss is down too. With the others gone the boss is
+        // the step, said by name: "every enemy" with nobody left to point at tells the player nothing.
         const boss = k.regions.get(o.ref)?.boss;
-        const last = boss ? this.fight(boss) : null;
+        const last = boss && !spare.includes(boss) ? this.fight(boss) : null;
         if (last) return last;
         const way = c.region !== o.ref ? this.reachRegion(o.ref, sentence(text)) : null;
         return way ?? { text: sentence(text), reason: "", spot: null };

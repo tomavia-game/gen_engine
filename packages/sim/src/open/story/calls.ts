@@ -13,7 +13,7 @@ import { STORY, type Action, type CallView } from "@gen/spec";
 import type { Entity } from "../../entity";
 import type { Game } from "../../game";
 import { questDef } from "../missions/data";
-import { story } from "./data";
+import { story, type QueuedCall } from "./data";
 
 /** Is this NPC dead: a live entity of theirs is down, or one of their spawns was killed for good? */
 export function npcDead(g: Game, ref: string): boolean {
@@ -47,8 +47,21 @@ export function callAction(g: Game, a: Action): void {
     if (d.heard.includes(key)) return;
     d.heard.push(key);
   }
-  d.queue.push({ from: npc.id, name: npc.name, text: a.text });
+  d.queue.push({ from: npc.id, name: npc.name, text: a.text, ...(key ? { stage: key.slice(0, key.lastIndexOf(":")), tick: g.d.state.tick } : {}) });
   while (d.queue.length > STORY.callQueue) d.queue.shift();
+}
+
+/**
+ * A stage passed (called by the missions system as a stage ends). One that passed in the tick it began
+ * (its goal was already met) was never seen: its begin calls, still waiting in the queue, are dropped rather than played after the fact (issue #73: a boss's
+ * pre-fight call rang after he died, when the clear before it had needed him dead).
+ */
+export function dropBeginCalls(g: Game, quest: string, stage: number): void {
+  const d = story(g);
+  const key = `${quest}:${stage}`;
+  const now = g.d.state.tick;
+  const stale = (c: QueuedCall) => c.stage === key && c.tick === now;
+  if (d.queue.some(stale)) d.queue = d.queue.filter((c) => !stale(c));
 }
 
 /** Seconds a call stays on screen. */

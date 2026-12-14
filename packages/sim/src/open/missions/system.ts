@@ -12,6 +12,7 @@ import { failTexts, missionVehicle } from "./fails";
 import { signalObjective } from "./objectives";
 import { acceptOffer, declineOffer, offerMarkers, offerView, onDialogueEnded, onInteract, tickOffers } from "./offers";
 import { tickPark } from "./park";
+import { dropBeginCalls } from "../story/calls";
 import { abandonMission, beginRecord, failStage, reloadStages, retryStage, tickStages } from "./stages";
 
 export const missionSystem: OpenSystem = {
@@ -24,10 +25,13 @@ export const missionSystem: OpenSystem = {
   },
 
   stage(g, q) {
+    // The stage before this one has just passed: begin calls of a stage that passed the tick it began are dropped.
+    dropBeginCalls(g, q.id, q.stage - 1);
     beginRecord(g, q);
   },
 
   signal(g, type, ref, n) {
+    if (type === "quest_done") dropBeginCalls(g, ref, g.d.quests.find((x) => x.id === ref)?.stage ?? -1);
     if (type === "interact") onInteract(g, ref);
     else if (type === "dialogue_ended") onDialogueEnded(g, ref);
     for (const q of g.d.quests) {
