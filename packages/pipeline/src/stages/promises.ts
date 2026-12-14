@@ -409,6 +409,16 @@ export function promiseNotes(authored: Spec, spec: Spec): string[] {
   return out;
 }
 
+/**
+ * The game as written, minus what the no-fighting promise takes out. What the ladder may not
+ * lose (stages/core.ts) and what the creator is told was "cut to make the game playable"
+ * (stages/changes.ts) are measured from here, so a fight that peace removed is never counted
+ * as part of the request's core or blamed on playability. A game that promised nothing: itself.
+ */
+export function peaceBase(authored: Spec): Spec {
+  return promisedNoFighting(authored) ? peaceFix(false).apply(authored).spec : authored;
+}
+
 /** The peace repair rebuilt the main quest: the opening and the ending are rewritten from the final game. */
 export function restructured(authored: Spec, spec: Spec): boolean {
   return authored.win.kind === "boss" && spec.win.kind !== "boss" && promisesPeace(spec);

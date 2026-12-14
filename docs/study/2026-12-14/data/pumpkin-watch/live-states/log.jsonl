@@ -1,0 +1,215 @@
+{"wall":4569,"kind":"console-warning","text":"[.WebGL-0xcc4010be000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels","tick":0}
+{"wall":8336,"kind":"console-warning","text":"[.WebGL-0xcc4010be000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels","tick":0}
+{"wall":8709,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/08anapf63_vwk.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":0}
+{"wall":8727,"kind":"console-warning","text":"[.WebGL-0xcc4010be000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels","tick":0}
+{"wall":9072,"kind":"console-warning","text":"[.WebGL-0xcc4010be000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)","tick":0}
+{"wall":10301,"kind":"beat","beat":"page","note":"A game in the workshop · gen_engine","shot":"001-page.png","tick":0,"sim":0,"mode":"title","area":"pumpkin_field","pos":[37,66.5],"hp":"100/100","fps":28.9,"renderer":"2d","guide":null,"stage":""}
+{"wall":12030,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/08anapf63_vwk.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":40}
+{"wall":16704,"kind":"beat","beat":"title","note":"STRAW SENTINEL | Survive nine waves of crows, rats and beetles as a living scarecrow until dawn. | YOUR GOAL | Defeat the Thiadoth Vetreir Stag in Pumpkin Field and keep the Lantern Pumpkins safe until dawn. | You are Hollis, a patched scarecrow who wakes at moonrise in Pumpkin Field. Guard the Lantern Pumpkins through nine waves of crows, rats and beetles, and pick upgrades each time you level up from Moon Seeds. Then defeat the Thiadoth Vetreir Stag before dawn. | Press | Enter | to begin","shot":"002-title.png","tick":100,"sim":1.7,"mode":"title","area":"pumpkin_field","pos":[37,66.5],"hp":"100/100","fps":3.1,"renderer":"2d","guide":null,"stage":""}
+{"wall":20093,"kind":"beat","beat":"intro_1","note":"The Thiadoth Vetreir Stag is coming to claim the harvest. Defeat it in Pumpkin Field before dawn. | Press | Enter | to continue | SKIP | Esc","shot":"003-intro_1.png","tick":150,"sim":2.5,"mode":"intro","area":"pumpkin_field","pos":[37,66.5],"hp":"100/100","fps":3.4,"renderer":"2d","guide":null,"stage":""}
+{"wall":21007,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/08anapf63_vwk.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":150}
+{"wall":24078,"kind":"beat","beat":"intro_2","note":"First, talk to Old Tobin at the Old Barn. You start in Pumpkin Field. | Press | Enter | to continue | SKIP | Esc","shot":"004-intro_2.png","tick":215,"sim":3.6,"mode":"intro","area":"pumpkin_field","pos":[37,66.5],"hp":"100/100","fps":3.2,"renderer":"2d","guide":null,"stage":""}
+{"wall":27570,"kind":"beat","beat":"intro_3","note":"If the Lantern Pumpkins go out, the field goes dark. | Press | Enter | to start | SKIP | Esc","shot":"005-intro_3.png","tick":280,"sim":4.7,"mode":"intro","area":"pumpkin_field","pos":[37,66.5],"hp":"100/100","fps":3.2,"renderer":"2d","guide":null,"stage":""}
+{"wall":31526,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/08anapf63_vwk.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":340}
+{"wall":31530,"kind":"dom","finding":{"kind":"truncated","key":"trunc|span \"GUARD THE PUMPKIN FIELD TILL DAWN\"","what":"span \"GUARD THE PUMPKIN FIELD TILL DAWN\" is cut short with an ellipsis (285x15 in 271x15)","rect":{"x":936,"y":80,"w":271,"h":15}},"shot":"006-briefing.png","tick":340}
+{"wall":31530,"kind":"beat","beat":"briefing","note":"Old Tobin | LV 1 | 0 | GUARD THE PUMPKIN FIELD TILL DAWN | Talk to Old Tobin in Pumpkin Field. | H | Use | WASD | to walk. | YOUR GOAL | Defeat the Thiadoth Vetreir Stag in Pumpkin Field and keep the Lantern Pumpkins safe until dawn. | FIRST | Talk to Old Tobin in Pumpkin Field. | Enter | close · | H | what now?","shot":"006-briefing.png","tick":340,"sim":5.7,"mode":"playing","area":"pumpkin_field","pos":[37,66.5],"hp":"100/100","fps":2.9,"renderer":"2d","guide":{"text":"Talk to Old Tobin in Pumpkin Field.","how":"","why":"","target":{"area":"pumpkin_field","x":33.5,"y":63.5,"label":"Old Tobin","entity":2}},"stage":"guard_the_field#0 0/1"}
+{"wall":35627,"kind":"beat","beat":"first_play","note":"Talk to Old Tobin in Pumpkin Field.","shot":"007-first_play.png","tick":395,"sim":6.6,"mode":"playing","area":"pumpkin_field","pos":[37,66.5],"hp":"100/100","fps":3.1,"renderer":"2d","guide":{"text":"Talk to Old Tobin in Pumpkin Field.","how":"","why":"","target":{"area":"pumpkin_field","x":33.5,"y":63.5,"label":"Old Tobin","entity":2}},"stage":"guard_the_field#0 0/1"}
+{"wall":36445,"kind":"state","file":"/home/user/gen_engine/study-runs/a/pumpkin-watch/states/start.json","shape":"study","label":"the start of play, past the title and intro","quest":"","stage":0,"loaded":{"seed":1019838583,"tick":2,"area":"pumpkin_field"}}
+{"wall":36445,"kind":"injected","what":"start from state /home/user/gen_engine/study-runs/a/pumpkin-watch/states/start.json: loaded \"the start of play, past the title and intro\" (play, tick 2, pumpkin_field)","tick":445}
+{"wall":40027,"kind":"beat","beat":"state_start","note":"loaded \"the start of play, past the title and intro\" (play, tick 2, pumpkin_field)","shot":"008-state_start.png","tick":32,"sim":0.5,"mode":"playing","area":"pumpkin_field","pos":[37,66.5],"hp":"100/100","fps":3.5,"renderer":"2d","guide":{"text":"Talk to Old Tobin in Pumpkin Field.","how":"","why":"","target":{"area":"pumpkin_field","x":33.5,"y":63.5,"label":"Old Tobin","entity":2}},"stage":"guard_the_field#0 0/1"}
+{"wall":40890,"kind":"event","tick":1,"t":"object","id":13,"ref":"pumpkin_field_door_o11","type":"door","state":"open","x":37.5,"y":56.5}
+{"wall":40890,"kind":"event","tick":131,"t":"dialogue","state":"open","id":"intro"}
+{"wall":40890,"kind":"event","tick":301,"t":"quest","quest":"guard_the_field","state":"started","text":"Talk to Old Tobin in Pumpkin Field."}
+{"wall":40890,"kind":"event","tick":301,"t":"banner","text":"Pumpkin Field","sub":"Pumpkin Field: Guard the Lantern Pumpkins from crows, beetles and rats."}
+{"wall":40890,"kind":"event","tick":301,"t":"hint","about":"move","text":"Use {move} to walk."}
+{"wall":43036,"kind":"beat","beat":"quest_started","note":"guard_the_field: Talk to Old Tobin in Pumpkin Field.","shot":"009-quest_started.png","tick":87,"sim":1.4,"mode":"playing","area":"pumpkin_field","pos":[37,66.5],"hp":"100/100","fps":3.7,"renderer":"2d","guide":{"text":"Talk to Old Tobin in Pumpkin Field.","how":"","why":"","target":{"area":"pumpkin_field","x":33.5,"y":63.5,"label":"Old Tobin","entity":2}},"stage":"guard_the_field#0 0/1"}
+{"wall":45711,"kind":"event","tick":130,"t":"hint","about":"interact","text":"Press {interact} to rest at the Harvest Fire."}
+{"wall":47879,"kind":"event","tick":178,"t":"toast","text":"Guard the Lantern Pumpkins. Waves are coming."}
+{"wall":47879,"kind":"event","tick":178,"t":"quest","quest":"guard_the_field","state":"advanced","text":"Survive 5 waves in Pumpkin Field (0 of 5)."}
+{"wall":47879,"kind":"event","tick":178,"t":"dialogue","state":"open","id":"old_tobin_talk"}
+{"wall":47879,"kind":"event","tick":178,"t":"dialogue","state":"node","id":"old_tobin_talk"}
+{"wall":47879,"kind":"event","tick":178,"t":"banner","text":"The night deepens. Crow Nests rise.","sub":""}
+{"wall":47879,"kind":"event","tick":178,"t":"quest","quest":"guard_the_field","state":"advanced","text":"Survive 1 wave in Pumpkin Field."}
+{"wall":49399,"kind":"beat","beat":"quest_advanced","note":"guard_the_field: Survive 5 waves in Pumpkin Field (0 of 5).","shot":"010-quest_advanced.png","tick":207,"sim":3.5,"mode":"dialogue","area":"pumpkin_field","pos":[33.7,63.3],"hp":"100/100","fps":3.7,"renderer":"2d","guide":{"text":"Survive 1 wave in Pumpkin Field.","how":"","why":"","target":{"area":"pumpkin_field","x":37.5,"y":30.5,"label":"the arena"}},"stage":"guard_the_field#2 0/1"}
+{"wall":49693,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/08anapf63_vwk.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":237}
+{"wall":51404,"kind":"beat","beat":"quest_advanced","note":"guard_the_field: Survive 1 wave in Pumpkin Field.","shot":"011-quest_advanced.png","tick":237,"sim":4,"mode":"dialogue","area":"pumpkin_field","pos":[33.7,63.3],"hp":"100/100","fps":3.7,"renderer":"2d","guide":{"text":"Survive 1 wave in Pumpkin Field.","how":"","why":"","target":{"area":"pumpkin_field","x":37.5,"y":30.5,"label":"the arena"}},"stage":"guard_the_field#2 0/1"}
+{"wall":53521,"kind":"beat","beat":"dialogue","note":"Old Tobin: Lad, survive until the end of the night. Guard the 3 Lantern Pumpkins in the Pumpkin Field until dawn. They keep the dark away.","shot":"012-dialogue.png","tick":272,"sim":4.5,"mode":"dialogue","area":"pumpkin_field","pos":[33.7,63.3],"hp":"100/100","fps":3.4,"renderer":"2d","guide":{"text":"Survive 1 wave in Pumpkin Field.","how":"","why":"","target":{"area":"pumpkin_field","x":37.5,"y":30.5,"label":"the arena"}},"stage":"guard_the_field#2 0/1"}
+{"wall":55309,"kind":"event","tick":303,"t":"dialogue","state":"node","id":"old_tobin_talk"}
+{"wall":56647,"kind":"beat","beat":"dialogue","note":"Old Tobin: Crows, beetles and rats will come in waves. Pick up Moon Seeds to grow stronger. You are tougher than you look, lad.","shot":"013-dialogue.png","tick":332,"sim":5.5,"mode":"dialogue","area":"pumpkin_field","pos":[33.7,63.3],"hp":"100/100","fps":3.2,"renderer":"2d","guide":{"text":"Survive 1 wave in Pumpkin Field.","how":"","why":"","target":{"area":"pumpkin_field","x":37.5,"y":30.5,"label":"the arena"}},"stage":"guard_the_field#2 0/1"}
+{"wall":58451,"kind":"event","tick":358,"t":"dialogue","state":"node","id":"old_tobin_talk"}
+{"wall":60556,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/08anapf63_vwk.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":387}
+{"wall":60560,"kind":"beat","beat":"dialogue","note":"Hollis: I will guard the field.","shot":"014-dialogue.png","tick":387,"sim":6.5,"mode":"dialogue","area":"pumpkin_field","pos":[33.7,63.3],"hp":"100/100","fps":2.9,"renderer":"2d","guide":{"text":"Survive 1 wave in Pumpkin Field.","how":"","why":"","target":{"area":"pumpkin_field","x":37.5,"y":30.5,"label":"the arena"}},"stage":"guard_the_field#2 0/1"}
+{"wall":62762,"kind":"event","tick":413,"t":"dialogue","state":"node","id":"old_tobin_talk"}
+{"wall":65498,"kind":"beat","beat":"dialogue","note":"Old Tobin: If a Lantern Pumpkin falls, the field goes dark. Keep moving between the rows. Stay safe, lad.","shot":"015-dialogue.png","tick":447,"sim":7.5,"mode":"dialogue","area":"pumpkin_field","pos":[33.7,63.3],"hp":"100/100","fps":2.7,"renderer":"2d","guide":{"text":"Survive 1 wave in Pumpkin Field.","how":"","why":"","target":{"area":"pumpkin_field","x":37.5,"y":30.5,"label":"the arena"}},"stage":"guard_the_field#2 0/1"}
+{"wall":67929,"kind":"event","tick":488,"t":"dialogue","state":"close","id":"old_tobin_talk"}
+{"wall":75343,"kind":"event","tick":649,"t":"object","id":13,"ref":"pumpkin_field_door_o11","type":"door","state":"close","x":37.5,"y":56.5}
+{"wall":75343,"kind":"event","tick":649,"t":"boss","ref":"harvest_moon_stag","state":"intro","phase":1,"bark":"I am the Thiadoth Vetreir Stag. I take the last harvest. My charge is a straight line, so step aside when I lower my antlers!"}
+{"wall":75343,"kind":"event","tick":649,"t":"banner","text":"Thiadoth Vetreir Stag","sub":"Lord of the Last Furrow"}
+{"wall":76418,"kind":"beat","beat":"boss_harvest_moon_stag","note":"I am the Thiadoth Vetreir Stag. I take the last harvest. My charge is a straight line, so step aside when I lower my antlers!","shot":"016-boss_harvest_moon_stag.png","tick":662,"sim":11,"mode":"playing","area":"pumpkin_field","pos":[36.4,53.7],"hp":"100/100","fps":3.6,"renderer":"2d","guide":{"text":"Survive 1 wave in Pumpkin Field.","how":"","why":"","target":null},"stage":"guard_the_field#2 0/1"}
+{"wall":81313,"kind":"event","tick":739,"t":"wave","n":1,"of":9,"state":"start"}
+{"wall":83456,"kind":"beat","beat":"wave_1_of_9","note":"","shot":"017-wave_1_of_9.png","tick":767,"sim":12.8,"mode":"playing","area":"pumpkin_field","pos":[43.1,52.2],"hp":"100/100","fps":3.4,"renderer":"2d","guide":{"text":"Survive 1 wave in Pumpkin Field.","how":"","why":"","target":null},"stage":"guard_the_field#2 0/1"}
+{"wall":86341,"kind":"event","tick":795,"t":"hint","about":"attack","text":"The Straw Darts fires at the nearest enemy on its own."}
+{"wall":86341,"kind":"event","tick":812,"t":"hit","target":17,"source":1,"dmg":12,"x":45.91301451418814,"y":47.14737380280362,"crit":false,"element":"none","killed":true}
+{"wall":86341,"kind":"enemy","tick":812,"t":"death","id":17,"ref":"field_rat","x":45.91301451418814,"y":47.14737380280362}
+{"wall":86341,"kind":"event","tick":836,"t":"hit","target":22,"source":1,"dmg":12,"x":45.907189101609184,"y":46.90000822622282,"crit":false,"element":"none","killed":true}
+{"wall":86341,"kind":"enemy","tick":836,"t":"death","id":22,"ref":"field_rat","x":45.907189101609184,"y":46.90000822622282}
+{"wall":89311,"kind":"event","tick":856,"t":"hit","target":21,"source":1,"dmg":12,"x":47.07147386136089,"y":47.71184764729833,"crit":false,"element":"none","killed":true}
+{"wall":89311,"kind":"enemy","tick":856,"t":"death","id":21,"ref":"field_rat","x":47.07147386136089,"y":47.71184764729833}
+{"wall":89311,"kind":"event","tick":881,"t":"hit","target":23,"source":1,"dmg":12,"x":47.10507128958086,"y":47.90301572416783,"crit":false,"element":"none","killed":true}
+{"wall":89311,"kind":"enemy","tick":881,"t":"death","id":23,"ref":"field_rat","x":47.10507128958086,"y":47.90301572416783}
+{"wall":94170,"kind":"event","tick":956,"t":"hit","target":15,"source":1,"dmg":12,"x":46.665441580123286,"y":41.93213533011188,"crit":false,"element":"none","killed":true}
+{"wall":94170,"kind":"enemy","tick":956,"t":"death","id":15,"ref":"gourd_mite","x":46.665441580123286,"y":41.93213533011188}
+{"wall":109843,"kind":"beat","beat":"what_now","note":"LV 1 | 0 | GUARD THE PUMPKIN FIELD TILL DAWN | Survive 1 wave in Pumpkin Field. | H | WAVE 1 / 9 | 1 left | THIADOTH VETREIR STAG | Lord of the Last Furrow | WHAT NOW? | H | or | Esc | back to the game | YOUR GOAL | Defeat the Thiadoth Vetreir Stag in Pumpkin Field and keep the Lantern Pumpkins safe until dawn. | NEXT | Survive 1 wave in Pumpkin Field. | KEYBOARD AND MOUSE | Move | WASD | Arrows | Interact | E | Pause | Esc | BACK TO THE GAME","shot":"018-what_now.png","tick":1217,"sim":20.3,"mode":"playing","area":"pumpkin_field","pos":[44.4,39.5],"hp":"100/100","fps":3.2,"renderer":"2d","guide":{"text":"Survive 1 wave in Pumpkin Field.","how":"","why":"","target":null},"stage":"guard_the_field#2 0/1"}
+{"wall":110703,"kind":"console-warning","text":"The resource https://gen-engine-ten.vercel.app/_next/static/immutable/chunks/08anapf63_vwk.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.","tick":1217}
+{"wall":115369,"kind":"event","tick":1269,"t":"hit","target":40,"source":1,"dmg":12,"x":44.455771372532105,"y":37.96805338739036,"crit":false,"element":"none","killed":true}
+{"wall":115369,"kind":"enemy","tick":1269,"t":"death","id":40,"ref":"field_rat","x":44.455771372532105,"y":37.96805338739036}
+{"wall":115369,"kind":"event","tick":1296,"t":"hit","target":16,"source":1,"dmg":12,"x":46.624028600641395,"y":39.45191128812642,"crit":false,"element":"none","killed":true}
+{"wall":115369,"kind":"enemy","tick":1296,"t":"death","id":16,"ref":"field_rat","x":46.624028600641395,"y":39.45191128812642}
+{"wall":115369,"kind":"event","tick":1296,"t":"wave","n":1,"of":9,"state":"cleared"}
+{"wall":115369,"kind":"event","tick":1296,"t":"banner","text":"The Thiadoth Vetreir Stag arrives. Dodge its charges.","sub":""}
+{"wall":115369,"kind":"event","tick":1296,"t":"quest","quest":"guard_the_field","state":"advanced","text":"Defeat the Thiadoth Vetreir Stag in Pumpkin Field."}
+{"wall":117035,"kind":"beat","beat":"quest_advanced","note":"guard_the_field: Defeat the Thiadoth Vetreir Stag in Pumpkin Field.","shot":"019-quest_advanced.png","tick":1307,"sim":21.8,"mode":"playing","area":"pumpkin_field","pos":[44.4,43.2],"hp":"100/100","fps":3.4,"renderer":"2d","guide":{"text":"Defeat the Thiadoth Vetreir Stag in Pumpkin Field.","how":"","why":"","target":{"area":"pumpkin_field","x":44.075938926466094,"y":35.6,"label":"the Thiadoth Vetreir Stag","entity":14}},"stage":"guard_the_field#3 0/1"}
+{"wall":119932,"kind":"event","tick":1382,"t":"hit","target":39,"source":1,"dmg":12,"x":44.47843711698143,"y":37.54396965830265,"crit":false,"element":"none","killed":true}
+{"wall":119932,"kind":"enemy","tick":1382,"t":"death","id":39,"ref":"field_rat","x":44.47843711698143,"y":37.54396965830265}
+{"wall":127513,"kind":"event","tick":1513,"t":"wave","n":2,"of":9,"state":"start"}
+{"wall":129019,"kind":"beat","beat":"wave_2_of_9","note":"","shot":"020-wave_2_of_9.png","tick":1527,"sim":25.4,"mode":"playing","area":"pumpkin_field","pos":[45.1,40.8],"hp":"100/100","fps":3.5,"renderer":"2d","guide":{"text":"Defeat the Thiadoth Vetreir Stag in Pumpkin Field.","how":"","why":"","target":{"area":"pumpkin_field","x":44.432235995152844,"y":35.6,"label":"the Thiadoth Vetreir Stag","entity":14}},"stage":"guard_the_field#3 0/1"}
+{"wall":129294,"kind":"event","tick":1531,"t":"hit","target":57,"source":1,"dmg":12,"x":42.775,"y":37.8,"crit":false,"element":"none","killed":true}
+{"wall":129294,"kind":"enemy","tick":1531,"t":"death","id":57,"ref":"field_rat","x":42.775,"y":37.8}
+{"wall":129294,"kind":"event","tick":1545,"t":"hit","target":58,"source":1,"dmg":24,"x":42.58334476614958,"y":37.8,"crit":true,"element":"none","killed":true}
+{"wall":129294,"kind":"enemy","tick":1545,"t":"death","id":58,"ref":"field_rat","x":42.58334476614958,"y":37.8}
+{"wall":129294,"kind":"event","tick":1545,"t":"levelup","level":2}
+{"wall":131033,"kind":"beat","beat":"levelup","note":"level 2: light_feet, ember_heart, sharp_straw","shot":"021-levelup.png","tick":1557,"sim":25.9,"mode":"levelup","area":"pumpkin_field","pos":[44.2,39.9],"hp":"100/100","fps":3.5,"renderer":"2d","guide":{"text":"Defeat the Thiadoth Vetreir Stag in Pumpkin Field.","how":"","why":"","target":{"area":"pumpkin_field","x":44.432235995152844,"y":35.6,"label":"the Thiadoth Vetreir Stag","entity":14}},"stage":"guard_the_field#3 0/1"}
+{"wall":134103,"kind":"event","tick":1603,"t":"upgrade","id":"light_feet"}
+{"wall":137976,"kind":"event","tick":1671,"t":"hit","target":64,"source":1,"dmg":12,"x":43.45771999663705,"y":42.29642970849952,"crit":false,"element":"none","killed":true}
+{"wall":137976,"kind":"enemy","tick":1671,"t":"death","id":64,"ref":"gourd_mite","x":43.45771999663705,"y":42.29642970849952}
+{"wall":149719,"kind":"beat","beat":"periodic","note":"Defeat the Thiadoth Vetreir Stag in Pumpkin Field.","shot":"022-periodic.png","tick":1892,"sim":31.5,"mode":"playing","area":"pumpkin_field","pos":[50.1,39.2],"hp":"100/100","fps":3.6,"renderer":"2d","guide":{"text":"Defeat the Thiadoth Vetreir Stag in Pumpkin Field.","how":"","why":"","target":{"area":"pumpkin_field","x":44.46955600887753,"y":35.6,"label":"the Thiadoth Vetreir Stag","entity":14}},"stage":"guard_the_field#3 0/1"}
+{"wall":150396,"kind":"event","tick":1905,"t":"player_hurt","dmg":15,"x":50.11369335558623,"y":39.24806316065845}
+{"wall":156174,"kind":"event","tick":1969,"t":"player_hurt","dmg":15,"x":49.21950758492952,"y":37.81447382525249}
+{"wall":163400,"kind":"event","tick":2121,"t":"hit","target":130,"source":1,"dmg":12,"x":49.36463917741163,"y":36.86616591959155,"crit":false,"element":"none","killed":true}
+{"wall":163400,"kind":"enemy","tick":2121,"t":"death","id":130,"ref":"field_rat","x":49.36463917741163,"y":36.86616591959155}
+{"wall":165300,"kind":"event","tick":2153,"t":"hit","target":129,"source":1,"dmg":12,"x":47.775,"y":33.8,"crit":false,"element":"none","killed":true}
+{"wall":165300,"kind":"enemy","tick":2153,"t":"death","id":129,"ref":"field_rat","x":47.775,"y":33.8}
+{"wall":169662,"kind":"event","tick":2239,"t":"hit","target":65,"source":1,"dmg":12,"x":52.28581100264847,"y":32.6790569701144,"crit":false,"element":"none","killed":true}
+{"wall":169662,"kind":"enemy","tick":2239,"t":"death","id":65,"ref":"field_rat","x":52.28581100264847,"y":32.6790569701144}
+{"wall":173316,"kind":"event","tick":2261,"t":"player_hurt","dmg":15,"x":51.47047250634515,"y":35.50660617626728}
+{"wall":176375,"kind":"event","tick":2323,"t":"hit","target":66,"source":1,"dmg":24,"x":46.53238934884712,"y":35.29800836783027,"crit":true,"element":"none","killed":true}
+{"wall":176375,"kind":"enemy","tick":2323,"t":"death","id":66,"ref":"gourd_mite","x":46.53238934884712,"y":35.29800836783027}
+{"wall":176375,"kind":"event","tick":2359,"t":"boss","ref":"harvest_moon_stag","state":"phase","phase":2,"bark":"My hooves shake the ground. Dash through the gaps in the shockwaves!"}
+{"wall":176375,"kind":"event","tick":2359,"t":"banner","text":"The Thiadoth Vetreir Stag is enraged. Dash through the gaps.","sub":""}
+{"wall":178079,"kind":"beat","beat":"boss_phase","note":"harvest_moon_stag phase 2: My hooves shake the ground. Dash through the gaps in the shockwaves!","shot":"023-boss_phase.png","tick":2367,"sim":39.5,"mode":"playing","area":"pumpkin_field","pos":[47.2,37.7],"hp":"55/100","fps":2.7,"renderer":"2d","guide":{"text":"Defeat the Thiadoth Vetreir Stag in Pumpkin Field.","how":"","why":"","target":{"area":"pumpkin_field","x":45.2,"y":35.55885266709381,"label":"the Thiadoth Vetreir Stag","entity":14}},"stage":"guard_the_field#3 0/1"}
+{"wall":201895,"kind":"event","tick":2773,"t":"player_hurt","dmg":15,"x":45.87579565472751,"y":38.505506965565466}
+{"wall":206641,"kind":"event","tick":2827,"t":"pickup","item":"moon_seed","n":1,"x":46.28228184072714,"y":35.80155376824768}
+{"wall":206641,"kind":"event","tick":2835,"t":"player_hurt","dmg":15,"x":45.89679977968686,"y":35.84423446415385}
+{"wall":211440,"kind":"event","tick":2895,"t":"player_hurt","dmg":15,"x":46.04376443532973,"y":35.852269694024464}
+{"wall":215452,"kind":"event","tick":2955,"t":"player_hurt","dmg":15,"x":46.195764184953646,"y":35.85513356640867}
+{"wall":215452,"kind":"player","tick":2955,"t":"death","id":1,"ref":"player","x":46.195764184953646,"y":35.85513356640867}
+{"wall":217825,"kind":"beat","beat":"death","note":"The Lantern Pumpkins went dark and the night closed in before dawn. Stay near the pumpkins and dodge the Stag's charges inside the crowd.","shot":"024-death.png","tick":2987,"sim":49.8,"mode":"dead","area":"pumpkin_field","pos":[46.2,35.9],"hp":"0/100","fps":3,"renderer":"2d","guide":{"text":"Defeat the Thiadoth Vetreir Stag in Pumpkin Field.","how":"","why":"","target":{"area":"pumpkin_field","x":45.2,"y":35.6,"label":"the Thiadoth Vetreir Stag","entity":14}},"stage":"guard_the_field#3 0/1"}
+{"wall":221091,"kind":"event","tick":3028,"t":"object","id":13,"ref":"pumpkin_field_door_o11","type":"door","state":"open","x":37.5,"y":56.5}
+{"wall":221091,"kind":"event","tick":3028,"t":"respawn","x":37,"y":66.5}
+{"wall":232798,"kind":"event","tick":3218,"t":"object","id":13,"ref":"pumpkin_field_door_o11","type":"door","state":"close","x":37.5,"y":56.5}
+{"wall":232798,"kind":"event","tick":3218,"t":"boss","ref":"harvest_moon_stag","state":"intro","phase":1,"bark":"I am the Thiadoth Vetreir Stag. I take the last harvest. My charge is a straight line, so step aside when I lower my antlers!"}
+{"wall":232798,"kind":"event","tick":3218,"t":"banner","text":"Thiadoth Vetreir Stag","sub":"Lord of the Last Furrow"}
+{"wall":242847,"kind":"event","tick":3416,"t":"pickup","item":"moon_seed","n":1,"x":42.80960960015041,"y":38.55563773715677}
+{"wall":259100,"kind":"beat","beat":"pause_menu","note":"the Thiadoth Vetreir Stag | 15 m | LV 2 | 2 | GUARD THE PUMPKIN FIELD TILL DAWN | Defeat the Thiadoth Vetreir Stag in Pumpkin Field. | H | WAVE 2 / 9 | 1 left | THIADOTH VETREIR STAG | Lord of the Last Furrow | PAUSED | Esc | resume | YOUR GOAL | Defeat the Thiadoth Vetreir Stag in Pumpkin Field and keep the Lantern Pumpkins safe until dawn. | NEXT | Defeat the Thiadoth Vetreir Stag in Pumpkin Field. | RESUME | RESTART | MUSIC | 80 | EFFECTS | 80 | KEYBOARD AND MOUSE | Move | WASD | Arrows | Interact | E | Pause | Esc","shot":"025-pause_menu.png","tick":3632,"sim":60.5,"mode":"playing","area":"pumpkin_field","pos":[39.8,41.9],"hp":"100/100","fps":2.6,"renderer":"2d","guide":{"text":"Defeat the Thiadoth Vetreir Stag in Pumpkin Field.","how":"","why":"","target":{"area":"pumpkin_field","x":37.56225478028916,"y":25.72720390175311,"label":"the Thiadoth Vetreir Stag","entity":14}},"stage":"guard_the_field#3 0/1"}
+{"wall":264346,"kind":"state","file":"/home/user/gen_engine/study-runs/a/pumpkin-watch/states/boss-harvest_moon_stag.json","shape":"study","label":"harvest_moon_stag appears","quest":"","stage":0,"loaded":{"seed":1019838583,"tick":140,"area":"pumpkin_field"}}
+{"wall":264346,"kind":"injected","what":"start from state /home/user/gen_engine/study-runs/a/pumpkin-watch/states/boss-harvest_moon_stag.json: loaded \"harvest_moon_stag appears\" (play, tick 140, pumpkin_field)","tick":3697}
+{"wall":267544,"kind":"beat","beat":"state_boss-harvest_moon_stag","note":"loaded \"harvest_moon_stag appears\" (play, tick 140, pumpkin_field)","shot":"026-state_boss-harvest_moon_stag.png","tick":155,"sim":2.6,"mode":"playing","area":"pumpkin_field","pos":[36.3,53.5],"hp":"100/100","fps":2.4,"renderer":"2d","guide":{"text":"Survive 1 wave in Pumpkin Field.","how":"","why":"","target":null},"stage":"guard_the_field#2 0/1"}
+{"wall":271673,"kind":"event","tick":230,"t":"wave","n":1,"of":9,"state":"start"}
+{"wall":271673,"kind":"event","tick":260,"t":"hint","about":"attack","text":"The Straw Darts fires at the nearest enemy on its own."}
+{"wall":279738,"kind":"event","tick":366,"t":"hit","target":17,"source":1,"dmg":12,"x":46.19832398964308,"y":46.91839310178218,"crit":false,"element":"none","killed":true}
+{"wall":279738,"kind":"enemy","tick":366,"t":"death","id":17,"ref":"field_rat","x":46.19832398964308,"y":46.91839310178218}
+{"wall":279738,"kind":"event","tick":389,"t":"hit","target":21,"source":1,"dmg":12,"x":45.96779642002674,"y":46.60699130469312,"crit":false,"element":"none","killed":true}
+{"wall":279738,"kind":"enemy","tick":389,"t":"death","id":21,"ref":"field_rat","x":45.96779642002674,"y":46.60699130469312}
+{"wall":284146,"kind":"event","tick":412,"t":"hit","target":23,"source":1,"dmg":12,"x":46.406508517506545,"y":46.01361551737729,"crit":false,"element":"none","killed":true}
+{"wall":284147,"kind":"enemy","tick":412,"t":"death","id":23,"ref":"field_rat","x":46.406508517506545,"y":46.01361551737729}
+{"wall":284147,"kind":"event","tick":432,"t":"hit","target":22,"source":1,"dmg":12,"x":47.19268571357474,"y":46.049943949321786,"crit":false,"element":"none","killed":true}
+{"wall":284147,"kind":"enemy","tick":432,"t":"death","id":22,"ref":"field_rat","x":47.19268571357474,"y":46.049943949321786}
+{"wall":284147,"kind":"event","tick":442,"t":"pickup","item":"moon_seed","n":1,"x":46.92572733138539,"y":45.76675317251307}
+{"wall":286987,"kind":"event","tick":485,"t":"hit","target":15,"source":1,"dmg":12,"x":44.3672006715897,"y":43.65989645609617,"crit":false,"element":"none","killed":true}
+{"wall":286987,"kind":"enemy","tick":485,"t":"death","id":15,"ref":"gourd_mite","x":44.3672006715897,"y":43.65989645609617}
+{"wall":289838,"kind":"event","tick":516,"t":"pickup","item":"moon_seed","n":1,"x":45.05175312008157,"y":43.32669100185061}
+{"wall":292008,"kind":"event","tick":566,"t":"hit","target":16,"source":1,"dmg":12,"x":52.82318074430584,"y":37.4110499043786,"crit":false,"element":"none","killed":true}
+{"wall":292008,"kind":"enemy","tick":566,"t":"death","id":16,"ref":"field_rat","x":52.82318074430584,"y":37.4110499043786}
+{"wall":292008,"kind":"event","tick":566,"t":"wave","n":1,"of":9,"state":"cleared"}
+{"wall":292008,"kind":"event","tick":566,"t":"banner","text":"The Thiadoth Vetreir Stag arrives. Dodge its charges.","sub":""}
+{"wall":292008,"kind":"event","tick":566,"t":"quest","quest":"guard_the_field","state":"advanced","text":"Defeat the Thiadoth Vetreir Stag in Pumpkin Field."}
+{"wall":294642,"kind":"beat","beat":"quest_advanced","note":"guard_the_field: Defeat the Thiadoth Vetreir Stag in Pumpkin Field.","shot":"027-quest_advanced.png","tick":600,"sim":10,"mode":"playing","area":"pumpkin_field","pos":[50.1,37.1],"hp":"100/100","fps":3.5,"renderer":"2d","guide":{"text":"Defeat the Thiadoth Vetreir Stag in Pumpkin Field.","how":"","why":"","target":{"area":"pumpkin_field","x":42.403604573571116,"y":34.3362137232358,"label":"the Thiadoth Vetreir Stag","entity":14}},"stage":"guard_the_field#3 0/1"}
+{"wall":297707,"kind":"event","tick":643,"t":"player_hurt","dmg":15,"x":52.55787517273766,"y":34.449743882979284}
+{"wall":300253,"kind":"event","tick":684,"t":"hit","target":20,"source":1,"dmg":24,"x":59.415256832161866,"y":30.01901470905612,"crit":true,"element":"none","killed":true}
+{"wall":300253,"kind":"enemy","tick":684,"t":"death","id":20,"ref":"field_rat","x":59.415256832161866,"y":30.01901470905612}
+{"wall":310050,"kind":"event","tick":787,"t":"wave","n":2,"of":9,"state":"start"}
+{"wall":313327,"kind":"event","tick":875,"t":"hit","target":19,"source":1,"dmg":12,"x":58.314425181235734,"y":31.71574507875646,"crit":false,"element":"none","killed":true}
+{"wall":313327,"kind":"enemy","tick":875,"t":"death","id":19,"ref":"field_rat","x":58.314425181235734,"y":31.71574507875646}
+{"wall":313327,"kind":"event","tick":889,"t":"player_hurt","dmg":15,"x":51.80147186257614,"y":33.50049338612402}
+{"wall":313327,"kind":"event","tick":904,"t":"hit","target":18,"source":1,"dmg":12,"x":58.59188065619651,"y":31.484373175669226,"crit":false,"element":"none","killed":true}
+{"wall":313327,"kind":"enemy","tick":904,"t":"death","id":18,"ref":"field_rat","x":58.59188065619651,"y":31.484373175669226}
+{"wall":317706,"kind":"event","tick":964,"t":"player_hurt","dmg":15,"x":50.35,"y":32.65635749720349}
+{"wall":319315,"kind":"event","tick":1001,"t":"hit","target":82,"source":1,"dmg":12,"x":49.25870098181738,"y":36.55064757225653,"crit":false,"element":"none","killed":true}
+{"wall":319315,"kind":"enemy","tick":1001,"t":"death","id":82,"ref":"gourd_mite","x":49.25870098181738,"y":36.55064757225653}
+{"wall":319315,"kind":"event","tick":1001,"t":"levelup","level":2}
+{"wall":320308,"kind":"beat","beat":"levelup","note":"level 2: seed_sense, more_darts, thick_burlap","shot":"028-levelup.png","tick":1010,"sim":16.8,"mode":"levelup","area":"pumpkin_field","pos":[50.4,33.8],"hp":"55/100","fps":3.4,"renderer":"2d","guide":{"text":"Defeat the Thiadoth Vetreir Stag in Pumpkin Field.","how":"","why":"","target":{"area":"pumpkin_field","x":45.2,"y":35.513377230690615,"label":"the Thiadoth Vetreir Stag","entity":14}},"stage":"guard_the_field#3 0/1"}
+{"wall":323433,"kind":"event","tick":1036,"t":"upgrade","id":"seed_sense"}
+{"wall":329592,"kind":"event","tick":1162,"t":"hit","target":138,"source":1,"dmg":12,"x":46.304500842744034,"y":32.91590435699196,"crit":false,"element":"none","killed":true}
+{"wall":329593,"kind":"enemy","tick":1162,"t":"death","id":138,"ref":"field_rat","x":46.304500842744034,"y":32.91590435699196}
+{"wall":334319,"kind":"event","tick":1253,"t":"hit","target":137,"source":1,"dmg":12,"x":45.99875330417731,"y":37.064218205777955,"crit":false,"element":"none","killed":true}
+{"wall":334319,"kind":"enemy","tick":1253,"t":"death","id":137,"ref":"field_rat","x":45.99875330417731,"y":37.064218205777955}
+{"wall":338951,"kind":"event","tick":1265,"t":"player_hurt","dmg":15,"x":44.35,"y":36.85071492922024}
+{"wall":338951,"kind":"event","tick":1342,"t":"player_hurt","dmg":15,"x":44.326190476190476,"y":40.0127982763934}
+{"wall":342511,"kind":"event","tick":1404,"t":"player_hurt","dmg":15,"x":44.350100000000005,"y":36.928571428571395}
+{"wall":347106,"kind":"event","tick":1473,"t":"hit","target":83,"source":1,"dmg":12,"x":45.51278051660817,"y":37.51461479839348,"crit":false,"element":"none","killed":true}
+{"wall":347106,"kind":"enemy","tick":1473,"t":"death","id":83,"ref":"field_rat","x":45.51278051660817,"y":37.51461479839348}
+{"wall":349345,"kind":"event","tick":1500,"t":"hit","target":191,"source":1,"dmg":12,"x":42.404261462037994,"y":36.408524584255446,"crit":false,"element":"none","killed":true}
+{"wall":349345,"kind":"enemy","tick":1500,"t":"death","id":191,"ref":"field_rat","x":42.404261462037994,"y":36.408524584255446}
+{"wall":352788,"kind":"event","tick":1545,"t":"player_hurt","dmg":15,"x":46.819848480983644,"y":36.8951190506557}
+{"wall":352788,"kind":"player","tick":1545,"t":"death","id":1,"ref":"player","x":46.819848480983644,"y":36.8951190506557}
+{"wall":352788,"kind":"event","tick":1561,"t":"object","id":13,"ref":"pumpkin_field_door_o11","type":"door","state":"open","x":37.5,"y":56.5}
+{"wall":352788,"kind":"event","tick":1561,"t":"respawn","x":37,"y":66.5}
+{"wall":354807,"kind":"beat","beat":"respawn","note":"respawned at 37.0,66.5 (was at 45.6,38.1)","shot":"029-respawn.png","tick":1595,"sim":26.6,"mode":"playing","area":"pumpkin_field","pos":[37,66.9],"hp":"100/100","fps":3.8,"renderer":"2d","guide":{"text":"Defeat the Thiadoth Vetreir Stag in Pumpkin Field.","how":"","why":"","target":{"area":"pumpkin_field","x":37.5,"y":21.5,"label":"the Thiadoth Vetreir Stag","entity":14}},"stage":"guard_the_field#3 0/1"}
+{"wall":366306,"kind":"event","tick":1792,"t":"object","id":13,"ref":"pumpkin_field_door_o11","type":"door","state":"close","x":37.5,"y":56.5}
+{"wall":366307,"kind":"event","tick":1792,"t":"boss","ref":"harvest_moon_stag","state":"intro","phase":1,"bark":"I am the Thiadoth Vetreir Stag. I take the last harvest. My charge is a straight line, so step aside when I lower my antlers!"}
+{"wall":366307,"kind":"event","tick":1792,"t":"banner","text":"Thiadoth Vetreir Stag","sub":"Lord of the Last Furrow"}
+{"wall":382082,"kind":"beat","beat":"periodic","note":"Defeat the Thiadoth Vetreir Stag in Pumpkin Field.","shot":"030-periodic.png","tick":2040,"sim":34,"mode":"playing","area":"pumpkin_field","pos":[38.9,35.8],"hp":"100/100","fps":4,"renderer":"2d","guide":{"text":"Defeat the Thiadoth Vetreir Stag in Pumpkin Field.","how":"","why":"","target":{"area":"pumpkin_field","x":37.502355270397686,"y":24.318048139533143,"label":"the Thiadoth Vetreir Stag","entity":14}},"stage":"guard_the_field#3 0/1"}
+{"wall":382419,"kind":"event","tick":2067,"t":"hit","target":200,"source":1,"dmg":12,"x":39.96299067245629,"y":28.10667125840516,"crit":false,"element":"none","killed":true}
+{"wall":382419,"kind":"enemy","tick":2067,"t":"death","id":200,"ref":"field_rat","x":39.96299067245629,"y":28.10667125840516}
+{"wall":384862,"kind":"event","tick":2084,"t":"hit","target":199,"source":1,"dmg":12,"x":40.160601580948686,"y":27.823887985355597,"crit":false,"element":"none","killed":true}
+{"wall":384862,"kind":"enemy","tick":2084,"t":"death","id":199,"ref":"field_rat","x":40.160601580948686,"y":27.823887985355597}
+{"wall":389230,"kind":"event","tick":2145,"t":"pickup","item":"moon_seed","n":1,"x":39.50065552667911,"y":28.692638499803472}
+{"wall":389230,"kind":"event","tick":2153,"t":"player_hurt","dmg":15,"x":38.68345237791572,"y":28.64057722744712}
+{"wall":393951,"kind":"event","tick":2239,"t":"player_hurt","dmg":15,"x":38.6962865677258,"y":25.59249650849918}
+{"wall":399540,"kind":"event","tick":2357,"t":"player_hurt","dmg":15,"x":41.888055240133646,"y":28.479522647349988}
+{"wall":404162,"kind":"event","tick":2416,"t":"hit","target":84,"source":1,"dmg":12,"x":38.55623811779207,"y":26.64481102493699,"crit":false,"element":"none","killed":true}
+{"wall":404162,"kind":"enemy","tick":2416,"t":"death","id":84,"ref":"gourd_mite","x":38.55623811779207,"y":26.64481102493699}
+{"wall":404162,"kind":"event","tick":2438,"t":"pickup","item":"moon_seed","n":1,"x":38.55623811779207,"y":26.64481102493699}
+{"wall":410652,"kind":"event","tick":2531,"t":"player_hurt","dmg":15,"x":43.75423297092165,"y":30.863721448492864}
+{"wall":417665,"kind":"event","tick":2647,"t":"hit","target":265,"source":1,"dmg":24,"x":41.68043830814162,"y":32.524612677216645,"crit":true,"element":"none","killed":true}
+{"wall":417665,"kind":"enemy","tick":2647,"t":"death","id":265,"ref":"field_rat","x":41.68043830814162,"y":32.524612677216645}
+{"wall":417665,"kind":"event","tick":2672,"t":"hit","target":264,"source":1,"dmg":12,"x":42.09490724429551,"y":32.42144936512098,"crit":false,"element":"none","killed":true}
+{"wall":417665,"kind":"enemy","tick":2672,"t":"death","id":264,"ref":"field_rat","x":42.09490724429551,"y":32.42144936512098}
+{"wall":424874,"kind":"event","tick":2772,"t":"player_hurt","dmg":15,"x":41.08213745035224,"y":25.234154355919554}
+{"wall":429055,"kind":"event","tick":2832,"t":"player_hurt","dmg":15,"x":42.09122318049696,"y":25.75627141770238}
+{"wall":432045,"kind":"event","tick":2892,"t":"player_hurt","dmg":15,"x":42.09122318049696,"y":24.370027772083173}
+{"wall":432046,"kind":"player","tick":2892,"t":"death","id":1,"ref":"player","x":42.09122318049696,"y":24.370027772083173}
+{"wall":434195,"kind":"beat","beat":"death","note":"The Lantern Pumpkins went dark and the night closed in before dawn. Stay near the pumpkins and dodge the Stag's charges inside the crowd.","shot":"031-death.png","tick":2930,"sim":48.8,"mode":"dead","area":"pumpkin_field","pos":[42.1,24.4],"hp":"0/100","fps":2.8,"renderer":"2d","guide":{"text":"Defeat the Thiadoth Vetreir Stag in Pumpkin Field.","how":"","why":"","target":{"area":"pumpkin_field","x":41.91931804677345,"y":24.4,"label":"the Thiadoth Vetreir Stag","entity":14}},"stage":"guard_the_field#3 0/1"}
+{"wall":437646,"kind":"event","tick":2981,"t":"object","id":13,"ref":"pumpkin_field_door_o11","type":"door","state":"open","x":37.5,"y":56.5}
+{"wall":437646,"kind":"event","tick":2981,"t":"respawn","x":37,"y":66.5}
+{"wall":449973,"kind":"event","tick":3186,"t":"object","id":13,"ref":"pumpkin_field_door_o11","type":"door","state":"close","x":37.5,"y":56.5}
+{"wall":449973,"kind":"event","tick":3186,"t":"boss","ref":"harvest_moon_stag","state":"intro","phase":1,"bark":"I am the Thiadoth Vetreir Stag. I take the last harvest. My charge is a straight line, so step aside when I lower my antlers!"}
+{"wall":449973,"kind":"event","tick":3186,"t":"banner","text":"Thiadoth Vetreir Stag","sub":"Lord of the Last Furrow"}
+{"wall":456906,"kind":"event","tick":3346,"t":"wave","n":3,"of":9,"state":"start"}
+{"wall":458557,"kind":"beat","beat":"wave_3_of_9","note":"","shot":"032-wave_3_of_9.png","tick":3350,"sim":55.8,"mode":"playing","area":"pumpkin_field","pos":[35.5,41.9],"hp":"100/100","fps":3.5,"renderer":"2d","guide":{"text":"Defeat the Thiadoth Vetreir Stag in Pumpkin Field.","how":"","why":"","target":{"area":"pumpkin_field","x":37.197655168243095,"y":22.54979302685904,"label":"the Thiadoth Vetreir Stag","entity":14}},"stage":"guard_the_field#3 0/1"}
+{"wall":461068,"kind":"event","tick":3400,"t":"hit","target":281,"source":1,"dmg":12,"x":33.9645728601564,"y":33.30614740885537,"crit":false,"element":"none","killed":true}
+{"wall":461068,"kind":"enemy","tick":3400,"t":"death","id":281,"ref":"field_rat","x":33.9645728601564,"y":33.30614740885537}
+{"wall":461068,"kind":"event","tick":3422,"t":"hit","target":304,"source":1,"dmg":12,"x":33.245758408704006,"y":31.98751052210937,"crit":false,"element":"none","killed":true}
+{"wall":461068,"kind":"enemy","tick":3422,"t":"death","id":304,"ref":"field_rat","x":33.245758408704006,"y":31.98751052210937}
+{"wall":463632,"kind":"event","tick":3435,"t":"hit","target":302,"source":1,"dmg":12,"x":34.58659032770822,"y":33.04732933246281,"crit":false,"element":"none","killed":true}
+{"wall":463633,"kind":"enemy","tick":3435,"t":"death","id":302,"ref":"field_rat","x":34.58659032770822,"y":33.04732933246281}
+{"wall":463633,"kind":"event","tick":3453,"t":"hit","target":303,"source":1,"dmg":12,"x":34.4459202570566,"y":33.779732248208155,"crit":false,"element":"none","killed":true}
+{"wall":463633,"kind":"enemy","tick":3453,"t":"death","id":303,"ref":"field_rat","x":34.4459202570566,"y":33.779732248208155}
+{"wall":465829,"kind":"event","tick":3491,"t":"hit","target":283,"source":1,"dmg":12,"x":34.09058232137539,"y":32.426424989072366,"crit":false,"element":"none","killed":true}
+{"wall":465829,"kind":"enemy","tick":3491,"t":"death","id":283,"ref":"gourd_mite","x":34.09058232137539,"y":32.426424989072366}
+{"wall":465829,"kind":"event","tick":3501,"t":"player_hurt","dmg":15,"x":37.03627705848554,"y":32.00257216912021}
+{"wall":472661,"kind":"event","tick":3619,"t":"player_hurt","dmg":15,"x":40.13564213380174,"y":25.922262404762492}
+{"wall":480220,"kind":"event","tick":3719,"t":"hit","target":282,"source":1,"dmg":24,"x":32.99445283396279,"y":30.384257053543433,"crit":true,"element":"none","killed":true}
+{"wall":480220,"kind":"enemy","tick":3719,"t":"death","id":282,"ref":"gourd_mite","x":32.99445283396279,"y":30.384257053543433}
+{"wall":488477,"kind":"beat","beat":"periodic","note":"Defeat the Thiadoth Vetreir Stag in Pumpkin Field.","shot":"033-periodic.png","tick":3840,"sim":64,"mode":"playing","area":"pumpkin_field","pos":[42.6,32.8],"hp":"70/100","fps":2.9,"renderer":"2d","guide":{"text":"Defeat the Thiadoth Vetreir Stag in Pumpkin Field.","how":"","why":"","target":{"area":"pumpkin_field","x":43.39609690905799,"y":34.52608640215933,"label":"the Thiadoth Vetreir Stag","entity":14}},"stage":"guard_the_field#3 0/1"}
+{"wall":489297,"kind":"event","tick":3794,"t":"pickup","item":"moon_seed","n":1,"x":41.39530308839752,"y":32.041307349890886}

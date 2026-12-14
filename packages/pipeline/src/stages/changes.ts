@@ -10,7 +10,7 @@
  */
 import type { GameSpec } from "@gen/spec";
 import { castLines, fightLines, lockLines, placeLines, questStepLines, renameLines, type NameChange } from "./changes-lost";
-import { promiseNotes, unmet } from "./promises";
+import { peaceBase, promiseNotes, unmet } from "./promises";
 
 const MAX = 12;
 const list = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
@@ -22,6 +22,10 @@ export function creatorChanges(authored: GameSpec, spec: GameSpec, extra: { rena
   // "You asked for X; the game has Y, because Z." (stages/promises.ts).
   const out: string[] = promiseNotes(authored, spec);
   out.push(...renameLines(extra.renamed ?? [], spec));
+  // Everything below says what the ladder cut "to make the game playable". In a game that
+  // promised no fighting, the fights went for the promise (the note above names them), so the
+  // comparison starts from the written game without them.
+  authored = peaceBase(authored);
   const regions = authored.regions.filter((r) => !spec.regions.some((x) => x.id === r.id)).map((r) => r.name);
   if (regions.length) out.push(`${regions.length === 1 ? "A place was" : "Places were"} cut to make the game playable: ${list(regions)}.`);
   // What a kept place lost (its jumps, hazards, climbs, locked doors) and the locks opened are said once, by
