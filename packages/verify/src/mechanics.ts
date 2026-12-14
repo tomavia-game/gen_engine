@@ -1,0 +1,539 @@
+/**
+ * Promises about mechanics (issue #50): sentences a player reads that state something the game does
+ * not do. Models write items, conversations and descriptions from the plan, in parallel with the
+ * story; nothing held a line like "Take this Book Shield" against who actually gives the shield.
+ * Each detector reads one kind of promise against the spec (and, for enemies, the built world when
+ * one is given) and returns the sentence, why it is false, and, where the spec knows the truth, the
+ * sentence that replaces it. The pipeline's text pass (`@gen/pipeline` text/mechanics.ts) applies
+ * them: the replacement where there is one, else the sentence goes. Never a new mechanic.
+ *
+ * Detectors (the `kind` of a hit):
+ * - `gift`: a character's line hands over an item ("Take this Book Shield", "Then I give you a Dart
+ *   Pistol") that nothing of that character gives;
+ * - `source`: an item's text names a giver, seller, place or foe that is not where it comes from ("A
+ *   gift from the Tide Crew at Pier Nine"), or a giver for something the player starts with;
+ * - `kill`: "kill / defeat <person>" for a character the engine never fights (an NPC, not a boss);
+ * - `ability`: "you get / learn <ability>" for one the player starts with, or one nothing in the game
+ *   uses (climbing in an open world with no roofs and no climbing gate);
+ * - `guard`: a line that loses or guards an object the game never lets fall (no defend stage on it):
+ *   "The Lantern Pumpkins went dark";
+ * - `enemy`: a line naming an enemy kind the game never places (spec lists; a region's own intro and
+ *   banners against what the built world spawns there, when the world is given);
+ * - `effect`: an item text claiming an effect its kind cannot have: experience from an item (the engine
+ *   grants it only for kills), cooking with no recipe that cooks it;
+ * - `buy`: "buy" for an item nobody sells, or in a mission's own text for an item that mission gives.
+ *
+ * Pure and deterministic. The detectors are narrow on purpose: they must stay quiet on the fixtures
+ * and on the stored smoke results unless the line really is false.
+ */
+import { splitSentences, type BuiltWorld, type GameSpec, type Item } from "@gen/spec";
+import { itemsNamed, nameForms } from "./promises";
+import { namesPhrase, readableText } from "./text";
+import { forEachActionList } from "./view";
+import { openEnemies } from "./open/presence";
+
+type Spec = GameSpec;
+
+export type MechanicKind = "gift" | "source" | "kill" | "ability" | "guard" | "enemy" | "effect" | "buy";
+
+export interface MechanicHit {
+  kind: MechanicKind;
+  path: string;
+  /** The whole line. */
+  text: string;
+  /** The false sentence, exactly as it appears in `text`. */
+  sentence: string;
+  /** What is false, in plain words (for the report). */
+  why: string;
+  /** The sentence that replaces it when the spec knows the truth; absent: the sentence is dropped. */
+  replace?: string;
+  /** For a goal or quest description: a clause that can be cut and keep the rest of the sentence. */
+  clause?: string;
+}
+
+const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const names = (spec: Spec, text: string, list: readonly { id: string; name: string }[]) =>
+  list.filter((x) => x.name.trim().length >= 3 && nameForms(x.name).some((f) => namesPhrase(text, f)));
+const the = (name: string) => (/^the\s/i.test(name) ? `the${name.slice(3)}` : /['’]s\b/.test(name) || /^[A-Z][a-z]+$/.test(name) ? name : `the ${name}`);
+const theCap = (name: string) => { const t = the(name); return t.charAt(0).toUpperCase() + t.slice(1); };
+const regionName = (spec: Spec, id: string) => spec.regions.find((r) => r.id === id)?.name ?? "";
+const placeName = (spec: Spec, id: string) => spec.regions.find((r) => r.id === id)?.name ?? spec.regions.flatMap((r) => r.landmarks).find((l) => l.id === id)?.name ?? "";
+
+/** Titles that do not name a person on their own ("Doc Ilsa" is not "Doc"). */
+const TITLES = new Set(["doc", "doctor", "old", "young", "captain", "sergeant", "officer", "mama", "papa", "uncle", "aunt", "granny", "grandpa", "mister", "miss", "lady", "lord", "sir", "madam", "father", "mother", "brother", "sister", "keeper", "master", "chief", "boss", "big", "little", "the"]);
+
+/** Characters a sentence names, by full name or by a first name that no other character shares ("Maggie" for "Maggie Doyle"). */
+function people(spec: Spec, text: string): Spec["npcs"] {
+  const first = (n: string) => { const w = n.trim().split(/\s+/); return w.length > 1 && w[0]!.length >= 4 && !TITLES.has(w[0]!.toLowerCase()) ? w[0]! : ""; };
+  return spec.npcs.filter((n) => {
+    if (n.name.trim().length < 3) return false;
+    if (namesPhrase(text, n.name)) return true;
+    const f = first(n.name);
+    return !!f && spec.npcs.filter((m) => first(m.name) === f).length === 1 && new RegExp(`\\b${esc(f)}\\b(?!\\s+[A-Z])`).test(text);
+  });
+}
+
+/** Who says a line: the NPC of a dialogue node, a call, a bark. "" when not a character's line. */
+function speakerOf(spec: Spec, path: string): string {
+  let m = /^dialogues\[(\d+)\]\.nodes\[(\d+)\]\.text$/.exec(path);
+  if (m) {
+    const d = spec.dialogues[Number(m[1])];
+    const n = d?.nodes[Number(m[2])];
+    if (!d || !n || n.who === "player" || n.who === "narrator") return "";
+    return spec.npcs.find((x) => x.id === n.who)?.id ?? spec.npcs.find((x) => x.dialogue === d.id)?.id ?? "";
+  }
+  if ((m = /^npcs\[(\d+)\]\.barks\[\d+\]\.text$/.exec(path))) return spec.npcs[Number(m[1])]?.id ?? "";
+  if ((m = /^(.*)\[(\d+)\]\.text$/.exec(path))) {
+    const list = getList(spec, m[1]!);
+    const a = list?.[Number(m[2])];
+    if (a && a.do === "call") return a.ref;
+  }
+  return "";
+}
+
+function getList(spec: Spec, path: string): { do: string; ref: string }[] | undefined {
+  let found: { do: string; ref: string }[] | undefined;
+  forEachActionList(spec, (arr, p) => { if (p === path) found = arr as { do: string; ref: string }[]; });
+  return found;
+}
+
+/* --------------------------------------------------------------- sources */
+
+export interface Source {
+  kind: "start" | "chest" | "giver" | "shop" | "drop" | "craft" | "reward" | "world";
+  /** Who: an NPC, boss, enemy or creature id ("" when none). */
+  who: string;
+  /** Region ids and landmark ids where it is had ("" entries dropped). */
+  where: string[];
+  price?: number;
+  /** A foe a mission that gives it is about: the item may be said to come from it, but it is not where it is had. */
+  soft?: boolean;
+}
+
+const gives = (a: { do: string; ref: string }, item: string) => (a.do === "give_item" || a.do === "spawn_item") && a.ref === item;
+
+/** Everything the spec says gives the player `item`, with who and where. */
+export function sourcesOf(spec: Spec, item: string): Source[] {
+  const out: Source[] = [];
+  const it = spec.items.find((i) => i.id === item);
+  const npcAt = (id: string) => { const n = spec.npcs.find((x) => x.id === id); return n ? [n.region, n.at].filter(Boolean) : []; };
+  if (spec.player.items.some((x) => x.item === item)) out.push({ kind: "start", who: "", where: [] });
+  if (it?.kind === "weapon" && it.ref && [spec.player.primary, spec.player.secondary, spec.player.special].includes(it.ref)) out.push({ kind: "start", who: "", where: [] });
+  for (const r of spec.regions) for (const b of r.beats) if ((b.beat === "treasure" || b.beat === "secret") && b.ref === item) out.push({ kind: "chest", who: "", where: [r.id] });
+  for (const o of spec.objects) if (o.item === item) out.push({ kind: "chest", who: "", where: [o.region, o.at].filter(Boolean) });
+  for (const n of spec.npcs) for (const e of n.shop) if (e.item === item) out.push({ kind: "shop", who: n.id, where: npcAt(n.id), price: e.price });
+  for (const d of spec.dialogues) {
+    const owner = spec.npcs.find((n) => n.dialogue === d.id);
+    if (d.nodes.some((n) => [...n.do, ...n.choices.flatMap((c) => c.do)].some((a) => gives(a, item)))) out.push({ kind: "giver", who: owner?.id ?? "", where: owner ? npcAt(owner.id) : [] });
+  }
+  for (const q of spec.quests) {
+    const all = [...q.rewards, ...q.stages.flatMap((s) => [...s.then, ...(s.begin ?? [])])];
+    if (!all.some((a) => gives(a, item))) continue;
+    const giver = q.mission?.giver || q.stages.map((s) => s.objective).find((o) => o.type === "talk" && spec.npcs.some((n) => n.id === o.ref))?.ref || "";
+    const spawnAt = all.filter((a) => a.do === "spawn_item" && a.ref === item).map((a) => (a as { at?: string }).at ?? "").filter(Boolean);
+    // A mission's reward is handed over by its giver; who it is about (a defeat stage) is a source too ("take it from the Golem").
+    const foes = q.stages.filter((s) => s.objective.type === "defeat" || s.objective.type === "chase").map((s) => s.objective.ref);
+    // Where the quest goes is where it is won: its stage places, and the landmarks of a region it reaches ("Won by clearing Red Mesa Camp").
+    const goes = q.stages.flatMap((s) => [s.objective.ref, s.objective.to]).flatMap((x) => [x, ...(spec.regions.find((r) => r.id === x)?.landmarks.map((l) => l.id) ?? [])]);
+    out.push({ kind: giver ? "giver" : "reward", who: giver, where: [...(giver ? npcAt(giver) : []), ...spawnAt, ...goes].filter((x) => placeName(spec, x)) });
+    for (const f of foes) out.push({ kind: "drop", who: f, where: [], soft: true });
+  }
+  for (const r of spec.rules) {
+    if (!r.do.some((a) => gives(a, item))) continue;
+    // A rule on a flag a character's conversation sets, or on the end of that conversation, is that character's gift.
+    const who = r.on === "flag_set" ? flagSetter(spec, r.ref) : r.on === "dialogue_ended" ? spec.npcs.find((n) => n.dialogue === r.ref)?.id ?? "" : r.on === "interact" ? spec.npcs.find((n) => n.id === r.ref)?.id ?? "" : "";
+    out.push({ kind: who ? "giver" : "reward", who, where: r.on === "enter_region" || r.on === "enter_landmark" ? [r.ref] : who ? npcAt(who) : [] });
+  }
+  for (const b of spec.bosses) if (b.drops.some((d) => d.item === item)) out.push({ kind: "drop", who: b.id, where: spec.regions.filter((r) => r.boss === b.id).map((r) => r.id) });
+  for (const e of spec.enemies) if (e.drops.some((d) => d.item === item && d.chance > 0)) out.push({ kind: "drop", who: e.id, where: spec.regions.filter((r) => r.enemies.some((m) => m.enemy === e.id)).map((r) => r.id) });
+  for (const c of spec.creatures ?? []) if (c.drops.some((d) => d.item === item) || c.gives === item) out.push({ kind: "drop", who: c.id, where: c.regions });
+  for (const r of spec.recipes ?? []) if (r.item === item) out.push({ kind: "craft", who: "", where: [] });
+  for (const b of spec.blocks ?? []) if (b.drops.some((d) => d.item === item)) out.push({ kind: "world", who: "", where: [] });
+  if (spec.open?.explore?.loot?.includes(item) || spec.open?.explore?.collectible === item) out.push({ kind: "world", who: "", where: [] });
+  for (const b of spec.behaviors) for (const s of b.states) for (const st of [...s.enter, ...s.tick]) if (st.do === "give_item" && st.ref === item) out.push({ kind: "world", who: "", where: [] });
+  return out;
+}
+
+/** The character whose conversation sets a flag ("" when none or several). */
+function flagSetter(spec: Spec, flag: string): string {
+  const who = new Set<string>();
+  for (const d of spec.dialogues) if (d.nodes.some((n) => [...n.do, ...n.choices.flatMap((c) => c.do)].some((a) => a.do === "set_flag" && a.ref === flag))) {
+    const npc = spec.npcs.find((n) => n.dialogue === d.id);
+    if (npc) who.add(npc.id);
+  }
+  return who.size === 1 ? [...who][0]! : "";
+}
+
+/** One plain sentence saying where the item comes from, when the spec has one clear answer; "" otherwise. */
+export function sourceLine(spec: Spec, item: string): string {
+  const src = sourcesOf(spec, item).filter((s) => !s.soft);
+  if (src.some((s) => s.kind === "start")) return "You start with it.";
+  const one = <T>(xs: T[]) => (xs.length === 1 ? xs[0] : undefined);
+  const npcName = (id: string) => spec.npcs.find((n) => n.id === id)?.name ?? "";
+  const shop = one(src.filter((s) => s.kind === "shop" && (s.price ?? 0) > 0));
+  const giver = one(src.filter((s) => s.kind === "giver" && s.who));
+  const chests = src.filter((s) => s.kind === "chest");
+  const where = (s: Source) => { const r = s.where.map((w) => regionName(spec, w)).find(Boolean); return r ? ` in ${r.replace(/^The /, "the ")}` : ""; };
+  if (src.length === 1 && giver) return `${npcName(giver.who)} gives it to you${where(giver)}.`;
+  if (src.length === 1 && shop) return `Buy it from ${npcName(shop.who)}${where(shop)}.`;
+  const chestRegions = [...new Set(chests.flatMap((c) => c.where.map((w) => regionName(spec, w)).filter(Boolean).slice(0, 1)))];
+  if (chests.length === src.length && chestRegions.length === 1) return `Find it in a chest in ${chestRegions[0]!.replace(/^The /, "the ")}.`;
+  const boss = one(src.filter((s) => s.kind === "drop" && spec.bosses.some((b) => b.id === s.who)));
+  if (src.length === 1 && boss) return `${theCap(spec.bosses.find((b) => b.id === boss.who)!.name)} drops it.`;
+  return "";
+}
+
+/* ----------------------------------------------------------- detectors */
+
+const ALL_KINDS: ReadonlySet<Item["kind"]> = new Set(["ability", "key", "quest", "upgrade", "weapon", "armor", "tool", "heal", "consumable", "ammo", "food", "material", "collectible", "note", "vehicle", "blueprint", "block", "seed", "currency"] as Item["kind"][]);
+
+/** Lines a character says that hand something over. */
+const GIFT = /\b(?:take (?:this|these)|here,? (?:take|have)|have (?:this|these)|(?:i|i'll|i will|i'd|i can|i'm going to|i am going to|then i|and i) give you|this is for you|here(?:'s| is) (?:a|an|the|your|my|some))\b/i;
+
+/** Everything a character gives: their dialogue, the missions they give, stages about talking to them, rules on their conversation. */
+export function givenBy(spec: Spec, npc: string): Set<string> {
+  const out = new Set<string>();
+  const n = spec.npcs.find((x) => x.id === npc);
+  const add = (acts: readonly { do: string; ref: string }[]) => { for (const a of acts) if (a.do === "give_item" || a.do === "spawn_item" || a.do === "give_vehicle") out.add(a.ref); };
+  const d = n ? spec.dialogues.find((x) => x.id === n.dialogue) : undefined;
+  if (d) for (const nd of d.nodes) { add(nd.do); for (const c of nd.choices) add(c.do); }
+  for (const q of spec.quests) {
+    // A mission they give, or a quest that sends the player to them (a talk, a delivery to them): its rewards are handed over by them.
+    const about = q.mission?.giver === npc || (!q.mission && q.stages.some((s) => (s.objective.type === "talk" && s.objective.ref === npc) || (s.objective.type === "deliver" && s.objective.to === npc)));
+    if (about) { add(q.rewards); for (const s of q.stages) { add(s.then); add(s.begin ?? []); } }
+    else for (const s of q.stages) if ((s.objective.type === "talk" && s.objective.ref === npc) || (s.objective.type === "deliver" && s.objective.to === npc)) add(s.then);
+  }
+  for (const r of spec.rules) if ((r.on === "dialogue_ended" && d && r.ref === d.id) || (r.on === "interact" && r.ref === npc) || (r.on === "flag_set" && flagSetter(spec, r.ref) === npc)) add(r.do);
+  for (const e of n?.shop ?? []) if (e.price === 0) out.add(e.item);
+  return out;
+}
+
+function giftHits(spec: Spec): MechanicHit[] {
+  const out: MechanicHit[] = [];
+  for (const s of readableText(spec)) {
+    const who = speakerOf(spec, s.path);
+    if (!who) continue;
+    const given = givenBy(spec, who);
+    // A call inside a mission speaks for that mission: what it gives counts as handed over.
+    const qm = /^quests\[(\d+)\]\./.exec(s.path);
+    const q = qm ? spec.quests[Number(qm[1])] : undefined;
+    if (q) for (const a of [...q.rewards, ...q.stages.flatMap((st) => [...st.then, ...(st.begin ?? [])])]) if (a.do === "give_item" || a.do === "spawn_item" || a.do === "give_vehicle") given.add(a.ref);
+    const name = spec.npcs.find((n) => n.id === who)?.name ?? who;
+    for (const sent of splitSentences(s.text)) {
+      const m = GIFT.exec(sent);
+      if (!m) continue;
+      // Only what follows the words that hand it over ("Bring me 5 Shells and I will give you a Heart Charm": the charm).
+      const items = itemsNamed(spec, sent.slice(m.index), ALL_KINDS).filter((it) => it.kind !== "currency" && it.id !== spec.progression.currency);
+      const bad = items.filter((it) => !given.has(it.id));
+      if (!bad.length || bad.length < items.length) continue;
+      const it = bad[0]!;
+      const line = sourceLine(spec, it.id);
+      out.push({ kind: "gift", path: s.path, text: s.text, sentence: sent, why: `${name} hands over ${it.name}, but nothing of ${name}'s gives it${line ? ` (${line.replace(/\.$/, "").replace(/^./, (c) => c.toLowerCase())})` : ""}` });
+    }
+  }
+  return out;
+}
+
+/** Words in an item's text that say where it comes from. */
+const ACQUIRE = /\b(?:(?:buy|find|get|take|grab|collect|earn|win|loot)s? (?:it|them|one|more|these|this)|(?:gives|hands) (?:it|them)|gives you (?:it|them|this|one)|a gift from|drops (?:it|them)|take (?:it|them) from|(?:it|they) comes? from)\b|^(?:(?:it|they)(?:'s| is| are| was| were)?\s+)?(?:bought|sold|found|dropped|given|won|earned|kept|hidden|looted)\b/i;
+
+/** A sentence cut where it stops being about where the thing comes from: "Find them all, or trade them to Gabby Gull". */
+const clauses = (sent: string) => sent.split(/,|;|\s(?:or|and then|then|after|when|if|once|so|before|until|unless)\s|\sto (?!you\b)|\sfor (?!\d)/i).map((c) => c.trim()).filter(Boolean);
+
+function sourceHits(spec: Spec): MechanicHit[] {
+  const out: MechanicHit[] = [];
+  spec.items.forEach((it, ii) => {
+    if (!it.desc.trim() || it.kind === "currency" || it.id === spec.progression.currency) return;
+    const src = sourcesOf(spec, it.id);
+    if (!src.length) return; // unobtainable: item.unobtainable and the older promise check say so
+    const start = src.some((s) => s.kind === "start");
+    const unknownPlace = src.some((s) => s.kind === "world" || s.kind === "craft" || s.kind === "reward" && !s.where.length);
+    const whoOk = new Set(src.map((s) => s.who).filter(Boolean));
+    // A faction is a source through its members and the characters who belong to it.
+    const factionOk = new Set((spec.factions ?? []).filter((f) => f.members.some((m) => whoOk.has(m)) || spec.npcs.some((n) => whoOk.has(n.id) && n.faction === f.id)).map((f) => f.id));
+    const placesOk = new Set<string>();
+    for (const s of src) for (const w of s.where) {
+      placesOk.add(w);
+      const r = spec.regions.find((x) => x.landmarks.some((l) => l.id === w));
+      if (r) placesOk.add(r.id);
+    }
+    for (const s of src) if (s.who) { const n = spec.npcs.find((x) => x.id === s.who); if (n) { placesOk.add(n.region); if (n.at) placesOk.add(n.at); } }
+    // Where in a region a treasure beat's chest stands is the generator's: any landmark of that region may be named.
+    const landmark = (id: string) => spec.regions.some((r) => r.landmarks.some((l) => l.id === id));
+    for (const s of src) if (s.where.length && !s.where.some(landmark) && !s.who) for (const r of spec.regions) if (s.where.includes(r.id)) for (const l of r.landmarks) placesOk.add(l.id);
+    const path = `items[${ii}].desc`;
+    for (const sent of splitSentences(it.desc)) {
+      const part = clauses(sent).find((c) => ACQUIRE.test(c));
+      if (!part) continue;
+      const replace = sourceLine(spec, it.id) || undefined;
+      // Something the player starts with is not handed over later ("Doc Ilsa gives it to you after your first story mission").
+      if (start && (/\b(?:gives|gave|a gift)\b[^.]*\bafter\b|\bafter your first\b/i.test(sent) || (/\b(?:gives (?:it|them)|gave (?:it|them)|a gift from)\b/i.test(sent) && people(spec, sent).length > 0))) {
+        out.push({ kind: "source", path, text: it.desc, sentence: sent, why: `says ${it.name} is given later, but the player starts with it`, replace: "You start with it." });
+        continue;
+      }
+      const wrongWho = [
+        ...people(spec, part).filter((n) => !whoOk.has(n.id)).map((n) => n.name),
+        ...names(spec, part, spec.bosses).filter((b) => !whoOk.has(b.id)).map((b) => b.name),
+        ...names(spec, part, spec.enemies).filter((e) => !whoOk.has(e.id)).map((e) => e.name),
+        ...names(spec, part, spec.factions ?? []).filter((f) => !factionOk.has(f.id)).map((f) => f.name),
+      ];
+      const places = [...spec.regions.map((r) => ({ id: r.id, name: r.name })), ...spec.regions.flatMap((r) => r.landmarks.map((l) => ({ id: l.id, name: l.name })))];
+      // A place is checked only when every source has a known place, and only names no person in the sentence already covers.
+      // A name shared by a region and its landmark ("Lantern Graves", "Lantern Grave") is right when either is.
+      const same = (a: string, b: string) => nameForms(a).some((f) => namesPhrase(b, f)) || nameForms(b).some((f) => namesPhrase(a, f));
+      const okNames = places.filter((p) => placesOk.has(p.id)).map((p) => p.name);
+      const wrongWhere = unknownPlace ? [] : names(spec, part, places).filter((p) => !placesOk.has(p.id) && !okNames.some((n) => same(n, p.name)) && !wrongWho.some((w) => namesPhrase(w, p.name) || namesPhrase(p.name, w))).map((p) => p.name);
+      const noChest = /\b(?:in (?:a |the )?chests?|from chests)\b/i.test(part) && !src.some((s) => s.kind === "chest") && !unknownPlace;
+      if (!wrongWho.length && !wrongWhere.length && !noChest) continue;
+      const said = [...wrongWho, ...wrongWhere].map((n) => `"${n}"`).join(", ") || "a chest";
+      const truth = start ? "the player starts with it" : replace ? replace.replace(/\.$/, "").replace(/^./, (c) => c.toLowerCase()) : "it does not come from there";
+      out.push({ kind: "source", path, text: it.desc, sentence: sent, why: `names ${said} as where ${it.name} comes from, but ${truth}`, ...(start ? { replace: "You start with it." } : replace ? { replace } : {}) });
+    }
+  });
+  return out;
+}
+
+function killHits(spec: Spec): MechanicHit[] {
+  const out: MechanicHit[] = [];
+  // Characters the engine never fights: NPCs with no boss or enemy of the same name.
+  const fought = [...spec.bosses.map((b) => b.name), ...spec.enemies.map((e) => e.name)];
+  const people = spec.npcs.filter((n) => n.name.trim().length >= 3 && !fought.some((f) => namesPhrase(f, n.name) || namesPhrase(n.name, f)));
+  if (!people.length) return out;
+  const paths = readableText(spec).filter((s) => /^(?:quests\[\d+\]\.(?:desc|stages\[\d+\]\.text)|text\.(?:goal|intro\[\d+\])|meta\.(?:tagline|synopsis)|dialogues\[\d+\]\.nodes\[\d+\]\.text)$/.test(s.path));
+  for (const s of paths) for (const sent of splitSentences(s.text)) {
+    for (const n of people) {
+      // "beat Brix's Dock Bruisers" is a fight with Brix's men, not with Brix.
+      const re = new RegExp(`\\b(?:kill|defeat|beat|slay|take down|take out|finish off|shoot|murder|fight|gun down)\\s+(?:the\\s+)?${esc(n.name)}\\b(?!['’]s?\\b)`, "i");
+      const m = re.exec(sent);
+      if (!m) continue;
+      const clause = new RegExp(`,?\\s*(?:and|then)\\s+${esc(m[0])}[^,.;]*`, "i").exec(sent)?.[0];
+      out.push({ kind: "kill", path: s.path, text: s.text, sentence: sent, why: `asks to ${m[0].trim().replace(/^\w+/, (w) => w.toLowerCase())}, but ${n.name} is never fought: no boss or enemy is ${n.name}`, ...(clause ? { clause } : {}) });
+      break;
+    }
+  }
+  return out;
+}
+
+/** Abilities nothing in the game needs, where the spec can tell (an open world's climbing needs roofs or a gate). */
+function unusedAbility(spec: Spec, a: string): boolean {
+  const gated = [...spec.regions.flatMap((r) => r.connections.map((c) => c.gate)), ...spec.objects.map((o) => o.gate), ...spec.quests.flatMap((q) => q.mission?.requires ?? [])]
+    .some((g) => !!g && g.kind === "ability" && g.ref === a);
+  if (gated) return false;
+  if (spec.open && a === "climb") return (spec.open.explore?.roofs ?? 0) === 0;
+  return false;
+}
+
+const LEARN = /\b(?:you (?:get|gain|learn|earn|unlock|receive|pick up)|(?:teach(?:es)?|show(?:s)?) you(?: how)?(?: to)?|learn(?:s)? (?:how )?to|you can now)\b/i;
+
+function abilityHits(spec: Spec): MechanicHit[] {
+  const out: MechanicHit[] = [];
+  const abilities = new Set<string>([...spec.player.abilities, ...spec.items.filter((i) => i.kind === "ability" && i.ref).map((i) => i.ref)]);
+  forEachActionList(spec, (arr) => (arr as { do: string; ref: string }[]).forEach((a) => { if (a.do === "grant_ability") abilities.add(a.ref); }));
+  for (const s of readableText(spec)) {
+    if (/^items\[\d+\]\.desc$/.test(s.path) || /^upgrades\[/.test(s.path)) continue;
+    for (const sent of splitSentences(s.text)) {
+      const m = LEARN.exec(sent);
+      if (!m) continue;
+      const after = sent.slice(m.index);
+      for (const a of abilities) {
+        const word = a.replace(/_/g, " ");
+        if (!new RegExp(`^.{0,${m[0].length + 24}}\\b${esc(word)}(?:s|ing)?\\b`, "i").test(after)) continue;
+        // The item that grants it named in the same breath is a gift of the item, not a lesson ("You get the Quiet Boots").
+        const start = (spec.player.abilities as readonly string[]).includes(a);
+        if (!start && !unusedAbility(spec, a)) continue;
+        const cut = /,?\s*and you (?:get|gain|learn|earn|unlock|receive)\b[^.;]*|,?\s*and (?:you )?learn(?:s)? (?:how )?to\b[^.;]*/i.exec(sent);
+        const clause = cut && cut.index > 0 ? cut[0] : undefined;
+        out.push({ kind: "ability", path: s.path, text: s.text, sentence: sent, why: start ? `the player starts with ${word}` : `nothing in the game needs ${word}`, ...(clause ? { clause } : {}) });
+        break;
+      }
+    }
+  }
+  return out;
+}
+
+/** Words that guard something or lose it (never an order to break it: "Smash the 3 Gloom Pylons" is an attack). */
+const LOSS = /\b(?:went dark|goes dark|go dark|go out|goes out|went out|fell|falls|smashed|destroyed|burn(?:ed|t|s)? down|keep\b[^.]{0,40}\b(?:safe|lit|alive)|guard|guards|guarding|protect|protects|protecting|defend|defends|defending)\b/i;
+
+/** Objects the game says can be lost or must be guarded, which no defend stage names. */
+function undefended(spec: Spec): { id: string; name: string }[] {
+  const defended = new Set(spec.quests.flatMap((q) => q.stages).filter((s) => s.objective.type === "defend").map((s) => s.objective.ref));
+  // As quest.unguarded reads it (waves.ts): one defended pylon is the game's defence; the others stand with it.
+  if (spec.objects.some((o) => o.type === "pylon" && defended.has(o.id))) return [];
+  const byRule = new Set(spec.rules.filter((r) => r.do.some((a) => a.do === "lose")).map((r) => r.ref));
+  // Pylons a boss's shield or a stage is about are things to break, not to guard.
+  const bosses = JSON.stringify(spec.bosses);
+  const staged = new Set(spec.quests.flatMap((q) => q.stages.map((s) => s.objective.ref)));
+  const breakable = (id: string) => bosses.includes(`"${id}"`) || staged.has(id) || [...staged].some((r) => r && id.startsWith(r)) || spec.rules.some((r) => r.ref === id);
+  return spec.objects.filter((o) => o.type === "pylon" && !defended.has(o.id) && !byRule.has(o.id) && !breakable(o.id) && o.name.trim().length >= 3).map((o) => ({ id: o.id, name: o.name }));
+}
+
+function guardHits(spec: Spec): MechanicHit[] {
+  const out: MechanicHit[] = [];
+  const objs = undefended(spec);
+  if (!objs.length) return out;
+  // The object's name with a leading direction word dropped: "West Lantern Pumpkin" is one of the "Lantern Pumpkins".
+  const forms = [...new Set(objs.flatMap((o) => [o.name, o.name.replace(/^(?:north|south|east|west|left|right|first|second|third|upper|lower|old|new)\s+/i, "")]))].filter((n) => n.split(/\s+/).length >= 1 && n.length >= 4);
+  const paths = readableText(spec).filter((s) => /^(?:lose\.text|text\.goal|text\.intro\[\d+\]|meta\.tagline|meta\.synopsis|rules\[\d+\]\.do\[\d+\]\.text|dialogues\[\d+\]\.nodes\[\d+\]\.text|objects\[\d+\]\.text|quests\[\d+\]\.(?:desc|rewards\[\d+\]\.text))$/.test(s.path));
+  for (const s of paths) for (const sent of splitSentences(s.text)) {
+    if (!LOSS.test(sent) || /^(?:smash|destroy|break|hit|wreck)\b/i.test(sent)) continue;
+    const hit = forms.find((f) => nameForms(f).some((x) => namesPhrase(sent, x)));
+    if (!hit) continue;
+    const clause = /,?\s*and (?:keep|guard|protect|defend)\b[^.;]*/i.exec(sent)?.[0];
+    out.push({ kind: "guard", path: s.path, text: s.text, sentence: sent, why: `says the ${hit} can be lost or must be guarded, but no defend stage names them: nothing attacks them and the game cannot be lost by them`, ...(clause && s.path !== "lose.text" ? { clause } : {}) });
+  }
+  return out;
+}
+
+/** Enemies that can appear anywhere: region mixes, minions, spawns, waves, open-world districts and factions. */
+export function presentEnemyKinds(spec: Spec): Set<string> {
+  const used = new Set<string>();
+  for (const r of spec.regions) for (const e of r.enemies) used.add(e.enemy);
+  for (let i = 0; i < 3; i++) for (const e of spec.enemies) if (e.minion && used.has(e.id)) used.add(e.minion);
+  for (const b of spec.bosses) for (const p of b.phases) for (const a of p.attacks) if (a.minion) used.add(a.minion);
+  forEachActionList(spec, (arr) => (arr as { do: string; ref: string }[]).forEach((a) => { if (a.do === "spawn_enemy") used.add(a.ref); }));
+  for (const e of openEnemies(spec)) used.add(e);
+  for (const b of spec.behaviors) for (const s of b.states) for (const st of [...s.enter, ...s.tick]) if ((st as { do: string; ref?: string }).do === "spawn_enemy" && (st as { ref?: string }).ref) used.add((st as { ref: string }).ref);
+  return used;
+}
+
+/** Per region id, the enemy kinds a built world spawns there (with the minions their spawners and the region's waves bring). */
+export function placedEnemyKinds(spec: Spec, world: BuiltWorld): Map<string, Set<string>> {
+  const out = new Map<string, Set<string>>();
+  for (const a of Object.values(world.areas)) {
+    const set = out.get(a.regionId) ?? new Set<string>();
+    for (const s of a.spawns) if (s.kind === "enemy") set.add(s.ref);
+    out.set(a.regionId, set);
+  }
+  for (const r of spec.regions) {
+    const set = out.get(r.id) ?? new Set<string>();
+    if (r.waves) for (const e of r.enemies) set.add(e.enemy);
+    forEachActionList(spec, (arr, p) => (arr as { do: string; ref: string; at?: string }[]).forEach((a) => {
+      if (a.do !== "spawn_enemy") return;
+      const m = /^rules\[(\d+)\]/.exec(p);
+      const rule = m ? spec.rules[Number(m[1])] : undefined;
+      if (a.at === r.id || r.landmarks.some((l) => l.id === a.at) || (rule && rule.on === "enter_region" && rule.ref === r.id) || !a.at && !rule) set.add(a.ref);
+    }));
+    for (let i = 0; i < 3; i++) for (const e of spec.enemies) if (e.minion && set.has(e.id)) set.add(e.minion);
+    for (const b of spec.bosses) if (r.boss === b.id) for (const p of b.phases) for (const a of p.attacks) if (a.minion) set.add(a.minion);
+    out.set(r.id, set);
+  }
+  return out;
+}
+
+/** The region a line belongs to: a region's intro, a rule on entering it, a sign in it. */
+function regionOfLine(spec: Spec, path: string): string {
+  let m = /^regions\[(\d+)\]\.intro$/.exec(path);
+  if (m) return spec.regions[Number(m[1])]?.id ?? "";
+  if ((m = /^rules\[(\d+)\]\.do\[\d+\]\.text$/.exec(path))) {
+    const r = spec.rules[Number(m[1])];
+    if (r?.on === "enter_region") return r.ref;
+    if (r?.on === "enter_landmark") return spec.regions.find((x) => x.landmarks.some((l) => l.id === r.ref))?.id ?? "";
+  }
+  return "";
+}
+
+function enemyHits(spec: Spec, world?: BuiltWorld): MechanicHit[] {
+  const out: MechanicHit[] = [];
+  const present = presentEnemyKinds(spec);
+  const placed = world && !spec.open ? placedEnemyKinds(spec, world) : null;
+  const anywhere = placed ? new Set([...placed.values()].flatMap((s) => [...s])) : null;
+  // Things also named by a person, a boss or an item are not read as the enemy ("the Night Porter" the NPC).
+  const others = [...spec.npcs.map((n) => n.name), ...spec.bosses.map((b) => b.name), ...spec.items.map((i) => i.name)];
+  const kinds = spec.enemies.filter((e) => e.name.trim().length >= 4 && !others.some((o) => namesPhrase(o, e.name)));
+  for (const s of readableText(spec)) {
+    if (/^(?:enemies|bosses)\[/.test(s.path) || /^upgrades\[|^items\[\d+\]\.desc$/.test(s.path)) continue;
+    const region = regionOfLine(spec, s.path);
+    for (const sent of splitSentences(s.text)) {
+      for (const e of kinds) {
+        if (!nameForms(e.name).some((f) => namesPhrase(sent, f))) continue;
+        const nowhere = !present.has(e.id) || (anywhere && !anywhere.has(e.id) && !spec.open);
+        const notHere = !!(placed && region && !placed.get(region)?.has(e.id));
+        if (!nowhere && !notHere) continue;
+        const where = notHere && !nowhere ? ` in ${regionName(spec, region)}` : "";
+        out.push({ kind: "enemy", path: s.path, text: s.text, sentence: sent, why: `names ${e.name}, but no ${e.name} appears${where || " anywhere in the game"}` });
+        break;
+      }
+    }
+  }
+  return out;
+}
+
+const XP_CLAIM = /\b(?:fills?|gives?|grants?|adds?|earns?|raises?|boosts?|tops? up)\b[^.]{0,30}\b(?:level bar|experience|xp|exp bar)\b|\blevel bar\b/i;
+const XP_USE = /\bto level up\b|\blevels? you up\b/i;
+/** "Cook it": the item itself is cooked (a campfire's own "cook food on it" is a station, not a claim). */
+const COOK = /\bcook (?:it|them|this|these)\b/i;
+
+function effectHits(spec: Spec): MechanicHit[] {
+  const out: MechanicHit[] = [];
+  const cooked = new Set((spec.recipes ?? []).flatMap((r) => [r.item, ...r.inputs.map((i) => i.item)]));
+  spec.items.forEach((it, ii) => {
+    for (const sent of splitSentences(it.desc)) {
+      // The engine grants experience for kills only (sim logic/progression.ts); no item fills the level bar.
+      if (XP_CLAIM.test(sent)) out.push({ kind: "effect", path: `items[${ii}].desc`, text: it.desc, sentence: sent, why: `says ${it.name} gives experience, but experience comes only from defeating enemies` });
+      else if (COOK.test(sent) && !cooked.has(it.id)) out.push({ kind: "effect", path: `items[${ii}].desc`, text: it.desc, sentence: sent, why: `says ${it.name} can be cooked, but no recipe cooks it` });
+    }
+  });
+  // Other lines telling the player to gather an item to level up.
+  const xpItems = spec.items.filter((i) => i.name.trim().length >= 3);
+  for (const s of readableText(spec)) {
+    if (/^items\[\d+\]\.desc$|^upgrades\[/.test(s.path)) continue;
+    for (const sent of splitSentences(s.text)) {
+      if (!XP_USE.test(sent)) continue;
+      const it = xpItems.find((x) => nameForms(x.name).some((f) => namesPhrase(sent, f)));
+      if (!it) continue;
+      const clause = new RegExp(`,?\\s*and (?:grab|collect|gather|pick up|get)\\b[^.;]*${esc(it.name)}[^.;]*to level up`, "i").exec(sent)?.[0];
+      out.push({ kind: "effect", path: s.path, text: s.text, sentence: sent, why: `says ${it.name} levels you up, but experience comes only from defeating enemies`, ...(clause ? { clause } : {}) });
+    }
+  }
+  return out;
+}
+
+const BUY = /\b(?:buy|buys|bought|purchase|purchased)\b/i;
+
+function buyHits(spec: Spec): MechanicHit[] {
+  const out: MechanicHit[] = [];
+  const sold = new Set(spec.npcs.flatMap((n) => n.shop.filter((e) => e.price > 0).map((e) => e.item)));
+  const things = spec.items.filter((i) => i.kind !== "currency" && i.id !== spec.progression.currency);
+  const props = (spec.properties ?? []).map((p) => p.name);
+  for (const s of readableText(spec)) {
+    if (/^upgrades\[/.test(s.path)) continue;
+    const qm = /^quests\[(\d+)\]\./.exec(s.path);
+    const q = qm ? spec.quests[Number(qm[1])] : undefined;
+    const own = (/^items\[(\d+)\]\.desc$/.exec(s.path) ?? [])[1];
+    for (const sent of splitSentences(s.text)) {
+      if (!BUY.test(sent) || props.some((p) => namesPhrase(sent, p))) continue;
+      let it: Item | undefined = itemsNamed(spec, sent, ALL_KINDS).filter((x) => things.includes(x)).find((x) => new RegExp(`\\b(?:buy|bought|purchase)\\b[^.]{0,30}${esc(x.name)}`, "i").test(sent));
+      if (!it && own !== undefined && /\b(?:buy|bought|purchase)\s+(?:it|them|more|one)\b/i.test(sent)) it = spec.items[Number(own)];
+      if (!it || it.kind === "currency") continue;
+      const freeHere = !!q && !q.stages.some((st) => st.objective.type === "buy") && [...q.rewards, ...q.stages.flatMap((st) => [...st.then, ...(st.begin ?? [])])].some((a) => a.do === "give_item" && a.ref === it!.id);
+      if (sold.has(it.id) && !freeHere) continue;
+      const replace = own !== undefined ? sourceLine(spec, it.id) || undefined : undefined;
+      out.push({ kind: "buy", path: s.path, text: s.text, sentence: sent, why: freeHere ? `says to buy ${it.name}, but this ${spec.open ? "mission" : "quest"} gives it for free` : `says to buy ${it.name}, but nobody sells it`, ...(replace ? { replace } : {}) });
+    }
+  }
+  return out;
+}
+
+/** Enemy lines only a built world shows to be false (the static check already reports the rest). Regional games only. */
+export function worldEnemyHits(spec: Spec, world: BuiltWorld): MechanicHit[] {
+  if (spec.open) return [];
+  const without = new Set(enemyHits(spec).map((h) => `${h.path}\u0000${h.sentence}`));
+  return enemyHits(spec, world).filter((h) => !without.has(`${h.path}\u0000${h.sentence}`));
+}
+
+/** Every mechanic promise the game does not keep. `world`: a built regional world, for enemies placed per region. */
+export function mechanicPromiseHits(spec: Spec, world?: BuiltWorld): MechanicHit[] {
+  const all = [...giftHits(spec), ...sourceHits(spec), ...killHits(spec), ...abilityHits(spec), ...guardHits(spec), ...enemyHits(spec, world), ...effectHits(spec), ...buyHits(spec)];
+  // One hit per sentence: the first detector to read it says why.
+  const seen = new Set<string>();
+  return all.filter((h) => { const k = `${h.path}\u0000${h.sentence}`; if (seen.has(k)) return false; seen.add(k); return true; });
+}
+
+/** The message and hint of a hit, as a text.promise_unkept issue reads. */
+export function mechanicMessage(h: MechanicHit): { message: string; hint: string } {
+  return {
+    message: `"${h.sentence.slice(0, 120)}" ${h.why}.`,
+    hint: h.replace ? `Rewrite it as "${h.replace}".` : h.clause ? `Cut "${h.clause.trim()}" from the sentence.` : "Drop the sentence, or make the game do what it says.",
+  };
+}
+

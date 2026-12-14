@@ -31,6 +31,7 @@ import { countWorld, type CountResult, type ReachCache, type Shortfall } from ".
 import { dyn, issue, planHints, timed, worldFor } from "./shared";
 import { runStatic } from "../static";
 import { sparseAreas } from "../ramp";
+import { mechanicMessage, worldEnemyHits } from "../mechanics";
 
 /** A shortfall is fixed by lowering the count only when at least this share of the need exists at that point. */
 export const LOWER_MIN_SHARE = 0.5;
@@ -176,6 +177,11 @@ export function checkWorldCounts(spec: GameSpec, world: BuiltWorld, opts: { fix:
           `Lower the price to ${peak} or less, or give an enemy a ${cur} drop.`));
       }
     }));
+  }
+  // #50: a line naming an enemy kind the built world never places (there, for a region's own banner).
+  for (const h of worldEnemyHits(spec, world)) {
+    const m = mechanicMessage(h);
+    issues.push(issue("text.promise_unkept", h.path, `${tag}${m.message}`, m.hint));
   }
   // Combat regions that are nearly empty for their size (#19).
   for (const sp of sparseAreas(spec, world)) {
