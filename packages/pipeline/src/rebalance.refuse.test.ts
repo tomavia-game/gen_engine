@@ -58,7 +58,19 @@ describe("rebalanceBundle refuses", () => {
     const out = await rebalanceBundle(bundle, { acceptSpecFixes: true });
     expect(out.bundle.spec.meta.minutes).toBe(spec.meta.minutes + 1);
     expect(out.changed).toBe(true);
+    // reverify runs on with the repaired spec and says what the repair was ("passes after a code repair").
+    next.report = report({ issues: [{ code: "ramp.step", severity: "warn", path: "regions[1]", message: "The second region was far harder than the first; its difficulty was lowered.", fixed: true }] });
+    const re = await reverify(bundle, {});
+    expect(re.ok).toBe(true);
+    expect(re.bundle!.spec.meta.minutes).toBe(spec.meta.minutes + 1);
+    expect(re.repaired).toEqual(["The second region was far harder than the first; its difficulty was lowered."]);
+    // Still not proven after the repair: a refusal with codes, as for any game.
+    next.report = report({ playtests: [{ outcome: "softlock" } as unknown as VerifyReport["playtests"][number]] });
+    expect((await reverify(bundle, {})).ok).toBe(false);
+    // Nothing needed repairing: no `repaired`.
     next.spec = undefined;
+    next.report = report();
+    expect((await reverify(bundle, {})).repaired).toBeUndefined();
   });
 
   it("nothing when the balance and the record come out the same (apart from the time taken)", async () => {
