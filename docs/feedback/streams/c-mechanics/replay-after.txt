@@ -1,137 +1,206 @@
 
 ### a_boss_rush_against_the_four_seasons.json (side, side_hub side_arena side_arena side_arena side_arena, seed 1234, stored ok true)
-  seed 1234: PASS in 28117 ms; playtests mid:lost@202.6s stuck noonfire_mesa(51.2,23) on turn_of_year stage 3: Defeat Solarch, Summer: defeat solarch: gave up on boss solarch after 2 failed attempts | mid:won@202.2s | mid:lost@571.5s stuck harvest_hollow(51.2,25) on turn_of_year stage 4: Defeat Harrow, Autumn: defeat harrow: gave up on boss harrow after 6 failed attempts
-    inject.quest_stage quests[0].stages[1]: From the situation where it begins, stage 2 of turn_of_year ("Defeat Verdance, Spring") did not complete: time; the player ended at region blossom_bower (boss beat) at x 59.3, y 19.0.
+  seed 1234: PASS in 19858 ms; playtests mid:lost@202.6s stuck noonfire_mesa(51.2,23) on turn_of_year stage 3: Defeat Solarch, Summer: defeat solarch: gave up on boss solarch after 2 failed attempts | mid:won@192.8s | mid:won@405.1s
 
 ### a_cosy_story_adventure_about_a_mole_who_runs_a_t.json (top, top_town top_dungeon top_overworld top_dungeon top_dungeon, seed 1234, stored ok true)
-  seed 1234: PASS in 3997 ms; playtests mid:won@182.8s | mid:won@182.8s | low:won@374.3s
+  seed 1234: PASS in 4085 ms; playtests mid:won@182.8s | mid:won@182.8s | low:won@375s
 
 ### a_fox_courier_delivers_the_last_letters_through.json (top, top_town top_overworld top_dungeon, seed 1234, stored ok true)
-  seed 1234: PASS in 19759 ms; playtests mid:lost@201.9s stuck drowned_belfry(9,23.1) on last_post stage 6: Face Corvin, Keeper of Unsent Mail: defeat corvin: gave up on boss corvin after 2 failed attempts | mid:won@75.6s | mid:won@306.9s
+  seed 1234: PASS in 12558 ms; playtests mid:lost@201.9s stuck drowned_belfry(9,23.1) on last_post stage 6: Face Corvin, Keeper of Unsent Mail: defeat corvin: gave up on boss corvin after 2 failed attempts | mid:won@103s | mid:won@253.1s
 
 ### a_game_about_being_a_lighthouse_keepers_cat.json (side, side_linear side_linear side_hub side_vertical, seed 1234, stored ok true)
-  seed 1234: FAIL in 1724 ms; playtests mid:softlock@256.8s stuck tidepool_shore(120.4,24) on light_the_way_home stage 2: Light the three shore lanterns: activate shore_lantern_1: no progress for 90s
+  seed 1234: FAIL in 1473 ms; playtests mid:softlock@256.8s stuck tidepool_shore(120.4,24) on light_the_way_home stage 2: Light the three shore lanterns: activate shore_lantern_1: no progress for 90s
     playtest.softlock regions[1]: Playtest (seed 1234) made no progress at region tidepool_shore at x 120.4, y 24.0 while working on "light_the_way_home stage 2: Light the three shore lanterns: activate shore_lantern_1": no progress for 90s.
     inject.gate_open regions[2]: Holding glowfly_grotto_short_0, the player still could not get through the flag gate (glowfly_grotto_short_0) door glowfly_grotto_door_o1 in glowfly_grotto at region glowfly_grotto at x 21.5, y 39.0.
     inject.quest_stage quests[0].stages[1]: From the situation where it begins, stage 2 of light_the_way_home ("Light the three shore lanterns") did not complete: time; the player ended at region tidepool_shore at x 120.4, y 24.0.
 
 ### a_peaceful_game_about_tending_a_moonlit_garden_w.json (top, top_town top_overworld top_overworld top_overworld top_overworld, seed 9153, stored ok true)
-  seed 9153: PASS in 2748 ms; playtests mid:won@103.9s | mid:won@103.9s | low:won@217.2s
+  seed 9153: PASS in 2161 ms; playtests mid:won@103.9s | mid:won@103.9s | low:won@199.9s
 
 ### an_open_world_crime_city_where_you_start_as_a_ge.json (top, top_open top_open top_open top_open top_dungeon, seed 9153, stored ok true)
-  seed 9153: FAIL in 23253 ms; playtests mid:won@9s | mid:won@45.7s | mid:won@32.6s | mid:won@176.6s | mid:won@58.3s | mid:won@93s | mid:won@31.7s | mid:won@148.4s
+  seed 9153: FAIL in 40416 ms; playtests mid:won@9s | mid:won@45.7s | mid:won@40.3s | mid:won@149.4s | mid:won@57.8s | mid:won@114s | mid:won@31.7s | mid:won@147.8s | mid:won@23.9s | mid:won@92.9s | mid:won@19.3s
+    open.key_early objects[10].item: Moss Lockbox holds customs_pass, which mission fuel_yard_fire hands out; it can be had before that mission and opens its way early.
     open.ammo_split items[4]: Pistol Ammo (pistol_ammo) is ammo for Pistol, but Pistol loads Pistol (pistol): Pistol Ammo sits in the bag and never loads it.
     open.ammo_split items[5]: SMG Magazine (smg_ammo) is ammo for Submachine Gun, but Submachine Gun loads SMG Magazines (smg_magazines): SMG Magazine sits in the bag and never loads it.
 
 ### an_open_world_fantasy_kingdom_where_you_ride_a_h.json (top, top_open top_open top_open top_open top_arena, seed 9153, stored ok true)
-  seed 9153: PASS in 14456 ms; playtests mid:won@11.1s | mid:won@33.3s | mid:won@21.4s | mid:won@26.8s | mid:won@17.8s | mid:won@46.4s | mid:won@100.9s | mid:won@39.9s | mid:won@210.3s
+  seed 9153: FAIL in 27390 ms; playtests mid:won@11.1s | mid:won@33.3s | mid:won@31.6s | mid:won@25.8s | mid:won@30.7s | mid:won@36.8s | mid:won@113.7s | mid:won@36.5s | mid:won@214.3s | mid:won@20.4s | mid:won@26.4s | mid:timeout@240s stuck int_ranger_tower(7.5,4.5) on a3_harpy_hunt (Harpy Hunt): take the mission: guide: Talk to Ranger Bram in the Ranger Tower in the Emberpeak Highlands.: time cap of 240s reached
+    open.key_early objects[9].item: Peak Key Chest holds peak_key, which mission the_peak_key hands out; it can be had before that mission and opens its way early.
 
 ### make_gta.json (top, top_open top_open top_open top_open top_dungeon, seed 24991, stored ok false)
-  seed 24991: FAIL in 19977 ms; playtests mid:won@14.9s | mid:won@40.2s | mid:won@18.4s | mid:won@102.4s | mid:won@96.6s | mid:won@38.1s | mid:won@105.1s | mid:won@112.8s | mid:won@149.9s
+  seed 24991: FAIL in 33526 ms; playtests mid:won@14.9s | mid:won@48.2s | mid:won@18.1s | mid:won@102.7s | mid:won@117.6s | mid:won@43s | mid:won@84s | mid:won@113.1s | mid:won@417.3s | mid:won@28.2s | mid:won@15.9s | mid:won@18.1s
     open.finale_open regions[0].connections[1]: Precinct Tower, where the story ends, is open from the start: nothing gates the way in from Lantern Row, so the last fight can be had before any mission.
     open.ammo_split items[11]: SMG Magazine (smg_ammo) is ammo for Submachine Gun, but Submachine Gun loads SMG Rounds (smg_rounds): SMG Magazine sits in the bag and never loads it.
 
 ### make_minecraft.json (side, side_linear side_arena, seed 48748, stored ok true)
-  seed 48748: PASS in 3386 ms; playtests mid:won@152.9s | mid:won@152.9s | mid:won@288.2s
+  seed 48748: PASS in 2929 ms; playtests mid:won@81.3s | mid:won@81.3s | mid:won@130.6s
 
 ### a_neon_city_where_you_are_a_courier_who_climbs_r.json (top, top_open top_open top_open top_open top_dungeon, seed 24991, stored ok false)
-  seed 24991: FAIL in 11927 ms; playtests mid:softlock@59.4s stuck halcyon_spire(21.5,24.5) on first_drop stage 3 (Bring the Creds to Sal at Sal's Gear): guide: Bring 1 Creds to Sal in Sal's Gear in Neon Row. Go back outside.: cannot reach the goal: guide: Bring 1 Creds to Sal in Sal's Gear in Neon Row. Go back outside.: no walkable path from 21.5,24.5 toward 9.0,42.5 in halcyon_spire | mid:won@30.1s | mid:won@30.5s | mid:won@26.4s | mid:won@39s | mid:won@21.6s | mid:won@43s | mid:won@124.9s | mid:won@60.1s | mid:won@32.2s | mid:timeout@435.6s stuck halcyon_spire(24.6,33.2) on top_of_the_spire stage 1 (Clear the Halcyon Spire of Riot Cops): guide: Defeat every enemy at the Halcyon Spire (9 left).: time cap of 420s reached
+  seed 24991: FAIL in 14009 ms; playtests mid:softlock@99.4s stuck halcyon_spire(21.7,24.3) on first_drop stage 3 (Bring the Creds to Sal at Sal's Gear): guide: Bring 1 Creds to Sal in Sal's Gear in Neon Row. Go back outside.: no progress for 60s; last route problem: guide: Bring 1 Creds to Sal in Sal's Gear in Neon Row. Go back outside.: no walkable path from 21.7,24.3 toward 9.0,42.5 in halcyon_spire | mid:won@53.6s | mid:won@57.3s | mid:won@21.9s | mid:won@52.3s | mid:won@22.6s | mid:won@43.8s | mid:won@122.8s | mid:won@57.8s | mid:won@33.4s | mid:timeout@435.6s stuck halcyon_spire(25.4,33.9) on top_of_the_spire stage 1 (Clear the Halcyon Spire of Riot Cops): guide: Defeat every enemy at the Halcyon Spire (9 left).: time cap of 420s reached | mid:won@3s | mid:won@16s | mid:won@59.7s
+    city.job_unnamed quests[12].stages[1].objective.ref: Stage 1 of a3_bounty_board asks for a run of any side job, so the job the player is sent to need not be the one its line describes ("Finish 1 bounty from the Bounty Board").
+    open.ending_unreachable open.story.endings[0].if: The ending clean_badges waits on chose_give_reyes, which the player is never asked to choose before the story ends, so it can never show. It is set only in juno_talk (pick), which no story mission makes the player go through before the end.
+    open.companion_early open.life.companions[0].after: Companion pip can join after pier_six_run, before the story meets them in quiet_feet.
     open.key_opens_nothing items[4]: Spire Keycard is a key and opens nothing: no connection or door names it, so what its text promises to open stands open.
-    playtest.open_mission_stuck quests[0].stages[2]: Mission "First Drop" (first_drop, story, seed 24991) is stuck at Halcyon Spire (halcyon_spire at x 21.5, y 24.5) on first_drop stage 3 (Bring the Creds to Sal at Sal's Gear): guide: Bring 1 Creds to Sal in Sal's Gear in Neon Row. Go back outside.: cannot reach the goal: guide: Bring 1 Creds to Sal in Sal's Gear in Neon Row. Go back outside.: no walkable path from 21.5,24.5 toward 9.0,42.5 in halcy
-    playtest.open_mission_timeout quests[13].stages[0]: Mission "Top of the Spire" (top_of_the_spire, finale, seed 24991) was not finished within 435.6s of play; the bot was at Halcyon Spire (halcyon_spire at x 24.6, y 33.2), working on top_of_the_spire stage 1 (Clear the Halcyon Spire of Riot Cops): guide: Defeat every enemy at the Halcyon Spire (9 left).: time cap of 420s reached.
+    playtest.open_mission_stuck quests[0].stages[2]: Mission "First Drop" (first_drop, story, seed 24991) is stuck at Halcyon Spire (halcyon_spire at x 21.7, y 24.3) on first_drop stage 3 (Bring the Creds to Sal at Sal's Gear): guide: Bring 1 Creds to Sal in Sal's Gear in Neon Row. Go back outside.: no progress for 60s; last route problem: guide: Bring 1 Creds to Sal in Sal's Gear in Neon Row. Go back outside.: no walkable path from 21.7,24.3 toward
+    playtest.open_mission_timeout quests[13].stages[0]: Mission "Top of the Spire" (top_of_the_spire, finale, seed 24991) was not finished within 435.6s of play; the bot was at Halcyon Spire (halcyon_spire at x 25.4, y 33.9), working on top_of_the_spire stage 1 (Clear the Halcyon Spire of Riot Cops): guide: Defeat every enemy at the Halcyon Spire (9 left).: time cap of 420s reached.
 
 ### a_side_scrolling_platformer_about_a_fox_who_coll.json (side, side_linear side_linear side_linear side_arena, seed 48748, stored ok true)
-  seed 48748: PASS in 7623 ms; playtests mid:won@371.8s | mid:won@371.8s | mid:won@30.3s | mid:won@507.4s
+  seed 48748: PASS in 9953 ms; playtests mid:won@371.8s | mid:won@371.8s | mid:won@41.4s | mid:won@563.9s
 
 ### a_survival_game_on_a_frozen_island_where_you_hun.json (top, top_open top_open top_open top_open top_arena, seed 24991, stored ok false)
-  seed 24991: FAIL in 32844 ms; playtests mid:won@16.6s | mid:won@67.3s | mid:won@28.5s | mid:won@36s | mid:won@88.4s | mid:softlock@306.4s stuck open(225.8,299.5) on stone_under_tusks stage 2 (Defeat 2 Tusk Walruses at Ridge Quarry): find tusk_walrus where they live: cannot reach the goal: find tusk_walrus where they live: no walkable path from 225.8,299.5 toward 220.5,289.4 in open; the target is in Grey Ridge; the way from Hushpine Woods is blocked | mid:won@72.3s | mid:won@241.4s | mid:won@153s | mid:won@252s | mid:won@261.7s
+  seed 24991: FAIL in 43034 ms; playtests mid:won@16.6s | mid:won@67.2s | mid:won@26.2s | mid:won@51.7s | mid:won@14.2s | mid:won@159.3s | mid:won@112.4s | mid:won@237.4s | mid:won@182.5s | mid:softlock@100s stuck open(47.1,81.4) on the_starglass_key stage 1 (Reach Starglass Vein in Wreck Hollow): guide: Reach Starglass Vein in Wreck Hollow.: no progress for 60s; last route problem: guide: Reach Starglass Vein in Wreck Hollow.: no headway for 20s at 47.3,81.4 | mid:won@288.4s | mid:won@15.4s | mid:won@23.5s | mid:won@24s
+    open.ending_unreachable open.story.endings[0].if: The ending the_cook_comes_back waits on chose_bring_maren, which the player is never asked to choose before the story ends, so it can never show. It is set only in old_maren_talk (cook_choice), which no story mission makes the player go through before the end.
     open.finale_open regions[3].connections[1]: Ice Vault, where the story ends, is open from the start: nothing gates the way in from Wreck Hollow, so the last fight can be had before any mission.
-    playtest.open_mission_stuck quests[6].stages[1]: Mission "Stone Under Tusks" (stone_under_tusks, story, seed 24991) is stuck at Hushpine Woods (open at x 225.8, y 299.5) on stone_under_tusks stage 2 (Defeat 2 Tusk Walruses at Ridge Quarry): find tusk_walrus where they live: cannot reach the goal: find tusk_walrus where they live: no walkable path from 225.8,299.5 toward 220.5,289.4 in open; the target is in Grey Ridge; the way from Hushpine Wood
+    playtest.open_mission_stuck quests[11].stages[0]: Mission "The Starglass Key" (the_starglass_key, story, seed 24991) is stuck at Wreck Hollow (open at x 47.1, y 81.4) on the_starglass_key stage 1 (Reach Starglass Vein in Wreck Hollow): guide: Reach Starglass Vein in Wreck Hollow.: no progress for 60s; last route problem: guide: Reach Starglass Vein in Wreck Hollow.: no headway for 20s at 47.3,81.4.
 
 ### make_gta.json (top, top_open top_open top_open top_open top_dungeon, seed 9153, stored ok false)
-  seed 9153: PASS in 22843 ms; playtests mid:won@13.7s | mid:won@45.4s | mid:won@15s | mid:won@117.9s | mid:won@66.5s | mid:won@57s | mid:won@111.1s | mid:won@40.3s | mid:won@186.5s
+  seed 9153: FAIL in 45584 ms; playtests mid:won@13.7s | mid:won@45.4s | mid:won@15s | mid:won@162.3s | mid:won@54.5s | mid:won@73s | mid:won@69.4s | mid:won@40.2s | mid:won@260.9s | mid:won@38.3s | mid:won@233.7s | mid:won@22.9s | mid:won@21.3s
+    open.ending_unreachable open.story.endings[0].if: The ending clean_slate waits on chose_give_ruiz, which the player is never asked to choose before the story ends, so it can never show. It is set only in ruiz_talk (pick), which no story mission makes the player go through before the end.
+    open.faction_shared_member factions[1].members[0]: saints_gunner is a member of both kessel_police and velvet_saints; one kind of enemy belongs to one faction.
+    open.faction_shared_member factions[1].members[2]: roof_marksman is a member of both kessel_police and velvet_saints; one kind of enemy belongs to one faction.
 
 ### make_minecraft.json (top, top_open top_open top_open top_open top_open top_arena, seed 9153, stored ok true)
-  seed 9153: PASS in 19048 ms; playtests mid:won@7.1s | mid:won@12.5s | mid:won@24.4s | mid:won@104.8s | mid:won@47.5s | mid:won@10.8s | mid:won@39.8s | mid:won@187s | mid:won@45.7s | mid:won@120.5s | mid:won@237.8s
+  seed 9153: FAIL in 34463 ms; playtests mid:won@7.1s | mid:won@21.4s | mid:won@36.1s | mid:won@87.4s | mid:won@44.2s | mid:won@28.8s | mid:won@37.1s | mid:won@183.2s | mid:won@48.8s | mid:won@109.2s | mid:won@227.4s | mid:won@0.5s | mid:softlock@8.1s stuck open(63.5,155.5) on a2_pony_pals stage 2 (Press on): tame Wild Pony: get wheat to feed it (the bot cannot get wheat (grown food is not played)): the bot cannot get wheat (grown food is not played) | mid:won@16.1s
+    open.ending_unreachable open.story.endings[0].if: The ending smudge_sees_the_light waits on chose_give_smudge_torch, which the player is never asked to choose before the story ends, so it can never show. It is set only in smudge_talk (s_choice), which no story mission makes the player go through before the end.
 
 ### a_frontier_valley_where_you_are_a_bounty_hunter.json (top, top_open top_open top_open top_open top_dungeon, seed 9153, stored ok true)
-  seed 9153: FAIL in 8506 ms; playtests mid:won@25.4s | mid:won@44.2s | mid:won@70s | mid:won@39.9s | mid:won@56.4s | mid:won@45.5s | mid:won@27s | mid:won@35.4s | mid:won@0.5s | mid:won@311.3s
+  seed 9153: FAIL in 21410 ms; playtests mid:won@30.8s | mid:won@36.8s | mid:won@75.3s | mid:won@43.5s | mid:won@317.7s | mid:won@51.2s | mid:won@37.1s | mid:won@41.9s | mid:won@0.5s | mid:won@393.1s | mid:won@15.4s | mid:won@3.5s | mid:softlock@142s stuck open(185,71.5) on a3_lucky_spurs_hunt stage 2 (Collect 8 Lucky Spurs): Collect 6 Lucky Spurs (5 of 6).: no progress for 60s
+    open.companion_early open.life.companions[0].after: Companion tully can join after lone_pine_ashes, before the story meets them in trouble_at_the_mill.
+    open.faction_shared_member factions[1].members[0]: cinder_rider is a member of both valley_sheriffs and cinder_gang; one kind of enemy belongs to one faction.
+    open.finale_open objects[12].gate: Cinder Mine, where the story ends, is open from the start: the portal mine_portal leads in with no gate, so the last fight can be had before any mission.
     open.ammo_split items[11]: Rifle Cartridges (rifle_cartridges) is ammo for Long Rifle, but Long Rifle loads Rifle Shells (rifle_shells): Rifle Cartridges sits in the bag and never loads it.
 
 ### a_neon_city_where_you_are_a_courier_who_climbs_r.json (top, top_open top_open top_open top_open top_dungeon, seed 9153, stored ok true)
-  seed 9153: FAIL in 13152 ms; playtests mid:won@19.6s | mid:won@14.8s | mid:won@89.5s | mid:won@36.8s | mid:won@46.5s | mid:won@28.3s | mid:won@69.5s | mid:won@157.2s | mid:won@52.4s | mid:won@245.8s
+  seed 9153: FAIL in 46841 ms; playtests mid:won@19.6s | mid:won@14.8s | mid:won@124.3s | mid:won@36.8s | mid:won@46.5s | mid:won@44.5s | mid:won@109.2s | mid:won@143.2s | mid:won@64s | mid:won@268.5s | mid:won@60s | mid:won@26.2s | mid:won@8.8s
+    city.job_unnamed quests[4].stages[0].objective.ref: Stage 0 of a1_parcel_run asks for a run of any side job, so the job the player is sent to need not be the one its line describes ("Finish 2 Parcel Run deliveries").
+    open.companion_early open.life.companions[0].after: Companion milo_reyes can join after ghost_run, before the story meets them in crane_roof.
+    open.companion_early open.life.companions[1].after: Companion officer_bram_hale can join after ghost_run, before the story meets them in the_tired_cop.
     open.finale_open regions[3].connections[1]: Halcyon Tower, where the story ends, is open from the start: nothing gates the way in from Hollow Yards, so the last fight can be had before any mission.
 
 ### a_rainy_harbour_city_where_you_are_a_smuggler_wi.json (top, top_overworld top_overworld top_dungeon top_dungeon, seed 48748, stored ok true)
-  seed 48748: PASS in 12055 ms; playtests mid:won@218.7s | mid:won@206.5s | mid:won@26.4s | mid:won@435.8s
+  seed 48748: PASS in 11658 ms; playtests mid:won@218.7s | mid:won@206.5s | mid:won@28.7s | mid:won@437.3s
 
 ### a_survival_game_on_a_frozen_island_where_you_hun.json (top, top_open top_open top_open top_open top_arena, seed 24991, stored ok false)
-  seed 24991: FAIL in 14199 ms; playtests mid:won@20.2s | mid:won@19.6s | mid:won@27.4s | mid:won@113.1s | mid:won@163.2s | mid:won@113.9s | mid:won@217.9s
+  seed 24991: FAIL in 28443 ms; playtests mid:won@20.2s | mid:won@29.1s | mid:won@30.6s | mid:won@119s | mid:won@130.8s | mid:won@98.6s | mid:won@99.2s | mid:timeout@300s stuck frozen_vault(24.5,48.5) on a1_light_the_mast stage 1 (Build 4 Pine Torches at Signal Mast in Driftwood Cove): back outside to build pine_torch: time cap of 300s reached | mid:won@28s | mid:won@0.5s
     open.finale_open regions[3].connections[1]: Frozen Vault, where the story ends, is open from the start: nothing gates the way in from Glimmer Hollow, so the last fight can be had before any mission.
     open.key_opens_nothing items[8]: Vault Key is a key and opens nothing: no connection or door names it, so what its text promises to open stands open.
 
 ### make_gta.json (top, top_open top_open top_open top_open top_open top_dungeon, seed 9153, stored ok true)
-  seed 9153: FAIL in 9174 ms; playtests mid:won@29.2s | mid:won@60s | mid:won@30s | mid:won@11.3s | mid:won@58.4s | mid:won@15.3s | mid:won@58.9s | mid:won@16.4s | mid:won@39.9s | mid:won@120.2s
+  seed 9153: FAIL in 16219 ms; playtests mid:won@29.2s | mid:won@60s | mid:won@37.7s | mid:won@11.2s | mid:won@58.1s | mid:won@15.3s | mid:won@130.5s | mid:won@15.9s | mid:won@38.2s | mid:won@281.8s stuck precinct_spire(51.7,4.3) on the_captains_roof stage 3 (Defeat the Spire Guards on the Evidence Floor): find spire_guard where they live: gave up on boss captain_voss; lost to boss captain_voss 2 times, at best leaving it at 57% health | mid:won@29.2s | mid:won@93.1s | mid:won@26.6s
+    city.job_unnamed quests[8].stages[0].objective.ref: Stage 0 of a2_night_cab asks for a run of any side job, so the job the player is sent to need not be the one its line describes ("Finish 3 fares from Cedar Cab Rank").
     open.finale_open regions[4].connections[1]: Precinct Spire, where the story ends, is open from the start: nothing gates the way in from Glass Mile, so the last fight can be had before any mission.
 
 ### make_minecraft.json (top, top_open top_open top_open top_open top_arena, seed 9153, stored ok false)
-  seed 9153: FAIL in 46640 ms; playtests mid:won@15.7s | mid:won@84.5s | mid:won@79.1s | mid:won@76.4s | mid:won@48.7s | mid:won@77s | mid:won@77.8s | mid:won@70.5s | mid:won@193.5s | mid:won@110.3s
+  seed 9153: FAIL in 65914 ms; playtests mid:won@15.7s | mid:won@84.5s | mid:won@79.1s | mid:won@74.1s | mid:won@47s | mid:won@72.5s | mid:won@79.7s | mid:won@94.6s | mid:won@149s | mid:won@98.7s | mid:softlock@8.1s stuck open(201.5,157.5) on a1_pony_snacks stage 1 (Tame a Wild Pony on Puddle Shore: feed it Wheat): tame Wild Pony: get wheat_item to feed it (the bot cannot get wheat_item (grown food is not played)): the bot cannot get wheat_item (grown food is not played) | mid:won@17.7s | mid:timeout@300s stuck open(201.5,157.5) on a3_golden_acorn_hunt (Golden Acorn Hunt): take the mission: take Golden Acorn Hunt from lulu: time cap of 300s reached
+    open.ending_unreachable open.story.endings[0].if: The ending snuff_lights_up waits on chose_spare_snuff, which the player is never asked to choose before the story ends, so it can never show. It is set only in snuff_talk (pick), which no story mission makes the player go through before the end.
     open.finale_open regions[3].connections[1]: Moonmaw's Den, where the story ends, is open from the start: nothing gates the way in from Glimmer Deep, so the last fight can be had before any mission.
 
 ### a_rainy_harbour_city_where_you_are_a_smuggler_wi.json (top, top_open top_open top_open top_open top_dungeon, seed 9153, stored ok true)
-  seed 9153: FAIL in 32678 ms; playtests mid:won@32.1s | mid:won@36.4s | mid:won@78s | mid:won@71s | mid:won@122.4s | mid:won@118.4s | mid:won@125.2s | mid:won@28.2s | mid:won@105.7s | mid:won@341.3s
+  seed 9153: FAIL in 34347 ms; playtests mid:won@32.1s | mid:won@36.3s | mid:won@70s | mid:won@53.3s | mid:won@68.3s | mid:won@64.3s | mid:won@119.9s | mid:won@27s | mid:won@108.9s | mid:won@248.8s | mid:lost@68.4s stuck open(199.7,150.2) on a1_fog_buoy_race stage 1 (Race to Pier Nine at the Gull Docks): guide: Race to the finish at Pier Nine.: mission Fog Buoy Race failed (Time ran out.) after 1 retry | mid:won@81.7s | mid:softlock@179.6s stuck open(66.4,116.4) on a3_anchor_pins stage 1 (Find 10 Brass Anchor Pins around the harbour): Collect 6 Brass Anchor Pins (5 of 6).: no progress for 60s
+    city.job_unnamed quests[8].stages[0].objective.ref: Stage 0 of a2_quay_parcel_run asks for a run of any side job, so the job the player is sent to need not be the one its line describes ("Take parcel jobs at Kings Club").
+    open.faction_shared_member factions[1].members[0]: port_officer is a member of both port_authority and gray_gulls; one kind of enemy belongs to one faction.
+    open.faction_shared_member factions[2].members[0]: kings_bruiser is a member of both gray_gulls and brine_kings; one kind of enemy belongs to one faction.
+    open.faction_shared_member factions[2].members[1]: customs_gunner is a member of both port_authority and brine_kings; one kind of enemy belongs to one faction.
     open.finale_open regions[3].connections[1]: Customs Tower, where the story ends, is open from the start: nothing gates the way in from Brine Row, so the last fight can be had before any mission.
     open.key_opens_nothing items[3]: Brine Row Pass is a key and opens nothing: no connection or door names it, so what its text promises to open stands open.
 
 ### a_survival_game_on_a_frozen_island_where_you_hun.json (top, top_open top_open top_open top_open top_open top_arena, seed 9153, stored ok true)
-  seed 9153: FAIL in 23486 ms; playtests mid:won@12.8s | mid:won@97.6s | mid:won@32.6s | mid:won@11.9s | mid:won@104.5s | mid:won@100.3s | mid:won@35.3s | mid:won@286.7s | mid:won@139s | mid:won@238.4s
+  seed 9153: FAIL in 39229 ms; playtests mid:won@12.8s | mid:won@97.6s | mid:won@33.8s | mid:won@11.9s | mid:won@171.8s | mid:won@106.2s | mid:won@37.2s | mid:won@287.2s | mid:won@139.9s | mid:won@213.6s | mid:won@7.1s | mid:won@11.8s | mid:softlock@68.5s stuck open(152.9,186.9) on a3_ram_hunt stage 1 (Defeat 3 Ice Rams at the Coal Ledge): guide: Defeat 3 Ice Rams in the Frostback Hills (0 of 3).: no progress for 60s; last route problem: guide: Defeat 3 Ice Rams in the Frostback Hills (0 of 3).: no headway for 20s at 151.5,185.5
     open.finale_open regions[4].connections[1]: Aurora Pit, where the story ends, is open from the start: nothing gates the way in from Whiteout Plateau, so the last fight can be had before any mission.
 
 ### make_minecraft.json (top, top_open top_open top_open top_open top_open top_arena, seed 9153, stored ok true)
-  seed 9153: FAIL in 31287 ms; playtests mid:won@11.5s | mid:won@54.2s | mid:won@15.6s | mid:won@22.7s | mid:won@128.4s | mid:won@178s | mid:won@161.7s | mid:won@248.2s stuck open(188.8,70.9) on smash_the_gloom_king stage 2 (Defeat the Gloom King at the Gloom Throne): guide: Defeat Gloom King in the Gloom Den. Its entrance is in the Cinder Flats.: no progress for 60s; last route problem: guide: Defeat Gloom King in the Gloom Den. Its entrance is in the Cinder Flats.: no headway for 20s at 206.0,136.2; lost to boss gloom_king 1 time, at best leaving it at 13% health
+  seed 9153: FAIL in 52120 ms; playtests mid:won@11.5s | mid:won@58.5s | mid:won@30.1s | mid:won@23.9s | mid:won@132s | mid:won@172.4s | mid:won@191.5s | mid:won@190.3s | mid:won@307.9s | mid:won@16.2s | mid:won@11.4s
+    open.ending_unreachable open.story.endings[0].if: The ending sun_and_a_new_friend waits on chose_spare_smudge, which the player is never asked to choose before the story ends, so it can never show. It is set only in smudge_talk (choice), which no story mission makes the player go through before the end.
     open.finale_open regions[4].connections[1]: Gloom Den, where the story ends, is open from the start: nothing gates the way in from Cinder Flats, so the last fight can be had before any mission.
     open.key_opens_nothing items[3]: Sunstone Key is a key and opens nothing: no connection or door names it, so what its text promises to open stands open.
 
 ### a_survival_game_on_a_frozen_island_where_you_hun.json (top, top_open top_open top_open top_open top_arena, seed 9153, stored ok true)
-  seed 9153: PASS in 24540 ms; playtests mid:won@7s | mid:won@17s | mid:won@11.7s | mid:won@36.2s | mid:won@78.7s | mid:won@65.9s | mid:won@129.9s | mid:won@80s | mid:won@178.8s | mid:won@189.2s
+  seed 9153: PASS in 40498 ms; playtests mid:won@7s | mid:won@27.5s | mid:won@9.8s | mid:won@35.6s | mid:won@86.8s | mid:won@70s | mid:won@121.7s | mid:won@100.4s | mid:won@217.5s | mid:won@273s stuck frost_hollow(25.5,14.3) on keeper_of_the_long_fog stage 3 (Defeat the Frost Warden at the Warden's Throne): guide: Defeat the Frost Warden in Frost Hollow.: gave up on boss frost_warden; lost to boss frost_warden 2 times, at best leaving it at 4% health | mid:won@2.6s | mid:won@27.2s
 
 ### make_gta.json (top, top_open top_open top_open top_open top_dungeon, seed 9153, stored ok true)
-  seed 9153: FAIL in 21816 ms; playtests mid:won@11.5s | mid:won@58.5s | mid:won@37.1s | mid:won@45.6s | mid:won@62.5s | mid:won@46.2s | mid:won@157.6s | mid:won@88.2s | mid:won@43.8s | mid:won@208.1s
+  seed 9153: FAIL in 29759 ms; playtests mid:won@11.5s | mid:won@58.5s | mid:won@37.1s | mid:won@58.9s | mid:won@102.8s | mid:won@35.2s | mid:won@82.4s | mid:won@80.8s | mid:won@40.8s | mid:won@273.6s | mid:won@24.1s | mid:won@25.4s | mid:won@27.7s
+    open.faction_shared_member factions[2].members[0]: kell_bruiser is a member of both kell_crew and dock_kings; one kind of enemy belongs to one faction.
+    open.faction_shared_member factions[2].members[1]: patrol_gunner is a member of both city_police and dock_kings; one kind of enemy belongs to one faction.
     open.ammo_split items[5]: SMG Magazine (smg_ammo) is ammo for Submachine Gun, but Submachine Gun loads SMG Rounds (smg_rounds): SMG Magazine sits in the bag and never loads it.
 
 ### make_minecraft.json (top, top_open top_open top_open top_open top_open top_arena, seed 9153, stored ok true)
-  seed 9153: PASS in 22608 ms; playtests mid:won@11.1s | mid:won@80.6s | mid:won@46.5s | mid:won@76.1s | mid:won@33.9s | mid:won@18.5s | mid:won@86.8s | mid:won@83.3s | mid:won@181.7s | mid:won@170.6s
+  seed 9153: FAIL in 47858 ms; playtests mid:won@11.1s | mid:won@68.2s | mid:won@40.2s | mid:won@79.6s | mid:won@78.8s | mid:won@28.7s | mid:won@34.9s | mid:won@87.4s | mid:won@217.2s | mid:won@113.8s | mid:won@6.2s | mid:softlock@8.1s stuck open(121.5,149.5) on a2_pony_pal stage 2 (Feed Wheat to a Wild Pony in the Flintback Hills): tame Wild Pony: get wheat to feed it (the bot cannot get wheat (grown food is not played)): the bot cannot get wheat (grown food is not played) | mid:timeout@300s stuck open(116.5,176.4) on a3_golden_acorn_hunt stage 2 (Bring 6 Golden Acorns to Granny Gourd at her Stall): guide: Defeat Moon Muncher in the Gloom Lair: it can drop Golden Acorns. Its entrance is in the Ember Flats.: time cap of 300s reached; last route problem: guide: Bring 6 Golden Acorns to Granny Gourd at Granny Gourd's Stall on Berry Shore (4 of 6).: no headway for 20s at 197.3,170.7
+    open.finale_open objects[9].gate: Gloom Lair, where the story ends, is open from the start: the portal lair_portal leads in with no gate, so the last fight can be had before any mission.
 
 ### make_gta.json (top, top_open top_open top_open top_open top_dungeon, seed 1234, stored ok true)
-  seed 1234: FAIL in 27568 ms; playtests mid:won@31.5s | mid:won@81.5s | mid:won@18.8s | mid:won@92.2s | mid:lost@63s stuck open(142.4,140.7) on the_courier_car stage 2 (Catch the Crane Sedan before it reaches the Crane Tower Gate in the): chase crane_sedan: mission Wreck the Courier Car failed (The Crane Sedan got away.) after 1 retry | mid:won@48.8s | mid:won@71.9s | mid:won@39.6s | mid:won@48.7s | mid:lost@2.3s stuck open(77.1,151.6) on substation_six stage 1 (Reach Substation Six without being seen): guide: Reach Substation Six in the Rust Yards.: mission Substation Six failed (The Crane Gang saw you.) after 1 retry | mid:won@259.9s
+  seed 1234: FAIL in 24845 ms; playtests mid:won@31.5s | mid:won@53.4s | mid:won@20.3s | mid:won@65.8s | mid:won@129s | mid:won@55s | mid:won@89.7s | mid:won@78.9s | mid:won@35.4s | mid:won@104.1s | mid:won@169.6s | mid:won@15.8s | mid:won@56.9s | mid:won@11.1s
+    open.companion_early open.life.companions[1].after: Companion juno can join after hot_cargo, before the story meets them in burn_notice.
+    open.faction_shared_member factions[1].members[1]: crane_gunner is a member of both city_police and crane_gang; one kind of enemy belongs to one faction.
+    open.faction_shared_member factions[2].members[0]: crane_runner is a member of both crane_gang and tavis_crew; one kind of enemy belongs to one faction.
     open.ammo_split items[9]: SMG Magazine (smg_ammo) is ammo for Submachine Gun, but Submachine Gun loads SMG Rounds (smg_rounds): SMG Magazine sits in the bag and never loads it.
-    playtest.open_mission_failed quests[5].stages[1]: Mission "Wreck the Courier Car" (the_courier_car, story, seed 1234) failed even after a retry, at Glass Mile (open at x 142.4, y 140.7), while working on the_courier_car stage 2 (Catch the Crane Sedan before it reaches the Crane Tower Gate in the): chase crane_sedan: mission Wreck the Courier Car failed (The Crane Sedan got away.) after 1 retry.
-    playtest.open_mission_failed quests[11].stages[0]: Mission "Substation Six" (substation_six, story, seed 1234) failed even after a retry, at Salt Docks (open at x 77.1, y 151.6), while working on substation_six stage 1 (Reach Substation Six without being seen): guide: Reach Substation Six in the Rust Yards.: mission Substation Six failed (The Crane Gang saw you.) after 1 retry.
 
 ### make_minecraft.json (top, top_open top_open top_open top_open top_open top_arena, seed 1234, stored ok true)
-  seed 1234: PASS in 30974 ms; playtests mid:won@6.3s | mid:won@29s | mid:won@96.3s | mid:won@34s | mid:won@82.3s | mid:won@52.5s | mid:won@289s | mid:won@97.4s | mid:won@219.4s | mid:won@162.2s | mid:won@73s
+  seed 1234: FAIL in 52938 ms; playtests mid:won@6.3s | mid:won@37.1s | mid:won@100s | mid:won@63.6s | mid:won@79.4s | mid:won@51.9s | mid:won@319.3s | mid:won@92.6s | mid:won@113.8s | mid:won@163.1s | mid:won@74.3s | mid:won@12.1s | mid:won@16.7s | mid:won@8s
+    open.ending_unreachable open.story.endings[0].if: The ending sunny_smudge waits on chose_spare_smudge, which the player is never asked to choose before the story ends, so it can never show. It is set only in smudge_talk (plead), which no story mission makes the player go through before the end.
 
 ### cannery-row.json (top, top_open top_open top_open top_open top_dungeon, seed 1511842571, stored ok undefined)
-  seed 1511842571: FAIL in 18632 ms; playtests mid:won@21.4s | mid:won@53.2s | mid:won@29.9s | mid:won@9.4s | mid:won@26.2s | mid:won@133.8s | mid:won@174.7s | mid:lost@57.7s stuck open(150.1,116.4) on tail_the_bookkeeper stage 2 (Follow Otis Pike to the Rail Yard without being seen): tail otis_pike (28.0 tiles, keep 5 to 18): mission Tail the Bookkeeper failed (You lost Otis Pike.) after 1 retry | mid:won@41.3s | mid:won@257.2s
-    playtest.open_mission_failed quests[9].stages[1]: Mission "Tail the Bookkeeper" (tail_the_bookkeeper, story, seed 1511842571) failed even after a retry, at Cannery Flats (open at x 150.1, y 116.4), while working on tail_the_bookkeeper stage 2 (Follow Otis Pike to the Rail Yard without being seen): tail otis_pike (28.0 tiles, keep 5 to 18): mission Tail the Bookkeeper failed (You lost Otis Pike.) after 1 retry.
+  seed 1511842571: FAIL in 69140 ms; playtests mid:won@21.4s | mid:won@62.3s | mid:won@28.6s | mid:won@27.1s | mid:won@27.4s | mid:won@174.3s | mid:won@114.2s | mid:won@96.1s | mid:won@70.4s | mid:won@254.2s | mid:won@101.3s | mid:won@13s | mid:won@15.7s
+    open.companion_early open.life.companions[0].after: Companion nell_vance can join after rye_to_pier_six, before the story meets them in the_foghorn_tower.
+    open.faction_shared_member factions[2].members[0]: crane_bruiser is a member of both crane_gang and vance_dockers; one kind of enemy belongs to one faction.
 
 ### clockwork-mouse.json (side, side_linear side_linear side_vertical side_arena, seed 651536832, stored ok undefined)
-  seed 651536832: PASS in 36707 ms; playtests mid:lost@300.7s stuck clock_face(52.2,22) on climb_the_clock stage 6: Defeat the Brass Owl at the Clock Face: defeat brass_owl: gave up on boss brass_owl after 2 failed attempts | mid:lost@506.1s stuck clock_face(52.2,22) on climb_the_clock stage 6: Defeat the Brass Owl at the Clock Face: defeat brass_owl: gave up on boss brass_owl after 3 failed attempts | high:won@390.4s
+  seed 651536832: PASS in 14541 ms; playtests mid:won@258.9s | mid:won@258.9s | mid:won@371.3s | high:won@552.9s
 
 ### drowned-archive.json (top, top_town top_dungeon top_dungeon top_dungeon, seed 361983706, stored ok undefined)
-  seed 361983706: PASS in 13293 ms; playtests mid:won@253.4s | mid:won@253.4s | mid:won@411.9s
+  seed 361983706: PASS in 20627 ms; playtests mid:won@253.4s | mid:won@253.4s | mid:won@46s | mid:won@471.4s
 
 ### ice-shelf.json (top, top_open top_open top_open top_open top_arena, seed 744819327, stored ok undefined)
-  seed 744819327: PASS in 15507 ms; playtests mid:won@17.6s | mid:won@68.6s | mid:won@71.6s | mid:won@83.4s | mid:won@59.4s | mid:won@68.1s | mid:won@23.4s | mid:won@180s | mid:won@122.7s | mid:won@285.5s
+  seed 744819327: FAIL in 43727 ms; playtests mid:won@17.6s | mid:won@68.4s | mid:won@74.2s | mid:won@91.4s | mid:won@72.4s | mid:won@68.1s | mid:won@58.9s | mid:won@192.4s | mid:won@100.1s | mid:won@275.8s | mid:won@9.3s | mid:won@10s | mid:won@54.7s
+    open.ending_unreachable open.story.endings[0].if: The ending all_aboard waits on chose_bring_brann, which the player is never asked to choose before the story ends, so it can never show. It is set only in brann_talk (pick), which no story mission makes the player go through before the end.
+    open.ending_unreachable open.story.endings[1].if: The ending warm_hands waits on chose_share_fish, which the player is never asked to choose before the story ends, so it can never show. It is set only in tomas_hale_talk (share), which no story mission makes the player go through before the end.
+    open.finale_open objects[12].gate: Storm Peak, where the story ends, is open from the start: the portal mast_portal leads in with no gate, so the last fight can be had before any mission.
 
 ### pumpkin-watch.json (top, top_arena top_arena, seed 884243080, stored ok undefined)
-  seed 884243080: PASS in 4723 ms; playtests mid:won@155.3s | mid:won@155.3s | mid:won@167.3s
+  seed 884243080: PASS in 6816 ms; playtests mid:won@155.3s | mid:won@155.3s | mid:won@27s | mid:won@178.1s
 
 ### ringside-couriers.json (top, top_open top_open top_open top_open top_open top_dungeon, seed 1542599689, stored ok undefined)
-  seed 1542599689: FAIL in 19165 ms; playtests mid:won@36.9s | mid:won@136.9s | mid:won@16.7s | mid:won@86.2s | mid:won@104.2s | mid:won@40.3s | mid:won@50.8s | mid:timeout@315.2s stuck int_b352(10.9,11.4) on valve_locks stage 3 (Escape the Ring Security): lose the wanted level: time cap of 300s reached; last route problem: guide: Smash 4 Valve Locks at Valve Lock Row in the Coil Yards (2 of 4).: no walkable path from 28.4,228.7 toward 27.2,229.6 in open | mid:won@3.7s | mid:won@153s
-    playtest.open_mission_timeout quests[9].stages[2]: Mission "Break the Valve Locks" (valve_locks, story, seed 1542599689) was not finished within 315.2s of play; the bot was at Coil Yards (int_b352 at x 10.9, y 11.4), working on valve_locks stage 3 (Escape the Ring Security): lose the wanted level: time cap of 300s reached; last route problem: guide: Smash 4 Valve Locks at Valve Lock Row in the Coil Yards (2 of 4).: no walkable path from 28.4,228.7
+  seed 1542599689: FAIL in 58691 ms; playtests mid:won@36.9s | mid:won@129.4s | mid:won@16.7s | mid:won@94.1s | mid:won@70.1s | mid:won@38.6s | mid:won@107.9s | mid:won@239.5s | mid:won@39.6s | mid:won@151.2s | mid:won@31.6s | mid:won@39.8s | mid:timeout@240s stuck int_dexs_armory(9.5,6.5) on a3_parcel_run (Parcel Run): take the mission: take Parcel Run from dex: time cap of 240s reached
+    open.companion_early open.life.companions[1].after: Companion sela_marr can join after hauler_at_pier_nine, before the story meets them in garden_shadows.
+    open.faction_shared_member factions[1].members[1]: sec_gunner is a member of both ring_security and rust_crew; one kind of enemy belongs to one faction.
+    open.faction_shared_member factions[2].members[0]: dock_brawler is a member of both rust_crew and tide_crew; one kind of enemy belongs to one faction.
+    open.faction_shared_member factions[2].members[1]: sec_gunner is a member of both ring_security and tide_crew; one kind of enemy belongs to one faction.
+    open.key_early objects[6].item: Security Strongbox holds spire_keycard, which mission valve_locks hands out; it can be had before that mission and opens its way early.
 
 ### cannery-row.json (top, top_open top_open top_open top_open top_dungeon, seed 735423814, stored ok undefined)
-  seed 735423814: PASS in 20327 ms; playtests mid:won@13.9s | mid:won@52.3s | mid:won@20.4s | mid:won@44.7s | mid:won@58s | mid:won@29.5s | mid:won@75.4s | mid:won@13s | mid:won@55.2s | mid:won@202.8s
+  seed 735423814: FAIL in 87211 ms; playtests mid:won@13.9s | mid:won@52.3s | mid:won@26.9s | mid:won@66.7s | mid:won@100.1s | mid:won@30.7s | mid:won@86.9s | mid:won@11.6s | mid:won@68.6s | mid:won@205.3s | mid:won@27.8s | mid:won@19.5s | mid:won@22.1s
+    open.ending_unreachable open.story.endings[0].if: The ending moreno_partners waits on chose_give_ledger, which the player is never asked to choose before the story ends, so it can never show. It is set only in maggie_talk (ledger_q), which no story mission makes the player go through before the end.
+    open.companion_early open.life.companions[0].after: Companion sal_moreno can join after hot_crates, before the story meets them in guns_on_the_pier.
+    open.companion_early open.life.companions[1].after: Companion tommy_shea can join after hot_crates, before the story meets them in smoke_at_the_depot.
+    open.faction_shared_member factions[2].members[0]: krall_gunman is a member of both krall_outfit and moreno_crew; one kind of enemy belongs to one faction.
+    open.faction_shared_member factions[2].members[1]: krall_bruiser is a member of both krall_outfit and moreno_crew; one kind of enemy belongs to one faction.
+    open.key_early objects[8].item: Depot Strongbox holds cannery_key, which mission top_of_the_smokestack hands out; it can be had before that mission and opens its way early.
+    open.finale_open objects[10].gate: Krall Cannery, where the story ends, is open from the start: the portal cannery_portal leads in with no gate, so the last fight can be had before any mission.
 
 ### clockwork-mouse.json (side, side_arena, seed 1257617179, stored ok undefined)
+  seed 1257617179: PASS in 27843 ms; playtests mid:lost@97s stuck clock_face(80.3,24) on climb_the_clock stage 1: Defeat Brass Owl: defeat brass_owl: gave up on boss brass_owl after 2 failed attempts | mid:lost@181.7s stuck clock_face(80.3,24) on climb_the_clock stage 1: Defeat Brass Owl: defeat brass_owl: gave up on boss brass_owl after 2 failed attempts | high:won@213.6s
+
+### drowned-archive.json (top, top_town top_dungeon top_dungeon top_dungeon, seed 549841249, stored ok undefined)
+  seed 549841249: PASS in 11673 ms; playtests mid:lost@306.1s stuck ink_vault(38.2,6.6) on rescue_scribes stage 6: Defeat the Ink Warden in Warden's Vault: defeat ink_warden: gave up on boss ink_warden after 2 failed attempts | mid:won@178.9s | mid:won@385s
+    inject.quest_stage quests[0].stages[5]: From the situation where it begins, stage 6 of rescue_scribes ("Defeat the Ink Warden in Warden's Vault") did not complete: time; the player ended at region ink_vault (boss beat) at x 61.1, y 4.7.
+
+### hotel-heron.json (top, top_town top_dungeon top_overworld top_dungeon top_town, seed 110167165, stored ok undefined)
+  seed 110167165: FAIL in 816 ms; playtests mid:won@81.9s | mid:won@81.9s
+    choice.decides_nothing quests[0].stages[7].objective: Quest "Find the Ledger Page at the Room of Mr." ends on choice "accused" (dialogue mr_bram_talk, node pick), but every option ("Accuse Mr. Finch (the pearls go back to Mrs. Hale)", "Accuse Lady Vane (the thief may escape)", "Accuse Mr. Bram (the thief may escape)") sets "accused" and leads to the same result: the flags that tell them apart (chose_finch, chose_wrong_guest) are read by nothing, so e
+
+### pumpkin-watch.json (top, top_arena, seed 1019838583, stored ok undefined)
+  seed 1019838583: PASS in 6997 ms; playtests mid:won@148s | mid:won@205.9s
+
+### ringside-couriers.json (top, top_open top_open top_open top_open top_dungeon, seed 1321390350, stored ok undefined)
+  seed 1321390350: FAIL in 25003 ms; playtests mid:won@32.9s | mid:won@108.5s | mid:won@23.3s | mid:won@31.1s | mid:won@87.7s | mid:lost@43.5s stuck open(134.5,165.3) on nells_way_out stage 3 (Take Nell to the Drip Loft without being seen): guide: Take Nell to the Drip Loft in Lantern Ring.: mission Nell's Way Out failed (The Spire Security saw you.) after 1 retry | mid:won@116.1s | mid:won@29s | mid:won@17.6s | mid:won@162.8s | mid:won@17.9s | mid:won@11.6s | mid:won@45.5s
+    city.job_unnamed quests[11].stages[0].objective.ref: Stage 0 of a3_yard_courier asks for a run of any side job, so the job the player is sent to need not be the one its line describes ("Finish 2 deliveries from Gutter Crew Camp").
+    open.win_not_finale win: Finishing the last mission "Spire Gate Run" must win the game and nothing else may, but the win is flag med_valve_on, which the finale spire_gate_run does not set when it ends.
+    open.faction_shared_member factions[2].members[0]: dock_bruiser is a member of both tide_crew and gutter_crew; one kind of enemy belongs to one faction.
+    open.faction_shared_member factions[2].members[1]: security_gunner is a member of both spire_security and gutter_crew; one kind of enemy belongs to one faction.
+    open.finale_open regions[2].connections[2]: Governor's Spire, where the story ends, is open from the start: nothing gates the way in from Neon Mile, so the last fight can be had before any mission.
+    playtest.open_mission_failed quests[6].stages[2]: Mission "Nell's Way Out" (nells_way_out, story, seed 1321390350) failed even after a retry, at Lantern Ring (open at x 134.5, y 165.3), while working on nells_way_out stage 3 (Take Nell to the Drip Loft without being seen): guide: Take Nell to the Drip Loft in Lantern Ring.: mission Nell's Way Out failed (The Spire Security saw you.) after 1 retry.
+
+### sky-shepherd.json (top, top_open top_open top_open top_open top_arena, seed 1719460051, stored ok undefined)
+  seed 1719460051: FAIL in 14811 ms; playtests mid:won@40.7s | mid:won@73.3s | mid:won@27s | mid:won@50.1s | mid:won@54.1s | mid:won@84.1s | mid:won@56.3s | mid:won@93.6s | mid:won@16s | mid:softlock@71.3s stuck storm_crown(29,56) on calm_the_storm_crown: win the game: the finale is finished and the game is not won: the win condition is boss rumble | mid:won@20.4s | mid:won@28s | mid:won@7.7s
+    open.win_not_finale win: Finishing the last mission "Calm the Storm Crown" must win the game and nothing else may, but the win is defeating boss rumble, which is not the last stage of the finale calm_the_storm_crown.
+    open.ending_unreachable open.story.endings[0].if: The ending guardian_of_the_herds waits on chose_rumble_stays, which the player is never asked to choose before the story ends, so it can never show. It is set only in rumble_talk (pick), which no story mission makes the player go through before the end.
+    playtest.open_finale_no_win win: Mission "Calm the Storm Crown" (calm_the_storm_crown, finale, seed 1719460051): the bot finished the last mission and the game went on: the finale is finished and the game is not won: the win condition is boss rumble.
