@@ -5,7 +5,7 @@
  * hash; land worlds are untouched (their golden hashes are in open.test.ts).
  */
 import { describe, expect, it } from "vitest";
-import { Tile, districtAt, type Area, type GameSpec } from "@gen/spec";
+import { NEEDS, Tile, districtAt, isSkyFloor, type Area, type GameSpec } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { buildWorld } from "../build";
 import { checkWorld } from "../check";
@@ -38,7 +38,7 @@ function worldHash(json: string): string {
 }
 
 /** A deliberate change to the islands generator updates this; an accidental one fails here. */
-const GOLDEN = { spec: "open_sundered_vale", seed: 1, hash: "a2e2b733" };
+const GOLDEN = { spec: "open_sundered_vale", seed: 1, hash: "7b7da699" };
 
 /** Components of walkable tiles, 4-connected, through tiles `pass` allows; component id per tile (-1 none). */
 function components(a: Area, pass: (i: number) => boolean): Int32Array {
@@ -130,6 +130,41 @@ describe.each(PROBES)("%s as islands", (name, spec) => {
     }
   });
 
+  it("seeds 1 to 5: with every gate shut, no boat, hover vehicle or swimmer lands on a sealed island", () => {
+    // Districts the player may reach with every gate shut: over ungated connections and over vehicle
+    // crossings (open water a boat or hover vehicle crosses by design), from the start.
+    const district = new Set(spec.regions.filter((r) => r.layout === "top_open").map((r) => r.id));
+    const may = new Set([spec.start]);
+    for (let grew = true; grew;) {
+      grew = false;
+      for (const r of spec.regions) for (const c of r.connections) {
+        if (!district.has(r.id) || !district.has(c.to)) continue;
+        // A gate written on either side shuts the pair's crossing (crossingPairs).
+        const gate = c.gate ?? spec.regions.find((x) => x.id === c.to)!.connections.find((x) => x.to === r.id)?.gate;
+        if (gate && gate.kind !== "vehicle") continue;
+        for (const [a, b] of [[r.id, c.to], [c.to, r.id]] as const) if (may.has(a) && !may.has(b)) { may.add(b); grew = true; }
+      }
+    }
+    for (const seed of SEEDS) {
+      const a = buildWorld(spec, seed).areas.open!;
+      // The most a vessel could cross: anything but walls, breakables and shut gate doors.
+      const shut = new Uint8Array(a.w * a.h);
+      for (const o of a.spawns) {
+        if (o.kind !== "object" || !o.props?.gate) continue;
+        const w = Number(o.props.w ?? 1), h = Number(o.props.h ?? 1);
+        for (let y = Math.floor(o.y - h / 2 + 0.01); y <= Math.floor(o.y + h / 2 - 0.01); y++)
+          for (let x = Math.floor(o.x - w / 2 + 0.01); x <= Math.floor(o.x + w / 2 - 0.01); x++) shut[y * a.w + x] = 1;
+      }
+      const pass = (i: number) => !shut[i] && a.tiles[i] !== Tile.Solid && a.tiles[i] !== Tile.Breakable;
+      const comp = components(a, pass);
+      const s0 = a.anchors.start!;
+      const home = comp[Math.floor(s0.y) * a.w + Math.floor(s0.x)]!;
+      const landed = new Set<string>();
+      for (let i = 0; i < comp.length; i++) if (comp[i] === home && a.tiles[i] === Tile.Empty) landed.add(owner(a, i));
+      expect([...landed].filter((d) => !may.has(d)), `${name} seed ${seed}`).toEqual([]);
+    }
+  });
+
   it("is deterministic for a seed and differs across seeds", () => {
     const one = JSON.stringify(buildWorld(spec, 1));
     expect(JSON.stringify(buildWorld(spec, 1))).toBe(one);
@@ -167,6 +202,30 @@ describe("islands layout", () => {
     };
     expect(keys(PROBES[0]![1]).has("sky")).toBe(false);
     expect(keys(PROBES[2]![1]).has("sky")).toBe(true);
+  });
+
+  it("no fishing place reaches open sky: its cast reach and spot radius stay off the sky channel", () => {
+    const allSky = islands(OPEN_FIXTURES.open_sundered_vale!, (s) => {
+      s.open!.size = "S";
+      for (const r of s.regions) if (r.district) r.biome = "sky_islands";
+    });
+    const r = NEEDS.spotRadius + NEEDS.castReach;
+    let spots = 0;
+    for (const spec of [PROBES[2]![1], allSky])
+      for (const seed of SEEDS) {
+        const a = buildOpenWorld(spec, seed, planWorld(spec)).open;
+        for (const p of a.open!.pois) {
+          if (p.kind !== "fishing") continue;
+          spots++;
+          for (let y = Math.max(0, Math.floor(p.y - r)); y <= Math.min(a.h - 1, Math.floor(p.y + r)); y++)
+            for (let x = Math.max(0, Math.floor(p.x - r)); x <= Math.min(a.w - 1, Math.floor(p.x + r)); x++) {
+              const i = y * a.w + x;
+              if ((x + 0.5 - p.x) ** 2 + (y + 0.5 - p.y) ** 2 > r * r) continue;
+              expect(isSkyFloor(a.materials[a.floor?.[i] ?? 0]?.key), `${p.id} seed ${seed} at ${x},${y}`).toBe(false);
+            }
+        }
+      }
+    expect(spots).toBeGreaterThan(0);
   });
 
   it("city bridges carry the road graph: cars reach every district on streets and avenues, over the bridges", () => {

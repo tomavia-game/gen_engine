@@ -5,11 +5,12 @@
  * all use the bridges. Built from the city reference game with the layout set.
  */
 import { describe, expect, it } from "vitest";
-import { AMBIENT, NO_INPUT, districtAt, parseSpec, type Area, type GameSpec } from "@gen/spec";
+import { AMBIENT, NO_INPUT, Tile, districtAt, parseSpec, type Area, type GameSpec } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { createSim } from "@gen/sim";
 import { Game } from "@gen/sim/game";
 import type { Entity } from "@gen/sim/entity";
+import { kindBlocksAt, kindImpl } from "@gen/sim/open/vehicles/kinds";
 import { buildWorld, unlockedDistricts } from "@gen/worldgen";
 import { OpenBot } from "./bot";
 import { RoadMap } from "./roads";
@@ -100,4 +101,56 @@ describe("islands city: roads, the bot and traffic over the bridges", () => {
     expect(moving / Math.max(1, cars)).toBeGreaterThanOrEqual(0.5);
     expect(maxBlock).toBeLessThanOrEqual(AMBIENT.giveUp + 0.1);
   }, 60_000);
+});
+
+describe("islands city: no vessel lands past a gate", () => {
+  // Review M1: the channel is one body of water round every island, so a boat or hover vehicle in it reached
+  // the shore of every sealed island. With the sim's own rules for each kind (and its live grid, where shut
+  // gate doors are solid), nothing that floats or hovers gets from the channel onto a sealed island's land.
+  for (const seed of [1, 2, 3, 4, 5]) {
+    it(`seed ${seed}: from the channel by home, a boat and a hover vehicle reach only the districts the start opens`, () => {
+      const world = buildWorld(spec, seed);
+      const g = createSim({ spec, world, seed }) as Game;
+      const a = g.area;
+      const open = new Set(unlockedDistricts(spec));
+      const st = a.anchors.start!;
+      // The channel tile nearest home.
+      let from = -1, bd = Infinity;
+      for (let i = 0; i < a.w * a.h; i++) {
+        if (g.grid.tiles[i] !== Tile.Water) continue;
+        const d = Math.hypot((i % a.w) - st.x, Math.floor(i / a.w) - st.y);
+        if (d < bd) (bd = d), (from = i);
+      }
+      expect(from).toBeGreaterThanOrEqual(0);
+      // Gate doors stream in with their chunk and write Solid when they do; far ones are not live yet, so they
+      // are taken as shut here, as the sim holds them once the vessel comes near.
+      const shut = new Uint8Array(a.w * a.h);
+      for (const o of a.spawns) {
+        if (o.kind !== "object" || !o.props?.gate) continue;
+        const w = Number(o.props.w ?? 1), h = Number(o.props.h ?? 1);
+        for (let y = Math.floor(o.y - h / 2 + 0.01); y <= Math.floor(o.y + h / 2 - 0.01); y++)
+          for (let x = Math.floor(o.x - w / 2 + 0.01); x <= Math.floor(o.x + w / 2 - 0.01); x++) shut[y * a.w + x] = 1;
+      }
+      for (const kind of ["boat", "hover"]) {
+        const impl = kindImpl(kind);
+        const seen = new Uint8Array(a.w * a.h);
+        const stack = [from];
+        seen[from] = 1;
+        const landed = new Set<string>();
+        while (stack.length) {
+          const c = stack.pop()!;
+          const x = c % a.w, y = (c - x) / a.w;
+          if (g.grid.tiles[c] === Tile.Empty) landed.add(districtAt(a, x + 0.5, y + 0.5));
+          for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]] as const) {
+            if (nx < 0 || ny < 0 || nx >= a.w || ny >= a.h) continue;
+            const j = ny * a.w + nx;
+            if (seen[j] || shut[j] || kindBlocksAt(impl, g.grid.tiles[j]!, a, nx, ny)) continue;
+            seen[j] = 1;
+            stack.push(j);
+          }
+        }
+        expect([...landed].filter((d) => !open.has(d)), `seed ${seed} ${kind}`).toEqual([]);
+      }
+    });
+  }
 });

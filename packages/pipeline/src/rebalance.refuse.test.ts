@@ -6,9 +6,18 @@ import { describe, expect, it, vi } from "vitest";
 import { parseSpec, type GameBundle, type GameSpec, type HumanReport, type VerifyReport } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
 
-const next: { report?: VerifyReport; spec?: (s: GameSpec) => GameSpec; options?: (o: { staticOnly?: boolean; known?: string[] }) => void } = {};
+const next: { report?: VerifyReport; spec?: (s: GameSpec) => GameSpec; options?: (o: { staticOnly?: boolean; known?: string[] }) => void; reportOf?: (s: GameSpec, o: { staticOnly?: boolean; known?: string[] }) => VerifyReport } = {};
 vi.mock("./adapters/verify", () => ({
-  runVerify: async (spec: GameSpec, options: { staticOnly?: boolean; known?: string[] } = {}) => (next.options?.(options), { spec: next.spec ? next.spec(spec) : spec, report: next.report! }),
+  runVerify: async (spec: GameSpec, options: { staticOnly?: boolean; known?: string[] } = {}) => {
+    next.options?.(options);
+    if (next.reportOf) {
+      const r = next.reportOf(spec, options);
+      // Known conditions are carried as warnings, as the real verify does.
+      for (const i of r.issues) if (options.known?.includes(`${i.code}|${i.path}`)) i.severity = "warn";
+      return { spec, report: r };
+    }
+    return { spec: next.spec ? next.spec(spec) : spec, report: next.report! };
+  },
 }));
 const { rebalanceBundle, reverify, RebalanceError } = await import("./rebalance");
 
@@ -147,3 +156,51 @@ describe("reverify repairs a stored open world before it verifies", () => {
     expect(re.repaired?.length).toBeGreaterThan(0);
   });
 });
+
+describe("reverify brings a stored open world forward with the compile settles (STORED_FIXES)", () => {
+  /** The city with an enemy kind two factions list (open.faction_shared_member), as a stored game may have it. */
+  const shared = (): GameSpec => {
+    const open = parseSpec(structuredClone(Object.values(FIXTURES).find((s) => s.open && (s.factions ?? []).length >= 2)!));
+    const [a, b] = open.factions!;
+    b!.members = [...b!.members, a!.members[0]!];
+    return open;
+  };
+  const won = (s: GameSpec) => [{ outcome: "won", questsDone: s.quests.map((q) => q.id), stagesDone: {} } as unknown as VerifyReport["playtests"][number]];
+  const both = (x: GameSpec, m: string) => x.factions!.filter((f) => f.members.includes(m)).length > 1;
+  const sharedIssue = { code: "open.faction_shared_member", severity: "error" as const, path: "factions[1].members[0]", message: "x" };
+
+  it("verifies the settled game and returns it when it passes", async () => {
+    const s = shared();
+    const member = s.factions![0]!.members[0]!;
+    // The check reports the condition while the game still has it.
+    const reportOf = (x: GameSpec) => report({ human: undefined, playtests: won(x), issues: both(x, member) ? [sharedIssue] : [] });
+    const re = await reverifyWith(s, reportOf);
+    expect(re.ok).toBe(true);
+    expect(both(re.bundle!.spec, member)).toBe(false);
+  });
+
+  it("keeps the game as stored, with the condition listed, when the settled game fails its playtest", async () => {
+    const s = shared();
+    const member = s.factions![0]!.members[0]!;
+    const reportOf = (x: GameSpec, o: { staticOnly?: boolean }) => {
+      const has = both(x, member);
+      // The settled game's playtest fails (as Fog and Rye's did: a settle moved who drives where).
+      if (!has && !o.staticOnly) return report({ human: undefined, playtests: [{ outcome: "softlock" } as unknown as VerifyReport["playtests"][number]], issues: [{ code: "playtest.open_mission_stuck", severity: "error", path: "", message: "stuck" }] });
+      return report({ human: undefined, playtests: won(x), issues: has ? [sharedIssue] : [] });
+    };
+    const re = await reverifyWith(s, reportOf);
+    expect(re.ok).toBe(true);
+    expect(both(re.bundle!.spec, member)).toBe(true);
+    expect(re.notes.join(" ")).toMatch(/The code repairs of the newer checks were not kept: with them the playtest failed \(playtest.open_mission_stuck\)/);
+  });
+});
+
+/** reverify with a report computed from the spec and options verification gets. */
+async function reverifyWith(s: GameSpec, reportOf: NonNullable<typeof next.reportOf>) {
+  next.reportOf = reportOf;
+  try {
+    return await reverify({ ...bundle, spec: s, balance: {} }, {});
+  } finally {
+    next.reportOf = undefined;
+  }
+}

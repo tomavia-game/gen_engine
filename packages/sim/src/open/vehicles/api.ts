@@ -14,6 +14,7 @@ import { makeVehicle, type VehicleOptions } from "./entity";
 import { netOf, nearestEdge, lanePoint, edgeDir, type NetEdge, type RoadNet } from "./roads";
 import { vehicleStats, type VehStats } from "./stats";
 import { removeVehicle } from "./collide";
+import { kindBlocksAt } from "./kinds";
 
 export interface SpawnVehicleOptions extends VehicleOptions {
   /** Keep it out of sight too (a dynamic record): mission vehicles, bought cars. Default false (like traffic). */
@@ -143,7 +144,7 @@ function boxFree(g: Game, a: Area, st: VehStats, x: number, y: number, taken: { 
   } else {
     const r = st.size / 2 - 1e-4;
     for (let ty = Math.floor(y - r); ty <= Math.floor(y + r); ty++)
-      for (let tx = Math.floor(x - r); tx <= Math.floor(x + r); tx++) if (st.impl.blocks(tileAt(g, a, tx, ty))) return false;
+      for (let tx = Math.floor(x - r); tx <= Math.floor(x + r); tx++) if (kindBlocksAt(st.impl, tileAt(g, a, tx, ty), a, tx, ty)) return false;
   }
   for (const t of taken) if ((t.x - x) ** 2 + (t.y - y) ** 2 < (st.size + 0.6) ** 2) return false;
   if (a === g.area) {

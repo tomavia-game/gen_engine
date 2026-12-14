@@ -140,6 +140,33 @@ describe("free-roam list", () => {
   });
 });
 
+describe("the drive lesson names the vehicle of the step (issue #149)", () => {
+  const steal = quest({
+    id: "wheels", title: "Borrowed Wheels", desc: "", main: true,
+    stages: [{ text: "Steal the van", objective: { type: "steal", ref: "courier_van", to: "palm_gazebo" }, begin: [{ do: "spawn_vehicle", ref: "courier_van", n: 1, at: "glass_plaza" }] }],
+    mission: { kind: "story", giver: "rook_tamsin", reward: 1 },
+  });
+
+  function driveLesson(quests: ReturnType<typeof quest>[], active: string): string {
+    const g = openGame(openSpec(CITY, true, (s) => (s.quests = quests)));
+    tutorial(g).done.push("move", "look", "interact", "map");
+    if (active) g.inject({ quests: { [active]: 0 } });
+    run(g, 120);
+    expect(shown(g)).toBe("drive");
+    return g.state.open!.tutorial!.text;
+  }
+
+  it("with a steal stage running, the lesson names the vehicle to steal, not the first one in the game", () => {
+    const text = driveLesson([steal], "wheels");
+    expect(text).toMatch(/^Walk up to the Courier Van and press \{interact\} to get in\./);
+    expect(text).not.toMatch(/a bike/);
+  });
+
+  it("with no stage about a vehicle, it says what it said before", () => {
+    expect(driveLesson([steal], "")).toMatch(/^Walk up to a bike and press \{interact\} to get on\./);
+  });
+});
+
 describe("offer flow", () => {
   const rookJob = (extra: Record<string, unknown> = {}) => quest({
     id: "job", title: "Test Job", desc: "", main: true,

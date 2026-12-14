@@ -22,6 +22,7 @@ import type { Game } from "../../game";
 import { angDiff, approach, clamp } from "../../math";
 import { statsOf } from "./entity";
 import type { VehStats } from "./stats";
+import { kindBlocksAt } from "./kinds";
 
 export interface DriveInput {
   /** Wanted world direction (need not be normalised). */
@@ -166,7 +167,7 @@ export function boxBlocked(g: Game, st: VehStats, x: number, y: number, size = s
   const c1 = Math.floor(x + r);
   const r0 = Math.floor(y - r);
   const r1 = Math.floor(y + r);
-  for (let ty = r0; ty <= r1; ty++) for (let tx = c0; tx <= c1; tx++) if (st.impl.blocks(g.grid.at(tx, ty))) return true;
+  for (let ty = r0; ty <= r1; ty++) for (let tx = c0; tx <= c1; tx++) if (kindBlocksAt(st.impl, g.grid.at(tx, ty), g.area, tx, ty)) return true;
   return false;
 }
 
@@ -174,7 +175,7 @@ export function boxBlocked(g: Game, st: VehStats, x: number, y: number, size = s
 function overlap(g: Game, st: VehStats, x: number, y: number): number {
   const r = st.size / 2 - 1e-4;
   let n = 0;
-  for (let ty = Math.floor(y - r); ty <= Math.floor(y + r); ty++) for (let tx = Math.floor(x - r); tx <= Math.floor(x + r); tx++) if (st.impl.blocks(g.grid.at(tx, ty))) n++;
+  for (let ty = Math.floor(y - r); ty <= Math.floor(y + r); ty++) for (let tx = Math.floor(x - r); tx <= Math.floor(x + r); tx++) if (kindBlocksAt(st.impl, g.grid.at(tx, ty), g.area, tx, ty)) n++;
   return n;
 }
 

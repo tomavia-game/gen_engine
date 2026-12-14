@@ -45,6 +45,11 @@ export class Grid {
   readonly h: number;
   readonly side: boolean;
   readonly tiles: Uint8Array;
+  /**
+   * Bumped by every write after construction (`set`, or `touch` by code that writes `tiles` directly), so
+   * caches over the tiles (world/reach.ts) know when to rebuild. Not saved: a loaded game builds a new Grid.
+   */
+  ver = 0;
   // A* scratch
   private g: Float32Array;
   private from: Int32Array;
@@ -81,7 +86,13 @@ export class Grid {
 
   set(x: number, y: number, t: number): void {
     if (x < 0 || y < 0 || x >= this.w || y >= this.h) return;
+    if (this.tiles[y * this.w + x] !== t) this.ver++;
     this.tiles[y * this.w + x] = t;
+  }
+
+  /** Writers of `tiles` that do not go through `set` call this after writing. */
+  touch(): void {
+    this.ver++;
   }
 
   blocked(x: number, y: number, m: number): boolean {

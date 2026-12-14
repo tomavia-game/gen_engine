@@ -14,6 +14,9 @@ import type { Game } from "../../game";
 import { rideWords } from "../../guide/ride";
 import { definite, indefinite } from "../../guide/words";
 import { mineVerb } from "../../guide/open";
+import { missions, stageDef, stageOf } from "../missions/data";
+import { missionVehicle } from "../missions/fails";
+import { thingName } from "../missions/places";
 import type { TutorialData } from "./data";
 
 /** Seconds a lesson stays up undone before it steps aside. */
@@ -100,9 +103,29 @@ const MAP: Lesson = {
   done: (_g, t) => saw(t, "map"),
 };
 
+/**
+ * The vehicle the running mission's stage is about (the one to steal, the one it hands out or names), "" when
+ * none: the lesson then names that one, not the first in the game (issue #149: "Walk up to a Drizzle" under
+ * "Steal the Comet").
+ */
+function stepVehicle(g: Game): string {
+  const id = missions(g).active;
+  const q = id ? g.d.quests.find((x) => x.id === id) : undefined;
+  const st = q ? stageDef(g, q.id, q.stage) : undefined;
+  const s = q ? stageOf(g, q.id) : undefined;
+  if (!q || !st || !s) return "";
+  const v = missionVehicle(g, null, st, s);
+  return v && v !== s.start.vehicle && (g.spec.vehicles ?? []).some((x) => x.id === v && x.kind !== "boat") ? v : "";
+}
+
 const DRIVE: Lesson = {
   about: "drive",
   text: (g) => {
+    const step = stepVehicle(g);
+    if (step) {
+      const w = rideWords(g, step);
+      return `Walk up to ${definite(thingName(g.spec, step))} and press {interact} to ${w.getIn}. Steer with {move}; press {exit} to ${w.getOut}.`;
+    }
     const v = vehicles(g)[0];
     const what = indefinite(!v || v.kind === "car" || v.kind === "fast_car" || v.kind === "heavy" ? "car" : v.kind === "bike" ? "bike" : v.name);
     const w = rideWords(g, v?.id ?? "");

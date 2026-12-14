@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { districtAt, parseSpec, type GameSpec, type Issue, type PlaytestResult, type VerifyReport } from "@gen/spec";
 import { FIXTURES, OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { settleFinale } from "../compile/open/seals";
+import { districtsOpenFor } from "../compile/open/missions";
 const REGIONAL = FIXTURES.top_lanternfox!;
 import { buildWorld, checkOpenWorld } from "@gen/worldgen";
 import { dropUnplayed, finaleHome, finaleStuckOnWay, missionFaults, openStep, openVerdict, openWayStep, stripStatic, surePath } from "./open-ladder";
@@ -111,6 +112,28 @@ describe("open-world ladder steps", () => {
     expect(district(at)).not.toBe(district(giverAt));
     expect(at).not.toBe(a.spec.open!.home);
     expect(a.changes.join(" ")).toMatch(new RegExp(`the target starts at ${at}`));
+  });
+
+  it("a chase target waiting behind a seal starts in a district open when the mission is offered (review M6)", () => {
+    const s0 = city();
+    const q0 = s0.quests.find((q) => q.id === "m3_runner")!;
+    const sp = q0.stages[0]!.begin!.find((a) => a.do === "spawn_vehicle")!;
+    // The Cinder Yards open only with m4_witness's flag, after this mission.
+    const yards = s0.regions.find((r) => r.id === "cinder_yards")!;
+    sp.at = yards.landmarks[0]!.id;
+    const s = parseSpec(s0);
+    const open = districtsOpenFor(s, s.open!.home, s.quests.find((q) => q.id === "m3_runner")!, s.quests);
+    expect(open.has("cinder_yards")).toBe(false);
+    expect(open.has("nightjar_tower")).toBe(false);
+    expect(open.has("harbor_row")).toBe(true);
+    const a = openStep(s, report([], [stuck(s, "m3_runner", 0)]), new Map());
+    const at = a.spec.quests.find((q) => q.id === "m3_runner")!.stages[0]!.begin!.find((x) => x.do === "spawn_vehicle")!.at;
+    const district = a.spec.regions.find((r) => r.landmarks.some((l) => l.id === at))!.id;
+    expect(district).not.toBe("cinder_yards");
+    expect(open.has(district)).toBe(true);
+    // Once m4_witness (which drops the bridge) comes before it, the yards count as open.
+    const late = s.quests.find((q) => q.id === "m5_relays")!;
+    expect(districtsOpenFor(s, s.open!.home, late, s.quests).has("cinder_yards")).toBe(true);
   });
 
   it("a hand-over the bot cannot make becomes a talk with the person it was for", () => {
