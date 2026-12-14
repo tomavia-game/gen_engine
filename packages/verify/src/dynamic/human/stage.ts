@@ -160,8 +160,10 @@ const ordinal = (n: number) => (n <= 1 ? "first" : n === 2 ? "second" : n === 3 
  */
 const tries = (n: number) => `${n} ${n === 1 ? "try" : "tries"}`;
 
-export function humanLine(spec: GameSpec, difficulty: Difficulty, profile: HumanProfile, bosses: HumanBossResult[], minutes: number, verdict: HumanVerdict, unfinished = "", untested: readonly string[] = [], easedUntested: readonly string[] = []): string {
-  const line = humanLineCore(spec, difficulty, profile, bosses, minutes, verdict, unfinished, untested.concat(), easedUntested);
+export function humanLine(spec: GameSpec, difficulty: Difficulty, profile: HumanProfile, bosses: HumanBossResult[], minutes: number, verdict: HumanVerdict, unfinished = "", untested: readonly string[] = [], easedUntested: readonly string[] = [], firstEased: readonly string[] = []): string {
+  let line = humanLineCore(spec, difficulty, profile, bosses, minutes, verdict, unfinished, untested.concat(), easedUntested);
+  // A never-measured boss shipped below as written, at the balance stage's numbers (integration review A2).
+  if (firstEased.length) line = `${line.replace(/\.$/, "")}; ${firstEased.map((r) => spec.bosses.find((b) => b.id === r)?.name ?? r).join(" and ")} eased from the first playthrough.`;
   // A boss shipped at the next easier step after a cut search (integration ruling): said in the creator's words.
   const said = easedUntested.map((ref) => `${spec.bosses.find((b) => b.id === ref)?.name ?? ref} was too hard in our last test, so we made it easier again; we ran out of time to test that version.`);
   return said.length ? `${line} ${said.join(" ")}` : line;
@@ -253,6 +255,8 @@ export const humanStage: VerifyStage = {
       const untested: string[] = [];
       /** Bosses shipped at the next easier step after a cut search found only too-hard numbers (never tested). */
       const easedUntested: string[] = [];
+      /** Never-measured bosses shipped at the balance stage's (lower) numbers: "eased from the first playthrough". */
+      const firstEased: string[] = [];
       const seeds = ctx.options.human?.seeds ?? HUMAN_SEEDS;
       const world = worldFor(ctx, main.seed);
       const balance: Record<string, number> = { ...ctx.report.balance };
@@ -318,6 +322,7 @@ export const humanStage: VerifyStage = {
         if (performance.now() > hardEnd) {
           // Only when the machine is several times slower than the stage allows for: a boss nobody measured is not a proven game.
           noHarderThanWritten(s.ref);
+          if ((balance0[`${s.ref}.hp`] ?? 1) < 1 || (balance0[`${s.ref}.damage`] ?? 1) < 1) firstEased.push(s.ref);
           unproven = true;
           unmeasured = true;
           untested.push(s.ref);
@@ -377,6 +382,7 @@ export const humanStage: VerifyStage = {
         } else if (out.aborted) {
           // Nothing the search had already eased is lost, and nothing ships harder than written.
           noHarderThanWritten(s.ref, out);
+          if ((balance0[`${s.ref}.hp`] ?? 1) < 1 || (balance0[`${s.ref}.damage`] ?? 1) < 1) firstEased.push(s.ref);
           unproven = true;
           unmeasured = true;
           untested.push(s.ref);
@@ -658,7 +664,7 @@ export const humanStage: VerifyStage = {
       const verdict = worst(bosses.map((b) => b.verdict));
       const report: HumanReport = {
         version: 1, difficulty, profile: profile.id, seeds, bosses, regions, stages, tightJumps, minutes, verdict,
-        line: humanLine(spec, difficulty, profile, bosses, minutes, verdict, unfinished || (skipped ? "skipped" : ""), untested, easedUntested), ms: Math.round(performance.now() - t0),
+        line: humanLine(spec, difficulty, profile, bosses, minutes, verdict, unfinished || (skipped ? "skipped" : ""), untested, easedUntested, firstEased), ms: Math.round(performance.now() - t0),
       };
       ctx.report.human = report;
       ctx.report.issues.push(...issues);
