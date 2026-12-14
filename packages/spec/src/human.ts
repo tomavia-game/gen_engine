@@ -107,6 +107,12 @@ export interface HumanBossResult {
   seconds: number;
   hpLostPct: number;
   verdict: HumanVerdict;
+  /**
+   * True when balance made this fight easier than it was written because the difficulty's profile could not
+   * beat it as written. The creator is told (the report's line): a game asked to be tough that had to be eased
+   * should not pass silently for the game that was asked for.
+   */
+  eased?: boolean;
   /** Seeds whose chain of attempts ran to its end and was judged; fewer than the seeds asked for when the budget cut some. Absent in older reports. */
   judged?: number;
 }
