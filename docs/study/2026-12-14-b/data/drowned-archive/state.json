@@ -1,0 +1,233 @@
+{
+  "slug": "drowned-archive",
+  "site": "https://gen-engine-ten.vercel.app",
+  "via": "web",
+  "model": "default",
+  "startedAt": 1797254171127,
+  "modelOffered": true,
+  "modelSent": "default",
+  "intakeStatus": 201,
+  "jobId": "zaydchy23zt958qy",
+  "intakeMs": 4293,
+  "notice": null,
+  "difficultyOffered": true,
+  "matureAsked": false,
+  "controls": {
+    "asked": {
+      "preset": "left_handed",
+      "rebind": {
+        "item": "KeyE"
+      }
+    },
+    "steps": [
+      {
+        "did": "keyboard layout left_handed",
+        "status": "Left-handed: Move with I J K L; actions under the left hand, mouse on the left."
+      },
+      {
+        "did": "rebind item[0] to KeyE",
+        "before": ";",
+        "after": "E",
+        "status": "Use item is now E. Undo"
+      }
+    ],
+    "kind": "top",
+    "summary": "Left-handed, 1 change",
+    "status": "Use item is now E. Undo",
+    "issues": null
+  },
+  "answersNotOffered": [
+    "no question \"view\"",
+    "no question \"structure\""
+  ],
+  "answers": {
+    "combat": "close",
+    "difficulty": "standard",
+    "narrative": "some",
+    "tone": "mysterious",
+    "genre": "dungeon_crawler",
+    "progression": "gear",
+    "length": "standard"
+  },
+  "buildStartedAt": 1797254179801,
+  "startBody": {
+    "answers": {
+      "genre": "dungeon_crawler",
+      "combat": "close",
+      "progression": "gear",
+      "length": "standard",
+      "difficulty": "standard",
+      "narrative": "some",
+      "tone": "mysterious"
+    },
+    "review": true,
+    "controls": {
+      "keyboard": {
+        "move_up": [
+          "KeyI"
+        ],
+        "move_down": [
+          "KeyK"
+        ],
+        "move_left": [
+          "KeyJ"
+        ],
+        "move_right": [
+          "KeyL"
+        ],
+        "attack": [
+          "KeyF",
+          "Mouse0"
+        ],
+        "secondary": [
+          "KeyD",
+          "Mouse2"
+        ],
+        "special": [
+          "KeyS",
+          "KeyO"
+        ],
+        "interact": [
+          "KeyU"
+        ],
+        "item": [
+          "KeyE"
+        ]
+      }
+    }
+  },
+  "controlsSent": {
+    "keyboard": {
+      "move_up": [
+        "KeyI"
+      ],
+      "move_down": [
+        "KeyK"
+      ],
+      "move_left": [
+        "KeyJ"
+      ],
+      "move_right": [
+        "KeyL"
+      ],
+      "attack": [
+        "KeyF",
+        "Mouse0"
+      ],
+      "secondary": [
+        "KeyD",
+        "Mouse2"
+      ],
+      "special": [
+        "KeyS",
+        "KeyO"
+      ],
+      "interact": [
+        "KeyU"
+      ],
+      "item": [
+        "KeyE"
+      ]
+    }
+  },
+  "changesSent": 1,
+  "changesShown": null,
+  "play": {
+    "playNowShown": false,
+    "titleShown": true,
+    "titleMs": 1296,
+    "creator": {
+      "reviseButton": true,
+      "controlsSave": true,
+      "inGallery": true,
+      "galleryNote": false,
+      "contentNotice": false,
+      "privateTag": false
+    },
+    "reviseLabel": "Edit game, 3 of 3 edits left",
+    "published": true,
+    "version": 1
+  },
+  "published": true,
+  "version": 1,
+  "finishedAt": 1797254328768,
+  "shots": {
+    "asked": 1,
+    "uploaded": 1,
+    "status": [
+      200
+    ],
+    "askedAt": 1797254278611,
+    "started": {
+      "status": 200,
+      "afterAskMs": 269
+    }
+  },
+  "status": "done",
+  "gameId": "ecdsffnywgtx937j",
+  "cost": {
+    "usd": 0.5556,
+    "tokensIn": 247711,
+    "tokensOut": 21880,
+    "images": 3
+  },
+  "stages": [
+    {
+      "id": "intake",
+      "label": "Reading your idea",
+      "status": "done",
+      "ms": 3881
+    },
+    {
+      "id": "brief",
+      "label": "Designing the game",
+      "status": "done",
+      "note": "Building the plan you approved",
+      "ms": 9
+    },
+    {
+      "id": "skeleton",
+      "label": "Planning the world",
+      "status": "done",
+      "note": "Building the world",
+      "ms": 12705
+    },
+    {
+      "id": "fill",
+      "label": "Writing, casting and painting",
+      "status": "done",
+      "note": "Checking the game's text",
+      "ms": 19010
+    },
+    {
+      "id": "assets",
+      "label": "Choosing the art",
+      "status": "done",
+      "note": "Finding art",
+      "ms": 46742
+    },
+    {
+      "id": "verify",
+      "label": "Playtesting",
+      "status": "done",
+      "note": "Playing the game",
+      "ms": 27029
+    },
+    {
+      "id": "repair",
+      "label": "Fixing what the playtest found",
+      "status": "done",
+      "note": "Playtested",
+      "ms": 26506
+    },
+    {
+      "id": "publish",
+      "label": "Packaging",
+      "status": "done",
+      "note": "Ready",
+      "ms": 31922
+    }
+  ],
+  "jobModel": "default",
+  "buildMs": 148967
+}

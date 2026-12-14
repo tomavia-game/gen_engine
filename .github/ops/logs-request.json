@@ -1,8 +1,4 @@
 {
-  "note": "2026-12-14 the worker's lines for the sky shepherd job of round B, which ended unproven after 453 s (which missions and codes, what the ladder tried)",
-  "group": "worker",
-  "pattern": "3iewbndbdvx5cdpv",
-  "minutes": 30,
-  "context": false,
-  "limit": 500
+  "note": "2026-12-14 nothing asked for: the round B records have been read",
+  "skip": true
 }
