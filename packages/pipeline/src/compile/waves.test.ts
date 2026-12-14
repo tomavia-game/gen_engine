@@ -93,6 +93,24 @@ describe("survive stages add up to the waves (#108)", () => {
     expect(q.stages.map((s) => s.objective.n)).toEqual([5, 4]);
     expect(fixes.at(-1)).toContain("the last now asks for 4");
   });
+  it("with waves in two regions, fills the last stage only up to its own region's waves (review d8)", () => {
+    const bench = { ...region(4), id: "seedling_bench", name: "Seedling Bench" };
+    const cellar = { ...region(3), id: "root_cellar", name: "Root Cellar" };
+    const q = quest([2, 1]);
+    q.stages[0]!.text = "Survive 2 waves at the Seedling Bench";
+    q.stages[1]!.text = "Survive 1 wave at the Seedling Bench";
+    fitSurviveStages([bench, cellar], [q], () => {});
+    // 4 waves at the bench: 2 then 2, never 5 that the bench cannot run.
+    expect(q.stages.map((s) => s.objective.n)).toEqual([2, 2]);
+  });
+  it("a last stage with no region named counts in the first wave region no earlier stage used", () => {
+    const bench = { ...region(4), id: "seedling_bench", name: "Seedling Bench" };
+    const cellar = { ...region(3), id: "root_cellar", name: "Root Cellar" };
+    const q = quest([4, 1]);
+    q.stages[0]!.text = "Survive 4 waves at the Seedling Bench";
+    fitSurviveStages([bench, cellar], [q], () => {});
+    expect(q.stages.map((s) => s.objective.n)).toEqual([4, 3]);
+  });
   it("leaves a side quest's survive stages short of the total", () => {
     const q = { ...quest([2]), main: false };
     fitSurviveStages([region(9)], [q], () => {});
