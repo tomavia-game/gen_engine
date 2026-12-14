@@ -199,6 +199,51 @@ export const HUMAN_BUDGET_MS = 12_000;
 /** Simulated seconds of boss fighting the human stage may spend measuring and steering, all bosses of a game together. */
 export const HUMAN_FIGHT_SECONDS = 3000;
 
+/**
+ * The human pass for open worlds (verify dynamic/open/human.ts): a person's pace from the bot's recorded runs,
+ * the boss fights with the profile, and the steering of a boss outside the window.
+ */
+export const HUMAN_OPEN = {
+  /**
+   * Wall-clock budget of the pass for one verify call (ms). Measured on the two reference games in plain Node:
+   * an attempt at a boss costs 0.7 to 1.5 s (about 2 ms a tick, a third of it the forward model's save and load),
+   * a judged boss 3 to 12 s, a steering round 2 to 5 s, a replayed mission 1 to 4 s. With 15 s the survival game's
+   * boss was judged but rarely steered; what does not fit is reported as unproven.
+   */
+  budgetMs: 20_000,
+  /** Simulated seconds one attempt at a boss may last. */
+  fightCap: 180,
+  /** Seconds between the bot's attack presses while fighting when its run pressed too few times to measure (fewer than `minPresses`). */
+  botPressGap: 0.22,
+  minPresses: 20,
+  /** The measured cadence is clamped to this range (seconds). */
+  botGap: [0.1, 1],
+  /** A wrong first turn costs the way out and back; only on stages with at least this much travel (seconds). */
+  wrongWayLegs: 2,
+  minTravelForWrongWay: 5,
+  /** Over this many times its budget, the pass reports human.over_budget (one attempt cannot be cut short). */
+  overBudget: 1.25,
+  /** Share of the pass's budget the boss fights may take (the rest is for the replay of one mission). */
+  bossShare: 0.8,
+  /** Least wall-clock time given to one boss, and needed to start the replay (ms). */
+  minBossMs: 1500,
+  minReplayMs: 2500,
+  steer: {
+    rounds: 3,
+    /** Seeds per steering round (the first measurement uses HUMAN_SEEDS). */
+    seeds: 2,
+    /** Damage multiplier factor per round for a boss that is too hard or too easy for the profile. */
+    hardDamage: 0.7,
+    trivialDamage: 1.3,
+    /** Health is steered toward this point of the profile's seconds window (0 = its short end). */
+    secondsAt: 0.35,
+    /** Per round health changes by at most these factors; multipliers stay within these bounds (as steerBoss). */
+    hpStep: [0.5, 2],
+    hp: [0.15, 6],
+    damage: [0.1, 4],
+  },
+} as const;
+
 /** Calibration from real play: entries with fewer samples are ignored; no value moves by more than `maxShift` times. */
 export const HUMAN_CALIBRATION = { minSamples: 30, maxShift: 1.5 } as const;
 /**

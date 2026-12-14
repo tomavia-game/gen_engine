@@ -210,6 +210,36 @@ Updated at each milestone. "Run" is the command; all are deterministic and need 
 | Review 18: republish action | pending with the re-balance worker (`rebalanceBundle`, `rebalanceGame`, a request handled by the ops workflow) | | |
 | Review 26: PIPELINE.md says where the difficulty comes from | `docs/PIPELINE.md` | Done with the sheet work | |
 
+### Open worlds (worker g-open, 2026-12-14)
+
+What is built (`packages/verify/src/dynamic/open/human.ts`, `pace.ts`; the README's open-world section has the details): `OpenBot` takes an optional `Human`; the open stage runs `openHumanPass` after the mission playtests passed, with the profile for `spec.meta.difficulty`, inside `HUMAN_OPEN.budgetMs` (20 s), and puts a `HumanReport` on the report when no other stage made one. Bosses are fought by the profile from their saved start (chains, `HUMAN_SEEDS` seeds, stopped early when settled) and steered from the mid-bot balance; timers, nightfall and hunger are estimated from the bot's recorded stage seconds at the person's pace; one mission is replayed with a person to check the estimate.
+
+Both reference games verified in full with `meta.difficulty` set to each value (`scripts/open-human.ts`, plain Node, the fixture's own seed; times are wall clock on the build machine with other work running):
+
+| Game, difficulty (profile) | Mid-bot balance (hp, damage) | Profile before steering | Human balance | Profile after: tries, won share, seconds, health lost | Verdict | Pass ms | Verify ms |
+|---|---|---|---|---|---|---|---|
+| City, relaxed (newcomer) | 0.73, 0.5 | hard, 4 tries | 0.19, 0.17 | 1, 1.0, 64 s, 40% (2 seeds) | ok | 10,602 | 31,489 |
+| City, standard (average) | 0.25, 0.25 | hard, 5 tries | 0.15, 0.18 | 1, 1.0, 36 s, 51% (2 seeds) | ok | 9,758 | 23,692 |
+| City, tough (practised) | 0.19, 0.13 | trivial, 1 try | 0.19, 0.17 | 2, 1.0, 49 s, 71% (2 seeds) | ok | 10,841 | 27,566 |
+| Survival, relaxed (newcomer) | none | hard, 4 tries | 0.35, 0.34 | 1, 1.0, 40 s, 41% (2 seeds) | ok | 20,213 | 41,721 |
+| Survival, standard (average) | 0.79, 0.5 | hard, 5 tries | 0.52, 0.35 | 1, 1.0, 58 s, 121% (1 seed) | ok | 20,730 | 30,596 |
+| Survival, tough (practised) | 0.86, 0.22 | trivial, 1 try | 0.86, 0.38 | 1, 1.0, 82 s, 141% (1 seed of 2 finished) | trivial (warning) | 18,941 | 35,445 |
+
+What it says: the mid bot's balance is far from a person's in both games. A person needs the bosses at roughly half the mid bot's health multiplier and two thirds of its damage at standard; the practised player finds the mid-bot balance too easy. Health lost over 100% is healing during the fight. Steering is budget bound: an attempt costs 0.7 to 1.5 s of wall clock (about 2 ms a tick, a third of it the forward model's save and load), so the survival game's verdicts after steering often rest on one or two seeds (the report's `seeds` says how many).
+
+Timers: the city's only timed story stage (`m5_relays` stage 1, timer tier 2) gave 42 s on the fixture's seed; the replay with a person used 29 to 33 s at every difficulty (9 to 13 s to spare). With the tier changed on seed 1 (the bot used 24 to 34 s): tier 1, 46 s, estimates 46 / 39 / 36 s for newcomer / average / practised; tier 2, 38 s, 46 / 39 / 36 (tight for relaxed and standard); tier 3, 32 s, 37 / 33 / 31 (tight for relaxed and standard); tiers 4 and 5 hit `MISSION.minTimer` (30 s), 29 / 26 / 25. The survival game has no timed stage; its first campfire comes long before nightfall at every pace; hunger was tight once for the newcomer on seed 1 (the story empties the bar 1.7 times, its food fills it 1.6 times).
+
+The pace estimate against real replays (average profile, seed 1, every story mission without a boss, two replay seeds each): the city's missions took 0.85 of the estimate in all (0.45 to 1.16 per mission; the low ones are escapes and chases, whose length the law and the target set), the survival game's 1.18 (0.85 to 1.52; the person reads more guide lines than the bot's run shows, because the bot finishes some steps before a line is sampled).
+
+Decisions:
+
+- 2026-12-14: under pressure (at the wheel, a running clock, a tail, chase, escort, race or escape) the person reads on the move and does not stop to look around. Reason: deferring the pauses spent them all at once when the person left the car, and a taxi job's "get back in within 12 seconds" was lost to reading owed from the whole drive. Consequence: wayfinding at the wheel is not in the model (the person drives the bot's route); the estimate gives driving only the lapse factor to match.
+- 2026-12-14: tails and escapes are paced by their target and the law, not the player; the estimate keeps the bot's seconds for them.
+- 2026-12-14: a chain is played to one try past the difficulty's range, not to the profile's full patience (a practised player's ten tries would cost ten seconds a seed); a seed not won by then counts as not won within the patience.
+- 2026-12-14: the budget is 20 s, not a third of `HUMAN_BUDGET_MS`: one judged boss alone takes 3 to 12 s.
+
+Open: the pipeline's reaction to `human.boss_hard` on an open world (the open repair ladder does not know it yet; the pass runs by default on every open-world verify); per-step pace calibration from H's file; regions outside boss fights are not measured with the profile in open worlds.
+
 ### Decisions
 
 - 2026-12-14: the human model is a layer on the existing bots, not a rewrite. Reason: the bots' routing and quest logic is proven on ten rounds of study games; what is wrong is their execution and their knowledge.

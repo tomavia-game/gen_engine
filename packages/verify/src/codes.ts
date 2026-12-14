@@ -250,6 +250,7 @@ export const CODES = {
   "checklist.fail": { severity: "error", desc: "A brief checklist requirement is not met." },
   "verify.playtests_skipped": { severity: "info", desc: "No playtest stage ran; the report reflects static checks only." },
   "verify.stage_failed": { severity: "error", desc: "A verification stage threw." },
+
 } as const satisfies Record<string, { severity: Severity; desc: string }>;
 
 export type IssueCode = keyof typeof CODES;
