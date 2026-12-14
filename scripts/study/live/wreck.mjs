@@ -296,6 +296,9 @@ export async function wreckScenario(h, player, { cameras, startHp, out, also2d }
       if (st === "burning" || st === "wreck" || st === "gone") break;
       if (!t.driving && !(await getCar([id]))) break;
       t = await L(id);
+      // The target left the world between two reads (despawned, or destroyed with no husk): record it as gone.
+      if (!t.target) break;
+      if (!t.car) continue;
       const d = Math.hypot(t.target.x - t.car.x, t.target.y - t.car.y);
       if (d < 7) for (let i = 0; i < 10 && Math.hypot(t.target.x - t.car.x, t.target.y - t.car.y) < 9; i++) (await steer(t.target, true, 10)), (t = await L(id));
       rams++;
