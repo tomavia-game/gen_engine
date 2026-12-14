@@ -55,7 +55,7 @@ export function tickAmbient(g: Game): void {
   // are full of others and none of them is around: a "Defeat 3 Rock Snappers" stage whose foes live only in
   // this mix must not wait on the draw (a stored game's hunt took five minutes of standing in their district).
   const hunt = huntedKinds(g);
-  let missing = hunt.size > 0 && !(g.d.state.entities as Entity[]).some((e) => e.alive && !e.gone && hunt.has(e.ref) && (e.x - p.x) ** 2 + (e.y - p.y) ** 2 <= D2);
+  const missing = hunt.size > 0 && !(g.d.state.entities as Entity[]).some((e) => e.alive && !e.gone && hunt.has(e.ref) && (e.x - p.x) ** 2 + (e.y - p.y) ** 2 <= D2);
   if (nDay >= dayCap && nNight >= nightCap && !missing) return;
 
   for (let i = 0; i < OPEN.ambientTries; i++) {
@@ -81,9 +81,6 @@ export function tickAmbient(g: Game): void {
     scaleToDistrict(g, e);
     const kind: When = (pick.when ?? "any") as When;
     e.ai.owAmb = kind;
-    // One of the hunted kind is around now: the rest of the tick keeps to the caps (review m2: every try sent
-    // another over them).
-    if (hunt.has(def.id)) missing = false;
     if (kind === "night") nNight++;
     else nDay++;
   }

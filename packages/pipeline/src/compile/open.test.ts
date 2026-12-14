@@ -756,12 +756,11 @@ describe("open-world compile fills what the design says code owns", () => {
     const a = city();
     const relays = a.open!.missions!.missions.find((m) => m.id === "m5_relays")!;
     relays.stages.splice(1, 0, { ...relays.stages[1]!, type: "collect", ref: "chits", to: "", n: 3, text: "Find 3 Chits", begin: [{ do: "spawn_item", ref: "chits", n: 3, at: "relay_yard" }] } as never);
-    // The city's gangs drop cash: the sim counts the cash gained after the stage began (sim open/missions/fresh.ts),
-    // so it is a real step whatever the player holds, and stays.
     let { spec, repairs } = compile(a);
     let q = spec.quests.find((x) => x.id === "m5_relays")!;
-    expect(q.stages.map((s) => s.objective.type)).toEqual(["destroy", "collect", "escape"]);
-    expect(repairs.some((r) => /collect 3 chits was met before it began/.test(r))).toBe(false);
+    expect(q.stages.map((s) => s.objective.type)).toEqual(["destroy", "escape"]);
+    expect(q.stages.flatMap((s) => s.begin ?? []).some((b) => b.ref === "chits")).toBe(false);
+    expect(repairs.some((r) => /collect 3 chits was met before it began/.test(r))).toBe(true);
     // "Earn a sum" the player does not start with is a real stage and stays (code review 5, e7): on the spec
     // itself, since compile first lowers a currency count to what the story pays.
     const earn = clone(OPEN_FIXTURES.open_saltmarrow!);
@@ -770,13 +769,7 @@ describe("open-world compile fills what the design says code owns", () => {
     eq.stages.splice(1, 0, { text: "Earn the money", objective: { type: "collect", ref: "chits", to: "", n: held + 400 }, then: [] } as never);
     settleHeldCollects(earn, () => {});
     expect(eq.stages.some((st) => st.objective.type === "collect" && st.objective.ref === "chits")).toBe(true);
-    // A sum the player starts with, in a city whose gangs drop cash: the sim counts cash gained after the stage
-    // began, so it is a real step too.
     eq.stages.find((st) => st.objective.type === "collect")!.objective.n = held;
-    settleHeldCollects(earn, () => {});
-    expect(eq.stages.some((st) => st.objective.type === "collect" && st.objective.ref === "chits")).toBe(true);
-    // Nothing gives cash again (no drops, no shop takes the place of a source): the held count meets it before it begins.
-    for (const e of earn.enemies) e.drops = e.drops.filter((d) => d.item !== "chits");
     settleHeldCollects(earn, () => {});
     expect(eq.stages.some((st) => st.objective.type === "collect" && st.objective.ref === "chits")).toBe(false);
     // A tool the player starts with and nothing uses up: met before it begins too.

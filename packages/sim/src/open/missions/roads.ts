@@ -10,51 +10,30 @@ export interface Pt {
   y: number;
 }
 
-/** Which road nodes a search may use (all when absent): a race keeps to districts the player can reach. */
-export type NodeOk = (x: number, y: number) => boolean;
-
-/** Per filter, which nodes of an area it accepts: asked once per node, not once per edge per search. */
-const allowed = new WeakMap<NodeOk, { a: Area; ok: Uint8Array }>();
-function allowOf(a: Area, ok: NodeOk): Uint8Array {
-  const hit = allowed.get(ok);
-  if (hit && hit.a === a) return hit.ok;
+function nearestNode(a: Area, p: Pt): number {
   const nodes = a.open?.roads.nodes ?? [];
-  const out = new Uint8Array(nodes.length);
-  for (let i = 0; i < nodes.length; i++) out[i] = ok(nodes[i]!.x, nodes[i]!.y) ? 1 : 0;
-  allowed.set(ok, { a, ok: out });
-  return out;
-}
-
-function nearestNode(a: Area, p: Pt, ok?: NodeOk): number {
-  const nodes = a.open?.roads.nodes ?? [];
-  const allow = ok ? allowOf(a, ok) : null;
   let best = -1;
   let bd = Infinity;
   for (let i = 0; i < nodes.length; i++) {
     const n = nodes[i]!;
-    if (allow && !allow[i]) continue;
     const d = (n.x - p.x) ** 2 + (n.y - p.y) ** 2;
     if (d < bd) (bd = d), (best = i);
   }
   return best;
 }
 
-let searches = 0;
-/** Road searches run so far (a cost probe for tests). */
-export const roadSearches = (): number => searches;
-
-/** Shortest distances and predecessors from node s, stopping once node t (if any, >= 0) is settled. */
-function dijkstra(a: Area, s: number, t: number, ok?: NodeOk): { dist: number[]; prev: number[] } {
-  searches++;
-  const roads = a.open!.roads;
+/** The road route from one point to another as a polyline (both end points included). */
+export function roadPath(a: Area, from: Pt, to: Pt): Pt[] {
+  const roads = a.open?.roads;
+  const s = roads ? nearestNode(a, from) : -1;
+  const t = roads ? nearestNode(a, to) : -1;
+  if (!roads || s < 0 || t < 0) return [from, to];
   const n = roads.nodes.length;
-  const allow = ok ? allowOf(a, ok) : null;
   const adj: { to: number; w: number }[][] = Array.from({ length: n }, () => []);
   for (const e of roads.edges) {
     const A = roads.nodes[e.a];
     const B = roads.nodes[e.b];
     if (!A || !B) continue;
-    if (allow && (!allow[e.a] || !allow[e.b])) continue;
     const w = Math.hypot(A.x - B.x, A.y - B.y);
     adj[e.a]!.push({ to: e.b, w });
     adj[e.b]!.push({ to: e.a, w });
@@ -73,16 +52,6 @@ function dijkstra(a: Area, s: number, t: number, ok?: NodeOk): { dist: number[];
       if (nd < dist[e.to]!) (dist[e.to] = nd), (prev[e.to] = u);
     }
   }
-  return { dist, prev };
-}
-
-/** The road route from one point to another as a polyline (both end points included). */
-export function roadPath(a: Area, from: Pt, to: Pt, ok?: NodeOk): Pt[] {
-  const roads = a.open?.roads;
-  const s = roads ? nearestNode(a, from, ok) : -1;
-  const t = roads ? nearestNode(a, to, ok) : -1;
-  if (!roads || s < 0 || t < 0) return [from, to];
-  const { dist, prev } = dijkstra(a, s, t, ok);
   if (dist[t] === Infinity) return [from, to];
   const path: Pt[] = [];
   for (let v = t; v >= 0; v = prev[v]!) {
@@ -90,26 +59,6 @@ export function roadPath(a: Area, from: Pt, to: Pt, ok?: NodeOk): Pt[] {
     if (v === s) break;
   }
   return [from, ...path, to];
-}
-
-/**
- * Road lengths from one point to many, from a single search: `len(to)` is what `pathLength(roadPath(a, from, to,
- * ok))` gives, up to rounding. Choosing among many places (a race's waypoints) costs one search, not one each.
- */
-export function roadLengths(a: Area, from: Pt, ok?: NodeOk): (to: Pt) => number {
-  const roads = a.open?.roads;
-  const s = roads ? nearestNode(a, from, ok) : -1;
-  const straight = (to: Pt) => Math.hypot(to.x - from.x, to.y - from.y);
-  if (!roads || s < 0) return straight;
-  const { dist } = dijkstra(a, s, -1, ok);
-  const S = roads.nodes[s]!;
-  return (to) => {
-    const t = nearestNode(a, to, ok);
-    if (t < 0 || dist[t] === Infinity) return straight(to);
-    const T = roads.nodes[t]!;
-    if (t === s) return Math.hypot(S.x - from.x, S.y - from.y) + Math.hypot(to.x - S.x, to.y - S.y);
-    return Math.hypot(S.x - from.x, S.y - from.y) + dist[t]! + Math.hypot(to.x - T.x, to.y - T.y);
-  };
 }
 
 export function pathLength(path: readonly Pt[]): number {

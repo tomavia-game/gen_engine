@@ -46,13 +46,6 @@ export const QUEST_STARTERS: QuestStarter[] = [];
 export type RouteGuide = (p: Planner, spot: Spot) => Plan | null | undefined;
 export const ROUTE_GUIDES: RouteGuide[] = [];
 
-/**
- * Stage rules of systems outside the guide that change what a stage still asks for. `fresh`: copies a
- * collect stage has counted since it began, when it counts gains rather than what is held (open-world
- * missions, open/missions/fresh.ts); null when the stage counts what is held.
- */
-export const STAGE_RULES: { fresh?: (g: Game, q: QuestData) => number | null } = {};
-
 /** Register (or replace) one objective type's describer and targeter. */
 export function registerObjectiveGuide(type: string, guide: ObjectiveGuide): void {
   OBJECTIVE_GUIDES[type] = guide;

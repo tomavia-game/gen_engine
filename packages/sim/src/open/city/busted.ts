@@ -9,7 +9,7 @@
  *
  * The arrest runs at the start of the next step: it costs PROPERTY.bustedShare of what a
  * death would (ECONOMY.deathCost), guns and items stay, worn armour goes, the running job
- * fails, a running mission about the law fails its stage (missions/arrest.ts), the wanted level clears and the player wakes at the nearest station or respawn
+ * fails, the wanted level clears and the player wakes at the nearest station or respawn
  * point with the core's respawn grace (it goes through the core's own respawn). Above
  * bustMaxStars, or in a vehicle, nothing changes: the law fights as before.
  *
@@ -25,7 +25,6 @@ import { respawn } from "../../modes";
 import { core, openArea, respawnPoints, worldPoint } from "../core";
 import { clearWanted, factionOf, lawFaction, lawMembers, money, stars, takeMoney, currency } from "../crime";
 import { isDriving } from "../vehicles";
-import { failOnArrest, holdOnArrest } from "../missions/arrest";
 import { dropArmor } from "./armor";
 import { city, usesCity } from "./data";
 import { endJob } from "./jobs";
@@ -88,8 +87,6 @@ export function carryOutBust(g: Game): void {
   const took = cost > 0 ? takeMoney(g, cost) : 0;
   dropArmor(g);
   if (d.run) endJob(g, "failed", "you were arrested.");
-  // Clearing the stars re-reads quest progress at once: an escape stage must not pass on it.
-  holdOnArrest(g);
   clearWanted(g);
   g.emit({ t: "busted", cost: took });
   const cur = g.spec.items.find((i) => i.id === currency(g))?.name ?? "money";
@@ -100,8 +97,6 @@ export function carryOutBust(g: Game): void {
   core(g).dying = true;
   respawn(g);
   d.respawns = core(g).respawns + 1;
-  // A mission about the law fails its stage here, after the respawn (which sets the mode back to playing).
-  failOnArrest(g);
 }
 
 /** The nearest police station's door, or the nearest respawn point. */

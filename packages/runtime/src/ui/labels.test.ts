@@ -36,15 +36,9 @@ describe("interactBubble", () => {
     expect(bed.flags & Flag.Interactable).toBeTruthy();
     expect(interactTarget(g.state, spec)?.phrase).toMatch(/bed/i);
     expect(interactBubble(bed, spec)).toBe(false);
-    // A giver with a mission to offer now (the sim's Flag.Offering) keeps the bubble.
-    const giver = g.state.entities.find((e) => e.kind === "npc" && (e.flags & Flag.Offering) !== 0) as EntityView;
-    expect(giver).toBeTruthy();
+    // A character the player can talk to keeps the bubble.
+    const giver = g.state.entities.find((e) => e.kind === "npc") as EntityView;
     expect(interactBubble({ ...giver, flags: giver.flags | Flag.Interactable }, spec)).toBe(true);
-    // Issue #156: in an open world a person with nothing to offer gets no "!", though the player can talk to them.
-    expect(interactBubble({ ...giver, flags: (giver.flags | Flag.Interactable) & ~Flag.Offering }, spec)).toBe(false);
-    // Outside open worlds the bubble still follows Interactable alone.
-    const regional = { ...spec, open: undefined };
-    expect(interactBubble({ ...giver, flags: (giver.flags | Flag.Interactable) & ~Flag.Offering }, regional)).toBe(true);
     // Nothing usable: no bubble.
     expect(interactBubble({ ...giver, flags: giver.flags & ~Flag.Interactable }, spec)).toBe(false);
     warn.mockRestore();
