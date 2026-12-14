@@ -7,7 +7,8 @@
 //   scripts/heavy.sh --browser node apps/web/scripts/auto-gallery-check.mjs --base http://localhost:3000 --out /tmp/gen-gallery
 //
 // Playwright is not a repo dependency: it resolves from the machine's global NODE_PATH.
-// Exits non-zero when a step fails; writes play.png and gallery.png into --out.
+// Exits non-zero when a step fails; writes progress.png (when the build changed something), play.png
+// and gallery.png into --out.
 import { createRequire } from "node:module";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
@@ -57,6 +58,10 @@ try {
   const playNow = page.getByRole("link", { name: /Play now/ });
   await Promise.race([page.waitForURL(/\/g\//, { timeout: 300_000 }), playNow.waitFor({ timeout: 300_000 })]);
   if (!/\/g\//.test(page.url())) {
+    const notes = page.getByTestId("job-notes");
+    const notesText = (await notes.count()) ? await notes.innerText() : "";
+    console.log(`info  notes on the progress screen: ${notesText ? notesText.replace(/\s+/g, " ") : "none"}`);
+    await page.screenshot({ path: join(out, "progress.png"), fullPage: true });
     const ready = await page.locator('[role="status"]').filter({ hasText: "is ready" }).innerText().catch(() => "");
     step("progress screen's ready line says the game is in the gallery", /in the gallery/i.test(ready), ready);
     await playNow.click();
