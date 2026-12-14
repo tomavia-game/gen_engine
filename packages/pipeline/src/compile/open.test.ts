@@ -5,6 +5,7 @@ import { IdTable } from "./ids";
 import { recipeOutput } from "./open/tables";
 import { compile, type Authoring } from "./compile";
 import { settleRecipeInputs, settleStages } from "./open/missions";
+import { settleHeldCollects } from "./open/sense";
 import { breakToolCycles, priceTier } from "./open/closure";
 import { decompile } from "./decompile";
 import { collectRefs, refExists } from "./refs";
@@ -644,11 +645,26 @@ describe("open-world compile fills what the design says code owns", () => {
   });
 
   // Issue #78 (ringside-couriers-12): Tock, at the Signal Tower, opened with a timed "Drive to the Signal Tower".
+  // Code review 5, e1: the dropped first stage was done as the mission was taken, so what it did then must
+  // happen when the new first stage BEGINS; prepended to that stage's `then` it came after the stage it was for.
+  it("a dropped first stage's completion actions run as the new first stage begins, not when it ends", () => {
+    const a = city();
+    const m2 = a.open!.missions!.missions.find((m) => m.id === "m2_hot_cargo")!;
+    m2.stages.unshift({ ...m2.stages[0]!, text: "Go to Rook's Garage", type: "reach", ref: "rooks_garage", to: "", n: 1, timer: 0, fail: "", failRef: "", begin: { do: "", ref: "", n: 0, at: "", text: "" }, then: [{ do: "set_flag", ref: "garage_seen", n: 0, at: "", text: "" }] } as never);
+    const q = compile(a).spec.quests.find((x) => x.id === "m2_hot_cargo")!;
+    expect(q.stages[0]!.objective.type).not.toBe("reach");
+    expect((q.stages[0]!.begin ?? []).some((b) => b.do === "set_flag" && b.ref === "garage_seen")).toBe(true);
+    expect(q.stages[0]!.then.some((b) => b.do === "set_flag" && b.ref === "garage_seen")).toBe(false);
+  });
+
   it("a first stage that goes where the mission is offered is dropped (#78)", () => {
     const a = city();
     const relays = a.open!.missions!.missions.find((m) => m.id === "m5_relays")!;
     // captain_marrow gives it, standing at Gull Hall.
     relays.stages.unshift({ ...relays.stages[0]!, type: "drive", ref: "", to: "gull_hall", n: 1, timer: 2, text: "Drive to Gull Hall", begin: [] } as never);
+    // The player starts with more than the stage asks for: it is met before it begins.
+    const purse = a.skeleton!.player as { startItems: { item: string; n: number }[] };
+    purse.startItems = [...purse.startItems.filter((x) => x.item !== "chits"), { item: "chits", n: 10 }];
     let { spec, repairs } = compile(a);
     let q = spec.quests.find((x) => x.id === "m5_relays")!;
     expect(q.stages.map((s) => s.objective.type)).toEqual(["destroy", "escape"]);
@@ -673,6 +689,17 @@ describe("open-world compile fills what the design says code owns", () => {
     expect(q.stages.map((s) => s.objective.type)).toEqual(["destroy", "escape"]);
     expect(q.stages.flatMap((s) => s.begin ?? []).some((b) => b.ref === "chits")).toBe(false);
     expect(repairs.some((r) => /collect 3 chits was met before it began/.test(r))).toBe(true);
+    // "Earn a sum" the player does not start with is a real stage and stays (code review 5, e7): on the spec
+    // itself, since compile first lowers a currency count to what the story pays.
+    const earn = clone(OPEN_FIXTURES.open_saltmarrow!);
+    const eq = earn.quests.find((x) => x.id === "m5_relays")!;
+    const held = earn.player.items.find((x) => x.item === "chits")!.n;
+    eq.stages.splice(1, 0, { text: "Earn the money", objective: { type: "collect", ref: "chits", to: "", n: held + 400 }, then: [] } as never);
+    settleHeldCollects(earn, () => {});
+    expect(eq.stages.some((st) => st.objective.type === "collect" && st.objective.ref === "chits")).toBe(true);
+    eq.stages.find((st) => st.objective.type === "collect")!.objective.n = held;
+    settleHeldCollects(earn, () => {});
+    expect(eq.stages.some((st) => st.objective.type === "collect" && st.objective.ref === "chits")).toBe(false);
     // A tool the player starts with and nothing uses up: met before it begins too.
     const v = survival();
     const q1 = v.open!.missions!.missions[0]!;

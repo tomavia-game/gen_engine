@@ -333,6 +333,14 @@ describe("an unplayed stage of a stored game, as a model-free repair", () => {
     const before = parseSpec(s);
     const i: Issue = { code: "playtest.open_stage_unplayed", severity: "error", path: `quests[${qi}].stages[${k}]`, message: "passed in the moment it began" };
     const r = unplayedFix(report([], [i])).apply(before);
+    // A first stage that passed as the mission was taken: its actions move to the new first stage's begin.
+    const first = city();
+    const fq = first.quests[qi]!;
+    fq.stages[0]!.then = [...fq.stages[0]!.then, { do: "give_item", ref: "med_kit", n: 1, at: "", text: "" }];
+    const fb = parseSpec(first);
+    const fr = unplayedFix(report([], [{ ...i, path: `quests[${qi}].stages[0]` }])).apply(fb).spec.quests[qi]!;
+    expect((fr.stages[0]!.begin ?? []).some((a) => a.do === "give_item" && a.ref === "med_kit")).toBe(true);
+    expect(fr.stages[0]!.then.some((a) => a.do === "give_item" && a.ref === "med_kit")).toBe(false);
     const after = r.spec.quests[qi]!;
     expect(after.stages).toHaveLength(before.quests[qi]!.stages.length - 1);
     expect(after.stages[k - 1]!.then.some((a) => a.do === "set_flag" && a.ref === "witness_met")).toBe(true);
@@ -353,13 +361,17 @@ describe("a stage that asks the player to use a pylon", () => {
     const s = city();
     const fin = s.quests.find((q) => q.mission?.kind === "finale")!;
     const at = s.regions.find((r) => r.id === "nightjar_tower")!.landmarks[0]?.id ?? "";
-    const obj = (id: string) => ({ ...s.objects[0]!, id, type: "pylon" as const, name: id, region: "nightjar_tower", at, flag: `${id}_lit`, item: "", gate: undefined });
+    // No flag on purpose: a torch with no flag starts lit and could never be used (code review 5, e6).
+    const obj = (id: string) => ({ ...s.objects[0]!, id, type: "pylon" as const, name: id, region: "nightjar_tower", at, flag: "", item: "", gate: undefined });
     s.objects.push(obj("brazier_a"), obj("ward_stone"));
     fin.stages.push({ text: "Light the brazier", objective: { type: "activate", ref: "brazier_a", to: "", n: 1 }, then: [] } as never);
     const spec = parseSpec(s);
     expect(staticCheck(spec).issues.some((i) => i.code === "quest.activate_invalid" && i.severity === "error")).toBe(true);
     const r = pylonFix.apply(spec);
     expect(r.spec.objects.find((o) => o.id === "brazier_a")!.type).toBe("torch");
+    // It starts unlit, so a press lights it and counts: the sim lights a torch with a flag on use (objects.test.ts,
+    // "torch with a flag starts unlit and lights on interact or fire").
+    expect(r.spec.objects.find((o) => o.id === "brazier_a")!.flag).toBe("brazier_a_lit");
     expect(r.spec.objects.find((o) => o.id === "ward_stone")!.type).toBe("pylon");
     expect(staticCheck(r.spec).issues.filter((i) => i.code === "quest.activate_invalid")).toEqual([]);
     expect(pylonFix.apply(r.spec).spec).toBe(r.spec);
