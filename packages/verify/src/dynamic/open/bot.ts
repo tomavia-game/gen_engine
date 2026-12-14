@@ -37,6 +37,9 @@ import { PaceLog } from "./pace";
 
 /** A person knows a place once they have been within this many tiles of it (cells of the area this wide). */
 const PLACE_CELL = 16;
+/** Seconds the goal must have been out of reach behind a shut door before the bot goes after a foe that holds the room. */
+const SEALED_WAIT = 5;
+
 /** Forward-model dodge plans per run (boss fights only), a wall-clock bound. */
 const MAX_DODGES = 250;
 
@@ -852,6 +855,13 @@ export class OpenBot {
       const hidden = st.entities.filter((e) => near(e) && (e.flags & Flag.Hidden) !== 0).sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y))[0];
       if (hidden && !st.entities.some((e) => near(e) && !(e.flags & Flag.Hidden)) && Math.hypot(hidden.x - me.x, hidden.y - me.y) > 1.5) {
         return this.travel(hidden.x, hidden.y, 1.5, `draw out a hidden ${hidden.ref} sealing the room`, true);
+      }
+      // The way on is shut and a foe that holds the room is in sight but keeps to its corner (stream K M2 merge,
+      // acceptance city seed 5: a tower guard left in a nook of the fight room kept its doors shut while the bot
+      // pressed on toward the boss behind them): go to it, as a person would.
+      const seen = st.entities.filter((e) => near(e) && !(e.flags & Flag.Hidden)).sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y))[0];
+      if (seen && this.unreachableSince >= 0 && this.tick - this.unreachableSince > SEALED_WAIT * 60 && Math.hypot(seen.x - me.x, seen.y - me.y) > 1.5) {
+        return this.travel(seen.x, seen.y, 1.5, `clear the ${seen.ref} sealing the room`, true);
       }
     }
     if (g.kind === "craft") return this.doCraft(g);
