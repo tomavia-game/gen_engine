@@ -84,18 +84,6 @@ export function humanAttempt(spec: GameSpec, world: BuiltWorld, ref: string, sta
   const cap = o.cap ?? 240;
   const sim = createSim({ spec, world, seed, autostart: true, balance });
   sim.inject({ ...start, area: pl.area, hpPct: 100 });
-  // A boss held back until its arena's waves are done (#68) is not in the area an injection rebuilds: the start was
-  // recorded when it woke (the bot's boss starts are taken at its intro), but an injection carries no wave state, so
-  // the try would replay every wave first. Wake it as the start found it: the sim's own injection for a held boss
-  // marks the waves done and begins the fight (code review 5, B1 follow-up). Bosses outside a waves region are untouched.
-  const waves = spec.regions.some((r) => r.boss === ref && r.beats.some((b) => b.beat === "waves"));
-  if (waves && !sim.state.entities.some((e) => e.kind === "boss" && e.ref === ref && e.hp > 0)) {
-    try {
-      sim.inject({ bossPhase: { ref, phase: 0 } });
-    } catch {
-      // Not held here after all: the try finds the boss the usual way.
-    }
-  }
   sim.drainEvents();
   const tally = hurtTally(sim);
   const lab = o.label ? hurtByAttack(sim, spec) : null;
