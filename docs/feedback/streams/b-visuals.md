@@ -76,7 +76,17 @@ The legacy single-view wrecks are no longer used for a vehicle that has directio
 
 **6. The visual plan** (`packages/pipeline/src/visuals/`): after compile and repair, before the asset stage. `reachableStates(spec)` walks the spec with the table: vehicles that can take damage (any game with vehicles), fire and explosions (weapons, enemies and bosses with the fire element or exploder archetype, bomb patterns), breakables, blocks that are mined, boss phases, status effects. Each need is then classed: **matched** (the library has it and the asset stage resolves the slot), **derived** (the runtime stand-in covers it), **generated** (worth an image within the game's image cap, most-seen first, default off until measured), **missing** (none of these; a verify issue `visual.state_uncovered`, which must not happen while the table and the runtime agree). The result is `VisualCoverage` (counts plus a short list), written on the job (`Job.visuals`, one optional field) and into the bundle's assets as resolved `fx:*` and `#state` slots. A game whose states are all covered gets byte-identical prompts and spec: the plan adds no model call on the default path.
 
-### Contract with stream C (proposed 2026-12-14; C owns the sim side)
+### Contract with stream C: agreed 2026-12-14 06:55 UTC (C's version; it replaces the proposal below)
+
+C's proposal and B's crossed. C owns the sim, and C's is the richer one, so B accepted it as written (`docs/feedback/streams/c-mechanics.md`, "The destruction contract", on C's branch):
+
+- `damageStage(view)` in `packages/spec/src/destruction.ts`: `intact`, `dented` (hp <= 60%), `smoking` (hp <= 30%), `burning` (`Flag.Wrecking`), `wreck` (`Flag.Wrecked`, new, `1 << 23`); thresholds in `VEHICLE.stage`. B's `vehicleVisualState` becomes a call to it when it lands.
+- The husk stays after the blast (same id, position and `dir`; `anim: "dead"`, hp 0; solid, pushable, not enterable), about 20 s, removed out of view, at most about 12.
+- `{t:"destruct", id, kind, ref, stage, from, x, y, dir, cause}` at every stage change; stage `"gone"` when a husk is removed. `{t:"vehicle", state:"wreck"}` and `{t:"explosion"}` stay; optional `explosion.source`, `explosion.chain`, `crash.other`, `crash.nx`, `crash.ny`, `crash.dmg`.
+- There is no `{t:"vehicle", state:"explode"}`. B asked that `destruct` to `wreck` fires in the same tick as the explosion with `explosion.source` set, and that the husk keeps the vehicle's last heading.
+- B draws: dented = light grey smoke wisps; smoking = dark smoke, small flames, sparks; burning = charred body and big flames; `destruct` to `wreck` = the blast and the husk; `gone` = fade out.
+
+### B's first proposal to C (superseded, kept for the record)
 
 What B needs from the sim, all additive:
 
@@ -149,3 +159,4 @@ Milestones: **M1** P0 + P2 (report) + P3, pushed. **M2** P4 + P5 + C's states, c
 
 - 2026-12-14 06:50 UTC: read the protocol, the code and Heat Run's live bundle; design, contract for C and the slot contract with the art brief for I written here.
 - 2026-12-14 06:55 UTC: pushed the design and the spec contract at `74c6653`; told the lead, C (the destruction contract) and I (the slot contract and art brief). Started four workers on local branches: `visuals-research` (P1), `visuals-coverage` (P2), `visuals-open3d` (P3), `visuals-plan` (P5). P4 (the 2D renderers) starts when P3's bake in `assets/derive.ts` exists.
+- 2026-12-14 07:00 UTC: accepted C's destruction contract (above). Lead's ruling on `packages/pipeline/src/assets/`: I owns `open.ts`, B keeps state-visual resolution in new files with one call site in the resolver and announces the line to I and F before pushing. Workers told.
