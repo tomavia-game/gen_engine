@@ -7,6 +7,7 @@ export const METHOD_INTRO = [
   "Each suite is a fixed set of inputs (briefs, games, prompts) that the engine really hands to a model. A run gives every input to one model, or one line-up of models, through the same code the product uses, and records what came back.",
   "Almost every column is measured in code from the output: whether it parses, passes the library's checks or the game verifier, how many elements or colours it has, how long it took and what it cost. Two runs on the same inputs differ only where the model itself varies.",
   "Each number on the site is the mean per item over every repetition of the newest complete run, and n says how many values stand behind it. How models are ranked against each other is below.",
+  "State on 14 December 2026: the results shown were made while the suites were being built, with one or two repetitions and on several versions of the code, so under the ranking rule below most of them are listed and not ranked. The whole-game results cover the OpenAI line-up only: the Claude line-up had not been run, and SubQ Savant answered too slowly that day for a whole game to finish inside the pipeline's time limits. The gold set of the combining suite was labelled by two models, not by a person; their agreement is stated with that suite.",
 ];
 
 /** How leaderboards rank, in the order a reader needs it. The rule itself is `rankMetric` in `@gen/evals/rank`. */
@@ -19,12 +20,13 @@ export const RANKING_TEXT = [
 ];
 
 export const JUDGING_TEXT = [
-  "Only what code cannot measure is judged: fit with the painted storybook style of the art library, readability at the size the asset is shown in play, and faithfulness to the brief. Judged columns are marked “judged” everywhere they appear.",
-  "Judges are Claude Fable sub-agents working blind. Each item is put in an anonymised packet: outputs are shuffled, model names are removed, and the output is shown at game size next to references from the library. The judge scores each criterion from 1 to 5 against a written rubric.",
-  "At least two judges score every item. The site keeps every judge's score and shows the mean, the number of judges and the spread (highest minus lowest score; 0 means they agreed).",
+  "Only what code cannot measure is judged: fit with the painted storybook style of the art library (image models only), readability at the size the asset is shown in play, and faithfulness to the brief. Judged columns are marked “judged” everywhere they appear.",
+  "Judges are Claude Fable sub-agents working blind. Each brief becomes a folder with the brief exactly as the model received it and every model's output under a letter; the letters are shuffled per brief and no model name, price or measured number is in the folder. For image models three pictures of the same kind from the art library are added as style references. The judge scores each criterion from 1 to 5 against a written rubric that says what 1, 3 and 5 mean.",
+  "At least two judges score every item. Every judge's score is kept with the mean, the number of judges and the spread (highest minus lowest score; 0 means they agreed). The packets, the key that maps letters back to models and the judges' answers are stored with the results in evals/judged.",
+  "The judges are models, not people, and they are from one of the families being compared in the text suites. So far only the image suite has been judged, where no Claude model takes part.",
 ];
 
 export const PRICES_TEXT = [
   "Spend is metered by the pipeline's own cost meter from the tokens and images each request used, at the list prices in the pipeline's price table (packages/pipeline/src/providers/prices.ts). Nothing is read from a provider's invoice.",
-  "“est.” marks dollars for a run in which at least one model has no list price in that table. Such a model is priced like the most expensive known model of its tier (small, mid or top), so its cost is not understated but may be overstated.",
+  "“est.” marks dollars for a run in which at least one model has no list price in that table. A text model without one is priced at the rates of a listed model of the same tier (GPT-6.1 Terra as GPT-6.2 Sol, GPT-6.3 Astra as GPT-6.2 Astra); an image model without one at the rates of the art library's image model. An estimate can be wrong in either direction.",
 ];

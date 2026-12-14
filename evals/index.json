@@ -2272,106 +2272,106 @@
    "commit": "aee10f7283329b21eb750a02ac0bf8ac376475b6",
    "runner": "workspace",
    "reps": 2,
-   "items": 6,
-   "okItems": 6,
-   "spendUsd": 0.0101,
-   "latest": false,
+   "items": 8,
+   "okItems": 8,
+   "spendUsd": 0.0144,
+   "latest": true,
    "summary": {
     "archetypeFit": {
      "mean": 1,
      "min": 1,
      "max": 1,
-     "n": 6
+     "n": 8
     },
     "controlVerified": {
      "mean": 1,
      "min": 1,
      "max": 1,
-     "n": 6
+     "n": 8
     },
     "customBehaviors": {
      "mean": 0,
      "min": 0,
      "max": 0,
-     "n": 6
+     "n": 8
     },
     "dollars": {
-     "mean": 0.001678,
+     "mean": 0.001802,
      "min": 0.000797,
      "max": 0.003304,
-     "n": 6
+     "n": 8
     },
     "genSeconds": {
-     "mean": 47.106667,
+     "mean": 51.93875,
      "min": 24.11,
      "max": 105,
-     "n": 6
+     "n": 8
     },
     "offered": {
      "mean": 6,
      "min": 6,
      "max": 6,
-     "n": 6
+     "n": 8
     },
     "ok": {
      "mean": 1,
      "min": 1,
      "max": 1,
-     "n": 6
+     "n": 8
     },
     "picks": {
      "mean": 2,
      "min": 2,
      "max": 2,
-     "n": 6
+     "n": 8
     },
     "picksKept": {
      "mean": 1,
      "min": 1,
      "max": 1,
-     "n": 6
+     "n": 8
     },
     "picksProven": {
      "mean": 2,
      "min": 2,
      "max": 2,
-     "n": 6
+     "n": 8
     },
     "schemaValid": {
      "mean": 1,
      "min": 1,
      "max": 1,
-     "n": 6
+     "n": 8
     },
     "seconds": {
-     "mean": 58.631667,
+     "mean": 65.95125,
      "min": 35.92,
      "max": 117.41,
-     "n": 6
+     "n": 8
     },
     "unproven": {
      "mean": 0,
      "min": 0,
      "max": 0,
-     "n": 6
+     "n": 8
     },
     "usd": {
-     "mean": 0.001678,
+     "mean": 0.001803,
      "min": 0.0008,
      "max": 0.0033,
-     "n": 6
+     "n": 8
     },
     "validPicks": {
      "mean": 1,
      "min": 1,
      "max": 1,
-     "n": 6
+     "n": 8
     },
     "verified": {
      "mean": 1,
      "min": 1,
      "max": 1,
-     "n": 6
+     "n": 8
     }
    }
   },
@@ -6347,5 +6347,5 @@
    }
   }
  ],
- "totalSpendUsd": 14.2554
+ "totalSpendUsd": 14.2597
 }
