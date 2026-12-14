@@ -108,7 +108,7 @@ export async function wreckScenario(h, player, { cameras, startHp, out, also2d }
   async function closeup(tg, file) {
     try {
       const p = await page.evaluate(project, [tg.x, tg.y]);
-      if (!p) return "";
+      if (!p || !p.visible) return "";
       const vw = page.viewportSize();
       const x = Math.max(0, Math.min(vw.width - 320, Math.round(p.x - 160))), y = Math.max(0, Math.min(vw.height - 240, Math.round(p.y - 120)));
       const buf = await page.screenshot({ clip: { x, y, width: 320, height: 240 }, timeout: 120000 });
@@ -139,7 +139,7 @@ export async function wreckScenario(h, player, { cameras, startHp, out, also2d }
   };
 
   /** Walk to the nearest parked vehicle (cars first) and get in with the game's interact key. */
-  async function getCar() {
+  async function getCar(skipIds = []) {
     // Bounded by sim time, not tries: under software rendering a walk slice is a few ticks of game time.
     const t0 = (await L()).tick;
     let pick = null;
@@ -149,7 +149,7 @@ export async function wreckScenario(h, player, { cameras, startHp, out, also2d }
         h.log({ kind: "wreck-getcar", ok: true, riding: s.car, sim: (s.tick - t0) / 60 });
         return true;
       }
-      const free = s.near.filter((v) => !(v.flags & FLAG.Driving));
+      const free = s.near.filter((v) => !(v.flags & FLAG.Driving) && !skipIds.includes(v.id));
       // A car within 25 tiles if there is one (the near list puts cars first), else the nearest of any kind.
       const car = (pick && free.find((v) => v.id === pick)) ?? free.find((v) => /car/.test(v.vk) && v.d < 25) ?? [...free].sort((a, b) => a.d - b.d)[0];
       if (!car) {
@@ -186,23 +186,42 @@ export async function wreckScenario(h, player, { cameras, startHp, out, also2d }
   }
 
   /** Bring the player's view to 4 to 8 tiles of the target, facing it (in the car: reverse or creep). */
-  async function frameAt(id) {
-    for (let i = 0; i < 30; i++) {
-      const t = await L(id);
+  /**
+   * Bring the player's view to 4 to 8 tiles of the target with the target on screen. In a vehicle the chase
+   * and first-person views look along the vehicle, so for a state shot the player stops and gets out (the
+   * next ram gets back in); on foot it walks to a spot 6 tiles off and turns the view to face the target.
+   */
+  async function frameAt(id, { getOut = true } = {}) {
+    let t = await L(id);
+    if (!t.target) return t;
+    if (t.driving && getOut) {
+      for (let k = 0; k < 8 && Math.abs(t.speed) > 1; k++) {
+        await keys.hold(["KeyS"]);
+        await h.waitTicks(6);
+        t = await L(id);
+      }
+      await keys.release();
+      await keys.tap("KeyE", 3);
+      await h.waitTicks(20);
+      t = await L(id);
+    }
+    for (let i = 0; i < 40; i++) {
+      t = await L(id);
       if (!t.target) return t;
       const px = t.driving ? t.car.x : t.x, py = t.driving ? t.car.y : t.y;
       const d = Math.hypot(t.target.x - px, t.target.y - py);
-      if (d >= NEAR[0] && d <= NEAR[1]) {
-        await keys.release();
-        // Stop rolling before the shot.
-        for (let k = 0; k < 6 && Math.abs((await L(id)).speed) > 1; k++) await h.waitTicks(6);
-        if (!t.driving) await player.face(await h.S(), t.target);
-        return L(id);
-      }
+      if (d >= NEAR[0] && d <= NEAR[1]) break;
       if (t.driving) await steer(t.target, d < NEAR[0], 6);
-      else await player.walk(await h.S(), { area: "open", x: t.target.x + (px - t.target.x) * (6 / d), y: t.target.y + (py - t.target.y) * (6 / d) });
+      else await player.walk(await h.S(), { area: "open", x: t.target.x + (px - t.target.x) * (6 / Math.max(d, 0.1)), y: t.target.y + (py - t.target.y) * (6 / Math.max(d, 0.1)) });
     }
     await keys.release();
+    for (let k = 0; k < 6 && Math.abs((await L(id)).speed) > 1; k++) await h.waitTicks(6);
+    t = await L(id);
+    if (t.target && !t.driving) {
+      await player.face(await h.S(), t.target);
+      const p = await page.evaluate(project, [t.target.x, t.target.y]);
+      if (p && !p.visible) await player.face(await h.S(), t.target);
+    }
     return L(id);
   }
 
@@ -275,7 +294,7 @@ export async function wreckScenario(h, player, { cameras, startHp, out, also2d }
       t = await L(id);
       const st = stageOf(t.target);
       if (st === "burning" || st === "wreck" || st === "gone") break;
-      if (!t.driving && !(await getCar())) break;
+      if (!t.driving && !(await getCar([id]))) break;
       t = await L(id);
       const d = Math.hypot(t.target.x - t.car.x, t.target.y - t.car.y);
       if (d < 7) for (let i = 0; i < 10 && Math.hypot(t.target.x - t.car.x, t.target.y - t.car.y) < 9; i++) (await steer(t.target, true, 10)), (t = await L(id));
