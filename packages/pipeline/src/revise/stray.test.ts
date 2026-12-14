@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { FIXTURES } from "@gen/spec/fixtures";
 import type { GameSpec } from "@gen/spec";
 import { confineCheck } from "./confine";
-import { restoreStrayText } from "./run";
+import { restoreStrayText, reviewOnlyEdits } from "./run";
 import { normalise } from "./triage";
 
 const clone = (s: GameSpec): GameSpec => JSON.parse(JSON.stringify(s));
@@ -54,5 +54,21 @@ describe("renaming a mission", () => {
   it("stays a mission change when the request also changes the mission's steps", () => {
     const t = normalise(out as never, spec, `${request} Also add a step to it.`);
     expect(t.areas).toContain("missions");
+  });
+});
+
+describe("the content review of an edit", () => {
+  it("keeps what it rewrote in the edited lines and puts back what the edit had not touched", () => {
+    const published = FIXTURES.open_saltmarrow!;
+    const edited = clone(published);
+    edited.quests[0]!.title = "A Title The Creator Asked For";
+    const reviewed = clone(edited);
+    reviewed.quests[0]!.title = "A Title The Review Toned Down";
+    reviewed.weapons[0]!.look = { ...reviewed.weapons[0]!.look, tags: "something else entirely" };
+    reviewed.items[0]!.desc = "A line the review rewrote though nobody touched it.";
+    const out = reviewOnlyEdits(published, edited, reviewed);
+    expect(out.quests[0]!.title).toBe("A Title The Review Toned Down");
+    expect(out.weapons[0]!.look).toEqual(published.weapons[0]!.look);
+    expect(out.items[0]!.desc).toBe(published.items[0]!.desc);
   });
 });

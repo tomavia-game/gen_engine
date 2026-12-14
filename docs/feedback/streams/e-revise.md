@@ -146,7 +146,7 @@ Each stream owns the lines of its own step; this stream owns the file and the pr
 
 ### Spend
 
-Running total: $1.11 of $12: $0.24 for the pipeline worker's sanity revision, $0.87 for round 1 (eight revisions). All on OpenAI stand-ins.
+Running total: $1.69 of $12: $0.24 for the pipeline worker's sanity revision, $0.87 for round 1 (eight revisions), $0.58 for round 2 (eight revisions and three reruns). All on OpenAI stand-ins.
 
 ### Log
 
@@ -192,3 +192,18 @@ What round 1 showed: every request ended the right way and every published game 
   Weak: old regional games are judged by the local judge until G's function is integrated, and its verdicts are not checked against G's tests; open worlds have no human judge yet, only the played confirmation; a ladder seed change passes the confinement guard; structural rewrite calls are still large.
 - 2026-12-14: code review 1 received (an independent reader on the merged revise, controls and publish code); every item accepted. In work in the server package: the count kept in the storage's atomic counters and taken in the route (it cannot be rolled back by a writer with an older copy of the record), given back exactly once for engine faults, superseded jobs and requests turned away before work, at most nine revision jobs per game, one conditional write that ends a job (the lock is given back once; a failed job cannot flip to done), and the switch `REVISIONS=0`.
 - 2026-12-14: real-model round 2 started on the new code (the same eight requests).
+
+### Real-model round 2 (2026-12-14, the same eight requests and games, on the direct path with the guards)
+
+| Request | Outcome | Seconds | Dollars | What changed (the whole list the creator sees) |
+|---|---|---|---|---|
+| "Make the final boss easier." | published; judged with the game's player profile and confirmed by a won playthrough | 20 | 0.002 | "Queen Rime is easier to beat." and "Checked for this game's players: Queen Rime is beaten in about 7 tries." Nothing else (round 1: three regions, two text lines and a contradicting line) |
+| "Make the shopkeeper sound grumpier and change the goal line so it mentions tea." | published | 11 | 0.018 | The new goal line and "Rewrote what Bramble says." Nothing else (round 1: two quests added, steps and prices changed) |
+| "Add a second kind of enemy to the first area: a slow armoured beetle." | published, first verify | 22 | 0.126 | "Added an enemy: the Brassback Beetle." and one line of text |
+| "Add a healing item the player can find in the first area." | published, first verify | 23 | 0.143 | "Added an item: the Sprinkler Berry." and "The Compost Pit got easier." (the request named the place, so the guard allows a change to it; the creator did not ask for that one) |
+| "Add a side quest to find three lost letters." | first run: refused by the confinement guard, because the rebuild reworded one line of an untouched boss. Fixed (stray text goes back to its published wording). Rerun: published | 41 | 0.156 | "Added a quest: Find 3 Lost Letters", "Added an item: the Lost Letter", "Rewrote what 2 characters say: Hazel and Bell." |
+| "Make the hero look like a blue flame and give the last region a colder colour palette." | published | 12 | 0.009 | "The hero looks different." and "New colours for Beacon Peak." Nothing else (round 1: the hero unchanged, a region with a new layout) |
+| "Add online multiplayer so two people can play together." | unsupported, at once | 1 | 0.001 | Nothing; the reason and two things to ask for instead |
+| "Make the last boss harder and rename the first story mission to First Blood Money." (open world, 18+) | first run: unsupported, because the rename was read as a change to the missions, which this older game cannot take. Fixed (a rename is a rename). Second run: refused by the guard, because the content review rewrote the look of an untouched weapon. Fixed (the review of an edit applies to what the edit wrote). Third run: published, 11 of 11 story missions won by the bot | 61 | 0.023 | The mission renamed, "Silas Crane is harder to beat.", one character's lines and one other line that name the mission. Nothing else (round 1: an ammo item removed, a shop changed, sixteen lines rewritten) |
+
+What round 2 shows: balance, text and look edits now cost one to two cents and 11 to 20 seconds on a regional game (an open world about a minute, almost all of it the playtest), and change exactly what was asked. Additions still rebuild the game and cost 12 to 16 cents. Three faults were found and fixed during the round, each with a test (`revise/stray.test.ts`): a stray reworded line stopping a good edit, a mission rename read as a structural change, and the content review rewriting untouched text. Known and not fixed: an addition that names a place may also change that place (the healing-item run); on an open world the boss bias is confirmed by play only, since G's fight check covers regional games so far.

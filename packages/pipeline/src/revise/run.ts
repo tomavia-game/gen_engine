@@ -239,7 +239,7 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   /* ------------------------------- no structure changes: edit the spec in place */
   if (isDirect(tri)) {
     debug.path = "direct";
-    const d = await reviseDirect(run, input, tri, { ...(deps.confirm ? { confirm: deps.confirm } : {}), ...(deps.check ? { check: deps.check } : {}), review: async (s) => markMature((await contentReview(run, s, policy)).spec, policy) });
+    const d = await reviseDirect(run, input, tri, { ...(deps.confirm ? { confirm: deps.confirm } : {}), ...(deps.check ? { check: deps.check } : {}), review: async (s) => reviewOnlyEdits(before, s, markMature((await contentReview(run, s, policy)).spec, policy)) });
     editCalls = d.editCalls;
     debug.direct = { rewritten: d.rewritten, renamed: d.renamed, look: d.look };
     debug.balance.bias = d.bias;
@@ -340,7 +340,7 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   // which add the themes this request brought when the creator confirmed 18+.
   rr.spec = carryOver(before, rr.spec);
   const review = await contentReview(run, rr.spec, policy);
-  rr.spec = markMature(review.spec, policy);
+  rr.spec = reviewOnlyEdits(before, rr.spec, markMature(review.spec, policy));
 
   /* -------------------------------------------- boss bias, confirmed by a playtest */
   let balance = rr.report.balance ?? {};
@@ -403,6 +403,40 @@ export async function runRevisionDetailed(input: RevisionInput, host: PipelineHo
   // one only when balance was not touched.
   const fin = await finishRevision(run, input, { spec: after, resolved: art.resolved }, rr.report, balance, !areas.includes("balance"));
   return done({ outcome: "published", bundle: fin.bundle, report: rr.report, changes, ...(fin.reference ? { reference: fin.reference } : {}) }, { ladder: rr.ladder.path, newSlots: art.newSlots });
+}
+
+/** The value at an id-keyed path of confine.ts ("weapons{pipe_bomb}.look.tags"), with its holder, or null. */
+function holderAt(spec: GameSpec, path: string): { holder: Record<string, unknown>; key: string } | null {
+  let cur: unknown = spec;
+  const segs = path.split(".");
+  for (let i = 0; i < segs.length; i++) {
+    const m = /^([A-Za-z_]\w*)(?:\{([^}]*)\}|\[(\d+)\])?$/.exec(segs[i]!);
+    if (!m || !cur || typeof cur !== "object") return null;
+    if (i === segs.length - 1 && m[2] === undefined && m[3] === undefined) return { holder: cur as Record<string, unknown>, key: m[1]! };
+    let next: unknown = (cur as Record<string, unknown>)[m[1]!];
+    if (m[2] !== undefined) next = Array.isArray(next) ? next.find((x) => x && typeof x === "object" && ["id", "boss", "region"].some((k) => (x as Record<string, unknown>)[k] === m[2])) : undefined;
+    else if (m[3] !== undefined) next = Array.isArray(next) ? next[Number(m[3])] : undefined;
+    cur = next;
+  }
+  return null;
+}
+
+/**
+ * The content review of a direct edit applies to what the edit wrote, not to the rest of the game: the
+ * published text passed its review when the game was made, and a line the request did not touch must
+ * come out exactly as it went in. Every string the review changed that the edit itself had left as
+ * published is put back.
+ */
+export function reviewOnlyEdits(published: GameSpec, edited: GameSpec, reviewed: GameSpec): GameSpec {
+  for (const d of diffById(edited, reviewed)) {
+    const was = holderAt(published, d.path);
+    const mid = holderAt(edited, d.path);
+    const now = holderAt(reviewed, d.path);
+    if (!was || !mid || !now) continue;
+    const v = was.holder[was.key];
+    if (typeof v === "string" && mid.holder[mid.key] === v) now.holder[now.key] = v;
+  }
+  return reviewed;
 }
 
 /**
