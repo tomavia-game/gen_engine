@@ -944,6 +944,15 @@ Group entries under the area headings below, in issue order (an entry that cover
 - **Rule:** anything the world offers the player unasked (events, jobs) happens only in districts the player can reach now.
 - **Round C:** (to be replayed)
 
+### #156: The "!" job marker hangs over people with no job to offer: a companion, a giver with nothing left
+- **Seen in:** ringside-couriers, round A; severity polish; area sim (with runtime)
+- **Symptom:** in Rain Courier, Moss (a companion, no missions) had a "!" at Pier Nine and while following; Doc Ilsa kept it after Pier Nine Pickup when her next mission was still locked; tip 3 of 6 says "A marker over someone means they have a job for you."
+- **Root cause (stream K):** the renderers draw the "!" over anything with `Flag.Interactable` (`interactBubble` in `packages/runtime/src/ui/labels.ts`), and every person can be talked to, so it meant "can be used", not "has a job". The sim knew who has a job (mission markers from `offerMarkers` in `packages/sim/src/open/missions/offers.ts`, with the giver's entity) but never told the entity. Not caught because no check compared the bubble with the offers.
+- **Fix:** branch `openworld-k-m3-missions` (stream K, round B): additive `Flag.Offering` (`packages/spec/src/sim.ts`, bit 24); the missions system's sync sets it on exactly the people a mission marker stands on and clears it from every other person (`markOffering` in `packages/sim/src/open/missions/system.ts`); in an open world `interactBubble` draws the "!" over a person only with it (the interact prompt still shows, so anyone can be talked to). Regional games keep the old rule.
+- **Check:** `packages/sim/src/open/missions/marker.test.ts` ("is on a giver with a mission available, not on a giver whose mission is locked", "is never on a following companion with no missions", "leaves a giver once their last mission is done, and is on nobody while a mission runs"; the first two fail without the marking) and `packages/runtime/src/ui/labels.test.ts` ("floats over the giver, not over the bed ...": a person with nothing to offer gets no "!" in an open world, still one in a regional game; true on the old code).
+- **Rule:** a marker says one thing: the "!" over a person of an open world is a mission to offer now, decided by the sim.
+- **Round C:** (to be replayed)
+
 ## worldgen
 
 ### #44: Floating sky islands, rope bridges and wind roads come out as one continuous ground with dirt paths
