@@ -133,3 +133,9 @@ Limits measured: all eight jobs were accepted from this machine (the eighth was 
 - **9, replay after each deploy.** `scripts/study/botplay.ts` is run on every published game (the two older ones included) after each deploy, and any game that no longer passes is reported.
 - **18, tokens.** Edit tokens stay in `study-runs/` only (`secret.json`), never committed.
 - **31.** Stream D pins `[data-gen-player].__genPlayer` with a runtime test; the harness depends on it.
+
+### The web maker and the visual check (measured 07:45 UTC)
+
+`scripts/study/make-web.mjs` drives the site's own pages (home form with the access code and the model switch, the design sheet, the plan review, the progress screen) and keeps the same files as `make.mjs` plus a screenshot of every page. Walked end to end twice against a local site with the fixture pipeline (an open world with one plan change; a side-view game).
+
+Limit found: the progress screen renders the draft off screen and uploads three screenshots for the build's visual check; the server waits `SHOTS_WAIT_MS` (25 s) for them. In headless Chromium with software WebGL the player needs 35.6 s to produce them for the 2D reference game (`player-check.mjs --engine real`, `onShots: 3 shots in 35634ms`), and more for a 3D open world, so no upload arrived in either local run and the check was skipped exactly as it is through the API. A real browser with a GPU does this in a few seconds. So ruling 19 is met in form (the games are made through the pages) but the visual check still will not run for the study's games unless the live stack waits longer (about 90 s would cover 2D and probably 3D) or the screenshots come from a machine with a GPU. Asked of the lead; until then each game's doc says whether its screenshots were uploaded (`state.json` `shots`).
