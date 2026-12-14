@@ -1,14 +1,21 @@
 # Round B issues
 
-14 GitHub issues; tracking issue [#180](https://github.com/tomavia-game/gen_engine/issues/180). Label `study-2026-12-14`; each also carries `stream:<owner>`, `area:<package>` and `severity:<level>`. Source: `issues-b.json` (filed with `scripts/study/file-issues.mjs`); comments added to existing issues from the real-player passes: `issues-b-additions.json` (54). What to check for each after a deploy: `CHECK-AFTER-DEPLOY.md`.
+17 GitHub issues; tracking issue [#180](https://github.com/tomavia-game/gen_engine/issues/180). Label `study-2026-12-14`; each also carries `stream:<owner>`, `area:<package>` and `severity:<level>`. Source: `issues-b.json` (filed with `scripts/study/file-issues.mjs`); comments added to existing issues from the real-player passes: `issues-b-additions.json` (71). What to check for each after a deploy: `CHECK-AFTER-DEPLOY.md`.
 
 | Owner | Blocker | Major | Minor | Polish | Total |
 |---|---|---|---|---|---|
+| D | 0 | 0 | 1 | 0 | 1 |
 | F | 0 | 1 | 1 | 0 | 2 |
 | I | 0 | 3 | 0 | 0 | 3 |
 | K | 1 | 0 | 3 | 0 | 4 |
-| L | 1 | 0 | 3 | 1 | 5 |
-| **All** | 2 | 4 | 7 | 1 | 14 |
+| L | 1 | 0 | 5 | 1 | 7 |
+| **All** | 2 | 4 | 10 | 1 | 17 |
+
+## Stream D
+
+| Issue | Severity | Area | What | Per-game ids |
+|---|---|---|---|---|
+| [#187](https://github.com/tomavia-game/gen_engine/issues/187) | minor | runtime | Round B: raw ids reach the player: "Use gear works sign o9" at a generated sign, "Opens the face_door" in an item text | clockwork-mouse-b-01 |
 
 ## Stream F
 
@@ -43,3 +50,5 @@
 | [#181](https://github.com/tomavia-game/gen_engine/issues/181) | minor | sim | Round B: the plate step marks the plate, not the block, and moves on to the next step while the player only stands on a hold plate | drowned-archive-b-05 |
 | [#178](https://github.com/tomavia-game/gen_engine/issues/178) | minor | pipeline | Straw Sentinel promises a level bar filled by collecting seeds; experience comes only from kills and nothing spends the seed | pumpkin-watch-b-lead-3 |
 | [#186](https://github.com/tomavia-game/gen_engine/issues/186) | polish | pipeline | Round B: two ways to Stag Hill: the toast and banner send the player into a portal by the start, the guide to the north exit | pumpkin-watch-b-01 |
+| [#188](https://github.com/tomavia-game/gen_engine/issues/188) | minor | worldgen | Round B: "Find 3 Brass Cogs hidden in secret nooks" is done by walking: 39 Brass Cogs lie on the route as pickup trails | clockwork-mouse-b-02 |
+| [#189](https://github.com/tomavia-game/gen_engine/issues/189) | minor | pipeline | Round B: the clock's swinging pendulums, spinning gears and falling weights are scenery; the intro still says to watch their rhythm | clockwork-mouse-b-03 |
